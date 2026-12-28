@@ -100,8 +100,10 @@ void main() {
     }
     // Only as long as the letters are small does this one fit.
     expect(shown('192.168.1.20'), '192.168.1.20');
-    expect(shown('192.168.1.20', size: 32), '192.|168.|1.20');
-    expect(shown('example.com', size: 32), 'example.com');
+    expect(shown('192.168.1.20', size: 34), '192.|168.|1.20');
+    expect(shown('example.com', size: 34), 'example.com');
+    // The marks of the sentence are no letters of the name.
+    expect(shown('192.168.1.20, or', size: 34), '192.|168.|1.20, or');
   });
 
   test('a number stays with what it counts', () {
@@ -142,6 +144,18 @@ void main() {
     }
     // Between them a line of a long text ends anywhere.
     expect(whole, contains('ンの頭'));
+  });
+
+  test('an ending in Japanese stays whole, and after a long word it moves', () {
+    const text = 'HermesやOpenClawが動くコンピュータか、このアプリを入れた別のスマートフォンです。';
+    expect(shown(text), endsWith('ス+マ+ー+ト+フ+ォ+ン+で+す+。'));
+    // In large letters the word is as wide as a line.
+    expect(shown(text, size: 34), endsWith('ス+マ+ー+ト+フ+ォ+ンで+す+。'));
+    expect(
+      shown('パスワードなしでは誰も開けません。長いパスワードを選んでください。'),
+      allOf(contains('ま+せ+ん。'), endsWith('く+だ+さ+い+。')),
+    );
+    expect(shown('マシンはどこにありますか？', size: 45), contains('にあ+り+ま+す'));
   });
 
   test('a title in Japanese ends its lines between two phrases', () {

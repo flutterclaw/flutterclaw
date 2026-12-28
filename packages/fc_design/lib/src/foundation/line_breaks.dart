@@ -181,7 +181,7 @@ final class _Names {
 
   /// Of a line that a name can have without leaving too much of the line before
   /// it empty.
-  static const double _part = 0.65;
+  static const double _part = 0.7;
 
   void _writeName(String name) {
     if (_isAddress.hasMatch(name) && name.length > _room * _part) {
@@ -229,7 +229,7 @@ final class _Names {
     r'[A-Za-z0-9][._@][A-Za-z0-9]|/.+/|:.*/',
   );
   static final RegExp _placeToEnd = RegExp(
-    r'(?<=[A-Za-z0-9].{2,})[-._/:@=&](?=[A-Za-z0-9].{2,})',
+    r'(?<=[A-Za-z0-9].{2,})[-._/:@=&](?=[A-Za-z0-9][^,;)”»]{2,})',
   );
 
   /// "7d9f0c52-4a5b"

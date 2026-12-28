@@ -392,7 +392,7 @@ the screen never get *On* from a card.
   button below. A button also goes below at every size when it would leave a long text less
   than half of the row, and a description of several lines goes on below a value that
   stands beside the title. A limit on the lines of a row counts in the usual size and grows with
-  the letters; so do hints of fields. Symbols grow up to 1.6 times, those that stand
+  the letters; so do hints of fields, whose letters shrink when an address would not fit into a line. Symbols grow up to 1.6 times, those that stand
   alone inside of their target, and stand at the first line of a text that has several. A
   title of a page that is too long for the bar takes two smaller lines, and with the largest
   letters the name a page begins with has the size of a headline, so that it is not torn.
@@ -406,8 +406,8 @@ the screen never get *On* from a card.
   file or a setting that is longer than a line breaks after "-", ".", "_", "/" or ":". Korean lines
   end between words. In Thai the loan words of the app that the dictionary of the system does not
   know stay whole; a new one belongs into the list in `line_breaks_of_east.dart`. In Japanese and
-  Chinese a word in katakana and a short one in kanji stay whole, a title ends its lines between
-  two phrases, and the last line has at least four characters. The rules look at the size of the
+  Chinese a word in katakana, a short one in kanji and an ending such as ください stay whole, a title
+  ends its lines between two phrases, and the last line has at least four characters. The rules look at the size of the
   letters: what would not fit into a line may break. All of it is made of invisible characters
   that only the eye gets. What is read aloud, copied, searched or compared stays as written.
 - Contrast is at least 4.5:1 for text and 3:1 for controls, and higher with the system

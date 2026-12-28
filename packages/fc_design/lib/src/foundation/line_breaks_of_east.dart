@@ -47,8 +47,8 @@ bool _isThai(int unit) => unit >= 0x0E01 && unit <= 0x0E4E && unit != 0x0E46;
 /// has.
 ///
 /// Korean has spaces, and its lines end there. In Japanese no line ends inside of
-/// a word in katakana or of a short one in kanji. Its titles and buttons end where
-/// a phrase ends, so that what comes after a word stays with it, as a typesetter
+/// a word in katakana, of a short one in kanji or of an ending such as ください. Its
+/// titles and buttons end where a phrase ends, so that what comes after a word stays with it, as a typesetter
 /// does; in a longer text that would leave the lines uneven. And no text of these
 /// languages has a last line of one or two characters, which looks like a mistake.
 String withWholeEastern(String text, double room) {
@@ -62,12 +62,20 @@ String withWholeEastern(String text, double room) {
   final joins = Uint8List(length);
   final inPhrases = hasKana && length <= _fewForText;
   final last = _startOfLastWords(text);
+  final ending = _startOfEnding(text, kinds, last);
   for (var index = 0; index + 1 < length; index++) {
-    joins[index] = index >= last
+    final join = index >= ending
         ? _word
         : _joinOf(text, kinds, index, hasKana: hasKana, inPhrases: inPhrases);
+    joins[index] = index >= last && join != _word ? _lastWords : join;
+  }
+  if (hasKana) {
+    for (final word in _kanaWords.allMatches(text)) {
+      joins.fillRange(word.start, word.end - 1, _word);
+    }
   }
   _shorten(joins, kinds, _phrase, math.max(_fewest.toDouble(), room * 0.6));
+  _shorten(joins, kinds, _lastWords, room);
   _shorten(joins, kinds, _word, room);
   final shown = StringBuffer();
   for (var index = 0; index < length; index++) {
@@ -81,7 +89,15 @@ String withWholeEastern(String text, double room) {
 const int _fewForText = 30;
 
 const int _phrase = 1;
-const int _word = 2;
+const int _lastWords = 2;
+const int _word = 3;
+
+/// Endings and small words of Japanese that are in most texts of the app. Nothing
+/// but knowing them tells where they begin.
+final RegExp _kanaWords = RegExp(
+  'ください|ありません|あります|ませんでした|ません|ました|ます|でした|です|だけ|もう|'
+  'から|まで|ため|または|あなた|しばらく|すべて|ここ|この|その|それ|する|した|して|こと|もの',
+);
 
 const int _han = 1;
 const int _hiragana = 2;
@@ -217,6 +233,24 @@ int _startOfLastWords(String text) {
   }
   return start;
 }
+
+/// Where the ending in hiragana begins that a Japanese text has after its last word,
+/// or [last] in place of a long one and of none.
+int _startOfEnding(String text, Uint8List kinds, int last) {
+  if (last >= text.length) return last;
+  var start = text.length;
+  while (start > 0 &&
+      (kinds[start - 1] == _hiragana ||
+          _marksAtEnd.contains(text.codeUnitAt(start - 1)))) {
+    start--;
+  }
+  final length = text.length - start;
+  return length < 2 || length > _longestEnding ? last : start;
+}
+
+/// 。？！
+const Set<int> _marksAtEnd = {0x3002, 0xFF1F, 0xFF01};
+const int _longestEnding = 7;
 
 bool _isChineseOrJapanese(int unit) =>
     unit >= 0x3001 && unit <= 0x30FF ||
