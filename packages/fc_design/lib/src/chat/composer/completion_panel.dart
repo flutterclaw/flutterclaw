@@ -3,9 +3,9 @@ import 'package:flutter/widgets.dart';
 import '../../controls/tappable.dart';
 import '../../foundation/direction.dart';
 import '../../foundation/icons.dart';
+import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
-import '../quiet.dart';
 import '../strings.dart';
 import 'completion.dart';
 
@@ -142,12 +142,12 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) {
     final fc = context.fc;
     final colors = fc.colors;
-    return Semantics(
-      container: true,
-      button: true,
-      selected: selected,
-      onTap: onTap,
-      child: MergeSemantics(
+    return MergeSemantics(
+      child: Semantics(
+        container: true,
+        button: true,
+        selected: selected,
+        onTap: onTap,
         // The keyboard stays with the text.
         child: ExcludeFocus(
           child: TappableSurface(
@@ -189,7 +189,7 @@ class _Row extends StatelessWidget {
                           if (completion.detail case final detail?)
                             Text(
                               detail,
-                              maxLines: 1,
+                              maxLines: linesFor(context, 1),
                               overflow: TextOverflow.ellipsis,
                               style: fc.type.footnote.copyWith(
                                 color: colors.textSecondary,

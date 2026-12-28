@@ -2,6 +2,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../foundation/direction.dart';
+import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
 import 'row_scope.dart';
@@ -160,29 +161,38 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fc = context.fc;
+    final title = Semantics(
+      header: true,
+      child: NaturalText.label(
+        text,
+        style: fc.isApple
+            ? fc.type.headline.copyWith(color: fc.colors.textSecondary)
+            : fc.type.button.copyWith(color: fc.colors.accent),
+      ),
+    );
     return Padding(
       padding: EdgeInsetsDirectional.only(
         start: FcSpace.x4,
         end: trailing == null ? FcSpace.x4 : FcSpace.x1,
         bottom: trailing == null ? FcSpace.x2 : 0,
       ),
-      child: Row(
-        spacing: FcSpace.x2,
-        children: [
-          Expanded(
-            child: Semantics(
-              header: true,
-              child: NaturalText.label(
-                text,
-                style: fc.isApple
-                    ? fc.type.headline.copyWith(color: fc.colors.textSecondary)
-                    : fc.type.button.copyWith(color: fc.colors.accent),
+      child: hasLargeText(context) && trailing != null
+          // The button goes below words that need the whole line.
+          ? SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [title, trailing!],
               ),
+            )
+          : Row(
+              spacing: FcSpace.x2,
+              children: [
+                Expanded(child: title),
+                ?trailing,
+              ],
             ),
-          ),
-          ?trailing,
-        ],
-      ),
     );
   }
 }

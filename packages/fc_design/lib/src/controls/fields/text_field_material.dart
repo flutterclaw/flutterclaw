@@ -66,6 +66,11 @@ class MaterialFcTextField extends StatelessWidget {
                 // Where the text will begin, not in the middle of a tall field.
                 alignLabelWithHint: !field.secret && field.lines > 1,
                 hintText: field.hint,
+                hintMaxLines: linesOfHint(
+                  context,
+                  isOneLine:
+                      field.secret || (field.maxLines ?? field.lines) == 1,
+                ),
                 filled: true,
                 fillColor: context.fieldColor,
                 prefixIcon: field.icon == null ? null : FcIconView(field.icon!),
@@ -170,23 +175,27 @@ class MaterialFcSearchField extends StatelessWidget {
   final FieldParts parts;
 
   @override
-  Widget build(BuildContext context) => SearchBar(
-    controller: parts.controller,
-    focusNode: parts.focusNode,
-    scrollPadding: fieldScrollPadding(context),
-    hintText: field.hint,
-    leading: const FcIconView(FcIcon.search),
-    trailing: parts.tools,
-    elevation: const WidgetStatePropertyAll(0),
-    backgroundColor: WidgetStatePropertyAll(context.fieldColor),
-    padding: const WidgetStatePropertyAll(
-      EdgeInsetsDirectional.only(start: FcSpace.x4, end: FcSpace.x1),
+  Widget build(BuildContext context) => InputDecorationTheme(
+    data: InputDecorationTheme.of(context)
+        .copyWith(hintMaxLines: linesOfHint(context, isOneLine: true)),
+    child: SearchBar(
+      controller: parts.controller,
+      focusNode: parts.focusNode,
+      scrollPadding: fieldScrollPadding(context),
+      hintText: field.hint,
+      leading: const FcIconView(FcIcon.search),
+      trailing: parts.tools,
+      elevation: const WidgetStatePropertyAll(0),
+      backgroundColor: WidgetStatePropertyAll(context.fieldColor),
+      padding: const WidgetStatePropertyAll(
+        EdgeInsetsDirectional.only(start: FcSpace.x4, end: FcSpace.x1),
+      ),
+      constraints: const BoxConstraints(minHeight: 48),
+      onChanged: field.onChanged,
+      onSubmitted: field.onSubmitted,
+      autoFocus: field.autofocus,
+      textInputAction: TextInputAction.search,
     ),
-    constraints: const BoxConstraints(minHeight: 48),
-    onChanged: field.onChanged,
-    onSubmitted: field.onSubmitted,
-    autoFocus: field.autofocus,
-    textInputAction: TextInputAction.search,
   );
 }
 
@@ -221,6 +230,10 @@ class MaterialFieldRow extends StatelessWidget {
                   labelText: row.label,
                   alignLabelWithHint: !row.secret && row.lines > 1,
                   hintText: row.hint,
+                  hintMaxLines: linesOfHint(
+                    context,
+                    isOneLine: row.secret || (row.maxLines ?? row.lines) == 1,
+                  ),
                   suffixIcon: _tools(parts),
                   floatingLabelStyle: TextStyle(
                     color: invalid ? fc.colors.tone(FcTone.danger).ink : null,

@@ -331,4 +331,34 @@ void main() {
     expect((await typed(TextDirection.ltr)).left, greaterThan(middle));
     expect((await typed(TextDirection.rtl)).right, lessThan(middle));
   });
+
+  onBoth('large text shows the whole hint, and the page stays still', (
+    tester,
+    look,
+  ) async {
+    const hint = '192.168.1.20 or studio.ts.net';
+    final large = FcLook(look.language, textScale: 2);
+    for (final (name, field) in [
+      ('text', const FcTextField(hint: hint, pasteButton: true)),
+      ('row', const FcFieldRow(label: 'Address', hint: hint)),
+      ('search', const FcSearchField(hint: hint)),
+    ]) {
+      await pumpAgain(
+        tester,
+        SizedBox(width: 330, child: Center(child: field)),
+        look: large,
+      );
+      expect(tester.findObstacles(target: 0), isEmpty, reason: name);
+      final height = tester.getSize(find.byWidget(field)).height;
+      // A tap anywhere on the words begins to write.
+      await tester.tapAt(
+        tester.getRect(find.text(hint)).bottomLeft + const Offset(8, -8),
+      );
+      await tester.pumpAndSettle();
+      expect(editable(tester).focusNode.hasFocus, isTrue, reason: name);
+      await tester.enterText(find.byType(EditableText), 'x');
+      await tester.pumpAndSettle();
+      expect(tester.getSize(find.byWidget(field)).height, height, reason: name);
+    }
+  });
 }

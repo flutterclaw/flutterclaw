@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show SemanticsValidationResult;
 
 import 'package:cupertino_ui/cupertino_ui.dart'
@@ -6,11 +7,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../app/edge_frame.dart';
+import '../../app/strings.dart';
 import '../../foundation/direction.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/motion.dart';
 import '../../foundation/palette.dart';
+import '../../foundation/text_width.dart';
 import '../../foundation/theme.dart';
 import '../ground.dart';
 import '../lists/row_surface.dart';
@@ -62,7 +65,16 @@ class _Field extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fc = context.fc;
-    return TypedDirection(
+    final style = DefaultTextStyle.of(context).style.merge(
+      fc.type.body.copyWith(
+        color: enabled ? fc.colors.text : fc.colors.textTertiary,
+      ),
+    );
+    // A hint is text to be read: the color for what is turned off is too faint.
+    final hintStyle = fc.type.body.copyWith(color: fc.colors.textSecondary);
+    final isOneLine = secret || (maxLines ?? lines) == 1;
+    final hintLines = linesOfHint(context, isOneLine: isOneLine);
+    final field = TypedDirection(
       text: parts.controller,
       builder: (context, direction) => CupertinoTextField(
         textDirection: direction,
@@ -76,21 +88,15 @@ class _Field extends StatelessWidget {
         scrollPadding: fieldScrollPadding(context),
         decoration: null,
         padding: padding,
-        placeholder: hint,
-        placeholderStyle: fc.type.body.copyWith(color: fc.colors.textTertiary),
-        style: DefaultTextStyle.of(context).style.merge(
-          fc.type.body.copyWith(
-            color: enabled ? fc.colors.text : fc.colors.textTertiary,
-          ),
-        ),
+        placeholder: hintLines == null ? hint : null,
+        placeholderStyle: hintStyle,
+        style: style,
         cursorColor: fc.colors.accent,
         obscureText: parts.obscured,
         minLines: secret ? 1 : lines,
         maxLines: secret ? 1 : (maxLines ?? lines),
         // In the middle, a hint that is longer than the field would start too low.
-        textAlignVertical: secret || (maxLines ?? lines) == 1
-            ? null
-            : TextAlignVertical.top,
+        textAlignVertical: isOneLine ? null : TextAlignVertical.top,
         keyboardType: keyboardType,
         keyboardAppearance: fc.colors.brightness,
         textInputAction: textInputAction,
@@ -111,6 +117,43 @@ class _Field extends StatelessWidget {
         autofocus: autofocus,
         enabled: enabled,
         clearButtonMode: OverlayVisibilityMode.never,
+      ),
+    );
+    if (hint == null || hintLines == null) return field;
+    // The placeholder of the library has no more lines than the text.
+    return Semantics(
+      hint: hint,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              excludeFromSemantics: true,
+              onTap: enabled ? parts.focusNode.requestFocus : null,
+            ),
+          ),
+          IgnorePointer(
+            child: ExcludeSemantics(
+              child: ListenableBuilder(
+                listenable: parts.controller,
+                // Keeps its height, or the page would move with the first letter.
+                builder: (context, child) => Visibility.maintain(
+                  visible: parts.controller.text.isEmpty,
+                  child: child!,
+                ),
+                child: Padding(
+                  padding: padding,
+                  child: Text(
+                    hint!,
+                    maxLines: hintLines,
+                    overflow: TextOverflow.ellipsis,
+                    style: style.merge(hintStyle),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          field,
+        ],
       ),
     );
   }
@@ -292,9 +335,40 @@ class AppleFieldRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fc = context.fc;
     final scale = MediaQuery.textScalerOf(context).scale(10) / 10;
-    final stacked = scale > 1.35 || row.label.length > 16 || row.lines > 1;
+    return LayoutBuilder(
+      builder: (context, room) => _build(context, scale, room.maxWidth),
+    );
+  }
+
+  /// Whether the hint has room beside the name, also next to a button that comes
+  /// and goes: a field that moves while somebody writes would lose the keyboard.
+  bool _hintFits(BuildContext context, double scale, double room) {
+    final hint = row.hint;
+    if (hint == null) return true;
+    final type = context.type;
+    final paste = row.pasteButton
+        ? widthOfText(context, context.strings.paste, type.callout) + FcSpace.x6
+        : 0;
+    final label = widthOfText(context, row.label, type.body);
+    return math.max(_nameWidth * scale, label) +
+            widthOfText(context, hint, type.body) +
+            paste +
+            2 * FcSpace.x4 +
+            2 * FcSpace.x3 <=
+        room;
+  }
+
+  /// The names of a form are as wide as each other.
+  static const double _nameWidth = 92;
+
+  Widget _build(BuildContext context, double scale, double room) {
+    final fc = context.fc;
+    final stacked =
+        scale > 1.35 ||
+        row.label.length > 16 ||
+        row.lines > 1 ||
+        !_hintFits(context, scale, room);
     final label = ExcludeSemantics(
       child: Text(
         row.label,
@@ -341,7 +415,7 @@ class AppleFieldRow extends StatelessWidget {
               children: [
                 if (!stacked)
                   ConstrainedBox(
-                    constraints: BoxConstraints(minWidth: 92 * scale),
+                    constraints: BoxConstraints(minWidth: _nameWidth * scale),
                     child: label,
                   ),
                 Expanded(

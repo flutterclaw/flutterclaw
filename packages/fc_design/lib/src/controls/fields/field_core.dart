@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../app/strings.dart';
 import '../../foundation/icons.dart';
+import '../../foundation/large_text.dart';
 import '../button.dart';
 import 'resting_cursor.dart';
 
@@ -182,3 +183,9 @@ class _FieldCoreState extends State<FieldCore> {
     );
   }
 }
+
+/// How many lines a hint gets that is longer than a field of one line. Null where
+/// the field decides: with the usual text a hint fits, or its author has to shorten
+/// it.
+int? linesOfHint(BuildContext context, {required bool isOneLine}) =>
+    isOneLine && hasLargeText(context) ? 4 : null;

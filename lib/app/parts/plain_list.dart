@@ -23,6 +23,19 @@ class PlainHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fc = context.fc;
+    final title = Semantics(
+      container: true,
+      header: true,
+      liveRegion: isLive,
+      label: semanticLabel,
+      excludeSemantics: semanticLabel != null,
+      child: Text(
+        text,
+        style: (fc.isApple ? fc.type.headline : fc.type.button).copyWith(
+          color: fc.isApple ? fc.colors.textSecondary : fc.colors.accent,
+        ),
+      ),
+    );
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
         FcSpace.x4,
@@ -35,29 +48,22 @@ class PlainHeader extends StatelessWidget {
             : FcSpace.x1,
         FcSpace.x1,
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Semantics(
-              container: true,
-              header: true,
-              liveRegion: isLive,
-              label: semanticLabel,
-              excludeSemantics: semanticLabel != null,
-              child: Text(
-                text,
-                style: (fc.isApple ? fc.type.headline : fc.type.button)
-                    .copyWith(
-                      color: fc.isApple
-                          ? fc.colors.textSecondary
-                          : fc.colors.accent,
-                    ),
+      child: hasLargeText(context) && trailing != null
+          // The button goes below words that need the whole line.
+          ? SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [title, trailing!],
               ),
+            )
+          : Row(
+              children: [
+                Expanded(child: title),
+                ?trailing,
+              ],
             ),
-          ),
-          ?trailing,
-        ],
-      ),
     );
   }
 }

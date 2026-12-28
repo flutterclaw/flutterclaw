@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart'
     show InputDecoration, Material, MaterialType, TextField;
 
 import '../../foundation/direction.dart';
+import '../../foundation/large_text.dart';
 import '../../foundation/theme.dart';
 import 'field.dart';
 
@@ -30,7 +31,7 @@ class MaterialComposerField extends StatelessWidget {
                   color: fc.colors.textSecondary,
                 ),
               ).copyWith(
-                hintMaxLines: 1,
+                hintMaxLines: hasLargeText(context) ? 3 : 1,
                 contentPadding: const EdgeInsets.symmetric(vertical: 12),
               ),
           style: fc.type.body.copyWith(color: fc.colors.text),
