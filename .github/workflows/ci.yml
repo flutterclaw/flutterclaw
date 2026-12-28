@@ -195,8 +195,11 @@ jobs:
           print("SIMULATOR=" + runtimes[newest][0]["udid"])
           ' >> "$GITHUB_ENV"
       - name: Native unit and UI tests
+        # One simulator that has finished its first start. Xcode makes a clone for each group of tests, and two of them
+        # are so much for this Mac that the app is given up before it begins.
         run: |
-          xcodebuild test -quiet \
+          xcrun simctl bootstatus "$SIMULATOR" -b
+          xcodebuild test -quiet -parallel-testing-enabled NO \
             -workspace ios/Runner.xcworkspace -scheme Runner -configuration Debug \
             -destination "id=$SIMULATOR" \
             -resultBundlePath build/ios-tests.xcresult
