@@ -56,6 +56,21 @@ void main() {
         expect(calls, ['allow', 'deny']);
       });
 
+      testWidgets('the picture stands at the first line of a large title', (
+        tester,
+      ) async {
+        await tester.pumpChat(
+          page(approval()),
+          look: FcLook(language, textScale: 2),
+        );
+        final title = tester.getRect(
+          find.text('Molty wants to send a message'),
+        );
+        final picture = tester.getRect(find.byType(AgentOrb));
+        expect(title.height, greaterThan(picture.height * 1.5));
+        expect(picture.top, moreOrLessEquals(title.top));
+      });
+
       testWidgets('long words are folded, and nothing is lost', (tester) async {
         final text = [for (var i = 1; i <= 60; i++) 'Point $i'].join('\n');
         await tester.pumpChat(

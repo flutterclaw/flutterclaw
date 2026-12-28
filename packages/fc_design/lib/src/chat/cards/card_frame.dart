@@ -130,6 +130,10 @@ class _CardFrameState extends State<CardFrame> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Row(
+                    // Beside many lines it would be far from where they begin.
+                    crossAxisAlignment: hasLargeText(context)
+                        ? CrossAxisAlignment.start
+                        : CrossAxisAlignment.center,
                     children: [
                       if (widget.symbol case final symbol?)
                         _Symbol(symbol, size: size, stands: stands)
