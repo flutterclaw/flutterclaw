@@ -1913,7 +1913,7 @@
   "phoneWhoNetwork": "{count, plural, =0{同じネットワーク · まだなし} other{同じネットワーク · {count}件がアクセス可}}",
   "phoneWaiting": "{count, plural, other{リクエスト{count}件が確認待ち}}",
   "phoneChannels": "メッセージアプリ",
-  "phoneChannelsNone": "Telegram、WhatsAppなどからエージェントに連絡できます",
+  "phoneChannelsNone": "Telegram、Signalなどからエージェントに連絡できます",
   "phoneChannelsOn": "{count, plural, other{{count}件接続中}}",
   "phoneChannelsProblem": "対応が必要なものがあります",
   "phoneForAgents": "エージェント向け",

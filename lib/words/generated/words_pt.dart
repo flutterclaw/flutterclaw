@@ -7336,7 +7336,7 @@ class WordsPt extends Words {
 
   @override
   String get phoneChannelsNone =>
-      'Fale com seus agentes pelo Telegram, WhatsApp e outros';
+      'Fale com seus agentes pelo Telegram, Signal e outros';
 
   @override
   String phoneChannelsOn(int count) {

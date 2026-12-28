@@ -20,7 +20,7 @@
   "phoneWhoNetwork": "{count, plural, =0{Gleiches Netzwerk · noch niemand} one{Gleiches Netzwerk · {count} hat Zugriff} other{Gleiches Netzwerk · {count} haben Zugriff}}",
   "phoneWaiting": "{count, plural, one{{count} Anfrage wartet} other{{count} Anfragen warten}}",
   "phoneChannels": "Messenger",
-  "phoneChannelsNone": "Erreiche deine Agenten über Telegram, WhatsApp und andere",
+  "phoneChannelsNone": "Erreiche deine Agenten über Telegram, Signal und andere",
   "phoneChannelsOn": "{count, plural, one{{count} verbunden} other{{count} verbunden}}",
   "phoneChannelsProblem": "Bei einem davon: Bitte prüfen",
   "phoneForAgents": "Für deine Agenten",

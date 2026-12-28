@@ -7372,7 +7372,7 @@ class WordsAr extends Words {
 
   @override
   String get phoneChannelsNone =>
-      'تواصل مع وكلائك عبر Telegram وWhatsApp وغيرهما';
+      'تواصل مع وكلائك عبر Telegram وSignal وغيرهما';
 
   @override
   String phoneChannelsOn(int count) {

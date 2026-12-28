@@ -7209,7 +7209,7 @@ class WordsTh extends Words {
 
   @override
   String get phoneChannelsNone =>
-      'ติดต่อเอเจนต์ผ่าน Telegram, WhatsApp และอื่น ๆ';
+      'ติดต่อเอเจนต์ผ่าน Telegram, Signal และอื่น ๆ';
 
   @override
   String phoneChannelsOn(int count) {

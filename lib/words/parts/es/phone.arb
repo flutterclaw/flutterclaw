@@ -20,7 +20,7 @@
   "phoneWhoNetwork": "{count, plural, =0{Misma red · nadie aún} one{Misma red · 1 con acceso} other{Misma red · {count} con acceso}}",
   "phoneWaiting": "{count, plural, one{1 solicitud pendiente} other{{count} solicitudes pendientes}}",
   "phoneChannels": "Mensajería",
-  "phoneChannelsNone": "Habla con tus agentes por Telegram, WhatsApp y otras apps",
+  "phoneChannelsNone": "Habla con tus agentes por Telegram, Signal y otras apps",
   "phoneChannelsOn": "{count, plural, one{1 conectada} other{{count} conectadas}}",
   "phoneChannelsProblem": "Una app requiere atención",
   "phoneForAgents": "Para tus agentes",

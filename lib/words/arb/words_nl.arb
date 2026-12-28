@@ -1913,7 +1913,7 @@
   "phoneWhoNetwork": "{count, plural, =0{Zelfde netwerk · nog niemand} one{Zelfde netwerk · {count} heeft toegang} other{Zelfde netwerk · {count} hebben toegang}}",
   "phoneWaiting": "{count, plural, one{{count} verzoek wacht} other{{count} verzoeken wachten}}",
   "phoneChannels": "Berichtenapps",
-  "phoneChannelsNone": "Bereik je agents via Telegram, WhatsApp en andere apps",
+  "phoneChannelsNone": "Bereik je agents via Telegram, Signal en andere apps",
   "phoneChannelsOn": "{count, plural, one{{count} gekoppeld} other{{count} gekoppeld}}",
   "phoneChannelsProblem": "Een ervan vraagt aandacht",
   "phoneForAgents": "Voor je agents",

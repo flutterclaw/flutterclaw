@@ -7373,7 +7373,7 @@ class WordsUk extends Words {
 
   @override
   String get phoneChannelsNone =>
-      'Зв’язуйтеся з агентами через Telegram, WhatsApp та інші';
+      'Зв’язуйтеся з агентами через Telegram, Signal та інші';
 
   @override
   String phoneChannelsOn(int count) {

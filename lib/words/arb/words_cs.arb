@@ -1913,7 +1913,7 @@
   "phoneWhoNetwork": "{count, plural, =0{Stejná síť · zatím nikdo} one{Stejná síť · přístup má {count}} few{Stejná síť · přístup mají {count}} many{Stejná síť · přístup má {count}} other{Stejná síť · přístup má {count}}}",
   "phoneWaiting": "{count, plural, one{{count} žádost čeká} few{{count} žádosti čekají} many{{count} žádosti čeká} other{{count} žádostí čeká}}",
   "phoneChannels": "Komunikační aplikace",
-  "phoneChannelsNone": "Buďte se svými agenty ve spojení přes Telegram, WhatsApp a další",
+  "phoneChannelsNone": "Buďte se svými agenty ve spojení přes Telegram, Signal a další",
   "phoneChannelsOn": "{count, plural, one{{count} připojená} few{{count} připojené} many{{count} připojené} other{{count} připojených}}",
   "phoneChannelsProblem": "Jedna z nich vyžaduje pozornost",
   "phoneForAgents": "Pro vaše agenty",

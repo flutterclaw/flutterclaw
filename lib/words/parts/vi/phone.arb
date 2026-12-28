@@ -20,7 +20,7 @@
   "phoneWhoNetwork": "{count, plural, =0{Cùng mạng · chưa có ai} other{Cùng mạng · đã cấp quyền cho {count}}}",
   "phoneWaiting": "{count, plural, other{{count} yêu cầu đang chờ}}",
   "phoneChannels": "Ứng dụng nhắn tin",
-  "phoneChannelsNone": "Liên hệ với trợ lý qua Telegram, WhatsApp và các ứng dụng khác",
+  "phoneChannelsNone": "Liên hệ với trợ lý qua Telegram, Signal và các ứng dụng khác",
   "phoneChannelsOn": "{count, plural, other{Đã kết nối {count} ứng dụng}}",
   "phoneChannelsProblem": "Một ứng dụng cần chú ý",
   "phoneForAgents": "Cho các trợ lý",

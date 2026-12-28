@@ -106,7 +106,7 @@
   "@phoneChannels": {
     "description": "Telegram, WhatsApp and so on, through which people write to the agents"
   },
-  "phoneChannelsNone": "Reach your agents through Telegram, WhatsApp and others",
+  "phoneChannelsNone": "Reach your agents through Telegram, Signal and others",
   "phoneChannelsOn": "{count, plural, one{1 connected} other{{count} connected}}",
   "@phoneChannelsOn": {
     "description": "How many messengers are connected",

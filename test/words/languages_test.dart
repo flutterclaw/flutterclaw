@@ -22,6 +22,13 @@ void main() {
     expect(AppLanguages.all.toSet(), Words.supportedLocales.toSet());
   });
 
+  test('nothing promises that this phone connects to WhatsApp', () {
+    for (final locale in Words.supportedLocales) {
+      final words = AppLanguages.words(locale);
+      expect(words.phoneChannelsNone, isNot(contains('WhatsApp')));
+    }
+  });
+
   test('every region has numbers and dates of its own', () {
     for (final MapEntry(key: language, value: regions)
         in AppLanguages.regions.entries) {

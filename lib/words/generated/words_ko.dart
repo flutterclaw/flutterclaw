@@ -7110,7 +7110,7 @@ class WordsKo extends Words {
   String get phoneChannels => '메신저';
 
   @override
-  String get phoneChannelsNone => 'Telegram, WhatsApp 등으로 에이전트에게 연락하세요';
+  String get phoneChannelsNone => 'Telegram, Signal 등으로 에이전트에게 연락하세요';
 
   @override
   String phoneChannelsOn(int count) {

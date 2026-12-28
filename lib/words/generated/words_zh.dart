@@ -7008,7 +7008,7 @@ class WordsZh extends Words {
   String get phoneChannels => '通讯应用';
 
   @override
-  String get phoneChannelsNone => '通过 Telegram、WhatsApp 等联系你的智能体';
+  String get phoneChannelsNone => '通过 Telegram、Signal 等联系你的智能体';
 
   @override
   String phoneChannelsOn(int count) {

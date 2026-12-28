@@ -20,7 +20,7 @@
   "phoneWhoNetwork": "{count, plural, =0{Та же сеть · пока никого} one{Та же сеть · доступ у {count}} few{Та же сеть · доступ у {count}} many{Та же сеть · доступ у {count}} other{Та же сеть · доступ у {count}}}",
   "phoneWaiting": "{count, plural, one{{count} запрос ждёт} few{{count} запроса ждут} many{{count} запросов ждут} other{{count} запроса ждут}}",
   "phoneChannels": "Мессенджеры",
-  "phoneChannelsNone": "Связывайтесь с агентами через Telegram, WhatsApp и другие",
+  "phoneChannelsNone": "Связывайтесь с агентами через Telegram, Signal и другие",
   "phoneChannelsOn": "{count, plural, one{Подключён {count}} few{Подключено {count}} many{Подключено {count}} other{Подключено {count}}}",
   "phoneChannelsProblem": "Один требует внимания",
   "phoneForAgents": "Для ваших агентов",

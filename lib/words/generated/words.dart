@@ -11659,7 +11659,7 @@ abstract class Words {
   /// No description provided for @phoneChannelsNone.
   ///
   /// In en, this message translates to:
-  /// **'Reach your agents through Telegram, WhatsApp and others'**
+  /// **'Reach your agents through Telegram, Signal and others'**
   String get phoneChannelsNone;
 
   /// How many messengers are connected

@@ -7104,7 +7104,7 @@ class WordsJa extends Words {
   String get phoneChannels => 'メッセージアプリ';
 
   @override
-  String get phoneChannelsNone => 'Telegram、WhatsAppなどからエージェントに連絡できます';
+  String get phoneChannelsNone => 'Telegram、Signalなどからエージェントに連絡できます';
 
   @override
   String phoneChannelsOn(int count) {

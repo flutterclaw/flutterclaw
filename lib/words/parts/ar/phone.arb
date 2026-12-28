@@ -20,7 +20,7 @@
   "phoneWhoNetwork": "{count, plural, zero{الشبكة نفسها · لا أحد بعد} one{الشبكة نفسها · واحد لديه إذن الوصول} two{الشبكة نفسها · اثنان لديهما إذن الوصول} few{الشبكة نفسها · {count} لديهم إذن الوصول} many{الشبكة نفسها · {count} لديهم إذن الوصول} other{الشبكة نفسها · {count} لديهم إذن الوصول}}",
   "phoneWaiting": "{count, plural, zero{لا طلبات منتظرة} one{طلب واحد ينتظر} two{طلبان ينتظران} few{{count} طلبات تنتظر} many{{count} طلبًا ينتظر} other{{count} طلب ينتظر}}",
   "phoneChannels": "المراسلة",
-  "phoneChannelsNone": "تواصل مع وكلائك عبر Telegram وWhatsApp وغيرهما",
+  "phoneChannelsNone": "تواصل مع وكلائك عبر Telegram وSignal وغيرهما",
   "phoneChannelsOn": "{count, plural, zero{لا شيء مرتبط} one{تطبيق واحد مرتبط} two{تطبيقان مرتبطان} few{{count} تطبيقات مرتبطة} many{{count} تطبيقًا مرتبطًا} other{{count} تطبيق مرتبط}}",
   "phoneChannelsProblem": "أحدها يتطلب الانتباه",
   "phoneForAgents": "لوكلائك",

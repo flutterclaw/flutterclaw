@@ -1913,7 +1913,7 @@
   "phoneWhoNetwork": "{count, plural, =0{같은 네트워크 · 아직 없음} other{같은 네트워크 · {count}곳 접근 가능}}",
   "phoneWaiting": "{count, plural, other{요청 {count}개 대기 중}}",
   "phoneChannels": "메신저",
-  "phoneChannelsNone": "Telegram, WhatsApp 등으로 에이전트에게 연락하세요",
+  "phoneChannelsNone": "Telegram, Signal 등으로 에이전트에게 연락하세요",
   "phoneChannelsOn": "{count, plural, other{{count}개 연결됨}}",
   "phoneChannelsProblem": "점검이 필요한 메신저가 있어요",
   "phoneForAgents": "에이전트가 쓰는 기능",

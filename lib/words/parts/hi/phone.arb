@@ -20,7 +20,7 @@
   "phoneWhoNetwork": "{count, plural, =0{एक ही नेटवर्क · अभी कोई नहीं} one{एक ही नेटवर्क · {count} के पास ऐक्सेस} other{एक ही नेटवर्क · {count} के पास ऐक्सेस}}",
   "phoneWaiting": "{count, plural, one{{count} अनुरोध इंतज़ार में है} other{{count} अनुरोध इंतज़ार में हैं}}",
   "phoneChannels": "मैसेजिंग",
-  "phoneChannelsNone": "Telegram, WhatsApp वगैरह से अपने एजेंटों तक पहुँचें",
+  "phoneChannelsNone": "Telegram, Signal वगैरह से अपने एजेंटों तक पहुँचें",
   "phoneChannelsOn": "{count, plural, one{{count} कनेक्टेड} other{{count} कनेक्टेड}}",
   "phoneChannelsProblem": "इनमें से एक पर ध्यान देना ज़रूरी है",
   "phoneForAgents": "आपके एजेंटों के लिए",

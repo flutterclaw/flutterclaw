@@ -1913,7 +1913,7 @@
   "phoneWhoNetwork": "{count, plural, =0{Mesma rede · ninguém ainda} one{Mesma rede · {count} tem acesso} many{Mesma rede · {count} têm acesso} other{Mesma rede · {count} têm acesso}}",
   "phoneWaiting": "{count, plural, one{{count} pedido em espera} many{{count} de pedidos em espera} other{{count} pedidos em espera}}",
   "phoneChannels": "Apps de mensagens",
-  "phoneChannelsNone": "Fale com seus agentes pelo Telegram, WhatsApp e outros",
+  "phoneChannelsNone": "Fale com seus agentes pelo Telegram, Signal e outros",
   "phoneChannelsOn": "{count, plural, one{{count} conectado} many{{count} conectados} other{{count} conectados}}",
   "phoneChannelsProblem": "Um deles requer atenção",
   "phoneForAgents": "Para seus agentes",

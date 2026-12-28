@@ -7305,7 +7305,7 @@ class WordsNl extends Words {
 
   @override
   String get phoneChannelsNone =>
-      'Bereik je agents via Telegram, WhatsApp en andere apps';
+      'Bereik je agents via Telegram, Signal en andere apps';
 
   @override
   String phoneChannelsOn(int count) {

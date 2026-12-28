@@ -1913,7 +1913,7 @@
   "phoneWhoNetwork": "{count, plural, =0{同一网络 · 尚无人访问} other{同一网络 · {count} 个有访问权限}}",
   "phoneWaiting": "{count, plural, other{{count} 个请求待处理}}",
   "phoneChannels": "通讯应用",
-  "phoneChannelsNone": "通过 Telegram、WhatsApp 等联系你的智能体",
+  "phoneChannelsNone": "通过 Telegram、Signal 等联系你的智能体",
   "phoneChannelsOn": "{count, plural, other{已连接 {count} 个}}",
   "phoneChannelsProblem": "其中一个需要检查",
   "phoneForAgents": "供你的智能体使用",

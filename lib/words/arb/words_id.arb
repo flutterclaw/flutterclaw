@@ -1913,7 +1913,7 @@
   "phoneWhoNetwork": "{count, plural, =0{Jaringan yang sama · belum ada} other{Jaringan yang sama · {count} punya akses}}",
   "phoneWaiting": "{count, plural, other{{count} permintaan menunggu}}",
   "phoneChannels": "Perpesanan",
-  "phoneChannelsNone": "Hubungi agen Anda lewat Telegram, WhatsApp, dan lainnya",
+  "phoneChannelsNone": "Hubungi agen Anda lewat Telegram, Signal, dan lainnya",
   "phoneChannelsOn": "{count, plural, other{{count} terhubung}}",
   "phoneChannelsProblem": "Salah satunya perlu diperhatikan",
   "phoneForAgents": "Untuk agen Anda",

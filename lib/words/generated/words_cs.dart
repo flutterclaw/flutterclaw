@@ -7351,7 +7351,7 @@ class WordsCs extends Words {
 
   @override
   String get phoneChannelsNone =>
-      'Buďte se svými agenty ve spojení přes Telegram, WhatsApp a další';
+      'Buďte se svými agenty ve spojení přes Telegram, Signal a další';
 
   @override
   String phoneChannelsOn(int count) {

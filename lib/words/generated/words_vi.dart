@@ -7257,7 +7257,7 @@ class WordsVi extends Words {
 
   @override
   String get phoneChannelsNone =>
-      'Liên hệ với trợ lý qua Telegram, WhatsApp và các ứng dụng khác';
+      'Liên hệ với trợ lý qua Telegram, Signal và các ứng dụng khác';
 
   @override
   String phoneChannelsOn(int count) {
