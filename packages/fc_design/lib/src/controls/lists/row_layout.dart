@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../foundation/large_text.dart';
+
 enum RowSlot { leading, title, value, subtitle, trailing }
 
 /// The measures of a row, which differ between the platforms.
@@ -42,6 +44,7 @@ final class RowMetrics {
     lineGap: 1,
     topAlignFrom: double.infinity,
   );
+  static final _iosLarge = ios.large;
 
   static const material = RowMetrics(
     start: 16,
@@ -53,6 +56,23 @@ final class RowMetrics {
     lineGap: 0,
     topAlignFrom: 72,
   );
+
+  /// For large text on iOS, whose rows have many lines: the thing at the start
+  /// belongs to the first of them.
+  RowMetrics get large => RowMetrics(
+    start: start,
+    end: end,
+    vertical: vertical,
+    minHeight: minHeight,
+    gap: gap,
+    leadingWidth: leadingWidth,
+    lineGap: lineGap,
+    topAlignFrom: minHeight,
+  );
+
+  /// Those of a grouped list on iOS.
+  static RowMetrics iosOf(BuildContext context) =>
+      hasLargeText(context) ? _iosLarge : ios;
 
   final double start;
   final double end;

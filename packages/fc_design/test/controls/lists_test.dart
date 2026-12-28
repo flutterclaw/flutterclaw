@@ -36,6 +36,31 @@ void main() {
     );
   });
 
+  testWidgets('the symbol of iOS belongs to the first line of large text', (
+    tester,
+  ) async {
+    const symbol = SizedBox.square(key: ValueKey('symbol'), dimension: 30);
+    const more = 'It reads and writes files, and searches in all of them';
+    for (final row in const [
+      FcRow(title: 'Files', subtitle: more, leading: symbol),
+      FcPlainRow(title: 'Files', subtitle: more, leading: symbol),
+    ]) {
+      await pumpAgain(
+        tester,
+        row,
+        look: const FcLook(DesignLanguage.glass, textScale: 2),
+      );
+      final title = tester.getRect(find.text('Files'));
+      final middle = tester.getCenter(find.byKey(const ValueKey('symbol'))).dy;
+      expect(middle, inInclusiveRange(title.top, title.bottom));
+      await pumpAgain(tester, row, look: const FcLook(DesignLanguage.glass));
+      expect(
+        tester.getCenter(find.byKey(const ValueKey('symbol'))).dy,
+        closeTo(tester.getCenter(find.byWidget(row)).dy, 1),
+      );
+    }
+  });
+
   onBoth('busy and disabled rows take no taps', (tester, look) async {
     var taps = 0;
     for (final (busy, enabled) in [(true, true), (false, false)]) {

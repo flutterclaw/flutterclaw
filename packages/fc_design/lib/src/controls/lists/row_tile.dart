@@ -195,7 +195,7 @@ class RowTile extends StatelessWidget {
         selected: selected,
         builder: (context, separator) => RowLayout(
           metrics: fc.isApple
-              ? RowMetrics.ios
+              ? RowMetrics.iosOf(context)
               : subtitle == null
               ? RowMetrics.material
               : const RowMetrics.twoLines(),

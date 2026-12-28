@@ -133,7 +133,11 @@ class FcPlainRow extends StatelessWidget {
         selected: selected,
         onTap: onTap,
         builder: (context, {required quiet}) => RowLayout(
-          metrics: fc.isApple ? _ios : _material,
+          metrics: !fc.isApple
+              ? _material
+              : hasLargeText(context)
+              ? _iosLarge
+              : _ios,
           separator: !fc.isApple || quiet || last
               ? BorderSide.none
               : hairline(context),
@@ -189,6 +193,8 @@ class FcPlainRow extends StatelessWidget {
     lineGap: 0,
     topAlignFrom: double.infinity,
   );
+
+  static final _iosLarge = _ios.large;
 
   static const _material = RowMetrics(
     start: 16,
