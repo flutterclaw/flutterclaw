@@ -181,7 +181,7 @@ final class _Names {
 
   /// Of a line that a name can have without leaving too much of the line before
   /// it empty.
-  static const double _part = 0.7;
+  static const double _part = 0.65;
 
   void _writeName(String name) {
     if (_isAddress.hasMatch(name) && name.length > _room * _part) {

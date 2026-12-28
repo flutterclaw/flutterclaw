@@ -420,6 +420,18 @@ void main() {
         look: large,
       );
       expect(tester.findObstacles(target: 0), isEmpty, reason: name);
+      // An address ends its lines after a sign, however narrow the field is.
+      final shown = tester
+          .renderObject<RenderParagraph>(
+            find.descendant(
+              of: find.text(name == 'search' ? 'Chats, agents' : hint),
+              matching: find.byType(RichText),
+              matchRoot: true,
+            ),
+          )
+          .text
+          .toPlainText(includeSemanticsLabels: false);
+      if (name != 'search') expect(shown, contains('192.\u200B168.\u200B1.20'));
       final height = tester.getSize(find.byWidget(field)).height;
       // A tap anywhere on the words begins to write.
       final words = find.text(name == 'search' ? 'Chats, agents' : hint);

@@ -40,6 +40,13 @@ class MaterialFcTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     final fc = context.fc;
     final around = Directionality.of(context);
+    final hintDirection = field.isCode
+        ? directionOfCodeHint(field.hint, around)
+        : null;
+    final hintLines = linesOfHint(
+      context,
+      isOneLine: field.secret || (field.maxLines ?? field.lines) == 1,
+    );
     final invalid = field.error != null;
     final isAbove = field.label != null && hasLargeText(context);
     final height = heightOfField(
@@ -84,15 +91,16 @@ class MaterialFcTextField extends StatelessWidget {
                 labelText: isAbove ? null : field.label,
                 // Where the text will begin, not in the middle of a tall field.
                 alignLabelWithHint: !field.secret && field.lines > 1,
-                hintText: field.hint,
-                hintTextDirection: field.isCode
-                    ? directionOfCodeHint(field.hint, around)
-                    : null,
-                hintMaxLines: linesOfHint(
-                  context,
-                  isOneLine:
-                      field.secret || (field.maxLines ?? field.lines) == 1,
-                ),
+                hintText: hintLines == null ? field.hint : null,
+                hint: hintLines == null || field.hint == null
+                    ? null
+                    : _TallHint(
+                        field.hint!,
+                        lines: hintLines,
+                        direction: hintDirection,
+                        enabled: field.enabled,
+                      ),
+                hintTextDirection: hintDirection,
                 filled: true,
                 fillColor: context.fieldColor,
                 prefixIcon: field.icon == null ? null : FcIconView(field.icon!),
@@ -145,6 +153,35 @@ class MaterialFcTextField extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The hint of a field in large text, with lines that end where a reader expects it.
+class _TallHint extends StatelessWidget {
+  const _TallHint(
+    this.text, {
+    required this.lines,
+    required this.direction,
+    required this.enabled,
+  });
+
+  final String text;
+  final int lines;
+  final TextDirection? direction;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return WholeWords(
+      text,
+      maxLines: lines,
+      textDirection: direction,
+      textAlign: startEdge(Directionality.of(context)),
+      style: theme.textTheme.bodyLarge!.copyWith(
+        color: enabled ? theme.hintColor : theme.disabledColor,
+      ),
     );
   }
 }
@@ -286,6 +323,13 @@ class MaterialFieldRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final fc = context.fc;
     final around = Directionality.of(context);
+    final hintDirection = row.isCode
+        ? directionOfCodeHint(row.hint, around)
+        : null;
+    final hintLines = linesOfHint(
+      context,
+      isOneLine: row.secret || (row.maxLines ?? row.lines) == 1,
+    );
     final invalid = row.error != null;
     final isAbove = hasLargeText(context);
     final height = heightOfField(
@@ -318,14 +362,16 @@ class MaterialFieldRow extends StatelessWidget {
                 decoration: InputDecoration(
                   labelText: isAbove ? null : row.label,
                   alignLabelWithHint: !row.secret && row.lines > 1,
-                  hintText: row.hint,
-                  hintTextDirection: row.isCode
-                      ? directionOfCodeHint(row.hint, around)
-                      : null,
-                  hintMaxLines: linesOfHint(
-                    context,
-                    isOneLine: row.secret || (row.maxLines ?? row.lines) == 1,
-                  ),
+                  hintText: hintLines == null ? row.hint : null,
+                  hint: hintLines == null || row.hint == null
+                      ? null
+                      : _TallHint(
+                          row.hint!,
+                          lines: hintLines,
+                          direction: hintDirection,
+                          enabled: row.enabled,
+                        ),
+                  hintTextDirection: hintDirection,
                   suffixIcon: _tools(parts),
                   floatingLabelStyle: TextStyle(
                     color: invalid ? fc.colors.tone(FcTone.danger).ink : null,

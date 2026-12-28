@@ -100,8 +100,8 @@ void main() {
     }
     // Only as long as the letters are small does this one fit.
     expect(shown('192.168.1.20'), '192.168.1.20');
-    expect(shown('192.168.1.20', size: 34), '192.|168.|1.20');
-    expect(shown('example.com', size: 34), 'example.com');
+    expect(shown('192.168.1.20', size: 32), '192.|168.|1.20');
+    expect(shown('example.com', size: 32), 'example.com');
   });
 
   test('a number stays with what it counts', () {
