@@ -45,11 +45,22 @@ class _MemoryViewState extends ConsumerState<_MemoryView> with Acting {
 
   late final _editor = MemoryEditor(widget.own.home, widget.own.profile.id);
 
-  Future<_All> _load() async => (
-    about: await _editor.read(AgentDocument.user),
-    notes: await _editor.read(AgentDocument.memory),
-    isOff: await widget.own.home.isTurnedOff(widget.own.profile.id, _toolset),
-  );
+  /// Whether something is there. While nothing is, the button in the middle of
+  /// the page is enough.
+  bool _hasEntries = false;
+
+  Future<_All> _load() async {
+    final all = (
+      about: await _editor.read(AgentDocument.user),
+      notes: await _editor.read(AgentDocument.memory),
+      isOff: await widget.own.home.isTurnedOff(widget.own.profile.id, _toolset),
+    );
+    if (mounted) setState(() => _hasEntries = !_isEmpty(all));
+    return all;
+  }
+
+  static bool _isEmpty(_All all) =>
+      all.about.entries.isEmpty && all.notes.entries.isEmpty;
 
   Future<void> _write(AgentDocument document, [String? entry]) {
     final revisions = ref.read(agentRevisions);
@@ -102,12 +113,14 @@ class _MemoryViewState extends ConsumerState<_MemoryView> with Acting {
     return FcPage(
       title: words.agentsMemory,
       grouped: true,
-      primaryAction: FcBarItem(
-        id: 'remember',
-        label: words.agentsRemember,
-        icon: FcIcon.add,
-        onPressed: () => _write(AgentDocument.user),
-      ),
+      primaryAction: _hasEntries
+          ? FcBarItem(
+              id: 'remember',
+              label: words.agentsRemember,
+              icon: FcIcon.add,
+              onPressed: () => _write(AgentDocument.user),
+            )
+          : null,
       slivers: [
         ListenableBuilder(
           listenable: revisions,
@@ -116,7 +129,7 @@ class _MemoryViewState extends ConsumerState<_MemoryView> with Acting {
             about: (revisions.of(id), disabledToolsets, hash),
             waiting: const FcSkeleton.rows(6, leading: false),
             builder: (context, all, _) {
-              if (all.about.entries.isEmpty && all.notes.entries.isEmpty) {
+              if (_isEmpty(all)) {
                 return SliverFillRemaining(
                   hasScrollBody: false,
                   child: FcEmpty(

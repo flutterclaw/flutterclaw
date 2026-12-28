@@ -15,6 +15,18 @@ void main() {
   AgentProfile agent(String id) =>
       app.thisPhone.agents.all.value.firstWhere((agent) => agent.id == id);
 
+  testWidgets('an empty memory has one button to fill it', (tester) async {
+    await app.pump(
+      tester,
+      at: at(const [MemorySpot('phone', 'nova')]),
+      look: AppLooks.material,
+    );
+    expect(find.text(shownWords.agentsRemember), findsOneWidget);
+    app.navigator.place = at(const [MemorySpot('phone', 'default')]);
+    await tester.pumpAndSettle();
+    expect(find.text(shownWords.agentsRemember), findsOneWidget);
+  });
+
   group('model', () {
     final page = at(const [AgentModelSpot('phone', 'otto')]);
 
@@ -30,6 +42,39 @@ void main() {
       await tester.reach('A model of its own');
       await tester.reach(find.text('Claude Haiku 5.5').last);
       expect('${agent('nova').model}', 'anthropic/claude-haiku-5-5');
+    });
+
+    testWidgets('the default is that of the phone, whatever others have', (
+      tester,
+    ) async {
+      app.thisPhone.accounts.models.value = const DefaultModels(
+        model: ModelRef('ollama', 'qwen3:8b'),
+      );
+      expect(agent('otto').model, isNotNull);
+      await app.pump(tester, at: page);
+      final shared = tester.widget<FcCheckRow>(
+        find.widgetWithText(FcCheckRow, 'Default model'),
+      );
+      expect((shared.subtitle, shared.selected), ('qwen3:8b', false));
+    });
+
+    testWidgets('it is named before the machine has told its models', (
+      tester,
+    ) async {
+      app.machine.models.menu.value = const ModelMenu();
+      expect(agent('default').model, isNull);
+      await app.pump(
+        tester,
+        at: at(const [AgentSpot('phone', 'default')]),
+        look: const FcLook(DesignLanguage.material, size: Size(412, 1800)),
+      );
+      expect(
+        find.descendant(
+          of: find.widgetWithText(FcRow, 'Model'),
+          matching: find.text('claude-sonnet-5-6'),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('others take over in the order of the user', (tester) async {
