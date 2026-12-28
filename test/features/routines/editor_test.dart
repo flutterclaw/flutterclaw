@@ -214,6 +214,25 @@ void main() {
       );
     });
 
+    testWidgets('has one kind of arrow at the end of its rows on iOS', (
+      tester,
+    ) async {
+      final app = TestApp(isAndroid: false)..fillWithSamples();
+      await app.pump(
+        tester,
+        at: editorPlace('phone', 'briefing'),
+        look: const FcLook(DesignLanguage.glass, size: Size(402, 2000)),
+      );
+      await tapOn(tester, find.text('More options'));
+      (double?, Color?) lookOf(FcIcon arrow) => {
+        for (final view in tester.widgetList<FcIconView>(
+          find.byType(FcIconView),
+        ))
+          if (view.icon == arrow) (view.size, view.color),
+      }.single;
+      expect(lookOf(FcIcon.unfold), lookOf(FcIcon.next));
+    });
+
     testWidgets('agent, result and name are folded away', (tester) async {
       final app = await showRoutines(tester, at: editorPlace('studio'));
       expect(find.text('Vera · A chat of its own'), findsOneWidget);

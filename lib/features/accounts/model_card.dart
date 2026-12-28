@@ -121,7 +121,7 @@ class ModelCard extends ConsumerWidget {
                     if (onTap != null)
                       FcIconView(
                         FcIcon.unfold,
-                        size: FcSpace.x5,
+                        size: arrowSize(context, material: FcSpace.x5),
                         color: colors.textSecondary,
                       ),
                   ],

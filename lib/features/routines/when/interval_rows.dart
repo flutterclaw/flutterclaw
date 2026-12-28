@@ -112,7 +112,7 @@ Widget _unit(
     builder: (context, open) => FcRow(
       title: words.routinesUnit,
       value: name(chosen),
-      trailing: FcIconView(FcIcon.unfold, color: context.colors.textSecondary),
+      trailing: const FcRowArrow.choice(),
       disclosure: false,
       onTap: open,
     ),

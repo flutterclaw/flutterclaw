@@ -171,10 +171,7 @@ class _MoreSectionState extends ConsumerState<MoreSection> {
         value: limit == null
             ? words.routinesEndsNever
             : words.routinesEndsAfter(limit),
-        trailing: FcIconView(
-          FcIcon.unfold,
-          color: context.colors.textSecondary,
-        ),
+        trailing: const FcRowArrow.choice(),
         disclosure: false,
         onTap: open,
       ),
@@ -236,10 +233,7 @@ class _MoreSectionState extends ConsumerState<MoreSection> {
         icon: FcIcon.send,
         title: words.routinesDeliver,
         value: words.delivery(_form.deliverTo),
-        trailing: FcIconView(
-          FcIcon.unfold,
-          color: context.colors.textSecondary,
-        ),
+        trailing: const FcRowArrow.choice(),
         disclosure: false,
         onTap: open,
       ),

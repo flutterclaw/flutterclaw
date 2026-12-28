@@ -175,10 +175,7 @@ class _ScheduleSectionState extends State<ScheduleSection> {
       builder: (context, open) => FcRow(
         title: words.routinesRepeat,
         value: _kind(words, _draft.kind),
-        trailing: FcIconView(
-          FcIcon.unfold,
-          color: context.colors.textSecondary,
-        ),
+        trailing: const FcRowArrow.choice(),
         disclosure: false,
         onTap: open,
       ),

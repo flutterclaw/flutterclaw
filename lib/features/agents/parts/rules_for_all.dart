@@ -252,10 +252,7 @@ class _SetRow extends StatelessWidget {
         ].join('\n'),
         value: words.ruleChoice(effect),
         busy: isBusy,
-        trailing: FcIconView(
-          FcIcon.unfold,
-          color: context.colors.textSecondary,
-        ),
+        trailing: const FcRowArrow.choice(),
         disclosure: false,
         onTap: open,
       ),

@@ -55,7 +55,7 @@ export 'src/chat/output/code_block.dart' show FcCodeBlock;
 export 'src/chat/output/diff.dart';
 export 'src/chat/output/table.dart' show FcTableView;
 export 'src/chat/output/terminal.dart';
-export 'src/chat/quiet.dart' show FlushText, quietTint;
+export 'src/chat/quiet.dart' show FlushText, arrowSize, quietTint;
 export 'src/chat/reply_stream.dart';
 export 'src/chat/selection.dart';
 export 'src/chat/strings.dart';
