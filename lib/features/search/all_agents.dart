@@ -32,7 +32,7 @@ class AllAgents extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, room) {
               final least = MediaQuery.textScalerOf(context).scale(_cell);
-              final inRow = (room.maxWidth / least).floor().clamp(2, 4);
+              final inRow = (room.maxWidth / least).floor().clamp(2, 8);
               return Wrap(
                 children: [
                   for (final agent in shown)
