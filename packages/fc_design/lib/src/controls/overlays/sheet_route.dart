@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../../app/bar_item.dart';
+import '../../app/native/native_chrome.dart';
 import '../../app/strings.dart';
 import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
@@ -74,6 +75,10 @@ class _SheetState extends State<_Sheet> with SingleTickerProviderStateMixin {
   late final SheetExtent _extent;
   late final SheetScrollController _scroll;
 
+  /// Of the bars of the system, which are above everything that is drawn here.
+  NativeChrome? _chrome;
+  ChromeShadeClaim? _shade;
+
   /// Of a sheet that is as high as its content.
   double? _natural;
 
@@ -97,11 +102,27 @@ class _SheetState extends State<_Sheet> with SingleTickerProviderStateMixin {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _extent.motion = context.fc.motion;
+    final media = MediaQuery.of(context);
+    final chrome = context.fc.language == DesignLanguage.glass
+        ? NativeChromeScope.maybeOf(context)
+        : null;
+    if (chrome != _chrome) {
+      _shade?.release();
+      _chrome = chrome;
+      _shade = chrome?.claimShade(
+        window: media.size,
+        covered: Directionality.of(context) == TextDirection.ltr
+            ? EdgeInsets.only(left: media.viewPadding.left)
+            : EdgeInsets.only(right: media.viewPadding.right),
+      );
+    }
+    _shade?.update(window: media.size, active: Visibility.of(context));
   }
 
   @override
   void dispose() {
     widget.route.animation?.removeStatusListener(_onStatus);
+    _shade?.release();
     _scroll.dispose();
     _extent.dispose();
     super.dispose();
@@ -158,6 +179,7 @@ class _SheetState extends State<_Sheet> with SingleTickerProviderStateMixin {
         fc.isApple && math.min(media.size.width, media.size.height) > 600;
     _place(full, centered: centered);
     final floats = fc.isApple && (keyboard > 0 || centered);
+    final beside = _shade?.room ?? EdgeInsets.zero;
 
     final frame = SheetFrame(
       extent: _extent,
@@ -196,9 +218,14 @@ class _SheetState extends State<_Sheet> with SingleTickerProviderStateMixin {
         children: [
           IgnorePointer(
             child: AnimatedBuilder(
-              animation: Listenable.merge([_extent.height, route.animation]),
-              builder: (context, _) => ColoredBox(
-                color: fc.colors.scrim.withValues(
+              animation: Listenable.merge([
+                _extent.height,
+                route.animation,
+                _chrome?.spec,
+              ]),
+              builder: (context, _) => _dimmed(
+                beside,
+                fc.colors.scrim.withValues(
                   alpha:
                       fc.colors.scrim.a *
                       (fc.motion.reduced
@@ -211,7 +238,7 @@ class _SheetState extends State<_Sheet> with SingleTickerProviderStateMixin {
             ),
           ),
           Padding(
-            padding: EdgeInsets.only(bottom: keyboard),
+            padding: beside.copyWith(bottom: keyboard),
             child: FadeTransition(
               opacity: fc.motion.reduced
                   ? route.animation!
@@ -223,6 +250,16 @@ class _SheetState extends State<_Sheet> with SingleTickerProviderStateMixin {
           ),
         ],
       ),
+    );
+  }
+
+  /// The scrim. UIKit draws the part of it that lies over the sidebar.
+  Widget _dimmed(EdgeInsets beside, Color color) {
+    final shares = beside != EdgeInsets.zero && _chrome!.spec.value.hasSidebar;
+    _shade?.dim(shares ? color : const Color(0x00000000));
+    return Padding(
+      padding: shares ? beside : EdgeInsets.zero,
+      child: ColoredBox(color: color),
     );
   }
 

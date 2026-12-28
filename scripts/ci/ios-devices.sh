@@ -85,6 +85,11 @@ tour() {
       walk "$id" tour ios-accessibility-text "ios phone" \
         "chats,answer,permission,composer,settings" || failed=1
     fi
+    if [ "$look" = ipad ]; then
+      # A sheet beside the sidebar, which the system and Flutter dim together.
+      xcrun simctl ui "$id" appearance dark
+      walk "$id" tour ios-ipad-dark "ios tablet" model || failed=1
+    fi
     xcrun simctl shutdown "$id"
   done
   return $failed

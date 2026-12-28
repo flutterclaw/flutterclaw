@@ -12,6 +12,7 @@ final class ChromeBars {
   /// The engine outlives its window. The bars of the next one get what the last one had, because Dart
   /// only sends what has changed.
   private var last: ChromeSpec?
+  private var shade: ChromeShade?
   private var pictures: [String: UIImage] = [:]
 
   init(_ messenger: any FlutterBinaryMessenger) {
@@ -32,6 +33,7 @@ final class ChromeBars {
     let host = ChromeHost(container: container, events: ChromeEvents(channel))
     host.pictures = pictures
     if let last { host.update(last) }
+    host.show(shade)
     self.host = host
     self.container = container
   }
@@ -57,6 +59,10 @@ final class ChromeBars {
       last = spec
       host.update(spec)
       // The insets are right by now, which Dart waits for.
+      result(nil)
+    case "shade":
+      shade = ChromeShade(Payload(call.arguments))
+      host.show(shade)
       result(nil)
     case "art":
       let arguments = call.arguments as? [String: Any]

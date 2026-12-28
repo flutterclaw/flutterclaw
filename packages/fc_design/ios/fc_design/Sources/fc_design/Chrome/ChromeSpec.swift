@@ -5,20 +5,51 @@ struct ChromeSpec: Equatable {
   var visible: Bool
   /// The page on the screen has no bars, so nothing may be reserved for them.
   var bare: Bool
+  /// A sheet of Flutter is open beside the sidebar, the one bar that stays then: it is dimmed with the
+  /// page, and nothing reaches it.
+  var shaded: Bool
   var accent: UIColor?
   var badge: UIColor?
   var onBadge: UIColor?
   var shell: ChromeShell?
   var columns: [ChromeColumn]
 
+  /// Of the bar at the bottom or at the top, and of the sidebar with it.
+  var hidesTabs: Bool { shell?.hidden ?? true }
+  var hidesSidebar: Bool {
+    guard let shell else { return true }
+    return !shell.sidebar || !shell.sidebarShown
+  }
+  /// The strip above the tabs. It would stay behind without them, and stand over a sheet.
+  var strip: ChromeAccessory? { hidesTabs || shaded ? nil : shell?.accessory }
+
   init(_ map: Payload) {
     visible = map.bool("visible")
     bare = map.bool("bare")
+    shaded = map.bool("shaded")
     accent = map.color("accent")
     badge = map.color("badge")
     onBadge = map.color("onBadge")
     shell = map.child("shell").map(ChromeShell.init)
     columns = map.children("columns").map(ChromeColumn.init)
+  }
+}
+
+/// The part of the scrim of a sheet that lies over the sidebar, as it is in this frame.
+struct ChromeShade: Equatable {
+  /// In the window, of which it has the whole height.
+  var left: CGFloat
+  var width: CGFloat
+  var color: UIColor
+
+  /// Nil when nothing is dimmed.
+  init?(_ map: Payload) {
+    guard let left = map.number("left"), let width = map.number("width"),
+      let color = map.color("color")
+    else { return nil }
+    self.left = left
+    self.width = width
+    self.color = color
   }
 }
 

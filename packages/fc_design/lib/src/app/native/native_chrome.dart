@@ -23,10 +23,16 @@ final class NativeChrome {
 
   final List<ChromeShellClaim> _shells = [];
   final List<ChromePageClaim> _pages = [];
+  final List<ChromeShadeClaim> _shades = [];
   final ValueNotifier<ChromeSpec> _spec = ValueNotifier(const ChromeSpec());
+  final ValueNotifier<ChromeShade?> _shade = ValueNotifier(null);
   final Set<String> _art = {};
+
+  /// The one in the bars of [_spec].
+  ChromeShellClaim? _shell;
   Map<String, Object?>? _sent;
   bool _scheduled = false;
+  bool _shadeScheduled = false;
   bool _closed = false;
   int _nextPage = 1;
   int _inFlight = 0;
@@ -37,6 +43,9 @@ final class NativeChrome {
 
   /// What the bars show now. The tests of the app draw it.
   ValueListenable<ChromeSpec> get spec => _spec;
+
+  /// What dims the sidebar now.
+  ValueListenable<ChromeShade?> get shade => _shade;
 
   /// [accent] is for what is selected and for the main action, [badge] and
   /// [onBadge] for a count that waits for the user.
@@ -70,6 +79,27 @@ final class NativeChrome {
     return claim;
   }
 
+  /// For a sheet that opens in [window], whose bars now cover [covered] of it at
+  /// the side of the sidebar.
+  ChromeShadeClaim claimShade({
+    required Size window,
+    required EdgeInsets covered,
+  }) {
+    final spec = _spec.value;
+    final place = switch (spec) {
+      _ when spec.visible =>
+        spec.hasSidebar && covered.horizontal > 0
+            ? (shell: _shell!, window: window, room: covered)
+            : null,
+      // Over another sheet.
+      _ when !spec.bare => _shades.lastOrNull?._place,
+      _ => null,
+    };
+    final claim = ChromeShadeClaim._(this, place);
+    _shades.add(claim);
+    return claim;
+  }
+
   /// Whether the picture [key] has been sent.
   bool hasArt(String key) => _art.contains(key);
 
@@ -92,6 +122,7 @@ final class NativeChrome {
     _closed = true;
     _channel.setMethodCallHandler(null);
     _spec.dispose();
+    _shade.dispose();
     _settled.dispose();
   }
 
@@ -116,13 +147,19 @@ final class NativeChrome {
     for (final claim in _pages) {
       if (claim._column != null) columns[claim._pane] = claim;
     }
+    final bare = _pages.any((claim) => claim._bare);
+    final below = shell == null && columns.isEmpty && !bare
+        ? _shades.lastOrNull?._sidebar
+        : null;
+    _shell = shell ?? below;
     final next = ChromeSpec(
-      shell: shell?._shell,
+      shell: _shell?._shell,
       columns: [
         for (final pane in columns.keys.toList()..sort())
           columns[pane]!._column!,
       ],
-      bare: _pages.any((claim) => claim._bare),
+      bare: bare,
+      shaded: below != null,
       accent: _colors.$1,
       badge: _colors.$2,
       onBadge: _colors.$3,
@@ -140,6 +177,40 @@ final class NativeChrome {
       _inFlight--;
       if (!_closed && !isSettling) _settled();
     });
+  }
+
+  /// Together with the frame that shows the rest of the scrim.
+  void _scheduleShade() {
+    if (_shadeScheduled || _closed) return;
+    _shadeScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _shadeScheduled = false;
+      if (_closed) return;
+      final next = _shadeNow();
+      if (next == _shade.value) return;
+      _shade.value = next;
+      callPlatform(
+        _channel.invokeMethod<void>('shade', next?.toMap()),
+        'dimming the sidebar',
+      );
+    });
+  }
+
+  ChromeShade? _shadeNow() {
+    var color = const Color(0x00000000);
+    _ShadePlace? place;
+    for (final claim in _shades) {
+      if (claim._color.a == 0 || claim._place == null) continue;
+      place = claim._place;
+      color = Color.alphaBlend(claim._color, color);
+    }
+    if (place == null) return null;
+    final EdgeInsets(:left, :horizontal) = place.room;
+    return ChromeShade(
+      left: left > 0 ? 0 : place.window.width - horizontal,
+      width: horizontal,
+      color: color,
+    );
   }
 
   /// The bars changed by themselves. If the app does not follow, they have to go
@@ -255,6 +326,61 @@ final class ChromePageClaim {
     _chrome
       .._pages.remove(this)
       .._schedule();
+  }
+}
+
+/// Where a sheet found the sidebar: what it covers of the window.
+typedef _ShadePlace = ({ChromeShellClaim shell, Size window, EdgeInsets room});
+
+/// The request of a sheet to dim the sidebar in place of hiding it. The sheet
+/// opens beside it.
+final class ChromeShadeClaim {
+  ChromeShadeClaim._(this._chrome, this._place);
+
+  final NativeChrome _chrome;
+
+  /// Null where the bars had no sidebar.
+  final _ShadePlace? _place;
+  Color _color = const Color(0x00000000);
+  Size? _window;
+  bool _active = false;
+
+  /// What the sheet leaves free for the sidebar. Nothing once the window has
+  /// another size: the bars are hidden then, as below a dialog.
+  EdgeInsets get room => switch (_place) {
+    final place? when place.window == _window => place.room,
+    _ => EdgeInsets.zero,
+  };
+
+  ChromeShellClaim? get _sidebar =>
+      _active &&
+          room != EdgeInsets.zero &&
+          _chrome._shells.contains(_place!.shell)
+      ? _place.shell
+      : null;
+
+  /// The sheet is in [window]. It is not [active] while something else has taken
+  /// the place of the whole app.
+  void update({required Size window, required bool active}) {
+    if (window == _window && active == _active) return;
+    _window = window;
+    _active = active;
+    _chrome._schedule();
+  }
+
+  /// The scrim of the sheet as it is in this frame, transparent if the sheet
+  /// draws it over the whole window. To be called while a frame is built.
+  void dim(Color color) {
+    if (color == _color) return;
+    _color = color;
+    _chrome._scheduleShade();
+  }
+
+  void release() {
+    _chrome
+      .._shades.remove(this)
+      .._schedule()
+      .._scheduleShade();
   }
 }
 

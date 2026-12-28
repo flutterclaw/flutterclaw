@@ -9,7 +9,8 @@ hand you can also choose a part of it, because Macs are rare on GitHub: a job th
 There are three journeys in `test/devices`:
 
 - **`tour.journey`** shows every important screen, with a life that is made up (`tour_main.dart`). It runs in light, dark, with
-  large text and in a large window. Look at its pictures after a change of the design.
+  large text and in a large window. Look at its pictures after a change of the design. The iPad shows a sheet beside the
+  sidebar in light (`ios-ipad`) and in dark (`ios-ipad-dark`): the system dims the one half and Flutter the other.
 - **`app.journey`** uses the app as it is, from the first start on: account, chat, permission, a kill in the middle of an
   answer, and clients of Hermes and OpenClaw that connect to the phone. `companion.dart` plays the model and the other computers.
 - **`moving.journey`** starts it for the first time on a phone with the data of version 1, which `old_home.dart` writes: what has

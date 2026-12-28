@@ -207,6 +207,13 @@ with a hairline. We do not imitate glass with shaders. The glass of the composer
 of the system in the middle of ours. It is there only while nothing lies over its page: its
 shadow would show on top of a sheet.
 
+Below a sheet the bars leave, because they are above everything we draw. Only the sidebar of an
+iPad stays where it is and is dimmed with the page: a view of the system lies over it and
+follows the scrim, frame by frame, that Flutter draws over the rest. The sheet is in the middle
+of what the sidebar leaves. A touch on the sidebar is one on the scrim then, and neither a
+screen reader nor a keyboard gets to it. While the window has another size than when the sheet
+opened, the sidebar is hidden too, and the sheet has the whole window.
+
 In the sidebar of an iPad the buttons above and below the tabs have their symbols and titles
 in line with those of the tabs. The system gives the selected tab the accent. With a keyboard
 attached, it is gray while the focus is somewhere else, and that stays so: it says where the

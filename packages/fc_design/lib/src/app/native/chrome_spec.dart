@@ -1,3 +1,5 @@
+import 'dart:ui' show Color;
+
 import 'package:flutter/foundation.dart';
 
 /// What the system's bars show, as values that can be compared and sent.
@@ -10,6 +12,7 @@ final class ChromeSpec {
     this.shell,
     this.columns = const [],
     this.bare = false,
+    this.shaded = false,
     this.accent = 0,
     this.badge = 0,
     this.onBadge = 0,
@@ -26,6 +29,10 @@ final class ChromeSpec {
   /// with a dialog over it: its content must not move while the bars are gone.
   final bool bare;
 
+  /// A sheet is open beside the sidebar. The sidebar stays where it is, out of
+  /// reach and below a [ChromeShade], and all other bars are gone.
+  final bool shaded;
+
   /// Color of what is selected and of the main action, ARGB.
   final int accent;
 
@@ -33,12 +40,19 @@ final class ChromeSpec {
   final int badge;
   final int onBadge;
 
-  bool get visible => shell != null || columns.isNotEmpty;
+  bool get visible => !shaded && (shell != null || columns.isNotEmpty);
+
+  /// The sidebar is on the screen, in reach or not.
+  bool get hasSidebar => switch (shell) {
+    final shell? => shell.sidebar && shell.sidebarShown,
+    null => false,
+  };
 
   Map<String, Object?> toMap() => {
     'visible': visible,
     if (bare && !visible) 'bare': true,
-    if (visible) ...{
+    if (shaded) 'shaded': true,
+    if (visible || shaded) ...{
       'accent': accent,
       'badge': badge,
       'onBadge': onBadge,
@@ -46,6 +60,38 @@ final class ChromeSpec {
       'columns': [for (final column in columns) column.toMap()],
     },
   };
+}
+
+/// The part of a scrim that lies over the sidebar. Flutter cannot draw it there,
+/// because the bars are above everything of ours.
+@immutable
+final class ChromeShade {
+  const ChromeShade({
+    required this.left,
+    required this.width,
+    required this.color,
+  });
+
+  /// In the window, of which it has the whole height.
+  final double left;
+  final double width;
+  final Color color;
+
+  Map<String, Object?> toMap() => {
+    'left': left,
+    'width': width,
+    'color': color.toARGB32(),
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is ChromeShade &&
+      other.left == left &&
+      other.width == width &&
+      other.color == color;
+
+  @override
+  int get hashCode => Object.hash(left, width, color);
 }
 
 /// The navigation of the app: tab bar or sidebar.

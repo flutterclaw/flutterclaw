@@ -93,6 +93,11 @@ tap Ask Molty anything
 tap Claude Sonnet 5.6
 see Reads up to 1M tokens
 shot chat-model
+# Below a sheet the sidebar is dimmed, and a screen reader does not get to it.
+ios: tablet: gone Routines
+ios: tablet: tap Close
+ios: tablet: see Routines
+ios: tablet: shot chat-model-closed
 
 chapter new chat
 open

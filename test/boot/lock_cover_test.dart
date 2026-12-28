@@ -215,6 +215,36 @@ void main() {
     expect(find.text('a surprise'), findsOneWidget);
   });
 
+  testWidgets('the sidebar beside a sheet waits there as well', (tester) async {
+    final app = _locked(person: NativeUnlock.yes, isAndroid: false);
+    await app.pump(tester, look: AppLooks.iPad, hasDoor: true);
+    showFcSheet<void>(
+      app.navigator.state!.context,
+      title: 'Plans',
+      builder: (_) => const SizedBox(),
+    ).ignore();
+    await tester.pumpAndSettle();
+    final sidebar = find.text(englishWords.appRoutines);
+    final sheet = tester.getRect(find.text('Plans'));
+    expect(sidebar, findsOneWidget);
+
+    app.owner
+      ..person = NativeUnlock.cancelled
+      ..away = const Duration(minutes: 1);
+    tester
+      ..leave()
+      ..comeBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Plans'), findsNothing);
+    expect(sidebar, findsNothing);
+
+    app.owner.person = NativeUnlock.yes;
+    await tester.tap(_unlock);
+    await tester.pumpAndSettle();
+    expect(sidebar, findsOneWidget);
+    expect(tester.getRect(find.text('Plans')), sheet);
+  });
+
   testWidgets('back leaves the app, and no page behind the door', (
     tester,
   ) async {

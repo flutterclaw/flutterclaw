@@ -69,13 +69,15 @@ final class ChromeHost: NSObject {
   func update(_ next: ChromeSpec) {
     let previous = spec
     spec = next
-    guard next.visible else {
+    overlay.isShaded = next.shaded
+    guard next.visible || next.shaded else {
+      // Beside a sheet it is a window of another size that takes the sidebar away: at once.
       setBarsHidden(animated: previous.visible && canAnimate)
       // Below a dialog the content stays where it is, although the bars are gone.
       if next.bare { setInsets(.zero) }
       return
     }
-    let animated = previous.visible && canAnimate
+    let animated = (previous.visible || previous.shaded) && canAnimate
     overlay.isHidden = false
     var look = ChromeLook(accent: next.accent, badge: next.badge, onBadge: next.onBadge)
     look.changed = !look.hasSameColors(as: self.look)
@@ -83,13 +85,18 @@ final class ChromeHost: NSObject {
     applying {
       if look.changed { applyColors() }
       if let shell = next.shell { apply(shell, animated: animated) }
-      selected?.page.update(next.columns, look: look, animated: animated) { pictures[$0] }
+      // Below a sheet they leave as they are.
+      if next.visible {
+        selected?.page.update(next.columns, look: look, animated: animated) { pictures[$0] }
+      }
       setBarsHidden(animated: animated)
     }
     // The frame that Flutter draws next should know about them already.
     container?.view.layoutIfNeeded()
     publishInsets()
   }
+
+  func show(_ shade: ChromeShade?) { overlay.show(shade) }
 
   private var canAnimate: Bool {
     overlay.window != nil && !UIAccessibility.isReduceMotionEnabled
@@ -221,14 +228,11 @@ final class ChromeHost: NSObject {
   /// Bars go away by moving out. Fading them would break the glass.
   private func setBarsHidden(animated: Bool) {
     applying {
-      let shell = spec.visible ? spec.shell : nil
-      let hidesTabs = shell?.hidden ?? true
-      // It would stay behind without the tab bar.
-      apply(hidesTabs ? nil : shell?.accessory, animated: animated)
+      let (hidesTabs, hidesSidebar) = (spec.hidesTabs, spec.hidesSidebar)
+      apply(spec.strip, animated: animated)
       if controller.isTabBarHidden != hidesTabs {
         controller.setTabBarHidden(hidesTabs, animated: animated)
       }
-      let hidesSidebar = !(shell?.sidebar ?? false) || !(shell?.sidebarShown ?? false)
       if controller.sidebar.isHidden != hidesSidebar {
         if animated {
           UIView.animate(withDuration: 0.3) { self.controller.sidebar.isHidden = hidesSidebar }
@@ -296,6 +300,7 @@ extension ChromeHost: UITabBarControllerDelegate, UITabBarController.Sidebar.Del
   func tabBarController(
     _ tabBarController: UITabBarController, shouldSelectTab tab: UITab
   ) -> Bool {
+    guard !spec.shaded else { return false }
     // Only the user gets here. A tap on the selected tab is not reported otherwise.
     if tab === tabBarController.selectedTab { report(tab) }
     return true

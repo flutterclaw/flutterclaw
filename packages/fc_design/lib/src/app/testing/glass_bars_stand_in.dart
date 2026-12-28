@@ -54,10 +54,28 @@ class GlassBarsStandIn extends StatelessWidget {
               ),
               child: GlassViewScope(builder: _glassView, child: child!),
             ),
-            if (spec.visible)
+            if (spec.visible || spec.shaded)
               ExcludeSemantics(
-                child: _Bars(spec: spec, frame: frame),
+                // Touches go to the scrim of the sheet then.
+                child: IgnorePointer(
+                  ignoring: spec.shaded,
+                  child: _Bars(spec: spec, frame: frame),
+                ),
               ),
+            ValueListenableBuilder(
+              valueListenable: chrome.shade,
+              builder: (context, shade, _) => shade == null
+                  ? const SizedBox.shrink()
+                  : Positioned(
+                      left: shade.left,
+                      width: shade.width,
+                      top: 0,
+                      bottom: 0,
+                      child: IgnorePointer(
+                        child: ColoredBox(color: shade.color),
+                      ),
+                    ),
+            ),
           ],
         );
       },
