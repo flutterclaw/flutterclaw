@@ -62,6 +62,111 @@ not change by more than the runs differ among themselves.
 `tool/bench.dart` in the same package measures lists, searches and pages on a phone
 that was used for years.
 
+## The app
+
+Budgets for a phone of the middle class. **No phone has measured any of this yet.**
+
+| Budget | Why |
+|---|---|
+| A picture is built and painted in 8 ms | Half of a frame at 60 Hz, a whole one at 120 Hz |
+| The page shows itself without the agents, the network or a font | They come when they come |
+| While an answer arrives, 8 pictures a second | On an emulator each costs 30 ms of the processor and wakes 15 threads |
+| Nothing happens: no picture and no timer | [energy.md](energy.md) |
+
+`tool/bench.dart` goes through what people do most, with 500 chats and with chats of 200
+and 2,000 messages, and prints a table. The machines, the chats and the answers are those
+of the tests, so it needs no network. On a phone:
+
+```bash
+flutter run --profile --flavor full -t tool/bench.dart    # on an iPhone without --flavor
+#   one part of it: --dart-define=ONLY=answer
+```
+
+It is installed in place of the app. On Android, if the app on the phone has another
+signature, such as the one from a store, `flutter run` deletes it first, with all its
+chats and agents. Take a phone without them.
+
+### On a computer
+
+The same program in profile mode on the computer from above, as a Linux program in a window
+of 412 × 915 points, on 28 December 2026. It has the look of Android. The processor draws
+its pictures and no graphics chip, so times and percentages say nothing about a phone. How
+many pictures the app asks for is the same there, but a slow phone leaves some of them out.
+Before and after the changes below took turns, three times each; this is the median.
+
+| | Pictures a second, before | After | Processor, before | After |
+|---|---|---|---|---|
+| An answer, 5 pieces a second | 28 | 8 | 76 % | 27 % |
+| An answer, 50 pieces a second | 34 | 9 | 102 % | 32 % |
+| An answer, 200 pieces a second | 34 | 10 | 107 % | 39 % |
+| An answer, while somebody reads further up | 25 | 8 | 83 % | 30 % |
+| A step of the agent takes its time | 25 | 9 | 76 % | 28 % |
+| One of 500 chats changes ten times a second | 53 | 9 | 190 % | 47 % |
+| Nothing happens, in the list or in a chat | 0 | 0 | 0 % | 0 % |
+
+A letter takes 1.1 ms to build instead of 2.0 ms. What has not changed: with 10 KB in the
+field a letter takes 2.4 ms and two pictures, and scrolling costs what it did.
+
+**Over the budget:** when the list of 500 chats or a chat of 2,000 messages opens, the
+slowest picture takes 32 ms to build, before and after.
+
+An emulator has measured the app only before these changes: 14.2 and 15.5 s of its
+processor for 30 s of an answer, with 463 and 515 pictures, which is about 16 a second.
+Its newest numbers are in [energy.md](energy.md#the-finished-app).
+
+### What one picture costs
+
+Counted by tests, so these numbers are the same on every machine. The page is a chat of
+200 messages, and the answer has come to a block of code.
+
+| | Before | After | Test |
+|---|---|---|---|
+| Pictures in the first five seconds of an answer, 50 pieces a second (Android) | 187 | 49 | `live_cost_test.dart` |
+| The same (iOS) | 121 | 59 | `live_cost_test.dart` |
+| Pictures a second while the orb breathes and words arrive | 36 | 8 | `orb_test.dart` |
+| A step of the orb: widgets built, objects painted (Android) | 1, 28 | 0, 5 | `live_cost_test.dart` |
+| A few words more: the same (Android) | 60, 348 | 20, 142 | `live_cost_test.dart` |
+| A few words more: the same (iOS) | 38, 181 | 16, 108 | `live_cost_test.dart` |
+| Pictures for a new line of an answer, with a service that reads the screen | 2 | 1 | `live_cost_test.dart` |
+| A step of the agent builds | the whole page | the conversation | `live_cost_test.dart` |
+| A letter in the composer builds | the field and all buttons | the field | `composer_writing_test.dart` |
+| One chat of a list changes: rows built | all that can be seen | 1 | `chat_feed_view_test.dart` |
+| Pictures until a row on Android shows its new text | 14 | 1 | `lists_test.dart` |
+
+What was behind it:
+
+- The orb and the words each had a clock of their own. Now both move with the steps of
+  `StepClock`, and pictures that would have been two are one.
+- A widget that is built again below a `LayoutBuilder` makes everything in the same layer
+  be painted again. The bars, the body and the composer of a page have layers of their
+  own now.
+- Pages followed the whole timeline and lists handed out new rows. `LiveBuilder` with
+  `select` follows a part, and a row stays the same object while its chat does.
+- After a layout Flutter tells assistive technology how long a list has become, and asks
+  for a picture to do so. A conversation tells it with the next step of the clock. Tables
+  and blocks of code still ask for one of their own when they get wider.
+- The shape of a row on Android was not equal to the same shape. So a row that was built
+  again moved from one to the other for 200 ms.
+
+Long lists of all kinds build what can be seen (`long_lists_test.dart`), and the chats of
+last time are there before the agents are (`running_app_test.dart`).
+
+### The way to the screen
+
+An answer goes from the agent through the gateway and a socket between two isolates to the
+client, as text. Measured without a screen, compiled as for a phone, with a model that
+writes at an even speed:
+
+| Text goes out every | Pieces a second | Processor | Messages | Bytes |
+|---|---|---|---|---|
+| 60 ms, as it is | 5 | 3 ms/s | 5/s | 1.8 KB/s |
+| 60 ms | 50 | 10 ms/s | 16/s | 6.2 KB/s |
+| 100 ms | 50 | 9 ms/s | 10/s | 4.0 KB/s |
+| 125 ms | 50 | 9 ms/s | 8/s | 3.3 KB/s |
+
+That is one hundredth of a core, and longer intervals save nothing that can be measured but
+bytes. So the interval stays, and other clients keep their smooth text.
+
 ## What clients get
 
 ```bash
