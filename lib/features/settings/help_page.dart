@@ -121,65 +121,74 @@ class _Question extends StatelessWidget {
   final VoidCallback onAction;
 
   @override
-  Widget build(BuildContext context) => FcRowSurface(
-    padding: EdgeInsets.zero,
-    onTap: onTap,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Semantics(
-          button: true,
-          expanded: isOpen,
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: context.fc.target),
-            child: Padding(
-              padding: const EdgeInsets.all(FcSpace.x4),
-              child: Row(
-                spacing: FcSpace.x3,
-                children: [
-                  Expanded(child: Text(question, style: context.type.headline)),
-                  FcIconView(
-                    isOpen ? FcIcon.up : FcIcon.down,
-                    size: FcSpace.x5,
-                    color: context.colors.textSecondary,
-                  ),
-                ],
+  Widget build(BuildContext context) {
+    final title = WholeWords(question, style: context.type.headline);
+    final mark = FcIconView(
+      isOpen ? FcIcon.up : FcIcon.down,
+      size: FcSpace.x5,
+      color: context.colors.textSecondary,
+    );
+    return FcRowSurface(
+      padding: EdgeInsets.zero,
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            button: true,
+            expanded: isOpen,
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: context.fc.target),
+              child: Padding(
+                padding: const EdgeInsets.all(FcSpace.x4),
+                child: hasHugeText(context)
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [title, mark],
+                      )
+                    : Row(
+                        spacing: FcSpace.x3,
+                        children: [
+                          Expanded(child: title),
+                          mark,
+                        ],
+                      ),
               ),
             ),
           ),
-        ),
-        SoftSize(
-          child: isOpen
-              ? Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    FcSpace.x4,
-                    0,
-                    FcSpace.x4,
-                    FcSpace.x4,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: FcSpace.x3,
-                    children: [
-                      Text(
-                        answer,
-                        style: context.type.callout.copyWith(
-                          color: context.colors.textSecondary,
+          SoftSize(
+            child: isOpen
+                ? Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      FcSpace.x4,
+                      0,
+                      FcSpace.x4,
+                      FcSpace.x4,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: FcSpace.x3,
+                      children: [
+                        Text(
+                          answer,
+                          style: context.type.callout.copyWith(
+                            color: context.colors.textSecondary,
+                          ),
                         ),
-                      ),
-                      FcButton(
-                        label: action,
-                        kind: FcButtonKind.secondary,
-                        size: FcButtonSize.small,
-                        onPressed: onAction,
-                      ),
-                    ],
-                  ),
-                )
-              : const SizedBox(width: double.infinity),
-        ),
-      ],
-    ),
-  );
+                        FcButton(
+                          label: action,
+                          kind: FcButtonKind.secondary,
+                          size: FcButtonSize.small,
+                          onPressed: onAction,
+                        ),
+                      ],
+                    ),
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
+        ],
+      ),
+    );
+  }
 }

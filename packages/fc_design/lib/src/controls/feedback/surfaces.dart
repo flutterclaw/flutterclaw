@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../app/strings.dart';
 import '../../foundation/icons.dart';
+import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
@@ -51,6 +52,16 @@ class FcBanner extends StatelessWidget {
     final inset = ((fc.target - line) / 2).clamp(FcSpace.x2, FcSpace.x4);
     // Large text fills the button, which then needs air of its own below it.
     final air = (inset - (fc.target - line) / 2).clamp(0.0, FcSpace.x2);
+    final mark = Padding(
+      padding: EdgeInsets.only(top: inset + (line - symbol) / 2),
+      child: FcIconView(
+        icon ?? iconOfTone(this.tone),
+        size: symbol,
+        color: tone.ink,
+      ),
+    );
+    // A long word needs the whole width.
+    final isStacked = hasHugeText(context);
     return Semantics(
       container: true,
       liveRegion: true,
@@ -68,15 +79,7 @@ class FcBanner extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Padding(
-                padding: EdgeInsets.only(top: inset + (line - symbol) / 2),
-                child: FcIconView(
-                  icon ?? iconOfTone(this.tone),
-                  size: symbol,
-                  color: tone.ink,
-                ),
-              ),
-              const SizedBox(width: FcSpace.x3),
+              if (!isStacked) ...[mark, const SizedBox(width: FcSpace.x3)],
               Expanded(
                 // The button moves below a text that needs the whole width.
                 child: Wrap(
@@ -85,6 +88,14 @@ class FcBanner extends StatelessWidget {
                   // The target of the button has space of its own above its words.
                   runSpacing: FcSpace.x1 - inset,
                   children: [
+                    if (isStacked)
+                      SizedBox(
+                        width: double.infinity,
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: mark,
+                        ),
+                      ),
                     Padding(
                       padding: EdgeInsets.symmetric(vertical: inset),
                       child: WholeWords(text, style: style),
