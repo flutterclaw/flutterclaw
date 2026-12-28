@@ -105,11 +105,19 @@ void main() {
     final id = first.json.str('id');
     expect((await api.get('/v1/responses/$id')).status, 404);
 
-    // While the server is off, nobody tells it.
+    // Nobody tells the server while it does not run.
     final second = await respond({'input': 'my secret', 'conversation': 'a'});
     expect(second.status, 200, reason: second.text);
     await api.restart(meanwhile: () => delete(second));
-    expect(runtime.storage.readAll('api.resp.'), isEmpty);
+    api.phone.model.says('third');
+    final third = await respond({'input': 'hello', 'conversation': 'a'});
+    expect(third.status, 200, reason: third.text);
+    final old = second.json.str('id');
+    expect((await api.get('/v1/responses/$old')).status, 404);
+    expect(
+      runtime.storage.readAll('api.resp.').values.join(),
+      isNot(contains('my secret')),
+    );
   });
 
   test('going back to an older response branches', () async {

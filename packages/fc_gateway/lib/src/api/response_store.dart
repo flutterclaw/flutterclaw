@@ -31,8 +31,6 @@ final class StoredResponse {
 /// deletes it.
 final class ResponseStore {
   ResponseStore(this._runtime, this._clock, {this.maxEntries = 100}) {
-    // Sessions may have been deleted while the server was off.
-    _removeWhere((session) => _runtime.sessions.find(session) == null);
     _events = _runtime.events.listen((event) {
       if (event is! SessionMutated) return;
       final gone = event.receipt.deletedIds;
@@ -75,6 +73,11 @@ final class ResponseStore {
     final body = json?.object('r');
     final sessionId = json?.str('s');
     if (json == null || body == null || sessionId == null) return null;
+    // Deleted while nobody listened, as when the runtime starts.
+    if (_runtime.sessions.find(sessionId) == null) {
+      _remove([_name(by, id)]);
+      return null;
+    }
     return StoredResponse(
       body: body,
       sessionId: sessionId,
@@ -95,9 +98,12 @@ final class ResponseStore {
     return true;
   }
 
-  /// The latest response of the conversation [by] calls [name].
-  String? latestOf(Principal by, String name) =>
-      _storage.read('$_conversationPrefix${by.id}\n$name');
+  /// The latest response of the conversation [by] calls [name]. Null if it is
+  /// gone: the conversation could never be continued, so it begins anew.
+  String? latestOf(Principal by, String name) {
+    final id = _storage.read('$_conversationPrefix${by.id}\n$name');
+    return id == null || get(by, id) == null ? null : id;
+  }
 
   void setLatest(Principal by, String name, String id) {
     if (_storage.read(_name(by, id)) == null) return;
@@ -121,8 +127,7 @@ final class ResponseStore {
         key,
   ]);
 
-  /// A conversation without its latest response begins anew: it could never be
-  /// continued.
+  /// With the conversations that ended with one of them.
   void _remove(List<String> names) {
     if (names.isEmpty) return;
     final ids = {for (final name in names) name.split('\n').last};
