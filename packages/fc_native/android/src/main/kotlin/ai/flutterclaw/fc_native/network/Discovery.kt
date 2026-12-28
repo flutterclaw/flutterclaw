@@ -9,6 +9,7 @@ import ai.flutterclaw.fc_native.core.EventOutbox
 import ai.flutterclaw.fc_native.core.Failures
 import android.content.Context
 import android.content.pm.PackageManager.PERMISSION_GRANTED
+import android.content.res.Configuration
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdManager.DiscoveryListener
 import android.net.nsd.NsdManager.RegistrationListener
@@ -31,9 +32,15 @@ internal class Discovery(
     private val searches = HashMap<String, Search>()
     private var announcement: RegistrationListener? = null
 
-    /** Android resolves one name at a time and refuses a second request, so they wait here. */
+    /** Android resolves one name at a time for a client and refuses a second request, so they wait here. */
     private val names = ArrayDeque<Pair<Search, NsdServiceInfo>>()
-    private var resolving: Resolution? = null
+    private val resolutions = ArrayList<Resolution>()
+
+    /**
+     * Before Android 14 nobody can stop a resolution. The one of a machine that is gone keeps its
+     * client busy, perhaps for ever, so the next name then needs another client.
+     */
+    private val idleClients by lazy { arrayListOf(nsd) }
 
     fun start(type: String) {
         if (type in searches) return
@@ -124,15 +131,19 @@ internal class Discovery(
     }
 
     private fun resolveNext() {
-        if (resolving != null) return
-        val (search, info) = names.removeFirstOrNull() ?: return
-        val resolution = Resolution(search)
-        resolving = resolution
+        if (resolutions.any { !it.isLate }) return
+        // A late answer still counts, and a second request for it would take one more client.
+        names.removeAll { (search, info) -> resolutions.any { it.isFor(search.type, info.serviceName) } }
+        if (names.isEmpty()) return
+        val client = idleClients.removeLastOrNull() ?: if (resolutions.size < MOST_CLIENTS) newClient() else return
+        val (search, info) = names.removeFirst()
+        val resolution = Resolution(search.type, info.serviceName, client)
+        resolutions += resolution
         main.postDelayed(resolution.timeout, RESOLVE_MILLIS)
         // Its successor stays registered and would keep the radio busy.
         try {
             @Suppress("DEPRECATION")
-            nsd.resolveService(info, resolution)
+            client.resolveService(info, resolution)
         } catch (error: RuntimeException) {
             // A name that some other machine made up.
             Log.w(TAG, "Android does not look up a peer", error)
@@ -140,20 +151,39 @@ internal class Discovery(
         }
     }
 
-    private inner class Resolution(private val search: Search) : ResolveListener {
+    /** A context hands out the same manager every time, a new context has a new one. */
+    private fun newClient(): NsdManager =
+        context.createConfigurationContext(Configuration()).getSystemService(NsdManager::class.java)
+
+    private inner class Resolution(
+        private val type: String,
+        private val name: String,
+        private val client: NsdManager,
+    ) : ResolveListener {
+        /** The others no longer wait for it. */
+        var isLate = false
+            private set
+
         /** Android answers late or never when the other machine just left. */
         val timeout = Runnable {
-            // Otherwise it goes on looking.
-            if (Build.VERSION.SDK_INT >= 34) quietly { nsd.stopServiceResolution(this) }
-            finish()
+            if (Build.VERSION.SDK_INT >= 34) {
+                // Otherwise it goes on looking.
+                quietly { client.stopServiceResolution(this) }
+                finish()
+            } else {
+                isLate = true
+                resolveNext()
+            }
         }
+
+        fun isFor(type: String, name: String) = type == this.type && name == this.name
 
         override fun onServiceResolved(info: NsdServiceInfo) = onMain {
             val host = addresses(info).minByOrNull { it !is Inet4Address }?.hostAddress
-            if (host != null && searches[search.type] === search) {
+            if (host != null && type in searches) {
                 val txt = info.attributes.mapValues { (_, value) -> value?.toString(Charsets.UTF_8).orEmpty() }
                 events.send(
-                    PeerFound(NativePeer(info.serviceName, search.type, host, info.port.toLong(), txt)),
+                    PeerFound(NativePeer(info.serviceName, type, host, info.port.toLong(), txt)),
                 )
             }
             finish()
@@ -165,9 +195,9 @@ internal class Discovery(
         }
 
         fun finish() {
-            if (resolving !== this) return
+            if (!resolutions.remove(this)) return
             main.removeCallbacks(timeout)
-            resolving = null
+            idleClients += client
             resolveNext()
         }
 
@@ -200,6 +230,9 @@ internal class Discovery(
     private companion object {
         const val TAG = "Discovery"
         const val RESOLVE_MILLIS = 10_000L
+
+        /** Each has a thread. So many machines that are gone at once are somebody's joke. */
+        const val MOST_CLIENTS = 8
 
         /** `NsdManager.FAILURE_PERMISSION_DENIED`, new in Android 17. */
         const val PERMISSION_DENIED = 7
