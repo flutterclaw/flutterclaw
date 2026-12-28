@@ -1,4 +1,4 @@
-import 'package:intl/intl.dart' show toBeginningOfSentenceCase;
+import 'package:intl/intl.dart' show DateFormat, toBeginningOfSentenceCase;
 
 import 'generated/words.dart';
 
@@ -8,23 +8,31 @@ extension ListWords on Words {
   /// days and months of many languages have none.
   String begin(String text) => toBeginningOfSentenceCase(text, localeName);
 
+  /// "February", "February 2025", as the title above what happened in it.
+  String monthOf(DateTime month, {required bool isThisYear}) => begin(
+    (isThisYear ? DateFormat.LLLL(localeName) : DateFormat.yMMMM(localeName))
+        .format(month),
+  );
+
   /// "a, b and c", for the middle of a sentence.
   String list(List<String> items) {
     if (items.length < 2) return items.join();
-    final last = appListLast(items[items.length - 2], items.last);
+    final last = _closeUp(appListLast(items[items.length - 2], items.last));
     return items.length == 2
         ? last
         : appListMore(row(items.sublist(0, items.length - 2)), last);
   }
+
+  /// Thai has a space around a name in Latin letters, and none around "and" between
+  /// two words of its own.
+  String _closeUp(String two) =>
+      localeName == 'th' ? two.replaceAll(_thaiGap, '') : two;
 
   /// "a, b, c", for facts that stand alone or after a colon.
   String row(List<String> items) =>
       items.isEmpty ? '' : items.reduce(appListMore);
 }
 
-extension CommandWords on String {
-  /// The same, with commands such as `/newbot` in one piece: a line can end after
-  /// a slash.
-  String get withWholeCommands =>
-      replaceAll(RegExp('(?<![A-Za-z0-9/:.])/(?=[a-z])'), '/\u2060');
-}
+final RegExp _thaiGap = RegExp(
+  '(?<=[\u0E01-\u0E5B]) (?=และ )|(?<=และ) (?=[\u0E01-\u0E5B])',
+);

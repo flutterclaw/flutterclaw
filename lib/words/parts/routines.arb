@@ -908,7 +908,7 @@
   "routinesMaySend": "It sends something, or changes something elsewhere, without asking you.",
   "routinesRefusedText": "The last run had to do without: {what}.",
   "@routinesRefusedText": {
-    "description": "What is a list: “Calendar and Contacts”",
+    "description": "What is a list: “Calendar, Contacts”",
     "placeholders": {
       "what": {
         "type": "String"

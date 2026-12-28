@@ -68,7 +68,7 @@ class RefusedBanner extends ConsumerWidget {
       child: FcBanner(
         tone: FcTone.needsYou,
         text: words.routinesRefusedText(
-          words.list([
+          words.row([
             for (final tool in missing) words.nameOfToolInRoutine(tool),
           ]),
         ),

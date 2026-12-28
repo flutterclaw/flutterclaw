@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:fc_client/fc_client.dart';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart' show DateFormat;
 
 import '../../app/parts/attempt.dart';
 import '../../app/parts/loaded.dart';
@@ -213,10 +212,10 @@ class _ChatsSliverState extends ConsumerState<ChatsSliver> {
     PinnedSpan() => context.words.chatsPinned,
     DaySpan(:final day) => When.of(context).day(day),
     LastDaysSpan() => context.words.chatsLastDays,
-    MonthSpan(:final month) => DateFormat(
-      month.year == ref.read(nowProvider)().year ? 'LLLL' : 'LLLL y',
-      context.words.localeName,
-    ).format(month),
+    MonthSpan(:final month) => context.words.monthOf(
+      month,
+      isThisYear: month.year == ref.read(nowProvider)().year,
+    ),
     UndatedSpan() => context.words.chatsNoDate,
   };
 }

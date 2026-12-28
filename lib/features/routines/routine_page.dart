@@ -373,9 +373,7 @@ class _Details extends ConsumerWidget {
           FcRow(
             icon: FcIcon.approval,
             title: words.routinesMay,
-            subtitle: may.isEmpty
-                ? words.routinesMayNone
-                : words.list([...may]),
+            subtitle: may.isEmpty ? words.routinesMayNone : words.row([...may]),
             onTap: onEdit,
           ),
       ],
