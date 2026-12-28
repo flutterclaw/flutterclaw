@@ -2259,6 +2259,9 @@ class WordsTh extends Words {
   String get appNothingOpenSearch => 'เลือกผลการค้นหา';
 
   @override
+  String get appNothingOpenSettings => 'Choose what you want to change.';
+
+  @override
   String get appBack => 'กลับ';
 
   @override

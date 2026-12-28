@@ -2284,6 +2284,9 @@ class WordsEs extends Words {
   String get appNothingOpenSearch => 'Elige un resultado.';
 
   @override
+  String get appNothingOpenSettings => 'Elige lo que quieras cambiar.';
+
+  @override
   String get appBack => 'Atrás';
 
   @override

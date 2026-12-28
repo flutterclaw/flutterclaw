@@ -3688,6 +3688,12 @@ abstract class Words {
   /// **'Choose a result.'**
   String get appNothingOpenSearch;
 
+  /// Right side of a tablet while the settings are open and no page of them is
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what you want to change.'**
+  String get appNothingOpenSettings;
+
   /// Button: go to the previous page
   ///
   /// In en, this message translates to:

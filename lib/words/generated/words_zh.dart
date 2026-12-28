@@ -2184,6 +2184,9 @@ class WordsZh extends Words {
   String get appNothingOpenSearch => '选择一个结果。';
 
   @override
+  String get appNothingOpenSettings => 'Choose what you want to change.';
+
+  @override
   String get appBack => '返回';
 
   @override

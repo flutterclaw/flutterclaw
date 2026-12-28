@@ -2296,6 +2296,9 @@ class WordsTr extends Words {
   String get appNothingOpenSearch => 'Bir sonuç seçin.';
 
   @override
+  String get appNothingOpenSettings => 'Choose what you want to change.';
+
+  @override
   String get appBack => 'Geri';
 
   @override

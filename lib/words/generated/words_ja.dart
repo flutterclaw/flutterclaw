@@ -2219,6 +2219,9 @@ class WordsJa extends Words {
   String get appNothingOpenSearch => '検索結果を選んでください。';
 
   @override
+  String get appNothingOpenSettings => 'Choose what you want to change.';
+
+  @override
   String get appBack => '戻る';
 
   @override

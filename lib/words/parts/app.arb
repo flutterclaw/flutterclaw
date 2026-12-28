@@ -70,6 +70,8 @@
   "appNothingOpenRoutines": "Choose a routine.",
   "appNothingOpenAgents": "Choose an agent.",
   "appNothingOpenSearch": "Choose a result.",
+  "appNothingOpenSettings": "Choose what you want to change.",
+  "@appNothingOpenSettings": {"description": "Right side of a tablet while the settings are open and no page of them is"},
 
   "appBack": "Back",
   "@appBack": {

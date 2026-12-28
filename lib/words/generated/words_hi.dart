@@ -2283,6 +2283,9 @@ class WordsHi extends Words {
   String get appNothingOpenSearch => 'कोई नतीजा चुनें।';
 
   @override
+  String get appNothingOpenSettings => 'Choose what you want to change.';
+
+  @override
   String get appBack => 'वापस जाएँ';
 
   @override

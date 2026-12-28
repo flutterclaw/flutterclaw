@@ -194,7 +194,7 @@ class CoverView extends StatelessWidget {
           ),
       ],
       empty: _NothingOpen(
-        context.words.appSettings,
+        context.words.appNothingOpenSettings,
         FcIcon.settings,
         grouped: true,
       ),
