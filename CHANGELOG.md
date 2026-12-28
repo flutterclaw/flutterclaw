@@ -24,9 +24,9 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - **Routines** with a history of their runs, a pause after repeated failures, and delivery to a chat or a messenger.
 - **Signal** beside Telegram, Discord and Slack. Somebody new has to be let in by you.
 - **Memory and skills** that can be read, changed and turned off one by one. Skills from ClawHub and GitHub are checked before
-  they are installed.
+  they are installed. Deleted agents, skills and files stay in the trash for 30 days.
 - **Chats you can work with.** Search in all of them, pin, archive, branch, edit and send again, take back a step, or correct an
-  agent while it works. Deleted chats stay in the trash for 30 days.
+  agent while it works.
 - **A question on the side.** `/btw` asks something while an agent works, without stopping it and without adding to the chat.
   `/background` gives a task a chat of its own.
 - **Outside the app.** Share text and files to an agent from any app. Ask, talk or run a routine with Siri and Shortcuts, from
