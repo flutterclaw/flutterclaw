@@ -2029,13 +2029,13 @@ abstract class Words {
   /// it is the agent
   ///
   /// In en, this message translates to:
-  /// **'Its chats, its memory and its files are deleted too. You can restore it for 30 days.'**
+  /// **'Its chats, routines, memory and files are deleted too. You can restore it for 30 days.'**
   String get agentsDeleteMore;
 
   /// The name is that of another agent, which takes the place of the deleted one
   ///
   /// In en, this message translates to:
-  /// **'Its chats, its memory and its files are deleted too. You can restore it for 30 days. {name} will be the default agent.'**
+  /// **'Its chats, routines, memory and files are deleted too. You can restore it for 30 days. {name} will be the default agent.'**
   String agentsDeleteDefault(String name);
 
   /// name is an agent. If your verb or adjective would have to agree with the name, write a colon, such as “Deleted: …”.
@@ -2644,6 +2644,18 @@ abstract class Words {
   /// **'{name} writes here by itself and reads it before every chat. When it gets full, {name} makes room.'**
   String agentsMemoryMore(String name);
 
+  /// A row that leads to the switch. Quotes toolsetMemory. name is an agent.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} writes nothing here by itself, because “Memory” is turned off. It still reads this before every chat.'**
+  String agentsMemoryOff(String name);
+
+  /// Below a part of the memory of an agent. name is an agent.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} doesn’t read this, because it is turned off in the advanced settings.'**
+  String agentsMemoryUnread(String name);
+
   /// The share is a percentage
   ///
   /// In en, this message translates to:
@@ -2659,7 +2671,7 @@ abstract class Words {
   /// Error below a text that an agent should remember. Quotes agentsPersonality
   ///
   /// In en, this message translates to:
-  /// **'This looks like a password or an instruction. Passwords are never kept here, and instructions belong under “Personality”.'**
+  /// **'This looks like a password or an instruction. Passwords don’t belong here, and instructions go under “Personality”.'**
   String get agentsMemoryRefused;
 
   /// Error below the instructions of a skill that the user edits. name is an agent
@@ -3082,6 +3094,12 @@ abstract class Words {
   /// **'A skill is a set of instructions for something special, such as summarizing a meeting.'**
   String get agentsSkillsNoneMore;
 
+  /// A row that leads to the switch. Quotes toolsetSkills. name is an agent.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} uses none of its skills, because “Skills” is turned off.'**
+  String agentsSkillsSetOff(String name);
+
   /// Header above downloaded skills in which the check found something. The user should read them before turning them on
   ///
   /// In en, this message translates to:
@@ -3445,7 +3463,7 @@ abstract class Words {
   /// name is an agent.
   ///
   /// In en, this message translates to:
-  /// **'{name} keeps here what it writes, downloads or gets from you. Only this phone has it.'**
+  /// **'{name} keeps here what it writes, downloads or gets from you. The files are on this phone. What {name} reads of them goes to its model.'**
   String agentsFilesMore(String name);
 
   /// No description provided for @agentsFilesBring.

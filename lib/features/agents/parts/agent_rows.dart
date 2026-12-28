@@ -127,7 +127,11 @@ class _OwnAgentRowsState extends ConsumerState<OwnAgentRows> {
             row(
               FcIcon.skill,
               words.agentsSkills,
-              _traits.skills?.let(words.agentsSkillsCount),
+              // However many there are, it may not read any.
+              profile.disabledToolsets.contains('skills') ||
+                      forbidden.contains('skills')
+                  ? words.agentsSkillOff
+                  : _traits.skills?.let(words.agentsSkillsCount),
               SkillsSpot(machineId, _id),
             ),
             row(

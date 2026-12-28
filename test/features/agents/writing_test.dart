@@ -57,7 +57,9 @@ void main() {
 
     testWidgets('an unchanged text is not written', (tester) async {
       await app.pump(tester, at: page);
+      expect(find.byType(PersonalityPage), findsOneWidget);
       await leave(tester);
+      expect(find.byType(PersonalityPage), findsNothing);
       expect(app.asked, isEmpty);
       expect(find.text('Undo'), findsNothing);
     });
@@ -265,6 +267,41 @@ void main() {
       app.thisPhone.agents.changes.add('default');
       await tester.pumpAndSettle();
       expect(find.text('Moved to Lisbon.'), findsOneWidget);
+    });
+
+    testWidgets('says what the agent does with it', (tester) async {
+      const writes = 'Molty writes here by itself and reads it';
+      const off = 'Molty writes nothing here by itself, because “Memory” is';
+      final all = app.thisPhone.agents.all;
+      await app.pump(tester, at: page);
+      await tester.scrollUntilVisible(find.textContaining(writes), 200);
+
+      // Elsewhere, first for all agents, then for this one.
+      app.thisPhone.settings['approvals.tools'] = {'memory': 'deny'};
+      await tester.pumpAndSettle();
+      expect(find.textContaining(writes), findsNothing);
+      await tester.reach(find.textContaining(off));
+      expect(app.opened, isA<AskingSpot>());
+      await leave(tester);
+      app.thisPhone.settings['approvals.tools'] = null;
+      all.value = [
+        for (final agent in all.value)
+          agent.copyWith(disabledToolsets: const {'memory'}),
+      ];
+      await tester.pumpAndSettle();
+      await tester.reach(find.textContaining(off));
+      expect(app.opened, isA<AbilitiesSpot>());
+    });
+
+    testWidgets('says that a part is not read', (tester) async {
+      app.thisPhone.settings['memory.memory_enabled'] = false;
+      await app.pump(tester, at: page);
+      await tester.scrollUntilVisible(find.byType(FcProgress).first, 200);
+      expect(
+        find.textContaining('Molty doesn’t read this', skipOffstage: false),
+        findsOneWidget,
+      );
+      expect(find.textContaining('reads it before every chat'), findsNothing);
     });
 
     testWidgets('nothing yet', (tester) async {

@@ -1603,6 +1603,16 @@ class WordsAr extends Words {
   }
 
   @override
+  String agentsMemoryOff(String name) {
+    return '$name writes nothing here by itself, because “Memory” is turned off. It still reads this before every chat.';
+  }
+
+  @override
+  String agentsMemoryUnread(String name) {
+    return '$name doesn’t read this, because it is turned off in the advanced settings.';
+  }
+
+  @override
   String agentsMemoryFull(String share) {
     return '$share، شبه ممتلئة';
   }
@@ -1896,6 +1906,11 @@ class WordsAr extends Words {
   @override
   String get agentsSkillsNoneMore =>
       'المهارة مجموعة تعليمات لأمر خاص، مثل تلخيص اجتماع.';
+
+  @override
+  String agentsSkillsSetOff(String name) {
+    return '$name uses none of its skills, because “Skills” is turned off.';
+  }
 
   @override
   String get agentsSkillsLook => 'يتطلب الانتباه';

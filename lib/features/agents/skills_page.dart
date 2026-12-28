@@ -8,6 +8,7 @@ import '../../words/words.dart';
 import 'parts/known_agent.dart';
 import 'parts/large_text.dart';
 import 'parts/revisions.dart';
+import 'parts/set_turned_off.dart';
 import 'parts/skill_editor.dart';
 import 'parts/skill_needs.dart';
 import 'parts/skill_shelf.dart';
@@ -70,6 +71,7 @@ class _SkillsViewState extends ConsumerState<_SkillsView> with Acting {
             )
           : null,
       slivers: [
+        SliverToBoxAdapter(child: SkillsTurnedOff(agent)),
         SkillsOf(
           agent,
           builder: (context, shelf, skills) {

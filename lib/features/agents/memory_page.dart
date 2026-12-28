@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/parts/loaded.dart';
 import '../../app/services/app_services.dart';
+import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
 import 'parts/changes.dart';
@@ -11,6 +12,7 @@ import 'parts/known_agent.dart';
 import 'parts/memory_editor.dart';
 import 'parts/memory_sheet.dart';
 import 'parts/revisions.dart';
+import 'parts/set_turned_off.dart';
 
 /// What an agent remembers.
 class MemoryPage extends StatelessWidget {
@@ -27,7 +29,7 @@ class MemoryPage extends StatelessWidget {
   );
 }
 
-typedef _All = ({Memories about, Memories notes});
+typedef _All = ({Memories about, Memories notes, bool isOff});
 
 class _MemoryView extends ConsumerStatefulWidget {
   const _MemoryView(this.own);
@@ -39,11 +41,14 @@ class _MemoryView extends ConsumerStatefulWidget {
 }
 
 class _MemoryViewState extends ConsumerState<_MemoryView> with Acting {
+  static const String _toolset = 'memory';
+
   late final _editor = MemoryEditor(widget.own.home, widget.own.profile.id);
 
   Future<_All> _load() async => (
     about: await _editor.read(AgentDocument.user),
     notes: await _editor.read(AgentDocument.memory),
+    isOff: await widget.own.home.isTurnedOff(widget.own.profile.id, _toolset),
   );
 
   Future<void> _write(AgentDocument document, [String? entry]) {
@@ -87,8 +92,13 @@ class _MemoryViewState extends ConsumerState<_MemoryView> with Acting {
   @override
   Widget build(BuildContext context) {
     final words = context.words;
-    final name = widget.own.profile.name;
+    final AgentProfile(:id, :name, :disabledToolsets) = widget.own.profile;
     final revisions = ref.watch(agentRevisions);
+    final settings = ref.watch(thisPhoneProvider).settings;
+    final hash = settings.all.watch(context).hash;
+    // Somebody can turn off that the agents read them.
+    final readsAbout = settings['memory.user_profile_enabled'] != false;
+    final readsNotes = settings['memory.memory_enabled'] != false;
     return FcPage(
       title: words.agentsMemory,
       grouped: true,
@@ -103,7 +113,7 @@ class _MemoryViewState extends ConsumerState<_MemoryView> with Acting {
           listenable: revisions,
           builder: (context, _) => Loaded<_All>.sliver(
             load: _load,
-            about: revisions.of(widget.own.profile.id),
+            about: (revisions.of(id), disabledToolsets, hash),
             waiting: const FcSkeleton.rows(6, leading: false),
             builder: (context, all, _) {
               if (all.about.entries.isEmpty && all.notes.entries.isEmpty) {
@@ -112,7 +122,9 @@ class _MemoryViewState extends ConsumerState<_MemoryView> with Acting {
                   child: FcEmpty(
                     icon: FcIcon.memory,
                     title: words.agentsMemoryNone(name),
-                    text: words.agentsMemoryNoneMore,
+                    text: all.isOff
+                        ? words.agentsMemoryOff(name)
+                        : words.agentsMemoryNoneMore,
                     action: words.agentsRemember,
                     onAction: () => _write(AgentDocument.user),
                   ),
@@ -120,8 +132,17 @@ class _MemoryViewState extends ConsumerState<_MemoryView> with Acting {
               }
               return SliverMainAxisGroup(
                 slivers: [
+                  if (all.isOff)
+                    SliverToBoxAdapter(
+                      child: TurnedOffRow(
+                        own: widget.own,
+                        toolset: _toolset,
+                        text: words.agentsMemoryOff(name),
+                      ),
+                    ),
                   _Entries(
                     header: words.agentsMemoryAbout,
+                    footer: readsAbout ? null : words.agentsMemoryUnread(name),
                     memories: all.about,
                     onOpen: (entry) => _write(AgentDocument.user, entry),
                     onRemove: (entry) => _remove(AgentDocument.user, entry),
@@ -129,6 +150,7 @@ class _MemoryViewState extends ConsumerState<_MemoryView> with Acting {
                   ),
                   _Entries(
                     header: words.agentsMemoryNotes,
+                    footer: readsNotes ? null : words.agentsMemoryUnread(name),
                     memories: all.notes,
                     onOpen: (entry) => _write(AgentDocument.memory, entry),
                     onRemove: (entry) => _remove(AgentDocument.memory, entry),
@@ -137,7 +159,9 @@ class _MemoryViewState extends ConsumerState<_MemoryView> with Acting {
                   SliverToBoxAdapter(
                     child: FcSection(
                       header: words.agentsMemoryRoom,
-                      footer: words.agentsMemoryMore(name),
+                      footer: all.isOff || !readsAbout || !readsNotes
+                          ? null
+                          : words.agentsMemoryMore(name),
                       children: [_Room(all)],
                     ),
                   ),
@@ -154,6 +178,7 @@ class _MemoryViewState extends ConsumerState<_MemoryView> with Acting {
 class _Entries extends StatelessWidget {
   const _Entries({
     required this.header,
+    required this.footer,
     required this.memories,
     required this.onOpen,
     required this.onRemove,
@@ -161,6 +186,7 @@ class _Entries extends StatelessWidget {
   });
 
   final String header;
+  final String? footer;
   final Memories memories;
   final ValueChanged<String> onOpen;
   final ValueChanged<String> onRemove;
@@ -174,6 +200,7 @@ class _Entries extends StatelessWidget {
       return SliverToBoxAdapter(
         child: FcSection(
           header: header,
+          footer: footer,
           children: [
             FcButtonRow(
               label: words.appAdd,
@@ -186,6 +213,7 @@ class _Entries extends StatelessWidget {
     }
     return FcSliverSection(
       header: header,
+      footer: footer,
       itemCount: entries.length,
       itemBuilder: (context, index) {
         final entry = entries[index];

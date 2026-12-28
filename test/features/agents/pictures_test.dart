@@ -64,6 +64,13 @@ void main() {
   pictures('model', at(const [AgentModelSpot('phone', 'otto')]));
   pictures('memory', at(const [MemorySpot('phone', 'default')]));
   pictures(
+    'memory turned off',
+    at(const [MemorySpot('phone', 'default')]),
+    looks: someLooks,
+    prepare: (app) =>
+        app.thisPhone.settings['approvals.tools'] = {'memory': 'deny'},
+  );
+  pictures(
     'memory empty',
     at(const [MemorySpot('phone', 'nova')]),
     looks: someLooks,

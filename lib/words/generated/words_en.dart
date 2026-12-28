@@ -1180,11 +1180,11 @@ class WordsEn extends Words {
 
   @override
   String get agentsDeleteMore =>
-      'Its chats, its memory and its files are deleted too. You can restore it for 30 days.';
+      'Its chats, routines, memory and files are deleted too. You can restore it for 30 days.';
 
   @override
   String agentsDeleteDefault(String name) {
-    return 'Its chats, its memory and its files are deleted too. You can restore it for 30 days. $name will be the default agent.';
+    return 'Its chats, routines, memory and files are deleted too. You can restore it for 30 days. $name will be the default agent.';
   }
 
   @override
@@ -1585,6 +1585,16 @@ class WordsEn extends Words {
   }
 
   @override
+  String agentsMemoryOff(String name) {
+    return '$name writes nothing here by itself, because “Memory” is turned off. It still reads this before every chat.';
+  }
+
+  @override
+  String agentsMemoryUnread(String name) {
+    return '$name doesn’t read this, because it is turned off in the advanced settings.';
+  }
+
+  @override
   String agentsMemoryFull(String share) {
     return '$share, nearly full';
   }
@@ -1606,7 +1616,7 @@ class WordsEn extends Words {
 
   @override
   String get agentsMemoryRefused =>
-      'This looks like a password or an instruction. Passwords are never kept here, and instructions belong under “Personality”.';
+      'This looks like a password or an instruction. Passwords don’t belong here, and instructions go under “Personality”.';
 
   @override
   String agentsSkillChanged(String name) {
@@ -1877,6 +1887,11 @@ class WordsEn extends Words {
       'A skill is a set of instructions for something special, such as summarizing a meeting.';
 
   @override
+  String agentsSkillsSetOff(String name) {
+    return '$name uses none of its skills, because “Skills” is turned off.';
+  }
+
+  @override
   String get agentsSkillsLook => 'Needs attention';
 
   @override
@@ -2113,7 +2128,7 @@ class WordsEn extends Words {
 
   @override
   String agentsFilesMore(String name) {
-    return '$name keeps here what it writes, downloads or gets from you. Only this phone has it.';
+    return '$name keeps here what it writes, downloads or gets from you. The files are on this phone. What $name reads of them goes to its model.';
   }
 
   @override

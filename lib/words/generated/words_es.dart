@@ -1187,11 +1187,11 @@ class WordsEs extends Words {
 
   @override
   String get agentsDeleteMore =>
-      'También se eliminan sus chats, su memoria y sus archivos. Puedes restaurarlo durante 30 días.';
+      'También se eliminan sus chats, sus rutinas, su memoria y sus archivos. Puedes restaurarlo durante 30 días.';
 
   @override
   String agentsDeleteDefault(String name) {
-    return 'También se eliminan sus chats, su memoria y sus archivos. Puedes restaurarlo durante 30 días. $name será el agente predeterminado.';
+    return 'También se eliminan sus chats, sus rutinas, su memoria y sus archivos. Puedes restaurarlo durante 30 días. $name será el agente predeterminado.';
   }
 
   @override
@@ -1591,6 +1591,16 @@ class WordsEs extends Words {
   }
 
   @override
+  String agentsMemoryOff(String name) {
+    return '$name no escribe nada aquí por su cuenta, porque “Memoria” está desactivado. Aun así, lo lee antes de cada chat.';
+  }
+
+  @override
+  String agentsMemoryUnread(String name) {
+    return '$name no lee esto, porque está desactivado en la configuración avanzada.';
+  }
+
+  @override
   String agentsMemoryFull(String share) {
     return '$share, casi llena';
   }
@@ -1612,7 +1622,7 @@ class WordsEs extends Words {
 
   @override
   String get agentsMemoryRefused =>
-      'Esto parece una contraseña o una instrucción. Aquí nunca se guardan contraseñas, y las instrucciones van en “Personalidad”.';
+      'Esto parece una contraseña o una instrucción. Las contraseñas no van aquí, y las instrucciones van en “Personalidad”.';
 
   @override
   String agentsSkillChanged(String name) {
@@ -1885,6 +1895,11 @@ class WordsEs extends Words {
       'Una habilidad es un conjunto de instrucciones para algo especial, como resumir una reunión.';
 
   @override
+  String agentsSkillsSetOff(String name) {
+    return '$name no usa ninguna de sus habilidades, porque “Habilidades” está desactivado.';
+  }
+
+  @override
   String get agentsSkillsLook => 'Requieren atención';
 
   @override
@@ -2121,7 +2136,7 @@ class WordsEs extends Words {
 
   @override
   String agentsFilesMore(String name) {
-    return '$name guarda aquí lo que escribe, descarga o recibe de ti. Solo está en este teléfono.';
+    return '$name guarda aquí lo que escribe, descarga o recibe de ti. Los archivos están en este teléfono. Lo que $name lee de ellos llega a su modelo.';
   }
 
   @override

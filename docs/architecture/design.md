@@ -101,6 +101,7 @@ Chats      Inbox (n)      Routines      Agents            four destinations
   tools. A permission without an effect says why. The editor of a routine does not offer what
   would have no effect, shows what all agents may as switched on for good, and the page of a
   routine names all it does without asking, whoever has allowed it.
+  The pages of memory and skills say when the tools for them are turned off, and lead there.
   In lists of what an agent may do, here and in routines, a tool has a name that tells of
   no time (`nameOfTool`: "Search the web"); "Searching the web" is said only while it does.
 - **Settings**: Models and accounts · Machines · This phone · What agents can use ·

@@ -32,6 +32,46 @@ void main() {
     expect(tester.widget<FcSwitch>(find.byType(FcSwitch).first).value, isFalse);
   });
 
+  testWidgets('none is used when they are turned off', (tester) async {
+    const off =
+        'Molty uses none of its skills, because “Skills” is turned off.';
+    final agents = app.thisPhone.agents;
+    agents.toolsOfAll = AgentTools(
+      sets: [...agents.toolsOfAll.sets, const Toolset('skills', '')],
+      tools: [
+        ...agents.toolsOfAll.tools,
+        const ToolView(
+          descriptor: ToolDescriptor(
+            name: 'skill_view',
+            description: '',
+            parameters: {},
+            toolset: 'skills',
+          ),
+          isEnabled: true,
+          isAvailable: true,
+        ),
+      ],
+    );
+    await app.pump(tester, at: one('train-tickets'));
+    expect(find.text(off), findsNothing);
+    app.thisPhone.settings['approvals.tools'] = {'skills': 'deny'};
+    await tester.pumpAndSettle();
+    expect(find.text(off), findsOneWidget);
+    await app.leave(tester);
+    expect(find.text(off), findsOneWidget);
+    await app.leave(tester);
+    app.navigator.go(Destination.agents, const [AgentSpot('phone', 'default')]);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Skills'), 200);
+    expect(
+      find.descendant(
+        of: find.widgetWithText(FcRow, 'Skills'),
+        matching: find.text('Off'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a suspicious one is on only after a warning', (tester) async {
     await app.pump(tester, at: list);
     await tester.tap(find.text('Spreadsheet doctor'));
@@ -151,6 +191,7 @@ void main() {
 
   testWidgets('one that comes with the app is not', (tester) async {
     await app.pump(tester, at: one('meeting-notes'));
+    expect(find.textContaining('Comes with the app'), findsOneWidget);
     expect(iconed(FcIcon.edit), findsNothing);
     expect(iconed(FcIcon.more), findsNothing);
   });
