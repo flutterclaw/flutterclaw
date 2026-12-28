@@ -338,13 +338,12 @@ final class Crowd {
     note('!!! $what');
   }
 
+  /// Counts how often it looked and not the seconds, because a computer with
+  /// much to do can stand still for some of them.
   Future<void> wait(bool Function() condition, String what) async {
-    final watch = Stopwatch()..start();
-    while (!condition()) {
+    for (var looks = 0; !condition(); looks++) {
       if (problem case final problem?) fail(problem);
-      if (watch.elapsed > const Duration(seconds: 15)) {
-        fail('It never happened: $what');
-      }
+      if (looks > 5000) fail('It never happened: $what');
       await Future<void>.delayed(const Duration(milliseconds: 3));
     }
   }
