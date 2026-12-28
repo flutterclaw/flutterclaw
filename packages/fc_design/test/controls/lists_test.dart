@@ -254,6 +254,36 @@ void main() {
     expect(label, isNot(contains('3\n')));
   });
 
+  testWidgets('a row with other words needs one picture', (tester) async {
+    for (final language in DesignLanguage.values) {
+      for (final selected in [false, true]) {
+        final title = ValueNotifier('Trip to Lisbon');
+        addTearDown(title.dispose);
+        await pumpAgain(
+          tester,
+          ValueListenableBuilder(
+            valueListenable: title,
+            builder: (context, title, _) => Column(
+              children: [
+                FcPlainRow(title: title, selected: selected, onTap: () {}),
+                FcRow(title: title, onTap: () {}),
+              ],
+            ),
+          ),
+          look: FcLook(language, reduceMotion: false),
+        );
+        title.value = 'Trip to Porto';
+        await tester.pump();
+        expect(find.text('Trip to Porto'), findsNWidgets(2));
+        expect(
+          tester.binding.hasScheduledFrame,
+          isFalse,
+          reason: '$language, selected: $selected',
+        );
+      }
+    }
+  });
+
   testWidgets('no line follows the last row of a list', (tester) async {
     for (final last in [false, true]) {
       await pumpAgain(

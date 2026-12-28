@@ -79,7 +79,9 @@ class PlainSurface extends StatelessWidget {
   }
 }
 
-/// [shape], smaller at the sides.
+/// [shape], smaller at the sides. Two that are the same have to be equal, or a
+/// row that is built again moves from one to the other for a dozen pictures.
+@immutable
 class _Inset extends ShapeBorder {
   const _Inset(this.shape, this.inset);
 
@@ -109,4 +111,11 @@ class _Inset extends ShapeBorder {
 
   @override
   ShapeBorder scale(double t) => _Inset(shape.scale(t), inset * t);
+
+  @override
+  bool operator ==(Object other) =>
+      other is _Inset && other.shape == shape && other.inset == inset;
+
+  @override
+  int get hashCode => Object.hash(shape, inset);
 }
