@@ -83,4 +83,27 @@ void main() {
     expect(shown(), isNot(contains('row:113')));
     expect(shown(), contains('row:107'));
   });
+
+  test('is not where a page can begin that lacks the beginning of a turn', () {
+    server
+      ..turnId = 'turn-4'
+      ..userRow('Look', id: 'four')
+      ..start(id: 'four', text: 'Look')
+      ..step(1)
+      ..call('a')
+      ..call('b')
+      ..agentRow('', calls: ['a', 'b'])
+      ..done('a')
+      ..resultRow('a')
+      ..done('b')
+      ..resultRow('b')
+      ..step(2)
+      ..say('I see it')
+      ..call('c')
+      ..agentRow('I see it', calls: ['c'])
+      ..summaryRow(before: 112);
+    final end = server.rows.skipWhile((row) => row.rowId != 111).toList();
+    expect(end.map((row) => row.rowId), [111, 113, 112]);
+    expect(server.book.reaches(end), isFalse);
+  });
 }

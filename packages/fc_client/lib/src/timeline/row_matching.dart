@@ -91,9 +91,10 @@ final class RowMatching {
     _keys.setStretch(start.rowId!, running.key);
   }
 
-  /// Whether something begins in [rows].
+  /// Whether something begins in [rows]. A summary can stand in the middle of a
+  /// turn.
   bool hasStart(List<HermesMessage> rows) =>
-      rows.any((row) => _keyOf(row) != null);
+      rows.any((row) => row.part != RowRole.summary && _keyOf(row) != null);
 
   /// The keys of what the user said to a running turn in [rows].
   Iterable<String> notesIn(List<HermesMessage> rows) =>
