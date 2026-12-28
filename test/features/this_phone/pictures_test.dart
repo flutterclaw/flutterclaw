@@ -187,15 +187,16 @@ void main() {
   );
   picture(
     'linux remove',
-    _small,
+    const [AppLooks.materialDark, AppLooks.materialLargeText],
     const [LinuxSpot()],
     prepare: (app) => app.linux.state.value = const LinuxReady(
       version: 'Alpine 3.25',
       bytes: 212000000,
     ),
     then: (tester, app) async {
-      await tester.tap(find.text(shownWords.phoneLinuxRemove));
-      await tester.pumpAndSettle();
+      final remove = find.text(shownWords.phoneLinuxRemove);
+      await tester.scrollUntilVisible(remove, 200);
+      await tapOn(tester, remove);
     },
   );
   picture(
