@@ -136,12 +136,14 @@ void main() {
   });
 
   testWidgets('what is said twice', (tester) async {
-    Widget stop(String label, {String? value}) => Semantics(
-      container: true,
-      label: label,
-      value: value,
-      child: const SizedBox.square(dimension: 48),
-    );
+    Widget stop(String label, {String? value, VoidCallback? onTap}) =>
+        Semantics(
+          container: true,
+          label: label,
+          value: value,
+          onTap: onTap,
+          child: const SizedBox.square(dimension: 48),
+        );
     await show(
       tester,
       Column(
@@ -152,12 +154,18 @@ void main() {
           stop('Speed\n1×', value: '1×'),
           stop('Memory', value: '24%'),
           stop('Memory', value: '30%'),
+          // The name of a choice, and the choice.
+          stop('Voice'),
+          stop('Voice', onTap: () {}),
+          stop('Add', onTap: () {}),
+          stop('Add', onTap: () {}),
         ],
       ),
     );
     expect(tester.findObstacles(target: 0), [
       'Said twice: “Thinking”',
       'Said twice: “1×”',
+      'Said twice: “Voice”',
     ]);
   });
 

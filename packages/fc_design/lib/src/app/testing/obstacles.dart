@@ -87,9 +87,11 @@ extension FcObstacles on WidgetTester {
     }
   }
 
-  /// What a screen reader says twice, in one stop or in one and the next.
+  /// What a screen reader says twice, in one stop or in one and the next. Two
+  /// controls of the same name are two things to do.
   Iterable<String> _echoes() sync* {
     var before = '';
+    var wasControl = false;
     for (final stop in semantics.simulatedAccessibilityTraversal()) {
       final data = stop.getSemanticsData();
       final parts = [
@@ -100,8 +102,12 @@ extension FcObstacles on WidgetTester {
         if (parts.indexOf(part) < index) yield 'Said twice: “$part”';
       }
       final whole = parts.join('\n');
-      if (whole.isNotEmpty && whole == before) yield 'Said twice: “$whole”';
+      final isControl = data.hasAction(ui.SemanticsAction.tap);
+      if (whole.isNotEmpty && whole == before && !(isControl && wasControl)) {
+        yield 'Said twice: “$whole”';
+      }
       before = whole;
+      wasControl = isControl;
     }
   }
 
