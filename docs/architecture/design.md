@@ -149,8 +149,8 @@ Tokens live in `fc_design`. Screens use roles, never literal colors.
 - **Amber means "needs you"** and nothing else. Red is for failures that need action
   and for destructive buttons; green for "connected" and "done"; blue for hints.
   Color never carries a meaning alone: there is always an icon or a word. In a line of
-  text only the symbol is amber, and on iOS only the dot is green, so that a list in
-  which several agents wait stays calm.
+  text only the symbol is amber or green, so that a list in which several agents wait, or
+  all machines are connected, stays calm.
 
 ## Type
 

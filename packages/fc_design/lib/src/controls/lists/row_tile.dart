@@ -325,7 +325,7 @@ class ToneText extends StatelessWidget {
     // machines are connected, would be full of colored lines.
     final words = switch (tone) {
       FcTone.needsYou => fc.colors.text,
-      FcTone.success when fc.isApple => style.color,
+      FcTone.success => style.color,
       _ => ink,
     };
     return Text.rich(

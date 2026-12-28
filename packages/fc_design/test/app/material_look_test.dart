@@ -175,4 +175,20 @@ void main() {
       expect(ink(), look.theme.colors.text);
     }
   });
+
+  testWidgets('what is connected is green in its symbol only', (tester) async {
+    const row = FcRow(
+      title: 'Studio Mac',
+      subtitle: 'Connected',
+      subtitleTone: FcTone.success,
+    );
+    for (final look in [material, dark, glass]) {
+      await tester.pumpFcApp(
+        home: const FcPage(title: 'Machines', child: row),
+        look: look,
+      );
+      final text = tester.widget<Text>(find.textContaining('Connected'));
+      expect(text.style!.color, look.theme.colors.textSecondary);
+    }
+  });
 }
