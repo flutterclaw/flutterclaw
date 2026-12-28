@@ -20,7 +20,9 @@ ChatFailure? failureOf({
 }) {
   final code = surface?.code ?? reason ?? '';
   if (code.isEmpty && message == null) return null;
-  final kind = _kindOf(code, surface);
+  final kind = surface?.isProviderMissing ?? false
+      ? FailureKind.noAccount
+      : _kindOf(code, surface);
   return ChatFailure(
     id: id,
     at: at,

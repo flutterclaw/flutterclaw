@@ -15,6 +15,7 @@ final class HermesErrorSurface {
     this.resetsAt,
     this.billingUrl,
     this.limitMessage,
+    this.isProviderMissing = false,
     this.raw = const {},
   });
 
@@ -29,6 +30,7 @@ final class HermesErrorSurface {
     resetsAt: json.epoch('resets_at'),
     billingUrl: json.text('billing_url'),
     limitMessage: json.object('usage_limit')?.text('message'),
+    isProviderMissing: json.flag('provider_missing'),
     raw: json,
   );
 
@@ -45,5 +47,8 @@ final class HermesErrorSurface {
   final DateTime? resetsAt;
   final String? billingUrl;
   final String? limitMessage;
+
+  /// No provider was ever set up. [code] is then the one of a refused key.
+  final bool isProviderMissing;
   final JsonMap raw;
 }

@@ -162,6 +162,13 @@ final class Server {
     if (id != null) 'display_metadata': {'submission_id': id},
   });
 
+  int failedRow(JsonMap surface) => _store({
+    'role': 'assistant',
+    'content': 'Your request was not processed.',
+    'display_kind': 'failed_turn',
+    'display_metadata': {'error': 'No provider', 'error_surface': surface},
+  });
+
   int hiddenRow(String text) =>
       _store({'role': 'user', 'content': text, 'display_kind': 'hidden'});
 

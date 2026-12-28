@@ -95,6 +95,19 @@ void main() {
     });
   }
 
+  test('a machine without any provider says so and names no key', () {
+    final server = Server()
+      ..userRow('Do it')
+      ..failedRow({
+        'layer': 'auth',
+        'code': 'auth_permanent',
+        'provider_missing': true,
+      })
+      ..load();
+    final failure = server.book.items.last as ChatFailure;
+    expect(failure.kind, FailureKind.noAccount);
+  });
+
   test('a reply that was rewritten takes the place of what was shown', () {
     final server = Server()
       ..start(id: 'one', text: 'Do it')
