@@ -244,6 +244,12 @@ see at `/workspace`; nothing else of the app is shown to them. That holds for
 ordinary programs and is no wall against hostile ones, which run as the app itself:
 see *The sandbox* in [security.md](security.md).
 
+A command names its owner (`ShellCommand.owner`): each agent has a home, a `/tmp` and a
+`/dev/shm` of its own, and what is installed is there for all of them. A command that goes on
+in the background keeps its log in the home, so that it can still be read when the app was
+ended meanwhile. The number of its process is in `/tmp`, which is empty after a new start, when
+the same number can belong to another process.
+
 What other surfaces may do is in [security.md](security.md).
 
 Twelve tools are offered from the start: `read_file`, `write_file`, `patch`,

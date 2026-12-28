@@ -67,6 +67,7 @@ copied. No more than one line of a transcript is in memory at a time.
 | Conversations before a reset | Ended sessions that lead to the present one |
 | Session key `telegram:123` | `agent:default:telegram:direct:123`, or `group` when the chat id is one. The ids of Discord do not say, so its old chats count as direct ones and the user is told that groups are off |
 | Images and documents inside messages | `media/` |
+| The home directory in Linux | The home of `default` there, when Linux is installed again. All agents had one in version 1 |
 | `SOUL.md`, `IDENTITY.md` | `SOUL.md`; name and emoji go to `agent.json` |
 | `USER.md`, `memory/MEMORY.md` | `memories/USER.md`, `memories/MEMORY.md`, split into entries |
 | Entries beyond the size limit | `memories/daily/imported-<date>.md`, and the user is told how many |

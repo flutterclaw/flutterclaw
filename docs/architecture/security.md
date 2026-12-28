@@ -102,7 +102,9 @@ setting counts as closed.
 Letting somebody write is a big permission. They talk to the same agent as the owner: its
 memory and what it knows about the owner are in its prompt, and it can read and change
 its workspace and run commands in the sandbox for them without a question. What it knows
-it may say. For other people, make an agent of its own that knows nothing private.
+it may say. For other people, make an agent of its own that knows nothing private. Turn its
+tools for commands off as well if you would not trust everybody who writes to it: all agents
+run their commands in one Linux, see [The sandbox](#the-sandbox).
 
 Who somebody is, the id decides that the messenger gives. A name can be chosen by anybody, and
 so can the name of a group. An owner is made only in the app, or by a client that may
@@ -252,6 +254,8 @@ What remains:
 
 - The names of agents and chats on a card are what the machine says. A machine that turns
   bad can call its agent as it likes, so what counts is the name of the machine.
+- The machines share the Linux of the phone with its own agents. Each has a home of its own
+  there, but nothing stops one that means harm, see [The sandbox](#the-sandbox).
 - The shell of Hermes asks for a chat of its own, with words that the server writes, and
   sends the commands afterwards. The card cannot promise what they are, and what a command
   leaves running in the background may go on. Allow it only to a machine that you would
@@ -378,8 +382,23 @@ This is what gets through:
 ## The sandbox
 
 Commands run in a small Linux on Android. It has its own files, sees of the phone only the
-workspace, and gets no secrets. It keeps mistakes away from the phone. `kill -9 -1`, which
-means every process, cannot end the app: signals to it and to everybody are refused.
+workspace, and gets no secrets.
+
+Every agent has a home, a `/tmp` and a `/dev/shm` there that the others do not see, and so has
+every machine that borrows the phone, for all of its agents together. So nobody comes across
+the keys, downloads and logs of somebody else. The home stays until the agent is deleted, the
+machine is removed or Linux is; an agent that is restored begins with an empty one. The other
+two are emptied when the app has started again, because nothing that used them runs any more.
+The system itself is there once for all: what one agent installs or changes in `/usr` and
+`/etc`, the others have as well.
+
+This keeps agents apart that mean no harm, and it is no wall between them. All of them run as
+the same user in one system. An agent that replaces a program in `/usr/bin` reaches the next
+one that runs it, and each sees the processes of the others. Whoever lets strangers command an
+agent should turn the tools for commands off for that agent.
+
+The sandbox keeps mistakes away from the phone. `kill -9 -1`, which means every process, cannot
+end the app: signals to it and to everybody are refused.
 
 It is no wall against a program that was written to break out. PRoot, which makes the
 Linux, needs no special rights and gives no protection of that kind: the programs in it
