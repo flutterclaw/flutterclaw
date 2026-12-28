@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../foundation/icons.dart';
 import '../../foundation/palette.dart';
+import '../../foundation/text_width.dart';
 import '../../foundation/theme.dart';
 import '../action.dart';
 import '../one_line.dart';
@@ -14,21 +15,45 @@ class SwipeActions extends StatelessWidget {
     required this.offset,
     required this.armed,
     required this.actions,
+    required this.buttonWidth,
     required this.gap,
     required this.onTap,
     required this.top,
     super.key,
   });
 
-  /// How wide each button is while the row stands open.
-  static const double buttonWidth = 74;
+  static const double _padding = 6;
 
   final double offset;
   final double armed;
   final List<FcAction> actions;
+
+  /// Of each while the row stands open.
+  final double buttonWidth;
   final double gap;
   final ValueChanged<FcAction> onTap;
   final double top;
+
+  /// Enough for the longest of their words. Large ones become smaller.
+  static double widthOf(BuildContext context, List<FcAction> actions) => [
+    74.0,
+    for (final action in actions)
+      math.min(
+        2 * _padding +
+            widthOfText(
+              context,
+              _wordOf(action),
+              _style(context),
+              textScaler: TextScaler.noScaling,
+            ),
+        120.0,
+      ),
+  ].reduce(math.max).ceilToDouble();
+
+  static String _wordOf(FcAction action) => action.short ?? action.label;
+
+  static TextStyle _style(BuildContext context) => context.fc.type.caption
+      .copyWith(fontWeight: FontWeight.w600, letterSpacing: 0);
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +75,7 @@ class SwipeActions extends StatelessWidget {
           child: _ActionButton(
             action: action,
             index: index,
+            width: buttonWidth,
             leading: leading,
             onTap: () => onTap(action),
           ),
@@ -91,12 +117,16 @@ class _ActionButton extends StatelessWidget {
   const _ActionButton({
     required this.action,
     required this.index,
+    required this.width,
     required this.leading,
     required this.onTap,
   });
 
   final FcAction action;
   final int index;
+
+  /// While the row stands open.
+  final double width;
   final bool leading;
   final VoidCallback onTap;
 
@@ -130,7 +160,7 @@ class _ActionButton extends StatelessWidget {
             child: Opacity(
               opacity: shown,
               child: OverflowBox(
-                maxWidth: math.max(width, SwipeActions.buttonWidth),
+                maxWidth: math.max(width, this.width),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   spacing: 2,
@@ -139,14 +169,13 @@ class _ActionButton extends StatelessWidget {
                       FcIconView(icon, size: 22, color: ink, fill: 1),
                     if (icon == null || tall)
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: SwipeActions._padding,
+                        ),
                         child: FcOneLine(
-                          action.short ?? action.label,
-                          style: fc.type.caption.copyWith(
-                            color: ink,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0,
-                          ),
+                          SwipeActions._wordOf(action),
+                          style: SwipeActions._style(context)
+                              .copyWith(color: ink),
                         ),
                       ),
                   ],

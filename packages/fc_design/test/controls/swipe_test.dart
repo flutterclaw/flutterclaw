@@ -11,7 +11,11 @@ void main() {
   late List<String> done;
   setUp(() => done = []);
 
-  Widget list({bool canDelete = true, VoidCallback? onTap}) => withKeyboard(
+  Widget list({
+    bool canDelete = true,
+    VoidCallback? onTap,
+    String archive = 'Archive',
+  }) => withKeyboard(
     ListView(
       padding: EdgeInsets.zero,
       children: [
@@ -27,7 +31,7 @@ void main() {
                 onSelected: canDelete ? () => done.add('delete $name') : null,
               ),
               FcAction(
-                label: 'Archive',
+                label: archive,
                 onSelected: () => done.add('archive $name'),
               ),
             ],
@@ -73,6 +77,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Archive'), findsOneWidget);
     expect(tester.findObstacles(target: 0), isEmpty);
+  });
+
+  onBoth('a button is as wide as its word', (tester, look) async {
+    const word = 'Архивировать';
+    await tester.pumpFc(list(archive: word), look: look);
+    await tester.drag(find.text('First'), const Offset(-150, 0));
+    await tester.pumpAndSettle();
+    expect(tester.findObstacles(target: 0), isEmpty);
+    // The row makes room for it, and both buttons are on the screen.
+    final button = tester.getRect(find.text(word));
+    expect(button.left, greaterThan(tester.getRect(find.text('First')).left));
+    await tester.tap(find.text(word));
+    await tester.pumpAndSettle();
+    expect(done, ['archive First']);
   });
 
   onBoth('the row stays under the finger', (tester, look) async {

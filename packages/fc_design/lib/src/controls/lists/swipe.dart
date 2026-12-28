@@ -60,8 +60,14 @@ class _FcSwipeState extends State<FcSwipe> with TickerProviderStateMixin {
   List<FcAction> _side(double offset) =>
       offset > 0 ? widget.leading : widget.trailing;
 
+  /// Of the buttons of a side. A finger asks for it with every move.
+  final _buttonWidths = <List<FcAction>, double>{};
+
+  double _buttonWidth(List<FcAction> actions) =>
+      _buttonWidths[actions] ??= SwipeActions.widthOf(context, actions);
+
   double _reveal(List<FcAction> actions) =>
-      actions.length * (SwipeActions.buttonWidth + _gap);
+      actions.length * (_buttonWidth(actions) + _gap);
 
   double get _width => context.size!.width;
 
@@ -84,8 +90,15 @@ class _FcSwipeState extends State<FcSwipe> with TickerProviderStateMixin {
   }
 
   @override
+  void didUpdateWidget(FcSwipe oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _buttonWidths.clear();
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _buttonWidths.clear();
     final scrolling = Scrollable.maybeOf(context)?.position.isScrollingNotifier;
     if (scrolling == _scrolling) return;
     _scrolling?.removeListener(_onScroll);
@@ -250,17 +263,22 @@ class _FcSwipeState extends State<FcSwipe> with TickerProviderStateMixin {
                   ? ExcludeSemantics(
                       child: AnimatedBuilder(
                         animation: Listenable.merge([_offset, _armed]),
-                        builder: (context, _) => SwipeActions(
-                          offset: _offset.value,
-                          armed: _armed.value,
-                          actions: _side(_offset.value),
-                          gap: _gap,
-                          onTap: _tap,
-                          // The gap between two segments is not part of the row.
-                          top: !context.fc.isApple && !(outer?.first ?? true)
-                              ? 2
-                              : 0,
-                        ),
+                        builder: (context, _) {
+                          final actions = _side(_offset.value);
+                          return SwipeActions(
+                            offset: _offset.value,
+                            armed: _armed.value,
+                            actions: actions,
+                            buttonWidth: _buttonWidth(actions),
+                            gap: _gap,
+                            onTap: _tap,
+                            // The gap between two segments is not part of the
+                            // row.
+                            top: !context.fc.isApple && !(outer?.first ?? true)
+                                ? 2
+                                : 0,
+                          );
+                        },
                       ),
                     )
                   : const SizedBox.shrink(),
