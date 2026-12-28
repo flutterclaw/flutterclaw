@@ -25,7 +25,10 @@
   "@askAllowedElsewhere": {
     "description": "Below a permission that was asked for: the user has answered on another device. What is allowed happens where the agent is, not on that device"
   },
-  "askDeniedElsewhere": "Not allowed on another device",
+  "askDeniedElsewhere": "Refused on another device",
+  "@askDeniedElsewhere": {
+    "description": "Below a permission that was asked for: the user has answered on another device"
+  },
   "askSettledElsewhere": "Answered on another device",
   "askSettled": "Answered",
   "@askSettled": {

@@ -262,13 +262,13 @@ class WordsEs extends Words {
   String get accountsModelSees => 'Ve imágenes';
 
   @override
-  String get accountsModelVeryLong => 'Memoria muy larga';
+  String get accountsModelVeryLong => 'Lee chats muy largos';
 
   @override
-  String get accountsModelLong => 'Memoria larga';
+  String get accountsModelLong => 'Lee chats largos';
 
   @override
-  String get accountsModelShort => 'Memoria corta';
+  String get accountsModelShort => 'Solo lee chats cortos';
 
   @override
   String get accountsModelThinks => 'Piensa antes de responder';
@@ -1033,7 +1033,7 @@ class WordsEs extends Words {
 
   @override
   String accountsMediaGone(String company) {
-    return 'La cuenta de $company no está conectada o no puede hacer esto.';
+    return '$company no puede hacer esto.';
   }
 
   @override
@@ -1698,7 +1698,7 @@ class WordsEs extends Words {
 
   @override
   String agentsRulesRoutinesMore(String name) {
-    return 'Cada permiso vale solo en su rutina. Allí no se puede preguntar a nadie, así que $name se las arregla sin lo que retires.';
+    return 'Cada permiso vale solo en su rutina. Si retiras uno, $name ya no podrá hacerlo ahí: en una rutina no se puede preguntar a nadie.';
   }
 
   @override
@@ -1777,7 +1777,7 @@ class WordsEs extends Words {
       'Se crean en la configuración avanzada, para una herramienta o para varias a la vez.';
 
   @override
-  String get agentsRuleUsual => 'Lo habitual';
+  String get agentsRuleUsual => 'Sin regla';
 
   @override
   String get agentsRuleUsualMore => 'Vale lo elegido para cada agente';
@@ -2913,7 +2913,7 @@ class WordsEs extends Words {
   String get channelsCopyManifest => 'Copiar el manifiesto';
 
   @override
-  String get channelsOpenSlack => 'Abrir las apps de Slack';
+  String get channelsOpenSlack => 'Abrir la página de apps de Slack';
 
   @override
   String get channelsSlackInstall => 'Instálala y copia el token del bot';
@@ -4003,11 +4003,12 @@ class WordsEs extends Words {
 
   @override
   String chatFailLimit(String provider) {
-    return '$provider llegó a su límite';
+    return 'Llegaste a tu límite en $provider';
   }
 
   @override
-  String get chatFailLimitUnnamed => 'El proveedor de IA llegó a su límite';
+  String get chatFailLimitUnnamed =>
+      'Llegaste a tu límite en el proveedor de IA';
 
   @override
   String get chatFailLimitMore => 'Se resuelve solo pasado un tiempo.';
@@ -6026,7 +6027,7 @@ class WordsEs extends Words {
 
   @override
   String lendGoesTo(String machine) {
-    return 'La respuesta va a $machine y al proveedor de IA que utiliza.';
+    return 'Lo que ve va a $machine y al proveedor de IA que utiliza.';
   }
 
   @override
@@ -6093,7 +6094,7 @@ class WordsEs extends Words {
 
   @override
   String get lendingOwnNote =>
-      'Un agente pregunta antes de leer algo personal, enviar algo o eliminarlo, salvo que elijas otra cosa. Eventos, recordatorios y contactos los agrega por su cuenta.';
+      'Un agente pregunta antes de leer algo personal, enviar algo o eliminarlo, salvo que elijas otra cosa. Eventos, recordatorios y contactos los agrega sin preguntar.';
 
   @override
   String get lendingAllowed => 'Permitido';
@@ -11464,7 +11465,7 @@ class WordsEs extends Words {
 
   @override
   String get welcomeNoteServiceAbout =>
-      'Es un programa que tendría que ejecutarse en este teléfono. Los servicios con dirección web sí funcionan.';
+      'Es un programa, y esta app no puede ejecutarlo. Los servicios con dirección web sí funcionan.';
 
   @override
   String welcomeNoteOff(String name) {

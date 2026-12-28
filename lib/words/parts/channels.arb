@@ -97,7 +97,10 @@
   "channelsSlackCreate": "Create the app",
   "channelsSlackCreateText": "Copy the manifest, which describes the app. At Slack, press Create New App, choose From a manifest and pick your workspace. Open the JSON tab, paste it there, then press Next and Create.",
   "channelsCopyManifest": "Copy the manifest",
-  "channelsOpenSlack": "Open Slack apps",
+  "channelsOpenSlack": "Open the page for Slack apps",
+  "@channelsOpenSlack": {
+    "description": "Opens the page on the web where apps for Slack are made. The user makes one there"
+  },
   "channelsSlackInstall": "Install it and copy the bot token",
   "channelsSlackInstallText": "Under Install App, press Install to Workspace. Then copy the Bot User OAuth Token. Treat it like a password.",
   "channelsSlackSocket": "Create an app-level token",

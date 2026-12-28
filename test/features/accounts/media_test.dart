@@ -128,7 +128,7 @@ void main() {
     expect(_choices(app), isEmpty);
   });
 
-  testWidgets('a chosen company that is gone is noticed', (tester) async {
+  testWidgets('why a chosen company does not do it is said', (tester) async {
     await _open(
       tester,
       sound: const MediaSetup(
@@ -136,11 +136,23 @@ void main() {
         providers: ['openai'],
       ),
       pictures: const MediaSetup(
+        chosen: MediaChoice('anthropic'),
+        providers: ['openai'],
+      ),
+    );
+    expect(_says(words.accountsNotConnected('Groq')), findsOneWidget);
+    expect(_says(words.accountsMediaGone('Anthropic')), findsOneWidget);
+  });
+
+  testWidgets('a chosen company that does it is no trouble', (tester) async {
+    await _open(
+      tester,
+      pictures: const MediaSetup(
         chosen: MediaChoice('openai'),
         providers: ['openai'],
       ),
     );
-    expect(_says(words.accountsMediaGone('Groq')), findsOneWidget);
+    expect(_says(words.accountsNotConnected('OpenAI')), findsNothing);
     expect(_says(words.accountsMediaGone('OpenAI')), findsNothing);
   });
 

@@ -1706,7 +1706,7 @@ class WordsDe extends Words {
 
   @override
   String agentsRulesRoutinesMore(String name) {
-    return 'Each of these counts only in its routine. Nobody can be asked there, so $name does without what you take back.';
+    return 'Each of these counts only in its routine. If you take one back, $name can’t do it there any more: in a routine nobody can be asked.';
   }
 
   @override

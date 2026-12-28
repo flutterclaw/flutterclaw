@@ -25,7 +25,10 @@
     "description": "Below the question of the phone for Face ID, a fingerprint or the screen lock"
   },
   "bootLockRefused": "That was not recognized. Try again.",
-  "bootLockFailed": "Your phone couldn’t ask. Try again.",
+  "bootLockFailed": "Your phone couldn’t check that it is you. Try again.",
+  "@bootLockFailed": {
+    "description": "The lock of the phone, such as a fingerprint, could not be used"
+  },
   "bootLockGoneTitle": "This phone has no screen lock",
   "bootLockGoneText": "FlutterClaw asks for it before it opens, so now it can’t tell whether it is you. Set up a screen lock again and come back, or open the app without one.",
   "bootLockSetUp": "Set up a screen lock",

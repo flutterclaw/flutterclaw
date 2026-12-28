@@ -204,17 +204,17 @@
   "@accountsModelSees": {
     "description": "Short fact about a model. So are the next ones"
   },
-  "accountsModelVeryLong": "Very long memory",
+  "accountsModelVeryLong": "Reads very long chats",
   "@accountsModelVeryLong": {
-    "description": "The model can read a great deal in one chat"
+    "description": "The model can take in a great deal of text in one chat"
   },
-  "accountsModelLong": "Long memory",
+  "accountsModelLong": "Reads long chats",
   "@accountsModelLong": {
-    "description": "What a model can do: it remembers much text of a chat"
+    "description": "What a model can do: it can take in much text of a chat. Not “memory”: that is what an agent remembers"
   },
-  "accountsModelShort": "Short memory",
+  "accountsModelShort": "Reads only short chats",
   "@accountsModelShort": {
-    "description": "What a model can do: it remembers little text of a chat"
+    "description": "The model can take in little text of a chat"
   },
   "accountsModelThinks": "Thinks before answering",
   "accountsModelNoTools": "Can’t use tools",
@@ -995,9 +995,9 @@
   "@accountsMediaNeeds": {
     "description": "Header above AI providers that could do it but are not connected, and state when no connected account can"
   },
-  "accountsMediaGone": "{company} is not connected, or can’t do this.",
+  "accountsMediaGone": "{company} can’t do this.",
   "@accountsMediaGone": {
-    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
+    "description": "State of the rows for voice notes and pictures. This: turning recordings into text, or making pictures. company is the AI provider the user has chosen for it",
     "placeholders": {
       "company": {
         "type": "String"
@@ -1747,14 +1747,14 @@
     },
     "description": "Header above permissions of which each is for one routine. name is an agent."
   },
-  "agentsRulesRoutinesMore": "Each of these counts only in its routine. Nobody can be asked there, so {name} does without what you take back.",
+  "agentsRulesRoutinesMore": "Each of these counts only in its routine. If you take one back, {name} can’t do it there any more: in a routine nobody can be asked.",
   "@agentsRulesRoutinesMore": {
     "placeholders": {
       "name": {
         "type": "String"
       }
     },
-    "description": "Below the permissions of which each is for one routine. name is an agent."
+    "description": "Below the permissions of which each is for one routine. name is an agent"
   },
   "agentsRuleAllowed": "Allowed: {what}",
   "@agentsRuleAllowed": {
@@ -1840,7 +1840,7 @@
   },
   "agentsRulesAll": "Rules for all agents",
   "@agentsRulesAll": {
-    "description": "Row and title of a list that says what the agents may use: for each group of tools “As usual”, “Allow”, “Ask” or “Never”"
+    "description": "Row and title of a list that says what the agents may use: for each group of tools “No rule”, “Allow”, “Ask” or “Never”"
   },
   "agentsRulesAllNone": "None yet. What you have set for each agent counts.",
   "@agentsRulesAllNone": {
@@ -1862,13 +1862,13 @@
   "@agentsRulesOtherMore": {
     "description": "Below the group “Other rules”"
   },
-  "agentsRuleUsual": "As usual",
+  "agentsRuleUsual": "No rule",
   "@agentsRuleUsual": {
-    "description": "Choice for a tool: no rule. The other choices are Allow, Ask, Never"
+    "description": "Choice for a group of tools: there is no rule for all agents. The other choices are Allow, Ask, Never"
   },
   "agentsRuleUsualMore": "What is set for each agent counts",
   "@agentsRuleUsualMore": {
-    "description": "Below “As usual”: there is no rule for all agents"
+    "description": "Below “No rule”: there is no rule for all agents"
   },
   "agentsRuleStricter": "Another rule is stricter: {rule}",
   "@agentsRuleStricter": {
@@ -2589,7 +2589,10 @@
   "@askAllowedElsewhere": {
     "description": "Below a permission that was asked for: the user has answered on another device. What is allowed happens where the agent is, not on that device"
   },
-  "askDeniedElsewhere": "Not allowed on another device",
+  "askDeniedElsewhere": "Refused on another device",
+  "@askDeniedElsewhere": {
+    "description": "Below a permission that was asked for: the user has answered on another device"
+  },
   "askSettledElsewhere": "Answered on another device",
   "askSettled": "Answered",
   "@askSettled": {
@@ -2705,7 +2708,10 @@
     "description": "Below the question of the phone for Face ID, a fingerprint or the screen lock"
   },
   "bootLockRefused": "That was not recognized. Try again.",
-  "bootLockFailed": "Your phone couldn’t ask. Try again.",
+  "bootLockFailed": "Your phone couldn’t check that it is you. Try again.",
+  "@bootLockFailed": {
+    "description": "The lock of the phone, such as a fingerprint, could not be used"
+  },
   "bootLockGoneTitle": "This phone has no screen lock",
   "bootLockGoneText": "FlutterClaw asks for it before it opens, so now it can’t tell whether it is you. Set up a screen lock again and come back, or open the app without one.",
   "bootLockSetUp": "Set up a screen lock",
@@ -2993,7 +2999,10 @@
   "channelsSlackCreate": "Create the app",
   "channelsSlackCreateText": "Copy the manifest, which describes the app. At Slack, press Create New App, choose From a manifest and pick your workspace. Open the JSON tab, paste it there, then press Next and Create.",
   "channelsCopyManifest": "Copy the manifest",
-  "channelsOpenSlack": "Open Slack apps",
+  "channelsOpenSlack": "Open the page for Slack apps",
+  "@channelsOpenSlack": {
+    "description": "Opens the page on the web where apps for Slack are made. The user makes one there"
+  },
   "channelsSlackInstall": "Install it and copy the bot token",
   "channelsSlackInstallText": "Under Install App, press Install to Workspace. Then copy the Bot User OAuth Token. Treat it like a password.",
   "channelsSlackSocket": "Create an app-level token",
@@ -3941,9 +3950,9 @@
     "description": "In place of chatSoFar when the agent has done no step yet. The subject is the agent"
   },
   "chatWaitsProvider": "The AI provider is busy",
-  "chatWaitsProviderUntil": "The AI provider is busy until {time}",
+  "chatWaitsProviderUntil": "The AI provider is busy. Next try: {time}",
   "@chatWaitsProviderUntil": {
-    "description": "time is a time of day, such as 9:41 AM. If your word for “until” changes with the hour, write “The AI provider is busy. Next try: …”",
+    "description": "time is a time of day, such as 9:41 AM. The agent tries again by itself then",
     "placeholders": {
       "time": {
         "type": "String"
@@ -3954,9 +3963,9 @@
   "@chatWaitsLimit": {
     "description": "The provider accepts no more requests of this account for a while. The agent tries again by itself"
   },
-  "chatWaitsLimitUntil": "The limit of the AI provider is reached until {time}",
+  "chatWaitsLimitUntil": "The limit of the AI provider is reached. Next try: {time}",
   "@chatWaitsLimitUntil": {
-    "description": "time is a time of day, such as 9:41 AM. If your word for “until” changes with the hour, write “The limit of the AI provider is reached. Next try: …”",
+    "description": "time is a time of day, such as 9:41 AM. The agent tries again by itself then",
     "placeholders": {
       "time": {
         "type": "String"
@@ -4155,16 +4164,19 @@
   "@chatOpenBilling": {
     "description": "Button: opens the page of the AI provider where one pays"
   },
-  "chatFailLimit": "{provider} has reached its limit",
+  "chatFailLimit": "You have reached your limit at {provider}",
   "@chatFailLimit": {
-    "description": "provider is an AI provider, such as “OpenAI”",
+    "description": "The account of the user may use no more for a while. provider is an AI provider, such as “OpenAI”",
     "placeholders": {
       "provider": {
         "type": "String"
       }
     }
   },
-  "chatFailLimitUnnamed": "The AI provider has reached its limit",
+  "chatFailLimitUnnamed": "You have reached your limit at the AI provider",
+  "@chatFailLimitUnnamed": {
+    "description": "Like chatFailLimit, when the name is not known"
+  },
   "chatFailLimitMore": "This passes by itself after some time.",
   "@chatFailLimitMore": {
     "description": "Below chatFailLimit"
@@ -5872,7 +5884,7 @@
   "@inboxVoiceNote": {
     "description": "The recognition of the phone lacks the language, or the permission"
   },
-  "inboxVoiceNoteText": "This phone may not know the language. Choose an account that can write it down.",
+  "inboxVoiceNoteText": "This phone may not know the language. Choose an account that turns voice notes into text.",
   "@inboxVoiceNoteText": {
     "description": "The language is the one the voice note was spoken in"
   },
@@ -6212,9 +6224,9 @@
       }
     }
   },
-  "lendGoesTo": "The answer goes to {machine} and the AI provider it uses.",
+  "lendGoesTo": "What it sees goes to {machine} and the AI provider it uses.",
   "@lendGoesTo": {
-    "description": "it: the machine",
+    "description": "On a card that asks for permission. The agent of another machine wants to look at something on this phone, such as the calendar, a photo or a file. “What it sees” is what it gets",
     "placeholders": {
       "machine": {
         "type": "String"
@@ -6300,7 +6312,7 @@
     "description": "For screen readers: names the two tabs “This phone” and “Other machines”, whose agents are meant"
   },
   "lendingOwnHeader": "Agents on this phone",
-  "lendingOwnNote": "An agent asks before it reads something personal, sends something or deletes it, unless you chose otherwise. It adds events, reminders and contacts on its own.",
+  "lendingOwnNote": "An agent asks before it reads something personal, sends something or deletes it, unless you chose otherwise. It adds events, reminders and contacts without asking.",
   "lendingAllowed": "Allowed",
   "@lendingAllowed": {
     "description": "Permission the system has given"
@@ -10996,7 +11008,10 @@
       }
     }
   },
-  "welcomeNoteServiceAbout": "It is a program that would have to run on this phone. Services with a web address work.",
+  "welcomeNoteServiceAbout": "It is a program, and this app can’t run it. Services with a web address work.",
+  "@welcomeNoteServiceAbout": {
+    "description": "Below welcomeNoteService. “It” is the service"
+  },
   "welcomeNoteOff": "{name} is off",
   "@welcomeNoteOff": {
     "description": "{name} is a service or an AI provider. If your verb or adjective would have to agree with the name, write a colon, such as “Deleted: …”.",

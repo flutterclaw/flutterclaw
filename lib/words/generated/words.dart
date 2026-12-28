@@ -592,22 +592,22 @@ abstract class Words {
   /// **'Sees pictures'**
   String get accountsModelSees;
 
-  /// The model can read a great deal in one chat
+  /// The model can take in a great deal of text in one chat
   ///
   /// In en, this message translates to:
-  /// **'Very long memory'**
+  /// **'Reads very long chats'**
   String get accountsModelVeryLong;
 
-  /// What a model can do: it remembers much text of a chat
+  /// What a model can do: it can take in much text of a chat. Not “memory”: that is what an agent remembers
   ///
   /// In en, this message translates to:
-  /// **'Long memory'**
+  /// **'Reads long chats'**
   String get accountsModelLong;
 
-  /// What a model can do: it remembers little text of a chat
+  /// The model can take in little text of a chat
   ///
   /// In en, this message translates to:
-  /// **'Short memory'**
+  /// **'Reads only short chats'**
   String get accountsModelShort;
 
   /// No description provided for @accountsModelThinks.
@@ -1756,10 +1756,10 @@ abstract class Words {
   /// **'Needs another account'**
   String get accountsMediaNeeds;
 
-  /// company is an AI provider, such as “OpenAI”, or a server the user named
+  /// State of the rows for voice notes and pictures. This: turning recordings into text, or making pictures. company is the AI provider the user has chosen for it
   ///
   /// In en, this message translates to:
-  /// **'{company} is not connected, or can’t do this.'**
+  /// **'{company} can’t do this.'**
   String accountsMediaGone(String company);
 
   /// No description provided for @accountsVoiceWho.
@@ -2782,10 +2782,10 @@ abstract class Words {
   /// **'What {name} may do in routines'**
   String agentsRulesRoutines(String name);
 
-  /// Below the permissions of which each is for one routine. name is an agent.
+  /// Below the permissions of which each is for one routine. name is an agent
   ///
   /// In en, this message translates to:
-  /// **'Each of these counts only in its routine. Nobody can be asked there, so {name} does without what you take back.'**
+  /// **'Each of these counts only in its routine. If you take one back, {name} can’t do it there any more: in a routine nobody can be asked.'**
   String agentsRulesRoutinesMore(String name);
 
   /// What exactly a permission covers, below its title such as “Calendar”. what is such as “looking at your calendar”
@@ -2866,7 +2866,7 @@ abstract class Words {
   /// **'Only in a routine'**
   String get agentsRuleOnlyInOne;
 
-  /// Row and title of a list that says what the agents may use: for each group of tools “As usual”, “Allow”, “Ask” or “Never”
+  /// Row and title of a list that says what the agents may use: for each group of tools “No rule”, “Allow”, “Ask” or “Never”
   ///
   /// In en, this message translates to:
   /// **'Rules for all agents'**
@@ -2902,13 +2902,13 @@ abstract class Words {
   /// **'You make these in the advanced settings, for one tool or for several at once.'**
   String get agentsRulesOtherMore;
 
-  /// Choice for a tool: no rule. The other choices are Allow, Ask, Never
+  /// Choice for a group of tools: there is no rule for all agents. The other choices are Allow, Ask, Never
   ///
   /// In en, this message translates to:
-  /// **'As usual'**
+  /// **'No rule'**
   String get agentsRuleUsual;
 
-  /// Below “As usual”: there is no rule for all agents
+  /// Below “No rule”: there is no rule for all agents
   ///
   /// In en, this message translates to:
   /// **'What is set for each agent counts'**
@@ -3952,10 +3952,10 @@ abstract class Words {
   /// **'Allowed on another device'**
   String get askAllowedElsewhere;
 
-  /// No description provided for @askDeniedElsewhere.
+  /// Below a permission that was asked for: the user has answered on another device
   ///
   /// In en, this message translates to:
-  /// **'Not allowed on another device'**
+  /// **'Refused on another device'**
   String get askDeniedElsewhere;
 
   /// No description provided for @askSettledElsewhere.
@@ -4132,10 +4132,10 @@ abstract class Words {
   /// **'That was not recognized. Try again.'**
   String get bootLockRefused;
 
-  /// No description provided for @bootLockFailed.
+  /// The lock of the phone, such as a fingerprint, could not be used
   ///
   /// In en, this message translates to:
-  /// **'Your phone couldn’t ask. Try again.'**
+  /// **'Your phone couldn’t check that it is you. Try again.'**
   String get bootLockFailed;
 
   /// No description provided for @bootLockGoneTitle.
@@ -4780,10 +4780,10 @@ abstract class Words {
   /// **'Copy the manifest'**
   String get channelsCopyManifest;
 
-  /// No description provided for @channelsOpenSlack.
+  /// Opens the page on the web where apps for Slack are made. The user makes one there
   ///
   /// In en, this message translates to:
-  /// **'Open Slack apps'**
+  /// **'Open the page for Slack apps'**
   String get channelsOpenSlack;
 
   /// No description provided for @channelsSlackInstall.
@@ -6184,10 +6184,10 @@ abstract class Words {
   /// **'The AI provider is busy'**
   String get chatWaitsProvider;
 
-  /// time is a time of day, such as 9:41 AM. If your word for “until” changes with the hour, write “The AI provider is busy. Next try: …”
+  /// time is a time of day, such as 9:41 AM. The agent tries again by itself then
   ///
   /// In en, this message translates to:
-  /// **'The AI provider is busy until {time}'**
+  /// **'The AI provider is busy. Next try: {time}'**
   String chatWaitsProviderUntil(String time);
 
   /// The provider accepts no more requests of this account for a while. The agent tries again by itself
@@ -6196,10 +6196,10 @@ abstract class Words {
   /// **'The limit of the AI provider is reached'**
   String get chatWaitsLimit;
 
-  /// time is a time of day, such as 9:41 AM. If your word for “until” changes with the hour, write “The limit of the AI provider is reached. Next try: …”
+  /// time is a time of day, such as 9:41 AM. The agent tries again by itself then
   ///
   /// In en, this message translates to:
-  /// **'The limit of the AI provider is reached until {time}'**
+  /// **'The limit of the AI provider is reached. Next try: {time}'**
   String chatWaitsLimitUntil(String time);
 
   /// The phone that the agent works on is offline. It goes on by itself
@@ -6454,16 +6454,16 @@ abstract class Words {
   /// **'Open billing'**
   String get chatOpenBilling;
 
-  /// provider is an AI provider, such as “OpenAI”
+  /// The account of the user may use no more for a while. provider is an AI provider, such as “OpenAI”
   ///
   /// In en, this message translates to:
-  /// **'{provider} has reached its limit'**
+  /// **'You have reached your limit at {provider}'**
   String chatFailLimit(String provider);
 
-  /// No description provided for @chatFailLimitUnnamed.
+  /// Like chatFailLimit, when the name is not known
   ///
   /// In en, this message translates to:
-  /// **'The AI provider has reached its limit'**
+  /// **'You have reached your limit at the AI provider'**
   String get chatFailLimitUnnamed;
 
   /// Below chatFailLimit
@@ -9157,7 +9157,7 @@ abstract class Words {
   /// The language is the one the voice note was spoken in
   ///
   /// In en, this message translates to:
-  /// **'This phone may not know the language. Choose an account that can write it down.'**
+  /// **'This phone may not know the language. Choose an account that turns voice notes into text.'**
   String get inboxVoiceNoteText;
 
   /// browser is something like: Firefox on macOS
@@ -9766,10 +9766,10 @@ abstract class Words {
   /// **'An agent on {machine}'**
   String lendSomebodyOn(String machine);
 
-  /// it: the machine
+  /// On a card that asks for permission. The agent of another machine wants to look at something on this phone, such as the calendar, a photo or a file. “What it sees” is what it gets
   ///
   /// In en, this message translates to:
-  /// **'The answer goes to {machine} and the AI provider it uses.'**
+  /// **'What it sees goes to {machine} and the AI provider it uses.'**
   String lendGoesTo(String machine);
 
   /// About a command that runs on this phone
@@ -9853,7 +9853,7 @@ abstract class Words {
   /// No description provided for @lendingOwnNote.
   ///
   /// In en, this message translates to:
-  /// **'An agent asks before it reads something personal, sends something or deletes it, unless you chose otherwise. It adds events, reminders and contacts on its own.'**
+  /// **'An agent asks before it reads something personal, sends something or deletes it, unless you chose otherwise. It adds events, reminders and contacts without asking.'**
   String get lendingOwnNote;
 
   /// Permission the system has given
@@ -18118,10 +18118,10 @@ abstract class Words {
   /// **'The service {service} can’t be used any more'**
   String welcomeNoteService(String service);
 
-  /// No description provided for @welcomeNoteServiceAbout.
+  /// Below welcomeNoteService. “It” is the service
   ///
   /// In en, this message translates to:
-  /// **'It is a program that would have to run on this phone. Services with a web address work.'**
+  /// **'It is a program, and this app can’t run it. Services with a web address work.'**
   String get welcomeNoteServiceAbout;
 
   /// {name} is a service or an AI provider. If your verb or adjective would have to agree with the name, write a colon, such as “Deleted: …”.

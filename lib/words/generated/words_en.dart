@@ -262,13 +262,13 @@ class WordsEn extends Words {
   String get accountsModelSees => 'Sees pictures';
 
   @override
-  String get accountsModelVeryLong => 'Very long memory';
+  String get accountsModelVeryLong => 'Reads very long chats';
 
   @override
-  String get accountsModelLong => 'Long memory';
+  String get accountsModelLong => 'Reads long chats';
 
   @override
-  String get accountsModelShort => 'Short memory';
+  String get accountsModelShort => 'Reads only short chats';
 
   @override
   String get accountsModelThinks => 'Thinks before answering';
@@ -1026,7 +1026,7 @@ class WordsEn extends Words {
 
   @override
   String accountsMediaGone(String company) {
-    return '$company is not connected, or can’t do this.';
+    return '$company can’t do this.';
   }
 
   @override
@@ -1692,7 +1692,7 @@ class WordsEn extends Words {
 
   @override
   String agentsRulesRoutinesMore(String name) {
-    return 'Each of these counts only in its routine. Nobody can be asked there, so $name does without what you take back.';
+    return 'Each of these counts only in its routine. If you take one back, $name can’t do it there any more: in a routine nobody can be asked.';
   }
 
   @override
@@ -1771,7 +1771,7 @@ class WordsEn extends Words {
       'You make these in the advanced settings, for one tool or for several at once.';
 
   @override
-  String get agentsRuleUsual => 'As usual';
+  String get agentsRuleUsual => 'No rule';
 
   @override
   String get agentsRuleUsualMore => 'What is set for each agent counts';
@@ -2410,7 +2410,7 @@ class WordsEn extends Words {
   String get askAllowedElsewhere => 'Allowed on another device';
 
   @override
-  String get askDeniedElsewhere => 'Not allowed on another device';
+  String get askDeniedElsewhere => 'Refused on another device';
 
   @override
   String get askSettledElsewhere => 'Answered on another device';
@@ -2525,7 +2525,8 @@ class WordsEn extends Words {
   String get bootLockRefused => 'That was not recognized. Try again.';
 
   @override
-  String get bootLockFailed => 'Your phone couldn’t ask. Try again.';
+  String get bootLockFailed =>
+      'Your phone couldn’t check that it is you. Try again.';
 
   @override
   String get bootLockGoneTitle => 'This phone has no screen lock';
@@ -2901,7 +2902,7 @@ class WordsEn extends Words {
   String get channelsCopyManifest => 'Copy the manifest';
 
   @override
-  String get channelsOpenSlack => 'Open Slack apps';
+  String get channelsOpenSlack => 'Open the page for Slack apps';
 
   @override
   String get channelsSlackInstall => 'Install it and copy the bot token';
@@ -3807,7 +3808,7 @@ class WordsEn extends Words {
 
   @override
   String chatWaitsProviderUntil(String time) {
-    return 'The AI provider is busy until $time';
+    return 'The AI provider is busy. Next try: $time';
   }
 
   @override
@@ -3815,7 +3816,7 @@ class WordsEn extends Words {
 
   @override
   String chatWaitsLimitUntil(String time) {
-    return 'The limit of the AI provider is reached until $time';
+    return 'The limit of the AI provider is reached. Next try: $time';
   }
 
   @override
@@ -3988,11 +3989,12 @@ class WordsEn extends Words {
 
   @override
   String chatFailLimit(String provider) {
-    return '$provider has reached its limit';
+    return 'You have reached your limit at $provider';
   }
 
   @override
-  String get chatFailLimitUnnamed => 'The AI provider has reached its limit';
+  String get chatFailLimitUnnamed =>
+      'You have reached your limit at the AI provider';
 
   @override
   String get chatFailLimitMore => 'This passes by itself after some time.';
@@ -5657,7 +5659,7 @@ class WordsEn extends Words {
 
   @override
   String get inboxVoiceNoteText =>
-      'This phone may not know the language. Choose an account that can write it down.';
+      'This phone may not know the language. Choose an account that turns voice notes into text.';
 
   @override
   String inboxSignIn(String browser) {
@@ -6010,7 +6012,7 @@ class WordsEn extends Words {
 
   @override
   String lendGoesTo(String machine) {
-    return 'The answer goes to $machine and the AI provider it uses.';
+    return 'What it sees goes to $machine and the AI provider it uses.';
   }
 
   @override
@@ -6077,7 +6079,7 @@ class WordsEn extends Words {
 
   @override
   String get lendingOwnNote =>
-      'An agent asks before it reads something personal, sends something or deletes it, unless you chose otherwise. It adds events, reminders and contacts on its own.';
+      'An agent asks before it reads something personal, sends something or deletes it, unless you chose otherwise. It adds events, reminders and contacts without asking.';
 
   @override
   String get lendingAllowed => 'Allowed';
@@ -11418,7 +11420,7 @@ class WordsEn extends Words {
 
   @override
   String get welcomeNoteServiceAbout =>
-      'It is a program that would have to run on this phone. Services with a web address work.';
+      'It is a program, and this app can’t run it. Services with a web address work.';
 
   @override
   String welcomeNoteOff(String name) {

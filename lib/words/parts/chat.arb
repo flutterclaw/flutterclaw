@@ -439,9 +439,9 @@
     "description": "In place of chatSoFar when the agent has done no step yet. The subject is the agent"
   },
   "chatWaitsProvider": "The AI provider is busy",
-  "chatWaitsProviderUntil": "The AI provider is busy until {time}",
+  "chatWaitsProviderUntil": "The AI provider is busy. Next try: {time}",
   "@chatWaitsProviderUntil": {
-    "description": "time is a time of day, such as 9:41 AM. If your word for “until” changes with the hour, write “The AI provider is busy. Next try: …”",
+    "description": "time is a time of day, such as 9:41 AM. The agent tries again by itself then",
     "placeholders": {
       "time": {
         "type": "String"
@@ -452,9 +452,9 @@
   "@chatWaitsLimit": {
     "description": "The provider accepts no more requests of this account for a while. The agent tries again by itself"
   },
-  "chatWaitsLimitUntil": "The limit of the AI provider is reached until {time}",
+  "chatWaitsLimitUntil": "The limit of the AI provider is reached. Next try: {time}",
   "@chatWaitsLimitUntil": {
-    "description": "time is a time of day, such as 9:41 AM. If your word for “until” changes with the hour, write “The limit of the AI provider is reached. Next try: …”",
+    "description": "time is a time of day, such as 9:41 AM. The agent tries again by itself then",
     "placeholders": {
       "time": {
         "type": "String"
@@ -653,16 +653,19 @@
   "@chatOpenBilling": {
     "description": "Button: opens the page of the AI provider where one pays"
   },
-  "chatFailLimit": "{provider} has reached its limit",
+  "chatFailLimit": "You have reached your limit at {provider}",
   "@chatFailLimit": {
-    "description": "provider is an AI provider, such as “OpenAI”",
+    "description": "The account of the user may use no more for a while. provider is an AI provider, such as “OpenAI”",
     "placeholders": {
       "provider": {
         "type": "String"
       }
     }
   },
-  "chatFailLimitUnnamed": "The AI provider has reached its limit",
+  "chatFailLimitUnnamed": "You have reached your limit at the AI provider",
+  "@chatFailLimitUnnamed": {
+    "description": "Like chatFailLimit, when the name is not known"
+  },
   "chatFailLimitMore": "This passes by itself after some time.",
   "@chatFailLimitMore": {
     "description": "Below chatFailLimit"

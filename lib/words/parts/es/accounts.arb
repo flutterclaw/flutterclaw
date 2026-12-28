@@ -35,9 +35,9 @@
   "accountsProofSignedInAs": "Sesión iniciada como {name}",
   "accountsProofNothing": "No necesita clave",
   "accountsModelSees": "Ve imágenes",
-  "accountsModelVeryLong": "Memoria muy larga",
-  "accountsModelLong": "Memoria larga",
-  "accountsModelShort": "Memoria corta",
+  "accountsModelVeryLong": "Lee chats muy largos",
+  "accountsModelLong": "Lee chats largos",
+  "accountsModelShort": "Solo lee chats cortos",
   "accountsModelThinks": "Piensa antes de responder",
   "accountsModelNoTools": "No puede usar herramientas",
   "accountsModelFree": "Gratis",
@@ -229,7 +229,7 @@
   "accountsVoiceByPhone": "Las transcribe este teléfono, si puede.",
   "accountsPicturesBy": "Primero se le pide a {company}.",
   "accountsMediaNeeds": "Necesita otra cuenta",
-  "accountsMediaGone": "La cuenta de {company} no está conectada o no puede hacer esto.",
+  "accountsMediaGone": "{company} no puede hacer esto.",
   "accountsVoiceWho": "Se puede con OpenAI si usas una clave, y con Groq, Mistral, Google y OpenRouter.",
   "accountsPicturesWho": "Se puede con OpenAI y xAI si usas una clave, y con Google y OpenRouter."
 }

@@ -98,9 +98,9 @@
       }
     }
   },
-  "lendGoesTo": "The answer goes to {machine} and the AI provider it uses.",
+  "lendGoesTo": "What it sees goes to {machine} and the AI provider it uses.",
   "@lendGoesTo": {
-    "description": "it: the machine",
+    "description": "On a card that asks for permission. The agent of another machine wants to look at something on this phone, such as the calendar, a photo or a file. “What it sees” is what it gets",
     "placeholders": {
       "machine": {
         "type": "String"

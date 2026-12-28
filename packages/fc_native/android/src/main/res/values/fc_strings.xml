@@ -3,7 +3,7 @@
     <!-- Only seen before the app was opened for the first time. Afterwards Dart sets all words. -->
     <string name="fc_service_text">Your agent is available</string>
     <string name="fc_service_stop">Stop</string>
-    <string name="fc_topic_approvals">Approvals</string>
+    <string name="fc_topic_approvals">Needs you</string>
     <string name="fc_topic_questions">Questions</string>
     <string name="fc_topic_replies">Replies</string>
     <string name="fc_topic_routines">Routines</string>

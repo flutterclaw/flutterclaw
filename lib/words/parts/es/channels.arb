@@ -70,7 +70,7 @@
   "channelsSlackCreate": "Crea la app",
   "channelsSlackCreateText": "Copia el manifiesto, que describe la app. En Slack, pulsa Create New App, elige From a manifest y selecciona tu espacio de trabajo. Abre la pestaña JSON, pégalo allí y pulsa Next y Create.",
   "channelsCopyManifest": "Copiar el manifiesto",
-  "channelsOpenSlack": "Abrir las apps de Slack",
+  "channelsOpenSlack": "Abrir la página de apps de Slack",
   "channelsSlackInstall": "Instálala y copia el token del bot",
   "channelsSlackInstallText": "En Install App, pulsa Install to Workspace. Luego copia el Bot User OAuth Token. Cuídalo como una contraseña.",
   "channelsSlackSocket": "Crea un token de nivel de app",

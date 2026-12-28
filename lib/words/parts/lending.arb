@@ -10,7 +10,7 @@
     "description": "For screen readers: names the two tabs “This phone” and “Other machines”, whose agents are meant"
   },
   "lendingOwnHeader": "Agents on this phone",
-  "lendingOwnNote": "An agent asks before it reads something personal, sends something or deletes it, unless you chose otherwise. It adds events, reminders and contacts on its own.",
+  "lendingOwnNote": "An agent asks before it reads something personal, sends something or deletes it, unless you chose otherwise. It adds events, reminders and contacts without asking.",
   "lendingAllowed": "Allowed",
   "@lendingAllowed": {
     "description": "Permission the system has given"

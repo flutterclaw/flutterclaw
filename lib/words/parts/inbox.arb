@@ -56,7 +56,7 @@
   "@inboxOldVersionText": {"description": "Below inboxOldVersion. “It” is the data of the old version"},
   "inboxVoiceNote": "A voice note has no text",
   "@inboxVoiceNote": {"description": "The recognition of the phone lacks the language, or the permission"},
-  "inboxVoiceNoteText": "This phone may not know the language. Choose an account that can write it down.",
+  "inboxVoiceNoteText": "This phone may not know the language. Choose an account that turns voice notes into text.",
   "@inboxVoiceNoteText": {"description": "The language is the one the voice note was spoken in"},
 
   "inboxSignIn": "{browser} wants to sign in",

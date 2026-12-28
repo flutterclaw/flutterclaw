@@ -51,6 +51,7 @@ works.
 | Others could read what you send | Read along |
 | Picture: any image. Photo: what a camera took | Image |
 | Tell it now: a message for an agent that still works | Steer |
+| Reads long chats: how much text a model can take in | Long memory. Memory is what an agent remembers |
 | Turn a recording into text | Write down, transcribe |
 | Secure storage | Keychain, safe |
 | Email, flashlight, canceled, track | E-mail, torch, cancelled, title (of a song) |

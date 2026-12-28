@@ -239,7 +239,7 @@ void main() {
       expect(rules(), {'files': 'ask'});
       await choose(tester, 'Web search', 'Never');
       expect(rules(), {'files': 'ask', 'web': 'deny'});
-      await choose(tester, 'Files', 'As usual');
+      await choose(tester, 'Files', 'No rule');
       expect(rules(), {'web': 'deny'});
     });
 
@@ -266,7 +266,7 @@ void main() {
       final files = tester
           .widgetList<FcRow>(find.byType(FcRow))
           .firstWhere((row) => row.title == 'Files');
-      expect(files.value, 'As usual');
+      expect(files.value, 'No rule');
       expect(
         find.text('This phone has no space left. Free some, then try again.'),
         findsOneWidget,

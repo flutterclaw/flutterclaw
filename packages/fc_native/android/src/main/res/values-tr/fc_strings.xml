@@ -2,7 +2,7 @@
 <resources>
     <string name="fc_service_text">Ajanınız kullanılabilir</string>
     <string name="fc_service_stop">Durdur</string>
-    <string name="fc_topic_approvals">İzin istekleri</string>
+    <string name="fc_topic_approvals">Yanıtınız gerekiyor</string>
     <string name="fc_topic_questions">Sorular</string>
     <string name="fc_topic_replies">Yanıtlar</string>
     <string name="fc_topic_routines">Rutinler</string>

@@ -37,7 +37,7 @@ Open an agent, **What it can use**, and switch a group off. The headings below a
 
 For all agents at once, open **When it asks**, **Rules for all agents**, and choose for each group:
 
-- **As usual**: each agent has its own setting.
+- **No rule**: what is set for each agent counts.
 - **Allow**: it runs without a question, also in routines. A purchase still asks. For **Terminal** that means
   dangerous commands too.
 - **Ask**: it asks every time, whatever you have allowed before.

@@ -125,12 +125,12 @@ class _MediaRowState extends ConsumerState<_MediaRow> with Acting {
     final setup = mediaWork.of(widget.task).watch(context);
     final chosen = setup.chosen;
     final first = setup.first;
-    // A server of one's own may do it, although nobody can know that.
-    final isOwn = accounts.all
+    final account = accounts.all
         .watch(context)
-        .any(
-          (view) => view.id == chosen.id && view.isCustom && view.isConfigured,
-        );
+        .where((view) => view.id == chosen.id && view.isConfigured)
+        .firstOrNull;
+    // A server of one's own may do it, although nobody can know that.
+    final isOwn = account?.isCustom ?? false;
     final isVoice = widget.task == MediaTask.transcribe;
     final choice = words.mediaChoice(
       widget.task,
@@ -172,7 +172,11 @@ class _MediaRowState extends ConsumerState<_MediaRow> with Acting {
           MediaChoice.automatic => (words.accountsMediaNeeds, false),
           _ when first != null || isOwn => (choice, false),
           _ => (
-            words.accountsMediaGone(companyName(context, ref, chosen.id)),
+            account == null
+                ? words.accountsNotConnected(
+                    companyName(context, ref, chosen.id),
+                  )
+                : words.accountsMediaGone(companyName(context, ref, chosen.id)),
             true,
           ),
         };

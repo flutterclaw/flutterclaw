@@ -77,7 +77,7 @@
   "welcomeNoteChannel": "{channel} ya no está disponible",
   "welcomeNoteChannelAbout": "Puedes seguir leyendo sus chats.",
   "welcomeNoteService": "El servicio {service} ya no se puede usar",
-  "welcomeNoteServiceAbout": "Es un programa que tendría que ejecutarse en este teléfono. Los servicios con dirección web sí funcionan.",
+  "welcomeNoteServiceAbout": "Es un programa, y esta app no puede ejecutarlo. Los servicios con dirección web sí funcionan.",
   "welcomeNoteOff": "Desactivado: {name}",
   "welcomeNoteOffAddress": "Su dirección no va cifrada, así que otras personas podrían leer lo que envías.",
   "welcomeNoteOffHeaders": "Necesita un inicio de sesión que esta versión no tiene.",

@@ -2,11 +2,11 @@
 <resources>
     <string name="fc_service_text">Ваш агент доступний</string>
     <string name="fc_service_stop">Зупинити</string>
-    <string name="fc_topic_approvals">Потрібні ви</string>
+    <string name="fc_topic_approvals">Чекає на вас</string>
     <string name="fc_topic_questions">Запитання</string>
     <string name="fc_topic_replies">Відповіді</string>
     <string name="fc_topic_routines">Сценарії</string>
-    <string name="fc_topic_status">Що агенти роблять зараз</string>
+    <string name="fc_topic_status">Що зараз роблять агенти</string>
     <string name="fc_topic_problems">Проблеми</string>
     <string name="fc_you">Ви</string>
     <string name="fc_talk">Поговорити</string>
