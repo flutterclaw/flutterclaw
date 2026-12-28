@@ -21,6 +21,21 @@ void main() {
     expect(when.inList(DateTime(2026, 3, 18, 14, 31)), '14:31');
   });
 
+  test('a day of another year as in the region', () {
+    final day = DateTime(2025, 12, 3);
+    String written(String language, String? region) => When(
+      AppLanguages.words(Locale(language, region)),
+      now,
+      is24Hours: true,
+    ).date(day);
+    expect(written('fr', null), '03/12/2025');
+    expect(written('fr', 'CH'), '03.12.2025');
+    expect(written('it', 'CH'), '03.12.2025');
+    expect(written('de', 'CH'), '3.12.2025');
+    expect(written('en', 'GB'), '03/12/2025');
+    expect(written('en', 'US'), '12/3/2025');
+  });
+
   test('with the time', () {
     expect(when.full(DateTime(2026, 3, 18, 9)), 'Today, 09:00');
     expect(when.full(DateTime(2026, 3, 19, 9)), 'Tomorrow, 09:00');

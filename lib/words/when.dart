@@ -128,7 +128,7 @@ final class When {
     final local = at.toLocal();
     return local.year == _now.toLocal().year
         ? DateFormat.MMMd(_locale).format(local)
-        : DateFormat.yMd(_locale).format(local);
+        : numericDate(_locale).format(local);
   }
 
   /// Calendar days, not periods of 24 hours. Negative for days to come.
