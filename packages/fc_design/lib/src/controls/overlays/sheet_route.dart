@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../app/bar_item.dart';
 import '../../app/strings.dart';
+import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/motion.dart';
 import '../../foundation/theme.dart';
@@ -128,7 +129,10 @@ class _SheetState extends State<_Sheet> with SingleTickerProviderStateMixin {
       _extent.place([math.min(full - _formGap, _formHeight)], initial: 0);
       return;
     }
-    final first = math.min(full, screen * route.initial);
+    // Half of a page in the largest letters is little more than its title.
+    final first = hasHugeText(context)
+        ? full
+        : math.min(full, screen * route.initial);
     _extent.place([
       first,
       if (route.expands && full - first > 40) full,

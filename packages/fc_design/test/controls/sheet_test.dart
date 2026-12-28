@@ -191,6 +191,27 @@ void main() {
     expect(title(tester), greaterThan(look.padding.top));
   });
 
+  onBoth('the largest letters leave room for what is in it', (
+    tester,
+    look,
+  ) async {
+    await tester.pumpFcApp(
+      home: stage,
+      look: FcLook(look.language, size: const Size(320, 568), textScale: 3.1),
+    );
+    const title = 'Rules for all agents on this phone';
+    unawaited(showFcSheet<void>(page, title: title, builder: list));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    double room() => tester.getSize(find.byType(ListView)).height;
+    expect(room(), greaterThan(568 * 0.4));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 250 * 2);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(room(), greaterThan(100));
+    expect(tester.getTopLeft(find.text(title)).dy, greaterThan(0));
+  });
+
   onBoth('the focus stays inside and returns to the page', (
     tester,
     look,

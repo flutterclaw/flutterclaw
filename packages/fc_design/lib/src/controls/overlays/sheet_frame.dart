@@ -46,6 +46,10 @@ class SheetFrame extends StatelessWidget {
     final content = apple
         ? child
         : Material(type: MaterialType.transparency, child: child);
+    final header = title == null && items.isEmpty
+        ? null
+        : _Header(title: title, items: items, onClose: onClose);
+    final isHuge = hasHugeText(context);
     final body = GestureDetector(
       behavior: HitTestBehavior.opaque,
       excludeFromSemantics: true,
@@ -64,18 +68,32 @@ class SheetFrame extends StatelessWidget {
             height: fc.target,
             child: _HandleReach(extent),
           ),
-          Column(
-            mainAxisSize: scrolls ? MainAxisSize.max : MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _Handle(extent),
-              if (title != null || items.isNotEmpty)
-                _Header(title: title, items: items, onClose: onClose),
-              if (scrolls)
-                Expanded(child: content)
-              else
-                Flexible(child: content),
-            ],
+          LayoutBuilder(
+            builder: (context, room) => Column(
+              mainAxisSize: scrolls ? MainAxisSize.max : MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _Handle(extent),
+                if (header != null)
+                  // Above a keyboard the largest title would leave nothing for
+                  // the field.
+                  isHuge
+                      ? ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxHeight: room.maxHeight / 2,
+                          ),
+                          child: SingleChildScrollView(
+                            primary: false,
+                            child: header,
+                          ),
+                        )
+                      : header,
+                if (scrolls)
+                  Expanded(child: content)
+                else
+                  Flexible(child: content),
+              ],
+            ),
           ),
         ],
       ),
