@@ -42,15 +42,20 @@ class MaterialBar extends StatelessWidget {
 }
 
 /// A page made of groups already has the color that others get when content is
-/// below the bar, so the bar takes the next one. In a pane that is the color of
-/// the ground around it, and the pane would look cut off.
+/// below the bar, so the bar takes the next one.
+///
+/// In a pane that is the color of the ground around it, and the pane would look
+/// cut off. A pane that has the color of the ground itself has no edges to see:
+/// its bar stays as it is, or it would be a box in the middle of nothing.
 Color _scrolledColor(BuildContext context, PageParts parts) {
   final scheme = Theme.of(context).colorScheme;
-  return parts.page.grouped
-      ? scheme.surfaceContainerHigh
-      : MaterialPane.holds(context)
-      ? scheme.surfaceContainerLow
-      : scheme.surfaceContainer;
+  final grouped = parts.page.grouped;
+  if (MaterialPane.holds(context)) {
+    return parts.color == MaterialPane.groundOf(context)
+        ? parts.color
+        : scheme.surfaceContainerLow;
+  }
+  return grouped ? scheme.surfaceContainerHigh : scheme.surfaceContainer;
 }
 
 /// Back or menu, title, actions.
@@ -64,6 +69,11 @@ class _BarRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final leading = parts.leading;
     final back = parts.back;
+    final items = parts.page.items;
+    // A symbol has air of its own around it. A filled button has none, and ends
+    // where the rows below it do.
+    final isFilled =
+        items.isNotEmpty && items.last.prominent && items.last.showLabel;
     return Padding(
       padding: EdgeInsetsDirectional.only(
         start: FcSpace.x1,
@@ -72,11 +82,6 @@ class _BarRow extends StatelessWidget {
       child: Row(
         children: [
           if (leading != null)
-    final items = parts.page.items;
-    // A symbol has air of its own around it. A filled button has none, and ends
-    // where the rows below it do.
-    final isFilled =
-        items.isNotEmpty && items.last.prominent && items.last.showLabel;
             MaterialBarButton(leading)
           else if (back != null)
             IconButton(

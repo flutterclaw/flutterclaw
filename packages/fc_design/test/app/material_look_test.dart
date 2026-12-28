@@ -500,5 +500,43 @@ void main() {
         );
       });
     }
+
+    testWidgets('a bar has no box of its own where the pane has no edges', (
+      tester,
+    ) async {
+      final look = wide(Brightness.light);
+      await tester.pumpFcApp(
+        home: FcShell(
+          destinations: const [
+            FcDestination(id: 'chats', label: 'Chats', icon: FcIcon.chats),
+          ],
+          selected: 'chats',
+          onSelect: (_) {},
+          body: FcPanes(
+            list: const NumbersPage(title: 'List'),
+            empty: FcPage(
+              title: 'Detail',
+              grouped: true,
+              slivers: [
+                SliverList.builder(
+                  itemCount: 60,
+                  itemBuilder: (context, index) =>
+                      SizedBox(height: 60, child: Text('Detail $index')),
+                ),
+              ],
+            ),
+          ),
+        ),
+        look: look,
+      );
+      await tester.drag(find.text('Detail 5'), const Offset(0, -300));
+      await tester.pumpAndSettle();
+      final bar = tester.widget<Material>(
+        find
+            .ancestor(of: find.text('Detail'), matching: find.byType(Material))
+            .first,
+      );
+      expect(bar.color, look.theme.colors.groupedPage);
+    });
   });
 }
