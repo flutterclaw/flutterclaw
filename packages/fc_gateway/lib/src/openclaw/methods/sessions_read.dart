@@ -322,8 +322,12 @@ final class _SessionReads {
       if (history != null)
         'initialHistory': {
           'ok': true,
-          'payload': ChatHistory(_hub)
-              .page(history, target, rawKey: params.requireStr('key')),
+          'payload': ChatHistory(_hub).startup(
+            history,
+            target,
+            rawKey: params.requireStr('key'),
+            reader: call.principal,
+          ),
         },
     };
   }

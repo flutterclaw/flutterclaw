@@ -9,6 +9,7 @@ import '../wire/errors.dart';
 import '../wire/hub.dart';
 import '../wire/params.dart';
 import '../wire/session_book.dart';
+import 'catalog_skills.dart';
 
 /// Reads pages of transcripts.
 final class ChatHistory {
@@ -22,6 +23,18 @@ final class ChatHistory {
   static const int _maxBytes = 6 << 20;
 
   ClawRuntime get _runtime => _hub.context.runtime;
+
+  /// The newest page and the commands [reader] may give, without which the
+  /// Control UI asks for them.
+  JsonMap startup(
+    Params params,
+    SessionTarget target, {
+    required String rawKey,
+    required Principal reader,
+  }) => {
+    ...page(params, target, rawKey: rawKey),
+    'metadata': {'commands': commandRowsFor(_runtime, reader, target.agentId)},
+  };
 
   /// The newest page, or the one that ends `offset` messages earlier. [rawKey]
   /// is the key as the client wrote it, which it compares with the answer.

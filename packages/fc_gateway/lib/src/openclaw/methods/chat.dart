@@ -64,15 +64,15 @@ final class _Chat {
   );
 
   /// What a chat page needs, in one answer.
-  Future<JsonMap> startup(MethodCall call) async {
+  JsonMap startup(MethodCall call) {
     final target = chatOf(_hub, call.params);
-    final metadata = await _metadata(call, target.agentId);
     _hub.relay.transcripts.open(call.from, target);
-    // Read last, so that nothing happens between it and the first event.
-    return {
-      ...history(call),
-      'metadata': {'commands': metadata['commands']},
-    };
+    return _history.startup(
+      call.params,
+      target,
+      rawKey: call.params.requireStr('sessionKey'),
+      reader: call.principal,
+    );
   }
 
   Future<JsonMap> metadata(MethodCall call) {
@@ -92,14 +92,7 @@ final class _Chat {
 
   Future<JsonMap> _metadata(MethodCall call, String agentId) async => {
     'models': await modelRows(_runtime),
-    'commands': [
-      for (final command in _runtime.commands.commandsFor(
-        call.principal,
-        agentId: agentId,
-      ))
-        if (command.surfaces.contains(Surface.client))
-          commandRow(command, includeArgs: true),
-    ],
+    'commands': commandRowsFor(_runtime, call.principal, agentId),
   };
 
   JsonMap message(MethodCall call) =>

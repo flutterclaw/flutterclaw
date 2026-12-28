@@ -49,6 +49,20 @@ const Map<String, String> _categories = {
   'Skills': 'tools',
 };
 
+/// The commands somebody may give an agent, with what each one takes.
+List<JsonMap> commandRowsFor(
+  ClawRuntime runtime,
+  Principal principal,
+  String agentId,
+) => [
+  for (final command in runtime.commands.commandsFor(
+    principal,
+    agentId: agentId,
+  ))
+    if (command.surfaces.contains(Surface.client))
+      commandRow(command, includeArgs: true),
+];
+
 /// One command of `commands.list`, typed with a slash in any client.
 JsonMap commandRow(CommandInfo command, {required bool includeArgs}) => {
   'name': command.name,

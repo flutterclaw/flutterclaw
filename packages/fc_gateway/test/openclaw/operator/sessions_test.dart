@@ -510,6 +510,8 @@ void main() {
     final page = history['payload']! as JsonMap;
     expect(page['messages'], hasLength(1));
     expect(page['totalMessages'], 2);
+    final metadata = page['metadata']! as JsonMap;
+    expect(metadata['commands'], isNotEmpty);
 
     await say('main', 'again', id: 'r2');
     final first = await other.event('session.message');
