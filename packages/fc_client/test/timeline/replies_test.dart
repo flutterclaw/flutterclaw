@@ -95,6 +95,34 @@ void main() {
     });
   }
 
+  group('a message that no agent got', () {
+    test('was stopped, and says so when it is loaded', () {
+      const said =
+          'Stopped before this turn started. Your message was not processed.';
+      final server = Server()
+        ..start(id: 'one', text: 'Do it')
+        ..end(said, status: 'interrupted');
+      final watched = server.book.items.last as AgentReply;
+      expect((watched.text, watched.end), ('', ReplyEnd.stopped));
+      server
+        ..refusedRow('Do it', id: 'one', notice: said)
+        ..load();
+      final loaded = server.loaded.items.last as AgentReply;
+      expect((loaded.text, loaded.end), ('', ReplyEnd.stopped));
+      expect(idsOf(server.book.items), idsOf(server.loaded.items));
+    });
+
+    test('was refused, and says why when it is loaded', () {
+      final server = Server()
+        ..refusedRow('Do it', id: 'one', notice: 'The filter took it.')
+        ..load();
+      expect(server.book.items, hasLength(2));
+      final failure = server.book.items.last as ChatFailure;
+      expect(failure.kind, FailureKind.refused);
+      expect(failure.detail, 'The filter took it.');
+    });
+  });
+
   test('a machine without any provider says so and names no key', () {
     final server = Server()
       ..userRow('Do it')

@@ -138,6 +138,11 @@ extension RowFacts on HermesMessage {
     ];
   }
 
+  /// Why the model never got this message, or is not to read it any more.
+  String? get noticeOfRefusal => displayKind == 'content_refused'
+      ? metadata.object('content_refused')?.str('notice') ?? ''
+      : null;
+
   bool get wasInterrupted =>
       metadata.flag('interrupted') || finishReason == 'interrupted';
 

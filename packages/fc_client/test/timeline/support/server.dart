@@ -169,6 +169,19 @@ final class Server {
     'display_metadata': {'error': 'No provider', 'error_surface': surface},
   });
 
+  /// A message that was taken out of what the model reads, and [notice] why.
+  int refusedRow(String text, {required String notice, String? id}) => _store({
+    'role': 'user',
+    'content': text,
+    'active': 0,
+    'compacted': 1,
+    'display_kind': 'content_refused',
+    'display_metadata': {
+      'submission_id': ?id,
+      'content_refused': {'notice': notice},
+    },
+  });
+
   int hiddenRow(String text) =>
       _store({'role': 'user', 'content': text, 'display_kind': 'hidden'});
 

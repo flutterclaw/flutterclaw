@@ -95,5 +95,10 @@ FailureKind _kindOf(String code, HermesErrorSurface? surface) => switch (code) {
     surface?.layer == 'auth' ? FailureKind.accountRefused : FailureKind.other,
 };
 
+/// Whether [notice] says that a turn was stopped before any agent took it.
+/// Servers have no field for that.
+bool isStopBeforeStart(String notice) =>
+    notice.startsWith('Stopped before this turn started');
+
 bool isStepLimit(String? reason) =>
     reason != null && _kindOf(reason, null) == FailureKind.stepLimit;

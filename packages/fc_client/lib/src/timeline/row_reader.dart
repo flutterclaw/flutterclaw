@@ -209,6 +209,19 @@ final class RowReader {
       }
     }
     writer.end();
+    if (first.noticeOfRefusal case final notice? when rows.length == 1) {
+      if (isStopBeforeStart(notice)) {
+        writer.replyDone('', end: ReplyEnd.stopped, at: first.timestamp);
+      } else {
+        stretch.failure = failureOf(
+          id: stretch.failureId,
+          at: first.timestamp,
+          reason: first.displayKind,
+          message: notice,
+          hadEffects: false,
+        );
+      }
+    }
     if (stretch.failure != null) {
       final reply = stretch.replyStep;
       reply?.text = reply.text?.copyWith(end: ReplyEnd.failed);

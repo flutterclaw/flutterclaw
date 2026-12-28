@@ -262,7 +262,11 @@ final class LiveTurn {
     final isEmpty = event.failureReason == 'empty_response';
     _thinkWhole(event.reasoning);
     final message = event.error ?? error?.message;
-    final text = failed ? _partialOf(event, message) : event.text;
+    final text = failed
+        ? _partialOf(event, message)
+        : isStopBeforeStart(event.text)
+        ? ''
+        : event.text;
     final hasReply = switch (event.status) {
       TurnStatus.complete => true,
       TurnStatus.interrupted =>
