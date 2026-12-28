@@ -3,8 +3,8 @@
   "webClose": "閉じる",
   "webAskedBy": "{agent}がこのページで操作を続けるよう頼んでいます",
   "webReason": "「{reason}」",
-  "webSecure": "安全な接続",
+  "webSecure": "保護された接続",
   "webInsecure": "保護されていません",
   "webNowhere": "ページなし",
-  "webShared": "ここでの操作は{agent}に見えます。サインインした場合、{agent}はサインインしたままになります"
+  "webShared": "ここでの操作は{agent}に見えます。サインインしたサイトには、{agent}もサインインしたままになります"
 }

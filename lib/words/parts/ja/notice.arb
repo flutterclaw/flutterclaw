@@ -2,7 +2,7 @@
   "noticeQuestions": "質問",
   "noticeReply": "返信",
   "noticeReplyHint": "メッセージ",
-  "noticeWaits": "{agent}があなたを待っています",
+  "noticeWaits": "{agent}があなたの確認を待っています",
   "noticeNews": "{agent}からのお知らせ",
   "noticeSomebodyWaits": "あなたの返答を待っている人がいます",
   "noticeNotDone": "うまくいきませんでした",

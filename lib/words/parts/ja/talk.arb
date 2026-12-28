@@ -18,7 +18,7 @@
   "talkNotSent": "メッセージは送信されませんでした",
   "talkNotSentHint": "タップして再試行",
   "talkNoAnswer": "回答がありません",
-  "talkNoAnswerHint": "理由はチャットに表示されています。\nタップして続ける。",
+  "talkNoAnswerHint": "理由はチャットに表示されています。\nタップすると続けられます。",
   "talkFailedAloud": "うまくいきませんでした。理由はチャットに表示されています。",
   "talkNotSentAloud": "メッセージは送信されませんでした。",
   "talkNotAllowed": "マイクがオフです",

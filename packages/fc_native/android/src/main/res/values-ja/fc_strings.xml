@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="fc_service_text">エージェントを利用できます</string>
+    <string name="fc_service_text">エージェントに接続できます</string>
     <string name="fc_service_stop">停止</string>
     <string name="fc_topic_approvals">確認待ち</string>
     <string name="fc_topic_questions">質問</string>

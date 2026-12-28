@@ -20,7 +20,7 @@
   "lendDoSetAlarm": "新しいアラーム",
   "lendDoStartTimer": "新しいタイマー",
   "lendDoCancelAlarm": "アラームの取り消し",
-  "lendDoReadNotifications": "他のアプリの通知",
+  "lendDoReadNotifications": "ほかのアプリの通知",
   "lendDoOpenNotification": "通知を開く",
   "lendDoDismissNotification": "通知を消去",
   "lendDoAnswerNotification": "通知への返信",
@@ -43,6 +43,6 @@
   "lendCoversChat": "{half, select, change{8時間、このチャット内に限り、{agent}は確認せずに次のものを変更できます：{what}。} other{8時間、このチャット内に限り、{agent}は確認せずに次のものを使えます：{what}。}}",
   "lendCoversAlways": "{half, select, change{今後、{agent}は確認せずに次のものを変更できます：{what}。「エージェントが使えるもの」で取り消せます。} other{今後、{agent}は確認せずに次のものを使えます：{what}。「エージェントが使えるもの」で取り消せます。}}",
   "lendNever": "常に許可しない",
-  "lendCoversNever": "{agent}は今後これを使えず、確認もしません：{what}。「エージェントが使えるもの」で変更できます。",
+  "lendCoversNever": "今後、{agent}は次のものを使えず、確認もしません：{what}。「エージェントが使えるもの」で変更できます。",
   "lendSettings": "設定を開く"
 }

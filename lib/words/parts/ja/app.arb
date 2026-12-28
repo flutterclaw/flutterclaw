@@ -10,7 +10,7 @@
   "appThisPhone": "このスマートフォン",
   "appThisPhoneWithin": "このスマートフォン",
   "appListMore": "{first}、{rest}",
-  "appListLast": "{first}と{last}",
+  "appListLast": "{first}、{last}",
   "appWorking": "{agent}が作業中です",
   "appNothingOpenChats": "チャットを選ぶか、新しく始めてください。",
   "appNothingOpenInbox": "項目を選ぶと、関連するチャットが表示されます。",
@@ -38,7 +38,7 @@
   "appShow": "表示",
   "appHide": "非表示",
   "appPaste": "ペースト",
-  "appRemove": "取り除く",
+  "appRemove": "削除",
   "appSelected": "選択中",
   "appExpand": "展開",
   "appCollapse": "折りたたむ",
@@ -52,5 +52,7 @@
   "appToLatest": "最新のメッセージへ移動",
   "appOwnerKey": "このスマートフォンの新しいキーを表示します。",
   "appOwnerBackup": "エージェントのバックアップを作成します。",
-  "appOwnerErase": "FlutterClaw内のすべてを削除します。"
+  "appOwnerErase": "FlutterClaw内のすべてを削除します。",
+  "appOwnerAccess": "ほかの人があなたのエージェントを使えるようにします。",
+  "appOwnerRestore": "すべてをバックアップの内容に置き換えます。"
 }

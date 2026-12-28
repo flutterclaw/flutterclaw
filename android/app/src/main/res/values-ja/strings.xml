@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="health_title">ヘルスケアデータ</string>
-    <string name="health_rationale">FlutterClawがヘルスケアデータを読み取るのは、あなたがエージェントにそれについて尋ねたときだけです（睡眠の状態や歩いた距離など）。回答に必要な内容は、あなたが選んだAIプロバイダに送られ、それ以外には送られません。バックグラウンドで収集されるものはありません。権限はいつでもHealth Connectで取り消せます。</string>
+    <string name="health_rationale">FlutterClawがヘルスケアデータを読み取るのは、あなたがエージェントにそれについて尋ねたときだけです（睡眠の状態や歩いた距離など）。回答に必要な内容は、あなたが選んだAIプロバイダに送られ、それ以外には送られません。バックグラウンドで収集されるものはありません。権限はいつでもヘルスコネクトで取り消せます。</string>
 </resources>
