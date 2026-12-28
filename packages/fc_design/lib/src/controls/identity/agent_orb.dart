@@ -8,6 +8,7 @@ import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
 import '../../material/own_layer.dart';
 import '../../material/step_clock.dart';
+import 'breathing.dart';
 import 'orb_painter.dart';
 
 /// What an agent is doing, as its orb shows it.
@@ -35,7 +36,9 @@ enum OrbState {
 /// top if the user chose one.
 ///
 /// Moves only in [OrbState.working] and [OrbState.listening], only while it can be
-/// seen, at 24 frames per second, and never with reduced motion.
+/// seen, and never with reduced motion: 24 times per second when it is large or
+/// follows a voice, and 8 times when it is small. There a step is a fraction of
+/// a point, and every step is a picture.
 class AgentOrb extends StatelessWidget {
   const AgentOrb({
     required this.hue,
@@ -99,7 +102,8 @@ class _LiveOrbState extends State<_LiveOrb>
   var _seconds = 0.0;
   var _level = 0.0;
 
-  var _ticking = false;
+  /// How often it moves, in steps of the [StepClock]. 0 while it is still.
+  var _every = 0;
 
   /// Steps in a row after which nothing was painted.
   var _unseen = 0;
@@ -160,9 +164,16 @@ class _LiveOrbState extends State<_LiveOrb>
         (_to!.moves || (_change.isAnimating && _from.moves)) &&
         _unseen <= 3 &&
         TickerMode.valuesOf(context).enabled;
-    if (run == _ticking) return;
-    setState(() => _ticking = run);
-    run ? StepClock.instance.add(_step) : StepClock.instance.remove(_step);
+    final every = !run
+        ? 0
+        : widget.orb.size <= 64 && _to!.voice == 0
+        ? 3
+        : 1;
+    if (every == _every) return;
+    setState(() => _every = every);
+    run
+        ? StepClock.instance.add(_step, every: every)
+        : StepClock.instance.remove(_step);
   }
 
   void _step() {
@@ -171,7 +182,7 @@ class _LiveOrbState extends State<_LiveOrb>
       _sync();
       return;
     }
-    _seconds += 1 / StepClock.rate;
+    _seconds += _every / StepClock.rate;
     final level = (widget.orb.level?.value ?? 0).clamp(0.0, 1.0);
     // Follows a voice quickly and lets go slowly.
     _level += (level - _level) * (level > _level ? 0.55 : 0.18);
@@ -179,7 +190,7 @@ class _LiveOrbState extends State<_LiveOrb>
   }
 
   void _painted() {
-    final hidden = _unseen > 3 || (!_ticking && _unseen > 0);
+    final hidden = _unseen > 3 || (_every == 0 && _unseen > 0);
     _unseen = 0;
     if (hidden) {
       SchedulerBinding.instance.addPostFrameCallback((_) => _sync());
@@ -250,12 +261,9 @@ class _LiveOrbState extends State<_LiveOrb>
     } else {
       return null;
     }
-    return AnimatedBuilder(
-      animation: _repaint,
-      builder: (context, child) => Transform.scale(
-        scale: _frame().radius(size) / (size / 2),
-        child: child,
-      ),
+    return Breathing(
+      steps: _repaint,
+      scale: () => _frame().radius(size) / (size / 2),
       child: AnimatedOpacity(
         opacity: state == OrbState.off ? 0.5 : 1,
         duration: context.fc.motion.duration(FcMove.fade),
@@ -279,7 +287,7 @@ class _LiveOrbState extends State<_LiveOrb>
       child: _face(),
     );
     return OwnLayer(
-      enabled: _ticking,
+      enabled: _every > 0,
       child: CustomPaint(
         foregroundPainter: OrbMarksPainter(
           frame: _frame,

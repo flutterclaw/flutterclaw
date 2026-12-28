@@ -1,3 +1,5 @@
+import 'package:fc_design/src/chat/markdown/markdown.dart';
+import 'package:fc_design/src/chat/reply_stream.dart';
 import 'package:fc_design/src/material/step_clock.dart';
 import 'package:fc_design/testing.dart';
 import 'package:flutter/widgets.dart';
@@ -60,6 +62,51 @@ void main() {
     expect(StepClock.instance.isRunning, isFalse);
   });
 
+  testWidgets('small orbs at work share eight frames per second', (
+    tester,
+  ) async {
+    await tester.pumpFc(
+      const Row(
+        children: [
+          AgentOrb(hue: AgentHue.wing, size: 22, state: OrbState.working),
+          AgentOrb(hue: AgentHue.coral, size: 48, state: OrbState.working),
+        ],
+      ),
+      look: moving,
+      settle: false,
+    );
+    expect(await frames(tester), inInclusiveRange(7, 9));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('words that arrive while an orb breathes need no frame of their '
+      'own', (tester) async {
+    final stream = FcReplyStream(text: 'It ');
+    addTearDown(stream.dispose);
+    await tester.pumpFc(
+      Column(
+        children: [
+          const AgentOrb(hue: AgentHue.wing, size: 28, state: OrbState.working),
+          FcMarkdown.live(stream: stream),
+        ],
+      ),
+      look: moving,
+      settle: false,
+    );
+    var count = 0;
+    for (var i = 0; i < 240; i++) {
+      // Thirty pieces a second, and not in step with anything.
+      if (i % 4 == 1) stream.add('goes on ');
+      await tester.binding.delayed(const Duration(microseconds: 8333));
+      if (!tester.binding.hasScheduledFrame) continue;
+      count++;
+      await tester.pump();
+    }
+    expect(count, inInclusiveRange(14, 18));
+    expect(stream.text, 'It ${'goes on ' * 60}');
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('nothing moves with less motion', (tester) async {
     await tester.pumpFc(
       const Center(
@@ -84,7 +131,7 @@ void main() {
       look: moving,
       settle: false,
     );
-    expect(await frames(tester), greaterThan(10));
+    expect(await frames(tester), greaterThan(5));
     // Out of view but still alive in the cache of the list.
     scroll.jumpTo(100);
     await tester.pump();
@@ -92,7 +139,7 @@ void main() {
     expect(await frames(tester), 0);
     scroll.jumpTo(0);
     await tester.pump();
-    expect(await frames(tester), greaterThan(10));
+    expect(await frames(tester), greaterThan(5));
 
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
     expect(StepClock.instance.isRunning, isFalse);

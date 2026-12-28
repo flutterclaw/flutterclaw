@@ -1,6 +1,7 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:fc_design/src/chat/markdown/blocks.dart';
 import 'package:fc_design/src/chat/markdown/parser.dart';
+import 'package:fc_design/src/material/step_clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:markdown/markdown.dart' as md;
 
@@ -146,10 +147,11 @@ void main() {
       stream.add(' my');
       stream.add(' friend');
       expect(seen, ['Hello']);
-      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 125));
       expect(seen.last, 'Hello my friend');
-      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 125));
       expect(seen, hasLength(2));
+      expect(StepClock.instance.isRunning, isFalse);
       stream.add('!');
       stream.finish();
       expect(seen.last, 'Hello my friend!');

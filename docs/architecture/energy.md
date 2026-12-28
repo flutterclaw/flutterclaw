@@ -123,8 +123,9 @@ to show. Once iOS suspends the app nobody does, and then the words are true.
    a word is noticed by the system (TCP keepalive), not by pings with a timer.
 4. **Offline costs nothing.** Attempts are not spent and nothing is polled until the
    system reports a network.
-5. **Streaming is batched.** The gateway sends text every 60 to 100 ms, the UI lays out
-   only the last block, at most once per frame.
+5. **Streaming is batched.** The gateway sends text every 60 to 100 ms. The screen shows
+   it at most eight times a second, together with the next step of the orb, and lays out
+   only the last block. Fewer pictures save more than cheaper ones.
 6. **Nothing moves by itself.** Endless animations stop when they are not visible, when
    the system asks to reduce motion, and on battery saver. The cursor of a field stands
    still ten seconds after the last letter: every blink is a picture.

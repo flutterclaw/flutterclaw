@@ -38,7 +38,6 @@ final class StepClock with WidgetsBindingObserver {
     _update();
   }
 
-  @visibleForTesting
   bool get isRunning => _timer != null;
 
   @override

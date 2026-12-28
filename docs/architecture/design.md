@@ -194,7 +194,7 @@ with a hairline. We do not imitate glass with shaders.
 | Navigation, sheets | System transitions | Predictive back, shared axis from the system |
 | Press, selection | System | Expressive springs, corner morph on the main action |
 | Message appears | 250 ms rise of 8 pt and fade, once | same |
-| Agent works | The orb breathes: 4 s cycle, scale 0.97 to 1.03, at 24 steps per second | same |
+| Agent works | The orb breathes: 4 s cycle, scale 0.97 to 1.03, at 8 steps per second up to 64 pt and at 24 above or while it follows a voice | same |
 | Done | The orb settles, light haptic | same |
 
 One expressive moment per screen. With *Reduce Motion*, on battery saver, or when not
@@ -219,8 +219,8 @@ into "Worked for 18 s · 3 steps". Opening it shows the steps with their target,
 result and where they ran; "Details" shows input and output. Images, files and answers to
 approvals stay outside of the fold. Red only when something failed for good.
 
-**Streaming.** The first words appear at once, the rest at most every 100 ms. Finished
-blocks are never laid out again. The view follows the end only when it is already there;
+**Streaming.** The first words appear at once, the rest at most eight times a second,
+with the same picture that moves the orb. Finished blocks are never laid out again. The view follows the end only when it is already there;
 otherwise a button takes the reader to it.
 
 **Composer.** One capsule: plus, text, and one round button that means *talk*, *send* or
