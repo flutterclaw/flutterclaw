@@ -46,6 +46,30 @@ void main() {
     expect(shown().sublist(2, 5), ['row:107', 'row:108', 'two']);
   });
 
+  for (final (what, last) in [
+    ('a step', (Server server) => server.agentRow('Here it is.')),
+    ('the failure', (Server server) => server.failureRow()),
+  ]) {
+    test('is there once when a page begins with it in front of $what', () {
+      server
+        ..turnId = 'turn-4'
+        ..userRow('Look', id: 'four')
+        ..agentRow('', calls: ['a'])
+        ..resultRow('a')
+        ..turnId = null;
+      final row = last(server);
+      server
+        ..summaryRow(before: row)
+        ..load();
+      final seen = shown();
+      expect(seen.toSet(), hasLength(seen.length));
+      final page = server.rows.skipWhile((row) => row.rowId != 112).toList();
+      expect(page.map((row) => row.rowId), [112, 111]);
+      server.book.showEnd(page, isStart: false, asOf: server.book.mark);
+      expect(shown(), seen);
+    });
+  }
+
   test('is there once when older rows come', () {
     server.book.showEnd(server.rows.sublist(2), isStart: false, asOf: 0);
     expect(server.book.stretches.firstRow, 103);

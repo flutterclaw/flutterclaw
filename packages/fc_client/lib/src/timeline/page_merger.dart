@@ -110,7 +110,11 @@ final class PageMerger {
     // Those that are shown already come again, but the page can begin with the
     // last of several.
     final summaries = {for (final row in rows.takeWhile(_isSummary)) row.rowId};
-    final before = [if (place != null) ..._stretches[from].rows.take(place.$2)];
+    final before = [
+      if (place != null)
+        for (final row in _stretches[from].rows.take(place.$2))
+          if (!summaries.contains(row.rowId)) row,
+    ];
     final isCutOff = place == null ? !isStart : _stretches[from].isCutOff;
     while (before.isEmpty &&
         from > 0 &&
