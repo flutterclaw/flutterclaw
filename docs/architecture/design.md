@@ -346,8 +346,16 @@ the screen never get *On* from a card.
 ## Accessibility
 
 - VoiceOver and TalkBack can do everything. A finished reply is announced once.
-- Text grows to the largest system size; rows stack instead of truncating. Symbols that stand
-  alone grow with it as far as their target allows.
+- Text grows to the largest system size; rows stack instead of truncating. A row gives
+  its text the whole width before a word is torn: the symbol goes above it, a value or
+  button below. A limit on the lines of a row counts in the usual size and grows with
+  the letters; so do hints of fields. Symbols grow up to 1.6 times, those that stand
+  alone inside of their target. A title of a page that is too long for the bar takes two
+  smaller lines.
+- Targets below a message, the handle of a sheet and the cross on an attachment are as
+  large as others for a finger and a screen reader, also where they look smaller.
+- Korean lines end between words, and the last line of a Japanese or Chinese text has at
+  least four characters (`WholeWords`). What is read aloud or copied stays as written.
 - Contrast is at least 4.5:1 for text and 3:1 for controls, and higher with the system
   setting.
 - Right-to-left languages mirror; code, numbers and orbs do not.
@@ -358,4 +366,6 @@ the screen never get *On* from a card.
 Screens are rendered in tests on both platforms, light and dark, at 100 % and 200 % text,
 in English, German, Arabic and Japanese, compact and expanded, and compared with
 approved images. Other tests fail on literal colors and sizes in features, on text
-without a translation, and on frames requested by an idle screen.
+without a translation, and on frames requested by an idle screen. `test/app/access_test.dart`
+opens every kind of page at 100 %, 200 % and 310 % text and fails on a target that is too
+small or has no name, on a word torn apart, and on a control that Tab does not reach.
