@@ -26,6 +26,12 @@ internal class Launches(
 ) {
     private val waiting = ArrayDeque<NativeLaunch>()
 
+    /**
+     * Dart has asked, and does it only once. That is not the same as listening: the stream of the
+     * events begins a moment after Dart has opened it, and Dart asks in that moment.
+     */
+    private var hasAsked = false
+
     var onNoticeOpened: (id: String, payload: String) -> Unit = { _, _ -> }
 
     /**
@@ -33,6 +39,7 @@ internal class Launches(
      * while Dart was still starting.
      */
     fun take(): NativeLaunch? {
+        hasAsked = true
         val first = waiting.removeFirstOrNull() ?: return null
         waiting.forEach { events.send(Launched(it)) }
         waiting.clear()
@@ -78,8 +85,8 @@ internal class Launches(
         }
     }
 
-    /** In the order they came: as long as one waits for [take], the later ones wait behind it. */
+    /** In the order they came. What Dart has not asked for yet waits, and the later ones behind it. */
     private fun receive(launch: NativeLaunch) {
-        if (events.isListening && waiting.isEmpty()) events.send(Launched(launch)) else waiting.addLast(launch)
+        if (hasAsked) events.send(Launched(launch)) else waiting.addLast(launch)
     }
 }

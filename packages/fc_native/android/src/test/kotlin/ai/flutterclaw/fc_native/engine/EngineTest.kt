@@ -106,6 +106,20 @@ class EngineTest : PhoneTest() {
         assertEquals(listOf(NativeLaunchKind.TALK), events.heard.filterIsInstance<Launched>().map { it.launch.kind })
     }
 
+    /** Dart opens the stream of the events and asks at once. The stream begins a moment later. */
+    @Test
+    fun `a link that comes right after Dart has asked is told`() {
+        assertNull(native.launches.take())
+        native.launches.openLink("flutterclaw://chats")
+        val events = listen(native.events.events)
+        native.launches.openLink("flutterclaw://inbox")
+        settle()
+        assertEquals(
+            listOf("flutterclaw://chats", "flutterclaw://inbox"),
+            events.heard.filterIsInstance<Launched>().map { it.launch.uri },
+        )
+    }
+
     @Test
     @Config(sdk = [28, 31, 33, 36])
     fun `an intent that nobody can read opens the app and no more`() {
@@ -150,20 +164,25 @@ class EngineTest : PhoneTest() {
         val share = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "Hello")
         native.launches.open(share)
         awaitLaunch()
+        native.launches.openLink("flutterclaw://pair?code=1")
+        val events = listen(native.events.events)
         val launch = assertNotNull(native.launches.take())
         assertEquals(NativeLaunchKind.SHARE to "Hello", launch.kind to launch.text)
-        native.launches.openLink("flutterclaw://pair?code=1")
-        assertEquals(NativeLaunchKind.LINK, native.launches.take()?.kind)
+        settle()
+        assertEquals(listOf(NativeLaunchKind.LINK), events.heard.filterIsInstance<Launched>().map { it.launch.kind })
     }
 
     @Test
     fun `links to the app and codes of computers find it`() {
+        assertNull(native.launches.take())
+        val events = listen(native.events.events)
         for (link in listOf("flutterclaw://inbox", "oc-pair://eyJ1cmwiOiJ3czovL2EifQ", "oc-pair:abc")) {
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(link)).addCategory(Intent.CATEGORY_BROWSABLE)
             val found = application.packageManager.queryIntentActivities(intent, 0).map { it.activityInfo.name }
             assertEquals(listOf(LinkActivity::class.java.name), found, link)
             buildActivity(LinkActivity::class.java, intent).create()
-            assertEquals(link, native.launches.take()?.uri)
+            settle()
+            assertEquals(link, events.heard.filterIsInstance<Launched>().last().launch.uri)
         }
     }
 

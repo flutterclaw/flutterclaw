@@ -1,5 +1,6 @@
 package ai.flutterclaw.fc_native.surfaces
 
+import ai.flutterclaw.fc_native.Launched
 import ai.flutterclaw.fc_native.NativeLaunchKind
 import ai.flutterclaw.fc_native.NativeShortcut
 import ai.flutterclaw.fc_native.NativeTint
@@ -72,12 +73,14 @@ class SurfacesTest : PhoneTest() {
 
     @Test
     fun `its buttons lead to their places`() {
+        val events = listen(native.events.events)
         show(state).findViewById<View>(R.id.fc_widget_talk).performClick()
         native.launches.open(shadow.nextStartedActivity)
         assertEquals(NativeLaunchKind.TALK, native.launches.take()?.kind)
         show(state).findViewById<View>(R.id.fc_widget).performClick()
         native.launches.open(shadow.nextStartedActivity)
-        assertEquals(NativeLaunchKind.INBOX, native.launches.take()?.kind)
+        settle()
+        assertEquals(listOf(NativeLaunchKind.INBOX), events.heard.filterIsInstance<Launched>().map { it.launch.kind })
     }
 
     @Test
