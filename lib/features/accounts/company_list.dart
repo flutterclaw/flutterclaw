@@ -80,8 +80,11 @@ class _CompanyListState extends ConsumerState<CompanyList> {
     final foundNone = browser.isEmpty && key.isEmpty && home.isEmpty;
     return FcPage(
       title: words.accountsAdd,
-      // A large title would be cut off when text is large.
-      largeTitle: MediaQuery.textScalerOf(context).scale(1) <= 1.3,
+      // On Android none of the pages that add something has a large title. On iOS
+      // it would be cut off when text is large.
+      largeTitle:
+          context.fc.isApple &&
+          MediaQuery.textScalerOf(context).scale(1) <= 1.3,
       grouped: true,
       leading: FcBarItem(
         id: 'close',

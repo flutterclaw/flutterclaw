@@ -222,15 +222,13 @@ class FlexibleBar extends StatelessWidget {
     );
   }
 
-  /// Two for a title that is wider than the page.
+  /// Two for a title that is wider than the page. With a word that is wider than
+  /// the page it stays in one and becomes smaller, because half a word would be
+  /// harder to read.
   int _linesOf(BuildContext context, TextScaler scaler) {
     final page = parts.page;
-    final wide = widthOfText(
-      context,
-      page.title,
-      context.type.largeTitle,
-      textScaler: scaler,
-    );
+    double widthOf(String text) =>
+        widthOfText(context, text, context.type.largeTitle, textScaler: scaler);
     // A pane beside others tells its own width; without panes the window does.
     final isPane = FcPaneScope.maybeOf(context)?.split ?? false;
     final room =
@@ -243,7 +241,8 @@ class FlexibleBar extends StatelessWidget {
                 (page.onTitleTap != null || page.titleMenu.isNotEmpty)
             ? FcSpace.x8
             : 0);
-    return wide > room ? 2 : 1;
+    if (widthOf(page.title) <= room) return 1;
+    return page.title.split(' ').any((word) => widthOf(word) > room) ? 1 : 2;
   }
 }
 
@@ -264,6 +263,11 @@ class _LargeTitle extends StatelessWidget {
     final opens = page.onTitleTap != null || page.titleMenu.isNotEmpty;
     Widget arrow(double size) =>
         FcIconView(FcIcon.down, size: size, color: fc.colors.textSecondary);
+    final title = NaturalText.label(
+      page.title,
+      maxLines: lines,
+      style: fc.type.largeTitle.copyWith(color: fc.colors.text),
+    );
     return MediaQuery(
       data: MediaQuery.of(context).copyWith(textScaler: scaler),
       child: TitleTap(
@@ -289,14 +293,15 @@ class _LargeTitle extends StatelessWidget {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
+                          // The name of a place is never cut off.
                           Flexible(
-                            child: NaturalText.label(
-                              page.title,
-                              maxLines: lines,
-                              style: fc.type.largeTitle.copyWith(
-                                color: fc.colors.text,
-                              ),
-                            ),
+                            child: lines > 1
+                                ? title
+                                : FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: title,
+                                  ),
                           ),
                           if (opens && subtitle == null) arrow(28),
                         ],

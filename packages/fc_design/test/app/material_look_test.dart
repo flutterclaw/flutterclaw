@@ -328,6 +328,38 @@ void main() {
     });
   }
 
+  testWidgets('a large title in a row of its own is never cut off', (
+    tester,
+  ) async {
+    const title = 'Einstellungen';
+    await tester.pumpFcApp(
+      home: FcPage(
+        title: title,
+        largeTitle: true,
+        grouped: true,
+        leading: FcBarItem(
+          id: 'close',
+          label: 'Close',
+          icon: FcIcon.close,
+          onPressed: () {},
+        ),
+        slivers: const [],
+      ),
+      look: const FcLook(
+        DesignLanguage.material,
+        size: Size(320, 640),
+        textScale: 2,
+      ),
+    );
+    expect(
+      tester
+          .renderObjectList<RenderParagraph>(find.text(title))
+          .where((line) => line.didExceedMaxLines),
+      isEmpty,
+    );
+    expect(tester.getRect(find.text(title).first).right, lessThan(320));
+  });
+
   for (final look in [material, dark]) {
     testWidgets('a menu is lighter than the composer, ${look.name}', (
       tester,

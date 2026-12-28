@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fc_design/fc_design.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/features/accounts/companies.dart';
@@ -30,6 +31,19 @@ Future<void> _type(WidgetTester tester, String text, {int field = 0}) async {
 }
 
 void main() {
+  testWidgets('the title fits a small phone', (tester) async {
+    final app = _app();
+    await app.pump(
+      tester,
+      at: _add(),
+      look: const FcLook(DesignLanguage.material, size: Size(360, 640)),
+    );
+    final title = tester.renderObject<RenderParagraph>(
+      find.text(words.accountsAdd),
+    );
+    expect(title.didExceedMaxLines, isFalse);
+  });
+
   testWidgets('a company is found, chosen, and gone back from', (tester) async {
     final app = _app();
     await app.pump(tester, at: _add(), look: AppLooks.material);
