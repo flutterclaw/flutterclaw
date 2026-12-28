@@ -179,7 +179,13 @@ ThemeData fcMaterialTheme(ColorScheme scheme) {
     filledButtonTheme: const FilledButtonThemeData(variant: expressive),
     outlinedButtonTheme: const OutlinedButtonThemeData(variant: expressive),
     elevatedButtonTheme: const ElevatedButtonThemeData(variant: expressive),
-    textButtonTheme: const TextButtonThemeData(variant: expressive),
+    textButtonTheme: const TextButtonThemeData(
+      variant: expressive,
+      // Without a ground also while it can do nothing.
+      style: ButtonStyle(
+        backgroundColor: WidgetStatePropertyAll(Color(0x00000000)),
+      ),
+    ),
     iconButtonTheme: const IconButtonThemeData(variant: expressive),
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
       variant: expressive,

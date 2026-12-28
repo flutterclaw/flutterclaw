@@ -396,6 +396,31 @@ void main() {
     expect(tester.getTopRight(save.first).dx, tester.getTopRight(row.first).dx);
   });
 
+  testWidgets('a word in a bar has no ground when it can do nothing', (
+    tester,
+  ) async {
+    await tester.pumpFcApp(
+      home: const NumbersPage(
+        largeTitle: false,
+        items: [
+          FcBarItem(
+            id: 'clear',
+            label: 'Clear',
+            icon: FcIcon.delete,
+            showLabel: true,
+          ),
+        ],
+      ),
+      look: material,
+    );
+    final ground = tester.widget<Material>(
+      find
+          .ancestor(of: find.text('Clear'), matching: find.byType(Material))
+          .first,
+    );
+    expect(ground.color?.a ?? 0, 0);
+  });
+
   for (final look in [material, dark]) {
     testWidgets('a menu is lighter than the composer, ${look.name}', (
       tester,
