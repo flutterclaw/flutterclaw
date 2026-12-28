@@ -226,23 +226,30 @@ final class HermesPrompts {
   /// the returned id.
   ///
   /// Sent twice, it is asked twice.
-  Future<String> askAside(String sessionId, String question) =>
-      _startAside('prompt.btw', sessionId, question);
+  Future<String> askAside(
+    String sessionId,
+    String question, {
+    List<HermesAttachment> attachments = const [],
+  }) => _startAside('prompt.btw', sessionId, question, attachments);
 
   /// Like [askAside], for a [task] that the agent does in a session of its own.
   /// The returned id is also the id of that session.
-  Future<String> runInBackground(String sessionId, String task) =>
-      _startAside('prompt.background', sessionId, task);
+  Future<String> runInBackground(
+    String sessionId,
+    String task, {
+    List<HermesAttachment> attachments = const [],
+  }) => _startAside('prompt.background', sessionId, task, attachments);
 
   Future<String> _startAside(
     String method,
     String sessionId,
     String text,
+    List<HermesAttachment> attachments,
   ) async {
     final answer = await _connection.callSession(
       method,
       sessionId,
-      build: (_) => {'text': text},
+      build: (_) => {'text': text, ..._attached(attachments)},
     );
     return answer.requireStr('task_id');
   }

@@ -8,6 +8,7 @@ import 'package:fc_client/src/api/chat.dart';
 import 'package:fc_client/src/api/chat_handle.dart';
 import 'package:fc_client/src/api/timeline.dart';
 import 'package:fc_client/src/api/trouble.dart';
+import 'package:fc_client/src/testing/fake_file.dart';
 import 'package:fc_core/fc_core.dart';
 import 'package:test/test.dart';
 
@@ -207,6 +208,126 @@ void main() {
       await viewer.sees(['me: Hello', 'agent: Hi', 'question: What? > Blue.']);
       expect(asked, 1);
     });
+  });
+
+  group('What goes the way of a message, because it has a file,', () {
+    const before = ['me: Hello', 'agent: Hi'];
+    const message = ChatMessage(
+      text: '/btw What?',
+      files: [
+        FakeFile(id: 'f', name: 'dot.png', mimeType: 'image/png', bytes: [1]),
+      ],
+    );
+
+    setUp(() {
+      server.methods['image.attach_bytes'] = (_) => {
+        'attached': true,
+        'path': '/up/dot.png',
+        'mime': 'image/png',
+      };
+    });
+
+    test('is still asked beside the chat', () async {
+      chat.send(const ChatMessage(text: 'Go'));
+      await until(() => server.isRunning);
+      chat.send(message);
+      await viewer.sees([...before, 'me: Go', 'question: What? > waiting']);
+      expect(server.paramsOf('prompt.btw').single, {
+        'session_id': ChatServer.id,
+        'text': 'What?',
+        'attachments': [
+          {'path': '/up/dot.png', 'mime': 'image/png'},
+        ],
+      });
+      answer('Blue.');
+      server.end('Done');
+      await viewer.sees([
+        ...before,
+        'me: Go',
+        'agent: Done',
+        'question: What? > Blue.',
+      ]);
+      expect(server.paramsOf('prompt.submit'), hasLength(1));
+      expect(server.paramsOf('session.steer'), isEmpty);
+    });
+
+    test('is not given to the agent when the connection breaks', () async {
+      final never = Completer<Object?>();
+      server.methods['prompt.btw'] = (_) {
+        asked++;
+        return never.future;
+      };
+      chat.send(message);
+      await until(() => asked == 1);
+      await rig.reconnect();
+      await until(() => rig.app.outbox.of(ChatRig.ref).value.isEmpty);
+      await viewer.sees([...before, 'question: What? > lost']);
+      expect(asked, 1);
+      expect(server.paramsOf('prompt.submit'), isEmpty);
+    });
+
+    test('is not asked again by the next start of the app', () async {
+      final never = Completer<Object?>();
+      server.methods['prompt.btw'] = (_) {
+        asked++;
+        return never.future;
+      };
+      chat.send(message);
+      await until(() => asked == 1);
+      await rig.app.restart();
+      await rig.app.connected();
+      final again = Viewer(await rig.chat());
+      await again.sees([...before, 'question: What? > lost']);
+      await until(() => rig.app.outbox.of(ChatRig.ref).value.isEmpty);
+      expect(asked, 1);
+      expect(server.paramsOf('prompt.submit'), isEmpty);
+    });
+
+    test('is answered when the chat was closed meanwhile', () async {
+      final slow = Completer<Object?>();
+      final attached = server.methods['image.attach_bytes']!({});
+      server.methods['image.attach_bytes'] = (_) => slow.future;
+      chat.send(message);
+      await until(() => server.paramsOf('image.attach_bytes').isNotEmpty);
+      chat.close();
+      await settle();
+      slow.complete(attached);
+      await until(() => asked == 1);
+      await settle();
+      answer('Blue.');
+      await settle();
+      final again = Viewer(await rig.chat());
+      await again.sees([...before, 'question: What? > Blue.']);
+    });
+  });
+
+  test('the same question twice gets two answers', () async {
+    // The answers are there before the machine says what it calls them.
+    server.methods['prompt.btw'] = (_) {
+      final id = 'btw_${++asked}';
+      answer('Answer $asked', id: id);
+      return {'task_id': id};
+    };
+    await chat.run('/btw What?');
+    await chat.run('/BTW\nWhat?');
+    await viewer.sees([
+      'me: Hello',
+      'agent: Hi',
+      'question: What? > Answer 1',
+      'question: What? > Answer 2',
+    ]);
+  });
+
+  test('when the machine lets go of the chat the waiting ends', () async {
+    await chat.run('/btw What?');
+    await until(() => asked == 1);
+    await settle();
+    server.methods['session.resume'] = (_) {
+      server.methods.remove('session.resume');
+      throw const RpcError(-32000, 'Gone', data: {'reason': 'not_ready'});
+    };
+    await rig.reconnect();
+    await viewer.sees(['me: Hello', 'agent: Hi', 'question: What? > lost']);
   });
 
   test('an answer is not missed while the chat is closed', () async {

@@ -142,7 +142,9 @@ final class ChatSync {
         _chat.eventsLost();
         _startOver();
       case SessionUnavailableEvent(:final reason):
-        // The connection has let go of it already.
+        // The connection has let go of it already, and the next one does not
+        // ask what was missed.
+        _chat.eventsLost();
         _lease?.release();
         _lease = null;
         _failed(RpcError(-32000, reason, data: {'reason': reason}));

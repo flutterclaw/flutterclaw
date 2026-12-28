@@ -86,7 +86,8 @@ otherwise.
   `prompt.background`, because a server refuses them in `slash.exec`. The answer is an event (`btw.complete`,
   `background.complete`) that is no part of the chat and that nobody can ask for again. The app shows it on a card between
   the messages for as long as it runs, and says that it is lost when the server can no longer repeat its events. A failed
-  one begins with `error:`. The `task_id` of a task in the background is the id of the chat it has, as with Hermes, and the
+  one begins with `error:`. With a file it goes the way of a message to be uploaded, and is then handed over with these
+  methods as well; it is never handed over a second time. The `task_id` of a task in the background is the id of the chat it has, as with Hermes, and the
   card leads there.
 - **Commands that a client cannot run** have `slash_exec: false` in `commands.catalog`. The app does not offer them, except
   those it does by itself. The phone says so only of `/btw`.

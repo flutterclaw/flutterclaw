@@ -1,9 +1,14 @@
 /// `/btw` and `/background` with the agent of the phone.
 library;
 
+import 'dart:convert';
+
+import 'package:fc_client/src/api/asks.dart';
 import 'package:fc_client/src/api/chat_handle.dart';
 import 'package:fc_client/src/api/timeline.dart';
-import 'package:fc_runtime/fc_runtime.dart' show SessionQuery;
+import 'package:fc_client/src/testing/fake_file.dart';
+import 'package:fc_runtime/fc_runtime.dart' show SessionQuery, ToolRisk;
+import 'package:fc_runtime/testing.dart' show FakeTool;
 import 'package:test/test.dart';
 
 import '../hermes/support/rig.dart' show until;
@@ -105,6 +110,85 @@ void main() {
     expect(chats(), contains(own.chatId));
     await Viewer(rig.openChat(own))
         .sees(['me: Look for hotels', 'agent: Three are free.']);
+  });
+
+  test('a question with files goes beside the chat as well', () async {
+    await begin();
+    final turn = rig.model.waits(then: 'Hotel Roma.');
+    chat.send(const ChatMessage(text: 'Where do I sleep?'));
+    await turn.reached;
+    rig.model.says('Milk.');
+    chat.send(
+      ChatMessage(
+        text: '/btw What do I need?',
+        files: [
+          FakeFile(
+            id: 'note',
+            name: 'note.txt',
+            mimeType: 'text/plain',
+            bytes: utf8.encode('Buy milk'),
+          ),
+        ],
+      ),
+    );
+    const before = [
+      'me: How do I get to Rome?',
+      'agent: Take the train.',
+      'me: Where do I sleep?',
+    ];
+    await viewer.sees([...before, 'question: What do I need? > Milk.']);
+    expect(rig.model.requests.last.messages.last.text, contains('Buy milk'));
+    turn.open();
+    await viewer.sees([
+      ...before,
+      'agent: Hotel Roma.',
+      'question: What do I need? > Milk.',
+    ]);
+    final id = chat.details.value.ref!.chatId;
+    expect(rig.phone.transcript(id), hasLength(4));
+  });
+
+  test('a task asks for permission in its own chat', () async {
+    await begin();
+    rig.phone.runtime.tools.register(
+      FakeTool('send_mail', risk: ToolRisk.outbound, scope: 'mail to Ben'),
+    );
+    rig.model
+      ..calls('send_mail')
+      ..says('Sent.');
+    await chat.run('/bg Mail Ben');
+    await until(() => rig.machine.asks.value.isNotEmpty);
+    final side = viewer.items.last as SideItem;
+    expect(side.state, isA<SideWaiting>());
+    // The card leads there while the task waits.
+    final ask = rig.machine.asks.value.single as ApprovalAsk;
+    expect(side.chat, ask.chat);
+    expect(viewer.items.whereType<AskItem>(), isEmpty);
+    final own = Viewer(rig.openChat(side.chat!));
+    await until(() => own.items.whereType<AskItem>().isNotEmpty);
+    await own.chat.decide(ask, ApprovalChoice.once);
+    await viewer.sees([
+      'me: How do I get to Rome?',
+      'agent: Take the train.',
+      'task: Mail Ben > Sent.',
+    ]);
+  });
+
+  test('stopping the agent leaves a question alone', () async {
+    await begin();
+    final turn = rig.model.waits(first: 'Hotel');
+    chat.send(const ChatMessage(text: 'Where do I sleep?'));
+    await turn.reached;
+    final aside = rig.model.waits(then: 'By train.');
+    await chat.run('/btw What did you say?');
+    await aside.reached;
+    await chat.stop();
+    await until(() => !chat.details.value.isRunning);
+    expect(viewer.said.last, 'question: What did you say? > waiting');
+    aside.open();
+    await until(
+      () => viewer.said.last == 'question: What did you say? > By train.',
+    );
   });
 
   test('a chat can begin with a task', () async {

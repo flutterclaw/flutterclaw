@@ -8,6 +8,8 @@ import '../../timeline/side_book.dart';
 import '../../timeline/side_books.dart';
 import '../line.dart';
 import '../troubles.dart';
+import 'command_line.dart';
+import 'file_uploads.dart';
 
 /// Questions and tasks beside a conversation: `/btw` and `/background`.
 ///
@@ -32,21 +34,37 @@ final class SideRequests {
     _ => null,
   };
 
-  /// Hands [text] to the machine, once. What becomes of it is told in the
-  /// chat, so this never fails. [items] are those of the chat, if it is loaded.
+  /// Whether [text] asks for something beside its chat.
+  static bool isIn(String text) =>
+      text.trimLeft().startsWith('/') &&
+      kindOf(CommandLine.parse(text).name) != null;
+
+  /// Hands [text] to the machine with [files], as they were uploaded, once.
+  /// What becomes of it is told in the chat, so this never fails. [items] are
+  /// those of the chat, if it is loaded.
   Future<void> ask(
     ChatRef chat,
     SideKind kind,
     String text, {
+    List<JsonMap> files = const [],
     List<TimelineItem>? items,
   }) async {
     final book = _books.of(chat.chatId);
     final id = book.begin(kind, text, items: items);
     try {
       final prompts = _line.gateway.prompts;
+      final (text: whole, :attachments) = FileUploads.partsOf(text, files);
       final name = await switch (kind) {
-        SideKind.question => prompts.askAside(chat.chatId, text),
-        SideKind.task => prompts.runInBackground(chat.chatId, text),
+        SideKind.question => prompts.askAside(
+          chat.chatId,
+          whole,
+          attachments: attachments,
+        ),
+        SideKind.task => prompts.runInBackground(
+          chat.chatId,
+          whole,
+          attachments: attachments,
+        ),
       };
       book.accepted(id, name, chat: _chatOf(chat, kind, name));
     } on RpcError catch (refusal) {
@@ -55,6 +73,18 @@ final class SideRequests {
       // It may have arrived.
       book.ended(id, const SideLost());
     }
+  }
+
+  /// Shows that nobody knows what became of [text], which the app handed over
+  /// before it ended.
+  void lost(
+    ChatRef chat,
+    SideKind kind,
+    String text, {
+    List<TimelineItem>? items,
+  }) {
+    final book = _books.of(chat.chatId);
+    book.ended(book.begin(kind, text, items: items), const SideLost());
   }
 
   /// Takes the end of something that was asked in [chat], here or elsewhere.

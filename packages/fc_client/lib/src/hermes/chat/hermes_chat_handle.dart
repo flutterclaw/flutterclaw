@@ -8,6 +8,7 @@ import 'chat_commands.dart';
 import 'chat_settings.dart';
 import 'hermes_chat.dart';
 import 'rewrite_actions.dart';
+import 'side_requests.dart';
 import 'turn_actions.dart';
 import 'whole_outputs.dart';
 
@@ -62,6 +63,10 @@ final class HermesChatHandle implements ChatHandle {
   @override
   String send(ChatMessage message, {SendMode mode = SendMode.now}) {
     final sent = _chat.say(message, mode: mode);
+    // With a file it takes the way of a message, but is none.
+    if (SideRequests.isIn(message.text)) {
+      _chat.around.handovers.setCommand(sent.id);
+    }
     _chat.saveDraft(const ChatMessage());
     return sent.id;
   }

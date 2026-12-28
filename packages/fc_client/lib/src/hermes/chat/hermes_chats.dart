@@ -102,15 +102,12 @@ final class HermesChats implements MachineChats {
   void _release(HermesChat chat) {
     final left = _holders.update(chat, (count) => count - 1, ifAbsent: () => 0);
     if (left > 0) return;
-    if (chat.hasUnread || chat.sides.isWaiting) {
-      // The machine tells how something ended only to those who listen.
-      unawaited(
-        Future.wait([chat.readUnread(), chat.sides.settled()])
-            .whenComplete(() => _letGo(chat)),
-      );
-    } else {
-      _letGo(chat);
-    }
+    if (!chat.hasUnread && !chat.isAsking) return _letGo(chat);
+    // The machine tells how something ended only to those who listen.
+    unawaited(
+      Future.wait([chat.readUnread(), chat.untilAsked()])
+          .whenComplete(() => _letGo(chat)),
+    );
   }
 
   void _letGo(HermesChat chat) {

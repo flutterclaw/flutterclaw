@@ -7,6 +7,7 @@ import 'package:logging/logging.dart';
 import '../../api/chat.dart';
 import '../../api/chat_handle.dart';
 import '../../api/files.dart';
+import '../../api/timeline.dart';
 import '../../ports/outbox.dart';
 import '../line.dart';
 import 'chat_facts.dart';
@@ -35,6 +36,9 @@ final class HermesSender implements ChatSender {
   final ChatSurroundings _around;
   final FileUploads _uploads;
   final Steering _steering;
+
+  /// Messages that this app has handed over as something beside their chat.
+  final Set<String> _askedAside = {};
 
   /// The chat with a session id, if it is open.
   final HermesChat? Function(String sessionId) _chatOf;
@@ -97,7 +101,13 @@ final class HermesSender implements ChatSender {
         // The agent works on the message under its old name.
         if (identical(other, others.first)) return _handovers.end(id);
       }
-      if (!await _runCommand(chat, id, text)) return _handovers.end(id);
+      if (!await _runCommand(chat, id, text, files)) {
+        // Without the connection the outbox does not hear of it, and comes
+        // again with the next one.
+        if (cancel?.isCancelled ?? false) return;
+        _askedAside.remove(id);
+        return _handovers.end(id);
+      }
       final prompt = _handovers.promptOf(id);
       final parts = FileUploads.partsOf(prompt?.text ?? text, files);
       final isRepeated = _handovers.isRepeated(id);
@@ -123,6 +133,28 @@ final class HermesSender implements ChatSender {
       await _submit(chat, id, parts, mode, state.pending, text, cancel);
     }),
   );
+
+  /// Asks what the message [id] asks beside its chat. The machine would not
+  /// notice that it is asked again.
+  Future<void> _askAside(
+    ChatRef chat,
+    String id,
+    SideKind kind,
+    String text,
+    List<JsonMap> files,
+  ) async {
+    final open = _chatOf(chat.chatId)?..askedAside(id);
+    final sides = _around.sides;
+    if (!_handovers.isRepeated(id)) {
+      _handovers.begin(id, lastRow: null);
+      _askedAside.add(id);
+      await sides.ask(chat, kind, text, files: files, items: open?.itemsNow);
+      // Nobody hears the answer.
+      if (open == null) sides.of(chat.chatId).lose();
+    } else if (!_askedAside.contains(id)) {
+      sides.lost(chat, kind, text, items: open?.itemsNow);
+    }
+  }
 
   /// Runs [work] while the session of [chat] is followed, which the server
   /// demands, with its state.
@@ -169,19 +201,16 @@ final class HermesSender implements ChatSender {
 
   /// Runs the message [id] if it is a command that had to wait for its chat.
   /// Returns false if there is nothing to tell the agent.
-  Future<bool> _runCommand(ChatRef chat, String id, String line) async {
+  Future<bool> _runCommand(
+    ChatRef chat,
+    String id,
+    String line,
+    List<JsonMap> files,
+  ) async {
     if (!_handovers.isCommand(id)) return true;
     final (:name, :rest) = CommandLine.parse(line);
     if (SideRequests.kindOf(name) case final kind?) {
-      // The machine would not notice that it is asked again.
-      if (!_handovers.isRepeated(id)) {
-        _handovers.begin(id, lastRow: null);
-        await _around.sides.ask(chat, kind, rest);
-      }
-      final open = _chatOf(chat.chatId);
-      open?.askedAside(id);
-      // Nobody hears the answer.
-      if (open == null) _around.sides.of(chat.chatId).lose();
+      await _askAside(chat, id, kind, rest, files);
       return false;
     }
     final HermesCommandResult result;

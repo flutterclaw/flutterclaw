@@ -321,6 +321,26 @@ final class HermesChat implements SyncedChat {
   /// The last turn could not be remembered yet.
   bool get hasUnread => _sync?.hasUnread ?? false;
 
+  /// Something is asked beside the conversation, or on its way to the machine
+  /// for that.
+  bool get isAsking =>
+      sides.isWaiting || around.outbox.of(_ref).value.any(_asksAside);
+
+  bool _asksAside(Outgoing own) =>
+      SideRequests.isIn(own.message.text) && around.handovers.isCommand(own.id);
+
+  /// Completes when nothing [isAsking].
+  Future<void> untilAsked() async {
+    final outgoing = around.outbox.of(_ref);
+    if (outgoing.value.any(_asksAside)) {
+      await outgoing.changes.firstWhere(
+        (all) => !all.any(_asksAside),
+        orElse: () => const [],
+      );
+    }
+    await sides.settled();
+  }
+
   /// Reads the last turn, so that it is there the next time.
   Future<void> readUnread() async {
     try {
@@ -468,6 +488,7 @@ final class HermesChat implements SyncedChat {
   /// The message [id] was asked beside the conversation instead.
   void askedAside(String id) {
     _withdrawn.add(id);
+    _placeOutgoing();
     view.show();
   }
 
