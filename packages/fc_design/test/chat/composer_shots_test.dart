@@ -23,7 +23,12 @@ FcComposer composer({
   dictation: dictation,
   above: above,
   add: [FcAction(label: 'Photos', icon: FcIcon.photos, onSelected: () {})],
-  pill: FcComposerPill(label: 'Sonnet · High', onTap: () {}, tone: tone),
+  pill: FcComposerPill(
+    label: 'Sonnet 5.6',
+    detail: 'High',
+    onTap: () {},
+    tone: tone,
+  ),
 );
 
 /// Pictures of the composer: build/shots/chat/composer_*.png.
@@ -146,7 +151,11 @@ void main() {
             controller: controller,
             hint: 'Ask Molty anything',
             onSend: (_, _) {},
-            pill: FcComposerPill(label: 'Sonnet · High', onTap: () {}),
+            pill: FcComposerPill(
+              label: 'Sonnet 5.6',
+              detail: 'High',
+              onTap: () {},
+            ),
             complete: (_) => const [
               FcCompletion(
                 label: '/model',

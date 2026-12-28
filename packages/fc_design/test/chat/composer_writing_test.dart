@@ -186,7 +186,7 @@ void main() {
       ],
       ['Steer now', 'Send after this'],
     );
-    expect(button('Sonnet · High'), findsOneWidget);
+    expect(button('Sonnet 5.6 · High'), findsOneWidget);
     expect(button('Dictate'), findsOneWidget);
     expect(button('Add'), findsOneWidget);
     handle.dispose();

@@ -76,7 +76,11 @@ class _ConversationState extends State<Conversation> {
           onTalk: () {},
           onDictate: () {},
           add: [_action('Photos', FcIcon.photos)],
-          pill: FcComposerPill(label: 'Sonnet · High', onTap: () {}),
+          pill: FcComposerPill(
+            label: 'Sonnet 5.6',
+            detail: 'High',
+            onTap: () {},
+          ),
           above: widget.above,
         ),
         child: FcTranscript(

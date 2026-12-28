@@ -51,7 +51,7 @@ class ComposerHostState extends State<ComposerHost> {
       onTalk: () => talks++,
       onDictate: () {},
       dictation: widget.dictation,
-      pill: FcComposerPill(label: 'Sonnet · High', onTap: () {}),
+      pill: FcComposerPill(label: 'Sonnet 5.6', detail: 'High', onTap: () {}),
       complete: widget.complete,
       onLongPaste: widget.onLongPaste,
       onPaste: widget.onPaste,
