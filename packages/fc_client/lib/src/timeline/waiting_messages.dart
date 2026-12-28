@@ -371,14 +371,16 @@ final class WaitingMessages {
 
   /// The machine showed everything it had at [mark], with the messages named
   /// [shown]. In the last turn, which is [turn] if one runs, the agent read notes
-  /// for the last time after [calls] calls of tools. What it took before and neither shows nor keeps in its line does not
-  /// exist any more. The user learns that of a note, because nobody took it
-  /// back.
+  /// for the last time after [calls] calls of tools. What it took before and
+  /// neither shows nor keeps in its line does not exist any more. The user learns
+  /// that of a note, because nobody took it back, but not before all of the turn
+  /// that ended last, at [endedAt], is there.
   void reconcile(
     bool Function(String id) shown, {
     required int mark,
     required int calls,
     required bool isRunning,
+    required int endedAt,
     String? turn,
   }) {
     final before = _entries.length;
@@ -395,7 +397,9 @@ final class WaitingMessages {
           entry.admission == null &&
           !isForThis &&
           wasThere;
-      if (isOver && entry.isSteering) entry.isLost = hasLost = true;
+      if (isOver && entry.isSteering && endedAt <= mark) {
+        entry.isLost = hasLost = true;
+      }
       return isOver && !entry.isSteering;
     });
     if (hasLost || _entries.length != before) _publish();

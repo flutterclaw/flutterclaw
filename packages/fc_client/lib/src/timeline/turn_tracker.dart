@@ -65,6 +65,11 @@ final class TurnTracker {
 
   int? _endedGeneration;
 
+  /// When the last turn that is over ended, as far as somebody saw that. Rows
+  /// that were asked for before do not have all of it.
+  int get endedAt => _endedAt;
+  int _endedAt = 0;
+
   /// Something changed that rows asked for before cannot have.
   int countUp() => ++_mark;
 
@@ -432,6 +437,7 @@ final class TurnTracker {
     _live = null;
     _knownNotes.clear();
     _endedGeneration = live.generation ?? _endedGeneration;
+    _endedAt = at;
     final first = _stretches.indexOf(_stretches.startOfTurn(live.stretch));
     final last = _stretches.indexOf(live.stretch);
     for (var i = first; i >= 0 && i <= last; i++) {

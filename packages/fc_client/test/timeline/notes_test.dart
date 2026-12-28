@@ -138,4 +138,38 @@ void main() {
     expectSeen(['user: Do it', 'work: a done', 'user: First\nSecond\nThird']);
     expect(idsOf(server.book.items), ids);
   });
+
+  test('rows from before the end of the turn do not say that it is lost', () {
+    server
+      ..step(2)
+      ..call('b')
+      ..agentRow('', calls: ['b'])
+      ..note('three', 'Second')
+      ..done('b')
+      ..resultRow('b')
+      ..book.setOutgoing(const []);
+    final (rows, asked) = ([...server.rows], server.book.mark);
+    server
+      ..noteRow('Second')
+      ..failureRow()
+      ..end('Too long', status: 'error')
+      ..book.showEnd(rows, isStart: true, asOf: asked);
+    UserMessage note() => server.book.items
+        .whereType<UserMessage>()
+        .singleWhere((message) => message.text == 'Second');
+    expect(note().send, isA<Sent>());
+    server.load();
+    expect(note().rowId, isNotNull);
+  });
+
+  test('a note that is in no row is lost', () {
+    server
+      ..note('three', 'Second')
+      ..end('Done')
+      ..agentRow('Done')
+      ..load();
+    final note = server.book.items.last as UserMessage;
+    expect(note.text, 'Second');
+    expect(note.send, isA<NotSent>());
+  });
 }

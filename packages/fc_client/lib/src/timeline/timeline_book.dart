@@ -128,6 +128,7 @@ final class TimelineBook {
       calls: _tracker.readCalls,
       isRunning: isRunning || this.isRunning,
       turn: _working?.id ?? _tracker.live?.admissionId,
+      endedAt: _tracker.endedAt,
     );
     if (_pending.isNotEmpty) _placePending();
   }
