@@ -109,11 +109,7 @@ final class Walker {
         .scrollView, .application].contains(element.elementType)
       if canBeTouched { touchable.append((place, element.frame)) }
       element.children.forEach(visit)
-      let said =
-        [
-          element.identifier, element.label, element.title, element.value as? String ?? "",
-          element.placeholderValue ?? "",
-        ]
+      let said = Self.names(of: element)
       let fit: Int? =
         if said.contains(name) {
           0
@@ -141,6 +137,13 @@ final class Walker {
       $0.place > thing.places.upperBound && $0.frame.contains(thing.middle)
     }
     return thing
+  }
+
+  private static func names(of element: any XCUIElementSnapshot) -> [String] {
+    [
+      element.identifier, element.label, element.title, element.value as? String ?? "",
+      element.placeholderValue ?? "",
+    ]
   }
 
   /// What is called `name`, which is moved into view first and has to stay where it is: a page that
@@ -197,27 +200,40 @@ final class Walker {
 
   // MARK: - Doing
 
-  /// The keyboard moves the page when it comes up, so the next step waits for it.
+  /// The keyboard moves the page when it comes up, so the next step waits for it, and until this
+  /// field has it: what is written next would go into the field that had it before.
   private func tap(_ name: String) throws {
     let thing = try reach(name)
     point(thing.middle).tap()
     guard thing.takesText else { return }
+    try wait(for: "“\(name)” does not get the keyboard", patience: 8) {
+      guard let field = try? self.field.snapshot() else { return false }
+      return Self.names(of: field).contains { $0.contains(name) }
+        || field.frame.contains(thing.middle)
+    }
     let keyboard = app.keyboards.firstMatch
     try? wait(for: "", patience: 3) { keyboard.exists }
   }
 
-  /// The keyboard of a simulator now and then loses all that is typed soon after it has come up.
-  /// Somebody who sees that types again. The journal says so, because it could also be our fault.
+  /// The keyboard of a simulator now and then loses all that is typed soon after it has come up, or
+  /// takes long. Somebody who sees nothing appear touches the field once more and types again. The
+  /// journal says so, because it could also be our fault.
   private func write(_ text: String) throws {
     let field = self.field
     try wait(for: "Nothing takes text") { field.exists }
     let before = field.value as? String
-    for count in 1...3 {
-      if count > 1 { remark = "typed \(count) times" }
+    // A field can also go away with the last letter.
+    func hasChanged() -> Bool { !field.exists || (field.value as? String) != before }
+    for (count, patience) in [5.0, 15, 25].enumerated() {
+      if count > 0 {
+        remark = "typed \(count + 1) times"
+        // In a text this would move the cursor.
+        if before?.isEmpty ?? true {
+          point(CGPoint(x: field.frame.midX, y: field.frame.midY)).tap()
+        }
+      }
       app.typeText(text)
-      // A field can also go away with the last letter.
-      func hasChanged() -> Bool { !field.exists || (field.value as? String) != before }
-      if (try? wait(for: "", patience: 3, until: hasChanged)) != nil { return }
+      if (try? wait(for: "", patience: patience, until: hasChanged)) != nil { return }
     }
     throw Lost(description: "Nothing takes text")
   }
@@ -245,8 +261,8 @@ final class Walker {
     var x = window.midX
     var end = window.height * 0.65
     if keyboard.exists {
-      // There can also be a bar with buttons above the keyboard.
-      end = keyboard.frame.minY - 100
+      // Above the keyboard are its words and often a button, which does not move the page.
+      end = keyboard.frame.minY - 180
       // A field would take the finger for its cursor, but not next to it.
       let field = self.field
       if field.exists { x = max(field.frame.minX - 5, 3) }

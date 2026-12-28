@@ -69,4 +69,5 @@ scripts/ci/android-quiet.sh full
 ```
 
 The results are in `build/devices`. The emulator crashes now and then while an app draws, so the Android tour takes every chapter
-by itself and goes on with a new emulator.
+by itself and goes on with a new emulator. A simulator of iOS sometimes stops answering on the way: then the journey begins once
+more with a new one, and what the first one has left is in a directory whose name ends in `-ill`.

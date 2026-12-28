@@ -55,7 +55,7 @@ jobs:
       group: devices-ios-app-${{ github.ref }}
       cancel-in-progress: false
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-flutter

@@ -90,17 +90,30 @@ tour() {
 
 # The app as it is, with everything around it played by the companion.
 app() {
-  local failed=0
-  dart run test/devices/companion.dart > "$out/companion.log" 2>&1 &
-  real moving || failed=1
-  real app || failed=1
-  kill %1 || true
+  local failed=0 journey
+  for journey in moving app; do
+    real "$journey" && continue
+    if is_ill "$journey"; then
+      echo "The simulator did not answer any more, which says nothing about the app: once more with a new one"
+      mv "$out/$journey" "$out/$journey-ill"
+      real "$journey" && continue
+    fi
+    failed=1
+  done
   return $failed
+}
+
+# is_ill <journey>: whether the simulator itself broke down on the way.
+is_ill() {
+  grep -E "Failed to get screenshot|Timed out while (requesting screenshot|enabling automation mode)|Lost connection to testmanagerd" \
+    "$out/$1/xcodebuild.log"
 }
 
 # real <journey>: from the first start on, on a simulator that has seen nothing.
 real() {
-  local id log failed=0 system=$out/$1-system.log
+  local id log companion failed=0 system=$out/$1-system.log
+  dart run test/devices/companion.dart > "$out/$1-companion.log" 2>&1 &
+  companion=$!
   id=$(device "iPhone 17 (")
   [ "$1" != moving ] || bring_old_home "$id"
   xcrun simctl spawn "$id" log stream --style compact \
@@ -109,7 +122,9 @@ real() {
   log=$!
   walk "$id" "$1" "$1" "ios phone" || failed=1
   [ "$1" != app ] || quiet "$id" | tee "$out/quiet.txt" || true
-  kill $log || true
+  kill $log $companion || true
+  # The next one needs its ports.
+  wait $companion || true
   xcrun simctl shutdown "$id"
   if grep -n "test-key" "$system"; then
     echo "The key of the account is in the log of the system"
