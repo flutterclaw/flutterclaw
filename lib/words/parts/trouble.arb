@@ -36,7 +36,7 @@
   "troubleAppTooOld": "This machine needs a newer version of the app.",
   "troubleNotReady": "Still starting. This takes a moment.",
   "@troubleNotReady": {
-    "description": "What was asked is not there yet: the agents of this phone or of another machine are starting"
+    "description": "What was asked is not there yet: the agents of this phone, or another machine, are starting. Do not name what starts: the text is used for both"
   },
   "troubleBusy": "Too many requests. Wait a moment.",
   "@troubleBusy": {

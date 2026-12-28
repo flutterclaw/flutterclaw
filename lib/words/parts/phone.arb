@@ -262,7 +262,7 @@
   "phoneHelpersWhy": "The agents on this phone can use what these devices offer.",
   "phoneHelperCan": "{count, plural, =0{Offers nothing at the moment} one{Offers 1 ability} other{Offers {count} abilities}}",
   "@phoneHelperCan": {
-    "description": "What another device lends to the agents of this phone",
+    "description": "What another device lends to the agents of this phone. Ability: something the device can do, such as take photos. Not a skill of an agent",
     "placeholders": {
       "count": {
         "type": "int"
@@ -471,6 +471,9 @@
   "phoneMayChange": "Change agents and settings",
   "phoneMayChangeWhy": "Agents, routines, models and everything else.",
   "phoneMayNote": "It can always read, write and delete your chats and the files of your agents, and see how they are set up.",
+  "@phoneMayNote": {
+    "description": "Below the switches for what a connected app or device may do. “It” is that app or device"
+  },
   "phoneMayChangeWarning": "Whoever uses this app can change everything on this phone that you can change, keys and models too.",
   "phoneAgentMay": "Write to your agents",
   "@phoneAgentMay": {

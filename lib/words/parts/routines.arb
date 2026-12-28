@@ -331,7 +331,7 @@
   },
   "routinesWeekends": "Weekends at {times}",
   "@routinesWeekends": {
-    "description": "times as in routinesDaily",
+    "description": "Saturday and Sunday. times as in routinesDaily",
     "placeholders": {
       "times": {
         "type": "String"
@@ -564,6 +564,9 @@
     }
   },
   "routinesEditTitle": "Edit routine",
+  "@routinesEditTitle": {
+    "description": "Title of the page, and a button that opens it. A verb"
+  },
   "routinesPrompt": "What should it do?",
   "routinesPromptHint": "Tell me the weather and my appointments for today.",
   "@routinesPromptHint": {
@@ -800,7 +803,7 @@
   "routinesEveryMonth": "Every month",
   "routinesDaysToo": "On these days",
   "@routinesDaysToo": {
-    "description": "Above buttons for the days of the week, to which “every 2 hours” is kept"
+    "description": "Above buttons for the days of the week, when a routine repeats every few minutes or hours: it runs only on the days that are chosen"
   },
   "routinesOnlyHours": "Only between certain hours",
   "routinesFrom": "From",

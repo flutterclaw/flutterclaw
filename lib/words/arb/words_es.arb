@@ -726,7 +726,7 @@
   "channelsConnecting": "Conectando…",
   "channelsReconnecting": "Reconectando…",
   "channelsAttention": "Requiere atención",
-  "channelsOff": "Desactivada",
+  "channelsOff": "Desactivado",
   "channelsNotTelegramToken": "Un token de Telegram se ve así: 123456789:AAE… y no lleva espacios.",
   "channelsNotBotToken": "El token del bot empieza con xoxb-",
   "channelsNotAppToken": "El token de nivel de app empieza con xapp-",

@@ -617,6 +617,7 @@
   "chatConnectAccount": "Connect an account",
   "chatFailRefused": "{provider} doesn’t accept the sign-in any more",
   "@chatFailRefused": {
+    "description": "provider is an AI provider, such as “OpenAI”, whose key or sign-in no longer works",
     "placeholders": {
       "provider": {
         "type": "String"
@@ -639,6 +640,7 @@
   },
   "chatFailCredit": "There is no credit left at {provider}",
   "@chatFailCredit": {
+    "description": "provider is an AI provider, such as “OpenAI”",
     "placeholders": {
       "provider": {
         "type": "String"
@@ -653,6 +655,7 @@
   },
   "chatFailLimit": "{provider} has reached its limit",
   "@chatFailLimit": {
+    "description": "provider is an AI provider, such as “OpenAI”",
     "placeholders": {
       "provider": {
         "type": "String"
@@ -661,8 +664,12 @@
   },
   "chatFailLimitUnnamed": "The AI provider has reached its limit",
   "chatFailLimitMore": "This passes by itself after some time.",
+  "@chatFailLimitMore": {
+    "description": "Below chatFailLimit"
+  },
   "chatFailBusy": "{provider} is overloaded",
   "@chatFailBusy": {
+    "description": "provider is an AI provider, such as “OpenAI”",
     "placeholders": {
       "provider": {
         "type": "String"
@@ -1037,7 +1044,7 @@
   },
   "chatOrigin": "Started in",
   "@chatOrigin": {
-    "description": "Label: where a chat was begun. Next to it stands one of the keys that begin with chatOrigin, or the name of a messenger"
+    "description": "Label: where a chat was begun. Next to it stands one of the keys that begin with chatOrigin, such as “App”, “Routine” or “Another agent”, or the name of a messenger. If “in” does not fit all of them, write “Origin”"
   },
   "chatOriginApp": "App",
   "@chatOriginApp": {

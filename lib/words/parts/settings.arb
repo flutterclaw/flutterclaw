@@ -41,11 +41,11 @@
   "settingsNotifications": "Notifications",
   "settingsOn": "On",
   "@settingsOn": {
-    "description": "A switch or permission is on"
+    "description": "Value at the end of a row: a setting is turned on, or notifications are allowed. If the word has to agree with something, use one that fits every row, such as “Yes”"
   },
   "settingsOff": "Off",
   "@settingsOff": {
-    "description": "A setting is off, at the end of a row"
+    "description": "Value at the end of a row: a setting is turned off, or notifications are not allowed. Like settingsOn"
   },
   "settingsVoice": "Voice",
   "@settingsVoice": {
@@ -499,7 +499,7 @@
   },
   "settingsUsageTokens": "{tokens} in {days} days",
   "@settingsUsageTokens": {
-    "description": "tokens such as 1.3M tokens",
+    "description": "tokens such as 1.3M tokens. days is always 7 or 30, so no plural is needed",
     "placeholders": {
       "tokens": {
         "type": "String"
@@ -547,7 +547,7 @@
   "settingsUsageHere": "Only agents on this phone are counted.",
   "settingsUsageLately": "{cost} in {days} days",
   "@settingsUsageLately": {
-    "description": "cost such as $2.31",
+    "description": "cost such as $2.31. days is always 7 or 30, so no plural is needed",
     "placeholders": { "cost": { "type": "String" }, "days": { "type": "int" } }
   },
   "settingsUsageEstimate": "Costs are estimates from public prices. The bill of your AI provider may differ.",

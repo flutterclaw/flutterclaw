@@ -41,7 +41,7 @@
   "inboxChatFailed": "{agent} couldn’t finish. Open it to see why.",
   "@inboxChatFailed": {"description": "Below the name of a chat in which the agent stopped with an error", "placeholders": {"agent": {"type": "String"}}},
   "inboxKeyRefused": "{company} no longer accepts your key",
-  "@inboxKeyRefused": {"placeholders": {"company": {"type": "String"}}},
+  "@inboxKeyRefused": {"description": "company is an AI provider, such as “OpenAI”", "placeholders": {"company": {"type": "String"}}},
   "inboxAccountText": "Its models can’t answer now.",
   "@inboxAccountText": {"description": "Below the name of a company whose account no longer works"},
   "inboxLending": "{machine} can’t use this phone yet",

@@ -24,7 +24,7 @@
   "whenMinutesSeconds": "{minutes} min {seconds} s",
   "@whenMinutesSeconds": {"placeholders": {"minutes": {"type": "int"}, "seconds": {"type": "int"}}},
   "whenHours": "{count} h",
-  "@whenHours": {"description": "Short, with a sign for hours", "placeholders": {"count": {"type": "int"}}},
+  "@whenHours": {"description": "A length of time, such as “3 h”. Short, with a sign for hours. If your language has none, write a plural", "placeholders": {"count": {"type": "int"}}},
   "whenHoursMinutes": "{hours} h {minutes} min",
   "@whenHoursMinutes": {"placeholders": {"hours": {"type": "int"}, "minutes": {"type": "int"}}},
   "whenDays": "{count, plural, one{1 day} other{{count} days}}",

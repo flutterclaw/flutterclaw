@@ -454,19 +454,19 @@ abstract class Words {
   /// **'The default model is from {company}, which is not connected any more.'**
   String accountsDefaultGone(String company);
 
-  /// No description provided for @accountsDefaultRefused.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'{company} no longer accepts the key of your default model.'**
   String accountsDefaultRefused(String company);
 
-  /// No description provided for @accountsDefaultNoCredit.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'No credit left at {company}, where your default model is.'**
   String accountsDefaultNoCredit(String company);
 
-  /// No description provided for @accountsDefaultFailing.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'{company}, where your default model is, last answered with an error.'**
@@ -718,7 +718,7 @@ abstract class Words {
   /// **'This account is gone.'**
   String get accountsGone;
 
-  /// No description provided for @accountsNotConnected.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'{company} is not connected.'**
@@ -754,7 +754,7 @@ abstract class Words {
   /// **'Disconnect'**
   String get accountsDisconnect;
 
-  /// No description provided for @accountsDisconnectTitle.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'Disconnect {company}?'**
@@ -778,7 +778,7 @@ abstract class Words {
   /// **'Your default model is one of its models. Your agents can’t answer until you choose another one.'**
   String get accountsDisconnectDefault;
 
-  /// When an account is to be disconnected and several agents use it. “Its” is the AI provider
+  /// When an account is to be disconnected and several agents use it. “Its” is the AI provider. count is 2 or more, so write {count} in every form
   ///
   /// In en, this message translates to:
   /// **'{count, plural, one{{count} agent uses its models.} other{{count} agents use its models.}}'**
@@ -796,7 +796,7 @@ abstract class Words {
   /// **'Its fallback models are removed.'**
   String get accountsDisconnectFallbacks;
 
-  /// No description provided for @accountsRefusedTitle.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'{company} does not accept this key'**
@@ -808,7 +808,7 @@ abstract class Words {
   /// **'It may have been deleted or have expired. Until you replace it, agents that use these models can’t answer.'**
   String get accountsRefusedText;
 
-  /// No description provided for @accountsCreditTitle.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'No credit left at {company}'**
@@ -820,13 +820,13 @@ abstract class Words {
   /// **'Add credit to your account there. Then let your agents use it again.'**
   String get accountsCreditText;
 
-  /// No description provided for @accountsOpenCompany.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'Open {company}'**
   String accountsOpenCompany(String company);
 
-  /// No description provided for @accountsFailingTitle.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'{company} last answered with an error'**
@@ -910,13 +910,13 @@ abstract class Words {
   /// **'{summary} · Free to try'**
   String accountsFreeToTry(String summary);
 
-  /// No description provided for @accountsConnectCompany.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'Connect {company}'**
   String accountsConnectCompany(String company);
 
-  /// No description provided for @accountsSignInWith.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'Sign in with {company}'**
@@ -940,7 +940,7 @@ abstract class Words {
   /// **'API key'**
   String get accountsKeyLabel;
 
-  /// No description provided for @accountsKeyStays.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'It stays in this phone’s secure storage and is sent only to {company}.'**
@@ -952,7 +952,7 @@ abstract class Words {
   /// **'A Bedrock API key, or an access key ID and secret written as ID:secret.'**
   String get accountsKeyAws;
 
-  /// No description provided for @accountsCompanySays.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'{company} says: “{message}”'**
@@ -970,19 +970,19 @@ abstract class Words {
   /// **'That is a web address, not a key.'**
   String get accountsKeyAddress;
 
-  /// No description provided for @accountsKeyOfAnother.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'That is a key from {company}.'**
   String accountsKeyOfAnother(String company);
 
-  /// Below a field, after a wrong key was pasted. start is such as “sk-ant-”
+  /// Below a field, after a wrong key was pasted. start is such as “sk-ant-”. company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'Keys from {company} start with {start}'**
   String accountsKeyStart(String company, String start);
 
-  /// No description provided for @accountsKeyNotTaken.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'{company} did not accept this key.'**
@@ -1072,7 +1072,7 @@ abstract class Words {
   /// **'My computer'**
   String get accountsNameHint;
 
-  /// No description provided for @accountsIsConnected.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'{company} is connected'**
@@ -1096,7 +1096,7 @@ abstract class Words {
   /// **'Your agents still use'**
   String get accountsAgentsStillUse;
 
-  /// No description provided for @accountsSwitchText.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'Tap to switch to a model from {company}.'**
@@ -1138,7 +1138,7 @@ abstract class Words {
   /// **'Not connected'**
   String get accountsNotConnectedState;
 
-  /// No description provided for @accountsDefaultSignedOut.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'{company}, where your default model is, has signed you out.'**
@@ -1150,7 +1150,7 @@ abstract class Words {
   /// **'{company}, where your default model is, has reached its limit for now.'**
   String accountsDefaultPlan(String company);
 
-  /// No description provided for @accountsSignedOutTitle.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'{company} has signed you out'**
@@ -1180,7 +1180,7 @@ abstract class Words {
   /// **'Use again'**
   String get accountsUseAgain;
 
-  /// No description provided for @accountsUsedAgain.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'Your agents use {company} again from the next message on.'**
@@ -1210,7 +1210,7 @@ abstract class Words {
   /// **'No AI provider with that name. If its server works like OpenAI or Anthropic, connect it as “Your own server”.'**
   String get accountsNoneFound;
 
-  /// No description provided for @accountsGetKey.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'Get a key from {company}'**
@@ -1252,19 +1252,19 @@ abstract class Words {
   /// **'You buy credit at OpenRouter. Some of its models are free.'**
   String get accountsCostOpenrouter;
 
-  /// No description provided for @accountsCostByUse.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'You pay {company} for what your agents use.'**
   String accountsCostByUse(String company);
 
-  /// No description provided for @accountsCostCredit.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'You buy credit at {company}, and what your agents use is paid from it.'**
   String accountsCostCredit(String company);
 
-  /// No description provided for @accountsCostFree.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'Free within limits. Beyond them, {company} charges for what your agents use.'**
@@ -1282,55 +1282,55 @@ abstract class Words {
   /// **'AWS bills you for what your agents use.'**
   String get accountsCostAws;
 
-  /// No description provided for @accountsCostUnknown.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'Check at {company} what it charges for what your agents use.'**
   String accountsCostUnknown(String company);
 
-  /// No description provided for @accountsCantReach.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'{company} can’t be reached. Check the connection of this phone, then try again.'**
   String accountsCantReach(String company);
 
-  /// No description provided for @accountsTooSlow.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'{company} did not answer in time. Try again.'**
   String accountsTooSlow(String company);
 
-  /// No description provided for @accountsNotSafe.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'The connection to {company} is not safe here. Try again in another network.'**
   String accountsNotSafe(String company);
 
-  /// No description provided for @accountsCompanyDown.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'{company} is having problems. Try again later.'**
   String accountsCompanyDown(String company);
 
-  /// No description provided for @accountsCompanyBusy.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'{company} asks you to wait. Try again in a moment.'**
   String accountsCompanyBusy(String company);
 
-  /// duration is such as “2 min” or “30 s”
+  /// duration is such as “2 min” or “30 s”. company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'{company} asks you to wait. Try again in {duration}.'**
   String accountsCompanyBusyFor(String company, String duration);
 
-  /// No description provided for @accountsRefusedYou.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'{company} refused the request.'**
   String accountsRefusedYou(String company);
 
-  /// No description provided for @accountsSignInFailed.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'{company} did not sign you in. Nothing has changed.'**
@@ -1528,13 +1528,13 @@ abstract class Words {
   /// **'The check asks a model for a single word, which costs almost nothing.'**
   String get accountsCheckAsks;
 
-  /// No description provided for @accountsCheckKey.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'{company} accepts the key.'**
   String accountsCheckKey(String company);
 
-  /// No description provided for @accountsCheckSignIn.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'{company} accepts your sign-in.'**
@@ -1546,7 +1546,7 @@ abstract class Words {
   /// **'{company} answers.'**
   String accountsCheckAnswers(String company);
 
-  /// After a check of an account that had no credit left
+  /// After a check of an account that had no credit left. company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'{company} still knows this account. You will see with the next answer whether you can use it again.'**
@@ -1582,7 +1582,7 @@ abstract class Words {
   /// **'This address belongs to another sign-in. Copy the one your browser shows now.'**
   String get accountsPasteForeign;
 
-  /// Below the field where a key is pasted, for an account that has one already
+  /// Below the field where a key is pasted, for an account that has one already. company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'It replaces what is stored now, which is then deleted from this phone. If the old key has leaked, delete it at {company} too.'**
@@ -1648,7 +1648,7 @@ abstract class Words {
   /// **'Remove this key?'**
   String get accountsKeyRemoveTitle;
 
-  /// key is such as “Key ending in 3fA9”
+  /// key is such as “Key ending in 3fA9”. company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'{key} is deleted from this phone. If it has leaked, delete it at {company} too.'**
@@ -1666,7 +1666,7 @@ abstract class Words {
   /// **'Voice notes and pictures'**
   String get accountsMedia;
 
-  /// No description provided for @accountsMediaText.
+  /// Cents of a US dollar
   ///
   /// In en, this message translates to:
   /// **'For models that can’t hear, voice notes are turned into text. A picture costs a few cents.'**
@@ -1732,7 +1732,7 @@ abstract class Words {
   /// **'Never'**
   String get accountsPicturesNever;
 
-  /// No description provided for @accountsVoiceTo.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'Recordings go to {company} first, even if the agent uses another AI provider.'**
@@ -1744,7 +1744,7 @@ abstract class Words {
   /// **'This phone turns them into text, if it can.'**
   String get accountsVoiceByPhone;
 
-  /// Who makes pictures
+  /// Who makes pictures. company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'{company} is asked first.'**
@@ -1756,7 +1756,7 @@ abstract class Words {
   /// **'Needs another account'**
   String get accountsMediaNeeds;
 
-  /// No description provided for @accountsMediaGone.
+  /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
   /// In en, this message translates to:
   /// **'{company} is not connected, or can’t do this.'**
@@ -2224,7 +2224,7 @@ abstract class Words {
   /// **'Everyday help'**
   String get agentsTypeHelper;
 
-  /// No description provided for @agentsTypeHelperMore.
+  /// Below agentsTypeHelper, where the user chooses what a new agent is for. The subject is the agent
   ///
   /// In en, this message translates to:
   /// **'Helps with all kinds of things'**
@@ -2248,7 +2248,7 @@ abstract class Words {
   /// **'Research'**
   String get agentsTypeResearcher;
 
-  /// No description provided for @agentsTypeResearcherMore.
+  /// Below agentsTypeResearcher, where the user chooses what a new agent is for. The subject is the agent
   ///
   /// In en, this message translates to:
   /// **'Looks things up and compares them'**
@@ -2272,7 +2272,7 @@ abstract class Words {
   /// **'Planning'**
   String get agentsTypePlanner;
 
-  /// No description provided for @agentsTypePlannerMore.
+  /// Below agentsTypePlanner, where the user chooses what a new agent is for. The subject is the agent
   ///
   /// In en, this message translates to:
   /// **'Keeps appointments and lists in order'**
@@ -2296,7 +2296,7 @@ abstract class Words {
   /// **'Writing'**
   String get agentsTypeWriter;
 
-  /// No description provided for @agentsTypeWriterMore.
+  /// Below agentsTypeWriter, where the user chooses what a new agent is for. The subject is the agent
   ///
   /// In en, this message translates to:
   /// **'Writes for you, and makes your texts shorter'**
@@ -2320,7 +2320,7 @@ abstract class Words {
   /// **'Learning'**
   String get agentsTypeTeacher;
 
-  /// No description provided for @agentsTypeTeacherMore.
+  /// Below agentsTypeTeacher, where the user chooses what a new agent is for. The subject is the agent
   ///
   /// In en, this message translates to:
   /// **'Explains, asks, and practices with you'**
@@ -2344,7 +2344,7 @@ abstract class Words {
   /// **'Building'**
   String get agentsTypeMaker;
 
-  /// No description provided for @agentsTypeMakerMore.
+  /// Below agentsTypeMaker, where the user chooses what a new agent is for. The subject is the agent
   ///
   /// In en, this message translates to:
   /// **'Builds and repairs things, and writes code'**
@@ -3946,7 +3946,7 @@ abstract class Words {
   /// **'{who} didn’t allow it'**
   String askDeniedBy(String who);
 
-  /// No description provided for @askAllowedElsewhere.
+  /// Below a permission that was asked for: the user has answered on another device. What is allowed happens where the agent is, not on that device
   ///
   /// In en, this message translates to:
   /// **'Allowed on another device'**
@@ -4486,7 +4486,7 @@ abstract class Words {
   /// **'Needs attention'**
   String get channelsAttention;
 
-  /// State of a messenger that was turned off
+  /// State of a group: the agent ignores what is written there. Below the name of the group
   ///
   /// In en, this message translates to:
   /// **'Off'**
@@ -4942,7 +4942,7 @@ abstract class Words {
   /// **'Until you say so, your agent treats you like everybody else there.'**
   String get channelsWhichText;
 
-  /// Last choice in the list below channelsWhich
+  /// Last choice in the list below channelsWhich: the user is not in the list. If “none” has to agree with something, write “I am not in this list”
   ///
   /// In en, this message translates to:
   /// **'None of these'**
@@ -6400,7 +6400,7 @@ abstract class Words {
   /// **'Connect an account'**
   String get chatConnectAccount;
 
-  /// No description provided for @chatFailRefused.
+  /// provider is an AI provider, such as “OpenAI”, whose key or sign-in no longer works
   ///
   /// In en, this message translates to:
   /// **'{provider} doesn’t accept the sign-in any more'**
@@ -6430,7 +6430,7 @@ abstract class Words {
   /// **'Open account'**
   String get chatUpdateAccount;
 
-  /// No description provided for @chatFailCredit.
+  /// provider is an AI provider, such as “OpenAI”
   ///
   /// In en, this message translates to:
   /// **'There is no credit left at {provider}'**
@@ -6454,7 +6454,7 @@ abstract class Words {
   /// **'Open billing'**
   String get chatOpenBilling;
 
-  /// No description provided for @chatFailLimit.
+  /// provider is an AI provider, such as “OpenAI”
   ///
   /// In en, this message translates to:
   /// **'{provider} has reached its limit'**
@@ -6466,13 +6466,13 @@ abstract class Words {
   /// **'The AI provider has reached its limit'**
   String get chatFailLimitUnnamed;
 
-  /// No description provided for @chatFailLimitMore.
+  /// Below chatFailLimit
   ///
   /// In en, this message translates to:
   /// **'This passes by itself after some time.'**
   String get chatFailLimitMore;
 
-  /// No description provided for @chatFailBusy.
+  /// provider is an AI provider, such as “OpenAI”
   ///
   /// In en, this message translates to:
   /// **'{provider} is overloaded'**
@@ -7060,7 +7060,7 @@ abstract class Words {
   /// **'{count, plural, one{Show 1 file} other{Show all {count} files}}'**
   String chatFilesAll(int count);
 
-  /// Label: where a chat was begun. Next to it stands one of the keys that begin with chatOrigin, or the name of a messenger
+  /// Label: where a chat was begun. Next to it stands one of the keys that begin with chatOrigin, such as “App”, “Routine” or “Another agent”, or the name of a messenger. If “in” does not fit all of them, write “Origin”
   ///
   /// In en, this message translates to:
   /// **'Started in'**
@@ -9100,7 +9100,7 @@ abstract class Words {
   /// **'{agent} couldn’t finish. Open it to see why.'**
   String inboxChatFailed(String agent);
 
-  /// No description provided for @inboxKeyRefused.
+  /// company is an AI provider, such as “OpenAI”
   ///
   /// In en, this message translates to:
   /// **'{company} no longer accepts your key'**
@@ -10648,7 +10648,7 @@ abstract class Words {
   /// **'Your sign-in to {name} has ended. Your chats are still here.'**
   String machinesSignedOutText(String name);
 
-  /// No description provided for @machinesWhere.
+  /// Title above the field for an address, a link or a code. Where: at which address the machine can be reached
   ///
   /// In en, this message translates to:
   /// **'Where is your machine?'**
@@ -11788,7 +11788,7 @@ abstract class Words {
   /// **'The agents on this phone can use what these devices offer.'**
   String get phoneHelpersWhy;
 
-  /// What another device lends to the agents of this phone
+  /// What another device lends to the agents of this phone. Ability: something the device can do, such as take photos. Not a skill of an agent
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =0{Offers nothing at the moment} one{Offers 1 ability} other{Offers {count} abilities}}'**
@@ -12286,7 +12286,7 @@ abstract class Words {
   /// **'Agents, routines, models and everything else.'**
   String get phoneMayChangeWhy;
 
-  /// No description provided for @phoneMayNote.
+  /// Below the switches for what a connected app or device may do. “It” is that app or device
   ///
   /// In en, this message translates to:
   /// **'It can always read, write and delete your chats and the files of your agents, and see how they are set up.'**
@@ -13222,7 +13222,7 @@ abstract class Words {
   /// **'Weekdays at {times}'**
   String routinesWorkdays(String times);
 
-  /// times as in routinesDaily
+  /// Saturday and Sunday. times as in routinesDaily
   ///
   /// In en, this message translates to:
   /// **'Weekends at {times}'**
@@ -13378,7 +13378,7 @@ abstract class Words {
   /// **'{schedule} ({place} time)'**
   String routinesInZone(String schedule, String place);
 
-  /// No description provided for @routinesEditTitle.
+  /// Title of the page, and a button that opens it. A verb
   ///
   /// In en, this message translates to:
   /// **'Edit routine'**
@@ -13762,7 +13762,7 @@ abstract class Words {
   /// **'Every month'**
   String get routinesEveryMonth;
 
-  /// Above buttons for the days of the week, to which “every 2 hours” is kept
+  /// Above buttons for the days of the week, when a routine repeats every few minutes or hours: it runs only on the days that are chosen
   ///
   /// In en, this message translates to:
   /// **'On these days'**
@@ -14884,7 +14884,7 @@ abstract class Words {
   /// **'The key is saved'**
   String get servicesSearchHasKey;
 
-  /// No description provided for @servicesSearchWantsKey.
+  /// company is a search service, such as “Brave Search”
   ///
   /// In en, this message translates to:
   /// **'Needs a key from {company}'**
@@ -14908,7 +14908,7 @@ abstract class Words {
   /// **'Set up'**
   String get servicesSearchStored;
 
-  /// No description provided for @servicesSearchKeyOf.
+  /// company is a search service, such as “Brave Search”
   ///
   /// In en, this message translates to:
   /// **'Key for {company}'**
@@ -14926,13 +14926,13 @@ abstract class Words {
   /// **'Get a key'**
   String get servicesSearchGetKey;
 
-  /// No description provided for @servicesSearchGetKeyText.
+  /// company is a search service, such as “Brave Search”
   ///
   /// In en, this message translates to:
   /// **'You need an account at {company}. There you see how many searches are free, and what more of them cost.'**
   String servicesSearchGetKeyText(String company);
 
-  /// No description provided for @servicesSearchKeyText.
+  /// company is a search service, such as “Brave Search”
   ///
   /// In en, this message translates to:
   /// **'It stays in this phone’s secure storage and is only sent to {company}.'**
@@ -14956,7 +14956,7 @@ abstract class Words {
   /// **'Enter only the address of the server, without what comes after “?” or “#”.'**
   String get servicesSearchOnlyServer;
 
-  /// No description provided for @servicesSearchRemoveKey.
+  /// company is a search service, such as “Brave Search”
   ///
   /// In en, this message translates to:
   /// **'Remove the key for {company}'**
@@ -15010,13 +15010,13 @@ abstract class Words {
   /// **'The search did not work. Try again, or choose another service.'**
   String get servicesSearchFailed;
 
-  /// No description provided for @servicesSearchRefusedKey.
+  /// company is a search service, such as “Brave Search”
   ///
   /// In en, this message translates to:
   /// **'{company} doesn’t accept the key. Copy it again, or get a new one.'**
   String servicesSearchRefusedKey(String company);
 
-  /// The free or paid searches of an account at a search service
+  /// The free or paid searches of an account at a search service. company is a search service, such as “Brave Search”
   ///
   /// In en, this message translates to:
   /// **'The searches of your account at {company} are used up. Try again later, or choose another service.'**
@@ -15052,7 +15052,7 @@ abstract class Words {
   /// **'{service} answered with an error. Try again later, or choose another service.'**
   String servicesSearchBadAnswer(String service);
 
-  /// No description provided for @servicesSearchNoKey.
+  /// company is a search service, such as “Brave Search”
   ///
   /// In en, this message translates to:
   /// **'Your agents can’t search the web: the key for {company} is missing.'**
@@ -15142,13 +15142,13 @@ abstract class Words {
   /// **'Notifications'**
   String get settingsNotifications;
 
-  /// A switch or permission is on
+  /// Value at the end of a row: a setting is turned on, or notifications are allowed. If the word has to agree with something, use one that fits every row, such as “Yes”
   ///
   /// In en, this message translates to:
   /// **'On'**
   String get settingsOn;
 
-  /// A setting is off, at the end of a row
+  /// Value at the end of a row: a setting is turned off, or notifications are not allowed. Like settingsOn
   ///
   /// In en, this message translates to:
   /// **'Off'**
@@ -16216,7 +16216,7 @@ abstract class Words {
   /// **'Period'**
   String get settingsUsageRange;
 
-  /// tokens such as 1.3M tokens
+  /// tokens such as 1.3M tokens. days is always 7 or 30, so no plural is needed
   ///
   /// In en, this message translates to:
   /// **'{tokens} in {days} days'**
@@ -16258,7 +16258,7 @@ abstract class Words {
   /// **'Only agents on this phone are counted.'**
   String get settingsUsageHere;
 
-  /// cost such as $2.31
+  /// cost such as $2.31. days is always 7 or 30, so no plural is needed
   ///
   /// In en, this message translates to:
   /// **'{cost} in {days} days'**
@@ -17536,7 +17536,7 @@ abstract class Words {
   /// **'This machine needs a newer version of the app.'**
   String get troubleAppTooOld;
 
-  /// What was asked is not there yet: the agents of this phone or of another machine are starting
+  /// What was asked is not there yet: the agents of this phone, or another machine, are starting. Do not name what starts: the text is used for both
   ///
   /// In en, this message translates to:
   /// **'Still starting. This takes a moment.'**
@@ -18268,7 +18268,7 @@ abstract class Words {
   /// **'{minutes} min {seconds} s'**
   String whenMinutesSeconds(int minutes, int seconds);
 
-  /// Short, with a sign for hours
+  /// A length of time, such as “3 h”. Short, with a sign for hours. If your language has none, write a plural
   ///
   /// In en, this message translates to:
   /// **'{count} h'**

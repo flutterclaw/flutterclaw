@@ -2748,7 +2748,7 @@ class WordsEs extends Words {
   String get channelsAttention => 'Requiere atención';
 
   @override
-  String get channelsOff => 'Desactivada';
+  String get channelsOff => 'Desactivado';
 
   @override
   String get channelsNotTelegramToken =>

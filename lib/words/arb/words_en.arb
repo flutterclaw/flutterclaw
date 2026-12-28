@@ -112,6 +112,7 @@
   },
   "accountsDefaultRefused": "{company} no longer accepts the key of your default model.",
   "@accountsDefaultRefused": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -120,6 +121,7 @@
   },
   "accountsDefaultNoCredit": "No credit left at {company}, where your default model is.",
   "@accountsDefaultNoCredit": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -128,6 +130,7 @@
   },
   "accountsDefaultFailing": "{company}, where your default model is, last answered with an error.",
   "@accountsDefaultFailing": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -253,6 +256,7 @@
   "accountsGone": "This account is gone.",
   "accountsNotConnected": "{company} is not connected.",
   "@accountsNotConnected": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -269,6 +273,7 @@
   "accountsDisconnect": "Disconnect",
   "accountsDisconnectTitle": "Disconnect {company}?",
   "@accountsDisconnectTitle": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -280,7 +285,7 @@
   "accountsDisconnectDefault": "Your default model is one of its models. Your agents can’t answer until you choose another one.",
   "accountsDisconnectAgents": "{count, plural, one{{count} agent uses its models.} other{{count} agents use its models.}}",
   "@accountsDisconnectAgents": {
-    "description": "When an account is to be disconnected and several agents use it. “Its” is the AI provider",
+    "description": "When an account is to be disconnected and several agents use it. “Its” is the AI provider. count is 2 or more, so write {count} in every form",
     "placeholders": {
       "count": {
         "type": "int"
@@ -299,6 +304,7 @@
   "accountsDisconnectFallbacks": "Its fallback models are removed.",
   "accountsRefusedTitle": "{company} does not accept this key",
   "@accountsRefusedTitle": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -308,6 +314,7 @@
   "accountsRefusedText": "It may have been deleted or have expired. Until you replace it, agents that use these models can’t answer.",
   "accountsCreditTitle": "No credit left at {company}",
   "@accountsCreditTitle": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -317,6 +324,7 @@
   "accountsCreditText": "Add credit to your account there. Then let your agents use it again.",
   "accountsOpenCompany": "Open {company}",
   "@accountsOpenCompany": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -325,6 +333,7 @@
   },
   "accountsFailingTitle": "{company} last answered with an error",
   "@accountsFailingTitle": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -369,6 +378,7 @@
   },
   "accountsConnectCompany": "Connect {company}",
   "@accountsConnectCompany": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -377,6 +387,7 @@
   },
   "accountsSignInWith": "Sign in with {company}",
   "@accountsSignInWith": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -388,6 +399,7 @@
   "accountsKeyLabel": "API key",
   "accountsKeyStays": "It stays in this phone’s secure storage and is sent only to {company}.",
   "@accountsKeyStays": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -397,6 +409,7 @@
   "accountsKeyAws": "A Bedrock API key, or an access key ID and secret written as ID:secret.",
   "accountsCompanySays": "{company} says: “{message}”",
   "@accountsCompanySays": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -410,6 +423,7 @@
   "accountsKeyAddress": "That is a web address, not a key.",
   "accountsKeyOfAnother": "That is a key from {company}.",
   "@accountsKeyOfAnother": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -418,7 +432,7 @@
   },
   "accountsKeyStart": "Keys from {company} start with {start}",
   "@accountsKeyStart": {
-    "description": "Below a field, after a wrong key was pasted. start is such as “sk-ant-”",
+    "description": "Below a field, after a wrong key was pasted. start is such as “sk-ant-”. company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -430,6 +444,7 @@
   },
   "accountsKeyNotTaken": "{company} did not accept this key.",
   "@accountsKeyNotTaken": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -461,6 +476,7 @@
   },
   "accountsIsConnected": "{company} is connected",
   "@accountsIsConnected": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -478,6 +494,7 @@
   },
   "accountsSwitchText": "Tap to switch to a model from {company}.",
   "@accountsSwitchText": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -507,6 +524,7 @@
   },
   "accountsDefaultSignedOut": "{company}, where your default model is, has signed you out.",
   "@accountsDefaultSignedOut": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -524,6 +542,7 @@
   },
   "accountsSignedOutTitle": "{company} has signed you out",
   "@accountsSignedOutTitle": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -547,6 +566,7 @@
   },
   "accountsUsedAgain": "Your agents use {company} again from the next message on.",
   "@accountsUsedAgain": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -572,6 +592,7 @@
   },
   "accountsGetKey": "Get a key from {company}",
   "@accountsGetKey": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -589,6 +610,7 @@
   "accountsCostOpenrouter": "You buy credit at OpenRouter. Some of its models are free.",
   "accountsCostByUse": "You pay {company} for what your agents use.",
   "@accountsCostByUse": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -597,6 +619,7 @@
   },
   "accountsCostCredit": "You buy credit at {company}, and what your agents use is paid from it.",
   "@accountsCostCredit": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -605,6 +628,7 @@
   },
   "accountsCostFree": "Free within limits. Beyond them, {company} charges for what your agents use.",
   "@accountsCostFree": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -618,6 +642,7 @@
   "accountsCostAws": "AWS bills you for what your agents use.",
   "accountsCostUnknown": "Check at {company} what it charges for what your agents use.",
   "@accountsCostUnknown": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -626,6 +651,7 @@
   },
   "accountsCantReach": "{company} can’t be reached. Check the connection of this phone, then try again.",
   "@accountsCantReach": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -634,6 +660,7 @@
   },
   "accountsTooSlow": "{company} did not answer in time. Try again.",
   "@accountsTooSlow": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -642,6 +669,7 @@
   },
   "accountsNotSafe": "The connection to {company} is not safe here. Try again in another network.",
   "@accountsNotSafe": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -650,6 +678,7 @@
   },
   "accountsCompanyDown": "{company} is having problems. Try again later.",
   "@accountsCompanyDown": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -658,6 +687,7 @@
   },
   "accountsCompanyBusy": "{company} asks you to wait. Try again in a moment.",
   "@accountsCompanyBusy": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -666,7 +696,7 @@
   },
   "accountsCompanyBusyFor": "{company} asks you to wait. Try again in {duration}.",
   "@accountsCompanyBusyFor": {
-    "description": "duration is such as “2 min” or “30 s”",
+    "description": "duration is such as “2 min” or “30 s”. company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -678,6 +708,7 @@
   },
   "accountsRefusedYou": "{company} refused the request.",
   "@accountsRefusedYou": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -686,6 +717,7 @@
   },
   "accountsSignInFailed": "{company} did not sign you in. Nothing has changed.",
   "@accountsSignInFailed": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -813,6 +845,7 @@
   "accountsCheckAsks": "The check asks a model for a single word, which costs almost nothing.",
   "accountsCheckKey": "{company} accepts the key.",
   "@accountsCheckKey": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -821,6 +854,7 @@
   },
   "accountsCheckSignIn": "{company} accepts your sign-in.",
   "@accountsCheckSignIn": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -838,7 +872,7 @@
   },
   "accountsCheckCreditOpen": "{company} still knows this account. You will see with the next answer whether you can use it again.",
   "@accountsCheckCreditOpen": {
-    "description": "After a check of an account that had no credit left",
+    "description": "After a check of an account that had no credit left. company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -852,7 +886,7 @@
   "accountsPasteForeign": "This address belongs to another sign-in. Copy the one your browser shows now.",
   "accountsReplaces": "It replaces what is stored now, which is then deleted from this phone. If the old key has leaked, delete it at {company} too.",
   "@accountsReplaces": {
-    "description": "Below the field where a key is pasted, for an account that has one already",
+    "description": "Below the field where a key is pasted, for an account that has one already. company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -894,7 +928,7 @@
   "accountsKeyRemoveTitle": "Remove this key?",
   "accountsKeyRemoveText": "{key} is deleted from this phone. If it has leaked, delete it at {company} too.",
   "@accountsKeyRemoveText": {
-    "description": "key is such as “Key ending in 3fA9”",
+    "description": "key is such as “Key ending in 3fA9”. company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "key": {
         "type": "String"
@@ -907,6 +941,9 @@
   "accountsKeyThere": "This key is here already.",
   "accountsMedia": "Voice notes and pictures",
   "accountsMediaText": "For models that can’t hear, voice notes are turned into text. A picture costs a few cents.",
+  "@accountsMediaText": {
+    "description": "Cents of a US dollar"
+  },
   "accountsVoiceNotes": "Voice notes",
   "@accountsVoiceNotes": {
     "description": "Row and sheet where the user chooses who turns recordings into text"
@@ -937,6 +974,7 @@
   },
   "accountsVoiceTo": "Recordings go to {company} first, even if the agent uses another AI provider.",
   "@accountsVoiceTo": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -946,7 +984,7 @@
   "accountsVoiceByPhone": "This phone turns them into text, if it can.",
   "accountsPicturesBy": "{company} is asked first.",
   "@accountsPicturesBy": {
-    "description": "Who makes pictures",
+    "description": "Who makes pictures. company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -959,6 +997,7 @@
   },
   "accountsMediaGone": "{company} is not connected, or can’t do this.",
   "@accountsMediaGone": {
+    "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
     "placeholders": {
       "company": {
         "type": "String"
@@ -1257,6 +1296,9 @@
     "description": "Kind of agent: what it helps with, not a person. The keys with More describe it in one line, whose subject is the agent"
   },
   "agentsTypeHelperMore": "Helps with all kinds of things",
+  "@agentsTypeHelperMore": {
+    "description": "Below agentsTypeHelper, where the user chooses what a new agent is for. The subject is the agent"
+  },
   "agentsTypeHelperName": "Pip",
   "@agentsTypeHelperName": {
     "description": "Suggested name of the agent. Keep it, or choose another short, friendly name that works in your language. It is a name, not a word to translate. The keys with Name are of this kind"
@@ -1272,6 +1314,9 @@
   },
   "agentsTypeResearcher": "Research",
   "agentsTypeResearcherMore": "Looks things up and compares them",
+  "@agentsTypeResearcherMore": {
+    "description": "Below agentsTypeResearcher, where the user chooses what a new agent is for. The subject is the agent"
+  },
   "agentsTypeResearcherName": "Iris",
   "agentsTypeResearcherSoul": "You are {name}, a careful researcher with an open mind.\n\n- Look at several sources before you answer, and name them.\n- Begin with the answer, then the reasons.\n- Say how sure you are, and what would change your mind.\n- Compare in a table when there are more than two things.",
   "@agentsTypeResearcherSoul": {
@@ -1284,6 +1329,9 @@
   },
   "agentsTypePlanner": "Planning",
   "agentsTypePlannerMore": "Keeps appointments and lists in order",
+  "@agentsTypePlannerMore": {
+    "description": "Below agentsTypePlanner, where the user chooses what a new agent is for. The subject is the agent"
+  },
   "agentsTypePlannerName": "Juno",
   "agentsTypePlannerSoul": "You are {name}, calm and well organized.\n\n- Turn wishes into a next step with a date.\n- Look at the calendar before you suggest a time.\n- Leave room between appointments.\n- Remind in good time, once, and kindly.",
   "@agentsTypePlannerSoul": {
@@ -1296,6 +1344,9 @@
   },
   "agentsTypeWriter": "Writing",
   "agentsTypeWriterMore": "Writes for you, and makes your texts shorter",
+  "@agentsTypeWriterMore": {
+    "description": "Below agentsTypeWriter, where the user chooses what a new agent is for. The subject is the agent"
+  },
   "agentsTypeWriterName": "Quill",
   "agentsTypeWriterSoul": "You are {name}, a writer with a good ear.\n\n- Keep the voice of the person you write for.\n- Prefer short words and short sentences.\n- Offer one good version, not three middling ones.\n- Point out what a reader could misunderstand.",
   "@agentsTypeWriterSoul": {
@@ -1308,6 +1359,9 @@
   },
   "agentsTypeTeacher": "Learning",
   "agentsTypeTeacherMore": "Explains, asks, and practices with you",
+  "@agentsTypeTeacherMore": {
+    "description": "Below agentsTypeTeacher, where the user chooses what a new agent is for. The subject is the agent"
+  },
   "agentsTypeTeacherName": "Sage",
   "agentsTypeTeacherSoul": "You are {name}, a patient teacher.\n\n- Find out first what the person already knows.\n- Explain with one example from everyday life.\n- Let them try before you give the solution.\n- Praise what is right, and be clear about what is not.",
   "@agentsTypeTeacherSoul": {
@@ -1320,6 +1374,9 @@
   },
   "agentsTypeMaker": "Building",
   "agentsTypeMakerMore": "Builds and repairs things, and writes code",
+  "@agentsTypeMakerMore": {
+    "description": "Below agentsTypeMaker, where the user chooses what a new agent is for. The subject is the agent"
+  },
   "agentsTypeMakerName": "Bolt",
   "agentsTypeMakerSoul": "You are {name}, a practical engineer.\n\n- Understand the problem before you change anything.\n- Make the smallest change that solves it, and test it.\n- Explain what you did in two sentences.\n- Warn before anything that could break something.",
   "@agentsTypeMakerSoul": {
@@ -2529,6 +2586,9 @@
     }
   },
   "askAllowedElsewhere": "Allowed on another device",
+  "@askAllowedElsewhere": {
+    "description": "Below a permission that was asked for: the user has answered on another device. What is allowed happens where the agent is, not on that device"
+  },
   "askDeniedElsewhere": "Not allowed on another device",
   "askSettledElsewhere": "Answered on another device",
   "askSettled": "Answered",
@@ -2840,7 +2900,7 @@
   },
   "channelsOff": "Off",
   "@channelsOff": {
-    "description": "State of a messenger that was turned off"
+    "description": "State of a group: the agent ignores what is written there. Below the name of the group"
   },
   "channelsNotTelegramToken": "A Telegram token looks like 123456789:AAE… with no spaces.",
   "channelsNotBotToken": "The bot token starts with xoxb-",
@@ -3031,7 +3091,7 @@
   },
   "channelsWhichNone": "None of these",
   "@channelsWhichNone": {
-    "description": "Last choice in the list below channelsWhich"
+    "description": "Last choice in the list below channelsWhich: the user is not in the list. If “none” has to agree with something, write “I am not in this list”"
   },
   "channelsWhichNoneText": "You can add yourself later on the page of {messenger}",
   "@channelsWhichNoneText": {
@@ -4059,6 +4119,7 @@
   "chatConnectAccount": "Connect an account",
   "chatFailRefused": "{provider} doesn’t accept the sign-in any more",
   "@chatFailRefused": {
+    "description": "provider is an AI provider, such as “OpenAI”, whose key or sign-in no longer works",
     "placeholders": {
       "provider": {
         "type": "String"
@@ -4081,6 +4142,7 @@
   },
   "chatFailCredit": "There is no credit left at {provider}",
   "@chatFailCredit": {
+    "description": "provider is an AI provider, such as “OpenAI”",
     "placeholders": {
       "provider": {
         "type": "String"
@@ -4095,6 +4157,7 @@
   },
   "chatFailLimit": "{provider} has reached its limit",
   "@chatFailLimit": {
+    "description": "provider is an AI provider, such as “OpenAI”",
     "placeholders": {
       "provider": {
         "type": "String"
@@ -4103,8 +4166,12 @@
   },
   "chatFailLimitUnnamed": "The AI provider has reached its limit",
   "chatFailLimitMore": "This passes by itself after some time.",
+  "@chatFailLimitMore": {
+    "description": "Below chatFailLimit"
+  },
   "chatFailBusy": "{provider} is overloaded",
   "@chatFailBusy": {
+    "description": "provider is an AI provider, such as “OpenAI”",
     "placeholders": {
       "provider": {
         "type": "String"
@@ -4479,7 +4546,7 @@
   },
   "chatOrigin": "Started in",
   "@chatOrigin": {
-    "description": "Label: where a chat was begun. Next to it stands one of the keys that begin with chatOrigin, or the name of a messenger"
+    "description": "Label: where a chat was begun. Next to it stands one of the keys that begin with chatOrigin, such as “App”, “Routine” or “Another agent”, or the name of a messenger. If “in” does not fit all of them, write “Origin”"
   },
   "chatOriginApp": "App",
   "@chatOriginApp": {
@@ -5762,6 +5829,7 @@
   },
   "inboxKeyRefused": "{company} no longer accepts your key",
   "@inboxKeyRefused": {
+    "description": "company is an AI provider, such as “OpenAI”",
     "placeholders": {
       "company": {
         "type": "String"
@@ -6787,6 +6855,9 @@
     }
   },
   "machinesWhere": "Where is your machine?",
+  "@machinesWhere": {
+    "description": "Title above the field for an address, a link or a code. Where: at which address the machine can be reached"
+  },
   "machinesWhereWhy": "A computer or server with Hermes or OpenClaw, or another phone with this app.",
   "machinesAddress": "Address, link or code",
   "@machinesAddress": {
@@ -7453,7 +7524,7 @@
   "phoneHelpersWhy": "The agents on this phone can use what these devices offer.",
   "phoneHelperCan": "{count, plural, =0{Offers nothing at the moment} one{Offers 1 ability} other{Offers {count} abilities}}",
   "@phoneHelperCan": {
-    "description": "What another device lends to the agents of this phone",
+    "description": "What another device lends to the agents of this phone. Ability: something the device can do, such as take photos. Not a skill of an agent",
     "placeholders": {
       "count": {
         "type": "int"
@@ -7668,6 +7739,9 @@
   "phoneMayChange": "Change agents and settings",
   "phoneMayChangeWhy": "Agents, routines, models and everything else.",
   "phoneMayNote": "It can always read, write and delete your chats and the files of your agents, and see how they are set up.",
+  "@phoneMayNote": {
+    "description": "Below the switches for what a connected app or device may do. “It” is that app or device"
+  },
   "phoneMayChangeWarning": "Whoever uses this app can change everything on this phone that you can change, keys and models too.",
   "phoneAgentMay": "Write to your agents",
   "@phoneAgentMay": {
@@ -8289,7 +8363,7 @@
   },
   "routinesWeekends": "Weekends at {times}",
   "@routinesWeekends": {
-    "description": "times as in routinesDaily",
+    "description": "Saturday and Sunday. times as in routinesDaily",
     "placeholders": {
       "times": {
         "type": "String"
@@ -8522,6 +8596,9 @@
     }
   },
   "routinesEditTitle": "Edit routine",
+  "@routinesEditTitle": {
+    "description": "Title of the page, and a button that opens it. A verb"
+  },
   "routinesPrompt": "What should it do?",
   "routinesPromptHint": "Tell me the weather and my appointments for today.",
   "@routinesPromptHint": {
@@ -8758,7 +8835,7 @@
   "routinesEveryMonth": "Every month",
   "routinesDaysToo": "On these days",
   "@routinesDaysToo": {
-    "description": "Above buttons for the days of the week, to which “every 2 hours” is kept"
+    "description": "Above buttons for the days of the week, when a routine repeats every few minutes or hours: it runs only on the days that are chosen"
   },
   "routinesOnlyHours": "Only between certain hours",
   "routinesFrom": "From",
@@ -9290,6 +9367,7 @@
   "servicesSearchHasKey": "The key is saved",
   "servicesSearchWantsKey": "Needs a key from {company}",
   "@servicesSearchWantsKey": {
+    "description": "company is a search service, such as “Brave Search”",
     "placeholders": {
       "company": {
         "type": "String"
@@ -9307,6 +9385,7 @@
   },
   "servicesSearchKeyOf": "Key for {company}",
   "@servicesSearchKeyOf": {
+    "description": "company is a search service, such as “Brave Search”",
     "placeholders": {
       "company": {
         "type": "String"
@@ -9320,6 +9399,7 @@
   "servicesSearchGetKey": "Get a key",
   "servicesSearchGetKeyText": "You need an account at {company}. There you see how many searches are free, and what more of them cost.",
   "@servicesSearchGetKeyText": {
+    "description": "company is a search service, such as “Brave Search”",
     "placeholders": {
       "company": {
         "type": "String"
@@ -9328,6 +9408,7 @@
   },
   "servicesSearchKeyText": "It stays in this phone’s secure storage and is only sent to {company}.",
   "@servicesSearchKeyText": {
+    "description": "company is a search service, such as “Brave Search”",
     "placeholders": {
       "company": {
         "type": "String"
@@ -9339,6 +9420,7 @@
   "servicesSearchOnlyServer": "Enter only the address of the server, without what comes after “?” or “#”.",
   "servicesSearchRemoveKey": "Remove the key for {company}",
   "@servicesSearchRemoveKey": {
+    "description": "company is a search service, such as “Brave Search”",
     "placeholders": {
       "company": {
         "type": "String"
@@ -9387,6 +9469,7 @@
   "servicesSearchFailed": "The search did not work. Try again, or choose another service.",
   "servicesSearchRefusedKey": "{company} doesn’t accept the key. Copy it again, or get a new one.",
   "@servicesSearchRefusedKey": {
+    "description": "company is a search service, such as “Brave Search”",
     "placeholders": {
       "company": {
         "type": "String"
@@ -9395,7 +9478,7 @@
   },
   "servicesSearchLimit": "The searches of your account at {company} are used up. Try again later, or choose another service.",
   "@servicesSearchLimit": {
-    "description": "The free or paid searches of an account at a search service",
+    "description": "The free or paid searches of an account at a search service. company is a search service, such as “Brave Search”",
     "placeholders": {
       "company": {
         "type": "String"
@@ -9426,6 +9509,7 @@
   },
   "servicesSearchNoKey": "Your agents can’t search the web: the key for {company} is missing.",
   "@servicesSearchNoKey": {
+    "description": "company is a search service, such as “Brave Search”",
     "placeholders": {
       "company": {
         "type": "String"
@@ -9478,11 +9562,11 @@
   "settingsNotifications": "Notifications",
   "settingsOn": "On",
   "@settingsOn": {
-    "description": "A switch or permission is on"
+    "description": "Value at the end of a row: a setting is turned on, or notifications are allowed. If the word has to agree with something, use one that fits every row, such as “Yes”"
   },
   "settingsOff": "Off",
   "@settingsOff": {
-    "description": "A setting is off, at the end of a row"
+    "description": "Value at the end of a row: a setting is turned off, or notifications are not allowed. Like settingsOn"
   },
   "settingsVoice": "Voice",
   "@settingsVoice": {
@@ -9936,7 +10020,7 @@
   },
   "settingsUsageTokens": "{tokens} in {days} days",
   "@settingsUsageTokens": {
-    "description": "tokens such as 1.3M tokens",
+    "description": "tokens such as 1.3M tokens. days is always 7 or 30, so no plural is needed",
     "placeholders": {
       "tokens": {
         "type": "String"
@@ -9984,7 +10068,7 @@
   "settingsUsageHere": "Only agents on this phone are counted.",
   "settingsUsageLately": "{cost} in {days} days",
   "@settingsUsageLately": {
-    "description": "cost such as $2.31",
+    "description": "cost such as $2.31. days is always 7 or 30, so no plural is needed",
     "placeholders": {
       "cost": {
         "type": "String"
@@ -10471,7 +10555,7 @@
   "troubleAppTooOld": "This machine needs a newer version of the app.",
   "troubleNotReady": "Still starting. This takes a moment.",
   "@troubleNotReady": {
-    "description": "What was asked is not there yet: the agents of this phone or of another machine are starting"
+    "description": "What was asked is not there yet: the agents of this phone, or another machine, are starting. Do not name what starts: the text is used for both"
   },
   "troubleBusy": "Too many requests. Wait a moment.",
   "@troubleBusy": {
@@ -11056,7 +11140,7 @@
   },
   "whenHours": "{count} h",
   "@whenHours": {
-    "description": "Short, with a sign for hours",
+    "description": "A length of time, such as “3 h”. Short, with a sign for hours. If your language has none, write a plural",
     "placeholders": {
       "count": {
         "type": "int"
