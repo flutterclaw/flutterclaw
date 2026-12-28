@@ -12,6 +12,7 @@ import '../../foundation/motion.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/text_width.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/type.dart';
 import '../../material/motion.dart';
 import '../quiet.dart';
 import 'suggestions.dart';
@@ -62,17 +63,17 @@ class FcChatEmpty extends StatelessWidget {
     final covered = MediaQuery.paddingOf(context);
     final margins =
         covered + EdgeInsets.symmetric(horizontal: FcWidth.of(context).margin);
+    // The one large gesture of the app. It is large already, so that it need not
+    // grow as far as the rest.
+    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.5);
+    final FcType(:title, :hero) = fc.isApple
+        ? FcType.apple(scale: scaler.scale(10) / 10)
+        : fc.type;
     return LayoutBuilder(
       builder: (context, constraints) {
         final height = constraints.maxHeight - covered.vertical;
         final room = ((height - _low) / (_high - _low)).clamp(0.0, 1.0);
         double fit(double least, double most) => least + (most - least) * room;
-        // The one large gesture of the app. It is large already, so that it need
-        // not grow as far as the rest.
-        final scaler = MediaQuery.textScalerOf(context)
-            .clamp(maxScaleFactor: 1.5);
-        final title = fc.type.title;
-        final hero = fc.type.hero;
         final line = math.min(
           _widest,
           constraints.maxWidth - margins.horizontal,

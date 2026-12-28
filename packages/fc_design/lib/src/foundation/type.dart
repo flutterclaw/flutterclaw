@@ -60,23 +60,25 @@ final class FcType {
   });
 
   /// Apple's text styles, for text that the user's setting makes [scale] times as
-  /// large.
+  /// large. They are wrong for a text with another scale.
   ///
   /// The system font changes with its size: from 17 to 28 points its letters
   /// move together and get finer. UIKit does that by itself, Flutter does not, so
   /// it is part of the style, see [_AppleFace].
   factory FcType.apple({double scale = 1}) {
+    // The system lets a title grow only to [most] points: a word of one that is
+    // three times as large is wider than the phone.
     TextStyle role(
       double size,
       double line,
       FontWeight weight, {
-      double? most,
+      double most = double.infinity,
     }) {
-      final shown = size * scale;
-      final face = _AppleFace.of(most == null ? shown : math.min(shown, most));
+      final own = math.min(size, most / scale);
+      final face = _AppleFace.of(own * scale);
       return TextStyle(
         fontFamily: face.family,
-        fontSize: size,
+        fontSize: own,
         height: line / size,
         letterSpacing: face.spacing,
         fontWeight: weight,
@@ -87,10 +89,10 @@ final class FcType {
     const semibold = FontWeight.w600;
     const bold = FontWeight.w700;
     return FcType(
-      hero: role(34, 41, bold),
+      hero: role(34, 41, bold, most: 60),
       largeTitle: role(34, 41, bold, most: 60),
-      title: role(22, 28, bold),
-      heading: role(20, 25, semibold),
+      title: role(22, 28, bold, most: 56),
+      heading: role(20, 25, semibold, most: 55),
       headline: role(17, 22, semibold),
       body: role(17, 22, regular),
       reading: role(17, 25, regular),

@@ -30,7 +30,23 @@ void main() {
         FcType.apple(scale: 3).largeTitle.letterSpacing,
         FcType.apple(scale: 60 / 34).largeTitle.letterSpacing,
       );
-      expect(FcType.apple(scale: 5).title.letterSpacing, 0);
+      expect(FcType.apple(scale: 5).body.letterSpacing, 0);
+    });
+
+    test('lets titles grow as far as iOS does', () {
+      double shown(double scale, TextStyle Function(FcType type) role) =>
+          role(FcType.apple(scale: scale)).fontSize! * scale;
+      for (final (role, usual, most) in [
+        ((FcType type) => type.hero, 34, 60),
+        ((FcType type) => type.largeTitle, 34, 60),
+        ((FcType type) => type.title, 22, 56),
+        ((FcType type) => type.heading, 20, 55),
+      ]) {
+        expect(shown(1, role), usual);
+        expect(shown(1.5, role), closeTo(usual * 1.5, 0.01));
+        expect(shown(3.1, role), closeTo(most, 0.01));
+      }
+      expect(shown(3.1, (type) => type.body), closeTo(17 * 3.1, 0.01));
     });
 
     test('is slanted once', () {

@@ -254,10 +254,6 @@ class AppleLargeTitle extends StatelessWidget {
                             ],
                           ),
                           style: fc.type.largeTitle,
-                          // As far as iOS lets this style grow. Beyond that a
-                          // single word is wider than the phone.
-                          textScaler: MediaQuery.textScalerOf(context)
-                              .clamp(maxScaleFactor: 60 / 34),
                         ),
                         if (subtitle != null)
                           Text.rich(

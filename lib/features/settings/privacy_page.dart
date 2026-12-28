@@ -85,13 +85,9 @@ class _PrivacyPageState extends ConsumerState<PrivacyPage> with Acting {
             ),
             child: Semantics(
               header: true,
-              // Already large. Larger than this, its words break apart.
-              child: MediaQuery.withClampedTextScaling(
-                maxScaleFactor: 2,
-                child: Text(
-                  words.settingsPrivacyHeadline,
-                  style: context.type.title,
-                ),
+              child: Text(
+                words.settingsPrivacyHeadline,
+                style: context.type.title,
               ),
             ),
           ),
