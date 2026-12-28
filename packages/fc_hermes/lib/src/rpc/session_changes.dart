@@ -121,11 +121,20 @@ final class SessionChanges {
     isDestructive: true,
   );
 
-  /// Removes the user message in row [rowId] and everything after it.
-  Future<HermesMutation> rewind(String sessionId, {required int rowId}) =>
-      _change(sessionId, 'rewind', {
-        'target_message_id': rowId,
-      }, isDestructive: true);
+  /// Removes the user message in row [rowId] and everything after it. That is
+  /// refused when the session is newer than [basedOn], which says what the user
+  /// has seen: the connection can know a version whose messages nobody shows yet.
+  Future<HermesMutation> rewind(
+    String sessionId, {
+    required int rowId,
+    SessionPosition? basedOn,
+  }) => _change(
+    sessionId,
+    'rewind',
+    {'target_message_id': rowId},
+    isDestructive: true,
+    basedOn: basedOn,
+  );
 
   /// Empties the session but keeps it.
   Future<HermesMutation> reset(String sessionId) =>
@@ -148,6 +157,7 @@ final class SessionChanges {
     String? profile,
     Duration? timeout,
     bool isDestructive = false,
+    SessionPosition? basedOn,
   }) async {
     if (!_connection.isCanonical) {
       if (legacy == null) throw HermesUnsupported(operation);
@@ -169,8 +179,8 @@ final class SessionChanges {
     }
     // The same id for the repetition: the server must see one change.
     final requestId = newUuid();
-    int? revision;
-    int? generation;
+    var revision = basedOn?.revision;
+    var generation = basedOn?.generation;
     var sentGeneration = 0;
     for (var attempt = 0; ; attempt++) {
       try {

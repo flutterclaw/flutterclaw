@@ -78,6 +78,8 @@ final class RewriteActions {
     if (!_line.connection.isCanonical) throw const HermesUnsupported('rewind');
     if (!_chat.isCurrent) throw const Trouble(TroubleKind.notReady);
     await _makeIdle(seen: seen);
+    // Only what the rows below show is known to the user.
+    var known = _line.connection.positionOf(_id);
     // The end of the last turn may not have been read yet, and every message
     // needs the number of its row.
     await _chat.readAgain();
@@ -89,8 +91,9 @@ final class RewriteActions {
     }
     final last = _chat.book.stretches.lastRow;
     await _chat.onNewest(
-      () => _gateway.sessions.changes.rewind(_id, rowId: row),
+      () => _gateway.sessions.changes.rewind(_id, rowId: row, basedOn: known),
       isStill: () async {
+        known = _line.connection.positionOf(_id);
         await _chat.readAgain();
         // Nobody has seen yet what would be lost with something new.
         return _chat.book.stretches.lastRow == last;

@@ -96,12 +96,7 @@ TimelineBook bookOf(Tape tape, {KeyBook? keys}) =>
 
 /// Somebody who looks at a chat while the network and the app come and go.
 final class Reader {
-  Reader(
-    this.tape,
-    this.random, {
-    this.readsAll = false,
-    this.isSlow = false,
-  });
+  Reader(this.tape, this.random, {this.readsAll = false, this.isSlow = false});
 
   final Tape tape;
   final Random random;

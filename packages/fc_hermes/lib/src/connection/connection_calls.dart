@@ -222,6 +222,17 @@ extension HermesCalls on HermesConnection {
   Future<void> eventsArrived(String sessionId) async =>
       await _sessions[sessionId]?.whenReleased();
 
+  /// The version of the session [sessionId] that is known now, if it is open.
+  /// Everything it has is in what is read from the server after this.
+  SessionPosition? positionOf(String sessionId) =>
+      switch (_sessions[sessionId]) {
+        null => null,
+        final session => SessionPosition._(
+          session.revision,
+          session.generation,
+        ),
+      };
+
   /// Tells the connection what a change returned, before its event arrives, so
   /// that the next change is based on it.
   void noteMutation(HermesMutation mutation) =>

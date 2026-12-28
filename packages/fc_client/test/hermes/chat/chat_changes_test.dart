@@ -355,6 +355,35 @@ void main() {
       },
     );
 
+    test('fails when something was said while the rows were read', () async {
+      server.methods['session.mutate'] = (params) {
+        if (params.integer('expected_revision') != server.revision) {
+          throw refusal('revision_conflict', {'revision': server.revision});
+        }
+        server.rows.clear();
+        return changed(params);
+      };
+      final arrival = Completer<void>();
+      server.slowness = arrival.future;
+      final pages = server.pagesRead;
+      final failure = expectLater(
+        chat.edit(viewer.items.first.id, const ChatMessage(text: 'Hey')),
+        throwsA(
+          isA<Trouble>().having((it) => it.kind, 'kind', TroubleKind.changed),
+        ),
+      );
+      await until(() => server.pagesRead > pages);
+      server
+        ..store('user', 'From somewhere else')
+        ..store('assistant', 'Seen')
+        ..tell('session.info', {'running': false, 'revision': server.revision})
+        ..slowness = null;
+      arrival.complete();
+      await failure;
+      expect(server.rows, hasLength(4));
+      expect(server.paramsOf('prompt.submit'), isEmpty);
+    });
+
     test('does not lose what the user said until the agent stopped', () async {
       chat.send(const ChatMessage(text: 'Go'));
       await until(() => server.isRunning);
