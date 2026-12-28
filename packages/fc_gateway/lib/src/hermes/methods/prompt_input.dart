@@ -54,7 +54,7 @@ Future<PromptSubmission> readPrompt(
   if (interrupted != null && (interrupted.isEmpty || call.flag('queued'))) {
     throw invalidParams();
   }
-  final said = await _withoutFiles(call.runtime.media, call.text('text'));
+  final said = await withoutFiles(call.runtime.media, call.text('text'));
   final forModel = call.optText('api_text');
   if (forModel != null && forModel.length > _maxApiText) throw invalidParams();
   final wasReworded = forModel != null && forModel.isNotEmpty;
@@ -64,11 +64,7 @@ Future<PromptSubmission> readPrompt(
     submissionId: submissionId,
     text: wasReworded ? forModel : said.text,
     displayText: wasReworded ? said.text : null,
-    attachments: [
-      ...files,
-      for (final file in said.files)
-        if (files.every((other) => other.id != file.id)) file,
-    ],
+    attachments: together(files, said.files),
     context: _context(call),
     model: override?.model,
     effort: override?.effort,
@@ -242,10 +238,17 @@ final RegExp _reference = RegExp(
   r'@(?:file|image):(?:`(/media/[^`]+)`|(/media/[^\s`]+))',
 );
 
+/// [files] and those of [more] that are not among them.
+List<Attachment> together(List<Attachment> files, List<Attachment> more) => [
+  ...files,
+  for (final file in more)
+    if (files.every((other) => other.id != file.id)) file,
+];
+
 /// Splits [text] into what was written and the uploaded files it mentions. A
 /// file within a sentence leaves its name behind. A mention of a file that is
 /// gone stays as it is.
-Future<({String text, List<Attachment> files})> _withoutFiles(
+Future<({String text, List<Attachment> files})> withoutFiles(
   MediaService media,
   String text,
 ) async {

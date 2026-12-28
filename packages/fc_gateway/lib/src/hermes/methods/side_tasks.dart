@@ -37,7 +37,7 @@ void addSideTaskMethods(MethodTable table) {
 /// A task in a chat of its own, which stays in the list: there the user sees
 /// what was done and answers what the agent asks.
 Future<JsonMap> _background(HermesCall call) async {
-  final (session, text) = _asked(call);
+  final (session, text, files) = await _asked(call);
   return _start(
     call,
     NewSession(
@@ -50,7 +50,7 @@ Future<JsonMap> _background(HermesCall call) async {
       workspace: session.workspace,
       projectId: session.projectId,
     ),
-    (id, submissionId, files) => PromptSubmission(
+    (id, submissionId) => PromptSubmission(
       sessionId: id,
       submissionId: submissionId,
       text: text,
@@ -66,7 +66,7 @@ Future<JsonMap> _background(HermesCall call) async {
 /// A question about the conversation, answered from what was said so far. It
 /// leaves no trace, and the agent has no tools for it, so it changes nothing.
 Future<JsonMap> _aside(HermesCall call) async {
-  final (session, text) = _asked(call);
+  final (session, text, files) = await _asked(call);
   final said = _saidIn(call.runtime, session.id);
   return _start(
     call,
@@ -80,7 +80,7 @@ Future<JsonMap> _aside(HermesCall call) async {
       isHidden: true,
       toolsets: const [],
     ),
-    (id, submissionId, files) => PromptSubmission(
+    (id, submissionId) => PromptSubmission(
       sessionId: id,
       submissionId: submissionId,
       text: text,
@@ -102,11 +102,18 @@ const String _asideRules =
     'briefly, and do not go on with the work of the conversation. You have no '
     'tools for this. If the conversation does not say it, tell the user so.';
 
-(SessionRecord, String) _asked(HermesCall call) {
+/// The conversation, and what is asked beside it with which files.
+Future<(SessionRecord, String, List<Attachment>)> _asked(
+  HermesCall call,
+) async {
   final session = call.attachedSession();
-  final text = call.text('text').trim();
-  if (text.isEmpty) throw invalidParams(field: 'text');
-  return (session, text);
+  final asked = call.text('text').trim();
+  if (asked.isEmpty) throw invalidParams(field: 'text');
+  final named = call.has('attachments')
+      ? await namedFiles(call)
+      : const <Attachment>[];
+  final (:text, :files) = await withoutFiles(call.runtime.media, asked);
+  return (session, text, together(named, files));
 }
 
 String _title(String text) {
@@ -117,7 +124,6 @@ String _title(String text) {
 typedef _Prompt = PromptSubmission Function(
   String sessionId,
   String submissionId,
-  List<Attachment> files,
 );
 
 Future<JsonMap> _start(
@@ -128,16 +134,13 @@ Future<JsonMap> _start(
   bool isKept = true,
 }) async {
   final runtime = call.runtime;
-  final files = call.has('attachments')
-      ? await namedFiles(call)
-      : const <Attachment>[];
   final session = await runtime.sessions.create(wanted, by: call.principal);
   final task = isKept ? session.id : 'btw_${randomHex(3)}';
   final turn = ApiTurn(runtime, session.id);
   try {
     turn.attach(
       await runtime.prompts.submit(
-        prompt(session.id, task, files),
+        prompt(session.id, task),
         by: call.principal,
       ),
     );

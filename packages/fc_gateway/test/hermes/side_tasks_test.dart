@@ -1,8 +1,14 @@
+import 'dart:convert';
+
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:test/test.dart';
 
 import '../support/hermes_lab.dart';
+
+const _pixel =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/'
+    'PchI7wAAAABJRU5ErkJggg==';
 
 /// `/background` and `/btw`: work beside a conversation.
 void main() {
@@ -60,6 +66,39 @@ void main() {
     await pumpEventQueue();
     expect(chats().map((chat) => chat.id), [id]);
     expect(lab.phone.transcript(id), hasLength(2));
+  });
+
+  test('files go along, also those that only the text names', () async {
+    final note = await client.call('file.attach', {
+      'session_id': id,
+      'name': 'notes.txt',
+      'data_url':
+          'data:text/plain;base64,${base64Encode(utf8.encode('Buy milk'))}',
+    });
+    final picture = await client.call('image.attach_bytes', {
+      'session_id': id,
+      'content_base64': _pixel,
+      'filename': 'dot.png',
+    });
+    for (final (method, event) in [
+      ('prompt.btw', 'btw.complete'),
+      ('prompt.background', 'background.complete'),
+    ]) {
+      lab.model.says('Milk.');
+      await client.call(method, {
+        'session_id': id,
+        'text': '${note['ref_text']}\n\nWhat do I need?',
+        'attachments': [
+          {'path': picture['path'], 'mime': 'image/png'},
+        ],
+      });
+      final end = await client.event(event);
+      expect(end.payload['text'], 'Milk.');
+      final asked = lab.model.requests.last.messages.last;
+      expect(asked.text, isNot(contains('/media/')));
+      expect(asked.text, contains('Buy milk'));
+      expect(asked.parts.whereType<MediaPart>(), hasLength(1));
+    }
   });
 
   test('what goes wrong is said', () async {
