@@ -47,6 +47,8 @@ Future<void> _shoot(
   expect(tester.takeException(), isNull);
   if (isStill) {
     await tester.pump(const Duration(seconds: 3));
+    // A text that scrolls and has a new size tells the screen reader so in one more frame.
+    await tester.pump();
     expect(tester.binding.hasScheduledFrame, isFalse, reason: name);
   }
   await tester.shoot('talk/$name ${_nameOf(look)}');
