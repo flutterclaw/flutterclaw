@@ -7903,7 +7903,7 @@ class WordsEs extends Words {
 
   @override
   String get phoneLinuxFilesStay =>
-      'Los archivos de tus agentes no están incluidos.';
+      'Los archivos de las páginas de tus agentes no están incluidos.';
 
   @override
   String get phoneLinuxNotHere => 'No disponible en iPhone ni iPad';

@@ -12679,7 +12679,7 @@ abstract class Words {
   /// No description provided for @phoneLinuxFilesStay.
   ///
   /// In en, this message translates to:
-  /// **'The files of your agents are not part of it.'**
+  /// **'The files on the pages of your agents are not part of it.'**
   String get phoneLinuxFilesStay;
 
   /// No description provided for @phoneLinuxNotHere.

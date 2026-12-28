@@ -670,7 +670,7 @@
   "@phoneLinuxRemoveWhy": {
     "description": "What agents keep only in Linux are the home folders of the system there. The files on their pages are those under agentsFiles"
   },
-  "phoneLinuxFilesStay": "The files of your agents are not part of it.",
+  "phoneLinuxFilesStay": "The files on the pages of your agents are not part of it.",
   "phoneLinuxNotHere": "Not on iPhone and iPad",
   "phoneLinuxNotHereWhy": "iOS does not let apps run other programs. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.",
   "phoneLinuxCannot": "Not on this phone",
