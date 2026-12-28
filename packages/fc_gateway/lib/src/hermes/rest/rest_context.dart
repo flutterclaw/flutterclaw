@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
@@ -11,6 +12,7 @@ import '../../context.dart';
 import '../../server/request.dart';
 import '../../server/route_table.dart';
 import '../encode/names.dart';
+import '../wire/path_veil.dart';
 import 'rest_error.dart';
 
 final Logger _log = Logger('fc.gateway.hermes');
@@ -32,7 +34,19 @@ final class RestContext {
     required this.public,
     required this.private,
     required this._callerOf,
+    this._isVeiled = false,
   });
+
+  /// The same for routes that tell what was said and done in chats, where the
+  /// tools leave absolute paths. The files of an agent are served under the
+  /// names a [PathVeil] puts in their place, on the socket as well.
+  RestContext get veiled => RestContext(
+    gateway,
+    public: public,
+    private: private,
+    callerOf: _callerOf,
+    isVeiled: true,
+  );
 
   final GatewayContext gateway;
 
@@ -42,6 +56,7 @@ final class RestContext {
   /// Routes that need a credential.
   final RouteTable private;
   final Caller Function(GatewayRequest request) _callerOf;
+  final bool _isVeiled;
 
   ClawRuntime get runtime => gateway.runtime;
 
@@ -68,7 +83,13 @@ final class RestContext {
   /// text of an exception leaves the phone.
   RestHandler guarded(RestHandler handler) => (request, args) async {
     try {
-      return await handler(request, args);
+      final reply = await handler(request, args);
+      if (!_isVeiled || reply.body.isEmpty) return reply;
+      return HttpReply(
+        reply.status,
+        headers: reply.headers,
+        body: utf8.encode(PathVeil(runtime)(utf8.decode(reply.body))),
+      );
     } on RestError catch (error) {
       return error.reply;
     } on RuntimeRefusal catch (refusal) {

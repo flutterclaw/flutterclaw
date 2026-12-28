@@ -41,7 +41,7 @@ void addHermesRestRoutes(
   addModelRoutes(rest);
   addCredentialRoutes(rest);
   addProfileRoutes(rest);
-  addCronRoutes(rest);
+  addCronRoutes(rest.veiled);
   addSkillRoutes(rest);
   addToolRoutes(rest);
   addMcpRoutes(rest);
@@ -51,6 +51,6 @@ void addHermesRestRoutes(
   addFsRoutes(rest);
   addFilesRoutes(rest);
   addChatUploadRoutes(rest);
-  addSessionListRoutes(rest);
-  addSessionRoutes(rest);
+  addSessionListRoutes(rest.veiled);
+  addSessionRoutes(rest.veiled);
 }

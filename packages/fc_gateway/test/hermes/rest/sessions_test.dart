@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
@@ -149,6 +151,38 @@ void main() {
     );
     expect(bad.status, 422);
   });
+
+  test(
+    'files are named as clients can read them, wherever a chat is told',
+    () async {
+      final root = rest.phone.runtime.agents.defaultAgent.workspace;
+      await File('$root/tea.png').create(recursive: true);
+      rest.phone.model.says('Here it is.\nMEDIA:$root/tea.png');
+      await rest.phone.ask('Paint $root/tea.png', sessionId: session.id);
+      for (final (path, query) in [
+        ('/api/sessions', <String, String>{}),
+        ('/api/sessions/${session.id}', <String, String>{}),
+        ('/api/sessions/${session.id}/messages', <String, String>{}),
+        ('/api/sessions/${session.id}/timeline', <String, String>{}),
+        ('/api/sessions/search', {'q': 'tea'}),
+        ('/api/profiles/sessions', <String, String>{}),
+        ('/api/profiles/sessions/sidebar', <String, String>{}),
+      ]) {
+        final text = Rest.text(await rest.send('GET', path, query: query));
+        expect(text, contains('tea'), reason: path);
+        expect(text, isNot(contains(rest.phone.home)), reason: path);
+      }
+      final page = await rest.get('/api/sessions/${session.id}/messages');
+      final last = (page['messages']! as List<Object?>).last! as JsonMap;
+      expect(last['content'], endsWith('MEDIA:/workspace/tea.png'));
+      final file = await rest.send(
+        'GET',
+        '/api/fs/read-data-url',
+        query: {'path': '/workspace/tea.png'},
+      );
+      expect(file.status, 200, reason: Rest.text(file));
+    },
+  );
 
   test('the timeline lists what was asked', () async {
     final timeline = await rest.get('/api/sessions/${session.id}/timeline');
