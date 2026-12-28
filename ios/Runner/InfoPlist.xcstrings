@@ -132,121 +132,121 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يتيح لوكيلك الاطلاع على أحداثك وإضافة أحداث جديدة عندما تطلب ذلك."
+            "value" : "يتيح لوكيلك الاطلاع على أحداثك وإضافتها وتغييرها وحذفها عندما تطلب ذلك."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Umožňuje agentovi na požádání vyhledávat vaše události a přidávat nové."
+            "value" : "Umožňuje agentovi na požádání vyhledávat, přidávat, měnit a mazat vaše události."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Agent kann damit deine Termine nachsehen und auf deinen Wunsch neue eintragen."
+            "value" : "Dein Agent kann damit auf deinen Wunsch deine Termine nachsehen, neue eintragen und sie ändern oder löschen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lets your agent look up your events and add new ones when you ask."
+            "value" : "Lets your agent look up, add, change and delete your events when you ask."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permite que tu agente consulte tus eventos y agregue otros cuando se lo pidas."
+            "value" : "Permite que tu agente consulte, agregue, cambie y elimine tus eventos cuando se lo pidas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permet à votre agent de consulter vos événements et d’en ajouter à votre demande."
+            "value" : "Permet à votre agent de consulter, d’ajouter, de modifier et de supprimer vos événements à votre demande."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आपके कहने पर एजेंट को आपके इवेंट देखने और नए जोड़ने देता है।"
+            "value" : "आपके कहने पर एजेंट को आपके इवेंट देखने, जोड़ने, बदलने और मिटाने देता है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Memungkinkan agen melihat acara Anda dan menambahkan acara baru saat Anda minta."
+            "value" : "Memungkinkan agen melihat, menambahkan, mengubah, dan menghapus acara Anda saat Anda minta."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permette al tuo agente di consultare i tuoi eventi e di aggiungerne quando lo chiedi."
+            "value" : "Permette al tuo agente di consultare, aggiungere, modificare ed eliminare i tuoi eventi quando lo chiedi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "頼まれたときに、エージェントが予定を調べたり追加したりするために使います。"
+            "value" : "頼まれたときに、エージェントが予定を調べたり、追加、変更、削除したりするために使います。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "요청하면 에이전트가 일정을 찾아보고 새 일정을 추가할 수 있게 해요."
+            "value" : "요청하면 에이전트가 일정을 찾아보고 추가하고 변경하고 삭제할 수 있게 해요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hiermee kan je agent je afspraken opzoeken en nieuwe toevoegen als je dat vraagt."
+            "value" : "Hiermee kan je agent je afspraken opzoeken, toevoegen, wijzigen en verwijderen als je dat vraagt."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pozwala agentowi sprawdzać wydarzenia i dodawać nowe na Twoją prośbę."
+            "value" : "Pozwala agentowi sprawdzać, dodawać, zmieniać i usuwać wydarzenia na Twoją prośbę."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permite que seu agente consulte seus eventos e adicione outros quando você pedir."
+            "value" : "Permite que seu agente consulte, adicione, altere e exclua seus eventos quando você pedir."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Позволяет агенту смотреть ваши события и добавлять новые по вашей просьбе."
+            "value" : "Позволяет агенту смотреть, добавлять, изменять и удалять ваши события по вашей просьбе."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ให้เอเจนต์ดูกิจกรรมของคุณและเพิ่มกิจกรรมใหม่เมื่อคุณขอ"
+            "value" : "ให้เอเจนต์ดู เพิ่ม เปลี่ยน และลบกิจกรรมของคุณเมื่อคุณขอ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İstediğinizde ajanınızın etkinliklerinize bakmasını ve yenilerini eklemesini sağlar."
+            "value" : "İstediğinizde ajanınızın etkinliklerinize bakmasını, yenilerini eklemesini, bunları değiştirmesini ve silmesini sağlar."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дає агенту змогу переглядати ваші події й додавати нові на ваше прохання."
+            "value" : "Дає агенту змогу переглядати, додавати, змінювати й видаляти ваші події на ваше прохання."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cho phép trợ lý xem sự kiện của bạn và thêm sự kiện mới khi bạn yêu cầu."
+            "value" : "Cho phép trợ lý xem, thêm, thay đổi và xóa sự kiện của bạn khi bạn yêu cầu."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让智能体在你提出要求时查看日程并添加新日程。"
+            "value" : "让智能体在你提出要求时查看、添加、更改和删除日程。"
           }
         }
       }
@@ -257,121 +257,121 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يتيح لوكيلك الاطلاع على أحداثك وإضافة أحداث جديدة عندما تطلب ذلك."
+            "value" : "يتيح لوكيلك الاطلاع على أحداثك وإضافتها وتغييرها وحذفها عندما تطلب ذلك."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Umožňuje agentovi na požádání vyhledávat vaše události a přidávat nové."
+            "value" : "Umožňuje agentovi na požádání vyhledávat, přidávat, měnit a mazat vaše události."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Agent kann damit deine Termine nachsehen und auf deinen Wunsch neue eintragen."
+            "value" : "Dein Agent kann damit auf deinen Wunsch deine Termine nachsehen, neue eintragen und sie ändern oder löschen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lets your agent look up your events and add new ones when you ask."
+            "value" : "Lets your agent look up, add, change and delete your events when you ask."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permite que tu agente consulte tus eventos y agregue otros cuando se lo pidas."
+            "value" : "Permite que tu agente consulte, agregue, cambie y elimine tus eventos cuando se lo pidas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permet à votre agent de consulter vos événements et d’en ajouter à votre demande."
+            "value" : "Permet à votre agent de consulter, d’ajouter, de modifier et de supprimer vos événements à votre demande."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आपके कहने पर एजेंट को आपके इवेंट देखने और नए जोड़ने देता है।"
+            "value" : "आपके कहने पर एजेंट को आपके इवेंट देखने, जोड़ने, बदलने और मिटाने देता है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Memungkinkan agen melihat acara Anda dan menambahkan acara baru saat Anda minta."
+            "value" : "Memungkinkan agen melihat, menambahkan, mengubah, dan menghapus acara Anda saat Anda minta."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permette al tuo agente di consultare i tuoi eventi e di aggiungerne quando lo chiedi."
+            "value" : "Permette al tuo agente di consultare, aggiungere, modificare ed eliminare i tuoi eventi quando lo chiedi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "頼まれたときに、エージェントが予定を調べたり追加したりするために使います。"
+            "value" : "頼まれたときに、エージェントが予定を調べたり、追加、変更、削除したりするために使います。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "요청하면 에이전트가 일정을 찾아보고 새 일정을 추가할 수 있게 해요."
+            "value" : "요청하면 에이전트가 일정을 찾아보고 추가하고 변경하고 삭제할 수 있게 해요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hiermee kan je agent je afspraken opzoeken en nieuwe toevoegen als je dat vraagt."
+            "value" : "Hiermee kan je agent je afspraken opzoeken, toevoegen, wijzigen en verwijderen als je dat vraagt."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pozwala agentowi sprawdzać wydarzenia i dodawać nowe na Twoją prośbę."
+            "value" : "Pozwala agentowi sprawdzać, dodawać, zmieniać i usuwać wydarzenia na Twoją prośbę."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permite que seu agente consulte seus eventos e adicione outros quando você pedir."
+            "value" : "Permite que seu agente consulte, adicione, altere e exclua seus eventos quando você pedir."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Позволяет агенту смотреть ваши события и добавлять новые по вашей просьбе."
+            "value" : "Позволяет агенту смотреть, добавлять, изменять и удалять ваши события по вашей просьбе."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ให้เอเจนต์ดูกิจกรรมของคุณและเพิ่มกิจกรรมใหม่เมื่อคุณขอ"
+            "value" : "ให้เอเจนต์ดู เพิ่ม เปลี่ยน และลบกิจกรรมของคุณเมื่อคุณขอ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İstediğinizde ajanınızın etkinliklerinize bakmasını ve yenilerini eklemesini sağlar."
+            "value" : "İstediğinizde ajanınızın etkinliklerinize bakmasını, yenilerini eklemesini, bunları değiştirmesini ve silmesini sağlar."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дає агенту змогу переглядати ваші події й додавати нові на ваше прохання."
+            "value" : "Дає агенту змогу переглядати, додавати, змінювати й видаляти ваші події на ваше прохання."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cho phép trợ lý xem sự kiện của bạn và thêm sự kiện mới khi bạn yêu cầu."
+            "value" : "Cho phép trợ lý xem, thêm, thay đổi và xóa sự kiện của bạn khi bạn yêu cầu."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让智能体在你提出要求时查看日程并添加新日程。"
+            "value" : "让智能体在你提出要求时查看、添加、更改和删除日程。"
           }
         }
       }
@@ -507,121 +507,121 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يتيح لوكيلك العثور على الأشخاص الذين تذكرهم."
+            "value" : "يتيح لوكيلك العثور على الأشخاص الذين تذكرهم، وحفظ جهات الاتصال عندما تطلب ذلك."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Umožňuje agentovi najít lidi, které zmíníte."
+            "value" : "Umožňuje agentovi najít lidi, které zmíníte, a na požádání ukládat kontakty."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Agent kann damit die Personen finden, die du erwähnst."
+            "value" : "Dein Agent kann damit die Personen finden, die du erwähnst, und auf deinen Wunsch Kontakte speichern."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lets your agent find the people you mention."
+            "value" : "Lets your agent find the people you mention, and save contacts when you ask."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permite que tu agente encuentre a las personas que mencionas."
+            "value" : "Permite que tu agente encuentre a las personas que mencionas y guarde contactos cuando se lo pidas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permet à votre agent de trouver les personnes dont vous parlez."
+            "value" : "Permet à votre agent de trouver les personnes dont vous parlez et d’enregistrer des contacts à votre demande."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "एजेंट को वे लोग ढूँढने देता है जिनका आप ज़िक्र करते हैं।"
+            "value" : "एजेंट को वे लोग ढूँढने देता है जिनका आप ज़िक्र करते हैं, और आपके कहने पर संपर्क सहेजने देता है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Memungkinkan agen menemukan orang yang Anda sebutkan."
+            "value" : "Memungkinkan agen menemukan orang yang Anda sebutkan, dan menyimpan kontak saat Anda minta."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permette al tuo agente di trovare le persone di cui parli."
+            "value" : "Permette al tuo agente di trovare le persone di cui parli e di salvare contatti quando lo chiedi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "あなたが話題にした人をエージェントが見つけるために使います。"
+            "value" : "あなたが話題にした人をエージェントが見つけたり、頼まれたときに連絡先を保存したりするために使います。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "언급한 사람을 에이전트가 찾을 수 있게 해요."
+            "value" : "언급한 사람을 에이전트가 찾고, 요청하면 연락처를 저장할 수 있게 해요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hiermee kan je agent de mensen vinden die je noemt."
+            "value" : "Hiermee kan je agent de mensen vinden die je noemt, en contacten bewaren als je dat vraagt."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pozwala agentowi znajdować osoby, o których wspominasz."
+            "value" : "Pozwala agentowi znajdować osoby, o których wspominasz, i zapisywać kontakty na Twoją prośbę."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permite que seu agente encontre as pessoas que você menciona."
+            "value" : "Permite que seu agente encontre as pessoas que você menciona e salve contatos quando você pedir."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Позволяет агенту находить людей, которых вы упоминаете."
+            "value" : "Позволяет агенту находить людей, которых вы упоминаете, и сохранять контакты по вашей просьбе."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ให้เอเจนต์ค้นหาคนที่คุณพูดถึง"
+            "value" : "ให้เอเจนต์ค้นหาคนที่คุณพูดถึง และบันทึกรายชื่อติดต่อเมื่อคุณขอ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sözünü ettiğiniz kişileri ajanınızın bulmasını sağlar."
+            "value" : "Sözünü ettiğiniz kişileri ajanınızın bulmasını ve istediğinizde kişi kaydetmesini sağlar."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дає агенту змогу знаходити людей, яких ви згадуєте."
+            "value" : "Дає агенту змогу знаходити людей, яких ви згадуєте, і зберігати контакти на ваше прохання."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cho phép trợ lý tìm những người bạn nhắc đến."
+            "value" : "Cho phép trợ lý tìm những người bạn nhắc đến và lưu liên hệ khi bạn yêu cầu."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让智能体找到你提到的人。"
+            "value" : "让智能体找到你提到的人，并在你提出要求时保存联系人。"
           }
         }
       }

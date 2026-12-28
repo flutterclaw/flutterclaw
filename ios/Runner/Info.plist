@@ -63,13 +63,13 @@
 		<string>_openclaw-gw._tcp</string>
 	</array>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>Lets your agent look up your events and add new ones when you ask.</string>
+	<string>Lets your agent look up, add, change and delete your events when you ask.</string>
 	<key>NSCalendarsUsageDescription</key>
-	<string>Lets your agent look up your events and add new ones when you ask.</string>
+	<string>Lets your agent look up, add, change and delete your events when you ask.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Lets you take photos for your agent and scan the code of a machine you want to connect.</string>
 	<key>NSContactsUsageDescription</key>
-	<string>Lets your agent find the people you mention.</string>
+	<string>Lets your agent find the people you mention, and save contacts when you ask.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Makes sure that it is you before the app opens, if you turn that on.</string>
 	<key>NSHealthShareUsageDescription</key>
