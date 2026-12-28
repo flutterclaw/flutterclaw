@@ -280,9 +280,16 @@ class SandboxConformanceTest {
         }
         val gone = start(ada)
         val other = start(ben)
-        val command = async(Dispatchers.IO) { lab.manager.run(lab.command("sleep 309", ada)) }
-        val busy = (1..8).map { async(Dispatchers.IO) { lab.manager.run(lab.command("sleep 1", ben)) } }
-        // All places are taken, so this one waits for its turn.
+        fun announced(script: String, owner: String) = lab.command("echo in; $script", owner, streamsOutput = true)
+        fun isIn(one: SandboxCommand) = lab.events.any { it is SandboxOutput && it.id == one.id }
+        val long = announced("sleep 309", ada)
+        val command = async(Dispatchers.IO) { lab.manager.run(long) }
+        waitUntil("it has its place") { isIn(long) }
+        val others = (1..8).map { announced("sleep 3", ben) }
+        val busy = others.map { async(Dispatchers.IO) { lab.manager.run(it) } }
+        // Commands that are started together come in any order, so the last one is
+        // started only when all eight places are taken. It waits for its turn.
+        waitUntil("all places are taken") { others.count(::isIn) == 7 }
         val waiting = async(Dispatchers.IO) { lab.manager.run(lab.command("echo never", ada)) }
         delay(500)
         lab.manager.forget(ada)
