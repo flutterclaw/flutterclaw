@@ -38,6 +38,35 @@ void main() {
     expect(copied.reads, isEmpty);
   });
 
+  testWidgets(
+    'a picture for a model that sees none is told before it is sent',
+    (tester) async {
+      Copied(tester);
+      app.outside.onClipboard = const [_photo];
+      // The list of models has not come yet, as in an app that just opened.
+      app.machine.models
+        ..menu.value = const ModelMenu()
+        ..next = const ModelMenu(
+          defaultId: 'anthropic/claude-sonnet-5-6',
+          options: [
+            ModelOption(
+              id: 'anthropic/claude-sonnet-5-6',
+              name: 'Blind',
+              provider: 'anthropic',
+              seesImages: false,
+            ),
+          ],
+        );
+      await app.pump(tester, at: chatAt(newChat()));
+      final warning = find.textContaining('Blind can’t see pictures');
+      expect(warning, findsNothing);
+      await openMenu(tester);
+      await tester.tap(find.text('Paste'));
+      await tester.pumpAndSettle();
+      expect(warning, findsOneWidget);
+    },
+  );
+
   testWidgets('a copied text is written as before', (tester) async {
     Copied(tester, text: 'See you at nine');
     await app.pump(tester, at: chatAt(newChat()));

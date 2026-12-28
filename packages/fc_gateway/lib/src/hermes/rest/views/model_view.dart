@@ -87,6 +87,12 @@ Future<JsonMap> providerRow(
       for (final info in models)
         info.ref.model: {'fast': false, 'reasoning': info.efforts.isNotEmpty},
     },
+    // Ours: which of them see pictures. One that would be a guess is left out.
+    'vision_models': {
+      for (final info in models)
+        if (info.supportsImages || !info.isEstimate)
+          info.ref.model: info.supportsImages,
+    },
     if (provider.isCustom) 'api_url': providerAddress(provider),
     'warning': ?warning,
   };

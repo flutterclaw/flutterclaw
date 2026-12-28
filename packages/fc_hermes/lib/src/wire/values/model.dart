@@ -38,6 +38,7 @@ final class HermesModelProvider {
     this.warning,
     this.apiUrl,
     this.capabilities = const {},
+    this.visionModels = const {},
   });
 
   factory HermesModelProvider.fromJson(JsonMap json) => HermesModelProvider(
@@ -56,6 +57,12 @@ final class HermesModelProvider {
           in (json.object('capabilities') ?? const <String, Object?>{}).entries)
         e.key: asJsonMap(e.value) ?? const {},
     },
+    visionModels: {
+      for (final e
+          in (json.object('vision_models') ?? const <String, Object?>{})
+              .entries)
+        if (e.value case final bool sees) e.key: sees,
+    },
   );
 
   /// The id sent as `provider`.
@@ -72,4 +79,7 @@ final class HermesModelProvider {
 
   /// What each model can do, as the server words it, by model id.
   final Map<String, JsonMap> capabilities;
+
+  /// Whether a model sees pictures, by model id. Only the phone says it.
+  final Map<String, bool> visionModels;
 }

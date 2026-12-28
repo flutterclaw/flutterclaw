@@ -70,6 +70,9 @@ otherwise.
   stopped before it said anything leaves a hidden message with `finish_reason: interrupted`, as
   Hermes stores it behind a tool.
 - **The face of an agent.** Hermes knows no emoji for a profile. Ours is a note in the open part of the row, `ui_meta.emoji`.
+- **Which models see pictures.** `model.options` of Hermes does not say it. Ours is `vision_models` in the row of a provider,
+  from model to yes or no, without the models where that would be a guess. It is not in `capabilities`, which the schema
+  of Hermes closes. The app asks when a picture is attached, and says so before it is sent.
 - **After a restart** no client can get the events it missed. A client that names a chat in
   `client.hello` whose events are gone is told `snapshot_required`, and gets `session.reclaimed`
   with the reason `lru_evict` as well. Desktop opens its chat again only after the second

@@ -123,7 +123,7 @@ final class HermesModelBook implements ModelBook {
         provider: provider.slug,
         providerName: provider.name,
         efforts: _effortsOf(facts),
-        seesImages: facts.boolean('supports_vision'),
+        seesImages: provider.visionModels[model],
         contextWindow: facts.integer('context_window'),
         warning: provider.warning,
       );

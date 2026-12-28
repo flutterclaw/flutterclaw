@@ -163,6 +163,16 @@ void main() {
       );
     });
 
+    test('say which of them see pictures', () async {
+      final options = await catalog.call('model.options', {
+        'session_id': session.id,
+      });
+      final provider =
+          (options['providers']! as List<Object?>).first!
+              as Map<String, Object?>;
+      expect(provider['vision_models'], {'fake-model': true});
+    });
+
     test('keys are saved and removed by the owner only', () async {
       final denied = await catalog.refused('model.save_key', {
         'slug': 'openai',

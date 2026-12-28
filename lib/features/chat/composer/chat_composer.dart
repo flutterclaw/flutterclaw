@@ -67,14 +67,21 @@ class ChatComposerState extends ConsumerState<ChatComposer>
     super.initState();
     composer.addListener(_onDraft);
     _hasPictures = _acts.desk.files.any((file) => file.isImage);
+    if (_hasPictures) _askForModels();
   }
 
   void _onDraft() {
     final hasPictures = _acts.desk.files.any((file) => file.isImage);
     if (hasPictures != _hasPictures) {
       setState(() => _hasPictures = hasPictures);
+      if (hasPictures) _askForModels();
     }
   }
+
+  /// The list of models says whether the one of this chat sees pictures.
+  void _askForModels() => unawaited(
+    _acts.machine.models.refresh(agentId: _acts.handle.details.value.agent.id),
+  );
 
   @override
   void dispose() {

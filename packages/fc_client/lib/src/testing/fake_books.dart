@@ -21,8 +21,13 @@ final class FakeModelBook implements ModelBook {
   @override
   final LiveValue<ModelMenu> menu;
 
+  /// What the next [refresh] brings.
+  ModelMenu? next;
+
   @override
-  Future<void> refresh({String? agentId, bool force = false}) async {}
+  Future<void> refresh({String? agentId, bool force = false}) async {
+    if (next case final brought?) menu.value = brought;
+  }
 }
 
 final class FakeSkillBook implements SkillBook {
