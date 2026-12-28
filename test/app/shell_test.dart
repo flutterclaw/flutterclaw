@@ -48,7 +48,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('1'), findsOneWidget);
-    expect(find.semantics.byLabel('1 needs you\nInbox'), findsOne);
+    expect(find.semantics.byLabel('Inbox, 1 needs you'), findsOne);
   });
 
   testWidgets('settings cover everything and have pages', (tester) async {

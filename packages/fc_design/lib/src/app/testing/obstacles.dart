@@ -96,8 +96,10 @@ extension FcObstacles on WidgetTester {
   static String _said(RenderParagraph text) =>
       text.text.toPlainText().replaceAll('\n', ' ');
 
-  /// Both sides of a line that ends inside of a word.
-  static String? _tornWord(RenderParagraph paragraph) {
+  /// Both sides of a line that ends inside of a word. A word that is longer than any
+  /// line of this screen can be has to end somewhere.
+  String? _tornWord(RenderParagraph paragraph) {
+    final longest = view.physicalSize.width / view.devicePixelRatio - _margins;
     final text = paragraph.text.toPlainText();
     final whole = TextSelection(baseOffset: 0, extentOffset: text.length);
     final boxes = paragraph.getBoxesForSelection(whole);
@@ -118,13 +120,32 @@ extension FcObstacles on WidgetTester {
           middle + (box.bottom - box.top) > paragraph.size.height) {
         break;
       }
-      if (_isInWord(text, end)) {
+      if (_isInWord(text, end) && _wordAt(paragraph, text, end) <= longest) {
         final line = text.substring(math.max(0, end - 12), end);
         final next = text.substring(end, math.min(text.length, end + 12));
         return '$line|$next in “${text.replaceAll('\n', ' ')}”';
       }
     }
     return null;
+  }
+
+  /// Of a card and of the page around it.
+  static const double _margins = 64;
+
+  static double _wordAt(RenderParagraph paragraph, String text, int at) {
+    var start = at - 1;
+    while (start > 0 && _isInWord(text, start)) {
+      start--;
+    }
+    var end = at + 1;
+    while (end < text.length && _isInWord(text, end)) {
+      end++;
+    }
+    return paragraph
+        .getBoxesForSelection(
+          TextSelection(baseOffset: start, extentOffset: end),
+        )
+        .fold(0, (sum, box) => sum + box.right - box.left);
   }
 
   static final _letters = RegExp(
@@ -141,10 +162,34 @@ extension FcObstacles on WidgetTester {
 
   /// Texts that stand out less from what is behind them than [normal], measured in
   /// the pixels of the screen. Large text needs [large]. What takes no touches,
-  /// like a hint that lets them through, is not seen.
+  /// like a hint that lets them through, is not seen. What fades out at the edge of
+  /// a list is measured again in the middle of it.
   Future<List<String>> findFaintText({
     double normal = 4.5,
     double large = 3,
+  }) async {
+    final found = <String>[];
+    final faint = await _faintTexts(normal, large);
+    for (final text in faint.keys) {
+      if (!text.attached) continue;
+      final place = (text.debugCreator! as DebugCreator).element;
+      if (Scrollable.maybeOf(place) != null) {
+        await Scrollable.ensureVisible(place, alignment: 0.5);
+        await pumpAndSettle();
+        if (!text.attached) continue;
+      }
+      if ((await _faintTexts(normal, large, only: text))[text]
+          case final contrast?) {
+        found.add('Faint: ${contrast.toStringAsFixed(2)} for “${_said(text)}”');
+      }
+    }
+    return found;
+  }
+
+  Future<Map<RenderParagraph, double>> _faintTexts(
+    double normal,
+    double large, {
+    RenderParagraph? only,
   }) async {
     final stage = _root as RenderRepaintBoundary;
     late ByteData pixels;
@@ -157,8 +202,8 @@ extension FcObstacles on WidgetTester {
       height = image.height;
       image.dispose();
     });
-    final found = <String>[];
-    for (final text in _paragraphs(stage)) {
+    final found = <RenderParagraph, double>{};
+    for (final text in only == null ? _paragraphs(stage) : [only]) {
       if (_said(text).trim().isEmpty) continue;
       final rect = MatrixUtils.transformRect(
         text.getTransformTo(stage),
@@ -198,9 +243,7 @@ extension FcObstacles on WidgetTester {
       final size = text.textScaler.scale(style?.fontSize ?? 14);
       final isBold = (style?.fontWeight?.value ?? 400) >= 700;
       final least = size >= 24 || (isBold && size >= 18.6) ? large : normal;
-      if (best < least - 0.05) {
-        found.add('Faint: ${best.toStringAsFixed(2)} for “${_said(text)}”');
-      }
+      if (best < least - 0.05) found[text] = best;
     }
     return found;
   }

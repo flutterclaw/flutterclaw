@@ -104,7 +104,8 @@ Map<String, Rect> _tappable(WidgetTester tester) {
         screen.contains(rect.topLeft) &&
         screen.contains(rect.bottomRight)) {
       final name = data.label.isEmpty ? data.tooltip : data.label;
-      found[name] = Rect.fromPoints(
+      // A field adds its hint once it has the focus.
+      found[name.split('\n').first] = Rect.fromPoints(
         rect.topLeft / tester.view.devicePixelRatio,
         rect.bottomRight / tester.view.devicePixelRatio,
       );
@@ -181,24 +182,27 @@ void main() {
       testWidgets('can be used with the keys alone', (tester) async {
         final app = TestApp()..fillWithSamples();
         await app.pump(tester, at: at(app), look: AppLooks.material);
-        final places = <Rect>[];
+        final reached = <String>{};
         for (var step = 0; step < 80; step++) {
           await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-          await tester.pump();
+          await tester.pumpAndSettle();
           final node = FocusManager.instance.primaryFocus;
           if (node?.context?.findRenderObject() case final RenderBox box
-              when box.hasSize) {
-            places.add(node!.rect);
+              when box.hasSize && node is! FocusScopeNode) {
+            final place = node!.rect.inflate(1);
+            final isField = tester.testTextInput.isVisible;
+            for (final MapEntry(key: label, value: target) in _tappable(
+              tester,
+            ).entries) {
+              if (place.contains(target.center) ||
+                  // A field is larger than the line in it.
+                  isField && target.contains(place.center)) {
+                reached.add(label);
+              }
+            }
           }
         }
-        await tester.pumpAndSettle();
-        final missed = [
-          for (final MapEntry(key: label, value: place) in _tappable(
-            tester,
-          ).entries)
-            if (!places.any((one) => one.inflate(1).contains(place.center)))
-              label,
-        ];
+        final missed = _tappable(tester).keys.toSet().difference(reached);
         expect(missed, isEmpty);
       });
     });

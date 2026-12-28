@@ -182,7 +182,8 @@ void main() {
     var (text, icon, toggle) = await places(1);
     expect(icon.right, lessThan(text.left));
     expect(text.right, lessThan(toggle.left));
-    (text, icon, toggle) = await places(2);
+    // As large as the word still fits into the whole width.
+    (text, icon, toggle) = await places(look.theme.isApple ? 2 : 2.4);
     expect(icon.bottom, lessThanOrEqualTo(text.top));
     expect(icon.left, closeTo(text.left, 8));
     expect(text.bottom, lessThanOrEqualTo(toggle.top));

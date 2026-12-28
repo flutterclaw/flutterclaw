@@ -365,6 +365,7 @@ class ToneText extends StatelessWidget {
       FcTone.success => style.color,
       _ => ink,
     };
+    final shown = withWholeWords(text);
     return Text.rich(
       TextSpan(
         children: [
@@ -380,7 +381,17 @@ class ToneText extends StatelessWidget {
               ),
             ),
           ),
-          TextSpan(text: withWholeWords(text), semanticsLabel: text),
+          TextSpan(
+            text: shown,
+            semanticsLabel: text,
+            style: TextStyle(
+              letterSpacing: spacingOfWholeWords(
+                text,
+                shown,
+                style.letterSpacing,
+              ),
+            ),
+          ),
         ],
       ),
       maxLines: maxLines,

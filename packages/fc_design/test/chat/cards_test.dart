@@ -298,7 +298,7 @@ void main() {
       await tester.pumpChat(page(card(const [trains, sights])));
       final read = tester.semantics
           .simulatedAccessibilityTraversal()
-          .map((node) => node.label)
+          .map((node) => node.getSemanticsData().label)
           .toList();
       int at(String text) => read.indexWhere((label) => label.contains(text));
       final order = [

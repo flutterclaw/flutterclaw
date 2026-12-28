@@ -110,21 +110,26 @@ void main() {
 
   testWidgets('the joiners take no room', (tester) async {
     await tester.runAsync(loadFcScripts);
-    double width(String text) {
-      final painter = TextPainter(
-        text: TextSpan(
-          text: text,
-          style: const TextStyle(fontSize: 17, letterSpacing: -0.43),
+    const style = TextStyle(fontSize: 17, letterSpacing: -0.43);
+    Future<double> width(Widget text) async {
+      await tester.pumpFc(
+        Center(
+          key: UniqueKey(),
+          child: SizedBox(width: 4000, child: Row(children: [text])),
         ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      final width = painter.width;
-      painter.dispose();
-      return width;
+      );
+      return tester
+          .renderObject<RenderParagraph>(find.byType(RichText))
+          .getMaxIntrinsicWidth(double.infinity);
     }
 
-    const word = '에이전트가';
-    expect(width(withWholeWords(word)), closeTo(width(word), 0.5));
+    for (final text in ['에이전트가', _korean, _japanese]) {
+      expect(withWholeWords(text), isNot(text));
+      expect(
+        await width(WholeWords(text, style: style)),
+        closeTo(await width(Text(text, style: style)), 0.5),
+      );
+    }
   });
 }
 

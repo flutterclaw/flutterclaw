@@ -182,7 +182,8 @@ class RenderRowLayout extends RenderBox
   /// cost every list for nothing.
   static const double _wordsFit = 1.3;
 
-  /// What is narrower, such as an arrow, takes no room from the text worth having.
+  /// What is narrower, such as an arrow, does not get a line of its own. It moves to
+  /// the one of what leads.
   static const double _slim = 24;
 
   /// Where the text starts, from the edge at which lines start.
@@ -227,6 +228,7 @@ class RenderRowLayout extends RenderBox
     // Large text: is there room for its words?
     var above = 0.0;
     var below = 0.0;
+    var besideLeading = false;
     if (_textScale > _wordsFit && (leading != null || trailing != null)) {
       final word = [title, ?value, ?subtitle]
           .map((text) => text.getMinIntrinsicWidth(double.infinity))
@@ -237,9 +239,14 @@ class RenderRowLayout extends RenderBox
         start = m.start;
         leadingAt = start;
       }
-      if (trailingSize.width > _slim && word > end - start) {
-        below = trailingSize.height + _stackGap;
-        end = width - m.end;
+      if (trailingSize.width > 0 && word > end - start) {
+        if (trailingSize.width > _slim) {
+          below = trailingSize.height + _stackGap;
+          end = width - m.end;
+        } else if (above > 0) {
+          besideLeading = true;
+          end = width - m.end;
+        }
       }
     }
     final room = math.max<double>(0, end - start);
@@ -336,6 +343,8 @@ class RenderRowLayout extends RenderBox
             trailingAt,
             below > 0
                 ? textTop + text + _stackGap
+                : besideLeading
+                ? top + (leadingSize.height - trailingSize.height) / 2
                 : above > 0
                 ? textTop + (text - trailingSize.height) / 2
                 : middle(trailingSize),
