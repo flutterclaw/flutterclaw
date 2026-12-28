@@ -68,6 +68,13 @@ final class ScreenTool extends PhoneTool {
         toolset: 'screen',
         risk: ToolRisk.control,
         hasUntrustedOutput: true,
+        // Nobody watches a routine, so none is told about it.
+        surfaces: const {
+          Surface.app,
+          Surface.client,
+          Surface.directMessage,
+          Surface.subagent,
+        },
         description:
             'Operates other apps on the screen of this phone, for what no '
             'other tool can do. Begin with open_app and say in task what you '

@@ -6,7 +6,7 @@ import 'package:fc_phone/src/phone/screen_control.dart';
 import 'package:fc_phone/src/tools/screen/protected_apps.dart';
 import 'package:fc_phone/src/tools/screen/screen_tool.dart';
 import 'package:fc_phone/testing.dart';
-import 'package:fc_runtime/fc_runtime.dart' show ToolRisk;
+import 'package:fc_runtime/fc_runtime.dart' show Surface, ToolRisk;
 import 'package:test/test.dart';
 
 import '../web/tool_kit.dart';
@@ -75,6 +75,13 @@ void main() {
   }
 
   setUp(prepare);
+
+  test('is for conversations, because nobody watches a routine', () {
+    final surfaces = tool.offer(phone)!.descriptor.surfaces!;
+    expect(surfaces, contains(Surface.app));
+    expect(surfaces, contains(Surface.subagent));
+    expect(surfaces, isNot(contains(Surface.scheduled)));
+  });
 
   int count(String call) => phone.called.where((name) => name == call).length;
 
