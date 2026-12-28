@@ -412,8 +412,9 @@ void main() {
       final app = TestApp()..fillWithSamples();
       app.thisPhone.storage.data.value = const DataState(isFull: true);
       await app.pump(tester, at: const Place(covers: [SettingsCover()]));
-      expect(find.text('No space left'), findsOneWidget);
-      expect(find.text('Ready'), findsNothing);
+      // The symbol of the tone stands in front of the words, in the same text.
+      expect(find.textContaining('No space left'), findsOneWidget);
+      expect(find.textContaining('Ready'), findsNothing);
       await _tap(tester, 'This phone is full');
       expect((app.navigator.place.covers.single as SettingsCover).trail, const [
         StorageSpot(),

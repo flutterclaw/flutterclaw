@@ -166,7 +166,10 @@ void main() {
           .widgetList<FcRow>(find.byType(FcRow))
           .firstWhere((row) => row.title == 'Files');
       expect(files.value, 'As usual');
-      expect(find.textContaining('storage'), findsOneWidget);
+      expect(
+        find.text('This phone has no space left. Free some, then try again.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('that nobody understands forbids, and says so', (tester) async {

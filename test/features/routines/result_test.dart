@@ -61,15 +61,17 @@ void main() {
     await tapOn(tester, buttonNamed('OK'));
 
     // The row leads to the chat, so its menu has the details.
+    // The symbol of the tone stands in front of the word, in the same text.
+    final failed = find.textContaining('Failed');
     await tester.scrollUntilVisible(
-      find.text('Failed'),
+      failed,
       200,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.ensureVisible(find.text('Failed'));
+    await tester.ensureVisible(failed);
     await tester.pumpAndSettle();
     expect(find.textContaining('provider_chain'), findsNothing);
-    await tester.longPress(find.text('Failed'));
+    await tester.longPress(failed);
     await tester.pumpAndSettle();
     await tapOn(tester, find.text('Details').last);
     expect(find.text(raw), findsOneWidget);

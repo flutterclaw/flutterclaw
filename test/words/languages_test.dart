@@ -80,7 +80,8 @@ void main() {
     expect(spain.bytes(14700000), '14,7 MB');
     expect(mexico.dollars(2.31), contains('2.31'));
     expect(spain.dollars(2.31), contains('2,31'));
-    expect(wordsOn([const Locale('de', 'CH')]).number(12300.5), '12’300.5');
+    // CLDR 48 separates thousands in Switzerland with the plain apostrophe.
+    expect(wordsOn([const Locale('de', 'CH')]).number(12300.5), "12'300.5");
     expect(wordsOn([const Locale('en', 'IN')]).number(1234567), '12,34,567');
   });
 
