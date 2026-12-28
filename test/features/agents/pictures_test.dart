@@ -112,8 +112,13 @@ void main() {
         ),
       ];
     },
-    act: (tester, app) =>
-        tester.scrollUntilVisible(find.text(shownWords.agentsRulesAll), 200),
+    act: (tester, app) async {
+      await tester.scrollUntilVisible(
+        find.text(shownWords.agentsRulesAll),
+        200,
+      );
+      await tester.pumpAndSettle();
+    },
   );
   pictures(
     'asking without effect',

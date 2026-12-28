@@ -266,6 +266,15 @@ void main() {
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -300));
     await tester.pumpAndSettle();
     expect(shade(), 1);
+    // A jump to a place in the page does the same as a finger.
+    final scroll = tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position;
+    for (final (place, shown) in [(0.0, 0), (400.0, 1)]) {
+      scroll.jumpTo(place);
+      await tester.pumpAndSettle();
+      expect(shade(), shown);
+    }
   });
 
   testWidgets('the title moves into the bar with the scroll', (tester) async {
