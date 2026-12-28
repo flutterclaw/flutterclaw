@@ -52,6 +52,7 @@ final class _Scenarios {
     'answer further up': () => _answer(50, isReadingAbove: true),
     'step': _step,
     'typing': _typing,
+    'visits': _visits,
   };
 
   TestApp _newApp() => _app = TestApp()
@@ -121,6 +122,28 @@ final class _Scenarios {
     // Until it has come to rest.
     await _wait(seconds: 2);
     await _meter.of('nothing happens in the chat', () => _wait(seconds: 5));
+  }
+
+  /// Goes from the list into long chats and back. What stays in memory grows with
+  /// the first of them and not with those that follow.
+  Future<void> _visits() async {
+    final app = _newApp();
+    final chats = [
+      for (var i = 0; i < 50; i++) app.addLongChat(200, 'visit $i'),
+    ];
+    await _show(const Place());
+    for (final (index, some) in [
+      for (var i = 0; i < 50; i += 10) chats.sublist(i, i + 10),
+    ].indexed) {
+      await _meter.of('ten chats open and close, round ${index + 1}', () async {
+        for (final chat in some) {
+          _app.navigator.go(Destination.chats, [ChatSpot(chat.ref)]);
+          await _wait(milliseconds: 500);
+          _app.navigator.go(Destination.chats, []);
+          await _wait(milliseconds: 500);
+        }
+      });
+    }
   }
 
   /// The answer arrives in [pieces] pieces a second.

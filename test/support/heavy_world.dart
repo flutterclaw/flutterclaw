@@ -24,12 +24,13 @@ extension HeavyWorld on TestApp {
   }
 
   /// A chat that began long ago. Every eighth item is a long answer.
-  FakeChat addLongChat([int count = 2000]) => machine.addChat(
-    chatId: 'long',
-    title: 'The house',
-    lastActiveAt: now,
-    items: longConversation(count),
-  );
+  FakeChat addLongChat([int count = 2000, String id = 'long']) =>
+      machine.addChat(
+        chatId: id,
+        title: 'The house',
+        lastActiveAt: now,
+        items: longConversation(count),
+      );
 }
 
 /// [count] items with work, thoughts, code, tables and lists.

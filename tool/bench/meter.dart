@@ -27,11 +27,13 @@ final class Meter {
       '${frames.length}',
       _middle(builds),
       _late(builds),
+      if (builds.isEmpty) '' else _millis(builds.last),
       _middle(rasters),
       if (before != null && after != null)
         '${((after - before).inMicroseconds / lasted.inMicroseconds * 100).round()} %'
       else
         'unknown',
+      '${ProcessInfo.currentRss >> 20} MB',
     ].join(' | ');
     _lines.add('| $line |');
     // ignore: avoid_print
@@ -44,8 +46,8 @@ final class Meter {
     print(
       [
         '| What | Time | Frames | Build, median | Build, 99 of 100 '
-            '| Raster, median | Processor |',
-        '|---|---|---|---|---|---|---|',
+            '| Build, slowest | Raster, median | Processor | Memory after it |',
+        '|---|---|---|---|---|---|---|---|---|',
         ..._lines,
       ].join('\n'),
     );
