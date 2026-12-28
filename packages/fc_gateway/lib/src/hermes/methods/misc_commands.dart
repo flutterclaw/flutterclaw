@@ -36,8 +36,21 @@ void addCommandListMethods(MethodTable table) {
 /// The category the runtime files skills under.
 const String _skills = 'Skills';
 
-List<CommandInfo> _commands(HermesCall call) => call.runtime.commands
-    .commandsFor(call.principal, agentId: agentOfCall(call).id);
+List<CommandInfo> _commands(HermesCall call) => [
+  ...call.runtime.commands.commandsFor(
+    call.principal,
+    agentId: agentOfCall(call).id,
+  ),
+  _asideOf(call.runtime.say),
+];
+
+/// The one command that no client can have run with `slash.exec`: its answer
+/// must not be a part of the chat, so it has a method of its own, `prompt.btw`.
+CommandInfo _asideOf(Phrases say) => CommandInfo(
+  name: 'btw',
+  description: say('Ask something without adding it to the chat'),
+  arguments: say('<question>'),
+);
 
 String _described(CommandInfo command, Phrases say) => command.arguments.isEmpty
     ? command.description
@@ -75,6 +88,7 @@ JsonMap _catalog(HermesCall call) {
         '/${command.name}': {
           'argument_mode': command.arguments.isEmpty ? null : 'text',
           'desktop': null,
+          'slash_exec': command.name != 'btw',
         },
     },
     // Uses of a skill are not counted, and Desktop hides a bundled skill that

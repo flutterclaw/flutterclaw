@@ -1104,5 +1104,7 @@
   "Run {command} on a connected device": "Ejecutar {command} en un dispositivo conectado",
   "Run {command} on {device}": "Ejecutar {command} en {device}",
   "Asks another device to run a command.": "Pide a otro dispositivo que ejecute un comando.",
-  "{command} on {device}": "{command} en {device}"
+  "{command} on {device}": "{command} en {device}",
+  "Ask something without adding it to the chat": "Preguntar algo sin que quede en el chat",
+  "<question>": "<pregunta>"
 }

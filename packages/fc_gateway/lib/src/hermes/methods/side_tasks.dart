@@ -12,7 +12,8 @@ import 'prompt_input.dart';
 
 /// `/background` and `/btw` of the clients: work beside a conversation. The
 /// answer names the task at once, and the result comes as an event of the
-/// conversation it was asked in.
+/// conversation it was asked in. As with Hermes, the name of a task in the
+/// background is the id of the chat it has.
 void addSideTaskMethods(MethodTable table) {
   const params = {'session_id': Param.text, 'text': Param.text};
   const files = {'attachments': Param.list};
@@ -39,7 +40,6 @@ Future<JsonMap> _background(HermesCall call) async {
   final (session, text) = _asked(call);
   return _start(
     call,
-    'bg',
     NewSession(
       requestId: newUuidHex(),
       agentId: session.agentId,
@@ -70,7 +70,6 @@ Future<JsonMap> _aside(HermesCall call) async {
   final said = _saidIn(call.runtime, session.id);
   return _start(
     call,
-    'btw',
     NewSession(
       requestId: newUuidHex(),
       agentId: session.agentId,
@@ -123,7 +122,6 @@ typedef _Prompt = PromptSubmission Function(
 
 Future<JsonMap> _start(
   HermesCall call,
-  String prefix,
   NewSession wanted,
   _Prompt prompt,
   void Function(String task, String answer) report, {
@@ -134,7 +132,7 @@ Future<JsonMap> _start(
       ? await namedFiles(call)
       : const <Attachment>[];
   final session = await runtime.sessions.create(wanted, by: call.principal);
-  final task = '${prefix}_${randomHex(3)}';
+  final task = isKept ? session.id : 'btw_${randomHex(3)}';
   final turn = ApiTurn(runtime, session.id);
   try {
     turn.attach(

@@ -1036,6 +1036,8 @@
   "The phone cannot run routines with “continuity”.": "Shown in an app of Hermes or OpenClaw that is connected to this phone",
   "This routine has finished, so it cannot be paused.": "Shown in an app of Hermes or OpenClaw that is connected to this phone",
   "The phone does not listen for a wake word.": "Shown in an app of Hermes or OpenClaw that is connected to this phone",
+  "Ask something without adding it to the chat": "",
+  "<question>": "",
   "{description} (usage: {command})": "A command and how it is typed",
   "No model is chosen. Set one up in FlutterClaw on the phone.": "Shown in an app of Hermes or OpenClaw that is connected to this phone",
   "There is no working account at {provider}. Connect one in FlutterClaw on the phone.": "Shown in an app of Hermes or OpenClaw that is connected to this phone",

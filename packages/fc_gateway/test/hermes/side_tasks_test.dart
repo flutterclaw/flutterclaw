@@ -35,6 +35,7 @@ void main() {
       'text': 'Three hotels are free.',
     });
     final chat = chats().singleWhere((chat) => chat.id != id);
+    expect(chat.id, started['task_id'], reason: 'the result leads there');
     expect(chat.title, 'Look for hotels');
     expect(chat.isHidden, isFalse);
     expect(lab.phone.transcript(id), hasLength(2));

@@ -30,6 +30,18 @@ void main() {
     );
   });
 
+  test('commands that a client has to run itself say so', () async {
+    final list = await catalog.call('commands.catalog');
+    final details = list['commands']! as JsonMap;
+    final left = [
+      for (final MapEntry(:key, :value) in details.entries)
+        if ((value! as JsonMap)['slash_exec'] == false) key,
+    ];
+    expect(left, ['/btw']);
+    final canon = list['canon']! as JsonMap;
+    expect((canon['/bg'], canon['/background']), ('/bg', '/bg'));
+  });
+
   test('paths are completed inside the workspace only', () async {
     final folder = runtime().agents.defaultAgent.workspace;
     File('$folder/notes.txt').writeAsStringSync('x');
