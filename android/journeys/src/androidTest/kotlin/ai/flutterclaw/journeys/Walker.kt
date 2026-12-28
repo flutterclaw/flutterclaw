@@ -47,6 +47,9 @@ class Walker(private val companion: String?) {
     /** What the companion said last. */
     private var answer = ""
 
+    /** The screen right before the last touch. */
+    private var before: Bitmap? = null
+
     init {
         // An orb that breathes never lets the screen come to rest.
         Configurator.getInstance().waitForIdleTimeout = 0
@@ -197,6 +200,7 @@ class Walker(private val companion: String?) {
     /** The keyboard moves the page when it comes up, so the next step waits for it. */
     private fun tap(name: String) {
         val thing = reach(name)
+        before = automation.takeScreenshot()
         device.click(thing.middle.x, thing.middle.y)
         if (!thing.node.isEditable) return
         val end = SystemClock.uptimeMillis() + REST
@@ -264,6 +268,7 @@ class Walker(private val companion: String?) {
 
     /** Takes a picture once the screen has come to rest, and writes down what a screen reader finds. */
     fun shoot(name: String) {
+        awaitPage()
         var last = automation.takeScreenshot()
         val end = SystemClock.uptimeMillis() + 4_000
         while (SystemClock.uptimeMillis() < end) {
@@ -285,6 +290,19 @@ class Walker(private val companion: String?) {
                     file.appendLine("${"  ".repeat(depth)}$kind $frame $said")
                 }
             }
+        }
+    }
+
+    /**
+     * Waits until the last touch shows. A screen reader finds a page a second or two before an
+     * emulator has drawn it, and the page before it is at rest all that time.
+     */
+    private fun awaitPage() {
+        val old = before ?: return
+        before = null
+        val end = SystemClock.uptimeMillis() + PATIENCE / 3
+        while (SystemClock.uptimeMillis() < end && looksSame(old, automation.takeScreenshot())) {
+            SystemClock.sleep(200)
         }
     }
 
