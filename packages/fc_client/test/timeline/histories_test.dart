@@ -26,8 +26,18 @@ void main() {
       14761, 15862, 17061, 18205, 18446, 18447, 25637, 28145, 29807, //
       30981, 33340, 35577, 37525, 41158, 42473, 44045, 50493, 61675, 67873, //
       81147, 91251, 113681, 141939, 200687, 202707, 229479, 232337, 246255, //
-      248479, 295397, 325858, 331505, 403387,
+      248479, 295397, 325858, 331505, 403387, 660575,
     ].forEach(live);
+  });
+
+  // The rows that a phone gets can be older than what it saw in the meantime.
+  test('nor do those that did so when their rows came late', () {
+    for (final seed in [
+      649059, 721283, 725859, 726150, 726276, 735879, 736406, 736456, //
+      738271, 742137, 742725, 766329, 775043,
+    ]) {
+      live(seed, isSlow: true);
+    }
   });
 
   test('no history changes an id, loses a message or shows one twice', () {
