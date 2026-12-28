@@ -28,9 +28,10 @@ jobs:
       fail-fast: false
       matrix:
         looks: [light dark, text ipad]
+    # A job that has begun may end, or a busy day would never show a result. Of those that wait, only the newest stays.
     concurrency:
       group: devices-ios-tour-${{ matrix.looks }}-${{ github.ref }}
-      cancel-in-progress: true
+      cancel-in-progress: false
     runs-on: macos-26
     timeout-minutes: 60
     steps:
@@ -49,7 +50,7 @@ jobs:
     name: "iOS: app"
     concurrency:
       group: devices-ios-app-${{ github.ref }}
-      cancel-in-progress: true
+      cancel-in-progress: false
     runs-on: macos-26
     timeout-minutes: 60
     steps:
@@ -72,7 +73,7 @@ jobs:
         looks: [light dark, large tablet]
     concurrency:
       group: devices-android-tour-${{ matrix.looks }}-${{ github.ref }}
-      cancel-in-progress: true
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -109,7 +110,7 @@ jobs:
           - { edition: play, api: 34 }
     concurrency:
       group: devices-android-app-${{ matrix.edition }}-${{ github.ref }}
-      cancel-in-progress: true
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
