@@ -40,7 +40,8 @@ curl "$PHONE/v1/chat/completions" \
 ```
 
 The answer is in `choices[0].message.content`. Add `"stream": true` to get it piece by piece. `model` may be left
-out: the agent uses its own, and the answer names the model that wrote it.
+out: the agent uses its own whatever you write there. The answer then has the name of the agent as its `model`, or, if
+you asked for a model, the one that wrote it.
 
 Programs made for OpenAI take `http://192.168.1.20:8642/v1` as the address and the key as the API key.
 
