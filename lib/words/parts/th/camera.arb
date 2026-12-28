@@ -7,7 +7,7 @@
   "cameraRecording": "กำลังอัดวิดีโอ เหลือ {seconds} วิ",
   "cameraSaving": "กำลังบันทึกไฟล์…",
   "cameraStop": "หยุด",
-  "cameraScanTitle": "หันกล้องไปที่โค้ด",
+  "cameraScanTitle": "เล็งกล้องไปที่โค้ด",
   "cameraClose": "ปิด",
   "cameraNotAvailable": "ใช้กล้องไม่ได้ ตรวจสอบในการตั้งค่าโทรศัพท์ว่าอนุญาตให้ FlutterClaw ใช้กล้องแล้ว"
 }

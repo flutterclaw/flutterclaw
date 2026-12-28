@@ -14,7 +14,7 @@
   "pickEffortMedium": "ปานกลาง",
   "pickEffortHigh": "มาก",
   "pickEffortXhigh": "มากเป็นพิเศษ",
-  "pickEffortMax": "สูงสุด",
+  "pickEffortMax": "มากที่สุด",
   "pickAgent": "ให้ใครตอบ",
   "pickAgentNone": "ยังไม่มีเอเจนต์",
   "pickAgentUnreachable": "ไม่ได้เชื่อมต่อ"

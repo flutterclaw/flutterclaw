@@ -40,7 +40,7 @@
   "chatsPin": "ปักหมุด",
   "chatsUnpin": "เลิกปักหมุด",
   "chatsMarkRead": "ทำเครื่องหมายว่าอ่านแล้ว",
-  "chatsMarkUnread": "ทำเครื่องหมายว่ายังไม่อ่าน",
+  "chatsMarkUnread": "ทำเครื่องหมายว่ายังไม่ได้อ่าน",
   "chatsRead": "อ่านแล้ว",
   "chatsArchive": "เก็บถาวร",
   "chatsUnarchive": "เลิกเก็บถาวร",
@@ -48,8 +48,8 @@
   "chatsUnarchivedDone": "ย้ายกลับไปที่แชทของคุณแล้ว",
   "chatsRenameTitle": "เปลี่ยนชื่อแชท",
   "chatsDeleteTitle": "ลบ “{title}” ใช่ไหม",
-  "chatsDeleteText": "ระบบจะลบแชททั้งหมดนี้ออกจาก {machine} การลบนี้เลิกทำไม่ได้",
-  "chatsDeleteTextHere": "ระบบจะลบแชททั้งหมดนี้ การลบนี้เลิกทำไม่ได้",
+  "chatsDeleteText": "ระบบจะลบแชทนี้ทั้งแชทออกจาก {machine} และเลิกทำไม่ได้",
+  "chatsDeleteTextHere": "ระบบจะลบแชทนี้ทั้งแชท และเลิกทำไม่ได้",
   "chatsArchiveEmpty": "ไม่มีรายการที่เก็บถาวร",
-  "chatsArchiveEmptyText": "เก็บแชทถาวรเพื่อเก็บให้พ้นตาโดยไม่สูญหาย"
+  "chatsArchiveEmptyText": "เก็บแชทถาวรเพื่อซ่อนจากรายการ โดยที่แชทไม่หายไป"
 }

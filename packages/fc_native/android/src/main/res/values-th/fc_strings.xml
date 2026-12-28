@@ -2,7 +2,7 @@
 <resources>
     <string name="fc_service_text">เอเจนต์ของคุณพร้อมใช้งาน</string>
     <string name="fc_service_stop">หยุด</string>
-    <string name="fc_topic_approvals">ต้องการคุณ</string>
+    <string name="fc_topic_approvals">รอคุณอยู่</string>
     <string name="fc_topic_questions">คำถาม</string>
     <string name="fc_topic_replies">การตอบกลับ</string>
     <string name="fc_topic_routines">กิจวัตร</string>
@@ -13,6 +13,6 @@
     <string name="fc_ask">ถาม</string>
     <string name="fc_widget_title">เอเจนต์ของคุณ</string>
     <string name="fc_widget_line">เปิดแอปเพื่อเริ่มต้น</string>
-    <string name="fc_widget_description">สิ่งที่เอเจนต์ต้องการจากคุณและสิ่งที่จะมาถึง</string>
+    <string name="fc_widget_description">สิ่งที่รอคุณอยู่และสิ่งที่จะทำต่อไป</string>
     <string name="fc_posted_label">การแจ้งเตือนสำหรับเอเจนต์ของคุณ</string>
 </resources>

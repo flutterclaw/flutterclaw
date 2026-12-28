@@ -1,7 +1,7 @@
 {
   "appChats": "แชท",
   "appInbox": "กล่องเข้า",
-  "appInboxBadge": "{count, plural, other{{count} รายการต้องการคุณ}}",
+  "appInboxBadge": "{count, plural, other{{count} รายการรอคุณอยู่}}",
   "appRoutines": "กิจวัตร",
   "appAgents": "เอเจนต์",
   "appSearch": "ค้นหา",
@@ -48,9 +48,11 @@
   "appIncrease": "เพิ่มค่า",
   "appDecrease": "ลดค่า",
   "appSidebar": "แถบด้านข้าง",
-  "appResizeSheet": "ปรับขนาดแผ่นงาน",
+  "appResizeSheet": "ปรับขนาดแผง",
   "appToLatest": "ไปที่ข้อความล่าสุด",
   "appOwnerKey": "แสดงคีย์ใหม่ของโทรศัพท์เครื่องนี้",
   "appOwnerBackup": "สร้างข้อมูลสำรองของเอเจนต์ของคุณ",
-  "appOwnerErase": "ลบทุกอย่างใน FlutterClaw"
+  "appOwnerErase": "ลบทุกอย่างใน FlutterClaw",
+  "appOwnerAccess": "ให้คนอื่นใช้เอเจนต์ของคุณได้",
+  "appOwnerRestore": "แทนที่ทุกอย่างด้วยข้อมูลสำรอง"
 }
