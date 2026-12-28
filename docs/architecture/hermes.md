@@ -113,7 +113,7 @@ its words will be. This is how the app makes one chat of them. The code is in
   result is lost is no longer shown as running.
 - **What others take back.** After `rewind` or `reset` nobody can tell from new rows how many of the old ones
   are gone, so the app reads back to a row that was there before the change. It never takes back what its own
-  user has not seen: when others said something while the agent was being stopped, the change fails.
+  user has not seen when they asked for it: when anybody said something while the agent stopped, the change fails.
 - **Failures.** The row of a failed turn (`failed_turn`) carries `error` and `error_surface` in
   `display_metadata`, as the event did. A chat that is loaded offers the same way out as one that was watched.
   After a tool that is "continue" and never "send again".
@@ -135,6 +135,9 @@ its words will be. This is how the app makes one chat of them. The code is in
   like one, an answered request does not say by whom, and the words of a voice note come with the
   end of the turn. `packages/fc_client/test/e2e/phone_fields_test.dart` runs the app that way, and
   `test/timeline/histories_test.dart` runs random histories of both kinds of server.
+- **A search by hand.** `test/timeline/hunt.dart` reads many random histories in no time.
+  `test/e2e/crowd.dart` lets several devices use one chat of a real gateway at once, over connections that are slow
+  and break, while the phone crashes and somebody rewrites, branches or summarizes.
 
 ## Routines
 
