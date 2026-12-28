@@ -10,6 +10,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support.dart';
 
 void main() {
+  testWidgets('a title that opens something is as large as other targets', (
+    tester,
+  ) async {
+    await tester.pumpFcApp(
+      home: FcPage(
+        title: 'Molty',
+        largeTitle: false,
+        subtitle: 'This phone',
+        onTitleTap: () {},
+        slivers: const [SliverToBoxAdapter()],
+      ),
+      look: const FcLook(DesignLanguage.cupertino),
+    );
+    expect(tester.findObstacles(target: 44), isEmpty);
+  });
+
   testWidgets('a large title stays in one line at the largest text', (
     tester,
   ) async {

@@ -33,7 +33,8 @@ class _EmojiSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final words = context.words;
     final all = _suggested.characters.toList();
-    final cell = MediaQuery.textScalerOf(context).scale(FcSpace.x12) + 4;
+    // The grid makes them narrower than this until the last one fits.
+    final cell = MediaQuery.textScalerOf(context).scale(FcSpace.x12) + 10;
     return CustomScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [

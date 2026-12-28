@@ -170,8 +170,15 @@ class AppleBarTitle extends StatelessWidget {
         onTap: onTap,
         child: Pressable(
           onTap: onTap,
-          builder: (context, state) =>
-              Opacity(opacity: state.pressed ? 0.5 : 1, child: content),
+          builder: (context, state) => Opacity(
+            opacity: state.pressed ? 0.5 : 1,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: onTap == null ? 0 : fc.target,
+              ),
+              child: content,
+            ),
+          ),
         ),
       ),
     );
