@@ -15,6 +15,7 @@ void main() {
     for (var seed = _first; seed < _first + _count; seed++) {
       try {
         live(seed);
+        live(seed, isSlow: true);
         for (final (numbersCalls, isPhone) in [
           (false, false),
           (true, false),

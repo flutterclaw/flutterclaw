@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:fc_client/src/api/chat_handle.dart';
 import 'package:fc_client/src/api/machine.dart';
 import 'package:fc_client/src/api/timeline.dart';
+import 'package:fc_client/src/ports/outbox.dart';
 import 'package:fc_core/fc_core.dart';
 
 import '../../support/chat_app.dart';
@@ -108,8 +109,25 @@ final class Person implements HttpRequester {
     _ids.clear();
     _check(next.timeline.value);
     _watching = next.timeline.changes.listen(_check);
+    if (_crowd.isLoud) _noteOutbox();
     if (_crowd.chance(0.5)) next.isVisible = true;
   }
+
+  void _noteOutbox() {
+    final ref = chat.details.value.ref;
+    if (ref == null) return;
+    unawaited(_sending?.cancel());
+    _sending = app.outbox
+        .of(ref)
+        .changes
+        .listen(
+          (all) => _crowd.note(
+            '   $name has ${[for (final own in all) '${own.message.text}: ${own.state}']}',
+          ),
+        );
+  }
+
+  StreamSubscription<List<Outgoing>>? _sending;
 
   void say(SendMode mode) {
     final text = _crowd.word('user');
@@ -231,7 +249,7 @@ final class Person implements HttpRequester {
   ].join('\n');
 
   void _check(Timeline timeline) {
-    void wrong(String what) => _crowd.report('$name: $what');
+    void wrong(String what) => _crowd.report('$name: $what\n$picture');
     final ids = <String>{};
     for (final item in timeline.items) {
       if (!ids.add(item.id)) wrong('the id ${item.id} is there twice');

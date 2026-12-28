@@ -16,13 +16,13 @@ import 'outgoing.dart';
 
 /// Somebody looks at the history [seed] while the network and the app come and
 /// go. Fails when an id changes, or when something is lost or shown twice.
-void live(int seed) {
+void live(int seed, {bool isSlow = false}) {
   final random = Random(seed);
   final tape = Tape(random, numbersCalls: seed % 4 == 2, isPhone: seed.isOdd);
   for (var i = 0; i < 5; i++) {
     tape.turn();
   }
-  final reader = Reader(tape, random);
+  final reader = Reader(tape, random, isSlow: isSlow);
   try {
     while (!reader.isAtEnd) {
       reader.live(random.nextInt(40));
@@ -96,13 +96,21 @@ TimelineBook bookOf(Tape tape, {KeyBook? keys}) =>
 
 /// Somebody who looks at a chat while the network and the app come and go.
 final class Reader {
-  Reader(this.tape, this.random, {this.readsAll = false});
+  Reader(
+    this.tape,
+    this.random, {
+    this.readsAll = false,
+    this.isSlow = false,
+  });
 
   final Tape tape;
   final Random random;
 
   /// Every page has all rows, and nothing happens while it is read.
   final bool readsAll;
+
+  /// The machine answers a question for rows a while after it was asked.
+  final bool isSlow;
   late TimelineBook book = bookOf(tape);
   int at = 0;
   String _pending = '[]';
@@ -163,9 +171,17 @@ final class Reader {
       case 2:
         // The answer to a question is on its way while more happens.
         log.add('late@$at');
-        final rows = _page();
         final mark = book.mark;
+        final asked = at;
+        // Everything that it told before the answer comes before that too.
+        final answered = isSlow ? _later(random.nextInt(60)) : at;
+        at = answered;
+        final rows = _page();
+        at = asked;
         final reads = _catchUps;
+        while (at < answered && !isAtEnd) {
+          watch();
+        }
         for (var i = random.nextInt(12); i >= 0 && !isAtEnd; i--) {
           watch();
         }
