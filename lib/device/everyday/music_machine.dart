@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:just_audio/just_audio.dart';
 
 /// Plays one file or address. Everything about calls, headphones and other
@@ -32,6 +34,47 @@ abstract interface class RecordingMachine implements MusicMachine {
   Future<void> setSpeed(double factor);
 }
 
+/// What the player of the system may load for [address]: only the one thing that
+/// stands there, unless it is a list on the web, whose entries were looked at
+/// before. A list in a file could name any address, in the network at home too, and
+/// the player would ask there without a question to anybody. An agent can write
+/// such a file, and other people can send one as a voice message.
+///
+/// Throws a [PlayerException] when a file is a list.
+@visibleForTesting
+Future<AudioSource> soundAt(Uri address) async {
+  final name = address.path.toLowerCase();
+  if (!address.isScheme('file')) {
+    // The plugin would take the end of a fragment for the kind as well.
+    return name.endsWith('.m3u8')
+        ? HlsAudioSource(address)
+        : ProgressiveAudioSource(address);
+  }
+  if (_listNames.hasMatch(name) || await _isList(File.fromUri(address))) {
+    throw PlayerException(0, 'A list and no sound', null);
+  }
+  return ProgressiveAudioSource(address);
+}
+
+final RegExp _listNames = RegExp(r'\.(?:m3u8?|mpd|pls)$');
+
+/// The system knows a list by its first line, whatever the file is called.
+Future<bool> _isList(File file) async {
+  final RandomAccessFile open;
+  try {
+    open = await file.open();
+  } on FileSystemException {
+    // The player says that it is not there.
+    return false;
+  }
+  try {
+    final start = String.fromCharCodes(await open.read(256));
+    return start.contains('#EXTM3U');
+  } finally {
+    await open.close();
+  }
+}
+
 /// just_audio. One player for one source, so that nothing holds a decoder
 /// while there is no music.
 final class PluginMusicMachine implements RecordingMachine {
@@ -56,8 +99,8 @@ final class PluginMusicMachine implements RecordingMachine {
       .asBroadcastStream();
 
   @override
-  Future<void> load(Uri source) =>
-      _player.setAudioSource(AudioSource.uri(source));
+  Future<void> load(Uri source) async =>
+      _player.setAudioSource(await soundAt(source));
 
   @override
   Future<void> play() async {

@@ -277,6 +277,10 @@ name again, so a server that gives another answer the second time, or a playlist
 playlist, can make it send a request into the home network. The answer is played and
 reaches no agent.
 
+A file is played as one sound, a voice message of somebody else as well as a file that an
+agent has written. A list of addresses in a file is refused: the player would load them
+without a check and without a question to anybody.
+
 File tools resolve every path, symbolic links included, and refuse whatever lies
 outside the workspace.
 
