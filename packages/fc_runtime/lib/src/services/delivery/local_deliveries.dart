@@ -252,7 +252,10 @@ final class LocalDeliveries implements DeliveryLedger {
   }
 
   void _start(ChannelHub hub, Delivery delivery, (String, String) chat) {
-    _kernel.store.deliveries.markSending(delivery.id, now: _kernel.now);
+    final store = _kernel.store;
+    store.durable(
+      () => store.deliveries.markSending(delivery.id, now: _kernel.now),
+    );
     final cancel = CancelToken();
     final end = _send(hub, delivery, cancel).whenComplete(() {
       _active.remove(chat);

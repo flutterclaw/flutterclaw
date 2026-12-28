@@ -186,6 +186,11 @@ started are looked at once:
 If other prompts of the session ran in between, the model decides again about
 the calls that had not begun: what it wanted may be out of date.
 
+When the phone itself loses power, what the system has not written to the flash memory yet is
+gone as well. So a prompt that is accepted, a tool with effects that begins, a message on its
+way and a run of a routine are written through (`StateStore.durable`) before the next step.
+Everything else can miss its last seconds, and is done again.
+
 A system kill in the background is normal on iOS and does not count as a crash.
 
 A session with `NewSession.isTemporary`, such as that of a question beside a chat, does

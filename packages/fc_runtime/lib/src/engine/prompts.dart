@@ -82,7 +82,8 @@ final class LocalPrompts implements PromptService, TurnHost {
         detail: 'The agent "${session.agentId}" of this session is gone.',
       );
     }
-    final admission = store.transaction(() {
+    // Whoever sent it is told that it is here, and does not send it again.
+    final admission = store.durable(() {
       final admission = store.admissions.admit(
         prompt.sessionId == session.id ? prompt : _moved(prompt, session.id),
         id: _kernel.randomId(),

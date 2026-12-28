@@ -296,7 +296,7 @@ final class LocalCron implements CronService {
     }
     final comesSoon = next != null && _comesSoon(job, due, now, next);
     final cron = _kernel.store.cron;
-    final run = _kernel.store.transaction(() {
+    final run = _kernel.store.durable(() {
       cron.save(job.copyWith(nextRunAt: next));
       final run = cron.beginRun(
         id: randomHex(8),

@@ -200,13 +200,15 @@ final class ToolRound {
           ),
           onStart: () {
             try {
-              turn.kernel.store.admissions.markToolStarted(
+              final store = turn.kernel.store;
+              void mark() => store.admissions.markToolStarted(
                 turn.admissionId,
                 callId: plan.call.id,
                 toolName: match.tool.name,
                 hasEffects: hasEffects,
                 now: turn.kernel.now,
               );
+              hasEffects ? store.durable(mark) : mark();
             } on Object {
               // After a crash nobody would know that it had run, and it would
               // run again. So neither it nor the rest of a batch may begin.

@@ -12,7 +12,9 @@ final class GatewayDb {
   GatewayDb._(this._db) {
     _db
       ..execute('PRAGMA journal_mode = WAL')
-      ..execute('PRAGMA synchronous = NORMAL')
+      // It is seldom written, and whoever was removed must not be back after the
+      // phone has lost its power.
+      ..execute('PRAGMA synchronous = FULL')
       ..execute('PRAGMA foreign_keys = ON')
       ..execute('PRAGMA busy_timeout = 2000')
       ..execute('PRAGMA journal_size_limit = 1048576')

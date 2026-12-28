@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:meta/meta.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'schema.dart';
@@ -22,7 +23,8 @@ final class StateDbInUse implements Exception {
 /// What is committed survives the end of the process, however it ends. When the
 /// phone itself loses power, the last commits before that can be missing, but
 /// the file is never damaged: to be sure of each one would cost a write to the
-/// flash memory for every message and every tool call.
+/// flash memory for every step. Those that must not be missing are made with
+/// [durable].
 ///
 /// SQLite calls are synchronous. They run on the runtime isolate, never on the
 /// UI isolate. Queries use an index and read little; only a search for a very
@@ -50,7 +52,7 @@ final class StateDb {
   /// file.
   factory StateDb.open(String path) {
     Directory(File(path).parent.path).createSync(recursive: true);
-    final db = sqlite3.open(path);
+    final db = sqlite3.open(path, vfs: fileSystem);
     try {
       return StateDb._(db);
     } on Object catch (error) {
@@ -91,6 +93,11 @@ final class StateDb {
     }
     return aside;
   }
+
+  /// The name of the file system of SQLite that [StateDb.open] uses. Null is
+  /// that of the phone.
+  @visibleForTesting
+  static String? fileSystem;
 
   // Result codes of SQLite.
   static const int _busy = 5;
@@ -256,6 +263,20 @@ final class StateDb {
     } finally {
       _depth--;
       _isAborted = false;
+    }
+  }
+
+  /// Like [transaction], and still there after the phone has lost its power, with
+  /// everything before it. For what somebody outside of the phone hears of, or
+  /// what must not happen twice. Within another transaction it is only as safe
+  /// as that one.
+  T durable<T>(T Function() body) {
+    if (_depth > 0) return transaction(body);
+    _db.execute('PRAGMA synchronous = FULL');
+    try {
+      return transaction(body);
+    } finally {
+      _db.execute('PRAGMA synchronous = NORMAL');
     }
   }
 

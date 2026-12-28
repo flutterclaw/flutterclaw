@@ -81,6 +81,10 @@ final class StateStore {
   /// Runs [body] atomically: all of its writes are kept, or none.
   T transaction<T>(T Function() body) => _db.transaction(body);
 
+  /// Like [transaction], and safe even if the phone loses its power right after.
+  /// Costs a write to the flash memory.
+  T durable<T>(T Function() body) => _db.durable(body);
+
   void checkpoint() => _db.checkpoint();
 
   /// Whether the last write failed because the phone has no space left.
