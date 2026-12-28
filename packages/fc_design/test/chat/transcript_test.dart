@@ -234,6 +234,43 @@ void main() {
       await tester.pumpAndSettle();
       expect(end(tester, 60), moreOrLessEquals(bottom, epsilon: 0.01));
     });
+
+    // Whether the last one is laid out decides whether the height of everything is
+    // known or guessed, and that decides where the last one is.
+    testWidgets('slides past messages of very different height', (
+      tester,
+    ) async {
+      for (var height = 100; height <= 2400; height += 100) {
+        for (final last in [1.0, 60.0, 900.0]) {
+          final chat = await pump(tester, count: 3, reduceMotion: false);
+          chat.change(() {
+            chat.heights
+              ..['m3'] = height.toDouble()
+              ..['m4'] = last;
+            chat.ids = [...chat.ids, 'm3', 'm4'];
+          });
+          final before = <int, double>{};
+          for (var i = 0; i < 30; i++) {
+            await tester.pump(const Duration(milliseconds: 16));
+            expect(tester.takeException(), isNull, reason: '$height, $last');
+            for (final one in [2, 3, 4]) {
+              if (mark(one).evaluate().isEmpty) continue;
+              final now = top(tester, one);
+              if (before[one] case final before?) {
+                expect(
+                  before - now,
+                  inInclusiveRange(-0.01, 120),
+                  reason: 'm$one jumps in frame $i: $height, $last',
+                );
+              }
+              before[one] = now;
+            }
+          }
+          expect(end(tester, 4), moreOrLessEquals(bottom, epsilon: 0.01));
+          await tester.pumpWidget(const SizedBox());
+        }
+      }
+    });
   });
 
   group('while reading', () {

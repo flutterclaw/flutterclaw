@@ -62,7 +62,8 @@ class RenderTranscriptViewport extends RenderViewport
     required double cacheOrigin,
   }) {
     // Every attempt begins with what is above the center.
-    if (growthDirection == GrowthDirection.reverse) above = below = 0;
+    final isAbove = growthDirection == GrowthDirection.reverse;
+    if (isAbove) above = below = 0;
     return super.layoutChildSequence(
       child: child,
       scrollOffset: scrollOffset,
@@ -73,7 +74,8 @@ class RenderTranscriptViewport extends RenderViewport
       crossAxisExtent: crossAxisExtent,
       growthDirection: growthDirection,
       advance: advance,
-      remainingCacheExtent: remainingCacheExtent,
+      remainingCacheExtent:
+          remainingCacheExtent + (isAbove ? 0 : _position.ahead),
       cacheOrigin: cacheOrigin,
     );
   }

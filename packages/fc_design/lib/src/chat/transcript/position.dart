@@ -93,6 +93,11 @@ final class TranscriptPosition extends ScrollPositionWithSingleContext {
   double get distance =>
       hasContentDimensions ? math.max(0, maxScrollExtent - pixels) : 0;
 
+  /// How far below the view the layout has to reach. Where the end is on its way in,
+  /// its height decides about the position, and an estimate of it could change with
+  /// the position in turn.
+  double get ahead => _following ? math.max(0, _distance) : 0;
+
   /// The first message that is not covered, and how far its top is below the
   /// place where reading begins.
   ({String id, double offset})? get place {
