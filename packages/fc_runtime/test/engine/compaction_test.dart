@@ -118,6 +118,51 @@ void main() {
     ], contains('compacting'));
   });
 
+  for (final isLast in [false, true]) {
+    test(
+      'why a turn failed stays with it ${isLast ? 'at the end' : ''}'.trim(),
+      () async {
+        final engine = _small();
+        final session = await engine.newSession();
+        _fill(engine, session.id, 40);
+        void add(String role, String text, [String? kind]) =>
+            engine.store.messages.append(
+              session.id,
+              MessageDraft(
+                role: role,
+                at: engine.kernel.now,
+                text: text,
+                displayKind: kind,
+                displayData: {if (kind != null) 'failure': 'timeout'},
+                turnId: 'turn-1',
+              ),
+            );
+        add('user', 'Write a book');
+        // So long that only what comes after it is kept.
+        add('assistant', 'Once upon a time ' * 4000);
+        add('assistant', 'Too late', DisplayKind.failedTurn);
+        if (!isLast) add('user', 'Never mind');
+        await engine.sessions.mutate(
+          SessionMutation(
+            sessionId: session.id,
+            requestId: 'c',
+            change: const CompactSession(),
+          ),
+          by: Principal.owner,
+        );
+        expect(_summaries(engine), 1);
+        final all = engine.sessions
+            .messages(session.id, const MessageQuery(limit: 1000))
+            .messages;
+        final reason = all.indexWhere(
+          (row) => row.displayKind == DisplayKind.failedTurn,
+        );
+        expect(all[reason - 1].text, startsWith('Once'));
+        expect(all[reason].turnId, 'turn-1');
+      },
+    );
+  }
+
   test('the prompt is frozen again after it, and then stays', () async {
     final engine = _small();
     final session = await engine.newSession();

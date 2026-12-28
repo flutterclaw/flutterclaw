@@ -23,6 +23,7 @@ MessageRecord shownMessage(MessageRecord row, Phrases say) =>
         finish: row.finish,
         submissionId: row.submissionId,
         externalId: row.externalId,
+        turnId: row.turnId,
         usage: row.usage,
       );
 

@@ -71,6 +71,7 @@ CompactionPlan? planCompaction(
     tokens += cost;
     cut--;
   }
+  cut = _behindNotices(rows, cut);
   while (cut > 0 &&
       (rows[cut].message.role == 'tool' || isMachinery(rows[cut - 1]))) {
     cut--;
@@ -92,6 +93,23 @@ CompactionPlan? planCompaction(
     kept: rows.sublist(cut),
     takesOpenRequest: openRequestId != null && request < cut,
   );
+}
+
+/// The place [cut] or one near to it, so that what only people see stays with
+/// the turn it is about.
+int _behindNotices(List<HistoryRow> rows, int cut) {
+  bool isNotice(int index) =>
+      DisplayKind.notForModel.contains(rows[index].message.displayKind);
+  var place = cut;
+  while (place < rows.length && isNotice(place)) {
+    place++;
+  }
+  if (place < rows.length) return place;
+  // Nothing comes after them, and something has to be kept.
+  while (cut > 0 && isNotice(cut)) {
+    cut--;
+  }
+  return cut;
 }
 
 bool _isWorthIt(List<HistoryRow> replaced, int minTokens) {
