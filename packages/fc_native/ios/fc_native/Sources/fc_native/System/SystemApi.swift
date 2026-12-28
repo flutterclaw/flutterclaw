@@ -30,7 +30,7 @@ final class SystemApi: @preconcurrency SystemHostApi {
 
   // MARK: Time in the background
 
-  func acquireLease(lease: NativeLease) async { await native.leases.acquire(lease) }
+  func acquireLease(lease: NativeLease) async { native.leases.acquire(lease) }
 
   func reportProgress(leaseId: String, done: Int64, total: Int64, subtitle: String) {
     native.leases.report(leaseId, done: Int(done), total: Int(total), subtitle: subtitle)

@@ -55,12 +55,16 @@ final class Leases {
 
   // MARK: What Dart asks for
 
-  func acquire(_ lease: NativeLease) async {
+  func acquire(_ lease: NativeLease) {
     hold(lease.id, seconds: lease.limitSeconds)
     guard lease.isUserStarted, !isInBackground, let extender else { return }
-    await extender.start(lease)
-    // The lease may be over by now, while the system was still thinking about it.
-    if limits[lease.id] == nil { extender.finish(lease.id) }
+    // The work begins at once. The system asks another process whether it may have time of its
+    // own, and nobody should wait longer for an answer because of that.
+    Task {
+      await extender.start(lease)
+      // The lease may be over by now, while the system was still thinking about it.
+      if limits[lease.id] == nil { extender.finish(lease.id) }
+    }
   }
 
   /// Keeps the process awake until Dart had the time to start and to take a lease of its own,

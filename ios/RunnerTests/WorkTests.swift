@@ -17,10 +17,24 @@ final class WorkTests: XCTestCase {
   private final class Extender: WorkExtender {
     var onEnded: ((String) -> Void)?
     var covered: Set<String> = []
-    func start(_ lease: NativeLease) async { covered.insert(lease.id) }
+    var finished: [String] = []
+    /// The system thinks about a request until it is told to go on.
+    var requests = AsyncStream<Void>.makeStream()
+    let didStart = XCTestExpectation(description: "The system gives time")
+    let didFinish = XCTestExpectation(description: "The time is given back")
+
+    func start(_ lease: NativeLease) async {
+      for await _ in requests.stream { break }
+      covered.insert(lease.id)
+      didStart.fulfill()
+    }
+
     func covers(_ leaseId: String) -> Bool { covered.contains(leaseId) }
     func report(_ leaseId: String, done: Int, total: Int, subtitle: String) {}
-    func finish(_ leaseId: String) { covered.remove(leaseId) }
+    func finish(_ leaseId: String) {
+      finished.append(leaseId)
+      if covered.remove(leaseId) != nil { didFinish.fulfill() }
+    }
   }
 
   private func lease(_ id: String, isUserStarted: Bool = false) -> NativeLease {
@@ -34,8 +48,8 @@ final class WorkTests: XCTestCase {
     let leases = Leases(time: time, extender: nil, isInBackground: false)
     var changes: [Bool] = []
     leases.onEmptyChanged = { changes.append($0) }
-    await leases.acquire(lease("a"))
-    await leases.acquire(lease("b"))
+    leases.acquire(lease("a"))
+    leases.acquire(lease("b"))
     XCTAssertEqual(time.begun, 0)
     leases.didEnterBackground()
     XCTAssertEqual(time.begun, 1)
@@ -53,8 +67,8 @@ final class WorkTests: XCTestCase {
     let leases = Leases(time: time, extender: nil, isInBackground: true)
     var expired: [String] = []
     leases.onExpired = { expired.append($0) }
-    await leases.acquire(lease("b"))
-    await leases.acquire(lease("a"))
+    leases.acquire(lease("b"))
+    leases.acquire(lease("a"))
     time.onRunningOut?()
     time.onRunningOut?()
     XCTAssertEqual(expired, ["a", "b"])
@@ -69,8 +83,10 @@ final class WorkTests: XCTestCase {
     let leases = Leases(time: time, extender: extender, isInBackground: false)
     var expired: [String] = []
     leases.onExpired = { expired.append($0) }
-    await leases.acquire(lease("user", isUserStarted: true))
-    await leases.acquire(lease("other"))
+    leases.acquire(lease("user", isUserStarted: true))
+    leases.acquire(lease("other"))
+    extender.requests.continuation.yield()
+    await fulfillment(of: [extender.didStart], timeout: 10)
     leases.didEnterBackground()
     time.onRunningOut?()
     XCTAssertEqual(expired, [])
@@ -82,6 +98,21 @@ final class WorkTests: XCTestCase {
     time.onRunningOut?()
     XCTAssertEqual(expired, ["user", "other"])
     XCTAssertTrue(leases.isEmpty)
+  }
+
+  @MainActor
+  func testNobodyWaitsUntilTheSystemHasThoughtAboutMoreTime() async {
+    let extender = Extender()
+    let leases = Leases(time: Time(), extender: extender, isInBackground: false)
+    leases.acquire(lease("short", isUserStarted: true))
+    XCTAssertFalse(leases.isEmpty)
+    leases.release("short")
+    XCTAssertTrue(leases.isEmpty)
+    XCTAssertEqual(extender.finished, ["short"])
+    // It comes too late, and is given back.
+    extender.requests.continuation.yield()
+    await fulfillment(of: [extender.didStart, extender.didFinish], timeout: 10)
+    XCTAssertEqual(extender.covered, [])
   }
 
   @MainActor
@@ -126,7 +157,7 @@ final class WorkTests: XCTestCase {
     var expired: [String] = []
     leases.onExpired = { expired.append($0) }
     leases.gain(.wake)
-    await leases.acquire(lease("a"))
+    leases.acquire(lease("a"))
     time.onRunningOut?()
     XCTAssertEqual(expired, [])
     leases.lose(.wake)
