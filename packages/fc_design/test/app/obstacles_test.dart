@@ -169,4 +169,60 @@ void main() {
       startsWith('Faint: 2.6'),
     ]);
   });
+
+  testWidgets('what the keys miss', (tester) async {
+    Widget button(String name, {bool byKeys = true}) => ExcludeFocus(
+      excluding: !byKeys,
+      child: FcButton(label: name, onPressed: () {}),
+    );
+    await tester.pumpFcApp(
+      home: FcPage(
+        title: 'Files',
+        slivers: [
+          SliverList.list(
+            children: [
+              button('Open'),
+              button('Open', byKeys: false),
+              // The focus is around the button, and Return opens the card.
+              Semantics(
+                button: true,
+                label: 'Budget',
+                container: true,
+                explicitChildNodes: true,
+                onTap: () {},
+                child: TappableSurface(
+                  color: const Color(0xFFEEEEEE),
+                  radius: 12,
+                  onTap: () {},
+                  child: SizedBox(
+                    height: 120,
+                    child: Center(child: button('Delete', byKeys: false)),
+                  ),
+                ),
+              ),
+              Semantics(
+                button: true,
+                label: 'Quiet',
+                container: true,
+                onTap: () {},
+                child: const Focus(
+                  includeSemantics: false,
+                  child: SizedBox(height: 60),
+                ),
+              ),
+              // Something moves with every step.
+              const SizedBox(height: 700),
+              button('Last'),
+            ],
+          ),
+        ],
+      ),
+      look: const FcLook(DesignLanguage.cupertino),
+    );
+    expect(await tester.findKeyGaps(most: 12), [
+      'Not reached: “Open”',
+      'Not reached: “Delete”',
+      'Focus not seen: “Quiet”',
+    ]);
+  });
 }
