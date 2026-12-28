@@ -5,7 +5,7 @@
   "chatsOnMachine": "{machine} · {preview}",
   "chatsNowOnMachine": "{what} · {machine}",
   "chatsWaits": "आपका जवाब चाहिए",
-  "chatsUnread": "अनपढ़ी",
+  "chatsUnread": "बिना पढ़ी",
   "chatsFilter": "फ़िल्टर",
   "chatsAll": "सभी चैट",
   "chatsByAgent": "एजेंट",
@@ -40,7 +40,7 @@
   "chatsPin": "पिन करें",
   "chatsUnpin": "अनपिन करें",
   "chatsMarkRead": "पढ़ी हुई मार्क करें",
-  "chatsMarkUnread": "अनपढ़ी मार्क करें",
+  "chatsMarkUnread": "बिना पढ़ी मार्क करें",
   "chatsRead": "पढ़ी",
   "chatsArchive": "आर्काइव करें",
   "chatsUnarchive": "आर्काइव से निकालें",
@@ -48,8 +48,8 @@
   "chatsUnarchivedDone": "आपकी चैट में वापस ले आई गई",
   "chatsRenameTitle": "चैट का नाम बदलें",
   "chatsDeleteTitle": "“{title}” मिटाएँ?",
-  "chatsDeleteText": "पूरी चैट {machine} से मिटा दी जाएगी। इसे वापस नहीं पलटा जा सकता।",
-  "chatsDeleteTextHere": "पूरी चैट मिटा दी जाएगी। इसे वापस नहीं पलटा जा सकता।",
+  "chatsDeleteText": "पूरी चैट {machine} से मिटा दी जाएगी। इसे वापस नहीं लाया जा सकता।",
+  "chatsDeleteTextHere": "पूरी चैट मिटा दी जाएगी। इसे वापस नहीं लाया जा सकता।",
   "chatsArchiveEmpty": "आर्काइव में कुछ नहीं",
   "chatsArchiveEmptyText": "किसी चैट को खोए बिना अलग रखने के लिए उसे आर्काइव करें।"
 }

@@ -19,7 +19,7 @@
   "searchPlace": "{machine} · {what}",
   "searchSetting": "“{word}”",
   "searchWordsAccounts": "प्रोवाइडर, API कुंजी, API key, टोकन, मॉडल, भाषा मॉडल, सब्सक्रिप्शन, साइन इन, लॉग इन, Anthropic, OpenAI, Google, Claude, ChatGPT, Gemini, Ollama, OpenRouter, वॉइस नोट, ट्रांसक्रिप्शन, तस्वीर बनाना, अकाउंट, खाता",
-  "searchWordsUsage": "लागत, कीमत, पैसा, खर्च, बजट, टोकन, सीमा, आँकड़े, इस्तेमाल",
+  "searchWordsUsage": "लागत, कीमत, पैसा, खर्च, बजट, टोकन, सीमा, आँकड़े, खपत, यूसेज",
   "searchWordsMachines": "सर्वर, कंप्यूटर, Hermes, OpenClaw, गेटवे, कनेक्शन, कनेक्ट, पता, पेयर, QR कोड",
   "searchWordsPhone": "गेटवे, पोर्ट, नेटवर्क, इस फ़ोन के एजेंट",
   "searchWordsConnections": "डिवाइस, ऐक्सेस, ऐक्सेस कुंजी, पेयर, पेयरिंग, ब्राउज़र, रिमोट, Wi-Fi, वाई-फ़ाई, VPN, Tailscale, पोर्ट, पहुँच",

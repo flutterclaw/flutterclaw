@@ -1,7 +1,7 @@
 {
   "webDone": "हो गया",
   "webClose": "बंद करें",
-  "webAskedBy": "{agent} को इस पेज पर आपसे आगे का काम करवाना है",
+  "webAskedBy": "{agent} ने आपसे इस पेज पर आगे का काम करने को कहा है",
   "webReason": "“{reason}”",
   "webSecure": "सुरक्षित कनेक्शन",
   "webInsecure": "सुरक्षित नहीं",
