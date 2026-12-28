@@ -127,6 +127,36 @@ void main() {
     });
   });
 
+  test('events that wait are forgotten when the server begins to '
+      'count again', () async {
+    await Rig.run((rig) async {
+      final session = rig.server.addSession('a');
+      await rig.open('a');
+      final storage = Completer<void>();
+      rig.server.handlers['session.resume'] = (_) {
+        session.isFollowed = true;
+        return storage.future;
+      };
+      await rig.reconnect();
+      rig.server.publish(session, 'notice', {'message': 'held back'});
+      await rig.time.settle();
+      await rig.server.restart();
+      var asked = 0;
+      rig.server.handlers['session.resume'] = (_) {
+        if (++asked > 9) throw const RpcError(5000, 'It asks for ever');
+        return {
+          'session_id': 'a',
+          'messages_omitted': true,
+          'replay_epoch': session.epoch,
+          'last_sequence': 0,
+        };
+      };
+      await rig.time.elapse(const Duration(seconds: 15));
+      expect(asked, 2);
+      expect(rig.story('a').last, 'snapshot 0');
+    });
+  });
+
   test('a server that could not keep up is asked for a snapshot', () async {
     await Rig.run((rig) async {
       final session = rig.server.addSession('a');

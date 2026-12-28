@@ -118,6 +118,7 @@ final class SessionSync {
     OpenSession session, {
     required bool withMessages,
   }) async {
+    final held = session.heldCount;
     final omit = !(withMessages && session.loadMessages);
     final answer = await _call('session.resume', {
       'session_id': session.id,
@@ -139,6 +140,9 @@ final class SessionSync {
         }).ignore();
       }
       throw const CancelledException('The session was closed');
+    }
+    if (snapshot.replayEpoch case final epoch?) {
+      session.forgetOthers(held, epoch);
     }
     // Frames can already carry the new live id.
     _sessions.relabel(session, snapshot.liveId);

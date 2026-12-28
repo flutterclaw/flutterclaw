@@ -71,6 +71,20 @@ final class OpenSession {
   /// Keeps [frames] that were sent before those that are kept already.
   void keepFirst(List<HermesFrame> frames) => _held?.insertAll(0, frames);
 
+  int get heldCount => _held?.length ?? 0;
+
+  /// Drops those of the first [count] kept frames that belong to another
+  /// numbering than [epoch]. The server was asked after they had come, so
+  /// theirs is over, and they could never be placed.
+  void forgetOthers(int count, String epoch) {
+    final frames = _held;
+    if (frames == null) return;
+    _held = [
+      for (final (index, frame) in frames.indexed)
+        if (index >= count || (frame.replayEpoch ?? epoch) == epoch) frame,
+    ];
+  }
+
   List<HermesFrame> release() {
     final frames = _held ?? const [];
     _held = null;
