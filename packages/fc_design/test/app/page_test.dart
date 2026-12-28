@@ -247,6 +247,72 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  for (final several in [false, true]) {
+    testWidgets('a notice stands above the button of Android, '
+        '${several ? 'also while its choices are open' : 'which works'}', (
+      tester,
+    ) async {
+      final chosen = <String>[];
+      await tester.pumpFcApp(
+        home: NumbersPage(
+          primaryAction: FcBarItem(
+            id: 'add',
+            label: 'Add',
+            icon: FcIcon.add,
+            onPressed: several ? null : () => chosen.add('Add'),
+            menu: [
+              if (several)
+                for (final name in ['Agent', 'Routine'])
+                  FcAction(label: name, onSelected: () => chosen.add(name)),
+            ],
+          ),
+        ),
+        look: material,
+      );
+      showFcNotice(
+        tester.element(find.text('Row 1')),
+        'Agent deleted',
+        action: 'Undo',
+        onAction: () => chosen.add('Undo'),
+      );
+      await tester.pumpAndSettle();
+      if (several) {
+        await tester.tap(find.byTooltip('Add'));
+        await tester.pumpAndSettle();
+        for (final name in ['Agent', 'Routine', 'Undo']) {
+          expect(find.text(name).hitTestable(), findsOne, reason: name);
+        }
+        await tester.tap(find.text('Routine'));
+      } else {
+        await tester.tap(find.text('Add'));
+      }
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(chosen, [several ? 'Routine' : 'Add', 'Undo']);
+    });
+  }
+
+  for (final look in [cupertino, material]) {
+    testWidgets('a notice stands above what is docked at the bottom, also one '
+        'that the page itself shows, ${look.name}', (tester) async {
+      await tester.pumpFcApp(
+        home: const NumbersPage(
+          bottom: SizedBox(height: 90, width: double.infinity),
+        ),
+        look: look,
+      );
+      showFcNotice(tester.element(find.byType(NumbersPage)), 'Copied');
+      await tester.pumpAndSettle();
+      expect(
+        tester.getRect(find.text('Copied')).bottom,
+        lessThan(look.size.height - look.padding.bottom - 90),
+      );
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+    });
+  }
+
   testWidgets('a button with several choices opens them above itself', (
     tester,
   ) async {

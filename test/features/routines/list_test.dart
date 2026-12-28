@@ -357,7 +357,8 @@ void main() {
         isTrue,
       );
       expect(find.textContaining('paused'), findsNothing);
-      expect(find.byType(FcNoticeInset), findsNothing);
+      expect(find.text('Undo'), findsNothing);
+      expect(find.text('That took too long.'), findsOneWidget);
       expect(book.calls, contains('setEnabled briefing false'));
     });
 

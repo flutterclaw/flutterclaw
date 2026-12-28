@@ -38,38 +38,49 @@ void main() {
     );
   });
 
-  testWidgets('screen readers have a button for the actions of a message', (
-    tester,
-  ) async {
-    final handle = tester.ensureSemantics();
-    // In a transcript, whose margin the button reaches into.
-    Future<void> show({required bool byReader}) => tester.pumpChat(
-      Builder(
-        builder: (context) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(accessibleNavigation: byReader),
-          child: FcTranscript(
-            ids: const ['a'],
-            itemBuilder: (context, id) =>
-                const FcUserBubble(text: 'Plan the trip', time: '9:41'),
+  for (final (look, target) in [
+    (const FcLook(DesignLanguage.material), 48.0),
+    (const FcLook(DesignLanguage.material, direction: TextDirection.rtl), 48.0),
+    (const FcLook(DesignLanguage.glass), 44.0),
+  ]) {
+    testWidgets('screen readers have a button for the actions of a message, '
+        '${look.name}', (tester) async {
+      final handle = tester.ensureSemantics();
+      // In a transcript, whose margin the button reaches into.
+      Future<void> show({required bool byReader}) => tester.pumpChat(
+        Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(accessibleNavigation: byReader),
+            child: FcTranscript(
+              ids: const ['a'],
+              itemBuilder: (context, id) =>
+                  const FcUserBubble(text: 'Plan the trip', time: '9:41'),
+            ),
           ),
         ),
-      ),
-    );
-    await show(byReader: false);
-    expect(find.bySemanticsLabel('Message actions'), findsNothing);
-    await show(byReader: true);
-    final button = find.bySemanticsLabel('Message actions');
-    final size = tester.getSemantics(button).rect.size;
-    expect(size.width, greaterThanOrEqualTo(48));
-    expect(size.height, greaterThanOrEqualTo(48));
-    // A finger at the edge of it counts as well.
-    await tester.tapAt(
-      tester.getTopRight(find.byType(FcIconButton)) + const Offset(-4, 24),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('Select text'), findsOneWidget);
-    handle.dispose();
-  });
+        look: look,
+      );
+      await show(byReader: false);
+      expect(find.bySemanticsLabel('Message actions'), findsNothing);
+      await show(byReader: true);
+      final button = find.bySemanticsLabel('Message actions');
+      final size = tester.getSemantics(button).rect.size;
+      expect(size.width, greaterThanOrEqualTo(target));
+      expect(size.height, greaterThanOrEqualTo(target));
+      // A finger at the edge of it counts as well.
+      final drawn = tester.getRect(find.byType(FcIconButton));
+      final isLeft = look.direction == TextDirection.rtl;
+      await tester.tapAt(
+        isLeft
+            ? drawn.centerLeft + const Offset(4, 0)
+            : drawn.centerRight - const Offset(4, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Select text'), findsOneWidget);
+      handle.dispose();
+    });
+  }
 
   testWidgets('the keyboard reaches a message and what can be done with it', (
     tester,

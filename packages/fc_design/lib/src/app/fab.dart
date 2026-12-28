@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../controls/action.dart';
+import '../controls/overlays/notice.dart';
 import '../foundation/icons.dart';
 import '../foundation/metrics.dart';
 import '../foundation/motion.dart';
@@ -22,9 +23,12 @@ class PageFab extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.all(FcSpace.x4),
-    child: action.onPressed == null && action.menu.length >= 2
-        ? _FabMenu(action)
-        : _ExtendedFab(action, extended: extended),
+    // A notice would lie over the button, and over its choices.
+    child: FcNoticeInset(
+      child: action.onPressed == null && action.menu.length >= 2
+          ? _FabMenu(action)
+          : _ExtendedFab(action, extended: extended),
+    ),
   );
 }
 

@@ -73,6 +73,16 @@ void main() {
     text.text = '...';
     await tester.pump();
     expect(begins(), TextDirection.ltr);
+    // In an app in Arabic it begins at the right until something else is typed.
+    await pumpAgain(
+      tester,
+      FcTextField(label: 'Name', controller: text),
+      look: FcLook(look.language, direction: TextDirection.rtl),
+    );
+    expect(begins(), TextDirection.rtl);
+    await tester.enterText(find.byType(EditableText), 'Hello');
+    await tester.pump();
+    expect(begins(), TextDirection.ltr);
   });
 
   onBoth('paste is offered while it is empty and trims a key', (

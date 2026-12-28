@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 
 import '../controls/action.dart';
 import '../controls/ground.dart';
+import '../controls/overlays/notice.dart';
 import '../foundation/icons.dart';
 import '../foundation/metrics.dart';
 import '../foundation/motion.dart';
@@ -433,7 +434,10 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
           _ => AppleBar(parts),
         },
         bottom: switch (widget.bottom) {
-          final bottom? => SafeArea(top: false, bottom: false, child: bottom),
+          // The page itself does not see its bar in the padding around it.
+          final bottom? => FcNoticeInset(
+            child: SafeArea(top: false, bottom: false, child: bottom),
+          ),
           null => null,
         },
         float: switch (widget.primaryAction) {

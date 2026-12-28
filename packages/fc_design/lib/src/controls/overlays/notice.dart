@@ -63,7 +63,7 @@ final class FcNotices {
 /// Marks something that stands at the bottom of the screen, such as a bar or a
 /// composer. Notices appear above it.
 ///
-/// What the padding of the page already covers needs none.
+/// The bar and the button of a page have one already.
 class FcNoticeInset extends StatefulWidget {
   const FcNoticeInset({required this.child, super.key});
 
