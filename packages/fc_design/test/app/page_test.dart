@@ -4,6 +4,7 @@ import 'dart:ui' show Tristate;
 import 'package:fc_design/fc_design.dart';
 import 'package:fc_design/testing.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -207,6 +208,24 @@ void main() {
         expect(stops[at + 1].label, 'Row 0');
         if (at > 0) expect(stops.first.label, 'Numbers');
         tester.semantics.tap(find.semantics.byLabel('Refresh'));
+        expect(refreshed, 2);
+      });
+
+      testWidgets('refreshes with the keys', (tester) async {
+        var refreshed = 0;
+        await tester.pumpFcApp(
+          home: NumbersPage(
+            onRefresh: () async => refreshed++,
+            bottom: FcButton(label: 'New', onPressed: () {}),
+          ),
+          look: look,
+        );
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+        await tester.sendKeyEvent(LogicalKeyboardKey.keyR);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+        await tester.sendKeyEvent(LogicalKeyboardKey.f5);
+        await tester.pumpAndSettle();
         expect(refreshed, 2);
       });
 

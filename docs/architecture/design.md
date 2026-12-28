@@ -392,7 +392,9 @@ Below is the history: when, who, what. Commands and the screen never get *On* fr
 - The Tab key takes the parts of a page in the same order and reaches everything that takes a tap.
   What has the focus shows a ring, or the state layer of Android, and scrolls out from under the
   bars (`FcFocusOrder`). A control with a look of its own is made of `Pressable` and `FocusRing`,
-  never of a `GestureDetector` alone. In the chart of the usage the arrow keys go from day to day.
+  never of a `GestureDetector` alone. In the chart of the usage the arrow keys go from day to day,
+  and on the wheels for a date or a time of iOS from wheel to wheel and up and down on them. F5, or
+  R with Control or Command, does what pulling down does.
 - Text grows to the largest system size; rows stack instead of truncating. A row gives
   its text the whole width before a word is torn: the symbol goes above it, a value or
   button below. A button also goes below at every size when it would leave a long text less

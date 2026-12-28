@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 
@@ -449,6 +452,20 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
         ),
       ),
     );
+    if (widget.onRefresh case final refresh?) {
+      // Nobody pulls a page with a keyboard.
+      result = CallbackShortcuts(
+        bindings: {
+          for (final keys in const [
+            SingleActivator(LogicalKeyboardKey.f5),
+            SingleActivator(LogicalKeyboardKey.keyR, control: true),
+            SingleActivator(LogicalKeyboardKey.keyR, meta: true),
+          ])
+            keys: () => unawaited(refresh()),
+        },
+        child: result,
+      );
+    }
     // A page over the whole app has nothing above it that text fields and ink
     // could draw on.
     if (material) {
