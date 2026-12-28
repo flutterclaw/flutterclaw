@@ -129,7 +129,9 @@ internal class ShareReader(
     private fun shortened(name: String): String {
         val end = name.takeLast(MOST_NAME)
         var start = if (end.first().isLowSurrogate()) 1 else 0
-        while (end.substring(start).toByteArray().size > MOST_NAME_BYTES) start += Character.charCount(end.codePointAt(start))
+        while (end.substring(start).toByteArray().size > MOST_NAME_BYTES) {
+            start += Character.charCount(end.codePointAt(start))
+        }
         return end.substring(start)
     }
 
