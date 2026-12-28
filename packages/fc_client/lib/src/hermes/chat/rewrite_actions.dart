@@ -69,6 +69,7 @@ final class RewriteActions {
   Future<void> _goBackTo(String itemId) {
     final seen = {
       for (final item in _chat.book.items.whereType<UserMessage>()) item.id,
+      for (final own in _chat.around.outbox.of(_chat.ref).value) own.id,
     };
     return _chat.now(() => _removeFrom(itemId, seen: seen));
   }
@@ -76,7 +77,7 @@ final class RewriteActions {
   Future<void> _removeFrom(String itemId, {required Set<String> seen}) async {
     if (!_line.connection.isCanonical) throw const HermesUnsupported('rewind');
     if (!_chat.isCurrent) throw const Trouble(TroubleKind.notReady);
-    await _makeIdle();
+    await _makeIdle(seen: seen);
     // The end of the last turn may not have been read yet, and every message
     // needs the number of its row.
     await _chat.readAgain();
@@ -107,9 +108,11 @@ final class RewriteActions {
       .whereType();
 
   /// The machine only goes back while it neither works on something nor has
-  /// something to do.
-  Future<void> _makeIdle() async {
+  /// something to do. What waits is taken out if the user has [seen] it.
+  Future<void> _makeIdle({required Set<String> seen}) async {
+    if (_isAnyNew(seen)) throw _unseen;
     if (_chat.isRunning) await _turns.stop();
+    if (_isAnyNew(seen)) throw _unseen;
     for (final own in [..._chat.around.outbox.of(_chat.ref).value]) {
       await _chat.takeOut(own.id);
     }
@@ -125,6 +128,12 @@ final class RewriteActions {
     }
     await _chat.untilIdle().timeout(_patience);
   }
+
+  /// Whether something waits that was said after the user had [seen] the chat.
+  bool _isAnyNew(Set<String> seen) => [
+    ..._chat.around.outbox.of(_chat.ref).value.map((own) => own.id),
+    ..._chat.book.waiting.items.map((message) => message.id),
+  ].any((id) => !seen.contains(id));
 
   /// A copy of the chat up to [itemId], or of all of it.
   Future<ChatRef> branch(String? itemId) async {

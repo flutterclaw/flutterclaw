@@ -334,6 +334,31 @@ void main() {
       },
     );
 
+    test('does not lose what the user said until the agent stopped', () async {
+      chat.send(const ChatMessage(text: 'Go'));
+      await until(() => server.isRunning);
+      await viewer.sees(['me: Hello', 'agent: Hi', 'me: Go']);
+      server.methods['session.interrupt'] = (_) async {
+        chat.send(const ChatMessage(text: 'Wait'), mode: SendMode.afterThis);
+        await until(() => rig.app.outbox.of(ChatRig.ref).value.isEmpty);
+        server.end('Done');
+        return {'status': 'interrupted'};
+      };
+      await expectLater(
+        chat.edit(viewer.items.first.id, const ChatMessage(text: 'Hey')),
+        throwsA(
+          isA<Trouble>().having((it) => it.kind, 'kind', TroubleKind.changed),
+        ),
+      );
+      await viewer.sees([
+        'me: Hello',
+        'agent: Hi',
+        'me: Go',
+        'agent: Done',
+        'me: Wait',
+      ]);
+    });
+
     test('fails when others said something until the agent stopped', () async {
       chat.send(const ChatMessage(text: 'Go'));
       await until(() => server.isRunning);
