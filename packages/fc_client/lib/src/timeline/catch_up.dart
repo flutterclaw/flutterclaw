@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:fc_hermes/fc_hermes.dart';
 
 import 'row_facts.dart';
+import 'stored_steps.dart';
 import 'timeline_book.dart';
 import 'tool_facts.dart';
 
@@ -40,7 +41,7 @@ final class CatchUp {
     final (:frames, :isOver) = _unstoredTurns();
     return isOver ||
         _startIn(frames) != null ||
-        frames.any((frame) => _StoredSteps(_rows).hasCall(frame.event));
+        frames.any((frame) => StoredSteps(_rows).hasCall(frame.event));
   }
 
   /// Shows the rows in [book], and calls [apply] for each event that says more
@@ -244,7 +245,7 @@ final class CatchUp {
   }) {
     final rows = book.storedPart(isHidden: isHidden);
     if (rows.isEmpty) return turn;
-    final stored = _StoredSteps(rows);
+    final stored = StoredSteps(rows);
     // Each step begins when the model is asked, which not all servers say.
     final steps = turn
         .splitBetween(
@@ -276,134 +277,4 @@ final class CatchUp {
       (call) => isUniqueCall(call.id) && results.contains(call.id),
     );
   }
-}
-
-/// What [rows] have of a turn.
-final class _StoredSteps {
-  _StoredSteps(this.rows);
-
-  final List<HermesMessage> rows;
-
-  static const _sameJson = DeepCollectionEquality();
-
-  /// Whether [said] is in the text that the machine counts as number [segment].
-  /// Some machines count only texts, others also thoughts without one.
-  bool _hasText(int segment, String said) {
-    final steps = rows.where((row) => row.part == RowRole.agent);
-    final texts = [
-      for (final row in steps)
-        if (row.storedText.trim().isNotEmpty) row,
-    ];
-    if (segment < texts.length) return true;
-    final all = steps
-        .where(
-          (row) =>
-              row.storedText.trim().isNotEmpty ||
-              (row.storedReasoning?.trim().isNotEmpty ?? false),
-        )
-        .toList();
-    return segment < all.length &&
-        all[segment].storedText.contains(said.trim());
-  }
-
-  /// Whether the call that [event] is about is there. Some models use the id of
-  /// a call again, so what it was called with has to be the same.
-  bool hasCall(HermesEvent event) => rows.any((row) => _calls(row, event));
-
-  static bool _calls(HermesMessage row, HermesEvent event) => switch (event) {
-    ToolStartEvent(:final callId, :final arguments) ||
-    ToolCompleteEvent(:final callId, :final arguments) => row.toolCalls.any(
-      (call) =>
-          call.id == callId &&
-          (arguments.isEmpty || _sameJson.equals(call.arguments, arguments)),
-    ),
-    _ => false,
-  };
-
-  /// Whether the last thing that is there are calls of tools of which [frames]
-  /// do not know. Then these do not go beyond that.
-  bool hasUnusedCalls(List<HermesFrame> frames) =>
-      rows.last.toolCalls.isNotEmpty &&
-      !frames.any((frame) => _calls(rows.last, frame.event));
-
-  /// Whether the model did [step] after the last thing that is there. Its words
-  /// tell that, and as long as it has none, how often it was asked.
-  bool isBehind(List<HermesFrame> step) {
-    final (:thought, :text, segment: _) = _wordsOf(step);
-    final last = rows.last;
-    if (text.isNotEmpty) return !last.storedText.contains(text);
-    if (thought.isNotEmpty) {
-      return !(last.storedReasoning?.contains(thought) ?? false);
-    }
-    final steps = rows.where((row) => row.part == RowRole.agent).length;
-    return switch (step.first.event) {
-      AgentStepEvent(:final iteration) =>
-        rows.first.part.canStartTurn && iteration > steps,
-      _ => false,
-    };
-  }
-
-  /// Whether the step that [frames] tell of is there. A thought alone can only
-  /// be the end of a stored one.
-  bool hasStep(List<HermesFrame> frames) {
-    final (:thought, :text, :segment) = _wordsOf(frames);
-    for (final HermesFrame(:event) in frames) {
-      if (event
-          case ToolStartEvent(:final callId) ||
-              ToolCompleteEvent(:final callId)) {
-        // A turn that others got ahead of counts texts that are not here.
-        return segment == null || isUniqueCall(callId)
-            ? hasCall(event)
-            : _hasText(segment, text);
-      }
-    }
-    if (segment != null) return _hasText(segment, text);
-    return thought.isNotEmpty &&
-        rows.any(
-          (row) => row.storedReasoning?.trim().endsWith(thought) ?? false,
-        );
-  }
-
-  /// What the model thinks and says in [step], as far as it is told there.
-  static ({String thought, String text, int? segment}) _wordsOf(
-    List<HermesFrame> step,
-  ) {
-    final thought = StringBuffer();
-    final said = StringBuffer();
-    int? number;
-    for (final HermesFrame(:event) in step) {
-      switch (event) {
-        case MessageDeltaEvent(:final segment?, :final text?):
-          number = segment;
-          said.write(text);
-        case MessageInterimEvent(:final segment?, :final text):
-          number = segment;
-          said
-            ..clear()
-            ..write(text);
-        case ReasoningDeltaEvent(:final text):
-          thought.write(text);
-        default:
-      }
-    }
-    return (thought: '$thought'.trim(), text: '$said'.trim(), segment: number);
-  }
-
-  /// Whether [event] says nothing new about a step that is there.
-  bool tells(HermesEvent event) => switch (event) {
-    AgentStepEvent() ||
-    ReasoningDeltaEvent() ||
-    ReasoningAvailableEvent() ||
-    MessageDeltaEvent() ||
-    MessageInterimEvent() ||
-    ToolGeneratingEvent() ||
-    ToolStartEvent() => true,
-    // A call that no row has was made before the first of them.
-    ToolCompleteEvent(:final callId) =>
-      rows.any(
-            (row) => row.part == RowRole.toolResult && row.toolCallId == callId,
-          ) ||
-          !rows.any((row) => row.toolCalls.any((call) => call.id == callId)),
-    _ => false,
-  };
 }

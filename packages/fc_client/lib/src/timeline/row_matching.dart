@@ -4,6 +4,7 @@ import 'package:fc_hermes/fc_hermes.dart';
 import '../api/timeline.dart';
 import 'key_book.dart';
 import 'row_facts.dart';
+import 'row_groups.dart';
 import 'row_reader.dart';
 import 'stretch.dart';
 import 'tool_facts.dart';
@@ -110,7 +111,7 @@ final class RowMatching {
     // The last row that is known to be over, also when nothing is known of what
     // came right before.
     var over = end;
-    final groups = _reader.groupsOf(rows, isStart: false);
+    final groups = groupsOf(rows, isStart: false);
     for (final stretch in shown) {
       if (stretch.rows.isEmpty && !stretch.isNote) {
         _linkByTurn(stretch, groups, behind: over, shown: shown);

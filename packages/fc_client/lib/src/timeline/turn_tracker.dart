@@ -189,8 +189,9 @@ final class TurnTracker {
   }
 
   /// A turn runs whose start was not seen: its events go on where the rows end.
-  /// [turnId] is what the rows say of it. For other machines, [startedAt] is by the clock of the machine, like the times of the rows,
-  /// and [message] is what it answers, if the machine said that.
+  /// [turnId] is the one that its rows have. Other machines do not say it; there
+  /// [startedAt], by the same clock as the times of the rows, and the [message]
+  /// that it answers have to do.
   void join({
     int? generation,
     String? turnId,
