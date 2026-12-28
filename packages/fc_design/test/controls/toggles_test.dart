@@ -193,6 +193,59 @@ void main() {
     expect(chosen.length, 2);
   });
 
+  onBoth('a long word gets more of the width than a short one', (
+    tester,
+    look,
+  ) async {
+    var chosen = 'warnings';
+    Future<void> show() => tester.pumpFc(
+      Center(
+        child: FcChoice<String>(
+          options: const {
+            'all': 'Alle',
+            'warnings': 'Waarschuwingen',
+            'errors': 'Fouten',
+          },
+          value: chosen,
+          onChanged: (value) => chosen = value,
+        ),
+      ),
+      look: FcLook(
+        look.language,
+        size: const Size(330, 700),
+        direction: look.direction,
+      ),
+    );
+    await show();
+    Rect of(String word) => tester.getRect(find.text(word));
+    expect(of('Fouten').center.dy, of('Alle').center.dy);
+    expect(tester.findObstacles(target: look.theme.target), isEmpty);
+    // The words are in the middle of what a finger touches.
+    for (final (word, value) in [
+      ('Fouten', 'errors'),
+      ('Alle', 'all'),
+      ('Waarschuwingen', 'warnings'),
+    ]) {
+      final target = tester.getSemantics(find.text(word)).rect;
+      await tester.tapAt(of(word).center - Offset(target.width / 2 - 6, 0));
+      await tester.pumpAndSettle();
+      expect(chosen, value);
+      await show();
+    }
+    if (look.theme.isApple) {
+      final thumb = tester.getRect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is DecoratedBox &&
+              widget.decoration is ShapeDecoration &&
+              (widget.decoration as ShapeDecoration).shadows != null,
+        ),
+      );
+      expect(thumb.center.dx, closeTo(of('Waarschuwingen').center.dx, 1));
+      expect(thumb.width, greaterThan(of('Waarschuwingen').width + 12));
+    }
+  });
+
   testWidgets('choices that do not fit stand below each other', (tester) async {
     for (final language in [
       DesignLanguage.cupertino,

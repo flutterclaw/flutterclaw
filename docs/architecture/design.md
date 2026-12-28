@@ -385,6 +385,8 @@ the screen never get *On* from a card.
   alone inside of their target, and stand at the first line of a text that has several. A
   title of a page that is too long for the bar takes two smaller lines, and with the largest
   letters the name a page begins with has the size of a headline, so that it is not torn.
+- The options of a choice are equally wide, or as wide as their words need, or stand
+  below each other.
 - Targets below a message, the handle of a sheet and the cross on an attachment are as
   large as others for a finger and a screen reader, also where they look smaller.
 - Korean lines end between words, and the last line of a Japanese or Chinese text has at

@@ -12,17 +12,20 @@ class ConnectedButtons extends StatelessWidget {
     required this.texts,
     required this.selected,
     required this.onChoose,
-    required this.stacked,
+    required this.shares,
     super.key,
   });
 
   final List<String> texts;
   final int selected;
   final ValueChanged<int>? onChoose;
-  final bool stacked;
+
+  /// Of the width, for each of [texts]. Null to put them below each other.
+  final List<double>? shares;
 
   @override
   Widget build(BuildContext context) {
+    final shares = this.shares;
     final parts = [
       for (final (index, text) in texts.indexed)
         MergeSemantics(
@@ -33,14 +36,14 @@ class ConnectedButtons extends StatelessWidget {
               text: text,
               first: index == 0,
               last: index == texts.length - 1,
-              stacked: stacked,
+              stacked: shares == null,
               selected: index == selected,
               onPressed: onChoose == null ? null : () => onChoose!(index),
             ),
           ),
         ),
     ];
-    return stacked
+    return shares == null
         ? Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 2,
@@ -48,7 +51,10 @@ class ConnectedButtons extends StatelessWidget {
           )
         : Row(
             spacing: 2,
-            children: [for (final part in parts) Expanded(child: part)],
+            children: [
+              for (final (index, part) in parts.indexed)
+                Expanded(flex: (shares[index] * 10000).round(), child: part),
+            ],
           );
   }
 }

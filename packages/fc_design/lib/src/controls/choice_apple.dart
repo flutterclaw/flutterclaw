@@ -1,3 +1,5 @@
+import 'dart:ui' show lerpDouble;
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -18,14 +20,16 @@ class AppleSegments extends StatefulWidget {
     required this.texts,
     required this.selected,
     required this.onChoose,
-    required this.stacked,
+    required this.shares,
     super.key,
   });
 
   final List<String> texts;
   final int selected;
   final ValueChanged<int>? onChoose;
-  final bool stacked;
+
+  /// Of the width, for each of [texts]. Null to put them below each other.
+  final List<double>? shares;
 
   @override
   State<AppleSegments> createState() => _AppleSegmentsState();
@@ -39,12 +43,20 @@ class _AppleSegmentsState extends State<AppleSegments> {
 
   int get _count => widget.texts.length;
 
+  /// Where a segment starts, as a share of the width.
+  double _startOf(int index) =>
+      widget.shares!.take(index).fold(0, (sum, share) => sum + share);
+
   int _at(double x) {
-    final share = (x / context.size!.width).clamp(0.0, 0.999);
-    final index = (share * _count).floor();
-    return Directionality.of(context) == TextDirection.rtl
-        ? _count - 1 - index
-        : index;
+    final share = x / context.size!.width;
+    final fromStart = Directionality.of(context) == TextDirection.rtl
+        ? 1 - share
+        : share;
+    var index = _count - 1;
+    while (index > 0 && fromStart < _startOf(index)) {
+      index--;
+    }
+    return index;
   }
 
   void _drag(double x) {
@@ -67,7 +79,8 @@ class _AppleSegmentsState extends State<AppleSegments> {
 
   @override
   Widget build(BuildContext context) {
-    if (widget.stacked) return _Stacked(widget);
+    final shares = widget.shares;
+    if (shares == null) return _Stacked(widget);
     final fc = context.fc;
     final enabled = widget.onChoose != null;
     final rtl = Directionality.of(context) == TextDirection.rtl;
@@ -133,7 +146,7 @@ class _AppleSegmentsState extends State<AppleSegments> {
                     width: double.infinity,
                     child: Padding(
                       padding: const EdgeInsets.all(2),
-                      child: shown < 0 ? null : _thumb(context, shown),
+                      child: shown < 0 ? null : _thumb(context, shares, shown),
                     ),
                   ),
                 ),
@@ -148,6 +161,7 @@ class _AppleSegmentsState extends State<AppleSegments> {
                     children: [
                       for (final (index, text) in widget.texts.indexed)
                         Expanded(
+                          flex: (shares[index] * 10000).round(),
                           child: Semantics(
                             container: true,
                             button: true,
@@ -191,36 +205,43 @@ class _AppleSegmentsState extends State<AppleSegments> {
   }
 
   /// The raised shape behind the chosen segment.
-  Widget _thumb(BuildContext context, int shown) {
+  Widget _thumb(BuildContext context, List<double> shares, int shown) {
     final fc = context.fc;
     return SpringBuilder(
       value: shown.toDouble(),
       move: FcMove.regular,
-      builder: (context, at, child) => Align(
-        alignment: AlignmentDirectional(at / (_count - 1) * 2 - 1, 0),
-        child: child,
-      ),
-      child: FractionallySizedBox(
-        widthFactor: 1 / _count,
-        heightFactor: 1,
-        child: SpringBuilder(
-          value: _dragged != null || _pressed == shown ? 0.95 : 1,
-          builder: (context, scale, child) =>
-              Transform.scale(scale: scale, child: child),
-          child: DecoratedBox(
-            decoration: ShapeDecoration(
-              color: fc.colors.segment,
-              shape: const StadiumBorder(),
-              shadows: [
-                BoxShadow(
-                  color: fc.colors.shadow.withValues(
-                    alpha: fc.colors.shadow.a * 0.6,
-                  ),
-                  blurRadius: 4,
-                  offset: const Offset(0, 1),
+      builder: (context, at, child) {
+        // On its way from one segment to the next, or a little beyond the last.
+        final before = at.floor().clamp(0, _count - 2);
+        final way = at - before;
+        final width = lerpDouble(shares[before], shares[before + 1], way)!;
+        final start = _startOf(before) + way * shares[before];
+        return Align(
+          alignment: AlignmentDirectional(start / (1 - width) * 2 - 1, 0),
+          child: FractionallySizedBox(
+            widthFactor: width,
+            heightFactor: 1,
+            child: child,
+          ),
+        );
+      },
+      child: SpringBuilder(
+        value: _dragged != null || _pressed == shown ? 0.95 : 1,
+        builder: (context, scale, child) =>
+            Transform.scale(scale: scale, child: child),
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: fc.colors.segment,
+            shape: const StadiumBorder(),
+            shadows: [
+              BoxShadow(
+                color: fc.colors.shadow.withValues(
+                  alpha: fc.colors.shadow.a * 0.6,
                 ),
-              ],
-            ),
+                blurRadius: 4,
+                offset: const Offset(0, 1),
+              ),
+            ],
           ),
         ),
       ),

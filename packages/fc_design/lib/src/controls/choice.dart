@@ -9,8 +9,9 @@ import 'haptics.dart';
 /// Two to five short, exclusive choices next to each other. More, or longer ones,
 /// belong into a list of `FcCheckRow.single`.
 ///
-/// The options stand below each other when one of them does not fit, for example
-/// with large text.
+/// All options are equally wide if their words allow it. Otherwise long words get more
+/// room than short ones, and when that is not enough, for example with large text, the
+/// options stand below each other.
 class FcChoice<T> extends StatelessWidget {
   const FcChoice({
     required this.options,
@@ -31,19 +32,26 @@ class FcChoice<T> extends StatelessWidget {
   /// What is being chosen, for screen readers.
   final String? label;
 
-  bool _stacks(BuildContext context, double width) {
+  /// How much of [width] each option gets. Null if they need more than that.
+  List<double>? _shares(BuildContext context, double width) {
     final fc = context.fc;
-    final style = fc.isApple ? fc.type.footnote : fc.type.button;
-    final room = width / options.length - (fc.isApple ? 16 : 24);
-    return options.values.any(
-      (text) =>
-          widthOfText(
-            context,
-            text,
-            style.copyWith(fontWeight: FontWeight.w600),
-          ) >
-          room,
+    final style = (fc.isApple ? fc.type.footnote : fc.type.button).copyWith(
+      fontWeight: FontWeight.w600,
     );
+    final count = options.length;
+    // What the platforms draw around and between the options.
+    final room = width - 2.0 * (count - 1);
+    final needed = [
+      for (final text in options.values)
+        widthOfText(context, text, style) + (fc.isApple ? 16 : 24),
+    ];
+    if (needed.every((one) => one <= room / count)) {
+      return List.filled(count, 1 / count);
+    }
+    final spare = room - needed.reduce((sum, one) => sum + one);
+    return spare < 0
+        ? null
+        : [for (final one in needed) (one + spare / count) / room];
   }
 
   @override
@@ -65,19 +73,19 @@ class FcChoice<T> extends StatelessWidget {
       label: label,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final stacked = _stacks(context, constraints.maxWidth);
+          final shares = _shares(context, constraints.maxWidth);
           return context.fc.isApple
               ? AppleSegments(
                   texts: texts,
                   selected: selected,
                   onChoose: choose,
-                  stacked: stacked,
+                  shares: shares,
                 )
               : ConnectedButtons(
                   texts: texts,
                   selected: selected,
                   onChoose: choose,
-                  stacked: stacked,
+                  shares: shares,
                 );
         },
       ),
