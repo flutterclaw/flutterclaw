@@ -8912,7 +8912,7 @@ class WordsEs extends Words {
 
   @override
   String get routinesMayNoMessenger =>
-      'Aún no hay ninguna app de mensajería conectada. Conecta uno en los ajustes, en «Este teléfono».';
+      'Aún no hay ninguna app de mensajería conectada. Conecta una en los ajustes, en «Este teléfono».';
 
   @override
   String get routinesMayNeeded => 'Este ejemplo lo necesita';

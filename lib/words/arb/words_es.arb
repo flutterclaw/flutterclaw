@@ -2344,7 +2344,7 @@
   "routinesProblemNoMonths": "Elige al menos un mes.",
   "routinesMayMedia": "Reproduce contenido de internet en este teléfono.",
   "routinesMayRefused": "Este teléfono no deja que FlutterClaw haga esto. Permítelo en los ajustes del teléfono.",
-  "routinesMayNoMessenger": "Aún no hay ninguna app de mensajería conectada. Conecta uno en los ajustes, en «Este teléfono».",
+  "routinesMayNoMessenger": "Aún no hay ninguna app de mensajería conectada. Conecta una en los ajustes, en «Este teléfono».",
   "routinesMayNeeded": "Este ejemplo lo necesita",
   "routinesMayByRule": "Una regla para todos los agentes lo permite.",
   "routinesMayOff": "{agent} no puede hacerlo, porque está desactivado en “Lo que puede usar”.",
