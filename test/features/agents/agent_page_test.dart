@@ -218,8 +218,13 @@ void main() {
         await tester.tap(find.text('Delete'));
         await tester.pumpAndSettle();
         final text = tester
-            .widget<Text>(find.textContaining('You can restore it'))
-            .data!;
+            .widget<WholeWords>(
+              find.ancestor(
+                of: find.textContaining('You can restore it'),
+                matching: find.byType(WholeWords),
+              ),
+            )
+            .text;
         await tester.tap(find.text('Cancel'));
         await tester.pumpAndSettle();
         return text;

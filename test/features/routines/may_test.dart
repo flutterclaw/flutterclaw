@@ -330,7 +330,7 @@ void main() {
     expect(
       find.descendant(
         of: rowNamed('May do without asking'),
-        matching: find.text('Calendar and Messages'),
+        matching: find.text('Calendar, Messages'),
       ),
       findsOneWidget,
     );
