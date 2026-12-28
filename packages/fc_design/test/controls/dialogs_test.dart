@@ -97,6 +97,34 @@ void main() {
     expect(await result, isNull);
   });
 
+  onBoth('what is typed can be seen beside the keyboard of a phone held '
+      'sideways', (tester, look) async {
+    await tester.pumpFcApp(
+      home: stage,
+      look: FcLook(
+        look.language,
+        size: const Size(852, 393),
+        padding: const EdgeInsets.only(top: 24, bottom: 24),
+      ),
+    );
+    final result = showFcPrompt(page, title: 'Name', confirm: 'Save');
+    await tester.pumpAndSettle();
+    tester.view.viewInsets = FakeViewPadding(
+      bottom: 210 * tester.view.devicePixelRatio,
+    );
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(EditableText), 'Molty');
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(EditableText).hitTestable(), findsOne);
+    await tester.ensureVisible(find.text('Save'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(await result, 'Molty');
+  });
+
   onBoth('an empty prompt cannot be confirmed', (tester, look) async {
     await tester.pumpFcApp(home: stage, look: look);
     final result = showFcPrompt(page, title: 'Name', confirm: 'Save');

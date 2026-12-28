@@ -41,32 +41,25 @@ class MaterialFcDialog extends StatelessWidget {
           content: content,
           builder: (context, field, choose) => Padding(
             padding: EdgeInsets.all(isHuge ? FcSpace.x4 : FcSpace.x6),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Flexible(
-                  child: SingleChildScrollView(
-                    primary: false,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: FcSpace.x4,
-                      children: [
-                        WholeWords(content.title, style: fc.type.heading),
-                        if (content.message case final message?)
-                          WholeWords(
-                            message,
-                            style: fc.type.callout.copyWith(
-                              color: fc.colors.textSecondary,
-                            ),
-                          ),
-                        ?field,
-                      ],
+            child: DialogColumn(
+              content: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: FcSpace.x4,
+                children: [
+                  WholeWords(content.title, style: fc.type.heading),
+                  if (content.message case final message?)
+                    WholeWords(
+                      message,
+                      style: fc.type.callout.copyWith(
+                        color: fc.colors.textSecondary,
+                      ),
                     ),
-                  ),
-                ),
-                const SizedBox(height: FcSpace.x4),
-                OverflowBar(
+                  ?field,
+                ],
+              ),
+              buttons: Padding(
+                padding: const EdgeInsets.only(top: FcSpace.x4),
+                child: OverflowBar(
                   alignment: MainAxisAlignment.end,
                   overflowAlignment: OverflowBarAlignment.end,
                   // On top of each other, the way out is the last one.
@@ -83,7 +76,7 @@ class MaterialFcDialog extends StatelessWidget {
                       ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
         ),

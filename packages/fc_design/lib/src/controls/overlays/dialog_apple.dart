@@ -34,45 +34,46 @@ class AppleAlert extends StatelessWidget {
         radius: _radius,
         child: DialogAnswers(
           content: content,
-          builder: (context, field, choose) => Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Flexible(
-                child: SingleChildScrollView(
-                  primary: false,
-                  padding: EdgeInsets.fromLTRB(side, 22, side, FcSpace.x5),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: FcSpace.x2,
-                    children: [
-                      WholeWords(content.title, style: fc.type.headline),
-                      if (content.message case final message?)
-                        WholeWords(
-                          message,
-                          style: fc.type.callout.copyWith(
-                            color: fc.colors.textSecondary,
+          builder: (context, field, choose) => DialogColumn(
+            content: Padding(
+              padding: const EdgeInsets.only(top: 22),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(side, 0, side, FcSpace.x5),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: FcSpace.x2,
+                      children: [
+                        WholeWords(content.title, style: fc.type.headline),
+                        if (content.message case final message?)
+                          WholeWords(
+                            message,
+                            style: fc.type.callout.copyWith(
+                              color: fc.colors.textSecondary,
+                            ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
+                  if (field != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        _inset,
+                        0,
+                        _inset,
+                        FcSpace.x4,
+                      ),
+                      child: field,
+                    ),
+                ],
               ),
-              if (field != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    _inset,
-                    0,
-                    _inset,
-                    FcSpace.x4,
-                  ),
-                  child: field,
-                ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(_inset, 0, _inset, _inset),
-                child: _Buttons(content.buttons, choose),
-              ),
-            ],
+            ),
+            buttons: Padding(
+              padding: const EdgeInsets.fromLTRB(_inset, 0, _inset, _inset),
+              child: _Buttons(content.buttons, choose),
+            ),
           ),
         ),
       ),

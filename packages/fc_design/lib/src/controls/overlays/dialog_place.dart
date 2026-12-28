@@ -1,5 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
+
+import '../../foundation/metrics.dart';
 
 /// Where a dialog stands: in the middle of what the keyboard leaves of the window.
 class DialogPlace extends StatelessWidget {
@@ -34,8 +38,16 @@ class DialogPlace extends StatelessWidget {
           ? media.viewInsets.bottom
           : media.viewPadding.bottom,
     );
+    final isLow = media.size.height - safe.vertical < 280;
     return Padding(
-      padding: safe + margin,
+      padding:
+          safe +
+          (isLow
+              ? margin.copyWith(
+                  top: math.min(margin.top, FcSpace.x2),
+                  bottom: math.min(margin.bottom, FcSpace.x2),
+                )
+              : margin),
       child: Align(
         alignment: alignment,
         child: ConstrainedBox(
@@ -58,4 +70,43 @@ class DialogPlace extends StatelessWidget {
       ),
     );
   }
+}
+
+/// What a dialog says and asks for, above its buttons. Beside the keyboard of a
+/// phone held sideways there is no room for both: then the buttons come after the
+/// field, and what is typed can be seen.
+class DialogColumn extends StatelessWidget {
+  const DialogColumn({required this.content, required this.buttons, super.key});
+
+  final Widget content;
+  final Widget buttons;
+
+  static const double _low = 160;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final isLow =
+          constraints.maxHeight <
+          MediaQuery.textScalerOf(context)
+              .clamp(maxScaleFactor: 1.6)
+              .scale(_low);
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Flexible(
+            child: SingleChildScrollView(
+              primary: false,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [content, if (isLow) buttons],
+              ),
+            ),
+          ),
+          if (!isLow) buttons,
+        ],
+      );
+    },
+  );
 }
