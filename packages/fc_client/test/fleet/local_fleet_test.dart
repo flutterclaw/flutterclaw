@@ -318,6 +318,7 @@ void main() {
       keys.isBroken = true;
       await fleet.remove(machine.id);
       expect(rows(), {'machines': 1, 'machine_keys': 1});
+      expect(fleet.knows(machine.id), isFalse);
       await fleet.close();
       keys.isBroken = false;
       made.clear();
@@ -405,10 +406,14 @@ void main() {
   });
 
   test('machines of a kind that is missing do not hurt the others', () async {
-    await join();
+    final machine = await join();
     await fleet.close();
     open(hasPhone: true, hasHermes: false);
     expect(fleet.machines.value, hasLength(1));
+    expect(fleet.find(machine.id), isNull);
+    // So nobody deletes what belongs to it.
+    expect(fleet.knows(machine.id), isTrue);
+    expect(fleet.knows('nobody'), isFalse);
     await fleet.close();
     open();
     expect(fleet.machines.value, hasLength(1));

@@ -92,9 +92,6 @@ final class PhoneLoans implements Loans {
     // The ids of the calendars belong to what a server is told first. Another
     // announcement later would end what waits there.
     await loans._readCalendars();
-    for (final machineId in store.book.leaving) {
-      unawaited(loans.forget(machineId));
-    }
     return loans;
   }
 
@@ -145,8 +142,8 @@ final class PhoneLoans implements Loans {
   Future<void> refresh() => _onPhone();
 
   /// Forgets everything about a machine that was removed, with the files its
-  /// agents have in the sandbox. What does not work is tried again at the next
-  /// [start], and so is what a crash has interrupted.
+  /// agents have in the sandbox. What does not work is left to the next
+  /// [forgetOthers], and so is what a crash has interrupted.
   Future<void> forget(String machineId) async {
     await _store.book.beginToForget(machineId);
     await _end(machineId);
@@ -156,7 +153,18 @@ final class PhoneLoans implements Loans {
       _log.warning('Files of a borrower stay for now: ${error.runtimeType}');
       return;
     }
-    await _store.book.forget(machineId);
+    // The book can be closed as well.
+    if (_isClosed) return;
+    await _store.book.endForgetting(machineId);
+  }
+
+  /// Forgets every machine that something is kept of and that the user does not
+  /// have any more, says [isKnown]. For the start of the app: a machine can
+  /// have been removed while nobody listened.
+  void forgetOthers(bool Function(String machineId) isKnown) {
+    for (final machineId in _store.book.machines) {
+      if (!isKnown(machineId)) unawaited(forget(machineId));
+    }
   }
 
   Future<void> close() async {

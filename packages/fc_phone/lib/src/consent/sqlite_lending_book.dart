@@ -10,9 +10,7 @@ import 'rules_codec.dart';
 final class SqliteLendingBook implements LendingBook {
   SqliteLendingBook(this._db) {
     for (final row in _db.select('SELECT id, is_lent FROM machines')) {
-      final id = row['id'] as String;
-      _machines[id] = _Machine(isLent: row['is_lent'] == 1);
-      if (row['is_lent'] == _isLeaving) _leaving.add(id);
+      _machines[row['id'] as String] = _Machine(isLent: row['is_lent'] == 1);
     }
     for (final row in _db.select(
       'SELECT machine_id, agent_id, rules FROM rules',
@@ -26,12 +24,8 @@ final class SqliteLendingBook implements LendingBook {
   /// of their own. No agent has an empty name.
   static const String _machineItself = '';
 
-  /// In `machines.is_lent`, besides 0 and 1.
-  static const int _isLeaving = -1;
-
   final LendingDb _db;
   final Map<String, _Machine> _machines = {};
-  final Set<String> _leaving = {};
   final StreamController<String> _changes = StreamController.broadcast(
     sync: true,
   );
@@ -143,38 +137,37 @@ final class SqliteLendingBook implements LendingBook {
   Stream<String> get changes => _changes.stream;
 
   @override
-  Set<String> get leaving => Set.of(_leaving);
+  Set<String> get machines => _machines.keys.toSet();
 
   @override
   Future<void> beginToForget(String machineId) async {
     // First in memory, as in [takeBack].
-    _leaving.add(machineId);
-    _machines.remove(machineId);
+    _machines[machineId] = _Machine(isLent: false);
     _tell(machineId);
-    _db.run(
-      'INSERT INTO machines(id, is_lent) VALUES(?, $_isLeaving) '
-      'ON CONFLICT(id) DO UPDATE SET is_lent = excluded.is_lent',
-      [machineId],
-    );
+    _db.transaction(() {
+      _deleteAll(machineId);
+      _db.run('INSERT INTO machines(id, is_lent) VALUES(?, 0)', [machineId]);
+    });
   }
 
   @override
-  Future<void> forget(String machineId) async {
-    _leaving.remove(machineId);
+  Future<void> endForgetting(String machineId) async {
+    // What ended meanwhile can have come into the history once more.
+    _db.transaction(() => _deleteAll(machineId));
     _machines.remove(machineId);
-    _tell(machineId);
-    _db.transaction(() {
-      _db.run('DELETE FROM machines WHERE id = ?', [machineId]);
-      for (final table in const [
-        'rules',
-        'history',
-        'journal',
-        'alarms',
-        'agents',
-      ]) {
-        _db.run('DELETE FROM $table WHERE machine_id = ?', [machineId]);
-      }
-    });
+  }
+
+  void _deleteAll(String machineId) {
+    _db.run('DELETE FROM machines WHERE id = ?', [machineId]);
+    for (final table in const [
+      'rules',
+      'history',
+      'journal',
+      'alarms',
+      'agents',
+    ]) {
+      _db.run('DELETE FROM $table WHERE machine_id = ?', [machineId]);
+    }
   }
 
   void _tell(String machineId) {

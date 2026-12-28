@@ -197,9 +197,13 @@ final class HostShell implements ShellExecutor {
   /// Thrown while something keeps the files.
   Exception? trouble;
 
+  /// Until when deleting a home takes.
+  Future<void>? patience;
+
   LendableShell lentIn(Directory directory) => LendableShell(
     executor: this,
     forget: (owner) async {
+      await patience;
       if (trouble case final trouble?) throw trouble;
       forgotten.add(owner);
     },

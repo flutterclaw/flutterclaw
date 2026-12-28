@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fc_core/fc_core.dart' show CancelToken;
-import 'package:fc_phone/fc_phone.dart' show PhoneApp;
+import 'package:fc_phone/fc_phone.dart' show LendingStore, PhoneApp;
 import 'package:fc_runtime/fc_runtime.dart'
     show HostToolCall, Principal, ToolContext, ToolResult;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -97,6 +97,36 @@ void main() {
     final bytes = await NodeMedia(node).open(picture).expand((b) => b).toList();
     expect(bytes, hasLength(picture.bytes));
     expect(bytes, isNotEmpty);
+  });
+
+  test('a machine that is gone has no permission and no files left', () async {
+    final phone = AppPhone(llm: obedientModel);
+    // It was removed, and then the process ended before anybody else knew.
+    final store = LendingStore.open(phone.paths.lending);
+    await store.book.lend('studio');
+    store.close();
+    await phone.open(waitsForAgents: false);
+    final book = phone.core.services.lending.book;
+    await eventually(() => book.machines.isEmpty);
+    expect(phone.native.sandbox.forgotten, ['machine:studio']);
+  });
+
+  test('the app can end before it knows its calendars', () async {
+    final phone = AppPhone(llm: obedientModel);
+    final store = LendingStore.open(phone.paths.lending);
+    await store.book.beginToForget('studio');
+    store.close();
+    final calendars = phone.phone.hold('calendars.list');
+    await phone.open(waitsForAgents: false);
+    final lending = phone.core.lending;
+    await phone.endProcess();
+    calendars.complete();
+    await lending;
+    await pumpEventQueue();
+    // The next process does it.
+    final left = LendingStore.open(phone.paths.lending);
+    addTearDown(left.close);
+    expect(left.book.machines, {'studio'});
   });
 
   test('of the keychain only what version 1 wrote is deleted', () async {

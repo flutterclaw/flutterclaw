@@ -163,19 +163,19 @@ void main() {
       await store.book.lend('studio');
       await store.book.beginToForget('studio');
       expect(store.book.isLent('studio'), isFalse);
-      expect(store.book.leaving, {'studio'});
+      expect(store.book.machines, {'studio'});
       store.close();
 
       store = LendingStore.open(path);
       expect(store.book.isLent('studio'), isFalse);
-      expect(store.book.leaving, {'studio'});
-      await store.book.forget('studio');
-      expect(store.book.leaving, isEmpty);
+      expect(store.book.machines, {'studio'});
+      await store.book.endForgetting('studio');
+      expect(store.book.machines, isEmpty);
       store.close();
 
       store = LendingStore.open(path);
       addTearDown(store.close);
-      expect(store.book.leaving, isEmpty);
+      expect(store.book.machines, isEmpty);
     },
   );
 
@@ -196,7 +196,8 @@ void main() {
         LendingOutcome.done,
       );
     await store.journalOf('studio').write('r1', const JournalEntry.begun());
-    await store.book.forget('studio');
+    // At once, however long it takes to delete the files of its agents.
+    await store.book.beginToForget('studio');
     expect(store.book.isLent('studio'), isFalse);
     expect(store.alarmsOf(vera), isEmpty);
     expect(store.knownAgentsOf('studio'), isEmpty);

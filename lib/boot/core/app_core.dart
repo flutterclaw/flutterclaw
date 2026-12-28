@@ -396,6 +396,7 @@ final class AppCore {
     );
     if (_isClosed) return loans.close();
     _lent = loans;
+    loans.forgetOthers(fleet.knows);
     final rounds = LendingRounds(loans, fleet)..start();
     _closers.addAll([loans.close, rounds.close]);
     _loans.use(

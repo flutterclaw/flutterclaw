@@ -199,6 +199,10 @@ final class LocalFleet implements Fleet {
   @override
   Machine? find(String machineId) => _roster.members[machineId]?.machine;
 
+  /// Whether the user has this machine, also when it could not be loaded. What
+  /// others keep of a machine may be deleted only when this says no.
+  bool knows(String machineId) => _roster.book.has(machineId);
+
   @override
   SignIn signIn(
     FoundMachine found,

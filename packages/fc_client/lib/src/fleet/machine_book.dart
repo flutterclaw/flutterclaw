@@ -32,6 +32,14 @@ final class MachineBook {
         ),
   ];
 
+  /// Whether [machineId] is on the list, and not only to be removed from it.
+  bool has(String machineId) =>
+      _db.selectOne('SELECT 1 FROM machines WHERE id = ? AND state != ?', [
+        machineId,
+        Membership.leaving.name,
+      ]) !=
+      null;
+
   void write(MachineRecord record, Membership membership) => _db.durable(
     () => _db.run(
       'INSERT INTO machines(id, kind, address, name, added_at, position, '

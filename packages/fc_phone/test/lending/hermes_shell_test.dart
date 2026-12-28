@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -133,6 +134,17 @@ void main() {
     expect(shell.forgotten, [const ShellOwner.machine('studio')]);
   });
 
+  /// The app after a new start, with another machine that borrows.
+  Future<LoansKit> openAgain(String path) async {
+    await kit.close();
+    return LoansKit.create(
+      machine: 'attic',
+      store: LendingStore.open(path),
+      isAndroid: true,
+      shell: shell.lentIn(directory),
+    );
+  }
+
   test('files that stay when a machine goes are deleted later', () async {
     final path = '${directory.path}/lending.db';
     await open(store: LendingStore.open(path));
@@ -141,20 +153,43 @@ void main() {
     await kit.loans.forget('studio');
     expect(kit.loans.toHermes('studio'), isNull);
     expect(shell.forgotten, isEmpty);
-    await kit.close();
 
     shell.trouble = null;
-    final next = await LoansKit.create(
-      machine: 'attic',
-      store: LendingStore.open(path),
-      isAndroid: true,
-      shell: shell.lentIn(directory),
-    );
-    await until(() => next.store.book.leaving.isEmpty);
+    final next = await openAgain(path);
+    next.loans.forgetOthers((machineId) => machineId == 'attic');
+    await until(() => next.store.book.machines.length == 1);
     expect(shell.forgotten, [const ShellOwner.machine('studio')]);
     expect(directory.listSync().whereType<Directory>(), isEmpty);
-    expect(next.store.book.isLent('studio'), isFalse);
     expect(next.store.book.isLent('attic'), isTrue);
+  });
+
+  test('files of a machine that nobody saw go are deleted too', () async {
+    final path = '${directory.path}/lending.db';
+    await open(store: LendingStore.open(path));
+    await run('echo mine > note.txt');
+
+    final next = await openAgain(path);
+    expect(next.store.book.isLent('studio'), isTrue);
+    next.loans.forgetOthers((machineId) => machineId == 'attic');
+    expect(next.store.book.isLent('studio'), isFalse);
+    await until(() => next.store.book.machines.length == 1);
+    expect(shell.forgotten, [const ShellOwner.machine('studio')]);
+    expect(directory.listSync().whereType<Directory>(), isEmpty);
+    expect(next.store.book.isLent('attic'), isTrue);
+  });
+
+  test('an end while files are deleted is no trouble', () async {
+    final path = '${directory.path}/lending.db';
+    await open(store: LendingStore.open(path));
+    final deleted = Completer<void>();
+    shell.patience = deleted.future;
+    final forgetting = kit.loans.forget('studio');
+    await kit.close();
+    deleted.complete();
+    await forgetting;
+    final store = LendingStore.open(path);
+    addTearDown(store.close);
+    expect(store.book.machines, {'studio'});
   });
 
   test('asks the user every time, with the whole command', () async {
