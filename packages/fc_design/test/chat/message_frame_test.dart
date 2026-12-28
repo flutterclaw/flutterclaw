@@ -42,11 +42,16 @@ void main() {
     tester,
   ) async {
     final handle = tester.ensureSemantics();
+    // In a transcript, whose margin the button reaches into.
     Future<void> show({required bool byReader}) => tester.pumpChat(
       Builder(
         builder: (context) => MediaQuery(
           data: MediaQuery.of(context).copyWith(accessibleNavigation: byReader),
-          child: page(const FcUserBubble(text: 'Plan the trip', time: '9:41')),
+          child: FcTranscript(
+            ids: const ['a'],
+            itemBuilder: (context, id) =>
+                const FcUserBubble(text: 'Plan the trip', time: '9:41'),
+          ),
         ),
       ),
     );
@@ -104,22 +109,10 @@ void main() {
   });
 
   group('the buttons below a message', () {
-    Widget chat({VoidCallback? onLike}) => FcTranscript(
+    Widget chat() => FcTranscript(
       ids: const ['a', 'b'],
       itemBuilder: (context, id) => id == 'a'
-          ? FcReply(
-              text: 'An answer',
-              agent: 'Molty',
-              showActions: true,
-              actions: [
-                FcAction(
-                  label: 'Copy',
-                  icon: FcIcon.copy,
-                  section: -1,
-                  onSelected: onLike ?? () {},
-                ),
-              ],
-            )
+          ? const FcReply(text: 'An answer', agent: 'Molty', showActions: true)
           : const FcUserBubble(text: 'Thanks', time: '9:41'),
     );
 
@@ -127,9 +120,22 @@ void main() {
       for (final direction in TextDirection.values) {
         testWidgets('are reached beyond the text and in the gap, '
             '${language.name} ${direction.name}', (tester) async {
-          var taps = 0;
+          var copied = 0;
+          final messenger = tester.binding.defaultBinaryMessenger;
+          messenger.setMockMethodCallHandler(SystemChannels.platform, (
+            call,
+          ) async {
+            if (call.method == 'Clipboard.setData') copied++;
+            return null;
+          });
+          addTearDown(
+            () => messenger.setMockMethodCallHandler(
+              SystemChannels.platform,
+              null,
+            ),
+          );
           await tester.pumpChat(
-            chat(onLike: () => taps++),
+            chat(),
             look: FcLook(language, direction: direction),
           );
           final target = language == DesignLanguage.material ? 48.0 : 44.0;
@@ -147,7 +153,7 @@ void main() {
             await tester.tapAt(icon + away);
             await tester.pump(const Duration(milliseconds: 400));
           }
-          expect(taps, 3);
+          expect(copied, 3);
         });
       }
     }
@@ -155,7 +161,7 @@ void main() {
     testWidgets('take no more air than their line', (tester) async {
       await tester.pumpChat(chat());
       final answer = tester.getRect(find.byType(FcReply));
-      final text = tester.getRect(find.text('An answer'));
+      final text = tester.getRect(find.text('An answer', findRichText: true));
       expect(answer.bottom - text.bottom, lessThanOrEqualTo(40));
     });
   });

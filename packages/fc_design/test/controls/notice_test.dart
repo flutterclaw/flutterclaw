@@ -213,13 +213,16 @@ void main() {
     var undone = 0;
     final chosen = <String>[];
     await tester.pumpFc(
+      // What stands at the bottom is not covered, but its menu opens upward.
       stage(
-        FcMenu(
-          actions: [
-            for (final name in ['One', 'Two', 'Three'])
-              FcAction(label: name, onSelected: () => chosen.add(name)),
-          ],
-          builder: (context, open) => FcButton(label: 'Add', onPressed: open),
+        FcNoticeInset(
+          child: FcMenu(
+            actions: [
+              for (final name in ['One', 'Two', 'Three'])
+                FcAction(label: name, onSelected: () => chosen.add(name)),
+            ],
+            builder: (context, open) => FcButton(label: 'Add', onPressed: open),
+          ),
         ),
       ),
       look: look,
@@ -231,7 +234,7 @@ void main() {
       onAction: () => undone++,
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Add'), warnIfMissed: false);
+    await tester.tap(find.text('Add'));
     await tester.pumpAndSettle();
     for (final name in ['One', 'Two', 'Three']) {
       expect(find.text(name).hitTestable(), findsOne, reason: name);

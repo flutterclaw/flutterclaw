@@ -56,17 +56,23 @@ void main() {
       FcTextField(label: 'Name', controller: text),
       look: look,
     );
-    expect(editable(tester).textDirection, TextDirection.ltr);
+    // What the text is laid out with: a field without letters is told nothing and
+    // follows what is around it.
+    TextDirection begins() => tester
+        .state<EditableTextState>(find.byType(EditableText))
+        .renderEditable
+        .textDirection;
+    expect(begins(), TextDirection.ltr);
     await tester.enterText(find.byType(EditableText), '12 مرحبا');
     await tester.pump();
-    expect(editable(tester).textDirection, TextDirection.rtl);
+    expect(begins(), TextDirection.rtl);
     expect(editable(tester).focusNode.hasFocus, isTrue);
     await tester.enterText(find.byType(EditableText), 'Hello مرحبا');
     await tester.pump();
-    expect(editable(tester).textDirection, TextDirection.ltr);
+    expect(begins(), TextDirection.ltr);
     text.text = '...';
     await tester.pump();
-    expect(editable(tester).textDirection, TextDirection.ltr);
+    expect(begins(), TextDirection.ltr);
   });
 
   onBoth('paste is offered while it is empty and trims a key', (

@@ -133,15 +133,19 @@ void main() {
     await tester.pumpChat(message());
     final node = tester.getSemantics(find.byType(SoundLine));
     expect(node.getSemanticsData().flagsCollection.isSlider, isTrue);
-    expect(node.value, contains('0:20'));
-    expect(node.increasedValue, contains('0:25'));
+    // Said as a length of time: digits are read as a time of day.
+    expect(node.value, '20 s of 1 min 40 s');
+    expect(node.increasedValue, '25 s of 1 min 40 s');
     tester.semantics.performAction(
       find.semantics.byAction(SemanticsAction.increase),
       SemanticsAction.increase,
     );
     await tester.pump();
     expect(sound.calls, ['seek 25']);
-    expect(tester.getSemantics(find.byType(SoundLine)).value, contains('0:25'));
+    expect(
+      tester.getSemantics(find.byType(SoundLine)).value,
+      '25 s of 1 min 40 s',
+    );
     Focus.of(
       tester.element(
         find.descendant(

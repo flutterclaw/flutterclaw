@@ -33,6 +33,8 @@ void main() {
         200,
         scrollable: find.byType(Scrollable).first,
       );
+      // It is there from the start, so this has only asked for the scrolling.
+      await tester.pump();
       expect(find.text('Do something about it').hitTestable(), findsOneWidget);
     });
   }
