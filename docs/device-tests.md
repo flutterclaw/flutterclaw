@@ -2,8 +2,9 @@
 
 `.github/workflows/devices.yml` runs the app on an iPhone, an iPad, an Android phone and an Android tablet, walks through it
 like a person, and keeps the pictures of every screen, and films from Android, for seven days as artifacts of the run. It starts
-every Monday, after a change of the tests themselves, and by hand: do that after a change of the app that may matter to it. What
-only a real phone can prove is in [device-checks.md](device-checks.md).
+every Monday, after a change of the tests themselves, and by hand: do that after a change of the app that may matter to it. By
+hand you can also choose a part of it, because Macs are rare on GitHub: a job that none has taken after 15 minutes ends as
+"cancelled", which says nothing about the app. What only a real phone can prove is in [device-checks.md](device-checks.md).
 
 There are three journeys in `test/devices`:
 
