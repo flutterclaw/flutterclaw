@@ -55,6 +55,10 @@ final class SessionLeases {
     lease._snapshot = opening.then(
       (snapshot) => snapshot,
       onError: (Object error, StackTrace stack) {
+        // The others go on with the session. Whoever comes next asks again.
+        if (identical(_openings[sessionId], opening)) {
+          _openings.remove(sessionId);
+        }
         lease.release();
         Error.throwWithStackTrace(error, stack);
       },
