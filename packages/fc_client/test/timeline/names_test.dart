@@ -302,4 +302,30 @@ void main() {
       expect(ids.toSet(), hasLength(ids.length));
     },
   );
+
+  for (final order in [
+    ['call_1', 'call_3', 'call_2'],
+    ['call_3', 'call_2', 'call_1'],
+  ]) {
+    test('results that came as $order, before their calls are loaded', () {
+      final server = Server(isPhone: true)
+        ..turnId = 'turn-1'
+        ..userRow('Do it', id: 'one')
+        ..numberedRow({'call_1': 'a', 'call_2': 'b', 'call_3': 'c'});
+      for (final id in order) {
+        server.numberedResult(id);
+      }
+      server
+        ..numberedRow({'call_4': 'd', 'call_5': 'e'})
+        ..numberedResult('call_4')
+        ..numberedResult('call_5')
+        ..load(from: 103);
+      final seen = idsOf(server.book.items).toSet();
+      server.loadOlder();
+      final ids = idsOf(server.book.items);
+      expect(ids.toSet(), hasLength(ids.length));
+      expect(_namesIn(server).keys, ['a', 'b', 'c', 'd', 'e']);
+      expect(seen.difference(ids.toSet()), isEmpty);
+    });
+  }
 }

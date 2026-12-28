@@ -83,17 +83,24 @@ final class StepNames {
   }
 
   /// The use of a tool that is added next had [id] before.
-  void nameNextUse(String id) {
-    final next = '$place$_useMark';
-    if (next != id) _known[next] = id;
-  }
+  void nameNextUse(String id) => _learn('$place$_useMark', id);
 
   /// The step or the use of a tool that is added next had [id] before. What
   /// comes after it gets the names it had then as well.
   void resume(String id) {
-    final next = id.endsWith(_useMark) ? '$place$_useMark' : _nextStep;
-    if (next != id) _known[next] = id;
+    _learn(id.endsWith(_useMark) ? '$place$_useMark' : _nextStep, id);
     _place = _placeOf(id);
+  }
+
+  /// What would be called [next] is [id]. A turn can come to the same place
+  /// again when the results of its tools came in another order than the calls,
+  /// and then only the last name counts.
+  void _learn(String next, String id) {
+    if (next == id) {
+      _known.remove(next);
+    } else {
+      _known[next] = id;
+    }
   }
 
   /// Takes the names that [other] has for the same steps.
