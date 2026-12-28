@@ -126,6 +126,8 @@ Chats      Inbox (n)      Routines      Agents            four destinations
 
 Text columns are at most 720 wide. Selection, scroll position and draft survive
 rotation, folding and resizing. Large accessibility text falls back to one pane.
+Beside the rail of Android each pane is a surface with round corners below the status bar,
+and the rail stands on the same ground as they do. No line is between them.
 
 ## Color
 

@@ -12,6 +12,7 @@ import '../material/motion.dart';
 import 'bar_item.dart';
 import 'edge_frame.dart';
 import 'layout.dart';
+import 'pane_material.dart';
 import 'shell.dart';
 import 'shell_scope.dart';
 
@@ -54,7 +55,16 @@ class MaterialShell extends StatelessWidget {
             context: context,
             removeLeft: ltr,
             removeRight: !ltr,
-            child: EdgeFrame.fixed(body: frame.body, bottom: accessory),
+            child: ColoredBox(
+              color: MaterialPane.groundOf(context),
+              child: EdgeFrame.fixed(
+                // Side by side, each pane is a surface of its own.
+                body: frame.layout.split
+                    ? frame.body
+                    : MaterialPane(end: MaterialPane.gap, child: frame.body),
+                bottom: accessory,
+              ),
+            ),
           ),
         ),
       ],
@@ -134,7 +144,7 @@ class _Rail extends StatelessWidget {
     final header = frame.header;
     final footer = frame.footer;
     return Material(
-      color: Theme.of(context).colorScheme.surface,
+      color: MaterialPane.groundOf(context),
       child: SafeArea(
         left: Directionality.of(context) == TextDirection.ltr,
         right: Directionality.of(context) == TextDirection.rtl,

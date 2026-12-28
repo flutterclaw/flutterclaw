@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import '../foundation/metrics.dart';
 import '../foundation/theme.dart';
 import 'layout.dart';
+import 'pane_material.dart';
 import 'route.dart';
 import 'shell_scope.dart';
 
@@ -213,6 +214,7 @@ class _FcPanesState extends State<FcPanes> {
       final inspectorWidth = inspector == null ? 0.0 : FcPanes._inspectorWidth;
       final detailWidth = total - listWidth - gap - inspectorWidth;
 
+      final apple = context.fc.isApple;
       // Margins and columns inside follow the width of the pane. A screen reader
       // goes through one after the other: without a node around it, a page in one
       // of them would silence the others, like a dialog does.
@@ -231,7 +233,14 @@ class _FcPanesState extends State<FcPanes> {
         child: Semantics(
           container: true,
           explicitChildNodes: true,
-          child: child,
+          child: apple
+              ? child
+              : MaterialPane(
+                  // The rail has space of its own at its end.
+                  start: start || offset == 0 ? MaterialPane.gap : 0,
+                  end: end ? 0 : MaterialPane.gap,
+                  child: child,
+                ),
         ),
       );
       final hasDetail = _shown > 0;
@@ -335,23 +344,22 @@ class _RenderSemanticsReset extends RenderProxyBox {
   }
 }
 
-/// The hairline between two panes.
+/// The hairline between two panes of iOS. Android has the ground between them.
 class _Divided extends StatelessWidget {
   const _Divided({required this.child});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    position: DecorationPosition.foreground,
-    decoration: BoxDecoration(
-      border: BorderDirectional(
-        start: BorderSide(
-          color: context.colors.line,
-          width: context.fc.isApple ? 0.5 : 1,
-        ),
-      ),
-    ),
-    child: child,
-  );
+  Widget build(BuildContext context) => context.fc.isApple
+      ? DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: BoxDecoration(
+            border: BorderDirectional(
+              start: BorderSide(color: context.colors.line, width: 0.5),
+            ),
+          ),
+          child: child,
+        )
+      : child;
 }

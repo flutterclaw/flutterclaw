@@ -12,6 +12,7 @@ import 'bar_apple.dart' show TitleTap;
 import 'bar_item.dart';
 import 'bar_material_title.dart';
 import 'page.dart';
+import 'pane_material.dart';
 import 'strings.dart';
 
 /// Of the small bar, and of the large one when content has scrolled below it.
@@ -38,11 +39,14 @@ class MaterialBar extends StatelessWidget {
 }
 
 /// A page made of groups already has the color that others get when content is
-/// below the bar, so the bar takes the next one.
+/// below the bar, so the bar takes the next one. In a pane that is the color of
+/// the ground around it, and the pane would look cut off.
 Color _scrolledColor(BuildContext context, PageParts parts) {
   final scheme = Theme.of(context).colorScheme;
   return parts.page.grouped
       ? scheme.surfaceContainerHigh
+      : MaterialPane.holds(context)
+      ? scheme.surfaceContainerLow
       : scheme.surfaceContainer;
 }
 

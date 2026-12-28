@@ -1,4 +1,5 @@
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_design/src/app/pane_material.dart';
 import 'package:fc_design/src/controls/ground.dart';
 import 'package:fc_design/testing.dart';
 import 'package:flutter/rendering.dart';
@@ -208,6 +209,58 @@ void main() {
       );
       final icon = tester.widget<FcIconView>(find.byType(FcIconView));
       expect(icon.color, look.theme.colors.onAccent);
+    }
+  });
+
+  group('Panes in a wide window', () {
+    FcLook wide(Brightness brightness) => FcLook(
+      DesignLanguage.material,
+      brightness: brightness,
+      size: const Size(1280, 800),
+      padding: const EdgeInsets.only(top: 24, bottom: 24),
+    );
+
+    for (final brightness in Brightness.values) {
+      testWidgets('are surfaces on one ground, ${brightness.name}', (
+        tester,
+      ) async {
+        await tester.pumpFcApp(
+          home: FcShell(
+            destinations: const [
+              FcDestination(id: 'chats', label: 'Chats', icon: FcIcon.chats),
+              FcDestination(id: 'inbox', label: 'Inbox', icon: FcIcon.inbox),
+            ],
+            selected: 'chats',
+            onSelect: (_) {},
+            body: const FcPanes(
+              list: NumbersPage(title: 'List', largeTitle: false),
+              empty: NumbersPage(title: 'Detail', largeTitle: false),
+            ),
+          ),
+          look: wide(brightness),
+        );
+        final panes = [
+          for (final title in ['List', 'Detail'])
+            tester.getRect(
+              find.ancestor(
+                of: find.text(title).first,
+                matching: find.byType(ClipRRect),
+              ),
+            ),
+        ];
+        // Below the status bar, down to the edge, with the ground between them.
+        for (final pane in panes) {
+          expect(pane.top, 24);
+          expect(pane.bottom, 800);
+        }
+        expect(panes.last.left, greaterThan(panes.first.right));
+        expect(panes.last.right, lessThan(1280));
+        final colors = wide(brightness).theme.colors;
+        expect(
+          MaterialPane.groundOf(tester.element(find.text('List').first)),
+          isNot(colors.page),
+        );
+      });
     }
   });
 }
