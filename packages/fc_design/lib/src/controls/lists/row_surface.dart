@@ -32,33 +32,36 @@ class FcRowSurface extends StatelessWidget {
   final double? separatorInset;
 
   @override
-  Widget build(BuildContext context) => RowSurface(
-    onTap: onTap,
-    onLongPress: onLongPress,
-    selected: selected,
-    builder: (context, separator) {
-      final content = Padding(
-        padding:
-            padding ??
-            const EdgeInsets.symmetric(
-              horizontal: FcSpace.x4,
-              vertical: FcSpace.x3,
-            ),
-        // Read after the header above it, and not as a part of the page.
-        child: Semantics(container: true, child: child),
-      );
-      if (separator == BorderSide.none) return content;
-      return DecoratedBox(
-        position: DecorationPosition.foreground,
-        decoration: _InsetLine(
-          separator,
-          start: separatorInset ?? FcSpace.x4,
-          end: FcSpace.x4,
-          direction: Directionality.of(context),
-        ),
-        child: content,
-      );
-    },
+  Widget build(BuildContext context) => Semantics(
+    // Read after the header above it, and not as a part of the page.
+    container: true,
+    child: RowSurface(
+      onTap: onTap,
+      onLongPress: onLongPress,
+      selected: selected,
+      builder: (context, separator) {
+        final content = Padding(
+          padding:
+              padding ??
+              const EdgeInsets.symmetric(
+                horizontal: FcSpace.x4,
+                vertical: FcSpace.x3,
+              ),
+          child: child,
+        );
+        if (separator == BorderSide.none) return content;
+        return DecoratedBox(
+          position: DecorationPosition.foreground,
+          decoration: _InsetLine(
+            separator,
+            start: separatorInset ?? FcSpace.x4,
+            end: FcSpace.x4,
+            direction: Directionality.of(context),
+          ),
+          child: content,
+        );
+      },
+    ),
   );
 }
 
