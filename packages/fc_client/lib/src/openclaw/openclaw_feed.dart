@@ -44,12 +44,14 @@ final class OpenClawFeed implements ChatFeed {
     }
     _state = LiveValue(const ChatFeedState());
     _publish(isLoading: _core.isReady);
+    final isLate = _sessions.isWatching;
     _subscriptions = [
       _sessions.changes.listen(_onChange),
       _sessions.edits.listen(_onEdit),
       _asks.open.changes.listen((_) => _publish()),
       _core.context.outbox.unborn(_core.id).changes.listen((_) => _publish()),
     ];
+    if (isLate) unawaited(_load());
   }
 
   final OpenClawCore _core;

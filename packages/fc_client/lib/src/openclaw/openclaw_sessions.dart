@@ -83,7 +83,11 @@ final class OpenClawSessions {
     }
   }
 
-  /// Null when the list has to be loaded again.
+  /// Whether [changes] has told its listeners already to load the list.
+  bool get isWatching => _subscription != null;
+
+  /// Null when the list has to be loaded again, which is said once to those
+  /// who listen when the gateway starts to tell of changes.
   Stream<SessionChange?> get changes => _changes.stream;
 
   void _watch() {

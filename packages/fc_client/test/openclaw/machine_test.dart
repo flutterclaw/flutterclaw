@@ -185,6 +185,19 @@ void main() {
       again.close();
     });
 
+    test('is loaded also while a chat or another list is open', () async {
+      final chat = rig.machine.openChat('main', key);
+      await loaded(() => chat.timeline.value.state == TimelineState.current);
+      final feed = rig.machine.chats(const ChatFilter());
+      await loaded(() => !feed.state.value.isFromCache);
+      expect(feed.state.value.chats.single.ref.chatId, key);
+      expect(feed.state.value.isLoading, isFalse);
+      final found = rig.machine.chats(const ChatFilter(query: 'needle'));
+      await loaded(() => !found.state.value.isFromCache);
+      expect(found.state.value.chats.single.ref.chatId, key);
+      expect(rig.requests('sessions.list').last['search'], 'needle');
+    });
+
     test('says which chats ended in a failure, and when', () async {
       final feed = rig.machine.chats(const ChatFilter());
       await loaded(() => !feed.state.value.isFromCache);
