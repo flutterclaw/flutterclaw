@@ -10,13 +10,16 @@ ApprovalAsk calendarAsk(ChatRef chat, DateTime now) => ApprovalAsk(
   subject: ApprovalSubject.phone,
   toolName: 'calendar',
   toolAction: 'create',
-  action: shownText('Dentist · Friday, March 20, 9:00–10:00', (say) {
-    final span = say('{from} to {to}', {
-      'from': say.moment(DateTime(2026, 3, 20, 9)),
-      'to': say.formats.time(DateTime(2026, 3, 20, 10)),
-    });
-    return 'Dentist · $span';
-  }),
+  action: shownText(
+    'Dentist · Fri, Mar 20, 2026, 9:00\u202fAM to 10:00\u202fAM',
+    (say) {
+      final span = say('{from} to {to}', {
+        'from': say.moment(DateTime(2026, 3, 20, 9)),
+        'to': say.formats.time(DateTime(2026, 3, 20, 10)),
+      });
+      return 'Dentist · $span';
+    },
+  ),
   canBeUndone: true,
   choices: const [
     ApprovalChoice.once,
