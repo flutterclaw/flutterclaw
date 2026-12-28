@@ -100,9 +100,7 @@ class _ModelSheetState extends State<_ModelSheet> {
         ),
       );
     }
-    final chosen = menu.options
-        .where((model) => model.id == (widget.modelId ?? menu.defaultId))
-        .firstOrNull;
+    final chosen = menu.find(widget.modelId ?? menu.defaultId);
     final found = menu.options.where(_fits).toList();
     final providers = <String, List<ModelOption>>{};
     for (final model in found) {

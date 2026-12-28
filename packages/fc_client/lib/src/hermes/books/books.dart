@@ -23,6 +23,7 @@ final class HermesBooks {
     required ClientMemory memory,
     required Clock clock,
     required this._machineId,
+    bool isOwn = false,
     AgentBook? agents,
     ModelBook? models,
     RoutineBook? routines,
@@ -31,7 +32,8 @@ final class HermesBooks {
     this.agents =
         agents ??
         HermesAgentBook(line: line, memory: memory, machineId: _machineId);
-    this.models = models ?? HermesModelBook(line: line, clock: clock);
+    this.models =
+        models ?? HermesModelBook(line: line, clock: clock, isOwn: isOwn);
     this.routines =
         routines ??
         HermesRoutineBook(

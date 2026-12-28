@@ -147,7 +147,11 @@ class _OwnAgentRowsState extends ConsumerState<OwnAgentRows> {
             row(
               FcIcon.model,
               words.agentsModel,
-              modelName(context, agent.machine, profile.model?.toString()),
+              modelName(
+                context,
+                agent.machine,
+                (profile.model ?? usualModel(context, ref))?.toString(),
+              ),
               AgentModelSpot(machineId, _id),
             ),
             row(

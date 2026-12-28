@@ -7,7 +7,11 @@ import '../line.dart';
 
 /// The models a Hermes server can use, those of providers that are set up.
 final class HermesModelBook implements ModelBook {
-  HermesModelBook({required this._line, this._clock = const SystemClock()});
+  HermesModelBook({
+    required this._line,
+    this._clock = const SystemClock(),
+    this._isOwn = false,
+  });
 
   /// How long a menu counts as fresh.
   static const Duration maxAge = Duration(minutes: 5);
@@ -26,6 +30,11 @@ final class HermesModelBook implements ModelBook {
 
   final HermesLine _line;
   final Clock _clock;
+
+  /// Whether this is the phone itself. Its agents keep a model together with its
+  /// provider, so that is how the screens have to get it. A server gets back the
+  /// name it gave.
+  final bool _isOwn;
   final LiveValue<ModelMenu> _menu = LiveValue(const ModelMenu());
 
   /// Which profile the menu is for, and since when.
@@ -75,7 +84,10 @@ final class HermesModelBook implements ModelBook {
         for (final provider in options.providers)
           if (provider.isAuthenticated) ..._optionsOf(provider),
       ]),
-      defaultId: options.model,
+      defaultId: switch ((options.provider, options.model)) {
+        (final provider?, final model?) => _idOf(provider, model),
+        (_, final model) => model,
+      },
     );
     _loaded = (agentId, _clock.elapsed());
   }
@@ -98,12 +110,15 @@ final class HermesModelBook implements ModelBook {
     }
   }
 
+  String _idOf(String provider, String model) =>
+      _isOwn ? '$provider/$model' : model;
+
   Iterable<ModelOption> _optionsOf(HermesModelProvider provider) sync* {
     for (final model in provider.models) {
       if (provider.unavailableModels.contains(model)) continue;
       final facts = provider.capabilities[model] ?? const {};
       yield ModelOption(
-        id: model,
+        id: _idOf(provider.slug, model),
         name: model,
         provider: provider.slug,
         providerName: provider.name,

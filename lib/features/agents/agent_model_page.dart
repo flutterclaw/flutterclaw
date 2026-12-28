@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/parts/model_sheet.dart';
+import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
@@ -36,16 +37,16 @@ class AgentModelPage extends StatelessWidget {
   );
 }
 
-class _ModelView extends StatefulWidget {
+class _ModelView extends ConsumerStatefulWidget {
   const _ModelView(this.own);
 
   final OwnAgent own;
 
   @override
-  State<_ModelView> createState() => _ModelViewState();
+  ConsumerState<_ModelView> createState() => _ModelViewState();
 }
 
-class _ModelViewState extends State<_ModelView> with Acting {
+class _ModelViewState extends ConsumerState<_ModelView> with Acting {
   static const double _fewestSteps = 10;
   static const double _mostSteps = 200;
 
@@ -97,8 +98,8 @@ class _ModelViewState extends State<_ModelView> with Acting {
       onModel: (option) {
         final model = ModelRef.tryParse(option.id);
         if (model == null) return;
-        final first = _profile.model?.toString();
-        if (option.id == (first ?? _machine.models.menu.value.defaultId)) {
+        final accounts = ref.read(thisPhoneProvider).accounts;
+        if (model == (_profile.model ?? accounts.models.value.model)) {
           return showFcNotice(context, context.words.agentsFallbackSame);
         }
         _change(
@@ -176,10 +177,9 @@ class _ModelViewState extends State<_ModelView> with Acting {
       );
     }
     final own = _profile.model?.toString();
-    final used = menu.options
-        .where((option) => option.id == (own ?? menu.defaultId))
-        .firstOrNull;
-    final usual = modelName(context, _machine, null);
+    final shared = usualModel(context, ref)?.toString();
+    final used = menu.find(own ?? shared);
+    final usual = shared == null ? null : modelName(context, _machine, shared);
     final efforts = effortsOf(used);
     // Another model may have been chosen for all agents since.
     final effort = switch (_profile.effort) {

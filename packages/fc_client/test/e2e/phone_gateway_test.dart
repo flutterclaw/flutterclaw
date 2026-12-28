@@ -88,7 +88,10 @@ void main() {
     expect(agent.isDefault, isTrue);
 
     await machine.models.refresh();
-    expect(machine.models.menu.value.options, isNotEmpty);
+    final menu = machine.models.menu.value;
+    expect(menu.options, isNotEmpty);
+    expect(menu.defaultId, '${phone.runtime.models.defaultModel}');
+    expect(menu.find(menu.defaultId), isNotNull);
   });
 
   test('a new chat appears in the list and can be changed', () async {

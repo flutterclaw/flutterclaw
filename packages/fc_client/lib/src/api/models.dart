@@ -42,6 +42,20 @@ final class ModelMenu {
   /// Those that can be used, grouped by provider.
   final List<ModelOption> options;
   final String? defaultId;
+
+  /// The option that [id] means, also when it names the model without its
+  /// provider, as chats, agents and routines of some machines do.
+  ModelOption? find(String? id) {
+    if (id == null) return null;
+    for (final option in options) {
+      if (option.id == id) return option;
+    }
+    final ending = '/$id';
+    for (final option in options) {
+      if (option.id.endsWith(ending)) return option;
+    }
+    return null;
+  }
 }
 
 /// The models of one machine.

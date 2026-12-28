@@ -147,6 +147,7 @@ final class HermesMachine with _ChatsAndAsks implements ManagedMachine {
       memory: _context.memory,
       clock: _clock,
       machineId: id,
+      isOwn: _remote == null,
       agents: agents,
       models: models,
       routines: routines,

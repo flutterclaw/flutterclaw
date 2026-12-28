@@ -327,12 +327,7 @@ class _Details extends ConsumerWidget {
     final model = routine.model;
     final name = model == null
         ? null
-        : machine.models.menu
-              .watch(context)
-              .options
-              .where((option) => option.id == model)
-              .firstOrNull
-              ?.name;
+        : machine.models.menu.watch(context).find(model)?.name;
     final may = machine.kind == MachineKind.phone
         ? _may(context, ref.watch(thisPhoneProvider))
         : const <String>{};

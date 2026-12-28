@@ -17,6 +17,14 @@ void main() {
     return app.machine.chatAt(ref);
   }
 
+  testWidgets('who answers is said before the machine has told its models', (
+    tester,
+  ) async {
+    app.machine.models.menu.value = const ModelMenu();
+    await openNew(tester);
+    expect(find.textContaining('answers with claude-sonnet-5-6'), findsOne);
+  });
+
   testWidgets('a whole turn, from the greeting to the answer', (tester) async {
     final chat = await openNew(tester);
     chat.scripts = [

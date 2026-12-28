@@ -48,13 +48,7 @@ class _MoreSectionState extends ConsumerState<MoreSection> {
     final model = _form.model;
     final modelName = model == null
         ? words.routinesUsualModel
-        : machine.models.menu
-                  .watch(context)
-                  .options
-                  .where((option) => option.id == model)
-                  .firstOrNull
-                  ?.name ??
-              model;
+        : machine.models.menu.watch(context).find(model)?.name ?? model;
     // A routine keeps its agent, except where the machine can move it.
     final canMove =
         _form.original == null || machine.kind == MachineKind.openClaw;

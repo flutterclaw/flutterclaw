@@ -84,6 +84,21 @@ void main() {
     ]);
     expect(model.refused, 0);
 
+    // A model for this agent alone, from the menu of the phone.
+    final agent = phone.core.phone.agents.all.value.single;
+    phone.app!.navigator.go(Destination.agents, [
+      AgentModelSpot(phone.core.fleet.machines.value.single.id, agent.id),
+    ]);
+    await tester.touch(find.text(englishWords.agentsModelOwn));
+    await tester.see(find.text(englishWords.pickModel));
+    // The page behind the sheet names it too, as the default.
+    await tester.touch(find.text(ModelServer.model).last);
+    await until(
+      phone.core.phone.agents.all,
+      (agents) => '${agents.single.model}' == 'home/${ModelServer.model}',
+    );
+    phone.app!.navigator.go(Destination.chats);
+
     // The process is killed, and the app opened again.
     await tester.leave();
     await phone.kill();

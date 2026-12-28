@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fc_client/fc_client.dart';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/services.dart';
@@ -54,6 +56,10 @@ class _NewAgentState extends ConsumerState<NewAgent> with Trying {
         for (final agent in ref.read(thisPhoneProvider).agents.all.value)
           agent.hue,
       }),
+    );
+    // Whether there is a choice of models is only known with the menu.
+    unawaited(
+      _phoneIn(ref.read(fleetProvider).machines.value)?.models.refresh(),
     );
   }
 
@@ -244,7 +250,7 @@ class _Purpose extends ConsumerWidget {
     final face = state._face;
     final phone = _phoneIn(ref.watch(fleetProvider).machines.watch(context));
     final models = phone?.models.menu.watch(context).options.length ?? 0;
-    final model = state._model?.toString();
+    final model = (state._model ?? usualModel(context, ref))?.toString();
     return SliverList.list(
       children: [
         const SizedBox(height: FcSpace.x4),

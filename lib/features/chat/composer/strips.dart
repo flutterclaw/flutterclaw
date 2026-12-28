@@ -62,21 +62,14 @@ class HelpersStrip extends StatelessWidget {
 }
 
 /// What answers in the chat of [details], as far as the machine tells.
-ModelOption? modelOf(ModelMenu menu, ChatDetails details) {
-  final id = details.modelId ?? details.agent.model ?? menu.defaultId;
-  if (id == null) return null;
-  for (final option in menu.options) {
-    if (option.id == id) return option;
-  }
-  // Agents may name a model without its provider.
-  final ending = '/$id';
-  for (final option in menu.options) {
-    if (option.id.endsWith(ending)) return option;
-  }
-  return null;
-}
+ModelOption? modelOf(ModelMenu menu, ChatDetails details) =>
+    menu.find(details.modelId ?? details.agent.model ?? menu.defaultId);
 
 /// The name of the model as people know it. Null for the usual one of a machine
 /// that does not say which that is.
 String? modelNameOf(ModelMenu menu, ChatDetails details) =>
-    modelOf(menu, details)?.name ?? details.modelName ?? details.modelId;
+    modelOf(menu, details)?.name ??
+    details.modelName ??
+    details.modelId ??
+    // The menu of the machine has not come yet.
+    details.agent.model?.split('/').last;

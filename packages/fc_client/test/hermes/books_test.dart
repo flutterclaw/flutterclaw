@@ -102,6 +102,7 @@ void main() {
     final server = FakeHermes();
     server.methods['model.options'] = (_) => {
       'model': 'thinks',
+      'provider': 'a',
       'providers': [
         {
           'slug': 'a',
@@ -131,10 +132,13 @@ void main() {
     await rig.machine.models.refresh();
 
     final menu = rig.machine.models.menu.value;
-    expect(menu.options.map((o) => o.id), ['thinks', 'plain']);
+    // Agents of the phone keep a model together with its provider.
+    expect(menu.options.map((o) => o.id), ['a/thinks', 'a/plain']);
+    expect(menu.options.map((o) => o.name), ['thinks', 'plain']);
     expect(menu.options.first.efforts, ['none', 'low', 'high']);
     expect(menu.options.last.efforts, isEmpty);
-    expect(menu.defaultId, 'thinks');
+    expect(menu.defaultId, 'a/thinks');
+    expect(menu.find('plain')?.id, 'a/plain');
     expect(server.paramsOf('model.options'), hasLength(1));
   });
 
