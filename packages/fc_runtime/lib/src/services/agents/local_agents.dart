@@ -313,20 +313,25 @@ final class LocalAgents implements AgentService {
     );
   }
 
+  /// An agent that is called "default" is not the first one because of it. The
+  /// first one itself can be deleted, and has to get its id again when it is
+  /// taken back.
   String _newId(String? wanted, String name) {
     bool isTaken(String id) =>
-        id == firstId ||
         _agents.containsKey(id) ||
         FileSystemEntity.typeSync(_homeOf(id), followLinks: false) !=
             FileSystemEntityType.notFound;
     if (wanted == null) {
-      return uniqueId(idFromName(name, fallback: 'agent'), isTaken);
+      return uniqueId(
+        idFromName(name, fallback: 'agent'),
+        (id) => id == firstId || isTaken(id),
+      );
     }
-    if (!validId.hasMatch(wanted) || wanted == firstId) {
+    if (!validId.hasMatch(wanted)) {
       throw invalid(
         'id',
-        'An agent id has up to 64 lowercase letters, digits, - and _, starts '
-            'with a letter or digit, and is not "$firstId".',
+        'An agent id has up to 64 lowercase letters, digits, - and _, and '
+            'starts with a letter or digit.',
       );
     }
     if (isTaken(wanted)) {

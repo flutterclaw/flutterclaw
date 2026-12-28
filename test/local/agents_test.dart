@@ -167,6 +167,25 @@ void main() {
       expect(await phone.there(_routineNames(back.id)), ['Water: active']);
     });
 
+    test('the first agent comes back under its name', () async {
+      final test = await TestPhone.start();
+      final phone = test.now;
+      final first = phone.agents.all.value.single;
+      await phone.agents.create(const AgentDraft(name: 'Ada'));
+      final gone = await phone.agents.delete(first.id);
+      // Nobody else gets it meanwhile, unless it is asked for.
+      final other = await phone.agents.create(
+        const AgentDraft(name: 'Default'),
+      );
+      expect(other.id, isNot(first.id));
+      await phone.storage.restore(gone!);
+      expect(
+        phone.agents.all.value.map((agent) => agent.id),
+        containsAll([first.id, 'ada', other.id]),
+      );
+      expect(await phone.storage.trash(), isEmpty);
+    });
+
     test('an agent whose id is taken comes back as another one', () async {
       final test = await TestPhone.start();
       final phone = test.now;
