@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -177,23 +179,39 @@ class FcVoiceView extends StatelessWidget {
               ),
             ),
           );
+    // Long words in large letters scroll below the orb.
+    final speaker = SingleChildScrollView(child: orb);
+    final above = card == null || !isLargeText ? height * 0.06 : 0.0;
     return Column(
       children: [
-        if (wide)
-          Expanded(
-            child: Row(
-              children: [
-                Expanded(child: Center(child: orb)),
-                Expanded(child: text),
-              ],
-            ),
-          )
-        else ...[
-          if (card == null || !isLargeText) SizedBox(height: height * 0.06),
-          orb,
-          const SizedBox(height: FcSpace.x6),
-          Expanded(child: text),
-        ],
+        Expanded(
+          child: wide
+              ? Row(
+                  children: [
+                    Expanded(child: Center(child: speaker)),
+                    Expanded(child: text),
+                  ],
+                )
+              : LayoutBuilder(
+                  builder: (context, constraints) => Column(
+                    children: [
+                      SizedBox(height: above),
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: math.max(
+                            0,
+                            // What is said has some room as well.
+                            (constraints.maxHeight - above - FcSpace.x6) * 0.8,
+                          ),
+                        ),
+                        child: speaker,
+                      ),
+                      const SizedBox(height: FcSpace.x6),
+                      Expanded(child: text),
+                    ],
+                  ),
+                ),
+        ),
         const SizedBox(height: FcSpace.x4),
         _Controls(this),
       ],

@@ -64,18 +64,26 @@ class _TodoCardState extends State<TodoCard> {
                     child: Row(
                       spacing: FcSpace.x2,
                       children: [
+                        // The count goes below the title when the text is large.
                         Expanded(
-                          child: Text(
-                            words.chatTodo,
-                            style: fc.type.headline.copyWith(
-                              color: colors.text,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          words.chatTodoDone(done, counted.length),
-                          style: fc.type.callout.copyWith(
-                            color: colors.textSecondary,
+                          child: Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: FcSpace.x2,
+                            children: [
+                              Text(
+                                words.chatTodo,
+                                style: fc.type.headline.copyWith(
+                                  color: colors.text,
+                                ),
+                              ),
+                              Text(
+                                words.chatTodoDone(done, counted.length),
+                                style: fc.type.callout.copyWith(
+                                  color: colors.textSecondary,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         FcIconView(
