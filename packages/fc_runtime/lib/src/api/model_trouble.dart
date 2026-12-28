@@ -39,8 +39,8 @@ String _troubleOf(
   ),
   LlmFailure.billing => say('There is no credit left at the AI provider.'),
   LlmFailure.rateLimit || LlmFailure.upstreamRateLimit => say(
-    'The AI provider has reached its limit. This passes by itself after '
-    'some time.',
+    'The limit of the AI provider is reached. This passes by itself after some '
+    'time.',
   ),
   LlmFailure.overloaded || LlmFailure.serverError => say(
     'The AI provider is overloaded. This usually passes within a minute.',

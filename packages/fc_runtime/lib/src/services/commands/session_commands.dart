@@ -18,7 +18,10 @@ List<SlashCommand> sessionCommands(Phrases say) => [
     _new,
   ),
   SlashCommand(
-    CommandInfo(name: 'retry', description: say('Ask the last message again')),
+    CommandInfo(
+      name: 'retry',
+      description: say('Get another answer to your last message'),
+    ),
     _retry,
   ),
   SlashCommand(
@@ -136,13 +139,13 @@ List<MessageRecord> _userMessages(CommandCall call) => call.kernel.sessions
 Future<CommandOutcome> _retry(CommandCall call) async {
   final last = _userMessages(call).firstOrNull;
   if (last == null) {
-    return commandError(call.say('There is no message to ask again.'));
+    return commandError(call.say('There is no message to answer again.'));
   }
   await call.mutate(RewindSession(last.id));
   return CommandPrompt(
     last.text,
     display: last.displayText,
-    notice: call.say('Asking again.'),
+    notice: call.say('Answering again.'),
     attachments: [
       for (final (index, file) in last.media.indexed)
         Attachment(

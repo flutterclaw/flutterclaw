@@ -102,8 +102,8 @@ final class SenderDesk {
     return isGroup
         ? null
         : _runtime.say(
-            'Hello. I only answer people my owner knows, and I have asked about '
-            'you. Your code is {code}. Once you are accepted, I '
+            'Hello. I only answer people my owner has allowed, and I have '
+            'asked about you. Your code is {code}. Once you are allowed, I '
             'will tell you here.',
             {'code': stranger.code},
           );

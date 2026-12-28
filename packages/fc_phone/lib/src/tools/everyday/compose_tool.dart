@@ -108,7 +108,7 @@ final class ComposeTool extends PhoneTool {
     Always always(String label) =>
         (scope: '$action ${whom.join(' ')}', label: label);
     final nothingSent = say(
-      'The app of the phone opens, and you decide whether to send it.',
+      'The app for this opens on the phone, and you decide whether to send it.',
     );
     return switch (action) {
       'call' => card(
@@ -116,7 +116,8 @@ final class ComposeTool extends PhoneTool {
         say('Call a number'),
         operation: action,
         explanation: say(
-          'The phone app opens with this number, and you decide whether to call.',
+          'The phone app opens with this number, and you decide whether to '
+          'call.',
         ),
         recipients: names,
         always: always(say('calling {who}', {'who': shown})),

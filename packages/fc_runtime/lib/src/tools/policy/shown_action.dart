@@ -75,7 +75,7 @@ ToolActionSummary shownAction(
   final scopeLabel = switch (findings) {
     [] => own.scopeLabel,
     [final finding] => finding.kind(say),
-    _ => say('commands that are all of this: {kinds}', {
+    _ => say('commands to which all of this applies: {kinds}', {
       'kinds': say.list([for (final finding in findings) finding.kind(say)]),
     }),
   };

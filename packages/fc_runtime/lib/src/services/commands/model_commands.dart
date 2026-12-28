@@ -64,7 +64,9 @@ Future<CommandOutcome> _model(CommandCall call) async {
   if (words.isEmpty) return _models(call);
   if (words.length > 1) {
     return commandError(
-      call.say('The name of a model has no spaces. Use /model to see them.'),
+      call.say(
+        'The name of a model has no spaces. Use /model to see the models.',
+      ),
     );
   }
   if (isGlobal) {
@@ -158,9 +160,10 @@ Future<List<ModelRef>> _available(CommandCall call) async {
   return (
     null,
     similar.isEmpty
-        ? call.say('There is no model “{name}”. Use /model to see them.', {
-            'name': name,
-          })
+        ? call.say(
+            'There is no model “{name}”. Use /model to see the models.',
+            {'name': name},
+          )
         : call.say('Which one? {names}', {
             'names': similar.take(10).join(', '),
           }),

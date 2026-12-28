@@ -653,16 +653,16 @@
   "@chatOpenBilling": {
     "description": "Button: opens the page of the AI provider where one pays"
   },
-  "chatFailLimit": "You have reached your limit at {provider}",
+  "chatFailLimit": "The limit at {provider} is reached",
   "@chatFailLimit": {
-    "description": "The account of the user may use no more for a while. provider is an AI provider, such as “OpenAI”",
+    "description": "The provider accepts no more for a while, from this account or from everybody. provider is an AI provider, such as “OpenAI”",
     "placeholders": {
       "provider": {
         "type": "String"
       }
     }
   },
-  "chatFailLimitUnnamed": "You have reached your limit at the AI provider",
+  "chatFailLimitUnnamed": "The limit of the AI provider is reached",
   "@chatFailLimitUnnamed": {
     "description": "Like chatFailLimit, when the name is not known"
   },

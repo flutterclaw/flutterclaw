@@ -57,7 +57,7 @@ String entryLine(Phrases say, HealthEntry entry) {
       'mL' => say('{count} mL', count),
       'kcal' => say('{count} kcal', count),
       'min' => say('{count} min', count),
-      '%' => say('{count} %', count),
+      '%' => say('{count}%', count),
       _ => '${count['count']}',
     },
   });

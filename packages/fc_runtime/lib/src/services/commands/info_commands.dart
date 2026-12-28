@@ -66,7 +66,8 @@ List<SlashCommand> infoCommands(Phrases say) => [
       call.by.canAdminister
           ? call.say('You are the owner. All commands work.')
           : call.say(
-              'You are a contact. Commands that change settings do not work.',
+              'You are not the owner. Commands that change settings do not '
+              'work.',
             ),
     ),
   ),
@@ -117,7 +118,7 @@ Future<CommandOutcome> _status(CommandCall call) async {
       contextLine(call),
       say('Messages: {count}', {'count': session.messageCount}),
       if (snapshot.live case final live?)
-        say('Working since: {length}', {
+        say('Working for: {length}', {
           'length': say.length(kernel.now.difference(live.startedAt)),
         })
       else

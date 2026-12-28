@@ -15,7 +15,7 @@ String problemInWords(Phrases say, Object error) => switch (error) {
     Obstacle.switchedOff => say(
       'Something it needs is turned off in the settings of the phone.',
     ),
-    Obstacle.busy => say('Something else was in the way.'),
+    Obstacle.busy => say('The phone could not do it at that moment.'),
     Obstacle.dismissed => say('You closed it.'),
   },
   LendingFailure() => say(

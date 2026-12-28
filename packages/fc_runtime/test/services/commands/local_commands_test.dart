@@ -526,7 +526,7 @@ void main() {
     expect(await reply('/tools'), contains('files: read_file, write_file'));
     expect(await reply('/version'), 'FlutterClaw 2.0.0');
     expect(await reply('/profile'), contains('default'));
-    expect(await reply('/whoami', by: _contact), contains('contact'));
+    expect(await reply('/whoami', by: _contact), contains('not the owner'));
     expect(await reply('/agents'), 'Nothing is running.');
     await f.memory.replaceAll('default', AgentDocument.user, ['Is called Ana']);
     expect(await reply('/memory'), contains('- Is called Ana'));

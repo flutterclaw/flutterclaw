@@ -170,7 +170,7 @@ final class MediaTool extends PhoneTool {
           operation: action,
           explanation: say('This is the volume for music and videos.'),
           lines: [
-            if (level != null) say('{count} %', {'count': level}),
+            if (level != null) say('{count}%', {'count': level}),
           ],
           canBeUndone: true,
           always: playing,

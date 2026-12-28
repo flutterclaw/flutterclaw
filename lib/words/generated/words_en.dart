@@ -3994,12 +3994,11 @@ class WordsEn extends Words {
 
   @override
   String chatFailLimit(String provider) {
-    return 'You have reached your limit at $provider';
+    return 'The limit at $provider is reached';
   }
 
   @override
-  String get chatFailLimitUnnamed =>
-      'You have reached your limit at the AI provider';
+  String get chatFailLimitUnnamed => 'The limit of the AI provider is reached';
 
   @override
   String get chatFailLimitMore => 'This passes by itself after some time.';

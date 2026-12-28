@@ -6460,16 +6460,16 @@ abstract class Words {
   /// **'Open billing'**
   String get chatOpenBilling;
 
-  /// The account of the user may use no more for a while. provider is an AI provider, such as “OpenAI”
+  /// The provider accepts no more for a while, from this account or from everybody. provider is an AI provider, such as “OpenAI”
   ///
   /// In en, this message translates to:
-  /// **'You have reached your limit at {provider}'**
+  /// **'The limit at {provider} is reached'**
   String chatFailLimit(String provider);
 
   /// Like chatFailLimit, when the name is not known
   ///
   /// In en, this message translates to:
-  /// **'You have reached your limit at the AI provider'**
+  /// **'The limit of the AI provider is reached'**
   String get chatFailLimitUnnamed;
 
   /// Below chatFailLimit

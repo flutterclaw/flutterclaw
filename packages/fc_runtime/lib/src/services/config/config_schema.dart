@@ -159,7 +159,8 @@ JsonMap configSchemaIn(Phrases say) => {
           'type': 'string',
           'title': say('Who gives permission'),
           'description': say(
-            'manual asks you. smart lets a model allow what is harmless and asks '
+            'manual asks you. smart lets a model allow what is harmless and '
+            'asks '
             'you about the rest. off asks only before money is spent and about '
             'tools whose rule is ask.',
           ),
@@ -346,8 +347,10 @@ JsonMap configSchemaIn(Phrases say) => {
           'title': say('Who turns them into text'),
           'description': say(
             'Id of an AI provider, such as openai, groq, mistral, gemini or '
-            'openrouter. local uses only the speech recognition of the phone. auto '
-            'takes the first connected account that can, and the phone after that.',
+            'openrouter. local uses only the speech recognition of the phone. '
+            'auto '
+            'takes the first connected account that can, and the phone after '
+            'that.',
           ),
           'default': 'auto',
         },
@@ -355,7 +358,8 @@ JsonMap configSchemaIn(Phrases say) => {
           'type': 'string',
           'title': say('Language you speak'),
           'description': say(
-            'Two letters, such as en. If it is empty, the language is detected.',
+            'Two letters, such as en. If it is empty, the language is '
+            'detected.',
           ),
           'pattern': r'^([A-Za-z]{2,3})?$',
           'patternDescription': 'must be a language code such as en, or empty',
@@ -370,7 +374,8 @@ JsonMap configSchemaIn(Phrases say) => {
             'type': 'string',
             'title': say('Model'),
             'description': say(
-              'Which model of this AI provider turns recordings into text. Without '
+              'Which model of this AI provider turns recordings into text. '
+              'Without '
               'it, a good one is chosen.',
             ),
           },
@@ -395,7 +400,8 @@ JsonMap configSchemaIn(Phrases say) => {
           'type': 'string',
           'title': say('Model'),
           'description': say(
-            'Which model of this AI provider makes pictures. Without it, a good '
+            'Which model of this AI provider makes pictures. Without it, a '
+            'good '
             'one is chosen.',
           ),
         },
@@ -517,7 +523,8 @@ JsonMap configSchemaIn(Phrases say) => {
             ..._senders,
             'title': say('Your own accounts'),
             'description': say(
-              'Ids of your accounts in this messenger. Only they can give permission '
+              'Ids of your accounts in this messenger. Only they can give '
+              'permission '
               'from a chat.',
             ),
           },
@@ -609,7 +616,7 @@ JsonMap configSchemaIn(Phrases say) => {
         'openclaw_port': {
           ..._port,
           'title': say('Port for OpenClaw clients'),
-          'description': say('Those apps try 18789 by themselves.'),
+          'description': say('OpenClaw apps try port 18789 by themselves.'),
           'default': 18789,
         },
         'allowed_hosts': {
@@ -644,7 +651,9 @@ JsonMap configSchemaIn(Phrases say) => {
         'peer_api_port': {
           ..._port,
           'title': say('Port of the API server'),
-          'description': say('Those programs try 8642 by themselves.'),
+          'description': say(
+            'Programs made for Hermes try port 8642 by themselves.',
+          ),
           'default': 8642,
         },
         'nodes': {
@@ -661,8 +670,8 @@ JsonMap configSchemaIn(Phrases say) => {
                     'Commands that are allowed besides the usual ones',
                   ),
                   'description': say(
-                    'Names of OpenClaw such as camera.snap or screen.record, '
-                    'which agents may not use otherwise.',
+                    'Names of OpenClaw such as camera.snap or screen.record. '
+                    'Agents can use them only if they are listed here.',
                   ),
                   'items': {'type': 'string'},
                   'default': const <Object?>[],

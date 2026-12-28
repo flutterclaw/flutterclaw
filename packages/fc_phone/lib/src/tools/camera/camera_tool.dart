@@ -183,7 +183,9 @@ final class CameraTool extends PhoneTool {
     return switch (action) {
       'take' => card(
         say,
-        isVideo ? say('Let you take a video') : say('Let you take a photo'),
+        isVideo
+            ? say('Ask you to take a video')
+            : say('Ask you to take a photo'),
         operation: action,
         explanation: say('The camera opens. You take it, or close the camera.'),
         always: (scope: 'take', label: say('asking you to take a photo')),

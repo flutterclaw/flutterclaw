@@ -567,7 +567,7 @@ void main() {
       (const FormatException('private text'), 'It did not work.'),
       (
         const PhoneUnavailable(Obstacle.busy, 'Try again later.'),
-        'Something else was in the way.',
+        'The phone could not do it at that moment.',
       ),
     ]) {
       await expectLater(

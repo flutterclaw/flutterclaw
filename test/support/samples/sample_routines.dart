@@ -11,8 +11,8 @@ final class SampleRoutines {
   static final String _atLimit = shownText(
     'The provider has a limit that was reached.',
     (say) => say(
-      'The AI provider has reached its limit. This passes by itself after some '
-      'time.',
+      'The limit of the AI provider is reached. This passes by itself after '
+      'some time.',
     ),
   );
 

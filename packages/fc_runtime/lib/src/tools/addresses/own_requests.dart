@@ -162,8 +162,9 @@ ToolActionSummary cardOf(List<OwnRequest> own, Phrases say) {
 
 /// Why somebody is asked about something as harmless as opening a page.
 String aboutOwnRequests(Phrases say) => say(
-  'Text from a stranger is in this chat, and the agent has put this together '
-  'itself. It can tell the site what the agent knows, so you are asked.',
+  'Text from a stranger is in this chat, and the agent itself has written what '
+  'is sent to the site. It could give away something the agent knows, so you '
+  'are asked.',
 );
 
 /// What a permission for [site] covers.

@@ -34,10 +34,11 @@ enum SendTrouble {
     interrupted => say('Sending was interrupted.'),
     unreachable => say('The messenger could not be reached.'),
     unconfirmed when details.isEmpty => say(
-      'The messenger did not confirm the message.',
+      'The messenger did not confirm that it got the message.',
     ),
     unconfirmed => say(
-      'The messenger did not confirm the message. Details: {details}',
+      'The messenger did not confirm that it got the message. Details: '
+      '{details}',
       {'details': details},
     ),
     mustWait => say('The messenger asks to wait.'),
@@ -49,13 +50,10 @@ enum SendTrouble {
       'The safety number of the recipient has changed. Trust it in '
       'signal-cli.',
     ),
-    refused when details.isEmpty => say(
-      'The messenger did not take the message.',
-    ),
-    refused => say(
-      'The messenger did not take the message. Details: {details}',
-      {'details': details},
-    ),
+    refused when details.isEmpty => say('The messenger refused the message.'),
+    refused => say('The messenger refused the message. Details: {details}', {
+      'details': details,
+    }),
     noChannel => say('This messenger is not set up.'),
     unexpected => say('The messenger had an unexpected problem.'),
   };

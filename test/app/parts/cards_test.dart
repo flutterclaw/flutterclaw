@@ -435,8 +435,8 @@ void main() {
           subject: ApprovalSubject.phone,
           toolName: 'media',
           toolAction: 'volume',
-          action: 'Change the volume\n30 %',
-          content: '30 %',
+          action: 'Change the volume\n30%',
+          content: '30%',
         ),
       );
       expect(said('Change the volume'), findsOneWidget);

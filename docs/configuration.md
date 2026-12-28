@@ -108,12 +108,12 @@ reachable once a messenger is connected or it is open to your network. `always` 
 | `gateway.enabled` | `true` | Lets Hermes and OpenClaw clients use this phone. |
 | `gateway.lan` | `false` | Lets devices in the same network connect, which have to sign in first. What they send and read is not encrypted there. |
 | `gateway.port` | `9120` | Where Hermes clients connect. 1024 to 65535. |
-| `gateway.openclaw_port` | `18789` | Those apps try 18789 by themselves. 1024 to 65535. |
+| `gateway.openclaw_port` | `18789` | OpenClaw apps try port 18789 by themselves. 1024 to 65535. |
 | `gateway.allowed_hosts` | empty | Host names under which clients reach the phone, besides its addresses, *.local and *.ts.net. |
 | `gateway.allowed_origins` | empty | Their addresses, such as https://chat.example.com. All other web pages are refused. |
 | `gateway.peer_api` | `false` | Lets other programs talk to your agents as if they were a server of OpenAI. Each needs a key of its own. |
-| `gateway.peer_api_port` | `8642` | Those programs try 8642 by themselves. 1024 to 65535. |
-| `gateway.nodes.commands.allow` | empty | Names of OpenClaw such as camera.snap or screen.record, which agents may not use otherwise. |
+| `gateway.peer_api_port` | `8642` | Programs made for Hermes try port 8642 by themselves. 1024 to 65535. |
+| `gateway.nodes.commands.allow` | empty | Names of OpenClaw such as camera.snap or screen.record. Agents can use them only if they are listed here. |
 | `gateway.nodes.commands.deny` | empty | Names of OpenClaw. They are refused on every device. |
 | `energy.mode` | `auto` | open: while the app is open. charging: also while the phone charges. always: all the time, on Android only. auto: always once a messenger or your network needs it, otherwise open. |
 
