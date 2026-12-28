@@ -135,6 +135,32 @@ void main() {
     );
   });
 
+  testWidgets('what is said twice', (tester) async {
+    Widget stop(String label, {String? value}) => Semantics(
+      container: true,
+      label: label,
+      value: value,
+      child: const SizedBox.square(dimension: 48),
+    );
+    await show(
+      tester,
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          stop('Thinking'),
+          stop('Thinking'),
+          stop('Speed\n1×', value: '1×'),
+          stop('Memory', value: '24%'),
+          stop('Memory', value: '30%'),
+        ],
+      ),
+    );
+    expect(tester.findObstacles(target: 0), [
+      'Said twice: “Thinking”',
+      'Said twice: “1×”',
+    ]);
+  });
+
   testWidgets('a text that can hardly be told from what is behind it', (
     tester,
   ) async {

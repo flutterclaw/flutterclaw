@@ -53,7 +53,6 @@ class Room extends StatelessWidget {
               if (share != null)
                 FcProgress(
                   value: share,
-                  label: words.chatMemory,
                   color: share >= _high
                       ? context.colors.tone(FcTone.needsYou).solid
                       : AgentTint.of(context).solid,

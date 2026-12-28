@@ -253,7 +253,6 @@ class _PersonalityViewState extends ConsumerState<_PersonalityView>
               children: [
                 const SizedBox(height: FcSpace.x3),
                 FcChoice(
-                  label: words.agentsPersonality,
                   options: {
                     AgentDocument.soul: words.agentsSoul,
                     AgentDocument.instructions: words.agentsInstructions,

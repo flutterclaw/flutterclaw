@@ -37,12 +37,13 @@ Element _placeOf(RenderObject object) =>
 /// is on the screen right now. Each is a sentence for the person who repairs it.
 extension FcObstacles on WidgetTester {
   /// Targets that are too small for a finger, stops of a screen reader that have no
-  /// name, buttons that do nothing for it, words torn apart at the end of a line,
-  /// and texts that end with an ellipsis.
+  /// name, buttons that do nothing for it, what it says twice, words torn apart at
+  /// the end of a line, and texts that end with an ellipsis.
   ///
   /// [target] is the least height and width: 48 on Android, 44 on iOS.
   List<String> findObstacles({required double target}) => [
     ..._targets(target),
+    ..._echoes(),
     for (final text in shownTexts(_root)) ...[
       if (_tornWord(text) case final word?) 'Torn word: $word',
       if (text.didExceedMaxLines) 'Cut: ${_said(text)}',
@@ -83,6 +84,24 @@ extension FcObstacles on WidgetTester {
         yield 'Small target: “${name.split('\n').first}” '
             '${size.width.toStringAsFixed(1)} x ${size.height.toStringAsFixed(1)}';
       }
+    }
+  }
+
+  /// What a screen reader says twice, in one stop or in one and the next.
+  Iterable<String> _echoes() sync* {
+    var before = '';
+    for (final stop in semantics.simulatedAccessibilityTraversal()) {
+      final data = stop.getSemanticsData();
+      final parts = [
+        ...data.label.split('\n'),
+        data.value,
+      ].where((part) => part.isNotEmpty).toList();
+      for (final (index, part) in parts.indexed) {
+        if (parts.indexOf(part) < index) yield 'Said twice: “$part”';
+      }
+      final whole = parts.join('\n');
+      if (whole.isNotEmpty && whole == before) yield 'Said twice: “$whole”';
+      before = whole;
     }
   }
 

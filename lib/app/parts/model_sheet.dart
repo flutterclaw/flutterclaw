@@ -244,7 +244,6 @@ class _Efforts extends StatelessWidget {
       children: [
         FcRowSurface(
           child: FcChoice(
-            label: words.pickEffort,
             options: {
               for (final effort in efforts) effort: words.effort(effort),
             },
