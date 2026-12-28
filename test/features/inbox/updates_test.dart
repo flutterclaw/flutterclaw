@@ -75,6 +75,9 @@ void main() {
       final memory = UpdateMemory(TestApp().preferences);
       memory.clear([late.single.id], all: late);
       expect(memory.shown(after(const Duration(days: 90))), isEmpty);
+      // Also after more news than is kept has been cleared away.
+      memory.clear([for (var i = 0; i < 900; i++) 'routine $i'], all: late);
+      expect(memory.shown(after(const Duration(days: 400))), isEmpty);
     });
 
     test('routines that ran in the last week, newest first', () {

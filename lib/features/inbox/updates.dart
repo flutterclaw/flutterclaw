@@ -240,10 +240,15 @@ final class UpdateMemory {
         next.toSet().containsAll(before)) {
       return;
     }
-    _write(
-      where,
-      next.length > _most ? next.sublist(next.length - _most) : next,
-    );
+    if (next.length > _most) {
+      // What still holds is not forgotten, or it would be news once more.
+      final kept = [
+        ...next.where((id) => !holds.contains(id)),
+        ...next.where(holds.contains),
+      ];
+      return _write(where, kept.sublist(kept.length - _most));
+    }
+    _write(where, next);
   }
 
   static List<String> _read(Preference<String?> from) {
