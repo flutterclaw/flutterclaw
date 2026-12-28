@@ -117,13 +117,22 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.textContaining('certificate'), findsOneWidget);
-      expect(find.text('Offline'), findsNothing);
+      // Not that it is silent, or that the phone has no network.
+      expect(find.textContaining('isn’t answering'), findsNothing);
+      expect(find.textContaining('no network'), findsNothing);
       // Trying again does not make the page jump.
       app.studio.link.value = const LinkConnecting(
         last: Trouble(TroubleKind.certificate),
       );
       await tester.pumpAndSettle();
       expect(find.textContaining('certificate'), findsOneWidget);
+      // One that is only silent is called so.
+      app.studio.link.value = LinkWaiting(
+        trouble: const Trouble(TroubleKind.unreachable),
+        retryAt: app.now,
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('isn’t answering'), findsOneWidget);
     });
 
     testWidgets('asks only once to sign in', (tester) async {
