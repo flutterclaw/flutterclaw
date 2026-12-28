@@ -204,6 +204,8 @@ sees its own chats only.
   decides it.
 - Before signing in, everybody who reaches the port learns that this is FlutterClaw, its
   version, the name of the phone, and the model and provider of the default agent.
+- While it is open to the network, the phone announces its name and the port for OpenClaw there
+  (`_openclaw-gw._tcp`), so that others can find it. It stops as soon as nobody can reach it.
 - Failed attempts are answered later and later. They are never answered with
   "too many requests", because clients take that for a broken server. A valid
   credential is never delayed.
@@ -239,8 +241,8 @@ Nothing is offered until the user lends the phone to a machine. From then on eac
 agents may ask, and a card on the phone shows what exactly is going to happen. Three
 things differ from that at first: the state of the phone can be read and notices can be
 shown without a question, and the shell is off. Each ability can be set to off, ask or
-on, for looking and for changing. The shell never gets "always", only "in this chat", for
-eight hours and until the app ends. Of a person in the contacts an agent sees the name, and
+on, for looking and for changing. A card for the shell has no "always", only "in this chat", for
+eight hours and until the app ends; the page of the machine can set it to on, after a warning. Of a person in the contacts an agent sees the name, and
 of phone numbers, e-mail addresses, birthday and addresses what the user chooses, at first
 the first two.
 
@@ -248,7 +250,7 @@ Each request is checked again on the phone, at the moment it is carried out, wit
 values that stood on the card. What was taken back ends at once, and what was read does
 not leave any more. A machine whose cards got no yes eight times in a row shows none for ten
 minutes. The shell is only ever the Linux sandbox. Everything that was read or done is
-listed in the history of the machine.
+listed in the history of the machine for 90 days.
 
 What remains:
 
