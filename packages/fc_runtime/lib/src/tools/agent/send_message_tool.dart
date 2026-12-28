@@ -105,14 +105,18 @@ final class SendMessageTool extends Tool
     }
     final files = arguments.strings('files');
     final name = chat?.label ?? oneLine(target, 200);
+    final message = arguments.str('message') ?? '';
     // The files come first, because the message can have any lines.
-    final content = [
+    String withFiles(String message) => [
       if (files.isNotEmpty)
         say('Files: {names}', {'names': oneLine(files.join(', '), 1000)}),
-      middleCut(arguments.str('message') ?? '', 6000, say: say),
+      message,
     ].join('\n');
     return ToolActionSummary(
-      action: '${say('To: {name}', {'name': name})}\n$content',
+      action: [
+        say('To: {name}', {'name': name}),
+        withFiles(middleCut(message, 6000, say: say)),
+      ].join('\n'),
       explanation: say('Sends a message to somebody.'),
       scope: chat?.address,
       scopeLabel: chat == null
@@ -120,7 +124,7 @@ final class SendMessageTool extends Tool
           : say('sending messages to {name}', {'name': name}),
       facts: ActionFacts(
         operation: arguments.str('action') ?? 'send',
-        content: content,
+        content: withFiles(message),
         recipients: [if (name.isNotEmpty) name],
         canBeUndone: false,
       ),

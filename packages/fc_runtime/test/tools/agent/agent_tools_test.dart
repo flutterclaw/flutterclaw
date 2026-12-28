@@ -626,6 +626,14 @@ void main() {
       },
     );
 
+    test('shows all of a long message', () async {
+      final message = 'Hi! ' * 2500;
+      await call('send_message', {'target': 'telegram:1', 'message': message});
+      final action = fixture.gate.requests.single.action;
+      expect(action.action, contains('characters left out'));
+      expect(action.facts.content, message);
+    });
+
     test('does not guess who is meant', () async {
       fixture
         ..session(source: 'telegram', chatId: '1', contact: 'Ana')

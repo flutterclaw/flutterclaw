@@ -16,6 +16,9 @@ typedef Always = ({String scope, String label});
 /// it. [lines] are made with [quoted] and [detail], which keep text of others
 /// from looking like a line of ours. [body] is the text that is sent or shown;
 /// it stands alone where there are no lines.
+///
+/// The action also goes into notices and to other clients, so what is long is cut
+/// there. The facts have all of it.
 ToolActionSummary card(
   Phrases say,
   String deed, {
@@ -34,7 +37,6 @@ ToolActionSummary card(
     say,
     body,
     (text) => say('Text: {text}', {'text': text}),
-    max: 8000,
   );
   final names = files.isEmpty
       ? null
@@ -45,11 +47,15 @@ ToolActionSummary card(
     if (names != null) say('Files: {names}', {'names': names}),
   ];
   final details = [...own, ?bodyLine].join('\n');
+  final short = [
+    for (final line in own) _shortened(say, line, 4000),
+    if (bodyLine != null) _shortened(say, bodyLine, 8000),
+  ].join('\n');
   final isNamed = facts.isEmpty && details.startsWith('“');
   return ToolActionSummary(
     action: isNamed
-        ? say('{deed}: {details}', {'deed': deed, 'details': details})
-        : [deed, ...facts, if (details.isNotEmpty) details].join('\n'),
+        ? say('{deed}: {details}', {'deed': deed, 'details': short})
+        : [deed, ...facts, if (short.isNotEmpty) short].join('\n'),
     explanation: explanation,
     scope: always?.scope,
     scopeLabel: always?.label,
@@ -74,14 +80,16 @@ String quoted(String text, {int max = 200}) =>
 
 /// [text] put into a [line] with a label, such as `Place: Berlin`, with further
 /// lines moved in. Null without a text.
-String? detail(
-  Phrases say,
-  String? text,
-  String Function(String text) line, {
-  int max = 2000,
-}) => text == null || text.trim().isEmpty
+String? detail(Phrases say, String? text, String Function(String text) line) =>
+    text == null || text.trim().isEmpty
     ? null
-    : line(movedIn(text.trim(), maxLength: max, say: say));
+    : line(movedIn(text.trim(), maxLength: text.length, say: say));
+
+/// [line] without its middle when it is longer than [max]. What [movedIn] did to
+/// it is done again, so that the words about the gap are moved in as well.
+String _shortened(Phrases say, String line, int max) => line.length <= max
+    ? line
+    : movedIn(line.replaceAll('\n    ', '\n'), maxLength: max, say: say);
 
 /// How to say what becomes of a field.
 typedef FieldWords = ({

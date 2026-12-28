@@ -201,7 +201,6 @@ final class NotificationsTool extends PhoneTool {
           say,
           notice?.text,
           (text) => say('It says: {text}', {'text': text}),
-          max: 500,
         ),
       ],
       canBeUndone: isOpened ? null : false,

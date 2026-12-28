@@ -313,7 +313,6 @@ final class RemindersTool extends PhoneTool {
             say,
             args.text('notes', max: 4000),
             (text) => say('Notes: {text}', {'text': text}),
-            max: 4000,
           ),
         ],
         canBeUndone: true,

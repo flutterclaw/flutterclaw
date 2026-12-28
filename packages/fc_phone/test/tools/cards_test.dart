@@ -82,6 +82,25 @@ void main() {
       expect(card.scope, isNull);
     });
 
+    test('has all of a long note for those who read on', () async {
+      final h = Harness();
+      final notes = [for (var i = 0; i < 800; i++) 'line $i'].join('\n');
+
+      final card = await h.card('calendar', {
+        'action': 'create',
+        'title': 'Dentist',
+        'start': '2027-01-05T10:00',
+        'notes': notes,
+      });
+
+      final gap = RegExp(r'\n    \[… [\d,]+ characters left out …\]\n');
+      expect(card.action, contains(gap));
+      expect(card.action.length, lessThan(6000));
+      expect(card.facts.content, isNot(contains('left out')));
+      expect(card.facts.content, contains('Notes: line 0\n    line 1\n'));
+      expect(card.facts.content, contains('\n    line 400\n'));
+    });
+
     test('says when it does not know the event', () async {
       final h = Harness();
 

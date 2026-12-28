@@ -11,7 +11,7 @@ ActionFacts shownFacts(ActionFacts facts, Phrases say) => ActionFacts(
   operation: _name(facts.operation, say),
   content: switch (facts.content) {
     final content? => withVisibleControls(
-      middleCut(content, _maxContent, say: say),
+      middleCut(content, _maxText, say: say),
       say,
     ),
     null => null,
@@ -25,7 +25,7 @@ ActionFacts shownFacts(ActionFacts facts, Phrases say) => ActionFacts(
   path: _name(facts.path, say),
   diff: switch (facts.diff) {
     final diff? => withVisibleControls(
-      shortDiff(diff, maxLength: _maxDiff, say: say),
+      shortDiff(diff, maxLength: _maxText, say: say),
       say,
     ),
     null => null,
@@ -35,8 +35,7 @@ ActionFacts shownFacts(ActionFacts facts, Phrases say) => ActionFacts(
   canBeUndone: facts.canBeUndone,
 );
 
-const int _maxContent = 8000;
-const int _maxDiff = 24000;
+const int _maxText = 24000;
 const int _maxRecipients = 50;
 
 String? _name(String? text, Phrases say) => switch (text?.trim()) {

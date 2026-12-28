@@ -78,7 +78,6 @@ final class RunShortcutTool extends PhoneTool {
           say,
           args.text('input', max: 20000),
           (text) => say('It receives: {text}', {'text': text}),
-          max: 6000,
         ),
       ],
       always: (
