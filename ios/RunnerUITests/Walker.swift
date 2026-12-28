@@ -9,8 +9,9 @@ struct Lost: Error, CustomStringConvertible {
 /// Uses the app the way a person does who hears its screen: by the names of what is on it.
 @MainActor
 final class Walker {
-  /// Long, because the machines of a build server are slow and shared.
-  private nonisolated static let patience: TimeInterval = 20
+  /// Long, because the machines of a build server are slow and shared: a program on a Mac that is
+  /// busy with a simulator has let the app wait for most of a minute.
+  private nonisolated static let patience: TimeInterval = 60
 
   private let app = XCUIApplication()
   private let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")

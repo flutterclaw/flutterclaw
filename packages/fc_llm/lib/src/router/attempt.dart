@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fc_core/fc_core.dart';
+import 'package:logging/logging.dart';
 
 import '../auth/authorize.dart';
 import '../error/error_classifier.dart';
@@ -18,6 +19,8 @@ import '../transport/route_call.dart';
 import '../transport/timeouts.dart';
 import '../transport/transport.dart';
 import 'seams.dart';
+
+final Logger _log = Logger('fc.llm.answer');
 
 LlmTransport transportFor(WireFormat wire) => switch (wire) {
   WireFormat.openAiChat => const OpenAiChatTransport(),
@@ -43,7 +46,9 @@ final class AttemptRunner {
     CancelToken cancel,
   ) async {
     final transport = transportFor(call.provider.wire);
-    final request = authorize(await transport.encode(call), call, _clock.now());
+    final asked = _clock.now();
+    Duration? silence;
+    final request = authorize(await transport.encode(call), call, asked);
     final limit = _seams.silenceLimit ?? silenceLimit(call.modelId);
     // Not a child of [cancel]: once the answer is complete, the connection
     // may outlive the request to be used again.
@@ -60,8 +65,17 @@ final class AttemptRunner {
         throw await _refusal(response, request.secrets);
       }
       final events = StreamIterator(transport.events(response));
-      final decoder = transport.decoder(call, emit);
+      final decoder = transport.decoder(call, (event) {
+        silence ??= _clock.now().difference(asked);
+        emit(event);
+      });
       final completed = await _follow(decoder, events, call, limit);
+      final took = _clock.now().difference(asked);
+      _log.info(
+        '${call.provider.id}/${call.modelId} began after '
+        '${(silence ?? took).inMilliseconds} ms and took '
+        '${took.inMilliseconds} ms',
+      );
       if (decoder.isFinal) {
         isHandedOver = true;
         _http.drain(events, connection, limit: _seams.drainLimit);

@@ -32,6 +32,9 @@ final class ModelServer {
   /// Requests without the key.
   int refused = 0;
 
+  /// Hears what is asked for, and when the answer is complete.
+  void Function(String line)? log;
+
   String get address => 'http://127.0.0.1:${_server.port}/v1';
 
   Future<void> close() => _server.close(force: true);
@@ -39,6 +42,7 @@ final class ModelServer {
   Future<void> _answer(HttpRequest request) async {
     final response = request.response;
     final body = await utf8.decodeStream(request);
+    log?.call('asked for ${request.uri.path}');
     if (request.headers.value('authorization') != 'Bearer $key') {
       refused++;
       return _json(response, 401, {
@@ -84,11 +88,15 @@ final class ModelServer {
         answers.entries.where((it) => last.contains(it.key)).firstOrNull?.value;
     final title = isTurn ? null : fitting(titles);
     final turn = isTurn ? fitting(turns) : null;
+    final what = isTurn ? 'a turn' : 'a title or a summary';
+    log?.call('begins with $what: $last');
     try {
       await (turn ?? (reply) => reply.say(title ?? 'ok'))(reply);
       await reply._end();
+      log?.call('ended $what');
       // The app has gone, which is what some tests are about.
     } on IOException {
+      log?.call('could not end $what');
       return;
     }
   }

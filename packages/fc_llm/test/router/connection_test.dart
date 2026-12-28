@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_llm/src/http/llm_http.dart';
+import 'package:logging/logging.dart';
 import 'package:test/test.dart';
 
 import '../support/fake_server.dart';
@@ -67,6 +68,17 @@ void main() {
       expect(outcome.errors, isEmpty);
       expect(outcome.completed.message.text, 'Hi');
     });
+  });
+
+  test('the log tells how long an answer took, and nothing of it', () async {
+    server.replies.add(Reply.sse(chatAnswer('Hi')));
+    final lines = <String>[];
+    final log = Logger.root.onRecord.listen((it) => lines.add(it.message));
+    addTearDown(log.cancel);
+    await harness().run(ask(const [_model]));
+    expect(lines, [
+      matches(r'^one/model-a began after \d+ ms and took \d+ ms$'),
+    ]);
   });
 
   test('a refusal whose text breaks off keeps its status', () async {

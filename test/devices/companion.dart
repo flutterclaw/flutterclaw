@@ -19,7 +19,9 @@ const _port = 8812;
 final _space = RegExp(r'[\s,]+');
 
 Future<void> main() async {
-  final model = await ModelServer.start(port: _modelPort);
+  final model = await ModelServer.start(port: _modelPort)
+    // Beside the journal of the journey it tells who let the other one wait.
+    ..log = (line) => stdout.writeln('${DateTime.now().toUtc()} $line');
   final companion = Companion(
     model,
     hermes: HermesGuest(port: 9120),
