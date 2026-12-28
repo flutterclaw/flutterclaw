@@ -142,8 +142,10 @@
   "appToLatest": "Go to the latest message",
   "appOwnerKey": "Shows a new key for this phone.",
   "@appOwnerKey": {
-    "description": "This and the next two: below the question of the phone for Face ID, a fingerprint or the screen lock"
+    "description": "This and the next four: below the question of the phone for Face ID, a fingerprint or the screen lock"
   },
   "appOwnerBackup": "Makes a backup of your agents.",
-  "appOwnerErase": "Deletes everything in FlutterClaw."
+  "appOwnerErase": "Deletes everything in FlutterClaw.",
+  "appOwnerAccess": "Lets others use your agents.",
+  "appOwnerRestore": "Replaces everything with a backup."
 }

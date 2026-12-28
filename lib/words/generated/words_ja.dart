@@ -2249,6 +2249,12 @@ class WordsJa extends Words {
   String get appOwnerErase => 'FlutterClaw内のすべてを削除します。';
 
   @override
+  String get appOwnerAccess => 'Lets others use your agents.';
+
+  @override
+  String get appOwnerRestore => 'Replaces everything with a backup.';
+
+  @override
   String get askAllowed => '許可しました';
 
   @override

@@ -2243,6 +2243,12 @@ class WordsKo extends Words {
   String get appOwnerErase => 'FlutterClaw의 모든 데이터를 삭제합니다.';
 
   @override
+  String get appOwnerAccess => 'Lets others use your agents.';
+
+  @override
+  String get appOwnerRestore => 'Replaces everything with a backup.';
+
+  @override
   String get askAllowed => '허용함';
 
   @override

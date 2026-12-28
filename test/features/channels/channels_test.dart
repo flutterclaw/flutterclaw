@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_native/fc_native.dart' show NativeUnlock;
 import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -560,6 +561,43 @@ void main() {
       expect(app.thisPhone.calls, isEmpty);
       await _tap(tester, find.text(words.channelsMe).last);
       expect(app.thisPhone.channels.settings['telegram']!['owners'], ['2']);
+    });
+
+    testWidgets('a locked app lets in only whom its owner lets in', (
+      tester,
+    ) async {
+      final app = channelsApp();
+      Map<String, Object?> saved() =>
+          app.thisPhone.channels.settings['telegram']!;
+      app.thisPhone.channels
+        ..requests.value = const []
+        ..settings['telegram'] = {
+          'allow_from': ['2'],
+        };
+      app.lockAgainst(NativeUnlock.cancelled);
+      await _open(tester, app, channelPlace('telegram'));
+      Future<void> makeOwner() async {
+        await _tap(tester, find.bySemanticsLabel(words.channelsMoreOf('2')));
+        await _tap(tester, find.text(words.channelsMe));
+        await _tap(tester, find.text(words.channelsMe).last);
+      }
+
+      Future<void> addPerson() async {
+        await _tap(tester, find.text(words.channelsAddPerson));
+        await tester.enterText(find.byType(EditableText), '5678');
+        await tester.pump();
+        await _tap(tester, find.text(words.channelsAddNow));
+      }
+
+      await makeOwner();
+      await addPerson();
+      expect(app.owner.asked, hasLength(2));
+      expect(app.thisPhone.calls, isEmpty);
+      app.owner.person = NativeUnlock.yes;
+      await addPerson();
+      expect(saved()['allow_from'], ['2', '5678']);
+      await makeOwner();
+      expect(saved()['owners'], ['2']);
     });
 
     testWidgets('it asks which account is the user’s until that is known', (

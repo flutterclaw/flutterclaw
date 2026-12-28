@@ -46,6 +46,7 @@ class _PairingCardState extends ConsumerState<PairingCard> with Outlives {
             canApprove: _powers.canApprove,
             canAdminister: _powers.canAdminister,
           ),
+      givesAccess: true,
     );
     if (worked && page.mounted) {
       showFcNotice(page, words.inboxPairingDone(name), icon: FcIcon.check);

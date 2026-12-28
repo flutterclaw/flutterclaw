@@ -30,8 +30,11 @@ came through, and two permissions, *may approve* and *may administer*.
 | `control` | ask | ask | ask the owner | no | no | no |
 | `spend` | ask | ask | no | no | no | no |
 
-- "Ask the owner" shows a notification on the phone with a deadline. Nobody else
-  can answer it.
+- "Ask" and "ask the owner" show a request with a deadline, on the phone and in every client
+  that may approve. The first answer counts. In a messenger only an account of the owner can
+  give it. Other senders, groups, peers and clients without that permission cannot. Every
+  client that has signed in is told who answered: the name of a client, or what the owner is
+  called in a messenger. A peer is not.
 - While a turn operates the screen of the phone, only the FlutterClaw app can allow
   something, whoever asks for it. The agent could open a messenger or a browser on
   the same phone and press "Allow" there. Answers from chats and from programs that
@@ -50,15 +53,24 @@ came through, and two permissions, *may approve* and *may administer*.
   for routines. Other senders and peers get two of them at most, the state of the
   phone and reading a PDF file, and groups get none.
 - Rules in `approvals.tools` can be stricter than this table or, for the owner's
-  surfaces, looser. `deny` always wins. They hold for all agents. A key is the name of a
-  tool, the full name of a toolset, or a pattern for names of tools and for `mcp-*`.
-- A rule for an argument, such as `read_file(path=secret/*)`, looks at what a call means and not only at how the model
-  wrote it: a path without links and relative to the workspace, an address in full, a chat by its address and by its
-  name. To forbid or to ask, one matching spelling is enough. To allow, what is really meant has to match, and each
-  item of a list.
+  surfaces and routines, looser. They hold for all agents. `deny` always wins, then `ask`, then
+  `allow`, however exact each of them is. `ask` also comes before answers that were given for
+  "Always" and before the mode "never ask". What is not understood counts as `deny`. A key is
+  the name of a tool, the full name of a toolset, or a pattern for names of tools and for
+  `mcp-*`.
+- `allow` for `terminal` lets dangerous commands run as well, also in routines, where nobody
+  sees them. Only what never runs stays out, and what reading text of strangers asks about
+  again. `terminal(command=git *)` is narrower: each program of the line has to match. A
+  program can still start others by itself.
+- A rule for an argument, such as `read_file(path=secret/*)`, looks at what a call means and
+  not only at how the model wrote it: a path without links and relative to the workspace, an
+  address in full, a chat by its address and by its name, each program of a command. To forbid
+  or to ask, one matching spelling is enough. To allow, what is really meant has to match, and
+  each item of a list.
 - "Only if allowed for the job" is a standing permission: one for a kind of action, a
-  toolset the user chose for the routine, or one that lets this routine use this tool.
-  None of them loosens a "no" in the table or allows a dangerous command. A routine sees
+  toolset the user chose for the routine, or one that lets this routine use this tool. An
+  `allow` in `approvals.tools` is one too. None of them loosens a "no" in the table, and only
+  such a rule, or "Always" for just this kind, allows a dangerous command. A routine sees
   tools that only read something private even without it: the call is refused, and the
   page of the routine shows what was wanted next to the switch that allows it.
 - A tool of an MCP server has the risk that the server states: `read` if it says that the
@@ -86,6 +98,11 @@ Letting somebody write is a big permission. They talk to the same agent as the o
 memory and what it knows about the owner are in its prompt, and it can read and change
 its workspace and run commands in the sandbox for them without a question. What it knows
 it may say. For other people, make an agent of its own that knows nothing private.
+
+Who somebody is, the id decides that the messenger gives. A name can be chosen by anybody, and
+so can the name of a group. An owner is made only in the app, or by a client that may
+administer: neither a message nor a member of a group can do it. When the app asks which of
+these is you, compare the id, or the code of the request with the one in your own chat.
 
 A person who may write to the agent can still pass on the words of others. What they
 forward or quote reaches the model marked as text from elsewhere, and what the agent
@@ -151,6 +168,12 @@ guess. Every client is listed with its last use and can be signed out, which clo
 its connections at once. Whether a client may approve actions or change settings
 can be changed at any time and applies to its next request.
 
+**What every client can do.** The two permissions are about approving and about settings.
+Without them, a client still reads all chats, routines and files of the agents, writes to the
+agents, and changes the files in their workspaces, the instructions in `AGENTS.md` among them.
+Sign in only what is yours. For the agent of somebody else there is the API server: such a peer
+sees its own chats only.
+
 - A request with a foreign `Origin` or an unknown `Host` is refused, so a web page
   cannot read from the gateway through the browser or by DNS rebinding. `Origin: null`
   and the schemes of desktop programs pass, because those clients send them. Such a
@@ -173,7 +196,7 @@ can be changed at any time and applies to its next request.
   text that streams: what could be the beginning of a path waits for the piece that
   decides it.
 - Before signing in, everybody who reaches the port learns that this is FlutterClaw, its
-  version and the name of the phone.
+  version, the name of the phone, and the model and provider of the default agent.
 - Failed attempts are answered later and later. They are never answered with
   "too many requests", because clients take that for a broken server. A valid
   credential is never delayed.
@@ -401,7 +424,9 @@ is safer without them, and the edition of Google Play has no sandbox at all.
   through anything that hides what is below, earlier ones do not. Give this permission
   only to apps you trust.
 - What is copied, such as a new access key, can be read by the keyboard and by the app that
-  is in front. Copy something else afterwards.
+  is in front. A key is marked as a secret, so Android does not show it and good keyboards
+  do not keep it. On an iPhone it stays on the device and is gone after ten minutes. On
+  Android, copy something else afterwards.
 
 ## The lock of the app
 
@@ -458,10 +483,16 @@ that show something, such as the camera.
 - Clients that have signed in to the gateway, and messengers.
 
 **Asked again.** Some things last longer than the moment in which somebody else has the
-phone. So the open app asks for the owner once more before it shows a new access key or
-setup code, makes a backup, or deletes everything, unless they were recognized less than
-a minute ago and have not left since. The time of the phone does not matter for that
-either.
+phone. So the open app asks for the owner once more before it
+
+- shows a new access key or setup code, signs a browser in, pairs a device or gives a client
+  another permission;
+- makes somebody an owner in a messenger or lets a person write;
+- makes a backup, restores one, or deletes everything,
+
+unless they were recognized less than a minute ago and have not left since. The time of the
+phone does not matter for that either. Refusing and taking away needs no proof, and a group
+none either, because it gets nothing private.
 
 **Without a screen lock.** The lock cannot be turned on without one. If the owner removes
 it later, the app stays closed and says why. It offers to set up a new one (Android) and
@@ -473,12 +504,14 @@ happens silently, so the owner learns of it.
 **What it does not stop.** Whoever holds the phone while it is unlocked can read notices,
 if they show what is in them, refuse a request and stop a run. For five minutes
 after the owner opened a picker from the app, or on Android a link, coming back needs no
-proof. A conversation by voice stops in front of the door and goes on behind it.
+proof. A conversation by voice stops in front of the door and goes on behind it. Whoever
+has the open app can read all chats, write to the agents, answer their requests and change
+other settings, such as the mode for permissions, MCP servers and routines.
 
-Without the lock, a minute is enough to make an access key, or a backup without a
-password, and to take it along. Keys and devices are listed under *Settings, This phone,
-Who can use this phone* with their last use and can be removed there. Nothing tells of a
-backup afterwards.
+Without the lock, a minute is enough to make an access key, to sign in from another device, or
+to make a backup without a password and take it along. Keys and devices are listed under
+*Settings, This phone, Who can use this phone* with their last use and can be removed there.
+Nothing tells of a backup afterwards.
 
 Turning the lock on and off asks once. *Delete everything* turns it off with all other
 settings.

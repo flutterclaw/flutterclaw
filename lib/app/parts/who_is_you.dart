@@ -5,6 +5,7 @@ import '../../local/this_phone.dart';
 import '../../words/words.dart';
 import '../services/app_services.dart';
 import 'attempt.dart';
+import 'owner.dart';
 
 /// What people and groups of a messenger are called.
 extension ChannelPeople on Words {
@@ -30,22 +31,25 @@ extension ChannelPeople on Words {
   String channelId(String id) => '\u2068\u200e${revealed(id)}\u2069';
 }
 
-/// Whether the account [id] is really the user's own. As an owner it can allow
-/// what an agent asks for.
+/// Whether the account [id] is really the user's own, and it is the user who says
+/// so. As an owner it can allow what an agent asks for.
 Future<bool> confirmIsMe(
-  BuildContext context, {
+  BuildContext context,
+  WidgetRef ref, {
   required String messenger,
   required String? name,
   required String id,
-}) => showFcConfirm(
-  context,
-  title: context.words.channelsMeTitle,
-  message: context.words.channelsMeText(
-    context.words.channelPerson(name, id),
-    messenger,
-  ),
-  confirm: context.words.channelsMe,
-);
+}) async {
+  final words = context.words;
+  final isSure = await showFcConfirm(
+    context,
+    title: words.channelsMeTitle,
+    message: words.channelsMeText(words.channelPerson(name, id), messenger),
+    confirm: words.channelsMe,
+  );
+  if (!isSure || !context.mounted) return false;
+  return isOwner(context, ref, reason: words.appOwnerAccess);
+}
 
 /// Asks which of the people who may write in [channel] is the user. Goes away with
 /// the answer, because then nobody is [ChannelView.unclaimed] any more.
@@ -71,6 +75,7 @@ class _WhoIsYouState extends ConsumerState<WhoIsYou> with Acting {
     if (id != null &&
         !await confirmIsMe(
           context,
+          ref,
           messenger: channel.name,
           name: channel.names[id],
           id: id,

@@ -38,7 +38,7 @@ class _SignInCardState extends ConsumerState<SignInCard> with Outlives {
             canApprove: _powers.canApprove,
             canAdminister: _powers.canAdminister,
           );
-    });
+    }, givesAccess: true);
     if (!worked || !page.mounted) return;
     if (isIn) {
       showFcNotice(

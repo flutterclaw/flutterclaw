@@ -2215,6 +2215,12 @@ class WordsZh extends Words {
   String get appOwnerErase => '删除 FlutterClaw 中的所有内容。';
 
   @override
+  String get appOwnerAccess => 'Lets others use your agents.';
+
+  @override
+  String get appOwnerRestore => 'Replaces everything with a backup.';
+
+  @override
   String get askAllowed => '你已允许';
 
   @override

@@ -30,6 +30,8 @@ class _SenderCardState extends ConsumerState<SenderCard> with Outlives {
       allow ? FcDecision.allow : FcDecision.deny,
       () =>
           ref.read(thisPhoneProvider).channels.decide(request.id, allow: allow),
+      // Members of a group get nothing that is private.
+      givesAccess: allow && !request.isGroup,
     );
     if (worked && allow && page.mounted) {
       showFcNotice(

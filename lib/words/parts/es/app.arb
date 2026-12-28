@@ -52,5 +52,7 @@
   "appToLatest": "Ir al último mensaje",
   "appOwnerKey": "Muestra una clave nueva para este teléfono.",
   "appOwnerBackup": "Hace una copia de seguridad de tus agentes.",
-  "appOwnerErase": "Elimina todo lo que hay en FlutterClaw."
+  "appOwnerErase": "Elimina todo lo que hay en FlutterClaw.",
+  "appOwnerAccess": "Permite que otros usen tus agentes.",
+  "appOwnerRestore": "Reemplaza todo con una copia de seguridad."
 }

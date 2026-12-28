@@ -2311,6 +2311,12 @@ class WordsEs extends Words {
   String get appOwnerErase => 'Elimina todo lo que hay en FlutterClaw.';
 
   @override
+  String get appOwnerAccess => 'Permite que otros usen tus agentes.';
+
+  @override
+  String get appOwnerRestore => 'Reemplaza todo con una copia de seguridad.';
+
+  @override
   String get askAllowed => 'Lo permitiste';
 
   @override

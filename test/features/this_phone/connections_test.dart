@@ -218,6 +218,26 @@ void main() {
       expect(find.text('New key'), findsNothing);
     });
 
+    testWidgets('of a locked app gets powers only from the owner', (
+      tester,
+    ) async {
+      bool mayChange() => connections().clients.value
+          .firstWhere((client) => client.id == 'client-2')
+          .canAdminister;
+      app.lockAgainst(NativeUnlock.cancelled);
+      await show(tester, page);
+      final change = find.text('Change agents and settings');
+      await tapOn(tester, change);
+      expect(app.owner.asked, isEmpty, reason: 'less is always possible');
+      expect(mayChange(), isFalse);
+      await tapOn(tester, change);
+      expect(app.owner.asked, hasLength(1));
+      expect(mayChange(), isFalse);
+      app.owner.person = NativeUnlock.yes;
+      await tapOn(tester, change);
+      expect(mayChange(), isTrue);
+    });
+
     testWidgets('ends at once, after asking', (tester) async {
       await show(tester, page);
       await tapOn(tester, find.text('End access'));

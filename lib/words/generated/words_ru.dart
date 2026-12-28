@@ -2332,6 +2332,12 @@ class WordsRu extends Words {
   String get appOwnerErase => 'Удаляет всё во FlutterClaw.';
 
   @override
+  String get appOwnerAccess => 'Lets others use your agents.';
+
+  @override
+  String get appOwnerRestore => 'Replaces everything with a backup.';
+
+  @override
   String get askAllowed => 'Вы разрешили';
 
   @override

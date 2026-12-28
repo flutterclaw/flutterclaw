@@ -66,7 +66,8 @@ last, and both phones do them at the same time.
     come back at once: now it asks.
 22. While it is locked, share a file to the app and tap a notice. Nothing is shown before it is unlocked, and then the file is in
     the composer. *Don’t allow* and *Stop* in a notice work without unlocking. *Allow* opens the app, asks, and shows the request,
-    which is still open.
+    which is still open. With the app open for more than a minute, make an access key, sign in from a browser on a computer, and
+    choose *This is me* for somebody in a messenger. Each asks for the owner, and stopping the question stops it.
 23. Remove the screen lock in the settings of the phone and open the app. It says what happened. *Open without a lock* turns the
     switch off.
 24. With VoiceOver or TalkBack go through a chat, the tabs, an open menu and the locked page. Everything is read once and in the

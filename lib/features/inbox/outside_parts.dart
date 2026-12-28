@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../app/parts/answering.dart';
 import '../../app/parts/attempt.dart';
+import '../../app/parts/owner.dart';
 import '../../app/services/app_services.dart';
 import '../../words/words.dart';
 import 'network_way.dart';
@@ -33,11 +34,22 @@ mixin Outlives<W extends ConsumerStatefulWidget> on ConsumerState<W> {
   };
 
   /// Sends [answer] with [action]. A second answer does nothing, and neither
-  /// does a tap that was meant for the card before this one.
-  Future<bool> answer(String answer, Future<void> Function() action) async {
+  /// does a tap that was meant for the card before this one. One that
+  /// [givesAccess] lasts, so only the owner can give it.
+  Future<bool> answer(
+    String answer,
+    Future<void> Function() action, {
+    bool givesAccess = false,
+  }) async {
     if (answering != null) return false;
     if (!ref.read(answerGuardProvider).accepts(cardId)) return false;
     setState(() => answering = answer);
+    if (givesAccess &&
+        !await isOwner(context, ref, reason: context.words.appOwnerAccess)) {
+      if (mounted) setState(() => answering = null);
+      return false;
+    }
+    if (!mounted) return false;
     FcHaptics.answered();
     const Answering(isSent: true).dispatch(context);
     final words = context.words;

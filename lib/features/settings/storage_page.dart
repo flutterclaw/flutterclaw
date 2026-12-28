@@ -50,6 +50,8 @@ class _StoragePageState extends ConsumerState<StoragePage> with Acting {
   }
 
   Future<void> _bringBack(Future<void> Function() reload) async {
+    final reason = context.words.appOwnerRestore;
+    if (!await isOwner(context, ref, reason: reason) || !mounted) return;
     await bringBackBackup(context, ref);
     if (mounted) await reload();
   }

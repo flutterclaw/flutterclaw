@@ -1,4 +1,5 @@
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_native/fc_native.dart' show NativeUnlock;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/features/inbox/outside_cards.dart';
@@ -229,6 +230,86 @@ void main() {
         pairingSample(reason: PairingReason.metadataUpgrade),
       );
       expect(find.textContaining('it looks different now'), findsOne);
+    });
+  });
+
+  group('of a locked app', () {
+    /// Taps [yes] and [no] while somebody else holds the phone, and [yes] once
+    /// more when its owner is back. Then [allowed] is what was done.
+    Future<void> hold<T>(
+      WidgetTester tester,
+      LiveValue<List<T>> requests,
+      Widget Function(T request) card, {
+      required String yes,
+      required String no,
+      required String allowed,
+    }) async {
+      app().lockAgainst(NativeUnlock.cancelled);
+      final all = requests.value;
+      await show(tester, requests, card);
+      await tapIt(tester, yes);
+      expect(app().owner.asked, hasLength(1));
+      expect(app().thisPhone.calls, isEmpty);
+
+      app().owner.person = NativeUnlock.yes;
+      await tapIt(tester, yes);
+      expect(app().thisPhone.calls, [allowed]);
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+
+      app().owner
+        ..asked.clear()
+        ..person = NativeUnlock.cancelled;
+      requests.value = all;
+      await tester.pumpAndSettle();
+      await tapIt(tester, no);
+      expect(app().owner.asked, isEmpty, reason: 'anybody can refuse');
+      expect(app().thisPhone.calls, hasLength(2));
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+    }
+
+    testWidgets('only the owner signs a browser in', (tester) async {
+      connections().signInNumber = '64';
+      await hold(
+        tester,
+        connections().signIns,
+        SignInCard.new,
+        yes: '64',
+        no: 'I’m not signing in',
+        allowed: 'approve sign-in-1 64 true false',
+      );
+    });
+
+    testWidgets('only the owner pairs a device', (tester) async {
+      connections().pairings.value = [pairingSample()];
+      await hold(
+        tester,
+        connections().pairings,
+        PairingCard.new,
+        yes: 'Allow',
+        no: 'Don’t allow',
+        allowed: 'pairing pair-7f3a true true false',
+      );
+    });
+
+    testWidgets('only the owner lets somebody write', (tester) async {
+      await hold(
+        tester,
+        app().thisPhone.channels.requests,
+        SenderCard.new,
+        yes: 'Let them write',
+        no: 'Not this person',
+        allowed: 'sender sender-1 true',
+      );
+    });
+
+    testWidgets('a group gets in without', (tester) async {
+      app().thisPhone.channels.requests.value = [groupSample(name: null)];
+      app().lockAgainst(NativeUnlock.cancelled);
+      await show(tester, app().thisPhone.channels.requests, SenderCard.new);
+      await tapIt(tester, 'Let the group write');
+      expect(app().owner.asked, isEmpty);
+      expect(app().thisPhone.calls, ['sender sender-2 true']);
+      await tester.pumpAndSettle(const Duration(seconds: 5));
     });
   });
 

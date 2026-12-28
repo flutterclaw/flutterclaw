@@ -2297,6 +2297,12 @@ class WordsVi extends Words {
   String get appOwnerErase => 'Xóa mọi thứ trong FlutterClaw.';
 
   @override
+  String get appOwnerAccess => 'Lets others use your agents.';
+
+  @override
+  String get appOwnerRestore => 'Replaces everything with a backup.';
+
+  @override
   String get askAllowed => 'Bạn đã cho phép';
 
   @override

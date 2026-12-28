@@ -3784,7 +3784,7 @@ abstract class Words {
   /// **'Go to the latest message'**
   String get appToLatest;
 
-  /// This and the next two: below the question of the phone for Face ID, a fingerprint or the screen lock
+  /// This and the next four: below the question of the phone for Face ID, a fingerprint or the screen lock
   ///
   /// In en, this message translates to:
   /// **'Shows a new key for this phone.'**
@@ -3801,6 +3801,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Deletes everything in FlutterClaw.'**
   String get appOwnerErase;
+
+  /// No description provided for @appOwnerAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Lets others use your agents.'**
+  String get appOwnerAccess;
+
+  /// No description provided for @appOwnerRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaces everything with a backup.'**
+  String get appOwnerRestore;
 
   /// No description provided for @askAllowed.
   ///

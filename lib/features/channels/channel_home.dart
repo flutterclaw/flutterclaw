@@ -90,6 +90,7 @@ class _ChannelHomeState extends ConsumerState<ChannelHome>
   Future<void> _thisIsMe(SenderRequest request) async {
     if (!await confirmIsMe(
           context,
+          ref,
           messenger: channel.name,
           name: request.senderName,
           id: request.senderId,
@@ -106,6 +107,7 @@ class _ChannelHomeState extends ConsumerState<ChannelHome>
   Future<void> _makeOwner(String id) async {
     final isSure = await confirmIsMe(
       context,
+      ref,
       messenger: channel.name,
       name: channel.names[id],
       id: id,

@@ -4,6 +4,7 @@ import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../app/navigation/app_navigator.dart';
+import '../../app/parts/owner.dart' as owner;
 import '../../app/parts/who_is_you.dart';
 import '../../app/services/app_services.dart';
 import '../../local/this_phone.dart';
@@ -99,7 +100,7 @@ class ChannelAccess extends ConsumerWidget {
               : FcButtonRow(
                   label: words.channelsAddPerson,
                   icon: FcIcon.add,
-                  onPressed: () => unawaited(_addPerson(context, access)),
+                  onPressed: () => unawaited(_addPerson(context, ref, access)),
                 ),
         ),
         SliverToBoxAdapter(
@@ -155,7 +156,11 @@ class ChannelAccess extends ConsumerWidget {
     if (id != null) onMe(id);
   }
 
-  Future<void> _addPerson(BuildContext context, Access access) async {
+  Future<void> _addPerson(
+    BuildContext context,
+    WidgetRef ref,
+    Access access,
+  ) async {
     final id = await showAddMember(
       context,
       messenger: channel.id,
@@ -163,7 +168,9 @@ class ChannelAccess extends ConsumerWidget {
       title: context.words.channelsAddPerson,
       known: [...access.owners, ...access.people],
     );
-    if (id == null) return;
+    if (id == null || !context.mounted) return;
+    final reason = context.words.appOwnerAccess;
+    if (!await owner.isOwner(context, ref, reason: reason)) return;
     onChange((now) => now.withPerson(id, isOwner: false, isAllowed: true));
   }
 

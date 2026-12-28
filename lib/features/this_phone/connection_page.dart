@@ -73,14 +73,20 @@ class _ConnectionViewState extends ConsumerState<_ConnectionView>
   ClientRecord get client => widget.client;
   Connections get _connections => ref.read(thisPhoneProvider).connections;
 
-  Future<void> _setPowers({bool? canApprove, bool? canAdminister}) => act(
-    key: canApprove == null ? 'change' : 'approve',
-    () => _connections.setPowers(
-      client.id,
-      canApprove: canApprove ?? client.canApprove,
-      canAdminister: canAdminister ?? client.canAdminister,
-    ),
-  );
+  Future<void> _setPowers({bool? canApprove, bool? canAdminister}) async {
+    final isMore = canApprove ?? canAdminister ?? false;
+    final reason = context.words.appOwnerAccess;
+    if (isMore && !await isOwner(context, ref, reason: reason)) return;
+    if (!mounted) return;
+    await act(
+      key: canApprove == null ? 'change' : 'approve',
+      () => _connections.setPowers(
+        client.id,
+        canApprove: canApprove ?? client.canApprove,
+        canAdminister: canAdminister ?? client.canAdminister,
+      ),
+    );
+  }
 
   Future<void> _rename() async {
     final words = context.words;

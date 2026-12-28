@@ -2303,6 +2303,12 @@ class WordsEn extends Words {
   String get appOwnerErase => 'Deletes everything in FlutterClaw.';
 
   @override
+  String get appOwnerAccess => 'Lets others use your agents.';
+
+  @override
+  String get appOwnerRestore => 'Replaces everything with a backup.';
+
+  @override
   String get askAllowed => 'You allowed it';
 
   @override

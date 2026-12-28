@@ -2324,6 +2324,12 @@ class WordsPt extends Words {
   String get appOwnerErase => 'Exclui tudo no FlutterClaw.';
 
   @override
+  String get appOwnerAccess => 'Lets others use your agents.';
+
+  @override
+  String get appOwnerRestore => 'Replaces everything with a backup.';
+
+  @override
   String get askAllowed => 'Você permitiu';
 
   @override

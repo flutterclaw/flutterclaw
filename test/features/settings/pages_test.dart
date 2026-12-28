@@ -282,6 +282,16 @@ void main() {
     });
   });
 
+  testWidgets('a backup replaces a locked app only for its owner', (
+    tester,
+  ) async {
+    final app = await _open(tester, const StorageSpot());
+    app.lockAgainst(NativeUnlock.cancelled);
+    await _tap(tester, 'Restore a backup');
+    expect(app.owner.asked, hasLength(1));
+    expect(app.outside.calls, isEmpty);
+  });
+
   group('the trash', () {
     testWidgets('gives back what was deleted', (tester) async {
       final app = await _open(tester, const StorageSpot());
