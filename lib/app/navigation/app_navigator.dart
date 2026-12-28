@@ -139,22 +139,46 @@ final class AppNavigator extends RouterDelegate<Object> with ChangeNotifier {
       pages: [
         fcPage(
           key: const ValueKey('home'),
-          child: Builder(builder: home),
+          child: _InWindow(child: Builder(builder: home)),
         ),
         for (final (index, cover) in place.covers.indexed)
           fcPage(
             key: ValueKey(index),
             fullscreenDialog: true,
-            child: _CoverPage(
-              key: ValueKey(cover.name),
-              cover: cover,
-              index: index,
-              builder: buildCover,
+            child: _InWindow(
+              child: _CoverPage(
+                key: ValueKey(cover.name),
+                cover: cover,
+                index: index,
+                builder: buildCover,
+              ),
             ),
           ),
       ],
     ),
   );
+}
+
+/// As large as the window. A page that another one covers hears of a new size of
+/// the window at once, but gets the room only when it is seen again. Until then it
+/// would arrange a wide window in the width of a narrow one.
+class _InWindow extends StatelessWidget {
+  const _InWindow({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    return OverflowBox(
+      alignment: Alignment.topLeft,
+      minWidth: size.width,
+      maxWidth: size.width,
+      minHeight: size.height,
+      maxHeight: size.height,
+      child: child,
+    );
+  }
 }
 
 class _CoverPage extends StatelessWidget {

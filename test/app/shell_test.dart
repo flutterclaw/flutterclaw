@@ -71,6 +71,24 @@ void main() {
     expect(find.byType(SettingsPage), findsOneWidget);
   });
 
+  testWidgets('a page behind a cover takes a window that grows', (
+    tester,
+  ) async {
+    final app = TestApp();
+    await app.pump(tester, look: AppLooks.material);
+    app.navigator.cover(const SearchCover());
+    await tester.pumpAndSettle();
+    // A tablet is turned, a foldable opened, a window dragged wider.
+    tester.view.physicalSize =
+        const Size(1280, 800) * tester.view.devicePixelRatio;
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    app.navigator.uncover();
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byType(FcPanes).first).height, 800);
+  });
+
   for (final look in [AppLooks.glass, AppLooks.material]) {
     testWidgets('back twice before the next picture closes two pages on '
         '${look.name}', (tester) async {
