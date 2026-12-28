@@ -3,7 +3,7 @@
   "machinesOthers": "أجهزة أخرى",
   "machinesNone": "اربط الكمبيوتر",
   "machinesNoneWhy": "يظهر هنا الوكلاء الذين يعملون على كمبيوتر أو خادم يشغّل Hermes أو OpenClaw، إلى جانب وكلاء هذا الهاتف.",
-  "machinesAgents": "{count, plural, =0{لا وكلاء} zero{لا وكلاء} one{وكيل واحد} two{وكيلان} few{{count} وكلاء} many{{count} وكيلًا} other{{count} وكيل}}",
+  "machinesAgents": "{count, plural, zero{لا وكلاء} one{وكيل واحد} two{وكيلان} few{{count} وكلاء} many{{count} وكيلًا} other{{count} وكيل}}",
   "machinesProgram": "{program} {version}",
   "machinesSignedOut": "تم تسجيل الخروج",
   "machinesNotAccepted": "بانتظار القبول",

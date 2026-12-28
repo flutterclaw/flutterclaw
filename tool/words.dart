@@ -179,8 +179,8 @@ Map<String, Object?> _merge(
           value is String &&
           _isGlued(value, part['@$name'])) {
         problems.add('${file.path}: "$key" uses a value it does not declare');
-      } else if (value is String && hasLostForm(value)) {
-        problems.add('${file.path}: "$key" loses "=1" beside "one"');
+      } else if (value is String && lostForm(value) != null) {
+        problems.add('${file.path}: "$key" loses ${lostForm(value)}');
       } else {
         all[key] = value;
       }

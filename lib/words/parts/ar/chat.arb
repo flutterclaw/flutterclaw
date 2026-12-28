@@ -1,7 +1,7 @@
 {
   "chatYou": "أنت",
   "chatReplied": "وصل رد من {agent}",
-  "chatWorkedFor": "{steps, plural, =0{عمل لمدة {time}} zero{عمل لمدة {time}} one{عمل لمدة {time} · خطوة واحدة} two{عمل لمدة {time} · خطوتان} few{عمل لمدة {time} · {steps} خطوات} many{عمل لمدة {time} · {steps} خطوة} other{عمل لمدة {time} · {steps} خطوة}}",
+  "chatWorkedFor": "{steps, plural, zero{عمل لمدة {time}} one{عمل لمدة {time} · خطوة واحدة} two{عمل لمدة {time} · خطوتان} few{عمل لمدة {time} · {steps} خطوات} many{عمل لمدة {time} · {steps} خطوة} other{عمل لمدة {time} · {steps} خطوة}}",
   "chatWorked": "{steps, plural, zero{{steps} خطوة} one{خطوة واحدة} two{خطوتان} few{{steps} خطوات} many{{steps} خطوة} other{{steps} خطوة}}",
   "chatStopped": "تم الإيقاف",
   "chatThinking": "يفكّر",

@@ -66,7 +66,7 @@
   "phoneConnectAnWhy": "ترى التطبيقات الوكلاء والمحادثات نفسها التي يراها هذا التطبيق.",
   "phoneHelpers": "أجهزة تساعد",
   "phoneHelpersWhy": "يمكن للوكلاء على هذا الهاتف استخدام ما تقدّمه هذه الأجهزة.",
-  "phoneHelperCan": "{count, plural, =0{لا يقدّم شيئًا حاليًا} zero{لا يقدّم شيئًا حاليًا} one{يقدّم إمكانية واحدة} two{يقدّم إمكانيتين} few{يقدّم {count} إمكانيات} many{يقدّم {count} إمكانية} other{يقدّم {count} إمكانية}}",
+  "phoneHelperCan": "{count, plural, zero{لا يقدّم شيئًا حاليًا} one{يقدّم إمكانية واحدة} two{يقدّم إمكانيتين} few{يقدّم {count} إمكانيات} many{يقدّم {count} إمكانية} other{يقدّم {count} إمكانية}}",
   "phoneHelperConnected": "متصل",
   "phoneHelperAway": "غير متصل",
   "phoneHelperOffers": "ما يقدّمه",

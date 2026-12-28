@@ -1,7 +1,7 @@
 {
   "settingsTitle": "الإعدادات",
   "settingsAccounts": "النماذج والحسابات",
-  "settingsAccountsCount": "{count, plural, =0{لا يوجد} zero{لا يوجد} one{حساب واحد} two{حسابان} few{{count} حسابات} many{{count} حسابًا} other{{count} حساب}}",
+  "settingsAccountsCount": "{count, plural, zero{لا يوجد} one{حساب واحد} two{حسابان} few{{count} حسابات} many{{count} حسابًا} other{{count} حساب}}",
   "settingsUsage": "الاستهلاك",
   "settingsMachines": "الأجهزة",
   "settingsMachinesCount": "{count, plural, zero{{count} جهاز} one{جهاز واحد} two{جهازان} few{{count} أجهزة} many{{count} جهازًا} other{{count} جهاز}}",

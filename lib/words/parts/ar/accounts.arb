@@ -136,7 +136,7 @@
   "accountsUsedAgain": "سيستخدم وكلاؤك {company} مجددًا بدءًا من الرسالة التالية.",
   "accountsAddCredit": "إضافة رصيد",
   "accountsDisconnectNext": "نموذجك الافتراضي من نماذجه. سيحل محله نموذج من حساب آخر.",
-  "accountsConnectedWith": "{count, plural, =0{مرتبط} zero{مرتبط} one{مرتبط · نموذج واحد} two{مرتبط · نموذجان} few{مرتبط · {count} نماذج} many{مرتبط · {count} نموذجًا} other{مرتبط · {count} نموذج}}",
+  "accountsConnectedWith": "{count, plural, zero{مرتبط} one{مرتبط · نموذج واحد} two{مرتبط · نموذجان} few{مرتبط · {count} نماذج} many{مرتبط · {count} نموذجًا} other{مرتبط · {count} نموذج}}",
   "accountsNoneFound": "لا يوجد مزوّد ذكاء اصطناعي بهذا الاسم. إذا كان خادمه يعمل مثل OpenAI أو Anthropic، فاربطه باختيار «خادمك الخاص».",
   "accountsGetKey": "الحصول على مفتاح من {company}",
   "accountsGetKeyText": "سجّل الدخول هناك أو أنشئ حسابًا. اضغط الزر الذي ينشئ مفتاحًا ثم انسخه. يعرضه معظم المزوّدين مرة واحدة فقط.",

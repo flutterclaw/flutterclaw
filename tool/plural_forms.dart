@@ -1,9 +1,15 @@
 /// What the generator of Flutter cannot do with plural forms.
 library;
 
-/// Whether [text] has a form for exactly 1 and one for the plural category
-/// "one". They become the same argument there, and the first is lost without a
-/// word. A text for exactly 1 needs a key of its own, because "one" is also 21 in
-/// some languages.
-bool hasLostForm(String text) =>
-    RegExp(r'=1\s*\{').hasMatch(text) && RegExp(r'\bone\s*\{').hasMatch(text);
+/// The form of [text] for an exact number that is lost, because the plural
+/// category for the same number is there too. They become the same argument, and
+/// the first is lost with no more than a warning in every build.
+///
+/// A text for exactly 1 needs a key of its own, because "one" is also 21 in some
+/// languages. "Zero" is nothing but 0.
+String? lostForm(String text) {
+  bool has(String form) => RegExp('$form\\s*\\{').hasMatch(text);
+  if (has('=1') && has(r'\bone')) return '"=1" beside "one"';
+  if (has('=0') && has(r'\bzero')) return '"=0" beside "zero"';
+  return null;
+}
