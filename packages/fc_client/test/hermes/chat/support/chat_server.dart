@@ -219,6 +219,12 @@ final class ChatServer implements HttpRequester {
 
   Future<void> drop() async => _socket?.close(1006);
 
+  /// Breaks the connection, and nobody gets another one for now.
+  Future<void> cut() {
+    isCut = true;
+    return drop();
+  }
+
   /// Everything that is not stored is gone.
   Future<void> restart() async {
     epoch = 'epoch-${epoch.hashCode}';

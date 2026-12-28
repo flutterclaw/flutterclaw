@@ -73,7 +73,7 @@ void main() {
     final ask = await arrived(rig);
     rig.server.isAway = true;
     await rig.server.drop();
-    await until(() => rig.server.dials == 2);
+    await until(() => rig.server.dials > 1);
     await settle();
 
     await expectLater(

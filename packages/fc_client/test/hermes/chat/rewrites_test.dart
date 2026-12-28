@@ -5,7 +5,6 @@ library;
 import 'dart:async';
 
 import 'package:fc_client/src/api/chat_handle.dart';
-import 'package:fc_client/src/api/machine.dart';
 import 'package:fc_client/src/api/trouble.dart';
 import 'package:fc_core/fc_core.dart';
 import 'package:test/test.dart';
@@ -97,7 +96,6 @@ void main() {
     /// The phone loses its connection, and nobody repeats what it missed.
     Future<void> cutOff() async {
       await server.restart();
-      await until(() => rig.machine.link.value is! LinkUp);
       await rig.reconnect();
       // The answer to this comes after everything that is on its way.
       await rig.machine.agents.refresh();

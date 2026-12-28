@@ -283,7 +283,7 @@ void main() {
         server
           ..store('user', 'Faster', {'display_kind': 'steer'})
           ..end('Done');
-        await server.drop();
+        await server.cut();
         return null;
       };
       chat.send(const ChatMessage(text: 'Faster'));
@@ -294,7 +294,7 @@ void main() {
       final pages = server.pagesRead;
       await rig.reconnect();
       await until(() => server.pagesRead > pages);
-      await server.drop();
+      await server.cut();
       await until(() => rig.machine.link.value is! LinkUp);
       server.slowness = null;
       arrival.complete();
@@ -315,12 +315,13 @@ void main() {
             'display_metadata': {'submission_id': 'made-up'},
           })
           ..store('assistant', 'Faster, then');
-        await server.drop();
+        await server.cut();
         return null;
       };
       final id = chat.send(const ChatMessage(text: 'Faster'));
       await until(() => !server.isRunning);
       chat.close();
+      server.isCut = false;
       await rig.app.restart();
       final again = Viewer(rig.app.openChat(ChatRig.ref));
       await again.sees([

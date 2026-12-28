@@ -1,5 +1,6 @@
 import 'package:fc_client/src/api/chat.dart';
 import 'package:fc_client/src/api/chat_handle.dart';
+import 'package:fc_client/src/api/machine.dart';
 import 'package:fc_client/src/api/timeline.dart';
 import 'package:fc_client/src/hermes/hermes_machine.dart';
 
@@ -36,9 +37,12 @@ final class ChatRig {
     return chat;
   }
 
-  /// Breaks the connection. The next one follows at once.
+  /// Breaks the connection, if there is one. The next one follows as soon as
+  /// the phone knows it.
   Future<void> reconnect() async {
-    await server.drop();
+    await server.cut();
+    await until(() => machine.link.value is! LinkUp);
+    server.isCut = false;
     machine.retry();
     await app.connected();
   }
