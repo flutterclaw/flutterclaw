@@ -4,7 +4,7 @@
   "searchForget": "نسيان «{query}»",
   "searchForgetAll": "مسح",
   "searchInvite": "اعثر على أي شيء",
-  "searchInviteText": "ابحث في محادثات كل مضيفيك ووكلائك والروتينات والإعدادات.",
+  "searchInviteText": "ابحث في المحادثات على كل أجهزتك، وفي الوكلاء والروتينات والإعدادات.",
   "searchArchived": "المحادثات المؤرشفة",
   "searchNothing": "لا نتائج لـ «{query}»",
   "searchCount": "{count, plural, zero{لا نتائج} one{نتيجة واحدة} two{نتيجتان} few{{count} نتائج} many{{count} نتيجة} other{{count} نتيجة}}",
@@ -20,7 +20,7 @@
   "searchSetting": "«{word}»",
   "searchWordsAccounts": "مزوّد, مزوّد الذكاء الاصطناعي, مفتاح API, توكن, نموذج, نموذج لغوي, اشتراك, تسجيل الدخول, حساب, Anthropic, OpenAI, Google, Claude, ChatGPT, Gemini, Ollama, OpenRouter, الملاحظات الصوتية, تحويل الصوت إلى نص, إنشاء الصور",
   "searchWordsUsage": "التكلفة, السعر, المال, الميزانية, الإنفاق, المصروف, توكن, الحد, الإحصاءات",
-  "searchWordsMachines": "خادم, سيرفر, كمبيوتر, حاسوب, Hermes, OpenClaw, gateway, البوابة, اتصال, ربط, عنوان, إقران, رمز QR",
+  "searchWordsMachines": "جهاز, أجهزة, خادم, سيرفر, كمبيوتر, حاسوب, Hermes, OpenClaw, gateway, البوابة, اتصال, ربط, عنوان, إقران, رمز QR",
   "searchWordsPhone": "gateway, البوابة, منفذ, شبكة, وكلاء على هذا الهاتف",
   "searchWordsConnections": "أجهزة, وصول, مفتاح وصول, إقران, متصفح, عن بُعد, Wi-Fi, واي فاي, VPN, Tailscale, منفذ, الوصول إلى",
   "searchWordsChannels": "قنوات, بوت, Telegram, تيليجرام, WhatsApp, واتساب, Discord, Slack, Signal, تطبيقات الدردشة, المرسلين",
@@ -35,7 +35,7 @@
   "searchWordsPrivacy": "الأمان, البيانات, قفل, إخفاء الشاشة, تقارير الأعطال, حذف البيانات",
   "searchWordsStorage": "المساحة, نسخة احتياطية, استعادة, تصدير, استيراد, الانتقال إلى هاتف جديد, تحرير مساحة, ذاكرة التخزين المؤقت, الملفات",
   "searchWordsHelp": "مشكلة, الدعم, الإبلاغ عن خطأ, سؤال, تواصل, لا يعمل",
-  "searchWordsAdvanced": "خبير, مطوّر, إعدادات متقدمة, تكوين, JSON, الاستدلال, تلخيص, ضغط السياق, السياق",
+  "searchWordsAdvanced": "خبير, مطوّر, إعدادات متقدمة, تكوين, JSON, التفكير, الاستدلال, تلخيص, ضغط السياق, السياق",
   "searchWordsLog": "السجلات, الأخطاء, تصحيح الأخطاء, التشخيص",
   "searchWordsAbout": "الإصدار, التراخيص, مفتوح المصدر, الشيفرة المصدرية, بيانات الناشر, تحديث"
 }

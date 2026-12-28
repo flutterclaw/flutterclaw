@@ -12,7 +12,7 @@
   "talkPaused": "متوقف مؤقتًا",
   "talkGoOn": "انقر للمتابعة",
   "talkHeadphones": "تم فصل سماعات الرأس",
-  "talkUnreachable": "{machine} لا يرد",
+  "talkUnreachable": "لا يرد {machine}",
   "talkPhoneStarting": "يجري بدء تشغيل وكلائك",
   "talkUnreachableHint": "ستُرسل رسالتك عند عودته.\nانقر لقول المزيد.",
   "talkNotSent": "لم تُرسل رسالتك",

@@ -2,7 +2,7 @@
   "noticeQuestions": "الأسئلة",
   "noticeReply": "رد",
   "noticeReplyHint": "رسالة",
-  "noticeWaits": "{agent} بانتظارك",
+  "noticeWaits": "ينتظرك {agent}",
   "noticeNews": "جديد من {agent}",
   "noticeSomebodyWaits": "هناك من ينتظر ردك",
   "noticeNotDone": "لم ينجح ذلك",

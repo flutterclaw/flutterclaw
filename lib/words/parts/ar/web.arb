@@ -1,7 +1,7 @@
 {
   "webDone": "تم",
   "webClose": "إغلاق",
-  "webAskedBy": "{agent} يطلب منك المتابعة على هذه الصفحة",
+  "webAskedBy": "يطلب منك {agent} المتابعة على هذه الصفحة",
   "webReason": "«{reason}»",
   "webSecure": "اتصال آمن",
   "webInsecure": "غير آمن",

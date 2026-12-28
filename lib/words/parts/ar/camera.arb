@@ -1,7 +1,7 @@
 {
-  "cameraTakingPicture": "{agent} يلتقط صورة",
-  "cameraFilming": "{agent} يصوّر فيديو بلا صوت",
-  "cameraFilmingSound": "{agent} يصوّر فيديو ويسجّل الصوت",
+  "cameraTakingPicture": "يلتقط {agent} صورة",
+  "cameraFilming": "يصوّر {agent} فيديو بلا صوت",
+  "cameraFilmingSound": "يصوّر {agent} فيديو ويسجّل الصوت",
   "cameraOpening": "جارٍ فتح الكاميرا…",
   "cameraCountdown": "يبدأ خلال {seconds} ث",
   "cameraRecording": "جارٍ التسجيل، بقي {seconds} ث",

@@ -3,7 +3,7 @@
   "measureKilobytes": "{count} ك.ب",
   "measureMegabytes": "{count} م.ب",
   "measureGigabytes": "{count} غ.ب",
-  "measureTokens": "{count, plural, zero{{formatted} توكن} one{توكن واحد} two{توكنان} few{{formatted} توكنات} many{{formatted} توكنًا} other{{formatted} توكن}}",
+  "measureTokens": "{count, plural, zero{{formatted} توكن} one{توكن واحد} two{توكنان} few{{formatted} توكن} many{{formatted} توكن} other{{formatted} توكن}}",
   "measureLessThan": "أقل من {amount}",
   "measureEmptyLines": "{count} من الأسطر الفارغة",
   "measureSpaces": "{count} من المسافات"

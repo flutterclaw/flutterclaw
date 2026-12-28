@@ -11,7 +11,7 @@
   "appThisPhoneWithin": "هذا الهاتف",
   "appListMore": "{first}، {rest}",
   "appListLast": "{first} و{last}",
-  "appWorking": "{agent} يعمل",
+  "appWorking": "يعمل {agent}",
   "appNothingOpenChats": "اختر محادثة أو ابدأ محادثة جديدة.",
   "appNothingOpenInbox": "اختر عنصرًا لعرض المحادثة التي ينتمي إليها.",
   "appNothingOpenRoutines": "اختر روتينًا.",
@@ -52,5 +52,7 @@
   "appToLatest": "الانتقال إلى أحدث رسالة",
   "appOwnerKey": "لعرض مفتاح جديد لهذا الهاتف.",
   "appOwnerBackup": "لإنشاء نسخة احتياطية من وكلائك.",
-  "appOwnerErase": "لحذف كل شيء في FlutterClaw."
+  "appOwnerErase": "لحذف كل شيء في FlutterClaw.",
+  "appOwnerAccess": "للسماح للآخرين باستخدام وكلائك.",
+  "appOwnerRestore": "لاستبدال كل شيء بنسخة احتياطية."
 }

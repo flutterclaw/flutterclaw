@@ -57,7 +57,7 @@ class WordsAr extends Words {
 
   @override
   String get abilityCameraMore =>
-      'التقاط الصور ومقاطع الفيديو أثناء فتح التطبيق';
+      'التقاط الصور ومقاطع الفيديو ما دام التطبيق مفتوحًا';
 
   @override
   String get abilityAlarms => 'المنبهات والمؤقتات';
@@ -327,7 +327,7 @@ class WordsAr extends Words {
 
   @override
   String accountsNotConnected(String company) {
-    return '$company غير مرتبط.';
+    return 'لم يتم ربط $company.';
   }
 
   @override
@@ -371,7 +371,7 @@ class WordsAr extends Words {
       many: '$count وكيلًا يستخدمون نماذجه.',
       few: '$count وكلاء يستخدمون نماذجه.',
       two: 'وكيلان يستخدمان نماذجه.',
-      one: '$count وكيل يستخدم نماذجه.',
+      one: 'وكيل واحد يستخدم نماذجه.',
       zero: 'لا يستخدم أي وكيل نماذجه.',
     );
     return '$_temp0';
@@ -379,7 +379,7 @@ class WordsAr extends Words {
 
   @override
   String accountsDisconnectAgent(String name) {
-    return '$name يستخدم أحد نماذجه.';
+    return 'يستخدم $name أحد نماذجه.';
   }
 
   @override
@@ -387,7 +387,7 @@ class WordsAr extends Words {
 
   @override
   String accountsRefusedTitle(String company) {
-    return '$company لا يقبل هذا المفتاح';
+    return 'لا يقبل $company هذا المفتاح';
   }
 
   @override
@@ -427,7 +427,7 @@ class WordsAr extends Words {
   String get accountsLookForModels => 'البحث عن نماذج جديدة';
 
   @override
-  String get accountsSearch => 'البحث في مزوّدي الذكاء الاصطناعي';
+  String get accountsSearch => 'البحث عن مزوّد';
 
   @override
   String get accountsAddText =>
@@ -483,7 +483,7 @@ class WordsAr extends Words {
 
   @override
   String get accountsKeyAws =>
-      'مفتاح API من Bedrock، أو معرّف مفتاح الوصول والسر مكتوبين بالصيغة ID:secret.';
+      'مفتاح API من Bedrock، أو معرّف مفتاح الوصول والمفتاح السري بالصيغة ID:secret.';
 
   @override
   String accountsCompanySays(String company, String message) {
@@ -584,7 +584,7 @@ class WordsAr extends Words {
   String get accountsContinue => 'متابعة';
 
   @override
-  String get accountsStartChatting => 'بدء الدردشة';
+  String get accountsStartChatting => 'بدء المحادثة';
 
   @override
   String get accountsSignedOut => 'تم تسجيل الخروج';
@@ -597,7 +597,7 @@ class WordsAr extends Words {
 
   @override
   String accountsDefaultSignedOut(String company) {
-    return 'سجّل $company خروجك، وفيه نموذجك الافتراضي.';
+    return 'تم تسجيل خروجك من $company، حيث يوجد نموذجك الافتراضي.';
   }
 
   @override
@@ -607,7 +607,7 @@ class WordsAr extends Words {
 
   @override
   String accountsSignedOutTitle(String company) {
-    return 'سجّل $company خروجك';
+    return 'تم تسجيل خروجك من $company';
   }
 
   @override
@@ -749,7 +749,7 @@ class WordsAr extends Words {
 
   @override
   String accountsSignInFailed(String company) {
-    return 'لم يسجّل $company دخولك. لم يتغير شيء.';
+    return 'لم ينجح تسجيل الدخول إلى $company. لم يتغير شيء.';
   }
 
   @override
@@ -814,7 +814,7 @@ class WordsAr extends Words {
 
   @override
   String get accountsNeedsCredit =>
-      'إذا لم يكن في حسابك رصيد بعد، فأضف بعضه قبل أن تبدأ.';
+      'إذا لم يكن في حسابك رصيد بعد، فأضف رصيدًا قبل أن تبدأ.';
 
   @override
   String get accountsServerKeyAgain =>
@@ -875,7 +875,7 @@ class WordsAr extends Words {
 
   @override
   String accountsSwappedOne(String model, String next) {
-    return '$model غير موجود هناك. يحل $next محله.';
+    return 'النموذج $model غير موجود هناك. يحل $next محله.';
   }
 
   @override
@@ -891,17 +891,17 @@ class WordsAr extends Words {
 
   @override
   String accountsCheckKey(String company) {
-    return '$company يقبل المفتاح.';
+    return 'يقبل $company المفتاح.';
   }
 
   @override
   String accountsCheckSignIn(String company) {
-    return '$company يقبل تسجيل دخولك.';
+    return 'يقبل $company تسجيل دخولك.';
   }
 
   @override
   String accountsCheckAnswers(String company) {
-    return '$company يرد.';
+    return 'يرد $company.';
   }
 
   @override
@@ -929,7 +929,7 @@ class WordsAr extends Words {
 
   @override
   String accountsReplaces(String company) {
-    return 'يحل محل المخزَّن الآن، الذي يُحذف بعدها من هذا الهاتف. إذا تسرّب المفتاح القديم فاحذفه لدى $company أيضًا.';
+    return 'يحل هذا محل ما هو مخزَّن حاليًا، ويُحذف القديم عندئذٍ من هذا الهاتف. إذا تسرّب المفتاح القديم، فاحذفه لدى $company أيضًا.';
   }
 
   @override
@@ -1032,7 +1032,7 @@ class WordsAr extends Words {
 
   @override
   String accountsMediaGone(String company) {
-    return '$company غير مرتبط، أو لا يستطيع القيام بذلك.';
+    return 'لم يتم ربط $company، أو لا يستطيع القيام بذلك.';
   }
 
   @override
@@ -1088,7 +1088,7 @@ class WordsAr extends Words {
   String get agentsGone => 'لم يعد هذا الوكيل هنا';
 
   @override
-  String get agentsGoneMore => 'حُذف أو تغيّر اسمه على مضيفه.';
+  String get agentsGoneMore => 'حُذف أو تغيّر اسمه على جهازه.';
 
   @override
   String agentsElsewhere(String name) {
@@ -1168,7 +1168,7 @@ class WordsAr extends Words {
 
   @override
   String agentsIsDefault(String name) {
-    return '$name هو الوكيل الافتراضي الآن.';
+    return 'أصبح $name الوكيل الافتراضي.';
   }
 
   @override
@@ -1357,7 +1357,7 @@ class WordsAr extends Words {
 
   @override
   String agentsTypeResearcherSoul(String name) {
-    return 'أنت $name، باحث دقيق منفتح الذهن.\n\n- اطّلع على عدة مصادر قبل أن تجيب، واذكرها.\n- ابدأ بالإجابة، ثم الأسباب.\n- قل مدى تأكدك، وما الذي قد يغيّر رأيك.\n- قارن في جدول عندما تكون هناك أكثر من شيئين.';
+    return 'أنت $name، باحث دقيق منفتح الذهن.\n\n- اطّلع على عدة مصادر قبل أن تجيب، واذكرها.\n- ابدأ بالإجابة، ثم الأسباب.\n- قل مدى تأكدك، وما الذي قد يغيّر رأيك.\n- قارن في جدول إذا زاد عدد الأشياء على اثنين.';
   }
 
   @override
@@ -1555,7 +1555,7 @@ class WordsAr extends Words {
       'للأسئلة الصعبة، يستغرق وقتًا أطول ويكلف أكثر';
 
   @override
-  String get agentsEffortMaxMore => 'يأخذ ما يحتاجه من وقت، وتكلفته الأعلى';
+  String get agentsEffortMaxMore => 'يأخذ ما يحتاج إليه من وقت، وتكلفته الأعلى';
 
   @override
   String get agentsSteps => 'مدة عمله على المهمة الواحدة';
@@ -1599,7 +1599,7 @@ class WordsAr extends Words {
 
   @override
   String agentsMemoryMore(String name) {
-    return 'يكتب $name هنا من تلقاء نفسه ويقرؤها قبل كل محادثة. وعندما تمتلئ يُفسح فيها مجالًا.';
+    return 'يدوّن $name هنا من تلقاء نفسه، ويقرأ ما دوّنه قبل كل محادثة. وعندما تمتلئ الذاكرة، يُفسح $name فيها مجالًا.';
   }
 
   @override
@@ -1628,7 +1628,7 @@ class WordsAr extends Words {
 
   @override
   String get agentsMemoryRefused =>
-      'يبدو هذا كلمة مرور أو تعليمات. لا تُحفظ كلمات المرور هنا أبدًا، ومكان التعليمات ضمن «الشخصية».';
+      'يبدو أن هذا كلمة مرور أو تعليمات. لا تُحفظ كلمات المرور هنا أبدًا، ومكان التعليمات ضمن «الشخصية».';
 
   @override
   String agentsMemoryChanged(String name) {
@@ -1652,12 +1652,12 @@ class WordsAr extends Words {
 
   @override
   String agentsAskHeader(String name) {
-    return '$name يسألك أولًا';
+    return 'يسألك $name أولًا';
   }
 
   @override
   String get agentsAskFooter =>
-      'لشراء شيء يحتاج دائمًا إلى إذنك. أما ما يجوز للروتين فعله دون سؤال فيُضبط في الروتين.';
+      'يحتاج الوكيل دائمًا إلى إذنك قبل أن يشتري أي شيء. أما ما يجوز للروتين فعله دون سؤال فيُضبط في الروتين.';
 
   @override
   String agentsAskNeverTitle(String name) {
@@ -1733,7 +1733,7 @@ class WordsAr extends Words {
 
   @override
   String get agentsRulesOtherMore =>
-      'قواعد بشأن أداة واحدة أو نمط. تنشئها في الإعدادات المتقدمة.';
+      'قواعد بشأن أداة واحدة أو نمط. يمكنك إنشاؤها في الإعدادات المتقدمة.';
 
   @override
   String get agentsRuleUsual => 'كالمعتاد';
@@ -1742,7 +1742,7 @@ class WordsAr extends Words {
   String get agentsRuleUsualMore => 'لكل وكيل إعداده الخاص';
 
   @override
-  String get agentsRuleAllow => 'سماح';
+  String get agentsRuleAllow => 'السماح';
 
   @override
   String get agentsRuleAsk => 'يسأل';
@@ -1757,7 +1757,7 @@ class WordsAr extends Words {
 
   @override
   String get agentsRuleAllowWarning =>
-      'سيستخدمونها حينها دون سؤالك، وفي الروتينات أيضًا. وما زالوا يسألون قبل أن يشتروا شيئًا.';
+      'سيستخدمونها حينها دون سؤالك، وفي الروتينات أيضًا. لكنهم سيظلون يسألونك قبل أن يشتروا شيئًا.';
 
   @override
   String get agentsRuleForbids => 'غير مسموح أبدًا';
@@ -1784,7 +1784,7 @@ class WordsAr extends Words {
 
   @override
   String agentsToolsAsks(String name) {
-    return 'ما زال $name يسأل قبل أن يطّلع على أي شيء شخصي.';
+    return 'يظل $name يسألك قبل أن يطّلع على أي شيء شخصي.';
   }
 
   @override
@@ -1797,7 +1797,8 @@ class WordsAr extends Words {
   String get agentsLacksLinux => 'Linux غير مثبّت. أعِدّه.';
 
   @override
-  String get agentsLacksLinuxYet => 'يجري تثبيت Linux. اطّلع على مدى التقدم.';
+  String get agentsLacksLinuxYet =>
+      'يجري تثبيت Linux. اطّلع على تقدّم التثبيت.';
 
   @override
   String get agentsLacksLinuxBroken => 'تعذّر تشغيل Linux. اعرف السبب.';
@@ -1814,11 +1815,11 @@ class WordsAr extends Words {
 
   @override
   String get agentsLacksConsent =>
-      'تمنعه قاعدة لكل الوكلاء. اطّلع على القواعد.';
+      'تمنعه قاعدة تسري على كل الوكلاء. اطّلع على القواعد.';
 
   @override
   String get agentsLacksConsentPart =>
-      'تمنع قاعدة لكل الوكلاء جزءًا منه. اطّلع على القواعد.';
+      'تمنع قاعدة تسري على كل الوكلاء جزءًا منه. اطّلع على القواعد.';
 
   @override
   String get agentsLacksOther => 'لا يمكن استخدامه حاليًا';
@@ -1850,7 +1851,7 @@ class WordsAr extends Words {
 
   @override
   String get agentsSkillsForAll =>
-      'On this machine, a skill is on or off for all agents.';
+      'على هذا الجهاز، تكون المهارة مفعّلة أو متوقفة لكل الوكلاء.';
 
   @override
   String get agentsSkillsInternet => 'من الإنترنت';
@@ -1896,7 +1897,7 @@ class WordsAr extends Words {
 
   @override
   String agentsSkillTrust(String name) {
-    return 'تفعيل «$name» مع ذلك؟';
+    return 'تفعيل «$name» على أي حال؟';
   }
 
   @override
@@ -1958,11 +1959,11 @@ class WordsAr extends Words {
   }
 
   @override
-  String get agentsSkillUseAll => 'All agents there use it';
+  String get agentsSkillUseAll => 'يستخدمها كل الوكلاء هناك';
 
   @override
   String agentsSkillUse(String name) {
-    return '$name يستخدمها';
+    return 'يستخدمها $name';
   }
 
   @override
@@ -1980,17 +1981,17 @@ class WordsAr extends Words {
 
   @override
   String agentsSkillLacksProgram(String name) {
-    return 'The program “$name” is not installed there';
+    return 'البرنامج «$name» غير مثبّت هناك';
   }
 
   @override
   String agentsSkillLacksSetting(String name) {
-    return 'The setting “$name” is missing there';
+    return 'الإعداد «$name» ناقص هناك';
   }
 
   @override
   String agentsSkillLacksSystem(String system) {
-    return 'Made for $system';
+    return 'مصممة لنظام $system';
   }
 
   @override
@@ -2008,7 +2009,7 @@ class WordsAr extends Words {
   String get agentsSkillFileOther => 'هذا ليس نصًا';
 
   @override
-  String get agentsSkillsFindHint => 'ما الذي ينبغي أن يستطيع فعله؟';
+  String get agentsSkillsFindHint => 'ما المهارة المطلوبة؟';
 
   @override
   String agentsSkillsFindNone(String query) {
@@ -2017,7 +2018,7 @@ class WordsAr extends Words {
 
   @override
   String get agentsSkillsFindNoneMore =>
-      'جرّب كلمة أخرى. يمكنك أيضًا كتابة المهارة بنفسك أو أن تطلب ذلك من وكيلك.';
+      'جرّب كلمة أخرى. يمكنك أيضًا كتابة المهارة بنفسك، أو الطلب من وكيلك أن يكتبها.';
 
   @override
   String get agentsSkillsPopular => 'الرائجة';
@@ -2201,7 +2202,7 @@ class WordsAr extends Words {
 
   @override
   String appWorking(String agent) {
-    return '$agent يعمل';
+    return 'يعمل $agent';
   }
 
   @override
@@ -2329,10 +2330,10 @@ class WordsAr extends Words {
   String get appOwnerErase => 'لحذف كل شيء في FlutterClaw.';
 
   @override
-  String get appOwnerAccess => 'Lets others use your agents.';
+  String get appOwnerAccess => 'للسماح للآخرين باستخدام وكلائك.';
 
   @override
-  String get appOwnerRestore => 'Replaces everything with a backup.';
+  String get appOwnerRestore => 'لاستبدال كل شيء بنسخة احتياطية.';
 
   @override
   String get askAllowed => 'سمحتَ بذلك';
@@ -2348,22 +2349,22 @@ class WordsAr extends Words {
 
   @override
   String askAllowedBy(String who) {
-    return 'تم السماح من $who';
+    return 'تم السماح بذلك من قِبل $who';
   }
 
   @override
   String askDeniedBy(String who) {
-    return 'تم الرفض من $who';
+    return 'تم الرفض من قِبل $who';
   }
 
   @override
-  String get askAllowedElsewhere => 'تم السماح على جهاز آخر';
+  String get askAllowedElsewhere => 'تم السماح من جهاز آخر';
 
   @override
-  String get askDeniedElsewhere => 'لم يُسمح على جهاز آخر';
+  String get askDeniedElsewhere => 'تم الرفض من جهاز آخر';
 
   @override
-  String get askSettledElsewhere => 'تم الرد على جهاز آخر';
+  String get askSettledElsewhere => 'تم الرد من جهاز آخر';
 
   @override
   String get askSettled => 'تم الرد';
@@ -2373,7 +2374,7 @@ class WordsAr extends Words {
 
   @override
   String askAnsweredBy(String who) {
-    return 'تم الرد من $who';
+    return 'تم الرد من قِبل $who';
   }
 
   @override
@@ -2390,7 +2391,7 @@ class WordsAr extends Words {
 
   @override
   String askOffline(String machine) {
-    return '$machine غير متصل. يمكنك الرد عندما يعود.';
+    return 'الجهاز $machine غير متصل. يمكنك الرد عندما يعود.';
   }
 
   @override
@@ -2401,12 +2402,12 @@ class WordsAr extends Words {
 
   @override
   String askCoversAlways(String what) {
-    return 'من الآن فصاعدًا، هذا مسموح: $what. يمكنك سحب الإذن من صفحة الوكيل، ضمن «متى يسأل».';
+    return 'من الآن فصاعدًا، يُسمح بما يلي: $what. يمكنك سحب الإذن من صفحة الوكيل، ضمن «متى يسأل».';
   }
 
   @override
   String askCoversChat(String what) {
-    return 'في هذه المحادثة، هذا مسموح: $what.';
+    return 'في هذه المحادثة، يُسمح بما يلي: $what.';
   }
 
   @override
@@ -2414,11 +2415,11 @@ class WordsAr extends Words {
 
   @override
   String askRunsOn(String place) {
-    return 'يعمل على $place';
+    return 'يُنفَّذ على $place';
   }
 
   @override
-  String get askRunsInSandbox => 'يعمل في البيئة المعزولة';
+  String get askRunsInSandbox => 'يُنفَّذ في البيئة المعزولة';
 
   @override
   String askOn(String machine) {
@@ -2474,7 +2475,7 @@ class WordsAr extends Words {
   String get bootLockReason => 'لإظهار محادثاتك ووكلائك لك وحدك.';
 
   @override
-  String get bootLockRefused => 'لم يتم التعرّف. حاول مرة أخرى.';
+  String get bootLockRefused => 'لم يتم التعرّف عليك. حاول مرة أخرى.';
 
   @override
   String get bootLockFailed => 'تعذّر على هاتفك طلب التحقق. حاول مرة أخرى.';
@@ -2529,7 +2530,7 @@ class WordsAr extends Words {
 
   @override
   String bootNeedsAnswer(String agent) {
-    return '$agent يحتاج إلى إجابة منك. افتح التطبيق.';
+    return 'يحتاج $agent إلى إجابة منك. افتح التطبيق.';
   }
 
   @override
@@ -2575,17 +2576,17 @@ class WordsAr extends Words {
 
   @override
   String cameraTakingPicture(String agent) {
-    return '$agent يلتقط صورة';
+    return 'يلتقط $agent صورة';
   }
 
   @override
   String cameraFilming(String agent) {
-    return '$agent يصوّر فيديو بلا صوت';
+    return 'يصوّر $agent فيديو بلا صوت';
   }
 
   @override
   String cameraFilmingSound(String agent) {
-    return '$agent يصوّر فيديو ويسجّل الصوت';
+    return 'يصوّر $agent فيديو ويسجّل الصوت';
   }
 
   @override
@@ -2626,7 +2627,7 @@ class WordsAr extends Words {
 
   @override
   String get channelsBackgroundIos =>
-      'لا تُبقي أجهزة iPhone التطبيقات متصلة في الخلفية. يُرد على الرسائل أثناء فتح FlutterClaw.';
+      'لا تُبقي أجهزة iPhone التطبيقات متصلة في الخلفية. يُرد على الرسائل ما دام FlutterClaw مفتوحًا.';
 
   @override
   String get channelsBackgroundAndroid =>
@@ -2640,12 +2641,12 @@ class WordsAr extends Words {
 
   @override
   String channelsPersonWaits(String name) {
-    return '$name يريد مراسلتك';
+    return 'يريد $name مراسلتك';
   }
 
   @override
   String channelsGroupWaits(String name) {
-    return 'أضافت مجموعة $name وكيلك';
+    return 'تمت إضافة وكيلك إلى مجموعة $name';
   }
 
   @override
@@ -2670,7 +2671,7 @@ class WordsAr extends Words {
   String get channelsAboutSignal => 'لمن يشغّل خادم Signal';
 
   @override
-  String get channelsAboutWhatsapp => 'يعمل عبر مضيف Hermes أو OpenClaw مرتبط';
+  String get channelsAboutWhatsapp => 'عبر جهاز مرتبط يشغّل Hermes أو OpenClaw';
 
   @override
   String get channelsAboutOther => 'تطبيق مراسلة يمكن لوكلائك الرد فيه';
@@ -2714,14 +2715,14 @@ class WordsAr extends Words {
   String get channelsNotNumber => 'ابدأ بـ + ثم رمز البلد.';
 
   @override
-  String get channelsWhatsappTitle => 'يحتاج WhatsApp إلى مضيف آخر';
+  String get channelsWhatsappTitle => 'يحتاج WhatsApp إلى جهاز آخر';
 
   @override
   String get channelsWhatsappText =>
-      'لا يستطيع هذا الهاتف الاتصال بـ WhatsApp بنفسه. يعمل ذلك عبر مضيف Hermes أو OpenClaw مرتبط.';
+      'لا يستطيع هذا الهاتف الاتصال بـ WhatsApp بنفسه. يعمل ذلك عبر جهاز مرتبط يشغّل Hermes أو OpenClaw.';
 
   @override
-  String get channelsWhatsappMachines => 'عرض المضيفين';
+  String get channelsWhatsappMachines => 'عرض الأجهزة';
 
   @override
   String get channelsUnknown => 'تطبيق المراسلة هذا غير مدعوم.';
@@ -2891,7 +2892,7 @@ class WordsAr extends Words {
 
   @override
   String get channelsSignalNumberText =>
-      'الرقم المسجَّل به الخادم أو المرتبط به. مع رقمك أنت، اكتب في «ملاحظة لنفسي».';
+      'الرقم المسجَّل به الخادم أو المرتبط به. مع رقمك أنت، اكتب في «ملاحظات شخصية» (Note to Self).';
 
   @override
   String get channelsSignalProxy => 'تسجيل الدخول إلى الخادم الوكيل';
@@ -2910,7 +2911,7 @@ class WordsAr extends Words {
 
   @override
   String channelsBroken(String messenger) {
-    return '$messenger يتطلب الانتباه';
+    return 'يتطلب $messenger الانتباه';
   }
 
   @override
@@ -2938,11 +2939,11 @@ class WordsAr extends Words {
 
   @override
   String channelsMeText(String name, String messenger) {
-    return 'يصبح هذا الحساب مالكًا: $name على $messenger. يمكن للمالكين السماح بما يطلبه وكيلك، لذا لا تؤكد إلا إذا كان الحساب حسابك.';
+    return 'سيصبح هذا الحساب مالكًا: $name على $messenger. يمكن للمالكين السماح بما يطلبه وكيلك، لذا لا تؤكد إلا إذا كان الحساب حسابك.';
   }
 
   @override
-  String get channelsWhich => 'أيّ هؤلاء أنت؟';
+  String get channelsWhich => 'من أنت من بين هؤلاء؟';
 
   @override
   String channelsWhichOn(String messenger) {
@@ -2954,7 +2955,7 @@ class WordsAr extends Words {
       'إلى أن تحدد ذلك، يعاملك وكيلك هناك مثل أي شخص آخر.';
 
   @override
-  String get channelsWhichNone => 'لا أحد منها';
+  String get channelsWhichNone => 'لا أحد من هؤلاء';
 
   @override
   String channelsWhichNoneText(String messenger) {
@@ -2983,7 +2984,7 @@ class WordsAr extends Words {
 
   @override
   String get channelsPolicyAskText =>
-      'يتلقى الأشخاص الجدد تحية وينتظرون حتى تسمح لهم بالدخول';
+      'يتلقى الأشخاص الجدد تحية وينتظرون إلى أن تسمح لهم بالمراسلة';
 
   @override
   String get channelsPolicyList => 'من في القائمة فقط';
@@ -2997,7 +2998,7 @@ class WordsAr extends Words {
 
   @override
   String get channelsPolicyOffText =>
-      'لا أحد يتلقى ردًا على رسالة مباشرة، ولا أنت. تبقى المجموعات تعمل';
+      'لا أحد يتلقى ردًا على رسالة مباشرة، ولا حتى أنت. وتظل المجموعات تعمل';
 
   @override
   String get channelsOwners => 'المالكون';
@@ -3067,11 +3068,11 @@ class WordsAr extends Words {
 
   @override
   String get channelsRefusedScopes =>
-      'تنقص تطبيق Slack أذونات. أنشئه مجددًا باستخدام البيان من الإعدادات هنا، ثم ثبّته.';
+      'تطبيق Slack تنقصه أذونات. أنشئه مجددًا باستخدام البيان (manifest) من الإعدادات هنا، ثم ثبّته.';
 
   @override
   String get channelsRefusedSocket =>
-      'الوضع Socket Mode متوقف. افتح تطبيقك في Slack وفعّله ضمن Socket Mode. ثم حاول مرة أخرى.';
+      'وضع Socket Mode متوقف. افتح تطبيقك في Slack وفعّله ضمن Socket Mode، ثم حاول مرة أخرى.';
 
   @override
   String get channelsRefusedNumber =>
@@ -3103,7 +3104,7 @@ class WordsAr extends Words {
 
   @override
   String get channelsFirstSignal =>
-      'اكتب إلى رقمه، أو إلى «ملاحظة لنفسي» إذا كان الرقم رقمك. إذا ظهرت الرسالة هنا، انقر «هذا أنا» بجانبها.';
+      'اكتب إلى رقمه، أو إلى «ملاحظات شخصية» (Note to Self) إذا كان الرقم رقمك. إذا ظهرت الرسالة هنا، انقر «هذا أنا» بجانبها.';
 
   @override
   String channelsFirstOpen(String messenger) {
@@ -3300,7 +3301,7 @@ class WordsAr extends Words {
 
   @override
   String channelsFaultScopes(String scopes) {
-    return 'تنقص تطبيق Slack أذونات: $scopes. أضفها في Slack ضمن OAuth & Permissions، وثبّت التطبيق مجددًا، ثم حاول هنا مرة أخرى.';
+    return 'تطبيق Slack تنقصه أذونات: $scopes. أضفها في Slack ضمن OAuth & Permissions، وثبّت التطبيق مجددًا، ثم حاول هنا مرة أخرى.';
   }
 
   @override
@@ -3375,7 +3376,7 @@ class WordsAr extends Words {
 
   @override
   String chatReplied(String agent) {
-    return 'رد $agent';
+    return 'وصل رد من $agent';
   }
 
   @override
@@ -3510,7 +3511,7 @@ class WordsAr extends Words {
   String get chatSendAgain => 'إعادة الإرسال';
 
   @override
-  String get chatSendAnyway => 'الإرسال مع ذلك';
+  String get chatSendAnyway => 'الإرسال على أي حال';
 
   @override
   String chatRetryIn(String time) {
@@ -3724,7 +3725,7 @@ class WordsAr extends Words {
 
   @override
   String chatLinkLeadsTo(String place) {
-    return 'يقود هذا الرابط إلى $place';
+    return 'يؤدي هذا الرابط إلى $place';
   }
 
   @override
@@ -3793,18 +3794,18 @@ class WordsAr extends Words {
   }
 
   @override
-  String get chatWaitsLimit => 'The limit of the AI provider is reached';
+  String get chatWaitsLimit => 'تم بلوغ حد مزوّد الذكاء الاصطناعي';
 
   @override
   String chatWaitsLimitUntil(String time) {
-    return 'The limit of the AI provider is reached until $time';
+    return 'تم بلوغ حد مزوّد الذكاء الاصطناعي حتى $time';
   }
 
   @override
-  String get chatWaitsNetwork => 'Waiting for the network';
+  String get chatWaitsNetwork => 'بانتظار الشبكة';
 
   @override
-  String get chatWaitsPhone => 'Waiting until the phone lets it continue';
+  String get chatWaitsPhone => 'بانتظار أن يسمح الهاتف بالمتابعة';
 
   @override
   String get chatWaitsCompaction => 'جارٍ تلخيص الرسائل الأقدم';
@@ -3920,7 +3921,7 @@ class WordsAr extends Words {
 
   @override
   String chatModelNow(String model) {
-    return '$model يرد من هنا فصاعدًا';
+    return 'يرد $model من هنا فصاعدًا';
   }
 
   @override
@@ -3988,7 +3989,7 @@ class WordsAr extends Words {
 
   @override
   String chatFailBusy(String provider) {
-    return '$provider مثقل بالطلبات';
+    return 'يواجه $provider ضغطًا كبيرًا';
   }
 
   @override
@@ -4037,7 +4038,8 @@ class WordsAr extends Words {
       'لم يرغب مزوّد الذكاء الاصطناعي في الإجابة عن هذا';
 
   @override
-  String get chatFailDeclinedMore => 'صغه بكلمات أخرى، أو اسأل نموذجًا آخر.';
+  String get chatFailDeclinedMore =>
+      'أعِد صياغة طلبك بكلمات أخرى، أو اسأل نموذجًا آخر.';
 
   @override
   String get chatFailNetwork => 'تعذّر الوصول إلى مزوّد الذكاء الاصطناعي';
@@ -4125,7 +4127,7 @@ class WordsAr extends Words {
   }
 
   @override
-  String get chatMachineGone => 'أُزيل هذا المضيف';
+  String get chatMachineGone => 'أُزيل هذا الجهاز';
 
   @override
   String get chatMachineGoneMore =>
@@ -4136,7 +4138,7 @@ class WordsAr extends Words {
 
   @override
   String chatOfflineEmpty(String machine) {
-    return '$machine غير متصل، ولا توجد على هذا الهاتف نسخة من هذه المحادثة.';
+    return 'الجهاز $machine غير متصل، ولا توجد على هذا الهاتف نسخة من هذه المحادثة.';
   }
 
   @override
@@ -4163,7 +4165,7 @@ class WordsAr extends Words {
   String get chatModelUsual => 'نموذج الوكيل';
 
   @override
-  String get chatModelHint => 'النموذج والاستدلال';
+  String get chatModelHint => 'النموذج والتفكير';
 
   @override
   String chatTooLarge(String machine, String size) {
@@ -4172,7 +4174,7 @@ class WordsAr extends Words {
 
   @override
   String chatNoImages(String model) {
-    return '$model لا يرى الصور.';
+    return 'لا يرى $model الصور.';
   }
 
   @override
@@ -4244,14 +4246,14 @@ class WordsAr extends Words {
       'morning': 'صباح الخير',
       'afternoon': 'مساء الخير',
       'evening': 'مساء الخير',
-      'other': 'ما زلت مستيقظًا؟',
+      'other': 'أما زلت مستيقظًا؟',
     });
     return '$_temp0';
   }
 
   @override
   String chatAnswersWith(String agent, String model) {
-    return '$agent يرد باستخدام $model';
+    return 'يرد $agent باستخدام $model';
   }
 
   @override
@@ -4333,7 +4335,7 @@ class WordsAr extends Words {
   String get chatModelUse => 'استخدام هذا النموذج';
 
   @override
-  String get chatThinkingLevel => 'الاستدلال';
+  String get chatThinkingLevel => 'التفكير';
 
   @override
   String get chatMemory => 'المساحة في هذه المحادثة';
@@ -4408,25 +4410,25 @@ class WordsAr extends Words {
   String get chatSendSteers => 'تصل إلى الوكيل أثناء عمله';
 
   @override
-  String get chatPlay => 'Play';
+  String get chatPlay => 'تشغيل';
 
   @override
-  String get chatPause => 'Pause';
+  String get chatPause => 'إيقاف مؤقت';
 
   @override
-  String get chatSpeed => 'Speed';
+  String get chatSpeed => 'السرعة';
 
   @override
   String get chatSoundBusy =>
-      'This can’t be played now. Something else uses the sound, such as a call.';
+      'تعذّر التشغيل الآن. هناك ما يستخدم الصوت، مثل مكالمة.';
 
   @override
   String get chatSoundUnknown =>
-      'This phone can’t play this recording. You can share it with another app.';
+      'لا يستطيع هذا الهاتف تشغيل هذا التسجيل. يمكنك مشاركته مع تطبيق آخر.';
 
   @override
   String chatPlaceOf(String place, String length) {
-    return '$place of $length';
+    return '$place من $length';
   }
 
   @override
@@ -4506,7 +4508,7 @@ class WordsAr extends Words {
 
   @override
   String chatsChooseAgent(String agent) {
-    return '$agent يجيب. اختر وكيلًا آخر';
+    return 'يجيب $agent. اختر وكيلًا آخر';
   }
 
   @override
@@ -4534,7 +4536,7 @@ class WordsAr extends Words {
 
   @override
   String chatsNoAccount(String agent) {
-    return '$agent يحتاج إلى نموذج';
+    return 'يحتاج $agent إلى نموذج';
   }
 
   @override
@@ -4558,7 +4560,7 @@ class WordsAr extends Words {
   String get chatsUnknown => 'لا شيء لعرضه';
 
   @override
-  String get chatsUnknownText => 'قد تكون هناك محادثات على مضيف غير متصل الآن.';
+  String get chatsUnknownText => 'قد تكون هناك محادثات على جهاز غير متصل الآن.';
 
   @override
   String get chatsPin => 'تثبيت';
@@ -4567,10 +4569,10 @@ class WordsAr extends Words {
   String get chatsUnpin => 'إلغاء التثبيت';
 
   @override
-  String get chatsMarkRead => 'تعليم كمقروءة';
+  String get chatsMarkRead => 'تمييز كمقروءة';
 
   @override
-  String get chatsMarkUnread => 'تعليم كغير مقروءة';
+  String get chatsMarkUnread => 'تمييز كغير مقروءة';
 
   @override
   String get chatsRead => 'مقروءة';
@@ -4618,7 +4620,7 @@ class WordsAr extends Words {
 
   @override
   String deedReadFileAsk(String agent) {
-    return '$agent يريد قراءة ملف';
+    return 'يريد $agent قراءة ملف';
   }
 
   @override
@@ -4629,7 +4631,7 @@ class WordsAr extends Words {
 
   @override
   String deedWriteFileAsk(String agent) {
-    return '$agent يريد كتابة ملف';
+    return 'يريد $agent كتابة ملف';
   }
 
   @override
@@ -4640,7 +4642,7 @@ class WordsAr extends Words {
 
   @override
   String deedChangeFileAsk(String agent) {
-    return '$agent يريد تغيير ملف';
+    return 'يريد $agent تغيير ملف';
   }
 
   @override
@@ -4651,7 +4653,7 @@ class WordsAr extends Words {
 
   @override
   String deedFindFilesAsk(String agent) {
-    return '$agent يريد البحث في ملفاتك';
+    return 'يريد $agent البحث في ملفاتك';
   }
 
   @override
@@ -4662,7 +4664,7 @@ class WordsAr extends Words {
 
   @override
   String deedRunCommandAsk(String agent) {
-    return '$agent يريد تنفيذ أمر';
+    return 'يريد $agent تنفيذ أمر';
   }
 
   @override
@@ -4673,7 +4675,7 @@ class WordsAr extends Words {
 
   @override
   String deedWatchCommandAsk(String agent) {
-    return '$agent يريد التحكم في أمر قيد التنفيذ';
+    return 'يريد $agent التحكم في أمر قيد التنفيذ';
   }
 
   @override
@@ -4684,7 +4686,7 @@ class WordsAr extends Words {
 
   @override
   String deedRunCodeAsk(String agent) {
-    return '$agent يريد تشغيل شيفرة';
+    return 'يريد $agent تشغيل شيفرة';
   }
 
   @override
@@ -4695,7 +4697,7 @@ class WordsAr extends Words {
 
   @override
   String deedSearchWebAsk(String agent) {
-    return '$agent يريد البحث في الويب';
+    return 'يريد $agent البحث في الويب';
   }
 
   @override
@@ -4706,7 +4708,7 @@ class WordsAr extends Words {
 
   @override
   String deedReadPageAsk(String agent) {
-    return '$agent يريد قراءة صفحة ويب';
+    return 'يريد $agent قراءة صفحة ويب';
   }
 
   @override
@@ -4717,7 +4719,7 @@ class WordsAr extends Words {
 
   @override
   String deedUseBrowserAsk(String agent) {
-    return '$agent يريد القيام بشيء على صفحة ويب';
+    return 'يريد $agent القيام بشيء على صفحة ويب';
   }
 
   @override
@@ -4728,7 +4730,7 @@ class WordsAr extends Words {
 
   @override
   String deedCallServiceAsk(String agent) {
-    return '$agent يريد إرسال طلب ويب';
+    return 'يريد $agent إرسال طلب ويب';
   }
 
   @override
@@ -4739,7 +4741,7 @@ class WordsAr extends Words {
 
   @override
   String deedLookAtPictureAsk(String agent) {
-    return '$agent يريد النظر إلى صورة';
+    return 'يريد $agent النظر إلى صورة';
   }
 
   @override
@@ -4750,7 +4752,7 @@ class WordsAr extends Words {
 
   @override
   String deedMakePictureAsk(String agent) {
-    return '$agent يريد إنشاء صورة';
+    return 'يريد $agent إنشاء صورة';
   }
 
   @override
@@ -4761,7 +4763,7 @@ class WordsAr extends Words {
 
   @override
   String deedMakeVideoAsk(String agent) {
-    return '$agent يريد إنشاء مقطع فيديو';
+    return 'يريد $agent إنشاء مقطع فيديو';
   }
 
   @override
@@ -4772,7 +4774,7 @@ class WordsAr extends Words {
 
   @override
   String deedMakeSoundAsk(String agent) {
-    return '$agent يريد إنشاء ملف صوتي';
+    return 'يريد $agent إنشاء ملف صوتي';
   }
 
   @override
@@ -4783,7 +4785,7 @@ class WordsAr extends Words {
 
   @override
   String deedChangeMemoryAsk(String agent) {
-    return '$agent يريد تغيير ذاكرته';
+    return 'يريد $agent تغيير ذاكرته';
   }
 
   @override
@@ -4794,7 +4796,7 @@ class WordsAr extends Words {
 
   @override
   String deedSearchChatsAsk(String agent) {
-    return '$agent يريد البحث في المحادثات السابقة';
+    return 'يريد $agent البحث في المحادثات السابقة';
   }
 
   @override
@@ -4805,7 +4807,7 @@ class WordsAr extends Words {
 
   @override
   String deedReadSkillAsk(String agent) {
-    return '$agent يريد قراءة مهارة';
+    return 'يريد $agent قراءة مهارة';
   }
 
   @override
@@ -4816,7 +4818,7 @@ class WordsAr extends Words {
 
   @override
   String deedChangeSkillAsk(String agent) {
-    return '$agent يريد تغيير مهارة';
+    return 'يريد $agent تغيير مهارة';
   }
 
   @override
@@ -4827,7 +4829,7 @@ class WordsAr extends Words {
 
   @override
   String deedPlanAsk(String agent) {
-    return '$agent يريد تغيير خطته';
+    return 'يريد $agent تغيير خطته';
   }
 
   @override
@@ -4838,7 +4840,7 @@ class WordsAr extends Words {
 
   @override
   String deedAskUserAsk(String agent) {
-    return '$agent يريد أن يسألك عن شيء';
+    return 'يريد $agent أن يسألك عن شيء';
   }
 
   @override
@@ -4849,7 +4851,7 @@ class WordsAr extends Words {
 
   @override
   String deedGetHelpAsk(String agent) {
-    return '$agent يريد الاستعانة بوكيل آخر';
+    return 'يريد $agent الاستعانة بوكيل آخر';
   }
 
   @override
@@ -4860,7 +4862,7 @@ class WordsAr extends Words {
 
   @override
   String deedSendMessageAsk(String agent) {
-    return '$agent يريد إرسال رسالة';
+    return 'يريد $agent إرسال رسالة';
   }
 
   @override
@@ -4871,7 +4873,7 @@ class WordsAr extends Words {
 
   @override
   String deedPrepareMessageAsk(String agent) {
-    return '$agent يريد تجهيز رسالة';
+    return 'يريد $agent تجهيز رسالة';
   }
 
   @override
@@ -4882,7 +4884,7 @@ class WordsAr extends Words {
 
   @override
   String deedCallSomebodyAsk(String agent) {
-    return '$agent يريد الاتصال بشخص ما';
+    return 'يريد $agent الاتصال بشخص ما';
   }
 
   @override
@@ -4893,7 +4895,7 @@ class WordsAr extends Words {
 
   @override
   String deedReadRoutinesAsk(String agent) {
-    return '$agent يريد رؤية روتيناتك';
+    return 'يريد $agent رؤية روتيناتك';
   }
 
   @override
@@ -4904,7 +4906,7 @@ class WordsAr extends Words {
 
   @override
   String deedChangeRoutinesAsk(String agent) {
-    return '$agent يريد تغيير روتين';
+    return 'يريد $agent تغيير روتين';
   }
 
   @override
@@ -4915,7 +4917,7 @@ class WordsAr extends Words {
 
   @override
   String deedReadCalendarAsk(String agent) {
-    return '$agent يريد رؤية تقويمك';
+    return 'يريد $agent رؤية تقويمك';
   }
 
   @override
@@ -4926,7 +4928,7 @@ class WordsAr extends Words {
 
   @override
   String deedChangeCalendarAsk(String agent) {
-    return '$agent يريد تغيير تقويمك';
+    return 'يريد $agent تغيير تقويمك';
   }
 
   @override
@@ -4937,7 +4939,7 @@ class WordsAr extends Words {
 
   @override
   String deedAddEventAsk(String agent) {
-    return '$agent يريد إضافة حدث إلى تقويمك';
+    return 'يريد $agent إضافة حدث إلى تقويمك';
   }
 
   @override
@@ -4948,7 +4950,7 @@ class WordsAr extends Words {
 
   @override
   String deedChangeEventAsk(String agent) {
-    return '$agent يريد تغيير حدث في تقويمك';
+    return 'يريد $agent تغيير حدث في تقويمك';
   }
 
   @override
@@ -4959,7 +4961,7 @@ class WordsAr extends Words {
 
   @override
   String deedDeleteEventAsk(String agent) {
-    return '$agent يريد حذف حدث من تقويمك';
+    return 'يريد $agent حذف حدث من تقويمك';
   }
 
   @override
@@ -4970,7 +4972,7 @@ class WordsAr extends Words {
 
   @override
   String deedReadRemindersAsk(String agent) {
-    return '$agent يريد رؤية تذكيراتك';
+    return 'يريد $agent رؤية تذكيراتك';
   }
 
   @override
@@ -4981,7 +4983,7 @@ class WordsAr extends Words {
 
   @override
   String deedChangeRemindersAsk(String agent) {
-    return '$agent يريد تغيير تذكيراتك';
+    return 'يريد $agent تغيير تذكيراتك';
   }
 
   @override
@@ -4992,7 +4994,7 @@ class WordsAr extends Words {
 
   @override
   String deedAddReminderAsk(String agent) {
-    return '$agent يريد إضافة تذكير';
+    return 'يريد $agent إضافة تذكير';
   }
 
   @override
@@ -5003,18 +5005,18 @@ class WordsAr extends Words {
 
   @override
   String deedChangeReminderAsk(String agent) {
-    return '$agent يريد تغيير تذكير';
+    return 'يريد $agent تغيير تذكير';
   }
 
   @override
-  String get deedCompleteReminderNow => 'يعلّم تذكيرًا كمنجَز';
+  String get deedCompleteReminderNow => 'يضع علامة «مكتمل» على تذكير';
 
   @override
-  String get deedCompleteReminderDone => 'علّم تذكيرًا كمنجَز';
+  String get deedCompleteReminderDone => 'وضع علامة «مكتمل» على تذكير';
 
   @override
   String deedCompleteReminderAsk(String agent) {
-    return '$agent يريد تعليم تذكير كمنجَز';
+    return 'يريد $agent وضع علامة «مكتمل» على تذكير';
   }
 
   @override
@@ -5025,7 +5027,7 @@ class WordsAr extends Words {
 
   @override
   String deedDeleteReminderAsk(String agent) {
-    return '$agent يريد حذف تذكير';
+    return 'يريد $agent حذف تذكير';
   }
 
   @override
@@ -5036,7 +5038,7 @@ class WordsAr extends Words {
 
   @override
   String deedReadContactsAsk(String agent) {
-    return '$agent يريد رؤية جهات اتصالك';
+    return 'يريد $agent رؤية جهات اتصالك';
   }
 
   @override
@@ -5047,7 +5049,7 @@ class WordsAr extends Words {
 
   @override
   String deedChangeContactsAsk(String agent) {
-    return '$agent يريد تغيير جهات اتصالك';
+    return 'يريد $agent تغيير جهات اتصالك';
   }
 
   @override
@@ -5058,7 +5060,7 @@ class WordsAr extends Words {
 
   @override
   String deedAddContactAsk(String agent) {
-    return '$agent يريد إضافة جهة اتصال';
+    return 'يريد $agent إضافة جهة اتصال';
   }
 
   @override
@@ -5069,7 +5071,7 @@ class WordsAr extends Words {
 
   @override
   String deedChangeContactAsk(String agent) {
-    return '$agent يريد تغيير جهة اتصال';
+    return 'يريد $agent تغيير جهة اتصال';
   }
 
   @override
@@ -5080,7 +5082,7 @@ class WordsAr extends Words {
 
   @override
   String deedLocateAsk(String agent) {
-    return '$agent يريد معرفة مكانك';
+    return 'يريد $agent معرفة مكانك';
   }
 
   @override
@@ -5091,7 +5093,7 @@ class WordsAr extends Words {
 
   @override
   String deedReadHealthAsk(String agent) {
-    return '$agent يريد رؤية بياناتك الصحية';
+    return 'يريد $agent رؤية بياناتك الصحية';
   }
 
   @override
@@ -5102,7 +5104,7 @@ class WordsAr extends Words {
 
   @override
   String deedLogHealthAsk(String agent) {
-    return '$agent يريد الإضافة إلى بياناتك الصحية';
+    return 'يريد $agent الإضافة إلى بياناتك الصحية';
   }
 
   @override
@@ -5113,7 +5115,7 @@ class WordsAr extends Words {
 
   @override
   String deedReadActivityAsk(String agent) {
-    return '$agent يريد رؤية نشاطك';
+    return 'يريد $agent رؤية نشاطك';
   }
 
   @override
@@ -5124,7 +5126,7 @@ class WordsAr extends Words {
 
   @override
   String deedUseCameraAsk(String agent) {
-    return '$agent يريد استخدام الكاميرا';
+    return 'يريد $agent استخدام الكاميرا';
   }
 
   @override
@@ -5135,7 +5137,7 @@ class WordsAr extends Words {
 
   @override
   String deedTakePhotoAsk(String agent) {
-    return '$agent يريد التقاط صورة بنفسه';
+    return 'يريد $agent التقاط صورة بنفسه';
   }
 
   @override
@@ -5146,7 +5148,7 @@ class WordsAr extends Words {
 
   @override
   String deedAskForPhotoAsk(String agent) {
-    return '$agent يريد منك التقاط صورة';
+    return 'يريد $agent منك أن تلتقط صورة';
   }
 
   @override
@@ -5157,7 +5159,7 @@ class WordsAr extends Words {
 
   @override
   String deedScanCodeAsk(String agent) {
-    return '$agent يريد منك مسح رمز';
+    return 'يريد $agent منك أن تمسح رمزًا';
   }
 
   @override
@@ -5168,7 +5170,7 @@ class WordsAr extends Words {
 
   @override
   String deedReadPhotosAsk(String agent) {
-    return '$agent يريد رؤية صورك';
+    return 'يريد $agent رؤية صورك';
   }
 
   @override
@@ -5179,7 +5181,7 @@ class WordsAr extends Words {
 
   @override
   String deedPickPhotosAsk(String agent) {
-    return '$agent يريد صورًا منك';
+    return 'يريد $agent صورًا منك';
   }
 
   @override
@@ -5190,7 +5192,7 @@ class WordsAr extends Words {
 
   @override
   String deedReadAlarmsAsk(String agent) {
-    return '$agent يريد رؤية منبهاتك';
+    return 'يريد $agent رؤية منبهاتك';
   }
 
   @override
@@ -5201,7 +5203,7 @@ class WordsAr extends Words {
 
   @override
   String deedChangeAlarmsAsk(String agent) {
-    return '$agent يريد تغيير منبهاتك';
+    return 'يريد $agent تغيير منبهاتك';
   }
 
   @override
@@ -5212,7 +5214,7 @@ class WordsAr extends Words {
 
   @override
   String deedSetAlarmAsk(String agent) {
-    return '$agent يريد ضبط منبه';
+    return 'يريد $agent ضبط منبه';
   }
 
   @override
@@ -5223,7 +5225,7 @@ class WordsAr extends Words {
 
   @override
   String deedStartTimerAsk(String agent) {
-    return '$agent يريد بدء مؤقت';
+    return 'يريد $agent بدء مؤقت';
   }
 
   @override
@@ -5234,7 +5236,7 @@ class WordsAr extends Words {
 
   @override
   String deedCancelAlarmAsk(String agent) {
-    return '$agent يريد إلغاء منبه';
+    return 'يريد $agent إلغاء منبه';
   }
 
   @override
@@ -5245,7 +5247,7 @@ class WordsAr extends Words {
 
   @override
   String deedReadNotificationsAsk(String agent) {
-    return '$agent يريد رؤية إشعاراتك';
+    return 'يريد $agent رؤية إشعاراتك';
   }
 
   @override
@@ -5256,7 +5258,7 @@ class WordsAr extends Words {
 
   @override
   String deedHandleNotificationAsk(String agent) {
-    return '$agent يريد التعامل مع إشعار';
+    return 'يريد $agent التعامل مع إشعار';
   }
 
   @override
@@ -5267,7 +5269,7 @@ class WordsAr extends Words {
 
   @override
   String deedOpenNotificationAsk(String agent) {
-    return '$agent يريد فتح إشعار';
+    return 'يريد $agent فتح إشعار';
   }
 
   @override
@@ -5278,7 +5280,7 @@ class WordsAr extends Words {
 
   @override
   String deedRemoveNotificationAsk(String agent) {
-    return '$agent يريد إزالة إشعار';
+    return 'يريد $agent إزالة إشعار';
   }
 
   @override
@@ -5289,7 +5291,7 @@ class WordsAr extends Words {
 
   @override
   String deedAnswerNotificationAsk(String agent) {
-    return '$agent يريد الرد على إشعار';
+    return 'يريد $agent الرد على إشعار';
   }
 
   @override
@@ -5300,7 +5302,7 @@ class WordsAr extends Words {
 
   @override
   String deedReadClipboardAsk(String agent) {
-    return '$agent يريد رؤية ما نسخته';
+    return 'يريد $agent رؤية ما نسخته';
   }
 
   @override
@@ -5311,7 +5313,7 @@ class WordsAr extends Words {
 
   @override
   String deedWriteClipboardAsk(String agent) {
-    return '$agent يريد نسخ شيء';
+    return 'يريد $agent نسخ شيء';
   }
 
   @override
@@ -5322,7 +5324,7 @@ class WordsAr extends Words {
 
   @override
   String deedControlMediaAsk(String agent) {
-    return '$agent يريد التحكم في تشغيل الوسائط';
+    return 'يريد $agent التحكم في تشغيل الوسائط';
   }
 
   @override
@@ -5333,7 +5335,7 @@ class WordsAr extends Words {
 
   @override
   String deedSpeakAloudAsk(String agent) {
-    return '$agent يريد قول شيء بصوت عالٍ';
+    return 'يريد $agent قول شيء بصوت عالٍ';
   }
 
   @override
@@ -5344,7 +5346,7 @@ class WordsAr extends Words {
 
   @override
   String deedGetAttentionAsk(String agent) {
-    return '$agent يريد استخدام المصباح أو الاهتزاز';
+    return 'يريد $agent استخدام المصباح أو الاهتزاز';
   }
 
   @override
@@ -5355,7 +5357,7 @@ class WordsAr extends Words {
 
   @override
   String deedCheckPhoneAsk(String agent) {
-    return '$agent يريد فحص هذا الهاتف';
+    return 'يريد $agent فحص هذا الهاتف';
   }
 
   @override
@@ -5366,7 +5368,7 @@ class WordsAr extends Words {
 
   @override
   String deedShowNoticeAsk(String agent) {
-    return '$agent يريد إظهار إشعار';
+    return 'يريد $agent إظهار إشعار';
   }
 
   @override
@@ -5377,7 +5379,7 @@ class WordsAr extends Words {
 
   @override
   String deedReadAppsAsk(String agent) {
-    return '$agent يريد معرفة تطبيقاتك';
+    return 'يريد $agent معرفة تطبيقاتك';
   }
 
   @override
@@ -5388,7 +5390,7 @@ class WordsAr extends Words {
 
   @override
   String deedOpenSomethingAsk(String agent) {
-    return '$agent يريد فتح شيء';
+    return 'يريد $agent فتح شيء';
   }
 
   @override
@@ -5399,7 +5401,7 @@ class WordsAr extends Words {
 
   @override
   String deedOpenPageAsk(String agent) {
-    return '$agent يريد فتح صفحة ويب';
+    return 'يريد $agent فتح صفحة ويب';
   }
 
   @override
@@ -5410,7 +5412,7 @@ class WordsAr extends Words {
 
   @override
   String deedOpenAppAsk(String agent) {
-    return '$agent يريد فتح تطبيق';
+    return 'يريد $agent فتح تطبيق';
   }
 
   @override
@@ -5421,7 +5423,7 @@ class WordsAr extends Words {
 
   @override
   String deedShareSomethingAsk(String agent) {
-    return '$agent يريد مشاركة شيء';
+    return 'يريد $agent مشاركة شيء';
   }
 
   @override
@@ -5432,7 +5434,7 @@ class WordsAr extends Words {
 
   @override
   String deedGetFilesAsk(String agent) {
-    return '$agent يريد ملفات منك';
+    return 'يريد $agent ملفات منك';
   }
 
   @override
@@ -5443,7 +5445,7 @@ class WordsAr extends Words {
 
   @override
   String deedReadDocumentAsk(String agent) {
-    return '$agent يريد قراءة مستند';
+    return 'يريد $agent قراءة مستند';
   }
 
   @override
@@ -5454,7 +5456,7 @@ class WordsAr extends Words {
 
   @override
   String deedUseScreenAsk(String agent) {
-    return '$agent يريد استخدام الشاشة';
+    return 'يريد $agent استخدام الشاشة';
   }
 
   @override
@@ -5465,7 +5467,7 @@ class WordsAr extends Words {
 
   @override
   String deedRunShortcutAsk(String agent) {
-    return '$agent يريد تشغيل اختصار';
+    return 'يريد $agent تشغيل اختصار';
   }
 
   @override
@@ -5476,7 +5478,7 @@ class WordsAr extends Words {
 
   @override
   String deedFindToolsAsk(String agent) {
-    return '$agent يريد البحث عن أداة';
+    return 'يريد $agent البحث عن أداة';
   }
 
   @override
@@ -5487,7 +5489,7 @@ class WordsAr extends Words {
 
   @override
   String deedUseDeviceAsk(String agent) {
-    return '$agent يريد استخدام جهاز';
+    return 'يريد $agent استخدام جهاز';
   }
 
   @override
@@ -5498,7 +5500,7 @@ class WordsAr extends Words {
 
   @override
   String deedBuyAsk(String agent) {
-    return '$agent يريد شراء شيء';
+    return 'يريد $agent شراء شيء';
   }
 
   @override
@@ -5509,7 +5511,7 @@ class WordsAr extends Words {
 
   @override
   String deedChangeSettingsAsk(String agent) {
-    return '$agent يريد تغيير الإعدادات';
+    return 'يريد $agent تغيير الإعدادات';
   }
 
   @override
@@ -5524,12 +5526,12 @@ class WordsAr extends Words {
 
   @override
   String deedToolAsk(String agent, String tool) {
-    return '$agent يريد استخدام «$tool»';
+    return 'يريد $agent استخدام «$tool»';
   }
 
   @override
   String deedOtherAsk(String agent) {
-    return '$agent يطلب إذنًا';
+    return 'يطلب $agent إذنك';
   }
 
   @override
@@ -5554,14 +5556,14 @@ class WordsAr extends Words {
   String get inboxNew => 'جديد';
 
   @override
-  String get inboxQuiet => 'لا شيء تفعله';
+  String get inboxQuiet => 'لا شيء عليك فعله';
 
   @override
   String get inboxQuietText =>
       'عندما يكون لدى أحد الوكلاء سؤال أو يحتاج إلى إذنك، ستجده هنا.';
 
   @override
-  String get inboxQuietShort => 'لا شيء تفعله الآن.';
+  String get inboxQuietShort => 'لا شيء عليك فعله الآن.';
 
   @override
   String inboxAgentOn(String agent, String machine) {
@@ -5591,7 +5593,7 @@ class WordsAr extends Words {
 
   @override
   String inboxSignedOut(String machine) {
-    return 'سجّل $machine خروجك';
+    return 'تم تسجيل خروجك من $machine';
   }
 
   @override
@@ -5604,7 +5606,7 @@ class WordsAr extends Words {
 
   @override
   String inboxChannel(String messenger) {
-    return '$messenger لا يعمل';
+    return 'لا يعمل $messenger';
   }
 
   @override
@@ -5622,7 +5624,7 @@ class WordsAr extends Words {
 
   @override
   String inboxLending(String machine) {
-    return 'لا يستطيع $machine استخدام هذا الهاتف بعد';
+    return 'بانتظار القبول على $machine';
   }
 
   @override
@@ -5634,7 +5636,7 @@ class WordsAr extends Words {
 
   @override
   String inboxHelper(String device) {
-    return 'يمكن لـ $device المساعدة الآن';
+    return 'يمكن لـ $device المساعدة';
   }
 
   @override
@@ -5652,7 +5654,7 @@ class WordsAr extends Words {
 
   @override
   String inboxSignIn(String browser) {
-    return '$browser يريد تسجيل الدخول';
+    return 'يريد $browser تسجيل الدخول';
   }
 
   @override
@@ -5660,7 +5662,7 @@ class WordsAr extends Words {
 
   @override
   String get inboxSignInWho =>
-      'لاستخدام الوكلاء على هذا الهاتف. لا تسمح إلا إذا كنت أنت من يسجّل الدخول، الآن.';
+      'لاستخدام الوكلاء على هذا الهاتف. لا تسمح بذلك إلا إذا كنت أنت من يسجّل الدخول في هذه اللحظة.';
 
   @override
   String get inboxSignInAsk => 'ما الرقم الذي تعرضه الشاشة الأخرى؟';
@@ -5675,11 +5677,11 @@ class WordsAr extends Words {
 
   @override
   String inboxSignInDone(String browser) {
-    return 'سجّل $browser الدخول';
+    return 'تم تسجيل الدخول من $browser';
   }
 
   @override
-  String get inboxSignInDoneUnknown => 'سجّل الجهاز الآخر الدخول';
+  String get inboxSignInDoneUnknown => 'تم تسجيل الدخول من الجهاز الآخر';
 
   @override
   String get inboxSignInWrong => 'كان ذلك رقمًا آخر';
@@ -5774,7 +5776,7 @@ class WordsAr extends Words {
   }
 
   @override
-  String get inboxAllow => 'سماح';
+  String get inboxAllow => 'السماح';
 
   @override
   String get inboxDontAllow => 'عدم السماح';
@@ -5794,7 +5796,7 @@ class WordsAr extends Words {
 
   @override
   String get inboxHelperWho =>
-      'يمكن لكل الوكلاء على هذا الهاتف استخدامه حتى تسحب ذلك ضمن «من يمكنه استخدام هذا الهاتف».';
+      'يمكن لكل الوكلاء على هذا الهاتف استخدامه إلى أن تسحب الإذن ضمن «من يمكنه استخدام هذا الهاتف».';
 
   @override
   String get inboxHelperCommands =>
@@ -5825,7 +5827,7 @@ class WordsAr extends Words {
 
   @override
   String inboxSender(String name) {
-    return '$name يريد مراسلة وكلائك';
+    return 'يريد $name مراسلة وكلائك';
   }
 
   @override
@@ -5898,7 +5900,7 @@ class WordsAr extends Words {
   String get lendDoChangeReminder => 'تغيير تذكير';
 
   @override
-  String get lendDoCompleteReminder => 'تعليم تذكير كمنجَز';
+  String get lendDoCompleteReminder => 'وضع علامة «مكتمل» على تذكير';
 
   @override
   String get lendDoSearchContacts => 'جهات الاتصال';
@@ -6000,17 +6002,17 @@ class WordsAr extends Words {
 
   @override
   String lendGoesTo(String machine) {
-    return 'تُرسل الإجابة إلى $machine ومزوّد الذكاء الاصطناعي الذي يستخدمه.';
+    return 'تُرسل الإجابة إلى $machine وإلى مزوّد الذكاء الاصطناعي الذي يستخدمه.';
   }
 
   @override
   String lendPrintsTo(String machine) {
-    return 'ما يطبعه يُرسل إلى $machine ومزوّد الذكاء الاصطناعي الذي يستخدمه.';
+    return 'يُرسل ناتج الأمر إلى $machine وإلى مزوّد الذكاء الاصطناعي الذي يستخدمه.';
   }
 
   @override
   String lendStaysHere(String machine) {
-    return 'هذا يغيّر شيئًا على هذا الهاتف. يعلم $machine ما إذا نجح.';
+    return 'هذا يغيّر شيئًا على هذا الهاتف، ويُبلَّغ $machine بما إذا نجح ذلك.';
   }
 
   @override
@@ -6057,7 +6059,7 @@ class WordsAr extends Words {
   String get lendingThisPhone => 'هذا الهاتف';
 
   @override
-  String get lendingOthers => 'مضيفون آخرون';
+  String get lendingOthers => 'أجهزة أخرى';
 
   @override
   String get lendingWho => 'وكلاء مَن';
@@ -6067,7 +6069,7 @@ class WordsAr extends Words {
 
   @override
   String get lendingOwnNote =>
-      'يسأل الوكيل قبل أن يقرأ شيئًا شخصيًا أو يرسله أو يحذفه، ما لم تختر غير ذلك. ويضيف الأحداث والتذكيرات وجهات الاتصال من تلقاء نفسه.';
+      'يسأل الوكيل قبل أن يقرأ شيئًا شخصيًا، وقبل أن يرسل أي شيء أو يحذفه، ما لم تختر غير ذلك. ويضيف الأحداث والتذكيرات وجهات الاتصال من تلقاء نفسه.';
 
   @override
   String get lendingAllowed => 'مسموح';
@@ -6113,10 +6115,10 @@ class WordsAr extends Words {
 
   @override
   String get lendingNobodyText =>
-      'اربط مضيف Hermes أو OpenClaw، وقرر هنا ما يمكن لوكلائه استخدامه على هذا الهاتف.';
+      'اربط جهازًا يشغّل Hermes أو OpenClaw، وقرر هنا ما يمكن لوكلائه استخدامه على هذا الهاتف.';
 
   @override
-  String get lendingAddMachine => 'ربط مضيف';
+  String get lendingAddMachine => 'ربط جهاز';
 
   @override
   String get lendingHistory => 'السجل';
@@ -6159,7 +6161,7 @@ class WordsAr extends Words {
 
   @override
   String lendingToEvery(String program) {
-    return 'لا يذكر $program أيّ وكلائه يسأل. ما تختاره هنا يسري عليهم جميعًا.';
+    return 'لا يذكر $program أي وكيل هو الذي يسأل. ما تختاره هنا يسري على كل وكلائه.';
   }
 
   @override
@@ -6167,11 +6169,11 @@ class WordsAr extends Words {
 
   @override
   String get lendingLacksHermes =>
-      'لا يمكن إعارة المزيد لـ Hermes، مثل الكاميرا أو الصور: ليست لديه أدوات لها.';
+      'لا يمكن إعارة أشياء أخرى لـ Hermes، مثل الكاميرا أو الصور، لأنه لا يملك أدوات لها.';
 
   @override
   String get lendingLacksOpenClaw =>
-      'لا يمكن إعارة الصحة والمنبهات لـ OpenClaw. وهو يحظر بعض الأشياء، مثل الكاميرا، إلى أن يُسمح بها على المضيف.';
+      'لا يمكن إعارة الصحة والمنبهات لـ OpenClaw. وهو يحظر بعض الأشياء، مثل الكاميرا، إلى أن يُسمح بها على ذلك الجهاز.';
 
   @override
   String lendingPluginMissing(String machine) {
@@ -6179,7 +6181,7 @@ class WordsAr extends Words {
   }
 
   @override
-  String get lendingToGone => 'لم يعد هذا المضيف مرتبطًا';
+  String get lendingToGone => 'لم يعد هذا الجهاز مرتبطًا';
 
   @override
   String lendingLookAndChange(String look, String change) {
@@ -6380,7 +6382,7 @@ class WordsAr extends Words {
 
   @override
   String get lendingHistoryEmptyText =>
-      'عندما يستخدم وكيل على مضيف آخر هذا الهاتف، يظهر ذلك هنا لمدة 90 يومًا.';
+      'عندما يستخدم وكيل على جهاز آخر هذا الهاتف، يظهر ذلك هنا لمدة 90 يومًا.';
 
   @override
   String get lendingHistoryEarlier => 'عرض الأقدم';
@@ -6406,12 +6408,12 @@ class WordsAr extends Words {
 
   @override
   String linkGone(String machine) {
-    return '$machine لا يرد. ستُرسل رسالتك عند عودته.';
+    return 'لا يرد $machine. ستُرسل رسالتك عند عودته.';
   }
 
   @override
   String linkGoneShort(String machine) {
-    return '$machine لا يرد.';
+    return 'لا يرد $machine.';
   }
 
   @override
@@ -6451,31 +6453,31 @@ class WordsAr extends Words {
   String get linkLookAgain => 'التحقق مجددًا';
 
   @override
-  String get linkPhoneStillFull => 'ما زالت لا توجد مساحة.';
+  String get linkPhoneStillFull => 'لا توجد مساحة بعد.';
 
   @override
   String get linkPhoneHasSpace => 'توجد مساحة من جديد. يمكن لوكلائك المتابعة.';
 
   @override
-  String get linkAllMachines => 'كل المضيفين';
+  String get linkAllMachines => 'كل الأجهزة';
 
   @override
-  String get linkAddMachine => 'ربط مضيف';
+  String get linkAddMachine => 'ربط جهاز';
 
   @override
-  String get linkManageMachines => 'إدارة المضيفين';
+  String get linkManageMachines => 'إدارة الأجهزة';
 
   @override
   String linkMachinesGone(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count مضيف غير متصل.',
-      many: '$count مضيفًا غير متصل.',
-      few: '$count مضيفين غير متصلين.',
-      two: 'مضيفان غير متصلين.',
-      one: 'مضيف واحد غير متصل.',
-      zero: 'كل المضيفين متصلون.',
+      other: '$count جهاز غير متصل.',
+      many: '$count جهازًا غير متصل.',
+      few: '$count أجهزة غير متصلة.',
+      two: 'جهازان غير متصلين.',
+      one: 'جهاز واحد غير متصل.',
+      zero: 'كل الأجهزة متصلة.',
     );
     return '$_temp0';
   }
@@ -6484,10 +6486,10 @@ class WordsAr extends Words {
   String get linkMachinesShow => 'عرض';
 
   @override
-  String get machinesTitle => 'المضيفون';
+  String get machinesTitle => 'الأجهزة';
 
   @override
-  String get machinesOthers => 'مضيفون آخرون';
+  String get machinesOthers => 'أجهزة أخرى';
 
   @override
   String get machinesNone => 'اربط الكمبيوتر';
@@ -6523,16 +6525,16 @@ class WordsAr extends Words {
   String get machinesNotAccepted => 'بانتظار القبول';
 
   @override
-  String get machinesPhoneOffline => 'هذا الهاتف غير متصل';
+  String get machinesPhoneOffline => 'هذا الهاتف غير متصل بالإنترنت';
 
   @override
   String get machinesTrouble => 'يتطلب الانتباه';
 
   @override
-  String get machinesRename => 'إعادة تسمية المضيف';
+  String get machinesRename => 'إعادة تسمية الجهاز';
 
   @override
-  String get machinesRenameWhy => 'يستخدم هذا التطبيق وحده الاسم.';
+  String get machinesRenameWhy => 'لا يُستخدم هذا الاسم إلا في هذا التطبيق.';
 
   @override
   String get machinesName => 'الاسم';
@@ -6541,7 +6543,7 @@ class WordsAr extends Words {
   String get machinesNameWhy => 'يمكنك تغييره لاحقًا أيضًا.';
 
   @override
-  String get machinesRemove => 'إزالة المضيف';
+  String get machinesRemove => 'إزالة الجهاز';
 
   @override
   String machinesRemoveAsk(String name) {
@@ -6559,11 +6561,10 @@ class WordsAr extends Words {
   }
 
   @override
-  String get machinesNotify => 'أشعِرني';
+  String get machinesNotify => 'تلقّي الإشعارات';
 
   @override
-  String get machinesNotifyWhy =>
-      'بشأن الإجابات والطلبات والروتينات في هذا المضيف.';
+  String get machinesNotifyWhy => 'عن ردود هذا الجهاز وطلباته وروتيناته.';
 
   @override
   String machinesWarningLending(String name) {
@@ -6571,7 +6572,7 @@ class WordsAr extends Words {
   }
 
   @override
-  String get machinesGone => 'لم يعد هذا المضيف هنا';
+  String get machinesGone => 'لم يعد هذا الجهاز هنا';
 
   @override
   String get machinesGoneWhy => 'أُزيل من هذا التطبيق.';
@@ -6584,7 +6585,7 @@ class WordsAr extends Words {
 
   @override
   String machinesCheckDoneWhy(String name) {
-    return '$name يرد وهذا الهاتف مسجَّل الدخول.';
+    return 'يرد $name، وقد تم تسجيل الدخول من هذا الهاتف.';
   }
 
   @override
@@ -6598,11 +6599,11 @@ class WordsAr extends Words {
 
   @override
   String machinesCheckProgram(String program) {
-    return '$program قيد التشغيل';
+    return 'يعمل $program هناك';
   }
 
   @override
-  String get machinesCheckSignIn => 'هذا الهاتف مسجَّل الدخول';
+  String get machinesCheckSignIn => 'تم تسجيل الدخول من هذا الهاتف';
 
   @override
   String get machinesCheckVersion => 'الإصداران متوافقان';
@@ -6615,12 +6616,12 @@ class WordsAr extends Words {
 
   @override
   String machinesDownText(String name) {
-    return '$name لا يرد. ما زال بإمكانك قراءة ما تم تحميله سابقًا.';
+    return 'لا يرد $name. ما زال بإمكانك قراءة ما تم تحميله سابقًا.';
   }
 
   @override
   String get machinesOfflineText =>
-      'لا يوجد على هذا الهاتف اتصال بالشبكة. لم يُفقد شيء: يتصل من تلقاء نفسه عند توفر الشبكة.';
+      'هذا الهاتف غير متصل بأي شبكة. لم يُفقد شيء، وسيتصل من تلقاء نفسه عند توفر شبكة.';
 
   @override
   String machinesSignedOutText(String name) {
@@ -6628,7 +6629,7 @@ class WordsAr extends Words {
   }
 
   @override
-  String get machinesWhere => 'أين مضيفك؟';
+  String get machinesWhere => 'أين يوجد جهازك؟';
 
   @override
   String get machinesWhereWhy =>
@@ -6653,7 +6654,7 @@ class WordsAr extends Words {
   String get machinesCamera => 'صورة الكاميرا';
 
   @override
-  String get machinesCameraOff => 'الكاميرا متوقفة لهذا التطبيق';
+  String get machinesCameraOff => 'لا يُسمح لهذا التطبيق باستخدام الكاميرا';
 
   @override
   String get machinesCameraOffWhy => 'اسمح بها في الإعدادات، أو اكتب العنوان.';
@@ -6669,7 +6670,7 @@ class WordsAr extends Words {
       'قد يكون تطبيق آخر يستخدمها. يمكنك كتابة العنوان أو لصق الرمز.';
 
   @override
-  String get machinesTypeInstead => 'الكتابة';
+  String get machinesTypeInstead => 'كتابة العنوان';
 
   @override
   String get machinesAt => 'العنوان';
@@ -6690,7 +6691,7 @@ class WordsAr extends Words {
 
   @override
   String machinesMoveProve(String name) {
-    return 'سجّل الدخول هناك مرة أخرى. تبقى محادثات $name، ولا يتغير شيء إذا رد مضيف آخر.';
+    return 'سجّل الدخول هناك مرة أخرى. تبقى محادثات $name، ولا يتغير شيء إذا رد جهاز آخر.';
   }
 
   @override
@@ -6711,7 +6712,7 @@ class WordsAr extends Words {
   }
 
   @override
-  String get machinesRunThere => 'اكتب هذا على المضيف';
+  String get machinesRunThere => 'اكتب هذا على الجهاز الآخر';
 
   @override
   String machinesCopyWhat(String what) {
@@ -6736,7 +6737,7 @@ class WordsAr extends Words {
 
   @override
   String get machinesBrowserWhy =>
-      'سجّل الدخول مرة واحدة في المتصفح، ويبقى هذا الهاتف مسجَّل الدخول.';
+      'سجّل الدخول مرة واحدة في المتصفح، وسيبقى تسجيل الدخول ساريًا على هذا الهاتف.';
 
   @override
   String get machinesOpenBrowser => 'فتح تسجيل الدخول';
@@ -6746,7 +6747,7 @@ class WordsAr extends Words {
 
   @override
   String machinesInBrowserWhy(String name) {
-    return 'يعرض $name صفحة تسجيل الدخول هناك. ستتابع هذه الصفحة من تلقاء نفسها.';
+    return 'يعرض $name صفحة تسجيل الدخول هناك. بعدها تتابع هذه الصفحة من تلقاء نفسها.';
   }
 
   @override
@@ -6758,11 +6759,11 @@ class WordsAr extends Words {
 
   @override
   String get machinesKeyWhyHermes =>
-      'أدخل مفتاح هذا المضيف. يسميه Hermes «session token».';
+      'أدخل مفتاح هذا الجهاز. يسميه Hermes «session token».';
 
   @override
   String get machinesKeyWhyOpenClaw =>
-      'أدخل توكن البوابة (gateway) أو كلمة مرورها، أو رمز إعداد (“setup code”).';
+      'أدخل توكن البوابة (gateway) أو كلمة مرورها، أو رمز إعداد (setup code).';
 
   @override
   String get machinesKeyGiven => 'يحتوي رمزك على كل ما يلزم.';
@@ -6774,11 +6775,11 @@ class WordsAr extends Words {
   String get machinesKeyKept => 'يُحفظ في التخزين الآمن لهذا الهاتف.';
 
   @override
-  String get machinesKeyRefused => 'لم يقبل المضيف هذا المفتاح.';
+  String get machinesKeyRefused => 'لم يقبل الجهاز هذا المفتاح.';
 
   @override
   String get machinesApprovalWhy =>
-      'تقبل هذا الهاتف على المضيف. لا حاجة إلى مفتاح.';
+      'تقبل هذا الهاتف من الجهاز الآخر. لا حاجة إلى مفتاح.';
 
   @override
   String get machinesAskForAccess => 'طلب الوصول';
@@ -6793,7 +6794,7 @@ class WordsAr extends Words {
 
   @override
   String get machinesAcceptWhy =>
-      'افتح طرفية هناك. ستتابع هذه الصفحة من تلقاء نفسها بمجرد أن تقبل.';
+      'افتح الطرفية (Terminal) هناك. ستتابع هذه الصفحة من تلقاء نفسها بمجرد أن تقبل.';
 
   @override
   String get machinesByBrowser => 'تسجيل الدخول بالمتصفح';
@@ -6802,7 +6803,7 @@ class WordsAr extends Words {
   String get machinesByKey => 'استخدام مفتاح';
 
   @override
-  String get machinesByApproval => 'القبول على المضيف';
+  String get machinesByApproval => 'القبول من الجهاز الآخر';
 
   @override
   String get machinesByAsking => 'الاتصال دون مفتاح';
@@ -6811,18 +6812,18 @@ class WordsAr extends Words {
   String get machinesEncrypted => 'مشفّر';
 
   @override
-  String get machinesEncryptedWhy => 'لا يمكن لأحد غيرك قراءة ما ترسله.';
+  String get machinesEncryptedWhy => 'لا يمكن لأي طرف آخر قراءة ما ترسله.';
 
   @override
   String get machinesNotEncrypted => 'غير مشفّر';
 
   @override
   String get machinesNotEncryptedWhy =>
-      'يمكن لآخرين على شبكة Wi-Fi نفسها قراءة ما ترسله. لا بأس في البيت أو عبر VPN، لا في المقهى.';
+      'يمكن لآخرين على شبكة Wi-Fi نفسها قراءة ما ترسله. لا بأس بذلك في البيت أو عبر VPN، ولكن ليس في مقهى.';
 
   @override
   String machinesJoined(String name) {
-    return '$name مرتبط';
+    return 'تم ربط $name';
   }
 
   @override
@@ -6845,7 +6846,7 @@ class WordsAr extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'و$count آخر',
+      other: 'و$count آخرون',
       many: 'و$count آخرون',
       few: 'و$count آخرون',
       two: 'واثنان آخران',
@@ -6856,13 +6857,13 @@ class WordsAr extends Words {
   }
 
   @override
-  String get machinesStartChat => 'بدء الدردشة';
+  String get machinesStartChat => 'بدء المحادثة';
 
   @override
   String get machinesSignedInAgain => 'تم تسجيل دخولك مجددًا';
 
   @override
-  String get machinesFindTitle => 'اعثر على مضيفك';
+  String get machinesFindTitle => 'العثور على عنوان جهازك';
 
   @override
   String get machinesFindWhich => 'البرنامج';
@@ -6890,7 +6891,7 @@ class WordsAr extends Words {
 
   @override
   String get machinesFindServe =>
-      'امنح الكمبيوتر عنوانًا آمنًا. يطبعه الأمر، وينتهي بـ ts.net.';
+      'امنح الكمبيوتر عنوانًا آمنًا. يُظهره الأمر، وينتهي بـ ts.net.';
 
   @override
   String get machinesFindAccount =>
@@ -6905,11 +6906,11 @@ class WordsAr extends Words {
 
   @override
   String get machinesFindAtHomeWhy =>
-      'بكلمة مرور خاصة بك. لا يكون الاتصال على شبكة Wi-Fi مشفّرًا، لذا استخدم شبكة تثق بها. يشفّره Tailscale.';
+      'بكلمة مرور خاصة بك. لا يكون الاتصال على شبكة Wi-Fi مشفّرًا، لذا استخدم شبكة تثق بها. أما Tailscale فيشفّره.';
 
   @override
   String get machinesFindLanOpen =>
-      'افتح Hermes على شبكتك. أدخل هنا العنوان الذي يطبعه، أو عنوان Tailscale للكمبيوتر.';
+      'افتح Hermes على شبكتك. أدخل هنا العنوان الذي يُظهره، أو عنوان Tailscale للكمبيوتر.';
 
   @override
   String get machinesFindCode => 'باستخدام رمز';
@@ -6919,11 +6920,12 @@ class WordsAr extends Words {
       'ينشئ OpenClaw رمزًا يحتوي على كل شيء. يعمل مرة واحدة، لمدة 10 دقائق.';
 
   @override
-  String get machinesFindQr => 'افتح طرفية على الكمبيوتر واكتب هذا.';
+  String get machinesFindQr =>
+      'افتح الطرفية (Terminal) على الكمبيوتر واكتب هذا.';
 
   @override
   String get machinesFindScan =>
-      'امسح الرمز الذي يعرضه، أو الصق رمز الإعداد (“setup code”) الذي يطبعه.';
+      'امسح الرمز الذي يعرضه، أو الصق رمز الإعداد (setup code) الذي يُظهره.';
 
   @override
   String get machinesFindClosed =>
@@ -6950,7 +6952,7 @@ class WordsAr extends Words {
   String get machinesFindPhoneScan => 'امسح الرمز الذي يعرضه، أو اكتب عنوانه.';
 
   @override
-  String get machinesMachine => 'المضيف';
+  String get machinesMachine => 'الجهاز';
 
   @override
   String get machinesFindPasswordSet =>
@@ -6982,8 +6984,8 @@ class WordsAr extends Words {
       count,
       locale: localeName,
       other: '$formatted توكن',
-      many: '$formatted توكنًا',
-      few: '$formatted توكنات',
+      many: '$formatted توكن',
+      few: '$formatted توكن',
       two: 'توكنان',
       one: 'توكن واحد',
       zero: '$formatted توكن',
@@ -7017,7 +7019,7 @@ class WordsAr extends Words {
 
   @override
   String noticeWaits(String agent) {
-    return '$agent بانتظارك';
+    return 'ينتظرك $agent';
   }
 
   @override
@@ -7119,7 +7121,7 @@ class WordsAr extends Words {
 
   @override
   String phoneMovingInWhy(String percent) {
-    return 'اكتمل $percent. أبقِ التطبيق مفتوحًا. يمكنك استخدام مضيفين آخرين في هذه الأثناء.';
+    return 'اكتمل $percent. أبقِ التطبيق مفتوحًا. يمكنك استخدام أجهزة أخرى في هذه الأثناء.';
   }
 
   @override
@@ -7131,11 +7133,11 @@ class WordsAr extends Words {
 
   @override
   String get phoneFullWhy =>
-      'لم تبقَ مساحة في هذا الهاتف. أفرِغ بعضها ثم حاول مرة أخرى. لم تُمسّ محادثاتك وملفاتك.';
+      'لم تبقَ مساحة في هذا الهاتف. أخلِ بعض المساحة ثم حاول مرة أخرى. لم تُمسّ محادثاتك وملفاتك.';
 
   @override
   String phoneFullWhyBy(String size) {
-    return 'المساحة في هذا الهاتف قليلة جدًا. أفرِغ $size ثم حاول مرة أخرى. لم تُمسّ محادثاتك وملفاتك.';
+    return 'المساحة في هذا الهاتف قليلة جدًا. أخلِ $size ثم حاول مرة أخرى. لم تُمسّ محادثاتك وملفاتك.';
   }
 
   @override
@@ -7180,11 +7182,11 @@ class WordsAr extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'الشبكة نفسها · $count لديهم الوصول',
-      many: 'الشبكة نفسها · $count لديهم الوصول',
-      few: 'الشبكة نفسها · $count لديهم الوصول',
-      two: 'الشبكة نفسها · اثنان لديهما الوصول',
-      one: 'الشبكة نفسها · واحد لديه الوصول',
+      other: 'الشبكة نفسها · $count لديهم إذن الوصول',
+      many: 'الشبكة نفسها · $count لديهم إذن الوصول',
+      few: 'الشبكة نفسها · $count لديهم إذن الوصول',
+      two: 'الشبكة نفسها · اثنان لديهما إذن الوصول',
+      one: 'الشبكة نفسها · واحد لديه إذن الوصول',
       zero: 'الشبكة نفسها · لا أحد بعد',
     );
     return '$_temp0';
@@ -7350,7 +7352,7 @@ class WordsAr extends Words {
 
   @override
   String phoneLastUsed(String time) {
-    return 'آخر وجود هنا: $time';
+    return 'آخر اتصال: $time';
   }
 
   @override
@@ -7533,7 +7535,7 @@ class WordsAr extends Words {
 
   @override
   String phoneGotIn(String name) {
-    return '$name متصل';
+    return 'تم اتصال $name';
   }
 
   @override
@@ -7583,7 +7585,7 @@ class WordsAr extends Words {
   String get phoneSetupCodeLabel => 'رمز الإعداد لتطبيق OpenClaw';
 
   @override
-  String get phoneSetupCode => 'رمز الإعداد (“setup code”)';
+  String get phoneSetupCode => 'رمز الإعداد (setup code)';
 
   @override
   String get phoneSetupCodeWhy =>
@@ -7624,7 +7626,7 @@ class WordsAr extends Words {
 
   @override
   String get phoneAgentHermes =>
-      'إذا كان يعمل على Hermes، فاكتب هذا على مضيفه.';
+      'إذا كان يعمل على Hermes، فاكتب هذا على جهازه.';
 
   @override
   String get phoneAgentOther =>
@@ -7650,7 +7652,7 @@ class WordsAr extends Words {
 
   @override
   String get phoneProgramMay =>
-      'قرر ما يمكنه فعله إلى جانب الدردشة واستخدام ملفات وكلائك.';
+      'قرر ما يمكنه فعله إلى جانب المحادثة واستخدام ملفات وكلائك.';
 
   @override
   String get phoneProgramMake => 'احصل على مفتاحه.';
@@ -7687,7 +7689,7 @@ class WordsAr extends Words {
 
   @override
   String get phoneMayChangeWarning =>
-      'كل من يستخدم هذا التطبيق يمكنه تغيير كل ما يمكنك تغييره على هذا الهاتف، المفاتيح والنماذج أيضًا.';
+      'كل من يستخدم هذا التطبيق يمكنه تغيير كل ما يمكنك تغييره على هذا الهاتف، بما في ذلك المفاتيح والنماذج.';
 
   @override
   String get phoneAgentMay => 'مراسلة وكلائك';
@@ -7710,7 +7712,7 @@ class WordsAr extends Words {
   String get phoneAccess => 'الوصول';
 
   @override
-  String get phoneGone => 'لم يعد لديه وصول';
+  String get phoneGone => 'لم يعد لديه إذن الوصول';
 
   @override
   String get phoneGoneWhy => 'أُنهي الوصول.';
@@ -7733,7 +7735,7 @@ class WordsAr extends Words {
   }
 
   @override
-  String get phoneKindLogin => 'سجّل الدخول بالمتصفح';
+  String get phoneKindLogin => 'تم تسجيل الدخول بالمتصفح';
 
   @override
   String get phoneKindKey => 'يستخدم مفتاحًا';
@@ -7760,7 +7762,7 @@ class WordsAr extends Words {
   String get phoneFactSince => 'مسموح منذ';
 
   @override
-  String get phoneFactLast => 'آخر وجود هنا';
+  String get phoneFactLast => 'آخر اتصال';
 
   @override
   String get phoneLinux => 'Linux';
@@ -7772,7 +7774,7 @@ class WordsAr extends Words {
   String get phoneBattery => 'استخدام البطارية';
 
   @override
-  String get phoneBatteryFree => 'غير مقيّد';
+  String get phoneBatteryFree => 'غير محدّد بقيود';
 
   @override
   String get phoneBatteryRestricted => 'قد يؤخر Android الرسائل والروتينات';
@@ -7797,7 +7799,7 @@ class WordsAr extends Words {
 
   @override
   String get phoneBackgroundHow =>
-      'افتح إعدادات التطبيق، واختر «البطارية»، ثم «غير مقيّد». تسميه بعض الهواتف باسم مختلف.';
+      'افتح إعدادات التطبيق، واختر «البطارية»، ثم «الاستخدام غير المحدّد بقيود». قد تختلف التسمية في بعض الهواتف.';
 
   @override
   String get phoneSaving => 'الوكلاء يوفّرون البطارية';
@@ -7829,11 +7831,11 @@ class WordsAr extends Words {
 
   @override
   String get phonePausedMeansEmpty =>
-      'تبدأ الروتينات من تلقاء نفسها عندما يكون الهاتف قيد الشحن. ما زال الوكلاء يردون عليك.';
+      'تبدأ الروتينات من تلقاء نفسها عندما يكون الهاتف قيد الشحن. ويظل الوكلاء يردون عليك.';
 
   @override
   String get phonePausedMeansHot =>
-      'تبدأ الروتينات من تلقاء نفسها عندما يبرد الهاتف. ما زال الوكلاء يردون عليك.';
+      'تبدأ الروتينات من تلقاء نفسها عندما يبرد الهاتف. ويظل الوكلاء يردون عليك.';
 
   @override
   String get phoneLinuxTitle => 'دع وكلاءك يشغّلون البرامج';
@@ -7852,7 +7854,7 @@ class WordsAr extends Words {
   String get phoneLinuxForFiles => 'تحويل الملفات وفرزها';
 
   @override
-  String get phoneLinuxForTools => 'تثبيت الأدوات التي تحتاجها المهمة';
+  String get phoneLinuxForTools => 'تثبيت الأدوات التي تحتاج إليها المهمة';
 
   @override
   String get phoneLinuxSafe =>
@@ -7905,14 +7907,14 @@ class WordsAr extends Words {
 
   @override
   String get phoneLinuxNotHereWhy =>
-      'لا يسمح iOS للتطبيقات بتشغيل برامج أخرى. اربط كمبيوتر يشغّل Hermes أو OpenClaw: لدى الوكلاء هناك كل ما يحتاجونه.';
+      'لا يسمح iOS للتطبيقات بتشغيل برامج أخرى. اربط كمبيوتر يشغّل Hermes أو OpenClaw: لدى الوكلاء هناك كل ما يحتاجون إليه.';
 
   @override
   String get phoneLinuxCannot => 'غير متوفر على هذا الهاتف';
 
   @override
   String get phoneLinuxCannotWhy =>
-      'لا يستطيع هذا الهاتف تشغيله. اربط كمبيوتر يشغّل Hermes أو OpenClaw: لدى الوكلاء هناك كل ما يحتاجونه.';
+      'لا يستطيع هذا الهاتف تشغيله. اربط كمبيوتر يشغّل Hermes أو OpenClaw: لدى الوكلاء هناك كل ما يحتاجون إليه.';
 
   @override
   String get pickModel => 'النموذج';
@@ -7943,13 +7945,13 @@ class WordsAr extends Words {
   String get pickModelNoImages => 'لا يرى الصور';
 
   @override
-  String get pickEffort => 'الاستدلال';
+  String get pickEffort => 'التفكير';
 
   @override
   String get pickEffortNone => 'متوقف';
 
   @override
-  String get pickEffortMinimal => 'أدنى';
+  String get pickEffortMinimal => 'منخفض جدًا';
 
   @override
   String get pickEffortLow => 'منخفض';
@@ -7964,7 +7966,7 @@ class WordsAr extends Words {
   String get pickEffortXhigh => 'مرتفع جدًا';
 
   @override
-  String get pickEffortMax => 'الأقصى';
+  String get pickEffortMax => 'الحد الأقصى';
 
   @override
   String get pickAgent => 'من ينبغي أن يرد؟';
@@ -8109,7 +8111,7 @@ class WordsAr extends Words {
 
   @override
   String get routinesExampleReviewPrompt =>
-      'راجِع أسبوعي: ما أنجزته، وما لا يزال مفتوحًا، وما يأتي بعد ذلك.';
+      'راجِع أسبوعي: ما أنجزته، وما لم يكتمل بعد، وما يأتي بعد ذلك.';
 
   @override
   String get routinesExamplePlants => 'سقي النباتات';
@@ -8123,11 +8125,11 @@ class WordsAr extends Words {
   }
 
   @override
-  String get routinesShowAll => 'عرض كل المضيفين';
+  String get routinesShowAll => 'عرض كل الأجهزة';
 
   @override
   String routinesStale(String machine) {
-    return '$machine لا يرد. هذا آخر ما ذكره.';
+    return 'لا يرد $machine. هذا آخر ما ذكره.';
   }
 
   @override
@@ -8185,7 +8187,7 @@ class WordsAr extends Words {
   String get routinesGoneTitle => 'لم يعد هذا الروتين موجودًا';
 
   @override
-  String get routinesGoneText => 'حُذف، هنا أو على المضيف.';
+  String get routinesGoneText => 'حُذف، هنا أو على الجهاز الآخر.';
 
   @override
   String routinesLimited(String machine) {
@@ -8220,12 +8222,12 @@ class WordsAr extends Words {
 
   @override
   String routinesClockSkipped(String time) {
-    return 'تقفز الساعات فوق $time في ذلك اليوم.';
+    return 'لا وجود للوقت $time في ذلك اليوم بسبب تغيير التوقيت.';
   }
 
   @override
   String routinesClockRepeated(String time) {
-    return 'يتكرر $time مرتين في ذلك اليوم. يعمل الروتين في المرة الأولى.';
+    return 'يأتي الوقت $time مرتين في ذلك اليوم بسبب تغيير التوقيت. يعمل الروتين في المرة الأولى.';
   }
 
   @override
@@ -8245,17 +8247,17 @@ class WordsAr extends Words {
 
   @override
   String routinesWorkdays(String times) {
-    return 'أيام العمل، $times';
+    return 'من الاثنين إلى الجمعة، $times';
   }
 
   @override
   String routinesWeekends(String times) {
-    return 'عطلة نهاية الأسبوع، $times';
+    return 'السبت والأحد، $times';
   }
 
   @override
   String routinesEveryWeekday(String day, String times) {
-    return 'كل يوم $day، $times';
+    return 'يوم $day من كل أسبوع، $times';
   }
 
   @override
@@ -8368,10 +8370,10 @@ class WordsAr extends Words {
   }
 
   @override
-  String get routinesOnWorkdays => 'في أيام العمل';
+  String get routinesOnWorkdays => 'من الاثنين إلى الجمعة';
 
   @override
-  String get routinesOnWeekends => 'في عطلة نهاية الأسبوع';
+  String get routinesOnWeekends => 'يومي السبت والأحد';
 
   @override
   String routinesOnNamedDays(String days) {
@@ -8572,7 +8574,7 @@ class WordsAr extends Words {
 
   @override
   String routinesElsewhereText(String machine) {
-    return 'اكتبه بالاسم الذي له على $machine، مثل telegram:123456.';
+    return 'اكتب الوجهة بالاسم الذي لها على $machine، مثل telegram:123456.';
   }
 
   @override
@@ -8718,7 +8720,7 @@ class WordsAr extends Words {
 
   @override
   String get routinesLateIos =>
-      'يقرر iOS وقت تشغيل الروتين أثناء إغلاق FlutterClaw. قد يتأخر ساعات، أو لا يعمل أبدًا.';
+      'عندما يكون FlutterClaw مغلقًا، يقرر iOS متى يعمل الروتين. قد يتأخر ذلك ساعات، أو لا يعمل أبدًا.';
 
   @override
   String get routinesLateAndroid =>
@@ -8726,7 +8728,7 @@ class WordsAr extends Words {
 
   @override
   String get routinesLateElsewhere =>
-      'إذا كان شيء يجب أن يتم في موعده، فكلّف به وكيلًا على مضيف مشغّل دائمًا.';
+      'إذا كان لا بد من إنجاز شيء في موعده، فكلّف به وكيلًا على جهاز يبقى مشغّلًا دائمًا.';
 
   @override
   String get routinesWaitBattery => 'ينتظر البطارية';
@@ -8793,7 +8795,7 @@ class WordsAr extends Words {
       'بعد قراءته صفحات ويب أو رسائل من الآخرين، لا يرسل أي شيء في ذلك التشغيل، حتى لو كان ذلك مفعّلًا هنا.';
 
   @override
-  String get routinesMayWasRefused => 'رُفض في تشغيل حديث';
+  String get routinesMayWasRefused => 'رُفض مؤخرًا أثناء التشغيل';
 
   @override
   String get routinesMayMore => 'المزيد مما يمكن السماح به';
@@ -8859,7 +8861,7 @@ class WordsAr extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return 'لم يفتح التشغيل الأخير عناوين من $what، لأن الوكيل كوّنها بنفسه. إذا كان الروتين يحتاجها، فاكتبها ضمن «ماذا ينبغي أن يفعل؟».';
+    return 'لم يفتح التشغيل الأخير عناوين من $what، لأن الوكيل كوّنها بنفسه. إذا كان الروتين يحتاج إليها، فاكتبها ضمن «ماذا ينبغي أن يفعل؟».';
   }
 
   @override
@@ -8918,7 +8920,7 @@ class WordsAr extends Words {
 
   @override
   String get routinesFailAfter =>
-      'أجاب الوكيل، انظر أدناه. حدث الخطأ بعد ذلك، مثلًا عند إرسال النتيجة.';
+      'أجاب الوكيل، وإجابته أدناه. أما الخطأ فحدث بعد ذلك، مثلًا عند إرسال النتيجة.';
 
   @override
   String get routinesOpenAccounts => 'فتح الحسابات';
@@ -9048,7 +9050,7 @@ class WordsAr extends Words {
 
   @override
   String get searchInviteText =>
-      'ابحث في محادثات كل مضيفيك ووكلائك والروتينات والإعدادات.';
+      'ابحث في المحادثات على كل أجهزتك، وفي الوكلاء والروتينات والإعدادات.';
 
   @override
   String get searchArchived => 'المحادثات المؤرشفة';
@@ -9133,7 +9135,7 @@ class WordsAr extends Words {
 
   @override
   String get searchWordsMachines =>
-      'خادم, سيرفر, كمبيوتر, حاسوب, Hermes, OpenClaw, gateway, البوابة, اتصال, ربط, عنوان, إقران, رمز QR';
+      'جهاز, أجهزة, خادم, سيرفر, كمبيوتر, حاسوب, Hermes, OpenClaw, gateway, البوابة, اتصال, ربط, عنوان, إقران, رمز QR';
 
   @override
   String get searchWordsPhone =>
@@ -9193,7 +9195,7 @@ class WordsAr extends Words {
 
   @override
   String get searchWordsAdvanced =>
-      'خبير, مطوّر, إعدادات متقدمة, تكوين, JSON, الاستدلال, تلخيص, ضغط السياق, السياق';
+      'خبير, مطوّر, إعدادات متقدمة, تكوين, JSON, التفكير, الاستدلال, تلخيص, ضغط السياق, السياق';
 
   @override
   String get searchWordsLog => 'السجلات, الأخطاء, تصحيح الأخطاء, التشخيص';
@@ -9429,7 +9431,7 @@ class WordsAr extends Words {
   String get servicesSearchOwnText => 'SearXNG على كمبيوتر خاص بك';
 
   @override
-  String get servicesSearchStored => 'المُعدّ';
+  String get servicesSearchStored => 'ما تم إعداده';
 
   @override
   String servicesSearchKeyOf(String company) {
@@ -9489,7 +9491,7 @@ class WordsAr extends Words {
 
   @override
   String servicesSearchNow(String service) {
-    return '$service يبحث الآن';
+    return 'خدمة البحث الحالية: $service';
   }
 
   @override
@@ -9587,19 +9589,19 @@ class WordsAr extends Words {
   String get settingsUsage => 'الاستهلاك';
 
   @override
-  String get settingsMachines => 'المضيفون';
+  String get settingsMachines => 'الأجهزة';
 
   @override
   String settingsMachinesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count مضيف',
-      many: '$count مضيفًا',
-      few: '$count مضيفين',
-      two: 'مضيفان',
-      one: 'مضيف واحد',
-      zero: '$count مضيف',
+      other: '$count جهاز',
+      many: '$count جهازًا',
+      few: '$count أجهزة',
+      two: 'جهازان',
+      one: 'جهاز واحد',
+      zero: '$count جهاز',
     );
     return '$_temp0';
   }
@@ -9615,12 +9617,12 @@ class WordsAr extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count مضيف آخر',
-      many: '$count مضيفًا آخر',
-      few: '$count مضيفين آخرين',
-      two: 'مضيفان آخران',
-      one: 'مضيف آخر واحد',
-      zero: 'لا مضيفين آخرين',
+      other: '$count جهاز آخر',
+      many: '$count جهازًا آخر',
+      few: '$count أجهزة أخرى',
+      two: 'جهازان آخران',
+      one: 'جهاز آخر واحد',
+      zero: 'لا أجهزة أخرى',
     );
     return '$_temp0';
   }
@@ -9682,7 +9684,7 @@ class WordsAr extends Words {
 
   @override
   String settingsAccountProblemTitle(String name) {
-    return '$name يتطلب الانتباه';
+    return 'يتطلب $name الانتباه';
   }
 
   @override
@@ -9706,7 +9708,7 @@ class WordsAr extends Words {
 
   @override
   String settingsBlockedTitle(String machine) {
-    return '$machine يتطلب الانتباه';
+    return 'يتطلب $machine الانتباه';
   }
 
   @override
@@ -9775,14 +9777,14 @@ class WordsAr extends Words {
   String get settingsNotifyProblems => 'المشكلات';
 
   @override
-  String get settingsNotifyProblemsText => 'انتهى تسجيل دخول أو فشل روتين';
+  String get settingsNotifyProblemsText =>
+      'انتهت صلاحية تسجيل دخول أو فشل روتين';
 
   @override
-  String get settingsNotifyStatus => 'What agents do now';
+  String get settingsNotifyStatus => 'ما يفعله الوكلاء الآن';
 
   @override
-  String get settingsNotifyStatusText =>
-      'The progress of their work, and that they can be reached';
+  String get settingsNotifyStatusText => 'تقدّم عملهم، وإمكانية الوصول إليهم';
 
   @override
   String get settingsNotifyContent => 'ما تعرضه';
@@ -9832,7 +9834,7 @@ class WordsAr extends Words {
   String get settingsVoiceLanguage => 'اللغة التي تتحدثها';
 
   @override
-  String get settingsVoiceSameAsPhone => 'نفس لغة الهاتف';
+  String get settingsVoiceSameAsPhone => 'لغة الهاتف نفسها';
 
   @override
   String get settingsVoiceCannot => 'لا يستطيع هذا الهاتف القراءة بصوت عالٍ.';
@@ -9858,19 +9860,19 @@ class WordsAr extends Words {
 
   @override
   String get settingsLookThoughtsNote =>
-      'ما يدرسه النموذج قبل أن يجيب. يظهر في سطر فوق الإجابة يمكنك فتحه.';
+      'ما يفكر فيه النموذج قبل أن يجيب. يظهر في سطر فوق الإجابة يمكنك فتحه.';
 
   @override
-  String get settingsLookHapticsApple => 'اللمس الاهتزازي';
+  String get settingsLookHapticsApple => 'الحس اللمسي';
 
   @override
   String get settingsLookHapticsAndroid => 'الاهتزاز عند اللمس';
 
   @override
-  String get settingsLookReturnApple => 'زر الإدخال يرسل';
+  String get settingsLookReturnApple => 'الإرسال بزر الإدخال';
 
   @override
-  String get settingsLookReturnAndroid => 'زر Enter يرسل';
+  String get settingsLookReturnAndroid => 'الإرسال بزر Enter';
 
   @override
   String get settingsLookLanguage => 'اللغة';
@@ -9913,11 +9915,11 @@ class WordsAr extends Words {
       'يتحول الكلام إلى نص في خدمة الكلام بهاتفك، وغالبًا خدمة Google. وقد تستخدم خوادمها.';
 
   @override
-  String get settingsPrivacyMachines => 'مضيفوك';
+  String get settingsPrivacyMachines => 'أجهزتك';
 
   @override
   String get settingsPrivacyMachinesText =>
-      'تبقى محادثات المضيف الآخر هناك. لا يستخدم وكلاؤه هذا الهاتف إلا إذا سمحتَ بذلك.';
+      'تبقى محادثات الجهاز الآخر هناك. لا يستخدم وكلاؤه هذا الهاتف إلا إذا سمحتَ بذلك.';
 
   @override
   String get settingsPrivacyNoTracking =>
@@ -9956,7 +9958,7 @@ class WordsAr extends Words {
 
   @override
   String get settingsLockNote =>
-      'عندئذٍ لا يُفتح FlutterClaw إلا لك. يستمر وكلاؤك في العمل. للسماح بشيء أو الرد من إشعار، تفتح التطبيق أولًا.';
+      'عندئذٍ لا يُفتح FlutterClaw إلا لك، ويستمر وكلاؤك في العمل. للسماح بشيء أو الرد عليه من إشعار، عليك فتح التطبيق أولًا.';
 
   @override
   String get settingsLockNone =>
@@ -9991,14 +9993,14 @@ class WordsAr extends Words {
 
   @override
   String get settingsPrivacyEraseNote =>
-      'يزيل كل الوكلاء والمحادثات والملفات والمفاتيح والإعدادات من هذا الهاتف. يحتفظ مضيفوك الآخرون بما لديهم.';
+      'يزيل كل الوكلاء والمحادثات والملفات والمفاتيح والإعدادات من هذا الهاتف. تحتفظ أجهزتك الأخرى بما لديها.';
 
   @override
   String get settingsPrivacyEraseTitle => 'حذف كل شيء على هذا الهاتف؟';
 
   @override
   String get settingsPrivacyEraseText =>
-      'كل الوكلاء والمحادثات والذاكرة والملفات والمفاتيح والإعدادات. يسجّل التطبيق خروجه أيضًا من مضيفيك الآخرين، الذين يحتفظون بكل شيء.';
+      'كل الوكلاء والمحادثات والذاكرة والملفات والمفاتيح والإعدادات. ويسجّل التطبيق خروجه أيضًا من أجهزتك الأخرى، التي تحتفظ بكل شيء.';
 
   @override
   String get settingsPrivacyEraseContinue => 'متابعة';
@@ -10055,7 +10057,7 @@ class WordsAr extends Words {
 
   @override
   String settingsStorageDeletedOn(String kind, String date, String gone) {
-    return '$kind · حُذف في $date، ويُحفظ حتى $gone';
+    return '$kind · تاريخ الحذف: $date، والحفظ حتى $gone';
   }
 
   @override
@@ -10138,7 +10140,7 @@ class WordsAr extends Words {
       'تعذّرت قراءة الملف الذي يحتوي على محادثاتك وروتيناتك، فبدأ وكلاؤك بملف فارغ. إذا كانت لديك نسخة احتياطية فاستعدها. وإلا فقد يستخرج شخص يعرف قواعد البيانات المحادثات من هذا الملف. احذفه عندما لا تعود بحاجة إليه.';
 
   @override
-  String get settingsStorageDamagedFile => 'الملف الذي نُحِّي جانبًا';
+  String get settingsStorageDamagedFile => 'الملف الذي وُضع جانبًا';
 
   @override
   String get settingsStorageDamagedShareTitle => 'مشاركة الملف التالف؟';
@@ -10171,7 +10173,7 @@ class WordsAr extends Words {
 
   @override
   String get settingsStoragePasswordNote =>
-      'بدون كلمة مرور، يمكن لكل من يحصل على الملف قراءة محادثاتك، ولا يحتوي على مفاتيحك. ومعها يُشفَّر كل ما فيه، ولا يمكن لأحد فتحه دونها. اختر كلمة طويلة.';
+      'بدون كلمة مرور، يمكن لكل من يحصل على الملف قراءة محادثاتك، ولا يحتوي الملف على مفاتيحك. أما مع كلمة مرور فيُشفَّر كل ما فيه، ولا يمكن لأحد فتحه بدونها. اختر كلمة مرور طويلة.';
 
   @override
   String get settingsStorageCreate => 'إنشاء نسخة احتياطية';
@@ -10210,7 +10212,7 @@ class WordsAr extends Words {
 
   @override
   String get settingsStorageOnlyYours =>
-      'Restore only a backup you made yourself. It also decides who can write to your agents, and what they do without asking.';
+      'لا تستعد إلا نسخة احتياطية أنشأتها بنفسك. فهي تحدد أيضًا من يمكنه مراسلة وكلائك، وما يفعلونه دون سؤال.';
 
   @override
   String get settingsStorageReplace => 'استبدال كل شيء';
@@ -10245,7 +10247,17 @@ class WordsAr extends Words {
 
   @override
   String settingsUsageTokens(String tokens, int days) {
-    return '$tokens خلال $days يومًا';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$tokens خلال $days يوم',
+      many: '$tokens خلال $days يومًا',
+      few: '$tokens خلال $days أيام',
+      two: '$tokens خلال يومين',
+      one: '$tokens خلال يوم واحد',
+      zero: '$tokens خلال $days يوم',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -10272,7 +10284,17 @@ class WordsAr extends Words {
 
   @override
   String settingsUsageLately(String cost, int days) {
-    return '$cost خلال $days يومًا';
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$cost خلال $days يوم',
+      many: '$cost خلال $days يومًا',
+      few: '$cost خلال $days أيام',
+      two: '$cost خلال يومين',
+      one: '$cost خلال يوم واحد',
+      zero: '$cost خلال $days يوم',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -10320,11 +10342,11 @@ class WordsAr extends Words {
 
   @override
   String get settingsHelpNoticeAndroid =>
-      'يجب السماح بالإشعارات للتطبيق، ولكل نوع مفتاح خاص في إعدادات هاتفك. قد يؤخرها توفير البطارية. الوكلاء الذين يردون على الرسائل يحتاجون إلى أن يبقى التطبيق متاحًا.';
+      'يجب السماح بالإشعارات للتطبيق، ولكل نوع مفتاح خاص في إعدادات هاتفك. قد يؤخرها توفير شحن البطارية. ولكي يرد الوكلاء على الرسائل، يجب أن يبقى التطبيق متاحًا.';
 
   @override
   String get settingsHelpNoticeApple =>
-      'يجب السماح بالإشعارات للتطبيق. لا يسمح iPhone ببقاء التطبيقات متصلة في الخلفية، لذا يرد الوكلاء على هذا الهاتف أثناء فتح التطبيق. للوكلاء الذين يعملون طوال الوقت، اربط كمبيوتر.';
+      'يجب السماح بالإشعارات للتطبيق. لا يسمح iPhone ببقاء التطبيقات متصلة في الخلفية، لذا يرد الوكلاء على هذا الهاتف ما دام التطبيق مفتوحًا. إذا أردت وكلاء يعملون طوال الوقت، فاربط كمبيوتر.';
 
   @override
   String get settingsHelpNoticeDo => 'فحص الإشعارات';
@@ -10334,7 +10356,7 @@ class WordsAr extends Words {
 
   @override
   String get settingsHelpSeeA =>
-      'ما تسمح به فقط. يسأل الوكلاء على هذا الهاتف قبل قراءة تقويمك أو جهات اتصالك، ويطلب النظام إذنه أيضًا. أما وكلاء المضيفين الآخرين فلا يحصلون على شيء حتى تعيرهم هذا الهاتف.';
+      'ما تسمح به فقط. يسأل الوكلاء على هذا الهاتف قبل قراءة تقويمك أو جهات اتصالك، ويطلب النظام إذنه أيضًا. أما وكلاء الأجهزة الأخرى فلا يحصلون على شيء حتى تعيرهم هذا الهاتف.';
 
   @override
   String get settingsHelpSeeDo => 'عرض ما يمكن للوكلاء استخدامه';
@@ -10555,14 +10577,14 @@ class WordsAr extends Words {
       'ما يُرسل في الشبكة المحلية غير مشفّر. على التطبيقات وأجهزة الكمبيوتر تسجيل الدخول دائمًا. يحمي VPN مثل Tailscale الاتصال.';
 
   @override
-  String get settingsAdvancedLanConfirm => 'سماح';
+  String get settingsAdvancedLanConfirm => 'السماح';
 
   @override
   String get settingsAdvancedNoAskTitle => 'عدم السؤال أبدًا؟';
 
   @override
   String get settingsAdvancedNoAskText =>
-      'سينفّذ الوكلاء حينها الأوامر ويرسلون الرسائل ويحذفون الأشياء دون سؤالك. ولشراء شيء ما زالوا يحتاجون إلى إذنك.';
+      'سينفّذ الوكلاء حينها الأوامر ويرسلون الرسائل ويحذفون الأشياء دون سؤالك. وسيظلون بحاجة إلى إذنك لشراء أي شيء.';
 
   @override
   String get settingsAdvancedNoAskConfirm => 'عدم السؤال أبدًا';
@@ -10625,14 +10647,14 @@ class WordsAr extends Words {
 
   @override
   String get settingsSetReachText =>
-      'من تطبيقات المراسلة ومن أجهزتك الأخرى، بينما التطبيق ليس على الشاشة.';
+      'من تطبيقات المراسلة ومن أجهزتك الأخرى، عندما لا يكون التطبيق ظاهرًا على الشاشة.';
 
   @override
   String get settingsSetReachAuto =>
       'طوال الوقت إذا كنت تستخدم تطبيق مراسلة أو تسمح بالوصول من شبكتك';
 
   @override
-  String get settingsSetReachOpen => 'أثناء فتح التطبيق';
+  String get settingsSetReachOpen => 'ما دام التطبيق مفتوحًا';
 
   @override
   String get settingsSetReachCharging => 'أثناء شحن الهاتف';
@@ -10736,7 +10758,7 @@ class WordsAr extends Words {
 
   @override
   String talkUnreachable(String machine) {
-    return '$machine لا يرد';
+    return 'لا يرد $machine';
   }
 
   @override
@@ -10875,7 +10897,7 @@ class WordsAr extends Words {
   String get toolsetCamera => 'الكاميرا';
 
   @override
-  String get toolsetCameraMore => 'التقاط الصور أثناء فتح التطبيق';
+  String get toolsetCameraMore => 'التقاط الصور ما دام التطبيق مفتوحًا';
 
   @override
   String get toolsetPhone => 'هذا الهاتف';
@@ -10900,93 +10922,93 @@ class WordsAr extends Words {
   String get toolsetServiceMore => 'خدمة ربطتَها';
 
   @override
-  String get toolsetDoReadFiles => 'Read files';
+  String get toolsetDoReadFiles => 'قراءة الملفات';
 
   @override
-  String get toolsetDoWriteFiles => 'Write files';
+  String get toolsetDoWriteFiles => 'كتابة الملفات';
 
   @override
-  String get toolsetDoChangeFiles => 'Change files';
+  String get toolsetDoChangeFiles => 'تغيير الملفات';
 
   @override
-  String get toolsetDoFindFiles => 'Search files';
+  String get toolsetDoFindFiles => 'البحث في الملفات';
 
   @override
-  String get toolsetDoWatchCommands => 'Check running commands';
+  String get toolsetDoWatchCommands => 'متابعة الأوامر قيد التنفيذ';
 
   @override
-  String get toolsetDoRunCode => 'Run code';
+  String get toolsetDoRunCode => 'تشغيل الشيفرة';
 
   @override
-  String get toolsetDoSearchWeb => 'Search the web';
+  String get toolsetDoSearchWeb => 'البحث في الويب';
 
   @override
-  String get toolsetDoReadPages => 'Read web pages';
+  String get toolsetDoReadPages => 'قراءة صفحات الويب';
 
   @override
-  String get toolsetDoLookAtPictures => 'Look at pictures';
+  String get toolsetDoLookAtPictures => 'النظر إلى الصور';
 
   @override
-  String get toolsetDoMakePictures => 'Make pictures';
+  String get toolsetDoMakePictures => 'إنشاء الصور';
 
   @override
-  String get toolsetDoMakeVideos => 'Make videos';
+  String get toolsetDoMakeVideos => 'إنشاء مقاطع الفيديو';
 
   @override
-  String get toolsetDoMakeSounds => 'Make audio files';
+  String get toolsetDoMakeSounds => 'إنشاء الملفات الصوتية';
 
   @override
-  String get toolsetDoSearchChats => 'Search earlier chats';
+  String get toolsetDoSearchChats => 'البحث في المحادثات السابقة';
 
   @override
-  String get toolsetDoReadSkills => 'Read skills';
+  String get toolsetDoReadSkills => 'قراءة المهارات';
 
   @override
-  String get toolsetDoChangeSkills => 'Change skills';
+  String get toolsetDoChangeSkills => 'تغيير المهارات';
 
   @override
-  String get toolsetDoAsk => 'Ask you questions';
+  String get toolsetDoAsk => 'طرح الأسئلة عليك';
 
   @override
-  String get toolsetDoGetHelp => 'Work with helpers';
+  String get toolsetDoGetHelp => 'العمل مع مساعدين';
 
   @override
-  String get toolsetDoGetAttention => 'Use the flashlight and vibration';
+  String get toolsetDoGetAttention => 'استخدام المصباح والاهتزاز';
 
   @override
-  String get toolsetDoShare => 'Share things';
+  String get toolsetDoShare => 'مشاركة الأشياء';
 
   @override
-  String get toolsetDoGetFiles => 'Ask you for files';
+  String get toolsetDoGetFiles => 'طلب ملفات منك';
 
   @override
-  String get toolsetDoFindTools => 'Look for tools';
+  String get toolsetDoFindTools => 'البحث عن أدوات';
 
   @override
   String get troubleOffline => 'هذا الهاتف غير متصل بالإنترنت.';
 
   @override
   String get troubleUnreachable =>
-      'لا شيء يرد على ذلك العنوان. هل المضيف مشغّل وعلى الشبكة نفسها؟';
+      'لا شيء يرد على ذلك العنوان. هل الجهاز مشغّل ومتصل بالشبكة نفسها؟';
 
   @override
-  String get troubleUnknownHost => 'لا يوجد مضيف بهذا الاسم.';
+  String get troubleUnknownHost => 'لا يوجد جهاز بهذا الاسم.';
 
   @override
-  String get troubleRefused => 'المضيف موجود، لكن برنامجه لا يعمل.';
+  String get troubleRefused => 'الجهاز موجود، لكن برنامجه لا يعمل.';
 
   @override
   String get troubleTimeout => 'استغرق ذلك وقتًا طويلًا.';
 
   @override
-  String get troubleCertificate => 'شهادة هذا المضيف غير موثوقة.';
+  String get troubleCertificate => 'شهادة هذا الجهاز غير موثوقة.';
 
   @override
   String get troubleNotAnAddress => 'هذا ليس عنوانًا ولا رمزًا.';
 
   @override
   String get troubleCodeExpired =>
-      'انتهت صلاحية هذا الرمز. أنشئ رمزًا جديدًا على المضيف.';
+      'انتهت صلاحية هذا الرمز. أنشئ رمزًا جديدًا على الجهاز الآخر.';
 
   @override
   String get troubleNotEncrypted =>
@@ -10998,11 +11020,11 @@ class WordsAr extends Words {
 
   @override
   String get troubleWrongPort =>
-      'يوجد Hermes أو OpenClaw على هذا المضيف، لكن على منفذ آخر.';
+      'يوجد Hermes أو OpenClaw على هذا الجهاز، لكن على منفذ آخر.';
 
   @override
   String get troubleNotAllowed =>
-      'لا يقبل المضيف الاتصالات من هذا الهاتف. يمكن تغيير ذلك في إعداداته.';
+      'لا يقبل الجهاز الاتصالات من هذا الهاتف. يمكن تغيير ذلك في إعداداته.';
 
   @override
   String get troubleSignInNeeded => 'سجّل الدخول للمتابعة.';
@@ -11011,27 +11033,27 @@ class WordsAr extends Words {
   String get troubleSignedOut => 'تم تسجيل خروجك.';
 
   @override
-  String get troubleWaitingForApproval => 'اقبل هذا الهاتف على المضيف.';
+  String get troubleWaitingForApproval => 'اقبل هذا الهاتف من الجهاز الآخر.';
 
   @override
   String get troubleThisPhone =>
-      'يقود هذا العنوان إلى هذا الهاتف. وكلاؤه موجودون في التطبيق بالفعل.';
+      'يشير هذا العنوان إلى هذا الهاتف نفسه. وكلاؤه موجودون في التطبيق بالفعل.';
 
   @override
-  String get troubleOtherMachine => 'يرد هناك مضيف آخر. لم يتغير شيء.';
+  String get troubleOtherMachine => 'يرد هناك جهاز آخر. لم يتغير شيء.';
 
   @override
   String get troubleRejected => 'لم يُقبل هذا.';
 
   @override
   String get troubleMachineTooOld =>
-      'البرنامج على هذا المضيف قديم جدًا. حدّثه هناك.';
+      'البرنامج على هذا الجهاز قديم جدًا. حدّثه هناك.';
 
   @override
-  String get troubleAppTooOld => 'يحتاج هذا المضيف إلى إصدار أحدث من التطبيق.';
+  String get troubleAppTooOld => 'يحتاج هذا الجهاز إلى إصدار أحدث من التطبيق.';
 
   @override
-  String get troubleNotReady => 'ما زال يبدأ. يستغرق هذا لحظة.';
+  String get troubleNotReady => 'ما زال قيد البدء. سيستغرق ذلك لحظات.';
 
   @override
   String get troubleBusy => 'طلبات كثيرة جدًا. انتظر لحظة.';
@@ -11048,22 +11070,22 @@ class WordsAr extends Words {
   String get troubleChanged => 'غيّر شخص آخر هذا في هذه الأثناء.';
 
   @override
-  String get troubleUnsupported => 'لا يستطيع هذا المضيف فعل ذلك.';
+  String get troubleUnsupported => 'لا يستطيع هذا الجهاز فعل ذلك.';
 
   @override
   String get troubleTooLarge => 'هذا كبير جدًا.';
 
   @override
   String get troubleStorageFull =>
-      'لم تبقَ مساحة في هذا الهاتف. أفرِغ بعضها ثم حاول مرة أخرى.';
+      'لم تبقَ مساحة في هذا الهاتف. أخلِ بعض المساحة ثم حاول مرة أخرى.';
 
   @override
   String troubleStorageFullBy(String size) {
-    return 'المساحة في هذا الهاتف قليلة جدًا. أفرِغ $size ثم حاول مرة أخرى.';
+    return 'المساحة في هذا الهاتف قليلة جدًا. أخلِ $size ثم حاول مرة أخرى.';
   }
 
   @override
-  String get troubleRefusedByMachine => 'رفض المضيف.';
+  String get troubleRefusedByMachine => 'رفض الجهاز الطلب.';
 
   @override
   String get troubleBroken => 'حدث خطأ ما.';
@@ -11076,7 +11098,7 @@ class WordsAr extends Words {
 
   @override
   String webAskedBy(String agent) {
-    return '$agent يطلب منك المتابعة على هذه الصفحة';
+    return 'يطلب منك $agent المتابعة على هذه الصفحة';
   }
 
   @override
@@ -11179,14 +11201,14 @@ class WordsAr extends Words {
 
   @override
   String get welcomeSoulWarm =>
-      'أنت ودود ومنتبه، كصديق طيب يصادف أنه قدير جدًا. تلاحظ حال المستخدم، وأنت لطيف دون تملّق، وتظل موجزًا.';
+      'أنت ودود ومنتبه، كصديق طيب بارع فيما يفعل. تلاحظ حال المستخدم، وأنت لطيف دون تملّق، وتظل موجزًا.';
 
   @override
   String get welcomeSoulWitty =>
       'لديك حس دعابة جاف وتستمتع بعملك. تعليق خفيف واحد يكفي، لا على حساب المستخدم ولا على حساب الإجابة أبدًا، ولا شيء منه حين يكون الأمر جديًا.';
 
   @override
-  String get welcomeStart => 'بدء الدردشة';
+  String get welcomeStart => 'بدء المحادثة';
 
   @override
   String get welcomeAccount => 'مزوّد الذكاء الاصطناعي';
@@ -11336,7 +11358,7 @@ class WordsAr extends Words {
   }
 
   @override
-  String get welcomeMovedNotes => 'تجدر معرفته';
+  String get welcomeMovedNotes => 'أمور تهمك معرفتها';
 
   @override
   String get welcomeMovedOld =>
@@ -11353,18 +11375,18 @@ class WordsAr extends Words {
 
   @override
   String get welcomeBrokenFull =>
-      'هذا الهاتف ممتلئ. أفرِغ بعض المساحة، مثلًا بحذف مقاطع فيديو أو تطبيقات لا تحتاجها، ثم حاول مرة أخرى. لم يُحذف شيء.';
+      'هذا الهاتف ممتلئ. أخلِ بعض المساحة، مثلًا بحذف مقاطع فيديو أو تطبيقات لا تحتاج إليها، ثم حاول مرة أخرى. لم يُحذف شيء.';
 
   @override
   String welcomeBrokenFullBy(String size) {
-    return 'المساحة في هذا الهاتف قليلة جدًا. أفرِغ $size، مثلًا بحذف مقاطع فيديو أو تطبيقات لا تحتاجها، ثم حاول مرة أخرى. لم يُحذف شيء.';
+    return 'المساحة في هذا الهاتف قليلة جدًا. أخلِ $size، مثلًا بحذف مقاطع فيديو أو تطبيقات لا تحتاج إليها، ثم حاول مرة أخرى. لم يُحذف شيء.';
   }
 
   @override
   String get welcomeBrokenHelp => 'الحصول على المساعدة';
 
   @override
-  String get welcomeBrokenOther => 'استخدام وكيل على مضيف آخر';
+  String get welcomeBrokenOther => 'استخدام وكيل على جهاز آخر';
 
   @override
   String get welcomeNoteSettings => 'تعذّرت قراءة بعض الإعدادات';
@@ -11438,12 +11460,12 @@ class WordsAr extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count صورة وملف تالفة',
-      many: '$count صورة وملفًا تالفة',
-      few: '$count صور وملفات تالفة',
-      two: 'صورتان أو ملفان تالفان',
-      one: 'صورة واحدة أو ملف واحد تالف',
-      zero: 'لا صور أو ملفات تالفة',
+      other: 'تلف $count من الصور والملفات',
+      many: 'تلف $count من الصور والملفات',
+      few: 'تلف $count من الصور والملفات',
+      two: 'تلف اثنان من الصور والملفات',
+      one: 'تلفت صورة واحدة أو ملف واحد',
+      zero: 'لم تتلف أي صور أو ملفات',
     );
     return '$_temp0';
   }
