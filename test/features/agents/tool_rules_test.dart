@@ -127,6 +127,10 @@ void main() {
       expect(words.aboutToolRule('files'), 'Files');
       expect(words.aboutToolRule('personal'), 'Calendar and personal data');
       expect(words.aboutToolRule('mcp_notion_search'), 'Notion: search');
+      expect(
+        lookupWords(const Locale('zh')).aboutToolRule('mcp_notion_search'),
+        'Notion：search',
+      );
       expect(words.aboutToolRule('*'), 'Everything');
       expect(words.aboutToolRule('mcp-*'), 'Services');
     });
@@ -151,7 +155,7 @@ void main() {
         // In English some are called what is left of the name, as "Calendar".
         expect(
           spanish.aboutToolRule(about),
-          isNot(tool.readableTool),
+          isNot(tool.readableTool(spanish)),
           reason: '$about has no words',
         );
         // A rule tells of no time. What happens now has other words.

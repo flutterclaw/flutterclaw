@@ -2269,6 +2269,11 @@ class WordsFr extends Words {
   }
 
   @override
+  String appNamed(String name, String text) {
+    return '$name : $text';
+  }
+
+  @override
   String appListLast(String first, String last) {
     return '$first et $last';
   }

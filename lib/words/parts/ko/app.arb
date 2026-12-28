@@ -10,6 +10,7 @@
 "appThisPhone": "이 휴대폰",
 "appThisPhoneWithin": "이 휴대폰",
 "appListMore": "{first}, {rest}",
+"appNamed": "{name}: {text}",
 "appListLast": "{first}, {last}",
 "appWorking": "{agent} 작업 중",
 "appNothingOpenChats": "채팅을 선택하거나 새로 시작하세요.",

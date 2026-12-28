@@ -566,6 +566,7 @@
   "appThisPhone": "このスマートフォン",
   "appThisPhoneWithin": "このスマートフォン",
   "appListMore": "{first}、{rest}",
+  "appNamed": "{name}：{text}",
   "appListLast": "{first}、{last}",
   "appWorking": "{agent}が作業中です",
   "appNothingOpenChats": "チャットを選ぶか、新しく始めてください。",

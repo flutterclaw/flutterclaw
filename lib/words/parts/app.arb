@@ -38,6 +38,18 @@
       }
     }
   },
+  "appNamed": "{name}: {text}",
+  "@appNamed": {
+    "description": "A name and what is said about it, such as “Calendar: Ask” or “Notion: search”. Only the colon and the space around it need translation",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
   "appListLast": "{first} and {last}",
   "@appListLast": {
     "description": "The last two things of a list, or the only two: “Mon and Fri”. The things are names, days, times or numbers",

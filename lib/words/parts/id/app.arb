@@ -10,6 +10,7 @@
   "appThisPhone": "Ponsel ini",
   "appThisPhoneWithin": "ponsel ini",
   "appListMore": "{first}, {rest}",
+  "appNamed": "{name}: {text}",
   "appListLast": "{first} dan {last}",
   "appWorking": "{agent} sedang bekerja",
   "appNothingOpenChats": "Pilih chat, atau mulai yang baru.",

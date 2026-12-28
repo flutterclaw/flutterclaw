@@ -10,6 +10,7 @@
   "appThisPhone": "Цей телефон",
   "appThisPhoneWithin": "цьому телефоні",
   "appListMore": "{first}, {rest}",
+  "appNamed": "{name}: {text}",
   "appListLast": "{first} і {last}",
   "appWorking": "{agent} працює",
   "appNothingOpenChats": "Виберіть чат або почніть новий.",

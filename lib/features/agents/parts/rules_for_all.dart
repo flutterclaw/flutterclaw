@@ -39,7 +39,10 @@ class RulesForAll extends ConsumerWidget {
               : [
                   for (final MapEntry(key: about, value: effect)
                       in rules.entries)
-                    '${words.aboutToolRule(about)}: ${words.ruleChoice(ToolRules.read(about, effect).effect)}',
+                    words.appNamed(
+                      words.aboutToolRule(about),
+                      words.ruleChoice(ToolRules.read(about, effect).effect),
+                    ),
                 ].join('\n'),
           maxSubtitleLines: linesFor(context, 6),
           onTap: () => showFcSheet<void>(

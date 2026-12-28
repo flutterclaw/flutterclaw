@@ -566,6 +566,7 @@
   "appThisPhone": "Este celular",
   "appThisPhoneWithin": "seu celular",
   "appListMore": "{first}, {rest}",
+  "appNamed": "{name}: {text}",
   "appListLast": "{first} e {last}",
   "appWorking": "{agent} está trabalhando",
   "appNothingOpenChats": "Escolha uma conversa ou comece uma nova.",

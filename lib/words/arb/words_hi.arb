@@ -566,6 +566,7 @@
   "appThisPhone": "यह फ़ोन",
   "appThisPhoneWithin": "इस फ़ोन",
   "appListMore": "{first}, {rest}",
+  "appNamed": "{name}: {text}",
   "appListLast": "{first} और {last}",
   "appWorking": "{agent} का काम जारी है",
   "appNothingOpenChats": "कोई चैट चुनें या नई शुरू करें।",

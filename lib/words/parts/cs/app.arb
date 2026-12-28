@@ -10,6 +10,7 @@
   "appThisPhone": "Tento telefon",
   "appThisPhoneWithin": "tomto telefonu",
   "appListMore": "{first}, {rest}",
+  "appNamed": "{name}: {text}",
   "appListLast": "{first} a {last}",
   "appWorking": "{agent} pracuje",
   "appNothingOpenChats": "Vyberte chat, nebo začněte nový.",

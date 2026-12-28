@@ -566,6 +566,7 @@
   "appThisPhone": "Этот телефон",
   "appThisPhoneWithin": "этом телефоне",
   "appListMore": "{first}, {rest}",
+  "appNamed": "{name}: {text}",
   "appListLast": "{first} и {last}",
   "appWorking": "{agent} работает",
   "appNothingOpenChats": "Выберите чат или начните новый.",

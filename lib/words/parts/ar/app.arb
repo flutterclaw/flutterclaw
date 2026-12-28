@@ -10,6 +10,7 @@
   "appThisPhone": "هذا الهاتف",
   "appThisPhoneWithin": "هذا الهاتف",
   "appListMore": "{first}، {rest}",
+  "appNamed": "{name}: {text}",
   "appListLast": "{first} و{last}",
   "appWorking": "يعمل {agent}",
   "appNothingOpenChats": "اختر محادثة أو ابدأ محادثة جديدة.",

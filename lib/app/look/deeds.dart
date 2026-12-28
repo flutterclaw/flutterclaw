@@ -1,6 +1,8 @@
 import 'package:fc_client/fc_client.dart' show ApprovalAsk, ApprovalSubject;
 import 'package:fc_design/fc_design.dart' show FcIcon;
 
+import '../../words/words.dart';
+
 export 'deed_words.dart';
 
 /// What a tool does, in the terms of people. Several tools do the same, and one
@@ -139,10 +141,13 @@ final class DeedOfTool {
   FcIcon get icon => deed?.icon ?? FcIcon.tool;
 
   /// "notion_search" of the service "notion" is "Notion: search".
-  String get readableTool {
+  String readableTool(Words words) {
     final service = RegExp(r'^mcp_{1,2}(.+?)_{1,2}(.+)$').firstMatch(tool);
     if (service != null) {
-      return '${_words(service[1]!)}: ${_words(service[2]!).toLowerCase()}';
+      return words.appNamed(
+        _words(service[1]!),
+        _words(service[2]!).toLowerCase(),
+      );
     }
     return _words(tool);
   }

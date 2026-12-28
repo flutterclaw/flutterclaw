@@ -10,6 +10,7 @@
   "appThisPhone": "Ten telefon",
   "appThisPhoneWithin": "tym telefonie",
   "appListMore": "{first}, {rest}",
+  "appNamed": "{name}: {text}",
   "appListLast": "{first} i {last}",
   "appWorking": "{agent} pracuje",
   "appNothingOpenChats": "Wybierz czat lub zacznij nowy.",

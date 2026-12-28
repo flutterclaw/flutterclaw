@@ -65,7 +65,7 @@ extension ToolNames on Words {
       Deed.useScreen => toolset('screen'),
       Deed.findTools => toolsetDoFindTools,
       Deed.useDevice => toolset('nodes'),
-      _ => what.readableTool,
+      _ => what.readableTool(this),
     };
   }
 

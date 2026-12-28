@@ -125,7 +125,7 @@ final class AskTexts {
       ?ask.runsOn,
       ?ask.reason,
       if (ask.action.trim().isEmpty) ?ask.explanation,
-      for (final item in ask.items) '${item.name}: ${item.summary}',
+      for (final item in ask.items) _words.appNamed(item.name, item.summary),
     ];
     return {
       for (final part in parts)

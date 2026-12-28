@@ -10,6 +10,7 @@
   "appThisPhone": "Điện thoại này",
   "appThisPhoneWithin": "điện thoại này",
   "appListMore": "{first}, {rest}",
+  "appNamed": "{name}: {text}",
   "appListLast": "{first} và {last}",
   "appWorking": "{agent} đang làm việc",
   "appNothingOpenChats": "Chọn một đoạn chat hoặc bắt đầu đoạn chat mới.",

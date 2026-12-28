@@ -566,6 +566,7 @@
   "appThisPhone": "Bu telefon",
   "appThisPhoneWithin": "bu telefon",
   "appListMore": "{first}, {rest}",
+  "appNamed": "{name}: {text}",
   "appListLast": "{first} ve {last}",
   "appWorking": "{agent} çalışıyor",
   "appNothingOpenChats": "Bir sohbet seçin veya yeni bir sohbet başlatın.",

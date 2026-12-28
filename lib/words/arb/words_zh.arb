@@ -566,6 +566,7 @@
   "appThisPhone": "本机",
   "appThisPhoneWithin": "本机",
   "appListMore": "{first}、{rest}",
+  "appNamed": "{name}：{text}",
   "appListLast": "{first}和{last}",
   "appWorking": "{agent} 正在工作",
   "appNothingOpenChats": "选择一个对话，或开始新对话。",

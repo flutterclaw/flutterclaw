@@ -3640,6 +3640,12 @@ abstract class Words {
   /// **'{first}, {rest}'**
   String appListMore(String first, String rest);
 
+  /// A name and what is said about it, such as “Calendar: Ask” or “Notion: search”. Only the colon and the space around it need translation
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {text}'**
+  String appNamed(String name, String text);
+
   /// The last two things of a list, or the only two: “Mon and Fri”. The things are names, days, times or numbers
   ///
   /// In en, this message translates to:

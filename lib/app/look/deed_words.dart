@@ -86,7 +86,7 @@ extension DeedWords on Words {
     Deed.useDevice => deedUseDeviceNow,
     Deed.buy => deedBuyNow,
     Deed.changeSettings => deedChangeSettingsNow,
-    null => deedToolNow(what.readableTool),
+    null => deedToolNow(what.readableTool(this)),
   };
 
   /// "Checked your calendar".
@@ -173,7 +173,7 @@ extension DeedWords on Words {
     Deed.useDevice => deedUseDeviceDone,
     Deed.buy => deedBuyDone,
     Deed.changeSettings => deedChangeSettingsDone,
-    null => deedToolDone(what.readableTool),
+    null => deedToolDone(what.readableTool(this)),
   };
 
   /// "Molty wants to see your calendar". Without a [deed] it is said with the name
@@ -263,7 +263,7 @@ extension DeedWords on Words {
     Deed.changeSettings => deedChangeSettingsAsk(agent),
     null when tool != null => deedToolAsk(
       agent,
-      DeedOfTool(tool, const {}).readableTool,
+      DeedOfTool(tool, const {}).readableTool(this),
     ),
     null => deedOtherAsk(agent),
   };

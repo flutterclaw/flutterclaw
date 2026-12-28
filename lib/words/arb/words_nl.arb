@@ -566,6 +566,7 @@
   "appThisPhone": "Deze telefoon",
   "appThisPhoneWithin": "deze telefoon",
   "appListMore": "{first}, {rest}",
+  "appNamed": "{name}: {text}",
   "appListLast": "{first} en {last}",
   "appWorking": "{agent} is bezig",
   "appNothingOpenChats": "Kies een chat of begin een nieuwe.",

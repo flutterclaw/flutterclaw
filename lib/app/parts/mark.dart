@@ -2,6 +2,8 @@ import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../words/words.dart';
+
 /// The sign of a company or a messenger on a small tile, or its first letter.
 /// Stands next to its name.
 class Mark extends StatelessWidget {
@@ -56,7 +58,7 @@ class Mark extends StatelessWidget {
           child: Center(
             child: asset == null
                 ? Text(
-                    name.characters.firstOrNull?.toUpperCase() ?? '?',
+                    context.words.begin(name.characters.firstOrNull ?? '?'),
                     textScaler: TextScaler.noScaling,
                     style: context.type.headline.copyWith(
                       color: color,

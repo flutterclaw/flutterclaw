@@ -146,7 +146,7 @@ class _Address extends StatelessWidget {
           child: Text(
             isSecure
                 ? siteOf(address)
-                : '${words.webInsecure}: ${siteOf(address)}',
+                : words.appNamed(words.webInsecure, siteOf(address)),
             style: context.type.headline,
           ),
         ),
