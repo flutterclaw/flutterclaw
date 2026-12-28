@@ -27,6 +27,7 @@ const Map<String, String> _scopes = {
 /// Where the scope here differs from the reference, which decides by what a
 /// request asks for.
 const Map<String, String> _dynamicScopes = {
+  'channels.pairing.approve': Scope.admin,
   'node.invoke': Scope.write,
   'talk.config': Scope.read,
 };
@@ -36,7 +37,7 @@ void main() {
   setUp(() async => table = (await Lab.open()).module.hub.table);
 
   test('the reference list is complete', () {
-    expect(_reference, hasLength(600));
+    expect(_reference, hasLength(602));
     expect(
       decidedNames.where((name) => !_reference.containsKey(name)),
       isEmpty,
@@ -178,6 +179,7 @@ void main() {
       'voicewake.get',
       'voicewake.routing.get',
       'channels.status',
+      'channels.pairing.list',
       'usage.status',
       'usage.cost',
       'tts.status',

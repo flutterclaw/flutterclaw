@@ -4,11 +4,13 @@ import '../wire/hub.dart';
 
 /// Stops the run [runId] of [session], whether it goes on or waits. Without
 /// one it stops everything clients of this protocol have there, and whatever
-/// is running. Returns the ids of the runs it stopped.
+/// is running. With [withOthers] what came in elsewhere, such as from a chat
+/// app, does not wait any longer either. Returns the ids of the runs it stopped.
 Future<List<String>> stopRuns(
   OpenClawHub hub,
   SessionRecord session, {
   String? runId,
+  bool withOthers = false,
 }) async {
   final runtime = hub.context.runtime;
   final stopped = <String>[];
@@ -23,6 +25,7 @@ Future<List<String>> stopRuns(
     } else if (admission.status == AdmissionStatus.queued) {
       // Messages from chat apps stay, unless one is meant.
       if (runId == null &&
+          !withOthers &&
           hub.relay.runs.find(admission.submissionId)?.id != admission.id) {
         continue;
       }

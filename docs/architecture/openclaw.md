@@ -28,6 +28,10 @@ The reference is OpenClaw 2026.12.21, gateway protocol version 4.
   another. When one gets another address, a known chat with a random key proves that it is
   the same; `agent:main:main` is everywhere and proves nothing. A new sign-in there is a new
   device for the gateway, and the old entry stays in its list until somebody removes it.
+- **Force kill.** `openclaw sessions force-kill` (`sessions.forceKill`) stops the turn of a chat with its subagents and
+  drops all that waits there, also what came from a messenger. A usual stop leaves that waiting.
+- **Strangers in a messenger** are in `channels.pairing.*`, for clients that may administer. *Dismiss* turns somebody down
+  as on the phone, where they stay silent for 30 days; in the reference they can ask again at once.
 - **The Control UI is not bundled.** It is served by whoever runs it and can be
   pointed at the phone.
 

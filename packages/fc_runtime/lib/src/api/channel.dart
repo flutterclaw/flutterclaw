@@ -121,6 +121,13 @@ final class SenderRequest {
     this.preview = '',
   });
 
+  /// How long somebody waits for the decision.
+  static const Duration keptFor = Duration(days: 7);
+
+  /// How many wait in one channel. More would let strangers fill the list of
+  /// the owner.
+  static const int maxWaiting = 3;
+
   final String id;
   final String channel;
 

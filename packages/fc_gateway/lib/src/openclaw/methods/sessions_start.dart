@@ -29,6 +29,7 @@ void registerSessionStarts(
     ..add('sessions.create', sessions.create, scope: Scope.sessionsWrite)
     ..add('sessions.send', sessions.send, scope: Scope.sessionsWrite)
     ..add('sessions.abort', sessions.abort, scope: Scope.sessionsWrite)
+    ..add('sessions.forceKill', sessions.forceKill, scope: Scope.admin)
     ..add('sessions.fork', sessions.fork, scope: Scope.sessionsWrite);
 }
 
@@ -203,6 +204,48 @@ final class _SessionStarts {
       'status': stopped.isEmpty ? 'no-active-run' : 'aborted',
     };
   }
+
+  /// `openclaw sessions force-kill`: like [abort], and nothing that waits is
+  /// left, whoever sent it. A turn takes its subagents along.
+  Future<JsonMap> forceKill(MethodCall call) async {
+    final target = _calls.targetOf(call.params);
+    final session = target.record;
+    final helpers = session == null ? 0 : _workingSubagents(session.id);
+    final isRunning =
+        session != null &&
+        _runtime.sessions
+            .snapshot(session.id, messageLimit: 0)
+            .pending
+            .any((admission) => admission.status == AdmissionStatus.started);
+    final stopped = session == null
+        ? const <String>[]
+        : await stopRuns(_hub, session, withOthers: true);
+    if (stopped.isEmpty) {
+      throw OpenClawError.invalid(
+        'No session ${target.key} is running on this Gateway.',
+      );
+    }
+    final turns = isRunning ? 1 : 0;
+    return {
+      'ok': true,
+      'found': true,
+      'sessionKey': target.key,
+      'subagentsSignalled': helpers,
+      'subagentsPending': 0,
+      'turnsSignalled': turns,
+      'turnsFinishing': 0,
+      'turnsReleasing': 0,
+      'runsStopped': stopped.length,
+      'queuedCancelled': stopped.length - turns,
+      'resultsPending': 0,
+      'failures': const <String>[],
+    };
+  }
+
+  int _workingSubagents(String sessionId) => _runtime.sessions.active
+      .where((session) => session.parentId == sessionId)
+      .where((session) => session.source == SessionSource.subagent)
+      .length;
 
   /// Copies what came before a message, which the user then writes anew.
   Future<JsonMap> fork(MethodCall call) async {

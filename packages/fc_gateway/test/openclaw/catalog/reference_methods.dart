@@ -152,6 +152,7 @@ const Map<String, String> referenceMethods = {
       'secrets.store.list secrets.store.set secrets.store.delete '
       'secrets.store.import secrets.store.allowedHosts sessions.rewind '
       'sessions.reset sessions.compact sessions.files.set '
+      'sessions.forceKill usage.account '
       'sessions.files.reveal sessions.branches.switch sessions.pluginPatch '
       'sessions.cleanup sessions.catalog.startTerminal '
       'sessions.storage.status sessions.storage.run '

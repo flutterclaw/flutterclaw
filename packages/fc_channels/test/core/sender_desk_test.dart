@@ -54,7 +54,7 @@ void main() {
       knock('eve');
       knock('ana', group: 'g');
       expect(notices(), hasLength(2));
-      clock.advance(SenderDesk.keepRequest);
+      clock.advance(SenderRequest.keptFor);
       knock('ben');
       expect(notices(), hasLength(1));
       desk.clear();

@@ -376,6 +376,42 @@ void main() {
     );
   });
 
+  test('sessions.forceKill stops a chat and drops all that waits', () async {
+    final gate = model.waits();
+    await wire.call('chat.send', {
+      'sessionKey': 'main',
+      'message': 'wait',
+      'idempotencyKey': 'r1',
+    });
+    await gate.reached;
+    final session = lab.phone.runtime.sessions.findByKey('agent:default:main')!;
+    // From a chat app, which a usual stop leaves alone.
+    await lab.phone.submit('from elsewhere', sessionId: session.id);
+    expect(await wire.call('sessions.forceKill', {'key': 'main'}), {
+      'ok': true,
+      'found': true,
+      'sessionKey': 'agent:default:main',
+      'subagentsSignalled': 0,
+      'subagentsPending': 0,
+      'turnsSignalled': 1,
+      'turnsFinishing': 0,
+      'turnsReleasing': 0,
+      'runsStopped': 2,
+      'queuedCancelled': 1,
+      'resultsPending': 0,
+      'failures': <Object?>[],
+    });
+    await wire.event('chat', (p) => p['state'] == 'aborted');
+    expect(
+      lab.phone.runtime.sessions.snapshot(session.id, messageLimit: 0).pending,
+      isEmpty,
+    );
+    expect(
+      await why('sessions.forceKill', {'key': 'main'}),
+      'No session agent:default:main is running on this Gateway.',
+    );
+  });
+
   test('a subscription brings the history along', () async {
     await say('main', 'hello', id: 'r1');
     final other = await lab.operator(seed: 2);

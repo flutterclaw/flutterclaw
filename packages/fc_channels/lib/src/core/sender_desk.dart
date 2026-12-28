@@ -29,9 +29,6 @@ final class SenderDesk {
     }
   }
 
-  /// More would let strangers fill the list of the owner.
-  static const int maxWaiting = 3;
-  static const Duration keepRequest = Duration(days: 7);
   static const Duration silence = Duration(days: 30);
   static const Duration _betweenReplies = Duration(days: 1);
   static const int _maxDenied = 200;
@@ -59,7 +56,7 @@ final class SenderDesk {
   ];
 
   bool _isExpired(_Stranger stranger) =>
-      _clock.now().difference(stranger.createdAt) >= keepRequest;
+      _clock.now().difference(stranger.createdAt) >= SenderRequest.keptFor;
 
   /// Notes that somebody unknown wrote, or that the bot was addressed in an
   /// unknown group. Returns the answer they get, or null when they get none:
@@ -78,7 +75,7 @@ final class SenderDesk {
         .where((waiting) => ids.contains(waiting.senderId))
         .firstOrNull;
     if (stranger == null) {
-      if (_waiting.length >= maxWaiting) return null;
+      if (_waiting.length >= SenderRequest.maxWaiting) return null;
       stranger = _Stranger(
         id: newUuidHex(),
         senderId: isGroup ? event.chat.id : event.sender.id,

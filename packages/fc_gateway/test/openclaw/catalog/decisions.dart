@@ -33,6 +33,7 @@ tools.catalog tools.effective tools.invoke
 skills.status skills.bins commands.list
 voicewake.get voicewake.set voicewake.routing.get
 channels.status usage.cost
+channels.pairing.list channels.pairing.approve channels.pairing.dismiss
 users.prefs.get users.prefs.set
 node.list node.describe node.rename node.invoke
 node.pair.list node.pair.approve node.pair.reject node.pair.remove
@@ -112,8 +113,8 @@ Decision decisionFor(String method) =>
 /// What the Control UI, the terminal, the other commands and a node host were
 /// recorded asking a gateway.
 const String askedByClients = '''
-agent agent.identity.get agents.list artifacts.list board.get chat.history
-chat.send commands.list config.get controlUi.sessionPullRequests.subscribe
+agent agent.identity.get agents.list artifacts.list board.get
+channels.pairing.list chat.history chat.send commands.list config.get controlUi.sessionPullRequests.subscribe
 cron.list cron.listSuspended cron.status device.pair.list
 device.pair.setupCode environments.list exec.approval.list
 exec.approvals.get health mcp.app.discover mentions.list models.authStatus

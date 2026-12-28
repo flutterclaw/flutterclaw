@@ -3,9 +3,11 @@ import 'package:fc_runtime/fc_runtime.dart';
 
 import '../auth/scopes.dart';
 import '../wire/errors.dart';
+import 'channel_senders.dart';
 import 'method_table.dart';
 
-const String _account = 'default';
+/// Each messenger has one account on a phone.
+const String channelAccount = 'default';
 
 /// The answer of `channels.status`: the chat apps the phone is set up for.
 JsonMap channelStatus(List<ChannelView> channels, {required DateTime now}) => {
@@ -30,7 +32,7 @@ JsonMap channelStatus(List<ChannelView> channels, {required DateTime now}) => {
     for (final channel in channels)
       channel.id: [
         withoutNulls({
-          'accountId': _account,
+          'accountId': channelAccount,
           'name': channel.accountName,
           'enabled': channel.isEnabled,
           'configured': channel.isConfigured,
@@ -43,7 +45,7 @@ JsonMap channelStatus(List<ChannelView> channels, {required DateTime now}) => {
       ],
   },
   'channelDefaultAccountId': {
-    for (final channel in channels) channel.id: _account,
+    for (final channel in channels) channel.id: channelAccount,
   },
 };
 
@@ -57,6 +59,7 @@ void registerChannels(MethodTable table) {
     ),
     scope: Scope.read,
   );
+  registerSenders(table);
   for (final name in const [
     'channels.start',
     'channels.stop',
