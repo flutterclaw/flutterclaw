@@ -9610,6 +9610,10 @@ class WordsZh extends Words {
   String get settingsStorageReplaces => '本手机上的智能体、对话、文件、密钥和设置将被备份中的内容替换。';
 
   @override
+  String get settingsStorageOnlyYours =>
+      'Restore only a backup you made yourself. It also decides who can write to your agents, and what they do without asking.';
+
+  @override
   String get settingsStorageReplace => '全部替换';
 
   @override

@@ -10203,6 +10203,10 @@ class WordsAr extends Words {
       'يحل ما في النسخة الاحتياطية محل الوكلاء والمحادثات والملفات والمفاتيح والإعدادات على هذا الهاتف.';
 
   @override
+  String get settingsStorageOnlyYours =>
+      'Restore only a backup you made yourself. It also decides who can write to your agents, and what they do without asking.';
+
+  @override
   String get settingsStorageReplace => 'استبدال كل شيء';
 
   @override

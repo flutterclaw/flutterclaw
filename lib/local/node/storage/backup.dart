@@ -9,6 +9,7 @@ import 'package:path/path.dart' as p;
 
 import '../../api/storage.dart';
 import '../../this_phone.dart' show Trouble, TroubleKind;
+import '../old_key.dart' show oldKeyName;
 import '../phone_files.dart';
 import 'byte_reader.dart';
 import 'sealing.dart';
@@ -231,7 +232,9 @@ Future<Unpacked> _unpack(ByteReader input, String into, String version) async {
         final all = _object(await _small(entry));
         secrets = {
           for (final MapEntry(:key, :value) in all.entries)
-            if (value is String) key: value,
+            // The start would make an access key of it, and who may connect
+            // belongs to the phone. No backup of ours has it.
+            if (value is String && key != oldKeyName) key: value,
         };
       } else if (_placeOf(entry.name) case final place?) {
         await _write(entry, p.join(into, place));

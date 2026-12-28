@@ -10075,6 +10075,10 @@ class WordsNl extends Words {
       'Agents, chats, bestanden, sleutels en instellingen op deze telefoon worden vervangen door die in de back-up.';
 
   @override
+  String get settingsStorageOnlyYours =>
+      'Restore only a backup you made yourself. It also decides who can write to your agents, and what they do without asking.';
+
+  @override
   String get settingsStorageReplace => 'Alles vervangen';
 
   @override

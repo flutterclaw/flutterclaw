@@ -10148,6 +10148,10 @@ class WordsCs extends Words {
       'Agenti, chaty, soubory, klíče a nastavení v tomto telefonu se nahradí těmi ze zálohy.';
 
   @override
+  String get settingsStorageOnlyYours =>
+      'Restore only a backup you made yourself. It also decides who can write to your agents, and what they do without asking.';
+
+  @override
   String get settingsStorageReplace => 'Nahradit všechno';
 
   @override

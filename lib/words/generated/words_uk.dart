@@ -10168,6 +10168,10 @@ class WordsUk extends Words {
       'Агенти, чати, файли, ключі й налаштування на цьому телефоні заміняться тими, що в копії.';
 
   @override
+  String get settingsStorageOnlyYours =>
+      'Restore only a backup you made yourself. It also decides who can write to your agents, and what they do without asking.';
+
+  @override
   String get settingsStorageReplace => 'Замінити все';
 
   @override

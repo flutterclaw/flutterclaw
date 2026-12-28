@@ -181,6 +181,7 @@ class _RestoreFormState extends State<_RestoreForm> {
           ),
         ),
         TransferNote(words.settingsStorageReplaces),
+        TransferNote(words.settingsStorageOnlyYours),
         if (widget.problem case final problem?)
           FcBanner(tone: FcTone.danger, text: problem),
         if (widget.isLocked)

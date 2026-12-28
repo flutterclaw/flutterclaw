@@ -2650,6 +2650,7 @@
   "settingsStorageRestorePassword": "Contraseña de la copia",
   "settingsStorageNeedsPassword": "Esta copia solo se abre con su contraseña.",
   "settingsStorageReplaces": "Los agentes, chats, archivos, claves y ajustes de este teléfono se reemplazan por los de la copia.",
+  "settingsStorageOnlyYours": "Restaura solo una copia que hayas hecho tú. También decide quién puede escribir a tus agentes y qué hacen sin preguntar.",
   "settingsStorageReplace": "Reemplazar todo",
   "settingsStorageRestoring": "Restaurando · {percent}",
   "settingsStorageRestoreDone": "Copia de seguridad restaurada",

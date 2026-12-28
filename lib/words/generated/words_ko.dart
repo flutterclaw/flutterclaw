@@ -9751,6 +9751,10 @@ class WordsKo extends Words {
       '이 휴대폰의 에이전트, 채팅, 파일, 키, 설정이 백업의 내용으로 대체돼요.';
 
   @override
+  String get settingsStorageOnlyYours =>
+      'Restore only a backup you made yourself. It also decides who can write to your agents, and what they do without asking.';
+
+  @override
   String get settingsStorageReplace => '모두 대체';
 
   @override

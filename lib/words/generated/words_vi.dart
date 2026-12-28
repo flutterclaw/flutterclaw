@@ -9982,6 +9982,10 @@ class WordsVi extends Words {
       'Trợ lý, đoạn chat, tệp, khóa và cài đặt trên điện thoại này sẽ được thay bằng nội dung trong bản sao lưu.';
 
   @override
+  String get settingsStorageOnlyYours =>
+      'Restore only a backup you made yourself. It also decides who can write to your agents, and what they do without asking.';
+
+  @override
   String get settingsStorageReplace => 'Thay thế tất cả';
 
   @override

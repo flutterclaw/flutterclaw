@@ -10062,6 +10062,10 @@ class WordsEs extends Words {
       'Los agentes, chats, archivos, claves y ajustes de este teléfono se reemplazan por los de la copia.';
 
   @override
+  String get settingsStorageOnlyYours =>
+      'Restaura solo una copia que hayas hecho tú. También decide quién puede escribir a tus agentes y qué hacen sin preguntar.';
+
+  @override
   String get settingsStorageReplace => 'Reemplazar todo';
 
   @override

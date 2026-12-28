@@ -9751,6 +9751,10 @@ class WordsJa extends Words {
       'このスマートフォンのエージェント、チャット、ファイル、キー、設定は、バックアップの内容に置き換えられます。';
 
   @override
+  String get settingsStorageOnlyYours =>
+      'Restore only a backup you made yourself. It also decides who can write to your agents, and what they do without asking.';
+
+  @override
   String get settingsStorageReplace => 'すべて置き換える';
 
   @override

@@ -10125,6 +10125,10 @@ class WordsPt extends Words {
       'Agentes, conversas, arquivos, chaves e configurações deste celular são substituídos pelos do backup.';
 
   @override
+  String get settingsStorageOnlyYours =>
+      'Restore only a backup you made yourself. It also decides who can write to your agents, and what they do without asking.';
+
+  @override
   String get settingsStorageReplace => 'Substituir tudo';
 
   @override

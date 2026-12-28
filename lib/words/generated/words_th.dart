@@ -9925,6 +9925,10 @@ class WordsTh extends Words {
       'เอเจนต์ แชท ไฟล์ คีย์ และการตั้งค่าบนโทรศัพท์เครื่องนี้จะถูกแทนที่ด้วยของในข้อมูลสำรอง';
 
   @override
+  String get settingsStorageOnlyYours =>
+      'Restore only a backup you made yourself. It also decides who can write to your agents, and what they do without asking.';
+
+  @override
   String get settingsStorageReplace => 'แทนที่ทั้งหมด';
 
   @override

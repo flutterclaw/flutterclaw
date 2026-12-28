@@ -10168,6 +10168,10 @@ class WordsRu extends Words {
       'Агенты, чаты, файлы, ключи и настройки на этом телефоне будут заменены теми, что в копии.';
 
   @override
+  String get settingsStorageOnlyYours =>
+      'Restore only a backup you made yourself. It also decides who can write to your agents, and what they do without asking.';
+
+  @override
   String get settingsStorageReplace => 'Заменить всё';
 
   @override

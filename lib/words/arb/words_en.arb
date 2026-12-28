@@ -9759,6 +9759,10 @@
   "settingsStorageRestorePassword": "Password of the backup",
   "settingsStorageNeedsPassword": "This backup opens only with its password.",
   "settingsStorageReplaces": "Agents, chats, files, keys and settings on this phone are replaced by those in the backup.",
+  "settingsStorageOnlyYours": "Restore only a backup you made yourself. It also decides who can write to your agents, and what they do without asking.",
+  "@settingsStorageOnlyYours": {
+    "description": "Warning before a backup replaces everything. “It” is the backup; “they” are the agents"
+  },
   "settingsStorageReplace": "Replace everything",
   "settingsStorageRestoring": "Restoring · {percent}",
   "@settingsStorageRestoring": {

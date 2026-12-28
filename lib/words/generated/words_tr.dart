@@ -10055,6 +10055,10 @@ class WordsTr extends Words {
       'Bu telefondaki ajanlar, sohbetler, dosyalar, anahtarlar ve ayarlar yedektekilerle değiştirilir.';
 
   @override
+  String get settingsStorageOnlyYours =>
+      'Restore only a backup you made yourself. It also decides who can write to your agents, and what they do without asking.';
+
+  @override
   String get settingsStorageReplace => 'Tümünü değiştir';
 
   @override

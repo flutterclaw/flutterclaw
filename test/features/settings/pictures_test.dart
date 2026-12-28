@@ -317,4 +317,42 @@ void main() {
       await tester.shoot('settings/attention full ${look.name}');
     });
   }
+
+  for (final look in [AppLooks.glass, AppLooks.materialLargeText]) {
+    testWidgets('before a backup replaces everything, ${look.name}', (
+      tester,
+    ) async {
+      final app = TestApp()..fillWithSamples();
+      app.outside.chosen = [
+        LocalFile(
+          id: 'b',
+          name: 'flutterclaw-2026-03-17.fcbackup',
+          mimeType: 'application/octet-stream',
+          path: '/tmp/flutterclaw-2026-03-17.fcbackup',
+          size: 4 << 20,
+          read: (_) => const Stream.empty(),
+        ),
+      ];
+      await app.pump(
+        tester,
+        at: _at(const StorageSpot()),
+        look: look,
+        picture: true,
+      );
+      final button = find.text(shownWords.settingsStorageBringBack);
+      await tester.scrollUntilVisible(
+        button,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      // Away from the bar at the top.
+      await Scrollable.ensureVisible(tester.element(button), alignment: 0.5);
+      await tester.pumpAndSettle();
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.shoot('settings/storage restore ${look.name}');
+      expect(find.text(shownWords.settingsStorageOnlyYours), findsOneWidget);
+    });
+  }
 }

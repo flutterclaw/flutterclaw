@@ -7,6 +7,7 @@ import 'package:fc_daemon/fc_daemon.dart' show LocalNode;
 // ignore: implementation_imports
 import 'package:fc_runtime/src/local_runtime.dart' show kernelOf;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/local/node/old_key.dart' show oldKeyName;
 import 'package:flutterclaw/local/node/storage/tar.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 
@@ -295,12 +296,13 @@ void main() {
         throwsA(isA<Trouble>()),
       );
 
-      // Somebody has added a list of who may connect.
+      // Somebody has added a list of who may connect, and a key of version 1.
       await storage
           .bringBack(
             await tar('added', {
               'backup.json': about,
               'home/state.db': database,
+              'secrets.json': '{"$oldKeyName": "known-to-somebody-else"}',
               'home/gateway.db': 'x',
               'home/agents/a/SOUL.md': 'x',
               'elsewhere': 'x',
@@ -312,6 +314,7 @@ void main() {
       final home = test.files.home;
       expect(File('$home/agents/a/SOUL.md').readAsStringSync(), 'x');
       expect(File('$home/gateway.db').readAsBytesSync(), isNot([120]));
+      expect(test.now.connections.clients.value, isEmpty);
       expect(
         FileSystemEntity.typeSync('$home/elsewhere'),
         FileSystemEntityType.notFound,

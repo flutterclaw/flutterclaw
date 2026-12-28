@@ -512,5 +512,15 @@ settings.
 | App switcher | The page that was open, unless the lock or the private screen is on |
 | Search of the system | Nothing. The share sheet of iOS and the launcher of Android learn the names of agents, and nothing they say |
 
-Who may connect to the phone is in none of the backups that the app makes. A restored
-backup brings its settings, agents and routines along: restore only your own.
+Who may connect to the phone is in none of the backups that the app makes. If somebody has
+put a list of clients or the key of version 1 into one, it is left out: after restoring, the
+same programs may connect as before.
+
+Everything else is taken as it stands there, and the app says so before it replaces
+anything: the owners of the messengers and who else may write, the rules and the mode for
+permissions, answers that were given for "Always", whether the gateway is open to the
+network and to which web pages, MCP servers, routines, skills and what the agents remember.
+Whoever made the backup decides what the agents do without asking. A backup without a
+password leaves the keys that are on the phone, and those of MCP servers and of the proxy
+of Signal then go to the addresses in it; a key of a model provider goes only to the host it
+was saved for. So restore only your own.

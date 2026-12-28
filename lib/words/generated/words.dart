@@ -16030,6 +16030,12 @@ abstract class Words {
   /// **'Agents, chats, files, keys and settings on this phone are replaced by those in the backup.'**
   String get settingsStorageReplaces;
 
+  /// Warning before a backup replaces everything. “It” is the backup; “they” are the agents
+  ///
+  /// In en, this message translates to:
+  /// **'Restore only a backup you made yourself. It also decides who can write to your agents, and what they do without asking.'**
+  String get settingsStorageOnlyYours;
+
   /// No description provided for @settingsStorageReplace.
   ///
   /// In en, this message translates to:
