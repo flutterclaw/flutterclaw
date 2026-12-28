@@ -11650,7 +11650,7 @@ abstract class Words {
   /// **'{count, plural, one{1 request waits} other{{count} requests wait}}'**
   String phoneWaiting(int count);
 
-  /// Telegram, WhatsApp and so on, through which people write to the agents
+  /// Telegram, Signal and so on, through which people write to the agents
   ///
   /// In en, this message translates to:
   /// **'Messengers'**
