@@ -15,6 +15,8 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   waits for you.
 - **A new design.** Liquid Glass with the system's own bars on iOS 26 and later, Material 3 Expressive with dynamic color on
   Android. Layouts for foldables, tablets and iPad.
+- **For everybody.** The screens work with a screen reader, a keyboard, very large text, right-to-left languages, without
+  motion and in dark mode, in the same 20 languages as before.
 - **Approvals that say what will happen.** A card shows who gets a message, what changes in a file, how risky a command is and
   which agent wants it. An answer counts for one call, one chat or always.
 - **Protection against pages that give orders.** While text of strangers is in a chat, such as a web page or an e-mail, an agent
