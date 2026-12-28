@@ -431,7 +431,10 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
           null => null,
         },
         float: fab == null ? null : PageFab(fab, extended: !_under),
-        body: OnGroups(isOn: widget.grouped, child: content),
+        body: FabScope(
+          label: fab?.label,
+          child: OnGroups(isOn: widget.grouped, child: content),
+        ),
       ),
     );
     // A page over the whole app has nothing above it that text fields and ink

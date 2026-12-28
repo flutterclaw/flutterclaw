@@ -195,7 +195,8 @@ something stands before it, it has a row of its own below them.
 - What is docked at the bottom on Android has the page behind it, solid, with a short
   fade above. No row shows between it and the navigation bar.
 - A notice stands above what is docked at the bottom of a page and above the floating
-  button of Android with its open choices, and waits while a menu is open.
+  button of Android with its open choices, and waits while a menu is open. An empty page
+  does not repeat the action of that button (`FcEmpty`).
 - One elevation: things that float over scrolling content. No shadows elsewhere.
 
 ## Glass

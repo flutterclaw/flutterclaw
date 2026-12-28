@@ -33,6 +33,19 @@ class PageFab extends StatelessWidget {
   );
 }
 
+/// Says which action floats above the content of a page. Null if there is none.
+class FabScope extends InheritedWidget {
+  const FabScope({required this.label, required super.child, super.key});
+
+  final String? label;
+
+  static String? labelOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<FabScope>()?.label;
+
+  @override
+  bool updateShouldNotify(FabScope oldWidget) => label != oldWidget.label;
+}
+
 class _ExtendedFab extends StatelessWidget {
   const _ExtendedFab(this.action, {required this.extended});
 

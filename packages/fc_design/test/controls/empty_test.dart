@@ -38,6 +38,36 @@ void main() {
       expect(find.text('Do something about it').hitTestable(), findsOneWidget);
     });
 
+    testWidgets('its button is not there twice, ${language.name}', (
+      tester,
+    ) async {
+      var asked = 0;
+      await tester.pumpFcApp(
+        look: FcLook(language, textScale: 2),
+        home: FcPage(
+          title: 'Memory',
+          primaryAction: FcBarItem(
+            id: 'tell',
+            icon: FcIcon.add,
+            label: 'Tell it something',
+            onPressed: () => asked++,
+          ),
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: FcEmpty(
+                title: 'It knows nothing about you',
+                action: 'Tell it something',
+                onAction: () => asked++,
+              ),
+            ),
+          ],
+        ),
+      );
+      await tester.tap(find.text('Tell it something'));
+      expect(asked, 1);
+    });
+
     testWidgets('alone on a page it scrolls between the bars, '
         '${language.name}', (tester) async {
       const text = 'One sentence that says why this is so.';

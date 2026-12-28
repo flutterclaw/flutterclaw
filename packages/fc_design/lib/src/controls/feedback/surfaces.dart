@@ -1,6 +1,7 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../app/fab.dart';
 import '../../app/strings.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/large_text.dart';
@@ -175,12 +176,17 @@ class FcEmpty extends StatelessWidget {
   final Widget? art;
 
   final FcIcon? icon;
+
+  /// Not shown if the button that floats above the page says the same.
   final String? action;
   final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
     final fc = context.fc;
+    final action = FabScope.labelOf(context) == this.action
+        ? null
+        : this.action;
     return Center(
       // Where the letters need more than there is between the bars.
       child: SingleChildScrollView(
@@ -229,7 +235,7 @@ class FcEmpty extends StatelessWidget {
                     ),
                   ),
                 ],
-                if (action case final action?) ...[
+                if (action != null) ...[
                   const SizedBox(height: FcSpace.x5),
                   FcButton(
                     label: action,
