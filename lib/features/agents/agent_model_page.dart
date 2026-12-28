@@ -59,7 +59,7 @@ class _ModelViewState extends ConsumerState<_ModelView> with Acting {
   @override
   void initState() {
     super.initState();
-    unawaited(_machine.models.refresh(agentId: _profile.id));
+    _machine.models.refresh(agentId: _profile.id).ignore();
   }
 
   Future<bool> _change(

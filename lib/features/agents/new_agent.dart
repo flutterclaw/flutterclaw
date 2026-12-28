@@ -58,9 +58,7 @@ class _NewAgentState extends ConsumerState<NewAgent> with Trying {
       }),
     );
     // Whether there is a choice of models is only known with the menu.
-    unawaited(
-      _phoneIn(ref.read(fleetProvider).machines.value)?.models.refresh(),
-    );
+    _phoneIn(ref.read(fleetProvider).machines.value)?.models.refresh().ignore();
   }
 
   @override

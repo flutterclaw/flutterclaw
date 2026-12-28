@@ -67,6 +67,21 @@ void main() {
     },
   );
 
+  testWidgets('the models cannot be read while the machine is away', (
+    tester,
+  ) async {
+    app
+      ..outside.onClipboard = const [_photo]
+      ..machine.models.trouble = const Trouble(TroubleKind.unreachable);
+    await app.pump(tester, at: chatAt(newChat()));
+    await openMenu(tester);
+    await tester.tap(find.text('Paste'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('can’t see pictures'), findsNothing);
+    // Nothing went wrong that belongs in the log.
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a copied text is written as before', (tester) async {
     Copied(tester, text: 'See you at nine');
     await app.pump(tester, at: chatAt(newChat()));

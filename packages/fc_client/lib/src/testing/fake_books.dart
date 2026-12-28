@@ -24,8 +24,12 @@ final class FakeModelBook implements ModelBook {
   /// What the next [refresh] brings.
   ModelMenu? next;
 
+  /// Why nothing can be read from the machine now.
+  Trouble? trouble;
+
   @override
   Future<void> refresh({String? agentId, bool force = false}) async {
+    if (trouble case final trouble?) throw trouble;
     if (next case final brought?) menu.value = brought;
   }
 }

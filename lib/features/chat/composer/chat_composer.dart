@@ -78,10 +78,11 @@ class ChatComposerState extends ConsumerState<ChatComposer>
     }
   }
 
-  /// The list of models says whether the one of this chat sees pictures.
-  void _askForModels() => unawaited(
-    _acts.machine.models.refresh(agentId: _acts.handle.details.value.agent.id),
-  );
+  /// The list of models says whether the one of this chat sees pictures. Without
+  /// a connection nobody is told anything.
+  void _askForModels() => _acts.machine.models
+      .refresh(agentId: _acts.handle.details.value.agent.id)
+      .ignore();
 
   @override
   void dispose() {

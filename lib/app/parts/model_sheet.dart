@@ -22,7 +22,8 @@ Future<void> showModelSheet(
   ValueChanged<String>? onEffort,
   VoidCallback? onUsual,
 }) {
-  unawaited(machine.models.refresh(agentId: agentId));
+  // Offline there is the list of last time.
+  machine.models.refresh(agentId: agentId).ignore();
   return showFcSheet(
     context,
     title: context.words.pickModel,
