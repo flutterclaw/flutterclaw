@@ -3982,6 +3982,9 @@ class WordsUk extends Words {
   String get chatBranch => 'Продовжити в новому чаті';
 
   @override
+  String get chatReport => 'Report this answer';
+
+  @override
   String get chatCut => 'Неповна';
 
   @override

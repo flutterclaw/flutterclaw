@@ -3876,6 +3876,9 @@ class WordsTh extends Words {
   String get chatBranch => 'คุยต่อในแชทใหม่';
 
   @override
+  String get chatReport => 'Report this answer';
+
+  @override
   String get chatCut => 'ไม่สมบูรณ์';
 
   @override

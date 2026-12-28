@@ -3914,6 +3914,9 @@ class WordsEn extends Words {
   String get chatBranch => 'Continue in a new chat';
 
   @override
+  String get chatReport => 'Report this answer';
+
+  @override
   String get chatCut => 'Incomplete';
 
   @override

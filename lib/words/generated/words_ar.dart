@@ -3981,6 +3981,9 @@ class WordsAr extends Words {
   String get chatBranch => 'المتابعة في محادثة جديدة';
 
   @override
+  String get chatReport => 'Report this answer';
+
+  @override
   String get chatCut => 'غير مكتملة';
 
   @override

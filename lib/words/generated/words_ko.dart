@@ -3820,6 +3820,9 @@ class WordsKo extends Words {
   String get chatBranch => '새 채팅에서 계속';
 
   @override
+  String get chatReport => 'Report this answer';
+
+  @override
   String get chatCut => '중간에 끊김';
 
   @override

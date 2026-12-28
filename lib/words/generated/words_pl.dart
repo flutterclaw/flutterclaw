@@ -3982,6 +3982,9 @@ class WordsPl extends Words {
   String get chatBranch => 'Kontynuuj w nowym czacie';
 
   @override
+  String get chatReport => 'Report this answer';
+
+  @override
   String get chatCut => 'Niepełna';
 
   @override

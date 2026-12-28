@@ -3952,6 +3952,9 @@ class WordsPt extends Words {
   String get chatBranch => 'Continuar em nova conversa';
 
   @override
+  String get chatReport => 'Report this answer';
+
+  @override
   String get chatCut => 'Incompleta';
 
   @override

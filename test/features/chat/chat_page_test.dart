@@ -344,6 +344,28 @@ void main() {
     ]);
   });
 
+  testWidgets('an answer can be reported by mail, all of which is shown', (
+    tester,
+  ) async {
+    final chat = app.chatNamed('Ben')
+      ..add(
+        const AgentReply(id: 'bad', text: 'Rude & “odd”.', model: 'some-model'),
+      );
+    await app.pump(tester, at: chatAt(chat.ref));
+    final report = tester
+        .widgetList<FcReply>(find.byType(FcReply))
+        .singleWhere((reply) => reply.text?.startsWith('Rude') ?? false)
+        .actions
+        .singleWhere((action) => action.label == 'Report this answer');
+    report.onSelected!();
+    await tester.pumpAndSettle();
+    final mail = Uri.parse(app.outside.calls.single.substring(5));
+    expect(mail.scheme, 'mailto');
+    expect(mail.path, 'contact@flutterclaw.ai');
+    expect(mail.query, isNot(contains('+')));
+    expect(mail.queryParameters['body'], 'Model: some-model\n\nRude & “odd”.');
+  });
+
   testWidgets('leaves apps alone that a link could set off', (tester) async {
     app
         .chatNamed('Trip to Lisbon')

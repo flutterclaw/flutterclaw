@@ -92,6 +92,13 @@ class AnswerView extends StatelessWidget {
             section: 1,
             onSelected: () => acts.shareText(reply.text),
           ),
+        if (reply.text.isNotEmpty)
+          FcAction(
+            label: words.chatReport,
+            icon: FcIcon.warning,
+            section: 1,
+            onSelected: () => acts.report(reply.text, model: reply.model),
+          ),
       ],
     );
   }

@@ -3967,6 +3967,9 @@ class WordsCs extends Words {
   String get chatBranch => 'Pokračovat v novém chatu';
 
   @override
+  String get chatReport => 'Report this answer';
+
+  @override
   String get chatCut => 'Neúplná';
 
   @override

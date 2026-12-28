@@ -13,6 +13,7 @@ import '../../app/services/speech.dart';
 import '../../app/state/joined_drafts.dart';
 import '../../words/words.dart';
 import '../chats/chat_deeds.dart' show ExportedChat;
+import '../settings/links.dart' show Links;
 import 'change_model.dart';
 import 'chat_sounds.dart';
 import 'composer/draft_desk.dart';
@@ -316,6 +317,10 @@ final class ChatActs {
   void shareText(String text) => unawaited(
     perform(() => _ref.read(outsideProvider).share(text: text, from: _page)),
   );
+
+  /// About an answer that nobody should get. Google Play asks for a way to say so.
+  void report(String text, {String? model}) =>
+      openLink(Links.answerReport(text, model: model));
 
   // The chat.
 

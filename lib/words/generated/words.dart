@@ -6334,6 +6334,12 @@ abstract class Words {
   /// **'Continue in a new chat'**
   String get chatBranch;
 
+  /// In the menu of an answer: writes a mail to the makers of the app about an answer that is offensive or harmful
+  ///
+  /// In en, this message translates to:
+  /// **'Report this answer'**
+  String get chatReport;
+
   /// Below an answer that ends too early, because the model had no more room. Agrees with “answer”
   ///
   /// In en, this message translates to:

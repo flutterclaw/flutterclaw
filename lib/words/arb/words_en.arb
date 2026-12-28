@@ -4094,6 +4094,10 @@
   "@chatBranch": {
     "description": "Starts a new chat that shares everything up to this message"
   },
+  "chatReport": "Report this answer",
+  "@chatReport": {
+    "description": "In the menu of an answer: writes a mail to the makers of the app about an answer that is offensive or harmful"
+  },
   "chatCut": "Incomplete",
   "@chatCut": {
     "description": "Below an answer that ends too early, because the model had no more room. Agrees with “answer”"

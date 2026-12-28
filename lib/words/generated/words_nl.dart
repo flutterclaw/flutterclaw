@@ -3936,6 +3936,9 @@ class WordsNl extends Words {
   String get chatBranch => 'Verder in een nieuwe chat';
 
   @override
+  String get chatReport => 'Report this answer';
+
+  @override
   String get chatCut => 'Onvolledig';
 
   @override

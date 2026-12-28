@@ -3938,6 +3938,9 @@ class WordsTr extends Words {
   String get chatBranch => 'Yeni sohbette devam et';
 
   @override
+  String get chatReport => 'Report this answer';
+
+  @override
   String get chatCut => 'Tamamlanmadı';
 
   @override

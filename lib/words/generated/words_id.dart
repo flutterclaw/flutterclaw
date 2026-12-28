@@ -3917,6 +3917,9 @@ class WordsId extends Words {
   String get chatBranch => 'Lanjutkan di chat baru';
 
   @override
+  String get chatReport => 'Report this answer';
+
+  @override
   String get chatCut => 'Tidak lengkap';
 
   @override

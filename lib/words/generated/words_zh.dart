@@ -3754,6 +3754,9 @@ class WordsZh extends Words {
   String get chatBranch => '在新对话中继续';
 
   @override
+  String get chatReport => 'Report this answer';
+
+  @override
   String get chatCut => '回答不完整';
 
   @override

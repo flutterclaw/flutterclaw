@@ -3903,6 +3903,9 @@ class WordsVi extends Words {
   String get chatBranch => 'Tiếp tục trong đoạn chat mới';
 
   @override
+  String get chatReport => 'Report this answer';
+
+  @override
   String get chatCut => 'Chưa đầy đủ';
 
   @override

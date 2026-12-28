@@ -3819,6 +3819,9 @@ class WordsJa extends Words {
   String get chatBranch => '新しいチャットで続ける';
 
   @override
+  String get chatReport => 'Report this answer';
+
+  @override
   String get chatCut => '途中で終了';
 
   @override

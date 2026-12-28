@@ -3921,6 +3921,9 @@ class WordsHi extends Words {
   String get chatBranch => 'नई चैट में जारी रखें';
 
   @override
+  String get chatReport => 'Report this answer';
+
+  @override
   String get chatCut => 'अधूरा';
 
   @override
