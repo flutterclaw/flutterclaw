@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:fc_client/fc_client.dart';
 import 'package:fc_client/testing.dart';
 
@@ -221,7 +222,8 @@ final class SampleChats {
           arguments: const {'url': 'https://www.test.example/heat-pumps'},
           target: 'test.example/heat-pumps',
           state: StepState.running,
-          startedAt: ago(),
+          // Counted while it is on the screen, by a clock that no test sets.
+          startedAt: clock.now().subtract(const Duration(seconds: 12)),
         ),
       ],
     ),
