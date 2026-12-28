@@ -9,6 +9,7 @@ import '../../foundation/metrics.dart';
 import '../../foundation/motion.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../../material/soft_size.dart';
 
 /// The line below a field: help, or what is wrong. Changes with a fade and pushes
@@ -105,7 +106,7 @@ class _SupportTextState extends State<SupportText> {
               child: FcIconView(FcIcon.failed, size: line * 0.85, color: ink),
             ),
             Expanded(
-              child: Text(error, style: style.copyWith(color: ink)),
+              child: WholeWords(error, style: style.copyWith(color: ink)),
             ),
           ],
         ),
@@ -114,7 +115,7 @@ class _SupportTextState extends State<SupportText> {
       child = SizedBox(
         key: const ValueKey(#help),
         width: double.infinity,
-        child: Text(
+        child: WholeWords(
           text,
           style: style.copyWith(color: fc.colors.textSecondary),
         ),

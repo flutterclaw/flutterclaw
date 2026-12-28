@@ -6,6 +6,7 @@ import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../balanced_text.dart';
 import '../button.dart';
 import '../ground.dart';
@@ -86,7 +87,7 @@ class FcBanner extends StatelessWidget {
                   children: [
                     Padding(
                       padding: EdgeInsets.symmetric(vertical: inset),
-                      child: Text(text, style: style),
+                      child: WholeWords(text, style: style),
                     ),
                     if (action case final action?)
                       Transform.translate(

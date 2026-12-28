@@ -5,6 +5,7 @@ import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/text_width.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../pressable.dart';
 import 'dialog_field.dart';
 import 'dialog_place.dart';
@@ -43,9 +44,9 @@ class AppleAlert extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: FcSpace.x2,
                     children: [
-                      Text(content.title, style: fc.type.headline),
+                      WholeWords(content.title, style: fc.type.headline),
                       if (content.message case final message?)
-                        Text(
+                        WholeWords(
                           message,
                           style: fc.type.callout.copyWith(
                             color: fc.colors.textSecondary,

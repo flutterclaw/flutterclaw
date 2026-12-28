@@ -1,6 +1,8 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import '../foundation/whole_words.dart';
+
 /// Centered text whose lines are about equally long, so that no word stands
 /// alone in the last one. For titles and sentences, not for paragraphs.
 class FcBalancedText extends StatelessWidget {
@@ -11,7 +13,7 @@ class FcBalancedText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Balanced(
-    child: Text(text, textAlign: TextAlign.center, style: style),
+    child: WholeWords(text, textAlign: TextAlign.center, style: style),
   );
 }
 

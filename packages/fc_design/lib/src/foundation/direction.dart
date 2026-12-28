@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import 'whole_words.dart';
+
 /// The direction [text] is written in, by its first letter, as a browser does for
 /// `dir="auto"`. [fallback] for text without letters.
 TextDirection textDirectionOf(String text, TextDirection fallback) {
@@ -173,11 +175,10 @@ class NaturalText extends StatelessWidget {
   Widget build(BuildContext context) {
     final around = Directionality.of(context);
     final direction = _direction(text, around);
-    return Text(
+    return WholeWords(
       inOwnOrder(text, direction),
       style: style,
       maxLines: maxLines,
-      overflow: maxLines == null ? null : TextOverflow.ellipsis,
       textDirection: direction,
       textAlign:
           textAlign ??

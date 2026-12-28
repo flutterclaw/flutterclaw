@@ -109,6 +109,7 @@ export 'src/foundation/platform_themes.dart';
 export 'src/foundation/theme.dart';
 export 'src/foundation/type.dart';
 // Motion shared by the components.
+export 'src/foundation/whole_words.dart' show WholeWords;
 export 'src/material/motion.dart';
 export 'src/material/soft_size.dart';
 export 'src/material/spring_shape.dart';

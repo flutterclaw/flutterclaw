@@ -8,6 +8,7 @@ import '../../foundation/icons.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
 import '../action.dart';
+import '../../foundation/whole_words.dart';
 import '../feedback/spinner.dart';
 import '../feedback/tone_icon.dart';
 import '../ground.dart';
@@ -378,7 +379,7 @@ class ToneText extends StatelessWidget {
               ),
             ),
           ),
-          TextSpan(text: text),
+          TextSpan(text: withWholeWords(text), semanticsLabel: text),
         ],
       ),
       maxLines: maxLines,

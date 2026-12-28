@@ -1,0 +1,131 @@
+import 'package:fc_design/src/foundation/direction.dart';
+import 'package:fc_design/src/foundation/whole_words.dart';
+import 'package:fc_design/testing.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+const _korean = '에이전트가 이 휴대폰의 캘린더와 연락처를 사용할 수 있게 허용합니다.';
+const _japanese = 'このスマートフォンのカレンダーをエージェントが使えるようにします。';
+
+/// The words at both sides of every end of a line.
+List<(String, String)> _breaks(WidgetTester tester) {
+  final paragraph = tester.renderObject<RenderParagraph>(find.byType(RichText));
+  final text = paragraph.text.toPlainText();
+  final found = <(String, String)>[];
+  var top = double.negativeInfinity;
+  for (var index = 0; index < text.length; index++) {
+    final boxes = paragraph.getBoxesForSelection(
+      TextSelection(baseOffset: index, extentOffset: index + 1),
+    );
+    if (boxes.isEmpty || boxes.first.right - boxes.first.left < 1) continue;
+    if (boxes.first.top > top + 8 && index > 0) {
+      found.add((text.substring(0, index), text.substring(index)));
+    }
+    top = boxes.first.top;
+  }
+  return found;
+}
+
+void main() {
+  test('text in most languages stays the very same', () {
+    for (final text in [
+      '',
+      'Hello',
+      'Привет, мир',
+      'مرحبا بالعالم',
+      'नमस्ते 1',
+    ]) {
+      expect(identical(withWholeWords(text), text), isTrue, reason: text);
+    }
+    expect(withWholeWords('Lobster 🦞'), 'Lobster 🦞');
+  });
+
+  test('joins the syllables of a word and its particle, not two words', () {
+    String shown(String text) => withWholeWords(text).replaceAll('\u2060', '+');
+    expect(shown('새 채팅'), '새 채+팅');
+    expect(shown('Molty가'), 'Molty+가');
+    expect(shown('“답”을'), '“답”+을');
+    expect(shown('10분'), '10+분');
+    // A slash is a good place to end a line.
+    expect(shown('키/모델'), '키/모+델');
+  });
+
+  testWidgets('a line in Korean ends between two words', (tester) async {
+    await tester.runAsync(loadFcScripts);
+    for (final width in [150.0, 210.0, 290.0]) {
+      await tester.pumpFc(
+        Center(
+          key: ValueKey(width),
+          child: SizedBox(width: width, child: const NaturalText(_korean)),
+        ),
+      );
+      final breaks = _breaks(tester);
+      expect(breaks, isNotEmpty);
+      for (final (before, after) in breaks) {
+        expect(before, endsWith(' '), reason: '$before|$after');
+      }
+    }
+  });
+
+  testWidgets('the last line of Japanese is more than a syllable', (
+    tester,
+  ) async {
+    await tester.runAsync(loadFcScripts);
+    var broken = 0;
+    for (var width = 120.0; width < 420; width += 7) {
+      await tester.pumpFc(
+        Center(
+          key: ValueKey(width),
+          child: SizedBox(width: width, child: const NaturalText(_japanese)),
+        ),
+      );
+      final breaks = _breaks(tester);
+      if (breaks.isEmpty) continue;
+      broken++;
+      final last = breaks.last.$2.replaceAll('\u2060', '');
+      expect(last.length, greaterThanOrEqualTo(4), reason: '$width');
+    }
+    expect(broken, greaterThan(20));
+  });
+
+  testWidgets('who listens or copies gets the text as it was written', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpFc(const Center(child: WholeWords(_korean)));
+    expect(find.bySemanticsLabel(_korean), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpFc(
+      Center(
+        child: SelectionContainer(
+          delegate: _NoSelection(),
+          child: const WholeWords(_korean),
+        ),
+      ),
+    );
+    expect(find.text(_korean), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('the joiners take no room', (tester) async {
+    await tester.runAsync(loadFcScripts);
+    double width(String text) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: const TextStyle(fontSize: 17, letterSpacing: -0.43),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final width = painter.width;
+      painter.dispose();
+      return width;
+    }
+
+    const word = '에이전트가';
+    expect(width(withWholeWords(word)), closeTo(width(word), 0.5));
+  });
+}
+
+final class _NoSelection extends StaticSelectionContainerDelegate {}

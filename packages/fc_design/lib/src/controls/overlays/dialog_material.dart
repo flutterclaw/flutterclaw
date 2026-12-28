@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart' show Material;
 import '../../app/native/native_dialogs.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
+import '../../foundation/whole_words.dart';
 import '../button.dart';
 import 'dialog_field.dart';
 import 'dialog_place.dart';
@@ -49,9 +50,9 @@ class MaterialFcDialog extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: FcSpace.x4,
                       children: [
-                        Text(content.title, style: fc.type.heading),
+                        WholeWords(content.title, style: fc.type.heading),
                         if (content.message case final message?)
-                          Text(
+                          WholeWords(
                             message,
                             style: fc.type.callout.copyWith(
                               color: fc.colors.textSecondary,
