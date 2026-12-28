@@ -105,5 +105,8 @@ JsonMap errorSurface(
         view.auth.contains(ProviderAuth.apiKey) &&
         !view.isSignedIn)
       'auth_kind': 'api_key',
+    // Clients offer to connect one, and do not say that a key was refused.
+    if (failure.failure == LlmFailure.notConfigured && provider == null)
+      'provider_missing': true,
   };
 }

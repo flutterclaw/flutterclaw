@@ -45,6 +45,17 @@ void main() {
     );
   });
 
+  test('a phone without any provider does not speak of a refused key', () {
+    const nothing = LlmException(LlmFailure.notConfigured, 'No model');
+    final surface = errorSurface(nothing, providers: const []);
+    expect(surface['provider_missing'], isTrue);
+    expect(surface['layer'], 'auth');
+    expect(
+      errorSurface(refused, providers: [provider()]),
+      isNot(contains('provider_missing')),
+    );
+  });
+
   test(
     'a chat that is loaded says the same about it as its event did',
     () async {
