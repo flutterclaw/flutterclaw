@@ -146,6 +146,10 @@ abstract base class _ChatSessionBase {
     _ => null,
   };
 
+  /// The same without the message [id], which was asked beside the chat.
+  List<TimelineItem>? itemsBeside(String id) =>
+      _itemsNow?.where((item) => item.id != 'u:$id').toList();
+
   void _followSides() {
     unawaited(_sidesSubscription?.cancel());
     _sidesSubscription = _sides.revision.changes.listen((_) {

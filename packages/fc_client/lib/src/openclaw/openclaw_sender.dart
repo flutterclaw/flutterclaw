@@ -14,6 +14,7 @@ import '../api/trouble.dart';
 import '../ports/outbox.dart';
 import 'chat/chat_settings.dart';
 import 'chat/gateway_files.dart';
+import 'chat/side_questions.dart';
 import 'openclaw_core.dart';
 import 'openclaw_errors.dart';
 import 'openclaw_session_keys.dart';
@@ -28,10 +29,16 @@ const _isolateFrom = 32 * 1024;
 /// The id of a message is its idempotency key, so the gateway takes it once
 /// however often it is offered.
 final class OpenClawSender implements ChatSender {
-  OpenClawSender(this._core, this._settings, {required this.isRunning});
+  OpenClawSender(
+    this._core,
+    this._settings,
+    this._sides, {
+    required this.isRunning,
+  });
 
   final OpenClawCore _core;
   final ChatSettings _settings;
+  final SideQuestions _sides;
 
   /// Whether an answer is being written in the chat.
   final bool Function(String sessionKey) isRunning;
@@ -141,7 +148,8 @@ final class OpenClawSender implements ChatSender {
             ).toJson(),
         ],
     };
-    final queueMode = !_sendsQueueMode || !isRunning(key)
+    final question = SideQuestions.questionIn(text);
+    final queueMode = !_sendsQueueMode || !isRunning(key) || question != null
         ? null
         : mode == SendMode.afterThis
         ? 'followup'
@@ -156,6 +164,9 @@ final class OpenClawSender implements ChatSender {
       await _send(gateway, params, cancel);
     }
     _offered.remove(id);
+    if (question != null && question.isNotEmpty) {
+      _sides.sent(key, question, runId: id);
+    }
   });
 
   Future<void> _send(

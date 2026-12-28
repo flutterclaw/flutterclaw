@@ -46,7 +46,7 @@ final class OpenClawMachine implements ManagedMachine {
     MachineContext context, {
     OpenClawSetup setup = const OpenClawSetup(),
   }) : _core = OpenClawCore(record, context, setup) {
-    _sender = OpenClawSender(_core, _settings, isRunning: _isRunning);
+    _sender = OpenClawSender(_core, _settings, _sides, isRunning: _isRunning);
     _core
       ..sender = _sender
       ..isBusy = (() => isBusy)
@@ -70,7 +70,14 @@ final class OpenClawMachine implements ManagedMachine {
   late final OpenClawModels _models = OpenClawModels(_core, _agents);
   late final OpenClawRoutines _routines = OpenClawRoutines(_core, _agents);
   late final OpenClawSkills _skills = OpenClawSkills(_core);
-  late final SideQuestions _sides = SideQuestions(_core, onSettled: _idleMaybe);
+  late final SideQuestions _sides = SideQuestions(
+    _core,
+    onSettled: _idleMaybe,
+    itemsBeside: (key, runId) => _open.values
+        .where((session) => session.ref.chatId == key)
+        .firstOrNull
+        ?.itemsBeside(runId),
+  );
   late final OpenClawChats _chats = OpenClawChats(_core, _sessions);
 
   final Map<String, OpenClawChatSession> _open = {};

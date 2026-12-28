@@ -19,8 +19,11 @@ final _log = Logger('client.openclaw.sides');
 /// never has them, so nobody could tell later whether one has arrived. The
 /// answer comes once, to those who are connected at that moment.
 final class SideQuestions {
-  SideQuestions(this._core, {required this._onSettled})
-    : _books = SideBooks(_core.setup.clock) {
+  SideQuestions(
+    this._core, {
+    required this._onSettled,
+    required this._itemsBeside,
+  }) : _books = SideBooks(_core.setup.clock) {
     _unbind = _core.onGateway(_bind);
   }
 
@@ -33,6 +36,10 @@ final class SideQuestions {
 
   /// Called when nothing is waited for any more.
   final void Function() _onSettled;
+
+  /// The items of the session [key] without the message [runId], if they are
+  /// loaded.
+  final List<TimelineItem>? Function(String key, String runId) _itemsBeside;
   final SideBooks _books;
   late final void Function() _unbind;
   StreamSubscription<LinkEvent>? _events;
@@ -92,8 +99,23 @@ final class SideQuestions {
     );
   }
 
-  /// Takes the answer to a question that was asked elsewhere, or sent like a
-  /// message because it has a file, beside a chat with [items].
+  /// The outbox has sent [question] beside the session [key] as the message
+  /// [runId], because it has a file or begins the chat.
+  void sent(String key, String question, {required String runId}) {
+    // The answer can be faster.
+    if (has(key, runId)) return;
+    of(key).begin(
+      SideKind.question,
+      question,
+      items: _itemsBeside(key, runId),
+      name: runId,
+    );
+    // It can have been answered while there was no connection.
+    unawaited(_check());
+  }
+
+  /// Takes the answer to a question that was asked elsewhere, beside a chat with
+  /// [items].
   void take(ChatSideResult result, {List<TimelineItem>? items}) {
     final RunScope(:runId, :sessionKey) = result.scope;
     if (sessionKey == null) return;

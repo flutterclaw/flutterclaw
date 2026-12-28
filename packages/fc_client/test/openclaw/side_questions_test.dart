@@ -4,6 +4,7 @@ library;
 import 'package:fc_client/src/api/chat_handle.dart';
 import 'package:fc_client/src/api/machine.dart';
 import 'package:fc_client/src/api/trouble.dart';
+import 'package:fc_client/src/testing/fake_file.dart';
 import 'package:fc_core/fc_core.dart';
 import 'package:test/test.dart';
 
@@ -278,6 +279,100 @@ void main() {
     expect(reply, isA<CommandFillsComposer>());
     expect((reply as CommandFillsComposer).text, '/btw ');
     expect(rig.requests('chat.send'), isEmpty);
+  });
+
+  group('what goes the way of a message', () {
+    const picture = FakeFile(
+      id: 'f',
+      name: 'dot.png',
+      mimeType: 'image/png',
+      bytes: [1],
+    );
+
+    /// Sends a question with a file, and gives the id the gateway knows it by.
+    Future<String> send(ChatHandle chat) async {
+      rig.gateway.methods['chat.send'] = (params, _) {
+        final run = '${params['idempotencyKey']}';
+        rig.sessions[key] = session(runs: [run]);
+        return {'runId': run, 'status': 'started'};
+      };
+      chat.send(const ChatMessage(text: '/btw what is it', files: [picture]));
+      await rig.until(() => rig.requests('chat.send').isNotEmpty, 'sent');
+      await settle();
+      return rig.requests('chat.send').single.str('idempotencyKey')!;
+    }
+
+    test('is a question beside the chat too when it has a file', () async {
+      final chat = await open();
+      await begin('r1');
+      final run = await send(chat);
+      // To steer a turn with it would tell the agent.
+      expect(
+        rig.requests('chat.send').single.keys,
+        isNot(contains('queueMode')),
+      );
+      expect(texts(chat).last, 'what is it > waiting');
+      expect(texts(chat).join(), isNot(contains('/btw')));
+      await end('r1');
+      await settle();
+      expect(chat.details.value.isRunning, isFalse);
+      await rig.time.advance(const Duration(minutes: 2));
+      await answer(run);
+      expect(texts(chat).last, 'what is it > A test.');
+      expect(rig.machine.isBusy, isFalse);
+    });
+
+    test('is told as lost when the answer cannot come any more', () async {
+      final chat = await open();
+      await send(chat);
+      rig.sessions[key] = session();
+      await reconnect();
+      await rig.until(() => texts(chat).last.contains('lost'), 'the loss');
+      expect(texts(chat).last, 'what is it > lost');
+    });
+
+    test('can begin a chat', () async {
+      final chat = rig.machine.newChat('main');
+      await chat.run('/btw what is it');
+      await rig.until(() => rig.requests('chat.send').isNotEmpty, 'sent');
+      await settle(30);
+      final sent = rig.requests('chat.send').single;
+      final own = sent.str('sessionKey')!;
+      rig.sessions[own] = {...session(), 'key': own};
+      expect(texts(chat), hasLength(1));
+      expect(texts(chat).single, startsWith('what is it >'));
+      await rig.event('chat', {
+        'runId': sent['idempotencyKey'],
+        'sessionKey': own,
+        'state': 'final',
+        'message': {'role': 'assistant', 'content': 'No active session.'},
+      });
+      await settle();
+      expect(texts(chat).single, 'what is it > No active session.');
+    });
+  });
+
+  test('two at the same time get their own answers', () async {
+    final chat = await open();
+    final first = await ask(chat, '/btw what is it');
+    final second = await ask(chat, '/SIDE\nwhat is it');
+    expect(first, isNot(second));
+    await answer(second, text: 'Second.');
+    await answer(first, text: 'First.');
+    await answer(first, text: 'Again.');
+    expect(texts(chat).skip(2), [
+      'what is it > First.',
+      'what is it > Second.',
+    ]);
+  });
+
+  test('stopping the agent leaves a question alone', () async {
+    final chat = await open();
+    await begin('r1');
+    await ask(chat, '/btw what is it');
+    await chat.stop();
+    expect(rig.requests('chat.abort').single['runId'], 'r1');
+    expect(texts(chat).last, 'what is it > waiting');
   });
 
   test('what was asked on another device is shown', () async {

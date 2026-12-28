@@ -34,6 +34,7 @@ version 4.
 - **Strangers in a messenger** are in `channels.pairing.*`, for clients that may administer. *Dismiss* turns somebody down
   as on the phone, where they stay silent for 30 days; in the reference they can ask again at once.
 - **A question on the side**, `/btw` or `/side`. The app sends it with `chat.send` around the outbox, also while a run goes on.
+  Only one with a file, or one that begins a chat, goes through the outbox, without `queueMode`, which would steer the run.
   The answer is `chat.side_result`, which comes once and is in no transcript, so the app shows it on a card between the
   messages for as long as it runs. The gateway counts the question among the `activeRunIds` of the session; the app does not
   take that for work on the conversation. After a new connection it asks for the session, and a question that is no longer in
