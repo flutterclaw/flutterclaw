@@ -2,9 +2,10 @@ import 'dart:async';
 
 import 'package:fc_design/fc_design.dart';
 import 'package:fc_design/testing.dart';
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart'
-    show EditableText, Locale, Navigator, SizedBox;
+    show EditableText, Locale, Navigator, Scrollable, Size, SizedBox, ValueKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/parts/winged_orb.dart';
 import 'package:flutterclaw/local/this_phone.dart';
@@ -898,6 +899,44 @@ void main() {
         expect(tester.binding.hasScheduledFrame, isFalse);
       }
       semantics.dispose();
+    });
+  }
+
+  for (final look in [AppLooks.glassLargeText, AppLooks.materialLargeText]) {
+    testWidgets('nothing runs through the way back, ${look.name}', (
+      tester,
+    ) async {
+      await _newApp(accounts: ['anthropic']).pump(
+        tester,
+        at: _welcome,
+        look: look.inWindow(const Size(360, 560), look.padding),
+      );
+      final title = find.textContaining('I’m Molty');
+      final back = tester.getRect(find.bySemanticsLabel(shownWords.appBack));
+      Future<Set<int>> colorsBeside() async {
+        final stage = tester.renderObject<RenderRepaintBoundary>(
+          find.byKey(const ValueKey(#fcStage)),
+        );
+        return (await tester.runAsync(() async {
+          final image = await stage.toImage();
+          final pixels = (await image.toByteData())!;
+          final line = back.center.dy.round() * image.width;
+          final colors = {
+            for (var x = back.right.ceil() + 4; x < image.width - 24; x++)
+              pixels.getUint32((line + x) * 4),
+          };
+          image.dispose();
+          return colors;
+        }))!;
+      }
+
+      // At rest nothing lies over the light behind the orb.
+      expect((await colorsBeside()).length, greaterThan(1));
+      final scroll = Scrollable.of(tester.element(title)).position;
+      scroll.jumpTo(tester.getRect(title).center.dy - back.center.dy);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(title).center.dy, closeTo(back.center.dy, 1));
+      expect(await colorsBeside(), hasLength(1));
     });
   }
 

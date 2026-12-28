@@ -121,7 +121,16 @@ class Stage extends StatelessWidget {
           );
           final main = Column(
             children: [
-              Expanded(child: fixed == null ? scroll : _Fading(child: scroll)),
+              Expanded(
+                child: _Fading(
+                  // The clock, and the way back unless that is on the other side.
+                  covered:
+                      padding.top +
+                      (onBack == null || isWide ? 0 : FcSpace.x1 + fc.target),
+                  hasButtons: fixed != null,
+                  child: scroll,
+                ),
+              ),
               if (fixed case final actions?)
                 FcNoticeInset(
                   child: Padding(
@@ -200,34 +209,92 @@ class _Art extends StatelessWidget {
   );
 }
 
-/// What scrolls below the buttons fades out instead of being cut.
-class _Fading extends StatelessWidget {
-  const _Fading({required this.child});
+/// What scrolls below the clock and the buttons fades out instead of being cut.
+class _Fading extends StatefulWidget {
+  const _Fading({
+    required this.covered,
+    required this.hasButtons,
+    required this.child,
+  });
 
+  /// How far from the top nothing of [child] shows once it has moved.
+  final double covered;
+
+  /// At the bottom.
+  final bool hasButtons;
   final Widget child;
+
+  @override
+  State<_Fading> createState() => _FadingState();
+}
+
+class _FadingState extends State<_Fading> {
+  var _isScrolled = false;
+
+  bool _onScroll(Notification note) {
+    final metrics = switch (note) {
+      ScrollNotification(depth: 0, :final metrics) => metrics,
+      // The content is another one, and shorter.
+      ScrollMetricsNotification(depth: 0, :final metrics) => metrics,
+      _ => null,
+    };
+    final isScrolled = (metrics?.extentBefore ?? 0) > 0.5;
+    if (metrics != null && isScrolled != _isScrolled) {
+      setState(() => _isScrolled = isScrolled);
+    }
+    return false;
+  }
 
   @override
   Widget build(BuildContext context) {
     final page = context.colors.groupedPage;
+    Widget fade(double height, List<Color> colors) => DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: colors,
+        ),
+      ),
+      child: SizedBox(height: height, width: double.infinity),
+    );
     return Stack(
       fit: StackFit.expand,
       children: [
-        child,
+        NotificationListener<Notification>(
+          onNotification: _onScroll,
+          child: widget.child,
+        ),
         Align(
-          alignment: Alignment.bottomCenter,
+          alignment: Alignment.topCenter,
           child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [page.withValues(alpha: 0), page],
-                ),
+            child: AnimatedOpacity(
+              // Nothing lies over the orb until it moves.
+              opacity: _isScrolled ? 1 : 0,
+              duration: context.fc.motion.duration(FcMove.fade),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ColoredBox(
+                    color: page,
+                    child: SizedBox(
+                      height: widget.covered,
+                      width: double.infinity,
+                    ),
+                  ),
+                  fade(FcSpace.x4, [page, page.withValues(alpha: 0)]),
+                ],
               ),
-              child: const SizedBox(height: FcSpace.x8, width: double.infinity),
             ),
           ),
         ),
+        if (widget.hasButtons)
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: IgnorePointer(
+              child: fade(FcSpace.x8, [page.withValues(alpha: 0), page]),
+            ),
+          ),
       ],
     );
   }
