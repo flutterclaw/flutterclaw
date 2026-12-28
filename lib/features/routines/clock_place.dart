@@ -1,4 +1,5 @@
 import 'package:fc_client/fc_client.dart';
+import 'package:fc_core/fc_core.dart' show joinSentences;
 import 'package:flutter/widgets.dart';
 
 import '../../app/look/machines.dart';
@@ -84,6 +85,6 @@ final class ClockPlace {
       : isAndroid
       ? words.routinesLateAndroid
       : advice
-      ? '${words.routinesLateIos} ${words.routinesLateElsewhere}'
+      ? joinSentences([words.routinesLateIos, words.routinesLateElsewhere])
       : words.routinesLateIos;
 }

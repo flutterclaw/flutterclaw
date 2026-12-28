@@ -1,4 +1,5 @@
 import 'package:fc_client/fc_client.dart';
+import 'package:fc_core/fc_core.dart' show joinSentences;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/services.dart' show TextCapitalization;
 import 'package:flutter/widgets.dart';
@@ -164,7 +165,7 @@ class _EditRoutineState extends ConsumerState<EditRoutine> with Acting {
       },
       say: (trouble) => saved == null
           ? words.trouble(trouble)
-          : '${words.routinesMayNotSaved} ${words.trouble(trouble)}',
+          : joinSentences([words.routinesMayNotSaved, words.trouble(trouble)]),
     );
     if (!mounted) return;
     final routine = saved;

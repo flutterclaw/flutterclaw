@@ -1,4 +1,5 @@
 import 'package:fc_client/fc_client.dart' show Routine;
+import 'package:fc_core/fc_core.dart' show joinSentences;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -126,11 +127,11 @@ class _AskingViewState extends State<_AskingView> with Acting {
           _list(
             rules,
             header: words.agentsRulesAlways(profile.name),
-            footer: [
+            footer: joinSentences([
               words.agentsRulesMore(profile.name),
               if (profile.approvalMode != ApprovalMode.off)
                 words.agentsRulesStrangers,
-            ].join(' '),
+            ]),
           )
         else if (profile.approvalMode != ApprovalMode.off)
           SliverToBoxAdapter(

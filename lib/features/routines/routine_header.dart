@@ -1,4 +1,5 @@
 import 'package:fc_client/fc_client.dart';
+import 'package:fc_core/fc_core.dart' show joinSentences;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -69,7 +70,7 @@ class RoutineHeader extends StatelessWidget {
               ),
               Semantics(
                 header: true,
-                child: Text(
+                child: WholeWords(
                   words.scheduleWithZone(
                     routine.timing,
                     When.of(context),
@@ -79,7 +80,7 @@ class RoutineHeader extends StatelessWidget {
                   style: context.type.title,
                 ),
               ),
-              Text(
+              WholeWords(
                 words.routinesAgentOn(agent.name, machine.nameIn(context)),
                 textAlign: TextAlign.center,
                 style: context.type.callout.copyWith(
@@ -105,7 +106,10 @@ class RoutineHeader extends StatelessWidget {
             FcBanner(
               tone: FcTone.info,
               icon: FcIcon.waiting,
-              text: '${words.waitingMore(wait)} ${words.routinesWaitAnyway}',
+              text: joinSentences([
+                words.waitingMore(wait),
+                words.routinesWaitAnyway,
+              ]),
             ),
           // Why it failed comes before the button that tries again.
           ?failure,

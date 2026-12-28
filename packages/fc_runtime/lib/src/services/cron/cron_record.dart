@@ -1,3 +1,5 @@
+import 'package:fc_core/fc_core.dart';
+
 import '../../api/cron.dart';
 import '../../api/host.dart';
 import '../../kernel/kernel.dart';
@@ -46,7 +48,7 @@ import 'cron_run_watch.dart';
     saved: saved,
     tell: () {
       if (settled.pauseReason case final reason?) {
-        tellCronFailure(kernel, saved, [reason, ?result.error].join(' '));
+        tellCronFailure(kernel, saved, joinSentences([reason, ?result.error]));
       } else if (isForApp) {
         showCronNotice(kernel, NoticeKind.routine, saved, summary);
       }

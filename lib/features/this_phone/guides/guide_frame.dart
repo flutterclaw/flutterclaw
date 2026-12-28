@@ -1,3 +1,4 @@
+import 'package:fc_core/fc_core.dart' show joinSentences;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -89,7 +90,7 @@ class _GuideFrameState extends ConsumerState<GuideFrame>
               act(() => connections.setReach(GatewayReach.network)),
         ),
         const SizedBox(height: FcSpace.x4),
-        Text(
+        WholeWords(
           ref.watch(factsProvider).isAndroid
               ? words.phoneReachNote
               : words.phoneReachNoteIos,
@@ -161,10 +162,7 @@ class GotIn extends StatelessWidget {
               color: context.colors.tone(FcTone.success).ink,
             ),
             title: words.phoneGotIn(name),
-            text: switch (next) {
-              final next? => '$next ${words.phoneGotInWhy}',
-              null => words.phoneGotInWhy,
-            },
+            text: joinSentences([?next, words.phoneGotInWhy]),
           ),
           FcButton(
             label: words.appDone,

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fc_client/fc_client.dart';
+import 'package:fc_core/fc_core.dart' show joinSentences;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -66,7 +67,10 @@ class LinkStrip extends ConsumerWidget {
           onAction: () => context.cover(SignInAgainCover(machine.id)),
         ),
         _ => (
-          text: '${words.linkBlocked(name)} ${words.trouble(trouble)}',
+          text: joinSentences([
+            words.linkBlocked(name),
+            words.trouble(trouble),
+          ]),
           action: words.linkFix,
           onAction: fix,
         ),

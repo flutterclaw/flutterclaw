@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fc_core/fc_core.dart' show joinSentences;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -36,7 +37,10 @@ class FullPhoneBanner extends ConsumerWidget {
       padding: EdgeInsets.fromLTRB(margin, FcSpace.x4, margin, 0),
       child: FcBanner(
         tone: FcTone.danger,
-        text: '${words.linkPhoneCannotStore} ${words.linkPhoneFreeUp}',
+        text: joinSentences([
+          words.linkPhoneCannotStore,
+          words.linkPhoneFreeUp,
+        ]),
         action: words.linkLookAgain,
         onAction: () => unawaited(lookForSpace(context, storage)),
       ),

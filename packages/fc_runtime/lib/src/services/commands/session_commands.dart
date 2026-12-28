@@ -246,12 +246,12 @@ Future<CommandOutcome> _stop(CommandCall call) async {
   return CommandReply(
     waiting == 0
         ? call.say('Stopped.')
-        : [
+        : joinSentences([
             call.say('Stopped.'),
             call.say('In the queue: {count}. Continue with /queue resume.', {
               'count': waiting,
             }),
-          ].join(' '),
+          ]),
   );
 }
 
