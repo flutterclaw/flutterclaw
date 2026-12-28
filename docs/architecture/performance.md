@@ -70,7 +70,7 @@ Budgets for a phone of the middle class. **No phone has measured any of this yet
 |---|---|
 | A picture is built and painted in 8 ms | Half of a frame at 60 Hz, a whole one at 120 Hz |
 | The page shows itself without the agents, the network or a font | They come when they come |
-| While an answer arrives, 8 pictures a second | On an emulator each costs 30 ms of the processor and wakes 15 threads |
+| While an answer arrives, at most a dozen pictures a second | The orb and the words share 8, the others are for what appears. On an emulator each costs 30 ms of the processor and wakes threads 15 times |
 | Nothing happens: no picture and no timer | [energy.md](energy.md) |
 
 `tool/bench.dart` goes through what people do most, with 500 chats and with chats of 200

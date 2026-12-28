@@ -71,6 +71,8 @@ void main() {
         await tester.pump();
       }
       await end(tester, chat, live);
+      // The orb and the words share eight a second. The others are for what
+      // appears, and for a table or code that gets wider.
       expect(pictures, inInclusiveRange(35, 70));
     });
 
