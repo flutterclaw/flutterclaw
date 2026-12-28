@@ -229,6 +229,12 @@ abstract interface class PromptService {
   /// when it has.
   Future<Admission> cancel(String admissionId);
 
+  /// Lets a waiting prompt run next, ahead of the others of its session, and
+  /// stops the turn that runs now. It also lets a held queue go on. Does nothing
+  /// to a prompt that has started. Refused with `admission_started` when it is
+  /// over.
+  Future<Admission> sendNext(String admissionId);
+
   /// Stops the running turn. Its partial text is kept. Does nothing when no
   /// turn runs. A [generation] that is not the running one is refused with
   /// `stale_generation`, so a late tap cannot stop the next turn.

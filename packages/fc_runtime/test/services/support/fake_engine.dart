@@ -278,6 +278,10 @@ final class FakePrompts implements PromptService {
   }) async => interrupted.add(sessionId);
 
   @override
+  Future<Admission> sendNext(String admissionId) =>
+      throw UnsupportedError('No test of the services needs it');
+
+  @override
   Future<void> resumeQueue(String sessionId) async => resumed.add(sessionId);
 
   @override

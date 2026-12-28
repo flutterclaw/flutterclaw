@@ -84,6 +84,7 @@ Map<String, Future<Object?> Function(HermesGateway gateway)> _canonicalOnly() =>
       'replaceQueued': (g) =>
           g.prompts.replaceQueued('a', 'x1', 'new', submissionId: 's2'),
       'steerQueued': (g) => g.prompts.steerQueued('a', 'x1'),
+      'sendQueuedNext': (g) => g.prompts.sendQueuedNext('a', 'x1'),
       'resumeQueue': (g) => g.prompts.resumeQueue('a'),
       'resolveUnknown': (g) => g.prompts.resolveUnknown(
         'a',
@@ -140,6 +141,7 @@ void main() {
       'prompt.receipt',
       'prompt.replace_queued',
       'prompt.steer_queued',
+      'prompt.send_queued_next',
       'prompt.resolve_unknown',
       'prompt.cancel',
     ]) {

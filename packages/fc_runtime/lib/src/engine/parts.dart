@@ -43,6 +43,9 @@ abstract final class PromptPriority {
 
   /// A note for a turn that ended before it could read it.
   static const int returnedNote = 20;
+
+  /// A waiting prompt the user picked. One picked later goes before it.
+  static const int picked = 30;
 }
 
 /// The turns, as the other parts of the engine see them. Implemented by the

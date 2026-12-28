@@ -187,6 +187,38 @@ final class LocalPrompts implements PromptService, TurnHost {
     return cancelled;
   }
 
+  @override
+  Future<Admission> sendNext(String admissionId) async {
+    final store = _kernel.store;
+    final admission = store.admissions.require(admissionId);
+    if (admission.status == AdmissionStatus.started) return admission;
+    if (admission.status != AdmissionStatus.queued) {
+      throw RuntimeRefusal(
+        RefusalReason.admissionStarted,
+        detail: 'The prompt is over.',
+        generation: admission.generation,
+      );
+    }
+    final sessionId = admission.sessionId;
+    final sent = store.transaction(() {
+      if (store.sessions.frame(sessionId).queueHeld) {
+        store.sessions.update(sessionId, {'queue_held': 0});
+      }
+      return store.admissions.putFirst(
+        admissionId,
+        atLeast: PromptPriority.picked,
+      );
+    });
+    _scheduler
+      ..unstick(sessionId)
+      ..announce(sessionId);
+    if (_scheduler.turnOf(sessionId) != null) {
+      _scheduler.slotOf(sessionId)?.stop(StopReason.newMessage);
+    }
+    _scheduler.poke();
+    return sent;
+  }
+
   static bool _isQueued(Admission admission) =>
       admission.status == AdmissionStatus.queued;
 

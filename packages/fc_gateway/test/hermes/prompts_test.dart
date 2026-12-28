@@ -120,6 +120,7 @@ void main() {
         ({'unattended': true}, 'invalid_params'),
         ({'goal_resume': 'g'}, 'unsupported_control'),
         ({'surface': 'toaster'}, 'invalid_params'),
+        ({'hud_origin': true}, 'invalid_params'),
         (
           {
             'attachments': ['nowhere'],
@@ -281,6 +282,40 @@ void main() {
       expect(lab.model.requests, hasLength(1));
       await client.call('prompt.resume_queue', {'session_id': id});
       expect((await client.endOf(second)).payload['text'], 'Two.');
+    });
+  });
+
+  group('a waiting prompt goes next', () {
+    test('when a client asks for it, and stops the turn before it', () async {
+      lab.model
+        ..hangs(first: 'I')
+        ..says('Three.')
+        ..says('Two.');
+      final first = await client.submit(id, 'one');
+      await client.event('message.delta');
+      final second = await client.submit(id, 'two');
+      final third = await client.submit(id, 'three');
+      final state = await client.call('session.resume', {'session_id': id});
+      expect(
+        [
+          for (final row in (state['pending']! as List).cast<JsonMap>())
+            (row['text'], '${row['controls']}'),
+        ],
+        [('one', '[]'), ('two', '[send_next]'), ('three', '[send_next]')],
+      );
+      final receipt = await client.call('prompt.send_queued_next', {
+        'session_id': id,
+        'admission_id': third['admission_id'],
+      });
+      expect(receipt['admission_id'], third['admission_id']);
+      await client.endOf(first);
+      expect((await client.endOf(third)).payload['text'], 'Three.');
+      expect((await client.endOf(second)).payload['text'], 'Two.');
+      final late = await client.refusalOf('prompt.send_queued_next', {
+        'session_id': id,
+        'admission_id': third['admission_id'],
+      });
+      expect(late.reason, 'admission_started');
     });
   });
 

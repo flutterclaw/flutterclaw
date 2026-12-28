@@ -305,6 +305,77 @@ void main() {
     expect(gate.started, ['1', '2']);
   });
 
+  group('a prompt that was picked', () {
+    test('runs next and stops the turn before it', () async {
+      final gate = _Gate();
+      final engine = TestEngine(llm: FakeLlm(fallback: gate.reply));
+      final session = await engine.newSession();
+      final running = await engine.submit(session.id, '1');
+      await engine.submit(session.id, '2');
+      final third = await engine.submit(session.id, '3');
+      final fourth = await engine.submit(session.id, '4');
+      await engine.until(() => gate.started.isNotEmpty);
+      await engine.prompts.sendNext(third.id);
+      expect((await engine.turnEnd(running.id)).status, TurnStatus.interrupted);
+      await engine.until(() => gate.started.length == 2);
+      expect(gate.started, ['1', '3']);
+      // Now it runs, and a second press does not stop it.
+      final again = await engine.prompts.sendNext(third.id);
+      expect(again.status, AdmissionStatus.started);
+      expect(engine.prompts.isRunning(session.id), isTrue);
+
+      gate.open('3');
+      await engine.until(() => gate.started.length == 3);
+      expect(gate.started.last, '2');
+      gate.open('2');
+      await engine.until(() => gate.started.length == 4);
+      gate.open('4');
+      await engine.turnEnd(fourth.id);
+      await expectLater(
+        engine.prompts.sendNext(third.id),
+        throwsA(
+          isA<RuntimeRefusal>().having(
+            (refusal) => refusal.reason,
+            'reason',
+            RefusalReason.admissionStarted,
+          ),
+        ),
+      );
+    });
+
+    test('goes before one that was picked earlier', () async {
+      final gate = _Gate();
+      final engine = TestEngine(llm: FakeLlm(fallback: gate.reply));
+      final session = await engine.newSession();
+      await engine.submit(session.id, '1');
+      final second = await engine.submit(session.id, '2');
+      final third = await engine.submit(session.id, '3');
+      await engine.until(() => gate.started.isNotEmpty);
+      final first = engine.prompts.sendNext(second.id);
+      await engine.prompts.sendNext(third.id);
+      await first;
+      await engine.until(() => gate.started.length == 2);
+      gate.open('3');
+      await engine.until(() => gate.started.length == 3);
+      expect(gate.started, ['1', '3', '2']);
+    });
+
+    test('lets a held queue go', () async {
+      final gate = _Gate();
+      final engine = TestEngine(llm: FakeLlm(fallback: gate.reply));
+      final session = await engine.newSession();
+      await engine.submit(session.id, '1');
+      await engine.submit(session.id, '2');
+      final third = await engine.submit(session.id, '3');
+      await engine.until(() => gate.started.isNotEmpty);
+      await engine.prompts.interrupt(session.id);
+      await engine.prompts.sendNext(third.id);
+      await engine.until(() => gate.started.length == 2);
+      expect(gate.started, ['1', '3']);
+      expect(engine.sessions.snapshot(session.id).queueHeld, isFalse);
+    });
+  });
+
   test('a held queue goes on when asked to', () async {
     final gate = _Gate();
     final engine = TestEngine(llm: FakeLlm(fallback: gate.reply));

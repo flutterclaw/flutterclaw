@@ -36,11 +36,16 @@ final class PhoneRig {
   late final ChatApp _app = ChatApp(
     dial: (_) async {
       if (isCut) throw const SocketException('Nobody answers');
-      return _socket = _gateway.connectApp();
+      final socket = _gateway.connectApp();
+      return _socket = isOlder ? _OlderSocket(socket) : socket;
     },
     requester: _requester,
   );
   MessageSocket? _socket;
+
+  /// Whether the next connection is to a gateway that cannot let a waiting
+  /// message go next.
+  bool isOlder = false;
 
   /// While this is set nobody answers.
   bool isCut = false;
@@ -103,4 +108,33 @@ final class _Requester implements HttpRequester {
 
   @override
   void close() {}
+}
+
+/// Hides from the app that a waiting message can go next.
+final class _OlderSocket implements MessageSocket {
+  _OlderSocket(this._socket);
+
+  final MessageSocket _socket;
+
+  @override
+  Stream<String> get messages => _socket.messages.map(
+    (message) =>
+        message.replaceAll('"controls":["send_next"]', '"controls":[]'),
+  );
+
+  @override
+  Future<SocketClose> get done => _socket.done;
+
+  @override
+  bool get isOpen => _socket.isOpen;
+
+  @override
+  String? get protocol => _socket.protocol;
+
+  @override
+  void send(String message) => _socket.send(message);
+
+  @override
+  Future<void> close([int code = 1000, String reason = '']) =>
+      _socket.close(code, reason);
 }

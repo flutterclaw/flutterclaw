@@ -9,7 +9,7 @@ Hermes.
    shows its chats, answers its approvals, and lends it the phone.
 
 The reference is Hermes Agent `main` as of December 2026 (1.0.6, commit
-`03c5a0cd`). The contract is `hermes-gateway-v1`: JSON-RPC 2.0 over a WebSocket at
+`8ec821ac`). The contract is `hermes-gateway-v1`: JSON-RPC 2.0 over a WebSocket at
 `/api/ws`, with a REST surface on the same origin. Hermes publishes it as an
 OpenRPC document, against which our messages are validated in tests.
 
@@ -75,6 +75,11 @@ otherwise.
   with the reason `lru_evict` as well. Desktop opens its chat again only after the second
   one, and then shows the answer the phone goes on with. Both are messages of Hermes, but Hermes
   itself sends only the first.
+- **A waiting message.** It can be cancelled and it can go next (`prompt.send_queued_next`, `send_next` in its `controls`).
+  It can neither be edited in its place nor be given to the turn that runs, and `controls` does not name those two.
+- **`hud_origin`** of a prompt is taken and has no effect: the small window of Desktop that it speaks of can only see the screen of
+  a computer.
+- **Versions of a file** (`rollback.*`) are not kept. Desktop says so in the history of a file.
 - **`process.stop`**, which `/stop` of a client calls, ends the helpers of the chat and says how
   many in `delegations`. `killed` is always 0: programs of an agent end with its command.
 - **The official Hermes mobile app is closed source.** We never tested against it

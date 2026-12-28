@@ -67,6 +67,13 @@ final class PromptMethods {
           return sessionHandle(call.runtime, call.session());
         },
       )
+      // Not in a line behind a slow request about the chat: it stops the turn.
+      ..add(
+        'prompt.send_queued_next',
+        required: waiting,
+        isOrdered: false,
+        handler: _sendNext,
+      )
       // The runtime neither edits a waiting prompt nor hands it to the turn
       // that runs. `controls` of the prompt says so; this is for the others.
       ..add('prompt.steer_queued', required: waiting, handler: _refuseQueued)
@@ -125,6 +132,14 @@ final class PromptMethods {
       _questions().askAs(admission.id, asking, by: call.principal);
     }
     return admissionReceipt(admission, profile: profile);
+  }
+
+  Future<JsonMap> _sendNext(HermesCall call) async {
+    final admission = _named(call, call.session(), call.text('admission_id'));
+    if (admission.status == AdmissionStatus.queued && !isOwnInput(admission)) {
+      throw refusal('unsupported_control');
+    }
+    return _receiptOf(call, await call.runtime.prompts.sendNext(admission.id));
   }
 
   static JsonMap _refuseQueued(HermesCall call) {

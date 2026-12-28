@@ -92,64 +92,74 @@ void main() {
     ]);
   });
 
-  test('a queued message is sent before the others', () async {
-    rig.model
-      ..hangs(first: 'Once')
-      ..says('To the second.')
-      ..says('To the first.');
-    say('Tell a story');
-    await viewer.sees(['me: Tell a story', 'agent: Once…']);
-    say('First', mode: SendMode.afterThis);
-    final second = say('Second', mode: SendMode.afterThis);
-    await viewer.sees([
-      'me: Tell a story',
-      'agent: Once…',
-      'me: First (queued)',
-      'me: Second (queued)',
-    ]);
-    await chat.sendNow(second);
-    await viewer.sees([
-      'me: Tell a story',
-      'agent: Once',
-      'me: Second',
-      'agent: To the second.',
-      'me: First',
-      'agent: To the first.',
-    ]);
-    expect(viewer.items[2].id, second);
-  });
+  for (final isOlder in [false, true]) {
+    group(isOlder ? 'on an older gateway' : 'on a new gateway', () {
+      setUp(() async {
+        if (!isOlder) return;
+        rig.isOlder = true;
+        await rig.drop();
+      });
 
-  test('a held message is sent before the others', () async {
-    rig.model
-      ..hangs(first: 'Once')
-      ..says('To the second.')
-      ..says('To the first.')
-      ..says('To the third.');
-    say('Tell a story');
-    await viewer.sees(['me: Tell a story', 'agent: Once…']);
-    say('First', mode: SendMode.afterThis);
-    final second = say('Second', mode: SendMode.afterThis);
-    say('Third', mode: SendMode.afterThis);
-    await chat.stop();
-    await viewer.sees([
-      'me: Tell a story',
-      'agent: Once',
-      'me: First (held)',
-      'me: Second (held)',
-      'me: Third (held)',
-    ]);
-    await chat.sendNow(second);
-    await viewer.sees([
-      'me: Tell a story',
-      'agent: Once',
-      'me: Second',
-      'agent: To the second.',
-      'me: First',
-      'agent: To the first.',
-      'me: Third',
-      'agent: To the third.',
-    ]);
-  });
+      test('a queued message is sent before the others', () async {
+        rig.model
+          ..hangs(first: 'Once')
+          ..says('To the second.')
+          ..says('To the first.');
+        say('Tell a story');
+        await viewer.sees(['me: Tell a story', 'agent: Once…']);
+        say('First', mode: SendMode.afterThis);
+        final second = say('Second', mode: SendMode.afterThis);
+        await viewer.sees([
+          'me: Tell a story',
+          'agent: Once…',
+          'me: First (queued)',
+          'me: Second (queued)',
+        ]);
+        await chat.sendNow(second);
+        await viewer.sees([
+          'me: Tell a story',
+          'agent: Once',
+          'me: Second',
+          'agent: To the second.',
+          'me: First',
+          'agent: To the first.',
+        ]);
+        expect(viewer.items[2].id, second);
+      });
+
+      test('a held message is sent before the others', () async {
+        rig.model
+          ..hangs(first: 'Once')
+          ..says('To the second.')
+          ..says('To the first.')
+          ..says('To the third.');
+        say('Tell a story');
+        await viewer.sees(['me: Tell a story', 'agent: Once…']);
+        say('First', mode: SendMode.afterThis);
+        final second = say('Second', mode: SendMode.afterThis);
+        say('Third', mode: SendMode.afterThis);
+        await chat.stop();
+        await viewer.sees([
+          'me: Tell a story',
+          'agent: Once',
+          'me: First (held)',
+          'me: Second (held)',
+          'me: Third (held)',
+        ]);
+        await chat.sendNow(second);
+        await viewer.sees([
+          'me: Tell a story',
+          'agent: Once',
+          'me: Second',
+          'agent: To the second.',
+          'me: First',
+          'agent: To the first.',
+          'me: Third',
+          'agent: To the third.',
+        ]);
+      });
+    });
+  }
 
   test('a stopped agent goes on without a message', () async {
     rig.model

@@ -118,10 +118,11 @@ final class TurnActions {
     final admission = _chat.book.admissionOf(itemId);
     // What is still on this phone goes out as soon as it can.
     if (admission?.status != AdmissionStatus.queued) return;
+    if (admission!.canGoNext) return _letGoNext(admission.id);
     await _chat.now(() async {
       final facts = _chat.facts;
       final message = _contentOf(itemId);
-      if (_line.firstOrNull?.id == admission!.id || message == null) {
+      if (_line.firstOrNull?.id == admission.id || message == null) {
         // It is the next one, so it only needs room.
         if (facts.isHeld) await _prompts.resumeQueue(_id);
         if (facts.isRunning) await _sessions.interrupt(_id);
@@ -153,6 +154,15 @@ final class TurnActions {
       }
     });
   }
+
+  Future<void> _letGoNext(String admissionId) => _chat.now(() async {
+    try {
+      await _prompts.sendQueuedNext(_id, admissionId);
+    } on RpcError catch (error) {
+      // It is over already, so nothing is left to hurry.
+      if (error.reason != 'admission_started') rethrow;
+    }
+  });
 
   /// What the user of this phone said with [admission].
   UserMessage? _messageOf(HermesAdmission admission) => _chat.book.waiting.items

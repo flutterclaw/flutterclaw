@@ -24,6 +24,7 @@ const Map<String, Param> promptOptions = {
   'interrupted': Param.flag,
   'voice_turn': Param.flag,
   'voice_aside': Param.object,
+  'hud_origin': Param.flag,
   'display_kind': Param.text,
   'title_preview': Param.text,
   'reply_to': Param.object,
@@ -85,6 +86,7 @@ void _checkSwitches(HermesCall call) {
   final isBad =
       (surface != null && !_surfaces.contains(surface)) ||
       (call.has('voice_context') && surface != 'voice-live') ||
+      (call.flag('hud_origin') && surface != 'voice-live') ||
       (kind != null && kind != 'hidden') ||
       (call.flag('hermes_launched') && !isFinite) ||
       // Only the terminal of a computer may run without anybody to ask, and

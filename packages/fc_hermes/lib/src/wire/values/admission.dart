@@ -89,6 +89,7 @@ final class HermesAdmission {
 
   /// What the server lets us do with a queued prompt, for example `steer`.
   final List<String> controls;
+  bool get canGoNext => controls.contains('send_next');
   final bool isSteering;
   final String? clientName;
   final bool isAutomatic;

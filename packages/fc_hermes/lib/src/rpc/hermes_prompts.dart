@@ -136,6 +136,17 @@ final class HermesPrompts {
     }),
   );
 
+  /// Lets a prompt that waits in line run next and stops the running turn. Only
+  /// for one with [HermesAdmission.canGoNext]: older servers do not know it.
+  Future<HermesAdmission> sendQueuedNext(
+    String sessionId,
+    String admissionId,
+  ) async => HermesAdmission.fromJson(
+    await _canonical('prompt.send_queued_next', sessionId, {
+      'admission_id': admissionId,
+    }),
+  );
+
   /// Lets the line move on after an interruption that held it.
   Future<void> resumeQueue(String sessionId) =>
       _canonical('prompt.resume_queue', sessionId);

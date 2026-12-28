@@ -103,6 +103,7 @@ final class HermesHub {
         'resumed_handshake': true,
         'session_authority': true,
         'reply_surface': true,
+        'hud_origin': true,
         'replay_paging': true,
       },
     },

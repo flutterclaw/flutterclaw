@@ -317,6 +317,24 @@ WHERE admission_id = ?''',
       )
       ?.strOrNull('turn_id');
 
+  /// Puts a waiting prompt before the others of its session, with a priority of
+  /// at least [atLeast]. Only the rest of a turn that was cut off, see [requeue],
+  /// stays before it.
+  Admission putFirst(String id, {required int atLeast}) => _db.transaction(() {
+    _db.run(
+      '''
+UPDATE session_admissions SET priority = MAX(priority, ?, MIN(99, COALESCE((
+  SELECT MAX(o.priority) + 1 FROM session_admissions o
+  WHERE o.target_session_id = session_admissions.target_session_id
+    AND o.admission_id != session_admissions.admission_id
+    AND o.status = 'queued' AND o.priority < 100
+), 0)))
+WHERE status = 'queued' AND admission_id = ?''',
+      [atLeast, id],
+    );
+    return require(id);
+  });
+
   /// Puts an orphan or an undecided prompt back in front of the queue, to go on
   /// from what its turn has stored. [countsAsCrash] is false for a turn the
   /// system had put to sleep before it ended the process.

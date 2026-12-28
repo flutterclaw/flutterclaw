@@ -28,19 +28,26 @@ JsonMap admissionReceipt(Admission admission, {required String profile}) => {
   'execution_generation': admission.generation,
 };
 
+/// Whether a person sent the prompt, and not the phone by itself.
+bool isOwnInput(Admission admission) =>
+    admission.principalId != Principal.system.id;
+
 /// A prompt that waits, runs or needs a decision, in the `pending` list of a
 /// session.
 ///
-/// `controls` is empty because the runtime can neither edit a waiting prompt nor
-/// hand it to the running turn; clients then offer neither.
+/// `controls` names what clients may offer for it. The runtime can neither edit a
+/// waiting prompt nor hand it to the running turn.
 JsonMap pendingRow(Admission admission, {required String profile}) => {
   ...admissionReceipt(admission, profile: profile),
   'input_id': admission.submissionId,
   'text': admission.displayText ?? admission.text,
-  'controls': const <String>[],
+  'controls': [
+    if (admission.status == AdmissionStatus.queued && isOwnInput(admission))
+      'send_next',
+  ],
   'steering': false,
   'client': null,
-  'automation': admission.principalId == Principal.system.id,
+  'automation': !isOwnInput(admission),
   'display_kind': admission.isHidden ? 'hidden' : null,
   'detached_hold': null,
 };

@@ -161,10 +161,12 @@ offered without one. It makes at most four pictures for a call and eight for a t
 A provider that refuses a picture is not followed by another one. The costs of both
 are booked on the chat like those of any call.
 
-### Stop, steer, redirect
+### Stop, send next, steer, redirect
 
 - **Stop** ends the turn and holds the queue. Text already shown is kept.
   A tool that had started is reported as "interrupted, effects unknown".
+- **Send next** puts one waiting prompt before all others, stops the turn that runs and lets a held queue go on.
+  The latest pick goes first. Only the rest of a turn that was cut off stays before it.
 - **Steer** adds a note after the current tool, in the envelope Hermes uses.
 - **Redirect** drops the answer being written and continues with the note.
 
