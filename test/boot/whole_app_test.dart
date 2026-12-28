@@ -129,9 +129,6 @@ void main() {
     expect(said, contains('assistant: It is **Paris**, on the Seine.'));
     expect(said.last, 'assistant: ok');
 
-    // It would try to come back, and an attempt that is still running when the
-    // tear-down closes it is an error nobody in the zone of this test hears.
-    await remote.close();
     await tester.leave();
     semantics.dispose();
     await phone.endProcess();

@@ -142,6 +142,9 @@ its words will be. This is how the app makes one chat of them. The code is in
   `status.update` are ours: the app says in its own words what a turn waits for. An empty
   `thinking.delta` ends the wait. A Hermes server has only a sentence, where the app looks
   for "retrying in … s" and for a limit.
+- **Files.** A client sees the workspace of an agent as `/workspace` and everything else of
+  the app below `/phone`, in what the socket sends and over REST in chats and routines. The
+  same names can be asked for in `/api/fs` and `/api/files`.
 - **Deleting** cannot be taken back in either protocol. The app hides a routine first and
   deletes it when the notice with "Undo" is gone.
 
