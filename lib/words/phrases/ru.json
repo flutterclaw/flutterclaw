@@ -337,7 +337,7 @@
   "{deed}: {details}": "{deed}: {details}",
   "The phone could not look this up. It shows what the agent wrote.": "Телефону не удалось это найти. Здесь показано то, что написал агент.",
   "{day}, all day": "{day}, весь день",
-  "{from} to {to}, all day": "С {from} по {to}, весь день",
+  "{from} to {to}, all day": "{from} – {to}, весь день",
   "{from} to {to}": "{from} – {to}",
   "Order, pay or sign up on a web page": "Заказать, оплатить или зарегистрироваться на веб-странице",
   "Use a web page": "Действовать на веб-странице",

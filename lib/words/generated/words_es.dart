@@ -1656,7 +1656,7 @@ class WordsEs extends Words {
 
   @override
   String get agentsAskFooter =>
-      'No pregunta para escribir en sus propios archivos, para añadir o cambiar citas, contactos y recordatorios, ni para leer de los servicios que conectaste. Comprar algo siempre necesita tu permiso. Las rutinas tienen su propia configuración.';
+      'No pregunta para escribir en sus propios archivos, para agregar o cambiar eventos, contactos y recordatorios, ni para leer de los servicios que conectaste. Comprar algo siempre necesita tu permiso. Las rutinas tienen su propia configuración.';
 
   @override
   String agentsAskNeverTitle(String name) {
