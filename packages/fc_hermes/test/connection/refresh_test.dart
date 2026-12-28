@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_hermes/fc_hermes.dart';
 import 'package:test/test.dart';
@@ -58,6 +60,43 @@ void main() {
       await rig.open('a');
       await rig.time.settle();
       expect(rig.story('a'), ['snapshot 0', 1, 'snapshot 0', 2, 3]);
+    });
+  });
+
+  test('an answer that gets ahead of events can wait for them', () async {
+    await Rig.run((rig) async {
+      final session = rig.server.addSession('a');
+      await rig.open('a');
+      final storage = Completer<void>();
+      rig.server.handlers['session.resume'] = (_) async {
+        await storage.future;
+        return {
+          'session_id': 'a',
+          'messages_omitted': true,
+          'replay_epoch': session.epoch,
+          'last_sequence': 0,
+        };
+      };
+      final refreshed = rig.connection.openSession('a');
+      await rig.time.settle();
+      rig.server.publish(session, 'notice', {'message': 'held back'});
+      List<Object>? seen;
+      final asked = rig.connection
+          .callSession('process.list', 'a')
+          .then((_) => rig.connection.eventsArrived('a'))
+          .then((_) async {
+            // They are handed out one microtask after the other.
+            await Future<void>.delayed(Duration.zero);
+            seen = rig.story('a');
+          });
+      await rig.time.elapse(const Duration(milliseconds: 1));
+      expect(rig.server.methods, contains('process.list'));
+      expect(seen, isNull);
+      storage.complete();
+      await rig.time.elapse(const Duration(milliseconds: 1));
+      await refreshed;
+      await asked;
+      expect(seen, contains(1));
     });
   });
 

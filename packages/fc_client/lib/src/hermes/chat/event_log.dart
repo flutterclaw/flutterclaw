@@ -108,7 +108,8 @@ final class EventLog {
     } on RpcError {
       // A refusal is an answer as well.
     }
-    // Events that came before it are handed out one microtask after the other.
+    await connection.eventsArrived(sessionId);
+    // They are handed out one microtask after the other.
     await Future<void>.delayed(Duration.zero);
     return page;
   }

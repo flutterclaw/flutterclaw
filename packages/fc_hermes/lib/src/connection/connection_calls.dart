@@ -216,6 +216,12 @@ extension HermesCalls on HermesConnection {
     }
   }, cancel);
 
+  /// Completes when every event of the session [sessionId] that has arrived is in
+  /// [HermesConnection.frames]. While the session is brought up to date they are
+  /// kept back, and the answer to a request can get ahead of them.
+  Future<void> eventsArrived(String sessionId) async =>
+      await _sessions[sessionId]?.whenReleased();
+
   /// Tells the connection what a change returned, before its event arrives, so
   /// that the next change is based on it.
   void noteMutation(HermesMutation mutation) =>

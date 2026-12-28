@@ -47,6 +47,7 @@ final class OpenSession {
 
   /// Frames that arrived while the session is being brought up to date.
   List<HermesFrame>? _held;
+  Completer<void>? _released;
 
   /// Completes when the session follows the current connection.
   Completer<void> synced = Completer();
@@ -73,7 +74,17 @@ final class OpenSession {
   List<HermesFrame> release() {
     final frames = _held ?? const [];
     _held = null;
+    _released?.complete();
+    _released = null;
     return frames;
+  }
+
+  /// Completes when no frame waits any more.
+  Future<void> whenReleased() async {
+    // It can be held again as soon as the frames are looked at.
+    while (_held != null) {
+      await (_released ??= Completer()).future;
+    }
   }
 
   /// Requests for this session wait until it is synced again.
@@ -118,6 +129,8 @@ final class OpenSession {
   void fail(Object error, StackTrace stack) {
     if (!firstSnapshot.isCompleted) firstSnapshot.completeError(error, stack);
     if (!synced.isCompleted) synced.completeError(error, stack);
+    _released?.completeError(error, stack);
+    _released = null;
   }
 }
 
