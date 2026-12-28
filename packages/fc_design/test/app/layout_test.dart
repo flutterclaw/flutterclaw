@@ -122,41 +122,55 @@ void main() {
         addTearDown(focus.dispose);
         var closed = 0;
         await tester.pumpFcApp(
-          home: FcPanes(
-            list: const NumbersPage(),
-            details: [
-              FcPage(
-                key: const ValueKey('chat'),
-                title: 'Chat',
-                bottom: EditableText(
-                  controller: text,
-                  focusNode: focus,
-                  style: const TextStyle(fontSize: 16),
-                  cursorColor: const Color(0xFF000000),
-                  backgroundCursorColor: const Color(0xFF000000),
-                ),
-                child: const SizedBox.expand(),
-              ),
+          home: FcShell(
+            destinations: const [
+              FcDestination(id: 'a', label: 'A', icon: FcIcon.chats),
+              FcDestination(id: 'b', label: 'B', icon: FcIcon.inbox),
             ],
-            empty: const SizedBox(),
-            onBack: () => closed++,
+            selected: 'a',
+            onSelect: (_) {},
+            body: FcPanes(
+              list: const NumbersPage(),
+              details: [
+                FcPage(
+                  key: const ValueKey('chat'),
+                  title: 'Chat',
+                  bottom: EditableText(
+                    controller: text,
+                    focusNode: focus,
+                    style: const TextStyle(fontSize: 16),
+                    cursorColor: const Color(0xFF000000),
+                    backgroundCursorColor: const Color(0xFF000000),
+                  ),
+                  child: const SizedBox.expand(),
+                ),
+              ],
+              empty: const SizedBox(),
+              onBack: () => closed++,
+            ),
           ),
           look: look,
         );
         focus.requestFocus();
         await tester.pump();
         final state = tester.state(find.byType(EditableText));
-        for (final size in const [
-          Size(1366, 1024),
-          Size(700, 840),
-          Size(1366, 1024),
-          Size(400, 840),
+        // Every width at which something changes, and the ones beside it.
+        const widths = [
+          320.0, 393.0, 600.0, 700.0, 839.0, 840.0, 1024.0, 1200.0, 1600.0, //
+        ];
+        for (final size in [
+          const Size(1366, 1024),
+          const Size(700, 840),
+          for (final width in widths) Size(width, 900),
+          for (final width in widths.reversed) Size(width, 900),
+          const Size(400, 840),
         ]) {
           tester.view.physicalSize = size * 2;
           await tester.pump();
           expect(focus.hasFocus, isTrue, reason: '$size');
           await tester.pump(const Duration(seconds: 1));
           expect(tester.state(find.byType(EditableText)), same(state));
+          expect(tester.takeException(), isNull, reason: '$size');
         }
         expect(closed, 0);
         focus.unfocus();
