@@ -98,6 +98,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       look: (file) => _lookOf(machine, file, sounds),
       sounds: sounds,
       message: message,
+      onTouched: _onTouched,
       page: context,
       ref: ref,
     );
@@ -164,6 +165,11 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     final place = AppNavigator.of(context).place;
     return isLookedAt(widget.chat, standing, place) ||
         isLookedAt(open.acts.chat, standing, place);
+  }
+
+  /// It may have opened by itself beside the list.
+  void _onTouched() {
+    if (mounted) AppNavigator.of(context).keep(ChatSpot(widget.chat));
   }
 
   void _onDetails(ChatDetails details) {

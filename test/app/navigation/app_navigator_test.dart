@@ -216,6 +216,14 @@ void main() {
     navigator.standIn(const AboutSpot(), from: list);
     navigator.go(Destination.agents, [const AboutSpot()]);
     expect(navigator.chosenPlace, navigator.place);
+
+    // And once they have begun something in it.
+    navigator.place = const Place();
+    navigator.standIn(const AboutSpot(), from: list);
+    navigator.keep(const HelpSpot());
+    expect(navigator.chosenPlace, const Place());
+    navigator.keep(const AboutSpot());
+    expect(navigator.chosenPlace, navigator.place);
     navigator.dispose();
   });
 }

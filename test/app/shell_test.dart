@@ -207,6 +207,33 @@ void main() {
       expect(find.byType(ThisPhonePage), findsOneWidget);
     });
 
+    for (final (name, text) in [
+      ('nobody has written in gives way to the list', null),
+      ('somebody writes in stays', 'Buy bread'),
+    ]) {
+      testWidgets('in a narrow window a new chat that $name', (tester) async {
+        final app = TestApp();
+        await app.pump(tester, look: AppLooks.iPad);
+        if (text != null) {
+          await tester.enterText(find.byType(EditableText), text);
+          await tester.pumpAndSettle();
+        }
+        tester.view.physicalSize = Size(
+          400 * tester.view.devicePixelRatio,
+          834 * tester.view.devicePixelRatio,
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.byType(NewChatBar).hitTestable(),
+          text == null ? findsOneWidget : findsNothing,
+        );
+        expect(
+          find.widgetWithText(FcComposer, 'Buy bread'),
+          text == null ? findsNothing : findsOneWidget,
+        );
+      });
+    }
+
     testWidgets('one pane opens nothing by itself', (tester) async {
       final app = TestApp();
       await app.pump(tester, look: AppLooks.glass);

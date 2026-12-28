@@ -10,10 +10,12 @@ import '../../../app/state/joined_drafts.dart';
 /// written, and takes messages back to change them.
 final class DraftDesk {
   /// [look] is how a file is shown while it waits, with the reason if it cannot
-  /// be sent. [message] is there before anything that was saved.
+  /// be sent. [message] is there before anything that was saved. [onTouched] is
+  /// called once, when the user begins to write, attaches or sends something.
   DraftDesk(
     this._handle, {
     required this.look,
+    this.onTouched,
     ChatMessage? message,
     this.pause = const Duration(milliseconds: 400),
   }) {
@@ -30,6 +32,7 @@ final class DraftDesk {
 
   final ChatHandle _handle;
   FcAttachment Function(ChatFile file) look;
+  final VoidCallback? onTouched;
 
   /// Between the last letter and the disk.
   final Duration pause;
@@ -114,7 +117,7 @@ final class DraftDesk {
 
   /// To be called before something is sent. The chat forgets the draft with every
   /// message, also with one that did not come from the composer.
-  void onSending() => _isTouched = true;
+  void onSending() => _touch();
 
   /// To be called afterwards: what is left in the composer is still a draft.
   void onSent() => _save();
@@ -139,8 +142,14 @@ final class DraftDesk {
     final now = _look();
     if (now.text == _seen.text && listEquals(now.ids, _seen.ids)) return;
     _seen = now;
-    _isTouched = true;
+    _touch();
     if (editing.value == null) _savesLater();
+  }
+
+  void _touch() {
+    if (_isTouched) return;
+    _isTouched = true;
+    onTouched?.call();
   }
 
   void _savesLater() {

@@ -11,7 +11,8 @@ import 'lines/live_texts.dart';
 
 /// Everything that belongs to a chat for as long as its page is there.
 final class OpenChat {
-  /// [message] is what the user has begun to write to another agent.
+  /// [message] is what the user has begun to write to another agent. For
+  /// [onTouched] see [DraftDesk].
   factory OpenChat(
     ChatRef chat, {
     required Machine machine,
@@ -21,9 +22,15 @@ final class OpenChat {
     required WidgetRef ref,
     required ChatSounds sounds,
     ChatMessage? message,
+    VoidCallback? onTouched,
   }) {
     final handle = machine.openChat(chat.agentId, chat.chatId);
-    final desk = DraftDesk(handle, look: look, message: message);
+    final desk = DraftDesk(
+      handle,
+      look: look,
+      message: message,
+      onTouched: onTouched,
+    );
     return OpenChat._(
       chat,
       lines: ChatLines(openedAt: now),

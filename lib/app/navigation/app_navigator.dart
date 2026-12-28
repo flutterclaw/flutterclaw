@@ -67,10 +67,12 @@ final class AppNavigator extends RouterDelegate<Object> with ChangeNotifier {
   /// Opens [spot] beside the list at [from], where nothing was chosen yet.
   void standIn(Spot spot, {required Standing from}) {
     if (place.openedFrom(from) != null) return;
-    // What the user has begun to write in a chat stays when the window changes.
-    if (spot is! ChatSpot) _standIns[from] = spot;
+    _standIns[from] = spot;
     place = place.opened(spot, from: from);
   }
+
+  /// The user has begun something in [spot], so it stays like one they have chosen.
+  void keep(Spot spot) => _standIns.removeWhere((_, other) => other == spot);
 
   /// [place] without what only stands beside a list. It is what a window with one
   /// pane shows, and what the app comes back with.
