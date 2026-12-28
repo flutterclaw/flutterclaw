@@ -2,6 +2,7 @@ import 'package:fc_design/fc_design.dart';
 import 'package:fc_llm/fc_llm.dart' show LlmException, LlmFailure;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/features/accounts/account_page.dart';
 import 'package:flutterclaw/features/accounts/model_card.dart';
 import 'package:flutterclaw/words/words.dart';
 
@@ -435,6 +436,24 @@ void main() {
   });
 
   group('one account', () {
+    testWidgets('has its name in the bar once the page shows it no more', (
+      tester,
+    ) async {
+      await accountsApp().pump(
+        tester,
+        at: _one('anthropic'),
+        look: AppLooks.smallest,
+      );
+      final page = find.descendant(
+        of: find.byType(AccountPage),
+        matching: find.byType(FcPage),
+      );
+      expect(tester.widget<FcPage>(page).title, isEmpty);
+      await tester.drag(page, const Offset(0, -300));
+      await tester.pumpAndSettle();
+      expect(tester.widget<FcPage>(page).title, 'Anthropic');
+    });
+
     testWidgets('choosing a model makes it the default', (tester) async {
       final app = accountsApp();
       await app.pump(tester, at: _one('anthropic'), look: tall);

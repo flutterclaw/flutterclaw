@@ -46,6 +46,28 @@ void main() {
     );
   });
 
+  testWidgets('an address keeps its order in a language from right to left', (
+    tester,
+  ) async {
+    const address = 'https://mcp.notion.example/mcp/';
+    const said = 'الهاتف متصل';
+    await tester.pumpFc(
+      const Column(children: [FcBalancedText(address), FcBalancedText(said)]),
+      look: const FcLook(
+        DesignLanguage.cupertino,
+        direction: TextDirection.rtl,
+      ),
+    );
+    TextDirection of(String text) => tester
+        .renderObject<RenderParagraph>(
+          find.descendant(of: find.text(text), matching: find.byType(RichText)),
+        )
+        .textDirection;
+    // Its last stroke would stand before everything else.
+    expect(of(address), TextDirection.ltr);
+    expect(of(said), TextDirection.rtl);
+  });
+
   testWidgets('works where a parent asks how large it would be', (
     tester,
   ) async {

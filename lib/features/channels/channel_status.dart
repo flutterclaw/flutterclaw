@@ -7,7 +7,7 @@ import '../../app/needs_you.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/parts/mark.dart';
 import '../../app/parts/need_card.dart';
-import '../../app/parts/page_head.dart' show Inset;
+import '../../app/parts/page_head.dart';
 import '../../app/services/app_services.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
@@ -17,52 +17,37 @@ import 'channel_words.dart';
 
 /// Whom one writes to there, and how it is doing.
 class ChannelHeader extends StatelessWidget {
-  const ChannelHeader({required this.channel, super.key});
+  const ChannelHeader({
+    required this.channel,
+    required this.headKey,
+    required this.nameKey,
+    super.key,
+  });
 
   final ChannelView channel;
+
+  /// See `NameInBar`.
+  final Key headKey;
+  final Key nameKey;
 
   @override
   Widget build(BuildContext context) {
     final words = context.words;
-    final colors = context.colors;
-    final type = context.type;
-    final account = channel.accountName;
     final last = channel.lastActivityAt;
-    return Inset(
-      top: FcSpace.x4,
-      child: MergeSemantics(
-        child: Column(
-          children: [
-            Mark.channel(
-              channel.id,
-              name: channel.name,
-              size: FcSpace.x12 + FcSpace.x6,
-            ),
-            const SizedBox(height: FcSpace.x3),
-            // The bar above says the messenger; this says who one writes to.
-            if (account != null) ...[
-              Text(
-                words.revealed(account),
-                textAlign: TextAlign.center,
-                textDirection: TextDirection.ltr,
-                style: type.title.copyWith(color: colors.text),
-              ),
-              const SizedBox(height: FcSpace.x1),
-            ],
-            FcStatus(
-              tone: channelTone(channel),
-              label: words.channelState(channel),
-            ),
-            if (last != null) ...[
-              const SizedBox(height: FcSpace.x1),
-              Text(
-                words.channelsLast(When.of(context).full(last)),
-                style: type.footnote.copyWith(color: colors.textSecondary),
-              ),
-            ],
-          ],
-        ),
-      ),
+    return PageHead(
+      key: headKey,
+      nameKey: nameKey,
+      art: Mark.channel(channel.id, name: channel.name, size: PageHead.artSize),
+      title: switch (channel.accountName) {
+        // Who one writes to.
+        final account? => words.revealed(account),
+        null => channel.name,
+      },
+      subtitle: last == null
+          ? null
+          : words.channelsLast(When.of(context).full(last)),
+      state: words.channelState(channel),
+      tone: channelTone(channel),
     );
   }
 }

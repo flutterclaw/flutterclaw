@@ -4,6 +4,7 @@ import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../app/parts/attempt.dart';
+import '../../app/parts/name_in_bar.dart';
 import '../../app/parts/who_is_you.dart';
 import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
@@ -38,7 +39,7 @@ class ChannelHome extends ConsumerStatefulWidget {
 }
 
 class _ChannelHomeState extends ConsumerState<ChannelHome>
-    with Acting, AccessDesk {
+    with Acting, AccessDesk, NameInBar {
   @override
   ChannelView get channel => widget.channel;
 
@@ -123,10 +124,18 @@ class _ChannelHomeState extends ConsumerState<ChannelHome>
     ];
     final invite = widget.invite;
     return FcPage(
-      title: channel.name,
+      // Below the account, which the page begins with, it says the messenger.
+      title: channel.accountName == null ? inBar(channel.name) : channel.name,
       grouped: true,
+      controller: scroll,
       slivers: [
-        SliverToBoxAdapter(child: ChannelHeader(channel: channel)),
+        SliverToBoxAdapter(
+          child: ChannelHeader(
+            channel: channel,
+            headKey: headKey,
+            nameKey: nameKey,
+          ),
+        ),
         if (channel.needsOwner)
           SliverToBoxAdapter(
             child: ChannelAttention(

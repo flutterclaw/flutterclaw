@@ -113,8 +113,8 @@ Chats      Inbox (n)      Routines      Agents            four destinations
   Notifications · Voice · Appearance · Privacy · Storage and backup · Help · Advanced.
 - Search is the trailing tab on iOS and the bar on top of each destination on Android. Before
   anything is typed iOS shows the agents there, like the apps that Spotlight proposes.
-- A page about an agent, a machine or a device begins with its picture and its name. The bar
-  says the name only when that is scrolled away.
+- A page about an agent, a machine, a device, an account, a service or a messenger begins with
+  its picture and its name. The bar says the name only when that is scrolled away.
 - The **machine switcher** is part of the title of Chats and Agents and appears once
   there is more than one machine.
 

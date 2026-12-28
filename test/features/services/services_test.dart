@@ -4,6 +4,7 @@ import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/features/services/service_names.dart';
+import 'package:flutterclaw/features/services/service_page.dart';
 
 import '../accounts/accounts_world.dart';
 
@@ -148,6 +149,20 @@ void main() {
     expect(find.text('Search all pages.'), findsOneWidget);
     // There is no key to take away.
     expect(find.bySemanticsLabel(words.servicesKeyRemove), findsNothing);
+  });
+
+  testWidgets('has its name in the bar once the page shows it no more', (
+    tester,
+  ) async {
+    await _app().pump(tester, at: _one('notion'), look: AppLooks.smallest);
+    final page = find.descendant(
+      of: find.byType(ServicePage),
+      matching: find.byType(FcPage),
+    );
+    expect(tester.widget<FcPage>(page).title, isEmpty);
+    await tester.drag(page, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(tester.widget<FcPage>(page).title, 'Notion');
   });
 
   testWidgets('its key is taken away after asking', (tester) async {

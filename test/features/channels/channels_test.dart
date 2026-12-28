@@ -6,6 +6,7 @@ import 'package:fc_native/fc_native.dart' show NativeUnlock;
 import 'package:flutter/services.dart' show SystemChannels;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/features/channels/channel_page.dart';
 import 'package:flutterclaw/words/lists.dart';
 
 import 'channels_world.dart';
@@ -279,6 +280,46 @@ void main() {
   });
 
   group('a connected messenger', () {
+    testWidgets('is named once, by the page or by its bar', (tester) async {
+      String barOf(String id) => tester
+          .widget<FcPage>(
+            find.descendant(
+              of: find.byWidgetPredicate(
+                (page) => page is ChannelPage && page.channelId == id,
+              ),
+              matching: find.byType(FcPage),
+            ),
+          )
+          .title;
+
+      final app = channelsApp();
+      app.thisPhone.channels.put(
+        const ChannelView(
+          id: 'signal',
+          name: 'Signal',
+          isConfigured: true,
+          isEnabled: true,
+          state: 'connected',
+        ),
+      );
+      await app.pump(
+        tester,
+        at: channelPlace('signal'),
+        look: AppLooks.smallest,
+      );
+      expect(find.text('Signal').hitTestable(), findsOneWidget);
+      expect(barOf('signal'), isEmpty);
+      await tester.drag(find.byType(ChannelPage), const Offset(0, -300));
+      await tester.pumpAndSettle();
+      expect(barOf('signal'), 'Signal');
+
+      // The page says whom one writes to, so the bar says where.
+      app.navigator.place = channelPlace('telegram');
+      await tester.pumpAndSettle();
+      expect(find.text('@molty_bot'), findsOneWidget);
+      expect(barOf('telegram'), 'Telegram');
+    });
+
     testWidgets('that needs attention can be tried again', (tester) async {
       final app = channelsApp();
       await _open(tester, app, channelPlace('slack'));

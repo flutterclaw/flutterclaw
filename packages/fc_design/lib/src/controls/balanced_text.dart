@@ -1,6 +1,7 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import '../foundation/direction.dart';
 import '../foundation/whole_words.dart';
 
 /// Centered text whose lines are about equally long, so that no word stands
@@ -13,7 +14,13 @@ class FcBalancedText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Balanced(
-    child: WholeWords(text, textAlign: TextAlign.center, style: style),
+    child: WholeWords(
+      text,
+      textAlign: TextAlign.center,
+      // An address or a name, unless a letter is written like the app.
+      textDirection: labelDirectionOf(text, Directionality.of(context)),
+      style: style,
+    ),
   );
 }
 

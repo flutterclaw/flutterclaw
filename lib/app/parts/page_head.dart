@@ -5,8 +5,9 @@ import 'package:flutter/widgets.dart';
 /// and how it is.
 class PageHead extends StatelessWidget {
   const PageHead({
-    required this.icon,
     required this.title,
+    this.icon,
+    this.art,
     this.subtitle,
     this.state,
     this.tone = FcTone.neutral,
@@ -14,7 +15,12 @@ class PageHead extends StatelessWidget {
     super.key,
   });
 
-  final FcIcon icon;
+  final FcIcon? icon;
+
+  /// In place of [icon]: the sign of a company or a messenger, [artSize] large.
+  final Widget? art;
+  static const double artSize = 72;
+
   final String title;
   final String? subtitle;
   final String? state;
@@ -31,7 +37,7 @@ class PageHead extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(margin, FcSpace.x4, margin, FcSpace.x2),
       child: Column(
         children: [
-          FcEmblem(icon),
+          if (icon case final icon?) FcEmblem(icon) else ?art,
           const SizedBox(height: FcSpace.x4),
           Semantics(
             header: true,

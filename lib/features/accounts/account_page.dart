@@ -7,6 +7,8 @@ import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/parts/loaded.dart';
 import '../../app/parts/mark.dart';
+import '../../app/parts/name_in_bar.dart';
+import '../../app/parts/page_head.dart';
 import '../../app/parts/phone_gate.dart';
 import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
@@ -105,7 +107,7 @@ class _Account extends ConsumerStatefulWidget {
   ConsumerState<_Account> createState() => _AccountState();
 }
 
-class _AccountState extends ConsumerState<_Account> with Acting {
+class _AccountState extends ConsumerState<_Account> with Acting, NameInBar {
   final _query = TextEditingController();
   int _asked = 0;
 
@@ -183,11 +185,26 @@ class _AccountState extends ConsumerState<_Account> with Acting {
         ? words.accountsSignInAgain
         : words.accountsReplaceKey;
     return FcPage(
-      title: account.name,
+      title: inBar(account.name),
       grouped: true,
+      controller: scroll,
       onRefresh: _refresh,
       slivers: [
-        SliverToBoxAdapter(child: _Header(account: account)),
+        SliverToBoxAdapter(
+          child: PageHead(
+            key: headKey,
+            nameKey: nameKey,
+            art: Mark.provider(
+              account.id,
+              name: account.name,
+              size: PageHead.artSize,
+            ),
+            title: account.name,
+            subtitle: words.accountProof(account),
+            state: words.accountState(health),
+            tone: toneOf(health),
+          ),
+        ),
         if (health != AccountHealth.connected)
           SliverToBoxAdapter(
             child: AccountProblem(account: account, health: health),
@@ -238,50 +255,6 @@ class _AccountState extends ConsumerState<_Account> with Acting {
         ),
         const SliverSafeArea(top: false, sliver: SliverToBoxAdapter()),
       ],
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header({required this.account});
-
-  final ProviderView account;
-
-  @override
-  Widget build(BuildContext context) {
-    final words = context.words;
-    final health = healthOf(account);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        FcWidth.of(context).margin,
-        FcSpace.x4,
-        FcWidth.of(context).margin,
-        0,
-      ),
-      child: MergeSemantics(
-        child: Column(
-          children: [
-            Mark.provider(
-              account.id,
-              name: account.name,
-              size: FcSpace.x12 + FcSpace.x6,
-            ),
-            const SizedBox(height: FcSpace.x3),
-            FcStatus(tone: toneOf(health), label: words.accountState(health)),
-            if (words.accountProof(account) case final proof
-                when proof.isNotEmpty) ...[
-              const SizedBox(height: FcSpace.x1),
-              Text(
-                proof,
-                textAlign: TextAlign.center,
-                style: context.type.callout.copyWith(
-                  color: context.colors.textSecondary,
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
     );
   }
 }

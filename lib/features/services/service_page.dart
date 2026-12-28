@@ -9,6 +9,8 @@ import '../../app/parts/attempt.dart';
 import '../../app/parts/draft.dart';
 import '../../app/parts/loaded.dart';
 import '../../app/parts/mark.dart';
+import '../../app/parts/name_in_bar.dart';
+import '../../app/parts/page_head.dart';
 import '../../app/parts/phone_gate.dart';
 import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
@@ -76,7 +78,7 @@ class _Service extends ConsumerStatefulWidget {
   ConsumerState<_Service> createState() => _ServiceState();
 }
 
-class _ServiceState extends ConsumerState<_Service> with Acting {
+class _ServiceState extends ConsumerState<_Service> with Acting, NameInBar {
   // These outlive the page: the last tap may be saved only after it was left.
   late final Services _services;
   late final BuildContext _lasting;
@@ -177,10 +179,21 @@ class _ServiceState extends ConsumerState<_Service> with Acting {
     final isReady =
         service.isEnabled && service.state == McpConnectionState.ready;
     return FcPage(
-      title: title,
+      title: inBar(title),
       grouped: true,
+      controller: scroll,
       slivers: [
-        SliverToBoxAdapter(child: _Header(service: service)),
+        SliverToBoxAdapter(
+          child: PageHead(
+            key: headKey,
+            nameKey: nameKey,
+            art: Mark.letter(name: title, size: PageHead.artSize),
+            title: title,
+            subtitle: '${service.url}',
+            state: words.serviceState(service),
+            tone: serviceTone(service),
+          ),
+        ),
         if (service.isEnabled &&
             (service.state == McpConnectionState.needsLogin ||
                 service.state == McpConnectionState.failed))
@@ -284,46 +297,6 @@ class _ServiceState extends ConsumerState<_Service> with Acting {
     final everybody = next.containsAll(all);
     unawaited(
       _draft.want(changed(service, agentIds: () => everybody ? null : next)),
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header({required this.service});
-
-  final McpServer service;
-
-  @override
-  Widget build(BuildContext context) {
-    final words = context.words;
-    final title = serviceTitle(service.name);
-    return MergeSemantics(
-      child: Column(
-        children: [
-          const SizedBox(height: FcSpace.x4),
-          // The bar above says the name already.
-          Mark.letter(name: title, size: FcSpace.x12 + FcSpace.x6),
-          const SizedBox(height: FcSpace.x3),
-          FcStatus(
-            tone: serviceTone(service),
-            label: words.serviceState(service),
-          ),
-          const SizedBox(height: FcSpace.x1),
-          Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: FcWidth.of(context).margin,
-            ),
-            child: Text(
-              '${service.url}',
-              textAlign: TextAlign.center,
-              textDirection: TextDirection.ltr,
-              style: context.type.footnote.copyWith(
-                color: context.colors.textSecondary,
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
