@@ -370,7 +370,7 @@ final class OpenClawCore {
     return (
       base: GatewayMedia.httpBase(address.uri),
       bearer: bearer,
-      isPinned: (await secrets.target()).tlsFingerprint != null,
+      tlsFingerprint: (await secrets.target()).tlsFingerprint,
     );
   }
 

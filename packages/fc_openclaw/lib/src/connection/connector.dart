@@ -23,14 +23,7 @@ Future<MessageSocket> connectToGateway(
   if (tlsFingerprint == null || url.scheme != 'wss') {
     return IoMessageSocket.connect(url, timeout: timeout);
   }
-  // Without trusted roots every certificate reaches the callback, so the
-  // fingerprint decides alone, also for a certificate that a public authority
-  // signed for somebody else.
-  final client = HttpClient(context: SecurityContext(withTrustedRoots: false))
-    ..badCertificateCallback = (certificate, host, port) => constantTimeEquals(
-      sha256.convert(certificate.der).toString(),
-      tlsFingerprint,
-    );
+  final client = pinnedClient(tlsFingerprint);
   try {
     return await IoMessageSocket.connect(url, timeout: timeout, client: client);
   } finally {
@@ -38,3 +31,16 @@ Future<MessageSocket> connectToGateway(
     client.close();
   }
 }
+
+/// A client for the gateway whose certificate has the SHA-256 [tlsFingerprint],
+/// in lower-case hex. It refuses any other before it sends a request.
+HttpClient pinnedClient(String tlsFingerprint) =>
+    // Without trusted roots every certificate reaches the callback, so the
+    // fingerprint decides alone, also for a certificate that a public authority
+    // signed for somebody else.
+    HttpClient(context: SecurityContext(withTrustedRoots: false))
+      ..badCertificateCallback = (certificate, host, port) =>
+          constantTimeEquals(
+            sha256.convert(certificate.der).toString(),
+            tlsFingerprint,
+          );

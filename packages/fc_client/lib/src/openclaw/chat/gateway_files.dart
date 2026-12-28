@@ -9,8 +9,9 @@ import '../../api/files.dart';
 import '../../api/trouble.dart';
 import '../../finder/private_sockets.dart';
 
-/// How to ask the gateway for bytes over HTTP.
-typedef MediaAccess = ({Uri base, String? bearer, bool isPinned});
+/// How to ask the gateway for bytes over HTTP. With a fingerprint only the
+/// certificate that has it is accepted, as for the socket.
+typedef MediaAccess = ({Uri base, String? bearer, String? tlsFingerprint});
 
 /// The pictures and files of a gateway, loaded through its media routes.
 ///
@@ -118,29 +119,23 @@ final class GatewayMedia {
 
   /// The bytes at [path], which [pathOf] made. Throws a [Trouble].
   Stream<List<int>> open(String path) async* {
-    final access = await _access();
-    if (access.isPinned) {
-      // The pin is checked by the socket only; trusting any certificate here
-      // would hand the credential to whoever answers.
-      throw const Trouble(
-        TroubleKind.unsupported,
-        detail: 'Files need a certificate that this phone trusts',
-      );
-    }
-    final base = access.base;
+    final (:base, :bearer, :tlsFingerprint) = await _access();
     final prefix = base.path == '/' ? '' : base.path;
     final relative = Uri.parse(path);
     final url = base.replace(
       path: '$prefix${relative.path}',
       query: relative.hasQuery ? relative.query : null,
     );
-    final client = (_httpClient?.call() ?? clientFor(url))
-      ..connectionTimeout = const Duration(seconds: 12);
+    final client = switch (tlsFingerprint) {
+      _ when _httpClient != null => _httpClient(),
+      final pin? when url.isScheme('https') => pinnedClient(pin),
+      _ => clientFor(url),
+    }..connectionTimeout = const Duration(seconds: 12);
     try {
       final request = await client.getUrl(url);
       // A redirect must not carry the credential to another host.
       request.followRedirects = false;
-      if (access.bearer case final bearer?) {
+      if (bearer != null) {
         request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $bearer');
       }
       final response = await request.close();
