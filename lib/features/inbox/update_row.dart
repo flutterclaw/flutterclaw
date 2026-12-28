@@ -58,6 +58,9 @@ class UpdateRow extends ConsumerWidget {
       title: title,
       maxTitleLines: 2,
       subtitle: text,
+      // Our own sentences say what to do and are never cut. Of what a routine wrote
+      // the beginning is enough.
+      maxSubtitleLines: update is RoutineUpdate ? 2 : 6,
       subtitleTone: tone,
       meta: switch (update.at) {
         final at? => When.of(context).inList(at),

@@ -1,4 +1,5 @@
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_design/testing.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/local/this_phone.dart';
@@ -166,6 +167,7 @@ void main() {
     );
     await tester.rest();
     expect(voice, findsOne);
+    expect(tester.findObstacles(target: 0), isEmpty);
     await tester.shoot('inbox/voice and old data');
     await tester.tap(find.textContaining('version 1 is still here'));
     await tester.rest();
