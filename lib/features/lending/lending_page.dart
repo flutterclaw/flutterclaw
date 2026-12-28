@@ -108,10 +108,15 @@ class _LendingPageState extends ConsumerState<LendingPage> {
               PermissionState.denied => words.lendingDenied,
               PermissionState.notAsked => words.lendingNotAsked,
             },
-            // Only the system can change what the system has refused.
-            onTap: denied || state == PermissionState.limited
-                ? () => unawaited(openSettings())
-                : null,
+            onTap: switch (state) {
+              PermissionState.granted => null,
+              PermissionState.notAsked => () => unawaited(
+                attempt(context, () => phone.request(ability)),
+              ),
+              // Only the system can change what the system has refused.
+              PermissionState.denied ||
+              PermissionState.limited => () => unawaited(openSettings()),
+            },
           );
         },
       ),

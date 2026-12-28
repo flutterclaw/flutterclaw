@@ -54,6 +54,16 @@ void main() {
     expect(app.outside.calls, ['system settings']);
   });
 
+  testWidgets('what nobody was asked for can be asked for here', (
+    tester,
+  ) async {
+    final app = await _open(tester, const LendingSpot(), arrange: _neverAsked);
+    await _tap(tester, 'Not asked yet');
+    expect(app.phone.requested, [PhoneAbility.location]);
+    expect(find.text('Not asked yet'), findsNothing);
+    expect(app.outside.calls, isEmpty);
+  });
+
   testWidgets('a machine gets the phone only when the switch is on', (
     tester,
   ) async {
