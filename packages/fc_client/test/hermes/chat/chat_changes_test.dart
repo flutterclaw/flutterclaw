@@ -31,16 +31,6 @@ void main() {
     viewer = Viewer(chat);
   });
 
-  RpcError refusal(String reason, [JsonMap more = const {}]) =>
-      RpcError(4090, reason, data: {'reason': reason, ...more});
-
-  JsonMap changed(JsonMap params) => {
-    'session_id': ChatServer.id,
-    'operation': params.str('operation'),
-    'revision': ++server.revision,
-    'execution_generation': server.generation,
-  };
-
   test('An open chat learns the new name and face of its agent', () async {
     server.methods['profiles.list'] = (_) => {
       'profiles': [
@@ -72,10 +62,10 @@ void main() {
       server.methods['session.mutate'] = (params) {
         final change = params.object('payload')!;
         if (change['model'] == 'small' || change['confirm'] == 'yes-1') {
-          return changed(params);
+          return server.changed(params);
         }
         return {
-          ...changed(params),
+          ...server.changed(params),
           'status': 'confirmation_required',
           'confirm_message': 'Big is expensive. Use it?',
           'confirm': 'yes-1',
@@ -346,138 +336,5 @@ void main() {
     chat.send(const ChatMessage(text: 'Go'));
     await viewer.sees(['me: Hello', 'agent: Hi', 'me: Go']);
     await viewer.sees(['me: Hello', 'agent: Hi']);
-  });
-
-  group('Saying something differently', () {
-    /// Refuses the first time, after [before].
-    void refuseOnce({void Function()? before}) {
-      var isFirst = true;
-      server.methods['session.mutate'] = (params) {
-        if (isFirst) {
-          isFirst = false;
-          before?.call();
-          throw refusal('revision_conflict', {'revision': server.revision});
-        }
-        final row = params.object('payload')!.integer('target_message_id')!;
-        server.rows.removeWhere((other) => (other['id']! as int) >= row);
-        return changed(params);
-      };
-    }
-
-    test('is done once more when nothing else was said', () async {
-      refuseOnce(before: () => server.revision++);
-      await chat.edit(viewer.items.first.id, const ChatMessage(text: 'Hey'));
-      await until(() => server.isRunning);
-      server.end('Hey yourself');
-      await viewer.sees(['me: Hey', 'agent: Hey yourself']);
-    });
-
-    test(
-      'fails when that would remove something the user has not seen',
-      () async {
-        refuseOnce(
-          before: () => server
-            ..store('user', 'From somewhere else')
-            ..store('assistant', 'Seen'),
-        );
-        await expectLater(
-          chat.edit(viewer.items.first.id, const ChatMessage(text: 'Hey')),
-          throwsA(
-            isA<Trouble>().having((it) => it.kind, 'kind', TroubleKind.changed),
-          ),
-        );
-        await viewer.sees([
-          'me: Hello',
-          'agent: Hi',
-          'me: From somewhere else',
-          'agent: Seen',
-        ]);
-        expect(server.paramsOf('session.mutate'), hasLength(1));
-        expect(server.paramsOf('prompt.submit'), isEmpty);
-        expect(chat.draft.value.text, 'Hey');
-      },
-    );
-
-    test('fails when something was said while the rows were read', () async {
-      server.methods['session.mutate'] = (params) {
-        if (params.integer('expected_revision') != server.revision) {
-          throw refusal('revision_conflict', {'revision': server.revision});
-        }
-        server.rows.clear();
-        return changed(params);
-      };
-      final arrival = Completer<void>();
-      server.slowness = arrival.future;
-      final pages = server.pagesRead;
-      final failure = expectLater(
-        chat.edit(viewer.items.first.id, const ChatMessage(text: 'Hey')),
-        throwsA(
-          isA<Trouble>().having((it) => it.kind, 'kind', TroubleKind.changed),
-        ),
-      );
-      await until(() => server.pagesRead > pages);
-      server
-        ..store('user', 'From somewhere else')
-        ..store('assistant', 'Seen')
-        ..tell('session.info', {'running': false, 'revision': server.revision})
-        ..slowness = null;
-      arrival.complete();
-      await failure;
-      expect(server.rows, hasLength(4));
-      expect(server.paramsOf('prompt.submit'), isEmpty);
-    });
-
-    test('does not lose what the user said until the agent stopped', () async {
-      chat.send(const ChatMessage(text: 'Go'));
-      await until(() => server.isRunning);
-      await viewer.sees(['me: Hello', 'agent: Hi', 'me: Go']);
-      server.methods['session.interrupt'] = (_) async {
-        chat.send(const ChatMessage(text: 'Wait'), mode: SendMode.afterThis);
-        await until(() => rig.app.outbox.of(ChatRig.ref).value.isEmpty);
-        server.end('Done');
-        return {'status': 'interrupted'};
-      };
-      await expectLater(
-        chat.edit(viewer.items.first.id, const ChatMessage(text: 'Hey')),
-        throwsA(
-          isA<Trouble>().having((it) => it.kind, 'kind', TroubleKind.changed),
-        ),
-      );
-      await viewer.sees([
-        'me: Hello',
-        'agent: Hi',
-        'me: Go',
-        'agent: Done',
-        'me: Wait',
-      ]);
-    });
-
-    test('fails when others said something until the agent stopped', () async {
-      chat.send(const ChatMessage(text: 'Go'));
-      await until(() => server.isRunning);
-      await viewer.sees(['me: Hello', 'agent: Hi', 'me: Go']);
-      server.methods['session.interrupt'] = (_) {
-        server
-          ..end('Done')
-          ..submit({'submission_id': 'other', 'text': 'From somewhere else'})
-          ..end('Seen');
-        return {'status': 'interrupted'};
-      };
-      await expectLater(
-        chat.edit(viewer.items.first.id, const ChatMessage(text: 'Hey')),
-        throwsA(
-          isA<Trouble>().having((it) => it.kind, 'kind', TroubleKind.changed),
-        ),
-      );
-      expect(server.paramsOf('session.mutate'), isEmpty);
-      await viewer.sees([
-        'me: Hello',
-        'agent: Hi',
-        'me: Go',
-        'agent: Done',
-        'me: From somewhere else',
-        'agent: Seen',
-      ]);
-    });
   });
 }

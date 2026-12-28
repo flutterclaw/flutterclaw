@@ -21,6 +21,8 @@ final class RewriteActions {
     detail: 'The machine does not have this message',
   );
 
+  static const Trouble _notReady = Trouble(TroubleKind.notReady);
+
   static const Trouble _unseen = Trouble(
     TroubleKind.changed,
     detail: 'Something was said that the user has not seen yet',
@@ -76,13 +78,13 @@ final class RewriteActions {
 
   Future<void> _removeFrom(String itemId, {required Set<String> seen}) async {
     if (!_line.connection.isCanonical) throw const HermesUnsupported('rewind');
-    if (!_chat.isCurrent) throw const Trouble(TroubleKind.notReady);
+    if (!_chat.isCurrent) throw _notReady;
     await _makeIdle(seen: seen);
     // Only what the rows below show is known to the user.
     var known = _line.connection.positionOf(_id);
     // The end of the last turn may not have been read yet, and every message
     // needs the number of its row.
-    await _chat.readAgain();
+    if (!await _chat.readAgain()) throw _notReady;
     final row = _chat.book.messageOf(itemId)?.rowId;
     if (row == null) throw _notThere;
     // It takes a while until the agent stops, and others may say something.
@@ -94,9 +96,8 @@ final class RewriteActions {
       () => _gateway.sessions.changes.rewind(_id, rowId: row, basedOn: known),
       isStill: () async {
         known = _line.connection.positionOf(_id);
-        await _chat.readAgain();
         // Nobody has seen yet what would be lost with something new.
-        return _chat.book.stretches.lastRow == last;
+        return await _chat.readAgain() && _chat.book.stretches.lastRow == last;
       },
     );
     await _chat.readAgain();

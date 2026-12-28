@@ -4,6 +4,10 @@ import 'dart:convert';
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_hermes/fc_hermes.dart';
 
+/// What the server says when it does not do something.
+RpcError refusal(String reason, [JsonMap more = const {}]) =>
+    RpcError(4090, reason, data: {'reason': reason, ...more});
+
 /// A Hermes server with one chat. It stores, numbers and repeats like the real
 /// one, or like an older one that is not [isCanonical]. What the agent does is
 /// told by the test.
@@ -204,6 +208,14 @@ final class ChatServer implements HttpRequester {
     });
     pending.remove(entry);
   }
+
+  /// The answer to `session.mutate` with [params], which was carried out.
+  JsonMap changed(JsonMap params) => {
+    'session_id': id,
+    'operation': params.str('operation'),
+    'revision': ++revision,
+    'execution_generation': generation,
+  };
 
   Future<void> drop() async => _socket?.close(1006);
 

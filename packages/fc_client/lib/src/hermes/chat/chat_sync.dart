@@ -371,8 +371,9 @@ final class ChatSync {
       ..syncChanged();
   }
 
-  /// Shows what the machine has stored at the end of the chat.
-  Future<void> _readEnd() async {
+  /// Shows what the machine has stored at the end of the chat. False if events
+  /// were lost meanwhile. Then [_catchUp] shows it.
+  Future<bool> _readEnd() async {
     _needsRows = false;
     try {
       final book = _chat.book;
@@ -387,8 +388,7 @@ final class ChatSync {
           book.reaches,
           limit: (10 + 3 * steps).clamp(20, Transcript.pageSize),
         );
-        // Otherwise the connection broke, and they are read again.
-        if (_isClosed || _held != null) return;
+        if (_isClosed || _held != null) return false;
       } while (book.wasRewoundAfter(mark));
       // Everything that was sent has arrived, so its end will not come.
       if (!_chat.isRunning) book.stopRunning();
@@ -398,14 +398,16 @@ final class ChatSync {
       _chat
         ..endWasRead()
         ..syncChanged();
+      return true;
     } on Object {
       _needsRows = true;
       rethrow;
     }
   }
 
-  /// Shows the end of the chat as the machine has it now.
-  Future<void> readNow() => _reading.run(_readEnd);
+  /// Shows the end of the chat as the machine has it now. False if events were
+  /// lost meanwhile, and it is only shown later.
+  Future<bool> readNow() => _reading.run(_readEnd);
 
   /// A turn has ended, and what it left is still to be read or being read.
   bool get hasUnread =>

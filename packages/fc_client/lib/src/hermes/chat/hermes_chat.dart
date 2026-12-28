@@ -316,7 +316,9 @@ final class HermesChat implements SyncedChat {
     around.memory.savePage(_ref, _kept = page);
   }
 
-  Future<void> readAgain() async => _sync?.readNow();
+  /// Shows the end of the chat as the machine has it now, unless events are lost
+  /// meanwhile. Then this is false, and it is shown later.
+  Future<bool> readAgain() async => await _sync?.readNow() ?? false;
 
   /// The last turn could not be remembered yet.
   bool get hasUnread => _sync?.hasUnread ?? false;
