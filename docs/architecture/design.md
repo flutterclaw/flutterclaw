@@ -198,6 +198,7 @@ with a hairline. We do not imitate glass with shaders.
 | Moment | iOS | Android |
 |---|---|---|
 | Navigation, sheets | System transitions | Predictive back, shared axis from the system |
+| Another destination | At once, like the system | Fades in on the ground of the window, 150 ms |
 | Press, selection | System | Expressive springs, corner morph on the main action |
 | Message appears | 250 ms rise of 8 pt and fade, once | same |
 | Agent works | The orb breathes: 4 s cycle, scale 0.97 to 1.03, at 8 steps per second up to 64 pt and at 24 above or while it follows a voice | same |

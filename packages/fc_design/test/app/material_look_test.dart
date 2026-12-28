@@ -212,6 +212,46 @@ void main() {
     }
   });
 
+  testWidgets('a destination appears instead of jumping onto the screen', (
+    tester,
+  ) async {
+    final selected = ValueNotifier('chats');
+    addTearDown(selected.dispose);
+    await tester.pumpFcApp(
+      home: ValueListenableBuilder(
+        valueListenable: selected,
+        builder: (context, value, _) => FcShell(
+          destinations: const [
+            FcDestination(id: 'chats', label: 'Chats', icon: FcIcon.chats),
+            FcDestination(id: 'inbox', label: 'Inbox', icon: FcIcon.inbox),
+          ],
+          selected: value,
+          onSelect: (id) => selected.value = id,
+          body: NumbersPage(title: 'Page of $value'),
+        ),
+      ),
+      look: material,
+    );
+    double opacity() => tester
+        .widget<FadeTransition>(
+          find
+              .ancestor(
+                of: find.byType(NumbersPage),
+                matching: find.byType(FadeTransition),
+              )
+              .first,
+        )
+        .opacity
+        .value;
+    expect(opacity(), 1);
+    await tester.tap(find.text('Inbox'));
+    await tester.pump();
+    expect(find.text('Page of inbox'), findsWidgets);
+    expect(opacity(), lessThan(0.5));
+    await tester.pumpAndSettle();
+    expect(opacity(), 1);
+    expect(tester.binding.hasScheduledFrame, isFalse);
+  });
   group('Panes in a wide window', () {
     FcLook wide(Brightness brightness) => FcLook(
       DesignLanguage.material,

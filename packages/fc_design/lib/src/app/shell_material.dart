@@ -10,6 +10,7 @@ import '../foundation/motion.dart';
 import '../foundation/theme.dart';
 import '../material/motion.dart';
 import 'bar_item.dart';
+import 'destination_fade.dart';
 import 'edge_frame.dart';
 import 'layout.dart';
 import 'pane_material.dart';
@@ -26,13 +27,14 @@ class MaterialShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final navigation = frame.layout.navigation;
+    final body = DestinationFade(selected: frame.selected, child: frame.body);
     final accessory = switch (frame.accessory) {
       null => null,
       final task => AccessoryStrip(task, atEdge: !navigation.atBottom),
     };
     if (navigation.atBottom) {
       return EdgeFrame.fixed(
-        body: frame.body,
+        body: body,
         bottom: CoveredBar(
           cover: frame.cover,
           child: Column(
@@ -60,8 +62,8 @@ class MaterialShell extends StatelessWidget {
               child: EdgeFrame.fixed(
                 // Side by side, each pane is a surface of its own.
                 body: frame.layout.split
-                    ? frame.body
-                    : MaterialPane(end: MaterialPane.gap, child: frame.body),
+                    ? body
+                    : MaterialPane(end: MaterialPane.gap, child: body),
                 bottom: accessory,
               ),
             ),
