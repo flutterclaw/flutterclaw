@@ -180,9 +180,12 @@ class _PowersPartState extends State<PowersPart> {
         ),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: _More(
-            isOpen: _isOpen,
-            onTap: () => setState(() => _isOpen = !_isOpen),
+          child: FlushText(
+            child: MoreOptionsButton(
+              label: _isOpen ? words.inboxFewerOptions : words.inboxMoreOptions,
+              open: _isOpen,
+              onPressed: () => setState(() => _isOpen = !_isOpen),
+            ),
           ),
         ),
         if (_isOpen) ...[
@@ -209,51 +212,6 @@ class _PowersPartState extends State<PowersPart> {
           ),
         ],
       ],
-    );
-  }
-}
-
-/// Opens the switches. Stands in line with the text above it.
-class _More extends StatelessWidget {
-  const _More({required this.isOpen, required this.onTap});
-
-  final bool isOpen;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = context.colors.accent;
-    return Semantics(
-      button: true,
-      expanded: isOpen,
-      onTap: onTap,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: FcSpace.x1,
-            children: [
-              Flexible(
-                child: Text(
-                  isOpen
-                      ? context.words.inboxFewerOptions
-                      : context.words.inboxMoreOptions,
-                  style: context.type.button.copyWith(color: color),
-                ),
-              ),
-              FcIconView(
-                isOpen ? FcIcon.up : FcIcon.down,
-                size: FcSpace.x4,
-                color: color,
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

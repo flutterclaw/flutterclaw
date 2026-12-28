@@ -38,6 +38,37 @@ final class FcApprovalOption {
   final bool destructive;
 }
 
+/// Opens what a card has to offer beyond its answers. It is quiet on every card:
+/// the answers are what counts.
+class MoreOptionsButton extends StatelessWidget {
+  const MoreOptionsButton({
+    required this.label,
+    required this.open,
+    required this.onPressed,
+    super.key,
+  });
+
+  /// Another one while it is [open].
+  final String label;
+  final bool open;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    // That it is open is said of the button and not of the card around it.
+    child: Semantics(
+      expanded: open,
+      child: FcButton(
+        label: label,
+        kind: FcButtonKind.plain,
+        size: FcButtonSize.small,
+        tint: quietTint(context.colors),
+        onPressed: onPressed,
+      ),
+    ),
+  );
+}
+
 /// "More options" under the answers of a card, which opens the wider ones.
 class MoreOptions extends StatelessWidget {
   const MoreOptions({
@@ -82,15 +113,10 @@ class MoreOptions extends StatelessWidget {
       header: (context, open, toggle) => Center(
         child: Padding(
           padding: const EdgeInsets.only(top: FcSpace.x1),
-          child: Semantics(
-            expanded: open,
-            child: FcButton(
-              label: open ? words.fewerOptions : words.moreOptions,
-              kind: FcButtonKind.plain,
-              size: FcButtonSize.small,
-              tint: quietTint(context.colors),
-              onPressed: toggle,
-            ),
+          child: MoreOptionsButton(
+            label: open ? words.fewerOptions : words.moreOptions,
+            open: open,
+            onPressed: toggle,
           ),
         ),
       ),

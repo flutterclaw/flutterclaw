@@ -292,9 +292,10 @@ becomes as small as the room asks.
 
 The card shows exactly what will happen, where, and whether it can be undone. The wider
 answers ("for this chat", "always") are under *More options*, and "always" shows what it
-covers and where to take it back. There is no "allow all". On a white page of Android the
-card has the ground of "needs you" for as long as it waits, and its two answers are the
-size of a main action. The card closes when the
+covers and where to take it back. There is no "allow all". *More options* is the same gray
+word on every card, also in the inbox: the answers are what counts. On a white page of
+Android the card has the ground of "needs you" for as long as it waits, and its two answers
+are the size of a main action. The card closes when the
 machine has confirmed, and says who answered if it was somebody else. If the machine is
 offline the buttons wait; an approval is never queued. A line stays in the chat: "You
 allowed: message to Ana · 14:02".

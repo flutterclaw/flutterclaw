@@ -88,6 +88,27 @@ void main() {
         await tester.pumpAndSettle();
         expect(calls, ['chat', 'always']);
       });
+
+      testWidgets('the button says whether the wider answers are open', (
+        tester,
+      ) async {
+        await tester.pumpChat(page(approval()), look: look);
+        expect(
+          tester.getSemantics(find.bySemanticsLabel('More options')),
+          isSemantics(
+            isButton: true,
+            hasExpandedState: true,
+            isExpanded: false,
+            hasTapAction: true,
+          ),
+        );
+        await tester.tap(find.text('More options'));
+        await tester.pumpAndSettle();
+        expect(
+          tester.getSemantics(find.bySemanticsLabel('Fewer options')),
+          isSemantics(isButton: true, hasExpandedState: true, isExpanded: true),
+        );
+      });
     });
   }
 

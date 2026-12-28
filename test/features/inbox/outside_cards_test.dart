@@ -1,5 +1,6 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:fc_native/fc_native.dart' show NativeUnlock;
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/features/inbox/outside_cards.dart';
@@ -373,4 +374,59 @@ void main() {
       expect(app().thisPhone.calls, ['sender sender-2 false']);
     });
   });
+
+  for (final language in [DesignLanguage.cupertino, DesignLanguage.material]) {
+    testWidgets('offers more as quietly as a chat, ${language.name}', (
+      tester,
+    ) async {
+      await app().pump(
+        tester,
+        look: FcLook(language, size: const Size(412, 1600)),
+        home: FcPage(
+          title: 'Cards',
+          slivers: [
+            SliverList.list(
+              children: [
+                FcApprovalCard(
+                  title: 'Molty wants to send a message',
+                  preview: const FcTextPreview('See you at 7'),
+                  onDeny: () {},
+                  onAllow: () {},
+                  options: const [
+                    FcApprovalOption(id: 'chat', label: 'Allow for this chat'),
+                  ],
+                ),
+                SignInCard(connections().signIns.value.first),
+              ],
+            ),
+          ],
+        ),
+      );
+      final more = find.text('More options');
+      final [chat, inbox] = tester
+          .renderObjectList<RenderParagraph>(more)
+          .toList();
+      expect(inbox.text.style, chat.text.style);
+      final symbols = tester.widgetList<FcIconView>(find.byType(FcIconView));
+      expect([
+        for (final symbol in symbols) symbol.icon,
+      ], isNot(contains(FcIcon.down)));
+
+      // In line with the sentence about it.
+      expect(
+        tester.getTopLeft(more.last).dx,
+        tester.getTopLeft(find.textContaining('It can read and write')).dx,
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('More options').last),
+        isSemantics(isButton: true, hasExpandedState: true, isExpanded: false),
+      );
+      await tester.tap(more.last);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Fewer options')),
+        isSemantics(isButton: true, hasExpandedState: true, isExpanded: true),
+      );
+    });
+  }
 }

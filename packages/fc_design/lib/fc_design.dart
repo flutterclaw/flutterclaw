@@ -31,7 +31,8 @@ export 'src/chat/cards/button_row.dart' show ButtonRow, answerSize;
 export 'src/chat/cards/card_frame.dart' show CardFrame;
 export 'src/chat/cards/decision.dart';
 export 'src/chat/cards/device_request_card.dart';
-export 'src/chat/cards/more_options.dart' show FcApprovalOption;
+export 'src/chat/cards/more_options.dart'
+    show FcApprovalOption, MoreOptionsButton;
 export 'src/chat/cards/preview.dart';
 export 'src/chat/cards/question.dart';
 export 'src/chat/cards/question_card.dart';
@@ -54,7 +55,7 @@ export 'src/chat/output/code_block.dart' show FcCodeBlock;
 export 'src/chat/output/diff.dart';
 export 'src/chat/output/table.dart' show FcTableView;
 export 'src/chat/output/terminal.dart';
-export 'src/chat/quiet.dart' show quietTint;
+export 'src/chat/quiet.dart' show FlushText, quietTint;
 export 'src/chat/reply_stream.dart';
 export 'src/chat/selection.dart';
 export 'src/chat/strings.dart';
