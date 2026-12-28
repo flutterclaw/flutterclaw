@@ -110,8 +110,7 @@ JsonMap configSchemaIn(Phrases say) => {
             'type': 'boolean',
             'title': say('Enabled'),
             'description': say(
-              'On unless you turn it off, which keeps the settings and the '
-              'key.',
+              'On unless you turn it off, which keeps the settings and the key.',
             ),
           },
         },
@@ -160,9 +159,8 @@ JsonMap configSchemaIn(Phrases say) => {
           'title': say('Who gives permission'),
           'description': say(
             'manual asks you. smart lets a model allow what is harmless and '
-            'asks '
-            'you about the rest. off asks only before money is spent and about '
-            'tools whose rule is ask.',
+            'asks you about the rest. off asks only before money is spent and '
+            'about tools whose rule is ask.',
           ),
           'enum': ['manual', 'smart', 'off'],
           'default': 'manual',
@@ -348,9 +346,8 @@ JsonMap configSchemaIn(Phrases say) => {
           'description': say(
             'Id of an AI provider, such as openai, groq, mistral, gemini or '
             'openrouter. local uses only the speech recognition of the phone. '
-            'auto '
-            'takes the first connected account that can, and the phone after '
-            'that.',
+            'auto takes the first connected account that can, and the phone '
+            'after that.',
           ),
           'default': 'auto',
         },
@@ -358,8 +355,7 @@ JsonMap configSchemaIn(Phrases say) => {
           'type': 'string',
           'title': say('Language you speak'),
           'description': say(
-            'Two letters, such as en. If it is empty, the language is '
-            'detected.',
+            'Two letters, such as en. If it is empty, the language is detected.',
           ),
           'pattern': r'^([A-Za-z]{2,3})?$',
           'patternDescription': 'must be a language code such as en, or empty',
@@ -375,8 +371,7 @@ JsonMap configSchemaIn(Phrases say) => {
             'title': say('Model'),
             'description': say(
               'Which model of this AI provider turns recordings into text. '
-              'Without '
-              'it, a good one is chosen.',
+              'Without it, a good one is chosen.',
             ),
           },
         },
@@ -401,8 +396,7 @@ JsonMap configSchemaIn(Phrases say) => {
           'title': say('Model'),
           'description': say(
             'Which model of this AI provider makes pictures. Without it, a '
-            'good '
-            'one is chosen.',
+            'good one is chosen.',
           ),
         },
       },
@@ -524,8 +518,7 @@ JsonMap configSchemaIn(Phrases say) => {
             'title': say('Your own accounts'),
             'description': say(
               'Ids of your accounts in this messenger. Only they can give '
-              'permission '
-              'from a chat.',
+              'permission from a chat.',
             ),
           },
           'groups': {
@@ -559,8 +552,8 @@ JsonMap configSchemaIn(Phrases say) => {
                   'title': say('People who may write'),
                   'description': say(
                     'Ids of people in this group. Without this setting '
-                    'everybody in the group may write, with an empty list '
-                    'only you.',
+                    'everybody in the group may write, with an empty list only '
+                    'you.',
                   ),
                 },
                 'agent': {
@@ -578,8 +571,8 @@ JsonMap configSchemaIn(Phrases say) => {
             'type': 'boolean',
             'title': say('Show progress'),
             'description': say(
-              'Says in the chat what the agent is doing. On unless you turn '
-              'it off.',
+              'Says in the chat what the agent is doing. On unless you turn it '
+              'off.',
             ),
           },
         },
