@@ -81,12 +81,13 @@ final class SearchStore {
     return SessionPage(
       sessions: page,
       total: total,
-      nextCursor: rows.length > query.limit
-          ? _encodeCursor(
-              rows[query.limit - 1].realOrNull(column)!,
+      // Who asks for none wants only the number.
+      nextCursor: page.isEmpty || rows.length == page.length
+          ? null
+          : _encodeCursor(
+              rows[page.length - 1].realOrNull(column)!,
               page.last.id,
-            )
-          : null,
+            ),
     );
   }
 

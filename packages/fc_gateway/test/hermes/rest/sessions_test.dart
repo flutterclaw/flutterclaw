@@ -37,6 +37,11 @@ void main() {
     }
   });
 
+  test('a list of none tells only how many there are', () async {
+    final none = await rest.get('/api/sessions', query: {'limit': '0'});
+    expect([none['sessions'], none['total']], [isEmpty, 1]);
+  });
+
   test('are listed with the columns of Hermes and no path', () async {
     final list = await rest.get('/api/sessions');
     expect(list['total'], 1);
