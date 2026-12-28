@@ -184,7 +184,7 @@ class _TallHint extends StatelessWidget {
         textDirection: direction,
         textAlign: startEdge(Directionality.of(context)),
         // An address that ends in the next line looks like two.
-        style: styleToFit(context, longestWordOf(text), usual, room.maxWidth),
+        style: styleToFitWords(context, text, usual, room.maxWidth),
         strutStyle: StrutStyle.fromTextStyle(usual, forceStrutHeight: true),
       ),
     );

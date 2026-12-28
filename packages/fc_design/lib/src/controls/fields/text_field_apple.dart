@@ -176,9 +176,10 @@ class _Field extends StatelessWidget {
                         maxLines: isBar ? 1 : hintLines,
                         textDirection: hintDirection,
                         textAlign: startEdge(around),
-                        style: styleToFit(
+                        // A bar has one line for all of them.
+                        style: (isBar ? styleToFit : styleToFitWords)(
                           context,
-                          isBar ? hint! : longestWordOf(hint!),
+                          hint!,
                           usual,
                           room.maxWidth,
                         ),

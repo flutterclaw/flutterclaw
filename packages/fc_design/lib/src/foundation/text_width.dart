@@ -52,13 +52,20 @@ TextStyle styleToFit(
   return shown;
 }
 
-/// The longest word of [text], such as an address, which should not end one line and
-/// begin the next. Words in Chinese, Japanese and Thai may.
-String longestWordOf(String text) => _words
+/// [styleToFit] for the word of [text] that takes the most room, such as an
+/// address, which should not end one line and begin the next. Words in Chinese,
+/// Japanese and Thai may.
+TextStyle styleToFitWords(
+  BuildContext context,
+  String text,
+  TextStyle style,
+  double room,
+) => _words
     .allMatches(text)
+    .map((word) => styleToFit(context, word[0]!, style, room))
     .fold(
-      '',
-      (longest, word) => word[0]!.length > longest.length ? word[0]! : longest,
+      style,
+      (least, next) => next.fontSize! < least.fontSize! ? next : least,
     );
 
 final RegExp _words = RegExp(
