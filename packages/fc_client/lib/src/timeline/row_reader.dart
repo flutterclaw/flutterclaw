@@ -162,6 +162,11 @@ final class RowReader {
           ..turnId = rows.last.turnId
           ..isCutOff = isIncomplete;
     final writer = StepWriter(stretch, _file);
+    final taken = {
+      for (final row in rows)
+        if (row.part == RowRole.toolResult)
+          ?_keys.stepOf(row.rowId): row.toolCallId,
+    };
 
     for (final (index, row) in rows.indexed) {
       // It was named before the rows in front of it were known.
@@ -185,6 +190,7 @@ final class RowReader {
               for (final row in results)
                 ?row.toolCallId: ?_keys.stepOf(row.rowId),
             },
+            taken: taken,
           );
         case RowRole.toolResult:
           writer.toolRow(row, knownId: id);

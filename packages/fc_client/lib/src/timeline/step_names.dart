@@ -53,6 +53,10 @@ final class StepNames {
     return _known[id] ?? id;
   }
 
+  /// The id of the next use of a tool, which is [callId], when another one has
+  /// [nextUse] already.
+  String useOf(String callId) => '$place/$callId$_useMark';
+
   /// The id of the use of a tool of which only the result is here.
   String resultOf(String callId) => '${_place.base}/$callId:result';
 

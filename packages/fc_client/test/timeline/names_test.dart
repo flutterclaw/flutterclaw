@@ -328,4 +328,34 @@ void main() {
       expect(seen.difference(ids.toSet()), isEmpty);
     });
   }
+
+  test('a page that begins between the results of one step', () {
+    const calls = ['call_1', 'call_2', 'call_3'];
+    for (final order in const [
+      ['call_3', 'call_2', 'call_1'],
+      ['call_3', 'call_1', 'call_2'],
+      ['call_1', 'call_3', 'call_2'],
+      calls,
+    ]) {
+      for (final from in [104, 105]) {
+        final server = Server(isPhone: true)
+          ..turnId = 'turn-1'
+          ..userRow('Do it', id: 'one')
+          ..numberedRow({for (final call in calls) call: call});
+        order.forEach(server.numberedResult);
+        server
+          ..numberedRow({'call_4': 'd', 'call_5': 'e'})
+          ..numberedResult('call_4')
+          ..numberedResult('call_5')
+          ..agentRow('Done')
+          ..load(from: from);
+        final seen = idsOf(server.book.items).toSet();
+        server.loadOlder();
+        final ids = idsOf(server.book.items);
+        expect(ids.toSet(), hasLength(ids.length), reason: '$order $from');
+        expect(seen.difference(ids.toSet()), isEmpty, reason: '$order $from');
+        expect(_namesIn(server).keys, [...calls, 'd', 'e']);
+      }
+    }
+  });
 }

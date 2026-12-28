@@ -20,8 +20,13 @@ final class StepWriter extends TextWriter {
   static const int _keptWhileRunning = 4 * 1024;
 
   /// A row of the agent is one step. [useIds] are the ids that uses of tools
-  /// had before the row was known, by the ids of their calls.
-  void agentRow(HermesMessage row, {Map<String, String> useIds = const {}}) {
+  /// had before the row was known, by the ids of their calls. [taken] are all
+  /// ids that the turn has already, with the calls they belong to.
+  void agentRow(
+    HermesMessage row, {
+    Map<String, String> useIds = const {},
+    Map<String, String?> taken = const {},
+  }) {
     final at = step(isNew: true);
     if (row.rowId case final rowId?) stretch.rowSteps[rowId] = at.id;
     final reasoning = row.storedReasoning?.trim();
@@ -48,7 +53,11 @@ final class StepWriter extends TextWriter {
     }
     for (final call in row.toolCalls) {
       final (:name, :arguments) = unwrapCall(call.name, call.arguments);
-      if (useIds[call.id] case final id?) stretch.names.nameNextUse(id);
+      final next = stretch.names.nextUse;
+      final isFree = !taken.containsKey(next) || taken[next] == call.id;
+      final id =
+          useIds[call.id] ?? (isFree ? null : stretch.names.useOf(call.id));
+      if (id != null) stretch.names.nameNextUse(id);
       _use(call.id, name, arguments: arguments, startedAt: row.timestamp);
     }
   }
