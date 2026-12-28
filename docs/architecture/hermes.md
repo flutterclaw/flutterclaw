@@ -240,8 +240,9 @@ What does not work, or not in the same way:
   writes the interrupted answer again from the start, at most twice.
 - **Desktop's own behavior with remote machines**, the same with a real Hermes: the chat of an agent is not in the list ("No
   chats yet"), a branch of a chat with tools loads until it is opened again, and a message edited in a branch is there twice.
-- **Desktop after a second restart in the same window** reads the chat again but follows it live only from the next message on:
-  it takes up a chat it has lost once for each window. Nothing is lost.
+- **Desktop after several restarts in the same window** goes on with an answer and with a card each time. When a later restart
+  lost a turn in a tool, so that nothing goes on, "Turn lost during restart" and the name of the model were missing until the
+  next message: Desktop takes up a chat again by itself only once for each window.
 - **A picture of another client** is a link in Desktop, because it looks for the file on its own computer when its main
   connection is not the phone. Its own pictures and those of the agent are shown.
 - **A message sent while a tool runs** waits for its turn. A Hermes with the default settings gives it to the turn that runs.
