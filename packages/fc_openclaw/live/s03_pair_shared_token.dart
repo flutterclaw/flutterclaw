@@ -40,19 +40,10 @@ Future<void> main() => live('pairing with a shared token', (lab, checks) async {
   checks.that('commands approved', (await node()).commands.isNotEmpty);
 
   await checkCommands(owner, device, checks);
+  final came = (await node()).lastSeenAt!;
   checks.that(
-    'an event of the phone is used',
-    await device.node.send(const NodeAlive(AliveTrigger.manual)),
-  );
-  checks.that(
-    'statistics are used',
-    await device.node.send(
-      const NodeHostStats(
-        cpuCount: 8,
-        memoryTotalBytes: 8000000000,
-        memoryFreeBytes: 3000000000,
-      ),
-    ),
+    'the gateway knows when the phone went to sleep',
+    await device.node.goesToSleep() && (await node()).lastSeenAt!.isAfter(came),
   );
 
   final epoch = device.connection.epoch;

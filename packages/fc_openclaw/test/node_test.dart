@@ -563,31 +563,32 @@ void main() {
     expect(gateway.peer.connectParams!['permissions'], {'camera': true});
   });
 
-  test('sends events of its own', () async {
+  test('says that the phone goes to sleep', () async {
+    final answers = [true, false];
     gateway.methods['node.event'] = (p, _) => {
       'ok': true,
       'event': p['event'],
-      'handled': p['event'] != 'agent.request',
+      'handled': answers.removeAt(0),
     };
     await open();
-    final events = <NodeEvent>[
-      const NodeAlive(AliveTrigger.background),
-      const NodeHostStats(
-        cpuCount: 8,
-        memoryTotalBytes: 100,
-        memoryFreeBytes: 200,
-      ),
-      const NodeTranscript('hi', eventId: 'e'),
-      const NodeNotificationChanged(key: 'k', isPosted: true),
-      const NodeAgentRequest('hi'),
-    ];
-    final handled = [for (final e in events) await node.send(e)];
-    expect(handled, [true, true, true, true, false]);
-    final stats = gateway.peer.paramsOf('node.event')[1];
-    expect(jsonDecode(stats.requireStr('payloadJSON')), {
-      'cpuCount': 8,
-      'memoryTotalBytes': 100,
-      'memoryFreeBytes': 100,
+    expect(await node.goesToSleep(), isTrue);
+    expect(await node.goesToSleep(), isFalse);
+    final said = gateway.peer.paramsOf('node.event').first;
+    expect(said['event'], 'node.presence.alive');
+    expect(jsonDecode(said.requireStr('payloadJSON')), {
+      'trigger': 'background',
     });
   });
+
+  test(
+    'a gateway that does not answer keeps the phone awake for two seconds',
+    () async {
+      gateway.methods['node.event'] = (_, _) => noAnswer;
+      await open();
+      final told = node.goesToSleep();
+      await settle();
+      await bench.time.advance(const Duration(seconds: 2));
+      expect(await told, isFalse);
+    },
+  );
 }

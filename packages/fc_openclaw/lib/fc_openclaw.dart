@@ -25,7 +25,6 @@ export 'src/models/session.dart';
 export 'src/models/system.dart' hide readMs;
 export 'src/node/invoke_dispatcher.dart' show NodeInvocation;
 export 'src/node/node_error.dart';
-export 'src/node/node_events.dart';
 export 'src/node/node_handlers.dart';
 export 'src/node/node_operation.dart' hide clampedInt, isoText, isoTime;
 export 'src/node/node_operations.dart';

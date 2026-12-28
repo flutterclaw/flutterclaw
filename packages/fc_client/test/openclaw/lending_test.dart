@@ -7,6 +7,7 @@ import 'package:fc_client/src/ports/loans.dart';
 import 'package:fc_openclaw/fc_openclaw.dart';
 import 'package:test/test.dart';
 
+import 'support/fake_gateway.dart' show noAnswer;
 import 'support/fake_time.dart';
 import 'support/rig.dart';
 
@@ -156,6 +157,36 @@ void main() {
     expect(rig.time.armed, 0);
     rig.machine.wake();
     await rig.until(() => roles().length == 2, 'both back');
+  });
+
+  test('before it rests the gateway learns when the phone was there', () async {
+    rig.gateway.methods['node.event'] = (p, _) => {
+      'ok': true,
+      'event': p['event'],
+      'handled': true,
+    };
+    loans.lend(_Loan());
+    await rig.until(() => roles().length == 2, 'node');
+    await settle();
+    await rig.machine.rest();
+    final said = rig.requests('node.event').single;
+    expect(said['event'], 'node.presence.alive');
+    expect(said['payloadJSON'], contains('background'));
+  });
+
+  test('a phone that is needed while it says so stays connected', () async {
+    rig.gateway.methods['node.event'] = (_, _) => noAnswer;
+    loans.lend(_Loan());
+    await rig.until(() => roles().length == 2, 'node');
+    await settle();
+    final node = rig.gateway.peers.last;
+    final rest = rig.machine.rest();
+    await rig.until(() => rig.requests('node.event').isNotEmpty, 'said');
+    rig.machine.wake();
+    await rig.time.advance(const Duration(seconds: 2));
+    await rest;
+    await settle();
+    expect(node.isOpen, isTrue);
   });
 
   test('closing the machine leaves nothing', () async {

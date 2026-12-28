@@ -43,6 +43,7 @@ final class OpenClawLending {
   OpenClawNode? _node;
   Future<void>? _starting;
   bool _isForeground = true;
+  bool _isResting = false;
   bool _isClosed = false;
 
   /// Whether an agent is using the phone at this moment.
@@ -57,11 +58,14 @@ final class OpenClawLending {
       _node?.connection.networkChanged(online: isOnline);
 
   Future<void> rest() async {
+    _isResting = true;
     await _starting;
-    _node?.connection.suspend();
+    if (_isResting) await _node?.goesToSleep();
+    if (_isResting) _node?.connection.suspend();
   }
 
   void wake() {
+    _isResting = false;
     _node?.connection
       ?..resume()
       ..retryNow();

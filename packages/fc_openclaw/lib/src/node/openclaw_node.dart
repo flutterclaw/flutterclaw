@@ -13,7 +13,6 @@ import '../wire/errors.dart';
 import '../wire/timers.dart';
 import 'invoke_dispatcher.dart';
 import 'node_error.dart';
-import 'node_events.dart';
 import 'node_handlers.dart';
 import 'node_operation.dart';
 
@@ -94,17 +93,26 @@ final class OpenClawNode {
     connection.useProfile(profile);
   }
 
-  /// Tells the gateway something it did not ask for. Returns whether it made
-  /// use of it. Throws like [OpenClawConnection.request].
-  Future<bool> send(NodeEvent event) async {
-    final answer = await connection.request(
-      'node.event',
-      params: {
-        'event': event.name,
-        'payloadJSON': jsonEncode(event.toPayload()),
-      },
-    );
-    return answer.flag('handled');
+  /// Tells the gateway that the phone goes to sleep now, so that its people and
+  /// agents see since when it is away. Without this they see when it came.
+  /// Returns whether the gateway wrote it down within [timeout].
+  Future<bool> goesToSleep({
+    Duration timeout = const Duration(seconds: 2),
+  }) async {
+    try {
+      final answer = await connection.request(
+        'node.event',
+        params: {
+          'event': 'node.presence.alive',
+          'payloadJSON': jsonEncode({'trigger': 'background'}),
+        },
+        timeout: timeout,
+      );
+      return answer.flag('handled');
+    } on OpenClawException catch (error) {
+      _log.info('The gateway was not told about the sleep: $error');
+      return false;
+    }
   }
 
   /// Cancels everything that runs; the connection stays as it is.
