@@ -5,6 +5,7 @@ import '../api/timeline.dart';
 import '../ports/outbox.dart';
 import 'key_book.dart';
 import 'message_texts.dart';
+import 'row_facts.dart';
 import 'same_item.dart';
 import 'waiting_message.dart';
 
@@ -34,6 +35,35 @@ final class WaitingMessages {
 
   bool contains(String id) =>
       _entries.any((entry) => entry.id == _keys.nameOf(id));
+
+  /// Whether [rows] have every message that the machine took and that is not
+  /// [pending] there any more.
+  bool areIn(
+    List<HermesMessage> rows, {
+    required List<HermesAdmission> pending,
+  }) {
+    final taken = {
+      for (final entry in _entries)
+        if (entry.outgoing == null && !entry.isSteering) entry.id,
+    };
+    if (taken.isEmpty) return true;
+    final said = rows.where((row) => row.part == RowRole.user);
+    // Older servers do not say which message a row is.
+    if (said.isNotEmpty && said.every((row) => row.submissionIds.isEmpty)) {
+      return true;
+    }
+    taken
+      ..removeAll([
+        for (final admission in pending)
+          if (admission.status != AdmissionStatus.finished)
+            nameOf(admission, _keys),
+      ])
+      ..removeAll([
+        for (final row in rows)
+          for (final name in row.submissionIds) _keys.nameOf(name),
+      ]);
+    return taken.isEmpty;
+  }
 
   /// Whether a turn began with [id] before, which the machine did not bring to
   /// its end. Then its row is an old one.

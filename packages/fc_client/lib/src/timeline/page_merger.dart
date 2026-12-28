@@ -45,12 +45,20 @@ final class PageMerger {
   /// It cannot go on, whatever the rows say.
   bool isLost = false;
 
+  /// The last row that was known when somebody took the end of the chat away.
+  /// Until rows are read back to something older, nobody can tell how much of
+  /// what is here is gone.
+  int? _rewoundFrom;
+
+  void wasRewound() => _rewoundFrom ??= _stretches.lastRow;
+
   /// Whether [rows] continue what is here, so that nothing is missing between
   /// them and what stays.
   bool reaches(List<HermesMessage> page) {
     final rows = page.skipWhile(_isSummary).toList();
     final first = rows.firstOrNull?.rowId;
     if (first == null) return true;
+    if (_rewoundFrom case final last? when first > last) return false;
     final isKnown = _stretches.placeOf(first) != null;
     if (!isKnown && !_matching.hasStart(rows)) return false;
     // What was only watched can lack something, so rows have to replace it. A
@@ -94,13 +102,16 @@ final class PageMerger {
     required int asOf,
   }) {
     final first = rows.skipWhile(_isSummary).firstOrNull?.rowId;
-    final place = _stretches.placeOf(first);
-    var from = place?.$1 ?? (reaches(rows) ? _stretches.countBefore(first) : 0);
-    final before = [if (place != null) ..._stretches[from].rows.take(place.$2)];
-    final isCutOff = place == null ? !isStart : _stretches[from].isCutOff;
+    // Nothing is before the start, so what is here of that is gone.
+    final place = isStart ? null : _stretches.placeOf(first);
+    var from =
+        place?.$1 ??
+        (!isStart && reaches(rows) ? _stretches.countBefore(first) : 0);
     // Those that are shown already come again, but the page can begin with the
     // last of several.
     final summaries = {for (final row in rows.takeWhile(_isSummary)) row.rowId};
+    final before = [if (place != null) ..._stretches[from].rows.take(place.$2)];
+    final isCutOff = place == null ? !isStart : _stretches[from].isCutOff;
     while (before.isEmpty &&
         from > 0 &&
         _stretches[from - 1].isSummary &&
@@ -124,6 +135,7 @@ final class PageMerger {
     );
     _replace(from, shown, next, asOf: asOf);
     _stretches.knowEnd(rows);
+    _rewoundFrom = null;
   }
 
   /// The part of [rows] that comes before everything that is here.

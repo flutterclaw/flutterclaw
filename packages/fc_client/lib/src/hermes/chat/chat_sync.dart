@@ -188,6 +188,11 @@ final class ChatSync {
           when mutation.operation == 'delete':
         isGone = true;
         _chat.syncChanged();
+      case SessionUpdatedEvent(:final mutation)
+          when _rewinds.contains(mutation.operation):
+        _chat.book.wasRewound();
+        _revision = mutation.revision;
+        needRows();
       case SessionUpdatedEvent(:final mutation):
         _noteRevision(
           mutation.revision,
@@ -198,6 +203,9 @@ final class ChatSync {
       default:
     }
   }
+
+  /// Changes that take messages off the end of a chat.
+  static const Set<String> _rewinds = {'rewind', 'reset'};
 
   /// Changes of what a list of chats shows.
   static const Set<String> _ofTheList = {'rename', 'archive', 'sidebar'};
@@ -303,7 +311,7 @@ final class ChatSync {
     final mark = book.mark;
     final (:page, :repeated, :running) = await _end.readTo(
       from,
-      reach: book.reaches,
+      reach: (rows) => book.reaches(rows, pending: from.pending),
     );
     // The connection broke, and events were lost.
     if (_isClosed || !identical(held, _held)) return;
@@ -357,15 +365,20 @@ final class ChatSync {
     _needsRows = false;
     try {
       final book = _chat.book;
-      final mark = book.mark;
-      final revision = _revision;
-      final steps = book.stretches.last?.steps.length ?? 0;
-      final page = await _end.readRows(
-        book.reaches,
-        limit: (10 + 3 * steps).clamp(20, Transcript.pageSize),
-      );
-      // Otherwise the connection broke, and they are read again.
-      if (_isClosed || _held != null) return;
+      late int mark;
+      late int? revision;
+      late RowPage page;
+      do {
+        mark = book.mark;
+        revision = _revision;
+        final steps = book.stretches.last?.steps.length ?? 0;
+        page = await _end.readRows(
+          book.reaches,
+          limit: (10 + 3 * steps).clamp(20, Transcript.pageSize),
+        );
+        // Otherwise the connection broke, and they are read again.
+        if (_isClosed || _held != null) return;
+      } while (book.wasRewoundAfter(mark));
       // Everything that was sent has arrived, so its end will not come.
       if (!_chat.isRunning) book.stopRunning();
       _readRevision = revision;

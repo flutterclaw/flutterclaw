@@ -83,8 +83,26 @@ final class TimelineBook {
   int get mark => _tracker.mark;
 
   /// Whether [rows] continue what is here, so that nothing is missing between
-  /// them and what stays.
-  bool reaches(List<HermesMessage> rows) => _pages.reaches(rows);
+  /// them and what stays. [pending] is the line of the machine at that time, if
+  /// it is not the last one that [setPending] got.
+  bool reaches(List<HermesMessage> rows, {List<HermesAdmission>? pending}) =>
+      _pages.reaches(rows) &&
+      // Without any row, only what was said shows how far back that was.
+      (stretches.firstRow != null ||
+          waiting.areIn(rows, pending: pending ?? _pending));
+
+  /// Somebody took the end of the chat away. What is here of it stays until the
+  /// next rows come.
+  void wasRewound() {
+    _pages.wasRewound();
+    _rewoundAt = _tracker.countUp();
+  }
+
+  int _rewoundAt = 0;
+
+  /// Whether that happened after [mark], so that rows that were read since then
+  /// can be from before and after it.
+  bool wasRewoundAfter(int mark) => _rewoundAt > mark;
 
   /// Shows [rows], the end of the transcript as the machine had it at [asOf].
   /// What is here from their first row on is replaced, and what is older stays,
