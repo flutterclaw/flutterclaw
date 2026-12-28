@@ -1,14 +1,20 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:fc_runtime/src/services/agents/local_agents.dart';
+
 import '../support/tool_fixture.dart';
 
-/// A shell that runs scripts on this machine, in a directory of its own. The
-/// job directory is moved there too, so that tests do not meet.
+/// A shell that runs scripts on this machine, in a directory of its own. Its home
+/// and temporary files are moved there too, so that tests do not meet. A command
+/// of another owner finds nothing there.
 final class RealShell implements ShellExecutor {
   RealShell(this.root);
 
   final Directory root;
+
+  Directory temporaryOf(ShellOwner owner) =>
+      Directory('${root.path}/${owner.name}/tmp');
 
   @override
   bool get isReady => true;
@@ -19,10 +25,13 @@ final class RealShell implements ShellExecutor {
     required CancelToken cancel,
     void Function(List<int> chunk)? onOutput,
   }) async {
-    final process = await Process.start('bash', [
-      '-c',
-      command.command.replaceAll('/tmp/fc-jobs', '${root.path}/jobs'),
-    ], workingDirectory: root.path);
+    final temporary = temporaryOf(command.owner)..createSync(recursive: true);
+    final process = await Process.start(
+      'bash',
+      ['-c', command.command.replaceAll('/tmp/', '${temporary.path}/')],
+      workingDirectory: root.path,
+      environment: {'HOME': temporary.parent.path},
+    );
     process.stdin.add(command.stdin ?? const []);
     await process.stdin.close();
     final output = <int>[];
@@ -125,8 +134,18 @@ void main() {
       shell.commands.map((command) => command.workspace),
       everyElement(fixture.agent.workspace),
     );
+    expect(
+      shell.commands.map((command) => command.owner),
+      everyElement(ShellOwner.agent(fixture.agent.id)),
+    );
     expect(shell.commands.first.workingDirectory, isNull);
     expect(shell.commands[1].workingDirectory, '/workspace/src');
+  });
+
+  // The first agent gets the home of version 1, and the native side knows it by
+  // this name, see `OldSandbox.HEIR`.
+  test('the first agent is called as the home of version 1 expects', () {
+    expect(const ShellOwner.agent(LocalAgents.firstId).name, 'agent:default');
   });
 
   test('explains exit codes', () async {
@@ -231,12 +250,16 @@ void main() {
   });
 
   group('in the background', () {
-    late Directory root;
+    late Directory temporary;
 
     setUp(() {
-      root = Directory('${fixture.directory.path}/sandbox')..createSync();
-      fixture.host.shell = RealShell(root);
+      final root = Directory('${fixture.directory.path}/sandbox')..createSync();
+      final shell = fixture.host.shell = RealShell(root);
+      temporary = shell.temporaryOf(ShellOwner.agent(fixture.agent.id));
     });
+
+    String groupOf(String id) =>
+        File('${temporary.path}/fc-$id.pid').readAsStringSync().trim();
 
     Future<ToolResult> process(String action, [JsonMap more = const {}]) =>
         fixture.call('process', {'action': action, ...more}, here);
@@ -268,14 +291,34 @@ void main() {
         (await process('poll', {'session_id': id})).text,
         contains('running'),
       );
-      final group = File('${root.path}/jobs/$id/pid').readAsStringSync().trim();
+      final group = groupOf(id);
       await process('kill', {'session_id': id});
-      final alive = Process.runSync('pgrep', ['-g', group]);
+      // One that has ended counts until its parent has asked for its exit code.
+      final alive = Process.runSync('pgrep', ['-r', 'R,S,D,T', '-g', group]);
       expect('${alive.stdout}'.trim(), isEmpty);
       expect(
         (await process('poll', {'session_id': id})).text,
         contains('ended with exit code'),
       );
+    });
+
+    test('what it said outlives the sandbox, its process does not', () async {
+      final ended = await start('echo result');
+      await process('wait', {'session_id': ended, 'timeout': 5});
+      final running = await start('echo begun; exec sleep 300');
+      final group = groupOf(running);
+      while (!(await process('log', {
+        'session_id': running,
+      })).text.contains('begun')) {}
+      // The app starts again. Another program has the number by now.
+      temporary.deleteSync(recursive: true);
+      addTearDown(() => Process.runSync('kill', ['-KILL', '--', '-$group']));
+      final first = await process('log', {'session_id': ended});
+      expect(first.text, mentions(['ended with exit code 0', 'result']));
+      final second = await process('log', {'session_id': running});
+      expect(second.text, mentions(['the sandbox was stopped', 'begun']));
+      await process('kill', {'session_id': running});
+      expect(Process.runSync('pgrep', ['-g', group]).stdout, isNotEmpty);
     });
 
     test('unknown ids and missing arguments are explained', () async {

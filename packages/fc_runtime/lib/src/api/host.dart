@@ -158,9 +158,33 @@ final class HostToolCall {
   final ToolContext context;
 }
 
+/// Who runs commands. Each has a home, a `/tmp` and a `/dev/shm` in the sandbox
+/// that no other sees. The system itself belongs to all of them.
+@immutable
+final class ShellOwner {
+  /// An agent of this phone.
+  const ShellOwner.agent(String id) : name = 'agent:$id';
+
+  /// Another machine that borrows this phone, with all of its agents.
+  const ShellOwner.machine(String id) : name = 'machine:$id';
+
+  /// Different for an agent and a machine with the same id.
+  final String name;
+
+  @override
+  bool operator ==(Object other) => other is ShellOwner && other.name == name;
+
+  @override
+  int get hashCode => name.hashCode;
+
+  @override
+  String toString() => 'ShellOwner($name)';
+}
+
 @immutable
 final class ShellCommand {
   const ShellCommand({
+    required this.owner,
     required this.command,
     this.workspace,
     this.workingDirectory,
@@ -170,6 +194,10 @@ final class ShellCommand {
     this.isLoginShell = false,
     this.maxOutputBytes = 1 << 20,
   });
+
+  /// Whose home and temporary files it works with. What runs in the background
+  /// is found again only by its owner.
+  final ShellOwner owner;
 
   /// Script for `bash -c`.
   final String command;

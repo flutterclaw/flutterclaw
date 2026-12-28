@@ -23,9 +23,9 @@ abstract interface class NativeSandbox {
 
   Future<void> cancel(String commandId);
 
-  /// Ends every command that can see [directory], also what it left running in
-  /// the background.
-  Future<void> stopCommandsIn(String directory);
+  /// Ends every command of [owner], also what it left running in the background,
+  /// and deletes its home and its temporary files.
+  Future<void> forget(String owner);
 }
 
 final class PlatformSandbox implements NativeSandbox {
@@ -66,6 +66,5 @@ final class PlatformSandbox implements NativeSandbox {
       wishing(() => _api.cancel(commandId));
 
   @override
-  Future<void> stopCommandsIn(String directory) =>
-      wishing(() => _api.stopCommandsIn(directory));
+  Future<void> forget(String owner) => calling(() => _api.forget(owner));
 }

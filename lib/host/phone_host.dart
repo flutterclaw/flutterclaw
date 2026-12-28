@@ -17,7 +17,7 @@ import 'package:fc_native/fc_native.dart'
         SystemEvent,
         Woken;
 import 'package:fc_runtime/fc_runtime.dart'
-    show DeviceStatus, HostServices, HostToolProvider, ShellExecutor, WorkKind;
+    show DeviceStatus, HostServices, HostToolProvider, WorkKind;
 import 'package:logging/logging.dart';
 
 import '../app/navigation/place.dart';
@@ -212,7 +212,7 @@ final class PhoneHost implements HostServices {
   final HostToolProvider tools;
 
   @override
-  late final ShellExecutor? shell;
+  late final PhoneShell? shell;
 
   @override
   late final LeasePool leases;

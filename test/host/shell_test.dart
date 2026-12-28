@@ -7,7 +7,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_native/fc_native.dart';
 import 'package:fc_native/testing.dart';
 import 'package:fc_runtime/fc_runtime.dart'
-    show ShellCommand, WorkKind, WorkLease;
+    show ShellCommand, ShellOwner, WorkKind, WorkLease;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/services/linux_home.dart';
 import 'package:flutterclaw/host/host_failure.dart';
@@ -36,6 +36,7 @@ void main() {
       sandbox.onRun = (_) => FakeSandbox.result('hello', exitCode: 3);
       final result = await shell.run(
         ShellCommand(
+          owner: ShellOwner.agent('main'),
           command: 'ls',
           workspace: '/data/files/agents/main',
           environment: const {'A': 'b'},
@@ -58,11 +59,29 @@ void main() {
       expect(sent.isLogin, isTrue);
       expect(sent.maxOutputBytes, 1000);
       expect(sent.streamsOutput, isFalse);
+      expect(sent.owner, 'agent:main');
+    });
+
+    test('an agent and a machine with one id are two owners', () async {
+      const owners = [ShellOwner.agent('main'), ShellOwner.machine('main')];
+      for (final owner in owners) {
+        await shell.run(
+          ShellCommand(owner: owner, command: 'ls'),
+          cancel: CancelToken(),
+        );
+      }
+      expect(
+        sandbox.commands.map((command) => command.owner).toSet(),
+        hasLength(2),
+      );
+      await shell.forget(owners.last);
+      expect(sandbox.forgotten, [sandbox.commands.last.owner]);
     });
 
     test('without a workspace start at home, within the limits', () async {
       await shell.run(
         const ShellCommand(
+          owner: ShellOwner.agent('main'),
           command: 'ls',
           timeout: Duration.zero,
           maxOutputBytes: 1 << 40,
@@ -86,7 +105,7 @@ void main() {
         return FakeSandbox.result('one two');
       };
       final result = await shell.run(
-        const ShellCommand(command: 'x'),
+        const ShellCommand(owner: ShellOwner.agent('main'), command: 'x'),
         cancel: CancelToken(),
         onOutput: (chunk) => seen.write(utf8.decode(chunk)),
       );
@@ -100,7 +119,11 @@ void main() {
       sandbox.onRun = (_) =>
           SandboxResult(output: bytes('end'), exitCode: 0, wasTruncated: true);
       final result = await shell.run(
-        const ShellCommand(command: 'x', maxOutputBytes: 3),
+        const ShellCommand(
+          owner: ShellOwner.agent('main'),
+          command: 'x',
+          maxOutputBytes: 3,
+        ),
         cancel: CancelToken(),
         onOutput: seen.addAll,
       );
@@ -112,14 +135,17 @@ void main() {
       sandbox.onRun = (_) => null;
       final cancel = CancelToken();
       final running = shell.run(
-        const ShellCommand(command: 'sleep 100'),
+        const ShellCommand(
+          owner: ShellOwner.agent('main'),
+          command: 'sleep 100',
+        ),
         cancel: cancel,
       );
       await pumpEventQueue();
       cancel.cancel();
       expect((await running).exitCode, 130);
       final late = await shell.run(
-        const ShellCommand(command: 'x'),
+        const ShellCommand(owner: ShellOwner.agent('main'), command: 'x'),
         cancel: cancel,
       );
       expect(late.exitCode, 130);
@@ -133,7 +159,11 @@ void main() {
         ..isDeaf = true;
       final cancel = CancelToken();
       final running = shell.run(
-        const ShellCommand(command: 'x', maxOutputBytes: 4),
+        const ShellCommand(
+          owner: ShellOwner.agent('main'),
+          command: 'x',
+          maxOutputBytes: 4,
+        ),
         cancel: cancel,
         onOutput: (_) {},
       );
@@ -156,7 +186,10 @@ void main() {
       expect(shell.isReady, isTrue);
       sandbox.state = FakeSandbox.statusOf(SandboxPhase.missing);
       await expectLater(
-        shell.run(const ShellCommand(command: 'x'), cancel: CancelToken()),
+        shell.run(
+          const ShellCommand(owner: ShellOwner.agent('main'), command: 'x'),
+          cancel: CancelToken(),
+        ),
         throwsA(
           isA<HostFailure>().having(
             (e) => e.code,
@@ -329,6 +362,7 @@ final class SlowSandbox implements NativeSandbox {
   bool isDeaf = false;
 
   List<SandboxCommand> get commands => _sandbox.commands;
+  List<String> get forgotten => _sandbox.forgotten;
   set state(SandboxStatus value) => _sandbox.state = value;
   set onRun(FutureOr<SandboxResult>? Function(SandboxCommand) value) =>
       _sandbox.onRun = value;
@@ -363,6 +397,9 @@ final class SlowSandbox implements NativeSandbox {
 
   @override
   Future<void> remove() => _sandbox.remove();
+
+  @override
+  Future<void> forget(String owner) => _sandbox.forget(owner);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

@@ -15,6 +15,9 @@ final class FakeSandbox implements NativeSandbox {
   /// Every command, in order.
   final List<SandboxCommand> commands = [];
 
+  /// Owners whose files were deleted, in order.
+  final List<String> forgotten = [];
+
   /// What a command does. A command without an answer runs until it is
   /// cancelled.
   FutureOr<SandboxResult>? Function(SandboxCommand command) onRun = (_) =>
@@ -82,11 +85,10 @@ final class FakeSandbox implements NativeSandbox {
       _running.remove(commandId)?.complete(result('', exitCode: 130));
 
   @override
-  Future<void> stopCommandsIn(String directory) async {
+  Future<void> forget(String owner) async {
     for (final command in commands) {
-      if (command.mounts.any((mount) => mount.hostPath == directory)) {
-        await cancel(command.id);
-      }
+      if (command.owner == owner) await cancel(command.id);
     }
+    forgotten.add(owner);
   }
 }

@@ -26,6 +26,7 @@ internal class Guest(
 
     fun command(
         script: Script,
+        own: OwnPlaces,
         workingDirectory: String?,
         environment: Map<String, String>,
         mounts: List<GuestMount>,
@@ -38,15 +39,19 @@ internal class Guest(
             else -> listOf(BASH, LONG_SCRIPT)
         }
         val visible = if (script.file == null) mounts else mounts + GuestMount(script.file, LONG_SCRIPT)
-        return wrap(bash, workingDirectory, mapOf("TERM" to "dumb") + environment, visible, hasInput)
+        return wrap(bash, own, workingDirectory, mapOf("TERM" to "dumb") + environment, visible, hasInput)
     }
 
-    /** Runs [arguments] without bash, which a new system does not have yet. */
+    /**
+     * Runs [arguments] without bash, which a new system does not have yet. Nobody owns this, so it
+     * sees the empty home and `/tmp` of the system itself.
+     */
     fun bare(arguments: List<String>, environment: Map<String, String> = emptyMap()) =
-        wrap(arguments, "/", environment, emptyList(), hasInput = false)
+        wrap(arguments, null, "/", environment, emptyList(), hasInput = false)
 
     private fun wrap(
         arguments: List<String>,
+        own: OwnPlaces?,
         workingDirectory: String?,
         environment: Map<String, String>,
         mounts: List<GuestMount>,
@@ -65,12 +70,15 @@ internal class Guest(
             for (name in DEVICES) {
                 if (File(hostRoot, "dev/$name").exists()) bind(File("/dev/$name"), "/dev/$name")
             }
-            bind(scratch.sharedMemory, "/dev/shm")
             for (name in ProcFiles.CONTENTS.keys) {
                 // Android hides these from apps, and many programs give up without them.
                 if (!File(hostRoot, "proc/$name").canRead()) bind(scratch.procFile(name), "/proc/$name")
             }
-            bind(scratch.home, HOME)
+            if (own != null) {
+                bind(own.home, HOME)
+                bind(own.temporary, TEMPORARY)
+                bind(own.sharedMemory, "/dev/shm")
+            }
             bind(scratch.resolvers, RESOLVERS)
             for (mount in mounts) bind(mount.host, mount.guest)
             add("-w")
@@ -90,7 +98,7 @@ internal class Guest(
             "SHELL" to BASH,
             "PATH" to "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
             "LANG" to "C.UTF-8",
-            "TMPDIR" to "/tmp",
+            "TMPDIR" to TEMPORARY,
         )
         all += environment
         all["PROOT_LOADER"] = proot.loader.path
@@ -105,6 +113,7 @@ internal class Guest(
 
     companion object {
         const val HOME = "/root"
+        const val TEMPORARY = "/tmp"
         const val BASH = "/bin/bash"
 
         /** `cd` failed, the code that shells use for a command that cannot be executed. */

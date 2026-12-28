@@ -22,7 +22,7 @@ internal class SharedDirectories(roots: List<File>) {
         val guest = File(mount.guestPath).normalize().path
         // PRoot separates the two paths with a colon and has no way to escape one.
         val isPossible = ':' !in mount.hostPath && ':' !in guest && guest.startsWith("/") && guest != "/" &&
-            RESERVED.none { guest == it || guest.startsWith("$it/") }
+            guest !in OWN && RESERVED.none { guest == it || guest.startsWith("$it/") }
         if (directory == null || !isPossible) {
             throw NativeError("failed", "Cannot show ${mount.hostPath} as ${mount.guestPath}")
         }
@@ -54,5 +54,8 @@ internal class SharedDirectories(roots: List<File>) {
 
     private companion object {
         val RESERVED = listOf("/dev", "/proc", "/sys")
+
+        /** Something is shown there already, see [OwnPlaces]. */
+        val OWN = listOf(Guest.HOME, Guest.TEMPORARY)
     }
 }

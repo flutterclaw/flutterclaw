@@ -10,7 +10,9 @@ import 'rules_codec.dart';
 final class SqliteLendingBook implements LendingBook {
   SqliteLendingBook(this._db) {
     for (final row in _db.select('SELECT id, is_lent FROM machines')) {
-      _machines[row['id'] as String] = _Machine(isLent: row['is_lent'] == 1);
+      final id = row['id'] as String;
+      _machines[id] = _Machine(isLent: row['is_lent'] == 1);
+      if (row['is_lent'] == _isLeaving) _leaving.add(id);
     }
     for (final row in _db.select(
       'SELECT machine_id, agent_id, rules FROM rules',
@@ -24,8 +26,12 @@ final class SqliteLendingBook implements LendingBook {
   /// of their own. No agent has an empty name.
   static const String _machineItself = '';
 
+  /// In `machines.is_lent`, besides 0 and 1.
+  static const int _isLeaving = -1;
+
   final LendingDb _db;
   final Map<String, _Machine> _machines = {};
+  final Set<String> _leaving = {};
   final StreamController<String> _changes = StreamController.broadcast(
     sync: true,
   );
@@ -137,7 +143,24 @@ final class SqliteLendingBook implements LendingBook {
   Stream<String> get changes => _changes.stream;
 
   @override
+  Set<String> get leaving => Set.of(_leaving);
+
+  @override
+  Future<void> beginToForget(String machineId) async {
+    // First in memory, as in [takeBack].
+    _leaving.add(machineId);
+    _machines.remove(machineId);
+    _tell(machineId);
+    _db.run(
+      'INSERT INTO machines(id, is_lent) VALUES(?, $_isLeaving) '
+      'ON CONFLICT(id) DO UPDATE SET is_lent = excluded.is_lent',
+      [machineId],
+    );
+  }
+
+  @override
   Future<void> forget(String machineId) async {
+    _leaving.remove(machineId);
     _machines.remove(machineId);
     _tell(machineId);
     _db.transaction(() {

@@ -111,7 +111,8 @@ final class FileSecrets implements SecretStore {
       });
 }
 
-/// Runs commands on this computer, without a sandbox.
+/// Runs commands on this computer, without a sandbox. All owners have the home of
+/// whoever started the program.
 final class ProcessShell implements ShellExecutor {
   const ProcessShell();
 

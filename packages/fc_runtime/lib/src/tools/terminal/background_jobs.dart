@@ -23,6 +23,8 @@ final class BackgroundJob {
   final String command;
   final DateTime startedAt;
 
+  ShellOwner get owner => ShellOwner.agent(agentId);
+
   JsonMap toJson() => withoutNulls({
     'agent': agentId,
     'session': sessionId,
@@ -66,16 +68,23 @@ final class JobReport {
 
 /// Runs commands in the background of the sandbox.
 ///
-/// A job is a directory in the sandbox with the script, its log, its process id
-/// and finally its exit code. Nothing has to stay connected to it, so it also
+/// A job is a directory in the home of its agent with the script, its log and
+/// finally its exit code. Nothing has to stay connected to it, so it also
 /// survives a restart of the runtime as long as the sandbox itself lives.
+///
+/// Its process id is in `/tmp`, which the sandbox empties when it starts anew. All
+/// processes are gone then, and the same number can belong to another one. What the
+/// job has said until then can still be read.
 final class BackgroundJobs {
   BackgroundJobs(this._kernel);
 
   static const int maxJobs = 8;
-  static const String _base = '/tmp/fc-jobs';
+  static const String _base = '~/.fc-jobs';
   static const String _keyPrefix = 'jobs.';
   static final RegExp _idPattern = RegExp(r'^proc_[0-9a-f]{12}$');
+
+  static String _directoryOf(BackgroundJob job) => '$_base/${job.id}';
+  static String _pidOf(BackgroundJob job) => '/tmp/fc-${job.id}.pid';
 
   final Kernel _kernel;
 
@@ -131,19 +140,20 @@ final class BackgroundJobs {
       command: command,
       startedAt: _kernel.now,
     );
-    final directory = '$_base/${job.id}';
+    final directory = _directoryOf(job);
     // `set -m` gives the job a process group of its own, so that all of it can
     // be stopped. The exit code is written to a second file and renamed, so it
     // is never seen half written.
     final result = await shell.run(
       ShellCommand(
+        owner: job.owner,
         command:
             'umask 077; mkdir -p $directory && cat > $directory/run.sh || exit 1\n'
             'set -m\n'
             '(nohup bash -l $directory/run.sh > $directory/log 2>&1 < /dev/null; '
             'echo \$? > $directory/exit.tmp; '
             'mv $directory/exit.tmp $directory/exit) > /dev/null 2>&1 &\n'
-            'echo \$! > $directory/pid',
+            'echo \$! > ${_pidOf(job)}',
         workspace: workspace,
         workingDirectory: workdir,
         environment: quietEnvironment,
@@ -173,12 +183,14 @@ final class BackgroundJobs {
     int maxBytes = 50000,
     Duration wait = Duration.zero,
   }) async {
-    final directory = '$_base/${job.id}';
+    final directory = _directoryOf(job);
     final result = await shellOf(_kernel).run(
       ShellCommand(
+        owner: job.owner,
         command:
             'd=$directory\n'
-            'alive() { [ -f "\$d/pid" ] && kill -0 "\$(cat "\$d/pid")" 2>/dev/null; }\n'
+            'p=${_pidOf(job)}\n'
+            'alive() { [ -f "\$p" ] && kill -0 "\$(cat "\$p")" 2>/dev/null; }\n'
             'n=${wait.inSeconds}\n'
             'while [ "\$n" -gt 0 ] && [ ! -f "\$d/exit" ] && alive; do\n'
             '  sleep 1; n=\$((n - 1))\n'
@@ -223,11 +235,12 @@ final class BackgroundJobs {
 
   /// Stops the job and everything it started: politely, then by force.
   Future<void> kill(BackgroundJob job, {required CancelToken cancel}) async {
-    final directory = '$_base/${job.id}';
+    final directory = _directoryOf(job);
     await shellOf(_kernel).run(
       ShellCommand(
+        owner: job.owner,
         command:
-            'p="\$(cat $directory/pid 2>/dev/null)"; [ -n "\$p" ] || exit 0\n'
+            'p="\$(cat ${_pidOf(job)} 2>/dev/null)"; [ -n "\$p" ] || exit 0\n'
             'kill -TERM -- "-\$p" 2>/dev/null || kill -TERM "\$p" 2>/dev/null\n'
             'n=20; while [ "\$n" -gt 0 ] && kill -0 "\$p" 2>/dev/null; do '
             'sleep 0.1; n=\$((n - 1)); done\n'
@@ -255,7 +268,8 @@ final class BackgroundJobs {
       if (report.state == 'running') continue;
       await shellOf(_kernel).run(
         ShellCommand(
-          command: 'rm -rf $_base/${job.id}',
+          owner: job.owner,
+          command: 'rm -rf ${_directoryOf(job)} ${_pidOf(job)}',
           timeout: const Duration(seconds: 15),
         ),
         cancel: cancel,

@@ -4,6 +4,7 @@ import ai.flutterclaw.fc_native.SandboxCommand
 import ai.flutterclaw.fc_native.SandboxEvent
 import ai.flutterclaw.fc_native.SandboxHostApi
 import ai.flutterclaw.fc_native.core.EventOutbox
+import ai.flutterclaw.fc_native.core.reporting
 import ai.flutterclaw.fc_native.status.NetworkState
 import android.content.Context
 import android.os.Build
@@ -59,7 +60,10 @@ internal class Sandbox(context: Context, network: NetworkState) {
 
         override fun cancel(commandId: String) = manager.cancel(commandId)
 
-        override fun stopCommandsIn(hostPath: String) = manager.stopCommandsIn(hostPath)
+        override suspend fun forget(owner: String) {
+            if (owner == OldSandbox.HEIR) withContext(Dispatchers.IO) { reporting { old.deleteHome() } }
+            manager.forget(owner)
+        }
     }
 
     private inline fun attempt(what: String, block: () -> Unit) {

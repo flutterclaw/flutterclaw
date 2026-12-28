@@ -29,17 +29,20 @@ class GuestTest {
     private fun bindings(line: GuestCommandLine): Map<String, String> = line.argv.zipWithNext()
         .filter { it.first == "-b" }.associate { (_, value) -> value.substringAfterLast(':') to value.substringBeforeLast(':') }
 
+    private val own by lazy { scratch.placesOf("agent:ada") }
+
     private fun guest() = Guest(PRoot(File("/proot"), File("/loader")), File("/system"), scratch, phone)
 
     @Test
     fun `of the devices only harmless ones are visible`() {
-        val devices = bindings(guest().bare(listOf("true"))).filterKeys { it.startsWith("/dev") }
+        val line = guest().command(Guest.Script("true", false), own, null, emptyMap(), emptyList(), hasInput = false)
+        val devices = bindings(line).filterKeys { it.startsWith("/dev") }
         assertEquals(
             mapOf(
                 "/dev/null" to "/dev/null",
                 "/dev/tty" to "/dev/tty",
                 "/dev/pts" to "/dev/pts",
-                "/dev/shm" to scratch.sharedMemory.path,
+                "/dev/shm" to own.sharedMemory.path,
             ),
             devices,
         )
@@ -56,16 +59,26 @@ class GuestTest {
     fun `a long script is shown alone and last`() {
         val file = File("/scripts/one.sh")
         val mounts = listOf(GuestMount(File("/files/agents/one"), "/workspace"))
-        val line = guest().command(Guest.Script("", isLogin = true, file), null, emptyMap(), mounts, hasInput = false)
+        val line = guest().command(Guest.Script("", isLogin = true, file), own, null, emptyMap(), mounts, hasInput = false)
         assertEquals(file.path, bindings(line)["/run/command.sh"])
         assertEquals("/files/agents/one", bindings(line)["/workspace"])
         assertEquals(listOf("/bin/bash", "-l", "/run/command.sh"), line.argv.takeLast(3))
     }
 
     @Test
+    fun `a command sees what its owner has, and the installation nothing of anybody`() {
+        val line = guest().command(Guest.Script("true", false), own, null, emptyMap(), emptyList(), hasInput = false)
+        val places = listOf("/root", "/tmp", "/dev/shm")
+        assertEquals(own.all.map { it.path }, places.map(bindings(line)::get))
+        val guests = line.argv.zipWithNext().filter { it.first == "-b" }.map { it.second.substringAfterLast(':') }
+        assertEquals(guests.distinct(), guests)
+        assertTrue(bindings(guest().bare(listOf("true"))).keys.none { it in places })
+    }
+
+    @Test
     fun `the environment cannot change what PRoot does`() {
-        val own = mapOf("PROOT_LOADER" to "/evil", "PROOT_TMP_DIR" to "/evil", "HOME" to "/tmp", "A" to "b")
-        val line = guest().command(Guest.Script("true", false), null, own, emptyList(), hasInput = false)
+        val wanted = mapOf("PROOT_LOADER" to "/evil", "PROOT_TMP_DIR" to "/evil", "HOME" to "/tmp", "A" to "b")
+        val line = guest().command(Guest.Script("true", false), own, null, wanted, emptyList(), hasInput = false)
         assertEquals("/loader", line.environment["PROOT_LOADER"])
         assertEquals(scratch.temporary.path, line.environment["PROOT_TMP_DIR"])
         assertEquals("/tmp", line.environment["HOME"])

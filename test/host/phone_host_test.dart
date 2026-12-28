@@ -179,7 +179,11 @@ void main() {
       expect(proxy.shell!.isReady, isTrue);
       final seen = StringBuffer();
       final result = await proxy.shell!.run(
-        const ShellCommand(command: 'x', workspace: '/data/agents/main'),
+        const ShellCommand(
+          owner: ShellOwner.agent('main'),
+          command: 'x',
+          workspace: '/data/agents/main',
+        ),
         cancel: CancelToken(),
         onOutput: (chunk) => seen.write(utf8.decode(chunk)),
       );
@@ -191,7 +195,7 @@ void main() {
       phone.sandbox.state = FakeSandbox.statusOf(SandboxPhase.missing);
       await expectLater(
         proxy.shell!.run(
-          const ShellCommand(command: 'x'),
+          const ShellCommand(owner: ShellOwner.agent('main'), command: 'x'),
           cancel: CancelToken(),
         ),
         throwsA(isA<Exception>()),

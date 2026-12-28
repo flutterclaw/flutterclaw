@@ -3,7 +3,6 @@ package ai.flutterclaw.fc_native.sandbox
 import ai.flutterclaw.fc_native.NativeError
 import ai.flutterclaw.fc_native.SandboxChanged
 import ai.flutterclaw.fc_native.SandboxCommand
-import ai.flutterclaw.fc_native.SandboxMount
 import ai.flutterclaw.fc_native.SandboxOutput
 import ai.flutterclaw.fc_native.SandboxPhase
 import ai.flutterclaw.fc_native.SandboxResult
@@ -258,25 +257,47 @@ class SandboxConformanceTest {
         assertTrue(streamed.size < 2_000, "${streamed.size} events")
     }
 
+    /** The way agents do it: a command that leaves the job behind, and later ones that ask for it. */
     @Test
-    fun `whatever sees a directory can be ended`() = runBlocking {
-        val gone = File(lab.workspace, "gone").apply { mkdirs() }
-        fun start(directory: File): String {
-            val mounts = listOf(SandboxMount(directory.path, "/workspace"))
-            val script = "set -m; ( sleep 308 ) </dev/null >/dev/null 2>&1 & echo \$!"
-            return run(lab.command(script, mounts = mounts)).text.trim().also { pids += it }
+    fun `a job is found by its owner when the command that started it is over`() {
+        val start = "set -m; (echo begun; sleep 1; echo done) > ~/log 2>&1 < /dev/null & echo \$! > /tmp/pid"
+        assertEquals(0, run(lab.command(start, owner = "agent:ada")).exitCode)
+        val ask = "kill -0 \$(cat /tmp/pid) && echo runs; cat ~/log"
+        assertEquals("runs\nbegun\n", run(lab.command(ask, owner = "agent:ada")).text)
+        assertFalse("begun" in run(lab.command(ask, owner = "agent:ben")).text)
+        waitUntil("it is over") { run(lab.command("cat ~/log", owner = "agent:ada")).text == "begun\ndone\n" }
+        runBlocking { listOf("agent:ada", "agent:ben").forEach { lab.manager.forget(it) } }
+    }
+
+    @Test
+    fun `an owner that is forgotten leaves nothing, and the others keep everything`() = runBlocking {
+        val ada = "agent:ada"
+        val ben = "agent:ben"
+        fun start(owner: String): String {
+            val script = "echo mine | tee ~/note /tmp/note > /dev/shm/note; " +
+                "set -m; ( sleep 308 ) </dev/null >/dev/null 2>&1 & echo \$!"
+            return run(lab.command(script, owner)).text.trim().also { pids += it }
         }
-        val other = start(lab.workspace)
-        val job = start(gone)
-        val mounts = listOf(SandboxMount("${gone.path}/", "/workspace"))
-        val command = async(Dispatchers.IO) { lab.manager.run(lab.command("sleep 309", mounts = mounts)) }
+        val gone = start(ada)
+        val other = start(ben)
+        val command = async(Dispatchers.IO) { lab.manager.run(lab.command("sleep 309", ada)) }
+        val busy = (1..8).map { async(Dispatchers.IO) { lab.manager.run(lab.command("sleep 1", ben)) } }
+        // All places are taken, so this one waits for its turn.
+        val waiting = async(Dispatchers.IO) { lab.manager.run(lab.command("echo never", ada)) }
         delay(500)
-        // The agent may be deleted by now, with all its files.
-        gone.deleteRecursively()
-        lab.manager.stopCommandsIn(gone.path)
-        assertEquals(130, command.await().exitCode)
-        waitUntil("its job is gone") { !isAlive(job) }
+        lab.manager.forget(ada)
+        assertFalse(isAlive(gone))
+        assertEquals(listOf(130L, 130L), listOf(command.await().exitCode, waiting.await().exitCode))
+        assertTrue(lab.files.scratch.placesOf(ada).all.none { it.exists() })
+
         assertTrue(isAlive(other))
+        assertTrue(busy.awaitAll().all { it.exitCode == 0L })
+        val notes = "cat ~/note /tmp/note /dev/shm/note 2>/dev/null"
+        assertEquals("mine\n".repeat(3), run(lab.command(notes, ben)).text)
+        // Whoever has the name next begins with nothing.
+        assertEquals("", run(lab.command(notes, ada)).text)
+        listOf(ada, ben).forEach { lab.manager.forget(it) }
+        assertFalse(isAlive(other))
     }
 
     @Test

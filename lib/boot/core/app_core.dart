@@ -15,6 +15,7 @@ import 'package:fc_phone/fc_phone.dart'
         WebAddresses,
         browserTools,
         deviceTools;
+import 'package:fc_runtime/fc_runtime.dart' show ShellOwner;
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderContainer;
 import 'package:logging/logging.dart';
 
@@ -316,22 +317,18 @@ final class AppCore {
     _closers.add(_hues.close);
     _deleted = DeletedAgents(
       phone,
-      forget: _forget,
+      forget: {
+        'color': (id) async => _hues.forget(id),
+        if (host.shell case final shell?)
+          'linux': (id) => shell.forget(ShellOwner.agent(id)),
+        if (parts.phone.webViews case final webViews?)
+          'sign-ins': webViews.forget,
+      },
       notes: preferences.text(DeletedAgents.setting),
     )..start();
     _closers.add(_deleted.close);
     works = AppWorks(this, _around, _guard)..start();
     _closers.add(works.close);
-  }
-
-  /// Everything is tried, whatever fails.
-  Future<void> _forget(AgentTrace agent) {
-    _hues.forget(agent.id);
-    return Future.wait([
-      if (host.shell != null)
-        _around.native.sandbox.stopCommandsIn(agent.workspace),
-      ?parts.phone.webViews?.forget(agent.id),
-    ]);
   }
 
   /// The user deletes everything, or the last process did not get to the end of
@@ -390,6 +387,7 @@ final class AppCore {
           ? null
           : LendableShell(
               executor: shell,
+              forget: shell.forget,
               directory: await directory.resolveSymbolicLinks(),
               systemName: 'Alpine Linux',
             ),

@@ -59,6 +59,7 @@ class SandboxMount {
 class SandboxCommand {
   SandboxCommand({
     required this.id,
+    required this.owner,
     required this.command,
     required this.workingDirectory,
     required this.environment,
@@ -71,6 +72,10 @@ class SandboxCommand {
   });
 
   String id;
+
+  /// Who runs it. Each owner has a home, a `/tmp` and a `/dev/shm` that no
+  /// other sees. The system belongs to all of them.
+  String owner;
 
   /// Script for `bash -c`.
   String command;
@@ -121,7 +126,8 @@ abstract class SandboxHostApi {
 
   void cancelInstall();
 
-  /// Deletes the system image and everything installed in it.
+  /// Deletes the system image, everything installed in it and what all owners
+  /// of commands have.
   @async
   void remove();
 
@@ -132,9 +138,10 @@ abstract class SandboxHostApi {
 
   void cancel(String commandId);
 
-  /// Ends every command that can see [hostPath], also what it left running in the
-  /// background. Does nothing for a directory that no command uses.
-  void stopCommandsIn(String hostPath);
+  /// Ends every command of [owner], also what it left running in the background,
+  /// and deletes its home and its temporary files. Can be repeated.
+  @async
+  void forget(String owner);
 }
 
 sealed class SandboxEvent {}

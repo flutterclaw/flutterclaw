@@ -72,7 +72,7 @@ class SharedDirectoriesTest {
     fun `places that hold the system are refused`() {
         val path = "$given/files/agents/two"
         assertEquals("/root/work", shared.open(SandboxMount(path, "/root/./work/")).guest)
-        for (guest in listOf("/", "", "relative", "/proc", "/proc/x", "/x/../dev/shm", "/sys", "/a:b")) {
+        for (guest in listOf("/", "", "relative", "/proc", "/proc/x", "/x/../dev/shm", "/sys", "/a:b", "/root", "/tmp/")) {
             assertFailsWith<NativeError>(guest) { shared.open(SandboxMount(path, guest)) }
         }
     }

@@ -29,8 +29,8 @@ class SandboxBoundaryTest {
         database.writeText(PRIVATE)
     }
 
-    private fun run(script: String, mounts: List<SandboxMount> = emptyList()): String =
-        runBlocking { String(lab.manager.run(lab.command(script, mounts = mounts)).output) }
+    private fun run(script: String, mounts: List<SandboxMount> = emptyList(), owner: String = "agent:default"): String =
+        runBlocking { String(lab.manager.run(lab.command(script, owner, mounts = mounts)).output) }
 
     @Test
     fun `only what is asked for is visible, and links do not lead out`() {
@@ -58,7 +58,7 @@ class SandboxBoundaryTest {
 
     @Test
     fun `what the next command sees cannot be replaced by files of the app`() {
-        for (directory in listOf("/root", "/dev/shm")) {
+        for (directory in listOf("/root", "/tmp", "/dev/shm")) {
             run("cd /; rm -rf $directory; ln -s ${database.parent} $directory")
             val output = run("cat $directory/app.db; ls -A $directory/")
             assertFalse(PRIVATE in output || "app.db\n" in output, output)
@@ -67,6 +67,49 @@ class SandboxBoundaryTest {
         run("rm -f /etc/resolv.conf; ln -s $database /etc/resolv.conf")
         assertEquals(SandboxLab.DNS.map { "nameserver $it" }, run("cat /etc/resolv.conf").lines().dropLast(1))
         assertEquals(PRIVATE, database.readText())
+    }
+
+    @Test
+    fun `an owner sees nothing of another, and the system is for all`() {
+        val owners = listOf("agent:ada", "machine:ada", "agent:ada/../ben")
+        val places = listOf("/root", "/tmp", "/dev/shm")
+        for ((number, owner) in owners.withIndex()) {
+            run(places.joinToString("; ") { "echo of $number > $it/secret-$number" }, owner = owner)
+        }
+        for ((number, owner) in owners.withIndex()) {
+            assertEquals("secret-$number\n".repeat(3), run("ls -A ${places.joinToString(" ")} | grep secret", owner = owner))
+            assertEquals("of $number\n".repeat(3), run("cat ${places.joinToString(" ") { "$it/secret-*" }}", owner = owner))
+        }
+        val shared = "/usr/local/bin/of-ada"
+        run("printf '#!/bin/sh\necho shared\n' > $shared; chmod +x $shared", owner = "agent:ada")
+        assertEquals("shared\n", run("of-ada; rm $shared", owner = "machine:ada"))
+        // PRoot warns when it is told to show two things at one place.
+        assertEquals("", run("true"))
+        for (owner in owners) runBlocking { lab.manager.forget(owner) }
+    }
+
+    @Test
+    fun `sockets work wherever an owner puts them`() {
+        val name = "a-name-that-is-long-but-still-fits-into-the-address-of-a-socket"
+        for (directory in listOf("/root", "/tmp", "/dev/shm")) {
+            val output = run(
+                """
+                python3 - <<'END'
+                import os, socket
+                path = '$directory/$name'
+                server = socket.socket(socket.AF_UNIX)
+                server.bind(path)
+                server.listen()
+                client = socket.socket(socket.AF_UNIX)
+                client.connect(path)
+                server.accept()[0].send(b'works')
+                print(client.recv(9).decode())
+                os.unlink(path)
+                END
+                """.trimIndent(),
+            )
+            assertEquals("works\n", output, directory)
+        }
     }
 
     @Test

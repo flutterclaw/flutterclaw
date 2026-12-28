@@ -11,7 +11,7 @@ import 'package:fc_native/fc_native.dart'
         SandboxCommand,
         SandboxMount;
 import 'package:fc_runtime/fc_runtime.dart'
-    show ShellCommand, ShellExecutor, ShellResult;
+    show ShellCommand, ShellExecutor, ShellOwner, ShellResult;
 import 'package:logging/logging.dart';
 
 import '../host_failure.dart';
@@ -85,6 +85,10 @@ final class PhoneShell implements ShellExecutor {
     }
   }
 
+  /// Ends everything that [owner] runs, also in the background, and deletes its
+  /// home and its temporary files. Can be repeated when it failed.
+  Future<void> forget(ShellOwner owner) => _sandbox.forget(owner.name);
+
   Future<ShellResult> _execute(
     String id,
     ShellCommand command,
@@ -94,6 +98,7 @@ final class PhoneShell implements ShellExecutor {
     final result = await _sandbox.run(
       SandboxCommand(
         id: id,
+        owner: command.owner.name,
         command: command.command,
         workingDirectory:
             command.workingDirectory ??

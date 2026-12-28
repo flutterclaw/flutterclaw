@@ -156,6 +156,29 @@ void main() {
     expect(store.book.rulesOf(otto).scope.isPlacePrecise, isFalse);
   });
 
+  test(
+    'a machine that leaves has no permission, until it is forgotten',
+    () async {
+      var store = LendingStore.open(path);
+      await store.book.lend('studio');
+      await store.book.beginToForget('studio');
+      expect(store.book.isLent('studio'), isFalse);
+      expect(store.book.leaving, {'studio'});
+      store.close();
+
+      store = LendingStore.open(path);
+      expect(store.book.isLent('studio'), isFalse);
+      expect(store.book.leaving, {'studio'});
+      await store.book.forget('studio');
+      expect(store.book.leaving, isEmpty);
+      store.close();
+
+      store = LendingStore.open(path);
+      addTearDown(store.close);
+      expect(store.book.leaving, isEmpty);
+    },
+  );
+
   test('forgetting deletes the decisions and the history', () async {
     final store = LendingStore.memory();
     addTearDown(store.close);

@@ -30,6 +30,7 @@ void main() {
     test('see the workspace where the sandbox would put it', () async {
       final result = await shell.run(
         ShellCommand(
+          owner: const ShellOwner.agent('main'),
           command:
               'echo hi > ${ShellExecutor.workspacePath}/a && cat a && '
               'echo oops >&2; exit 7',
@@ -47,7 +48,10 @@ void main() {
     test('end with everything they started', () async {
       final cancel = CancelToken();
       final run = shell.run(
-        const ShellCommand(command: 'echo started; sleep 30 & wait'),
+        const ShellCommand(
+          owner: ShellOwner.agent('main'),
+          command: 'echo started; sleep 30 & wait',
+        ),
         cancel: cancel,
         onOutput: (_) => cancel.cancel(),
       );
@@ -58,6 +62,7 @@ void main() {
     test('end at the time limit', () async {
       final result = await shell.run(
         const ShellCommand(
+          owner: ShellOwner.agent('main'),
           command: 'sleep 30',
           timeout: Duration(milliseconds: 50),
         ),

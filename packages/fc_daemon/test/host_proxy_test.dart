@@ -307,10 +307,15 @@ void main() {
           ShellResult(output: List.filled(100, 65)..[99] = 66, exitCode: 3);
       final chunks = <int>[];
       final result = await proxy.shell!.run(
-        const ShellCommand(command: 'yes', maxOutputBytes: 10),
+        const ShellCommand(
+          owner: ShellOwner.agent('main'),
+          command: 'yes',
+          maxOutputBytes: 10,
+        ),
         cancel: CancelToken(),
         onOutput: chunks.addAll,
       );
+      expect(shell.commands.single.owner, const ShellOwner.agent('main'));
       expect(result.exitCode, 3);
       expect(result.output, [...List.filled(9, 65), 66]);
       expect(result.wasTruncated, isTrue);
@@ -329,7 +334,7 @@ void main() {
       };
       final cancel = CancelToken();
       final run = proxy.shell!.run(
-        const ShellCommand(command: 'sleep'),
+        const ShellCommand(owner: ShellOwner.agent('main'), command: 'sleep'),
         cancel: cancel,
       );
       await started.future;

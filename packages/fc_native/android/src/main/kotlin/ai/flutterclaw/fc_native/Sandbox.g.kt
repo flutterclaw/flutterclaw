@@ -517,6 +517,11 @@ data class SandboxMount (
 /** Generated class from Pigeon that represents data sent in messages. */
 data class SandboxCommand (
   val id: String,
+  /**
+   * Who runs it. Each owner has a home, a `/tmp` and a `/dev/shm` that no
+   * other sees. The system belongs to all of them.
+   */
+  val owner: String,
   /** Script for `bash -c`. */
   val command: String,
   /** Inside of the sandbox. Exit code 126 if it does not exist. */
@@ -536,21 +541,23 @@ data class SandboxCommand (
   companion object {
     fun fromList(pigeonVar_list: List<Any?>): SandboxCommand {
       val id = pigeonVar_list[0] as String
-      val command = pigeonVar_list[1] as String
-      val workingDirectory = pigeonVar_list[2] as String?
-      val environment = pigeonVar_list[3] as Map<String, String>
-      val mounts = pigeonVar_list[4] as List<SandboxMount>
-      val stdin = pigeonVar_list[5] as ByteArray?
-      val timeoutMillis = pigeonVar_list[6] as Long
-      val isLogin = pigeonVar_list[7] as Boolean
-      val maxOutputBytes = pigeonVar_list[8] as Long
-      val streamsOutput = pigeonVar_list[9] as Boolean
-      return SandboxCommand(id, command, workingDirectory, environment, mounts, stdin, timeoutMillis, isLogin, maxOutputBytes, streamsOutput)
+      val owner = pigeonVar_list[1] as String
+      val command = pigeonVar_list[2] as String
+      val workingDirectory = pigeonVar_list[3] as String?
+      val environment = pigeonVar_list[4] as Map<String, String>
+      val mounts = pigeonVar_list[5] as List<SandboxMount>
+      val stdin = pigeonVar_list[6] as ByteArray?
+      val timeoutMillis = pigeonVar_list[7] as Long
+      val isLogin = pigeonVar_list[8] as Boolean
+      val maxOutputBytes = pigeonVar_list[9] as Long
+      val streamsOutput = pigeonVar_list[10] as Boolean
+      return SandboxCommand(id, owner, command, workingDirectory, environment, mounts, stdin, timeoutMillis, isLogin, maxOutputBytes, streamsOutput)
     }
   }
   fun toList(): List<Any?> {
     return listOf(
       id,
+      owner,
       command,
       workingDirectory,
       environment,
@@ -570,12 +577,13 @@ data class SandboxCommand (
       return true
     }
     val other = other as SandboxCommand
-    return SandboxPigeonUtils.deepEquals(this.id, other.id) && SandboxPigeonUtils.deepEquals(this.command, other.command) && SandboxPigeonUtils.deepEquals(this.workingDirectory, other.workingDirectory) && SandboxPigeonUtils.deepEquals(this.environment, other.environment) && SandboxPigeonUtils.deepEquals(this.mounts, other.mounts) && SandboxPigeonUtils.deepEquals(this.stdin, other.stdin) && SandboxPigeonUtils.deepEquals(this.timeoutMillis, other.timeoutMillis) && SandboxPigeonUtils.deepEquals(this.isLogin, other.isLogin) && SandboxPigeonUtils.deepEquals(this.maxOutputBytes, other.maxOutputBytes) && SandboxPigeonUtils.deepEquals(this.streamsOutput, other.streamsOutput)
+    return SandboxPigeonUtils.deepEquals(this.id, other.id) && SandboxPigeonUtils.deepEquals(this.owner, other.owner) && SandboxPigeonUtils.deepEquals(this.command, other.command) && SandboxPigeonUtils.deepEquals(this.workingDirectory, other.workingDirectory) && SandboxPigeonUtils.deepEquals(this.environment, other.environment) && SandboxPigeonUtils.deepEquals(this.mounts, other.mounts) && SandboxPigeonUtils.deepEquals(this.stdin, other.stdin) && SandboxPigeonUtils.deepEquals(this.timeoutMillis, other.timeoutMillis) && SandboxPigeonUtils.deepEquals(this.isLogin, other.isLogin) && SandboxPigeonUtils.deepEquals(this.maxOutputBytes, other.maxOutputBytes) && SandboxPigeonUtils.deepEquals(this.streamsOutput, other.streamsOutput)
   }
 
   override fun hashCode(): Int {
     var result = javaClass.hashCode()
     result = 31 * result + SandboxPigeonUtils.deepHash(this.id)
+    result = 31 * result + SandboxPigeonUtils.deepHash(this.owner)
     result = 31 * result + SandboxPigeonUtils.deepHash(this.command)
     result = 31 * result + SandboxPigeonUtils.deepHash(this.workingDirectory)
     result = 31 * result + SandboxPigeonUtils.deepHash(this.environment)
@@ -588,7 +596,7 @@ data class SandboxCommand (
     return result
   }
   override fun toString(): String {
-    return "SandboxCommand(id=$id, command=$command, workingDirectory=$workingDirectory, environment=$environment, mounts=$mounts, stdin=${stdin?.contentToString()}, timeoutMillis=$timeoutMillis, isLogin=$isLogin, maxOutputBytes=$maxOutputBytes, streamsOutput=$streamsOutput)"
+    return "SandboxCommand(id=$id, owner=$owner, command=$command, workingDirectory=$workingDirectory, environment=$environment, mounts=$mounts, stdin=${stdin?.contentToString()}, timeoutMillis=$timeoutMillis, isLogin=$isLogin, maxOutputBytes=$maxOutputBytes, streamsOutput=$streamsOutput)"
   }
 }
 
@@ -864,7 +872,10 @@ interface SandboxHostApi {
    */
   suspend fun install()
   fun cancelInstall()
-  /** Deletes the system image and everything installed in it. */
+  /**
+   * Deletes the system image, everything installed in it and what all owners
+   * of commands have.
+   */
   suspend fun remove()
   /**
    * Completes when the main process of the command ended, even if it left
@@ -873,10 +884,10 @@ interface SandboxHostApi {
   suspend fun run(command: SandboxCommand): SandboxResult
   fun cancel(commandId: String)
   /**
-   * Ends every command that can see [hostPath], also what it left running in the
-   * background. Does nothing for a directory that no command uses.
+   * Ends every command of [owner], also what it left running in the background,
+   * and deletes its home and its temporary files. Can be repeated.
    */
-  fun stopCommandsIn(hostPath: String)
+  suspend fun forget(owner: String)
 
   companion object {
     private val streamRegistry = SandboxPigeonStreamRegistry()
@@ -1004,18 +1015,20 @@ interface SandboxHostApi {
         }
       }
       run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.SandboxHostApi.stopCommandsIn$separatedMessageChannelSuffix", codec)
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.SandboxHostApi.forget$separatedMessageChannelSuffix", codec)
         if (api != null) {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
-            val hostPathArg = args[0] as String
-            val wrapped: List<Any?> = try {
-              api.stopCommandsIn(hostPathArg)
-              listOf(null)
-            } catch (exception: Throwable) {
-              SandboxPigeonUtils.wrapError(exception)
+            val ownerArg = args[0] as String
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.forget(ownerArg)
+                listOf(null)
+              } catch (exception: Throwable) {
+                SandboxPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
             }
-            reply.reply(wrapped)
           }
         } else {
           channel.setMessageHandler(null)

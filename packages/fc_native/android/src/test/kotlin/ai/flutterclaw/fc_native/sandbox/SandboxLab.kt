@@ -37,6 +37,7 @@ internal class SandboxLab(name: String) {
 
     fun command(
         script: String,
+        owner: String = "agent:default",
         directory: String? = null,
         environment: Map<String, String> = emptyMap(),
         mounts: List<SandboxMount> = emptyList(),
@@ -47,7 +48,8 @@ internal class SandboxLab(name: String) {
         streamsOutput: Boolean = false,
         id: String = "command-${synchronized(this) { number++ }}",
     ) = SandboxCommand(
-        id, script, directory, environment, mounts, stdin, timeoutMillis, isLogin, maxOutputBytes, streamsOutput,
+        id, owner, script, directory, environment, mounts, stdin, timeoutMillis, isLogin, maxOutputBytes,
+        streamsOutput,
     )
 
     private fun install() = runBlocking {

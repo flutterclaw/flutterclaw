@@ -92,6 +92,9 @@ final class PhoneLoans implements Loans {
     // The ids of the calendars belong to what a server is told first. Another
     // announcement later would end what waits there.
     await loans._readCalendars();
+    for (final machineId in store.book.leaving) {
+      unawaited(loans.forget(machineId));
+    }
     return loans;
   }
 
@@ -142,11 +145,18 @@ final class PhoneLoans implements Loans {
   Future<void> refresh() => _onPhone();
 
   /// Forgets everything about a machine that was removed, with the files its
-  /// agents have in the sandbox.
+  /// agents have in the sandbox. What does not work is tried again at the next
+  /// [start], and so is what a crash has interrupted.
   Future<void> forget(String machineId) async {
-    await _store.book.forget(machineId);
-    await _shell?.forget(machineId);
+    await _store.book.beginToForget(machineId);
     await _end(machineId);
+    try {
+      await _shell?.forget(machineId);
+    } on Exception catch (error) {
+      _log.warning('Files of a borrower stay for now: ${error.runtimeType}');
+      return;
+    }
+    await _store.book.forget(machineId);
   }
 
   Future<void> close() async {

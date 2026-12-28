@@ -5,7 +5,7 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart'
-    show ShellCommand, ShellExecutor, ShellResult;
+    show ShellCommand, ShellExecutor, ShellOwner, ShellResult;
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 
@@ -13,8 +13,8 @@ import '../../consent/borrower.dart';
 import '../../phone/phone_error.dart';
 import 'lendable_shell.dart';
 
-/// Runs commands of agents on other machines in the sandbox. Each agent has a
-/// directory and processes of its own.
+/// Runs commands of agents on other machines in the sandbox. Each machine is an
+/// owner there, and each of its agents has a directory and processes of its own.
 final class BorrowedShell {
   BorrowedShell(this._shell, {required this._isAllowed});
 
@@ -73,6 +73,7 @@ final class BorrowedShell {
       }
       return await _shell.executor.run(
         ShellCommand(
+          owner: ShellOwner.machine(borrower.machineId),
           command: script,
           workspace: workspace,
           workingDirectory: workingDirectory,
@@ -107,12 +108,23 @@ final class BorrowedShell {
         token.cancel('Taken back');
       }
     }
-    final targets = _used.where(test).toList();
-    if (targets.isEmpty || !isReady) return;
+    if (!isReady) return;
+    final targets = <String, List<Borrower>>{};
+    for (final borrower in _used.where(test)) {
+      targets.putIfAbsent(borrower.machineId, () => []).add(borrower);
+    }
+    await [
+      for (final MapEntry(key: machineId, value: borrowers) in targets.entries)
+        _endBackground(machineId, borrowers),
+    ].wait;
+  }
+
+  Future<void> _endBackground(String machineId, List<Borrower> targets) async {
     _used.removeAll(targets);
     try {
       final result = await _shell.executor.run(
         ShellCommand(
+          owner: ShellOwner.machine(machineId),
           command: _stopScript([for (final target in targets) _markOf(target)]),
           timeout: const Duration(seconds: 20),
         ),
@@ -126,15 +138,13 @@ final class BorrowedShell {
     _used.addAll(targets);
   }
 
-  /// Deletes the files of all agents of [machineId].
+  /// Deletes everything that the agents of [machineId] have in the sandbox. Throws
+  /// when something stays; it can be called again then.
   Future<void> forget(String machineId) async {
     await stop((borrower) => borrower.machineId == machineId);
+    await _shell.forget(ShellOwner.machine(machineId));
     final directory = Directory(p.join(_shell.directory, _hash(machineId)));
-    try {
-      if (directory.existsSync()) await directory.delete(recursive: true);
-    } on FileSystemException catch (error) {
-      _log.warning('Files of a borrower stay: ${error.osError}');
-    }
+    if (directory.existsSync()) await directory.delete(recursive: true);
   }
 
   Future<String> _directoryOf(Borrower borrower) async {

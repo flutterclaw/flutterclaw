@@ -39,11 +39,13 @@ final class TerminalTool extends Tool
     description:
         'Run a shell command in the Linux sandbox of the phone (Alpine). Each '
         'call is a new shell in ${ShellExecutor.workspacePath}, the workspace of '
-        'the file tools, so changes of directory and variables do not stay. Nobody can type into a command, so use flags '
-        'that avoid questions. Long output is shortened by itself; do not pipe '
-        'it through head or tail. Use the file tools to read, search and '
-        'change files. With background the command goes on after the call; '
-        'watch it with the process tool.',
+        'the file tools, so changes of directory and variables do not stay. '
+        'Your home is only yours; packages you install are there for all '
+        'agents. Nobody can type into a command, so use flags that avoid '
+        'questions. Long output is shortened by itself; do not pipe it through '
+        'head or tail. Use the file tools to read, search and change files. '
+        'With background the command goes on after the call; watch it with the '
+        'process tool.',
     parameters: schema(
       {
         'command': text(),
@@ -141,6 +143,7 @@ final class TerminalTool extends Tool
     final progress = context.onProgress;
     final result = await shellOf(_kernel).run(
       ShellCommand(
+        owner: ShellOwner.agent(context.agentId),
         command: command,
         workspace: context.workspace,
         workingDirectory: workdir,

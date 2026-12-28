@@ -30,14 +30,13 @@ internal class SandboxManager(
     private val host: SandboxHost,
     private val emit: (SandboxEvent) -> Unit,
 ) {
-    /** [directories] are those of the app that it sees. */
-    private class Running(val system: File, val directories: Set<File>) {
+    private class Running(val system: File, val owner: String) {
         var process: GuestProcess? = null
         var isStopped = false
         var isBackground = false
     }
 
-    private class Command(val ticket: Slots.Ticket, val directories: Set<File>) {
+    private class Command(val ticket: Slots.Ticket, val owner: String) {
         var running: Running? = null
         var isCancelled = false
     }
@@ -114,10 +113,7 @@ internal class SandboxManager(
         cancelInstall()
         stopEverything()
         withContext(Dispatchers.IO) {
-            for (attempt in 1..100) {
-                if (synchronized(lock) { everything.isEmpty() && installation == null }) break
-                delay(50)
-            }
+            waitUntil { commands.isEmpty() && everything.isEmpty() && installation == null }
             try {
                 files.deleteEverything()
             } catch (error: IOException) {
@@ -131,6 +127,30 @@ internal class SandboxManager(
         emit(SandboxChanged(status()))
     }
 
+    /** Ends what [owner] runs, also in the background, and deletes what it has for itself. */
+    suspend fun forget(owner: String) {
+        stopWhere { it == owner }
+        withContext(Dispatchers.IO) {
+            val isOver = waitUntil {
+                commands.values.none { it.owner == owner } && everything.none { it.owner == owner }
+            }
+            // What still runs would go on writing.
+            if (!isOver) throw NativeError("failed", "Commands of $owner do not end")
+            reporting { files.scratch.forget(owner) }
+        }
+        synchronized(lock) { isSizeKnown = false }
+        emit(SandboxChanged(status()))
+    }
+
+    /** Whether [condition], which is asked under [lock], holds within a few seconds. */
+    private suspend fun waitUntil(condition: () -> Boolean): Boolean {
+        for (attempt in 1..100) {
+            if (synchronized(lock) { condition() }) return true
+            delay(50)
+        }
+        return false
+    }
+
     // endregion
     // region Commands
 
@@ -138,7 +158,7 @@ internal class SandboxManager(
     suspend fun run(command: SandboxCommand): SandboxResult {
         refuseNul(command)
         val started = System.nanoTime()
-        val entry = Command(slots.Ticket(), command.mounts.mapTo(HashSet()) { place(it.hostPath) })
+        val entry = Command(slots.Ticket(), command.owner)
         synchronized(lock) {
             if (commands.putIfAbsent(command.id, entry) != null) {
                 throw NativeError("failed", "A command with the id ${command.id} is running")
@@ -180,14 +200,15 @@ internal class SandboxManager(
                 command.maxOutputBytes.coerceIn(1, MOST_OUTPUT).toInt(),
             )
             val mounts = command.mounts.map(host.shared::open)
-            val script = reporting {
-                files.scratch.prepare(host.dnsServers())
-                script(command)
+            val (places, script) = reporting {
+                files.scratch.prepare(host.dnsServers(), command.owner) to script(command)
             }
             val running = try {
                 start(
-                    Spec(command.id, command.stdin, limits, entry.directories) {
-                        it.command(script, command.workingDirectory, command.environment, mounts, command.stdin != null)
+                    Spec(command.id, command.owner, command.stdin, limits) {
+                        it.command(
+                            script, places, command.workingDirectory, command.environment, mounts, command.stdin != null,
+                        )
                     },
                     onOutput = { batcher?.add(it) },
                     onExit = {
@@ -235,31 +256,23 @@ internal class SandboxManager(
         running?.let(::stop)
     }
 
-    /** [hostPath] may be gone already, together with the agent it belonged to. */
-    fun stopCommandsIn(hostPath: String) {
-        val directory = place(hostPath)
-        stopWhere { directory in it }
-    }
-
     fun stopEverything() = stopWhere { true }
 
-    private fun stopWhere(sees: (Set<File>) -> Boolean) {
+    private fun stopWhere(isMeant: (owner: String) -> Boolean) {
         val running = synchronized(lock) {
             // Also those that wait for their turn.
-            commands.values.filter { sees(it.directories) }.forEach(::cancel)
-            everything.filter { sees(it.directories) }
+            commands.values.filter { isMeant(it.owner) }.forEach(::cancel)
+            everything.filter { isMeant(it.owner) }
         }
         running.forEach(::stop)
     }
 
-    private fun place(hostPath: String) = File(hostPath).absoluteFile.normalize()
-
     // endregion
     private class Spec(
         val name: String,
+        val owner: String,
         val stdin: ByteArray?,
         val limits: GuestProcess.Limits,
-        val directories: Set<File>,
         val line: (Guest) -> GuestCommandLine,
     )
 
@@ -270,7 +283,7 @@ internal class SandboxManager(
     ): Running {
         // In one step: an update that ends now deletes the old system unless somebody uses it.
         val running = synchronized(lock) {
-            Running(requireSystem().root, spec.directories).also { everything += it }
+            Running(requireSystem().root, spec.owner).also { everything += it }
         }
         val listener = object : GuestListener {
             override fun onOutput(bytes: ByteArray) = onOutput(bytes)

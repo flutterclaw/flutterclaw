@@ -445,6 +445,7 @@ class SandboxMount {
 class SandboxCommand {
   SandboxCommand({
     required this.id,
+    required this.owner,
     required this.command,
     this.workingDirectory,
     required this.environment,
@@ -457,6 +458,10 @@ class SandboxCommand {
   });
 
   String id;
+
+  /// Who runs it. Each owner has a home, a `/tmp` and a `/dev/shm` that no
+  /// other sees. The system belongs to all of them.
+  String owner;
 
   /// Script for `bash -c`.
   String command;
@@ -484,6 +489,7 @@ class SandboxCommand {
   List<Object?> _toList() {
     return <Object?>[
       id,
+      owner,
       command,
       workingDirectory,
       environment,
@@ -504,15 +510,16 @@ class SandboxCommand {
     result as List<Object?>;
     return SandboxCommand(
       id: result[0]! as String,
-      command: result[1]! as String,
-      workingDirectory: result[2] as String?,
-      environment: (result[3]! as Map<Object?, Object?>).cast<String, String>(),
-      mounts: (result[4]! as List<Object?>).cast<SandboxMount>(),
-      stdin: result[5] as Uint8List?,
-      timeoutMillis: result[6]! as int,
-      isLogin: result[7]! as bool,
-      maxOutputBytes: result[8]! as int,
-      streamsOutput: result[9]! as bool,
+      owner: result[1]! as String,
+      command: result[2]! as String,
+      workingDirectory: result[3] as String?,
+      environment: (result[4]! as Map<Object?, Object?>).cast<String, String>(),
+      mounts: (result[5]! as List<Object?>).cast<SandboxMount>(),
+      stdin: result[6] as Uint8List?,
+      timeoutMillis: result[7]! as int,
+      isLogin: result[8]! as bool,
+      maxOutputBytes: result[9]! as int,
+      streamsOutput: result[10]! as bool,
     );
   }
 
@@ -526,6 +533,7 @@ class SandboxCommand {
       return true;
     }
     return _deepEquals(id, other.id) &&
+        _deepEquals(owner, other.owner) &&
         _deepEquals(command, other.command) &&
         _deepEquals(workingDirectory, other.workingDirectory) &&
         _deepEquals(environment, other.environment) &&
@@ -543,7 +551,7 @@ class SandboxCommand {
 
   @override
   String toString() {
-    return 'SandboxCommand(id: $id, command: $command, workingDirectory: $workingDirectory, environment: $environment, mounts: $mounts, stdin: $stdin, timeoutMillis: $timeoutMillis, isLogin: $isLogin, maxOutputBytes: $maxOutputBytes, streamsOutput: $streamsOutput)';
+    return 'SandboxCommand(id: $id, owner: $owner, command: $command, workingDirectory: $workingDirectory, environment: $environment, mounts: $mounts, stdin: $stdin, timeoutMillis: $timeoutMillis, isLogin: $isLogin, maxOutputBytes: $maxOutputBytes, streamsOutput: $streamsOutput)';
   }
 }
 
@@ -892,7 +900,8 @@ class SandboxHostApi {
     );
   }
 
-  /// Deletes the system image and everything installed in it.
+  /// Deletes the system image, everything installed in it and what all owners
+  /// of commands have.
   Future<void> remove() async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.fc_native.SandboxHostApi.remove$pigeonVar_messageChannelSuffix';
@@ -951,18 +960,18 @@ class SandboxHostApi {
     );
   }
 
-  /// Ends every command that can see [hostPath], also what it left running in the
-  /// background. Does nothing for a directory that no command uses.
-  Future<void> stopCommandsIn(String hostPath) async {
+  /// Ends every command of [owner], also what it left running in the background,
+  /// and deletes its home and its temporary files. Can be repeated.
+  Future<void> forget(String owner) async {
     final pigeonVar_channelName =
-        'dev.flutter.pigeon.fc_native.SandboxHostApi.stopCommandsIn$pigeonVar_messageChannelSuffix';
+        'dev.flutter.pigeon.fc_native.SandboxHostApi.forget$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[hostPath],
+      <Object?>[owner],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(

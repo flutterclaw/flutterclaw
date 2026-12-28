@@ -92,6 +92,13 @@ abstract interface class LendingBook {
   /// Emits the id of a machine after every change. Broadcast.
   Stream<String> get changes;
 
+  /// Ends it at once, and notes that [forget] has to follow. What the agents of
+  /// [machineId] have elsewhere is deleted in between.
+  Future<void> beginToForget(String machineId);
+
+  /// Machines whose [forget] did not follow yet.
+  Set<String> get leaving;
+
   /// Forgets the decisions and the history of [machineId].
   Future<void> forget(String machineId);
 }

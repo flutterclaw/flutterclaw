@@ -19,6 +19,10 @@ class SandboxFilesTest {
 
     private val files by lazy { SandboxFiles(File(folder.root, "sandbox")) }
 
+    private val home by lazy { files.scratch.placesOf("agent:ada").home }
+
+    private fun prepare() = files.scratch.prepare(emptyList(), "agent:ada")
+
     private fun install(version: String): InstalledSystem {
         val system = InstalledSystem(version, files.newRoot(version))
         for (name in listOf("bin/busybox", "bin/sh", "bin/bash", "lib/apk/db/installed", "tmp/x")) {
@@ -46,8 +50,8 @@ class SandboxFilesTest {
     fun `the home directory survives a new version, the old system does not`() {
         val old = install("1")
         files.setCurrent(old)
-        files.scratch.prepare(emptyList())
-        File(files.scratch.home, "notes").writeText("mine")
+        prepare()
+        File(home, "notes").writeText("mine")
         val interrupted = install("2")
         val new = install("2")
         assertTrue(interrupted.root != new.root)
@@ -58,14 +62,13 @@ class SandboxFilesTest {
         files.deleteUnused(used = emptySet())
         assertFalse(old.root.exists())
         assertTrue(new.root.exists())
-        assertEquals("mine", File(files.scratch.home, "notes").readText())
+        assertEquals("mine", File(home, "notes").readText())
     }
 
     @Test
     fun `deleting does not follow links`() {
         val precious = folder.newFolder("precious").also { File(it, "file").writeText("x") }
-        files.scratch.prepare(emptyList())
-        val home = files.scratch.home
+        prepare()
         Files.createSymbolicLink(File(home, "link").toPath(), precious.toPath())
         val closed = File(home, "closed").apply { mkdirs() }
         File(closed, "file").writeText("x")
@@ -77,20 +80,30 @@ class SandboxFilesTest {
     }
 
     @Test
+    fun `what every owner has is counted, and goes with everything`() {
+        val places = listOf("agent:ada", "machine:studio").flatMap { files.scratch.prepare(emptyList(), it).all }
+        val before = files.sizeOnDisk()
+        for (place in places) File(place, "file").writeText("12345")
+        assertEquals(before + places.size * 5, files.sizeOnDisk())
+        files.deleteEverything()
+        assertEquals(0, files.sizeOnDisk())
+    }
+
+    @Test
     fun `directories inside of directories without end are measured and deleted`() {
-        files.scratch.prepare(emptyList())
+        prepare()
         // Each is made at the top and then put around the others, because no path reaches the last.
         val names = List(2) { "x".repeat(200) + it }
-        var deep = File(files.scratch.home, "deep").apply { mkdirs() }
+        var deep = File(home, "deep").apply { mkdirs() }
         File(deep, "file").writeText("12345")
         repeat(6_000) { round ->
-            val around = File(files.scratch.home, names[round % 2]).apply { mkdirs() }
+            val around = File(home, names[round % 2]).apply { mkdirs() }
             Files.move(deep.toPath(), File(around, "d").toPath())
             deep = around
         }
         assertTrue(files.sizeOnDisk() >= 0)
         files.deleteEverything()
-        assertFalse(files.scratch.home.exists())
+        assertFalse(home.exists())
     }
 
     @Test

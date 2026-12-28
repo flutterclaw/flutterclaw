@@ -8,11 +8,10 @@ import '../../local/this_phone.dart';
 
 final Logger _log = Logger('app.agents');
 
-/// What is needed to find what an agent left.
-typedef AgentTrace = ({String id, String workspace});
-
-/// Ends and forgets what this phone has of agents outside of their own files,
-/// once they are deleted: their commands, and the sign-ins of their web pages.
+/// Ends and forgets what this phone has of agents outside of their own folder,
+/// once they are deleted: their commands with their home in Linux, and the
+/// sign-ins of their web pages. None of it is part of a backup, and an agent that
+/// is taken back begins without it.
 ///
 /// What did not work is written down and tried again when the agents change, and
 /// after the next start. An agent that was deleted a moment before the app ended
@@ -23,12 +22,17 @@ final class DeletedAgents {
   static const String setting = 'boot.agents';
 
   final ThisPhone _phone;
-  final Future<void> Function(AgentTrace agent) _forget;
+
+  /// By the name of what is forgotten. Each is done once for an agent, whatever
+  /// happens to the others: a new one with the same id must not lose its own.
+  final Map<String, Future<void> Function(String agentId)> _forget;
   final Preference<String?> _notes;
 
-  /// Workspaces by agent.
-  Map<String, String> _known = {};
-  Map<String, String> _owed = {};
+  /// The ids of all agents.
+  Set<String> _known = {};
+
+  /// What is still to be forgotten, by agent.
+  final Map<String, Set<String>> _owed = {};
   final Set<String> _inWork = {};
   late final StreamSubscription<Object?> _news;
 
@@ -39,41 +43,50 @@ final class DeletedAgents {
   }
 
   void _review() {
-    final now = {
-      for (final agent in _phone.agents.all.value) agent.id: agent.workspace,
-    };
+    final now = {for (final agent in _phone.agents.all.value) agent.id};
     // There is always one, so an empty list is one that is not known.
     if (now.isEmpty) return;
-    for (final MapEntry(key: id, value: workspace) in _known.entries) {
-      if (!now.containsKey(id)) _owed[id] = workspace;
-    }
+    _owe(_known.difference(now));
     _known = now;
     _write();
-    for (final MapEntry(key: id, value: workspace) in _owed.entries) {
-      if (_inWork.add(id)) unawaited(_settle((id: id, workspace: workspace)));
+    for (final id in _owed.keys.toList()) {
+      if (_inWork.add(id)) unawaited(_settle(id));
+    }
+  }
+
+  void _owe(Set<String> ids) {
+    for (final id in ids) {
+      _owed[id] = _forget.keys.toSet();
     }
   }
 
   /// All of them are deleted, and none may be seen again. What does not work is
   /// tried again as well.
   Future<void> forgetAll() {
-    _owed.addAll(_known);
+    _owe(_known);
     _known = {};
-    return Future.wait([
-      for (final MapEntry(key: id, value: workspace) in _owed.entries.toList())
-        _settle((id: id, workspace: workspace)),
-    ]);
+    return Future.wait([for (final id in _owed.keys.toList()) _settle(id)]);
   }
 
-  Future<void> _settle(AgentTrace gone) async {
+  Future<void> _settle(String id) async {
+    final owed = _owed[id]!;
     try {
-      await _forget(gone);
-      _owed.remove(gone.id);
-      _write();
-    } on Exception catch (error) {
-      _log.warning('Something stays for now: ${error.runtimeType}');
+      await Future.wait([
+        for (final part in owed.toList()) _settlePart(id, part, owed),
+      ]);
     } finally {
-      _inWork.remove(gone.id);
+      _inWork.remove(id);
+      if (owed.isEmpty && identical(_owed[id], owed)) _owed.remove(id);
+      _write();
+    }
+  }
+
+  Future<void> _settlePart(String id, String part, Set<String> owed) async {
+    try {
+      await _forget[part]?.call(id);
+      owed.remove(part);
+    } on Exception catch (error) {
+      _log.warning('Something stays for now: $part, ${error.runtimeType}');
     }
   }
 
@@ -82,11 +95,13 @@ final class DeletedAgents {
     if (written == null) return;
     try {
       if (jsonDecode(written) case {
-        'known': final Map<String, Object?> known,
+        'known': final List<Object?> known,
         'owed': final Map<String, Object?> owed,
       }) {
-        _known = _texts(known);
-        _owed = _texts(owed);
+        _known = known.whereType<String>().toSet();
+        for (final MapEntry(key: id, value: parts) in owed.entries) {
+          if (parts is List) _owed[id] = parts.whereType<String>().toSet();
+        }
       }
     } on FormatException {
       // As on the first start.
@@ -94,13 +109,13 @@ final class DeletedAgents {
     }
   }
 
-  static Map<String, String> _texts(Map<String, Object?> all) => {
-    for (final MapEntry(:key, :value) in all.entries)
-      if (value is String) key: value,
-  };
-
   void _write() {
-    final text = jsonEncode({'known': _known, 'owed': _owed});
+    final text = jsonEncode({
+      'known': [..._known],
+      'owed': {
+        for (final MapEntry(:key, :value) in _owed.entries) key: [...value],
+      },
+    });
     if (text != _notes.value) _notes.value = text;
   }
 

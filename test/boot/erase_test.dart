@@ -72,6 +72,7 @@ void main() {
 
   void expectNothingOf(AppPhone phone, String agent) {
     expect(phone.phone.webViews!.forgotten, contains(agent));
+    expect(phone.native.sandbox.forgotten, contains('agent:$agent'));
     expect(File('${phone.paths.borrowed}/report.txt').existsSync(), isFalse);
     expect(Directory('${phone.paths.temporary}/phone').listSync(), isEmpty);
     expect(phone.core.preferences.isWelcomed.value, isFalse);

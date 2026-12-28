@@ -8,7 +8,7 @@ import 'package:fc_phone/src/lending/hermes/phone_hermes_loan.dart';
 import 'package:fc_phone/src/lending/openclaw/phone_openclaw_loan.dart';
 import 'package:fc_phone/testing.dart';
 import 'package:fc_runtime/fc_runtime.dart'
-    show ShellCommand, ShellExecutor, ShellResult;
+    show ShellCommand, ShellExecutor, ShellOwner, ShellResult;
 import 'package:test/test.dart';
 
 import '../../../../fc_hermes/test/support/fake_plugin.dart';
@@ -190,6 +190,21 @@ final class HostShell implements ShellExecutor {
   @override
   bool isReady = true;
   final List<ShellCommand> commands = [];
+
+  /// Owners whose home was deleted.
+  final List<ShellOwner> forgotten = [];
+
+  /// Thrown while something keeps the files.
+  Exception? trouble;
+
+  LendableShell lentIn(Directory directory) => LendableShell(
+    executor: this,
+    forget: (owner) async {
+      if (trouble case final trouble?) throw trouble;
+      forgotten.add(owner);
+    },
+    directory: directory.path,
+  );
 
   @override
   Future<ShellResult> run(

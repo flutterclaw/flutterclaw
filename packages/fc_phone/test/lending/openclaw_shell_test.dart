@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_phone/fc_phone.dart';
+import 'package:fc_runtime/fc_runtime.dart' show ShellOwner;
 import 'package:test/test.dart';
 
 import 'support/lending_kit.dart';
@@ -19,7 +20,7 @@ void main() {
     shell = HostShell();
     kit = await LoansKit.create(
       isAndroid: true,
-      shell: LendableShell(executor: shell, directory: directory.path),
+      shell: shell.lentIn(directory),
       rules: rulesWith({PhoneAbility.shell: AbilityAccess(change: access)}),
     );
     node = await NodeBench.open(kit);
@@ -47,6 +48,7 @@ void main() {
       },
     );
     expect(shell.commands.single.environment['X'], '1');
+    expect(shell.commands.single.owner, const ShellOwner.machine('studio'));
     final failed = await node.data('system.run', {
       'command': ['sh', '-c', 'exit 4'],
     });

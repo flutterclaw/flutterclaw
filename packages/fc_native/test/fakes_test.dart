@@ -36,6 +36,7 @@ void main() {
     final result = native.sandbox.run(
       SandboxCommand(
         id: 'c',
+        owner: 'agent:main',
         command: 'sleep 100',
         environment: const {},
         mounts: const [],

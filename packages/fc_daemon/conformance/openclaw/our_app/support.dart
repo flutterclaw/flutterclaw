@@ -31,6 +31,7 @@ final class Installation {
       isOwn: (machineId) => machineId == phoneMachineId,
       shell: LendableShell(
         executor: HostShell(),
+        forget: (_) async {},
         directory: '${directory.path}/shell',
       ),
     );

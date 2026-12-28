@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_hermes/fc_hermes.dart';
 import 'package:fc_phone/fc_phone.dart';
+import 'package:fc_runtime/fc_runtime.dart' show ShellOwner;
 import 'package:test/test.dart';
 
 import 'support/lending_kit.dart';
@@ -17,10 +18,11 @@ void main() {
   late List<JsonMap> declared;
   var requests = 0;
 
-  Future<void> open({Access access = Access.on}) async {
+  Future<void> open({Access access = Access.on, LendingStore? store}) async {
     kit = await LoansKit.create(
       isAndroid: true,
-      shell: LendableShell(executor: shell, directory: directory.path),
+      store: store,
+      shell: shell.lentIn(directory),
       rules: rulesWith({PhoneAbility.shell: AbilityAccess(change: access)}),
     );
     kit.loans.setAgents('studio', {'default', 'work'});
@@ -123,8 +125,36 @@ void main() {
       shell.commands.map((command) => command.workspace).toSet(),
       hasLength(2),
     );
+    expect(shell.commands.map((command) => command.owner).toSet(), {
+      const ShellOwner.machine('studio'),
+    });
     await kit.loans.forget('studio');
     expect(directory.listSync(), isEmpty);
+    expect(shell.forgotten, [const ShellOwner.machine('studio')]);
+  });
+
+  test('files that stay when a machine goes are deleted later', () async {
+    final path = '${directory.path}/lending.db';
+    await open(store: LendingStore.open(path));
+    shell.trouble = const FileSystemException('A command still writes');
+    await run('echo mine > note.txt');
+    await kit.loans.forget('studio');
+    expect(kit.loans.toHermes('studio'), isNull);
+    expect(shell.forgotten, isEmpty);
+    await kit.close();
+
+    shell.trouble = null;
+    final next = await LoansKit.create(
+      machine: 'attic',
+      store: LendingStore.open(path),
+      isAndroid: true,
+      shell: shell.lentIn(directory),
+    );
+    await until(() => next.store.book.leaving.isEmpty);
+    expect(shell.forgotten, [const ShellOwner.machine('studio')]);
+    expect(directory.listSync().whereType<Directory>(), isEmpty);
+    expect(next.store.book.isLent('studio'), isFalse);
+    expect(next.store.book.isLent('attic'), isTrue);
   });
 
   test('asks the user every time, with the whole command', () async {

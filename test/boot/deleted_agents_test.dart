@@ -9,6 +9,7 @@ void main() {
   final notes = Preferences.inMemory();
   late FakeThisPhone phone;
   final forgotten = <String>[];
+  final homes = <String>[];
   Exception? trouble;
 
   DeletedAgents start(List<AgentProfile> agents) {
@@ -16,9 +17,12 @@ void main() {
     return DeletedAgents(
       phone,
       notes: notes.text(DeletedAgents.setting),
-      forget: (agent) async {
-        forgotten.add(agent.id);
-        if (trouble case final trouble?) throw trouble;
+      forget: {
+        'linux': (agent) async => homes.add(agent),
+        'sign-ins': (agent) async {
+          forgotten.add(agent);
+          if (trouble case final trouble?) throw trouble;
+        },
       },
     )..start();
   }
@@ -26,6 +30,7 @@ void main() {
   setUp(() {
     notes.text(DeletedAgents.setting).value = null;
     forgotten.clear();
+    homes.clear();
     trouble = null;
   });
 
@@ -66,6 +71,20 @@ void main() {
     expect(forgotten, hasLength(2));
   });
 
+  test('what worked is not repeated, for it may belong to a new one', () async {
+    final deleted = start([molty, ada]);
+    trouble = Exception('The browser does not answer');
+    phone.agents.all.value = [molty];
+    await pumpEventQueue();
+    phone.agents.all.value = [molty, ada];
+    await pumpEventQueue();
+    await deleted.close();
+    await start([molty, ada]).close();
+    await pumpEventQueue();
+    expect(forgotten, hasLength(3));
+    expect(homes, [ada.id]);
+  });
+
   test('an agent deleted just before the end is noticed', () async {
     await start([molty, ada]).close();
     await start([molty]).close();
@@ -78,7 +97,7 @@ void main() {
       '{',
       '[]',
       '{"known": 1}',
-      '{"known":{"a":1},"owed":{}}',
+      '{"known":[1],"owed":[2]}',
     ]) {
       notes.text(DeletedAgents.setting).value = damaged;
       await start([molty]).close();
