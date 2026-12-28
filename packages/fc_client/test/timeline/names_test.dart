@@ -43,6 +43,31 @@ void main() {
     expect(server.book.reaches(server.rows), isTrue);
   });
 
+  test('nor when the events told what came before that page', () {
+    final server = Server(isPhone: true)
+      ..isConnected = false
+      ..turnId = 'turn-1'
+      ..userRow('Do it', id: 'one')
+      ..start(id: 'one', text: 'Do it')
+      ..step(1)
+      ..call('a')
+      ..call('b')
+      ..agentRow('', calls: ['a', 'b'])
+      ..done('a')
+      ..resultRow('a')
+      ..done('b')
+      ..resultRow('b')
+      // The rows were read long before the events were repeated.
+      ..reconnect(from: 104, seen: 0, wasIdle: true)
+      ..agentRow('Done.')
+      ..end('Done.', userRow: 101, row: 105);
+    final ids = idsOf(server.book.items);
+    expect(_namesIn(server).keys, ['a', 'b']);
+    expect(server.book.reaches(server.rows.sublist(3)), isFalse);
+    server.load();
+    expect(idsOf(server.book.items), ids);
+  });
+
   test('a tool after a gap has the name that its row gives it', () {
     final server = Server(isPhone: true)
       ..turnId = 'turn-1'

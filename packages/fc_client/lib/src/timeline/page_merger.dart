@@ -69,8 +69,11 @@ final class PageMerger {
         .where((s) => s.changedAt != null || needsRunning && s.isRunning)
         .firstOrNull;
     if (watched != null) {
+      // Events can have told what comes before its rows.
       final isWhole =
-          !watched.isCutOff && watched.rows.any((row) => row.rowId == first);
+          !watched.isCutOff &&
+          watched.rows.any((row) => row.rowId == first) &&
+          _matching.hasStart([watched.rows.first]);
       if (!isWhole && !_matching.finds(watched, rows)) return false;
     }
     if (_stretches.firstRow == null || isKnown) return true;
