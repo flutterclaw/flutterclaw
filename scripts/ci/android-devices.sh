@@ -4,7 +4,7 @@
 #
 #   scripts/ci/android-devices.sh build <play|full> <entry point>
 #   scripts/ci/android-devices.sh start <version of the API>
-#   scripts/ci/android-devices.sh tour <light|dark|large|tablet>
+#   scripts/ci/android-devices.sh tour <light|dark|large|tablet>...
 #   scripts/ci/android-devices.sh app <play|full>
 #
 # Everything it finds goes to build/devices.
@@ -19,10 +19,11 @@ export ANDROID_AVD_HOME=$HOME/.android/avd
 PATH=$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH
 
 build() {
-  if [ -n "${SKIA:-}" ]; then
+  # The emulator crashes when Impeller draws, with an illegal instruction, so the app of the tests
+  # draws with Skia.
+  grep -q EnableImpeller android/app/src/main/AndroidManifest.xml ||
     sed -i 's|^    </application>|<meta-data android:name="io.flutter.embedding.android.EnableImpeller" android:value="false" />\n&|' \
       android/app/src/main/AndroidManifest.xml
-  fi
   # Maven Central sometimes refuses the machines of GitHub for a moment.
   local try
   for try in 1 2 3; do
@@ -43,12 +44,6 @@ start() {
   (yes 2> /dev/null || true) | sdkmanager --install "$image" emulator platform-tools > /dev/null
   mkdir -p "$ANDROID_AVD_HOME"
   echo no | avdmanager create avd --force --name phone --package "$image" --device pixel_7
-  if [ -n "${BUILD:-}" ]; then
-    curl -sSfo "$RUNNER_TEMP/emulator.zip" \
-      "https://dl.google.com/android/repository/emulator-linux_x64-$BUILD.zip"
-    rm -rf "$ANDROID_HOME/emulator"
-    unzip -q "$RUNNER_TEMP/emulator.zip" -d "$ANDROID_HOME"
-  fi
   boot
 }
 
@@ -58,7 +53,7 @@ boot() {
   # Vulkan in software is slow.
   (
     emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -feature -Vulkan \
-      -gpu "${GPU:-swiftshader_indirect}" -memory 4096 -cores 4 || echo "The emulator ended with $?"
+      -gpu swiftshader_indirect -memory 4096 -cores 4 || echo "The emulator ended with $?"
   ) >> "$out/emulator.log" 2>&1 &
   emulator=$!
   until [ "$(adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ]; do
@@ -94,7 +89,7 @@ prepare() {
   demo enter
   demo clock -e hhmm 0941
   demo battery -e level 100 -e plugged false
-  demo network -e wifi show -e level 4 -e fully true
+  demo network -e wifi hide -e mobile hide
   demo notifications -e visible false
 }
 
@@ -134,28 +129,32 @@ walk() {
   return $result
 }
 
-# tour <light|dark|large|tablet>: chapter by chapter, because the emulator crashes
-# now and then while an app draws. Then a new one goes on.
+# Chapter by chapter: if the emulator crashes, a new one goes on where it was.
 tour() {
-  local pictures=$out/android-$1 kind=phone failed=0 chapter result try
-  if [ "$1" = tablet ]; then
-    kind=tablet
-    SIZE=1280x800
-  fi
-  mkdir -p "$pictures"
-  adb get-state > /dev/null 2>&1 || boot
-  prepare full "$1"
-  while read -r chapter <&3; do
-    for try in 1 2 3; do
-      result=0
-      walk tour "$pictures" "android,$kind" "$chapter" || result=$?
-      [ $result = 2 ] || break
-      echo "The emulator has crashed in “$chapter” (attempt $try)"
-      boot
-      prepare full "$1"
-    done
-    [ $result = 0 ] || failed=1
-  done 3< <(sed -n 's/^chapter //p' test/devices/tour.journey)
+  local failed=0 look pictures kind chapter result try
+  for look in "$@"; do
+    pictures=$out/android-$look
+    kind=phone
+    SIZE=720x1600
+    if [ "$look" = tablet ]; then
+      kind=tablet
+      SIZE=1280x800
+    fi
+    mkdir -p "$pictures"
+    adb get-state > /dev/null 2>&1 || boot
+    prepare full "$look"
+    while read -r chapter <&3; do
+      for try in 1 2 3; do
+        result=0
+        walk tour "$pictures" "android,$kind" "$chapter" || result=$?
+        [ $result = 2 ] || break
+        echo "The emulator has crashed in “$chapter” (attempt $try)"
+        boot
+        prepare full "$look"
+      done
+      [ $result = 0 ] || failed=1
+    done 3< <(sed -n 's/^chapter //p' test/devices/tour.journey)
+  done
   return $failed
 }
 
@@ -174,7 +173,7 @@ app() {
     adb forward tcp:9120 tcp:9120
     adb forward tcp:18789 tcp:18789
     result=0
-    COMPANION=http://10.0.2.2:8812/ walk app "$pictures" android,phone || result=$?
+    COMPANION=http://10.0.2.2:8812/ walk app "$pictures" "android,phone,$1" || result=$?
     if [ $result != 2 ]; then
       failed=$result
       break

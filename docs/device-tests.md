@@ -1,8 +1,9 @@
 # Tests on simulators and emulators
 
-`.github/workflows/devices.yml` runs the app on an iPhone, an iPad, an Android phone and an Android tablet after a push that
-may matter to them, walks through it like a person, and keeps the pictures and films of every screen for seven days as
-artifacts of the run. What only a real phone can prove is in [device-checks.md](device-checks.md).
+`.github/workflows/devices.yml` runs the app on an iPhone, an iPad, an Android phone and an Android tablet, walks through it
+like a person, and keeps the pictures and films of every screen for seven days as artifacts of the run. It starts every Monday,
+after a change of the tests themselves, and by hand: do that after a change of the app that may matter to it. What only a real
+phone can prove is in [device-checks.md](device-checks.md).
 
 There are two journeys in `test/devices`:
 
@@ -36,7 +37,7 @@ beginning, or a part of it.
 | `ask <path>` | Asks the companion, and remembers the answer as `$answer` |
 | `shell <command>` | Android: runs a command of `adb shell` |
 
-`ios:`, `android:`, `phone:` and `tablet:` before a step limit it to these.
+`ios:`, `android:`, `phone:`, `tablet:` and `full:` (the edition with Linux) before a step limit it to these.
 
 ## Running them yourself
 

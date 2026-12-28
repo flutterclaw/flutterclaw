@@ -20,7 +20,7 @@ struct JourneyChapter {
       var step = Substring(line.trimmingCharacters(in: .whitespaces))
       if step.isEmpty || step.hasPrefix("#") { continue }
       var fits = true
-      while let trait = ["ios", "android", "phone", "tablet"].first(where: {
+      while let trait = ["ios", "android", "phone", "tablet", "full"].first(where: {
         step.hasPrefix($0 + ":")
       }) {
         fits = fits && traits.contains(trait)

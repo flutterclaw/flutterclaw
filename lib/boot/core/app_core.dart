@@ -36,6 +36,7 @@ import '../launch/kept_share.dart';
 import '../network/nearby.dart';
 import 'app_works.dart';
 import 'deleted_agents.dart';
+import 'fresh_agents.dart';
 import 'late_loans.dart';
 import 'lending_rounds.dart';
 import 'own_machine.dart';
@@ -262,6 +263,7 @@ final class AppCore {
       ..add(_loans.close)
       ..add(fleet.close);
     faces.attach(fleet, phone.agents.all);
+    _closers.add(FreshAgents(fleet, phone.agents).close);
     _closers.add(() async => nearby.close());
     services = AppServices(
       facts: AppFacts(

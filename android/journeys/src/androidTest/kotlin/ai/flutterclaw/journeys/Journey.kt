@@ -9,7 +9,7 @@ class Chapter(val name: String) {
     val steps = mutableListOf<Step>()
 }
 
-private val only = Regex("^(ios|android|phone|tablet):\\s*")
+private val only = Regex("^(ios|android|phone|tablet|full):\\s*")
 
 /** The chapters of [text] for a device with these [traits], such as `android` and `phone`. */
 fun readJourney(text: String, traits: Set<String>): List<Chapter> {

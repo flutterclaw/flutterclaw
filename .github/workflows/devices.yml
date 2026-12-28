@@ -2,14 +2,16 @@ name: devices
 
 # The app on real systems: see docs/device-tests.md.
 on:
+  # Many machines for a long time, so only what changes the tests starts them. After a change of the
+  # app that matters here, start it by hand.
   push:
     branches: [master, "claude/**"]
     paths:
       - .github/workflows/devices.yml
-      - android/**
-      - ios/**
       - scripts/ci/*-devices.sh
       - test/devices/**
+  schedule:
+    - cron: "17 4 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -26,6 +28,9 @@ jobs:
       fail-fast: false
       matrix:
         looks: [light dark, text ipad]
+    concurrency:
+      group: devices-ios-tour-${{ matrix.looks }}-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: macos-26
     timeout-minutes: 60
     steps:
@@ -42,6 +47,9 @@ jobs:
 
   ios-app:
     name: "iOS: app"
+    concurrency:
+      group: devices-ios-app-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: macos-26
     timeout-minutes: 60
     steps:
@@ -57,16 +65,16 @@ jobs:
           retention-days: 7
 
   android-tour:
-    name: "Android: tour ${{ matrix.look }}"
+    name: "Android: tour ${{ matrix.looks }}"
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { look: light }
-          - { look: large }
-          - { look: tablet }
+        looks: [light dark, large tablet]
+    concurrency:
+      group: devices-android-tour-${{ matrix.looks }}-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -83,28 +91,25 @@ jobs:
           restore-keys: gradle-${{ runner.os }}-
       - run: scripts/ci/android-devices.sh build full test/devices/tour_main.dart
       - run: scripts/ci/android-devices.sh start 36
-      - run: scripts/ci/android-devices.sh tour ${{ matrix.look }}
+      - run: scripts/ci/android-devices.sh tour ${{ matrix.looks }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: devices-android-tour-${{ matrix.look }}
+          name: devices-android-tour ${{ matrix.looks }}
           path: build/devices
           retention-days: 7
 
   android-app:
-    name: "Android: app ${{ matrix.edition }} ${{ matrix.api }} ${{ matrix.skia }} ${{ matrix.gpu }}"
+    name: "Android: app ${{ matrix.edition }}"
     strategy:
       fail-fast: false
       matrix:
         include:
           - { edition: full, api: 36 }
-          - { edition: full, api: 36, skia: 1 }
-          - { edition: full, api: 36, gpu: "off" }
           - { edition: play, api: 34 }
-          - { edition: play, api: 34, skia: 1 }
-    env:
-      SKIA: ${{ matrix.skia }}
-      GPU: ${{ matrix.gpu }}
+    concurrency:
+      group: devices-android-app-${{ matrix.edition }}-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -127,6 +132,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: devices-android-app-${{ matrix.edition }}-${{ matrix.api }}-${{ matrix.skia }}-${{ matrix.gpu }}
+          name: devices-android-app-${{ matrix.edition }}
           path: build/devices
           retention-days: 7

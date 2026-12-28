@@ -181,15 +181,15 @@ class Walker(private val companion: String?) {
     // Doing
 
     private fun write(text: String) {
-        var field: AccessibilityNodeInfo? = null
-        waitFor("Nothing takes text") {
-            field = automation.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
-            field != null
-        }
         val arguments = Bundle()
         arguments.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
-        if (!field!!.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, arguments)) {
-            throw Lost("The field does not take text")
+        // A keyboard that is still coming up writes the old text once more.
+        waitFor("Nothing takes text") {
+            val field = automation.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+            val isDone = field?.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, arguments) == true
+            SystemClock.sleep(700)
+            // A secret has the right length.
+            isDone && field.refresh() && field.text?.length == text.length
         }
     }
 

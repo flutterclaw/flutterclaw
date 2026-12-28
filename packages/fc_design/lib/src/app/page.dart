@@ -140,6 +140,11 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
   /// The large title has left the content.
   bool _titleGone = false;
 
+  /// Whether it is known what is below the bar. A page that opens at its end,
+  /// like a chat, is not faded only while it moves in.
+  bool _measured = false;
+  bool _fades = false;
+
   /// The page is on the screen and nothing lies over it.
   bool _active = false;
   ShellController? _shell;
@@ -274,10 +279,13 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
         : 0.0;
     final under = _above > 0.5;
     final gone = _above > titleHeight - FcSpace.x2;
+    final fades = _measured;
+    _measured = true;
     if (under == _under && gone == _titleGone) return;
     setState(() {
       _under = under;
       _titleGone = gone;
+      _fades = fades;
     });
   }
 
@@ -404,7 +412,12 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
       content = _Shade(color: color, child: content);
     }
     if (native) {
-      content = _BarShade(color: color, isOn: _under, child: content);
+      content = _BarShade(
+        color: color,
+        isOn: _under,
+        fades: _fades,
+        child: content,
+      );
     }
     Widget result = PrimaryScrollController(
       controller: _scroll,
@@ -506,11 +519,13 @@ class _BarShade extends StatelessWidget {
   const _BarShade({
     required this.color,
     required this.isOn,
+    required this.fades,
     required this.child,
   });
 
   final Color color;
   final bool isOn;
+  final bool fades;
   final Widget child;
 
   @override
@@ -523,7 +538,9 @@ class _BarShade extends StatelessWidget {
         child: IgnorePointer(
           child: AnimatedOpacity(
             opacity: isOn ? 1 : 0,
-            duration: context.fc.motion.duration(FcMove.fade),
+            duration: fades
+                ? context.fc.motion.duration(FcMove.fade)
+                : Duration.zero,
             child: SizedBox(
               height: MediaQuery.paddingOf(context).top,
               width: double.infinity,

@@ -45,6 +45,13 @@ void main() {
 
     // The first chat, with an answer that arrives in two halves.
     await tester.touch(find.text(englishWords.welcomeStart));
+    // It goes by its new name and face at once.
+    await tester.see(findText('Ask Molty anything'));
+    final agents = await until(
+      phone.core.fleet.machines.value.single.agents.all,
+      (agents) => agents.single.emoji != null,
+    );
+    expect(agents.single.emoji, '🦞');
     final half = Completer<void>();
     model.turns['capital of France'] = (reply) async {
       await reply.say('It is **Par');

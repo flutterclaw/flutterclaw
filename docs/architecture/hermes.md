@@ -61,6 +61,7 @@ otherwise.
   voice note are written down before the answer begins, so the phone also sends
   `message.updated` with the `message_id`. That event is ours. Clients that do not know
   it ignore it, and the app reads the end of the chat again.
+- **The face of an agent.** Hermes knows no emoji for a profile. The rows of our profiles have `emoji`, which is ours.
 - **The official Hermes mobile app is closed source.** We never tested against it
   and do not claim that it works.
 

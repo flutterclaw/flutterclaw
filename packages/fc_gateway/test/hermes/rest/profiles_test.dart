@@ -94,4 +94,15 @@ void main() {
     expect(rows['trips'], ('', 'Travel help'));
     expect(rows['nova'], ('Nova', ''));
   });
+
+  test('the face of an agent is in its row', () async {
+    await runtime.agents.create(
+      const AgentDraft(name: 'Molty', id: 'molty', emoji: '🦞'),
+    );
+    final list = (await rest.get('/api/profiles'))['profiles']! as List;
+    final faces = {
+      for (final row in list.cast<JsonMap>()) row['name']: row['emoji'],
+    };
+    expect(faces['molty'], '🦞');
+  });
 }

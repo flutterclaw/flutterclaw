@@ -82,12 +82,14 @@ shot after-kill
 
 chapter gateway
 open
-ask hermes/status
 tap Settings
 tap This phone
 shot this-phone
 tap Who can use this phone
-shot connections
+tap Same Wi-Fi or VPN
+see Address of this phone
+shot reach
+ask hermes/status
 
 chapter guest from a computer
 open
@@ -104,12 +106,10 @@ open
 tap Settings
 tap This phone
 tap Who can use this phone
-tap Same Wi-Fi or VPN
-see Address of this phone
-shot reach
 tap OpenClaw app
-read Setup code
+see Setup code
 shot setup-code
+read eyJ
 ask openclaw/connect/$answer
 see Kitchen tablet
 shot guest
@@ -121,24 +121,28 @@ see New routine
 shot link
 
 chapter linux
-android: open
-android: tap Settings
-android: tap This phone
-android: tap Linux
-android: shot linux
-android: tap Install
-android: see Remove Linux
-android: shot linux-installed
-android: open
-android: tap Ask Molty anything
-android: write Which Linux is this?
-android: tap Send
-android: tap Allow once
-android: see Linux says hello
-android: shot linux-hello
+full: open
+full: tap Settings
+full: tap This phone
+full: tap Linux
+full: shot linux
+full: tap Install
+full: see Remove Linux
+full: shot linux-installed
+full: open
+full: tap Ask Molty anything
+full: see Plan my day
+full: tap Ask Molty anything
+full: write Which Linux is this?
+full: tap Send
+full: tap Allow once
+full: see Linux says hello
+full: shot linux-hello
 
 chapter always available
 android: open
+android: tap Ask Molty anything
+android: see Plan my day
 android: tap Ask Molty anything
 android: write Remind me in two minutes
 android: tap Send
