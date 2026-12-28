@@ -49,13 +49,16 @@ class SideView extends StatelessWidget {
                 style: quiet,
               ),
               if (side.chat case final chat? when !isWaiting)
-                FcButton(
-                  label: words.chatSideOpen,
-                  kind: FcButtonKind.secondary,
-                  size: FcButtonSize.small,
-                  tint: AgentTint.of(context),
-                  onPressed: () =>
-                      ChatScope.of(context).acts.openHelper(chat.chatId),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FcButton(
+                    label: words.chatSideOpen,
+                    kind: FcButtonKind.secondary,
+                    size: FcButtonSize.small,
+                    tint: AgentTint.of(context),
+                    onPressed: () =>
+                        ChatScope.of(context).acts.openHelper(chat.chatId),
+                  ),
                 ),
             ],
           ),
@@ -149,6 +152,7 @@ class _Answer extends StatelessWidget {
       builder: (context, reading, _) => FcReply(
         text: text,
         agent: agent.name,
+        onLink: acts.openLink,
         actions: [
           FcAction(
             label: reading == side.id ? words.chatHush : words.chatListen,
