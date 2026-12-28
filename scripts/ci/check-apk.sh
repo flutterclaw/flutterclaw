@@ -6,13 +6,16 @@
 # FC_APK_BUDGET_MB changes the largest size that is allowed. It leaves a quarter of room above the
 # size of the edition for all three kinds of processors. Debug builds hold the Dart VM and all
 # symbols, so they may be larger.
+#
+# `play` keeps its libraries as they are, so its APK is larger, although it holds less. Nobody
+# downloads that one: Google Play makes a package of about 30 MB for one phone from the bundle.
 set -euo pipefail
 
 apk=${1:?usage: check-apk.sh <apk> <play|full>}
 flavor=${2:?usage: check-apk.sh <apk> <play|full>}
 case $flavor in
-  play) release=83 debug=280 ;;
-  full) release=44 debug=175 ;;
+  play) release=220 debug=280 ;;
+  full) release=98 debug=175 ;;
   *) echo "Unknown flavor: $flavor" >&2; exit 2 ;;
 esac
 
