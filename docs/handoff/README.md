@@ -1,4 +1,4 @@
-# Handoff: the renewal of FlutterClaw (28 Dec, about 02:30 UTC)
+# Handoff: the renewal of FlutterClaw (28 Dec, about 05:00 UTC)
 
 Temporary folder. Delete it before the branch is delivered. Branch: `claude/keen-ritchie-bd240i`. No pull request unless the owner asks.
 
@@ -24,18 +24,18 @@ Temporary folder. Delete it before the branch is delivered. Branch: `claude/keen
 
 ## State
 Done and in the branch: the rewrite (Dart workspace, runtime, gateway for Hermes/OpenClaw/API, channels, client, new UI, native Kotlin/Swift, migration from v1, app lock, 20 languages, native texts).
-The last commit holds work of agents that were **stopped in the middle**. `dart analyze .`, `words.dart` and `reference.dart` are clean on it; **tests, Kotlin, Swift and native builds were not run on this exact tree**.
-Upstream pins: Hermes `03c5a0cd`, OpenClaw `3932cdab` (protocol 4). Newer at the end: Hermes `334747f4` (only `hud_origin`), OpenClaw `61da5b7b` (`sessions.forceKill`, `usage.account`).
-Hermes conformance with real clients: passed, table in `hermes.md` (the final full run had Desktop crashes, "Target crashed", likely lack of memory: rerun). OpenClaw: CLI, Control UI, TUI, pairing and node passed (2026.5.12 and 2026.11.35; 2026.5.7 speaks protocol 3 and is refused), but the table in `openclaw.md` is **still empty**.
+Since the first handoff (`f22e8f7`): `ci` is green in every job (first on `b2fee99`), the long answer that froze on Android is repaired, both journeys (`app`, `moving`) walk through on Android emulators, the tours of Android and iOS take their pictures, the README has them, and the native half-done tasks are in.
+Every area that was half done had an agent of its own with a reviewer after it. Their work reaches this branch area by area as `git cherry-pick`; what is not in the log below is not done: settings, agents, chat, security, timeline, OpenClaw, Hermes.
+Upstream pins: `tool/upstream/pins.json`.
 
 ## Plan, in order
-1. **CI green.** Read the runs of the last commit. Red before it: app tests, packages runtime / client / design / native, Kotlin unit tests (`WakeWindowTest` `NOTICE`, repaired since).
-2. **Real defect found last:** on the real Android app a long answer stops at its first words until the app is left and opened again. Find where the text is held back; test first.
-3. **Devices** (`progress/devices.md`): Android emulator journeys still fail at later steps; iOS journeys; README pictures `screenshots/{chats-android,connections-android}.png` are missing; then delete the old `screenshot-1..9.png` (22 MB). Uncommitted leftovers of that agent are included (`android-devices.sh`, `tour.journey`). A chapter "moving in" with v1 data.
-4. **Half-done tasks** (see progress notes): finish_settings (points 2,10,11,1,9,8,15), chat_polish (voice messages, copy button, targets, pause reason: written, partly untested), conf_openclaw (table, idle, our client and node against the real gateway), rev_client_chat (compaction histories), rev_agents (red tests of `asking`/`skills`/`pictures`; rule titles read like "happening now"), security (two new test files to confirm), rev_kotlin, rev_swift (Linux logic tests), contract2a, design directors (look at pictures).
-5. **Languages:** second readers for all 19 (es, ru+uk, tr+id, ar+hi were stopped early); `FC_LANGUAGE` pictures through `languages.yml`; numbers and dates by the region of the phone, not only the language; long texts.
-6. **Not started:** performance and energy measured on devices; interaction and accessibility review.
-7. Open small points: fc_openclaw `node_events.dart` events nothing sends (send or delete); move labs to the newest Hermes/OpenClaw, conformance again, `tool/upstream/pins.json`.
+1. **CI green** for the last commit. A Mac job that no Mac took after 15 minutes ends as `cancelled`: repeat it with `gh api -X POST repos/flutterclaw/flutterclaw/actions/runs/{run_id}/rerun-failed-jobs`.
+2. Done: the frozen answer.
+3. **Devices:** read the run `devices` of the last commit that touched `test/devices/**` or the scripts. "Moving in" with data of version 1 still has to pass on an iPhone simulator.
+4. **Half-done tasks:** see State.
+5. **Languages:** second readers for all 19 (brief `review-translation.md`, guides in `l10n/`), missing texts (`dart run tool/words.dart` counts them), old texts (`lib/words/old.json`), pictures through `languages.yml`.
+6. **Not started:** performance and energy measured on devices (`briefs/app-performance.md`), `briefs/review-interaction.md`, accessibility, design directors with the pictures of the devices.
+7. Small points: on iOS 26 a menu of the system does not hold the time of a notice (`NoticeCenter.menus`); a long title in a row breaks inside a word at 310 % (`FcRow`); the page of a group has the raw id as its title.
 8. **Delivery:** README, CHANGELOG, CLAUDE.md, delete this folder, final report in Spanish including what changed in OpenClaw (`docs/architecture/since-version-1.md`).
 
 ## To tell the owner at the end
