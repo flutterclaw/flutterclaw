@@ -122,6 +122,8 @@ Future<void> until(bool Function() isSo) async {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('a link', () {
     test('leads to a page', () {
       final links = {
@@ -345,7 +347,13 @@ void main() {
     expect(test.chat.chatId, 'a/b');
     // Without a name it is the agent from before.
     await test.open(launch(NativeLaunchKind.talk));
-    expect((test.place.covers.single as TalkCover).chat.machineId, 'studio');
+    final talk = test.place.covers.single as TalkCover;
+    expect(talk.chat.machineId, 'studio');
+    // Whoever talks already goes on.
+    await test.open(launch(NativeLaunchKind.talk));
+    expect(test.place.covers, [talk]);
+    await test.open(launch(NativeLaunchKind.talk, agentId: 'phone/default'));
+    expect((test.place.covers.single as TalkCover).chat.machineId, 'phone');
     await test.open(launch(NativeLaunchKind.routine, targetId: 'studio/r1'));
     expect(test.place.covers, isEmpty);
     expect(test.place.trailOf(Destination.routines), [

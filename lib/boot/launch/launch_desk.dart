@@ -84,7 +84,7 @@ final class LaunchDesk {
   void go(Place place) => _queue(() async {
     // A place without pages is the app itself, as it was left.
     if (place == const Place()) return;
-    _show(place);
+    _navigator.show(place);
   });
 
   /// [first] does not wait until the user can see anything.
@@ -135,22 +135,10 @@ final class LaunchDesk {
       case NoGoal():
         _log.info('A link leads nowhere');
       case PlaceGoal(:final place):
-        _show(place);
+        _navigator.show(place);
       case MachineGoal(:final input):
         _navigator.cover(AddMachineCover(input));
     }
-  }
-
-  /// What is open in other parts of the app stays.
-  void _show(Place place) {
-    var next = _navigator.place.uncovered().at(
-      place.destination,
-      place.trailOf(place.destination),
-    );
-    for (final cover in place.covers) {
-      next = next.covered(cover);
-    }
-    _navigator.place = next;
   }
 
   /// Puts pictures that the app has lost sight of into the composer of [chat],
@@ -181,19 +169,32 @@ final class LaunchDesk {
     }
     _takeMessage(launch.agentId, () async {
       final files = await takeShared(launch.files, _files);
-      if (files.length < launch.files.length) _tell(ShareNews.incomplete);
       return ChatMessage(text: text.join('\n\n'), files: files);
-    });
+    }, fileCount: launch.files.length);
   }
 
   /// It goes into the composer of a new chat, and the user sends it. Until then
   /// it is on the disk: the app can end while its door is closed or its agents
   /// are not there yet.
-  void _takeMessage(String? agentName, FutureOr<ChatMessage> Function() read) =>
-      _queue(
-        () => _bring(agentName),
-        first: () async => _kept.add(await read(), agent: agentName),
-      );
+  void _takeMessage(
+    String? agentName,
+    FutureOr<ChatMessage> Function() read, {
+    int fileCount = 0,
+  }) {
+    var isComplete = true;
+    _queue(
+      () async {
+        await _bring(agentName);
+        // Not before, for a page that opens closes what lies above it.
+        if (!isComplete) _tell(ShareNews.incomplete);
+      },
+      first: () async {
+        final message = await read();
+        isComplete = message.files.length == fileCount;
+        await _kept.add(message, agent: agentName);
+      },
+    );
+  }
 
   /// Opens a chat with everything that waits.
   Future<void> _bring(String? agentName) async {
@@ -255,6 +256,11 @@ final class LaunchDesk {
   Future<void> _talk(String? agentName) async {
     final agent = await _find(agentName);
     if (agent == null) return;
+    // They are talking already.
+    if (_navigator.place.covers.lastOrNull case TalkCover(:final chat)
+        when chat.machineId == agent.machineId && chat.agentId == agent.id) {
+      return;
+    }
     _navigator.cover(
       TalkCover(ChatRef.unborn(machineId: agent.machineId, agentId: agent.id)),
     );

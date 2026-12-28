@@ -169,6 +169,45 @@ void main() {
     ]);
   });
 
+  testWidgets('nothing lies above what a notification leads to', (
+    tester,
+  ) async {
+    final navigator = _navigator();
+    await _pump(tester, navigator);
+    // A sheet below a cover, and one above it.
+    await tester.tap(find.text('list sheet'));
+    await tester.pumpAndSettle();
+    navigator.cover(const SettingsCover());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('list sheet').hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.text('from sheet').hitTestable(), findsOneWidget);
+
+    navigator.go(Destination.chats, [const AboutSpot()]);
+    await tester.pumpAndSettle();
+    expect(find.text('from sheet', skipOffstage: false), findsNothing);
+    expect(find.text('about open').hitTestable(), findsOneWidget);
+    expect(navigator.place.covers, isEmpty);
+
+    navigator.show(
+      const Place(
+        trails: {
+          Destination.chats: [HelpSpot()],
+        },
+        covers: [
+          SettingsCover([AboutSpot()]),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('about open').hitTestable(), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('help open').hitTestable(), findsOneWidget);
+  });
+
   testWidgets('a page that gets another name is not built again', (
     tester,
   ) async {

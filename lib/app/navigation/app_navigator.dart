@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -51,10 +53,20 @@ final class AppNavigator extends RouterDelegate<Object> with ChangeNotifier {
 
   void select(Destination destination) => place = place.at(destination);
 
-  /// Shows [trail] in [destination], and nothing over it.
+  /// Shows [trail] in [destination], and nothing over it: also no sheet, menu or
+  /// alert that was open when a notification was tapped.
   void go(Destination destination, [List<Spot> trail = const []]) {
+    unawaited(FcNativeDialogs.close());
+    state?.popUntil((route) => route.isFirst);
     _standIns.remove(Standing.inDestination(destination, 0));
     place = place.uncovered().at(destination, trail);
+  }
+
+  /// Like [go], for everything that [next] shows at its destination. What is open
+  /// in other destinations stays.
+  void show(Place next) {
+    go(next.destination, next.trailOf(next.destination));
+    next.covers.forEach(cover);
   }
 
   /// Shows [cover] over everything. A second one of the same kind takes the
