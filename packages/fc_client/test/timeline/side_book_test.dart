@@ -155,9 +155,51 @@ void main() {
     test('can be faster than what it is called', () {
       final id = book.begin(SideKind.task, 'Look', items: items);
       book.told(SideKind.task, 'bg_1', answer, items: items);
-      expect(book.place(items), hasLength(2));
+      expect(only().state, isA<SideWaiting>());
       book.accepted(id, 'bg_1');
       expect((only().id, only().ask, only().state), (id, 'Look', answer));
+    });
+
+    test('goes to the right one of two that ask the same', () {
+      final first = ask(items);
+      final second = ask(items);
+      // Both are faster than the names, and the second is the fastest.
+      const other = SideAnswered('Red.');
+      book
+        ..told(SideKind.question, 'b', other, ask: 'What?', items: items)
+        ..told(SideKind.question, 'a', answer, ask: 'What?', items: items)
+        ..accepted(first, 'a')
+        ..accepted(second, 'b');
+      final told = {
+        for (final item in book.place(items).cast<SideItem>())
+          item.id: item.state,
+      };
+      expect(told, {first: answer, second: other});
+      expect(book.isWaiting, isFalse);
+    });
+
+    test('leaves one alone that asked the same and was lost', () {
+      final lost = ask(items);
+      book.ended(lost, const SideLost());
+      final again = ask(items);
+      book
+        ..told(SideKind.question, 'b', answer, ask: 'What?', items: items)
+        ..accepted(again, 'b');
+      final [first, second] = book.place(items).cast<SideItem>();
+      expect(first.id, lost);
+      expect(first.state, isA<SideLost>());
+      expect((second.id, second.state), (again, answer));
+    });
+
+    test('to somebody else waits until the machine has named ours', () {
+      final id = ask(items);
+      book.told(SideKind.question, 'x', answer, ask: 'Who?', items: items);
+      expect(only().state, isA<SideWaiting>());
+      book.accepted(id, 'a');
+      final [own, other] = book.place(items).cast<SideItem>();
+      expect(own.id, id);
+      expect(own.state, isA<SideWaiting>());
+      expect((other.ask, other.state), ('Who?', answer));
     });
 
     test('counts once', () {

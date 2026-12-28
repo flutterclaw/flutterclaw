@@ -18,6 +18,10 @@ final class SideBook {
   /// From old to new.
   final List<_Side> _sides = [];
 
+  /// What the machine told of names that it has not given to anything yet, by
+  /// name: the answer can be faster than the name of what it answers.
+  final Map<String, void Function()> _early = {};
+
   /// Changes with everything that can be seen.
   final LiveValue<int> revision = LiveValue(0);
 
@@ -55,19 +59,11 @@ final class SideBook {
   /// The machine has accepted the item [id] and calls it [name] from now on. It
   /// does it in the chat [chat], if it has one of its own.
   void accepted(String id, String name, {ChatRef? chat}) {
-    final side = _sides.firstWhere((side) => side.id == id);
-    // The answer can be here before the machine has said what it calls it.
-    final early = _sides
-        .where((other) => other.name == name && other != side)
-        .firstOrNull;
-    if (early != null) {
-      _sides.remove(early);
-      side.state = early.state;
-    }
-    side
+    _sides.firstWhere((side) => side.id == id)
       ..name = name
       ..chat = chat;
     _changed();
+    _hearEarly();
   }
 
   /// The item [id] did not get as far as the machine, or nobody knows.
@@ -76,6 +72,7 @@ final class SideBook {
     if (!side.isWaiting) return;
     side.state = state;
     _changed();
+    _hearEarly();
   }
 
   /// The machine has told how what it calls [name] ended. It can have been
@@ -89,6 +86,11 @@ final class SideBook {
     ChatRef? chat,
   }) {
     var side = _sides.where((side) => side.name == name).firstOrNull;
+    if (side == null && _sides.any((it) => it.kind == kind && it.isNameless)) {
+      _early[name] ??= () =>
+          told(kind, name, state, items: items, ask: ask, chat: chat);
+      return;
+    }
     // The connection broke before the machine had said what it calls it.
     side ??= _sides
         .where(
@@ -108,6 +110,14 @@ final class SideBook {
       ..chat = chat ?? side.chat
       ..state = state;
     _changed();
+  }
+
+  void _hearEarly() {
+    final early = [..._early.values];
+    _early.clear();
+    for (final tell in early) {
+      tell();
+    }
   }
 
   /// What the machine told of these was lost. Those it has not named yet are
@@ -222,6 +232,9 @@ final class _Side {
   SideItem? _item;
 
   bool get isWaiting => state is SideWaiting;
+
+  /// The machine has not said yet what it calls it.
+  bool get isNameless => isWaiting && name == null;
 
   /// An answer can still come, even if nobody waits for it any more.
   bool get isOpen => isWaiting || state is SideLost;
