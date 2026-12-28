@@ -6,6 +6,7 @@ import '../../app/focus_order.dart';
 import '../../app/native/glass_surface.dart';
 import '../../controls/action.dart';
 import '../../controls/button.dart';
+import '../../controls/focus_mark.dart';
 import '../../controls/haptics.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
@@ -217,47 +218,53 @@ class _FcComposerState extends State<FcComposer> {
         focusNode: widget.controller.focusNode,
         complete: widget.complete,
         onSend: _send,
-        child: FcGlassSurface(
-          child: ComposerKeys(
-            controller: widget.controller,
-            enterSends: widget.enterSends,
-            complete: (event) =>
-                _completing.currentState?.handle(event) ?? false,
-            onSend: ({required after}) =>
-                _send(after ? FcSendMode.queue : null),
-            onStop: widget.working ? widget.onStop : null,
-            child: Stack(
-              children: [
-                // Keeps its text and the keyboard below the dictation.
-                Visibility(
-                  visible: dictation == null,
-                  maintainState: true,
-                  maintainAnimation: true,
-                  maintainSize: true,
-                  child: ExcludeFocus(
-                    excluding: dictation != null,
-                    // Around the text and the buttons it is still the
-                    // field for whoever touches it.
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      excludeFromSemantics: true,
-                      onTap: widget.controller.focusNode.requestFocus,
-                      child: Focus(
-                        canRequestFocus: false,
-                        skipTraversal: true,
-                        onFocusChange: (has) => setState(() => _hasFocus = has),
-                        child: FocusTraversalGroup(
-                          policy: OrderedTraversalPolicy(
-                            requestFocusCallback: FcFocusOrder.move,
+        child: FocusMark(
+          isWhole: true,
+          shape: context.fc.shape.rounded(context.fc.shape.composer),
+          gap: MaterialOutline.inside,
+          child: FcGlassSurface(
+            child: ComposerKeys(
+              controller: widget.controller,
+              enterSends: widget.enterSends,
+              complete: (event) =>
+                  _completing.currentState?.handle(event) ?? false,
+              onSend: ({required after}) =>
+                  _send(after ? FcSendMode.queue : null),
+              onStop: widget.working ? widget.onStop : null,
+              child: Stack(
+                children: [
+                  // Keeps its text and the keyboard below the dictation.
+                  Visibility(
+                    visible: dictation == null,
+                    maintainState: true,
+                    maintainAnimation: true,
+                    maintainSize: true,
+                    child: ExcludeFocus(
+                      excluding: dictation != null,
+                      // Around the text and the buttons it is still the
+                      // field for whoever touches it.
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        excludeFromSemantics: true,
+                        onTap: widget.controller.focusNode.requestFocus,
+                        child: Focus(
+                          canRequestFocus: false,
+                          skipTraversal: true,
+                          onFocusChange: (has) =>
+                              setState(() => _hasFocus = has),
+                          child: FocusTraversalGroup(
+                            policy: OrderedTraversalPolicy(
+                              requestFocusCallback: FcFocusOrder.move,
+                            ),
+                            child: _capsule(room, isLow: isLow),
                           ),
-                          child: _capsule(room, isLow: isLow),
                         ),
                       ),
                     ),
                   ),
-                ),
-                if (dictation != null) DictationView(dictation),
-              ],
+                  if (dictation != null) DictationView(dictation),
+                ],
+              ),
             ),
           ),
         ),

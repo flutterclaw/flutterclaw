@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart' show InkWell, Material;
 import '../../foundation/metrics.dart';
 import '../../foundation/motion.dart';
 import '../../foundation/theme.dart';
+import '../focus_mark.dart';
 import '../pressable.dart';
 import 'row_scope.dart';
 
@@ -29,18 +30,23 @@ class PlainSurface extends StatelessWidget {
     final detached = RowScope.of(context)?.detached ?? false;
     if (!fc.isApple) {
       final shape = _Inset(fc.shape.rounded(fc.shape.card), FcSpace.x1);
-      return Material(
-        color: selected
-            ? fc.colors.accentContainer
-            : detached
-            ? fc.colors.page
-            : fc.colors.page.withValues(alpha: 0),
-        shape: shape,
-        child: InkWell(
-          onTap: onTap,
-          customBorder: shape,
-          excludeFromSemantics: true,
-          child: builder(context, quiet: true),
+      return FocusMark(
+        gap: MaterialOutline.inside,
+        shape: fc.shape.rounded(fc.shape.card),
+        placesOf: (box) => [shape.inner(Offset.zero & box.size)],
+        child: Material(
+          color: selected
+              ? fc.colors.accentContainer
+              : detached
+              ? fc.colors.page
+              : fc.colors.page.withValues(alpha: 0),
+          shape: shape,
+          child: InkWell(
+            onTap: onTap,
+            customBorder: shape,
+            excludeFromSemantics: true,
+            child: builder(context, quiet: true),
+          ),
         ),
       );
     }
@@ -88,7 +94,7 @@ class _Inset extends ShapeBorder {
   final ShapeBorder shape;
   final double inset;
 
-  Rect _inner(Rect rect) => Rect.fromLTRB(
+  Rect inner(Rect rect) => Rect.fromLTRB(
     rect.left + inset,
     rect.top,
     rect.right - inset,
@@ -100,11 +106,11 @@ class _Inset extends ShapeBorder {
 
   @override
   Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
-      shape.getInnerPath(_inner(rect), textDirection: textDirection);
+      shape.getInnerPath(inner(rect), textDirection: textDirection);
 
   @override
   Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
-      shape.getOuterPath(_inner(rect), textDirection: textDirection);
+      shape.getOuterPath(inner(rect), textDirection: textDirection);
 
   @override
   void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {}

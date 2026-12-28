@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../foundation/icons.dart';
 import '../foundation/theme.dart';
+import 'focus_mark.dart';
 
 /// The switch of `material_ui` with a check in its handle, so that color is not
 /// the only sign that it is on.
@@ -17,6 +18,8 @@ class MaterialFcSwitch extends StatelessWidget {
   final ValueChanged<bool>? onChanged;
   final FocusNode? focusNode;
 
+  static const _track = Size(52, 32);
+
   static final _icon = WidgetStateProperty.resolveWith(
     (states) => states.contains(WidgetState.selected)
         ? Icon(FcIcon.check.data(apple: false))
@@ -24,11 +27,22 @@ class MaterialFcSwitch extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) => Switch(
-    value: value,
-    onChanged: onChanged,
-    focusNode: focusNode,
-    thumbIcon: _icon,
+  Widget build(BuildContext context) => FocusMark(
+    shape: const StadiumBorder(),
+    // Without the room for a finger.
+    placesOf: (box) => [
+      Rect.fromCenter(
+        center: box.size.center(Offset.zero),
+        width: _track.width,
+        height: _track.height,
+      ),
+    ],
+    child: Switch(
+      value: value,
+      onChanged: onChanged,
+      focusNode: focusNode,
+      thumbIcon: _icon,
+    ),
   );
 }
 
@@ -79,18 +93,22 @@ class _MaterialFcSliderState extends State<MaterialFcSlider> {
 
   @override
   Widget build(BuildContext context) {
-    final Widget slider = Slider(
-      focusNode: _focus,
-      value: widget.value,
-      min: widget.min,
-      max: widget.max,
-      divisions: widget.divisions,
-      label: widget.words(widget.value),
-      inactiveColor: context.colors.accentContainer,
-      onChanged: widget.onChanged,
-      onChangeEnd: widget.onChangeEnd,
-      // Lines up with the text above it; the handle has room of its own.
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+    final Widget slider = SliderTheme(
+      data: SliderTheme.of(context)
+          .copyWith(thumbShape: _Handle(_focus, context.colors.focus)),
+      child: Slider(
+        focusNode: _focus,
+        value: widget.value,
+        min: widget.min,
+        max: widget.max,
+        divisions: widget.divisions,
+        label: widget.words(widget.value),
+        inactiveColor: context.colors.accentContainer,
+        onChanged: widget.onChanged,
+        onChangeEnd: widget.onChangeEnd,
+        // Lines up with the text above it; the handle has room of its own.
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+      ),
     );
     final enabled = widget.onChanged != null;
     final up = _stepped(1);
@@ -119,6 +137,56 @@ class _MaterialFcSliderState extends State<MaterialFcSlider> {
   }
 }
 
+/// The handle, with the mark around it and not around the whole range.
+class _Handle extends HandleThumbShape {
+  const _Handle(this.focus, this.color);
+
+  final FocusNode focus;
+  final Color color;
+
+  @override
+  void paint(
+    PaintingContext context,
+    Offset center, {
+    required Animation<double> activationAnimation,
+    required Animation<double> enableAnimation,
+    required bool isDiscrete,
+    required TextPainter labelPainter,
+    required RenderBox parentBox,
+    required SliderThemeData sliderTheme,
+    required TextDirection textDirection,
+    required double value,
+    required double textScaleFactor,
+    required Size sizeWithOverflow,
+  }) {
+    super.paint(
+      context,
+      center,
+      activationAnimation: activationAnimation,
+      enableAnimation: enableAnimation,
+      isDiscrete: isDiscrete,
+      labelPainter: labelPainter,
+      parentBox: parentBox,
+      sliderTheme: sliderTheme,
+      textDirection: textDirection,
+      value: value,
+      textScaleFactor: textScaleFactor,
+      sizeWithOverflow: sizeWithOverflow,
+    );
+    if (!focus.hasFocus ||
+        FocusManager.instance.highlightMode != FocusHighlightMode.traditional) {
+      return;
+    }
+    final size = getPreferredSize(true, isDiscrete);
+    MaterialOutline.paint(
+      context.canvas,
+      Rect.fromCenter(center: center, width: size.width, height: size.height),
+      const StadiumBorder(),
+      color: color,
+    );
+  }
+}
+
 class MaterialFcCheckbox extends StatelessWidget {
   const MaterialFcCheckbox({
     required this.value,
@@ -129,11 +197,21 @@ class MaterialFcCheckbox extends StatelessWidget {
   final bool? value;
   final VoidCallback? onToggle;
 
+  /// The state layer around the box.
+  static const double _halo = 40;
+
   @override
-  Widget build(BuildContext context) => Checkbox(
-    value: value,
-    tristate: value == null,
-    onChanged: onToggle == null ? null : (_) => onToggle!(),
+  Widget build(BuildContext context) => FocusMark(
+    shape: const CircleBorder(),
+    gap: 0,
+    placesOf: (box) => [
+      Rect.fromCircle(center: box.size.center(Offset.zero), radius: _halo / 2),
+    ],
+    child: Checkbox(
+      value: value,
+      tristate: value == null,
+      onChanged: onToggle == null ? null : (_) => onToggle!(),
+    ),
   );
 }
 

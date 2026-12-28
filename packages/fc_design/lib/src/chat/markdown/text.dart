@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:markdown/markdown.dart' as md;
 
+import '../../controls/focus_mark.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
 import '../strings.dart';
@@ -143,6 +144,34 @@ class _MarkdownTextState extends State<MarkdownText> {
     _build();
   });
 
+  /// Of the link that has the focus, one for each line it is in.
+  List<Rect> _placesOfFocus(RenderBox box) {
+    RenderObject? inner = box;
+    while (inner != null && inner is! RenderParagraph) {
+      RenderObject? child;
+      inner.visitChildren((one) => child = one);
+      inner = child;
+    }
+    final index = _focused;
+    if (inner is! RenderParagraph || index == null) return const [];
+    final range = _content.links[index].range;
+    final lines = <Rect>[];
+    for (final part in inner.getBoxesForSelection(
+      TextSelection(baseOffset: range.start, extentOffset: range.end),
+    )) {
+      final rect = part.toRect();
+      // Bold words in a link are a part of their own.
+      if (lines.isNotEmpty &&
+          rect.center.dy > lines.last.top &&
+          rect.center.dy < lines.last.bottom) {
+        lines.last = lines.last.expandToInclude(rect);
+      } else {
+        lines.add(rect);
+      }
+    }
+    return lines;
+  }
+
   @override
   Widget build(BuildContext context) {
     final content = _content;
@@ -186,6 +215,12 @@ class _MarkdownTextState extends State<MarkdownText> {
           child: text,
         );
       }
+      text = FocusMark(
+        shape: context.fc.shape.rounded(FcSpace.x1),
+        gap: 1,
+        placesOf: _placesOfFocus,
+        child: text,
+      );
     }
     final builder = widget.blockBuilder;
     if (content.blocks.isEmpty || builder == null) return text;

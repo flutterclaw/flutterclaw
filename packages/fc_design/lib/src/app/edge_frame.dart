@@ -4,6 +4,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 
 import '../foundation/metrics.dart';
+import '../foundation/theme.dart';
 import 'focus_order.dart';
 
 /// Content that fills the whole area, with bars over its edges.
@@ -140,7 +141,12 @@ class _Body extends StatelessWidget {
           ),
           viewInsets: rides ? media.viewInsets.copyWith(bottom: 0) : null,
         ),
-        child: _Covered(top: insets.top, bottom: insets.bottom, child: child),
+        child: _Covered(
+          top: insets.top,
+          bottom: insets.bottom,
+          float: insets.float,
+          child: child,
+        ),
       );
     },
   );
@@ -152,14 +158,20 @@ class _Covered extends InheritedWidget {
   const _Covered({
     required this.top,
     required this.bottom,
+    required this.float,
     required super.child,
   });
 
   final double top;
   final double bottom;
 
+  /// Height of what floats above [bottom]. A finger can scroll it away, and rows
+  /// beside it can be read.
+  final double float;
+
   @override
   bool updateShouldNotify(_Covered old) =>
+      // [float] is only read when the focus moves.
       top != old.top || bottom != old.bottom;
 }
 
@@ -185,8 +197,24 @@ EdgeInsets fieldScrollPadding(BuildContext context) =>
     _roomBetween(context.dependOnInheritedWidgetOfExactType<_Covered>());
 
 /// The same for what gets the focus of a keyboard, which is not known in a build.
-EdgeInsets focusScrollPadding(BuildContext context) =>
-    _roomBetween(context.getInheritedWidgetOfExactType<_Covered>());
+EdgeInsets focusScrollPadding(BuildContext context) {
+  final covered = context.getInheritedWidgetOfExactType<_Covered>();
+  final room = _roomBetween(covered);
+  final isApple =
+      context.getInheritedWidgetOfExactType<FcTheme>()?.data.isApple ?? true;
+  if (isApple) return room;
+  // The mark around it may not be under the floating button nor fade out.
+  return room +
+      EdgeInsets.only(
+        bottom:
+            math.max(covered?.float ?? 0, shadeAboveDock) +
+            FcSpace.x2 -
+            FcSpace.x5,
+      );
+}
+
+/// How far content fades out above what is docked on Android.
+const double shadeAboveDock = FcSpace.x6;
 
 EdgeInsets _roomBetween(_Covered? covered) => EdgeInsets.fromLTRB(
   FcSpace.x5,
@@ -199,21 +227,27 @@ enum _Slot { body, bottom, float, top }
 
 /// Hands the measured heights of the bars to the body within the same layout.
 class _BodyConstraints extends BoxConstraints {
-  _BodyConstraints(super.size, {required this.top, required this.bottom})
-    : super.tight();
+  _BodyConstraints(
+    super.size, {
+    required this.top,
+    required this.bottom,
+    required this.float,
+  }) : super.tight();
 
   final double top;
   final double bottom;
+  final double float;
 
   @override
   bool operator ==(Object other) =>
       super == other &&
       other is _BodyConstraints &&
       other.top == top &&
-      other.bottom == bottom;
+      other.bottom == bottom &&
+      other.float == float;
 
   @override
-  int get hashCode => Object.hash(super.hashCode, top, bottom);
+  int get hashCode => Object.hash(super.hashCode, top, bottom, float);
 }
 
 /// Tells the bar at the bottom about the one at the top. It may be higher than
@@ -277,8 +311,10 @@ class _Delegate extends MultiChildLayoutDelegate {
       ).height;
       positionChild(_Slot.bottom, Offset(0, size.height - below - bar));
     }
+    var above = 0.0;
     if (hasChild(_Slot.float)) {
       final float = layoutChild(_Slot.float, loose.loosen());
+      above = float.height;
       positionChild(
         _Slot.float,
         Offset(
@@ -295,6 +331,7 @@ class _Delegate extends MultiChildLayoutDelegate {
         Size(size.width, math.max(0, size.height - (rides ? keyboard : 0))),
         top: top,
         bottom: rides ? bar + padding.bottom : (bar > 0 ? bar : viewBottom),
+        float: above,
       ),
     );
     positionChild(_Slot.body, Offset.zero);

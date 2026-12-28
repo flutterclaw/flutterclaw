@@ -5,6 +5,7 @@ import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
 import '../../foundation/whole_words.dart';
+import '../focus_mark.dart';
 import '../tappable.dart';
 
 import 'notice_center.dart';
@@ -83,6 +84,9 @@ class _Action extends StatelessWidget {
       color: color.withValues(alpha: 0),
       radius: context.fc.shape.well - FcSpace.x1,
       onTap: onTap,
+      focusColor: color,
+      // It is as high as the notice.
+      focusGap: MaterialOutline.inside,
       child: MinTarget(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: FcSpace.x3),

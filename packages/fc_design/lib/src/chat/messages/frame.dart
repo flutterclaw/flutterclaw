@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import '../../app/strings.dart';
 import '../../controls/action.dart';
 import '../../controls/button.dart';
+import '../../controls/focus_mark.dart';
 import '../../controls/one_line.dart';
 import '../../controls/overlays/menu.dart';
 import '../../foundation/icons.dart';
@@ -98,17 +99,21 @@ class _MessageFrameState extends State<MessageFrame> {
         GestureDetector(
           onTap: tappable ? _toggle : null,
           excludeFromSemantics: true,
-          child: Focus(
-            canRequestFocus: tappable,
-            skipTraversal: !tappable,
-            includeSemantics: false,
-            onKeyEvent: _onKey,
-            child: _Focused(
-              radius: widget.radius,
-              child: FcContextMenu(
-                actions: widget.menu ? widget.actions : const [],
+          child: FocusMark(
+            isWhole: true,
+            shape: context.fc.shape.rounded(widget.radius ?? FcSpace.x2),
+            child: Focus(
+              canRequestFocus: tappable,
+              skipTraversal: !tappable,
+              includeSemantics: false,
+              onKeyEvent: _onKey,
+              child: _Focused(
                 radius: widget.radius,
-                child: widget.child,
+                child: FcContextMenu(
+                  actions: widget.menu ? widget.actions : const [],
+                  radius: widget.radius,
+                  child: widget.child,
+                ),
               ),
             ),
           ),
@@ -136,7 +141,7 @@ class _MessageFrameState extends State<MessageFrame> {
   }
 }
 
-/// A ring around the message that the keyboard has reached. What is inside stays
+/// A ring around the message that the keyboard has reached, on iOS. What is inside stays
 /// the same widget, or it would forget what it shows.
 class _Focused extends StatelessWidget {
   const _Focused({required this.radius, required this.child});
@@ -147,7 +152,7 @@ class _Focused extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DecoratedBox(
     position: DecorationPosition.foreground,
-    decoration: Focus.of(context).hasPrimaryFocus
+    decoration: Focus.of(context).hasPrimaryFocus && context.fc.isApple
         ? ShapeDecoration(
             shape: context.fc.shape.rounded(
               radius ?? FcSpace.x2,

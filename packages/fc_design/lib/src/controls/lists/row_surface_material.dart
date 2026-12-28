@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../foundation/theme.dart';
 import '../../material/motion.dart';
 import '../../material/states.dart';
+import '../focus_mark.dart';
 import '../ground.dart';
 import 'row_scope.dart';
 import 'row_surface.dart';
@@ -25,19 +26,26 @@ class MaterialRowSurface extends StatelessWidget {
     final color = selected ? fc.colors.accentContainer : fc.colors.card;
     final content = InCard(child: surface.builder(context, BorderSide.none));
 
-    Widget segment(double radius, Widget child) {
+    Widget segment(double radius, Widget child, {bool isStill = false}) {
       final inner = Radius.circular(radius < 0 ? 0 : radius);
       final outer = Radius.circular(fc.shape.group);
-      return Material(
-        color: color,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(
-            top: first ? outer : inner,
-            bottom: last ? outer : inner,
-          ),
+      final shape = RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: first ? outer : inner,
+          bottom: last ? outer : inner,
         ),
-        clipBehavior: Clip.antiAlias,
-        child: child,
+      );
+      return FocusMark(
+        gap: MaterialOutline.inside,
+        // Only a field in it can have the focus then.
+        shape: isStill ? shape : null,
+        isWhole: isStill,
+        child: Material(
+          color: color,
+          shape: shape,
+          clipBehavior: Clip.antiAlias,
+          child: child,
+        ),
       );
     }
 
@@ -47,7 +55,8 @@ class MaterialRowSurface extends StatelessWidget {
       result = SpringBuilder(
         value: rest,
         visibleDelta: 0.2,
-        builder: (context, radius, child) => segment(radius, child!),
+        builder: (context, radius, child) =>
+            segment(radius, child!, isStill: true),
         child: content,
       );
     } else {

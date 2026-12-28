@@ -162,6 +162,7 @@ class _Tile extends StatelessWidget {
         builder: (context, state) => FocusRing(
           visible: state.focused,
           radius: FcSpace.x2,
+          isOnPicture: true,
           child: Stack(
             fit: StackFit.expand,
             children: [

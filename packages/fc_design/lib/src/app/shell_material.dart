@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../controls/button.dart';
 import '../controls/feedback/indicators.dart';
+import '../controls/focus_mark.dart';
 import '../controls/overlays/menu.dart';
 import '../foundation/icons.dart';
 import '../foundation/metrics.dart';
@@ -257,21 +258,23 @@ class _HeaderButton extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget button(VoidCallback? onTap) => Align(
       alignment: AlignmentDirectional.centerStart,
-      child: wide
-          ? FloatingActionButton.extended(
-              heroTag: null,
-              elevation: 0,
-              onPressed: onTap,
-              icon: FcIconView(item.icon),
-              label: WholeWords(item.label),
-            )
-          : FloatingActionButton(
-              heroTag: null,
-              elevation: 0,
-              onPressed: onTap,
-              tooltip: item.label,
-              child: FcIconView(item.icon),
-            ),
+      child: FocusMark(
+        child: wide
+            ? FloatingActionButton.extended(
+                heroTag: null,
+                elevation: 0,
+                onPressed: onTap,
+                icon: FcIconView(item.icon),
+                label: WholeWords(item.label),
+              )
+            : FloatingActionButton(
+                heroTag: null,
+                elevation: 0,
+                onPressed: onTap,
+                tooltip: item.label,
+                child: FcIconView(item.icon),
+              ),
+      ),
     );
     return item.menu.isEmpty
         ? button(onPressed ?? item.onPressed)
@@ -436,21 +439,24 @@ class _NavItemState extends State<NavItem> {
         role: SemanticsRole.tab,
         selected: widget.selected,
         hint: widget.place,
-        child: _PillInk(
-          pill: _pill,
-          onTap: widget.onTap,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              vertical: widget.form == NavItemForm.row ? 0 : 6,
-              horizontal: widget.form == NavItemForm.row ? FcSpace.x5 : 0,
+        child: FocusMark(
+          gap: MaterialOutline.inside,
+          child: _PillInk(
+            pill: _pill,
+            onTap: widget.onTap,
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                vertical: widget.form == NavItemForm.row ? 0 : 6,
+                horizontal: widget.form == NavItemForm.row ? FcSpace.x5 : 0,
+              ),
+              child: widget.form == NavItemForm.row
+                  ? Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      heightFactor: 1,
+                      child: content,
+                    )
+                  : Center(heightFactor: 1, child: content),
             ),
-            child: widget.form == NavItemForm.row
-                ? Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    heightFactor: 1,
-                    child: content,
-                  )
-                : Center(heightFactor: 1, child: content),
           ),
         ),
       ),
@@ -529,35 +535,37 @@ class AccessoryStrip extends StatelessWidget {
             horizontal: FcSpace.x3,
             vertical: FcSpace.x2,
           ),
-          child: Material(
-            color: colors.accentContainer,
-            shape: fc.shape.rounded(fc.shape.card),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: task.onTap,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 56),
-                child: IconTheme.merge(
-                  data: IconThemeData(color: colors.onAccentContainer),
-                  child: DefaultTextStyle.merge(
-                    style: TextStyle(color: colors.onAccentContainer),
-                    child: Row(
-                      children: [
-                        const SizedBox(width: FcSpace.x4),
-                        if (task.icon case final icon?) ...[
-                          FcIconView(icon),
-                          const SizedBox(width: FcSpace.x3),
+          child: FocusMark(
+            child: Material(
+              color: colors.accentContainer,
+              shape: fc.shape.rounded(fc.shape.card),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: task.onTap,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 56),
+                  child: IconTheme.merge(
+                    data: IconThemeData(color: colors.onAccentContainer),
+                    child: DefaultTextStyle.merge(
+                      style: TextStyle(color: colors.onAccentContainer),
+                      child: Row(
+                        children: [
+                          const SizedBox(width: FcSpace.x4),
+                          if (task.icon case final icon?) ...[
+                            FcIconView(icon),
+                            const SizedBox(width: FcSpace.x3),
+                          ],
+                          Expanded(child: AccessoryText(task)),
+                          if (action != null)
+                            FcIconButton(
+                              icon: action.icon,
+                              label: action.label,
+                              onPressed: action.onPressed,
+                              menu: action.menu,
+                            ),
+                          const SizedBox(width: FcSpace.x1),
                         ],
-                        Expanded(child: AccessoryText(task)),
-                        if (action != null)
-                          FcIconButton(
-                            icon: action.icon,
-                            label: action.label,
-                            onPressed: action.onPressed,
-                            menu: action.menu,
-                          ),
-                        const SizedBox(width: FcSpace.x1),
-                      ],
+                      ),
                     ),
                   ),
                 ),

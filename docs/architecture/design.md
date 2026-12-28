@@ -390,11 +390,17 @@ Below is the history: when, who, what. Commands and the screen never get *On* fr
   name, and a button of a row says which row it is about (`NamedButton`). A row that was swiped open
   and the buttons behind it can be pressed by their names too.
 - The Tab key takes the parts of a page in the same order and reaches everything that takes a tap.
-  What has the focus shows a ring, or the state layer of Android, and scrolls out from under the
-  bars (`FcFocusOrder`). A control with a look of its own is made of `Pressable` and `FocusRing`,
-  never of a `GestureDetector` alone. In the chart of the usage the arrow keys go from day to day,
+  What has the focus shows a ring and scrolls out from under the bars, and on Android also out from
+  under the floating button and the fade above what is docked (`FcFocusOrder`). A control with a look
+  of its own is made of `Pressable` and `FocusRing`, never of a `GestureDetector` alone. In the chart of the usage the arrow keys go from day to day,
   and on the wheels for a date or a time of iOS from wheel to wheel and up and down on them. F5, or
   R with Control or Command, does what pulling down does.
+- On Android the ring is the outline of Material 3: 3 dp in the secondary color (`colors.focus`),
+  2 dp away from the control and in its shape, in addition to the state layer. Whatever is made of ink
+  gets it from a `FocusMark` around it, which takes the shape from the ink and no room. What fills a
+  list, a menu or a bar to its edges has it on itself, so that nothing cuts it off, and on a picture
+  it lies on ground of its own. A text field has the line of Material. The outline is there while
+  somebody uses keys and gone after a touch.
 - Text grows to the largest system size; rows stack instead of truncating. A row gives
   its text the whole width before a word is torn: the symbol goes above it, a value or
   button below. A button also goes below at every size when it would leave a long text less

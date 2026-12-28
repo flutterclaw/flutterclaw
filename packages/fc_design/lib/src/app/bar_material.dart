@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../controls/feedback/indicators.dart';
+import '../controls/focus_mark.dart';
 import '../controls/overlays/menu.dart';
 import '../foundation/direction.dart';
 import '../foundation/icons.dart';
@@ -81,27 +82,29 @@ class _BarRow extends StatelessWidget {
         start: FcSpace.x1,
         end: isFilled ? toRows : FcSpace.x1,
       ),
-      child: Row(
-        children: [
-          if (leading != null)
-            MaterialBarButton(leading)
-          else if (back != null)
-            IconButton(
-              onPressed: back,
-              tooltip: context.strings.back,
-              icon: const FcIconView(FcIcon.back),
-            ),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsetsDirectional.only(
-                start: leading == null && back == null ? toRows : FcSpace.x1,
-                end: FcSpace.x2,
+      child: FocusMark(
+        child: Row(
+          children: [
+            if (leading != null)
+              MaterialBarButton(leading)
+            else if (back != null)
+              IconButton(
+                onPressed: back,
+                tooltip: context.strings.back,
+                icon: const FcIconView(FcIcon.back),
               ),
-              child: title,
+            Expanded(
+              child: Padding(
+                padding: EdgeInsetsDirectional.only(
+                  start: leading == null && back == null ? toRows : FcSpace.x1,
+                  end: FcSpace.x2,
+                ),
+                child: title,
+              ),
             ),
-          ),
-          for (final item in items) MaterialBarButton(item),
-        ],
+            for (final item in items) MaterialBarButton(item),
+          ],
+        ),
       ),
     );
   }
@@ -128,62 +131,73 @@ class _SmallTitle extends StatelessWidget {
         builder: (context, onTap) => Semantics(
           header: true,
           button: onTap != null,
-          child: InkWell(
-            onTap: onTap,
-            customBorder: context.fc.shape.rounded(FcSpace.x3),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Row(
-                children: [
-                  if (page.titleLeading case final leading?) ...[
-                    leading,
-                    const SizedBox(width: FcSpace.x3),
+          child: FocusMark(
+            // The ink is as high as the bar, and the page begins below it.
+            placesOf: (box) => [
+              Rect.fromCenter(
+                center: box.size.center(Offset.zero),
+                width: box.size.width,
+                height: math.min(box.size.height, 48),
+              ),
+            ],
+            child: InkWell(
+              onTap: onTap,
+              customBorder: context.fc.shape.rounded(FcSpace.x3),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Row(
+                  children: [
+                    if (page.titleLeading case final leading?) ...[
+                      leading,
+                      const SizedBox(width: FcSpace.x3),
+                    ],
+                    Flexible(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (page.titleLeading == null &&
+                              page.subtitle == null)
+                            BarTitleText(
+                              page.title,
+                              style: Theme.of(context).textTheme.titleLarge!,
+                              lower: type.headline.copyWith(
+                                color: colors.text,
+                                height: 1.2,
+                              ),
+                            )
+                          else
+                            NaturalText.label(
+                              page.title,
+                              maxLines: 1,
+                              style: page.titleLeading == null
+                                  ? Theme.of(context).textTheme.titleLarge
+                                  : type.headline.copyWith(color: colors.text),
+                            ),
+                          if (page.subtitle case final subtitle?)
+                            NaturalText.label(
+                              subtitle,
+                              maxLines: 1,
+                              style: type.caption.copyWith(
+                                color: colors.textSecondary,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    if (hasMenu)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          start: FcSpace.x1,
+                        ),
+                        child: FcIconView(
+                          FcIcon.down,
+                          size: 20,
+                          color: colors.textSecondary,
+                        ),
+                      ),
                   ],
-                  Flexible(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (page.titleLeading == null && page.subtitle == null)
-                          BarTitleText(
-                            page.title,
-                            style: Theme.of(context).textTheme.titleLarge!,
-                            lower: type.headline.copyWith(
-                              color: colors.text,
-                              height: 1.2,
-                            ),
-                          )
-                        else
-                          NaturalText.label(
-                            page.title,
-                            maxLines: 1,
-                            style: page.titleLeading == null
-                                ? Theme.of(context).textTheme.titleLarge
-                                : type.headline.copyWith(color: colors.text),
-                          ),
-                        if (page.subtitle case final subtitle?)
-                          NaturalText.label(
-                            subtitle,
-                            maxLines: 1,
-                            style: type.caption.copyWith(
-                              color: colors.textSecondary,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  if (hasMenu)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        start: FcSpace.x1,
-                      ),
-                      child: FcIconView(
-                        FcIcon.down,
-                        size: 20,
-                        color: colors.textSecondary,
-                      ),
-                    ),
-                ],
+                ),
               ),
             ),
           ),
@@ -288,57 +302,60 @@ class _LargeTitle extends StatelessWidget {
         builder: (context, onTap) => Semantics(
           header: true,
           button: onTap != null,
-          child: InkWell(
-            onTap: onTap,
-            customBorder: fc.shape.rounded(FcSpace.x3),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (page.titleLeading case final leading?) ...[
-                  leading,
-                  const SizedBox(width: FcSpace.x3),
-                ],
-                Flexible(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          // The name of a place is never cut off.
-                          Flexible(
-                            child: lines > 1
-                                ? title
-                                : FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    alignment: AlignmentDirectional.centerStart,
-                                    child: title,
-                                  ),
-                          ),
-                          if (opens && subtitle == null) arrow(28),
-                        ],
-                      ),
-                      if (subtitle != null)
+          child: FocusMark(
+            child: InkWell(
+              onTap: onTap,
+              customBorder: fc.shape.rounded(FcSpace.x3),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (page.titleLeading case final leading?) ...[
+                    leading,
+                    const SizedBox(width: FcSpace.x3),
+                  ],
+                  Flexible(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
+                            // The name of a place is never cut off.
                             Flexible(
-                              child: NaturalText.label(
-                                subtitle,
-                                maxLines: 1,
-                                style: fc.type.callout.copyWith(
-                                  color: fc.colors.textSecondary,
-                                ),
-                              ),
+                              child: lines > 1
+                                  ? title
+                                  : FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment:
+                                          AlignmentDirectional.centerStart,
+                                      child: title,
+                                    ),
                             ),
-                            if (opens) arrow(18),
+                            if (opens && subtitle == null) arrow(28),
                           ],
                         ),
-                    ],
+                        if (subtitle != null)
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: NaturalText.label(
+                                  subtitle,
+                                  maxLines: 1,
+                                  style: fc.type.callout.copyWith(
+                                    color: fc.colors.textSecondary,
+                                  ),
+                                ),
+                              ),
+                              if (opens) arrow(18),
+                            ],
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

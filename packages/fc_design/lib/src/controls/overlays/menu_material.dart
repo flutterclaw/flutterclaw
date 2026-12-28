@@ -7,6 +7,7 @@ import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
 import '../../foundation/whole_words.dart';
+import '../focus_mark.dart';
 import 'menu_panel.dart';
 
 /// The menu of Material 3 Expressive: one surface for each section, with a small
@@ -94,24 +95,27 @@ class _MaterialRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(selected ? 12 : 8);
-    return Ink(
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        color: selected ? context.colors.accentContainer : null,
-      ),
-      child: InkWell(
-        onTap: entry.onTap,
-        focusNode: entry.focus,
-        borderRadius: radius,
-        excludeFromSemantics: true,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: FcSpace.x3,
-              vertical: FcSpace.x2,
+    return FocusMark(
+      gap: MaterialOutline.inside,
+      child: Ink(
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          color: selected ? context.colors.accentContainer : null,
+        ),
+        child: InkWell(
+          onTap: entry.onTap,
+          focusNode: entry.focus,
+          borderRadius: radius,
+          excludeFromSemantics: true,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: FcSpace.x3,
+                vertical: FcSpace.x2,
+              ),
+              child: Row(spacing: FcSpace.x3, children: children),
             ),
-            child: Row(spacing: FcSpace.x3, children: children),
           ),
         ),
       ),

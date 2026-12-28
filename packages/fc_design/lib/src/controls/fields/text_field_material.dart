@@ -12,6 +12,7 @@ import '../../foundation/palette.dart';
 import '../../foundation/text_width.dart';
 import '../../foundation/theme.dart';
 import '../../foundation/whole_words.dart';
+import '../focus_mark.dart';
 import '../ground.dart';
 import '../lists/row_surface.dart';
 import '../lists/rows.dart';
@@ -113,7 +114,10 @@ class MaterialFcTextField extends StatelessWidget {
                 focusedBorder: border(
                   BorderSide(
                     color: invalid ? danger.ink : fc.colors.accent,
-                    width: 2,
+                    // Has to be told from the line that is there without the focus.
+                    width: invalid || fc.colors.highContrast
+                        ? MaterialOutline.width
+                        : 2,
                   ),
                 ),
               ),
@@ -284,35 +288,41 @@ class MaterialFcSearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, room) => SearchBar(
-      controller: parts.controller,
-      focusNode: parts.focusNode,
-      scrollPadding: fieldScrollPadding(context),
-      hintText: field.hint,
-      // It stays one line high, between its symbols.
-      hintStyle: WidgetStatePropertyAll(
-        styleToFit(
-          context,
-          field.hint,
-          _style(context)
-              .copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-          // The library puts the padding around all and around the text again.
-          room.maxWidth - _symbol - 2 * _padding.horizontal,
+    builder: (context, room) => FocusMark(
+      isWhole: true,
+      shape: const StadiumBorder(),
+      gap: MaterialOutline.inside,
+      child: SearchBar(
+        controller: parts.controller,
+        focusNode: parts.focusNode,
+        scrollPadding: fieldScrollPadding(context),
+        hintText: field.hint,
+        // It stays one line high, between its symbols.
+        hintStyle: WidgetStatePropertyAll(
+          styleToFit(
+            context,
+            field.hint,
+            _style(
+              context,
+            ).copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+            // The library puts the padding around all and around the text again.
+            room.maxWidth - _symbol - 2 * _padding.horizontal,
+          ),
         ),
+        leading: const FcIconView(FcIcon.search, size: _symbol),
+        trailing: parts.tools,
+        elevation: const WidgetStatePropertyAll(0),
+        backgroundColor: WidgetStatePropertyAll(context.fieldColor),
+        padding: const WidgetStatePropertyAll(_padding),
+        constraints: BoxConstraints(
+          minHeight: math.max(48, _lineHeight(context)),
+        ),
+        onChanged: field.onChanged,
+        onSubmitted: field.onSubmitted,
+        autoFocus: field.autofocus,
+        textInputAction: TextInputAction.search,
+        contextMenuBuilder: MaterialTextMenu.ofField,
       ),
-      leading: const FcIconView(FcIcon.search, size: _symbol),
-      trailing: parts.tools,
-      elevation: const WidgetStatePropertyAll(0),
-      backgroundColor: WidgetStatePropertyAll(context.fieldColor),
-      padding: const WidgetStatePropertyAll(_padding),
-      constraints: BoxConstraints(
-        minHeight: math.max(48, _lineHeight(context)),
-      ),
-      onChanged: field.onChanged,
-      onSubmitted: field.onSubmitted,
-      autoFocus: field.autofocus,
-      textInputAction: TextInputAction.search,
-      contextMenuBuilder: MaterialTextMenu.ofField,
     ),
   );
 }

@@ -5,6 +5,7 @@ import '../foundation/icons.dart';
 import '../foundation/theme.dart';
 import '../foundation/whole_words.dart';
 import 'chip.dart';
+import 'focus_mark.dart';
 
 /// The chips of `material_ui`: one that can be chosen, or one that holds data.
 class MaterialFcChip extends StatelessWidget {
@@ -74,7 +75,7 @@ class MaterialFcChip extends StatelessWidget {
               excludeSemantics: true,
               child: ExcludeFocus(child: IgnorePointer(child: chipWidget)),
             )
-          : chipWidget,
+          : FocusMark(child: chipWidget),
     );
   }
 }

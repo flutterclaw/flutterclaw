@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart' show InkWell, Material;
 
 import '../foundation/motion.dart';
 import '../foundation/theme.dart';
+import 'focus_mark.dart';
 import 'pressable.dart';
 
 /// A surface that can be tapped, with the feedback of the platform: ink on
@@ -18,6 +19,8 @@ class TappableSurface extends StatelessWidget {
     this.onTap,
     this.onLongPress,
     this.focusNode,
+    this.focusColor,
+    this.focusGap = MaterialOutline.gap,
     super.key,
   });
 
@@ -27,6 +30,10 @@ class TappableSurface extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
   final FocusNode? focusNode;
+
+  /// On Android, where the outline of the theme would not be seen.
+  final Color? focusColor;
+  final double focusGap;
   final Widget child;
 
   @override
@@ -34,7 +41,7 @@ class TappableSurface extends StatelessWidget {
     final fc = context.fc;
     final shape = fc.shape.rounded(radius, side: side);
     if (!fc.isApple) {
-      return Material(
+      final surface = Material(
         color: color,
         shape: shape,
         clipBehavior: onTap == null ? Clip.none : Clip.antiAlias,
@@ -49,6 +56,9 @@ class TappableSurface extends StatelessWidget {
                 child: child,
               ),
       );
+      return onTap == null && onLongPress == null
+          ? surface
+          : FocusMark(color: focusColor, gap: focusGap, child: surface);
     }
     Widget surface(Color color) => AnimatedContainer(
       duration: fc.motion.duration(FcMove.fade),

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../foundation/theme.dart';
+import 'focus_mark.dart';
 
 /// What the user is doing with a control right now.
 typedef PressState = ({bool pressed, bool hovered, bool focused});
@@ -99,21 +100,43 @@ class _PressableState extends State<Pressable> {
   }
 }
 
-/// The ring around a control that has the keyboard focus on iOS.
+/// The ring around a control of [Pressable] that has the keyboard focus, and the
+/// outline of Material on Android.
 class FocusRing extends StatelessWidget {
   const FocusRing({
     required this.visible,
     required this.radius,
     required this.child,
+    this.isOnPicture = false,
     super.key,
   });
 
   final bool visible;
   final double radius;
+
+  /// For pictures side by side, which are cut at their edges and can have any color:
+  /// the outline of Android lies on [child], on ground of its own.
+  final bool isOnPicture;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
+  Widget build(BuildContext context) => isOnPicture && !context.fc.isApple
+      ? _onPicture(context)
+      : _around(context);
+
+  Widget _onPicture(BuildContext context) => CustomPaint(
+    foregroundPainter: visible
+        ? OutlineOnPicture(
+            shape: context.fc.shape.rounded(radius),
+            // One of the two is seen on any picture.
+            color: context.colors.text,
+            ground: context.colors.page,
+          )
+        : null,
+    child: child,
+  );
+
+  Widget _around(BuildContext context) => DecoratedBox(
     position: DecorationPosition.foreground,
     // Always there: with another widget above it [child] would begin anew, and a
     // button inside of it would lose the focus.
@@ -121,11 +144,13 @@ class FocusRing extends StatelessWidget {
         ? ShapeDecoration(
             shape: context.fc.shape.rounded(
               radius,
-              side: BorderSide(
-                color: context.colors.accent,
-                width: 3,
-                strokeAlign: BorderSide.strokeAlignOutside,
-              ),
+              side: context.fc.isApple
+                  ? BorderSide(
+                      color: context.colors.accent,
+                      width: 3,
+                      strokeAlign: BorderSide.strokeAlignOutside,
+                    )
+                  : MaterialOutline.side(context.colors.focus),
             ),
           )
         : const ShapeDecoration(shape: RoundedRectangleBorder()),

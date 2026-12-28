@@ -27,6 +27,7 @@ final class FcColors {
     required this.textSecondary,
     required this.textTertiary,
     required this.accent,
+    required this.focus,
     required this.onAccent,
     required this.accentContainer,
     required this.onAccentContainer,
@@ -85,6 +86,7 @@ final class FcColors {
         const Color(0xFFAEAEB2),
       ),
       accent: accent.solid,
+      focus: accent.solid,
       onAccent: accent.onSolid,
       accentContainer: accent.container,
       onAccentContainer: accent.onContainer,
@@ -118,6 +120,7 @@ final class FcColors {
         textSecondary: scheme.onSurfaceVariant,
         textTertiary: scheme.outline,
         accent: scheme.primary,
+        focus: scheme.secondary,
         onAccent: scheme.onPrimary,
         accentContainer: scheme.primaryContainer,
         onAccentContainer: scheme.onPrimaryContainer,
@@ -166,6 +169,10 @@ final class FcColors {
   final Color textTertiary;
 
   final Color accent;
+
+  /// The mark around what the keys act on, 3:1 against every surface that is not
+  /// filled with a strong color.
+  final Color focus;
   final Color onAccent;
   final Color accentContainer;
   final Color onAccentContainer;
@@ -253,6 +260,7 @@ final class FcColors {
     textSecondary: textSecondary,
     textTertiary: textTertiary,
     accent: accent ?? this.accent,
+    focus: focus,
     onAccent: onAccent,
     accentContainer: accentContainer,
     onAccentContainer: onAccentContainer,

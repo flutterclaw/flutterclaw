@@ -3,6 +3,8 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../controls/focus_mark.dart';
+
 import '../foundation/direction.dart';
 import '../foundation/icons.dart';
 import '../foundation/metrics.dart';
@@ -189,38 +191,40 @@ class RowTitleView extends StatelessWidget {
               builder: (context, onTap) => Semantics(
                 header: true,
                 button: onTap != null,
-                child: InkWell(
-                  onTap: onTap,
-                  customBorder: fc.shape.rounded(FcSpace.x3),
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      line(air, title / m.big, [
-                        Flexible(
-                          child: NaturalText.label(
-                            m.title,
-                            maxLines: 1,
-                            style: fc.type.largeTitle.copyWith(
-                              color: fc.colors.text,
-                            ),
-                          ),
-                        ),
-                        if (m.opens && m.subtitle == null) arrow(28),
-                      ]),
-                      if (m.subtitle case final text?)
-                        line(air + title, subtitle / m.bigSub, [
+                child: FocusMark(
+                  child: InkWell(
+                    onTap: onTap,
+                    customBorder: fc.shape.rounded(FcSpace.x3),
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        line(air, title / m.big, [
                           Flexible(
                             child: NaturalText.label(
-                              text,
+                              m.title,
                               maxLines: 1,
-                              style: fc.type.callout.copyWith(
-                                color: fc.colors.textSecondary,
+                              style: fc.type.largeTitle.copyWith(
+                                color: fc.colors.text,
                               ),
                             ),
                           ),
-                          if (m.opens) arrow(18),
+                          if (m.opens && m.subtitle == null) arrow(28),
                         ]),
-                    ],
+                        if (m.subtitle case final text?)
+                          line(air + title, subtitle / m.bigSub, [
+                            Flexible(
+                              child: NaturalText.label(
+                                text,
+                                maxLines: 1,
+                                style: fc.type.callout.copyWith(
+                                  color: fc.colors.textSecondary,
+                                ),
+                              ),
+                            ),
+                            if (m.opens) arrow(18),
+                          ]),
+                      ],
+                    ),
                   ),
                 ),
               ),

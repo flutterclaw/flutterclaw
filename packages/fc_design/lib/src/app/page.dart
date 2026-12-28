@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -204,6 +205,7 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _shade.dispose();
     WidgetsBinding.instance.removeObserver(this);
     _shell?.reselected.removeListener(_onReselected);
     _shell?.cover.remove(this);
@@ -247,12 +249,22 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
     }
   }
 
+  /// How much of the content goes on below the visible part.
+  double _below = 0;
+
+  /// How strong the content fades above what is docked. What ends there is not
+  /// covered, nor the mark around it when it has the focus.
+  final _shade = ValueNotifier<double>(1);
+
   bool _onMetrics(ScrollMetrics metrics, int depth) {
     if (depth != 0 || metrics.axis != Axis.vertical) return false;
     // In a list that grows upward, what is after the visible part is on top.
     _above = metrics.axisDirection == AxisDirection.up
         ? metrics.extentAfter
         : metrics.extentBefore;
+    _below = metrics.axisDirection == AxisDirection.up
+        ? metrics.extentBefore
+        : metrics.extentAfter;
     // A list also reports while it is laid out, when nothing can be measured.
     if (SchedulerBinding.instance.schedulerPhase ==
         SchedulerPhase.persistentCallbacks) {
@@ -265,6 +277,7 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
 
   void _updateBar() {
     if (!mounted) return;
+    _shade.value = (_below / _Shade.height).clamp(0, 1);
     final title = _titleKey.currentContext?.findRenderObject();
     final titleHeight = title is RenderBox && title.hasSize
         ? title.size.height
@@ -424,7 +437,7 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
       ),
     );
     if (widget.bottom != null) {
-      content = _Shade(color: color, child: content);
+      content = _Shade(color: color, strength: _shade, child: content);
     }
     if (native) {
       content = _BarShade(
@@ -622,10 +635,19 @@ class _BarShade extends StatelessWidget {
 
 /// Lets content fade out below what is docked at the bottom.
 class _Shade extends StatelessWidget {
-  const _Shade({required this.color, required this.child});
+  const _Shade({
+    required this.color,
+    required this.strength,
+    required this.child,
+  });
 
   final Color color;
+
+  /// From 0 to 1, on Android.
+  final ValueListenable<double> strength;
   final Widget child;
+
+  static const double height = shadeAboveDock;
 
   /// Nothing shows around and below what is docked: rows that go on there look
   /// like a mistake next to an opaque surface.
@@ -641,15 +663,21 @@ class _Shade extends StatelessWidget {
             children: [
               // Less where the bar leaves less.
               Flexible(
-                child: SizedBox(
-                  height: FcSpace.x6,
-                  width: double.infinity,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [color.withValues(alpha: 0), color],
+                child: ValueListenableBuilder(
+                  valueListenable: strength,
+                  builder: (context, strength, _) => SizedBox(
+                    height: height,
+                    width: double.infinity,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            color.withValues(alpha: 0),
+                            color.withValues(alpha: strength),
+                          ],
+                        ),
                       ),
                     ),
                   ),

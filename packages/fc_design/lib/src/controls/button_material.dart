@@ -11,6 +11,7 @@ import '../material/spring_shape.dart';
 import 'button.dart';
 import 'button_label.dart';
 import 'feedback/spinner.dart';
+import 'focus_mark.dart';
 
 ButtonSizeVariant _variant(FcButtonSize size) => switch (size) {
   FcButtonSize.small => ButtonSizeVariant.xSmall,
@@ -162,6 +163,7 @@ class MaterialFcButton extends StatelessWidget {
     var result = kind == FcButtonKind.primary
         ? SpringShape(size: variant, builder: build)
         : build(context);
+    result = FocusMark(child: result);
     if (button.expand) result = SizedBox(width: double.infinity, child: result);
     if (!busy) return result;
     return Semantics(
@@ -279,7 +281,7 @@ class MaterialFcIconButton extends StatelessWidget {
         icon: icon,
       ),
     };
-    if (!busy) return result;
+    if (!busy) return FocusMark(child: result);
     return Semantics(
       container: true,
       button: true,

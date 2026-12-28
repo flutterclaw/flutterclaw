@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../controls/action.dart';
+import '../controls/focus_mark.dart';
 import '../controls/overlays/notice.dart';
 import '../foundation/icons.dart';
 import '../foundation/large_text.dart';
@@ -27,9 +28,12 @@ class PageFab extends StatelessWidget {
     padding: const EdgeInsets.all(FcSpace.x4),
     // A notice would lie over the button, and over its choices.
     child: FcNoticeInset(
-      child: action.onPressed == null && action.menu.length >= 2
-          ? _FabMenu(action)
-          : _ExtendedFab(action, extended: extended),
+      // One for all, or the choices would cover the marks of each other.
+      child: FocusMark(
+        child: action.onPressed == null && action.menu.length >= 2
+            ? _FabMenu(action)
+            : _ExtendedFab(action, extended: extended),
+      ),
     ),
   );
 }

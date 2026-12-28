@@ -2,6 +2,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../controls/focus_mark.dart';
 import '../../controls/haptics.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
@@ -225,6 +226,9 @@ class _SoundLineState extends State<SoundLine> {
                             ? place.inMicroseconds / length.inMicroseconds
                             : null,
                         isHeld: _aim != null || _focused,
+                        outline: _focused && !context.fc.isApple
+                            ? context.colors.focus
+                            : null,
                         active: widget.active,
                         track: widget.ink.withValues(alpha: 0.3),
                         onPaint: _onPaint,
@@ -291,6 +295,7 @@ class _LinePainter extends CustomPainter {
     required this.active,
     required this.track,
     required this.onPaint,
+    this.outline,
   });
 
   /// Null while nobody knows how long it is.
@@ -299,6 +304,9 @@ class _LinePainter extends CustomPainter {
   final Color active;
   final Color track;
   final VoidCallback onPaint;
+
+  /// Around the knob while it has the focus on Android.
+  final Color? outline;
 
   static const double _height = 4;
   static const double _knob = 6;
@@ -326,12 +334,21 @@ class _LinePainter extends CustomPainter {
         isHeld ? _knob * 1.5 : _knob,
         Paint()..color = active,
       );
+    if (outline case final color?) {
+      MaterialOutline.paint(
+        canvas,
+        Rect.fromCircle(center: Offset(x, y), radius: _knob * 1.5),
+        const CircleBorder(),
+        color: color,
+      );
+    }
   }
 
   @override
   bool shouldRepaint(_LinePainter oldDelegate) =>
       share != oldDelegate.share ||
       isHeld != oldDelegate.isHeld ||
+      outline != oldDelegate.outline ||
       active != oldDelegate.active ||
       track != oldDelegate.track;
 }

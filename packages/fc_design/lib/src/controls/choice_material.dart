@@ -4,6 +4,7 @@ import '../foundation/theme.dart';
 import '../foundation/whole_words.dart';
 import '../material/motion.dart';
 import '../material/states.dart';
+import 'focus_mark.dart';
 
 /// The connected button group of Material 3 Expressive, which took the place of
 /// the segmented button. The chosen part is a capsule, the others have small
@@ -101,28 +102,33 @@ class _Part extends StatelessWidget {
                 start: first ? outer : inner,
                 end: last ? outer : inner,
               ).resolve(Directionality.of(context));
-        return FilledButton(
-          onPressed: onPressed,
-          isSelected: selected,
-          statesController: states,
-          style: ButtonStyle(
-            animationDuration: Duration.zero,
-            padding: const WidgetStatePropertyAll(
-              EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        return FocusMark(
+          // The next part is too close for a mark outside.
+          gap: MaterialOutline.inside - MaterialOutline.gap,
+          color: selected ? Theme.of(context).colorScheme.onPrimary : null,
+          child: FilledButton(
+            onPressed: onPressed,
+            isSelected: selected,
+            statesController: states,
+            style: ButtonStyle(
+              animationDuration: Duration.zero,
+              padding: const WidgetStatePropertyAll(
+                EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              ),
+              minimumSize: const WidgetStatePropertyAll(Size(48, 40)),
+              // The default would vanish on the page of a grouped list.
+              backgroundColor: selected || onPressed == null
+                  ? null
+                  : WidgetStatePropertyAll(context.colors.fill),
+              tapTargetSize: stacked
+                  ? MaterialTapTargetSize.shrinkWrap
+                  : MaterialTapTargetSize.padded,
+              shape: WidgetStatePropertyAll(
+                RoundedRectangleBorder(borderRadius: corners),
+              ),
             ),
-            minimumSize: const WidgetStatePropertyAll(Size(48, 40)),
-            // The default would vanish on the page of a grouped list.
-            backgroundColor: selected || onPressed == null
-                ? null
-                : WidgetStatePropertyAll(context.colors.fill),
-            tapTargetSize: stacked
-                ? MaterialTapTargetSize.shrinkWrap
-                : MaterialTapTargetSize.padded,
-            shape: WidgetStatePropertyAll(
-              RoundedRectangleBorder(borderRadius: corners),
-            ),
+            child: child,
           ),
-          child: child,
         );
       },
       child: WholeWords(

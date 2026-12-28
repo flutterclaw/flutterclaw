@@ -58,7 +58,7 @@ void main() {
       expect(tester.getSize(find.byType(FcButton)).width, width);
       await tester.tap(find.byType(FcButton), warnIfMissed: false);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-      final node = tester.getSemantics(find.byType(FcButton));
+      final node = tester.getSemantics(find.bySemanticsLabel('Save'));
       expect(
         node,
         isSemantics(
