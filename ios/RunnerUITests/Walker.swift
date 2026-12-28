@@ -193,9 +193,13 @@ final class Walker {
     for problem: String, patience: TimeInterval = Walker.patience, until isDone: () -> Bool
   ) throws {
     let end = Date().addingTimeInterval(patience)
+    var pause: TimeInterval = 0.2
     while !isDone() {
       if Date() > end { throw Lost(description: problem) }
-      RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+      RunLoop.current.run(until: Date().addingTimeInterval(pause))
+      // Every look goes through the whole screen on the main thread of the app. A long wait
+      // leaves the app the time to do what is waited for.
+      pause = min(pause * 1.2, 1)
     }
   }
 
