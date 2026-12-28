@@ -2,9 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-// The names are part of the tool, which its library does not export.
-// ignore: implementation_imports
-import 'package:fc_runtime/src/tools/web/web_search_tool.dart' show WebSecrets;
+import 'package:fc_daemon/fc_daemon.dart';
+import 'package:fc_runtime/fc_runtime.dart' show WebSecrets;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/local/node/web_search.dart';
 import 'package:flutterclaw/local/this_phone.dart';
@@ -68,6 +67,19 @@ void main() {
     expect(keychain.readAsStringSync(), isNot(contains('brave-secret')));
   });
 
+  test('can be tried while the default agent has the web turned off', () async {
+    final test = await TestPhone.start();
+    final phone = test.now;
+    final web = phone.webSearch;
+    final server = await _searxng(results: 2);
+    final isSet = next(web.state, (state) => state.server == server);
+    await web.setServer(server);
+    await isSet;
+    await phone.agents.create(const AgentDraft(name: 'Ada'));
+    await phone.there(_noWebForDefault);
+    expect(await web.tryOut('weather'), 2);
+  });
+
   test('is tried out the way an agent searches', () async {
     final test = await TestPhone.start();
     final web = test.now.webSearch;
@@ -89,4 +101,9 @@ void main() {
       ),
     );
   });
+}
+
+Future<void> _noWebForDefault(LocalNode node) async {
+  final agents = node.runtime.agents;
+  await agents.save(agents.defaultAgent.copyWith(disabledToolsets: {'web'}));
 }

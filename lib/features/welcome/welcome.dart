@@ -184,15 +184,8 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
   }
 
   /// The user added another account because they want it to be used.
-  Future<void> _think(ProviderView account) => act(key: 'account', () async {
-    final models = _phone.accounts.models;
-    final model = models.value.model;
-    if (model?.provider == account.id) return;
-    final offered = await _phone.accounts.modelsOf(account.id);
-    if (offered.firstOrNull case final best? when models.value.model == model) {
-      await _phone.accounts.setDefault(best.ref);
-    }
-  });
+  Future<void> _think(ProviderView account) =>
+      act(key: 'account', () => useForNewAgent(_phone.accounts, account.id));
 
   /// The end of the first start: a chat with [agent], or the empty app.
   void _finish(AgentSummary? agent) {

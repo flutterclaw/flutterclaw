@@ -69,6 +69,18 @@ Future<AgentProfile> saveFirstAgent(
   );
 }
 
+/// Takes the model of the agent from this account, unless it already does, or
+/// somebody chooses another model meanwhile.
+Future<void> useForNewAgent(Accounts accounts, String providerId) async {
+  final models = accounts.models;
+  final model = models.value.model;
+  if (model?.provider == providerId) return;
+  final offered = await accounts.modelsOf(providerId);
+  if (offered.firstOrNull case final best? when models.value.model == model) {
+    await accounts.setDefault(best.ref);
+  }
+}
+
 AgentSummary? usualOf(List<AgentSummary> agents) =>
     agents.where((agent) => agent.isDefault).firstOrNull ?? agents.firstOrNull;
 

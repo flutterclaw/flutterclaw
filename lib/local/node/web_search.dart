@@ -123,10 +123,16 @@ final class NodeWebSearch implements WebSearch {
 
   static Future<int> _search(LocalNode node, String word) async {
     final ClawRuntime(:agents, :tools) = node.runtime;
+    // The service is tried, not the tools of one agent. The default one comes
+    // first.
+    final agent = agents.all.firstWhere(
+      (agent) => !agent.disabledToolsets.contains('web'),
+      orElse: () => agents.defaultAgent,
+    );
     final result = await tools.invoke(
       'web_search',
       {'query': word, 'limit': 5},
-      agentId: agents.defaultAgent.id,
+      agentId: agent.id,
       by: Principal.owner,
     );
     if (result.isError) {
