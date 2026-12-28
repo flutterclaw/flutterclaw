@@ -379,8 +379,11 @@ void main() {
           ..calls(name, {})
           ..says('Done.');
         final admission = await phone.submit('Do it');
+        final opened = await phone.next<PromptOpened>(
+          (event) => (event.prompt as ApprovalPrompt).toolName == name,
+        );
         await phone.runtime.interactions.approve(
-          (await phone.next<PromptOpened>()).prompt.id,
+          opened.prompt.id,
           ApprovalChoice.always,
           by: Principal.owner,
         );
