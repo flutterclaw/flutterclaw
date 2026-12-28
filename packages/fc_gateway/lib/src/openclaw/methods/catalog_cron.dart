@@ -1,7 +1,5 @@
 import 'dart:convert';
-import 'dart:math';
 
-import 'package:crypto/crypto.dart';
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
@@ -11,21 +9,16 @@ import '../wire/errors.dart';
 import '../wire/params.dart';
 import '../wire/session_keys.dart';
 import 'catalog_cron_encode.dart';
+import 'catalog_cron_read.dart';
 import 'method_table.dart';
-
-const int _defaultPage = 50;
 
 CronJob _job(MethodCall call) {
   final id = call.params.str('id') ?? call.params.str('jobId');
   if (id == null || id.isEmpty) {
     call.params.require(const ['id']);
   }
-  return call.runtime.cron.find(id!) ?? _notFound(id);
+  return call.runtime.cron.find(id!) ?? cronJobNotFound(id);
 }
-
-Never _notFound(String id) => throw OpenClawError.invalid(
-  'cron job not found: $id. List automations and retry with a current job id.',
-);
 
 Never _unsupported(String method, String what) =>
     throw OpenClawError.invalid('invalid $method params: $what');
@@ -215,8 +208,11 @@ Future<Object?> _add(MethodCall call) async {
       by: call.principal,
     );
   }
-  return cronJobView(job);
+  return _view(call, job);
 }
+
+JsonMap _view(MethodCall call, CronJob job) =>
+    cronJobView(job, runningSince: cronRunningSince(call.runtime, job.id));
 
 Future<Object?> _update(MethodCall call) async {
   const method = 'cron.update';
@@ -264,98 +260,7 @@ Future<Object?> _update(MethodCall call) async {
       state: enabled ? CronJobState.active : CronJobState.paused,
     );
   }
-  return cronJobView(await call.runtime.cron.save(next, by: call.principal));
-}
-
-JsonMap _page(List<JsonMap> rows, Params params, {required String listKey}) {
-  final offset = min(params.integer('offset', min: 0) ?? 0, rows.length);
-  final limit = params.integer('limit', min: 1, max: 200) ?? _defaultPage;
-  final end = min(offset + limit, rows.length);
-  return {
-    listKey: rows.sublist(offset, end),
-    'total': rows.length,
-    'offset': offset,
-    'limit': limit,
-    'hasMore': end < rows.length,
-    'nextOffset': end < rows.length ? end : null,
-  };
-}
-
-Object? _list(MethodCall call) {
-  final params = call.params;
-  final all = call.runtime.cron.jobs(
-    agentId: agentFilter(call.runtime, params.str('agentId')),
-  );
-  final includeDisabled = params.flag('includeDisabled');
-  final enabled =
-      params.oneOf('enabled', const ['all', 'enabled', 'disabled']) ??
-      (includeDisabled ? 'all' : 'enabled');
-  final kind = params.str('scheduleKind') ?? 'all';
-  final status = params.str('lastRunStatus') ?? 'all';
-  final query = (params.str('query') ?? '').trim().toLowerCase();
-  final rows = [
-    for (final job in all)
-      if (enabled == 'all' || isCronJobEnabled(job) == (enabled == 'enabled'))
-        cronJobView(job),
-  ];
-  rows.retainWhere(
-    (row) =>
-        (kind == 'all' || asJsonMap(row['schedule'])!['kind'] == kind) &&
-        (status == 'all' ||
-            (asJsonMap(row['state'])!['lastRunStatus'] ?? 'unknown') ==
-                status) &&
-        (query.isEmpty || '${row['name']}'.toLowerCase().contains(query)),
-  );
-  final by = params.oneOf('sortBy', const [
-    'nextRunAtMs',
-    'updatedAtMs',
-    'name',
-  ]);
-  final sign = params.oneOf('sortDir', const ['asc', 'desc']) == 'desc'
-      ? -1
-      : 1;
-  int number(JsonMap row, String key) => (row[key] as int?) ?? 1 << 52;
-  rows.sort(
-    (a, b) =>
-        sign *
-        switch (by) {
-          'name' => '${a['name']}'.toLowerCase().compareTo(
-            '${b['name']}'.toLowerCase(),
-          ),
-          final key? => number(a, key).compareTo(number(b, key)),
-          null => number(a, 'nextRunAtMs').compareTo(number(b, 'nextRunAtMs')),
-        },
-  );
-  final revision = sha256.convert(utf8.encode(jsonEncode(rows)));
-  return {
-    ..._page(rows, params, listKey: 'jobs'),
-    'snapshotRevision': 'sha256:${base64Url.encode(revision.bytes)}',
-    if (params.flag('includeDeliveryPreviews'))
-      'deliveryPreviews': <String, Object?>{},
-  };
-}
-
-Object? _runs(MethodCall call) {
-  final params = call.params;
-  final id = params.str('id') ?? params.str('jobId');
-  final cron = call.runtime.cron;
-  if (id != null && cron.find(id) == null) _notFound(id);
-  final runs = [
-    for (final job in id == null ? cron.jobs() : [cron.find(id)!])
-      ...cron.runs(job.id, limit: 200),
-  ];
-  final rows = [
-    for (final run in runs)
-      if (run.endedAt != null)
-        cronRunView(
-          run,
-          sessionKey: switch (run.sessionId) {
-            final sessionId? => call.runtime.sessions.find(sessionId)?.key,
-            null => null,
-          },
-        ),
-  ]..sort((a, b) => (b['ts']! as int).compareTo(a['ts']! as int));
-  return _page(rows, params, listKey: 'entries');
+  return _view(call, await call.runtime.cron.save(next, by: call.principal));
 }
 
 Future<Object?> _run(MethodCall call) async {
@@ -382,8 +287,8 @@ Future<Object?> _run(MethodCall call) async {
 /// Adds `cron.*`. Routines here run in a session of their own.
 void registerCron(MethodTable table) {
   table
-    ..add('cron.list', _list, scope: Scope.read)
-    ..add('cron.get', (call) => cronJobView(_job(call)), scope: Scope.read)
+    ..add('cron.list', listCronJobs, scope: Scope.read)
+    ..add('cron.get', (call) => _view(call, _job(call)), scope: Scope.read)
     ..add('cron.status', (call) {
       final jobs = call.runtime.cron.jobs();
       int? next;
@@ -400,7 +305,7 @@ void registerCron(MethodTable table) {
         'nextWakeAtMs': next,
       };
     }, scope: Scope.read)
-    ..add('cron.runs', _runs, scope: Scope.read)
+    ..add('cron.runs', listCronRuns, scope: Scope.read)
     // Jobs that wait because an account of OpenClaw was reset.
     ..add(
       'cron.listSuspended',

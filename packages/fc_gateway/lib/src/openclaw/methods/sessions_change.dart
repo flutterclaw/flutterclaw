@@ -164,7 +164,17 @@ final class _SessionChanges {
       const ResetSession(),
     );
     final next = _runtime.sessions.find(receipt.targetSessionId ?? session.id);
-    return _calls.changed(target, next ?? session);
+    // To these clients it is the same chat, only empty, so it keeps the name
+    // that somebody gave it.
+    if (next != null && !session.titleIsAutomatic) {
+      if (session.title case final title?) {
+        await _calls.change(call, next, ChangeListing(title: title));
+      }
+    }
+    return _calls.changed(
+      target,
+      _runtime.sessions.find(next?.id ?? session.id) ?? session,
+    );
   }
 
   Future<JsonMap> delete(MethodCall call) async {

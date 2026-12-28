@@ -1,5 +1,7 @@
 import 'package:fc_core/fc_core.dart';
-import 'package:fc_runtime/fc_runtime.dart' show CronJobState, RunByHand;
+import 'package:fc_llm/fc_llm.dart' show LlmFailure;
+import 'package:fc_runtime/fc_runtime.dart'
+    show CronDraft, CronJobState, NewSession, Principal, RunByHand, RunEvery;
 import 'package:test/test.dart';
 
 import '../openclaw_lab.dart';
@@ -51,6 +53,8 @@ void main() {
     await wire.event('cron', (e) => e['action'] == 'removed');
     final gone = await wire.refusal('cron.get', {'id': id});
     expect(gone['message'], startsWith('cron job not found: $id.'));
+    // The Control UI closes the page of the job when it reads this.
+    expect(gone['details'], {'code': 'CRON_JOB_NOT_FOUND', 'jobId': id});
   });
 
   test('a routine without a name is called by what it does', () async {
@@ -109,6 +113,90 @@ void main() {
     final entry = (runs['entries']! as List<Object?>).single! as JsonMap;
     expect(entry['status'], 'ok');
     expect(entry['jobId'], id);
+    expect(entry['jobName'], 'Lab job');
+    final key = entry['sessionKey']! as String;
+    expect(key, 'agent:default:cron:${entry['sessionId']}');
+    final history = await wire.call('chat.history', {'sessionKey': key});
+    expect(history['sessionId'], entry['sessionId']);
+  });
+
+  test('a routine is shown as running while it does', () async {
+    lab.phone.model.hangs();
+    final id = (await wire.call('cron.add', _labJob))['id']! as String;
+    await wire.call('cron.run', {'id': id});
+
+    final started = await wire.event('cron', (e) => e['action'] == 'started');
+    final since = started['runAtMs'];
+    expect(since, isA<int>());
+    expect((started['job']! as JsonMap)['state'], {
+      'nextRunAtMs': started['nextRunAtMs'],
+      'runningAtMs': since,
+    });
+    final job = await wire.call('cron.get', {'id': id});
+    expect(job['state'], containsPair('runningAtMs', since));
+  });
+
+  test('a short list has what clients show of a routine in it', () async {
+    lab.phone.model.fails(LlmFailure.auth);
+    final id = (await wire.call('cron.add', _labJob))['id']! as String;
+    await wire.call('cron.run', {'id': id});
+    await wire.event('cron', (e) => e['action'] == 'finished');
+
+    final list = await wire.call('cron.list', {'compact': true});
+    final row = (list['jobs']! as List<Object?>).single! as JsonMap;
+    expect(row, isNot(contains('payload')));
+    expect(row['scheduleKind'], 'every');
+    expect(row['lastRunStatus'], 'error');
+    expect(row['lastRunError'], isA<String>());
+    expect(row['nextRunAtMs'], isA<int>());
+    expect(
+      DateTime.parse(row['nextRunAt']! as String).millisecondsSinceEpoch,
+      row['nextRunAtMs'],
+    );
+  });
+
+  test('a chat has the routines that were made in it', () async {
+    await wire.call('cron.add', _labJob);
+    final runtime = lab.phone.runtime;
+    final here = await runtime.sessions.ofKey(
+      'agent:default:main',
+      ifAbsent: const NewSession(requestId: 'here', key: 'agent:default:main'),
+      by: Principal.owner,
+    );
+    final made = await runtime.cron.create(
+      CronDraft(
+        agentId: 'default',
+        name: 'Made here',
+        prompt: 'Water the plants.',
+        schedule: const RunEvery(Duration(hours: 1)),
+        originSessionId: here.id,
+      ),
+      by: Principal.owner,
+    );
+    Future<List<Object?>> of(String key) async {
+      final list = await wire.call('cron.list', {
+        'sessionKey': key,
+        'sessionAgentId': 'default',
+        'compact': true,
+      });
+      return [
+        for (final job in list['jobs']! as List<Object?>)
+          (job! as JsonMap)['id'],
+      ];
+    }
+
+    expect(await of('agent:default:main'), [made.id]);
+    expect(await of('agent:default:other'), isEmpty);
+  });
+
+  test('one that runs once stays, whatever the client asks', () async {
+    final job = await wire.call('cron.add', {
+      ..._labJob,
+      'schedule': {'kind': 'at', 'at': '2099-01-01T08:00:00.000Z'},
+      'deleteAfterRun': true,
+    });
+    // Without this the Control UI shows that it will be deleted.
+    expect(job['deleteAfterRun'], isFalse);
   });
 
   test('a run that is not due is not made', () async {

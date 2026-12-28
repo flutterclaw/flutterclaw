@@ -237,6 +237,29 @@ void main() {
     expect(keys(await wire.call('sessions.list')), [key]);
   });
 
+  test('a reset chat keeps the name and the pin somebody gave it', () async {
+    await wire.call('sessions.subscribe');
+    await say('named', 'hello', id: 'r1');
+    await wire.call('sessions.patch', {
+      'key': 'named',
+      'label': 'Garden',
+      'pinned': true,
+    });
+    final reply = await wire.call('sessions.reset', {'key': 'named'});
+    expect(reply['entry'], containsPair('label', 'Garden'));
+    final list = await wire.call('sessions.list');
+    final row = (list['sessions']! as List<Object?>).single! as JsonMap;
+    expect(row['label'], 'Garden');
+    expect(row['pinned'], isTrue);
+    expect(row['hasMessages'], isFalse);
+
+    // A name that was made from what was written is about that text.
+    model.says('About plants');
+    await say('other', 'hello', id: 'r2');
+    final plain = await wire.call('sessions.reset', {'key': 'other'});
+    expect(plain['entry'], isNot(contains('label')));
+  });
+
   test('sessions.delete spares the main chat', () async {
     await wire.call('sessions.subscribe');
     await say('old', 'hello', id: 'r1');

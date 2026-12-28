@@ -32,7 +32,7 @@ bool isCronJobEnabled(CronJob job) =>
     job.state == CronJobState.active && job.schedule is! RunByHand;
 
 /// A routine as a `CronJob` of the reference.
-JsonMap cronJobView(CronJob job) {
+JsonMap cronJobView(CronJob job, {DateTime? runningSince}) {
   final next = job.nextRunAt?.millisecondsSinceEpoch;
   final last = job.lastStatus;
   return withoutNulls({
@@ -44,6 +44,8 @@ JsonMap cronJobView(CronJob job) {
     'updatedAtMs': (job.lastRunAt ?? job.createdAt).millisecondsSinceEpoch,
     'configRevision': '${job.revision}',
     'schedule': _schedule(job),
+    // Here it stays in the list as done. Clients take silence for yes.
+    'deleteAfterRun': job.schedule is RunOnce ? false : null,
     'sessionTarget': 'isolated',
     'wakeMode': 'now',
     'payload': withoutNulls({
@@ -63,6 +65,7 @@ JsonMap cronJobView(CronJob job) {
     },
     'state': withoutNulls({
       'nextRunAtMs': next,
+      'runningAtMs': runningSince?.millisecondsSinceEpoch,
       'lastRunAtMs': job.lastRunAt?.millisecondsSinceEpoch,
       'lastRunStatus': last == null ? null : cronStatusOf(last),
       'lastStatus': last == null ? null : cronStatusOf(last),
@@ -72,13 +75,41 @@ JsonMap cronJobView(CronJob job) {
   });
 }
 
+/// The short form of [job], a row of [cronJobView], for lists of jobs.
+JsonMap compactCronJob(JsonMap job) {
+  final state = asJsonMap(job['state'])!;
+  final schedule = asJsonMap(job['schedule'])!;
+  String? time(String key) => switch (state[key]) {
+    final int ms => DateTime.fromMillisecondsSinceEpoch(
+      ms,
+      isUtc: true,
+    ).toIso8601String(),
+    _ => null,
+  };
+  return {
+    for (final key in const ['id', 'name', 'agentId', 'updatedAtMs', 'enabled'])
+      key: job[key],
+    'effectiveAgentId': job['agentId'],
+    'nextRunAt': time('nextRunAtMs'),
+    'nextRunAtMs': state['nextRunAtMs'],
+    'scheduleKind': schedule['kind'],
+    'schedule': schedule,
+    'lastRunAt': time('lastRunAtMs'),
+    'lastRunAtMs': state['lastRunAtMs'],
+    'lastRunStatus': state['lastRunStatus'],
+    'lastRunError': state['lastError'],
+    'runningAtMs': ?state['runningAtMs'],
+  };
+}
+
 /// One line of the run history.
-JsonMap cronRunView(CronRun run, {String? sessionKey}) {
+JsonMap cronRunView(CronRun run, {String? jobName, String? sessionKey}) {
   final started = run.startedAt ?? run.scheduledFor;
   final ended = run.endedAt;
   return withoutNulls({
     'ts': (ended ?? started).millisecondsSinceEpoch,
     'jobId': run.jobId,
+    'jobName': jobName,
     'runId': run.id,
     // The reference only lists runs that are over; one that still works has
     // no status yet.

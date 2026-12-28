@@ -212,6 +212,7 @@ final class LocalCron implements CronService {
       now: now,
       isManual: true,
     )!;
+    _changed(job);
     _runs.launch(job, run, extraPrompt: extraPrompt);
     return run;
   }

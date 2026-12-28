@@ -7,6 +7,7 @@ import '../wire/hub.dart';
 import 'catalog_config.dart';
 import 'catalog_config_view.dart';
 import 'catalog_cron_encode.dart';
+import 'catalog_cron_read.dart';
 
 /// Tells operators when settings, routines or skills change, whoever changed
 /// them: a client, the app or the agent.
@@ -32,6 +33,7 @@ final class CatalogEvents {
   late final StreamSubscription<RuntimeEvent> _subscription;
   late JsonMap _config;
   late Map<String, CronJob> _jobs;
+  late Map<String, DateTime> _running;
   bool _isWatching = false;
 
   /// Remembers how things are now, so that later changes can be told apart.
@@ -40,11 +42,17 @@ final class CatalogEvents {
     if (_isWatching) return;
     _config = configView(_hub.context.runtime.config.snapshot.values);
     _jobs = _current();
+    _running = _atWork();
     _isWatching = true;
   }
 
   Map<String, CronJob> _current() => {
     for (final job in _hub.context.runtime.cron.jobs()) job.id: job,
+  };
+
+  Map<String, DateTime> _atWork() => {
+    for (final id in _jobs.keys)
+      id: ?cronRunningSince(_hub.context.runtime, id),
   };
 
   void _configChanged() {
@@ -63,8 +71,16 @@ final class CatalogEvents {
 
   void _cronChanged() {
     final before = _jobs;
+    final wasRunning = _running;
     _jobs = _current();
-    for (final event in cronEvents(before, _jobs)) {
+    _running = _atWork();
+    final events = cronEvents(
+      before,
+      _jobs,
+      wasRunning: wasRunning,
+      running: _running,
+    );
+    for (final event in events) {
       _hub.broadcast('cron', event);
     }
   }
@@ -73,17 +89,20 @@ final class CatalogEvents {
 }
 
 /// The `cron` events that lead from the jobs [before] to those [after].
+/// [wasRunning] and [running] say since when a job works.
 List<JsonMap> cronEvents(
   Map<String, CronJob> before,
-  Map<String, CronJob> after,
-) {
+  Map<String, CronJob> after, {
+  Map<String, DateTime> wasRunning = const {},
+  Map<String, DateTime> running = const {},
+}) {
   JsonMap event(CronJob job, String action, [JsonMap extra = const {}]) =>
       withoutNulls({
         'jobId': job.id,
         'action': action,
         ...extra,
         'nextRunAtMs': job.nextRunAt?.millisecondsSinceEpoch,
-        'job': cronJobView(job),
+        'job': cronJobView(job, runningSince: running[job.id]),
       });
   return [
     for (final MapEntry(:key, value: job) in after.entries)
@@ -98,6 +117,8 @@ List<JsonMap> cronEvents(
             'error': job.lastError,
             'sessionId': job.lastSessionId,
           })
+        else if (running[key] case final since? when since != wasRunning[key])
+          event(job, 'started', {'runAtMs': since.millisecondsSinceEpoch})
         else if (job.revision != old.revision || job.state != old.state)
           event(job, 'updated'),
       ] else
