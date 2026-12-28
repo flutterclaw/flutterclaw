@@ -62,12 +62,23 @@ Future<void> main(List<String> arguments) async {
       ? Directory.systemTemp.createTempSync('flutterclaw_')
       : (Directory(given)..createSync(recursive: true));
   const version = '2.0.0';
-  late final Console console;
   final host = HeadlessHost(
     secretsFile: '${home.path}/secrets.json',
     version: version,
     hasShell: options.flag('shell'),
-    onNotice: (notice) => console.say('notice', {
+  );
+  final node = await LocalNode.start(
+    NodeOptions(home: '${home.path}/data', version: version),
+    host: host,
+    configure: _settingsOf(options),
+  );
+  final console = Console(node, print: stdout.writeln);
+  await console.run('key Console');
+  console
+    ..status()
+    ..say('ready', {'home': home.path, 'pid': pid});
+  final notices = host.notices.listen(
+    (notice) => console.say('notice', {
       'kind': notice.kind.name,
       'title': notice.title,
       'body': notice.body,
@@ -75,16 +86,6 @@ Future<void> main(List<String> arguments) async {
       'prompt_id': ?notice.promptId,
     }),
   );
-  final node = await LocalNode.start(
-    NodeOptions(home: '${home.path}/data', version: version),
-    host: host,
-    configure: _settingsOf(options),
-  );
-  console = Console(node, print: stdout.writeln);
-  await console.run('key Console');
-  console
-    ..status()
-    ..say('ready', {'home': home.path, 'pid': pid});
 
   final done = Completer<void>();
   void finish() {
@@ -104,6 +105,7 @@ Future<void> main(List<String> arguments) async {
   await done.future;
 
   await lines.cancel();
+  await notices.cancel();
   for (final signal in signals) {
     await signal.cancel();
   }

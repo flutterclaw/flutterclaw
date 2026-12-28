@@ -67,6 +67,28 @@ void main() {
     });
   });
 
+  test('keeps the notices from before anybody listens', () async {
+    // An agent that was killed while it asked asks again while it starts.
+    final host = HeadlessHost(
+      secretsFile: '${home.path}/secrets.json',
+      version: '2.0.0',
+    );
+    addTearDown(host.close);
+    for (final id in ['first', 'second']) {
+      host.notifier.show(
+        HostNotice(
+          kind: NoticeKind.approval,
+          id: id,
+          agentId: 'default',
+          title: 'Claw',
+          body: 'Run rm -r build',
+        ),
+      );
+    }
+    final shown = await host.notices.take(2).toList();
+    expect([for (final notice in shown) notice.id], ['first', 'second']);
+  });
+
   test('the program starts, gives a key and ends', () async {
     final ports = await [for (var i = 0; i < 2; i++) _freePort()].wait;
     final process = await Process.start(Platform.resolvedExecutable, [

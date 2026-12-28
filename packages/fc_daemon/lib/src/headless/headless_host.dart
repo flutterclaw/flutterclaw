@@ -12,11 +12,9 @@ final class HeadlessHost implements HostServices {
   HeadlessHost({
     required String secretsFile,
     required String version,
-    required void Function(HostNotice notice) onNotice,
     bool hasShell = false,
   }) : secrets = FileSecrets(secretsFile),
        shell = hasShell ? const ProcessShell() : null,
-       notifier = _Notifier(onNotice),
        status = DeviceStatus(
          deviceName: Platform.localHostname,
          platform: Platform.operatingSystem,
@@ -33,7 +31,13 @@ final class HeadlessHost implements HostServices {
   final ShellExecutor? shell;
 
   @override
-  final HostNotifier notifier;
+  late final HostNotifier notifier = _Notifier(_notices);
+
+  /// What a phone would show as a notification. The agent picks up its work
+  /// while it starts, so what comes before anybody listens is kept.
+  Stream<HostNotice> get notices => _notices.stream;
+
+  final StreamController<HostNotice> _notices = StreamController();
 
   @override
   final DeviceStatus status;
@@ -61,7 +65,10 @@ final class HeadlessHost implements HostServices {
   @override
   final TimerWakes wakes = TimerWakes();
 
-  void close() => wakes.close();
+  void close() {
+    wakes.close();
+    unawaited(_notices.close());
+  }
 }
 
 /// Secrets in a file that only its owner can read. A phone has a keychain
@@ -252,12 +259,12 @@ final class _FreeLease implements WorkLease {
 }
 
 final class _Notifier implements HostNotifier {
-  const _Notifier(this._onNotice);
+  const _Notifier(this._notices);
 
-  final void Function(HostNotice notice) _onNotice;
+  final StreamController<HostNotice> _notices;
 
   @override
-  void show(HostNotice notice) => _onNotice(notice);
+  void show(HostNotice notice) => _notices.add(notice);
 
   @override
   void dismiss(String id) {}
