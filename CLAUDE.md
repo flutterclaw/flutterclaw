@@ -28,6 +28,8 @@ flutter run --flavor full                     # Android; `play` is the edition f
 flutter run                                   # iOS
 ```
 
+`flutter run` deletes an app with another signature from an Android phone first, with all its data.
+
 Without a phone, against real clients:
 
 ```bash

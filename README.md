@@ -113,6 +113,9 @@ flutter run                  # iOS
 
 No keys and no configuration files are needed. [release.md](docs/release.md) has signing and releases.
 
+Is FlutterClaw from a store or a release on that phone already? Make a backup in the app first. Android does not replace it with a
+build that has another signature, so `flutter run` deletes it, with all its chats and agents.
+
 Without a phone, the same agent and gateway run on a computer, for tests with real clients:
 
 ```bash
