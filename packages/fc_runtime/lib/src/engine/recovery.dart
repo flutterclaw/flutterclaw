@@ -6,6 +6,7 @@ import '../kernel/kernel.dart';
 import '../store/message_store.dart';
 import '../store/state_store.dart';
 import 'texts.dart';
+import 'titles.dart';
 import 'turn_end.dart';
 import 'turn_trace.dart';
 
@@ -209,6 +210,7 @@ final class Recovery {
             turnId: turnId,
           ),
         );
+        Titles(_kernel).nameByOpening(admission.sessionId);
       }
     }
     return store.admissions.settle(

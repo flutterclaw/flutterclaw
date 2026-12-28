@@ -128,7 +128,10 @@ final class MessageStore {
     final id = _insert(sessionId, draft);
     final isVisible = draft.displayKind != 'hidden' && draft.role != 'system';
     final isChat = draft.role == 'user' || draft.role == 'assistant';
-    final preview = isVisible && isChat ? _preview(draft) : '';
+    // Why a turn failed is told in the chat itself. In a list it would stand
+    // for what was said there, and name a chat that has no title.
+    final isSaid = isVisible && isChat && draft.displayKind != 'failed_turn';
+    final preview = isSaid ? _preview(draft) : '';
     _db.run(
       '''
 UPDATE sessions SET
@@ -484,7 +487,8 @@ ORDER BY $_order''',
     final last = _db.selectOne(
       'SELECT * FROM messages WHERE session_id = ? '
       "AND role IN ('user', 'assistant') AND (active = 1 OR compacted = 1) "
-      "AND COALESCE(display_kind, '') NOT IN ('hidden', 'compaction') "
+      "AND COALESCE(display_kind, '') "
+      "NOT IN ('hidden', 'compaction', 'failed_turn') "
       "AND content <> '' "
       'ORDER BY $_order DESC LIMIT 1',
       [sessionId],

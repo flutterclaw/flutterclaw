@@ -22,6 +22,20 @@ final class Titles {
   final CancelToken _cancel = CancelToken();
   final Set<String> _busy = {};
 
+  /// Names the session after what the user asked first, for a turn that ended
+  /// without an answer. A model is not asked: it may be what failed.
+  void nameByOpening(String sessionId) {
+    try {
+      if (!_wants(_kernel.store.sessions.find(sessionId))) return;
+      final opening = _openingOf(sessionId);
+      if (opening == null) return;
+      final title = _firstWords(opening);
+      if (title.isNotEmpty) _save(sessionId, title);
+    } on Object catch (error, stack) {
+      _log.warning('A title could not be made', error, stack);
+    }
+  }
+
   static bool _wants(SessionRecord? session) =>
       session != null &&
       session.title == null &&

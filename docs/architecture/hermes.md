@@ -282,7 +282,8 @@ What does not work, or not in the same way:
 - **A message sent while a tool runs** waits for its turn. A Hermes with the default settings gives it to the turn that runs.
 - **The terminal** does not draw small pictures (`image.render` is refused, the phone does not decode pictures for others),
   and its status line has no times of the model, no tokens for each second and no count of summaries.
-- **The preview of a chat** is its latest text. Hermes takes the first message.
+- **The preview of a chat** is its latest text. Hermes takes the first message. The note why a turn failed is
+  no text of the chat, and a chat whose first turn ended without an answer is named after what was asked.
 - **A session that a program names itself** (`POST /api/sessions` with an `id`) keeps that name as a second one: requests may
   use it, and answers and lists have the id of the phone.
 - **Not on a phone**, and refused as Hermes refuses it: plugins, projects, worktrees and Git, the browser profile of a

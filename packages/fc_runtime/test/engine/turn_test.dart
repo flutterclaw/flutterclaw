@@ -750,4 +750,54 @@ void main() {
     );
     expect(shown(), 'Das Guthaben ist leer.');
   });
+
+  test('a chat whose first turn failed goes by what was asked, not by why it '
+      'failed', () async {
+    final engine = TestEngine(
+      llm: FakeLlm(fallback: FakeLlm.fail(LlmFailure.billing)),
+    );
+    final session = await engine.newSession(title: null);
+    await engine.ask(session.id, 'Plan a week in Lisbon for the four of us');
+    await engine.settled();
+    final chat = engine.sessions.find(session.id)!;
+    expect(chat.title, 'Plan a week in Lisbon for the…');
+    expect(chat.preview, 'Plan a week in Lisbon for the four of us');
+    // Counted again, when a later message is taken back, it says the same.
+    await engine.ask(session.id, 'And a day in Sintra');
+    final later = engine.sessions
+        .messages(session.id, const MessageQuery())
+        .messages
+        .lastWhere((row) => row.role == 'user');
+    engine.store.messages.rewind(session.id, later.id);
+    expect(engine.sessions.find(session.id)!.preview, chat.preview);
+  });
+
+  test(
+    'so does a chat whose first answer the end of the app cut off',
+    () async {
+      final home = newHome();
+      final first = TestEngine(
+        home: home,
+        llm: FakeLlm(
+          fallback: FakeLlm.hang(partial: 'number 1, number 2, number 3, '),
+        ),
+      );
+      final session = await first.newSession(title: null);
+      final admission = await first.submit(session.id, 'Count slowly');
+      await first.until(() => first.llm.requests.isNotEmpty);
+      // Too long afterwards to go on by itself.
+      final engine = TestEngine(
+        home: crashImage(home, 'later'),
+        clock: ManualClock(first.clock.now().add(const Duration(days: 1))),
+        seed: 2,
+      );
+      expect(
+        engine.prompts.find(admission.id)!.outcome,
+        AdmissionOutcome.interrupted,
+      );
+      final chat = engine.sessions.find(session.id)!;
+      expect(chat.title, 'Count slowly');
+      expect(chat.preview, isNot(contains('closed')));
+    },
+  );
 }

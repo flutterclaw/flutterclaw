@@ -307,6 +307,8 @@ final class Scheduler {
           .name(turn.sessionId, turn.models)
           .whenComplete(() => _errands.remove(errand));
       _errands.add(errand);
+    } else {
+      _titles.nameByOpening(turn.sessionId);
     }
   }
 
