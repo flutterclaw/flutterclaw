@@ -349,15 +349,17 @@ void main() {
     });
   });
 
-  test('chat.startup is history, models and commands at once', () async {
+  test('chat.startup is history and commands at once', () async {
     final page = await wire.call('chat.startup', {'sessionKey': 'main'});
     expect(page['sessionKey'], 'main');
     expect(page['messages'], isEmpty);
-    expect(page['models'], isNotEmpty);
+    // The Control UI looks for the commands here, and asks again without them.
+    final commands = (page['metadata']! as JsonMap)['commands'];
     final metadata = await wire.call('chat.metadata');
-    expect(metadata['commands'], page['commands']);
+    expect(metadata['models'], isNotEmpty);
+    expect(metadata['commands'], commands);
     final names = [
-      for (final command in (page['commands']! as List).cast<JsonMap>())
+      for (final command in (commands! as List).cast<JsonMap>())
         command['name'],
     ];
     expect(names, contains('status'));

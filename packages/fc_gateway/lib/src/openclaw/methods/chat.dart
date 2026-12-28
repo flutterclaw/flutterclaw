@@ -69,7 +69,10 @@ final class _Chat {
     final metadata = await _metadata(call, target.agentId);
     _hub.relay.transcripts.open(call.from, target);
     // Read last, so that nothing happens between it and the first event.
-    return {...history(call), ...metadata};
+    return {
+      ...history(call),
+      'metadata': {'commands': metadata['commands']},
+    };
   }
 
   Future<JsonMap> metadata(MethodCall call) {
