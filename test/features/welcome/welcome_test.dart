@@ -516,7 +516,12 @@ void main() {
   group('from version 1', () {
     testWidgets('starting, moving, arrived', (tester) async {
       final app = _newApp(state: const PhoneStarting());
-      await app.pump(tester, at: _welcome, settle: false);
+      await app.pump(
+        tester,
+        at: _welcome,
+        look: const FcLook(DesignLanguage.glass, reduceMotion: false),
+        settle: false,
+      );
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Look around first'), findsNothing);
       await tester.pump(const Duration(seconds: 3));
@@ -534,6 +539,11 @@ void main() {
       expect(find.text('1 chat'), findsOneWidget);
 
       await tester.tap(find.text('Go to your chats'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      // The page keeps what it says until it is gone.
+      expect(find.text('2 agents'), findsOneWidget);
+      expect(find.bySemanticsLabel('Close'), findsNothing);
       await tester.pumpAndSettle();
       expect(app.navigator.place, const Place());
       expect(app.preferences.isWelcomed.value, isTrue);

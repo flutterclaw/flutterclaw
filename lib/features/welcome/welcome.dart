@@ -58,6 +58,10 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
   AppNavigator? _navigator;
   bool _isOver = false;
 
+  /// What the page shows. The end of the first start changes what [stepOf] says,
+  /// while this page is still seen on its way out.
+  WelcomeStep? _step;
+
   /// A machine that has just been connected knows its agents within moments.
   /// After this the user goes on without a chat.
   static const Duration _untilAgents = Duration(seconds: 6);
@@ -285,7 +289,7 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
     final words = context.words;
     final phone = ref.watch(thisPhoneProvider);
     final isWelcomed = ref.watch(preferencesProvider).isWelcomed.watch(context);
-    final step = stepOf(
+    final next = stepOf(
       phone: phone.state.watch(context),
       hasAccount: phone.accounts.all
           .watch(context)
@@ -293,7 +297,8 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
       isWelcomed: isWelcomed,
       wantsPhone: _wantsPhone,
     );
-    final canLeave = isWelcomed && _arrived == null;
+    final step = _step = _isOver ? _step ?? next : next;
+    final canLeave = isWelcomed && _arrived == null && !_isOver;
     final isMeeting = step is MeetAgent;
     return PopScope(
       canPop: canLeave && !isMeeting,
