@@ -31,7 +31,10 @@ class AnswerView extends StatelessWidget {
       spacing: FcSpace.x3,
       children: [
         MadeFiles(reply.files),
-        if (reply.text.isNotEmpty || reply.end != ReplyEnd.complete) text,
+        if (reply.text.isNotEmpty ||
+            reply.end != ReplyEnd.complete ||
+            reply.footer != null)
+          text,
       ],
     );
   }
@@ -61,6 +64,7 @@ class AnswerView extends StatelessWidget {
       note: note,
       noteAction: canContinue ? words.chatContinue : null,
       onNoteAction: canContinue ? acts.askToContinue : null,
+      footer: reply.footer,
       actions: [
         if (reply.text.isNotEmpty)
           FcAction(

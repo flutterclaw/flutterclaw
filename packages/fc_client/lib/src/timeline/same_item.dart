@@ -32,6 +32,7 @@ bool isSameItem(TimelineItem a, TimelineItem b) {
           identical(a.live, b.live) &&
           a.end == b.end &&
           a.model == b.model &&
+          a.footer == b.footer &&
           a.rowId == b.rowId &&
           areSameFiles(a.files, b.files),
     (final Work a, final Work b) =>

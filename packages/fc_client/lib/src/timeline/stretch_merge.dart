@@ -144,6 +144,7 @@ void _mergeStep(Stretch into, Step stored, Step shown) {
       at: shown.text?.at ?? text.at,
       rowId: text.rowId,
       model: text.model ?? shown.text?.model,
+      footer: text.footer ?? shown.text?.footer,
       end: text.end,
     );
   }

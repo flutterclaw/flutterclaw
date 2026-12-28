@@ -49,6 +49,23 @@ final Map<String, List<TimelineItem>> _pages = {
       ),
     ),
   ],
+  'footer': [
+    const UserMessage(id: 'm1', text: 'Is the build green?'),
+    const AgentReply(
+      id: 'm2',
+      text: 'No. Two tests of the parser fail since this morning.',
+      footer: 'claude-opus-5.6 · 38% · ~/projects/parser',
+    ),
+    const UserMessage(id: 'm3', text: 'Then repair them.'),
+    const AgentReply(
+      id: 'm4',
+      text: 'Both pass again. The comma at the end of a list was not read.',
+      model: 'Claude Haiku 5.5',
+      footer:
+          'claude-haiku-5.5 · 41% · '
+          '~/projects/parser/packages/reader-of-lists-and-tables/test',
+    ),
+  ],
   'markdown': [
     const AgentReply(
       id: 'md',

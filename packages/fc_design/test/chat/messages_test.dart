@@ -345,6 +345,34 @@ void main() {
     expect(stream.done, isFalse);
   });
 
+  testWidgets('a footer stands below the reply and is not copied', (
+    tester,
+  ) async {
+    Object? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') copied = call.arguments;
+        return null;
+      },
+    );
+    await tester.pumpChat(
+      page(
+        const FcReply(
+          text: 'Done.',
+          agent: 'Molty',
+          note: 'Stopped',
+          footer: 'opus · 5% · ~/work',
+          showActions: true,
+        ),
+      ),
+    );
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(top('opus · 5% · ~/work'), greaterThan(top('Stopped')));
+    await tester.tap(find.bySemanticsLabel('Copy'));
+    expect(copied, {'text': 'Done.'});
+  });
+
   testWidgets('a step leads to a page of its own', (tester) async {
     var opened = 0;
     await tester.pumpChat(

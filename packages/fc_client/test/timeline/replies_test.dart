@@ -1,3 +1,4 @@
+import 'package:fc_client/src/timeline/timeline_book.dart';
 import 'package:test/test.dart';
 
 import '../support/api.dart';
@@ -94,6 +95,56 @@ void main() {
       });
     });
   }
+
+  group('what a server adds below an answer', () {
+    const footer = 'opus · 5% · ~/work';
+    AgentReply reply(TimelineBook book) =>
+        book.items.whereType<AgentReply>().last;
+
+    test('stays beside its text, watched and loaded', () {
+      final server = Server()
+        ..start(id: 'one', text: 'Do it')
+        ..step(1)
+        ..say(_answer)
+        ..end(_answer, footer: footer);
+      expect(reply(server.book).text, _answer);
+      expect(reply(server.book).footer, footer);
+      server
+        ..userRow('Do it', id: 'one')
+        ..agentRow(_answer, footer: footer)
+        ..load();
+      expect(reply(server.book).footer, footer);
+      expect(reply(server.loaded).footer, footer);
+      expect(reply(server.loaded).text, _answer);
+    });
+
+    test('is not lost when the rows were read a moment too early', () {
+      final server = Server()
+        ..start(id: 'one', text: 'Do it')
+        ..step(1)
+        ..say(_answer)
+        ..end(_answer, footer: footer)
+        ..userRow('Do it', id: 'one')
+        ..agentRow(_answer)
+        ..load();
+      expect(reply(server.book).footer, footer);
+    });
+
+    test('is there in older pages', () {
+      final server = Server()
+        ..userRow('One')
+        ..agentRow('First', footer: footer)
+        ..userRow('Two')
+        ..agentRow('Second')
+        ..load(from: 103)
+        ..loadOlder();
+      final replies = server.book.items.whereType<AgentReply>();
+      expect(replies.map((reply) => (reply.text, reply.footer)), [
+        ('First', footer),
+        ('Second', null),
+      ]);
+    });
+  });
 
   group('a message that no agent got', () {
     test('was stopped, and says so when it is loaded', () {

@@ -125,8 +125,10 @@ final class Server {
     bool? wasReused,
     int? userRow,
     int? row,
+    String? footer,
   }) => event('message.complete', {
-    'text': text,
+    'text': footer == null ? text : '$text\n\n$footer',
+    'runtime_footer': ?footer,
     'status': status,
     'outcome': status == 'complete' ? 'completed' : 'cancelled',
     'response_previewed': ?wasPreviewed,
@@ -216,10 +218,12 @@ final class Server {
     List<String> calls = const [],
     String name = 'terminal',
     bool isInterrupted = false,
+    String? footer,
   }) => _store({
     'role': 'assistant',
     'content': text,
     'finish_reason': calls.isEmpty ? 'stop' : 'tool_calls',
+    if (footer != null) 'display_metadata': {'runtime_footer': footer},
     if (isInterrupted) 'display_metadata': {'interrupted': true},
     'tool_calls': [
       for (final call in calls)

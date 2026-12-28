@@ -324,10 +324,12 @@ final class Tape {
     _Turn turn, {
     String? text,
     String? thought,
+    String? footer,
     List<_Call> calls = const [],
   }) => _store({
     'role': 'assistant',
     'content': text ?? '',
+    if (footer != null) 'display_metadata': {'runtime_footer': footer},
     'reasoning': ?thought,
     'finish_reason': calls.isEmpty ? 'stop' : 'tool_calls',
     'tool_calls': [
@@ -351,16 +353,19 @@ final class Tape {
     while (isPhone && _chance(0.1)) {
       notes.add(_note());
     }
+    final footer = isStopped ? null : _footerOf(turn);
     final row = _store({
       'role': 'assistant',
       'content': reply,
       'reasoning': ?thought,
       'finish_reason': isStopped ? 'interrupted' : 'stop',
       if (isStopped) 'display_metadata': {'interrupted': true},
+      if (footer != null) 'display_metadata': {'runtime_footer': footer},
     });
     if (isStopped) _storeNotes(notes);
     _end(turn, {
-      'text': reply,
+      'text': footer == null ? reply : '$reply\n\n$footer',
+      'runtime_footer': ?footer,
       'reasoning': ?thought,
       'status': isStopped ? 'interrupted' : 'complete',
       'outcome': isStopped ? 'cancelled' : 'completed',
@@ -392,14 +397,20 @@ final class Tape {
     _complete(call);
     _storeResult(call);
     _event('agent.step', {'iteration': ++turn.steps});
+    final footer = _footerOf(turn);
     _end(turn, {
-      'text': reply,
+      'text': footer == null ? reply : '$reply\n\n$footer',
+      'runtime_footer': ?footer,
       'status': 'complete',
       'outcome': 'completed',
       'response_previewed': true,
       'response_reused': true,
-    }, row: isPhone ? said : _storeStep(turn, text: reply));
+    }, row: isPhone ? said : _storeStep(turn, text: reply, footer: footer));
   }
+
+  /// What a server adds below some answers. The phone never does.
+  String? _footerOf(_Turn turn) =>
+      isPhone || turn.steps.isEven ? null : 'model · ${turn.steps}% · ~';
 
   void _end(_Turn turn, JsonMap payload, {int? row}) =>
       _event('message.complete', {

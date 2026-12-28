@@ -43,7 +43,8 @@ String? _item(TimelineItem item) => switch (item) {
         '${item.send.runtimeType} ${item.text}${_files(item.files)}',
   AgentReply() =>
     '${item.id} REPLY ${item.end.name} ${item.live?.text ?? item.text}'
-        '${item.isLive ? ' (live)' : ''}${_files(item.files)}',
+        '${item.isLive ? ' (live)' : ''}${_files(item.files)}'
+        '${item.footer == null ? '' : ' (${item.footer})'}',
   Work() =>
     '${item.id} WORK${item.isRunning ? ' running' : ''}\n'
         '${item.entries.map((entry) => '  ${_entry(entry)}').join('\n')}',

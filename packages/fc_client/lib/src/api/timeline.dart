@@ -158,6 +158,7 @@ final class AgentReply extends TimelineItem {
     this.files = const [],
     this.end = ReplyEnd.complete,
     this.model,
+    this.footer,
     this.rowId,
   });
 
@@ -173,6 +174,10 @@ final class AgentReply extends TimelineItem {
 
   /// What wrote it, if that is not the usual one of the chat.
   final String? model;
+
+  /// What the machine adds about how it was made, such as the model and the
+  /// folder. The agent did not say it: not to be copied, shared or read aloud.
+  final String? footer;
   final int? rowId;
 
   bool get isLive => live != null;

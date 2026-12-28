@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../../controls/action.dart';
 import '../../controls/announce.dart';
 import '../../controls/button.dart';
+import '../../foundation/direction.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
@@ -27,6 +28,7 @@ class FcReply extends StatefulWidget {
     this.note,
     this.noteAction,
     this.onNoteAction,
+    this.footer,
     this.onLink,
     super.key,
   }) : stream = null;
@@ -44,7 +46,8 @@ class FcReply extends StatefulWidget {
        time = null,
        note = null,
        noteAction = null,
-       onNoteAction = null;
+       onNoteAction = null,
+       footer = null;
 
   /// Markdown.
   final String? text;
@@ -69,6 +72,10 @@ class FcReply extends StatefulWidget {
   /// "Continue".
   final String? noteAction;
   final VoidCallback? onNoteAction;
+
+  /// What a machine adds about how the reply was made, as it wrote it. It is not
+  /// a part of the text: selecting and copying leave it out.
+  final String? footer;
 
   /// See [FcMarkdown].
   final ValueChanged<Uri>? onLink;
@@ -151,7 +158,9 @@ class _FcReplyState extends State<FcReply> {
                     onSelected: () => setState(() => _selecting = true),
                   ),
                 ],
-          below: widget.note == null ? null : _Note(widget),
+          below: widget.note == null && widget.footer == null
+              ? null
+              : _Below(widget),
           child: SizedBox(
             width: double.infinity,
             child: FcSelectable(
@@ -171,6 +180,30 @@ class _FcReplyState extends State<FcReply> {
       ],
     );
   }
+}
+
+class _Below extends StatelessWidget {
+  const _Below(this.reply);
+
+  final FcReply reply;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      if (reply.note != null) _Note(reply),
+      if (reply.footer case final footer?)
+        Padding(
+          padding: const EdgeInsets.only(top: FcSpace.x2),
+          child: NaturalText(
+            footer,
+            style: context.type.footnote.copyWith(
+              color: context.colors.textSecondary,
+            ),
+          ),
+        ),
+    ],
+  );
 }
 
 class _Note extends StatelessWidget {

@@ -70,7 +70,11 @@ enum TurnStatus { complete, error, interrupted }
 /// A turn ended. Exactly one per turn, also for failed ones.
 final class MessageCompleteEvent extends HermesEvent {
   MessageCompleteEvent._(JsonMap json)
-    : text = json.str('text') ?? json.str('content') ?? '',
+    : text = _withoutFooter(
+        json.str('text') ?? json.str('content') ?? '',
+        json.text('runtime_footer'),
+      ),
+      runtimeFooter = json.text('runtime_footer'),
       status = _status(json),
       outcome = json.text('outcome'),
       admissionId = json.text('admission_id'),
@@ -98,6 +102,10 @@ final class MessageCompleteEvent extends HermesEvent {
 
   /// The complete answer. Authoritative over what was streamed.
   final String text;
+
+  /// A line about the turn below the answer, such as `model · 5% · ~`, when the
+  /// server is set to add one. The stored row has it beside its text as well.
+  final String? runtimeFooter;
   final TurnStatus status;
   final String? outcome;
   final String? admissionId;
@@ -122,6 +130,12 @@ final class MessageCompleteEvent extends HermesEvent {
   final int? userRowId;
   final int? assistantRowId;
   final String? submissionId;
+
+  /// On the wire the text ends with the footer, for clients that do not know it.
+  static String _withoutFooter(String text, String? footer) =>
+      footer != null && text.endsWith(footer)
+      ? text.substring(0, text.length - footer.length).trimRight()
+      : text;
 
   /// Older servers say it in `status`, the canonical protocol in `outcome`.
   static TurnStatus _status(JsonMap json) => switch (json.str('status')) {

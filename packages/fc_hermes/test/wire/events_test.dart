@@ -114,6 +114,23 @@ void main() {
       expect(other.wasReused, isNull);
     });
 
+    test('has the footer beside the answer and not in it', () {
+      const footer = 'opus · 5% · ~/work';
+      MessageCompleteEvent end(JsonMap payload) =>
+          decode('message.complete', payload) as MessageCompleteEvent;
+      final told = end({
+        'text': 'Done.\n\n$footer',
+        'content': 'Done.\n\n$footer',
+        'runtime_footer': footer,
+      });
+      expect(told.text, 'Done.');
+      expect(told.runtimeFooter, footer);
+      // An older server says only the text, and that is what its row has too.
+      final old = end({'text': 'Done.\n\n$footer', 'runtime_footer': null});
+      expect(old.text, 'Done.\n\n$footer');
+      expect(old.runtimeFooter, isNull);
+    });
+
     test('is a failure if only an error tells', () {
       expect(status({'error': 'no credit'}), TurnStatus.error);
       expect(status({}), TurnStatus.complete);

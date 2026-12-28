@@ -46,6 +46,7 @@ final class StepText {
     this.at,
     this.rowId,
     this.model,
+    this.footer,
     this.end = ReplyEnd.complete,
     this.isInterim = false,
   });
@@ -56,6 +57,9 @@ final class StepText {
   final DateTime? at;
   final int? rowId;
   final String? model;
+
+  /// See [AgentReply.footer].
+  final String? footer;
   final ReplyEnd end;
 
   /// The machine said that the turn goes on after it.
@@ -68,6 +72,7 @@ final class StepText {
     List<ChatFile>? files,
     int? rowId,
     String? model,
+    String? footer,
     ReplyEnd? end,
     bool? isInterim,
   }) => StepText(
@@ -77,6 +82,7 @@ final class StepText {
     at: at,
     rowId: rowId ?? this.rowId,
     model: model ?? this.model,
+    footer: footer ?? this.footer,
     end: end ?? this.end,
     isInterim: isInterim ?? this.isInterim,
   );
