@@ -5,7 +5,9 @@ import 'package:flutter/widgets.dart';
 
 import '../foundation/metrics.dart';
 import '../foundation/theme.dart';
+import 'held_insets.dart';
 import 'layout.dart';
+import 'native/native_chrome.dart';
 import 'pane_material.dart';
 import 'route.dart';
 import 'shell_scope.dart';
@@ -88,6 +90,10 @@ class _FcPanesState extends State<FcPanes> {
 
   int get _shown => widget.details.length - _left;
 
+  /// The pages inside keep their insets below a sheet, so the panes have to as well.
+  final _insets = HeldInsets();
+  Listenable? _settled;
+
   @override
   void initState() {
     super.initState();
@@ -110,6 +116,28 @@ class _FcPanesState extends State<FcPanes> {
     }
     _keys.length = now.length;
     if (changed) _left = 0;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final settled = context.fc.language == DesignLanguage.glass
+        ? NativeChromeScope.maybeOf(context)?.settled
+        : null;
+    if (settled == _settled) return;
+    _settled?.removeListener(_onSettled);
+    _settled = settled?..addListener(_onSettled);
+    _insets.forget();
+  }
+
+  @override
+  void dispose() {
+    _settled?.removeListener(_onSettled);
+    super.dispose();
+  }
+
+  void _onSettled() {
+    if (_insets.settled()) setState(() {});
   }
 
   void _onRemoved(Page<Object?> page) {
@@ -193,7 +221,12 @@ class _FcPanesState extends State<FcPanes> {
 
   Widget _buildSplit(FcLayout layout) => LayoutBuilder(
     builder: (context, constraints) {
-      final media = MediaQuery.of(context);
+      final media = _settled == null
+          ? MediaQuery.of(context)
+          : _insets.of(
+              MediaQuery.of(context),
+              active: FcActiveScope.of(context),
+            );
       final padding = media.padding;
       final ltr = Directionality.of(context) == TextDirection.ltr;
       final startInset = ltr ? padding.left : padding.right;

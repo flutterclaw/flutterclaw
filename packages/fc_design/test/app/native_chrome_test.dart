@@ -219,6 +219,29 @@ void main() {
     expect(calls.shell['selected'], 'a');
   });
 
+  testWidgets('a list next to the sidebar stays as it is below a sheet', (
+    tester,
+  ) async {
+    await tester.pumpFcApp(
+      home: const SampleApp(chat: 0),
+      look: glass.inWindow(const Size(1210, 834)),
+    );
+    final list = find.byType(FcPage).first;
+    Rect title() => tester.getRect(
+      find.descendant(of: list, matching: find.text('Chats')).first,
+    );
+    final before = (tester.getRect(list), title());
+    showFcSheet<void>(
+      tester.element(list),
+      builder: (_) => const Text('A sheet'),
+    ).ignore();
+    await tester.pumpAndSettle();
+    expect((tester.getRect(list), title()), before);
+    Navigator.of(tester.element(find.text('A sheet'))).pop();
+    await tester.pumpAndSettle();
+    expect((tester.getRect(list), title()), before);
+  });
+
   testWidgets('the user closes the sidebar', (tester) async {
     final calls = await tester.pumpGlass(
       const SampleApp(chat: 0),

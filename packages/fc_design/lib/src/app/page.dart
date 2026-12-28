@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Material, MaterialType;
@@ -16,6 +14,7 @@ import 'bar_item.dart';
 import 'bar_material.dart';
 import 'edge_frame.dart';
 import 'fab.dart';
+import 'held_insets.dart';
 import 'layout.dart';
 import 'native/bar_payload.dart';
 import 'native/chrome_spec.dart';
@@ -157,13 +156,7 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
   ChromePageClaim? _claim;
   String? _art;
 
-  /// What the bars of the system covered while the page was in front, and the
-  /// size of the window then. Below another page it keeps that room, or it would
-  /// jump while the other one moves over it and away again.
-  ({EdgeInsets insets, Size window})? _held;
-
-  /// In front again, but the bars are still those of the other page.
-  bool _returning = false;
+  final _insets = HeldInsets();
 
   ScrollController get _scroll =>
       widget.controller ?? (_ownScroll ??= ScrollController());
@@ -190,7 +183,7 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
       _claim?.release();
       _chrome?.settled.removeListener(_onSettled);
       _chrome = chrome?..settled.addListener(_onSettled);
-      _held = null;
+      _insets.forget();
       _art = null;
       _claim = chrome?.claimPage()
         ?..onItem = _onNativeItem
@@ -217,24 +210,7 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
   }
 
   void _onSettled() {
-    if (_returning) setState(() => _returning = false);
-  }
-
-  /// The insets of the window, or on a page that is not in front the ones it had.
-  MediaQueryData _hold(MediaQueryData media, {required bool wasActive}) {
-    if (_active && !wasActive) _returning = _held != null;
-    final held = _held;
-    if ((!_active || _returning) && held?.window == media.size) {
-      final insets = held!.insets;
-      return media.copyWith(
-        viewPadding: insets,
-        padding: insets.copyWith(
-          bottom: math.max(0, insets.bottom - media.viewInsets.bottom),
-        ),
-      );
-    }
-    if (_active) _held = (insets: media.viewPadding, window: media.size);
-    return media;
+    if (_insets.settled()) setState(() {});
   }
 
   void _onReselected() {
@@ -385,7 +361,6 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
     final fc = context.fc;
     final layout = FcLayout.of(context);
     final pane = FcPaneScope.maybeOf(context);
-    final wasActive = _active;
     _active = FcActiveScope.of(context);
     // A page can be popped from above it: then it has a way back to show.
     ModalRoute.canPopOf(context);
@@ -476,7 +451,7 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
     }
     if (native) {
       return MediaQuery(
-        data: _hold(MediaQuery.of(context), wasActive: wasActive),
+        data: _insets.of(MediaQuery.of(context), active: _active),
         child: result,
       );
     }
