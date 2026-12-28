@@ -12,7 +12,7 @@
   "troubleWrongPort": "Hermes o OpenClaw è su questa macchina, ma su un’altra porta.",
   "troubleNotAllowed": "La macchina non accetta connessioni da questo telefono. Si può cambiare nelle sue impostazioni.",
   "troubleSignInNeeded": "Accedi per continuare.",
-  "troubleSignedOut": "L’accesso è chiuso.",
+  "troubleSignedOut": "Non hai effettuato l’accesso.",
   "troubleWaitingForApproval": "Accetta questo telefono sulla macchina.",
   "troubleThisPhone": "Questo indirizzo porta a questo telefono. I suoi agenti sono già nell’app.",
   "troubleOtherMachine": "Lì risponde un’altra macchina. Non è stato cambiato nulla.",

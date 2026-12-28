@@ -1055,7 +1055,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trova i computer vicini che eseguono i tuoi agenti e si collega."
+            "value" : "Trova i computer vicini su cui vivono i tuoi agenti e stabilisce il collegamento."
           }
         },
         "ja" : {
@@ -1680,7 +1680,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permette al tuo agente di guardare le tue ultime foto quando ne chiedi."
+            "value" : "Permette al tuo agente di guardare le tue ultime foto quando glielo chiedi."
           }
         },
         "ja" : {

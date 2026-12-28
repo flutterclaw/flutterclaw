@@ -15,7 +15,7 @@
   "askExpired": "Non fatto. Nessuno ha risposto in tempo.",
   "askWithdrawn": "Non serve più",
   "askTooLate": "Ha già avuto risposta o non serve più.",
-  "askOffline": "Manca il collegamento con {machine}. Potrai rispondere quando tornerà.",
+  "askOffline": "Manca il collegamento con {machine}. Potrai rispondere quando tornerà disponibile.",
   "askForChat": "Consenti in questa chat",
   "askAlways": "Consenti sempre",
   "askCoversAlways": "D’ora in poi è consentito: {what}. Puoi revocare il permesso nella pagina dell’agente, in “Quando chiede il permesso”.",

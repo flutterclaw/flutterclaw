@@ -2667,7 +2667,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri FlutterClaw una volta per riempire questo widget."
+            "value" : "Apri FlutterClaw una volta per attivare questo widget."
           }
         },
         "ja" : {
@@ -3500,7 +3500,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sospendi"
+            "value" : "Pausa"
           }
         },
         "ja" : {

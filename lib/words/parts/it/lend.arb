@@ -22,7 +22,7 @@
   "lendDoCancelAlarm": "Annullare una sveglia",
   "lendDoReadNotifications": "Notifiche di altre app",
   "lendDoOpenNotification": "Aprire una notifica",
-  "lendDoDismissNotification": "Ignorare una notifica",
+  "lendDoDismissNotification": "Rimuovere una notifica",
   "lendDoAnswerNotification": "Risposta a una notifica",
   "lendDoShowNotice": "Una notifica su questo telefono",
   "lendDoReadStatus": "Batteria, rete e spazio",
@@ -37,12 +37,12 @@
   "lendAgentOn": "{agent} su {machine}",
   "lendSomebodyOn": "Un agente su {machine}",
   "lendGoesTo": "La risposta va a {machine} e al fornitore di IA che usa.",
-  "lendPrintsTo": "Ciò che viene stampato va a {machine} e al fornitore di IA che usa.",
+  "lendPrintsTo": "L’output del comando va a {machine} e al fornitore di IA che usa.",
   "lendStaysHere": "Questo modifica qualcosa su questo telefono. {machine} viene a sapere se ha funzionato.",
   "lendBlocked": "Il telefono non consente a FlutterClaw di farlo. Puoi cambiarlo nelle impostazioni del telefono.",
   "lendCoversChat": "{half, select, change{Per 8 ore, {agent} può modificare senza chiedere, solo in questa chat: {what}.} other{Per 8 ore, {agent} può usare senza chiedere, solo in questa chat: {what}.}}",
   "lendCoversAlways": "{half, select, change{D’ora in poi, {agent} può modificare senza chiedere: {what}. Puoi revocarlo in “Cosa possono usare gli agenti”.} other{D’ora in poi, {agent} può usare senza chiedere: {what}. Puoi revocarlo in “Cosa possono usare gli agenti”.}}",
   "lendNever": "Non consentire mai",
-  "lendCoversNever": "{agent} non può più usarlo e non lo chiederà: {what}. Puoi cambiarlo in “Cosa possono usare gli agenti”.",
+  "lendCoversNever": "{agent} non può più usarlo e non lo chiederà più: {what}. Puoi cambiarlo in “Cosa possono usare gli agenti”.",
   "lendSettings": "Apri impostazioni"
 }

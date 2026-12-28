@@ -14,7 +14,7 @@
   "talkHeadphones": "Cuffie scollegate",
   "talkUnreachable": "{machine} non risponde",
   "talkPhoneStarting": "I tuoi agenti si stanno avviando",
-  "talkUnreachableHint": "Il messaggio verrà inviato quando tornerà.\nTocca per dire altro.",
+  "talkUnreachableHint": "Il messaggio verrà inviato quando tornerà disponibile.\nTocca per dire altro.",
   "talkNotSent": "Il messaggio non è stato inviato",
   "talkNotSentHint": "Tocca per riprovare",
   "talkNoAnswer": "Nessuna risposta",
