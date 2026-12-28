@@ -50,6 +50,8 @@ final class ResponseRoutes {
       ..delete('/v1/responses/{id}', _delete);
   }
 
+  Future<void> close() => _store.close();
+
   static ApiError _missing(String id) =>
       ApiError(404, 'Response not found: $id');
 

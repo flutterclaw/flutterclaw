@@ -70,14 +70,14 @@ final class ApiServerModule implements GatewayModule {
       idempotency: idempotency,
       streams: _streams,
     ).register(_routes);
-    ResponseRoutes(
+    _responses = ResponseRoutes(
       _context,
       desk: _desk,
       access: access,
       conversations: conversations,
       idempotency: idempotency,
       streams: _streams,
-    ).register(_routes);
+    )..register(_routes);
   }
 
   final GatewayContext _context;
@@ -86,6 +86,7 @@ final class ApiServerModule implements GatewayModule {
   final ApiRoutes _routes = ApiRoutes();
   late final McpEndpoint _mcp;
   late final SessionAccess _access;
+  late final ResponseRoutes _responses;
 
   /// Every route as `METHOD /pattern`.
   List<String> get routes => _routes.patterns;
@@ -151,5 +152,6 @@ final class ApiServerModule implements GatewayModule {
     _desk.close();
     _streams.closeAll();
     await _access.close();
+    await _responses.close();
   }
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:fc_core/fc_core.dart';
@@ -25,8 +26,19 @@ final class StoredResponse {
 
 /// The latest responses of each client, on disk, and the named conversations
 /// that point at them.
+///
+/// They hold what was said, so they go with the session they belong to, whoever
+/// deletes it.
 final class ResponseStore {
-  ResponseStore(this._runtime, this._clock, {this.maxEntries = 100});
+  ResponseStore(this._runtime, this._clock, {this.maxEntries = 100}) {
+    // Sessions may have been deleted while the server was off.
+    _removeWhere((session) => _runtime.sessions.find(session) == null);
+    _events = _runtime.events.listen((event) {
+      if (event is! SessionMutated) return;
+      final gone = event.receipt.deletedIds;
+      if (gone.isNotEmpty) _removeWhere(gone.contains);
+    });
+  }
 
   static const String _prefix = 'api.resp.';
   static const String _conversationPrefix = 'api.conv.';
@@ -34,12 +46,15 @@ final class ResponseStore {
   final ClawRuntime _runtime;
   final Clock _clock;
   final int maxEntries;
+  late final StreamSubscription<RuntimeEvent> _events;
 
   KeyValueStore get _storage => _runtime.storage;
 
   String _name(Principal by, String id) => '$_prefix${by.id}\n$id';
 
   void put(Principal by, String id, StoredResponse response) {
+    // Deleted while the agent was still answering.
+    if (_runtime.sessions.find(response.sessionId) == null) return;
     _storage.write(
       _name(by, id),
       jsonEncode({
@@ -76,7 +91,7 @@ final class ResponseStore {
   bool delete(Principal by, String id) {
     final name = _name(by, id);
     if (_storage.read(name) == null) return false;
-    _storage.write(name, null);
+    _remove([name]);
     return true;
   }
 
@@ -84,8 +99,10 @@ final class ResponseStore {
   String? latestOf(Principal by, String name) =>
       _storage.read('$_conversationPrefix${by.id}\n$name');
 
-  void setLatest(Principal by, String name, String id) =>
-      _storage.write('$_conversationPrefix${by.id}\n$name', id);
+  void setLatest(Principal by, String name, String id) {
+    if (_storage.read(_name(by, id)) == null) return;
+    _storage.write('$_conversationPrefix${by.id}\n$name', id);
+  }
 
   void _prune() {
     final all = _storage.readAll(_prefix);
@@ -94,8 +111,29 @@ final class ResponseStore {
       for (final MapEntry(:key, :value) in all.entries)
         (key, tryDecodeJsonObject(value)?.integer('t') ?? 0),
     ]..sort((a, b) => a.$2.compareTo(b.$2));
-    for (final (key, _) in byAge.take(all.length - maxEntries)) {
-      _storage.write(key, null);
+    _remove([for (final (key, _) in byAge.take(all.length - maxEntries)) key]);
+  }
+
+  void _removeWhere(bool Function(String sessionId) isGone) => _remove([
+    for (final MapEntry(:key, :value) in _storage.readAll(_prefix).entries)
+      if (tryDecodeJsonObject(value)?.str('s') case final session
+          when session == null || isGone(session))
+        key,
+  ]);
+
+  /// A conversation without its latest response begins anew: it could never be
+  /// continued.
+  void _remove(List<String> names) {
+    if (names.isEmpty) return;
+    final ids = {for (final name in names) name.split('\n').last};
+    final conversations = _storage.readAll(_conversationPrefix);
+    for (final MapEntry(:key, value: id) in conversations.entries) {
+      if (ids.contains(id)) _storage.write(key, null);
+    }
+    for (final name in names) {
+      _storage.write(name, null);
     }
   }
+
+  Future<void> close() => _events.cancel();
 }

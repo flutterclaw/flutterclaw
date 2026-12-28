@@ -172,9 +172,10 @@ final class Api {
   }
 
   /// Stops and starts the server over the same runtime and clients.
-  Future<void> restart() async {
+  Future<void> restart({Future<void> Function()? meanwhile}) async {
     await module.close();
     await listener.close();
+    await meanwhile?.call();
     await _serve();
   }
 

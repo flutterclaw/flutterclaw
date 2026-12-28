@@ -1,4 +1,5 @@
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart';
 import 'package:test/test.dart';
 
 import 'api_harness.dart';
@@ -81,6 +82,34 @@ void main() {
       (await api.send('DELETE', '/v1/responses/${first.str('id')}')).status,
       404,
     );
+  });
+
+  test('nothing of a chat that was deleted is kept', () async {
+    api.phone.model
+      ..says('first')
+      ..says('second');
+    final runtime = api.phone.runtime;
+    Future<void> delete(Reply reply) => runtime.sessions.mutate(
+      SessionMutation(
+        requestId: 'delete',
+        sessionId: reply.headers['x-hermes-session-id']!,
+        change: const DeleteSession(),
+      ),
+      by: Principal.owner,
+    );
+
+    final first = await respond({'input': 'my secret', 'conversation': 'a'});
+    await delete(first);
+    expect(runtime.storage.readAll('api.resp.'), isEmpty);
+    expect(runtime.storage.readAll('api.conv.'), isEmpty);
+    final id = first.json.str('id');
+    expect((await api.get('/v1/responses/$id')).status, 404);
+
+    // While the server is off, nobody tells it.
+    final second = await respond({'input': 'my secret', 'conversation': 'a'});
+    expect(second.status, 200, reason: second.text);
+    await api.restart(meanwhile: () => delete(second));
+    expect(runtime.storage.readAll('api.resp.'), isEmpty);
   });
 
   test('going back to an older response branches', () async {
