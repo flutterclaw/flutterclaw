@@ -345,11 +345,12 @@ class _FcPanesState extends State<FcPanes> {
   );
 }
 
-/// Forgets what a screen reader was told about a page once another one covers it.
+/// Forgets what a screen reader was told about a page once another one covers it,
+/// and when it moves to another place in the tree.
 ///
-/// Flutter 3.50 leaves a covered page connected to the nodes around it. When the
-/// page then moves to another place in the tree, those nodes are gone and the
-/// next update of the semantics fails.
+/// Flutter 3.50 leaves a page connected to the nodes around it while another one or
+/// a menu covers it. When the page then moves, those nodes are gone and the next
+/// update of the semantics fails.
 class _SemanticsReset extends SingleChildRenderObjectWidget {
   const _SemanticsReset({required this.covered, super.key, super.child});
 
@@ -374,6 +375,12 @@ class _RenderSemanticsReset extends RenderProxyBox {
     if (value == _covered) return;
     _covered = value;
     if (value) clearSemantics();
+  }
+
+  @override
+  void detach() {
+    clearSemantics();
+    super.detach();
   }
 }
 

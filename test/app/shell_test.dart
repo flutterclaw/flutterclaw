@@ -89,6 +89,39 @@ void main() {
     expect(tester.getSize(find.byType(FcPanes).first).height, 800);
   });
 
+  testWidgets('a screen reader goes on when the window changes behind a menu', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final app = TestApp(isAndroid: false)..fillWithSamples();
+    await app.pump(tester, look: AppLooks.cupertino);
+    Future<void> resize(Size size) async {
+      tester.view.physicalSize = size * tester.view.devicePixelRatio;
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: '$size');
+    }
+
+    await resize(const Size(1280, 800));
+    app.navigator.go(Destination.chats, [
+      ChatSpot(app.machine.allChats.first.ref),
+    ]);
+    await tester.pumpAndSettle();
+    unawaited(
+      showFcActions(
+        tester.element(find.byType(FcPage).last),
+        actions: [FcAction(label: 'Rename', onSelected: () {})],
+      ),
+    );
+    await tester.pumpAndSettle();
+    // The list and the chat no longer stand side by side, and then again.
+    await resize(const Size(700, 900));
+    await resize(const Size(1280, 800));
+    await tester.tap(find.text('Rename'));
+    await tester.pumpAndSettle();
+    expect(find.semantics.byLabel('Settings'), findsAny);
+    semantics.dispose();
+  });
+
   for (final look in [AppLooks.glass, AppLooks.material]) {
     testWidgets('back twice before the next picture closes two pages on '
         '${look.name}', (tester) async {
