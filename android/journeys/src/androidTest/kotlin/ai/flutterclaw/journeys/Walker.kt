@@ -71,6 +71,10 @@ class Walker(private val companion: String?) {
     fun take(step: Step) {
         val argument = step.argument.replace("\$answer", answer)
         remark = null
+        // After these the same screen no longer means that nothing has come of the last touch.
+        if (step.verb in setOf("open", "kill", "leave", "return", "back", "link", "turn", "drag")) {
+            touch = null
+        }
         when (step.verb) {
             "open" -> {
                 // An app that ends in front of the user again and again looks like one that crashes.
@@ -99,6 +103,7 @@ class Walker(private val companion: String?) {
             "kill" -> shell("run-as $APP kill -9 ${shell("pidof $APP").trim()}")
             "link" -> shell("am start -a android.intent.action.VIEW -d $argument")
             "allow" -> tap(argument)
+            "allow-if-asked" -> if (look(argument) != null) tap(argument)
             "shell" -> answer = shell(argument).trim()
             "ask" -> answer = ask(argument)
             "shot" -> shoot(argument)

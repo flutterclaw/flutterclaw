@@ -150,7 +150,7 @@ final class _Phone {
         _answer = await _ask(argument);
       case 'shell':
         await _command(argument);
-      case 'shot' || 'drag' || 'allow':
+      case 'shot' || 'drag' || 'allow' || 'allow-if-asked':
         break;
       default:
         fail('Unknown step');
@@ -223,7 +223,9 @@ final class _Phone {
         ],
       ].nonNulls.join('\n');
     }
-    return app.native.lock.isAsking ? app.native.lock.asked.last : null;
+    // The box of Face ID says nothing of ours, and the page shows around it.
+    final lock = app.native.lock;
+    return app.isAndroid && lock.isAsking ? lock.asked.last : null;
   }
 
   void _move({required bool isForeground}) {

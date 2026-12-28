@@ -38,6 +38,10 @@ final class Walker {
   func take(_ step: JourneyStep) throws {
     let argument = step.argument.replacingOccurrences(of: "$answer", with: answer)
     remark = nil
+    // After these the same screen no longer means that nothing has come of the last touch.
+    if ["open", "kill", "leave", "return", "back", "link", "turn", "drag"].contains(step.verb) {
+      touch = nil
+    }
     switch step.verb {
     case "open":
       // An app that ends in front of the user again and again looks like one that crashes.
@@ -69,6 +73,9 @@ final class Walker {
       guard let link = URL(string: argument) else { throw Lost(description: "This is no link") }
       XCUIDevice.shared.system.open(link)
     case "allow": try answerSystem(argument)
+    case "allow-if-asked":
+      let button = system.alerts.buttons[argument].firstMatch
+      if button.waitForExistence(timeout: 5) { button.tap() } else { remark = "iOS did not ask" }
     case "ask": answer = try ask(argument)
     case "shot": try shoot(argument)
     default: throw Lost(description: "Nobody knows how to do this")

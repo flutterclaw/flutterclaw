@@ -43,6 +43,7 @@ beginning, or a part of it.
 | `leave`, `return`, `kill` | Goes to the home screen, comes back, ends the process |
 | `link <address>` | Opens a link from outside |
 | `allow <button>` | Answers a question of the system |
+| `allow-if-asked <button>` | The same for a question that not every version of the system asks |
 | `shot <name>` | Takes a picture when the screen has come to rest, and writes down what a screen reader finds |
 | `read <name>` | Remembers what is said there, as `$answer` |
 | `ask <path>` | Asks the companion, and remembers the answer as `$answer` |

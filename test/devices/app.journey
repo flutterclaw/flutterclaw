@@ -206,7 +206,8 @@ see Filter
 tap Settings
 tap Privacy
 tap Ask for
-ios: allow OK
+# Not every version of iOS asks whether the app may use Face ID.
+ios: allow-if-asked OK
 ios: ask face/match
 android: see Turns on the lock
 android: shot lock-asks
@@ -216,6 +217,7 @@ see Ask again
 shot lock-on
 kill
 open
+ios: see Unlock
 ios: ask face/match
 android: see Shows your chats
 android: shell input text 1234
