@@ -179,7 +179,7 @@ void main() {
 
     testWidgets('allows with the usual powers', (tester) async {
       await showPairing(tester, pairingSample());
-      expect(find.text('pair\u2060-\u20607f3a'), findsOne);
+      expect(find.text('pair-\u200D7f3a'), findsOne);
       await tapIt(tester, 'Allow');
       expect(app().thisPhone.calls, ['pairing pair-7f3a true true false']);
       expect(find.text('“OpenClaw for iPad” has access now'), findsOne);
@@ -193,7 +193,7 @@ void main() {
         tester,
         pairingSample(id: '3f2b9c1e-7d40-4a51-9c33-0b1d2e3f4a5b'),
       );
-      expect(find.text('3f2b9c1e\u2060-\u20607d40'), findsOne);
+      expect(find.text('3f2b9c1e-\u200D7d40'), findsOne);
       expect(find.textContaining('4a51'), findsNothing);
     });
 

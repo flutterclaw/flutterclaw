@@ -64,6 +64,7 @@ class WholeWords extends StatelessWidget {
     this.textDirection,
     this.textWidthBasis,
     this.textScaler,
+    this.strutStyle,
     this.semanticsLabel,
     super.key,
   }) : _ordered = text;
@@ -79,6 +80,7 @@ class WholeWords extends StatelessWidget {
     super.key,
   }) : textWidthBasis = null,
        textScaler = null,
+       strutStyle = null,
        semanticsLabel = null;
 
   final String text;
@@ -94,6 +96,9 @@ class WholeWords extends StatelessWidget {
 
   /// In place of the one for the whole app.
   final TextScaler? textScaler;
+
+  /// Puts its lines where text in another style next to it has them.
+  final StrutStyle? strutStyle;
 
   /// What a screen reader says in place of [text].
   final String? semanticsLabel;
@@ -128,6 +133,7 @@ class WholeWords extends StatelessWidget {
       textDirection: textDirection,
       textWidthBasis: textWidthBasis,
       textScaler: textScaler,
+      strutStyle: strutStyle,
     );
   }
 
@@ -140,6 +146,7 @@ class WholeWords extends StatelessWidget {
     textDirection: textDirection,
     textWidthBasis: textWidthBasis,
     textScaler: textScaler,
+    strutStyle: strutStyle,
     semanticsLabel: semanticsLabel,
   );
 }

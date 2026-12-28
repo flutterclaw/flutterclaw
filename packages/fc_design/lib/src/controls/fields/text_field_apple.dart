@@ -171,12 +171,11 @@ class _Field extends StatelessWidget {
                   child: LayoutBuilder(
                     builder: (context, room) {
                       final usual = style.merge(hintStyle);
-                      return Text(
+                      return WholeWords(
                         hint!,
                         maxLines: isBar ? 1 : hintLines,
                         textDirection: hintDirection,
                         textAlign: startEdge(around),
-                        overflow: TextOverflow.ellipsis,
                         style: styleToFit(
                           context,
                           isBar ? hint! : longestWordOf(hint!),
