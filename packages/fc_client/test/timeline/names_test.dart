@@ -211,6 +211,50 @@ void main() {
     expect(ids.toSet(), hasLength(ids.length));
   });
 
+  for (final isWatched in [true, false]) {
+    test('a turn that goes on after another one, whose first part comes '
+        'later, and what is here was ${isWatched ? 'watched' : 'loaded'}', () {
+      final server = Server(isPhone: true)
+        ..turnId = 'turn-1'
+        ..userRow('Do it', id: 'one')
+        ..agentRow('I look', calls: ['a'])
+        ..resultRow('a')
+        ..turnId = 'turn-2'
+        ..userRow('Something else', id: 'two')
+        ..agentRow('Sure.')
+        ..turnId = 'turn-1'
+        ..generation = 3
+        ..hiddenRow('Go on.');
+      if (isWatched) {
+        server
+          ..load(from: 106)
+          ..start()
+          ..step(2)
+          ..say('I try again')
+          ..call('b');
+      }
+      server
+        ..agentRow('I try again', calls: ['b'])
+        ..resultRow('b')
+        ..agentRow('Done');
+      if (isWatched) {
+        server
+          ..done('b')
+          ..end('Done');
+      } else {
+        server.load(from: 106);
+      }
+      final ids = idsOf(server.book.items);
+      expect(ids, isNotEmpty);
+      for (final from in [103, 102, 101]) {
+        server.load(from: from);
+        final all = idsOf(server.book.items);
+        expect(all, containsAllInOrder(ids), reason: 'from $from');
+        expect(all.toSet(), hasLength(all.length), reason: 'from $from');
+      }
+    });
+  }
+
   test('a turn of nobody that is told again behind a part of it', () {
     final server = Server(isPhone: true)
       ..turnId = 'turn-1'

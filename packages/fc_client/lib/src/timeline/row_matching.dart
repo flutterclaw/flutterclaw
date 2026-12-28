@@ -137,8 +137,11 @@ final class RowMatching {
     required List<Stretch> shown,
   }) {
     final turn = stretch.turnId;
-    if (turn == null ||
-        groups.any((group) => _keyOf(group.rows.first) == stretch.key)) {
+    // The name of the turn alone does not tell which part of it this is.
+    bool isNamed(HermesMessage first) =>
+        _keyOf(first) == stretch.key &&
+        (!first.part.isOfNobody || _keys.stretchOf(first.rowId) != null);
+    if (turn == null || groups.any((group) => isNamed(group.rows.first))) {
       return;
     }
     final starts = [
