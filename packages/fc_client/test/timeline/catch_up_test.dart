@@ -432,6 +432,27 @@ void main() {
     });
   });
 
+  test('new words of a turn that nobody typed can begin like older ones', () {
+    final server = Server(isPhone: true)
+      ..isConnected = false
+      ..hiddenRow('It is time')
+      ..start()
+      ..step(1)
+      ..say('I look', segment: 0)
+      ..agentRow('I look', calls: ['a'])
+      ..call('a');
+    // The machine does not know the start of it any more.
+    final seen = server.events.length;
+    server
+      ..done('a')
+      ..resultRow('a')
+      ..step(2)
+      ..say('I', segment: 1)
+      ..reconnect(seen: seen)
+      ..say(' see', segment: 1);
+    expect(_seen(server), ['work: "I look", a done', 'reply: I see']);
+  });
+
   test('a turn that nobody typed is not written into one that went on', () {
     final server = Server(isPhone: true)
       ..turnId = 'turn-1'

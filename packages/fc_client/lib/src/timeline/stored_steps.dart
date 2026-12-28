@@ -109,7 +109,9 @@ final class StoredSteps {
         );
   }
 
-  /// Whether [row] has the [thought], the [text] and the calls of [step].
+  /// Whether [row] has the [thought], the [text] and the calls of [step]. All of
+  /// it was told before it was stored, but the start can be missing here. What is
+  /// written now can begin like something older.
   static bool _tells(
     HermesMessage row,
     List<HermesFrame> step,
@@ -117,8 +119,8 @@ final class StoredSteps {
     String text,
   ) =>
       row.part == RowRole.agent &&
-      row.storedText.contains(text) &&
-      (thought.isEmpty || (row.storedReasoning?.contains(thought) ?? false)) &&
+      row.storedText.trim().endsWith(text) &&
+      (row.storedReasoning ?? '').trim().endsWith(thought) &&
       step.every(
         (frame) => frame.event is! ToolStartEvent || _calls(row, frame.event),
       );
