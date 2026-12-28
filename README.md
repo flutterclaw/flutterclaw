@@ -80,9 +80,10 @@ In a Wi-Fi network this connection is not encrypted. Use it where you trust ever
 | Linux (Alpine in PRoot) | no | yes |
 | Operating the screen | no | yes |
 | Reading the notifications of other apps | no | yes |
+| Looking at your newest photos | no | yes |
 
 Google Play does not allow these abilities for an app like this one. The full edition is on the
-[releases page](https://github.com/flutterclaw/flutterclaw/releases). iOS has neither.
+[releases page](https://github.com/flutterclaw/flutterclaw/releases). On iOS agents can look at photos, and do none of the rest.
 
 ## Coming from version 1
 
