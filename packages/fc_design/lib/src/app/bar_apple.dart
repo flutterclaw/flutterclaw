@@ -9,6 +9,7 @@ import '../foundation/metrics.dart';
 import '../foundation/motion.dart';
 import '../foundation/theme.dart';
 import 'bar_item.dart';
+import 'bar_title_text.dart';
 import 'page.dart';
 import 'strings.dart';
 
@@ -118,15 +119,23 @@ class AppleBarTitle extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Flexible(
-                    child: NaturalText.label(
-                      page.title,
-                      maxLines: 1,
-                      style: page.subtitle == null
-                          ? fc.type.headline
-                          : fc.type.callout.copyWith(
+                    child: page.subtitle == null
+                        ? BarTitleText(
+                            page.title,
+                            style: fc.type.headline,
+                            lower: fc.type.footnote.copyWith(
+                              fontWeight: FontWeight.w600,
+                              height: 1.2,
+                            ),
+                            textAlign: TextAlign.center,
+                          )
+                        : NaturalText.label(
+                            page.title,
+                            maxLines: 1,
+                            style: fc.type.callout.copyWith(
                               fontWeight: FontWeight.w600,
                             ),
-                    ),
+                          ),
                   ),
                   if (opens)
                     Padding(

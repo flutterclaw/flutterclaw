@@ -7,10 +7,13 @@ import '../controls/overlays/menu.dart';
 import '../foundation/direction.dart';
 import '../foundation/icons.dart';
 import '../foundation/metrics.dart';
+import '../foundation/text_width.dart';
 import '../foundation/theme.dart';
 import 'bar_apple.dart' show TitleTap;
 import 'bar_item.dart';
 import 'bar_material_title.dart';
+import 'bar_title_text.dart';
+import 'layout.dart';
 import 'page.dart';
 import 'pane_material.dart';
 import 'strings.dart';
@@ -128,13 +131,23 @@ class _SmallTitle extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        NaturalText.label(
-                          page.title,
-                          maxLines: 1,
-                          style: page.titleLeading == null
-                              ? Theme.of(context).textTheme.titleLarge
-                              : type.headline.copyWith(color: colors.text),
-                        ),
+                        if (page.titleLeading == null && page.subtitle == null)
+                          BarTitleText(
+                            page.title,
+                            style: Theme.of(context).textTheme.titleLarge!,
+                            lower: type.headline.copyWith(
+                              color: colors.text,
+                              height: 1.2,
+                            ),
+                          )
+                        else
+                          NaturalText.label(
+                            page.title,
+                            maxLines: 1,
+                            style: page.titleLeading == null
+                                ? Theme.of(context).textTheme.titleLarge
+                                : type.headline.copyWith(color: colors.text),
+                          ),
                         if (page.subtitle case final subtitle?)
                           NaturalText.label(
                             subtitle,
@@ -189,14 +202,17 @@ class FlexibleBar extends StatelessWidget {
     final base = page.subtitle == null ? 120.0 : 144.0;
     // The heights of Material assume text of normal size.
     final grow = (base - barHeight) * (scaler.scale(16) / 16 - 1);
+    final lines = inRow == null ? _linesOf(context, scaler) : 1;
+    final title = context.type.largeTitle;
+    final more = (lines - 1) * scaler.scale(title.fontSize!) * title.height!;
     return SliverPersistentHeader(
       pinned: true,
       delegate: _FlexibleDelegate(
         parts: parts,
         top: top,
-        height: inRow?.height ?? base + math.max(0, grow),
+        height: inRow?.height ?? base + math.max(0, grow) + more,
         inRow: inRow,
-        large: _LargeTitle(parts, scaler: scaler),
+        large: _LargeTitle(parts, scaler: scaler, lines: lines),
         row: _BarRow(parts),
         small: _SmallTitle(parts),
         scrolled: _scrolledColor(context, parts),
@@ -205,13 +221,40 @@ class FlexibleBar extends StatelessWidget {
       ),
     );
   }
+
+  /// Two for a title that is wider than the page.
+  int _linesOf(BuildContext context, TextScaler scaler) {
+    final page = parts.page;
+    final wide = widthOfText(
+      context,
+      page.title,
+      context.type.largeTitle,
+      textScaler: scaler,
+    );
+    // A pane beside others tells its own width; without panes the window does.
+    final isPane = FcPaneScope.maybeOf(context)?.split ?? false;
+    final room =
+        MediaQuery.sizeOf(context).width -
+        (isPane ? 0 : FcLayout.of(context).navigation.width) -
+        2 * parts.marginOf(context) -
+        // An orb and the space after it.
+        (page.titleLeading == null ? 0 : FcSpace.x12 + FcSpace.x3) -
+        (page.subtitle == null &&
+                (page.onTitleTap != null || page.titleMenu.isNotEmpty)
+            ? FcSpace.x8
+            : 0);
+    return wide > room ? 2 : 1;
+  }
 }
 
 class _LargeTitle extends StatelessWidget {
-  const _LargeTitle(this.parts, {required this.scaler});
+  const _LargeTitle(this.parts, {required this.scaler, required this.lines});
 
   final PageParts parts;
   final TextScaler scaler;
+
+  /// Of the title.
+  final int lines;
 
   @override
   Widget build(BuildContext context) {
@@ -249,7 +292,7 @@ class _LargeTitle extends StatelessWidget {
                           Flexible(
                             child: NaturalText.label(
                               page.title,
-                              maxLines: 1,
+                              maxLines: lines,
                               style: fc.type.largeTitle.copyWith(
                                 color: fc.colors.text,
                               ),

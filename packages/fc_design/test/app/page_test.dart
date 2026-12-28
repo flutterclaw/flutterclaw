@@ -3,7 +3,7 @@ import 'dart:ui' show Tristate;
 
 import 'package:fc_design/fc_design.dart';
 import 'package:fc_design/testing.dart';
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -41,6 +41,57 @@ void main() {
         );
         expect(tester.getSize(ground.first), look.size);
       });
+
+      for (final (scale, isLarge) in [
+        (1.0, false),
+        (2.0, false),
+        (2.0, true),
+      ]) {
+        final size = isLarge ? 'large' : 'small';
+        testWidgets('a $size title is not cut, text at $scale', (tester) async {
+          await tester.pumpFcApp(
+            home: FcPage(
+              title: 'What agents can use here',
+              largeTitle: isLarge,
+              items: [
+                FcBarItem(
+                  id: 'more',
+                  icon: FcIcon.more,
+                  label: 'More',
+                  onPressed: () {},
+                ),
+              ],
+              slivers: const [SliverToBoxAdapter()],
+            ),
+            look: FcLook(
+              look.language,
+              size: const Size(360, 740),
+              padding: phonePadding,
+              textScale: scale,
+            ),
+          );
+          expect(tester.takeException(), isNull);
+          expect(
+            tester
+                .findObstacles(target: look.theme.target)
+                .where(
+                  (one) =>
+                      one.startsWith('Cut') && isLarge ||
+                      one.startsWith('Torn'),
+                ),
+            isEmpty,
+          );
+          final shown = tester
+              .renderObjectList<RenderParagraph>(
+                find.descendant(
+                  of: find.textContaining('What agents'),
+                  matching: find.byType(RichText),
+                ),
+              )
+              .where((text) => !text.didExceedMaxLines);
+          expect(shown, isNotEmpty);
+        });
+      }
 
       testWidgets('pulling down refreshes, also for a screen reader', (
         tester,
