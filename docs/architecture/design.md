@@ -338,7 +338,8 @@ the screen never get *On* from a card.
 ## Accessibility
 
 - VoiceOver and TalkBack can do everything. A finished reply is announced once.
-- Text grows to the largest system size; rows stack instead of truncating.
+- Text grows to the largest system size; rows stack instead of truncating. Symbols that stand
+  alone grow with it as far as their target allows.
 - Contrast is at least 4.5:1 for text and 3:1 for controls, and higher with the system
   setting.
 - Right-to-left languages mirror; code, numbers and orbs do not.

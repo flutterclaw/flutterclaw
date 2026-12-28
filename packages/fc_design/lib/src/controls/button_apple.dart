@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../app/strings.dart';
@@ -58,6 +60,14 @@ class AppleButton extends StatelessWidget {
     // A wide one that is lower than its target looks like a line.
     FcButtonSize.regular => button.expand ? 44 : 34,
     FcButtonSize.large => 50,
+  };
+
+  /// Above and below the words. It only counts once they are larger than usual or
+  /// in two lines, where they would touch the edge.
+  static double _air(FcButton button) => switch (button.size) {
+    FcButtonSize.small => 4,
+    FcButtonSize.regular => button.expand ? 9 : 6,
+    FcButtonSize.large => 11,
   };
 
   @override
@@ -155,7 +165,7 @@ class AppleButton extends StatelessWidget {
                           (_, FcButtonSize.large) =>
                             roomy ? FcSpace.x5 : FcSpace.x3,
                         },
-                        vertical: 3,
+                        vertical: _air(button),
                       ),
                       child: Center(
                         widthFactor: 1,
@@ -199,16 +209,20 @@ class AppleIconButton extends StatelessWidget {
     final ink = button.quiet && enabled && !selected
         ? context.colors.textSecondary
         : looks.ink;
+    // It grows with the text around it as far as its target allows, so that the
+    // layout stays the same.
+    final scale = MediaQuery.textScalerOf(context)
+        .clamp(minScaleFactor: 1, maxScaleFactor: 1.4);
     final diameter = switch (size) {
-      FcButtonSize.small => 30.0,
-      FcButtonSize.regular => 36.0,
+      FcButtonSize.small => math.min(scale.scale(30), fc.target),
+      FcButtonSize.regular => math.min(scale.scale(36), fc.target),
       FcButtonSize.large => 50.0,
     };
-    final symbol = switch (size) {
-      FcButtonSize.small => 16.0,
-      FcButtonSize.regular => kind == FcButtonKind.plain ? 22.0 : 18.0,
-      FcButtonSize.large => 24.0,
-    };
+    final symbol = scale.scale(switch (size) {
+      FcButtonSize.small => 16,
+      FcButtonSize.regular => kind == FcButtonKind.plain ? 22 : 18,
+      FcButtonSize.large => 24,
+    });
     return Semantics(
       container: true,
       button: true,

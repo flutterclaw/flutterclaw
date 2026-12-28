@@ -254,6 +254,33 @@ void main() {
     final colors = look.theme.colors;
     expect(icon.color, look.theme.isApple ? colors.textSecondary : isNull);
   });
+
+  testWidgets('a symbol of iOS grows with the text, and its place does not', (
+    tester,
+  ) async {
+    Future<(Size, double)> shown(double scale) async {
+      await tester.pumpFc(
+        Center(
+          child: FcIconButton(
+            icon: FcIcon.copy,
+            label: 'Copy',
+            size: FcButtonSize.small,
+            onPressed: () {},
+          ),
+        ),
+        look: FcLook(DesignLanguage.cupertino, textScale: scale),
+      );
+      return (
+        tester.getSize(find.byType(FcIconButton)),
+        tester.widget<FcIconView>(find.byType(FcIconView)).size!,
+      );
+    }
+
+    final (place, symbol) = await shown(1);
+    final (largePlace, largeSymbol) = await shown(2);
+    expect(largeSymbol, greaterThan(symbol));
+    expect(largePlace, place);
+  });
 }
 
 const _names = ['All', 'Molty', 'Studio'];
