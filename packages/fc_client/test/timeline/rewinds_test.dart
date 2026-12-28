@@ -87,6 +87,22 @@ void main() {
     expect(said(server), ['One', 'First']);
   });
 
+  test('an own message is gone although nobody saw its turn', () {
+    final server = Server(isPhone: true)
+      ..turnId = 'turn-1'
+      ..userRow('One', id: 'one')
+      ..agentRow('First')
+      ..load();
+    server.book.setOutgoing([outgoing('two', 'Two')]);
+    final before = server.book.mark;
+    server.book.setOutgoing(const []);
+    // These were read before the machine had it.
+    server.book.showEnd(server.rows, isStart: true, asOf: before);
+    expect(said(server), ['One', 'First', 'Two']);
+    server.load();
+    expect(said(server), ['One', 'First']);
+  });
+
   test('rows go back to what was said, although none is known yet', () {
     final server = Server(isPhone: true)
       ..turnId = 'turn-1'

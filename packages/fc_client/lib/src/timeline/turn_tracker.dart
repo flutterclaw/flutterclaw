@@ -60,6 +60,9 @@ final class TurnTracker {
   int get mark => _mark;
   int _mark = 0;
 
+  /// When the turn that runs was heard of last.
+  int _followedAt = 0;
+
   int? _endedGeneration;
 
   /// Something changed that rows asked for before cannot have.
@@ -172,7 +175,7 @@ final class TurnTracker {
     String? admissionId,
     bool tellsOldCalls = false,
   }) {
-    _mark++;
+    _followedAt = countUp();
     if (_told(turnId) case final told?) stretch.turnId = told;
     final from = _stretches.indexOf(_stretches.startOfTurn(stretch));
     _live = LiveTurn(
@@ -311,7 +314,7 @@ final class TurnTracker {
 
   void _goOnIn(Stretch note) {
     final live = _live!;
-    live.stretch.changedAt = countUp();
+    live.stretch.changedAt = _followedAt = countUp();
     note
       ..turn = live.stretch.turn
       ..turnId = live.stretch.turnId
@@ -442,7 +445,7 @@ final class TurnTracker {
     final live = _live;
     if (live == null) return false;
     live.vanished();
-    _end(live, at: mark);
+    _end(live, at: _followedAt);
     return true;
   }
 

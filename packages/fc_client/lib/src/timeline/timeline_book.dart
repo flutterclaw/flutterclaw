@@ -401,15 +401,19 @@ final class TimelineBook {
   void setOutgoing(
     List<Outgoing> outgoing, {
     Set<String> withdrawn = const {},
-  }) => waiting.setOutgoing(
-    [
-      for (final own in outgoing)
-        if (!isPlaced(own.id)) own,
-    ],
-    mark: mark,
-    lastRow: stretches.lastRow,
-    withdrawn: withdrawn,
-  );
+  }) {
+    waiting.setOutgoing(
+      [
+        for (final own in outgoing)
+          if (!isPlaced(own.id)) own,
+      ],
+      mark: mark,
+      lastRow: stretches.lastRow,
+      withdrawn: withdrawn,
+    );
+    // Rows that are asked for from now on know what the machine has taken.
+    _tracker.countUp();
+  }
 
   /// The machine gave the message [id] to the turn with the number
   /// [generation], or to the one that runs. It stores the message under the name
