@@ -23,6 +23,7 @@ class RoutineExamples extends StatelessWidget {
           name: words.routinesExampleBriefing,
           prompt: words.routinesExampleBriefingPrompt,
           timing: const RunByCron('30 7 * * 1-5'),
+          needs: const {'calendar', 'reminders', 'location'},
         ),
       ),
       (
@@ -31,6 +32,7 @@ class RoutineExamples extends StatelessWidget {
           name: words.routinesExampleReview,
           prompt: words.routinesExampleReviewPrompt,
           timing: const RunByCron('0 17 * * 5'),
+          needs: const {'calendar', 'reminders'},
         ),
       ),
       (

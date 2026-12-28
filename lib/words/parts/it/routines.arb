@@ -206,7 +206,6 @@
   "routinesRefusedSites": "L’ultima esecuzione non ha aperto indirizzi di {what}, perché li aveva composti l’agente stesso. Se la routine ne ha bisogno, scrivili in “Cosa deve fare?”.",
   "routinesProblemNoMonths": "Scegli almeno un mese.",
   "routinesMayMedia": "Riproduce contenuti da internet su questo telefono.",
-  "routinesMayNoAccess": "Non può ancora farlo. Chiedilo prima a {agent} in una chat, così il telefono ti chiede l’accesso.",
   "routinesMayByRule": "Una regola per tutti gli agenti lo consente.",
   "routinesMayOff": "{agent} non può farlo, perché è disattivato in “Cosa può usare”.",
   "routinesMayGone": "Al momento non è disponibile. Forse il servizio a cui appartiene non è collegato.",

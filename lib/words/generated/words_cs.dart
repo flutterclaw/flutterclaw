@@ -8985,9 +8985,15 @@ class WordsCs extends Words {
   String get routinesMayMedia => 'Přehrává v tomto telefonu věci z internetu.';
 
   @override
-  String routinesMayNoAccess(String agent) {
-    return 'Tohle zatím neumí. Nejdřív se na to agenta $agent zeptejte v chatu, aby vás telefon požádal o přístup.';
-  }
+  String get routinesMayRefused =>
+      'This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.';
+
+  @override
+  String get routinesMayNoMessenger =>
+      'No messenger is connected yet. Connect one in the settings, under “This phone”.';
+
+  @override
+  String get routinesMayNeeded => 'This example needs it';
 
   @override
   String get routinesMayByRule => 'Povoluje to pravidlo pro všechny agenty.';

@@ -8850,9 +8850,15 @@ class WordsVi extends Words {
       'Phát nội dung từ internet trên điện thoại này.';
 
   @override
-  String routinesMayNoAccess(String agent) {
-    return 'Hiện chưa làm được việc này. Trước tiên, hãy hỏi $agent về việc này trong một đoạn chat để điện thoại xin bạn quyền truy cập.';
-  }
+  String get routinesMayRefused =>
+      'This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.';
+
+  @override
+  String get routinesMayNoMessenger =>
+      'No messenger is connected yet. Connect one in the settings, under “This phone”.';
+
+  @override
+  String get routinesMayNeeded => 'This example needs it';
 
   @override
   String get routinesMayByRule =>

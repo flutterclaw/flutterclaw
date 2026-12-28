@@ -9024,9 +9024,15 @@ class WordsAr extends Words {
   String get routinesMayMedia => 'يشغّل أشياء من الإنترنت على هذا الهاتف.';
 
   @override
-  String routinesMayNoAccess(String agent) {
-    return 'لا يستطيع فعل هذا بعد. اسأل $agent عنه في محادثة أولًا ليطلب منك الهاتف إذن الوصول.';
-  }
+  String get routinesMayRefused =>
+      'This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.';
+
+  @override
+  String get routinesMayNoMessenger =>
+      'No messenger is connected yet. Connect one in the settings, under “This phone”.';
+
+  @override
+  String get routinesMayNeeded => 'This example needs it';
 
   @override
   String get routinesMayByRule => 'تسمح بهذا قاعدة لكل الوكلاء.';

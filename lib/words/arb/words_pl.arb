@@ -2339,7 +2339,6 @@
   "routinesRefusedSites": "Ostatnie uruchomienie nie otworzyło adresów: {what}, bo agent sam je złożył. Jeśli rutyna ich potrzebuje, wpisz je w polu „Co ma robić?”.",
   "routinesProblemNoMonths": "Wybierz co najmniej jeden miesiąc.",
   "routinesMayMedia": "Odtwarza na tym telefonie treści z internetu.",
-  "routinesMayNoAccess": "Jeszcze nie może tego robić. Najpierw zapytaj o to agenta {agent} w czacie, aby telefon poprosił Cię o dostęp.",
   "routinesMayByRule": "Zezwala na to reguła dla wszystkich agentów.",
   "routinesMayOff": "{agent} nie może tego robić, bo jest to wyłączone w sekcji „Czego może używać”.",
   "routinesMayGone": "Obecnie tego brakuje. Możliwe, że usługa, do której to należy, nie jest połączona.",

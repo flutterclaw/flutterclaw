@@ -12,8 +12,11 @@ import '../../../words/words.dart';
 
 /// Why a tool does not work in a routine, although it is allowed there.
 enum MayLack {
-  /// The phone does not let the app do it yet.
+  /// The user does not let the app do it, and the system asks only once.
   access,
+
+  /// There is no messenger to send with.
+  messenger,
 
   /// The user has turned it off for this agent.
   off,
@@ -47,10 +50,16 @@ final class MayTool {
         MayTool(
           tool.descriptor.name,
           sends: tool.descriptor.risk != ToolRisk.readPrivate,
-          lack: tool.isAvailable ? null : MayLack.access,
+          lack: tool.isAvailable ? null : _lackOf(tool.descriptor.name),
           rule: tool.rule,
         ),
   ];
+
+  static MayLack _lackOf(String name) => switch (name) {
+    'send_message' => MayLack.messenger,
+    _ when _known[name] != null => MayLack.access,
+    _ => MayLack.gone,
+  };
 
   static bool _asks(ToolDescriptor tool) {
     if (!(tool.surfaces?.contains(Surface.scheduled) ?? true)) return false;
@@ -105,14 +114,21 @@ final class MayTool {
 
 extension MayWords on Words {
   /// Why it is not done although it is allowed, or why that cannot be changed here.
-  /// Null when there is nothing to say.
-  String? mayObstacle(MayTool tool, String agentName) => switch (tool.rule) {
+  /// Null when there is nothing to say. [isRefused] is whether the user does not
+  /// let the app do it now.
+  String? mayObstacle(
+    MayTool tool,
+    String agentName, {
+    required bool isRefused,
+  }) => switch (tool.rule) {
     RuleEffect.ask => agentsRuleOverruled(agentsRuleAsk),
     RuleEffect.deny => agentsRuleOverruled(agentsRuleNever),
     _ => switch (tool.lack) {
-      MayLack.access => routinesMayNoAccess(agentName),
       MayLack.off => routinesMayOff(agentName),
       MayLack.gone => routinesMayGone,
+      MayLack.messenger => routinesMayNoMessenger,
+      MayLack.access => routinesMayRefused,
+      null when isRefused => routinesMayRefused,
       null => tool.isAllowedForAll ? routinesMayByRule : null,
     },
   };

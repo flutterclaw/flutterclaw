@@ -206,7 +206,6 @@
   "routinesRefusedSites": "Son çalıştırma, ajan adresleri kendisi oluşturduğu için şu sitelerin adreslerini açmadı: {what}. Rutinin bunlara ihtiyacı varsa adresleri “Ne yapsın?” alanına yazın.",
   "routinesProblemNoMonths": "En az bir ay seçin.",
   "routinesMayMedia": "Bu telefonda internetteki içerikleri oynatır.",
-  "routinesMayNoAccess": "Bunu henüz yapamıyor. Önce bir sohbette {agent} ile bunu konuşun, telefon sizden erişim izni istesin.",
   "routinesMayByRule": "Tüm ajanlar için geçerli bir kural buna izin veriyor.",
   "routinesMayOff": "{agent} bunu yapamaz, çünkü “Neleri kullanabilir” bölümünde kapalı.",
   "routinesMayGone": "Şu anda mevcut değil. Ait olduğu hizmet bağlı olmayabilir.",

@@ -9012,9 +9012,15 @@ class WordsUk extends Words {
       'Відтворює матеріали з інтернету на цьому телефоні.';
 
   @override
-  String routinesMayNoAccess(String agent) {
-    return 'Поки що це неможливо. Спершу запитайте про це агента $agent в чаті, щоб телефон попросив у вас доступ.';
-  }
+  String get routinesMayRefused =>
+      'This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.';
+
+  @override
+  String get routinesMayNoMessenger =>
+      'No messenger is connected yet. Connect one in the settings, under “This phone”.';
+
+  @override
+  String get routinesMayNeeded => 'This example needs it';
 
   @override
   String get routinesMayByRule => 'Це дозволяє правило для всіх агентів.';

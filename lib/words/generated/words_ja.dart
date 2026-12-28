@@ -8657,9 +8657,15 @@ class WordsJa extends Words {
   String get routinesMayMedia => 'インターネット上のコンテンツをこのスマートフォンで再生します。';
 
   @override
-  String routinesMayNoAccess(String agent) {
-    return 'まだこれはできません。先にチャットで$agentに頼むと、スマートフォンがアクセスの許可を求めます。';
-  }
+  String get routinesMayRefused =>
+      'This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.';
+
+  @override
+  String get routinesMayNoMessenger =>
+      'No messenger is connected yet. Connect one in the settings, under “This phone”.';
+
+  @override
+  String get routinesMayNeeded => 'This example needs it';
 
   @override
   String get routinesMayByRule => '全エージェント共通のルールで許可されています。';

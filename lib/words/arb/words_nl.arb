@@ -2339,7 +2339,6 @@
   "routinesRefusedSites": "De laatste uitvoering opende geen adressen van {what}, omdat de agent ze zelf had samengesteld. Heeft de routine ze nodig, schrijf ze dan onder ‘Wat moet de routine doen?’.",
   "routinesProblemNoMonths": "Kies minstens één maand.",
   "routinesMayMedia": "Speelt dingen van internet af op deze telefoon.",
-  "routinesMayNoAccess": "Dit kan nog niet. Vraag {agent} er eerst in een chat naar, zodat de telefoon jou om toegang vraagt.",
   "routinesMayByRule": "Een regel voor alle agents staat dit toe.",
   "routinesMayOff": "{agent} kan dit niet, omdat het uitstaat onder ‘Wat de agent mag gebruiken’.",
   "routinesMayGone": "Dit is er nu niet. Misschien is de dienst waar het bij hoort niet gekoppeld.",

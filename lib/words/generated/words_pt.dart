@@ -8961,9 +8961,15 @@ class WordsPt extends Words {
   String get routinesMayMedia => 'Reproduz conteúdo da internet neste celular.';
 
   @override
-  String routinesMayNoAccess(String agent) {
-    return 'Ainda não consegue fazer isso. Primeiro peça isso a $agent em uma conversa, para que o celular solicite o acesso a você.';
-  }
+  String get routinesMayRefused =>
+      'This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.';
+
+  @override
+  String get routinesMayNoMessenger =>
+      'No messenger is connected yet. Connect one in the settings, under “This phone”.';
+
+  @override
+  String get routinesMayNeeded => 'This example needs it';
 
   @override
   String get routinesMayByRule =>

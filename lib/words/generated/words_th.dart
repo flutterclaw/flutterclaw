@@ -8788,9 +8788,15 @@ class WordsTh extends Words {
   String get routinesMayMedia => 'เล่นสื่อจากอินเทอร์เน็ตบนโทรศัพท์เครื่องนี้';
 
   @override
-  String routinesMayNoAccess(String agent) {
-    return 'ยังทำสิ่งนี้ไม่ได้ คุยเรื่องนี้กับ $agent ในแชทก่อน เพื่อให้โทรศัพท์ถามคุณเรื่องสิทธิ์เข้าถึง';
-  }
+  String get routinesMayRefused =>
+      'This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.';
+
+  @override
+  String get routinesMayNoMessenger =>
+      'No messenger is connected yet. Connect one in the settings, under “This phone”.';
+
+  @override
+  String get routinesMayNeeded => 'This example needs it';
 
   @override
   String get routinesMayByRule => 'กฎสำหรับเอเจนต์ทุกตัวอนุญาตสิ่งนี้';

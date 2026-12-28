@@ -206,7 +206,6 @@
   "routinesRefusedSites": "La dernière exécution n’a pas ouvert d’adresses sur {what}, parce que l’agent les avait composées lui-même. Si la routine en a besoin, écrivez-les sous « Que doit-elle faire ? ».",
   "routinesProblemNoMonths": "Choisissez au moins un mois.",
   "routinesMayMedia": "Elle lit sur ce téléphone des contenus venus d’internet.",
-  "routinesMayNoAccess": "Elle ne peut pas encore le faire. Demandez-le d’abord à {agent} dans une discussion, pour que le téléphone vous demande l’accès.",
   "routinesMayByRule": "Une règle pour tous les agents l’autorise.",
   "routinesMayOff": "{agent} ne peut pas le faire : c’est désactivé sous « Ce que l’agent peut utiliser ».",
   "routinesMayGone": "Indisponible pour le moment. Le service correspondant n’est peut-être pas connecté.",

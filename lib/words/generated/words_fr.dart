@@ -8954,9 +8954,15 @@ class WordsFr extends Words {
       'Elle lit sur ce téléphone des contenus venus d’internet.';
 
   @override
-  String routinesMayNoAccess(String agent) {
-    return 'Elle ne peut pas encore le faire. Demandez-le d’abord à $agent dans une discussion, pour que le téléphone vous demande l’accès.';
-  }
+  String get routinesMayRefused =>
+      'This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.';
+
+  @override
+  String get routinesMayNoMessenger =>
+      'No messenger is connected yet. Connect one in the settings, under “This phone”.';
+
+  @override
+  String get routinesMayNeeded => 'This example needs it';
 
   @override
   String get routinesMayByRule => 'Une règle pour tous les agents l’autorise.';

@@ -14188,11 +14188,23 @@ abstract class Words {
   /// **'It plays things from the internet on this phone.'**
   String get routinesMayMedia;
 
-  /// No description provided for @routinesMayNoAccess.
+  /// Below something a routine may do, for which the user has refused the permission of the system
   ///
   /// In en, this message translates to:
-  /// **'It can’t do this yet. Ask {agent} about it in a chat first, so that the phone asks you for access.'**
-  String routinesMayNoAccess(String agent);
+  /// **'This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.'**
+  String get routinesMayRefused;
+
+  /// Below “Messages”, something a routine may do. Quotes settingsThisPhone
+  ///
+  /// In en, this message translates to:
+  /// **'No messenger is connected yet. Connect one in the settings, under “This phone”.'**
+  String get routinesMayNoMessenger;
+
+  /// Below something a routine may do: the example that the user has chosen needs it
+  ///
+  /// In en, this message translates to:
+  /// **'This example needs it'**
+  String get routinesMayNeeded;
 
   /// Below something a routine may do, whose switch is on and cannot be changed here
   ///

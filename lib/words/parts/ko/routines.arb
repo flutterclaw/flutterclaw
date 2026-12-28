@@ -206,7 +206,6 @@
   "routinesRefusedSites": "지난 실행에서는 {what} 사이트의 주소를 열지 않았어요. 에이전트가 스스로 만들어 낸 주소였기 때문이에요. 루틴에 필요한 주소라면 “무엇을 해야 하나요?”에 적어 주세요.",
   "routinesProblemNoMonths": "월을 하나 이상 선택하세요.",
   "routinesMayMedia": "인터넷의 콘텐츠를 이 휴대폰에서 재생해요.",
-  "routinesMayNoAccess": "아직 할 수 없어요. 먼저 채팅에서 {agent} 에이전트에게 부탁해 보세요. 그러면 휴대폰이 접근 권한을 요청해요.",
   "routinesMayByRule": "모든 에이전트에 적용되는 규칙에서 허용된 일이에요.",
   "routinesMayOff": "“사용할 수 있는 항목”에서 꺼져 있어서 {agent} 에이전트가 할 수 없어요.",
   "routinesMayGone": "지금은 찾을 수 없어요. 이 항목을 제공하는 서비스가 연결되어 있지 않을 수 있어요.",

@@ -8877,9 +8877,15 @@ class WordsId extends Words {
   String get routinesMayMedia => 'Memutar sesuatu dari internet di ponsel ini.';
 
   @override
-  String routinesMayNoAccess(String agent) {
-    return 'Belum bisa melakukannya. Tanyakan dulu kepada $agent di chat, agar ponsel meminta akses dari Anda.';
-  }
+  String get routinesMayRefused =>
+      'This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.';
+
+  @override
+  String get routinesMayNoMessenger =>
+      'No messenger is connected yet. Connect one in the settings, under “This phone”.';
+
+  @override
+  String get routinesMayNeeded => 'This example needs it';
 
   @override
   String get routinesMayByRule => 'Aturan untuk semua agen mengizinkan ini.';

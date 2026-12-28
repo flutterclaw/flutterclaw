@@ -927,13 +927,17 @@
   },
   "routinesProblemNoMonths": "Choose at least one month.",
   "routinesMayMedia": "It plays things from the internet on this phone.",
-  "routinesMayNoAccess": "It can’t do this yet. Ask {agent} about it in a chat first, so that the phone asks you for access.",
-  "@routinesMayNoAccess": {
-    "placeholders": {
-      "agent": {
-        "type": "String"
-      }
-    }
+  "routinesMayRefused": "This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.",
+  "@routinesMayRefused": {
+    "description": "Below something a routine may do, for which the user has refused the permission of the system"
+  },
+  "routinesMayNoMessenger": "No messenger is connected yet. Connect one in the settings, under “This phone”.",
+  "@routinesMayNoMessenger": {
+    "description": "Below “Messages”, something a routine may do. Quotes settingsThisPhone"
+  },
+  "routinesMayNeeded": "This example needs it",
+  "@routinesMayNeeded": {
+    "description": "Below something a routine may do: the example that the user has chosen needs it"
   },
   "routinesMayByRule": "A rule for all agents allows this.",
   "@routinesMayByRule": {

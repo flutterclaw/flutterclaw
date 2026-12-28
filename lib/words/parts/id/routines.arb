@@ -206,7 +206,6 @@
   "routinesRefusedSites": "Terakhir kali, rutinitas tidak membuka alamat {what}, karena agen menyusunnya sendiri. Jika rutinitas membutuhkannya, tulis alamat itu di bagian “Apa yang harus dilakukan?”.",
   "routinesProblemNoMonths": "Pilih setidaknya satu bulan.",
   "routinesMayMedia": "Memutar sesuatu dari internet di ponsel ini.",
-  "routinesMayNoAccess": "Belum bisa melakukannya. Tanyakan dulu kepada {agent} di chat, agar ponsel meminta akses dari Anda.",
   "routinesMayByRule": "Aturan untuk semua agen mengizinkan ini.",
   "routinesMayOff": "{agent} tidak bisa melakukannya, karena dinonaktifkan di “Yang bisa dipakai”.",
   "routinesMayGone": "Saat ini tidak tersedia. Layanan asalnya mungkin tidak terhubung.",

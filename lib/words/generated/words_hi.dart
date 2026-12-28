@@ -8891,9 +8891,15 @@ class WordsHi extends Words {
   String get routinesMayMedia => 'यह इस फ़ोन पर इंटरनेट से चीज़ें चलाता है।';
 
   @override
-  String routinesMayNoAccess(String agent) {
-    return 'यह अभी ऐसा नहीं कर सकता। पहले किसी चैट में $agent से इसके बारे में पूछें, ताकि फ़ोन आपसे ऐक्सेस माँगे।';
-  }
+  String get routinesMayRefused =>
+      'This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.';
+
+  @override
+  String get routinesMayNoMessenger =>
+      'No messenger is connected yet. Connect one in the settings, under “This phone”.';
+
+  @override
+  String get routinesMayNeeded => 'This example needs it';
 
   @override
   String get routinesMayByRule => 'सभी एजेंटों का एक नियम इसकी अनुमति देता है।';

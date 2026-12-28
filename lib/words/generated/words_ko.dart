@@ -8662,9 +8662,15 @@ class WordsKo extends Words {
   String get routinesMayMedia => '인터넷의 콘텐츠를 이 휴대폰에서 재생해요.';
 
   @override
-  String routinesMayNoAccess(String agent) {
-    return '아직 할 수 없어요. 먼저 채팅에서 $agent 에이전트에게 부탁해 보세요. 그러면 휴대폰이 접근 권한을 요청해요.';
-  }
+  String get routinesMayRefused =>
+      'This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.';
+
+  @override
+  String get routinesMayNoMessenger =>
+      'No messenger is connected yet. Connect one in the settings, under “This phone”.';
+
+  @override
+  String get routinesMayNeeded => 'This example needs it';
 
   @override
   String get routinesMayByRule => '모든 에이전트에 적용되는 규칙에서 허용된 일이에요.';

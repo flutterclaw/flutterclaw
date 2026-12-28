@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_phone/fc_phone.dart' show PermissionState, PhoneAbility;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/features/routines/may/may_tool.dart';
 import 'package:flutterclaw/features/routines/result/run_report.dart';
@@ -352,7 +353,7 @@ void main() {
     );
     expect(isOn(tester, 'Calendar'), isTrue);
     expect(find.textContaining('it is turned off under'), findsOneWidget);
-    expect(find.textContaining('in a chat first'), findsNothing);
+    expect(find.textContaining('settings of the phone'), findsNothing);
   });
 
   testWidgets('a tool that its service has changed is allowed anew', (
@@ -435,12 +436,109 @@ void main() {
     );
     await tapOn(tester, rowNamed('Choose what it may do'));
     expect(find.textContaining('writes to others'), findsOneWidget);
-    expect(find.textContaining('in a chat first'), findsOneWidget);
+    expect(find.textContaining('settings of the phone'), findsOneWidget);
     expect(mayRow('Notion: search'), findsOneWidget);
     const never = 'it sends nothing in that run';
     expect(find.textContaining(never), findsNothing);
     await tapOn(tester, mayRow('Messages'));
     expect(find.textContaining(never), findsOneWidget);
+  });
+
+  /// The editor for a new routine, with everything it could allow.
+  Future<TestApp> showChoices(
+    WidgetTester tester, {
+    AgentTools? tools,
+    PermissionState? answer,
+  }) async {
+    final app = await showRoutines(
+      tester,
+      at: editorPlace(),
+      samples: false,
+      prepare: (app) {
+        app.thisPhone.agents.toolsOfAll = tools ?? _tools;
+        app.phone.setPermission(
+          PhoneAbility.calendar,
+          PermissionState.notAsked,
+        );
+        if (answer != null) {
+          app.phone.userAnswers[PhoneAbility.calendar] = answer;
+        }
+      },
+    );
+    await tapOn(tester, rowNamed('Choose what it may do'));
+    return app;
+  }
+
+  testWidgets('the system asks while somebody is there to answer', (
+    tester,
+  ) async {
+    final app = await showChoices(tester);
+    expect(app.phone.requested, isEmpty);
+    await tapOn(tester, mayRow('Calendar'));
+    expect(app.phone.requested, [PhoneAbility.calendar]);
+    expect(isOn(tester, 'Calendar'), isTrue);
+
+    await tapOn(tester, mayRow('Calendar'));
+    await tapOn(tester, mayRow('Calendar'));
+    expect(app.phone.requested, hasLength(1));
+  });
+
+  testWidgets('what the user refuses the app stays off, and says why', (
+    tester,
+  ) async {
+    await showChoices(tester, answer: PermissionState.denied);
+    await tapOn(tester, mayRow('Calendar'));
+    expect(isOn(tester, 'Calendar'), isFalse);
+    expect(
+      find.descendant(
+        of: mayRow('Calendar'),
+        matching: find.textContaining('settings of the phone'),
+      ),
+      findsOneWidget,
+    );
+    await tester.shoot('routines/may-refused');
+  });
+
+  testWidgets('messages without a messenger say what is missing', (
+    tester,
+  ) async {
+    await showChoices(
+      tester,
+      tools: AgentTools(
+        sets: const [],
+        tools: [
+          _tool('send_message', 'messaging', ToolRisk.outbound, works: false),
+          _tool(
+            'mcp_notion_search',
+            'mcp-notion',
+            ToolRisk.readPrivate,
+            works: false,
+          ),
+        ],
+      ),
+    );
+    expect(find.textContaining('No messenger is connected'), findsOneWidget);
+    expect(find.textContaining('may not be connected'), findsOneWidget);
+    expect(find.textContaining('settings of the phone'), findsNothing);
+  });
+
+  testWidgets('an example shows at once what it needs', (tester) async {
+    final app = await showRoutines(
+      tester,
+      at: listPlace,
+      samples: false,
+      prepare: (app) => app.thisPhone.agents.toolsOfAll = _tools,
+    );
+    await tapOn(tester, find.text('Morning briefing'));
+    expect(isOn(tester, 'Calendar'), isFalse);
+    expect(find.textContaining('This example needs it\n'), findsOneWidget);
+    expect(mayRow('Messages'), findsNothing);
+    await tester.ensureVisible(mayRow('Calendar'));
+    await tester.pumpAndSettle();
+    await tester.shoot('routines/may-example');
+    await tapOn(tester, mayRow('Calendar'));
+    await tapOn(tester, buttonNamed('Add'));
+    expect(app.thisPhone.agents.rules.value.single.toolName, 'calendar');
   });
 
   testWidgets('a permission that fails does not make a second routine', (

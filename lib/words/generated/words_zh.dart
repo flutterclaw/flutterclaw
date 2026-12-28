@@ -8539,9 +8539,15 @@ class WordsZh extends Words {
   String get routinesMayMedia => '它会在本机上播放来自互联网的内容。';
 
   @override
-  String routinesMayNoAccess(String agent) {
-    return '它还做不到这一点。请先在对话中让 $agent 做这件事，让手机向你请求权限。';
-  }
+  String get routinesMayRefused =>
+      'This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.';
+
+  @override
+  String get routinesMayNoMessenger =>
+      'No messenger is connected yet. Connect one in the settings, under “This phone”.';
+
+  @override
+  String get routinesMayNeeded => 'This example needs it';
 
   @override
   String get routinesMayByRule => '适用于所有智能体的规则允许此操作。';

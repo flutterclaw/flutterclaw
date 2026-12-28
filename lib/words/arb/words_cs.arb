@@ -2339,7 +2339,6 @@
   "routinesRefusedSites": "Poslední spuštění neotevřelo adresy {what}, protože je agent sestavil sám. Pokud je rutina potřebuje, napište je do pole „Co má dělat?“.",
   "routinesProblemNoMonths": "Vyberte alespoň jeden měsíc.",
   "routinesMayMedia": "Přehrává v tomto telefonu věci z internetu.",
-  "routinesMayNoAccess": "Tohle zatím neumí. Nejdřív se na to agenta {agent} zeptejte v chatu, aby vás telefon požádal o přístup.",
   "routinesMayByRule": "Povoluje to pravidlo pro všechny agenty.",
   "routinesMayOff": "{agent} to nemůže dělat, protože je to vypnuté v části „Co smí používat“.",
   "routinesMayGone": "Momentálně to chybí. Služba, ke které to patří, možná není připojená.",

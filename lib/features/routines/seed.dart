@@ -7,11 +7,16 @@ final class RoutineSeed {
     required this.name,
     required this.prompt,
     required this.timing,
+    this.needs = const {},
   });
 
   final String name;
   final String prompt;
   final RoutineTiming timing;
+
+  /// The tools without which [prompt] cannot be done, and which a routine may use
+  /// only when the user has turned them on.
+  final Set<String> needs;
 }
 
 /// Hands a seed to the editor that opens next, once.

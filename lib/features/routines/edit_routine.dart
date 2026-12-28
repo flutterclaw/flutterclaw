@@ -42,6 +42,9 @@ class _EditRoutineState extends ConsumerState<EditRoutine> with Acting {
   late RoutineForm _asOpened;
   bool _triedToSave = false;
 
+  /// What the example needs that the user has chosen.
+  Set<String> _needed = const {};
+
   bool get _isNew => widget.routineId == null;
 
   @override
@@ -76,6 +79,7 @@ class _EditRoutineState extends ConsumerState<EditRoutine> with Acting {
     final agent = _firstAgent();
     if (agent == null) return null;
     final seed = ref.read(routineSeedProvider).take();
+    _needed = seed?.needs ?? const {};
     return RoutineForm(
       machineId: agent.machineId,
       agentId: agent.id,
@@ -317,6 +321,7 @@ class _EditRoutineState extends ConsumerState<EditRoutine> with Acting {
                     : _form!.may.difference({tool}),
               ),
             ),
+            needed: _needed,
             refused: () async => switch (form.original) {
               final routine? => refusedLately(machine, routine),
               null => const {},

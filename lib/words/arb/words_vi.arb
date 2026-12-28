@@ -2339,7 +2339,6 @@
   "routinesRefusedSites": "Lần chạy trước không mở địa chỉ của {what}, vì trợ lý đã tự ghép ra các địa chỉ đó. Nếu việc tự động cần chúng, hãy ghi vào mục “Cần làm gì?”.",
   "routinesProblemNoMonths": "Chọn ít nhất một tháng.",
   "routinesMayMedia": "Phát nội dung từ internet trên điện thoại này.",
-  "routinesMayNoAccess": "Hiện chưa làm được việc này. Trước tiên, hãy hỏi {agent} về việc này trong một đoạn chat để điện thoại xin bạn quyền truy cập.",
   "routinesMayByRule": "Một quy tắc cho mọi trợ lý cho phép việc này.",
   "routinesMayOff": "{agent} không làm được việc này vì đã tắt trong “Được phép dùng”.",
   "routinesMayGone": "Hiện không có. Có thể dịch vụ chứa công cụ này chưa được kết nối.",
