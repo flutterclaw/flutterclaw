@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/widgets.dart';
 
 /// Builds again when what it shows is no longer true, such as "Next in 5
@@ -17,11 +18,39 @@ class Timely extends StatefulWidget {
 
 class _TimelyState extends State<Timely> with WidgetsBindingObserver {
   Timer? _timer;
+  ValueListenable<TickerModeData>? _mode;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _follow();
+  }
+
+  @override
+  void activate() {
+    super.activate();
+    _follow();
+  }
+
+  /// Not with a dependency: a page that goes out of sight would be built in the
+  /// very picture in which another one opens.
+  void _follow() {
+    final mode = TickerMode.getValuesNotifier(context);
+    if (mode == _mode) return;
+    _mode?.removeListener(_onMode);
+    _mode = mode..addListener(_onMode);
+  }
+
+  void _onMode() {
+    if (_mode!.value.enabled) return setState(() {});
+    _timer?.cancel();
+    _timer = null;
   }
 
   /// Timers stand still while the phone sleeps.
@@ -33,6 +62,7 @@ class _TimelyState extends State<Timely> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _mode?.removeListener(_onMode);
     _timer?.cancel();
     super.dispose();
   }
@@ -40,9 +70,7 @@ class _TimelyState extends State<Timely> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     _timer?.cancel();
-    final wait = TickerMode.valuesOf(context).enabled
-        ? widget.staleAfter()
-        : null;
+    final wait = _mode!.value.enabled ? widget.staleAfter() : null;
     _timer = wait == null ? null : Timer(wait, () => setState(() {}));
     return widget.builder(context);
   }

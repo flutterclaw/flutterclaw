@@ -4,6 +4,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/features/chat/composer/strips.dart';
 import 'package:flutterclaw/features/chat/views/conversation.dart';
+import 'package:flutterclaw/features/chats/chat_row.dart';
+import 'package:flutterclaw/features/routines/routine_row.dart';
 
 import '../../support/heavy_world.dart';
 import 'support.dart';
@@ -104,6 +106,31 @@ void main() {
       await end(tester, chat, live);
     });
   }
+
+  testWidgets('a page that opens leaves the one before alone', (tester) async {
+    final app = TestApp()
+      ..fillWithSamples()
+      ..addManyChats();
+    await app.pump(tester, at: const Place(destination: Destination.routines));
+    final rows = find.byType(RoutineRow).evaluate().toList();
+    expect(rows, isNotEmpty);
+    final built = <Type>[];
+    debugOnRebuildDirtyWidget = (element, _) {
+      element.visitAncestorElements((above) {
+        if (!rows.contains(above)) return true;
+        built.add(element.widget.runtimeType);
+        return false;
+      });
+    };
+    app.navigator.go(Destination.chats, []);
+    await tester.pump();
+    debugOnRebuildDirtyWidget = null;
+    // The switches and orbs in them hear that they rest now.
+    expect(built.toSet(), isNot(contains(FcRow)));
+    await tester.pumpAndSettle();
+    expect(find.byType(ChatRow), findsWidgets);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('a step of the agent builds neither the bars nor the composer', (
     tester,
