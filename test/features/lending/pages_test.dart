@@ -1,5 +1,5 @@
 import 'package:fc_core/fc_core.dart' show CancelToken;
-import 'package:fc_design/fc_design.dart' show DesignLanguage;
+import 'package:fc_design/fc_design.dart' show DesignLanguage, FcChip;
 import 'package:fc_phone/fc_phone.dart' hide Place;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -286,7 +286,8 @@ void main() {
 
     testWidgets('can be about one agent', (tester) async {
       await _open(tester, const LendingHistorySpot(), arrange: addHistory);
-      await _tap(tester, 'Rune');
+      await tester.tap(find.widgetWithText(FcChip, 'Rune'));
+      await tester.pumpAndSettle();
       expect(find.textContaining('Dentist'), findsNothing);
     });
   });

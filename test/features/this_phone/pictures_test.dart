@@ -138,7 +138,9 @@ void main() {
     _small,
     const [ConnectionsSpot()],
     then: guide(shownWords.phoneTerminal, (tester) async {
-      await tester.tap(find.text(shownWords.phoneMakeCommand));
+      final make = find.text(shownWords.phoneMakeCommand);
+      await tester.ensureVisible(make);
+      await tester.tap(make);
       await tester.pumpAndSettle();
     }),
   );
