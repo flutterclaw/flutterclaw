@@ -275,7 +275,7 @@ enum NavItemForm {
   /// Icon and label in one centered pill.
   beside,
 
-  /// Icon and label in one pill at the start edge.
+  /// Icon and label in one pill at the start edge, a badge after the label.
   row,
 }
 
@@ -325,20 +325,16 @@ class _NavItemState extends State<NavItem> {
               ? scheme.onSecondaryContainer
               : scheme.onSurfaceVariant,
         ),
-        if (widget.badge > 0)
-          PositionedDirectional(
-            start: 13,
-            top: -6,
-            // It is read after the name.
-            child: ExcludeSemantics(
-              child: MediaQuery.withNoTextScaling(
-                child: FcBadge(count: widget.badge),
-              ),
-            ),
-          ),
+        if (widget.badge > 0 && widget.form != NavItemForm.row)
+          PositionedDirectional(start: 13, top: -6, child: _badge()),
       ],
     );
   }
+
+  /// It is read after the name.
+  Widget _badge() => ExcludeSemantics(
+    child: MediaQuery.withNoTextScaling(child: FcBadge(count: widget.badge)),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -405,10 +401,13 @@ class _NavItemState extends State<NavItem> {
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
-                  spacing: widget.badge > 0 ? FcSpace.x4 : FcSpace.x3,
+                  spacing: FcSpace.x3,
                   children: [
                     icon,
                     Flexible(child: label),
+                    // At the icon it would push this label out of line with the
+                    // others.
+                    if (widget.badge > 0) _badge(),
                   ],
                 ),
               ),

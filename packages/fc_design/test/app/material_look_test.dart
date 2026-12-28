@@ -538,5 +538,35 @@ void main() {
       );
       expect(bar.color, look.theme.colors.groupedPage);
     });
+
+    testWidgets('a badge at the rail leaves the labels in line', (
+      tester,
+    ) async {
+      await tester.pumpFcApp(
+        home: FcShell(
+          destinations: const [
+            FcDestination(id: 'chats', label: 'Chats', icon: FcIcon.chats),
+            FcDestination(
+              id: 'inbox',
+              label: 'Inbox',
+              icon: FcIcon.inbox,
+              badge: 5,
+            ),
+          ],
+          selected: 'chats',
+          onSelect: (_) {},
+          body: const NumbersPage(title: 'Page'),
+        ),
+        look: wide(Brightness.light),
+      );
+      expect(
+        tester.getTopLeft(find.text('Inbox')).dx,
+        tester.getTopLeft(find.text('Chats')).dx,
+      );
+      expect(
+        tester.getRect(find.text('5')).left,
+        greaterThan(tester.getRect(find.text('Inbox')).right),
+      );
+    });
   });
 }
