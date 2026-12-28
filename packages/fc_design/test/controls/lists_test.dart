@@ -38,6 +38,37 @@ void main() {
     );
   });
 
+  onBoth('only the header of a section is a heading', (tester, look) async {
+    await tester.pumpFc(
+      ListView(
+        children: const [
+          FcSection(
+            header: 'Memory',
+            footer: 'Older messages are summarized.',
+            children: [
+              FcRowSurface(
+                child: Column(
+                  children: [Text('48 of 200'), FcProgress(value: 0.24)],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+      look: look,
+    );
+    final heard = [
+      for (final node in tester.semantics.simulatedAccessibilityTraversal())
+        if (node.getSemanticsData() case final data)
+          (data.label, data.value, data.flagsCollection.isHeader),
+    ];
+    expect(heard, [
+      ('Memory', '', true),
+      ('48 of 200', '24%', false),
+      ('Older messages are summarized.', '', false),
+    ]);
+  });
+
   testWidgets('beside its page a list of iOS has no arrows', (tester) async {
     Future<void> show({required bool split, required int index}) => pumpAgain(
       tester,

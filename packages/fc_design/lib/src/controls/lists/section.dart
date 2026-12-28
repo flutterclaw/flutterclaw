@@ -163,6 +163,8 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final fc = context.fc;
     final title = Semantics(
+      // Without it the text below becomes a part of the heading.
+      container: true,
       header: true,
       child: NaturalText.label(
         text,
@@ -208,9 +210,12 @@ class _Footer extends StatelessWidget {
     final fc = context.fc;
     return Padding(
       padding: const EdgeInsets.fromLTRB(FcSpace.x4, FcSpace.x2, FcSpace.x4, 0),
-      child: NaturalText.label(
-        text,
-        style: fc.type.footnote.copyWith(color: fc.colors.textSecondary),
+      child: Semantics(
+        container: true,
+        child: NaturalText.label(
+          text,
+          style: fc.type.footnote.copyWith(color: fc.colors.textSecondary),
+        ),
       ),
     );
   }

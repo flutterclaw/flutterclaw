@@ -32,7 +32,7 @@ class MaterialFcSwitch extends StatelessWidget {
   );
 }
 
-class MaterialFcSlider extends StatelessWidget {
+class MaterialFcSlider extends StatefulWidget {
   const MaterialFcSlider({
     required this.value,
     required this.min,
@@ -53,19 +53,70 @@ class MaterialFcSlider extends StatelessWidget {
   final ValueChanged<double>? onChangeEnd;
 
   @override
-  Widget build(BuildContext context) => Slider(
-    value: value,
-    min: min,
-    max: max,
-    divisions: divisions,
-    label: words(value),
-    inactiveColor: context.colors.accentContainer,
-    semanticFormatterCallback: words,
-    onChanged: onChanged,
-    onChangeEnd: onChangeEnd,
-    // Lines up with the text above it; the handle has room of its own.
-    padding: const EdgeInsets.symmetric(horizontal: 4),
-  );
+  State<MaterialFcSlider> createState() => _MaterialFcSliderState();
+}
+
+class _MaterialFcSliderState extends State<MaterialFcSlider> {
+  final _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  /// One division, or a twentieth of the range as on every slider of Android.
+  double _stepped(int direction) =>
+      (widget.value +
+              direction * (widget.max - widget.min) / (widget.divisions ?? 20))
+          .clamp(widget.min, widget.max);
+
+  void _step(int direction) {
+    final next = _stepped(direction);
+    widget.onChanged!(next);
+    widget.onChangeEnd?.call(next);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget slider = Slider(
+      focusNode: _focus,
+      value: widget.value,
+      min: widget.min,
+      max: widget.max,
+      divisions: widget.divisions,
+      label: widget.words(widget.value),
+      inactiveColor: context.colors.accentContainer,
+      onChanged: widget.onChanged,
+      onChangeEnd: widget.onChangeEnd,
+      // Lines up with the text above it; the handle has room of its own.
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+    );
+    final enabled = widget.onChanged != null;
+    final up = _stepped(1);
+    final down = _stepped(-1);
+    // The slider would give the words in its bubble as its name, and a screen
+    // reader would say the value twice.
+    return ListenableBuilder(
+      listenable: _focus,
+      builder: (context, child) => Semantics(
+        container: true,
+        slider: true,
+        enabled: enabled,
+        focusable: enabled,
+        focused: enabled ? _focus.hasFocus : null,
+        value: widget.words(widget.value),
+        increasedValue: widget.words(up),
+        decreasedValue: widget.words(down),
+        onIncrease: enabled && up != widget.value ? () => _step(1) : null,
+        onDecrease: enabled && down != widget.value ? () => _step(-1) : null,
+        onFocus: enabled ? _focus.requestFocus : null,
+        excludeSemantics: true,
+        child: child,
+      ),
+      child: slider,
+    );
+  }
 }
 
 class MaterialFcCheckbox extends StatelessWidget {

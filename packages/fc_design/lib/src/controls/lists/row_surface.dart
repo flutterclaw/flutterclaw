@@ -44,7 +44,8 @@ class FcRowSurface extends StatelessWidget {
               horizontal: FcSpace.x4,
               vertical: FcSpace.x3,
             ),
-        child: child,
+        // Read after the header above it, and not as a part of the page.
+        child: Semantics(container: true, child: child),
       );
       if (separator == BorderSide.none) return content;
       return DecoratedBox(

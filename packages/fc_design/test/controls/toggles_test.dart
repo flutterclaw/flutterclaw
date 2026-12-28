@@ -132,6 +132,8 @@ void main() {
     final nodes = find.semantics.byLabel('Speed');
     expect(nodes, findsOne);
     final now = value();
+    expect(nodes.evaluate().single.getSemanticsData().label, 'Speed');
+    expect(nodes.evaluate().single, isSemantics(isFocused: true));
     expect(
       nodes.evaluate().single.getSemanticsData().value,
       '${(now * 100).round()}%',
