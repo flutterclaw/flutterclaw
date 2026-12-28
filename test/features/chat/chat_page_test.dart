@@ -291,6 +291,43 @@ void main() {
     expect(app.outside.calls.last, contains('example.org/tram'));
   });
 
+  testWidgets('asks for the rest of an output when its step is opened', (
+    tester,
+  ) async {
+    ToolStep step(String id, {required bool isCut}) => ToolStep(
+      id: id,
+      tool: 'terminal',
+      arguments: {'command': 'run $id'},
+      output: 'What $id says',
+      isOutputCut: isCut,
+    );
+    final chat = app.chatNamed('Trip to Lisbon')
+      ..show(
+        Timeline(
+          state: TimelineState.current,
+          items: [
+            Work(
+              id: 'w',
+              duration: const Duration(seconds: 3),
+              entries: [step('short', isCut: false), step('long', isCut: true)],
+            ),
+            const AgentReply(id: 'r', text: 'There it is.'),
+          ],
+        ),
+      );
+    await app.pump(tester, at: chatAt(chat.ref));
+    await tester.tap(find.textContaining('Worked for').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('run short').last);
+    await tester.pumpAndSettle();
+    expect(chat.calls, isNot(contains('readOutput long')));
+    await tester.tap(find.textContaining('run long').last);
+    await tester.pumpAndSettle();
+    expect(chat.calls.where((call) => call.startsWith('readOutput')), [
+      'readOutput long',
+    ]);
+  });
+
   testWidgets('leaves apps alone that a link could set off', (tester) async {
     app
         .chatNamed('Trip to Lisbon')

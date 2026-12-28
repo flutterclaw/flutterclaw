@@ -36,6 +36,10 @@ base mixin _ChatActions on _ChatSessionBase implements ChatHandle {
     }
   }
 
+  /// A gateway of OpenClaw has no way to ask for one message.
+  @override
+  Future<void> readOutput(String stepId) async {}
+
   @override
   void retry() {
     _around.core.retry();

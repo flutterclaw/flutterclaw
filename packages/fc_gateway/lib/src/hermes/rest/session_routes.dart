@@ -4,6 +4,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 import '../../server/request.dart';
 import '../encode/message_rows.dart';
 import '../encode/session_rows.dart';
+import '../encode/tool_preview.dart';
 import 'rest_context.dart';
 import 'rest_error.dart';
 import 'rest_input.dart';
@@ -93,6 +94,11 @@ HttpReply _messages(
   }
   final given = request.queryIntOrNull('limit', min: 0);
   final offset = request.queryInt('offset', 0, min: 0);
+  final preview = request.queryIntOrNull(
+    'tool_preview_chars',
+    min: 1,
+    max: 65536,
+  );
   final cursor = request.queryText('before_cursor');
   final before = cursor == null ? null : int.tryParse(cursor);
   if (cursor != null && (before == null || order == 'oldest' || offset > 0)) {
@@ -116,7 +122,13 @@ HttpReply _messages(
   return conditionalJson(request, {
     'session_id': resolved,
     'profile': found.agentId,
-    'messages': [for (final message in page.messages) messageRow(message)],
+    'messages': [
+      for (final message in page.messages)
+        {
+          ...messageRow(message),
+          if (preview != null) ...?toolPreview(message, preview),
+        },
+    ],
     'pagination': {
       'limit': limit,
       'offset': offset,

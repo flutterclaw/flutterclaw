@@ -64,6 +64,10 @@ final class FakeChat extends _FakeChatSheet
   }
 
   @override
+  Future<void> readOutput(String stepId) async =>
+      calls.add('readOutput $stepId');
+
+  @override
   void retry() => calls.add('retry');
 
   @override

@@ -135,6 +135,10 @@ abstract interface class ChatHandle {
   /// Loads older messages. Calls while it is loading do nothing.
   Future<void> loadOlder();
 
+  /// Reads the rest of the output of the step [stepId], if it is cut and the
+  /// machine gives more. The timeline shows it then.
+  Future<void> readOutput(String stepId);
+
   /// Loads the chat again after it failed.
   void retry();
 

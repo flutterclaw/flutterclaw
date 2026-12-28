@@ -198,11 +198,13 @@ final class Server {
     String command, {
     String text = 'ok',
     String name = 'terminal',
+    bool isCut = false,
   }) => _store({
     'role': 'tool',
     'tool_call_id': idOf(command),
     'tool_name': name,
     'content': text,
+    if (isCut) 'content_truncated': true,
   });
 
   /// The step of a model that only numbers its [calls], and what they run.

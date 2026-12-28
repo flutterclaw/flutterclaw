@@ -1,6 +1,7 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
+import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
 
 import 'rest_routes.dart';
@@ -93,6 +94,54 @@ void main() {
     final id = messages.first['id'];
     final single = await rest.get('/api/sessions/${session.id}/messages/$id');
     expect(single['message'], containsPair('id', id));
+  });
+
+  test('a long result of a tool can be asked for later', () async {
+    rest.phone.runtime.tools
+      ..register(
+        FakeTool(
+          'look',
+          handler: (_, _) async => ToolResult(text: 'found ' * 1000),
+        ),
+      )
+      ..register(
+        FakeTool(
+          'text_to_speech',
+          handler: (_, _) async => ToolResult(text: 'a card ' * 1000),
+        ),
+      );
+    rest.phone.model
+      ..calls('look', const {})
+      ..calls('text_to_speech', const {})
+      ..says('There it is.');
+    await rest.phone.ask('Look.', sessionId: session.id);
+    final path = '/api/sessions/${session.id}/messages';
+    Future<Map<String?, JsonMap>> results(Map<String, String> query) async => {
+      for (final row in (await rest.get(
+        path,
+        query: query,
+      )).objects('messages'))
+        if (row['role'] == 'tool') row.str('tool_name'): row,
+    };
+
+    final whole = await results(const {});
+    final long = whole['look']!.str('content')!;
+    expect(whole['look']!['content_truncated'], isNull);
+    final cut = await results(const {'tool_preview_chars': '100'});
+    expect(cut['look']!['content'], long.substring(0, 100));
+    expect(cut['look']!['content_truncated'], isTrue);
+    expect(cut['look']!['content_chars'], long.length);
+    expect(cut['look']!['content_bytes'], long.length);
+    // Clients make a card of it.
+    expect(cut['text_to_speech'], whole['text_to_speech']);
+    final one = await rest.get('$path/${cut['look']!['id']}');
+    expect(one.object('message')!['content'], long);
+    final bad = await rest.send(
+      'GET',
+      path,
+      query: {'tool_preview_chars': '0'},
+    );
+    expect(bad.status, 422);
   });
 
   test('the timeline lists what was asked', () async {

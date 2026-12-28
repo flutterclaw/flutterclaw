@@ -77,13 +77,15 @@ characters.
 | Hermes, `session.resume` with all messages | 907 KB | 2 |
 | Hermes, `session.resume` with `display_projection` | 985 KB | 1 |
 | Hermes, `session.resume` without the messages | 1.9 KB | 1 |
-| Hermes, the last 100 messages over REST | 182 KB | 1 |
+| Hermes, the last 100 messages over REST, as the app asks | 63 KB | 1 |
 | OpenClaw, `chat.history` with its default of 200 messages | 374 KB | 1 |
 | Hermes, an answer of 200 pieces of text in two seconds | 24 KB | 54 |
 
-The app opens a chat with the third and the fourth line together, 184 KB. Nearly all
-of that is the results of tools. A client that asks for everything gets the results in
-full, as from a Hermes server.
+The app opens a chat with the third and the fourth line together, 65 KB. Of each result
+of a tool it takes the first 2,048 characters, and reads the rest when somebody opens the
+step. A chat whose last turn used 200 tools, with results of 400 to 30,000 characters,
+opens with five requests and 427 KB; with all of the results it was 2.1 MB. A client
+that asks for everything gets it, as from a Hermes server.
 
 ## On a phone
 

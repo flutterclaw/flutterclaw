@@ -16,6 +16,7 @@ class Foldable extends StatefulWidget {
     required this.body,
     this.id,
     this.initiallyOpen = false,
+    this.onUnfold,
     super.key,
   });
 
@@ -24,6 +25,9 @@ class Foldable extends StatefulWidget {
   final Object? id;
 
   final bool initiallyOpen;
+
+  /// Called when somebody opens it.
+  final VoidCallback? onUnfold;
 
   /// Builds the title, which calls `toggle`.
   final Widget Function(BuildContext context, bool open, VoidCallback toggle)
@@ -68,6 +72,7 @@ class _FoldableState extends State<Foldable>
     FcTranscript.keepStill(context);
     setState(() => _open = !_open);
     if (_key case final key?) FcTranscript.memoryOf(context)?[key] = _open;
+    if (_open) widget.onUnfold?.call();
     if (context.fc.motion.reduced) {
       _size.value = _open ? 1 : 0;
     } else {

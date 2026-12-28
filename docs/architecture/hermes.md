@@ -66,9 +66,9 @@ otherwise.
   turn runs; `is_error` of the result of a tool that failed; `row_kind: compaction` of a
   summary; `user_row_id` in `message.start`. `approval.settled` and `clarify.settled` say how
   it ended: `reason`, in the words of `request.cancel`, `choice` and `answered_by`. Clients that do
-  not know these fields ignore them. On a Hermes server the app does without them: it compares the
-  words, the ids of the calls and the times. A turn that was stopped before it said anything leaves
-  a hidden message with `finish_reason: interrupted`, as Hermes stores it behind a tool.
+  not know these fields ignore them, and [the app can do without](#rows-and-events). A turn that was
+  stopped before it said anything leaves a hidden message with `finish_reason: interrupted`, as
+  Hermes stores it behind a tool.
 - **The face of an agent.** Hermes knows no emoji for a profile. Ours is a note in the open part of the row, `ui_meta.emoji`.
 - **After a restart** no client can get the events it missed. A client that names a chat in
   `client.hello` whose events are gone is told `snapshot_required`, and gets `session.reclaimed`
@@ -79,6 +79,43 @@ otherwise.
   many in `delegations`. `killed` is always 0: programs of an agent end with its command.
 - **The official Hermes mobile app is closed source.** We never tested against it
   and do not claim that it works.
+
+## Rows and events
+
+A client learns of a chat in two ways: from the rows that the server has stored, and from events while
+a turn runs. Both tell the same story, neither tells all of it, and an event does not say in which row
+its words will be. This is how the app makes one chat of them. The code is in
+`packages/fc_client/lib/src/timeline`.
+
+- **First rows, then events.** The app follows a chat with `session.resume` and holds the events that
+  come. Then it reads the last rows, back to the message that the agent works on, and asks for the
+  events of the running turn until they begin before the end of the rows. Of these events it takes the
+  ones that say more than the rows. A tool is known by the id of its call and what it was called with, a
+  text by its number in the turn (`segment`), a thought by its words.
+- **Names that stay.** Whoever reads must not lose the place, so whatever is on the screen keeps its id
+  for good. A turn is called by the `submission_id` of the message that began it. If there is none, it is
+  called by its `turn_id`, or by the number of its first row. A step is called by the call before it. When
+  the app learns more later, the first name stays; it is saved together with the last 60 rows of the chat.
+- **After a gap.** The connection says with `replay` what it missed, and the events that come again
+  close a short gap. When they are gone (`snapshot_required`, or an older server), the app reads rows back
+  to something that it knows, and what it saw stays where the rows have nothing about it. What nobody
+  can know any more is said that way: a message that may have arrived is "uncertain", and a tool whose
+  result is lost is no longer shown as running.
+- **What waits.** `pending` lists the messages in the line, and the notes to the running turn with
+  `steering: true`. The app also remembers its own notes, because a Hermes server lists them only until the
+  agent took them over. `pending_steer` is something else: in the result of a turn, a note that the
+  agent never read. The gateway of Hermes makes the next message of it, and so does the phone, so a client has
+  nothing to do. Hermes hands it back only to its command line and in `/v1/runs`; the phone does not.
+- **Long results.** The app asks for 2,048 characters of each result of a tool (`tool_preview_chars`), as
+  Desktop does, and reads the message by its number when somebody opens the step. The results that
+  clients show as cards come whole.
+- **Without our fields** a client still gets every message, answer and tool in the right order, and
+  each turn has its end. It compares words, ids of calls and times instead of `turn_id` and `user_row_id`.
+  What it can miss is small: a failed tool whose result does not begin with "Error" looks finished, a
+  summary is not mentioned, two turns of a routine or a helper without a message between them can look
+  like one, an answered request does not say by whom, and the words of a voice note come with the
+  end of the turn. `packages/fc_client/test/e2e/phone_fields_test.dart` runs the app that way, and
+  `test/timeline/histories_test.dart` runs random histories of both kinds of server.
 
 ## Routines
 

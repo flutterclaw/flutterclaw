@@ -39,6 +39,7 @@ final class FcStep extends FcWorkEntry {
     this.details = const [],
     this.parallel = false,
     this.onOpen,
+    this.onUnfold,
   });
 
   /// "Checked your calendar", or "Checking your calendar" while it runs. Never the
@@ -72,6 +73,9 @@ final class FcStep extends FcWorkEntry {
   /// Shows more about it on a page of its own, such as the chat of a helper. For
   /// a step without [details].
   final VoidCallback? onOpen;
+
+  /// Somebody wants to see the [details], of which there may be more.
+  final VoidCallback? onUnfold;
 }
 
 /// What the agent thought before it went on.

@@ -3,6 +3,7 @@
 library;
 
 import 'package:fc_client/src/api/chat_handle.dart';
+import 'package:fc_client/src/api/timeline.dart';
 import 'package:fc_client/src/api/trouble.dart';
 import 'package:test/test.dart';
 
@@ -71,6 +72,34 @@ void main() {
       ..end('One, two, three.');
     await viewer.sees([...before, 'me: Count', 'agent: One, two, three.']);
   });
+
+  test(
+    'the beginning of an output stays when there is no way to the rest',
+    () async {
+      server
+        ..store('user', 'Look')
+        ..store('assistant', '', {
+          'tool_calls': [
+            {
+              'id': 'call_7f3a91c2look',
+              'type': 'function',
+              'function': {'name': 'look', 'arguments': '{}'},
+            },
+          ],
+        })
+        ..store('tool', 'The beg', {
+          'tool_call_id': 'call_7f3a91c2look',
+          'tool_name': 'look',
+          'content_truncated': true,
+        });
+      await rig.reconnect();
+      await viewer.sees([...before, 'me: Look', 'work: look done']);
+      ToolStep step() => (viewer.items.last as Work).entries.single as ToolStep;
+      expect(step().isOutputCut, isTrue);
+      await expectLater(chat.readOutput(step().id), throwsA(isA<Trouble>()));
+      expect(step().output, 'The beg');
+    },
+  );
 
   test('a message whose receipt was lost is not said twice', () async {
     server.methods['prompt.submit'] = (params) async {

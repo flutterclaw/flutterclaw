@@ -46,6 +46,7 @@ class FcWorkStep extends StatelessWidget {
           )
         : Foldable(
             id: step.id,
+            onUnfold: step.onUnfold,
             header: (context, open, toggle) => MergeSemantics(
               child: Semantics(
                 container: true,

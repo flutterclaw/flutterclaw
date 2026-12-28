@@ -140,7 +140,7 @@ Future<void> _hermes(
         'order': 'latest',
         'include_compacted': 'true',
         'inline_images': 'false',
-        'tool_preview_chars': '16384',
+        'tool_preview_chars': '2048',
       },
     ),
   );

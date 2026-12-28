@@ -14,6 +14,7 @@ import 'step_changes.dart';
 import 'stretch.dart';
 import 'stretch_list.dart';
 import 'tool_facts.dart';
+import 'tool_outputs.dart';
 import 'turn_tracker.dart';
 import 'waiting_messages.dart';
 
@@ -30,6 +31,7 @@ final class TimelineBook {
     KeyBook? keys,
   }) : keys = keys ?? KeyBook() {
     waiting = WaitingMessages(keys: this.keys, file: file);
+    outputs = ToolOutputs(stretches, file);
     _tracker = TurnTracker(
       stretches: stretches,
       waiting: waiting,
@@ -57,6 +59,7 @@ final class TimelineBook {
   /// Messages that no turn has begun with.
   late final WaitingMessages waiting;
   late final AskPlaces asks = AskPlaces(stretches);
+  late final ToolOutputs outputs;
   late final TurnTracker _tracker;
   late final PageMerger _pages;
   int _notices = 0;

@@ -33,8 +33,9 @@ final class Transcript {
   /// Nobody looks for something in more rows than these.
   static const int _maxRows = 1000;
 
-  /// What a card shows of the output of a tool.
-  static const int _outputChars = 16384;
+  /// How much of the output of a tool comes with its row, as much as the apps of
+  /// Hermes ask for. Few people open a step, and then the rest is read.
+  static const int _outputChars = 2048;
 
   final HermesLine _line;
   final String sessionId;

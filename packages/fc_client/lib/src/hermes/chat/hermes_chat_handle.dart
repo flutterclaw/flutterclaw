@@ -9,6 +9,7 @@ import 'chat_settings.dart';
 import 'hermes_chat.dart';
 import 'rewrite_actions.dart';
 import 'turn_actions.dart';
+import 'whole_outputs.dart';
 
 /// One opening of a [HermesChat].
 final class HermesChatHandle implements ChatHandle {
@@ -20,6 +21,7 @@ final class HermesChatHandle implements ChatHandle {
 
   late final TurnActions _turns = TurnActions(_chat);
   late final RewriteActions _rewrites = RewriteActions(_chat, _turns);
+  late final WholeOutputs _outputs = WholeOutputs(_chat);
   late final ChatSettings _settings = ChatSettings(_chat);
   late final ChatCommands _commands = ChatCommands(
     _chat,
@@ -50,6 +52,9 @@ final class HermesChatHandle implements ChatHandle {
 
   @override
   Future<void> loadOlder() => _chat.loadOlder();
+
+  @override
+  Future<void> readOutput(String stepId) => _outputs.read(stepId);
 
   @override
   void retry() => _chat.retry();

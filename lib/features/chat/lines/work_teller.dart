@@ -18,6 +18,7 @@ final class WorkTeller {
     required this.texts,
     required this.showsThoughts,
     this.onHelper,
+    this.onCutOutput,
   });
 
   final Words words;
@@ -29,6 +30,9 @@ final class WorkTeller {
 
   /// Opens the chat of a helper.
   final void Function(String chatId)? onHelper;
+
+  /// Somebody opens a step that shows only the beginning of its output.
+  final void Function(String stepId)? onCutOutput;
 
   final Expando<FcWorkEntry> _told = Expando();
 
@@ -192,6 +196,7 @@ final class WorkTeller {
           : step.summary,
       details: _details(step, deed),
       parallel: step.isParallel,
+      onUnfold: step.isOutputCut ? () => onCutOutput?.call(step.id) : null,
     );
   }
 

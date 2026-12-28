@@ -184,7 +184,10 @@ void _mergeStep(Stretch into, Step stored, Step shown) {
 
 ToolStep _tool(ToolStep stored, ToolStep shown) {
   final hadResult = shown.isEndKnown;
-  final hasMore = stored.isOutputCut && !shown.isOutputCut && hadResult;
+  final hasMore =
+      hadResult &&
+      stored.isOutputCut &&
+      (shown.output?.length ?? 0) > (stored.output?.length ?? 0);
   return ToolStep(
     id: stored.id,
     tool: stored.tool,

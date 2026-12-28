@@ -53,6 +53,11 @@ class _ConversationState extends ConsumerState<Conversation> {
     }
   }
 
+  /// The beginning stays there when the rest cannot be read.
+  void _readOutput(String stepId) => unawaited(
+    widget.acts.handle.readOutput(stepId).onError<Trouble>((_, _) {}),
+  );
+
   WorkTeller _tellerFor(BuildContext context) {
     final words = context.words;
     final showsThoughts = ref
@@ -72,6 +77,7 @@ class _ConversationState extends ConsumerState<Conversation> {
       texts: widget.texts,
       showsThoughts: showsThoughts,
       onHelper: widget.acts.openHelper,
+      onCutOutput: _readOutput,
     );
   }
 
