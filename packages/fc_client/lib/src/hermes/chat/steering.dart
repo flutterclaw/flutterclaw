@@ -37,6 +37,12 @@ final class Steering {
     detail: 'The machine does not say whether the agent got this message',
   );
 
+  static const NoteReceipt _refused = (
+    outcome: NoteOutcome.refused,
+    generation: null,
+    storedAs: null,
+  );
+
   final HermesLine _line;
   final Handovers _handovers;
 
@@ -62,6 +68,7 @@ final class Steering {
     if (working != null && await _canGiveQueued(sessionId, working)) {
       return _throughLine(sessionId, id, text);
     }
+    if (_handovers.wasPrompt(id)) return _refused;
     final before = await lastRow();
     cancel?.throwIfCancelled();
     // The machine does not know a note again that comes twice.
@@ -91,6 +98,7 @@ final class Steering {
     String id,
     String text,
   ) async {
+    _handovers.sendPrompt(id);
     final sent = await _prompts.submit(
       sessionId,
       text,

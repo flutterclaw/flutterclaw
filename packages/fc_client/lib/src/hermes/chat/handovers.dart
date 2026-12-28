@@ -41,6 +41,12 @@ final class Handovers {
 
   void ask(String id) => _add(id, {'left': true, 'asked': true});
 
+  /// The message [id] was sent as a prompt, which the machine knows again. As a
+  /// note it would be there a second time.
+  bool wasPrompt(String id) => _of(id)?.flag('sent') ?? false;
+
+  void sendPrompt(String id) => _add(id, {'sent': true});
+
   /// The admission of the turn that the message [id] stops to begin at once.
   String? stoppedBy(String id) => _of(id)?.text('stops');
 

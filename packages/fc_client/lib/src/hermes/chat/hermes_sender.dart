@@ -203,7 +203,9 @@ final class HermesSender implements ChatSender {
     final showsTyped = prompt != null && _line.connection.isOfThisApp;
     final isKnownAgain = _line.connection.isCanonical;
     final waiting = _chatOf(chat.chatId)?.book.waiting;
-    if (!isKnownAgain) {
+    if (isKnownAgain) {
+      _handovers.sendPrompt(id);
+    } else {
       final before = await _lastRow(chat);
       cancel?.throwIfCancelled();
       _handovers.begin(id, lastRow: before);
@@ -251,6 +253,7 @@ final class HermesSender implements ChatSender {
         lastRow: () => _lastRow(chat),
         cancel: cancel,
       );
+      if (outcome != NoteOutcome.refused) _handovers.end(id);
       if (outcome == NoteOutcome.delivered) {
         shown == null
             ? ChatPage.addNote(

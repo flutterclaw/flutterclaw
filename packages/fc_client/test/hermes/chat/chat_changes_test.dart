@@ -262,6 +262,28 @@ void main() {
     });
   });
 
+  test('A message that began a turn is not given to that as a note when the '
+      'answer was lost', () async {
+    server
+      ..methods['prompt.steer_queued'] = ((_) =>
+          throw refusal('unsupported_control'))
+      ..methods['session.steer'] = ((_) => {'status': 'queued'})
+      ..methods['prompt.submit'] = (params) async {
+        server
+          ..methods.remove('prompt.submit')
+          ..submit(params);
+        await server.drop();
+        return null;
+      };
+    chat.send(const ChatMessage(text: 'Go'));
+    await until(() => server.isRunning);
+    await rig.reconnect();
+    await until(() => rig.app.outbox.of(ChatRig.ref).value.isEmpty);
+    server.end('Done');
+    await viewer.sees(['me: Hello', 'agent: Hi', 'me: Go', 'agent: Done']);
+    expect(server.paramsOf('session.steer'), isEmpty);
+  });
+
   group('Saying something differently', () {
     /// Refuses the first time, after [before].
     void refuseOnce({void Function()? before}) {
