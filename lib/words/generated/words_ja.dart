@@ -7757,6 +7757,13 @@ class WordsJa extends Words {
       'このスマートフォンでは実行できません。HermesまたはOpenClawが動くコンピュータを接続してください。そのエージェントは必要なものをすべて備えています。';
 
   @override
+  String get phoneLinuxLeftOut => 'Not in this edition';
+
+  @override
+  String get phoneLinuxLeftOutWhy =>
+      'Google Play doesn’t let an app run programs that don’t come with it. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.';
+
+  @override
   String get pickModel => 'モデル';
 
   @override

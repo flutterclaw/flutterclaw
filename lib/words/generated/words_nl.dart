@@ -7981,6 +7981,13 @@ class WordsNl extends Words {
       'Deze telefoon kan het niet draaien. Koppel een computer met Hermes of OpenClaw: de agents daar hebben alles wat ze nodig hebben.';
 
   @override
+  String get phoneLinuxLeftOut => 'Not in this edition';
+
+  @override
+  String get phoneLinuxLeftOutWhy =>
+      'Google Play doesn’t let an app run programs that don’t come with it. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.';
+
+  @override
   String get pickModel => 'Model';
 
   @override

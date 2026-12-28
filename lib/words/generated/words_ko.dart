@@ -7762,6 +7762,13 @@ class WordsKo extends Words {
       '이 휴대폰에서는 실행할 수 없어요. Hermes나 OpenClaw를 실행하는 컴퓨터를 연결하세요. 그곳의 에이전트는 필요한 것을 모두 갖추고 있어요.';
 
   @override
+  String get phoneLinuxLeftOut => 'Not in this edition';
+
+  @override
+  String get phoneLinuxLeftOutWhy =>
+      'Google Play doesn’t let an app run programs that don’t come with it. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.';
+
+  @override
   String get pickModel => '모델';
 
   @override

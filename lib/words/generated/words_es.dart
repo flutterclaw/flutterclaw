@@ -7970,6 +7970,13 @@ class WordsEs extends Words {
       'Este teléfono no puede ejecutarlo. Conecta un equipo con Hermes u OpenClaw: sus agentes tienen todo lo necesario.';
 
   @override
+  String get phoneLinuxLeftOut => 'No disponible en esta edición';
+
+  @override
+  String get phoneLinuxLeftOutWhy =>
+      'Google Play no permite que una app ejecute programas que no vienen con ella. Conecta un equipo con Hermes u OpenClaw: sus agentes tienen todo lo necesario.';
+
+  @override
   String get pickModel => 'Modelo';
 
   @override

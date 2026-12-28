@@ -8013,6 +8013,13 @@ class WordsPt extends Words {
       'Este celular não consegue executá-lo. Conecte um computador com Hermes ou OpenClaw: os agentes lá têm tudo o que precisam.';
 
   @override
+  String get phoneLinuxLeftOut => 'Not in this edition';
+
+  @override
+  String get phoneLinuxLeftOutWhy =>
+      'Google Play doesn’t let an app run programs that don’t come with it. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.';
+
+  @override
   String get pickModel => 'Modelo';
 
   @override

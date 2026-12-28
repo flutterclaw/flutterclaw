@@ -173,6 +173,7 @@ class _ForAgents extends ConsumerWidget {
             iconTile: true,
             title: words.phoneLinux,
             subtitle: switch (linux) {
+              LinuxUnsupported(isLeftOut: true) => words.phoneLinuxLeftOut,
               LinuxUnsupported() => words.phoneLinuxCannot,
               LinuxMissing() => words.phoneLinuxMissing,
               LinuxInstalling(:final done) => words.phoneLinuxInstalling(

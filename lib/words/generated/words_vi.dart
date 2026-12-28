@@ -7927,6 +7927,13 @@ class WordsVi extends Words {
       'Điện thoại này không chạy được Linux. Hãy kết nối một máy tính có Hermes hoặc OpenClaw: trợ lý trên đó có đủ mọi thứ cần thiết.';
 
   @override
+  String get phoneLinuxLeftOut => 'Not in this edition';
+
+  @override
+  String get phoneLinuxLeftOutWhy =>
+      'Google Play doesn’t let an app run programs that don’t come with it. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.';
+
+  @override
   String get pickModel => 'Mô hình';
 
   @override

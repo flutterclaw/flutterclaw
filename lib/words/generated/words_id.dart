@@ -7948,6 +7948,13 @@ class WordsId extends Words {
       'Ponsel ini tidak bisa menjalankannya. Hubungkan komputer dengan Hermes atau OpenClaw: agen di sana punya semua yang dibutuhkan.';
 
   @override
+  String get phoneLinuxLeftOut => 'Not in this edition';
+
+  @override
+  String get phoneLinuxLeftOutWhy =>
+      'Google Play doesn’t let an app run programs that don’t come with it. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.';
+
+  @override
   String get pickModel => 'Model';
 
   @override

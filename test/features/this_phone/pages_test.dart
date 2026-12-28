@@ -166,6 +166,18 @@ void main() {
       expect(app.navigator.place.covers.last, isA<AddMachineCover>());
     });
 
+    testWidgets('is missing in the edition and not in the phone', (
+      tester,
+    ) async {
+      app.linux.state.value = const LinuxUnsupported(isLeftOut: true);
+      await show(tester, const [ThisPhoneSpot()]);
+      await tapOn(tester, find.text('Not in this edition'));
+      expect(find.text('Not on this phone'), findsNothing);
+      expect(find.textContaining('This phone can’t'), findsNothing);
+      expect(find.textContaining('Google Play doesn’t let'), findsOneWidget);
+      expect(find.text('Connect a machine'), findsOneWidget);
+    });
+
     testWidgets('is not offered on an iPhone, whatever is reported', (
       tester,
     ) async {

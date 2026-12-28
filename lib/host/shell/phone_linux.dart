@@ -22,7 +22,9 @@ final Logger _log = Logger('host.linux');
 /// [LinuxHome] of a build that has none, and of iOS.
 final class NoLinux implements LinuxHome {
   @override
-  final LiveValue<LinuxState> state = LiveValue(const LinuxUnsupported());
+  final LiveValue<LinuxState> state = LiveValue(
+    const LinuxUnsupported(isLeftOut: true),
+  );
 
   @override
   Future<void> install() =>

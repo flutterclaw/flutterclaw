@@ -59,6 +59,17 @@ class _LinuxPageState extends ConsumerState<LinuxPage> with Acting<LinuxPage> {
     final state = ref.watch(linuxProvider).state.watch(context);
     final isAndroid = ref.watch(factsProvider).isAndroid;
     if (state is LinuxUnsupported || !isAndroid) {
+      final (title, text) = switch (state) {
+        _ when !isAndroid => (
+          words.phoneLinuxNotHere,
+          words.phoneLinuxNotHereWhy,
+        ),
+        LinuxUnsupported(isLeftOut: true) => (
+          words.phoneLinuxLeftOut,
+          words.phoneLinuxLeftOutWhy,
+        ),
+        _ => (words.phoneLinuxCannot, words.phoneLinuxCannotWhy),
+      };
       return FcPage(
         title: words.phoneLinux,
         grouped: true,
@@ -67,12 +78,8 @@ class _LinuxPageState extends ConsumerState<LinuxPage> with Acting<LinuxPage> {
             hasScrollBody: false,
             child: FcEmpty(
               icon: FcIcon.terminal,
-              title: isAndroid
-                  ? words.phoneLinuxCannot
-                  : words.phoneLinuxNotHere,
-              text: isAndroid
-                  ? words.phoneLinuxCannotWhy
-                  : words.phoneLinuxNotHereWhy,
+              title: title,
+              text: text,
               action: words.linkAddMachine,
               onAction: () => context.cover(const AddMachineCover()),
             ),

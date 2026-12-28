@@ -12796,6 +12796,18 @@ abstract class Words {
   /// **'This phone can’t run it. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.'**
   String get phoneLinuxCannotWhy;
 
+  /// The app from Google Play comes without Linux, although the phone could run it
+  ///
+  /// In en, this message translates to:
+  /// **'Not in this edition'**
+  String get phoneLinuxLeftOut;
+
+  /// No description provided for @phoneLinuxLeftOutWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play doesn’t let an app run programs that don’t come with it. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.'**
+  String get phoneLinuxLeftOutWhy;
+
   /// Title of the sheet on which a model is chosen
   ///
   /// In en, this message translates to:

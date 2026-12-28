@@ -7958,6 +7958,13 @@ class WordsHi extends Words {
       'यह फ़ोन इसे नहीं चला सकता। Hermes या OpenClaw वाला कंप्यूटर कनेक्ट करें: वहाँ के एजेंटों के पास ज़रूरत की हर चीज़ है।';
 
   @override
+  String get phoneLinuxLeftOut => 'Not in this edition';
+
+  @override
+  String get phoneLinuxLeftOutWhy =>
+      'Google Play doesn’t let an app run programs that don’t come with it. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.';
+
+  @override
   String get pickModel => 'मॉडल';
 
   @override

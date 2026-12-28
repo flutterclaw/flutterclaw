@@ -8053,6 +8053,13 @@ class WordsPl extends Words {
       'Ten telefon nie może go uruchomić. Połącz się z komputerem, na którym działa Hermes lub OpenClaw: tamtejsi agenci mają wszystko, czego potrzebują.';
 
   @override
+  String get phoneLinuxLeftOut => 'Not in this edition';
+
+  @override
+  String get phoneLinuxLeftOutWhy =>
+      'Google Play doesn’t let an app run programs that don’t come with it. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.';
+
+  @override
   String get pickModel => 'Model';
 
   @override

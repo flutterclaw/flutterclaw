@@ -7874,6 +7874,13 @@ class WordsTh extends Words {
       'โทรศัพท์เครื่องนี้รันไม่ได้ เชื่อมต่อคอมพิวเตอร์ที่มี Hermes หรือ OpenClaw เอเจนต์ที่นั่นมีทุกอย่างที่ต้องใช้';
 
   @override
+  String get phoneLinuxLeftOut => 'Not in this edition';
+
+  @override
+  String get phoneLinuxLeftOutWhy =>
+      'Google Play doesn’t let an app run programs that don’t come with it. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.';
+
+  @override
   String get pickModel => 'โมเดล';
 
   @override

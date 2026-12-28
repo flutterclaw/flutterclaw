@@ -8027,6 +8027,13 @@ class WordsCs extends Words {
       'Tento telefon ho nezvládne spustit. Připojte počítač s Hermes nebo OpenClaw: tamní agenti mají všechno, co potřebují.';
 
   @override
+  String get phoneLinuxLeftOut => 'Not in this edition';
+
+  @override
+  String get phoneLinuxLeftOutWhy =>
+      'Google Play doesn’t let an app run programs that don’t come with it. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.';
+
+  @override
   String get pickModel => 'Model';
 
   @override

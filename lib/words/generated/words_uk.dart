@@ -8052,6 +8052,13 @@ class WordsUk extends Words {
       'Цей телефон не може його запустити. Підключіть комп’ютер із Hermes або OpenClaw: агенти там мають усе потрібне.';
 
   @override
+  String get phoneLinuxLeftOut => 'Not in this edition';
+
+  @override
+  String get phoneLinuxLeftOutWhy =>
+      'Google Play doesn’t let an app run programs that don’t come with it. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.';
+
+  @override
   String get pickModel => 'Модель';
 
   @override

@@ -2111,6 +2111,8 @@
   "phoneLinuxNotHereWhy": "iOS no permite que las apps ejecuten otros programas. Conecta un equipo con Hermes u OpenClaw: sus agentes tienen todo lo necesario.",
   "phoneLinuxCannot": "No disponible en este teléfono",
   "phoneLinuxCannotWhy": "Este teléfono no puede ejecutarlo. Conecta un equipo con Hermes u OpenClaw: sus agentes tienen todo lo necesario.",
+  "phoneLinuxLeftOut": "No disponible en esta edición",
+  "phoneLinuxLeftOutWhy": "Google Play no permite que una app ejecute programas que no vienen con ella. Conecta un equipo con Hermes u OpenClaw: sus agentes tienen todo lo necesario.",
   "pickModel": "Modelo",
   "pickModelHint": "Buscar modelos",
   "pickModelNone": "Ningún modelo coincide con “{query}”.",
