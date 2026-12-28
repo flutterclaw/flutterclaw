@@ -114,7 +114,9 @@ final class HermesSender implements ChatSender {
           !isRepeated &&
           prompt == null &&
           !text.trimLeft().startsWith('/');
-      if (isNote && await _steer(chat, id, parts.text, state.pending)) return;
+      if (isNote && await _steer(chat, id, parts.text, state.pending, cancel)) {
+        return;
+      }
       await _submit(chat, id, parts, mode, state.pending, text, cancel);
     }),
   );
@@ -202,7 +204,9 @@ final class HermesSender implements ChatSender {
     final isKnownAgain = _line.connection.isCanonical;
     final waiting = _chatOf(chat.chatId)?.book.waiting;
     if (!isKnownAgain) {
-      _handovers.begin(id, lastRow: await _lastRow(chat));
+      final before = await _lastRow(chat);
+      cancel?.throwIfCancelled();
+      _handovers.begin(id, lastRow: before);
       waiting?.setUnclear(id, isUnclear: true);
     }
     try {
@@ -234,6 +238,7 @@ final class HermesSender implements ChatSender {
     String id,
     String text,
     List<HermesAdmission> pending,
+    CancelToken? cancel,
   ) async {
     final shown = _chatOf(chat.chatId);
     shown?.book.waiting.setNote(id, isNote: true);
@@ -244,6 +249,7 @@ final class HermesSender implements ChatSender {
         text: text,
         working: pending.working?.id,
         lastRow: () => _lastRow(chat),
+        cancel: cancel,
       );
       if (outcome == NoteOutcome.delivered) {
         shown == null

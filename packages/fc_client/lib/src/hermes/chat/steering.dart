@@ -49,19 +49,23 @@ final class Steering {
 
   /// Hands over the message [id], which says [text]. [working] is the admission
   /// of the turn that runs, if that began with a message, and [lastRow] the last
-  /// row that is stored.
+  /// row that is stored. With [cancel] somebody else sends it from then on, over
+  /// a new connection.
   Future<NoteReceipt> steer(
     String sessionId, {
     required String id,
     required String text,
     required String? working,
     required Future<int?> Function() lastRow,
+    CancelToken? cancel,
   }) async {
     if (working != null && await _canGiveQueued(sessionId, working)) {
       return _throughLine(sessionId, id, text);
     }
+    final before = await lastRow();
+    cancel?.throwIfCancelled();
     // The machine does not know a note again that comes twice.
-    _handovers.begin(id, lastRow: await lastRow());
+    _handovers.begin(id, lastRow: before);
     final HermesCorrection note;
     try {
       note = await _prompts.steer(sessionId, text);

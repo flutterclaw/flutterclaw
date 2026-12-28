@@ -215,6 +215,28 @@ void main() {
       ]);
     });
 
+    test('is given to it once when the connection breaks before', () async {
+      chat.close();
+      final arrival = Completer<void>();
+      server.slowness = arrival.future;
+      final pages = server.pagesRead;
+      final again = rig.app.openChat(ChatRig.ref);
+      addTearDown(again.close);
+      again.send(const ChatMessage(text: 'Faster'));
+      // The chat reads its rows, and the note asks for the last one.
+      await until(() => server.pagesRead == pages + 2);
+      expect(server.paramsOf('session.steer'), isEmpty);
+      await server.drop();
+      await rig.reconnect();
+      // Whoever sends it over the new connection asks as well.
+      await until(() => server.pagesRead > pages + 2);
+      arrival.complete();
+      await handedOver();
+      // The answer to this comes after everything that is on its way.
+      await rig.machine.agents.refresh();
+      expect(server.paramsOf('session.steer'), hasLength(1));
+    });
+
     test('begins a turn of its own when the last one just ended', () async {
       server.methods['session.steer'] = (_) {
         server.end('Done');
