@@ -61,9 +61,10 @@ final class LocalAgents implements AgentService {
   @override
   AgentProfile get defaultAgent => _profile(_defaultId);
 
+  /// Null as soon as somebody deletes the agent: nothing new may begin for it.
   @override
   AgentProfile? find(String id) =>
-      _agents.containsKey(id) ? _profile(id) : null;
+      _agents.containsKey(id) && !_deleting.contains(id) ? _profile(id) : null;
 
   /// The setting may name an agent that was deleted or restored from a backup
   /// of another phone.
@@ -172,6 +173,7 @@ final class LocalAgents implements AgentService {
 
   @override
   Future<void> delete(String id) async {
+    if (_deleting.contains(id)) return;
     final agent = requireAgent(_kernel, id);
     if (agent.isDefault) {
       throw const RuntimeRefusal(
@@ -181,7 +183,7 @@ final class LocalAgents implements AgentService {
             'first.',
       );
     }
-    if (!_deleting.add(agent.id)) return;
+    _deleting.add(agent.id);
     try {
       await AgentRemoval(_kernel).run(agent.id);
       _trash.add(Directory(agent.home), now: _kernel.now);

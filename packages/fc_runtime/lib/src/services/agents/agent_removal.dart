@@ -1,9 +1,11 @@
 import 'package:fc_core/fc_core.dart';
 
 import '../../api/principal.dart';
+import '../../api/prompt.dart';
 import '../../api/refusal.dart';
 import '../../api/runtime.dart';
 import '../../api/session.dart';
+import '../../engine/parts.dart';
 import '../../kernel/kernel.dart';
 import '../../tools/terminal/background_jobs.dart';
 
@@ -16,8 +18,10 @@ final class AgentRemoval {
 
   final Kernel _kernel;
 
-  /// Can be repeated when it was interrupted.
+  /// Can be repeated when it was interrupted. Nothing new may begin for the agent
+  /// meanwhile.
   Future<void> run(String agentId) async {
+    await _stopWork(agentId);
     // Routines first: they would start new conversations.
     for (final job in _kernel.cron.jobs(agentId: agentId)) {
       await _kernel.cron.delete(job.id);
@@ -34,6 +38,31 @@ final class AgentRemoval {
         .forEach((key) => storage.write(key, null));
     final patch = _withoutAgent(agentId);
     if (patch.isNotEmpty) await _kernel.config.patch(patch);
+  }
+
+  /// Ends what the agent is doing, or refuses when that is not possible. All of it
+  /// before anything is deleted: a chat in use cannot be, and the agent would stay
+  /// without its routines.
+  Future<void> _stopWork(String agentId) async {
+    final sessions = _kernel.store.sessions;
+    final held = switch (_kernel.prompts) {
+      TurnHost(:final held) => held,
+      _ => const <String>{},
+    };
+    for (final id in held) {
+      if (sessions.find(id)?.agentId != agentId) continue;
+      throw const RuntimeRefusal(
+        RefusalReason.sessionBusy,
+        detail: 'A chat of this agent is being summarized. Try again soon.',
+      );
+    }
+    for (final session in sessions.withOpenAdmissions()) {
+      if (session.agentId != agentId) continue;
+      await _kernel.prompts.interrupt(
+        session.id,
+        reason: StopReason.sessionDeleted,
+      );
+    }
   }
 
   /// The settings that name the agent.

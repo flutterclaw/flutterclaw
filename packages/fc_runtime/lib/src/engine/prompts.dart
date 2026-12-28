@@ -374,6 +374,9 @@ final class LocalPrompts implements PromptService, TurnHost {
   bool isHeld(String sessionId) => _scheduler.isHeld(sessionId);
 
   @override
+  Set<String> get held => _scheduler.held;
+
+  @override
   bool isQueueHeld(String sessionId) => _scheduler.isQueueHeld(sessionId);
 
   @override

@@ -66,6 +66,9 @@ abstract interface class TurnHost implements PromptService {
   /// Whether somebody rewrites the history of the session right now.
   bool isHeld(String sessionId);
 
+  /// The sessions for which [isHeld] is true.
+  Set<String> get held;
+
   /// Whether the prompts of the session wait until somebody writes again or
   /// lets them go on: after Stop, or because one of them could not be started.
   bool isQueueHeld(String sessionId);

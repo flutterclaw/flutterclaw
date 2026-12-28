@@ -405,6 +405,7 @@ final class Scheduler {
 
   /// Whether the history of a session is being rewritten.
   bool isHeld(String sessionId) => _held.contains(sessionId);
+  Set<String> get held => {..._held};
 
   Future<MutationReceipt> compactNow(
     String sessionId,
