@@ -24,7 +24,7 @@ abstract final class ChatPage {
       rows: [for (final row in rows) row.raw],
       facts: {
         'info': facts.toJson(),
-        if (firstRow != null) 'keys': book.keys.toJson(firstRow: firstRow),
+        if (rows.isNotEmpty) 'keys': book.keys.toJson(rows),
         if (isAtStart && firstRow == book.stretches.firstRow) 'is_start': true,
         if (book.waiting.unreadNotes case final notes when notes.isNotEmpty)
           'notes': notes,

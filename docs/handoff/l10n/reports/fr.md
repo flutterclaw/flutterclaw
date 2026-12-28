@@ -1,0 +1,2 @@
+fr finished 28 Dec 01:42: 2962 texts, 1105 phrases, check passed (phrases of the home-network commands already translated).
+English hints: say in the description whether {name} is an agent, company or messenger; phrases of "commands that ..." stand in a list of actions -> "running commands that ..." would be clearer; "Send when it's done"/"Tell it now": who is "it"; routinesMonthly: the 1st is "1er" in French.

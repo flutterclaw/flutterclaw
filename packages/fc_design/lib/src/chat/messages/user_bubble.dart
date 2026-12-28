@@ -128,7 +128,10 @@ class _FcUserBubbleState extends State<FcUserBubble> {
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        padding: EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: fc.isApple ? FcSpace.x2 : 10,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -139,6 +142,9 @@ class _FcUserBubbleState extends State<FcUserBubble> {
               widget.text,
               maxLines: cut ? _lines : null,
               overflow: cut ? TextOverflow.fade : null,
+              // As wide as its longest line, or a word that went to the next one
+              // leaves a gap.
+              textWidthBasis: TextWidthBasis.longestLine,
               textDirection: textDirectionOf(
                 widget.text,
                 Directionality.of(context),

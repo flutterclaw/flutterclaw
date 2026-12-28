@@ -213,6 +213,7 @@ class _SkillViewState extends ConsumerState<_SkillView> with Acting {
                     _About(
                       skill: skill,
                       agent: _agent,
+                      isForAll: shelf.isForAllAgents,
                       isBusy: isBusy('switch') || isBusy('update'),
                       onSwitch: shelf.canSwitch
                           ? (isOn) => _switch(shelf, skill, isOn)
@@ -240,12 +241,16 @@ class _About extends StatelessWidget {
   const _About({
     required this.skill,
     required this.agent,
+    required this.isForAll,
     required this.isBusy,
     required this.onSwitch,
   });
 
   final Skill skill;
   final KnownAgent agent;
+
+  /// The switch is about all agents of the machine.
+  final bool isForAll;
   final bool isBusy;
   final ValueChanged<bool>? onSwitch;
 
@@ -288,14 +293,16 @@ class _About extends StatelessWidget {
                 ),
               ),
             FcSwitchRow(
-              title: words.agentsSkillUse(agentName),
+              title: isForAll
+                  ? words.agentsSkillUseAll
+                  : words.agentsSkillUse(agentName),
               value: skill.isEnabled,
               busy: isBusy,
               onChanged: onSwitch,
             ),
           ],
         ),
-        if (skill.missing.isNotEmpty) SkillNeeds(skill: skill, agent: agent),
+        if (words.lackOf(skill) != null) SkillNeeds(skill: skill, agent: agent),
         if (skill.warnings.isNotEmpty)
           FcSection(
             header: words.agentsSkillFound,

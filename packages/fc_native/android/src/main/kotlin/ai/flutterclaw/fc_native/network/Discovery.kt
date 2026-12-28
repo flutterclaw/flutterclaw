@@ -42,8 +42,8 @@ internal class Discovery(
             return
         }
         val search = Search(type)
-        searches[type] = search
         nsd.discoverServices(type, NsdManager.PROTOCOL_DNS_SD, search)
+        searches[type] = search
     }
 
     fun stop(type: String) {
@@ -67,13 +67,22 @@ internal class Discovery(
             txt.forEach { (key, value) -> setAttribute(key, value) }
         }
         val listener = Registration()
-        announcement = listener
         nsd.registerService(info, NsdManager.PROTOCOL_DNS_SD, listener)
+        announcement = listener
     }
 
     fun stopAnnouncing() {
-        announcement?.let(nsd::unregisterService)
+        val listener = announcement ?: return
         announcement = null
+        quietly { nsd.unregisterService(listener) }
+    }
+
+    /** Android forgets a listener after an error and then refuses to end what it did. */
+    private inline fun quietly(end: () -> Unit) = try {
+        end()
+    } catch (error: IllegalArgumentException) {
+        Log.i(TAG, "It was over already: ${error.message}")
+        Unit
     }
 
     private inner class Search(val type: String) : DiscoveryListener {
@@ -83,12 +92,12 @@ internal class Discovery(
 
         fun stop() {
             isStopped = true
-            if (isStarted) nsd.stopServiceDiscovery(this)
+            if (isStarted) quietly { nsd.stopServiceDiscovery(this) }
         }
 
         override fun onDiscoveryStarted(serviceType: String) = onMain {
             isStarted = true
-            if (isStopped) nsd.stopServiceDiscovery(this)
+            if (isStopped) quietly { nsd.stopServiceDiscovery(this) }
         }
 
         override fun onServiceFound(info: NsdServiceInfo) = onMain {
@@ -121,13 +130,23 @@ internal class Discovery(
         resolving = resolution
         main.postDelayed(resolution.timeout, RESOLVE_MILLIS)
         // Its successor stays registered and would keep the radio busy.
-        @Suppress("DEPRECATION")
-        nsd.resolveService(info, resolution)
+        try {
+            @Suppress("DEPRECATION")
+            nsd.resolveService(info, resolution)
+        } catch (error: RuntimeException) {
+            // A name that some other machine made up.
+            Log.w(TAG, "Android does not look up a peer", error)
+            resolution.finish()
+        }
     }
 
     private inner class Resolution(private val search: Search) : ResolveListener {
         /** Android answers late or never when the other machine just left. */
-        val timeout = Runnable { finish() }
+        val timeout = Runnable {
+            // Otherwise it goes on looking.
+            if (Build.VERSION.SDK_INT >= 34) quietly { nsd.stopServiceResolution(this) }
+            finish()
+        }
 
         override fun onServiceResolved(info: NsdServiceInfo) = onMain {
             val host = addresses(info).minByOrNull { it !is Inet4Address }?.hostAddress
@@ -145,7 +164,7 @@ internal class Discovery(
             finish()
         }
 
-        private fun finish() {
+        fun finish() {
             if (resolving !== this) return
             main.removeCallbacks(timeout)
             resolving = null
@@ -159,13 +178,14 @@ internal class Discovery(
         }
     }
 
-    private class Registration : RegistrationListener {
+    private inner class Registration : RegistrationListener {
         override fun onServiceRegistered(info: NsdServiceInfo) = Unit
 
         override fun onServiceUnregistered(info: NsdServiceInfo) = Unit
 
-        override fun onRegistrationFailed(info: NsdServiceInfo, code: Int) {
+        override fun onRegistrationFailed(info: NsdServiceInfo, code: Int) = onMain {
             Log.w(TAG, "Cannot announce the gateway: error $code")
+            if (announcement === this) announcement = null
         }
 
         override fun onUnregistrationFailed(info: NsdServiceInfo, code: Int) {

@@ -1,7 +1,9 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:fc_design/src/chat/output/ansi.dart';
+import 'package:fc_design/src/chat/output/code_block.dart';
 import 'package:fc_design/src/chat/output/diff_lines.dart';
 import 'package:fc_design/src/chat/work/detail_view.dart';
+import 'package:fc_design/testing.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -109,5 +111,60 @@ void main() {
       reason: 'it begins at the right edge',
     );
     expect(paragraph.size.width, greaterThan(300));
+  });
+
+  group('the copy button of long code', () {
+    final code = [for (var i = 0; i < 80; i++) 'line $i'].join('\n');
+    Widget chat(FcTranscriptController controller) => FcTranscript(
+      ids: const ['before', 'code', 'after'],
+      controller: controller,
+      itemBuilder: (context, id) => id == 'code'
+          ? FcCodeBlock(code: code, language: 'dart')
+          : SizedBox(height: 900, child: Text(id)),
+    );
+
+    for (final (language, direction) in [
+      (DesignLanguage.glass, TextDirection.ltr),
+      (DesignLanguage.material, TextDirection.rtl),
+    ]) {
+      testWidgets('stays while the code is on the screen, ${language.name} '
+          '${direction.name}', (tester) async {
+        final copied = <Object?>[];
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          (call) async {
+            if (call.method == 'Clipboard.setData') copied.add(call.arguments);
+            return null;
+          },
+        );
+        final controller = FcTranscriptController();
+        addTearDown(controller.dispose);
+        await tester.pumpChat(
+          chat(controller),
+          look: FcLook(language, direction: direction),
+        );
+        final button = find.bySemanticsLabel(RegExp('^Copy'));
+        final well = find.byType(CodeWell);
+        // Upward from the end, until the top of the code is far above the screen.
+        await tester.drag(find.byType(FcTranscript), const Offset(0, 1500));
+        await tester.pump(const Duration(seconds: 1));
+        expect(tester.getTopLeft(well).dy, lessThan(-200));
+        final place = tester.getRect(button);
+        expect(place.top, inInclusiveRange(0, 140));
+        await tester.tap(button);
+        await tester.pump();
+        expect(copied, hasLength(1));
+
+        // It leaves together with the end of the code.
+        await tester.pump(const Duration(seconds: 5));
+        final end = tester.getBottomLeft(well).dy;
+        await tester.drag(find.byType(FcTranscript), Offset(0, 40 - end));
+        await tester.pump(const Duration(seconds: 1));
+        expect(
+          tester.getRect(button).bottom,
+          lessThanOrEqualTo(tester.getBottomLeft(well).dy + 1),
+        );
+      });
+    }
   });
 }

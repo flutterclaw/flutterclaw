@@ -162,6 +162,7 @@ final class PhoneLinux implements LinuxHome {
 
   Trouble _troubleOf(NativeException error) => Trouble(switch (error.code) {
     NativeErrorCode.unsupported => TroubleKind.unsupported,
+    NativeErrorCode.noSpace => TroubleKind.storageFull,
     _ when !_isOnline() => TroubleKind.offline,
     _ => TroubleKind.broken,
   }, detail: error.message);

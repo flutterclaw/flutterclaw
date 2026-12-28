@@ -1,0 +1,10 @@
+{
+  "measureBytes": "{count} B",
+  "measureKilobytes": "{count} KB",
+  "measureMegabytes": "{count} MB",
+  "measureGigabytes": "{count} GB",
+  "measureTokens": "{count, plural, one{1 token} other{{formatted} token}}",
+  "measureLessThan": "{amount} tutarından az",
+  "measureEmptyLines": "{count} boş satır",
+  "measureSpaces": "{count} boşluk"
+}

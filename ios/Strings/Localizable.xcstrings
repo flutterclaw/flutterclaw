@@ -25,7 +25,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ está en marcha. Encontrarás el resultado en la app."
+            "value" : "%@ se está ejecutando. Encontrarás el resultado en la app."
           }
         },
         "fr" : {
@@ -61,7 +61,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@이(가) 실행 중입니다. 결과는 앱에서 확인할 수 있습니다."
+            "value" : "%@이(가) 실행 중이에요. 결과는 앱에서 확인할 수 있어요."
           }
         },
         "nl" : {
@@ -115,7 +115,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@正在运行。你可以在应用中找到结果。"
+            "value" : "%@ 正在运行。你可以在应用中找到结果。"
           }
         }
       }
@@ -144,13 +144,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ está en ello. Encontrarás la respuesta en el chat."
+            "value" : "%@ está trabajando en eso. Encontrarás la respuesta en el chat."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ s’en occupe. Vous trouverez la réponse dans le chat."
+            "value" : "%@ s’en occupe. Vous trouverez la réponse dans la discussion."
           }
         },
         "hi" : {
@@ -162,7 +162,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ sedang mengerjakannya. Jawabannya akan ada di obrolan."
+            "value" : "%@ sedang mengerjakannya. Jawabannya akan ada di chat."
           }
         },
         "it" : {
@@ -180,7 +180,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@이(가) 작업 중입니다. 답은 채팅에서 확인할 수 있습니다."
+            "value" : "%@이(가) 작업 중이에요. 답은 채팅에서 확인할 수 있어요."
           }
         },
         "nl" : {
@@ -198,7 +198,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ está cuidando disso. Você encontrará a resposta no chat."
+            "value" : "%@ está cuidando disso. Você encontrará a resposta na conversa."
           }
         },
         "ru" : {
@@ -228,13 +228,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ đang xử lý. Bạn sẽ thấy câu trả lời trong cuộc trò chuyện."
+            "value" : "%@ đang xử lý. Bạn sẽ thấy câu trả lời trong đoạn chat."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@正在处理。你可以在聊天中找到答案。"
+            "value" : "%@ 正在处理。你可以在对话中找到答案。"
           }
         }
       }
@@ -263,7 +263,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Añade un mensaje"
+            "value" : "Agrega un mensaje"
           }
         },
         "fr" : {
@@ -275,7 +275,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "संदेश जोड़ें"
+            "value" : "मैसेज जोड़ें"
           }
         },
         "id" : {
@@ -448,7 +448,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ตัวแทน"
+            "value" : "เอเจนต์"
           }
         },
         "tr" : {
@@ -466,13 +466,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tác nhân"
+            "value" : "Trợ lý"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "代理"
+            "value" : "智能体"
           }
         }
       }
@@ -650,13 +650,13 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "質問"
+            "value" : "質問する"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "질문"
+            "value" : "질문하기"
           }
         },
         "nl" : {
@@ -799,7 +799,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Спросить ${agent}: ${question}"
+            "value" : "Спросить агента ${agent}: ${question}"
           }
         },
         "th" : {
@@ -817,7 +817,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Запитати ${agent}: ${question}"
+            "value" : "Запитати агента ${agent}: ${question}"
           }
         },
         "vi" : {
@@ -829,7 +829,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "向${agent}提问：${question}"
+            "value" : "向 ${agent} 提问：${question}"
           }
         }
       }
@@ -894,7 +894,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "에이전트에게 질문"
+            "value" : "에이전트에게 질문하기"
           }
         },
         "nl" : {
@@ -924,7 +924,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ถามตัวแทน"
+            "value" : "ถามเอเจนต์"
           }
         },
         "tr" : {
@@ -942,13 +942,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hỏi tác nhân"
+            "value" : "Hỏi trợ lý"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "向代理提问"
+            "value" : "向智能体提问"
           }
         }
       }
@@ -1043,7 +1043,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ถามตัวแทนได้ทุกเมื่อ"
+            "value" : "ถามเอเจนต์ได้ทุกเมื่อ"
           }
         },
         "tr" : {
@@ -1061,13 +1061,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hỏi tác nhân bất cứ khi nào bạn muốn"
+            "value" : "Hỏi trợ lý bất cứ khi nào bạn muốn"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "随时可以向代理提问"
+            "value" : "随时可以向智能体提问"
           }
         }
       }
@@ -1156,7 +1156,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отмена"
+            "value" : "Отменить"
           }
         },
         "th" : {
@@ -1168,7 +1168,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İptal"
+            "value" : "Vazgeç"
           }
         },
         "uk" : {
@@ -1281,7 +1281,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เสร็จ"
+            "value" : "เสร็จสิ้น"
           }
         },
         "tr" : {
@@ -1322,7 +1322,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nezdařilo se"
+            "value" : "Selhalo"
           }
         },
         "de" : {
@@ -1334,7 +1334,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Error"
+            "value" : "Falló"
           }
         },
         "fr" : {
@@ -1382,7 +1382,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nie udało się"
+            "value" : "Nieudane"
           }
         },
         "pt" : {
@@ -1412,7 +1412,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не вдалося"
+            "value" : "Помилка"
           }
         },
         "vi" : {
@@ -1489,7 +1489,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlutterClaw가 공유한 내용을 읽을 수 없습니다. 앱에서 직접 열어 보세요."
+            "value" : "FlutterClaw가 공유한 내용을 읽을 수 없어요. 앱에서 직접 열어 보세요."
           }
         },
         "nl" : {
@@ -1632,7 +1632,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Еще файлов: %lld"
+            "value" : "Ещё файлов: %lld"
           }
         },
         "th" : {
@@ -1673,7 +1673,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يحتاج إليك"
+            "value" : "بحاجة إليك"
           }
         },
         "cs" : {
@@ -1697,7 +1697,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À vous"
+            "value" : "A besoin de vous"
           }
         },
         "hi" : {
@@ -1709,19 +1709,19 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Perlu Anda"
+            "value" : "Butuh Anda"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Serve il tuo aiuto"
+            "value" : "Ha bisogno di te"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "対応が必要"
+            "value" : "確認待ち"
           }
         },
         "ko" : {
@@ -1739,7 +1739,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Potrzebuje Cię"
+            "value" : "Czeka na Ciebie"
           }
         },
         "pt" : {
@@ -1751,7 +1751,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Нужны вы"
+            "value" : "Ждёт вас"
           }
         },
         "th" : {
@@ -1763,13 +1763,13 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Size ihtiyacı var"
+            "value" : "Yanıtınız gerekiyor"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Потрібні ви"
+            "value" : "Потребує вас"
           }
         },
         "vi" : {
@@ -1816,7 +1816,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nouveau chat"
+            "value" : "Nouvelle discussion"
           }
         },
         "hi" : {
@@ -1828,7 +1828,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Obrolan baru"
+            "value" : "Chat baru"
           }
         },
         "it" : {
@@ -1840,7 +1840,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新しいチャット"
+            "value" : "新規チャット"
           }
         },
         "ko" : {
@@ -1864,7 +1864,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Novo chat"
+            "value" : "Nova conversa"
           }
         },
         "ru" : {
@@ -1894,13 +1894,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trò chuyện mới"
+            "value" : "Đoạn chat mới"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "新聊天"
+            "value" : "新对话"
           }
         }
       }
@@ -1989,7 +1989,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Следующая рутина: %@, %@"
+            "value" : "Следующий сценарий: %@, %@"
           }
         },
         "th" : {
@@ -2007,19 +2007,19 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Наступна рутина: %@, %@"
+            "value" : "Наступний сценарій: %@, %@"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quy trình tiếp theo: %@, %@"
+            "value" : "Việc tự động tiếp theo: %@, %@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "下一个例程：%@，%@"
+            "value" : "下一个例行事项：%@，%@"
           }
         }
       }
@@ -2149,7 +2149,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا شيء يحتاج إليك"
+            "value" : "لا شيء بحاجة إليك"
           }
         },
         "cs" : {
@@ -2167,13 +2167,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nada te necesita"
+            "value" : "Nada pendiente"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rien ne vous attend"
+            "value" : "Rien n’a besoin de vous"
           }
         },
         "hi" : {
@@ -2185,25 +2185,25 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tidak ada yang memerlukan Anda"
+            "value" : "Tidak ada yang butuh Anda"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nulla richiede il tuo aiuto"
+            "value" : "Nulla ha bisogno di te"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "対応が必要なものはありません"
+            "value" : "確認待ちはありません"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "확인할 일이 없습니다"
+            "value" : "확인할 일이 없어요"
           }
         },
         "nl" : {
@@ -2215,7 +2215,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nic Cię nie potrzebuje"
+            "value" : "Nic na Ciebie nie czeka"
           }
         },
         "pt" : {
@@ -2227,7 +2227,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ничего не требует вашего внимания"
+            "value" : "Ничего вас не ждёт"
           }
         },
         "th" : {
@@ -2239,7 +2239,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sizi bekleyen bir şey yok"
+            "value" : "Yanıtınızı bekleyen bir şey yok"
           }
         },
         "uk" : {
@@ -2322,13 +2322,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "전송된 항목이 없습니다"
+            "value" : "전송된 항목이 없어요"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Er is niets verzonden"
+            "value" : "Er is niets verstuurd"
           }
         },
         "pl" : {
@@ -2477,7 +2477,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlutterClaw'u aç"
+            "value" : "FlutterClaw’u aç"
           }
         },
         "uk" : {
@@ -2596,7 +2596,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "FlutterClaw'u bir kez açın"
+            "value" : "FlutterClaw’u bir kez açın"
           }
         },
         "uk" : {
@@ -2715,7 +2715,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu araç takımını doldurmak için FlutterClaw'u bir kez açın."
+            "value" : "Bu araç takımını doldurmak için FlutterClaw’u bir kez açın."
           }
         },
         "uk" : {
@@ -2828,13 +2828,13 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เปิด FlutterClaw หนึ่งครั้งเพื่อตั้งค่าตัวแทน"
+            "value" : "เปิด FlutterClaw หนึ่งครั้งเพื่อตั้งค่าเอเจนต์"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir ajan ayarlamak için FlutterClaw'u bir kez açın."
+            "value" : "Bir ajan kurmak için FlutterClaw’u bir kez açın."
           }
         },
         "uk" : {
@@ -2846,13 +2846,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mở FlutterClaw một lần để thiết lập tác nhân."
+            "value" : "Mở FlutterClaw một lần để thiết lập trợ lý."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请打开一次 FlutterClaw 以设置代理。"
+            "value" : "请打开一次 FlutterClaw 以设置智能体。"
           }
         }
       }
@@ -2923,7 +2923,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open FlutterClaw om het te verzenden."
+            "value" : "Open FlutterClaw om het te versturen."
           }
         },
         "pl" : {
@@ -2953,7 +2953,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Göndermek için FlutterClaw'u açın."
+            "value" : "Göndermek için FlutterClaw’u açın."
           }
         },
         "uk" : {
@@ -3006,7 +3006,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvrir un nouveau chat avec ${agent}"
+            "value" : "Ouvrir une nouvelle discussion avec ${agent}"
           }
         },
         "hi" : {
@@ -3018,7 +3018,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buka obrolan baru dengan ${agent}"
+            "value" : "Buka chat baru dengan ${agent}"
           }
         },
         "it" : {
@@ -3054,13 +3054,13 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abrir um novo chat com ${agent}"
+            "value" : "Abrir uma nova conversa com ${agent}"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открыть новый чат с ${agent}"
+            "value" : "Открыть новый чат с агентом ${agent}"
           }
         },
         "th" : {
@@ -3078,19 +3078,19 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Відкрити новий чат з ${agent}"
+            "value" : "Відкрити новий чат з агентом ${agent}"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mở cuộc trò chuyện mới với ${agent}"
+            "value" : "Mở đoạn chat mới với ${agent}"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开与${agent}的新聊天"
+            "value" : "打开与 ${agent} 的新对话"
           }
         }
       }
@@ -3244,7 +3244,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvre un nouveau chat avec un agent."
+            "value" : "Ouvre une nouvelle discussion avec un agent."
           }
         },
         "hi" : {
@@ -3256,7 +3256,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Membuka obrolan baru dengan agen."
+            "value" : "Membuka chat baru dengan agen."
           }
         },
         "it" : {
@@ -3274,7 +3274,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "에이전트와의 새 채팅을 엽니다."
+            "value" : "에이전트와의 새 채팅을 열어요."
           }
         },
         "nl" : {
@@ -3292,7 +3292,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre um novo chat com um agente."
+            "value" : "Abre uma nova conversa com um agente."
           }
         },
         "ru" : {
@@ -3304,7 +3304,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เปิดแชทใหม่กับตัวแทน"
+            "value" : "เปิดแชทใหม่กับเอเจนต์"
           }
         },
         "tr" : {
@@ -3322,13 +3322,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mở cuộc trò chuyện mới với tác nhân."
+            "value" : "Mở đoạn chat mới với trợ lý."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开与代理的新聊天。"
+            "value" : "打开与智能体的新对话。"
           }
         }
       }
@@ -3393,7 +3393,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "에이전트와의 음성 대화를 엽니다."
+            "value" : "에이전트와의 음성 대화를 열어요."
           }
         },
         "nl" : {
@@ -3423,7 +3423,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เปิดการสนทนาด้วยเสียงกับตัวแทน"
+            "value" : "เปิดการสนทนาด้วยเสียงกับเอเจนต์"
           }
         },
         "tr" : {
@@ -3441,13 +3441,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mở cuộc nói chuyện bằng giọng nói với tác nhân."
+            "value" : "Mở cuộc nói chuyện bằng giọng nói với trợ lý."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开与代理的语音对话。"
+            "value" : "打开与智能体的语音对话。"
           }
         }
       }
@@ -3470,7 +3470,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pause"
+            "value" : "Pausieren"
           }
         },
         "es" : {
@@ -3482,7 +3482,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pause"
+            "value" : "Mettre en pause"
           }
         },
         "hi" : {
@@ -3500,7 +3500,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pausa"
+            "value" : "Sospendi"
           }
         },
         "ja" : {
@@ -3536,13 +3536,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пауза"
+            "value" : "Приостановить"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "หยุดชั่วคราว"
+            "value" : "หยุดพัก"
           }
         },
         "tr" : {
@@ -3554,7 +3554,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Пауза"
+            "value" : "Призупинити"
           }
         },
         "vi" : {
@@ -3577,7 +3577,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "متوقف مؤقتاً"
+            "value" : "متوقف مؤقتًا"
           }
         },
         "cs" : {
@@ -3643,7 +3643,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wstrzymano"
+            "value" : "Wstrzymane"
           }
         },
         "pt" : {
@@ -3661,7 +3661,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "หยุดชั่วคราวอยู่"
+            "value" : "หยุดชั่วคราว"
           }
         },
         "tr" : {
@@ -3804,7 +3804,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "问题"
+            "value" : "提问"
           }
         }
       }
@@ -3845,7 +3845,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "फिर शुरू करें"
+            "value" : "जारी रखें"
           }
         },
         "id" : {
@@ -3893,7 +3893,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Продолжить"
+            "value" : "Возобновить"
           }
         },
         "th" : {
@@ -3911,7 +3911,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Продовжити"
+            "value" : "Відновити"
           }
         },
         "vi" : {
@@ -3934,7 +3934,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الروتين"
+            "value" : "روتين"
           }
         },
         "cs" : {
@@ -4012,7 +4012,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Рутина"
+            "value" : "Сценарий"
           }
         },
         "th" : {
@@ -4030,19 +4030,19 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Рутина"
+            "value" : "Сценарій"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quy trình"
+            "value" : "Việc tự động"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "例程"
+            "value" : "例行事项"
           }
         }
       }
@@ -4161,7 +4161,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "运行${routine}"
+            "value" : "运行 ${routine}"
           }
         }
       }
@@ -4250,7 +4250,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Запустить рутину"
+            "value" : "Запустить сценарий"
           }
         },
         "th" : {
@@ -4268,19 +4268,19 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Запустити рутину"
+            "value" : "Запустити сценарій"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chạy quy trình"
+            "value" : "Chạy việc tự động"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "运行例程"
+            "value" : "运行例行事项"
           }
         }
       }
@@ -4321,7 +4321,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "सहेजा गया"
+            "value" : "सेव हो गया"
           }
         },
         "id" : {
@@ -4351,7 +4351,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bewaard"
+            "value" : "Opgeslagen"
           }
         },
         "pl" : {
@@ -4470,7 +4470,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verzenden"
+            "value" : "Versturen"
           }
         },
         "pl" : {
@@ -4589,7 +4589,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verzenden naar %@"
+            "value" : "Versturen naar %@"
           }
         },
         "pl" : {
@@ -4637,7 +4637,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "发送给%@"
+            "value" : "发送给 %@"
           }
         }
       }
@@ -4708,7 +4708,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verzenden naar een agent"
+            "value" : "Versturen naar een agent"
           }
         },
         "pl" : {
@@ -4732,7 +4732,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ส่งถึงตัวแทน"
+            "value" : "ส่งถึงเอเจนต์"
           }
         },
         "tr" : {
@@ -4750,13 +4750,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gửi đến tác nhân"
+            "value" : "Gửi đến trợ lý"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "发送给代理"
+            "value" : "发送给智能体"
           }
         }
       }
@@ -4791,7 +4791,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Envoie une question à un agent et vous donne sa réponse. Si cela prend plus de temps, la réponse est dans le chat."
+            "value" : "Envoie une question à un agent et vous donne sa réponse. Si cela prend plus de temps, la réponse est dans la discussion."
           }
         },
         "hi" : {
@@ -4803,7 +4803,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mengirim pertanyaan ke agen dan memberi Anda jawabannya. Jika perlu waktu lebih lama, jawabannya ada di obrolan."
+            "value" : "Mengirim pertanyaan ke agen dan memberi Anda jawabannya. Jika perlu waktu lebih lama, jawabannya ada di chat."
           }
         },
         "it" : {
@@ -4821,7 +4821,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "에이전트에게 질문을 보내고 답을 알려 줍니다. 오래 걸리면 답은 채팅에 있습니다."
+            "value" : "에이전트에게 질문을 보내고 답을 알려 줘요. 오래 걸리면 답은 채팅에 있어요."
           }
         },
         "nl" : {
@@ -4839,19 +4839,19 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Envia uma pergunta a um agente e dá a resposta a você. Se demorar mais, a resposta fica no chat."
+            "value" : "Envia uma pergunta a um agente e dá a resposta a você. Se demorar mais, a resposta fica na conversa."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Отправляет вопрос агенту и сообщает ответ. Если это займет больше времени, ответ будет в чате."
+            "value" : "Отправляет вопрос агенту и сообщает ответ. Если это займёт больше времени, ответ будет в чате."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ส่งคำถามถึงตัวแทนและให้คำตอบแก่คุณ หากใช้เวลานานกว่านั้น คำตอบจะอยู่ในแชท"
+            "value" : "ส่งคำถามถึงเอเจนต์และให้คำตอบแก่คุณ หากใช้เวลานานกว่านั้น คำตอบจะอยู่ในแชท"
           }
         },
         "tr" : {
@@ -4869,13 +4869,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gửi câu hỏi đến tác nhân và cho bạn câu trả lời. Nếu mất nhiều thời gian hơn, câu trả lời sẽ nằm trong cuộc trò chuyện."
+            "value" : "Gửi câu hỏi đến trợ lý và cho bạn câu trả lời. Nếu mất nhiều thời gian hơn, câu trả lời sẽ nằm trong đoạn chat."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "向代理发送问题并告诉你答案。如果耗时较长，答案会在聊天中。"
+            "value" : "向智能体发送问题并告诉你答案。如果耗时较长，答案会在对话中。"
           }
         }
       }
@@ -4940,7 +4940,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "마지막으로 사용한 에이전트와 음성 대화를 시작합니다."
+            "value" : "마지막으로 사용한 에이전트와 음성 대화를 시작해요."
           }
         },
         "nl" : {
@@ -4970,7 +4970,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เริ่มการสนทนาด้วยเสียงกับตัวแทนที่คุณใช้ล่าสุด"
+            "value" : "เริ่มการสนทนาด้วยเสียงกับเอเจนต์ที่คุณใช้ล่าสุด"
           }
         },
         "tr" : {
@@ -4988,13 +4988,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bắt đầu nói chuyện bằng giọng nói với tác nhân bạn dùng gần nhất."
+            "value" : "Bắt đầu nói chuyện bằng giọng nói với trợ lý bạn dùng gần nhất."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "与你上次使用的代理开始语音对话。"
+            "value" : "与你上次使用的智能体开始语音对话。"
           }
         }
       }
@@ -5005,7 +5005,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يبدأ أحد إجراءاتك الروتينية فوراً."
+            "value" : "يبدأ أحد روتيناتك فورًا."
           }
         },
         "cs" : {
@@ -5059,7 +5059,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "루틴 중 하나를 바로 시작합니다."
+            "value" : "루틴 중 하나를 바로 시작해요."
           }
         },
         "nl" : {
@@ -5083,7 +5083,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сразу запускает одну из ваших рутин."
+            "value" : "Сразу запускает один из ваших сценариев."
           }
         },
         "th" : {
@@ -5101,19 +5101,19 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Одразу запускає одну з ваших рутин."
+            "value" : "Одразу запускає один із ваших сценаріїв."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chạy ngay một quy trình của bạn."
+            "value" : "Chạy ngay một việc tự động của bạn."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "立即启动你的一个例程。"
+            "value" : "立即启动你的一个例行事项。"
           }
         }
       }
@@ -5243,7 +5243,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تحدث"
+            "value" : "تحدّث"
           }
         },
         "cs" : {
@@ -5297,7 +5297,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "대화"
+            "value" : "대화하기"
           }
         },
         "nl" : {
@@ -5327,7 +5327,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "พูดคุย"
+            "value" : "คุย"
           }
         },
         "tr" : {
@@ -5339,19 +5339,19 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Говорити"
+            "value" : "Поговорити"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nói"
+            "value" : "Nói chuyện"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "对话"
+            "value" : "语音对话"
           }
         }
       }
@@ -5362,7 +5362,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تحدث مع ${agent}"
+            "value" : "تحدّث مع ${agent}"
           }
         },
         "cs" : {
@@ -5416,7 +5416,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "${agent}와(과) 대화"
+            "value" : "${agent}와(과) 대화하기"
           }
         },
         "nl" : {
@@ -5440,13 +5440,13 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Говорить с ${agent}"
+            "value" : "Поговорить с агентом ${agent}"
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "พูดคุยกับ ${agent}"
+            "value" : "คุยกับ ${agent}"
           }
         },
         "tr" : {
@@ -5458,19 +5458,19 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Говорити з ${agent}"
+            "value" : "Поговорити з агентом ${agent}"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nói với ${agent}"
+            "value" : "Nói chuyện với ${agent}"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "与${agent}对话"
+            "value" : "与 ${agent} 语音对话"
           }
         }
       }
@@ -5481,7 +5481,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تحدث مع وكيل"
+            "value" : "تحدّث مع وكيل"
           }
         },
         "cs" : {
@@ -5535,7 +5535,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "에이전트와 대화"
+            "value" : "에이전트와 대화하기"
           }
         },
         "nl" : {
@@ -5565,7 +5565,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "พูดคุยกับตัวแทน"
+            "value" : "คุยกับเอเจนต์"
           }
         },
         "tr" : {
@@ -5577,19 +5577,19 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Говорити з агентом"
+            "value" : "Поговорити з агентом"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nói với tác nhân"
+            "value" : "Nói chuyện với trợ lý"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "与代理对话"
+            "value" : "与智能体语音对话"
           }
         }
       }
@@ -5654,13 +5654,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "탭하면 공유한 내용을 보냅니다."
+            "value" : "탭하면 공유한 내용을 보내요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tik om te verzenden wat je hebt gedeeld."
+            "value" : "Tik om te versturen wat je hebt gedeeld."
           }
         },
         "pl" : {
@@ -5773,7 +5773,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "실패했습니다. FlutterClaw를 열어 이유를 확인하세요."
+            "value" : "실패했어요. FlutterClaw를 열어 이유를 확인하세요."
           }
         },
         "nl" : {
@@ -5809,7 +5809,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Olmadı. Nedenini görmek için FlutterClaw'u açın."
+            "value" : "Olmadı. Nedenini görmek için FlutterClaw’u açın."
           }
         },
         "uk" : {
@@ -5892,7 +5892,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "비워 두면 마지막으로 사용한 에이전트입니다."
+            "value" : "비워 두면 마지막으로 사용한 에이전트예요."
           }
         },
         "nl" : {
@@ -5922,7 +5922,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ตัวแทนที่คุณใช้ล่าสุด หากเว้นว่างไว้"
+            "value" : "เอเจนต์ที่คุณใช้ล่าสุด หากเว้นว่างไว้"
           }
         },
         "tr" : {
@@ -5940,13 +5940,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tác nhân bạn dùng gần nhất, nếu bạn để trống."
+            "value" : "Trợ lý bạn dùng gần nhất, nếu bạn để trống."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "如果留空，则为你上次使用的代理。"
+            "value" : "如果留空，则为你上次使用的智能体。"
           }
         }
       }
@@ -6011,7 +6011,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "시간이 다 되었습니다"
+            "value" : "시간이 다 됐어요"
           }
         },
         "nl" : {
@@ -6350,7 +6350,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Butuh %@"
+            "value" : "Selesai dalam %@"
           }
         },
         "it" : {
@@ -6552,7 +6552,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ما يحتاج إليك وروتينك التالي ووكلاؤك بلمسة واحدة."
+            "value" : "ما هو بحاجة إليك وروتينك التالي ووكلاؤك بلمسة واحدة."
           }
         },
         "cs" : {
@@ -6570,13 +6570,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lo que te necesita, tu próxima rutina y tus agentes a un toque."
+            "value" : "Lo que espera tu respuesta, tu próxima rutina y tus agentes a un toque."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce qui vous attend, votre prochaine routine et vos agents à portée de main."
+            "value" : "Ce qui a besoin de vous, votre prochaine routine et vos agents à portée de main."
           }
         },
         "hi" : {
@@ -6588,19 +6588,19 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yang memerlukan Anda, rutinitas berikutnya, dan agen Anda dalam satu ketukan."
+            "value" : "Yang butuh Anda, rutinitas berikutnya, dan agen Anda dalam satu ketukan."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ciò che ti aspetta, la prossima routine e i tuoi agenti a portata di tocco."
+            "value" : "Ciò che ha bisogno di te, la prossima routine e i tuoi agenti a portata di tocco."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "対応が必要なこと、次のルーティン、エージェントにワンタップでアクセスできます。"
+            "value" : "確認待ちのこと、次のルーティン、エージェントにワンタップでアクセスできます。"
           }
         },
         "ko" : {
@@ -6618,7 +6618,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To, co Cię potrzebuje, następna rutyna i Twoi agenci jednym stuknięciem."
+            "value" : "To, co na Ciebie czeka, następna rutyna i Twoi agenci jednym stuknięciem."
           }
         },
         "pt" : {
@@ -6630,37 +6630,37 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "То, что ждет вас, следующая рутина и ваши агенты в одно касание."
+            "value" : "То, что ждёт вас, следующий сценарий и ваши агенты в одно касание."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "สิ่งที่ต้องการคุณ กิจวัตรถัดไป และตัวแทนของคุณ เพียงแตะครั้งเดียว"
+            "value" : "สิ่งที่ต้องการคุณ กิจวัตรถัดไป และเอเจนต์ของคุณ เพียงแตะครั้งเดียว"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sizi bekleyenler, sonraki rutininiz ve ajanlarınız bir dokunuş uzağınızda."
+            "value" : "Yanıtınızı bekleyenler, sonraki rutininiz ve ajanlarınız bir dokunuş uzağınızda."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Те, що чекає на вас, наступна рутина й ваші агенти за один дотик."
+            "value" : "Те, що потребує вас, наступний сценарій і ваші агенти за один дотик."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Những việc cần bạn, quy trình tiếp theo và các tác nhân chỉ với một chạm."
+            "value" : "Những việc cần bạn, việc tự động tiếp theo và các trợ lý chỉ với một chạm."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "需要你处理的事、下一个例程和你的代理，轻点即达。"
+            "value" : "需要你处理的事、下一个例行事项和你的智能体，轻点即达。"
           }
         }
       }
@@ -6749,7 +6749,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Какая рутина?"
+            "value" : "Какой сценарий?"
           }
         },
         "th" : {
@@ -6767,19 +6767,19 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Яка рутина?"
+            "value" : "Який сценарій?"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quy trình nào?"
+            "value" : "Việc tự động nào?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "哪个例程？"
+            "value" : "哪个例行事项？"
           }
         }
       }
@@ -6790,7 +6790,7 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "قيد العمل"
+            "value" : "يعمل"
           }
         },
         "cs" : {
@@ -6814,13 +6814,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En cours"
+            "value" : "Au travail"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "काम कर रहा है"
+            "value" : "काम जारी"
           }
         },
         "id" : {
@@ -6832,7 +6832,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In corso"
+            "value" : "Sta lavorando"
           }
         },
         "ja" : {
@@ -6898,7 +6898,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "处理中"
+            "value" : "工作中"
           }
         }
       }
@@ -6963,7 +6963,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "마지막으로 사용한 에이전트에게 메시지를 씁니다."
+            "value" : "마지막으로 사용한 에이전트에게 메시지를 써요."
           }
         },
         "nl" : {
@@ -6993,7 +6993,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "เขียนถึงตัวแทนที่คุณใช้ล่าสุด"
+            "value" : "เขียนถึงเอเจนต์ที่คุณใช้ล่าสุด"
           }
         },
         "tr" : {
@@ -7011,13 +7011,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Viết cho tác nhân bạn dùng gần nhất."
+            "value" : "Viết cho trợ lý bạn dùng gần nhất."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "给你上次使用的代理写消息。"
+            "value" : "给你上次使用的智能体写消息。"
           }
         }
       }

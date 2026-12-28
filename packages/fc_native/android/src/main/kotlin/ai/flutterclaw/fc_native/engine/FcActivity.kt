@@ -1,6 +1,7 @@
 package ai.flutterclaw.fc_native.engine
 
 import ai.flutterclaw.fc_native.FcNative
+import ai.flutterclaw.fc_native.core.unpackExtras
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -21,6 +22,7 @@ open class FcActivity : FlutterFragmentActivity() {
     private val native by lazy { FcNative.of(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        intent?.unpackExtras()
         // First, because Dart may ask for the window as soon as it runs.
         native.ui.attach(this)
         // A saved state means that the intent was read before.
@@ -30,6 +32,7 @@ open class FcActivity : FlutterFragmentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        intent.unpackExtras()
         setIntent(intent)
         native.launches.open(intent)
     }

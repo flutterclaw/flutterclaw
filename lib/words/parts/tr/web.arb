@@ -1,0 +1,10 @@
+{
+  "webDone": "Bitti",
+  "webClose": "Kapat",
+  "webAskedBy": "{agent} bu sayfada devam etmenizi istiyor",
+  "webReason": "“{reason}”",
+  "webSecure": "Güvenli bağlantı",
+  "webInsecure": "Güvenli değil",
+  "webNowhere": "Sayfa yok",
+  "webShared": "{agent} burada yaptıklarınızı görür ve sizin oturum açtığınız yerlerde oturumu açık kalır"
+}

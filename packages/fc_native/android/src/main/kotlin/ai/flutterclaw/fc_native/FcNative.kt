@@ -110,7 +110,7 @@ internal class FcNative private constructor(private val context: Context) {
     private val network = NetworkState(context)
     private val status = StatusMonitor(context, main, network, ui) { events.send(StatusChanged(it)) }
     private val memory = MemoryWatch(context) { events.send(MemoryLow(it)) }
-    private val discovery = Discovery(context, main, events)
+    val discovery = Discovery(context, main, events)
     private val steps = Steps(context, settings, permissions, scope)
     val widget = HomeWidget(context, settings, openIntents)
 

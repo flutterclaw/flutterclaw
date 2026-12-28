@@ -15,6 +15,10 @@ final class HearingApi: @preconcurrency HearingHostApi {
 
   func cancel(path: String) { hearing.cancel(path) }
 
+  func playable(path: String) async -> String? {
+    await Task.detached { RecordingFile.copy(of: URL(fileURLWithPath: path))?.path }.value
+  }
+
   func languages() async -> HeardLanguages {
     await Hearing.languages()
   }

@@ -222,7 +222,7 @@ final class Server {
   void restartApp() {
     isConnected = false;
     final known = book.lastRows(50);
-    final keys = book.keys.toJson(firstRow: known.first.rowId!);
+    final keys = book.keys.toJson(known);
     final notes = book.waiting.unreadNotes;
     book = _bookWith(keys: KeyBook.fromJson(keys))
       ..showEnd(known, isStart: known.first.rowId == 101, asOf: 0)

@@ -1,0 +1,92 @@
+name: languages
+
+# Every page in every language, to look at. Fails when something does not fit.
+on:
+  push:
+    branches: [master, "claude/**"]
+    paths:
+      - .github/workflows/languages.yml
+      - scripts/ci/language-pictures.sh
+      - test/pictures.dart
+      - test/support/shown_language.dart
+      - lib/words/parts/**
+      - lib/words/phrases/**
+      - lib/words/arb/words_en.arb
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pictures:
+    name: "Pictures: ${{ matrix.languages }}"
+    # A run that has begun may end, or a busy day would never show a picture. Of those that wait, only the newest stays.
+    concurrency:
+      group: languages-${{ matrix.languages }}-${{ github.ref }}
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        languages: [de ru ar ja zh, th hi fr vi ko, es it pt nl pl, cs id tr uk en]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-flutter
+      - name: Install the fonts of other scripts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -qq --no-install-recommends \
+            fonts-noto-core fonts-noto-cjk fonts-noto-color-emoji python3-pil
+      - name: Take the pictures
+        run: |
+          failed=
+          for language in ${{ matrix.languages }}; do
+            echo "::group::$language"
+            scripts/ci/language-pictures.sh "$language" || failed="$failed $language"
+            echo "::endgroup::"
+          done
+          [ -z "$failed" ] || { echo "::error::Something does not fit in:$failed"; exit 1; }
+      # A step can upload only one, so there is one for each place in the list.
+      - name: Names of the languages
+        id: at
+        if: always()
+        run: |
+          read -r a b c d e <<< "${{ matrix.languages }}"
+          printf '%s\n' "a=$a" "b=$b" "c=$c" "d=$d" "e=$e" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures-${{ steps.at.outputs.a }}
+          path: build/shots/${{ steps.at.outputs.a }}
+          if-no-files-found: ignore
+          retention-days: 3
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures-${{ steps.at.outputs.b }}
+          path: build/shots/${{ steps.at.outputs.b }}
+          if-no-files-found: ignore
+          retention-days: 3
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures-${{ steps.at.outputs.c }}
+          path: build/shots/${{ steps.at.outputs.c }}
+          if-no-files-found: ignore
+          retention-days: 3
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures-${{ steps.at.outputs.d }}
+          path: build/shots/${{ steps.at.outputs.d }}
+          if-no-files-found: ignore
+          retention-days: 3
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures-${{ steps.at.outputs.e }}
+          path: build/shots/${{ steps.at.outputs.e }}
+          if-no-files-found: ignore
+          retention-days: 3

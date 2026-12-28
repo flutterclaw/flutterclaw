@@ -2,12 +2,13 @@ import 'package:fc_client/fc_client.dart' show MachineKind;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../app/agent_look.dart';
 import '../../app/navigation/app_navigator.dart';
 import '../../app/services/app_services.dart';
 import '../../app/services/notices.dart';
 import '../../app/state/live_watch.dart';
-import '../../local/this_phone.dart';
 import '../../words/words.dart';
+import '../this_phone/parts/phone_state.dart';
 import 'advanced_fields.dart';
 import 'attention_section.dart';
 import 'usage_summary.dart';
@@ -59,6 +60,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       ],
       slivers: [
         const SliverToBoxAdapter(child: AttentionSection()),
+        const SliverToBoxAdapter(child: _PhoneCard()),
         SliverToBoxAdapter(child: _models(context)),
         SliverToBoxAdapter(child: _app(context)),
         SliverToBoxAdapter(child: _data(context)),
@@ -76,9 +78,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         if (account.isConfigured) account,
     ];
     final machines = ref.watch(fleetProvider).machines.watch(context);
-    final ThisPhone(:state, :storage) = ref.watch(thisPhoneProvider);
-    final phone = state.watch(context);
-    final isFull = storage.data.watch(context).isFull;
     final book = ref.watch(lendingProvider).book;
     final lentTo = machines
         .where((machine) => machine.kind != MachineKind.phone)
@@ -113,18 +112,9 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           spot: const MachinesSpot(),
           icon: FcIcon.computer,
           title: words.settingsMachines,
-          value: words.settingsMachinesCount(machines.length),
-        ),
-        _SettingsRow(
-          spot: const ThisPhoneSpot(),
-          icon: FcIcon.phone,
-          title: words.settingsThisPhone,
-          value: switch (phone) {
-            PhoneReady() when isFull => words.phoneFull,
-            PhoneReady() => words.settingsPhoneReady,
-            PhoneStarting() || PhoneMovingIn() => words.settingsPhoneStarting,
-            PhoneBroken() => words.settingsPhoneBroken,
-          },
+          value: machines.length > 1
+              ? words.settingsMachinesCount(machines.length)
+              : words.appThisPhone,
         ),
         _SettingsRow(
           spot: const LendingSpot(),
@@ -229,6 +219,67 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   }
 }
 
+/// This phone, on top like the owner of an account: the agent that answers first,
+/// and how the agents here are.
+class _PhoneCard extends ConsumerWidget {
+  const _PhoneCard();
+
+  static const double _face = 52;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final words = context.words;
+    final state = PhoneLook.watch(context, ref);
+    final agents = ref
+        .watch(fleetProvider)
+        .machines
+        .watch(context)
+        .where((machine) => machine.kind == MachineKind.phone)
+        .expand((machine) => machine.agents.all.watch(context))
+        .toList();
+    final first =
+        agents.where((agent) => agent.isDefault).firstOrNull ??
+        agents.firstOrNull;
+    return FcSection(
+      children: [
+        FcRow(
+          leading: first == null ? null : OrbOf(first, size: _face),
+          icon: first == null ? FcIcon.phone : null,
+          title: words.settingsThisPhone,
+          subtitle: [
+            state.label,
+            if (state.tone == FcTone.success)
+              words.machinesAgents(agents.length),
+          ].join(' · '),
+          subtitleTone: state.tone,
+          selected: _wayTo(context.shownBeside) == const ThisPhoneSpot(),
+          onTap: () => context.open(const ThisPhoneSpot()),
+        ),
+      ],
+    );
+  }
+}
+
+/// Where the list leads to [spot]. The inbox and the search open pages that are
+/// further down.
+Spot? _wayTo(Spot? spot) => switch (spot) {
+  AccountSpot() => const AccountsSpot(),
+  MachineSpot() => const MachinesSpot(),
+  ConnectionsSpot() ||
+  ConnectionSpot() ||
+  HelperSpot() ||
+  ChannelsSpot() ||
+  ChannelSpot() ||
+  ChannelGroupSpot() ||
+  ServicesSpot() ||
+  ServiceSpot() ||
+  WebSearchSpot() ||
+  LinuxSpot() => const ThisPhoneSpot(),
+  LendingToSpot() || LendingHistorySpot() => const LendingSpot(),
+  LogSpot() => const HelpSpot(),
+  _ => spot,
+};
+
 /// One entry of the list, marked while its page stands beside it.
 class _SettingsRow extends StatelessWidget {
   const _SettingsRow({
@@ -242,26 +293,6 @@ class _SettingsRow extends StatelessWidget {
   final FcIcon icon;
   final String title;
   final String? value;
-
-  /// Where the list leads to [spot]. The inbox and the search open pages that
-  /// are further down.
-  static Spot? _wayTo(Spot? spot) => switch (spot) {
-    AccountSpot() => const AccountsSpot(),
-    MachineSpot() => const MachinesSpot(),
-    ConnectionsSpot() ||
-    ConnectionSpot() ||
-    HelperSpot() ||
-    ChannelsSpot() ||
-    ChannelSpot() ||
-    ChannelGroupSpot() ||
-    ServicesSpot() ||
-    ServiceSpot() ||
-    WebSearchSpot() ||
-    LinuxSpot() => const ThisPhoneSpot(),
-    LendingToSpot() || LendingHistorySpot() => const LendingSpot(),
-    LogSpot() => const HelpSpot(),
-    _ => spot,
-  };
 
   @override
   Widget build(BuildContext context) => FcRow(

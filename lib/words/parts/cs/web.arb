@@ -1,0 +1,10 @@
+{
+  "webDone": "Hotovo",
+  "webClose": "Zavřít",
+  "webAskedBy": "{agent} žádá, ať pokračujete na této stránce",
+  "webReason": "„{reason}“",
+  "webSecure": "Zabezpečené spojení",
+  "webInsecure": "Nezabezpečeno",
+  "webNowhere": "Žádná stránka",
+  "webShared": "{agent} vidí, co tu děláte. Kde se přihlásíte, tam přihlášení zůstane i pro agenta"
+}

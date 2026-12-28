@@ -129,6 +129,7 @@ class _AddMachineState extends ConsumerState<AddMachine> {
         // On its way out.
         Connected() when widget.moving != null => FcPage(
           title: title,
+          grouped: true,
           child: const SizedBox.shrink(),
         ),
         Connected(:final machine) => ConnectedStep(

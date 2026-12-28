@@ -16,6 +16,8 @@ async function dart(folder, script, keepsLines = false) {
     env: {
       ...gateway.env,
       PUB_CACHE: process.env.PUB_CACHE ?? `${process.env.HOME}/.pub-cache`,
+      ...(process.env.OUR_APP_ONLY && { OUR_APP_ONLY: process.env.OUR_APP_ONLY }),
+      CONFORMANCE_PATIENCE: process.env.CONFORMANCE_PATIENCE ?? '1',
       OPENCLAW_LAN_URL: `ws://${address}:${gateway.port}`,
       OPENCLAW_URL: gateway.url,
       OPENCLAW_TOKEN: gateway.token,
@@ -53,7 +55,7 @@ await scenario(
     ...Object.fromEntries(
       scripts.map((name) => [`live/${name}`, () => dart('fc_openclaw', `live/${name}`)]),
     ),
-    async 'commands of docs/connect.md'() {
+    async 'the app: commands of docs/connect.md'() {
       // Before these the gateway belongs to its own computer, as after an installation.
       const configure = async (...args) => {
         const { code, all } = await gateway.cli('config', 'set', ...args);

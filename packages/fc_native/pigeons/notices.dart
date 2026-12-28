@@ -19,7 +19,18 @@ import 'package:pigeon/pigeon.dart';
   ),
 )
 /// What a notification is about. The user can silence each on its own.
-enum NoticeTopic { approvals, questions, replies, routines, status }
+enum NoticeTopic {
+  approvals,
+  questions,
+  replies,
+  routines,
+
+  /// What goes on now: the service of Android and every run. It never makes a sound.
+  status,
+
+  /// Something failed or ended, such as a routine or a sign-in.
+  problems,
+}
 
 /// The words Android shows for a topic in its settings.
 class NoticeTopicText {

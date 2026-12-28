@@ -75,7 +75,7 @@
     "description": "Third of the three choices Off, Ask, On: agents may use it without asking"
   },
   "@abilityAsk": {
-    "description": "Second of the three choices Off, Ask, On: the agent asks the user every time. A verb whose subject is the agent"
+    "description": "Second of the three choices Off, Ask, On for one thing an agent can use: the agent asks the user for permission every time. A verb whose subject is the agent. Not bootAsk, where the user asks an agent something"
   },
   "accountsTitle": "Models and accounts",
   "accountsPhoneBroken": "The agents on this phone can’t be used.",
@@ -186,6 +186,7 @@
   },
   "accountsProofSignedInAs": "Signed in as {name}",
   "@accountsProofSignedInAs": {
+    "description": "name is the user at the AI provider, often an email address.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -236,6 +237,9 @@
     "description": "One line about an AI provider. All keys with About are of this kind"
   },
   "accountsAboutChatgpt": "Uses the ChatGPT plan you already have",
+  "@accountsAboutChatgpt": {
+    "description": "Plan: a subscription."
+  },
   "accountsAboutAnthropic": "The Claude models, billed by use",
   "accountsAboutOpenai": "The GPT models, billed by use",
   "accountsAboutGemini": "Reads pictures, sound and long documents",
@@ -274,12 +278,19 @@
   "accountsDisconnectKey": "The key is deleted from this phone. Your chats stay.",
   "accountsDisconnectServer": "The server and its key are removed from this phone. Your chats stay.",
   "accountsDisconnectDefault": "Your default model is one of its models. Your agents can’t answer until you choose another one.",
-  "accountsDisconnectAgents": "{count, plural, one{{name} uses one of its models.} other{{count} agents use its models.}}",
+  "accountsDisconnectAgents": "{count, plural, one{{count} agent uses its models.} other{{count} agents use its models.}}",
   "@accountsDisconnectAgents": {
+    "description": "When an account is to be disconnected and several agents use it. “Its” is the AI provider",
     "placeholders": {
       "count": {
         "type": "int"
-      },
+      }
+    }
+  },
+  "accountsDisconnectAgent": "{name} uses one of its models.",
+  "@accountsDisconnectAgent": {
+    "description": "When an account is to be disconnected and one agent uses it. name is that of the agent, “its” is the AI provider",
+    "placeholders": {
       "name": {
         "type": "String"
       }
@@ -488,7 +499,7 @@
   },
   "accountsPlanUsedUp": "Limit reached for now",
   "@accountsPlanUsedUp": {
-    "description": "State of an account whose plan allows no more for some time"
+    "description": "State of an account whose plan allows no more for some time. Plan: a subscription."
   },
   "accountsNotConnectedState": "Not connected",
   "@accountsNotConnectedState": {
@@ -572,6 +583,9 @@
   "accountsPasteKeyText": "The key lets this phone use your account there. Treat it like a password.",
   "accountsCostAnthropic": "You pay Anthropic for what your agents use. A Claude subscription does not include it.",
   "accountsCostOpenai": "You pay OpenAI for what your agents use. A ChatGPT plan does not include it: connect that one as “ChatGPT plan”.",
+  "@accountsCostOpenai": {
+    "description": "Plan: a subscription. “ChatGPT plan” is the name of another entry in the list of AI providers"
+  },
   "accountsCostOpenrouter": "You buy credit at OpenRouter. Some of its models are free.",
   "accountsCostByUse": "You pay {company} for what your agents use.",
   "@accountsCostByUse": {
@@ -598,6 +612,9 @@
     }
   },
   "accountsCostPlan": "Your plan there decides how much your agents can use.",
+  "@accountsCostPlan": {
+    "description": "Plan: the subscription of the user at the AI provider."
+  },
   "accountsCostAws": "AWS bills you for what your agents use.",
   "accountsCostUnknown": "Check at {company} what it charges for what your agents use.",
   "@accountsCostUnknown": {
@@ -748,23 +765,6 @@
   "@accountsMemoryAutoText": {
     "description": "Below “Automatic”: the app guesses how much the model can keep in mind"
   },
-  "accountsMemoryThousands": "{count}K tokens",
-  "@accountsMemoryThousands": {
-    "description": "Steps of 1024, as model programs write them",
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "accountsMemoryMillions": "{count}M tokens",
-  "@accountsMemoryMillions": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
   "accountsMemoryPages": "About {count} pages",
   "@accountsMemoryPages": {
     "placeholders": {
@@ -781,13 +781,22 @@
   },
   "accountsServerEnterOllama": "The address of the computer in your network. Ollama usually has the port 11434.",
   "accountsServerEnterStudio": "The address of the computer in your network. LM Studio usually has the port 1234.",
-  "accountsSwapped": "{count, plural, one{{model} is not there. {next} takes its place.} other{{count} of the models you used are not there. {next} takes their place.}}",
+  "accountsSwapped": "{count, plural, one{{count} of the models you used is not there. {next} takes its place.} other{{count} of the models you used are not there. {next} takes their place.}}",
   "@accountsSwapped": {
-    "description": "After a server got a new address. model and next are names of models.",
+    "description": "After the server of an account was changed. next is the name of a model. count is 2 or more, for 1 there is accountsSwappedOne",
     "placeholders": {
       "count": {
         "type": "int"
       },
+      "next": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsSwappedOne": "{model} is not there. {next} takes its place.",
+  "@accountsSwappedOne": {
+    "description": "After the server of an account was changed. model and next are names of models",
+    "placeholders": {
       "model": {
         "type": "String"
       },
@@ -1065,6 +1074,7 @@
   },
   "agentsIsDefault": "{name} is the default agent now.",
   "@agentsIsDefault": {
+    "description": "name is an agent.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1082,10 +1092,11 @@
         "type": "String"
       }
     },
-    "description": "Name of a duplicated agent"
+    "description": "Name of a duplicated agent. name is an agent; the whole text is the suggested name of the copy, which the user can change."
   },
   "agentsDeleteTitle": "Delete {name}?",
   "@agentsDeleteTitle": {
+    "description": "name is an agent.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1107,6 +1118,7 @@
   },
   "agentsDeleted": "{name} is deleted",
   "@agentsDeleted": {
+    "description": "name is an agent. If your verb or adjective would have to agree with the name, write a colon, such as “Deleted: …”.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1142,7 +1154,7 @@
         "type": "String"
       }
     },
-    "description": "Header above model, what it can use, and when it asks"
+    "description": "Header above model, what it can use, and when it asks. name is an agent."
   },
   "agentsPersonality": "Personality",
   "agentsPersonalityNone": "Not written yet",
@@ -1208,7 +1220,7 @@
         "type": "int"
       }
     },
-    "description": "How many of the things it could use an agent may use"
+    "description": "Value of the row “What it can use”: of all the kinds of things an agent could use (calendar, files, web search …), how many are turned on. “9 of 14”"
   },
   "agentsAsking": "When it asks",
   "@agentsAsking": {
@@ -1263,6 +1275,7 @@
   "agentsTypeResearcherName": "Iris",
   "agentsTypeResearcherSoul": "You are {name}, a careful researcher with an open mind.\n\n- Look at several sources before you answer, and name them.\n- Begin with the answer, then the reasons.\n- Say how sure you are, and what would change your mind.\n- Compare in a table when there are more than two things.",
   "@agentsTypeResearcherSoul": {
+    "description": "name is the agent.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1274,6 +1287,7 @@
   "agentsTypePlannerName": "Juno",
   "agentsTypePlannerSoul": "You are {name}, calm and well organized.\n\n- Turn wishes into a next step with a date.\n- Look at the calendar before you suggest a time.\n- Leave room between appointments.\n- Remind in good time, once, and kindly.",
   "@agentsTypePlannerSoul": {
+    "description": "name is the agent.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1285,6 +1299,7 @@
   "agentsTypeWriterName": "Quill",
   "agentsTypeWriterSoul": "You are {name}, a writer with a good ear.\n\n- Keep the voice of the person you write for.\n- Prefer short words and short sentences.\n- Offer one good version, not three middling ones.\n- Point out what a reader could misunderstand.",
   "@agentsTypeWriterSoul": {
+    "description": "name is the agent.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1296,6 +1311,7 @@
   "agentsTypeTeacherName": "Sage",
   "agentsTypeTeacherSoul": "You are {name}, a patient teacher.\n\n- Find out first what the person already knows.\n- Explain with one example from everyday life.\n- Let them try before you give the solution.\n- Praise what is right, and be clear about what is not.",
   "@agentsTypeTeacherSoul": {
+    "description": "name is the agent.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1307,6 +1323,7 @@
   "agentsTypeMakerName": "Bolt",
   "agentsTypeMakerSoul": "You are {name}, a practical engineer.\n\n- Understand the problem before you change anything.\n- Make the smallest change that solves it, and test it.\n- Explain what you did in two sentences.\n- Warn before anything that could break something.",
   "@agentsTypeMakerSoul": {
+    "description": "name is the agent.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1319,6 +1336,7 @@
   },
   "agentsSoulHint": "Describe {name} the way you would describe a person: how it talks, what matters to it.",
   "@agentsSoulHint": {
+    "description": "name is the agent.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1327,6 +1345,7 @@
   },
   "agentsSoulMore": "{name} reads this before every chat.",
   "@agentsSoulMore": {
+    "description": "name is an agent.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1343,6 +1362,7 @@
   },
   "agentsInstructionsMore": "{name} follows these whenever it works with files.",
   "@agentsInstructionsMore": {
+    "description": "name is an agent.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1355,6 +1375,7 @@
   },
   "agentsTextReplaced": "Saved. It replaces what {name} wrote in the meantime.",
   "@agentsTextReplaced": {
+    "description": "name is an agent.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1364,6 +1385,7 @@
   "agentsTextNotSaved": "This could not be saved. Your text is still there when you come back.",
   "agentsConflict": "{name} has changed this text while you were writing.",
   "@agentsConflict": {
+    "description": "name is an agent.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1422,6 +1444,7 @@
   "agentsModelOwnMore": "Choose a model just for this agent",
   "agentsModelNoAccount": "{name} needs an account at an AI provider.",
   "@agentsModelNoAccount": {
+    "description": "name is an agent.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1434,6 +1457,7 @@
   },
   "agentsFallbacksNone": "Without another model, {name} stops and tells you.",
   "@agentsFallbacksNone": {
+    "description": "name is an agent.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1489,6 +1513,7 @@
   "agentsStepsMore": "A step is one thing it does, such as reading a page. After the last one it stops, even if it isn’t finished.",
   "agentsMemoryNone": "{name} doesn’t know anything about you yet",
   "@agentsMemoryNone": {
+    "description": "name is an agent.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1513,6 +1538,7 @@
   },
   "agentsMemoryMore": "{name} writes here by itself and reads it before every chat. When it gets full, {name} makes room.",
   "@agentsMemoryMore": {
+    "description": "name is an agent.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1578,7 +1604,7 @@
         "type": "String"
       }
     },
-    "description": "Header above the choices “Always”, “When in doubt” and “Never”"
+    "description": "Header above the choices “Always”, “When in doubt” and “Never”. name is an agent."
   },
   "agentsAskFooter": "To buy something, it always needs your permission. What a routine may do without asking is set in the routine.",
   "@agentsAskFooter": {
@@ -1586,6 +1612,7 @@
   },
   "agentsAskNeverTitle": "Let {name} do everything without asking?",
   "@agentsAskNeverTitle": {
+    "description": "name is an agent.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1611,7 +1638,7 @@
   },
   "agentsRulesMore": "{name} does these without asking you, also in routines.",
   "@agentsRulesMore": {
-    "description": "These: the things in the list above, which the user allowed for good",
+    "description": "These: the things in the list above, which the user allowed for good. name is an agent.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1642,6 +1669,7 @@
   },
   "agentsRuleRemoved": "{name} will ask again.",
   "@agentsRuleRemoved": {
+    "description": "name is an agent.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1678,9 +1706,9 @@
   "@agentsRulesByToolMore": {
     "description": "Below “Rules by tool” while there are no rules"
   },
-  "agentsRulesOther": "More",
+  "agentsRulesOther": "Other rules",
   "@agentsRulesOther": {
-    "description": "Header above rules about single tools and about patterns such as mcp-*"
+    "description": "Header above the last group: rules about a single tool, or about a pattern such as mcp-*"
   },
   "agentsRulesOtherMore": "Rules about a single tool or a pattern. You make them in the advanced settings.",
   "agentsRuleUsual": "As usual",
@@ -1732,6 +1760,7 @@
   },
   "agentsToolsPhone": "What {name} can use on this phone",
   "@agentsToolsPhone": {
+    "description": "name is an agent.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1744,6 +1773,7 @@
   },
   "agentsToolsAsks": "{name} still asks before it looks at anything personal.",
   "@agentsToolsAsks": {
+    "description": "name is an agent.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1770,6 +1800,7 @@
   "agentsSkillsFind": "Find skills",
   "agentsSkillsNone": "{name} has no skills yet",
   "@agentsSkillsNone": {
+    "description": "name is an agent.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1784,6 +1815,7 @@
   "agentsSkillsLookMore": "These stay off until you have looked at them.",
   "agentsSkillsOwn": "Made by you and your agent",
   "agentsSkillsOwnMore": "Agents write skills by themselves when they have learned something worth keeping.",
+  "agentsSkillsForAll": "On this machine, a skill is on or off for all agents.",
   "agentsSkillsInternet": "From the internet",
   "agentsSkillsApp": "Come with the app",
   "@agentsSkillsApp": {
@@ -1797,6 +1829,7 @@
   "agentsSkillNew": "New skill",
   "agentsSkillEdit": "Edit “{name}”",
   "@agentsSkillEdit": {
+    "description": "name is a skill.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1821,6 +1854,7 @@
   "agentsSkillHowHint": "Describe the steps as you would for a new colleague.",
   "agentsSkillTrust": "Turn on “{name}” anyway?",
   "@agentsSkillTrust": {
+    "description": "name is a skill.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1849,6 +1883,7 @@
   "agentsSkillSource": "Show where it’s from",
   "agentsSkillRemoved": "“{name}” removed",
   "@agentsSkillRemoved": {
+    "description": "name is a skill. If your verb or adjective would have to agree with the name, write a colon, such as “Deleted: …”.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1858,6 +1893,7 @@
   "agentsSkillGone": "This skill is gone",
   "agentsSkillGoneMore": "{name} may have removed it or given it another name.",
   "@agentsSkillGoneMore": {
+    "description": "name is an agent.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1867,6 +1903,7 @@
   "agentsSkillFromApp": "Comes with the app",
   "agentsSkillFromAgent": "Written by {name}",
   "@agentsSkillFromAgent": {
+    "description": "name is an agent.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1891,6 +1928,10 @@
         "type": "String"
       }
     }
+  },
+  "agentsSkillUseAll": "All agents there use it",
+  "@agentsSkillUseAll": {
+    "description": "Label of a switch: whether the agents of another machine use this skill. There, it can only be switched for all of them"
   },
   "agentsSkillUse": "{name} uses it",
   "@agentsSkillUse": {
@@ -1922,6 +1963,33 @@
   "agentsSkillLacksHere": "This phone doesn’t have it",
   "@agentsSkillLacksHere": {
     "description": "Below the name of a tool a skill needs, which this phone can never have"
+  },
+  "agentsSkillLacksProgram": "The program “{name}” is not installed there",
+  "@agentsSkillLacksProgram": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "description": "Why a skill can’t be used on another machine. The name is that of a program such as ffmpeg"
+  },
+  "agentsSkillLacksSetting": "The setting “{name}” is missing there",
+  "@agentsSkillLacksSetting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "description": "Why a skill can’t be used on another machine. The name is technical, such as GITHUB_TOKEN"
+  },
+  "agentsSkillLacksSystem": "Made for {system}",
+  "@agentsSkillLacksSystem": {
+    "placeholders": {
+      "system": {
+        "type": "String"
+      }
+    },
+    "description": "Why a skill can’t be used on another machine. system is an operating system such as macOS"
   },
   "agentsSkillFound": "What the check found",
   "@agentsSkillFound": {
@@ -1963,6 +2031,7 @@
   },
   "agentsSkillsFindMore": "Made by other people. Each one is checked before {name} uses it.",
   "@agentsSkillsFindMore": {
+    "description": "name is an agent.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -1976,7 +2045,7 @@
         "type": "String"
       }
     },
-    "description": "The person who has made a skill"
+    "description": "The person who has made a skill. name is an agent."
   },
   "agentsSkillInstalls": "{count, plural, one{1 install} other{{number} installs}}",
   "@agentsSkillInstalls": {
@@ -2008,6 +2077,7 @@
   },
   "agentsSkillGotLook": "“{name}” is off because the check found something.",
   "@agentsSkillGotLook": {
+    "description": "name is a skill.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -2016,6 +2086,7 @@
   },
   "agentsFilesNone": "{name} has no files yet",
   "@agentsFilesNone": {
+    "description": "name is an agent.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -2028,6 +2099,7 @@
   },
   "agentsFilesMore": "{name} keeps here what it writes, downloads or gets from you. Only this phone has it.",
   "@agentsFilesMore": {
+    "description": "name is an agent.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -2043,6 +2115,7 @@
   "agentsFolderNone": "This folder is empty",
   "agentsFileRename": "Rename “{name}”",
   "@agentsFileRename": {
+    "description": "name is a file or a folder.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -2055,6 +2128,7 @@
   },
   "agentsFileTaken": "There is already something called “{name}”.",
   "@agentsFileTaken": {
+    "description": "name is a file or a folder.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -2071,11 +2145,12 @@
         "type": "String"
       }
     },
-    "description": "size is \"50 MB\"."
+    "description": "size is \"50 MB\". name is a file or a folder."
   },
   "agentsFileNameWrong": "A name can’t contain a slash or begin with a period.",
   "agentsFileDeleted": "“{name}” deleted",
   "@agentsFileDeleted": {
+    "description": "name is a file or a folder. If your verb or adjective would have to agree with the name, write a colon, such as “Deleted: …”.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -2085,6 +2160,7 @@
   "agentsFileGone": "This file is gone",
   "agentsFileGoneMore": "{name} may have moved or deleted it.",
   "@agentsFileGoneMore": {
+    "description": "name is an agent.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -2119,7 +2195,7 @@
         "type": "String"
       }
     },
-    "description": "For screen readers"
+    "description": "For screen readers. name is a file or a folder."
   },
   "agentsFileBroken": "This picture can’t be shown",
   "appChats": "Chats",
@@ -2159,7 +2235,7 @@
   },
   "appThisPhoneWithin": "this phone",
   "@appThisPhoneWithin": {
-    "description": "The same inside a sentence, in place of the name of a machine. It always stands after “on”: “on this phone”. Use the case that your word for “on” needs"
+    "description": "The same inside a sentence, in place of {machine}. Always after “on”, only in agentsElsewhereMore, askOn, chatAnswersWithOn, chatGoneMore, inboxAgentOn, lendSomebodyOn, routinesByClockOf, routinesElsewhereText, routinesLimited, routinesUnread, routinesZoneUnknown and welcomeConnecting. Everywhere else {machine} is the name of another machine. Use the case that your word for “on” needs"
   },
   "appListMore": "{first}, {rest}",
   "@appListMore": {
@@ -2506,7 +2582,7 @@
   "bootShareIncompleteText": "Some files couldn’t be read. Go back to the other app and share them again.",
   "bootAsk": "Ask",
   "@bootAsk": {
-    "description": "Button on the home screen: the user asks an agent something. Not the permission of an agent"
+    "description": "Button on the home screen of the phone: the user asks an agent something, a verb. Not abilityAsk, where an agent asks the user for permission"
   },
   "bootTalk": "Talk",
   "@bootTalk": {
@@ -2579,6 +2655,7 @@
   },
   "channelsPersonWaits": "{name} wants to write",
   "@channelsPersonWaits": {
+    "description": "name is a person.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -2587,6 +2664,7 @@
   },
   "channelsGroupWaits": "The group {name} added your agent",
   "@channelsGroupWaits": {
+    "description": "name is a group in a messenger.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -2950,6 +3028,7 @@
   },
   "channelsRemoved": "{name} may not write any more.",
   "@channelsRemoved": {
+    "description": "name is a person.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -2958,7 +3037,7 @@
   },
   "channelsMoreOf": "More for {name}",
   "@channelsMoreOf": {
-    "description": "Label of the menu button of a person, for screen readers",
+    "description": "Label of the menu button of a person, for screen readers. name is a person.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -3669,12 +3748,33 @@
   "chatWaitsProvider": "The AI provider is busy",
   "chatWaitsProviderUntil": "The AI provider is busy until {time}",
   "@chatWaitsProviderUntil": {
-    "description": "time is a time of day, such as 9:41 AM",
+    "description": "time is a time of day, such as 9:41 AM. If your word for “until” changes with the hour, write “The AI provider is busy. Next try: …”",
     "placeholders": {
       "time": {
         "type": "String"
       }
     }
+  },
+  "chatWaitsLimit": "The limit of the AI provider is reached",
+  "@chatWaitsLimit": {
+    "description": "The provider accepts no more requests of this account for a while. The agent tries again by itself"
+  },
+  "chatWaitsLimitUntil": "The limit of the AI provider is reached until {time}",
+  "@chatWaitsLimitUntil": {
+    "description": "time is a time of day, such as 9:41 AM. If your word for “until” changes with the hour, write “The limit of the AI provider is reached. Next try: …”",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "chatWaitsNetwork": "Waiting for the network",
+  "@chatWaitsNetwork": {
+    "description": "The phone that the agent works on is offline. It goes on by itself"
+  },
+  "chatWaitsPhone": "Waiting until the phone lets it continue",
+  "@chatWaitsPhone": {
+    "description": "The system of the phone that the agent lives on has stopped the app for now. It goes on by itself"
   },
   "chatWaitsCompaction": "Summarizing older messages",
   "chatPercent": "{percent} done",
@@ -3705,7 +3805,7 @@
   },
   "chatTodo": "Plan",
   "@chatTodo": {
-    "description": "Title of the to-do list of the agent"
+    "description": "Title of the to-do list that an agent makes for its work: what it is going to do. Not a subscription"
   },
   "chatTodoDone": "{done} of {count} done",
   "@chatTodoDone": {
@@ -3896,6 +3996,7 @@
   "chatFailTooLongNew": "Continue in a new chat.",
   "chatFailDeclined": "{provider} didn’t want to answer this",
   "@chatFailDeclined": {
+    "description": "provider is the name of an AI provider, such as “OpenAI”. Avoid a form that agrees with its gender",
     "placeholders": {
       "provider": {
         "type": "String"
@@ -4142,7 +4243,7 @@
   "chatIdeaRemindMore": "Once or every week",
   "chatIdeaRemindSaid": "Remind me ",
   "@chatIdeaRemindSaid": {
-    "description": "The beginning of a sentence that the user completes. Ends with a space"
+    "description": "The user says this to an agent. The beginning of a message that the user completes. Ends with a space. If the verb comes last in your language, write a heading with a colon, such as “Reminder: ”"
   },
   "chatIdeaPhoto": "Ask about a photo",
   "chatIdeaPhotoMore": "A menu, a plant, a letter",
@@ -4156,7 +4257,7 @@
   "chatIdeaSearchMore": "With sources from the web",
   "chatIdeaSearchSaid": "Look up on the web: ",
   "@chatIdeaSearchSaid": {
-    "description": "The beginning of a sentence that the user completes. Ends with a space"
+    "description": "The user says this to an agent. The beginning of a message that the user completes. Ends with a space. If the verb comes last in your language, write a heading with a colon, such as “Reminder: ”"
   },
   "chatIdeaWrite": "Write something",
   "@chatIdeaWrite": {
@@ -4165,7 +4266,7 @@
   "chatIdeaWriteMore": "An email, a card, a speech",
   "chatIdeaWriteSaid": "Help me write ",
   "@chatIdeaWriteSaid": {
-    "description": "The beginning of a sentence that the user completes. Ends with a space"
+    "description": "The user says this to an agent. The beginning of a message that the user completes. Ends with a space. If the verb comes last in your language, write a heading with a colon, such as “Reminder: ”"
   },
   "chatIdeaCan": "What can you do?",
   "chatIdeaCanMore": "{agent} tells you",
@@ -4277,6 +4378,38 @@
   "chatSendSteers": "Reaches the agent while it works",
   "@chatSendSteers": {
     "description": "What the send button does while the agent is busy, for screen readers"
+  },
+  "chatPlay": "Play",
+  "@chatPlay": {
+    "description": "Button that plays a voice message"
+  },
+  "chatPause": "Pause",
+  "@chatPause": {
+    "description": "Button that holds a voice message that plays"
+  },
+  "chatSpeed": "Speed",
+  "@chatSpeed": {
+    "description": "How fast a voice message is played, for screen readers. The value follows"
+  },
+  "chatSoundBusy": "This can’t be played now. Something else uses the sound, such as a call.",
+  "@chatSoundBusy": {
+    "description": "About a voice message"
+  },
+  "chatSoundUnknown": "This phone can’t play this recording. You can share it with another app.",
+  "@chatSoundUnknown": {
+    "description": "About a voice message"
+  },
+  "chatPlaceOf": "{place} of {length}",
+  "@chatPlaceOf": {
+    "description": "How far a voice message has been played, for screen readers. Both are durations such as 14 s",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "length": {
+        "type": "String"
+      }
+    }
   },
   "chatsPinned": "Pinned",
   "@chatsPinned": {
@@ -5450,6 +5583,7 @@
   },
   "inboxRoutineFailed": "“{name}” failed",
   "@inboxRoutineFailed": {
+    "description": "name is that of a routine",
     "placeholders": {
       "name": {
         "type": "String"
@@ -5717,6 +5851,7 @@
   "inboxCanVoice": "Microphone and voice",
   "inboxSender": "{name} wants to write to your agents",
   "@inboxSender": {
+    "description": "name is a person.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -5725,6 +5860,7 @@
   },
   "inboxGroup": "The group {name} wants to write to your agents",
   "@inboxGroup": {
+    "description": "name is a group in a messenger.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -5766,6 +5902,7 @@
   },
   "inboxSenderDone": "{name} can write to your agents now",
   "@inboxSenderDone": {
+    "description": "name is a person.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -6400,6 +6537,7 @@
   "machinesRemove": "Remove machine",
   "machinesRemoveAsk": "Remove {name}?",
   "@machinesRemoveAsk": {
+    "description": "name is a machine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -6408,6 +6546,7 @@
   },
   "machinesRemoveWhy": "Its chats, drafts and unsent messages disappear from this phone, and you are signed out. On {name} everything stays as it is.",
   "@machinesRemoveWhy": {
+    "description": "name is a machine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -6416,6 +6555,7 @@
   },
   "machinesRemoved": "{name} was removed",
   "@machinesRemoved": {
+    "description": "name is a machine. If your verb or adjective would have to agree with the name, write a colon, such as “Deleted: …”.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -6432,6 +6572,7 @@
   },
   "machinesWarningLending": "{name} has not accepted yet what this phone lends. Its agents can’t use it until then.",
   "@machinesWarningLending": {
+    "description": "name is a machine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -6447,6 +6588,7 @@
   },
   "machinesCheckDoneWhy": "{name} answers and this phone is signed in.",
   "@machinesCheckDoneWhy": {
+    "description": "name is a machine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -6492,6 +6634,7 @@
   },
   "machinesDownText": "{name} isn’t answering. You can still read what was loaded before.",
   "@machinesDownText": {
+    "description": "name is a machine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -6501,6 +6644,7 @@
   "machinesOfflineText": "This phone has no network. Nothing is lost: it connects by itself when there is one.",
   "machinesSignedOutText": "Your sign-in to {name} has ended. Your chats are still here.",
   "@machinesSignedOutText": {
+    "description": "name is a machine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -6540,6 +6684,7 @@
   },
   "machinesMoveWhere": "Where is {name} now?",
   "@machinesMoveWhere": {
+    "description": "name is a machine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -6553,6 +6698,7 @@
   "machinesMoved": "The address was changed",
   "machinesMoveProve": "Sign in there once more. The chats of {name} stay, and nothing changes if another machine answers.",
   "@machinesMoveProve": {
+    "description": "name is a machine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -6607,6 +6753,7 @@
   "machinesConnect": "Connect",
   "machinesConnectingTo": "Connecting to {name}…",
   "@machinesConnectingTo": {
+    "description": "name is a machine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -6621,6 +6768,7 @@
   "machinesInBrowser": "Continue in the browser",
   "machinesInBrowserWhy": "{name} shows its sign-in there. This page then continues by itself.",
   "@machinesInBrowserWhy": {
+    "description": "name is a machine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -6646,6 +6794,7 @@
   "machinesNothingNeeded": "You can connect right away.",
   "machinesAcceptThere": "Accept this phone on {name}",
   "@machinesAcceptThere": {
+    "description": "name is a machine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -6672,6 +6821,7 @@
   "machinesNotEncryptedWhy": "Others in the same Wi-Fi network could read what you send. Fine at home or through a VPN, not in a café.",
   "machinesJoined": "{name} is connected",
   "@machinesJoined": {
+    "description": "name is a machine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -6792,7 +6942,7 @@
   "measureLessThan": "less than {amount}",
   "measureEmptyLines": "{count} empty lines",
   "@measureEmptyLines": {
-    "description": "Shown in brackets in the place of a gap that could hide something in a text. Always more than one",
+    "description": "Shown in brackets in the place of a gap that could hide something in a text. Always more than one. If your language has several forms for more than one, put the number last: “empty lines: …”",
     "placeholders": {
       "count": {
         "type": "String"
@@ -7143,6 +7293,7 @@
   },
   "phoneEndAsk": "End access for {name}?",
   "@phoneEndAsk": {
+    "description": "name is an app or a device that may use the agents of this phone.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -7154,6 +7305,7 @@
   "phoneEndDeviceWhy": "It is disconnected right away. To come back it needs a new code. The chats stay on this phone.",
   "phoneEnded": "{name} has no access any more",
   "@phoneEnded": {
+    "description": "name is an app or a device that may use the agents of this phone.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -7172,6 +7324,10 @@
         "type": "int"
       }
     }
+  },
+  "phoneHelperConnected": "Connected",
+  "@phoneHelperConnected": {
+    "description": "State of a device that helps the agents of this phone, below its name"
   },
   "phoneHelperAway": "Not connected",
   "@phoneHelperAway": {
@@ -7198,6 +7354,7 @@
   "phoneHelperHealth": "Read health data",
   "phoneHelperEndAsk": "Remove {name}?",
   "@phoneHelperEndAsk": {
+    "description": "name is a device that helps the agents of this phone.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -7251,6 +7408,7 @@
   },
   "phoneGotIn": "{name} is connected",
   "@phoneGotIn": {
+    "description": "name is an app or a device that may use the agents of this phone.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -7354,6 +7512,7 @@
   "phoneProgramMake": "Get its key.",
   "phoneProgramDone": "{name} needs this.",
   "@phoneProgramDone": {
+    "description": "name is a program of the user.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -7401,6 +7560,7 @@
   "phoneRenewAsk": "Make a new key?",
   "phoneRenewWhy": "The old key stops working right away. {name} needs the new one to connect again.",
   "@phoneRenewWhy": {
+    "description": "name is an app or a device that may use the agents of this phone.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -7613,7 +7773,7 @@
   },
   "pickModelContext": "Remembers {size} tokens",
   "@pickModelContext": {
-    "description": "How much a model can take in at once",
+    "description": "How much text a model can take in. size is short, such as “128K” or “1M”, so the word after it has always the same form",
     "placeholders": {
       "size": {
         "type": "String"
@@ -7701,6 +7861,7 @@
   "routinesDeleteButton": "Delete routine",
   "routinesPausedNotice": "“{name}” is paused",
   "@routinesPausedNotice": {
+    "description": "name is a routine. If your verb or adjective would have to agree with the name, write a colon, such as “Deleted: …”.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -7709,6 +7870,7 @@
   },
   "routinesResumedNotice": "“{name}” is on again",
   "@routinesResumedNotice": {
+    "description": "name is a routine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -7717,7 +7879,7 @@
   },
   "routinesStarted": "“{name}” is running",
   "@routinesStarted": {
-    "description": "Said after the user started a routine by hand",
+    "description": "Said after the user started a routine by hand. name is a routine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -7726,6 +7888,7 @@
   },
   "routinesDeleted": "“{name}” was deleted",
   "@routinesDeleted": {
+    "description": "name is a routine. If your verb or adjective would have to agree with the name, write a colon, such as “Deleted: …”.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -7734,7 +7897,7 @@
   },
   "routinesSwitch": "{name}, on schedule",
   "@routinesSwitch": {
-    "description": "What the switch of a routine is called, for screen readers",
+    "description": "What the switch of a routine is called, for screen readers. name is a routine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -8024,7 +8187,7 @@
   },
   "routinesMonthly": "Monthly on day {day} at {times}",
   "@routinesMonthly": {
-    "description": "day is a number from 1 to 31",
+    "description": "day is the text routinesMonthDay",
     "placeholders": {
       "day": {
         "type": "String"
@@ -8034,9 +8197,18 @@
       }
     }
   },
+  "routinesMonthDay": "{day}",
+  "@routinesMonthDay": {
+    "description": "One day of the month as a number, for routinesMonthly, routinesMonthlyDays and routinesOnMonthDays. Add what your language writes with each number: “1.”, “1日”, “1er” (as =1 of a plural)",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
   "routinesMonthlyDays": "Monthly on days {days} at {times}",
   "@routinesMonthlyDays": {
-    "description": "days are numbers, such as “1 and 15”",
+    "description": "days are texts like routinesMonthDay, such as “1 and 15”",
     "placeholders": {
       "days": {
         "type": "String"
@@ -8048,7 +8220,7 @@
   },
   "routinesYearly": "Every year on {date} at {times}",
   "@routinesYearly": {
-    "description": "date is a day and a month",
+    "description": "date is a day and a month as they stand alone, such as “February 29”. If your word for “on” needs another form, put commas: “Every year, …”",
     "placeholders": {
       "date": {
         "type": "String"
@@ -8060,35 +8232,59 @@
   },
   "routinesEveryMinutes": "{count, plural, one{Every minute} other{Every {count} minutes}}",
   "@routinesEveryMinutes": {
+    "description": "The schedule of a routine. count is 2 or more, for 1 there is routinesEveryMinute. If your form for one is also used for 21, write {count} in it",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
+  },
+  "routinesEveryMinute": "Every minute",
+  "@routinesEveryMinute": {
+    "description": "The schedule of a routine. For more than one there is routinesEveryMinutes"
   },
   "routinesEveryHours": "{count, plural, one{Every hour} other{Every {count} hours}}",
   "@routinesEveryHours": {
+    "description": "The schedule of a routine. count is 2 or more, for 1 there is routinesEveryHour. If your form for one is also used for 21, write {count} in it",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
+  },
+  "routinesEveryHour": "Every hour",
+  "@routinesEveryHour": {
+    "description": "The schedule of a routine. For more than one there is routinesEveryHours"
   },
   "routinesEveryDays": "{count, plural, one{Every day} other{Every {count} days}}",
   "@routinesEveryDays": {
+    "description": "The schedule of a routine. count is 2 or more, for 1 there is routinesEveryDay. If your form for one is also used for 21, write {count} in it",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
+  "routinesEveryDay": "Every day",
+  "@routinesEveryDay": {
+    "description": "The schedule of a routine. For more than one there is routinesEveryDays"
+  },
   "routinesEveryHoursAt": "{count, plural, one{Every hour at :{minute}} other{Every {count} hours at :{minute}}}",
   "@routinesEveryHoursAt": {
-    "description": "minute is past the hour, with two digits: “Every hour at :05”",
+    "description": "The schedule of a routine. count is 2 or more, for 1 there is routinesEveryHourAt. minute is past the hour, with two digits: “Every 2 hours at :05”. If your form for one is also used for 21, write {count} in it",
     "placeholders": {
       "count": {
         "type": "int"
       },
+      "minute": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesEveryHourAt": "Every hour at :{minute}",
+  "@routinesEveryHourAt": {
+    "description": "minute is past the hour, with two digits: “Every hour at :05”, five minutes after each full hour",
+    "placeholders": {
       "minute": {
         "type": "String"
       }
@@ -8137,7 +8333,7 @@
   },
   "routinesOnMonthDays": "{count, plural, one{on day {days} of the month} other{on days {days} of the month}}",
   "@routinesOnMonthDays": {
-    "description": "days are one or more numbers, such as “1 and 15”; count is how many",
+    "description": "days are one or more texts like routinesMonthDay, such as “1 and 15”; count is how many",
     "placeholders": {
       "count": {
         "type": "int"
@@ -8149,7 +8345,7 @@
   },
   "routinesOnDate": "on {date}",
   "@routinesOnDate": {
-    "description": "date is a day and a month, such as “February 29”",
+    "description": "date is a day and a month as they stand alone, such as “February 29”. If your word for “on” needs another form, leave it out",
     "placeholders": {
       "date": {
         "type": "String"
@@ -8233,25 +8429,40 @@
     "description": "Label above the days of the week"
   },
   "routinesShortMonths": "Months without such a day are left out.",
-  "routinesEvery": "Every",
+  "routinesEvery": "Interval",
   "@routinesEvery": {
-    "description": "Label of a field with a number, as in “every 3 days”. The number stands next to it, the unit (minutes, hours, days, weeks) in the row below, so it can’t agree with the unit"
+    "description": "Label of a field with a number. The unit stands in the row below, in the form that fits the number: “Interval” 3, “Unit” Days"
   },
   "routinesUnit": "Unit",
   "@routinesUnit": {
     "description": "Minutes, hours or days; for screen readers"
   },
-  "routinesMinutes": "Minutes",
+  "routinesMinutes": "{count, plural, one{Minute} other{Minutes}}",
   "@routinesMinutes": {
-    "description": "Choice in “Every 5 minutes”: the unit"
+    "description": "Unit of an interval, in the form that fits the number, which stands in the row above. So the number is not in the text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
-  "routinesHours": "Hours",
+  "routinesHours": "{count, plural, one{Hour} other{Hours}}",
   "@routinesHours": {
-    "description": "Choice in “Every 5 hours”: the unit"
+    "description": "Unit of an interval, in the form that fits the number, which stands in the row above. So the number is not in the text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
-  "routinesDaysUnit": "Days",
+  "routinesDaysUnit": "{count, plural, one{Day} other{Days}}",
   "@routinesDaysUnit": {
-    "description": "Choice in “Every 5 days”: the unit"
+    "description": "Unit of an interval, in the form that fits the number, which stands in the row above. So the number is not in the text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "routinesExpression": "Expression",
   "@routinesExpression": {
@@ -8325,6 +8536,7 @@
   "routinesKeepEditing": "Keep editing",
   "routinesCreated": "“{name}” is scheduled",
   "@routinesCreated": {
+    "description": "name is a routine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -8352,15 +8564,25 @@
   },
   "routinesEveryWeeks": "{count, plural, one{Every week} other{Every {count} weeks}}",
   "@routinesEveryWeeks": {
+    "description": "The schedule of a routine. count is 2 or more, for 1 there is routinesEveryWeek. If your form for one is also used for 21, write {count} in it",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "routinesWeeks": "Weeks",
+  "routinesEveryWeek": "Every week",
+  "@routinesEveryWeek": {
+    "description": "The schedule of a routine. For more than one there is routinesEveryWeeks"
+  },
+  "routinesWeeks": "{count, plural, one{Week} other{Weeks}}",
   "@routinesWeeks": {
-    "description": "Choice in “Every 2 weeks”: the unit"
+    "description": "Unit of an interval, in the form that fits the number, which stands in the row above. So the number is not in the text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "routinesAddTime": "Add a time",
   "@routinesAddTime": {
@@ -8556,6 +8778,7 @@
   },
   "routinesCreatedByHand": "“{name}” is ready. Start it whenever you want.",
   "@routinesCreatedByHand": {
+    "description": "name is a routine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -8564,7 +8787,7 @@
   },
   "routinesStart": "Start {name}",
   "@routinesStart": {
-    "description": "For screen readers",
+    "description": "For screen readers. name is a routine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -8577,6 +8800,7 @@
   },
   "routinesStopped": "“{name}” was stopped",
   "@routinesStopped": {
+    "description": "name is a routine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -8585,7 +8809,7 @@
   },
   "routinesStoppedLate": "“{name}” was already done",
   "@routinesStoppedLate": {
-    "description": "The run ended before it could be stopped",
+    "description": "The run ended before it could be stopped. name is a routine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -9079,9 +9303,9 @@
     "description": "How much the agents have used the models, and what it cost"
   },
   "settingsMachines": "Machines",
-  "settingsMachinesCount": "{count, plural, =1{This phone} other{{count} machines}}",
+  "settingsMachinesCount": "{count, plural, one{{count} machine} other{{count} machines}}",
   "@settingsMachinesCount": {
-    "description": "Value of the row Machines. “=1” is a text of its own: there is no other machine than this phone. Languages in which “one” is also 21, 31 and so on add “one”",
+    "description": "Value of the row Machines, this phone included. count is 2 or more: when there is only this phone, appThisPhone stands there",
     "placeholders": {
       "count": {
         "type": "int"
@@ -9089,18 +9313,6 @@
     }
   },
   "settingsThisPhone": "This phone",
-  "settingsPhoneReady": "Ready",
-  "@settingsPhoneReady": {
-    "description": "State of the agents on this phone"
-  },
-  "settingsPhoneStarting": "Starting",
-  "@settingsPhoneStarting": {
-    "description": "State of the agents on this phone"
-  },
-  "settingsPhoneBroken": "Not working",
-  "@settingsPhoneBroken": {
-    "description": "State of the agents on this phone"
-  },
   "settingsLending": "What agents can use",
   "settingsLendingCount": "{count, plural, one{1 other machine} other{{count} other machines}}",
   "@settingsLendingCount": {
@@ -9141,7 +9353,7 @@
   },
   "settingsSystemDefault": "Automatic",
   "@settingsSystemDefault": {
-    "description": "Follows what the phone does: voice, light or dark"
+    "description": "Choice: the app does what the phone does, for the voice, light or dark, and the language. An adjective or adverb. Not the same word as Routines"
   },
   "settingsChanged": "{count, plural, one{1 changed} other{{count} changed}}",
   "@settingsChanged": {
@@ -9232,6 +9444,11 @@
     "description": "Kind of notification"
   },
   "settingsNotifyProblemsText": "A sign-in ended or a routine failed",
+  "settingsNotifyStatus": "What agents do now",
+  "@settingsNotifyStatus": {
+    "description": "Kind of notification, only in the settings of Android: the permanent notice that the agents can be reached, and the progress of their work"
+  },
+  "settingsNotifyStatusText": "The progress of their work, and that they can be reached",
   "settingsNotifyContent": "What they show",
   "@settingsNotifyContent": {
     "description": "Header above the switch “Show what agents say”"
@@ -9408,6 +9625,7 @@
   },
   "settingsStorageRestored": "{name} is restored",
   "@settingsStorageRestored": {
+    "description": "name is an agent, a skill or a file. If your verb or adjective would have to agree with the name, write a colon, such as “Deleted: …”.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -9466,7 +9684,7 @@
   },
   "settingsStorageOldKeep": "Nothing uses it any more. Keep it until {day}, in case something is missing here.",
   "@settingsStorageOldKeep": {
-    "description": "Below settingsStorageOld in the first weeks. day is in the middle of a sentence, such as “Friday” or “12 Mar”",
+    "description": "Below settingsStorageOld in the first weeks. day is as it stands alone, such as “Friday” or “12 Mar”, with a small first letter where your language writes days small. If “until” needs another form, write “… In case something is missing here, keep it. Last day: …”",
     "placeholders": {
       "day": {
         "type": "String"
@@ -10036,6 +10254,30 @@
   },
   "toolsetNodesMore": "Use what your other devices offer",
   "toolsetServiceMore": "A service you connected",
+  "toolsetDoReadFiles": "Read files",
+  "@toolsetDoReadFiles": {
+    "description": "Something agents can do, in lists such as rules: “Read files”, below it “Never allowed”. It does not happen now, so write the infinitive or a noun, never a form for what is being done. All keys with Do are of this kind"
+  },
+  "toolsetDoWriteFiles": "Write files",
+  "toolsetDoChangeFiles": "Change files",
+  "toolsetDoFindFiles": "Search files",
+  "toolsetDoWatchCommands": "Check running commands",
+  "toolsetDoRunCode": "Run code",
+  "toolsetDoSearchWeb": "Search the web",
+  "toolsetDoReadPages": "Read web pages",
+  "toolsetDoLookAtPictures": "Look at pictures",
+  "toolsetDoMakePictures": "Make pictures",
+  "toolsetDoMakeVideos": "Make videos",
+  "toolsetDoMakeSounds": "Make audio files",
+  "toolsetDoSearchChats": "Search earlier chats",
+  "toolsetDoReadSkills": "Read skills",
+  "toolsetDoChangeSkills": "Change skills",
+  "toolsetDoAsk": "Ask you questions",
+  "toolsetDoGetHelp": "Work with helpers",
+  "toolsetDoGetAttention": "Use the flashlight and vibration",
+  "toolsetDoShare": "Share things",
+  "toolsetDoGetFiles": "Ask you for files",
+  "toolsetDoFindTools": "Look for tools",
   "troubleOffline": "This phone is offline.",
   "@troubleOffline": {
     "description": "What went wrong, in one or two short sentences. The machine is a computer, a server or another phone on which agents live. All keys of this file are of this kind"
@@ -10517,7 +10759,7 @@
   "welcomeNoteServiceAbout": "It is a program that would have to run on this phone. Services with a web address work.",
   "welcomeNoteOff": "{name} is off",
   "@welcomeNoteOff": {
-    "description": "{name} is a service or an AI provider",
+    "description": "{name} is a service or an AI provider. If your verb or adjective would have to agree with the name, write a colon, such as “Deleted: …”.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -10562,11 +10804,11 @@
   },
   "whenNow": "now",
   "@whenNow": {
-    "description": "Less than a minute ago, in a list. Written as in the middle of a sentence, for “Last used: yesterday”. The app makes the first letter large where it stands alone"
+    "description": "Less than a minute ago: the time stamp of something that has just happened, so “just now” is as good. Keep it short, it stands at the end of a row. Written as in the middle of a sentence; the app makes the first letter large where it stands alone"
   },
   "whenYesterday": "yesterday",
   "@whenYesterday": {
-    "description": "Written as in the middle of a sentence, for “Last used: yesterday”. The app makes the first letter large where it stands alone"
+    "description": "Written as in the middle of a sentence, for “Last used: yesterday”. The app makes the first letter large where it stands alone. If yesterday and tomorrow are the same word in your language, write the longer form in one of them."
   },
   "whenToday": "today",
   "@whenToday": {
@@ -10678,6 +10920,7 @@
   },
   "whenDays": "{count, plural, one{1 day} other{{count} days}}",
   "@whenDays": {
+    "description": "A length of time, such as how long something took or lasts. Not a date",
     "placeholders": {
       "count": {
         "type": "int"

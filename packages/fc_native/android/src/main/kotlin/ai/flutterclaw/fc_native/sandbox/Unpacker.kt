@@ -148,3 +148,6 @@ internal class Unpacker(root: File) {
 
 /** The user stopped the installation. */
 internal class CancelledException : IOException("cancelled")
+
+/** The storage of the phone is full, or too full to begin. */
+internal class NoSpaceException(message: String?) : IOException(message)

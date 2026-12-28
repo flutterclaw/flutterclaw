@@ -51,7 +51,8 @@ enum PhotoLibrary {
   nonisolated private static func picture(
     of asset: PHAsset, maxSize: Int, quality: Int
   ) async -> Picture? {
-    let scale = min(1, Double(max(1, maxSize)) / Double(max(1, asset.pixelWidth, asset.pixelHeight)))
+    let scale = min(
+      1, Double(max(1, maxSize)) / Double(max(1, asset.pixelWidth, asset.pixelHeight)))
     let size = CGSize(
       width: (Double(asset.pixelWidth) * scale).rounded(),
       height: (Double(asset.pixelHeight) * scale).rounded())

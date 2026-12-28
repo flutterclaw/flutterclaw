@@ -376,6 +376,7 @@ final class StoreCodec {
     finish: row.strOrNull('finish_reason'),
     submissionId: row.strOrNull('submission_id'),
     externalId: row.strOrNull('platform_message_id'),
+    turnId: row.strOrNull('turn_id'),
     usage: switch (row.strOrNull('usage')) {
       final text? => LlmUsage.fromJson(tryDecodeJsonObject(text) ?? const {}),
       null => null,

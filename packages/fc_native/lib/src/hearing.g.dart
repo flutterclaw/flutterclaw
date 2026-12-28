@@ -239,6 +239,30 @@ class HearingHostApi {
     );
   }
 
+  /// The path under which the player of the system opens the sound file at [path].
+  /// That is a copy on iOS, which goes by the ending of a name and knows no Ogg
+  /// file; whoever asks removes it. Null for a kind of file that the phone does not
+  /// know. On Android the player looks into the file by itself.
+  Future<String?> playable(String path) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.HearingHostApi.playable$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[path],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as String?;
+  }
+
   /// Turns no microphone on and asks for no permission.
   Future<HeardLanguages> languages() async {
     final pigeonVar_channelName =

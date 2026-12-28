@@ -5,7 +5,9 @@ import ai.flutterclaw.fc_native.NativeLaunchKind
 import ai.flutterclaw.fc_native.PhoneTest
 import ai.flutterclaw.fc_native.TestActivity
 import ai.flutterclaw.fc_native.UiAttached
+import ai.flutterclaw.fc_native.Unreadable
 import ai.flutterclaw.fc_native.network.LinkActivity
+import ai.flutterclaw.fc_native.sent
 import android.content.Intent
 import android.content.res.Configuration
 import android.net.Uri
@@ -17,6 +19,7 @@ import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import org.junit.Test
 import org.robolectric.Robolectric.buildActivity
+import org.robolectric.annotation.Config
 
 class EngineTest : PhoneTest() {
     private fun place(kind: NativeLaunchKind, agent: String? = null) =
@@ -89,6 +92,34 @@ class EngineTest : PhoneTest() {
             listOf(NativeLaunchKind.TALK, NativeLaunchKind.INBOX),
             events.heard.filterIsInstance<Launched>().map { it.launch.kind },
         )
+    }
+
+    @Test
+    fun `a launch that waits is not overtaken`() {
+        native.launches.open(place(NativeLaunchKind.ASK))
+        // Dart listens already, and has not asked yet what it was opened for.
+        val events = listen(native.events.events)
+        native.launches.open(place(NativeLaunchKind.TALK))
+        assertEquals(emptyList(), events.heard.filterIsInstance<Launched>())
+        assertEquals(NativeLaunchKind.ASK, native.launches.take()?.kind)
+        settle()
+        assertEquals(listOf(NativeLaunchKind.TALK), events.heard.filterIsInstance<Launched>().map { it.launch.kind })
+    }
+
+    @Test
+    @Config(sdk = [28, 31, 33, 36])
+    fun `an intent that nobody can read opens the app and no more`() {
+        val broken = Intent(Intent.ACTION_SEND).setType("text/plain")
+            .putExtra(Intent.EXTRA_STREAM, Unreadable())
+            .putExtra("zzz", Unreadable())
+        val activity = open(broken.sent())
+        awaitLaunch()
+        assertNull(native.launches.take())
+        // Under a name of ours.
+        activity.newIntent(place(NativeLaunchKind.TALK).putExtra("key", Unreadable()).sent())
+        awaitLaunch()
+        assertNull(native.launches.take())
+        assertTrue(native.ui.isForeground)
     }
 
     @Test

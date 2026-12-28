@@ -461,7 +461,7 @@ void main() {
         const ModelRef('openai', 'gpt-6.2-sol'),
       ]);
       expect(
-        find.text(words.accountsSwapped(1, 'qwen3:8b', 'llama4')),
+        find.text(words.accountsSwappedOne('qwen3:8b', 'llama4')),
         findsOneWidget,
       );
     });

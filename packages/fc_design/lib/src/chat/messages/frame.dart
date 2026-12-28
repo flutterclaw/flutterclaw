@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -163,6 +166,9 @@ class _Tools extends StatelessWidget {
   /// More than this go into a menu.
   static const _most = 4;
 
+  /// Of the line. The buttons are higher than this for a finger.
+  static const double _height = 32;
+
   @override
   Widget build(BuildContext context) {
     final fc = context.fc;
@@ -186,22 +192,23 @@ class _Tools extends StatelessWidget {
     ];
     final time = frame.time == null
         ? null
-        : Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Text(
-              frame.time!,
-              style: fc.type.footnote.copyWith(color: fc.colors.textSecondary),
-            ),
+        : Text(
+            frame.time!,
+            style: fc.type.footnote.copyWith(color: fc.colors.textSecondary),
           );
-    // The symbols line up with the text, their targets reach beyond it. There a
-    // finger does not find them, so the only button stays inside.
-    final outset = folded || shown.isEmpty && rest.isEmpty
+    // The symbols line up with the text, and their targets reach beyond it, into
+    // the margin and the gap below. `EdgeReach` takes a finger there to them.
+    final outset = shown.isEmpty && rest.isEmpty
         ? 0.0
         : fc.isApple
         ? -13.0
         : -14.0;
     final forward = Directionality.of(context) == TextDirection.ltr;
-    return Transform.translate(
+    final height = math.max(
+      _height,
+      MediaQuery.textScalerOf(context).scale(fc.type.footnote.fontSize! * 1.4),
+    );
+    final row = Transform.translate(
       offset: Offset(outset * (forward ? 1 : -1) * (frame.atEnd ? -1 : 1), 0),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -229,6 +236,14 @@ class _Tools extends StatelessWidget {
             ),
           if (!frame.atEnd) ?time,
         ],
+      ),
+    );
+    return SizedBox(
+      height: height,
+      child: OverflowBox(
+        fit: OverflowBoxFit.deferToChild,
+        maxHeight: math.max(height, fc.target),
+        child: row,
       ),
     );
   }

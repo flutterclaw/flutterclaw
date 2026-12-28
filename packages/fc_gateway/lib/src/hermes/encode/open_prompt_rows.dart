@@ -132,10 +132,28 @@ JsonMap clarifyRequestParams(
   if (locked.isNotEmpty) 'answers': locked,
 };
 
-/// The payload of `approval.settled` and `clarify.settled`.
-JsonMap settledRow(String promptId, int generation) => {
+/// The payload of `approval.settled` and `clarify.settled`. Hermes only says that
+/// it is over. How it ended is ours: [reason] as in `request.cancel`, the
+/// [choice] and the client that made it.
+JsonMap settledRow(
+  String promptId,
+  int generation, {
+  required String reason,
+  ApprovalChoice? choice,
+  String? by,
+}) => {
   'prompt_id': promptId,
   'execution_generation': generation,
+  'reason': reason,
+  'choice': ?choice?.name,
+  'answered_by': ?by,
+};
+
+/// Why a request is over, in the words of `request.cancel`.
+String settledReason(PromptSettledBy by) => switch (by) {
+  PromptSettledBy.answer || PromptSettledBy.policy => 'resolved',
+  PromptSettledBy.timeout => 'timeout',
+  PromptSettledBy.stop => 'interrupted',
 };
 
 JsonMap _stamps(OpenPrompt prompt, DateTime? now) {

@@ -5,6 +5,7 @@ import 'package:logging/logging.dart';
 
 import '../api/live.dart';
 import '../api/skills.dart';
+import '../api/trouble.dart';
 import '../listened_value.dart';
 import 'openclaw_core.dart';
 
@@ -18,6 +19,9 @@ final class OpenClawSkills implements SkillBook {
   final Map<String, ListenedValue<List<SkillSummary>>> _lists = {};
   final Map<String, StreamSubscription<void>> _subscriptions = {};
   final Map<String, void Function()> _unbinds = {};
+
+  @override
+  bool get isForAllAgents => true;
 
   @override
   Live<List<SkillSummary>> of(String agentId) =>
@@ -35,9 +39,9 @@ final class OpenClawSkills implements SkillBook {
     unawaited(_subscriptions.remove(agentId)?.cancel());
     if (gateway == null) return;
     _subscriptions[agentId] = gateway.catalog.changes.listen(
-      (_) => unawaited(refresh(agentId)),
+      (_) => unawaited(_quietly(agentId)),
     );
-    if (_core.isReady) unawaited(refresh(agentId));
+    if (_core.isReady) unawaited(_quietly(agentId));
   }
 
   void _stop(String agentId) {
@@ -45,37 +49,47 @@ final class OpenClawSkills implements SkillBook {
     _bind(agentId, null);
   }
 
-  @override
-  Future<void> refresh(String agentId) async {
-    final gateway = _core.gateway;
-    if (gateway == null || !_core.isReady) return;
+  Future<void> _quietly(String agentId) async {
     try {
-      final skills = await gateway.catalog.skills(agentId: agentId);
-      final list = _lists[agentId];
-      if (list == null || _core.isClosed) return;
-      list.value = List.unmodifiable([
-        for (final skill in skills)
-          SkillSummary(
-            id: skill.key,
-            name: skill.name,
-            description: skill.description.isEmpty ? null : skill.description,
-            emoji: skill.emoji,
-            category: skill.source,
-            isEnabled: skill.isEnabled,
-            missing: [
-              if (!skill.isEligible)
-                for (final MapEntry(:key, :value) in skill.missing.entries)
-                  for (final item in value) '$key: $item',
-            ],
-          ),
-      ]);
-    } on OpenClawException catch (error) {
-      _log.warning('Loading skills failed: ${error.runtimeType}');
+      await refresh(agentId);
+    } on Trouble catch (trouble) {
+      _log.warning('Loading skills failed: ${trouble.kind.name}');
     }
   }
 
-  /// Skills are the same for all agents here; [agentId] picks the list that is
-  /// loaded again.
+  @override
+  Future<void> refresh(String agentId) async {
+    final skills = await _core.ask(
+      (gateway) => gateway.catalog.skills(agentId: agentId),
+    );
+    final list = _lists[agentId];
+    if (list == null || _core.isClosed) return;
+    list.value = List.unmodifiable([
+      for (final skill in skills)
+        SkillSummary(
+          id: skill.key,
+          name: skill.name,
+          description: skill.description.isEmpty ? null : skill.description,
+          emoji: skill.emoji,
+          category: skill.source,
+          isEnabled: skill.isEnabled,
+          missing: [
+            if (!skill.isEligible)
+              for (final MapEntry(:key, :value) in skill.missing.entries)
+                for (final item in value) SkillLack(_lackKind(key), item),
+          ],
+        ),
+    ]);
+  }
+
+  static SkillLackKind _lackKind(String key) => switch (key) {
+    'bins' || 'anyBins' => SkillLackKind.program,
+    'env' || 'config' => SkillLackKind.setting,
+    'os' => SkillLackKind.system,
+    _ => SkillLackKind.other,
+  };
+
+  /// [agentId] picks the list that is loaded again.
   @override
   Future<void> setEnabled(
     String agentId,
@@ -85,7 +99,8 @@ final class OpenClawSkills implements SkillBook {
     await _core.ask(
       (gateway) => gateway.catalog.setSkillEnabled(skillId, enabled: enabled),
     );
-    await refresh(agentId);
+    // It is done, whether or not the list can be read again.
+    await _quietly(agentId);
   }
 
   /// The gateway does not hand out the instructions of a skill.

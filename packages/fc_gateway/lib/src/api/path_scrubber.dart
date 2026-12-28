@@ -1,5 +1,6 @@
 import 'package:fc_runtime/fc_runtime.dart';
 
+import '../path_spellings.dart';
 import '../path_stream.dart';
 
 /// Takes the directories of this phone out of what leaves it.
@@ -37,13 +38,18 @@ final class PathScrubber {
 
   /// Longest first, so that a workspace inside the home wins over the home.
   List<(String, String)> _places() {
-    final places = <(String, String)>[
+    final directories = <(String, String)>[
       for (final agent in _runtime.agents.all) ...[
         (agent.workspace, ''),
         (agent.home, '~'),
       ],
       (_runtime.identity.home, '~'),
-    ]..removeWhere((place) => place.$1.length < 2);
+    ];
+    final places = [
+      for (final (path, stand) in directories)
+        for (final spelling in spellingsOf(path))
+          if (spelling.length > 1) (spelling, stand),
+    ];
     return places..sort((a, b) => b.$1.length.compareTo(a.$1.length));
   }
 }

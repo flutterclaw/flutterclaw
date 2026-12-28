@@ -368,6 +368,8 @@ void main() {
     );
     await second.until(() => second.count<TurnCompleted>() == 1);
     expect(second.lastMessages.last, contains('In blue'));
+    // Whoever counts the steps of the turn goes on where it was.
+    expect(second.events.whereType<TurnStarted>().single.modelCalls, 1);
   });
 
   test('a turn that cannot be taken up on a full phone goes on after the next '

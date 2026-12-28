@@ -11,8 +11,8 @@ class BrokenPart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final platform = WidgetsBinding.instance.platformDispatcher;
-    final words = lookupWords(
-      basicLocaleListResolution(platform.locales, Words.supportedLocales),
+    final words = AppLanguages.words(
+      AppLanguages.shown(null, platform.locales),
     );
     final colors = FcColors.ios(brightness: platform.platformBrightness);
     return Directionality(

@@ -83,6 +83,11 @@ final class FcChatStrings {
     this.imageOf = _imageOf,
     this.table = 'Table',
     this.message = 'Message',
+    this.play = 'Play',
+    this.pause = 'Pause',
+    this.speed = 'Speed',
+    this.speedOf = _speedOf,
+    this.placeOf = _placeOf,
     this.listening = 'Listening',
     this.speaking = 'Speaking',
     this.muted = 'Muted',
@@ -107,6 +112,12 @@ final class FcChatStrings {
     this.warning = 'Warning',
     this.caution = 'Caution',
   });
+
+  static String _speedOf(double speed) =>
+      '${speed == speed.roundToDouble() ? speed.round() : speed}×';
+
+  static String _placeOf(Duration place, Duration length) =>
+      '${_elapsed(place)} of ${_elapsed(length)}';
 
   static String _linkLeadsTo(String place) => 'This link leads to $place';
 
@@ -281,6 +292,17 @@ final class FcChatStrings {
 
   /// Of something without text, like a queued picture.
   final String message;
+
+  // A recording.
+  final String play;
+  final String pause;
+  final String speed;
+
+  /// "1.5×".
+  final String Function(double speed) speedOf;
+
+  /// "4 s of 14 s", for screen readers.
+  final String Function(Duration place, Duration length) placeOf;
 
   final String listening;
   final String speaking;

@@ -4,16 +4,19 @@ import android.annotation.SuppressLint
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.nio.file.DirectoryIteratorException
 import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import java.nio.file.attribute.BasicFileAttributes
 import java.nio.file.attribute.PosixFilePermissions
+import java.util.UUID
 
 /** A Linux system on disk. */
 internal data class InstalledSystem(val version: String, val root: File) {
-    /** Whether the parts that every command needs are still there. */
-    val isIntact get() = NEEDED.all { Files.exists(File(root, it).toPath(), NOFOLLOW_LINKS) }
+    /** Whether the parts that every command needs are still there, and not empty after a power failure. */
+    val isIntact get() = NEEDED.map { File(root, it).toPath() }
+        .all { Files.exists(it, NOFOLLOW_LINKS) && !(Files.isRegularFile(it, NOFOLLOW_LINKS) && Files.size(it) == 0L) }
 
     private companion object {
         val NEEDED = listOf("bin/busybox", "bin/sh", "bin/bash", "lib/apk/db/installed", "tmp")
@@ -35,7 +38,10 @@ internal data class InstalledSystem(val version: String, val root: File) {
  * directory cannot get its final name afterwards, because links that stand in for hard links
  * contain the full path.
  */
-internal class SandboxFiles(private val base: File) {
+internal class SandboxFiles(
+    private val base: File,
+    @SuppressLint("UsableSpace") private val spaceAt: (File) -> Long = { it.usableSpace },
+) {
     private val pointer = File(base, "current")
     private val systems = File(base, "system")
     val download = File(base, "download")
@@ -43,10 +49,9 @@ internal class SandboxFiles(private val base: File) {
 
     /** What is free without asking Android to clear the caches of other apps. */
     val usableSpace: Long
-        @SuppressLint("UsableSpace")
         get() {
             base.mkdirs()
-            return base.usableSpace
+            return spaceAt(base)
         }
 
     fun current(): InstalledSystem? {
@@ -90,27 +95,72 @@ internal class SandboxFiles(private val base: File) {
     companion object {
         private val ALL = PosixFilePermissions.fromString("rwx------")
 
-        /** Never follows a link: a command can create one that leads to files of the app. */
+        /** Linux takes 4096 bytes, and one name can have 255. */
+        private const val LONG_PATH = 2000
+
+        /**
+         * Never follows a link: a command can create one that leads to files of the app.
+         *
+         * A command can also nest directories until their path is longer than the system takes.
+         * Those that lie deep are therefore moved up to [path] first.
+         */
         fun deleteTree(path: Path) {
-            if (Files.isDirectory(path, NOFOLLOW_LINKS)) {
-                Files.setPosixFilePermissions(path, ALL)
-                Files.newDirectoryStream(path).use { children -> children.forEach(::deleteTree) }
+            if (!Files.isDirectory(path, NOFOLLOW_LINKS)) {
+                Files.deleteIfExists(path)
+                return
             }
-            Files.deleteIfExists(path)
+            // The one to empty next is the last. It is looked at again when those in it are gone.
+            val open = ArrayDeque(listOf(path))
+            while (open.isNotEmpty()) {
+                val directory = open.last()
+                val inner = deleteFiles(directory)
+                if (inner.isEmpty()) {
+                    Files.deleteIfExists(directory)
+                    open.removeLast()
+                } else if (directory == path || "$directory".toByteArray().size < LONG_PATH) {
+                    open += inner
+                } else {
+                    for (child in inner) {
+                        // Without the right to write, a directory cannot change its place.
+                        Files.setPosixFilePermissions(child, ALL)
+                        Files.move(child, path.resolve("deep-${UUID.randomUUID()}"))
+                    }
+                }
+            }
         }
 
+        /** Returns the directories that are left in [directory]. */
+        private fun deleteFiles(directory: Path): List<Path> {
+            Files.setPosixFilePermissions(directory, ALL)
+            return Files.newDirectoryStream(directory).use { children ->
+                children.filter { child ->
+                    val isDirectory = Files.isDirectory(child, NOFOLLOW_LINKS)
+                    if (!isDirectory) Files.deleteIfExists(child)
+                    isDirectory
+                }
+            }
+        }
+
+        /** What cannot be read counts nothing. */
         private fun sizeOf(path: Path): Long {
-            val attributes = try {
-                Files.readAttributes(path, BasicFileAttributes::class.java, NOFOLLOW_LINKS)
-            } catch (_: IOException) {
-                return 0  // Gone since its directory was listed.
+            var size = 0L
+            val waiting = ArrayDeque(listOf(path))
+            while (waiting.isNotEmpty()) {
+                val next = waiting.removeLast()
+                try {
+                    val attributes = Files.readAttributes(next, BasicFileAttributes::class.java, NOFOLLOW_LINKS)
+                    if (attributes.isDirectory) {
+                        Files.newDirectoryStream(next).use { waiting += it }
+                    } else {
+                        size += attributes.size()
+                    }
+                } catch (_: IOException) {
+                    // Gone since its directory was listed, or a command made it unreadable.
+                } catch (_: DirectoryIteratorException) {
+                    // The same, in the middle of it.
+                }
             }
-            if (!attributes.isDirectory) return attributes.size()
-            return try {
-                Files.newDirectoryStream(path).use { children -> children.sumOf(::sizeOf) }
-            } catch (_: IOException) {
-                0  // A command made it unreadable.
-            }
+            return size
         }
     }
 }

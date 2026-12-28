@@ -35,6 +35,10 @@ class Mark extends StatelessWidget {
   final double size;
   final String? _asset;
 
+  /// How much of the tile the sign takes. The ring of Signal is so fine that it
+  /// needs more to be seen.
+  double get _share => _asset == 'assets/channels/signal.svg' ? 0.66 : 0.55;
+
   @override
   Widget build(BuildContext context) {
     final color = context.colors.text;
@@ -62,8 +66,8 @@ class Mark extends StatelessWidget {
                   )
                 : SvgPicture.asset(
                     asset,
-                    width: size * 0.55,
-                    height: size * 0.55,
+                    width: size * _share,
+                    height: size * _share,
                     colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
                   ),
           ),

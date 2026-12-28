@@ -1,6 +1,7 @@
 import 'package:fc_design/fc_design.dart';
 
 import 'generated/words.dart';
+import 'measures.dart';
 import 'when.dart';
 
 /// What the components of the design system say by themselves.
@@ -108,6 +109,12 @@ FcChatStrings chatStrings(Words words) => FcChatStrings(
   imageOf: words.chatImageOf,
   table: words.chatTable,
   message: words.chatMessage,
+  play: words.chatPlay,
+  pause: words.chatPause,
+  speed: words.chatSpeed,
+  speedOf: (speed) => '${words.number(speed)}×',
+  placeOf: (place, length) =>
+      words.chatPlaceOf(words.duration(place), words.duration(length)),
   listening: words.chatListening,
   speaking: words.chatSpeaking,
   muted: words.chatMuted,

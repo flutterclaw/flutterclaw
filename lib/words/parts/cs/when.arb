@@ -1,0 +1,17 @@
+{
+  "whenNow": "právě teď",
+  "whenYesterday": "včera",
+  "whenToday": "dnes",
+  "whenTomorrow": "zítra",
+  "whenYesterdayAt": "včera, {time}",
+  "whenTodayAt": "dnes, {time}",
+  "whenTomorrowAt": "zítra, {time}",
+  "whenDayAt": "{day}, {time}",
+  "whenFromTo": "{from} – {to}",
+  "whenSeconds": "{count} s",
+  "whenMinutes": "{count} min",
+  "whenMinutesSeconds": "{minutes} min {seconds} s",
+  "whenHours": "{count} h",
+  "whenHoursMinutes": "{hours} h {minutes} min",
+  "whenDays": "{count, plural, one{{count} den} few{{count} dny} many{{count} dne} other{{count} dní}}"
+}

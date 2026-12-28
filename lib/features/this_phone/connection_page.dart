@@ -33,6 +33,7 @@ class ConnectionPage extends ConsumerWidget {
     if (client == null) {
       return FcPage(
         title: words.phoneAccess,
+        grouped: true,
         child: Center(
           child: SingleChildScrollView(
             child: FcEmpty(

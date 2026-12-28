@@ -72,6 +72,9 @@ Object _native(String what, NativeErrorCode code) => switch (code) {
   NativeErrorCode.notFound => PhoneFailed(
     'What was needed to $what does not exist any more.',
   ),
+  NativeErrorCode.noSpace => PhoneFailed(
+    'The phone has too little free storage to $what.',
+  ),
   NativeErrorCode.protected ||
   NativeErrorCode.failed => PhoneFailed('The phone could not $what.'),
 };

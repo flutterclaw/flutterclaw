@@ -46,17 +46,15 @@ class PageHead extends StatelessWidget {
           const SizedBox(height: FcSpace.x4),
           Semantics(
             header: true,
-            child: Text(
+            child: FcBalancedText(
               title,
-              textAlign: TextAlign.center,
               style: fc.type.title.copyWith(color: fc.colors.text),
             ),
           ),
           if (subtitle case final subtitle? when subtitle.isNotEmpty) ...[
             const SizedBox(height: FcSpace.x1),
-            Text(
+            FcBalancedText(
               subtitle,
-              textAlign: TextAlign.center,
               style: fc.type.callout.copyWith(color: fc.colors.textSecondary),
             ),
           ],

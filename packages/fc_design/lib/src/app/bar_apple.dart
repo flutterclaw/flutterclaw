@@ -131,8 +131,9 @@ class AppleBarTitle extends StatelessWidget {
                   if (opens)
                     Padding(
                       padding: const EdgeInsetsDirectional.only(start: 2),
+                      // Down is a menu, sideways a page, as in Messages.
                       child: FcIconView(
-                        FcIcon.down,
+                        page.onTitleTap == null ? FcIcon.down : FcIcon.next,
                         size: 13,
                         color: fc.colors.textTertiary,
                       ),

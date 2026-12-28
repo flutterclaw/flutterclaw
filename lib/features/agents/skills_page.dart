@@ -90,6 +90,7 @@ class _SkillsViewState extends ConsumerState<_SkillsView> with Acting {
                 for (final (:header, :footer, :skills) in _groups(
                   words,
                   skills,
+                  isForAll: shelf!.isForAllAgents,
                 ))
                   FcSliverSection(
                     header: header,
@@ -101,7 +102,7 @@ class _SkillsViewState extends ConsumerState<_SkillsView> with Acting {
                       onOpen: () => context.open(
                         SkillSpot(agent.machineId, agent.id, skills[index].id),
                       ),
-                      onSwitch: shelf!.canSwitch && !isBusy(skills[index].id)
+                      onSwitch: shelf.canSwitch && !isBusy(skills[index].id)
                           ? (isOn) => _switch(shelf, skills[index], isOn)
                           : null,
                     ),
@@ -118,8 +119,9 @@ class _SkillsViewState extends ConsumerState<_SkillsView> with Acting {
   /// what came with the app.
   Iterable<({String? header, String? footer, List<Skill> skills})> _groups(
     Words words,
-    List<Skill> all,
-  ) sync* {
+    List<Skill> all, {
+    required bool isForAll,
+  }) sync* {
     final sorted = [...all]
       ..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
     final suspicious = sorted.where((skill) => skill.needsLook).toList();
@@ -143,7 +145,11 @@ class _SkillsViewState extends ConsumerState<_SkillsView> with Acting {
       if (skills.isEmpty) continue;
       yield (
         header: header,
-        footer: origin == SkillOrigin.own ? words.agentsSkillsOwnMore : null,
+        footer: switch (origin) {
+          SkillOrigin.own => words.agentsSkillsOwnMore,
+          SkillOrigin.machine when isForAll => words.agentsSkillsForAll,
+          _ => null,
+        },
         skills: skills,
       );
     }

@@ -69,16 +69,6 @@ final class MayTool {
 }
 
 extension MayWords on Words {
-  /// "Calendar", "Messages", or "Notion: search".
-  String mayTitle(String tool) => switch (tool) {
-    'http_request' => routinesMayWeb,
-    'send_message' => toolset('messaging'),
-    _ => switch (MayTool(tool).ability) {
-      final known? => ability(known),
-      null => DeedOfTool(tool, const {}).readableTool,
-    },
-  };
-
   /// What happens when it is allowed.
   String mayConsequence(MayTool tool) => switch (tool.name) {
     'calendar' => routinesMayCalendar,

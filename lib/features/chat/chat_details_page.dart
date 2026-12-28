@@ -64,7 +64,11 @@ class _ChatDetailsPageState extends ConsumerState<ChatDetailsPage>
         .where((machine) => machine.id == _chat.machineId)
         .firstOrNull;
     if (machine == null) {
-      return FcPage(title: words.chatAboutChat, child: const MachineGone());
+      return FcPage(
+        title: words.chatAboutChat,
+        grouped: true,
+        child: const MachineGone(),
+      );
     }
     if (machine != _machine) {
       // It has another address now, and its old connection is closed.
@@ -77,6 +81,7 @@ class _ChatDetailsPageState extends ConsumerState<ChatDetailsPage>
     if (timeline.state == TimelineState.gone) {
       return FcPage(
         title: words.chatAboutChat,
+        grouped: true,
         child: ChatGone(machine: machine),
       );
     }

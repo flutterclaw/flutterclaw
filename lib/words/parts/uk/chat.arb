@@ -241,7 +241,7 @@
   "chatSummarizeNow": "Підсумувати зараз",
   "chatSummarized": "Старіші повідомлення підсумовано.",
   "chatFilesNone": "Тут буде список зображень і файлів із цього чату.",
-  "chatFilesAll": "{count, plural, =1{Показати файл} one{Показати всі файли: {count}} few{Показати всі {count} файли} many{Показати всі {count} файлів} other{Показати всі {count} файлу}}",
+  "chatFilesAll": "{count, plural, one{Показати всі файли: {count}} few{Показати всі {count} файли} many{Показати всі {count} файлів} other{Показати всі {count} файлу}}",
   "chatOrigin": "Почато в",
   "chatOriginApp": "Застосунок",
   "chatOriginTerminal": "Термінал",

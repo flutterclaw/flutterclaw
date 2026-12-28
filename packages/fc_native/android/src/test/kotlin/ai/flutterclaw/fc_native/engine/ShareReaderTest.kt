@@ -66,4 +66,22 @@ class ShareReaderTest : PhoneTest() {
         assertEquals("https://example.com/a", uriOf(" https://example.com/a "))
         assertNull(uriOf("See https://example.com/a"))
     }
+
+    @Test
+    fun `a provider of another app that fails does not end ours`() {
+        val rude = object : InputStream() {
+            override fun read(): Int = throw UnsupportedOperationException("no")
+        }
+        val good = offer("content://gallery/4", ByteArrayInputStream(ByteArray(3)))
+        val files = reader.copyAll(listOf(offer("content://gallery/3", rude), good), null)
+        assertEquals(listOf(3L), files.map { it.size })
+    }
+
+    @Test
+    fun `all files together have a limit`() {
+        val small = ShareReader(application, shares, mostBytes = 10)
+        val offered = List(4) { offer("content://gallery/1$it", ByteArrayInputStream(ByteArray(4))) }
+        assertEquals(2, small.copyAll(offered, null).size)
+        assertEquals(8, shares.walk().filter { it.isFile }.sumOf { it.length() })
+    }
 }

@@ -1,0 +1,10 @@
+{
+  "webDone": "Selesai",
+  "webClose": "Tutup",
+  "webAskedBy": "{agent} meminta Anda melanjutkan di halaman ini",
+  "webReason": "“{reason}”",
+  "webSecure": "Koneksi aman",
+  "webInsecure": "Tidak aman",
+  "webNowhere": "Tidak ada halaman",
+  "webShared": "{agent} melihat yang Anda lakukan di sini dan tetap masuk di tempat Anda masuk"
+}

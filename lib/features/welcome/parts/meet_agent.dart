@@ -7,7 +7,6 @@ import '../../../app/state/live_watch.dart';
 import '../../../local/this_phone.dart';
 import '../../../words/words.dart';
 import '../../agents/parts/hues.dart';
-import 'balanced_text.dart';
 import 'first_agent.dart';
 
 /// Who the first agent is. Everything has a good default, so that one tap is
@@ -144,7 +143,7 @@ class _Hello extends StatelessWidget {
       child: Semantics(
         header: true,
         liveRegion: isLive,
-        child: BalancedText(
+        child: FcBalancedText(
           text,
           style: fc.type.title.copyWith(color: fc.colors.text),
         ),

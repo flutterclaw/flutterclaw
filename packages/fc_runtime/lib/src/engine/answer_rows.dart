@@ -92,6 +92,7 @@ final class AnswerRows {
     final turn = _turn;
     final text = turn.shown + result.text;
     final hasText = text.trim().isNotEmpty;
+    late final List<int> notes;
     _transact(() {
       if (hasText) {
         turn.append(
@@ -102,7 +103,7 @@ final class AnswerRows {
           ),
         );
       }
-      turn.storeNotes();
+      notes = turn.storeNotes();
     });
     if (hasText) {
       turn.segmentStored();
@@ -112,6 +113,7 @@ final class AnswerRows {
         ..shown = text
         ..shownReasoning += result.reasoning;
     }
+    notes.forEach(turn.feed.messageRevised);
   }
 
   /// Stores an answer that asks for tools. Returns the calls, each with an id of

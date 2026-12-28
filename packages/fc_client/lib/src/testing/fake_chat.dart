@@ -231,7 +231,7 @@ final class FakeChat extends _FakeChatSheet
     if (delay case final delay?) await delay;
     _check('answer');
     if (!_isOpen(ask)) return AskOutcome.tooLate;
-    settle(ask, answers: answers ?? const {});
+    settle(ask, answers: answers);
     return AskOutcome.accepted;
   }
 

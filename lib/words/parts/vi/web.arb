@@ -1,0 +1,10 @@
+{
+  "webDone": "Xong",
+  "webClose": "Đóng",
+  "webAskedBy": "{agent} nhờ bạn làm tiếp trên trang này",
+  "webReason": "“{reason}”",
+  "webSecure": "Kết nối bảo mật",
+  "webInsecure": "Không bảo mật",
+  "webNowhere": "Chưa mở trang",
+  "webShared": "{agent} thấy những gì bạn làm ở đây và vẫn đăng nhập ở nơi bạn đăng nhập"
+}

@@ -1,6 +1,7 @@
 /* What people can say to Siri. The keys are the phrases of AgentShortcuts.swift. */
 "Ask ${applicationName}" = "${applicationName} से पूछें";
 "Ask ${agent} in ${applicationName}" = "${applicationName} में ${agent} से पूछें";
+"Ask ${agent} with ${applicationName}" = "${applicationName} के ज़रिए ${agent} से पूछें";
 "New chat in ${applicationName}" = "${applicationName} में नई चैट";
 "Start a new ${applicationName} chat" = "${applicationName} में नई चैट शुरू करें";
 "Run ${routine} in ${applicationName}" = "${applicationName} में ${routine} चलाएँ";

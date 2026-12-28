@@ -339,6 +339,14 @@ final RegExp scriptRunners = RegExp(
   r'^(?:python|perl|ruby|node|php|deno|bun)[\d.]*$',
 );
 
+/// How scripts reach the network.
+final RegExp networkCode = RegExp(
+  r'\burllib|\brequests\b|\bhttpx\b|\baiohttp\b|\bhttp\.client\b'
+  r'|\bsocket\b|\bfetch\s*\(|\bnet\.connect|\bhttps?\.(?:get|request)\b'
+  r'|\bNet::HTTP\b|\bopen-uri\b|\bLWP\b|\bIO::Socket\b|\bfsockopen\b'
+  r'|\bcurl_init\b|\bsmtplib\b|\bftplib\b|\bdns\.',
+);
+
 final RegExp _encodedCharacter = RegExp(r'\\(?:x[0-9a-fA-F]|[0-7]{2,3}|u)');
 final RegExp _devSocket = RegExp('/dev/(?:tcp|udp)/');
 final RegExp _metadata = RegExp(

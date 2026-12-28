@@ -145,7 +145,8 @@ final class PhoneDoors implements Doors {
     await _native.notices.show(
       NoticeSpec(
         id: 'agent:${_notices++ % _mostNotices}',
-        topic: NoticeTopic.status,
+        // What an agent has to say, and no progress of its work.
+        topic: NoticeTopic.replies,
         threadId: 'agent:$askedBy',
         agent: agent,
         // With an agent, the system puts its name above everything.

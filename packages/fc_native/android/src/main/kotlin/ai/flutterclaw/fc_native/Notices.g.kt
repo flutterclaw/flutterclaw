@@ -399,7 +399,10 @@ enum class NoticeTopic(val raw: Int) {
   QUESTIONS(1),
   REPLIES(2),
   ROUTINES(3),
-  STATUS(4);
+  /** What goes on now: the service of Android and every run. It never makes a sound. */
+  STATUS(4),
+  /** Something failed or ended, such as a routine or a sign-in. */
+  PROBLEMS(5);
 
   companion object {
     private val pigeonValues = values()

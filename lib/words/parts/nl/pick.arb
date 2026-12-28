@@ -1,0 +1,21 @@
+{
+  "pickModel": "Model",
+  "pickModelHint": "Modellen zoeken",
+  "pickModelNone": "Geen model past bij ‘{query}’.",
+  "pickModelEmpty": "Er is nog geen model.",
+  "pickModelAccounts": "Account koppelen",
+  "pickModelDefault": "Model van de agent",
+  "pickModelContext": "Onthoudt {size} tokens",
+  "pickModelNoImages": "Kan geen afbeeldingen zien",
+  "pickEffort": "Redeneren",
+  "pickEffortNone": "Uit",
+  "pickEffortMinimal": "Minimaal",
+  "pickEffortLow": "Laag",
+  "pickEffortMedium": "Gemiddeld",
+  "pickEffortHigh": "Hoog",
+  "pickEffortXhigh": "Zeer hoog",
+  "pickEffortMax": "Maximaal",
+  "pickAgent": "Wie moet antwoorden?",
+  "pickAgentNone": "Er is nog geen agent.",
+  "pickAgentUnreachable": "Niet verbonden"
+}

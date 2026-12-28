@@ -35,6 +35,13 @@ class DeviceTest : PhoneTest() {
         }
     }
 
+    @Test
+    fun `an hour that does not exist is an error and not a crash`() {
+        for (hour in listOf(-1L, 24L)) {
+            assertEquals("failed", assertFailsWith<NativeError> { clock.alarm(alarm(hour)) }.code)
+        }
+    }
+
     private val minute = 60_000L
     private val log get() = StepLog(Settings(application))
 

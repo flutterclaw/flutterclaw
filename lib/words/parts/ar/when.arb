@@ -1,0 +1,17 @@
+{
+  "whenNow": "الآن",
+  "whenYesterday": "أمس",
+  "whenToday": "اليوم",
+  "whenTomorrow": "غدًا",
+  "whenYesterdayAt": "أمس، {time}",
+  "whenTodayAt": "اليوم، {time}",
+  "whenTomorrowAt": "غدًا، {time}",
+  "whenDayAt": "{day}، {time}",
+  "whenFromTo": "{from} – {to}",
+  "whenSeconds": "{count} ث",
+  "whenMinutes": "{count} د",
+  "whenMinutesSeconds": "{minutes} د {seconds} ث",
+  "whenHours": "{count} س",
+  "whenHoursMinutes": "{hours} س {minutes} د",
+  "whenDays": "{count, plural, zero{{count} يوم} one{يوم واحد} two{يومان} few{{count} أيام} many{{count} يومًا} other{{count} يوم}}"
+}

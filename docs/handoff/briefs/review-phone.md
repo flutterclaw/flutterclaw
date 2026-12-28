@@ -1,0 +1,10 @@
+Read /tmp/claude-0/s/995877524076/scratchpad/briefs/phone-common.md first; it says what this is about.
+
+You are an adversarial reviewer. The developers are gone; you own packages/fc_phone completely and fix what you find, with a regression test for each defect. The briefs were impl-phone-{tools,web,lending}.md in the same directory. Do not trust reports or comments: prove.
+Try to: get anything from the phone without the permission of the user (rules changed while a request waits, answers for another agent, a card that shows something else than what happens, requests after the loan ended, two machines with the same agent name, a replayed request id, the journal lost or damaged, a shell command that reaches files of the app or of another borrower); make
+one request act twice; get a file from outside the workspace or into it under another name; make the browser reach this phone, the local network or a metadata server (redirects, frames, DNS names, IPv6 and decimal forms, blob: and data: addresses, service workers) or give away a password or a cookie; break out of the snapshot script from a hostile page; hide a part of a command on a card; tap where screen control must not; mislead a model with
+text that looks like ours. Then the ordinary defects: time zones and summer time, whole-day and repeated events, health sums, results that are larger than a model or a protocol takes, permissions that change, the app going to the background in the middle, cancelling at any point, leaks of temporary files, subscriptions and timers.
+Compare every operation of Hermes and OpenClaw with what their servers and models expect, field by field (audit/hermes-device.md 16.4, audit/openclaw-node.md 13, and the sources of the plugin and the gateway).
+Read the descriptions of the tools as a model with little context: is it clear when to use which, are there two for the same thing, how many tokens do all schemas take (measure)?
+Then read all of it as a maintainer: duplication, dead code, needless abstraction, comments that say nothing.
+Finish with "dart format", "dart analyze --fatal-infos" and "dart test" of the whole package and report the exact results.

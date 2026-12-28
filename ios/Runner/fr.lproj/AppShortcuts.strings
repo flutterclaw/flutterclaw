@@ -2,8 +2,8 @@
 "Ask ${applicationName}" = "Demande à ${applicationName}";
 "Ask ${agent} in ${applicationName}" = "Demande à ${agent} dans ${applicationName}";
 "Ask ${agent} with ${applicationName}" = "Demande à ${agent} avec ${applicationName}";
-"New chat in ${applicationName}" = "Nouveau chat dans ${applicationName}";
-"Start a new ${applicationName} chat" = "Ouvre un nouveau chat dans ${applicationName}";
+"New chat in ${applicationName}" = "Nouvelle discussion dans ${applicationName}";
+"Start a new ${applicationName} chat" = "Ouvre une nouvelle discussion dans ${applicationName}";
 "Run ${routine} in ${applicationName}" = "Lance ${routine} dans ${applicationName}";
 "Run a routine in ${applicationName}" = "Lance une routine dans ${applicationName}";
 "Talk to ${applicationName}" = "Parle à ${applicationName}";

@@ -12,12 +12,15 @@ const int maxPromptEcho = 65536;
 /// More of a tool's arguments or result than this stays in the transcript.
 const int maxToolText = 64 << 10;
 
-/// `message.start`. A turn nobody typed shows no message.
+/// `message.start`. A turn nobody typed shows no message. The number of the row
+/// is ours: a turn can go on after others had their say, and then its message is
+/// further up.
 JsonMap startPayload(TurnStarted turn) {
   if (turn.isHidden) return {'turn_id': turn.turnId};
   final isLong = turn.text.length > maxPromptEcho;
   return {
     'user_submission_id': turn.submissionId,
+    'user_row_id': ?turn.userMessageId,
     'user_text': isLong ? '' : turn.text,
     if (isLong) 'user_prompt_deferred': true,
     if (turn.attachments.isNotEmpty)

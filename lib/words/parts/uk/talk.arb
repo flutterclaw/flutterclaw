@@ -3,7 +3,7 @@
   "talkTable": "{count, plural, =0{У чаті є таблиця.} one{У чаті є таблиця, рядків: {count}.} few{У чаті є таблиця на {count} рядки.} many{У чаті є таблиця на {count} рядків.} other{У чаті є таблиця на {count} рядка.}}",
   "talkNeedsYou": "Потрібна ваша відповідь на екрані.",
   "talkWaits": "Потребує вас",
-  "talkFiles": "{count, plural, =1{Файл — у чаті.} one{У чаті є {count} файл.} few{У чаті є {count} файли.} many{У чаті є {count} файлів.} other{У чаті є {count} файлу.}}",
+  "talkFiles": "{count, plural, one{У чаті є {count} файл.} few{У чаті є {count} файли.} many{У чаті є {count} файлів.} other{У чаті є {count} файлу.}}",
   "talkPictures": "{count, plural, one{Разом із {count} зображенням} few{Разом із {count} зображеннями} many{Разом із {count} зображеннями} other{Разом із {count} зображення}}",
   "talkAddPicture": "Зробити фото",
   "talkSaySomething": "Скажіть щось або запитайте.",

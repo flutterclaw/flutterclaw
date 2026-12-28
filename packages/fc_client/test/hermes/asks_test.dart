@@ -178,6 +178,24 @@ void main() {
       expect(await fate(), 'answered elsewhere');
     });
 
+    test('was decided on another device', () async {
+      rig.server.publish('s1', 'approval.settled', {
+        'prompt_id': 'p1',
+        'reason': 'resolved',
+        'choice': 'session',
+        'answered_by': 'Desk',
+      });
+      expect(await fate(), 'chat by Desk');
+    });
+
+    test('ran out', () async {
+      rig.server.publish('s1', 'approval.settled', {
+        'prompt_id': 'p1',
+        'reason': 'timeout',
+      });
+      expect(await fate(), 'expired');
+    });
+
     test('ended with its turn', () async {
       rig.server
         ..publish('s1', 'approval.settled', {'prompt_id': 'p1'})

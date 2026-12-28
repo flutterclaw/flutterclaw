@@ -97,9 +97,12 @@
         android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="true"
         tools:targetApi="33">
+        <!-- The share sheet asks for a window of its own each time, but all windows show the one
+             engine of the process, and it can only draw in one of them. -->
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:documentLaunchMode="never"
             android:exported="true"
             android:launchMode="singleTop"
             android:resizeableActivity="true"

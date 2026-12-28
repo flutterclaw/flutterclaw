@@ -27,6 +27,12 @@ final class FakeHearing implements NativeHearing {
   Future<void> cancel(String path) async =>
       _waiting.remove(path)?.complete(null);
 
+  /// Whether the player opens any file. Otherwise it knows none.
+  bool playsAll = true;
+
+  @override
+  Future<String?> playable(String path) async => playsAll ? path : null;
+
   /// What the phone can recognize.
   HeardLanguages known = HeardLanguages(
     all: const ['de-DE', 'en-US', 'es-ES'],

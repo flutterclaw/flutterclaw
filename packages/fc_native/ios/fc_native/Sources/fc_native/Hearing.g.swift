@@ -263,6 +263,11 @@ protocol HearingHostApi {
   /// for it at once, and the next recording has its turn. Does nothing when there
   /// is none.
   func cancel(path: String) throws
+  /// The path under which the player of the system opens the sound file at [path].
+  /// That is a copy on iOS, which goes by the ending of a name and knows no Ogg
+  /// file; whoever asks removes it. Null for a kind of file that the phone does not
+  /// know. On Android the player looks into the file by itself.
+  func playable(path: String) async throws -> String?
   /// Turns no microphone on and asks for no permission.
   func languages() async throws -> HeardLanguages
 }
@@ -316,6 +321,27 @@ class HearingHostApiSetup {
       }
     } else {
       cancelChannel.setMessageHandler(nil)
+    }
+    /// The path under which the player of the system opens the sound file at [path].
+    /// That is a copy on iOS, which goes by the ending of a name and knows no Ogg
+    /// file; whoever asks removes it. Null for a kind of file that the phone does not
+    /// know. On Android the player looks into the file by itself.
+    let playableChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.HearingHostApi.playable\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      playableChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let pathArg = args[0] as! String
+        Task { @MainActor in
+          do {
+            let result = try await api.playable(path: pathArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      playableChannel.setMessageHandler(nil)
     }
     /// Turns no microphone on and asks for no permission.
     let languagesChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.HearingHostApi.languages\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)

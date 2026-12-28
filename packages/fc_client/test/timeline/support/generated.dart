@@ -111,7 +111,7 @@ final class Tape {
     entries.add(
       HermesMessage.fromJson({
         'id': _row,
-        if (isPhone) 'turn_id': _turnId else 'message_uid': 'uid-$_row',
+        if (isPhone) 'turn_id': ?_turnId else 'message_uid': 'uid-$_row',
         'timestamp': _seconds.toDouble(),
         'active': 1,
         ...row,
@@ -127,6 +127,8 @@ final class Tape {
   /// One turn, from the message to its end. [note] is one that came too late for
   /// the turn before and starts its own.
   void turn({bool canRestart = true, ({String id, String text})? note}) {
+    _turnId = null;
+    _compact();
     _turnId = 'turn-${++_turns}';
     _claim('admission-$_turns');
     // Some turns are not started by a message.
@@ -148,6 +150,7 @@ final class Tape {
       'turn_id': turn.id,
       if (!isHidden) 'user_text': said,
       'user_submission_id': ?submission,
+      if (isPhone && !isHidden) 'user_row_id': turn.userRow,
     });
 
     start();
@@ -215,8 +218,8 @@ final class Tape {
       if (!_step(turn, isCut: isCut && i == steps - 1)) return true;
     }
     if (isCut) return true;
-    if (steps > 0 && isPhone && _chance(0.1)) {
-      // Stopped while a tool worked.
+    if (isPhone && _chance(0.1)) {
+      // Stopped while a tool worked, or before the model said anything.
       final row = _store({
         'role': 'assistant',
         'content': '',
@@ -242,6 +245,7 @@ final class Tape {
   /// The model thinks, says something and uses tools. Returns whether it came
   /// to the end of that.
   bool _step(_Turn turn, {bool isCut = false}) {
+    _compact();
     _event('agent.step', {'iteration': ++turn.steps});
     final thought = _think();
     final text = _chance(0.6) ? '${_new('interim')} looking\nat it' : null;
@@ -281,6 +285,24 @@ final class Tape {
     turn.open.clear();
     _storeNotes(notes);
     return !isCut;
+  }
+
+  /// The phone puts a summary in the place of its older rows. It gets the next
+  /// number and stands before the first row that the model still sees.
+  void _compact() {
+    if (!isPhone || !_chance(0.04)) return;
+    final places = [
+      for (final row in rowsAt(entries.length).skip(1))
+        if (row.role != 'tool' && row.raw['before'] == null) row.rowId!,
+    ];
+    if (places.isEmpty) return;
+    _store({
+      'role': 'user',
+      'content': 'What was said before',
+      'display_kind': 'hidden',
+      'row_kind': 'compaction',
+      'before': places[max(0, places.length - 1 - _random.nextInt(8))],
+    });
   }
 
   void _ask(_Turn turn, List<_Call> calls, {String? text, String? thought}) {
@@ -521,8 +543,15 @@ final class Tape {
   ];
 
   /// Rows that are stored when [end] entries have happened.
-  List<HermesMessage> rowsAt(int end) =>
-      entries.take(end).whereType<HermesMessage>().toList();
+  List<HermesMessage> rowsAt(int end) {
+    final rows = <HermesMessage>[];
+    for (final row in entries.take(end).whereType<HermesMessage>()) {
+      final before = row.raw['before'];
+      final place = rows.indexWhere((known) => known.rowId == before);
+      rows.insert(place < 0 ? rows.length : place, row);
+    }
+    return rows;
+  }
 
   /// The place of the first event that can still be asked for after [end]
   /// entries.

@@ -1,0 +1,8 @@
+Read /tmp/claude-0/s/995877524076/scratchpad/agent-brief.md first and follow it exactly.
+
+YOUR KEY: fc_hermes_review. You are an adversarial reviewer with fresh eyes, and you fix what you find. SCOPE: /home/user/flutterclaw/packages/fc_hermes.
+
+The author reports (do not trust it, check it): null
+
+Hunt for: events applied twice or lost after a reconnect, replayed items treated like live ones, responses matched to the wrong call, server requests answered twice or never, a refresh token used twice, a ticket reused, sign-in without state/issuer/loopback checks, credentials sent to another origin (redirects) or logged, wrong UTF-16 offsets with emoji, unbounded buffers, timers that survive close(), reconnect storms, states that say "offline" when the address is wrong, types that throw on new server fields, anything we send that the published schema refuses, features that silently assume the canonical wire. Compare with the behaviour of the TypeScript clients in /home/user/nousresearch/hermes-agent/apps. Start the lab (/home/user/lab/hermes, see hermes-lab.md section 1) and break things on purpose: kill the gateway during a turn, block the socket, restart it with another epoch, expire tokens; stop what you started.
+Write a failing test for each real defect, then fix it. Improve naming, structure and doc comments where a world-class reviewer would object; remove dead code. Finish with dart format, dart analyze ("No issues found!"), the complete test suite of the package and the live scripts.

@@ -26,6 +26,9 @@ internal class ClockApp(
         context.packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY) != null
 
     fun alarm(alarm: ClockAlarm): Intent {
+        if (alarm.hour !in 0..23 || alarm.minute !in 0..59) {
+            throw Failures.failed("${alarm.hour}:${alarm.minute} is not a time")
+        }
         val time = LocalTime.of(alarm.hour.toInt(), alarm.minute.toInt())
         val date = alarm.dateMillis
         if (date != null && alarm.weekdays.isEmpty()) checkDate(time, date)

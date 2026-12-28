@@ -1,10 +1,25 @@
 import 'package:fc_client/fc_client.dart';
 import 'package:fc_client/testing.dart';
 
+import '../shown_language.dart';
+
 final class SampleRoutines {
   SampleRoutines(this.now);
 
   final DateTime now;
+
+  static final String _atLimit = shownText(
+    'The provider has a limit that was reached.',
+    (say) => say(
+      'The AI provider has reached its limit. This passes by itself after some '
+      'time.',
+    ),
+  );
+
+  static final String _tooSlow = shownText(
+    'The provider did not answer in time.',
+    (say) => say('The model did not finish its answer.'),
+  );
 
   DateTime _today(int hour, [int minute = 0, int days = 0]) =>
       DateTime(now.year, now.month, now.day + days, hour, minute);
@@ -74,7 +89,7 @@ final class SampleRoutines {
         next: _today(9, 0, 1),
         last: _today(9),
         result: RoutineResult.failed,
-        error: 'The provider has a limit that was reached.',
+        error: _atLimit,
       ),
       routine(
         'review',
@@ -105,7 +120,7 @@ final class SampleRoutines {
           summary: day == 3
               ? null
               : '12 °C and dry. Two appointments, the first at 11:00.',
-          error: day == 3 ? 'The provider did not answer in time.' : null,
+          error: day == 3 ? _tooSlow : null,
           chat: ChatRef(
             machineId: book.machineId,
             agentId: 'default',
@@ -119,7 +134,7 @@ final class SampleRoutines {
         result: RoutineResult.failed,
         startedAt: _today(9),
         duration: const Duration(seconds: 3),
-        error: 'The provider has a limit that was reached.',
+        error: _atLimit,
       ),
     ];
   }

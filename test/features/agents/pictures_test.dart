@@ -21,15 +21,15 @@ void main() {
     const Place(covers: [NewAgentCover()]),
     looks: someLooks,
     act: (tester, app) async {
-      await tester.reach('Research');
+      await tester.reach(shownWords.agentsTypeResearcher);
     },
   );
   pictures(
     'new purpose',
     const Place(covers: [NewAgentCover()]),
     act: (tester, app) async {
-      await tester.reach('Research');
-      await tester.reach('Next');
+      await tester.reach(shownWords.agentsTypeResearcher);
+      await tester.reach(shownWords.agentsNext);
     },
   );
   pictures(
@@ -37,10 +37,10 @@ void main() {
     const Place(covers: [NewAgentCover()]),
     looks: const [...someLooks, AppLooks.smallest],
     act: (tester, app) async {
-      await tester.reach('Research');
-      await tester.reach('Next');
+      await tester.reach(shownWords.agentsTypeResearcher);
+      await tester.reach(shownWords.agentsNext);
       app.thisPhone.nextTrouble = const Trouble(TroubleKind.timeout);
-      await tester.reach('Create Iris');
+      await tester.reach(shownWords.agentsCreate('Iris'));
     },
   );
   pictures(
@@ -55,8 +55,8 @@ void main() {
       );
     },
     act: (tester, app) async {
-      await tester.reach('Planning');
-      await tester.reach('Next');
+      await tester.reach(shownWords.agentsTypePlanner);
+      await tester.reach(shownWords.agentsNext);
     },
   );
   pictures('model', at(const [AgentModelSpot('phone', 'otto')]));
@@ -89,7 +89,7 @@ void main() {
         ],
       );
     },
-    act: (tester, app) => tester.reach('Needs something first'),
+    act: (tester, app) => tester.reach(shownWords.agentsToolsLacking),
   );
   pictures('asking', at(const [AskingSpot('phone', 'default')]));
   pictures(
@@ -116,7 +116,18 @@ void main() {
         ),
       ];
     },
-    act: (tester, app) => tester.reach('mcp-*'),
+    act: (tester, app) =>
+        tester.scrollUntilVisible(find.text(shownWords.agentsRulesByTool), 200),
+  );
+  pictures(
+    'rules by tool',
+    at(const [AskingSpot('phone', 'default')]),
+    prepare: (app) => app.thisPhone.settings['approvals.tools'] = {
+      'web': 'ask',
+      'terminal': 'deny',
+      'mcp-*': 'ask',
+    },
+    act: (tester, app) => tester.reach(shownWords.agentsRulesByTool),
   );
   pictures('elsewhere', at(const [AgentSpot('studio', 'default')]));
   pictures('skills', at(const [SkillsSpot('phone', 'default')]));
@@ -146,7 +157,7 @@ void main() {
   );
   void bringFiles(TestApp app) {
     final agents = app.thisPhone.agents;
-    agents.skillsOf['default'] = const [
+    agents.skillsOf['default'] = [
       SkillInfo(
         name: 'spreadsheet-doctor',
         description: 'Repairs and explains spreadsheets',
@@ -155,10 +166,14 @@ void main() {
         isEnabled: false,
         sourceUrl: 'https://skills.example.com/spreadsheet-doctor',
         warnings: [
-          'SKILL.md: hides instructions in a comment.',
-          'scripts/repair.py: sends passwords or keys to a server.',
+          shownPhrases('{file} hides instructions in a comment.', {
+            'file': 'SKILL.md',
+          }),
+          shownPhrases('{file} sends passwords or keys to a server.', {
+            'file': 'scripts/repair.py',
+          }),
         ],
-        files: ['references/formulas.md', 'scripts/repair.py'],
+        files: const ['references/formulas.md', 'scripts/repair.py'],
       ),
     ];
     agents.skillTexts['spreadsheet-doctor'] =
@@ -248,7 +263,7 @@ void main() {
     'edit agent',
     at(const [AgentSpot('phone', 'nova')]),
     act: (tester, app) async {
-      await tester.pressBar('edit', FcIcon.edit, word: 'Edit');
+      await tester.pressBar('edit', FcIcon.edit, word: shownWords.appEdit);
     },
   );
   pictures(
@@ -256,16 +271,16 @@ void main() {
     at(const [AgentSpot('phone', 'nova')]),
     looks: const [...someLooks, AppLooks.smallest],
     act: (tester, app) async {
-      await tester.pressBar('edit', FcIcon.edit, word: 'Edit');
+      await tester.pressBar('edit', FcIcon.edit, word: shownWords.appEdit);
       app.thisPhone.nextTrouble = const Trouble(TroubleKind.timeout);
-      await tester.reach('Save');
+      await tester.reach(shownWords.appSave);
     },
   );
   pictures(
     'emoji',
     const Place(covers: [NewAgentCover()]),
     looks: someLooks,
-    act: (tester, app) => tester.reach('Choose emoji'),
+    act: (tester, app) => tester.reach(shownWords.agentsEmojiChoose),
   );
   pictures(
     'color of an agent elsewhere',
@@ -331,7 +346,7 @@ void main() {
       await tester.enterText(find.byType(EditableText), 'The code is 1234.');
       app.thisPhone.nextTrouble = const Trouble(TroubleKind.refusedByMachine);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Save'));
+      await tester.tap(find.text(shownWords.appSave));
       await tester.pumpAndSettle();
     },
   );
@@ -339,7 +354,7 @@ void main() {
     'asking never',
     at(const [AskingSpot('phone', 'default')]),
     looks: someLooks,
-    act: (tester, app) => tester.reach('Never'),
+    act: (tester, app) => tester.reach(shownWords.agentsAskNever),
   );
   pictures(
     'list of a new phone',

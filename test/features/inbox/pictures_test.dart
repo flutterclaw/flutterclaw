@@ -134,12 +134,15 @@ void main() {
         await tester.settleWorking();
         expect(tester.takeException(), isNull);
         await tester.shoot('inbox/card $name ${look.name}');
-        if (find.text('More options').evaluate().isEmpty) return;
-        await tester.scrollUntilVisible(find.text('More options'), 200);
+        if (find.text(shownWords.inboxMoreOptions).evaluate().isEmpty) return;
+        await tester.scrollUntilVisible(
+          find.text(shownWords.inboxMoreOptions),
+          200,
+        );
         await tester.pump();
-        await tester.tap(find.text('More options'));
+        await tester.tap(find.text(shownWords.inboxMoreOptions));
         await tester.settleWorking();
-        final more = find.text('May change agents, routines and settings');
+        final more = find.text(shownWords.inboxMayAdminister);
         await tester.scrollUntilVisible(more, 200);
         await tester.pump();
         await tester.tap(more);

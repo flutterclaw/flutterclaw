@@ -125,8 +125,18 @@ final class QuestionDesk {
     }
   }
 
-  void _publishSettled(AskedClarify clarify, ClarifyQuestion question) {
-    final row = settledRow(clarify.idOf(question), clarify.prompt.generation);
+  void _publishSettled(
+    AskedClarify clarify,
+    ClarifyQuestion question, {
+    required String reason,
+    required String? by,
+  }) {
+    final row = settledRow(
+      clarify.idOf(question),
+      clarify.prompt.generation,
+      reason: reason,
+      by: by,
+    );
     for (final feed in _feedsOf(clarify.prompt.sessionId)) {
       feed.publish('clarify.settled', row, stamp: _stampOf(feed));
     }
@@ -135,29 +145,31 @@ final class QuestionDesk {
   /// The runtime has its answer, or gave up.
   void settled(PromptSettled event) {
     final prompt = event.prompt;
+    final reason = settledReason(event.by);
     if (prompt is ApprovalPrompt) {
+      final row = settledRow(
+        prompt.id,
+        prompt.generation,
+        reason: reason,
+        choice: reason == 'resolved' ? event.choice : null,
+        by: event.answeredBy,
+      );
       for (final feed in _feedsOf(prompt.sessionId)) {
-        feed.publish(
-          'approval.settled',
-          settledRow(prompt.id, prompt.generation),
-          stamp: _stampOf(feed),
-        );
+        feed.publish('approval.settled', row, stamp: _stampOf(feed));
       }
       return;
     }
     final clarify = _open.remove(prompt.id);
     if (clarify == null) return;
-    if (clarify.shown case final question?) _publishSettled(clarify, question);
+    if (clarify.shown case final question?) {
+      _publishSettled(clarify, question, reason: reason, by: event.answeredBy);
+    }
     if (!clarify.isRequest) return;
     for (final feed in _feedsOf(prompt.sessionId)) {
       feed.publish('request.cancel', {
         'id': clarify.requestId,
         'method': 'clarify',
-        'reason': switch (event.by) {
-          PromptSettledBy.answer || PromptSettledBy.policy => 'resolved',
-          PromptSettledBy.timeout => 'timeout',
-          PromptSettledBy.stop => 'interrupted',
-        },
+        'reason': reason,
       }, stamp: _stampOf(feed));
     }
   }
@@ -343,7 +355,7 @@ final class QuestionDesk {
     clarify.answers[question.id] = answer;
     if (clarify.current == null) return await _finish(clarify, by: by);
     if (clarify.shown == question) {
-      _publishSettled(clarify, question);
+      _publishSettled(clarify, question, reason: 'resolved', by: by.label);
       _publishQuestion(clarify);
     }
     return AnswerStatus.resolved;

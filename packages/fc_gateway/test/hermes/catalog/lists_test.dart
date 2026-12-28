@@ -68,6 +68,20 @@ void main() {
       );
     });
 
+    test('have their faces, those that have none do not', () async {
+      await runtime().agents.create(
+        const AgentDraft(name: 'Molty', id: 'molty', emoji: '🦞'),
+      );
+      await runtime().agents.create(const AgentDraft(name: 'Ada', id: 'ada'));
+      final list = rows(await catalog.call('profiles.list'), 'profiles');
+      final faces = {
+        for (final row in list)
+          row['name']: (row['ui_meta'] as JsonMap?)?['emoji'],
+      };
+      expect(faces['molty'], '🦞');
+      expect(faces['ada'], isNull);
+    });
+
     test('are created and edited by the owner', () async {
       final made = await catalog.call('profiles.create', {
         'name': 'work',

@@ -50,7 +50,8 @@ came through, and two permissions, *may approve* and *may administer*.
   for routines. Other senders and peers get two of them at most, the state of the
   phone and reading a PDF file, and groups get none.
 - Rules in `approvals.tools` can be stricter than this table or, for the owner's
-  surfaces, looser. `deny` always wins.
+  surfaces, looser. `deny` always wins. They hold for all agents. A key is the name of a
+  tool, the full name of a toolset, or a pattern for names of tools and for `mcp-*`.
 - A rule for an argument, such as `read_file(path=secret/*)`, looks at what a call means and not only at how the model
   wrote it: a path without links and relative to the workspace, an address in full, a chat by its address and by its
   name. To forbid or to ask, one matching spelling is enough. To allow, what is really meant has to match, and each
@@ -109,7 +110,11 @@ wants to do in such a turn is judged as after reading a web page.
 
 Sign-in is required everywhere, also on loopback, because any app on the phone can
 reach that. There is no setting to turn it off. The user interface of the app is
-the one exception: it is connected in memory and needs no port at all.
+the one exception: it is connected in memory and needs no port at all. No header and no
+`Origin` stands in for a sign-in. One thing is easier on loopback, as OpenClaw does it:
+a program that has a valid access key and sends no `Origin` is paired without a second
+question, unless it says that it is a phone app, and the command line client needs no
+pairing at all.
 
 The gateway binds each address by name, never all of them at once. Interfaces of
 the mobile network are left out whatever the settings say: some operators let
@@ -258,9 +263,11 @@ app.
 
 Requests made by tools go through one client that resolves the address first and
 refuses loopback, private and link-local ranges and metadata endpoints, also after
-redirects. Local servers the user configured are the exception; for the browser and
-downloads of the agents these are the hosts of the setting `web.local_hosts`. Public IPv6 addresses of
-devices at home look like all others and are not refused. iOS before 17 cannot send its web
+redirects. Programs in the sandbox connect by themselves and not through it: what is asked
+there instead is under [The sandbox](#the-sandbox). Local servers the user configured are
+the other exception; for the browser and downloads of the agents these are the hosts of the
+setting `web.local_hosts`. Public IPv6 addresses of devices at home look like all others and
+are not refused. iOS before 17 cannot send its web
 pages through that client. There the rules for content of WebKit refuse the same addresses,
 with the same exceptions.
 
@@ -280,7 +287,8 @@ marked as text of others.
 A skill is text that the agent follows, so installing one is trusting its author. Its
 files are checked before they are stored: no paths out of its folder, no links, 200 files
 and 5 MB at most. A search for typical attacks turns a suspicious skill off and says why.
-It finds the careless ones and proves nothing about the others. Nothing updates a skill
+It finds the careless ones and proves nothing about the others. What it found stays with
+the skill, also when it is deleted and taken back. Nothing updates a skill
 by itself. When the user does, the new text comes from the same place and is searched
 again, but the app does not show what has changed. A skill from elsewhere cannot take the
 name of one that is installed.
@@ -338,7 +346,8 @@ This is what gets through:
 ## The sandbox
 
 Commands run in a small Linux on Android. It has its own files, sees of the phone only the
-workspace, and gets no secrets. It keeps mistakes away from the phone.
+workspace, and gets no secrets. It keeps mistakes away from the phone. `kill -9 -1`, which
+means every process, cannot end the app: signals to it and to everybody are refused.
 
 It is no wall against a program that was written to break out. PRoot, which makes the
 Linux, needs no special rights and gives no protection of that kind: the programs in it
@@ -346,6 +355,26 @@ run as the app itself. What protects the user is in front of it: the commands th
 run, the question before a dangerous one and before anything that leaves the phone, and
 asking again after text of strangers. A script that was written to a file first and run
 afterwards is not looked into.
+
+It has no network of its own either. Its programs use the network of the phone, so they
+reach the home network, a VPN and, at 127.0.0.1, the phone itself. A command that names a
+device in one of those networks is asked about like other dangerous ones, and refused where
+nobody can answer: an address of a private range in any spelling, a name that exists only
+at home, such as `printer.local`, and a host without a dot where a program such as `curl`,
+`ssh`, `nc` or `git` takes one. Code inside the command counts. The card names the
+devices, and "Always" holds for all commands of this kind. This is not seen before the
+command runs:
+
+- a name on the internet that stands for a private address, and a redirect to one;
+- an address that the command reads from a file or puts together only then;
+- a script in a file.
+
+The phone itself is not asked about, because agents test their own servers there. The
+gateway wants a sign-in there as well. The app opens two more ports, on loopback only and
+with a random number. The proxy of the browser asks for no sign-in: it refuses the same
+addresses as the browser, so a program reaches nothing through it that it could not reach
+without. The other one waits for the answer of a sign-in in the browser, only as long as
+that takes, and takes none without the secret of this one sign-in.
 
 So do not run programs there that you would not install. An agent that needs no commands
 is safer without them, and the edition of Google Play has no sandbox at all.

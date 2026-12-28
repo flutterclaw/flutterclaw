@@ -67,6 +67,7 @@
   "phoneHelpers": "Appareils qui aident",
   "phoneHelpersWhy": "Les agents de ce téléphone peuvent utiliser ce que ces appareils offrent.",
   "phoneHelperCan": "{count, plural, =0{N’offre rien pour l’instant} one{Offre {count} capacité} other{Offre {count} capacités}}",
+  "phoneHelperConnected": "Connecté",
   "phoneHelperAway": "Non connecté",
   "phoneHelperOffers": "Ce qui est offert",
   "phoneHelperAllowed": "Seulement si vous l’autorisez",

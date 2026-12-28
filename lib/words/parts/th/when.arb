@@ -1,0 +1,17 @@
+{
+  "whenNow": "เมื่อสักครู่",
+  "whenYesterday": "เมื่อวาน",
+  "whenToday": "วันนี้",
+  "whenTomorrow": "พรุ่งนี้",
+  "whenYesterdayAt": "เมื่อวาน {time}",
+  "whenTodayAt": "วันนี้ {time}",
+  "whenTomorrowAt": "พรุ่งนี้ {time}",
+  "whenDayAt": "{day} {time}",
+  "whenFromTo": "{from} – {to}",
+  "whenSeconds": "{count} วิ",
+  "whenMinutes": "{count} นาที",
+  "whenMinutesSeconds": "{minutes} นาที {seconds} วิ",
+  "whenHours": "{count} ชม.",
+  "whenHoursMinutes": "{hours} ชม. {minutes} นาที",
+  "whenDays": "{count, plural, other{{count} วัน}}"
+}

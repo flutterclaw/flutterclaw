@@ -1,0 +1,13 @@
+{
+  "cameraTakingPicture": "{agent} sedang mengambil foto",
+  "cameraFilming": "{agent} sedang merekam video tanpa suara",
+  "cameraFilmingSound": "{agent} sedang merekam video dan suara",
+  "cameraOpening": "Membuka kamera…",
+  "cameraCountdown": "Mulai dalam {seconds} dtk",
+  "cameraRecording": "Merekam, sisa {seconds} dtk",
+  "cameraSaving": "Menyimpan…",
+  "cameraStop": "Hentikan",
+  "cameraScanTitle": "Arahkan kamera ke kode",
+  "cameraClose": "Tutup",
+  "cameraNotAvailable": "Kamera tidak bisa digunakan. Periksa di pengaturan ponsel apakah FlutterClaw boleh menggunakannya."
+}

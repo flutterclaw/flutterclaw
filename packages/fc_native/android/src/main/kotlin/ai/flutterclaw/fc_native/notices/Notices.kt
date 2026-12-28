@@ -29,15 +29,18 @@ internal class Notices(
 
     fun show(spec: NoticeSpec) {
         if (!areOn) throw Failures.permission("Notifications are off")
+        closeGroups()
+        makeRoom()
         manager.notify(tag(spec.id), ID, build(spec))
         spec.threadId?.let { showGroup(it, spec) }
     }
 
-    fun dismiss(id: String) {
-        val tag = tag(id)
-        val group = manager.activeNotifications.find { it.tag == tag }?.notification?.group
+    fun dismiss(id: String) = cancel(tag(id))
+
+    /** Also for one that Android has taken away before, and that left its group behind. */
+    fun cancel(tag: String) {
         manager.cancel(tag, ID)
-        if (group != null) closeGroup(group, without = tag)
+        closeGroups(without = tag)
     }
 
     fun dismissThread(threadId: String) {
@@ -96,6 +99,7 @@ internal class Notices(
         NoticeTopic.APPROVALS, NoticeTopic.QUESTIONS, NoticeTopic.REPLIES -> NotificationCompat.CATEGORY_MESSAGE
         NoticeTopic.ROUTINES -> NotificationCompat.CATEGORY_EVENT
         NoticeTopic.STATUS -> NotificationCompat.CATEGORY_STATUS
+        NoticeTopic.PROBLEMS -> NotificationCompat.CATEGORY_ERROR
     }
 
     /** Notifications of one group are only joined when one of them speaks for all. */
@@ -114,8 +118,27 @@ internal class Notices(
         manager.notify(group, ID, builder.build())
     }
 
-    private fun closeGroup(group: String, without: String) {
-        if (members(group).none { it.tag != without }) manager.cancel(group, ID)
+    /** Android removes the last notice of a group without the one that speaks for the group. */
+    private fun closeGroups(without: String? = null) {
+        val shown = manager.activeNotifications.filter { it.tag != without }
+        val groups = shown.mapNotNull { it.tag }.filter { it.startsWith(GROUP) }
+        for (group in groups) {
+            if (shown.none { it.notification.group == group && it.tag != group }) manager.cancel(group, ID)
+        }
+    }
+
+    /**
+     * Android drops what an app shows beyond fifty notifications and does not say so. A question
+     * must not get lost behind old news.
+     */
+    private fun makeRoom() {
+        val shown = manager.activeNotifications
+        val tooMany = shown.size - MOST_SHOWN + 1
+        if (tooMany <= 0) return
+        shown.filter { it.tag?.startsWith(NOTICE) == true }
+            .sortedWith(compareBy({ OpenQuestions.isOne(it.notification) }, { it.postTime }))
+            .take(tooMany)
+            .forEach { manager.cancel(it.tag, it.id) }
     }
 
     /** All but the one that speaks for the group. */
@@ -126,8 +149,14 @@ internal class Notices(
         /** The tag tells notices apart. */
         const val ID = 1
 
-        private fun tag(id: String) = "notice:$id"
+        private const val NOTICE = "notice:"
+        private const val GROUP = "thread:"
 
-        private fun group(threadId: String) = "thread:$threadId"
+        /** Leaves some for the work of agents, the service and groups. */
+        private const val MOST_SHOWN = 40
+
+        private fun tag(id: String) = NOTICE + id
+
+        private fun group(threadId: String) = GROUP + threadId
     }
 }

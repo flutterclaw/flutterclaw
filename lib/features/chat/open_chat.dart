@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'chat_acts.dart';
+import 'chat_sounds.dart';
 import 'composer/draft_desk.dart';
 import 'lines/chat_lines.dart';
 import 'lines/live_texts.dart';
@@ -18,6 +19,7 @@ final class OpenChat {
     required FcAttachment Function(ChatFile file) look,
     required BuildContext page,
     required WidgetRef ref,
+    required ChatSounds sounds,
     ChatMessage? message,
   }) {
     final handle = machine.openChat(chat.agentId, chat.chatId);
@@ -30,6 +32,7 @@ final class OpenChat {
         handle: handle,
         desk: desk,
         scroll: FcTranscriptController(),
+        sounds: sounds,
         chat: chat,
         page: page,
         ref: ref,

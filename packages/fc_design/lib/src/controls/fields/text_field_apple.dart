@@ -12,6 +12,7 @@ import '../../foundation/metrics.dart';
 import '../../foundation/motion.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
+import '../ground.dart';
 import '../lists/row_surface.dart';
 import '../lists/rows.dart';
 import 'field_core.dart';
@@ -118,6 +119,7 @@ class AppleTextField extends StatelessWidget {
     final fc = context.fc;
     final invalid = field.error != null;
     final danger = fc.colors.tone(FcTone.danger);
+    final isRow = OnGroups.of(context) && !InCard.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -145,9 +147,10 @@ class AppleTextField extends StatelessWidget {
             duration: fc.motion.duration(FcMove.fade),
             // The border is always there, or the text would move when it comes.
             decoration: ShapeDecoration(
-              color: fc.colors.fill,
+              // Between groups of rows it looks like one of them.
+              color: isRow ? fc.colors.card : fc.colors.fill,
               shape: fc.shape.rounded(
-                fc.shape.field,
+                isRow ? fc.shape.group : fc.shape.field,
                 side: BorderSide(
                   color: invalid
                       ? danger.ink

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fc_service_text">Je agent is beschikbaar</string>
+    <string name="fc_service_stop">Stoppen</string>
+    <string name="fc_topic_approvals">Heeft je nodig</string>
+    <string name="fc_topic_questions">Vragen</string>
+    <string name="fc_topic_replies">Antwoorden</string>
+    <string name="fc_topic_routines">Routines</string>
+    <string name="fc_topic_status">Wat agents nu doen</string>
+    <string name="fc_topic_problems">Problemen</string>
+    <string name="fc_you">Jij</string>
+    <string name="fc_talk">Praten</string>
+    <string name="fc_ask">Vragen</string>
+    <string name="fc_widget_title">Je agent</string>
+    <string name="fc_widget_line">Open de app om te beginnen</string>
+    <string name="fc_widget_description">Wat je agents van je nodig hebben en wat er daarna komt</string>
+    <string name="fc_posted_label">Meldingen voor je agent</string>
+</resources>

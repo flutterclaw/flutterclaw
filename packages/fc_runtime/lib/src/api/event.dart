@@ -137,6 +137,7 @@ final class TurnStarted extends TurnEvent {
     required this.attachments,
     required this.isHidden,
     this.userMessageId,
+    this.modelCalls = 0,
   });
 
   final String submissionId;
@@ -144,6 +145,10 @@ final class TurnStarted extends TurnEvent {
   final List<Attachment> attachments;
   final bool isHidden;
   final int? userMessageId;
+
+  /// How often the model has answered in this turn already. More than zero when
+  /// the turn goes on after the app was closed.
+  final int modelCalls;
 }
 
 /// Replaces the status line of the turn. An empty text clears it.
@@ -158,17 +163,23 @@ final class TurnStatusChanged extends TurnEvent {
     required super.generation,
     required this.kind,
     required this.text,
+    this.until,
   });
 
-  /// `thinking`, `retrying`, `fallback`, `compacting`, `waiting_network`…
+  /// `thinking`, `retrying`, `limited`, `fallback`, `compacting`,
+  /// `waiting_network`…
   final String kind;
 
   /// In English, for clients without a translation of [kind].
   final String text;
+
+  /// When it goes on, if that is known.
+  final DateTime? until;
 }
 
-/// A stored message is not what it was: what the author said in a voice note
-/// became part of its text. A client that shows it reads it again.
+/// A stored message is not what it was, because what the author said in a voice
+/// note became part of its text, or it is a note to the turn that the agent has
+/// read just now. A client that shows the conversation reads it again.
 final class MessageRevised extends TurnEvent {
   const MessageRevised({
     required super.cursor,
@@ -440,6 +451,9 @@ final class TurnCompleted extends TurnEvent {
   /// Row ids the turn stored, in order.
   final List<int> messageIds;
   final int? userMessageId;
+
+  /// The row of the reply. When the turn was stopped without one, it is the
+  /// hidden row that says so.
   final int? replyMessageId;
   final Duration duration;
 

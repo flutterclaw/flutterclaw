@@ -1,0 +1,17 @@
+{
+  "whenNow": "nu",
+  "whenYesterday": "gisteren",
+  "whenToday": "vandaag",
+  "whenTomorrow": "morgen",
+  "whenYesterdayAt": "gisteren, {time}",
+  "whenTodayAt": "vandaag, {time}",
+  "whenTomorrowAt": "morgen, {time}",
+  "whenDayAt": "{day}, {time}",
+  "whenFromTo": "{from} – {to}",
+  "whenSeconds": "{count} s",
+  "whenMinutes": "{count} min",
+  "whenMinutesSeconds": "{minutes} min {seconds} s",
+  "whenHours": "{count} u",
+  "whenHoursMinutes": "{hours} u {minutes} min",
+  "whenDays": "{count, plural, one{{count} dag} other{{count} dagen}}"
+}

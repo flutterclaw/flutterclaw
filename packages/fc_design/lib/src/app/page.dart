@@ -78,9 +78,12 @@ class FcPage extends StatefulWidget {
   /// A small widget before the title, such as an orb. The system's bars show a
   /// picture of it.
   final Widget? titleLeading;
+
+  /// Opens the page about what the title names. iOS shows a chevron that points
+  /// to it; Android shows none, and such a page is in a menu as well.
   final VoidCallback? onTitleTap;
 
-  /// Opened by a tap on the title, which then shows an arrow.
+  /// Opened by a tap on the title, which then shows an arrow downward.
   final List<FcAction> titleMenu;
 
   /// Shows the title large at the top of the content; it moves into the bar when

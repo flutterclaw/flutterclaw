@@ -47,7 +47,7 @@ void main() {
         look: look,
         picture: true,
       );
-      await tester.tap(find.text('Other machines'));
+      await tester.tap(find.text(shownWords.lendingOthers));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       await tester.shoot('lending/others ${look.name}');
@@ -107,7 +107,7 @@ void main() {
         look: look,
         picture: true,
       );
-      await tester.tap(find.text('Contacts'));
+      await tester.tap(find.text(shownWords.abilityContacts));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       await tester.shoot('lending/contacts ${look.name}');
@@ -123,7 +123,7 @@ void main() {
         look: look,
         picture: true,
       );
-      await tester.tap(find.text('Calendar'));
+      await tester.tap(find.text(shownWords.abilityCalendar));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       await tester.shoot('lending/calendar ${look.name}');

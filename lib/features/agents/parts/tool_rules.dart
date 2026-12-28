@@ -1,12 +1,8 @@
 import 'package:fc_core/fc_core.dart' show asJsonMap;
-import 'package:fc_phone/fc_phone.dart' show PhoneAbility;
 
-import '../../../app/look/abilities.dart';
-import '../../../app/look/deeds.dart';
-import '../../../app/look/toolsets.dart';
+import '../../../app/look/tool_names.dart';
 import '../../../local/this_phone.dart';
 import '../../../words/words.dart';
-import 'toolsets_of_agent.dart';
 
 const String _path = 'approvals.tools';
 
@@ -48,7 +44,7 @@ enum ToolRuling {
 }
 
 extension ToolRuleWords on Words {
-  /// What a rule is about: "Files", "Calendar", "Searching the web". A pattern is
+  /// What a rule is about: "Files", "Calendar", "Search the web". A pattern is
   /// shown the way it was written.
   String aboutToolRule(String about) {
     final name = _name.firstMatch(about);
@@ -61,13 +57,7 @@ extension ToolRuleWords on Words {
       'shortcut' => 'run_shortcut',
       final tool => tool,
     };
-    if (_abilityOf(tool) case final known?) return ability(known);
-    return switch (tool) {
-      'send_message' => toolset('messaging'),
-      'cronjob_manage' => toolset('automation'),
-      _ when aboutToolset(tool) != null => toolset(tool),
-      _ => doing(DeedOfTool(tool, const {})),
-    };
+    return nameOfTool(tool);
   }
 
   /// What the rule says.
@@ -87,14 +77,4 @@ extension ToolRuleWords on Words {
 
   /// `*camera*`, or the name of a tool.
   static final RegExp _name = RegExp(r'^\*(\w+)\*$|^([\w-]+)$');
-
-  /// The part of the phone that is all a tool is about.
-  static PhoneAbility? _abilityOf(String tool) => switch (tool) {
-    'clipboard' => PhoneAbility.clipboard,
-    'compose' => PhoneAbility.messages,
-    'media' => PhoneAbility.media,
-    'open' => PhoneAbility.apps,
-    'phone_status' => PhoneAbility.status,
-    _ => abilityOfTool(tool),
-  };
 }

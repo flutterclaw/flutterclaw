@@ -1,0 +1,13 @@
+{
+  "cameraTakingPicture": "{agent} กำลังถ่ายรูป",
+  "cameraFilming": "{agent} กำลังถ่ายวิดีโอโดยไม่มีเสียง",
+  "cameraFilmingSound": "{agent} กำลังถ่ายวิดีโอและบันทึกเสียง",
+  "cameraOpening": "กำลังเปิดกล้อง…",
+  "cameraCountdown": "จะเริ่มใน {seconds} วิ",
+  "cameraRecording": "กำลังอัดวิดีโอ เหลือ {seconds} วิ",
+  "cameraSaving": "กำลังบันทึกไฟล์…",
+  "cameraStop": "หยุด",
+  "cameraScanTitle": "หันกล้องไปที่โค้ด",
+  "cameraClose": "ปิด",
+  "cameraNotAvailable": "ใช้กล้องไม่ได้ ตรวจสอบในการตั้งค่าโทรศัพท์ว่าอนุญาตให้ FlutterClaw ใช้กล้องแล้ว"
+}

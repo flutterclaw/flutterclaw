@@ -88,7 +88,6 @@ final class HistoryRow {
     this.apiText,
     this.replay,
     this.effect,
-    this.turnId,
     this.authorName,
     this.sendsMedia = true,
   });
@@ -97,7 +96,7 @@ final class HistoryRow {
   final String? apiText;
   final StoredReplay? replay;
   final String? effect;
-  final String? turnId;
+  String? get turnId => message.turnId;
   final String? authorName;
 
   /// Whether the model still gets the media, or only the text.
@@ -337,7 +336,6 @@ INSERT INTO messages (
     apiText: row.strOrNull('api_content'),
     replay: StoredReplay.decode(row.strOrNull('replay')),
     effect: row.strOrNull('effect_disposition'),
-    turnId: row.strOrNull('turn_id'),
     authorName: row.strOrNull('author_name'),
     sendsMedia: row.flag('api_media'),
   );

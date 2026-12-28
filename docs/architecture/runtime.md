@@ -151,8 +151,10 @@ on. A messenger says what is a voice note; one that was forwarded does not count
 
 Recordings are written down by the first connected account that can (`stt.*`), then
 by the recognition of the phone (`HostServices.transcribe`; iOS, Android 13 and later, and
-never over the network). When neither can, the agent is told that it cannot
-hear, and once in a chat what the user can do about it.
+never over the network), which needs to know the language: `stt.language`, or the one the
+user speaks with the app. When neither can, the agent is told that it cannot
+hear, and once in a chat what the user can do about it. The inbox of the app says so
+too when nobody but the phone was to do it.
 
 `image_generate` uses the first account that makes pictures (`image_gen.*`) and is not
 offered without one. It makes at most four pictures for a call and eight for a turn.
@@ -315,6 +317,14 @@ the limits of Hermes. The agent keeps it tidy instead of appending for ever; ful
 conversations are found with `session_search`. A group conversation never sees
 it.
 
+Skills follow [agentskills.io](https://agentskills.io/specification). The prompt
+lists their names and one line each; the text is read when a task calls for it. What
+a skill lacks is told as `SkillInfo.need` (another system, Linux, or tools by name), so
+an app can lead there; `unavailableReason` says the same as a sentence.
+
+Who replaces a whole text or all memories gives the version they have read as `base`. If the
+agent has written in between, the call is refused with `revision_conflict`.
+
 ## Deleting an agent
 
 `AgentRemoval` is the one place that knows what belongs to an agent or names it:
@@ -325,9 +335,6 @@ answers in. Whatever stayed would belong to the next agent with the same id.
 What it leaves open is closed and not handed to somebody else. A server only that
 agent could use is then for nobody. A messenger waits until the user chooses another
 agent, because the default one may know things that are not for those people.
-
-Skills follow [agentskills.io](https://agentskills.io/specification). The prompt
-lists their names and one line each; the text is read when a task calls for it.
 
 ## Accounts
 

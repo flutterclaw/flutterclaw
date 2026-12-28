@@ -4,6 +4,7 @@ import 'package:fc_hermes/fc_hermes.dart';
 
 import 'key_book.dart';
 import 'message_texts.dart';
+import 'row_facts.dart';
 import 'row_matching.dart';
 import 'row_reader.dart';
 import 'stretch.dart';
@@ -45,7 +46,8 @@ final class PageMerger {
 
   /// Whether [rows] continue what is here, so that nothing is missing between
   /// them and what stays.
-  bool reaches(List<HermesMessage> rows) {
+  bool reaches(List<HermesMessage> page) {
+    final rows = _fromPlace(page);
     final first = rows.firstOrNull?.rowId;
     if (first == null) return true;
     final isKnown = _stretches.placeOf(first) != null;
@@ -79,19 +81,28 @@ final class PageMerger {
         .containsAll(notes);
   }
 
+  /// [rows] without a summary at their beginning. Its number says nothing about
+  /// its place, and the older rows bring it again.
+  static List<HermesMessage> _fromPlace(List<HermesMessage> rows) {
+    final first = rows.indexWhere((row) => row.part != RowRole.summary);
+    return first > 0 ? rows.sublist(first) : rows;
+  }
+
   void showEnd(
-    List<HermesMessage> rows, {
+    List<HermesMessage> page, {
     required bool isStart,
     required int asOf,
   }) {
+    final behind = _fromPlace(page);
+    final isKnown = _stretches.placeOf(behind.firstOrNull?.rowId) != null;
+    final rows = isStart && !isKnown ? page : behind;
     final place = rows.isEmpty ? null : _stretches.placeOf(rows.first.rowId);
     final from =
         place?.$1 ??
         (reaches(rows) ? _stretches.countBefore(rows.firstOrNull?.rowId) : 0);
     final shown = _stretches.from(from);
     shown.forEach(_matching.pin);
-    final live = _tracker.live?.stretch;
-    if (isUncertain || live?.turnId != null) _matching.linkLast(live, rows);
+    if (isUncertain) _matching.linkLast(_tracker.live?.stretch, rows);
     _words.link(shown, rows, waiting: _waiting.accepted);
     final all = [
       if (place != null) ...shown.first.rows.take(place.$2),

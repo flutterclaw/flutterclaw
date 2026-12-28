@@ -1,7 +1,9 @@
+import 'package:fc_client/fc_client.dart' show SkillLack, SkillLackKind;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../app/look/abilities.dart';
+import '../../../app/look/tool_names.dart';
 import '../../../app/look/toolsets.dart';
 import '../../../app/navigation/app_navigator.dart';
 import '../../../app/services/app_services.dart';
@@ -11,7 +13,6 @@ import '../../../local/this_phone.dart';
 import '../../../words/words.dart';
 import 'known_agent.dart';
 import 'skill_shelf.dart';
-import 'toolsets_of_agent.dart';
 
 const String _linux = 'terminal';
 
@@ -20,15 +21,30 @@ extension SkillNeedWords on Words {
   String? lackOf(Skill skill) => switch (skill.need) {
     SkillNeed(kind: SkillNeedKind.linux) => agentsSkillNeeds(abilityShell),
     SkillNeed(kind: SkillNeedKind.tools, :final names) => agentsSkillNeeds(
-      list([for (final name in names) toolOrSet(name)]),
+      list([for (final name in names) nameOfTool(name)]),
     ),
-    _ => skill.missing.firstOrNull,
+    _ => switch (skill.lacks.firstOrNull) {
+      final lack? => lackElsewhere(lack),
+      null => skill.unavailableReason,
+    },
   };
 
-  /// A skill names single tools as well as sets of them.
-  String toolOrSet(String name) => switch (abilityOfTool(name)) {
-    final ability? => this.ability(ability),
-    null => toolset(name),
+  /// What a skill lacks on another machine. Names are those of the machine.
+  String lackElsewhere(SkillLack lack) {
+    final name = revealed(lack.name);
+    return switch (lack.kind) {
+      SkillLackKind.program => agentsSkillLacksProgram(name),
+      SkillLackKind.setting => agentsSkillLacksSetting(name),
+      SkillLackKind.system => agentsSkillLacksSystem(_system(name)),
+      SkillLackKind.other => agentsSkillNeeds(name),
+    };
+  }
+
+  static String _system(String name) => switch (name) {
+    'darwin' || 'macos' => 'macOS',
+    'linux' => 'Linux',
+    'win32' || 'windows' => 'Windows',
+    _ => name,
   };
 
   /// Why commands do not work, and what a tap does.
@@ -77,12 +93,11 @@ class SkillNeeds extends ConsumerWidget {
               _tool(context, name),
         ],
         _ => [
-          for (final missing in skill.missing)
-            FcRow(
-              icon: FcIcon.warning,
-              iconTone: FcTone.needsYou,
-              title: missing,
-            ),
+          for (final lack in [
+            ...skill.lacks.map(words.lackElsewhere),
+            ?skill.unavailableReason,
+          ])
+            FcRow(icon: FcIcon.warning, iconTone: FcTone.needsYou, title: lack),
         ],
       },
     );
@@ -90,7 +105,7 @@ class SkillNeeds extends ConsumerWidget {
 
   Widget _tool(BuildContext context, String name) => FcRow(
     icon: abilityOfTool(name)?.icon ?? iconOfToolset(name),
-    title: context.words.toolOrSet(name),
+    title: context.words.nameOfTool(name),
     subtitle: context.words.agentsSkillLacksTool(agent.name),
     onTap: () => context.open(AbilitiesSpot(agent.machineId, agent.id)),
   );

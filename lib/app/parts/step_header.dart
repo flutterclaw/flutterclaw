@@ -43,17 +43,15 @@ class StepHeader extends StatelessWidget {
               const SizedBox(height: FcSpace.x4),
               Semantics(
                 header: true,
-                child: Text(
+                child: FcBalancedText(
                   title,
-                  textAlign: TextAlign.center,
                   style: type.title.copyWith(color: colors.text),
                 ),
               ),
               if (text case final text?) ...[
                 const SizedBox(height: FcSpace.x1),
-                Text(
+                FcBalancedText(
                   text,
-                  textAlign: TextAlign.center,
                   style: type.callout.copyWith(color: colors.textSecondary),
                 ),
               ],

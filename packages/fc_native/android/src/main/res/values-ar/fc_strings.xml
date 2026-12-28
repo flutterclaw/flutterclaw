@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fc_service_text">وكيلك متاح</string>
+    <string name="fc_service_stop">إيقاف</string>
+    <string name="fc_topic_approvals">بحاجة إليك</string>
+    <string name="fc_topic_questions">الأسئلة</string>
+    <string name="fc_topic_replies">الردود</string>
+    <string name="fc_topic_routines">الروتينات</string>
+    <string name="fc_topic_status">ما يفعله الوكلاء الآن</string>
+    <string name="fc_topic_problems">المشكلات</string>
+    <string name="fc_you">أنت</string>
+    <string name="fc_talk">تحدّث</string>
+    <string name="fc_ask">اسأل</string>
+    <string name="fc_widget_title">وكيلك</string>
+    <string name="fc_widget_line">افتح التطبيق للبدء</string>
+    <string name="fc_widget_description">ما يحتاج إليه وكلاؤك منك وما هو قادم</string>
+    <string name="fc_posted_label">إشعارات لوكيلك</string>
+</resources>

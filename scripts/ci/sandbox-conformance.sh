@@ -30,7 +30,7 @@ cd "$root/android"
   "-Pfc.sandbox.proot=$root/android/app/src/full/jniLibs/x86_64" "$@"
 
 reports=$root/build/fc_native/test-results/testDebugUnitTest
-for suite in SandboxConformanceTest SandboxBoundaryTest; do
+for suite in SandboxConformanceTest SandboxBoundaryTest SandboxStressTest; do
   report=$reports/TEST-ai.flutterclaw.fc_native.sandbox.$suite.xml
   # Without the lab the tests are skipped, which must not look like success.
   if ! grep -q 'skipped="0"' "$report"; then

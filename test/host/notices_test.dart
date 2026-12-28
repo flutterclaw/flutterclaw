@@ -832,7 +832,7 @@ void main() {
       );
       await pumpEventQueue();
       final notice = office.shown.values.single;
-      expect(notice.topic, NoticeTopic.status);
+      expect(notice.topic, NoticeTopic.problems);
       final place = NoticeLoad.decode(notice.payload).place;
       expect(place.trailOf(Destination.routines), [
         const RoutineSpot(phoneMachineId, '42'),
@@ -968,7 +968,13 @@ void main() {
     test('name the topics, and again in another language', () async {
       await pumpEventQueue();
       expect(office.phone.topics, hasLength(NoticeTopic.values.length));
-      expect(office.phone.topics.map((t) => t.name).toSet(), hasLength(5));
+      expect(office.phone.topics.map((t) => t.topic).toSet(), {
+        ...NoticeTopic.values,
+      });
+      expect(
+        office.phone.topics.map((t) => t.name).toSet(),
+        hasLength(NoticeTopic.values.length),
+      );
       office.phone.topics = const [];
       office.center.wordsChanged();
       await pumpEventQueue();
@@ -991,6 +997,14 @@ void main() {
       office.center.show(reply);
       await pumpEventQueue();
       expect(office.shown, hasLength(1));
+    });
+
+    test('problems are not the notice of the service', () async {
+      final notices = office.center.permission;
+      office.phone.silenced.add(NoticeTopic.status);
+      expect(await notices.isOff(NoticeSubject.problems), isFalse);
+      office.phone.silenced.add(NoticeTopic.problems);
+      expect(await notices.isOff(NoticeSubject.problems), isTrue);
     });
 
     test('a topic is off when one of its switches is', () async {

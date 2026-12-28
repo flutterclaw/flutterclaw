@@ -81,6 +81,9 @@ class FcTranscript extends StatefulWidget {
 
 class _FcTranscriptState extends State<FcTranscript>
     implements TranscriptActions {
+  /// Between the last message and the composer.
+  static const double _afterLast = FcSpace.x4;
+
   late final _scroll = TranscriptScroll(_onSettled);
   final _memory = <Object, Object>{};
 
@@ -219,7 +222,9 @@ class _FcTranscriptState extends State<FcTranscript>
       child: TranscriptRow(
         // The gap belongs to the message above it: then the first message does
         // not change when an older one comes before it.
-        below: next == null ? 0 : widget.gap?.call(id, next) ?? FcSpace.x6,
+        below: next == null
+            ? _afterLast
+            : widget.gap?.call(id, next) ?? FcSpace.x6,
         onEntrance: () => _entering.remove(id),
         child: widget.itemBuilder(context, id),
       ),
@@ -344,9 +349,7 @@ class _FcTranscriptState extends State<FcTranscript>
               delegate: _below,
               position: offset,
             ),
-            SliverToBoxAdapter(
-              child: SizedBox(height: insets.bottom + FcSpace.x4),
-            ),
+            SliverToBoxAdapter(child: SizedBox(height: insets.bottom)),
           ],
         ),
       ),

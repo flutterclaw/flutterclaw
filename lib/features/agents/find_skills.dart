@@ -62,6 +62,8 @@ class _FindSkillsState extends ConsumerState<FindSkills> with Acting {
   }
 
   Future<void> _install(SkillListing listing) async {
+    // A second tap before the button has changed.
+    if (_got.containsKey(listing.reference)) return;
     final words = context.words;
     final revisions = ref.read(agentRevisions);
     SkillInfo? installed;
@@ -158,6 +160,7 @@ class _FindSkillsState extends ConsumerState<FindSkills> with Acting {
                         key: ValueKey(found[index].reference),
                         listing: found[index],
                         installed: _installed(own, found[index]),
+                        isFresh: _got.containsKey(found[index].reference),
                         isBusy: isBusy(found[index].reference),
                         onInstall: () => _install(found[index]),
                         onOpen: _open,
@@ -176,6 +179,7 @@ class _Found extends StatelessWidget {
   const _Found({
     required this.listing,
     required this.installed,
+    required this.isFresh,
     required this.isBusy,
     required this.onInstall,
     required this.onOpen,
@@ -186,11 +190,16 @@ class _Found extends StatelessWidget {
 
   /// The skill of the agent with the same name.
   final SkillInfo? installed;
+
+  /// It was installed a moment ago, so there is nothing newer, whatever version it
+  /// gives itself.
+  final bool isFresh;
   final bool isBusy;
   final VoidCallback onInstall;
   final ValueChanged<String> onOpen;
 
   bool get _isNewer =>
+      !isFresh &&
       installed?.origin == 'hub' &&
       listing.version.isNotEmpty &&
       installed!.version.isNotEmpty &&

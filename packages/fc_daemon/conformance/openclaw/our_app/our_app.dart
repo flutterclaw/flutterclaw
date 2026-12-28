@@ -38,10 +38,16 @@ Future<void> main() async {
   );
   final machine = app.fleet.machines.value.firstOrNull;
   final second = other.fleet.machines.value.firstOrNull;
+  // One of them alone, to look for a mistake.
+  final only = environment['OUR_APP_ONLY'];
   if (machine != null && second != null) {
-    await checkChats(report, machine, second);
-    await checkLending(report, app, machine);
-    await checkRestart(report, machine);
+    if (only == null || only == 'chats') {
+      await checkChats(report, machine, second);
+    }
+    if (only == null || only == 'lending') {
+      await checkLending(report, app, machine);
+    }
+    if (only == null || only == 'restart') await checkRestart(report, machine);
   }
   await app.close();
   await other.close();

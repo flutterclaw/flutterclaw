@@ -1,0 +1,30 @@
+Read /tmp/claude-0/s/995877524076/scratchpad/agent-brief.md first and follow it. Your key: owner_texts.
+
+# Task: everything a person reads is in the language of the phone
+The app has its texts in lib/words (ARB, 20 languages later). But many texts that people read are made in the packages, in English only: the cards on which somebody decides what an agent may do, notices, what messengers answer by themselves, the page in the browser that signs a computer in. For somebody who does not read English these are the most important texts of the whole product. You make them translatable. You do not translate.
+
+## The mechanism (small; decided, improve details only)
+1. `packages/fc_core`: `final class Phrases` with `language`, `translations` (English sentence → sentence in that language) and `call(String english, [Map<String, Object> values])`. The code keeps the English sentence where it is used: `say('Add an event to your calendar')`, `say('New title: {title}', {'title': quoted(title)})`. A sentence without a translation is said in English. Placeholders are replaced in one pass, so that a value that contains braces is never read as a placeholder. A value that is a piece of text of somebody else keeps the protections it has today (`quoted`, `detail`, `movedIn`, one line); in languages written from right to left a value must not turn the line around (Unicode isolates; directional characters inside of foreign text are removed or neutralized: look what exists).
+   The object is immutable and can be sent between isolates. Whoever uses it asks for the present one each time (`Phrases Function()` or a setter), because the user can change the language while everything runs.
+2. Whole sentences or whole lines only, never glued parts: `'$deed: $details'`, `'${label}, new'`, `'Always allow $label'` do not work in other languages. Turn each into one phrase with placeholders. Look at every place where English grammar is assumed (articles, plural, order, lists with commas, `’s`). Avoid plurals by wording ("People: {count}"); where one is needed, use one phrase per form for one and many and leave it at that.
+3. Days and times: in the way of the user's language and of the phone's clock setting (12 or 24 hours). lib/words/when.dart and measures.dart do it for the app. The packages get the names and order from outside (an interface with English default; the app implements it), also in the runtime's isolate if something there shows a time.
+4. The list of sentences: `lib/words/phrases/en.json`, English sentence → one short note for the translator where the place or a placeholder is not obvious (else empty). Translations: `lib/words/phrases/<language>.json`, sentence → translation, an asset that the app loads only for the present language. `dart run tool/words.dart` collects the sentences from the code (`say('…')`, adjacent literals allowed, anything else than literals is an error) and keeps the list up to date, `--check [language]` fails when the list is old, a translation is missing, or its placeholders differ. Put that code into its own file next to tool/words.dart. The new pubspec is /tmp/claude-0/s/995877524076/scratchpad/state/pubspec.new.yaml: add the asset there and in the present one.
+5. lib/boot gives the phrases to the phone tools, the runtime and with it channels and gateway, at the start and whenever the language changes (setting of the app or of the phone). Work that runs without the app being visible (routine, message of a messenger) has them too.
+
+## Where
+Search all packages for what people read; the list below is a start, not the whole:
+- packages/fc_phone: cards of all tools (`describe`, tools/support/card.dart), cards and refusals of lending (consent/), texts that the phone's own dialogs get (purposes, titles).
+- packages/fc_runtime: explanation, scope label and reasons of approvals (tools/policy), actions such as "Runs a tool", notices (`HostNotice` title and body), why a routine waits or failed as far as the app shows the text itself, answers of commands that people type, names given to chats.
+- packages/fc_channels: everything that is sent to a chat, on buttons, in the list of commands that a messenger shows, questions, what strangers get.
+- packages/fc_gateway: what the Hermes and OpenClaw apps show to the owner (warnings on approvals, notes, names of the phone's own things), the pages of the sign-in in the browser. The language is that of the phone.
+Not: descriptions, results and errors of tools that only a model reads; logs; error texts of the protocols that programs read; `fc_daemon`.
+In the app: lib/app/look (scope labels are completed there: "Always allow {label}") must fit what the packages now say. If the title of a card says the deed in the user's language and the text repeats it, keep the present rule (`Deed.saysAll`).
+
+## Proof
+- A test per package with phrases that mark every sentence (`⟦…⟧`): run through all tools and operations, all notices, all answers of channels, and fail when a line holds letters outside of marks and values. This is the test that finds what you forgot, now and later.
+- A test with a translation that changes the order of placeholders, one from right to left with a hostile name, one with a missing sentence.
+- The existing tests check English sentences: they stay, with the default.
+
+Colleagues work in the same tree (leftovers of runtime, channels and gateway; reviewers of screens; the reviewer of lib/device). Re-read a file right before you edit it, one package at a time, in this order: fc_core, fc_phone, fc_runtime, fc_gateway, fc_channels, app. The tree compiles after each step.
+Read the English sentences again as a whole when you are through (the list is good for that): short, plain, one name per thing, the same words as the app uses (docs/architecture/design.md has the terms: agent, chat, routine, machine, account, service, messenger). Correct what is unclear.
+Finish: format, analysis, tests of the packages you touched and test/app, test/host, test/boot. Report: number of sentences per package, what stays English and why, how the language reaches each isolate, results.

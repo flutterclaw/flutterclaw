@@ -45,7 +45,7 @@ class RoutineHeader extends StatelessWidget {
     final margin = FcWidth.of(context).margin;
     final hasFailed = failure != null;
     final note = !canChange
-        ? words.routinesLocked(machine.nameWithin(context))
+        ? words.routinesLocked(machine.nameIn(context))
         : !routine.canEdit
         ? words.routinesLimited(machine.nameWithin(context))
         : null;

@@ -1,6 +1,7 @@
 import 'package:fc_phone/fc_phone.dart' show PhoneAbility;
 import 'package:flutter/foundation.dart' show immutable;
 
+import '../../../app/look/tool_names.dart';
 import '../../../app/look/toolsets.dart';
 import '../../../local/this_phone.dart';
 
@@ -81,23 +82,6 @@ final class ToolsetView {
     _ => ToolsetGroup.tools,
   };
 }
-
-/// The part of the phone a tool needs. Null for tools that need no permission of
-/// the system, or decide about it at every call.
-PhoneAbility? abilityOfTool(String tool) => switch (tool) {
-  'calendar' => PhoneAbility.calendar,
-  'reminders' => PhoneAbility.reminders,
-  'contacts' => PhoneAbility.contacts,
-  'location' => PhoneAbility.location,
-  'health' => PhoneAbility.health,
-  'activity' => PhoneAbility.motion,
-  'camera' => PhoneAbility.camera,
-  'alarm' => PhoneAbility.alarms,
-  'notifications' => PhoneAbility.notifications,
-  'run_shortcut' => PhoneAbility.shortcuts,
-  'screen' => PhoneAbility.screen,
-  _ => null,
-};
 
 /// Everything in [tools] that can be shown, with the choices of the user.
 ///

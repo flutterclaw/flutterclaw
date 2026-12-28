@@ -101,6 +101,10 @@
   "chatWaitsForYou": "Te está esperando",
   "chatWaitsProvider": "El proveedor de IA está saturado",
   "chatWaitsProviderUntil": "El proveedor de IA está saturado hasta: {time}",
+  "chatWaitsLimit": "El proveedor de IA llegó a su límite",
+  "chatWaitsLimitUntil": "El proveedor de IA llegó a su límite. Próximo intento: {time}",
+  "chatWaitsNetwork": "Esperando la red",
+  "chatWaitsPhone": "Esperando a que el teléfono deje continuar al agente",
   "chatWaitsCompaction": "Resumiendo mensajes anteriores",
   "chatPercent": "{percent} completado",
   "chatHelperSteps": "{count, plural, one{1 paso} other{{count} pasos}}",
@@ -251,5 +255,11 @@
   "chatOriginChannel": "App de mensajería",
   "chatLastActive": "Última actividad",
   "chatHideDetails": "Ocultar detalles",
-  "chatSendSteers": "Le llega al agente mientras trabaja"
+  "chatSendSteers": "Le llega al agente mientras trabaja",
+  "chatPlay": "Reproducir",
+  "chatPause": "Pausar",
+  "chatSpeed": "Velocidad",
+  "chatSoundBusy": "No se puede reproducir ahora. Otra cosa usa el sonido, como una llamada.",
+  "chatSoundUnknown": "Este teléfono no puede reproducir esta grabación. Puedes compartirla con otra app.",
+  "chatPlaceOf": "{place} de {length}"
 }

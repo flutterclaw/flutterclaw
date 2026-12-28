@@ -25,7 +25,7 @@ void main() {
   ) async {
     final app = await editor(tester);
     await repeat(tester, 'At intervals');
-    await typeInto(tester, 'Every', '2');
+    await typeInto(tester, 'Interval', '2');
     await tapOn(tester, rowNamed('Unit'));
     await tapOn(tester, buttonNamed('Hours'));
     await tapOn(tester, dayNamed('Saturday'));
@@ -43,7 +43,7 @@ void main() {
   ) async {
     final app = await editor(tester);
     await repeat(tester, 'At intervals');
-    await typeInto(tester, 'Every', '45');
+    await typeInto(tester, 'Interval', '45');
     expect(find.textContaining('choose 5, 10'), findsNothing);
     await tapOn(tester, find.text('Only between certain hours'));
     expect(
@@ -233,13 +233,13 @@ void main() {
 
     testWidgets('changed, it keeps its beat on this phone', (tester) async {
       await open(tester, countsFrom: DateTime(2026, 3, 17, 8, 10));
-      await typeInto(tester, 'Every', '4');
+      await typeInto(tester, 'Interval', '4');
       expect(find.textContaining('Next: today, 12:10\u202fPM'), findsOneWidget);
     });
 
     testWidgets('changed, Hermes counts from the change', (tester) async {
       await open(tester, machine: 'studio');
-      await typeInto(tester, 'Every', '4');
+      await typeInto(tester, 'Interval', '4');
       expect(find.textContaining('Next: today, 1:41\u202fPM'), findsOneWidget);
     });
   });

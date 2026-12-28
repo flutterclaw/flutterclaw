@@ -377,14 +377,19 @@ class WordsFr extends Words {
       'Votre modèle par défaut est l’un de ses modèles. Vos agents ne pourront pas répondre tant que vous n’en aurez pas choisi un autre.';
 
   @override
-  String accountsDisconnectAgents(int count, String name) {
+  String accountsDisconnectAgents(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count agents utilisent ses modèles.',
-      one: '$name utilise l’un de ses modèles.',
+      one: '$count agent utilise ses modèles.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String accountsDisconnectAgent(String name) {
+    return '$name utilise l’un de ses modèles.';
   }
 
   @override
@@ -842,16 +847,6 @@ class WordsFr extends Words {
   String get accountsMemoryAutoText => 'Une estimation prudente';
 
   @override
-  String accountsMemoryThousands(String count) {
-    return '${count}K jetons';
-  }
-
-  @override
-  String accountsMemoryMillions(String count) {
-    return '${count}M jetons';
-  }
-
-  @override
   String accountsMemoryPages(String count) {
     return 'Environ $count pages';
   }
@@ -877,15 +872,20 @@ class WordsFr extends Words {
       'L’adresse de l’ordinateur dans votre réseau. LM Studio utilise généralement le port 1234.';
 
   @override
-  String accountsSwapped(int count, String model, String next) {
+  String accountsSwapped(int count, String next) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other:
           '$count des modèles utilisés n’y sont pas. $next prend leur place.',
-      one: '$model n’y est pas. $next prend sa place.',
+      one: '$count des modèles utilisés n’y est pas. $next prend sa place.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String accountsSwappedOne(String model, String next) {
+    return '$model n’y est pas. $next prend sa place.';
   }
 
   @override
@@ -1730,7 +1730,7 @@ class WordsFr extends Words {
       'Ce que tous les agents peuvent faire, ce qu’ils demandent et ce qu’ils ne font jamais';
 
   @override
-  String get agentsRulesOther => 'Plus';
+  String get agentsRulesOther => 'Autres règles';
 
   @override
   String get agentsRulesOtherMore =>
@@ -1853,6 +1853,10 @@ class WordsFr extends Words {
       'Les agents écrivent eux-mêmes des compétences quand ils ont appris quelque chose qui mérite d’être gardé.';
 
   @override
+  String get agentsSkillsForAll =>
+      'On this machine, a skill is on or off for all agents.';
+
+  @override
   String get agentsSkillsInternet => 'D’internet';
 
   @override
@@ -1958,6 +1962,9 @@ class WordsFr extends Words {
   }
 
   @override
+  String get agentsSkillUseAll => 'All agents there use it';
+
+  @override
   String agentsSkillUse(String name) {
     return '$name l’utilise';
   }
@@ -1974,6 +1981,21 @@ class WordsFr extends Words {
 
   @override
   String get agentsSkillLacksHere => 'Ce téléphone ne l’a pas';
+
+  @override
+  String agentsSkillLacksProgram(String name) {
+    return 'The program “$name” is not installed there';
+  }
+
+  @override
+  String agentsSkillLacksSetting(String name) {
+    return 'The setting “$name” is missing there';
+  }
+
+  @override
+  String agentsSkillLacksSystem(String system) {
+    return 'Made for $system';
+  }
 
   @override
   String get agentsSkillFound => 'Résultat de la vérification';
@@ -3743,6 +3765,20 @@ class WordsFr extends Words {
   }
 
   @override
+  String get chatWaitsLimit => 'The limit of the AI provider is reached';
+
+  @override
+  String chatWaitsLimitUntil(String time) {
+    return 'The limit of the AI provider is reached until $time';
+  }
+
+  @override
+  String get chatWaitsNetwork => 'Waiting for the network';
+
+  @override
+  String get chatWaitsPhone => 'Waiting until the phone lets it continue';
+
+  @override
   String get chatWaitsCompaction => 'Résumé des anciens messages';
 
   @override
@@ -4332,6 +4368,28 @@ class WordsFr extends Words {
 
   @override
   String get chatSendSteers => 'Parvient à l’agent pendant son travail';
+
+  @override
+  String get chatPlay => 'Play';
+
+  @override
+  String get chatPause => 'Pause';
+
+  @override
+  String get chatSpeed => 'Speed';
+
+  @override
+  String get chatSoundBusy =>
+      'This can’t be played now. Something else uses the sound, such as a call.';
+
+  @override
+  String get chatSoundUnknown =>
+      'This phone can’t play this recording. You can share it with another app.';
+
+  @override
+  String chatPlaceOf(String place, String length) {
+    return '$place of $length';
+  }
 
   @override
   String get chatsPinned => 'Épinglées';
@@ -7295,6 +7353,9 @@ class WordsFr extends Words {
   }
 
   @override
+  String get phoneHelperConnected => 'Connecté';
+
+  @override
   String get phoneHelperAway => 'Non connecté';
 
   @override
@@ -8153,6 +8214,17 @@ class WordsFr extends Words {
   }
 
   @override
+  String routinesMonthDay(int day) {
+    String _temp0 = intl.Intl.pluralLogic(
+      day,
+      locale: localeName,
+      other: '$day',
+      one: '1er',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String routinesMonthlyDays(String days, String times) {
     return 'Chaque mois les $days, $times';
   }
@@ -8174,6 +8246,9 @@ class WordsFr extends Words {
   }
 
   @override
+  String get routinesEveryMinute => 'Chaque minute';
+
+  @override
   String routinesEveryHours(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -8183,6 +8258,9 @@ class WordsFr extends Words {
     );
     return '$_temp0';
   }
+
+  @override
+  String get routinesEveryHour => 'Chaque heure';
 
   @override
   String routinesEveryDays(int count) {
@@ -8196,6 +8274,9 @@ class WordsFr extends Words {
   }
 
   @override
+  String get routinesEveryDay => 'Chaque jour';
+
+  @override
   String routinesEveryHoursAt(int count, String minute) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -8204,6 +8285,11 @@ class WordsFr extends Words {
       one: 'Chaque heure à :$minute',
     );
     return '$_temp0';
+  }
+
+  @override
+  String routinesEveryHourAt(String minute) {
+    return 'Chaque heure à :$minute';
   }
 
   @override
@@ -8319,13 +8405,37 @@ class WordsFr extends Words {
   String get routinesUnit => 'Unité';
 
   @override
-  String get routinesMinutes => 'Minutes';
+  String routinesMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Minutes',
+      one: 'Minute',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get routinesHours => 'Heures';
+  String routinesHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Heures',
+      one: 'Heure',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get routinesDaysUnit => 'Jours';
+  String routinesDaysUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Jours',
+      one: 'Jour',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get routinesExpression => 'Expression';
@@ -8452,7 +8562,18 @@ class WordsFr extends Words {
   }
 
   @override
-  String get routinesWeeks => 'Semaines';
+  String get routinesEveryWeek => 'Chaque semaine';
+
+  @override
+  String routinesWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Semaines',
+      one: 'Semaine',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get routinesAddTime => 'Ajouter une heure';
@@ -9382,15 +9503,6 @@ class WordsFr extends Words {
   String get settingsThisPhone => 'Ce téléphone';
 
   @override
-  String get settingsPhoneReady => 'Prêt';
-
-  @override
-  String get settingsPhoneStarting => 'Démarrage';
-
-  @override
-  String get settingsPhoneBroken => 'Ne fonctionne pas';
-
-  @override
   String get settingsLending => 'Ce que les agents peuvent utiliser';
 
   @override
@@ -9556,6 +9668,13 @@ class WordsFr extends Words {
   @override
   String get settingsNotifyProblemsText =>
       'Une connexion a expiré ou une routine a échoué';
+
+  @override
+  String get settingsNotifyStatus => 'What agents do now';
+
+  @override
+  String get settingsNotifyStatusText =>
+      'The progress of their work, and that they can be reached';
 
   @override
   String get settingsNotifyContent => 'Ce qu’elles affichent';
@@ -9866,7 +9985,7 @@ class WordsFr extends Words {
 
   @override
   String settingsStorageOldKeep(String day) {
-    return 'Plus rien ne s’en sert. Gardez-les jusqu’à $day, au cas où quelque chose manquerait ici.';
+    return 'Plus rien ne s’en sert. Gardez-les encore, au cas où quelque chose manquerait ici. Dernier jour : $day.';
   }
 
   @override
@@ -10674,6 +10793,69 @@ class WordsFr extends Words {
 
   @override
   String get toolsetServiceMore => 'Un service que vous avez connecté';
+
+  @override
+  String get toolsetDoReadFiles => 'Read files';
+
+  @override
+  String get toolsetDoWriteFiles => 'Write files';
+
+  @override
+  String get toolsetDoChangeFiles => 'Change files';
+
+  @override
+  String get toolsetDoFindFiles => 'Search files';
+
+  @override
+  String get toolsetDoWatchCommands => 'Check running commands';
+
+  @override
+  String get toolsetDoRunCode => 'Run code';
+
+  @override
+  String get toolsetDoSearchWeb => 'Search the web';
+
+  @override
+  String get toolsetDoReadPages => 'Read web pages';
+
+  @override
+  String get toolsetDoLookAtPictures => 'Look at pictures';
+
+  @override
+  String get toolsetDoMakePictures => 'Make pictures';
+
+  @override
+  String get toolsetDoMakeVideos => 'Make videos';
+
+  @override
+  String get toolsetDoMakeSounds => 'Make audio files';
+
+  @override
+  String get toolsetDoSearchChats => 'Search earlier chats';
+
+  @override
+  String get toolsetDoReadSkills => 'Read skills';
+
+  @override
+  String get toolsetDoChangeSkills => 'Change skills';
+
+  @override
+  String get toolsetDoAsk => 'Ask you questions';
+
+  @override
+  String get toolsetDoGetHelp => 'Work with helpers';
+
+  @override
+  String get toolsetDoGetAttention => 'Use the flashlight and vibration';
+
+  @override
+  String get toolsetDoShare => 'Share things';
+
+  @override
+  String get toolsetDoGetFiles => 'Ask you for files';
+
+  @override
+  String get toolsetDoFindTools => 'Look for tools';
 
   @override
   String get troubleOffline => 'Ce téléphone est hors ligne.';

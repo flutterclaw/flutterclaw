@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/features/routines/result/run_report.dart';
 
@@ -54,14 +55,21 @@ void main() {
         'RuntimeError: provider_chain failed\n  File "/srv/agent/run.py"';
     await page(tester, const [], result: RoutineResult.failed, error: raw);
     expect(find.textContaining('provider_chain'), findsNothing);
-    expect(find.text('Failed', findRichText: true), findsWidgets);
 
     await tapOn(tester, buttonNamed('Details'));
     expect(find.text(raw), findsOneWidget);
     await tapOn(tester, buttonNamed('OK'));
 
     // The row leads to the chat, so its menu has the details.
-    await tester.longPress(rowNamed('Today, 7:30\u202fAM'));
+    await tester.scrollUntilVisible(
+      find.text('Failed'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('Failed'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('provider_chain'), findsNothing);
+    await tester.longPress(find.text('Failed'));
     await tester.pumpAndSettle();
     await tapOn(tester, find.text('Details').last);
     expect(find.text(raw), findsOneWidget);

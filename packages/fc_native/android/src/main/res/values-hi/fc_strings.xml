@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fc_service_text">आपका एजेंट उपलब्ध है</string>
+    <string name="fc_service_stop">रोकें</string>
+    <string name="fc_topic_approvals">आपकी ज़रूरत है</string>
+    <string name="fc_topic_questions">सवाल</string>
+    <string name="fc_topic_replies">जवाब</string>
+    <string name="fc_topic_routines">रूटीन</string>
+    <string name="fc_topic_status">एजेंट अभी क्या कर रहे हैं</string>
+    <string name="fc_topic_problems">समस्याएँ</string>
+    <string name="fc_you">आप</string>
+    <string name="fc_talk">बात करें</string>
+    <string name="fc_ask">पूछें</string>
+    <string name="fc_widget_title">आपका एजेंट</string>
+    <string name="fc_widget_line">शुरू करने के लिए ऐप खोलें</string>
+    <string name="fc_widget_description">आपके एजेंटों को आपसे क्या चाहिए और आगे क्या है</string>
+    <string name="fc_posted_label">आपके एजेंट के लिए नोटिफ़िकेशन</string>
+</resources>

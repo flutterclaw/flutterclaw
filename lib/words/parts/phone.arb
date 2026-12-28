@@ -237,6 +237,7 @@
   },
   "phoneEndAsk": "End access for {name}?",
   "@phoneEndAsk": {
+    "description": "name is an app or a device that may use the agents of this phone.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -248,6 +249,7 @@
   "phoneEndDeviceWhy": "It is disconnected right away. To come back it needs a new code. The chats stay on this phone.",
   "phoneEnded": "{name} has no access any more",
   "@phoneEnded": {
+    "description": "name is an app or a device that may use the agents of this phone.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -267,6 +269,8 @@
       }
     }
   },
+  "phoneHelperConnected": "Connected",
+  "@phoneHelperConnected": {"description": "State of a device that helps the agents of this phone, below its name"},
   "phoneHelperAway": "Not connected",
   "@phoneHelperAway": {
     "description": "A device that helps the agents, but is not there at the moment"
@@ -288,6 +292,7 @@
   "phoneHelperHealth": "Read health data",
   "phoneHelperEndAsk": "Remove {name}?",
   "@phoneHelperEndAsk": {
+    "description": "name is a device that helps the agents of this phone.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -341,6 +346,7 @@
   },
   "phoneGotIn": "{name} is connected",
   "@phoneGotIn": {
+    "description": "name is an app or a device that may use the agents of this phone.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -444,6 +450,7 @@
   "phoneProgramMake": "Get its key.",
   "phoneProgramDone": "{name} needs this.",
   "@phoneProgramDone": {
+    "description": "name is a program of the user.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -491,6 +498,7 @@
   "phoneRenewAsk": "Make a new key?",
   "phoneRenewWhy": "The old key stops working right away. {name} needs the new one to connect again.",
   "@phoneRenewWhy": {
+    "description": "name is an app or a device that may use the agents of this phone.",
     "placeholders": {
       "name": {
         "type": "String"

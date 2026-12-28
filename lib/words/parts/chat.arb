@@ -441,12 +441,33 @@
   "chatWaitsProvider": "The AI provider is busy",
   "chatWaitsProviderUntil": "The AI provider is busy until {time}",
   "@chatWaitsProviderUntil": {
-    "description": "time is a time of day, such as 9:41 AM",
+    "description": "time is a time of day, such as 9:41 AM. If your word for “until” changes with the hour, write “The AI provider is busy. Next try: …”",
     "placeholders": {
       "time": {
         "type": "String"
       }
     }
+  },
+  "chatWaitsLimit": "The limit of the AI provider is reached",
+  "@chatWaitsLimit": {
+    "description": "The provider accepts no more requests of this account for a while. The agent tries again by itself"
+  },
+  "chatWaitsLimitUntil": "The limit of the AI provider is reached until {time}",
+  "@chatWaitsLimitUntil": {
+    "description": "time is a time of day, such as 9:41 AM. If your word for “until” changes with the hour, write “The limit of the AI provider is reached. Next try: …”",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "chatWaitsNetwork": "Waiting for the network",
+  "@chatWaitsNetwork": {
+    "description": "The phone that the agent works on is offline. It goes on by itself"
+  },
+  "chatWaitsPhone": "Waiting until the phone lets it continue",
+  "@chatWaitsPhone": {
+    "description": "The system of the phone that the agent lives on has stopped the app for now. It goes on by itself"
   },
   "chatWaitsCompaction": "Summarizing older messages",
   "chatPercent": "{percent} done",
@@ -477,7 +498,7 @@
   },
   "chatTodo": "Plan",
   "@chatTodo": {
-    "description": "Title of the to-do list of the agent"
+    "description": "Title of the to-do list that an agent makes for its work: what it is going to do. Not a subscription"
   },
   "chatTodoDone": "{done} of {count} done",
   "@chatTodoDone": {
@@ -668,6 +689,7 @@
   "chatFailTooLongNew": "Continue in a new chat.",
   "chatFailDeclined": "{provider} didn’t want to answer this",
   "@chatFailDeclined": {
+    "description": "provider is the name of an AI provider, such as “OpenAI”. Avoid a form that agrees with its gender",
     "placeholders": {
       "provider": {
         "type": "String"
@@ -914,7 +936,7 @@
   "chatIdeaRemindMore": "Once or every week",
   "chatIdeaRemindSaid": "Remind me ",
   "@chatIdeaRemindSaid": {
-    "description": "The beginning of a sentence that the user completes. Ends with a space"
+    "description": "The user says this to an agent. The beginning of a message that the user completes. Ends with a space. If the verb comes last in your language, write a heading with a colon, such as “Reminder: ”"
   },
   "chatIdeaPhoto": "Ask about a photo",
   "chatIdeaPhotoMore": "A menu, a plant, a letter",
@@ -928,7 +950,7 @@
   "chatIdeaSearchMore": "With sources from the web",
   "chatIdeaSearchSaid": "Look up on the web: ",
   "@chatIdeaSearchSaid": {
-    "description": "The beginning of a sentence that the user completes. Ends with a space"
+    "description": "The user says this to an agent. The beginning of a message that the user completes. Ends with a space. If the verb comes last in your language, write a heading with a colon, such as “Reminder: ”"
   },
   "chatIdeaWrite": "Write something",
   "@chatIdeaWrite": {
@@ -937,7 +959,7 @@
   "chatIdeaWriteMore": "An email, a card, a speech",
   "chatIdeaWriteSaid": "Help me write ",
   "@chatIdeaWriteSaid": {
-    "description": "The beginning of a sentence that the user completes. Ends with a space"
+    "description": "The user says this to an agent. The beginning of a message that the user completes. Ends with a space. If the verb comes last in your language, write a heading with a colon, such as “Reminder: ”"
   },
   "chatIdeaCan": "What can you do?",
   "chatIdeaCanMore": "{agent} tells you",
@@ -1049,5 +1071,37 @@
   "chatSendSteers": "Reaches the agent while it works",
   "@chatSendSteers": {
     "description": "What the send button does while the agent is busy, for screen readers"
+  },
+  "chatPlay": "Play",
+  "@chatPlay": {
+    "description": "Button that plays a voice message"
+  },
+  "chatPause": "Pause",
+  "@chatPause": {
+    "description": "Button that holds a voice message that plays"
+  },
+  "chatSpeed": "Speed",
+  "@chatSpeed": {
+    "description": "How fast a voice message is played, for screen readers. The value follows"
+  },
+  "chatSoundBusy": "This can’t be played now. Something else uses the sound, such as a call.",
+  "@chatSoundBusy": {
+    "description": "About a voice message"
+  },
+  "chatSoundUnknown": "This phone can’t play this recording. You can share it with another app.",
+  "@chatSoundUnknown": {
+    "description": "About a voice message"
+  },
+  "chatPlaceOf": "{place} of {length}",
+  "@chatPlaceOf": {
+    "description": "How far a voice message has been played, for screen readers. Both are durations such as 14 s",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "length": {
+        "type": "String"
+      }
+    }
   }
 }

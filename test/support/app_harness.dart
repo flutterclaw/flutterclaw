@@ -21,6 +21,7 @@ import 'package:flutterclaw/boot/window/lock_cover.dart';
 
 import 'fake_services.dart';
 import 'fake_this_phone.dart';
+import 'shown_language.dart';
 
 export 'package:fc_client/fc_client.dart';
 export 'package:fc_client/testing.dart';
@@ -30,6 +31,8 @@ export 'package:flutterclaw/app/navigation/app_navigator.dart';
 export 'fake_services.dart';
 export 'fake_this_phone.dart';
 export 'sample_world.dart';
+export 'shown_language.dart'
+    show shownLanguage, shownPhrases, shownText, shownWords;
 
 /// The real app on top of fakes.
 ///
@@ -107,6 +110,7 @@ final class TestApp {
   final FakeNotices notices = FakeNotices();
   final FakeLinux linux = FakeLinux();
   final FakeSpeech speech = FakeSpeech();
+  final FakeRecordings recordings = FakeRecordings();
   final FakeOutside outside = FakeOutside();
   final LogBook log = LogBook();
 
@@ -127,6 +131,7 @@ final class TestApp {
     notices: notices,
     linux: linux,
     speech: speech,
+    recordings: recordings,
     outside: outside,
     log: log,
     now: () => now,
@@ -135,6 +140,8 @@ final class TestApp {
   /// Shows the app in a window that looks like [look]. [locale] is the language
   /// the user has chosen, and decides the direction of text; so does that of
   /// [look] when it is from right to left.
+  ///
+  /// A [picture] is in the language of `FC_LANGUAGE`, see [shownLanguage].
   ///
   /// [home] stands in for the destinations, for the test of a single widget. The
   /// door of the app is only there with [hasDoor].
@@ -151,6 +158,10 @@ final class TestApp {
     navigator = home == null ? createNavigator(at) : createNavigator(at, home);
     addTearDown(navigator.dispose);
     if (locale != null) preferences.language.value = locale;
+    if (picture) {
+      useShownLanguage(tester);
+      thisPhone.settings.say = shownPhrases;
+    }
     await tester.pumpFcWindow(
       (around) {
         Widget stage(BuildContext context, Widget? child) => around(
@@ -161,7 +172,7 @@ final class TestApp {
           services: services,
           navigator: navigator,
           languageOverride: look.language,
-          // Words in a language that is written from the right do not exist yet.
+          // Turns the pages around also where the words are not Arabic.
           wrap: look.direction == TextDirection.rtl
               ? (context, child) => Directionality(
                   textDirection: look.direction,

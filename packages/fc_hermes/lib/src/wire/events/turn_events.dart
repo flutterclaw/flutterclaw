@@ -7,6 +7,7 @@ final class MessageStartEvent extends HermesEvent {
       userText = json.str('user_text') ?? json.str('text'),
       displayText = json.text('display_text'),
       submissionId = json.text('user_submission_id'),
+      userRowId = json.integer('user_row_id'),
       attachmentRefs = json.strings('user_attachment_refs'),
       displayKind = json.text('display_kind'),
       isBatch = json.flag('user_prompt_batch');
@@ -19,6 +20,9 @@ final class MessageStartEvent extends HermesEvent {
   /// Shown instead of [userText] if present.
   final String? displayText;
   final String? submissionId;
+
+  /// The row of the prompt. Only the phone's own gateway tells it.
+  final int? userRowId;
   final List<String> attachmentRefs;
   final String? displayKind;
   final bool isBatch;
@@ -188,10 +192,21 @@ final class ThinkingEvent extends HermesEvent {
 
 /// A retry, a fallback or another note about the running turn.
 final class StatusUpdateEvent extends HermesEvent {
-  const StatusUpdateEvent({required this.kind, required this.text});
+  const StatusUpdateEvent({
+    required this.kind,
+    required this.text,
+    this.waitsFor,
+    this.retryAt,
+  });
 
   final String kind;
   final String text;
+
+  /// `provider`, `limit`, `network` or `phone`. Only our own gateway says it.
+  final String? waitsFor;
+
+  /// When it is tried again. Only from our own gateway, too.
+  final DateTime? retryAt;
 }
 
 /// The agent calls the model again within the same turn.

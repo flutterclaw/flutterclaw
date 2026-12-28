@@ -74,7 +74,7 @@ class AttentionSection extends ConsumerWidget {
       ),
       MachineNeedsUser(:final machine, :final signIn) => (
         title: signIn
-            ? words.settingsSignedOutTitle(machine.nameWithin(context))
+            ? words.settingsSignedOutTitle(machine.nameIn(context))
             : words.settingsBlockedTitle(machine.nameIn(context)),
         text: signIn ? words.settingsSignedOutText : words.settingsBlockedText,
         icon: FcIcon.computer,

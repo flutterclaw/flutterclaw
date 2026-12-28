@@ -175,6 +175,7 @@
   "agentsRuleAsks": "毎回確認",
   "agentsRuleAllows": "確認なしで許可",
   "agentsRuleGone": "ルールを削除しました",
+  "agentsRulesOther": "その他のルール",
   "agentsToolsHeader": "ツール",
   "agentsToolsPhone": "このスマートフォンで{name}が使えるもの",
   "agentsToolsServices": "サービス",

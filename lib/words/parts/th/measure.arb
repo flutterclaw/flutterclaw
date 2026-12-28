@@ -1,0 +1,10 @@
+{
+  "measureBytes": "{count} B",
+  "measureKilobytes": "{count} KB",
+  "measureMegabytes": "{count} MB",
+  "measureGigabytes": "{count} GB",
+  "measureTokens": "{count, plural, other{{formatted} โทเค็น}}",
+  "measureLessThan": "ไม่ถึง {amount}",
+  "measureEmptyLines": "บรรทัดว่าง {count} บรรทัด",
+  "measureSpaces": "เว้นวรรค {count} ช่อง"
+}

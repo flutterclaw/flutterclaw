@@ -4,7 +4,14 @@ import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:flutterclaw/words/words.dart' show DurationWords;
+
 import 'support.dart';
+
+/// What the user opens to see the steps of the chat about Lisbon.
+final Finder _worked = find.textContaining(
+  shownWords.duration(const Duration(minutes: 1, seconds: 48)),
+);
 
 void main() {
   Future<TestApp> show(
@@ -221,7 +228,7 @@ void main() {
         (app) => chatAt(app.chatNamed('Trip to Lisbon').ref),
       );
       await tester.dragUntilVisible(
-        find.textContaining('Worked for'),
+        _worked,
         find.byType(FcTranscript),
         const Offset(0, 300),
       );
@@ -229,7 +236,7 @@ void main() {
       await tester.drag(find.byType(FcTranscript), const Offset(0, 900));
       await tester.pumpAndSettle();
       await tester.shoot('chat/earlier ${look.name}');
-      await tester.tap(find.textContaining('Worked for').first);
+      await tester.tap(_worked.first);
       await tester.pumpAndSettle();
       await tester.shoot('chat/steps ${look.name}');
     });
@@ -259,10 +266,10 @@ void main() {
               );
         },
       );
-      await tester.tap(find.bySemanticsLabel('Add photos, files and more'));
+      await tester.tap(find.bySemanticsLabel(shownWords.chatAdd));
       await tester.pumpAndSettle();
       await tester.shoot('chat/add ${look.name}');
-      await tester.tap(find.text('Files').last);
+      await tester.tap(find.text(shownWords.chatFiles).last);
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(EditableText).last, 'Compare it with');
       await tester.pumpAndSettle();
@@ -275,27 +282,37 @@ void main() {
         tester,
         look,
         (app) => chatAt(app.chatNamed('Trip to Lisbon').ref),
-        prepare: (app) =>
-            app.chatNamed('Trip to Lisbon').commandOptions = const [
-              CommandOption(
-                name: 'model',
-                description: 'Choose another model',
-                argumentHint: '<name>',
-              ),
-              CommandOption(
-                name: 'compact',
-                description: 'Summarize this chat',
-              ),
-              CommandOption(
-                name: 'usage',
-                description: 'What this chat has used',
-              ),
-              CommandOption(
-                name: 'trip-planner',
-                description: 'Plans a trip day by day',
-                isSkill: true,
-              ),
-            ],
+        prepare: (app) => app.chatNamed('Trip to Lisbon').commandOptions = [
+          CommandOption(
+            name: 'model',
+            description: shownText(
+              'Choose another model',
+              (say) => say('Show or change the model of this chat'),
+            ),
+            argumentHint: '<name>',
+          ),
+          CommandOption(
+            name: 'compact',
+            description: shownText(
+              'Summarize this chat',
+              (say) =>
+                  say('Summarize the older messages to make room for new ones'),
+            ),
+          ),
+          CommandOption(
+            name: 'usage',
+            description: shownText(
+              'What this chat has used',
+              (say) =>
+                  say('Show how much of this chat the model can still take in'),
+            ),
+          ),
+          const CommandOption(
+            name: 'trip-planner',
+            description: 'Plans a trip day by day',
+            isSkill: true,
+          ),
+        ],
       );
       await tester.enterText(find.byType(EditableText).last, '/');
       await tester.pumpAndSettle();

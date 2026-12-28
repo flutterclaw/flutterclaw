@@ -1,7 +1,4 @@
 {
-  "es": [
-    "agentsRulesAllMore"
-  ],
   "it": [
     "agentsRulesAllMore"
   ],
@@ -18,6 +15,15 @@
     "agentsRulesAllMore"
   ],
   "zh": [
+    "agentsRulesAllMore"
+  ],
+  "nl": [
+    "agentsRulesAllMore"
+  ],
+  "pl": [
+    "agentsRulesAllMore"
+  ],
+  "ru": [
     "agentsRulesAllMore"
   ]
 }

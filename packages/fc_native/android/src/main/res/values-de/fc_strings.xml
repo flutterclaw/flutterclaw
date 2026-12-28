@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fc_service_text">Dein Agent ist erreichbar</string>
+    <string name="fc_service_stop">Stoppen</string>
+    <string name="fc_topic_approvals">Braucht dich</string>
+    <string name="fc_topic_questions">Fragen</string>
+    <string name="fc_topic_replies">Antworten</string>
+    <string name="fc_topic_routines">Routinen</string>
+    <string name="fc_topic_status">Was Agenten gerade tun</string>
+    <string name="fc_topic_problems">Probleme</string>
+    <string name="fc_you">Du</string>
+    <string name="fc_talk">Sprechen</string>
+    <string name="fc_ask">Fragen</string>
+    <string name="fc_widget_title">Dein Agent</string>
+    <string name="fc_widget_line">Öffne die App, um zu beginnen</string>
+    <string name="fc_widget_description">Was deine Agenten von dir brauchen und was als Nächstes kommt</string>
+    <string name="fc_posted_label">Mitteilungen für deinen Agenten</string>
+</resources>

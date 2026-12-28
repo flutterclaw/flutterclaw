@@ -22,15 +22,14 @@ NearbyHosts nearbyHostsIn(List<ShellProgram> programs) {
   var isMetadata = false;
   for (final program in programs) {
     for (final (written, place) in _namedBy(program)) {
-      final host = hostIn(written);
-      if (host == null) continue;
-      final (:name, :shown) = host;
-      switch (kindOfHost(name, place: place)) {
-        case HostKind.home:
-          devices.add(name == shown ? shownHost(name) : shown);
-        case HostKind.metadata:
-          isMetadata = true;
-        case HostKind.thisPhone || HostKind.public:
+      for (final (:name, :shown) in hostsIn(written)) {
+        switch (kindOfHost(name, place: place)) {
+          case HostKind.home:
+            devices.add(name == shown ? shownHost(name) : shown);
+          case HostKind.metadata:
+            isMetadata = true;
+          case HostKind.thisPhone || HostKind.public:
+        }
       }
     }
   }
@@ -48,9 +47,11 @@ Iterable<HostWord> _namedBy(ShellProgram program) sync* {
   for (final word in call.words) {
     if (_proxySetting.firstMatch(word) case final match?) {
       yield (match[1]!, HostPlace.certain);
-    } else if (_assignment.hasMatch(word)) {
-      yield* _inSetting(word);
     }
+  }
+  // In front of the program: `API=http://nas/ ./report.sh`.
+  for (final word in call.words.takeWhile(_isBeforeProgram)) {
+    yield* _inSetting(word);
   }
   final arguments = [
     ...program.arguments,
@@ -139,7 +140,14 @@ Iterable<HostWord> _ofSsh(List<String> arguments) sync* {
       for (final host in value.split(',')) {
         yield (host, HostPlace.certain);
       }
-    } else if (const {'-L', '-R', '-W', '-o'}.contains(flag)) {
+    } else if (const {'-L', '-R', '-W'}.contains(flag)) {
+      // `8080:nas:80`, but not `8080:/run/docker.sock`.
+      final isSocket = value.contains('/');
+      yield* hostsWithin(
+        value,
+        isSocket ? HostPlace.likely : HostPlace.certain,
+      );
+    } else if (flag == '-o') {
       yield* hostsWithin(value);
     }
   }
@@ -278,7 +286,7 @@ String? _given(ShellCall call) =>
       null => null,
     };
 
-final RegExp _range = RegExp(r'\*|(\d+)[-,][\d,-]+');
+final RegExp _range = RegExp(r'\*|(\d{1,3})[-,][\d,-]+');
 final RegExp _socket = RegExp('^/dev/(?:tcp|udp)/([^/]+)/');
 final RegExp _proxySetting = RegExp(
   r'^(?:https?|ftp|all|rsync)_proxy=(.+)$',
@@ -294,6 +302,10 @@ final RegExp _socatTarget = RegExp(
   caseSensitive: false,
 );
 final RegExp _assignment = RegExp(r'^[A-Za-z_]\w*=');
+
+bool _isBeforeProgram(String word) =>
+    word == 'env' || _assignment.hasMatch(word);
+
 final RegExp _setting = RegExp(r'^(-{0,2}[A-Za-z_][\w.-]*)=');
 final RegExp _hostFlag = RegExp(r'^--?(?:host|hostname|broker|connect)$');
 

@@ -1,0 +1,21 @@
+{
+  "pickModel": "Model",
+  "pickModelHint": "Cari model",
+  "pickModelNone": "Tidak ada model yang cocok dengan “{query}”.",
+  "pickModelEmpty": "Belum ada model.",
+  "pickModelAccounts": "Hubungkan akun",
+  "pickModelDefault": "Model agen",
+  "pickModelContext": "Mengingat {size} token",
+  "pickModelNoImages": "Tidak bisa melihat gambar",
+  "pickEffort": "Penalaran",
+  "pickEffortNone": "Mati",
+  "pickEffortMinimal": "Minimal",
+  "pickEffortLow": "Rendah",
+  "pickEffortMedium": "Sedang",
+  "pickEffortHigh": "Tinggi",
+  "pickEffortXhigh": "Sangat tinggi",
+  "pickEffortMax": "Maksimal",
+  "pickAgent": "Siapa yang harus menjawab?",
+  "pickAgentNone": "Belum ada agen.",
+  "pickAgentUnreachable": "Tidak terhubung"
+}

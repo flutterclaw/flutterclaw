@@ -204,9 +204,9 @@ final class AskBook {
         _addPrompt(prompt, frame.sessionId);
       case hermes.ClarifyRequestEvent(:final prompt):
         _addPrompt(prompt, frame.sessionId);
-      case hermes.PromptSettledEvent(:final promptId):
-        _gone(promptId);
-        _fates.settled(promptId);
+      case final hermes.PromptSettledEvent event:
+        _gone(event.promptId);
+        _fates.settled(event);
       case hermes.ApprovalCancelledEvent(:final promptIds, :final reason):
         for (final id in promptIds) {
           _gone(id);

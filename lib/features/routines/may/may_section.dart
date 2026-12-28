@@ -1,6 +1,7 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../../app/look/tool_names.dart';
 import '../../../app/parts/loaded.dart';
 import '../../../app/services/app_services.dart';
 import '../../../words/words.dart';
@@ -115,7 +116,7 @@ class _MaySectionState extends ConsumerState<MaySection> {
     return FcSwitchRow(
       key: ValueKey(tool.name),
       icon: tool.icon,
-      title: words.mayTitle(tool.name),
+      title: words.nameOfToolInRoutine(tool.name),
       subtitle: [
         ?note,
         words.mayConsequence(tool),

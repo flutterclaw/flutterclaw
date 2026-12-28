@@ -6,8 +6,8 @@ import '../../../words/words.dart';
 import 'chat_scope.dart';
 import 'file_look.dart';
 
-/// Pictures and files the agent has made. Pictures stand together; every file has
-/// a card with what can be done with it.
+/// Pictures and files the agent has made. Pictures stand together, recordings play
+/// where they are, and every file has a card with what can be done with it.
 class MadeFiles extends StatelessWidget {
   const MadeFiles(this.files, {super.key});
 
@@ -17,7 +17,10 @@ class MadeFiles extends StatelessWidget {
   Widget build(BuildContext context) {
     final words = context.words;
     final acts = ChatScope.of(context).acts;
-    final looks = [for (final file in files) attachmentOf(words, file)];
+    final looks = [
+      for (final file in files)
+        attachmentOf(words, file, sound: acts.sounds.of(file)),
+    ];
     final pictures = [
       for (final look in looks)
         if (look.isPicture) look,
@@ -35,7 +38,13 @@ class MadeFiles extends StatelessWidget {
             ),
           ),
         for (final (index, file) in files.indexed)
-          if (!looks[index].isPicture)
+          if (looks[index].sound case final sound?)
+            FcVoiceMessage(
+              attachment: looks[index],
+              sound: sound,
+              actions: acts.actionsOf(file),
+            )
+          else if (!looks[index].isPicture)
             FcFileCard(
               attachment: looks[index],
               onOpen: () => acts.open(file),

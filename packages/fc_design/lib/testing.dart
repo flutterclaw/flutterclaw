@@ -59,6 +59,7 @@ const List<String> _fallback = [
   'Noto Sans Arabic',
   'Noto Sans Devanagari',
   'Noto Sans Thai',
+  // Draws Chinese and Korean in their own forms where the text has that locale.
   'Noto Sans CJK JP',
 ];
 
@@ -366,12 +367,16 @@ extension FcWidgetTester on WidgetTester {
   }
 
   /// Writes what is on the screen to `build/shots/[name].png` below the current
-  /// package, for a person to look at.
+  /// package, for a person to look at. With the environment variable
+  /// `FC_LANGUAGE` the folder is `build/shots/<language>`, and its file `cut.txt`
+  /// lists the texts that did not fit and end with an ellipsis.
   Future<File> shoot(String name) async {
     final boundary = renderObject<RenderRepaintBoundary>(
       find.byKey(const ValueKey(#fcStage)),
     );
-    final file = File('build/shots/$name.png');
+    final language = Platform.environment['FC_LANGUAGE'];
+    final folder = ['build/shots', ?language].join('/');
+    final file = File('$folder/$name.png');
     // Tests draw shadows as solid shapes unless they are told otherwise.
     debugDisableShadows = false;
     _repaint(boundary);
@@ -385,7 +390,23 @@ extension FcWidgetTester on WidgetTester {
     });
     debugDisableShadows = true;
     _repaint(boundary);
+    if (language != null) {
+      final cut = [for (final text in _cutTexts(boundary)) '$name\t$text\n'];
+      File('$folder/cut.txt')
+          .writeAsStringSync(cut.join(), mode: FileMode.append);
+    }
     return file;
+  }
+
+  static Iterable<String> _cutTexts(RenderObject object) sync* {
+    if (object is RenderParagraph && object.didExceedMaxLines) {
+      yield object.text.toPlainText().replaceAll('\n', ' ');
+    }
+    final below = <RenderObject>[];
+    object.visitChildrenForSemantics(below.add);
+    for (final child in below) {
+      yield* _cutTexts(child);
+    }
   }
 
   static void _repaint(RenderObject object) {

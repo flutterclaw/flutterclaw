@@ -18,6 +18,7 @@ FcAttachment attachmentOf(
   ChatFile file, {
   double? progress,
   String? failure,
+  FcSound? sound,
   bool isLarge = false,
 }) {
   final (width, height) = (file.width, file.height);
@@ -48,6 +49,7 @@ FcAttachment attachmentOf(
     },
     progress: progress,
     failure: failure,
+    sound: sound,
   );
 }
 

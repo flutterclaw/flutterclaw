@@ -46,7 +46,13 @@ final class TurnStarts {
     final wasWaiting = sent != null && _waiting.contains(sent);
     final hasBegun = sent != null && _waiting.hasBegun(sent);
     final (:id, :head) = _headOf(event);
-    final (:place, :end) = _find(event, id, head, restarted: restarted);
+    final (:place, :end) = _find(
+      event,
+      id,
+      head,
+      turnId: turnId,
+      restarted: restarted,
+    );
     if (place == null) {
       final last = _stretches.last;
       final isInside =
@@ -54,6 +60,7 @@ final class TurnStarts {
       // The machine had begun with it before others had their say, or before the
       // first row that is here.
       final isOlder =
+          _isBeforeEnd(event.userRowId) ||
           hasBegun ||
           _stretches.hasTurn(id) ||
           isInside && empty == null && sent != null && !wasWaiting;
@@ -63,10 +70,14 @@ final class TurnStarts {
       return next;
     }
     final known = _stretches[place];
+    // The machine goes on with a message that is further up.
+    final isAgain =
+        known.isResumed ||
+        known.head == null && _stretches.messageOf(id) != null;
     if (empty == null) {
       known.head = switch (known.head) {
         final UserMessage head => head.withSend(const Sent()),
-        final other => other ?? head,
+        final other => other ?? (isAgain ? null : head),
       };
       _stretches
         ..touch(known)
@@ -74,7 +85,7 @@ final class TurnStarts {
       return headless(name, turnId: turnId);
     }
     final next = (identical(known, restarted) ? known : empty(place))
-      ..head = head ?? known.head;
+      ..head = isAgain ? null : head ?? known.head;
     if (known.isCutOff) {
       next
         ..isCutOff = false
@@ -83,12 +94,15 @@ final class TurnStarts {
     return next;
   }
 
+  bool _isBeforeEnd(int? row) => row != null && row < (_stretches.lastRow ?? 0);
+
   /// The place of the stretch that begins with [event], and where the chat ends
   /// without blank ones.
   ({int? place, int end}) _find(
     MessageStartEvent event,
     String id,
     TimelineItem? head, {
+    String? turnId,
     Stretch? restarted,
   }) {
     var end = _stretches.length;
@@ -96,6 +110,7 @@ final class TurnStarts {
       final known = _stretches[i];
       if (known.key == id ||
           known.head?.id == id ||
+          turnId != null && known.turnId == turnId && !known.isNote ||
           known.isCutOff && identical(known, restarted) ||
           event.submissionId == null && _saysSame(known, head)) {
         return (place: i, end: end);

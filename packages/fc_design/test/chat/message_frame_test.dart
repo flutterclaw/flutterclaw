@@ -1,4 +1,5 @@
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_design/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -100,5 +101,62 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('New chat from here'), findsOneWidget);
     expect(find.text('Copy'), findsNothing);
+  });
+
+  group('the buttons below a message', () {
+    Widget chat({VoidCallback? onLike}) => FcTranscript(
+      ids: const ['a', 'b'],
+      itemBuilder: (context, id) => id == 'a'
+          ? FcReply(
+              text: 'An answer',
+              agent: 'Molty',
+              showActions: true,
+              actions: [
+                FcAction(
+                  label: 'Copy',
+                  icon: FcIcon.copy,
+                  section: -1,
+                  onSelected: onLike ?? () {},
+                ),
+              ],
+            )
+          : const FcUserBubble(text: 'Thanks', time: '9:41'),
+    );
+
+    for (final language in [DesignLanguage.glass, DesignLanguage.material]) {
+      for (final direction in TextDirection.values) {
+        testWidgets('are reached beyond the text and in the gap, '
+            '${language.name} ${direction.name}', (tester) async {
+          var taps = 0;
+          await tester.pumpChat(
+            chat(onLike: () => taps++),
+            look: FcLook(language, direction: direction),
+          );
+          final target = language == DesignLanguage.material ? 48.0 : 44.0;
+          final icon = tester.getCenter(
+            find.byIcon(
+              FcIcon.copy.data(apple: language == DesignLanguage.glass),
+            ),
+          );
+          final half = target / 2 - 1;
+          for (final away in [
+            Offset(-half, 0),
+            Offset(half, 0),
+            Offset(0, half),
+          ]) {
+            await tester.tapAt(icon + away);
+            await tester.pump(const Duration(milliseconds: 400));
+          }
+          expect(taps, 3);
+        });
+      }
+    }
+
+    testWidgets('take no more air than their line', (tester) async {
+      await tester.pumpChat(chat());
+      final answer = tester.getRect(find.byType(FcReply));
+      final text = tester.getRect(find.text('An answer'));
+      expect(answer.bottom - text.bottom, lessThanOrEqualTo(40));
+    });
   });
 }

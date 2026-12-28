@@ -128,7 +128,7 @@
   "@welcomeNoteService": {"placeholders": {"service": {"type": "String"}}},
   "welcomeNoteServiceAbout": "It is a program that would have to run on this phone. Services with a web address work.",
   "welcomeNoteOff": "{name} is off",
-  "@welcomeNoteOff": {"description": "{name} is a service or an AI provider", "placeholders": {"name": {"type": "String"}}},
+  "@welcomeNoteOff": {"description": "{name} is a service or an AI provider. If your verb or adjective would have to agree with the name, write a colon, such as “Deleted: …”.", "placeholders": {"name": {"type": "String"}}},
   "welcomeNoteOffAddress": "Its address is not encrypted, so others could read what you send.",
   "welcomeNoteOffHeaders": "It needs a sign-in that this version doesn’t have.",
   "welcomeNoteKey": "{name} needs its key again",

@@ -36,15 +36,22 @@ Widget _page(List<Widget> cards) => FcPage(
 );
 
 final _asks = <Ask>[
-  const ApprovalAsk(
+  ApprovalAsk(
     id: 'a1',
     chat: _chat,
     subject: ApprovalSubject.command,
     toolName: 'terminal',
     action: 'rm -rf build && git push origin main',
     path: '~/projects/site',
-    reason: 'It deletes files and changes a remote repository.',
-    choices: [ApprovalChoice.once, ApprovalChoice.always, ApprovalChoice.deny],
+    reason: shownText(
+      'It deletes files and changes a remote repository.',
+      (say) => say('This command rewrites the history of a remote repository.'),
+    ),
+    choices: const [
+      ApprovalChoice.once,
+      ApprovalChoice.always,
+      ApprovalChoice.deny,
+    ],
     alwaysCovers: 'git push *',
   ),
   const ApprovalAsk(
@@ -56,13 +63,16 @@ final _asks = <Ask>[
     recipients: ['Ana · WhatsApp'],
     canBeUndone: false,
   ),
-  const ApprovalAsk(
+  ApprovalAsk(
     id: 'a3',
     chat: _chat,
     subject: ApprovalSubject.phone,
     toolName: 'calendar',
     toolAction: 'events',
-    action: 'Events from March 18 to March 25',
+    action: shownText(
+      'Events from March 18 to March 25',
+      (say) => say('See the events in your calendar'),
+    ),
   ),
   const QuestionAsk(
     id: 'q1',
@@ -134,9 +144,9 @@ void main() {
       );
       expect(tester.takeException(), isNull);
       // The last one is below the screen, where some lists build nothing.
-      expect(find.text('Allow once'), findsAtLeast(2));
+      expect(find.text(shownWords.chatAllowOnce), findsAtLeast(2));
       await tester.shoot('cards/lending ${look.name}');
-      await tester.tap(find.text('More options').first);
+      await tester.tap(find.text(shownWords.chatMoreOptions).first);
       await tester.pumpAndSettle();
       await tester.shoot('cards/lending more ${look.name}');
     });
@@ -264,20 +274,20 @@ void main() {
         ]),
         picture: true,
       );
-      expect(find.text('1 of 3 answered'), findsOneWidget);
+      expect(find.text(shownWords.chatAnswered(1, 3)), findsOneWidget);
       // On another client, while the card is open here.
       shown.value = ask({
         'where': ['On this computer'],
         'name': ['Berlin'],
       });
       await tester.pumpAndSettle();
-      expect(find.text('2 of 3 answered'), findsOneWidget);
+      expect(find.text(shownWords.chatAnswered(2, 3)), findsOneWidget);
       expect(find.text('Berlin'), findsOneWidget);
       await tester.shoot('cards/partly answered ${look.name}');
       await tester.ensureVisible(find.text('Every week'));
       await tester.tap(find.text('Every week'));
       await tester.pumpAndSettle();
-      expect(find.text('3 of 3 answered'), findsOneWidget);
+      expect(find.text(shownWords.chatAnswered(3, 3)), findsOneWidget);
     });
   }
 

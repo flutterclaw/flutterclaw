@@ -1,3 +1,4 @@
+import 'package:fc_core/fc_core.dart';
 import 'package:test/test.dart';
 
 import '../support/api.dart';
@@ -297,6 +298,43 @@ void main() {
         'work: b running',
       ]);
       expect(_toolIds(server), before);
+    });
+  });
+
+  group('a wait', () {
+    WorkPause? pauseOf(Server server) =>
+        server.book.items.whereType<Work>().singleOrNull?.waitsFor;
+
+    Server waiting(JsonMap status) => Server()
+      ..userRow('Do it', id: 'one')
+      ..start(id: 'one', text: 'Do it')
+      ..step(1)
+      ..event('status.update', {'kind': 'lifecycle', 'text': '…', ...status});
+
+    test('has the reason that our gateway names, until it is over', () {
+      final server = waiting({'waits_for': 'network'});
+      expect(pauseOf(server)?.reason, WorkPauseReason.network);
+      server.event('thinking.delta', {'text': ''});
+      expect(pauseOf(server), isNull);
+    });
+
+    test('knows when it is tried again', () {
+      final pause = pauseOf(
+        waiting({'waits_for': 'limit', 'retry_at': 1798380300}),
+      );
+      expect(pause?.reason, WorkPauseReason.limit);
+      expect(pause?.until, DateTime.utc(2026, 12, 27, 14, 5));
+    });
+
+    test('is found in the words of a Hermes server', () {
+      expect(
+        pauseOf(waiting({'text': 'Rate limited, retrying in 30s'}))?.reason,
+        WorkPauseReason.limit,
+      );
+      expect(
+        pauseOf(waiting({'text': 'Empty response, retrying in 6s'}))?.reason,
+        WorkPauseReason.provider,
+      );
     });
   });
 }

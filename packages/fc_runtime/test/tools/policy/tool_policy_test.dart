@@ -215,6 +215,21 @@ void main() {
       expect(await outcome(ToolRisk.control, options), 'ask');
     });
 
+    test('can be about a toolset, named in full', () async {
+      fixture.agent = fixture.agent.withMode(ApprovalMode.off);
+      final options = CallOptions(sessionId: fixture.session());
+      await rule('device', 'deny');
+      expect(await outcome(ToolRisk.read, options), 'refuse');
+      expect(fixture.offered(owner), isNot(contains('do_read')));
+
+      final tool = tools[ToolRisk.read]!.descriptor;
+      RuleEffect? effect(String key) =>
+          ToolRules.parse({key: 'ask'}).effectOn(tool);
+      expect(effect('Device'), RuleEffect.ask);
+      // A pattern is about names of tools.
+      expect(effect('dev*'), isNull);
+    });
+
     test('that make no sense deny', () {
       final tool = tools[ToolRisk.read]!.descriptor;
       expect(ToolRules.parse(['do_read']).effectOn(tool), RuleEffect.deny);

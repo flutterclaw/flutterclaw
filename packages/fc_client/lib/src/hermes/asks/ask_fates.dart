@@ -1,8 +1,10 @@
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_hermes/fc_hermes.dart' as hermes;
 
 import '../../api/asks.dart';
 import '../../api/timeline.dart';
 import '../../asks/given_answers.dart';
+import 'ask_values.dart';
 
 /// What the server said about the end of the requests of all chats, so that no
 /// chat has to be opened to tell it.
@@ -35,27 +37,32 @@ final class AskFates {
     if (_fates.length > _maxKept) _fates.remove(_fates.keys.first);
   }
 
-  /// The server says that the request [askId], which is [gone], is over: in
-  /// general because somebody has answered.
-  void settled(String askId) => _fates[askId]?.state ??= _elsewhere;
-
-  AskState get _elsewhere => AskAnswered(by: '', at: _clock.now());
+  /// The server says that a request that is [gone] is over. Without a reason,
+  /// somebody has answered in general.
+  void settled(hermes.PromptSettledEvent event) {
+    final fate = _fates[event.promptId];
+    if (event.reason case final reason?) {
+      final state = endingOf(
+        reason,
+        at: _clock.now(),
+        choice: event.choice,
+        by: event.answeredBy,
+      );
+      return _explain(fate, state);
+    }
+    fate?.state ??= AskAnswered(by: '', at: _clock.now());
+  }
 
   /// Nobody waits for an answer to the request [askId] any more.
   void cancelled(String askId, String reason) =>
-      _explain(_fates[askId], AskOver(wasWithdrawn: !isTimeout(reason)));
+      _explain(_fates[askId], endingOf(reason, at: _clock.now()));
 
   /// The request [requestId] on the socket was taken back. It was answered
   /// elsewhere when [reason] is `resolved`.
   void requestCancelled(String requestId, String reason) {
     for (final fate in _fates.values) {
       if (fate.requestId != requestId) continue;
-      _explain(
-        fate,
-        reason == 'resolved'
-            ? _elsewhere
-            : AskOver(wasWithdrawn: !isTimeout(reason)),
-      );
+      _explain(fate, endingOf(reason, at: _clock.now()));
     }
   }
 
@@ -79,9 +86,6 @@ final class AskFates {
       ..state = state
       ..isExplained = true;
   }
-
-  static bool isTimeout(String reason) =>
-      const {'timeout', 'timed_out', 'expired', 'deadline'}.contains(reason);
 }
 
 final class _Fate {

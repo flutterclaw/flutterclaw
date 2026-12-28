@@ -2,6 +2,7 @@ import 'package:fc_phone/fc_phone.dart' show PhoneAbility;
 import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/look/abilities.dart';
+import 'package:flutterclaw/app/look/deeds.dart';
 import 'package:flutterclaw/features/agents/parts/tool_rules.dart';
 import 'package:flutterclaw/features/agents/parts/toolsets_of_agent.dart';
 import 'package:flutterclaw/local/this_phone.dart';
@@ -112,19 +113,19 @@ void main() {
 
   group('rules for all agents', () {
     final words = lookupWords(const Locale('en'));
+    final spanish = lookupWords(const Locale('es'));
 
     test('are about something people know', () {
-      expect(words.aboutToolRule('web_search'), 'Searching the web');
+      expect(words.aboutToolRule('web_search'), 'Search the web');
       expect(words.aboutToolRule('calendar'), 'Calendar');
       expect(
         words.aboutToolRule('*notification*'),
         words.ability(PhoneAbility.notifications),
       );
       expect(words.aboutToolRule('mcp-notion'), 'Notion');
-      expect(
-        words.aboutToolRule('mcp_notion_search'),
-        'Using “Notion: search”',
-      );
+      expect(words.aboutToolRule('files'), 'Files');
+      expect(words.aboutToolRule('personal'), 'Calendar and personal data');
+      expect(words.aboutToolRule('mcp_notion_search'), 'Notion: search');
     });
 
     test('from version 1 never show the name of a tool', () {
@@ -141,13 +142,19 @@ void main() {
         '*screen*',
       ]) {
         final said = words.aboutToolRule(about);
-        // "Using some tool" is said of one that nobody knows.
+        expect(said, isNot(contains(RegExp('[_*]'))), reason: about);
+        final tool = DeedOfTool(about.replaceAll('*', ''), const {});
+        if (tool.deed == null) continue;
+        // In English some are called what is left of the name, as "Calendar".
         expect(
-          said == 'Using the browser' ||
-              !said.startsWith('Using “') && !said.contains(RegExp('[_*]')),
-          isTrue,
-          reason: '$about is "$said"',
+          spanish.aboutToolRule(about),
+          isNot(tool.readableTool),
+          reason: '$about has no words',
         );
+        // A rule tells of no time. What happens now has other words.
+        for (final words in [words, spanish]) {
+          expect(words.aboutToolRule(about), isNot(words.doing(tool)));
+        }
       }
     });
 

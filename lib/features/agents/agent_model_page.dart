@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:fc_client/fc_client.dart';
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_llm/fc_llm.dart' show nearestEffort;
 import 'package:flutter/widgets.dart';
 
 import '../../app/navigation/app_navigator.dart';
@@ -159,6 +160,7 @@ class _ModelViewState extends State<_ModelView> with Acting {
     if (menu.options.isEmpty) {
       return FcPage(
         title: words.agentsModel,
+        grouped: true,
         slivers: [
           SliverFillRemaining(
             hasScrollBody: false,
@@ -179,6 +181,11 @@ class _ModelViewState extends State<_ModelView> with Acting {
         .firstOrNull;
     final usual = modelName(context, _machine, null);
     final efforts = effortsOf(used);
+    // Another model may have been chosen for all agents since.
+    final effort = switch (_profile.effort) {
+      final wanted? => nearestEffort(wanted, efforts),
+      null => null,
+    };
     final steps = _steps ?? _profile.maxTurns.toDouble();
     return FcPage(
       title: words.agentsModel,
@@ -238,20 +245,20 @@ class _ModelViewState extends State<_ModelView> with Acting {
                   FcCheckRow.single(
                     title: words.agentsEffortAuto,
                     subtitle: words.agentsEffortAutoMore,
-                    selected: _profile.effort == null,
+                    selected: effort == null,
                     onTap: () => _change(
                       'effort',
                       (agent) => agent.copyWith(effort: null),
                     ),
                   ),
-                  for (final effort in efforts)
+                  for (final level in efforts)
                     FcCheckRow.single(
-                      title: words.effort(effort.name),
-                      subtitle: words.aboutEffort(effort),
-                      selected: _profile.effort == effort,
+                      title: words.effort(level.name),
+                      subtitle: words.aboutEffort(level),
+                      selected: level == effort,
                       onTap: () => _change(
                         'effort',
-                        (agent) => agent.copyWith(effort: effort),
+                        (agent) => agent.copyWith(effort: level),
                       ),
                     ),
                 ],

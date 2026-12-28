@@ -175,6 +175,7 @@
   "agentsRuleAsks": "Fragt jedes Mal",
   "agentsRuleAllows": "Ohne Nachfrage erlaubt",
   "agentsRuleGone": "Regel entfernt",
+  "agentsRulesOther": "Weitere Regeln",
   "agentsToolsHeader": "Werkzeuge",
   "agentsToolsPhone": "Was {name} auf diesem Telefon nutzen darf",
   "agentsToolsServices": "Dienste",

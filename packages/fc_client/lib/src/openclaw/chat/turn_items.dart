@@ -399,11 +399,7 @@ final class _TurnBuilder {
       return const WorkPause(WorkPauseReason.user);
     }
     if (state.retryAt != null || state.phase == 'retrying') {
-      return WorkPause(
-        WorkPauseReason.provider,
-        until: state.retryAt,
-        detail: state.phaseMessage,
-      );
+      return WorkPause(WorkPauseReason.provider, until: state.retryAt);
     }
     return context.isCompacting
         ? const WorkPause(WorkPauseReason.compaction)

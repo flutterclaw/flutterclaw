@@ -89,7 +89,6 @@ prepare() {
   demo enter
   demo clock -e hhmm 0941
   demo battery -e level 100 -e plugged false
-  demo network -e wifi hide -e mobile hide
   demo notifications -e visible false
 }
 

@@ -58,11 +58,19 @@ final class ChatAsks {
       case hermes.SessionRequestEvent(:final requestId):
         final request = _findRequest(requestId);
         return request != null && takeRequest(request);
+      case hermes.PromptSettledEvent(:final promptId, :final reason?) &&
+          final event:
+        final ending = endingOf(
+          reason,
+          at: _clock.now(),
+          choice: event.choice,
+          by: event.answeredBy,
+        );
+        return _end(promptId, ending, _Word.reason);
       case hermes.PromptSettledEvent(:final promptId):
         return _endUnexplained(promptId, wasMissed: frame.isReplayed);
       case hermes.ApprovalCancelledEvent(:final promptIds, :final reason):
-        final over = AskOver(wasWithdrawn: !_isTimeout(reason));
-        return _endAll(promptIds, over);
+        return _endAll(promptIds, endingOf(reason, at: _clock.now()));
       case hermes.RequestCancelEvent(:final requestId, :final reason):
         final id = _requests.entries
             .where((entry) => entry.value.request.id == requestId)
@@ -70,14 +78,8 @@ final class ChatAsks {
             ?.key;
         if (id == null) return false;
         _requests.remove(id);
-        final isAnswered = reason == 'resolved';
-        return _end(
-          id,
-          isAnswered
-              ? _answeredElsewhere
-              : AskOver(wasWithdrawn: !_isTimeout(reason)),
-          _Word.reason,
-        );
+        final ending = endingOf(reason, at: _clock.now());
+        return _end(id, ending, _Word.reason);
       case hermes.MessageCompleteEvent(status: hermes.TurnStatus.interrupted)
           when !frame.isReplayed:
         return _endStopped();
@@ -85,11 +87,6 @@ final class ChatAsks {
         return false;
     }
   }
-
-  AskState get _answeredElsewhere => AskAnswered(by: '', at: _clock.now());
-
-  static bool _isTimeout(String reason) =>
-      const {'timeout', 'timed_out', 'expired', 'deadline'}.contains(reason);
 
   /// The machine only says that a request is over. While that was missed, any
   /// reason is possible.
@@ -100,7 +97,7 @@ final class ChatAsks {
       askId,
       hasExpired(item.ask, _clock.now())
           ? AskOver(wasWithdrawn: wasMissed)
-          : _answeredElsewhere,
+          : AskAnswered(by: '', at: _clock.now()),
       _Word.over,
     );
   }

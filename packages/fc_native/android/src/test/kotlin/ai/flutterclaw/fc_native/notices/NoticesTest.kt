@@ -69,6 +69,19 @@ class NoticesTest : PhoneTest() {
     }
 
     @Test
+    fun `a problem has a channel of its own that makes a sound`() {
+        native.notices.show(spec().copy(topic = NoticeTopic.PROBLEMS))
+        val problems = manager.getNotificationChannel(assertNotNull(shown("n1")).channelId)
+        assertEquals("Problems", problems.name)
+        assertEquals(NotificationManager.IMPORTANCE_DEFAULT, problems.importance)
+        assertTrue(problems.canShowBadge())
+        val status = manager.getNotificationChannel(Channels(application).ensureStatus())
+        assertEquals("What agents do now", status.name)
+        assertEquals(NotificationManager.IMPORTANCE_LOW, status.importance)
+        assertFalse(status.canShowBadge())
+    }
+
+    @Test
     fun `an approval while the app is dead arrives until it is confirmed`() {
         native.notices.show(spec())
         val press = shown("n1")!!.actions[0].actionIntent
@@ -197,5 +210,36 @@ class NoticesTest : PhoneTest() {
         native.notices.show(spec(thread = "t"))
         assertEquals(2, assertNotNull(shown("n1")).actions.size)
         pass(Duration.ofSeconds(1))
+    }
+
+    @Test
+    fun `a group ends also with a button, and with a member that Android took away`() {
+        native.notices.show(spec("a", thread = "t"))
+        native.notices.show(spec("b", thread = "t"))
+        shown("a")!!.actions[0].actionIntent.send()
+        shown("b")!!.actions[0].actionIntent.send()
+        settle()
+        assertEquals(emptyList(), manager.activeNotifications.map { it.tag })
+
+        native.notices.show(spec("a", thread = "t"))
+        native.notices.show(spec("b", thread = "t"))
+        // Their time is over.
+        manager.cancel("notice:a", Notices.ID)
+        manager.cancel("notice:b", Notices.ID)
+        native.notices.dismiss("b")
+        assertEquals(emptyList(), manager.activeNotifications.map { it.tag })
+    }
+
+    @Test
+    fun `a question finds a place among many old notices`() {
+        native.notices.show(spec("first"))
+        for (number in 1..60) native.notices.show(spec("news$number", buttons = emptyList()))
+        native.notices.show(spec("last"))
+        assertNotNull(shown("first"))
+        assertNotNull(shown("last"))
+        assertNotNull(shown("news60"))
+        assertNull(shown("news1"))
+        // Android would silently drop the fifty-first.
+        assertTrue(manager.activeNotifications.size < 50)
     }
 }

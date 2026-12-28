@@ -74,6 +74,6 @@
     "description": "Third of the three choices Off, Ask, On: agents may use it without asking"
   },
   "@abilityAsk": {
-    "description": "Second of the three choices Off, Ask, On: the agent asks the user every time. A verb whose subject is the agent"
+    "description": "Second of the three choices Off, Ask, On for one thing an agent can use: the agent asks the user for permission every time. A verb whose subject is the agent. Not bootAsk, where the user asks an agent something"
   }
 }

@@ -6,6 +6,7 @@ import 'package:flutterclaw/app/services/linux_home.dart';
 import 'package:flutterclaw/app/services/nearby_machines.dart';
 import 'package:flutterclaw/app/services/notices.dart';
 import 'package:flutterclaw/app/services/outside.dart';
+import 'package:flutterclaw/app/services/recordings.dart';
 import 'package:flutterclaw/app/services/speech.dart';
 
 final class FakeNotices implements Notices {
@@ -183,6 +184,53 @@ final class FakeListening implements Listening {
   @override
   Future<void> cancel() async {
     if (!_done.isCompleted) _done.complete('');
+  }
+}
+
+final class FakeRecordings implements Recordings {
+  @override
+  final LiveValue<Playing?> now = LiveValue(null);
+
+  /// What the screens asked for, in words.
+  final List<String> calls = [];
+  final Map<String, Duration> places = {};
+  final Map<String, Duration> lengths = {};
+  Exception? nextTrouble;
+
+  @override
+  Future<void> play(ChatFile file) async {
+    calls.add('play ${file.id}');
+    if (nextTrouble case final trouble?) {
+      nextTrouble = null;
+      throw trouble;
+    }
+    now.value = Playing(file.id, PlayState.playing);
+  }
+
+  @override
+  Future<void> pause() async {
+    calls.add('pause');
+    if (now.value case final playing?) {
+      now.value = Playing(playing.fileId, PlayState.paused);
+    }
+  }
+
+  @override
+  Future<void> seek(ChatFile file, Duration place) async {
+    calls.add('seek ${file.id} ${place.inSeconds}');
+    places[file.id] = place;
+  }
+
+  @override
+  Duration placeOf(ChatFile file) => places[file.id] ?? Duration.zero;
+
+  @override
+  Duration? lengthOf(ChatFile file) => lengths[file.id] ?? file.duration;
+
+  @override
+  Future<void> stop() async {
+    calls.add('stop');
+    now.value = null;
   }
 }
 

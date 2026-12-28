@@ -97,7 +97,7 @@
   "bootShareIncompleteText": "Some files couldn’t be read. Go back to the other app and share them again.",
   "bootAsk": "Ask",
   "@bootAsk": {
-    "description": "Button on the home screen: the user asks an agent something. Not the permission of an agent"
+    "description": "Button on the home screen of the phone: the user asks an agent something, a verb. Not abilityAsk, where an agent asks the user for permission"
   },
   "bootTalk": "Talk",
   "@bootTalk": {

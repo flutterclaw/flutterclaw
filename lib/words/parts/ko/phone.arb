@@ -67,6 +67,7 @@
   "phoneHelpers": "도와주는 기기",
   "phoneHelpersWhy": "이 휴대폰의 에이전트가 이 기기들이 제공하는 기능을 사용할 수 있어요.",
   "phoneHelperCan": "{count, plural, =0{지금은 제공하는 기능 없음} other{기능 {count}개 제공}}",
+  "phoneHelperConnected": "연결됨",
   "phoneHelperAway": "연결 안 됨",
   "phoneHelperOffers": "제공 기능",
   "phoneHelperAllowed": "허용한 경우에만",

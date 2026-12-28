@@ -82,6 +82,17 @@ final class PluginSoundSession implements SoundSession {
 
 AudioSessionConfiguration configurationFor(SoundUse use) => switch (use) {
   SoundUse.music => const AudioSessionConfiguration.music(),
+  SoundUse.recording => const AudioSessionConfiguration(
+    avAudioSessionCategory: AVAudioSessionCategory.playback,
+    avAudioSessionMode: AVAudioSessionMode.spokenAudio,
+    androidAudioAttributes: AndroidAudioAttributes(
+      contentType: AndroidAudioContentType.speech,
+      usage: AndroidAudioUsage.media,
+    ),
+    // The music of another app goes on afterward.
+    androidAudioFocusGainType: AndroidAudioFocusGainType.gainTransient,
+    androidWillPauseWhenDucked: true,
+  ),
   SoundUse.voice => AudioSessionConfiguration(
     avAudioSessionCategory: AVAudioSessionCategory.playback,
     avAudioSessionCategoryOptions:

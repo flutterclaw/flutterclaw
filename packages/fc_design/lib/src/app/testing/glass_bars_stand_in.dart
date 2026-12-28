@@ -603,6 +603,8 @@ class _Column extends StatelessWidget {
       if (groups.isEmpty ||
           item.prominent ||
           groups.last.last.prominent ||
+          // Words and symbols never share a piece of glass.
+          (groups.last.last.symbol == null) != (item.symbol == null) ||
           groups.last.last.group != item.group) {
         groups.add([item]);
       } else {

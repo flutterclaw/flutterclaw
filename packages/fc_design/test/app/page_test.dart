@@ -171,6 +171,36 @@ void main() {
     });
   }
 
+  testWidgets('an arrow downward means a menu, never a page', (tester) async {
+    for (final language in [
+      DesignLanguage.cupertino,
+      DesignLanguage.material,
+    ]) {
+      Future<void> show({required bool hasMenu}) => tester.pumpFcApp(
+        home: FcPage(
+          title: 'Trip',
+          onTitleTap: hasMenu ? null : () {},
+          titleMenu: [
+            if (hasMenu) FcAction(label: 'Another agent', onSelected: () {}),
+          ],
+          child: const SizedBox.expand(),
+        ),
+        look: FcLook(language),
+      );
+      Iterable<FcIcon> icons() => tester
+          .widgetList<FcIconView>(find.byType(FcIconView))
+          .map((view) => view.icon);
+      await show(hasMenu: true);
+      expect(icons(), contains(FcIcon.down));
+      await show(hasMenu: false);
+      expect(icons(), isNot(contains(FcIcon.down)));
+      expect(
+        icons().contains(FcIcon.next),
+        language == DesignLanguage.cupertino,
+      );
+    }
+  });
+
   testWidgets('the button of Android folds when the list moves', (
     tester,
   ) async {

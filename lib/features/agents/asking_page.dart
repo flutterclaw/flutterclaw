@@ -2,6 +2,7 @@ import 'package:fc_client/fc_client.dart' show Routine;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../app/look/tool_names.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
@@ -11,7 +12,6 @@ import 'parts/changes.dart';
 import 'parts/known_agent.dart';
 import 'parts/rule_row.dart';
 import 'parts/rules_for_all.dart';
-import 'parts/tool_rules.dart';
 
 /// When an agent asks first, and what it may always do.
 class AskingPage extends StatelessWidget {
@@ -165,8 +165,10 @@ class _Rule extends StatelessWidget {
     final words = context.words;
     final when = When.of(context);
     return RuleRow(
-      title: rule.routineId != null || rule.label == rule.toolName
-          ? words.aboutToolRule(rule.toolName)
+      title: rule.routineId != null
+          ? words.nameOfToolInRoutine(rule.toolName)
+          : rule.label == rule.toolName
+          ? words.nameOfTool(rule.toolName)
           // Made from what the agent asked for, so it may contain anything.
           : _asTitle(words.revealed(rule.label)),
       subtitle: switch (rule) {

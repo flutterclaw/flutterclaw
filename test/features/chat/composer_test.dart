@@ -237,7 +237,8 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byType(FcComposer),
-          matching: find.textContaining('Claude'),
+          // Where there is little room the name begins without its maker.
+          matching: find.textContaining('Sonnet'),
         ),
       );
       await tester.pumpAndSettle();

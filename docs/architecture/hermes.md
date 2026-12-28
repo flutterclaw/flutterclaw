@@ -61,7 +61,7 @@ otherwise.
   voice note are written down before the answer begins, so the phone also sends
   `message.updated` with the `message_id`. That event is ours. Clients that do not know
   it ignore it, and the app reads the end of the chat again.
-- **The face of an agent.** Hermes knows no emoji for a profile. The rows of our profiles have `emoji`, which is ours.
+- **The face of an agent.** Hermes knows no emoji for a profile. Ours is a note in the open part of the row, `ui_meta.emoji`.
 - **After a restart** no client can get the events it missed. A client that names a chat in
   `client.hello` whose events are gone is told `snapshot_required`, and gets `session.reclaimed`
   with the reason `lru_evict` as well. Desktop opens its chat again only after the second
@@ -88,6 +88,10 @@ otherwise.
   `inbox.list`: the preview of a session is only what the agent was told. In the rows of
   sessions `last_turn_failed_at` is ours. A Hermes server does not list which chats
   failed; the app knows it of those it followed at that moment.
+- **Waiting.** `waits_for` (`provider`, `limit`, `network`, `phone`) and `retry_at` in a
+  `status.update` are ours: the app says in its own words what a turn waits for. An empty
+  `thinking.delta` ends the wait. A Hermes server has only a sentence, where the app looks
+  for "retrying in … s" and for a limit.
 - **Deleting** cannot be taken back in either protocol. The app hides a routine first and
   deletes it when the notice with "Undo" is gone.
 
@@ -96,7 +100,80 @@ otherwise.
 `packages/fc_gateway/test/hermes` replays recorded sessions of a real Hermes
 server against ours and compares the messages. `packages/fc_daemon/conformance`
 starts the headless daemon and drives it with the real Hermes Desktop, web app,
-TUI and CLI. The tables below are kept up to date with the results.
+TUI and CLI, and lets our client use a real Hermes. The tables below are kept up to date with the results.
 
 <!-- conformance:begin -->
+28 December 2026, against the headless daemon on Linux with a scripted model. Clients: Hermes Agent 1.0.6 (2026.9.24, commit
+`03c5a0cd`): Desktop (Electron 44), web app, `hermes --tui`, `hermes chat`, `hermes peer` and the TypeScript client
+of `apps/shared`; `@modelcontextprotocol/client` 2.3.1 and `mcp` 2.3.0. ✓ ran and passed, – was not run, "no" is not possible.
+
+| Feature | Desktop | Web app | TUI | `hermes chat` | TypeScript |
+|---|---|---|---|---|---|
+| Sign in with the page and the number | ✓ | ✓ | no | no | ✓ |
+| Sign in with an access key | ✓ | – | ✓ | ✓ | ✓ |
+| New chat, list, streaming | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Thinking | ✓ | – | ✓ | – | ✓ |
+| Tool | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Approval: allow, deny | ✓ | allow | ✓ | allow | ✓ |
+| Approval: always | ✓ | – | – | – | ✓ |
+| Question with choices | ✓ | – | ✓ | ✓ | ✓ |
+| Stop | ✓ | ✓ | ✓ | – | ✓ |
+| Steer, queue | ✓ | – | ✓ | – | ✓ |
+| Edit a message, branch | ✓ | – | – | – | – |
+| Second client on the same chat | ✓ | – | – | – | ✓ |
+| Network gone for 5 s and for 10 min | ✓ | – | ✓ | – | ✓ |
+| Restart of the phone during a turn | ✓ | – | ✓ | – | ✓ |
+| Go on with an earlier chat | ✓ | – | ✓ | no | ✓ |
+| Pictures and files to the agent | ✓ | – | – | pictures | ✓ |
+| Pictures and files from the agent | ✓ | – | – | – | ✓ |
+| Slash commands | ✓ | – | ✓ | ✓ | ✓ |
+| Choose a model | ✓ | – | ✓ | – | ✓ |
+| Agents: create, use, delete | ✓ | – | – | – | ✓ |
+| Agents: choose the active one | – | – | – | – | ✓ |
+| Agents: rename | no | no | no | no | no |
+| Routines | ✓ | page | – | – | ✓ |
+| Skills, usage | ✓ | page | – | – | ✓ |
+
+| Other ways in | Result |
+|---|---|
+| `hermes peer`: add, ask, one chat for a conversation, run in the background, stop, wrong key | ✓ |
+| An agent of the phone writes to an agent of a Hermes | not offered |
+| MCP at `/mcp`: connect, list, call, refusals, with both client libraries and `hermes mcp add`, `hermes mcp test` | ✓ |
+| Every command in [connect.md](../connect.md) and [automation.md](../automation.md) | ✓ |
+
+| The phone as a client of a real Hermes 1.0.6 | Result |
+|---|---|
+| Sign in with a password in the browser, renewal, sign out, access key, wrong key | ✓ |
+| Chats, streaming, tools, approvals, questions, stop, steer, queue, edit, branch, files | ✓ |
+| Lists, search, export, agents, models, skills, routines | ✓ |
+| Connection lost or silent, message sent twice, restart and crash of the server | ✓ |
+| Device access: location, calendar, reminders, contacts, and taking it back | ✓ |
+| Device bridge: files, commands, background, asking first, stopping, and taking it back | ✓ |
+
+What does not work, or not in the same way:
+
+- **Renaming an agent** from a client is refused with "The id of an agent cannot be changed. Rename it in FlutterClaw.",
+  because Hermes renames the id.
+- **`hermes chat -q`** waits up to five minutes for the owner of the phone when a tool needs approval. Hermes itself blocks the
+  tool at once. `hermes chat --resume` and `/title` look only at the computer, and `hermes -z` accepts no
+  remote server; that is the same with every server.
+- **Desktop after a longer cut** shows that the phone is unreachable and catches up by itself. After a restart the phone
+  writes the interrupted answer again from the start, at most twice.
+- **Desktop's own behavior with remote machines**, the same with a real Hermes: the chat of an agent is not in the list ("No
+  chats yet"), a branch of a chat with tools loads until it is opened again, and a message edited in a branch is there twice.
+- **The preview of a chat** is its latest text. Hermes takes the first message.
+- **Not on a phone**, and refused as Hermes refuses it: plugins, projects, worktrees and Git, the browser profile of a
+  computer, live voice, managed apps, groups of agents, Kanban, payments. Desktop shows these pages empty or hides them. The gauge
+  of the context stays dark, because we have no breakdown.
+- **The web app** is served by the Hermes of a computer and reaches the phone through it. It shares its screens with
+  Desktop, so only the basics were run.
+
+Compared with a real server in the same conversations, no error code differs. Hermes also sends `tool_availability`, `api_mode`,
+`credential_hint` and an empty `pending_connection` with a session, `boundary` with an approval, and the looks of its terminal and its themes in
+`gateway.ready`; the clients do without them. It announces `platforms.changed`, `projects.changed`, `groups.changed`,
+`agent.print` and `notification.show`, for things a phone does not have. We send `agent.terminal.output` while a command runs, and
+`status.update` more often.
+
+Not tried: real phones with the app in the background or a locked screen, mobile networks, the official mobile app, models that
+see pictures, and messengers as the target of a routine that a client made.
 <!-- conformance:end -->

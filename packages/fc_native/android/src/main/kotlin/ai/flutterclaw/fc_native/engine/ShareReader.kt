@@ -7,6 +7,7 @@ import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.BadParcelableException
 import android.provider.OpenableColumns
 import android.util.Log
 import android.webkit.MimeTypeMap
@@ -16,18 +17,29 @@ import java.io.IOException
 import java.util.UUID
 
 /**
- * Copies what another app shares, or has put on the clipboard, to a directory of ours, because the right to read it ends with the
- * activity. Does blocking work.
+ * Copies what another app shares, or has put on the clipboard, to a directory of ours, because
+ * the right to read it ends with the activity. Does blocking work.
+ *
+ * The other app can send anything, and its provider can throw anything.
  */
 internal class ShareReader(
     private val context: Context,
     private val directory: File = File(context.cacheDir, "shares"),
+    /** All files of one share together. */
+    private val mostBytes: Long = 500L * 1024 * 1024,
 ) {
     fun isShare(intent: Intent) =
         intent.action == Intent.ACTION_SEND || intent.action == Intent.ACTION_SEND_MULTIPLE
 
     /** Null when there is nothing in it. */
-    fun read(intent: Intent, agentId: String?): NativeLaunch? {
+    fun read(intent: Intent, agentId: String?): NativeLaunch? = try {
+        launch(intent, agentId)
+    } catch (error: BadParcelableException) {
+        Log.w(TAG, "Another app shared what cannot be read", error)
+        null
+    }
+
+    private fun launch(intent: Intent, agentId: String?): NativeLaunch? {
         val files = copyAll(streams(intent), intent.type)
         val text = listOfNotNull(
             intent.getStringExtra(Intent.EXTRA_SUBJECT)?.takeIf { it.isNotBlank() },
@@ -39,9 +51,13 @@ internal class ShareReader(
         return NativeLaunch(NativeLaunchKind.SHARE, uri, text.ifEmpty { null }, files, agentId, null)
     }
 
-    /** Leaves out what cannot be read. */
-    fun copyAll(uris: List<Uri>, declaredType: String?): List<NativeFile> =
-        uris.take(MOST_FILES).mapNotNull { copy(it, declaredType) }
+    /** Leaves out what cannot be read, and what is too much. */
+    fun copyAll(uris: List<Uri>, declaredType: String?): List<NativeFile> {
+        var left = mostBytes
+        return uris.take(MOST_FILES).mapNotNull { uri ->
+            copy(uri, declaredType, minOf(left, MOST_BYTES))?.also { left -= it.size }
+        }
+    }
 
     private fun streams(intent: Intent): List<Uri> = when (intent.action) {
         Intent.ACTION_SEND_MULTIPLE ->
@@ -49,7 +65,7 @@ internal class ShareReader(
         else -> listOfNotNull(IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java))
     }
 
-    private fun copy(uri: Uri, declaredType: String?): NativeFile? {
+    private fun copy(uri: Uri, declaredType: String?, most: Long): NativeFile? {
         // With a path, or with a provider of ours, another app could make us hand over a file
         // that only we can read.
         val isForeign = uri.scheme == ContentResolver.SCHEME_CONTENT &&
@@ -70,7 +86,7 @@ internal class ShareReader(
                         val count = input.read(buffer)
                         if (count < 0) break
                         total += count
-                        if (total > MOST_BYTES) throw IOException("The file is too large")
+                        if (total > most) throw IOException("The file is too large")
                         output.write(buffer, 0, count)
                     }
                     total
@@ -79,7 +95,8 @@ internal class ShareReader(
             NativeFile(target.path, name, type, size)
         } catch (error: IOException) {
             giveUp(folder, error)
-        } catch (error: SecurityException) {
+        } catch (error: RuntimeException) {
+            // Not allowed, or whatever the provider of the other app came up with.
             giveUp(folder, error)
         }
     }
@@ -111,6 +128,8 @@ internal class ShareReader(
     private companion object {
         const val TAG = "ShareReader"
         const val MOST_FILES = 20
+
+        /** One file. */
         const val MOST_BYTES = 200L * 1024 * 1024
         const val MOST_TEXT = 200_000
         const val MOST_NAME = 100

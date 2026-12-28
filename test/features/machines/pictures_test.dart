@@ -79,7 +79,7 @@ void main() {
       app.fleet.checkups = [brokenCheckup];
     },
     then: (tester, app) async {
-      await tester.tap(find.text('Fix connection'));
+      await tester.tap(find.text(shownWords.linkFix));
       await tester.pumpAndSettle();
     },
   );
@@ -134,12 +134,12 @@ void main() {
         const Offset(0, -500),
       );
       await tester.pumpAndSettle();
-      await reveal(tester, find.text('Accept on the machine'));
+      await reveal(tester, find.text(shownWords.machinesByApproval));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Accept on the machine'));
+      await tester.tap(find.text(shownWords.machinesByApproval));
       await tester.pumpAndSettle();
-      await reveal(tester, find.text('Ask for access'));
-      await tester.tap(find.text('Ask for access'));
+      await reveal(tester, find.text(shownWords.machinesAskForAccess));
+      await tester.tap(find.text(shownWords.machinesAskForAccess));
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pump(const Duration(milliseconds: 400));
     },
@@ -154,7 +154,7 @@ void main() {
         ..signInSteps = [SignInDone(newMachine())];
     },
     then: (tester, app) async {
-      await tester.tap(find.text('Open sign-in'));
+      await tester.tap(find.text(shownWords.machinesOpenBrowser));
       await tester.pump(const Duration(milliseconds: 100));
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle();
@@ -165,7 +165,7 @@ void main() {
     _small,
     add,
     then: (tester, app) async {
-      await tester.tap(find.text('Scan a code'));
+      await tester.tap(find.text(shownWords.machinesScan));
       await tester.pumpAndSettle();
     },
   );
@@ -174,9 +174,9 @@ void main() {
     _small,
     add,
     then: (tester, app) async {
-      await reveal(tester, find.text('How do I find this?'));
+      await reveal(tester, find.text(shownWords.machinesFind));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('How do I find this?'));
+      await tester.tap(find.text(shownWords.machinesFind));
       await tester.pumpAndSettle();
     },
   );

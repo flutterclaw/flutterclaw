@@ -158,6 +158,7 @@ final class MessageRecord {
     this.finish,
     this.submissionId,
     this.externalId,
+    this.turnId,
     this.usage,
   });
 
@@ -201,6 +202,9 @@ final class MessageRecord {
 
   /// The message id on its channel.
   final String? externalId;
+
+  /// The turn that stored it. A turn that goes on after a restart keeps its id.
+  final String? turnId;
   final LlmUsage? usage;
 }
 

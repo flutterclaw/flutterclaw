@@ -42,7 +42,9 @@ class MaterialFcMenu extends StatelessWidget {
             children: [
               for (final (i, group) in groups.indexed)
                 Material(
-                  color: context.colors.raised,
+                  // A shadow does not show on a dark page, and a menu often opens
+                  // over the composer.
+                  color: context.colors.lifted.raised,
                   elevation: 3,
                   shadowColor: context.colors.shadow,
                   borderRadius: BorderRadius.vertical(

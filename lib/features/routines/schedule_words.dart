@@ -30,14 +30,31 @@ extension ScheduleWords on Words {
     if (interval.inSeconds % 60 != 0) return duration(interval);
     final minutes = interval.inMinutes;
     if (minutes % (7 * 24 * 60) == 0) {
-      return routinesEveryWeeks(minutes ~/ (7 * 24 * 60));
+      final weeks = minutes ~/ (7 * 24 * 60);
+      return weeks == 1 ? routinesEveryWeek : routinesEveryWeeks(weeks);
     }
     if (minutes % (24 * 60) == 0) {
-      return routinesEveryDays(minutes ~/ (24 * 60));
+      final days = minutes ~/ (24 * 60);
+      return days == 1 ? routinesEveryDay : routinesEveryDays(days);
     }
     return minutes % 60 == 0
-        ? routinesEveryHours(minutes ~/ 60)
-        : routinesEveryMinutes(minutes);
+        ? _everyHours(minutes ~/ 60)
+        : _everyMinutes(minutes);
+  }
+
+  // One has texts of its own, because the plural form for one is also that of
+  // 21 in some languages.
+  String _everyMinutes(int count) =>
+      count == 1 ? routinesEveryMinute : routinesEveryMinutes(count);
+
+  String _everyHours(int count, [int minute = 0]) {
+    if (minute == 0) {
+      return count == 1 ? routinesEveryHour : routinesEveryHours(count);
+    }
+    final past = '$minute'.padLeft(2, '0');
+    return count == 1
+        ? routinesEveryHourAt(past)
+        : routinesEveryHoursAt(count, past);
   }
 
   /// A cron expression in a sentence, or that it is one of its own kind.
@@ -51,18 +68,11 @@ extension ScheduleWords on Words {
         phrase.days,
       ),
       EveryMinutes(:final every, :final window, :final last) => _restricted(
-        _between(routinesEveryMinutes(every), window, (0, last), when),
+        _between(_everyMinutes(every), window, (0, last), when),
         phrase.days,
       ),
       EveryHours(:final every, :final minute, :final window) => _restricted(
-        _between(
-          minute == 0
-              ? routinesEveryHours(every)
-              : routinesEveryHoursAt(every, '$minute'.padLeft(2, '0')),
-          window,
-          (minute, minute),
-          when,
-        ),
+        _between(_everyHours(every, minute), window, (minute, minute), when),
         phrase.days,
       ),
     };
@@ -87,11 +97,11 @@ extension ScheduleWords on Words {
       times,
     ),
     Weekdays(:final days) => routinesOnDays(weekdayList(days), times),
-    MonthDays(days: [final day]) => routinesMonthly('$day', times),
-    MonthDays(:final days) => routinesMonthlyDays(
-      list([for (final day in days) '$day']),
+    MonthDays(days: [final day]) => routinesMonthly(
+      routinesMonthDay(day),
       times,
     ),
+    MonthDays(:final days) => routinesMonthlyDays(_monthDays(days), times),
     YearDay(:final month, :final day) => routinesYearly(
       dayOfYear(month, day),
       times,
@@ -106,7 +116,7 @@ extension ScheduleWords on Words {
       Weekdays(:final days) => routinesOnNamedDays(weekdayList(days)),
       MonthDays(:final days) => routinesOnMonthDays(
         days.length,
-        list([for (final day in days) '$day']),
+        _monthDays(days),
       ),
       YearDay(:final month, :final day) => routinesOnDate(
         dayOfYear(month, day),
@@ -114,6 +124,10 @@ extension ScheduleWords on Words {
     };
     return limit == null ? what : routinesAlso(what, limit);
   }
+
+  /// "1 and 15", each written as the language writes the days of a month.
+  String _monthDays(Iterable<int> days) =>
+      list([for (final day in days) routinesMonthDay(day)]);
 
   /// [minutes] are those of the first and of the last run.
   String _between(

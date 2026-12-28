@@ -18,9 +18,9 @@
     "description": "How much the agents have used the models, and what it cost"
   },
   "settingsMachines": "Machines",
-  "settingsMachinesCount": "{count, plural, =1{This phone} other{{count} machines}}",
+  "settingsMachinesCount": "{count, plural, one{{count} machine} other{{count} machines}}",
   "@settingsMachinesCount": {
-    "description": "Value of the row Machines. “=1” is a text of its own: there is no other machine than this phone. Languages in which “one” is also 21, 31 and so on add “one”",
+    "description": "Value of the row Machines, this phone included. count is 2 or more: when there is only this phone, appThisPhone stands there",
     "placeholders": {
       "count": {
         "type": "int"
@@ -28,18 +28,6 @@
     }
   },
   "settingsThisPhone": "This phone",
-  "settingsPhoneReady": "Ready",
-  "@settingsPhoneReady": {
-    "description": "State of the agents on this phone"
-  },
-  "settingsPhoneStarting": "Starting",
-  "@settingsPhoneStarting": {
-    "description": "State of the agents on this phone"
-  },
-  "settingsPhoneBroken": "Not working",
-  "@settingsPhoneBroken": {
-    "description": "State of the agents on this phone"
-  },
   "settingsLending": "What agents can use",
   "settingsLendingCount": "{count, plural, one{1 other machine} other{{count} other machines}}",
   "@settingsLendingCount": {
@@ -80,7 +68,7 @@
   },
   "settingsSystemDefault": "Automatic",
   "@settingsSystemDefault": {
-    "description": "Follows what the phone does: voice, light or dark"
+    "description": "Choice: the app does what the phone does, for the voice, light or dark, and the language. An adjective or adverb. Not the same word as Routines"
   },
   "settingsChanged": "{count, plural, one{1 changed} other{{count} changed}}",
   "@settingsChanged": {
@@ -171,6 +159,11 @@
     "description": "Kind of notification"
   },
   "settingsNotifyProblemsText": "A sign-in ended or a routine failed",
+  "settingsNotifyStatus": "What agents do now",
+  "@settingsNotifyStatus": {
+    "description": "Kind of notification, only in the settings of Android: the permanent notice that the agents can be reached, and the progress of their work"
+  },
+  "settingsNotifyStatusText": "The progress of their work, and that they can be reached",
   "settingsNotifyContent": "What they show",
   "@settingsNotifyContent": {
     "description": "Header above the switch “Show what agents say”"
@@ -347,6 +340,7 @@
   },
   "settingsStorageRestored": "{name} is restored",
   "@settingsStorageRestored": {
+    "description": "name is an agent, a skill or a file. If your verb or adjective would have to agree with the name, write a colon, such as “Deleted: …”.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -405,7 +399,7 @@
   },
   "settingsStorageOldKeep": "Nothing uses it any more. Keep it until {day}, in case something is missing here.",
   "@settingsStorageOldKeep": {
-    "description": "Below settingsStorageOld in the first weeks. day is in the middle of a sentence, such as “Friday” or “12 Mar”",
+    "description": "Below settingsStorageOld in the first weeks. day is as it stands alone, such as “Friday” or “12 Mar”, with a small first letter where your language writes days small. If “until” needs another form, write “… In case something is missing here, keep it. Last day: …”",
     "placeholders": {
       "day": {
         "type": "String"

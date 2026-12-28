@@ -165,4 +165,4 @@ bool areIdentical(List<Object> a, List<Object> b) {
 }
 
 bool _isSamePause(WorkPause? a, WorkPause? b) =>
-    a?.reason == b?.reason && a?.until == b?.until && a?.detail == b?.detail;
+    a?.reason == b?.reason && a?.until == b?.until;

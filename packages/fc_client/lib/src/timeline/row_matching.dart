@@ -79,19 +79,9 @@ final class RowMatching {
   /// Nobody typed what [running] does, and nothing names it. As the machine is
   /// still at it, it is what the rows end with.
   void linkLast(Stretch? running, List<HermesMessage> rows) {
-    if (running == null || running.rows.isNotEmpty) return;
-    if (running.turnId case final turn?) {
-      final own = rows.reversed
-          .takeWhile((row) => row.turnId == turn)
-          .where((row) => row.part != RowRole.steering)
-          .lastOrNull;
-      if (own == null || _keyOf(own) == running.key) return;
-      if (_keys.stretchOf(own.rowId) == null) {
-        _keys.setStretch(own.rowId!, running.key);
-      }
+    if (running == null || running.head != null || running.rows.isNotEmpty) {
       return;
     }
-    if (running.head != null) return;
     if (finds(running, rows)) return;
     final start = rows.lastWhereOrNull(
       (row) => row.part != RowRole.steering && _keyOf(row) != null,
@@ -119,12 +109,43 @@ final class RowMatching {
     var end = before?.lastRow;
     final groups = _reader.groupsOf(rows, isStart: false);
     for (final stretch in shown) {
+      if (stretch.rows.isEmpty && !stretch.isNote) {
+        _linkByTurn(stretch, groups, behind: end);
+      }
       final last = _link(stretch, groups);
       if (last == null && stretch.head == null && stretch.rows.isEmpty) {
         _linkByPlace(previous, stretch, rows, end: end);
       }
       previous = stretch;
       end = last ?? stretch.lastRow;
+    }
+  }
+
+  /// Leads the first of [groups] that has the turn of [stretch] to that, from
+  /// the row [behind] on. When that is not known, it is the last one: the machine
+  /// can have worked on the turn before others had their say.
+  void _linkByTurn(
+    Stretch stretch,
+    List<RowGroup> groups, {
+    required int? behind,
+  }) {
+    final turn = stretch.turnId;
+    if (turn == null ||
+        groups.any((group) => _keyOf(group.rows.first) == stretch.key)) {
+      return;
+    }
+    final starts = [
+      for (final (index, (:rows, isCutOff: _)) in groups.indexed)
+        if (rows.first case final first
+            when first.turnId == turn &&
+                first.part != RowRole.steering &&
+                (first.rowId ?? 0) > (behind ?? 0) &&
+                (index == 0 || groups[index - 1].rows.last.turnId != turn))
+          first,
+    ];
+    final own = behind == null ? starts.lastOrNull : starts.firstOrNull;
+    if (own != null && _keys.stretchOf(own.rowId) == null) {
+      _keys.setStretch(own.rowId!, stretch.key);
     }
   }
 

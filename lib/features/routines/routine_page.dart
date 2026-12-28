@@ -5,6 +5,7 @@ import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../app/agent_look.dart';
+import '../../app/look/tool_names.dart';
 import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/parts/link_strip.dart';
@@ -211,6 +212,7 @@ class _RoutinePageState extends ConsumerState<RoutinePage>
 
   Widget _gone(BuildContext context) => FcPage(
     title: '',
+    grouped: true,
     child: Center(
       child: SingleChildScrollView(
         child: FcEmpty(
@@ -335,7 +337,9 @@ class _Details extends ConsumerWidget {
             title: words.routinesMay,
             subtitle: may.isEmpty
                 ? words.routinesMayNone
-                : words.list([for (final tool in may) words.mayTitle(tool)]),
+                : words.list([
+                    for (final tool in may) words.nameOfToolInRoutine(tool),
+                  ]),
             onTap: onEdit,
           ),
       ],

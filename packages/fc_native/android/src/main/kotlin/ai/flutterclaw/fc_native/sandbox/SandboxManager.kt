@@ -93,6 +93,8 @@ internal class SandboxManager(
             synchronized(lock) { isDamaged = false }
         } catch (_: CancelledException) {
             throw NativeError("cancelled", "The installation was cancelled")
+        } catch (error: NoSpaceException) {
+            throw NativeError("noSpace", error.message)
         } catch (error: IOException) {
             throw NativeError("failed", error.message)
         } finally {
@@ -134,6 +136,7 @@ internal class SandboxManager(
 
     /** Never throws for what the command does; a command that cannot start is a result too. */
     suspend fun run(command: SandboxCommand): SandboxResult {
+        refuseNul(command)
         val started = System.nanoTime()
         val entry = Command(slots.Ticket(), command.mounts.mapTo(HashSet()) { place(it.hostPath) })
         synchronized(lock) {
@@ -158,15 +161,22 @@ internal class SandboxManager(
         }
     }
 
+    /** The system would silently cut the text there, and half a command can do anything. */
+    private fun refuseNul(command: SandboxCommand) {
+        val texts = listOf(command.command, command.workingDirectory.orEmpty()) +
+            command.environment.flatMap { listOf(it.key, it.value) }
+        if (texts.any { '\u0000' in it }) throw NativeError("failed", "A command cannot contain a NUL character")
+    }
+
     private suspend fun execute(command: SandboxCommand, entry: Command, timeout: Long): SandboxResult {
         val done = CompletableDeferred<GuestExit>()
         withContext(Dispatchers.IO) {
             val batcher = if (!command.streamsOutput) null else {
                 OutputBatcher(timer) { emit(SandboxOutput(command.id, it)) }
             }
-            val system = requireSystem()
+            requireSystem()
             val limits = GuestProcess.Limits(
-                timeout.coerceAtLeast(1),
+                timeout.coerceIn(1, MOST_MILLIS),
                 command.maxOutputBytes.coerceIn(1, MOST_OUTPUT).toInt(),
             )
             val mounts = command.mounts.map(host.shared::open)
@@ -176,7 +186,6 @@ internal class SandboxManager(
             }
             val running = try {
                 start(
-                    system,
                     Spec(command.id, command.stdin, limits, entry.directories) {
                         it.command(script, command.workingDirectory, command.environment, mounts, command.stdin != null)
                     },
@@ -255,14 +264,14 @@ internal class SandboxManager(
     )
 
     private fun start(
-        system: InstalledSystem,
         spec: Spec,
         onOutput: (ByteArray) -> Unit,
         onExit: (GuestExit) -> Unit,
     ): Running {
-        val line = spec.line(Guest(host.proot, system.root, files.scratch))
-        val running = Running(system.root, spec.directories)
-        synchronized(lock) { everything += running }
+        // In one step: an update that ends now deletes the old system unless somebody uses it.
+        val running = synchronized(lock) {
+            Running(requireSystem().root, spec.directories).also { everything += it }
+        }
         val listener = object : GuestListener {
             override fun onOutput(bytes: ByteArray) = onOutput(bytes)
 
@@ -282,6 +291,7 @@ internal class SandboxManager(
             }
         }
         val process = try {
+            val line = spec.line(Guest(host.proot, running.system, files.scratch))
             GuestProcess.start(spec.name, line, spec.stdin, spec.limits, listener)
         } catch (error: IOException) {
             synchronized(lock) { everything -= running }
@@ -344,6 +354,9 @@ internal class SandboxManager(
     private companion object {
         const val MOST_AT_ONCE = 8
         const val MOST_IN_ARGUMENT = 96 * 1024
+
+        /** A week. The clock of the process must be able to count beyond it. */
+        const val MOST_MILLIS = 7L * 24 * 60 * 60 * 1000
         const val MOST_OUTPUT = 16L * 1024 * 1024
     }
 }

@@ -168,9 +168,9 @@ void main() {
     testWidgets('at rest, ${look.name}', (tester) async {
       final scene = _Scene();
       await scene.pump(tester, look);
-      await tester.tap(find.bySemanticsLabel('Mute'));
+      await tester.tap(find.bySemanticsLabel(shownWords.chatMute));
       await _shoot(tester, 'muted', look, isStill: true);
-      await tester.tap(find.bySemanticsLabel('Unmute'));
+      await tester.tap(find.bySemanticsLabel(shownWords.chatUnmute));
       await tester.pump(const Duration(seconds: 31));
       await _shoot(tester, 'quiet', look, isStill: true);
     });

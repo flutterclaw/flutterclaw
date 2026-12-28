@@ -1,4 +1,6 @@
+import 'package:collection/collection.dart';
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_hermes/fc_hermes.dart';
 
 /// Remembers the ids of things that cannot be derived from the rows of the
 /// machine.
@@ -65,19 +67,23 @@ final class KeyBook {
   String? turnOf(String key) => _names['$key/'];
   void setTurn(String key, String turn) => _names['$key/'] = turn;
 
-  /// What concerns the rows from [firstRow] on, to be remembered with them.
-  JsonMap toJson({required int firstRow}) => {
-    for (final (name, map) in [
-      ('messages', _messages),
-      ('stretches', _stretches),
-      ('steps', _steps),
-      ('replies', _replies),
-    ])
-      if (map.keys.any((row) => row >= firstRow))
-        name: {
-          for (final MapEntry(:key, :value) in map.entries)
-            if (key >= firstRow) '$key': value,
-        },
-    if (_names.isNotEmpty) 'names': {..._names},
-  };
+  /// What concerns [rows] and what comes after them, to be remembered with them.
+  /// A summary has a higher number than the rows behind it.
+  JsonMap toJson(List<HermesMessage> rows) {
+    final first = rows.map((row) => row.rowId).nonNulls.minOrNull ?? 0;
+    return {
+      for (final (name, map) in [
+        ('messages', _messages),
+        ('stretches', _stretches),
+        ('steps', _steps),
+        ('replies', _replies),
+      ])
+        if (map.keys.any((row) => row >= first))
+          name: {
+            for (final MapEntry(:key, :value) in map.entries)
+              if (key >= first) '$key': value,
+          },
+      if (_names.isNotEmpty) 'names': {..._names},
+    };
+  }
 }

@@ -114,8 +114,9 @@ class _StuckState extends State<_Stuck> {
     appearance: widget.preferences.appearance.watch(context),
     wallpaperColors: widget.preferences.wallpaperColors.watch(context),
     locale: widget.preferences.language.watch(context),
-    localizationsDelegates: Words.localizationsDelegates,
-    supportedLocales: Words.supportedLocales,
+    localizationsDelegates: AppLanguages.delegates,
+    localeOf: AppLanguages.shown,
+    supportedLocales: AppLanguages.all,
     builder: (context, child) =>
         FcStringsScope(strings: designStrings(context.words), child: child!),
   );

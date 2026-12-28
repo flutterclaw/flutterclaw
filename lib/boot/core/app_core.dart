@@ -288,10 +288,16 @@ final class AppCore {
       notices: host.notices,
       linux: host.linux,
       speech: parts.speech,
+      recordings: parts.recordings,
       outside: parts.outside,
       log: _log,
       now: _around.now,
     );
+    // Behind the door nothing says what is in a chat.
+    final door = lock.state.changes.listen((state) {
+      if (state.door != Door.open) unawaited(parts.recordings.stop());
+    });
+    _closers.add(door.cancel);
     container = ProviderContainer(overrides: services.overrides);
     _closers.add(() async => container.dispose());
     needs = container.read(needsProvider);

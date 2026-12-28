@@ -14,6 +14,7 @@ import '../../app/start_chat.dart';
 import '../../app/state/live_watch.dart';
 import '../../words/words.dart';
 import 'chat_menus.dart';
+import 'chat_sounds.dart';
 import 'composer/chat_composer.dart';
 import 'empty/empty_chat.dart';
 import 'lines/presence.dart';
@@ -86,11 +87,13 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
   void _begin(Machine? machine, [ChatMessage? message]) {
     if (machine == null) return;
+    final sounds = ChatSounds(context, ref);
     final open = _open = OpenChat(
       widget.chat,
       machine: machine,
       now: ref.read(nowProvider)(),
-      look: (file) => _lookOf(machine, file),
+      look: (file) => _lookOf(machine, file, sounds),
+      sounds: sounds,
       message: message,
       page: context,
       ref: ref,
@@ -114,13 +117,14 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     open.close();
   }
 
-  FcAttachment _lookOf(Machine machine, ChatFile file) {
+  FcAttachment _lookOf(Machine machine, ChatFile file, ChatSounds sounds) {
     final words = context.words;
     final limit = machine.info.value.maxUploadBytes;
     final isTooLarge = limit != null && (file.size ?? 0) > limit;
     return attachmentOf(
       words,
       file,
+      sound: sounds.of(file),
       failure: isTooLarge
           ? words.chatTooLarge(machine.nameFor(words), words.bytes(limit))
           : null,
@@ -129,14 +133,17 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
   void _look() {
     final life = WidgetsBinding.instance.lifecycleState;
-    _open?.isVisible =
+    final isHere =
         mounted &&
-        (life == null || life == AppLifecycleState.resumed) &&
         isLookedAt(
           widget.chat,
           StandingScope.read(context),
           AppNavigator.of(context).place,
         );
+    _open?.isVisible =
+        isHere && (life == null || life == AppLifecycleState.resumed);
+    // A recording goes on while the screen is off, but not in another chat.
+    if (!isHere) _open?.acts.sounds.leave();
   }
 
   void _onDetails(ChatDetails details) {

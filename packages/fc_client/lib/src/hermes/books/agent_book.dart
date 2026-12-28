@@ -77,7 +77,7 @@ final class HermesAgentBook implements AgentBook {
       name:
           profile.displayName ??
           (profile.name == 'default' ? 'Hermes' : profile.name),
-      emoji: ui.text('emoji') ?? profile.raw.text('emoji'),
+      emoji: ui.text('emoji'),
       description: profile.description,
       model: _modelOf(profile),
       isDefault: profile.isDefault,

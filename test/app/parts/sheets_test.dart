@@ -181,7 +181,7 @@ void main() {
     mac.link.value = const LinkBlocked(Trouble(TroubleKind.signedOut));
     await tester.pumpAndSettle();
     await tester.shoot('sheets/strip signed out');
-    await tester.tap(find.text('Sign in'));
+    await tester.tap(find.text(shownWords.linkSignIn));
     await tester.pumpAndSettle();
     expect(app.navigator.place.covers, [const SignInAgainCover('mac')]);
   });

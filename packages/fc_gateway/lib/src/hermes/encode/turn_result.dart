@@ -8,6 +8,10 @@ import 'turn_errors.dart';
 /// How far back the messages of a prompt are looked for.
 const int _maxMessages = 2000;
 
+/// Whether [message] only says that the turn was stopped.
+bool _isStopMark(MessageRecord message) =>
+    message.finish == 'interrupted' && message.text.isEmpty;
+
 /// `result` and `usage` of a prompt that is over, for clients that send one
 /// prompt and print the answer. Null when its messages are not found any more.
 JsonMap? turnResult(ClawRuntime runtime, Admission admission) {
@@ -19,7 +23,10 @@ JsonMap? turnResult(ClawRuntime runtime, Admission admission) {
       .lastOrNull;
   final answers = [
     for (final message in messages)
-      if (message.role == 'assistant' && message != failure) message,
+      if (message.role == 'assistant' &&
+          message != failure &&
+          !_isStopMark(message))
+        message,
   ];
   final usage = answers.fold(
     const LlmUsage(),

@@ -139,7 +139,7 @@ final class Recovery {
       _reportLostCalls(admission);
       final rows = store.messages.ofTurn(admission.sessionId, turnId);
       final trace = TurnTrace(rows);
-      storePartial(
+      final partialId = storePartial(
         _kernel,
         sessionId: admission.sessionId,
         turnId: turnId,
@@ -150,6 +150,9 @@ final class Recovery {
         fragmentText: trace.fragmentText,
         finish: 'interrupted',
       );
+      if (partialId == null && !isExplained) {
+        markStopped(_kernel, sessionId: admission.sessionId, turnId: turnId);
+      }
       for (final note in store.admissions.takeNotes(admission.id)) {
         store.messages.append(
           admission.sessionId,

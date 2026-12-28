@@ -152,7 +152,7 @@ extension SampleWorld on TestApp {
           description: 'Splits, joins and fills in PDFs',
           category: 'Office',
           isEnabled: false,
-          missing: ['qpdf'],
+          missing: [SkillLack(SkillLackKind.program, 'qpdf')],
         ),
       ],
     );

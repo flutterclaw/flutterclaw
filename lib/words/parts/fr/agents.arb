@@ -173,7 +173,7 @@
   "agentsRulesAllMore": "Ces règles valent pour tous les agents de ce téléphone. Vous pouvez les modifier dans les réglages avancés.",
   "agentsRulesByTool": "Règles par outil",
   "agentsRulesByToolMore": "Ce que tous les agents peuvent faire, ce qu’ils demandent et ce qu’ils ne font jamais",
-  "agentsRulesOther": "Plus",
+  "agentsRulesOther": "Autres règles",
   "agentsRulesOtherMore": "Règles sur un seul outil ou un motif. Elles se créent dans les réglages avancés.",
   "agentsRuleUsual": "Comme d’habitude",
   "agentsRuleUsualMore": "Chaque agent a son propre réglage",

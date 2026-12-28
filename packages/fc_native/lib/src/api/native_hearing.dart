@@ -13,6 +13,10 @@ abstract interface class NativeHearing {
   /// and the next recording has its turn.
   Future<void> cancel(String path);
 
+  /// Where the player of the system can open the sound file at [path]: there, or a
+  /// copy that the caller removes. Null for a kind of file the phone does not know.
+  Future<String?> playable(String path);
+
   /// The languages the phone can recognize, for the user to choose from. Turns
   /// no microphone on and asks for no permission.
   Future<HeardLanguages> languages();
@@ -29,6 +33,10 @@ final class PlatformHearing implements NativeHearing {
 
   @override
   Future<void> cancel(String path) => wishing(() => _api.cancel(path));
+
+  @override
+  Future<String?> playable(String path) =>
+      calling(() => _api.playable(path), absent: () => path);
 
   @override
   Future<HeardLanguages> languages() =>

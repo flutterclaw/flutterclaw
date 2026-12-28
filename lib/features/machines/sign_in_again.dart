@@ -98,6 +98,7 @@ class _SignInAgainState extends ConsumerState<SignInAgain> {
         // On its way out.
         AskAddress() || LookingAround() || Connected() => FcPage(
           title: words.linkSignIn,
+          grouped: true,
           child: const SizedBox.shrink(),
         ),
       },

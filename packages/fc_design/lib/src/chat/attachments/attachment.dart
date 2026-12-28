@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../foundation/icons.dart';
+import 'sound.dart';
 
 enum FcAttachmentKind {
   image(FcIcon.image),
@@ -33,6 +34,7 @@ final class FcAttachment {
     this.detail,
     this.progress,
     this.failure,
+    this.sound,
   });
 
   final String id;
@@ -57,6 +59,9 @@ final class FcAttachment {
 
   /// Why it cannot be sent, in one sentence.
   final String? failure;
+
+  /// Plays it in place. Null for anything but a recording.
+  final FcSound? sound;
 
   bool get isPicture => kind == FcAttachmentKind.image && image != null;
 }

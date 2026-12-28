@@ -1,6 +1,8 @@
 import 'package:fc_gateway/src/api/path_scrubber.dart';
 import 'package:fc_gateway/src/hermes/wire/path_veil.dart';
+import 'package:fc_gateway/src/path_spellings.dart';
 import 'package:fc_gateway/src/path_stream.dart';
+import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
 
@@ -59,6 +61,52 @@ void main() {
     expectCutAnywhere(veil.stream, veil.call, text);
   });
 
+  for (final (platform, home, others) in const [
+    (
+      'Android',
+      '/data/user/0/ai.app/files',
+      ['/data/data/ai.app/files', '/data/user/0/ai.app/files'],
+    ),
+    (
+      'Android, by its other name',
+      '/data/data/ai.app/files',
+      ['/data/data/ai.app/files', '/data/user/0/ai.app/files'],
+    ),
+    (
+      'iOS',
+      '/var/mobile/Containers/1/files/',
+      [
+        '/var/mobile/Containers/1/files',
+        '/private/var/mobile/Containers/1/files',
+      ],
+    ),
+  ]) {
+    test('no spelling of a path of $platform leaves', () {
+      final phone = _PhoneAt(home);
+      final veil = PathVeil(phone);
+      final scrub = PathScrubber(phone);
+      final text = [
+        for (final other in others) '$other/agents/a/x.md and $other/y.db',
+      ].join(', ');
+
+      expect(
+        veil(text),
+        others.map((_) => '/workspace/x.md and /phone/y.db').join(', '),
+      );
+      expect(scrub.text(text), others.map((_) => 'x.md and ~/y.db').join(', '));
+      expectCutAnywhere(veil.stream, veil.call, text);
+      expectCutAnywhere(scrub.stream, scrub.text, text);
+    });
+  }
+
+  test('the directory of another user of the phone has its number', () {
+    expect(spellingsOf('/data/user/10/ai.app/files'), {
+      '/data/user/10/ai.app/files',
+      '/data/data/ai.app/files',
+    });
+    expect(spellingsOf('/home/me/files'), {'/home/me/files'});
+  });
+
   test('ordinary text does not wait', () {
     final stream = PathScrubber(host.runtime).stream();
 
@@ -67,4 +115,38 @@ void main() {
     expect(stream.add(' Then /'), ' Then ', reason: 'a path may begin here');
     expect(stream.add('or not'), '/or not');
   });
+}
+
+/// A phone with its data in [_home] and one agent that works below it.
+final class _PhoneAt implements ClawRuntime, AgentService {
+  _PhoneAt(this._home);
+
+  final String _home;
+
+  @override
+  AgentService get agents => this;
+
+  @override
+  List<AgentProfile> get all => [
+    AgentProfile(
+      id: 'a',
+      name: 'A',
+      home: _home,
+      workspace: '${_home.replaceFirst(RegExp(r'/$'), '')}/agents/a',
+      createdAt: DateTime(2026),
+    ),
+  ];
+
+  @override
+  RuntimeIdentity get identity => RuntimeIdentity(
+    installId: 'i',
+    instanceId: 'i',
+    authorityEpoch: 1,
+    version: '1',
+    startedAt: DateTime(2026),
+    home: _home,
+  );
+
+  @override
+  Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

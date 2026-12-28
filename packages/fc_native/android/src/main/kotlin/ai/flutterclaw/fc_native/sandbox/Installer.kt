@@ -45,8 +45,20 @@ internal class Installer(
 ) {
     fun run(cancel: CancelSignal, listener: InstallListener): InstalledSystem {
         if (files.usableSpace < SystemImage.NEEDED_SPACE) {
-            throw IOException("Needs ${SystemImage.NEEDED_SPACE / 1024 / 1024} MB of free storage")
+            throw NoSpaceException("Needs ${SystemImage.NEEDED_SPACE / 1024 / 1024} MB of free storage")
         }
+        return try {
+            install(cancel, listener)
+        } catch (error: IOException) {
+            throw explained(error)
+        }
+    }
+
+    /** What went wrong may only be that something else has filled the storage meanwhile. */
+    private fun explained(error: IOException) =
+        if (error is CancelledException || files.usableSpace >= NOTHING_LEFT) error else NoSpaceException(error.message)
+
+    private fun install(cancel: CancelSignal, listener: InstallListener): InstalledSystem {
         val archive = Download(image.archive, files.download).run(
             cancel,
             onVerify = { listener.onProgress(InstallStage.VERIFY, 0, 0) },
@@ -66,13 +78,25 @@ internal class Installer(
             addPackages(system, cancel, listener)
             check(system, cancel, listener)
             cancel.throwIfCancelled()
+            sync()
             files.setCurrent(system)
         } catch (error: IOException) {
+            // Before the space of the new system is free again.
+            val reason = explained(error)
             SandboxFiles.deleteTree(system.root.toPath())
-            throw error
+            throw reason
         }
         SandboxFiles.deleteTree(files.download.toPath())
         return system
+    }
+
+    /** Without it, a phone that loses its power now may start with a system of empty files. */
+    private fun sync() {
+        try {
+            ProcessBuilder("sync").start().waitFor()
+        } catch (_: IOException) {
+            // Then it is as safe as any other file.
+        }
     }
 
     private fun addPackages(system: InstalledSystem, cancel: CancelSignal, listener: InstallListener) {
@@ -155,5 +179,8 @@ internal class Installer(
         const val GIT_CONFIG = "[core]\n\tcreateObject = rename\n"
 
         const val PACKAGES_TIMEOUT_MILLIS = 15L * 60 * 1000
+
+        /** Android stops apps from writing somewhat before the storage is full. */
+        const val NOTHING_LEFT = 8L * 1024 * 1024
     }
 }

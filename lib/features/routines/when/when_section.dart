@@ -104,7 +104,8 @@ class _ScheduleSectionState extends State<ScheduleSection> {
         ?widget.place.there(words, when, runs.first.at),
       ],
       if (_draft.usesClock) ?widget.place.note(context, widget.now),
-      if (_draft.kind != RepeatKind.byHand) ?widget.place.latenessNote(words),
+      if (_draft.kind != RepeatKind.byHand)
+        ?widget.place.latenessNote(words, advice: true),
     ];
     // A problem of the text fields stands at the field itself.
     final belowSection = switch (problem) {

@@ -1,0 +1,10 @@
+{
+  "measureBytes": "{count} B",
+  "measureKilobytes": "{count} KB",
+  "measureMegabytes": "{count} MB",
+  "measureGigabytes": "{count} GB",
+  "measureTokens": "{count, plural, =1{1 token} other{{formatted} token}}",
+  "measureLessThan": "kurang dari {amount}",
+  "measureEmptyLines": "{count} baris kosong",
+  "measureSpaces": "{count} spasi"
+}

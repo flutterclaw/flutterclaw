@@ -85,7 +85,7 @@ void main() {
     ) async {
       await show(tester, page);
       await openGuide(tester, 'Hermes in the terminal');
-      expect(find.textContaining('answer their requests'), findsOneWidget);
+      expect(find.textContaining('answer for you'), findsOneWidget);
       expect(calls().where((call) => call.startsWith('key')), isEmpty);
       final make = find.text('Make the command');
       await tester.tap(make);

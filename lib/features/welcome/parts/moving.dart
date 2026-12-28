@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../../local/this_phone.dart';
 import '../../../words/words.dart';
-import 'balanced_text.dart';
+import 'hero_text.dart';
 
 /// The agents of this phone are starting, which is said only when it takes long.
 class WakingView extends StatelessWidget {
@@ -40,12 +40,12 @@ class WelcomeHeading extends StatelessWidget {
         Semantics(
           header: true,
           liveRegion: true,
-          child: BalancedText(title, style: heroOf(context)),
+          child: FcBalancedText(title, style: heroOf(context)),
         ),
         if (text case final text?)
           Padding(
             padding: const EdgeInsets.only(top: FcSpace.x3),
-            child: BalancedText(
+            child: FcBalancedText(
               text,
               style: type.body.copyWith(color: colors.textSecondary),
             ),

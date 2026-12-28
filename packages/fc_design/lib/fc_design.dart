@@ -22,7 +22,9 @@ export 'src/chat/attachments/attachment.dart';
 export 'src/chat/attachments/chip.dart';
 export 'src/chat/attachments/file_card.dart';
 export 'src/chat/attachments/grid.dart';
+export 'src/chat/attachments/sound.dart';
 export 'src/chat/attachments/viewer.dart';
+export 'src/chat/attachments/voice_message.dart';
 export 'src/chat/cards/approval_card.dart';
 export 'src/chat/cards/button_row.dart' show ButtonRow;
 export 'src/chat/cards/card_frame.dart' show CardFrame;
@@ -66,6 +68,7 @@ export 'src/chat/work/work.dart' show FcWork;
 // Controls: buttons, fields, lists, overlays, feedback, the orb.
 export 'src/controls/action.dart';
 export 'src/controls/announce.dart';
+export 'src/controls/balanced_text.dart';
 export 'src/controls/button.dart';
 export 'src/controls/chip.dart';
 export 'src/controls/choice.dart';

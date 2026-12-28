@@ -40,6 +40,7 @@ class MachinePage extends ConsumerWidget {
       final words = context.words;
       return FcPage(
         title: words.machinesTitle,
+        grouped: true,
         child: Center(
           child: SingleChildScrollView(
             child: FcEmpty(

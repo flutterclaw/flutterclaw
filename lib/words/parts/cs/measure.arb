@@ -1,0 +1,10 @@
+{
+  "measureBytes": "{count} B",
+  "measureKilobytes": "{count} kB",
+  "measureMegabytes": "{count} MB",
+  "measureGigabytes": "{count} GB",
+  "measureTokens": "{count, plural, one{{count} token} few{{formatted} tokeny} many{{formatted} tokenu} other{{formatted} tokenů}}",
+  "measureLessThan": "méně než {amount}",
+  "measureEmptyLines": "prázdné řádky: {count}",
+  "measureSpaces": "mezery: {count}"
+}

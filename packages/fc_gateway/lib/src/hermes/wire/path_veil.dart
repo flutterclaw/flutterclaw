@@ -1,5 +1,6 @@
 import 'package:fc_runtime/fc_runtime.dart';
 
+import '../../path_spellings.dart';
 import '../../path_stream.dart';
 import '../rest/views/workspace_paths.dart';
 
@@ -33,10 +34,9 @@ final class PathVeil {
   RegExp _build() {
     final stands = <String, String>{};
     void add(String path, String stand) {
-      final clean = path.endsWith('/')
-          ? path.substring(0, path.length - 1)
-          : path;
-      if (clean.length > 1) stands.putIfAbsent(clean, () => stand);
+      for (final spelling in spellingsOf(path)) {
+        if (spelling.length > 1) stands.putIfAbsent(spelling, () => stand);
+      }
     }
 
     for (final agent in _runtime.agents.all) {

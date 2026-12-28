@@ -195,12 +195,12 @@ final class Turn {
   /// calls, never inside a round of tools.
   void readNotes() {
     if (kernel.store.admissions.notesOf(admissionId).isEmpty) return;
-    kernel.store.transaction(storeNotes);
+    kernel.store.transaction(storeNotes).forEach(feed.messageRevised);
   }
 
-  /// Moves the unread notes into the conversation.
-  void storeNotes() {
-    for (final note in kernel.store.admissions.takeNotes(admissionId)) {
+  /// Moves the unread notes into the conversation. Returns their rows.
+  List<int> storeNotes() => [
+    for (final note in kernel.store.admissions.takeNotes(admissionId))
       append(
         MessageDraft(
           role: 'user',
@@ -211,9 +211,8 @@ final class Turn {
           turnId: turnId,
           submissionId: note.submissionId,
         ),
-      );
-    }
-  }
+      ),
+  ];
 
   /// Ends with the only [TurnCompleted] of the turn.
   void complete(

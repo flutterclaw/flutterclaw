@@ -93,7 +93,7 @@ void main() {
           picture: true,
           home: Consumer(
             builder: (context, ref, _) => FcPage(
-              title: 'Chats',
+              title: shownWords.appChats,
               slivers: [
                 ChatsSliver(
                   feed,
@@ -115,10 +115,10 @@ void main() {
     final app = TestApp()..fillWithSamples();
     await app.pump(tester, picture: true, settle: false);
     await tester.settleWorking();
-    await tester.tap(find.byTooltip('Filter'));
+    await tester.tap(find.byTooltip(shownWords.chatsFilter));
     await tester.settleWorking();
     await tester.shoot('chats/filter menu');
-    await tester.tap(find.text('Agent'));
+    await tester.tap(find.text(shownWords.chatsByAgent));
     await tester.settleWorking();
     await tester.shoot('chats/filter agents');
     await tester.tap(find.text('Nova').last);

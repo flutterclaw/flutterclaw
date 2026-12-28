@@ -1,0 +1,21 @@
+{
+  "pickModel": "النموذج",
+  "pickModelHint": "البحث في النماذج",
+  "pickModelNone": "لا يوجد نموذج يطابق «{query}».",
+  "pickModelEmpty": "لا يوجد نموذج بعد.",
+  "pickModelAccounts": "ربط حساب",
+  "pickModelDefault": "نموذج الوكيل",
+  "pickModelContext": "يتذكر {size} توكن",
+  "pickModelNoImages": "لا يرى الصور",
+  "pickEffort": "الاستدلال",
+  "pickEffortNone": "متوقف",
+  "pickEffortMinimal": "أدنى",
+  "pickEffortLow": "منخفض",
+  "pickEffortMedium": "متوسط",
+  "pickEffortHigh": "مرتفع",
+  "pickEffortXhigh": "مرتفع جدًا",
+  "pickEffortMax": "الأقصى",
+  "pickAgent": "من ينبغي أن يرد؟",
+  "pickAgentNone": "لا يوجد وكيل بعد.",
+  "pickAgentUnreachable": "غير متصل"
+}

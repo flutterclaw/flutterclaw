@@ -53,23 +53,25 @@ final class TurnFeed {
         )),
       );
 
-  void started({required int? userMessageId}) => _emit((cursor, f) {
-    _isOpen = true;
-    return TurnStarted(
-      cursor: cursor,
-      at: f.at,
-      agentId: f.agentId,
-      sessionId: f.sessionId,
-      turnId: f.turnId,
-      admissionId: f.admissionId,
-      generation: f.generation,
-      submissionId: _claim.prompt.submissionId,
-      text: _claim.prompt.text,
-      attachments: _claim.prompt.attachments,
-      isHidden: _claim.prompt.isHidden,
-      userMessageId: userMessageId,
-    );
-  });
+  void started({required int? userMessageId, int modelCalls = 0}) =>
+      _emit((cursor, f) {
+        _isOpen = true;
+        return TurnStarted(
+          cursor: cursor,
+          at: f.at,
+          agentId: f.agentId,
+          sessionId: f.sessionId,
+          turnId: f.turnId,
+          admissionId: f.admissionId,
+          generation: f.generation,
+          submissionId: _claim.prompt.submissionId,
+          text: _claim.prompt.text,
+          attachments: _claim.prompt.attachments,
+          isHidden: _claim.prompt.isHidden,
+          userMessageId: userMessageId,
+          modelCalls: modelCalls,
+        );
+      });
 
   void messageRevised(int id) => _emit(
     (cursor, f) => MessageRevised(
@@ -152,7 +154,7 @@ final class TurnFeed {
     ),
   );
 
-  void status(String kind, String text) {
+  void status(String kind, String text, {DateTime? until}) {
     _emit((cursor, f) {
       _status = text;
       _statusKind = kind;
@@ -166,6 +168,7 @@ final class TurnFeed {
         generation: f.generation,
         kind: kind,
         text: text,
+        until: until,
       );
     });
   }

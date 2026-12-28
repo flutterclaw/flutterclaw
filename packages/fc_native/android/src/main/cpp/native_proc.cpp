@@ -93,8 +93,8 @@ bool openPipes(Pipes& pipes) {
 
 // Between fork and exec only functions that are safe in a signal handler are allowed:
 // another thread may have held any lock when the process was copied.
-[[noreturn]] void runChild(int input, int output, int status, int highestFd, char* const* argv,
-                           char* const* envp) {
+[[noreturn]] void runChild(int input, int output, int status, int highestFd,
+                           const CallFilter& filter, char* const* argv, char* const* envp) {
   setsid();
   dup2(input, 0);
   dup2(output, 1);
@@ -105,7 +105,7 @@ bool openPipes(Pipes& pipes) {
   sigset_t none;
   sigemptyset(&none);
   sigprocmask(SIG_SETMASK, &none, nullptr);
-  if (hideNewSystemCalls()) execve(argv[0], argv, envp);
+  if (filter.apply()) execve(argv[0], argv, envp);
   _exit(127);
 }
 
@@ -134,10 +134,12 @@ NATIVE(jintArray, spawn)(JNIEnv* env, jclass, jobjectArray jargv, jobjectArray j
 
   const long limit = sysconf(_SC_OPEN_MAX);
   const int highestFd = limit > 0 && limit < 65536 ? static_cast<int>(limit) : 65536;
+  const CallFilter filter(getpid(), getpgrp());
   const pid_t pid = fork();
   if (pid < 0) return failure(errno);
   if (pid == 0) {
-    runChild(pipes.in[0], pipes.out[1], pipes.status[1], highestFd, argv.data(), envp.data());
+    runChild(pipes.in[0], pipes.out[1], pipes.status[1], highestFd, filter, argv.data(),
+             envp.data());
   }
 
   const jint result[4] = {pid, pipes.in[1], pipes.out[0], pipes.status[0]};

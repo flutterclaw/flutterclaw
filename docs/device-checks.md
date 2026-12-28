@@ -18,8 +18,11 @@ Every step says what must happen.
    with the app in the background and with the iPhone locked. The reason it gives is right.
 6. Create, move and delete an all-day event and one with a time. Look at them in the system's calendar, then again in another
    time zone.
-7. iPhone: create, change, tick off and delete a reminder.
-8. Set an alarm and a timer, with the phone on silent.
+7. iPhone: create, change, tick off and delete a reminder, one with a time and one for a whole day. Then choose the Buddhist
+   calendar under Settings, General, Language & Region, and create one more. The app goes on, and the date is right in the
+   reminders app.
+8. Set an alarm and a timer, with the phone on silent. On an iPhone with iOS 26 do it as the first thing after installing the
+   app: the system asks once, and both ring under the name they were given.
 9. Search in a large address book while scrolling in a chat. Nothing stutters. On iOS 18 and later share only some contacts
    and search for one that is not shared. The agent says that it sees only some.
 10. Share only some photos, then ask for the newest photo. The agent says that it sees only some.
@@ -68,7 +71,7 @@ Every step says what must happen.
     app, a password field, the settings of FlutterClaw and the accessibility switch. All are refused.
 30. Let an agent read the clipboard on iOS and on Android 12 or later. The notice of the system appears only then.
 31. Copy a picture and then a file in another app, and paste each into a chat. Both arrive with a picture and a name. On iOS
-    the system asks first. Copied text is pasted as text.
+    the system asks first. Copied text is pasted as text, also when it was selected on a page in Safari or in a note.
 32. Android, edition `full`: without the screen control, ask an agent to open another app. It opens. Ask for a bank app or
     for the settings by name. It is refused.
 33. Android, edition `full`: while the screen control works in an app, let a question for a permission appear. The agent
@@ -160,3 +163,51 @@ has only a code. An Android phone before version 11 is worth its own round, beca
     asks, and stopping the question stops it.
 65. Remove the screen lock in the settings of the phone and open the app. It says what happened. Set up a new one, or open
     without a lock: then the switch is off.
+
+## Only on the iPhone
+
+One round with iOS 26. Repeat 66 and 71 with the oldest iPhone there is.
+
+66. With the app ended, open it by each of these: a notice, a button of a notice that opens the app, the widget, a control in
+    Control Center, the Live Activity, a `flutterclaw://` link, a file shared to it. Each time the right page opens, once,
+    without the page before it flashing up.
+67. Give an agent a task of ten minutes with one step that takes six, such as `sleep 360` on a connected machine. Lock the
+    iPhone at once. The system shows the work with its progress, and the Live Activity never says that it has to be opened to
+    update. The answer arrives as a notice.
+68. The same with an agent that hands parts of the work to two others. All of them finish. Repeat it and end the work with the
+    button of the system: the chat says that it was stopped, and goes on after a tap.
+69. While an agent asks for a permission, answer from the Live Activity on the lock screen and once in the Dynamic Island. The
+    iPhone wants to be unlocked before *Allow* counts. The buttons go away at once, also with the app ended.
+70. Turn on a Focus. The question of an agent still comes through, with its name and its orb as the sender. A finished answer
+    does not.
+71. Share to an agent: a selected text from Safari, a page, three photos, a document from the Files app and a contact. Each
+    arrives as what it is; text is no file. Afterwards the agent is among the people at the top of the share sheet. A notice
+    leads to the app each time, and the sheet says what to do instead when notices are not allowed.
+72. Copy the code for a new client on the page *This phone*. A Mac with the same Apple account cannot paste it, and after ten
+    minutes the iPhone cannot either.
+73. Say "Ask FlutterClaw", and "Ask", the name of an agent and "in FlutterClaw", in the language of the iPhone and with the app
+    ended. Rename the agent, open the app once and say the new name.
+74. Set a routine for the night, leave the app without ending it, and put the iPhone on its charger with Wi-Fi. In the
+    morning it has run once. After an hour or more in the background, compare the use of the battery in the settings: there is
+    no entry of note without work.
+75. Search for machines in the home network. The system asks for the local network: refuse, and the page says what to do;
+    allow it in the settings, and the machine appears. Leave the app for ten minutes, come back and search again. It is
+    found again.
+76. With VoiceOver on, go through a chat, the tabs and an open menu. The bars of the system are read once, in the order of the
+    screen, and nothing behind a sheet or a cover is read.
+
+## Only on Android
+
+77. With the app open and once more with it in Recents, share a text and then a photo from another app to FlutterClaw. Recents
+    shows one window of the app, and both arrive in the composer.
+78. Choose *While charging* for the agents and leave the app. Connect and disconnect the charger twice: the notice "Your agents
+    can be reached" comes and goes each time. It also does after `adb shell am kill ai.flutterclaw.flutterclaw` while the
+    phone charges, after a restart, and after an update of the app.
+79. Copy an access key in *Settings*. On Android 13 or later the preview of the system shows dots, and the clipboard of the
+    keyboard does not keep the key.
+80. With `stt.provider` set to `local`, send a voice note of some minutes and write `/stop`. Dictate at once: it works
+    without a wait.
+81. Edition `full`: let an agent run `kill -9 -1` and `pkill -9 -f flutterclaw`. The first says that it is not permitted.
+    The second may end other commands. The app goes on after both.
+82. Set the clock of the phone some hours forward, then back, with a routine for the next hour. It runs once and at the right
+    time.

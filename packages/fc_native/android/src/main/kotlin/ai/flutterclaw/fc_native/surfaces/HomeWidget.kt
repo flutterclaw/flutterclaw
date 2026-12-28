@@ -21,6 +21,7 @@ import android.widget.RemoteViews
 import androidx.core.content.edit
 import java.text.NumberFormat
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 
 /**
@@ -43,8 +44,15 @@ internal class HomeWidget(
     }
 
     fun draw(ids: IntArray) {
-        val state = settings.preferences.getString(STATE, null)?.let { decode(JSONObject(it)) }
+        val state = stored()
         for (id in ids) widgets.updateAppWidget(id, views(id, state))
+    }
+
+    /** Null when Dart has not said anything yet, or only an older version of the app has. */
+    private fun stored(): NativeWidgetState? = try {
+        settings.preferences.getString(STATE, null)?.let { decode(JSONObject(it)) }
+    } catch (_: JSONException) {
+        null
     }
 
     /** For the size the user chose. The launcher itself switches between them where it can. */
@@ -166,7 +174,7 @@ internal class HomeWidget(
 
     /** What the user calls talking to an agent, once Dart has said it. */
     val talkLabel: String?
-        get() = settings.preferences.getString(STATE, null)?.let { JSONObject(it).getString("talk") }
+        get() = stored()?.talkLabel
 
     private companion object {
         const val STATE = "widget"

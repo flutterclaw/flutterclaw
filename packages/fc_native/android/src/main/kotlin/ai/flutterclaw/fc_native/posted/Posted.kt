@@ -12,6 +12,7 @@ import ai.flutterclaw.fc_native.core.EventOutbox
 import ai.flutterclaw.fc_native.core.Failures
 import ai.flutterclaw.fc_native.core.RestrictedSettings
 import ai.flutterclaw.fc_native.core.reporting
+import ai.flutterclaw.fc_native.core.unpacked
 import android.app.ActivityOptions
 import android.app.Notification
 import android.app.PendingIntent
@@ -21,6 +22,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.BadParcelableException
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -86,10 +88,10 @@ internal class Posted(private val context: Context, private val main: Handler) :
         throw Failures.unsupported("The settings of this phone have no such page")
     }
 
-    override suspend fun list(): List<PostedNotice> {
+    override suspend fun list(): List<PostedNotice> = reporting {
         val all = listener().activeNotifications.orEmpty().filter { it.packageName != context.packageName }
         val groups = all.filterNot { it.isSummary }.mapTo(HashSet()) { it.groupKey }
-        return all.filterNot { it.isSummary && it.groupKey in groups }
+        all.filterNot { it.isSummary && it.groupKey in groups }
             .sortedByDescending { it.postTime }
             .map(::read)
     }
@@ -103,7 +105,7 @@ internal class Posted(private val context: Context, private val main: Handler) :
     override suspend fun dismiss(key: String) {
         val notification = find(key)
         if (!notification.isClearable) throw Failures.unsupported("The app does not let it be removed")
-        listener().cancelNotification(notification.key)
+        reporting { listener().cancelNotification(notification.key) }
     }
 
     override suspend fun reply(key: String, text: String) {
@@ -132,7 +134,7 @@ internal class Posted(private val context: Context, private val main: Handler) :
     }
 
     private suspend fun find(key: String): StatusBarNotification =
-        listener().getActiveNotifications(arrayOf(key)).orEmpty().firstOrNull()
+        reporting { listener().getActiveNotifications(arrayOf(key)).orEmpty().firstOrNull() }
             ?.takeIf { it.packageName != context.packageName }
             ?: throw Failures.notFound("The notification is gone")
 
@@ -203,15 +205,15 @@ internal class Posted(private val context: Context, private val main: Handler) :
 
     private fun read(posted: StatusBarNotification): PostedNotice {
         val notification = posted.notification
-        val extras = notification.extras
-        fun text(key: String) = extras.getCharSequence(key)?.toString()?.takeIf { it.isNotBlank() }
+        val extras = notification.extras.unpacked()
+        fun text(key: String) = value { extras.getCharSequence(key) }?.toString()?.takeIf { it.isNotBlank() }
         return PostedNotice(
             key = posted.key,
             packageName = posted.packageName,
             appName = appName(posted.packageName),
             title = text(Notification.EXTRA_CONVERSATION_TITLE) ?: text(Notification.EXTRA_TITLE),
             text = text(Notification.EXTRA_BIG_TEXT) ?: text(Notification.EXTRA_TEXT)
-                ?: extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.joinToString("\n"),
+                ?: value { extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES) }?.joinToString("\n"),
             subText = text(Notification.EXTRA_SUB_TEXT),
             category = notification.category,
             channelId = notification.channelId,
@@ -220,6 +222,13 @@ internal class Posted(private val context: Context, private val main: Handler) :
             canDismiss = posted.isClearable,
             canReply = notification.replyAction() != null,
         )
+    }
+
+    /** The other app can put anything under any name. */
+    private fun <T> value(read: () -> T?): T? = try {
+        read()
+    } catch (_: BadParcelableException) {
+        null
     }
 
     private fun appName(packageName: String): String = try {

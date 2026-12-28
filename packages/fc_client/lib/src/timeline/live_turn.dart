@@ -78,7 +78,7 @@ final class LiveTurn {
   /// The model goes on, so all tools have ended. Returns whether that was not
   /// known.
   bool endTools() {
-    final hasChanged = _writer.endTools();
+    final hasChanged = _writer.endTools(stretch.steps.lastOrNull);
     if (hasChanged) stretch.touch();
     return hasChanged;
   }
@@ -99,7 +99,11 @@ final class LiveTurn {
   /// Applies an event about the work. Returns whether an item changed; words
   /// that only made a text longer do not count.
   bool apply(HermesEvent event) {
-    final changed = _apply(event);
+    final before = stretch.steps.lastOrNull;
+    var changed = _apply(event);
+    // The event that says that the model goes on can be missed.
+    final isNext = !identical(before, stretch.steps.lastOrNull);
+    if (isNext && _writer.endTools(before)) changed = true;
     if (changed) stretch.touch();
     return changed;
   }
@@ -155,6 +159,11 @@ final class LiveTurn {
         return _writer.helperChanged(event);
       case final StatusUpdateEvent event:
         return _status(event);
+      case ThinkingEvent(text: ''):
+        return switch (stretch.pause?.reason) {
+          null || WorkPauseReason.user || WorkPauseReason.compaction => false,
+          _ => _unpause(),
+        };
       case final TurnErrorEvent event:
         error = event;
         return false;
@@ -184,6 +193,11 @@ final class LiveTurn {
     caseSensitive: false,
   );
 
+  static final RegExp _limit = RegExp(
+    r'rate.?limit|\b429\b|quota',
+    caseSensitive: false,
+  );
+
   bool _status(StatusUpdateEvent event) {
     switch (event.kind) {
       case 'compacting' || 'compressing':
@@ -192,15 +206,25 @@ final class LiveTurn {
         return stretch.pause?.reason == WorkPauseReason.compaction &&
             _unpause();
     }
+    final told = switch (event.waitsFor) {
+      'provider' => WorkPauseReason.provider,
+      'limit' => WorkPauseReason.limit,
+      'network' => WorkPauseReason.network,
+      'phone' => WorkPauseReason.phone,
+      _ => null,
+    };
+    if (told != null) return pauseFor(WorkPause(told, until: event.retryAt));
+    // A Hermes server only has words for people.
     final seconds = double.tryParse(_retry.firstMatch(event.text)?[1] ?? '');
     if (seconds == null || seconds > 86400) return false;
     return pauseFor(
       WorkPause(
-        WorkPauseReason.provider,
+        _limit.hasMatch(event.text)
+            ? WorkPauseReason.limit
+            : WorkPauseReason.provider,
         until: _clock.now().add(
           Duration(milliseconds: (seconds * 1000).round()),
         ),
-        detail: redactSecrets(event.text),
       ),
     );
   }
@@ -214,9 +238,7 @@ final class LiveTurn {
       stretch.pause = null;
       return true;
     }
-    if (current?.reason == pause.reason &&
-        current?.until == pause.until &&
-        current?.detail == pause.detail) {
+    if (current?.reason == pause.reason && current?.until == pause.until) {
       return false;
     }
     stretch

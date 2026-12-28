@@ -108,11 +108,9 @@ class ConnectedPage extends ConsumerWidget {
               top: FcSpace.x4,
               child: FcBanner(
                 tone: FcTone.info,
-                text: words.accountsSwapped(
-                  gone.length,
-                  gone.first.model,
-                  next.model,
-                ),
+                text: gone.length == 1
+                    ? words.accountsSwappedOne(gone.first.model, next.model)
+                    : words.accountsSwapped(gone.length, next.model),
               ),
             ),
           ),

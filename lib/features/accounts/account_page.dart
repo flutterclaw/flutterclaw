@@ -153,11 +153,10 @@ class _AccountState extends ConsumerState<_Account> with Acting {
           losses.hasOther
               ? words.accountsDisconnectNext
               : words.accountsDisconnectDefault,
-        if (losses.agents.isNotEmpty)
-          words.accountsDisconnectAgents(
-            losses.agents.length,
-            losses.agents.first,
-          ),
+        if (losses.agents case [final agent])
+          words.accountsDisconnectAgent(agent)
+        else if (losses.agents.isNotEmpty)
+          words.accountsDisconnectAgents(losses.agents.length),
         if (losses.fallbacks > 0) words.accountsDisconnectFallbacks,
       ].join('\n'),
       confirm: words.accountsDisconnect,

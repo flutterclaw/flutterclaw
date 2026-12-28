@@ -74,9 +74,14 @@ final class PhoneNotices implements Notices {
           words.settingsNotifyRoutinesText,
         ),
         topic(
-          native.NoticeTopic.status,
+          native.NoticeTopic.problems,
           words.settingsNotifyProblems,
           words.settingsNotifyProblemsText,
+        ),
+        topic(
+          native.NoticeTopic.status,
+          words.settingsNotifyStatus,
+          words.settingsNotifyStatusText,
         ),
       ]);
     } on native.NativeException catch (error) {
@@ -117,7 +122,7 @@ final class PhoneNotices implements Notices {
         ],
         NoticeSubject.replies => const [native.NoticeTopic.replies],
         NoticeSubject.routines => const [native.NoticeTopic.routines],
-        NoticeSubject.problems => const [native.NoticeTopic.status],
+        NoticeSubject.problems => const [native.NoticeTopic.problems],
       };
 
   @override

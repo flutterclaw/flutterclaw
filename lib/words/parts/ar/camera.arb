@@ -1,0 +1,13 @@
+{
+  "cameraTakingPicture": "{agent} يلتقط صورة",
+  "cameraFilming": "{agent} يصوّر فيديو بلا صوت",
+  "cameraFilmingSound": "{agent} يصوّر فيديو ويسجّل الصوت",
+  "cameraOpening": "جارٍ فتح الكاميرا…",
+  "cameraCountdown": "يبدأ خلال {seconds} ث",
+  "cameraRecording": "جارٍ التسجيل، بقي {seconds} ث",
+  "cameraSaving": "جارٍ الحفظ…",
+  "cameraStop": "إيقاف",
+  "cameraScanTitle": "وجّه الكاميرا نحو رمز",
+  "cameraClose": "إغلاق",
+  "cameraNotAvailable": "تعذّر استخدام الكاميرا. تحقق في إعدادات الهاتف من أن FlutterClaw مسموح له باستخدامها."
+}

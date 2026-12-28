@@ -8,6 +8,7 @@ import 'package:fc_phone/fc_phone.dart' show Phone;
 import 'package:flutter/widgets.dart';
 
 import '../../app/services/outside.dart';
+import '../../app/services/recordings.dart';
 import '../../app/services/speech.dart';
 import '../../app/state/preferences.dart';
 import '../../device/camera/temp_files.dart';
@@ -17,6 +18,7 @@ import '../../device/outside/phone_outside.dart';
 import '../../device/outside/picture_note.dart';
 import '../../device/outside/share_sheet.dart';
 import '../../device/phone_on_device.dart';
+import '../../device/speech/phone_recordings.dart';
 import '../../device/speech/phone_speech.dart';
 import '../../device/speech/recognizer.dart';
 import '../../device/speech/sound.dart';
@@ -33,6 +35,7 @@ final class PhoneParts {
   const PhoneParts({
     required this.phone,
     required this.speech,
+    required this.recordings,
     required this.outside,
     required this.files,
     required this.isInTalk,
@@ -42,6 +45,7 @@ final class PhoneParts {
 
   final Phone phone;
   final Speech speech;
+  final Recordings recordings;
   final Outside outside;
 
   /// Where files wait that nobody has claimed yet.
@@ -120,6 +124,13 @@ PhoneMaker realPhone({
     base: () async => Directory(paths.temporary),
     clock: clock,
   );
+  final recordings = PhoneRecordings(
+    sound: sound,
+    files: files,
+    speed: setting.preferences.playSpeed,
+    silence: speech.silence,
+    playable: native.hearing.playable,
+  );
   final sheet = ShareSheet(files: files);
   final pickers = PluginPickers();
   final phone = await PhoneOnDevice.create(
@@ -141,6 +152,7 @@ PhoneMaker realPhone({
   return PhoneParts(
     phone: phone,
     speech: speech,
+    recordings: recordings,
     outside: PhoneOutside(
       files: files,
       sheet: sheet,
@@ -158,6 +170,7 @@ PhoneMaker realPhone({
     wrap: (context, child) => phone.wrap(context, child!),
     close: () async {
       await phone.close();
+      await recordings.close();
       await speech.close();
       await sound.close();
     },

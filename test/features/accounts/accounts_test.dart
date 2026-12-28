@@ -549,9 +549,9 @@ void main() {
       await app.pump(tester, at: _one('mac'), look: tall);
       expect(find.text(words.accountsMemoryAuto), findsOneWidget);
       await _tap(tester, find.text(words.accountsMemory));
-      await _tap(tester, find.text(words.accountsMemoryThousands('64')));
+      await _tap(tester, find.text('64K tokens'));
       expect(app.thisPhone.settings[path], 65536);
-      expect(find.text(words.accountsMemoryThousands('64')), findsOneWidget);
+      expect(find.text('64K tokens'), findsOneWidget);
       await _tap(tester, find.text(words.accountsMemory));
       await _tap(tester, find.text(words.accountsMemoryAuto));
       expect(app.thisPhone.settings[path], isNull);
@@ -571,7 +571,7 @@ void main() {
       await app.pump(tester, at: _one('mac'), look: tall);
       await _tap(tester, find.text(words.accountsMemory));
       app.thisPhone.nextTrouble = const Trouble(TroubleKind.broken);
-      await _tap(tester, find.text(words.accountsMemoryThousands('8')));
+      await _tap(tester, find.text('8K tokens'));
       expect(find.text(words.troubleBroken), findsOneWidget);
       expect(find.text(words.accountsMemoryAuto), findsOneWidget);
     });

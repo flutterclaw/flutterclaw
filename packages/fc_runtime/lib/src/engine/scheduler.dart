@@ -277,7 +277,10 @@ final class Scheduler {
 
   void _announceStart(Turn turn, Resumption? resumption) {
     announce(turn.sessionId);
-    turn.feed.started(userMessageId: turn.userMessageId);
+    turn.feed.started(
+      userMessageId: turn.userMessageId,
+      modelCalls: turn.modelCalls,
+    );
     resumption?.announce();
     final energy = _kernel.energy.state;
     if (energy.level == EnergyLevel.paused) {

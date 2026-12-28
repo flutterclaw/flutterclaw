@@ -47,6 +47,7 @@ List<Widget> intervalRows(
     _unit(
       context,
       draft.unit,
+      draft.count,
       (unit) => change((now) => now.copyWith(unit: unit)),
     ),
     if (draft.unit.isShort) ...[
@@ -88,14 +89,15 @@ List<Widget> intervalRows(
 Widget _unit(
   BuildContext context,
   IntervalUnit chosen,
+  int count,
   ValueChanged<IntervalUnit> onChosen,
 ) {
   final words = context.words;
   String name(IntervalUnit unit) => switch (unit) {
-    IntervalUnit.minutes => words.routinesMinutes,
-    IntervalUnit.hours => words.routinesHours,
-    IntervalUnit.days => words.routinesDaysUnit,
-    IntervalUnit.weeks => words.routinesWeeks,
+    IntervalUnit.minutes => words.routinesMinutes(count),
+    IntervalUnit.hours => words.routinesHours(count),
+    IntervalUnit.days => words.routinesDaysUnit(count),
+    IntervalUnit.weeks => words.routinesWeeks(count),
   };
   return FcMenu(
     actions: [

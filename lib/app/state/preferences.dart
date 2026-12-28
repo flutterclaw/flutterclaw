@@ -7,6 +7,7 @@ import 'package:fc_client/fc_client.dart' show Live, LiveValue;
 import 'package:fc_design/fc_design.dart' show FcAppearance;
 import 'package:logging/logging.dart';
 
+import '../services/recordings.dart' show PlaySpeed;
 import 'lock_after.dart';
 
 export 'lock_after.dart';
@@ -92,6 +93,13 @@ final class Preferences {
 
   /// Chat details next to the chat, in large windows.
   late final Preference<bool> showDetails = _flag('show_details', false);
+
+  /// Of recordings in chats.
+  late final Preference<PlaySpeed> playSpeed = _choice(
+    'play_speed',
+    PlaySpeed.values,
+    PlaySpeed.normal,
+  );
 
   /// The user has gone through the first start, or skipped it.
   late final Preference<bool> isWelcomed = _flag('welcomed', false);

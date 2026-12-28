@@ -24,10 +24,12 @@ JsonMap profileView(ClawRuntime runtime, AgentProfile agent) {
     // An agent made by a client has no name of its own at first. Clients then
     // show the title they noted for it.
     'display_name': agent.name == agent.id ? '' : agent.name,
-    // Ours: Hermes has no place for a face.
-    if (agent.emoji.isNotEmpty) 'emoji': agent.emoji,
     'bot_title': notes.values.object('hermes-bots')?.text('title') ?? '',
-    'ui_meta': notes.values,
+    // Hermes has no place for a face but this one, which is free for notes.
+    'ui_meta': {
+      if (agent.emoji.isNotEmpty) 'emoji': agent.emoji,
+      ...notes.values,
+    },
     'ui_meta_revisions': notes.revisions,
     'has_avatar': false,
     'distribution_name': null,

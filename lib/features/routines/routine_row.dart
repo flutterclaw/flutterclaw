@@ -172,7 +172,9 @@ class AttentionSection extends StatelessWidget {
                   children: [
                     FcIconView(
                       FcIcon.failed,
-                      size: FcSpace.x5,
+                      size: MediaQuery.textScalerOf(context)
+                          .clamp(maxScaleFactor: 1.6)
+                          .scale(FcSpace.x5),
                       color: danger.ink,
                       label: words.routinesLastFailed,
                     ),

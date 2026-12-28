@@ -1,0 +1,8 @@
+Read /tmp/claude-0/s/995877524076/scratchpad/agent-brief.md first and follow it exactly.
+
+YOUR KEY: fc_openclaw_review. You are an adversarial reviewer with fresh eyes, and you fix what you find. SCOPE: /home/user/flutterclaw/packages/fc_openclaw.
+
+The author reports (do not trust it, check it): null
+
+Hunt for: wrong signature bytes for unusual names or scopes, device tokens stored for the wrong gateway, credentials logged, responses matched to the wrong call, two responses to one id, deltas applied twice after a resync, lost final messages, invoke answered twice or never, invokes accepted for commands that were not declared, idempotency keys that grow for ever, timers that survive close(), reconnect storms after "service restart", states that hide "pairing required", types that throw on new fields, wrong client identity strings (compare with the iOS and Android sources). Start the lab (/home/user/lab/openclaw/scripts, see openclaw-lab.md section 1) and break things on purpose: restart the gateway during a turn, remove the device while connected, expire the setup code, drop frames; stop what you started.
+Write a failing test for each real defect, then fix it. Improve naming, structure and doc comments where a world-class reviewer would object; remove dead code. Finish with dart format, dart analyze ("No issues found!"), the complete test suite of the package and the live scripts.

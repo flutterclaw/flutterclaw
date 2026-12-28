@@ -67,7 +67,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "요청한 알람과 타이머를 에이전트가 설정할 수 있게 합니다."
+            "value" : "요청한 알람과 타이머를 에이전트가 설정할 수 있게 해요."
           }
         },
         "nl" : {
@@ -97,7 +97,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ให้ตัวแทนตั้งนาฬิกาปลุกและตัวนับเวลาตามที่คุณขอ"
+            "value" : "ให้เอเจนต์ตั้งนาฬิกาปลุกและตัวนับเวลาตามที่คุณขอ"
           }
         },
         "tr" : {
@@ -115,13 +115,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cho phép tác nhân đặt báo thức và hẹn giờ mà bạn yêu cầu."
+            "value" : "Cho phép trợ lý đặt báo thức và hẹn giờ mà bạn yêu cầu."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让代理设置你要求的闹钟和计时器。"
+            "value" : "让智能体设置你要求的闹钟和计时器。"
           }
         }
       }
@@ -156,7 +156,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permite que tu agente consulte tus eventos y añada otros cuando se lo pidas."
+            "value" : "Permite que tu agente consulte tus eventos y agregue otros cuando se lo pidas."
           }
         },
         "fr" : {
@@ -192,7 +192,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "요청하면 에이전트가 일정을 찾아보고 새 일정을 추가할 수 있게 합니다."
+            "value" : "요청하면 에이전트가 일정을 찾아보고 새 일정을 추가할 수 있게 해요."
           }
         },
         "nl" : {
@@ -222,7 +222,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ให้ตัวแทนดูกิจกรรมของคุณและเพิ่มกิจกรรมใหม่เมื่อคุณขอ"
+            "value" : "ให้เอเจนต์ดูกิจกรรมของคุณและเพิ่มกิจกรรมใหม่เมื่อคุณขอ"
           }
         },
         "tr" : {
@@ -240,13 +240,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cho phép tác nhân xem sự kiện của bạn và thêm sự kiện mới khi bạn yêu cầu."
+            "value" : "Cho phép trợ lý xem sự kiện của bạn và thêm sự kiện mới khi bạn yêu cầu."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让代理在你提出要求时查看日程并添加新日程。"
+            "value" : "让智能体在你提出要求时查看日程并添加新日程。"
           }
         }
       }
@@ -281,7 +281,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permite que tu agente consulte tus eventos y añada otros cuando se lo pidas."
+            "value" : "Permite que tu agente consulte tus eventos y agregue otros cuando se lo pidas."
           }
         },
         "fr" : {
@@ -317,7 +317,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "요청하면 에이전트가 일정을 찾아보고 새 일정을 추가할 수 있게 합니다."
+            "value" : "요청하면 에이전트가 일정을 찾아보고 새 일정을 추가할 수 있게 해요."
           }
         },
         "nl" : {
@@ -347,7 +347,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ให้ตัวแทนดูกิจกรรมของคุณและเพิ่มกิจกรรมใหม่เมื่อคุณขอ"
+            "value" : "ให้เอเจนต์ดูกิจกรรมของคุณและเพิ่มกิจกรรมใหม่เมื่อคุณขอ"
           }
         },
         "tr" : {
@@ -365,13 +365,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cho phép tác nhân xem sự kiện của bạn và thêm sự kiện mới khi bạn yêu cầu."
+            "value" : "Cho phép trợ lý xem sự kiện của bạn và thêm sự kiện mới khi bạn yêu cầu."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让代理在你提出要求时查看日程并添加新日程。"
+            "value" : "让智能体在你提出要求时查看日程并添加新日程。"
           }
         }
       }
@@ -382,13 +382,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يتيح لك التقاط صور لوكيلك ومسح رمز الجهاز الذي تريد توصيله."
+            "value" : "يتيح لك التقاط صور لوكيلك ومسح رمز المضيف الذي تريد توصيله."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Umožňuje pořizovat fotky pro agenta a naskenovat kód počítače, který chcete připojit."
+            "value" : "Umožňuje pořizovat fotky pro agenta a naskenovat kód stroje, který chcete připojit."
           }
         },
         "de" : {
@@ -406,7 +406,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Te permite hacer fotos para tu agente y escanear el código de una máquina que quieras conectar."
+            "value" : "Te permite tomar fotos para tu agente y escanear el código de un equipo que quieras conectar."
           }
         },
         "fr" : {
@@ -418,19 +418,19 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आपको एजेंट के लिए फ़ोटो लेने और जिस कंप्यूटर को कनेक्ट करना है उसका कोड स्कैन करने देता है।"
+            "value" : "आपको एजेंट के लिए फ़ोटो लेने और जिस मशीन को कनेक्ट करना है उसका कोड स्कैन करने देता है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Memungkinkan Anda mengambil foto untuk agen dan memindai kode komputer yang ingin dihubungkan."
+            "value" : "Memungkinkan Anda mengambil foto untuk agen dan memindai kode mesin yang ingin dihubungkan."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ti permette di scattare foto per il tuo agente e di scansionare il codice di un computer da collegare."
+            "value" : "Ti permette di scattare foto per il tuo agente e di scansionare il codice di una macchina da collegare."
           }
         },
         "ja" : {
@@ -442,19 +442,19 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "에이전트에게 보여 줄 사진을 찍고 연결하려는 컴퓨터의 코드를 스캔할 수 있게 합니다."
+            "value" : "에이전트에게 보여 줄 사진을 찍고 연결하려는 머신의 코드를 스캔할 수 있게 해요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hiermee maak je foto’s voor je agent en scan je de code van een computer die je wilt verbinden."
+            "value" : "Hiermee maak je foto’s voor je agent en scan je de code van een machine die je wilt verbinden."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pozwala robić zdjęcia dla agenta i skanować kod komputera, który chcesz połączyć."
+            "value" : "Pozwala robić zdjęcia dla agenta i skanować kod maszyny, którą chcesz połączyć."
           }
         },
         "pt" : {
@@ -466,37 +466,37 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Позволяет делать фото для агента и сканировать код компьютера, который вы хотите подключить."
+            "value" : "Позволяет делать фото для агента и сканировать код машины, которую вы хотите подключить."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ให้คุณถ่ายรูปให้ตัวแทนและสแกนรหัสของคอมพิวเตอร์ที่คุณต้องการเชื่อมต่อ"
+            "value" : "ให้คุณถ่ายรูปให้เอเจนต์และสแกนรหัสของเครื่องที่คุณต้องการเชื่อมต่อ"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajanınız için fotoğraf çekmenizi ve bağlamak istediğiniz bilgisayarın kodunu taramanızı sağlar."
+            "value" : "Ajanınız için fotoğraf çekmenizi ve bağlamak istediğiniz makinenin kodunu taramanızı sağlar."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дає змогу робити фото для агента та сканувати код комп’ютера, який ви хочете під’єднати."
+            "value" : "Дає змогу робити фото для агента та сканувати код машини, яку ви хочете під’єднати."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cho phép bạn chụp ảnh cho tác nhân và quét mã của máy tính bạn muốn kết nối."
+            "value" : "Cho phép bạn chụp ảnh cho trợ lý và quét mã của máy bạn muốn kết nối."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让你为代理拍照，并扫描要连接的电脑的二维码。"
+            "value" : "让你为智能体拍照，并扫描要连接的主机的二维码。"
           }
         }
       }
@@ -567,7 +567,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "언급한 사람을 에이전트가 찾을 수 있게 합니다."
+            "value" : "언급한 사람을 에이전트가 찾을 수 있게 해요."
           }
         },
         "nl" : {
@@ -597,7 +597,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ให้ตัวแทนค้นหาบุคคลที่คุณพูดถึง"
+            "value" : "ให้เอเจนต์ค้นหาบุคคลที่คุณพูดถึง"
           }
         },
         "tr" : {
@@ -615,13 +615,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cho phép tác nhân tìm những người bạn nhắc đến."
+            "value" : "Cho phép trợ lý tìm những người bạn nhắc đến."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让代理找到你提到的人。"
+            "value" : "让智能体找到你提到的人。"
           }
         }
       }
@@ -674,7 +674,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Memastikan bahwa ini Anda sebelum app dibuka, jika Anda mengaktifkannya."
+            "value" : "Memastikan bahwa ini Anda sebelum aplikasi dibuka, jika Anda mengaktifkannya."
           }
         },
         "it" : {
@@ -692,7 +692,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 기능을 켜면 앱이 열리기 전에 본인인지 확인합니다."
+            "value" : "이 기능을 켜면 앱이 열리기 전에 본인인지 확인해요."
           }
         },
         "nl" : {
@@ -746,7 +746,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "如果你开启此功能，会在打开 App 前确认是你本人。"
+            "value" : "如果你开启此功能，会在打开应用前确认是你本人。"
           }
         }
       }
@@ -793,7 +793,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "एजेंट को आपकी गतिविधि, नींद और अन्य स्वास्थ्य डेटा से जुड़े सवालों के जवाब देने देता है।"
+            "value" : "एजेंट को आपकी गतिविधि, नींद और अन्य सेहत डेटा से जुड़े सवालों के जवाब देने देता है।"
           }
         },
         "id" : {
@@ -817,7 +817,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "활동, 수면 및 기타 건강 데이터에 대한 질문에 에이전트가 답할 수 있게 합니다."
+            "value" : "활동, 수면 및 기타 건강 데이터에 대한 질문에 에이전트가 답할 수 있게 해요."
           }
         },
         "nl" : {
@@ -847,7 +847,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ให้ตัวแทนตอบคำถามเกี่ยวกับกิจกรรม การนอนหลับ และข้อมูลสุขภาพอื่นๆ ของคุณ"
+            "value" : "ให้เอเจนต์ตอบคำถามเกี่ยวกับกิจกรรม การนอนหลับ และข้อมูลสุขภาพอื่นๆ ของคุณ"
           }
         },
         "tr" : {
@@ -865,13 +865,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cho phép tác nhân trả lời câu hỏi về hoạt động, giấc ngủ và dữ liệu sức khỏe khác của bạn."
+            "value" : "Cho phép trợ lý trả lời câu hỏi về hoạt động, giấc ngủ và dữ liệu sức khỏe khác của bạn."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让代理回答有关你的活动、睡眠和其他健康数据的问题。"
+            "value" : "让智能体回答有关你的活动、睡眠和其他健康数据的问题。"
           }
         }
       }
@@ -894,7 +894,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Agent kann damit Gesundheitsdaten sichern, die du ihm nennst, etwa dein Gewicht."
+            "value" : "Dein Agent kann damit Gesundheitsdaten speichern, die du ihm nennst, etwa dein Gewicht."
           }
         },
         "en" : {
@@ -918,7 +918,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "एजेंट को आपका बताया स्वास्थ्य डेटा सहेजने देता है, जैसे आपका वज़न।"
+            "value" : "एजेंट को आपका बताया सेहत डेटा सेव करने देता है, जैसे आपका वज़न।"
           }
         },
         "id" : {
@@ -942,13 +942,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "체중처럼 알려 준 건강 데이터를 에이전트가 저장할 수 있게 합니다."
+            "value" : "체중처럼 알려 준 건강 데이터를 에이전트가 저장할 수 있게 해요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hiermee kan je agent gezondheidsgegevens bewaren die je noemt, zoals je gewicht."
+            "value" : "Hiermee kan je agent gezondheidsgegevens opslaan die je noemt, zoals je gewicht."
           }
         },
         "pl" : {
@@ -972,7 +972,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ให้ตัวแทนบันทึกข้อมูลสุขภาพที่คุณบอก เช่น น้ำหนัก"
+            "value" : "ให้เอเจนต์บันทึกข้อมูลสุขภาพที่คุณบอก เช่น น้ำหนัก"
           }
         },
         "tr" : {
@@ -990,13 +990,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cho phép tác nhân lưu dữ liệu sức khỏe bạn cung cấp, chẳng hạn như cân nặng."
+            "value" : "Cho phép trợ lý lưu dữ liệu sức khỏe bạn cung cấp, chẳng hạn như cân nặng."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让代理保存你告诉它的健康数据，例如体重。"
+            "value" : "让智能体保存你告诉它的健康数据，例如体重。"
           }
         }
       }
@@ -1031,7 +1031,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Busca ordenadores cercanos que ejecutan tus agentes y se conecta a ellos."
+            "value" : "Busca equipos cercanos que ejecutan tus agentes y se conecta a ellos."
           }
         },
         "fr" : {
@@ -1067,7 +1067,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "에이전트가 실행되는 근처 컴퓨터를 찾아 연결합니다."
+            "value" : "에이전트가 실행되는 근처 컴퓨터를 찾아 연결해요."
           }
         },
         "nl" : {
@@ -1097,7 +1097,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ค้นหาคอมพิวเตอร์ใกล้คุณที่ใช้งานตัวแทนของคุณและเชื่อมต่อ"
+            "value" : "ค้นหาคอมพิวเตอร์ใกล้คุณที่ใช้งานเอเจนต์ของคุณและเชื่อมต่อ"
           }
         },
         "tr" : {
@@ -1115,13 +1115,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tìm các máy tính gần bạn đang chạy tác nhân của bạn và kết nối với chúng."
+            "value" : "Tìm các máy tính gần bạn đang chạy trợ lý của bạn và kết nối với chúng."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "查找附近运行你的代理的电脑并连接。"
+            "value" : "查找附近运行你的智能体的电脑并连接。"
           }
         }
       }
@@ -1192,7 +1192,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "근처에 무엇이 있는지 등 현재 위치에 대한 질문에 에이전트가 답할 수 있게 합니다."
+            "value" : "근처에 무엇이 있는지 등 현재 위치에 대한 질문에 에이전트가 답할 수 있게 해요."
           }
         },
         "nl" : {
@@ -1222,7 +1222,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ให้ตัวแทนตอบคำถามเกี่ยวกับตำแหน่งของคุณ เช่น มีอะไรอยู่ใกล้ๆ"
+            "value" : "ให้เอเจนต์ตอบคำถามเกี่ยวกับตำแหน่งของคุณ เช่น มีอะไรอยู่ใกล้ๆ"
           }
         },
         "tr" : {
@@ -1240,13 +1240,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cho phép tác nhân trả lời câu hỏi về nơi bạn đang ở, chẳng hạn như xung quanh có gì."
+            "value" : "Cho phép trợ lý trả lời câu hỏi về nơi bạn đang ở, chẳng hạn như xung quanh có gì."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让代理回答有关你所在位置的问题，例如附近有什么。"
+            "value" : "让智能体回答有关你所在位置的问题，例如附近有什么。"
           }
         }
       }
@@ -1293,7 +1293,7 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आपको एजेंट से बात करने और संदेश बोलकर लिखने देता है।"
+            "value" : "आपको एजेंट से बात करने और मैसेज बोलकर लिखने देता है।"
           }
         },
         "id" : {
@@ -1317,7 +1317,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "에이전트와 대화하고 메시지를 받아쓸 수 있게 합니다."
+            "value" : "에이전트와 대화하고 메시지를 받아쓸 수 있게 해요."
           }
         },
         "nl" : {
@@ -1347,7 +1347,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ให้คุณพูดคุยกับตัวแทนและพิมพ์ข้อความด้วยเสียง"
+            "value" : "ให้คุณพูดคุยกับเอเจนต์และพิมพ์ข้อความด้วยเสียง"
           }
         },
         "tr" : {
@@ -1365,13 +1365,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cho phép bạn nói chuyện với tác nhân và đọc tin nhắn."
+            "value" : "Cho phép bạn nói chuyện với trợ lý và đọc tin nhắn."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让你与代理对话并口述消息。"
+            "value" : "让你与智能体对话并口述消息。"
           }
         }
       }
@@ -1442,7 +1442,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "걸음 수와 이동 방법에 대한 질문에 에이전트가 답할 수 있게 합니다."
+            "value" : "걸음 수와 이동 방법에 대한 질문에 에이전트가 답할 수 있게 해요."
           }
         },
         "nl" : {
@@ -1472,7 +1472,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ให้ตัวแทนตอบคำถามเกี่ยวกับจำนวนก้าวและการเดินทางของคุณ"
+            "value" : "ให้เอเจนต์ตอบคำถามเกี่ยวกับจำนวนก้าวและการเดินทางของคุณ"
           }
         },
         "tr" : {
@@ -1490,13 +1490,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cho phép tác nhân trả lời câu hỏi về số bước và cách bạn di chuyển."
+            "value" : "Cho phép trợ lý trả lời câu hỏi về số bước và cách bạn di chuyển."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让代理回答有关你的步数和出行方式的问题。"
+            "value" : "让智能体回答有关你的步数和出行方式的问题。"
           }
         }
       }
@@ -1519,7 +1519,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sichert Bilder aus deinen Chats in deinen Fotos."
+            "value" : "Speichert Bilder aus deinen Chats in deinen Fotos."
           }
         },
         "en" : {
@@ -1537,19 +1537,19 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistre les images de vos chats dans vos photos."
+            "value" : "Enregistre les images de vos discussions dans vos photos."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आपकी चैट की तस्वीरें आपकी फ़ोटो में सहेजता है।"
+            "value" : "आपकी चैट की तस्वीरें आपकी फ़ोटो में सेव करता है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menyimpan gambar dari obrolan ke foto Anda."
+            "value" : "Menyimpan gambar dari chat ke foto Anda."
           }
         },
         "it" : {
@@ -1567,13 +1567,13 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "채팅의 이미지를 사진에 저장합니다."
+            "value" : "채팅의 이미지를 사진에 저장해요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bewaart afbeeldingen uit je chats bij je foto’s."
+            "value" : "Slaat afbeeldingen uit je chats op bij je foto’s."
           }
         },
         "pl" : {
@@ -1585,7 +1585,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salva imagens dos seus chats nas suas fotos."
+            "value" : "Salva imagens das suas conversas nas suas fotos."
           }
         },
         "ru" : {
@@ -1603,7 +1603,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sohbetlerinizdeki resimleri fotoğraflarınıza kaydeder."
+            "value" : "Sohbetlerinizdeki görselleri fotoğraflarınıza kaydeder."
           }
         },
         "uk" : {
@@ -1615,13 +1615,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lưu hình ảnh từ cuộc trò chuyện vào ảnh của bạn."
+            "value" : "Lưu hình ảnh từ các đoạn chat vào ảnh của bạn."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将聊天中的图片保存到你的照片。"
+            "value" : "将对话中的图片保存到你的照片。"
           }
         }
       }
@@ -1692,7 +1692,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "최근 사진에 대해 물어볼 때 에이전트가 사진을 볼 수 있게 합니다."
+            "value" : "최근 사진에 대해 물어볼 때 에이전트가 사진을 볼 수 있게 해요."
           }
         },
         "nl" : {
@@ -1722,7 +1722,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ให้ตัวแทนดูรูปภาพล่าสุดเมื่อคุณถามถึง"
+            "value" : "ให้เอเจนต์ดูรูปภาพล่าสุดเมื่อคุณถามถึง"
           }
         },
         "tr" : {
@@ -1740,13 +1740,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cho phép tác nhân xem ảnh mới nhất khi bạn hỏi về chúng."
+            "value" : "Cho phép trợ lý xem ảnh mới nhất khi bạn hỏi về chúng."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让代理在你询问时查看你最近的照片。"
+            "value" : "让智能体在你询问时查看你最近的照片。"
           }
         }
       }
@@ -1781,7 +1781,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permite que tu agente consulte, añada y marque tus recordatorios cuando se lo pidas."
+            "value" : "Permite que tu agente consulte, agregue y marque tus recordatorios cuando se lo pidas."
           }
         },
         "fr" : {
@@ -1817,7 +1817,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "요청하면 에이전트가 미리 알림을 찾아보고 추가하고 완료 처리할 수 있게 합니다."
+            "value" : "요청하면 에이전트가 미리 알림을 찾아보고 추가하고 완료 처리할 수 있게 해요."
           }
         },
         "nl" : {
@@ -1847,7 +1847,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ให้ตัวแทนดู เพิ่ม และทำเครื่องหมายเตือนความจำเมื่อคุณขอ"
+            "value" : "ให้เอเจนต์ดู เพิ่ม และทำเครื่องหมายเตือนความจำเมื่อคุณขอ"
           }
         },
         "tr" : {
@@ -1865,13 +1865,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cho phép tác nhân xem, thêm và hoàn thành lời nhắc khi bạn yêu cầu."
+            "value" : "Cho phép trợ lý xem, thêm và hoàn thành lời nhắc khi bạn yêu cầu."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让代理在你提出要求时查看、添加和完成提醒事项。"
+            "value" : "让智能体在你提出要求时查看、添加和完成提醒事项。"
           }
         }
       }
@@ -1906,7 +1906,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permite que tu agente consulte, añada y marque tus recordatorios cuando se lo pidas."
+            "value" : "Permite que tu agente consulte, agregue y marque tus recordatorios cuando se lo pidas."
           }
         },
         "fr" : {
@@ -1942,7 +1942,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "요청하면 에이전트가 미리 알림을 찾아보고 추가하고 완료 처리할 수 있게 합니다."
+            "value" : "요청하면 에이전트가 미리 알림을 찾아보고 추가하고 완료 처리할 수 있게 해요."
           }
         },
         "nl" : {
@@ -1972,7 +1972,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ให้ตัวแทนดู เพิ่ม และทำเครื่องหมายเตือนความจำเมื่อคุณขอ"
+            "value" : "ให้เอเจนต์ดู เพิ่ม และทำเครื่องหมายเตือนความจำเมื่อคุณขอ"
           }
         },
         "tr" : {
@@ -1990,13 +1990,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cho phép tác nhân xem, thêm và hoàn thành lời nhắc khi bạn yêu cầu."
+            "value" : "Cho phép trợ lý xem, thêm và hoàn thành lời nhắc khi bạn yêu cầu."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让代理在你提出要求时查看、添加和完成提醒事项。"
+            "value" : "让智能体在你提出要求时查看、添加和完成提醒事项。"
           }
         }
       }
@@ -2067,7 +2067,7 @@
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "말한 내용을 에이전트를 위한 텍스트로 변환합니다."
+            "value" : "말한 내용을 에이전트를 위한 텍스트로 변환해요."
           }
         },
         "nl" : {
@@ -2097,7 +2097,7 @@
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "แปลงสิ่งที่คุณพูดเป็นข้อความสำหรับตัวแทน"
+            "value" : "แปลงสิ่งที่คุณพูดเป็นข้อความสำหรับเอเจนต์"
           }
         },
         "tr" : {
@@ -2115,13 +2115,13 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chuyển lời bạn nói thành văn bản cho tác nhân."
+            "value" : "Chuyển lời bạn nói thành văn bản cho trợ lý."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "将你说的话转换为文字发给代理。"
+            "value" : "将你说的话转换为文字发给智能体。"
           }
         }
       }

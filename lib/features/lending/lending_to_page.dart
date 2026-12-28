@@ -71,6 +71,7 @@ class _LendingToPageState extends ConsumerState<LendingToPage> with Acting {
     if (machine == null) {
       return FcPage(
         title: words.lendingTitle,
+        grouped: true,
         child: Center(
           child: FcEmpty(icon: FcIcon.computer, title: words.lendingToGone),
         ),
@@ -125,10 +126,10 @@ class _LendingToPageState extends ConsumerState<LendingToPage> with Acting {
       if (!isLent)
         SliverToBoxAdapter(
           child: FcSection(
-            footer: words.lendingNotLent(machine.nameWithin(context)),
+            footer: words.lendingNotLent(machine.nameIn(context)),
             children: [
               FcButtonRow(
-                label: words.lendingLendTo(machine.nameWithin(context)),
+                label: words.lendingLendTo(machine.nameIn(context)),
                 icon: FcIcon.unlock,
                 busy: isBusy('lend'),
                 onPressed: () =>

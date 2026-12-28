@@ -67,6 +67,7 @@
   "phoneHelpers": "协助设备",
   "phoneHelpersWhy": "本手机上的智能体可以使用这些设备提供的功能。",
   "phoneHelperCan": "{count, plural, =0{目前未提供任何功能} other{提供 {count} 项功能}}",
+  "phoneHelperConnected": "已连接",
   "phoneHelperAway": "未连接",
   "phoneHelperOffers": "它提供的功能",
   "phoneHelperAllowed": "需你允许",

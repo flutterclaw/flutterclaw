@@ -1,0 +1,44 @@
+Read /tmp/claude-0/s/995877524076/scratchpad/agent-brief.md and /tmp/claude-0/s/995877524076/scratchpad/platform-app-brief.md first and follow them, except where this text says something else. Your key: devices.
+
+# Task: the app on real systems for the first time, with the machines of GitHub Actions
+No part of this app has ever run on iOS or on Android. This machine has no Mac and no KVM. GitHub's runners have both: `macos-26` (Xcode 26, simulators with iOS 26, UIKit with Liquid Glass) and `ubuntu-24.04` (KVM, so Android emulators are fast). The repository is public, so they cost nothing. You make the app run there, take pictures of the real screen, repair what is broken, and leave checks behind that go on doing this after every push.
+
+## What you have
+- `gh api` works for this repository (REST only, no `gh run`, no GraphQL). Runs of a branch: `repos/flutterclaw/flutterclaw/actions/runs?branch=claude/keen-ritchie-bd240i`; jobs of a run: `.../actions/runs/<id>/jobs`; log of a job: /tmp/claude-0/s/995877524076/scratchpad/ci/log.sh <job id> [pattern]; watcher that prints one line for every finished job: /tmp/claude-0/s/995877524076/scratchpad/state/ci-watch.sh <run id>. Artifacts: `.../actions/runs/<id>/artifacts`, then `.../actions/artifacts/<id>/zip`. Test at the very beginning that you can download one (into its own empty directory; it is only data); if the proxy refuses, tell the coordinator at once and find another way to see the pictures.
+- .github/workflows/ci.yml with the jobs that exist. Your work goes into a workflow of its own, .github/workflows/devices.yml (push on master and claude/**, no secrets, `permissions: contents: read`, no actions from third parties: only actions/* and commands).
+- ios/RunnerUITests (XCUITest), ios/RunnerTests, android with `adb` and `uiautomator` on the runner.
+- test/support/{app_harness,sample_world}.dart: `TestApp()..fillWithSamples()` is the real app on top of fakes with a sample life (three machines, chats, routines, a request for permission). `app.services` and `createNavigator` are all `FlutterClawApp` needs, so an entry point for a debug build is a few lines.
+- test/boot/{whole_app_test,user,model_server}.dart: the real app in one process with a scripted model server.
+
+## 1. The tour: how it really looks
+An entry point for debug builds (for example test/support/tour_main.dart, built with `-t`) shows the real app with the sample world. From outside, like a person, by the names a screen reader would say, a UI test walks through: chats, a chat with an answer, code, a table and a request for permission, the composer with the keyboard open, the menu for models, inbox, routines, a routine, agents, an agent, machines, a machine, lending, settings, a sheet, a dialog, the welcome. It takes a picture of the whole screen at every stop (iOS: `XCUIScreen.main.screenshot()` as an attachment, exported with `xcrun xcresulttool export attachments`; Android: `adb exec-out screencap -p`).
+- iPhone 17 Pro with iOS 26: light, dark, the largest normal text, one accessibility size, landscape for one chat; iPad in landscape: light. If the runner has an older simulator runtime (iOS 18 or earlier) or can get one in reasonable time: one pass there, because the bars are different.
+- Android 16 (API 36) phone: light and dark with gestures navigation, large text; a tablet or foldable size (`wm size`) light. If time allows, one pass on API 26, the oldest we support.
+- Look at every picture yourself (they are the first ones of the real thing) and compare with the ones that tests draw (build/shots). Look for: native bars missing, doubled, at the wrong place, wrong selection, covering content; glass that is not glass; safe areas; the keyboard covering the composer; flicker between native and drawn parts in a push or a sheet (take three pictures during the transition); text cut; wrong status bar color; splash screen; app icon on the home screen (light, dark, tinted; adaptive and themed on Android).
+- Put the good ones into /tmp/claude-0/s/995877524076/scratchpad/devices/shots/{ios,ipad,android,tablet}/<name>.png and write there an index.md with one line for each. Two other agents will review the look of both platforms with them.
+
+## 2. The real app
+The unchanged `lib/main.dart` as a debug build on a fresh simulator and a fresh emulator, with a scripted model server on the runner (Android reaches it as 10.0.2.2, the simulator as 127.0.0.1; plain http is allowed for home addresses, see how the screens put it):
+- first start: welcome, "your own server" as the account, name and look of the agent, first chat, an answer that streams; Stop; a tool that must ask, allowed and refused; a second start shows the same chat; the app killed in the middle of an answer and started again; into the background and back;
+- the gateway: with the app in front, a client on the runner reaches port 9120 and port 18789 (`adb forward`; the simulator shares the network of the Mac): `/api/status`, sign in with approval on the phone, a message, an answer. packages/fc_hermes has a client you can use from a small Dart program; the real `hermes` command line (a pinned commit, see docs/architecture/hermes.md) if it installs in a few minutes;
+- Android: Always available switched on: the service and its notification, the app swiped away in Recents, the gateway still answers, an exact look at `dumpsys activity services` and `dumpsys notification`; a routine that is due in two minutes runs with the app in the background; the widget and the share sheet open the app; both editions start (`play` and `full`), the sandbox of `full` installs and runs `echo hello` (x86_64);
+- iOS: notification permission, a widget in the gallery (if XCUITest can do it in reasonable time), share extension from Photos or Safari, a link `flutterclaw://…`, the background task launched with the debugger command if possible;
+- the log of the system during all this: no crash, no assertion, no "Unhandled exception", no secret (search for the key of the model server and for tokens).
+
+## 3. Repair
+Whatever is wrong, repair it where it is wrong, with a test in the right package if a test can catch it. Colleagues work in the same tree at the same time: small edits, read again before you edit. Native code (ios/, android/, packages/fc_native/{ios,android}, packages/fc_design/ios) is yours to repair, together with the colleague of key native2 (message via the coordinator if both of you need the same file). A flaw of the screens or of the design system that is a matter of taste: note it for the reviewers.
+
+## 4. What stays in the repository
+.github/workflows/devices.yml, the UI tests and scripts (scripts/ci/), well named, short, with comments that say why. The whole workflow should end within about 25 minutes for each system, must not be flaky (wait for things, never for time), and must say in the summary of the run what it did, with the pictures as an artifact (kept for 7 days). Say in docs/release.md or CONTRIBUTING.md, in one or two sentences, that it exists. docs/device-checks.md lists the checks on real phones: mark there what a simulator now does by itself.
+
+## Git: you may commit and push, with these rules (an exception from the common brief)
+- Only on the branch that is checked out, claude/keen-ritchie-bd240i. Never another branch, never force, never rebase, never `git add -A`, `stash`, `reset`, `checkout`, `restore`, `clean`.
+- Commit only what you changed: `git commit -F <message file> -- <your files>`. If a file also contains unfinished work of somebody else (`git diff HEAD -- <file>` shows lines that are not yours), commit only your part with `git apply --cached` of your own patch and a commit without paths. Before you commit, `git diff --cached --stat` must show only your files.
+- Message: a short sentence in the imperative, a paragraph with the reason if it needs one, and at the end exactly these two lines:
+  Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+  Claude-Session: https://claude.ai/code/session_01DFAuHjANBDv8fQKA7Umg1k
+- Then `git push origin claude/keen-ritchie-bd240i`. If it is refused because the remote has commits we lack: `git fetch origin claude/keen-ritchie-bd240i && git merge --no-edit FETCH_HEAD`, push again.
+- No pull request, no comments, no change of repository settings, no secrets, nothing with personal data. Never the name of a model in files or messages, except the line above.
+- Runs are slow: put several things to look at into one push, and work on something else while one runs. For quick trials let devices.yml take only the job you need, and restore it afterwards.
+
+Report: what runs on which system with links to the runs and numbers (time of a start, sizes), each defect with its cause and what you did, the list of pictures, what could not be proven on simulators and emulators.

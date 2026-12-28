@@ -335,7 +335,10 @@ final class TurnTracker {
     }
     if (live == null || isOver(generation)) return false;
     if (_wasShown(live, event)) return true;
-    live.complete(event, storesStop: !isOwnGateway);
+    live.complete(
+      event,
+      storesStop: !isOwnGateway || event.assistantRowId != null,
+    );
     if (event.userRowId case final row?) {
       _nameRow(_stretches.startOfTurn(live.stretch), row, event.submissionId);
     }

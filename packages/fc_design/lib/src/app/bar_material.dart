@@ -97,7 +97,8 @@ class _SmallTitle extends StatelessWidget {
     final page = parts.page;
     final type = context.type;
     final colors = context.colors;
-    final opens = page.onTitleTap != null || page.titleMenu.isNotEmpty;
+    // Android marks what drops down. A title that leads to a page has no symbol.
+    final hasMenu = page.onTitleTap == null && page.titleMenu.isNotEmpty;
     // Two lines have to fit into the fixed height of the bar.
     return MediaQuery.withClampedTextScaling(
       maxScaleFactor: 1.4,
@@ -140,7 +141,7 @@ class _SmallTitle extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (opens)
+                  if (hasMenu)
                     Padding(
                       padding: const EdgeInsetsDirectional.only(
                         start: FcSpace.x1,

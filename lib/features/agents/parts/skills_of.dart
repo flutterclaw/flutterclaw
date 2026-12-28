@@ -29,9 +29,21 @@ class SkillsOf extends ConsumerWidget {
       case null:
         return builder(context, null, const []);
       case final MachineShelf shelf:
-        return builder(context, shelf, [
-          for (final skill in shelf.all.watch(context)) Skill.elsewhere(skill),
-        ]);
+        final all = shelf.all.watch(context);
+        final link = agent.machine.link.watch(context);
+        final skills = [for (final skill in all) Skill.elsewhere(skill)];
+        if (skills.isNotEmpty) return builder(context, shelf, skills);
+        // Nothing may mean that they were not read yet.
+        return Loaded<bool>.sliver(
+          key: ValueKey(shelf),
+          load: () async {
+            await shelf.book.refresh(shelf.agentId);
+            return true;
+          },
+          about: link.isUp,
+          waiting: const FcSkeleton.rows(6),
+          builder: (context, _, _) => builder(context, shelf, skills),
+        );
       case final PhoneShelf shelf:
         final revisions = ref.watch(agentRevisions);
         return ListenableBuilder(

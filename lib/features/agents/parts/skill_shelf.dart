@@ -32,7 +32,8 @@ final class Skill {
     this.version = '',
     this.source,
     this.files = const [],
-    this.missing = const [],
+    this.lacks = const [],
+    this.unavailableReason,
     this.need,
     this.warnings = const [],
     this.useCount = 0,
@@ -53,7 +54,7 @@ final class Skill {
         version: info.version,
         source: Uri.tryParse(info.sourceUrl ?? ''),
         files: info.files,
-        missing: [?info.unavailableReason],
+        unavailableReason: info.unavailableReason,
         need: info.need,
         warnings: info.warnings,
         useCount: info.useCount,
@@ -66,7 +67,7 @@ final class Skill {
         description: skill.description ?? '',
         isEnabled: skill.isEnabled,
         emoji: skill.emoji,
-        missing: skill.missing,
+        lacks: skill.missing,
       );
 
   /// Its name on its machine, such as `meeting-notes`.
@@ -84,11 +85,14 @@ final class Skill {
   /// What belongs to it besides its instructions, such as programs.
   final List<String> files;
 
-  /// What it needs and does not find, in the words of its machine.
-  final List<String> missing;
+  /// What it needs and does not find on another machine.
+  final List<SkillLack> lacks;
 
-  /// The same for the app, which knows where to get it. Null on other machines.
+  /// What it needs and does not find on this phone.
   final SkillNeed? need;
+
+  /// The same in the words of the runtime.
+  final String? unavailableReason;
 
   /// What the check of a download has found, in the words of the runtime.
   final List<String> warnings;
@@ -133,6 +137,9 @@ sealed class SkillShelf {
 
   bool get canSwitch;
 
+  /// Whether a switch is about all agents of the machine, and not only this one.
+  bool get isForAllAgents;
+
   Future<void> setEnabled(String skillId, {required bool enabled});
 
   /// The instructions in Markdown, without the lines for programs above them.
@@ -149,6 +156,9 @@ final class PhoneShelf extends SkillShelf {
 
   @override
   bool get canSwitch => true;
+
+  @override
+  bool get isForAllAgents => false;
 
   Future<List<Skill>> all() async => [
     for (final info in await home.skills(agentId)) Skill.here(info),
@@ -183,6 +193,9 @@ final class MachineShelf extends SkillShelf {
 
   @override
   final bool canSwitch;
+
+  @override
+  bool get isForAllAgents => book.isForAllAgents;
 
   Live<List<SkillSummary>> get all => book.of(agentId);
 

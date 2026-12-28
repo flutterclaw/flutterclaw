@@ -90,7 +90,7 @@
   "inboxGroupWho": "Todas las personas del grupo podrán dar tareas a tus agentes y leer las respuestas.",
   "inboxSenderYes": "Dejar que escriba",
   "inboxGroupYes": "Dejar que el grupo escriba",
-  "inboxSenderNo": "No permitir",
+  "inboxSenderNo": "Esta persona no",
   "inboxGroupNo": "Este grupo no",
   "inboxSenderDone": "{name} ya puede escribir a tus agentes",
   "inboxGroupDone": "El grupo ya puede escribir a tus agentes"

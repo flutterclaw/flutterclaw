@@ -1,4 +1,5 @@
-// Writes down recordings with the recognition of the phone.
+// Writes down recordings with the recognition of the phone, and prepares them for
+// its player.
 // Generate with tool/gen_pigeon.sh.
 import 'package:pigeon/pigeon.dart';
 
@@ -48,6 +49,13 @@ abstract class HearingHostApi {
   /// for it at once, and the next recording has its turn. Does nothing when there
   /// is none.
   void cancel(String path);
+
+  /// The path under which the player of the system opens the sound file at [path].
+  /// That is a copy on iOS, which goes by the ending of a name and knows no Ogg
+  /// file; whoever asks removes it. Null for a kind of file that the phone does not
+  /// know. On Android the player looks into the file by itself.
+  @async
+  String? playable(String path);
 
   /// Turns no microphone on and asks for no permission.
   @async

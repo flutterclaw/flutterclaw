@@ -9,10 +9,11 @@ import '../strings.dart';
 import 'attachment.dart';
 import 'file_card.dart';
 import 'picture.dart';
+import 'voice_message.dart';
 
 /// The pictures of a message: one in its own shape, several as tiles of the same
 /// size, at most four of them, with the number of the others on the last one.
-/// Everything else is listed below as cards.
+/// Everything else is listed below as cards, and recordings as bubbles of their own.
 class FcAttachmentGrid extends StatelessWidget {
   const FcAttachmentGrid({
     required this.attachments,
@@ -65,10 +66,17 @@ class FcAttachmentGrid extends StatelessWidget {
             Align(
               alignment: alignment,
               heightFactor: 1,
-              child: FcFileCard(
-                attachment: one,
-                onOpen: onOpen == null ? null : () => onOpen!(one),
-              ),
+              child: switch (one.sound) {
+                final sound? => FcVoiceMessage(
+                  attachment: one,
+                  sound: sound,
+                  place: FcVoicePlace.said,
+                ),
+                null => FcFileCard(
+                  attachment: one,
+                  onOpen: onOpen == null ? null : () => onOpen!(one),
+                ),
+              },
             ),
       ],
     );

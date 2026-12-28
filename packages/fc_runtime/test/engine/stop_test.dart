@@ -110,6 +110,46 @@ void main() {
       expectValid(engine.llm.requests.last.messages);
     });
 
+    test('before any words is stored, for nobody but clients that ask for '
+        'it', () async {
+      final engine = TestEngine(
+        tools: [_patient('send')],
+        llm: FakeLlm(
+          replies: [
+            FakeLlm.hang(),
+            FakeLlm.callTool('send', {}),
+            FakeLlm.say('Fine.'),
+          ],
+        ),
+      );
+      final session = await engine.newSession();
+      await engine.submit(session.id, 'One');
+      await engine.until(() => engine.llm.requests.isNotEmpty);
+      await engine.prompts.interrupt(session.id);
+      await engine.submit(session.id, 'Two');
+      await engine.until(() => engine.toolBox.contexts.isNotEmpty);
+      await engine.prompts.interrupt(session.id);
+      final rows = engine.sessions
+          .messages(session.id, const MessageQuery(limit: 100))
+          .messages;
+      final ends = [
+        for (final row in rows)
+          if (row.finish == 'interrupted') row,
+      ];
+      expect(ends.map((row) => row.displayKind), everyElement('hidden'));
+      expect(ends.map((row) => row.turnId), [
+        for (final row in rows)
+          if (row.role == 'user') row.turnId,
+      ]);
+      expect(engine.events.whereType<TurnCompleted>().map((end) => end.text), [
+        '',
+        '',
+      ]);
+      expect(engine.sessions.find(session.id)!.preview, 'Two');
+      await engine.ask(session.id, 'And now?');
+      expectValid(engine.llm.requests.last.messages);
+    });
+
     test('does not wait for a tool that ignores it, and never uses its late '
         'result', () async {
       final gate = Completer<ToolResult>();
@@ -306,6 +346,10 @@ void main() {
           .messages
           .singleWhere((message) => message.displayKind == DisplayKind.steer);
       expect(note.submissionId, receipt.submissionId);
+      expect(
+        engine.events.whereType<MessageRevised>().map((news) => news.messageId),
+        [note.id],
+      );
       expect(engine.transcript(session.id), [
         'user: Paint it',
         'assistant: ',

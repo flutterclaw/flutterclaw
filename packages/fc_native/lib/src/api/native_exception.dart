@@ -26,6 +26,9 @@ enum NativeErrorCode {
   /// Something has to be installed first.
   missing,
 
+  /// The storage of the phone is full, or nearly.
+  noSpace,
+
   /// The phone is locked.
   locked,
 

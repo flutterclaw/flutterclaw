@@ -44,6 +44,7 @@ class _HelperPageState extends ConsumerState<HelperPage>
     if (helper == null) {
       return FcPage(
         title: words.phoneHelpers,
+        grouped: true,
         child: Center(
           child: SingleChildScrollView(
             child: FcEmpty(
@@ -65,7 +66,7 @@ class _HelperPageState extends ConsumerState<HelperPage>
             icon: FcIcon.phone,
             title: helper.name,
             state: helper.isConnected
-                ? words.channelsConnected
+                ? words.phoneHelperConnected
                 : words.phoneHelperAway,
             tone: helper.isConnected ? FcTone.success : FcTone.neutral,
           ),

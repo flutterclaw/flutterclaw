@@ -51,6 +51,29 @@ void main() {
     }
   });
 
+  test('days of the month are written as in each language', () {
+    String said(String language, String days) {
+      final words = lookupWords(Locale(language));
+      final when = When(words, now, is24Hours: true);
+      return words.cronSchedule('0 8 $days * *', when);
+    }
+
+    expect(said('fr', '1'), 'Chaque mois le 1er, 08:00');
+    expect(said('fr', '1,21'), 'Chaque mois les 1er et 21, 08:00');
+    expect(said('de', '1,15'), 'Monatlich am 1. und 15. um 08:00');
+    expect(said('ja', '1,15'), contains('1日'));
+  });
+
+  test('every 21 minutes is not every minute', () {
+    final words = lookupWords(const Locale('ru'));
+    expect(words.everyInterval(const Duration(minutes: 1)), 'Каждую минуту');
+    expect(
+      words.everyInterval(const Duration(minutes: 21)),
+      'Каждую 21 минуту',
+    );
+    expect(words.routinesMinutes(5), 'Минут');
+  });
+
   test('intervals are said in their largest unit', () {
     expect(words.everyInterval(const Duration(days: 1)), 'Every day');
     expect(words.everyInterval(const Duration(days: 14)), 'Every 2 weeks');

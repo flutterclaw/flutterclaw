@@ -124,15 +124,20 @@ final class ModelCall {
         _feed
           ..clearWaiting()
           ..drafted(name);
-      case LlmRetrying(:final wait):
+      case LlmRetrying(:final wait, :final error):
         _kernel.host.status.isOnline
             ? _feed.status(
-                'retrying',
+                switch (error.failure) {
+                  LlmFailure.rateLimit ||
+                  LlmFailure.upstreamRateLimit => 'limited',
+                  _ => 'retrying',
+                },
                 wait.inSeconds < 1
                     ? _kernel.say('Trying again')
                     : _kernel.say('Trying again in {length}', {
                         'length': _kernel.say.length(wait),
                       }),
+                until: _kernel.clock.now().add(wait),
               )
             : _feed.status(
                 'waiting_network',
@@ -143,7 +148,10 @@ final class ModelCall {
           'fallback',
           _kernel.say('Continuing with {model}', {'model': to.model}),
         );
-      case LlmStarted() || LlmCompleted():
+      case LlmStarted():
+        // The provider answers, though its first word can take long.
+        _feed.clearWaiting();
+      case LlmCompleted():
         break;
     }
   }

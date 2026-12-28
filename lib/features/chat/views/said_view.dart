@@ -46,7 +46,12 @@ class SaidView extends StatelessWidget {
       text: message.text,
       attachments: [
         for (final file in message.files)
-          attachmentOf(words, file, progress: progress),
+          attachmentOf(
+            words,
+            file,
+            progress: progress,
+            sound: acts.sounds.of(file),
+          ),
       ],
       onOpen: (attachment) => acts.open(
         message.files.firstWhere((file) => file.id == attachment.id),
@@ -58,6 +63,16 @@ class SaidView extends StatelessWidget {
         null => null,
       },
       actions: [
+        // A tap on it plays, so what else can be done stands here.
+        if (message.files.where((file) => acts.sounds.of(file) != null)
+            case final sounds when sounds.length == 1)
+          for (final action in acts.actionsOf(sounds.single))
+            FcAction(
+              label: action.label,
+              icon: action.icon,
+              section: 1,
+              onSelected: action.onSelected,
+            ),
         if (message.canEdit && info.can(Ability.edit))
           FcAction(
             label: words.appEdit,

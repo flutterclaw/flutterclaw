@@ -99,7 +99,8 @@ class _PhoneRow extends ConsumerWidget {
           title: words.appThisPhone,
           subtitle: [
             state.label,
-            if (state.isReady) words.machinesAgents(agents.length),
+            if (state.tone == FcTone.success)
+              words.machinesAgents(agents.length),
           ].join(' · '),
           subtitleTone: state.tone,
           trailing: state.isReady ? _facesOf(context, agents) : null,
@@ -133,13 +134,7 @@ class _MachineRow extends ConsumerWidget {
     final fleet = ref.watch(fleetProvider);
     final state = MachineState.watch(context, machine);
     final info = machine.info.watch(context);
-    final program = switch (info.version) {
-      final version? => words.machinesProgram(
-        machine.kind.programName ?? '',
-        version,
-      ),
-      null => machine.kind.programName ?? '',
-    };
+    final program = machine.kind.programName;
     final spot = MachineSpot(machine.id);
     void open() => context.open(spot);
     void move(int by) {
@@ -161,7 +156,7 @@ class _MachineRow extends ConsumerWidget {
         iconTone: state.isInTheWay ? state.tone : null,
         iconTile: true,
         title: info.name,
-        subtitle: [state.label, if (!state.isInTheWay) program].join(' · '),
+        subtitle: [state.label, if (!state.isInTheWay) ?program].join(' · '),
         subtitleTone: state.tone,
         trailing: state.isInTheWay
             ? null

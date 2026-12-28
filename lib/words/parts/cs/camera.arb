@@ -1,0 +1,13 @@
+{
+  "cameraTakingPicture": "{agent} fotí",
+  "cameraFilming": "{agent} natáčí video bez zvuku",
+  "cameraFilmingSound": "{agent} natáčí video a nahrává zvuk",
+  "cameraOpening": "Otevírá se fotoaparát…",
+  "cameraCountdown": "Začne za {seconds} s",
+  "cameraRecording": "Nahrává se, zbývá {seconds} s",
+  "cameraSaving": "Ukládá se…",
+  "cameraStop": "Zastavit",
+  "cameraScanTitle": "Namiřte fotoaparát na kód",
+  "cameraClose": "Zavřít",
+  "cameraNotAvailable": "Fotoaparát nelze použít. Zkontrolujte v nastavení telefonu, že ho FlutterClaw smí používat."
+}

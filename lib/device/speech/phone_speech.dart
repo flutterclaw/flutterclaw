@@ -90,10 +90,7 @@ final class PhoneSpeech implements Speech {
   Future<Listening> listen({Duration? endsAfterPause}) => _ear.run(() async {
     _isTurning = _box.isHeld = true;
     try {
-      // The words of a dictation are not lost because something else begins.
-      await _hearing?.finish();
-      await _hearing?.released;
-      await _box.stop();
+      await _finish();
       final obstacle = await _recognizer.prepare();
       if (obstacle != null) throw SpeechUnavailable(obstacle);
       if (await _sound.isInCall()) {
@@ -120,6 +117,22 @@ final class PhoneSpeech implements Speech {
     } finally {
       _isTurning = false;
       if (_hearing == null) _box.isHeld = false;
+    }
+  });
+
+  /// The words of a dictation are not lost because something else begins.
+  Future<void> _finish() async {
+    await _hearing?.finish();
+    await _hearing?.released;
+    await _box.stop();
+  }
+
+  /// Ends what is heard or read aloud, and leaves the sound to somebody else.
+  Future<void> silence() => _ear.run(() async {
+    await _finish();
+    if (_givingBack case final timer? when timer.isActive) {
+      timer.cancel();
+      await _sound.release(SoundUse.voice);
     }
   });
 

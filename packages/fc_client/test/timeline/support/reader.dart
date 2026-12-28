@@ -51,14 +51,17 @@ String neutral(String text) => text.replaceAll(
 );
 
 /// Things that were first seen on a page that began in the middle of a turn keep
-/// the ids they got there.
-String nameless(String text) => text.replaceAll(
-  RegExp(
-    r'^ *\S+ (?=(?:USER|REPLY|WORK|TOOL|THOUGHT|INTERIM|NOTICE|FAILURE)\b)',
-    multiLine: true,
-  ),
-  '',
-);
+/// the ids they got there. A summary can be put between rows that were read long
+/// ago and are not read again.
+String nameless(String text) => text
+    .replaceAll(
+      RegExp(
+        r'^ *\S+ (?=(?:USER|REPLY|WORK|TOOL|THOUGHT|INTERIM|NOTICE|FAILURE)\b)',
+        multiLine: true,
+      ),
+      '',
+    )
+    .replaceAll(RegExp(r'^NOTICE compacted.*\n?', multiLine: true), '');
 
 String loaded(Tape tape) {
   final book = bookOf(tape)
@@ -281,9 +284,7 @@ final class Reader {
   /// The app was ended and starts again with what it remembers.
   void restart() {
     final rows = book.lastRows(10);
-    final facts = rows.isEmpty
-        ? null
-        : book.keys.toJson(firstRow: rows.first.rowId!);
+    final facts = rows.isEmpty ? null : book.keys.toJson(rows);
     final notes = jsonEncode({'notes': book.waiting.unreadNotes});
     book = bookOf(
       tape,

@@ -8,6 +8,7 @@ import '../../foundation/theme.dart';
 import '../../material/soft_size.dart';
 import '../attachments/attachment.dart';
 import '../attachments/chip.dart';
+import '../attachments/voice_message.dart';
 import '../markdown/direction.dart';
 import '../quiet.dart';
 import 'controller.dart';
@@ -18,6 +19,9 @@ class ComposerTray extends StatelessWidget {
 
   final FcComposerController controller;
   final ValueChanged<FcAttachment>? onOpen;
+
+  /// The next one shows a little, as with other files.
+  static const double _soundWidth = 300;
 
   @override
   Widget build(BuildContext context) {
@@ -49,14 +53,26 @@ class ComposerTray extends StatelessWidget {
                   spacing: FcSpace.x2,
                   children: [
                     for (final attachment in attachments)
-                      FcAttachmentChip(
-                        key: ValueKey(attachment.id),
-                        attachment: attachment,
-                        onTap: onOpen == null
-                            ? null
-                            : () => onOpen!(attachment),
-                        onRemove: () => controller.detach(attachment.id),
-                      ),
+                      if (attachment.sound case final sound?)
+                        SizedBox(
+                          key: ValueKey(attachment.id),
+                          width: _soundWidth,
+                          child: FcVoiceMessage(
+                            attachment: attachment,
+                            sound: sound,
+                            place: FcVoicePlace.waiting,
+                            onRemove: () => controller.detach(attachment.id),
+                          ),
+                        )
+                      else
+                        FcAttachmentChip(
+                          key: ValueKey(attachment.id),
+                          attachment: attachment,
+                          onTap: onOpen == null
+                              ? null
+                              : () => onOpen!(attachment),
+                          onRemove: () => controller.detach(attachment.id),
+                        ),
                   ],
                 ),
               ),

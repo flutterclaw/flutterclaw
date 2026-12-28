@@ -63,6 +63,9 @@ internal class Hearing(
 
     override fun cancel(path: String) = asked.filter { it.path == path }.forEach { it.work.cancel() }
 
+    /** ExoPlayer looks into a file and does not go by its name. */
+    override suspend fun playable(path: String): String? = path
+
     override suspend fun languages(): HeardLanguages = Languages(context).find()
 
     /** Main thread, as the recognition wants it. */

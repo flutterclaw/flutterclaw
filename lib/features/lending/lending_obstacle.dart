@@ -21,7 +21,7 @@ class LendingObstacle extends StatelessWidget {
     final words = context.words;
     final warning = machine.info.watch(context).warning;
     if (warning == null) return const SizedBox(width: double.infinity);
-    final name = machine.nameWithin(context);
+    final name = machine.nameIn(context);
     final missing = warning.missing;
     return Inset(
       top: FcSpace.x4,

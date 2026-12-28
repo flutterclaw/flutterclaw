@@ -16,9 +16,21 @@ final class ClarifyRequestEvent extends HermesEvent {
 
 /// An approval or a question was answered, by anyone, or expired.
 final class PromptSettledEvent extends HermesEvent {
-  const PromptSettledEvent(this.promptId);
+  PromptSettledEvent._(JsonMap json)
+    : promptId = json.requireStr('prompt_id'),
+      reason = json.text('reason'),
+      choice = ApprovalChoice.parse(json.str('choice')),
+      answeredBy = json.text('answered_by');
 
   final String promptId;
+
+  /// `resolved`, `timeout` or `interrupted`. Like the rest, only the gateway of
+  /// this app says it.
+  final String? reason;
+  final ApprovalChoice? choice;
+
+  /// The name of the client that answered.
+  final String? answeredBy;
 }
 
 /// Approvals were withdrawn because their turn ended.

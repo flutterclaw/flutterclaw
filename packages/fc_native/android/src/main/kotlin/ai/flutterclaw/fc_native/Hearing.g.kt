@@ -275,6 +275,13 @@ interface HearingHostApi {
    * is none.
    */
   fun cancel(path: String)
+  /**
+   * The path under which the player of the system opens the sound file at [path].
+   * That is a copy on iOS, which goes by the ending of a name and knows no Ogg
+   * file; whoever asks removes it. Null for a kind of file that the phone does not
+   * know. On Android the player looks into the file by itself.
+   */
+  suspend fun playable(path: String): String?
   /** Turns no microphone on and asks for no permission. */
   suspend fun languages(): HeardLanguages
 
@@ -320,6 +327,25 @@ interface HearingHostApi {
               HearingPigeonUtils.wrapError(exception)
             }
             reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.HearingHostApi.playable$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val pathArg = args[0] as String
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.playable(pathArg))
+              } catch (exception: Throwable) {
+                HearingPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
           }
         } else {
           channel.setMessageHandler(null)

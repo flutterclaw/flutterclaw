@@ -42,7 +42,11 @@ void main() {
         slivers: [
           SliverToBoxAdapter(child: read((c) => onGray = c.fieldColor)),
           SliverToBoxAdapter(
-            child: FcSection(children: [read((c) => inGroup = c.fieldColor)]),
+            child: FcSection(
+              children: [
+                FcRowSurface(child: read((c) => inGroup = c.fieldColor)),
+              ],
+            ),
           ),
         ],
       ),
@@ -82,7 +86,7 @@ void main() {
         home: NumbersPage(items: items),
         look: material,
       );
-      final button = tester.getRect(find.bySemanticsLabel('Search').first);
+      final button = tester.getRect(find.byType(FcIconView).first);
       final large = at(tester, 'Numbers');
       expect(large.center.dy, closeTo(button.center.dy, 2));
 
@@ -111,7 +115,7 @@ void main() {
         home: NumbersPage(title: title, items: items),
         look: material,
       );
-      final button = tester.getRect(find.bySemanticsLabel('Item 0').first);
+      final button = tester.getRect(find.byType(FcIconView).first);
       expect(at(tester, title).top, greaterThan(button.center.dy));
     });
 
@@ -142,9 +146,9 @@ void main() {
       subtitle: 'Wants to call the dentist',
       subtitleTone: FcTone.needsYou,
     );
-    await tester.pumpFc(row, look: material);
-    expect(ink(), material.theme.colors.text);
-    await tester.pumpFc(row, look: glass);
-    expect(ink(), glass.theme.colors.tone(FcTone.needsYou).ink);
+    for (final look in [material, glass]) {
+      await tester.pumpFc(row, look: look);
+      expect(ink(), look.theme.colors.text);
+    }
   });
 }

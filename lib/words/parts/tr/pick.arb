@@ -1,0 +1,21 @@
+{
+  "pickModel": "Model",
+  "pickModelHint": "Model ara",
+  "pickModelNone": "“{query}” ile eşleşen model yok.",
+  "pickModelEmpty": "Henüz model yok.",
+  "pickModelAccounts": "Hesap bağla",
+  "pickModelDefault": "Ajanın modeli",
+  "pickModelContext": "{size} token hatırlar",
+  "pickModelNoImages": "Görselleri göremez",
+  "pickEffort": "Düşünme",
+  "pickEffortNone": "Kapalı",
+  "pickEffortMinimal": "En az",
+  "pickEffortLow": "Düşük",
+  "pickEffortMedium": "Orta",
+  "pickEffortHigh": "Yüksek",
+  "pickEffortXhigh": "Çok yüksek",
+  "pickEffortMax": "En yüksek",
+  "pickAgent": "Kim yanıtlasın?",
+  "pickAgentNone": "Henüz ajan yok.",
+  "pickAgentUnreachable": "Bağlı değil"
+}

@@ -7,6 +7,7 @@ import '../strings.dart';
 import 'code_text.dart';
 import 'excerpt.dart';
 import 'languages.dart';
+import 'lasting_head.dart';
 import 'well_header.dart';
 
 /// Code in a well, with its language and a button that copies it. Wide lines
@@ -51,27 +52,22 @@ class FcCodeBlock extends StatelessWidget {
     return Semantics(
       container: true,
       child: CodeWell(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            WellHeader(label: label, copy: () => code),
-            if (preview == null)
-              _code(code)
-            else
-              Excerpt(
-                id: id,
-                lines: lines,
-                preview: preview,
-                title: label,
-                text: () => code,
-                builder: (context, count) => _code(
-                  count == lines
-                      ? code
-                      : code.split('\n').take(count).join('\n'),
+        child: LastingHead(
+          head: WellHeader(label: label, copy: () => code),
+          body: preview == null
+              ? _code(code)
+              : Excerpt(
+                  id: id,
+                  lines: lines,
+                  preview: preview,
+                  title: label,
+                  text: () => code,
+                  builder: (context, count) => _code(
+                    count == lines
+                        ? code
+                        : code.split('\n').take(count).join('\n'),
+                  ),
                 ),
-              ),
-          ],
         ),
       ),
     );

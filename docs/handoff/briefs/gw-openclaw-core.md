@@ -1,0 +1,17 @@
+# OpenClaw protocol: handshake, pairing, chat, sessions. YOUR KEY: gwo
+You own: lib/src/openclaw/openclaw_module.dart, lib/src/openclaw/{wire,auth,encode}/**, lib/src/openclaw/methods/{chat,sessions,agent,approvals,devices,…}.dart, test/openclaw/** except test/openclaw/{node,catalog}.
+A colleague ("gwn") adds the node role and the methods for lists and settings on top of your method table. STEP 1, in your first 20 minutes: publish the method table (name, needed scope, parameter readers, handler, error type), the connection class as far as others need it, and empty registered files
+`methods/catalog.dart` and `node/node_host.dart`; note "TABLE READY" in your progress notes.
+
+Read: audit/openclaw-wire.md lines 1-715 completely, the schemas of Appendix A you need by grep; audit/openclaw-lab.md sections 1, 3 to 8; audit/openclaw-node.md 1 to 5; traces in /home/user/lab/openclaw/traces. Reference: /home/user/openclaw/openclaw/src/gateway/server, packages/gateway-protocol, and for the clients ui/ (Control UI), src/tui, src/cli, apps/ios, apps/android.
+The core has device records with tokens per role and scopes, setup codes and a sign-in broker: lib/src/auth/client_store.dart (saveDevice, issueDeviceToken, verify), setup_codes.dart.
+
+Build:
+1. Sockets on any path the clients use, frames, connect.challenge first, 64 KB before hello (quotaBytes), 15 pipelined frames, timeouts, version negotiation, verification order and error codes of §5.4 and §6, close codes and reasons as measured, per-connection seq, tick and ping as slow as allowed, shutdown event and 1012, starting state 1013.
+2. Authentication: shared token (an access key of the owner works as token or password), device signature v3 and v2 with the published vectors, device tokens per role, bootstrap tokens of setup codes (limited profile, node first, then operator), pairing requests with requestId, reasons, expiry, approval on the phone through SignInBroker or an equivalent
+   the app can show (say in your report exactly what the app must call), device.pair.* methods and events, token rotation, revocation closes with 4001. Clients on loopback without a device: as decided in docs/architecture/security.md; never silently trusted.
+3. hello-ok with everything the CLI, TUI, Control UI and mobile apps need (features, snapshot, auth.recoveryScope, policy), scopes and event guards of §8.
+4. Chat: chat.send (idempotency key is the submission id), chat.history, chat.abort, chat.inject if used, agent, agent.wait, chat and agent events with their order (deltaText plus full message, the replacing delta before final, thinking only on agent events), sessions.list/preview/resolve/patch/reset/delete/compact/subscribe/messages.subscribe with initialHistory, session keys
+   `agent:<id>:<rest>` for every session, also those started by Hermes clients or the app; exec and plugin approvals for clients that declared the capability; questions; attachments; commands typed as text; send to a channel.
+5. Leniency: unknown optional fields from newer clients are ignored where §13.6 says so.
+Tests: published vectors, every connect error, pairing with upgrades, setup code flow, chat streams compared with the traces (reduced fixtures), two clients, reconnect, slow client, and our own client package fc_openclaw (dev dependency) talking to it over a real socket. If time allows, drive the scripted scenarios of openclaw-lab.md §3.1 against your server and report the result per scenario.

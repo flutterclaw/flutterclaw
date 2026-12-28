@@ -94,7 +94,7 @@ void main() {
     const [ConnectionsSpot()],
     then: (tester, app) async {
       await tester.scrollUntilVisible(
-        find.text('Another program'),
+        find.text(shownWords.phoneProgram),
         400,
         scrollable: find.byType(Scrollable).last,
       );
@@ -131,14 +131,14 @@ void main() {
     'guide desktop',
     [..._small, AppLooks.iPad],
     const [ConnectionsSpot()],
-    then: guide('Hermes Desktop'),
+    then: guide(shownWords.phoneDesktop),
   );
   picture(
     'guide terminal',
     _small,
     const [ConnectionsSpot()],
-    then: guide('Hermes in the terminal', (tester) async {
-      await tester.tap(find.text('Make the command'));
+    then: guide(shownWords.phoneTerminal, (tester) async {
+      await tester.tap(find.text(shownWords.phoneMakeCommand));
       await tester.pumpAndSettle();
     }),
   );
@@ -146,31 +146,31 @@ void main() {
     'guide openclaw',
     [..._small, AppLooks.glassDark],
     const [ConnectionsSpot()],
-    then: guide('OpenClaw app'),
+    then: guide(shownWords.phoneOpenClaw),
   );
   picture(
     'guide agent',
     _small,
     const [ConnectionsSpot()],
     prepare: openPeerPort,
-    then: guide('Another agent', (tester) async {
+    then: guide(shownWords.phoneAgent, (tester) async {
       await tester.enterText(find.byType(EditableText), 'Vera');
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Make a key'));
-      await tester.tap(find.text('Make a key'));
+      await tester.ensureVisible(find.text(shownWords.phoneMakeKey));
+      await tester.tap(find.text(shownWords.phoneMakeKey));
       await tester.pumpAndSettle();
     }),
   );
   picture('guide program', _small, const [
     ConnectionsSpot(),
-  ], then: guide('Another program'));
+  ], then: guide(shownWords.phoneProgram));
   picture(
     'guide closed',
     _small,
     const [ConnectionsSpot()],
     prepare: (app) => app.thisPhone.connections.status.value =
         const GatewayStatus(reach: GatewayReach.loopback),
-    then: guide('Hermes Desktop'),
+    then: guide(shownWords.phoneDesktop),
   );
   picture('linux', AppLooks.all, const [LinuxSpot()]);
   picture('linux installing', _small, const [
@@ -207,7 +207,6 @@ void main() {
         ..status.value = statusWith(app, networks: [wifi, vpn]);
       await app.pump(
         tester,
-        // There are no words in Arabic yet, so the app stays left to right.
         home: const Directionality(
           textDirection: TextDirection.rtl,
           child: ConnectionsPage(),

@@ -16,6 +16,7 @@ import android.app.NotificationManager
 import android.content.Intent
 import android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
 import android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+import java.time.Duration
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
@@ -129,6 +130,32 @@ class ServiceTest : PhoneTest() {
         assertTrue(shadowOf(service).isStoppedBySelf)
         assertFalse(native.service.isRunning)
         assertNotNull(service.shown)
+    }
+
+    @Test
+    fun `whoever changes their mind twice gets the service`() {
+        val asked = List(2) { round ->
+            GlobalScope.async(Dispatchers.Unconfined) { native.service.start(words) }
+                .also { if (round == 0) native.service.stop() }
+        }
+        buildService(FcService::class.java, shadow.nextStartedService).create().startCommand(0, 1)
+        settle()
+        assertEquals(listOf(null, null), asked.map { it.getCompletionExceptionOrNull() })
+        assertTrue(native.service.isRunning)
+    }
+
+    @Test
+    fun `when Android never starts it, the next request asks again`() {
+        val first = GlobalScope.async(Dispatchers.Main.immediate) { native.service.start(words) }
+        val late = assertNotNull(shadow.nextStartedService)
+        pass(Duration.ofSeconds(11))
+        assertEquals("failed", (first.getCompletionExceptionOrNull() as NativeError).code)
+        // It comes after all, and nobody expects it any more.
+        val service = buildService(FcService::class.java, late).create().startCommand(0, 1).get()
+        assertTrue(shadowOf(service).isStoppedBySelf)
+        assertFalse(native.service.isRunning)
+        start()
+        assertTrue(native.service.isRunning)
     }
 
     @Test

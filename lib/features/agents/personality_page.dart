@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show Provider;
 
 import '../../app/parts/attempt.dart';
+import '../../app/parts/group_heading.dart';
 import '../../app/parts/loaded.dart';
 import '../../app/services/app_services.dart';
 import '../../local/this_phone.dart';
@@ -229,6 +230,7 @@ class _PersonalityViewState extends ConsumerState<_PersonalityView>
     final name = widget.own.profile.name;
     return FcPage(
       title: words.agentsPersonality,
+      grouped: true,
       maxWidth: FcSpace.column,
       items: [
         if (context.fc.isApple && _text.focus.hasFocus)
@@ -294,13 +296,7 @@ class _PersonalityViewState extends ConsumerState<_PersonalityView>
                       top: FcSpace.x6,
                       bottom: FcSpace.x3,
                     ),
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        words.agentsStartFrom,
-                        style: context.type.heading,
-                      ),
-                    ),
+                    child: GroupHeading(words.agentsStartFrom),
                   ),
                   ArchetypeGrid(
                     onChosen: (type) =>

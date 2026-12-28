@@ -35,12 +35,15 @@ const List<int> _sizes = [
 const int _k = 1024;
 
 extension on Words {
-  /// "32K tokens", as the programs themselves write it.
-  String contextSize(int tokens) => tokens % _k != 0
-      ? this.tokens(tokens)
-      : tokens % (_k * _k) == 0
-      ? accountsMemoryMillions(number(tokens ~/ (_k * _k)))
-      : accountsMemoryThousands(number(tokens ~/ _k));
+  /// "32K tokens" for 32,768, as the programs themselves say it.
+  String contextSize(int tokens) {
+    final round = switch (tokens) {
+      _ when tokens % _k != 0 => tokens,
+      _ when tokens % (_k * _k) == 0 => tokens ~/ (_k * _k) * 1000000,
+      _ => tokens ~/ _k * 1000,
+    };
+    return measureTokens(tokens, shortNumber(round));
+  }
 
   /// A page of a book has about 650 tokens.
   String contextPages(int tokens) =>

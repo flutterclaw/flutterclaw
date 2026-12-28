@@ -11,7 +11,7 @@ Future<void> openGuide(WidgetTester tester, String title) async {
   // The name may also be that of somebody who has access.
   final row = find.text(title).last;
   await tester.scrollUntilVisible(
-    find.text('Another program'),
+    find.text(shownWords.phoneProgram),
     400,
     scrollable: find.byType(Scrollable).last,
   );

@@ -24,6 +24,7 @@ import 'dart:io';
 
 import 'old_texts.dart';
 import 'phrases.dart';
+import 'plural_forms.dart';
 
 const _parts = 'lib/words/parts';
 const _arb = 'lib/words/arb';
@@ -178,6 +179,8 @@ Map<String, Object?> _merge(
           value is String &&
           _isGlued(value, part['@$name'])) {
         problems.add('${file.path}: "$key" uses a value it does not declare');
+      } else if (value is String && hasLostForm(value)) {
+        problems.add('${file.path}: "$key" loses "=1" beside "one"');
       } else {
         all[key] = value;
       }

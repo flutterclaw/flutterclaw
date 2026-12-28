@@ -176,6 +176,7 @@ class _Nobody extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FcPage(
     title: '',
+    grouped: true,
     slivers: [
       SliverFillRemaining(
         hasScrollBody: false,

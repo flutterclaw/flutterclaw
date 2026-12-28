@@ -93,6 +93,30 @@ int? storePartial(
   );
 }
 
+/// Says in the conversation that a turn was stopped while a tool worked or
+/// before it said anything. The model does not see this row, and clients that do
+/// not know it show nothing. Without it the turn would look like one that still
+/// runs. Returns its number, or null when the turn has ended with words.
+int? markStopped(
+  Kernel kernel, {
+  required String sessionId,
+  required String turnId,
+}) {
+  final messages = kernel.store.messages;
+  final last = messages.ofTurn(sessionId, turnId).lastOrNull?.message;
+  if (last?.role == 'assistant' && last!.toolCalls.isEmpty) return null;
+  return messages.append(
+    sessionId,
+    MessageDraft(
+      role: 'assistant',
+      at: kernel.now,
+      finish: 'interrupted',
+      displayKind: DisplayKind.hidden,
+      turnId: turnId,
+    ),
+  );
+}
+
 /// Ends a turn: stores how, and then tells everybody.
 final class TurnEnd {
   TurnEnd(this._turn);
@@ -162,9 +186,18 @@ final class TurnEnd {
     final turn = _turn;
     final reason = turn.stopReason ?? StopReason.shutdown;
     final replyId = _tryStore(() {
-      final id = _storePartial('interrupted');
+      var id = _storePartial('interrupted');
+      final isExplained =
+          reason == StopReason.shutdown || reason == StopReason.thermal;
+      if (id == null && !isExplained) {
+        id = markStopped(
+          _kernel,
+          sessionId: turn.sessionId,
+          turnId: turn.turnId,
+        );
+      }
       turn.storeNotes();
-      if (reason == StopReason.shutdown || reason == StopReason.thermal) {
+      if (isExplained) {
         turn.append(
           failureNote(
             _kernel,

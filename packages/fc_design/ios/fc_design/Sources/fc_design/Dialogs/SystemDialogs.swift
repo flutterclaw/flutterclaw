@@ -29,13 +29,12 @@ final class SystemDialogs {
     let reply = Reply(result)
     let kind = call.method
     // UIKit shows nothing while the sheet before is still on its way out, and nobody would answer.
-    if let leaving = presenter?.presentedViewController, let way = leaving.transitionCoordinator {
-      _ = way.animate(alongsideTransition: nil) { [weak self] _ in
+    let way = presenter?.presentedViewController?.transitionCoordinator
+    let isLater =
+      way?.animate(alongsideTransition: nil) { [weak self] _ in
         Task { @MainActor in self?.show(kind, arguments, reply) ?? reply.send(nil) }
-      }
-    } else {
-      show(kind, arguments, reply)
-    }
+      } ?? false
+    if !isLater { show(kind, arguments, reply) }
   }
 
   private func show(_ kind: String, _ arguments: Payload, _ reply: Reply) {

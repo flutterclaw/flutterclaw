@@ -1,6 +1,6 @@
 import 'package:fc_design/fc_design.dart' show DesignLanguage;
 import 'package:fc_llm/fc_llm.dart' show ModelPrice, ReasoningEffort;
-import 'package:flutter/widgets.dart' show EdgeInsets, Locale, Size;
+import 'package:flutter/widgets.dart' show EdgeInsets, Size;
 import 'package:flutterclaw/local/this_phone.dart';
 import 'package:flutterclaw/words/words.dart';
 
@@ -116,7 +116,7 @@ TestApp accountsApp() {
 }
 
 /// The words of the app as the screens show them.
-final Words words = lookupWords(const Locale('en'));
+final Words words = shownWords;
 
 /// Tall enough to show a whole page of the tests.
 const tall = FcLook(

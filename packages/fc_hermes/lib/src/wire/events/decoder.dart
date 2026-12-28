@@ -16,8 +16,12 @@ final Map<String, _Decoder> _decoders = {
   'reasoning.available': (p, _) =>
       ReasoningAvailableEvent(p.requireStr('text')),
   'thinking.delta': (p, _) => ThinkingEvent(p.requireStr('text')),
-  'status.update': (p, _) =>
-      StatusUpdateEvent(kind: p.str('kind') ?? '', text: p.requireStr('text')),
+  'status.update': (p, _) => StatusUpdateEvent(
+    kind: p.str('kind') ?? '',
+    text: p.requireStr('text'),
+    waitsFor: p.text('waits_for'),
+    retryAt: p.epoch('retry_at'),
+  ),
   'agent.step': (p, _) => AgentStepEvent(p.integer('iteration') ?? 0),
   'agent.print': (p, _) => AgentPrintEvent(p.requireStr('text')),
   'error': (p, _) => TurnErrorEvent._(p),
@@ -65,14 +69,14 @@ final Map<String, _Decoder> _decoders = {
   // Prompts
   'approval.request': (p, s) =>
       ApprovalRequestEvent(ApprovalPrompt.fromJson(p, sessionId: s)),
-  'approval.settled': (p, _) => PromptSettledEvent(p.requireStr('prompt_id')),
+  'approval.settled': (p, _) => PromptSettledEvent._(p),
   'approval.cancelled': (p, _) => ApprovalCancelledEvent(
     promptIds: p.strings('request_ids'),
     reason: p.str('reason') ?? '',
   ),
   'clarify.request': (p, s) =>
       ClarifyRequestEvent(ClarifyPrompt.fromJson(p, sessionId: s)),
-  'clarify.settled': (p, _) => PromptSettledEvent(p.requireStr('prompt_id')),
+  'clarify.settled': (p, _) => PromptSettledEvent._(p),
   'request.cancel': (p, _) => RequestCancelEvent(
     requestId: p.requireStr('id'),
     method: p.str('method') ?? '',

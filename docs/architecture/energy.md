@@ -89,7 +89,25 @@ what waits there, for 15 seconds at most and without staying connected. So the r
 of the routine can go out to a chat. Nothing asks to be woken for messages.
 
 Android gets two alarms for this, one with a window of ten minutes and one that is
-allowed in Doze. The first that rings cancels the other.
+allowed in Doze. The first that rings cancels the other. When the process ends before the
+agent has looked at its routines, the alarm rings again after 15 minutes, three times at most.
+
+## When the app leaves the screen of an iPhone
+
+Work that is under way holds a lease, and iOS gives all leases together some seconds, about
+half a minute. Then they expire, the turn stands still, and it goes on when the app is
+opened or woken again. Two things last longer:
+
+- From iOS 26 on, a turn that the user started with a tap asks for time of its own
+  (`BGContinuedProcessingTask`). The system shows it with its progress and a button that
+  ends it, and may refuse. While it goes on the process is awake, so the other leases stay
+  as well: the subagents and programs that the turn waits for. When it is over, the rest
+  gets what is left of the common time.
+- A background task of the system, for a routine. All leases end with it.
+
+The Live Activity of a run says after five minutes without news that it does not know how
+things stand. While the process is awake the app renews it before that, without a change
+to show. Once iOS suspends the app nobody does, and then the words are true.
 
 ## Rules
 

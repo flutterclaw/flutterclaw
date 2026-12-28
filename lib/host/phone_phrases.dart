@@ -67,8 +67,9 @@ final class PhonePhrases {
   }
 
   Future<Map<String, String>> _translations(String locale) async {
-    if (locale == 'en') return const {};
-    final path = 'lib/words/phrases/$locale.json';
+    final language = locale.split('_').first;
+    if (language == 'en') return const {};
+    final path = 'lib/words/phrases/$language.json';
     final all = await AssetManifest.loadFromAssetBundle(_bundle);
     if (!all.listAssets().contains(path)) return const {};
     final bytes = await _bundle.load(path);

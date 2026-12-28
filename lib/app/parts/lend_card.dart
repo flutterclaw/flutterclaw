@@ -33,7 +33,7 @@ class LendCard extends ConsumerWidget {
     final machine = ref
         .watch(fleetProvider)
         .find(request.borrower.machineId)
-        ?.nameWithin(context);
+        ?.nameIn(context);
     void answer(LendingAnswer answer) {
       if (!ref.read(answerGuardProvider).accepts(lending.id)) return;
       const Answering(isSent: true).dispatch(context);

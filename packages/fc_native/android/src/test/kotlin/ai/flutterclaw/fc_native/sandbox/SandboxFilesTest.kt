@@ -22,7 +22,7 @@ class SandboxFilesTest {
     private fun install(version: String): InstalledSystem {
         val system = InstalledSystem(version, files.newRoot(version))
         for (name in listOf("bin/busybox", "bin/sh", "bin/bash", "lib/apk/db/installed", "tmp/x")) {
-            File(system.root, name).apply { parentFile!!.mkdirs() }.writeText("")
+            File(system.root, name).apply { parentFile!!.mkdirs() }.writeText("x")
         }
         return system
     }
@@ -35,6 +35,9 @@ class SandboxFilesTest {
         files.setCurrent(system)
         assertEquals(system, files.current())
         assertTrue(files.current()!!.isIntact)
+        // What a phone that lost its power can leave behind.
+        File(system.root, "bin/bash").writeText("")
+        assertFalse(files.current()!!.isIntact)
         File(system.root, "bin/bash").delete()
         assertFalse(files.current()!!.isIntact)
     }
@@ -71,6 +74,23 @@ class SandboxFilesTest {
         files.deleteEverything()
         assertFalse(home.exists())
         assertTrue(File(precious, "file").exists())
+    }
+
+    @Test
+    fun `directories inside of directories without end are measured and deleted`() {
+        files.scratch.prepare(emptyList())
+        // Each is made at the top and then put around the others, because no path reaches the last.
+        val names = List(2) { "x".repeat(200) + it }
+        var deep = File(files.scratch.home, "deep").apply { mkdirs() }
+        File(deep, "file").writeText("12345")
+        repeat(6_000) { round ->
+            val around = File(files.scratch.home, names[round % 2]).apply { mkdirs() }
+            Files.move(deep.toPath(), File(around, "d").toPath())
+            deep = around
+        }
+        assertTrue(files.sizeOnDisk() >= 0)
+        files.deleteEverything()
+        assertFalse(files.scratch.home.exists())
     }
 
     @Test

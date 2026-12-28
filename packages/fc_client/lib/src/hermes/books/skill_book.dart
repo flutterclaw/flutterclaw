@@ -24,6 +24,9 @@ final class HermesSkillBook implements SkillBook {
   final Map<(String, String), HermesSkill> _known = {};
 
   @override
+  bool get isForAllAgents => false;
+
+  @override
   Live<List<SkillSummary>> of(String agentId) => _listOf(agentId);
 
   ListenedValue<List<SkillSummary>> _listOf(String agentId) =>

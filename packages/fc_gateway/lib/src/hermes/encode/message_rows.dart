@@ -38,13 +38,15 @@ bool isShown(MessageRecord message) => _displayKind(message) != 'hidden';
 
 JsonMap? _displayMetadata(MessageRecord message) {
   final submission = message.submissionId;
-  return submission == null
-      ? null
-      : {'submission_id': submission, 'presentation': 'user'};
+  if (submission != null) {
+    return {'submission_id': submission, 'presentation': 'user'};
+  }
+  return message.finish == 'interrupted' ? const {'interrupted': true} : null;
 }
 
 /// A stored message, as `session.resume` and `GET /api/sessions/{id}/messages`
-/// return it.
+/// return it. `turn_id` and `is_error` are ours: a client that finds them does
+/// not have to guess where a turn ends and which tools have failed.
 JsonMap messageRow(MessageRecord message) => withoutNulls({
   'id': message.id,
   'row_id': message.id,
@@ -63,10 +65,13 @@ JsonMap messageRow(MessageRecord message) => withoutNulls({
         ],
   'tool_call_id': message.toolCallId,
   'tool_name': message.toolName,
+  'is_error': message.isError ? true : null,
+  'turn_id': message.turnId,
   'reasoning': message.reasoning,
   'finish_reason': message.finish,
   'display_kind': _displayKind(message),
   'display_metadata': _displayMetadata(message),
+  'row_kind': message.displayKind == 'compaction' ? 'compaction' : null,
   'active': message.isActive ? null : false,
   'compacted': message.isCompacted ? true : null,
 });

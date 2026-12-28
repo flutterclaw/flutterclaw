@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="health_title">Deine Gesundheitsdaten</string>
+    <string name="health_rationale">FlutterClaw liest Gesundheitsdaten nur, wenn du einen deiner Agenten danach fragst, zum Beispiel, wie du geschlafen hast oder wie weit du gegangen bist. Was der Agent für seine Antwort braucht, geht an den KI-Anbieter, den du gewählt hast, und an niemanden sonst. Im Hintergrund wird nichts gesammelt. Du kannst die Berechtigung jederzeit in Health Connect zurücknehmen.</string>
+</resources>

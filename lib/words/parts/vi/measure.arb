@@ -1,0 +1,10 @@
+{
+  "measureBytes": "{count} B",
+  "measureKilobytes": "{count} KB",
+  "measureMegabytes": "{count} MB",
+  "measureGigabytes": "{count} GB",
+  "measureTokens": "{count, plural, other{{formatted} token}}",
+  "measureLessThan": "chưa đến {amount}",
+  "measureEmptyLines": "{count} dòng trống",
+  "measureSpaces": "{count} dấu cách"
+}

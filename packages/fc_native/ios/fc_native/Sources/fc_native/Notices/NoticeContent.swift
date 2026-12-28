@@ -56,7 +56,7 @@ enum NoticeContent {
     if notice.isSilent { return .passive }
     switch notice.topic {
     case .approvals, .questions: return .timeSensitive
-    case .replies, .routines: return .active
+    case .replies, .routines, .problems: return .active
     case .status: return .passive
     }
   }
@@ -67,6 +67,7 @@ enum NoticeContent {
     case .approvals: return 1
     case .questions: return 0.9
     case .replies: return 0.6
+    case .problems: return 0.5
     case .routines: return 0.4
     case .status: return 0.1
     }

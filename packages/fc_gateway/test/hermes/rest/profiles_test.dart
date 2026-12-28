@@ -101,7 +101,8 @@ void main() {
     );
     final list = (await rest.get('/api/profiles'))['profiles']! as List;
     final faces = {
-      for (final row in list.cast<JsonMap>()) row['name']: row['emoji'],
+      for (final row in list.cast<JsonMap>())
+        row['name']: row.object('ui_meta')?['emoji'],
     };
     expect(faces['molty'], '🦞');
   });

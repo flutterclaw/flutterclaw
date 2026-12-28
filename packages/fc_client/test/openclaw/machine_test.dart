@@ -2,6 +2,7 @@ import 'package:fc_client/src/api/asks.dart';
 import 'package:fc_client/src/api/chat.dart';
 import 'package:fc_client/src/api/chat_handle.dart';
 import 'package:fc_client/src/api/routines.dart';
+import 'package:fc_client/src/api/skills.dart';
 import 'package:fc_client/src/api/timeline.dart';
 import 'package:fc_client/src/api/trouble.dart';
 import 'package:fc_client/src/openclaw/openclaw_routine_mapping.dart';
@@ -408,6 +409,46 @@ void main() {
     ];
     expect(methods, ['sessions.patch', 'chat.send']);
     expect(rig.requests('sessions.patch').single['model'], 'mock/big');
+  });
+
+  test('skills say what they lack, and when they cannot be read', () async {
+    var works = true;
+    rig = Rig();
+    rig.gateway.methods['skills.status'] = (p, _) => !works
+        ? throw const Refusal('UNAVAILABLE', 'later')
+        : {
+            'workspaceDir': '/w',
+            'managedSkillsDir': '/m',
+            'skills': [
+              {
+                'name': 'Videos',
+                'skillKey': 'videos',
+                'description': 'Cuts them',
+                'disabled': false,
+                'eligible': false,
+                'missing': {
+                  'bins': ['ffmpeg'],
+                  'env': ['VIDEO_KEY'],
+                  'os': ['darwin'],
+                },
+              },
+            ],
+          };
+    await rig.signIn();
+    final skills = rig.machine.skills!;
+    final list = skills.of('main');
+    final subscription = list.changes.listen((_) {});
+    addTearDown(subscription.cancel);
+    await skills.refresh('main');
+    expect(list.value.single.missing, const [
+      SkillLack(SkillLackKind.program, 'ffmpeg'),
+      SkillLack(SkillLackKind.setting, 'VIDEO_KEY'),
+      SkillLack(SkillLackKind.system, 'darwin'),
+    ]);
+
+    works = false;
+    await expectLater(skills.refresh('main'), throwsA(isA<Trouble>()));
+    expect(list.value, hasLength(1));
   });
 
   test('refusals of a send become troubles for the outbox', () async {

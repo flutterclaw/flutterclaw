@@ -14,6 +14,7 @@ import '../../app/state/joined_drafts.dart';
 import '../../words/words.dart';
 import '../chats/chat_deeds.dart' show ExportedChat;
 import 'change_model.dart';
+import 'chat_sounds.dart';
 import 'composer/draft_desk.dart';
 import 'lines/stop_place.dart';
 import 'repairs.dart';
@@ -28,6 +29,7 @@ final class ChatActs {
     required this.handle,
     required this.desk,
     required this.scroll,
+    required this.sounds,
     required this._chat,
     required this._page,
     required this._ref,
@@ -57,6 +59,9 @@ final class ChatActs {
   final StopPlace stopsBelow;
 
   late final Repairs repairs = Repairs(this, _page, _ref);
+
+  /// Plays voice messages where they are.
+  final ChatSounds sounds;
 
   /// The present name of the chat.
   ChatRef get chat => handle.details.value.ref ?? _chat;
@@ -93,6 +98,7 @@ final class ChatActs {
     _isClosed = true;
     repairs.close();
     stopsBelow.dispose();
+    sounds.dispose();
     if (_speech case final speech? when reading.value != null) {
       unawaited(speech.hush());
     }

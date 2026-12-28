@@ -1,0 +1,21 @@
+{
+  "pickModel": "โมเดล",
+  "pickModelHint": "ค้นหาโมเดล",
+  "pickModelNone": "ไม่มีโมเดลที่ตรงกับ “{query}”",
+  "pickModelEmpty": "ยังไม่มีโมเดล",
+  "pickModelAccounts": "เชื่อมต่อบัญชี",
+  "pickModelDefault": "โมเดลของเอเจนต์",
+  "pickModelContext": "จำได้ {size} โทเค็น",
+  "pickModelNoImages": "ดูรูปภาพไม่ได้",
+  "pickEffort": "การคิด",
+  "pickEffortNone": "ปิด",
+  "pickEffortMinimal": "น้อยมาก",
+  "pickEffortLow": "น้อย",
+  "pickEffortMedium": "ปานกลาง",
+  "pickEffortHigh": "มาก",
+  "pickEffortXhigh": "มากเป็นพิเศษ",
+  "pickEffortMax": "สูงสุด",
+  "pickAgent": "ให้ใครตอบ",
+  "pickAgentNone": "ยังไม่มีเอเจนต์",
+  "pickAgentUnreachable": "ไม่ได้เชื่อมต่อ"
+}

@@ -26,9 +26,9 @@
   "talkOpenSettings": "Abrir configuración",
   "talkUnsupported": "Aquí no se puede hablar",
   "talkUnsupportedText": "Este teléfono no puede reconocer la voz en tu idioma.",
-  "talkWrite": "Escribir en su lugar",
+  "talkWrite": "Escribir",
   "talkBusy": "El micrófono está en uso",
   "talkBusyText": "Lo usa una llamada u otra app.",
   "talkOffline": "Este teléfono no tiene conexión",
-  "talkOfflineText": "Aquí, reconocer la voz necesita internet."
+  "talkOfflineText": "En este teléfono, el reconocimiento de voz necesita internet."
 }

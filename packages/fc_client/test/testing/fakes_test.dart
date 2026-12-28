@@ -53,6 +53,22 @@ void main() {
     expect(await machine.decide(ask, ApprovalChoice.once), AskOutcome.tooLate);
   });
 
+  test('questions that are skipped have no answers', () async {
+    final machine = FakeMachine();
+    final chat = machine.addChat();
+    const ask = QuestionAsk(
+      id: 'q1',
+      chat: ChatRef(machineId: 'm', agentId: 'a', chatId: 'c'),
+      questions: [Question(id: '1', text: 'Which one?')],
+    );
+    chat.put(const AskItem(id: 'q1', ask: ask, state: AskOpen()));
+    await chat.answer(ask, null);
+    expect(
+      (chat.items.last as AskItem).state,
+      isA<AskAnswered>().having((state) => state.answers, 'answers', isNull),
+    );
+  });
+
   test('a new chat gets its id with the first message', () async {
     final machine = FakeMachine();
     final feed = machine.chats(const ChatFilter());

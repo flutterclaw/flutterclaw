@@ -109,11 +109,11 @@ internal object Buttons {
      * can answer a notice a second time.
      */
     private fun answered(context: Context, ref: NoticeRef, text: String?) {
-        val manager = context.getSystemService(NotificationManager::class.java)
         if (text == null) {
-            manager.cancel(ref.tag, Notices.ID)
+            FcNative.of(context).notices.cancel(ref.tag)
             return
         }
+        val manager = context.getSystemService(NotificationManager::class.java)
         // Until the notification is posted again, Android turns a wheel in its text field.
         val shown = manager.activeNotifications.find { it.tag == ref.tag } ?: return
         // The builder cannot take the buttons away: it keeps the old ones when it has none.

@@ -1,4 +1,5 @@
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_llm/fc_llm.dart' show ReasoningEffort;
 import 'package:fc_phone/fc_phone.dart' show PermissionState, PhoneAbility;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -86,6 +87,29 @@ void main() {
       expect(agent('otto').fallbacks, [
         const ModelRef('anthropic', 'claude-sonnet-5-6'),
       ]);
+    });
+
+    testWidgets('an effort the model does not know is the next lower one', (
+      tester,
+    ) async {
+      await app.pump(tester, at: page);
+      // The default model was another one when this was chosen.
+      await app.thisPhone.agents.save(
+        agent('otto').copyWith(model: null, effort: ReasoningEffort.max),
+      );
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('How long it works on one task'),
+        200,
+      );
+      final chosen = [
+        for (final row in tester.widgetList<FcCheckRow>(
+          find.byType(FcCheckRow),
+        ))
+          if (row.selected) row.title,
+      ];
+      expect(chosen, contains('High'));
+      expect(chosen, isNot(contains('Automatic')));
     });
 
     testWidgets('how long it works', (tester) async {

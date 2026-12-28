@@ -18,6 +18,7 @@ ProgramArguments splitArguments(
   String short = '',
   Set<String> long = const {},
 }) {
+  final letters = short.isEmpty ? null : RegExp('[$short]');
   final operands = <String>[];
   final values = <({String flag, String value})>[];
   for (var i = 0; i < arguments.length; i++) {
@@ -38,8 +39,7 @@ ProgramArguments splitArguments(
       }
       continue;
     }
-    if (short.isEmpty) continue;
-    final at = word.indexOf(RegExp('[$short]'), 1);
+    final at = letters == null ? -1 : word.indexOf(letters, 1);
     if (at < 0) continue;
     if (at < word.length - 1) {
       values.add((flag: '-${word[at]}', value: word.substring(at + 1)));
@@ -73,37 +73,36 @@ ProgramArguments argumentsOfDownloader(
 /// Flags of downloaders whose value stays here, or is looked at elsewhere.
 const Set<String> harmlessValues = {
   '--accept', '--body-data', '--body-file', '--ca-certificate', '--cacert', //
-  '--capath',
-  '--cert',
-  '--cert-type',
-  '--ciphers',
-  '--connect-timeout',
-  '--continue-at',
-  '--cookie-jar', '--create-file-mode', '--crlfile', '--curves', '--cut-dirs',
-  '--data', '--data-ascii', '--data-binary', '--data-raw', '--data-urlencode',
-  '--directory-prefix', '--dns-servers', '--domains', '--dump-header',
-  '--engine', '--etag-compare', '--etag-save', '--exclude-directories',
-  '--exclude-domains', '--form', '--form-string', '--hsts',
-  '--include-directories', '--interface', '--json', '--keepalive-time', '--key',
-  '--key-type', '--level', '--limit-rate', '--local-port', '--max-filesize',
-  '--max-redirect', '--max-redirs', '--max-time', '--method', '--netrc-file',
-  '--noproxy', '--output', '--output-dir', '--output-document', '--output-file',
-  '--parallel-max', '--pinnedpubkey', '--post-data', '--post-file',
-  '--private-key', '--proto',
-  '--proto-default', '--proto-redir', '--quota', '--range', '--rate',
-  '--read-timeout', '--reject', '--request', '--resolve', '--retry',
-  '--retry-delay', '--retry-max-time', '--speed-limit', '--speed-time',
-  '--stderr', '--timeout', '--tls-max', '--tls13-ciphers', '--trace',
-  '--trace-ascii', '--trace-config', '--tries', '--unix-socket',
+  '--capath', '--cert', '--cert-type', '--ciphers', '--connect-timeout',
+  '--continue-at', '--cookie-jar', '--create-file-mode', '--crlfile',
+  '--curves', '--cut-dirs', '--data', '--data-ascii', '--data-binary',
+  '--data-raw', '--data-urlencode', '--directory-prefix', '--dns-servers',
+  '--domains', '--dump-header', '--engine', '--etag-compare', '--etag-save',
+  '--exclude-directories', '--exclude-domains', '--form', '--form-string',
+  '--hsts', '--include-directories', '--interface', '--json',
+  '--keepalive-time', '--key', '--key-type', '--level', '--limit-rate',
+  '--local-port', '--max-filesize', '--max-redirect', '--max-redirs',
+  '--max-time', '--method', '--netrc-file', '--noproxy', '--output',
+  '--output-dir', '--output-document', '--output-file', '--parallel-max',
+  '--pass', '--pinnedpubkey', '--post-data', '--post-file', '--private-key',
+  '--proto', '--proto-default', '--proto-redir', '--proxy-cacert',
+  '--proxy-cert', '--proxy-key', '--proxy-pass', '--pubkey', '--quota',
+  '--range', '--rate', '--read-timeout', '--reject', '--request', '--resolve',
+  '--retry', '--retry-delay', '--retry-max-time', '--speed-limit',
+  '--speed-time', '--stderr', '--timeout', '--tls-max', '--tls13-ciphers',
+  '--trace', '--trace-ascii', '--trace-config', '--tries', '--unix-socket',
   '--upload-file', '--url', '--wait', '--waitretry', '--write-out',
 };
 
 /// Those whose value goes to a server, or names one.
 const Set<String> sentValues = {
   '--aws-sigv4', '--config', '--connect-to', '--cookie', '--doh-url', //
-  '--execute', '--header', '--input-file', '--login-options', '--mail-auth',
-  '--mail-from', '--mail-rcpt', '--oauth2-bearer', '--password', '--preproxy',
-  '--proxy', '--proxy-header', '--proxy-user', '--proxy1.0', '--quote',
-  '--referer', '--request-target', '--socks4', '--socks4a', '--socks5',
-  '--socks5-hostname', '--url-query', '--user', '--user-agent', '--variable',
+  '--execute', '--ftp-account', '--haproxy-clientip', '--header',
+  '--input-file', '--login-options', '--mail-auth', '--mail-from',
+  '--mail-rcpt', '--oauth2-bearer', '--password', '--postquote', '--preproxy',
+  '--prequote', '--proxy', '--proxy-header', '--proxy-user', '--proxy1.0',
+  '--quote', '--referer', '--request-target', '--sasl-authzid', '--socks4',
+  '--socks4a', '--socks5', '--socks5-hostname', '--telnet-option',
+  '--tlspassword', '--tlsuser', '--url-query', '--user', '--user-agent',
+  '--variable',
 };

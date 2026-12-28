@@ -38,6 +38,7 @@
   "routinesDeleteButton": "Delete routine",
   "routinesPausedNotice": "“{name}” is paused",
   "@routinesPausedNotice": {
+    "description": "name is a routine. If your verb or adjective would have to agree with the name, write a colon, such as “Deleted: …”.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -46,6 +47,7 @@
   },
   "routinesResumedNotice": "“{name}” is on again",
   "@routinesResumedNotice": {
+    "description": "name is a routine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -54,7 +56,7 @@
   },
   "routinesStarted": "“{name}” is running",
   "@routinesStarted": {
-    "description": "Said after the user started a routine by hand",
+    "description": "Said after the user started a routine by hand. name is a routine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -63,6 +65,7 @@
   },
   "routinesDeleted": "“{name}” was deleted",
   "@routinesDeleted": {
+    "description": "name is a routine. If your verb or adjective would have to agree with the name, write a colon, such as “Deleted: …”.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -71,7 +74,7 @@
   },
   "routinesSwitch": "{name}, on schedule",
   "@routinesSwitch": {
-    "description": "What the switch of a routine is called, for screen readers",
+    "description": "What the switch of a routine is called, for screen readers. name is a routine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -361,7 +364,7 @@
   },
   "routinesMonthly": "Monthly on day {day} at {times}",
   "@routinesMonthly": {
-    "description": "day is a number from 1 to 31",
+    "description": "day is the text routinesMonthDay",
     "placeholders": {
       "day": {
         "type": "String"
@@ -371,9 +374,18 @@
       }
     }
   },
+  "routinesMonthDay": "{day}",
+  "@routinesMonthDay": {
+    "description": "One day of the month as a number, for routinesMonthly, routinesMonthlyDays and routinesOnMonthDays. Add what your language writes with each number: “1.”, “1日”, “1er” (as =1 of a plural)",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
   "routinesMonthlyDays": "Monthly on days {days} at {times}",
   "@routinesMonthlyDays": {
-    "description": "days are numbers, such as “1 and 15”",
+    "description": "days are texts like routinesMonthDay, such as “1 and 15”",
     "placeholders": {
       "days": {
         "type": "String"
@@ -385,7 +397,7 @@
   },
   "routinesYearly": "Every year on {date} at {times}",
   "@routinesYearly": {
-    "description": "date is a day and a month",
+    "description": "date is a day and a month as they stand alone, such as “February 29”. If your word for “on” needs another form, put commas: “Every year, …”",
     "placeholders": {
       "date": {
         "type": "String"
@@ -397,35 +409,59 @@
   },
   "routinesEveryMinutes": "{count, plural, one{Every minute} other{Every {count} minutes}}",
   "@routinesEveryMinutes": {
+    "description": "The schedule of a routine. count is 2 or more, for 1 there is routinesEveryMinute. If your form for one is also used for 21, write {count} in it",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
+  },
+  "routinesEveryMinute": "Every minute",
+  "@routinesEveryMinute": {
+    "description": "The schedule of a routine. For more than one there is routinesEveryMinutes"
   },
   "routinesEveryHours": "{count, plural, one{Every hour} other{Every {count} hours}}",
   "@routinesEveryHours": {
+    "description": "The schedule of a routine. count is 2 or more, for 1 there is routinesEveryHour. If your form for one is also used for 21, write {count} in it",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
+  },
+  "routinesEveryHour": "Every hour",
+  "@routinesEveryHour": {
+    "description": "The schedule of a routine. For more than one there is routinesEveryHours"
   },
   "routinesEveryDays": "{count, plural, one{Every day} other{Every {count} days}}",
   "@routinesEveryDays": {
+    "description": "The schedule of a routine. count is 2 or more, for 1 there is routinesEveryDay. If your form for one is also used for 21, write {count} in it",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
+  "routinesEveryDay": "Every day",
+  "@routinesEveryDay": {
+    "description": "The schedule of a routine. For more than one there is routinesEveryDays"
+  },
   "routinesEveryHoursAt": "{count, plural, one{Every hour at :{minute}} other{Every {count} hours at :{minute}}}",
   "@routinesEveryHoursAt": {
-    "description": "minute is past the hour, with two digits: “Every hour at :05”",
+    "description": "The schedule of a routine. count is 2 or more, for 1 there is routinesEveryHourAt. minute is past the hour, with two digits: “Every 2 hours at :05”. If your form for one is also used for 21, write {count} in it",
     "placeholders": {
       "count": {
         "type": "int"
       },
+      "minute": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesEveryHourAt": "Every hour at :{minute}",
+  "@routinesEveryHourAt": {
+    "description": "minute is past the hour, with two digits: “Every hour at :05”, five minutes after each full hour",
+    "placeholders": {
       "minute": {
         "type": "String"
       }
@@ -474,7 +510,7 @@
   },
   "routinesOnMonthDays": "{count, plural, one{on day {days} of the month} other{on days {days} of the month}}",
   "@routinesOnMonthDays": {
-    "description": "days are one or more numbers, such as “1 and 15”; count is how many",
+    "description": "days are one or more texts like routinesMonthDay, such as “1 and 15”; count is how many",
     "placeholders": {
       "count": {
         "type": "int"
@@ -486,7 +522,7 @@
   },
   "routinesOnDate": "on {date}",
   "@routinesOnDate": {
-    "description": "date is a day and a month, such as “February 29”",
+    "description": "date is a day and a month as they stand alone, such as “February 29”. If your word for “on” needs another form, leave it out",
     "placeholders": {
       "date": {
         "type": "String"
@@ -570,25 +606,40 @@
     "description": "Label above the days of the week"
   },
   "routinesShortMonths": "Months without such a day are left out.",
-  "routinesEvery": "Every",
+  "routinesEvery": "Interval",
   "@routinesEvery": {
-    "description": "Label of a field with a number, as in “every 3 days”. The number stands next to it, the unit (minutes, hours, days, weeks) in the row below, so it can’t agree with the unit"
+    "description": "Label of a field with a number. The unit stands in the row below, in the form that fits the number: “Interval” 3, “Unit” Days"
   },
   "routinesUnit": "Unit",
   "@routinesUnit": {
     "description": "Minutes, hours or days; for screen readers"
   },
-  "routinesMinutes": "Minutes",
+  "routinesMinutes": "{count, plural, one{Minute} other{Minutes}}",
   "@routinesMinutes": {
-    "description": "Choice in “Every 5 minutes”: the unit"
+    "description": "Unit of an interval, in the form that fits the number, which stands in the row above. So the number is not in the text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
-  "routinesHours": "Hours",
+  "routinesHours": "{count, plural, one{Hour} other{Hours}}",
   "@routinesHours": {
-    "description": "Choice in “Every 5 hours”: the unit"
+    "description": "Unit of an interval, in the form that fits the number, which stands in the row above. So the number is not in the text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
-  "routinesDaysUnit": "Days",
+  "routinesDaysUnit": "{count, plural, one{Day} other{Days}}",
   "@routinesDaysUnit": {
-    "description": "Choice in “Every 5 days”: the unit"
+    "description": "Unit of an interval, in the form that fits the number, which stands in the row above. So the number is not in the text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "routinesExpression": "Expression",
   "@routinesExpression": {
@@ -662,6 +713,7 @@
   "routinesKeepEditing": "Keep editing",
   "routinesCreated": "“{name}” is scheduled",
   "@routinesCreated": {
+    "description": "name is a routine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -689,15 +741,25 @@
   },
   "routinesEveryWeeks": "{count, plural, one{Every week} other{Every {count} weeks}}",
   "@routinesEveryWeeks": {
+    "description": "The schedule of a routine. count is 2 or more, for 1 there is routinesEveryWeek. If your form for one is also used for 21, write {count} in it",
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "routinesWeeks": "Weeks",
+  "routinesEveryWeek": "Every week",
+  "@routinesEveryWeek": {
+    "description": "The schedule of a routine. For more than one there is routinesEveryWeeks"
+  },
+  "routinesWeeks": "{count, plural, one{Week} other{Weeks}}",
   "@routinesWeeks": {
-    "description": "Choice in “Every 2 weeks”: the unit"
+    "description": "Unit of an interval, in the form that fits the number, which stands in the row above. So the number is not in the text",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "routinesAddTime": "Add a time",
   "@routinesAddTime": {
@@ -893,6 +955,7 @@
   },
   "routinesCreatedByHand": "“{name}” is ready. Start it whenever you want.",
   "@routinesCreatedByHand": {
+    "description": "name is a routine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -901,7 +964,7 @@
   },
   "routinesStart": "Start {name}",
   "@routinesStart": {
-    "description": "For screen readers",
+    "description": "For screen readers. name is a routine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -914,6 +977,7 @@
   },
   "routinesStopped": "“{name}” was stopped",
   "@routinesStopped": {
+    "description": "name is a routine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -922,7 +986,7 @@
   },
   "routinesStoppedLate": "“{name}” was already done",
   "@routinesStoppedLate": {
-    "description": "The run ended before it could be stopped",
+    "description": "The run ended before it could be stopped. name is a routine.",
     "placeholders": {
       "name": {
         "type": "String"

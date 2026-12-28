@@ -133,7 +133,7 @@
   "deedReadHealthAsk": "{agent} quiere ver tus datos de salud",
   "deedLogHealthNow": "Agregando datos de salud",
   "deedLogHealthDone": "Agregó datos de salud",
-  "deedLogHealthAsk": "{agent} quiere agregar datos de salud",
+  "deedLogHealthAsk": "{agent} quiere agregar registros a tus datos de salud",
   "deedReadActivityNow": "Revisando tu actividad",
   "deedReadActivityDone": "Revisó tu actividad",
   "deedReadActivityAsk": "{agent} quiere ver tu actividad",

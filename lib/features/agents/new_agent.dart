@@ -3,6 +3,7 @@ import 'package:fc_design/fc_design.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../app/parts/group_heading.dart';
 import '../../app/parts/model_sheet.dart';
 import '../../app/parts/step_header.dart';
 import '../../app/services/app_services.dart';
@@ -326,10 +327,7 @@ class _Heading extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: FcSpace.form),
         child: Align(
           alignment: AlignmentDirectional.centerStart,
-          child: Semantics(
-            header: true,
-            child: Text(text, style: context.type.heading),
-          ),
+          child: GroupHeading(text),
         ),
       ),
     ),

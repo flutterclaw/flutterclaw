@@ -51,7 +51,7 @@ await it('end and resume', async () => {
   await s.enter('something to remember'); await s.wait('Mock reply to: something[\\s\\S]*' + ready)
   await s.key('ctrl-c'); await s.key('ctrl-c'); await sleep(1500); await s.save('tui-end'); await s.end()
   // `--continue` looks into the folder of this computer; the chats are on the phone, so it takes the id.
-  const list = await (await fetch(`${phone.base}/api/sessions?limit=50`, { headers: { Authorization: `Bearer ${phone.key}` } })).json()
+  const list = await (await fetch(`${phone.base}/api/sessions?limit=50&order=recent`, { headers: { Authorization: `Bearer ${phone.key}` } })).json()
   s = open('--resume', list.sessions[0].id); await s.wait('Mock reply to: something[\\s\\S]*' + ready, 40000); await s.save('tui-resumed')
   await s.enter('and more'); await s.wait('Mock reply to: and more')
 })

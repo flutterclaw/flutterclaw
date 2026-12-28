@@ -8,6 +8,7 @@ import 'package:fc_hermes/fc_hermes.dart' as hermes;
 import '../../api/ask_bounds.dart';
 import '../../api/asks.dart';
 import '../../api/chat.dart';
+import '../../api/timeline.dart';
 
 /// The card for [prompt] of the chat [chat]. Its id is the prompt id.
 Ask askOf(hermes.HermesPrompt prompt, ChatRef chat) => switch (prompt) {
@@ -141,6 +142,23 @@ Map<String, String>? clarifyAnswersOf(
             : values.first,
   };
 }
+
+/// How a request ended for which the machine gave [reason]: with the [choice]
+/// of the client [by], or without an answer.
+AskState endingOf(
+  String reason, {
+  required DateTime at,
+  hermes.ApprovalChoice? choice,
+  String? by,
+}) => switch (reason) {
+  'resolved' => AskAnswered(
+    choice: choice == null ? null : _choiceOf(choice),
+    by: by ?? '',
+    at: at,
+  ),
+  'timeout' || 'timed_out' || 'expired' || 'deadline' => const AskOver(),
+  _ => const AskOver(wasWithdrawn: true),
+};
 
 ApprovalChoice _choiceOf(hermes.ApprovalChoice choice) => switch (choice) {
   hermes.ApprovalChoice.once => ApprovalChoice.once,

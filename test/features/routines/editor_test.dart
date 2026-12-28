@@ -66,14 +66,14 @@ void main() {
       await typeInto(tester, 'What should it do?', 'Look at the oven');
       await tapOn(tester, rowNamed('Repeat'));
       await tapOn(tester, buttonNamed('At intervals'));
-      await typeInto(tester, 'Every', '0');
+      await typeInto(tester, 'Interval', '0');
       expect(
         find.text(
           'Enter a number of at least 1. The longest time is one year.',
         ),
         findsOneWidget,
       );
-      await typeInto(tester, 'Every', '2');
+      await typeInto(tester, 'Interval', '2');
       await tapOn(tester, rowNamed('Unit'));
       await tapOn(tester, buttonNamed('Hours'));
       await tapOn(tester, buttonNamed('Add'));

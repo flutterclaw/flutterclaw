@@ -24,7 +24,7 @@
   "@appThisPhone": {"description": "Name of this phone in the list of machines"},
   "appThisPhoneWithin": "this phone",
   "@appThisPhoneWithin": {
-    "description": "The same inside a sentence, in place of the name of a machine. It always stands after “on”: “on this phone”. Use the case that your word for “on” needs"
+    "description": "The same inside a sentence, in place of {machine}. Always after “on”, only in agentsElsewhereMore, askOn, chatAnswersWithOn, chatGoneMore, inboxAgentOn, lendSomebodyOn, routinesByClockOf, routinesElsewhereText, routinesLimited, routinesUnread, routinesZoneUnknown and welcomeConnecting. Everywhere else {machine} is the name of another machine. Use the case that your word for “on” needs"
   },
   "appListMore": "{first}, {rest}",
   "@appListMore": {

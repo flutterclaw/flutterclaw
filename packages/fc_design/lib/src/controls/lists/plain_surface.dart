@@ -7,7 +7,8 @@ import '../../foundation/theme.dart';
 import '../pressable.dart';
 import 'row_scope.dart';
 
-/// Full width at rest; what is selected becomes a shape of its own.
+/// Full width at rest; what is selected or pressed becomes a shape of its own,
+/// free of the edges of the pane.
 class PlainSurface extends StatelessWidget {
   const PlainSurface({
     required this.selected,
@@ -27,7 +28,7 @@ class PlainSurface extends StatelessWidget {
     final fc = context.fc;
     final detached = RowScope.of(context)?.detached ?? false;
     if (!fc.isApple) {
-      final shape = fc.shape.rounded(fc.shape.card);
+      final shape = _Inset(fc.shape.rounded(fc.shape.card), FcSpace.x1);
       return Material(
         color: selected
             ? fc.colors.accentContainer

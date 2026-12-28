@@ -1,0 +1,17 @@
+{
+  "whenNow": "vừa xong",
+  "whenYesterday": "hôm qua",
+  "whenToday": "hôm nay",
+  "whenTomorrow": "ngày mai",
+  "whenYesterdayAt": "hôm qua, {time}",
+  "whenTodayAt": "hôm nay, {time}",
+  "whenTomorrowAt": "ngày mai, {time}",
+  "whenDayAt": "{day}, {time}",
+  "whenFromTo": "{from} – {to}",
+  "whenSeconds": "{count} giây",
+  "whenMinutes": "{count} phút",
+  "whenMinutesSeconds": "{minutes} phút {seconds} giây",
+  "whenHours": "{count} giờ",
+  "whenHoursMinutes": "{hours} giờ {minutes} phút",
+  "whenDays": "{count, plural, other{{count} ngày}}"
+}

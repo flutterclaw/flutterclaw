@@ -129,7 +129,7 @@ void main() {
     testWidgets('accounts, ${_nameOf(look)}', (tester) async {
       await _newApp(hasAccount: true)
           .pump(tester, at: _welcome, look: look, picture: true);
-      final row = find.text('AI provider');
+      final row = find.text(shownWords.welcomeAccount);
       await tester.ensureVisible(row);
       await tester.pumpAndSettle();
       await tester.tap(row);

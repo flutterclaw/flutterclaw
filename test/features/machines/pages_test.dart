@@ -245,6 +245,7 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
+      await tester.scrollUntilVisible(find.text('Studio Mac'), 100);
       // Words are not broken into letters.
       expect(tester.getSize(find.text('Studio Mac')).width, greaterThan(100));
     });

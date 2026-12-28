@@ -238,6 +238,25 @@ void main() {
     });
   });
 
+  for (final (reason, by, ending) in [
+    ('resolved', 'Desk', 'deny by Desk'),
+    ('timeout', null, 'expired'),
+    ('interrupted', null, 'not needed'),
+  ]) {
+    test('the phone itself says that a request is over: $reason', () async {
+      final (_, told) = await open();
+      request();
+      await asked(told);
+      server.tell('approval.settled', {
+        'prompt_id': 'p1',
+        'reason': reason,
+        if (by != null) ...{'choice': 'deny', 'answered_by': by},
+      });
+      await until(() => told.ends.length == 2);
+      expect(told.ends, ['open', ending]);
+    });
+  }
+
   group('nobody', () {
     test('answers a request in time', () async {
       final (_, told) = await open();

@@ -7,8 +7,8 @@ import 'package:fc_client/fc_client.dart';
 import 'support.dart';
 
 const _picture =
-    'iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAD0lEQVR42mP4z4AAIDQAH'
-    '/wE/OwPzFcAAAAASUVORK5CYII=';
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhg'
+    'GAWjR9awAAAABJRU5ErkJggg==';
 
 extension on ChatHandle {
   List<TimelineItem> get items => timeline.value.items;
@@ -19,8 +19,7 @@ extension on ChatHandle {
     for (final item in items)
       switch (item) {
         UserMessage(:final text) => 'USER $text',
-        AgentReply(:final text, :final live) =>
-          'AGENT ${live?.toString() ?? text}',
+        AgentReply(:final text, :final live) => 'AGENT ${live?.text ?? text}',
         Work(:final entries) =>
           'WORK ${entries.whereType<ToolStep>().map((s) => '${s.tool} ${s.output}')}',
         _ => '${item.runtimeType}',
@@ -28,8 +27,9 @@ extension on ChatHandle {
   ].join('\n');
 
   Future<void> says(String text) => until(
-    '"$text" in:\n$shown',
+    '"$text"',
     () => replies.any((r) => !r.isLive && r.text.contains(text)),
+    shown: () => 'in:\n$shown',
   );
 
   Future<ApprovalAsk> asks(String command) async {
@@ -115,8 +115,9 @@ Future<void> checkChats(Report report, Machine machine, Machine other) async {
     return null;
   });
   await report.part('stop', () async {
+    await until('the end', () => !chat.details.value.isRunning);
     say('[[slow]] a story');
-    await until('some words', () => chat.replies.last.isLive);
+    await until('some words', () => chat.shown.contains('word5 '));
     await chat.stop();
     await until('the end', () => !chat.details.value.isRunning);
     check(chat.replies.last.end == ReplyEnd.stopped, chat.replies.last.end);
@@ -179,7 +180,11 @@ Future<void> checkChats(Report report, Machine machine, Machine other) async {
     final feed = machine.chats(const ChatFilter());
     ChatSummary? row() =>
         feed.state.value.chats.where((c) => c.ref == ref).firstOrNull;
-    await until('it is in the list', () => row() != null);
+    await until(
+      'it is in the list',
+      () => row() != null,
+      shown: () => '$ref: ${feed.state.value.chats.map((c) => c.ref)}',
+    );
     await machine.rename(ref, 'My story');
     await until('its new name', () => row()?.title == 'My story');
     await machine.setPinned(ref, pinned: true);

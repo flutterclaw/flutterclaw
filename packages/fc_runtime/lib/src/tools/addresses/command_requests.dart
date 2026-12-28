@@ -1,7 +1,7 @@
 import 'package:fc_core/fc_core.dart';
 
 import '../../api/tool.dart';
-import '../policy/command_patterns.dart' show scriptRunners;
+import '../policy/command_patterns.dart' show networkCode, scriptRunners;
 import '../policy/program_arguments.dart';
 import '../policy/shell_command.dart';
 import '../policy/shell_parser.dart';
@@ -54,7 +54,7 @@ List<WebRequest> requestsOfCommand(String command) {
   if (programs.any(_runsCode)) {
     // A script in the command can put anything behind an address in it.
     return written.isEmpty &&
-            texts.any(_talks.hasMatch) &&
+            texts.any(networkCode.hasMatch) &&
             !texts.any(_isLocalAddress)
         ? const [
             WebRequest(null, additions: [_unknown]),
@@ -114,14 +114,6 @@ const String _unknown = '…';
 
 /// They look for an address in a text and open none.
 const Set<String> _searchers = {'grep', 'egrep', 'fgrep', 'rg'};
-
-/// How scripts reach the network.
-final RegExp _talks = RegExp(
-  r'\burllib|\brequests\b|\bhttpx\b|\baiohttp\b|\bhttp\.client\b'
-  r'|\bsocket\b|\bfetch\s*\(|\bnet\.connect|\bhttps?\.(?:get|request)\b'
-  r'|\bNet::HTTP\b|\bopen-uri\b|\bLWP\b|\bIO::Socket\b|\bfsockopen\b'
-  r'|\bcurl_init\b|\bsmtplib\b|\bftplib\b|\bdns\.',
-);
 
 Iterable<WebRequest> _namesIn(ShellProgram program) sync* {
   final ShellProgram(:name, :arguments, :operands) = program;

@@ -6,12 +6,14 @@ import ai.flutterclaw.fc_native.NativeTint
 import ai.flutterclaw.fc_native.NativeWidgetState
 import ai.flutterclaw.fc_native.PhoneTest
 import ai.flutterclaw.fc_native.R
+import ai.flutterclaw.fc_native.core.Settings
 import android.content.Intent
 import android.content.pm.ShortcutManager
 import android.graphics.Color
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.core.content.edit
 import androidx.core.graphics.drawable.IconCompat
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -95,6 +97,13 @@ class SurfacesTest : PhoneTest() {
         tile.onClick()
         native.launches.open(shadow.nextStartedActivity)
         assertEquals(NativeLaunchKind.TALK, native.launches.take()?.kind)
+    }
+
+    @Test
+    fun `a state that another version of the app wrote is none`() {
+        Settings(application).preferences.edit { putString("widget", "{\"title\":\"Lola\"}") }
+        assertNull(native.widget.talkLabel)
+        native.widget.draw(intArrayOf(1))
     }
 
     @Test

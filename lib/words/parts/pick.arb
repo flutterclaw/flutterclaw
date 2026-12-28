@@ -10,7 +10,7 @@
   "pickModelDefault": "Model of the agent",
   "@pickModelDefault": {"description": "Choice in a list of models: none of its own"},
   "pickModelContext": "Remembers {size} tokens",
-  "@pickModelContext": {"description": "How much a model can take in at once", "placeholders": {"size": {"type": "String"}}},
+  "@pickModelContext": {"description": "How much text a model can take in. size is short, such as “128K” or “1M”, so the word after it has always the same form", "placeholders": {"size": {"type": "String"}}},
   "pickModelNoImages": "Can’t see pictures",
   "pickEffort": "Thinking",
   "@pickEffort": {"description": "How long a model thinks before it answers"},

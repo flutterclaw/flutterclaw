@@ -1,6 +1,5 @@
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_llm/src/transport/claude_models.dart';
-import 'package:fc_llm/src/transport/effort.dart';
 import 'package:fc_llm/src/transport/timeouts.dart';
 import 'package:test/test.dart';
 

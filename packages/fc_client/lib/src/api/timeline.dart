@@ -213,8 +213,17 @@ enum WorkPauseReason {
   /// The user has to answer something.
   user,
 
-  /// The provider of the model is overloaded or has a limit.
+  /// The provider of the model is overloaded or does not answer.
   provider,
+
+  /// The user, or everybody, has asked the provider too much for now.
+  limit,
+
+  /// The machine of the agent is offline.
+  network,
+
+  /// The phone that the agent lives on does not let it work right now.
+  phone,
 
   /// The conversation is being summarized to make room.
   compaction,
@@ -222,11 +231,12 @@ enum WorkPauseReason {
 
 @immutable
 final class WorkPause {
-  const WorkPause(this.reason, {this.until, this.detail});
+  const WorkPause(this.reason, {this.until});
 
   final WorkPauseReason reason;
+
+  /// When it is tried again, if that is known.
   final DateTime? until;
-  final String? detail;
 }
 
 @immutable

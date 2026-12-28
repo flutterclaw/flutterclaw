@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../app/services/app_services.dart' show nowProvider;
+import 'clock.dart';
 import 'generated/words.dart';
 import 'lists.dart';
 
@@ -41,11 +42,12 @@ final class When {
   String get _locale => _words.localeName;
 
   /// "14:02" or "2:02 PM".
-  String time(DateTime at) {
-    final local = at.toLocal();
-    return (_is24Hours ? DateFormat.Hm(_locale) : DateFormat.jm(_locale))
-        .format(local);
-  }
+  String time(DateTime at) =>
+      clockFormat(_locale, is24Hours: _is24Hours).format(at.toLocal());
+
+  /// The time of what is to come, or null when that shows as the time it is now.
+  String? later(DateTime at) =>
+      at.isAfter(_now) && time(at) != time(_now) ? time(at) : null;
 
   /// Short, for the end of a row: "Now", "14:02", "Yesterday", "Mon", "12 Mar",
   /// "12/3/2025".

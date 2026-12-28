@@ -18,7 +18,9 @@ final class SystemApi: @preconcurrency SystemHostApi {
 
   func status() -> NativeStatus { native.status.current() }
 
-  func resources() throws -> NativeResources { try NativeError.wrap { try NativeResources.current() } }
+  func resources() throws -> NativeResources {
+    try NativeError.wrap { try NativeResources.current() }
+  }
 
   func hasUi() -> Bool { !UIApplication.shared.connectedScenes.isEmpty }
 

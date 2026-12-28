@@ -357,14 +357,18 @@ class WordsKo extends Words {
       '기본 모델이 이곳의 모델이에요. 다른 모델을 선택하기 전까지 에이전트가 답할 수 없어요.';
 
   @override
-  String accountsDisconnectAgents(int count, String name) {
+  String accountsDisconnectAgents(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '에이전트 $count개가 이곳의 모델을 사용해요.',
-      one: '$name 에이전트가 이곳의 모델을 사용해요.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String accountsDisconnectAgent(String name) {
+    return '$name 에이전트가 이곳의 모델을 사용해요.';
   }
 
   @override
@@ -802,16 +806,6 @@ class WordsKo extends Words {
   String get accountsMemoryAutoText => '신중하게 추정';
 
   @override
-  String accountsMemoryThousands(String count) {
-    return '${count}K 토큰';
-  }
-
-  @override
-  String accountsMemoryMillions(String count) {
-    return '${count}M 토큰';
-  }
-
-  @override
   String accountsMemoryPages(String count) {
     return '약 $count쪽';
   }
@@ -837,14 +831,18 @@ class WordsKo extends Words {
       '네트워크에 있는 컴퓨터의 주소예요. LM Studio는 보통 1234 포트를 써요.';
 
   @override
-  String accountsSwapped(int count, String model, String next) {
+  String accountsSwapped(int count, String next) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '사용하던 모델 중 $count개가 없어요. 대신 $next 모델을 사용해요.',
-      one: '$model 모델이 없어요. 대신 $next 모델을 사용해요.',
     );
     return '$_temp0';
+  }
+
+  @override
+  String accountsSwappedOne(String model, String next) {
+    return '$model 모델이 없어요. 대신 $next 모델을 사용해요.';
   }
 
   @override
@@ -1666,7 +1664,7 @@ class WordsKo extends Words {
   String get agentsRulesByToolMore => '모든 에이전트가 해도 되는 일, 물어볼 일, 절대 하지 않는 일';
 
   @override
-  String get agentsRulesOther => '기타';
+  String get agentsRulesOther => '기타 규칙';
 
   @override
   String get agentsRulesOtherMore => '도구 하나나 패턴에 대한 규칙이에요. 고급 설정에서 만들어요.';
@@ -1780,6 +1778,10 @@ class WordsKo extends Words {
   String get agentsSkillsOwnMore => '에이전트는 기억해 둘 만한 것을 배우면 스스로 스킬을 작성해요.';
 
   @override
+  String get agentsSkillsForAll =>
+      'On this machine, a skill is on or off for all agents.';
+
+  @override
   String get agentsSkillsInternet => '인터넷에서 가져옴';
 
   @override
@@ -1883,6 +1885,9 @@ class WordsKo extends Words {
   }
 
   @override
+  String get agentsSkillUseAll => 'All agents there use it';
+
+  @override
   String agentsSkillUse(String name) {
     return '$name 에이전트가 사용';
   }
@@ -1899,6 +1904,21 @@ class WordsKo extends Words {
 
   @override
   String get agentsSkillLacksHere => '이 휴대폰에는 없어요';
+
+  @override
+  String agentsSkillLacksProgram(String name) {
+    return 'The program “$name” is not installed there';
+  }
+
+  @override
+  String agentsSkillLacksSetting(String name) {
+    return 'The setting “$name” is missing there';
+  }
+
+  @override
+  String agentsSkillLacksSystem(String system) {
+    return 'Made for $system';
+  }
 
   @override
   String get agentsSkillFound => '검사에서 발견한 것';
@@ -3616,6 +3636,20 @@ class WordsKo extends Words {
   }
 
   @override
+  String get chatWaitsLimit => 'The limit of the AI provider is reached';
+
+  @override
+  String chatWaitsLimitUntil(String time) {
+    return 'The limit of the AI provider is reached until $time';
+  }
+
+  @override
+  String get chatWaitsNetwork => 'Waiting for the network';
+
+  @override
+  String get chatWaitsPhone => 'Waiting until the phone lets it continue';
+
+  @override
   String get chatWaitsCompaction => '이전 메시지를 요약하는 중';
 
   @override
@@ -4181,6 +4215,28 @@ class WordsKo extends Words {
 
   @override
   String get chatSendSteers => '작업 중인 에이전트에게 전달돼요';
+
+  @override
+  String get chatPlay => 'Play';
+
+  @override
+  String get chatPause => 'Pause';
+
+  @override
+  String get chatSpeed => 'Speed';
+
+  @override
+  String get chatSoundBusy =>
+      'This can’t be played now. Something else uses the sound, such as a call.';
+
+  @override
+  String get chatSoundUnknown =>
+      'This phone can’t play this recording. You can share it with another app.';
+
+  @override
+  String chatPlaceOf(String place, String length) {
+    return '$place of $length';
+  }
 
   @override
   String get chatsPinned => '고정됨';
@@ -7073,6 +7129,9 @@ class WordsKo extends Words {
   }
 
   @override
+  String get phoneHelperConnected => '연결됨';
+
+  @override
   String get phoneHelperAway => '연결 안 됨';
 
   @override
@@ -7901,12 +7960,17 @@ class WordsKo extends Words {
 
   @override
   String routinesMonthly(String day, String times) {
-    return '매월 $day일 $times';
+    return '매월 $day $times';
+  }
+
+  @override
+  String routinesMonthDay(int day) {
+    return '$day일';
   }
 
   @override
   String routinesMonthlyDays(String days, String times) {
-    return '매월 $days일 $times';
+    return '매월 $days $times';
   }
 
   @override
@@ -7926,6 +7990,9 @@ class WordsKo extends Words {
   }
 
   @override
+  String get routinesEveryMinute => '1분마다';
+
+  @override
   String routinesEveryHours(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -7935,6 +8002,9 @@ class WordsKo extends Words {
     );
     return '$_temp0';
   }
+
+  @override
+  String get routinesEveryHour => '매시간';
 
   @override
   String routinesEveryDays(int count) {
@@ -7948,6 +8018,9 @@ class WordsKo extends Words {
   }
 
   @override
+  String get routinesEveryDay => '매일';
+
+  @override
   String routinesEveryHoursAt(int count, String minute) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -7956,6 +8029,11 @@ class WordsKo extends Words {
       one: '매시 $minute분',
     );
     return '$_temp0';
+  }
+
+  @override
+  String routinesEveryHourAt(String minute) {
+    return '매시 $minute분';
   }
 
   @override
@@ -7984,7 +8062,7 @@ class WordsKo extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '매월 $days일',
+      other: '매월 $days',
     );
     return '$_temp0';
   }
@@ -8067,13 +8145,34 @@ class WordsKo extends Words {
   String get routinesUnit => '단위';
 
   @override
-  String get routinesMinutes => '분';
+  String routinesMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '분',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get routinesHours => '시간';
+  String routinesHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '시간',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get routinesDaysUnit => '일';
+  String routinesDaysUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '일',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get routinesExpression => '표현식';
@@ -8196,7 +8295,17 @@ class WordsKo extends Words {
   }
 
   @override
-  String get routinesWeeks => '주';
+  String get routinesEveryWeek => '매주';
+
+  @override
+  String routinesWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '주',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get routinesAddTime => '시간 추가';
@@ -9058,22 +9167,12 @@ class WordsKo extends Words {
       count,
       locale: localeName,
       other: '머신 $count대',
-      one: '이 휴대폰',
     );
     return '$_temp0';
   }
 
   @override
   String get settingsThisPhone => '이 휴대폰';
-
-  @override
-  String get settingsPhoneReady => '준비됨';
-
-  @override
-  String get settingsPhoneStarting => '시작 중';
-
-  @override
-  String get settingsPhoneBroken => '작동 안 함';
 
   @override
   String get settingsLending => '에이전트가 사용할 수 있는 항목';
@@ -9230,6 +9329,13 @@ class WordsKo extends Words {
 
   @override
   String get settingsNotifyProblemsText => '로그인이 만료되었거나 루틴이 실패함';
+
+  @override
+  String get settingsNotifyStatus => 'What agents do now';
+
+  @override
+  String get settingsNotifyStatusText =>
+      'The progress of their work, and that they can be reached';
 
   @override
   String get settingsNotifyContent => '알림에 표시';
@@ -10294,6 +10400,69 @@ class WordsKo extends Words {
 
   @override
   String get toolsetServiceMore => '연결한 서비스';
+
+  @override
+  String get toolsetDoReadFiles => 'Read files';
+
+  @override
+  String get toolsetDoWriteFiles => 'Write files';
+
+  @override
+  String get toolsetDoChangeFiles => 'Change files';
+
+  @override
+  String get toolsetDoFindFiles => 'Search files';
+
+  @override
+  String get toolsetDoWatchCommands => 'Check running commands';
+
+  @override
+  String get toolsetDoRunCode => 'Run code';
+
+  @override
+  String get toolsetDoSearchWeb => 'Search the web';
+
+  @override
+  String get toolsetDoReadPages => 'Read web pages';
+
+  @override
+  String get toolsetDoLookAtPictures => 'Look at pictures';
+
+  @override
+  String get toolsetDoMakePictures => 'Make pictures';
+
+  @override
+  String get toolsetDoMakeVideos => 'Make videos';
+
+  @override
+  String get toolsetDoMakeSounds => 'Make audio files';
+
+  @override
+  String get toolsetDoSearchChats => 'Search earlier chats';
+
+  @override
+  String get toolsetDoReadSkills => 'Read skills';
+
+  @override
+  String get toolsetDoChangeSkills => 'Change skills';
+
+  @override
+  String get toolsetDoAsk => 'Ask you questions';
+
+  @override
+  String get toolsetDoGetHelp => 'Work with helpers';
+
+  @override
+  String get toolsetDoGetAttention => 'Use the flashlight and vibration';
+
+  @override
+  String get toolsetDoShare => 'Share things';
+
+  @override
+  String get toolsetDoGetFiles => 'Ask you for files';
+
+  @override
+  String get toolsetDoFindTools => 'Look for tools';
 
   @override
   String get troubleOffline => '이 휴대폰이 오프라인이에요.';

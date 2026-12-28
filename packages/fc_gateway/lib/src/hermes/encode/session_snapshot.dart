@@ -49,6 +49,8 @@ JsonMap sessionSnapshot(
           },
     'running': session.isRunning,
     'turn_started_at': epochOrNull(session.turnStartedAt),
+    // Ours: the turn that runs, as the rows name it.
+    'turn_id': ?snapshot.live?.turnId,
     'authority_epoch': runtime.identity.authorityEpoch,
     'replay_epoch': position.replayEpoch,
     'last_sequence': position.lastSequence,

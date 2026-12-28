@@ -88,7 +88,7 @@ tap Trip to Lisbon
 see 9:30 on Sunday
 tap Ask Molty anything
 tap Claude Sonnet 5.6
-see Medium
+see Remembers 1M tokens
 shot chat-model
 
 chapter new chat
@@ -115,7 +115,7 @@ shot routine
 chapter agents
 open
 tap Agents
-see Nova
+see Looks after the house
 shot agents
 tap Nova
 see Looks things up

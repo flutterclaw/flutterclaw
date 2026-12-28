@@ -8,6 +8,8 @@ import ai.flutterclaw.fc_native.core.EventOutbox
 import ai.flutterclaw.fc_native.surfaces.Shortcuts
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.os.BadParcelableException
+import android.util.Log
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -27,8 +29,8 @@ internal class Launches(
     var onNoticeOpened: (id: String, payload: String) -> Unit = { _, _ -> }
 
     /**
-     * The first purpose nobody read yet. If there are more, they follow as events: a second one
-     * can only have come while Dart was still starting.
+     * The first purpose nobody read yet. If there are more, they follow as events: they came
+     * while Dart was still starting.
      */
     fun take(): NativeLaunch? {
         val first = waiting.removeFirstOrNull() ?: return null
@@ -40,7 +42,13 @@ internal class Launches(
     fun open(intent: Intent) {
         // Opened again from the list of recent apps, with the intent of the first time.
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
-        val target = openIntents.read(intent)
+        val target = try {
+            openIntents.read(intent)
+        } catch (error: BadParcelableException) {
+            // Only another app would send such a thing under a name of ours.
+            Log.w("Launches", "An intent that cannot be read", error)
+            return
+        }
         when {
             target is OpenIntents.Target.Place -> openPlace(target)
             target is OpenIntents.Target.Notice -> onNoticeOpened(target.id, target.payload)
@@ -70,7 +78,8 @@ internal class Launches(
         }
     }
 
+    /** In the order they came: as long as one waits for [take], the later ones wait behind it. */
     private fun receive(launch: NativeLaunch) {
-        if (events.isListening) events.send(Launched(launch)) else waiting.addLast(launch)
+        if (events.isListening && waiting.isEmpty()) events.send(Launched(launch)) else waiting.addLast(launch)
     }
 }

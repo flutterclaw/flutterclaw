@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fc_service_text">Ваш агент доступен</string>
+    <string name="fc_service_stop">Остановить</string>
+    <string name="fc_topic_approvals">Ждут вас</string>
+    <string name="fc_topic_questions">Вопросы</string>
+    <string name="fc_topic_replies">Ответы</string>
+    <string name="fc_topic_routines">Сценарии</string>
+    <string name="fc_topic_status">Что агенты делают сейчас</string>
+    <string name="fc_topic_problems">Проблемы</string>
+    <string name="fc_you">Вы</string>
+    <string name="fc_talk">Говорить</string>
+    <string name="fc_ask">Спросить</string>
+    <string name="fc_widget_title">Ваш агент</string>
+    <string name="fc_widget_line">Откройте приложение, чтобы начать</string>
+    <string name="fc_widget_description">Что агентам нужно от вас и что будет дальше</string>
+    <string name="fc_posted_label">Уведомления для вашего агента</string>
+</resources>

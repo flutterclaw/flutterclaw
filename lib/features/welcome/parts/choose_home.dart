@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../../app/state/transfer_run.dart';
 import '../../../words/words.dart';
-import 'balanced_text.dart';
+import 'hero_text.dart';
 import 'stage.dart';
 
 /// "Where does your agent live?", with three answers.
@@ -47,13 +47,13 @@ class ChooseHomeView extends StatelessWidget {
           index: 2,
           child: Semantics(
             header: true,
-            child: BalancedText(words.welcomeTitle, style: heroOf(context)),
+            child: FcBalancedText(words.welcomeTitle, style: heroOf(context)),
           ),
         ),
         const SizedBox(height: FcSpace.x3),
         Appearing(
           index: 3,
-          child: BalancedText(
+          child: FcBalancedText(
             words.welcomeAbout,
             style: type.body.copyWith(color: colors.textSecondary),
           ),

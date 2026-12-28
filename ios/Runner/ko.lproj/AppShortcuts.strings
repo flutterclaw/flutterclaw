@@ -1,6 +1,7 @@
 /* What people can say to Siri. The keys are the phrases of AgentShortcuts.swift. */
 "Ask ${applicationName}" = "${applicationName}에 질문";
 "Ask ${agent} in ${applicationName}" = "${applicationName}에서 ${agent}에게 질문";
+"Ask ${agent} with ${applicationName}" = "${applicationName}로 ${agent}에게 질문";
 "New chat in ${applicationName}" = "${applicationName}에서 새 채팅";
 "Start a new ${applicationName} chat" = "${applicationName}에서 새 채팅 시작";
 "Run ${routine} in ${applicationName}" = "${applicationName}에서 ${routine} 실행";

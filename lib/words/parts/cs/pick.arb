@@ -1,0 +1,21 @@
+{
+  "pickModel": "Model",
+  "pickModelHint": "Hledat modely",
+  "pickModelNone": "Výrazu „{query}“ neodpovídá žádný model.",
+  "pickModelEmpty": "Zatím tu není žádný model.",
+  "pickModelAccounts": "Připojit účet",
+  "pickModelDefault": "Model agenta",
+  "pickModelContext": "Pamatuje si tokenů: {size}",
+  "pickModelNoImages": "Nevidí obrázky",
+  "pickEffort": "Uvažování",
+  "pickEffortNone": "Vypnuto",
+  "pickEffortMinimal": "Minimální",
+  "pickEffortLow": "Nízké",
+  "pickEffortMedium": "Střední",
+  "pickEffortHigh": "Vysoké",
+  "pickEffortXhigh": "Velmi vysoké",
+  "pickEffortMax": "Maximální",
+  "pickAgent": "Kdo má odpovědět?",
+  "pickAgentNone": "Zatím tu není žádný agent.",
+  "pickAgentUnreachable": "Nepřipojeno"
+}

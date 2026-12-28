@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart'
     show MaterialShapeBorder, MaterialShapes;
@@ -7,6 +8,7 @@ import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
+import '../balanced_text.dart';
 import '../button.dart';
 import '../ground.dart';
 import '../tappable.dart';
@@ -167,8 +169,8 @@ class FcEmpty extends StatelessWidget {
   Widget build(BuildContext context) {
     final fc = context.fc;
     return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 360),
+      child: _NoWiderThan(
+        360,
         child: Padding(
           padding: const EdgeInsets.all(FcSpace.x6),
           child: Column(
@@ -184,9 +186,8 @@ class FcEmpty extends StatelessWidget {
                 const SizedBox(height: FcSpace.x4),
               Semantics(
                 header: true,
-                child: Text(
+                child: FcBalancedText(
                   title,
-                  textAlign: TextAlign.center,
                   style: fc.isApple && isQuiet
                       ? fc.type.heading.copyWith(color: fc.colors.textSecondary)
                       : fc.type.title.copyWith(color: fc.colors.text),
@@ -194,9 +195,8 @@ class FcEmpty extends StatelessWidget {
               ),
               if (text case final text?) ...[
                 const SizedBox(height: FcSpace.x2),
-                Text(
+                FcBalancedText(
                   text,
-                  textAlign: TextAlign.center,
                   style: fc.type.callout.copyWith(
                     color: fc.colors.textSecondary,
                   ),
@@ -216,6 +216,38 @@ class FcEmpty extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Limits the width, also when it is only asked how high it would be.
+/// [ConstrainedBox] then answers for the whole width, and a sliver that fills
+/// the rest of a page gives long texts too little room.
+class _NoWiderThan extends SingleChildRenderObjectWidget {
+  const _NoWiderThan(this.width, {required super.child});
+
+  final double width;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderNoWiderThan(width);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderNoWiderThan renderObject,
+  ) => renderObject.additionalConstraints = BoxConstraints(maxWidth: width);
+}
+
+class _RenderNoWiderThan extends RenderConstrainedBox {
+  _RenderNoWiderThan(double width)
+    : super(additionalConstraints: BoxConstraints(maxWidth: width));
+
+  @override
+  double computeMinIntrinsicHeight(double width) => super
+      .computeMinIntrinsicHeight(additionalConstraints.constrainWidth(width));
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => super
+      .computeMaxIntrinsicHeight(additionalConstraints.constrainWidth(width));
 }
 
 /// A symbol on one of the shapes of Material 3 Expressive.
@@ -294,7 +326,9 @@ class FcCard extends StatelessWidget {
             tone?.container ??
             (fc.isApple ? fc.colors.card : context.cardColor),
         // White on white needs an edge.
-        side: tone == null && (fc.isApple || fc.colors.highContrast)
+        side:
+            tone == null &&
+                (fc.colors.highContrast || fc.isApple && !OnGroups.of(context))
             ? hairline(context)
             : BorderSide.none,
         radius: fc.shape.card,

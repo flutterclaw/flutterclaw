@@ -141,14 +141,20 @@ final class HostShell implements ShellExecutor {
   }
 }
 
+final String? _patience = Platform.environment['CONFORMANCE_PATIENCE'];
+
 Future<void> until(
   String what,
   FutureOr<bool> Function() test, {
   Duration timeout = const Duration(seconds: 60),
+  String Function()? shown,
 }) async {
+  final limit = timeout * num.parse(_patience ?? '1');
   final watch = Stopwatch()..start();
   while (!await test()) {
-    if (watch.elapsed > timeout) throw StateError('Timed out: $what');
+    if (watch.elapsed > limit) {
+      throw StateError('Timed out: $what ${shown?.call() ?? ''}');
+    }
     await Future<void>.delayed(const Duration(milliseconds: 50));
   }
 }

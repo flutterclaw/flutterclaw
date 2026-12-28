@@ -272,14 +272,14 @@ void main() {
     test('a failure says why and can be tried again', () async {
       sandbox.failure = const NativeException(
         NativeErrorCode.failed,
-        'Needs 300 MB of free storage',
+        'The archive is damaged',
       );
       await expectLater(
         linux.install(),
         throwsA(
           isA<Trouble>()
               .having((t) => t.kind, 'kind', TroubleKind.broken)
-              .having((t) => t.detail, 'detail', contains('300 MB')),
+              .having((t) => t.detail, 'detail', contains('damaged')),
         ),
       );
       expect(linux.state.value, isA<LinuxMissing>());
@@ -293,6 +293,20 @@ void main() {
       sandbox.failure = null;
       await linux.install();
       expect(linux.state.value, isA<LinuxReady>());
+    });
+
+    test('a full phone is no fault of the connection', () async {
+      isOnline = false;
+      sandbox.failure = const NativeException(
+        NativeErrorCode.noSpace,
+        'Needs 300 MB of free storage',
+      );
+      await expectLater(
+        linux.install(),
+        throwsA(
+          isA<Trouble>().having((t) => t.kind, 'kind', TroubleKind.storageFull),
+        ),
+      );
     });
 
     test('a damaged system is shown as such', () async {

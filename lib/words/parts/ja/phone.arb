@@ -67,6 +67,7 @@
   "phoneHelpers": "手伝ってくれるデバイス",
   "phoneHelpersWhy": "このスマートフォンのエージェントは、これらのデバイスが提供するものを使えます。",
   "phoneHelperCan": "{count, plural, =0{今は何も提供していません} other{{count}個の機能を提供}}",
+  "phoneHelperConnected": "接続済み",
   "phoneHelperAway": "未接続",
   "phoneHelperOffers": "提供する機能",
   "phoneHelperAllowed": "許可した場合のみ",

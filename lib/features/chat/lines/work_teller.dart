@@ -32,6 +32,10 @@ final class WorkTeller {
 
   final Expando<FcWorkEntry> _told = Expando();
 
+  /// Most waits take seconds. Then the time it is now would say nothing.
+  String? _laterOf(WorkPause pause) =>
+      pause.until == null ? null : when.later(pause.until!);
+
   /// The one line about what happens right now, and since when.
   ({String label, DateTime? since}) now(Work work) {
     if (work.waitsFor case final pause?) {
@@ -39,9 +43,15 @@ final class WorkTeller {
         label: switch (pause.reason) {
           WorkPauseReason.user => soFar(work),
           WorkPauseReason.compaction => words.chatWaitsCompaction,
-          WorkPauseReason.provider => switch (pause.until) {
-            final until? => words.chatWaitsProviderUntil(when.time(until)),
+          WorkPauseReason.network => words.chatWaitsNetwork,
+          WorkPauseReason.phone => words.chatWaitsPhone,
+          WorkPauseReason.provider => switch (_laterOf(pause)) {
+            final time? => words.chatWaitsProviderUntil(time),
             null => words.chatWaitsProvider,
+          },
+          WorkPauseReason.limit => switch (_laterOf(pause)) {
+            final time? => words.chatWaitsLimitUntil(time),
+            null => words.chatWaitsLimit,
           },
         },
         since: null,

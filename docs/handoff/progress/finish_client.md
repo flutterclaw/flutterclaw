@@ -1,0 +1,12 @@
+# finish_client
+- Done 1-4: openclaw_machine (runs checked after reconnect; temporary ids in rename/pin/archive/unread/delete/export/open/hasAnyOf, also hermes hasAnyOf), openclaw_feed (_forgetGone), openclaw_examine (loopback). Tests: test/openclaw/{reconnect,chats,machine,sign_in}_test.dart pass.
+- contract2a holds: testing/fake_chat, fake_machine, chat_handle, chat_view, openclaw chat_session, hermes_machine (wait for their message before 8, 9).
+READY 22:00 packages/fc_client/lib/src/openclaw/openclaw_machine.dart openclaw_feed.dart openclaw_examine.dart test/openclaw/{reconnect_test,chats_test,sign_in_test,support/rig}.dart
+READY 22:05 packages/fc_client/lib/src/{listened_value.dart,hermes/chats/chat_feed.dart,hermes/books/{routine_book,skill_book}.dart,openclaw/{openclaw_skills,openclaw_routines}.dart} + deleted hermes/listened.dart, openclaw/openclaw_listened.dart (7)
+READY 22:05 packages/fc_channels/{pubspec.yaml,lib/src/core/{supervisor,attempt_schedule}.dart,lib/src/adapter/channel_event.dart,lib/src/telegram/telegram_updates.dart,lib/src/testing/fake_channel.dart,test/telegram/telegram_message_test.dart} (10)
+READY 22:14 packages/fc_client/lib/{testing.dart,src/testing/{fake_chat,fake_chat_turns,fake_file}.dart} test/testing/fakes_test.dart (8); lib/src/hermes/{hermes_machine,hermes_machine_chats}.dart (9); lib/features/machines/machine_page.dart import line (11)
+READY 22:14 (point 6) fc_runtime/lib/src/{api/prompt,store/admission_store,engine/{parts,prompts,turn,recovery,turn_end}}.dart test/engine/stop_test.dart; fc_gateway/lib/src/hermes/methods/turn_controls.dart test/hermes/prompts_test.dart (gateway test waits: fc_runtime/tools/addresses of security does not compile yet)
+- Next: point 5 (path_stream in fc_gateway), then run app chat tests for fake changes.
+READY 01:25 (28th) (5) packages/fc_gateway/lib/src/{path_stream.dart,api/{delta_joiner,path_scrubber,session_stream,run_events,completion_stream,response_stream}.dart,hermes/{wire/{path_veil,veiled_text,session_reporter,event_publisher}.dart,methods/subagents.dart},openclaw/wire/{live_run,live_run_calls,run_relay}.dart} test/{path_stream_test,support/pieces,api/api_stream_paths_test,hermes/stream_paths_test,openclaw/operator/run_events_test}.dart docs/architecture/security.md
+READY 01:25 (28th) (6) gateway test passed (test/api, hermes, openclaw: 500 pass; 2 fail for process.stop, not mine)
+- DONE: all points; flutter test test/features/chat 245 pass. Report handed back.

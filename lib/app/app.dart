@@ -85,8 +85,9 @@ class _FlutterClawAppState extends State<FlutterClawApp> {
           reduceMotion: isSaving,
           reduceTransparency: isSaving,
           locale: preferences.language.watch(context),
-          localizationsDelegates: Words.localizationsDelegates,
-          supportedLocales: Words.supportedLocales,
+          localizationsDelegates: AppLanguages.delegates,
+          localeOf: AppLanguages.shown,
+          supportedLocales: AppLanguages.all,
           languageOverride: widget.languageOverride,
           builder: (context, child) {
             final pages = widget.wrap?.call(context, child) ?? child!;

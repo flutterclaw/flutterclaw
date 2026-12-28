@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fc_service_text">エージェントを利用できます</string>
+    <string name="fc_service_stop">停止</string>
+    <string name="fc_topic_approvals">確認待ち</string>
+    <string name="fc_topic_questions">質問</string>
+    <string name="fc_topic_replies">返信</string>
+    <string name="fc_topic_routines">ルーティン</string>
+    <string name="fc_topic_status">エージェントの現在の作業</string>
+    <string name="fc_topic_problems">問題</string>
+    <string name="fc_you">あなた</string>
+    <string name="fc_talk">話す</string>
+    <string name="fc_ask">質問する</string>
+    <string name="fc_widget_title">あなたのエージェント</string>
+    <string name="fc_widget_line">アプリを開いて始めましょう</string>
+    <string name="fc_widget_description">エージェントがあなたに確認したいことと、次の予定</string>
+    <string name="fc_posted_label">エージェント向けの通知</string>
+</resources>

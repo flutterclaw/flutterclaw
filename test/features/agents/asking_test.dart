@@ -1,3 +1,4 @@
+import 'package:fc_design/fc_design.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 
@@ -97,23 +98,81 @@ void main() {
     await app.pump(tester, at: at(const [AskingSpot('phone', 'nova')]));
     expect(find.text('See your calendar'), findsNothing);
     expect(find.text('Nothing yet'), findsOneWidget);
-    expect(find.text('For all agents'), findsNothing);
   });
 
   testWidgets('a rule for all agents is removed, and put back', (tester) async {
     const rules = {'web_search': 'deny', 'mcp-*': 'ask'};
     final settings = app.thisPhone.settings..['approvals.tools'] = rules;
     await app.pump(tester, at: at(const [AskingSpot('phone', 'nova')]));
-    await tester.scrollUntilVisible(find.text('mcp-*'), 200);
+    // The page says at once what they are.
+    expect(find.text('Search the web: Never\nmcp-*: Ask'), findsOneWidget);
+    await tester.reach('Rules by tool');
     expect(find.text('Asks every time'), findsOneWidget);
     expect(find.text('Never allowed'), findsOneWidget);
 
     await tester.reach('Remove');
     expect(settings['approvals.tools'], {'mcp-*': 'ask'});
-    expect(find.text('Searching the web'), findsNothing);
+    expect(find.text('Search the web'), findsNothing);
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
     expect(settings['approvals.tools'], rules);
-    expect(find.text('Searching the web'), findsOneWidget);
+    expect(find.text('Search the web'), findsOneWidget);
+  });
+
+  group('a rule for a set of tools', () {
+    final page = at(const [AskingSpot('phone', 'default')]);
+    Object? rules() => app.thisPhone.settings['approvals.tools'];
+
+    Future<void> choose(WidgetTester tester, String set, String what) async {
+      await tester.reach(set);
+      await tester.tap(find.text(what).last);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('is made, changed and taken back', (tester) async {
+      await app.pump(tester, at: page);
+      await tester.reach('Rules by tool');
+      // Nobody has to know what these are.
+      expect(find.text('Discovery'), findsNothing);
+      await choose(tester, 'Files', 'Ask');
+      expect(rules(), {'files': 'ask'});
+      await choose(tester, 'Web search', 'Never');
+      expect(rules(), {'files': 'ask', 'web': 'deny'});
+      await choose(tester, 'Files', 'As usual');
+      expect(rules(), {'web': 'deny'});
+    });
+
+    testWidgets('allows only after a question', (tester) async {
+      await app.pump(tester, at: page);
+      await tester.reach('Rules by tool');
+      await choose(tester, 'Files', 'Allow');
+      expect(find.text('Allow “Files” for all agents?'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(rules(), anyOf(isNull, isEmpty));
+      await choose(tester, 'Files', 'Allow');
+      await tester.tap(find.text('Allow').last);
+      await tester.pumpAndSettle();
+      expect(rules(), {'files': 'allow'});
+    });
+
+    testWidgets('is not shown as made when that fails', (tester) async {
+      await app.pump(tester, at: page);
+      await tester.reach('Rules by tool');
+      app.thisPhone.nextTrouble = const Trouble(TroubleKind.storageFull);
+      await choose(tester, 'Files', 'Never');
+      expect(rules(), anyOf(isNull, isEmpty));
+      final files = tester
+          .widgetList<FcRow>(find.byType(FcRow))
+          .firstWhere((row) => row.title == 'Files');
+      expect(files.value, 'As usual');
+      expect(find.textContaining('storage'), findsOneWidget);
+    });
+
+    testWidgets('that nobody understands forbids, and says so', (tester) async {
+      app.thisPhone.settings['approvals.tools'] = {'files': 'maybe'};
+      await app.pump(tester, at: page);
+      expect(find.text('Files: Never'), findsOneWidget);
+    });
   });
 }

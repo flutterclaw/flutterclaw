@@ -157,6 +157,10 @@ class Stage extends StatelessWidget {
                   child: FcIconButton(
                     icon: backIcon,
                     label: backLabel ?? context.strings.back,
+                    kind: fc.isApple
+                        ? FcButtonKind.secondary
+                        : FcButtonKind.plain,
+                    tint: quietTint(fc.colors),
                     onPressed: onBack,
                   ),
                 ),

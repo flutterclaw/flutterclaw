@@ -53,10 +53,9 @@ class AboutPage extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: FcSpace.x3),
-                Text(
+                FcBalancedText(
                   words.settingsAboutLine,
                   style: context.type.callout,
-                  textAlign: TextAlign.center,
                 ),
               ],
             ),

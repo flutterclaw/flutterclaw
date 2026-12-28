@@ -13,7 +13,9 @@ enum PastedFiles {
     }
     var files: [NativeFile] = []
     for provider in UIPasteboard.general.itemProviders.prefix(most) {
-      guard let type = FileKind.best(of: provider.registeredTypeIdentifiers.compactMap { UTType($0) }) else { continue }
+      guard
+        let type = FileKind.best(of: provider.registeredTypeIdentifiers.compactMap { UTType($0) })
+      else { continue }
       do {
         let place = folder.appendingPathComponent(UUID().uuidString, isDirectory: true)
         files.append(try await copy(provider, as: type, into: place))

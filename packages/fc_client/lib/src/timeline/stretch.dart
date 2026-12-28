@@ -52,6 +52,11 @@ final class Stretch {
   /// not, the beginning is on an older page.
   bool get isTurnStart => !isCutOff && !isNote;
 
+  /// The rows say that the machine goes on with something older here, after
+  /// others had their say.
+  bool get isResumed =>
+      turnId != null && rows.isNotEmpty && head == null && !isCutOff;
+
   /// When it began, for the time the work took.
   DateTime? at;
 

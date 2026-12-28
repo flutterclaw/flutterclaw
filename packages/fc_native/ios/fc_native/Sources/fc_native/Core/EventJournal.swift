@@ -39,7 +39,9 @@ final class EventJournal<Record: Codable> {
 
   func remove(_ name: String) {
     // It may be gone already, and a name is no way out of the folder.
-    guard !name.contains("/"), FileManager.default.fileExists(atPath: file(name).path) else { return }
+    guard !name.contains("/"), FileManager.default.fileExists(atPath: file(name).path) else {
+      return
+    }
     do {
       try FileManager.default.removeItem(at: file(name))
     } catch {

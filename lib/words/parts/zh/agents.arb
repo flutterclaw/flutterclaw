@@ -175,6 +175,7 @@
   "agentsRuleAsks": "每次询问",
   "agentsRuleAllows": "无需询问即可执行",
   "agentsRuleGone": "规则已移除",
+  "agentsRulesOther": "其他规则",
   "agentsToolsHeader": "工具",
   "agentsToolsPhone": "{name} 在本手机上可以使用什么",
   "agentsToolsServices": "服务",

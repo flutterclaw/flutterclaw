@@ -1,0 +1,10 @@
+{
+  "webDone": "Gereed",
+  "webClose": "Sluiten",
+  "webAskedBy": "{agent} vraagt je op deze pagina verder te gaan",
+  "webReason": "‘{reason}’",
+  "webSecure": "Beveiligde verbinding",
+  "webInsecure": "Niet beveiligd",
+  "webNowhere": "Geen pagina",
+  "webShared": "{agent} ziet wat je hier doet en blijft ingelogd waar jij inlogt"
+}

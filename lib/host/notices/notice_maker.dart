@@ -198,7 +198,7 @@ final class NoticeMaker {
         NoticeKind.question => NoticeTopic.questions,
         NoticeKind.reply => NoticeTopic.replies,
         NoticeKind.routine => NoticeTopic.routines,
-        NoticeKind.failure => NoticeTopic.status,
+        NoticeKind.failure => NoticeTopic.problems,
       },
       threadId: chat?.toString(),
       agent: agentId.isEmpty ? null : face.agent,
@@ -275,7 +275,7 @@ final class NoticeMaker {
     bool isSilent = false,
   }) => _spec(
     id: 'trouble:$about',
-    topic: NoticeTopic.status,
+    topic: NoticeTopic.problems,
     title: title,
     body: text,
     hidden: text,
@@ -289,7 +289,7 @@ final class NoticeMaker {
   /// The app speaks for itself. A tap only opens it.
   NoticeSpec ofApp(String id, String title, String text) => _spec(
     id: idOfApp(id),
-    topic: NoticeTopic.status,
+    topic: NoticeTopic.problems,
     title: title,
     body: text,
     hidden: text,

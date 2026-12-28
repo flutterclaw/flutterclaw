@@ -173,7 +173,7 @@
   "agentsRulesAllMore": "규칙은 이 휴대폰의 모든 에이전트에 적용돼요. 한 도구에 규칙이 여러 개면 가장 엄격한 것이 적용돼요.",
   "agentsRulesByTool": "도구별 규칙",
   "agentsRulesByToolMore": "모든 에이전트가 해도 되는 일, 물어볼 일, 절대 하지 않는 일",
-  "agentsRulesOther": "기타",
+  "agentsRulesOther": "기타 규칙",
   "agentsRulesOtherMore": "도구 하나나 패턴에 대한 규칙이에요. 고급 설정에서 만들어요.",
   "agentsRuleUsual": "평소대로",
   "agentsRuleUsualMore": "에이전트마다 각자의 설정을 따라요",

@@ -82,6 +82,24 @@ void main() {
         expect(teller().now(work).label, isNotEmpty);
         expect(teller().now(work).since, isNull);
       }
+      String told(WorkPauseReason reason, [DateTime? until]) => teller()
+          .now(
+            Work(
+              id: 'w',
+              waitsFor: WorkPause(reason, until: until),
+            ),
+          )
+          .label;
+      expect(told(WorkPauseReason.network), 'Waiting for the network');
+      expect(
+        told(WorkPauseReason.limit, DateTime(2026, 3, 18, 14, 5)),
+        'The limit of the AI provider is reached until 14:05',
+      );
+      expect(
+        told(WorkPauseReason.provider, DateTime(2026, 3, 18, 9, 41, 20)),
+        'The AI provider is busy',
+        reason: 'it is 9:41 already',
+      );
     });
 
     test('only builds the step that changed', () {

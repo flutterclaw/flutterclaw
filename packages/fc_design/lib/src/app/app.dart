@@ -34,6 +34,7 @@ class FcApp extends StatefulWidget {
     this.reduceMotion = false,
     this.reduceTransparency = false,
     this.locale,
+    this.localeOf,
     this.localizationsDelegates = const [],
     this.supportedLocales = const [Locale('en')],
     this.strings = const FcStrings(),
@@ -61,6 +62,11 @@ class FcApp extends StatefulWidget {
   final bool reduceTransparency;
 
   final Locale? locale;
+
+  /// Which one to show when [locale] is chosen and the phone has the languages
+  /// `ofPhone`. It can add the region of the phone. Null for the best match among
+  /// [supportedLocales].
+  final Locale Function(Locale? chosen, List<Locale>? ofPhone)? localeOf;
 
   /// Of the app. Those of the platform are added.
   final List<LocalizationsDelegate<Object?>> localizationsDelegates;
@@ -247,6 +253,15 @@ class _FcAppState extends State<FcApp> {
       ...GlobalMaterialLocalizations.delegates,
     ];
 
+    // Asked with the chosen one, if there is any, and with those of the phone.
+    final resolve = switch (widget.localeOf) {
+      null => null,
+      final localeOf => (List<Locale>? _, Iterable<Locale> _) => localeOf(
+        widget.locale,
+        WidgetsBinding.instance.platformDispatcher.locales,
+      ),
+    };
+
     if (language.isApple) {
       final theme = fcAppleThemeData(
         brightness: brightness,
@@ -262,6 +277,7 @@ class _FcAppState extends State<FcApp> {
         title: widget.title,
         theme: fcCupertinoTheme(theme),
         locale: widget.locale,
+        localeListResolutionCallback: resolve,
         localizationsDelegates: delegates,
         supportedLocales: widget.supportedLocales,
         debugShowCheckedModeBanner: false,
@@ -290,6 +306,7 @@ class _FcAppState extends State<FcApp> {
       theme: material,
       color: scheme.primary,
       locale: widget.locale,
+      localeListResolutionCallback: resolve,
       localizationsDelegates: delegates,
       supportedLocales: widget.supportedLocales,
       debugShowCheckedModeBanner: false,

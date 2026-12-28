@@ -136,7 +136,7 @@ void main() {
 
     testWidgets('Linux that is not installed', (tester) async {
       await lacking(tester, needsLinux);
-      expect(find.text('Needs Linux'), findsOneWidget);
+      expect(reading('Needs Linux'), findsOneWidget);
       await tester.tap(find.text('Video cutter'));
       await tester.pumpAndSettle();
       app.linux.state.value = const LinuxInstalling(0.4);
@@ -165,7 +165,7 @@ void main() {
         tester,
         const SkillNeed(SkillNeedKind.tools, names: ['files', 'health']),
       );
-      expect(find.text('Needs Files and Health'), findsOneWidget);
+      expect(reading('Needs Files and Health'), findsOneWidget);
       await tester.tap(find.text('Video cutter'));
       await tester.pumpAndSettle();
       expect(find.text('said by the phone'), findsNothing);
@@ -180,10 +180,10 @@ void main() {
         const SkillNeed(SkillNeedKind.platform, names: ['macos']),
         reason: 'Made for macOS.',
       );
-      expect(find.text('Made for macOS.'), findsOneWidget);
+      expect(reading('Made for macOS.'), findsOneWidget);
       await tester.tap(find.text('Video cutter'));
       await tester.pumpAndSettle();
-      expect(find.text('Made for macOS.'), findsOneWidget);
+      expect(reading('Made for macOS.'), findsOneWidget);
     });
   });
 
@@ -237,6 +237,42 @@ void main() {
     await app.pump(tester, at: at(const [SkillsSpot('studio', 'default')]));
     expect(tester.takeException(), isNull);
     expect(find.text('Find skills'), findsNothing);
+  });
+
+  group('of another machine', () {
+    FakeSkillBook book() => app.studio.skills!;
+    final page = at(const [SkillsSpot('studio', 'default')]);
+
+    testWidgets('that could not be read are not called none', (tester) async {
+      final skills = book().of('default').value;
+      book()
+        ..show(const [])
+        ..trouble = const Trouble(TroubleKind.unreachable);
+      await app.pump(tester, at: page);
+      expect(find.textContaining('has no skills yet'), findsNothing);
+      book().trouble = null;
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('has no skills yet'), findsOneWidget);
+      book().show(skills);
+      await tester.pumpAndSettle();
+      expect(find.text('Github review'), findsOneWidget);
+    });
+
+    testWidgets('are switched for all agents where that is so', (tester) async {
+      book().isForAllAgents = true;
+      await app.pump(tester, at: page);
+      expect(
+        find.text('On this machine, a skill is on or off for all agents.'),
+        findsOneWidget,
+      );
+      await tester.reach('Pdf tools');
+      expect(find.text('All agents there use it'), findsOneWidget);
+      expect(
+        reading('The program “qpdf” is not installed there'),
+        findsOneWidget,
+      );
+    });
   });
 
   testWidgets('can be read again after a failure', (tester) async {

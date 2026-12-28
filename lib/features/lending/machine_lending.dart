@@ -45,7 +45,7 @@ class _MachineLendingState extends ConsumerState<MachineLending>
       header: widget.header,
       footer: isLent
           ? words.lendingLentNoteOf(machine.kind)
-          : words.lendingNotLent(machine.nameWithin(context)),
+          : words.lendingNotLent(machine.nameIn(context)),
       children: [
         FcSwitchRow(
           icon: FcIcon.phone,

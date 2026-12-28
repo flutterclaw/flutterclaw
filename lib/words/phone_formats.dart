@@ -5,16 +5,13 @@ import 'package:intl/date_symbols.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 
+import 'clock.dart';
+
 /// Days, times and numbers as the app writes them, also for the isolate of the
 /// agent: it carries the names and patterns of its language along, which only
 /// the isolate of the screens has.
 final class PhoneFormats implements LocalFormats {
-  PhoneFormats._(
-    this._locale,
-    this._symbols,
-    this._patterns, {
-    required this._is24Hours,
-  });
+  PhoneFormats._(this._locale, this._symbols, this._patterns);
 
   /// For [locale], as `Words.localeName` has it.
   static Future<PhoneFormats> of(
@@ -25,15 +22,17 @@ final class PhoneFormats implements LocalFormats {
     await GlobalMaterialLocalizations.delegate.load(_localeOf(locale));
     final format = DateFormat('', locale);
     return PhoneFormats._(format.locale, format.dateSymbols, {
-      for (final skeleton in const ['E', 'yMMMEd', 'Hm', 'jm'])
+      for (final skeleton in const ['E', 'yMMMEd'])
         skeleton: DateFormat(skeleton, locale).pattern!,
-    }, is24Hours: is24Hours);
+      _time: clockFormat(locale, is24Hours: is24Hours).pattern!,
+    });
   }
+
+  static const String _time = 'time';
 
   final String _locale;
   final DateSymbols _symbols;
   final Map<String, String> _patterns;
-  final bool _is24Hours;
 
   static Locale _localeOf(String name) {
     final [language, ...rest] = name.split('_');
@@ -48,7 +47,7 @@ final class PhoneFormats implements LocalFormats {
   String day(DateTime wall) => _format('yMMMEd', wall);
 
   @override
-  String time(DateTime wall) => _format(_is24Hours ? 'Hm' : 'jm', wall);
+  String time(DateTime wall) => _format(_time, wall);
 
   // The fifth of January 2026 was a Monday.
   @override

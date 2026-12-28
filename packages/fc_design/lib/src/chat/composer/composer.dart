@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../app/native/glass_surface.dart';
@@ -21,6 +20,7 @@ import 'controller.dart';
 import 'dictation.dart';
 import 'dock.dart';
 import 'field.dart';
+import 'keys.dart';
 import 'layout.dart';
 import 'pill.dart';
 import 'role.dart';
@@ -133,12 +133,6 @@ class _FcComposerState extends State<FcComposer> {
   static const _guard = Duration(milliseconds: 700);
 
   final _completing = GlobalKey<CompletingState>();
-  late final _keys = FocusNode(
-    debugLabel: 'Composer keys',
-    canRequestFocus: false,
-    skipTraversal: true,
-    onKeyEvent: _onKey,
-  );
   late final _longPaste = LongPaste(_takePaste);
   Timer? _guarding;
 
@@ -153,7 +147,6 @@ class _FcComposerState extends State<FcComposer> {
   @override
   void dispose() {
     _guarding?.cancel();
-    _keys.dispose();
     super.dispose();
   }
 
@@ -188,38 +181,6 @@ class _FcComposerState extends State<FcComposer> {
     if (mounted) asText();
   }
 
-  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
-    if (!widget.controller.focusNode.hasFocus) return KeyEventResult.ignored;
-    final composing = widget.controller.text.value.composing;
-    // Enter ends the word that an input method is building.
-    if (composing.isValid && !composing.isCollapsed) {
-      return KeyEventResult.ignored;
-    }
-    if (_completing.currentState?.handle(event) ?? false) {
-      return KeyEventResult.handled;
-    }
-    if (event.logicalKey == LogicalKeyboardKey.escape &&
-        event is KeyDownEvent &&
-        widget.working &&
-        widget.onStop != null) {
-      widget.onStop!();
-      return KeyEventResult.handled;
-    }
-    final isEnter =
-        event.logicalKey == LogicalKeyboardKey.enter ||
-        event.logicalKey == LogicalKeyboardKey.numpadEnter;
-    final keyboard = HardwareKeyboard.instance;
-    if (!isEnter || keyboard.isShiftPressed || keyboard.isAltPressed) {
-      return KeyEventResult.ignored;
-    }
-    final hasModifier = keyboard.isControlPressed || keyboard.isMetaPressed;
-    if (!widget.enterSends && !hasModifier) return KeyEventResult.ignored;
-    if (event is KeyDownEvent) {
-      _send(widget.enterSends && hasModifier ? FcSendMode.queue : null);
-    }
-    return KeyEventResult.handled;
-  }
-
   @override
   Widget build(BuildContext context) {
     final dictation = widget.dictation;
@@ -249,8 +210,14 @@ class _FcComposerState extends State<FcComposer> {
                 complete: widget.complete,
                 onSend: _send,
                 child: FcGlassSurface(
-                  child: Focus(
-                    focusNode: _keys,
+                  child: ComposerKeys(
+                    controller: widget.controller,
+                    enterSends: widget.enterSends,
+                    complete: (event) =>
+                        _completing.currentState?.handle(event) ?? false,
+                    onSend: ({required after}) =>
+                        _send(after ? FcSendMode.queue : null),
+                    onStop: widget.working ? widget.onStop : null,
                     child: Stack(
                       children: [
                         // Keeps its text and the keyboard below the dictation.

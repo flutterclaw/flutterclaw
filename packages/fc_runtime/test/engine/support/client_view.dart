@@ -109,7 +109,9 @@ final class ClientView {
       case TurnCompleted():
         isRunning = false;
         if (event.replyMessageId case final id?
-            when _known.add(id) && !event.repeatsSegment) {
+            when _known.add(id) &&
+                event.text.isNotEmpty &&
+                !event.repeatsSegment) {
           lines.add('assistant: ${event.text}');
         }
         text = '';

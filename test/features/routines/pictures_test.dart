@@ -133,7 +133,7 @@ void main() {
 
   for (final look in _hard) {
     Future<void> kind(WidgetTester tester, String name) async {
-      await _tapOn(tester, find.text('Repeat'));
+      await _tapOn(tester, find.text(shownWords.routinesRepeat));
       await _tapOn(tester, find.text(name).last);
     }
 
@@ -149,14 +149,14 @@ void main() {
 
     testWidgets('days, ${look.name}', (tester) async {
       await show(tester, _editor(), look);
-      await kind(tester, 'On certain days');
+      await kind(tester, shownWords.routinesKindDays);
       await tester.shoot('routines/days ${look.name}');
     });
 
     testWidgets('interval, ${look.name}', (tester) async {
       await show(tester, _editor(), look);
-      await kind(tester, 'At intervals');
-      await _tapOn(tester, find.text('Only between certain hours'));
+      await kind(tester, shownWords.routinesKindInterval);
+      await _tapOn(tester, find.text(shownWords.routinesOnlyHours));
       await tester.shoot('routines/interval ${look.name}');
     });
 
@@ -167,14 +167,14 @@ void main() {
         look,
         prepare: _withResult,
       );
-      await _tapOn(tester, find.text('More that can be allowed'));
+      await _tapOn(tester, find.text(shownWords.routinesMayMore));
       await tester.shoot('routines/may ${look.name}');
     });
 
     testWidgets('days of the month, ${look.name}', (tester) async {
       await show(tester, _editor(), look);
-      await kind(tester, 'Every month');
-      await _tapOn(tester, find.text('Days of the month'));
+      await kind(tester, shownWords.routinesKindMonthly);
+      await _tapOn(tester, find.text(shownWords.routinesMonthDays));
       await _tapOn(tester, find.text('15').last);
       await tester.shoot('routines/month ${look.name}');
     });
@@ -279,17 +279,17 @@ void main() {
 
     testWidgets('edit, ${look.name}', (tester) async {
       await show(tester, _editor('phone', 'briefing'), look);
-      await tester.ensureVisible(find.text('More options'));
+      await tester.ensureVisible(find.text(shownWords.routinesMore));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('More options'));
+      await tester.tap(find.text(shownWords.routinesMore));
       await tester.pumpAndSettle();
       await tester.shoot('routines/edit ${look.name}');
     });
 
     testWidgets('cron, ${look.name}', (tester) async {
       await show(tester, _editor('studio', 'backup'), look);
-      await _tapOn(tester, find.text('Every day'));
-      await _tapOn(tester, find.text('Cron expression').last);
+      await _tapOn(tester, find.text(shownWords.routinesKindDaily));
+      await _tapOn(tester, find.text(shownWords.routinesKindCron).last);
       await tester.enterText(
         find.byType(EditableText).at(1),
         '*/15 9-17 * * 1-5',

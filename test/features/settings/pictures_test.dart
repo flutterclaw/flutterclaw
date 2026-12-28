@@ -109,13 +109,13 @@ void main() {
     }
   }
 
-  const sheets = <(String, Spot, String)>[
-    ('sheet agent', AdvancedSpot(), 'Default agent'),
-    ('sheet ask', AdvancedSpot(), 'When agents ask you'),
-    ('sheet map', AdvancedSpot(), 'Rules by tool'),
-    ('sheet moved', StorageSpot(), 'Moved from version 1'),
-    ('sheet backup', StorageSpot(), 'Back up'),
-    ('sheet voice', VoiceSpot(), 'Language you speak'),
+  final sheets = <(String, Spot, String)>[
+    ('sheet agent', const AdvancedSpot(), shownWords.settingsSetAgent),
+    ('sheet ask', const AdvancedSpot(), shownWords.settingsSetAsk),
+    ('sheet map', const AdvancedSpot(), shownPhrases('Rules by tool')),
+    ('sheet moved', const StorageSpot(), shownWords.settingsStorageMoved),
+    ('sheet backup', const StorageSpot(), shownWords.settingsStorageBackUp),
+    ('sheet voice', const VoiceSpot(), shownWords.settingsVoiceLanguage),
   ];
   for (final look in [
     AppLooks.glass,
@@ -305,7 +305,7 @@ void main() {
       expect(tester.takeException(), isNull);
       await tester.shoot('settings/storage full ${look.name}');
       await tester.scrollUntilVisible(
-        find.text('Delete the damaged file'),
+        find.text(shownWords.settingsStorageDamagedDelete),
         300,
         scrollable: find.byType(Scrollable).first,
       );

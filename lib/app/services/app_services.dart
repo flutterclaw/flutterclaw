@@ -12,6 +12,7 @@ import 'log_book.dart';
 import 'nearby_machines.dart';
 import 'notices.dart';
 import 'outside.dart';
+import 'recordings.dart';
 import 'speech.dart';
 
 export 'package:flutter_riverpod/flutter_riverpod.dart'
@@ -32,6 +33,7 @@ final class AppServices {
     required this.notices,
     required this.linux,
     required this.speech,
+    required this.recordings,
     required this.outside,
     required this.log,
     this.now = DateTime.now,
@@ -48,6 +50,7 @@ final class AppServices {
   final Notices notices;
   final LinuxHome linux;
   final Speech speech;
+  final Recordings recordings;
   final Outside outside;
   final LogBook log;
 
@@ -66,6 +69,7 @@ final class AppServices {
     noticesProvider.overrideWithValue(notices),
     linuxProvider.overrideWithValue(linux),
     speechProvider.overrideWithValue(speech),
+    recordingsProvider.overrideWithValue(recordings),
     outsideProvider.overrideWithValue(outside),
     logProvider.overrideWithValue(log),
     nowProvider.overrideWithValue(now),
@@ -115,6 +119,9 @@ final lendingProvider = _given<LendingDesk>();
 final noticesProvider = _given<Notices>();
 final linuxProvider = _given<LinuxHome>();
 final speechProvider = _given<Speech>();
+
+/// Voice messages and other sounds in chats.
+final recordingsProvider = _given<Recordings>();
 
 /// Browser, other apps, camera, pictures and files.
 final outsideProvider = _given<Outside>();

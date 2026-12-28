@@ -1,0 +1,17 @@
+{
+  "whenNow": "şimdi",
+  "whenYesterday": "dün",
+  "whenToday": "bugün",
+  "whenTomorrow": "yarın",
+  "whenYesterdayAt": "dün, {time}",
+  "whenTodayAt": "bugün, {time}",
+  "whenTomorrowAt": "yarın, {time}",
+  "whenDayAt": "{day}, {time}",
+  "whenFromTo": "{from} – {to}",
+  "whenSeconds": "{count} sn",
+  "whenMinutes": "{count} dk",
+  "whenMinutesSeconds": "{minutes} dk {seconds} sn",
+  "whenHours": "{count} sa",
+  "whenHoursMinutes": "{hours} sa {minutes} dk",
+  "whenDays": "{count, plural, one{1 gün} other{{count} gün}}"
+}

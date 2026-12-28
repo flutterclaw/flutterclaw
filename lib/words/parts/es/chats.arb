@@ -51,5 +51,5 @@
   "chatsDeleteText": "El chat completo se elimina de {machine}. No se puede deshacer.",
   "chatsDeleteTextHere": "El chat completo se elimina. No se puede deshacer.",
   "chatsArchiveEmpty": "No hay nada archivado",
-  "chatsArchiveEmptyText": "Archiva un chat para guardarlo sin perderlo."
+  "chatsArchiveEmptyText": "Archiva un chat para apartarlo de la lista sin perderlo."
 }

@@ -110,15 +110,14 @@ final class StepWriter extends TextWriter {
     }
   }
 
-  /// All tools have ended. What became of those that still seem to run is only
-  /// in the rows. Returns whether there were any.
-  bool endTools() {
-    final last = stretch.steps.lastOrNull;
-    if (last == null) return false;
+  /// All tools of [step] have ended. What became of those that still seem to run
+  /// is only in the rows. Returns whether there were any.
+  bool endTools(Step? step) {
+    if (step == null) return false;
     var hasChanged = false;
-    for (final (index, use) in last.uses.indexed) {
+    for (final (index, use) in step.uses.indexed) {
       if (use is! ToolStep || use.state != StepState.running) continue;
-      last.uses[index] = use.copyWith(state: StepState.done, isOver: true);
+      step.uses[index] = use.copyWith(state: StepState.done, isOver: true);
       hasChanged = true;
     }
     return hasChanged;

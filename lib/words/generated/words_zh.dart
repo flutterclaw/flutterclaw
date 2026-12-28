@@ -354,14 +354,18 @@ class WordsZh extends Words {
   String get accountsDisconnectDefault => '你的默认模型是它的模型之一。在你另选模型之前，智能体无法回答。';
 
   @override
-  String accountsDisconnectAgents(int count, String name) {
+  String accountsDisconnectAgents(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '$count 个智能体正在使用它的模型。',
-      one: '$name 正在使用它的某个模型。',
     );
     return '$_temp0';
+  }
+
+  @override
+  String accountsDisconnectAgent(String name) {
+    return '$name 正在使用它的某个模型。';
   }
 
   @override
@@ -791,16 +795,6 @@ class WordsZh extends Words {
   String get accountsMemoryAutoText => '保守估计';
 
   @override
-  String accountsMemoryThousands(String count) {
-    return '${count}K token';
-  }
-
-  @override
-  String accountsMemoryMillions(String count) {
-    return '${count}M token';
-  }
-
-  @override
   String accountsMemoryPages(String count) {
     return '约 $count 页';
   }
@@ -824,14 +818,18 @@ class WordsZh extends Words {
   String get accountsServerEnterStudio => '网络中那台电脑的地址。LM Studio 的端口通常是 1234。';
 
   @override
-  String accountsSwapped(int count, String model, String next) {
+  String accountsSwapped(int count, String next) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other: '你用过的模型中有 $count 个不存在。由 $next 代替。',
-      one: '没有 $model。由 $next 代替。',
     );
     return '$_temp0';
+  }
+
+  @override
+  String accountsSwappedOne(String model, String next) {
+    return '没有 $model。由 $next 代替。';
   }
 
   @override
@@ -1637,7 +1635,7 @@ class WordsZh extends Words {
       'What every agent may do, what it asks about, and what it never does';
 
   @override
-  String get agentsRulesOther => 'More';
+  String get agentsRulesOther => '其他规则';
 
   @override
   String get agentsRulesOtherMore =>
@@ -1753,6 +1751,10 @@ class WordsZh extends Words {
   String get agentsSkillsOwnMore => '智能体学到值得保留的东西时，会自行编写技能。';
 
   @override
+  String get agentsSkillsForAll =>
+      'On this machine, a skill is on or off for all agents.';
+
+  @override
   String get agentsSkillsInternet => '来自互联网';
 
   @override
@@ -1856,6 +1858,9 @@ class WordsZh extends Words {
   }
 
   @override
+  String get agentsSkillUseAll => 'All agents there use it';
+
+  @override
   String agentsSkillUse(String name) {
     return '$name 使用此技能';
   }
@@ -1872,6 +1877,21 @@ class WordsZh extends Words {
 
   @override
   String get agentsSkillLacksHere => 'This phone doesn’t have it';
+
+  @override
+  String agentsSkillLacksProgram(String name) {
+    return 'The program “$name” is not installed there';
+  }
+
+  @override
+  String agentsSkillLacksSetting(String name) {
+    return 'The setting “$name” is missing there';
+  }
+
+  @override
+  String agentsSkillLacksSystem(String system) {
+    return 'Made for $system';
+  }
 
   @override
   String get agentsSkillFound => '检查发现的问题';
@@ -3560,6 +3580,20 @@ class WordsZh extends Words {
   }
 
   @override
+  String get chatWaitsLimit => 'The limit of the AI provider is reached';
+
+  @override
+  String chatWaitsLimitUntil(String time) {
+    return 'The limit of the AI provider is reached until $time';
+  }
+
+  @override
+  String get chatWaitsNetwork => 'Waiting for the network';
+
+  @override
+  String get chatWaitsPhone => 'Waiting until the phone lets it continue';
+
+  @override
   String get chatWaitsCompaction => '正在总结较早的消息';
 
   @override
@@ -4124,6 +4158,28 @@ class WordsZh extends Words {
 
   @override
   String get chatSendSteers => '在智能体工作时送达';
+
+  @override
+  String get chatPlay => 'Play';
+
+  @override
+  String get chatPause => 'Pause';
+
+  @override
+  String get chatSpeed => 'Speed';
+
+  @override
+  String get chatSoundBusy =>
+      'This can’t be played now. Something else uses the sound, such as a call.';
+
+  @override
+  String get chatSoundUnknown =>
+      'This phone can’t play this recording. You can share it with another app.';
+
+  @override
+  String chatPlaceOf(String place, String length) {
+    return '$place of $length';
+  }
 
   @override
   String get chatsPinned => '已置顶';
@@ -6980,6 +7036,9 @@ class WordsZh extends Words {
   }
 
   @override
+  String get phoneHelperConnected => '已连接';
+
+  @override
   String get phoneHelperAway => '未连接';
 
   @override
@@ -7796,12 +7855,17 @@ class WordsZh extends Words {
 
   @override
   String routinesMonthly(String day, String times) {
-    return '每月 $day 日 $times';
+    return '每月 $day $times';
+  }
+
+  @override
+  String routinesMonthDay(int day) {
+    return '$day 日';
   }
 
   @override
   String routinesMonthlyDays(String days, String times) {
-    return '每月 $days 日 $times';
+    return '每月 $days $times';
   }
 
   @override
@@ -7821,6 +7885,9 @@ class WordsZh extends Words {
   }
 
   @override
+  String get routinesEveryMinute => '每分钟';
+
+  @override
   String routinesEveryHours(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -7830,6 +7897,9 @@ class WordsZh extends Words {
     );
     return '$_temp0';
   }
+
+  @override
+  String get routinesEveryHour => '每小时';
 
   @override
   String routinesEveryDays(int count) {
@@ -7843,6 +7913,9 @@ class WordsZh extends Words {
   }
 
   @override
+  String get routinesEveryDay => '每天';
+
+  @override
   String routinesEveryHoursAt(int count, String minute) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -7851,6 +7924,11 @@ class WordsZh extends Words {
       one: '每小时的 :$minute',
     );
     return '$_temp0';
+  }
+
+  @override
+  String routinesEveryHourAt(String minute) {
+    return '每小时的 :$minute';
   }
 
   @override
@@ -7879,7 +7957,7 @@ class WordsZh extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '仅每月 $days 日',
+      other: '仅每月 $days',
     );
     return '$_temp0';
   }
@@ -7956,19 +8034,40 @@ class WordsZh extends Words {
   String get routinesShortMonths => '没有该日期的月份会跳过。';
 
   @override
-  String get routinesEvery => '每隔';
+  String get routinesEvery => '间隔';
 
   @override
   String get routinesUnit => '单位';
 
   @override
-  String get routinesMinutes => '分钟';
+  String routinesMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '分钟',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get routinesHours => '小时';
+  String routinesHours(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '小时',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get routinesDaysUnit => '天';
+  String routinesDaysUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '天',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get routinesExpression => '表达式';
@@ -8091,7 +8190,17 @@ class WordsZh extends Words {
   }
 
   @override
-  String get routinesWeeks => '周';
+  String get routinesEveryWeek => '每周';
+
+  @override
+  String routinesWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '周',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get routinesAddTime => '添加时间';
@@ -8931,22 +9040,12 @@ class WordsZh extends Words {
       count,
       locale: localeName,
       other: '$count 台主机',
-      one: '本手机',
     );
     return '$_temp0';
   }
 
   @override
   String get settingsThisPhone => '本手机';
-
-  @override
-  String get settingsPhoneReady => '就绪';
-
-  @override
-  String get settingsPhoneStarting => '正在启动';
-
-  @override
-  String get settingsPhoneBroken => '无法运行';
 
   @override
   String get settingsLending => '智能体可以使用什么';
@@ -9102,6 +9201,13 @@ class WordsZh extends Words {
 
   @override
   String get settingsNotifyProblemsText => '登录失效或例行事项失败';
+
+  @override
+  String get settingsNotifyStatus => 'What agents do now';
+
+  @override
+  String get settingsNotifyStatusText =>
+      'The progress of their work, and that they can be reached';
 
   @override
   String get settingsNotifyContent => '通知显示内容';
@@ -10142,6 +10248,69 @@ class WordsZh extends Words {
 
   @override
   String get toolsetServiceMore => '你连接的服务';
+
+  @override
+  String get toolsetDoReadFiles => 'Read files';
+
+  @override
+  String get toolsetDoWriteFiles => 'Write files';
+
+  @override
+  String get toolsetDoChangeFiles => 'Change files';
+
+  @override
+  String get toolsetDoFindFiles => 'Search files';
+
+  @override
+  String get toolsetDoWatchCommands => 'Check running commands';
+
+  @override
+  String get toolsetDoRunCode => 'Run code';
+
+  @override
+  String get toolsetDoSearchWeb => 'Search the web';
+
+  @override
+  String get toolsetDoReadPages => 'Read web pages';
+
+  @override
+  String get toolsetDoLookAtPictures => 'Look at pictures';
+
+  @override
+  String get toolsetDoMakePictures => 'Make pictures';
+
+  @override
+  String get toolsetDoMakeVideos => 'Make videos';
+
+  @override
+  String get toolsetDoMakeSounds => 'Make audio files';
+
+  @override
+  String get toolsetDoSearchChats => 'Search earlier chats';
+
+  @override
+  String get toolsetDoReadSkills => 'Read skills';
+
+  @override
+  String get toolsetDoChangeSkills => 'Change skills';
+
+  @override
+  String get toolsetDoAsk => 'Ask you questions';
+
+  @override
+  String get toolsetDoGetHelp => 'Work with helpers';
+
+  @override
+  String get toolsetDoGetAttention => 'Use the flashlight and vibration';
+
+  @override
+  String get toolsetDoShare => 'Share things';
+
+  @override
+  String get toolsetDoGetFiles => 'Ask you for files';
+
+  @override
+  String get toolsetDoFindTools => 'Look for tools';
 
   @override
   String get troubleOffline => '本手机处于离线状态。';

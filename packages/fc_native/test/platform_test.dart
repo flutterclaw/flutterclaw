@@ -45,6 +45,7 @@ void main() {
       expect(await native.notices.permission(), NoticePermission.denied);
       expect(await native.hearing.transcribe('/a.ogg'), isNull);
       await native.hearing.cancel('/a.ogg');
+      expect(await native.hearing.playable('/a.ogg'), '/a.ogg');
       final languages = await native.hearing.languages();
       expect(languages.all, isEmpty);
       expect(languages.offline, isNull);

@@ -175,7 +175,7 @@ final class LiveRun with _Calls {
     flush();
     // What clients have a word for. The rest is told by what follows it.
     switch (event.kind) {
-      case 'retrying' || 'waiting_network' || 'fallback':
+      case 'retrying' || 'limited' || 'waiting_network' || 'fallback':
         _status('starting_model');
       case 'compacting':
         _status('preparing_context');

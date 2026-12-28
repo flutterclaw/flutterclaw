@@ -1,0 +1,21 @@
+{
+  "pickModel": "मॉडल",
+  "pickModelHint": "मॉडल खोजें",
+  "pickModelNone": "“{query}” से मेल खाता कोई मॉडल नहीं।",
+  "pickModelEmpty": "अभी कोई मॉडल नहीं है।",
+  "pickModelAccounts": "अकाउंट कनेक्ट करें",
+  "pickModelDefault": "एजेंट का मॉडल",
+  "pickModelContext": "{size} टोकन याद रखता है",
+  "pickModelNoImages": "तस्वीरें नहीं देख सकता",
+  "pickEffort": "रीज़निंग",
+  "pickEffortNone": "बंद",
+  "pickEffortMinimal": "बहुत कम",
+  "pickEffortLow": "कम",
+  "pickEffortMedium": "मध्यम",
+  "pickEffortHigh": "ज़्यादा",
+  "pickEffortXhigh": "बहुत ज़्यादा",
+  "pickEffortMax": "अधिकतम",
+  "pickAgent": "कौन जवाब दे?",
+  "pickAgentNone": "अभी कोई एजेंट नहीं है।",
+  "pickAgentUnreachable": "कनेक्ट नहीं है"
+}

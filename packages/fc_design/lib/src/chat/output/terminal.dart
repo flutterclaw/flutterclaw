@@ -7,6 +7,7 @@ import 'ansi.dart';
 import 'ansi_colors.dart';
 import 'code_block.dart';
 import 'excerpt.dart';
+import 'lasting_head.dart';
 import 'reader.dart';
 import 'well_header.dart';
 
@@ -80,34 +81,33 @@ class _FcOutputState extends State<FcOutput> {
     return Semantics(
       container: true,
       child: CodeWell(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            WellHeader(label: title, copy: () => AnsiReader.plain(widget.text)),
-            Excerpt(
-              id: widget.id,
-              lines: _lines.length,
-              preview: widget.preview,
-              title: title,
-              text: () => widget.text,
-              builder: (context, count) => Directionality(
-                textDirection: TextDirection.ltr,
-                child: SideScroll(
-                  padding: const EdgeInsets.fromLTRB(
-                    FcSpace.x3,
-                    0,
-                    FcSpace.x3,
-                    FcSpace.x3,
-                  ),
-                  child: AnsiText(
-                    lines: _first(count),
-                    colors: AnsiColors(context.colors),
-                  ),
+        child: LastingHead(
+          head: WellHeader(
+            label: title,
+            copy: () => AnsiReader.plain(widget.text),
+          ),
+          body: Excerpt(
+            id: widget.id,
+            lines: _lines.length,
+            preview: widget.preview,
+            title: title,
+            text: () => widget.text,
+            builder: (context, count) => Directionality(
+              textDirection: TextDirection.ltr,
+              child: SideScroll(
+                padding: const EdgeInsets.fromLTRB(
+                  FcSpace.x3,
+                  0,
+                  FcSpace.x3,
+                  FcSpace.x3,
+                ),
+                child: AnsiText(
+                  lines: _first(count),
+                  colors: AnsiColors(context.colors),
                 ),
               ),
             ),
-          ],
+          ),
         ),
       ),
     );

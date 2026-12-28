@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fc_service_text">Trợ lý của bạn đã sẵn sàng</string>
+    <string name="fc_service_stop">Dừng</string>
+    <string name="fc_topic_approvals">Cần bạn</string>
+    <string name="fc_topic_questions">Câu hỏi</string>
+    <string name="fc_topic_replies">Câu trả lời</string>
+    <string name="fc_topic_routines">Việc tự động</string>
+    <string name="fc_topic_status">Trợ lý đang làm gì</string>
+    <string name="fc_topic_problems">Sự cố</string>
+    <string name="fc_you">Bạn</string>
+    <string name="fc_talk">Nói chuyện</string>
+    <string name="fc_ask">Hỏi</string>
+    <string name="fc_widget_title">Trợ lý của bạn</string>
+    <string name="fc_widget_line">Mở ứng dụng để bắt đầu</string>
+    <string name="fc_widget_description">Trợ lý cần gì ở bạn và việc tiếp theo</string>
+    <string name="fc_posted_label">Thông báo cho trợ lý của bạn</string>
+</resources>

@@ -59,6 +59,7 @@
   "machinesRemove": "Remove machine",
   "machinesRemoveAsk": "Remove {name}?",
   "@machinesRemoveAsk": {
+    "description": "name is a machine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -67,6 +68,7 @@
   },
   "machinesRemoveWhy": "Its chats, drafts and unsent messages disappear from this phone, and you are signed out. On {name} everything stays as it is.",
   "@machinesRemoveWhy": {
+    "description": "name is a machine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -75,6 +77,7 @@
   },
   "machinesRemoved": "{name} was removed",
   "@machinesRemoved": {
+    "description": "name is a machine. If your verb or adjective would have to agree with the name, write a colon, such as “Deleted: …”.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -91,6 +94,7 @@
   },
   "machinesWarningLending": "{name} has not accepted yet what this phone lends. Its agents can’t use it until then.",
   "@machinesWarningLending": {
+    "description": "name is a machine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -106,6 +110,7 @@
   },
   "machinesCheckDoneWhy": "{name} answers and this phone is signed in.",
   "@machinesCheckDoneWhy": {
+    "description": "name is a machine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -151,6 +156,7 @@
   },
   "machinesDownText": "{name} isn’t answering. You can still read what was loaded before.",
   "@machinesDownText": {
+    "description": "name is a machine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -160,6 +166,7 @@
   "machinesOfflineText": "This phone has no network. Nothing is lost: it connects by itself when there is one.",
   "machinesSignedOutText": "Your sign-in to {name} has ended. Your chats are still here.",
   "@machinesSignedOutText": {
+    "description": "name is a machine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -199,6 +206,7 @@
   },
   "machinesMoveWhere": "Where is {name} now?",
   "@machinesMoveWhere": {
+    "description": "name is a machine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -212,6 +220,7 @@
   "machinesMoved": "The address was changed",
   "machinesMoveProve": "Sign in there once more. The chats of {name} stay, and nothing changes if another machine answers.",
   "@machinesMoveProve": {
+    "description": "name is a machine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -266,6 +275,7 @@
   "machinesConnect": "Connect",
   "machinesConnectingTo": "Connecting to {name}…",
   "@machinesConnectingTo": {
+    "description": "name is a machine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -280,6 +290,7 @@
   "machinesInBrowser": "Continue in the browser",
   "machinesInBrowserWhy": "{name} shows its sign-in there. This page then continues by itself.",
   "@machinesInBrowserWhy": {
+    "description": "name is a machine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -305,6 +316,7 @@
   "machinesNothingNeeded": "You can connect right away.",
   "machinesAcceptThere": "Accept this phone on {name}",
   "@machinesAcceptThere": {
+    "description": "name is a machine.",
     "placeholders": {
       "name": {
         "type": "String"
@@ -331,6 +343,7 @@
   "machinesNotEncryptedWhy": "Others in the same Wi-Fi network could read what you send. Fine at home or through a VPN, not in a café.",
   "machinesJoined": "{name} is connected",
   "@machinesJoined": {
+    "description": "name is a machine.",
     "placeholders": {
       "name": {
         "type": "String"

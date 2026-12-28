@@ -77,10 +77,13 @@ final class ClockPlace {
         : words.routinesByClockOf(machine.nameWithin(context));
   }
 
-  /// How late it can be, which only this phone is.
-  String? latenessNote(Words words) => !_isPhone
+  /// How late it can be, which only this phone is. With [advice] also what helps,
+  /// while there is a choice.
+  String? latenessNote(Words words, {bool advice = false}) => !_isPhone
       ? null
       : isAndroid
       ? words.routinesLateAndroid
-      : '${words.routinesLateIos} ${words.routinesLateElsewhere}';
+      : advice
+      ? '${words.routinesLateIos} ${words.routinesLateElsewhere}'
+      : words.routinesLateIos;
 }

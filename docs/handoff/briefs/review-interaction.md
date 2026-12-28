@@ -1,0 +1,14 @@
+Read /tmp/claude-0/s/995877524076/scratchpad/agent-brief.md and /tmp/claude-0/s/995877524076/scratchpad/platform-brief.md completely before anything else and follow them. They define the environment, the boundaries, the quality bar and how to look at what you build.
+
+Your key: interaction. The design system in /home/user/flutterclaw/packages/fc_design is finished and all screens of the app (lib/app, lib/features) are built on it. You review INTERACTION, ACCESSIBILITY and PERFORMANCE, and you fix what you find. Two design directors change platform-specific looks at the same time (files `*_apple.dart` and `*_material.dart`): re-read a file right before you edit it and keep edits small.
+
+Try to break it, with tests that fail first:
+- Scrolling: the promises of FcTranscript under stress (random sequences of append, prepend, grow, fold, image arrival, keyboard, rotation, fling during growth; measure that the anchor item never moves unless the reader is at the end, and that at the end it follows without lag). Write it as a randomized test with a fixed seed.
+- Streaming: cost per update of FcMarkdown and FcTranscript for replies of 1, 10 and 50 KB; no re-layout of finished blocks; no raw syntax flashes for any prefix of a corpus of tricky documents (test every prefix); cancellation in the middle of any block; malformed input; very long lines; right-to-left mixed with code.
+- Composer: the 700 ms guard, IME composition (never send while composing), paste, focus after sending, keyboard show and hide without jumps, hardware keyboards, 200 % text, landscape, draft restore.
+- Every control and card with a screen reader (semantics tree: role, label, value, state, actions, order, live regions, no duplicate nodes, no unlabeled tappables), with a keyboard only, with switch-like traversal, at 200 % and 310 % text, bold text, high contrast, right-to-left, reduced motion. Targets of at least 44 pt and 48 dp. Contrast measured from rendered pixels for text on every tinted surface.
+- Idle: no component requests frames, timers or animations when nothing happens or when it is not visible (TickerMode, off screen, app in background).
+- Lifetime: controllers, focus nodes, timers and listeners are disposed; callbacks after dispose do not throw; async gaps check mounted.
+- Resizing: FcShell and FcPanes through 320, 393, 600, 700, 839, 840, 1024, 1200, 1600 widths and back, with state kept.
+- API: names, defaults and documentation that will mislead the people who write the app screens next; missing pieces they will need for the screens described in design.md. Add what is missing if it is small.
+Finish with a `packages/fc_design/README.md` of at most 120 lines that shows how to build a screen with this package. All tests must pass, `dart analyze` clean.

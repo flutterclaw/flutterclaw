@@ -2,6 +2,7 @@ import 'package:fc_client/fc_client.dart';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../../app/look/tool_names.dart';
 import '../../../app/services/app_services.dart';
 import '../../../app/state/live_watch.dart';
 import '../../../words/words.dart';
@@ -38,7 +39,9 @@ class RefusedBanner extends ConsumerWidget {
       child: FcBanner(
         tone: FcTone.needsYou,
         text: words.routinesRefusedText(
-          words.list([for (final tool in missing) words.mayTitle(tool)]),
+          words.list([
+            for (final tool in missing) words.nameOfToolInRoutine(tool),
+          ]),
         ),
         action: canEdit ? words.routinesRefusedAllow : null,
         onAction: canEdit ? onEdit : null,

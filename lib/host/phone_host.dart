@@ -18,7 +18,6 @@ import 'package:fc_native/fc_native.dart'
         Woken;
 import 'package:fc_runtime/fc_runtime.dart'
     show DeviceStatus, HostServices, HostToolProvider, ShellExecutor, WorkKind;
-import 'package:flutter/widgets.dart' show basicLocaleListResolution;
 import 'package:logging/logging.dart';
 
 import '../app/navigation/place.dart';
@@ -416,11 +415,11 @@ final class PhoneHost implements HostServices {
   /// Read each time: the language can change while the app runs.
   Words get words => _wordsFor(_preferences);
 
-  static Words _wordsFor(Preferences preferences) => lookupWords(
-    basicLocaleListResolution(switch (preferences.language.value) {
-      final chosen? => [chosen],
-      null => PlatformDispatcher.instance.locales,
-    }, Words.supportedLocales),
+  static Words _wordsFor(Preferences preferences) => AppLanguages.words(
+    AppLanguages.shown(
+      preferences.language.value,
+      PlatformDispatcher.instance.locales,
+    ),
   );
 
   NativeServiceNotice _serviceNotice({

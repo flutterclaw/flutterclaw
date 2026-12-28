@@ -140,8 +140,7 @@ EdgeInsetsGeometry _margin(
     FcWidth.of(context).margin,
     // A header brings some space of its own.
     switch ((apple, header)) {
-          (true, true) => FcSpace.x6,
-          (true, false) => FcSpace.x8,
+          (true, _) => FcSpace.x6,
           (false, _) => FcSpace.x4,
         } -
         // The target of the button is higher than the header.

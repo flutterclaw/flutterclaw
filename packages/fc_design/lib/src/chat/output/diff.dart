@@ -8,6 +8,7 @@ import '../strings.dart';
 import 'code_block.dart';
 import 'diff_lines.dart';
 import 'excerpt.dart';
+import 'lasting_head.dart';
 import 'well_header.dart';
 
 /// The changes to files: added lines green with a plus, removed lines red with a
@@ -109,44 +110,40 @@ class _File extends StatelessWidget {
     return Semantics(
       container: true,
       child: CodeWell(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            WellHeader(
-              label: title,
-              copy: () => patch,
-              extra: Row(
-                mainAxisSize: MainAxisSize.min,
-                textDirection: TextDirection.ltr,
-                spacing: 6,
-                children: [
-                  if (file.added > 0)
-                    count(
-                      '+${file.added}',
-                      words.addedLines(file.added),
-                      FcTone.success,
-                    ),
-                  if (file.removed > 0)
-                    count(
-                      // A true minus is as wide as the plus.
-                      '\u2212${file.removed}',
-                      words.removedLines(file.removed),
-                      FcTone.danger,
-                    ),
-                ],
-              ),
+        child: LastingHead(
+          head: WellHeader(
+            label: title,
+            copy: () => patch,
+            extra: Row(
+              mainAxisSize: MainAxisSize.min,
+              textDirection: TextDirection.ltr,
+              spacing: 6,
+              children: [
+                if (file.added > 0)
+                  count(
+                    '+${file.added}',
+                    words.addedLines(file.added),
+                    FcTone.success,
+                  ),
+                if (file.removed > 0)
+                  count(
+                    // A true minus is as wide as the plus.
+                    '\u2212${file.removed}',
+                    words.removedLines(file.removed),
+                    FcTone.danger,
+                  ),
+              ],
             ),
-            Excerpt(
-              id: id,
-              lines: file.lines.length,
-              preview: preview,
-              title: title,
-              text: _text,
-              builder: (context, count) =>
-                  _Lines(lines: file.lines.take(count).toList()),
-            ),
-          ],
+          ),
+          body: Excerpt(
+            id: id,
+            lines: file.lines.length,
+            preview: preview,
+            title: title,
+            text: _text,
+            builder: (context, count) =>
+                _Lines(lines: file.lines.take(count).toList()),
+          ),
         ),
       ),
     );

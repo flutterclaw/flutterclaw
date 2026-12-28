@@ -4,8 +4,11 @@ import ai.flutterclaw.fc_native.NativeError
 import ai.flutterclaw.fc_native.PhoneTest
 import ai.flutterclaw.fc_native.PostedAccess
 import ai.flutterclaw.fc_native.PostedArrived
+import ai.flutterclaw.fc_native.Unreadable
+import ai.flutterclaw.fc_native.sent
 import android.app.Notification
 import android.content.ComponentName
+import android.os.Bundle
 import android.os.Process
 import android.os.UserHandle
 import android.provider.Settings
@@ -18,6 +21,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import org.robolectric.Robolectric.buildService
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
 class PostedTest : PhoneTest() {
     private val component = ComponentName(application, PostedListener::class.java)
@@ -34,9 +38,10 @@ class PostedTest : PhoneTest() {
         )
     }
 
-    private fun posted(packageName: String, id: Int, title: String, flags: Int = 0): StatusBarNotification {
+    private fun posted(packageName: String, id: Int, title: String, flags: Int = 0, extras: Bundle? = null): StatusBarNotification {
         val notification = Notification.Builder(application, "c").setContentTitle(title).setGroup("g").build()
         notification.flags = notification.flags or flags
+        extras?.let { notification.extras = it }
         // The constructor for tests is hidden.
         val arguments = listOf(
             String::class.java to packageName,
@@ -84,5 +89,23 @@ class PostedTest : PhoneTest() {
         assertEquals("Ana", arrived.title)
         assertFalse(arrived.canReply)
         assertTrue(arrived.canDismiss)
+    }
+
+    @Test
+    @Config(sdk = [28, 31, 33, 36])
+    fun `a notification that cannot be read as a whole does no harm`() {
+        allow()
+        val listener = buildService(PostedListener::class.java).create().get()
+        listener.onListenerConnected()
+        val events = listen(native.posted.events())
+        val extras = Bundle().apply {
+            putParcelable(Notification.EXTRA_SUB_TEXT, Unreadable())
+            putParcelable("other.app", Unreadable())
+        }
+        listener.onNotificationPosted(posted("mail", 1, "Ana", extras = extras.sent()))
+        listener.onNotificationPosted(posted("mail", 2, "Ben"))
+        val notices = events.heard.filterIsInstance<PostedArrived>().map { it.notice }
+        assertEquals(listOf(null, "Ben"), notices.map { it.title })
+        assertEquals("mail", notices.first().packageName)
     }
 }

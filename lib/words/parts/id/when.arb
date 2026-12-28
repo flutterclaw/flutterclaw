@@ -1,0 +1,17 @@
+{
+  "whenNow": "baru saja",
+  "whenYesterday": "kemarin",
+  "whenToday": "hari ini",
+  "whenTomorrow": "besok",
+  "whenYesterdayAt": "kemarin, {time}",
+  "whenTodayAt": "hari ini, {time}",
+  "whenTomorrowAt": "besok, {time}",
+  "whenDayAt": "{day}, {time}",
+  "whenFromTo": "{from} – {to}",
+  "whenSeconds": "{count} dtk",
+  "whenMinutes": "{count} mnt",
+  "whenMinutesSeconds": "{minutes} mnt {seconds} dtk",
+  "whenHours": "{count} j",
+  "whenHoursMinutes": "{hours} j {minutes} mnt",
+  "whenDays": "{count, plural, other{{count} hari}}"
+}

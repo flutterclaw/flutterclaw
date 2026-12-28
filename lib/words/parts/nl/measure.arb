@@ -1,0 +1,10 @@
+{
+  "measureBytes": "{count} B",
+  "measureKilobytes": "{count} kB",
+  "measureMegabytes": "{count} MB",
+  "measureGigabytes": "{count} GB",
+  "measureTokens": "{count, plural, one{{count} token} other{{formatted} tokens}}",
+  "measureLessThan": "minder dan {amount}",
+  "measureEmptyLines": "{count} lege regels",
+  "measureSpaces": "{count} spaties"
+}

@@ -1,0 +1,27 @@
+Your key: finish_core. First read /tmp/claude-0/s/995877524076/scratchpad/briefs/finish-common.md completely and follow it.
+
+Your points (runtime, device, host, start, routines, lending, design system):
+
+**Something is lost or a promise is broken**
+1. lib/boot/launch/launch_desk.dart:147 `_startChat`: when no agent is found (none within 30 s, or the phone's own agent is broken) a share is dropped after `takeShared` has taken the files. Nothing that a person shared may vanish: keep it (it survives a restart), show it in the first chat that is possible, or say what happened with a way on.
+2. `web.local_hosts` (the addresses at home that the user allowed for the browser of the agents) has no effect on iOS 15.5 and 16: lib/device/web/inapp_settings.dart:39-49 adds blocking rules for all home addresses without exceptions, because these versions have no proxy (inapp_engine.dart:50-53). Let exactly the allowed hosts through, and prove with a test of the generated rules that nothing else gets through. docs/configuration.md:86 promises it.
+
+**The user notices**
+3. In an open chat the words of a voice note do not appear under the note until the chat is read again: packages/fc_runtime/lib/src/engine/turn_files.dart:49 and :86 write to the store and tell nobody. Find out what real Hermes and OpenClaw servers send when a stored message changes or a transcript arrives (reference sources in /home/user/nousresearch/hermes-agent and /home/user/openclaw/openclaw, docs/architecture/hermes.md) and use that way through runtime, gateway and client; if there is none, the smallest thing of our own that other clients ignore, listed in hermes.md under "Ours".
+4. lib/device/everyday/player.dart: the lock is held while a sound loads (up to 30 s), so stop, pause, another play and closing wait behind an address that does not answer. A later deed ends the loading at once.
+5. The card for lending the phone (lib/app/parts/lend_card.dart, packages/fc_design/lib/src/chat/cards/device_request_card.dart) has three buttons and cannot say "in this chat" or "never", which packages/fc_phone (lending_gate.dart, LendingAnswer) knows and docs/architecture/design.md ("Lending the phone") and security.md (shell: in this chat, eight hours) promise. Two buttons (Don't allow, Allow once) and "More options" with the rest, in the form of the approval card.
+6. lib/app/look/abilities.dart:35-55: the cards, history and inbox rows of lending use coarse sentences ("change calendar", "handle notification") although finer deeds exist in lib/app/look/deeds.dart (add an event, change an event, add a reminder, add a contact, set an alarm, start a timer, cancel an alarm, open, remove or answer a notification). Use them; every action of the protocol gets the sentence that says what happens.
+7. lib/features/routines/routine_history.dart:82 shows `run.error` of Hermes and OpenClaw machines as raw program text. The other lists use `readableError`; the full text belongs behind "Details".
+8. lib/features/routines/when/when_section.dart:141: an existing routine whose interval is changed shows no "Next".
+9. lib/host/notices/reply_watch.dart:87-106: a chat that is deleted elsewhere while the app waits for its answer in the background stays in the awaited set, so the connection is kept open until the app comes back (battery).
+10. Nobody lets idle connections to machines rest when the system reports low memory: lib/device/phone_on_device.dart:181 is the only one who listens; packages/fc_client/lib/src/fleet/wake_keeper.dart rests by time alone.
+11. packages/fc_design/lib/src/controls/chip_apple.dart: on Apple a selected chip differs only by color. It needs a second cue (weight, a check mark or a border), as for the weekday buttons.
+12. packages/fc_design/lib/src/controls/feedback/surfaces.dart:82-86: the button of a banner that needs two lines touches the lower edge of the banner.
+13. "Language you speak" in the settings of the voice (lib/features/settings/voice_page.dart:115) offers the languages of the reading voices, not those the phone can recognize. fc_native gets a list (Android 13+ `checkRecognitionSupport`, below that `RecognizerIntent.ACTION_GET_LANGUAGE_DETAILS`; iOS `SFSpeechRecognizer.supportedLocales`), the page uses it. The agent with the key "voice" works in fc_native speech at this moment: send them a message (SendMessage to a7e0789c62376df47) before you touch pigeons/hearing.dart, and do this point last.
+
+**Quality**
+14. packages/fc_runtime/lib/src/energy/energy_policy.dart:89 `prefetches`: nobody reads it. Use it where the app loads something in advance, or remove it.
+15. packages/fc_runtime/lib/src/services/cron/local_cron.dart has 487 lines: split it where a reader gains.
+16. Two functions `agentOf` (lib/app/agent_look.dart:47, lib/features/routines/agent_orb.dart:9), the same private `_open` for links twice (lib/features/routines/result/result_section.dart:139, lib/features/agents/parts/skill_content.dart:66), lib/app/parts/announce.dart is a copy of `announceOnApple` of fc_design: one of each.
+17. Documents: writing health data stays off on Android and no document says so (docs/release.md:179 says the opposite, tools.md, privacy.md); docs/device-checks.md has bullets between its numbered steps (lines 45-54 and 99-104): number everything through.
+18. test/support/fake_this_phone.dart:774 calls the secret of Telegram `bot_token`; the real field is `token`, so the guide of that field is never tested.

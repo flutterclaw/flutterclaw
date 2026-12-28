@@ -1,5 +1,6 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
+import 'package:fc_llm/testing.dart';
 import 'package:test/test.dart';
 
 import '../../support/hermes_lab.dart';
@@ -31,6 +32,9 @@ const Map<String, Set<String>> _added = {
     'revision',
   },
   'tool.complete': {'summary'},
+  'message.start': {'user_row_id'},
+  'approval.settled': {'reason', 'choice', 'answered_by'},
+  'clarify.settled': {'reason', 'answered_by'},
   // Its other fields are in approval_rows_test.dart.
   'approval.request': {'tool_name', 'covers'},
 };
@@ -274,6 +278,35 @@ void main() {
     expect(end.payload.str('text'), contains('Once upon a time'));
   });
 
+  test('rows say which turn stored them, what failed and that one was '
+      'stopped', () async {
+    await open();
+    lab.model.hangs();
+    final receipt = await client.submit(id, 'Look');
+    final start = await client.event('message.start');
+    final running = await client.call('session.resume', {'session_id': id});
+    expect(running['turn_id'], start.payload['turn_id']);
+    await client.call('session.interrupt', {
+      'session_id': id,
+      'execution_generation': 1,
+    });
+    await client.restOf(receipt);
+    final snapshot = await client.call('session.resume', {'session_id': id});
+    expect(snapshot['turn_id'], isNull);
+    final [said, stopped] = snapshot.objects('messages');
+    expect(said['id'], start.payload['user_row_id']);
+    expect(said['turn_id'], start.payload['turn_id']);
+    expect(stopped, {
+      ...stopped,
+      'role': 'assistant',
+      'content': '',
+      'turn_id': start.payload['turn_id'],
+      'finish_reason': 'interrupted',
+      'display_kind': 'hidden',
+      'display_metadata': {'interrupted': true},
+    });
+  });
+
   test('a turn that fails ends once, with words for people', () async {
     await open();
     lab.model.fails(LlmFailure.billing);
@@ -285,6 +318,31 @@ void main() {
       client.types.where((type) => type == 'message.complete'),
       hasLength(1),
     );
+  });
+
+  test('a turn that waits says for what, and when it goes on', () async {
+    await open();
+    lab.model.otherwise = (request) async* {
+      yield const LlmRetrying(
+        attempt: 2,
+        wait: Duration(minutes: 5),
+        error: LlmException(LlmFailure.rateLimit, 'Too many requests'),
+      );
+      yield* FakeLlm.say('Here it is.')(request);
+    };
+    await client.restOf(await client.submit(id, 'hi'));
+    final payloads = [
+      for (final frame in client.frames)
+        if (frame.object('params') case final params?)
+          if (const {
+            'status.update',
+            'thinking.delta',
+          }.contains(params['type']))
+            params.object('payload')!,
+    ];
+    expect(payloads.first['waits_for'], 'limit');
+    expect(payloads.first['retry_at'], isA<double>());
+    expect(payloads.last, {'text': ''}, reason: 'the wait is over');
   });
 
   test('the offset of joined text counts UTF-16 units', () async {

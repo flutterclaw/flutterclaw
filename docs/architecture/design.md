@@ -58,7 +58,9 @@ works.
 
 Short sentences, verbs on buttons, no exclamation marks, no "please", no "Loading…".
 An error says what happened, what is safe and what to do. Everything is written in
-ICU messages with real plurals; sentences are never glued together. The names of pages and
+ICU messages with real plurals; sentences are never glued together. Where one thing is said
+in other words than several, it has a text of its own: the plural form "one" is also that of
+21 in some languages, and Flutter loses `=1` beside `one`. The names of pages and
 buttons stand in quotation marks inside a text, and a text that quotes another says so in
 its description. `Words.list` and `Words.row` put lists together, and `When.within` writes a
 day as it stands in a sentence. The technical
@@ -91,7 +93,11 @@ Chats      Inbox (n)      Routines      Agents            four destinations
   only what waits for an answer.
 - **Routines** are grouped: needs attention, scheduled, paused, finished.
 - **Agents** are grouped by machine. An agent page has overview, personality, model,
-  skills, memory, files, what it can use, when it asks.
+  skills, memory, files, what it can use, when it asks. *When it asks* also leads to
+  *Rules by tool*: "as usual", "allow", "ask" or "never" for each set of tools and for all
+  agents of the phone at once. The page says that these are for all of them.
+  In lists of what an agent may do, here and in routines, a tool has a name that tells of
+  no time (`nameOfTool`: "Search the web"); "Searching the web" is said only while it does.
 - **Settings**: Models and accounts · Machines · This phone · What agents can use ·
   Notifications · Voice · Appearance · Privacy · Storage and backup · Help · Advanced.
 - Search is the trailing tab on iOS and the bar on top of each destination on Android.
@@ -131,8 +137,8 @@ Tokens live in `fc_design`. Screens use roles, never literal colors.
 - **Amber means "needs you"** and nothing else. Red is for failures that need action
   and for destructive buttons; green for "connected" and "done"; blue for hints.
   Color never carries a meaning alone: there is always an icon or a word. In a line of
-  text on Android only the symbol is amber, so that a list in which several agents wait
-  stays calm.
+  text only the symbol is amber, and on iOS only the dot is green, so that a list in
+  which several agents wait stays calm.
 
 ## Type
 
@@ -140,7 +146,9 @@ System fonts and system sizes: SF Pro on iOS, Roboto on Android, always through 
 styles and always following the user's text size. No text below 11 pt. Code is set in
 a monospaced face, 13 to 15 pt. The one large gesture is the greeting of an empty chat.
 On Android the letters stand a little closer than in the type scale of Material, as in
-Google's own apps.
+Google's own apps. On iOS text that is shown at 20 pt or more uses the display cut of
+SF Pro and smaller text the text cut, each with Apple's spacing. The engine chooses
+neither by itself, so `FcType.apple` does.
 
 The first page of a destination has a large title. On Android it stands in the row of
 the buttons and shrinks in place when the page scrolls; if it does not fit there, or
@@ -183,7 +191,10 @@ finished, error.
 ## The chat
 
 **Header.** Orb and name of the agent, below it where it runs if there is more than one
-machine. A tap opens the recent chats. The menu has details, share, rename.
+machine. A tap opens the details of the chat. iOS shows that with a chevron that points
+sideways, or with the glass around the title from iOS 26 on; Android shows no symbol, as in
+Google's Messages, and the menu has the details as well. In a new chat the title is a menu of
+the agents, with an arrow downward. The menu has details, share, rename.
 
 **Transcript.** Replies have no bubble and use the full column. What the user wrote is
 in a bubble tinted with the hue of the agent, at most 78 % of the width. Time is shown

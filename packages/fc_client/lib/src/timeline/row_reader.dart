@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_hermes/fc_hermes.dart';
 
@@ -171,12 +172,15 @@ final class RowReader {
       open.clear();
     }
 
-    for (final row in rows) {
+    for (final (index, row) in rows.indexed) {
       final part = row.part;
       if (part == RowRole.nothing) continue;
+      if (part == RowRole.summary && _isInside(rows, index)) continue;
       // A summary is stored where the rows that it stands for end.
       final own = part == RowRole.summary ? null : row.turnId;
-      if (own != null && turn != null && own != turn) close();
+      final isBehindSummary = group.lastOrNull?.part == RowRole.summary;
+      final isOther = turn == null ? isBehindSummary : own != turn;
+      if (own != null && isOther) close();
       final isToldApart = own != null && own == turn;
       turn = own ?? turn;
       switch (part) {
@@ -223,6 +227,20 @@ final class RowReader {
     close();
     return result;
   }
+
+  /// Whether the summary at [index] stands in the middle of a turn, where its
+  /// pause was told while it was made.
+  static bool _isInside(List<HermesMessage> rows, int index) {
+    final after = rows.skip(index + 1).firstWhereOrNull(_isOfTurn);
+    if (after?.turnId == null) return false;
+    final before = rows.take(index).lastWhereOrNull(_isOfTurn);
+    return before == null
+        ? after!.part.isWork || after.part == RowRole.steering
+        : before.turnId == after!.turnId;
+  }
+
+  static bool _isOfTurn(HermesMessage row) =>
+      row.part != RowRole.summary && row.part != RowRole.nothing;
 
   static bool _hasOnlyChores(HermesMessage row) =>
       row.toolCalls.isNotEmpty &&

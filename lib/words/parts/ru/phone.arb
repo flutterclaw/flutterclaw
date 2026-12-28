@@ -67,6 +67,7 @@
   "phoneHelpers": "Устройства-помощники",
   "phoneHelpersWhy": "Агенты на этом телефоне могут пользоваться тем, что предлагают эти устройства.",
   "phoneHelperCan": "{count, plural, =0{Сейчас ничего не предлагает} one{Предлагает {count} возможность} few{Предлагает {count} возможности} many{Предлагает {count} возможностей} other{Предлагает {count} возможности}}",
+  "phoneHelperConnected": "Подключено",
   "phoneHelperAway": "Не подключено",
   "phoneHelperOffers": "Что предлагается",
   "phoneHelperAllowed": "Только с вашего разрешения",

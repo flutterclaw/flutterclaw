@@ -1,5 +1,6 @@
 package ai.flutterclaw.fc_native.notices
 
+import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
 import android.os.Bundle
@@ -19,7 +20,10 @@ object OpenQuestions {
     /** Also right after a restart of the process, because the system keeps the notifications. */
     fun areShown(context: Context): Boolean =
         context.getSystemService(NotificationManager::class.java).activeNotifications.any {
-            // An answered notice stays for a while without its buttons.
-            it.notification.extras.getBoolean(ASKS) && !it.notification.actions.isNullOrEmpty()
+            isOne(it.notification)
         }
+
+    /** An answered notice stays for a while without its buttons. */
+    internal fun isOne(notification: Notification) =
+        notification.extras.getBoolean(ASKS) && !notification.actions.isNullOrEmpty()
 }

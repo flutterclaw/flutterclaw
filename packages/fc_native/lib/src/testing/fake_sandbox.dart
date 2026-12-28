@@ -67,6 +67,9 @@ final class FakeSandbox implements NativeSandbox {
         state.phase != SandboxPhase.outdated) {
       throw const NativeException(NativeErrorCode.missing, 'Not installed');
     }
+    if (command.command.contains('\u0000')) {
+      throw const NativeException(NativeErrorCode.failed, 'NUL in a command');
+    }
     commands.add(command);
     final answer = onRun(command);
     if (answer != null) return answer;

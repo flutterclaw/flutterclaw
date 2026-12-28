@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutterclaw/local/this_phone.dart';
 
 import '../fake_this_phone.dart';
+import '../shown_language.dart';
 
 /// The agents of this phone in the samples, and all that belongs to them.
 final class SamplePhone {
@@ -99,14 +100,14 @@ final class SamplePhone {
         warnings: ['It sends parts of files to sheets.example.com.'],
         sourceUrl: 'https://skills.example.com/spreadsheet-doctor',
       ),
-      const SkillInfo(
+      SkillInfo(
         name: 'video-cutter',
         description: 'Cuts and joins videos',
         origin: 'hub',
         category: 'Media',
         version: '0.9.2',
-        unavailableReason: 'Needs the Linux sandbox.',
-        need: SkillNeed(SkillNeedKind.linux),
+        unavailableReason: shownPhrases('Needs the Linux sandbox.'),
+        need: const SkillNeed(SkillNeedKind.linux),
       ),
     ];
     agents.listings = const [
@@ -138,7 +139,10 @@ final class SamplePhone {
         agentId: id,
         toolName: 'calendar',
         scope: 'calendar: list',
-        label: 'See your calendar',
+        label: shownText(
+          'See your calendar',
+          (say) => say('looking at your calendar'),
+        ),
         createdAt: now.subtract(const Duration(days: 20)),
         lastUsedAt: now.subtract(const Duration(minutes: 7)),
       ),
@@ -147,7 +151,7 @@ final class SamplePhone {
         agentId: id,
         toolName: 'terminal',
         scope: 'terminal: ls *',
-        label: 'Run ls *',
+        label: shownText('Run ls *', (say) => 'ls *'),
         createdAt: now.subtract(const Duration(days: 3)),
       ),
     ];
@@ -194,7 +198,10 @@ final class SamplePhone {
           'terminal',
           'terminal',
           ToolRisk.sandbox,
-          unavailable: 'Linux is not installed',
+          unavailable: shownText(
+            'Linux is not installed',
+            (say) => say('Needs the Linux sandbox.'),
+          ),
         ),
         tool('cronjob', 'automation', ToolRisk.write),
         tool('send_message', 'messaging', ToolRisk.outbound),
@@ -221,13 +228,16 @@ final class SamplePhone {
         ),
       )
       ..put(
-        const ChannelView(
+        ChannelView(
           id: 'slack',
           name: 'Slack',
           isConfigured: true,
           isEnabled: true,
           state: 'needs_attention',
-          detail: 'Slack has ended the access of this app.',
+          detail: shownText(
+            'Slack has ended the access of this app.',
+            (say) => say('The messenger does not accept the sign-in any more.'),
+          ),
         ),
       )
       ..requests.value = [
@@ -263,7 +273,10 @@ final class SamplePhone {
         url: Uri.http('192.168.1.20:8123', '/mcp'),
         hasCredential: true,
         state: McpConnectionState.needsLogin,
-        error: 'The key was not accepted.',
+        error: shownText(
+          'The key was not accepted.',
+          (say) => say('The server asks to sign in.'),
+        ),
       ),
     ];
   }

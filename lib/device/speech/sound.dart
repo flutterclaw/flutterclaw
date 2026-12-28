@@ -9,8 +9,11 @@ final _log = Logger('phone.sound');
 /// What the app does with sound. The later ones decide how the sound of the
 /// phone is set up while several are true.
 enum SoundUse {
-  /// Plays music or a recording. Other apps stop theirs.
+  /// Plays music. Other apps stop theirs.
   music,
+
+  /// Plays a recording of a chat. Music waits meanwhile, also that of other apps.
+  recording,
 
   /// Reads something aloud. Other apps go on, more quietly.
   voice,
@@ -63,6 +66,7 @@ final class SoundDesk {
     sync: true,
   );
   final LiveValue<bool> _isTalking = LiveValue(false);
+  final LiveValue<bool> _hasVoice = LiveValue(false);
   final LiveValue<bool> _isInTalk = LiveValue(false);
   Future<SoundSession>? _session;
   StreamSubscription<SoundEvent>? _subscription;
@@ -73,8 +77,11 @@ final class SoundDesk {
   /// Emits [SoundEvent.lostBriefly] only as [SoundEvent.lost].
   Stream<SoundEvent> get events => _events.stream;
 
-  /// Whether a voice or the microphone is on, so that music has to wait.
+  /// Whether somebody is heard or the microphone is on, so that music has to wait.
   Live<bool> get isTalking => _isTalking;
+
+  /// Whether the app itself speaks or listens, so that a recording has to wait.
+  Live<bool> get hasVoice => _hasVoice;
 
   /// Whether the user and an agent talk, from the first word to the last.
   Live<bool> get isInTalk => _isInTalk;
@@ -109,6 +116,7 @@ final class SoundDesk {
     await _subscription?.cancel();
     await _events.close();
     _isTalking.close();
+    _hasVoice.close();
     _isInTalk.close();
   }
 
@@ -157,6 +165,7 @@ final class SoundDesk {
 
   void _update() {
     _isTalking.value = _uses.any((use) => use != SoundUse.music);
+    _hasVoice.value = _uses.any((use) => use.index > SoundUse.recording.index);
     _isInTalk.value = _uses.contains(SoundUse.talk);
   }
 }

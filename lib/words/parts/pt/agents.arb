@@ -175,6 +175,7 @@
   "agentsRuleAsks": "Pergunta toda vez",
   "agentsRuleAllows": "Permitido sem perguntar",
   "agentsRuleGone": "Regra removida",
+  "agentsRulesOther": "Outras regras",
   "agentsToolsHeader": "Ferramentas",
   "agentsToolsPhone": "O que {name} pode usar neste celular",
   "agentsToolsServices": "Serviços",

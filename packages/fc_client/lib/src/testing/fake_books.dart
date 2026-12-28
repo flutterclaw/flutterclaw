@@ -28,6 +28,15 @@ final class FakeModelBook implements ModelBook {
 final class FakeSkillBook implements SkillBook {
   FakeSkillBook(List<SkillSummary> skills) : _skills = LiveValue(skills);
 
+  @override
+  bool isForAllAgents = false;
+
+  /// What reading them fails with.
+  Trouble? trouble;
+
+  /// As if they were read for the first time.
+  void show(List<SkillSummary> skills) => _skills.value = skills;
+
   final LiveValue<List<SkillSummary>> _skills;
   final Map<String, String> texts = {};
 
@@ -35,7 +44,9 @@ final class FakeSkillBook implements SkillBook {
   Live<List<SkillSummary>> of(String agentId) => _skills;
 
   @override
-  Future<void> refresh(String agentId) async {}
+  Future<void> refresh(String agentId) async {
+    if (trouble case final trouble?) throw trouble;
+  }
 
   @override
   Future<void> setEnabled(

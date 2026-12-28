@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fc_service_text">Váš agent je dostupný</string>
+    <string name="fc_service_stop">Zastavit</string>
+    <string name="fc_topic_approvals">Potřebuje vás</string>
+    <string name="fc_topic_questions">Otázky</string>
+    <string name="fc_topic_replies">Odpovědi</string>
+    <string name="fc_topic_routines">Rutiny</string>
+    <string name="fc_topic_status">Co agenti právě dělají</string>
+    <string name="fc_topic_problems">Problémy</string>
+    <string name="fc_you">Vy</string>
+    <string name="fc_talk">Mluvit</string>
+    <string name="fc_ask">Zeptat se</string>
+    <string name="fc_widget_title">Váš agent</string>
+    <string name="fc_widget_line">Začněte otevřením aplikace</string>
+    <string name="fc_widget_description">Co od vás agenti potřebují a co bude dál</string>
+    <string name="fc_posted_label">Oznámení pro vašeho agenta</string>
+</resources>

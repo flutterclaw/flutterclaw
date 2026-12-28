@@ -30,22 +30,27 @@ final class OlderPages {
   Future<void> showNext() async {
     var page = _oldest ?? await _transcript.read();
     while (true) {
-      final first = _book.stretches.firstRow;
-      final rows = [
-        for (final row in page.rows)
-          if (first == null || (row.rowId ?? first) < first) row,
-      ];
+      final rows = _before(page.rows, _book.stretches.firstRow);
       if (rows.isNotEmpty) _book.showOlder(rows, isStart: page.isStart);
       if (rows.isNotEmpty || page.isStart) {
         isAtStart = page.isStart;
         _oldest = page;
         return;
       }
-      page = await _before(page);
+      page = await _pageBefore(page);
     }
   }
 
-  Future<RowPage> _before(RowPage page) async {
+  /// The part of [rows] before the row [first]. A summary has a higher number
+  /// than the rows behind it.
+  static List<HermesMessage> _before(List<HermesMessage> rows, int? first) {
+    if (first == null) return rows;
+    final place = rows.indexWhere((row) => row.rowId == first);
+    if (place >= 0) return rows.sublist(0, place);
+    return rows.any((row) => (row.rowId ?? first) < first) ? rows : const [];
+  }
+
+  Future<RowPage> _pageBefore(RowPage page) async {
     try {
       return await _transcript.read(before: page.older);
     } on HermesApiError catch (error) {

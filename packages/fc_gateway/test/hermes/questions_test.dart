@@ -57,7 +57,14 @@ void main() {
         await other.call('approval.respond', answer(asked, {'choice': 'deny'})),
         containsPair('status', 'resolved'),
       );
-      await client.event('approval.settled');
+      final settled = await client.event('approval.settled');
+      expect(settled.payload, {
+        'prompt_id': asked.payload['prompt_id'],
+        'execution_generation': 1,
+        'reason': 'resolved',
+        'choice': 'deny',
+        'answered_by': isNotEmpty,
+      });
       await other.event('approval.settled');
       final late = await client.call(
         'approval.respond',
@@ -126,7 +133,11 @@ void main() {
         'execution_generation': 1,
       });
       final settled = await client.event('approval.settled');
-      expect(settled.payload['prompt_id'], asked.payload['prompt_id']);
+      expect(settled.payload, {
+        'prompt_id': asked.payload['prompt_id'],
+        'execution_generation': 1,
+        'reason': 'interrupted',
+      });
       expect((await client.endOf(receipt)).payload['outcome'], 'cancelled');
       final late = await client.call(
         'approval.respond',

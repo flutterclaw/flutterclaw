@@ -11,7 +11,7 @@
         <!-- Encrypted with a key that never leaves this phone. -->
         <exclude domain="sharedpref" path="FlutterSecureStorage.xml" />
         <exclude domain="sharedpref" path="FlutterSecureKeyStorage.xml" />
-        <!-- What must not repeat itself on another phone: its alarm, its regions, its link key. -->
+        <!-- What must not repeat itself on another phone: its alarm, its answers on the way, its link key. -->
         <exclude domain="sharedpref" path="ai.flutterclaw.fc_native.xml" />
         <exclude domain="file" path="flutterclaw/media" />
         <exclude domain="file" path="flutterclaw/spill" />

@@ -260,12 +260,13 @@ final class SessionReporter {
     _releaseState();
     _publishSettings();
     _usage = null;
-    _hasResults = false;
-    _step = 1;
-    _publish('agent.step', const {'iteration': 1});
+    _step = event.modelCalls;
+    // A turn that goes on can first have to finish its tools.
+    _hasResults = true;
+    if (_step == 0) _nextStep();
   }
 
-  /// The model answers again after it got results.
+  /// The model is asked, for the first time or because it got results.
   void _nextStep() {
     if (!_hasResults) return;
     _hasResults = false;
@@ -317,6 +318,15 @@ final class SessionReporter {
     });
   }
 
+  /// Ours: what the turn waits for, for clients that say it in their own words.
+  static String? _waitOf(String kind) => switch (kind) {
+    'retrying' => 'provider',
+    'limited' => 'limit',
+    'waiting_network' => 'network',
+    'suspended' => 'phone',
+    _ => null,
+  };
+
   void _statusChanged(TurnStatusChanged event) {
     final text = event.text;
     if (event.kind == 'compacting' && text.isNotEmpty) {
@@ -326,7 +336,12 @@ final class SessionReporter {
       _isCompacting = false;
       _publish('status.update', {'kind': 'compacted', 'text': text});
     } else if (text.isNotEmpty) {
-      _publish('status.update', {'kind': 'lifecycle', 'text': text});
+      _publish('status.update', {
+        'kind': 'lifecycle',
+        'text': text,
+        'waits_for': ?_waitOf(event.kind),
+        'retry_at': ?event.until?.epochSeconds,
+      });
     }
     // The line that says what goes on right now; empty when it is over.
     _publish('thinking.delta', {'text': text});

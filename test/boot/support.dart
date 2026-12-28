@@ -20,7 +20,8 @@ import 'package:flutterclaw/host/secrets/phone_secrets.dart';
 import 'package:flutterclaw/host/secrets/secret_vault.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 
-import '../support/fake_services.dart' show FakeOutside, FakeSpeech;
+import '../support/fake_services.dart'
+    show FakeOutside, FakeRecordings, FakeSpeech;
 
 /// The keychain of a phone, which stays when the app is gone.
 final class MemoryVault implements SecretVault {
@@ -58,6 +59,7 @@ final class AppPhone {
   final Directory root = Directory.systemTemp.createTempSync('boot_');
   final vault = MemoryVault();
   final speech = FakeSpeech();
+  final recordings = FakeRecordings();
   final outside = FakeOutside();
   final isInTalk = LiveValue(false);
 
@@ -123,6 +125,7 @@ final class AppPhone {
     return PhoneParts(
       phone: phone,
       speech: speech,
+      recordings: recordings,
       outside: outside,
       files: TemporaryFiles(base: () async => Directory(paths.temporary)),
       isInTalk: isInTalk,

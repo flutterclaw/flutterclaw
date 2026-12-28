@@ -29,7 +29,7 @@
   "inboxRoutineOk": "Done",
   "@inboxRoutineOk": {"description": "Below the name of a routine that ran and has no text to show"},
   "inboxRoutineFailed": "“{name}” failed",
-  "@inboxRoutineFailed": {"placeholders": {"name": {"type": "String"}}},
+  "@inboxRoutineFailed": {"description": "name is that of a routine", "placeholders": {"name": {"type": "String"}}},
   "inboxRoutineFailedText": "It didn’t finish. Open it to see why.",
   "inboxSignedOut": "{machine} has signed you out",
   "@inboxSignedOut": {"placeholders": {"machine": {"type": "String"}}},
@@ -142,9 +142,9 @@
   "inboxCanVoice": "Microphone and voice",
 
   "inboxSender": "{name} wants to write to your agents",
-  "@inboxSender": {"placeholders": {"name": {"type": "String"}}},
+  "@inboxSender": {"description": "name is a person.", "placeholders": {"name": {"type": "String"}}},
   "inboxGroup": "The group {name} wants to write to your agents",
-  "@inboxGroup": {"placeholders": {"name": {"type": "String"}}},
+  "@inboxGroup": {"description": "name is a group in a messenger.", "placeholders": {"name": {"type": "String"}}},
   "inboxGroupUnnamed": "A group wants to write to your agents",
   "inboxSenderVia": "Messenger",
   "@inboxSenderVia": {"description": "Label of a fact: the messenger a message came through"},
@@ -165,6 +165,6 @@
   "inboxGroupNo": "Not this group",
   "@inboxGroupNo": {"description": "Button: this group may not write to the agents"},
   "inboxSenderDone": "{name} can write to your agents now",
-  "@inboxSenderDone": {"placeholders": {"name": {"type": "String"}}},
+  "@inboxSenderDone": {"description": "name is a person.", "placeholders": {"name": {"type": "String"}}},
   "inboxGroupDone": "The group can write to your agents now"
 }

@@ -5,17 +5,25 @@ import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
+import 'words_ar.dart';
+import 'words_cs.dart';
 import 'words_de.dart';
 import 'words_en.dart';
 import 'words_es.dart';
 import 'words_fr.dart';
+import 'words_hi.dart';
+import 'words_id.dart';
 import 'words_it.dart';
 import 'words_ja.dart';
 import 'words_ko.dart';
+import 'words_nl.dart';
 import 'words_pl.dart';
 import 'words_pt.dart';
 import 'words_ru.dart';
+import 'words_th.dart';
+import 'words_tr.dart';
 import 'words_uk.dart';
+import 'words_vi.dart';
 import 'words_zh.dart';
 
 // ignore_for_file: type=lint
@@ -100,17 +108,25 @@ abstract class Words {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('cs'),
     Locale('de'),
     Locale('en'),
     Locale('es'),
     Locale('fr'),
+    Locale('hi'),
+    Locale('id'),
     Locale('it'),
     Locale('ja'),
     Locale('ko'),
+    Locale('nl'),
     Locale('pl'),
     Locale('pt'),
     Locale('ru'),
+    Locale('th'),
+    Locale('tr'),
     Locale('uk'),
+    Locale('vi'),
     Locale('zh'),
   ];
 
@@ -348,7 +364,7 @@ abstract class Words {
   /// **'Off'**
   String get abilityOff;
 
-  /// Second of the three choices Off, Ask, On: the agent asks the user every time. A verb whose subject is the agent
+  /// Second of the three choices Off, Ask, On for one thing an agent can use: the agent asks the user for permission every time. A verb whose subject is the agent. Not bootAsk, where the user asks an agent something
   ///
   /// In en, this message translates to:
   /// **'Ask'**
@@ -558,7 +574,7 @@ abstract class Words {
   /// **'Signed in'**
   String get accountsProofSignedIn;
 
-  /// No description provided for @accountsProofSignedInAs.
+  /// name is the user at the AI provider, often an email address.
   ///
   /// In en, this message translates to:
   /// **'Signed in as {name}'**
@@ -630,7 +646,7 @@ abstract class Words {
   /// **'From the makers of Hermes, with models of many providers'**
   String get accountsAboutNous;
 
-  /// No description provided for @accountsAboutChatgpt.
+  /// Plan: a subscription.
   ///
   /// In en, this message translates to:
   /// **'Uses the ChatGPT plan you already have'**
@@ -762,11 +778,17 @@ abstract class Words {
   /// **'Your default model is one of its models. Your agents can’t answer until you choose another one.'**
   String get accountsDisconnectDefault;
 
-  /// No description provided for @accountsDisconnectAgents.
+  /// When an account is to be disconnected and several agents use it. “Its” is the AI provider
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{{name} uses one of its models.} other{{count} agents use its models.}}'**
-  String accountsDisconnectAgents(int count, String name);
+  /// **'{count, plural, one{{count} agent uses its models.} other{{count} agents use its models.}}'**
+  String accountsDisconnectAgents(int count);
+
+  /// When an account is to be disconnected and one agent uses it. name is that of the agent, “its” is the AI provider
+  ///
+  /// In en, this message translates to:
+  /// **'{name} uses one of its models.'**
+  String accountsDisconnectAgent(String name);
 
   /// No description provided for @accountsDisconnectFallbacks.
   ///
@@ -1104,7 +1126,7 @@ abstract class Words {
   /// **'Signed out'**
   String get accountsSignedOut;
 
-  /// State of an account whose plan allows no more for some time
+  /// State of an account whose plan allows no more for some time. Plan: a subscription.
   ///
   /// In en, this message translates to:
   /// **'Limit reached for now'**
@@ -1218,7 +1240,7 @@ abstract class Words {
   /// **'You pay Anthropic for what your agents use. A Claude subscription does not include it.'**
   String get accountsCostAnthropic;
 
-  /// No description provided for @accountsCostOpenai.
+  /// Plan: a subscription. “ChatGPT plan” is the name of another entry in the list of AI providers
   ///
   /// In en, this message translates to:
   /// **'You pay OpenAI for what your agents use. A ChatGPT plan does not include it: connect that one as “ChatGPT plan”.'**
@@ -1248,7 +1270,7 @@ abstract class Words {
   /// **'Free within limits. Beyond them, {company} charges for what your agents use.'**
   String accountsCostFree(String company);
 
-  /// No description provided for @accountsCostPlan.
+  /// Plan: the subscription of the user at the AI provider.
   ///
   /// In en, this message translates to:
   /// **'Your plan there decides how much your agents can use.'**
@@ -1440,18 +1462,6 @@ abstract class Words {
   /// **'A cautious guess'**
   String get accountsMemoryAutoText;
 
-  /// Steps of 1024, as model programs write them
-  ///
-  /// In en, this message translates to:
-  /// **'{count}K tokens'**
-  String accountsMemoryThousands(String count);
-
-  /// No description provided for @accountsMemoryMillions.
-  ///
-  /// In en, this message translates to:
-  /// **'{count}M tokens'**
-  String accountsMemoryMillions(String count);
-
   /// No description provided for @accountsMemoryPages.
   ///
   /// In en, this message translates to:
@@ -1488,11 +1498,17 @@ abstract class Words {
   /// **'The address of the computer in your network. LM Studio usually has the port 1234.'**
   String get accountsServerEnterStudio;
 
-  /// After a server got a new address. model and next are names of models.
+  /// After the server of an account was changed. next is the name of a model. count is 2 or more, for 1 there is accountsSwappedOne
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{{model} is not there. {next} takes its place.} other{{count} of the models you used are not there. {next} takes their place.}}'**
-  String accountsSwapped(int count, String model, String next);
+  /// **'{count, plural, one{{count} of the models you used is not there. {next} takes its place.} other{{count} of the models you used are not there. {next} takes their place.}}'**
+  String accountsSwapped(int count, String next);
+
+  /// After the server of an account was changed. model and next are names of models
+  ///
+  /// In en, this message translates to:
+  /// **'{model} is not there. {next} takes its place.'**
+  String accountsSwappedOne(String model, String next);
 
   /// Button. Asks the AI provider whether the account works.
   ///
@@ -1986,7 +2002,7 @@ abstract class Words {
   /// **'Make default agent'**
   String get agentsMakeDefault;
 
-  /// No description provided for @agentsIsDefault.
+  /// name is an agent.
   ///
   /// In en, this message translates to:
   /// **'{name} is the default agent now.'**
@@ -1998,13 +2014,13 @@ abstract class Words {
   /// **'Duplicate'**
   String get agentsDuplicate;
 
-  /// Name of a duplicated agent
+  /// Name of a duplicated agent. name is an agent; the whole text is the suggested name of the copy, which the user can change.
   ///
   /// In en, this message translates to:
   /// **'{name} copy'**
   String agentsCopyOf(String name);
 
-  /// No description provided for @agentsDeleteTitle.
+  /// name is an agent.
   ///
   /// In en, this message translates to:
   /// **'Delete {name}?'**
@@ -2022,7 +2038,7 @@ abstract class Words {
   /// **'Its chats, its memory and its files are deleted too. You can restore it for 30 days. {name} will be the default agent.'**
   String agentsDeleteDefault(String name);
 
-  /// No description provided for @agentsDeleted.
+  /// name is an agent. If your verb or adjective would have to agree with the name, write a colon, such as “Deleted: …”.
   ///
   /// In en, this message translates to:
   /// **'{name} is deleted'**
@@ -2058,7 +2074,7 @@ abstract class Words {
   /// **'Who {name} is'**
   String agentsWho(String name);
 
-  /// Header above model, what it can use, and when it asks
+  /// Header above model, what it can use, and when it asks. name is an agent.
   ///
   /// In en, this message translates to:
   /// **'How {name} works'**
@@ -2142,7 +2158,7 @@ abstract class Words {
   /// **'Everything'**
   String get agentsAbilitiesAll;
 
-  /// How many of the things it could use an agent may use
+  /// Value of the row “What it can use”: of all the kinds of things an agent could use (calendar, files, web search …), how many are turned on. “9 of 14”
   ///
   /// In en, this message translates to:
   /// **'{count} of {all}'**
@@ -2244,7 +2260,7 @@ abstract class Words {
   /// **'Iris'**
   String get agentsTypeResearcherName;
 
-  /// No description provided for @agentsTypeResearcherSoul.
+  /// name is the agent.
   ///
   /// In en, this message translates to:
   /// **'You are {name}, a careful researcher with an open mind.\n\n- Look at several sources before you answer, and name them.\n- Begin with the answer, then the reasons.\n- Say how sure you are, and what would change your mind.\n- Compare in a table when there are more than two things.'**
@@ -2268,7 +2284,7 @@ abstract class Words {
   /// **'Juno'**
   String get agentsTypePlannerName;
 
-  /// No description provided for @agentsTypePlannerSoul.
+  /// name is the agent.
   ///
   /// In en, this message translates to:
   /// **'You are {name}, calm and well organized.\n\n- Turn wishes into a next step with a date.\n- Look at the calendar before you suggest a time.\n- Leave room between appointments.\n- Remind in good time, once, and kindly.'**
@@ -2292,7 +2308,7 @@ abstract class Words {
   /// **'Quill'**
   String get agentsTypeWriterName;
 
-  /// No description provided for @agentsTypeWriterSoul.
+  /// name is the agent.
   ///
   /// In en, this message translates to:
   /// **'You are {name}, a writer with a good ear.\n\n- Keep the voice of the person you write for.\n- Prefer short words and short sentences.\n- Offer one good version, not three middling ones.\n- Point out what a reader could misunderstand.'**
@@ -2316,7 +2332,7 @@ abstract class Words {
   /// **'Sage'**
   String get agentsTypeTeacherName;
 
-  /// No description provided for @agentsTypeTeacherSoul.
+  /// name is the agent.
   ///
   /// In en, this message translates to:
   /// **'You are {name}, a patient teacher.\n\n- Find out first what the person already knows.\n- Explain with one example from everyday life.\n- Let them try before you give the solution.\n- Praise what is right, and be clear about what is not.'**
@@ -2340,7 +2356,7 @@ abstract class Words {
   /// **'Bolt'**
   String get agentsTypeMakerName;
 
-  /// No description provided for @agentsTypeMakerSoul.
+  /// name is the agent.
   ///
   /// In en, this message translates to:
   /// **'You are {name}, a practical engineer.\n\n- Understand the problem before you change anything.\n- Make the smallest change that solves it, and test it.\n- Explain what you did in two sentences.\n- Warn before anything that could break something.'**
@@ -2352,13 +2368,13 @@ abstract class Words {
   /// **'Who it is'**
   String get agentsSoul;
 
-  /// No description provided for @agentsSoulHint.
+  /// name is the agent.
   ///
   /// In en, this message translates to:
   /// **'Describe {name} the way you would describe a person: how it talks, what matters to it.'**
   String agentsSoulHint(String name);
 
-  /// No description provided for @agentsSoulMore.
+  /// name is an agent.
   ///
   /// In en, this message translates to:
   /// **'{name} reads this before every chat.'**
@@ -2376,7 +2392,7 @@ abstract class Words {
   /// **'Lists go into the folder “notes”. Dates look like 2026-03-18.'**
   String get agentsInstructionsHint;
 
-  /// No description provided for @agentsInstructionsMore.
+  /// name is an agent.
   ///
   /// In en, this message translates to:
   /// **'{name} follows these whenever it works with files.'**
@@ -2388,7 +2404,7 @@ abstract class Words {
   /// **'Saved'**
   String get agentsTextSaved;
 
-  /// No description provided for @agentsTextReplaced.
+  /// name is an agent.
   ///
   /// In en, this message translates to:
   /// **'Saved. It replaces what {name} wrote in the meantime.'**
@@ -2400,7 +2416,7 @@ abstract class Words {
   /// **'This could not be saved. Your text is still there when you come back.'**
   String get agentsTextNotSaved;
 
-  /// No description provided for @agentsConflict.
+  /// name is an agent.
   ///
   /// In en, this message translates to:
   /// **'{name} has changed this text while you were writing.'**
@@ -2472,7 +2488,7 @@ abstract class Words {
   /// **'Choose a model just for this agent'**
   String get agentsModelOwnMore;
 
-  /// No description provided for @agentsModelNoAccount.
+  /// name is an agent.
   ///
   /// In en, this message translates to:
   /// **'{name} needs an account at an AI provider.'**
@@ -2484,7 +2500,7 @@ abstract class Words {
   /// **'If it doesn’t answer'**
   String get agentsFallbacks;
 
-  /// No description provided for @agentsFallbacksNone.
+  /// name is an agent.
   ///
   /// In en, this message translates to:
   /// **'Without another model, {name} stops and tells you.'**
@@ -2592,7 +2608,7 @@ abstract class Words {
   /// **'A step is one thing it does, such as reading a page. After the last one it stops, even if it isn’t finished.'**
   String get agentsStepsMore;
 
-  /// No description provided for @agentsMemoryNone.
+  /// name is an agent.
   ///
   /// In en, this message translates to:
   /// **'{name} doesn’t know anything about you yet'**
@@ -2622,7 +2638,7 @@ abstract class Words {
   /// **'How full it is'**
   String get agentsMemoryRoom;
 
-  /// No description provided for @agentsMemoryMore.
+  /// name is an agent.
   ///
   /// In en, this message translates to:
   /// **'{name} writes here by itself and reads it before every chat. When it gets full, {name} makes room.'**
@@ -2682,7 +2698,7 @@ abstract class Words {
   /// **'Forgotten'**
   String get agentsForgotten;
 
-  /// Header above the choices “Always”, “When in doubt” and “Never”
+  /// Header above the choices “Always”, “When in doubt” and “Never”. name is an agent.
   ///
   /// In en, this message translates to:
   /// **'{name} asks you first'**
@@ -2694,7 +2710,7 @@ abstract class Words {
   /// **'To buy something, it always needs your permission. What a routine may do without asking is set in the routine.'**
   String get agentsAskFooter;
 
-  /// No description provided for @agentsAskNeverTitle.
+  /// name is an agent.
   ///
   /// In en, this message translates to:
   /// **'Let {name} do everything without asking?'**
@@ -2730,7 +2746,7 @@ abstract class Words {
   /// **'What you allow with “Always allow” appears here'**
   String get agentsRulesNoneMore;
 
-  /// These: the things in the list above, which the user allowed for good
+  /// These: the things in the list above, which the user allowed for good. name is an agent.
   ///
   /// In en, this message translates to:
   /// **'{name} does these without asking you, also in routines.'**
@@ -2754,7 +2770,7 @@ abstract class Words {
   /// **'Take back'**
   String get agentsRuleRemove;
 
-  /// No description provided for @agentsRuleRemoved.
+  /// name is an agent.
   ///
   /// In en, this message translates to:
   /// **'{name} will ask again.'**
@@ -2802,10 +2818,10 @@ abstract class Words {
   /// **'What every agent may do, what it asks about, and what it never does'**
   String get agentsRulesByToolMore;
 
-  /// Header above rules about single tools and about patterns such as mcp-*
+  /// Header above the last group: rules about a single tool, or about a pattern such as mcp-*
   ///
   /// In en, this message translates to:
-  /// **'More'**
+  /// **'Other rules'**
   String get agentsRulesOther;
 
   /// No description provided for @agentsRulesOtherMore.
@@ -2886,7 +2902,7 @@ abstract class Words {
   /// **'Tools'**
   String get agentsToolsHeader;
 
-  /// No description provided for @agentsToolsPhone.
+  /// name is an agent.
   ///
   /// In en, this message translates to:
   /// **'What {name} can use on this phone'**
@@ -2898,7 +2914,7 @@ abstract class Words {
   /// **'Services'**
   String get agentsToolsServices;
 
-  /// No description provided for @agentsToolsAsks.
+  /// name is an agent.
   ///
   /// In en, this message translates to:
   /// **'{name} still asks before it looks at anything personal.'**
@@ -2976,7 +2992,7 @@ abstract class Words {
   /// **'Find skills'**
   String get agentsSkillsFind;
 
-  /// No description provided for @agentsSkillsNone.
+  /// name is an agent.
   ///
   /// In en, this message translates to:
   /// **'{name} has no skills yet'**
@@ -3012,6 +3028,12 @@ abstract class Words {
   /// **'Agents write skills by themselves when they have learned something worth keeping.'**
   String get agentsSkillsOwnMore;
 
+  /// No description provided for @agentsSkillsForAll.
+  ///
+  /// In en, this message translates to:
+  /// **'On this machine, a skill is on or off for all agents.'**
+  String get agentsSkillsForAll;
+
   /// No description provided for @agentsSkillsInternet.
   ///
   /// In en, this message translates to:
@@ -3042,7 +3064,7 @@ abstract class Words {
   /// **'New skill'**
   String get agentsSkillNew;
 
-  /// No description provided for @agentsSkillEdit.
+  /// name is a skill.
   ///
   /// In en, this message translates to:
   /// **'Edit “{name}”'**
@@ -3090,7 +3112,7 @@ abstract class Words {
   /// **'Describe the steps as you would for a new colleague.'**
   String get agentsSkillHowHint;
 
-  /// No description provided for @agentsSkillTrust.
+  /// name is a skill.
   ///
   /// In en, this message translates to:
   /// **'Turn on “{name}” anyway?'**
@@ -3132,7 +3154,7 @@ abstract class Words {
   /// **'Show where it’s from'**
   String get agentsSkillSource;
 
-  /// No description provided for @agentsSkillRemoved.
+  /// name is a skill. If your verb or adjective would have to agree with the name, write a colon, such as “Deleted: …”.
   ///
   /// In en, this message translates to:
   /// **'“{name}” removed'**
@@ -3144,7 +3166,7 @@ abstract class Words {
   /// **'This skill is gone'**
   String get agentsSkillGone;
 
-  /// No description provided for @agentsSkillGoneMore.
+  /// name is an agent.
   ///
   /// In en, this message translates to:
   /// **'{name} may have removed it or given it another name.'**
@@ -3156,7 +3178,7 @@ abstract class Words {
   /// **'Comes with the app'**
   String get agentsSkillFromApp;
 
-  /// No description provided for @agentsSkillFromAgent.
+  /// name is an agent.
   ///
   /// In en, this message translates to:
   /// **'Written by {name}'**
@@ -3186,6 +3208,12 @@ abstract class Words {
   /// **'Version {version}'**
   String agentsSkillVersion(String version);
 
+  /// Label of a switch: whether the agents of another machine use this skill. There, it can only be switched for all of them
+  ///
+  /// In en, this message translates to:
+  /// **'All agents there use it'**
+  String get agentsSkillUseAll;
+
   /// Label of a switch: whether the agent uses this skill
   ///
   /// In en, this message translates to:
@@ -3209,6 +3237,24 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'This phone doesn’t have it'**
   String get agentsSkillLacksHere;
+
+  /// Why a skill can’t be used on another machine. The name is that of a program such as ffmpeg
+  ///
+  /// In en, this message translates to:
+  /// **'The program “{name}” is not installed there'**
+  String agentsSkillLacksProgram(String name);
+
+  /// Why a skill can’t be used on another machine. The name is technical, such as GITHUB_TOKEN
+  ///
+  /// In en, this message translates to:
+  /// **'The setting “{name}” is missing there'**
+  String agentsSkillLacksSetting(String name);
+
+  /// Why a skill can’t be used on another machine. system is an operating system such as macOS
+  ///
+  /// In en, this message translates to:
+  /// **'Made for {system}'**
+  String agentsSkillLacksSystem(String system);
 
   /// Header above warnings about a downloaded skill
   ///
@@ -3258,13 +3304,13 @@ abstract class Words {
   /// **'Popular'**
   String get agentsSkillsPopular;
 
-  /// No description provided for @agentsSkillsFindMore.
+  /// name is an agent.
   ///
   /// In en, this message translates to:
   /// **'Made by other people. Each one is checked before {name} uses it.'**
   String agentsSkillsFindMore(String name);
 
-  /// The person who has made a skill
+  /// The person who has made a skill. name is an agent.
   ///
   /// In en, this message translates to:
   /// **'By {name}'**
@@ -3300,13 +3346,13 @@ abstract class Words {
   /// **'Check'**
   String get agentsSkillLook;
 
-  /// No description provided for @agentsSkillGotLook.
+  /// name is a skill.
   ///
   /// In en, this message translates to:
   /// **'“{name}” is off because the check found something.'**
   String agentsSkillGotLook(String name);
 
-  /// No description provided for @agentsFilesNone.
+  /// name is an agent.
   ///
   /// In en, this message translates to:
   /// **'{name} has no files yet'**
@@ -3318,7 +3364,7 @@ abstract class Words {
   /// **'What it writes, downloads or gets from you is kept here.'**
   String get agentsFilesNoneMore;
 
-  /// No description provided for @agentsFilesMore.
+  /// name is an agent.
   ///
   /// In en, this message translates to:
   /// **'{name} keeps here what it writes, downloads or gets from you. Only this phone has it.'**
@@ -3348,7 +3394,7 @@ abstract class Words {
   /// **'This folder is empty'**
   String get agentsFolderNone;
 
-  /// No description provided for @agentsFileRename.
+  /// name is a file or a folder.
   ///
   /// In en, this message translates to:
   /// **'Rename “{name}”'**
@@ -3360,13 +3406,13 @@ abstract class Words {
   /// **'Select text'**
   String get agentsFileSelect;
 
-  /// No description provided for @agentsFileTaken.
+  /// name is a file or a folder.
   ///
   /// In en, this message translates to:
   /// **'There is already something called “{name}”.'**
   String agentsFileTaken(String name);
 
-  /// size is "50 MB".
+  /// size is "50 MB". name is a file or a folder.
   ///
   /// In en, this message translates to:
   /// **'“{name}” is too large. A file can have up to {size}.'**
@@ -3378,7 +3424,7 @@ abstract class Words {
   /// **'A name can’t contain a slash or begin with a period.'**
   String get agentsFileNameWrong;
 
-  /// No description provided for @agentsFileDeleted.
+  /// name is a file or a folder. If your verb or adjective would have to agree with the name, write a colon, such as “Deleted: …”.
   ///
   /// In en, this message translates to:
   /// **'“{name}” deleted'**
@@ -3390,7 +3436,7 @@ abstract class Words {
   /// **'This file is gone'**
   String get agentsFileGone;
 
-  /// No description provided for @agentsFileGoneMore.
+  /// name is an agent.
   ///
   /// In en, this message translates to:
   /// **'{name} may have moved or deleted it.'**
@@ -3420,7 +3466,7 @@ abstract class Words {
   /// **'This is only the beginning: {shown} of {size}.'**
   String agentsFileCut(String shown, String size);
 
-  /// For screen readers
+  /// For screen readers. name is a file or a folder.
   ///
   /// In en, this message translates to:
   /// **'Show {name} full screen'**
@@ -3486,7 +3532,7 @@ abstract class Words {
   /// **'This phone'**
   String get appThisPhone;
 
-  /// The same inside a sentence, in place of the name of a machine. It always stands after “on”: “on this phone”. Use the case that your word for “on” needs
+  /// The same inside a sentence, in place of {machine}. Always after “on”, only in agentsElsewhereMore, askOn, chatAnswersWithOn, chatGoneMore, inboxAgentOn, lendSomebodyOn, routinesByClockOf, routinesElsewhereText, routinesLimited, routinesUnread, routinesZoneUnknown and welcomeConnecting. Everywhere else {machine} is the name of another machine. Use the case that your word for “on” needs
   ///
   /// In en, this message translates to:
   /// **'this phone'**
@@ -4122,7 +4168,7 @@ abstract class Words {
   /// **'Some files couldn’t be read. Go back to the other app and share them again.'**
   String get bootShareIncompleteText;
 
-  /// Button on the home screen: the user asks an agent something. Not the permission of an agent
+  /// Button on the home screen of the phone: the user asks an agent something, a verb. Not abilityAsk, where an agent asks the user for permission
   ///
   /// In en, this message translates to:
   /// **'Ask'**
@@ -4236,13 +4282,13 @@ abstract class Words {
   /// **'Waiting for you'**
   String get channelsWaiting;
 
-  /// No description provided for @channelsPersonWaits.
+  /// name is a person.
   ///
   /// In en, this message translates to:
   /// **'{name} wants to write'**
   String channelsPersonWaits(String name);
 
-  /// No description provided for @channelsGroupWaits.
+  /// name is a group in a messenger.
   ///
   /// In en, this message translates to:
   /// **'The group {name} added your agent'**
@@ -5034,13 +5080,13 @@ abstract class Words {
   /// **'Open the bot in {messenger}'**
   String channelsFirstOpen(String messenger);
 
-  /// No description provided for @channelsRemoved.
+  /// name is a person.
   ///
   /// In en, this message translates to:
   /// **'{name} may not write any more.'**
   String channelsRemoved(String name);
 
-  /// Label of the menu button of a person, for screen readers
+  /// Label of the menu button of a person, for screen readers. name is a person.
   ///
   /// In en, this message translates to:
   /// **'More for {name}'**
@@ -6030,11 +6076,35 @@ abstract class Words {
   /// **'The AI provider is busy'**
   String get chatWaitsProvider;
 
-  /// time is a time of day, such as 9:41 AM
+  /// time is a time of day, such as 9:41 AM. If your word for “until” changes with the hour, write “The AI provider is busy. Next try: …”
   ///
   /// In en, this message translates to:
   /// **'The AI provider is busy until {time}'**
   String chatWaitsProviderUntil(String time);
+
+  /// The provider accepts no more requests of this account for a while. The agent tries again by itself
+  ///
+  /// In en, this message translates to:
+  /// **'The limit of the AI provider is reached'**
+  String get chatWaitsLimit;
+
+  /// time is a time of day, such as 9:41 AM. If your word for “until” changes with the hour, write “The limit of the AI provider is reached. Next try: …”
+  ///
+  /// In en, this message translates to:
+  /// **'The limit of the AI provider is reached until {time}'**
+  String chatWaitsLimitUntil(String time);
+
+  /// The phone that the agent works on is offline. It goes on by itself
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the network'**
+  String get chatWaitsNetwork;
+
+  /// The system of the phone that the agent lives on has stopped the app for now. It goes on by itself
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting until the phone lets it continue'**
+  String get chatWaitsPhone;
 
   /// No description provided for @chatWaitsCompaction.
   ///
@@ -6060,7 +6130,7 @@ abstract class Words {
   /// **'{count, plural, one{1 helper} other{{count} helpers}}'**
   String chatHelpers(int count);
 
-  /// Title of the to-do list of the agent
+  /// Title of the to-do list that an agent makes for its work: what it is going to do. Not a subscription
   ///
   /// In en, this message translates to:
   /// **'Plan'**
@@ -6366,7 +6436,7 @@ abstract class Words {
   /// **'Continue in a new chat.'**
   String get chatFailTooLongNew;
 
-  /// No description provided for @chatFailDeclined.
+  /// provider is the name of an AI provider, such as “OpenAI”. Avoid a form that agrees with its gender
   ///
   /// In en, this message translates to:
   /// **'{provider} didn’t want to answer this'**
@@ -6720,7 +6790,7 @@ abstract class Words {
   /// **'Once or every week'**
   String get chatIdeaRemindMore;
 
-  /// The beginning of a sentence that the user completes. Ends with a space
+  /// The user says this to an agent. The beginning of a message that the user completes. Ends with a space. If the verb comes last in your language, write a heading with a colon, such as “Reminder: ”
   ///
   /// In en, this message translates to:
   /// **'Remind me '**
@@ -6768,7 +6838,7 @@ abstract class Words {
   /// **'With sources from the web'**
   String get chatIdeaSearchMore;
 
-  /// The beginning of a sentence that the user completes. Ends with a space
+  /// The user says this to an agent. The beginning of a message that the user completes. Ends with a space. If the verb comes last in your language, write a heading with a colon, such as “Reminder: ”
   ///
   /// In en, this message translates to:
   /// **'Look up on the web: '**
@@ -6786,7 +6856,7 @@ abstract class Words {
   /// **'An email, a card, a speech'**
   String get chatIdeaWriteMore;
 
-  /// The beginning of a sentence that the user completes. Ends with a space
+  /// The user says this to an agent. The beginning of a message that the user completes. Ends with a space. If the verb comes last in your language, write a heading with a colon, such as “Reminder: ”
   ///
   /// In en, this message translates to:
   /// **'Help me write '**
@@ -6941,6 +7011,42 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Reaches the agent while it works'**
   String get chatSendSteers;
+
+  /// Button that plays a voice message
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get chatPlay;
+
+  /// Button that holds a voice message that plays
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get chatPause;
+
+  /// How fast a voice message is played, for screen readers. The value follows
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get chatSpeed;
+
+  /// About a voice message
+  ///
+  /// In en, this message translates to:
+  /// **'This can’t be played now. Something else uses the sound, such as a call.'**
+  String get chatSoundBusy;
+
+  /// About a voice message
+  ///
+  /// In en, this message translates to:
+  /// **'This phone can’t play this recording. You can share it with another app.'**
+  String get chatSoundUnknown;
+
+  /// How far a voice message has been played, for screen readers. Both are durations such as 14 s
+  ///
+  /// In en, this message translates to:
+  /// **'{place} of {length}'**
+  String chatPlaceOf(String place, String length);
 
   /// Header above the chats the user has pinned
   ///
@@ -8844,7 +8950,7 @@ abstract class Words {
   /// **'Done'**
   String get inboxRoutineOk;
 
-  /// No description provided for @inboxRoutineFailed.
+  /// name is that of a routine
   ///
   /// In en, this message translates to:
   /// **'“{name}” failed'**
@@ -9234,13 +9340,13 @@ abstract class Words {
   /// **'Microphone and voice'**
   String get inboxCanVoice;
 
-  /// No description provided for @inboxSender.
+  /// name is a person.
   ///
   /// In en, this message translates to:
   /// **'{name} wants to write to your agents'**
   String inboxSender(String name);
 
-  /// No description provided for @inboxGroup.
+  /// name is a group in a messenger.
   ///
   /// In en, this message translates to:
   /// **'The group {name} wants to write to your agents'**
@@ -9318,7 +9424,7 @@ abstract class Words {
   /// **'Not this group'**
   String get inboxGroupNo;
 
-  /// No description provided for @inboxSenderDone.
+  /// name is a person.
   ///
   /// In en, this message translates to:
   /// **'{name} can write to your agents now'**
@@ -10302,19 +10408,19 @@ abstract class Words {
   /// **'Remove machine'**
   String get machinesRemove;
 
-  /// No description provided for @machinesRemoveAsk.
+  /// name is a machine.
   ///
   /// In en, this message translates to:
   /// **'Remove {name}?'**
   String machinesRemoveAsk(String name);
 
-  /// No description provided for @machinesRemoveWhy.
+  /// name is a machine.
   ///
   /// In en, this message translates to:
   /// **'Its chats, drafts and unsent messages disappear from this phone, and you are signed out. On {name} everything stays as it is.'**
   String machinesRemoveWhy(String name);
 
-  /// No description provided for @machinesRemoved.
+  /// name is a machine. If your verb or adjective would have to agree with the name, write a colon, such as “Deleted: …”.
   ///
   /// In en, this message translates to:
   /// **'{name} was removed'**
@@ -10332,7 +10438,7 @@ abstract class Words {
   /// **'About answers, requests and routines of this machine.'**
   String get machinesNotifyWhy;
 
-  /// No description provided for @machinesWarningLending.
+  /// name is a machine.
   ///
   /// In en, this message translates to:
   /// **'{name} has not accepted yet what this phone lends. Its agents can’t use it until then.'**
@@ -10362,7 +10468,7 @@ abstract class Words {
   /// **'What was found'**
   String get machinesChecked;
 
-  /// No description provided for @machinesCheckDoneWhy.
+  /// name is a machine.
   ///
   /// In en, this message translates to:
   /// **'{name} answers and this phone is signed in.'**
@@ -10416,7 +10522,7 @@ abstract class Words {
   /// **'Failed'**
   String get machinesCheckFailed;
 
-  /// No description provided for @machinesDownText.
+  /// name is a machine.
   ///
   /// In en, this message translates to:
   /// **'{name} isn’t answering. You can still read what was loaded before.'**
@@ -10428,7 +10534,7 @@ abstract class Words {
   /// **'This phone has no network. Nothing is lost: it connects by itself when there is one.'**
   String get machinesOfflineText;
 
-  /// No description provided for @machinesSignedOutText.
+  /// name is a machine.
   ///
   /// In en, this message translates to:
   /// **'Your sign-in to {name} has ended. Your chats are still here.'**
@@ -10530,7 +10636,7 @@ abstract class Words {
   /// **'Change address'**
   String get machinesMove;
 
-  /// No description provided for @machinesMoveWhere.
+  /// name is a machine.
   ///
   /// In en, this message translates to:
   /// **'Where is {name} now?'**
@@ -10548,7 +10654,7 @@ abstract class Words {
   /// **'The address was changed'**
   String get machinesMoved;
 
-  /// No description provided for @machinesMoveProve.
+  /// name is a machine.
   ///
   /// In en, this message translates to:
   /// **'Sign in there once more. The chats of {name} stay, and nothing changes if another machine answers.'**
@@ -10614,7 +10720,7 @@ abstract class Words {
   /// **'Connect'**
   String get machinesConnect;
 
-  /// No description provided for @machinesConnectingTo.
+  /// name is a machine.
   ///
   /// In en, this message translates to:
   /// **'Connecting to {name}…'**
@@ -10638,7 +10744,7 @@ abstract class Words {
   /// **'Continue in the browser'**
   String get machinesInBrowser;
 
-  /// No description provided for @machinesInBrowserWhy.
+  /// name is a machine.
   ///
   /// In en, this message translates to:
   /// **'{name} shows its sign-in there. This page then continues by itself.'**
@@ -10710,7 +10816,7 @@ abstract class Words {
   /// **'You can connect right away.'**
   String get machinesNothingNeeded;
 
-  /// No description provided for @machinesAcceptThere.
+  /// name is a machine.
   ///
   /// In en, this message translates to:
   /// **'Accept this phone on {name}'**
@@ -10770,7 +10876,7 @@ abstract class Words {
   /// **'Others in the same Wi-Fi network could read what you send. Fine at home or through a VPN, not in a café.'**
   String get machinesNotEncryptedWhy;
 
-  /// No description provided for @machinesJoined.
+  /// name is a machine.
   ///
   /// In en, this message translates to:
   /// **'{name} is connected'**
@@ -10998,7 +11104,7 @@ abstract class Words {
   /// **'less than {amount}'**
   String measureLessThan(String amount);
 
-  /// Shown in brackets in the place of a gap that could hide something in a text. Always more than one
+  /// Shown in brackets in the place of a gap that could hide something in a text. Always more than one. If your language has several forms for more than one, put the number last: “empty lines: …”
   ///
   /// In en, this message translates to:
   /// **'{count} empty lines'**
@@ -11520,7 +11626,7 @@ abstract class Words {
   /// **'End access'**
   String get phoneEnd;
 
-  /// No description provided for @phoneEndAsk.
+  /// name is an app or a device that may use the agents of this phone.
   ///
   /// In en, this message translates to:
   /// **'End access for {name}?'**
@@ -11544,7 +11650,7 @@ abstract class Words {
   /// **'It is disconnected right away. To come back it needs a new code. The chats stay on this phone.'**
   String get phoneEndDeviceWhy;
 
-  /// No description provided for @phoneEnded.
+  /// name is an app or a device that may use the agents of this phone.
   ///
   /// In en, this message translates to:
   /// **'{name} has no access any more'**
@@ -11579,6 +11685,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'{count, plural, =0{Offers nothing at the moment} one{Offers 1 ability} other{Offers {count} abilities}}'**
   String phoneHelperCan(int count);
+
+  /// State of a device that helps the agents of this phone, below its name
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get phoneHelperConnected;
 
   /// A device that helps the agents, but is not there at the moment
   ///
@@ -11664,7 +11776,7 @@ abstract class Words {
   /// **'Read health data'**
   String get phoneHelperHealth;
 
-  /// No description provided for @phoneHelperEndAsk.
+  /// name is a device that helps the agents of this phone.
   ///
   /// In en, this message translates to:
   /// **'Remove {name}?'**
@@ -11796,7 +11908,7 @@ abstract class Words {
   /// **'On the computer, choose “Save connection” to finish.'**
   String get phoneDesktopSave;
 
-  /// No description provided for @phoneGotIn.
+  /// name is an app or a device that may use the agents of this phone.
   ///
   /// In en, this message translates to:
   /// **'{name} is connected'**
@@ -12018,7 +12130,7 @@ abstract class Words {
   /// **'Get its key.'**
   String get phoneProgramMake;
 
-  /// No description provided for @phoneProgramDone.
+  /// name is a program of the user.
   ///
   /// In en, this message translates to:
   /// **'{name} needs this.'**
@@ -12150,7 +12262,7 @@ abstract class Words {
   /// **'Make a new key?'**
   String get phoneRenewAsk;
 
-  /// No description provided for @phoneRenewWhy.
+  /// name is an app or a device that may use the agents of this phone.
   ///
   /// In en, this message translates to:
   /// **'The old key stops working right away. {name} needs the new one to connect again.'**
@@ -12516,7 +12628,7 @@ abstract class Words {
   /// **'Model of the agent'**
   String get pickModelDefault;
 
-  /// How much a model can take in at once
+  /// How much text a model can take in. size is short, such as “128K” or “1M”, so the word after it has always the same form
   ///
   /// In en, this message translates to:
   /// **'Remembers {size} tokens'**
@@ -12654,31 +12766,31 @@ abstract class Words {
   /// **'Delete routine'**
   String get routinesDeleteButton;
 
-  /// No description provided for @routinesPausedNotice.
+  /// name is a routine. If your verb or adjective would have to agree with the name, write a colon, such as “Deleted: …”.
   ///
   /// In en, this message translates to:
   /// **'“{name}” is paused'**
   String routinesPausedNotice(String name);
 
-  /// No description provided for @routinesResumedNotice.
+  /// name is a routine.
   ///
   /// In en, this message translates to:
   /// **'“{name}” is on again'**
   String routinesResumedNotice(String name);
 
-  /// Said after the user started a routine by hand
+  /// Said after the user started a routine by hand. name is a routine.
   ///
   /// In en, this message translates to:
   /// **'“{name}” is running'**
   String routinesStarted(String name);
 
-  /// No description provided for @routinesDeleted.
+  /// name is a routine. If your verb or adjective would have to agree with the name, write a colon, such as “Deleted: …”.
   ///
   /// In en, this message translates to:
   /// **'“{name}” was deleted'**
   String routinesDeleted(String name);
 
-  /// What the switch of a routine is called, for screen readers
+  /// What the switch of a routine is called, for screen readers. name is a routine.
   ///
   /// In en, this message translates to:
   /// **'{name}, on schedule'**
@@ -13020,47 +13132,77 @@ abstract class Words {
   /// **'{days} at {times}'**
   String routinesOnDays(String days, String times);
 
-  /// day is a number from 1 to 31
+  /// day is the text routinesMonthDay
   ///
   /// In en, this message translates to:
   /// **'Monthly on day {day} at {times}'**
   String routinesMonthly(String day, String times);
 
-  /// days are numbers, such as “1 and 15”
+  /// One day of the month as a number, for routinesMonthly, routinesMonthlyDays and routinesOnMonthDays. Add what your language writes with each number: “1.”, “1日”, “1er” (as =1 of a plural)
+  ///
+  /// In en, this message translates to:
+  /// **'{day}'**
+  String routinesMonthDay(int day);
+
+  /// days are texts like routinesMonthDay, such as “1 and 15”
   ///
   /// In en, this message translates to:
   /// **'Monthly on days {days} at {times}'**
   String routinesMonthlyDays(String days, String times);
 
-  /// date is a day and a month
+  /// date is a day and a month as they stand alone, such as “February 29”. If your word for “on” needs another form, put commas: “Every year, …”
   ///
   /// In en, this message translates to:
   /// **'Every year on {date} at {times}'**
   String routinesYearly(String date, String times);
 
-  /// No description provided for @routinesEveryMinutes.
+  /// The schedule of a routine. count is 2 or more, for 1 there is routinesEveryMinute. If your form for one is also used for 21, write {count} in it
   ///
   /// In en, this message translates to:
   /// **'{count, plural, one{Every minute} other{Every {count} minutes}}'**
   String routinesEveryMinutes(int count);
 
-  /// No description provided for @routinesEveryHours.
+  /// The schedule of a routine. For more than one there is routinesEveryMinutes
+  ///
+  /// In en, this message translates to:
+  /// **'Every minute'**
+  String get routinesEveryMinute;
+
+  /// The schedule of a routine. count is 2 or more, for 1 there is routinesEveryHour. If your form for one is also used for 21, write {count} in it
   ///
   /// In en, this message translates to:
   /// **'{count, plural, one{Every hour} other{Every {count} hours}}'**
   String routinesEveryHours(int count);
 
-  /// No description provided for @routinesEveryDays.
+  /// The schedule of a routine. For more than one there is routinesEveryHours
+  ///
+  /// In en, this message translates to:
+  /// **'Every hour'**
+  String get routinesEveryHour;
+
+  /// The schedule of a routine. count is 2 or more, for 1 there is routinesEveryDay. If your form for one is also used for 21, write {count} in it
   ///
   /// In en, this message translates to:
   /// **'{count, plural, one{Every day} other{Every {count} days}}'**
   String routinesEveryDays(int count);
 
-  /// minute is past the hour, with two digits: “Every hour at :05”
+  /// The schedule of a routine. For more than one there is routinesEveryDays
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get routinesEveryDay;
+
+  /// The schedule of a routine. count is 2 or more, for 1 there is routinesEveryHourAt. minute is past the hour, with two digits: “Every 2 hours at :05”. If your form for one is also used for 21, write {count} in it
   ///
   /// In en, this message translates to:
   /// **'{count, plural, one{Every hour at :{minute}} other{Every {count} hours at :{minute}}}'**
   String routinesEveryHoursAt(int count, String minute);
+
+  /// minute is past the hour, with two digits: “Every hour at :05”, five minutes after each full hour
+  ///
+  /// In en, this message translates to:
+  /// **'Every hour at :{minute}'**
+  String routinesEveryHourAt(String minute);
 
   /// what is such as “Every 15 minutes”, from and to are times. If the prepositions depend on the hour, write “{what}, {from} – {to}”
   ///
@@ -13092,13 +13234,13 @@ abstract class Words {
   /// **'on {days}'**
   String routinesOnNamedDays(String days);
 
-  /// days are one or more numbers, such as “1 and 15”; count is how many
+  /// days are one or more texts like routinesMonthDay, such as “1 and 15”; count is how many
   ///
   /// In en, this message translates to:
   /// **'{count, plural, one{on day {days} of the month} other{on days {days} of the month}}'**
   String routinesOnMonthDays(int count, String days);
 
-  /// date is a day and a month, such as “February 29”
+  /// date is a day and a month as they stand alone, such as “February 29”. If your word for “on” needs another form, leave it out
   ///
   /// In en, this message translates to:
   /// **'on {date}'**
@@ -13224,10 +13366,10 @@ abstract class Words {
   /// **'Months without such a day are left out.'**
   String get routinesShortMonths;
 
-  /// Label of a field with a number, as in “every 3 days”. The number stands next to it, the unit (minutes, hours, days, weeks) in the row below, so it can’t agree with the unit
+  /// Label of a field with a number. The unit stands in the row below, in the form that fits the number: “Interval” 3, “Unit” Days
   ///
   /// In en, this message translates to:
-  /// **'Every'**
+  /// **'Interval'**
   String get routinesEvery;
 
   /// Minutes, hours or days; for screen readers
@@ -13236,23 +13378,23 @@ abstract class Words {
   /// **'Unit'**
   String get routinesUnit;
 
-  /// Choice in “Every 5 minutes”: the unit
+  /// Unit of an interval, in the form that fits the number, which stands in the row above. So the number is not in the text
   ///
   /// In en, this message translates to:
-  /// **'Minutes'**
-  String get routinesMinutes;
+  /// **'{count, plural, one{Minute} other{Minutes}}'**
+  String routinesMinutes(int count);
 
-  /// Choice in “Every 5 hours”: the unit
+  /// Unit of an interval, in the form that fits the number, which stands in the row above. So the number is not in the text
   ///
   /// In en, this message translates to:
-  /// **'Hours'**
-  String get routinesHours;
+  /// **'{count, plural, one{Hour} other{Hours}}'**
+  String routinesHours(int count);
 
-  /// Choice in “Every 5 days”: the unit
+  /// Unit of an interval, in the form that fits the number, which stands in the row above. So the number is not in the text
   ///
   /// In en, this message translates to:
-  /// **'Days'**
-  String get routinesDaysUnit;
+  /// **'{count, plural, one{Day} other{Days}}'**
+  String routinesDaysUnit(int count);
 
   /// Label of a field: the cron expression, five numbers or signs
   ///
@@ -13392,7 +13534,7 @@ abstract class Words {
   /// **'Keep editing'**
   String get routinesKeepEditing;
 
-  /// No description provided for @routinesCreated.
+  /// name is a routine.
   ///
   /// In en, this message translates to:
   /// **'“{name}” is scheduled'**
@@ -13440,17 +13582,23 @@ abstract class Words {
   /// **'It never runs by itself. You start it here with “Run now”.'**
   String get routinesByHandMore;
 
-  /// No description provided for @routinesEveryWeeks.
+  /// The schedule of a routine. count is 2 or more, for 1 there is routinesEveryWeek. If your form for one is also used for 21, write {count} in it
   ///
   /// In en, this message translates to:
   /// **'{count, plural, one{Every week} other{Every {count} weeks}}'**
   String routinesEveryWeeks(int count);
 
-  /// Choice in “Every 2 weeks”: the unit
+  /// The schedule of a routine. For more than one there is routinesEveryWeeks
   ///
   /// In en, this message translates to:
-  /// **'Weeks'**
-  String get routinesWeeks;
+  /// **'Every week'**
+  String get routinesEveryWeek;
+
+  /// Unit of an interval, in the form that fits the number, which stands in the row above. So the number is not in the text
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Week} other{Weeks}}'**
+  String routinesWeeks(int count);
 
   /// Another time of the same day
   ///
@@ -13896,13 +14044,13 @@ abstract class Words {
   /// **'Nothing'**
   String get routinesMayNone;
 
-  /// No description provided for @routinesCreatedByHand.
+  /// name is a routine.
   ///
   /// In en, this message translates to:
   /// **'“{name}” is ready. Start it whenever you want.'**
   String routinesCreatedByHand(String name);
 
-  /// For screen readers
+  /// For screen readers. name is a routine.
   ///
   /// In en, this message translates to:
   /// **'Start {name}'**
@@ -13914,13 +14062,13 @@ abstract class Words {
   /// **'Stop'**
   String get routinesStop;
 
-  /// No description provided for @routinesStopped.
+  /// name is a routine.
   ///
   /// In en, this message translates to:
   /// **'“{name}” was stopped'**
   String routinesStopped(String name);
 
-  /// The run ended before it could be stopped
+  /// The run ended before it could be stopped. name is a routine.
   ///
   /// In en, this message translates to:
   /// **'“{name}” was already done'**
@@ -14838,10 +14986,10 @@ abstract class Words {
   /// **'Machines'**
   String get settingsMachines;
 
-  /// Value of the row Machines. “=1” is a text of its own: there is no other machine than this phone. Languages in which “one” is also 21, 31 and so on add “one”
+  /// Value of the row Machines, this phone included. count is 2 or more: when there is only this phone, appThisPhone stands there
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{This phone} other{{count} machines}}'**
+  /// **'{count, plural, one{{count} machine} other{{count} machines}}'**
   String settingsMachinesCount(int count);
 
   /// No description provided for @settingsThisPhone.
@@ -14849,24 +14997,6 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'This phone'**
   String get settingsThisPhone;
-
-  /// State of the agents on this phone
-  ///
-  /// In en, this message translates to:
-  /// **'Ready'**
-  String get settingsPhoneReady;
-
-  /// State of the agents on this phone
-  ///
-  /// In en, this message translates to:
-  /// **'Starting'**
-  String get settingsPhoneStarting;
-
-  /// State of the agents on this phone
-  ///
-  /// In en, this message translates to:
-  /// **'Not working'**
-  String get settingsPhoneBroken;
 
   /// No description provided for @settingsLending.
   ///
@@ -14940,7 +15070,7 @@ abstract class Words {
   /// **'About'**
   String get settingsAbout;
 
-  /// Follows what the phone does: voice, light or dark
+  /// Choice: the app does what the phone does, for the voice, light or dark, and the language. An adjective or adverb. Not the same word as Routines
   ///
   /// In en, this message translates to:
   /// **'Automatic'**
@@ -15137,6 +15267,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'A sign-in ended or a routine failed'**
   String get settingsNotifyProblemsText;
+
+  /// Kind of notification, only in the settings of Android: the permanent notice that the agents can be reached, and the progress of their work
+  ///
+  /// In en, this message translates to:
+  /// **'What agents do now'**
+  String get settingsNotifyStatus;
+
+  /// No description provided for @settingsNotifyStatusText.
+  ///
+  /// In en, this message translates to:
+  /// **'The progress of their work, and that they can be reached'**
+  String get settingsNotifyStatusText;
 
   /// Header above the switch “Show what agents say”
   ///
@@ -15618,7 +15760,7 @@ abstract class Words {
   /// **'Restore'**
   String get settingsStorageRestore;
 
-  /// No description provided for @settingsStorageRestored.
+  /// name is an agent, a skill or a file. If your verb or adjective would have to agree with the name, write a colon, such as “Deleted: …”.
   ///
   /// In en, this message translates to:
   /// **'{name} is restored'**
@@ -15684,7 +15826,7 @@ abstract class Words {
   /// **'Nothing uses it any more. If nothing is missing here, you can delete it.'**
   String get settingsStorageOldNote;
 
-  /// Below settingsStorageOld in the first weeks. day is in the middle of a sentence, such as “Friday” or “12 Mar”
+  /// Below settingsStorageOld in the first weeks. day is as it stands alone, such as “Friday” or “12 Mar”, with a small first letter where your language writes days small. If “until” needs another form, write “… In case something is missing here, keep it. Last day: …”
   ///
   /// In en, this message translates to:
   /// **'Nothing uses it any more. Keep it until {day}, in case something is missing here.'**
@@ -17016,6 +17158,132 @@ abstract class Words {
   /// **'A service you connected'**
   String get toolsetServiceMore;
 
+  /// Something agents can do, in lists such as rules: “Read files”, below it “Never allowed”. It does not happen now, so write the infinitive or a noun, never a form for what is being done. All keys with Do are of this kind
+  ///
+  /// In en, this message translates to:
+  /// **'Read files'**
+  String get toolsetDoReadFiles;
+
+  /// No description provided for @toolsetDoWriteFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Write files'**
+  String get toolsetDoWriteFiles;
+
+  /// No description provided for @toolsetDoChangeFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Change files'**
+  String get toolsetDoChangeFiles;
+
+  /// No description provided for @toolsetDoFindFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Search files'**
+  String get toolsetDoFindFiles;
+
+  /// No description provided for @toolsetDoWatchCommands.
+  ///
+  /// In en, this message translates to:
+  /// **'Check running commands'**
+  String get toolsetDoWatchCommands;
+
+  /// No description provided for @toolsetDoRunCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Run code'**
+  String get toolsetDoRunCode;
+
+  /// No description provided for @toolsetDoSearchWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the web'**
+  String get toolsetDoSearchWeb;
+
+  /// No description provided for @toolsetDoReadPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Read web pages'**
+  String get toolsetDoReadPages;
+
+  /// No description provided for @toolsetDoLookAtPictures.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at pictures'**
+  String get toolsetDoLookAtPictures;
+
+  /// No description provided for @toolsetDoMakePictures.
+  ///
+  /// In en, this message translates to:
+  /// **'Make pictures'**
+  String get toolsetDoMakePictures;
+
+  /// No description provided for @toolsetDoMakeVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'Make videos'**
+  String get toolsetDoMakeVideos;
+
+  /// No description provided for @toolsetDoMakeSounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Make audio files'**
+  String get toolsetDoMakeSounds;
+
+  /// No description provided for @toolsetDoSearchChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Search earlier chats'**
+  String get toolsetDoSearchChats;
+
+  /// No description provided for @toolsetDoReadSkills.
+  ///
+  /// In en, this message translates to:
+  /// **'Read skills'**
+  String get toolsetDoReadSkills;
+
+  /// No description provided for @toolsetDoChangeSkills.
+  ///
+  /// In en, this message translates to:
+  /// **'Change skills'**
+  String get toolsetDoChangeSkills;
+
+  /// No description provided for @toolsetDoAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask you questions'**
+  String get toolsetDoAsk;
+
+  /// No description provided for @toolsetDoGetHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Work with helpers'**
+  String get toolsetDoGetHelp;
+
+  /// No description provided for @toolsetDoGetAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the flashlight and vibration'**
+  String get toolsetDoGetAttention;
+
+  /// No description provided for @toolsetDoShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share things'**
+  String get toolsetDoShare;
+
+  /// No description provided for @toolsetDoGetFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask you for files'**
+  String get toolsetDoGetFiles;
+
+  /// No description provided for @toolsetDoFindTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for tools'**
+  String get toolsetDoFindTools;
+
   /// What went wrong, in one or two short sentences. The machine is a computer, a server or another phone on which agents live. All keys of this file are of this kind
   ///
   /// In en, this message translates to:
@@ -17724,7 +17992,7 @@ abstract class Words {
   /// **'It is a program that would have to run on this phone. Services with a web address work.'**
   String get welcomeNoteServiceAbout;
 
-  /// {name} is a service or an AI provider
+  /// {name} is a service or an AI provider. If your verb or adjective would have to agree with the name, write a colon, such as “Deleted: …”.
   ///
   /// In en, this message translates to:
   /// **'{name} is off'**
@@ -17796,13 +18064,13 @@ abstract class Words {
   /// **'{service} is not available any more.'**
   String welcomeNoteSearchAbout(String service);
 
-  /// Less than a minute ago, in a list. Written as in the middle of a sentence, for “Last used: yesterday”. The app makes the first letter large where it stands alone
+  /// Less than a minute ago: the time stamp of something that has just happened, so “just now” is as good. Keep it short, it stands at the end of a row. Written as in the middle of a sentence; the app makes the first letter large where it stands alone
   ///
   /// In en, this message translates to:
   /// **'now'**
   String get whenNow;
 
-  /// Written as in the middle of a sentence, for “Last used: yesterday”. The app makes the first letter large where it stands alone
+  /// Written as in the middle of a sentence, for “Last used: yesterday”. The app makes the first letter large where it stands alone. If yesterday and tomorrow are the same word in your language, write the longer form in one of them.
   ///
   /// In en, this message translates to:
   /// **'yesterday'**
@@ -17880,7 +18148,7 @@ abstract class Words {
   /// **'{hours} h {minutes} min'**
   String whenHoursMinutes(int hours, int minutes);
 
-  /// No description provided for @whenDays.
+  /// A length of time, such as how long something took or lasts. Not a date
   ///
   /// In en, this message translates to:
   /// **'{count, plural, one{1 day} other{{count} days}}'**
@@ -17897,17 +18165,25 @@ class _WordsDelegate extends LocalizationsDelegate<Words> {
 
   @override
   bool isSupported(Locale locale) => <String>[
+    'ar',
+    'cs',
     'de',
     'en',
     'es',
     'fr',
+    'hi',
+    'id',
     'it',
     'ja',
     'ko',
+    'nl',
     'pl',
     'pt',
     'ru',
+    'th',
+    'tr',
     'uk',
+    'vi',
     'zh',
   ].contains(locale.languageCode);
 
@@ -17918,6 +18194,10 @@ class _WordsDelegate extends LocalizationsDelegate<Words> {
 Words lookupWords(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'ar':
+      return WordsAr();
+    case 'cs':
+      return WordsCs();
     case 'de':
       return WordsDe();
     case 'en':
@@ -17926,20 +18206,32 @@ Words lookupWords(Locale locale) {
       return WordsEs();
     case 'fr':
       return WordsFr();
+    case 'hi':
+      return WordsHi();
+    case 'id':
+      return WordsId();
     case 'it':
       return WordsIt();
     case 'ja':
       return WordsJa();
     case 'ko':
       return WordsKo();
+    case 'nl':
+      return WordsNl();
     case 'pl':
       return WordsPl();
     case 'pt':
       return WordsPt();
     case 'ru':
       return WordsRu();
+    case 'th':
+      return WordsTh();
+    case 'tr':
+      return WordsTr();
     case 'uk':
       return WordsUk();
+    case 'vi':
+      return WordsVi();
     case 'zh':
       return WordsZh();
   }

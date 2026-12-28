@@ -20,6 +20,7 @@ class MachineGonePage extends StatelessWidget {
     final words = context.words;
     return FcPage(
       title: title,
+      grouped: true,
       leading: FcBarItem(
         id: 'close',
         label: words.appClose,

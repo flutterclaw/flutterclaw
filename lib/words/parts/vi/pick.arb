@@ -1,0 +1,21 @@
+{
+  "pickModel": "Mô hình",
+  "pickModelHint": "Tìm mô hình",
+  "pickModelNone": "Không có mô hình nào khớp với “{query}”.",
+  "pickModelEmpty": "Chưa có mô hình nào.",
+  "pickModelAccounts": "Kết nối tài khoản",
+  "pickModelDefault": "Mô hình của trợ lý",
+  "pickModelContext": "Nhớ được {size} token",
+  "pickModelNoImages": "Không xem được hình ảnh",
+  "pickEffort": "Suy luận",
+  "pickEffortNone": "Tắt",
+  "pickEffortMinimal": "Tối thiểu",
+  "pickEffortLow": "Thấp",
+  "pickEffortMedium": "Trung bình",
+  "pickEffortHigh": "Cao",
+  "pickEffortXhigh": "Rất cao",
+  "pickEffortMax": "Tối đa",
+  "pickAgent": "Ai sẽ trả lời?",
+  "pickAgentNone": "Chưa có trợ lý nào.",
+  "pickAgentUnreachable": "Chưa kết nối"
+}
