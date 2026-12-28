@@ -136,8 +136,8 @@ same release. ✓ ran and passed, – was not run, "no" is not possible.
 What does not work, or not in the same way:
 
 - **Pages of the Control UI for what is set on the phone.** Approvals are refused with "What agents may do is set in FlutterClaw on
-  the phone." Skills are found and added on the phone. The page for logs says that this gateway publishes none, and the one for
-  host activity that there is none.
+  the phone." Skills are found and added on the phone. **Set up** of a messenger says that this is done on the phone. The page
+  for logs says that this gateway publishes none, and the one for host activity that there is none.
 - **Usage** stays empty in the Control UI. It wants the numbers by chat, and the phone counts by day.
 - **A picture you sent** shows "Unavailable" in the Control UI, which asks the server the page came from and not the phone. The
   agent did see the picture.

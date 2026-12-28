@@ -85,6 +85,11 @@ const Map<String, ({String scope, String why})> _missing = {
     scope: Scope.admin,
     why: 'What agents may do is set in FlutterClaw on the phone.',
   ),
+  // Behind "Set up" of a messenger, which the Control UI always shows.
+  'wizard.start': (
+    scope: Scope.admin,
+    why: 'Messengers and models are set up in FlutterClaw on the phone.',
+  ),
   'exec.approval.grants.list': (
     scope: Scope.approvals,
     why: 'What is always allowed is listed in FlutterClaw on the phone.',

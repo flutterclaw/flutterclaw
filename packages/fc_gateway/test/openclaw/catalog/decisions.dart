@@ -57,6 +57,7 @@ exec.approvals.get exec.approval.grants.list approval.history themes.list
 tts.enable tts.disable tts.setProvider tts.speak tts.convert
 talk.speak talk.mode
 channels.start channels.stop channels.logout web.login.start web.login.wait
+wizard.start
 users.self
 ''';
 
