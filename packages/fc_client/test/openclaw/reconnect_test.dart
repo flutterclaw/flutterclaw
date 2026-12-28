@@ -9,6 +9,7 @@ import 'package:fc_client/src/ports/outbox.dart';
 import 'package:fc_core/fc_core.dart';
 import 'package:test/test.dart';
 
+import 'support/fake_gateway.dart' show Refusal;
 import 'support/fake_time.dart';
 import 'support/rig.dart';
 
@@ -59,6 +60,17 @@ void main() {
     await reconnect();
     await rig.until(() => !rig.machine.isBusy, 'the run is over');
     expect(rig.busyChanges, greaterThan(told));
+  });
+
+  test('a gateway that does not come back is not waited for', () async {
+    await writing();
+    expect(rig.machine.isBusy, isTrue);
+    rig.gateway.onConnect = (_) => throw const Refusal('UNAVAILABLE', 'Later');
+    await rig.operator.close(1012);
+    await rig.time.advance(const Duration(minutes: 1));
+    expect(rig.machine.isBusy, isTrue);
+    await rig.time.advance(const Duration(minutes: 5));
+    expect(rig.machine.isBusy, isFalse);
   });
 
   test('a run that goes on still counts after a reconnect', () async {

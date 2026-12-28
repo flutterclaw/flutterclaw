@@ -89,6 +89,12 @@ final class OpenClawMachine implements ManagedMachine {
   final Set<String> _running = {};
   bool _isOnline = true;
 
+  /// How long work of the gateway is worth being awake for without a connection.
+  static const Duration _patience = Duration(minutes: 5);
+
+  /// On the monotonic clock. Null while there is a connection.
+  Duration? _lostAt;
+
   @override
   String get id => _core.id;
 
@@ -219,9 +225,15 @@ final class OpenClawMachine implements ManagedMachine {
   @override
   bool get isBusy =>
       _sender.isBusy ||
-      _running.isNotEmpty ||
-      _sides.isWaiting ||
+      ((_running.isNotEmpty || _sides.isWaiting) && _isWorthWaiting) ||
       _lending.isBusy;
+
+  /// What the gateway works on is worth a connection, but not one that does not
+  /// come back.
+  bool get _isWorthWaiting {
+    final lostAt = _lostAt;
+    return lostAt == null || _core.setup.clock.elapsed() - lostAt < _patience;
+  }
 
   @override
   set isForeground(bool value) {
@@ -248,7 +260,12 @@ final class OpenClawMachine implements ManagedMachine {
     unawaited(_runs?.cancel());
     unawaited(_reconnects?.cancel());
     _reconnects = gateway?.connection.statusChanges.listen((status) {
-      if (status is ConnectionReady) unawaited(_checkRuns());
+      if (status is ConnectionReady) {
+        _lostAt = null;
+        unawaited(_checkRuns());
+      } else {
+        _lostAt ??= _core.setup.clock.elapsed();
+      }
     });
     _runs = gateway?.connection.events.listen((received) {
       final event = received.event;
