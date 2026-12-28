@@ -107,6 +107,24 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('words that nobody reads any more do not keep the clock', (
+    tester,
+  ) async {
+    final stream = FcReplyStream(text: 'It ');
+    addTearDown(stream.dispose);
+    void read() => stream.text;
+    stream.addListener(read);
+    stream.add('goes on ');
+    expect(StepClock.instance.isRunning, isTrue);
+    // The page goes away between two pieces and the answer does not end.
+    stream
+      ..add('and on ')
+      ..removeListener(read);
+    await tester.binding.delayed(const Duration(seconds: 1));
+    expect(StepClock.instance.isRunning, isFalse);
+    expect(stream.text, 'It goes on and on ');
+  });
+
   testWidgets('nothing moves with less motion', (tester) async {
     await tester.pumpFc(
       const Center(

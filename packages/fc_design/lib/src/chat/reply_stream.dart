@@ -42,7 +42,9 @@ final class FcReplyStream extends ChangeNotifier {
   }
 
   void _step() {
-    if (_buffer.isEmpty) return _rest();
+    // Without anybody who reads them the words would wait here for ever, and the
+    // clock with them. Whoever comes later reads all of it.
+    if (_buffer.isEmpty || !hasListeners) return _rest();
     notifyListeners();
   }
 
