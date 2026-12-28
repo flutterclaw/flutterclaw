@@ -200,24 +200,26 @@ final class TurnTracker {
   /// A turn runs whose start was not seen: its events go on where the rows end.
   /// [turnId] is the one that its rows have. Other machines do not say it; there
   /// [startedAt], by the same clock as the times of the rows, and the [message]
-  /// that it answers have to do.
+  /// that it answers have to do, unless somebody knows that it [hasRows].
   void join({
     int? generation,
     String? turnId,
     DateTime? startedAt,
     String? message,
     String? admissionId,
+    bool hasRows = false,
   }) {
     if (_live != null || isOver(generation)) return;
     final last = _stretches.last;
     _run(
       last != null &&
-              _isOf(
-                last,
-                turnId: turnId,
-                startedAt: startedAt,
-                message: message,
-              )
+              (hasRows ||
+                  _isOf(
+                    last,
+                    turnId: turnId,
+                    startedAt: startedAt,
+                    message: message,
+                  ))
           ? last
           : message != null && !_stretches.hasTurn(message)
           ? _starts.unseen(message, turnId: turnId)

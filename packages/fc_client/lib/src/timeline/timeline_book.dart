@@ -203,17 +203,31 @@ final class TimelineBook {
     return last == null || stretches.startOfTurn(last).isTurnStart;
   }
 
+  /// Whether the last turn that is here has the row [prompt], with which it
+  /// began. Such a row alone shows nothing.
+  bool endsWithTurnOf(int prompt) {
+    final last = stretches.last;
+    if (last == null || last.isSummary) return false;
+    return stretches.startOfTurn(last).rows.any((row) => row.rowId == prompt);
+  }
+
   /// A turn runs whose start was not seen: its events go on where the rows end.
   /// The rows of the turn have the [turnId], if the machine says that, and
-  /// [startedAt] is by its clock, like the times of the rows.
-  void joinRunning({int? generation, String? turnId, DateTime? startedAt}) =>
-      _tracker.join(
-        generation: generation,
-        turnId: turnId,
-        startedAt: startedAt,
-        message: _answeredBy(generation),
-        admissionId: _workingOn(generation)?.id,
-      );
+  /// [startedAt] is by its clock, like the times of the rows. It [hasRows] when
+  /// it is known that they end with it.
+  void joinRunning({
+    int? generation,
+    String? turnId,
+    DateTime? startedAt,
+    bool hasRows = false,
+  }) => _tracker.join(
+    generation: generation,
+    turnId: turnId,
+    startedAt: startedAt,
+    hasRows: hasRows,
+    message: _answeredBy(generation),
+    admissionId: _workingOn(generation)?.id,
+  );
 
   /// What the machine works on, as far as `pending` says that. It can be older
   /// than the last events, so its turn can be over.

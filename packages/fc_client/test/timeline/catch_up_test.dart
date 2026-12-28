@@ -318,6 +318,120 @@ void main() {
     ]);
   });
 
+  group('a turn that nobody typed is there once when its rows came before', () {
+    late Server server;
+    late int seen;
+
+    // The machine says that the first turn runs. The rest happens until the
+    // rows are read.
+    setUp(() {
+      server = Server()
+        ..userRow('Do it', id: 'one')
+        ..start(id: 'one', text: 'Do it')
+        ..load()
+        ..isConnected = false;
+      seen = server.events.length;
+      server
+        ..agentRow('Done.')
+        ..end('Done.', userRow: 101, row: 102)
+        ..generation = 2
+        ..start()
+        ..step(1);
+    });
+
+    void reconnect() {
+      final news = server.events.length - seen;
+      server
+        ..generation = 1
+        ..reconnect(seen: seen, news: news)
+        ..generation = 2;
+    }
+
+    test('its first words', () {
+      server
+        ..hiddenRow('It is time')
+        ..say('It works')
+        ..agentRow('It works well.');
+      reconnect();
+      server.say(' well.');
+      const items = ['user: Do it', 'reply: Done.', 'reply: It works well.'];
+      expect(_seen(server), items);
+      final before = idsOf(server.book.items);
+      server
+        ..end('It works well.', userRow: 103, row: 104)
+        ..load();
+      expect(_seen(server), items);
+      expect(idsOf(server.book.items), before);
+    });
+
+    test('its tools', () {
+      server
+        ..hiddenRow('It is time')
+        ..tool('a')
+        ..agentRow('', calls: ['a'])
+        ..resultRow('a')
+        ..step(2)
+        ..event('reasoning.delta', {'text': 'It works'})
+        ..say('Good.')
+        ..call('b', name: 'memory')
+        ..agentRow('Good.', calls: ['b'], name: 'memory')
+        ..done('b', name: 'memory')
+        ..resultRow('b', name: 'memory');
+      reconnect();
+      server.end('Good.', userRow: 103, row: 108);
+      expect(_seen(server), [
+        'user: Do it',
+        'reply: Done.',
+        'work: a done, (It works), b done',
+        'reply: Good.',
+      ]);
+    });
+
+    test('with what the agent was told', () {
+      server
+        ..userRow('Look again')
+        ..say('It works')
+        ..agentRow('It works well.');
+      reconnect();
+      expect(_seen(server), [
+        'user: Do it',
+        'reply: Done.',
+        'user: Look again',
+        'reply: It works',
+      ]);
+    });
+
+    test('and nothing of it is taken for the one before', () {
+      server.hiddenRow('It is time');
+      reconnect();
+      server.say('It works.');
+      expect(_seen(server), [
+        'user: Do it',
+        'reply: Done.',
+        'reply: It works.',
+      ]);
+    });
+
+    test('but not as a part of another one before it', () {
+      server
+        ..hiddenRow('It is time')
+        ..say('It works.')
+        ..agentRow('It works.')
+        ..end('It works.', userRow: 103, row: 104)
+        ..generation = 3
+        ..start()
+        ..step(1)
+        ..say('Again.');
+      reconnect();
+      expect(_seen(server), [
+        'user: Do it',
+        'reply: Done.',
+        'reply: It works.',
+        'reply: Again.',
+      ]);
+    });
+  });
+
   test('a note behind the answer is found although nobody told of it', () {
     final server = Server(isPhone: true)
       ..turnId = 'turn-1'

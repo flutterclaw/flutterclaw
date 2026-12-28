@@ -86,6 +86,15 @@ final class CatchUp {
       }
       final rest = turn.sublist(1);
       final isHidden = !_isNamed(first);
+      final prompt = isHidden && !book.isRunning ? _promptOf(first) : null;
+      if (prompt != null && book.endsWithTurnOf(prompt)) {
+        book.joinRunning(
+          generation: first.executionGeneration,
+          turnId: (first.event as MessageStartEvent).turnId,
+          hasRows: true,
+        );
+        restarted = first;
+      }
       // What was there before a turn that nobody typed is not told again.
       final isRetold =
           _hasFirstStep(rest) &&
@@ -105,6 +114,21 @@ final class CatchUp {
       if (rest.any(_isOfModel) && !news.any(_isOfModel)) book.wasAsked();
       news.forEach(apply);
     }
+  }
+
+  /// The row with which the turn begins that [start] tells of and that nobody
+  /// typed, if it is stored. The rows do not say so. But turns are stored in the
+  /// order in which they are told, so what is behind the last one that is there
+  /// to the end is of the next one.
+  int? _promptOf(HermesFrame start) {
+    final over = _frames.lastIndexWhere(_isStoredEnd);
+    if (over < 0) return null;
+    final next = _frames.skip(over).firstWhereOrNull(_startsTurn);
+    if (!identical(next, start)) return null;
+    final end = _frames[over].event as MessageCompleteEvent;
+    final prompt = _rows.lastWhereOrNull((row) => row.part.canStartTurn)?.rowId;
+    final last = end.assistantRowId ?? end.userRowId;
+    return prompt != null && prompt > last! ? prompt : null;
   }
 
   /// Whether the rows have no more and no less than the turn that nobody typed
