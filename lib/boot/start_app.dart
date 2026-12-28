@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:logging/logging.dart';
 
@@ -11,7 +12,8 @@ import 'running_app.dart';
 Future<void> startApp() async {
   WidgetsFlutterBinding.ensureInitialized();
   Logger.root.level = Level.INFO;
-  final log = LogBook()..listen();
+  // `flutter run` shows what the system logs, and the tests on devices keep it.
+  final log = LogBook(echo: kDebugMode ? debugPrint : null)..listen();
   catchErrors();
   await RunningApp(
     await Surroundings.ofSystem(),

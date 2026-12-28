@@ -22,13 +22,15 @@ void main() {
   });
 
   test('writes down what the packages log, without keys', () async {
-    final log = LogBook()..listen();
+    final echo = <String>[];
+    final log = LogBook(echo: echo.add)..listen();
     addTearDown(log.dispose);
     Logger('gateway')
         .warning('Refused', 'Authorization: Bearer sk-ant-0123456789abcdef');
     expect(log.lines.single.source, 'gateway');
     expect(log.text, contains('Refused'));
     expect(log.text, isNot(contains('0123456789')));
+    expect(echo.map((line) => '$line\n').join(), log.text);
   });
 
   test('repeats nothing of what somebody has said', () async {

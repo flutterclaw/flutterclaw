@@ -8,9 +8,12 @@ import 'package:logging/logging.dart';
 /// only, without secrets, and without anything the user or an agent has said:
 /// nobody may log that.
 final class LogBook extends ChangeNotifier {
-  LogBook({this.capacity = 2000});
+  LogBook({this.capacity = 2000, this.echo});
 
   final int capacity;
+
+  /// Hears every line as well.
+  final void Function(String line)? echo;
   final List<LogLine> _lines = [];
   StreamSubscription<LogRecord>? _records;
 
@@ -40,6 +43,7 @@ final class LogBook extends ChangeNotifier {
       _lines.removeRange(0, _lines.length - capacity);
     }
     _lines.add(line);
+    echo?.call('$line');
     if (hasListeners) notifyListeners();
   }
 
