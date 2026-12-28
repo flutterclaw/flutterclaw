@@ -217,7 +217,8 @@ What does not work, or not in the same way:
   chats yet"), a branch of a chat with tools loads until it is opened again, and a message edited in a branch is there twice.
 - **The preview of a chat** is its latest text. Hermes takes the first message.
 - **Not on a phone**, and refused as Hermes refuses it: plugins, projects, worktrees and Git, the browser profile of a
-  computer, live voice, managed apps, groups of agents, Kanban, payments. Desktop shows these pages empty or hides them. The gauge
+  computer, live voice, managed apps, groups of agents, Kanban, payments. Desktop shows these pages empty or hides them. On the page
+  "Voice" the choice of who writes down what you say is empty: it is made in FlutterClaw. The gauge
   of the context stays dark, because we have no breakdown.
 - **The web app** is served by the Hermes of a computer and reaches the phone through it. It shares its screens with
   Desktop, so only the basics were run.

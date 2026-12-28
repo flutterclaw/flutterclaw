@@ -457,7 +457,6 @@ Every section above this line can be ignored from now on, except the doubtful po
 
 ## 28 Dec 01:08, rev_chat finished. Open:
 - lib/features/inbox/outside_parts.dart does not use AnswerGuard (double tap allows the next one) -> finish_settings or review-interaction
-- fc_hermes SocketDialer._mintTicket: unhandled SocketException "Connection attempt cancelled" while the client closes (once, whole_app_test) -> finish_wire
 - design.md: "location" in the plus menu, take the word out -> finish_settings
 - Chat polish (new brief): voice messages as file rows without waveform/playing in place; copy button of long code scrolls away; target 34 at the outer side of the row under a message; title shows a chevron though it opens a page; WorkPause.detail not shown, short notices no markdown; composer.dart 430 lines
 
