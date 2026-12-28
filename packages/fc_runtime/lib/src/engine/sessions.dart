@@ -59,14 +59,13 @@ final class LocalSessions implements SessionService {
   }
 
   /// Refuses a second live session under a routing key, unless [session] is a
-  /// repeated request for the one that has it.
+  /// repeated request, whose session may have been reset since.
   void _checkKey(NewSession session, Principal by) {
     final key = session.key;
     if (key == null) return;
     final holder = findByKey(key);
     if (holder == null) return;
-    final isRepeated = _kernel.store.sessions.wasCreatedBy(
-      holder.id,
+    final isRepeated = _kernel.store.sessions.wasCreated(
       principalId: by.id,
       requestId: session.requestId,
     );

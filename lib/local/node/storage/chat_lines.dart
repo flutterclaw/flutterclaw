@@ -20,9 +20,11 @@ final class SavedChat {
     required this.isPinned,
     required this.isArchived,
     required this.isHidden,
+    this.place,
+    this.after,
   });
 
-  SavedChat.of(SessionRecord session)
+  SavedChat.of(SessionRecord session, {String? after})
     : this(
         id: session.id,
         source: session.source,
@@ -33,6 +35,8 @@ final class SavedChat {
         isPinned: session.isPinned,
         isArchived: session.isArchived,
         isHidden: session.isHidden,
+        place: ChatPlace.of(session),
+        after: after,
       );
 
   SavedChat.fromJson(JsonMap json)
@@ -46,6 +50,8 @@ final class SavedChat {
         isPinned: json.flag('pinned'),
         isArchived: json.flag('archived'),
         isHidden: json.flag('hidden'),
+        place: ChatPlace.fromJson(json.object('place') ?? const {}),
+        after: json.text('after'),
       );
 
   /// The one it had.
@@ -59,6 +65,12 @@ final class SavedChat {
   final bool isArchived;
   final bool isHidden;
 
+  /// Where it goes on in a messenger.
+  final ChatPlace? place;
+
+  /// The chat whose place it took when somebody began a new one there.
+  final String? after;
+
   JsonMap toJson() => withoutNulls({
     'id': id,
     'source': source,
@@ -69,6 +81,52 @@ final class SavedChat {
     'pinned': isPinned ? true : null,
     'archived': isArchived ? true : null,
     'hidden': isHidden ? true : null,
+    'place': place?.toJson(),
+    'after': after,
+  });
+}
+
+/// The chat of a messenger that belongs to a conversation.
+@immutable
+final class ChatPlace {
+  const ChatPlace({
+    required this.key,
+    required this.chatId,
+    required this.chatType,
+    required this.threadId,
+  });
+
+  static ChatPlace? of(SessionRecord session) => switch (session.key) {
+    null => null,
+    final key => ChatPlace(
+      key: key,
+      chatId: session.chatId,
+      chatType: session.chatType,
+      threadId: session.threadId,
+    ),
+  };
+
+  static ChatPlace? fromJson(JsonMap json) => switch (json.text('key')) {
+    null => null,
+    final key => ChatPlace(
+      key: key,
+      chatId: json.str('chat'),
+      chatType: json.str('type'),
+      threadId: json.str('thread'),
+    ),
+  };
+
+  /// `SessionRecord.key`, which names the agent.
+  final String key;
+  final String? chatId;
+  final String? chatType;
+  final String? threadId;
+
+  JsonMap toJson() => withoutNulls({
+    'key': key,
+    'chat': chatId,
+    'type': chatType,
+    'thread': threadId,
   });
 }
 

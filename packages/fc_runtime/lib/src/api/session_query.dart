@@ -14,6 +14,7 @@ final class SessionQuery {
     this.archived = false,
     this.includeHidden = false,
     this.includeChildren = false,
+    this.includeReplaced = false,
     this.minMessages = 0,
     this.order = SessionOrder.recentActivity,
     this.limit = 50,
@@ -33,6 +34,10 @@ final class SessionQuery {
   final bool? archived;
   final bool includeHidden;
   final bool includeChildren;
+
+  /// Whether conversations are listed that a reset has ended. The one that took
+  /// their place is, and `SessionService.resolve` leads there.
+  final bool includeReplaced;
   final int minMessages;
   final SessionOrder order;
   final int limit;

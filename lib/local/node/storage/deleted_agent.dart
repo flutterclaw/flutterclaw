@@ -8,14 +8,16 @@ import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 
 import '../../this_phone.dart' show Trouble, TroubleKind;
+import 'agent_ties.dart';
 import 'chat_lines.dart';
+import 'returning_chat.dart';
 import 'trash.dart';
 
 final Logger _log = Logger('app.trash');
 
-/// What the runtime does not keep when it deletes an agent: its chats and its
-/// routines. It is written into the folder of the agent, which goes to the
-/// trash and is deleted for good with it.
+/// What the runtime does not keep when it deletes an agent: its chats, its
+/// routines and where it answers. It is written into the folder of the agent,
+/// which goes to the trash and is deleted for good with it.
 String _keptIn(String agentHome) => p.join(agentHome, '.deleted.jsonl');
 
 /// Set while an agent is being taken back, with the name of its entry in the
@@ -79,14 +81,17 @@ Future<void> _keep(ClawRuntime runtime, String agentId, String path) async {
   void write(String kind, JsonMap value) =>
       out.writeln(jsonEncode({kind: value}));
   try {
+    write('ties', tiesOf(runtime, agentId));
     for (final job in runtime.cron.jobs(agentId: agentId)) {
       if (job.state != CronJobState.completed) {
         write('routine', routineToJson(job));
       }
     }
     final blobs = <String>{};
-    for (final session in _chatsOf(runtime, agentId)) {
-      write('chat', SavedChat.of(session).toJson());
+    final chats = _chatsOf(runtime, agentId);
+    final before = _predecessorsIn(runtime, chats);
+    for (final session in chats) {
+      write('chat', SavedChat.of(session, after: before[session.id]).toJson());
       await for (final message in _messagesOf(runtime, session.id)) {
         write('message', messageToJson(message));
         for (final part in message.media) {
@@ -112,6 +117,7 @@ List<SessionRecord> _chatsOf(ClawRuntime runtime, String agentId) {
         agentId: agentId,
         archived: null,
         includeHidden: true,
+        includeReplaced: true,
         excludeSources: const {SessionSource.subagent},
         limit: 200,
         cursor: cursor,
@@ -121,6 +127,23 @@ List<SessionRecord> _chatsOf(ClawRuntime runtime, String agentId) {
     cursor = page.nextCursor;
   } while (cursor != null);
   return chats.reversed.toList();
+}
+
+/// The chat that each of [chats] has replaced, if it has. A chat that a new one
+/// has replaced is not listed, but found, by the user and by the agent.
+Map<String, String> _predecessorsIn(
+  ClawRuntime runtime,
+  List<SessionRecord> chats,
+) {
+  final latest = <String, SessionRecord>{};
+  final before = <String, String>{};
+  final byAge = [...chats]..sort((a, b) => a.startedAt.compareTo(b.startedAt));
+  for (final chat in byAge) {
+    final live = runtime.sessions.resolve(chat.id);
+    if (latest[live] case final earlier?) before[chat.id] = earlier.id;
+    latest[live] = chat;
+  }
+  return before;
 }
 
 /// As the user sees the chat. A summary for the model stands next to what it
@@ -267,11 +290,22 @@ Future<void> _bringBack(
   File kept,
 ) async {
   final media = p.join(runtime.identity.home, 'media');
+  final returned = <String, String>{};
+  var ties = const <String, Object?>{};
   SavedChat? chat;
   var messages = <MessageRecord>[];
   Future<void> store() async {
     final done = chat;
-    if (done != null) await _addChat(runtime, agentId, entry, done, messages);
+    if (done != null && messages.isNotEmpty) {
+      returned[done.id] = await bringBackChat(
+        runtime,
+        agentId,
+        'restore-$entry-${done.id}',
+        done,
+        messages,
+        replaces: returned[done.after],
+      );
+    }
     messages = [];
   }
 
@@ -283,6 +317,8 @@ Future<void> _bringBack(
     final json = tryDecodeJsonObject(line) ?? const {};
     if (json.object('routine') case final routine?) {
       await _addRoutine(runtime, agentId, routine);
+    } else if (json.object('ties') case final kept?) {
+      ties = kept;
     } else if (json.object('chat') case final next?) {
       await store();
       chat = SavedChat.fromJson(next);
@@ -296,47 +332,8 @@ Future<void> _bringBack(
     }
   }
   await store();
-}
-
-Future<void> _addChat(
-  ClawRuntime runtime,
-  String agentId,
-  String entry,
-  SavedChat chat,
-  List<MessageRecord> messages,
-) async {
-  if (messages.isEmpty) return;
-  final request = 'restore-$entry-${chat.id}';
-  final sessions = runtime.sessions;
-  final session = await sessions.create(
-    NewSession(
-      requestId: request,
-      agentId: agentId,
-      source: chat.source,
-      title: chat.title,
-      model: chat.model,
-      effort: chat.effort,
-      contactName: chat.contactName,
-      isHidden: chat.isHidden,
-    ),
-    by: Principal.owner,
-  );
-  // All of them are stored together or none.
-  if (sessions.messages(session.id, const MessageQuery(limit: 1)).total == 0) {
-    await sessions.append(session.id, messages);
-  }
-  await sessions.mutate(
-    SessionMutation(
-      sessionId: session.id,
-      requestId: '$request-listing',
-      change: ChangeListing(
-        isPinned: chat.isPinned,
-        isArchived: chat.isArchived,
-        isUnread: false,
-      ),
-    ),
-    by: Principal.owner,
-  );
+  // Last, so that nobody begins a chat in a messenger before the old one is back.
+  await tieAgain(runtime, agentId, ties);
 }
 
 Future<void> _addRoutine(

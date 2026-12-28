@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_daemon/fc_daemon.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
@@ -165,6 +166,46 @@ void main() {
       );
       expect(await phone.there(_chatsOf(back.id)), before);
       expect(await phone.there(_routineNames(back.id)), ['Water: active']);
+    });
+
+    test('an agent that comes back goes on in its messengers', () async {
+      final test = await TestPhone.start();
+      final phone = test.now;
+      await phone.accounts.connect('fake', key: 'key');
+      final ada = await phone.agents.create(const AgentDraft(name: 'Ada'));
+      await phone.there(_messengerOf(ada.id));
+      final before = await phone.there(_messengerState(ada.id));
+      expect(before['found'], ['The first secret', 'The second secret']);
+
+      final gone = await phone.agents.delete(ada.id);
+      final meanwhile = await phone.there(_messengerState(ada.id));
+      expect(meanwhile['agents'], ['', 'nobody', '', <Object?>[]]);
+      await phone.storage.restore(gone!);
+      expect(await phone.there(_messengerState(ada.id)), before);
+    });
+
+    test('what somebody else has got meanwhile stays theirs', () async {
+      final test = await TestPhone.start();
+      final phone = test.now;
+      await phone.accounts.connect('fake', key: 'key');
+      final ada = await phone.agents.create(const AgentDraft(name: 'Ada'));
+      await phone.there(_messengerOf(ada.id));
+      final gone = await phone.agents.delete(ada.id);
+      await phone.there(
+        (node) => node.runtime.config.patch({
+          'channels': {
+            'telegram': {'agent': 'default'},
+          },
+        }),
+      );
+      await phone.storage.restore(gone!);
+      final state = await phone.there(_messengerState(ada.id));
+      expect(state['agents'], [
+        'default',
+        'nobody',
+        ada.id,
+        [ada.id],
+      ]);
     });
 
     test('the first agent comes back under its name', () async {
@@ -599,6 +640,99 @@ Future<void> Function(LocalNode node) _chatWithPicture(String agentId) =>
         ),
         by: Principal.owner,
       );
+    };
+
+/// An agent that answers in a messenger, where a new chat was begun once.
+Future<void> Function(LocalNode node) _messengerOf(String agentId) =>
+    (node) async {
+      final runtime = node.runtime;
+      await runtime.config.patch({
+        'mcp_servers': {
+          'own': {
+            'url': 'https://a.test/mcp',
+            'enabled': false,
+            'agents': [agentId],
+          },
+        },
+        'channels': {
+          'telegram': {
+            'agent': agentId,
+            'groups': {
+              '-1': {'agent': 'nobody'},
+              '-2': {'agent': agentId},
+            },
+          },
+        },
+      });
+      final key = 'agent:$agentId:telegram:direct:42';
+      Future<void> say(String text) async {
+        final chat = await runtime.sessions.ofKey(
+          key,
+          ifAbsent: NewSession(
+            requestId: 'telegram:1',
+            agentId: agentId,
+            source: 'telegram',
+            key: key,
+            chatId: '42',
+            chatType: 'direct',
+            contactName: 'Bea',
+          ),
+          by: Principal.owner,
+        );
+        await runtime.sessions.append(chat.id, [
+          MessageRecord(
+            id: 0,
+            sessionId: chat.id,
+            role: 'user',
+            at: DateTime.utc(2026, 3, 4),
+            text: text,
+          ),
+        ]);
+      }
+
+      await say('The first secret');
+      await runtime.sessions.mutate(
+        SessionMutation(
+          sessionId: runtime.sessions.findByKey(key)!.id,
+          requestId: 'new',
+          change: const ResetSession(),
+        ),
+        by: Principal.owner,
+      );
+      await say('The second secret');
+    };
+
+Map<String, Object?> Function(LocalNode node) _messengerState(String agentId) =>
+    (node) {
+      final sessions = node.runtime.sessions;
+      final values = node.runtime.config.snapshot.values;
+      final telegram = values.object('channels')!.object('telegram')!;
+      final groups = telegram.object('groups')!;
+      final live = sessions.findByKey('agent:$agentId:telegram:direct:42');
+      return {
+        'agents': [
+          telegram['agent'],
+          groups.object('-1')!['agent'],
+          groups.object('-2')!['agent'],
+          values.object('mcp_servers')!.object('own')!['agents'],
+        ],
+        'found': [
+          for (final hit in sessions.search('secret', agentId: agentId))
+            hit.snippet.replaceAll(RegExp('[<>]'), ''),
+        ]..sort(),
+        'listed': sessions.list(SessionQuery(agentId: agentId)).total,
+        'live': live == null
+            ? null
+            : [
+                live.chatId,
+                live.contactName,
+                for (final message
+                    in sessions
+                        .messages(live.id, const MessageQuery())
+                        .messages)
+                  message.text,
+              ],
+      };
     };
 
 Future<void> Function(LocalNode node) _routines(String agentId) =>

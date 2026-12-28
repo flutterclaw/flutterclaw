@@ -148,16 +148,12 @@ INSERT INTO sessions (
     }),
   );
 
-  /// Whether this request created session [id].
-  bool wasCreatedBy(
-    String id, {
-    required String principalId,
-    required String requestId,
-  }) =>
+  /// Whether this request created a session that still exists.
+  bool wasCreated({required String principalId, required String requestId}) =>
       _db.selectOne(
-        'SELECT 1 FROM sessions WHERE id = ? AND created_by = ? '
+        'SELECT 1 FROM sessions WHERE created_by = ? '
         'AND create_request_id = ?',
-        [id, principalId, requestId],
+        [principalId, requestId],
       ) !=
       null;
 

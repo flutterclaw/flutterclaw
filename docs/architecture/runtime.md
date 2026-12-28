@@ -355,6 +355,13 @@ What it leaves open is closed and not handed to somebody else. A server only tha
 agent could use is then for nobody. A messenger waits until the user chooses another
 agent, because the default one may know things that are not for those people.
 
+From the moment an agent is deleted nothing new begins for it, and what it does is stopped
+first. While a chat of it is being summarized the deletion is refused, before anything is gone.
+
+The app keeps an agent it deletes for 30 days, and with its folder what the runtime does not
+keep: chats, routines, messengers and servers. An agent that comes back gets all of it again,
+except a messenger that has got another agent since, or a chat that was begun there meanwhile.
+
 ## Accounts
 
 A key is bound to the host and port it was given for. An edited address, in the app or

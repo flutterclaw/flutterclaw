@@ -38,7 +38,7 @@ final class SearchStore {
       where.add("(parent_session_id IS NULL OR source <> 'subagent')");
     }
     // Sessions replaced by a reset stay readable but are not listed twice.
-    where.add('next_session_id IS NULL');
+    if (!query.includeReplaced) where.add('next_session_id IS NULL');
     if (query.minMessages > 0) {
       where.add('message_count >= ?');
       args.add(query.minMessages);
