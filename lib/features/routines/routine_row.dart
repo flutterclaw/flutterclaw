@@ -140,6 +140,7 @@ class AttentionSection extends StatelessWidget {
     final routine = entry.routine;
     final actions = shared.actions;
     final danger = context.colors.tone(FcTone.danger);
+    final error = readableError(routine.lastError);
     return FcSection(
       header: header,
       children: [
@@ -176,12 +177,12 @@ class AttentionSection extends StatelessWidget {
                           .clamp(maxScaleFactor: 1.6)
                           .scale(FcSpace.x5),
                       color: danger.ink,
-                      label: words.routinesLastFailed,
+                      // Otherwise the words beside it say so.
+                      label: error == null ? null : words.routinesLastFailed,
                     ),
                     Expanded(
                       child: NaturalText.label(
-                        readableError(routine.lastError) ??
-                            words.routinesLastFailed,
+                        error ?? words.routinesLastFailed,
                         maxLines: linesFor(context, 3),
                         style: context.type.callout.copyWith(color: danger.ink),
                       ),

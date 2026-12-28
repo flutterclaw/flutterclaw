@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_design/testing.dart' show FcObstacles;
 import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -143,6 +144,7 @@ void main() {
       );
       expect(find.textContaining('RuntimeError'), findsNothing);
       expect(find.text('Last run failed'), findsOneWidget);
+      expect(tester.findObstacles(target: 0), isEmpty);
     });
 
     testWidgets('new results are counted in the row', (tester) async {
