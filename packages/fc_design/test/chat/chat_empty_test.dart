@@ -36,4 +36,34 @@ void main() {
     }
     expect(last, lessThan(60));
   });
+
+  testWidgets('a phone of Apple shows the offers as tiles, unless the text is '
+      'large', (tester) async {
+    Future<(Rect, Rect)> first(FcLook look) async {
+      await tester.pumpFc(
+        SingleChildScrollView(
+          child: FcSuggestions(
+            suggestions: [
+              for (final name in ['One', 'Two', 'Three', 'Four'])
+                FcSuggestion(label: name, icon: FcIcon.chats, onTap: () {}),
+            ],
+          ),
+        ),
+        look: look,
+      );
+      expect(tester.takeException(), isNull);
+      return (
+        tester.getRect(find.text('One')),
+        tester.getRect(find.text('Two')),
+      );
+    }
+
+    var (one, two) = await first(const FcLook(DesignLanguage.glass));
+    expect(two.top, one.top);
+    expect(two.left, greaterThan(one.right));
+    (one, two) = await first(const FcLook(DesignLanguage.glass, textScale: 2));
+    expect(two.top, greaterThan(one.bottom));
+    (one, two) = await first(const FcLook(DesignLanguage.material));
+    expect(two.top, greaterThan(one.bottom));
+  });
 }

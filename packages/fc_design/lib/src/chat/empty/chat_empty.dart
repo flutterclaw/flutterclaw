@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../../controls/identity/agent_orb.dart';
+import '../../controls/identity/orb_light.dart';
 import '../../controls/tappable.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
@@ -75,18 +76,22 @@ class FcChatEmpty extends StatelessWidget {
                   children: [
                     const SizedBox(height: FcSpace.x4),
                     Center(
-                      child: SpringBuilder(
-                        from: fc.motion.reduced ? null : 0.6,
-                        value: 1,
-                        move: FcMove.large,
-                        builder: (context, scale, child) =>
-                            Transform.scale(scale: scale, child: child),
-                        child: AgentOrb(
-                          hue: hue,
-                          size: fit(40, 112),
-                          emoji: emoji,
-                          image: image,
-                          state: state,
+                      child: FcOrbLight(
+                        hue: hue,
+                        reach: fit(140, 300),
+                        child: SpringBuilder(
+                          from: fc.motion.reduced ? null : 0.6,
+                          value: 1,
+                          move: FcMove.large,
+                          builder: (context, scale, child) =>
+                              Transform.scale(scale: scale, child: child),
+                          child: AgentOrb(
+                            hue: hue,
+                            size: fit(40, 112),
+                            emoji: emoji,
+                            image: image,
+                            state: state,
+                          ),
                         ),
                       ),
                     ),
@@ -96,7 +101,15 @@ class FcChatEmpty extends StatelessWidget {
                       child: Text(
                         greeting,
                         textAlign: TextAlign.center,
-                        style: fc.type.title.copyWith(color: fc.colors.text),
+                        // Large already, so that it need not grow as far as
+                        // the rest.
+                        textScaler: MediaQuery.textScalerOf(context)
+                            .clamp(maxScaleFactor: 1.5),
+                        style: TextStyle.lerp(
+                          fc.type.title,
+                          fc.type.hero,
+                          room,
+                        )!.copyWith(color: fc.colors.text),
                       ),
                     ),
                     if (detail case final detail?)
@@ -170,7 +183,7 @@ class _Choice extends StatelessWidget {
                   ),
                   FcIconView(
                     FcIcon.down,
-                    size: symbolSize(context, 16),
+                    size: arrowSize(context, material: 16),
                     color: colors.textTertiary,
                   ),
                 ],

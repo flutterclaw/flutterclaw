@@ -29,6 +29,7 @@ final class FcSuggestion {
 }
 
 /// Up to four offers: in two columns if there is room, otherwise below each other.
+/// On iOS a phone has two columns as well, of tiles like those of Shortcuts.
 class FcSuggestions extends StatelessWidget {
   const FcSuggestions({required this.suggestions, super.key})
     : assert(suggestions.length <= 4, 'More than four are a menu');
@@ -38,15 +39,19 @@ class FcSuggestions extends StatelessWidget {
   /// The narrowest column in which two short lines have room.
   static const double _column = 250;
 
+  /// The same with the symbol above the lines.
+  static const double _tile = 160;
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final needed = MediaQuery.textScalerOf(context).scale(_column);
-      final columns =
+      bool hasRoomFor(double column) =>
           suggestions.length > 1 &&
-              constraints.maxWidth >= 2 * needed + FcSpace.x2
-          ? 2
-          : 1;
+          constraints.maxWidth >=
+              2 * MediaQuery.textScalerOf(context).scale(column) + FcSpace.x2;
+      final isTile =
+          context.fc.isApple && !hasRoomFor(_column) && hasRoomFor(_tile);
+      final columns = isTile || hasRoomFor(_column) ? 2 : 1;
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -61,10 +66,10 @@ class FcSuggestions extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: FcSpace.x2,
                   children: [
-                    Expanded(child: _Card(suggestions[i])),
+                    Expanded(child: _Card(suggestions[i], isTile: isTile)),
                     Expanded(
                       child: i + 1 < suggestions.length
-                          ? _Card(suggestions[i + 1])
+                          ? _Card(suggestions[i + 1], isTile: isTile)
                           : const SizedBox.shrink(),
                     ),
                   ],
@@ -77,9 +82,12 @@ class FcSuggestions extends StatelessWidget {
 }
 
 class _Card extends StatelessWidget {
-  const _Card(this.suggestion);
+  const _Card(this.suggestion, {this.isTile = false});
 
   final FcSuggestion suggestion;
+
+  /// With the symbol above the lines.
+  final bool isTile;
 
   @override
   Widget build(BuildContext context) {
@@ -98,47 +106,57 @@ class _Card extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 52),
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: FcSpace.x4,
-                vertical: 10,
-              ),
-              child: Row(
-                spacing: FcSpace.x3,
+              padding: isTile
+                  ? const EdgeInsets.all(14)
+                  : const EdgeInsets.symmetric(
+                      horizontal: FcSpace.x4,
+                      vertical: 10,
+                    ),
+              child: Flex(
+                direction: isTile ? Axis.vertical : Axis.horizontal,
+                crossAxisAlignment: isTile
+                    ? CrossAxisAlignment.start
+                    : CrossAxisAlignment.center,
+                spacing: isTile ? 10 : FcSpace.x3,
                 children: [
                   if (suggestion.icon case final icon?)
                     FcIconView(
                       icon,
-                      size: symbolSize(context, 22),
+                      size: symbolSize(context, isTile ? 24 : 22),
                       color: AgentTint.of(context).solid,
                     ),
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        NaturalText(
-                          suggestion.label,
-                          style: fc.type.callout.copyWith(
-                            color: colors.text,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        if (suggestion.detail case final detail?)
-                          NaturalText(
-                            detail,
-                            style: fc.type.footnote.copyWith(
-                              color: colors.textSecondary,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
+                  if (isTile)
+                    _lines(context)
+                  else
+                    Expanded(child: _lines(context)),
                 ],
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _lines(BuildContext context) {
+    final fc = context.fc;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        NaturalText(
+          suggestion.label,
+          style: fc.type.callout.copyWith(
+            color: fc.colors.text,
+            fontWeight: isTile ? FontWeight.w600 : FontWeight.w500,
+          ),
+        ),
+        if (suggestion.detail case final detail?)
+          NaturalText(
+            detail,
+            style: fc.type.footnote.copyWith(color: fc.colors.textSecondary),
+          ),
+      ],
     );
   }
 }

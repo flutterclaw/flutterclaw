@@ -260,7 +260,9 @@ it ends with the chat, with the lock, and when it is sent, removed or thrown awa
 no waveform, because nobody knows the levels, and nothing is drawn while nothing plays.
 
 **Empty chat.** A large orb, a greeting that fits the time of day, and up to four
-suggestions that fit what this agent can use. The bar below the list of chats opens it with
+suggestions that fit what this agent can use. Below bars of glass the orb throws a faint
+light in its own colors on the page, which stands still. On an iPhone the suggestions are tiles in two columns, with the
+symbol on top. The bar below the list of chats opens it with
 the keyboard; the page is there itself while both move, not a picture of it, and the orb
 becomes as small as the room asks.
 
