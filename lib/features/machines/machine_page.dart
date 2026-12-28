@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import '../../app/agent_look.dart';
 import '../../app/look/machines.dart';
 import '../../app/navigation/app_navigator.dart';
+import '../../app/parts/name_in_bar.dart';
 import '../../app/parts/page_head.dart';
 import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
@@ -78,7 +79,7 @@ class _MachineView extends ConsumerStatefulWidget {
   ConsumerState<_MachineView> createState() => _MachineViewState();
 }
 
-class _MachineViewState extends ConsumerState<_MachineView> {
+class _MachineViewState extends ConsumerState<_MachineView> with NameInBar {
   late final Examination _examination = Examination(
     ref.read(fleetProvider),
     machine,
@@ -105,8 +106,9 @@ class _MachineViewState extends ConsumerState<_MachineView> {
           unawaited(renameMachine(context, ref.read(fleetProvider), machine)),
     );
     return FcPage(
-      title: words.machinesMachine,
+      title: inBar(info.name),
       grouped: true,
+      controller: scroll,
       items: [
         FcBarItem(
           id: 'more',
@@ -132,6 +134,8 @@ class _MachineViewState extends ConsumerState<_MachineView> {
       slivers: [
         SliverToBoxAdapter(
           child: PageHead(
+            key: headKey,
+            nameKey: nameKey,
             icon: machine.kind.icon,
             title: info.name,
             subtitle: switch (info.version) {

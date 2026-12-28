@@ -1,4 +1,4 @@
-import 'package:fc_design/fc_design.dart' show DesignLanguage;
+import 'package:fc_design/fc_design.dart' show DesignLanguage, FcPage;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
@@ -53,6 +53,20 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Connected'), findsOneWidget);
       expect(find.text('Sign in'), findsNothing);
+    });
+
+    testWidgets('has its name in the bar once the page shows it no more', (
+      tester,
+    ) async {
+      await app.pump(tester, at: studio, look: AppLooks.smallest);
+      final page = find.descendant(
+        of: find.byType(MachinePage),
+        matching: find.byType(FcPage),
+      );
+      expect(tester.widget<FcPage>(page).title, isEmpty);
+      await tester.drag(page, const Offset(0, -300));
+      await tester.pumpAndSettle();
+      expect(tester.widget<FcPage>(page).title, 'Studio Mac');
     });
 
     testWidgets('is removed after it was said what is lost', (tester) async {

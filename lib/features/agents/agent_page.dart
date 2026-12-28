@@ -9,6 +9,7 @@ import '../../app/look/machines.dart';
 import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/parts/link_strip.dart';
+import '../../app/parts/name_in_bar.dart';
 import '../../app/services/app_services.dart';
 import '../../app/start_chat.dart';
 import '../../app/state/live_watch.dart';
@@ -45,36 +46,15 @@ class _AgentView extends ConsumerStatefulWidget {
   ConsumerState<_AgentView> createState() => _AgentViewState();
 }
 
-class _AgentViewState extends ConsumerState<_AgentView> with Acting {
+class _AgentViewState extends ConsumerState<_AgentView> with Acting, NameInBar {
   late final ChatFeed _chats = widget.agent.machine.chats(
     ChatFilter(agentId: widget.agent.id),
   );
-  final _scroll = ScrollController();
-  final _portraitKey = GlobalKey();
-  final _nameKey = GlobalKey();
-  bool _isNameGone = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _scroll.addListener(_onScroll);
-  }
 
   @override
   void dispose() {
-    _scroll.dispose();
     _chats.close();
     super.dispose();
-  }
-
-  /// The bar says the name as soon as the page does not.
-  void _onScroll() {
-    final name = _nameKey.currentContext?.findRenderObject();
-    final page = _portraitKey.currentContext?.findRenderObject();
-    if (name is! RenderBox || page == null) return;
-    final end = name.localToGlobal(Offset(0, name.size.height), ancestor: page);
-    final isGone = _scroll.offset > end.dy;
-    if (isGone != _isNameGone) setState(() => _isNameGone = isGone);
   }
 
   Future<void> _makeDefault() => act(
@@ -152,9 +132,9 @@ class _AgentViewState extends ConsumerState<_AgentView> with Acting {
     return AgentTint(
       hue: hueOf(context, ref, machineId: agent.machineId, agentId: agent.id),
       child: FcPage(
-        title: _isNameGone ? agent.name : '',
+        title: inBar(agent.name),
         grouped: true,
-        controller: _scroll,
+        controller: scroll,
         onRefresh: _chats.refresh,
         items: [
           if (agent case KnownAgent(:final profile?, :final home?)) ...[
@@ -205,10 +185,10 @@ class _AgentViewState extends ConsumerState<_AgentView> with Acting {
         slivers: [
           SliverToBoxAdapter(
             child: _Portrait(
-              key: _portraitKey,
+              key: headKey,
               agent: agent,
               chats: _chats,
-              nameKey: _nameKey,
+              nameKey: nameKey,
               where: isAlone
                   ? null
                   : linkSubtitle(

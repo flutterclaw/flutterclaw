@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import '../../app/look/node_offers.dart';
 import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/attempt.dart';
+import '../../app/parts/name_in_bar.dart';
 import '../../app/parts/page_head.dart';
 import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
@@ -23,7 +24,7 @@ class HelperPage extends ConsumerStatefulWidget {
 }
 
 class _HelperPageState extends ConsumerState<HelperPage>
-    with Acting<HelperPage> {
+    with Acting<HelperPage>, NameInBar<HelperPage> {
   Connections get _connections => ref.read(thisPhoneProvider).connections;
 
   Future<void> _end(NodeSummary helper) async {
@@ -58,11 +59,14 @@ class _HelperPageState extends ConsumerState<HelperPage>
     }
     final offers = offersOf(words, helper.commands);
     return FcPage(
-      title: helper.name,
+      title: inBar(helper.name),
       grouped: true,
+      controller: scroll,
       slivers: [
         SliverToBoxAdapter(
           child: PageHead(
+            key: headKey,
+            nameKey: nameKey,
             icon: FcIcon.phone,
             title: helper.name,
             state: helper.isConnected

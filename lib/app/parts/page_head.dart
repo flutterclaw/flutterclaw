@@ -10,6 +10,7 @@ class PageHead extends StatelessWidget {
     this.subtitle,
     this.state,
     this.tone = FcTone.neutral,
+    this.nameKey,
     super.key,
   });
 
@@ -18,6 +19,9 @@ class PageHead extends StatelessWidget {
   final String? subtitle;
   final String? state;
   final FcTone tone;
+
+  /// Of [title]. See `NameInBar`.
+  final Key? nameKey;
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +36,7 @@ class PageHead extends StatelessWidget {
           Semantics(
             header: true,
             child: FcBalancedText(
+              key: nameKey,
               title,
               style: fc.type.title.copyWith(color: fc.colors.text),
             ),
