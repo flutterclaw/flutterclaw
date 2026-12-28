@@ -47,10 +47,19 @@ final class StoredSteps {
   };
 
   /// Whether the last thing that is there are calls of tools of which [frames]
-  /// do not know. Then these do not go beyond that.
+  /// do not know. Then these do not go beyond that. A number without what was
+  /// called says nothing.
   bool hasUnusedCalls(List<HermesFrame> frames) =>
       rows.last.toolCalls.isNotEmpty &&
-      !frames.any((frame) => _calls(rows.last, frame.event));
+      !frames.any(
+        (frame) => switch (frame.event) {
+          ToolStartEvent(:final callId, :final arguments) ||
+          ToolCompleteEvent(:final callId, :final arguments) =>
+            (arguments.isNotEmpty || isUniqueCall(callId)) &&
+                _calls(rows.last, frame.event),
+          _ => false,
+        },
+      );
 
   /// Whether the model did [step] after the last thing that is there. Its words
   /// tell that, and as long as it has none, how often it was asked.
@@ -63,11 +72,16 @@ final class StoredSteps {
     }
     final steps = rows.where((row) => row.part == RowRole.agent).length;
     return switch (step.first.event) {
-      AgentStepEvent(:final iteration) =>
-        rows.first.part.canStartTurn && iteration > steps,
+      AgentStepEvent(:final iteration) => _areCounted && iteration > steps,
       _ => false,
     };
   }
+
+  /// Whether the machine began to count the steps and texts of the turn in
+  /// [rows]. It goes on counting when it was started again and goes on with a
+  /// turn.
+  late final bool _areCounted =
+      rows.first.part.canStartTurn && rows.first.part != RowRole.hiddenPrompt;
 
   /// Whether the step that [frames] tell of is there. A thought alone can only
   /// be the end of a stored one.
@@ -78,17 +92,36 @@ final class StoredSteps {
           case ToolStartEvent(:final callId) ||
               ToolCompleteEvent(:final callId)) {
         // A turn that others got ahead of counts texts that are not here.
-        return segment == null || isUniqueCall(callId)
-            ? hasCall(event)
-            : _hasText(segment, text);
+        if (segment == null || isUniqueCall(callId)) return hasCall(event);
+        return _areCounted
+            ? _hasText(segment, text)
+            : rows.any((row) => _tells(row, frames, thought, text));
       }
     }
-    if (segment != null) return _hasText(segment, text);
+    if (segment != null) {
+      return _areCounted
+          ? _hasText(segment, text)
+          : rows.any((row) => _tells(row, frames, thought, text));
+    }
     return thought.isNotEmpty &&
         rows.any(
           (row) => row.storedReasoning?.trim().endsWith(thought) ?? false,
         );
   }
+
+  /// Whether [row] has the [thought], the [text] and the calls of [step].
+  static bool _tells(
+    HermesMessage row,
+    List<HermesFrame> step,
+    String thought,
+    String text,
+  ) =>
+      row.part == RowRole.agent &&
+      row.storedText.contains(text) &&
+      (thought.isEmpty || (row.storedReasoning?.contains(thought) ?? false)) &&
+      step.every(
+        (frame) => frame.event is! ToolStartEvent || _calls(row, frame.event),
+      );
 
   /// What the model thinks and says in [step], as far as it is told there.
   static ({String thought, String text, int? segment}) _wordsOf(

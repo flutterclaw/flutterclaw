@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_hermes/fc_hermes.dart';
 
@@ -265,9 +267,13 @@ final class TimelineBook {
   /// the agent did in it is forgotten; its ids and the notes of the user stay.
   void restartTurn() => _tracker.restart();
 
+  /// The model was asked since the turn began, but no event is going to say so.
+  void wasAsked() => _tracker.live?.missedEvents();
+
   /// What the rows have of the turn that runs. Nobody can tell from them where
   /// a turn begins that no message started, unless the one before was over. It
   /// [isHidden] when its events say so, and then it began with the last prompt.
+  /// What became of calls that were lost is stored right before that.
   List<HermesMessage> storedPart({bool isHidden = false}) {
     final live = _tracker.live;
     if (live == null) return const [];
@@ -284,7 +290,11 @@ final class TimelineBook {
     final prompt = rows.lastIndexWhere(
       (row) => row.part == RowRole.hiddenPrompt || row.part == RowRole.wakeUp,
     );
-    return prompt > 0 ? rows.sublist(prompt) : rows;
+    var start = max(prompt, 0);
+    while (start > 0 && rows[start - 1].part == RowRole.toolResult) {
+      start--;
+    }
+    return rows.sublist(start);
   }
 
   /// The last turn ended while its rows were on their way. They can lack what

@@ -183,9 +183,16 @@ final class StepWriter extends TextWriter {
   /// [isOld].
   bool toolStarted(ToolStartEvent event, {DateTime? at, bool isOld = false}) {
     // The rows can have had it before. A number can stand for another call.
-    final known = _knownUse(event.callId, event.name, event.arguments);
+    final known = _knownUse(
+      event.callId,
+      event.name,
+      event.arguments,
+      isOld: isOld,
+    );
     if (known != null &&
-        (known.state == StepState.running || isUniqueCall(event.callId))) {
+        (isOld ||
+            known.state == StepState.running ||
+            isUniqueCall(event.callId))) {
       return false;
     }
     _called(
@@ -264,7 +271,8 @@ final class StepWriter extends TextWriter {
     DateTime? at,
     bool isOld = false,
   }) {
-    if (_knownUse(event.callId, event.name, event.arguments) == null) {
+    final ToolCompleteEvent(:callId, :name, :arguments) = event;
+    if (_knownUse(callId, name, arguments, isOld: isOld) == null) {
       _called(
         event.callId,
         event.name,
@@ -321,10 +329,18 @@ final class StepWriter extends TextWriter {
   };
 
   /// The use of [callId], unless the model started again with its numbers and
-  /// the events between that one and this call were missed.
-  ToolStep? _knownUse(String callId, String calledName, JsonMap calledWith) {
+  /// the events between that one and this call were missed. An [isOld] one is
+  /// always the last that had its number.
+  ToolStep? _knownUse(
+    String callId,
+    String calledName,
+    JsonMap calledWith, {
+    required bool isOld,
+  }) {
     final use = _useOf(callId);
-    if (use == null || calledWith.isEmpty || isUniqueCall(callId)) return use;
+    if (use == null || isOld || calledWith.isEmpty || isUniqueCall(callId)) {
+      return use;
+    }
     final (:name, :arguments) = unwrapCall(calledName, calledWith);
     final target = targetOf(arguments);
     final isOther =

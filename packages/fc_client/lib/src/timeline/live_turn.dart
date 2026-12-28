@@ -53,6 +53,9 @@ final class LiveTurn {
   static bool _hasUses(Stretch stretch) =>
       stretch.steps.any((step) => step.uses.isNotEmpty);
 
+  /// The machine said that the turn begins, or goes on.
+  void begins({required bool tellsOldCalls}) => _tellsOldCalls = tellsOldCalls;
+
   /// Events were missed. They can be the ones that said that the model was
   /// asked, and the rows tell what became of older calls.
   void missedEvents() => _tellsOldCalls = false;

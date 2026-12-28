@@ -18,7 +18,11 @@ import 'outgoing.dart';
 /// go. Fails when an id changes, or when something is lost or shown twice.
 void live(int seed, {bool isSlow = false}) {
   final random = Random(seed);
-  final tape = Tape(random, numbersCalls: seed % 4 == 2, isPhone: seed.isOdd);
+  final tape = Tape(
+    random,
+    numbersCalls: isSlow ? seed % 4 > 1 : seed % 4 == 2,
+    isPhone: seed.isOdd,
+  );
   for (var i = 0; i < 5; i++) {
     tape.turn();
   }
@@ -266,8 +270,9 @@ final class Reader {
     book.loseTrack(again: hasReplay);
     final mark = book.mark;
     final asked = at;
-    // More happens until the rows are read, and until the events are.
-    at = _later(random.nextInt(4));
+    // More happens until the rows are read, and until the events are. A page is
+    // longer than what a turn can do that began only then.
+    at = _later(random.nextInt(isSlow && running != null ? 40 : 4));
     var rows = _firstPage(at);
     final all = tape.rowsAt(at);
     while (rows.isNotEmpty &&
@@ -276,7 +281,7 @@ final class Reader {
       final first = all.indexWhere((row) => row.rowId == rows.first.rowId);
       rows = all.sublist(max(0, first - 5));
     }
-    at = _later(random.nextInt(6));
+    at = _later(random.nextInt(isSlow ? 40 : 6));
     CatchUp framesFrom(int from) => CatchUp(
       rows: rows,
       frames: tape.entries.sublist(from, at).whereType<HermesFrame>().toList(),

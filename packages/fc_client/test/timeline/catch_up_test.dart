@@ -373,4 +373,104 @@ void main() {
       ..call('c');
     expect(_seen(server).last, 'work: b done, "I look on", c running');
   });
+
+  for (final isTyped in [true, false]) {
+    group(
+      'A turn that ${isTyped ? 'was typed' : 'nobody typed'} and goes on after '
+      'others, of a model that numbers its calls,',
+      () {
+        late Server server;
+
+        setUp(() {
+          server = Server(isPhone: true)..turnId = 'turn-1';
+          isTyped
+              ? server.userRow('Do it', id: 'one')
+              : server.hiddenRow('It is time');
+          server
+            ..numberedRow({'call_0': 'a'}, text: 'I look')
+            ..turnId = 'turn-2'
+            ..userRow('Something else', id: 'two')
+            ..agentRow('Sure.')
+            ..turnId = 'turn-1'
+            ..generation = 3
+            ..numberedResult('call_0')
+            ..hiddenRow('Go on.');
+        });
+
+        void begin() => isTyped
+            ? server.start(id: 'one', text: 'Do it', userRow: 101)
+            : server.start();
+
+        List<String> work() => [
+          for (final entry in server.book.items.whereType<Work>().last.entries)
+            switch (entry) {
+              ToolStep(:final target) => target ?? 'lost',
+              Interim(:final text) || Thought(:final text) => text,
+              Helper(:final goal) => goal,
+            },
+        ];
+
+        test('has each lost call once', () {
+          server.load();
+          begin();
+          server.numberedTool('call_0');
+          expect(work(), ['lost']);
+          server
+            ..step(2)
+            ..numberedTool('call_0', 'b');
+          expect(work(), ['lost', 'b']);
+        });
+
+        test('has each lost call once when it was running already', () {
+          server.isConnected = false;
+          begin();
+          server
+            ..reconnect(seen: 0)
+            ..numberedTool('call_0');
+          expect(work(), ['lost']);
+          server
+            ..step(2)
+            ..numberedTool('call_0', 'b');
+          expect(work(), ['lost', 'b']);
+        });
+
+        test('has each step once when it is told again', () {
+          server.isConnected = false;
+          begin();
+          server
+            ..numberedTool('call_0')
+            ..step(2)
+            // It counts on from what it said before.
+            ..say('I look on', segment: 1)
+            ..interim('I look on', segment: 1)
+            ..numberedRow({'call_0': 'b', 'call_1': 'c'}, text: 'I look on')
+            ..numberedTool('call_0', 'b')
+            ..numberedResult('call_0')
+            ..reconnect(seen: 0);
+          expect(work(), ['lost', 'I look on', 'b', 'c']);
+          server
+            ..numberedTool('call_1', 'c')
+            ..numberedResult('call_1')
+            ..step(3)
+            ..say('It is there', segment: 2)
+            ..interim('It is there', segment: 2)
+            ..numberedTool('call_0', 'd');
+          expect(work(), ['lost', 'I look on', 'b', 'c', 'It is there', 'd']);
+        });
+
+        test('has calls once that are stored and did not begin', () {
+          server.isConnected = false;
+          begin();
+          server
+            ..numberedTool('call_0')
+            ..step(2)
+            ..event('tool.generating', {'name': 'terminal'})
+            ..numberedRow({'call_0': 'b'})
+            ..reconnect(seen: 0)
+            ..numberedTool('call_0', 'b');
+          expect(work(), ['lost', 'b']);
+        });
+      },
+    );
+  }
 }

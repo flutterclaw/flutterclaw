@@ -97,9 +97,13 @@ final class CatchUp {
                 ));
       if (isRetold) book.restartTurn();
       apply(first);
-      (isRetold ? rest : _unstored(rest, book, isHidden: isHidden)).forEach(
-        apply,
-      );
+      if (isRetold) {
+        rest.forEach(apply);
+        continue;
+      }
+      final news = _unstored(rest, book, isHidden: isHidden);
+      if (rest.any(_isOfModel) && !news.any(_isOfModel)) book.wasAsked();
+      news.forEach(apply);
     }
   }
 
@@ -232,13 +236,16 @@ final class CatchUp {
     _ => _isWriting(event),
   };
 
+  static bool _isOfModel(HermesFrame frame) =>
+      frame.event is AgentStepEvent || _isWriting(frame.event);
+
   static bool _isWriting(HermesEvent event) =>
       event is ReasoningDeltaEvent ||
       event is MessageDeltaEvent ||
       event is ToolGeneratingEvent;
 
   /// The events of the turn that runs in [book] without what its rows have.
-  Iterable<HermesFrame> _unstored(
+  List<HermesFrame> _unstored(
     List<HermesFrame> turn,
     TimelineBook book, {
     bool isHidden = false,

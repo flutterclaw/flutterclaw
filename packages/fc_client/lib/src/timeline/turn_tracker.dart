@@ -139,7 +139,8 @@ final class TurnTracker {
         live
           ..turnId = event.turnId ?? live.turnId
           ..generation = generation ?? live.generation
-          ..admissionId = admissionId ?? live.admissionId;
+          ..admissionId = admissionId ?? live.admissionId
+          ..begins(tellsOldCalls: isOwnGateway);
         return false;
       }
       // Its end was missed.

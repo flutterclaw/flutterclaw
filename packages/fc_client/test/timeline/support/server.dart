@@ -69,8 +69,11 @@ final class Server {
   void say(String text, {int? segment}) =>
       event('message.delta', {'text': text, 'segment': ?segment});
 
-  void interim(String text) =>
-      event('message.interim', {'text': text, 'already_streamed': true});
+  void interim(String text, {int? segment}) => event('message.interim', {
+    'text': text,
+    'already_streamed': true,
+    'segment': ?segment,
+  });
 
   /// Ids that are long enough to be the only ones of their kind.
   static String idOf(String command) => 'call_7f3a91c2$command';
@@ -100,6 +103,20 @@ final class Server {
     'is_error': isError,
     'duration_s': 0.1,
   });
+
+  /// The tool that a model called with the number [id] runs [command]. Without
+  /// that nobody knows any more what became of it.
+  void numberedTool(String id, [String? command]) {
+    final args = {'command': ?command};
+    event('tool.start', {'tool_id': id, 'name': 'terminal', 'args': args});
+    event('tool.complete', {
+      'tool_id': id,
+      'name': 'terminal',
+      'args': args,
+      'result': command == null ? 'Error: lost' : 'ok',
+      'is_error': command == null,
+    });
+  }
 
   void end(
     String text, {
@@ -208,9 +225,9 @@ final class Server {
   });
 
   /// The step of a model that only numbers its [calls], and what they run.
-  int numberedRow(Map<String, String> calls) => _store({
+  int numberedRow(Map<String, String> calls, {String text = ''}) => _store({
     'role': 'assistant',
-    'content': '',
+    'content': text,
     'finish_reason': 'tool_calls',
     'tool_calls': [
       for (final MapEntry(key: id, value: command) in calls.entries)
