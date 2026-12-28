@@ -1,7 +1,7 @@
 {
   "webDone": "Gotowe",
   "webClose": "Zamknij",
-  "webAskedBy": "{agent} prosi, aby dalej działać na tej stronie",
+  "webAskedBy": "{agent} prosi Cię o kontynuowanie na tej stronie",
   "webReason": "„{reason}”",
   "webSecure": "Bezpieczne połączenie",
   "webInsecure": "Niezabezpieczone",

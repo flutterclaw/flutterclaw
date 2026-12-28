@@ -37,7 +37,7 @@
   "lendAgentOn": "{agent} op {machine}",
   "lendSomebodyOn": "Een agent op {machine}",
   "lendGoesTo": "Het antwoord gaat naar {machine} en de AI-aanbieder die daar wordt gebruikt.",
-  "lendPrintsTo": "Wat het commando uitvoert, gaat naar {machine} en de AI-aanbieder die daar wordt gebruikt.",
+  "lendPrintsTo": "De uitvoer van het commando gaat naar {machine} en de AI-aanbieder die daar wordt gebruikt.",
   "lendStaysHere": "Dit wijzigt iets op deze telefoon. {machine} hoort of het is gelukt.",
   "lendBlocked": "De telefoon staat FlutterClaw dit niet toe. Je kunt dat wijzigen in de instellingen van de telefoon.",
   "lendCoversChat": "{half, select, change{8 uur lang kan {agent} dit zonder te vragen wijzigen, alleen in deze chat: {what}.} other{8 uur lang kan {agent} dit zonder te vragen gebruiken, alleen in deze chat: {what}.}}",

@@ -7,7 +7,7 @@
 "pickModelDefault": "에이전트 모델",
 "pickModelContext": "{size} 토큰 기억",
 "pickModelNoImages": "이미지를 볼 수 없음",
-"pickEffort": "생각",
+"pickEffort": "생각 수준",
 "pickEffortNone": "끔",
 "pickEffortMinimal": "최소",
 "pickEffortLow": "낮음",

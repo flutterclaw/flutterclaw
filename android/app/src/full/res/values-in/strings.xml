@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="screen_label">Kontrol layar FlutterClaw</string>
-    <string name="screen_description">Memungkinkan salah satu agen Anda melihat dan menyentuh aplikasi lain saat Anda memintanya melakukan sesuatu di sana. Bilah di tepi layar menunjukkan agen mana yang melakukannya dan memiliki tombol untuk menghentikannya, dan menyentuh layar juga menghentikannya. Agen tidak pernah melihat kata sandi dan tidak bisa menggunakan pengelola kata sandi, aplikasi pembayaran, atau pertanyaan sistem tentang izin.</string>
+    <string name="screen_description">Memungkinkan salah satu agen Anda melihat dan menyentuh aplikasi lain saat Anda memintanya melakukan sesuatu di sana. Bilah di tepi layar menunjukkan agen mana yang melakukannya dan memiliki tombol untuk menghentikannya, dan menyentuh layar juga menghentikannya. Agen tidak pernah melihat kata sandi dan tidak bisa menggunakan pengelola kata sandi, aplikasi pembayaran, atau permintaan izin dari sistem.</string>
     <string name="screen_summary">Agen bisa menggunakan aplikasi lain untuk Anda</string>
 </resources>

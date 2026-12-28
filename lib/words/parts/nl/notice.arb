@@ -1,6 +1,6 @@
 {
   "noticeQuestions": "Vragen",
-  "noticeReply": "Antwoord",
+  "noticeReply": "Beantwoorden",
   "noticeReplyHint": "Bericht",
   "noticeWaits": "{agent} wacht op je",
   "noticeNews": "Nieuws van {agent}",
@@ -23,7 +23,7 @@
   "noticeServiceTalking": "Je praat met een agent",
   "noticeServiceTalkingText": "De microfoon staat aan.",
   "noticeStopped": "Je agents zijn gestopt",
-  "noticeStoppedText": "Er ging iets mis op deze telefoon. Open de app om ze weer te starten.",
+  "noticeStoppedText": "Er is iets misgegaan op deze telefoon. Open de app om ze weer te starten.",
   "noticeUnreachable": "Je agents zijn niet bereikbaar",
-  "noticeUnreachableText": "Android laat FlutterClaw nu niet zelf starten. Open de app een keer, dan zijn je agents weer bereikbaar."
+  "noticeUnreachableText": "Android laat FlutterClaw nu niet vanzelf starten. Open de app een keer, dan zijn je agents weer bereikbaar."
 }

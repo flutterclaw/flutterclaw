@@ -1,7 +1,7 @@
 {
   "cameraTakingPicture": "{agent} đang chụp ảnh",
-  "cameraFilming": "{agent} đang quay phim không tiếng",
-  "cameraFilmingSound": "{agent} đang quay phim và ghi âm",
+  "cameraFilming": "{agent} đang quay video không có tiếng",
+  "cameraFilmingSound": "{agent} đang quay video và ghi âm",
   "cameraOpening": "Đang mở camera…",
   "cameraCountdown": "Bắt đầu sau {seconds} giây",
   "cameraRecording": "Đang quay, còn {seconds} giây",

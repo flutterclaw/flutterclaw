@@ -7,5 +7,5 @@
 "Run ${routine} in ${applicationName}" = "${applicationName}에서 ${routine} 실행";
 "Run a routine in ${applicationName}" = "${applicationName}에서 루틴 실행";
 "Talk to ${applicationName}" = "${applicationName}와 대화";
-"Talk to ${agent} in ${applicationName}" = "${applicationName}에서 ${agent}와 대화";
+"Talk to ${agent} in ${applicationName}" = "${applicationName}에서 ${agent}에게 말하기";
 "Start a voice conversation in ${applicationName}" = "${applicationName}에서 음성 대화 시작";

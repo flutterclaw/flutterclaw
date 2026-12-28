@@ -245,8 +245,8 @@
   "deedChangeSettingsNow": "Zmienianie ustawień",
   "deedChangeSettingsDone": "Zmieniono ustawienia",
   "deedChangeSettingsAsk": "{agent} chce zmienić ustawienia",
-  "deedToolNow": "Używanie: „{tool}”",
-  "deedToolDone": "Użyto: „{tool}”",
-  "deedToolAsk": "{agent} chce użyć: „{tool}”",
+  "deedToolNow": "Używanie narzędzia „{tool}”",
+  "deedToolDone": "Użyto narzędzia „{tool}”",
+  "deedToolAsk": "{agent} chce użyć narzędzia „{tool}”",
   "deedOtherAsk": "{agent} prosi o zgodę"
 }

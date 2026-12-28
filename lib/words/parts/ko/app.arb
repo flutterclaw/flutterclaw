@@ -50,7 +50,9 @@
 "appSidebar": "사이드바",
 "appResizeSheet": "시트 크기 조절",
 "appToLatest": "최신 메시지로 이동",
-"appOwnerKey": "이 휴대폰의 새 키를 표시합니다.",
-"appOwnerBackup": "에이전트를 백업합니다.",
-"appOwnerErase": "FlutterClaw의 모든 데이터를 삭제합니다."
+"appOwnerKey": "이 휴대폰의 새 키를 표시해요.",
+"appOwnerBackup": "에이전트를 백업해요.",
+"appOwnerErase": "FlutterClaw의 모든 데이터를 삭제해요.",
+"appOwnerAccess": "다른 사람이 내 에이전트를 사용할 수 있게 해요.",
+"appOwnerRestore": "모든 데이터를 백업 내용으로 바꿔요."
 }

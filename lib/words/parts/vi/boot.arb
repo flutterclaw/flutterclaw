@@ -1,7 +1,7 @@
 {
   "bootVoice": "Giọng {number}",
   "bootErrorTitle": "Không thể hiển thị phần này",
-  "bootErrorText": "Đã xảy ra lỗi trong ứng dụng. Hãy quay lại và thử lại.",
+  "bootErrorText": "Đã xảy ra lỗi trong ứng dụng. Hãy quay lại rồi thử lại.",
   "bootStuckTitle": "Không mở được FlutterClaw",
   "bootStuckText": "Không đọc hoặc ghi được các tệp của ứng dụng. Kiểm tra xem điện thoại còn dung lượng trống không, rồi thử lại.",
   "bootLocked": "FlutterClaw đang khóa. Hãy mở ứng dụng trước.",

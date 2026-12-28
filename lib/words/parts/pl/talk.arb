@@ -14,7 +14,7 @@
   "talkHeadphones": "Słuchawki odłączone",
   "talkUnreachable": "{machine} nie odpowiada",
   "talkPhoneStarting": "Twoi agenci się uruchamiają",
-  "talkUnreachableHint": "Wiadomość zostanie wysłana po powrocie.\nStuknij, aby powiedzieć więcej.",
+  "talkUnreachableHint": "Wiadomość zostanie wysłana, gdy połączenie wróci.\nStuknij, aby powiedzieć więcej.",
   "talkNotSent": "Wiadomość nie została wysłana",
   "talkNotSentHint": "Stuknij, aby spróbować ponownie",
   "talkNoAnswer": "Brak odpowiedzi",

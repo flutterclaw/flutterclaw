@@ -3,7 +3,7 @@
   "noticeReply": "Trả lời",
   "noticeReplyHint": "Tin nhắn",
   "noticeWaits": "{agent} đang chờ bạn",
-  "noticeNews": "Tin mới từ {agent}",
+  "noticeNews": "Có gì mới từ {agent}",
   "noticeSomebodyWaits": "Có người đang chờ bạn trả lời",
   "noticeNotDone": "Chưa làm được",
   "noticeNotDoneText": "Hãy mở ứng dụng và thử lại.",

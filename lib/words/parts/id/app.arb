@@ -52,5 +52,7 @@
   "appToLatest": "Buka pesan terbaru",
   "appOwnerKey": "Menampilkan kunci baru untuk ponsel ini.",
   "appOwnerBackup": "Membuat cadangan agen Anda.",
-  "appOwnerErase": "Menghapus semua yang ada di FlutterClaw."
+  "appOwnerErase": "Menghapus semua yang ada di FlutterClaw.",
+  "appOwnerAccess": "Mengizinkan orang lain memakai agen Anda.",
+  "appOwnerRestore": "Mengganti semuanya dengan isi cadangan."
 }

@@ -34,7 +34,7 @@
   "chatsNoAccountAction": "Hubungkan akun",
   "chatsOlderFailed": "Chat lama tidak bisa dimuat.",
   "chatsShowOlder": "Tampilkan chat lama",
-  "chatsNoneRecent": "Tidak ada di antara chat terbaru Anda.",
+  "chatsNoneRecent": "Tidak ada yang cocok di antara chat terbaru Anda.",
   "chatsUnknown": "Tidak ada yang ditampilkan",
   "chatsUnknownText": "Mungkin ada chat di mesin yang sedang tidak terhubung.",
   "chatsPin": "Sematkan",
@@ -43,7 +43,7 @@
   "chatsMarkUnread": "Tandai belum dibaca",
   "chatsRead": "Dibaca",
   "chatsArchive": "Arsipkan",
-  "chatsUnarchive": "Batal arsipkan",
+  "chatsUnarchive": "Batalkan arsip",
   "chatsArchivedDone": "Chat diarsipkan",
   "chatsUnarchivedDone": "Dikembalikan ke chat Anda",
   "chatsRenameTitle": "Ganti nama chat",
@@ -51,5 +51,5 @@
   "chatsDeleteText": "Seluruh chat akan dihapus dari {machine}. Ini tidak bisa diurungkan.",
   "chatsDeleteTextHere": "Seluruh chat akan dihapus. Ini tidak bisa diurungkan.",
   "chatsArchiveEmpty": "Tidak ada arsip",
-  "chatsArchiveEmptyText": "Arsipkan chat untuk menyimpannya tanpa kehilangannya."
+  "chatsArchiveEmptyText": "Arsipkan chat untuk menyingkirkannya dari daftar tanpa menghapusnya."
 }

@@ -18,7 +18,7 @@
   "askOffline": "{machine} chưa được kết nối. Bạn có thể trả lời khi máy kết nối lại.",
   "askForChat": "Cho phép trong đoạn chat",
   "askAlways": "Luôn cho phép",
-  "askCoversAlways": "Từ giờ, việc này được cho phép: {what}. Bạn có thể thu hồi ở trang của trợ lý, trong mục “Khi nào hỏi bạn”.",
+  "askCoversAlways": "Từ giờ, việc này được cho phép: {what}. Bạn có thể thu hồi ở trang của trợ lý, trong mục “Hỏi trước khi làm”.",
   "askCoversChat": "Trong đoạn chat này, việc sau được cho phép: {what}.",
   "askCoversAnything": "mọi việc thuộc loại này",
   "askRunsOn": "Chạy trên {place}",

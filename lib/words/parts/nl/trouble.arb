@@ -29,5 +29,5 @@
   "troubleStorageFull": "Deze telefoon heeft geen ruimte meer. Maak wat vrij en probeer het opnieuw.",
   "troubleStorageFullBy": "Deze telefoon heeft te weinig ruimte. Maak {size} vrij en probeer het opnieuw.",
   "troubleRefusedByMachine": "De machine heeft geweigerd.",
-  "troubleBroken": "Er ging iets mis."
+  "troubleBroken": "Er is iets misgegaan."
 }

@@ -25,20 +25,21 @@ class WordsId extends Words {
   String get abilityContacts => 'Kontak';
 
   @override
-  String get abilityContactsMore => 'Mencari orang dan menambahkan yang baru';
+  String get abilityContactsMore => 'Mencari kontak dan menambahkan yang baru';
 
   @override
   String get abilityLocation => 'Lokasi';
 
   @override
-  String get abilityLocationMore => 'Mengetahui posisi ponsel ini saat itu';
+  String get abilityLocationMore =>
+      'Mengetahui lokasi ponsel ini pada saat itu';
 
   @override
   String get abilityHealth => 'Kesehatan';
 
   @override
   String get abilityHealthMore =>
-      'Melihat nilai yang Anda pilih, dan menambahkan yang baru';
+      'Melihat data yang Anda pilih, dan menambahkan data baru';
 
   @override
   String get abilityMotion => 'Aktivitas';
@@ -70,7 +71,7 @@ class WordsId extends Words {
   String get abilityNotifications => 'Notifikasi aplikasi lain';
 
   @override
-  String get abilityNotificationsMore => 'Membaca, menjawab, dan menutupnya';
+  String get abilityNotificationsMore => 'Membaca, membalas, dan menutupnya';
 
   @override
   String get abilityNotices => 'Menampilkan notifikasi';
@@ -90,14 +91,14 @@ class WordsId extends Words {
 
   @override
   String get abilityClipboardMore =>
-      'Membaca yang Anda salin, dan menyalin sesuatu';
+      'Membaca apa yang Anda salin, dan menyalin sesuatu';
 
   @override
   String get abilityMedia => 'Pemutaran';
 
   @override
   String get abilityMediaMore =>
-      'Memutar suara dan mengatur yang sedang diputar';
+      'Memutar audio dan mengontrol yang sedang diputar';
 
   @override
   String get abilityStatus => 'Status ponsel';
@@ -123,7 +124,7 @@ class WordsId extends Words {
 
   @override
   String get abilityScreenMore =>
-      'Melihat dan mengetuk yang ditampilkan aplikasi lain';
+      'Melihat dan mengetuk apa yang ditampilkan aplikasi lain';
 
   @override
   String get abilityShell => 'Linux';
@@ -133,7 +134,7 @@ class WordsId extends Words {
       'Menjalankan perintah di sistem Linux aplikasi ini';
 
   @override
-  String get abilityOff => 'Mati';
+  String get abilityOff => 'Nonaktif';
 
   @override
   String get abilityAsk => 'Tanya';
@@ -152,7 +153,7 @@ class WordsId extends Words {
       'Coba lagi, atau mulai ulang aplikasi. Chat dan kunci Anda masih ada di sini.';
 
   @override
-  String get accountsEmpty => 'Pilih yang dipakai agen Anda untuk berpikir';
+  String get accountsEmpty => 'Pilih model untuk agen Anda berpikir';
 
   @override
   String get accountsEmptyText =>
@@ -197,14 +198,14 @@ class WordsId extends Words {
 
   @override
   String accountsDefaultFailing(String company) {
-    return '$company, tempat model bawaan Anda, terakhir menjawab dengan error.';
+    return '$company, tempat model bawaan Anda, terakhir kali menjawab dengan error.';
   }
 
   @override
   String get accountsFix => 'Perbaiki';
 
   @override
-  String get accountsFallbacks => 'Jika tidak menjawab';
+  String get accountsFallbacks => 'Jika model tidak menjawab';
 
   @override
   String get accountsFallbacksNone =>
@@ -287,7 +288,7 @@ class WordsId extends Words {
 
   @override
   String accountsModelPrice(String input, String output) {
-    return '$input masuk, $output keluar per satu juta token';
+    return 'Input $input, output $output per satu juta token';
   }
 
   @override
@@ -359,7 +360,7 @@ class WordsId extends Words {
 
   @override
   String accountsDisconnectTitle(String company) {
-    return 'Putuskan $company?';
+    return 'Putuskan koneksi ke $company?';
   }
 
   @override
@@ -372,25 +373,26 @@ class WordsId extends Words {
 
   @override
   String get accountsDisconnectDefault =>
-      'Model bawaan Anda adalah salah satu modelnya. Agen tidak bisa menjawab sampai Anda memilih yang lain.';
+      'Model bawaan Anda berasal dari akun ini. Agen tidak bisa menjawab sampai Anda memilih model lain.';
 
   @override
   String accountsDisconnectAgents(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count agen memakai modelnya.',
+      other: '$count agen memakai model dari akun ini.',
     );
     return '$_temp0';
   }
 
   @override
   String accountsDisconnectAgent(String name) {
-    return '$name memakai salah satu modelnya.';
+    return '$name memakai salah satu model dari akun ini.';
   }
 
   @override
-  String get accountsDisconnectFallbacks => 'Model penggantinya dihapus.';
+  String get accountsDisconnectFallbacks =>
+      'Model pengganti dari akun ini dihapus.';
 
   @override
   String accountsRefusedTitle(String company) {
@@ -408,7 +410,7 @@ class WordsId extends Words {
 
   @override
   String get accountsCreditText =>
-      'Tambah saldo di akun Anda di sana. Lalu izinkan agen memakainya lagi.';
+      'Isi saldo akun Anda di sana. Lalu izinkan agen memakainya lagi.';
 
   @override
   String accountsOpenCompany(String company) {
@@ -417,7 +419,7 @@ class WordsId extends Words {
 
   @override
   String accountsFailingTitle(String company) {
-    return '$company terakhir menjawab dengan error';
+    return '$company terakhir kali menjawab dengan error';
   }
 
   @override
@@ -495,7 +497,7 @@ class WordsId extends Words {
 
   @override
   String accountsCompanySays(String company, String message) {
-    return '$company berkata: “$message”';
+    return 'Pesan dari $company: “$message”';
   }
 
   @override
@@ -528,7 +530,7 @@ class WordsId extends Words {
 
   @override
   String get accountsFinishText =>
-      'Masuk di sana lalu kembali. Halaman ini lalu berlanjut sendiri.';
+      'Masuk di sana, lalu kembali ke sini. Halaman ini akan berlanjut sendiri.';
 
   @override
   String get accountsFinishCode => 'Masuk di sana dan masukkan kode ini.';
@@ -551,15 +553,15 @@ class WordsId extends Words {
 
   @override
   String get accountsAddressPlain =>
-      'Tidak terenkripsi. Tidak masalah di jaringan yang Anda percaya.';
+      'Tidak terenkripsi. Tidak masalah di jaringan yang Anda percayai.';
 
   @override
   String get accountsAddressNotPrivate =>
-      'Di luar jaringan Anda sendiri, gunakan https. Tanpa itu, orang lain bisa membaca yang Anda kirim.';
+      'Di luar jaringan Anda sendiri, gunakan https. Tanpa itu, orang lain bisa membaca apa yang Anda kirim.';
 
   @override
   String get accountsAddressPassword =>
-      'Jangan masukkan kata sandi di alamat. Taruh kunci di kolomnya sendiri.';
+      'Jangan cantumkan kata sandi di alamat. Masukkan kunci di kolomnya sendiri.';
 
   @override
   String get accountsNameLabel => 'Nama';
@@ -597,7 +599,7 @@ class WordsId extends Words {
   String get accountsStartChatting => 'Mulai mengobrol';
 
   @override
-  String get accountsSignedOut => 'Sudah keluar';
+  String get accountsSignedOut => 'Sesi masuk berakhir';
 
   @override
   String get accountsPlanUsedUp => 'Batas tercapai untuk sementara';
@@ -607,17 +609,17 @@ class WordsId extends Words {
 
   @override
   String accountsDefaultSignedOut(String company) {
-    return '$company, tempat model bawaan Anda, telah mengeluarkan Anda.';
+    return '$company, tempat model bawaan Anda, telah mengakhiri sesi masuk Anda.';
   }
 
   @override
   String accountsDefaultPlan(String company) {
-    return '$company, tempat model bawaan Anda, sedang mencapai batasnya.';
+    return '$company, tempat model bawaan Anda, sudah mencapai batas untuk saat ini.';
   }
 
   @override
   String accountsSignedOutTitle(String company) {
-    return '$company telah mengeluarkan Anda';
+    return '$company telah mengakhiri sesi masuk Anda';
   }
 
   @override
@@ -626,12 +628,12 @@ class WordsId extends Words {
 
   @override
   String accountsPlanTitle(String company) {
-    return '$company sedang mencapai batasnya';
+    return '$company sudah mencapai batas untuk saat ini';
   }
 
   @override
   String get accountsPlanText =>
-      'Ini akan pulih sendiri setelah beberapa waktu. Sebelum itu, model pengganti yang menjawab jika ada.';
+      'Ini akan pulih sendiri setelah beberapa waktu. Selama itu, model pengganti yang menjawab jika ada.';
 
   @override
   String get accountsUseAgain => 'Pakai lagi';
@@ -642,11 +644,11 @@ class WordsId extends Words {
   }
 
   @override
-  String get accountsAddCredit => 'Tambah saldo';
+  String get accountsAddCredit => 'Isi saldo';
 
   @override
   String get accountsDisconnectNext =>
-      'Model bawaan Anda adalah salah satu modelnya. Model dari akun lain akan menggantikannya.';
+      'Model bawaan Anda berasal dari akun ini. Model dari akun lain akan menggantikannya.';
 
   @override
   String accountsConnectedWith(int count) {
@@ -682,11 +684,11 @@ class WordsId extends Words {
 
   @override
   String get accountsCostAnthropic =>
-      'Anda membayar Anthropic untuk yang dipakai agen Anda. Langganan Claude tidak mencakupnya.';
+      'Anda membayar pemakaian agen Anda kepada Anthropic. Langganan Claude tidak mencakupnya.';
 
   @override
   String get accountsCostOpenai =>
-      'Anda membayar OpenAI untuk yang dipakai agen Anda. Paket ChatGPT tidak mencakupnya: hubungkan yang itu sebagai “ChatGPT plan”.';
+      'Anda membayar pemakaian agen Anda kepada OpenAI. Paket ChatGPT tidak mencakupnya: hubungkan paket itu sebagai “ChatGPT plan”.';
 
   @override
   String get accountsCostOpenrouter =>
@@ -694,30 +696,29 @@ class WordsId extends Words {
 
   @override
   String accountsCostByUse(String company) {
-    return 'Anda membayar $company untuk yang dipakai agen Anda.';
+    return 'Anda membayar pemakaian agen Anda kepada $company.';
   }
 
   @override
   String accountsCostCredit(String company) {
-    return 'Anda membeli saldo di $company, dan yang dipakai agen Anda dibayar dari sana.';
+    return 'Anda membeli saldo di $company, dan pemakaian agen Anda dibayar dari saldo itu.';
   }
 
   @override
   String accountsCostFree(String company) {
-    return 'Gratis dalam batas tertentu. Di luar itu, $company menagih yang dipakai agen Anda.';
+    return 'Gratis dalam batas tertentu. Di atas batas itu, $company menagih pemakaian agen Anda.';
   }
 
   @override
   String get accountsCostPlan =>
-      'Paket Anda di sana menentukan seberapa banyak yang bisa dipakai agen.';
+      'Paket Anda di sana menentukan seberapa banyak agen Anda bisa memakainya.';
 
   @override
-  String get accountsCostAws =>
-      'AWS menagih Anda untuk yang dipakai agen Anda.';
+  String get accountsCostAws => 'AWS menagih Anda untuk pemakaian agen Anda.';
 
   @override
   String accountsCostUnknown(String company) {
-    return 'Cek di $company berapa biaya untuk yang dipakai agen Anda.';
+    return 'Cek di $company berapa biaya pemakaian agen Anda.';
   }
 
   @override
@@ -727,7 +728,7 @@ class WordsId extends Words {
 
   @override
   String accountsTooSlow(String company) {
-    return '$company tidak menjawab tepat waktu. Coba lagi.';
+    return '$company terlalu lama tidak menjawab. Coba lagi.';
   }
 
   @override
@@ -742,7 +743,7 @@ class WordsId extends Words {
 
   @override
   String accountsCompanyBusy(String company) {
-    return '$company meminta Anda menunggu. Coba lagi sebentar.';
+    return '$company meminta Anda menunggu. Coba lagi beberapa saat lagi.';
   }
 
   @override
@@ -792,7 +793,7 @@ class WordsId extends Words {
 
   @override
   String get accountsServerOpenText =>
-      'Secara bawaan, program model hanya menjawab komputer tempatnya berjalan. Di LM Studio, aktifkan “Serve on Local Network”. Untuk Ollama, atur OLLAMA_HOST ke 0.0.0.0 lalu mulai lagi. Setelah itu semua orang di jaringan Anda bisa memakainya.';
+      'Secara bawaan, program model hanya menjawab komputer tempatnya berjalan. Di LM Studio, aktifkan “Serve on Local Network”. Untuk Ollama, atur OLLAMA_HOST ke 0.0.0.0 lalu jalankan ulang. Setelah itu semua orang di jaringan Anda bisa memakainya.';
 
   @override
   String accountsServerHow(String program) {
@@ -813,7 +814,7 @@ class WordsId extends Words {
   String get accountsServerMoreText => 'Keduanya opsional.';
 
   @override
-  String get accountsServerKeyKept => 'Kosongkan agar tetap';
+  String get accountsServerKeyKept => 'Kosongkan jika tidak diubah';
 
   @override
   String get accountsServerMoved =>
@@ -821,7 +822,7 @@ class WordsId extends Words {
 
   @override
   String get accountsNeedsCredit =>
-      'Jika akun Anda belum punya saldo, tambahkan dulu sebelum mulai.';
+      'Jika akun Anda belum punya saldo, isi dulu sebelum mulai.';
 
   @override
   String get accountsServerKeyAgain => 'Alamat baru butuh kunci lagi.';
@@ -846,11 +847,11 @@ class WordsId extends Words {
 
   @override
   String get accountsMemoryHelp =>
-      'Pilih sesuai yang diatur di server Anda, sering disebut panjang konteks. Jika Anda memilih lebih dari itu, chat panjang akan gagal. Jika kurang, chat dipersingkat terlalu cepat.';
+      'Pilih sesuai yang diatur di server Anda. Di sana ini sering disebut “context length”. Jika Anda memilih lebih dari itu, chat panjang akan gagal. Jika kurang, chat dipersingkat terlalu cepat.';
 
   @override
   String get accountsServerOpenOllama =>
-      'Secara bawaan, Ollama hanya menjawab komputer tempatnya berjalan. Atur OLLAMA_HOST ke 0.0.0.0 di sana dan mulai Ollama lagi. Setelah itu semua orang di jaringan Anda bisa memakainya.';
+      'Secara bawaan, Ollama hanya menjawab komputer tempatnya berjalan. Atur OLLAMA_HOST ke 0.0.0.0 di sana, lalu jalankan ulang Ollama. Setelah itu semua orang di jaringan Anda bisa memakainya.';
 
   @override
   String get accountsServerOpenStudio =>
@@ -931,7 +932,7 @@ class WordsId extends Words {
 
   @override
   String accountsReplaces(String company) {
-    return 'Ini menggantikan yang tersimpan sekarang, yang lalu dihapus dari ponsel ini. Jika kunci lama bocor, hapus juga di $company.';
+    return 'Kunci ini menggantikan yang tersimpan sekarang, dan yang lama dihapus dari ponsel ini. Jika kunci lama bocor, hapus juga di $company.';
   }
 
   @override
@@ -981,7 +982,7 @@ class WordsId extends Words {
 
   @override
   String get accountsMediaText =>
-      'Untuk model yang tidak bisa mendengar, pesan suara diubah jadi teks. Satu gambar berbiaya beberapa sen.';
+      'Untuk model yang tidak bisa mendengar, pesan suara diubah jadi teks. Biaya satu gambar beberapa sen dolar.';
 
   @override
   String get accountsVoiceNotes => 'Pesan suara';
@@ -997,7 +998,7 @@ class WordsId extends Words {
 
   @override
   String get accountsMediaPhoneCannot =>
-      'Ponsel ini tidak bisa mengubah rekaman jadi teks sendiri.';
+      'Ponsel ini sendiri tidak bisa mengubah rekaman jadi teks.';
 
   @override
   String get accountsMediaPhoneText => 'Rekaman tetap di ponsel ini.';
@@ -1008,7 +1009,7 @@ class WordsId extends Words {
 
   @override
   String get accountsMediaPhoneLanguage =>
-      'Ponsel ini tidak bisa mengubah rekaman dalam bahasa Anda jadi teks sendiri.';
+      'Ponsel ini sendiri tidak bisa mengubah rekaman dalam bahasa Anda jadi teks.';
 
   @override
   String get accountsVoiceNever => 'Jangan ubah jadi teks';
@@ -1091,7 +1092,8 @@ class WordsId extends Words {
   String get agentsGone => 'Agen ini sudah tidak ada di sini';
 
   @override
-  String get agentsGoneMore => 'Sudah dihapus atau diganti nama di mesinnya.';
+  String get agentsGoneMore =>
+      'Sudah dihapus atau diganti namanya di mesinnya.';
 
   @override
   String agentsElsewhere(String name) {
@@ -1100,7 +1102,7 @@ class WordsId extends Words {
 
   @override
   String agentsElsewhereMore(String machine) {
-    return 'Tinggalnya di $machine. Ubah di sana.';
+    return 'Agen ini ada di $machine. Ubah di sana.';
   }
 
   @override
@@ -1355,7 +1357,7 @@ class WordsId extends Words {
   String get agentsTypePlanner => 'Perencanaan';
 
   @override
-  String get agentsTypePlannerMore => 'Merapikan janji temu dan daftar';
+  String get agentsTypePlannerMore => 'Mengatur janji temu dan daftar';
 
   @override
   String get agentsTypePlannerName => 'Juno';
@@ -1440,7 +1442,7 @@ class WordsId extends Words {
 
   @override
   String agentsTextReplaced(String name) {
-    return 'Disimpan. Ini menggantikan yang ditulis $name sementara itu.';
+    return 'Disimpan. Ini menggantikan yang baru saja ditulis $name.';
   }
 
   @override
@@ -1498,7 +1500,7 @@ class WordsId extends Words {
   }
 
   @override
-  String get agentsFallbacks => 'Jika tidak menjawab';
+  String get agentsFallbacks => 'Jika model tidak menjawab';
 
   @override
   String agentsFallbacksNone(String name) {
@@ -1616,7 +1618,7 @@ class WordsId extends Words {
 
   @override
   String agentsMemoryChanged(String name) {
-    return '$name sudah mengubahnya sementara itu. Simpan lagi agar punya Anda juga tersimpan.';
+    return '$name baru saja mengubahnya. Simpan lagi agar punya Anda juga tersimpan.';
   }
 
   @override
@@ -1650,7 +1652,7 @@ class WordsId extends Words {
 
   @override
   String get agentsAskNeverWarning =>
-      'Agen bisa menulis kepada orang, menghapus sesuatu, dan melihat data pribadi, dan Anda baru mengetahuinya setelahnya. Teks di internet bisa menyesatkannya.';
+      'Dengan begitu, agen bisa mengirim pesan ke orang lain, menghapus sesuatu, dan melihat data pribadi, dan Anda baru tahu setelahnya. Teks di internet bisa menyesatkannya.';
 
   @override
   String get agentsAskNeverConfirm => 'Jangan pernah bertanya';
@@ -1773,7 +1775,7 @@ class WordsId extends Words {
   }
 
   @override
-  String get agentsToolsLacking => 'Perlu sesuatu dulu';
+  String get agentsToolsLacking => 'Perlu disiapkan dulu';
 
   @override
   String get agentsToolsConnect => 'Hubungkan layanan';
@@ -1791,7 +1793,7 @@ class WordsId extends Words {
 
   @override
   String get agentsLacksMessenger =>
-      'Belum ada aplikasi perpesanan terhubung. Hubungkan satu.';
+      'Belum ada aplikasi perpesanan yang terhubung. Hubungkan satu.';
 
   @override
   String get agentsLacksService => 'Tidak terhubung. Lihat alasannya.';
@@ -1847,7 +1849,7 @@ class WordsId extends Words {
   String get agentsSkillsApp => 'Bawaan aplikasi';
 
   @override
-  String get agentsSkillOff => 'Mati';
+  String get agentsSkillOff => 'Nonaktif';
 
   @override
   String get agentsSkillWrite => 'Tulis keahlian';
@@ -2126,7 +2128,7 @@ class WordsId extends Words {
 
   @override
   String agentsFileLook(String name) {
-    return 'Tampilkan $name layar penuh';
+    return 'Tampilkan $name dalam layar penuh';
   }
 
   @override
@@ -2309,10 +2311,10 @@ class WordsId extends Words {
   String get appOwnerErase => 'Menghapus semua yang ada di FlutterClaw.';
 
   @override
-  String get appOwnerAccess => 'Lets others use your agents.';
+  String get appOwnerAccess => 'Mengizinkan orang lain memakai agen Anda.';
 
   @override
-  String get appOwnerRestore => 'Replaces everything with a backup.';
+  String get appOwnerRestore => 'Mengganti semuanya dengan isi cadangan.';
 
   @override
   String get askAllowed => 'Anda mengizinkannya';
@@ -2337,13 +2339,13 @@ class WordsId extends Words {
   }
 
   @override
-  String get askAllowedElsewhere => 'Diizinkan di perangkat lain';
+  String get askAllowedElsewhere => 'Diizinkan lewat perangkat lain';
 
   @override
-  String get askDeniedElsewhere => 'Tidak diizinkan di perangkat lain';
+  String get askDeniedElsewhere => 'Ditolak lewat perangkat lain';
 
   @override
-  String get askSettledElsewhere => 'Dijawab di perangkat lain';
+  String get askSettledElsewhere => 'Dijawab lewat perangkat lain';
 
   @override
   String get askSettled => 'Sudah dijawab';
@@ -2361,7 +2363,7 @@ class WordsId extends Words {
 
   @override
   String get askExpired =>
-      'Tidak dilakukan. Tidak ada yang menjawab tepat waktu.';
+      'Tidak dilakukan. Tidak ada yang menjawab sampai batas waktu.';
 
   @override
   String get askWithdrawn => 'Sudah tidak diperlukan';
@@ -2371,7 +2373,7 @@ class WordsId extends Words {
 
   @override
   String askOffline(String machine) {
-    return '$machine tidak terhubung. Anda bisa menjawab saat sudah kembali.';
+    return '$machine tidak terhubung. Anda bisa menjawab setelah terhubung lagi.';
   }
 
   @override
@@ -2600,7 +2602,7 @@ class WordsId extends Words {
 
   @override
   String get channelsText =>
-      'Tulis kepada agen Anda dari aplikasi perpesanan yang sudah Anda pakai.';
+      'Kirim pesan ke agen Anda dari aplikasi perpesanan yang sudah Anda pakai.';
 
   @override
   String get channelsBackgroundIos =>
@@ -2618,7 +2620,7 @@ class WordsId extends Words {
 
   @override
   String channelsPersonWaits(String name) {
-    return '$name ingin menulis';
+    return '$name ingin mengirim pesan';
   }
 
   @override
@@ -2645,7 +2647,7 @@ class WordsId extends Words {
   String get channelsAboutSlack => 'Untuk tim Anda di kantor';
 
   @override
-  String get channelsAboutSignal => 'Untuk yang menjalankan server Signal';
+  String get channelsAboutSignal => 'Untuk Anda yang menjalankan server Signal';
 
   @override
   String get channelsAboutWhatsapp =>
@@ -2671,7 +2673,7 @@ class WordsId extends Words {
   String get channelsAttention => 'Perlu diperhatikan';
 
   @override
-  String get channelsOff => 'Mati';
+  String get channelsOff => 'Nonaktif';
 
   @override
   String get channelsNotTelegramToken =>
@@ -2688,7 +2690,7 @@ class WordsId extends Words {
 
   @override
   String get channelsNotPrivate =>
-      'Di luar jaringan Anda sendiri, gunakan https. Tanpa itu, orang lain bisa membaca yang Anda kirim.';
+      'Di luar jaringan Anda sendiri, gunakan https. Tanpa itu, orang lain bisa membaca apa yang Anda kirim.';
 
   @override
   String get channelsNotNumber => 'Awali dengan + dan kode negara.';
@@ -2698,7 +2700,7 @@ class WordsId extends Words {
 
   @override
   String get channelsWhatsappText =>
-      'Ponsel ini tidak bisa terhubung ke WhatsApp sendiri. WhatsApp berjalan lewat mesin Hermes atau OpenClaw yang terhubung.';
+      'Ponsel ini sendiri tidak bisa terhubung ke WhatsApp. WhatsApp berjalan lewat mesin Hermes atau OpenClaw yang terhubung.';
 
   @override
   String get channelsWhatsappMachines => 'Tampilkan mesin';
@@ -2730,7 +2732,7 @@ class WordsId extends Words {
   String get channelsConnect => 'Hubungkan';
 
   @override
-  String get channelsKept => 'Kosongkan agar tetap';
+  String get channelsKept => 'Kosongkan jika tidak diubah';
 
   @override
   String get channelsToken => 'Token bot';
@@ -2778,7 +2780,7 @@ class WordsId extends Words {
 
   @override
   String get channelsTelegramCreateText =>
-      'Buka @BotFather di Telegram dan kirim /newbot. Ia akan meminta nama, yang dilihat orang, dan nama pengguna yang berakhiran “bot”.';
+      'Buka @BotFather di Telegram dan kirim /newbot. BotFather akan meminta nama, yang dilihat orang, dan nama pengguna yang berakhiran “bot”.';
 
   @override
   String get channelsOpenBotFather => 'Buka @BotFather';
@@ -2801,7 +2803,7 @@ class WordsId extends Words {
 
   @override
   String get channelsDiscordIntentText =>
-      'Masih di Bot, aktifkan Message Content Intent. Tanpanya, agen Anda tidak bisa membaca yang ditulis orang.';
+      'Masih di Bot, aktifkan Message Content Intent. Tanpanya, agen Anda tidak bisa membaca apa yang ditulis orang.';
 
   @override
   String get channelsDiscordToken => 'Tempel tokennya';
@@ -2819,10 +2821,10 @@ class WordsId extends Words {
 
   @override
   String get channelsDiscordInviteText =>
-      'Pilih server yang Anda kelola dan izinkan yang diminta bot. Anda harus satu server dengannya, juga untuk pesan langsung.';
+      'Pilih server yang Anda kelola dan izinkan yang diminta bot. Anda harus berada di server yang sama dengan bot, juga untuk pesan langsung.';
 
   @override
-  String get channelsAddToServer => 'Tambah ke server';
+  String get channelsAddToServer => 'Tambahkan ke server';
 
   @override
   String get channelsSlackCreate => 'Buat aplikasinya';
@@ -2835,7 +2837,7 @@ class WordsId extends Words {
   String get channelsCopyManifest => 'Salin manifes';
 
   @override
-  String get channelsOpenSlack => 'Buka aplikasi Slack';
+  String get channelsOpenSlack => 'Buka halaman aplikasi di Slack';
 
   @override
   String get channelsSlackInstall => 'Pasang lalu salin token bot';
@@ -2873,7 +2875,7 @@ class WordsId extends Words {
 
   @override
   String get channelsSignalNumberText =>
-      'Nomor yang didaftarkan atau ditautkan ke server. Jika nomor Anda sendiri, tulis ke Catatan Pribadi.';
+      'Nomor yang didaftarkan atau ditautkan ke server. Jika itu nomor Anda sendiri, kirim pesan ke Catatan Pribadi.';
 
   @override
   String get channelsSignalProxy => 'Info masuk proxy';
@@ -2910,7 +2912,7 @@ class WordsId extends Words {
 
   @override
   String get channelsRemoveText =>
-      'Token dan daftar orang yang boleh menulis dihapus dari ponsel ini. Chat tetap ada.';
+      'Token dan daftar orang yang boleh mengirim pesan dihapus dari ponsel ini. Chat tetap ada.';
 
   @override
   String get channelsMe => 'Ini saya';
@@ -2948,17 +2950,17 @@ class WordsId extends Words {
 
   @override
   String get channelsAnswersText =>
-      'Semua yang boleh menulis di sini berbicara dengan agen ini, dengan memori dan alatnya.';
+      'Semua orang yang boleh mengirim pesan di sini berbicara dengan agen ini, lengkap dengan memori dan alatnya.';
 
   @override
   String get channelsNoAgent => 'Pilih agen';
 
   @override
-  String get channelsWho => 'Siapa yang boleh menulis';
+  String get channelsWho => 'Siapa yang boleh mengirim pesan';
 
   @override
   String get channelsOwnerHelp =>
-      'Pemilik selalu boleh menulis. Dari chat mereka, mereka bisa mengizinkan permintaan agen Anda. Hanya Anda yang sebaiknya menjadi pemilik.';
+      'Pemilik selalu boleh mengirim pesan. Dari chat mereka, pemilik bisa mengizinkan permintaan agen Anda. Sebaiknya hanya Anda yang menjadi pemilik.';
 
   @override
   String get channelsPolicyAsk => 'Tanya saya soal orang baru';
@@ -2992,17 +2994,17 @@ class WordsId extends Words {
 
   @override
   String get channelsGroupsText =>
-      'Semua orang di grup ini bisa menulis kepada agen Anda.';
+      'Semua orang di grup ini bisa mengirim pesan ke agen Anda.';
 
   @override
   String get channelsOnlyMentioned => 'Menjawab saat disebut';
 
   @override
-  String get channelsProgress => 'Tampilkan yang sedang dilakukan';
+  String get channelsProgress => 'Tampilkan yang sedang dikerjakan';
 
   @override
   String get channelsProgressText =>
-      'Saat agen bekerja, sebaris pesan di chat menyebut yang sedang dilakukan';
+      'Saat agen bekerja, satu baris di chat menunjukkan apa yang sedang dikerjakannya';
 
   @override
   String channelsDetails(String message) {
@@ -3016,7 +3018,7 @@ class WordsId extends Words {
 
   @override
   String channelsBusy(String messenger) {
-    return '$messenger meminta Anda menunggu. Coba lagi sebentar.';
+    return '$messenger meminta Anda menunggu. Coba lagi beberapa saat lagi.';
   }
 
   @override
@@ -3034,7 +3036,7 @@ class WordsId extends Words {
 
   @override
   String get channelsRefusedElsewhere =>
-      'Program lain sedang menerima pesannya. Hentikan di sana, atau buat bot baru untuk ponsel ini. Jika baru saja Anda pindahkan ke sini, coba lagi satu menit lagi.';
+      'Program lain sedang menerima pesannya. Hentikan di sana, atau buat bot baru untuk ponsel ini. Jika baru saja Anda pindahkan ke sini, coba lagi dalam satu menit.';
 
   @override
   String get channelsRefusedDiscordToken =>
@@ -3042,7 +3044,7 @@ class WordsId extends Words {
 
   @override
   String get channelsRefusedIntent =>
-      'Bot belum boleh membaca pesan. Di developer portal, di Bot, aktifkan Message Content Intent lalu simpan. Setelah itu coba lagi.';
+      'Bot belum boleh membaca pesan. Di developer portal, buka Bot, aktifkan Message Content Intent, lalu simpan. Setelah itu coba lagi.';
 
   @override
   String get channelsRefusedSlackToken =>
@@ -3054,7 +3056,7 @@ class WordsId extends Words {
 
   @override
   String get channelsRefusedSocket =>
-      'Socket Mode mati. Buka aplikasi Anda di Slack dan aktifkan di Socket Mode. Lalu coba lagi.';
+      'Socket Mode nonaktif. Buka aplikasi Anda di Slack dan aktifkan di bagian Socket Mode. Lalu coba lagi.';
 
   @override
   String get channelsRefusedNumber =>
@@ -3073,20 +3075,20 @@ class WordsId extends Words {
 
   @override
   String channelsFirstText(String messenger) {
-    return 'Tulis pesan apa saja ke bot di $messenger. Lalu pesan itu muncul di sini. Ketuk “Ini saya” di sebelahnya.';
+    return 'Kirim pesan apa saja ke bot di $messenger. Pesan itu lalu muncul di sini. Ketuk “Ini saya” di sebelahnya.';
   }
 
   @override
   String get channelsFirstDiscord =>
-      'Tambahkan bot ke server tempat Anda berada, lalu kirim pesan langsung. Lalu pesan itu muncul di sini. Ketuk “Ini saya” di sebelahnya.';
+      'Tambahkan bot ke server tempat Anda berada, lalu kirim pesan langsung kepadanya. Pesan itu lalu muncul di sini. Ketuk “Ini saya” di sebelahnya.';
 
   @override
   String get channelsFirstSlack =>
-      'Temukan aplikasinya di Apps di Slack dan kirim pesan. Lalu pesan itu muncul di sini. Ketuk “Ini saya” di sebelahnya.';
+      'Temukan aplikasinya di bagian Apps di Slack dan kirim pesan. Pesan itu lalu muncul di sini. Ketuk “Ini saya” di sebelahnya.';
 
   @override
   String get channelsFirstSignal =>
-      'Tulis ke nomornya, atau ke Catatan Pribadi jika nomor itu milik Anda. Jika pesan muncul di sini, ketuk “Ini saya” di sebelahnya.';
+      'Kirim pesan ke nomornya, atau ke Catatan Pribadi jika nomor itu milik Anda. Jika pesan muncul di sini, ketuk “Ini saya” di sebelahnya.';
 
   @override
   String channelsFirstOpen(String messenger) {
@@ -3095,7 +3097,7 @@ class WordsId extends Words {
 
   @override
   String channelsRemoved(String name) {
-    return '$name tidak boleh menulis lagi.';
+    return '$name tidak boleh mengirim pesan lagi.';
   }
 
   @override
@@ -3105,7 +3107,7 @@ class WordsId extends Words {
 
   @override
   String get channelsNobody =>
-      'Daftar kosong, jadi tidak ada yang mendapat jawaban. Pilih “Tanya saya soal orang baru” sampai Anda sendiri sudah menulis ke bot.';
+      'Daftar kosong, jadi tidak ada yang mendapat jawaban. Pilih “Tanya saya soal orang baru” sampai Anda sendiri sudah mengirim pesan ke bot.';
 
   @override
   String get channelsAddOwner => 'Tambahkan diri Anda';
@@ -3145,7 +3147,7 @@ class WordsId extends Words {
 
   @override
   String get channelsFindTelegram =>
-      'Setiap akun Telegram punya nomor yang tidak ditampilkan aplikasinya. Jika tidak tahu, cukup kirim pesan ke bot: penulisnya lalu muncul di sini.';
+      'Setiap akun Telegram punya nomor yang tidak ditampilkan aplikasinya. Jika Anda tidak tahu nomornya, cukup kirim pesan ke bot: pengirimnya lalu muncul di sini.';
 
   @override
   String get channelsFindDiscord =>
@@ -3157,7 +3159,7 @@ class WordsId extends Words {
 
   @override
   String get channelsFindSignal =>
-      'Dengan + dan kode negara. Untuk orang yang menyembunyikan nomornya, cukup satu pesan: penulisnya lalu muncul di sini.';
+      'Dengan + dan kode negara. Untuk orang yang menyembunyikan nomornya, cukup satu pesan: pengirimnya lalu muncul di sini.';
 
   @override
   String get channelsFindTelegramGroup =>
@@ -3219,7 +3221,8 @@ class WordsId extends Words {
       'Agen yang sama seperti di pesan langsung. Anda bisa memilih yang lain untuk grup ini.';
 
   @override
-  String get channelsGroupOwnAgent => 'Agen ini hanya menjawab di grup ini.';
+  String get channelsGroupOwnAgent =>
+      'Anda memilih agen ini untuk grup ini. Chat lain tetap memakai agennya masing-masing.';
 
   @override
   String get channelsGroupEverybody => 'Semua orang di grup';
@@ -3228,7 +3231,7 @@ class WordsId extends Words {
   String get channelsGroupList => 'Hanya orang di daftar';
 
   @override
-  String get channelsGroupListText => 'Pemilik selalu boleh menulis.';
+  String get channelsGroupListText => 'Pemilik selalu boleh mengirim pesan.';
 
   @override
   String get channelsGroupNobody =>
@@ -3256,7 +3259,7 @@ class WordsId extends Words {
 
   @override
   String get channelsTelegramPrivacy =>
-      'Telegram hanya menampilkan pesan yang menyebut bot kepada bot. Untuk mengubahnya, kirim /setprivacy ke @BotFather dan pilih Disable. Lalu keluarkan bot dari grup dan tambahkan lagi.';
+      'Telegram hanya meneruskan pesan yang menyebut bot kepada bot itu. Untuk mengubahnya, kirim /setprivacy ke @BotFather dan pilih Disable. Lalu keluarkan bot dari grup dan tambahkan lagi.';
 
   @override
   String get channelsTelegramPasteText =>
@@ -3293,7 +3296,7 @@ class WordsId extends Words {
 
   @override
   String channelsFaultOutdated(String messenger) {
-    return '$messenger tidak lagi berkomunikasi dengan versi FlutterClaw ini. Perbarui aplikasi.';
+    return '$messenger tidak lagi mendukung versi FlutterClaw ini. Perbarui aplikasi.';
   }
 
   @override
@@ -3321,7 +3324,7 @@ class WordsId extends Words {
 
   @override
   String channelsFaultNoAnswer(String messenger) {
-    return '$messenger tidak menjawab tepat waktu. Coba lagi.';
+    return '$messenger terlalu lama tidak menjawab. Coba lagi.';
   }
 
   @override
@@ -3344,9 +3347,9 @@ class WordsId extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Hanya pemilik dan $count orang yang boleh menulis',
-      one: 'Hanya pemilik dan 1 orang yang boleh menulis',
-      zero: 'Hanya pemilik yang boleh menulis',
+      other: 'Hanya pemilik dan $count orang yang boleh mengirim pesan',
+      one: 'Hanya pemilik dan 1 orang yang boleh mengirim pesan',
+      zero: 'Hanya pemilik yang boleh mengirim pesan',
     );
     return '$_temp0';
   }
@@ -3399,16 +3402,16 @@ class WordsId extends Words {
   String get chatDetails => 'Detail';
 
   @override
-  String get chatInput => 'Masukan';
+  String get chatInput => 'Input';
 
   @override
-  String get chatOutput => 'Keluaran';
+  String get chatOutput => 'Output';
 
   @override
-  String get chatOutputCut => 'Keluaran, hanya bagian awal';
+  String get chatOutputCut => 'Output, hanya bagian awal';
 
   @override
-  String get chatNoOutput => 'Tidak ada keluaran';
+  String get chatNoOutput => 'Tidak ada output';
 
   @override
   String get chatCommand => 'Perintah';
@@ -3643,16 +3646,16 @@ class WordsId extends Words {
   String get chatSpeaking => 'Berbicara';
 
   @override
-  String get chatMuted => 'Dibisukan';
+  String get chatMuted => 'Mik mati';
 
   @override
   String get chatConnecting => 'Menghubungkan';
 
   @override
-  String get chatMute => 'Bisukan';
+  String get chatMute => 'Matikan mik';
 
   @override
-  String get chatUnmute => 'Aktifkan mik';
+  String get chatUnmute => 'Nyalakan mik';
 
   @override
   String get chatSpeaker => 'Speaker';
@@ -3862,7 +3865,7 @@ class WordsId extends Words {
 
   @override
   String chatFailNoAccountMore(String agent) {
-    return '$agent butuh satu untuk berpikir. Pesan Anda aman.';
+    return '$agent membutuhkannya untuk berpikir. Pesan Anda aman.';
   }
 
   @override
@@ -3875,12 +3878,12 @@ class WordsId extends Words {
 
   @override
   String chatFailRefused(String provider) {
-    return '$provider tidak menerima info masuk lagi';
+    return '$provider tidak lagi menerima info masuk';
   }
 
   @override
   String get chatFailRefusedUnnamed =>
-      'Penyedia AI tidak menerima info masuk lagi';
+      'Penyedia AI tidak lagi menerima info masuk';
 
   @override
   String get chatFailRefusedMore =>
@@ -3904,7 +3907,7 @@ class WordsId extends Words {
 
   @override
   String get chatFailCreditMore =>
-      'Tambah saldo di sana, atau pilih model dari akun lain.';
+      'Isi saldo di sana, atau pilih model dari akun lain.';
 
   @override
   String get chatOpenBilling => 'Buka tagihan';
@@ -3984,7 +3987,7 @@ class WordsId extends Words {
   }
 
   @override
-  String get chatFailTimeout => 'Penyedia AI terlalu lama';
+  String get chatFailTimeout => 'Penyedia AI terlalu lama merespons';
 
   @override
   String get chatFailSafe => 'Tidak ada yang hilang.';
@@ -3996,7 +3999,7 @@ class WordsId extends Words {
 
   @override
   String get chatFailStepsMore =>
-      'Sudah dilakukan semua langkah yang boleh dilakukan tanpa Anda.';
+      'Jumlah langkah yang boleh dilakukan tanpa Anda sudah habis.';
 
   @override
   String chatFailInterrupted(String agent) {
@@ -4005,7 +4008,7 @@ class WordsId extends Words {
 
   @override
   String get chatFailInterruptedMore =>
-      'Yang sudah dikerjakan sampai saat itu disimpan.';
+      'Yang sudah dikerjakan sampai saat itu tetap tersimpan.';
 
   @override
   String chatFailOther(String agent) {
@@ -4196,7 +4199,7 @@ class WordsId extends Words {
 
   @override
   String get chatIdeaDaySaid =>
-      'Lihat kalender saya hari ini dan bantu saya merencanakan hari.';
+      'Lihat kalender saya hari ini dan bantu saya menyusun rencana untuk hari ini.';
 
   @override
   String get chatIdeaRemind => 'Ingatkan saya';
@@ -4481,7 +4484,8 @@ class WordsId extends Words {
   String get chatsShowOlder => 'Tampilkan chat lama';
 
   @override
-  String get chatsNoneRecent => 'Tidak ada di antara chat terbaru Anda.';
+  String get chatsNoneRecent =>
+      'Tidak ada yang cocok di antara chat terbaru Anda.';
 
   @override
   String get chatsUnknown => 'Tidak ada yang ditampilkan';
@@ -4509,7 +4513,7 @@ class WordsId extends Words {
   String get chatsArchive => 'Arsipkan';
 
   @override
-  String get chatsUnarchive => 'Batal arsipkan';
+  String get chatsUnarchive => 'Batalkan arsip';
 
   @override
   String get chatsArchivedDone => 'Chat diarsipkan';
@@ -4539,7 +4543,7 @@ class WordsId extends Words {
 
   @override
   String get chatsArchiveEmptyText =>
-      'Arsipkan chat untuk menyimpannya tanpa kehilangannya.';
+      'Arsipkan chat untuk menyingkirkannya dari daftar tanpa menghapusnya.';
 
   @override
   String get deedReadFileNow => 'Membaca file';
@@ -5066,7 +5070,7 @@ class WordsId extends Words {
 
   @override
   String deedTakePhotoAsk(String agent) {
-    return '$agent ingin mengambil foto sendiri';
+    return '$agent ingin memotret sendiri';
   }
 
   @override
@@ -5213,25 +5217,25 @@ class WordsId extends Words {
   }
 
   @override
-  String get deedAnswerNotificationNow => 'Menjawab notifikasi';
+  String get deedAnswerNotificationNow => 'Membalas notifikasi';
 
   @override
-  String get deedAnswerNotificationDone => 'Notifikasi dijawab';
+  String get deedAnswerNotificationDone => 'Notifikasi dibalas';
 
   @override
   String deedAnswerNotificationAsk(String agent) {
-    return '$agent ingin menjawab notifikasi';
+    return '$agent ingin membalas notifikasi';
   }
 
   @override
-  String get deedReadClipboardNow => 'Membaca yang Anda salin';
+  String get deedReadClipboardNow => 'Membaca apa yang Anda salin';
 
   @override
-  String get deedReadClipboardDone => 'Yang Anda salin dibaca';
+  String get deedReadClipboardDone => 'Sudah membaca apa yang Anda salin';
 
   @override
   String deedReadClipboardAsk(String agent) {
-    return '$agent ingin melihat yang Anda salin';
+    return '$agent ingin melihat apa yang Anda salin';
   }
 
   @override
@@ -5523,7 +5527,7 @@ class WordsId extends Words {
 
   @override
   String inboxSignedOut(String machine) {
-    return '$machine telah mengeluarkan Anda';
+    return '$machine telah mengakhiri sesi masuk Anda';
   }
 
   @override
@@ -5578,12 +5582,11 @@ class WordsId extends Words {
       'Jika tidak ada yang hilang, Anda bisa menghapusnya untuk mengosongkan ruang.';
 
   @override
-  String get inboxVoiceNote =>
-      'Ponsel ini tidak bisa mengubah pesan suara menjadi teks';
+  String get inboxVoiceNote => 'Ada pesan suara tanpa teks';
 
   @override
   String get inboxVoiceNoteText =>
-      'Mungkin ponsel ini tidak mengenal bahasanya. Pilih akun yang bisa melakukannya.';
+      'Mungkin ponsel ini tidak mengenal bahasanya. Pilih akun yang bisa mengubahnya jadi teks.';
 
   @override
   String inboxSignIn(String browser) {
@@ -5595,7 +5598,7 @@ class WordsId extends Words {
 
   @override
   String get inboxSignInWho =>
-      'Untuk memakai agen di ponsel ini. Izinkan hanya jika Anda sendiri sedang masuk sekarang.';
+      'Untuk memakai agen di ponsel ini. Izinkan hanya jika memang Anda sendiri yang sedang masuk saat ini.';
 
   @override
   String get inboxSignInAsk => 'Angka mana yang ditampilkan layar lain?';
@@ -5645,7 +5648,7 @@ class WordsId extends Words {
   String get inboxDevice => 'Perangkat';
 
   @override
-  String get inboxRequestCode => 'Permintaan diawali';
+  String get inboxRequestCode => 'Awal kode permintaan';
 
   @override
   String get inboxPowers =>
@@ -5696,11 +5699,11 @@ class WordsId extends Words {
 
   @override
   String get inboxPairingAgain =>
-      'Anda pernah mengizinkannya. Sekarang ia meminta lebih.';
+      'Anda pernah mengizinkannya. Sekarang aplikasi ini meminta lebih banyak.';
 
   @override
   String get inboxPairingChanged =>
-      'Anda pernah mengizinkannya, tetapi sekarang tampilannya berbeda. Jika bukan Anda yang memperbaruinya, jangan izinkan.';
+      'Anda pernah mengizinkannya, tetapi sekarang aplikasi ini tampak berbeda. Jika bukan Anda yang memperbaruinya, jangan izinkan.';
 
   @override
   String get inboxPairingWantsMore =>
@@ -5728,7 +5731,7 @@ class WordsId extends Words {
   }
 
   @override
-  String get inboxHelperOffers => 'Menawarkan';
+  String get inboxHelperOffers => 'Yang ditawarkan';
 
   @override
   String get inboxHelperWho =>
@@ -5763,16 +5766,17 @@ class WordsId extends Words {
 
   @override
   String inboxSender(String name) {
-    return '$name ingin menulis kepada agen Anda';
+    return '$name ingin mengirim pesan ke agen Anda';
   }
 
   @override
   String inboxGroup(String name) {
-    return 'Grup $name ingin menulis kepada agen Anda';
+    return 'Grup $name ingin mengirim pesan ke agen Anda';
   }
 
   @override
-  String get inboxGroupUnnamed => 'Sebuah grup ingin menulis kepada agen Anda';
+  String get inboxGroupUnnamed =>
+      'Sebuah grup ingin mengirim pesan ke agen Anda';
 
   @override
   String get inboxSenderVia => 'Aplikasi perpesanan';
@@ -5791,31 +5795,31 @@ class WordsId extends Words {
 
   @override
   String get inboxSenderWho =>
-      'Nama bisa dikarang. Orang ini melihat kode yang sama: jika ragu, minta kodenya. Siapa pun yang boleh menulis bisa memberi tugas kepada agen Anda.';
+      'Nama bisa dikarang. Orang ini melihat kode yang sama: jika ragu, minta kodenya. Siapa pun yang boleh mengirim pesan bisa memberi tugas kepada agen Anda.';
 
   @override
   String get inboxGroupWho =>
       'Semua orang di grup nantinya bisa memberi tugas kepada agen Anda dan membaca jawabannya.';
 
   @override
-  String get inboxSenderYes => 'Izinkan menulis';
+  String get inboxSenderYes => 'Izinkan orang ini';
 
   @override
-  String get inboxGroupYes => 'Izinkan grup menulis';
+  String get inboxGroupYes => 'Izinkan grup ini';
 
   @override
-  String get inboxSenderNo => 'Bukan orang ini';
+  String get inboxSenderNo => 'Tolak orang ini';
 
   @override
-  String get inboxGroupNo => 'Bukan grup ini';
+  String get inboxGroupNo => 'Tolak grup ini';
 
   @override
   String inboxSenderDone(String name) {
-    return '$name sekarang bisa menulis kepada agen Anda';
+    return '$name sekarang bisa mengirim pesan ke agen Anda';
   }
 
   @override
-  String get inboxGroupDone => 'Grup sekarang bisa menulis kepada agen Anda';
+  String get inboxGroupDone => 'Grup sekarang bisa mengirim pesan ke agen Anda';
 
   @override
   String get lendDoReadEvents => 'Acara';
@@ -5845,7 +5849,7 @@ class WordsId extends Words {
   String get lendDoCreateContact => 'Kontak baru';
 
   @override
-  String get lendDoLocate => 'Posisi ponsel ini sekarang';
+  String get lendDoLocate => 'Lokasi ponsel ini sekarang';
 
   @override
   String get lendDoReadHealth => 'Data kesehatan';
@@ -5891,7 +5895,7 @@ class WordsId extends Words {
   String get lendDoDismissNotification => 'Tutup notifikasi';
 
   @override
-  String get lendDoAnswerNotification => 'Jawaban untuk notifikasi';
+  String get lendDoAnswerNotification => 'Balasan untuk notifikasi';
 
   @override
   String get lendDoShowNotice => 'Notifikasi di ponsel ini';
@@ -5944,7 +5948,7 @@ class WordsId extends Words {
 
   @override
   String lendPrintsTo(String machine) {
-    return 'Keluaran perintah ini dikirim ke $machine dan penyedia AI yang dipakainya.';
+    return 'Output perintah ini dikirim ke $machine dan penyedia AI yang dipakainya.';
   }
 
   @override
@@ -6006,7 +6010,7 @@ class WordsId extends Words {
 
   @override
   String get lendingOwnNote =>
-      'Agen bertanya sebelum membaca sesuatu yang pribadi, mengirim sesuatu, atau menghapusnya, kecuali Anda memilih lain. Agen menambahkan acara, pengingat, dan kontak sendiri.';
+      'Agen bertanya sebelum membaca sesuatu yang pribadi, mengirim sesuatu, atau menghapusnya, kecuali Anda memilih lain. Acara, pengingat, dan kontak ditambahkan agen tanpa bertanya.';
 
   @override
   String get lendingAllowed => 'Diizinkan';
@@ -6041,11 +6045,11 @@ class WordsId extends Words {
 
   @override
   String get lendingLentNote =>
-      'Agennya bertanya kepada Anda setiap kali, kecuali untuk menampilkan notifikasi atau melihat baterai, jaringan, dan penyimpanan. Anda bisa mengubahnya untuk masing-masing.';
+      'Agennya bertanya kepada Anda setiap kali, kecuali untuk menampilkan notifikasi atau melihat baterai, jaringan, dan penyimpanan. Anda bisa mengubahnya untuk masing-masing hal.';
 
   @override
   String get lendingLentNoteHermes =>
-      'Agennya bertanya kepada Anda setiap kali. Anda bisa mengubahnya untuk masing-masing.';
+      'Agennya bertanya kepada Anda setiap kali. Anda bisa mengubahnya untuk masing-masing hal.';
 
   @override
   String get lendingEveryAgent => 'Semua agennya';
@@ -6088,12 +6092,12 @@ class WordsId extends Words {
 
   @override
   String lendingToEvery(String program) {
-    return '$program tidak menyebutkan agen mana yang bertanya. Pilihan Anda di sini berlaku untuk semuanya.';
+    return '$program tidak menyebutkan agen mana yang meminta. Pilihan Anda di sini berlaku untuk semuanya.';
   }
 
   @override
   String get lendingToUsesNote =>
-      'Agen tidak melihat apa pun yang disetel ke “Mati”.';
+      'Agen tidak melihat apa pun yang disetel ke “Nonaktif”.';
 
   @override
   String get lendingLacksHermes =>
@@ -6168,17 +6172,17 @@ class WordsId extends Words {
 
   @override
   String lendingOnTitle(String ability) {
-    return '$ability: jangan pernah bertanya?';
+    return 'Jangan pernah bertanya soal $ability?';
   }
 
   @override
   String lendingOnShellText(String agent) {
-    return '$agent kemudian bisa menjalankan perintah apa pun di Linux ponsel ini, membaca dan menghapus filenya, dan Anda tidak akan ditanya.';
+    return 'Setelah ini, $agent bisa menjalankan perintah apa pun di Linux ponsel ini, membaca dan menghapus filenya, dan Anda tidak akan ditanya.';
   }
 
   @override
   String lendingOnScreenText(String agent) {
-    return '$agent kemudian bisa melihat dan mengetuk yang ditampilkan aplikasi lain, dan Anda tidak akan ditanya.';
+    return 'Setelah ini, $agent bisa melihat dan mengetuk apa yang ditampilkan aplikasi lain, dan Anda tidak akan ditanya.';
   }
 
   @override
@@ -6196,7 +6200,7 @@ class WordsId extends Words {
 
   @override
   String get lendingPreciseNote =>
-      'Jika ini mati, hanya area yang dibagikan, dalam radius beberapa kilometer.';
+      'Jika ini nonaktif, hanya perkiraan area yang dibagikan, dalam radius beberapa kilometer.';
 
   @override
   String get lendingCalendars => 'Kalender';
@@ -6301,7 +6305,7 @@ class WordsId extends Words {
 
   @override
   String get lendingHistoryClearText =>
-      'Daftar yang dilakukan agen akan dihapus. Yang diizinkan untuk mereka tetap berlaku.';
+      'Daftar yang dilakukan agen akan dihapus. Izin yang sudah Anda berikan tetap berlaku.';
 
   @override
   String get lendingHistoryClearConfirm => 'Hapus riwayat';
@@ -6347,7 +6351,7 @@ class WordsId extends Words {
 
   @override
   String linkSignedOut(String machine) {
-    return 'Anda sudah keluar dari $machine.';
+    return 'Sesi masuk Anda di $machine sudah berakhir.';
   }
 
   @override
@@ -6440,7 +6444,7 @@ class WordsId extends Words {
   }
 
   @override
-  String get machinesSignedOut => 'Sudah keluar';
+  String get machinesSignedOut => 'Sesi masuk berakhir';
 
   @override
   String get machinesNotAccepted => 'Menunggu diterima';
@@ -6473,7 +6477,7 @@ class WordsId extends Words {
 
   @override
   String machinesRemoveWhy(String name) {
-    return 'Chat, draf, dan pesan yang belum terkirim akan hilang dari ponsel ini, dan Anda dikeluarkan. Di $name semuanya tetap seperti semula.';
+    return 'Chat, draf, dan pesan yang belum terkirim akan hilang dari ponsel ini, dan sesi masuk Anda berakhir. Di $name semuanya tetap seperti semula.';
   }
 
   @override
@@ -6547,7 +6551,7 @@ class WordsId extends Words {
 
   @override
   String machinesSignedOutText(String name) {
-    return 'Sesi masuk Anda ke $name sudah berakhir. Chat Anda masih ada di sini.';
+    return 'Sesi masuk Anda di $name sudah berakhir. Chat Anda masih ada di sini.';
   }
 
   @override
@@ -6576,7 +6580,7 @@ class WordsId extends Words {
   String get machinesCamera => 'Gambar dari kamera';
 
   @override
-  String get machinesCameraOff => 'Kamera mati untuk aplikasi ini';
+  String get machinesCameraOff => 'Kamera dinonaktifkan untuk aplikasi ini';
 
   @override
   String get machinesCameraOffWhy =>
@@ -6738,14 +6742,14 @@ class WordsId extends Words {
 
   @override
   String get machinesEncryptedWhy =>
-      'Tidak ada orang lain yang bisa membaca yang Anda kirim.';
+      'Tidak ada orang lain yang bisa membaca apa yang Anda kirim.';
 
   @override
   String get machinesNotEncrypted => 'Tidak terenkripsi';
 
   @override
   String get machinesNotEncryptedWhy =>
-      'Orang lain di jaringan Wi-Fi yang sama bisa membaca yang Anda kirim. Tidak masalah di rumah atau lewat VPN, jangan di kafe.';
+      'Orang lain di jaringan Wi-Fi yang sama bisa membaca apa yang Anda kirim. Tidak masalah di rumah atau lewat VPN, jangan di kafe.';
 
   @override
   String machinesJoined(String name) {
@@ -6809,7 +6813,7 @@ class WordsId extends Words {
 
   @override
   String get machinesFindServe =>
-      'Beri komputer alamat yang aman. Perintah ini mencetaknya; akhirannya ts.net.';
+      'Beri komputer alamat yang aman. Perintah ini akan menampilkannya; alamat itu berakhiran ts.net.';
 
   @override
   String get machinesFindAccount =>
@@ -6824,11 +6828,11 @@ class WordsId extends Words {
 
   @override
   String get machinesFindAtHomeWhy =>
-      'Dengan kata sandi milik Anda sendiri. Di jaringan Wi-Fi koneksinya tidak terenkripsi, jadi pakai jaringan yang Anda percaya. Tailscale mengenkripsinya.';
+      'Dengan kata sandi milik Anda sendiri. Di jaringan Wi-Fi koneksinya tidak terenkripsi, jadi pakai jaringan yang Anda percayai. Tailscale mengenkripsinya.';
 
   @override
   String get machinesFindLanOpen =>
-      'Buka Hermes ke jaringan Anda. Masukkan di sini alamat yang dicetaknya, atau alamat Tailscale komputer.';
+      'Buka Hermes ke jaringan Anda. Masukkan di sini alamat yang ditampilkannya, atau alamat Tailscale komputer.';
 
   @override
   String get machinesFindCode => 'Dengan kode';
@@ -6842,7 +6846,7 @@ class WordsId extends Words {
 
   @override
   String get machinesFindScan =>
-      'Pindai kode yang ditampilkan, atau tempel kode penyiapan (“setup code”) yang dicetaknya.';
+      'Pindai kode yang ditampilkan, atau tempel kode penyiapan (“setup code”) yang muncul di sana.';
 
   @override
   String get machinesFindClosed =>
@@ -7034,7 +7038,7 @@ class WordsId extends Words {
 
   @override
   String phoneMovingInWhy(String percent) {
-    return '$percent selesai. Biarkan aplikasi terbuka. Sementara itu Anda bisa memakai mesin lain.';
+    return '$percent selesai. Biarkan aplikasi terbuka. Selama itu, Anda bisa memakai mesin lain.';
   }
 
   @override
@@ -7095,8 +7099,8 @@ class WordsId extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'Jaringan sama · $count punya akses',
-      zero: 'Jaringan sama · belum ada',
+      other: 'Jaringan yang sama · $count punya akses',
+      zero: 'Jaringan yang sama · belum ada',
     );
     return '$_temp0';
   }
@@ -7171,11 +7175,10 @@ class WordsId extends Words {
       'Perangkat lain tidak bisa terhubung. Aplikasi di ponsel ini bisa meminta akses. Tidak menguras baterai.';
 
   @override
-  String get phoneReachOff => 'Tidak ada';
+  String get phoneReachOff => 'Tidak seorang pun';
 
   @override
-  String get phoneReachOffWhy =>
-      'Bahkan aplikasi lain di ponsel ini pun tidak.';
+  String get phoneReachOffWhy => 'Aplikasi lain di ponsel ini pun tidak boleh.';
 
   @override
   String get phoneReachNetwork => 'Wi-Fi yang sama atau VPN';
@@ -7249,7 +7252,7 @@ class WordsId extends Words {
 
   @override
   String phoneLastUsed(String time) {
-    return 'Terakhir di sini: $time';
+    return 'Terakhir terhubung: $time';
   }
 
   @override
@@ -7292,7 +7295,7 @@ class WordsId extends Words {
 
   @override
   String get phoneHelpersWhy =>
-      'Agen di ponsel ini bisa memakai yang ditawarkan perangkat ini.';
+      'Agen di ponsel ini bisa memakai apa yang ditawarkan perangkat-perangkat ini.';
 
   @override
   String phoneHelperCan(int count) {
@@ -7389,7 +7392,7 @@ class WordsId extends Words {
 
   @override
   String get phoneAgentWhat =>
-      'Agen di tempat lain bisa menulis kepada agen Anda';
+      'Agen di tempat lain bisa mengirim pesan ke agen Anda';
 
   @override
   String get phoneProgram => 'Program lain';
@@ -7466,7 +7469,7 @@ class WordsId extends Words {
 
   @override
   String get phoneKeyOnce =>
-      'Kunci hanya ditampilkan sekarang. Siapa pun yang memilikinya bisa memakai agen Anda.';
+      'Kunci hanya ditampilkan sekali ini. Siapa pun yang memilikinya bisa memakai agen Anda.';
 
   @override
   String get phoneKeyLabel => 'Kunci';
@@ -7500,7 +7503,7 @@ class WordsId extends Words {
   String get phoneAgentAllow => 'Izinkan agen lain terhubung.';
 
   @override
-  String get phoneAgentSwitch => 'Agen boleh menulis ke agen Anda';
+  String get phoneAgentSwitch => 'Agen lain boleh mengirim pesan ke agen Anda';
 
   @override
   String get phoneAgentSwitchWhy =>
@@ -7524,7 +7527,7 @@ class WordsId extends Words {
 
   @override
   String get phoneAgentOther =>
-      'Agen lain menganggap ponsel ini server MCP. Sebuah panggilan bisa menunggu jawaban Anda hingga 5 menit, jadi atur batas waktunya ke 6 menit.';
+      'Agen lain apa pun bisa memakai ponsel ini sebagai server MCP. Sebuah panggilan bisa menunggu jawaban Anda hingga 5 menit, jadi atur batas waktunya ke 6 menit.';
 
   @override
   String get phoneMcpAddress => 'Alamat';
@@ -7574,21 +7577,21 @@ class WordsId extends Words {
       'Mengizinkan atau menolak permintaan agen Anda, atas nama Anda.';
 
   @override
-  String get phoneMayChange => 'Ubah agen dan pengaturan';
+  String get phoneMayChange => 'Mengubah agen dan pengaturan';
 
   @override
   String get phoneMayChangeWhy => 'Agen, rutinitas, model, dan semua lainnya.';
 
   @override
   String get phoneMayNote =>
-      'Selalu bisa membaca, menulis, dan menghapus chat Anda serta file agen Anda, dan melihat cara agen diatur.';
+      'Akses ini selalu mencakup membaca, menulis, dan menghapus chat Anda serta file agen Anda, dan melihat cara agen diatur.';
 
   @override
   String get phoneMayChangeWarning =>
       'Siapa pun yang memakai aplikasi ini bisa mengubah semua di ponsel ini yang bisa Anda ubah, termasuk kunci dan model.';
 
   @override
-  String get phoneAgentMay => 'Menulis ke agen Anda';
+  String get phoneAgentMay => 'Mengirim pesan ke agen Anda';
 
   @override
   String get phoneAgentMayWhy =>
@@ -7602,7 +7605,7 @@ class WordsId extends Words {
       'Perangkat lain di Wi-Fi atau VPN yang sama harus bisa menjangkaunya dulu. Masing-masing tetap perlu izin Anda, atau kunci dari Anda.';
 
   @override
-  String get phoneOpenUp => 'Izinkan perangkat di jaringan sama';
+  String get phoneOpenUp => 'Izinkan perangkat di jaringan yang sama';
 
   @override
   String get phoneAccess => 'Akses';
@@ -7658,7 +7661,7 @@ class WordsId extends Words {
   String get phoneFactSince => 'Diizinkan sejak';
 
   @override
-  String get phoneFactLast => 'Terakhir di sini';
+  String get phoneFactLast => 'Terakhir terhubung';
 
   @override
   String get phoneLinux => 'Linux';
@@ -7748,7 +7751,7 @@ class WordsId extends Words {
   String get phoneLinuxForCode => 'Menulis dan menjalankan skrip';
 
   @override
-  String get phoneLinuxForFiles => 'Mengonversi dan mengurutkan file';
+  String get phoneLinuxForFiles => 'Mengonversi dan menata file';
 
   @override
   String get phoneLinuxForTools => 'Memasang alat yang dibutuhkan tugas';
@@ -7845,7 +7848,7 @@ class WordsId extends Words {
   String get pickEffort => 'Penalaran';
 
   @override
-  String get pickEffortNone => 'Mati';
+  String get pickEffortNone => 'Nonaktif';
 
   @override
   String get pickEffortMinimal => 'Minimal';
@@ -7971,10 +7974,10 @@ class WordsId extends Words {
   }
 
   @override
-  String get routinesLastFailed => 'Eksekusi terakhir gagal';
+  String get routinesLastFailed => 'Terakhir kali gagal';
 
   @override
-  String get routinesLastSkipped => 'Eksekusi terakhir dilewati';
+  String get routinesLastSkipped => 'Terakhir kali dilewati';
 
   @override
   String get routinesEmptyTitle => 'Biarkan agen mengerjakannya';
@@ -7998,7 +8001,7 @@ class WordsId extends Words {
 
   @override
   String get routinesExampleReviewPrompt =>
-      'Tinjau minggu saya: yang sudah selesai, yang masih terbuka, dan yang berikutnya.';
+      'Tinjau minggu saya: yang sudah selesai, yang belum selesai, dan yang berikutnya.';
 
   @override
   String get routinesExamplePlants => 'Siram tanaman';
@@ -8031,7 +8034,7 @@ class WordsId extends Words {
   String get routinesWhen => 'Kapan';
 
   @override
-  String get routinesNextRuns => 'Eksekusi berikutnya';
+  String get routinesNextRuns => 'Jadwal berikutnya';
 
   @override
   String get routinesHistory => 'Riwayat';
@@ -8094,7 +8097,7 @@ class WordsId extends Words {
   String get routinesDoneNote => 'Sudah berjalan untuk terakhir kalinya.';
 
   @override
-  String get routinesFailedTitle => 'Eksekusi terakhir gagal';
+  String get routinesFailedTitle => 'Terakhir kali gagal';
 
   @override
   String get routinesRunOk => 'Selesai';
@@ -8130,32 +8133,32 @@ class WordsId extends Words {
 
   @override
   String routinesDaily(String times) {
-    return 'Setiap hari, $times';
+    return 'Setiap hari pukul $times';
   }
 
   @override
   String routinesWorkdays(String times) {
-    return 'Hari kerja, $times';
+    return 'Setiap hari kerja pukul $times';
   }
 
   @override
   String routinesWeekends(String times) {
-    return 'Akhir pekan, $times';
+    return 'Setiap akhir pekan pukul $times';
   }
 
   @override
   String routinesEveryWeekday(String day, String times) {
-    return 'Setiap $day, $times';
+    return 'Setiap $day pukul $times';
   }
 
   @override
   String routinesOnDays(String days, String times) {
-    return '$days, $times';
+    return '$days pukul $times';
   }
 
   @override
   String routinesMonthly(String day, String times) {
-    return 'Bulanan pada tanggal $day, $times';
+    return 'Setiap bulan tanggal $day pukul $times';
   }
 
   @override
@@ -8165,12 +8168,12 @@ class WordsId extends Words {
 
   @override
   String routinesMonthlyDays(String days, String times) {
-    return 'Bulanan pada tanggal $days, $times';
+    return 'Setiap bulan tanggal $days pukul $times';
   }
 
   @override
   String routinesYearly(String date, String times) {
-    return 'Setiap tahun pada $date, $times';
+    return 'Setiap tahun tanggal $date pukul $times';
   }
 
   @override
@@ -8233,7 +8236,7 @@ class WordsId extends Words {
 
   @override
   String routinesBetween(String what, String from, String to) {
-    return '$what, $from – $to';
+    return '$what, pukul $from – $to';
   }
 
   @override
@@ -8264,7 +8267,7 @@ class WordsId extends Words {
 
   @override
   String routinesOnDate(String date) {
-    return 'pada $date';
+    return 'pada tanggal $date';
   }
 
   @override
@@ -8318,7 +8321,7 @@ class WordsId extends Words {
   String get routinesKindMonthly => 'Setiap bulan';
 
   @override
-  String get routinesKindInterval => 'Dengan selang waktu';
+  String get routinesKindInterval => 'Dengan interval tertentu';
 
   @override
   String get routinesKindCron => 'Ekspresi cron';
@@ -8375,8 +8378,7 @@ class WordsId extends Words {
   String get routinesExpression => 'Ekspresi';
 
   @override
-  String get routinesExpressionHelp =>
-      'Menit, jam, tanggal, bulan, hari dalam minggu';
+  String get routinesExpressionHelp => 'Menit, jam, tanggal, bulan, hari';
 
   @override
   String get routinesProblemPast => 'Waktu itu sudah lewat.';
@@ -8386,7 +8388,7 @@ class WordsId extends Words {
 
   @override
   String get routinesProblemInterval =>
-      'Masukkan angka minimal 1. Waktu terlama adalah satu tahun.';
+      'Masukkan angka minimal 1. Interval terpanjang adalah satu tahun.';
 
   @override
   String get routinesProblemNever => 'Hari itu tidak pernah datang.';
@@ -8439,7 +8441,7 @@ class WordsId extends Words {
   }
 
   @override
-  String get routinesRemoved => 'Rutinitas ini sudah dihapus sementara itu.';
+  String get routinesRemoved => 'Rutinitas ini sudah dihapus.';
 
   @override
   String get routinesUsualModel => 'Model agen';
@@ -8530,8 +8532,7 @@ class WordsId extends Words {
       'Jika Anda membatasi jam atau hari, pilih paling banyak 23 jam.';
 
   @override
-  String get routinesProblemHours =>
-      'Akhirnya harus lebih lambat daripada awalnya.';
+  String get routinesProblemHours => 'Waktu akhir harus setelah waktu awal.';
 
   @override
   String get routinesMonthDays => 'Tanggal';
@@ -8626,22 +8627,22 @@ class WordsId extends Words {
 
   @override
   String get routinesMissedMore =>
-      'Tidak bisa berjalan tepat waktu. Eksekusi berikutnya datang sendiri.';
+      'Rutinitas tidak bisa berjalan pada waktunya. Jadwal berikutnya tetap berjalan sendiri.';
 
   @override
   String get routinesMay => 'Boleh tanpa bertanya';
 
   @override
   String routinesMayFooter(String agent) {
-    return 'Selagi rutinitas berjalan, tidak ada yang bisa memberi izin. Hanya melakukan yang diaktifkan di sini, dan yang selalu Anda izinkan untuk $agent di chat.';
+    return 'Selagi rutinitas berjalan, tidak ada yang bisa memberi izin. Rutinitas hanya melakukan yang diaktifkan di sini, dan yang selalu Anda izinkan untuk $agent di chat.';
   }
 
   @override
   String get routinesMaySends =>
-      'Setelah membaca halaman web atau pesan dari orang lain, tidak ada yang dikirim dalam eksekusi itu, meski diaktifkan di sini.';
+      'Setelah membaca halaman web atau pesan dari orang lain, rutinitas tidak mengirim apa pun lagi sampai selesai, meskipun itu diaktifkan di sini.';
 
   @override
-  String get routinesMayWasRefused => 'Ditolak dalam eksekusi baru-baru ini';
+  String get routinesMayWasRefused => 'Baru-baru ini ditolak';
 
   @override
   String get routinesMayMore => 'Lainnya yang bisa diizinkan';
@@ -8656,21 +8657,22 @@ class WordsId extends Words {
 
   @override
   String get routinesMayCalendar =>
-      'Melihat janji temu Anda dan bisa menulisnya di hasilnya.';
+      'Melihat janji temu Anda dan bisa mencantumkannya dalam hasil.';
 
   @override
   String get routinesMayReminders =>
-      'Melihat pengingat Anda dan bisa menulisnya di hasilnya.';
+      'Melihat pengingat Anda dan bisa mencantumkannya dalam hasil.';
 
   @override
   String get routinesMayContacts =>
       'Melihat nama, nomor, dan alamat orang yang Anda kenal.';
 
   @override
-  String get routinesMayLocation => 'Mengetahui posisi ponsel ini saat itu.';
+  String get routinesMayLocation =>
+      'Mengetahui lokasi ponsel ini pada saat itu.';
 
   @override
-  String get routinesMayHealth => 'Melihat nilai kesehatan yang Anda aktifkan.';
+  String get routinesMayHealth => 'Melihat data kesehatan yang Anda aktifkan.';
 
   @override
   String get routinesMayMotion =>
@@ -8681,18 +8683,18 @@ class WordsId extends Words {
 
   @override
   String get routinesMayNotifications =>
-      'Membaca notifikasi aplikasi lain, dan bisa menjawabnya.';
+      'Membaca notifikasi aplikasi lain, dan bisa membalasnya.';
 
   @override
   String get routinesMayMessages =>
-      'Menulis kepada orang lain di aplikasi perpesanan Anda. Tidak ada yang melihat pesan sebelum dikirim.';
+      'Mengirim pesan kepada orang lain di aplikasi perpesanan Anda. Tidak ada yang memeriksa pesan sebelum dikirim.';
 
   @override
   String get routinesMayWeb => 'Permintaan web';
 
   @override
   String get routinesMayWebMore =>
-      'Mengirim data ke alamat di internet dan bisa mengubah hal di sana.';
+      'Mengirim data ke alamat di internet dan bisa mengubah sesuatu di sana.';
 
   @override
   String get routinesMayRead =>
@@ -8704,7 +8706,7 @@ class WordsId extends Words {
 
   @override
   String routinesRefusedText(String what) {
-    return 'Eksekusi terakhir harus berjalan tanpa: $what.';
+    return 'Terakhir kali, rutinitas harus berjalan tanpa: $what.';
   }
 
   @override
@@ -8712,7 +8714,7 @@ class WordsId extends Words {
 
   @override
   String routinesRefusedSites(String what) {
-    return 'Eksekusi terakhir tidak membuka alamat $what, karena agen menyusunnya sendiri. Jika rutinitas membutuhkannya, tulis di bagian “Apa yang harus dilakukan?”.';
+    return 'Terakhir kali, rutinitas tidak membuka alamat $what, karena agen menyusunnya sendiri. Jika rutinitas membutuhkannya, tulis alamat itu di bagian “Apa yang harus dilakukan?”.';
   }
 
   @override
@@ -8728,15 +8730,15 @@ class WordsId extends Words {
 
   @override
   String get routinesFailNoAccount =>
-      'Belum ada akun AI terhubung. Hubungkan satu, lalu jalankan lagi.';
+      'Belum ada akun AI yang terhubung. Hubungkan satu, lalu jalankan lagi.';
 
   @override
   String get routinesFailRefusedAccount =>
-      'Penyedia AI tidak menerima info masuk lagi. Masuk lagi atau ganti kunci, lalu jalankan rutinitas lagi.';
+      'Penyedia AI tidak lagi menerima info masuk. Masuk lagi atau ganti kunci, lalu jalankan rutinitas lagi.';
 
   @override
   String get routinesFailCredit =>
-      'Saldo di penyedia AI sudah habis. Tambah saldo di sana, atau pilih model lain untuk rutinitas ini.';
+      'Saldo di penyedia AI sudah habis. Isi saldo di sana, atau pilih model lain untuk rutinitas ini.';
 
   @override
   String get routinesFailBusy =>
@@ -8748,7 +8750,7 @@ class WordsId extends Words {
 
   @override
   String get routinesFailTooLong =>
-      'Terlalu banyak yang harus dibaca dalam satu eksekusi. Beri agen tugas yang lebih sedikit dalam satu eksekusi.';
+      'Terlalu banyak yang harus dibaca dalam sekali jalan. Beri agen tugas yang lebih sedikit untuk sekali jalan.';
 
   @override
   String get routinesFailDeclined =>
@@ -8760,7 +8762,7 @@ class WordsId extends Words {
 
   @override
   String get routinesFailSteps =>
-      'Sudah mencapai jumlah langkah yang boleh dalam satu eksekusi. Anda bisa melanjutkannya di chatnya.';
+      'Rutinitas sudah mencapai batas jumlah langkah dalam sekali jalan. Anda bisa melanjutkannya di chatnya.';
 
   @override
   String get routinesFailInterrupted => 'Terputus. Jalankan lagi.';
@@ -8809,7 +8811,7 @@ class WordsId extends Words {
   String get routinesStoppedMore => 'Dihentikan sebelum selesai.';
 
   @override
-  String get routinesLastStopped => 'Eksekusi terakhir dihentikan';
+  String get routinesLastStopped => 'Terakhir kali dihentikan';
 
   @override
   String get routinesRunStopped => 'Dihentikan';
@@ -8856,7 +8858,7 @@ class WordsId extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       done,
       locale: localeName,
-      other: '$done kali sejauh ini',
+      other: 'Sudah $done kali',
     );
     return '$_temp0';
   }
@@ -8865,7 +8867,7 @@ class WordsId extends Words {
   String get routinesChanged => 'Terakhir diubah oleh';
 
   @override
-  String get routinesEndsNumber => 'Setelah sejumlah eksekusi…';
+  String get routinesEndsNumber => 'Setelah beberapa kali…';
 
   @override
   String get searchHint => 'Chat, agen, pengaturan';
@@ -8962,14 +8964,14 @@ class WordsId extends Words {
 
   @override
   String get searchWordsMachines =>
-      'server, komputer, Hermes, OpenClaw, gateway, koneksi, sambungan, hubungkan, alamat, pasangkan, kode QR';
+      'server, komputer, Hermes, OpenClaw, gateway, koneksi, sambungan, hubungkan, alamat, sandingkan, pasangkan, kode QR';
 
   @override
   String get searchWordsPhone => 'gateway, port, jaringan, agen di ponsel ini';
 
   @override
   String get searchWordsConnections =>
-      'perangkat, akses, kunci akses, pasangkan, pemasangan, browser, jarak jauh, Wi-Fi, VPN, Tailscale, port, jangkau';
+      'perangkat, akses, kunci akses, sandingkan, penyandingan, pasangkan, browser, jarak jauh, remote, Wi-Fi, VPN, Tailscale, port, jangkau';
 
   @override
   String get searchWordsChannels =>
@@ -9028,7 +9030,7 @@ class WordsId extends Words {
 
   @override
   String get searchWordsAbout =>
-      'versi, lisensi, sumber terbuka, kode sumber, imprint, pembaruan';
+      'versi, lisensi, open source, sumber terbuka, kode sumber, penerbit, update, pembaruan';
 
   @override
   String get servicesTitle => 'Layanan';
@@ -9048,10 +9050,10 @@ class WordsId extends Words {
 
   @override
   String get servicesText =>
-      'Agen Anda bisa memakai alat layanan ini. Yang dikirim ke layanan akan keluar dari ponsel ini.';
+      'Agen Anda bisa memakai alat layanan ini. Apa pun yang mereka kirim ke layanan keluar dari ponsel ini.';
 
   @override
-  String get servicesOff => 'Mati';
+  String get servicesOff => 'Nonaktif';
 
   @override
   String get servicesConnecting => 'Menghubungkan…';
@@ -9107,15 +9109,15 @@ class WordsId extends Words {
 
   @override
   String get servicesPlain =>
-      'Tidak terenkripsi. Tidak masalah di jaringan yang Anda percaya.';
+      'Tidak terenkripsi. Tidak masalah di jaringan yang Anda percayai.';
 
   @override
   String get servicesNotPrivate =>
-      'Di luar jaringan Anda sendiri, gunakan https. Tanpa itu, orang lain bisa membaca yang Anda kirim.';
+      'Di luar jaringan Anda sendiri, gunakan https. Tanpa itu, orang lain bisa membaca apa yang Anda kirim.';
 
   @override
   String get servicesPassword =>
-      'Jangan masukkan kata sandi di alamat. Taruh kunci di kolomnya sendiri.';
+      'Jangan cantumkan kata sandi di alamat. Masukkan kunci di kolomnya sendiri.';
 
   @override
   String get servicesName => 'Nama';
@@ -9193,7 +9195,7 @@ class WordsId extends Words {
 
   @override
   String get servicesTooSlow =>
-      'Layanan tidak menjawab tepat waktu. Coba lagi.';
+      'Layanan terlalu lama tidak menjawab. Coba lagi.';
 
   @override
   String get servicesNotSafe => 'Sertifikat layanan tidak tepercaya.';
@@ -9203,7 +9205,7 @@ class WordsId extends Words {
 
   @override
   String get servicesBusy =>
-      'Layanan meminta Anda menunggu. Coba lagi sebentar.';
+      'Layanan meminta Anda menunggu. Coba lagi beberapa saat lagi.';
 
   @override
   String get servicesNotThere => 'Layanan tidak ada di alamat ini.';
@@ -9229,7 +9231,7 @@ class WordsId extends Words {
 
   @override
   String get servicesSearchWhoText =>
-      'Yang dicari agen Anda dikirim ke layanan ini.';
+      'Apa yang dicari agen Anda dikirim ke layanan ini.';
 
   @override
   String get servicesSearchAuto => 'Otomatis';
@@ -9443,7 +9445,7 @@ class WordsId extends Words {
   String get settingsOn => 'Aktif';
 
   @override
-  String get settingsOff => 'Mati';
+  String get settingsOff => 'Nonaktif';
 
   @override
   String get settingsVoice => 'Suara';
@@ -9519,7 +9521,7 @@ class WordsId extends Words {
   String get settingsBlockedText => 'Buka untuk memperbaiki koneksi.';
 
   @override
-  String get settingsNoticesTitle => 'Notifikasi mati';
+  String get settingsNoticesTitle => 'Notifikasi nonaktif';
 
   @override
   String get settingsNoticesText =>
@@ -9542,7 +9544,7 @@ class WordsId extends Words {
   String get settingsNotifyAllow => 'Aktifkan notifikasi';
 
   @override
-  String get settingsNotifyDenied => 'Notifikasi mati';
+  String get settingsNotifyDenied => 'Notifikasi nonaktif';
 
   @override
   String get settingsNotifyDeniedText => 'Aktifkan di pengaturan ponsel Anda.';
@@ -9600,7 +9602,7 @@ class WordsId extends Words {
 
   @override
   String get settingsNotifyShowContentNote =>
-      'Jika mati, notifikasi menyebut agennya, tetapi tidak isi perkataan atau pertanyaannya.';
+      'Jika nonaktif, notifikasi menyebut agennya, tetapi tidak isi perkataan atau pertanyaannya.';
 
   @override
   String get settingsVoiceSample =>
@@ -9637,7 +9639,7 @@ class WordsId extends Words {
   String get settingsVoiceListening => 'Mendengarkan';
 
   @override
-  String get settingsVoiceLanguage => 'Bahasa yang Anda ucapkan';
+  String get settingsVoiceLanguage => 'Bahasa saat Anda berbicara';
 
   @override
   String get settingsVoiceSameAsPhone => 'Sama dengan ponsel';
@@ -9647,7 +9649,7 @@ class WordsId extends Words {
 
   @override
   String get settingsVoiceOffline =>
-      'Suara ini butuh internet. Hubungkan, atau pilih yang lain.';
+      'Suara ini butuh internet. Hubungkan ponsel ke internet, atau pilih suara lain.';
 
   @override
   String get settingsLookTheme => 'Tema';
@@ -9667,7 +9669,7 @@ class WordsId extends Words {
 
   @override
   String get settingsLookThoughtsNote =>
-      'Yang dipertimbangkan model sebelum menjawab. Muncul sebagai satu baris di atas jawaban yang bisa Anda buka.';
+      'Apa yang dipertimbangkan model sebelum menjawab. Muncul sebagai satu baris di atas jawaban yang bisa Anda buka.';
 
   @override
   String get settingsLookHapticsApple => 'Haptik';
@@ -9736,7 +9738,7 @@ class WordsId extends Words {
   String get settingsPrivacyPolicy => 'Kebijakan privasi';
 
   @override
-  String get settingsPrivacyHideApple => 'Sembunyikan di Pengalih Aplikasi';
+  String get settingsPrivacyHideApple => 'Sembunyikan di Pengalih App';
 
   @override
   String get settingsPrivacyHideAndroid => 'Sembunyikan di aplikasi terbaru';
@@ -9954,7 +9956,7 @@ class WordsId extends Words {
 
   @override
   String get settingsStorageDamagedShareText =>
-      'File ini berisi chat Anda, dan siapa pun yang menerimanya bisa membacanya. Berikan hanya kepada orang yang Anda percaya.';
+      'File ini berisi chat Anda, dan siapa pun yang menerimanya bisa membacanya. Berikan hanya kepada orang yang Anda percayai.';
 
   @override
   String get settingsStorageDamagedDelete => 'Hapus file rusak';
@@ -10019,7 +10021,7 @@ class WordsId extends Words {
 
   @override
   String get settingsStorageOnlyYours =>
-      'Restore only a backup you made yourself. It also decides who can write to your agents, and what they do without asking.';
+      'Pulihkan hanya cadangan yang Anda buat sendiri. Cadangan juga menentukan siapa yang bisa mengirim pesan ke agen Anda, dan apa yang dilakukan agen tanpa bertanya.';
 
   @override
   String get settingsStorageReplace => 'Ganti semuanya';
@@ -10109,7 +10111,7 @@ class WordsId extends Words {
 
   @override
   String get settingsHelpAnswerA =>
-      'Agen butuh akun AI terhubung yang ada saldonya, dan jaringan. Jika ada masalah, chat menyebut apa masalahnya dan menawarkan perbaikan. Periksa dulu apakah akun Anda sudah terhubung.';
+      'Agen butuh akun AI yang terhubung dan ada saldonya, serta jaringan. Jika ada masalah, chat menyebut apa masalahnya dan menawarkan perbaikan. Periksa dulu apakah akun Anda sudah terhubung.';
 
   @override
   String get settingsHelpAnswerDo => 'Periksa akun';
@@ -10130,7 +10132,7 @@ class WordsId extends Words {
 
   @override
   String get settingsHelpNoticeAndroid =>
-      'Notifikasi harus diizinkan untuk aplikasi, dan setiap jenis punya sakelarnya sendiri di pengaturan ponsel. Penghemat baterai bisa menundanya. Agen yang menjawab pesan butuh aplikasi tetap tersedia.';
+      'Notifikasi harus diizinkan untuk aplikasi, dan setiap jenis punya sakelarnya sendiri di pengaturan ponsel. Penghemat baterai bisa menundanya. Agar agen bisa menjawab pesan, aplikasi harus tetap aktif.';
 
   @override
   String get settingsHelpNoticeApple =>
@@ -10154,7 +10156,7 @@ class WordsId extends Words {
 
   @override
   String get settingsHelpCostA =>
-      'FlutterClaw gratis. Penyedia AI Anda menagih yang dibaca dan ditulis agen, pada akun yang Anda hubungkan. Halaman “Pemakaian” menampilkan perkiraan untuk setiap hari.';
+      'FlutterClaw gratis. Penyedia AI Anda menagih apa yang dibaca dan ditulis agen ke akun yang Anda hubungkan. Halaman “Pemakaian” menampilkan perkiraan untuk setiap hari.';
 
   @override
   String get settingsHelpCostDo => 'Lihat pemakaian';
@@ -10241,7 +10243,7 @@ class WordsId extends Words {
 
   @override
   String get settingsAboutThanksNote =>
-      'FlutterClaw memakai protokol mereka, dan dengan rasa terima kasih meminjam dari keduanya.';
+      'FlutterClaw memakai protokol keduanya, dan mengambil banyak hal dari mereka dengan penuh terima kasih.';
 
   @override
   String get settingsAdvancedNote =>
@@ -10364,7 +10366,7 @@ class WordsId extends Words {
 
   @override
   String get settingsAdvancedNoAskText =>
-      'Agen lalu menjalankan perintah, mengirim pesan, dan menghapus sesuatu tanpa bertanya kepada Anda. Untuk membeli sesuatu, agen tetap butuh izin Anda.';
+      'Agen lalu akan menjalankan perintah, mengirim pesan, dan menghapus sesuatu tanpa bertanya kepada Anda. Untuk membeli sesuatu, agen tetap butuh izin Anda.';
 
   @override
   String get settingsAdvancedNoAskConfirm => 'Jangan pernah bertanya';
@@ -10388,7 +10390,7 @@ class WordsId extends Words {
 
   @override
   String get settingsSetAskTimeText =>
-      'Berapa detik Anda punya untuk menjawab agen. Setelah itu dianggap tidak.';
+      'Berapa detik waktu Anda untuk menjawab agen. Setelah itu dianggap tidak diizinkan.';
 
   @override
   String get settingsSetNotes => 'Agen memakai catatannya';
@@ -10402,7 +10404,7 @@ class WordsId extends Words {
 
   @override
   String get settingsSetProfileText =>
-      'Setiap chat baru diawali dengan yang sudah dipelajari agen tentang Anda.';
+      'Setiap chat baru diawali dengan apa yang sudah dipelajari agen tentang Anda.';
 
   @override
   String get settingsSetShorten => 'Persingkat chat panjang';
@@ -10423,7 +10425,7 @@ class WordsId extends Words {
 
   @override
   String get settingsSetRoutinesText =>
-      'Jika mati, tidak ada rutinitas di ponsel ini yang berjalan sendiri.';
+      'Jika nonaktif, tidak ada rutinitas di ponsel ini yang berjalan sendiri.';
 
   @override
   String get settingsSetReach => 'Kapan agen bisa dihubungi';
@@ -10491,7 +10493,7 @@ class WordsId extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count file itu ada di chat.',
+      other: '$count file ada di chat.',
       one: 'Filenya ada di chat.',
     );
     return '$_temp0';
@@ -10561,7 +10563,7 @@ class WordsId extends Words {
   String get talkNotSentAloud => 'Pesan Anda tidak terkirim.';
 
   @override
-  String get talkNotAllowed => 'Mikrofon mati';
+  String get talkNotAllowed => 'Mikrofon nonaktif';
 
   @override
   String talkNotAllowedText(String agent) {
@@ -10652,7 +10654,7 @@ class WordsId extends Words {
 
   @override
   String get toolsetMessagingMore =>
-      'Menulis kepada Anda dan orang lain di aplikasi perpesanan';
+      'Mengirim pesan kepada Anda dan orang lain di aplikasi perpesanan Anda';
 
   @override
   String get toolsetMedia => 'Gambar';
@@ -10698,7 +10700,7 @@ class WordsId extends Words {
 
   @override
   String get toolsetNodesMore =>
-      'Memakai yang ditawarkan perangkat Anda yang lain';
+      'Memakai apa yang ditawarkan perangkat Anda yang lain';
 
   @override
   String get toolsetServiceMore => 'Layanan yang Anda hubungkan';
@@ -10781,7 +10783,7 @@ class WordsId extends Words {
       'Mesinnya ada, tetapi programnya tidak berjalan.';
 
   @override
-  String get troubleTimeout => 'Terlalu lama.';
+  String get troubleTimeout => 'Prosesnya terlalu lama.';
 
   @override
   String get troubleCertificate => 'Sertifikat mesin ini tidak tepercaya.';
@@ -10795,7 +10797,7 @@ class WordsId extends Words {
 
   @override
   String get troubleNotEncrypted =>
-      'Koneksi ini tidak terenkripsi, dan keluar dari jaringan Anda. Orang lain bisa membaca yang Anda kirim.';
+      'Koneksi ini tidak terenkripsi, dan keluar dari jaringan Anda. Orang lain bisa membaca apa yang Anda kirim.';
 
   @override
   String get troubleNotAGateway =>
@@ -10813,11 +10815,10 @@ class WordsId extends Words {
   String get troubleSignInNeeded => 'Masuk untuk melanjutkan.';
 
   @override
-  String get troubleSignedOut => 'Anda sudah keluar.';
+  String get troubleSignedOut => 'Sesi masuk Anda sudah berakhir.';
 
   @override
-  String get troubleWaitingForApproval =>
-      'Terima ponsel ini di mesin tersebut.';
+  String get troubleWaitingForApproval => 'Terima ponsel ini di mesin itu.';
 
   @override
   String get troubleThisPhone =>
@@ -10832,7 +10833,7 @@ class WordsId extends Words {
 
   @override
   String get troubleMachineTooOld =>
-      'Program di mesin ini terlalu lama. Perbarui di sana.';
+      'Program di mesin ini sudah usang. Perbarui di sana.';
 
   @override
   String get troubleAppTooOld =>
@@ -10853,7 +10854,7 @@ class WordsId extends Words {
   String get troubleNotFound => 'Sudah tidak ada di sana.';
 
   @override
-  String get troubleChanged => 'Orang lain sudah mengubahnya sementara itu.';
+  String get troubleChanged => 'Orang lain sudah lebih dulu mengubahnya.';
 
   @override
   String get troubleUnsupported => 'Mesin ini tidak bisa melakukannya.';
@@ -10903,7 +10904,7 @@ class WordsId extends Words {
 
   @override
   String webShared(String agent) {
-    return '$agent melihat yang Anda lakukan di sini dan tetap masuk di tempat Anda masuk';
+    return '$agent melihat apa yang Anda lakukan di sini, dan tetap masuk di situs tempat Anda masuk';
   }
 
   @override
@@ -10911,7 +10912,7 @@ class WordsId extends Words {
 
   @override
   String get welcomeAbout =>
-      'Ia mengingat hal yang penting bagi Anda, memakai alat Anda, dan menyelesaikan pekerjaan.';
+      'Agen mengingat hal yang penting bagi Anda, memakai alat Anda, dan menyelesaikan pekerjaan.';
 
   @override
   String get welcomeOnPhone => 'Di ponsel ini';
@@ -10993,7 +10994,7 @@ class WordsId extends Words {
 
   @override
   String get welcomeSoulWitty =>
-      'Kamu punya selera humor yang kering dan menikmati pekerjaanmu. Satu celetukan ringan sudah cukup, tidak pernah dengan mengorbankan pengguna atau jawaban, dan tidak sama sekali jika urusannya serius.';
+      'Kamu suka bercanda dengan gaya datar dan menikmati pekerjaanmu. Satu celetukan ringan sudah cukup, tidak pernah dengan mengorbankan pengguna atau jawaban, dan tidak sama sekali jika urusannya serius.';
 
   @override
   String get welcomeStart => 'Mulai mengobrol';
@@ -11201,7 +11202,7 @@ class WordsId extends Words {
   }
 
   @override
-  String get welcomeNoteAttachmentsAbout => 'Chat tempatnya berada masih ada.';
+  String get welcomeNoteAttachmentsAbout => 'Chat yang memuatnya masih ada.';
 
   @override
   String welcomeNoteMemory(String agent) {
@@ -11214,7 +11215,7 @@ class WordsId extends Words {
       count,
       locale: localeName,
       other:
-          '$count memori sekarang ada di catatannya, tempat ia bisa mencarinya.',
+          '$count memori sekarang ada di catatannya, dan bisa dicari di sana.',
     );
     return '$_temp0';
   }
@@ -11267,7 +11268,7 @@ class WordsId extends Words {
 
   @override
   String welcomeNoteDays(String routine) {
-    return '$routine sekarang hanya berjalan pada harinya';
+    return '$routine sekarang hanya berjalan pada hari yang dijadwalkan';
   }
 
   @override
@@ -11281,7 +11282,7 @@ class WordsId extends Words {
 
   @override
   String get welcomeNoteAsksAbout =>
-      'Sebelumnya, siapa saja bisa menulis kepada agen Anda.';
+      'Sebelumnya, siapa saja bisa mengirim pesan ke agen Anda.';
 
   @override
   String welcomeNoteGroups(String channel) {
@@ -11307,7 +11308,7 @@ class WordsId extends Words {
 
   @override
   String get welcomeNoteServiceAbout =>
-      'Ini program yang harus berjalan di ponsel ini. Layanan dengan alamat web berfungsi.';
+      'Layanan ini berupa program yang harus dijalankan di ponsel ini. Layanan dengan alamat web tetap berfungsi.';
 
   @override
   String welcomeNoteOff(String name) {
@@ -11316,7 +11317,7 @@ class WordsId extends Words {
 
   @override
   String get welcomeNoteOffAddress =>
-      'Alamatnya tidak terenkripsi, jadi orang lain bisa membaca yang Anda kirim.';
+      'Alamatnya tidak terenkripsi, jadi orang lain bisa membaca apa yang Anda kirim.';
 
   @override
   String get welcomeNoteOffHeaders =>
@@ -11343,7 +11344,7 @@ class WordsId extends Words {
 
   @override
   String get welcomeNoteReach =>
-      'Perangkat lain belum bisa menjangkau agen Anda untuk sementara';
+      'Untuk sementara, perangkat lain tidak bisa menjangkau agen Anda';
 
   @override
   String get welcomeNoteReachAbout =>

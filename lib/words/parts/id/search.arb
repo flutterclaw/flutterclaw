@@ -20,9 +20,9 @@
   "searchSetting": "“{word}”",
   "searchWordsAccounts": "penyedia, kunci API, token, model, model bahasa, langganan, masuk, login, Anthropic, OpenAI, Google, Claude, ChatGPT, Gemini, Ollama, OpenRouter, pesan suara, transkripsi, membuat gambar",
   "searchWordsUsage": "biaya, harga, uang, anggaran, pengeluaran, token, batas, limit, statistik, pemakaian",
-  "searchWordsMachines": "server, komputer, Hermes, OpenClaw, gateway, koneksi, sambungan, hubungkan, alamat, pasangkan, kode QR",
+  "searchWordsMachines": "server, komputer, Hermes, OpenClaw, gateway, koneksi, sambungan, hubungkan, alamat, sandingkan, pasangkan, kode QR",
   "searchWordsPhone": "gateway, port, jaringan, agen di ponsel ini",
-  "searchWordsConnections": "perangkat, akses, kunci akses, pasangkan, pemasangan, browser, jarak jauh, Wi-Fi, VPN, Tailscale, port, jangkau",
+  "searchWordsConnections": "perangkat, akses, kunci akses, sandingkan, penyandingan, pasangkan, browser, jarak jauh, remote, Wi-Fi, VPN, Tailscale, port, jangkau",
   "searchWordsChannels": "saluran, bot, Telegram, WhatsApp, Discord, Slack, Signal, aplikasi chat, pengirim",
   "searchWordsServices": "MCP, alat, plugin, konektor, ekstensi, server",
   "searchWordsWebSearch": "internet, Google, Brave, Tavily, DuckDuckGo, SearXNG, mesin pencari, kunci API",
@@ -37,5 +37,5 @@
   "searchWordsHelp": "masalah, bantuan, dukungan, lapor bug, pertanyaan, kontak, tidak berfungsi",
   "searchWordsAdvanced": "ahli, pengembang, konfigurasi, JSON, penalaran, pemadatan, konteks",
   "searchWordsLog": "log, error, kesalahan, debug, diagnosis",
-  "searchWordsAbout": "versi, lisensi, sumber terbuka, kode sumber, imprint, pembaruan"
+  "searchWordsAbout": "versi, lisensi, open source, sumber terbuka, kode sumber, penerbit, update, pembaruan"
 }

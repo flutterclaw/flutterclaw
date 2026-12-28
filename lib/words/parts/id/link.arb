@@ -7,7 +7,7 @@
   "linkNoNetwork": "Ponsel ini offline. Pesan Anda akan dikirim saat sudah online lagi.",
   "linkGone": "{machine} tidak merespons. Pesan Anda akan dikirim saat sudah kembali.",
   "linkGoneShort": "{machine} tidak merespons.",
-  "linkSignedOut": "Anda sudah keluar dari {machine}.",
+  "linkSignedOut": "Sesi masuk Anda di {machine} sudah berakhir.",
   "linkBlocked": "{machine} tidak bisa dipakai sekarang.",
   "linkSignIn": "Masuk",
   "linkFix": "Perbaiki koneksi",

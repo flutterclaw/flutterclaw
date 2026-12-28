@@ -52,5 +52,7 @@
   "appToLatest": "Naar het nieuwste bericht",
   "appOwnerKey": "Toont een nieuwe sleutel voor deze telefoon.",
   "appOwnerBackup": "Maakt een back-up van je agents.",
-  "appOwnerErase": "Verwijdert alles in FlutterClaw."
+  "appOwnerErase": "Verwijdert alles in FlutterClaw.",
+  "appOwnerAccess": "Laat anderen je agents gebruiken.",
+  "appOwnerRestore": "Vervangt alles door een back-up."
 }

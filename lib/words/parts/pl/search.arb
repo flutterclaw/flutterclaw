@@ -18,7 +18,7 @@
   "searchLooking": "Wyszukiwanie",
   "searchPlace": "{machine} · {what}",
   "searchSetting": "„{word}”",
-  "searchWordsAccounts": "dostawca, klucz API, token, model, model językowy, subskrypcja, abonament, logowanie, konto, Anthropic, OpenAI, Google, Claude, ChatGPT, Gemini, Ollama, OpenRouter, notatki głosowe, transkrypcja, tworzenie obrazów, tworzenie zdjęć",
+  "searchWordsAccounts": "dostawca, klucz API, token, model, model językowy, subskrypcja, abonament, logowanie, konto, Anthropic, OpenAI, Google, Claude, ChatGPT, Gemini, Ollama, OpenRouter, wiadomości głosowe, notatki głosowe, transkrypcja, tworzenie obrazów, tworzenie zdjęć",
   "searchWordsUsage": "koszt, cena, pieniądze, budżet, wydatki, tokeny, limit, statystyki, zużycie",
   "searchWordsMachines": "serwer, komputer, Hermes, OpenClaw, brama, gateway, połączenie, połącz, adres, parowanie, sparuj, kod QR",
   "searchWordsPhone": "brama, gateway, port, sieć, agenci na tym telefonie",

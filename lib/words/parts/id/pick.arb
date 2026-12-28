@@ -8,7 +8,7 @@
   "pickModelContext": "Mengingat {size} token",
   "pickModelNoImages": "Tidak bisa melihat gambar",
   "pickEffort": "Penalaran",
-  "pickEffortNone": "Mati",
+  "pickEffortNone": "Nonaktif",
   "pickEffortMinimal": "Minimal",
   "pickEffortLow": "Rendah",
   "pickEffortMedium": "Sedang",

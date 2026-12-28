@@ -8,7 +8,7 @@
   "bootLockUnlock": "Odblokuj",
   "bootLockReason": "Pokazuje Twoje czaty i agentów tylko Tobie.",
   "bootLockRefused": "Nie rozpoznano. Spróbuj ponownie.",
-  "bootLockFailed": "Telefon nie mógł zapytać. Spróbuj ponownie.",
+  "bootLockFailed": "Telefon nie mógł wyświetlić prośby o potwierdzenie. Spróbuj ponownie.",
   "bootLockGoneTitle": "Ten telefon nie ma blokady ekranu",
   "bootLockGoneText": "FlutterClaw prosi o nią przed otwarciem, więc teraz nie może sprawdzić, czy to Ty. Ustaw ponownie blokadę ekranu i wróć albo otwórz aplikację bez niej.",
   "bootLockSetUp": "Ustaw blokadę ekranu",

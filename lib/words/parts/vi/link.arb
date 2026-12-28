@@ -7,7 +7,7 @@
   "linkNoNetwork": "Điện thoại đang ngoại tuyến. Tin nhắn sẽ được gửi khi có mạng lại.",
   "linkGone": "{machine} không phản hồi. Tin nhắn sẽ được gửi khi máy kết nối lại.",
   "linkGoneShort": "{machine} không phản hồi.",
-  "linkSignedOut": "Đã đăng xuất khỏi {machine}.",
+  "linkSignedOut": "Bạn đã đăng xuất khỏi {machine}.",
   "linkBlocked": "Lúc này không dùng được {machine}.",
   "linkSignIn": "Đăng nhập",
   "linkFix": "Sửa kết nối",

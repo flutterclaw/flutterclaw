@@ -13,6 +13,6 @@
     <string name="fc_ask">Tanya</string>
     <string name="fc_widget_title">Agen Anda</string>
     <string name="fc_widget_line">Buka aplikasi untuk memulai</string>
-    <string name="fc_widget_description">Yang dibutuhkan agen dari Anda dan yang berikutnya</string>
+    <string name="fc_widget_description">Apa yang dibutuhkan agen dari Anda dan apa yang berikutnya</string>
     <string name="fc_posted_label">Notifikasi untuk agen Anda</string>
 </resources>

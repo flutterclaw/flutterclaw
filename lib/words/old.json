@@ -24,11 +24,6 @@
     "inboxVoiceNote",
     "inboxVoiceNoteText"
   ],
-  "id": [
-    "channelsGroupOwnAgent",
-    "inboxVoiceNote",
-    "inboxVoiceNoteText"
-  ],
   "it": [
     "channelsGroupOwnAgent",
     "inboxVoiceNote",
@@ -39,19 +34,12 @@
     "inboxVoiceNote",
     "inboxVoiceNoteText"
   ],
-  "ko": [
-    "channelsGroupOwnAgent",
-    "inboxVoiceNote",
-    "inboxVoiceNoteText"
-  ],
   "nl": [
-    "agentsRulesAllMore",
     "channelsGroupOwnAgent",
     "inboxVoiceNote",
     "inboxVoiceNoteText"
   ],
   "pl": [
-    "agentsRulesAllMore",
     "channelsGroupOwnAgent",
     "inboxVoiceNote",
     "inboxVoiceNoteText"
@@ -77,11 +65,6 @@
     "inboxVoiceNoteText"
   ],
   "uk": [
-    "channelsGroupOwnAgent",
-    "inboxVoiceNote",
-    "inboxVoiceNoteText"
-  ],
-  "vi": [
     "channelsGroupOwnAgent",
     "inboxVoiceNote",
     "inboxVoiceNoteText"

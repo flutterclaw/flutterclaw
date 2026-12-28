@@ -13,6 +13,6 @@
     <string name="fc_ask">Zapytaj</string>
     <string name="fc_widget_title">Twój agent</string>
     <string name="fc_widget_line">Otwórz aplikację, aby zacząć</string>
-    <string name="fc_widget_description">Czego agenci potrzebują od Ciebie i co będzie dalej</string>
+    <string name="fc_widget_description">Co na Ciebie czeka i co będzie dalej</string>
     <string name="fc_posted_label">Powiadomienia dla Twojego agenta</string>
 </resources>

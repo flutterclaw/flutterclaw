@@ -1,7 +1,7 @@
 {
   "bootVoice": "Stem {number}",
   "bootErrorTitle": "Dit kan niet worden getoond",
-  "bootErrorText": "Er ging iets mis in de app. Ga terug en probeer het opnieuw.",
+  "bootErrorText": "Er is iets misgegaan in de app. Ga terug en probeer het opnieuw.",
   "bootStuckTitle": "FlutterClaw kan niet openen",
   "bootStuckText": "De bestanden kunnen niet worden gelezen of opgeslagen. Controleer of er nog ruimte is op de telefoon en probeer het opnieuw.",
   "bootLocked": "FlutterClaw is vergrendeld. Open eerst de app.",

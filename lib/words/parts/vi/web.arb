@@ -5,6 +5,6 @@
   "webReason": "“{reason}”",
   "webSecure": "Kết nối bảo mật",
   "webInsecure": "Không bảo mật",
-  "webNowhere": "Chưa mở trang",
-  "webShared": "{agent} thấy những gì bạn làm ở đây và vẫn đăng nhập ở nơi bạn đăng nhập"
+  "webNowhere": "Chưa mở trang nào",
+  "webShared": "{agent} thấy những gì bạn làm ở đây và vẫn giữ đăng nhập ở những nơi bạn đăng nhập"
 }

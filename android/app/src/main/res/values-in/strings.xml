@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="health_title">Data kesehatan Anda</string>
-    <string name="health_rationale">FlutterClaw membaca data kesehatan hanya saat Anda menanyakannya kepada salah satu agen Anda, misalnya bagaimana tidur Anda atau seberapa jauh Anda berjalan. Yang dibutuhkan agen untuk menjawab dikirim ke penyedia AI yang Anda pilih, dan tidak ke pihak lain. Tidak ada yang dikumpulkan di latar belakang. Anda bisa mencabut izinnya di Health Connect kapan saja.</string>
+    <string name="health_rationale">FlutterClaw membaca data kesehatan hanya saat Anda menanyakannya kepada salah satu agen Anda, misalnya bagaimana tidur Anda atau seberapa jauh Anda berjalan. Data yang dibutuhkan agen untuk menjawab dikirim ke penyedia AI yang Anda pilih, dan tidak ke pihak lain. Tidak ada yang dikumpulkan di latar belakang. Anda bisa mencabut izinnya di Health Connect kapan saja.</string>
 </resources>

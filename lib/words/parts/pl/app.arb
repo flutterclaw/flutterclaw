@@ -52,5 +52,7 @@
   "appToLatest": "Przejdź do najnowszej wiadomości",
   "appOwnerKey": "Pokazuje nowy klucz do tego telefonu.",
   "appOwnerBackup": "Tworzy kopię zapasową Twoich agentów.",
-  "appOwnerErase": "Usuwa wszystko w aplikacji FlutterClaw."
+  "appOwnerErase": "Usuwa wszystko w aplikacji FlutterClaw.",
+  "appOwnerAccess": "Pozwala innym korzystać z Twoich agentów.",
+  "appOwnerRestore": "Zastępuje wszystko kopią zapasową."
 }

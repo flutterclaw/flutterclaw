@@ -18,7 +18,7 @@
 "searchLooking": "검색 중",
 "searchPlace": "{machine} · {what}",
 "searchSetting": "“{word}”",
-"searchWordsAccounts": "제공업체, API 키, 토큰, 모델, 언어 모델, 구독, 로그인, Anthropic, OpenAI, Google, Claude, ChatGPT, Gemini, Ollama, OpenRouter, 음성 메모, 받아쓰기, 텍스트 변환, 이미지 만들기, 크레딧, 요금제",
+"searchWordsAccounts": "제공업체, API 키, 토큰, 모델, 언어 모델, 구독, 로그인, Anthropic, OpenAI, Google, Claude, ChatGPT, Gemini, Ollama, OpenRouter, 음성 메시지, 음성 메모, 받아쓰기, 텍스트 변환, 이미지 만들기, 크레딧, 요금제",
 "searchWordsUsage": "비용, 가격, 요금, 돈, 예산, 지출, 토큰, 한도, 통계",
 "searchWordsMachines": "서버, 컴퓨터, Hermes, OpenClaw, 게이트웨이, 연결, 접속, 주소, 페어링, QR 코드",
 "searchWordsPhone": "게이트웨이, 포트, 네트워크, 이 휴대폰의 에이전트",
