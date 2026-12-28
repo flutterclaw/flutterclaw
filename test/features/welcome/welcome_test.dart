@@ -684,7 +684,12 @@ void main() {
   testWidgets('the user says which messenger account is theirs', (
     tester,
   ) async {
-    final app = _newApp(state: PhoneReady(movedIn: _report));
+    final report = MigrationReport(
+      finishedAt: DateTime(2026, 3, 18),
+      counts: const MigrationCounts(agents: 2),
+      notices: const [],
+    );
+    final app = _newApp(state: PhoneReady(movedIn: report));
     app.thisPhone.channels
       ..settings['telegram'] = {
         'allow_from': ['7', '8'],
@@ -701,6 +706,8 @@ void main() {
         ),
       );
     await app.pump(tester, at: _welcome);
+    // Not everything is done yet.
+    expect(find.text(shownWords.welcomeMoved), findsNothing);
     await tester.tap(find.text('Which account on Telegram is yours?'));
     await tester.pumpAndSettle();
     expect(find.text('Which of these is you?'), findsOneWidget);
@@ -715,6 +722,7 @@ void main() {
       'owners': ['7'],
     });
     expect(find.text('Which account on Telegram is yours?'), findsNothing);
+    expect(find.text(shownWords.welcomeMoved), findsOneWidget);
   });
 
   testWidgets('a routine that ran every day is named and opens', (

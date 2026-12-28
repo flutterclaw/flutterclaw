@@ -88,7 +88,7 @@ class MovedInView extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ?heading?.call(isComplete: notes.isEmpty),
+        ?heading?.call(isComplete: notes.isEmpty && unclaimed.isEmpty),
         if (arrived.isNotEmpty) ...[
           const SizedBox(height: FcSpace.x6),
           _Arrived(arrived),
