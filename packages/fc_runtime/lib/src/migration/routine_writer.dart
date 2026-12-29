@@ -1,6 +1,7 @@
 import 'package:timezone/timezone.dart' as tz;
 
 import '../api/cron.dart';
+import '../api/prompt.dart';
 import '../services/cron/cron_expression.dart';
 import '../services/cron/local_cron.dart';
 import '../services/cron/schedule_times.dart';
@@ -38,6 +39,7 @@ final class RoutineWriter {
     required String prompt,
     required CronSchedule schedule,
     required bool isActive,
+    DeliveryTarget? deliver,
     DateTime? createdAt,
     int runCount = 0,
     DateTime? lastRunAt,
@@ -62,6 +64,7 @@ final class RoutineWriter {
         createdAt: created,
         state: isActive ? CronJobState.active : CronJobState.paused,
         runCount: runCount,
+        deliver: deliver,
         nextRunAt: isActive ? _next(schedule, created) : null,
         lastRunAt: lastRunAt,
         lastStatus: lastStatus,
@@ -70,8 +73,10 @@ final class RoutineWriter {
     );
   }
 
-  /// The next time after now, in the zone the phone is in.
+  /// The next time after now, in the zone the phone is in. A single date stays
+  /// what it was, so that the runtime catches up on one that is over.
   DateTime? _next(CronSchedule schedule, DateTime createdAt) {
+    if (schedule case RunOnce(:final at)) return at;
     if (schedule is! RunOnCron) {
       return const ScheduleTimes(phoneZone: null)
           .next(schedule, after: _now, anchor: createdAt);

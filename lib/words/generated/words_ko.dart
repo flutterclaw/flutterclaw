@@ -2107,6 +2107,36 @@ class WordsKo extends Words {
   String get agentsSkillsPopular => '인기';
 
   @override
+  String get agentsHub => 'Your ClawHub account';
+
+  @override
+  String get agentsHubText =>
+      'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.';
+
+  @override
+  String get agentsHubGet => 'Get a token';
+
+  @override
+  String get agentsHubToken => 'Token';
+
+  @override
+  String get agentsHubTokenText =>
+      'It stays in this phone’s secure storage and is only sent to ClawHub.';
+
+  @override
+  String get agentsHubNotToken => 'A token has no spaces. Copy it again.';
+
+  @override
+  String get agentsHubUnknown =>
+      'ClawHub doesn’t know this token. Copy it again, or make a new one.';
+
+  @override
+  String get agentsHubSignedIn => 'Signed in';
+
+  @override
+  String get agentsHubSignOut => 'Sign out of ClawHub';
+
+  @override
   String agentsSkillsFindMore(String name) {
     return '다른 사람들이 만든 스킬이에요. $name 에이전트가 사용하기 전에 하나씩 검사해요.';
   }
@@ -3405,6 +3435,10 @@ class WordsKo extends Words {
 
   @override
   String get channelsGroupsText => '이 그룹의 모든 사람이 에이전트에게 메시지를 보낼 수 있어요.';
+
+  @override
+  String get channelsGroupsOther =>
+      'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.';
 
   @override
   String get channelsOnlyMentioned => '누군가 멘션하면 답함';
@@ -5447,6 +5481,39 @@ class WordsKo extends Words {
   @override
   String deedChangeAgentsAsk(String agent) {
     return '$agent의 요청: 내 에이전트 변경';
+  }
+
+  @override
+  String get deedReadServicesNow => 'Looking at the services';
+
+  @override
+  String get deedReadServicesDone => 'Looked at the services';
+
+  @override
+  String deedReadServicesAsk(String agent) {
+    return '$agent wants to see your services';
+  }
+
+  @override
+  String get deedAddServiceNow => 'Connecting a service';
+
+  @override
+  String get deedAddServiceDone => 'Connected a service';
+
+  @override
+  String deedAddServiceAsk(String agent) {
+    return '$agent wants to connect a service';
+  }
+
+  @override
+  String get deedRemoveServiceNow => 'Removing a service';
+
+  @override
+  String get deedRemoveServiceDone => 'Removed a service';
+
+  @override
+  String deedRemoveServiceAsk(String agent) {
+    return '$agent wants to remove a service';
   }
 
   @override
@@ -12060,6 +12127,13 @@ class WordsKo extends Words {
   String get toolsetAgentsMore => '에이전트 만들기, 변경, 삭제';
 
   @override
+  String get toolsetServices => 'Services';
+
+  @override
+  String get toolsetServicesMore =>
+      'Connect services that bring more tools, and remove them';
+
+  @override
   String get toolsetMessaging => '메시지';
 
   @override
@@ -12817,6 +12891,13 @@ class WordsKo extends Words {
   String get welcomeNoteReachAbout => '“서버” 페이지의 “앱과 컴퓨터”에서 허용하세요.';
 
   @override
+  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+
+  @override
+  String get welcomeNoteGatewayKeyAbout =>
+      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
+
+  @override
   String get welcomeNoteSearch => '에이전트가 다른 서비스로 웹을 검색해요';
 
   @override
@@ -12849,19 +12930,6 @@ class WordsKo extends Words {
 
   @override
   String get welcomeNoteBrowserAbout => '에이전트의 브라우저에서 로그인해 둔 상태는 옮겨지지 않았어요.';
-
-  @override
-  String get welcomeNoteClawHub => 'ClawHub에서 로그아웃됐어요';
-
-  @override
-  String get welcomeNoteClawHubAbout => '에이전트는 그곳에 공개된 것만 사용할 수 있어요.';
-
-  @override
-  String get welcomeNoteWebhook => '작업을 보내는 프로그램에는 새 주소가 필요해요';
-
-  @override
-  String get welcomeNoteWebhookAbout =>
-      '주소는 :8642/v1/tasks로 끝나요. 켜려면 “이 휴대폰”에서 다른 에이전트의 연결을 허용하세요. 키는 그대로예요.';
 
   @override
   String get welcomeNoteSignal => '새 Signal 메시지는 새 채팅으로 시작돼요';

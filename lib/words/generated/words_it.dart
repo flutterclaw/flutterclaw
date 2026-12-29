@@ -2179,6 +2179,36 @@ class WordsIt extends Words {
   String get agentsSkillsPopular => 'Popolari';
 
   @override
+  String get agentsHub => 'Your ClawHub account';
+
+  @override
+  String get agentsHubText =>
+      'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.';
+
+  @override
+  String get agentsHubGet => 'Get a token';
+
+  @override
+  String get agentsHubToken => 'Token';
+
+  @override
+  String get agentsHubTokenText =>
+      'It stays in this phone’s secure storage and is only sent to ClawHub.';
+
+  @override
+  String get agentsHubNotToken => 'A token has no spaces. Copy it again.';
+
+  @override
+  String get agentsHubUnknown =>
+      'ClawHub doesn’t know this token. Copy it again, or make a new one.';
+
+  @override
+  String get agentsHubSignedIn => 'Signed in';
+
+  @override
+  String get agentsHubSignOut => 'Sign out of ClawHub';
+
+  @override
   String agentsSkillsFindMore(String name) {
     return 'Create da altre persone. Ognuna viene controllata prima che $name la usi.';
   }
@@ -3518,6 +3548,10 @@ class WordsIt extends Words {
   @override
   String get channelsGroupsText =>
       'Tutti i membri di questi gruppi possono scrivere al tuo agente.';
+
+  @override
+  String get channelsGroupsOther =>
+      'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.';
 
   @override
   String get channelsOnlyMentioned => 'Risponde quando viene menzionato';
@@ -5616,6 +5650,39 @@ class WordsIt extends Words {
   @override
   String deedChangeAgentsAsk(String agent) {
     return '$agent vuole modificare i tuoi agenti';
+  }
+
+  @override
+  String get deedReadServicesNow => 'Looking at the services';
+
+  @override
+  String get deedReadServicesDone => 'Looked at the services';
+
+  @override
+  String deedReadServicesAsk(String agent) {
+    return '$agent wants to see your services';
+  }
+
+  @override
+  String get deedAddServiceNow => 'Connecting a service';
+
+  @override
+  String get deedAddServiceDone => 'Connected a service';
+
+  @override
+  String deedAddServiceAsk(String agent) {
+    return '$agent wants to connect a service';
+  }
+
+  @override
+  String get deedRemoveServiceNow => 'Removing a service';
+
+  @override
+  String get deedRemoveServiceDone => 'Removed a service';
+
+  @override
+  String deedRemoveServiceAsk(String agent) {
+    return '$agent wants to remove a service';
   }
 
   @override
@@ -12484,6 +12551,13 @@ class WordsIt extends Words {
   String get toolsetAgentsMore => 'Creare, modificare ed eliminare agenti';
 
   @override
+  String get toolsetServices => 'Services';
+
+  @override
+  String get toolsetServicesMore =>
+      'Connect services that bring more tools, and remove them';
+
+  @override
   String get toolsetMessaging => 'Messaggi';
 
   @override
@@ -13291,6 +13365,13 @@ class WordsIt extends Words {
       'Consentilo nella pagina “Server”, in “App e computer”.';
 
   @override
+  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+
+  @override
+  String get welcomeNoteGatewayKeyAbout =>
+      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
+
+  @override
   String get welcomeNoteSearch =>
       'I tuoi agenti cercano sul web con un altro servizio';
 
@@ -13325,21 +13406,6 @@ class WordsIt extends Words {
   @override
   String get welcomeNoteBrowserAbout =>
       'Gli accessi effettuati nel browser dei tuoi agenti non sono stati trasferiti.';
-
-  @override
-  String get welcomeNoteClawHub => 'L’accesso a ClawHub non è più attivo';
-
-  @override
-  String get welcomeNoteClawHubAbout =>
-      'I tuoi agenti possono usare solo ciò che lì è pubblico.';
-
-  @override
-  String get welcomeNoteWebhook =>
-      'I programmi che inviano compiti hanno bisogno di un nuovo indirizzo';
-
-  @override
-  String get welcomeNoteWebhookAbout =>
-      'Finisce con :8642/v1/tasks. Per attivarlo, consenti ad altri agenti di collegarsi in “Questo telefono”. La chiave resta la stessa.';
 
   @override
   String get welcomeNoteSignal =>

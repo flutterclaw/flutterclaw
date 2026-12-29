@@ -2163,6 +2163,36 @@ class WordsEn extends Words {
   String get agentsSkillsPopular => 'Popular';
 
   @override
+  String get agentsHub => 'Your ClawHub account';
+
+  @override
+  String get agentsHubText =>
+      'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.';
+
+  @override
+  String get agentsHubGet => 'Get a token';
+
+  @override
+  String get agentsHubToken => 'Token';
+
+  @override
+  String get agentsHubTokenText =>
+      'It stays in this phone’s secure storage and is only sent to ClawHub.';
+
+  @override
+  String get agentsHubNotToken => 'A token has no spaces. Copy it again.';
+
+  @override
+  String get agentsHubUnknown =>
+      'ClawHub doesn’t know this token. Copy it again, or make a new one.';
+
+  @override
+  String get agentsHubSignedIn => 'Signed in';
+
+  @override
+  String get agentsHubSignOut => 'Sign out of ClawHub';
+
+  @override
   String agentsSkillsFindMore(String name) {
     return 'Made by other people. Each one is checked before $name uses it.';
   }
@@ -3497,6 +3527,10 @@ class WordsEn extends Words {
   @override
   String get channelsGroupsText =>
       'Everybody in these groups can write to your agent.';
+
+  @override
+  String get channelsGroupsOther =>
+      'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.';
 
   @override
   String get channelsOnlyMentioned => 'Answers when somebody mentions it';
@@ -5593,6 +5627,39 @@ class WordsEn extends Words {
   @override
   String deedChangeAgentsAsk(String agent) {
     return '$agent wants to change your agents';
+  }
+
+  @override
+  String get deedReadServicesNow => 'Looking at the services';
+
+  @override
+  String get deedReadServicesDone => 'Looked at the services';
+
+  @override
+  String deedReadServicesAsk(String agent) {
+    return '$agent wants to see your services';
+  }
+
+  @override
+  String get deedAddServiceNow => 'Connecting a service';
+
+  @override
+  String get deedAddServiceDone => 'Connected a service';
+
+  @override
+  String deedAddServiceAsk(String agent) {
+    return '$agent wants to connect a service';
+  }
+
+  @override
+  String get deedRemoveServiceNow => 'Removing a service';
+
+  @override
+  String get deedRemoveServiceDone => 'Removed a service';
+
+  @override
+  String deedRemoveServiceAsk(String agent) {
+    return '$agent wants to remove a service';
   }
 
   @override
@@ -12411,6 +12478,13 @@ class WordsEn extends Words {
   String get toolsetAgentsMore => 'Make, change and delete agents';
 
   @override
+  String get toolsetServices => 'Services';
+
+  @override
+  String get toolsetServicesMore =>
+      'Connect services that bring more tools, and remove them';
+
+  @override
   String get toolsetMessaging => 'Messages';
 
   @override
@@ -13072,7 +13146,7 @@ class WordsEn extends Words {
       'schedule': 'The schedule could not be read.',
       'dayAndWeekday': 'The schedule would now mean other days.',
       'dormant': 'The agent was not in use, so they did not run before either.',
-      'missed': 'The date has passed.',
+      'missed': 'The old version stopped while it was running, so it may be done already.',
       'task': 'The task was empty or too long.',
       'tooMany': 'There are more than this version runs.',
       'other': 'Check them before you turn them on.',
@@ -13146,12 +13220,12 @@ class WordsEn extends Words {
 
   @override
   String welcomeNoteGroups(String channel) {
-    return 'Groups on $channel are off';
+    return 'Groups on $channel go on';
   }
 
   @override
   String get welcomeNoteGroupsAbout =>
-      'Allow each group in which your agent may answer.';
+      'Your agent answers where it did before. In a group it now only talks, searches the web and reads pages. You can turn off each group on the page of the messenger.';
 
   @override
   String welcomeNoteChannel(String channel) {
@@ -13205,12 +13279,18 @@ class WordsEn extends Words {
       'The one from before is not available any more.';
 
   @override
-  String get welcomeNoteReach =>
-      'Other devices can’t reach your agents for now';
+  String get welcomeNoteReach => 'Your network can still reach this phone';
 
   @override
   String get welcomeNoteReachAbout =>
-      'Allow it on the page “Server”, under “Apps and computers”.';
+      'It was open to other devices before, and still is for who has a key. You can change that on the page “Server”, under “Apps and computers”.';
+
+  @override
+  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+
+  @override
+  String get welcomeNoteGatewayKeyAbout =>
+      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
 
   @override
   String get welcomeNoteSearch =>
@@ -13247,21 +13327,6 @@ class WordsEn extends Words {
   @override
   String get welcomeNoteBrowserAbout =>
       'What the browser of your agents was signed in to was not moved.';
-
-  @override
-  String get welcomeNoteClawHub => 'You are signed out of ClawHub';
-
-  @override
-  String get welcomeNoteClawHubAbout =>
-      'Your agents can only use what is public there.';
-
-  @override
-  String get welcomeNoteWebhook =>
-      'Programs that send tasks need a new address';
-
-  @override
-  String get welcomeNoteWebhookAbout =>
-      'It ends with :8642/v1/tasks. Let other agents connect under “This phone” to turn it on. The key stays the same.';
 
   @override
   String get welcomeNoteSignal => 'New Signal messages start new chats';

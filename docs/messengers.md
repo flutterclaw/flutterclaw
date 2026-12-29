@@ -118,7 +118,8 @@ With your own WhatsApp number there are none: the agent answers only in your cha
 
 In a group your agent only talks, searches the web and reads pages, also for you. For anything else write to it directly.
 
-Add the bot to a group and mention it. In **Inbox**, choose **Let the group write**, or use **Add a group** on the page
+Add the bot to a group and mention it. You and the people who may write to your agent get an answer. When somebody else
+mentions it, you are asked: in **Inbox**, choose **Let the group write**, or use **Add a group** on the page
 of the messenger. Everybody in the group may then write, and the agent answers when somebody mentions it.
 
 Tap the group on the page of the messenger to change that: turn it off and on, let it answer every message, choose

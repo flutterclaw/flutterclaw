@@ -17,8 +17,6 @@ void main() {
     MigrationNoticeKind.actionCenterKept,
     MigrationNoticeKind.pluginsLeftOut,
     MigrationNoticeKind.browserSignInsLeftOut,
-    MigrationNoticeKind.clawHubSignInLeftOut,
-    MigrationNoticeKind.webhookLeftOut,
     MigrationNoticeKind.signalStartsAnew,
   };
 
@@ -38,8 +36,6 @@ void main() {
     ]);
     legacy.write('workspace/plugins/weather/plugin.json', '{}');
     legacy.write('browser_profiles/default.json', '{}');
-    legacy.keychain['api_key_clawhub'] = 'clawhub-test-value';
-    legacy.transcript('webhook:default').user('From a script');
     legacy.transcript('signal:+15550001111').user('Hi');
 
     final runtime = await phone.update();
@@ -55,6 +51,18 @@ void main() {
     expect(kept, contains('## Backup ## failed\n\n2026-06-02\n'));
     expect(kept, contains('The disk is full.'));
     expect(kept, isNot(contains('Old')));
+  });
+
+  test('who was signed in to ClawHub still is', () async {
+    final phone = UpdatedPhone();
+    phone.legacy.config({});
+    phone.legacy.keychain['api_key_clawhub'] = 'clawhub-test-value';
+    final runtime = await phone.update();
+    expect(await runtime.skills.isSignedInToHub(), isTrue);
+    expect(
+      phone.host.secrets.values,
+      containsPair('skills_hub_token', 'clawhub-test-value'),
+    );
     expect(phone.newFiles, isNot(contains('clawhub-test-value')));
   });
 

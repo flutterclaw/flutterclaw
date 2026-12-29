@@ -175,6 +175,12 @@ descriptions are the ones the agent reads.
 |---|---|---|---|---|
 | `screen` | Operates other apps on the screen of this phone, for what no other tool can do. | runs / asks | runs / if allowed / never | Android |
 
+### Services
+
+| Tool | What it does | In a chat | In a routine | Only on |
+|---|---|---|---|---|
+| `mcp_manage` | The MCP servers whose tools you can use, for example of a notes or project service. | runs / asks | never |  |
+
 ### Skills
 
 | Tool | What it does | In a chat | In a routine | Only on |
@@ -217,7 +223,8 @@ descriptions are the ones the agent reads.
 
 Open **Server**, **Services**, **Connect a service**, and enter the address of an MCP server, with a
 key if it wants one. The address must be `https`, or a server in your own network. Its tools appear to your agents
-as `mcp_<server>_<tool>`. Whatever such a tool returns is treated as text from strangers.
+as `mcp_<server>_<tool>`. You can also ask an agent to connect one: a card shows you the address and what the server
+offers before anything is connected. Whatever such a tool returns is treated as text from strangers.
 
 ## Devices that help
 

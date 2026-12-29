@@ -2181,6 +2181,36 @@ class WordsAr extends Words {
   String get agentsSkillsPopular => 'الرائجة';
 
   @override
+  String get agentsHub => 'Your ClawHub account';
+
+  @override
+  String get agentsHubText =>
+      'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.';
+
+  @override
+  String get agentsHubGet => 'Get a token';
+
+  @override
+  String get agentsHubToken => 'Token';
+
+  @override
+  String get agentsHubTokenText =>
+      'It stays in this phone’s secure storage and is only sent to ClawHub.';
+
+  @override
+  String get agentsHubNotToken => 'A token has no spaces. Copy it again.';
+
+  @override
+  String get agentsHubUnknown =>
+      'ClawHub doesn’t know this token. Copy it again, or make a new one.';
+
+  @override
+  String get agentsHubSignedIn => 'Signed in';
+
+  @override
+  String get agentsHubSignOut => 'Sign out of ClawHub';
+
+  @override
   String agentsSkillsFindMore(String name) {
     return 'أنشأها أشخاص آخرون. تُفحص كل واحدة قبل أن يستخدمها $name.';
   }
@@ -3526,6 +3556,10 @@ class WordsAr extends Words {
 
   @override
   String get channelsGroupsText => 'يمكن لكل من في هذه المجموعات مراسلة وكيلك.';
+
+  @override
+  String get channelsGroupsOther =>
+      'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.';
 
   @override
   String get channelsOnlyMentioned => 'يرد عندما يذكره أحد';
@@ -5661,6 +5695,39 @@ class WordsAr extends Words {
   @override
   String deedChangeAgentsAsk(String agent) {
     return 'يريد $agent تغيير وكلائك';
+  }
+
+  @override
+  String get deedReadServicesNow => 'Looking at the services';
+
+  @override
+  String get deedReadServicesDone => 'Looked at the services';
+
+  @override
+  String deedReadServicesAsk(String agent) {
+    return '$agent wants to see your services';
+  }
+
+  @override
+  String get deedAddServiceNow => 'Connecting a service';
+
+  @override
+  String get deedAddServiceDone => 'Connected a service';
+
+  @override
+  String deedAddServiceAsk(String agent) {
+    return '$agent wants to connect a service';
+  }
+
+  @override
+  String get deedRemoveServiceNow => 'Removing a service';
+
+  @override
+  String get deedRemoveServiceDone => 'Removed a service';
+
+  @override
+  String deedRemoveServiceAsk(String agent) {
+    return '$agent wants to remove a service';
   }
 
   @override
@@ -12620,6 +12687,13 @@ class WordsAr extends Words {
   String get toolsetAgentsMore => 'إنشاء الوكلاء وتغييرهم وحذفهم';
 
   @override
+  String get toolsetServices => 'Services';
+
+  @override
+  String get toolsetServicesMore =>
+      'Connect services that bring more tools, and remove them';
+
+  @override
   String get toolsetMessaging => 'الرسائل';
 
   @override
@@ -13467,6 +13541,13 @@ class WordsAr extends Words {
       'اسمح بذلك في صفحة «الخادم»، ضمن «التطبيقات وأجهزة الكمبيوتر».';
 
   @override
+  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+
+  @override
+  String get welcomeNoteGatewayKeyAbout =>
+      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
+
+  @override
   String get welcomeNoteSearch => 'يبحث وكلاؤك في الويب بخدمة أخرى';
 
   @override
@@ -13504,21 +13585,6 @@ class WordsAr extends Words {
   @override
   String get welcomeNoteBrowserAbout =>
       'لم يُنقل ما كان متصفح وكلائك قد سجّل الدخول إليه.';
-
-  @override
-  String get welcomeNoteClawHub => 'سُجِّل خروجك من ClawHub';
-
-  @override
-  String get welcomeNoteClawHubAbout =>
-      'لا يستطيع وكلاؤك استخدام إلا ما هو عام هناك.';
-
-  @override
-  String get welcomeNoteWebhook =>
-      'البرامج التي ترسل مهامًا تحتاج إلى عنوان جديد';
-
-  @override
-  String get welcomeNoteWebhookAbout =>
-      'ينتهي بـ ‎:8642/v1/tasks. اسمح للوكلاء الآخرين بالاتصال ضمن «هذا الهاتف» لتفعيله. يبقى المفتاح كما هو.';
 
   @override
   String get welcomeNoteSignal => 'رسائل Signal الجديدة تبدأ محادثات جديدة';

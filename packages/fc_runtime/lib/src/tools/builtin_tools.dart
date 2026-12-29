@@ -1,4 +1,4 @@
-import 'package:fc_core/fc_core.dart' show Phrases;
+import 'package:fc_core/fc_core.dart' show JsonMap, Phrases;
 
 import '../api/tool.dart';
 import '../kernel/kernel.dart';
@@ -7,6 +7,7 @@ import 'agent/clarify_tool.dart';
 import 'agent/cronjob_tool.dart';
 import 'agent/delegate_task_tool.dart';
 import 'agent/image_generate_tool.dart';
+import 'agent/mcp_manage_tool.dart';
 import 'agent/memory_tool.dart';
 import 'agent/send_message_tool.dart';
 import 'agent/session_search_tool.dart';
@@ -38,6 +39,8 @@ List<Tool> builtInTools(
   required ResultShaper shaper,
   required SafeHttp http,
   required DeferredTools deferred,
+  required bool Function(Tool tool, JsonMap arguments, ToolContext context)
+  mayLookAt,
 }) {
   final jobs = BackgroundJobs(kernel);
   return [
@@ -60,6 +63,7 @@ List<Tool> builtInTools(
     DelegateTaskTool(kernel, http),
     CronjobTool(kernel),
     AgentManageTool(kernel),
+    McpManageTool(kernel, mayLookAt: mayLookAt),
     SendMessageTool(kernel),
     VisionTool(kernel, http),
     ImageGenerateTool(kernel, http),
@@ -82,6 +86,7 @@ List<Toolset> knownToolsets(Phrases say) => [
   Toolset('terminal', say('Run commands in the Linux sandbox')),
   Toolset('automation', say('Reminders and routines')),
   Toolset('agents', say('Make, change and delete agents')),
+  Toolset('services', say('Connect services that bring more tools')),
   Toolset('messaging', say('Send messages in the connected messengers')),
   Toolset('media', say('Look at pictures, make them and put words into sound')),
   Toolset('discovery', say('Find tools that are loaded when they are needed')),

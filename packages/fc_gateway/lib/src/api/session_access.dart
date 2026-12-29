@@ -75,7 +75,12 @@ final class SessionAccess {
   }) {
     var session = _runtime.sessions.find(id);
     if (session == null) {
-      final named = _runtime.storage.read(_aliasKey(by, agentId, id));
+      final named =
+          _runtime.storage.read(_aliasKey(by, agentId, id)) ??
+          // A name of version 1, which had one key for everybody.
+          (_isPeer(by)
+              ? null
+              : _runtime.storage.read('$_aliasPrefix\n$agentId\n$id'));
       if (named != null) session = _runtime.sessions.find(named);
     }
     return session != null && session.agentId == agentId && maySee(session, by)

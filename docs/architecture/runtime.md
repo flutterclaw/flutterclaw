@@ -73,7 +73,9 @@ routes to it is its *key*, `agent:<agent>:<channel>:<chat type>:<chat id>`, whic
 matches OpenClaw's. Chats of the app and of Hermes clients have no key.
 
 - **Compaction** keeps the id. The replaced rows stay readable and searchable,
-  and a summary takes their place for the model.
+  and a summary takes their place for the model. Before that a side call may put
+  what matters in later chats into the memory, with the memory tool and its rules.
+  Not in a chat with text of strangers, which would then be followed everywhere.
 - **Rewind** hides rows. Rewinding to before a summary brings the original rows
   back.
 - **Reset** ends the session and starts another one under the same key.
@@ -342,6 +344,7 @@ schemas however many tools there are.
 | `terminal` | `terminal`, `process` |
 | `automation` | `cronjob_manage` |
 | `agents` | `agent_manage` |
+| `services` | `mcp_manage` |
 | `messaging` | `send_message` |
 | `media` | `vision_analyze`, `image_generate` |
 | `discovery` | `tool_search`, `tool_describe`, `tool_call` |
@@ -616,6 +619,7 @@ advice to give what must be on time to an agent on a machine that is always on.
 | `compression.enabled` | true | |
 | `compression.threshold` | 0.5 | Share of the context window |
 | `memory.memory_enabled`, `memory.user_profile_enabled` | true | |
+| `memory.flush_min_turns` | 6 | Messages of the user in the replaced part from which on the memory is updated before a summary; 0 for never |
 | `memory.memory_char_limit`, `memory.user_char_limit` | 2200, 1375 | |
 | `delegation.max_concurrent_children` | 2 | |
 | `web.search_backend` | `auto` | |
@@ -627,7 +631,7 @@ advice to give what must be on time to an agent on a machine that is always on.
 | `stt.<provider>.model` | none | Instead of the model the app would take |
 | `image_gen.provider` | `auto` | Id of a provider, or `off` |
 | `image_gen.model` | none | Only together with a provider |
-| `skills.hub_url` | `https://clawhub.ai` | Where skills come from |
+| `skills.hub_url` | `https://clawhub.ai` | Where skills come from. The token of an account at ClawHub is in the keychain (`skills_hub_token`) and goes to `https://clawhub.ai` only. Nothing needs it: it raises the limits of the hub |
 | `cron.enabled` | true | |
 | `cron.event_runs_per_day` | 50 | How often what happened may start one job within 24 hours |
 | `mcp_servers.<name>` | | `url`, `enabled`, `agents`; without `agents` all of them may use it |
@@ -651,9 +655,9 @@ own:
 | `dm_policy` | `ask` | `ask` about new senders, `allowlist` or `off` |
 | `allow_from` | nobody | Ids of senders who may write |
 | `owners` | nobody | Ids of senders that are the user; only they approve from a chat |
-| `groups.<chat id>` | ignored | `enabled`, `require_mention` (true), `allow_from` (everybody), `agent` |
+| `groups.<chat id>` | people who may write are answered when they mention the agent, the owner is asked about others | `enabled`, `require_mention` (true), `allow_from` (everybody), `agent` |
 | `show_progress` | on | Show in the chat what the agent writes while it works. What it says before it uses a tool stays as a message without sound. A message it takes on is marked with eyes, where the messenger has reactions |
-| `voice_replies` | off | A voice note is also answered with a voice message, spoken by the voice of the phone. Answers over 3000 characters, or with sound of their own, are only written |
+| `voice_replies` | on | A voice note is also answered with a voice message, spoken by the voice of the phone. Answers over 3000 characters, or with sound of their own, are only written |
 
 A messenger without a token is linked: its own app confirms this phone as another device.
 `ChannelHub.link` makes such a link and tells each step, first a `ShowLinkCode` or one
