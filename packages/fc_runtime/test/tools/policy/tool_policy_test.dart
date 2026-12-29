@@ -393,6 +393,25 @@ void main() {
       ]);
     });
 
+    test('named next to all of them are allowed and take none away', () async {
+      final named = CallOptions(
+        by: routine,
+        sessionId: fixture.session(toolsets: ['all', 'device']),
+      );
+      expect(await outcome(ToolRisk.outbound, named), 'run');
+      final file = await fixture.call('read_file', {'path': '.'}, named);
+      expect(file.wasExecuted, isTrue);
+      final all = CallOptions(
+        by: routine,
+        sessionId: fixture.session(toolsets: ['all']),
+      );
+      expect(await outcome(ToolRisk.outbound, all), 'refuse');
+      expect(
+        fixture.offered(routine, toolsets: {'all'}),
+        contains('web_search'),
+      );
+    });
+
     test('of a session set up with none leave no tool at all', () {
       expect(fixture.offered(owner, toolsets: {}), isEmpty);
     });

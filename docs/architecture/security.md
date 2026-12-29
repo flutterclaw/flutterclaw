@@ -92,7 +92,9 @@ came through, and two permissions, *may approve* and *may administer*.
   for this agent, or the server has changed the tool, for which the permission was. One for a tool that no routine may
   use says that it is only for chats. The runtime tells all of this (`ApprovalRule`); no screen works it out.
 - "Only if allowed for the job" is a standing permission: one for a kind of action, a
-  toolset the user chose for the routine, or one that lets this routine use this tool. An
+  toolset the user chose for the routine, or one that lets this routine use this tool. What
+  an agent names for a routine allows more and takes nothing away (`all`, as in Hermes); a client that
+  names toolsets without `all` leaves the routine only these. An
   `allow` in `approvals.tools` is one too. None of them loosens a "no" in the table, and only
   such a rule, or "Always" for just this kind, allows a dangerous command. A routine sees
   tools that only read something private even without it: the call is refused, and the

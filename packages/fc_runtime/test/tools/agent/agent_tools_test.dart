@@ -531,8 +531,8 @@ void main() {
       expect(request.risk, ToolRisk.control);
       expect(request.action.action, contains('without asking: messaging'));
       final job = fixture.kernel.cron.find(created.data.requireStr('job_id'))!;
-      expect(job.toolsets, containsAll(['messaging', 'files']));
-      expect(job.toolsets, isNot(contains('web')));
+      // It keeps what every routine has, and no other toolset is allowed.
+      expect(job.toolsets, ['all', 'messaging']);
     });
 
     test('creates a routine for when something happens', () async {

@@ -44,6 +44,10 @@ Origin originOf(Kernel kernel, Principal by, String? sessionId) {
   return const Origin(Surface.subagent, isOwner: false);
 }
 
+/// The name that stands for every toolset, as in Hermes. Next to it the others
+/// only say what a routine may use unasked, and take nothing away.
+const String everyToolset = 'all';
+
 /// The toolsets the session [sessionId] was created with, or null when it has
 /// those of its agent. Naming them allows them too, since the user did it.
 Set<String>? toolsetsOf(Kernel kernel, String? sessionId) {

@@ -582,6 +582,7 @@ final class ToolPolicy {
   static bool _isNamed(Tool tool, Set<String>? toolsets) {
     final toolset = tool.descriptor.toolset;
     return toolsets == null ||
+        toolsets.contains(everyToolset) ||
         toolsets.contains(toolset) ||
         (toolset == 'discovery' && toolsets.isNotEmpty);
   }
