@@ -545,6 +545,22 @@ void main() {
       expect(system.service?.usesMicrophone, isFalse);
     });
 
+    test('one that cannot be brought back does not count as running', () async {
+      isCharging = true;
+      service.mode = Availability.whileCharging;
+      await pumpEventQueue();
+      isForeground = false;
+      isBusy = true;
+      service.foregroundChanged();
+      system
+        ..stopServiceAs(NativeServiceStop.app)
+        ..refusal = const NativeException(NativeErrorCode.background, 'No');
+      isCharging = false;
+      service.chargingChanged();
+      await pumpEventQueue();
+      expect(running, [true, false]);
+    });
+
     test('one that was running is known', () async {
       service.found(isRunning: true);
       expect(running, [true]);

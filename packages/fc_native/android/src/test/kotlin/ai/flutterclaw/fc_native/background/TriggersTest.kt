@@ -48,6 +48,16 @@ class TriggersTest : PhoneTest() {
     }
 
     @Test
+    fun `whoever hears of the charger decides about the service`() {
+        listen(native.events.events)
+        native.triggers.current = whileCharging
+        plugIn()
+        unplug()
+        assertTrue(native.service.isRunning, "a call may still need it")
+        assertEquals(1, waiting)
+    }
+
+    @Test
     fun `a service that ran before goes on, and the next charger is noticed too`() {
         native.triggers.current = whileCharging
         assertTrue(native.service.startFromBackground(NativeServiceStartReason.BOOT))

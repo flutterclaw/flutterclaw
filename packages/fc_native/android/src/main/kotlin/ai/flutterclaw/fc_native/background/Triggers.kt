@@ -27,6 +27,8 @@ internal class Triggers(
     private val service: ServiceController,
     private val log: ServiceLog,
     private val main: Handler,
+    /** Whether Dart hears of the charger, and decides itself what becomes of the service. */
+    private val isHeard: () -> Boolean,
 ) {
     private val jobs = context.getSystemService(JobScheduler::class.java)
     private var unplugged: BroadcastReceiver? = null
@@ -119,7 +121,9 @@ internal class Triggers(
             override fun onReceive(context: Context, intent: Intent) {
                 val isOurs = hasStartedService
                 forgetCharger()
-                if (isOurs) service.stop()
+                // A call or the work of an agent may still need it, and once it has ended Android
+                // does not let it begin again from the background.
+                if (isOurs && !isHeard()) service.stop()
                 arm()
             }
         }

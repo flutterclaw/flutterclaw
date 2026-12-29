@@ -118,7 +118,7 @@ internal class FcNative private constructor(private val context: Context) {
     val leases = Leases(context.getSystemService(PowerManager::class.java), main, events)
     val wakeWindow = WakeWindow(context, main, leases) { service.isRunning || ui.isForeground }
     val alarm = WakeAlarm(context, settings)
-    val triggers = Triggers(context, settings, service, serviceLog, main)
+    val triggers = Triggers(context, settings, service, serviceLog, main) { events.isListening }
     val pulse = Pulse(context, settings) {
         !serviceLog.wasStoppedByUser && (triggers.current.onBoot || service.isRunning)
     }

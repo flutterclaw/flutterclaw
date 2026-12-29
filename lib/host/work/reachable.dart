@@ -301,6 +301,8 @@ final class ReachableService {
         _hasRefused.value = true;
         _onRefused();
       }
+      // One that runs is not refused.
+      _setRunning(false);
     }
   }
 

@@ -53,7 +53,9 @@ internal class ServiceController(
 
     /** Returns when the notification is there, and fails when Android does not allow it now. */
     suspend fun start(next: NativeServiceNotice) {
-        if (next.usesMicrophone) checkMicrophone()
+        // One that runs with it keeps it, wherever the user is by now.
+        val hasMicrophone = isRunning && notice.current.usesMicrophone
+        if (next.usesMicrophone && !hasMicrophone) checkMicrophone()
         notice.current = next
         service?.let { running ->
             // The type can only change by going to the foreground again.

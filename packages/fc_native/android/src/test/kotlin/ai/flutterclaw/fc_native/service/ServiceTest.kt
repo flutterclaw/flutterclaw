@@ -108,6 +108,25 @@ class ServiceTest : PhoneTest() {
     }
 
     @Test
+    fun `a call keeps the microphone when the words change after the user has left`() {
+        shadow.grantPermissions(RECORD_AUDIO)
+        val talking = words.copy(usesMicrophone = true)
+        val activity = open()
+        val service = start(talking)
+        activity.pause().stop()
+        settle()
+        val again = GlobalScope.async(Dispatchers.Unconfined, CoroutineStart.UNDISPATCHED) {
+            native.service.start(talking.copy(title = "Working"))
+        }
+        assertNull(again.getCompletionExceptionOrNull())
+        assertEquals("Working", service.shown?.extras?.getString(Notification.EXTRA_TITLE))
+        assertEquals(
+            FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE or FOREGROUND_SERVICE_TYPE_MICROPHONE,
+            service.foregroundServiceType,
+        )
+    }
+
+    @Test
     fun `the microphone needs the permission and the window`() {
         val service = start()
         val talking = words.copy(usesMicrophone = true)
