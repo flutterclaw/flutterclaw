@@ -562,6 +562,19 @@ void main() {
       expect(f.prompts.submitted.single.context, contains('Your BILL'));
     });
 
+    test('is found among many others that came after it', () async {
+      await connect();
+      final job = await create(const MailCame(from: 'ana'));
+      await firstLook(job);
+      server.deliver(subject: 'The contract');
+      for (var i = 0; i < 120; i++) {
+        server.deliver(from: 'news@example.com', subject: 'News $i');
+      }
+      await look(job);
+      expect(f.prompts.submitted.single.context, contains('The contract'));
+      expect(f.prompts.submitted.single.context, isNot(contains('News')));
+    });
+
     test('does not count again when the folder is numbered anew', () async {
       await connect();
       final job = await create(const MailCame());
