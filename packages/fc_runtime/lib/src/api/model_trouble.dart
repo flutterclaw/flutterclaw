@@ -9,6 +9,19 @@ const String stepLimitCode = 'step_limit';
 /// [LlmException.code] of a turn that ended because nothing more could be stored.
 const String noSpaceCode = 'no_space';
 
+/// Whether trying again changes nothing until the user has done something.
+bool needsUser(LlmFailure? failure) => const {
+  LlmFailure.auth,
+  LlmFailure.authPermanent,
+  LlmFailure.billing,
+  LlmFailure.regionBlocked,
+  LlmFailure.modelNotFound,
+  LlmFailure.modelEntitlement,
+  LlmFailure.dataPolicy,
+  LlmFailure.contentPolicy,
+  LlmFailure.notConfigured,
+}.contains(failure);
+
 /// Why a model did not answer, for the user. What a provider says itself is in
 /// English and full of its own terms, so it is only passed on when nothing else
 /// is known.

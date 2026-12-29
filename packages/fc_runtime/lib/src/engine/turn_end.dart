@@ -3,6 +3,7 @@ import 'package:logging/logging.dart';
 
 import '../api/channel.dart';
 import '../api/event.dart';
+import '../api/model_trouble.dart';
 import '../api/principal.dart';
 import '../api/prompt.dart';
 import '../kernel/kernel.dart';
@@ -238,16 +239,9 @@ final class TurnEnd {
           ),
         );
       _settle(AdmissionOutcome.failed);
-      // A person who wrote on a channel would otherwise wait for ever. The
-      // reason is only for the owner, who finds it in the app.
+      // A person who wrote on a channel would otherwise wait for ever.
       if (turn.by.surface == Surface.directMessage && !turn.prompt.isHidden) {
-        _deliver(
-          _kernel.say(
-            'Something went wrong and I could not answer. Try again in a '
-            'moment.',
-          ),
-          const [],
-        );
+        _deliver(_apology(error), const []);
       }
       return id;
     });
@@ -260,6 +254,15 @@ final class TurnEnd {
     );
     _finish();
   }
+
+  /// The reason is only for the owner. Others hear whether trying again helps.
+  String _apology(LlmException error) => _turn.by.canApprove
+      ? modelTrouble(error, _kernel.say)
+      : needsUser(error.failure)
+      ? _kernel.say('I cannot answer at the moment.')
+      : _kernel.say(
+          'Something went wrong and I could not answer. Try again in a moment.',
+        );
 
   /// Stores the end and returns the row of the reply. A full disk must not keep
   /// the clients waiting for the end of the turn: then there is no such row, and

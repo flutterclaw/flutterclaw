@@ -716,32 +716,33 @@ void main() {
     expect(engine.ledger.flushes, 1);
   });
 
-  test(
-    'somebody on a channel hears about a failure, without details',
-    () async {
-      final engine = TestEngine(
-        llm: FakeLlm(fallback: FakeLlm.fail(LlmFailure.billing)),
-      );
+  test('somebody on a channel hears about a failure, and only the owner '
+      'why', () async {
+    Future<String> told(LlmFailure failure, {bool isOwner = false}) async {
+      final engine = TestEngine(llm: FakeLlm(fallback: FakeLlm.fail(failure)));
       final session = await engine.newSession(source: 'telegram');
       await engine.ask(
         session.id,
         'Hi',
-        by: const Principal(
+        by: Principal(
           id: 'telegram:7',
           surface: Surface.directMessage,
           label: 'Ana',
+          canApprove: isOwner,
         ),
         deliver: const DeliveryTarget(channel: 'telegram', chatId: '7'),
       );
-      final text = engine.store.deliveries
-          .due(engine.kernel.now)
-          .single
-          .message
-          .text;
-      expect(text, isNot(contains('billing')));
-      expect(text, contains('Try again'));
-    },
-  );
+      return engine.store.deliveries.due(engine.kernel.now).single.message.text;
+    }
+
+    expect(await told(LlmFailure.unknown), contains('Try again in a moment.'));
+    // Trying again would never help.
+    expect(await told(LlmFailure.billing), 'I cannot answer at the moment.');
+    expect(
+      await told(LlmFailure.billing, isOwner: true),
+      'There is no credit left at the AI provider.',
+    );
+  });
 
   test('a failure is told in the language of the moment it is read', () async {
     final engine = TestEngine(
