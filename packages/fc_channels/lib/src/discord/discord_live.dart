@@ -101,6 +101,38 @@ final class DiscordLive {
     }
   }
 
+  /// A command has no message to mark. The permission to add reactions may be
+  /// missing in a server, and then there is simply no mark.
+  Future<void> markSeen(
+    DeliveryTarget target,
+    String messageId, {
+    required CancelToken cancel,
+  }) async {
+    if (messageId.startsWith('interaction:')) return;
+    try {
+      await _api.call(
+        'PUT',
+        [
+          'channels',
+          target.threadId ?? target.chatId,
+          'messages',
+          messageId,
+          'reactions',
+          '\u{1F440}',
+          '@me',
+        ],
+        maxWait: Duration.zero,
+        // The answer waits behind it.
+        timeout: const Duration(seconds: 5),
+        cancel: cancel,
+      );
+    } on ServiceUnreachable catch (error) {
+      _log.fine('The message was not marked: ${error.reason}');
+    } on DiscordRateLimited catch (error) {
+      _log.fine('The message was not marked: $error');
+    }
+  }
+
   Future<String> ask(
     DeliveryTarget target,
     String text,

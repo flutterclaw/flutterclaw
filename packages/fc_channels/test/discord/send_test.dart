@@ -346,4 +346,17 @@ void main() {
       'POST /api/channels/42/typing',
     ]);
   });
+
+  test('marks a message as seen, but not a command', () async {
+    final reactions = adapter as ChannelReactions;
+    await reactions.markSeen(target, '55', cancel: CancelToken());
+    await reactions.markSeen(target, 'interaction:9', cancel: CancelToken());
+
+    final request = discord.requests.single;
+    expect(request.method, 'PUT');
+    expect(
+      Uri.decodeComponent(request.path),
+      '/api/channels/42/messages/55/reactions/\u{1F440}/@me',
+    );
+  });
 }

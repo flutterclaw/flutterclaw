@@ -14,6 +14,7 @@ import 'api/energy.dart';
 import 'api/event.dart';
 import 'api/host.dart';
 import 'api/runtime.dart';
+import 'api/terminal.dart';
 import 'api/voice_call.dart';
 import 'kernel/kernel.dart';
 import 'runtime/home_claim.dart';
@@ -228,6 +229,9 @@ final class LocalRuntime implements ClawRuntime {
 
   @override
   FileService get files => _kernel.files;
+
+  @override
+  ForegroundCommands get foreground => _kernel.foreground;
 
   @override
   UsageService get usage => _kernel.usage;

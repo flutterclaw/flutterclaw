@@ -21,6 +21,11 @@ abstract interface class Outside {
   /// The page of this app in the settings of the system.
   Future<void> openSystemSettings();
 
+  /// Lets the user decide that Android does not hold the app back to save
+  /// battery: with a question of the system where this edition may ask it, and on
+  /// its page otherwise. Throws `TroubleKind.unsupported` on iOS.
+  Future<void> askForBackground();
+
   /// Whether the system leaves this app alone in the background. False when it
   /// holds it back to save battery, and null when nobody can tell.
   Future<bool?> isFreeInBackground();
@@ -28,6 +33,17 @@ abstract interface class Outside {
   /// When the phone last ended the agents while they worked in the background,
   /// if that was in the last days. Null otherwise, and when nobody can tell.
   Future<UnwantedStop?> lastUnwantedStop();
+
+  /// Since when Android keeps the agents running and why, and whether they were
+  /// gone before that. Null while its service does not run, and on iOS.
+  Future<ServiceRun?> serviceRun();
+
+  /// Keeps the screen from turning off by itself, for as long as the app is open.
+  Future<void> keepScreenOn({required bool isOn});
+
+  /// Turns the light of the screen down, or gives the user's brightness back.
+  /// The system does that by itself while the app is not in front.
+  Future<void> dimScreen({required bool isOn});
 
   /// Pictures and videos from the library. Empty when the user chooses none.
   ///
@@ -97,6 +113,57 @@ enum StopReason {
 
   /// The system does not say more.
   system,
+}
+
+/// The time the agents have been able to answer without a break.
+final class ServiceRun {
+  const ServiceRun({required this.since, required this.start, this.outage});
+
+  final DateTime since;
+  final ServiceStart start;
+
+  /// Null when they were not missed before.
+  final Outage? outage;
+}
+
+/// What the service was started by.
+enum ServiceStart {
+  /// The app was open, or an agent of it had work to do.
+  app,
+
+  /// The phone was turned on.
+  phoneOn,
+  update,
+  charger,
+
+  /// The app looked after itself and found that the service was gone.
+  recovery,
+
+  /// Android ended the process and started it again.
+  system,
+}
+
+/// The agents were to be reachable and were not.
+final class Outage {
+  const Outage({required this.from, required this.to, required this.reason});
+
+  /// Never too early by more than the time between two looks at the service.
+  final DateTime from;
+  final DateTime to;
+  final OutageReason reason;
+}
+
+enum OutageReason {
+  phoneOff,
+  update,
+
+  /// See [StopReason].
+  memory,
+  failure,
+  system,
+
+  /// Nobody knows how the process ended.
+  unknown,
 }
 
 enum ScannerObstacle {

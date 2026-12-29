@@ -6,11 +6,12 @@ import '../../../words/words.dart';
 import 'hero_text.dart';
 import 'stage.dart';
 
-/// "Where does your agent live?", with three answers.
+/// What this app is, and the way to begin. An agent that lives elsewhere is
+/// the rare case.
 class ChooseHomeView extends StatelessWidget {
   const ChooseHomeView({
     required this.onPhone,
-    required this.onComputer,
+    required this.onOther,
     required this.onLookAround,
     required this.onBringBack,
     required this.onPrivacy,
@@ -20,7 +21,9 @@ class ChooseHomeView extends StatelessWidget {
   });
 
   final VoidCallback onPhone;
-  final VoidCallback onComputer;
+
+  /// The user has a server already, on another machine.
+  final VoidCallback onOther;
   final VoidCallback onLookAround;
 
   /// A backup of another phone, or of this one before it was erased.
@@ -82,39 +85,32 @@ class ChooseHomeView extends StatelessWidget {
         else ...[
           Appearing(
             index: 4,
-            child: _Home(
-              icon: FcIcon.phone,
-              title: words.welcomeOnPhone,
-              about: words.welcomeOnPhoneAbout,
-              onTap: onPhone,
+            child: FcButton(
+              label: words.welcomeSetUp,
+              size: FcButtonSize.large,
+              expand: true,
+              onPressed: onPhone,
             ),
           ),
-          const SizedBox(height: FcSpace.x3),
+          const SizedBox(height: FcSpace.x2),
+          Appearing(
+            index: 4,
+            child: WholeWords(
+              words.welcomeSetUpAbout,
+              textAlign: TextAlign.center,
+              style: type.footnote.copyWith(color: colors.textSecondary),
+            ),
+          ),
+          const SizedBox(height: FcSpace.x5),
           Appearing(
             index: 5,
-            child: _Home(
-              icon: FcIcon.computer,
-              title: words.welcomeOnComputer,
-              about: words.welcomeOnComputerAbout,
-              onTap: onComputer,
-            ),
-          ),
-          const SizedBox(height: FcSpace.x3),
-          Appearing(
-            index: 6,
             // Next to each other where there is room, so that the line below them
             // stays on the screen.
             child: Wrap(
               alignment: WrapAlignment.center,
-              // Two ways, and not one sentence.
+              // Several ways, and not one sentence.
               spacing: FcSpace.x5,
               children: [
-                FcButton(
-                  label: words.welcomeLookAround,
-                  kind: FcButtonKind.plain,
-                  size: FcButtonSize.small,
-                  onPressed: onLookAround,
-                ),
                 FcButton(
                   label: switch (restore) {
                     TransferRunning(:final done) =>
@@ -125,85 +121,25 @@ class ChooseHomeView extends StatelessWidget {
                   size: FcButtonSize.small,
                   onPressed: restore is TransferRunning ? null : onBringBack,
                 ),
+                FcButton(
+                  label: words.welcomeLookAround,
+                  kind: FcButtonKind.plain,
+                  size: FcButtonSize.small,
+                  onPressed: onLookAround,
+                ),
+                FcButton(
+                  label: words.welcomeHaveServer,
+                  kind: FcButtonKind.plain,
+                  size: FcButtonSize.small,
+                  onPressed: onOther,
+                ),
               ],
             ),
           ),
           const SizedBox(height: FcSpace.x2),
-          Appearing(index: 7, child: _Privacy(onTap: onPrivacy)),
+          Appearing(index: 6, child: _Privacy(onTap: onPrivacy)),
         ],
       ],
-    );
-  }
-}
-
-/// One place where an agent can live. The whole card is the button.
-class _Home extends StatelessWidget {
-  const _Home({
-    required this.icon,
-    required this.title,
-    required this.about,
-    required this.onTap,
-  });
-
-  final FcIcon icon;
-  final String title;
-  final String about;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final fc = context.fc;
-    final colors = fc.colors;
-    final symbol = DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.accentContainer,
-        shape: BoxShape.circle,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(FcSpace.x3),
-        child: FcIconView(
-          icon,
-          size: symbolSize(context, 24),
-          color: colors.onAccentContainer,
-        ),
-      ),
-    );
-    final text = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        WholeWords(title, style: fc.type.headline.copyWith(color: colors.text)),
-        const SizedBox(height: 2),
-        WholeWords(
-          about,
-          style: fc.type.callout.copyWith(color: colors.textSecondary),
-        ),
-      ],
-    );
-    return FcCard(
-      onTap: onTap,
-      semanticLabel: '$title. $about',
-      // One word can need the whole width.
-      child: hasHugeText(context)
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: FcSpace.x3,
-              children: [symbol, text],
-            )
-          : Row(
-              children: [
-                symbol,
-                const SizedBox(width: FcSpace.x4),
-                Expanded(child: text),
-                if (fc.isApple) ...[
-                  const SizedBox(width: FcSpace.x2),
-                  FcIconView(
-                    FcIcon.next,
-                    size: symbolSize(context, 16),
-                    color: colors.textTertiary,
-                  ),
-                ],
-              ],
-            ),
     );
   }
 }

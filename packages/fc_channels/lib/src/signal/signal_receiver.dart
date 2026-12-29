@@ -6,6 +6,7 @@ import 'package:logging/logging.dart';
 
 import '../adapter/channel_adapter.dart';
 import '../adapter/channel_event.dart';
+import '../adapter/held_request.dart';
 import '../adapter/service_client.dart';
 import 'signal_api.dart';
 import 'signal_envelope.dart';
@@ -47,6 +48,14 @@ final class SignalReceiver {
   final ChannelLink _link;
   final ServiceClient _http;
   final Clock _clock;
+  late final HeldRequest _asking = HeldRequest(_clock);
+  IoMessageSocket? _socket;
+
+  /// Finds out whether the connection has died while the phone was asleep.
+  Future<void> check() async {
+    _asking.check();
+    await _socket?.probe();
+  }
 
   /// Receives over a WebSocket until it closes or [cancel] fires. [onOpen] is
   /// called once it is connected.
@@ -55,7 +64,7 @@ final class SignalReceiver {
     required CancelToken cancel,
   }) async {
     final url = _api.url(['v1', 'receive', _api.number]);
-    final MessageSocket socket;
+    final IoMessageSocket socket;
     final connecting = IoMessageSocket.connect(
       url.replace(scheme: url.isScheme('https') ? 'wss' : 'ws'),
       headers: _api.headers,
@@ -65,6 +74,7 @@ final class SignalReceiver {
     );
     try {
       socket = await cancel.race(connecting);
+      _socket = socket;
     } on CancelledException {
       connecting.then((late) => late.close(), onError: (Object _) {}).ignore();
       rethrow;
@@ -116,6 +126,7 @@ final class SignalReceiver {
       await cancel.race(Future.wait([...pending]));
     } finally {
       remove();
+      _socket = null;
       await socket.close();
     }
     if (failure case (final error, final stack)?) {
@@ -136,17 +147,26 @@ final class SignalReceiver {
     required int limit,
     required CancelToken cancel,
   }) async {
-    final body = await _api.get(
-      ['v1', 'receive', _api.number],
-      query: {
-        'timeout': '${wait.inSeconds}',
-        'max_messages': '$limit',
-        'ignore_stories': 'true',
-      },
-      // signal-cli takes seconds to start before it waits at all.
-      timeout: wait + const Duration(minutes: 1),
+    // signal-cli takes seconds to start before it waits at all.
+    final longest = wait + const Duration(minutes: 1);
+    final reply = await _asking.run(
+      longest,
+      (cancel) async => (
+        body: await _api.get(
+          ['v1', 'receive', _api.number],
+          query: {
+            'timeout': '${wait.inSeconds}',
+            'max_messages': '$limit',
+            'ignore_stories': 'true',
+          },
+          timeout: longest,
+          cancel: cancel,
+        ),
+      ),
       cancel: cancel,
     );
+    if (reply == null) return 0;
+    final body = reply.body;
     if (body is! List<Object?>) {
       throw const ChannelProblem.passing(
         'The server sent no list of messages.',

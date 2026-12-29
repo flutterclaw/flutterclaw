@@ -77,8 +77,10 @@ class _AddMemberState extends State<_AddMember> {
           autofocus: true,
           autocorrect: false,
           pasteButton: true,
-          keyboardType: widget.messenger == 'signal'
-              ? (widget.member == Member.person ? TextInputType.phone : null)
+          keyboardType:
+              widget.member == Member.person &&
+                  const {'signal', 'whatsapp'}.contains(widget.messenger)
+              ? TextInputType.phone
               : null,
           textInputAction: TextInputAction.done,
           onChanged: (_) {
@@ -144,6 +146,16 @@ extension on Words {
           'group.…',
           channelsFindSignalGroup,
         ),
+        ('whatsapp', Member.person) => (
+          channelsIdPhone,
+          '+1 202 555 0100',
+          channelsFindWhatsapp,
+        ),
+        ('whatsapp', Member.group) => (
+          channelsIdGroup,
+          '…@g.us',
+          channelsFindWhatsappGroup,
+        ),
         _ => (channelsIdOther, null, null),
       };
 
@@ -155,8 +167,9 @@ extension on Words {
         ('discord', Member.group) => channelsNotDiscordGroup,
         ('slack', Member.person) => channelsNotSlackPerson,
         ('slack', Member.group) => channelsNotSlackGroup,
-        ('signal', Member.person) => channelsNotNumber,
+        ('signal' || 'whatsapp', Member.person) => channelsNotNumber,
         ('signal', Member.group) => channelsNotSignalGroup,
+        ('whatsapp', Member.group) => channelsNotWhatsappGroup,
         _ => channelsNotId,
       };
 }

@@ -9,7 +9,9 @@ export 'spot.dart';
 /// What the app consists of.
 enum Destination {
   chats,
-  inbox,
+
+  /// This phone, which serves everybody else.
+  server,
   routines,
   agents,
 
@@ -62,7 +64,11 @@ final class Place {
   factory Place.fromUri(Uri uri) {
     // Not `pathSegments`, which would decode the arguments too early.
     final path = uri.path.split('/').where((part) => part.isNotEmpty);
-    final destination = Destination.values.asNameMap()[path.firstOrNull];
+    // `flutterclaw://inbox` is written in shortcuts and notifications.
+    final isInbox = path.firstOrNull == const InboxSpot().name;
+    final destination = isInbox
+        ? Destination.chats
+        : Destination.values.asNameMap()[path.firstOrNull];
     final more = uri.queryParametersAll;
     return Place(
       destination: destination ?? Destination.chats,
@@ -72,7 +78,7 @@ final class Place {
             [final trail, ...] => _readTrail(trail.split('/')),
             _ => null,
           },
-        ?destination: _readTrail([...path.skip(1)]),
+        ?destination: _readTrail([...path.skip(isInbox ? 0 : 1)]),
       },
       covers: [
         for (final cover in more['over'] ?? const <String>[])
@@ -80,6 +86,13 @@ final class Place {
       ],
     );
   }
+
+  /// What waits for the user, on top of the chats.
+  static const Place inbox = Place(
+    trails: {
+      Destination.chats: [InboxSpot()],
+    },
+  );
 
   final Destination destination;
 

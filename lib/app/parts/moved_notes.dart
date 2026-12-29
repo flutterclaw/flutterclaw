@@ -79,8 +79,8 @@ Object? _groupOf(MigrationNotice notice) => switch (notice.kind) {
   MigrationNoticeKind.chatDamaged ||
   MigrationNoticeKind.chatsMissing ||
   MigrationNoticeKind.attachmentsDamaged ||
-  MigrationNoticeKind.heartbeatIsRoutine ||
   MigrationNoticeKind.gatewayNowLocal => null,
+  MigrationNoticeKind.heartbeatIsRoutine => notice.values['isOn'] == true,
   MigrationNoticeKind.memoryOverLimit ||
   MigrationNoticeKind.documentCut => notice.values['agent'],
   MigrationNoticeKind.routinePaused => notice.values['reason'],
@@ -142,12 +142,32 @@ MovedNote? _noteOf(List<MigrationNotice> group, Words words, NameOf nameOf) {
     MigrationNoticeKind.routinePaused => MovedNote(
       FcIcon.routines,
       words.welcomeNoteRoutines(group.length),
-      words.welcomeNoteRoutinesAbout(text('reason')),
+      switch (values['reason']) {
+        'noTask' => words.welcomeNoteRoutinesNoTask,
+        'neverRan' => words.welcomeNoteRoutinesNeverRan,
+        _ => words.welcomeNoteRoutinesAbout(text('reason')),
+      },
     ),
     MigrationNoticeKind.heartbeatIsRoutine => MovedNote(
       FcIcon.routines,
       words.welcomeNoteHeartbeat,
-      words.welcomeNoteHeartbeatAbout,
+      values['isOn'] == true
+          ? words.welcomeNoteHeartbeatOn
+          : words.welcomeNoteHeartbeatAbout,
+      routineId: group.length == 1 && values.containsKey('job')
+          ? text('job')
+          : null,
+    ),
+    MigrationNoticeKind.placeNeedsPermission => MovedNote(
+      FcIcon.location,
+      words.welcomeNotePlace(nameOf(Named.routine, text('job'))),
+      words.welcomeNotePlaceAbout,
+      routineId: text('job'),
+    ),
+    MigrationNoticeKind.automationLeftOut => MovedNote(
+      FcIcon.routines,
+      words.welcomeNoteLeftOut(text('name')),
+      words.welcomeNoteLeftOutAbout(text('reason')),
     ),
     MigrationNoticeKind.routineOnItsDays => MovedNote(
       FcIcon.routines,
@@ -171,6 +191,7 @@ MovedNote? _noteOf(List<MigrationNotice> group, Words words, NameOf nameOf) {
       FcIcon.message,
       words.welcomeNoteChannel(channel()),
       words.welcomeNoteChannelAbout,
+      settings: [ChannelSpot(text('channel'))],
     ),
     MigrationNoticeKind.mcpServerUnsupported => MovedNote(
       FcIcon.connection,
@@ -230,5 +251,56 @@ MovedNote? _noteOf(List<MigrationNotice> group, Words words, NameOf nameOf) {
     ),
     // The tool is gone, so it stays off. Nobody has to do or know anything.
     MigrationNoticeKind.toolRuleDropped => null,
+    MigrationNoticeKind.actionCenterKept => MovedNote(
+      FcIcon.files,
+      words.welcomeNoteActions,
+      words.welcomeNoteActionsAbout(sum('count'), text('file'), agent()),
+    ),
+    MigrationNoticeKind.pluginsLeftOut => MovedNote(
+      FcIcon.skill,
+      words.welcomeNotePlugins,
+      words.welcomeNotePluginsAbout,
+    ),
+    MigrationNoticeKind.browserSignInsLeftOut => MovedNote(
+      FcIcon.web,
+      words.welcomeNoteBrowser,
+      words.welcomeNoteBrowserAbout,
+    ),
+    MigrationNoticeKind.clawHubSignInLeftOut => MovedNote(
+      FcIcon.key,
+      words.welcomeNoteClawHub,
+      words.welcomeNoteClawHubAbout,
+    ),
+    MigrationNoticeKind.webhookLeftOut => MovedNote(
+      FcIcon.connection,
+      words.welcomeNoteWebhook,
+      words.welcomeNoteWebhookAbout,
+    ),
+    MigrationNoticeKind.signalStartsAnew => MovedNote(
+      FcIcon.message,
+      words.welcomeNoteSignal,
+      words.welcomeNoteSignalAbout,
+    ),
   };
 }
+
+/// What the app on this device cannot do, although version 1 could. The version
+/// from the Play Store and the one for iPhones have neither Linux nor the
+/// control of other apps.
+MovedNote? editionNote(
+  Words words, {
+  required bool isAndroid,
+  required bool canControlScreen,
+}) => switch ((isAndroid, canControlScreen)) {
+  (true, true) => null,
+  (true, false) => MovedNote(
+    FcIcon.phone,
+    words.welcomeNotePlay,
+    words.welcomeNotePlayAbout,
+  ),
+  (false, _) => MovedNote(
+    FcIcon.phone,
+    words.welcomeNoteApple,
+    words.welcomeNoteAppleAbout,
+  ),
+};

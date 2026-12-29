@@ -180,6 +180,14 @@ class _Status extends StatelessWidget {
       Routine(isDone: true) => (FcTone.neutral, words.routinesDoneNote),
       _ when routine.timing is RunByHand => (FcTone.neutral, null),
       Routine(isEnabled: false) => (FcTone.neutral, words.routinesPausedNote),
+      Routine(triggerNews: TriggerNews(problem: _?)) => (
+        FcTone.neutral,
+        words.routinesNoticesNothing,
+      ),
+      _ when routine.timing is RunOnEvent => (
+        FcTone.success,
+        words.routinesWatches,
+      ),
       _ when isListed => (FcTone.success, null),
       _ => (
         FcTone.success,

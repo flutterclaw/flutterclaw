@@ -10,6 +10,7 @@ contracts themselves are documented in `packages/fc_runtime/lib/src/api`.
   config.json                 settings, never secrets
   state.db                    sessions, messages, prompts, jobs, deliveries, usage
   gateway.db                  signed-in clients and access keys (fc_gateway)
+  whatsapp/whatsapp.db        the link to WhatsApp and its keys (fc_whatsapp), in no backup
   media/<ab>/<sha256>         attachments, stored once per content
   spill/<session>/<call>.txt  tool results too long for the model, kept for a day
   cache/                      model catalog, models of own servers, skill hub; safe to delete
@@ -162,6 +163,11 @@ offered without one. It makes at most four pictures for a call and eight for a t
 A provider that refuses a picture is not followed by another one. The costs of both
 are booked on the chat like those of any call.
 
+`text_to_speech` and the spoken answers of a messenger (`voice_replies`) use the voice of
+the phone (`HostServices.speechSynthesis`), with the voice and speed the user chose for
+reading aloud. The words go nowhere else than where reading aloud sends them. The result
+is AAC in an MPEG-4 file. A phone without a voice, and a computer, offer neither.
+
 ### Stop, send next, steer, redirect
 
 - **Stop** ends the turn and holds the queue. Text already shown is kept.
@@ -260,6 +266,14 @@ see at `/workspace`; nothing else of the app is shown to them. That holds for
 ordinary programs and is no wall against hostile ones, which run as the app itself:
 see *The sandbox* in [security.md](security.md).
 
+The input of a command is closed, so that one which reads it by mistake does not wait. The
+model sets `interactive` for a command that asks something only the user knows; that holds
+when the user asked in the app, the only place with a field for it. The input is a pipe and
+no terminal: a program that insists on one, such as `ssh` asking for a password, does not
+work, and what is typed is not echoed, stored or logged. `ForegroundCommands` of the runtime
+lists the commands a conversation waits for; stopping one of them ends it alone, and the
+model is told that the user did.
+
 A command names its owner (`ShellCommand.owner`): each agent has a home, a `/tmp` and a
 `/dev/shm` of its own, and what is installed is there for all of them. A command that goes on
 in the background keeps its log in the home, so that it can still be read when the app was
@@ -278,12 +292,13 @@ schemas however many tools there are.
 | Toolset | Tools |
 |---|---|
 | `files` | `read_file`, `write_file`, `patch`, `search_files` |
-| `web` | `web_search`, `web_extract`, `http_request` |
+| `web` | `web_search`, `web_extract`, `http_request`, `web_download` |
 | `memory` | `memory`, `session_search` |
-| `skills` | `skill_view`, `skills_list`, `skill_manage` |
+| `skills` | `skill_view`, `skills_list`, `skill_manage`, `skill_hub` |
 | `planning` | `todo_list`, `clarify`, `delegate_task` |
 | `terminal` | `terminal`, `process` |
 | `automation` | `cronjob_manage` |
+| `agents` | `agent_manage` |
 | `messaging` | `send_message` |
 | `media` | `vision_analyze`, `image_generate` |
 | `discovery` | `tool_search`, `tool_describe`, `tool_call` |
@@ -291,8 +306,33 @@ schemas however many tools there are.
 | `nodes` | `nodes`, from the gateway: devices that help, which joined as nodes of OpenClaw |
 | `mcp-<server>` | Whatever the server offers |
 
+`host_status` answers "why did you not answer last night?", which an agent cannot know: it slept
+too. The app puts the report together when it is asked (`lib/host/server/host_report.dart`): since
+when the phone runs and what started it, when it was off and why, how often each messenger lost its
+connection in the last day, which account has a problem, and whether the system holds the app back.
+It names no address, no number and no text of an account, is offered to the owner alone
+(`HostTool.isOwnerOnly`) and is not among what is lent to other machines. Interruptions are kept in
+memory only (`LinkGaps`), so they are gone after a new start.
+
 A result longer than 100,000 characters, or 15 % of the context window, is saved
 to `spill/` and replaced by a preview that says how to read the rest.
+
+**MCP servers** are reached over Streamable HTTP, and a server from before it over its
+event stream (the HTTP with SSE transport of 2024-11-05). That stream is opened for one
+request and closed after it, so nothing stays open either way. The address the stream names
+for messages must be on the same server, or the token would leave it.
+
+**Helpers.** A task of `delegate_task` may name a model, or another agent of the
+phone. That helper is a session of the other agent, with its personality, memory
+and workspace, and the result comes back to the conversation that asked. What it
+may do is in [security.md](security.md).
+
+**Files from the web.** `web_download` saves a file into the workspace, under
+`downloads/` when no path is given: at most 50 MB, 10 MB over mobile data, and it
+never replaces a file or writes the instructions of the agent. A tool of the
+platform does not reach the web itself. It names in `HostTool.download` the
+argument that can be an address, and the runtime downloads the file by the same
+rules before the call: this is how `pdf` reads a PDF at an address.
 
 ## Approvals and questions
 
@@ -439,6 +479,39 @@ that goes to a messenger is read there.
 run and is never over. In the protocols it is described in
 [hermes.md](hermes.md#routines) and [openclaw.md](openclaw.md#routines).
 
+### What starts because something happened
+
+`RunWhen` is the schedule of a job that waits for a `CronTrigger`. `CronTriggers` notices what happens, and nothing else
+about such a job is special: runs, limits, permissions, delivery and `[SILENT]` are those of every job.
+
+| Trigger | How it is noticed |
+|---|---|
+| `PageChanged`, `FileChanged` | A look of our own code at the pace of the job, one hour if nothing else is said and never below 15 minutes. A page is asked with `ETag` and `Last-Modified`; its text is compared, not its code. The first look only remembers |
+| `MessageCame` | A messenger reports a message after it is stored and its sender was let in |
+| `WebhookCame` | `POST /v1/hooks/{id}` of the API server, with the key of this job |
+| `PlaceCrossed` | The system, through `HostServices.places` |
+| `ChargerConnected` | `DeviceStatus` turns from not charging to charging |
+
+- **On disk first.** What happened is a row with a key of its own, so the same thing told twice counts once. Then the
+  job is due: at once for places and the charger, because iOS gives the app only seconds, and after 30 seconds for the
+  others. All that waits by then makes one run. The rows are taken in the same transaction in which the run begins, so a
+  crash loses neither.
+- **A model is asked only for something.** A look that finds nothing new, and one that fails, cost no request. After
+  five failures in a row over a day or longer the job is paused and the user is told why.
+- **What it means is data.** The prompt of the run says in our words what happened. What was found, sent or written is
+  put into the fence for [text from outside](security.md#untrusted-text).
+- **Routines cannot start each other for ever.** An event has the depth of the run that caused it, plus one. A file that a
+  job changed itself does not wake it, and after five in a row the next one is left out and says so. 50 runs a day
+  (`cron.event_runs_per_day`) are the end for each job; what happens then waits, at most 100 things.
+- **At the border of a place** a phone seems to come and go, and on a wireless charger it can lose the current again and
+  again. What repeats within ten minutes counts once.
+- **No more is kept than is read.** What waits for one run has 24,000 characters together, whatever was sent. The rest is
+  cut off, and the agent is told so.
+
+The tool `cronjob_manage` has one parameter for all of them, `when`, next to `schedule`.
+
+### Zones and exact times
+
 Offsets of the phone's own zone and of all others come from the IANA database. The app
 brings one with the `timezone` package. The systems have one too: Android 10 and later
 update it through Google Play, iOS and older versions of Android with the system. The
@@ -460,7 +533,7 @@ advice to give what must be on time to an agent on a machine that is always on.
 | `model.default` | none | `provider/model` for agents without their own |
 | `model.fallbacks` | `[]` | Tried in order; empty means never switch |
 | `auxiliary.model` | none | Titles, summaries and reviews; none uses the agent's model |
-| `providers.<id>` | | `base_url`, `name`, `wire`, `context_window`, `region`, `enabled` |
+| `providers.<id>` | | `base_url`, `name`, `wire`, `context_window`, `region`, `enabled`. The `region` of Bedrock decides the address when there is no `base_url`; an AWS address decides the region a request is signed for |
 | `agent.default` | `default` | Default agent. Ids are permanent; the first agent is called `default` |
 | `agent.max_turns` | 60 | Model calls per turn |
 | `agent.unattended_max_turns` | 30 | The same for jobs and subagents |
@@ -484,14 +557,17 @@ advice to give what must be on time to an agent on a machine that is always on.
 | `image_gen.model` | none | Only together with a provider |
 | `skills.hub_url` | `https://clawhub.ai` | Where skills come from |
 | `cron.enabled` | true | |
+| `cron.event_runs_per_day` | 50 | How often what happened may start one job within 24 hours |
 | `mcp_servers.<name>` | | `url`, `enabled`, `agents`; without `agents` all of them may use it |
 | `channels.<id>` | | See below |
 | `gateway.allowed_hosts`, `gateway.allowed_origins` | `[]` | More names of the phone, and web pages that may connect |
 | `gateway.*` | | See [security.md](security.md) |
-| `energy.mode` | `auto` | See [energy.md](energy.md) |
+| `energy.mode` | `auto` | When the agents can be reached: `open`, `charging`, `always`. See [energy.md](energy.md) |
+| `energy.reliability` | `auto` | How much battery that may cost: `maximum`, `saving`. See [energy.md](energy.md) |
 
 An agent can have its own model, approval mode and turn limit; the values here
-apply to agents that have none.
+apply to agents that have none. It can also have a temperature and a longest
+answer, which without a value are left to the model.
 
 The settings of a channel are the same everywhere, and each channel may add its
 own:
@@ -504,7 +580,28 @@ own:
 | `allow_from` | nobody | Ids of senders who may write |
 | `owners` | nobody | Ids of senders that are the user; only they approve from a chat |
 | `groups.<chat id>` | ignored | `enabled`, `require_mention` (true), `allow_from` (everybody), `agent` |
-| `show_progress` | | Tell the chat what the agent is doing |
+| `show_progress` | on | Show in the chat what the agent writes while it works. What it says before it uses a tool stays as a message without sound. A message it takes on is marked with eyes, where the messenger has reactions |
+| `voice_replies` | off | A voice note is also answered with a voice message, spoken by the voice of the phone. Answers over 3000 characters, or with sound of their own, are only written |
+
+A messenger without a token is linked: its own app confirms this phone as another device.
+`ChannelHub.link` makes such a link and tells each step, first a `ShowLinkCode` or one
+`ShowLinkQr` after the other, then `LinkConfirming`, and at the end `ChannelLinked`. Only then are the
+settings written, among them the `account`, and an attempt that nobody listens to any more changes
+nothing. There is one attempt at a time, and the channel stays disconnected meanwhile, because
+two connections of one device end each other. Removing the channel ends the link.
+
+| Key of `channels.whatsapp` | Without it | Meaning |
+|---|---|---|
+| `account` | | The linked number, written by linking |
+| `mode` | `self` | `self` hears only the chat of the number with itself, `number` hears people by the rules above |
+| `read_receipts` | off | With `number`: people see that a message was read which the agent answers |
+| `sign_answers` | off | With `self`: the name of the agent stands above its answers |
+
+Linking turns the last two on. With `self` it makes the account itself an owner.
+
+When a messenger ends a channel for good, by ending the link or by blocking the account, the
+owner gets one notice about it. Everything else that needs attention stands on the page of the
+channel.
 
 The schema has no defaults for entries with free names, so whoever reads these
 applies the middle column.

@@ -24,6 +24,7 @@ class ChannelHome extends ConsumerStatefulWidget {
     required this.onChange,
     required this.onRemoved,
     this.invite,
+    this.isNew = false,
     super.key,
   });
 
@@ -33,6 +34,9 @@ class ChannelHome extends ConsumerStatefulWidget {
 
   /// Adds a Discord bot to a server, right after it was connected.
   final Uri? invite;
+
+  /// It was connected a moment ago. What it needs of the phone comes first then.
+  final bool isNew;
 
   @override
   ConsumerState<ChannelHome> createState() => _ChannelHomeState();
@@ -59,6 +63,8 @@ class _ChannelHomeState extends ConsumerState<ChannelHome>
     );
   }
 
+  bool get _isLinked => isLinked(channel);
+
   Future<void> _retry() => act(
     () => channels.setEnabled(channel.id, enabled: true),
     key: 'retry',
@@ -72,9 +78,11 @@ class _ChannelHomeState extends ConsumerState<ChannelHome>
     final words = context.words;
     final sure = await showFcConfirm(
       context,
-      title: words.channelsRemoveTitle(channel.name),
-      message: words.channelsRemoveText,
-      confirm: words.appRemove,
+      title: _isLinked
+          ? words.channelsUnlinkTitle
+          : words.channelsRemoveTitle(channel.name),
+      message: _isLinked ? words.channelsUnlinkText : words.channelsRemoveText,
+      confirm: _isLinked ? words.channelsUnlinkNow : words.appRemove,
       destructive: true,
     );
     if (!sure || !mounted) return;
@@ -148,6 +156,7 @@ class _ChannelHomeState extends ConsumerState<ChannelHome>
               ),
             ),
           ),
+        if (widget.isNew) const SliverToBoxAdapter(child: BackgroundNote()),
         if (invite != null)
           SliverToBoxAdapter(
             child: FcSection(
@@ -203,12 +212,16 @@ class _ChannelHomeState extends ConsumerState<ChannelHome>
           child: FcSection(
             children: [
               FcButtonRow(
-                label: words.channelsChange,
-                icon: FcIcon.key,
+                label: _isLinked
+                    ? words.channelsLinkAgain
+                    : words.channelsChange,
+                icon: _isLinked ? FcIcon.link : FcIcon.key,
                 onPressed: widget.onChange,
               ),
               FcButtonRow(
-                label: words.channelsRemove(channel.name),
+                label: _isLinked
+                    ? words.channelsUnlink
+                    : words.channelsRemove(channel.name),
                 icon: FcIcon.delete,
                 destructive: true,
                 busy: isBusy('remove'),
@@ -217,7 +230,7 @@ class _ChannelHomeState extends ConsumerState<ChannelHome>
             ],
           ),
         ),
-        const SliverToBoxAdapter(child: BackgroundNote()),
+        if (!widget.isNew) const SliverToBoxAdapter(child: BackgroundNote()),
         SliverPadding(
           padding: EdgeInsets.only(bottom: FcWidth.of(context).margin),
         ),

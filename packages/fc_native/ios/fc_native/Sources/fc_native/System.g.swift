@@ -506,12 +506,34 @@ enum NativeWakeReason: Int, CaseIterable {
   case network = 3
   case refresh = 4
   case processing = 5
+  /// Android, from time to time, see [NativeServiceUpkeep.pulseMinutes].
+  case pulse = 6
 }
 
 enum NativeServiceStop: Int, CaseIterable {
   case user = 0
   case app = 1
   case system = 2
+}
+
+/// When the running service keeps the processor and the Wi-Fi awake.
+enum NativeHold: Int, CaseIterable {
+  case never = 0
+  case whileCharging = 1
+  case always = 2
+}
+
+/// What made the service start.
+enum NativeServiceStartReason: Int, CaseIterable {
+  /// Dart asked for it, because somebody opened the app or work went on.
+  case app = 0
+  case boot = 1
+  case update = 2
+  case charger = 3
+  /// A pulse found it gone.
+  case pulse = 4
+  /// The system had ended the process and starts the service again.
+  case system = 5
 }
 
 enum NativeSettingsPage: Int, CaseIterable {
@@ -1001,6 +1023,101 @@ struct NativeServiceTriggers: Hashable, CustomStringConvertible {
 
   public var description: String {
     return "NativeServiceTriggers(onBoot: \(String(describing: onBoot)), whileCharging: \(String(describing: whileCharging)))"
+  }
+}
+
+/// How the Android service stays useful while the phone lies around.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct NativeServiceUpkeep: Hashable, CustomStringConvertible {
+  /// A battery that is hot ends the hold of [NativeHold.whileCharging].
+  var hold: NativeHold
+  /// Wakes Dart about this often while the service runs or should run, and starts
+  /// it again when it is gone. 0 for never. Below 9 the system waits longer.
+  var pulseMinutes: Int64
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> NativeServiceUpkeep? {
+    let hold = pigeonVar_list[0] as! NativeHold
+    let pulseMinutes = pigeonVar_list[1] as! Int64
+
+    return NativeServiceUpkeep(
+      hold: hold,
+      pulseMinutes: pulseMinutes
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      hold,
+      pulseMinutes,
+    ]
+  }
+  static func == (lhs: NativeServiceUpkeep, rhs: NativeServiceUpkeep) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return SystemPigeonInternal.deepEquals(lhs.hold, rhs.hold) && SystemPigeonInternal.deepEquals(lhs.pulseMinutes, rhs.pulseMinutes)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("NativeServiceUpkeep")
+    SystemPigeonInternal.deepHash(value: hold, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: pulseMinutes, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "NativeServiceUpkeep(hold: \(String(describing: hold)), pulseMinutes: \(String(describing: pulseMinutes)))"
+  }
+}
+
+/// The service that runs now.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct NativeServiceRun: Hashable, CustomStringConvertible {
+  var startedAtMillis: Int64
+  var reason: NativeServiceStartReason
+  /// Until when the one before is known to have run, if it should have gone on.
+  /// Null when the user or the app had ended it. The truth can be later by the
+  /// length of a pulse.
+  var goneSinceMillis: Int64? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> NativeServiceRun? {
+    let startedAtMillis = pigeonVar_list[0] as! Int64
+    let reason = pigeonVar_list[1] as! NativeServiceStartReason
+    let goneSinceMillis: Int64? = nilOrValue(pigeonVar_list[2])
+
+    return NativeServiceRun(
+      startedAtMillis: startedAtMillis,
+      reason: reason,
+      goneSinceMillis: goneSinceMillis
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      startedAtMillis,
+      reason,
+      goneSinceMillis,
+    ]
+  }
+  static func == (lhs: NativeServiceRun, rhs: NativeServiceRun) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return SystemPigeonInternal.deepEquals(lhs.startedAtMillis, rhs.startedAtMillis) && SystemPigeonInternal.deepEquals(lhs.reason, rhs.reason) && SystemPigeonInternal.deepEquals(lhs.goneSinceMillis, rhs.goneSinceMillis)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("NativeServiceRun")
+    SystemPigeonInternal.deepHash(value: startedAtMillis, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: reason, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: goneSinceMillis, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "NativeServiceRun(startedAtMillis: \(String(describing: startedAtMillis)), reason: \(String(describing: reason)), goneSinceMillis: \(String(describing: goneSinceMillis)))"
   }
 }
 
@@ -2073,82 +2190,98 @@ private class SystemPigeonCodecReader: FlutterStandardReader {
     case 134:
       let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
       if let enumResultAsInt = enumResultAsInt {
-        return NativeSettingsPage(rawValue: enumResultAsInt)
+        return NativeHold(rawValue: enumResultAsInt)
       }
       return nil
     case 135:
       let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
       if let enumResultAsInt = enumResultAsInt {
-        return NativeLaunchKind(rawValue: enumResultAsInt)
+        return NativeServiceStartReason(rawValue: enumResultAsInt)
       }
       return nil
     case 136:
       let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
       if let enumResultAsInt = enumResultAsInt {
-        return NativeRequestKind(rawValue: enumResultAsInt)
+        return NativeSettingsPage(rawValue: enumResultAsInt)
       }
       return nil
     case 137:
       let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
       if let enumResultAsInt = enumResultAsInt {
-        return NativeRequestOutcome(rawValue: enumResultAsInt)
+        return NativeLaunchKind(rawValue: enumResultAsInt)
       }
       return nil
     case 138:
-      return NativeInfo.fromList(self.readValue() as! [Any?])
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return NativeRequestKind(rawValue: enumResultAsInt)
+      }
+      return nil
     case 139:
-      return NativeStatus.fromList(self.readValue() as! [Any?])
+      let enumResultAsInt: Int? = nilOrValue(self.readValue() as! Int?)
+      if let enumResultAsInt = enumResultAsInt {
+        return NativeRequestOutcome(rawValue: enumResultAsInt)
+      }
+      return nil
     case 140:
-      return NativeResources.fromList(self.readValue() as! [Any?])
+      return NativeInfo.fromList(self.readValue() as! [Any?])
     case 141:
-      return NativeLease.fromList(self.readValue() as! [Any?])
+      return NativeStatus.fromList(self.readValue() as! [Any?])
     case 142:
-      return NativeServiceNotice.fromList(self.readValue() as! [Any?])
+      return NativeResources.fromList(self.readValue() as! [Any?])
     case 143:
-      return NativeServiceTriggers.fromList(self.readValue() as! [Any?])
+      return NativeLease.fromList(self.readValue() as! [Any?])
     case 144:
-      return NativeBackgroundLimits.fromList(self.readValue() as! [Any?])
+      return NativeServiceNotice.fromList(self.readValue() as! [Any?])
     case 145:
-      return NativeExit.fromList(self.readValue() as! [Any?])
+      return NativeServiceTriggers.fromList(self.readValue() as! [Any?])
     case 146:
-      return NativeLaunch.fromList(self.readValue() as! [Any?])
+      return NativeServiceUpkeep.fromList(self.readValue() as! [Any?])
     case 147:
-      return NativeFile.fromList(self.readValue() as! [Any?])
+      return NativeServiceRun.fromList(self.readValue() as! [Any?])
     case 148:
-      return NativeShortcut.fromList(self.readValue() as! [Any?])
+      return NativeBackgroundLimits.fromList(self.readValue() as! [Any?])
     case 149:
-      return NativeTint.fromList(self.readValue() as! [Any?])
+      return NativeExit.fromList(self.readValue() as! [Any?])
     case 150:
-      return NativeWidgetState.fromList(self.readValue() as! [Any?])
+      return NativeLaunch.fromList(self.readValue() as! [Any?])
     case 151:
-      return NativeAgentEntry.fromList(self.readValue() as! [Any?])
+      return NativeFile.fromList(self.readValue() as! [Any?])
     case 152:
-      return NativeRoutineEntry.fromList(self.readValue() as! [Any?])
+      return NativeShortcut.fromList(self.readValue() as! [Any?])
     case 153:
-      return NativeRequest.fromList(self.readValue() as! [Any?])
+      return NativeTint.fromList(self.readValue() as! [Any?])
     case 154:
-      return NativePeer.fromList(self.readValue() as! [Any?])
+      return NativeWidgetState.fromList(self.readValue() as! [Any?])
     case 155:
-      return StatusChanged.fromList(self.readValue() as! [Any?])
+      return NativeAgentEntry.fromList(self.readValue() as! [Any?])
     case 156:
-      return UiAttached.fromList(self.readValue() as! [Any?])
+      return NativeRoutineEntry.fromList(self.readValue() as! [Any?])
     case 157:
-      return LeaseExpired.fromList(self.readValue() as! [Any?])
+      return NativeRequest.fromList(self.readValue() as! [Any?])
     case 158:
-      return Woken.fromList(self.readValue() as! [Any?])
+      return NativePeer.fromList(self.readValue() as! [Any?])
     case 159:
-      return ServiceStopped.fromList(self.readValue() as! [Any?])
+      return StatusChanged.fromList(self.readValue() as! [Any?])
     case 160:
-      return Launched.fromList(self.readValue() as! [Any?])
+      return UiAttached.fromList(self.readValue() as! [Any?])
     case 161:
-      return Requested.fromList(self.readValue() as! [Any?])
+      return LeaseExpired.fromList(self.readValue() as! [Any?])
     case 162:
-      return MemoryLow.fromList(self.readValue() as! [Any?])
+      return Woken.fromList(self.readValue() as! [Any?])
     case 163:
-      return PeerFound.fromList(self.readValue() as! [Any?])
+      return ServiceStopped.fromList(self.readValue() as! [Any?])
     case 164:
-      return PeerLost.fromList(self.readValue() as! [Any?])
+      return Launched.fromList(self.readValue() as! [Any?])
     case 165:
+      return Requested.fromList(self.readValue() as! [Any?])
+    case 166:
+      return MemoryLow.fromList(self.readValue() as! [Any?])
+    case 167:
+      return PeerFound.fromList(self.readValue() as! [Any?])
+    case 168:
+      return PeerLost.fromList(self.readValue() as! [Any?])
+    case 169:
       return DiscoveryDenied.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
@@ -2173,101 +2306,113 @@ private class SystemPigeonCodecWriter: FlutterStandardWriter {
     } else if let value = value as? NativeServiceStop {
       super.writeByte(133)
       super.writeValue(value.rawValue)
-    } else if let value = value as? NativeSettingsPage {
+    } else if let value = value as? NativeHold {
       super.writeByte(134)
       super.writeValue(value.rawValue)
-    } else if let value = value as? NativeLaunchKind {
+    } else if let value = value as? NativeServiceStartReason {
       super.writeByte(135)
       super.writeValue(value.rawValue)
-    } else if let value = value as? NativeRequestKind {
+    } else if let value = value as? NativeSettingsPage {
       super.writeByte(136)
       super.writeValue(value.rawValue)
-    } else if let value = value as? NativeRequestOutcome {
+    } else if let value = value as? NativeLaunchKind {
       super.writeByte(137)
       super.writeValue(value.rawValue)
-    } else if let value = value as? NativeInfo {
+    } else if let value = value as? NativeRequestKind {
       super.writeByte(138)
-      super.writeValue(value.toList())
-    } else if let value = value as? NativeStatus {
+      super.writeValue(value.rawValue)
+    } else if let value = value as? NativeRequestOutcome {
       super.writeByte(139)
-      super.writeValue(value.toList())
-    } else if let value = value as? NativeResources {
+      super.writeValue(value.rawValue)
+    } else if let value = value as? NativeInfo {
       super.writeByte(140)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeLease {
+    } else if let value = value as? NativeStatus {
       super.writeByte(141)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeServiceNotice {
+    } else if let value = value as? NativeResources {
       super.writeByte(142)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeServiceTriggers {
+    } else if let value = value as? NativeLease {
       super.writeByte(143)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeBackgroundLimits {
+    } else if let value = value as? NativeServiceNotice {
       super.writeByte(144)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeExit {
+    } else if let value = value as? NativeServiceTriggers {
       super.writeByte(145)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeLaunch {
+    } else if let value = value as? NativeServiceUpkeep {
       super.writeByte(146)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeFile {
+    } else if let value = value as? NativeServiceRun {
       super.writeByte(147)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeShortcut {
+    } else if let value = value as? NativeBackgroundLimits {
       super.writeByte(148)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeTint {
+    } else if let value = value as? NativeExit {
       super.writeByte(149)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeWidgetState {
+    } else if let value = value as? NativeLaunch {
       super.writeByte(150)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeAgentEntry {
+    } else if let value = value as? NativeFile {
       super.writeByte(151)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeRoutineEntry {
+    } else if let value = value as? NativeShortcut {
       super.writeByte(152)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeRequest {
+    } else if let value = value as? NativeTint {
       super.writeByte(153)
       super.writeValue(value.toList())
-    } else if let value = value as? NativePeer {
+    } else if let value = value as? NativeWidgetState {
       super.writeByte(154)
       super.writeValue(value.toList())
-    } else if let value = value as? StatusChanged {
+    } else if let value = value as? NativeAgentEntry {
       super.writeByte(155)
       super.writeValue(value.toList())
-    } else if let value = value as? UiAttached {
+    } else if let value = value as? NativeRoutineEntry {
       super.writeByte(156)
       super.writeValue(value.toList())
-    } else if let value = value as? LeaseExpired {
+    } else if let value = value as? NativeRequest {
       super.writeByte(157)
       super.writeValue(value.toList())
-    } else if let value = value as? Woken {
+    } else if let value = value as? NativePeer {
       super.writeByte(158)
       super.writeValue(value.toList())
-    } else if let value = value as? ServiceStopped {
+    } else if let value = value as? StatusChanged {
       super.writeByte(159)
       super.writeValue(value.toList())
-    } else if let value = value as? Launched {
+    } else if let value = value as? UiAttached {
       super.writeByte(160)
       super.writeValue(value.toList())
-    } else if let value = value as? Requested {
+    } else if let value = value as? LeaseExpired {
       super.writeByte(161)
       super.writeValue(value.toList())
-    } else if let value = value as? MemoryLow {
+    } else if let value = value as? Woken {
       super.writeByte(162)
       super.writeValue(value.toList())
-    } else if let value = value as? PeerFound {
+    } else if let value = value as? ServiceStopped {
       super.writeByte(163)
       super.writeValue(value.toList())
-    } else if let value = value as? PeerLost {
+    } else if let value = value as? Launched {
       super.writeByte(164)
       super.writeValue(value.toList())
-    } else if let value = value as? DiscoveryDenied {
+    } else if let value = value as? Requested {
       super.writeByte(165)
+      super.writeValue(value.toList())
+    } else if let value = value as? MemoryLow {
+      super.writeByte(166)
+      super.writeValue(value.toList())
+    } else if let value = value as? PeerFound {
+      super.writeByte(167)
+      super.writeValue(value.toList())
+    } else if let value = value as? PeerLost {
+      super.writeByte(168)
+      super.writeValue(value.toList())
+    } else if let value = value as? DiscoveryDenied {
+      super.writeByte(169)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -2314,8 +2459,19 @@ protocol SystemHostApi {
   func updateService(notice: NativeServiceNotice) throws
   func stopService() throws
   func isServiceRunning() throws -> Bool
+  /// Whether the user has pressed *Stop*, maybe in an earlier process, and has not
+  /// opened the app since.
+  func wasServiceStoppedByUser() throws -> Bool
   func setServiceTriggers(triggers: NativeServiceTriggers) throws
+  /// Kept over the end of the process, like the triggers. Ignored on iOS.
+  func setServiceUpkeep(upkeep: NativeServiceUpkeep) throws
+  /// Null while no service runs.
+  func serviceRun() throws -> NativeServiceRun?
   func backgroundLimits() throws -> NativeBackgroundLimits
+  /// Asks the user to leave the app out of the battery optimization: with a direct
+  /// question where the build may ask it, otherwise with the page of the settings
+  /// that has the switch. Fails with `unsupported` on iOS.
+  func askForBatteryExemption() throws
   /// How the process before this one ended. Null on iOS and before Android 11, which
   /// do not tell, and after an installation.
   func lastExit() throws -> NativeExit?
@@ -2338,6 +2494,10 @@ protocol SystemHostApi {
   func copyText(text: String, isSecret: Bool) throws
   /// Keeps the screen on during a voice conversation or while a code is shown.
   func setKeepAwake(on: Bool) throws
+  /// Turns the light of the screen down, for a page that stays on for hours. The
+  /// brightness the user had is back after `false`, and while the app is not in
+  /// front.
+  func setScreenDimmed(on: Bool) throws
   /// Hides the window from screenshots and from the list of recent apps while
   /// it shows a secret. iOS only covers the picture in the app switcher.
   func setPrivateScreen(on: Bool) throws
@@ -2570,6 +2730,21 @@ class SystemHostApiSetup {
     } else {
       isServiceRunningChannel.setMessageHandler(nil)
     }
+    /// Whether the user has pressed *Stop*, maybe in an earlier process, and has not
+    /// opened the app since.
+    let wasServiceStoppedByUserChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.wasServiceStoppedByUser\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      wasServiceStoppedByUserChannel.setMessageHandler { _, reply in
+        do {
+          let result = try api.wasServiceStoppedByUser()
+          reply(wrapResult(result))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      wasServiceStoppedByUserChannel.setMessageHandler(nil)
+    }
     let setServiceTriggersChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.setServiceTriggers\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       setServiceTriggersChannel.setMessageHandler { message, reply in
@@ -2585,6 +2760,36 @@ class SystemHostApiSetup {
     } else {
       setServiceTriggersChannel.setMessageHandler(nil)
     }
+    /// Kept over the end of the process, like the triggers. Ignored on iOS.
+    let setServiceUpkeepChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.setServiceUpkeep\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      setServiceUpkeepChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let upkeepArg = args[0] as! NativeServiceUpkeep
+        do {
+          try api.setServiceUpkeep(upkeep: upkeepArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      setServiceUpkeepChannel.setMessageHandler(nil)
+    }
+    /// Null while no service runs.
+    let serviceRunChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.serviceRun\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      serviceRunChannel.setMessageHandler { _, reply in
+        do {
+          let result = try api.serviceRun()
+          reply(wrapResult(result))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      serviceRunChannel.setMessageHandler(nil)
+    }
     let backgroundLimitsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.backgroundLimits\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       backgroundLimitsChannel.setMessageHandler { _, reply in
@@ -2597,6 +2802,22 @@ class SystemHostApiSetup {
       }
     } else {
       backgroundLimitsChannel.setMessageHandler(nil)
+    }
+    /// Asks the user to leave the app out of the battery optimization: with a direct
+    /// question where the build may ask it, otherwise with the page of the settings
+    /// that has the switch. Fails with `unsupported` on iOS.
+    let askForBatteryExemptionChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.askForBatteryExemption\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      askForBatteryExemptionChannel.setMessageHandler { _, reply in
+        do {
+          try api.askForBatteryExemption()
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      askForBatteryExemptionChannel.setMessageHandler(nil)
     }
     /// How the process before this one ended. Null on iOS and before Android 11, which
     /// do not tell, and after an installation.
@@ -2702,6 +2923,24 @@ class SystemHostApiSetup {
       }
     } else {
       setKeepAwakeChannel.setMessageHandler(nil)
+    }
+    /// Turns the light of the screen down, for a page that stays on for hours. The
+    /// brightness the user had is back after `false`, and while the app is not in
+    /// front.
+    let setScreenDimmedChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.setScreenDimmed\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      setScreenDimmedChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let onArg = args[0] as! Bool
+        do {
+          try api.setScreenDimmed(on: onArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      setScreenDimmedChannel.setMessageHandler(nil)
     }
     /// Hides the window from screenshots and from the list of recent apps while
     /// it shows a secret. iOS only covers the picture in the app switcher.

@@ -128,6 +128,7 @@ final class CronRuns {
         now: now,
         error: _kernel.say('The app was closed before the run began.'),
       );
+      _kernel.store.cronEvents.giveBack(run.id);
       if (!run.isManual && job.state == CronJobState.active) {
         cron.save(job.copyWith(nextRunAt: now));
       }

@@ -145,6 +145,7 @@ final class ChannelSetup {
     required this.http,
     this.clock = const SystemClock(),
     this.phrases = inEnglish,
+    this.agentName = _nobody,
     Random? random,
   }) : random = random ?? Random();
 
@@ -158,7 +159,13 @@ final class ChannelSetup {
 
   /// For what the owner reads, such as why a message was not sent.
   final PhrasesNow phrases;
+
+  /// The agent that answers in direct chats now, for a messenger in which it
+  /// writes with the name of somebody else.
+  final String Function() agentName;
   final Random random;
+
+  static String _nobody() => '';
 
   /// Whether the switch [key] is on, also when a form or a file wrote it as a
   /// word.
@@ -233,6 +240,21 @@ final class ChannelButton {
 
 enum ButtonStyle { plain, positive, destructive }
 
+/// An adapter that can find out whether its connection is still alive.
+///
+/// While the phone sleeps no timer advances: a heartbeat is not sent, and a
+/// timeout does not run out. The system wakes the phone from time to time, and
+/// then the core asks.
+abstract interface class ChecksConnection {
+  /// Does now what should have happened while the phone was asleep, by
+  /// [Clock.elapsed], and ends [ChannelAdapter.run] or renews the request when
+  /// the connection turns out to be dead. Does nothing without a connection.
+  ///
+  /// Completes when it is known how things stand, and never with an error. The
+  /// phone stays awake until then, for some seconds at most.
+  Future<void> checkConnection();
+}
+
 /// The connection to one account of a service.
 ///
 /// An adapter translates and nothing else. It does not decide who may write to
@@ -298,6 +320,19 @@ abstract interface class ChannelAdapter {
     DeliveryTarget target,
     String messageId,
     String text, {
+    required CancelToken cancel,
+  });
+}
+
+/// A messenger whose messages can be marked with a reaction. An adapter that
+/// can do it implements this as well.
+abstract interface class ChannelReactions {
+  /// Marks a message of the other side as seen: the agent has it. Nothing
+  /// depends on the mark, so it is not tried again and no problem is thrown
+  /// for it.
+  Future<void> markSeen(
+    DeliveryTarget target,
+    String messageId, {
     required CancelToken cancel,
   });
 }

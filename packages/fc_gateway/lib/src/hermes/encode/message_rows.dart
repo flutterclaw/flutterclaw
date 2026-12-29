@@ -45,7 +45,12 @@ JsonMap? _displayMetadata(MessageRecord message, List<ProviderView> providers) {
   if (submission != null) {
     return {'submission_id': submission, 'presentation': 'user'};
   }
-  return message.finish == 'interrupted' ? const {'interrupted': true} : null;
+  // Ours: the messenger the answer is for does not have it.
+  final delivery = message.displayData.object('delivery');
+  final wasInterrupted = message.finish == 'interrupted';
+  return delivery == null && !wasInterrupted
+      ? null
+      : {if (wasInterrupted) 'interrupted': true, 'delivery': ?delivery};
 }
 
 /// How an answer ended, in the words of the OpenAI API, which Hermes stores.

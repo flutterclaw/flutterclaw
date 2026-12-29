@@ -14,7 +14,6 @@
   "appListLast": "{first} a {last}",
   "appWorking": "{agent} pracuje",
   "appNothingOpenChats": "Vyberte chat, nebo začněte nový.",
-  "appNothingOpenInbox": "Vyberte položku a zobrazí se chat, ke kterému patří.",
   "appNothingOpenRoutines": "Vyberte rutinu.",
   "appNothingOpenAgents": "Vyberte agenta.",
   "appNothingOpenSearch": "Vyberte výsledek.",

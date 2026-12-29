@@ -194,6 +194,17 @@ void main() {
     await expectLater(running.done, throwsA(problem(needsOwner: false)));
   });
 
+  test('a check leaves a connection that answers alone', () async {
+    final (running, socket) = await connect();
+
+    final checking = (adapter as ChecksConnection).checkConnection();
+    await pumpEventQueue();
+
+    expect(socket.isClosed, isFalse);
+    await running.stop();
+    await checking.timeout(const Duration(seconds: 5));
+  });
+
   test('cancelling completes and closes the socket', () async {
     final (running, socket) = await connect();
 

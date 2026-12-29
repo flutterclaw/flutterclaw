@@ -10,10 +10,16 @@ Future<ProviderView> connectWithKey(
   ClawRuntime runtime,
   String providerId,
   String? key,
-  KeyPlace place,
-) async {
+  KeyPlace place, {
+  Uri? address,
+}) async {
   try {
-    return await runtime.models.connect(providerId, apiKey: key, place: place);
+    return await runtime.models.connect(
+      providerId,
+      apiKey: key,
+      baseUrl: address,
+      place: place,
+    );
   } on RuntimeRefusal catch (refusal) {
     if (refusal.field != 'api_key') rethrow;
     throw Trouble(TroubleKind.rejected, detail: refusal.detail);

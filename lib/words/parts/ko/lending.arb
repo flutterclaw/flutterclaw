@@ -17,7 +17,6 @@
   "lendingLentNote": "에이전트가 매번 물어봐요. 알림을 표시하거나 배터리, 네트워크, 저장 공간을 확인할 때는 묻지 않아요. 항목마다 바꿀 수 있어요.",
   "lendingLentNoteHermes": "에이전트가 매번 물어봐요. 항목마다 바꿀 수 있어요.",
   "lendingEveryAgent": "모든 에이전트",
-  "lendingNobodyText": "Hermes 또는 OpenClaw 머신을 연결하고, 그 에이전트가 이 휴대폰에서 무엇을 사용할 수 있는지 여기에서 정하세요.",
   "lendingAddMachine": "머신 연결",
   "lendingHistory": "기록",
   "lendingSummaryNothing": "없음",

@@ -1,48 +1,81 @@
 import 'dart:async';
 
+import 'package:fc_native/fc_native.dart' show NativeHold, NativeServiceUpkeep;
+
 import '../../host/phone_host.dart' show Availability;
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
 
 /// When the agents of this phone can be reached, by the setting `energy.mode`.
 ///
-/// Without a choice of the user, the phone stays reachable once they have
-/// connected a messenger or opened it to their network, because that is what
-/// both are for. The notification of Android says so and can end it. iOS does
-/// not let an app be reached all the time.
+/// Without a choice of the user, the phone stays reachable once it has been set
+/// up: with an agent and an account, a messenger or access from the network. The
+/// notification of Android says so and can end it. iOS does not let an app be
+/// reached all the time.
 Availability availabilityOf({
   required Object? mode,
   required bool isAndroid,
-  required bool isExpected,
+  required bool isSetUp,
 }) => switch (mode) {
   'charging' => Availability.whileCharging,
   'always' when isAndroid => Availability.always,
   'open' || 'always' => Availability.whenOpen,
-  _ when isAndroid && isExpected => Availability.always,
+  _ when isAndroid && isSetUp => Availability.always,
   _ => Availability.whenOpen,
 };
 
-/// Tells the host when to keep the phone reachable, and what to say about it.
+/// Messengers that send only to a connection that is open. The others keep what
+/// arrives until somebody asks for it.
+const Set<String> _livingOnSockets = {'discord', 'slack', 'signal', 'whatsapp'};
+
+/// How the service keeps its connections alive, by `energy.reliability`.
+///
+/// Awake costs battery, so without a choice the phone stays awake only while it
+/// charges, or while a messenger would lose messages otherwise. The edition for
+/// Google Play leaves the second one out, because the store warns of apps that
+/// keep phones awake for hours. There the user has to choose it.
+NativeServiceUpkeep upkeepOf({
+  required Object? reliability,
+  required bool isFullEdition,
+  required bool hasSocket,
+  required bool isSaving,
+}) => switch (reliability) {
+  'maximum' => NativeServiceUpkeep(hold: NativeHold.always, pulseMinutes: 15),
+  'saving' => NativeServiceUpkeep(hold: NativeHold.never, pulseMinutes: 30),
+  _ => NativeServiceUpkeep(
+    hold: isFullEdition && hasSocket && !isSaving
+        ? NativeHold.always
+        : NativeHold.whileCharging,
+    pulseMinutes: 10,
+  ),
+};
+
+/// Tells the host when and how to keep the phone reachable, and what to say
+/// about it.
 final class Reachability {
   Reachability(
     this._phone, {
     required this._isAndroid,
     required this._words,
     required this._language,
+    required this._isFullEdition,
     required this._setAvailability,
+    required this._setUpkeep,
     required this._setText,
-    required this._onStopped,
+    required this._setPaused,
   });
 
   final ThisPhone _phone;
   final bool _isAndroid;
   final Words Function() _words;
   final Live<Object?> _language;
+  final bool _isFullEdition;
   final void Function(Availability availability) _setAvailability;
+  final void Function(NativeServiceUpkeep upkeep) _setUpkeep;
   final void Function(String text) _setText;
 
-  /// The agents do not work, and will not before the user opens the app.
-  final void Function() _onStopped;
+  /// The agents do not work, and come back when they can.
+  final void Function(bool isPaused) _setPaused;
   final List<StreamSubscription<Object?>> _listening = [];
 
   void start() {
@@ -51,6 +84,9 @@ final class Reachability {
       _phone.state,
       _phone.settings.all,
       _phone.channels.all,
+      _phone.agents.all,
+      _phone.accounts.all,
+      _phone.energy,
       connections.status,
       connections.online,
       _language,
@@ -60,45 +96,57 @@ final class Reachability {
     _review();
   }
 
-  /// Whether that was told already.
-  bool _isStopped = false;
-
-  /// iOS starts the app now and then with nobody looking, also while the phone
-  /// is locked and nothing can be read. That is no reason to tell the user.
-  late bool _isMissed = _isAndroid;
-
   void _review() {
     switch (_phone.state.value) {
       case PhoneReady():
-        _isStopped = false;
-        _isMissed = true;
+        break;
       case PhoneBroken():
-        // Nobody can be reached, so nothing may say so or keep the phone awake.
-        if (!_isStopped) {
-          _isStopped = true;
-          _setAvailability(Availability.whenOpen);
-          if (_isMissed) _onStopped();
-        }
+        // The service stays, or nothing would bring the agents back while
+        // nobody looks. There is no connection for which to be awake.
+        _setPaused(true);
+        _setUpkeep(
+          NativeServiceUpkeep(hold: NativeHold.never, pulseMinutes: 15),
+        );
         return;
       case PhoneStarting() || PhoneMovingIn():
         // The lists are empty, and a service that the system has started is
         // left alone.
         return;
     }
+    _setPaused(false);
     final channels = _phone.channels.all.value;
+    final inUse = channels.where(
+      (channel) => channel.isConfigured && channel.isEnabled,
+    );
     _setText(_textOf(channels));
+    _setUpkeep(
+      upkeepOf(
+        reliability: _phone.settings['energy.reliability'],
+        isFullEdition: _isFullEdition,
+        // One that waits for the user has no connection to be awake for.
+        hasSocket: inUse.any(
+          (channel) =>
+              _livingOnSockets.contains(channel.id) &&
+              channel.state != 'needs_attention',
+        ),
+        isSaving: _phone.energy.value.isSaving,
+      ),
+    );
     _setAvailability(
       availabilityOf(
         mode: _phone.settings['energy.mode'],
         isAndroid: _isAndroid,
-        isExpected:
-            channels.any(
-              (channel) => channel.isConfigured && channel.isEnabled,
-            ) ||
+        isSetUp:
+            _hasAgentAndAccount ||
+            inUse.isNotEmpty ||
             _phone.connections.status.value.reach == GatewayReach.network,
       ),
     );
   }
+
+  bool get _hasAgentAndAccount =>
+      _phone.agents.all.value.isNotEmpty &&
+      _phone.accounts.all.value.any((account) => account.isConfigured);
 
   String _textOf(List<ChannelView> channels) {
     final words = _words();

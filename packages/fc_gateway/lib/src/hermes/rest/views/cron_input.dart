@@ -30,6 +30,8 @@ const Set<String> cronFields = {
   'name',
   'prompt',
   'schedule',
+  // Ours: a job that waits for something instead of a time.
+  'trigger',
   'deliver',
   'repeat',
   'skills',
@@ -79,6 +81,13 @@ final class CronInput {
   };
 
   CronSchedule? get schedule {
+    if (values['trigger'] case final Object given) {
+      final json = asJsonMap(given);
+      final trigger = json == null ? null : CronTrigger.tryParse(json);
+      return trigger == null
+          ? throw _refused('trigger', 'The phone does not know this trigger.')
+          : RunWhen(trigger);
+    }
     final written = text('schedule')?.trim();
     if (written == null) return null;
     // What clients store on servers that know no job without a time.
@@ -211,7 +220,8 @@ final class CronInput {
   /// [job] with the fields that are present changed. A schedule sent back in
   /// the words it was shown in stays as it is.
   CronJob change(CronJob job, {required String shownSchedule}) {
-    final isSameSchedule = text('schedule')?.trim() == shownSchedule;
+    final isSameSchedule =
+        !has('trigger') && text('schedule')?.trim() == shownSchedule;
     final enabled = switch (values['enabled']) {
       null => null,
       final bool value => value,

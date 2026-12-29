@@ -1,11 +1,13 @@
 {
   "appChats": "Chats",
   "@appChats": {"description": "Destination in the tab bar: the list of chats"},
+  "appServer": "Server",
+  "@appServer": {"description": "Destination in the tab bar: this phone, which runs the agents and lets others reach them"},
   "appInbox": "Inbox",
-  "@appInbox": {"description": "Destination in the tab bar: requests that wait for the user, and results"},
+  "@appInbox": {"description": "Page: requests that wait for the user, and results"},
   "appInboxBadge": "{count, plural, one{1 needs you} other{{count} need you}}",
   "@appInboxBadge": {
-    "description": "What the badge of the inbox counts, for screen readers. Requests and questions of agents wait for the user",
+    "description": "What the badge of the chats counts, for screen readers. Requests and questions of agents wait for the user",
     "placeholders": {
       "count": {
         "type": "int"
@@ -66,7 +68,7 @@
   "@appWorking": {"description": "Strip above the tab bar while an agent works in a chat that is not open", "placeholders": {"agent": {"type": "String"}}},
   "appNothingOpenChats": "Choose a chat, or start a new one.",
   "@appNothingOpenChats": {"description": "Right side of a tablet while no chat is open"},
-  "appNothingOpenInbox": "Choose something to see the chat it belongs to.",
+  "appNothingOpenServer": "Choose what you want to see.",
   "appNothingOpenRoutines": "Choose a routine.",
   "appNothingOpenAgents": "Choose an agent.",
   "appNothingOpenSearch": "Choose a result.",

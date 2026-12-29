@@ -1,6 +1,24 @@
 import 'package:fc_phone/fc_phone.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+/// The first code in the picture at [path], which the system reads.
+Future<ScannedCode?> analyzePicture(String path) async {
+  final controller = MobileScannerController(autoStart: false);
+  try {
+    final capture = await controller.analyzeImage(path);
+    return capture == null ? null : scannedCode(capture);
+  } on MobileScannerBarcodeException {
+    throw const PhoneFailed('This file cannot be read as a picture.');
+  } on UnsupportedError {
+    throw const PhoneUnavailable(
+      Obstacle.unsupported,
+      'This phone cannot read codes in pictures.',
+    );
+  } finally {
+    await controller.dispose();
+  }
+}
+
 /// The first code of [capture] that holds a text, or null.
 ScannedCode? scannedCode(BarcodeCapture capture) {
   for (final barcode in capture.barcodes) {

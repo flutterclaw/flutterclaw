@@ -11,12 +11,14 @@ import 'package:fc_runtime/fc_runtime.dart' show MigrationReport;
 import 'api/accounts.dart';
 import 'api/agents.dart';
 import 'api/channels.dart';
+import 'api/commands.dart';
 import 'api/connections.dart';
 import 'api/energy.dart';
 import 'api/media_work.dart';
 import 'api/services.dart';
 import 'api/settings.dart';
 import 'api/storage.dart';
+import 'api/triggers.dart';
 import 'api/voice_calls.dart';
 import 'api/web_search.dart';
 
@@ -32,12 +34,14 @@ export 'package:fc_runtime/fc_runtime.dart'
 export 'api/accounts.dart';
 export 'api/agents.dart';
 export 'api/channels.dart';
+export 'api/commands.dart';
 export 'api/connections.dart';
 export 'api/energy.dart';
 export 'api/media_work.dart';
 export 'api/services.dart';
 export 'api/settings.dart';
 export 'api/storage.dart';
+export 'api/triggers.dart';
 export 'api/voice_calls.dart';
 export 'api/web_search.dart';
 
@@ -56,8 +60,10 @@ abstract interface class ThisPhone {
   MediaWork get mediaWork;
   VoiceCalls get voiceCalls;
   Connections get connections;
+  ShellCommands get shellCommands;
   PhoneSettings get settings;
   Storage get storage;
+  PhoneTriggers get triggers;
 
   /// Tries again after [PhoneBroken].
   Future<void> restart();

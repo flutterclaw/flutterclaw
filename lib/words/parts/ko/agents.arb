@@ -4,8 +4,6 @@
   "agentsFirstMore": "이 휴대폰 안에서 나를 위해 일해요",
   "agentsNone": "에이전트 없음",
   "agentsUnknown": "아직 알 수 없음",
-  "agentsConnect": "컴퓨터나 서버 연결",
-  "agentsConnectMore": "Hermes와 OpenClaw의 에이전트가 이 휴대폰의 에이전트와 함께 여기에 표시돼요.",
   "agentsPhoneOffline": "이 휴대폰이 오프라인이에요.",
   "agentsWaiting": "확인 필요",
   "agentsWaitingIn": "“{chat}”에서 확인 필요",

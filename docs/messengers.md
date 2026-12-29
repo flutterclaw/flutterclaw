@@ -1,9 +1,39 @@
 # Messengers
 
-At the end, you write to your agent from Telegram, Signal, Discord or Slack. Only people you accept get an answer.
+At the end, you write to your agent from WhatsApp, Telegram, Signal, Discord or Slack. Only people you accept get an answer.
 
-Open **Settings**, **This phone**, **Messengers**, choose one, follow its steps and tap **Connect**. Tokens stay in
+Open **Server**, **Messengers**, choose one, follow its steps and tap **Connect**. Tokens stay in
 the keychain.
+
+## WhatsApp
+
+The phone becomes a linked device of a WhatsApp number, like WhatsApp Web.
+
+**WhatsApp does not allow unofficial programs like this one, and it may block a number that uses one.** Don’t link a
+number you can’t do without.
+
+1. Choose whose number it is.
+
+   | Choice | Who gets an answer |
+   |---|---|
+   | **My own number** | Only you, in your chat with yourself. What other people write never reaches the agent, and they notice nothing |
+   | **A number for the agent** | People who write to that number, after you let them. Take a second SIM card for example |
+
+2. Enter the number with `+` and the country code, and tap **Get a code**.
+3. Tap **Copy the code and open WhatsApp**. There, open **Linked devices**, tap **Link a device**, then **Link with
+   phone number instead**, and enter the code. Come back to FlutterClaw.
+
+If WhatsApp is on another phone, choose that below the number and scan the QR code with it instead.
+
+With your own number, the name of the agent stands above its answers, because WhatsApp shows them as yours. You can
+turn that off. With a number for the agent, you are not known at first: write to it from your own phone and tap **This
+is me**.
+
+**Unlink this phone** ends the connection, and so does removing the device in WhatsApp. A backup or a new phone does
+not take the link along. Link it again there.
+
+If you come from version 1, WhatsApp goes on by itself. If it asks you to link again, WhatsApp no longer accepts the
+old link. A phone that had already moved to version 2 is asked whether to go on with it.
 
 ## Telegram
 
@@ -47,21 +77,9 @@ Signal has no bots. You need a computer that runs
    **Note to Self**.
 4. **Sign-in** (`user:password`) is only for a proxy in front of the server that asks for one.
 
-## WhatsApp
-
-The phone cannot connect to WhatsApp. Set it up on a computer that runs Hermes or OpenClaw.
-
-```sh
-hermes whatsapp                              # on a Hermes machine
-openclaw channels login --channel whatsapp   # on an OpenClaw machine
-```
-
-The agent of that computer answers there. You can [connect it](connect.md#the-phone-to-your-machines) to the app
-and lend it your phone.
-
 ## Who may write
 
-A stranger gets a short reply with a code, and your phone shows a request under **Inbox**.
+A stranger gets a short reply with a code, and your phone shows a request in the **Inbox**, a button on the page **Chats**.
 
 - **Let them write** accepts the person. Ask for the code if you are not sure who it is.
 - **Not this person** turns them down. Strangers are not answered again for 30 days.
@@ -88,11 +106,14 @@ to find it:
 | Telegram | The number of the account, not the @username | The link of a message in a private group, or the number that begins with a minus |
 | Discord | The user ID | The link or the ID of the channel |
 | Slack | The member ID, such as `U012AB3CD` | The link or the ID of the channel |
+| WhatsApp | The phone number with `+` and the country code | The id that ends with `@g.us`. It is easier to mention the number in the group and to allow it in **Inbox** |
 | Signal | The phone number with `+` and the country code | The id that begins with `group.`, from your server |
 
 If you come from version 1, the people you had let in may still write. The app asks once which of them is you.
 
 ## Groups
+
+With your own WhatsApp number there are none: the agent answers only in your chat with yourself.
 
 Add the bot to a group and mention it. In **Inbox**, choose **Let the group write**, or use **Add a group** on the page
 of the messenger. Everybody in the group may then write, and the agent answers when somebody mentions it.
@@ -100,30 +121,57 @@ of the messenger. Everybody in the group may then write, and the agent answers w
 Tap the group on the page of the messenger to change that: turn it off and on, let it answer every message, choose
 another agent for this group, or let only some people write.
 
+## Write in a chat yourself
+
+Open the chat in the app and write. The line above the message field says who gets the answer:
+
+- **Answer only here**: nothing leaves the app. Use it to ask your agent about the chat.
+- **Answer also to Ana on WhatsApp**: the answer of your agent is sent to the chat. Your own message is not.
+
+It begins with **Answer only here**, and the app remembers your choice for each chat. If the messenger does not
+have the answer, a line below it says why.
+
 ## Commands in a chat
 
 In a direct chat, `/help` lists the commands. `/new` starts a new conversation and `/stop` stops an answer. In a
 group there is `/stop`.
 
+## While the agent works
+
+Your message gets an 👀 as soon as the agent has taken it on. What the agent writes before it uses a tool stays in the
+chat, without a sound, so that a long task can be followed. **Show what it is doing** on the page of the messenger turns
+both off.
+
+A Slack app that was created earlier may not add reactions yet. Add the `reactions:write` scope under **OAuth &
+Permissions** and install the app again.
+
 ## Voice notes, files and pictures
 
 - **Voice notes** are written down, and your agent answers what you said. An
   [account that can](models.md#voice-notes-and-pictures) does it, or else the phone, unless the model hears by itself.
+  With **Answer voice notes aloud** on the page of the messenger, a voice message with the answer follows the written
+  one, in the voice this phone reads with. Very long answers are only written.
 - **Files**: your agent reads texts, tables, PDF and Office files. A forwarded file or recording counts as something
   another person wrote, not as your order.
 - **Pictures** go to the model if it can see. What your agent draws comes back as a picture.
 
 ## In the background
 
-- **Android**: with a messenger connected, the app stays connected in the background and shows a notification. If
-  messages arrive late, set the battery use of FlutterClaw to unrestricted in the settings of your phone.
-- **iOS**: iOS does not keep apps connected. Messages get an answer while FlutterClaw is open.
+- **Android**: with a messenger connected, the app stays connected in the background, also after the phone was
+  restarted and unlocked once, and shows a notification. If the app has to be allowed to run in the background, the page
+  of the messenger says so and **Allow** asks for it. If somebody pressed **Stop** in the notification, open **Server**
+  and tap **Start now**, or open the app again.
+- **iOS**: iOS does not keep apps connected. Messages get an answer while FlutterClaw is open. **Server mode**, on the page
+  **Server** and on the page of the messenger, keeps it open on an iPhone or iPad that stays on a charger.
 
 ## What goes wrong
 
 | What you see | What to do |
 |---|---|
 | **Needs attention** on a messenger | Open it. It shows what the service said. Usually the token is wrong or revoked |
+| WhatsApp says that this phone is not linked any more | Tap **Link again**. Somebody removed the device, or WhatsApp did. A notification tells you once |
+| WhatsApp has blocked the number | Open WhatsApp on the phone with that number and ask for a review |
+| The code of WhatsApp ran out | Tap **Get a new code**. Each one works for a short time |
 | The bot never answers you | Accept yourself in **Inbox**, and check **Answer messages** is on |
 | An old message got no answer | Messages that waited more than 24 hours (groups: 1 hour) are skipped |
 | Messages are missing after the app was closed | Discord, Slack and Signal in `json-rpc` mode do not keep them for you |

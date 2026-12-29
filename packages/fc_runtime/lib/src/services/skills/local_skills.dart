@@ -309,22 +309,56 @@ final class LocalSkills implements SkillEditor {
   Future<List<SkillListing>> search(String query, {int limit = 20}) =>
       _downloads.search(query, limit: limit);
 
+  @override
+  Future<SkillPreview> preview(String reference) async {
+    final (download, document) = await _fetched(reference);
+    final files = download.package.files;
+    return (
+      name: document.name,
+      description: document.description,
+      sourceUrl: download.sourceUrl,
+      files: files.length,
+      hasScripts: files.keys.any((file) => file.startsWith('scripts/')),
+      findings: scanSkill(files),
+      hash: download.package.hash,
+    );
+  }
+
+  Future<(SkillDownload, SkillDocument)> _fetched(String reference) async {
+    try {
+      final download = await _downloads.fetch(reference);
+      return (
+        download,
+        SkillDocument.parse(
+          download.package.skillText,
+          fallbackName: idFromName(download.fallbackName, fallback: 'skill'),
+        ),
+      );
+    } on SkillFormatException catch (error) {
+      throw invalid('reference', error.message);
+    }
+  }
+
   /// Installs or updates. A skill whose check finds something is installed
   /// turned off, so that nothing in it takes effect before the user has read
   /// the warnings.
   @override
-  Future<SkillInfo> install(String agentId, String reference) async {
+  Future<SkillInfo> install(String agentId, String reference) =>
+      installShown(agentId, reference, null);
+
+  @override
+  Future<SkillInfo> installShown(
+    String agentId,
+    String reference,
+    String? hash,
+  ) async {
     final agent = requireAgent(_kernel, agentId);
-    final SkillDownload download;
-    final SkillDocument document;
-    try {
-      download = await _downloads.fetch(reference);
-      document = SkillDocument.parse(
-        download.package.skillText,
-        fallbackName: idFromName(download.fallbackName, fallback: 'skill'),
+    final (download, document) = await _fetched(reference);
+    if (hash != null && hash != download.package.hash) {
+      throw invalid(
+        'reference',
+        'The skill has changed since the user was asked. Ask again.',
       );
-    } on SkillFormatException catch (error) {
-      throw invalid('reference', error.message);
     }
     final name = document.name;
     final current = _find(agent, name);

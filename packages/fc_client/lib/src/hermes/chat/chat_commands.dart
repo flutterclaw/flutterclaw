@@ -112,14 +112,18 @@ final class ChatCommands {
       case 'compress' || 'compact':
         await _settings.compact(focus: rest.isEmpty ? null : rest);
       case 'queue' || 'q' when rest.isNotEmpty && !_aboutTheLine.hasMatch(rest):
-        _chat.say(ChatMessage(text: rest), mode: SendMode.afterThis);
+        _chat.say(_typed(rest), mode: SendMode.afterThis);
       case 'steer' when rest.isNotEmpty:
-        _chat.say(ChatMessage(text: rest));
+        _chat.say(_typed(rest));
       default:
         return _runThere(line.trim());
     }
     return const CommandDone();
   }
+
+  /// A command is typed where the choice is seen, so the choice counts for it.
+  ChatMessage _typed(String text) =>
+      ChatMessage(text: text, isShared: _chat.isShared);
 
   /// Asks [text] beside the conversation, which goes on as if nobody had.
   CommandReply _askAside(SideKind kind, String name, String text) {
@@ -153,7 +157,7 @@ final class ChatCommands {
     }
     _chat.showResult(result);
     if (result.prompt case final prompt?) {
-      final said = _chat.say(ChatMessage(text: result.display ?? prompt.text));
+      final said = _chat.say(_typed(result.display ?? prompt.text));
       handovers.setPrompt(said.id, prompt);
     } else if (result.type != 'exec') {
       throw const Trouble(TroubleKind.unsupported);

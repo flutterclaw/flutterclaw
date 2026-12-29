@@ -17,7 +17,6 @@
   "lendingLentNote": "Trợ lý trên máy đó hỏi bạn mỗi lần, trừ việc hiện thông báo và xem pin, mạng và dung lượng. Bạn có thể thay đổi cho từng mục.",
   "lendingLentNoteHermes": "Trợ lý trên máy đó hỏi bạn mỗi lần. Bạn có thể thay đổi cho từng mục.",
   "lendingEveryAgent": "Mọi trợ lý trên máy này",
-  "lendingNobodyText": "Kết nối một máy Hermes hoặc OpenClaw, rồi quyết định ở đây trợ lý trên máy đó được dùng gì trên điện thoại này.",
   "lendingAddMachine": "Kết nối máy",
   "lendingHistory": "Lịch sử",
   "lendingSummaryNothing": "Không gì cả",

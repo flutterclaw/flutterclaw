@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:fc_core/fc_core.dart';
@@ -24,6 +25,10 @@ final class PhoneShortcuts implements Shortcuts {
   /// The first part of the links that come back. They mean nothing to the rest of
   /// the app.
   static const String host = 'shortcut-result';
+
+  /// The first part of the link that shortcuts made for version 1 open as their
+  /// last step. They take it out of their input, see [_inputOf].
+  static const String oldHost = 'callback';
 
   final NativeSystem _system;
   final bool Function() _isOnScreen;
@@ -83,7 +88,7 @@ final class PhoneShortcuts implements Shortcuts {
     });
     Timer? timer;
     try {
-      if (!await _open(_address(name, input, id))) {
+      if (!await _open(_address(name, _inputOf(input, id), id))) {
         throw const PhoneUnavailable(
           Obstacle.unsupported,
           'The Shortcuts app is not on this phone.',
@@ -107,6 +112,21 @@ final class PhoneShortcuts implements Shortcuts {
     }
   }
 
+  /// What the shortcut receives. One made for version 1 looks for `callbackUrl` in
+  /// a JSON object and fails at its last step without it. Such an input, or none,
+  /// gets it as in version 1. A text stays as it is.
+  static String? _inputOf(String? input, String id) {
+    final given = input == null || input.trim().isEmpty
+        ? const <String, Object?>{}
+        : tryDecodeJsonObject(input);
+    if (given == null) return input;
+    return jsonEncode({
+      ...given,
+      'runId': id,
+      'callbackUrl': 'flutterclaw://$oldHost?runId=$id&status=success',
+    });
+  }
+
   static Uri _address(String name, String? input, String id) {
     String back(String how) =>
         Uri.encodeComponent('flutterclaw://$host/$id/$how');
@@ -125,7 +145,9 @@ final class PhoneShortcuts implements Shortcuts {
   }
 
   static void _take(Uri? link, String id, Completer<String?> answer) {
-    if (link == null || link.host != host || answer.isCompleted) return;
+    if (link == null || answer.isCompleted) return;
+    if (link.host == oldHost) return _takeOld(link, id, answer);
+    if (link.host != host) return;
     if (link.pathSegments case [final its, final how] when its == id) {
       final parameters = _parametersOf(link);
       switch (how) {
@@ -149,6 +171,23 @@ final class PhoneShortcuts implements Shortcuts {
           );
       }
     }
+  }
+
+  static void _takeOld(Uri link, String id, Completer<String?> answer) {
+    final parameters = _parametersOf(link);
+    if (parameters['runId'] != id) return;
+    final result = parameters['result'];
+    if (const {null, '', 'success'}.contains(parameters['status'])) {
+      return answer.complete(result);
+    }
+    final why = _short(result ?? '');
+    answer.completeError(
+      PhoneFailed(
+        why.isEmpty
+            ? 'The shortcut says that it failed.'
+            : 'The shortcut says that it failed: $why',
+      ),
+    );
   }
 
   static String _short(String text) {

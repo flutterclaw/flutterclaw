@@ -1,9 +1,9 @@
 import 'package:fc_channels/fc_channels.dart';
 import 'package:fc_channels/testing.dart';
 import 'package:fc_runtime/fc_runtime.dart';
+import 'package:fc_runtime/testing.dart' show ShiftedClock;
 import 'package:test/test.dart';
 
-import 'support/bench.dart';
 import 'support/light.dart';
 
 void main() {

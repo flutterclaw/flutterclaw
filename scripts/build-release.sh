@@ -115,9 +115,8 @@ if $build_android; then
 fi
 
 if $build_ios; then
-  # The package of geolocator reads this and leaves out the call that asks for the location
-  # "always". Apple finds that call in the code and wants to know why, although this app only asks
-  # while it is used.
+  # The package of geolocator reads this and leaves out its call that asks for the location
+  # "always". Only our own code asks for that, when a routine waits for a place.
   BYPASS_PERMISSION_LOCATION_ALWAYS=1 flutter build ipa --release
   for ipa in build/ios/ipa/*.ipa; do
     scripts/ci/check-ios-app.sh "$ipa"

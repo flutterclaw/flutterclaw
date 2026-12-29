@@ -1,0 +1,22 @@
+{
+ "about": "Both sides of the handshake after the specification of Noise, made with the cryptography of Node",
+ "rootKey": "Kl99Q6vG6juHG6wIg+BDM7WvRZtdl3frGX/rTqSabSY=",
+ "clientEphemeral": "BgtVHlJtnwm4ROY61DfATi0018pK/XRNbT+GPS/2QTE=",
+ "clientKey": "WpBtWNtHl4sMBaLBZ/VKTalTgZ03BRIzKWP7nw7MQNk=",
+ "payload": "dGhlIHBheWxvYWQgb2YgdGhlIGNsaWVudA==",
+ "hello": "V0EGAwAAJBIiCiARXoTxKUWAayl1c0p7PGkG2KVP7L337aDKhPO0mw01cA==",
+ "answer": "AAFOGssCCiAWfgev4X+rsYOfb6RdAkm4v9KwvyUsgFNNwb1Pda/lFxIw25vF1YBZlQyopWk3PR61/6Acg8Ax26NhOuldL+4be/nEvgCwxMQoBJgzM6d1F7x5GvQBvZ5REkhyTLp6VW9p6thPVHgrb+7ND2GrYztcvpGBimp264Bwlz2JNNmk9NtppOs3pZoD/nJZ7kSv0xgkR5LexChBUiXyHg4AnVTVkCUjy3ozf6iFB5oDa7WlxoTYrr54u2y6z22YEax+RHkskItTFcFfyvm8nO0CaRahBSQJGeRyIDIGMBvowe6A2EwsWApFdQ7Xc7WUVKZQjedthruXLBC4v713EHVdNVrsW5l19OOQf+UxQbPe6+AdAdBy4Drk/yERyxgAKR5drN0uwDQFMnykR7NxY6DDY3vwCtFuSai46oHt243twajxjvQLbdmcyRBaYQ==",
+ "finish": "AABfIl0KMCRCSKIsHcu4WvHVmFOkRwESGfCAEenOT1Yt/nEcU+ZCpFKNeWElwVPaXui0cPdCzRIp0jvBc0nPfDPB2zA0i8XKJwHzjT9zhKbKPyE6w/kVYGuP49YF1AYWHJE=",
+ "sent": [
+  "AAATDbwoGUIdhtm10SjlV1c4je8D1g==",
+  "AAATpoMXiC+/aR+gK+nJjE1LRi/pNg==",
+  "AAAVrzOSw4XHQt0HBBdFboLMZox9vu8i"
+ ],
+ "received": [
+  "AAAUb9i545VY2g8DUS/4CafR77Gp35M=",
+  "AAAUhl3zO+tPWHh3wItox712HQckFAs=",
+  "AAAUiRQJbTPNMJrjHQFh4ut4+5vqJdg="
+ ],
+ "chain": "CmoKJggJEAQaIA7oFI9S3v7V2UYc7QqnW2y40vUCh0JqmWsr6pjZgDNXEkCrC1gX08AwYI26sWE1M3SYNl2hztmiehY+DQvKg5l3v01O8YDlq5MWhlRe1S0T4FUMyVMqK6iIVWR4fbjpz1cIEnYKMggEEAAaIP/2UNlCsSOlXqGSoGFjfVifhiTYtOE1MvM2Venry28cIICg+PoFKIDiz6oGEkAXxy6KtCq3VUzq/vnnsOTEwTsssJrTO8ONQWFQ8M1Zo/8OK68+yQMaCSPXgih+wk7BQxQQwGBheoAVmcFsuZEJ",
+ "serverKey": "DugUj1Le/tXZRhztCqdbbLjS9QKHQmqZayvqmNmAM1c="
+}

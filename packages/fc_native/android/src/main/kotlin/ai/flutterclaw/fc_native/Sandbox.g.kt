@@ -528,14 +528,22 @@ data class SandboxCommand (
   val workingDirectory: String? = null,
   val environment: Map<String, String>,
   val mounts: List<SandboxMount>,
-  /** Always closed after writing, also when null. */
+  /**
+   * What the standard input has at the start. Closed behind it, also when
+   * null, unless [keepsInputOpen].
+   */
   val stdin: ByteArray? = null,
   val timeoutMillis: Long,
   val isLogin: Boolean,
   /** The end of the output is kept. */
   val maxOutputBytes: Long,
   /** Whether [SandboxOutput] events are wanted while the command runs. */
-  val streamsOutput: Boolean
+  val streamsOutput: Boolean,
+  /**
+   * The standard input stays open for [SandboxHostApi.write] until
+   * [SandboxHostApi.closeInput].
+   */
+  val keepsInputOpen: Boolean
 )
  {
   companion object {
@@ -551,7 +559,8 @@ data class SandboxCommand (
       val isLogin = pigeonVar_list[8] as Boolean
       val maxOutputBytes = pigeonVar_list[9] as Long
       val streamsOutput = pigeonVar_list[10] as Boolean
-      return SandboxCommand(id, owner, command, workingDirectory, environment, mounts, stdin, timeoutMillis, isLogin, maxOutputBytes, streamsOutput)
+      val keepsInputOpen = pigeonVar_list[11] as Boolean
+      return SandboxCommand(id, owner, command, workingDirectory, environment, mounts, stdin, timeoutMillis, isLogin, maxOutputBytes, streamsOutput, keepsInputOpen)
     }
   }
   fun toList(): List<Any?> {
@@ -567,6 +576,7 @@ data class SandboxCommand (
       isLogin,
       maxOutputBytes,
       streamsOutput,
+      keepsInputOpen,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -577,7 +587,7 @@ data class SandboxCommand (
       return true
     }
     val other = other as SandboxCommand
-    return SandboxPigeonUtils.deepEquals(this.id, other.id) && SandboxPigeonUtils.deepEquals(this.owner, other.owner) && SandboxPigeonUtils.deepEquals(this.command, other.command) && SandboxPigeonUtils.deepEquals(this.workingDirectory, other.workingDirectory) && SandboxPigeonUtils.deepEquals(this.environment, other.environment) && SandboxPigeonUtils.deepEquals(this.mounts, other.mounts) && SandboxPigeonUtils.deepEquals(this.stdin, other.stdin) && SandboxPigeonUtils.deepEquals(this.timeoutMillis, other.timeoutMillis) && SandboxPigeonUtils.deepEquals(this.isLogin, other.isLogin) && SandboxPigeonUtils.deepEquals(this.maxOutputBytes, other.maxOutputBytes) && SandboxPigeonUtils.deepEquals(this.streamsOutput, other.streamsOutput)
+    return SandboxPigeonUtils.deepEquals(this.id, other.id) && SandboxPigeonUtils.deepEquals(this.owner, other.owner) && SandboxPigeonUtils.deepEquals(this.command, other.command) && SandboxPigeonUtils.deepEquals(this.workingDirectory, other.workingDirectory) && SandboxPigeonUtils.deepEquals(this.environment, other.environment) && SandboxPigeonUtils.deepEquals(this.mounts, other.mounts) && SandboxPigeonUtils.deepEquals(this.stdin, other.stdin) && SandboxPigeonUtils.deepEquals(this.timeoutMillis, other.timeoutMillis) && SandboxPigeonUtils.deepEquals(this.isLogin, other.isLogin) && SandboxPigeonUtils.deepEquals(this.maxOutputBytes, other.maxOutputBytes) && SandboxPigeonUtils.deepEquals(this.streamsOutput, other.streamsOutput) && SandboxPigeonUtils.deepEquals(this.keepsInputOpen, other.keepsInputOpen)
   }
 
   override fun hashCode(): Int {
@@ -593,10 +603,11 @@ data class SandboxCommand (
     result = 31 * result + SandboxPigeonUtils.deepHash(this.isLogin)
     result = 31 * result + SandboxPigeonUtils.deepHash(this.maxOutputBytes)
     result = 31 * result + SandboxPigeonUtils.deepHash(this.streamsOutput)
+    result = 31 * result + SandboxPigeonUtils.deepHash(this.keepsInputOpen)
     return result
   }
   override fun toString(): String {
-    return "SandboxCommand(id=$id, owner=$owner, command=$command, workingDirectory=$workingDirectory, environment=$environment, mounts=$mounts, stdin=${stdin?.contentToString()}, timeoutMillis=$timeoutMillis, isLogin=$isLogin, maxOutputBytes=$maxOutputBytes, streamsOutput=$streamsOutput)"
+    return "SandboxCommand(id=$id, owner=$owner, command=$command, workingDirectory=$workingDirectory, environment=$environment, mounts=$mounts, stdin=${stdin?.contentToString()}, timeoutMillis=$timeoutMillis, isLogin=$isLogin, maxOutputBytes=$maxOutputBytes, streamsOutput=$streamsOutput, keepsInputOpen=$keepsInputOpen)"
   }
 }
 
@@ -884,6 +895,13 @@ interface SandboxHostApi {
   suspend fun run(command: SandboxCommand): SandboxResult
   fun cancel(commandId: String)
   /**
+   * Adds to the standard input of a command that [SandboxCommand.keepsInputOpen].
+   * Nothing happens when it is over.
+   */
+  fun write(commandId: String, bytes: ByteArray)
+  /** The command reads the end of its input. */
+  fun closeInput(commandId: String)
+  /**
    * Ends every command of [owner], also what it left running in the background,
    * and deletes its home and its temporary files. Can be repeated.
    */
@@ -1004,6 +1022,43 @@ interface SandboxHostApi {
             val commandIdArg = args[0] as String
             val wrapped: List<Any?> = try {
               api.cancel(commandIdArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              SandboxPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.SandboxHostApi.write$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val commandIdArg = args[0] as String
+            val bytesArg = args[1] as ByteArray
+            val wrapped: List<Any?> = try {
+              api.write(commandIdArg, bytesArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              SandboxPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.SandboxHostApi.closeInput$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val commandIdArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              api.closeInput(commandIdArg)
               listOf(null)
             } catch (exception: Throwable) {
               SandboxPigeonUtils.wrapError(exception)

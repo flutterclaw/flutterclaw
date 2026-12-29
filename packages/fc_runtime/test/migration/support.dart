@@ -35,7 +35,11 @@ final class UpdatedPhone {
     SecretStore? secrets,
     Clock? clock,
   }) => migrateFromVersion1(
-    from: LegacySource(directory: legacy.path, readSecret: legacy.readSecret),
+    from: LegacySource(
+      directory: legacy.path,
+      readSecret: legacy.readSecret,
+      whatsAppDirectory: legacy.whatsApp,
+    ),
     home: home,
     secrets: secrets ?? host.secrets,
     onProgress: onProgress,

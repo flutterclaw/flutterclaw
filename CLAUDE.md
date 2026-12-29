@@ -49,7 +49,8 @@ The code is a Dart workspace. Everything below the app and the two packages with
 | `packages/fc_llm` | Model providers, accounts, streaming, retries, the catalog of models |
 | `packages/fc_runtime` | The agent: sessions, turns, tools, approvals, memory, routines, configuration, migration |
 | `packages/fc_gateway` | Serves Hermes and OpenClaw clients, and the API server |
-| `packages/fc_channels` | Telegram, Signal, Discord, Slack |
+| `packages/fc_channels` | WhatsApp, Telegram, Signal, Discord, Slack |
+| `packages/fc_whatsapp` | The protocol of a linked device of WhatsApp, without anything of the agent |
 | `packages/fc_daemon` | Puts these together in one isolate; the headless program |
 | `packages/fc_hermes`, `packages/fc_openclaw` | Clients of the servers, and the phone as their device |
 | `packages/fc_client` | Machines, chats, timelines, outbox: what the screens show |

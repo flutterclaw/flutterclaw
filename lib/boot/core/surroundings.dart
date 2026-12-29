@@ -1,6 +1,7 @@
 import 'dart:io' show Platform;
 
 import 'package:fc_core/fc_core.dart' show Clock, SystemClock;
+import 'package:fc_daemon/fc_daemon.dart' show WhatsAppFactory, linkedWhatsApp;
 import 'package:fc_llm/fc_llm.dart' show LlmBackendFactory;
 import 'package:fc_native/fc_native.dart' show Native;
 
@@ -20,6 +21,7 @@ final class Surroundings {
     required this.deleteOldSecrets,
     required this.makePhone,
     this.llm,
+    this.whatsApp = linkedWhatsApp,
     this.clock = const SystemClock(),
   });
 
@@ -51,6 +53,9 @@ final class Surroundings {
 
   /// Plays the models. A top-level function, because it goes to another isolate.
   final LlmBackendFactory? llm;
+
+  /// Makes the client of WhatsApp. Also top-level.
+  final WhatsAppFactory whatsApp;
   final Clock clock;
 
   DateTime now() => clock.now().toLocal();

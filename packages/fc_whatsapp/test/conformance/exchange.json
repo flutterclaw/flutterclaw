@@ -1,0 +1,543 @@
+{
+ "about": "What the client of baileys 7.3.1 sent as a device of Eva",
+ "scenes": {
+  "link by code": [
+   [
+    "iq to=@s.whatsapp.net type=result"
+   ],
+   [
+    "iq to=@s.whatsapp.net type=set xmlns=md",
+    "  link_code_companion_reg jid=12025550103@s.whatsapp.net should_show_push_notification=true stage=companion_hello",
+    "    link_code_pairing_wrapped_companion_ephemeral_pub [80]",
+    "    companion_server_auth_key_pub [32]",
+    "    companion_platform_id [1]",
+    "    companion_platform_display [15]",
+    "    link_code_pairing_nonce [1]"
+   ],
+   [
+    "iq to=@s.whatsapp.net type=set xmlns=md",
+    "  link_code_companion_reg jid=12025550103@s.whatsapp.net stage=companion_finish",
+    "    link_code_pairing_wrapped_key_bundle [156]",
+    "    companion_identity_public [32]",
+    "    link_code_pairing_ref [6]"
+   ],
+   [
+    "ack class=notification id=hello to=@s.whatsapp.net type=link_code_companion_reg"
+   ],
+   [
+    "iq to=@s.whatsapp.net type=result",
+    "  pair-device-sign",
+    "    device-identity key-index=1 […]"
+   ]
+  ],
+  "link by picture": [
+   [
+    "iq to=@s.whatsapp.net type=result"
+   ],
+   [
+    "iq to=@s.whatsapp.net type=result",
+    "  pair-device-sign",
+    "    device-identity key-index=1 […]"
+   ]
+  ],
+  "begin": [
+   [
+    "iq to=@s.whatsapp.net type=get xmlns=encrypt",
+    "  count"
+   ],
+   [
+    "iq to=@s.whatsapp.net type=set xmlns=encrypt",
+    "  registration [4]",
+    "  type [1]",
+    "  identity [32]",
+    "  list",
+    "    key x812",
+    "      id [3]",
+    "      value [32]",
+    "  skey",
+    "    id [3]",
+    "    value [32]",
+    "    signature [64]"
+   ],
+   [
+    "iq to=@s.whatsapp.net type=set xmlns=passive",
+    "  active"
+   ],
+   [
+    "iq to=@s.whatsapp.net type=get xmlns=encrypt",
+    "  digest"
+   ],
+   [
+    "iq to=@s.whatsapp.net type=set xmlns=w:m",
+    "  media_conn"
+   ],
+   [
+    "iq to=@s.whatsapp.net type=get xmlns=abt",
+    "  props protocol=1"
+   ],
+   [
+    "iq to=@s.whatsapp.net type=get xmlns=blocklist"
+   ],
+   [
+    "iq to=@s.whatsapp.net type=get xmlns=privacy",
+    "  privacy"
+   ],
+   [
+    "presence type=unavailable"
+   ]
+  ],
+  "a first message": [
+   [
+    "iq to=@s.whatsapp.net type=get xmlns=usync",
+    "  usync context=message index=0 last=true mode=query sid=*",
+    "    query",
+    "      devices version=2",
+    "      lid",
+    "    list",
+    "      user jid=12025550101@s.whatsapp.net",
+    "      user jid=12025550102@s.whatsapp.net"
+   ],
+   [
+    "iq to=@s.whatsapp.net type=get xmlns=encrypt",
+    "  key",
+    "    user jid=100000000000002@lid reason=identity"
+   ],
+   [
+    "iq to=@s.whatsapp.net type=get xmlns=encrypt",
+    "  key",
+    "    user jid=100000000000001@lid"
+   ],
+   [
+    "iq to=@s.whatsapp.net type=get xmlns=encrypt",
+    "  key",
+    "    user jid=100000000000002:1@lid"
+   ],
+   [
+    "message id=#1 to=12025550102@s.whatsapp.net type=text",
+    "  device-identity […]",
+    "  participants",
+    "    to jid=12025550101@s.whatsapp.net",
+    "      enc type=pkmsg v=2 […]",
+    "    to jid=12025550102:1@s.whatsapp.net",
+    "      enc type=pkmsg v=2 […]",
+    "    to jid=12025550102@s.whatsapp.net",
+    "      enc type=pkmsg v=2 […]"
+   ],
+   [
+    "iq to=@s.whatsapp.net type=set xmlns=privacy",
+    "  tokens",
+    "    token jid=12025550102@s.whatsapp.net t=* type=trusted_contact"
+   ],
+   [
+    "ack class=receipt id=#1 to=12025550101@s.whatsapp.net"
+   ],
+   [
+    "ack class=receipt id=#1 to=12025550102@s.whatsapp.net"
+   ]
+  ],
+  "a message arrives": [
+   [
+    "receipt id=#1 to=12025550102:1@s.whatsapp.net type=inactive"
+   ],
+   [
+    "ack class=notification id=token to=12025550102@s.whatsapp.net type=privacy_token"
+   ]
+  ],
+  "a second message": [
+   [
+    "message id=#1 to=12025550102@s.whatsapp.net type=text",
+    "  device-identity […]",
+    "  participants",
+    "    to jid=12025550101@s.whatsapp.net",
+    "      enc type=pkmsg v=2 […]",
+    "    to jid=12025550102:1@s.whatsapp.net",
+    "      enc type=msg v=2 […]",
+    "    to jid=12025550102@s.whatsapp.net",
+    "      enc type=pkmsg v=2 […]",
+    "  tctoken [8]"
+   ],
+   [
+    "ack class=receipt id=#1 to=12025550101@s.whatsapp.net"
+   ],
+   [
+    "ack class=receipt id=#1 to=12025550102@s.whatsapp.net"
+   ]
+  ],
+  "a reaction": [
+   [
+    "message id=#1 to=12025550102@s.whatsapp.net type=reaction",
+    "  device-identity […]",
+    "  participants",
+    "    to jid=12025550101@s.whatsapp.net",
+    "      enc decrypt-fail=hide type=pkmsg v=2 […]",
+    "    to jid=12025550102:1@s.whatsapp.net",
+    "      enc decrypt-fail=hide type=msg v=2 […]",
+    "    to jid=12025550102@s.whatsapp.net",
+    "      enc decrypt-fail=hide type=pkmsg v=2 […]",
+    "  tctoken [8]"
+   ],
+   [
+    "ack class=receipt id=#1 to=12025550101@s.whatsapp.net"
+   ],
+   [
+    "ack class=receipt id=#1 to=12025550102@s.whatsapp.net"
+   ]
+  ],
+  "a picture": [
+   [
+    "message id=#1 to=12025550102@s.whatsapp.net type=media",
+    "  device-identity […]",
+    "  participants",
+    "    to jid=12025550101@s.whatsapp.net",
+    "      enc mediatype=image type=pkmsg v=2 […]",
+    "    to jid=12025550102:1@s.whatsapp.net",
+    "      enc mediatype=image type=msg v=2 […]",
+    "    to jid=12025550102@s.whatsapp.net",
+    "      enc mediatype=image type=pkmsg v=2 […]",
+    "  tctoken [8]"
+   ],
+   [
+    "ack class=receipt id=#1 to=12025550101@s.whatsapp.net"
+   ],
+   [
+    "ack class=receipt id=#1 to=12025550102@s.whatsapp.net"
+   ]
+  ],
+  "to oneself": [
+   [
+    "message id=#1 to=12025550101@s.whatsapp.net type=text",
+    "  device-identity […]",
+    "  participants",
+    "    to jid=12025550101@s.whatsapp.net x2",
+    "      enc type=pkmsg v=2 […]"
+   ],
+   [
+    "iq to=@s.whatsapp.net type=set xmlns=privacy",
+    "  tokens",
+    "    token jid=12025550101@s.whatsapp.net t=* type=trusted_contact"
+   ],
+   [
+    "ack class=receipt id=#1 to=12025550101@s.whatsapp.net"
+   ],
+   [
+    "ack class=notification id=token to=12025550101@s.whatsapp.net type=privacy_token"
+   ]
+  ],
+  "by lid": [
+   [
+    "iq to=@s.whatsapp.net type=get xmlns=usync",
+    "  usync context=message index=0 last=true mode=query sid=*",
+    "    query",
+    "      devices version=2",
+    "      lid",
+    "    list",
+    "      user jid=100000000000001@lid",
+    "      user jid=100000000000002@lid"
+   ],
+   [
+    "message id=#1 to=100000000000002@lid type=text",
+    "  device-identity […]",
+    "  participants",
+    "    to jid=100000000000001@lid",
+    "      enc type=pkmsg v=2 […]",
+    "    to jid=100000000000002:1@lid",
+    "      enc type=msg v=2 […]",
+    "    to jid=100000000000002@lid",
+    "      enc type=pkmsg v=2 […]",
+    "  tctoken [8]"
+   ],
+   [
+    "ack class=receipt id=#1 to=12025550101@s.whatsapp.net"
+   ],
+   [
+    "ack class=receipt id=#1 to=12025550102@s.whatsapp.net"
+   ]
+  ],
+  "the owner writes on the phone": [
+   [
+    "ack class=receipt id=#1 to=12025550102@s.whatsapp.net"
+   ],
+   [
+    "iq to=@s.whatsapp.net type=get xmlns=usync",
+    "  usync context=background index=0 last=true mode=query sid=*",
+    "    query",
+    "      lid",
+    "    list",
+    "      user jid=12025550101@s.whatsapp.net"
+   ],
+   [
+    "receipt id=#1 recipient=12025550102@s.whatsapp.net to=12025550101@s.whatsapp.net type=sender"
+   ],
+   [
+    "presence name=Eva"
+   ]
+  ],
+  "a first file to a group": [
+   [
+    "iq to=120363000000001000@g.us type=get xmlns=w:g2",
+    "  query request=interactive"
+   ],
+   [
+    "iq to=@s.whatsapp.net type=get xmlns=usync",
+    "  usync context=message index=0 last=true mode=query sid=*",
+    "    query",
+    "      devices version=2",
+    "      lid",
+    "    list",
+    "      user jid=100000000000003@lid"
+   ],
+   [
+    "iq to=@s.whatsapp.net type=get xmlns=encrypt",
+    "  key",
+    "    user jid=100000000000003@lid"
+   ],
+   [
+    "message addressing_mode=lid id=#1 to=120363000000001000@g.us type=media",
+    "  device-identity […]",
+    "  enc mediatype=ptt type=skmsg v=2 […]",
+    "  participants",
+    "    to jid=100000000000001@lid",
+    "      enc mediatype=ptt type=msg v=2 […]",
+    "    to jid=100000000000002:1@lid",
+    "      enc mediatype=ptt type=msg v=2 […]",
+    "    to jid=100000000000002@lid",
+    "      enc mediatype=ptt type=pkmsg v=2 […]",
+    "    to jid=100000000000003@lid",
+    "      enc mediatype=ptt type=pkmsg v=2 […]"
+   ],
+   [
+    "ack class=receipt id=#1 participant=12025550101@s.whatsapp.net to=120363000000001000@g.us"
+   ],
+   [
+    "ack class=receipt id=#1 participant=12025550102@s.whatsapp.net to=120363000000001000@g.us"
+   ],
+   [
+    "ack class=receipt id=#1 participant=12025550103@s.whatsapp.net to=120363000000001000@g.us"
+   ]
+  ],
+  "to a group": [
+   [
+    "iq to=120363000000001000@g.us type=get xmlns=w:g2",
+    "  query request=interactive"
+   ],
+   [
+    "message addressing_mode=lid id=#1 to=120363000000001000@g.us type=text",
+    "  enc type=skmsg v=2 […]"
+   ],
+   [
+    "ack class=receipt id=#1 participant=12025550101@s.whatsapp.net to=120363000000001000@g.us"
+   ],
+   [
+    "ack class=receipt id=#1 participant=12025550102@s.whatsapp.net to=120363000000001000@g.us"
+   ],
+   [
+    "ack class=receipt id=#1 participant=12025550103@s.whatsapp.net to=120363000000001000@g.us"
+   ]
+  ],
+  "a message of a group arrives": [
+   [
+    "iq to=@s.whatsapp.net type=get xmlns=usync",
+    "  usync context=background index=0 last=true mode=query sid=*",
+    "    query",
+    "      lid",
+    "    list",
+    "      user jid=12025550102@s.whatsapp.net"
+   ],
+   [
+    "receipt id=#1 participant=100000000000002:1@lid to=120363000000001000@g.us type=inactive"
+   ]
+  ],
+  "a reaction in a group": [
+   [
+    "iq to=120363000000001000@g.us type=get xmlns=w:g2",
+    "  query request=interactive"
+   ],
+   [
+    "message addressing_mode=lid id=#1 to=120363000000001000@g.us type=reaction",
+    "  enc decrypt-fail=hide type=skmsg v=2 […]"
+   ],
+   [
+    "ack class=receipt id=#1 participant=12025550101@s.whatsapp.net to=120363000000001000@g.us"
+   ],
+   [
+    "ack class=receipt id=#1 participant=12025550102@s.whatsapp.net to=120363000000001000@g.us"
+   ],
+   [
+    "ack class=receipt id=#1 participant=12025550103@s.whatsapp.net to=120363000000001000@g.us"
+   ]
+  ],
+  "read": [
+   [
+    "receipt id=#1 to=12025550102:1@s.whatsapp.net type=inactive"
+   ],
+   [
+    "receipt id=#2 t=* to=12025550102@s.whatsapp.net type=read",
+    "  list",
+    "    item id=#1"
+   ]
+  ],
+  "read in a group": [
+   [
+    "receipt id=#1 participant=100000000000002@lid t=* to=120363000000001000@g.us type=read"
+   ]
+  ],
+  "typing": [
+   [
+    "chatstate from=12025550101:1@s.whatsapp.net to=12025550102@s.whatsapp.net",
+    "  composing"
+   ],
+   [
+    "chatstate from=12025550101:1@s.whatsapp.net to=12025550102@s.whatsapp.net",
+    "  composing media=audio"
+   ],
+   [
+    "chatstate from=100000000000001:1@lid to=100000000000002@lid",
+    "  composing"
+   ],
+   [
+    "chatstate from=12025550101:1@s.whatsapp.net to=120363000000001000@g.us",
+    "  composing"
+   ]
+  ],
+  "somebody lost their session": [
+   [
+    "message id=#1 to=12025550102@s.whatsapp.net type=text",
+    "  device-identity […]",
+    "  participants",
+    "    to jid=12025550101@s.whatsapp.net",
+    "      enc type=msg v=2 […]",
+    "    to jid=12025550102:1@s.whatsapp.net",
+    "      enc type=msg v=2 […]",
+    "    to jid=12025550102@s.whatsapp.net",
+    "      enc type=pkmsg v=2 […]",
+    "  tctoken [8]"
+   ],
+   [
+    "ack class=receipt id=#1 to=12025550101@s.whatsapp.net"
+   ],
+   [
+    "ack class=receipt id=#1 to=12025550102@s.whatsapp.net"
+   ],
+   [
+    "message device_fanout=false id=#1 to=12025550102:1@s.whatsapp.net type=text",
+    "  device-identity […]",
+    "  enc count=1 type=pkmsg v=2 […]"
+   ],
+   [
+    "ack class=receipt id=#1 to=12025550102:1@s.whatsapp.net type=retry"
+   ]
+  ],
+  "the session is lost": [
+   [
+    "receipt id=#1 to=12025550102:1@s.whatsapp.net type=retry",
+    "  retry count=1 error=1 id=#1 t=* v=1",
+    "  registration [4]"
+   ],
+   [
+    "receipt id=#1 to=12025550102:1@s.whatsapp.net type=retry",
+    "  retry count=2 error=1 id=#1 t=* v=1",
+    "  registration [4]",
+    "  keys",
+    "    type [1]",
+    "    identity [32]",
+    "    key",
+    "      id [3]",
+    "      value [32]",
+    "    skey",
+    "      id [3]",
+    "      value [32]",
+    "      signature [64]",
+    "    device-identity […]"
+   ],
+   [
+    "receipt id=#1 to=12025550102:1@s.whatsapp.net type=inactive"
+   ]
+  ],
+  "the key of a group is lost": [
+   [
+    "receipt id=#1 participant=100000000000002:1@lid to=120363000000001000@g.us type=retry",
+    "  retry count=1 error=1 id=#1 t=* v=1",
+    "  registration [4]"
+   ],
+   [
+    "receipt id=#1 participant=100000000000002:1@lid to=120363000000001000@g.us type=inactive"
+   ]
+  ],
+  "after that": [
+   [
+    "receipt id=#1 participant=100000000000002:1@lid to=120363000000001000@g.us type=inactive"
+   ]
+  ],
+  "somebody lost the key of a group": [
+   [
+    "iq to=120363000000001000@g.us type=get xmlns=w:g2",
+    "  query request=interactive"
+   ],
+   [
+    "message addressing_mode=lid id=#1 to=120363000000001000@g.us type=text",
+    "  enc type=skmsg v=2 […]"
+   ],
+   [
+    "ack class=receipt id=#1 participant=12025550101@s.whatsapp.net to=120363000000001000@g.us"
+   ],
+   [
+    "ack class=receipt id=#1 participant=12025550102@s.whatsapp.net to=120363000000001000@g.us"
+   ],
+   [
+    "ack class=receipt id=#1 participant=12025550103@s.whatsapp.net to=120363000000001000@g.us"
+   ],
+   [
+    "message id=#1 participant=12025550102:1@s.whatsapp.net to=120363000000001000@g.us type=text",
+    "  device-identity […]",
+    "  enc count=1 type=msg v=2 […]"
+   ],
+   [
+    "ack class=receipt id=#1 participant=12025550102:1@s.whatsapp.net to=120363000000001000@g.us type=retry"
+   ],
+   [
+    "iq to=120363000000001000@g.us type=get xmlns=w:g2",
+    "  query request=interactive"
+   ],
+   [
+    "message addressing_mode=lid id=#2 to=120363000000001000@g.us type=text",
+    "  enc type=skmsg v=2 […]",
+    "  participants",
+    "    to jid=100000000000002:1@lid",
+    "      enc type=msg v=2 […]"
+   ],
+   [
+    "ack class=receipt id=#2 participant=12025550101@s.whatsapp.net to=120363000000001000@g.us"
+   ],
+   [
+    "ack class=receipt id=#2 participant=12025550102@s.whatsapp.net to=120363000000001000@g.us"
+   ],
+   [
+    "ack class=receipt id=#2 participant=12025550103@s.whatsapp.net to=120363000000001000@g.us"
+   ]
+  ],
+  "news": [
+   [
+    "ack class=notification id=devices to=12025550103@s.whatsapp.net type=devices"
+   ],
+   [
+    "ack class=call id=call to=12025550103@s.whatsapp.net"
+   ],
+   [
+    "iq to=@s.whatsapp.net type=get xmlns=usync",
+    "  usync context=background index=0 last=true mode=query sid=*",
+    "    query",
+    "      lid",
+    "    list",
+    "      user jid=12025550103@s.whatsapp.net"
+   ],
+   [
+    "iq to=@s.whatsapp.net type=get xmlns=encrypt",
+    "  key",
+    "    user jid=100000000000003@lid reason=identity"
+   ],
+   [
+    "ack class=notification id=identity to=12025550103@s.whatsapp.net type=encrypt"
+   ]
+  ]
+ }
+}

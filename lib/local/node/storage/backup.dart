@@ -24,7 +24,8 @@ const String _about = 'backup.json';
 const String _secrets = 'secrets.json';
 
 /// What a backup has of the data directory. Left out is who may connect, which
-/// belongs to the phone, what can be downloaded again, and the trash.
+/// belongs to the phone, what can be downloaded again, and the trash. So is the
+/// link of WhatsApp: a second phone, or an old copy, would use its keys twice.
 const Set<String> _kept = {'config.json', 'agents', 'media'};
 const String _database = 'state.db';
 

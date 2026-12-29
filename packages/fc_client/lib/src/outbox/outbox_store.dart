@@ -58,6 +58,7 @@ final class OutboxStore {
           createdAt: _time(row['created_at']),
           wantedAt: _time(row['wanted_at']),
           files: _filesOf(row['id'] as String),
+          isShared: row['is_shared'] == 1,
           mayHaveLeft: row['may_have_left'] == 1,
           trouble: _decodeTrouble(row['trouble'] as String?),
           agreedTo: row['agreed_to'] as String?,
@@ -101,7 +102,8 @@ final class OutboxStore {
     }
     _db.run(
       'INSERT INTO outbox(id, machine_id, agent_id, chat_id, text, mode, '
-      'created_at, wanted_at, may_have_left) VALUES(?,?,?,?,?,?,?,?,0)',
+      'created_at, wanted_at, is_shared, may_have_left) '
+      'VALUES(?,?,?,?,?,?,?,?,?,0)',
       [
         parcel.id,
         ..._key(chat),
@@ -109,6 +111,7 @@ final class OutboxStore {
         parcel.mode.name,
         parcel.createdAt.microsecondsSinceEpoch,
         parcel.wantedAt.microsecondsSinceEpoch,
+        parcel.isShared ? 1 : 0,
       ],
     );
     for (final (position, file) in parcel.files.indexed) {

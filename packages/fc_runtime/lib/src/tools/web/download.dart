@@ -1,0 +1,197 @@
+import 'dart:typed_data';
+
+import 'package:path/path.dart' as p;
+
+import '../../api/tool.dart';
+import '../../services/media/mime_sniffer.dart';
+import '../files/workspace_files.dart';
+import '../net/safe_http.dart';
+import '../tool_failure.dart';
+
+/// Larger than what a phone should take over for a model that asks.
+const int maxDownloadBytes = 50 * 1024 * 1024;
+
+/// Over mobile data, which the user pays for.
+const int maxMeteredDownloadBytes = 10 * 1024 * 1024;
+
+/// Where files go that are not given a path.
+const String downloadsFolder = 'downloads';
+
+/// A file that was saved from the web.
+typedef Download = ({String path, int bytes, String mimeType, Uri url});
+
+/// Saves what is at [url] into the workspace of [context].
+///
+/// Without a [path] it goes to [downloadsFolder] under the name the server
+/// gives it. No file is ever replaced: a stranger would decide what stands in
+/// it.
+Future<Download> downloadInto(
+  SafeHttp http,
+  ToolContext context,
+  Uri url, {
+  String? path,
+  bool isMetered = false,
+}) async {
+  final files = WorkspaceFiles(context);
+  // Before anything is asked of the server.
+  final wanted = path == null ? null : _target(files, path);
+  final limit = isMetered ? maxMeteredDownloadBytes : maxDownloadBytes;
+  final tooLarge = ToolFailure(
+    'The file is larger than ${formatBytes(limit)}'
+    '${isMetered ? ', the most while the phone uses mobile data' : ''}. '
+    'Nothing was saved.',
+    wasExecuted: true,
+  );
+  final response = await http.send(
+    'GET',
+    url,
+    cancel: context.cancel,
+    keepsToSite: context.keepsToSite,
+    headers: const {'Accept': '*/*'},
+  );
+  if (!response.isOk) {
+    response.discard();
+    throw ToolFailure(
+      '${url.host} answered with an error (${response.status}). Nothing was '
+      'saved.',
+      wasExecuted: true,
+    );
+  }
+  if ((int.tryParse(response.header('content-length') ?? '') ?? 0) > limit) {
+    response.discard();
+    throw tooLarge;
+  }
+  final (:bytes, :wasCut) = await response.read(
+    maxBytes: limit,
+    timeout: const Duration(minutes: 4),
+  );
+  if (wasCut) throw tooLarge;
+  if (bytes.isEmpty) {
+    throw ToolFailure('${url.host} sent no content.', wasExecuted: true);
+  }
+  final head = Uint8List.sublistView(
+    bytes,
+    0,
+    bytes.length < 8192 ? bytes.length : 8192,
+  );
+  final String resolved;
+  final String mimeType;
+  if (wanted == null) {
+    final name = _nameFor(response.header('content-disposition'), response.url);
+    mimeType = sniffMimeType(head, declared: response.mimeType, name: name);
+    resolved = _freePlace(files, _withEnding(name, mimeType));
+  } else {
+    mimeType = sniffMimeType(
+      head,
+      declared: response.mimeType,
+      name: p.posix.basename(wanted),
+    );
+    // Looked at again: somebody else may have written it meanwhile.
+    resolved = _target(files, path!);
+  }
+  files.write(resolved, bytes);
+  return (
+    path: files.relative(resolved),
+    bytes: bytes.length,
+    mimeType: mimeType,
+    url: response.url,
+  );
+}
+
+/// The place [path] stands for, which must be new and must not be the
+/// instructions the agent follows.
+String _target(WorkspaceFiles files, String path) {
+  final resolved = files.resolveForWriting(path);
+  if (files.areInstructions([path])) {
+    throw const ToolFailure(
+      'A file from the web cannot become the instructions of the agent. '
+      'Choose another path.',
+    );
+  }
+  if (files.exists(resolved)) {
+    throw ToolFailure(
+      '${files.relative(resolved)} exists. A download replaces nothing: choose '
+      'another path.',
+    );
+  }
+  return resolved;
+}
+
+/// [name] in the folder of downloads, with a number when it is taken.
+String _freePlace(WorkspaceFiles files, String name) {
+  final ending = p.posix.extension(name);
+  final stem = name.substring(0, name.length - ending.length);
+  for (var number = 1; number <= 1000; number++) {
+    final candidate =
+        '$downloadsFolder/$stem${number == 1 ? '' : '-$number'}$ending';
+    final resolved = files.resolveForWriting(candidate);
+    if (!files.exists(resolved)) return resolved;
+  }
+  throw const ToolFailure(
+    'There are too many files of this name. Give a path.',
+  );
+}
+
+/// The name a server gives a file, or the end of its address. It comes from a
+/// stranger, so only characters that mean nothing to a shell or a file system
+/// are left of it.
+String _nameFor(String? disposition, Uri url) {
+  final given = disposition == null
+      ? null
+      : _extendedName(disposition) ??
+            RegExp(
+              'filename="([^"]*)"|filename=([^;]+)',
+              caseSensitive: false,
+            ).firstMatch(disposition)?.groups([1, 2]).nonNulls.firstOrNull;
+  final last = url.pathSegments.where((part) => part.isNotEmpty).lastOrNull;
+  final raw = (given ?? last ?? '').split(RegExp(r'[/\\]')).last;
+  final clean = raw
+      .replaceAll(RegExp(r'[^\p{L}\p{N}\p{M}._-]+', unicode: true), '-')
+      .replaceAll(RegExp(r'-{2,}|\.{2,}'), '-')
+      .replaceFirst(RegExp(r'^[-._]+'), '')
+      .replaceFirst(RegExp(r'[-._]+$'), '');
+  if (clean.isEmpty) return 'download';
+  if (clean.length <= 60) return clean;
+  final ending = p.posix.extension(clean);
+  return ending.length > 10
+      ? clean.substring(0, 60)
+      : '${clean.substring(0, 60 - ending.length)}$ending';
+}
+
+/// `filename*=UTF-8''r%C3%A9sum%C3%A9.pdf`, the form for names beyond ASCII.
+String? _extendedName(String disposition) {
+  final match = RegExp(
+    r"filename\*=utf-8'[^']*'([^;\s]+)",
+    caseSensitive: false,
+  ).firstMatch(disposition);
+  if (match == null) return null;
+  try {
+    return Uri.decodeComponent(match[1]!);
+  } on ArgumentError {
+    return null;
+  } on FormatException {
+    return null;
+  }
+}
+
+/// [name], with an ending that says what it is when it has none.
+String _withEnding(String name, String mimeType) {
+  if (p.posix.extension(name).isNotEmpty) return name;
+  final ending = const {
+    'application/pdf': 'pdf',
+    'application/zip': 'zip',
+    'application/json': 'json',
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/gif': 'gif',
+    'image/webp': 'webp',
+    'audio/mpeg': 'mp3',
+    'audio/mp4': 'm4a',
+    'audio/ogg': 'ogg',
+    'video/mp4': 'mp4',
+    'text/plain': 'txt',
+    'text/html': 'html',
+    'text/csv': 'csv',
+  }[mimeType];
+  return ending == null ? name : '$name.$ending';
+}

@@ -104,6 +104,10 @@ final class Preferences {
   /// The user has gone through the first start, or skipped it.
   late final Preference<bool> isWelcomed = _flag('welcomed', false);
 
+  /// When the user was asked to let the app work in the background, in
+  /// milliseconds. Null when they were not, or may be asked again.
+  late final Preference<String?> askedToStayOn = _text('boot.askedToStayOn');
+
   /// The phone itself could not turn the last voice note into text.
   late final Preference<bool> hasMissedVoice = _flag('missed_voice', false);
 

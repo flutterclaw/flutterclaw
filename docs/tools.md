@@ -10,7 +10,7 @@ spends money asks you.
 
 - **Allow** once, **Allow for this chat**, or **Always allow**. What you allowed for good is listed on the page of
   the agent under **When it asks**, where you can take it back.
-- A purchase always asks, and there is no **Always** for it.
+- A purchase always asks, and there is no **Always** for it. The same holds for installing a skill.
 - After an agent has read text from strangers, such as a web page or a message, actions that reach the outside ask
   again, even if you allowed them before.
 - After that, it also asks before it opens a web address that it has put together itself. A page could have told it to
@@ -33,12 +33,12 @@ private, needs your yes to write, and can do nothing else.
 ## Take tools away
 
 Open an agent, **What it can use**, and switch a group off. The headings below are the names of the groups.
-**Settings**, **This phone**, **What agents can use** shows what your phone allows the app.
+**Server**, **What agents can use** shows what your phone allows the app.
 
 For all agents at once, open **When it asks**, **Rules for all agents**, and choose for each group:
 
 - **No rule**: what is set for each agent counts.
-- **Allow**: it runs without a question, also in routines. A purchase still asks. For **Terminal** that means
+- **Allow**: it runs without a question, also in routines. A purchase and installing a skill still ask. For **Terminal** that means
   dangerous commands too.
 - **Ask**: it asks every time, whatever you have allowed before.
 - **Never**: no agent uses it.
@@ -60,6 +60,12 @@ mean that it depends on what the tool is asked to do. **Only on** is empty for t
 descriptions are the ones the agent reads.
 
 <!-- tools:begin -->
+
+### Agents
+
+| Tool | What it does | In a chat | In a routine | Only on |
+|---|---|---|---|---|
+| `agent_manage` | The agents of this phone: assistants with a name, a personality, a memory and conversations of their own. | runs / asks | never |  |
 
 ### Browser
 
@@ -110,7 +116,7 @@ descriptions are the ones the agent reads.
 
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
-| `pdf` | Reads a PDF file of the workspace: how many pages it has and their text, or pictures of up to 4 pages for scans, tables and layouts. | runs | runs |  |
+| `pdf` | Reads a PDF file of the workspace or at a web address: how many pages it has and their text, or pictures of up to 4 pages for scans, tables and layouts. | runs | runs |  |
 
 ### Files
 
@@ -145,6 +151,7 @@ descriptions are the ones the agent reads.
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
 | `image_generate` | Make pictures from a description, or change and combine pictures that exist. | runs | runs |  |
+| `text_to_speech` | Turn a text into a sound file spoken by the voice of the phone, for a voice message or something to listen to later. | runs | runs |  |
 | `vision_analyze` | Look at an image from the workspace or the web. | runs | runs |  |
 
 ### Planning
@@ -159,7 +166,7 @@ descriptions are the ones the agent reads.
 
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
-| `cronjob_manage` | Schedule reminders, follow-ups and checks: once, a few times or again and again. | runs | runs |  |
+| `cronjob_manage` | Schedule reminders, follow-ups and checks: once, a few times, again and again, or when something happens. | runs / asks | runs / if allowed / never |  |
 
 ### Screen
 
@@ -171,6 +178,7 @@ descriptions are the ones the agent reads.
 
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
+| `skill_hub` | Find skills that others have published, and install one for yourself. | runs / asks | never |  |
 | `skill_manage` | Create, change or delete skills: how to do a kind of task that comes again. | runs | runs |  |
 | `skill_view` | Read a skill: instructions for a kind of task. | runs | runs |  |
 | `skills_list` | List the installed skills with their descriptions. | runs | runs |  |
@@ -183,8 +191,10 @@ descriptions are the ones the agent reads.
 | `clipboard` | Read the text the user copied (needs the app on screen), or put text on the clipboard. | runs / asks | runs / if allowed |  |
 | `compose` | Prepare a text message, an e-mail or a call. | runs | runs |  |
 | `files_from_user` | Let the user choose files on the phone; they are copied into the workspace. | runs | runs |  |
+| `host_status` | How the phone you run on does as your server: since when it runs, when and why it was off, whether messengers were connected, problems with AI accounts and battery saving. | runs | runs |  |
 | `media` | Sound on this phone. | runs / asks | runs / if allowed |  |
 | `notifications` | Notifications of other apps, such as new messages. | runs / asks | runs / if allowed / never | Android `full` |
+| `notify` | Show a notification on the phone of the user, when they should hear of something now: a result they wait for, or something they must not miss. | runs | runs |  |
 | `open` | Show something to the user on the phone: url opens a web address or an app link, app an app by name, settings a page of the settings, map an address or place in the map. | runs / asks | runs / if allowed |  |
 | `phone_status` | Battery, network, free storage and memory, model, system, language and local time of this phone. | runs | runs |  |
 | `run_shortcut` | Run a shortcut of the user in Apple's Shortcuts app by its exact name, and get what it returns. | asks | if allowed | iOS |
@@ -196,6 +206,7 @@ descriptions are the ones the agent reads.
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
 | `http_request` | Send an HTTP request to a public web service, such as a JSON API, and get the status, the headers and the body. | runs / asks | runs / if allowed |  |
+| `web_download` | Download a file from a public web address into the workspace: a PDF, a picture, an archive or anything else. | runs | runs |  |
 | `web_extract` | Read web pages as Markdown. | runs | runs |  |
 | `web_search` | Search the web. | runs | runs |  |
 
@@ -203,7 +214,7 @@ descriptions are the ones the agent reads.
 
 ## More tools from MCP servers
 
-Open **Settings**, **This phone**, **Services**, **Connect a service**, and enter the address of an MCP server, with a
+Open **Server**, **Services**, **Connect a service**, and enter the address of an MCP server, with a
 key if it wants one. The address must be `https`, or a server in your own network. Its tools appear to your agents
 as `mcp_<server>_<tool>`. Whatever such a tool returns is treated as text from strangers.
 
@@ -216,5 +227,5 @@ program**, and run this on the computer. Approve the request on the phone.
 OPENCLAW_GATEWAY_TOKEN=<your key> openclaw node run --host 192.168.1.20 --port 18789
 ```
 
-It shows under **Devices that help** on **Who can use this phone**, and your agents reach it with the `nodes` tool.
+It shows under **Devices that help** under **Server**, **Who has access**, and your agents reach it with the `nodes` tool.
 Such a device can run commands for them, so add only your own.

@@ -64,16 +64,6 @@ void main() {
       expect(find.text(words.channelsBackgroundIos), findsOneWidget);
     });
 
-    testWidgets('WhatsApp leads to the machines', (tester) async {
-      final app = channelsApp();
-      await _open(tester, app, channelsList);
-      await _tap(tester, find.text('WhatsApp'));
-      expect(
-        app.navigator.place.covers.single.trail.last,
-        const MachinesSpot(),
-      );
-    });
-
     testWidgets('Android is sent to the settings of this phone', (
       tester,
     ) async {
@@ -84,6 +74,15 @@ void main() {
         app.navigator.place.covers.single.trail.last,
         const ThisPhoneSpot(),
       );
+    });
+
+    testWidgets('says so when this phone is no server', (tester) async {
+      final app = channelsApp(isAndroid: true);
+      app.thisPhone.settings['energy.mode'] = 'open';
+      app.outside.isFree = false;
+      await _open(tester, app, channelsList);
+      expect(find.text(words.serverSwitchOff), findsOneWidget);
+      expect(find.text(words.serverBatteryHeldWhy), findsNothing);
     });
   });
 
@@ -858,6 +857,30 @@ void main() {
         'dm_policy': 'allowlist',
         'show_progress': false,
       });
+    });
+
+    testWidgets('spoken answers to voice notes are turned on and off', (
+      tester,
+    ) async {
+      final app = channelsApp();
+      app.thisPhone.channels.settings['telegram'] = {
+        'owners': ['1'],
+      };
+      await _open(tester, app, channelPlace('telegram'));
+      await tester.ensureVisible(find.text(words.channelsVoiceReplies));
+      await tester.tap(find.text(words.channelsVoiceReplies));
+      await tester.pumpAndSettle();
+      expect(
+        app.thisPhone.channels.settings['telegram']!['voice_replies'],
+        isTrue,
+      );
+      await tester.tap(find.text(words.channelsVoiceReplies));
+      await tester.pumpAndSettle();
+      // Null takes the key out of the configuration.
+      expect(
+        app.thisPhone.channels.settings['telegram']!['voice_replies'],
+        isNull,
+      );
     });
 
     testWidgets('right after connecting it says how to show who you are', (

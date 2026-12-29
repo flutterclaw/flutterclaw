@@ -127,7 +127,7 @@ void main() {
   group('a link', () {
     test('leads to a page', () {
       final links = {
-        'flutterclaw://inbox': const Place(destination: Destination.inbox),
+        'flutterclaw://inbox': Place.inbox,
         'flutterclaw:///agents': const Place(destination: Destination.agents),
         ' flutterclaw:///chats?over=settings/machines ': const Place(
           covers: [
@@ -177,6 +177,7 @@ void main() {
         '',
         'https://example.com/chats',
         'flutterclaw://shortcut-result/1/success',
+        'flutterclaw://callback?runId=1&status=success',
         'flutterclaw://connect',
         'flutterclaw://connect?to=%FF',
         'flutterclaw://chats?over=${'a' * 9000}',
@@ -360,7 +361,8 @@ void main() {
       const RoutineSpot('studio', 'r1'),
     ]);
     await test.open(launch(NativeLaunchKind.inbox));
-    expect(test.place.destination, Destination.inbox);
+    expect(test.place.destination, Destination.chats);
+    expect(test.place.trailOf(Destination.chats), const [InboxSpot()]);
   });
 
   test('nothing covers the first start', () async {
@@ -382,8 +384,7 @@ void main() {
     expect(test.place, const Place());
     test.door.complete();
     await test.desk.settled;
-    expect(test.place.destination, Destination.inbox);
-    expect(test.place.trailOf(Destination.chats), hasLength(1));
+    expect(test.place, Place.inbox);
   });
 
   test('a locked app that ends does not wait for ever', () async {

@@ -3,7 +3,11 @@ import 'dart:io';
 
 import 'package:fc_client/fc_client.dart';
 import 'package:fc_native/fc_native.dart'
-    show NativeBackgroundLimits, NativeExit;
+    show
+        NativeBackgroundLimits,
+        NativeExit,
+        NativeServiceRun,
+        NativeServiceStartReason;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -121,9 +125,11 @@ void main() {
   PhoneOutside create({
     Future<NativeBackgroundLimits> Function()? limits,
     Future<NativeExit?> Function()? lastExit,
+    Future<NativeServiceRun?> Function()? serviceRun,
     PictureNote? note,
   }) => PhoneOutside(
     lastExit: lastExit,
+    serviceRun: serviceRun,
     note: note,
     pauses: List.filled(4, Duration.zero),
     now: () => now,
@@ -208,6 +214,105 @@ void main() {
           .lastUnwantedStop(),
       isNull,
     );
+  });
+
+  group('The service', () {
+    final start = DateTime(2027, 1, 4, 7);
+
+    Future<ServiceRun?> story(
+      NativeServiceStartReason reason, {
+      Duration? gone,
+      String? exit,
+      Duration ended = Duration.zero,
+    }) => create(
+      serviceRun: () async => NativeServiceRun(
+        startedAtMillis: start.millisecondsSinceEpoch,
+        reason: reason,
+        goneSinceMillis: gone == null
+            ? null
+            : start.subtract(gone).millisecondsSinceEpoch,
+      ),
+      lastExit: () async => exit == null
+          ? null
+          : NativeExit(
+              atMillis: start.subtract(ended).millisecondsSinceEpoch,
+              reason: exit,
+              wasInService: true,
+            ),
+    ).serviceRun();
+
+    const night = Duration(hours: 8);
+
+    test('has a beginning and a reason', () async {
+      final run = await story(NativeServiceStartReason.pulse);
+      expect(run?.since, start);
+      expect(run?.start, ServiceStart.recovery);
+      expect(run?.outage, isNull);
+      expect(await create().serviceRun(), isNull);
+      expect(
+        await create(
+          serviceRun: () async => throw PlatformException(code: 'gone'),
+        ).serviceRun(),
+        isNull,
+      );
+    });
+
+    test('was missed for a reason that is as good as can be known', () async {
+      Future<OutageReason?> why(
+        NativeServiceStartReason reason,
+        String? exit,
+      ) async => (await story(
+        reason,
+        gone: night,
+        exit: exit,
+        ended: const Duration(hours: 7),
+      ))?.outage?.reason;
+      const boot = NativeServiceStartReason.boot;
+      const pulse = NativeServiceStartReason.pulse;
+      expect(await why(boot, null), OutageReason.phoneOff);
+      expect(await why(boot, 'system'), OutageReason.phoneOff);
+      expect(await why(boot, 'memory'), OutageReason.memory);
+      expect(await why(pulse, 'crash'), OutageReason.failure);
+      expect(await why(pulse, 'system'), OutageReason.system);
+      expect(await why(pulse, 'other'), OutageReason.unknown);
+      expect(
+        await why(NativeServiceStartReason.update, null),
+        OutageReason.update,
+      );
+      // They wanted it.
+      expect(await why(NativeServiceStartReason.app, 'user'), isNull);
+    });
+
+    test('was missed from its end, or else since it was last seen', () async {
+      const reason = NativeServiceStartReason.boot;
+      const hour = Duration(hours: 1);
+      final known = await story(
+        reason,
+        gone: night,
+        exit: 'memory',
+        ended: hour,
+      );
+      expect(known?.outage?.from, start.subtract(hour));
+      expect(known?.outage?.to, start);
+      // An end from before that is about something else.
+      final guessed = await story(
+        reason,
+        gone: hour,
+        exit: 'memory',
+        ended: night,
+      );
+      expect(guessed?.outage?.from, start.subtract(hour));
+      expect(guessed?.outage?.reason, OutageReason.phoneOff);
+      const moment = Duration(minutes: 20);
+      expect((await story(reason, gone: moment))?.outage, isNull);
+      final short = await story(
+        reason,
+        gone: moment,
+        exit: 'memory',
+        ended: const Duration(minutes: 3),
+      );
+      expect(short?.outage, isNull);
+    });
   });
 
   group('The browser', () {

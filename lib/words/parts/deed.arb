@@ -113,6 +113,19 @@
       }
     }
   },
+  "deedDownloadFileNow": "Downloading a file",
+  "@deedDownloadFileNow": {
+    "description": "A file from the internet is saved in the files of the agent"
+  },
+  "deedDownloadFileDone": "Downloaded a file",
+  "deedDownloadFileAsk": "{agent} wants to download a file",
+  "@deedDownloadFileAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
   "deedLookAtPictureNow": "Looking at a picture",
   "deedLookAtPictureDone": "Looked at a picture",
   "deedLookAtPictureAsk": "{agent} wants to look at a picture",
@@ -199,6 +212,29 @@
       }
     }
   },
+  "deedFindSkillsNow": "Looking for skills",
+  "deedFindSkillsDone": "Looked for skills",
+  "deedFindSkillsAsk": "{agent} wants to look for skills",
+  "@deedFindSkillsAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedInstallSkillNow": "Installing a skill",
+  "@deedInstallSkillNow": {
+    "description": "Instructions for a kind of task that somebody else has published"
+  },
+  "deedInstallSkillDone": "Installed a skill",
+  "deedInstallSkillAsk": "{agent} wants to install a skill",
+  "@deedInstallSkillAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
   "deedPlanNow": "Planning",
   "@deedPlanNow": {
     "description": "Works on its to-do list"
@@ -229,6 +265,26 @@
   "deedGetHelpDone": "Worked with a helper",
   "deedGetHelpAsk": "{agent} wants to get help from another agent",
   "@deedGetHelpAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedReadAgentsNow": "Looking at the agents",
+  "deedReadAgentsDone": "Looked at the agents",
+  "deedReadAgentsAsk": "{agent} wants to see your agents",
+  "@deedReadAgentsAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedChangeAgentsNow": "Changing your agents",
+  "deedChangeAgentsDone": "Changed your agents",
+  "deedChangeAgentsAsk": "{agent} wants to change your agents",
+  "@deedChangeAgentsAsk": {
     "placeholders": {
       "agent": {
         "type": "String"

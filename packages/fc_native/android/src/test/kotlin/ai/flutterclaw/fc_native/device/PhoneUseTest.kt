@@ -17,8 +17,10 @@ import android.app.ActivityManager
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.media.AudioManager
 import android.net.Uri
 import android.os.PowerManager
@@ -166,7 +168,7 @@ class PhoneUseTest : PhoneTest() {
 
     @Test
     fun `pages of the settings`() {
-        val pages = SettingsPages(application)
+        val pages = SettingsPages(application, mayAskForExemption = false)
         val actions = mapOf(
             NativeSettingsPage.WIFI to SystemSettings.ACTION_WIFI_SETTINGS,
             NativeSettingsPage.BLUETOOTH to SystemSettings.ACTION_BLUETOOTH_SETTINGS,
@@ -179,6 +181,38 @@ class PhoneUseTest : PhoneTest() {
             pages.open(page)
             assertEquals(action, shadow.nextStartedActivity.action)
         }
+    }
+
+    @Test
+    fun `the exemption is asked for directly only where the build may do that`() {
+        SettingsPages(application, mayAskForExemption = true).askForExemption()
+        val question = shadow.nextStartedActivity
+        assertEquals(SystemSettings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, question.action)
+        assertEquals("package:${application.packageName}", question.dataString)
+
+        val page = "android.settings.VIEW_ADVANCED_POWER_USAGE_DETAIL"
+        SettingsPages(application, mayAskForExemption = false).askForExemption()
+        assertEquals(page, shadow.nextStartedActivity.action)
+
+        // Android would answer that question without showing anything.
+        shadowOf(application.getSystemService(PowerManager::class.java))
+            .setIgnoringBatteryOptimizations(application.packageName, true)
+        SettingsPages(application, mayAskForExemption = true).askForExemption()
+        assertEquals(page, shadow.nextStartedActivity.action)
+    }
+
+    @Test
+    fun `a phone without the page of the app shows the list`() {
+        // Now only what is declared can be started.
+        shadow.checkActivities(true)
+        val list = SystemSettings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS
+        val page = ComponentName("com.android.settings", "Batteries")
+        shadowOf(application.packageManager).run {
+            addActivityIfNotPresent(page)
+            addIntentFilterForActivity(page, IntentFilter(list).apply { addCategory(Intent.CATEGORY_DEFAULT) })
+        }
+        SettingsPages(application, mayAskForExemption = false).askForExemption()
+        assertEquals(list, shadow.nextStartedActivity.action)
     }
 
     @Test

@@ -59,6 +59,10 @@ final class SettingsImport {
       if (port != null && port >= 1024 && port <= 65535 && port != 9120)
         'openclaw_port': port,
     };
+    // Version 1 also ran in the background if it was to start by itself.
+    if (gateway.boolean('auto_start') case final startsAlone?) {
+      settings['energy'] = {'mode': startsAlone ? 'always' : 'open'};
+    }
     if (!const {'127.0.0.1', 'localhost', '::1'}.contains(host)) {
       _journal.note(MigrationNoticeKind.gatewayNowLocal);
     }

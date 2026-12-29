@@ -38,6 +38,7 @@ final class HermesSessionInfo {
     this.usage,
     this.credentialWarning,
     this.serverVersion,
+    this.messenger,
     this.raw = const {},
   });
 
@@ -79,6 +80,7 @@ final class HermesSessionInfo {
     },
     credentialWarning: json.text('credential_warning'),
     serverVersion: json.text('version'),
+    messenger: json.object('deliver_to'),
     raw: json,
   );
 
@@ -114,6 +116,10 @@ final class HermesSessionInfo {
   final HermesUsage? usage;
   final String? credentialWarning;
   final String? serverVersion;
+
+  /// The chat of a messenger that the session is, with `channel`, `chat_type`
+  /// and `name`. Only the gateway of this app says it.
+  final JsonMap? messenger;
   final JsonMap raw;
 
   /// This info with every field [update] mentions replaced. A field sent as

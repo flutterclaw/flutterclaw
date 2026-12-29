@@ -96,3 +96,50 @@ final class SpeakerTests: XCTestCase {
     return (speaker, system)
   }
 }
+
+/// The file that speech is written into, with sound made here.
+final class SoundFileTests: XCTestCase {
+  private let url = FileManager.default.temporaryDirectory
+    .appendingPathComponent("\(UUID().uuidString).m4a")
+
+  override func tearDown() {
+    try? FileManager.default.removeItem(at: url)
+  }
+
+  private func sound(frames: AVAudioFrameCount) throws -> AVAudioPCMBuffer {
+    let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: 22050, channels: 1))
+    let buffer = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: max(frames, 1)))
+    buffer.frameLength = frames
+    return buffer
+  }
+
+  func testPiecesBecomeOneFileWhichTheEmptyOneEnds() async throws {
+    let first = try sound(frames: 22050)
+    let second = try sound(frames: 11025)
+    let end = try sound(frames: 0)
+    try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, any Error>) in
+      let file = SoundFile(url, done: done)
+      file.take(first)
+      file.take(second)
+      file.take(end)
+      // Whatever comes later changes nothing.
+      file.fail("too late")
+    }
+    let written = try AVAudioFile(forReading: url)
+    XCTAssertEqual(written.fileFormat.streamDescription.pointee.mFormatID, kAudioFormatMPEG4AAC)
+    // The encoder adds a little silence.
+    XCTAssertGreaterThanOrEqual(written.length, 33075)
+  }
+
+  func testAnEndWithoutSoundIsAFailure() async throws {
+    let end = try sound(frames: 0)
+    do {
+      try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, any Error>) in
+        SoundFile(url, done: done).take(end)
+      }
+      XCTFail("no sound was written")
+    } catch {
+      XCTAssertEqual((error as? NativeError)?.code, "failed")
+    }
+  }
+}

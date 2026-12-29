@@ -57,7 +57,7 @@ LinkGoal readLink(String text) {
 LinkGoal _ofApp(Uri uri) {
   switch (uri.host) {
     // For the part that has asked.
-    case 'shortcut-result':
+    case 'shortcut-result' || 'callback':
       return const NoGoal();
     case 'connect' || 'pair':
       final parameters = uri.queryParameters;
@@ -83,11 +83,12 @@ Place _harmless(Place place) => Place(
 );
 
 bool _isHarmless(Cover cover) => switch (cover) {
-  // Listens, looks around, or signs in.
+  // Listens, looks around, signs in, or keeps the screen on.
   TalkCover() ||
   AddMachineCover() ||
   MoveMachineCover() ||
-  SignInAgainCover() => false,
+  SignInAgainCover() ||
+  ServerModeCover() => false,
   // Only the app knows when it is time for it.
   WelcomeCover() => false,
   _ => true,

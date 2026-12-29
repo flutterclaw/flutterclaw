@@ -21,6 +21,7 @@ sealed class Spot {
             ChatRef(machineId: machine, agentId: agent, chatId: chat),
           ),
         ('archived', []) => const ArchivedChatsSpot(),
+        ('inbox', []) => const InboxSpot(),
         ('routine', [final machine, final id]) => RoutineSpot(machine, id),
         ('agent', [final machine, final agent]) => AgentSpot(machine, agent),
         ('personality', [final machine, final agent]) => PersonalitySpot(
@@ -58,6 +59,7 @@ sealed class Spot {
         ('machines', []) => const MachinesSpot(),
         ('machine', [final machine]) => MachineSpot(machine),
         ('phone', []) => const ThisPhoneSpot(),
+        ('server-test', []) => const ServerTestSpot(),
         ('connections', []) => const ConnectionsSpot(),
         ('connection', [final client]) => ConnectionSpot(client),
         ('helper', [final node]) => HelperSpot(node),
@@ -150,6 +152,14 @@ final class ArchivedChatsSpot extends Spot {
 
   @override
   String get name => 'archived';
+}
+
+/// What waits for the user, and what happened in the meantime.
+final class InboxSpot extends Spot {
+  const InboxSpot();
+
+  @override
+  String get name => 'inbox';
 }
 
 // Routines.
@@ -311,11 +321,20 @@ final class MachineSpot extends Spot {
   List<String> get arguments => [machineId];
 }
 
+/// The page of `Destination.server`, from a place that is not one of the tabs.
 final class ThisPhoneSpot extends Spot {
   const ThisPhoneSpot();
 
   @override
   String get name => 'phone';
+}
+
+/// Looks whether everything works that others need to reach the agents here.
+final class ServerTestSpot extends Spot {
+  const ServerTestSpot();
+
+  @override
+  String get name => 'server-test';
 }
 
 /// Who can use the agents of this phone from outside.

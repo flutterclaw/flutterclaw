@@ -27,6 +27,10 @@
       }
     }
   },
+  "settingsOtherMachines": "Other machines",
+  "@settingsOtherMachines": {
+    "description": "Header of the last group of the settings: computers and servers whose agents this app can use too, and what they may use on this phone"
+  },
   "settingsThisPhone": "This phone",
   "settingsLending": "What agents can use",
   "settingsLendingCount": "{count, plural, one{1 other machine} other{{count} other machines}}",
@@ -430,6 +434,10 @@
   },
   "settingsStorageOldMoveTitle": "Move the data of version 1?",
   "settingsStorageOldMoveText": "It replaces the agents, chats, keys and settings that are here now. If you want to keep those, make a backup first.",
+  "settingsStorageOldWhatsApp": "The keys of your old WhatsApp link go with it. If WhatsApp does not work here yet, you will have to link it again.",
+  "@settingsStorageOldWhatsApp": {
+    "description": "Second paragraph before the data of version 1 is deleted. it: that data"
+  },
   "settingsStorageOldLoseText": "Your agents and chats from version 1 have not been moved. After this, they are lost for good.",
   "settingsStorageOldText": "This frees {size}. What could not be moved is then lost for good, and the old version of the app can’t read your data any more.",
   "@settingsStorageOldText": {
@@ -567,7 +575,7 @@
   "settingsHelpComputerDo": "Set up a computer",
   "settingsHelpNoticeQ": "Why don’t I get notifications?",
   "settingsHelpNoticeAndroid": "Notifications have to be allowed for the app, and each kind has its own switch in the settings of your phone. Battery saving can delay them. Agents that answer messages need the app to stay available.",
-  "settingsHelpNoticeApple": "Notifications have to be allowed for the app. iPhone doesn’t let apps stay connected in the background, so agents on this phone answer while the app is open. For agents that run all the time, connect a computer.",
+  "settingsHelpNoticeApple": "Notifications have to be allowed for the app. iPhone doesn’t let apps stay connected in the background, so agents on this phone answer while the app is open. On a charger, server mode keeps them awake.",
   "settingsHelpNoticeDo": "Check notifications",
   "settingsHelpSeeQ": "What can agents see on this phone?",
   "settingsHelpSeeA": "Only what you allow. Agents on this phone ask before they read your calendar or contacts, and the system asks for its own permission too. Agents on other machines get nothing until you lend them this phone.",
@@ -784,11 +792,21 @@
     "description": "Row and title. Reached by messengers and by other devices"
   },
   "settingsSetReachText": "From messengers and from your other devices, while the app is not on the screen.",
-  "settingsSetReachAuto": "All the time if you use a messenger or allow access from your network",
+  "settingsSetReachAuto": "All the time, once an agent and an account are set up",
   "settingsSetReachOpen": "While the app is open",
   "settingsSetReachCharging": "While the phone charges",
   "settingsSetReachAlways": "All the time",
   "settingsSetReachAlwaysMore": "Needs more battery",
+  "settingsSetReliability": "How well agents can be reached",
+  "@settingsSetReliability": {
+    "description": "Row and title. Whether the phone stays awake to answer at once, or saves battery"
+  },
+  "settingsSetReliabilityText": "This is about the time while the screen is off. It changes nothing if agents can be reached only while the app is open.",
+  "settingsSetReliabilityAuto": "The phone stays awake while it charges. On battery it sleeps where it can and looks at its connections every few minutes.",
+  "settingsSetReliabilityMaximum": "Always at once",
+  "settingsSetReliabilityMaximumMore": "The phone never sleeps. Best on a charger: it needs much more battery.",
+  "settingsSetReliabilitySaving": "Save battery",
+  "settingsSetReliabilitySavingMore": "Answers can be late by half an hour or more.",
   "settingsSetSearchText": "The service that searches the web for your agents.",
   "settingsSetSearxng": "Address of SearXNG",
   "settingsSetSearxngText": "A search server of your own.",

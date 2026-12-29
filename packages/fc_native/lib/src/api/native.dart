@@ -7,9 +7,11 @@ import 'native_line.dart';
 import 'native_lock.dart';
 import 'native_notices.dart';
 import 'native_papers.dart';
+import 'native_places.dart';
 import 'native_posted.dart';
 import 'native_sandbox.dart';
 import 'native_screen.dart';
+import 'native_speech_file.dart';
 import 'native_system.dart';
 import 'native_voice.dart';
 
@@ -27,10 +29,12 @@ final class Native {
     required this.notices,
     required this.device,
     required this.posted,
+    required this.places,
     required this.papers,
     required this.hearing,
     required this.voice,
     required this.line,
+    required this.speechFile,
     required this.sandbox,
     required this.screen,
   });
@@ -41,10 +45,12 @@ final class Native {
     notices: PlatformNotices(),
     device: PlatformDevice(),
     posted: PlatformPosted(),
+    places: PlatformPlaces(),
     papers: PlatformPapers(),
     hearing: PlatformHearing(),
     voice: PlatformSpeaker(),
     line: PlatformLine(),
+    speechFile: PlatformSpeechFile(),
     sandbox: PlatformSandbox(),
     screen: PlatformScreen(),
   );
@@ -54,10 +60,12 @@ final class Native {
   final NativeNotices notices;
   final NativeDevice device;
   final NativePosted posted;
+  final NativePlaces places;
   final NativePapers papers;
   final NativeHearing hearing;
   final NativeSpeaker voice;
   final NativeLine line;
+  final NativeSpeechFile speechFile;
   final NativeSandbox sandbox;
   final NativeScreen screen;
 }

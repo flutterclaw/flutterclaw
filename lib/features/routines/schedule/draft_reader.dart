@@ -4,6 +4,7 @@ import 'package:fc_runtime/fc_runtime.dart' show CronExpression, CronField;
 import 'package:flutter/foundation.dart' show listEquals, setEquals;
 
 import 'draft.dart';
+import 'trigger_draft.dart';
 
 /// [timing] in the fields of a form, starting from [empty]. Null for what this
 /// app cannot edit.
@@ -32,6 +33,11 @@ ScheduleDraft? readDraft(RoutineTiming timing, ScheduleDraft empty) {
       return _ofCron(
         expression,
         empty.copyWith(timeZone: timeZone, expression: expression),
+      );
+    case RunOnEvent(:final trigger):
+      return empty.copyWith(
+        kind: RepeatKind.event,
+        trigger: TriggerDraft.of(trigger),
       );
     case RunOtherwise():
       return null;

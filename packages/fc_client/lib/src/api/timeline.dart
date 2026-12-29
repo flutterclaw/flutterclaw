@@ -159,6 +159,7 @@ final class AgentReply extends TimelineItem {
     this.end = ReplyEnd.complete,
     this.model,
     this.footer,
+    this.delivery,
     this.rowId,
   });
 
@@ -178,9 +179,46 @@ final class AgentReply extends TimelineItem {
   /// What the machine adds about how it was made, such as the model and the
   /// folder. The agent did not say it: not to be copied, shared or read aloud.
   final String? footer;
+
+  /// Set when it was for a messenger too and is not there.
+  final Undelivered? delivery;
   final int? rowId;
 
   bool get isLive => live != null;
+}
+
+/// Why an answer is not in the messenger it was for.
+@immutable
+final class Undelivered {
+  const Undelivered({required this.channel, required this.state, this.reason});
+
+  /// Such as `whatsapp`.
+  final String channel;
+  final UndeliveredState state;
+
+  /// In the words of the messenger or the machine.
+  final String? reason;
+
+  @override
+  bool operator ==(Object other) =>
+      other is Undelivered &&
+      other.channel == channel &&
+      other.state == state &&
+      other.reason == reason;
+
+  @override
+  int get hashCode => Object.hash(channel, state, reason);
+}
+
+enum UndeliveredState {
+  /// The messenger is not connected. It is sent later.
+  waiting,
+
+  /// It was not sent, and will not be.
+  failed,
+
+  /// Nobody knows. It is not sent again by itself.
+  unknown,
 }
 
 enum ReplyEnd {

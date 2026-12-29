@@ -7,6 +7,7 @@ import 'package:fc_hermes/fc_hermes.dart';
 import '../../api/chat.dart';
 import '../../api/routines.dart';
 import '../../routines/by_hand.dart';
+import 'trigger_codec.dart';
 
 /// Results nobody has read, by the id of their job.
 typedef UnreadResults = Map<String, int>;
@@ -40,7 +41,10 @@ Routine routineOf(
     countsFrom: raw.containsKey('unread_count')
         ? DateTime.tryParse(raw.text('created_at') ?? '')?.toUtc()
         : null,
-    nextRunAt: isPaused || isByHand ? null : job.nextRunAt,
+    // For what waits for something, it is only the time of the next look.
+    nextRunAt: isPaused || isByHand || timing is RunOnEvent
+        ? null
+        : job.nextRunAt,
     lastRunAt: job.lastRunAt,
     lastResult: _isRunning(job)
         ? RoutineResult.running
@@ -59,6 +63,7 @@ Routine routineOf(
     repeatLimit: timing is RunOnce ? null : repeat?.integer('times'),
     runCount: repeat?.integer('completed') ?? 0,
     unreadCount: raw.integer('unread_count') ?? unread[job.id] ?? 0,
+    triggerNews: triggerNewsOf(raw.object('trigger_state')),
     lastChange: switch (raw.text('changed_by')) {
       null => null,
       final by => RoutineChange(
@@ -105,6 +110,10 @@ RoutineWait? _waitOf(String? reason, String? kind) => reason == null
       };
 
 RoutineTiming timingOf(HermesCronJob job) {
+  if (job.raw.object('trigger') case final trigger?) {
+    final known = triggerOf(trigger);
+    return known == null ? RunOtherwise(job.schedule ?? '') : RunOnEvent(known);
+  }
   final schedule = job.raw.object('schedule');
   switch (schedule?.str('kind')) {
     case 'once':
@@ -154,7 +163,7 @@ RoutineTiming _timingOfText(String text, String? timeZone) {
 }
 
 /// The schedule as `parse_schedule` of Hermes reads it. Intervals are whole
-/// minutes there, at least one.
+/// minutes there, at least one. An event is not in it, see [_whenFields].
 String scheduleTextOf(RoutineTiming timing) => switch (timing) {
   RunOnce(:final at) => at.toUtc().toIso8601String(),
   RunEvery(:final interval) =>
@@ -162,6 +171,17 @@ String scheduleTextOf(RoutineTiming timing) => switch (timing) {
   RunByCron(:final expression) => expression,
   RunByHand() => byHandExpression,
   RunOtherwise(:final text) => text,
+  RunOnEvent() => '',
+};
+
+/// What tells a server when a job runs.
+JsonMap _whenFields(RoutineTiming timing) => timing is RunOnEvent
+    ? {'trigger': triggerFields(timing.trigger)}
+    : {'schedule': scheduleTextOf(timing)};
+
+bool _isSameTiming(RoutineTiming a, RoutineTiming b) => switch ((a, b)) {
+  (final RunOnEvent a, final RunOnEvent b) => a.trigger == b.trigger,
+  _ => scheduleTextOf(a) == scheduleTextOf(b) && timeZoneOf(a) == timeZoneOf(b),
 };
 
 String? timeZoneOf(RoutineTiming timing) =>
@@ -171,7 +191,7 @@ String? timeZoneOf(RoutineTiming timing) =>
 JsonMap newJobFields(RoutineDraft draft) => {
   'name': draft.name,
   'prompt': draft.prompt,
-  'schedule': scheduleTextOf(draft.timing),
+  ..._whenFields(draft.timing),
   'timezone': ?timeZoneOf(draft.timing),
   'model': ?draft.model,
   'deliver': draft.deliverTo ?? localDelivery,
@@ -181,22 +201,19 @@ JsonMap newJobFields(RoutineDraft draft) => {
 
 /// The limit that [draft] asks for, where one makes sense.
 int? repeatOf(RoutineDraft draft) => switch (draft.timing) {
-  RunEvery() || RunByCron() => draft.repeatLimit,
+  RunEvery() || RunByCron() || RunOnEvent() => draft.repeatLimit,
   RunOnce() || RunByHand() || RunOtherwise() => null,
 };
 
 /// The fields of [draft] that differ from [routine]. Everything else of the job
 /// is left as it is, also what this app does not know.
 JsonMap changedFields(Routine routine, RoutineDraft draft) {
-  final schedule = scheduleTextOf(draft.timing);
   final zone = timeZoneOf(draft.timing);
-  final isRescheduled =
-      schedule != scheduleTextOf(routine.timing) ||
-      zone != timeZoneOf(routine.timing);
+  final isRescheduled = !_isSameTiming(draft.timing, routine.timing);
   return {
     if (draft.name != routine.name) 'name': draft.name,
     if (draft.prompt != routine.prompt) 'prompt': draft.prompt,
-    if (isRescheduled) 'schedule': schedule,
+    if (isRescheduled) ..._whenFields(draft.timing),
     if (isRescheduled && draft.timing is RunByCron) 'timezone': zone,
     if (draft.model != routine.model) 'model': draft.model,
     // A provider pinned for the old model would not fit the new one.

@@ -3,14 +3,15 @@
 At the end, n8n, Zapier, a script or another program sends something to an agent on your phone and gets the answer.
 
 The phone has an API server that speaks like the one of Hermes Agent and takes the requests of programs made for
-OpenAI. It replaces the webhook of FlutterClaw 1 (`POST /v1/tasks`), which no longer exists.
+OpenAI. Something that only has to start a [routine](#start-a-routine) gets a key that can do nothing else. Programs
+made for FlutterClaw 1 can go on as they are, see [below](#from-flutterclaw-1).
 
 The program has to reach the phone, and on iOS the app must be open. A cloud service such as Zapier cannot reach a
 phone at home. Run your automation in the same network or the same Tailscale network.
 
 ## Turn it on
 
-1. Open **Settings**, **This phone**, **Who can use this phone** and choose **Same Wi-Fi or VPN**. A program on the
+1. Open **Server**, **Who has access** and choose **Same Wi-Fi or VPN**. A program on the
    phone itself can use `127.0.0.1` without this.
 2. Open **Settings**, **Advanced**, search `gateway.peer_api` and turn it on. The port is 8642
    (`gateway.peer_api_port`).
@@ -77,6 +78,33 @@ curl "$PHONE/v1/runs/<run_id>" -H "Authorization: Bearer $KEY"
 `status` is `queued`, `running`, `waiting_for_approval`, `completed`, `failed` or `cancelled`. The answer is in
 `output`. `GET /v1/runs/<run_id>/events` streams what happens, and `POST /v1/runs/<run_id>/stop` stops it.
 
+## Start a routine
+
+A routine with **When something happens** and **A program calls** has an address of its own. It is the safest way for
+events, because the key of a routine starts that routine and reads nothing.
+
+1. Make the routine. Write what the agent should do with what the program sends.
+2. Open its page. Turn on **Let programs reach your agents**, tap **Make a key** and copy the line. It is shown once.
+3. Let the program send a POST to the address on that page:
+
+```sh
+curl "$PHONE/v1/hooks/<id of the routine>" \
+  -H "Authorization: Bearer <key of the routine>" \
+  -H "Idempotency-Key: order-4711" \
+  -d '{"order":4711,"paid":true}'
+```
+
+The body can be any text up to 256 KB. The agent reads up to 24,000 characters of what comes together, as
+text from outside, not as something you said.
+The answer `202` means that it is stored. What comes within half a minute makes one run together.
+
+| Answer | Meaning |
+|---|---|
+| `401` | The key is wrong, or the routine does not wait for a program |
+| `409` | The routine is paused |
+| `413` | More than 256 KB |
+| `429` | 100 calls are waiting already |
+
 ## When the agent needs a yes
 
 Some actions need your approval. The request then waits up to five minutes (`approvals.timeout`). A run shows
@@ -109,6 +137,20 @@ curl -X POST "$PHONE/api/jobs/<id>/run" -H "Authorization: Bearer $KEY"
 
 `PATCH` and `DELETE` on `/api/jobs/<id>` change and delete one, `/pause` and `/resume` behind it do what they say.
 
+## From FlutterClaw 1
+
+`POST /v1/tasks` is still there, with `message` (or `text`) and, if you want, `session_key`. It needs the port and the key
+from [above](#turn-it-on); the old key works, listed as **Version 1**. The answer is `202` as before, and has a `run_id`
+besides, for `/v1/runs/<run_id>`.
+
+```sh
+curl "$PHONE/v1/tasks" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+  -d '{"message":"Order 4711 was paid"}'
+```
+
+For something new, use `/v1/runs` or a routine. The old key counts as a program of yours. If strangers write what is sent,
+such as a web form, make a key for an agent instead, or a routine that waits for a program.
+
 ## Another agent than the default
 
 Put `/p/<agent id>` in front of the path, for example `$PHONE/p/work/v1/runs`. The first agent is `default`. This
@@ -135,5 +177,5 @@ curl "http://192.168.1.20:9120/api/profiles" -H "Authorization: Bearer $KEY"
 
 `GET /health` needs no key and tells you whether the server is there.
 
-To let the phone start something itself, on a schedule, use [routines](routines.md). To write to your agent by
+To let the phone start something itself, on a schedule or because something happened, use [routines](routines.md). To write to your agent by
 hand from elsewhere, use a [messenger](messengers.md).

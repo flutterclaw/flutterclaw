@@ -77,8 +77,8 @@ final class ChatCommands {
       requestId: message.id,
     );
     switch (outcome) {
-      case CommandReply(:final text):
-        await _desk.reply(message, text, sessionId: session.id);
+      case CommandReply(:final text, :final files):
+        await _desk.reply(message, text, sessionId: session.id, files: files);
       case CommandPrompt(:final text, :final notice):
         if (notice != null) {
           await _desk.reply(message, notice, sessionId: session.id);

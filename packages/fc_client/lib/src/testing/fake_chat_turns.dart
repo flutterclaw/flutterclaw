@@ -134,6 +134,8 @@ abstract base class _FakeChatSheet {
     bool? isRunning,
     DateTime? runningSince,
     bool? isReadOnly,
+    MessengerChat? messenger,
+    bool? isShared,
   }) {
     final now = details.value;
     final running = isRunning ?? now.isRunning;
@@ -149,6 +151,8 @@ abstract base class _FakeChatSheet {
       isRunning: running,
       runningSince: running ? runningSince ?? now.runningSince : null,
       isReadOnly: isReadOnly ?? now.isReadOnly,
+      messenger: messenger ?? now.messenger,
+      isShared: isShared ?? now.isShared,
       summary: now.summary,
     );
     _changed();

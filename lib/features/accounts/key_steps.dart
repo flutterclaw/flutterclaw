@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_llm/fc_llm.dart' show bedrockRegionOf, isAwsRegion;
 import 'package:flutter/services.dart' show TextInputAction;
 import 'package:flutter/widgets.dart';
 
@@ -21,6 +22,7 @@ class KeySteps extends ConsumerWidget {
     required this.problem,
     required this.refusal,
     required this.onSubmitted,
+    this.region,
     super.key,
   });
 
@@ -33,6 +35,10 @@ class KeySteps extends ConsumerWidget {
   /// Why the company did not take it.
   final Refusal? refusal;
   final VoidCallback onSubmitted;
+
+  /// The region of AWS, for a company that has one. Left empty, it stays the
+  /// one the account has.
+  final TextEditingController? region;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -65,6 +71,7 @@ class KeySteps extends ConsumerWidget {
           title: words.accountsPasteKey,
           text: words.accountsPasteKeyText,
           footer: [
+            if (region != null) words.accountsRegionText,
             if (companyOf(company.id).isAws)
               words.accountsKeyAws
             else
@@ -72,6 +79,15 @@ class KeySteps extends ConsumerWidget {
             if (company.isConfigured) words.accountsReplaces(company.name),
           ].join('\n'),
           children: [
+            if (region case final region?)
+              FcFieldRow(
+                label: words.accountsRegionLabel,
+                controller: region,
+                hint: bedrockRegionOf(company.baseUrl),
+                error: isGoodRegion(region) ? null : words.accountsRegionWrong,
+                autocorrect: false,
+                textInputAction: TextInputAction.next,
+              ),
             FcFieldRow(
               label: words.accountsKeyLabel,
               controller: controller,
@@ -95,3 +111,13 @@ class KeySteps extends ConsumerWidget {
     );
   }
 }
+
+/// What was typed as a region, or null when nothing was.
+String? typedRegion(TextEditingController field) {
+  final typed = field.text.trim().toLowerCase();
+  return typed.isEmpty ? null : typed;
+}
+
+/// Whether what was typed can be a region, or nothing was.
+bool isGoodRegion(TextEditingController field) =>
+    isAwsRegion(typedRegion(field) ?? 'us-east-1');

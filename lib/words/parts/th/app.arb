@@ -14,7 +14,6 @@
   "appListLast": "{first} และ {last}",
   "appWorking": "{agent} กำลังทำงาน",
   "appNothingOpenChats": "เลือกแชท หรือเริ่มแชทใหม่",
-  "appNothingOpenInbox": "เลือกรายการเพื่อดูแชทที่เกี่ยวข้อง",
   "appNothingOpenRoutines": "เลือกกิจวัตร",
   "appNothingOpenAgents": "เลือกเอเจนต์",
   "appNothingOpenSearch": "เลือกผลการค้นหา",

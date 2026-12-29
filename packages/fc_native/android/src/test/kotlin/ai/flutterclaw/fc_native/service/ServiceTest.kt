@@ -2,6 +2,7 @@ package ai.flutterclaw.fc_native.service
 
 import ai.flutterclaw.fc_native.NativeError
 import ai.flutterclaw.fc_native.NativeServiceNotice
+import ai.flutterclaw.fc_native.NativeServiceStartReason
 import ai.flutterclaw.fc_native.NativeServiceStop
 import ai.flutterclaw.fc_native.NativeServiceTriggers
 import ai.flutterclaw.fc_native.NoticeAgent
@@ -10,9 +11,14 @@ import ai.flutterclaw.fc_native.PhoneTest
 import ai.flutterclaw.fc_native.RunPhase
 import ai.flutterclaw.fc_native.RunSpec
 import ai.flutterclaw.fc_native.ServiceStopped
+import ai.flutterclaw.fc_native.background.SystemReceiver
+import ai.flutterclaw.fc_native.core.Settings
+import ai.flutterclaw.fc_native.notices.Channels
 import android.Manifest.permission.RECORD_AUDIO
 import android.app.Notification
 import android.app.NotificationManager
+import android.content.ComponentName
+import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
 import android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
@@ -168,6 +174,50 @@ class ServiceTest : PhoneTest() {
         newProcess()
         receiver.onReceive(application, boot)
         assertEquals(FcService::class.java.name, shadow.nextStartedService?.component?.className)
+    }
+
+    @Test
+    fun `after a stop neither a restart nor an update starts it before the app is opened`() {
+        native.triggers.current = NativeServiceTriggers(onBoot = true, whileCharging = false)
+        start().onStartCommand(Intent(FcService.ACTION_STOP), 0, 2)
+        shadow.clearStartedServices()
+        for (event in listOf(Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED)) {
+            newProcess()
+            SystemReceiver().onReceive(application, Intent(event))
+            assertNull(shadow.nextStartedService, event)
+        }
+        open().pause().stop()
+        newProcess()
+        SystemReceiver().onReceive(application, Intent(Intent.ACTION_BOOT_COMPLETED))
+        assertNotNull(shadow.nextStartedService)
+    }
+
+    @Test
+    fun `a start that Android drops without a word counts as refused`() {
+        // As it does to an app whose background work the user has restricted.
+        val restricted = object : ContextWrapper(application) {
+            override fun startForegroundService(service: Intent): ComponentName? = null
+        }
+        val settings = Settings(application)
+        val notice = ServiceNotice(application, settings, native.openIntents, Channels(application))
+        val service = ServiceController(
+            restricted, notice, native.engine, native.ui, native.events, native.serviceLog,
+        )
+        repeat(2) { assertFalse(service.startFromBackground(NativeServiceStartReason.PULSE)) }
+    }
+
+    @Test
+    fun `phones that only seem to switch off start it as well`() {
+        for (action in listOf(
+            "android.intent.action.QUICKBOOT_POWERON",
+            "com.htc.intent.action.QUICKBOOT_POWERON",
+        )) {
+            native.triggers.current = NativeServiceTriggers(onBoot = true, whileCharging = false)
+            newProcess()
+            application.sendBroadcast(Intent(action).setPackage(application.packageName))
+            settle()
+            assertNotNull(shadow.nextStartedService, action)
+        }
     }
 
     @Test

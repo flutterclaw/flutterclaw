@@ -74,8 +74,9 @@ final class WakeBell implements WakeScheduler {
   /// The system woke the process.
   void ring(NativeWakeReason reason) {
     if (_isClosed) return;
-    // The alarm is used up, or belongs to another time zone now.
-    _set = null;
+    // The alarm is used up, or belongs to another time zone now. A look at the
+    // connections has nothing to do with it.
+    if (reason != NativeWakeReason.pulse) _set = null;
     _rings.add(reason);
     unawaited(_bridge());
   }

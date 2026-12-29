@@ -467,6 +467,17 @@ JsonMap configSchemaIn(Phrases say) => {
           ),
           'default': true,
         },
+        'event_runs_per_day': {
+          'type': 'integer',
+          'title': say('Runs a day when something happens'),
+          'description': say(
+            'How often one routine that waits for something to happen may run '
+            'in 24 hours. What happens after that waits.',
+          ),
+          'minimum': 1,
+          'maximum': 1000,
+          'default': 50,
+        },
       },
     },
     'mcp_servers': {
@@ -607,8 +618,17 @@ JsonMap configSchemaIn(Phrases say) => {
             'type': 'boolean',
             'title': say('Show progress'),
             'description': say(
-              'Says in the chat what the agent is doing. On unless you turn it '
-              'off.',
+              'Shows in the chat what the agent writes while it works, keeps it '
+              'there, and marks your message when the agent takes it on. On '
+              'unless you turn it off.',
+            ),
+          },
+          'voice_replies': {
+            'type': 'boolean',
+            'title': say('Answer voice notes aloud'),
+            'description': say(
+              'Sends a voice message with the answer to a voice note, spoken '
+              'by the voice of the phone. Off unless you turn it on.',
             ),
           },
         },
@@ -730,7 +750,19 @@ JsonMap configSchemaIn(Phrases say) => {
           'description': say(
             'open: while the app is open. charging: also while the phone '
             'charges. always: all the time, on Android only. auto: always '
-            'once a messenger or your network needs it, otherwise open.',
+            'once the phone has an agent and an account, otherwise open.',
+          ),
+          'default': 'auto',
+        },
+        'reliability': {
+          'type': 'string',
+          'title': say('How well agents can be reached'),
+          'description': say(
+            'While they can be reached all the time, on Android only. auto: '
+            'the phone stays awake while it charges, and otherwise looks at '
+            'its connections every few minutes. maximum: it always stays '
+            'awake, which needs much more battery. saving: it never stays '
+            'awake for this, and answers can be late.',
           ),
           'default': 'auto',
         },

@@ -7,6 +7,7 @@ import 'migration_journal.dart';
 import 'migration_report.dart';
 import 'new_home.dart';
 import 'secret_transfer.dart';
+import 'whatsapp_import.dart';
 
 /// Turns the channels into `channels.<id>`.
 ///
@@ -19,14 +20,18 @@ final class ChannelImport {
     this._files,
     this._secrets,
     this._journal,
-    this._home,
-  );
+    this._home, {
+    this._whatsAppLink,
+  });
 
   final LegacyConfig _config;
   final LegacyFiles _files;
   final SecretTransfer _secrets;
   final MigrationJournal _journal;
   final NewHome _home;
+
+  /// `whatsapp-auth` of version 1.
+  final LegacyFiles? _whatsAppLink;
 
   /// Settings by channel, filled by [run].
   final JsonMap settings = {};
@@ -53,12 +58,38 @@ final class ChannelImport {
         () => _channel(id, channel, fields, hasGroups: groups.contains(id)),
       );
     }
-    if (channels.object('whatsapp')?.flag('enabled') ?? false) {
-      _journal.note(MigrationNoticeKind.channelUnsupported, {
-        'channel': 'whatsapp',
-      });
+    await _journal.guard(
+      'config.json',
+      () async => _whatsApp(channels, hasGroups: groups.contains('whatsapp')),
+    );
+  }
+
+  /// WhatsApp goes on with the link of version 1. Without one it has to be
+  /// linked again, which the report says if it was on.
+  void _whatsApp(JsonMap channels, {required bool hasGroups}) {
+    final wasOn = channels.object('whatsapp')?.flag('enabled') ?? false;
+    final found = whatsAppOfVersion1(
+      _config,
+      link: _whatsAppLink,
+      approved: _approved('whatsapp'),
+    );
+    if (found == null) {
+      if (wasOn) _note(MigrationNoticeKind.channelUnsupported, 'whatsapp');
+      return;
+    }
+    settings['whatsapp'] = {'enabled': wasOn, ...found.settings};
+    _keepNames('whatsapp', found.names);
+    if (!wasOn) return;
+    count++;
+    if (found.isOpen) _note(MigrationNoticeKind.channelNowAsks, 'whatsapp');
+    // With the own number the agent is in no group.
+    if (hasGroups && found.settings['mode'] == 'number') {
+      _note(MigrationNoticeKind.channelGroupsOff, 'whatsapp');
     }
   }
+
+  void _note(MigrationNoticeKind kind, String channel) =>
+      _journal.note(kind, {'channel': channel});
 
   Future<void> _channel(
     String id,
@@ -117,12 +148,8 @@ final class ChannelImport {
     };
     _keepNames(id, approved);
     if (wasOn && isComplete) count++;
-    if (wasOn && isOpen) {
-      _journal.note(MigrationNoticeKind.channelNowAsks, {'channel': id});
-    }
-    if (wasOn && hasGroups) {
-      _journal.note(MigrationNoticeKind.channelGroupsOff, {'channel': id});
-    }
+    if (wasOn && isOpen) _note(MigrationNoticeKind.channelNowAsks, id);
+    if (wasOn && hasGroups) _note(MigrationNoticeKind.channelGroupsOff, id);
   }
 
   /// Where the user's own Signal server is, and the number it uses.
@@ -152,19 +179,6 @@ final class ChannelImport {
     _home.meta.write('app.channels.$channel.names', canonicalJson(names));
   }
 
-  /// People the user let in one by one, by their id. The first versions did not
-  /// store their names.
-  Map<String, String> _approved(String channel) {
-    final path = 'credentials/$channel-allowFrom.json';
-    final file = _files.readJson(path);
-    if (file.isDamaged && file.value == null) _journal.unreadable(path);
-    return {
-      if (file.value case final List<Object?> people)
-        for (final person in people)
-          if (person is String && person.trim().isNotEmpty)
-            person.trim(): ''
-          else if (asJsonMap(person) case final json?)
-            ?json.text('id'): json.str('name') ?? '',
-    };
-  }
+  Map<String, String> _approved(String channel) =>
+      approvedPeople(_files, channel, onDamaged: _journal.unreadable);
 }

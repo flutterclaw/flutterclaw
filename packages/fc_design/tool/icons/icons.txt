@@ -95,7 +95,7 @@ key              key                   -                                 key
 # Machines
 phone            mobile                device_phone_portrait             iphone
 computer         computer              device_laptop                     laptopcomputer
-server           dns                   square_stack_3d_up                server.rack
+server           dns                   square_stack_3d_up/square_stack_3d_up_fill server.rack
 cloud            cloud                 cloud                             cloud
 link             link                  link                              link
 scan             qr_code_scanner       qrcode_viewfinder                 qrcode.viewfinder

@@ -72,6 +72,10 @@ final class HermesChatHandle implements ChatHandle {
   }
 
   @override
+  void setShared({required bool isShared}) =>
+      _chat.setShared(isShared: isShared);
+
+  @override
   void resend(String itemId) => _turns.resend(itemId);
 
   @override

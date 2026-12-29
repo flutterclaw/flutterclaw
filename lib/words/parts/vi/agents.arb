@@ -4,8 +4,6 @@
   "agentsFirstMore": "Trợ lý ở ngay trên điện thoại này và làm việc cho bạn",
   "agentsNone": "Không có trợ lý ở đây",
   "agentsUnknown": "Chưa có thông tin",
-  "agentsConnect": "Kết nối máy tính hoặc máy chủ",
-  "agentsConnectMore": "Trợ lý của Hermes và OpenClaw hiện ở đây, cạnh trợ lý trên điện thoại này.",
   "agentsPhoneOffline": "Điện thoại này đang ngoại tuyến.",
   "agentsWaiting": "Cần bạn",
   "agentsWaitingIn": "Cần bạn trong “{chat}”",

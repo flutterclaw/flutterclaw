@@ -52,7 +52,7 @@ final class BedrockEncoder {
         call.model.supportsTemperature &&
             controls.thinking == null &&
             (_claude?.takesTemperature ?? true)
-        ? _request.temperature
+        ? claudeTemperature(_request.temperature, _claude)
         : null;
     final extra = {
       'thinking': ?controls.thinking,

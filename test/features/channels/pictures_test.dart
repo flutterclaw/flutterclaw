@@ -10,6 +10,29 @@ const _small = [
   AppLooks.materialLargeText,
 ];
 
+/// The usual ones, and two that few people have.
+final _strange = [
+  for (final look in _small) (look, look.name),
+  (
+    const FcLook(
+      DesignLanguage.glass,
+      size: Size(320, 1400),
+      textScale: 3.1,
+      padding: EdgeInsets.only(top: 20),
+    ),
+    'huge text',
+  ),
+  (
+    const FcLook(
+      DesignLanguage.material,
+      size: Size(412, 915),
+      direction: TextDirection.rtl,
+      padding: EdgeInsets.only(top: 48, bottom: 24),
+    ),
+    'right to left',
+  ),
+];
+
 void main() {
   for (final (name, at, looks) in [
     ('list', channelsList, AppLooks.all),
@@ -99,27 +122,7 @@ void main() {
     });
   }
 
-  for (final (name, look) in [
-    for (final look in _small) (look.name, look),
-    (
-      'huge text',
-      const FcLook(
-        DesignLanguage.glass,
-        size: Size(320, 1400),
-        textScale: 3.1,
-        padding: EdgeInsets.only(top: 20),
-      ),
-    ),
-    (
-      'right to left',
-      const FcLook(
-        DesignLanguage.material,
-        size: Size(412, 915),
-        direction: TextDirection.rtl,
-        padding: EdgeInsets.only(top: 48, bottom: 24),
-      ),
-    ),
-  ]) {
+  for (final (look, name) in _strange) {
     testWidgets('first message and people, $name', (tester) async {
       final app = channelsApp();
       app.thisPhone.channels.requests.value = const [];
@@ -206,6 +209,88 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       await tester.shoot('channels/telegram refused $name');
+    });
+  }
+
+  for (final (look, called) in _strange) {
+    testWidgets('linking WhatsApp $called', (tester) async {
+      for (final (name, step) in [
+        ('asking', null),
+        ('code', const ShowLinkCode('ABCD1234')),
+        ('scan', ShowLinkQr('2@${'abc' * 60}', DateTime.utc(2026))),
+        ('confirming', const LinkConfirming()),
+        ('expired', null),
+      ]) {
+        final app = channelsApp();
+        await app.pump(
+          tester,
+          at: channelPlace('whatsapp'),
+          look: look,
+          picture: true,
+        );
+        final button = name == 'scan'
+            ? find.text(words.channelsWhatsappUseQr)
+            : find.text(words.channelsWhatsappGetCode);
+        await tester.scrollUntilVisible(
+          find.byType(EditableText),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.enterText(find.byType(EditableText), '+34600000000');
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(button.last);
+        await tester.pumpAndSettle();
+        await tester.tap(button.last);
+        await tester.pump();
+        final linking = app.thisPhone.channels.linking!;
+        if (step != null) linking.add(step);
+        if (name == 'expired') {
+          linking.addError(
+            const Trouble(TroubleKind.rejected, reason: 'linkExpired'),
+          );
+        }
+        // The wheel turns until WhatsApp answers.
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(tester.takeException(), isNull);
+        await tester.shoot('channels/whatsapp $name $called');
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('linked to WhatsApp $called', (tester) async {
+      for (final mode in ['self', 'number', 'blocked']) {
+        final app = channelsApp();
+        app.thisPhone.channels
+          ..settings['whatsapp'] = {
+            'account': '34600000000',
+            'mode': mode == 'self' ? 'self' : 'number',
+            'owners': ['self', '34600000000@s.whatsapp.net'],
+            'dm_policy': mode == 'self' ? 'allowlist' : 'ask',
+            'allow_from': ['34611111111@s.whatsapp.net'],
+          }
+          ..put(
+            ChannelView(
+              id: 'whatsapp',
+              name: 'WhatsApp',
+              isConfigured: true,
+              isEnabled: true,
+              state: mode == 'blocked' ? 'needs_attention' : 'connected',
+              fault: mode == 'blocked' ? ChannelFault.accountBlocked : null,
+              accountName: '+34600000000',
+              names: const {'34611111111@s.whatsapp.net': 'Ben'},
+            ),
+          );
+        await app.pump(
+          tester,
+          at: channelPlace('whatsapp'),
+          look: look,
+          picture: true,
+        );
+        expect(tester.takeException(), isNull);
+        await tester.shoot('channels/whatsapp $mode $called');
+        await tester.pumpWidget(const SizedBox());
+      }
     });
   }
 }

@@ -64,7 +64,8 @@ if [ "$flavor" = play ]; then
   if grep -q 'proot\|fcproc' <<< "$libraries"; then fail "holds the sandbox"; fi
   for word in BIND_ACCESSIBILITY_SERVICE BIND_NOTIFICATION_LISTENER_SERVICE QUERY_ALL_PACKAGES \
     SYSTEM_ALERT_WINDOW MANAGE_EXTERNAL_STORAGE REQUEST_INSTALL_PACKAGES \
-    READ_MEDIA_IMAGES READ_MEDIA_VIDEO; do
+    READ_MEDIA_IMAGES READ_MEDIA_VIDEO REQUEST_IGNORE_BATTERY_OPTIMIZATIONS \
+    ACCESS_BACKGROUND_LOCATION; do
     if has "$word"; then fail "the manifest has $word"; fi
   done
 else
@@ -75,12 +76,14 @@ else
   done
   has BIND_ACCESSIBILITY_SERVICE || fail "screen control is missing"
   has BIND_NOTIFICATION_LISTENER_SERVICE || fail "reading notifications is missing"
+  has REQUEST_IGNORE_BATTERY_OPTIMIZATIONS || fail "asking for the battery is missing"
+  has ACCESS_BACKGROUND_LOCATION || fail "routines cannot wait for a place"
   # Android 10 and later only run programs that the installer unpacked.
   has 'extractNativeLibs.*=true' || fail "the libraries would not be unpacked"
 fi
 
-# Neither edition wakes the phone for a place or to the second.
-for word in ACCESS_BACKGROUND_LOCATION SCHEDULE_EXACT_ALARM USE_EXACT_ALARM; do
+# Neither edition wakes the phone to the second.
+for word in SCHEDULE_EXACT_ALARM USE_EXACT_ALARM; do
   if has "$word"; then fail "the manifest has $word"; fi
 done
 

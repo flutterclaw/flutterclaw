@@ -29,7 +29,8 @@ works.
 |---|---|
 | Agent | Profile, bot, persona |
 | Chat | Session, thread, conversation |
-| Machine: "This phone", "Studio Mac" | Gateway, node, host, server |
+| Server: what this phone is, and the tab about it | Gateway, host, daemon |
+| Machine: "This phone", "Studio Mac" | Gateway, node, host |
 | Routine | Cron job, automation, task |
 | Needs you: an agent waits for an answer. Waiting for you: a person or a result does | Pending approval |
 | Allow once, Don't allow | Approve, deny, grant |
@@ -88,16 +89,38 @@ agents.
 ## Structure
 
 ```
-Chats      Inbox (n)      Routines      Agents            four destinations
-  └ chat     └ item         └ routine     └ agent
-                                              profile button ▸ Settings
+Chats (n)      Server            Routines      Agents            four destinations
+  ├ Inbox        ├ messengers      └ routine     └ agent
+  └ chat         ├ who has access                    profile button ▸ Settings
+                 └ test
 ```
+
+This phone is a server first. Being a client of other machines is the smaller part, so what is
+about them stands at the end of the settings, and no page sends anybody to a computer because
+something is missing here.
 
 - **Chats** is a list of chats of one machine or of all of them, with a composer at
   the bottom, so that writing starts a new chat with one tap.
-- **Inbox** has *Needs you* (approvals, questions, people who want to write to an
-  agent, sign-ins) and *Updates* (results of routines, failures). The badge counts
-  only what waits for an answer.
+- **Inbox**, a button in the bar of Chats, has *Needs you* (approvals, questions, people who
+  want to write to an agent, sign-ins) and *Updates* (results of routines, failures). The badge
+  counts only what waits for an answer, on that button and on the tab. iOS gives a window five
+  tabs, and search is one of them.
+- **Server** says whether the agents answer now, since when, and who or what started them. Below
+  it: the switch *Answer all the time* and *Only while charging* · what needs the owner, and
+  nothing when nothing does · messengers with their state and the way to connect one · the
+  address with its code for a camera, the switch for the network, who has access and who is
+  connected · the last turns, the next routine and the tokens of today · power, how hard the
+  phone tries, and advice for one that is always plugged in · the test · what agents can use.
+  On iOS *Server mode* takes the place of the switch, and on Android *Dim the screen* is below
+  the power: a black page that keeps the screen on, with the time and how the agents are,
+  everything at another place every minute, so that nothing burns in
+  ([energy.md](energy.md#server-mode)). *This phone* in the settings opens the
+  same page.
+- **The test** of the server looks at each part anew when the page opens: does the account
+  answer, are the messengers connected, does the gateway answer at its own address in the
+  network, does Android hold the app back, are notifications allowed, when did the phone wake up
+  last, is there space. Each problem opens the page or the question that mends it, and is looked
+  at again when the user comes back.
 - **Routines** are grouped: needs attention, scheduled, paused, finished.
 - **Agents** are grouped by machine. An agent page has overview, personality, model,
   skills, memory, files, what it can use, when it asks. *When it asks* lists
@@ -109,11 +132,16 @@ Chats      Inbox (n)      Routines      Agents            four destinations
   routine names all it does without asking, whoever has allowed it.
   Turning something on there asks for the permission of the system at once, because nobody is
   there to answer when the routine runs. An example shows first what it needs.
+  *Files* shows the folder of an agent. A text that is shown as a whole can be written in; it is
+  saved like the personality, when the user is done, leaves or puts the app away. The agent writes
+  there too: what it wrote meanwhile is not replaced before the user has chosen, and *Undo* brings
+  back what the save replaced.
   The pages of memory and skills say when the tools for them are turned off, and lead there.
   In lists of what an agent may do, here and in routines, a tool has a name that tells of
   no time (`nameOfTool`: "Search the web"); "Searching the web" is said only while it does.
-- **Settings**: This phone · Models and accounts · Usage · Machines · What agents can use ·
-  Notifications · Voice · Appearance · Privacy · Storage and backup · Help · Advanced · About.
+- **Settings**: This phone · Models and accounts · Usage · Notifications · Voice · Appearance ·
+  Privacy · Storage and backup · Help · Advanced · About, and as the last group *Other machines*:
+  Machines · What agents can use.
 - Search is the trailing tab on iOS and the bar on top of each destination on Android. Before
   anything is typed iOS shows the agents there, like the apps that Spotlight proposes.
 - A page about an agent, a machine, a device, an account, a service or a messenger begins with
@@ -139,8 +167,8 @@ The rail also holds the one floating button: the main action of the list that is
 
 Beside a list there is always a page. On iOS the rows of such a list have no arrows, as in the
 apps of the system: the chosen one says what is open. While nothing was chosen, Chats has a new
-chat there, with the only composer of the window, Agents the agent the user writes with, and
-the settings *This phone*. Such a page is nobody's choice (`AppNavigator.standIn`) until the
+chat there, with the only composer of the window, Server who has access, Agents the agent the
+user writes with, and the settings *This phone*. Such a page is nobody's choice (`AppNavigator.standIn`) until the
 user begins something in it: a window with one pane shows the list instead, and it does not
 come back after the app was ended.
 
@@ -256,6 +284,12 @@ into "Worked for 18 s · 3 steps". Opening it shows the steps with their target,
 result and where they ran; "Details" shows input and output. Images, files and answers to
 approvals stay outside of the fold. Red only when something failed for good.
 
+**A running command.** Below the live line, a command of an agent of this phone can be
+stopped by itself, and the answer goes on; the button comes after three seconds, so that
+quick commands do not flash it. A command that asks for something shows the end of what it
+printed and a field: what is typed there goes to the command, not to the agent, and *Done
+typing* ends its input.
+
 **Streaming.** The first words appear at once, the rest at most eight times a second,
 with the same picture that moves the orb. Finished blocks are never laid out again. The view follows the end only when it is already there;
 otherwise a button takes the reader to it.
@@ -276,6 +310,17 @@ and the pill shrink to their usual size before they are cut (`FcOneLine`). Draft
 per chat. A picture gets into its chat also when Android ended the app while the camera was
 open. What another app shares while there is no agent waits on the phone until there is one.
 
+**Who gets the answer.** In the chat of the agent with somebody in a messenger, a line directly above
+the text says *Answer only here* or *Answer also to Ana on WhatsApp*, and opens a menu with both
+(`FcAudience`). It begins with *only here*, is remembered for each chat on this phone, and never goes away:
+where the keyboard leaves little it becomes one low line, while all others wait. The second choice is bold and in
+the color of the agent, not amber, because nobody is asked for anything. The choice is written into each message
+when it is sent and counts for that one, also when it waits for a connection. What is not written in the
+composer stays here: another answer, *Continue*, a message that is tried again after the machine lost it, *Talk*, and answers
+from a notification. A message does not steer the agent in such a chat but waits for its own answer, so that
+a private remark does not end up in what somebody else gets. Below an answer that the messenger
+does not have, a line says that it waits, failed, or may not have arrived.
+
 **Paste**, from the menu of a long press or with the keys of a keyboard, adds a picture or a
 file that was copied in another app. What comes first is what was copied: a picture can have a
 caption, and a text from a page can have pictures in it. The rest is left out. The menu is that
@@ -293,7 +338,8 @@ it ends with the chat, with the lock, and when it is sent, removed or thrown awa
 no waveform, because nobody knows the levels, and nothing is drawn while nothing plays.
 
 **Empty chat.** A large orb, a greeting that fits the time of day, and up to four
-suggestions that fit what this agent can use. Below bars of glass the orb throws a faint
+suggestions that fit what this agent can use. An agent of this phone with nothing in its memory about the user
+begins with *Get to know me*: it asks a few questions and saves the answers in `USER.md`. Below bars of glass the orb throws a faint
 light in its own colors on the page, which stands still. On an iPhone the suggestions are tiles in two columns, with the
 symbol on top. The bar below the list of chats opens it with
 the keyboard; the page is there itself while both move, not a picture of it, and the orb
@@ -347,17 +393,26 @@ changes its address; its chats stay.
 
 ## First start
 
-1. **"Where does your agent live?"** *On this phone* · *On my computer or server* ·
-   *Look around first*.
-2. Phone: choose an account, sign in or paste a key, done. The model is chosen for you.
-   Where that one costs money and the provider also has a free one, the last step offers it.
-   Computer: one field that takes an address, a setup code or a scanned code; the app
-   finds out whether it is Hermes or OpenClaw and asks only what is missing. Machines that
-   announce themselves in the network (OpenClaw, and this app on another phone) are listed.
-3. The first chat, with the composer focused.
+1. What the app is, with one main button: *Set up this phone*. Small ones below it: *Restore a
+   backup* · *Look around first* · *I have a Hermes or OpenClaw server*.
+2. Choose an account, sign in or paste a key, done. The model is chosen for you. Where that one
+   costs money and the provider also has a free one, the last step offers it.
+3. Who the agent is. Everything has a good default.
+4. **"Your phone is now a server."** Two rows ask for what it needs: notifications, and on
+   Android that the system does not slow the app down. Nothing has to be allowed to go on, and
+   nobody is asked for the same again right after it. An iPhone says that it answers while the
+   app is open, and shows server mode.
+5. **"Where do you want to write to it?"** The messengers, each with its page, or *Write in the
+   app*: the first chat, with the composer focused.
 
-No permission is asked for. Notifications are offered when the first answer takes longer
-than twenty seconds.
+Somebody who comes from version 1 sees what has arrived, then steps 4 and 5; the last one is left
+out when a messenger came along. For a server elsewhere there is one field that takes an address, a
+setup code or a scanned code; the app finds out whether it is Hermes or OpenClaw and asks only
+what is missing. Machines that announce themselves in the network (OpenClaw, and this app on
+another phone) are listed.
+
+Whoever closed the app in the middle goes on at the same step. Who looked around first is offered
+notifications when the first answer takes longer than twenty seconds.
 
 ## Lending the phone
 

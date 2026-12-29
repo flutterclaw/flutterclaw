@@ -1,5 +1,6 @@
 package ai.flutterclaw.fc_native.background
 
+import ai.flutterclaw.fc_native.NativeServiceStartReason
 import ai.flutterclaw.fc_native.NativeServiceTriggers
 import ai.flutterclaw.fc_native.PhoneTest
 import ai.flutterclaw.fc_native.service.FcService
@@ -49,12 +50,32 @@ class TriggersTest : PhoneTest() {
     @Test
     fun `a service that ran before goes on, and the next charger is noticed too`() {
         native.triggers.current = whileCharging
-        assertTrue(native.service.startFromBackground())
+        assertTrue(native.service.startFromBackground(NativeServiceStartReason.BOOT))
         buildService(FcService::class.java, shadow.nextStartedService).create().startCommand(0, 1)
         plugIn()
         unplug()
         assertTrue(native.service.isRunning)
         assertEquals(1, waiting)
+    }
+
+    @Test
+    fun `a stop lasts until the app is opened, and not until the next charger`() {
+        native.triggers.current = whileCharging
+        plugIn()
+        buildService(FcService::class.java).create().get().onStartCommand(Intent(FcService.ACTION_STOP), 0, 2)
+        // A routine wakes the app while the phone still charges, and later the charger comes again.
+        newProcess()
+        native.triggers.current = whileCharging
+        plugIn()
+        assertFalse(native.service.isRunning)
+        assertEquals(0, waiting, "it would come again at once")
+        unplug()
+        plugIn()
+        assertFalse(native.service.isRunning)
+        unplug()
+        open().pause().stop()
+        plugIn()
+        assertTrue(native.service.isRunning)
     }
 
     @Test
@@ -68,6 +89,20 @@ class TriggersTest : PhoneTest() {
         assertEquals(1, waiting)
         native.triggers.current = whileCharging
         assertEquals(1, waiting)
+    }
+
+    @Test
+    fun `the pulse brings back what ended while the phone charges`() {
+        native.triggers.current = whileCharging
+        native.pulse.minutes = 10
+        plugIn()
+        newProcess()
+        assertEquals(0, waiting)
+        // It was set while the service ran.
+        native.pulsed(null)
+        assertEquals(1, waiting)
+        plugIn()
+        assertTrue(native.service.isRunning)
     }
 
     @Test

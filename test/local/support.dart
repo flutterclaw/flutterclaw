@@ -67,6 +67,7 @@ final class TestPhone {
 
   final Directory root;
   LlmBackendFactory? llm;
+  WhatsAppFactory? whatsApp = linkedWhatsApp;
 
   /// Another phone than a computer without a battery.
   HostServices? host;
@@ -119,6 +120,7 @@ final class TestPhone {
       host: host ?? computer,
       replacing: replacing,
       llm: llm,
+      whatsApp: whatsApp,
     );
     return app = NodePhone(
       start:

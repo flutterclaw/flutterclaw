@@ -361,6 +361,23 @@ void main() {
       expect(hourly['schedule'], containsPair('kind', 'every'));
     });
 
+    test('one that waits for something says so', () {
+      final routine = routineOf(
+        CronJob.fromJson({
+          ...job,
+          'enabled': true,
+          'description': 'When the phone starts to charge',
+          'schedule': {'kind': 'cron', 'expr': byHandExpression},
+        }),
+        'm1',
+        'main',
+      );
+      expect(
+        (routine.timing as RunOtherwise).text,
+        'When the phone starts to charge',
+      );
+    });
+
     test('editing sends only what was changed', () async {
       await rig.until(() => rig.machine.routines != null, 'abilities');
       final routines = rig.machine.routines!;

@@ -35,10 +35,12 @@ void main() {
                 lock: phone.lock,
                 device: phone.device,
                 posted: phone.posted,
+                places: phone.places,
                 papers: phone.papers,
                 hearing: phone.hearing,
                 voice: phone.voice,
                 line: phone.line,
+                speechFile: phone.speechFile,
                 sandbox: phone.sandbox,
                 screen: phone.screen,
               ),
@@ -157,6 +159,46 @@ void main() {
       expect(proxy.status.isMetered, isTrue);
     });
 
+    test('a place that is reached arrives once it is stored', () async {
+      const home = WatchedPlace(
+        id: 'job',
+        latitude: 52.5,
+        longitude: 13.4,
+        radius: 200,
+      );
+      await proxy.places.watch([home]);
+      expect(phone.places.watched.single.id, 'job');
+      expect(proxy.status.placeAccess, PlaceAccess.granted);
+
+      final heard = <PlaceCrossing>[];
+      proxy.places.crossings.listen(heard.add);
+      await settle();
+      phone.places.cross('job', isInside: true, at: DateTime.utc(2026, 5));
+      await settle();
+      expect(heard.single.placeId, 'job');
+      expect(heard.single.isInside, isTrue);
+      expect(heard.single.at, DateTime.utc(2026, 5));
+      // The phone stays awake until it is on disk.
+      expect(phone.system.leases, hasLength(1));
+      expect(phone.places.confirmed, isEmpty);
+      await proxy.places.confirm(heard.single.id);
+      expect(phone.places.confirmed, [heard.single.id]);
+    });
+
+    test('the user can take the access to places back', () async {
+      become(isForeground: false);
+      phone.places.allowed = NativePlaceAccess.denied;
+      become();
+      await pumpEventQueue();
+      await settle();
+      expect(proxy.status.placeAccess, PlaceAccess.denied);
+      phone.places.allowed = NativePlaceAccess.notDetermined;
+      expect(await host.places.ask(), PlaceAccess.granted);
+      expect(phone.places.questions, 1);
+      await settle();
+      expect(proxy.status.placeAccess, PlaceAccess.granted);
+    });
+
     test('secrets are kept', () async {
       await proxy.secrets.write('a', 'b');
       expect(await host.secrets.read('a'), 'b');
@@ -215,15 +257,18 @@ void main() {
       expect(phone.system.leases, isEmpty);
     });
 
-    test('a wake-up is set and rings', () async {
-      final at = DateTime.utc(2030);
-      await proxy.wakes.schedule(at);
-      expect(phone.system.wake, at);
-      final rung = proxy.wakes.wakes.first;
-      await settle();
-      phone.system.emit(Woken(reason: NativeWakeReason.alarm));
-      await rung;
-    });
+    for (final reason in [NativeWakeReason.alarm, NativeWakeReason.pulse]) {
+      // The agents look at their routines and at their connections.
+      test('a wake-up by ${reason.name} rings', () async {
+        final at = DateTime.utc(2030);
+        await proxy.wakes.schedule(at);
+        expect(phone.system.wake, at);
+        final rung = proxy.wakes.wakes.first;
+        await settle();
+        phone.system.emit(Woken(reason: reason));
+        await rung;
+      });
+    }
 
     test('a notice is shown and taken back', () async {
       become(isForeground: false);
@@ -259,6 +304,43 @@ void main() {
     expect(phone.system.leases, isEmpty);
     await host.close();
   });
+
+  test(
+    'that nobody is reached is told once, in however many processes',
+    () async {
+      phone.system.isServiceRefused = true;
+      become(isForeground: false);
+      var host = await start();
+      host.availability = Availability.always;
+      await pumpEventQueue();
+      expect(phone.notices.shown.keys, ['app:unreachable']);
+      // The user swipes it away. A routine then starts the app again and again.
+      phone.notices.shown.clear();
+      await host.close();
+      host = await start();
+      host.availability = Availability.always;
+      await pumpEventQueue();
+      expect(phone.notices.shown, isEmpty);
+
+      // It works again, and the next time is news.
+      phone.system.isServiceRefused = false;
+      phone.system.emit(Woken(reason: NativeWakeReason.alarm));
+      await pumpEventQueue();
+      expect(phone.system.service, isNotNull);
+      phone.system.isServiceRefused = true;
+      phone.system.stopServiceAs(NativeServiceStop.system);
+      phone.system.emit(Woken(reason: NativeWakeReason.alarm));
+      await pumpEventQueue();
+      expect(phone.notices.shown.keys, ['app:unreachable']);
+
+      // It is not true any more as soon as the service runs.
+      phone.system.isServiceRefused = false;
+      phone.system.emit(Woken(reason: NativeWakeReason.alarm));
+      await pumpEventQueue();
+      expect(phone.notices.shown, isEmpty);
+      await host.close();
+    },
+  );
 
   test('iOS has no Linux and no service', () async {
     phone.system.phone = phone.system.phone..hasSandbox = false;
@@ -379,6 +461,10 @@ final class LateSystem implements NativeSystem {
   @override
   Future<bool> isServiceRunning() =>
       answer.future.then((_) => _system.isServiceRunning());
+
+  @override
+  Future<bool> wasServiceStoppedByUser() =>
+      answer.future.then((_) => _system.wasServiceStoppedByUser());
 
   @override
   Future<void> setServiceTriggers(NativeServiceTriggers triggers) =>

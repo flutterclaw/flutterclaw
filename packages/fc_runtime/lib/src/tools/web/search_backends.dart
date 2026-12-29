@@ -5,7 +5,11 @@ import 'package:html/parser.dart' as html;
 
 import '../net/safe_http.dart';
 import '../tool_failure.dart';
+import 'image_search.dart';
+import 'search_answers.dart';
 import 'search_problem.dart';
+
+export 'image_search.dart' show ImageHit;
 
 final class WebHit {
   const WebHit({required this.title, required this.url, required this.snippet});
@@ -26,54 +30,15 @@ abstract interface class SearchBackend {
     required SafeHttp http,
     required CancelToken cancel,
   });
+
+  /// The same for pictures.
+  Future<List<ImageHit>> images(
+    String query, {
+    required int limit,
+    required SafeHttp http,
+    required CancelToken cancel,
+  });
 }
-
-const int _maxBytes = 2 * 1024 * 1024;
-
-Future<String> _read(SafeHttpResponse response) async {
-  final (:bytes, wasCut: _) = await response.read(maxBytes: _maxBytes);
-  return decodeText(bytes, response.charset);
-}
-
-/// Reads a JSON answer. [service] is named when the key is refused.
-Future<JsonMap> _readJson(SafeHttpResponse response, String service) async {
-  final text = await _read(response);
-  switch (response.status) {
-    case 401 || 403:
-      throw ToolFailure(
-        '$service refused the key. The user can enter a new one in the web '
-        'search settings.',
-        wasExecuted: true,
-        problem: SearchProblem.keyRefused.name,
-      );
-    case 429 || 432 || 433:
-      throw ToolFailure(
-        'The limit of the $service account is reached. Try again later or ask '
-        'the user to choose another search service.',
-        wasExecuted: true,
-        problem: SearchProblem.limitReached.name,
-      );
-    case >= 400:
-      throw ToolFailure(
-        '$service answered with an error (${response.status}).',
-        wasExecuted: true,
-        problem: SearchProblem.badAnswer.name,
-      );
-  }
-  return tryDecodeJsonObject(text) ??
-      (throw ToolFailure(
-        '$service sent an answer that is not JSON.',
-        wasExecuted: true,
-        problem: SearchProblem.badAnswer.name,
-      ));
-}
-
-/// Snippets come with markup for the matching words.
-String _plain(String? text) => text == null || text.isEmpty
-    ? ''
-    : (html.parseFragment(text).text ?? '')
-          .replaceAll(RegExp(r'\s+'), ' ')
-          .trim();
 
 final class BraveSearch implements SearchBackend {
   BraveSearch(this._key, {Uri? endpoint})
@@ -86,6 +51,21 @@ final class BraveSearch implements SearchBackend {
 
   @override
   String get name => 'Brave Search';
+
+  @override
+  Future<List<ImageHit>> images(
+    String query, {
+    required int limit,
+    required SafeHttp http,
+    required CancelToken cancel,
+  }) => braveImages(
+    _endpoint,
+    _key,
+    query,
+    limit: limit,
+    http: http,
+    cancel: cancel,
+  );
 
   @override
   Future<List<WebHit>> search(
@@ -103,13 +83,13 @@ final class BraveSearch implements SearchBackend {
       headers: const {'Accept': 'application/json'},
       credentials: {'X-Subscription-Token': _key},
     );
-    final json = await _readJson(response, name);
+    final json = await readSearchJson(response, name);
     return [
       for (final item in json.object('web')?.objects('results') ?? <JsonMap>[])
         WebHit(
-          title: _plain(item.str('title')),
+          title: plainSnippet(item.str('title')),
           url: item.str('url') ?? '',
-          snippet: _plain(item.str('description')),
+          snippet: plainSnippet(item.str('description')),
         ),
     ];
   }
@@ -124,6 +104,14 @@ final class TavilySearch implements SearchBackend {
 
   @override
   String get name => 'Tavily';
+
+  @override
+  Future<List<ImageHit>> images(
+    String query, {
+    required int limit,
+    required SafeHttp http,
+    required CancelToken cancel,
+  }) => tavilyImages(_endpoint, _key, query, http: http, cancel: cancel);
 
   @override
   Future<List<WebHit>> search(
@@ -142,13 +130,13 @@ final class TavilySearch implements SearchBackend {
         jsonEncode({'query': query, 'max_results': limit.clamp(1, 20)}),
       ),
     );
-    final json = await _readJson(response, name);
+    final json = await readSearchJson(response, name);
     return [
       for (final item in json.objects('results'))
         WebHit(
-          title: _plain(item.str('title')),
+          title: plainSnippet(item.str('title')),
           url: item.str('url') ?? '',
-          snippet: _plain(item.str('content')),
+          snippet: plainSnippet(item.str('content')),
         ),
     ];
   }
@@ -164,9 +152,22 @@ final class SearxngSearch implements SearchBackend {
   String get name => 'SearXNG';
 
   @override
-  Future<List<WebHit>> search(
+  Future<List<ImageHit>> images(
     String query, {
     required int limit,
+    required SafeHttp http,
+    required CancelToken cancel,
+  }) async => searxngImages(
+    await _ask(
+      {'q': query, 'categories': 'images'},
+      http: http,
+      cancel: cancel,
+    ),
+    limit: limit,
+  );
+
+  Future<SafeHttpResponse> _ask(
+    Map<String, String> query, {
     required SafeHttp http,
     required CancelToken cancel,
   }) async {
@@ -176,7 +177,7 @@ final class SearxngSearch implements SearchBackend {
       'GET',
       _server.replace(
         path: path,
-        queryParameters: {'q': query, 'format': 'json'},
+        queryParameters: {...query, 'format': 'json'},
       ),
       cancel: cancel,
       headers: const {'Accept': 'application/json'},
@@ -191,13 +192,24 @@ final class SearxngSearch implements SearchBackend {
         problem: SearchProblem.formatOff.name,
       );
     }
-    final json = await _readJson(response, name);
+    return response;
+  }
+
+  @override
+  Future<List<WebHit>> search(
+    String query, {
+    required int limit,
+    required SafeHttp http,
+    required CancelToken cancel,
+  }) async {
+    final response = await _ask({'q': query}, http: http, cancel: cancel);
+    final json = await readSearchJson(response, name);
     return [
       for (final item in json.objects('results').take(limit))
         WebHit(
-          title: _plain(item.str('title')),
+          title: plainSnippet(item.str('title')),
           url: item.str('url') ?? '',
-          snippet: _plain(item.str('content')),
+          snippet: plainSnippet(item.str('content')),
         ),
     ];
   }
@@ -206,13 +218,23 @@ final class SearxngSearch implements SearchBackend {
 /// The page of DuckDuckGo for browsers without scripts. Needs no account, but
 /// blocks addresses that ask too often.
 final class DuckDuckGoSearch implements SearchBackend {
-  DuckDuckGoSearch({Uri? endpoint})
-    : _endpoint = endpoint ?? Uri.parse('https://html.duckduckgo.com/html/');
+  DuckDuckGoSearch({Uri? endpoint, Uri? pictures})
+    : _endpoint = endpoint ?? Uri.parse('https://html.duckduckgo.com/html/'),
+      _pictures = pictures ?? Uri.parse('https://duckduckgo.com/');
 
   final Uri _endpoint;
+  final Uri _pictures;
 
   @override
   String get name => 'DuckDuckGo';
+
+  @override
+  Future<List<ImageHit>> images(
+    String query, {
+    required int limit,
+    required SafeHttp http,
+    required CancelToken cancel,
+  }) => duckDuckGoImages(_pictures, query, http: http, cancel: cancel);
 
   @override
   Future<List<WebHit>> search(
@@ -232,7 +254,7 @@ final class DuckDuckGoSearch implements SearchBackend {
       },
       body: utf8.encode('q=${Uri.encodeQueryComponent(query)}'),
     );
-    final text = await _read(response);
+    final text = await readSearchAnswer(response);
     final document = html.parse(text);
     final hits = <WebHit>[];
     for (final result in document.querySelectorAll('.result')) {
@@ -242,9 +264,9 @@ final class DuckDuckGoSearch implements SearchBackend {
       if (link == null || url == null) continue;
       hits.add(
         WebHit(
-          title: _plain(link.text),
+          title: plainSnippet(link.text),
           url: url,
-          snippet: _plain(result.querySelector('.result__snippet')?.text),
+          snippet: plainSnippet(result.querySelector('.result__snippet')?.text),
         ),
       );
       if (hits.length >= limit) break;

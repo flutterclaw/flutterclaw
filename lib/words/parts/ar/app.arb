@@ -14,7 +14,6 @@
   "appListLast": "{first} و{last}",
   "appWorking": "يعمل {agent}",
   "appNothingOpenChats": "اختر محادثة أو ابدأ محادثة جديدة.",
-  "appNothingOpenInbox": "اختر عنصرًا لعرض المحادثة التي ينتمي إليها.",
   "appNothingOpenRoutines": "اختر روتينًا.",
   "appNothingOpenAgents": "اختر وكيلًا.",
   "appNothingOpenSearch": "اختر نتيجة.",

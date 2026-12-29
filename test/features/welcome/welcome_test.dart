@@ -5,11 +5,19 @@ import 'package:fc_design/testing.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart'
-    show EditableText, Locale, Navigator, Scrollable, Size, SizedBox, ValueKey;
+    show
+        AppLifecycleState,
+        EditableText,
+        Locale,
+        Navigator,
+        Scrollable,
+        Size,
+        SizedBox,
+        ValueKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/parts/winged_orb.dart';
+import 'package:flutterclaw/app/services/notices.dart' show NoticePermission;
 import 'package:flutterclaw/local/this_phone.dart';
-import 'package:material_ui/material_ui.dart' show Material;
 
 import '../../support/app_harness.dart';
 
@@ -22,7 +30,9 @@ TestApp _newApp({
   List<AgentProfile>? agents,
   bool isWelcomed = false,
   List<FakeMachine>? others,
+  bool isAndroid = true,
 }) => TestApp(
+  isAndroid: isAndroid,
   preferences: {'welcomed': isWelcomed},
   others: others,
   thisPhone: FakeThisPhone(
@@ -52,6 +62,20 @@ ChatRef? _openChat(TestApp app) {
   };
 }
 
+/// From the page of the agent to the first chat.
+Future<void> _toChat(WidgetTester tester, {bool isNamed = false}) async {
+  if (!isNamed) {
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+  }
+  expect(find.text('Your phone is now a server'), findsOneWidget);
+  await tester.tap(find.text('Continue'));
+  await tester.pumpAndSettle();
+  expect(find.text('Where do you want to write to it?'), findsOneWidget);
+  await tester.tap(find.text('Write in the app'));
+  await tester.pumpAndSettle();
+}
+
 final _report = MigrationReport(
   finishedAt: DateTime(2026, 3, 18),
   counts: const MigrationCounts(agents: 2, chats: 1),
@@ -68,7 +92,7 @@ void main() {
     testWidgets('account, agent, first chat', (tester) async {
       final app = _newApp();
       await app.pump(tester, at: _welcome);
-      await tester.tap(find.text('On this phone'));
+      await tester.tap(find.text('Set up this phone'));
       await tester.pumpAndSettle();
       expect(app.navigator.place.covers.last, const AddAccountCover());
 
@@ -78,8 +102,7 @@ void main() {
       expect(find.textContaining('I’m Molty'), findsOneWidget);
       expect(app.preferences.isWelcomed.value, isFalse);
 
-      await tester.tap(find.text('Start chatting'));
-      await tester.pumpAndSettle();
+      await _toChat(tester);
       final agent = app.thisPhone.agents.all.value.single;
       expect(agent.name, 'Molty');
       expect(agent.emoji, '🦞');
@@ -95,12 +118,12 @@ void main() {
     testWidgets('who closes the account page is asked again', (tester) async {
       final app = _newApp();
       await app.pump(tester, at: _welcome);
-      await tester.tap(find.text('On this phone'));
+      await tester.tap(find.text('Set up this phone'));
       await tester.pumpAndSettle();
       app.navigator.uncover();
       await tester.pumpAndSettle();
-      expect(find.text('On my computer or server'), findsOneWidget);
-      await tester.tap(find.text('On this phone'));
+      expect(find.text('I have a Hermes or OpenClaw server'), findsOneWidget);
+      await tester.tap(find.text('Set up this phone'));
       await tester.pumpAndSettle();
       expect(app.navigator.place.covers.last, const AddAccountCover());
     });
@@ -127,7 +150,7 @@ void main() {
         AgentHue.lagoon,
       );
 
-      await tester.tap(find.text('Start chatting'));
+      await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
       final agent = app.thisPhone.agents.all.value.single;
       expect(agent.name, 'Ada');
@@ -143,7 +166,7 @@ void main() {
       await app.pump(tester, at: _welcome);
       await tester.enterText(find.byType(FcFieldRow), '  ');
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Start chatting'));
+      await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
       expect(app.thisPhone.agents.all.value.single.name, 'Molty');
     });
@@ -155,13 +178,12 @@ void main() {
       await app.pump(tester, at: _welcome);
       await tester.enterText(find.byType(FcFieldRow), 'Ada');
       app.thisPhone.nextTrouble = const Trouble(TroubleKind.broken);
-      await tester.tap(find.text('Start chatting'));
+      await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
       expect(app.preferences.isWelcomed.value, isFalse);
       expect(find.text('Ada'), findsOneWidget);
 
-      await tester.tap(find.text('Start chatting'));
-      await tester.pumpAndSettle();
+      await _toChat(tester);
       expect(app.thisPhone.agents.all.value.single.name, 'Ada');
       expect(_openChat(app), isNotNull);
     });
@@ -171,7 +193,7 @@ void main() {
       await app.pump(tester, at: _welcome);
       // The page takes no finger any more as soon as the agent is there.
       final button = find.ancestor(
-        of: find.text('Start chatting'),
+        of: find.text('Continue'),
         matching: find.byType(FcButton),
       );
       final tap = tester.widget<FcButton>(button).onPressed!;
@@ -259,7 +281,7 @@ void main() {
       await app.pump(tester, at: _welcome);
       final saving = Completer<void>();
       app.thisPhone.delay = saving.future;
-      await tester.tap(find.text('Start chatting'));
+      await tester.tap(find.text('Continue'));
       await tester.binding.handlePopRoute();
       await tester.pump();
       saving.complete();
@@ -267,8 +289,9 @@ void main() {
       expect(_openChat(app), isNull);
       expect(find.text('Look around first'), findsOneWidget);
       // It has its name now, so there is nothing left to ask.
-      await tester.tap(find.text('On this phone'));
+      await tester.tap(find.text('Set up this phone'));
       await tester.pumpAndSettle();
+      await _toChat(tester, isNamed: true);
       expect(_openChat(app)?.machineId, 'phone');
     });
 
@@ -279,7 +302,7 @@ void main() {
       final documents = app.thisPhone.agents.documents;
       documents[('default', AgentDocument.soul)] = 'Written by the user';
       await app.pump(tester, at: _welcome);
-      await tester.tap(find.text('Start chatting'));
+      await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
       expect(app.thisPhone.agents.all.value.single.name, 'Molty');
       expect(documents[('default', AgentDocument.soul)], 'Written by the user');
@@ -293,7 +316,7 @@ void main() {
       final documents = app.thisPhone.agents.documents;
       await tester.tap(find.text('Witty'));
       await tester.enterText(find.byType(FcFieldRow), 'Ada');
-      await tester.tap(find.text('Start chatting'));
+      await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
       final before = documents[('default', AgentDocument.soul)]!;
 
@@ -302,7 +325,7 @@ void main() {
       again.thisPhone.agents.documents[('default', AgentDocument.soul)] =
           before;
       await again.pump(tester, at: _welcome);
-      await tester.tap(find.text('Start chatting'));
+      await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
       expect(
         again.thisPhone.agents.documents[('default', AgentDocument.soul)],
@@ -320,7 +343,7 @@ void main() {
         isWelcomed: true,
       );
       await app.pump(tester, at: _welcome);
-      await tester.tap(find.text('On this phone'));
+      await tester.tap(find.text('Set up this phone'));
       await tester.pumpAndSettle();
       expect(_openChat(app)?.agentId, 'default');
       expect(app.thisPhone.calls, isEmpty);
@@ -345,7 +368,7 @@ void main() {
       final app = _newApp(accounts: ['anthropic']);
       await app.pump(tester, at: _welcome);
       await tester.enterText(find.byType(FcFieldRow), 'A' * 200);
-      await tester.tap(find.text('Start chatting'));
+      await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
       expect(app.thisPhone.agents.all.value.single.name, 'A' * 40);
     });
@@ -358,12 +381,12 @@ void main() {
       expect(find.text('Look around first'), findsOneWidget);
       expect(app.navigator.place.covers, [const WelcomeCover()]);
       // The account is still there, so nothing has to be entered again.
-      await tester.tap(find.text('On this phone'));
+      await tester.tap(find.text('Set up this phone'));
       await tester.pumpAndSettle();
-      expect(find.text('Start chatting'), findsOneWidget);
+      expect(find.text('Continue'), findsOneWidget);
     });
 
-    testWidgets('closed after the agent got its name: straight to the chat', (
+    testWidgets('closed after the agent got its name: goes on from there', (
       tester,
     ) async {
       final app = _newApp(
@@ -371,8 +394,100 @@ void main() {
         agents: [agentNamed('Molty').copyWith(revision: 2)],
       );
       await app.pump(tester, at: _welcome);
+      expect(app.thisPhone.calls, isEmpty);
+      await _toChat(tester, isNamed: true);
       expect(_openChat(app)?.machineId, 'phone');
       expect(app.preferences.isWelcomed.value, isTrue);
+    });
+  });
+
+  group('as a server', () {
+    final allowed = find.byWidgetPredicate(
+      (widget) => widget is FcRow && widget.subtitle == 'Allowed',
+    );
+    testWidgets('asks for what it needs, and only once', (tester) async {
+      final app = _newApp(accounts: ['anthropic']);
+      app.notices.permission.value = NoticePermission.notAsked;
+      app.outside.isFree = false;
+      await app.pump(tester, at: _welcome, look: AppLooks.material);
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      expect(allowed, findsNothing);
+
+      await tester.tap(find.text('Notifications'));
+      await tester.pumpAndSettle();
+      expect(app.notices.calls, ['ask']);
+      expect(allowed, findsOneWidget);
+
+      await tester.tap(find.text('Run in the background'));
+      expect(app.outside.calls, contains('background'));
+      // The user comes back from the question of Android.
+      app.outside.isFree = true;
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(allowed, findsNWidgets(2));
+
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      expect(app.preferences.askedToStayOn.value, isNotNull);
+    });
+
+    testWidgets('whoever said no finds the settings of the phone', (
+      tester,
+    ) async {
+      final app = _newApp(accounts: ['anthropic']);
+      app.notices.permission.value = NoticePermission.denied;
+      await app.pump(tester, at: _welcome);
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Notifications'));
+      expect(app.notices.calls, ['system settings']);
+    });
+
+    testWidgets('an iPhone says when it answers', (tester) async {
+      final app = _newApp(accounts: ['anthropic'], isAndroid: false);
+      app.outside.isFree = null;
+      await app.pump(tester, at: _welcome, look: AppLooks.glass);
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('while the app is open'), findsOneWidget);
+      expect(find.text('Run in the background'), findsNothing);
+      expect(find.text('Server mode'), findsOneWidget);
+    });
+
+    testWidgets('a messenger opens its page, below the server', (tester) async {
+      final app = _newApp(accounts: ['anthropic']);
+      await app.pump(tester, at: _welcome);
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Telegram'));
+      await tester.pumpAndSettle();
+      expect(app.navigator.place.covers, isEmpty);
+      expect(app.navigator.place.destination, Destination.server);
+      expect(app.navigator.place.trailOf(Destination.server), const [
+        ChannelsSpot(),
+        ChannelSpot('telegram'),
+      ]);
+      expect(app.preferences.isWelcomed.value, isTrue);
+    });
+
+    testWidgets('Back leads from the messengers to it, and not to the agent', (
+      tester,
+    ) async {
+      final app = _newApp(accounts: ['anthropic']);
+      await app.pump(tester, at: _welcome);
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Back'), findsNothing);
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Your phone is now a server'), findsOneWidget);
     });
   });
 
@@ -382,7 +497,7 @@ void main() {
     ) async {
       final app = _newApp();
       await app.pump(tester, at: _welcome);
-      await tester.tap(find.text('On my computer or server'));
+      await tester.tap(find.text('I have a Hermes or OpenClaw server'));
       await tester.pumpAndSettle();
       expect(app.navigator.place.covers.last, const AddMachineCover());
 
@@ -402,7 +517,7 @@ void main() {
     ) async {
       final app = _newApp();
       await app.pump(tester, at: _welcome);
-      await tester.tap(find.text('On my computer or server'));
+      await tester.tap(find.text('I have a Hermes or OpenClaw server'));
       await tester.pumpAndSettle();
       app.fleet.add(
         _studio(
@@ -445,7 +560,7 @@ void main() {
     testWidgets('waits for the agents', (tester) async {
       final app = _newApp();
       await app.pump(tester, at: _welcome);
-      await tester.tap(find.text('On my computer or server'));
+      await tester.tap(find.text('I have a Hermes or OpenClaw server'));
       await tester.pumpAndSettle();
       final studio = _studio(agents: const []);
       app.fleet.add(studio);
@@ -462,7 +577,7 @@ void main() {
     testWidgets('but not for ever', (tester) async {
       final app = _newApp();
       await app.pump(tester, at: _welcome);
-      await tester.tap(find.text('On my computer or server'));
+      await tester.tap(find.text('I have a Hermes or OpenClaw server'));
       await tester.pumpAndSettle();
       app.fleet.add(_studio(agents: const []));
       app.navigator.uncover();
@@ -556,11 +671,18 @@ void main() {
       expect(find.text('2 agents'), findsOneWidget);
       expect(find.text('1 chat'), findsOneWidget);
 
-      await tester.tap(find.text('Go to your chats'));
+      await tester.tap(find.text('Continue'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Your phone is now a server'), findsOneWidget);
+      await tester.tap(find.text('Continue'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(find.text('Write in the app'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       // The page keeps what it says until it is gone.
-      expect(find.text('2 agents'), findsOneWidget);
+      expect(find.text('Write in the app'), findsOneWidget);
       expect(find.bySemanticsLabel('Close'), findsNothing);
       await tester.pumpAndSettle();
       expect(app.navigator.place, const Place());
@@ -593,6 +715,20 @@ void main() {
         );
         expect(tester.findObstacles(target: 0), isEmpty, reason: language);
       }
+    });
+
+    testWidgets('on an iPhone it says that Linux is gone', (tester) async {
+      final report = MigrationReport(
+        finishedAt: DateTime(2026, 3, 18),
+        counts: const MigrationCounts(agents: 1, chats: 3),
+        notices: [MigrationNotice(MigrationNoticeKind.pluginsLeftOut)],
+      );
+      final app = _newApp(state: PhoneReady(movedIn: report), isAndroid: false);
+      await app.pump(tester, at: _welcome, look: AppLooks.glass, picture: true);
+      expect(find.text('Linux is not in this version'), findsOneWidget);
+      expect(find.text('Plugins don’t run any more'), findsOneWidget);
+      expect(find.text('Everything has arrived'), findsNothing);
+      await tester.shoot('welcome/moved in on an iPhone');
     });
 
     testWidgets('a missing key can be entered there', (tester) async {
@@ -881,17 +1017,6 @@ void main() {
       // The English detail has nothing to add.
       expect(find.textContaining('331 MB'), findsOneWidget);
     });
-
-    testWidgets('another machine works all the same', (tester) async {
-      final app = _newApp(state: const PhoneBroken('x'));
-      await app.pump(tester, at: _welcome);
-      await tester.tap(find.text('Use an agent on another machine'));
-      await tester.pumpAndSettle();
-      app.fleet.add(_studio());
-      app.navigator.uncover();
-      await tester.pumpAndSettle();
-      expect(_openChat(app)?.machineId, 'studio');
-    });
   });
 
   for (final look in [AppLooks.glass, AppLooks.material]) {
@@ -970,28 +1095,12 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     tester.view.physicalSize = const Size(393, 852) * 2;
     await tester.pump();
-    final title = find.text(shownWords.welcomeOnPhone);
+    final title = find.text(shownWords.welcomeSetUp);
     final first = tester.getTopLeft(title);
     // The orb breathes, and never settles.
     await tester.pump(const Duration(seconds: 2));
     expect(tester.getTopLeft(title), first);
   });
-
-  for (final look in [AppLooks.material, AppLooks.materialDark]) {
-    testWidgets('the two homes stand out, ${look.name}', (tester) async {
-      await _newApp().pump(tester, at: _welcome, look: look);
-      final home = find.ancestor(
-        of: find.text(shownWords.welcomeOnPhone),
-        matching: find.byType(FcCard),
-      );
-      final surface = tester.widget<Material>(
-        find.descendant(of: home, matching: find.byType(Material)).first,
-      );
-      final colors = tester.element(home).colors;
-      expect(surface.color, isNot(colors.groupedPage));
-      expect(surface.color, colors.card);
-    });
-  }
 
   testWidgets('with reduced motion everything is there at once', (
     tester,

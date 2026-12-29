@@ -14,12 +14,22 @@ import '../../foundation/whole_words.dart';
 import '../../material/soft_size.dart';
 import '../quiet.dart';
 import '../work/foldable.dart';
+import 'audience_line.dart';
 
 /// The place of the composer in a page, with the lines [above] it.
 class ComposerFrame extends StatelessWidget {
-  const ComposerFrame({required this.above, required this.builder, super.key});
+  const ComposerFrame({
+    required this.above,
+    required this.builder,
+    this.audience,
+    super.key,
+  });
 
   final List<Widget> above;
+
+  /// The last of the lines. Always there: without it something could be said to
+  /// somebody by accident.
+  final FcAudience? audience;
 
   /// Builds the capsule. It should not be higher than [room]. With [isLow] there is
   /// none for buttons below the text, as on a phone that lies on its side while the
@@ -38,7 +48,10 @@ class ComposerFrame extends StatelessWidget {
     final sides = MediaQuery.paddingOf(context);
     final room = math.max(0.0, BottomRoom.of(context) - 2 * _gap);
     final isLow = room < 100 + MediaQuery.textScalerOf(context).scale(44);
-    final lines = isLow ? const <Widget>[] : above;
+    final lines = [
+      if (!isLow) ...above,
+      if (audience case final audience?) AudienceLine(audience, isLow: isLow),
+    ];
     // Many large lines would push the capsule below the keyboard.
     const share = 0.4;
     return Center(
@@ -154,6 +167,7 @@ class DockLine extends StatelessWidget {
     this.tone,
     this.trailing,
     this.hasButton = false,
+    this.isLow = false,
     super.key,
   });
 
@@ -167,6 +181,9 @@ class DockLine extends StatelessWidget {
   /// stands next to the first line then.
   final bool hasButton;
   final FcTone? tone;
+
+  /// Only as high as its words, where nearly nothing is left beside the keyboard.
+  final bool isLow;
   final Widget child;
   final Widget? trailing;
 
@@ -175,7 +192,7 @@ class DockLine extends StatelessWidget {
     final colors = context.colors;
     final size = symbolSize(context, 20);
     return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: context.fc.target),
+      constraints: BoxConstraints(minHeight: isLow ? 0 : context.fc.target),
       child: Padding(
         padding: const EdgeInsetsDirectional.only(start: FcSpace.x4),
         child: Row(
@@ -203,7 +220,14 @@ class DockLine extends StatelessWidget {
             const SizedBox(width: FcSpace.x3),
             Expanded(
               child: Padding(
-                padding: EdgeInsets.only(top: 10, bottom: hasButton ? 0 : 10),
+                padding: EdgeInsets.only(
+                  top: isLow ? FcSpace.x1 : 10,
+                  bottom: hasButton
+                      ? 0
+                      : isLow
+                      ? FcSpace.x1
+                      : 10,
+                ),
                 child: child,
               ),
             ),

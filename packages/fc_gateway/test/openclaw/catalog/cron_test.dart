@@ -1,7 +1,17 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart' show LlmFailure;
 import 'package:fc_runtime/fc_runtime.dart'
-    show CronDraft, CronJobState, NewSession, Principal, RunByHand, RunEvery;
+    show
+        ChargerConnected,
+        CronDraft,
+        CronJobState,
+        CronTrigger,
+        FileChanged,
+        NewSession,
+        Principal,
+        RunByHand,
+        RunEvery,
+        RunWhen;
 import 'package:test/test.dart';
 
 import '../openclaw_lab.dart';
@@ -55,6 +65,50 @@ void main() {
     expect(gone['message'], startsWith('cron job not found: $id.'));
     // The Control UI closes the page of the job when it reads this.
     expect(gone['details'], {'code': 'CRON_JOB_NOT_FOUND', 'jobId': id});
+  });
+
+  test('a routine that waits for something is read, and stays one', () async {
+    for (final (CronTrigger trigger, schedule) in [
+      (
+        const FileChanged('list.txt', every: Duration(minutes: 30)),
+        containsPair('everyMs', 1800000),
+      ),
+      (const ChargerConnected(), {'kind': 'cron', 'expr': '59 23 29 2 *'}),
+    ]) {
+      final cron = lab.phone.runtime.cron;
+      final made = await cron.create(
+        CronDraft(
+          agentId: 'default',
+          prompt: 'Look',
+          schedule: RunWhen(trigger),
+        ),
+        by: Principal.owner,
+      );
+      final job = await wire.call('cron.get', {'id': made.id});
+      expect(job['schedule'], schedule);
+      expect(job['description'], startsWith('When '));
+      expect(job['enabled'], isTrue);
+      // The Control UI sends everything back.
+      await wire.call('cron.update', {
+        'id': made.id,
+        'patch': {
+          'name': 'Mine',
+          'enabled': false,
+          'schedule': job['schedule'],
+          'description': job['description'],
+        },
+      });
+      final kept = cron.find(made.id)!;
+      expect(kept.schedule.toJson(), RunWhen(trigger).toJson());
+      expect((kept.name, kept.state), ('Mine', CronJobState.paused));
+      await wire.call('cron.update', {
+        'id': made.id,
+        'patch': {
+          'schedule': {'kind': 'every', 'everyMs': 3600000},
+        },
+      });
+      expect(cron.find(made.id)!.schedule, isA<RunEvery>());
+    }
   });
 
   test('a routine without a name is called by what it does', () async {

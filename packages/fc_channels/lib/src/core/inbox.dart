@@ -122,6 +122,7 @@ final class Inbox {
         // The rest of a long text or of an album names nobody any more.
         if (_batcher.isContinuedBy(message)) return _collect(message);
         if (_isAnswer(message) && await _answer(message)) return;
+        _tellRoutines(message);
         _desk.overheard.add(message);
       case Access.run:
         _lastActivityAt = _clock.now();
@@ -175,8 +176,25 @@ final class Inbox {
             () => _questions.withdraw(event, channel: _channel),
           );
         }
+        _tellRoutines(event);
         await _collect(event);
     }
+  }
+
+  /// A routine may wait for [message]. It hears only of people who may write
+  /// here, and of nothing that was meant for the app, like a command.
+  void _tellRoutines(MessageReceived message) {
+    if (message.shownText.isEmpty) return;
+    _runtime.cron.triggers.messageCame(
+      ChatMessage(
+        channel: _channel,
+        chat: message.chat.id,
+        id: message.id,
+        text: message.shownText,
+        sender: message.sender.name ?? message.sender.id,
+        chatName: message.chat.title ?? '',
+      ),
+    );
   }
 
   AgentProfile? _agentFor(ChatRef chat, ChannelRules rules) =>

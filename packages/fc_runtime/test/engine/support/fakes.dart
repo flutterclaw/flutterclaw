@@ -237,7 +237,13 @@ final class TestHost implements HostServices {
   ShellExecutor? get shell => null;
 
   @override
+  SpeechSynthesis? get speechSynthesis => null;
+
+  @override
   WakeScheduler get wakes => _host.wakes;
+
+  @override
+  PlaceWatcher get places => _host.places;
 
   @override
   FakeNotifier get notifier => _host.notifier;

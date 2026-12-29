@@ -1,6 +1,8 @@
 import 'package:fc_channels/src/adapter/channel_adapter.dart';
 import 'package:fc_channels/src/signal/signal_channel.dart';
+import 'package:fc_channels/src/whatsapp/whatsapp_channel.dart';
 import 'package:fc_runtime/testing.dart';
+import 'package:fc_whatsapp/testing.dart';
 import 'package:test/test.dart';
 
 import 'discord/fake_discord.dart';
@@ -8,6 +10,7 @@ import 'discord/support.dart';
 import 'signal/fake_signal.dart';
 import 'slack/fake_slack.dart';
 import 'telegram/fake_telegram.dart' show FakeTelegram, adapterFor;
+import 'whatsapp/support.dart' as whatsapp;
 
 const _hour = Duration(hours: 1);
 
@@ -85,6 +88,24 @@ void main() {
     }
     expect(telegram.of('getUpdates'), hasLength(before + 72));
     expect(time.wakes, isEmpty);
+  });
+
+  test('WhatsApp: nothing but the pings of its connection', () async {
+    // The account is a fake, so what is counted here is what the adapter adds.
+    final client = FakeWhatsApp(account: FakeWhatsApp.sample);
+    final channel = WhatsAppChannel(() async => client);
+    await connect(
+      () =>
+          channel.open(whatsapp.setupOf({'mode': 'number'}, clock: time.clock)),
+    );
+    await time.run(() => client.receive('Hello', from: '34611111111'));
+    await time.elapse(const Duration(minutes: 5));
+    time.forget();
+
+    await time.elapse(_hour);
+    expect(time.wakes, isEmpty);
+    expect(time.running, isEmpty);
+    expect(client.connections, 1);
   });
 
   group('Signal', () {

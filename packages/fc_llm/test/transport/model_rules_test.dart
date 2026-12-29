@@ -54,6 +54,14 @@ void main() {
     expect(ClaudeModel.tryParse('gpt-6'), isNull);
   });
 
+  test('Claude is not asked for more variety than it takes', () {
+    final claude = ClaudeModel.tryParse('claude-haiku-4-5-20251001');
+    expect(claudeTemperature(1.6, claude), 1);
+    expect(claudeTemperature(0.2, claude), 0.2);
+    expect(claudeTemperature(1.6, null), 1.6);
+    expect(claudeTemperature(null, claude), isNull);
+  });
+
   test('models that think for long may be silent for longer', () {
     expect(silenceLimit('llama-4'), const Duration(minutes: 3));
     expect(silenceLimit('openai/gpt-6.2-sol'), const Duration(minutes: 10));

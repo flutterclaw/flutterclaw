@@ -9,6 +9,8 @@ String? routineFacts(Words words, When when, Routine routine, DateTime now) {
       ? words.routinesRunning
       : !routine.isEnabled || routine.isDone || routine.timing is RunByHand
       ? null
+      : routine.triggerNews?.problem != null
+      ? words.routinesNoticesNothing
       : _wait(words, routine, now) ??
             _rowTime(words, when, routine.nextRunAt, now);
   // That it worked is what one expects: only the rest is worth a word.

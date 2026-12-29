@@ -4,7 +4,7 @@ At the end, you know where your data is and what every setting does.
 
 ## Change a setting
 
-Most of what you want has a page of its own: **Models and accounts**, **This phone**, **Messengers**, **Services**,
+Most of what you want has a page of its own: **Server**, **Models and accounts**, **Messengers**, **Services**,
 the page of an agent. For the rest, open **Settings**, **Advanced**. What many people change stands on top there and is
 called what it does, such as **When agents can be reached**; the others have the names that Hermes uses. The search
 finds both by the names below. A Hermes or OpenClaw client that may **Change agents and settings** can change many of
@@ -54,7 +54,8 @@ An empty default means that nothing is set; the text says what applies then.
 
 **Advanced** shows the settings without a `<…>` in their name. The others belong to the pages of accounts,
 messengers and services, which do not offer all of them. With `energy.mode` on `auto`, an Android phone stays
-reachable once a messenger is connected or it is open to your network. `always` is for Android only.
+reachable once it has an agent and an account, a messenger, or is open to your network. `always` and
+`energy.reliability` are for Android only.
 
 <!-- settings:begin -->
 
@@ -97,6 +98,7 @@ reachable once a messenger is connected or it is open to your network. `always` 
 | `voice_call.voice` |  | Name of the voice, such as Kore. Without it, the AI provider chooses. |
 | `skills.hub_url` | `https://clawhub.ai` | Where skills are searched for and installed from. |
 | `cron.enabled` | `true` | When this is off no routine starts by itself. You can still start one by hand. |
+| `cron.event_runs_per_day` | `50` | How often one routine that waits for something to happen may run in 24 hours. What happens after that waits. 1 to 1000. |
 | `mcp_servers.<id>.url` |  | Where the server is, starting with https://. |
 | `mcp_servers.<id>.enabled` |  | On unless you turn it off, which keeps the settings and the token. |
 | `mcp_servers.<id>.agents` |  | Ids of agents. Without this setting all of them may use it, with an empty list none. |
@@ -109,7 +111,8 @@ reachable once a messenger is connected or it is open to your network. `always` 
 | `channels.<id>.groups.<chat id>.require_mention` |  | The agent answers only messages that mention it or reply to it. On unless you turn it off. |
 | `channels.<id>.groups.<chat id>.allow_from` |  | Ids of people in this group. Without this setting everybody in the group may write, with an empty list only you. |
 | `channels.<id>.groups.<chat id>.agent` |  | Id of the agent for this group. Without one, the agent of the messenger answers. |
-| `channels.<id>.show_progress` |  | Says in the chat what the agent is doing. On unless you turn it off. |
+| `channels.<id>.show_progress` |  | Shows in the chat what the agent writes while it works, keeps it there, and marks your message when the agent takes it on. On unless you turn it off. |
+| `channels.<id>.voice_replies` |  | Sends a voice message with the answer to a voice note, spoken by the voice of the phone. Off unless you turn it on. |
 | `gateway.enabled` | `true` | Lets Hermes and OpenClaw clients use this phone. |
 | `gateway.lan` | `false` | Lets devices in the same network connect, which have to sign in first. What they send and read is not encrypted there. |
 | `gateway.port` | `9120` | Where Hermes clients connect. 1024 to 65535. |
@@ -120,7 +123,8 @@ reachable once a messenger is connected or it is open to your network. `always` 
 | `gateway.peer_api_port` | `8642` | Programs made for Hermes try port 8642 by themselves. 1024 to 65535. |
 | `gateway.nodes.commands.allow` | empty | Names of OpenClaw such as camera.snap or screen.record. Agents can use them only if they are listed here. |
 | `gateway.nodes.commands.deny` | empty | Names of OpenClaw. They are refused on every device. |
-| `energy.mode` | `auto` | open: while the app is open. charging: also while the phone charges. always: all the time, on Android only. auto: always once a messenger or your network needs it, otherwise open. |
+| `energy.mode` | `auto` | open: while the app is open. charging: also while the phone charges. always: all the time, on Android only. auto: always once the phone has an agent and an account, otherwise open. |
+| `energy.reliability` | `auto` | While they can be reached all the time, on Android only. auto: the phone stays awake while it charges, and otherwise looks at its connections every few minutes. maximum: it always stays awake, which needs much more battery. saving: it never stays awake for this, and answers can be late. |
 
 <!-- settings:end -->
 

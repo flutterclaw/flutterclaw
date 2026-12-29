@@ -11,6 +11,9 @@ enum ChannelRemedy {
   /// Something in its form here has to be another.
   change,
 
+  /// This phone has to be linked once more.
+  link,
+
   /// Somebody else has to answer.
   chooseAgent,
 
@@ -29,6 +32,9 @@ ChannelRemedy remedyFor(ChannelFault fault) => switch (fault) {
   ChannelFault.messageContentIntent ||
   ChannelFault.scopesMissing ||
   ChannelFault.socketModeOff => ChannelRemedy.openPage,
+  ChannelFault.linkEnded ||
+  ChannelFault.linkExpired ||
+  ChannelFault.accountBlocked => ChannelRemedy.link,
   ChannelFault.agentMissing => ChannelRemedy.chooseAgent,
   ChannelFault.usedElsewhere ||
   ChannelFault.tooManyServers ||
@@ -77,7 +83,7 @@ extension ChannelRefusals on Words {
         ('slack', 'bot_token') => channelsNotBotToken,
         ('slack', 'app_token') => channelsNotAppToken,
         ('signal', 'url') => channelsNotAddress,
-        ('signal', 'number') => channelsNotNumber,
+        ('signal' || 'whatsapp', 'number') => channelsNotNumber,
         (_, final key?) => channelsFaultMalformed(channelField(id, key) ?? key),
         (_, null) => channelsNotTaken(name),
       },
@@ -88,6 +94,7 @@ extension ChannelRefusals on Words {
         _ => channelsFaultToken(name),
       },
       ChannelFault.webhookSet => channelsRefusedWebhook,
+      ChannelFault.usedElsewhere when id == 'whatsapp' => channelsFaultLinkUsed,
       ChannelFault.usedElsewhere => channelsRefusedElsewhere,
       ChannelFault.messageContentIntent => channelsRefusedIntent,
       ChannelFault.scopesMissing =>
@@ -96,7 +103,13 @@ extension ChannelRefusals on Words {
             : channelsFaultScopes(row(details)),
       ChannelFault.socketModeOff => channelsRefusedSocket,
       ChannelFault.accountMissing => channelsRefusedNumber,
+      ChannelFault.addressWrong when id == 'whatsapp' => channelsFaultNetwork(
+        name,
+      ),
       ChannelFault.addressWrong => channelsRefusedAddress,
+      ChannelFault.linkEnded => channelsFaultLinkEnded(name),
+      ChannelFault.linkExpired => channelsFaultLinkExpired(name),
+      ChannelFault.accountBlocked => channelsFaultBlocked(name),
       ChannelFault.signInRefused => channelsRefusedSignIn,
       ChannelFault.tooManyServers => channelsFaultServers,
       ChannelFault.appOutdated => channelsFaultOutdated(name),

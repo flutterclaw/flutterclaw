@@ -16,6 +16,7 @@ import '../../../words/words.dart';
 import '../chat_acts.dart';
 import '../lines/pending.dart';
 import '../views/file_look.dart';
+import 'audience.dart';
 import 'command_book.dart';
 import 'dictating.dart';
 import 'offering_notices.dart';
@@ -102,7 +103,10 @@ class ChatComposerState extends ConsumerState<ChatComposer>
 
   void _send(FcDraft draft, FcSendMode mode) {
     final desk = _acts.desk;
-    final message = desk.messageOf(draft);
+    // What the line above the field says when it is sent.
+    final message = desk
+        .messageOf(draft)
+        .sharedAs(isShared: _acts.handle.details.value.isShared);
     if (desk.editing.value case final earlier?) {
       unawaited(_change(earlier, message));
     } else if (message.files.isEmpty &&
@@ -298,7 +302,8 @@ class ChatComposerState extends ConsumerState<ChatComposer>
               : words.chatHint(details.agent.name),
           onSend: _send,
           working: details.isRunning && editing == null,
-          canSteer: info.can(Ability.steer),
+          // Who gets the answer is chosen for each message.
+          canSteer: info.can(Ability.steer) && details.messenger == null,
           canQueue: info.can(Ability.queue),
           onStop: _acts.stop,
           onTalk: () => context.cover(TalkCover(details.ref ?? widget.chat)),
@@ -322,6 +327,7 @@ class ChatComposerState extends ConsumerState<ChatComposer>
           },
           autofocus: widget.isToWrite,
           enterSends: ref.watch(preferencesProvider).returnSends.watch(context),
+          audience: audienceOf(context, _acts.handle, details),
           above: _above(
             details,
             pending,

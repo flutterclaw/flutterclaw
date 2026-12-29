@@ -18,6 +18,16 @@ void main() {
       expect(bench.phone.model.requests, isEmpty);
     });
 
+    test('/export sends the owner the chat as a file', () async {
+      final bench = await Bench.open();
+      await bench.channel.receive('one', from: 'me');
+      await bench.sent(1);
+      await bench.channel.receive('/export', from: 'me');
+      await bench.sent(2);
+      final file = bench.channel.sent.last.media.single;
+      expect(file.name, endsWith('.md'));
+    });
+
     test('run once, also when repeated after a crash', () async {
       final bench = await Bench.open();
       await bench.channel.receive('one');

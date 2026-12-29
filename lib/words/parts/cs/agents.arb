@@ -4,8 +4,6 @@
   "agentsFirstMore": "Žije v tomto telefonu a pracuje pro vás",
   "agentsNone": "Žádní agenti",
   "agentsUnknown": "Zatím nic není známo",
-  "agentsConnect": "Připojit počítač nebo server",
-  "agentsConnectMore": "Agenti z Hermes a OpenClaw se zobrazí tady, vedle agentů z tohoto telefonu.",
   "agentsPhoneOffline": "Tento telefon je offline.",
   "agentsWaiting": "Potřebuje vás",
   "agentsWaitingIn": "Potřebuje vás v chatu „{chat}“",

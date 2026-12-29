@@ -17,6 +17,7 @@ sealed class Cover {
         ('settings', []) => SettingsCover(trail),
         ('search', []) => const SearchCover(),
         ('welcome', []) => const WelcomeCover(),
+        ('server-mode', []) => const ServerModeCover(),
         ('add-account', []) => const AddAccountCover(),
         ('add-account', [final provider]) => AddAccountCover(provider),
         ('add-machine', []) => const AddMachineCover(),
@@ -106,6 +107,19 @@ final class WelcomeCover extends Cover {
 
   @override
   String get name => 'welcome';
+}
+
+/// A phone that is left with its screen on and almost black. On an iPhone this is
+/// how its agents answer all the time.
+final class ServerModeCover extends Cover {
+  const ServerModeCover();
+
+  @override
+  String get name => 'server-mode';
+
+  /// Nobody may be there to open it again.
+  @override
+  bool get isRestored => true;
 }
 
 /// Connects a company whose models the phone can use. Without [providerId] the

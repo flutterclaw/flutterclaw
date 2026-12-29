@@ -15,8 +15,9 @@ has() { LC_ALL=C grep -raqF "$1" "$app"; }
 
 # Without the call the app does make, this looked at the wrong files.
 has requestWhenInUseAuthorization || { echo "FAIL: no code that asks for the location in $1" >&2; exit 1; }
-if has requestAlwaysAuthorization; then
-  echo "FAIL: the app can ask for the location \"always\"." >&2
-  echo "Build it with BYPASS_PERMISSION_LOCATION_ALWAYS=1. scripts/build-release.sh says why." >&2
+# Routines that wait for a place ask for the location "always". Without the words for the user the system
+# does not even show the question, and Apple refuses the app.
+if has requestAlwaysAuthorization && ! has NSLocationAlwaysAndWhenInUseUsageDescription; then
+  echo "FAIL: the app asks for the location \"always\" and does not say why." >&2
   exit 1
 fi

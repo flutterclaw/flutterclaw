@@ -6,7 +6,7 @@
 
 <p align="center">
   An AI agent that lives on your phone.<br />
-  A gateway that <a href="https://github.com/NousResearch/hermes-agent">Hermes Agent</a> and
+  A server for your messengers, and a gateway that <a href="https://github.com/NousResearch/hermes-agent">Hermes Agent</a> and
   <a href="https://github.com/openclaw/openclaw">OpenClaw</a> clients already know how to talk to.
 </p>
 
@@ -31,12 +31,16 @@ what is going to happen.
 Desktop, the Hermes TUI and command line, other Hermes agents (`hermes peer`), the OpenClaw Control UI, its TUI and command
 line connect to the phone as they connect to any server. A chat that began in one of them goes on in the others.
 
+**A server you can watch.** The tab **Server** turns it on and off, says since when it runs and what stopped it last, shows
+messengers, connections and power, and tests itself. An old phone on a charger is enough. Ask your agent why it did not answer last
+night, and it looks it up.
+
 **A client for the servers you have.** The app connects to Hermes and OpenClaw servers, shows their chats beside the phone's own,
 answers their questions, and lends them the phone as a device, one ability at a time.
 
-**Messengers.** Telegram, Signal, Discord and Slack. Somebody new has to be let in by you.
+**Messengers.** WhatsApp, Telegram, Signal, Discord and Slack. Somebody new has to be let in by you.
 
-**Routines.** Every morning, every two hours, on Monday at nine, or once. They run while the app is closed as far as the system
+**Routines.** Every morning, every two hours, on Monday at nine, or when a page changes, a message comes or you arrive somewhere. They run while the app is closed as far as the system
 allows; [energy.md](docs/architecture/energy.md) says what that means on each platform.
 
 **Talk.** A conversation with your voice, on the phone's own speech recognition and voices with every model. With a Google Gemini
@@ -55,7 +59,7 @@ Android; phones, foldables and tablets; screen readers, large text, right-to-lef
 
 ## Connect a Hermes or OpenClaw client
 
-1. In the app open **Settings → This phone → Who can use this phone** and choose **Same Wi-Fi or VPN**.
+1. In the app open **Server → Who has access** and choose **Same Wi-Fi or VPN**.
 2. Choose what you connect. The page shows the address or the line to copy: Hermes Desktop, Hermes in the browser or in a
    terminal, another Hermes, the OpenClaw app, `openclaw tui`.
 3. Allow it on the phone. Hermes Desktop opens a page with a number, and you choose the same number on the phone.
@@ -95,7 +99,6 @@ data. [migration.md](docs/architecture/migration.md) lists what becomes what and
 
 - **Notices while the app is closed on iOS.** iOS ends connections and work when the app leaves the screen. A small relay that you
   can run yourself would wake the phone for a question or a message.
-- **WhatsApp.** Today it needs a Hermes or OpenClaw machine that has it; the app shows and answers those chats.
 - **A `phone` command in the Linux of the Android edition**, so that scripts of an agent can use the phone's tools.
 - **Live calls with more companies** than Google, and voice notes as answers in messengers.
 - **Writing Word, Excel and PowerPoint files.** Agents read them today, and write them only with Python in the `full` edition.
@@ -130,7 +133,7 @@ cd packages/fc_daemon && dart run bin/flutterclaw.dart --help
 |---|---|
 | [connect.md](docs/connect.md) | Hermes and OpenClaw to the phone, the phone to your machines, lending the phone |
 | [models.md](docs/models.md) | Accounts, keys and your own model server |
-| [messengers.md](docs/messengers.md) | Telegram, Signal, Discord and Slack |
+| [messengers.md](docs/messengers.md) | WhatsApp, Telegram, Signal, Discord and Slack |
 | [routines.md](docs/routines.md) | Work at set times, with examples |
 | [automation.md](docs/automation.md) | Use the agents from scripts and other programs |
 | [configuration.md](docs/configuration.md), [tools.md](docs/tools.md) | Every setting and every tool |

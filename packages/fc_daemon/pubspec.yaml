@@ -15,6 +15,7 @@ dependencies:
   fc_gateway:
   fc_llm:
   fc_runtime:
+  fc_whatsapp:
   http: ^1.7.0
   logging: ^1.3.0
   meta: ^1.16.0
@@ -22,3 +23,5 @@ dependencies:
 dev_dependencies:
   lints: ^6.0.0
   test: ^1.31.0
+  fc_client: any
+  fc_phone: any

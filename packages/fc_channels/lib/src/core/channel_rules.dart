@@ -32,6 +32,7 @@ final class ChannelRules {
     required this.saysOwners,
     required this.groups,
     required this.showsProgress,
+    required this.answersAloud,
   });
 
   factory ChannelRules.of(JsonMap settings) => ChannelRules._(
@@ -51,6 +52,7 @@ final class ChannelRules {
         key: GroupRules._of(asJsonMap(value) ?? const {}),
     },
     showsProgress: settings.flag('show_progress', orElse: true),
+    answersAloud: settings.flag('voice_replies'),
   );
 
   /// Settings that concern the core. The adapter does not have to connect again
@@ -63,6 +65,7 @@ final class ChannelRules {
     'owners',
     'groups',
     'show_progress',
+    'voice_replies',
   };
 
   final bool isEnabled;
@@ -84,6 +87,9 @@ final class ChannelRules {
   /// By chat id.
   final Map<String, GroupRules> groups;
   final bool showsProgress;
+
+  /// Whether a voice note is answered aloud as well.
+  final bool answersAloud;
 
   bool isOwner(SenderRef sender) => _names(owners, sender);
 

@@ -52,7 +52,7 @@
   "chatsEmptyText": "Ask {agent} a question, or give it something to do.",
   "@chatsEmptyText": {"placeholders": {"agent": {"type": "String"}}},
   "chatsNoAgent": "No agent yet",
-  "chatsNoAgentText": "An agent can live on this phone, or on a computer you already have.",
+  "chatsNoAgentText": "Set up the agent of this phone. It answers here and in your messengers.",
   "chatsNoAgentAction": "Set up an agent",
   "chatsNoAccount": "{agent} needs a model",
   "@chatsNoAccount": {"placeholders": {"agent": {"type": "String"}}},

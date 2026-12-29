@@ -73,19 +73,31 @@ Future<FetchedPage> fetchPage(
     url,
     cancel: cancel,
     keepsToSite: keepsToSite,
-    headers: const {
-      'Accept': 'text/markdown, text/html;q=0.9, text/plain;q=0.8, */*;q=0.5',
-      'Accept-Language': 'en-US,en;q=0.8',
-    },
+    headers: pageHeaders,
   );
+  return pageOf(response, cancel: cancel, maxBytes: maxBytes);
+}
+
+/// What a request for a page asks for.
+const Map<String, String> pageHeaders = {
+  'Accept': 'text/markdown, text/html;q=0.9, text/plain;q=0.8, */*;q=0.5',
+  'Accept-Language': 'en-US,en;q=0.8',
+};
+
+/// The readable text of [response].
+Future<FetchedPage> pageOf(
+  SafeHttpResponse response, {
+  required CancelToken cancel,
+  int maxBytes = 5 * 1024 * 1024,
+}) async {
   final type = response.mimeType;
   if (!_isReadable(type)) {
     response.discard();
     throw ToolFailure(
       type == 'application/pdf'
-          ? 'This is a PDF. web_extract cannot read PDF files; look for the '
-                'same text as a web page.'
-          : 'This is not a text page but $type. web_extract cannot read it.',
+          ? _isPdfWords
+          : 'This is not a text page but $type. web_extract cannot read it. '
+                'web_download saves it as a file.',
       wasExecuted: true,
     );
   }
@@ -101,11 +113,7 @@ Future<FetchedPage> fetchPage(
     }, wasExecuted: true);
   }
   if (isPdf(bytes)) {
-    throw const ToolFailure(
-      'This is a PDF. web_extract cannot read PDF files; look for the same '
-      'text as a web page.',
-      wasExecuted: true,
-    );
+    throw const ToolFailure(_isPdfWords, wasExecuted: true);
   }
   if (looksBinary(bytes)) {
     throw ToolFailure(
@@ -130,6 +138,10 @@ Future<FetchedPage> fetchPage(
     wasCut: wasCut,
   );
 }
+
+const String _isPdfWords =
+    'This is a PDF, which web_extract cannot read. Where there is the tool pdf, '
+    'give it this url. Otherwise web_download saves the file.';
 
 /// Longer than any page a person made takes on an old phone.
 const Duration _maxReadingTime = Duration(seconds: 20);

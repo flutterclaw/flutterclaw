@@ -17,7 +17,6 @@
   "lendingLentNote": "Ajanları her seferinde size sorar; bildirim göstermek veya pil, ağ ve depolamayı görmek bunun dışındadır. Bunu her öğe için ayrı ayrı değiştirebilirsiniz.",
   "lendingLentNoteHermes": "Ajanları her seferinde size sorar. Bunu her öğe için ayrı ayrı değiştirebilirsiniz.",
   "lendingEveryAgent": "Tüm ajanları",
-  "lendingNobodyText": "Bir Hermes veya OpenClaw makinesi bağlayın ve ajanlarının bu telefonda neleri kullanabileceğine burada karar verin.",
   "lendingAddMachine": "Makine bağla",
   "lendingHistory": "Geçmiş",
   "lendingSummaryNothing": "Hiçbir şey",

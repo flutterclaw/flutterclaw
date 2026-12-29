@@ -43,12 +43,15 @@ public final class FcNative {
   let discovery = Discovery()
   let announcer = Announcer()
   let privacyCover = PrivacyCover()
+  let screenDimmer = ScreenDimmer()
   let windowCover = WindowCover()
   let absences = Absences()
   let papers = PaperShelf()
   let hearing = Hearing()
   let speaker = Speaker()
   let line = Line()
+  let places = Places(
+    journal: EventJournal(folder: FcNative.folder.appendingPathComponent("places")))
   let noticeCenter: NoticeCenter
   let runs: (any RunDisplay)?
 
@@ -124,6 +127,7 @@ public final class FcNative {
     guard dart.didStop(plugin) else { return }
     systemEvents.disconnect()
     noticeEvents.hub.disconnect()
+    places.crossings.hub.disconnect()
     hearing.stop()
     speaker.stop()
     speaker.events.disconnect()
@@ -180,6 +184,7 @@ public final class FcNative {
       self?.noticeEvents.send(NoticeRecord(kind: .opened, id: id, payload: payload))
     }
     noticeCenter.onWoken = { [weak self] in self?.wake() }
+    places.onCrossed = { [weak self] in self?.wake() }
     discovery.onFound = { events.send(PeerFound(peer: $0)) }
     discovery.onLost = { events.send(PeerLost(name: $0, type: $1)) }
     discovery.onDenied = { events.send(DiscoveryDenied(type: $0)) }
@@ -195,6 +200,7 @@ public final class FcNative {
       $0.leases.willEnterForeground()
       $0.launches.collectShares()
       $0.noticeCenter.removeExpired()
+      $0.places.didBecomeActive()
     }
     observe(UIScene.willConnectNotification) { $0.systemEvents.send(UiAttached(isAttached: true)) }
     observe(UIScene.didDisconnectNotification) {

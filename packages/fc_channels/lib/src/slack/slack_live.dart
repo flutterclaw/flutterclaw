@@ -60,6 +60,20 @@ final class SlackLive {
     });
   }
 
+  /// Apps made from an older manifest may not add reactions, and then there is
+  /// simply no mark.
+  Future<void> markSeen(
+    DeliveryTarget target,
+    String messageId, {
+    required CancelToken cancel,
+  }) async {
+    try {
+      await _writes.react(target.chatId, messageId, 'eyes', cancel: cancel);
+    } on SlackWriteFailed catch (failure) {
+      _log.fine('The message was not marked: ${failure.reason}');
+    }
+  }
+
   Future<void> dropPreview(
     DeliveryTarget target,
     String preview, {

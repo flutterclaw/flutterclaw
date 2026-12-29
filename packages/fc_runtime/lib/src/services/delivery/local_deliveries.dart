@@ -10,6 +10,7 @@ import '../../api/prompt.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/ports.dart';
 import '../../kernel/refuse.dart';
+import 'answer_fate.dart';
 import 'owners_chat.dart' as owners;
 
 final Logger _log = Logger('fc.deliveries');
@@ -44,6 +45,7 @@ final class LocalDeliveries implements DeliveryLedger {
   static const int _maxPerChannel = 2;
 
   final Kernel _kernel;
+  late final AnswerFate _fate = AnswerFate(_kernel);
 
   /// Messages on their way, by chat.
   final Map<
@@ -165,6 +167,7 @@ final class LocalDeliveries implements DeliveryLedger {
       case DeliveryStatus.failed || DeliveryStatus.unknown:
         _kernel.store.deliveries.restart(id, now: _kernel.now);
         _kernel.host.notifier.dismiss(_noticeId(id));
+        _fate.waits(delivery!);
         _changed(delivery);
         flush();
       case DeliveryStatus.pending ||
@@ -227,7 +230,11 @@ final class LocalDeliveries implements DeliveryLedger {
         continue;
       }
       seen.add(chat);
-      if (_active.containsKey(chat) || !hub.canSend(target.channel)) continue;
+      if (_active.containsKey(chat)) continue;
+      if (!hub.canSend(target.channel)) {
+        _fate.waits(delivery);
+        continue;
+      }
       final busy = _active.keys.where((key) => key.$1 == target.channel).length;
       if (busy >= _maxPerChannel) continue;
       final at = delivery.nextAttemptAt ?? now;
@@ -312,6 +319,7 @@ final class LocalDeliveries implements DeliveryLedger {
           now: now,
           externalIds: externalIds,
         );
+        _fate.arrived(current);
       case SendRefused(:final reason):
         _fail(current, DeliveryStatus.failed, reason);
       case SendUncertain(:final reason):
@@ -362,6 +370,7 @@ final class LocalDeliveries implements DeliveryLedger {
   }
 
   void _tell(Delivery delivery, DeliveryStatus status, String reason) {
+    _fate.failed(delivery, status, reason);
     _changed(delivery);
     _kernel.host.notifier.show(
       HostNotice(

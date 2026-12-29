@@ -10,11 +10,12 @@ void main() {
   group('starts that end within seconds', () {
     late Directory root;
     late File file;
+    late DateTime now;
     final open = <StartGuard>[];
 
     /// The app before it is gone without a word.
     StartGuard start() {
-      final guard = StartGuard(file)..begin();
+      final guard = StartGuard(file, now: () => now)..begin();
       open.add(guard);
       return guard;
     }
@@ -22,6 +23,7 @@ void main() {
     setUp(() {
       root = Directory.systemTemp.createTempSync('guard_');
       file = File('${root.path}/new/starts.json');
+      now = DateTime(2027, 1, 4, 9);
     });
     tearDown(() {
       for (final guard in open) {
@@ -43,6 +45,41 @@ void main() {
         ..letGo()
         ..survived();
       expect(start().isPaused, isFalse);
+    });
+
+    test('let them wait longer each time, but never for good', () {
+      void pass(Duration time) => now = now.add(time);
+      for (var i = 0; i < 3; i++) {
+        start();
+      }
+      for (final pause in [...StartGuard.pauses, StartGuard.pauses.last]) {
+        final guard = start();
+        expect(guard.isPaused, isTrue);
+        expect(guard.remaining, pause);
+        // The process may well be another one by then.
+        pass(pause ~/ 2);
+        expect(start().remaining, pause ~/ 2);
+        pass(pause);
+        expect(start().remaining, Duration.zero);
+        start().letGo();
+      }
+    });
+
+    test('wait no longer because the clock was wrong', () {
+      for (var i = 0; i < 3; i++) {
+        start();
+      }
+      now = DateTime(2020);
+      expect(start().remaining, StartGuard.pauses.first);
+    });
+
+    test('of an older version have no time, and wait from now on', () {
+      file
+        ..createSync(recursive: true)
+        ..writeAsStringSync('{"unproven": 3}');
+      expect(start().remaining, StartGuard.pauses.first);
+      now = now.add(StartGuard.pauses.first);
+      expect(start().remaining, Duration.zero);
     });
 
     testWidgets('are forgotten when one lives', (tester) async {

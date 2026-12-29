@@ -29,6 +29,9 @@ final class ShownText {
   /// Whether a tool call follows, so that nothing is added any more.
   bool isSealed = false;
 
+  /// Whether it stays in the chat as a message of its own.
+  bool isKept = false;
+
   /// Whether it has waited for its first interval. Until then the preview would
   /// hold two words, and so would the notification about it.
   bool isRipe = false;
@@ -78,6 +81,14 @@ final class TurnView {
   bool _isOver = false;
   bool _hasFailed = false;
 
+  /// Whether a preview is a message that can become the lasting one.
+  bool get hasMessagePreviews => _support == PreviewSupport.message;
+
+  /// Removes the preview of a round that leaves nothing behind.
+  void drop(ShownText shown) {
+    if (hasMessagePreviews) unawaited(_drop(shown));
+  }
+
   PreviewSupport get _support => origin.kind == ChatKind.group
       ? _traits.groupPreview
       : _traits.directPreview;
@@ -104,13 +115,20 @@ final class TurnView {
     if (live.text.isNotEmpty) _show();
   }
 
-  void seal(SegmentSealed event) {
-    if (_isOver || event.segment != _now.segment) return;
-    _now
+  /// Ends the round: what was said in it becomes a message that stays. Returns
+  /// the text whose preview becomes the beginning of that message, or null when
+  /// [event] is about another round than the one shown.
+  ShownText? keep(SegmentSealed event) {
+    if (_isOver || event.segment != _now.segment) return null;
+    final kept = _now
       ..isSealed = true
+      ..isKept = true
       ..text = event.text;
-    _show();
+    _rest?.cancel();
+    _rest = null;
+    _now = ShownText(-1);
     _type();
+    return kept;
   }
 
   /// The agent waits for a person, so it is not typing.
@@ -190,8 +208,9 @@ final class TurnView {
         await _drop(_old.removeAt(0));
       }
       await _outlets.run(origin.target, (adapter, cancel) async {
-        // The turn may have ended while other messages went first.
-        if (_isOver) return;
+        // The turn may have ended, or the round, while other messages went
+        // first.
+        if (_isOver || shown.isKept) return;
         final text = shown.text;
         final preview = await adapter.showPreview(
           origin.target,

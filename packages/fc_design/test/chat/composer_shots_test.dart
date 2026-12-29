@@ -11,6 +11,7 @@ FcComposer composer({
   bool working = false,
   FcDictation? dictation,
   List<Widget> above = const [],
+  FcAudience? audience,
   FcTone? tone,
 }) => FcComposer(
   controller: FcComposerController(draft: draft),
@@ -22,6 +23,7 @@ FcComposer composer({
   onDictate: () {},
   dictation: dictation,
   above: above,
+  audience: audience,
   add: [FcAction(label: 'Photos', icon: FcIcon.photos, onSelected: () {})],
   pill: FcComposerPill(
     label: 'Sonnet 5.6',
@@ -29,6 +31,20 @@ FcComposer composer({
     onTap: () {},
     tone: tone,
   ),
+);
+
+FcAudience audienceLine({required bool isShared}) => FcAudience(
+  label: isShared ? 'Answer also to Ana on WhatsApp' : 'Answer only here',
+  hint: 'Who gets the answer',
+  isShared: isShared,
+  choices: [
+    FcAction(label: 'Only here', selected: !isShared, onSelected: () {}),
+    FcAction(
+      label: 'Also to Ana on WhatsApp',
+      selected: isShared,
+      onSelected: () {},
+    ),
+  ],
 );
 
 /// Pictures of the composer: build/shots/chat/composer_*.png.
@@ -83,6 +99,11 @@ void main() {
                   onDone: () {},
                   onCancel: () {},
                 ),
+              ),
+              composer(audience: audienceLine(isShared: false)),
+              composer(
+                draft: const FcDraft(text: 'Tell her I am on my way.'),
+                audience: audienceLine(isShared: true),
               ),
               composer(
                 above: [
