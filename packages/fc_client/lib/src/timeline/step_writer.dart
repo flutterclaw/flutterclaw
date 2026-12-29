@@ -44,6 +44,7 @@ final class StepWriter extends TextWriter {
         at: row.timestamp,
         rowId: row.rowId,
         model: row.metadata.text('model'),
+        effort: row.metadata.text('effort'),
         footer: row.metadata.text('runtime_footer'),
         delivery: row.undelivered,
         end: wasStopped

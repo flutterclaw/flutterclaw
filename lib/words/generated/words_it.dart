@@ -4488,6 +4488,11 @@ class WordsIt extends Words {
   }
 
   @override
+  String chatAnsweredThinking(String effort) {
+    return 'Thinking: $effort';
+  }
+
+  @override
   String get chatSteered => 'Inviato mentre lavorava';
 
   @override

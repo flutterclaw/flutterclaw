@@ -418,6 +418,21 @@ final class PromptSettled extends RuntimeEvent {
 
 enum TurnStatus { complete, interrupted, error }
 
+/// What an answer is shown with when it did not come to be as usual.
+@immutable
+final class AnswerNotes {
+  const AnswerNotes({required this.model, this.effort});
+
+  /// The name of the model that answered.
+  final String model;
+
+  /// How long the words of the message asked it to think, as it got it.
+  final ReasoningEffort? effort;
+
+  /// As the reply is stored and sent to clients.
+  JsonMap toJson() => {'model': model, 'effort': ?effort?.name};
+}
+
 /// The end of a turn. Sent exactly once, whatever happened.
 final class TurnCompleted extends TurnEvent {
   const TurnCompleted({
@@ -435,6 +450,7 @@ final class TurnCompleted extends TurnEvent {
     required this.messageIds,
     required this.duration,
     this.model,
+    this.notes,
     this.reasoning = '',
     this.media = const [],
     this.userMessageId,
@@ -452,6 +468,9 @@ final class TurnCompleted extends TurnEvent {
   final String reasoning;
   final List<MediaPart> media;
   final ModelRef? model;
+
+  /// Set when the answer did not come to be as usual.
+  final AnswerNotes? notes;
   final LlmUsage usage;
 
   /// Row ids the turn stored, in order.

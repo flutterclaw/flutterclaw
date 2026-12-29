@@ -4272,6 +4272,11 @@ class WordsZh extends Words {
   }
 
   @override
+  String chatAnsweredThinking(String effort) {
+    return 'Thinking: $effort';
+  }
+
+  @override
   String get chatSteered => '在它工作时发送';
 
   @override

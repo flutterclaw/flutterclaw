@@ -434,6 +434,7 @@ final class Stretch {
     files: [...files, ...text.files],
     end: text.end,
     model: text.model,
+    effort: text.effort,
     footer: text.footer,
     delivery: text.delivery,
     rowId: text.rowId,

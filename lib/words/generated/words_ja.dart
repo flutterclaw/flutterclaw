@@ -4350,6 +4350,11 @@ class WordsJa extends Words {
   }
 
   @override
+  String chatAnsweredThinking(String effort) {
+    return 'Thinking: $effort';
+  }
+
+  @override
   String get chatSteered => '作業中に送信';
 
   @override

@@ -4536,6 +4536,11 @@ class WordsPl extends Words {
   }
 
   @override
+  String chatAnsweredThinking(String effort) {
+    return 'Thinking: $effort';
+  }
+
+  @override
   String get chatSteered => 'Wysłano w trakcie pracy';
 
   @override

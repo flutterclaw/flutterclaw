@@ -158,6 +158,7 @@ final class AgentReply extends TimelineItem {
     this.files = const [],
     this.end = ReplyEnd.complete,
     this.model,
+    this.effort,
     this.footer,
     this.delivery,
     this.rowId,
@@ -175,6 +176,10 @@ final class AgentReply extends TimelineItem {
 
   /// What wrote it, if that is not the usual one of the chat.
   final String? model;
+
+  /// How hard it was asked to think, such as `high`, when the words of the
+  /// message asked for it.
+  final String? effort;
 
   /// What the machine adds about how it was made, such as the model and the
   /// folder. The agent did not say it: not to be copied, shared or read aloud.

@@ -289,6 +289,8 @@ final class LiveTurn {
             (event.wasPreviewed == true || event.wasReused == true),
         at: now,
         rowId: event.assistantRowId,
+        model: event.model,
+        effort: event.effort,
         footer: event.runtimeFooter,
       );
     }

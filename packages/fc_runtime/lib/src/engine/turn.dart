@@ -130,8 +130,12 @@ final class Turn {
 
   Duration get duration => kernel.clock.elapsed() - _startedAt;
 
-  ReasoningEffort? get effort =>
+  /// What the user has set for this turn.
+  ReasoningEffort? get chosenEffort =>
       prompt.effort ?? session.effort ?? agent.effort;
+
+  /// What the words of the message made of it, for this answer only.
+  ReasoningEffort? askedEffort;
 
   /// A person answers after minutes, a program after seconds.
   CachePacing get pacing => switch (by.surface) {
@@ -224,6 +228,15 @@ final class Turn {
       ),
   ];
 
+  /// What an answer of [model] is shown with, when it did not come to be as
+  /// usual.
+  AnswerNotes? notesFor(ModelRef? model) => model == null || askedEffort == null
+      ? null
+      : AnswerNotes(
+          model: kernel.models.info(model).name ?? model.model,
+          effort: askedEffort,
+        );
+
   /// Ends with the only [TurnCompleted] of the turn.
   void complete(
     TurnStatus status, {
@@ -240,6 +253,7 @@ final class Turn {
     reasoning: reasoning,
     media: media,
     model: lastModel,
+    notes: notesFor(lastModel),
     usage: usage,
     messageIds: _messageIds(),
     userMessageId: userMessageId,

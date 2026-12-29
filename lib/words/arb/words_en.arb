@@ -4658,6 +4658,15 @@
       }
     }
   },
+  "chatAnsweredThinking": "Thinking: {effort}",
+  "@chatAnsweredThinking": {
+    "description": "Below an answer for which the message asked for more or less thought. effort is how much it thought, such as “High” or “Off”",
+    "placeholders": {
+      "effort": {
+        "type": "String"
+      }
+    }
+  },
   "chatSteered": "Sent while it worked",
   "@chatSteered": {
     "description": "Below a message that the user sent while the agent was busy"

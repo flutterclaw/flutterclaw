@@ -4454,6 +4454,11 @@ class WordsVi extends Words {
   }
 
   @override
+  String chatAnsweredThinking(String effort) {
+    return 'Thinking: $effort';
+  }
+
+  @override
   String get chatSteered => 'Gửi trong lúc trợ lý đang làm';
 
   @override

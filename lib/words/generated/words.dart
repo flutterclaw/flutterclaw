@@ -7258,6 +7258,12 @@ abstract class Words {
   /// **'Answered by {model}'**
   String chatAnsweredBy(String model);
 
+  /// Below an answer for which the message asked for more or less thought. effort is how much it thought, such as “High” or “Off”
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking: {effort}'**
+  String chatAnsweredThinking(String effort);
+
   /// Below a message that the user sent while the agent was busy
   ///
   /// In en, this message translates to:

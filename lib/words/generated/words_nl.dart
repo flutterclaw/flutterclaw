@@ -4492,6 +4492,11 @@ class WordsNl extends Words {
   }
 
   @override
+  String chatAnsweredThinking(String effort) {
+    return 'Thinking: $effort';
+  }
+
+  @override
   String get chatSteered => 'Verstuurd terwijl de agent bezig was';
 
   @override

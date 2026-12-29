@@ -328,6 +328,13 @@ INSERT INTO messages (
       ) !=
       null;
 
+  /// Adds [data] to what the row [id] is shown with.
+  void addDisplayData(int id, JsonMap data) => _db.run(
+    'UPDATE messages SET display_metadata = '
+    "json_patch(COALESCE(display_metadata, '{}'), ?) WHERE id = ?",
+    [jsonEncode(data), id],
+  );
+
   /// Every row a turn stored, oldest first.
   List<HistoryRow> ofTurn(String sessionId, String turnId) => [
     for (final row in _db.select(

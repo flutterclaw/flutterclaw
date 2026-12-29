@@ -4537,6 +4537,11 @@ class WordsUk extends Words {
   }
 
   @override
+  String chatAnsweredThinking(String effort) {
+    return 'Thinking: $effort';
+  }
+
+  @override
   String get chatSteered => 'Надіслано під час роботи';
 
   @override

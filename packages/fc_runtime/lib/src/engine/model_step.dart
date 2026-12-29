@@ -11,6 +11,7 @@ import 'history.dart';
 import 'model_call.dart';
 import 'parts.dart';
 import 'texts.dart';
+import 'thinking/asked_effort.dart';
 import 'turn.dart';
 
 final Logger _log = Logger('fc.engine.model');
@@ -98,6 +99,8 @@ final class ModelStep {
     }
     final kernel = turn.kernel;
     final info = kernel.models.info(turn.models.first);
+    // The model of a call answers with its own voice and effort.
+    turn.askedEffort = turn.exchange == null ? askedEffort(turn, info) : null;
     final token = turn.lease.guard(turn.cancel);
     turn.interruptibleCall = token;
     final CallResult result;
@@ -119,7 +122,7 @@ final class ModelStep {
               ),
               cancel: token,
               sessionId: turn.sessionId,
-              effort: turn.effort,
+              effort: turn.askedEffort ?? turn.chosenEffort,
               temperature: turn.agent.temperature,
               maxOutputTokens: turn.agent.maxOutputTokens,
               pacing: turn.pacing,
