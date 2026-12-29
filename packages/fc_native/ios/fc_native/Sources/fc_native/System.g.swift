@@ -2487,7 +2487,7 @@ protocol SystemHostApi {
   func reportProgress(leaseId: String, done: Int64, total: Int64, subtitle: String) throws
   func releaseLease(leaseId: String) throws
   /// Asks to be woken once; replaces the previous request, null cancels it. The
-  /// system decides about the moment: some minutes late on Android, more in Doze,
+  /// system decides about the moment: to the minute on Android if it allows that,
   /// and on iOS hours or not at all.
   func scheduleWake(atMillis: Int64?) throws
   /// On iOS this keeps the app awake behind other apps with a sound that nobody
@@ -2716,7 +2716,7 @@ class SystemHostApiSetup {
       releaseLeaseChannel.setMessageHandler(nil)
     }
     /// Asks to be woken once; replaces the previous request, null cancels it. The
-    /// system decides about the moment: some minutes late on Android, more in Doze,
+    /// system decides about the moment: to the minute on Android if it allows that,
     /// and on iOS hours or not at all.
     let scheduleWakeChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.scheduleWake\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {

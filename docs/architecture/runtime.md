@@ -723,9 +723,9 @@ newer of the two is used, so an old phone does not fall behind and a new rule do
 have to wait for a release. The package is updated before each release, see
 [release.md](../release.md).
 
-Neither system lets an agent work at an exact minute whenever it likes; only a [reminder](#reminders) comes to the minute. The app says
-so where a time is chosen: on Android up to ten minutes late, and up to an hour while
-nobody uses the phone; on iOS on time while the app is open or held in the background, else hours late or not at all, with the
+An agent works to the minute on Android, with an exact alarm like that of a [reminder](#reminders), see
+[energy.md](energy.md#how-late-a-routine-may-be). iOS does not always let it. The app says
+what holds where a time is chosen: on iOS on time while the app is open or held in the background, else hours late or not at all, with the
 advice to give what must be on time to an agent on a machine that is always on.
 
 ## Configuration

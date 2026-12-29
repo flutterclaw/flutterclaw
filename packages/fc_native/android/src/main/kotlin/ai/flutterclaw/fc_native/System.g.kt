@@ -2662,7 +2662,7 @@ interface SystemHostApi {
   fun releaseLease(leaseId: String)
   /**
    * Asks to be woken once; replaces the previous request, null cancels it. The
-   * system decides about the moment: some minutes late on Android, more in Doze,
+   * system decides about the moment: to the minute on Android if it allows that,
    * and on iOS hours or not at all.
    */
   fun scheduleWake(atMillis: Long?)

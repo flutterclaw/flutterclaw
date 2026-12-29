@@ -43,6 +43,9 @@ internal class ServiceController(
 
     /** Called when the service has begun or ended, after [log] knows of it. */
     var onRunning: (isRunning: Boolean) -> Unit = {}
+
+    /** Android has begun to start it and does not let it stay. `isRestart` as in [started]. */
+    var onRefused: (isRestart: Boolean) -> Unit = {}
     private var starting: CompletableDeferred<NativeError?>? = null
 
     /** Somebody changed their mind before Android had started it. */
@@ -121,13 +124,15 @@ internal class ServiceController(
      */
     fun started(running: Service, isRestart: Boolean): Boolean {
         // Even when it ends right away: Android insists on the notification once it was asked.
-        val failure = goToForeground(running)
+        val refusal = goToForeground(running)
+        val failure = refusal
             ?: if (isStopWanted) NativeError("cancelled", "The service was stopped") else null
         isStopWanted = false
         starting?.complete(failure)
         starting = null
         if (failure != null) {
             running.stopSelf()
+            if (refusal != null) onRefused(isRestart)
             return false
         }
         if (service == null) log.started(if (isRestart) NativeServiceStartReason.SYSTEM else startReason)

@@ -3,6 +3,7 @@ package ai.flutterclaw.fc_native.background
 import ai.flutterclaw.fc_native.FcNative
 import ai.flutterclaw.fc_native.NativeWakeReason
 import ai.flutterclaw.fc_native.core.Settings
+import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -14,8 +15,8 @@ import androidx.core.content.edit
  * The one moment the app wants to be woken at, for the next routine. It is stored, because the
  * system forgets alarms when the phone restarts.
  *
- * It rings a few minutes late at most, and up to an hour while the phone lies still and sleeps
- * deeply. The exact kind needs a permission that is meant for alarm clocks and calendars.
+ * It rings to the minute, also while the phone lies still and sleeps deeply. Where the user has taken
+ * the permission for that away it is a few minutes late, and up to an hour in deep sleep.
  */
 internal class WakeAlarm(
     private val context: Context,
@@ -36,7 +37,8 @@ internal class WakeAlarm(
         arm()
     }
 
-    /** After a restart or an update. */
+    /** After a restart or an update, or when the permission has changed. */
+    @SuppressLint("MissingPermission") // Asked right before, on every version that knows it.
     fun arm() {
         if (!isPending) {
             alarms.cancel(ringing(AWAKE))
@@ -45,6 +47,11 @@ internal class WakeAlarm(
         }
         // One that is overdue comes soon, but not in the middle of a restart.
         val at = maxOf(settings.preferences.getLong(AT, 0), now() + SOON_MILLIS)
+        if (alarms.mayBeExact) {
+            alarms.cancel(ringing(AWAKE))
+            alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, ringing(ASLEEP))
+            return
+        }
         // Android joins alarms with those of other apps, within bounds that are its own: an hour,
         // and before Android 12 much more. This one names them, but waits for a phone that sleeps.
         alarms.setWindow(AlarmManager.RTC_WAKEUP, at, WINDOW_MILLIS, ringing(AWAKE))

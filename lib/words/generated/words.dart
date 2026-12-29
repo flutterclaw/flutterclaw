@@ -16063,7 +16063,7 @@ abstract class Words {
   /// No description provided for @routinesLateAndroid.
   ///
   /// In en, this message translates to:
-  /// **'It can start up to 10 minutes late, and up to an hour late while nobody uses the phone.'**
+  /// **'It starts on time, also while nobody uses the phone. If the phone is off or has no network then, it starts afterwards.'**
   String get routinesLateAndroid;
 
   /// No description provided for @routinesLateElsewhere.

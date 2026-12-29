@@ -41,8 +41,8 @@ abstract interface class NativeSystem {
   Future<void> releaseLease(String leaseId);
 
   /// Asks to be woken once, instead of what was asked before. Null cancels it.
-  /// The system chooses the moment: some minutes late on Android, more while the
-  /// phone sleeps deeply, and on iOS whenever it likes.
+  /// Android does so to the minute, unless the user has taken the permission for
+  /// exact alarms away, and iOS whenever it likes.
   Future<void> scheduleWake(DateTime? at);
 
   /// Completes when the notification is visible. Fails with

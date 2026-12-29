@@ -69,7 +69,9 @@ battery that may cost is the user's choice, `energy.reliability`:
   45 °C, or when Android reports that it has to throttle.
 - The look is an alarm that is not exact and allowed in Doze (`Pulse`), of which Android lets
   one through about every nine minutes. It starts a service that is gone, and tells Dart, where
-  the channels follow rule 3 below. It exists only while the agents are to be reachable all the
+  the channels follow rule 3 below. While the service is gone the alarm is an exact one and rings after a
+  minute: for that kind Android lets an app start its service from the background also without an
+  exception from the battery optimization. It exists only while the agents are to be reachable all the
   time or the service runs, and ends when the user presses *Stop*.
 - While the agents do not work there is no connection to keep, so nothing is held.
 
@@ -88,12 +90,12 @@ Nobody looks at a phone that lies on a shelf, so what stops there has to come ba
 | What happens | What the app does |
 |---|---|
 | The phone restarts, or the app is updated | `BOOT_COMPLETED` and `MY_PACKAGE_REPLACED` start the service, also `QUICKBOOT_POWERON` of phones that only seem to switch off. Since Android 15 the first one also comes when an app that was stopped in the settings is used again, so the count of boots decides whether the page of the server speaks of the phone. Nothing runs before the phone was unlocked once: the files of the app cannot be read until then |
-| Android ends the process | `START_STICKY` brings the service back, or the next pulse does. While the phone charges, the pulse asks for the job of the charger again |
+| Android ends the process | `START_STICKY` brings the service back. Where Android refuses that from the background, the pulse does it a minute later with an exact alarm. While the phone charges, the pulse asks for the job of the charger again |
 | Android does not let the service start | Each wake is another chance, and the pulse comes once an hour. The user hears of it once until it runs again or the app was opened, however many processes try |
 | Android has no urgent time left for an alarm or a button of a notification | From version 12 on such a job is granted a few minutes a day. When they are used up, `WakeWindow` asks for an ordinary job. That one also starts at once while the phone is awake, and may wait while it sleeps |
 | The phone is unplugged in the mode *While the phone charges* | The service ends. When an agent still works or a call goes on, it stays until that is over, because Android would not let it begin again without the app on the screen |
 | The user presses *Stop* | Everything stops until the app is opened. A restart, an update, the charger and a routine do not undo it. Whoever has the app open starts it again with *Start now* on *Server* |
-| The agent ends by itself | It starts again at once, but only once in ten minutes. What it left open on the phone ends with it: the control of other apps, and a question nobody waits for any more |
+| The agent ends by itself | It starts again at once, but only once in ten minutes. The ports of the one before can still be taken for a moment, so the gateway tries five times within a quarter of an hour. What it left open on the phone ends with it: the control of other apps, and a question nobody waits for any more |
 | It cannot start, or has ended twice | The service stays, says that the agents are paused, and `Recovery` tries again after 1, 5 and 15 minutes and then every hour. The user hears of it once, until the agents have worked for ten minutes |
 | The app itself ended three times within ten seconds of its start | `StartGuard` starts it without the agents, so that the chats can be read. With nobody looking they get another chance after 15 minutes, 1 hour and then every 6 hours. An open app asks the user instead |
 | A messenger or an account cannot go on without the user | A notification for each, once until it works again. It leads to the page where it is mended, and stays when the app is only opened. The runtime tells of a link that is over and of a blocked number (`StopNotice`), and the app of every other messenger, a refused key and used up credit (`BrokenThings`). The tab *Server* counts them, and the inbox and *Server* say what to do |
@@ -175,18 +177,17 @@ nothing of each other: the phone sleeps when both are gone, and letting go of on
 
 ## How late a routine may be
 
-Routines do not use exact alarms: every one costs the phone a start of its own, and a model
-needs its time anyway. What must come to the minute is a [reminder](runtime.md#reminders). It has
-an exact alarm, which shows a finished notification without starting the agent, so it costs next
+"Every day at eight" means eight, so there is one exact alarm for the next routine. A [reminder](runtime.md#reminders)
+has one of its own, which shows a finished notification without starting the agent, so it costs next
 to nothing. Something that must ring on a silent phone belongs in the clock app; the tool `alarm`
 puts it there.
 
 | | A routine starts |
 |---|---|
 | App open, or work under way | On time |
-| Android, phone in use or only just put down | Up to 10 minutes late |
-| Android, phone lying still for an hour or more (Doze) | Up to an hour late, and no two within 9 minutes |
-| Android before 12, in Doze | Usually the same, but the system promises nothing |
+| Android, also while the phone lies still (Doze) | On time |
+| Android 12, when the user has taken the permission for exact alarms away | Up to 10 minutes late, and in Doze up to an hour |
+| Android before 12, in Doze | On time, but no two within 9 minutes |
 | Android, app restricted by the user or the maker of the phone | When the app is opened |
 | iOS, held [in the background](#an-iphone-behind-other-apps) | On time |
 | iOS otherwise | When the system thinks it fits: in the night on a charger, or hours late, or not at all |
@@ -195,7 +196,7 @@ When iOS wakes the app for a routine, the messengers that can (WhatsApp, Telegra
 what waits there, for 15 seconds at most and without staying connected. So the result
 of the routine can go out to a chat. Nothing asks to be woken for messages.
 
-Android gets two alarms for this, one with a window of ten minutes and one that is
+Without the permission Android gets two alarms, one with a window of ten minutes and one that is
 allowed in Doze. The first that rings cancels the other, and when the system sends both
 together they count as one. When the process ends before the agent has looked at its
 routines, the alarm rings again after 15 minutes, three times at most.

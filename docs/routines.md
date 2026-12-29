@@ -68,7 +68,8 @@ nothing to do. Choose longer intervals to pay less.
 
 A phone runs a routine when its system lets it.
 
-**Android.** A routine usually starts within ten minutes, and up to an hour late when the phone sleeps deeply. It
+**Android.** A routine starts at its minute, also when the phone sleeps deeply. On Android 12 you can take the permission
+**Alarms & reminders** away; then it starts up to ten minutes late, and up to an hour in deep sleep. It
 survives a restart of the phone. After you force stop the app, nothing runs until you open it.
 
 **iOS.** A routine is on time while FlutterClaw is open, and also behind other apps with **Answer all the time**, which is on

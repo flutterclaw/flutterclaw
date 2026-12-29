@@ -23,9 +23,9 @@
          charges, or if the user chose so, also for the connections of the service. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Reminders of the user come at their time and not somewhere in the hour after it. Android 13
-         and later give the first one with the installation, Android 12 the second. Routines do not
-         use them. -->
+    <!-- Reminders and routines of the user come at their time and not somewhere in the hour after it,
+         and a service that has ended is brought back. Android 13 and later give the first one with
+         the installation, Android 12 the second. -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission
         android:name="android.permission.SCHEDULE_EXACT_ALARM"

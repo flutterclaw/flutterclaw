@@ -10,6 +10,8 @@ import ai.flutterclaw.fc_native.Woken
 import ai.flutterclaw.fc_native.background.SystemReceiver
 import ai.flutterclaw.fc_native.core.Settings
 import android.app.AlarmManager
+import android.app.ForegroundServiceStartNotAllowedException
+import android.app.Service
 import android.content.Intent
 import android.net.wifi.WifiManager
 import android.os.BatteryManager
@@ -25,6 +27,7 @@ import kotlin.test.assertTrue
 import org.junit.Test
 import org.robolectric.Robolectric.buildService
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowAlarmManager
 import org.robolectric.shadows.ShadowPowerManager
 
 /** The service of a phone that lies in a drawer and is to answer for months. */
@@ -173,6 +176,27 @@ class UpkeepTest : PhoneTest() {
         settle()
         assertNotNull(startAsked())
         assertEquals(NativeServiceStartReason.PULSE, native.serviceLog.run?.reason)
+    }
+
+    @Test
+    fun `a service that Android does not let back in is soon brought back by an exact alarm`() {
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
+        native.triggers.current = always
+        native.pulse.minutes = 10
+        begin()
+        // The system starts it again after it had to end the process, and refuses the foreground.
+        newProcess()
+        val again = buildService(FcService::class.java).create().get()
+        shadowOf(again).setThrowInStartForeground(ForegroundServiceStartNotAllowedException("in the background"))
+        assertEquals(Service.START_NOT_STICKY, again.onStartCommand(null, 0, 1))
+        // Only this kind of alarm lets an app start its service.
+        val pulse = assertNotNull(next)
+        assertEquals(0, pulse.windowLengthMs)
+        assertTrue(pulse.triggerAtMs - SystemClock.elapsedRealtime() <= 60_000)
+        shadowOf(alarms).fireAlarm(pulse)
+        settle()
+        assertNotNull(startAsked())
+        assertTrue(assertNotNull(next).triggerAtMs - SystemClock.elapsedRealtime() > 9 * 60_000)
     }
 
     @Test
