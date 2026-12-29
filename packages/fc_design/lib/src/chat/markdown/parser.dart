@@ -1,5 +1,6 @@
 import 'package:markdown/markdown.dart' as md;
 
+import 'address.dart';
 import 'blocks.dart';
 import 'heal.dart';
 
@@ -49,6 +50,12 @@ final class MarkdownDocument {
   /// The end that may still change. The last one is open.
   List<ParsedBlock> get tail => _tail;
 
+  /// Whether no more text will follow.
+  bool get isFinished => _finished;
+
+  /// The pictures from the web in the text, once it is finished.
+  Set<Uri> webPictures = const {};
+
   /// Shows [text]. Cheap if it only grew.
   void update(String text, {required bool streaming}) {
     if (_finished || !text.startsWith(_text)) {
@@ -60,12 +67,61 @@ final class MarkdownDocument {
     _text = text;
     if (!streaming) {
       _splitter.finish();
-      _finished = true;
     }
     for (var i = _parsed.length; i < _splitter.closed.length; i++) {
       _parsed.add(_parse(_splitter.closed[i]));
     }
     _tail = streaming ? _parseTail() : const [];
+    if (!streaming) {
+      _finished = true;
+      _joinPictures();
+      webPictures = {
+        for (final parsed in _parsed) ..._webPicturesIn(parsed.nodes),
+      };
+    }
+  }
+
+  /// Makes one paragraph of those that have nothing but pictures and follow each
+  /// other, so that they are shown together.
+  void _joinPictures() {
+    final joined = <ParsedBlock>[];
+    var last = const <md.Node>[];
+    for (final parsed in _parsed) {
+      final pictures = _picturesOf(parsed);
+      if (pictures.isNotEmpty && last.isNotEmpty) {
+        last = [...last, ...pictures];
+        joined.last = ParsedBlock(joined.last.block, [md.Element('p', last)]);
+      } else {
+        joined.add(parsed);
+        last = pictures;
+      }
+    }
+    if (joined.length < _parsed.length) _parsed = joined;
+  }
+
+  static List<md.Node> _picturesOf(ParsedBlock parsed) =>
+      switch (parsed.nodes) {
+        [md.Element(tag: 'p', children: final inside?)]
+            when inside.any((node) => webPictureAddress(node) != null) &&
+                inside.every(
+                  (node) =>
+                      webPictureAddress(node) != null ||
+                      node.textContent.trim().isEmpty,
+                ) =>
+          [
+            for (final node in inside)
+              if (webPictureAddress(node) != null) node,
+          ],
+        _ => const [],
+      };
+
+  static Iterable<Uri> _webPicturesIn(List<md.Node> nodes) sync* {
+    for (final node in nodes) {
+      if (webPictureAddress(node) case final address?) yield address;
+      if (node case md.Element(:final children?)) {
+        yield* _webPicturesIn(children);
+      }
+    }
   }
 
   void _reset() {
@@ -74,6 +130,7 @@ final class MarkdownDocument {
     _parsed = [];
     _tail = const [];
     _finished = false;
+    webPictures = const {};
     _references.clear();
   }
 

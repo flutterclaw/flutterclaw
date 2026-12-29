@@ -61,6 +61,8 @@ final class HermesCatalog {
       'slash.exec',
       sessionId,
       build: (_) => {'command': command},
+      // One that installs something takes minutes.
+      timeout: const Duration(minutes: 15),
     ),
   );
 

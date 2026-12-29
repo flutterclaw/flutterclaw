@@ -46,6 +46,7 @@ final class StepWriter extends TextWriter {
         model: row.metadata.text('model'),
         footer: row.metadata.text('runtime_footer'),
         delivery: row.undelivered,
+        pictures: row.metadata.strings('pictures'),
         end: wasStopped
             ? ReplyEnd.stopped
             : row.finishReason == 'length'

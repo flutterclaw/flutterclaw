@@ -24,6 +24,7 @@ export 'src/api/session.dart';
 export 'src/api/terminal.dart';
 export 'src/api/tool.dart';
 export 'src/api/voice_call.dart';
+export 'src/engine/compaction_plan.dart' show summaryPoint;
 export 'src/kernel/zones.dart' show findZone, wallClock;
 export 'src/local_runtime.dart' show LocalRuntime;
 export 'src/migration/migration_api.dart';

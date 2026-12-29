@@ -157,6 +157,7 @@ abstract base class TextWriter {
     DateTime? at,
     int? rowId,
     String? footer,
+    List<String> pictures = const [],
   }) {
     final content = agentText(whole, anchor: '', file: file);
     final hasContent = content.text.isNotEmpty || content.files.isNotEmpty;
@@ -187,6 +188,7 @@ abstract base class TextWriter {
       end: end,
       rowId: rowId,
       footer: footer,
+      pictures: pictures,
     );
   }
 

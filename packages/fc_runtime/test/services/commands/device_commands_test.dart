@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -89,7 +90,56 @@ void main() {
 
     test('says so where there is no sandbox', () async {
       shell.isReady = false;
-      expect((await run('/sh uname')).text, contains('no Linux sandbox'));
+      expect((await run('/sh uname')).text, contains('not installed'));
+    });
+
+    test('gives installing more time than the rest', () async {
+      for (final line in [
+        'apk add git',
+        'python3 -m pip install x',
+        'cd /tmp && npm install left-pad',
+        'git clone https://x.test/y',
+      ]) {
+        await run('/sh $line');
+        expect(
+          shell.commands.last.timeout,
+          const Duration(minutes: 10),
+          reason: line,
+        );
+      }
+      await run('/sh ls');
+      expect(shell.commands.last.timeout, const Duration(minutes: 3));
+    });
+
+    test('is stopped by its owner', () async {
+      final started = Completer<void>();
+      shell.handler = (_, cancel) async {
+        started.complete();
+        await cancel.whenCancelled;
+        return ShellResult(output: utf8.encode('half'), exitCode: 130);
+      };
+      final reply = run('/sh apk add git');
+      await started.future;
+      final running = phone.runtime.foreground.inSession(session.id).single;
+      expect(running.command, 'apk add git');
+      expect(running.isOfUser, isTrue);
+      expect((await run('/stop')).text, 'Stopped.');
+      expect((await reply).text, allOf(contains('half'), contains('Stopped.')));
+      expect(phone.runtime.foreground.inSession(session.id), isEmpty);
+      expect(phone.host.leases.held, isEmpty);
+    });
+
+    test('keeps a long output whole', () async {
+      final lines = List.generate(2000, (i) => 'line $i').join('\n');
+      shell.handler = (_, _) async =>
+          ShellResult(output: utf8.encode(lines), exitCode: 0);
+      expect((await run('/sh x')).text, contains(lines));
+      // A messenger gets the end, and the whole as a file.
+      final reply = await run('/sh x', by: _owner);
+      expect(reply.text.length, lessThan(3200));
+      expect(reply.text, contains('line 1999'));
+      final file = reply.files.single;
+      expect(file.name, 'output.txt');
     });
   });
 
@@ -134,6 +184,88 @@ void main() {
     final channels = FakeChannels()..isOnline = false;
     phone.runtime.attachChannels(channels);
     expect((await run('/doctor')).text, contains('telegram is not connected'));
+  });
+
+  test('/doctor says whether Linux works', () async {
+    expect(
+      (await run('/doctor')).text,
+      allOf(contains('Nothing looks wrong'), contains('Linux works.')),
+    );
+    shell.handler = (_, _) async =>
+        const ShellResult(output: [], exitCode: 126);
+    expect(
+      (await run('/doctor')).text,
+      allOf(contains('does not answer'), isNot(contains('Nothing looks'))),
+    );
+    shell.isReady = false;
+    expect((await run('/doctor')).text, contains('Linux is not installed.'));
+  });
+
+  test('/agents with a name does what /agent does', () async {
+    final maria = await phone.runtime.agents.create(
+      const AgentDraft(name: 'Maria'),
+    );
+    expect((await run('/agents')).text, contains('Nothing is running'));
+    for (final line in ['/agents maria', '/agents switch Maria']) {
+      final outcome = await phone.runtime.commands.run(
+        session.id,
+        line,
+        by: Principal.owner,
+      );
+      final created = (outcome as CommandSession).sessionId;
+      expect(phone.runtime.sessions.find(created)!.agentId, maria.id);
+    }
+  });
+
+  test('/context and /export full tell what the tools did', () async {
+    phone.runtime.tools.register(
+      FakeTool(
+        'lookup',
+        handler: (_, _) async => ToolResult(text: 'found ' * 400),
+      ),
+    );
+    phone.model
+      ..calls('lookup', {'city': 'Rome'})
+      ..says('Take the train.');
+    await phone.runtime.prompts.submit(
+      PromptSubmission(
+        sessionId: session.id,
+        submissionId: 'p1',
+        text: 'How do I get there?',
+      ),
+      by: Principal.owner,
+    );
+    await phone.next<TurnCompleted>();
+
+    final context = (await run('/context')).text;
+    for (final part in [
+      'Instructions: about',
+      'Tools: about',
+      'Conversation: about',
+      'Results of tools: about',
+      'summarized at about 96,000 (75%)',
+    ]) {
+      expect(context, contains(part));
+    }
+    await phone.runtime.config.patch({
+      'compression': {'enabled': false},
+    });
+    expect((await run('/context')).text, contains('not summarized'));
+
+    Future<String> saved(String line) async {
+      final file = (await run(line)).files.single;
+      final path = '${phone.runtime.agents.defaultAgent.workspace}/exports';
+      return File('$path/${file.name}').readAsString();
+    }
+
+    expect(await saved('/export'), isNot(contains('lookup')));
+    final full = await saved('/export full');
+    expect(full, contains('Model: '));
+    expect(full, contains('### Tool: lookup'));
+    expect(full, contains('"city":"Rome"'));
+    expect(full, contains('### Result of lookup'));
+    expect(full, contains('characters left out'));
+    expect((await run('/export half')).isError, isTrue);
   });
 
   test('/btw answers on the side and keeps the chat as it is', () async {

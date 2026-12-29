@@ -11,6 +11,7 @@ import '../store/message_store.dart';
 import '../store/stored_replay.dart';
 import 'model_step.dart';
 import 'parts.dart';
+import 'safe_pictures.dart';
 import 'texts.dart';
 import 'turn.dart';
 
@@ -82,15 +83,19 @@ int? storePartial(
   }
   return messages.append(
     sessionId,
-    MessageDraft(
-      role: 'assistant',
-      at: kernel.now,
-      text: text,
-      apiText: shown.isEmpty ? null : partial,
-      reasoning: reasoning.isEmpty ? null : reasoning,
-      finish: finish,
-      model: model,
-      turnId: turnId,
+    withSafePictures(
+      kernel,
+      sessionId,
+      MessageDraft(
+        role: 'assistant',
+        at: kernel.now,
+        text: text,
+        apiText: shown.isEmpty ? null : partial,
+        reasoning: reasoning.isEmpty ? null : reasoning,
+        finish: finish,
+        model: model,
+        turnId: turnId,
+      ),
     ),
   );
 }

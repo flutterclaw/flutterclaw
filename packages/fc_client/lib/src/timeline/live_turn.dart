@@ -290,6 +290,7 @@ final class LiveTurn {
         at: now,
         rowId: event.assistantRowId,
         footer: event.runtimeFooter,
+        pictures: event.pictures,
       );
     }
     if (failed || isEmpty || isStepLimit(event.failureReason)) {
