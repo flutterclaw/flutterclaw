@@ -223,8 +223,14 @@ final class FakeScreen implements NativeScreen {
     String text, {
     required String expectedPackage,
     bool isAdded = false,
+    bool isSecret = false,
   }) async {
-    _act('${isAdded ? 'addText' : 'setText'} $id $text', on: expectedPackage);
+    final deed = isSecret
+        ? 'setSecret'
+        : isAdded
+        ? 'addText'
+        : 'setText';
+    _act('$deed $id $text', on: expectedPackage);
     return takesText;
   }
 

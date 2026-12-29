@@ -227,7 +227,7 @@ void main() {
 
   test('never opens or touches protected apps', () async {
     phone.apps.installed.add(
-      const PhoneApp(id: 'com.miui.securitycenter', name: 'Security'),
+      const PhoneApp(id: 'com.android.keyguard', name: 'Security'),
     );
     for (final app in ['Security', 'FlutterClaw']) {
       expect(
@@ -236,7 +236,7 @@ void main() {
       );
     }
     expect(phone.called, isNot(contains('screen.begin')));
-    phone.screen.view = _view(const [], appId: 'com.miui.securitycenter');
+    phone.screen.view = _view(const [], appId: 'com.android.keyguard');
     expect(
       await kit.refused('screen', _current),
       contains('is not for agents'),
@@ -265,7 +265,9 @@ void main() {
   test('lists the apps without the protected ones', () async {
     expect(
       await kit.ok('screen', {'action': 'apps'}),
-      'Chat\nChat Beta\nSettings\nNotifications',
+      'Chat\nChat Beta\nSettings\nNotifications\n'
+      'Permissions and security (the user decides about it on the phone)\n'
+      'Questions of the system (the user decides about it on the phone)',
     );
   });
 
@@ -696,7 +698,7 @@ void main() {
           ...both,
           'apps': ['Chat', 'Money'],
         }),
-        contains('Money is not for agents: it handles money'),
+        contains('Money is not for agents: the phone keeps it'),
       );
       expect(
         await kit.ok('screen', {'action': 'apps'}),
@@ -803,30 +805,19 @@ void main() {
     expect(kit.tools.tools.single.isAvailable, isFalse);
   });
 
-  test('protects what could free an agent from its limits', () {
+  test('keeps only itself and the lock from every agent', () {
     const reasons = {
-      'com.android.settings.intelligence': 'the settings decide',
-      'com.google.android.permissioncontroller': 'permissions',
-      'com.google.android.packageinstaller': 'installs',
-      'com.maker.packageinstaller': 'installs',
-      'com.android.vending': 'installs',
       'com.android.keyguard': 'the lock',
       'ai.flutterclaw.flutterclaw': 'its limits',
       'ai.flutterclaw.flutterclaw.debug': 'its limits',
-      'com.x8bit.bitwarden': 'passwords',
-      'com.google.android.apps.authenticator2': 'codes',
-      'com.google.android.apps.walletnfcrel': 'pays',
-      'com.termux': 'sandbox',
-      'com.maker.settings': 'the settings decide',
-      'COM.MAKER.SETTINGS': 'the settings decide',
+      'AI.FlutterClaw.flutterclaw': 'its limits',
     };
     reasons.forEach((id, reason) {
       expect(reasonToProtect(id), contains(reason), reason: id);
     });
-    // Of these the phone itself keeps single pages back.
-    expect(reasonToProtect('com.android.settings'), isNull);
-    expect(reasonToProtect('com.android.systemui'), isNull);
-    expect(reasonToProtect('com.whatsapp'), isNull);
-    expect(reasonToProtect('com.android.settingsong'), isNull);
+    // About these the user decides, and the phone says which they are.
+    for (final id in ['com.android.vending', 'com.termux', 'com.whatsapp']) {
+      expect(reasonToProtect(id), isNull, reason: id);
+    }
   });
 }

@@ -282,6 +282,7 @@ final class ToolPolicy {
       devices: floor.devices,
     );
     final canLookUp = described == null && tool is LooksUpCalls;
+    final needsOwner = action.isDecidedOnPhone;
     final routineId = _routineOf(origin);
     // A routine keeps to what was named, so nothing else counts for it.
     final isByName =
@@ -389,8 +390,10 @@ final class ToolPolicy {
     final asks =
         table == PolicyAnswer.ask ||
         rule == RuleEffect.ask ||
+        needsOwner ||
         findings.isNotEmpty;
     final needsConsent =
+        needsOwner ||
         tool is NeedsConsent && (tool as NeedsConsent).needsConsent(arguments);
     final mayUseMode =
         origin.isOwner &&
@@ -410,9 +413,14 @@ final class ToolPolicy {
             (!asks ||
                 hasStoredAnswer ||
                 // It names the tool, not a dangerous command.
-                (isAllowedInRoutine && findings.isEmpty) ||
+                (isAllowedInRoutine && findings.isEmpty && !needsOwner) ||
                 (isUserRule && rule != RuleEffect.ask && !needsConsent)) ||
         neverAsks) {
+      if (canLookUp &&
+          tool is MayBeDecidedOnPhone &&
+          (tool as MayBeDecidedOnPhone).mayBeDecidedOnPhone(arguments)) {
+        return const CallNeedsLookUp();
+      }
       return CallAllowed(
         risk,
         keepsInstructions: keepsInstructions,

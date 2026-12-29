@@ -44,6 +44,8 @@ final class ScreenHands {
       'pinch' => _pinch(step),
       'send' => _close(step, ScreenDealKind.send),
       'pay' => _close(step, ScreenDealKind.pay),
+      'confirm' => _close(step, ScreenDealKind.confirm),
+      'type_secret' => _typeSecret(step),
       _ => _press(step.key, step),
     };
   }
@@ -109,8 +111,10 @@ final class ScreenHands {
     if (element == null) {
       throw const PhoneToolError('Say which button, with element or find.');
     }
-    // Sending can be allowed for good, and paying never.
-    if (kind == ScreenDealKind.send) targets.refuseCost(element);
+    // Sending can be allowed for good, and the others never.
+    if (kind != ScreenDealKind.pay) {
+      targets.refuseMore(element, isConfirmed: kind == ScreenDealKind.confirm);
+    }
     return ScreenDeal.of(kind, seen, element);
   }
 
@@ -138,7 +142,8 @@ final class ScreenHands {
     final whole = isAdded ? '${field.text ?? ''}$text' : text;
     if (field.isSecret || isCardNumber(text) || isCardNumber(whole)) {
       throw const PhoneToolError(
-        'The user types passwords, codes and card numbers themselves.',
+        'The user types passwords, codes and card numbers themselves. When they '
+        'have given you one in a message for this, use the action type_secret.',
       );
     }
     if (!field.isEditable) {
@@ -155,6 +160,49 @@ final class ScreenHands {
       await _press(ScreenKey.enter, step);
     }
     return isShown ? null : 'The field does not show the text as you wrote it.';
+  }
+
+  /// Types what the user wrote in a message, into the field they were asked
+  /// about. What comes back never has it.
+  Future<String?> _typeSecret(ScreenStep step) async {
+    final asked = _control.secrets.remove(_request.context.callId);
+    final (:field, :text) = secretIn(_control.seen!, _targets, step);
+    if (asked == null ||
+        asked.text != text ||
+        asked.field.label != field.label ||
+        asked.field.resource != field.resource) {
+      throw const PhoneToolError(
+        'This is another field than the one the user was asked about, so nothing '
+        'was typed. Ask again if it is still right.',
+      );
+    }
+    await _touching(step, field);
+    await _screen.type(field.id, text, isSecret: true);
+    return 'It was typed. Whether it is right shows only when it is used.';
+  }
+
+  /// The field that [step] names and what the runtime found for it.
+  static ({ScreenElement field, String text}) secretIn(
+    ScreenPicture seen,
+    ScreenTargets targets,
+    ScreenStep step,
+  ) {
+    final field = targets.element(step, isField: true);
+    if (field == null) {
+      throw const PhoneToolError('Say which field, with element or find.');
+    }
+    if (!field.isEditable) {
+      throw const PhoneToolError('Nothing can be written there.');
+    }
+    final text = step.args.text('secret', max: 200);
+    if (text == null) {
+      throw const PhoneToolError(
+        'These words are in no message of the user. Give in after the words that '
+        'stand right before the password, and in before those behind it when it '
+        'has blanks. Never write the password itself.',
+      );
+    }
+    return (field: field, text: text);
   }
 
   ScreenElement _selected() =>

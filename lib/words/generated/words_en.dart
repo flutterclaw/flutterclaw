@@ -2601,21 +2601,21 @@ class WordsEn extends Words {
 
   @override
   String get appsCanReadMore =>
-      'In every app you allow, also in the settings and in the notifications';
+      'In every app you allow, also in the settings and in the notifications. Banks, password managers and stores you allow by name, on this phone.';
 
   @override
   String get appsCanAsk => 'Ask first';
 
   @override
   String get appsCanAskMore =>
-      'Before anything that costs money, and before a message to somebody new';
+      'Each time before something costs money, is installed or removed, gets a right or shows a secret, and before a message to somebody new';
 
   @override
   String get appsCanNever => 'Never';
 
   @override
   String get appsCanNeverMore =>
-      'See passwords, use banks, wallets or stores, or change permissions and security';
+      'Answer its own requests, change what FlutterClaw may do, or touch the lock of your phone';
 
   @override
   String get appsAllowed => 'Allowed apps';
@@ -2662,6 +2662,39 @@ class WordsEn extends Words {
       'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
 
   @override
+  String appsCareTitle(String app) {
+    return 'Allow $app?';
+  }
+
+  @override
+  String appsCareRights(String app) {
+    return '$app decides what apps may do and how your phone is protected. The routine can read what is there. It can’t change anything there, because it has nobody to ask.';
+  }
+
+  @override
+  String appsCareInstalls(String app) {
+    return '$app installs and removes apps. The routine can look around there. It can’t install or remove anything, because it has nobody to ask.';
+  }
+
+  @override
+  String appsCareSecrets(String app) {
+    return '$app holds passwords or codes. The agent, and the model it uses, can read those that are on the screen.';
+  }
+
+  @override
+  String appsCareMoney(String app) {
+    return '$app is about your money. The routine can read what is there. It can’t pay or confirm anything, because it has nobody to ask.';
+  }
+
+  @override
+  String appsCareCommands(String app) {
+    return '$app runs commands on your phone. The routine can run any command there without asking you.';
+  }
+
+  @override
+  String get appsCareAllow => 'Allow';
+
+  @override
   String get appsAway => 'When you are not there';
 
   @override
@@ -2673,7 +2706,7 @@ class WordsEn extends Words {
 
   @override
   String get appsWakeOffMore =>
-      'Only a phone that answers all the time can do this. You turn that on in “Server”.';
+      'Only a phone that answers all the time does this. You turn that on in “Server”.';
 
   @override
   String get appsWakeLock =>

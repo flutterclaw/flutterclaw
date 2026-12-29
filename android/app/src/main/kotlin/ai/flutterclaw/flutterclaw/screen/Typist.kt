@@ -47,6 +47,18 @@ internal class Typist(private val service: AccessibilityService, private val che
         throw NativeError("failed", "The app did not take the text")
     }
 
+    /**
+     * Writes into a field that hides its text, so that nobody can see whether it is right. Only the
+     * way that says itself whether it worked is taken: the clipboard is for no password.
+     */
+    fun writeHidden(field: AccessibilityNodeInfo, text: String) {
+        if (!field.isEditable) throw NativeError("failed", "The element does not take text")
+        checkTurn()
+        if (!field.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, setting(text))) {
+            throw NativeError("failed", "The app did not take the text")
+        }
+    }
+
     private fun textOf(field: AccessibilityNodeInfo) =
         if (field.isShowingHintText) "" else field.text?.toString().orEmpty()
 

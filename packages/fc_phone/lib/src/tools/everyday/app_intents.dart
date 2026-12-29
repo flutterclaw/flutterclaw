@@ -36,11 +36,14 @@ typedef FindApp = PhoneApp? Function(List<PhoneApp> apps, String name);
 
 /// Starts what the arguments say, or says on a card what that would be.
 final class AppIntents {
-  const AppIntents(this._request, this._pages, this._findApp);
+  const AppIntents(this._request, this._pages, this._findApp, this._named);
 
   final ToolRequest _request;
   final AppPages _pages;
   final FindApp _findApp;
+
+  /// For the apps that the user has to have read on the card.
+  final NamedApps _named;
 
   static const int _most = 2000;
   static const int _mostExtras = 20;
@@ -52,6 +55,8 @@ final class AppIntents {
     // Null when the phone does not say which app that would be.
     final target = found?.target;
     final isChoice = target?.isChoice ?? false;
+    final app = target == null || isChoice ? null : await _appOf(target);
+    _named.show(_request.context.callId, [?app]);
     return card(
       say,
       isChoice
@@ -64,6 +69,7 @@ final class AppIntents {
       ),
       lines: [
         if (target != null && !isChoice) quoted(target.name),
+        if (app?.care case final care?) explainCare(say, app!.name, care),
         if (isChoice ? null : target?.id ?? intent.appId case final id?)
           say('App {name}', {'name': oneLineOf(id, 200)}),
         if (intent.page case final page?)
@@ -90,6 +96,7 @@ final class AppIntents {
           }),
       ],
       canBeUndone: false,
+      isDecidedOnPhone: app?.care != null,
       // Another word in the data is another question.
       always: target == null || isChoice
           ? null
@@ -120,6 +127,9 @@ final class AppIntents {
   Future<ToolResult> start() async {
     await _request.need(PhoneAbility.apps);
     final (:intent, :target) = await _wanted();
+    if (!target.isChoice) {
+      _named.check(_request.context.callId, [await _appOf(target)]);
+    }
     await _request.wait(_pages.start(intent, target: target));
     return answer({
       'started': target.isChoice ? null : target.name,
@@ -171,8 +181,15 @@ final class AppIntents {
         'can be started with.',
       );
     }
-    _check(target.id, target.name);
+    refuseProtected(target.id, target.name);
     return (intent: intent, target: target);
+  }
+
+  /// What the phone knows about [target], also when it has no icon.
+  Future<PhoneApp> _appOf(AppTarget target) async {
+    final apps = await _request.wait(_request.phone.apps.list(isAll: true));
+    return apps.where((app) => app.id == target.id).firstOrNull ??
+        PhoneApp(id: target.id, name: target.name);
   }
 
   AppIntent _intentFor(String? app) {
@@ -207,20 +224,8 @@ final class AppIntents {
       throw PhoneToolError('No app named "$name" is installed.');
     }
     final id = app?.id ?? name;
-    _check(id, app?.name ?? id);
+    refuseProtected(id, app?.name ?? id, app);
     return id;
-  }
-
-  /// This app, and those that are only for the user.
-  static void _check(String id, String name) {
-    if (reasonToProtect(id) case final reason?) {
-      throw PhoneToolError(
-        '${oneLineOf(name, 60)} is not for agents: $reason. The user can open '
-        'it themselves.',
-        // The name is what its maker wrote.
-        wasExecuted: true,
-      );
-    }
   }
 
   static String? _plain(String name, String? value) {

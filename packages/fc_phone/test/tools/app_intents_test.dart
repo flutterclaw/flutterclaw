@@ -99,6 +99,25 @@ void main() {
     }
   });
 
+  test(
+    'an app about money is started only when the card has named it',
+    () async {
+      h.phone.apps.installed.add(
+        const PhoneApp(id: 'com.my.bank', name: 'My Bank', care: AppCare.money),
+      );
+      h.phone.apps.pages!.target = const AppTarget(
+        id: 'com.my.bank',
+        name: 'My Bank',
+      );
+      final call = intent({'target': 'https://bank.example/pay'});
+      expect(await h.refused('open', call), contains('My Bank by name'));
+      expect(h.phone.apps.pages!.started, isEmpty);
+      final card = await h.card('open', call);
+      expect(card.isDecidedOnPhone, isTrue);
+      expect(card.action, contains('is about your money'));
+    },
+  );
+
   test('says when the user will be asked for the app', () async {
     h.phone.apps.pages!.target = const AppTarget(
       id: 'android',
@@ -116,7 +135,7 @@ void main() {
   });
 
   test('refuses what agents must not start, whatever leads there', () async {
-    for (final id in ['ai.flutterclaw.flutterclaw', 'com.termux']) {
+    for (final id in ['ai.flutterclaw.flutterclaw', 'com.android.keyguard']) {
       h.phone.apps.pages!.target = AppTarget(id: id, name: 'It');
       final message = await h.refused('open', intent({'target': 'geo:0,0'}));
       expect(message, contains('not for agents'), reason: id);

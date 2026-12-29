@@ -2,6 +2,7 @@ package ai.flutterclaw.fc_native.apps
 
 import ai.flutterclaw.fc_native.NativeError
 import ai.flutterclaw.fc_native.ScreenApp
+import ai.flutterclaw.fc_native.ScreenCare
 import ai.flutterclaw.fc_native.core.Failures
 import ai.flutterclaw.fc_native.core.reporting
 import android.app.ActivityManager
@@ -16,13 +17,14 @@ import android.provider.Settings
 
 /**
  * The apps of the phone, and what an agent could do with each of them. [isProtected] tells those
- * that no agent may use. While [isOperating], the system lets this app open others at any time.
+ * that no agent may use, and [careOf] those that the user has to allow by name. While [isOperating], the system lets this app open others at any time.
  */
 class InstalledApps(
     private val context: Context,
     private val isOnScreen: () -> Boolean,
     private val isOperating: () -> Boolean,
     private val isProtected: (String) -> Boolean,
+    private val careOf: (String) -> ScreenCare? = { null },
 ) {
     private val packages = context.packageManager
 
@@ -39,6 +41,7 @@ class InstalledApps(
             isMessenger = app.packageName in messengers,
             isSystem = app.flags and ApplicationInfo.FLAG_SYSTEM != 0,
             hasIcon = hasIcon,
+            care = careOf(app.packageName),
         )
         val withIcon = packages.queryIntentActivities(launcher, 0)
             .distinctBy { it.activityInfo.packageName }

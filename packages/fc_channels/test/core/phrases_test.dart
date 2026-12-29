@@ -21,6 +21,7 @@ void main() {
 
   ApprovalPrompt approval({
     bool isOnlyForApp = false,
+    bool isDecidedOnPhone = false,
     String? typedCode,
     List<ApprovalChoice> choices = ApprovalChoice.values,
   }) => ApprovalPrompt(
@@ -36,6 +37,7 @@ void main() {
     risk: ToolRisk.control,
     choices: choices,
     isOnlyForApp: isOnlyForApp,
+    isDecidedOnPhone: isDecidedOnPhone,
     typedCode: typedCode,
   );
 
@@ -45,6 +47,7 @@ void main() {
         approval(),
         approval(choices: const [ApprovalChoice.once, ApprovalChoice.deny]),
         approval(isOnlyForApp: true),
+        approval(isDecidedOnPhone: true),
         approval(typedCode: '4821'),
         approval(
           typedCode: '4821',

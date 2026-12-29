@@ -59,6 +59,7 @@ final class ApprovalPrompt extends OpenPrompt {
     this.facts = const ActionFacts(),
     this.isOnlyForApp = false,
     this.goesOnInApp = false,
+    this.isDecidedOnPhone = false,
     this.typedCode,
   });
 
@@ -92,6 +93,10 @@ final class ApprovalPrompt extends OpenPrompt {
   /// to do the rest. So nobody can allow it while the app is not on the screen.
   final bool goesOnInApp;
 
+  /// As in [ToolActionSummary]: only the app on this phone, its notifications and
+  /// its bar can allow it. Everybody who may approve can still refuse.
+  final bool isDecidedOnPhone;
+
   /// What somebody has to write in a chat with the permission. An agent operates
   /// the messengers of this phone, and could have left a message there that is
   /// sent later. The code stands only in the question, which no agent sees
@@ -99,7 +104,8 @@ final class ApprovalPrompt extends OpenPrompt {
   final String? typedCode;
 
   /// Whether a button or a word in a messenger is enough. Refusing it always is.
-  bool get canBeAllowedInChats => !isOnlyForApp && !goesOnInApp;
+  bool get canBeAllowedInChats =>
+      !isOnlyForApp && !goesOnInApp && !isDecidedOnPhone;
 }
 
 @immutable

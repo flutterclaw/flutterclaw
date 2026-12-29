@@ -82,8 +82,23 @@ class ScreenActionsTest : ScreenTest() {
         showBar(MAIL)
         show(node(text = "x") { isEditable = true; isPassword = true })
         val id = run { snapshot(50, false) }.elements.single().id
-        assertEquals("protected", failure { setText(id, "secret", false, MAIL) })
-        assertEquals("protected", failure { setText(id, "secret", true, MAIL) })
+        assertEquals("protected", failure { setText(id, "secret", false, false, MAIL) })
+        assertEquals("protected", failure { setText(id, "secret", true, false, MAIL) })
+    }
+
+    @Test
+    fun `a password the user has given is typed without the clipboard`() {
+        showBar(MAIL)
+        val taken = mutableListOf<Pair<Int, String?>>()
+        val field = node(text = null) { isEditable = true; isPassword = true }
+        shadowOf(field).setOnPerformActionListener { action, more ->
+            taken += action to more?.getCharSequence(ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE)?.toString()
+            action == AccessibilityNodeInfo.ACTION_SET_TEXT
+        }
+        show(field)
+        val id = run { snapshot(50, false) }.elements.single().id
+        assertTrue(run { setText(id, "example", false, true, MAIL) })
+        assertEquals(listOf<Pair<Int, String?>>(AccessibilityNodeInfo.ACTION_SET_TEXT to "example"), taken)
     }
 
     @Test

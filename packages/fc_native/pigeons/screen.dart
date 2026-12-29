@@ -89,11 +89,16 @@ class ScreenSnapshot {
     required this.elements,
     required this.windowApps,
     required this.wasTruncated,
+    this.care,
   });
 
-  /// The app in front.
+  /// The app in front. Pages of the system that only the user decides about have
+  /// a name of their own, which begins with that of their app and a `#`.
   String packageName;
   String appName;
+
+  /// Why the user has to decide about it by name, or null.
+  ScreenCare? care;
 
   /// Whether the user allowed it. Otherwise there are no elements.
   bool isAllowed;
@@ -116,10 +121,29 @@ class ScreenSnapshot {
 }
 
 class ScreenWindowApp {
-  ScreenWindowApp({required this.packageName, required this.name});
+  ScreenWindowApp({required this.packageName, required this.name, this.care});
 
   String packageName;
   String name;
+  ScreenCare? care;
+}
+
+/// What an app does that its user has to know before an agent may use it.
+enum ScreenCare {
+  /// It decides what apps may do, or how the phone is protected.
+  rights,
+
+  /// It installs and removes apps.
+  installs,
+
+  /// It holds passwords or codes.
+  secrets,
+
+  /// It pays or holds money.
+  money,
+
+  /// It runs commands on the phone.
+  commands,
 }
 
 /// The way of a finger over the screen.
@@ -222,13 +246,17 @@ class ScreenApp {
     required this.isMessenger,
     required this.isSystem,
     required this.hasIcon,
+    this.care,
   });
 
   String packageName;
   String name;
 
-  /// No agent may use it.
+  /// No agent may use it: it is this app, or the lock.
   bool isProtected;
+
+  /// Why the user has to decide about it by name, or null.
+  ScreenCare? care;
 
   /// It opens every page of the web.
   bool isBrowser;
@@ -323,8 +351,8 @@ class ScreenQuestionButton {
 /// [apps], [opensFromAnywhere], [openAddress] and [openApp] without the bar need no access.
 ///
 /// Every action fails with `locked` while the phone is locked, with `protected`
-/// on screens we never touch (password managers, payment, system permission
-/// dialogs, pages of the settings that give rights, our own approvals), and with `stopped` after the user pressed Stop.
+/// on what we never touch (this app, pages where its rights are, the lock of the
+/// phone, our own questions), and with `stopped` after the user pressed Stop.
 /// While the user has the phone or is asked something, it fails with `paused`. A
 /// touch that the user interrupted fails with it too, and may have arrived.
 @HostApi()
@@ -363,8 +391,15 @@ abstract class ScreenHostApi {
 
   /// Writes into a field, in the ways the app may understand one after the
   /// other. [isAdded] keeps what is there. Returns whether the field shows it.
+  /// A field for a password takes only text that [isSecret], and never shows it.
   @async
-  bool setText(int id, String text, bool isAdded, String expectedPackage);
+  bool setText(
+    int id,
+    String text,
+    bool isAdded,
+    bool isSecret,
+    String expectedPackage,
+  );
 
   /// Scrolls the list that [id] is in, or the largest one.
   @async

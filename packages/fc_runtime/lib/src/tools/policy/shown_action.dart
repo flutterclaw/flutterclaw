@@ -58,6 +58,7 @@ ToolActionSummary shownRequests(
     scope: card.scope,
     scopeLabel: card.scopeLabel,
     facts: shown.facts,
+    isDecidedOnPhone: shown.isDecidedOnPhone,
   );
 }
 
@@ -96,6 +97,7 @@ ToolActionSummary shownAction(
         ? null
         : withVisibleControls(scopeLabel, say),
     facts: shownFacts(own.facts, say),
+    isDecidedOnPhone: own.isDecidedOnPhone,
     grants: findings.isNotEmpty
         ? const {}
         : {

@@ -1,5 +1,6 @@
 package ai.flutterclaw.flutterclaw.screen
 
+import ai.flutterclaw.fc_native.ScreenCare
 import ai.flutterclaw.fc_native.ScreenKey
 import android.accessibilityservice.AccessibilityService
 import android.app.Notification
@@ -38,21 +39,13 @@ class ScreenPrivacyTest : ScreenTest() {
         assertEquals(listOf(true, true), elements.map { it.isPassword })
         assertTrue(elements.none { it.text != null })
         assertEquals("Password", elements.first().hint)
-        assertEquals("protected", failure { setText(0, "x", false, MAIL) })
+        assertEquals("protected", failure { setText(0, "x", false, false, MAIL) })
     }
 
     @Test
-    @Suppress("DEPRECATION")
-    fun `protected apps are neither seen nor touched`() {
-        val vault = Intent("android.service.autofill.AutofillService").setPackage("org.vault")
-        shadowOf(application.packageManager).addResolveInfoForIntent(
-            vault,
-            ResolveInfo().apply { serviceInfo = ServiceInfo().apply { packageName = "org.vault"; name = "S" } },
-        )
-        showBar()
-        val apps = listOf(
-            application.packageName, "com.google.android.permissioncontroller", "org.vault", "com.android.vending",
-        )
+    fun `this app and the lock are neither seen nor touched, whatever was allowed`() {
+        val apps = listOf(application.packageName, "com.android.keyguard")
+        showBar(*apps.toTypedArray())
         for (app in apps) {
             show(node(app, "Allow", change = { isClickable = true }))
             assertEquals("protected", failure { snapshot(10, false) }, app)
@@ -64,6 +57,50 @@ class ScreenPrivacyTest : ScreenTest() {
         // The way out is open.
         run { press(ScreenKey.HOME, null) }
         assertEquals(listOf(AccessibilityService.GLOBAL_ACTION_HOME), shadowOf(service).globalActionsPerformed)
+    }
+
+    @Test
+    @Suppress("DEPRECATION")
+    fun `an app says why its user decides about it, and works once they have allowed it`() {
+        val vault = Intent("android.service.autofill.AutofillService").setPackage("org.vault")
+        shadowOf(application.packageManager).addResolveInfoForIntent(
+            vault,
+            ResolveInfo().apply { serviceInfo = ServiceInfo().apply { packageName = "org.vault"; name = "S" } },
+        )
+        val cares = mapOf(
+            "com.google.android.permissioncontroller" to ScreenCare.RIGHTS,
+            "com.miui.securitycenter" to ScreenCare.RIGHTS,
+            "com.oneplus.settings" to ScreenCare.RIGHTS,
+            "com.miui.packageinstaller" to ScreenCare.INSTALLS,
+            "com.android.vending" to ScreenCare.INSTALLS,
+            "org.vault" to ScreenCare.SECRETS,
+            "com.azure.authenticator" to ScreenCare.SECRETS,
+            "com.my.bank" to ScreenCare.MONEY,
+            "com.termux" to ScreenCare.COMMANDS,
+        )
+        for ((app, care) in cares) {
+            showBar()
+            show(node(app, "Allow", change = { isClickable = true }))
+            // Only its name is known before.
+            val before = run { snapshot(10, false) }
+            assertEquals(care, before.care, app)
+            assertEquals(false, before.isAllowed, app)
+            assertTrue(before.elements.isEmpty(), app)
+            assertEquals("notFound", failure { touch(at(10, 10), app) }, app)
+            run { allowApps(listOf(app)) }
+            assertEquals(1, run { snapshot(10, false) }.elements.size, app)
+        }
+    }
+
+    @Test
+    fun `nobody gives or takes the rights of this app in another one`() {
+        val ours = application.applicationInfo.loadLabel(application.packageManager).toString()
+        for (app in listOf("com.google.android.permissioncontroller", "com.android.vending")) {
+            showBar(app)
+            show(node(app, children = arrayOf(node(app, "Allow $ours to record audio?"), node(app, "Allow"))))
+            assertEquals("protected", failure { snapshot(10, false) }, app)
+            assertEquals("protected", failure { touch(at(10, 10), app) }, app)
+        }
     }
 
     @Test
@@ -84,7 +121,7 @@ class ScreenPrivacyTest : ScreenTest() {
         assertEquals("protected", failure { tapElement(allow, false, SYSTEM_UI) })
         assertEquals("protected", failure { touch(at(10, 10), SYSTEM_UI) })
         assertEquals("protected", failure { touch(way(10, 10, 10, 50, 100), SYSTEM_UI) })
-        assertEquals("protected", failure { setText(allow, "yes", false, SYSTEM_UI) })
+        assertEquals("protected", failure { setText(allow, "yes", false, false, SYSTEM_UI) })
         assertEquals("protected", failure { press(ScreenKey.ENTER, SYSTEM_UI) })
         // Looking does no harm, and the status bar is on every picture.
         assertEquals(1, run { snapshot(10, false) }.elements.size)
@@ -94,16 +131,17 @@ class ScreenPrivacyTest : ScreenTest() {
     }
 
     @Test
-    fun `pages of the system that ask or give rights are protected`() {
+    fun `questions of the system are allowed by themselves`() {
         showBar()
         // Recording the screen is allowed in an activity of the system.
         show(node(SYSTEM_UI, "Start now"))
-        assertEquals("protected", failure { snapshot(10, false) })
-        for (app in listOf("com.miui.securitycenter", "com.oneplus.settings")) {
-            show(node(app, children = arrayOf(node(app, "Display"))))
-            assertEquals("protected", failure { snapshot(10, false) }, app)
-            assertEquals("protected", failure { touch(at(10, 10), app) }, app)
-        }
+        val question = run { snapshot(10, false) }
+        assertEquals(ProtectedApps.SYSTEM_QUESTIONS, question.packageName)
+        assertEquals(ScreenCare.RIGHTS, question.care)
+        assertEquals(false, question.isAllowed)
+        assertEquals("notFound", failure { touch(at(10, 10), SYSTEM_UI) })
+        run { allowApps(listOf(ProtectedApps.SYSTEM_QUESTIONS)) }
+        assertEquals(1, run { snapshot(10, false) }.elements.size)
     }
 
     private fun page(title: String?, vararg rows: String) {
@@ -127,8 +165,21 @@ class ScreenPrivacyTest : ScreenTest() {
         )
         for (title in guarded) {
             page(title, "Ein")
+            val seen = run { snapshot(10, false) }
+            assertEquals(ProtectedApps.SETTINGS_RIGHTS, seen.packageName, title)
+            assertEquals(false, seen.isAllowed, title)
+            assertEquals("notFound", failure { touch(at(50, 300), SETTINGS) }, title)
+        }
+        run { allowApps(listOf(SETTINGS, ProtectedApps.SETTINGS_RIGHTS)) }
+        for (title in guarded) {
+            page(title, "Ein")
+            assertTrue(run { snapshot(10, false) }.elements.isNotEmpty(), title)
+        }
+        // The lock of the phone is for nobody else.
+        for (title in listOf("Displaysperre", "Screen lock", "Fingerprint Unlock")) {
+            page(title, "PIN")
             assertEquals("protected", failure { snapshot(10, false) }, title)
-            assertEquals("protected", failure { touch(at(50, 300), SETTINGS) }, title)
+            assertEquals("protected", failure { touch(at(50, 300), ProtectedApps.SETTINGS_RIGHTS) }, title)
             assertEquals("protected", failure { screenshot(500, 80, emptyList()) }, title)
         }
         // Wherever this app stands, its own rights can be changed.
@@ -138,12 +189,14 @@ class ScreenPrivacyTest : ScreenTest() {
     }
 
     @Test
-    fun `settings whose pages have no names that are known are protected`() {
+    fun `settings whose pages have no names that are known give rights`() {
         titles = mapOf("accessibility_settings" to "Accessibility")
-        showBar(SETTINGS)
+        showBar(MAIL)
         page("Sound", "Volume")
-        assertEquals("protected", failure { snapshot(10, false) })
-        assertEquals("protected", failure { openApp(SETTINGS) })
+        val seen = run { snapshot(10, false) }
+        assertEquals(SETTINGS, seen.packageName)
+        assertEquals(ScreenCare.RIGHTS, seen.care)
+        assertEquals(false, seen.isAllowed)
     }
 
     @Test
@@ -170,7 +223,8 @@ class ScreenPrivacyTest : ScreenTest() {
         val apps = run { apps(isAll = false) }.associateBy { it.packageName }
         val ours = application.packageName
         assertEquals(filters.keys + ours, apps.keys)
-        assertEquals(setOf("com.my.bank", ours), apps.filterValues { it.isProtected }.keys)
+        assertEquals(setOf(ours), apps.filterValues { it.isProtected }.keys)
+        assertEquals(mapOf("com.my.bank" to ScreenCare.MONEY), apps.mapValues { it.value.care }.filterValues { it != null })
         assertEquals(setOf("com.net"), apps.filterValues { it.isBrowser }.keys)
         assertEquals(setOf("com.other.telegram"), apps.filterValues { it.isMessenger }.keys)
     }

@@ -195,6 +195,7 @@ final class FakeScreen implements ScreenControl {
       isDialog: view.isDialog,
       isKeyboardOpen: view.isKeyboardOpen,
       windowApps: view.windowApps,
+      cares: view.cares,
     );
   }
 
@@ -239,11 +240,17 @@ final class FakeScreen implements ScreenControl {
       _touch('screen.touch', {'fingers': fingers});
 
   @override
-  Future<bool> type(int element, String text, {bool isAdded = false}) async {
+  Future<bool> type(
+    int element,
+    String text, {
+    bool isAdded = false,
+    bool isSecret = false,
+  }) async {
     await _touch('screen.type', {
       'element': element,
       'text': text,
       'isAdded': isAdded,
+      if (isSecret) 'isSecret': true,
     });
     return showsText;
   }

@@ -1,5 +1,5 @@
 import 'package:fc_design/fc_design.dart';
-import 'package:fc_phone/fc_phone.dart' show Phone, PhoneApp;
+import 'package:fc_phone/fc_phone.dart' show Phone, PhoneApp, withPages;
 import 'package:flutter/widgets.dart';
 
 import '../../../words/words.dart';
@@ -7,7 +7,7 @@ import '../../../words/words.dart';
 /// The apps of [phone] by their names in the system. Empty when it does not say.
 Future<Map<String, PhoneApp>> appsById(Phone phone) async {
   try {
-    return {for (final app in await phone.apps.list()) app.id: app};
+    return {for (final app in withPages(await phone.apps.list())) app.id: app};
   } on Exception {
     return const {};
   }

@@ -207,6 +207,7 @@ void main() {
       bool isMessenger = false,
       bool isSystem = false,
       bool hasIcon = true,
+      ScreenCare? care,
     }) => ScreenApp(
       packageName: id,
       name: name,
@@ -215,15 +216,23 @@ void main() {
       isMessenger: isMessenger,
       isSystem: isSystem,
       hasIcon: hasIcon,
+      care: care,
     );
     fake.screen.installed = [
       app('b', 'zoo', isProtected: true),
-      app('a', 'Ant', isBrowser: true, isMessenger: true),
+      app(
+        'a',
+        'Ant',
+        isBrowser: true,
+        isMessenger: true,
+        care: ScreenCare.money,
+      ),
       app('c', 'keys', isSystem: true, hasIcon: false),
     ];
     final apps = await PhoneApps(fake.screen, fake.intents).list();
     expect([for (final app in apps) app.name], ['Ant', 'zoo']);
     expect([for (final app in apps) app.isProtected], [false, true]);
+    expect([for (final app in apps) app.care], [AppCare.money, null]);
     expect([for (final app in apps) app.isBrowser], [true, false]);
     expect([for (final app in apps) app.isMessenger], [true, false]);
     final all = await PhoneApps(fake.screen, fake.intents).list(isAll: true);

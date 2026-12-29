@@ -53,6 +53,12 @@ abstract interface class KeepsAnswers {
   bool keepsAnswerAfterStrangers(JsonMap arguments);
 }
 
+/// A tool with calls of which only a look at the phone shows whether the owner
+/// has to decide them there. See [ToolActionSummary.isDecidedOnPhone].
+abstract interface class MayBeDecidedOnPhone {
+  bool mayBeDecidedOnPhone(JsonMap arguments);
+}
+
 /// A tool that looks things up before it can say what a call does, such as the
 /// title of an event or the present text of a file.
 abstract interface class LooksUpCalls {

@@ -2740,17 +2740,17 @@
   "@appsCanRead": {
     "description": "What agents do in other apps"
   },
-  "appsCanReadMore": "In every app you allow, also in the settings and in the notifications",
+  "appsCanReadMore": "In every app you allow, also in the settings and in the notifications. Banks, password managers and stores you allow by name, on this phone.",
   "appsCanAsk": "Ask first",
   "@appsCanAsk": {
     "description": "What agents do before something that costs money"
   },
-  "appsCanAskMore": "Before anything that costs money, and before a message to somebody new",
+  "appsCanAskMore": "Each time before something costs money, is installed or removed, gets a right or shows a secret, and before a message to somebody new",
   "appsCanNever": "Never",
   "@appsCanNever": {
     "description": "Above the list of what agents never do in other apps"
   },
-  "appsCanNeverMore": "See passwords, use banks, wallets or stores, or change permissions and security",
+  "appsCanNeverMore": "Answer its own requests, change what FlutterClaw may do, or touch the lock of your phone",
   "appsAllowed": "Allowed apps",
   "appsAllowedMore": "Agents use these without asking again, also in routines.",
   "appsAllowedNone": "None yet",
@@ -2812,10 +2812,63 @@
   "@appsAboveMore": {
     "description": "Below appsAbove. The quoted words are the name of the page in the settings of Android, in the language of the user"
   },
+  "appsCareTitle": "Allow {app}?",
+  "@appsCareTitle": {
+    "description": "Title of a question before a routine may use an app about money, passwords or rights. The message says what can happen",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "appsCareRights": "{app} decides what apps may do and how your phone is protected. The routine can read what is there. It can’t change anything there, because it has nobody to ask.",
+  "@appsCareRights": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "appsCareInstalls": "{app} installs and removes apps. The routine can look around there. It can’t install or remove anything, because it has nobody to ask.",
+  "@appsCareInstalls": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "appsCareSecrets": "{app} holds passwords or codes. The agent, and the model it uses, can read those that are on the screen.",
+  "@appsCareSecrets": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "appsCareMoney": "{app} is about your money. The routine can read what is there. It can’t pay or confirm anything, because it has nobody to ask.",
+  "@appsCareMoney": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "appsCareCommands": "{app} runs commands on your phone. The routine can run any command there without asking you.",
+  "@appsCareCommands": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "appsCareAllow": "Allow",
+  "@appsCareAllow": {
+    "description": "Button under appsCareTitle"
+  },
   "appsAway": "When you are not there",
   "appsWake": "Wake the screen",
   "appsWakeMore": "For routines and messages from you while the phone lies around. Agents use other apps then as if you had unlocked it.",
-  "appsWakeOffMore": "Only a phone that answers all the time can do this. You turn that on in “Server”.",
+  "appsWakeOffMore": "Only a phone that answers all the time does this. You turn that on in “Server”.",
   "appsWakeLock": "A phone with a PIN, a pattern or a fingerprint stays locked, and agents can’t use other apps until you unlock it. A lock that opens with a swipe is no obstacle.",
   "askAllowed": "You allowed it",
   "askAllowedChat": "You allowed it for this chat",

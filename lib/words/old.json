@@ -1,5 +1,9 @@
 {
   "ar": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsAnswersText",
     "channelsBackgroundIos",
     "channelsFirstSelfText",
@@ -34,6 +38,10 @@
     "welcomeServerAboutApple"
   ],
   "cs": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsAnswersText",
     "channelsBackgroundIos",
     "channelsFirstSelfText",
@@ -68,6 +76,10 @@
     "welcomeServerAboutApple"
   ],
   "de": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsAnswersText",
     "channelsBackgroundIos",
     "channelsFirstSelfText",
@@ -102,6 +114,10 @@
     "welcomeServerAboutApple"
   ],
   "es": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsAnswersText",
     "channelsBackgroundIos",
     "channelsFirstSelfText",
@@ -136,6 +152,10 @@
     "welcomeServerAboutApple"
   ],
   "fr": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsAnswersText",
     "channelsBackgroundIos",
     "channelsFirstSelfText",
@@ -170,6 +190,10 @@
     "welcomeServerAboutApple"
   ],
   "hi": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsAnswersText",
     "channelsBackgroundIos",
     "channelsFirstSelfText",
@@ -204,6 +228,10 @@
     "welcomeServerAboutApple"
   ],
   "id": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsAnswersText",
     "channelsBackgroundIos",
     "channelsFirstSelfText",
@@ -238,6 +266,10 @@
     "welcomeServerAboutApple"
   ],
   "it": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsAnswersText",
     "channelsBackgroundIos",
     "channelsFirstSelfText",
@@ -272,6 +304,10 @@
     "welcomeServerAboutApple"
   ],
   "ja": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsAnswersText",
     "channelsBackgroundIos",
     "channelsFirstSelfText",
@@ -306,6 +342,10 @@
     "welcomeServerAboutApple"
   ],
   "ko": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsAnswersText",
     "channelsBackgroundIos",
     "channelsFirstSelfText",
@@ -340,6 +380,10 @@
     "welcomeServerAboutApple"
   ],
   "nl": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsAnswersText",
     "channelsBackgroundIos",
     "channelsFirstSelfText",
@@ -374,6 +418,10 @@
     "welcomeServerAboutApple"
   ],
   "pl": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsAnswersText",
     "channelsBackgroundIos",
     "channelsFirstSelfText",
@@ -408,6 +456,10 @@
     "welcomeServerAboutApple"
   ],
   "pt": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsAnswersText",
     "channelsBackgroundIos",
     "channelsFirstSelfText",
@@ -442,6 +494,10 @@
     "welcomeServerAboutApple"
   ],
   "ru": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsAnswersText",
     "channelsBackgroundIos",
     "channelsFirstSelfText",
@@ -476,6 +532,10 @@
     "welcomeServerAboutApple"
   ],
   "th": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsAnswersText",
     "channelsBackgroundIos",
     "channelsFirstSelfText",
@@ -510,6 +570,10 @@
     "welcomeServerAboutApple"
   ],
   "tr": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsAnswersText",
     "channelsBackgroundIos",
     "channelsFirstSelfText",
@@ -544,6 +608,10 @@
     "welcomeServerAboutApple"
   ],
   "uk": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsAnswersText",
     "channelsBackgroundIos",
     "channelsFirstSelfText",
@@ -578,6 +646,10 @@
     "welcomeServerAboutApple"
   ],
   "vi": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsAnswersText",
     "channelsBackgroundIos",
     "channelsFirstSelfText",
@@ -612,6 +684,10 @@
     "welcomeServerAboutApple"
   ],
   "zh": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsAnswersText",
     "channelsBackgroundIos",
     "channelsFirstSelfText",

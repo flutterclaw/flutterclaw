@@ -119,18 +119,50 @@ would teach people to press *Allow* without reading. What limits the damage is t
 names the app, that paying and writing to somebody new are asked by themselves, and the rules below,
 which no permission changes.
 
-**Never.** An agent neither sees nor touches our own app, the pages where apps get their rights, are
-installed or removed, password managers, apps for codes, wallets
-and payment. A field for a password has no content for it, takes none from it, and is black in its
-pictures. The native half enforces this for every look and every touch, whatever the agent was
-allowed. The list of apps names these as not for agents.
+**Never.** Two things are for no agent, whatever its user allows: our own app, where requests are
+answered, with every page of the system on which it stands, and the lock of the phone. The native half
+enforces this for every look and every touch.
+
+**Apps that are allowed by name.** The user decides about every other app, but some do more than others:
+
+| What it does | Such as | Asked each time in it |
+|---|---|---|
+| gives rights or protects the phone | guarded pages of the settings, dialogs for permissions, the settings of phone makers, questions of the system | every switch, every button that does not only lead away |
+| installs and removes apps | stores, the installer of the system | installing, updating, removing |
+| holds passwords or codes | password managers, authenticators | uncovering, copying, sharing, changing |
+| is about money | banks, wallets | paying, sending, every plain yes |
+| runs commands | Termux | nothing: the card says so |
+
+`ProtectedApps.kt` is the one place that knows them, by their names, the words in their names and what
+they offer the system. The card says in plain words what can happen with such an app
+(`explainCare`). It is a request that is *decided on the phone* (`ToolActionSummary.isDecidedOnPhone`): only the app
+on this phone, its notifications and its bar can allow it, no messenger, no other machine, no
+program, no rule for the tool, no second model and not the mode "never ask". A call that finds such an app
+without having named it on its card does nothing (`NamedApps`). That holds for `screen` and for `open`. The answer
+is kept like any other, is listed under **Use other apps**, and can be taken back there. A bank
+nobody has heard of is an app like any other to us; for it the card with its name and the rules for money remain.
+
+Inside of these apps a tap on what the third column names is refused. The agent has to use the action
+`confirm`, which is asked about each time with what the page says, whatever is allowed, and is compared once
+more when the button is pressed. Points without an element and Enter do nothing there, except in a field for searching.
+Our words for such buttons cover the languages of the app; where rights are given no words are needed, because everything
+that can be switched counts.
+
+**Passwords.** A field for a password has no content for an agent and is black in its pictures. The user types there.
+Only when they wrote a password in a message for this does `type_secret` type it: the agent names the
+words before it and after it, the runtime finds it in what the user wrote themselves (`WordsOfUser`) and hands
+it to the phone. The card says which app, which field and how many characters. The text is in no call, card,
+notification or log, and does not go through the clipboard. It stays in the message of the user, and the model has
+read it there.
 
 **Settings and notifications.** Both can be allowed like an app. In the settings the native half
-refuses the pages that give rights or take protection away, such as accessibility, special access,
-device administrators, VPN, developer options, security, accounts and reset, and every page on which
-our app stands. It knows a page by its title, in the words the settings app itself has for it in the
-language of the phone. A page without a title is refused, and so is the whole app when it has no words
-for the most dangerous pages, as with some makers. The app always opens at its first page.
+tells the pages that give rights or take protection away from the others, such as accessibility, special access,
+device administrators, VPN, developer options, security, accounts and reset. These are the app *Permissions and
+security*, which is allowed by itself. Pages about the lock, and every page on which
+our app stands, are for no agent. It knows a page by its title, in the words the settings app itself has for it in the
+language of the phone. A page without a title counts as one that gives rights, and so does the whole app when it has no words
+for the most dangerous pages, as with some makers. The app opens at its first page. The list of the last apps can be
+opened; the pictures of the apps in it are black.
 
 **Paying and writing to somebody.** A touch that would send something or cost money is not done. The
 agent is told to use the action `send` or `pay` for this one button, and that asks. The card is made
@@ -146,12 +178,13 @@ button about money is not pressed with `send` either.
 
 **Routines and subagents.** A routine uses only the apps, and writes only to the people, that the user
 has named for it in its form or has always allowed the agent. Everything else is refused, because
-nobody is there to ask, and it never pays. The bar is there for five seconds before its first touch,
+nobody is there to ask, and it never pays, confirms or types a password. An agent that makes a routine can name its
+apps and people (`apps`, `people` of `cronjob_manage`): the card of the routine shows them, and one answer allows both. The bar is there for five seconds before its first touch,
 for whoever has the phone in their hands. A subagent has the apps of the turn that started it.
 
 **A phone that sleeps.** An agent can switch the screen on only if the phone is a server all the time
-(`energy.mode` is `always` or `auto`) and the user has turned that on under **Use other apps**; it is off
-from the start. Then only a lock without a secret goes away, one that opens with a swipe. A phone with a PIN, a
+(`energy.mode` is `always` or `auto`). There it is on until the user turns it off under **Use other apps**, and only
+for the apps they allowed. Only a lock without a secret goes away, one that opens with a swipe. A phone with a PIN, a
 pattern, a password or a finger stays locked, nothing tries to get past it, and the agent says so.
 
 **The agent cannot speak for its user.** Four things keep them apart:
@@ -721,7 +754,8 @@ for exactly the same data. Then that app is started and no other, even if anothe
 in the meantime.
 
 - FlutterClaw itself is never started, neither by its name nor by an intent that leads to it.
-- Apps that are only for the user are refused as in [The screen of the phone](#the-screen-of-the-phone).
+- An app that is allowed by name (see [The screen of the phone](#the-screen-of-the-phone)) is started only when the user
+  agrees on the phone itself, on a card that says what can happen with it.
 - An address of ours, a file, a script or another intent inside of the address is refused, and so are
   numbers with `*` or `#`, which change the settings of a line.
 - No right to read anything of ours goes along. Extras are texts, numbers, yes or no, and lists of

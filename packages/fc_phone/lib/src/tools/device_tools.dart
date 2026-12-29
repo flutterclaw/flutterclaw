@@ -41,7 +41,7 @@ List<PhoneTool> deviceTools({
   const PhoneStatusTool(),
   const ClipboardTool(),
   const ShareTool(),
-  const OpenTool(),
+  OpenTool(),
   const ComposeTool(),
   const AlarmTool(),
   const NotificationsTool(),

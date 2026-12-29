@@ -1,6 +1,7 @@
 import 'package:fc_client/fc_client.dart' show MachineKind, Routine;
 import 'package:fc_design/fc_design.dart';
-import 'package:fc_phone/fc_phone.dart' show PhoneApp, ScreenPermission;
+import 'package:fc_phone/fc_phone.dart'
+    show PhoneApp, ScreenPermission, withPages;
 import 'package:flutter/widgets.dart';
 
 import '../../../app/parts/attempt.dart';
@@ -38,7 +39,7 @@ class _AllowedAppsState extends ConsumerState<AllowedApps> with Acting {
       return;
     }
     if (!mounted) return;
-    setState(() => _names = {for (final it in apps) it.id: it.name});
+    setState(() => _names = {for (final it in withPages(apps)) it.id: it.name});
   }
 
   @override

@@ -92,7 +92,8 @@ Nobody is there to say yes, so a routine can do less than a chat.
 - After it has read a page or a mail, it opens only addresses that you wrote into the task or that it found on a page or
   in a search. What it left out is on the page of the routine.
 - On Android it can use other apps, only those you choose under **Other apps it may use**, and it
-  writes there only to people you name. A phone that is locked with a PIN has to be unlocked for this.
+  writes there only to people you name. When an agent makes the routine for you, its card asks for these apps at the
+  same time. For a bank, a password manager or a store you confirm what can happen there. A phone that is locked with a PIN has to be unlocked for this.
 - It cannot buy anything.
 
 A run that fails is repeated after 1, 5 and 30 minutes. After five failures in a row the routine pauses and tells

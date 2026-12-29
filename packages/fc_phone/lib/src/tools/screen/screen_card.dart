@@ -7,10 +7,12 @@ import '../phone_tool.dart';
 import '../support/card.dart';
 import '../support/output.dart';
 import 'agent_chats.dart';
+import 'protected_apps.dart';
 import 'screen_deal.dart';
 import 'screen_opening.dart';
 import 'screen_permission.dart';
 import 'screen_picture.dart';
+import 'screen_shade.dart';
 import 'screen_step.dart';
 
 /// The card for operating apps until the turn ends.
@@ -20,7 +22,9 @@ import 'screen_step.dart';
 Future<ToolActionSummary> openingCard(
   ToolRequest request,
   AgentChats agentChats,
-) async {
+  NamedApps named, {
+  ScreenView? inFront,
+}) async {
   final args = request.arguments;
   final say = request.say;
   final names = ScreenOpening.namesIn(args);
@@ -29,7 +33,8 @@ Future<ToolActionSummary> openingCard(
     args.require('task', max: 200),
     (text) => say('Reason: {text}', {'text': text}),
   );
-  if (ScreenOpening.isCurrent(names)) {
+  final isCurrent = ScreenOpening.isCurrent(names);
+  if (isCurrent && inFront == null) {
     return card(
       say,
       say('Use an app on the screen'),
@@ -40,11 +45,18 @@ Future<ToolActionSummary> openingCard(
   }
   final link = ScreenOpening.linkIn(args);
   final people = ScreenOpening.peopleIn(args);
-  final apps =
-      await request.find(PhoneAbility.apps, request.phone.apps.list) ??
-      const [];
-  final found = [for (final name in names) (name, appNamed(apps, name))];
+  final apps = withPages(
+    await request.find(PhoneAbility.apps, request.phone.apps.list) ?? const [],
+  );
+  final found = isCurrent
+      ? [(inFront!.app, ScreenOpening.inFront(inFront, apps))]
+      : [for (final name in names) (name, appNamed(apps, name))];
   final isKnown = found.every((entry) => entry.$2 != null);
+  final known = [for (final (_, app) in found) ?app];
+  for (final app in known) {
+    refuseProtected(app.id, app.name, app);
+  }
+  named.show(request.context.callId, known);
   return card(
     say,
     names.length == 1
@@ -56,12 +68,15 @@ Future<ToolActionSummary> openingCard(
     lines: [
       for (final (name, app) in found) ...[
         quoted(app?.name ?? name),
-        if (app != null) say('App {name}', {'name': oneLineOf(app.id, 200)}),
+        if (app != null)
+          say('App {name}', {'name': oneLineOf(appOfPage(app.id), 200)}),
+        if (app?.care case final care?) explainCare(say, app!.name, care),
       ],
       if (link != null)
         say('Address: {address}', {'address': oneLineOf('$link', 300)}),
       reason,
     ],
+    isDecidedOnPhone: known.any((app) => app.care != null),
     grants: {
       if (isKnown)
         for (final (_, app) in found)
@@ -107,6 +122,12 @@ ToolActionSummary dealCard(
     for (final it in deal.heading) quoted(it, max: 80),
   ]);
   final button = say('Button: {name}', {'name': quoted(deal.button, max: 80)});
+  final onPage = [
+    if (heading.isNotEmpty)
+      say('At the top of the page: {words}', {'words': heading}),
+    for (final words in [...deal.sums, ...deal.words])
+      say('On the page: {words}', {'words': quoted(words, max: 120)}),
+  ];
   switch (deal.kind) {
     case ScreenDealKind.send:
       return card(
@@ -150,15 +171,53 @@ ToolActionSummary dealCard(
           'This can cost money. The agent presses it once, and only if the page '
           'still says the same.',
         ),
+        lines: [button, ...onPage],
+      );
+    case ScreenDealKind.confirm:
+      return card(
+        say,
+        say('Press a button in {app}', {'app': app}),
+        operation: 'confirm',
+        explanation: say(
+          'This can install or remove something, change what apps may do, or show '
+          'a secret. The agent presses it once, and only if the page still says '
+          'the same.',
+        ),
         lines: [
           button,
-          if (heading.isNotEmpty)
-            say('At the top of the page: {words}', {'words': heading}),
-          for (final sum in deal.sums)
-            say('On the page: {words}', {'words': quoted(sum, max: 120)}),
+          if (deal.isOn case final isOn?)
+            isOn ? say('It is on now.') : say('It is off now.'),
+          ...onPage,
         ],
       );
   }
+}
+
+/// The card for typing a password or code from a message of the user. It says
+/// where it goes and never what it is.
+ToolActionSummary secretCard(
+  ToolRequest request,
+  ScreenView view,
+  ScreenElement field,
+  int length,
+) {
+  final say = request.say;
+  return card(
+    say,
+    say('Type a password or code from your message'),
+    operation: 'type_secret',
+    explanation: say(
+      'The agent has it from what you wrote in this conversation. It goes into '
+      'this field only, and is not in the notes of what the agent did.',
+    ),
+    lines: [
+      say('App {name}', {'name': quoted(view.appOf(field).name)}),
+      say('Field: {name}', {
+        'name': quoted(field.name ?? field.description ?? field.resource ?? ''),
+      }),
+      say('Characters: {count}', {'count': length}),
+    ],
+  );
 }
 
 /// The card for everything else. [seen] is the screen the model knows, for the
@@ -244,6 +303,8 @@ List<String?> _details(Phrases say, Arguments args) => [
 
 String _deed(Phrases say, String action) => switch (action) {
   'open_app' => say('Open an app'),
+  'confirm' => say('Press a button you were asked about'),
+  'type_secret' => say('Type a password or code from your message'),
   'look' => say('Look at the screen'),
   'wait' => say('Wait for the screen'),
   'tap' => say('Tap on the screen'),

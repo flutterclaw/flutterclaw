@@ -321,6 +321,24 @@ enum ScreenAccess {
   on,
 }
 
+/// What an app does that its user has to know before an agent may use it.
+enum ScreenCare {
+  /// It decides what apps may do, or how the phone is protected.
+  rights,
+
+  /// It installs and removes apps.
+  installs,
+
+  /// It holds passwords or codes.
+  secrets,
+
+  /// It pays or holds money.
+  money,
+
+  /// It runs commands on the phone.
+  commands,
+}
+
 enum ScreenDirection { up, down, left, right }
 
 enum ScreenScroll {
@@ -505,6 +523,7 @@ class ScreenSnapshot {
   ScreenSnapshot({
     required this.packageName,
     required this.appName,
+    this.care,
     required this.isAllowed,
     required this.windowId,
     required this.isDialog,
@@ -516,10 +535,14 @@ class ScreenSnapshot {
     required this.wasTruncated,
   });
 
-  /// The app in front.
+  /// The app in front. Pages of the system that only the user decides about have
+  /// a name of their own, which begins with that of their app and a `#`.
   String packageName;
 
   String appName;
+
+  /// Why the user has to decide about it by name, or null.
+  ScreenCare? care;
 
   /// Whether the user allowed it. Otherwise there are no elements.
   bool isAllowed;
@@ -548,6 +571,7 @@ class ScreenSnapshot {
     return <Object?>[
       packageName,
       appName,
+      care,
       isAllowed,
       windowId,
       isDialog,
@@ -569,15 +593,16 @@ class ScreenSnapshot {
     return ScreenSnapshot(
       packageName: result[0]! as String,
       appName: result[1]! as String,
-      isAllowed: result[2]! as bool,
-      windowId: result[3]! as int,
-      isDialog: result[4]! as bool,
-      isKeyboardOpen: result[5]! as bool,
-      width: result[6]! as int,
-      height: result[7]! as int,
-      elements: (result[8]! as List<Object?>).cast<ScreenElement>(),
-      windowApps: (result[9]! as List<Object?>).cast<ScreenWindowApp>(),
-      wasTruncated: result[10]! as bool,
+      care: result[2] as ScreenCare?,
+      isAllowed: result[3]! as bool,
+      windowId: result[4]! as int,
+      isDialog: result[5]! as bool,
+      isKeyboardOpen: result[6]! as bool,
+      width: result[7]! as int,
+      height: result[8]! as int,
+      elements: (result[9]! as List<Object?>).cast<ScreenElement>(),
+      windowApps: (result[10]! as List<Object?>).cast<ScreenWindowApp>(),
+      wasTruncated: result[11]! as bool,
     );
   }
 
@@ -592,6 +617,7 @@ class ScreenSnapshot {
     }
     return _deepEquals(packageName, other.packageName) &&
         _deepEquals(appName, other.appName) &&
+        _deepEquals(care, other.care) &&
         _deepEquals(isAllowed, other.isAllowed) &&
         _deepEquals(windowId, other.windowId) &&
         _deepEquals(isDialog, other.isDialog) &&
@@ -609,19 +635,21 @@ class ScreenSnapshot {
 
   @override
   String toString() {
-    return 'ScreenSnapshot(packageName: $packageName, appName: $appName, isAllowed: $isAllowed, windowId: $windowId, isDialog: $isDialog, isKeyboardOpen: $isKeyboardOpen, width: $width, height: $height, elements: $elements, windowApps: $windowApps, wasTruncated: $wasTruncated)';
+    return 'ScreenSnapshot(packageName: $packageName, appName: $appName, care: $care, isAllowed: $isAllowed, windowId: $windowId, isDialog: $isDialog, isKeyboardOpen: $isKeyboardOpen, width: $width, height: $height, elements: $elements, windowApps: $windowApps, wasTruncated: $wasTruncated)';
   }
 }
 
 class ScreenWindowApp {
-  ScreenWindowApp({required this.packageName, required this.name});
+  ScreenWindowApp({required this.packageName, required this.name, this.care});
 
   String packageName;
 
   String name;
 
+  ScreenCare? care;
+
   List<Object?> _toList() {
-    return <Object?>[packageName, name];
+    return <Object?>[packageName, name, care];
   }
 
   Object encode() {
@@ -633,6 +661,7 @@ class ScreenWindowApp {
     return ScreenWindowApp(
       packageName: result[0]! as String,
       name: result[1]! as String,
+      care: result[2] as ScreenCare?,
     );
   }
 
@@ -646,7 +675,8 @@ class ScreenWindowApp {
       return true;
     }
     return _deepEquals(packageName, other.packageName) &&
-        _deepEquals(name, other.name);
+        _deepEquals(name, other.name) &&
+        _deepEquals(care, other.care);
   }
 
   @override
@@ -655,7 +685,7 @@ class ScreenWindowApp {
 
   @override
   String toString() {
-    return 'ScreenWindowApp(packageName: $packageName, name: $name)';
+    return 'ScreenWindowApp(packageName: $packageName, name: $name, care: $care)';
   }
 }
 
@@ -868,6 +898,7 @@ class ScreenApp {
     required this.packageName,
     required this.name,
     required this.isProtected,
+    this.care,
     required this.isBrowser,
     required this.isMessenger,
     required this.isSystem,
@@ -878,8 +909,11 @@ class ScreenApp {
 
   String name;
 
-  /// No agent may use it.
+  /// No agent may use it: it is this app, or the lock.
   bool isProtected;
+
+  /// Why the user has to decide about it by name, or null.
+  ScreenCare? care;
 
   /// It opens every page of the web.
   bool isBrowser;
@@ -898,6 +932,7 @@ class ScreenApp {
       packageName,
       name,
       isProtected,
+      care,
       isBrowser,
       isMessenger,
       isSystem,
@@ -915,10 +950,11 @@ class ScreenApp {
       packageName: result[0]! as String,
       name: result[1]! as String,
       isProtected: result[2]! as bool,
-      isBrowser: result[3]! as bool,
-      isMessenger: result[4]! as bool,
-      isSystem: result[5]! as bool,
-      hasIcon: result[6]! as bool,
+      care: result[3] as ScreenCare?,
+      isBrowser: result[4]! as bool,
+      isMessenger: result[5]! as bool,
+      isSystem: result[6]! as bool,
+      hasIcon: result[7]! as bool,
     );
   }
 
@@ -934,6 +970,7 @@ class ScreenApp {
     return _deepEquals(packageName, other.packageName) &&
         _deepEquals(name, other.name) &&
         _deepEquals(isProtected, other.isProtected) &&
+        _deepEquals(care, other.care) &&
         _deepEquals(isBrowser, other.isBrowser) &&
         _deepEquals(isMessenger, other.isMessenger) &&
         _deepEquals(isSystem, other.isSystem) &&
@@ -946,7 +983,7 @@ class ScreenApp {
 
   @override
   String toString() {
-    return 'ScreenApp(packageName: $packageName, name: $name, isProtected: $isProtected, isBrowser: $isBrowser, isMessenger: $isMessenger, isSystem: $isSystem, hasIcon: $hasIcon)';
+    return 'ScreenApp(packageName: $packageName, name: $name, isProtected: $isProtected, care: $care, isBrowser: $isBrowser, isMessenger: $isMessenger, isSystem: $isSystem, hasIcon: $hasIcon)';
   }
 }
 
@@ -1342,56 +1379,59 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is ScreenAccess) {
       buffer.putUint8(129);
       writeValue(buffer, value.index);
-    } else if (value is ScreenDirection) {
+    } else if (value is ScreenCare) {
       buffer.putUint8(130);
       writeValue(buffer, value.index);
-    } else if (value is ScreenScroll) {
+    } else if (value is ScreenDirection) {
       buffer.putUint8(131);
       writeValue(buffer, value.index);
-    } else if (value is ScreenKey) {
+    } else if (value is ScreenScroll) {
       buffer.putUint8(132);
       writeValue(buffer, value.index);
-    } else if (value is ScreenElement) {
+    } else if (value is ScreenKey) {
       buffer.putUint8(133);
-      writeValue(buffer, value.encode());
-    } else if (value is ScreenSnapshot) {
+      writeValue(buffer, value.index);
+    } else if (value is ScreenElement) {
       buffer.putUint8(134);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenWindowApp) {
+    } else if (value is ScreenSnapshot) {
       buffer.putUint8(135);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenFinger) {
+    } else if (value is ScreenWindowApp) {
       buffer.putUint8(136);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenMark) {
+    } else if (value is ScreenFinger) {
       buffer.putUint8(137);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenShot) {
+    } else if (value is ScreenMark) {
       buffer.putUint8(138);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenApp) {
+    } else if (value is ScreenShot) {
       buffer.putUint8(139);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenBarLabels) {
+    } else if (value is ScreenApp) {
       buffer.putUint8(140);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenQuestion) {
+    } else if (value is ScreenBarLabels) {
       buffer.putUint8(141);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenReply) {
+    } else if (value is ScreenQuestion) {
       buffer.putUint8(142);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenQuestionButton) {
+    } else if (value is ScreenReply) {
       buffer.putUint8(143);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenAccessChanged) {
+    } else if (value is ScreenQuestionButton) {
       buffer.putUint8(144);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenControlEnded) {
+    } else if (value is ScreenAccessChanged) {
       buffer.putUint8(145);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenQuestionAnswered) {
+    } else if (value is ScreenControlEnded) {
       buffer.putUint8(146);
+      writeValue(buffer, value.encode());
+    } else if (value is ScreenQuestionAnswered) {
+      buffer.putUint8(147);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -1406,40 +1446,43 @@ class _PigeonCodec extends StandardMessageCodec {
         return value == null ? null : ScreenAccess.values[value];
       case 130:
         final value = readValue(buffer) as int?;
-        return value == null ? null : ScreenDirection.values[value];
+        return value == null ? null : ScreenCare.values[value];
       case 131:
         final value = readValue(buffer) as int?;
-        return value == null ? null : ScreenScroll.values[value];
+        return value == null ? null : ScreenDirection.values[value];
       case 132:
         final value = readValue(buffer) as int?;
-        return value == null ? null : ScreenKey.values[value];
+        return value == null ? null : ScreenScroll.values[value];
       case 133:
-        return ScreenElement.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : ScreenKey.values[value];
       case 134:
-        return ScreenSnapshot.decode(readValue(buffer)!);
+        return ScreenElement.decode(readValue(buffer)!);
       case 135:
-        return ScreenWindowApp.decode(readValue(buffer)!);
+        return ScreenSnapshot.decode(readValue(buffer)!);
       case 136:
-        return ScreenFinger.decode(readValue(buffer)!);
+        return ScreenWindowApp.decode(readValue(buffer)!);
       case 137:
-        return ScreenMark.decode(readValue(buffer)!);
+        return ScreenFinger.decode(readValue(buffer)!);
       case 138:
-        return ScreenShot.decode(readValue(buffer)!);
+        return ScreenMark.decode(readValue(buffer)!);
       case 139:
-        return ScreenApp.decode(readValue(buffer)!);
+        return ScreenShot.decode(readValue(buffer)!);
       case 140:
-        return ScreenBarLabels.decode(readValue(buffer)!);
+        return ScreenApp.decode(readValue(buffer)!);
       case 141:
-        return ScreenQuestion.decode(readValue(buffer)!);
+        return ScreenBarLabels.decode(readValue(buffer)!);
       case 142:
-        return ScreenReply.decode(readValue(buffer)!);
+        return ScreenQuestion.decode(readValue(buffer)!);
       case 143:
-        return ScreenQuestionButton.decode(readValue(buffer)!);
+        return ScreenReply.decode(readValue(buffer)!);
       case 144:
-        return ScreenAccessChanged.decode(readValue(buffer)!);
+        return ScreenQuestionButton.decode(readValue(buffer)!);
       case 145:
-        return ScreenControlEnded.decode(readValue(buffer)!);
+        return ScreenAccessChanged.decode(readValue(buffer)!);
       case 146:
+        return ScreenControlEnded.decode(readValue(buffer)!);
+      case 147:
         return ScreenQuestionAnswered.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -1454,8 +1497,8 @@ class _PigeonCodec extends StandardMessageCodec {
 /// [apps], [opensFromAnywhere], [openAddress] and [openApp] without the bar need no access.
 ///
 /// Every action fails with `locked` while the phone is locked, with `protected`
-/// on screens we never touch (password managers, payment, system permission
-/// dialogs, pages of the settings that give rights, our own approvals), and with `stopped` after the user pressed Stop.
+/// on what we never touch (this app, pages where its rights are, the lock of the
+/// phone, our own questions), and with `stopped` after the user pressed Stop.
 /// While the user has the phone or is asked something, it fails with `paused`. A
 /// touch that the user interrupted fails with it too, and may have arrived.
 class ScreenHostApi {
@@ -1654,10 +1697,12 @@ class ScreenHostApi {
 
   /// Writes into a field, in the ways the app may understand one after the
   /// other. [isAdded] keeps what is there. Returns whether the field shows it.
+  /// A field for a password takes only text that [isSecret], and never shows it.
   Future<bool> setText(
     int id,
     String text,
     bool isAdded,
+    bool isSecret,
     String expectedPackage,
   ) async {
     final pigeonVar_channelName =
@@ -1668,7 +1713,7 @@ class ScreenHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[id, text, isAdded, expectedPackage],
+      <Object?>[id, text, isAdded, isSecret, expectedPackage],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(

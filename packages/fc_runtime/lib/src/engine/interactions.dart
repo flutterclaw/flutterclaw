@@ -123,6 +123,7 @@ final class LocalInteractions implements InteractionService, PromptGate {
             _reach == ScreenReach.programs ||
             _reach == ScreenReach.chats && !isAtRest,
         goesOnInApp: goesOnInApp,
+        isDecidedOnPhone: action.isDecidedOnPhone,
         typedCode: _reach == ScreenReach.nobody
             ? null
             : '${1000 + _kernel.random.nextInt(9000)}',
@@ -361,6 +362,16 @@ final class LocalInteractions implements InteractionService, PromptGate {
         detail:
             'An agent operates the screen of the phone, so this can only be '
             'allowed in the FlutterClaw app.',
+      );
+    }
+    if (choice != ApprovalChoice.deny &&
+        prompt.isDecidedOnPhone &&
+        by.surface != Surface.app) {
+      throw const RuntimeRefusal(
+        RefusalReason.permissionDenied,
+        detail:
+            'This can only be allowed on the phone itself, in the FlutterClaw '
+            'app or on the bar above the other apps.',
       );
     }
     if (choice != ApprovalChoice.deny &&

@@ -228,7 +228,7 @@ class ScreenControlTest : ScreenTest() {
         assertEquals("notFound", failure { tapElement(id, false, MAIL) })
         assertEquals("notFound", failure { touch(at(10, 10), MAIL) })
         assertEquals("notFound", failure { touch(way(10, 10, 10, 50, 100), MAIL) })
-        assertEquals("notFound", failure { setText(id, "x", false, MAIL) })
+        assertEquals("notFound", failure { setText(id, "x", false, false, MAIL) })
         assertEquals("notFound", failure { press(ScreenKey.ENTER, MAIL) })
         assertTrue(shadowOf(service).gesturesDispatched.isEmpty())
         run { press(ScreenKey.BACK, null) }
@@ -238,7 +238,7 @@ class ScreenControlTest : ScreenTest() {
     fun `an app opens without control of the screen, but not from behind without the service`() {
         val launcher = IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) }
         shadowOf(application.packageManager).run {
-            for (app in listOf("com.other", "com.my.bank")) {
+            for (app in listOf("com.other", "com.android.keyguard")) {
                 addActivityIfNotPresent(ComponentName(app, "$app.Main"))
                 addIntentFilterForActivity(ComponentName(app, "$app.Main"), launcher)
             }
@@ -253,7 +253,7 @@ class ScreenControlTest : ScreenTest() {
         assertEquals("https://example.com", shadowOf(application).nextStartedActivity.dataString)
         run { openApp("com.other") }
         assertEquals("com.other", shadowOf(application).nextStartedActivity.component?.packageName)
-        assertEquals("protected", failure { openApp("com.my.bank") })
+        assertEquals("protected", failure { openApp("com.android.keyguard") })
         assertEquals("notFound", failure { openApp("com.nobody") })
     }
 

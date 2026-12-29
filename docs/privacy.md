@@ -73,7 +73,8 @@ routine runs.
 
 On Android agents can use other apps for you, once you have turned on the accessibility service of FlutterClaw in the settings of the
 phone. An agent then sees the texts and pictures of the apps that you allow it, while it works there, and they go to the AI provider
-like the rest of the chat. It never gets passwords, and no banking or password app. The notifications of other apps are read only if you
+like the rest of the chat. It gets a banking or password app only if you allow that app by name, and then sees what is on the screen there. What
+is in a field for a password stays hidden. The notifications of other apps are read only if you
 have turned that on in the settings too, and which apps are on the phone only when an agent needs one of them. Nothing of this is kept
 outside of the chat.
 

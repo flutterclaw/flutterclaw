@@ -57,8 +57,14 @@ abstract interface class ScreenControl {
   Future<void> touch(List<ScreenFinger> fingers);
 
   /// Writes [text] instead of what is in the field, or with [isAdded] after it.
-  /// Returns whether the field shows it.
-  Future<bool> type(int element, String text, {bool isAdded = false});
+  /// Returns whether the field shows it. A field for a password takes only text
+  /// that [isSecret], and never shows it.
+  Future<bool> type(
+    int element,
+    String text, {
+    bool isAdded = false,
+    bool isSecret = false,
+  });
 
   /// Scrolls the list [element] is in, or the largest one.
   Future<ScreenScroll> scroll(ScreenDirection direction, {int? element});

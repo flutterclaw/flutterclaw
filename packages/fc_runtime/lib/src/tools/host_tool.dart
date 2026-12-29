@@ -12,6 +12,7 @@ import 'tool_failure.dart';
 import 'tool_traits.dart';
 import 'web/download.dart';
 import 'web/web_page.dart';
+import 'words_of_user.dart';
 
 final Logger _log = Logger('fc.tools');
 
@@ -22,7 +23,9 @@ final class HostToolAdapter extends Tool
         HasVariableRisk,
         HasVariableNeeds,
         LooksUpCalls,
+        MayBeDecidedOnPhone,
         MayBeOwnerOnly,
+        NeedsConsent,
         OpensAddresses,
         UsesNamedThings {
   HostToolAdapter(
@@ -30,6 +33,7 @@ final class HostToolAdapter extends Tool
     this._provider, {
     this._http,
     this._isMetered,
+    this._words,
     this._patience = const Duration(seconds: 3),
   });
 
@@ -39,6 +43,9 @@ final class HostToolAdapter extends Tool
   /// For [HostTool.download]; a tool without one needs neither.
   final SafeHttp? _http;
   final bool Function()? _isMetered;
+
+  /// For [HostTool.wordsOfUser].
+  final WordsOfUser? _words;
 
   /// The address this call wants downloaded, or null.
   String? _downloadOf(JsonMap arguments) => switch (tool.download) {
@@ -64,6 +71,33 @@ final class HostToolAdapter extends Tool
 
   @override
   String? get namingAction => tool.namingAction;
+
+  @override
+  bool needsConsent(JsonMap arguments) =>
+      tool.askedEachTime.contains(arguments.str('action'));
+
+  @override
+  bool mayBeDecidedOnPhone(JsonMap arguments) =>
+      tool.mayBeDecidedOnPhone.contains(arguments.str('action'));
+
+  /// The arguments as the phone gets them. What the user wrote is added only
+  /// here, so that no stored call holds it.
+  JsonMap _handedOver(JsonMap arguments, ToolContext context) {
+    final wanted = tool.wordsOfUser;
+    if (wanted == null || arguments.str('action') != wanted.action) {
+      return arguments;
+    }
+    final words = _words?.find(
+      context,
+      after: arguments.text(wanted.after) ?? '',
+      before: arguments.text(wanted.before),
+    );
+    return {
+      for (final MapEntry(:key, :value) in arguments.entries)
+        if (key != wanted.into) key: value,
+      wanted.into: ?words,
+    };
+  }
 
   @override
   ToolRisk get lowestRisk => [
@@ -157,7 +191,7 @@ final class HostToolAdapter extends Tool
     try {
       final call = HostToolCall(
         name: name,
-        arguments: arguments,
+        arguments: _handedOver(arguments, context),
         context: ToolContext(
           agentId: context.agentId,
           sessionId: context.sessionId,
@@ -214,6 +248,12 @@ final class HostToolAdapter extends Tool
     );
   }
 
-  Future<ToolResult> _run(JsonMap arguments, ToolContext context) => _provider
-      .run(HostToolCall(name: name, arguments: arguments, context: context));
+  Future<ToolResult> _run(JsonMap arguments, ToolContext context) =>
+      _provider.run(
+        HostToolCall(
+          name: name,
+          arguments: _handedOver(arguments, context),
+          context: context,
+        ),
+      );
 }

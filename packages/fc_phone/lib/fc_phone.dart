@@ -40,6 +40,7 @@ export 'src/tools/phone_tools.dart';
 export 'src/tools/screen/agent_chats.dart';
 export 'src/tools/screen/protected_apps.dart';
 export 'src/tools/screen/screen_permission.dart';
+export 'src/tools/screen/screen_shade.dart' show questionsOfSystem, withPages;
 export 'src/tools/screen/screen_tool.dart';
 export 'src/tools/web/browser_tools.dart' show browserTools;
 export 'src/tools/web/sound_sources.dart' show SoundFinder;

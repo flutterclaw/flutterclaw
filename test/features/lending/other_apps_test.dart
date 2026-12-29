@@ -95,19 +95,21 @@ void main() {
     expect(find.textContaining('Open the clock app'), findsWidgets);
   });
 
-  testWidgets('wakes the screen of a phone that is always there, if asked to', (
-    tester,
-  ) async {
-    final app = TestApp()..fillWithSamples();
-    await app.pump(tester, at: _page, look: _tall);
-    expect(ScreenWaking.isOn(app.thisPhone, app.preferences), isFalse);
-    await _tap(tester, 'Wake the screen');
-    expect(ScreenWaking.isOn(app.thisPhone, app.preferences), isTrue);
-    await app.thisPhone.settings.set('energy.mode', 'charging');
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Only a phone that answers'), findsOneWidget);
-    expect(ScreenWaking.isOn(app.thisPhone, app.preferences), isFalse);
-  });
+  testWidgets(
+    'wakes the screen of a phone that is always there, until told not to',
+    (tester) async {
+      final app = TestApp()..fillWithSamples();
+      await app.pump(tester, at: _page, look: _tall);
+      expect(ScreenWaking.isOn(app.thisPhone, app.preferences), isTrue);
+      await _tap(tester, 'Wake the screen');
+      expect(ScreenWaking.isOn(app.thisPhone, app.preferences), isFalse);
+      await _tap(tester, 'Wake the screen');
+      await app.thisPhone.settings.set('energy.mode', 'charging');
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Only a phone that answers'), findsOneWidget);
+      expect(ScreenWaking.isOn(app.thisPhone, app.preferences), isFalse);
+    },
+  );
 
   testWidgets('opens apps at any time, if the user allows it', (tester) async {
     final app = TestApp()..fillWithSamples();

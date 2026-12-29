@@ -10,6 +10,10 @@ import '../../phone/everyday.dart';
 /// links can still be a terminal.
 ScreenReach reachOf(PhoneApp? app) {
   if (app == null || app.isBrowser) return ScreenReach.programs;
+  // Whoever gives rights or runs commands can do everything a program can.
+  if (app.care == AppCare.rights || app.care == AppCare.commands) {
+    return ScreenReach.programs;
+  }
   final name = '${app.id} ${app.name}'.toLowerCase();
   if (_programs.hasMatch(name)) return ScreenReach.programs;
   return app.isMessenger || _chats.hasMatch(name)

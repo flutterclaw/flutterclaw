@@ -124,6 +124,8 @@ The audit named these as well, as reasons not to ship:
 
 ## What a phone does not have, on purpose
 
+- **An agent that uses FlutterClaw itself or the lock of the phone on the screen.** It could answer its own requests.
+  Version 1 kept it from no app; the user now decides about every other one.
 - **Plugins and Code Mode.** Both need a JavaScript runtime. Tools of others come as MCP servers.
 - **Coding agents as a backend.**
 - **The files of OpenClaw.** We speak its protocol. `openclaw.json` and its workspace are neither read nor written.

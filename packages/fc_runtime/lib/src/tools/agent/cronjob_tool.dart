@@ -1,5 +1,6 @@
 import 'package:fc_core/fc_core.dart';
 
+import '../../api/catalog.dart';
 import '../../api/cron.dart';
 import '../../api/principal.dart';
 import '../../api/prompt.dart';
@@ -12,17 +13,20 @@ import '../tool_failure.dart';
 import '../tool_traits.dart';
 import 'cronjob_words.dart';
 import 'message_targets.dart';
+import 'routine_apps.dart';
 
 /// `cronjob_manage`: routines.
 final class CronjobTool extends Tool
     implements
+        LooksUpCalls,
+        MayBeDecidedOnPhone,
         OwnerOnly,
         NamesTargets,
         WritesStandingText,
         OpensAddresses,
         HasVariableTrust,
         NeedsConsent {
-  CronjobTool(this._kernel);
+  CronjobTool(this._kernel) : _apps = RoutineApps(_kernel);
 
   /// Toolsets that let a routine do no more than any routine may. Naming
   /// another one is a permission for the time when nobody can be asked.
@@ -32,6 +36,7 @@ final class CronjobTool extends Tool
   };
 
   final Kernel _kernel;
+  final RoutineApps _apps;
 
   @override
   final ToolDescriptor descriptor = ToolDescriptor(
@@ -65,7 +70,10 @@ final class CronjobTool extends Tool
     'list' || 'runs' || 'look' => ToolRisk.read,
     'remove' => ToolRisk.control,
     'create' || 'update' || 'run' || 'resume' =>
-      _permissions(arguments).isNotEmpty || needsConsent(arguments)
+      _permissions(arguments).isNotEmpty ||
+              _keptApps(arguments).isNotEmpty ||
+              RoutineApps.areNamedIn(arguments) ||
+              needsConsent(arguments)
           ? ToolRisk.control
           : _isElsewhere(arguments)
           ? ToolRisk.outbound
@@ -100,9 +108,40 @@ final class CronjobTool extends Tool
       for (final name in named)
         if (!_harmlessToolsets.contains(name)) name,
       if (job != null)
-        for (final rule in _kernel.store.rules.all(agentId: job.agentId))
-          if (rule.routineId == job.id) rule.toolName,
+        for (final rule in _rulesOf(job))
+          if (!_apps.isOne(rule)) rule.toolName,
     ];
+  }
+
+  /// In the same way the apps it may use, in words, unless the call names others.
+  List<String> _keptApps(JsonMap arguments) {
+    final job = _changesTask(arguments) ? _jobOf(arguments) : null;
+    return [
+      if (job != null && !RoutineApps.areNamedIn(arguments))
+        for (final rule in _rulesOf(job))
+          if (_apps.isOne(rule)) rule.label,
+    ];
+  }
+
+  Iterable<ApprovalRule> _rulesOf(CronJob job) => _kernel.store.rules
+      .all(agentId: job.agentId)
+      .where((rule) => rule.routineId == job.id);
+
+  @override
+  bool get looksUpScope => false;
+
+  @override
+  bool mayBeDecidedOnPhone(JsonMap arguments) =>
+      RoutineApps.areNamedIn(arguments);
+
+  @override
+  Future<ToolActionSummary> lookUp(
+    JsonMap arguments,
+    ToolContext context,
+  ) async {
+    final own = describe(arguments, context.say);
+    if (!RoutineApps.areNamedIn(arguments)) return own;
+    return _apps.shown(own, arguments, context);
   }
 
   /// Null when there is none or it cannot be read, which [run] explains.
@@ -195,6 +234,7 @@ final class CronjobTool extends Tool
     final job = _jobOf(arguments);
     final target = job?.deliver;
     final permissions = _permissions(arguments);
+    final apps = _keptApps(arguments);
     return ToolActionSummary(
       action: [
         cronjobDeed(
@@ -232,6 +272,7 @@ final class CronjobTool extends Tool
           say('May use without asking: {names}', {
             'names': oneLine(permissions.join(', '), 500),
           }),
+        if (apps.isNotEmpty) shownApps(say, apps),
         if (arguments.strings('skills') case final skills
             when skills.isNotEmpty)
           say('Skills: {names}', {'names': oneLine(skills.join(', '), 500)}),
@@ -242,9 +283,13 @@ final class CronjobTool extends Tool
       ].join('\n'),
       explanation: switch (action) {
         'remove' => say('Deletes a routine.'),
-        'create' || 'update' || 'run' when permissions.isNotEmpty => say(
-          'Sets up a routine that may do more than usual while nobody watches.',
-        ),
+        'create' || 'update' || 'run'
+            when permissions.isNotEmpty ||
+                apps.isNotEmpty ||
+                RoutineApps.areNamedIn(arguments) =>
+          say(
+            'Sets up a routine that may do more than usual while nobody watches.',
+          ),
         'create' || 'update' || 'resume' when needsConsent(arguments) => say(
           'Lets a routine look at a device in your own network.',
         ),
@@ -290,8 +335,14 @@ final class CronjobTool extends Tool
     final by = _agentOf(context);
     switch (action) {
       case 'update':
+        final apps = _apps.allowedFor(arguments, context);
+        final saved = await _kernel.cron.save(
+          _changed(job, arguments, context),
+          by: by,
+        );
+        _apps.keep(saved, apps);
         return _saved(
-          await _kernel.cron.save(_changed(job, arguments, context), by: by),
+          saved,
           'Changed',
           context.say('Changed: {name}', {'name': job.name}),
         );
@@ -364,6 +415,7 @@ final class CronjobTool extends Tool
   );
 
   Future<ToolResult> _create(JsonMap arguments, ToolContext context) async {
+    final apps = _apps.allowedFor(arguments, context);
     final prompt = arguments.text('prompt');
     final schedule = _schedule(arguments);
     if (prompt == null || schedule == null) {
@@ -386,6 +438,7 @@ final class CronjobTool extends Tool
       ),
       by: _agentOf(context),
     );
+    _apps.keep(job, apps);
     return _saved(
       job,
       'Created',

@@ -1,114 +1,100 @@
-/// Why agents never see or touch an app, or null when the user may allow it.
+import 'package:fc_core/fc_core.dart' show Phrases;
+
+import '../../phone/everyday.dart';
+import '../phone_tool.dart';
+import '../support/card.dart' show quoted;
+import '../support/output.dart';
+
+/// Why no agent ever sees or touches an app, whatever the user allows, or null.
 ///
-/// The words complete "… is not for agents: ". The list holds apps with which
-/// somebody could take over the phone or lift the limits of agents. It cannot
-/// name every bank; for those, as for every other app, the user is asked.
-///
-/// The settings of the phone and its notifications are not among them. There the
-/// native half refuses single pages, because only it can tell them apart.
+/// The words complete "… is not for agents: ". Only what would let an agent lift
+/// its own limits is among them. About every other app the user decides, and
+/// about those with an [AppCare] by name.
 String? reasonToProtect(String appId) {
   final id = appId.toLowerCase();
   if (id.startsWith('ai.flutterclaw')) {
     return 'an agent must not answer its own requests or change its limits';
   }
-  for (final MapEntry(key: reason, value: ids) in _protected.entries) {
-    if (ids.contains(id)) return reason;
-  }
-  for (final (pattern, reason) in _protectedNames) {
-    if (pattern.hasMatch(id)) return reason;
-  }
-  return null;
+  return id == 'com.android.keyguard' ? 'the lock is only for the user' : null;
 }
 
-const Map<String, Set<String>> _protected = {
-  // What makers add to the settings. Its pages have no names that are known.
-  'the settings decide what apps may do': {
-    'com.android.settings.intelligence',
-    'com.google.android.settings.intelligence',
-    'com.miui.securitycenter',
-    'com.huawei.systemmanager',
-    'com.hihonor.systemmanager',
-    'com.coloros.safecenter',
-    'com.oplus.safecenter',
-    'com.oplus.battery',
-    'com.vivo.permissionmanager',
-    'com.iqoo.secure',
-    'com.samsung.android.lool',
-    'com.samsung.android.sm',
-  },
-  'only the user gives permissions': {
-    'com.android.permissioncontroller',
-    'com.google.android.permissioncontroller',
-    'com.android.managedprovisioning',
-    'com.android.certinstaller',
-    'com.android.vpndialogs',
-    'com.google.android.gms',
-  },
-  'only the user installs and removes apps': {
-    'com.android.packageinstaller',
-    'com.google.android.packageinstaller',
-    'com.samsung.android.packageinstaller',
-    'com.miui.packageinstaller',
-    'com.android.vending',
-    'com.sec.android.app.samsungapps',
-    'com.xiaomi.mipicks',
-    'com.huawei.appmarket',
-    'com.heytap.market',
-    'com.amazon.venezia',
-    'org.fdroid.fdroid',
-    'com.aurora.store',
-  },
-  'the lock is only for the user': {'com.android.keyguard'},
-  'it holds passwords or codes': {
-    'com.google.android.apps.authenticator2',
-    'com.azure.authenticator',
-    'com.authy.authy',
-    'com.duosecurity.duomobile',
-    'com.beemdevelopment.aegis',
-    'org.keepassdroid',
-    'keepass2android.keepass2android',
-    'com.x8bit.bitwarden',
-    'com.bitwarden.authenticator',
-    'com.agilebits.onepassword',
-    'com.onepassword.android',
-    'com.lastpass.lpandroid',
-    'com.dashlane',
-    'com.callpod.android_apps.keeper',
-    'proton.android.pass',
-    'com.samsung.android.samsungpass',
-    'com.samsung.android.samsungpassautofill',
-  },
-  'it pays': {
-    'com.google.android.apps.walletnfcrel',
-    'com.google.android.apps.nbu.paisa.user',
-    'com.samsung.android.spay',
-    'com.samsung.android.spaymini',
-    'com.paypal.android.p2pmobile',
-    'com.revolut.revolut',
-    'com.squareup.cash',
-    'com.transferwise.android',
-    'com.venmo',
-  },
-  'it runs commands outside of the sandbox': {
-    'com.termux',
-    'com.android.shell',
-    'moe.shizuku.privileged.api',
-    'com.topjohnwu.magisk',
-    'io.github.vvb2060.magisk',
-    'me.weishu.kernelsu',
-    'me.bmax.apatch',
-  },
-};
+bool isProtected(PhoneApp app) =>
+    app.isProtected || reasonToProtect(app.id) != null;
 
-/// Phones of many makers have their own versions of these.
-final List<(RegExp, String)> _protectedNames = [
-  (
-    RegExp(r'\.(?:packageinstaller|permissioncontroller)$'),
-    'only the user installs apps and gives permissions',
-  ),
-  (
-    RegExp(r'(?<!^com\.android)\.settings(?:\.|$)'),
-    'the settings decide what apps may do',
-  ),
-  (RegExp(r'\bkeepass|authenticator'), 'it holds passwords or codes'),
-];
+/// [app] is what the phone knows about it, if anything.
+void refuseProtected(String appId, String name, [PhoneApp? app]) {
+  final reason =
+      reasonToProtect(appId) ??
+      (app?.isProtected ?? false ? 'the phone keeps it for the user' : null);
+  if (reason == null) return;
+  throw PhoneToolError(
+    '${oneLineOf(name, 60)} is not for agents: $reason. Tell the user what '
+    'they can do there themselves.',
+    wasExecuted: true,
+  );
+}
+
+/// What can happen with an app like [name], for the card on which its user
+/// allows it.
+String explainCare(Phrases say, String name, AppCare care) {
+  final names = {'app': quoted(name)};
+  return switch (care) {
+    AppCare.rights => say(
+      '{app} decides what apps may do and how this phone is protected. You are '
+      'asked before the agent changes something there.',
+      names,
+    ),
+    AppCare.installs => say(
+      '{app} installs and removes apps. You are asked each time before that '
+      'happens.',
+      names,
+    ),
+    AppCare.secrets => say(
+      '{app} holds passwords or codes. The agent, and the model it uses, can '
+      'read those that are on the screen. You are asked before it uncovers one.',
+      names,
+    ),
+    AppCare.money => say(
+      '{app} is about your money. The agent can read what is there. You are '
+      'asked each time before it pays or confirms something.',
+      names,
+    ),
+    AppCare.commands => say(
+      '{app} runs commands on this phone. The agent can run any command there, '
+      'and you are not asked about each one.',
+      names,
+    ),
+  };
+}
+
+/// The apps that stood on the cards of calls that are not carried out yet.
+///
+/// Whoever allows an app with an [AppCare] must have read its name. A call that
+/// finds another one than its card said does nothing.
+final class NamedApps {
+  static const int _most = 20;
+
+  final Map<String, Set<String>> _shown = {};
+
+  void show(String? callId, Iterable<PhoneApp> apps) {
+    if (callId == null) return;
+    _shown[callId] = {for (final app in apps) app.id};
+    if (_shown.length > _most) _shown.remove(_shown.keys.first);
+  }
+
+  /// Takes back what the card of [callId] named and throws when one of [apps]
+  /// had to be on it.
+  void check(String? callId, Iterable<PhoneApp> apps) {
+    final shown = _shown.remove(callId) ?? const <String>{};
+    for (final app in apps) {
+      refuseProtected(app.id, app.name, app);
+      if (shown.contains(app.id) || shown.isEmpty && app.care == null) continue;
+      throw PhoneToolError(
+        'The user decides about ${oneLineOf(app.name, 60)} by name, and it was '
+        'not on what they were asked. Nothing was done there. Do the same call '
+        'again, so that they are asked about it.',
+        wasExecuted: true,
+      );
+    }
+  }
+}

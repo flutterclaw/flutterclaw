@@ -157,8 +157,11 @@ These are about Linux on an iPhone, with the oldest one there is and with a new 
     screen off after 15 seconds: it stays on until the agent is done. Touch the screen: the bar says
     that the agent waits, and it goes on after 10 seconds, or with *Continue* when you went to
     another app. Press *Stop*, and another time switch the screen off. Both end it at once. Let it
-    open a bank app, a password field, the settings of FlutterClaw and the accessibility switch. All
-    are refused. Let it change the ringtone in the settings and read the notifications: both work. Do this
+    open the settings of FlutterClaw and the page for the lock of the phone. Both are refused. Let it open a bank app, a
+    password manager, the store, Termux and the page for accessibility: each asks with what can happen there, and only on the phone, also
+    when you wrote from Telegram. Allow the store and let it install and remove an app: it asks each time. Give a permission
+    to another app: it asks. Try the same for FlutterClaw: refused. Write it a password for a test page and let it type
+    it: the card does not show it, nor does the notification. Open the last apps: their pictures are black. Let it change the ringtone in the settings and read the notifications: both work. Do this
     on phones of two makers and in two languages, and look at the pages for special access, VPN and
     device administrators. Let a question for a permission appear while it works: the agent touches nothing
     and looks again. Then have it ask for something else, such as a message to somebody. The bar
@@ -174,13 +177,13 @@ These are about Linux on an iPhone, with the oldest one there is and with a new 
     button. On a divided screen it sees only the app you allowed. Send yourself a code while it takes a
     picture: the message and the keyboard are black in what it gets. Let it open a link to another chat in an app
     that is open already: it reads the new page.
-    Then under **Use other apps** use *Try it*. Set the phone to be reachable all the time, take its lock away
+    Then under **Use other apps** use *Try it*. Set the phone to be reachable all the time (**Wake the screen** is on by itself), take its lock away
     and let it lie until the screen is off. A message from Telegram and a routine with a named app both wake it.
     With a PIN it stays locked, and the agent says why. A routine that opens another app is refused.
 50. Without the screen control ask an agent to open another app and the pages of the settings for Wi-Fi, sound and battery. They
     open. Ask what the clock app can be started with, and have it start a timer of a minute with a label: the card names the app and
     every value. Share a text without naming an app: the system asks you which one, and FlutterClaw is not among them. Ask for a
-    bank app. It is refused. Then turn on **Open apps at any time** under **Use other apps**, leave the app and ask from a
+    bank app. It asks first, only on the phone. Then turn on **Open apps at any time** under **Use other apps**, leave the app and ask from a
     messenger: the app and a web page open above what you are doing. Turn it off again: the agent says that it needs you.
 51. Ask for a picture of a page with a card number typed in. It shows dots. Copy an access key in the settings of the app: from
     Android 13 on the preview of the system shows dots, and the clipboard of the keyboard does not keep the key.

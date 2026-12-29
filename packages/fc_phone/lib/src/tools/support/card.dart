@@ -17,7 +17,8 @@ typedef Always = ({String scope, String label});
 /// from looking like a line of ours. [body] is the text that is sent or shown;
 /// it stands alone where there are no lines.
 ///
-/// [grants] are as in [ToolActionSummary.grants]. [standsAfterStrangers] is for
+/// [grants] and [isDecidedOnPhone] are as in [ToolActionSummary].
+/// [standsAfterStrangers] is for
 /// what the agent can only do after it read what others wrote: the card then
 /// says that *always* counts all the same.
 ///
@@ -36,6 +37,7 @@ ToolActionSummary card(
   bool? canBeUndone,
   Always? always,
   Map<String, String> grants = const {},
+  bool isDecidedOnPhone = false,
   bool standsAfterStrangers = false,
 }) {
   final own = lines.nonNulls.toList();
@@ -68,6 +70,7 @@ ToolActionSummary card(
     scope: always?.scope,
     scopeLabel: always?.label,
     grants: grants,
+    isDecidedOnPhone: isDecidedOnPhone,
     standsAfterStrangers: standsAfterStrangers && always != null,
     facts: ActionFacts(
       operation: operation,

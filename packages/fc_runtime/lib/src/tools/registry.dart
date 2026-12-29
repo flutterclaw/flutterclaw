@@ -29,6 +29,7 @@ import 'pipeline/tool_executor.dart';
 import 'policy/session_state.dart';
 import 'policy/tool_policy.dart';
 import 'tool_traits.dart';
+import 'words_of_user.dart';
 
 final Logger _log = Logger('fc.tools');
 
@@ -151,6 +152,7 @@ final class LocalTools implements ToolService, ToolBox {
       _kernel.host.tools,
       http: _http,
       isMetered: () => _kernel.host.status.isMetered,
+      words: WordsOfUser(_kernel),
     );
   }
 
