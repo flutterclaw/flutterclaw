@@ -126,7 +126,9 @@ static void mount_basics(void) {
   must_mount("groups", GROUPS, "cgroup2", 0, NULL);
   must_mount("run", "/run", "tmpfs", 0, "mode=755");
   mkdir(DISK, 0755);
-  mkdir("/host", 0755);
+  // The directories of the phone, each under the name of the command that it belongs to.
+  must_mount("files", "/host", "9p", MS_NOSUID | MS_NODEV,
+             "trans=virtio,version=9p2000.L,msize=262144,access=any,cache=mmap");
 }
 
 static void set_kernel(void) {
