@@ -243,7 +243,8 @@ android: back
 android: keyboard down
 android: see Alarm
 android: tap Your answer
-android: type Four minutes, not five
+# Digits, because the keyboard corrects words: “Four” has become “Your”.
+android: type 4 minutes, not 5
 android: shot bar-written
 android: tap Send answer
 android: ask pause
@@ -254,7 +255,7 @@ android: see Which tea is it?
 android: shot bar-choices
 android: tap Green
 android: return
-android: see You wrote “Four minutes, not five” and chose “Green”.
+android: see You wrote “4 minutes, not 5” and chose “Green”.
 android: shot bar-done
 
 # The pill needs no right of its own while agents may use other apps.
