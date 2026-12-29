@@ -18,6 +18,7 @@ final class MailDraft {
     required this.text,
     required this.date,
     required this.messageId,
+    this.html,
     this.cc = const [],
     this.bcc = const [],
     this.files = const [],
@@ -33,6 +34,9 @@ final class MailDraft {
   final List<MailAddress> bcc;
   final String subject;
   final String text;
+
+  /// The same with formatting, for programs that show it instead of [text].
+  final String? html;
   final DateTime date;
 
   /// With its angle brackets.
@@ -64,16 +68,14 @@ final class MailDraft {
     }
     line('MIME-Version: 1.0');
     if (files.isEmpty) {
-      _text(line);
+      _body(line);
       return out.takeBytes();
     }
-    // Made of the id, which is in no other message, and never in base64.
-    final boundary =
-        '=_${messageId.replaceAll(RegExp('[^A-Za-z0-9]'), '').substringTo(40)}';
+    final boundary = _boundary;
     line('Content-Type: multipart/mixed; boundary="$boundary"');
     line('');
     line('--$boundary');
-    _text(line);
+    _body(line);
     for (final file in files) {
       line('--$boundary');
       line('Content-Type: ${_type(file.mimeType)}');
@@ -86,7 +88,27 @@ final class MailDraft {
     return out.takeBytes();
   }
 
-  void _text(void Function(String) line) {
+  /// Made of the id, which is in no other message, and never in base64.
+  String get _boundary =>
+      '=_${messageId.replaceAll(RegExp('[^A-Za-z0-9]'), '').substringTo(40)}';
+
+  /// The best one comes last (RFC 2046, 5.1.4).
+  void _body(void Function(String) line) {
+    final html = this.html;
+    if (html == null) return _text(line, 'plain', text);
+    // Not the other one with something behind it, which some programs take for
+    // the same.
+    final boundary = '=.text$_boundary';
+    line('Content-Type: multipart/alternative; boundary="$boundary"');
+    line('');
+    line('--$boundary');
+    _text(line, 'plain', text);
+    line('--$boundary');
+    _text(line, 'html', html);
+    line('--$boundary--');
+  }
+
+  static void _text(void Function(String) line, String kind, String text) {
     final body = text.replaceAll(RegExp('\r\n|\r|\n'), '\r\n');
     final isPlain =
         body.codeUnits.every(
@@ -94,7 +116,7 @@ final class MailDraft {
               unit < 0x7f && unit >= 0x20 || const {9, 10, 13}.contains(unit),
         ) &&
         body.split('\r\n').every((line) => line.length <= 900);
-    line('Content-Type: text/plain; charset=utf-8');
+    line('Content-Type: text/$kind; charset=utf-8');
     line('Content-Transfer-Encoding: ${isPlain ? '7bit' : 'quoted-printable'}');
     line('');
     line(isPlain ? body : encodeQuotedPrintable(body));

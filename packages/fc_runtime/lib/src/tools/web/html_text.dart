@@ -27,6 +27,14 @@ PageText readPage(PageSource source) => _readHtml(source, isLetter: false);
 /// the reader does not see is left out.
 PageText readLetter(PageSource source) => _readHtml(source, isLetter: true);
 
+/// What the reader of a letter in HTML sees of it, as elements. Null when there
+/// is nothing.
+Element? visibleLetter(String source) {
+  final body = html.parse(_withoutPiledFormatting(source)).body;
+  if (body != null) _removeNoise(body, isLetter: true);
+  return body;
+}
+
 PageText _readHtml(PageSource source, {required bool isLetter}) {
   final base = source.base;
   final document = html.parse(_withoutPiledFormatting(source.html));

@@ -15,6 +15,7 @@ import '../tool_failure.dart';
 import 'mail_ids.dart';
 import 'mail_reader.dart' show openFolder;
 import 'mail_words.dart';
+import 'written_letter.dart';
 
 /// Who an email goes to, read once for the card and for sending.
 typedef MailPeople = ({
@@ -50,9 +51,16 @@ final class MailSender {
   ) async {
     final (:to, :cc, :bcc) = _checked(peopleOf(arguments));
     final subject = arguments.str('subject')?.trim() ?? '';
-    final body = arguments.str('body') ?? '';
+    final letter = WrittenLetter.of(arguments);
     final files = _filesOf(arguments, context);
-    if (body.trim().isEmpty && files.isEmpty) {
+    if (arguments.flag('html') && letter.html == null) {
+      throw const ToolFailure(
+        'The HTML is too long: at most ${WrittenLetter.maxHtml} characters.',
+      );
+    }
+    if (letter.text.trim().isEmpty &&
+        letter.addresses.isEmpty &&
+        files.isEmpty) {
       throw const ToolFailure('The body is empty.');
     }
     final answered = switch (arguments.text('reply_to')) {
@@ -66,7 +74,8 @@ final class MailSender {
       cc: cc,
       bcc: bcc,
       subject: subject,
-      text: body,
+      text: letter.text,
+      html: letter.html,
       files: files,
       date: _kernel.now,
       messageId:

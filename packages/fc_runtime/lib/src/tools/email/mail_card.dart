@@ -5,6 +5,7 @@ import '../../api/tool.dart';
 import '../text_window.dart';
 import 'known_mails.dart';
 import 'mail_sender.dart';
+import 'written_letter.dart';
 
 /// What the owner reads before an agent uses their mail.
 final class MailCard {
@@ -59,12 +60,14 @@ final class MailCard {
     );
   }
 
-  /// With all of it: who gets it, what is attached, and every word.
+  /// With all of it: who gets it, what is attached, and every word. HTML is
+  /// shown as the text that its reader sees.
   ToolActionSummary sending() {
     final (:to, :cc, :bcc) = peopleOf(_arguments);
     final all = [...to, ...cc, ...bcc];
     final files = _arguments.strings('attachments');
-    final body = _arguments.str('body') ?? '';
+    final letter = WrittenLetter.of(_arguments);
+    final body = letter.text;
     final subject = _arguments.str('subject') ?? '';
     final addresses = {for (final one in all) one.key}.toList()..sort();
     final names = oneLine(addresses.join(', '), 300);
@@ -75,6 +78,11 @@ final class MailCard {
       _say('Subject: {name}', {'name': oneLine(subject, 1000)}),
       if (files.isNotEmpty)
         _say('Files: {names}', {'names': oneLine(files.join(', '), 1000)}),
+      if (letter.html != null) _say('With formatting (HTML)'),
+      if (letter.addresses.isNotEmpty)
+        _say('Pictures and links: {names}', {
+          'names': oneLine(letter.addresses.join(', '), 4000),
+        }),
       '',
       body,
     ].join('\n');
