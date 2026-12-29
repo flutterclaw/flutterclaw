@@ -839,6 +839,25 @@ void main() {
       ]);
     });
 
+    test('about a messenger that has stopped leads to its page', () async {
+      office.center.show(
+        const HostNotice(
+          kind: NoticeKind.failure,
+          id: 'channel-whatsapp',
+          agentId: '',
+          title: 'WhatsApp has stopped',
+          body: 'This phone is not linked to WhatsApp any more.',
+        ),
+      );
+      await pumpEventQueue();
+      final notice = office.shown.values.single;
+      expect(notice.topic, NoticeTopic.problems);
+      expect(notice.agent, isNull);
+      expect(NoticeLoad.decode(notice.payload).place.covers, [
+        const SettingsCover([ChannelsSpot(), ChannelSpot('whatsapp')]),
+      ]);
+    });
+
     test('about strangers does not ring again and again', () async {
       office.attach();
       SignInNeed stranger(int number) => SignInNeed(

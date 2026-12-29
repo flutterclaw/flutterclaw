@@ -208,6 +208,8 @@ final class NoticeMaker {
         NoticeKind.approval ||
         NoticeKind.question => words.noticeWaits(face.name),
         NoticeKind.signIn || NoticeKind.sender => words.noticeSomebodyWaits,
+        // Names a messenger and nobody.
+        _ when notice.id.startsWith(channelNotice) => notice.title,
         _ => words.noticeNews(face.name),
       },
       buttons: [if (isReply && chat != null) replyButton],
@@ -233,6 +235,9 @@ final class NoticeMaker {
   /// them for the first time, followed by the id of the request.
   static const String senderNotice = 'sender:';
 
+  /// The same for a messenger that has stopped, followed by its id.
+  static const String channelNotice = 'channel-';
+
   Place _placeOf(HostNotice notice, ChatRef? chat) => switch (notice.kind) {
     // The result of a routine is in its chat, and why it has failed is where it
     // is set up.
@@ -245,6 +250,14 @@ final class NoticeMaker {
           RoutineSpot(_phoneId, notice.id.substring('cron-'.length)),
         ],
       },
+    ),
+    _ when notice.id.startsWith(channelNotice) => Place(
+      covers: [
+        SettingsCover([
+          const ChannelsSpot(),
+          ChannelSpot(notice.id.substring(channelNotice.length)),
+        ]),
+      ],
     ),
     _ when chat != null => NoticeLoad.placeOfChat(chat),
     _ => NoticeLoad.inbox,

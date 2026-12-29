@@ -8,6 +8,7 @@ export '../accounts/accounts_world.dart';
 TestApp channelsApp({bool isAndroid = false}) {
   final app = TestApp(isAndroid: isAndroid)..fillWithSamples();
   app.thisPhone.channels.fields.addAll({
+    'whatsapp': WhatsAppChannel().fields,
     'telegram': const TelegramChannel().fields,
     'discord': const DiscordChannel().fields,
     'slack': const SlackChannel().fields,

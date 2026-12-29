@@ -14,6 +14,10 @@
         <!-- What must not repeat itself on another phone: its alarm, its answers on the way, its link key. -->
         <exclude domain="sharedpref" path="ai.flutterclaw.fc_native.xml" />
         <exclude domain="file" path="flutterclaw/media" />
+        <!-- Two phones, or an old copy, would encrypt twice with the same keys. WhatsApp is linked again. -->
+        <exclude domain="file" path="flutterclaw/whatsapp.db" />
+        <exclude domain="file" path="flutterclaw/whatsapp.db-wal" />
+        <exclude domain="file" path="flutterclaw/whatsapp.db-shm" />
         <exclude domain="file" path="flutterclaw/spill" />
         <exclude domain="file" path="flutterclaw/cache" />
         <!-- The sandbox of FlutterClaw 1. -->
@@ -25,6 +29,9 @@
         <exclude domain="sharedpref" path="FlutterSecureStorage.xml" />
         <exclude domain="sharedpref" path="FlutterSecureKeyStorage.xml" />
         <exclude domain="sharedpref" path="ai.flutterclaw.fc_native.xml" />
+        <exclude domain="file" path="flutterclaw/whatsapp.db" />
+        <exclude domain="file" path="flutterclaw/whatsapp.db-wal" />
+        <exclude domain="file" path="flutterclaw/whatsapp.db-shm" />
         <exclude domain="file" path="flutterclaw/spill" />
         <exclude domain="file" path="flutterclaw/cache" />
         <exclude domain="file" path="sandbox" />

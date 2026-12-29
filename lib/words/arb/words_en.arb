@@ -2924,7 +2924,7 @@
   "channelsAboutDiscord": "For your servers and communities",
   "channelsAboutSlack": "For your team at work",
   "channelsAboutSignal": "For people who run a Signal server",
-  "channelsAboutWhatsapp": "Works through a connected Hermes or OpenClaw machine",
+  "channelsAboutWhatsapp": "Your own number, or one for your agent",
   "channelsAboutOther": "A messenger your agents can answer in",
   "channelsPaused": "Paused",
   "@channelsPaused": {
@@ -2956,9 +2956,6 @@
   "channelsNotAddress": "That is not an address.",
   "channelsNotPrivate": "Outside your own network, use https. Without it, others could read what you send.",
   "channelsNotNumber": "Start with + and the country code.",
-  "channelsWhatsappTitle": "WhatsApp needs another machine",
-  "channelsWhatsappText": "This phone can’t connect to WhatsApp itself. It works through a connected Hermes or OpenClaw machine.",
-  "channelsWhatsappMachines": "Show machines",
   "channelsUnknown": "This messenger is not supported.",
   "channelsConnectTitle": "Connect {messenger}",
   "@channelsConnectTitle": {
@@ -2972,6 +2969,147 @@
   "channelsGuideDiscord": "A bot for your servers, which also answers direct messages.",
   "channelsGuideSlack": "An app of your own in your workspace.",
   "channelsGuideSignal": "Signal has no bots. This works through a signal-cli-rest-api server that you run yourself.",
+  "channelsGuideWhatsapp": "Your agent answers from a linked device, like WhatsApp Web.",
+  "@channelsGuideWhatsapp": {
+    "description": "Above the steps to connect WhatsApp"
+  },
+  "channelsWhatsappWhose": "Whose number is it?",
+  "@channelsWhatsappWhose": {
+    "description": "Title of a step: whether the WhatsApp number is the user’s own or one for the agent"
+  },
+  "channelsWhatsappSelf": "My own number",
+  "@channelsWhatsappSelf": {
+    "description": "A choice: the user links the number they use themselves"
+  },
+  "channelsWhatsappSelfText": "You write to your agent in your chat with yourself. It doesn’t see your other chats, and nobody else gets an answer.",
+  "@channelsWhatsappSelfText": {
+    "description": "Below “My own number”"
+  },
+  "channelsWhatsappOther": "A number for the agent",
+  "@channelsWhatsappOther": {
+    "description": "A choice: the user links another number, which people write to"
+  },
+  "channelsWhatsappOtherText": "For example from a second SIM card. People write to it, and you decide who gets an answer.",
+  "@channelsWhatsappOtherText": {
+    "description": "Below “A number for the agent”"
+  },
+  "channelsWhatsappRisk": "Know the risk",
+  "@channelsWhatsappRisk": {
+    "description": "Title of a step"
+  },
+  "channelsWhatsappRiskText": "WhatsApp does not allow unofficial programs like this one, and it may block a number that uses one. Don’t link a number you can’t do without.",
+  "@channelsWhatsappRiskText": {
+    "description": "The honest warning before linking"
+  },
+  "channelsWhatsappPhone": "The number",
+  "@channelsWhatsappPhone": {
+    "description": "Title of a step: typing the phone number of the WhatsApp account"
+  },
+  "channelsWhatsappPhoneText": "With + and the country code. It must already be set up in WhatsApp on a phone.",
+  "@channelsWhatsappPhoneText": {
+    "description": "Below “The number”"
+  },
+  "channelsWhatsappGetCode": "Get a code",
+  "@channelsWhatsappGetCode": {
+    "description": "Button: WhatsApp gives a code to type into its app"
+  },
+  "channelsWhatsappUseQr": "WhatsApp is on another phone",
+  "@channelsWhatsappUseQr": {
+    "description": "Row that shows a QR code instead of a code to type"
+  },
+  "channelsWhatsappUseQrText": "Scan a QR code with it instead",
+  "@channelsWhatsappUseQrText": {
+    "description": "Below “WhatsApp is on another phone”"
+  },
+  "channelsWhatsappUseCode": "WhatsApp is on this phone",
+  "@channelsWhatsappUseCode": {
+    "description": "Row that goes back from the QR code to a code to type"
+  },
+  "channelsWhatsappUseCodeText": "Type a code there instead",
+  "@channelsWhatsappUseCodeText": {
+    "description": "Below “WhatsApp is on this phone”"
+  },
+  "channelsWhatsappCode": "Enter this code in WhatsApp",
+  "@channelsWhatsappCode": {
+    "description": "Title above the code"
+  },
+  "channelsWhatsappCodeLabel": "The code: {code}",
+  "@channelsWhatsappCodeLabel": {
+    "description": "For screen readers, with the characters of the code apart",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "channelsWhatsappCopy": "Copy the code and open WhatsApp",
+  "@channelsWhatsappCopy": {
+    "description": "Button below the code"
+  },
+  "channelsWhatsappMissing": "WhatsApp did not open. Open it yourself; the code is copied.",
+  "@channelsWhatsappMissing": {
+    "description": "After the button, when the app cannot be opened"
+  },
+  "channelsWhatsappScan": "Scan this with WhatsApp",
+  "@channelsWhatsappScan": {
+    "description": "Title above the QR code"
+  },
+  "channelsWhatsappScanLabel": "QR code to link this phone",
+  "@channelsWhatsappScanLabel": {
+    "description": "For screen readers"
+  },
+  "channelsWhatsappScanText": "The picture changes by itself now and then.",
+  "@channelsWhatsappScanText": {
+    "description": "Below the title above the QR code"
+  },
+  "channelsWhatsappOpenDevices": "Open “Linked devices”",
+  "@channelsWhatsappOpenDevices": {
+    "description": "Step in the app of WhatsApp. Use the words of WhatsApp in this language"
+  },
+  "channelsWhatsappOpenDevicesText": "It is in the settings of WhatsApp, or in the menu with the three dots. WhatsApp may also send a notification that leads there.",
+  "@channelsWhatsappOpenDevicesText": {
+    "description": "Below that step"
+  },
+  "channelsWhatsappByNumber": "Choose “Link with phone number instead”",
+  "@channelsWhatsappByNumber": {
+    "description": "Step in the app of WhatsApp. Use the words of WhatsApp in this language"
+  },
+  "channelsWhatsappByNumberText": "First tap “Link a device”. The other choice is below the camera.",
+  "@channelsWhatsappByNumberText": {
+    "description": "Below that step. Use the words of WhatsApp in this language"
+  },
+  "channelsWhatsappByCamera": "Tap “Link a device”",
+  "@channelsWhatsappByCamera": {
+    "description": "Step in the app of WhatsApp. Use the words of WhatsApp in this language"
+  },
+  "channelsWhatsappByCameraText": "Then point the camera at the picture above.",
+  "@channelsWhatsappByCameraText": {
+    "description": "Below that step"
+  },
+  "channelsWhatsappPaste": "Enter the code",
+  "@channelsWhatsappPaste": {
+    "description": "Step in the app of WhatsApp"
+  },
+  "channelsWhatsappPasteText": "Then come back here. It connects within a few seconds.",
+  "@channelsWhatsappPasteText": {
+    "description": "Below that step"
+  },
+  "channelsWhatsappAsking": "Asking WhatsApp for a code…",
+  "@channelsWhatsappAsking": {
+    "description": "While nothing can be shown yet"
+  },
+  "channelsWhatsappWaiting": "Waiting for WhatsApp…",
+  "@channelsWhatsappWaiting": {
+    "description": "While the user confirms in WhatsApp"
+  },
+  "channelsWhatsappConfirming": "WhatsApp has confirmed. Connecting…",
+  "@channelsWhatsappConfirming": {
+    "description": "The last seconds of linking"
+  },
+  "channelsWhatsappNewCode": "Get a new code",
+  "@channelsWhatsappNewCode": {
+    "description": "Button after a code ran out"
+  },
   "channelsConnect": "Connect",
   "channelsKept": "Leave empty to keep",
   "@channelsKept": {
@@ -3100,6 +3238,26 @@
     }
   },
   "channelsRemoveText": "The token and the list of who may write are deleted from this phone. Chats stay.",
+  "channelsLinkAgain": "Link again",
+  "@channelsLinkAgain": {
+    "description": "Button: links this phone to the messenger once more"
+  },
+  "channelsUnlink": "Unlink this phone",
+  "@channelsUnlink": {
+    "description": "Button: ends the connection to WhatsApp"
+  },
+  "channelsUnlinkTitle": "Unlink this phone?",
+  "@channelsUnlinkTitle": {
+    "description": "Question before ending the connection to WhatsApp"
+  },
+  "channelsUnlinkText": "WhatsApp forgets this phone, and this phone forgets who may write. Your agent no longer answers there. Chats stay.",
+  "@channelsUnlinkText": {
+    "description": "Below that question"
+  },
+  "channelsUnlinkNow": "Unlink",
+  "@channelsUnlinkNow": {
+    "description": "Confirms the question"
+  },
   "channelsMe": "This is me",
   "@channelsMe": {
     "description": "Button: the person who wrote is the user themselves. The texts with First quote it"
@@ -3189,6 +3347,22 @@
     "description": "Switch: whether the chat shows what the agent is doing. it is the agent"
   },
   "channelsProgressText": "While the agent works, a line in the chat says what it is doing",
+  "channelsReadReceipts": "Show what it has read",
+  "@channelsReadReceipts": {
+    "description": "Option: people see that the agent has read their message"
+  },
+  "channelsReadReceiptsText": "People see it on the messages your agent answers",
+  "@channelsReadReceiptsText": {
+    "description": "Below “Show what it has read”"
+  },
+  "channelsSigned": "Name above its answers",
+  "@channelsSigned": {
+    "description": "Option for the chat with oneself"
+  },
+  "channelsSignedText": "Without it, answers look as if you wrote them yourself",
+  "@channelsSignedText": {
+    "description": "Below “Name above its answers”"
+  },
   "channelsDetails": "Details: {message}",
   "@channelsDetails": {
     "description": "message is technical and in English",
@@ -3257,6 +3431,10 @@
   "channelsFirstSignal": "Write to its number, or to Note to Self if the number is your own. If the message appears here, tap “This is me” next to it.",
   "@channelsFirstSignal": {
     "description": "Quotes channelsMe. Note to Self is a chat in Signal. Use the name it has in your language"
+  },
+  "channelsFirstWhatsapp": "From your own phone, write any message to this number. It then appears here. Tap “This is me” next to it.",
+  "@channelsFirstWhatsapp": {
+    "description": "How the user shows who they are when the number belongs to the agent"
   },
   "channelsFirstOpen": "Open the bot in {messenger}",
   "@channelsFirstOpen": {
@@ -3349,6 +3527,10 @@
     "description": "How to find what goes into the field. The words in quotation marks are a button of Slack: use those Slack shows in your language"
   },
   "channelsFindSignal": "With + and the country code. For somebody who hides their number, a message is enough: whoever wrote it then appears here.",
+  "channelsFindWhatsapp": "With + and the country code.",
+  "@channelsFindWhatsapp": {
+    "description": "Where to find what identifies a person in WhatsApp"
+  },
   "channelsFindTelegramGroup": "Add the bot to the group. Then copy the link of a message in the group and paste it here. A public group needs its number, which begins with a minus.",
   "@channelsFindTelegramGroup": {
     "description": "How to find what goes into the field. “A public group needs its number”: the link of a message does not work for it"
@@ -3362,6 +3544,10 @@
   "@channelsFindSignalGroup": {
     "description": "How to find what goes into the field. /v1/groups/ and “group.” stay as they are"
   },
+  "channelsFindWhatsappGroup": "WhatsApp does not show the ID of a group. It is easier to add the number to the group and to mention it there: the group then appears here and in the inbox.",
+  "@channelsFindWhatsappGroup": {
+    "description": "Where to find what identifies a group in WhatsApp"
+  },
   "channelsNotTelegramPerson": "Only the number works here, not a name or a @username.",
   "@channelsNotTelegramPerson": {
     "description": "Below a field, after something wrong was typed. So are the other keys with Not"
@@ -3374,6 +3560,10 @@
   "channelsNotSignalGroup": "The ID of a group begins with “group.”",
   "@channelsNotSignalGroup": {
     "description": "Below a field, after something wrong was typed. “group.” stays as it is"
+  },
+  "channelsNotWhatsappGroup": "The ID of a group ends with “@g.us”.",
+  "@channelsNotWhatsappGroup": {
+    "description": "A wrong ID of a group"
   },
   "channelsNotId": "An ID has no spaces.",
   "channelsGroupAnswer": "Answer in this group",
@@ -3511,6 +3701,46 @@
   },
   "channelsFaultOther": "{messenger} did not say why. Try again, or look at its settings.",
   "@channelsFaultOther": {
+    "placeholders": {
+      "messenger": {
+        "type": "String"
+      }
+    }
+  },
+  "channelsFaultLinkEnded": "This phone is not linked to {messenger} any more. Link it again, and your agent answers there as before.",
+  "@channelsFaultLinkEnded": {
+    "description": "The link was ended in the messenger",
+    "placeholders": {
+      "messenger": {
+        "type": "String"
+      }
+    }
+  },
+  "channelsFaultLinkExpired": "{messenger} did not confirm the link in time. Get a new code and try again.",
+  "@channelsFaultLinkExpired": {
+    "description": "Nobody typed the code in time, or it was wrong",
+    "placeholders": {
+      "messenger": {
+        "type": "String"
+      }
+    }
+  },
+  "channelsFaultBlocked": "{messenger} has blocked this number. Open it on the phone with this number: it says why, and lets you ask for a review.",
+  "@channelsFaultBlocked": {
+    "description": "The messenger blocked the account",
+    "placeholders": {
+      "messenger": {
+        "type": "String"
+      }
+    }
+  },
+  "channelsFaultLinkUsed": "Another program uses the link of this phone. Link this phone again.",
+  "@channelsFaultLinkUsed": {
+    "description": "WhatsApp closed the connection because the same link was used elsewhere"
+  },
+  "channelsFaultNetwork": "Something in this network answers in place of {messenger}. Try another network.",
+  "@channelsFaultNetwork": {
+    "description": "A proxy or a hotspot stands between the phone and the messenger",
     "placeholders": {
       "messenger": {
         "type": "String"
@@ -11097,7 +11327,7 @@
     }
   },
   "welcomeNoteGroupsAbout": "Allow each group in which your agent may answer.",
-  "welcomeNoteChannel": "{channel} is not available any more",
+  "welcomeNoteChannel": "{channel} has to be linked again",
   "@welcomeNoteChannel": {
     "placeholders": {
       "channel": {
@@ -11105,7 +11335,7 @@
       }
     }
   },
-  "welcomeNoteChannelAbout": "Its chats are there to read.",
+  "welcomeNoteChannelAbout": "Tap here for the steps. The old chats are there to read.",
   "welcomeNoteService": "The service {service} can’t be used any more",
   "@welcomeNoteService": {
     "placeholders": {

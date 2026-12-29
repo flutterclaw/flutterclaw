@@ -59,6 +59,8 @@ class _ChannelHomeState extends ConsumerState<ChannelHome>
     );
   }
 
+  bool get _isLinked => isLinked(channel);
+
   Future<void> _retry() => act(
     () => channels.setEnabled(channel.id, enabled: true),
     key: 'retry',
@@ -72,9 +74,11 @@ class _ChannelHomeState extends ConsumerState<ChannelHome>
     final words = context.words;
     final sure = await showFcConfirm(
       context,
-      title: words.channelsRemoveTitle(channel.name),
-      message: words.channelsRemoveText,
-      confirm: words.appRemove,
+      title: _isLinked
+          ? words.channelsUnlinkTitle
+          : words.channelsRemoveTitle(channel.name),
+      message: _isLinked ? words.channelsUnlinkText : words.channelsRemoveText,
+      confirm: _isLinked ? words.channelsUnlinkNow : words.appRemove,
       destructive: true,
     );
     if (!sure || !mounted) return;
@@ -203,12 +207,16 @@ class _ChannelHomeState extends ConsumerState<ChannelHome>
           child: FcSection(
             children: [
               FcButtonRow(
-                label: words.channelsChange,
-                icon: FcIcon.key,
+                label: _isLinked
+                    ? words.channelsLinkAgain
+                    : words.channelsChange,
+                icon: _isLinked ? FcIcon.link : FcIcon.key,
                 onPressed: widget.onChange,
               ),
               FcButtonRow(
-                label: words.channelsRemove(channel.name),
+                label: _isLinked
+                    ? words.channelsUnlink
+                    : words.channelsRemove(channel.name),
                 icon: FcIcon.delete,
                 destructive: true,
                 busy: isBusy('remove'),

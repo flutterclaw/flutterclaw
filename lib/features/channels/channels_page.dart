@@ -76,15 +76,7 @@ class _Channels extends ConsumerWidget {
           child: FcSection(
             header: words.channelsAdd,
             footer: words.channelsText,
-            children: [
-              for (final channel in others) _OfferRow(channel),
-              FcRow(
-                leading: Mark.channel('whatsapp', name: 'WhatsApp'),
-                title: 'WhatsApp',
-                subtitle: words.channelAbout('whatsapp'),
-                onTap: () => context.open(const MachinesSpot()),
-              ),
-            ],
+            children: [for (final channel in others) _OfferRow(channel)],
           ),
         ),
         const SliverSafeArea(top: false, sliver: SliverToBoxAdapter()),

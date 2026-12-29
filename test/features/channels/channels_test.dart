@@ -64,16 +64,6 @@ void main() {
       expect(find.text(words.channelsBackgroundIos), findsOneWidget);
     });
 
-    testWidgets('WhatsApp leads to the machines', (tester) async {
-      final app = channelsApp();
-      await _open(tester, app, channelsList);
-      await _tap(tester, find.text('WhatsApp'));
-      expect(
-        app.navigator.place.covers.single.trail.last,
-        const MachinesSpot(),
-      );
-    });
-
     testWidgets('Android is sent to the settings of this phone', (
       tester,
     ) async {

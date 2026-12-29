@@ -4495,7 +4495,7 @@ abstract class Words {
   /// No description provided for @channelsAboutWhatsapp.
   ///
   /// In en, this message translates to:
-  /// **'Works through a connected Hermes or OpenClaw machine'**
+  /// **'Your own number, or one for your agent'**
   String get channelsAboutWhatsapp;
 
   /// No description provided for @channelsAboutOther.
@@ -4576,24 +4576,6 @@ abstract class Words {
   /// **'Start with + and the country code.'**
   String get channelsNotNumber;
 
-  /// No description provided for @channelsWhatsappTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'WhatsApp needs another machine'**
-  String get channelsWhatsappTitle;
-
-  /// No description provided for @channelsWhatsappText.
-  ///
-  /// In en, this message translates to:
-  /// **'This phone can’t connect to WhatsApp itself. It works through a connected Hermes or OpenClaw machine.'**
-  String get channelsWhatsappText;
-
-  /// No description provided for @channelsWhatsappMachines.
-  ///
-  /// In en, this message translates to:
-  /// **'Show machines'**
-  String get channelsWhatsappMachines;
-
   /// No description provided for @channelsUnknown.
   ///
   /// In en, this message translates to:
@@ -4629,6 +4611,210 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Signal has no bots. This works through a signal-cli-rest-api server that you run yourself.'**
   String get channelsGuideSignal;
+
+  /// Above the steps to connect WhatsApp
+  ///
+  /// In en, this message translates to:
+  /// **'Your agent answers from a linked device, like WhatsApp Web.'**
+  String get channelsGuideWhatsapp;
+
+  /// Title of a step: whether the WhatsApp number is the user’s own or one for the agent
+  ///
+  /// In en, this message translates to:
+  /// **'Whose number is it?'**
+  String get channelsWhatsappWhose;
+
+  /// A choice: the user links the number they use themselves
+  ///
+  /// In en, this message translates to:
+  /// **'My own number'**
+  String get channelsWhatsappSelf;
+
+  /// Below “My own number”
+  ///
+  /// In en, this message translates to:
+  /// **'You write to your agent in your chat with yourself. It doesn’t see your other chats, and nobody else gets an answer.'**
+  String get channelsWhatsappSelfText;
+
+  /// A choice: the user links another number, which people write to
+  ///
+  /// In en, this message translates to:
+  /// **'A number for the agent'**
+  String get channelsWhatsappOther;
+
+  /// Below “A number for the agent”
+  ///
+  /// In en, this message translates to:
+  /// **'For example from a second SIM card. People write to it, and you decide who gets an answer.'**
+  String get channelsWhatsappOtherText;
+
+  /// Title of a step
+  ///
+  /// In en, this message translates to:
+  /// **'Know the risk'**
+  String get channelsWhatsappRisk;
+
+  /// The honest warning before linking
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp does not allow unofficial programs like this one, and it may block a number that uses one. Don’t link a number you can’t do without.'**
+  String get channelsWhatsappRiskText;
+
+  /// Title of a step: typing the phone number of the WhatsApp account
+  ///
+  /// In en, this message translates to:
+  /// **'The number'**
+  String get channelsWhatsappPhone;
+
+  /// Below “The number”
+  ///
+  /// In en, this message translates to:
+  /// **'With + and the country code. It must already be set up in WhatsApp on a phone.'**
+  String get channelsWhatsappPhoneText;
+
+  /// Button: WhatsApp gives a code to type into its app
+  ///
+  /// In en, this message translates to:
+  /// **'Get a code'**
+  String get channelsWhatsappGetCode;
+
+  /// Row that shows a QR code instead of a code to type
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp is on another phone'**
+  String get channelsWhatsappUseQr;
+
+  /// Below “WhatsApp is on another phone”
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a QR code with it instead'**
+  String get channelsWhatsappUseQrText;
+
+  /// Row that goes back from the QR code to a code to type
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp is on this phone'**
+  String get channelsWhatsappUseCode;
+
+  /// Below “WhatsApp is on this phone”
+  ///
+  /// In en, this message translates to:
+  /// **'Type a code there instead'**
+  String get channelsWhatsappUseCodeText;
+
+  /// Title above the code
+  ///
+  /// In en, this message translates to:
+  /// **'Enter this code in WhatsApp'**
+  String get channelsWhatsappCode;
+
+  /// For screen readers, with the characters of the code apart
+  ///
+  /// In en, this message translates to:
+  /// **'The code: {code}'**
+  String channelsWhatsappCodeLabel(String code);
+
+  /// Button below the code
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the code and open WhatsApp'**
+  String get channelsWhatsappCopy;
+
+  /// After the button, when the app cannot be opened
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp did not open. Open it yourself; the code is copied.'**
+  String get channelsWhatsappMissing;
+
+  /// Title above the QR code
+  ///
+  /// In en, this message translates to:
+  /// **'Scan this with WhatsApp'**
+  String get channelsWhatsappScan;
+
+  /// For screen readers
+  ///
+  /// In en, this message translates to:
+  /// **'QR code to link this phone'**
+  String get channelsWhatsappScanLabel;
+
+  /// Below the title above the QR code
+  ///
+  /// In en, this message translates to:
+  /// **'The picture changes by itself now and then.'**
+  String get channelsWhatsappScanText;
+
+  /// Step in the app of WhatsApp. Use the words of WhatsApp in this language
+  ///
+  /// In en, this message translates to:
+  /// **'Open “Linked devices”'**
+  String get channelsWhatsappOpenDevices;
+
+  /// Below that step
+  ///
+  /// In en, this message translates to:
+  /// **'It is in the settings of WhatsApp, or in the menu with the three dots. WhatsApp may also send a notification that leads there.'**
+  String get channelsWhatsappOpenDevicesText;
+
+  /// Step in the app of WhatsApp. Use the words of WhatsApp in this language
+  ///
+  /// In en, this message translates to:
+  /// **'Choose “Link with phone number instead”'**
+  String get channelsWhatsappByNumber;
+
+  /// Below that step. Use the words of WhatsApp in this language
+  ///
+  /// In en, this message translates to:
+  /// **'First tap “Link a device”. The other choice is below the camera.'**
+  String get channelsWhatsappByNumberText;
+
+  /// Step in the app of WhatsApp. Use the words of WhatsApp in this language
+  ///
+  /// In en, this message translates to:
+  /// **'Tap “Link a device”'**
+  String get channelsWhatsappByCamera;
+
+  /// Below that step
+  ///
+  /// In en, this message translates to:
+  /// **'Then point the camera at the picture above.'**
+  String get channelsWhatsappByCameraText;
+
+  /// Step in the app of WhatsApp
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code'**
+  String get channelsWhatsappPaste;
+
+  /// Below that step
+  ///
+  /// In en, this message translates to:
+  /// **'Then come back here. It connects within a few seconds.'**
+  String get channelsWhatsappPasteText;
+
+  /// While nothing can be shown yet
+  ///
+  /// In en, this message translates to:
+  /// **'Asking WhatsApp for a code…'**
+  String get channelsWhatsappAsking;
+
+  /// While the user confirms in WhatsApp
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for WhatsApp…'**
+  String get channelsWhatsappWaiting;
+
+  /// The last seconds of linking
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp has confirmed. Connecting…'**
+  String get channelsWhatsappConfirming;
+
+  /// Button after a code ran out
+  ///
+  /// In en, this message translates to:
+  /// **'Get a new code'**
+  String get channelsWhatsappNewCode;
 
   /// No description provided for @channelsConnect.
   ///
@@ -4954,6 +5140,36 @@ abstract class Words {
   /// **'The token and the list of who may write are deleted from this phone. Chats stay.'**
   String get channelsRemoveText;
 
+  /// Button: links this phone to the messenger once more
+  ///
+  /// In en, this message translates to:
+  /// **'Link again'**
+  String get channelsLinkAgain;
+
+  /// Button: ends the connection to WhatsApp
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink this phone'**
+  String get channelsUnlink;
+
+  /// Question before ending the connection to WhatsApp
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink this phone?'**
+  String get channelsUnlinkTitle;
+
+  /// Below that question
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp forgets this phone, and this phone forgets who may write. Your agent no longer answers there. Chats stay.'**
+  String get channelsUnlinkText;
+
+  /// Confirms the question
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink'**
+  String get channelsUnlinkNow;
+
   /// Button: the person who wrote is the user themselves. The texts with First quote it
   ///
   /// In en, this message translates to:
@@ -5110,6 +5326,30 @@ abstract class Words {
   /// **'While the agent works, a line in the chat says what it is doing'**
   String get channelsProgressText;
 
+  /// Option: people see that the agent has read their message
+  ///
+  /// In en, this message translates to:
+  /// **'Show what it has read'**
+  String get channelsReadReceipts;
+
+  /// Below “Show what it has read”
+  ///
+  /// In en, this message translates to:
+  /// **'People see it on the messages your agent answers'**
+  String get channelsReadReceiptsText;
+
+  /// Option for the chat with oneself
+  ///
+  /// In en, this message translates to:
+  /// **'Name above its answers'**
+  String get channelsSigned;
+
+  /// Below “Name above its answers”
+  ///
+  /// In en, this message translates to:
+  /// **'Without it, answers look as if you wrote them yourself'**
+  String get channelsSignedText;
+
   /// message is technical and in English
   ///
   /// In en, this message translates to:
@@ -5229,6 +5469,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Write to its number, or to Note to Self if the number is your own. If the message appears here, tap “This is me” next to it.'**
   String get channelsFirstSignal;
+
+  /// How the user shows who they are when the number belongs to the agent
+  ///
+  /// In en, this message translates to:
+  /// **'From your own phone, write any message to this number. It then appears here. Tap “This is me” next to it.'**
+  String get channelsFirstWhatsapp;
 
   /// No description provided for @channelsFirstOpen.
   ///
@@ -5350,6 +5596,12 @@ abstract class Words {
   /// **'With + and the country code. For somebody who hides their number, a message is enough: whoever wrote it then appears here.'**
   String get channelsFindSignal;
 
+  /// Where to find what identifies a person in WhatsApp
+  ///
+  /// In en, this message translates to:
+  /// **'With + and the country code.'**
+  String get channelsFindWhatsapp;
+
   /// How to find what goes into the field. “A public group needs its number”: the link of a message does not work for it
   ///
   /// In en, this message translates to:
@@ -5373,6 +5625,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Your Signal server lists its groups under /v1/groups/ and its number. Copy the ID that begins with “group.”.'**
   String get channelsFindSignalGroup;
+
+  /// Where to find what identifies a group in WhatsApp
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp does not show the ID of a group. It is easier to add the number to the group and to mention it there: the group then appears here and in the inbox.'**
+  String get channelsFindWhatsappGroup;
 
   /// Below a field, after something wrong was typed. So are the other keys with Not
   ///
@@ -5415,6 +5673,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'The ID of a group begins with “group.”'**
   String get channelsNotSignalGroup;
+
+  /// A wrong ID of a group
+  ///
+  /// In en, this message translates to:
+  /// **'The ID of a group ends with “@g.us”.'**
+  String get channelsNotWhatsappGroup;
 
   /// No description provided for @channelsNotId.
   ///
@@ -5607,6 +5871,36 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'{messenger} did not say why. Try again, or look at its settings.'**
   String channelsFaultOther(String messenger);
+
+  /// The link was ended in the messenger
+  ///
+  /// In en, this message translates to:
+  /// **'This phone is not linked to {messenger} any more. Link it again, and your agent answers there as before.'**
+  String channelsFaultLinkEnded(String messenger);
+
+  /// Nobody typed the code in time, or it was wrong
+  ///
+  /// In en, this message translates to:
+  /// **'{messenger} did not confirm the link in time. Get a new code and try again.'**
+  String channelsFaultLinkExpired(String messenger);
+
+  /// The messenger blocked the account
+  ///
+  /// In en, this message translates to:
+  /// **'{messenger} has blocked this number. Open it on the phone with this number: it says why, and lets you ask for a review.'**
+  String channelsFaultBlocked(String messenger);
+
+  /// WhatsApp closed the connection because the same link was used elsewhere
+  ///
+  /// In en, this message translates to:
+  /// **'Another program uses the link of this phone. Link this phone again.'**
+  String get channelsFaultLinkUsed;
+
+  /// A proxy or a hotspot stands between the phone and the messenger
+  ///
+  /// In en, this message translates to:
+  /// **'Something in this network answers in place of {messenger}. Try another network.'**
+  String channelsFaultNetwork(String messenger);
 
   /// Button that opens the page of a messenger where something has to be changed
   ///
@@ -18265,13 +18559,13 @@ abstract class Words {
   /// No description provided for @welcomeNoteChannel.
   ///
   /// In en, this message translates to:
-  /// **'{channel} is not available any more'**
+  /// **'{channel} has to be linked again'**
   String welcomeNoteChannel(String channel);
 
   /// No description provided for @welcomeNoteChannelAbout.
   ///
   /// In en, this message translates to:
-  /// **'Its chats are there to read.'**
+  /// **'Tap here for the steps. The old chats are there to read.'**
   String get welcomeNoteChannelAbout;
 
   /// No description provided for @welcomeNoteService.

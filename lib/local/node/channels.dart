@@ -23,11 +23,12 @@ final class NodeChannels implements Channels {
 
   /// The same as those of `LocalNode`. Their forms are needed before the agent
   /// has started.
-  static const List<ChannelKind> _kinds = [
-    TelegramChannel(),
-    SignalChannel(),
-    DiscordChannel(),
-    SlackChannel(),
+  static final List<ChannelKind> _kinds = [
+    WhatsAppChannel(),
+    const TelegramChannel(),
+    const SignalChannel(),
+    const DiscordChannel(),
+    const SlackChannel(),
   ];
 
   static Stream<List<ChannelView>> _channelsOf(LocalNode node) =>
@@ -108,14 +109,34 @@ final class NodeChannels implements Channels {
         secrets: secrets,
       );
     } on RuntimeRefusal catch (refusal) {
-      // Without a field it is what the messenger itself said about them.
-      if (refusal.reason == RefusalReason.invalidParams &&
-          refusal.field == null) {
-        throw refused(refusal, TroubleKind.rejected);
-      }
-      rethrow;
+      throw _saidByMessenger(refusal);
     }
   }
+
+  /// Without a field it is what the messenger itself said.
+  static Exception _saidByMessenger(RuntimeRefusal refusal) =>
+      refusal.reason == RefusalReason.invalidParams && refusal.field == null
+      ? refused(refusal, TroubleKind.rejected)
+      : refusal;
+
+  @override
+  Stream<ChannelLinkStep> link(
+    String channelId,
+    LinkRequest request, {
+    Map<String, Object?> settings = const {},
+  }) => _link.watch(_linking(channelId, request, settings));
+
+  static Stream<ChannelLinkStep> Function(LocalNode node) _linking(
+    String channelId,
+    LinkRequest request,
+    Map<String, Object?> settings,
+  ) =>
+      (node) => node.channels
+          .link(channelId, request, settings: settings)
+          .handleError(
+            (Object error) => throw _saidByMessenger(error as RuntimeRefusal),
+            test: (error) => error is RuntimeRefusal,
+          );
 
   @override
   Future<void> setEnabled(String channelId, {required bool enabled}) => _link

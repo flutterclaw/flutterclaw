@@ -1,11 +1,22 @@
 import 'package:fc_channels/fc_channels.dart' show ChannelField;
 import 'package:fc_client/fc_client.dart' show Live, Trouble;
 import 'package:fc_runtime/fc_runtime.dart'
-    show ChannelFault, ChannelView, SenderRequest;
+    show ChannelFault, ChannelLinkStep, ChannelView, LinkRequest, SenderRequest;
 
 export 'package:fc_channels/fc_channels.dart' show ChannelField;
 export 'package:fc_runtime/fc_runtime.dart'
-    show ChannelFault, ChannelView, SenderRequest;
+    show
+        ChannelFault,
+        ChannelLinkStep,
+        ChannelLinked,
+        ChannelView,
+        LinkByCode,
+        LinkByQr,
+        LinkConfirming,
+        LinkRequest,
+        SenderRequest,
+        ShowLinkCode,
+        ShowLinkQr;
 
 /// The messengers through which people reach the agents of this phone.
 abstract interface class Channels {
@@ -30,9 +41,18 @@ abstract interface class Channels {
     Map<String, String?> secrets = const {},
   });
 
+  /// Links this phone to an account of a messenger that is confirmed in its own
+  /// app, and connects. Ends with a [ChannelLinked], or with a [Trouble] like
+  /// that of [save]. Whoever stops listening gives up.
+  Stream<ChannelLinkStep> link(
+    String channelId,
+    LinkRequest request, {
+    Map<String, Object?> settings = const {},
+  });
+
   Future<void> setEnabled(String channelId, {required bool enabled});
 
-  /// Forgets settings, secrets and who may write.
+  /// Forgets settings, secrets and who may write, and ends a link.
   Future<void> remove(String channelId);
 
   Future<void> decide(String requestId, {required bool allow});

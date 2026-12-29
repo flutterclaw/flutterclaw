@@ -2746,8 +2746,7 @@ class WordsEn extends Words {
   String get channelsAboutSignal => 'For people who run a Signal server';
 
   @override
-  String get channelsAboutWhatsapp =>
-      'Works through a connected Hermes or OpenClaw machine';
+  String get channelsAboutWhatsapp => 'Your own number, or one for your agent';
 
   @override
   String get channelsAboutOther => 'A messenger your agents can answer in';
@@ -2791,16 +2790,6 @@ class WordsEn extends Words {
   String get channelsNotNumber => 'Start with + and the country code.';
 
   @override
-  String get channelsWhatsappTitle => 'WhatsApp needs another machine';
-
-  @override
-  String get channelsWhatsappText =>
-      'This phone can’t connect to WhatsApp itself. It works through a connected Hermes or OpenClaw machine.';
-
-  @override
-  String get channelsWhatsappMachines => 'Show machines';
-
-  @override
   String get channelsUnknown => 'This messenger is not supported.';
 
   @override
@@ -2822,6 +2811,123 @@ class WordsEn extends Words {
   @override
   String get channelsGuideSignal =>
       'Signal has no bots. This works through a signal-cli-rest-api server that you run yourself.';
+
+  @override
+  String get channelsGuideWhatsapp =>
+      'Your agent answers from a linked device, like WhatsApp Web.';
+
+  @override
+  String get channelsWhatsappWhose => 'Whose number is it?';
+
+  @override
+  String get channelsWhatsappSelf => 'My own number';
+
+  @override
+  String get channelsWhatsappSelfText =>
+      'You write to your agent in your chat with yourself. It doesn’t see your other chats, and nobody else gets an answer.';
+
+  @override
+  String get channelsWhatsappOther => 'A number for the agent';
+
+  @override
+  String get channelsWhatsappOtherText =>
+      'For example from a second SIM card. People write to it, and you decide who gets an answer.';
+
+  @override
+  String get channelsWhatsappRisk => 'Know the risk';
+
+  @override
+  String get channelsWhatsappRiskText =>
+      'WhatsApp does not allow unofficial programs like this one, and it may block a number that uses one. Don’t link a number you can’t do without.';
+
+  @override
+  String get channelsWhatsappPhone => 'The number';
+
+  @override
+  String get channelsWhatsappPhoneText =>
+      'With + and the country code. It must already be set up in WhatsApp on a phone.';
+
+  @override
+  String get channelsWhatsappGetCode => 'Get a code';
+
+  @override
+  String get channelsWhatsappUseQr => 'WhatsApp is on another phone';
+
+  @override
+  String get channelsWhatsappUseQrText => 'Scan a QR code with it instead';
+
+  @override
+  String get channelsWhatsappUseCode => 'WhatsApp is on this phone';
+
+  @override
+  String get channelsWhatsappUseCodeText => 'Type a code there instead';
+
+  @override
+  String get channelsWhatsappCode => 'Enter this code in WhatsApp';
+
+  @override
+  String channelsWhatsappCodeLabel(String code) {
+    return 'The code: $code';
+  }
+
+  @override
+  String get channelsWhatsappCopy => 'Copy the code and open WhatsApp';
+
+  @override
+  String get channelsWhatsappMissing =>
+      'WhatsApp did not open. Open it yourself; the code is copied.';
+
+  @override
+  String get channelsWhatsappScan => 'Scan this with WhatsApp';
+
+  @override
+  String get channelsWhatsappScanLabel => 'QR code to link this phone';
+
+  @override
+  String get channelsWhatsappScanText =>
+      'The picture changes by itself now and then.';
+
+  @override
+  String get channelsWhatsappOpenDevices => 'Open “Linked devices”';
+
+  @override
+  String get channelsWhatsappOpenDevicesText =>
+      'It is in the settings of WhatsApp, or in the menu with the three dots. WhatsApp may also send a notification that leads there.';
+
+  @override
+  String get channelsWhatsappByNumber =>
+      'Choose “Link with phone number instead”';
+
+  @override
+  String get channelsWhatsappByNumberText =>
+      'First tap “Link a device”. The other choice is below the camera.';
+
+  @override
+  String get channelsWhatsappByCamera => 'Tap “Link a device”';
+
+  @override
+  String get channelsWhatsappByCameraText =>
+      'Then point the camera at the picture above.';
+
+  @override
+  String get channelsWhatsappPaste => 'Enter the code';
+
+  @override
+  String get channelsWhatsappPasteText =>
+      'Then come back here. It connects within a few seconds.';
+
+  @override
+  String get channelsWhatsappAsking => 'Asking WhatsApp for a code…';
+
+  @override
+  String get channelsWhatsappWaiting => 'Waiting for WhatsApp…';
+
+  @override
+  String get channelsWhatsappConfirming =>
+      'WhatsApp has confirmed. Connecting…';
+
+  @override
+  String get channelsWhatsappNewCode => 'Get a new code';
 
   @override
   String get channelsConnect => 'Connect';
@@ -3010,6 +3116,22 @@ class WordsEn extends Words {
       'The token and the list of who may write are deleted from this phone. Chats stay.';
 
   @override
+  String get channelsLinkAgain => 'Link again';
+
+  @override
+  String get channelsUnlink => 'Unlink this phone';
+
+  @override
+  String get channelsUnlinkTitle => 'Unlink this phone?';
+
+  @override
+  String get channelsUnlinkText =>
+      'WhatsApp forgets this phone, and this phone forgets who may write. Your agent no longer answers there. Chats stay.';
+
+  @override
+  String get channelsUnlinkNow => 'Unlink';
+
+  @override
   String get channelsMe => 'This is me';
 
   @override
@@ -3102,6 +3224,20 @@ class WordsEn extends Words {
       'While the agent works, a line in the chat says what it is doing';
 
   @override
+  String get channelsReadReceipts => 'Show what it has read';
+
+  @override
+  String get channelsReadReceiptsText =>
+      'People see it on the messages your agent answers';
+
+  @override
+  String get channelsSigned => 'Name above its answers';
+
+  @override
+  String get channelsSignedText =>
+      'Without it, answers look as if you wrote them yourself';
+
+  @override
   String channelsDetails(String message) {
     return 'Details: $message';
   }
@@ -3186,6 +3322,10 @@ class WordsEn extends Words {
       'Write to its number, or to Note to Self if the number is your own. If the message appears here, tap “This is me” next to it.';
 
   @override
+  String get channelsFirstWhatsapp =>
+      'From your own phone, write any message to this number. It then appears here. Tap “This is me” next to it.';
+
+  @override
   String channelsFirstOpen(String messenger) {
     return 'Open the bot in $messenger';
   }
@@ -3258,6 +3398,9 @@ class WordsEn extends Words {
       'With + and the country code. For somebody who hides their number, a message is enough: whoever wrote it then appears here.';
 
   @override
+  String get channelsFindWhatsapp => 'With + and the country code.';
+
+  @override
   String get channelsFindTelegramGroup =>
       'Add the bot to the group. Then copy the link of a message in the group and paste it here. A public group needs its number, which begins with a minus.';
 
@@ -3272,6 +3415,10 @@ class WordsEn extends Words {
   @override
   String get channelsFindSignalGroup =>
       'Your Signal server lists its groups under /v1/groups/ and its number. Copy the ID that begins with “group.”.';
+
+  @override
+  String get channelsFindWhatsappGroup =>
+      'WhatsApp does not show the ID of a group. It is easier to add the number to the group and to mention it there: the group then appears here and in the inbox.';
 
   @override
   String get channelsNotTelegramPerson =>
@@ -3299,6 +3446,9 @@ class WordsEn extends Words {
 
   @override
   String get channelsNotSignalGroup => 'The ID of a group begins with “group.”';
+
+  @override
+  String get channelsNotWhatsappGroup => 'The ID of a group ends with “@g.us”.';
 
   @override
   String get channelsNotId => 'An ID has no spaces.';
@@ -3426,6 +3576,30 @@ class WordsEn extends Words {
   @override
   String channelsFaultOther(String messenger) {
     return '$messenger did not say why. Try again, or look at its settings.';
+  }
+
+  @override
+  String channelsFaultLinkEnded(String messenger) {
+    return 'This phone is not linked to $messenger any more. Link it again, and your agent answers there as before.';
+  }
+
+  @override
+  String channelsFaultLinkExpired(String messenger) {
+    return '$messenger did not confirm the link in time. Get a new code and try again.';
+  }
+
+  @override
+  String channelsFaultBlocked(String messenger) {
+    return '$messenger has blocked this number. Open it on the phone with this number: it says why, and lets you ask for a review.';
+  }
+
+  @override
+  String get channelsFaultLinkUsed =>
+      'Another program uses the link of this phone. Link this phone again.';
+
+  @override
+  String channelsFaultNetwork(String messenger) {
+    return 'Something in this network answers in place of $messenger. Try another network.';
   }
 
   @override
@@ -11491,11 +11665,12 @@ class WordsEn extends Words {
 
   @override
   String welcomeNoteChannel(String channel) {
-    return '$channel is not available any more';
+    return '$channel has to be linked again';
   }
 
   @override
-  String get welcomeNoteChannelAbout => 'Its chats are there to read.';
+  String get welcomeNoteChannelAbout =>
+      'Tap here for the steps. The old chats are there to read.';
 
   @override
   String welcomeNoteService(String service) {

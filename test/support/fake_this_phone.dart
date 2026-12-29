@@ -862,6 +862,7 @@ final class FakeChannels implements Channels {
   @override
   final LiveValue<List<ChannelView>> all = LiveValue([
     for (final (id, name) in const [
+      ('whatsapp', 'WhatsApp'),
       ('telegram', 'Telegram'),
       ('discord', 'Discord'),
       ('slack', 'Slack'),
@@ -926,6 +927,55 @@ final class FakeChannels implements Channels {
       ),
     );
     return _of(channelId);
+  }
+
+  /// What was asked for last in [link], and the steps a test sends into it.
+  LinkRequest? linkAsked;
+  StreamController<ChannelLinkStep>? linking;
+
+  @override
+  Stream<ChannelLinkStep> link(
+    String channelId,
+    LinkRequest request, {
+    Map<String, Object?> settings = const {},
+  }) {
+    late final StreamController<ChannelLinkStep> steps;
+    steps = StreamController(
+      onListen: () async {
+        linkAsked = request;
+        try {
+          await _calls.check('link $channelId ${settings['mode']}');
+        } on Object catch (error, stack) {
+          steps.addError(error, stack);
+        }
+      },
+      onCancel: () => _calls.check('stop linking'),
+    );
+    linking = steps;
+    return steps.stream.map((step) {
+      if (step case ChannelLinked(:final accountId)) {
+        this.settings[channelId] = {
+          ...?this.settings[channelId],
+          ...settings,
+          'account': accountId,
+          'owners': ['self', '$accountId@s.whatsapp.net'],
+          'dm_policy': settings['mode'] == 'number' ? 'ask' : 'allowlist',
+          'read_receipts': true,
+          'sign_answers': true,
+        };
+        put(
+          ChannelView(
+            id: channelId,
+            name: _of(channelId).name,
+            isConfigured: true,
+            isEnabled: true,
+            state: 'connected',
+            accountName: '+$accountId',
+          ),
+        );
+      }
+      return step;
+    });
   }
 
   @override

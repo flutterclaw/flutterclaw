@@ -13,6 +13,7 @@ import 'access_desk.dart';
 import 'add_member.dart';
 import 'answering_agent.dart';
 import 'channel_logic.dart';
+import 'channel_options.dart';
 import 'member_ids.dart';
 
 /// Who may write, who answers and how.
@@ -44,8 +45,26 @@ class ChannelAccess extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final words = context.words;
     final access = Access(settings);
+    final owners = [
+      for (final id in access.owners)
+        if (!isLinkedAccount(settings, id)) id,
+    ];
+    // With the number of the user nobody else ever gets an answer.
+    final isAlone = isLinked(channel) && isOwnNumber(settings);
     return FcSliverGroup(
       slivers: [
+        if (isLinked(channel))
+          SliverToBoxAdapter(
+            child: FcSection(
+              header: words.channelsWhatsappWhose,
+              children: whoseNumber(
+                words,
+                isOwn: isAlone,
+                onChange: (isOwn) =>
+                    onChange((_) => {'mode': isOwn ? 'self' : 'number'}),
+              ),
+            ),
+          ),
         SliverToBoxAdapter(
           child: AnsweringAgent(
             settings['agent'],
@@ -53,96 +72,97 @@ class ChannelAccess extends ConsumerWidget {
             onTap: () => unawaited(chooseWhoAnswers(context, ref, onChange)),
           ),
         ),
+        if (!isAlone) ..._who(context, ref, access, owners),
         SliverToBoxAdapter(
-          child: FcSection(
-            header: words.channelsWho,
-            footer: access.isClosed ? words.channelsNobody : null,
-            children: [
-              for (final (policy, title, text) in [
-                ('ask', words.channelsPolicyAsk, words.channelsPolicyAskText),
-                (
-                  'allowlist',
-                  words.channelsPolicyList,
-                  words.channelsPolicyListText,
-                ),
-                ('off', words.channelsPolicyOff, words.channelsPolicyOffText),
-              ])
-                FcCheckRow.single(
-                  title: title,
-                  subtitle: text,
-                  selected: access.policy == policy,
-                  onTap: () => onChange((_) => {'dm_policy': policy}),
-                ),
-            ],
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: FcSection(
-            header: words.channelsOwners,
-            footer: words.channelsOwnerHelp,
-            children: [
-              for (final id in access.owners)
-                _person(context, access, id, isOwner: true),
-              FcButtonRow(
-                label: words.channelsAddOwner,
-                icon: FcIcon.add,
-                onPressed: () => unawaited(_addOwner(context, access)),
-              ),
-            ],
-          ),
-        ),
-        FcSliverSection(
-          header: words.channelsPeople,
-          footer: words.channelsPeopleText,
-          itemCount: access.people.length + 1,
-          itemBuilder: (context, index) => index < access.people.length
-              ? _person(context, access, access.people[index], isOwner: false)
-              : FcButtonRow(
-                  label: words.channelsAddPerson,
-                  icon: FcIcon.add,
-                  onPressed: () => unawaited(_addPerson(context, ref, access)),
-                ),
-        ),
-        SliverToBoxAdapter(
-          child: FcSection(
-            header: words.channelsGroups,
-            footer: access.groups.isEmpty ? null : _groupsText(words, access),
-            children: [
-              for (final MapEntry(key: id, value: rules)
-                  in access.groups.entries)
-                _group(context, id, rules),
-              FcButtonRow(
-                label: words.channelsAddGroup,
-                icon: FcIcon.add,
-                onPressed: () => unawaited(_addGroup(context, access)),
-              ),
-            ],
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: FcSection(
-            header: words.channelsOptions,
-            children: [
-              FcSwitchRow(
-                title: words.channelsProgress,
-                subtitle: words.channelsProgressText,
-                value: settings['show_progress'] != false,
-                onChanged: (value) => onChange((_) => {'show_progress': value}),
-              ),
+          child: ChannelOptions(
+            settings: settings,
+            fields: [
               for (final field in fields)
-                if (field.key == 'link_previews')
-                  FcSwitchRow(
-                    title: words.channelsLinkPreviews,
-                    subtitle: words.channelsLinkPreviewsText,
-                    value: isOn(settings[field.key]),
-                    onChanged: (value) =>
-                        onChange((_) => {field.key: value ? true : null}),
-                  ),
+                if (field.key != 'sign_answers' || isAlone)
+                  if (field.key != 'read_receipts' || !isAlone) field.key,
             ],
+            onChange: onChange,
           ),
         ),
       ],
     );
+  }
+
+  /// Everything about the people and groups that may write.
+  List<Widget> _who(
+    BuildContext context,
+    WidgetRef ref,
+    Access access,
+    List<String> owners,
+  ) {
+    final words = context.words;
+    return [
+      SliverToBoxAdapter(
+        child: FcSection(
+          header: words.channelsWho,
+          footer: access.isClosed ? words.channelsNobody : null,
+          children: [
+            for (final (policy, title, text) in [
+              ('ask', words.channelsPolicyAsk, words.channelsPolicyAskText),
+              (
+                'allowlist',
+                words.channelsPolicyList,
+                words.channelsPolicyListText,
+              ),
+              ('off', words.channelsPolicyOff, words.channelsPolicyOffText),
+            ])
+              FcCheckRow.single(
+                title: title,
+                subtitle: text,
+                selected: access.policy == policy,
+                onTap: () => onChange((_) => {'dm_policy': policy}),
+              ),
+          ],
+        ),
+      ),
+      SliverToBoxAdapter(
+        child: FcSection(
+          header: words.channelsOwners,
+          footer: words.channelsOwnerHelp,
+          children: [
+            for (final id in owners)
+              _person(context, access, id, isOwner: true),
+            FcButtonRow(
+              label: words.channelsAddOwner,
+              icon: FcIcon.add,
+              onPressed: () => unawaited(_addOwner(context, access)),
+            ),
+          ],
+        ),
+      ),
+      FcSliverSection(
+        header: words.channelsPeople,
+        footer: words.channelsPeopleText,
+        itemCount: access.people.length + 1,
+        itemBuilder: (context, index) => index < access.people.length
+            ? _person(context, access, access.people[index], isOwner: false)
+            : FcButtonRow(
+                label: words.channelsAddPerson,
+                icon: FcIcon.add,
+                onPressed: () => unawaited(_addPerson(context, ref, access)),
+              ),
+      ),
+      SliverToBoxAdapter(
+        child: FcSection(
+          header: words.channelsGroups,
+          footer: access.groups.isEmpty ? null : _groupsText(words, access),
+          children: [
+            for (final MapEntry(key: id, value: rules) in access.groups.entries)
+              _group(context, id, rules),
+            FcButtonRow(
+              label: words.channelsAddGroup,
+              icon: FcIcon.add,
+              onPressed: () => unawaited(_addGroup(context, access)),
+            ),
+          ],
+        ),
+      ),
+    ];
   }
 
   Future<void> _addOwner(BuildContext context, Access access) async {

@@ -171,6 +171,7 @@ MovedNote? _noteOf(List<MigrationNotice> group, Words words, NameOf nameOf) {
       FcIcon.message,
       words.welcomeNoteChannel(channel()),
       words.welcomeNoteChannelAbout,
+      settings: [ChannelSpot(text('channel'))],
     ),
     MigrationNoticeKind.mcpServerUnsupported => MovedNote(
       FcIcon.connection,

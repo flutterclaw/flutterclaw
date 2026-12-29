@@ -44,4 +44,42 @@ void main() {
     const code = 'oc-pair://eyJ1cmwiOiJ3czovLzE5Mi4xNjguMS4yMyJ9_-Ab';
     expect((readLink(code) as MachineGoal).input, code);
   });
+
+  test(
+    'both systems may open WhatsApp, for the code that links this phone',
+    () {
+      final manifest = File('android/app/src/main/AndroidManifest.xml')
+          .readAsStringSync();
+      final queries = manifest.substring(
+        manifest.indexOf('<queries>'),
+        manifest.indexOf('</queries>'),
+      );
+      expect(queries, contains('<data android:scheme="whatsapp" />'));
+      final plist = File('ios/Runner/Info.plist').readAsStringSync();
+      final start = plist.indexOf('<key>LSApplicationQueriesSchemes</key>');
+      expect(start, isNonNegative);
+      expect(
+        plist.substring(start, plist.indexOf('</array>', start)),
+        contains('<string>whatsapp</string>'),
+      );
+    },
+  );
+
+  test('no backup of Android has the keys of WhatsApp', () {
+    const folder = 'android/app/src/main/res/xml';
+    int excluded(String text, String path) =>
+        RegExp('<exclude domain="file" path="${RegExp.escape(path)}" />')
+            .allMatches(text)
+            .length;
+    for (final (name, places) in [
+      ('backup_rules.xml', 1),
+      // In the cloud and from phone to phone.
+      ('data_extraction_rules.xml', 2),
+    ]) {
+      final text = File('$folder/$name').readAsStringSync();
+      for (final part in ['', '-wal', '-shm']) {
+        expect(excluded(text, 'flutterclaw/whatsapp.db$part'), places);
+      }
+    }
+  });
 }
