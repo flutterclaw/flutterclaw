@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 
 import '../../phone/papers.dart';
 import '../../phone/phone.dart';
+import '../../phone/phone_error.dart';
 import '../phone_tool.dart';
 import '../support/card.dart';
 import '../support/schema.dart';
@@ -17,6 +18,7 @@ final class PdfTool extends PhoneTool {
   static const int _maxChars = 24000;
   static const int _maxPages = 50;
   static const int _maxPictures = 4;
+  static const int _maxFiles = 10;
 
   @override
   HostTool? offer(Phone phone) => phone.papers == null
@@ -29,11 +31,16 @@ final class PdfTool extends PhoneTool {
                 'Reads a PDF file of the workspace or at a web address: how '
                 'many pages it has and their text, or pictures of up to '
                 '$_maxPictures pages for scans, tables and layouts. Long files '
-                'come in parts.',
+                'come in parts. Several files are read in one call, each with '
+                'its share of the text.',
             hasUntrustedOutput: true,
-            pathArguments: const ['path'],
+            pathArguments: const ['path', 'paths'],
             parameters: schema({
               'path': string('A file of the workspace'),
+              'paths': array(
+                string(),
+                'Instead of path: up to $_maxFiles files, as text',
+              ),
               'url': string(
                 'Instead of path: its address on the web. A copy is saved in '
                 'the workspace',
@@ -50,7 +57,9 @@ final class PdfTool extends PhoneTool {
   @override
   Future<ToolResult> run(ToolRequest request) async {
     final args = request.arguments;
-    final path = request.workspace.existingFile(args.require('path'));
+    final names = _names(args);
+    if (names.length > 1) return _several(request, names);
+    final path = request.workspace.existingFile(names.single);
     final wanted = args.text('pages', max: 200);
     final offset = args.integer('offset', min: 0, max: 100000000) ?? 0;
     final asPictures = args.choice('as', const ['text', 'pictures'], 'text');
@@ -80,7 +89,9 @@ final class PdfTool extends PhoneTool {
       say('Read a PDF file'),
       explanation: say('It reads a file of its workspace.'),
       // Before the download there is only the address.
-      files: [args.text('path', max: 4096) ?? args.require('url')],
+      files: args.has('path') || args.has('paths')
+          ? _names(args)
+          : [args.require('url')],
       lines: [
         detail(
           say,
@@ -92,12 +103,102 @@ final class PdfTool extends PhoneTool {
     );
   }
 
+  static List<String> _names(Arguments args) {
+    final names = {
+      ?args.text('path', max: 4096),
+      ...?args.texts('paths', max: _maxFiles, maxLength: 4096),
+    };
+    if (names.isEmpty) throw const PhoneToolError('"path" is missing.');
+    if (names.length > _maxFiles) {
+      throw const PhoneToolError(
+        'At most $_maxFiles files can be read in one call.',
+      );
+    }
+    return names.toList();
+  }
+
+  /// The text of all [names]. What short ones leave of their share goes to the
+  /// longer ones, and a file that cannot be read does not spoil the others.
+  Future<ToolResult> _several(ToolRequest request, List<String> names) async {
+    final args = request.arguments;
+    final wanted = args.text('pages', max: 200);
+    if (args.has('offset') ||
+        args.choice('as', const ['text', 'pictures'], 'text') == 'pictures') {
+      throw const PhoneToolError(
+        '"offset" and pictures are for one file at a time.',
+      );
+    }
+    final texts = <String, String>{};
+    final papers = <String, Paper>{};
+    try {
+      for (final name in names) {
+        try {
+          final paper = await request.wait(
+            request.phone.papers!.open(
+              request.workspace.existingFile(name),
+              password: args.text('password'),
+            ),
+            discard: (late) => late.close().ignore(),
+          );
+          papers[name] = paper;
+        } on Exception catch (error) {
+          final reason = _reasonOf(error);
+          if (reason == null) rethrow;
+          texts[name] = '$name: $reason';
+        }
+      }
+      final shortestFirst = papers.entries.toList()
+        ..sort((a, b) => a.value.pages.compareTo(b.value.pages));
+      var room = _maxChars;
+      for (final (index, MapEntry(key: name, value: paper))
+          in shortestFirst.indexed) {
+        try {
+          if (paper.pages < 1) {
+            throw const PhoneToolError('The PDF has no pages.');
+          }
+          final read = await _text(
+            request,
+            paper,
+            readPages(wanted, paper.pages),
+            name,
+            offset: 0,
+            room: room ~/ (shortestFirst.length - index),
+          );
+          texts[name] = read.text;
+          room = max(room - read.text.length, 0);
+        } on Exception catch (error) {
+          final reason = _reasonOf(error);
+          if (reason == null) rethrow;
+          texts[name] = '$name: $reason';
+        }
+      }
+    } finally {
+      for (final paper in papers.values) {
+        await paper.close();
+      }
+    }
+    if (papers.isEmpty) throw PhoneToolError(texts.values.join('\n'));
+    return ToolResult(
+      text: [for (final name in names) texts[name]].join('\n\n---\n\n'),
+      summary: request.say('Files read: {count}', {'count': papers.length}),
+    );
+  }
+
+  /// Null for what is not about the file, such as a cancelled call.
+  static String? _reasonOf(Exception error) => switch (error) {
+    PhoneToolError(:final message) ||
+    PhoneFailed(:final message) ||
+    PhoneUnavailable(:final message) => message,
+    _ => null,
+  };
+
   Future<ToolResult> _text(
     ToolRequest request,
     Paper paper,
     List<int> pages,
     String name, {
     required int offset,
+    int room = _maxChars,
   }) async {
     final first = (await request.wait(paper.text(pages.first))).trim();
     if (offset >= max(first.length, 1)) {
@@ -105,7 +206,7 @@ final class PdfTool extends PhoneTool {
         'Page ${pages.first} has only ${first.length} characters.',
       );
     }
-    final end = _endOfPart(first, offset);
+    final end = _endOfPart(first, offset, room);
     final isWhole = end == first.length;
     final parts = [
       '[Page ${pages.first}${offset == 0 ? '' : ' from character $offset'}]\n'
@@ -116,7 +217,7 @@ final class PdfTool extends PhoneTool {
     var read = isWhole ? 1 : 0;
     for (final page in isWhole ? pages.take(_maxPages).skip(1) : <int>[]) {
       final text = (await request.wait(paper.text(page))).trim();
-      if (length + text.length > _maxChars) break;
+      if (length + text.length > room) break;
       read++;
       if (text.isEmpty) empty++;
       length += text.length;
@@ -136,8 +237,8 @@ final class PdfTool extends PhoneTool {
   }
 
   /// Where to stop in a page that is too long to be read at once.
-  static int _endOfPart(String text, int offset) {
-    final end = min(text.length, offset + _maxChars);
+  static int _endOfPart(String text, int offset, int room) {
+    final end = min(text.length, offset + room);
     // Not between the two halves of a character.
     final isInside =
         end < text.length && text.codeUnitAt(end) & 0xfc00 == 0xdc00;

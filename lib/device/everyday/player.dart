@@ -47,6 +47,7 @@ final class PhonePlayer implements Player {
 
   final Mutex _mutex = Mutex();
   _Music? _music;
+  double _ownVolume = 1;
 
   /// The sound that is on its way. Nobody waits in the queue behind it: what
   /// comes later completes this with the reason, and it is given up at once.
@@ -158,6 +159,7 @@ final class PhonePlayer implements Player {
       await _close(music);
       rethrow;
     }
+    if (_ownVolume != 1) await music.machine.setVolume(_ownVolume);
     // From here on it can be stopped in good order.
     if (_coming == coming) _coming = null;
     _music = music;
@@ -293,6 +295,18 @@ final class PhonePlayer implements Player {
   @override
   Future<double?> volume([double? value]) =>
       guard('read or change the volume', () => _device.volume(value));
+
+  @override
+  Future<double> ownVolume([double? value]) => guard(
+    'read or change the volume',
+    () => _change(() async {
+      if (value != null) {
+        _ownVolume = value.clamp(0, 1);
+        await _music?.machine.setVolume(_ownVolume);
+      }
+      return _ownVolume;
+    }),
+  );
 
   Future<void> close() async {
     for (final subscription in _subscriptions) {

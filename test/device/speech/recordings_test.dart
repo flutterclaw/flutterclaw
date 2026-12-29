@@ -48,6 +48,8 @@ final class _Machine implements RecordingMachine {
   @override
   Future<void> pause() async => log.add('pause');
   @override
+  Future<void> setVolume(double level) async => log.add('volume $level');
+  @override
   Future<void> seek(Duration place) async {
     log.add('seek ${place.inSeconds}');
     await seeking?.future;

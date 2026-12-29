@@ -203,6 +203,14 @@ void main() {
       expect(h.phone.doors.shared.single.contents, ['mine']);
     });
 
+    test('gives apps that have one a subject', () async {
+      final h = Harness();
+      const call = {'text': 'hello', 'subject': 'Greetings'};
+      await h.call('share', call);
+      expect(h.phone.doors.shared.single.subject, 'Greetings');
+      expect((await h.card('share', call)).action, contains('Greetings'));
+    });
+
     test('says when the user shared nothing', () async {
       final h = Harness();
       h.phone.doors.userShares = false;

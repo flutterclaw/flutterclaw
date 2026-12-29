@@ -83,6 +83,45 @@ void main() {
     expect(result.text, endsWith('call pdf again with pages 5-6.'));
   });
 
+  test('reads several files, each with its share', () async {
+    final kit = _kit([for (var i = 1; i <= 90; i++) 'A$i ${'x' * 3000}']);
+    for (final (name, pages) in [
+      ('b.pdf', ['Bill']),
+      ('c.pdf', [for (var i = 1; i <= 80; i++) 'C$i ${'x' * 3000}']),
+      ('secret.pdf', ['Secret']),
+    ]) {
+      File('${kit.workspace.path}/$name').writeAsStringSync('%PDF');
+      kit.phone.papers!.documents[name] = FakeDocument(
+        pages,
+        password: name == 'secret.pdf' ? 'pw' : null,
+      );
+    }
+    final call = {
+      'paths': ['a.pdf', 'b.pdf', 'c.pdf', 'secret.pdf', 'none.pdf'],
+    };
+    final text = await kit.ok('pdf', call);
+    final parts = text.split('\n\n---\n\n');
+    expect(parts, hasLength(5));
+    expect(parts[0], startsWith('a.pdf, 90 pages.\n\n[Page 1]\nA1'));
+    expect(parts[0], endsWith('call pdf again with pages 5-90.'));
+    expect(parts[1], 'b.pdf, 1 page.\n\n[Page 1]\nBill');
+    expect(parts[2], contains('[Page 3]\nC3'));
+    expect(parts[3], contains('needs a password'));
+    expect(parts[4], startsWith('none.pdf: '));
+    expect(text.length, lessThan(25000));
+    expect((await kit.card('pdf', call)).action, contains('c.pdf'));
+    expect(
+      await kit.refused('pdf', {
+        'paths': [for (var i = 0; i < 11; i++) '$i.pdf'],
+      }),
+      contains('10'),
+    );
+    expect(
+      await kit.refused('pdf', {...call, 'as': 'pictures'}),
+      contains('one file at a time'),
+    );
+  });
+
   test('passes on that a password is missing', () async {
     final kit = _kit(['Secret'], password: 'pw');
     expect(

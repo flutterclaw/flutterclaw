@@ -19,7 +19,8 @@ abstract interface class SystemPicker {
   /// Null when the user took nothing.
   Future<Picked?> takePhoto({required int maxSize, required int quality});
 
-  Future<Picked?> takeVideo();
+  /// The camera ends by itself after [maxLength], where it can.
+  Future<Picked?> takeVideo({Duration? maxLength});
 
   /// Empty when the user closed it.
   Future<List<Picked>> choosePhotos({
@@ -66,9 +67,9 @@ final class SystemImagePicker implements SystemPicker {
       });
 
   @override
-  Future<Picked?> takeVideo() => _call(() async {
+  Future<Picked?> takeVideo({Duration? maxLength}) => _call(() async {
     final file = await unlessLost(
-      _picker.pickVideo(source: ImageSource.camera),
+      _picker.pickVideo(source: ImageSource.camera, maxDuration: maxLength),
       orElse: _foundOne,
       grace: _grace,
     );

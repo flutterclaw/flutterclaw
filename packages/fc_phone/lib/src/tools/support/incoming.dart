@@ -21,6 +21,7 @@ Future<({List<Map<String, Object?>> files, List<MediaPart> media})> takeIn(
   required String folder,
   required String stem,
   bool isLookedAt = true,
+  int maxBytes = maxIncomingBytes,
 }) async {
   final workspace = request.workspace;
   final files = <Map<String, Object?>>[];
@@ -34,8 +35,11 @@ Future<({List<Map<String, Object?>> files, List<MediaPart> media})> takeIn(
           file.name ??
           '$stem-${_stamp(request, file)}'
               '${_endingOf(file)}';
-      if (length > maxIncomingBytes) {
-        files.add({'name': name, 'skipped': 'larger than 100 MB'});
+      if (length > maxBytes) {
+        files.add({
+          'name': name,
+          'skipped': 'larger than ${maxBytes >> 20} MB',
+        });
         continue;
       }
       final kept = workspace.keep(file, folder: folder, name: name);

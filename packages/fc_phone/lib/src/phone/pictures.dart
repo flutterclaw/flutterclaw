@@ -53,9 +53,11 @@ abstract interface class Camera {
 
   /// Opens the camera for the user. Null when they did not take a picture.
   /// [maxSize] and [quality] are for a picture: its longer side in pixels and
-  /// its JPEG quality.
+  /// its JPEG quality, [maxLength] for a video. Not every camera app of Android
+  /// keeps to it.
   Future<PhoneFile?> letUserTake({
     bool isVideo = false,
+    Duration? maxLength,
     int maxSize = 1600,
     double quality = 0.85,
   });
