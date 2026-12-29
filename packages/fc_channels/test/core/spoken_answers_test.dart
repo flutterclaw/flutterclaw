@@ -17,7 +17,7 @@ Future<(Bench, FakeSpeechSynthesis)> _open({bool isOn = true}) async {
   final speech = FakeSpeechSynthesis();
   final bench = await Bench.open(
     host: FakeHost(speechSynthesis: speech),
-    rules: {if (isOn) 'voice_replies': true},
+    rules: {if (!isOn) 'voice_replies': false},
   );
   bench.phone.host.hears = 'What is the plan?';
   bench.phone.model.otherwise = ScriptedModel.saying('Bread first.');
@@ -53,7 +53,7 @@ void main() {
     expect(bench.channel.sent.last.media.single.mimeType, 'audio/mp4');
   });
 
-  test('only a voice note, only where it is turned on', () async {
+  test('only a voice note, and not where it is turned off', () async {
     final (bench, speech) = await _open();
     await bench.channel.receive('What is the plan?');
     await bench.sent(1);

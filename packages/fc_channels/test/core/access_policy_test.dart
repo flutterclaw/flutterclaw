@@ -236,12 +236,29 @@ void main() {
       expect(_decide(_message(group: 'g', isForUs: false), {}), Access.drop);
     });
 
-    test('being allowed in direct chats does not open a group', () {
+    test('who may write is answered in any group, when addressed', () {
       final settings = {
         'allow_from': ['ana'],
-        'groups': <String, Object?>{},
       };
-      expect(_decide(_message(group: 'g'), settings), Access.askOwner);
+      expect(_decide(_message(group: 'g'), settings), Access.run);
+      expect(
+        _decide(_message(group: 'g', isForUs: false), settings),
+        Access.drop,
+      );
+      // It opens the group for nobody else.
+      expect(
+        _decide(_message(group: 'g', from: 'eve'), settings),
+        Access.askOwner,
+      );
+      expect(
+        _decide(_message(group: 'g'), {
+          ...settings,
+          'groups': {
+            'g': {'enabled': false},
+          },
+        }),
+        Access.drop,
+      );
     });
 
     test('one that is listed but not turned on is silent', () {

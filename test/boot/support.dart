@@ -162,11 +162,11 @@ final class AppPhone {
     // Version 1 brings its own.
     if (file.existsSync() || Directory(paths.oldVersion).existsSync()) return;
     final sockets = [
-      for (var i = 0; i < 2; i++)
+      for (var i = 0; i < 3; i++)
         await ServerSocket.bind(InternetAddress.loopbackIPv4, 0),
     ];
     hermesPort = sockets.first.port;
-    openClawPort = sockets.last.port;
+    openClawPort = sockets[1].port;
     for (final socket in sockets) {
       await socket.close();
     }
@@ -178,6 +178,7 @@ final class AppPhone {
             'enabled': false,
             'port': hermesPort,
             'openclaw_port': openClawPort,
+            'peer_api_port': sockets.last.port,
           },
           ...config,
         }),

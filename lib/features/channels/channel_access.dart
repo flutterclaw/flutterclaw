@@ -227,20 +227,15 @@ class ChannelAccess extends ConsumerWidget {
   }
 
   /// Telegram itself keeps messages without a mention from a bot at first.
-  String? _groupsText(Words words, Access access, {required bool isOwn}) {
-    final texts = [
-      if (access.groups.isNotEmpty &&
-          access.groups.values.every((rules) => rules['allow_from'] == null))
-        words.channelsGroupsText,
-      if (isOwn) words.channelsGroupsOwn,
-      if (channel.id == 'telegram' &&
-          access.groups.values.any(
-            (rules) => rules['require_mention'] == false,
-          ))
-        words.channelsTelegramPrivacy,
-    ];
-    return texts.isEmpty ? null : texts.join('\n');
-  }
+  String _groupsText(Words words, Access access, {required bool isOwn}) => [
+    if (access.groups.isNotEmpty &&
+        access.groups.values.every((rules) => rules['allow_from'] == null))
+      words.channelsGroupsText,
+    if (isOwn) words.channelsGroupsOwn else words.channelsGroupsOther,
+    if (channel.id == 'telegram' &&
+        access.groups.values.any((rules) => rules['require_mention'] == false))
+      words.channelsTelegramPrivacy,
+  ].join('\n');
 
   Widget _person(
     BuildContext context,

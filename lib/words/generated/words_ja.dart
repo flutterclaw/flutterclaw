@@ -2106,6 +2106,36 @@ class WordsJa extends Words {
   String get agentsSkillsPopular => '人気';
 
   @override
+  String get agentsHub => 'Your ClawHub account';
+
+  @override
+  String get agentsHubText =>
+      'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.';
+
+  @override
+  String get agentsHubGet => 'Get a token';
+
+  @override
+  String get agentsHubToken => 'Token';
+
+  @override
+  String get agentsHubTokenText =>
+      'It stays in this phone’s secure storage and is only sent to ClawHub.';
+
+  @override
+  String get agentsHubNotToken => 'A token has no spaces. Copy it again.';
+
+  @override
+  String get agentsHubUnknown =>
+      'ClawHub doesn’t know this token. Copy it again, or make a new one.';
+
+  @override
+  String get agentsHubSignedIn => 'Signed in';
+
+  @override
+  String get agentsHubSignOut => 'Sign out of ClawHub';
+
+  @override
   String agentsSkillsFindMore(String name) {
     return 'ほかの人が作ったものです。$nameが使う前に、それぞれチェックします。';
   }
@@ -3464,6 +3494,10 @@ class WordsJa extends Words {
 
   @override
   String get channelsGroupsText => 'これらのグループの全員がエージェントにメッセージを送れます。';
+
+  @override
+  String get channelsGroupsOther =>
+      'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.';
 
   @override
   String get channelsOnlyMentioned => 'メンションされたときに返答';
@@ -5197,6 +5231,10 @@ class WordsJa extends Words {
       'エージェントは、アプリを閉じている間も、WhatsAppなどのメッセージアプリで返信します。';
 
   @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
+
+  @override
   String get chatsNewsOpen => 'エージェントは、アプリを開いている間、WhatsAppなどのメッセージアプリで返信します。';
 
   @override
@@ -5503,6 +5541,39 @@ class WordsJa extends Words {
   @override
   String deedChangeAgentsAsk(String agent) {
     return '$agentがあなたのエージェントを変更しようとしています';
+  }
+
+  @override
+  String get deedReadServicesNow => 'Looking at the services';
+
+  @override
+  String get deedReadServicesDone => 'Looked at the services';
+
+  @override
+  String deedReadServicesAsk(String agent) {
+    return '$agent wants to see your services';
+  }
+
+  @override
+  String get deedAddServiceNow => 'Connecting a service';
+
+  @override
+  String get deedAddServiceDone => 'Connected a service';
+
+  @override
+  String deedAddServiceAsk(String agent) {
+    return '$agent wants to connect a service';
+  }
+
+  @override
+  String get deedRemoveServiceNow => 'Removing a service';
+
+  @override
+  String get deedRemoveServiceDone => 'Removed a service';
+
+  @override
+  String deedRemoveServiceAsk(String agent) {
+    return '$agent wants to remove a service';
   }
 
   @override
@@ -7774,6 +7845,10 @@ class WordsJa extends Words {
       '現在、AndroidはFlutterClawの自動起動を許可していません。後でもう一度試します。アプリを一度開くと、すぐにエージェントに接続できます。';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => '準備完了';
 
   @override
@@ -10006,14 +10081,15 @@ class WordsJa extends Words {
       'あなたかAndroidが停止しました。開始するまで、エージェントはアプリを開いている間だけ応答します。';
 
   @override
-  String get serverWhileOpen => 'アプリを開いている間はオン';
-
-  @override
   String get serverSwitch => '常に応答する';
 
   @override
   String get serverSwitchOn =>
       'アプリを閉じて画面がオフでも、エージェントは動作します。Androidはそのための通知を表示します。';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff => 'エージェントは、アプリを開いている間だけ応答します。';
@@ -10023,6 +10099,10 @@ class WordsJa extends Words {
 
   @override
   String get serverChargingWhy => '充電器がないときは、エージェントはアプリを開いている間だけ応答します。';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10388,10 +10468,6 @@ class WordsJa extends Words {
   @override
   String get serverRunNot =>
       '動作しているはずが、動作していません。あなたかAndroidが停止しました。ここをタップすると開始します。';
-
-  @override
-  String get serverRunApple =>
-      'iPhoneでは、アプリを開いている間だけエージェントが動作できます。サーバーモードはアプリを開いたままにします。';
 
   @override
   String serverAccountFine(String names) {
@@ -12115,6 +12191,13 @@ class WordsJa extends Words {
   String get toolsetAgentsMore => 'エージェントの作成、変更、削除';
 
   @override
+  String get toolsetServices => 'Services';
+
+  @override
+  String get toolsetServicesMore =>
+      'Connect services that bring more tools, and remove them';
+
+  @override
   String get toolsetMessaging => 'メッセージ';
 
   @override
@@ -12889,6 +12972,13 @@ class WordsJa extends Words {
   String get welcomeNoteReachAbout => '「サーバー」ページの「アプリとコンピュータ」で許可してください。';
 
   @override
+  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+
+  @override
+  String get welcomeNoteGatewayKeyAbout =>
+      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
+
+  @override
   String get welcomeNoteSearch => 'エージェントは別のサービスでウェブを検索します';
 
   @override
@@ -12923,19 +13013,6 @@ class WordsJa extends Words {
   String get welcomeNoteBrowserAbout => 'エージェントのブラウザでサインインしていた状態は引き継がれませんでした。';
 
   @override
-  String get welcomeNoteClawHub => 'ClawHubからサインアウトされました';
-
-  @override
-  String get welcomeNoteClawHubAbout => 'エージェントが使えるのは、そこで公開されているものだけです。';
-
-  @override
-  String get welcomeNoteWebhook => 'タスクを送るプログラムには新しいアドレスが必要です';
-
-  @override
-  String get welcomeNoteWebhookAbout =>
-      '末尾は :8642/v1/tasks です。オンにするには、「このスマートフォン」でほかのエージェントからの接続を許可してください。キーは以前と同じです。';
-
-  @override
   String get welcomeNoteSignal => 'Signalの新しいメッセージは新しいチャットになります';
 
   @override
@@ -12946,13 +13023,6 @@ class WordsJa extends Words {
 
   @override
   String get welcomeNotePlayAbout => 'ほかのアプリの操作、場所の検知、Linuxコマンドの実行はできません。';
-
-  @override
-  String get welcomeNoteAppleMessengers => 'メッセージアプリには、アプリを開いている間に返信します';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'サーバーモードは、充電器につないだ状態でアプリを開いたままにします。ここをタップして試せます。';
 
   @override
   String get welcomeNoteApple => 'このバージョンにはLinuxがありません';

@@ -2071,6 +2071,36 @@ class WordsZh extends Words {
   String get agentsSkillsPopular => '热门';
 
   @override
+  String get agentsHub => 'Your ClawHub account';
+
+  @override
+  String get agentsHubText =>
+      'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.';
+
+  @override
+  String get agentsHubGet => 'Get a token';
+
+  @override
+  String get agentsHubToken => 'Token';
+
+  @override
+  String get agentsHubTokenText =>
+      'It stays in this phone’s secure storage and is only sent to ClawHub.';
+
+  @override
+  String get agentsHubNotToken => 'A token has no spaces. Copy it again.';
+
+  @override
+  String get agentsHubUnknown =>
+      'ClawHub doesn’t know this token. Copy it again, or make a new one.';
+
+  @override
+  String get agentsHubSignedIn => 'Signed in';
+
+  @override
+  String get agentsHubSignOut => 'Sign out of ClawHub';
+
+  @override
   String agentsSkillsFindMore(String name) {
     return '由他人编写。$name 使用前会逐一检查。';
   }
@@ -3402,6 +3432,10 @@ class WordsZh extends Words {
 
   @override
   String get channelsGroupsText => '这些群组中的所有人都可以给你的智能体发消息。';
+
+  @override
+  String get channelsGroupsOther =>
+      'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.';
 
   @override
   String get channelsOnlyMentioned => '被提及时回复';
@@ -5115,6 +5149,10 @@ class WordsZh extends Words {
   String get chatsNewsAlways => '应用关闭时，你的智能体也会在 WhatsApp 和其他通讯应用中回复。';
 
   @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
+
+  @override
   String get chatsNewsOpen => '应用打开时，你的智能体会在 WhatsApp 和其他通讯应用中回复。';
 
   @override
@@ -5421,6 +5459,39 @@ class WordsZh extends Words {
   @override
   String deedChangeAgentsAsk(String agent) {
     return '$agent 想更改你的智能体';
+  }
+
+  @override
+  String get deedReadServicesNow => 'Looking at the services';
+
+  @override
+  String get deedReadServicesDone => 'Looked at the services';
+
+  @override
+  String deedReadServicesAsk(String agent) {
+    return '$agent wants to see your services';
+  }
+
+  @override
+  String get deedAddServiceNow => 'Connecting a service';
+
+  @override
+  String get deedAddServiceDone => 'Connected a service';
+
+  @override
+  String deedAddServiceAsk(String agent) {
+    return '$agent wants to connect a service';
+  }
+
+  @override
+  String get deedRemoveServiceNow => 'Removing a service';
+
+  @override
+  String get deedRemoveServiceDone => 'Removed a service';
+
+  @override
+  String deedRemoveServiceAsk(String agent) {
+    return '$agent wants to remove a service';
   }
 
   @override
@@ -7662,6 +7733,10 @@ class WordsZh extends Words {
       'Android 目前不允许 FlutterClaw 自行启动。它稍后会重试。如果你打开一次应用，智能体可以立即上线。';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => '就绪';
 
   @override
@@ -9854,13 +9929,14 @@ class WordsZh extends Words {
   String get serverStartWhy => '被你或 Android 停止了。在你启动之前，智能体只在应用打开时回复。';
 
   @override
-  String get serverWhileOpen => '应用打开时开启';
-
-  @override
   String get serverSwitch => '始终回复';
 
   @override
   String get serverSwitchOn => '应用关闭、屏幕熄灭时，你的智能体也照常工作。Android 会为此显示一条通知。';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff => '你的智能体只在应用打开时回复。';
@@ -9870,6 +9946,10 @@ class WordsZh extends Words {
 
   @override
   String get serverChargingWhy => '未接充电器时，智能体只在应用打开时回复。';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10226,9 +10306,6 @@ class WordsZh extends Words {
 
   @override
   String get serverRunNot => '本应运行，却没有运行。被你或 Android 停止了。点按此处启动。';
-
-  @override
-  String get serverRunApple => 'iPhone 只允许智能体在应用打开时工作。服务器模式让应用保持打开。';
 
   @override
   String serverAccountFine(String names) {
@@ -11917,6 +11994,13 @@ class WordsZh extends Words {
   String get toolsetAgentsMore => '创建、更改和删除智能体';
 
   @override
+  String get toolsetServices => 'Services';
+
+  @override
+  String get toolsetServicesMore =>
+      'Connect services that bring more tools, and remove them';
+
+  @override
   String get toolsetMessaging => '消息';
 
   @override
@@ -12676,6 +12760,13 @@ class WordsZh extends Words {
   String get welcomeNoteReachAbout => '请在“服务器”页面的“应用和电脑”下允许。';
 
   @override
+  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+
+  @override
+  String get welcomeNoteGatewayKeyAbout =>
+      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
+
+  @override
   String get welcomeNoteSearch => '你的智能体改用另一项服务联网搜索';
 
   @override
@@ -12710,19 +12801,6 @@ class WordsZh extends Words {
   String get welcomeNoteBrowserAbout => '智能体浏览器中的登录状态没有迁移过来。';
 
   @override
-  String get welcomeNoteClawHub => '你已从 ClawHub 退出登录';
-
-  @override
-  String get welcomeNoteClawHubAbout => '你的智能体只能使用那里公开的内容。';
-
-  @override
-  String get welcomeNoteWebhook => '发送任务的程序需要新地址';
-
-  @override
-  String get welcomeNoteWebhookAbout =>
-      '地址以 :8642/v1/tasks 结尾。要启用它，请在“本机”中允许其他智能体连接。密钥保持不变。';
-
-  @override
   String get welcomeNoteSignal => '新的 Signal 消息会开启新对话';
 
   @override
@@ -12733,12 +12811,6 @@ class WordsZh extends Words {
 
   @override
   String get welcomeNotePlayAbout => '它无法控制其他应用、察觉地点或运行 Linux 命令。';
-
-  @override
-  String get welcomeNoteAppleMessengers => '应用打开时才回复通讯应用';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout => '服务器模式可让应用在充电时保持打开。点按此处试一试。';
 
   @override
   String get welcomeNoteApple => '此版本没有 Linux';

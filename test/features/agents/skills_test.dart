@@ -455,6 +455,42 @@ void main() {
       expect(find.text('This skill is gone'), findsNothing);
     });
 
+    testWidgets('an account at ClawHub is entered and taken out', (
+      tester,
+    ) async {
+      final agents = app.thisPhone.agents;
+      await app.pump(tester, at: cover);
+      Future<void> open() async {
+        await tester.tap(find.bySemanticsLabel('Your ClawHub account'));
+        await tester.pumpAndSettle();
+      }
+
+      await open();
+      await tester.shoot('agents/hub_account');
+      final field = find.descendant(
+        of: find.byType(FcFieldRow),
+        matching: find.byType(EditableText),
+      );
+      await tester.enterText(field, 'clh-wrong-token');
+      await tester.pump();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('doesn’t know this token'), findsOneWidget);
+      expect(agents.hubToken, isNull);
+
+      await tester.enterText(field, FakePhoneAgents.goodHubToken);
+      await tester.pump();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(agents.hubToken, FakePhoneAgents.goodHubToken);
+
+      await open();
+      expect(find.text('Signed in'), findsOneWidget);
+      await tester.tap(find.text('Sign out of ClawHub'));
+      await tester.pumpAndSettle();
+      expect(agents.hubToken, isNull);
+    });
+
     testWidgets('no connection', (tester) async {
       app.thisPhone.nextTrouble = const Trouble(TroubleKind.offline);
       await app.pump(tester, at: cover);

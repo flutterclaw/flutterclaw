@@ -67,8 +67,9 @@ enum MigrationNoticeKind {
   /// answer. Now only people they add get one.
   channelNowListed,
 
-  /// `channel` answered in groups. They have to be allowed one by one.
-  channelGroupsOff,
+  /// `channel` answered in groups and goes on there, with fewer tools. On Discord
+  /// version 1 did not say which of its chats were groups, so maybe in none.
+  channelGroupsGoOn,
 
   /// The link of `channel` could not be brought over, and has to be made again.
   /// Its chats are there.
@@ -78,8 +79,8 @@ enum MigrationNoticeKind {
   /// more.
   mcpServerUnsupported,
 
-  /// The MCP server `server` is turned off, see `reason`: `address` when it
-  /// cannot be reached safely, `headers` when it needs more than a token.
+  /// The MCP server `server` is turned off, because its key would go over the
+  /// internet without encryption or stands in the address. `reason` is `address`.
   mcpServerOff,
 
   /// The key of `kind` (`provider`, `channel`, `mcp`, `search`, `gateway`) for
@@ -96,9 +97,12 @@ enum MigrationNoticeKind {
   /// The tool `tool` was turned off. Nothing in version 2 corresponds to it.
   toolRuleDropped,
 
-  /// The gateway was reachable from the network. Now it is not, until the user
-  /// allows it.
-  gatewayNowLocal,
+  /// The gateway was reachable from the network, and still is.
+  gatewayStaysOpen,
+
+  /// The user had chosen a key for the gateway that is too short for version 2.
+  /// Programs that use it need a new one.
+  gatewayKeyTooShort,
 
   /// Version 2 has no web search service `service`.
   searchServiceUnsupported,
@@ -113,13 +117,6 @@ enum MigrationNoticeKind {
   /// What the browser was signed in to was not brought over.
   browserSignInsLeftOut,
 
-  /// The sign-in for ClawHub was not brought over.
-  clawHubSignInLeftOut,
-
-  /// Something sent tasks to the web address of version 1. The address has
-  /// another port now and is off until the user turns it on.
-  webhookLeftOut,
-
   /// New messages on Signal do not continue the old conversations.
   signalStartsAnew,
 }
@@ -129,14 +126,15 @@ enum RoutineIssue {
   /// Its schedule could not be read.
   schedule,
 
-  /// Its day of the month and its weekday had to match together, and version 2
-  /// runs it when one of them does.
+  /// Its day of the month and its weekday had to match together, on days for
+  /// which cron has no words.
   dayAndWeekday,
 
   /// It belonged to an agent that was not active, so it did not run.
   dormant,
 
-  /// Its only date is over.
+  /// Its only date is over, and version 1 stopped in the middle of it, so it may
+  /// have done its work.
   missed,
 
   /// Its task was empty or too long.

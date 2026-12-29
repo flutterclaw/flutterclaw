@@ -145,7 +145,8 @@ If you come from version 1, the people you had let in may still write. The app a
 
 In a group your agent only talks, searches the web and reads pages, also for you. For anything else write to it directly.
 
-Add the bot to a group and mention it. In **Inbox**, choose **Let the group write**, or use **Add a group** on the page
+Add the bot to a group and mention it. You and the people who may write to your agent get an answer. When somebody else
+mentions it, you are asked: in **Inbox**, choose **Let the group write**, or use **Add a group** on the page
 of the messenger. Everybody in the group may then write, and the agent answers when somebody mentions it. With your own
 WhatsApp number only **Add a group** counts, because a mention of you is usually meant for you.
 

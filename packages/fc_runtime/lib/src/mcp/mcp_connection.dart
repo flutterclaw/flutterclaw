@@ -21,10 +21,12 @@ final class McpConnection {
     required this.url,
     required this._http,
     required this._credential,
+    this._ownHeaders = _none,
     required this._appVersion,
     required this._onToolsChanged,
     this.resumeDelay = const Duration(seconds: 1),
-  });
+    Reach? reach,
+  }) : _reach = reach ?? ConfiguredReach(url);
 
   static const int _maxBytes = 20 * 1024 * 1024;
   static const int _maxResumes = 5;
@@ -36,6 +38,12 @@ final class McpConnection {
   /// The bearer token, or null. Read for every request, so a new one works at
   /// once.
   final Future<String?> Function() _credential;
+
+  /// Headers of the user, which are as secret as the token.
+  final Future<Map<String, String>> Function() _ownHeaders;
+
+  static Future<Map<String, String>> _none() async => const {};
+
   final String _appVersion;
   final void Function() _onToolsChanged;
 
@@ -50,7 +58,7 @@ final class McpConnection {
   int _asides = 0;
   static const int _maxAsides = 8;
 
-  late final Reach _reach = ConfiguredReach(url);
+  final Reach _reach;
 
   late final McpEventStream _stream = McpEventStream(
     url: url,
@@ -245,7 +253,10 @@ final class McpConnection {
 
   Future<Map<String, String>> _credentials() async {
     final token = await _credential();
-    return {if (token != null) 'Authorization': 'Bearer $token'};
+    return {
+      ...await _ownHeaders(),
+      if (token != null) 'Authorization': 'Bearer $token',
+    };
   }
 
   Future<SafeHttpResponse> _sendRaw(

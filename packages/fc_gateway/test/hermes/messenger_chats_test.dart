@@ -75,10 +75,7 @@ void main() {
     final answer = await client.call('session.resume', {
       'session_id': stranger.id,
     });
-    expect(
-      answer.object('info')?.object('deliver_to')?['chat_type'],
-      'direct',
-    );
+    expect(answer.object('info')?.object('deliver_to')?['chat_type'], 'direct');
   });
 
   test('takes that back when the messenger is gone', () async {

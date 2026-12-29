@@ -165,6 +165,18 @@ final class NodeAgents implements PhoneAgents {
   Future<SkillInfo> _install(String agentId, String reference) =>
       _link.change((node) => node.runtime.skills.install(agentId, reference));
 
+  @override
+  Future<bool> isSignedInToHub() =>
+      _link.read((node) => node.runtime.skills.isSignedInToHub());
+
+  @override
+  Future<bool> signInToHub(String token) =>
+      _link.change((node) => node.runtime.skills.signInToHub(token));
+
+  @override
+  Future<void> signOutOfHub() =>
+      _link.change((node) => node.runtime.skills.signOutOfHub());
+
   // Files
 
   @override

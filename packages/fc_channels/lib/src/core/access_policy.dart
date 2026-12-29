@@ -79,8 +79,10 @@ Access _inDirectChat(ChannelEvent event, ChannelRules rules) =>
 Access _inGroup(ChannelEvent event, ChannelRules rules, GroupRules? group) {
   final isForUs = event is! MessageReceived || event.isForUs;
   if (group == null) {
-    if (rules.isOwnersAccount) return Access.drop;
-    return event is MessageReceived && isForUs ? Access.askOwner : Access.drop;
+    if (rules.isOwnersAccount || !isForUs) return Access.drop;
+    // Whoever may write to the agent may do so here, with what a group gets.
+    if (rules.mayWrite(event.sender)) return Access.run;
+    return event is MessageReceived ? Access.askOwner : Access.drop;
   }
   if (!group.isEnabled) return Access.drop;
   if (!rules.isOwner(event.sender) && !group.mayWrite(event.sender)) {

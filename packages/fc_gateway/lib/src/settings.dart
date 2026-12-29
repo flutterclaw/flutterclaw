@@ -65,7 +65,7 @@ final class GatewaySettings {
   /// For clients of OpenClaw, whose gateway usually has 18789.
   final int openClawPort;
 
-  /// Null while the API server is off, which is the default.
+  /// Null while the API server is off.
   final int? apiServerPort;
 
   /// Names, besides addresses, under which the phone is reached, for example

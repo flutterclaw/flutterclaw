@@ -867,29 +867,29 @@ void main() {
       });
     });
 
-    testWidgets('spoken answers to voice notes are turned on and off', (
-      tester,
-    ) async {
-      final app = channelsApp();
-      app.thisPhone.channels.settings['telegram'] = {
-        'owners': ['1'],
-      };
-      await _open(tester, app, channelPlace('telegram'));
-      await tester.ensureVisible(find.text(words.channelsVoiceReplies));
-      await tester.tap(find.text(words.channelsVoiceReplies));
-      await tester.pumpAndSettle();
-      expect(
-        app.thisPhone.channels.settings['telegram']!['voice_replies'],
-        isTrue,
-      );
-      await tester.tap(find.text(words.channelsVoiceReplies));
-      await tester.pumpAndSettle();
-      // Null takes the key out of the configuration.
-      expect(
-        app.thisPhone.channels.settings['telegram']!['voice_replies'],
-        isNull,
-      );
-    });
+    testWidgets(
+      'spoken answers to voice notes are on until somebody turns them off',
+      (tester) async {
+        final app = channelsApp();
+        app.thisPhone.channels.settings['telegram'] = {
+          'owners': ['1'],
+        };
+        await _open(tester, app, channelPlace('telegram'));
+        await tester.ensureVisible(find.text(words.channelsVoiceReplies));
+        await tester.tap(find.text(words.channelsVoiceReplies));
+        await tester.pumpAndSettle();
+        expect(
+          app.thisPhone.channels.settings['telegram']!['voice_replies'],
+          isFalse,
+        );
+        await tester.tap(find.text(words.channelsVoiceReplies));
+        await tester.pumpAndSettle();
+        expect(
+          app.thisPhone.channels.settings['telegram']!['voice_replies'],
+          isTrue,
+        );
+      },
+    );
 
     testWidgets('right after connecting it says how to show who you are', (
       tester,

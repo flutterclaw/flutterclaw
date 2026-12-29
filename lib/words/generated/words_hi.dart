@@ -2171,6 +2171,36 @@ class WordsHi extends Words {
   String get agentsSkillsPopular => 'लोकप्रिय';
 
   @override
+  String get agentsHub => 'Your ClawHub account';
+
+  @override
+  String get agentsHubText =>
+      'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.';
+
+  @override
+  String get agentsHubGet => 'Get a token';
+
+  @override
+  String get agentsHubToken => 'Token';
+
+  @override
+  String get agentsHubTokenText =>
+      'It stays in this phone’s secure storage and is only sent to ClawHub.';
+
+  @override
+  String get agentsHubNotToken => 'A token has no spaces. Copy it again.';
+
+  @override
+  String get agentsHubUnknown =>
+      'ClawHub doesn’t know this token. Copy it again, or make a new one.';
+
+  @override
+  String get agentsHubSignedIn => 'Signed in';
+
+  @override
+  String get agentsHubSignOut => 'Sign out of ClawHub';
+
+  @override
   String agentsSkillsFindMore(String name) {
     return 'दूसरे लोगों की बनाई हुई। $name के इस्तेमाल करने से पहले हर एक की जाँच होती है।';
   }
@@ -3567,6 +3597,10 @@ class WordsHi extends Words {
   @override
   String get channelsGroupsText =>
       'इन ग्रुप का हर सदस्य आपके एजेंट को लिख सकता है।';
+
+  @override
+  String get channelsGroupsOther =>
+      'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.';
 
   @override
   String get channelsOnlyMentioned => 'तब जवाब देता है जब कोई उसका ज़िक्र करे';
@@ -5349,6 +5383,10 @@ class WordsHi extends Words {
       'आपके एजेंट WhatsApp और दूसरे मैसेजिंग ऐप में जवाब देते हैं, ऐप बंद होने पर भी।';
 
   @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
+
+  @override
   String get chatsNewsOpen =>
       'ऐप खुला होने पर आपके एजेंट WhatsApp और दूसरे मैसेजिंग ऐप में जवाब देते हैं।';
 
@@ -5657,6 +5695,39 @@ class WordsHi extends Words {
   @override
   String deedChangeAgentsAsk(String agent) {
     return '$agent को आपके एजेंट बदलने हैं';
+  }
+
+  @override
+  String get deedReadServicesNow => 'Looking at the services';
+
+  @override
+  String get deedReadServicesDone => 'Looked at the services';
+
+  @override
+  String deedReadServicesAsk(String agent) {
+    return '$agent wants to see your services';
+  }
+
+  @override
+  String get deedAddServiceNow => 'Connecting a service';
+
+  @override
+  String get deedAddServiceDone => 'Connected a service';
+
+  @override
+  String deedAddServiceAsk(String agent) {
+    return '$agent wants to connect a service';
+  }
+
+  @override
+  String get deedRemoveServiceNow => 'Removing a service';
+
+  @override
+  String get deedRemoveServiceDone => 'Removed a service';
+
+  @override
+  String deedRemoveServiceAsk(String agent) {
+    return '$agent wants to remove a service';
   }
 
   @override
@@ -7980,6 +8051,10 @@ class WordsHi extends Words {
       'Android अभी FlutterClaw को अपने आप शुरू होने नहीं देता। वह बाद में फिर कोशिश करेगा। अगर आप एक बार ऐप खोल दें, तो आपके एजेंटों तक तुरंत पहुँचा जा सकेगा।';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => 'तैयार';
 
   @override
@@ -10290,14 +10365,15 @@ class WordsHi extends Words {
       'इसे आपने या Android ने रोका था। जब तक आप इसे शुरू नहीं करते, आपके एजेंट सिर्फ़ ऐप खुला होने पर जवाब देते हैं।';
 
   @override
-  String get serverWhileOpen => 'ऐप खुला होने पर चालू';
-
-  @override
   String get serverSwitch => 'हर समय जवाब दें';
 
   @override
   String get serverSwitchOn =>
       'ऐप बंद और स्क्रीन बंद होने पर भी आपके एजेंट काम करते हैं। Android इसके लिए एक नोटिफ़िकेशन दिखाता है।';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff =>
@@ -10309,6 +10385,10 @@ class WordsHi extends Words {
   @override
   String get serverChargingWhy =>
       'चार्जर के बिना, एजेंट सिर्फ़ ऐप खुला होने पर जवाब देते हैं।';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10694,10 +10774,6 @@ class WordsHi extends Words {
   @override
   String get serverRunNot =>
       'इसे चलना चाहिए पर नहीं चल रहा। इसे आपने या Android ने रोका था। शुरू करने के लिए यहाँ टैप करें।';
-
-  @override
-  String get serverRunApple =>
-      'iPhone एजेंटों को सिर्फ़ ऐप खुला होने पर काम करने देता है। सर्वर मोड ऐप को खुला रखता है।';
 
   @override
   String serverAccountFine(String names) {
@@ -12495,6 +12571,13 @@ class WordsHi extends Words {
   String get toolsetAgentsMore => 'एजेंट बनाना, बदलना और मिटाना';
 
   @override
+  String get toolsetServices => 'Services';
+
+  @override
+  String get toolsetServicesMore =>
+      'Connect services that bring more tools, and remove them';
+
+  @override
   String get toolsetMessaging => 'मैसेज';
 
   @override
@@ -13308,6 +13391,13 @@ class WordsHi extends Words {
       '“सर्वर” पेज पर “ऐप और कंप्यूटर” के अंदर इसकी अनुमति दें।';
 
   @override
+  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+
+  @override
+  String get welcomeNoteGatewayKeyAbout =>
+      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
+
+  @override
   String get welcomeNoteSearch =>
       'आपके एजेंट अब दूसरी सेवा से वेब पर खोजते हैं';
 
@@ -13344,21 +13434,6 @@ class WordsHi extends Words {
       'आपके एजेंटों का ब्राउज़र जहाँ साइन इन था, वह यहाँ नहीं लाया गया।';
 
   @override
-  String get welcomeNoteClawHub => 'आप ClawHub से साइन आउट हैं';
-
-  @override
-  String get welcomeNoteClawHubAbout =>
-      'आपके एजेंट वहाँ सिर्फ़ सार्वजनिक चीज़ें इस्तेमाल कर सकते हैं।';
-
-  @override
-  String get welcomeNoteWebhook =>
-      'टास्क भेजने वाले प्रोग्राम को नया पता चाहिए';
-
-  @override
-  String get welcomeNoteWebhookAbout =>
-      'यह :8642/v1/tasks पर खत्म होता है। इसे चालू करने के लिए “यह फ़ोन” के अंदर दूसरे एजेंटों को कनेक्ट होने दें। कुंजी वही रहती है।';
-
-  @override
   String get welcomeNoteSignal => 'नए Signal मैसेज से नई चैट शुरू होती हैं';
 
   @override
@@ -13371,14 +13446,6 @@ class WordsHi extends Words {
   @override
   String get welcomeNotePlayAbout =>
       'यह दूसरे ऐप कंट्रोल नहीं कर सकता, जगहों का पता नहीं लगा सकता और Linux कमांड नहीं चला सकता।';
-
-  @override
-  String get welcomeNoteAppleMessengers =>
-      'मैसेजिंग ऐप में जवाब ऐप खुला होने पर दिए जाते हैं';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'सर्वर मोड इसे चार्जर पर खुला रखता है। आज़माने के लिए यहाँ टैप करें।';
 
   @override
   String get welcomeNoteApple => 'इस संस्करण में Linux नहीं है';

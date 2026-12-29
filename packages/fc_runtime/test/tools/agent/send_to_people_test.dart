@@ -23,10 +23,8 @@ void main() {
     addTearDown(deliveries.stop);
   });
 
-  Future<ToolResult> send(String target) => fixture.call('send_message', {
-    'target': target,
-    'message': 'I am late.',
-  });
+  Future<ToolResult> send(String target) =>
+      fixture.call('send_message', {'target': target, 'message': 'I am late.'});
 
   test('says that it can, and where the number comes from', () {
     final description = SendMessageTool(fixture.kernel).descriptor.description;

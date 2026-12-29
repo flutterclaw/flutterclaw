@@ -2196,6 +2196,36 @@ class WordsRu extends Words {
   String get agentsSkillsPopular => 'Популярные';
 
   @override
+  String get agentsHub => 'Your ClawHub account';
+
+  @override
+  String get agentsHubText =>
+      'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.';
+
+  @override
+  String get agentsHubGet => 'Get a token';
+
+  @override
+  String get agentsHubToken => 'Token';
+
+  @override
+  String get agentsHubTokenText =>
+      'It stays in this phone’s secure storage and is only sent to ClawHub.';
+
+  @override
+  String get agentsHubNotToken => 'A token has no spaces. Copy it again.';
+
+  @override
+  String get agentsHubUnknown =>
+      'ClawHub doesn’t know this token. Copy it again, or make a new one.';
+
+  @override
+  String get agentsHubSignedIn => 'Signed in';
+
+  @override
+  String get agentsHubSignOut => 'Sign out of ClawHub';
+
+  @override
   String agentsSkillsFindMore(String name) {
     return 'Сделаны другими людьми. Каждый проверяется, прежде чем $name начнёт им пользоваться.';
   }
@@ -3606,6 +3636,10 @@ class WordsRu extends Words {
   @override
   String get channelsGroupsText =>
       'Все в этих группах могут писать вашему агенту.';
+
+  @override
+  String get channelsGroupsOther =>
+      'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.';
 
   @override
   String get channelsOnlyMentioned => 'Отвечает, когда его упоминают';
@@ -5417,6 +5451,10 @@ class WordsRu extends Words {
       'Ваши агенты отвечают в WhatsApp и других мессенджерах, даже когда приложение закрыто.';
 
   @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
+
+  @override
   String get chatsNewsOpen =>
       'Ваши агенты отвечают в WhatsApp и других мессенджерах, пока приложение открыто.';
 
@@ -5725,6 +5763,39 @@ class WordsRu extends Words {
   @override
   String deedChangeAgentsAsk(String agent) {
     return '$agent хочет изменить ваших агентов';
+  }
+
+  @override
+  String get deedReadServicesNow => 'Looking at the services';
+
+  @override
+  String get deedReadServicesDone => 'Looked at the services';
+
+  @override
+  String deedReadServicesAsk(String agent) {
+    return '$agent wants to see your services';
+  }
+
+  @override
+  String get deedAddServiceNow => 'Connecting a service';
+
+  @override
+  String get deedAddServiceDone => 'Connected a service';
+
+  @override
+  String deedAddServiceAsk(String agent) {
+    return '$agent wants to connect a service';
+  }
+
+  @override
+  String get deedRemoveServiceNow => 'Removing a service';
+
+  @override
+  String get deedRemoveServiceDone => 'Removed a service';
+
+  @override
+  String deedRemoveServiceAsk(String agent) {
+    return '$agent wants to remove a service';
   }
 
   @override
@@ -8061,6 +8132,10 @@ class WordsRu extends Words {
   @override
   String get noticeUnreachableText =>
       'Сейчас Android не даёт FlutterClaw запуститься самостоятельно. Он попробует снова позже. Если открыть приложение один раз, агенты сразу станут доступны.';
+
+  @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
 
   @override
   String get phoneReady => 'Готов';
@@ -10422,14 +10497,15 @@ class WordsRu extends Words {
       'Вы или Android остановили сервер. Пока вы не запустите сервер, агенты отвечают, только пока приложение открыто.';
 
   @override
-  String get serverWhileOpen => 'Включено, пока приложение открыто';
-
-  @override
   String get serverSwitch => 'Отвечать всегда';
 
   @override
   String get serverSwitchOn =>
       'Ваши агенты работают и тогда, когда приложение закрыто, а экран выключен. Android показывает об этом уведомление.';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff =>
@@ -10441,6 +10517,10 @@ class WordsRu extends Words {
   @override
   String get serverChargingWhy =>
       'Без зарядного устройства агенты отвечают, только пока приложение открыто.';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10834,10 +10914,6 @@ class WordsRu extends Words {
   @override
   String get serverRunNot =>
       'Должно работать, но не работает. Вы или Android остановили сервер. Нажмите здесь, чтобы запустить.';
-
-  @override
-  String get serverRunApple =>
-      'iPhone позволяет агентам работать, только пока приложение открыто. Режим сервера держит приложение открытым.';
 
   @override
   String serverAccountFine(String names) {
@@ -12648,6 +12724,13 @@ class WordsRu extends Words {
   String get toolsetAgentsMore => 'Создавать, изменять и удалять агентов';
 
   @override
+  String get toolsetServices => 'Services';
+
+  @override
+  String get toolsetServicesMore =>
+      'Connect services that bring more tools, and remove them';
+
+  @override
   String get toolsetMessaging => 'Сообщения';
 
   @override
@@ -13501,6 +13584,13 @@ class WordsRu extends Words {
       'Разрешите это на странице «Сервер», в разделе «Приложения и компьютеры».';
 
   @override
+  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+
+  @override
+  String get welcomeNoteGatewayKeyAbout =>
+      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
+
+  @override
   String get welcomeNoteSearch =>
       'Ваши агенты ищут в интернете через другой сервис';
 
@@ -13539,21 +13629,6 @@ class WordsRu extends Words {
       'Входы на сайты, выполненные в браузере ваших агентов, не перенесены.';
 
   @override
-  String get welcomeNoteClawHub => 'Вы вышли из ClawHub';
-
-  @override
-  String get welcomeNoteClawHubAbout =>
-      'Ваши агенты могут пользоваться там только общедоступным.';
-
-  @override
-  String get welcomeNoteWebhook =>
-      'Программам, отправляющим задания, нужен новый адрес';
-
-  @override
-  String get welcomeNoteWebhookAbout =>
-      'Он заканчивается на :8642/v1/tasks. Чтобы включить его, разрешите другим агентам подключаться в разделе «Этот телефон». Ключ остаётся прежним.';
-
-  @override
   String get welcomeNoteSignal => 'Новые сообщения Signal начинают новые чаты';
 
   @override
@@ -13565,14 +13640,6 @@ class WordsRu extends Words {
   @override
   String get welcomeNotePlayAbout =>
       'Она не умеет управлять другими приложениями, замечать места и выполнять команды Linux.';
-
-  @override
-  String get welcomeNoteAppleMessengers =>
-      'В мессенджерах ответы приходят, пока приложение открыто';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'Режим сервера держит приложение открытым на зарядке. Нажмите здесь, чтобы попробовать.';
 
   @override
   String get welcomeNoteApple => 'В этой версии нет Linux';

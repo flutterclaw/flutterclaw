@@ -2185,6 +2185,36 @@ class WordsCs extends Words {
   String get agentsSkillsPopular => 'Oblíbené';
 
   @override
+  String get agentsHub => 'Your ClawHub account';
+
+  @override
+  String get agentsHubText =>
+      'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.';
+
+  @override
+  String get agentsHubGet => 'Get a token';
+
+  @override
+  String get agentsHubToken => 'Token';
+
+  @override
+  String get agentsHubTokenText =>
+      'It stays in this phone’s secure storage and is only sent to ClawHub.';
+
+  @override
+  String get agentsHubNotToken => 'A token has no spaces. Copy it again.';
+
+  @override
+  String get agentsHubUnknown =>
+      'ClawHub doesn’t know this token. Copy it again, or make a new one.';
+
+  @override
+  String get agentsHubSignedIn => 'Signed in';
+
+  @override
+  String get agentsHubSignOut => 'Sign out of ClawHub';
+
+  @override
   String agentsSkillsFindMore(String name) {
     return 'Vytvořili je jiní lidé. Než ji $name použije, každá se zkontroluje.';
   }
@@ -3592,6 +3622,10 @@ class WordsCs extends Words {
   @override
   String get channelsGroupsText =>
       'Všichni v těchto skupinách mohou psát vašemu agentovi.';
+
+  @override
+  String get channelsGroupsOther =>
+      'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.';
 
   @override
   String get channelsOnlyMentioned => 'Odpovídá, když ho někdo zmíní';
@@ -5399,6 +5433,10 @@ class WordsCs extends Words {
       'Vaši agenti odpovídají ve WhatsApp a dalších komunikačních aplikacích, i když je aplikace zavřená.';
 
   @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
+
+  @override
   String get chatsNewsOpen =>
       'Vaši agenti odpovídají ve WhatsApp a dalších komunikačních aplikacích, když je aplikace otevřená.';
 
@@ -5707,6 +5745,39 @@ class WordsCs extends Words {
   @override
   String deedChangeAgentsAsk(String agent) {
     return '$agent chce změnit vaše agenty';
+  }
+
+  @override
+  String get deedReadServicesNow => 'Looking at the services';
+
+  @override
+  String get deedReadServicesDone => 'Looked at the services';
+
+  @override
+  String deedReadServicesAsk(String agent) {
+    return '$agent wants to see your services';
+  }
+
+  @override
+  String get deedAddServiceNow => 'Connecting a service';
+
+  @override
+  String get deedAddServiceDone => 'Connected a service';
+
+  @override
+  String deedAddServiceAsk(String agent) {
+    return '$agent wants to connect a service';
+  }
+
+  @override
+  String get deedRemoveServiceNow => 'Removing a service';
+
+  @override
+  String get deedRemoveServiceDone => 'Removed a service';
+
+  @override
+  String deedRemoveServiceAsk(String agent) {
+    return '$agent wants to remove a service';
   }
 
   @override
@@ -8038,6 +8109,10 @@ class WordsCs extends Words {
   @override
   String get noticeUnreachableText =>
       'Android teď FlutterClaw nedovolí spustit se samotný. Zkusí to později. Když aplikaci jednou otevřete, agenti budou hned dostupní.';
+
+  @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
 
   @override
   String get phoneReady => 'Připraveno';
@@ -10392,14 +10467,15 @@ class WordsCs extends Words {
       'Byl zastaven vámi, nebo Androidem. Dokud ho nespustíte, agenti odpovídají, jen když je aplikace otevřená.';
 
   @override
-  String get serverWhileOpen => 'Zapnuto, když je aplikace otevřená';
-
-  @override
   String get serverSwitch => 'Odpovídat pořád';
 
   @override
   String get serverSwitchOn =>
       'Agenti pracují, i když je aplikace zavřená a obrazovka vypnutá. Android k tomu zobrazuje oznámení.';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff =>
@@ -10411,6 +10487,10 @@ class WordsCs extends Words {
   @override
   String get serverChargingWhy =>
       'Bez nabíječky agenti odpovídají, jen když je aplikace otevřená.';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10802,10 +10882,6 @@ class WordsCs extends Words {
   @override
   String get serverRunNot =>
       'Měl by běžet, a neběží. Byl zastaven vámi, nebo Androidem. Klepnutím sem ho spustíte.';
-
-  @override
-  String get serverRunApple =>
-      'iPhone dovoluje agentům pracovat, jen když je aplikace otevřená. Režim serveru ji nechává otevřenou.';
 
   @override
   String serverAccountFine(String names) {
@@ -12618,6 +12694,13 @@ class WordsCs extends Words {
   String get toolsetAgentsMore => 'Vytvářet, měnit a mazat agenty';
 
   @override
+  String get toolsetServices => 'Services';
+
+  @override
+  String get toolsetServicesMore =>
+      'Connect services that bring more tools, and remove them';
+
+  @override
   String get toolsetMessaging => 'Zprávy';
 
   @override
@@ -13460,6 +13543,13 @@ class WordsCs extends Words {
       'Povolte to na stránce „Server“ v části „Aplikace a počítače“.';
 
   @override
+  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+
+  @override
+  String get welcomeNoteGatewayKeyAbout =>
+      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
+
+  @override
   String get welcomeNoteSearch =>
       'Vaši agenti teď hledají na webu jinou službou';
 
@@ -13498,21 +13588,6 @@ class WordsCs extends Words {
       'Přihlášení z prohlížeče vašich agentů se nepřenesla.';
 
   @override
-  String get welcomeNoteClawHub => 'Jste odhlášeni z ClawHub';
-
-  @override
-  String get welcomeNoteClawHubAbout =>
-      'Vaši agenti tam mohou používat jen to, co je veřejné.';
-
-  @override
-  String get welcomeNoteWebhook =>
-      'Programy, které posílají úkoly, potřebují novou adresu';
-
-  @override
-  String get welcomeNoteWebhookAbout =>
-      'Končí na :8642/v1/tasks. Zapnete ji tím, že v části „Tento telefon“ povolíte připojení jiných agentů. Klíč zůstává stejný.';
-
-  @override
   String get welcomeNoteSignal => 'Nové zprávy ze Signal začínají nové chaty';
 
   @override
@@ -13524,14 +13599,6 @@ class WordsCs extends Words {
   @override
   String get welcomeNotePlayAbout =>
       'Neumí ovládat jiné aplikace, všímat si míst ani spouštět příkazy Linuxu.';
-
-  @override
-  String get welcomeNoteAppleMessengers =>
-      'Na zprávy z komunikačních aplikací se odpovídá, když je aplikace otevřená';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'Režim serveru ji nechává otevřenou na nabíječce. Klepnutím sem ho vyzkoušíte.';
 
   @override
   String get welcomeNoteApple => 'Linux v této verzi není';

@@ -32,6 +32,7 @@ const _otherCalls = {
   'agent_manage': [ToolRisk.read, ToolRisk.control],
   'cronjob_manage': [ToolRisk.read, ToolRisk.outbound, ToolRisk.control],
   'http_request': [ToolRisk.read],
+  'mcp_manage': [ToolRisk.read, ToolRisk.control],
   'nodes': [ToolRisk.read, ToolRisk.outbound],
   'send_message': [ToolRisk.read, ToolRisk.write],
   'skill_hub': [ToolRisk.read, ToolRisk.control],

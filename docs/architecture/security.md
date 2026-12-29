@@ -245,9 +245,11 @@ too late for an answer to somebody else is answered in the app and not there.
 A channel starts closed. An unknown sender gets one short answer with a code, and
 the owner sees a request with the name and the first words, as a notification of its
 own kind that no answer to an agent is mixed up with. Nothing they write
-reaches the model until the owner accepts them. Group messages are read only
-where the owner turned the group on, and by default only when the bot is
-addressed. The check is in one place, used by every channel, and an unknown
+reaches the model until the owner accepts them. In a group that is not in the
+settings only the people who may write are answered, and only when they address the bot;
+if somebody else does, the owner is asked about the group. A group that is turned on is
+read, and by default answered only when the bot is addressed. What an agent can do in a group is the
+same little in both cases. The check is in one place, used by every channel, and an unknown
 setting counts as closed.
 
 The owner can also let everybody write (`dm_policy: open`). It is never the default, and the app says what it means before it
@@ -330,8 +332,8 @@ not see the output.
 | Listener | Port | Default |
 |---|---|---|
 | Hermes (`/api/ws`, `/api/*`) | 9120 | loopback only |
-| OpenClaw (WebSocket) | 18789 | loopback only |
-| Hermes API server for peers (`/v1/*`) | 8642 | off |
+| OpenClaw (WebSocket), and `POST /v1/tasks` | 18789 | loopback only |
+| Hermes API server for programs and peers (`/v1/*`) | 8642 | loopback only |
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -340,7 +342,7 @@ not see the output.
 | `gateway.port`, `gateway.openclaw_port` | 9120, 18789 | |
 | `gateway.allowed_hosts` | `[]` | Names under which the phone is reached, besides its addresses, `*.local` and `*.ts.net` |
 | `gateway.allowed_origins` | `[]` | Web pages from elsewhere that may connect |
-| `gateway.peer_api`, `gateway.peer_api_port` | false, 8642 | |
+| `gateway.peer_api`, `gateway.peer_api_port` | true, 8642 | The API server. Without it nothing takes tasks from programs |
 
 Sign-in is required everywhere, also on loopback, because any app on the phone can
 reach that. There is no setting to turn it off. The user interface of the app is
@@ -349,6 +351,10 @@ the one exception: it is connected in memory and needs no port at all. No header
 a program that has a valid access key and sends no `Origin` is paired without a second
 question, unless it says that it is a phone app, and the command line client needs no
 pairing at all.
+
+Every request has to name the phone as it is known, so that a web page whose own name is turned to the phone
+gets nothing. `POST /v1/tasks` and `POST /v1/hooks/…` are answered under any name, because a tunnel
+brings one of its own: both need a key, which such a page does not have, and say only that they took the task.
 
 The gateway binds each address by name, never all of them at once. Interfaces of
 the mobile network are left out whatever the settings say: some operators let
@@ -547,6 +553,15 @@ conversation counts as having read it.
 A tool of an MCP server is asked about again when the server changes its description,
 unless it says that it only reads. Everything the server sends, also its errors, is
 marked as text of others.
+
+An agent can ask to add such a server, and list and remove them (`mcp_manage`, for the
+owner, not in routines). A server gets what the agents send to its tools, so each one is
+agreed to by itself, and as for a skill no mode, rule or earlier answer stands in for the
+user. The card shows the whole address and the names of the tools the server lists to
+anybody. The server is asked for them only if the address was given by somebody or no text
+of strangers is in the chat, and never in the home network; otherwise the card says that
+they are not known yet. A token goes to the server and into the keychain after the yes, and is on no
+card. One that is there already is never replaced.
 
 A skill is text that the agent follows, so installing one is trusting its author. An
 agent can search for skills and ask to install one (`skill_hub`, for the owner, not in
@@ -794,7 +809,7 @@ settings.
   provider does not send it elsewhere.
 - Tools never return secrets to the model, and the environment of the sandbox does
   not contain them.
-- The model cannot add MCP servers, change permissions, approve its own requests
+- The model cannot add an MCP server without a yes, change permissions, approve its own requests
   or read the settings of the gateway. The two ways around, a client and a chat on the same
   phone, are closed as described above.
 

@@ -73,9 +73,21 @@ void main() {
         (true, 'disabled', [_ana], 'off', null),
         // An empty list let everybody in, which nobody had chosen.
         (false, 'allowlist', [], 'ask', MigrationNoticeKind.channelNowAsks),
-        (true, 'allowlist', [], 'allowlist', MigrationNoticeKind.channelNowListed),
+        (
+          true,
+          'allowlist',
+          [],
+          'allowlist',
+          MigrationNoticeKind.channelNowListed,
+        ),
         // Everybody who knows the user got a code.
-        (true, 'pairing', [], 'allowlist', MigrationNoticeKind.channelNowListed),
+        (
+          true,
+          'pairing',
+          [],
+          'allowlist',
+          MigrationNoticeKind.channelNowListed,
+        ),
         (true, null, [], 'allowlist', MigrationNoticeKind.channelNowListed),
       ]) {
     final number = isOwn ? 'the own number' : 'a number of the agent';

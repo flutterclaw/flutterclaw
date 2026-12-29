@@ -12,6 +12,7 @@ import 'chat_commands.dart';
 import 'chat_origin.dart';
 import 'file_intake.dart';
 import 'keyed_mutex.dart';
+import 'old_groups.dart';
 import 'outlets.dart';
 import 'prompt_desk.dart';
 import 'questions.dart';
@@ -32,6 +33,7 @@ final class Inbox {
     required this._desk,
     required this._strangers,
     required this._brake,
+    required this._oldGroups,
     required this._questions,
     required this._outlets,
     required this._guard,
@@ -47,6 +49,7 @@ final class Inbox {
   final PromptDesk _desk;
   final SenderDesk _strangers;
   final StrangerBrake _brake;
+  final OldGroups _oldGroups;
   final Questions _questions;
   final Outlets _outlets;
   final WorkGuard _guard;
@@ -108,6 +111,7 @@ final class Inbox {
 
   Future<void> _sort(ChannelEvent event) async {
     if (_desk.isHandled(event)) return;
+    await _oldGroups.settle(event, _rules());
     final rules = _rules();
     final access = decideAccess(
       event,
@@ -117,6 +121,12 @@ final class Inbox {
     );
     switch (access) {
       case Access.drop:
+        // Only the first part of a long text or an album names the agent.
+        if (event is MessageReceived &&
+            rules.mayWrite(event.sender) &&
+            _batcher.isContinuedBy(event)) {
+          return _collect(event);
+        }
         _log.fine('$_channel: an event was not wanted');
       case Access.askOwner:
         _knock(event as MessageReceived);
