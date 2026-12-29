@@ -6,6 +6,10 @@ export 'screen_view.dart';
 
 /// Seeing and touching the screen in other apps. Only on Android.
 abstract interface class ScreenControl {
+  /// Throws when the phone is locked and [begin] could not change that, so that
+  /// nobody is asked for something that cannot begin. Changes nothing.
+  Future<void> checkUnlocked();
+
   /// Shows on top of everything that [agent] controls the phone, with a way to
   /// stop it. Nothing else works before.
   ///

@@ -114,6 +114,22 @@ void main() {
   });
 
   group('"always"', () {
+    test('is not shown for what cannot be done now', () async {
+      fixture.host.tools.describer = (_) async => const ToolActionSummary(
+        action: 'Send',
+        explanation: 'Sends a mail.',
+        obstacle: 'The phone is locked. Tell the user.',
+      );
+      final result = await fixture.call('mail', {
+        'action': 'send',
+        'to': 'ana@example.com',
+      }, here);
+      expect(fixture.gate.requests, isEmpty);
+      expect(fixture.host.tools.calls, isEmpty);
+      expect(result.text, 'The phone is locked. Tell the user.');
+      expect(result.wasExecuted, isFalse);
+    });
+
     test('covers one recipient and no other', () async {
       fixture.gate.answer(ApprovalChoice.always);
       expect(await sends('ana'), isTrue);

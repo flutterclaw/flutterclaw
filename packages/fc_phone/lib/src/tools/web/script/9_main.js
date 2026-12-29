@@ -16,5 +16,6 @@ switch (op) {
   case 'requests': return requests();
   case 'words': return await words();
   case 'place': return place();
+  case 'beside': return beside();
   case 'storage': return storage();
 }

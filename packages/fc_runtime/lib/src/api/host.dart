@@ -102,6 +102,9 @@ abstract interface class HostToolProvider {
   /// permission. The runtime waits a few seconds, cancels the call's token and
   /// shows the arguments instead; it does the same after an exception.
   ///
+  /// Where the phone knows already that the call can do nothing now, it says so
+  /// with [ToolActionSummary.obstacle].
+  ///
   /// Text that was looked up belongs to strangers. It stands on one line or is
   /// moved in, so that it cannot look like a line of the app. The scope is made
   /// of what the call names, such as the number and not the name found for it,

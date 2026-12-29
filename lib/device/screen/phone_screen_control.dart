@@ -43,6 +43,10 @@ final class PhoneScreenControl implements ScreenControl {
   String? _seen;
 
   @override
+  Future<void> checkUnlocked() =>
+      _guarded(() => _screen.checkUnlocked(mayWake: _mayWake()));
+
+  @override
   Future<void> begin({
     required String agent,
     required void Function(ScreenStop why) onStopped,

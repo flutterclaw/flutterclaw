@@ -194,7 +194,8 @@ for whoever has the phone in their hands. A subagent has the apps of the turn th
 **A phone that sleeps.** An agent can switch the screen on only if the phone is a server all the time
 (`energy.mode` is `always` or `auto`). There it is on until the user turns it off under **Use other apps**, and only
 for the apps they allowed. Only a lock without a secret goes away, one that opens with a swipe. A phone with a PIN, a
-pattern, a password or a finger stays locked, nothing tries to get past it, and the agent says so.
+pattern, a password or a finger stays locked, nothing tries to get past it, and the agent says so. It hears that before anybody is asked for
+the app, so that nobody answers a card for something that cannot begin.
 
 **The agent cannot speak for its user.** Four things keep them apart:
 
@@ -222,7 +223,8 @@ pattern, a password or a finger stays locked, nothing tries to get past it, and 
   it. So nothing lets an agent write there twice: every message has its own card with the text, also
   when the app or the person was allowed before, and a routine cannot write there. The chat is known
   by the names of the agents and of the accounts of the messengers, by "(You)" behind the name in
-  WhatsApp, and by a page that says it is a bot. What still comes from an owner in a messenger while
+  WhatsApp, and by a page that says it is a bot. Whoever has chosen the mode "never ask" for an agent
+  gets no card for this either: such a message goes without one. What still comes from an owner in a messenger while
   the agent has the reach of the second row, or from a program on this phone in the third, is carried
   out, but counts as if text of strangers had been read: what lasts, sends or costs asks again, no
   "Always" covers it, and an address in it is one the agent has made up. Such a program cannot give
@@ -759,6 +761,11 @@ script in the page can tell what a button does. These always have one, and it sh
 | Reading cookies or storage | the site, and the name if it is only one | reading on this site |
 | Setting or deleting them | the site, the name and the value | changing them on this site |
 | Telling a site a place | the site and the place | telling this site one |
+
+**An order shows its sum.** The card for a purchase, a booking or an account (`commit` of `browser_act`)
+has the steps and, below them, what the page says around the last thing that is pressed: up to four sums, a total
+first of all, and the two nearest texts. Our script reads them when the card is made. Each stands on one line, in
+quotes that it cannot close, behind "On the page:". A page can lie there about itself, but not write a line of ours.
 
 A site is known by its host. The page is looked at again before it happens, so a script that was
 allowed for one site does not run on another that has taken its place. A long

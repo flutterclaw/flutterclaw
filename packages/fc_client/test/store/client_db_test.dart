@@ -35,6 +35,28 @@ void main() {
     db.close();
   });
 
+  test('a message that waits in the file of version 2.0.0 goes on waiting', () {
+    final old = ClientDb.open(path);
+    addMachine(old, 'a');
+    old
+      ..run(
+        'INSERT INTO outbox(id, machine_id, agent_id, chat_id, text, mode, '
+        'created_at, wanted_at, may_have_left) '
+        "VALUES('m', 'a', 'default', 'c', 'Hello', 'send', 1, 1, 1)",
+      )
+      ..run('ALTER TABLE outbox DROP COLUMN is_shared')
+      ..run('PRAGMA user_version = 3')
+      ..close();
+
+    final db = ClientDb.open(path);
+    expect(machines(db), ['a']);
+    final message = db.select('SELECT * FROM outbox').single;
+    expect(message['text'], 'Hello');
+    expect(message['may_have_left'], 1);
+    expect(message['is_shared'], 0);
+    db.close();
+  });
+
   test('a file that is no database is set aside', () {
     Directory(p.dirname(path)).createSync();
     File(path).writeAsStringSync('nonsense' * 1000);

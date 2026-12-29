@@ -176,3 +176,14 @@ settings must not change, because Android keeps the switch by the name.
 
 Version 1 listed Perplexity as a search service, but its code only answered that it was not yet implemented, so nothing
 is lost with it. Whoever had turned it on is told that the agents search with another service.
+
+## From 2.0.0
+
+The data of version 2.0.0 is opened as it is. `state.db` and `client.db` go to the new schema by their
+`user_version`; `config.json` is not rewritten, so that a setting it does not have has the value that is usual now, and
+one that was chosen stays. `packages/fc_daemon/test/fixtures/home-2.0.0.tar.gz` is a home that version 2.0.0 wrote and that ended in the
+middle of its work, and `update_test.dart` opens it: nothing is missing, what may have been done is not repeated, and the
+second start does nothing.
+
+One thing is put right: a routine for which an agent had named a toolset had only a few others beside it, and has all its
+ordinary tools now. A routine that a client restricted stays restricted.

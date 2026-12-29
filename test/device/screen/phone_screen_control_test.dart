@@ -176,8 +176,14 @@ void main() {
         await expectLater(begin(), _unavailable(Obstacle.needsScreen));
         mayWake = true;
         await expectLater(begin(), _unavailable(Obstacle.needsScreen));
+        await expectLater(
+          control.checkUnlocked(),
+          _unavailable(Obstacle.needsScreen),
+        );
         expect(phone.bar, isNull);
         phone.hasCode = false;
+        await control.checkUnlocked();
+        expect(phone.isAsleep, isTrue);
         await begin();
         expect(phone.isAsleep, isFalse);
       },

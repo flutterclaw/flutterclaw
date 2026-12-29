@@ -140,6 +140,19 @@ final class FakeScreen implements ScreenControl {
     if (isWaiting) _letGo(false);
   }
 
+  /// Whether it has a lock that only the user can open.
+  bool isLocked = false;
+
+  @override
+  Future<void> checkUnlocked() async {
+    if (isLocked) {
+      throw const PhoneUnavailable(
+        Obstacle.needsScreen,
+        'The phone is locked.',
+      );
+    }
+  }
+
   @override
   Future<void> begin({
     required String agent,
@@ -150,6 +163,7 @@ final class FakeScreen implements ScreenControl {
       arguments: {'agent': agent},
       of: PhoneAbility.screen,
     );
+    await checkUnlocked();
     this.agent = agent;
     isPaused = isUserAsked = _wasUsed = false;
     _onStopped = onStopped;

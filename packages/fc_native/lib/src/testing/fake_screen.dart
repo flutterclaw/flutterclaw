@@ -291,6 +291,13 @@ final class FakeScreen implements NativeScreen {
   ];
 
   @override
+  Future<void> checkUnlocked({bool mayWake = false}) async {
+    if (isAsleep && (!mayWake || hasCode)) {
+      throw const NativeException(NativeErrorCode.locked, 'Locked');
+    }
+  }
+
+  @override
   Future<void> showControlBar({
     required String agentName,
     required String step,
@@ -300,12 +307,8 @@ final class FakeScreen implements NativeScreen {
     if (allowed != ScreenAccess.on) {
       throw const NativeException(NativeErrorCode.off, 'No access');
     }
-    if (isAsleep) {
-      if (!mayWake || hasCode) {
-        throw const NativeException(NativeErrorCode.locked, 'Locked');
-      }
-      isAsleep = false;
-    }
+    await checkUnlocked(mayWake: mayWake);
+    isAsleep = false;
     bar = (agentName: agentName, step: step, labels: labels);
   }
 

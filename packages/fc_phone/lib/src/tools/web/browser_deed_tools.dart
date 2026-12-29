@@ -73,7 +73,11 @@ final class BrowserActTool extends BrowserTool {
           'steps.',
         ),
         site: site,
-        lines: lines,
+        lines: [
+          ...lines,
+          for (final words in await _besideLast(request, site, steps))
+            say('On the page: {words}', {'words': quoted(words, max: 240)}),
+        ],
         canBeUndone: false,
       );
     }
@@ -100,6 +104,33 @@ final class BrowserActTool extends BrowserTool {
               label: say('using pages of {site}', {'site': site}),
             ),
     );
+  }
+
+  /// What the page says next to the last thing that is pressed, such as the
+  /// total. Nothing when it cannot be read: the steps are there anyway, and
+  /// [run] refuses them on another page.
+  Future<List<String>> _besideLast(
+    ToolRequest request,
+    String site,
+    List<BrowserStep> steps,
+  ) async {
+    final ref = steps.lastWhereOrNull((step) => step.ref.isNotEmpty)?.ref;
+    if (ref == null) return const [];
+    try {
+      final page = _page(request);
+      return await request.cancel
+          .race(
+            page.alone(
+              () async => plainHost(page.host) == site
+                  ? await page.wordsBeside(ref)
+                  : const <String>[],
+            ),
+          )
+          .timeout(const Duration(seconds: 2));
+    } on Exception catch (error) {
+      if (error is CancelledException) rethrow;
+      return const [];
+    }
   }
 
   static List<BrowserStep> _stepsOf(Arguments args) =>

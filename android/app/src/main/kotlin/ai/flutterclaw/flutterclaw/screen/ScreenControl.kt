@@ -294,6 +294,8 @@ class ScreenControl internal constructor(
     // endregion
     // region The bar
 
+    override fun checkUnlocked(mayWake: Boolean) = waking.check(mayWake)
+
     override suspend fun showControlBar(
         agentName: String,
         step: String,

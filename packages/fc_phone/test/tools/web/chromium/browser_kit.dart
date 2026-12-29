@@ -34,18 +34,27 @@ final class BrowserKit {
     JsonMap arguments = const {},
     String session = 's1',
     CancelToken? cancel,
-  ]) => tools.run(
-    HostToolCall(
-      name: name,
-      arguments: arguments,
-      context: ToolContext(
-        agentId: 'main',
-        sessionId: session,
-        turnId: 't1',
-        principal: Principal.owner,
-        workspace: workspace.path,
-        cancel: cancel ?? CancelToken(),
-      ),
+  ]) => tools.run(_callOf(name, arguments, session, cancel));
+
+  /// What the user reads before they decide about it.
+  Future<ToolActionSummary> card(String name, JsonMap arguments) =>
+      tools.describe(_callOf(name, arguments, 's1', null));
+
+  HostToolCall _callOf(
+    String name,
+    JsonMap arguments,
+    String session,
+    CancelToken? cancel,
+  ) => HostToolCall(
+    name: name,
+    arguments: arguments,
+    context: ToolContext(
+      agentId: 'main',
+      sessionId: session,
+      turnId: 't1',
+      principal: Principal.owner,
+      workspace: workspace.path,
+      cancel: cancel ?? CancelToken(),
     ),
   );
 

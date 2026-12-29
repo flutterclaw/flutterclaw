@@ -120,6 +120,9 @@ bool isAboutMoney(String label, {bool orAmount = true}) {
 /// Whether [text] names a sum of money.
 bool namesSum(String text) => _amount.hasMatch(asRead(text));
 
+/// Whether [text] names the sum of everything.
+bool namesTotal(String text) => namesSum(text) && _total.hasMatch(asRead(text));
+
 /// [label] as somebody reads it, in small letters: without marks nobody sees,
 /// such as a soft hyphen, which would hide a word from us, and with ordinary
 /// spaces.
@@ -138,6 +141,13 @@ final RegExp _amount = RegExp(
   r'(?:[$€£¥￥₹₽₩₺₴₫฿₪₱]|\b(?:usd|eur|gbp|chf|brl|ars|mxn|jpy|cny|inr|pln|kr|zł)\b)\s?\d'
   r'|\d[\d.,]*\s?(?:[$€£¥￥円₹₽₩₺₴₫฿₪₱]|(?:usd|eur|gbp|chf|brl|ars|mxn|jpy|cny|inr|pln|kr|zł)\b)',
   unicode: true,
+);
+
+final RegExp _total = _stems(
+  r'total|grand total|amount due|to pay|gesamt|summe|endbetrag|zu zahlen|'
+      r'importe|suma|montant|à payer|importo|totaal|te betalen|razem|do zapłaty|'
+      r'toplam',
+  'итог|всего|к оплате|合計|总计|总额|合计|總計|합계|총액|المجموع|الإجمالي|कुल',
 );
 
 /// Beginnings of words. A language that is missing here is asked about as an

@@ -24,6 +24,7 @@ Future<ToolActionSummary> openingCard(
   AgentChats agentChats,
   NamedApps named, {
   ScreenView? inFront,
+  String? obstacle,
 }) async {
   final args = request.arguments;
   final say = request.say;
@@ -38,6 +39,7 @@ Future<ToolActionSummary> openingCard(
     return card(
       say,
       say('Use an app on the screen'),
+      obstacle: obstacle,
       operation: 'open_app',
       explanation: _explained(say),
       lines: [say('The app that is open now'), reason],
@@ -62,6 +64,7 @@ Future<ToolActionSummary> openingCard(
     names.length == 1
         ? say('Use an app on the screen')
         : say('Use {count} apps on the screen', {'count': names.length}),
+    obstacle: obstacle,
     operation: 'open_app',
     explanation: isKnown ? _explained(say) : unknownToPhone(say),
     recipients: [for (final who in people) quoted(who)],

@@ -93,6 +93,7 @@ final class ScreenTool extends PhoneTool implements OperatesScreen {
         _agentChats,
         _named,
         inFront: _control?.elsewhere,
+        obstacle: _control == null ? await _lockOf(request) : null,
       ),
       'send' || 'pay' || 'confirm' => cardOfTouch(
         request,
@@ -103,6 +104,16 @@ final class ScreenTool extends PhoneTool implements OperatesScreen {
       'type_secret' => cardOfSecret(request, _begun()),
       _ => screenCard(request, action, _control?.seen),
     };
+  }
+
+  /// Why nothing can begin on a phone that is locked, or null.
+  static Future<String?> _lockOf(ToolRequest request) async {
+    try {
+      await request.cancel.race(request.phone.screen.checkUnlocked());
+      return null;
+    } on PhoneUnavailable catch (locked) {
+      return locked.message;
+    }
   }
 
   ScreenSession _begun() =>
