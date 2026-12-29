@@ -160,7 +160,7 @@ copied. No more than one line of a transcript is in memory at a time.
 
 | Version 1 | Version 2 |
 |---|---|
-| `config.json`: `agent_profiles` | `agents/<id>/agent.json`. The agent that was active becomes `default`, because it answered in the channels. The others get an id made from their name. Temperature and longest answer come with them when they are not the 0.7 and 8192 that version 1 set by itself |
+| `config.json`: `agent_profiles` | `agents/<id>/agent.json`. The agent that was active becomes `default`, because it answered in the channels. The others get an id made from their name. Temperature and longest answer come with them when they are not the 0.7 and 8192 that version 1 set by itself. Version 1 wrote a model into each of them and changed it in all together, so one with the default model gets none: it follows the default |
 | `config.json`: `model_list`, `provider_credentials` | `providers.<id>` and the keychain. Keys found in plain text move to the keychain. Models of Zhipu, Volcengine and Qwen, which could only be written into the file by hand, become servers of one's own at the address version 1 used. The other models of the list become `model.fallbacks`, in their order, because version 1 tried them by itself; with only one model the setting stays unwritten |
 | `config.json`: `channels` | `channels.<id>`, with the people who were let in and their names. `dm_policy: open` stays, with few tools for people who are not on the list. An empty list of people, which let everybody in, becomes "ask me", and with the user's own WhatsApp number nobody is asked. [Who wrote](#where-everybody-could-write) can be let in all the same. A group with a conversation goes on for every message that reaches the bot, on Slack only for the people of the list if it had some. The user is told |
 | `config.json`: `channels.signal.api_url` | `channels.signal.url`. A name and a password in it, for a proxy in front of the server, go to the keychain as its sign-in (`channel_signal_login`), written as they were: version 1 sent them like that |
@@ -288,6 +288,7 @@ The importers run once more, into a home beside the real one, and only these pie
 | The web address for tasks, if it was off | nobody has said anything about it |
 | Other models as stand-ins | the model they stand in for is still the one of version 1. Only those with an account that is still there |
 | A model whose name 2.0.0 wrote down wrong | it still says so |
+| The default model, in every agent that had it | the agent and `model.default` still have that model. 2.0.0 had written it into each, so that another default changed nothing for them |
 | Temperature, longest answer and steps of an agent | the agent has none, or the number of 2.0.0 |
 | Accounts of Zhipu, Volcengine and Qwen | the empty entry of 2.0.0 is still there |
 | Email accounts, model and voice of calls, `memory.flush_min_turns`, the token of ClawHub, the action center, names of tasks that programs start | nothing is in their place |

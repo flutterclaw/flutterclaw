@@ -116,7 +116,9 @@ final class HomeBuilder {
       await importer.run(
         agent,
         hue: index,
-        model: model,
+        // Version 1 wrote one into every agent, and changed it in all of them
+        // together. An agent that has none follows the default.
+        model: model == shared ? null : model,
         // The list for everybody has all but the default model.
         fallbacks: model == null || model == shared
             ? null

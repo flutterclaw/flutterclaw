@@ -35,8 +35,9 @@ void main() {
     ]);
     expect(agents.first.emoji, '🌙');
     expect(agents[1].maxTurns, 24);
+    // The first has the one for everybody, and nobody knows that of the third.
     expect(agents.map((agent) => agent.model), [
-      const ModelRef('openrouter', 'z-ai/glm-5.3'),
+      null,
       const ModelRef('gemini', 'gemini-3.8-flash'),
       null,
     ]);
