@@ -119,8 +119,6 @@
   "agentsModelOwnMore": "このエージェント専用のモデルを選びます",
   "agentsModelNoAccount": "{name}にはAIプロバイダのアカウントが必要です。",
   "agentsFallbacks": "応答がない場合",
-  "agentsFallbacksNone": "ほかのモデルがないと、{name}は停止してお知らせします。",
-  "agentsFallbacksMore": "この順に試します。費用は1つ目より高いことも安いこともあります。",
   "agentsFallbackAdd": "モデルを追加",
   "agentsFallbackSame": "このモデルはすでに使われています。",
   "agentsFallbackRemoved": "モデルをリストから削除しました",

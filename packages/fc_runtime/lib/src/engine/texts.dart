@@ -17,11 +17,15 @@ abstract final class DisplayKind {
   /// People see it, the model does not.
   static const String redirected = 'redirected';
 
+  /// Something the agent did beside the conversation, such as what it wrote down
+  /// before a summary. People see it, the model does not.
+  static const String aside = 'aside';
+
   /// A summary that stands for the messages before it.
   static const String compaction = 'compaction';
 
   /// Kinds that are never sent to the model.
-  static const Set<String> notForModel = {failedTurn, redirected};
+  static const Set<String> notForModel = {failedTurn, redirected, aside};
 }
 
 /// The whole answer when the agent has nothing to say.
@@ -103,6 +107,12 @@ abstract final class Nudge {
       'The time you were given for this task is over. Please provide a final '
       "response now with what you've found and accomplished so far and what is "
       'left, without calling any more tools.';
+
+  static const String goingInCircles =
+      'Your last tool calls repeated themselves and brought nothing new, so '
+      'this turn ends here. Without calling any more tools, tell the user what '
+      'you have done, what blocks you, and what they could do or decide so '
+      'that you can go on.';
 
   /// For a turn that goes on although others came after it.
   static String returnTo(String request) =>

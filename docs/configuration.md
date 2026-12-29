@@ -64,7 +64,7 @@ reachable once it has an agent and an account, a messenger, or is open to your n
 | Setting | Default | Meaning |
 |---|---|---|
 | `model.default` |  | Used by agents without a model of their own. Written as provider/model. |
-| `model.fallbacks` | empty | Tried in this order when the default model fails. Empty means that the agent never switches models. |
+| `model.fallbacks` |  | Tried in this order when a model does not answer. Without a list, your other accounts take over. An empty list means that no other model ever answers. |
 | `auxiliary.model` |  | Writes titles, summaries and reviews. Without one, the model of the agent does it. |
 | `providers.<id>.name` |  | The name you see in lists. |
 | `providers.<id>.base_url` |  | Where the server is, starting with https://. |
@@ -73,8 +73,8 @@ reachable once it has an agent and an account, a messenger, or is open to your n
 | `providers.<id>.region` |  | The AWS region, for Amazon Bedrock. |
 | `providers.<id>.enabled` |  | On unless you turn it off, which keeps the settings and the key. |
 | `agent.default` | `default` | Id of the agent that answers where no other one is chosen. |
-| `agent.max_turns` | `60` | After this many calls the agent stops and says how far it got. 1 to 500. |
-| `agent.unattended_max_turns` | `30` | The same limit for routines and for helpers of an agent. 1 to 500. |
+| `agent.max_turns` | `120` | After this many calls the agent stops and says how far it got. It stops earlier when it only repeats itself. 1 to 500. |
+| `agent.unattended_max_turns` | `120` | The same limit for routines and for helpers of an agent. 1 to 500. |
 | `approvals.mode` | `manual` | manual asks you. smart lets a model allow what is harmless and asks you about the rest. off asks only before money is spent and about tools whose rule is ask. One of `manual`, `smart`, `off`. |
 | `approvals.timeout` | `300` | When nobody answers for this many seconds, it counts as a no. 10 to 86400. |
 | `approvals.tools.<name>` |  | By name of a tool or toolset, or by a pattern such as mcp-*. allow lets it run without asking, ask always asks, deny never lets it run. One of `allow`, `ask`, `deny`. |

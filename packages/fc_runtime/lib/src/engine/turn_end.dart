@@ -6,6 +6,7 @@ import '../api/event.dart';
 import '../api/model_trouble.dart';
 import '../api/principal.dart';
 import '../api/prompt.dart';
+import '../api/stand_in.dart';
 import '../kernel/kernel.dart';
 import '../store/message_store.dart';
 import '../store/stored_replay.dart';
@@ -148,7 +149,12 @@ final class TurnEnd {
     final ownMedia =
         answer?.message.parts.whereType<MediaPart>().toList() ?? const [];
     final media = [...ownMedia, ...turn.deliverables];
-    final notes = turn.notesFor(answer?.model ?? turn.lastModel)?.toJson();
+    final model = answer?.model ?? turn.lastModel;
+    final standIn = isSilent ? null : turn.standInFor(model);
+    final shownWith = {
+      ...?turn.notesFor(model)?.toJson(),
+      StandIn.key: ?standIn?.toJson(),
+    };
     late final int replyId;
     _kernel.store.transaction(() {
       replyId =
@@ -168,17 +174,24 @@ final class TurnEnd {
               model: answer?.model,
               usage: answer?.usage,
               displayKind: isSilent ? DisplayKind.hidden : null,
-              displayData: notes ?? const {},
+              displayData: shownWith,
               turnId: turn.turnId,
             ),
           );
-      if (step.storedRowId != null && notes != null) {
-        _kernel.store.messages.addDisplayData(replyId, notes);
+      if (step.storedRowId != null && shownWith.isNotEmpty) {
+        _kernel.store.messages.addDisplayData(replyId, shownWith);
       }
       if (answer != null) turn.book(answer);
       _returnNotes();
       _settle(AdmissionOutcome.completed);
       if (!isSilent) _deliver(_isInterim ? '' : whole, media);
+      // Which model it was and why is nobody's business but the owner's.
+      if (standIn != null &&
+          standIn.isNews &&
+          turn.by.canApprove &&
+          turn.by.surface == Surface.directMessage) {
+        _deliver(standIn.describe(_kernel.say), const []);
+      }
     });
     turn.isOver = true;
     if (answer != null) turn.announceUsage(answer, isStored: true);
@@ -190,6 +203,7 @@ final class TurnEnd {
       replyMessageId: replyId,
       isSilent: isSilent,
       repeatsSegment: isRepeated,
+      standIn: standIn,
     );
     _finish();
   }

@@ -7,6 +7,7 @@ library;
 import 'dart:convert';
 
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
@@ -99,6 +100,45 @@ void main() {
         null,
         'Exit code 2',
       ]);
+    });
+
+    test('a line below the answer says that another model gave it', () async {
+      const other = ModelRef('other', 'big');
+      ScriptedReply byOther() => (request) async* {
+        yield LlmStarted(request.models.first);
+        yield LlmModelChanged(
+          from: request.models.first,
+          to: other,
+          error: const LlmException(LlmFailure.billing, 'Scripted'),
+        );
+        yield const TextDelta('Here I am.');
+        yield LlmCompleted(
+          message: LlmMessage.assistant('Here I am.'),
+          finish: LlmFinish.stop,
+          usage: const LlmUsage(input: 10, output: 5, calls: 1),
+          model: other,
+        );
+      };
+      lab.model
+        ..answers(byOther())
+        ..answers(byOther());
+      await client.ask(id, 'Are you there?');
+      await client.ask(id, 'Still?');
+      final told = [
+        for (final event in client.events)
+          if (event.type == 'message.complete') event.payload,
+      ];
+      final line = told.first.text('runtime_footer');
+      expect(line, startsWith('big answered, because fake-model did not.'));
+      expect(told.first['text'], 'Here I am.');
+      // Once is enough.
+      expect(told.last, isNot(contains('runtime_footer')));
+      final rows = [
+        for (final row in await messages())
+          if (row['content'] == 'Here I am.')
+            row.object('display_metadata')?['runtime_footer'],
+      ];
+      expect(rows, [line, null]);
     });
 
     test('a summary says that it is one', () async {

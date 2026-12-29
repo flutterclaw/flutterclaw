@@ -77,12 +77,7 @@ final class SessionMutations {
     );
 
     if (change is CompactSession) {
-      return _kernel.turns.compactNow(
-        session.id,
-        change,
-        by: by,
-        onCommit: save,
-      );
+      return _kernel.turns.compactNow(session.id, change, onCommit: save);
     }
     final events = <void Function()>[];
     final receipt = _store.transaction(() {

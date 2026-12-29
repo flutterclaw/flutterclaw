@@ -52,8 +52,7 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - **Starting other apps with data** (Android). An agent looks up what an app offers and starts it with an address, a text or
   other data. The card shows the app and everything it gets.
 - **Memory and skills** that can be read, changed and turned off one by one. Before a long chat is summarized, the agent keeps
-  what matters later. Skills from ClawHub and GitHub are checked before
-  they are installed. Deleted agents, skills and files stay in the trash for 30 days.
+  what matters later and shows what it kept. Skills from ClawHub and GitHub are checked before they are installed. Deleted agents, skills and files stay in the trash for 30 days.
 - **Chats you can work with.** Search in all of them, pin, archive, branch, edit and send again, take back a step, or correct an
   agent while it works.
 - **A question on the side.** `/btw` asks something while an agent works, without stopping it and without adding to the chat.
@@ -97,6 +96,9 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   have helpers of their own, can have a time limit, and go on later with what they know. Say "switch to" and the name of an agent
   and that one answers, in the app or in a messenger. An agent tells you what a chat has cost, looks into the chats of another
   agent when you allow it, and changes the voice of live calls.
+- **Agents that go on.** When a model does not answer, one of your other accounts takes over by itself, and the chat says which
+  one and why. An agent works for up to 120 steps, and stops earlier only when it gets nowhere.
+- **Any model by its name,** also one that its company does not list yet.
 - **An agent that introduces itself.** After the setup the agent has the first word: it says hello in its own character, tells
   you what it can do on your phone, and asks what to call you. It remembers what you tell it and becomes who you want it to
   be. With a Google Gemini account this can be a call. Further agents do the same if you did not describe them, and what you ask for
@@ -105,7 +107,8 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - **Backups,** encrypted with a password if they hold keys.
 - **The right model for the moment.** “Think harder” or “don’t think” in a message holds for that answer, a cheaper model answers
   on an almost empty battery while nobody waits in the app, and without internet a model of your own computer takes over. The answer says so.
-- **Accounts** for OpenRouter and ChatGPT by signing in with the browser, several keys per provider, and fallbacks.
+- **Accounts** for OpenRouter and ChatGPT by signing in with the browser, several keys per provider, and a list of the
+  models that take over, if you want to decide it.
 
 ### Changed
 

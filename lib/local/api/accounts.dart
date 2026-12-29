@@ -20,7 +20,11 @@ abstract interface class Accounts {
   /// them.
   Live<bool> get isInMainlandChina;
 
+  /// Makes [model] the default. Without [fallbacks], those stay as they are.
   Future<void> setDefault(ModelRef model, {List<ModelRef>? fallbacks});
+
+  /// Changes `DefaultModels.fallbacks`.
+  Future<void> setFallbacks(List<ModelRef>? fallbacks);
 
   /// The models of one account, best first. Asks the company with [refresh].
   Future<List<ModelInfo>> modelsOf(String providerId, {bool refresh = false});
@@ -83,12 +87,13 @@ abstract interface class Accounts {
 }
 
 final class DefaultModels {
-  const DefaultModels({this.model, this.fallbacks = const []});
+  const DefaultModels({this.model, this.fallbacks});
 
   final ModelRef? model;
 
-  /// Used in this order when [model] does not answer.
-  final List<ModelRef> fallbacks;
+  /// Used in this order when a model does not answer. Empty when none may take
+  /// over, and null while the user has not decided: then the other accounts do.
+  final List<ModelRef>? fallbacks;
 }
 
 sealed class AccountSignIn {

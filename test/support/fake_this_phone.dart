@@ -773,6 +773,15 @@ final class FakeAccounts implements Accounts {
   }
 
   @override
+  Future<void> setFallbacks(List<ModelRef>? fallbacks) async {
+    await _calls.check('fallbacks');
+    models.value = DefaultModels(
+      model: models.value.model,
+      fallbacks: fallbacks,
+    );
+  }
+
+  @override
   Future<List<ModelInfo>> modelsOf(
     String providerId, {
     bool refresh = false,

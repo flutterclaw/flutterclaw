@@ -17,6 +17,8 @@ final class EngineTimings {
     this.leaseRetry = const Duration(seconds: 2),
     this.summarySilence = const Duration(seconds: 120),
     this.summaryTotal = const Duration(minutes: 10),
+    this.memoryTotal = const Duration(seconds: 60),
+    this.memoryGrace = const Duration(seconds: 10),
     this.titleTotal = const Duration(seconds: 30),
     this.callSilence = const Duration(seconds: 45),
     this.callPatience = const Duration(minutes: 10),
@@ -31,6 +33,11 @@ final class EngineTimings {
   /// How long a summary may produce nothing, and how long it may take.
   final Duration summarySilence;
   final Duration summaryTotal;
+
+  /// How long the agent may think about what to remember before a summary, and
+  /// how much of that when the summary is there already.
+  final Duration memoryTotal;
+  final Duration memoryGrace;
   final Duration titleTotal;
 
   /// How long the model of a voice call may leave a question unanswered before
@@ -88,7 +95,6 @@ abstract interface class TurnHost implements PromptService {
   Future<MutationReceipt> compactNow(
     String sessionId,
     CompactSession change, {
-    required Principal by,
     void Function(MutationReceipt receipt)? onCommit,
   });
 

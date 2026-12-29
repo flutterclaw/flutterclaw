@@ -33,13 +33,13 @@ final class AgentProfile {
     this.description = '',
     this.isDefault = false,
     this.model,
-    this.fallbacks = const [],
+    this.fallbacks,
     this.effort,
     this.temperature,
     this.maxOutputTokens,
     this.approvalMode = ApprovalMode.manual,
     this.disabledToolsets = const {},
-    this.maxTurns = 60,
+    this.maxTurns = 120,
     this.isNew = false,
     this.revision = 1,
   });
@@ -62,9 +62,10 @@ final class AgentProfile {
   /// Null uses the default model of the runtime.
   final ModelRef? model;
 
-  /// Models to try when [model] fails, chosen by the user. Empty means that the
-  /// runtime never switches models, accounts or bills by itself.
-  final List<ModelRef> fallbacks;
+  /// Models to try when [model] fails, chosen by the user. Empty means that no
+  /// other model ever answers. Null while the user has not decided: then those
+  /// of the configuration apply, see `ModelService.standInsOf`.
+  final List<ModelRef>? fallbacks;
   final ReasoningEffort? effort;
 
   /// How varied the answers are, from 0 to 2. Null leaves it to the model.
@@ -105,7 +106,7 @@ final class AgentProfile {
     String? description,
     bool? isDefault,
     Object? model = _keep,
-    List<ModelRef>? fallbacks,
+    Object? fallbacks = _keep,
     Object? effort = _keep,
     Object? temperature = _keep,
     Object? maxOutputTokens = _keep,
@@ -124,7 +125,10 @@ final class AgentProfile {
     description: description ?? this.description,
     isDefault: isDefault ?? this.isDefault,
     model: identical(model, _keep) ? this.model : model as ModelRef?,
-    fallbacks: fallbacks ?? this.fallbacks,
+    fallbacks: identical(fallbacks, _keep)
+        ? this.fallbacks
+        // An empty list that is written here has no type of its own.
+        : (fallbacks as List<Object?>?)?.cast<ModelRef>(),
     effort: identical(effort, _keep) ? this.effort : effort as ReasoningEffort?,
     temperature: identical(temperature, _keep)
         ? this.temperature
@@ -138,6 +142,23 @@ final class AgentProfile {
     isNew: isNew,
     revision: revision ?? this.revision,
   );
+}
+
+/// Stands in `agent.json` for an empty list of [AgentProfile.fallbacks].
+///
+/// An empty list itself does not say that the user wants none: it was written
+/// for agents whose user had never thought about it.
+const String noFallbacks = 'never';
+
+/// [AgentProfile.fallbacks] as `agent.json` has them.
+List<ModelRef>? fallbacksInFile(Object? value) {
+  if (value == noFallbacks) return const [];
+  final models = [
+    if (value is List<Object?>)
+      for (final item in value)
+        if (item is String) ?ModelRef.tryParse(item),
+  ];
+  return models.isEmpty ? null : models;
 }
 
 /// A new agent as the user described it. One without a [description] and a [soul]

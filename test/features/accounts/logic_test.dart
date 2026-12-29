@@ -162,7 +162,7 @@ void main() {
       expect(models.withFallback(_gpt), same(models));
       expect(models.withFallback(_sonnet), same(models));
       expect(
-        models.withFallback(const ModelRef('a', 'b')).fallbacks.last,
+        models.withFallback(const ModelRef('a', 'b')).fallbacks!.last,
         const ModelRef('a', 'b'),
       );
     });

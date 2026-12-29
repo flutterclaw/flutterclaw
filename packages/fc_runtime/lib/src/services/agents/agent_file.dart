@@ -18,7 +18,7 @@ final class AgentFile {
     this.hue = 0,
     this.description = '',
     this.model,
-    this.fallbacks = const [],
+    this.fallbacks,
     this.effort,
     this.temperature,
     this.maxOutputTokens,
@@ -44,9 +44,7 @@ final class AgentFile {
     hue: (json.integer('hue') ?? 0).clamp(0, 9),
     description: json.str('description') ?? '',
     model: ModelRef.tryParse(json.str('model') ?? ''),
-    fallbacks: [
-      for (final text in json.strings('fallbacks')) ?ModelRef.tryParse(text),
-    ],
+    fallbacks: fallbacksInFile(json['fallbacks']),
     effort: ReasoningEffort.values.asNameMap()[json.str('effort')],
     temperature: json.number('temperature'),
     maxOutputTokens: json.integer('max_output_tokens'),
@@ -85,7 +83,9 @@ final class AgentFile {
   final int hue;
   final String description;
   final ModelRef? model;
-  final List<ModelRef> fallbacks;
+
+  /// Null while the user has not decided, and then not in the file.
+  final List<ModelRef>? fallbacks;
   final ReasoningEffort? effort;
   final double? temperature;
   final int? maxOutputTokens;
@@ -127,7 +127,11 @@ final class AgentFile {
       'hue': hue,
       'description': description,
       'model': model?.toString(),
-      'fallbacks': [for (final model in fallbacks) '$model'],
+      'fallbacks': switch (fallbacks) {
+        null => null,
+        [] => noFallbacks,
+        final models => [for (final model in models) '$model'],
+      },
       'effort': effort?.name,
       'temperature': temperature,
       'max_output_tokens': maxOutputTokens,

@@ -6,6 +6,6 @@ import '../../kernel/kernel.dart';
 /// agents.
 Set<ModelRef> chosenModels(Kernel kernel) => {
   ?kernel.models.defaultModel,
-  ...kernel.models.defaultFallbacks,
-  for (final agent in kernel.agents.all) ...[?agent.model, ...agent.fallbacks],
+  ...?kernel.models.defaultFallbacks,
+  for (final agent in kernel.agents.all) ...[?agent.model, ...?agent.fallbacks],
 };

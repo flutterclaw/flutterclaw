@@ -30,7 +30,8 @@ offers **Use a free model**. It allows fewer messages a day, and whoever runs it
 - Without internet, a model of [a computer of your own](#use-a-computer-of-your-own) takes over, if one is connected, can be
   reached and can use tools. Routines wait for the internet all the same, unless their agent uses such a model anyway.
 
-The answer names the model and the reason below its text.
+The answer names the model and the reason below its text. Neither happens where you chose that no other model may
+[ever answer](#when-a-model-does-not-answer).
 
 ## In mainland China
 
@@ -69,6 +70,10 @@ Some servers take tools only when they are started for it, for example vLLM with
 - **One chat**: tap **Model and thinking** where you type.
 - **Model for small tasks**: writes titles, summaries and reviews. Without one, the model of the agent does it. Set a
   cheap one under **Settings**, **Advanced** (`auxiliary.model`).
+
+A model that is not in the list, such as a new one, is used by its name: type it into the search of the list and tap
+**Use … with …**. In a chat it is `/model openai/some-model --exact`. The app then knows neither its price nor how much it can
+read, and assumes usual values, as with a server of your own.
 
 Your own words can change how long the agent thinks over one answer: “think harder” or “ultrathink” for more, “don’t think”
 for none, in all languages of the app. It counts when you write it in the app or in a messenger, not when others do. The
@@ -126,8 +131,12 @@ A live call costs more than writing, some cents for a minute in which both speak
 
 ## When a model does not answer
 
-Under **If it doesn’t answer**, tap **Add a fallback model**. Best take one from another company. The fallbacks
-are tried from top to bottom.
+Another one takes over by itself as soon as you have a second account: the model you last used with it, or the one
+that is recommended. Models that can do about the same come first, those on the phone or in your home network last. A line below
+the answer says once which model answered and why. The next message goes to the model you chose again.
+
+Under **If it doesn’t answer** you decide this yourself: choose the models and their order, or **Never**. In the settings of
+the model of an agent you decide it for that agent alone.
 
 The app tries a model up to three times after a passing error, then takes the next. Offline, it waits for the
 network: two minutes while you watch, ten in the background.

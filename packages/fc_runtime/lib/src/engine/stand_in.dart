@@ -20,6 +20,7 @@ Future<void>? chooseStandIn(Turn turn) {
   final usual = turn.models.firstOrNull;
   // A call has its own model.
   if (usual == null || turn.exchange != null) return null;
+  if (_decided(turn)?.isEmpty ?? false) return null;
   if (turn.kernel.host.status.isOnline) {
     _use(turn, _cheaper(turn, usual), StandInReason.battery);
     return null;
@@ -37,6 +38,10 @@ void _use(Turn turn, ModelRef? ref, StandInReason reason) {
     ..models.insert(0, ref)
     ..standIn = (model: ref, reason: reason);
 }
+
+/// What the user lets take over, null while they have not decided.
+List<ModelRef>? _decided(Turn turn) =>
+    turn.agent.fallbacks ?? turn.kernel.models.defaultFallbacks;
 
 /// A model on a server of the user's own that answers now. One that the user
 /// has chosen somewhere comes first.
@@ -92,10 +97,13 @@ ModelRef? _cheaper(Turn turn, ModelRef usual) {
     for (final view in kernel.models.providers)
       if (view.isConfigured && view.problem == null) view.id,
   };
-  final chosen = {...turn.models, ...chosenModels(kernel)};
+  // Without the accounts that would only take over by themselves: to spare the
+  // battery is no reason to show a conversation to another company.
+  final own = [usual, ...?_decided(turn)];
   final candidates = {
-    ...chosen,
-    for (final provider in {for (final ref in turn.models) ref.provider})
+    ...own,
+    ...chosenModels(kernel),
+    for (final provider in {for (final ref in own) ref.provider})
       for (final name in recommendedModels[provider] ?? const <String>[])
         if (!status.isInMainlandChina ||
             !isModelNotOfferedInChina(name) ||

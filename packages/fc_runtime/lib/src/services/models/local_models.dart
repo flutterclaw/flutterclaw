@@ -16,6 +16,7 @@ import 'credential_vault.dart';
 import 'offering.dart';
 import 'provider_auth.dart';
 import 'provider_settings.dart';
+import 'stand_ins.dart';
 
 final Logger _log = Logger('fc.models');
 
@@ -40,6 +41,8 @@ final class LocalModels
   /// Unlike those of a company, their models change whenever the user installs
   /// one.
   final Set<String> _asked = {};
+
+  late final StandIns _standIns = StandIns(_kernel, _settings, _offering);
 
   /// Providers that are being disconnected right now.
   final Set<String> _leaving = {};
@@ -153,10 +156,14 @@ final class LocalModels
       ModelRef.tryParse(_kernel.setting('model.default', ''));
 
   @override
-  List<ModelRef> get defaultFallbacks => [
-    for (final item in _kernel.setting('model.fallbacks', const <Object?>[]))
-      if (item is String) ?ModelRef.tryParse(item),
-  ];
+  List<ModelRef>? get defaultFallbacks =>
+      switch (_kernel.config.value('model.fallbacks')) {
+        final List<Object?> chosen => [
+          for (final item in chosen)
+            if (item is String) ?ModelRef.tryParse(item),
+        ],
+        _ => null,
+      };
 
   @override
   Future<void> setDefault(ModelRef model, {List<ModelRef>? fallbacks}) async {
@@ -167,10 +174,22 @@ final class LocalModels
       'model': {
         'default': '$model',
         if (fallbacks != null)
-          'fallbacks': [
-            for (final fallback in fallbacks.toSet())
-              if (fallback != model) '$fallback',
-          ],
+          'fallbacks': [for (final fallback in fallbacks.toSet()) '$fallback'],
+      },
+    });
+    _changed();
+  }
+
+  @override
+  Future<void> setFallbacks(List<ModelRef>? fallbacks) async {
+    for (final ref in fallbacks ?? const <ModelRef>[]) {
+      _requireAdded(ref.provider);
+    }
+    await _kernel.config.patch({
+      'model': {
+        'fallbacks': fallbacks == null
+            ? null
+            : [for (final fallback in fallbacks.toSet()) '$fallback'],
       },
     });
     _changed();
@@ -178,6 +197,21 @@ final class LocalModels
 
   @override
   ModelRef? modelOf(AgentProfile agent) => agent.model ?? defaultModel;
+
+  @override
+  List<ModelRef> standInsOf(
+    AgentProfile agent,
+    ModelRef model, {
+    int tokens = 0,
+  }) {
+    final chosen = agent.fallbacks ?? defaultFallbacks;
+    if (chosen != null && chosen.isEmpty) return const [];
+    final others = {...?chosen}..remove(model);
+    // The only model of a list can have become the one that is used.
+    return others.isEmpty
+        ? _standIns.of(model, tokens: tokens)
+        : others.toList();
+  }
 
   @override
   ModelInfo info(ModelRef ref) {
@@ -442,15 +476,20 @@ final class LocalModels
     }
     _kernel.llm.resetHealth(providerId);
 
-    final fallbacks = defaultFallbacks
-        .where((ref) => ref.provider != providerId)
-        .toList();
+    final before = defaultFallbacks;
+    final fallbacks = [
+      for (final ref in before ?? const <ModelRef>[])
+        if (ref.provider != providerId) ref,
+    ];
     final wasDefault = defaultModel?.provider == providerId;
     await _kernel.config.patch({
       'model': {
         if (wasDefault) 'default': null,
-        if (fallbacks.length != defaultFallbacks.length)
-          'fallbacks': [for (final ref in fallbacks) '$ref'],
+        // A list that nothing is left of was no wish to have none.
+        if (before != null && fallbacks.length != before.length)
+          'fallbacks': fallbacks.isEmpty
+              ? null
+              : [for (final ref in fallbacks) '$ref'],
       },
     });
     if (wasDefault) {

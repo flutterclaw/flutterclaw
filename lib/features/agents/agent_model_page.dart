@@ -9,6 +9,7 @@ import 'package:flutter/widgets.dart';
 import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/parts/model_sheet.dart';
+import '../../app/parts/stand_ins.dart';
 import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
@@ -49,7 +50,7 @@ class _ModelView extends ConsumerStatefulWidget {
 
 class _ModelViewState extends ConsumerState<_ModelView> with Acting {
   static const double _fewestSteps = 10;
-  static const double _mostSteps = 200;
+  static const double _mostSteps = 300;
 
   /// While the slider moves.
   double? _steps;
@@ -83,7 +84,7 @@ class _ModelViewState extends ConsumerState<_ModelView> with Acting {
             model: model,
             // Another model may not know how to think that hard.
             effort: efforts.contains(agent.effort) ? agent.effort : null,
-            fallbacks: [...agent.fallbacks]..remove(model),
+            fallbacks: fallbacksWithout(agent.fallbacks, model),
           );
         });
       },
@@ -106,16 +107,25 @@ class _ModelViewState extends ConsumerState<_ModelView> with Acting {
         _change(
           'fallbacks',
           (agent) => agent.copyWith(
-            fallbacks: [...agent.fallbacks.where((m) => m != model), model],
+            fallbacks: [
+              for (final other in agent.fallbacks ?? const <ModelRef>[])
+                if (other != model) other,
+              model,
+            ],
           ),
         );
       },
     ),
   );
 
+  /// Null for what applies to all agents, empty for nobody.
+  void _decide(List<ModelRef>? fallbacks) => unawaited(
+    _change('fallbacks', (agent) => agent.copyWith(fallbacks: fallbacks)),
+  );
+
   void _moveFallback(ModelRef model, int by) => unawaited(
     _change('fallbacks', (agent) {
-      final all = [...agent.fallbacks];
+      final all = [...?agent.fallbacks];
       final from = all.indexOf(model);
       if (from < 0) return agent;
       all
@@ -126,15 +136,14 @@ class _ModelViewState extends ConsumerState<_ModelView> with Acting {
   );
 
   Future<void> _removeFallback(ModelRef model) async {
-    final index = _profile.fallbacks.indexOf(model);
+    final index = _profile.fallbacks?.indexOf(model) ?? 0;
     final last = lastingContext(context);
     final OwnAgent(:home, :profile) = widget.own;
     final words = context.words;
     final isDone = await _change(
       'fallbacks',
-      (agent) => agent.copyWith(
-        fallbacks: [...agent.fallbacks.where((other) => other != model)],
-      ),
+      (agent) =>
+          agent.copyWith(fallbacks: fallbacksWithout(agent.fallbacks, model)),
     );
     if (!isDone || !mounted) return;
     showFcNotice(
@@ -145,7 +154,7 @@ class _ModelViewState extends ConsumerState<_ModelView> with Acting {
       onAction: () => attempt(
         last,
         () => home.change(profile.id, (agent) {
-          final all = [...agent.fallbacks];
+          final all = [...?agent.fallbacks];
           if (all.contains(model)) return agent;
           return agent.copyWith(
             fallbacks: all..insert(math.min(index, all.length), model),
@@ -187,6 +196,13 @@ class _ModelViewState extends ConsumerState<_ModelView> with Acting {
       final wanted? => nearestEffort(wanted, efforts),
       null => null,
     };
+    final fallbacks = _profile.fallbacks ?? const <ModelRef>[];
+    final forAll = ref
+        .watch(thisPhoneProvider)
+        .accounts
+        .models
+        .watch(context)
+        .fallbacks;
     final steps = _steps ?? _profile.maxTurns.toDouble();
     return FcPage(
       title: words.agentsModel,
@@ -214,29 +230,35 @@ class _ModelViewState extends ConsumerState<_ModelView> with Acting {
                 ),
               ],
             ),
-            FcSection(
+            StandInSection(
               header: words.agentsFallbacks,
-              footer: _profile.fallbacks.isEmpty
-                  ? words.agentsFallbacksNone(_profile.name)
-                  : words.agentsFallbacksMore,
-              children: [
-                for (final (index, model) in _profile.fallbacks.indexed)
+              models: _profile.fallbacks,
+              autoLabel: forAll == null ? null : words.agentsFallbacksShared,
+              autoText: switch (forAll) {
+                null => null,
+                [] => words.agentsFallbacksSharedNever,
+                final models => words.list([
+                  for (final model in models)
+                    modelName(context, _machine, '$model')!,
+                ]),
+              },
+              addLabel: words.agentsFallbackAdd,
+              busy: isBusy('fallbacks'),
+              onAuto: () => _decide(null),
+              onNever: () => _decide(const []),
+              onAdd: _addFallback,
+              rows: [
+                for (final (index, model) in fallbacks.indexed)
                   _Fallback(
                     key: ValueKey(model),
                     position: index + 1,
                     name: modelName(context, _machine, '$model')!,
                     onUp: index == 0 ? null : () => _moveFallback(model, -1),
-                    onDown: index == _profile.fallbacks.length - 1
+                    onDown: index == fallbacks.length - 1
                         ? null
                         : () => _moveFallback(model, 1),
                     onRemove: () => _removeFallback(model),
                   ),
-                FcButtonRow(
-                  label: words.agentsFallbackAdd,
-                  icon: FcIcon.add,
-                  busy: isBusy('fallbacks'),
-                  onPressed: _addFallback,
-                ),
               ],
             ),
             if (efforts.isNotEmpty)

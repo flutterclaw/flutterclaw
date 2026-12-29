@@ -272,10 +272,7 @@ AgentProfile _withSettings(AgentProfile agent, JsonMap settings) {
     hue: settings.integer('hue')?.clamp(0, 9),
     description: settings.str('description'),
     model: ModelRef.tryParse(settings.str('model') ?? ''),
-    fallbacks: [
-      for (final text in settings.strings('fallbacks'))
-        ?ModelRef.tryParse(text),
-    ],
+    fallbacks: fallbacksInFile(settings['fallbacks']),
     effort: ReasoningEffort.values.asNameMap()[settings.str('effort')],
     temperature: settings.number('temperature')?.clamp(0, 2),
     maxOutputTokens: settings.integer('max_output_tokens')?.clamp(256, 1000000),

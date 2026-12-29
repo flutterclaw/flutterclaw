@@ -201,11 +201,7 @@ class WordsEs extends Words {
   String get accountsFallbacks => 'Si no responde';
 
   @override
-  String get accountsFallbacksNone =>
-      'Agrega un segundo modelo, mejor si es de otro proveedor de IA. Responde cuando el primero no puede.';
-
-  @override
-  String get accountsFallbacksText => 'Se prueban de arriba abajo.';
+  String get accountsFallbacksSaved => 'Saved for all agents';
 
   @override
   String get accountsFallbackAdd => 'Agregar modelo alternativo';
@@ -1536,13 +1532,10 @@ class WordsEs extends Words {
   String get agentsFallbacks => 'Si no responde';
 
   @override
-  String agentsFallbacksNone(String name) {
-    return 'Sin otro modelo, $name se detiene y te avisa.';
-  }
+  String get agentsFallbacksShared => 'As for all agents';
 
   @override
-  String get agentsFallbacksMore =>
-      'Se prueban en este orden. Pueden costar más o menos que el primero.';
+  String get agentsFallbacksSharedNever => 'No other model takes over';
 
   @override
   String get agentsFallbackAdd => 'Agregar modelo';
@@ -8888,6 +8881,16 @@ class WordsEs extends Words {
   }
 
   @override
+  String pickModelTyped(String model, String company) {
+    return 'Use $model with $company';
+  }
+
+  @override
+  String pickModelTypedMore(String company) {
+    return '$company does not list it. With a mistake in the name, it can’t answer.';
+  }
+
+  @override
   String get pickModelEmpty => 'Aún no hay ningún modelo.';
 
   @override
@@ -8903,6 +8906,29 @@ class WordsEs extends Words {
 
   @override
   String get pickModelNoImages => 'No puede ver imágenes';
+
+  @override
+  String get pickStandInAuto => 'Automatic';
+
+  @override
+  String get pickStandInAutoMore =>
+      'Your other accounts take over, the most similar model first';
+
+  @override
+  String get pickStandInNever => 'Never';
+
+  @override
+  String get pickStandInNeverMore => 'The agent stops and tells you';
+
+  @override
+  String get pickStandInList => 'Models you choose';
+
+  @override
+  String get pickStandInListHint => 'Tap to add the first one';
+
+  @override
+  String get pickStandInListMore =>
+      'They are tried in this order. They may cost more or less than the first one.';
 
   @override
   String get pickEffort => 'Razonamiento';

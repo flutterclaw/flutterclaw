@@ -1,121 +1,119 @@
 import 'support/engine.dart';
 
-const _friend = Principal(id: 'telegram:7', surface: Surface.directMessage);
-const _cheap = ModelRef('fake', 'cheap');
-const _blind = ModelRef('fake', 'blind');
-const _home = ModelRef('home', 'llama');
+const ModelRef _other = ModelRef('other', 'big');
+const ModelRef _third = ModelRef('third', 'small');
 
-/// Known prices, and one model that sees nothing.
-final class _Prices implements ModelCatalog {
-  const _Prices();
-
-  @override
-  List<ModelInfo> modelsOf(String provider) => const [];
-
-  @override
-  ModelInfo info(ModelRef ref) => ModelInfo(
-    ref: ref,
-    name: ref.model,
-    contextWindow: 128000,
-    inputs: ref == _blind ? const {'text'} : const {'text', 'image'},
-    price: switch (ref) {
-      _blind => const ModelPrice(input: 0.01, output: 0.01),
-      _cheap => const ModelPrice(input: 0.1, output: 0.2),
-      _home => null,
-      _ => const ModelPrice(input: 1, output: 2),
-    },
+/// The first [failing] models of the request do not answer, and the next one
+/// says [text] or calls [tool].
+ScriptedReply _handedOver(
+  String text, {
+  int failing = 1,
+  LlmFailure failure = LlmFailure.overloaded,
+  String? tool,
+}) => (request) async* {
+  final models = request.models;
+  yield LlmStarted(models.first);
+  for (var i = 0; i < failing; i++) {
+    final error = LlmException(failure, 'Scripted');
+    if (i + 1 >= models.length) throw error;
+    yield LlmModelChanged(from: models[i], to: models[i + 1], error: error);
+  }
+  if (text.isNotEmpty) yield TextDelta(text);
+  yield LlmCompleted(
+    message: LlmMessage(LlmRole.assistant, [
+      if (text.isNotEmpty) TextPart(text),
+      if (tool != null) ToolCallPart(id: 'c1', name: tool, argumentsJson: '{}'),
+    ]),
+    finish: tool == null ? LlmFinish.stop : LlmFinish.toolCalls,
+    usage: const LlmUsage(input: 10, output: 5, calls: 1),
+    model: models[failing],
   );
-}
-
-ProviderView _provider(String id, {bool isLocal = false}) => ProviderView(
-  id: id,
-  name: id,
-  baseUrl: Uri.parse('https://$id.example'),
-  auth: const {ProviderAuth.apiKey},
-  isConfigured: true,
-  isLocal: isLocal,
-);
+};
 
 void main() {
-  late TestEngine engine;
-  late String sessionId;
+  StandIn? told(TestEngine engine, String sessionId, TurnCompleted end) =>
+      StandIn.of(engine.sessions.message(sessionId, end.replyMessageId!)!);
 
-  setUp(() async {
-    engine = TestEngine();
-    engine.models
-      ..catalog = const _Prices()
-      ..providers = [_provider('fake'), _provider('home', isLocal: true)]
-      ..defaultFallbacks = [_blind, _cheap];
-    sessionId = (await engine.newSession()).id;
+  test('the rest of the turn stays with the model that answers', () async {
+    final engine = TestEngine(
+      tools: [FakeTool('look')],
+      llm: FakeLlm(replies: [_handedOver('', tool: 'look')]),
+    );
+    engine.models.defaultFallbacks = const [_other];
+    final session = await engine.newSession();
+    final end = await engine.ask(session.id, 'Look');
+    expect(engine.llm.requests.last.models, const [_other, fakeModel]);
+    expect(end.model, _other);
+    final standIn = told(engine, session.id, end)!;
+    expect(end.standIn!.toJson(), standIn.toJson());
+    expect(
+      standIn.describe(const Phrases()),
+      'big answered, because fake-model did not. The AI provider is '
+      'overloaded. This usually passes within a minute.',
+    );
+
+    await engine.ask(session.id, 'And now?');
+    expect(engine.llm.requests.last.models, const [fakeModel, _other]);
   });
 
-  Future<TurnCompleted> ask({Principal by = _friend}) =>
-      engine.ask(sessionId, 'Hello', by: by);
-
-  List<ModelRef> sent() => engine.llm.requests.last.models;
-
-  group('with an almost empty battery', () {
-    setUp(() => engine.host.update(batteryPercent: 10));
-
-    test('a cheaper model that can do the same answers, and says so', () async {
-      final end = await ask();
-      expect(sent(), [_cheap, fakeModel, _blind]);
-      expect(end.notes?.toJson(), {
-        'model': 'cheap',
-        'stands_in_for': 'battery',
-      });
-    });
-
-    test('not for somebody who waits in the app', () async {
-      final end = await ask(by: Principal.owner);
-      expect(sent().first, fakeModel);
-      expect(end.notes, isNull);
-    });
-
-    test('not when the user turned it off', () async {
-      engine.config.values['energy.cheaper_model'] = false;
-      await ask();
-      expect(sent().first, fakeModel);
-    });
-
-    test('not from an account that is not connected', () async {
-      engine.models.providers = const [];
-      await ask();
-      expect(sent().first, fakeModel);
-    });
+  test('is told once, until something else happens', () async {
+    final engine = TestEngine(
+      llm: FakeLlm(
+        replies: [
+          _handedOver('One.'),
+          _handedOver('Two.'),
+          _handedOver('Three.', failure: LlmFailure.billing),
+          _handedOver('Four.', failure: LlmFailure.billing),
+          FakeLlm.say('Five.'),
+          _handedOver('Six.', failure: LlmFailure.billing),
+          _handedOver('Seven.', failing: 2, failure: LlmFailure.billing),
+        ],
+      ),
+    );
+    engine.models.defaultFallbacks = const [_other, _third];
+    final session = await engine.newSession();
+    final news = [
+      for (var i = 0; i < 7; i++)
+        told(engine, session.id, await engine.ask(session.id, 'Go'))?.isNews,
+    ];
+    expect(news, [true, false, true, false, null, true, true]);
   });
 
-  test('the usual model answers above that', () async {
-    engine.host.update(batteryPercent: 11);
-    await ask();
-    expect(sent().first, fakeModel);
+  test('when all of them fail, the first reason is told', () async {
+    final engine = TestEngine(
+      llm: FakeLlm(replies: [_handedOver('', failing: 3)]),
+    );
+    engine.models.defaultFallbacks = const [_other, _third];
+    final session = await engine.newSession();
+    final end = await engine.ask(session.id, 'Go');
+    expect(end.status, TurnStatus.error);
+    expect(end.failure!.failure, LlmFailure.overloaded);
+    expect(end.standIn, isNull);
   });
 
-  group('without a network', () {
-    setUp(() => engine.host.update(isOnline: false));
-
-    test('a server of the user’s own takes over', () async {
-      engine.models.reachable['home'] = [const _Prices().info(_home)];
-      final end = await ask(by: Principal.owner);
-      expect(sent(), [_home, fakeModel, _blind, _cheap]);
-      expect(end.notes?.toJson(), {
-        'model': 'llama',
-        'stands_in_for': 'offline',
-      });
-    });
-
-    test('one that is out of reach does not', () async {
-      final end = await ask(by: Principal.owner);
-      expect(sent().first, fakeModel);
-      expect(end.notes, isNull);
-    });
-
-    test('a model without tools does not', () async {
-      engine.models.reachable['home'] = const [
-        ModelInfo(ref: _home, contextWindow: 8000, supportsTools: false),
+  test('a messenger tells the owner, and nobody else', () async {
+    for (final canApprove in [true, false]) {
+      final engine = TestEngine(llm: FakeLlm(replies: [_handedOver('Hi.')]));
+      engine.models.defaultFallbacks = const [_other];
+      final by = Principal(
+        id: 'chat',
+        surface: Surface.directMessage,
+        canApprove: canApprove,
+      );
+      final session = await engine.newSession(by: by);
+      await engine.ask(
+        session.id,
+        'Hello',
+        by: by,
+        deliver: const DeliveryTarget(channel: 'telegram', chatId: '7'),
+      );
+      final sent = [
+        for (final delivery in engine.store.deliveries.open)
+          delivery.message.text,
       ];
-      await ask();
-      expect(sent().first, fakeModel);
-    });
+      expect(sent.first, 'Hi.');
+      expect(sent, hasLength(canApprove ? 2 : 1));
+      if (canApprove) expect(sent.last, startsWith('big answered'));
+    }
   });
 }

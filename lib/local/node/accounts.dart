@@ -60,7 +60,10 @@ final class NodeAccounts implements Accounts {
   static Stream<DefaultModels> _defaultsOf(LocalNode node) => mirrored(
     () => DefaultModels(
       model: node.runtime.models.defaultModel,
-      fallbacks: List.unmodifiable(node.runtime.models.defaultFallbacks),
+      fallbacks: switch (node.runtime.models.defaultFallbacks) {
+        final chosen? => List.unmodifiable(chosen),
+        null => null,
+      },
     ),
     [
       catalogChanges(node, const {Catalog.models, Catalog.config}),
@@ -105,6 +108,10 @@ final class NodeAccounts implements Accounts {
       _link.change(
         (node) => node.runtime.models.setDefault(model, fallbacks: fallbacks),
       );
+
+  @override
+  Future<void> setFallbacks(List<ModelRef>? fallbacks) =>
+      _link.change((node) => node.runtime.models.setFallbacks(fallbacks));
 
   @override
   Future<List<ModelInfo>> modelsOf(String providerId, {bool refresh = false}) =>

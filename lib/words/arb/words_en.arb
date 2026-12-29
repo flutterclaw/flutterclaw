@@ -145,8 +145,10 @@
   "@accountsFallbacks": {
     "description": "Header above the models that are tried when the default model does not answer"
   },
-  "accountsFallbacksNone": "Add a second model, best from another AI provider. It answers when the first one can’t.",
-  "accountsFallbacksText": "Tried from top to bottom.",
+  "accountsFallbacksSaved": "Saved for all agents",
+  "@accountsFallbacksSaved": {
+    "description": "Message after the user chose who answers when a model does not"
+  },
   "accountsFallbackAdd": "Add a fallback model",
   "accountsFallbackThere": "That model is already in use here.",
   "accountsFallbackRemoved": "Fallback removed",
@@ -1551,16 +1553,11 @@
   "@agentsFallbacks": {
     "description": "Header above models that are used when the first one does not answer"
   },
-  "agentsFallbacksNone": "Without another model, {name} stops and tells you.",
-  "@agentsFallbacksNone": {
-    "description": "name is an agent.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
+  "agentsFallbacksShared": "As for all agents",
+  "@agentsFallbacksShared": {
+    "description": "Choice for one agent: it does what is set for all agents"
   },
-  "agentsFallbacksMore": "They are tried in this order. They may cost more or less than the first one.",
+  "agentsFallbacksSharedNever": "No other model takes over",
   "agentsFallbackAdd": "Add a model",
   "agentsFallbackSame": "It already uses this model.",
   "@agentsFallbackSame": {
@@ -9147,6 +9144,27 @@
       }
     }
   },
+  "pickModelTyped": "Use {model} with {company}",
+  "@pickModelTyped": {
+    "description": "Choice when no list has the model that was typed. company is an AI provider, such as “OpenAI”, or a server the user named",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      },
+      "company": {
+        "type": "String"
+      }
+    }
+  },
+  "pickModelTypedMore": "{company} does not list it. With a mistake in the name, it can’t answer.",
+  "@pickModelTypedMore": {
+    "description": "Below “Use some-model with OpenAI”",
+    "placeholders": {
+      "company": {
+        "type": "String"
+      }
+    }
+  },
   "pickModelEmpty": "There is no model yet.",
   "pickModelAccounts": "Connect an account",
   "@pickModelAccounts": {
@@ -9166,6 +9184,22 @@
     }
   },
   "pickModelNoImages": "Can’t see pictures",
+  "pickStandInAuto": "Automatic",
+  "@pickStandInAuto": {
+    "description": "Who answers when a model does not: a model of another account, without the user having to choose it"
+  },
+  "pickStandInAutoMore": "Your other accounts take over, the most similar model first",
+  "pickStandInNever": "Never",
+  "@pickStandInNever": {
+    "description": "Who answers when a model does not: nobody, no other model ever takes over"
+  },
+  "pickStandInNeverMore": "The agent stops and tells you",
+  "pickStandInList": "Models you choose",
+  "@pickStandInList": {
+    "description": "Who answers when a model does not: the models of a list that the user makes"
+  },
+  "pickStandInListHint": "Tap to add the first one",
+  "pickStandInListMore": "They are tried in this order. They may cost more or less than the first one.",
   "pickEffort": "Thinking",
   "@pickEffort": {
     "description": "How long a model thinks before it answers"

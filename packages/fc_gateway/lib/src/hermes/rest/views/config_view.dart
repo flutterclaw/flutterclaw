@@ -36,10 +36,14 @@ Object? settingValue(ClawRuntime runtime, AgentProfile agent, String key) {
     case 'model_context_length':
       return 0;
     case 'fallback_providers':
-      final fallbacks = agent.model == null && agent.fallbacks.isEmpty
-          ? runtime.models.defaultFallbacks
-          : agent.fallbacks;
-      return [for (final ref in fallbacks) _fallback(ref)];
+      // Also those that take over while the user has chosen none, so that a
+      // client which clears the list says something.
+      final model = runtime.models.modelOf(agent);
+      return [
+        if (model != null)
+          for (final ref in runtime.models.standInsOf(agent, model))
+            _fallback(ref),
+      ];
     case 'agent.max_turns':
       return agent.maxTurns;
     case 'approvals.mode':

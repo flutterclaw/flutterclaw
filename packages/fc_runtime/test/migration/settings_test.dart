@@ -170,7 +170,58 @@ void main() {
       ],
     });
     final runtime = await phone.update();
-    expect(runtime.agents.all.map((agent) => agent.maxTurns), [60, 60, 7]);
+    expect(runtime.agents.all.map((agent) => agent.maxTurns), [120, 120, 21]);
+  });
+
+  group('the other models take over as before', () {
+    JsonMap model(String name, {String? company, String key = ''}) => {
+      'model_name': name,
+      'model': name,
+      'provider': company ?? 'openai',
+      if (key.isNotEmpty) 'api_key': key,
+    };
+
+    test('in their order, for each agent without its own', () async {
+      final phone = UpdatedPhone();
+      phone.legacy.config({
+        'agents': {
+          'defaults': {'model_name': 'first'},
+        },
+        'model_list': [
+          model('second', key: 'k1'),
+          model('first', key: 'k1'),
+          model('third', company: 'deepseek', key: 'k2'),
+          model('keyless', company: 'groq'),
+        ],
+        'agent_profiles': [
+          {'id': 'a', 'name': 'A', 'model_name': 'first'},
+          {'id': 'b', 'name': 'B', 'model_name': 'third'},
+        ],
+      });
+      final runtime = await phone.update();
+      expect(runtime.config.value('model.fallbacks'), [
+        'openai/second',
+        'deepseek/third',
+      ]);
+      final [a, b] = runtime.agents.all;
+      expect(a.fallbacks, isNull);
+      expect(b.fallbacks!.map((ref) => '$ref'), [
+        'openai/second',
+        'openai/first',
+      ]);
+    });
+
+    test('of a single one, nobody decided anything', () async {
+      final phone = UpdatedPhone();
+      phone.legacy.config({
+        'agents': {
+          'defaults': {'model_name': 'first'},
+        },
+        'model_list': [model('first', key: 'k1')],
+      });
+      final runtime = await phone.update();
+      expect(runtime.models.defaultFallbacks, isNull);
+    });
   });
 
   for (final (old, voice) in [

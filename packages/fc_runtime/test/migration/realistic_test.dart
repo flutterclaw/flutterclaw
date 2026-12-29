@@ -34,7 +34,7 @@ void main() {
       'Chef Ñoño',
     ]);
     expect(agents.first.emoji, '🌙');
-    expect(agents[1].maxTurns, 8);
+    expect(agents[1].maxTurns, 24);
     expect(agents.map((agent) => agent.model), [
       const ModelRef('openrouter', 'z-ai/glm-5.3'),
       const ModelRef('gemini', 'gemini-3.8-flash'),

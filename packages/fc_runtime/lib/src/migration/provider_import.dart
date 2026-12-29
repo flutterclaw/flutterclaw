@@ -51,13 +51,8 @@ final class ProviderImport {
   };
 
   /// Those that can be used as they are.
-  int get count => _providers.values
-      .where(
-        (provider) =>
-            !provider.isOff &&
-            (provider.credentials.isNotEmpty || provider.isAtHome),
-      )
-      .length;
+  int get count =>
+      _providers.values.where((provider) => provider.isUsable).length;
 
   /// The section `providers` of the new settings.
   JsonMap get settings => {
@@ -169,6 +164,19 @@ final class ProviderImport {
           ? model.model.substring(prefix.length)
           : model.model,
     );
+  }
+
+  /// What answers when [model] does not: every other model, in the order of the
+  /// list, as in version 1. Null when there is none, and then accounts that are
+  /// connected later take over by themselves.
+  List<ModelRef>? othersThan(ModelRef model) {
+    final others = {
+      for (final entry in _config.models)
+        if (!entry.isLive)
+          if (refOf(entry.name) case final ref?)
+            if (_providers[ref.provider]?.isUsable ?? false) ref,
+    }..remove(model);
+    return others.isEmpty ? null : others.toList();
   }
 
   _Provider _place(String base, String? address, {String? name}) {
@@ -319,9 +327,12 @@ final class _Provider {
   bool isUnknown = false;
   final List<Credential> credentials = [];
 
+  bool get isUsable => !isOff && (credentials.isNotEmpty || isAtHome);
+
   bool get isAtHome => switch (Uri.tryParse(baseUrl ?? '')) {
-    final url? => ProviderSettings.isHomeAddress(url),
-    null => false,
+    // A company at its usual address has none here.
+    final url? when url.host.isNotEmpty => ProviderSettings.isHomeAddress(url),
+    _ => false,
   };
 
   void addKey(String key, {required String? label, bool isPair = false}) {

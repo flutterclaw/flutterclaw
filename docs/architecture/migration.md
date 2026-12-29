@@ -102,7 +102,7 @@ copied. No more than one line of a transcript is in memory at a time.
 | Version 1 | Version 2 |
 |---|---|
 | `config.json`: `agent_profiles` | `agents/<id>/agent.json`. The agent that was active becomes `default`, because it answered in the channels. The others get an id made from their name. Temperature and longest answer come with them when they are not the 0.7 and 8192 that version 1 set by itself |
-| `config.json`: `model_list`, `provider_credentials` | `providers.<id>` and the keychain. Keys found in plain text move to the keychain. Models of Zhipu, Volcengine and Qwen, which could only be written into the file by hand, become servers of one's own at the address version 1 used |
+| `config.json`: `model_list`, `provider_credentials` | `providers.<id>` and the keychain. Keys found in plain text move to the keychain. Models of Zhipu, Volcengine and Qwen, which could only be written into the file by hand, become servers of one's own at the address version 1 used. The other models of the list become `model.fallbacks`, in their order, because version 1 tried them by itself; with only one model the setting stays unwritten |
 | `config.json`: `channels` | `channels.<id>`, with the people who were let in and their names. `dm_policy: open` stays, with few tools for people who are not on the list. An empty list of people, which let everybody in, becomes "ask me", and with the user's own WhatsApp number nobody is asked. A group with a conversation goes on: when the bot is mentioned on Telegram, for every message on Slack, there only for the people of the list if it had some. The user is told |
 | `config.json`: `tools.disabled` | `approvals.tools` with `deny`. When several old tools are one now, turning off any of them turns off the new one |
 | `config.json`: `live_voice_name`, `live_voice_model_id` | `voice_call.voice`, when another voice than the usual one was chosen for calls, and `voice_call.model`, when one was chosen |
@@ -161,7 +161,8 @@ settings must not change, because Android keeps the switch by the name.
   without a `session_key` goes to `webhook:default`.
 - Plugins of a workspace. Their files are copied with the workspace and nothing runs them.
 - A limit of 20 or 40 steps for each answer. Version 1 set these by itself, so the agent
-  gets the limit of version 2.
+  gets the limit of version 2, which is 120. Any other limit counts three times, because version 1
+  went on by itself twice.
 - The tool that wrote spreadsheets (CSV files, which `write_file` writes, and adds lines to with `append`).
 - The command `/unsafe`. `/sh`, `/doctor`, `/export` and `/agent` are for the owner now, and `/btw`
   and `/rewind` work as before.

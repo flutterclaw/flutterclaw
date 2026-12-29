@@ -179,6 +179,7 @@ JsonMap completePayload(
       'failure_reason': failureCode(failure.failure),
       if (failure.partialText.isNotEmpty) 'partial': true,
     },
+    'runtime_footer': ?standInLine(turn.standIn, say),
     'usage': usage,
     'persisted_turn': {
       'row_ids': turn.messageIds,

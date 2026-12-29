@@ -35,10 +35,19 @@ final class FakeModels extends Fake implements ModelService {
   List<ProviderView> providers = const [];
 
   @override
-  ModelRef? get defaultModel => model;
+  List<ModelRef>? defaultFallbacks = [];
 
   @override
-  List<ModelRef> defaultFallbacks = [];
+  List<ModelRef> standInsOf(
+    AgentProfile agent,
+    ModelRef model, {
+    int tokens = 0,
+  }) => [
+    ...{...?(agent.fallbacks ?? defaultFallbacks)}..remove(model),
+  ];
+
+  @override
+  ModelRef? get defaultModel => model;
 
   /// What the servers in the user's own network have. Others are out of reach.
   final Map<String, List<ModelInfo>> reachable = {};

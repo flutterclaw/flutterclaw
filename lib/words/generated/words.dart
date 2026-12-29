@@ -484,17 +484,11 @@ abstract class Words {
   /// **'If it doesn’t answer'**
   String get accountsFallbacks;
 
-  /// No description provided for @accountsFallbacksNone.
+  /// Message after the user chose who answers when a model does not
   ///
   /// In en, this message translates to:
-  /// **'Add a second model, best from another AI provider. It answers when the first one can’t.'**
-  String get accountsFallbacksNone;
-
-  /// No description provided for @accountsFallbacksText.
-  ///
-  /// In en, this message translates to:
-  /// **'Tried from top to bottom.'**
-  String get accountsFallbacksText;
+  /// **'Saved for all agents'**
+  String get accountsFallbacksSaved;
 
   /// No description provided for @accountsFallbackAdd.
   ///
@@ -2560,17 +2554,17 @@ abstract class Words {
   /// **'If it doesn’t answer'**
   String get agentsFallbacks;
 
-  /// name is an agent.
+  /// Choice for one agent: it does what is set for all agents
   ///
   /// In en, this message translates to:
-  /// **'Without another model, {name} stops and tells you.'**
-  String agentsFallbacksNone(String name);
+  /// **'As for all agents'**
+  String get agentsFallbacksShared;
 
-  /// No description provided for @agentsFallbacksMore.
+  /// No description provided for @agentsFallbacksSharedNever.
   ///
   /// In en, this message translates to:
-  /// **'They are tried in this order. They may cost more or less than the first one.'**
-  String get agentsFallbacksMore;
+  /// **'No other model takes over'**
+  String get agentsFallbacksSharedNever;
 
   /// No description provided for @agentsFallbackAdd.
   ///
@@ -14290,6 +14284,18 @@ abstract class Words {
   /// **'No model fits “{query}”.'**
   String pickModelNone(String query);
 
+  /// Choice when no list has the model that was typed. company is an AI provider, such as “OpenAI”, or a server the user named
+  ///
+  /// In en, this message translates to:
+  /// **'Use {model} with {company}'**
+  String pickModelTyped(String model, String company);
+
+  /// Below “Use some-model with OpenAI”
+  ///
+  /// In en, this message translates to:
+  /// **'{company} does not list it. With a mistake in the name, it can’t answer.'**
+  String pickModelTypedMore(String company);
+
   /// No description provided for @pickModelEmpty.
   ///
   /// In en, this message translates to:
@@ -14319,6 +14325,48 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Can’t see pictures'**
   String get pickModelNoImages;
+
+  /// Who answers when a model does not: a model of another account, without the user having to choose it
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get pickStandInAuto;
+
+  /// No description provided for @pickStandInAutoMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Your other accounts take over, the most similar model first'**
+  String get pickStandInAutoMore;
+
+  /// Who answers when a model does not: nobody, no other model ever takes over
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get pickStandInNever;
+
+  /// No description provided for @pickStandInNeverMore.
+  ///
+  /// In en, this message translates to:
+  /// **'The agent stops and tells you'**
+  String get pickStandInNeverMore;
+
+  /// Who answers when a model does not: the models of a list that the user makes
+  ///
+  /// In en, this message translates to:
+  /// **'Models you choose'**
+  String get pickStandInList;
+
+  /// No description provided for @pickStandInListHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to add the first one'**
+  String get pickStandInListHint;
+
+  /// No description provided for @pickStandInListMore.
+  ///
+  /// In en, this message translates to:
+  /// **'They are tried in this order. They may cost more or less than the first one.'**
+  String get pickStandInListMore;
 
   /// How long a model thinks before it answers
   ///

@@ -82,7 +82,7 @@ final class _Draft {
     if (namesAgent && !agent.isDefault) return true;
     return switch (setting.key) {
       'model' => agent.model != null,
-      'fallback_providers' => agent.fallbacks.isNotEmpty,
+      'fallback_providers' => agent.fallbacks != null,
       'agent.max_turns' =>
         agent.maxTurns != runtime.config.value('agent.max_turns'),
       'approvals.mode' =>
@@ -134,7 +134,11 @@ final class _Draft {
   /// Takes a value back to its default.
   void reset(Setting setting) {
     if (setting.key == 'fallback_providers') {
-      putSetting(patch, ['model', 'fallbacks'], null);
+      if (_isOwn(setting)) {
+        changedAgent = _agent.copyWith(fallbacks: null);
+      } else {
+        putSetting(patch, ['model', 'fallbacks'], null);
+      }
     } else if (setting.key == 'model' ||
         setting.key == 'model_context_length') {
       throw _refused(setting.key, '${setting.key} cannot be removed.');

@@ -195,10 +195,7 @@ class WordsZh extends Words {
   String get accountsFallbacks => '如果它没有回答';
 
   @override
-  String get accountsFallbacksNone => '添加第二个模型，最好来自另一家 AI 提供商。第一个无法回答时由它回答。';
-
-  @override
-  String get accountsFallbacksText => '按从上到下的顺序尝试。';
+  String get accountsFallbacksSaved => 'Saved for all agents';
 
   @override
   String get accountsFallbackAdd => '添加备用模型';
@@ -1466,12 +1463,10 @@ class WordsZh extends Words {
   String get agentsFallbacks => '如果它没有回答';
 
   @override
-  String agentsFallbacksNone(String name) {
-    return '如果没有其他模型，$name 会停下来告诉你。';
-  }
+  String get agentsFallbacksShared => 'As for all agents';
 
   @override
-  String get agentsFallbacksMore => '按此顺序尝试。费用可能高于或低于第一个模型。';
+  String get agentsFallbacksSharedNever => 'No other model takes over';
 
   @override
   String get agentsFallbackAdd => '添加模型';
@@ -8524,6 +8519,16 @@ class WordsZh extends Words {
   }
 
   @override
+  String pickModelTyped(String model, String company) {
+    return 'Use $model with $company';
+  }
+
+  @override
+  String pickModelTypedMore(String company) {
+    return '$company does not list it. With a mistake in the name, it can’t answer.';
+  }
+
+  @override
   String get pickModelEmpty => '还没有模型。';
 
   @override
@@ -8539,6 +8544,29 @@ class WordsZh extends Words {
 
   @override
   String get pickModelNoImages => '看不了图片';
+
+  @override
+  String get pickStandInAuto => 'Automatic';
+
+  @override
+  String get pickStandInAutoMore =>
+      'Your other accounts take over, the most similar model first';
+
+  @override
+  String get pickStandInNever => 'Never';
+
+  @override
+  String get pickStandInNeverMore => 'The agent stops and tells you';
+
+  @override
+  String get pickStandInList => 'Models you choose';
+
+  @override
+  String get pickStandInListHint => 'Tap to add the first one';
+
+  @override
+  String get pickStandInListMore =>
+      'They are tried in this order. They may cost more or less than the first one.';
 
   @override
   String get pickEffort => '思考';

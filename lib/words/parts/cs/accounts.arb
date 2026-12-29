@@ -17,8 +17,6 @@
   "accountsDefaultFailing": "Poslední odpověď poskytovatele {company}, u kterého je váš výchozí model, skončila chybou.",
   "accountsFix": "Opravit",
   "accountsFallbacks": "Když neodpovídá",
-  "accountsFallbacksNone": "Přidejte druhý model, nejlépe od jiného poskytovatele AI. Odpoví, když ten první nemůže.",
-  "accountsFallbacksText": "Zkoušejí se shora dolů.",
   "accountsFallbackAdd": "Přidat náhradní model",
   "accountsFallbackThere": "Tento model se tu už používá.",
   "accountsFallbackRemoved": "Náhradní model odebrán",

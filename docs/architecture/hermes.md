@@ -162,7 +162,8 @@ its words will be. This is how the app makes one chat of them. The code is in
   was stopped before it began, the app shows a stopped answer, otherwise a refusal with that notice.
 - **The line below an answer.** With `display.runtime_footer` a server adds one such as `model · 5% · ~/dir`. The event has it
   at the end of `text` and in `runtime_footer`, the row only in `display_metadata`. The app takes it out of the text and shows
-  it below, so that it is not copied, shared or read aloud. The phone adds no such line to its own answers.
+  it below, so that it is not copied, shared or read aloud. The phone says there, and only in these fields, when
+  another model answered than the one that was chosen, and why.
 - **What waits.** `pending` lists the messages in the line, and the notes to the running turn with
   `steering: true`. The app also remembers its own notes, because a Hermes server lists them only until the
   agent took them over. `pending_steer` is something else: in the result of a turn, a note that the
