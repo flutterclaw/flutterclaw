@@ -93,6 +93,40 @@ void main() {
       expect((await run('/sh uname')).text, contains('not installed'));
     });
 
+    test('says what Linux takes, and sets it up when told to', () async {
+      shell
+        ..isReady = false
+        ..setup = const ShellSetup(
+          downloadBytes: 31200000,
+          installedBytes: 100000000,
+        );
+      expect(
+        (await run('/sh uname', by: _owner)).text,
+        allOf(contains('31 MB'), contains('/sh setup')),
+      );
+      expect(shell.setUps, 0);
+      expect((await run('/sh setup', by: _owner)).text, 'Linux is ready.');
+      expect(shell.setUps, 1);
+      expect(phone.host.leases.held, isEmpty);
+      expect((await run('/sh uname', by: _owner)).isError, isFalse);
+    });
+
+    test('takes an input in the app, except what would search it', () async {
+      for (final (line, by, takesInput) in [
+        ('/sh python3 -i', Principal.owner, true),
+        ('/sh rg word', Principal.owner, false),
+        ('/sh python3 -i', _owner, false),
+      ]) {
+        shell.commands.clear();
+        await run(line, by: by);
+        expect(
+          shell.commands.single.typed != null,
+          takesInput,
+          reason: '$line ${by.id}',
+        );
+      }
+    });
+
     test('gives installing more time than the rest', () async {
       for (final line in [
         'apk add git',
@@ -100,14 +134,14 @@ void main() {
         'cd /tmp && npm install left-pad',
         'git clone https://x.test/y',
       ]) {
-        await run('/sh $line');
+        await run('/sh $line', by: _owner);
         expect(
           shell.commands.last.timeout,
           const Duration(minutes: 10),
           reason: line,
         );
       }
-      await run('/sh ls');
+      await run('/sh ls', by: _owner);
       expect(shell.commands.last.timeout, const Duration(minutes: 3));
     });
 

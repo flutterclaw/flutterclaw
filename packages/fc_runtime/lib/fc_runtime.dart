@@ -33,6 +33,7 @@ export 'src/api/prompt.dart';
 export 'src/api/refusal.dart';
 export 'src/api/runtime.dart';
 export 'src/api/session.dart';
+export 'src/api/shell_setup.dart';
 export 'src/api/stand_in.dart';
 export 'src/api/terminal.dart';
 export 'src/api/tool.dart';

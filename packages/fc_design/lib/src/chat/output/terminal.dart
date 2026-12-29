@@ -18,6 +18,7 @@ class FcOutput extends StatefulWidget {
     this.title,
     this.preview = 12,
     this.id,
+    this.hasHead = true,
     super.key,
   });
 
@@ -32,6 +33,10 @@ class FcOutput extends StatefulWidget {
 
   /// Remembers inside of a transcript whether everything is shown.
   final Object? id;
+
+  /// Without a title and the button that copies, for a few lines of something
+  /// that still runs.
+  final bool hasHead;
 
   @override
   State<FcOutput> createState() => _FcOutputState();
@@ -81,35 +86,42 @@ class _FcOutputState extends State<FcOutput> {
     return Semantics(
       container: true,
       child: CodeWell(
-        child: LastingHead(
-          head: WellHeader(
-            label: title,
-            copy: () => AnsiReader.plain(widget.text),
-          ),
-          body: Excerpt(
-            id: widget.id,
-            lines: _lines.length,
-            preview: widget.preview,
-            title: title,
-            text: () => widget.text,
-            builder: (context, count) => Directionality(
-              textDirection: TextDirection.ltr,
-              child: SideScroll(
-                padding: const EdgeInsets.fromLTRB(
-                  FcSpace.x3,
-                  0,
-                  FcSpace.x3,
-                  FcSpace.x3,
+        child: widget.hasHead
+            ? LastingHead(
+                head: WellHeader(
+                  label: title,
+                  copy: () => AnsiReader.plain(widget.text),
                 ),
-                child: AnsiText(
-                  lines: _first(count),
-                  colors: AnsiColors(context.colors),
-                ),
+                body: _body(title),
+              )
+            : Padding(
+                padding: const EdgeInsets.only(top: FcSpace.x3),
+                child: _body(title),
               ),
-            ),
-          ),
-        ),
       ),
     );
   }
+
+  Widget _body(String title) => Excerpt(
+    id: widget.id,
+    lines: _lines.length,
+    preview: widget.preview,
+    title: title,
+    text: () => widget.text,
+    builder: (context, count) => Directionality(
+      textDirection: TextDirection.ltr,
+      child: SideScroll(
+        padding: const EdgeInsets.fromLTRB(
+          FcSpace.x3,
+          0,
+          FcSpace.x3,
+          FcSpace.x3,
+        ),
+        child: AnsiText(
+          lines: _first(count),
+          colors: AnsiColors(context.colors),
+        ),
+      ),
+    ),
+  );
 }

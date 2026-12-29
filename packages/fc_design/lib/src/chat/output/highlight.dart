@@ -131,11 +131,12 @@ final class CodeLexer {
     }
     final word = _word.matchAsPrefix(text, i);
     if (word == null) return i + 1;
-    _addWord(text, word, add);
-    return word.end;
+    return _addWord(text, word, add);
   }
 
-  void _addWord(
+  /// Returns where to go on: a command can be longer than a word, such as
+  /// `git@host`, and pieces must not overlap.
+  int _addWord(
     String text,
     Match match,
     void Function(int, int, CodeToken) add,
@@ -162,7 +163,9 @@ final class CodeLexer {
       if (before.isEmpty ||
           before == r'$' ||
           '|&;('.contains(before[before.length - 1])) {
-        add(match.start, _endOfWord(text, match.start), CodeToken.call);
+        final stop = _endOfWord(text, match.start);
+        add(match.start, stop, CodeToken.call);
+        return stop;
       }
     } else if (language.style == CodeStyle.program) {
       if (language.capitalTypes && first >= 0x41 && first <= 0x5A) {
@@ -171,6 +174,7 @@ final class CodeLexer {
         add(match.start, end, CodeToken.call);
       }
     }
+    return match.end;
   }
 
   int _string(String text, int i, void Function(int, int, CodeToken) add) {

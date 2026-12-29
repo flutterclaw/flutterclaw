@@ -268,6 +268,72 @@ void main() {
     });
   });
 
+  // Nothing runs here: the shell only says that everything is running.
+  group('what is typed', () {
+    late String id;
+
+    Future<void> start(String command) async {
+      answer('running\n0\n');
+      final result = await terminal(command, {
+        'background': true,
+        'interactive': true,
+      });
+      id = result.data.requireStr('process_id');
+      shell.commands.clear();
+    }
+
+    Future<ToolResult> type(String data, {String action = 'submit'}) =>
+        fixture.call('process', {
+          'action': action,
+          'session_id': id,
+          'data': data,
+        }, here);
+
+    Iterable<String> typed() => [
+      for (final command in shell.commands)
+        if (command.stdin case final input?) utf8.decode(input),
+    ];
+
+    test('into a shell is judged like a command', () async {
+      await start('cd site && bash');
+      expect((await type('mkfs.ext4 /dev/sda')).text, contains('blocked'));
+      expect(typed(), isEmpty);
+      await type('git push --force');
+      expect(fixture.gate.requests, hasLength(1));
+      expect(
+        fixture.gate.requests.single.action.action,
+        contains('git push --force'),
+      );
+      expect(typed(), ['git push --force\n']);
+    });
+
+    test('in pieces is judged as one line', () async {
+      await start('bash');
+      await type('git push ', action: 'write');
+      expect(fixture.gate.requests, isEmpty);
+      await type('--force');
+      expect(fixture.gate.requests, hasLength(1));
+    });
+
+    test('into another program may be anything', () async {
+      await start('python3 -i');
+      await type('if (a > b): print("it\'s")');
+      expect(fixture.gate.requests, isEmpty);
+      expect(typed(), ['if (a > b): print("it\'s")\n']);
+    });
+
+    test('can fetch text of strangers', () async {
+      await start('bash');
+      Future<bool> isMarked() async => (await fixture.call('process', {
+        'action': 'poll',
+        'session_id': id,
+      }, here)).text.contains('untrusted');
+      expect(await isMarked(), isFalse);
+      await type('git pull');
+      expect(await isMarked(), isTrue);
+    });
+  });
+
   group('in the background', () {
     late Directory temporary;
 
@@ -283,8 +349,11 @@ void main() {
     Future<ToolResult> process(String action, [JsonMap more = const {}]) =>
         fixture.call('process', {'action': action, ...more}, here);
 
-    Future<String> start(String command) async {
-      final result = await terminal(command, {'background': true});
+    Future<String> start(String command, {bool input = false}) async {
+      final result = await terminal(command, {
+        'background': true,
+        'interactive': input,
+      });
       expect(result.isError, isFalse, reason: result.text);
       return result.data.requireStr('process_id');
     }
@@ -338,6 +407,41 @@ void main() {
       expect(second.text, mentions(['the sandbox was stopped', 'begun']));
       await process('kill', {'session_id': running});
       expect(Process.runSync('pgrep', ['-g', group]).stdout, isNotEmpty);
+    });
+
+    test('what asks something is answered', () async {
+      final id = await start(
+        'read -p "Name? " x; echo "hello \$x"; read y; echo "<\$y>"; cat',
+        input: true,
+      );
+      final asked = await process('submit', {'session_id': id, 'data': 'Ana'});
+      expect(asked.text, mentions(['running', 'hello Ana']));
+      await process('write', {'session_id': id, 'data': 'half '});
+      final whole = await process('submit', {
+        'session_id': id,
+        'data': 'and half',
+      });
+      expect(whole.text, contains('<half and half>'));
+      await process('close', {'session_id': id});
+      final done = await process('wait', {'session_id': id, 'timeout': 5});
+      expect(done.text, contains('ended with exit code 0'));
+      final late = await process('submit', {'session_id': id, 'data': 'x'});
+      expect(late.text, contains('has ended'));
+    });
+
+    test('one that asks can be stopped with what keeps it open', () async {
+      final id = await start('read x; echo never', input: true);
+      final group = groupOf(id);
+      await process('kill', {'session_id': id});
+      final alive = Process.runSync('pgrep', ['-r', 'R,S,D,T', '-g', group]);
+      expect('${alive.stdout}'.trim(), isEmpty);
+    });
+
+    test('one that was started without an input says so', () async {
+      final id = await start('sleep 300');
+      final result = await process('submit', {'session_id': id, 'data': 'y'});
+      expect(result.text, contains('interactive'));
+      await process('kill', {'session_id': id});
     });
 
     test('unknown ids and missing arguments are explained', () async {

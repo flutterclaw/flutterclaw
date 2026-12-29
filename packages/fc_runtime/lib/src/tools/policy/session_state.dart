@@ -42,6 +42,19 @@ final class ToolSessionState {
     _grantedTurn = turnId;
     _ofTurn.add('$tool\u0000$scope');
   }
+
+  /// Tools that were not to be set up, and in which turn.
+  final Set<String> _refused = {};
+  String? _refusedTurn;
+
+  bool isRefusedIn(String? turnId, String tool) =>
+      turnId != null && turnId == _refusedTurn && _refused.contains(tool);
+
+  void refuseIn(String? turnId, String tool) {
+    if (turnId != _refusedTurn) _refused.clear();
+    _refusedTurn = turnId;
+    _refused.add(tool);
+  }
 }
 
 /// Whether the transcript of [sessionId] has text of a stranger that the model

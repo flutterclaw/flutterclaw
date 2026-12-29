@@ -90,8 +90,9 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - **More of the phone.** Alarms and timers, the torch, steps and activity, changing and deleting events, reminders on iOS, and
   health data that works on Android.
 - **A new Linux on iPhone and iPad.** Agents install programs and run them there, as on Android. It is a small machine inside the
-  app that sleeps when nobody needs it. Install it once under **Server**, **Linux**; what your agents kept in the old one
-  moves in.
+  app that sleeps when nobody needs it. What your agents kept in the old one moves in.
+- **Linux when it is needed.** The first command of an agent asks whether Linux may be set up, says how much that takes, sets it
+  up and runs. You can also do it under **Server**, **Linux**.
 - **A home for each agent in Linux.** Agents, and machines that borrow the phone, do not see what others keep in
   their home folder and their temporary files.
 - **Back from version 1.** Agents send notifications, download files, read a PDF or a QR code in a picture, search for
@@ -102,7 +103,10 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   something private asks first, and a setting makes all of them ask.
 - **How full a chat is.** A small ring at the message field appears when a summary comes near, `/context` shows what fills the chat, and
   the notice of a summary opens it.
+- **Commands you can watch and answer.** While a command runs, the chat shows what it prints. You can stop it by itself, and answer
+  what it asks. A password you type there stays out of the chat.
 - **Commands with more in them.** `/sh` gives installs 10 minutes, can be stopped, shows a long output on request and offers to set up Linux.
+  An agent can also answer a program that asks something while it runs in the background.
   `/export full`, or *Share with all steps*, adds what the tools did.
 - **Agents that work together.** An agent, and also a routine, gives parts of its work to helpers or to another agent. Helpers can
   have helpers of their own, can have a time limit, and go on later with what they know. Say "switch to" and the name of an agent

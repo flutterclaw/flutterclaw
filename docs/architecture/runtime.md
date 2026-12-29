@@ -355,13 +355,22 @@ see at `/workspace`; nothing else of the app is shown to them. That holds for
 ordinary programs and is no wall against hostile ones, which run as the app itself:
 see *The sandbox* in [security.md](security.md).
 
+Where Linux is not set up yet, the tool is there all the same (`SetUpShell.setup` of the host), and its first call asks,
+installs it with the progress shown at the step, and runs. `/sh` says what it takes and does it with `/sh setup`; in the
+app it leads to the page of Linux.
+
 The input of a command is closed, so that one which reads it by mistake does not wait. The
 model sets `interactive` for a command that asks something only the user knows; that holds
 when the user asked in the app, the only place with a field for it. The input is a pipe and
 no terminal: a program that insists on one, such as `ssh` asking for a password, does not
 work, and what is typed is not echoed, stored or logged. `ForegroundCommands` of the runtime
 lists the commands a conversation waits for; stopping one of them ends it alone, and the
-model is told that the user did.
+model is told that the user did. The last lines of the output are kept for the screen, which hears of changes at
+most every 150 ms and only while it looks. A command that ended with a question and had no input says so to the model.
+
+With `background` it is the agent who answers such a command: the actions `submit`, `write` and `close` of the tool
+`process`, named as in Hermes, reach its input, a named pipe in `/tmp`. What is typed into a shell is judged like a command of
+its own, with the line that was begun before, and the text for another program like a script for it.
 
 A command names its owner (`ShellCommand.owner`): each agent has a home, a `/tmp` and a
 `/dev/shm` of its own, and what is installed is there for all of them. A command that goes on

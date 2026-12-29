@@ -21,6 +21,7 @@ final class _HostState {
     required this.tools,
     required this.hasShell,
     required this.isShellReady,
+    required this.shellSetup,
     required this.screenReach,
     required this.canSpeak,
   });
@@ -35,6 +36,10 @@ final class _HostState {
     tools: withTools ? host.tools.tools : null,
     hasShell: host.shell != null,
     isShellReady: host.shell?.isReady ?? false,
+    shellSetup: switch (host.shell) {
+      final SetUpShell shell => shell.setup,
+      _ => null,
+    },
     screenReach: host.tools.screenReach,
     canSpeak: host.speechSynthesis != null,
   );
@@ -47,6 +52,7 @@ final class _HostState {
   final List<HostTool>? tools;
   final bool hasShell;
   final bool isShellReady;
+  final ShellSetup? shellSetup;
   final ScreenReach screenReach;
   final bool canSpeak;
 }
@@ -183,7 +189,9 @@ final class HostProxy implements HostServices {
     _phrases = state.phrases ?? _phrases;
     if (state.tools case final tools?) _tools._take(tools);
     _tools._reachesTo(state.screenReach);
-    _shell.isReady = state.isShellReady;
+    _shell
+      ..isReady = state.isShellReady
+      ..setup = state.shellSetup;
     _statuses.add(state.status);
   }
 

@@ -3,7 +3,7 @@ import 'package:fc_client/fc_client.dart' show Live;
 export 'package:fc_client/fc_client.dart' show Live;
 
 /// The Linux environment in which agents of this phone run commands. It is
-/// downloaded when the user wants it. iOS does not allow one.
+/// downloaded when the user wants it, on its page or for a command of an agent.
 abstract interface class LinuxHome {
   Live<LinuxState> get state;
 

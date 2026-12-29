@@ -286,9 +286,10 @@ approvals stay outside of the fold. Red only when something failed for good.
 
 **A running command.** Below the live line, a command of an agent of this phone can be
 stopped by itself, and the answer goes on; the button comes after three seconds, so that
-quick commands do not flash it. A command that asks for something shows the end of what it
-printed and a field: what is typed there goes to the command, not to the agent, and *Done
-typing* ends its input.
+quick commands do not flash it. It shows the end of what the command has printed so far. One that can be answered has a
+field as well: what is typed there goes to the command, not to the agent, and *Done
+typing* ends its input. Where the last line asks for a password, the field hides it. A command of the
+user after `/sh` looks the same above the composer.
 
 **Streaming.** The first words appear at once, the rest at most eight times a second,
 with the same picture that moves the orb. Finished blocks are never laid out again. The view follows the end only when it is already there;

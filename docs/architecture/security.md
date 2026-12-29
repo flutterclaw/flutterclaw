@@ -403,7 +403,8 @@ the screen, because it could type them.
 `/sh` runs what the owner wrote, without a card: they wrote the command themselves. It runs
 in the sandbox only, never where the agent's tools for commands are turned off, never a
 command from the list of those that never run or from `approvals.deny`, and the agent does
-not see the output. It may take 3 minutes, and 10 when it installs or fetches something. `/stop` and a line at the composer end it.
+not see the output. It may take 3 minutes, and 10 when it installs or fetches something or was written in the app, where its
+user can answer what it asks. `/stop` and a card at the composer end it.
 
 ## The gateway
 
@@ -814,6 +815,11 @@ What the other app does with the data is up to it. Some act at once, which is wh
 Commands run in a small Linux. It has its own files, sees of the phone only the
 workspace, and gets no secrets. On Android its programs are processes of the app. On an iPhone or
 iPad they run in an emulated machine inside the app, with a kernel of its own.
+
+Linux is downloaded with the first command that needs it. The card of that command says how much is downloaded and
+what it takes afterwards. Only the owner can agree to it, in the app or in their own chat of a messenger, and no mode, no
+rule and no earlier answer stands in for them (`NeedsSetUp`). A no counts for the whole turn. A routine and other people cannot
+start it, but whoever may run commands waits for one that is under way.
 
 Every agent has a home, a `/tmp` and a `/dev/shm` there that the others do not see, and so has
 every machine that borrows the phone, for all of its agents together. So nobody comes across

@@ -151,12 +151,24 @@ abstract interface class UsesNamedThings {
   String? get namingAction;
 }
 
+/// A tool that may have to be set up before it can do anything. The call that does
+/// it changes the phone, so the owner agrees to it on its card, whatever else is
+/// allowed; nobody else and no routine starts it, and a no counts for the turn.
+abstract interface class NeedsSetUp {
+  bool get needsSetUp;
+}
+
 /// A tool that can say why it is not available.
 abstract interface class ExplainsAbsence {
   String? get absenceReason;
 }
 
 extension ToolFacts on Tool {
+  bool get isSetUpFirst => switch (this) {
+    final NeedsSetUp tool => tool.needsSetUp,
+    _ => false,
+  };
+
   bool get isForOwnerOnly => switch (this) {
     OwnerOnly() => true,
     final MayBeOwnerOnly tool => tool.isOwnerOnly,

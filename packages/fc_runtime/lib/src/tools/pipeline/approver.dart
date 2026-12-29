@@ -54,6 +54,7 @@ final class Approver {
       );
       return null;
     }
+    policy.refused(tool, sessionId: context.sessionId, turnId: context.turnId);
     return _notAllowed(decision);
   }
 

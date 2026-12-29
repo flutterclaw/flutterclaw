@@ -2,6 +2,7 @@ import 'package:fc_core/fc_core.dart';
 
 import '../../api/host.dart';
 import '../../api/principal.dart';
+import '../../api/shell_setup.dart';
 import '../../api/tool.dart';
 import '../../attachments/attachment_place.dart';
 import '../../kernel/kernel.dart';
@@ -14,6 +15,7 @@ import '../text_window.dart';
 import '../tool_failure.dart';
 import '../tool_traits.dart';
 import 'background_jobs.dart';
+import 'linux_setup.dart';
 import 'shell_access.dart';
 import 'terminal_output.dart';
 
@@ -24,6 +26,7 @@ final class TerminalTool extends Tool
         HasVariableTrust,
         NamesTargets,
         PagesItsResults,
+        NeedsSetUp,
         ExplainsAbsence {
   TerminalTool(this._kernel, this._jobs, this._shaper);
 
@@ -63,7 +66,9 @@ final class TerminalTool extends Tool
           'For a command that asks something only the user can answer, such as '
           'a yes, a code or a password. The user sees what it prints and types '
           'the answers in the app. It is a pipe and not a terminal, so programs '
-          'that insist on one do not work. Say first what it is going to ask.',
+          'that insist on one do not work. Say first what it is going to ask. '
+          'With background you type the answers yourself, with submit of the '
+          'process tool.',
           fallback: false,
         ),
         'timeout': integer(
@@ -81,14 +86,20 @@ final class TerminalTool extends Tool
     ),
     toolset: 'terminal',
     risk: ToolRisk.sandbox,
-    timeout: const Duration(seconds: _maxTimeout + 20),
+    // Both limits are kept here, and a command says itself how long it may take.
+    timeout: setUpPatience + const Duration(seconds: _maxTimeout + 20),
   );
 
   @override
-  bool isAvailable(Principal principal) => hasShell(_kernel);
+  bool isAvailable(Principal principal) => absenceReason == null;
 
   @override
-  String? get absenceReason => hasShell(_kernel) ? null : absentShell;
+  String? get absenceReason =>
+      hasShell(_kernel) || linuxSetupOf(_kernel) != null ? null : absentShell;
+
+  /// One that goes on already is only waited for.
+  @override
+  bool get needsSetUp => linuxSetupOf(_kernel)?.isRunning == false;
 
   @override
   String? commandOf(JsonMap arguments) => arguments.str('command');
@@ -115,20 +126,55 @@ final class TerminalTool extends Tool
       result.text.contains('$attachmentsFolder/');
 
   @override
-  ToolActionSummary describe(JsonMap arguments, Phrases say) =>
-      ToolActionSummary(
-        action: shownCommand(arguments, say),
-        explanation: say('Runs a command in the Linux sandbox.'),
-        scope: 'shell',
-        scopeLabel: say('running commands in the sandbox'),
-        facts: const ActionFacts(runsOn: ShellExecutor.placeName),
-      );
+  ToolActionSummary describe(JsonMap arguments, Phrases say) => needsSetUp
+      ? _describeSetup(linuxSetupOf(_kernel)!, arguments, say)
+      : ToolActionSummary(
+          action: shownCommand(arguments, say),
+          explanation: say('Runs a command in the Linux sandbox.'),
+          scope: 'shell',
+          scopeLabel: say('running commands in the sandbox'),
+          facts: const ActionFacts(runsOn: ShellExecutor.placeName),
+        );
+
+  /// No answer is kept: the next command is another question.
+  static ToolActionSummary _describeSetup(
+    ShellSetup setup,
+    JsonMap arguments,
+    Phrases say,
+  ) => ToolActionSummary(
+    action: shownCommand(arguments, say),
+    explanation: say(
+      'This needs Linux. It is set up inside the app first, once: {download} MB '
+      'to download, about {space} MB on the phone. Then the command runs.',
+      {
+        'download': megabytes(setup.downloadBytes),
+        'space': megabytes(setup.installedBytes),
+      },
+    ),
+    facts: const ActionFacts(runsOn: ShellExecutor.placeName),
+  );
 
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
     final command = arguments.requireStr('command');
     if (command.trim().isEmpty) {
       throw const ToolFailure('The command is empty.');
+    }
+    if (!hasShell(_kernel) && linuxSetupOf(_kernel) != null) {
+      try {
+        await setUpLinux(
+          _kernel,
+          cancel: context.cancel,
+          onProgress: context.onProgress,
+        );
+      } on ShellSetupFailure catch (failure) {
+        return ToolResult.error(
+          '${tellSetupFailure(failure, const Phrases())} The command did not '
+          'run. Tell the user, and do not try it again in this turn.',
+          summary: tellSetupFailure(failure, context.say),
+          wasExecuted: false,
+        );
+      }
     }
     final workdir = sandboxDirectory(arguments.text('workdir'));
     if (arguments.flag('background')) {
@@ -139,13 +185,15 @@ final class TerminalTool extends Tool
         workspace: context.workspace,
         workdir: workdir,
         cancel: context.cancel,
+        takesInput: arguments.flag('interactive'),
       );
       return ToolResult(
         text: canonicalJson({
           'session_id': job.id,
           'status': 'running',
           'note':
-              'Watch it with process (poll, log, wait, kill). It only runs '
+              'Watch it with process (poll, log, wait, kill'
+              '${job.takesInput ? ', submit, write, close' : ''}). It only runs '
               'while the phone is awake for the app.',
         }),
         summary: context.say('Started in the background'),
@@ -214,6 +262,9 @@ final class TerminalTool extends Tool
     final notes = [
       if (result.wasTruncated) '[Only the end of the output was kept.]',
       if (path != null) '[Full output: $path. Read it with read_file.]',
+      if (!canType && _asksAtEnd(output))
+        '[It asked something and had no input. Use a flag that answers it, or '
+            'interactive.]',
       if (running?.hasTyped ?? false) '[The user typed into the command.]',
       if (isAsked && !canType)
         '[Nobody could type into it: the user did not ask in the app.]',
@@ -243,6 +294,15 @@ final class TerminalTool extends Tool
       data: {'exit_code': code},
     );
   }
+
+  static final RegExp _question = RegExp(
+    r'(?:[\[(](?:y|yes)(?:/(?:n|no))?[\])]|(?:password|passphrase)[^\n]*:)'
+    r'[?:]?\s*$',
+    caseSensitive: false,
+  );
+
+  /// Whether the last line asks for a yes or a password, and nobody answered.
+  static bool _asksAtEnd(String output) => _question.hasMatch(output);
 
   /// Programs that answer a question with exit code 1.
   static bool _isJustNo(String command, int code) {

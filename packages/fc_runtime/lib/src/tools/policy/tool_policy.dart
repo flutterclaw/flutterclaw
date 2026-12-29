@@ -219,6 +219,12 @@ final class ToolPolicy {
       sessionId: context.sessionId,
     );
     if (excluded != null) return CallRefused(excluded);
+    if (tool.isSetUpFirst &&
+        _states.of(context.sessionId).isRefusedIn(context.turnId, tool.name)) {
+      return CallRefused(
+        'The user did not want ${tool.name} to be set up now. Go on without it.',
+      );
+    }
 
     final rules = _rules;
     final names = argumentNames(tool, arguments, context);
@@ -395,6 +401,7 @@ final class ToolPolicy {
         findings.isNotEmpty;
     final needsConsent =
         needsOwner ||
+        tool.isSetUpFirst ||
         tool is NeedsConsent && (tool as NeedsConsent).needsConsent(arguments);
     final mayUseMode =
         origin.isOwner &&
@@ -532,6 +539,12 @@ final class ToolPolicy {
     }
   }
 
+  /// The user did not allow [tool] in this turn. Only what has to be set up is
+  /// not asked about again: the model may have another command in mind.
+  void refused(Tool tool, {required String? sessionId, String? turnId}) {
+    if (tool.isSetUpFirst) _states.of(sessionId).refuseIn(turnId, tool.name);
+  }
+
   String? _excluded(
     Tool tool,
     AgentProfile agent,
@@ -547,6 +560,10 @@ final class ToolPolicy {
     if (surfaces != null &&
         !(surfaces.contains(by.rulesOf) && surfaces.contains(origin.surface))) {
       return _notFromHere(tool.name, origin.surface);
+    }
+    if (tool.isSetUpFirst && !origin.isOwner) {
+      return '${tool.name} has to be set up first, which only the owner can '
+          'start, in the app or in their own chat with you.';
     }
     if (tool.isForOwnerOnly &&
         !origin.isOwner &&
@@ -604,12 +621,15 @@ final class ToolPolicy {
       }}.';
 
   /// For people who are not the owner, reading from an account of the owner is
-  /// reading something private. A routine works for the owner.
+  /// reading something private. A routine works for the owner. Setting something
+  /// up changes the phone.
   static ToolRisk _riskFor(Origin origin, Tool tool, ToolRisk risk) =>
-      risk == ToolRisk.read &&
-          tool is UsesOwnerAccount &&
-          !origin.isOwner &&
-          origin.surface != Surface.scheduled
+      tool.isSetUpFirst
+      ? ToolRisk.control
+      : risk == ToolRisk.read &&
+            tool is UsesOwnerAccount &&
+            !origin.isOwner &&
+            origin.surface != Surface.scheduled
       ? ToolRisk.readPrivate
       : risk;
 
