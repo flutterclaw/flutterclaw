@@ -509,6 +509,7 @@
   "agentsRuleAllow": "허용",
   "agentsRuleAsk": "묻기",
   "agentsRuleNever": "금지",
+  "agentsRulePart": "{what}, “{part}”만",
   "agentsRuleAllowTitle": "모든 에이전트에게 “{what}” 사용을 허용할까요?",
   "agentsRuleAllowWarning": "그러면 루틴에서도 묻지 않고 사용해요. 구매하기 전에는 여전히 물어봐요.",
   "agentsRuleForbids": "절대 허용 안 함",

@@ -1862,7 +1862,7 @@ class WordsZh extends Words {
 
   @override
   String agentsRulePart(String what, String part) {
-    return '$what, only “$part”';
+    return '$what，仅“$part”';
   }
 
   @override

@@ -509,6 +509,7 @@
   "agentsRuleAllow": "अनुमति दें",
   "agentsRuleAsk": "पूछें",
   "agentsRuleNever": "कभी नहीं",
+  "agentsRulePart": "{what}, सिर्फ़ “{part}”",
   "agentsRuleAllowTitle": "सभी एजेंटों को “{what}” की अनुमति दें?",
   "agentsRuleAllowWarning": "फिर वे आपसे पूछे बिना इसका इस्तेमाल करेंगे, रूटीन में भी। कुछ खरीदने से पहले वे तब भी पूछेंगे।",
   "agentsRuleForbids": "कभी अनुमति नहीं",

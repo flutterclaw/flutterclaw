@@ -213,6 +213,7 @@
   "agentsRuleAllow": "許可",
   "agentsRuleAsk": "毎回確認",
   "agentsRuleNever": "常に許可しない",
+  "agentsRulePart": "{what}（「{part}」のみ）",
   "agentsRuleAllowTitle": "すべてのエージェントに「{what}」を許可しますか？",
   "agentsRuleAllowWarning": "エージェントは、あなたに確認せずに使うようになります。ルーティンでも同じです。何かを購入する前には、引き続き確認します。",
   "agentsRuleForbids": "常に許可しない",

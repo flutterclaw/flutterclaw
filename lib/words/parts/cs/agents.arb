@@ -213,6 +213,7 @@
   "agentsRuleAllow": "Povolit",
   "agentsRuleAsk": "Ptát se",
   "agentsRuleNever": "Nikdy",
+  "agentsRulePart": "{what}, jen „{part}“",
   "agentsRuleAllowTitle": "Povolit „{what}“ všem agentům?",
   "agentsRuleAllowWarning": "Pak to budou používat bez ptaní, i v rutinách. Před nákupem se i tak zeptají.",
   "agentsRuleForbids": "Nikdy nepovoleno",

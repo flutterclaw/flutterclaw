@@ -9,6 +9,10 @@ final class ShiftedClock implements Clock {
   @override
   DateTime now() => _real.now().add(offset);
 
+  /// The computer that runs the test may have been started a minute ago. No time
+  /// since then is below zero, however far back [offset] goes.
+  static const Duration _wasOn = Duration(days: 365);
+
   @override
-  Duration elapsed() => _real.elapsed() + offset;
+  Duration elapsed() => _wasOn + _real.elapsed() + offset;
 }

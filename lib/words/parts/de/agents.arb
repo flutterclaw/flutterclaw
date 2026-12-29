@@ -213,6 +213,7 @@
   "agentsRuleAllow": "Erlauben",
   "agentsRuleAsk": "Fragen",
   "agentsRuleNever": "Nie",
+  "agentsRulePart": "{what}, nur „{part}“",
   "agentsRuleAllowTitle": "„{what}“ für alle Agenten erlauben?",
   "agentsRuleAllowWarning": "Sie nutzen das dann, ohne dich zu fragen, auch in Routinen. Bevor sie etwas kaufen, fragen sie weiterhin.",
   "agentsRuleForbids": "Nie erlaubt",

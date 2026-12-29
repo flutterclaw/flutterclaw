@@ -509,6 +509,7 @@
   "agentsRuleAllow": "Разрешить",
   "agentsRuleAsk": "Спрашивать",
   "agentsRuleNever": "Никогда",
+  "agentsRulePart": "{what}, только «{part}»",
   "agentsRuleAllowTitle": "Разрешить «{what}» всем агентам?",
   "agentsRuleAllowWarning": "Тогда они будут пользоваться этим без спроса, в том числе в сценариях. Прежде чем что-то купить, они всё равно спросят.",
   "agentsRuleForbids": "Всегда запрещено",

@@ -509,6 +509,7 @@
   "agentsRuleAllow": "Дозволити",
   "agentsRuleAsk": "Питати",
   "agentsRuleNever": "Ніколи",
+  "agentsRulePart": "{what}, лише «{part}»",
   "agentsRuleAllowTitle": "Дозволити «{what}» для всіх агентів?",
   "agentsRuleAllowWarning": "Тоді вони користуються цим без запиту, зокрема й у сценаріях. Перш ніж щось купити, вони все одно питають.",
   "agentsRuleForbids": "Ніколи не дозволено",

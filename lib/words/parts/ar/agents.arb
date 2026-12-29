@@ -213,6 +213,7 @@
   "agentsRuleAllow": "السماح",
   "agentsRuleAsk": "يسأل",
   "agentsRuleNever": "أبدًا",
+  "agentsRulePart": "{what}، «{part}» فقط",
   "agentsRuleAllowTitle": "السماح بـ «{what}» لكل الوكلاء؟",
   "agentsRuleAllowWarning": "سيستخدمونها حينها دون سؤالك، وفي الروتينات أيضًا. لكنهم سيظلون يسألونك قبل أن يشتروا شيئًا.",
   "agentsRuleForbids": "غير مسموح أبدًا",

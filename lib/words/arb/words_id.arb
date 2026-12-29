@@ -509,6 +509,7 @@
   "agentsRuleAllow": "Izinkan",
   "agentsRuleAsk": "Tanya",
   "agentsRuleNever": "Tidak pernah",
+  "agentsRulePart": "{what}, hanya “{part}”",
   "agentsRuleAllowTitle": "Izinkan “{what}” untuk semua agen?",
   "agentsRuleAllowWarning": "Agen lalu memakainya tanpa bertanya kepada Anda, juga dalam rutinitas. Agen tetap bertanya sebelum membeli sesuatu.",
   "agentsRuleForbids": "Tidak pernah diizinkan",

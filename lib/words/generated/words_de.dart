@@ -1959,7 +1959,7 @@ class WordsDe extends Words {
 
   @override
   String agentsRulePart(String what, String part) {
-    return '$what, only “$part”';
+    return '$what, nur „$part“';
   }
 
   @override

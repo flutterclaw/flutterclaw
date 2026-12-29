@@ -509,6 +509,7 @@
   "agentsRuleAllow": "อนุญาต",
   "agentsRuleAsk": "ถามก่อน",
   "agentsRuleNever": "ห้าม",
+  "agentsRulePart": "{what} เฉพาะ “{part}”",
   "agentsRuleAllowTitle": "อนุญาต “{what}” สำหรับเอเจนต์ทุกตัวใช่ไหม",
   "agentsRuleAllowWarning": "เอเจนต์จะใช้โดยไม่ถามคุณ รวมถึงในกิจวัตร แต่ยังถามก่อนซื้อสิ่งใด",
   "agentsRuleForbids": "ไม่อนุญาตเลย",

@@ -213,6 +213,7 @@
   "agentsRuleAllow": "Permitir",
   "agentsRuleAsk": "Perguntar",
   "agentsRuleNever": "Nunca",
+  "agentsRulePart": "{what}, só “{part}”",
   "agentsRuleAllowTitle": "Permitir “{what}” para todos os agentes?",
   "agentsRuleAllowWarning": "Eles passam a usar isso sem perguntar a você, inclusive em rotinas. Continuam perguntando antes de comprar algo.",
   "agentsRuleForbids": "Nunca permitido",

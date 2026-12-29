@@ -213,6 +213,7 @@
   "agentsRuleAllow": "Zezwalaj",
   "agentsRuleAsk": "Pytaj",
   "agentsRuleNever": "Nigdy",
+  "agentsRulePart": "{what}, tylko „{part}”",
   "agentsRuleAllowTitle": "Zezwolić wszystkim agentom na „{what}”?",
   "agentsRuleAllowWarning": "Będą wtedy z tego korzystać, nie pytając Cię o zgodę, także w rutynach. Nadal będą pytać, zanim coś kupią.",
   "agentsRuleForbids": "Zawsze zabronione",

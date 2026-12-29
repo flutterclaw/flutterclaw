@@ -119,7 +119,8 @@ void main() {
         200,
         scrollable: find.byType(Scrollable).last,
       );
-      await tester.ensureVisible(account);
+      // In the middle, as the bar covers the top.
+      await Scrollable.ensureVisible(tester.element(account), alignment: 0.5);
       await tester.pumpAndSettle();
       await tester.tap(account);
       await tester.pumpAndSettle();

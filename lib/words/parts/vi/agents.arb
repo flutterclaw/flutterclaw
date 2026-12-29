@@ -213,6 +213,7 @@
   "agentsRuleAllow": "Cho phép",
   "agentsRuleAsk": "Hỏi",
   "agentsRuleNever": "Không bao giờ",
+  "agentsRulePart": "{what}, chỉ “{part}”",
   "agentsRuleAllowTitle": "Cho phép mọi trợ lý dùng “{what}”?",
   "agentsRuleAllowWarning": "Khi đó, các trợ lý dùng mà không hỏi bạn, kể cả trong việc tự động. Các trợ lý vẫn hỏi trước khi mua gì đó.",
   "agentsRuleForbids": "Không bao giờ được phép",
