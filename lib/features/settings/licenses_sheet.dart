@@ -32,7 +32,7 @@ Future<List<PackageLicenses>> readLicenses([AssetBundle? bundle]) async {
   return [for (final name in names) (name: name, entries: byPackage[name]!)];
 }
 
-/// Of PRoot and what is in it. Only the edition with Linux has them, and the file.
+/// Of PRoot and what is in it. Only Android has them, and the file.
 Future<List<LicenseEntry>> _sandboxLicenses(AssetBundle bundle) async {
   final manifest = await AssetManifest.loadFromAssetBundle(bundle);
   if (!manifest.listAssets().contains(_sandbox)) return const [];

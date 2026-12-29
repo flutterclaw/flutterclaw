@@ -214,7 +214,7 @@ swift-collections
 Google ML Kit
 Google Play services
 
-The Android edition reads QR codes with the ML Kit of Google, under its terms: https://developers.google.com/ml-kit/terms
+The app for Android reads QR codes with the ML Kit of Google, under its terms: https://developers.google.com/ml-kit/terms
 
 The parts of Google Play services are used under the terms of the Android Software Development Kit: https://developer.android.com/studio/terms
 --------------------------------------------------------------------------------

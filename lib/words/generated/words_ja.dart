@@ -2545,6 +2545,13 @@ class WordsJa extends Words {
   String get appsRemove => '削除';
 
   @override
+  String get appsAbove => 'Open apps at any time';
+
+  @override
+  String get appsAboveMore =>
+      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+
+  @override
   String get appsAway => 'あなたがいないとき';
 
   @override
@@ -2560,41 +2567,6 @@ class WordsJa extends Words {
   @override
   String get appsWakeLock =>
       'PIN、パターン、指紋でロックするスマートフォンはロックされたままで、ロックを解除するまでエージェントはほかのアプリを使えません。スワイプで開くロックなら問題ありません。';
-
-  @override
-  String get appsStoreTitle => 'このエディションにはありません';
-
-  @override
-  String get appsStoreText =>
-      'Google Playでは、このようなアプリがほかのアプリを読んだりタップしたりすることは認められていません。GitHubのエディションではできます。';
-
-  @override
-  String get appsStoreGet => 'GitHubのエディションを見る';
-
-  @override
-  String get appsStoreMove =>
-      'このアプリと置き換わり、データは引き継がれます。スマートフォンがインストールを拒否する場合は、先にこのアプリを削除してください。削除するとデータも消えるため、その前に「ストレージとバックアップ」でバックアップを作成してください。';
-
-  @override
-  String get appsStoreCan => 'このエディションでできること';
-
-  @override
-  String get appsStoreOpen => 'アプリやリンクを開く';
-
-  @override
-  String get appsStoreOpenMore => 'エージェントがアプリ、ページ、地図上の場所を画面に表示します。';
-
-  @override
-  String get appsStoreShare => '下書きして渡す';
-
-  @override
-  String get appsStoreShareMore => 'メッセージ、メール、ファイルを用意します。送るのはあなたです';
-
-  @override
-  String get appsStoreClock => 'アラーム、タイマー、カレンダー、音楽';
-
-  @override
-  String get appsStoreClockMore => 'ほかのアプリを開かずに';
 
   @override
   String get askAllowed => '許可しました';
@@ -8464,13 +8436,6 @@ class WordsJa extends Words {
       'このスマートフォンでは実行できません。エージェントは、それがなくてもファイル、ウェブ、そのほかすべてを扱えます。';
 
   @override
-  String get phoneLinuxLeftOut => 'Google Playのアプリには含まれていません';
-
-  @override
-  String get phoneLinuxLeftOutWhy =>
-      'Google Playでは、アプリに付属していないプログラムをアプリが実行することは認められていません。FlutterClawのフルエディションなら実行できます。ストアではなく、GitHubのプロジェクトページにあります。';
-
-  @override
   String get phoneSound => 'What agents play';
 
   @override
@@ -11872,10 +11837,6 @@ class WordsJa extends Words {
 
   @override
   String get settingsSetReliabilityAuto =>
-      '充電中はスマートフォンが起きたままになります。バッテリー使用中は、可能なときはスリープし、数分ごとに接続を確認します。';
-
-  @override
-  String get settingsSetReliabilityAutoFull =>
       '充電中と、WhatsApp、Discord、Slack、Signalのいずれかが接続されている間のバッテリー使用中は、スマートフォンが起きたままになります。それ以外は数分ごとに接続を確認します。';
 
   @override
@@ -12899,12 +12860,6 @@ class WordsJa extends Words {
 
   @override
   String get welcomeNoteSignalAbout => '以前のチャットは引き続き読むことができます。';
-
-  @override
-  String get welcomeNotePlay => 'このバージョンにはない機能があります';
-
-  @override
-  String get welcomeNotePlayAbout => 'ほかのアプリの操作、場所の検知、Linuxコマンドの実行はできません。';
 
   @override
   String get welcomeNoteApple => 'このバージョンにはLinuxがありません';

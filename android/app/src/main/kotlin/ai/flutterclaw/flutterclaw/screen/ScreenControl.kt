@@ -58,7 +58,7 @@ class ScreenControl internal constructor(
     private val outbox = EventOutbox<ScreenEvent>(keepsUnheard = false)
     private val accessState = AccessState(context)
     private val apps = ProtectedApps(context, settings)
-    private val installed = InstalledApps(context, isOnScreen, apps::isProtected)
+    private val installed = InstalledApps(context, isOnScreen, isOperating = { service != null }, apps::isProtected)
     private val reader = ScreenReader()
     private val stillness = Stillness(now)
     private val supervision = Supervision(
@@ -180,7 +180,7 @@ class ScreenControl internal constructor(
         }
     }
 
-    override suspend fun apps(): List<ScreenApp> = withContext(worker) { installed.all() }
+    override suspend fun apps(isAll: Boolean): List<ScreenApp> = withContext(worker) { installed.list(isAll) }
 
     // endregion
     // region Touching
@@ -210,8 +210,11 @@ class ScreenControl internal constructor(
         if (supervision.isOn) openAndWait(packageName) else openAlone(packageName)
     }
 
+    override fun opensFromAnywhere() = installed.opensFromAnywhere()
+
+    override suspend fun openAddress(address: String) = installed.openAddress(address)
+
     private suspend fun openAlone(packageName: String) {
-        checkUnlocked()
         val launch = reporting { withContext(worker) { launchOf(packageName) } }
         installed.open(launch)
     }

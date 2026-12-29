@@ -83,7 +83,8 @@ final class PhoneTools implements HostToolProvider {
     for (final (_, offer) in offered)
       '${offer.descriptor.name}|${offer.isAvailable}|'
           '${offer.unavailableReason}|${offer.note}|'
-          '${offer.descriptor.isEager}|${offer.descriptor.description}|'
+          '${offer.descriptor.isEager}|${offer.descriptor.needsForeground}|'
+          '${offer.descriptor.description}|'
           '${canonicalJson(offer.descriptor.parameters)}',
   ];
 

@@ -3,7 +3,6 @@ import 'package:fc_runtime/fc_runtime.dart';
 import '../../phone/ability.dart';
 import '../../phone/phone.dart';
 import '../phone_tool.dart';
-import '../support/schema.dart';
 import 'screen_schema.dart';
 
 /// Everything the tool does, with what can go wrong at worst.
@@ -29,9 +28,7 @@ const Map<String, ToolRisk> screenActions = {
 
 /// The tool as [phone] can offer it now, or null where it can never work.
 HostTool? offerScreen(Phone phone) {
-  if (!phone.abilities.contains(PhoneAbility.screen)) {
-    return phone.facts.isAndroid ? _missing : null;
-  }
+  if (!phone.abilities.contains(PhoneAbility.screen)) return null;
   final refusal = refusalOf(phone, PhoneAbility.screen);
   final isOn = phone.permission(PhoneAbility.screen) == PermissionState.granted;
   return HostTool(
@@ -77,28 +74,3 @@ String _noteWhenOn(PhoneFacts facts) =>
     'use-the-phone says how to do it well; read it before the first longer '
     'errand. This is a ${facts.model} with Android ${facts.systemVersion}, and '
     'the names on its screen are in ${facts.language}.';
-
-/// In the edition from Google Play, so that agents tell their user why and what
-/// there is instead of trying.
-final HostTool _missing = HostTool(
-  isAvailable: false,
-  unavailableReason: _whyMissing,
-  isOwnerOnly: true,
-  note:
-      '$_whyMissing The tool open opens apps and links, and share, compose and '
-      'alarm hand something to other apps. If the user wants more, tell them '
-      'about the page "Use other apps" of FlutterClaw.',
-  descriptor: ToolDescriptor(
-    name: 'screen',
-    toolset: screenToolset,
-    risk: ToolRisk.control,
-    surfaces: const {Surface.app, Surface.client, Surface.directMessage},
-    description: 'Operates other apps on the screen of this phone.',
-    parameters: schema(const {}),
-  ),
-);
-
-const String _whyMissing =
-    'You cannot tap or read in other apps on this phone: Google Play does not '
-    'allow it, and this edition of FlutterClaw is from there. The edition from '
-    'GitHub can.';

@@ -2766,25 +2766,19 @@
   "@appsRemove": {
     "description": "Button that takes back a permission"
   },
+  "appsAbove": "Open apps at any time",
+  "@appsAbove": {
+    "description": "Row with a switch of Android behind it. Agents can open an app, a page or the map although the user has another app in front of them"
+  },
+  "appsAboveMore": "Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.",
+  "@appsAboveMore": {
+    "description": "Below appsAbove. The quoted words are the name of the page in the settings of Android, in the language of the user"
+  },
   "appsAway": "When you are not there",
   "appsWake": "Wake the screen",
   "appsWakeMore": "For routines and messages from you while the phone lies around. Agents use other apps then as if you had unlocked it.",
   "appsWakeOffMore": "Only a phone that answers all the time can do this. You turn that on in “Server”.",
   "appsWakeLock": "A phone with a PIN, a pattern or a fingerprint stays locked, and agents can’t use other apps until you unlock it. A lock that opens with a swipe is no obstacle.",
-  "appsStoreTitle": "Not in this edition",
-  "appsStoreText": "Google Play doesn’t allow apps like this one to tap and read in other apps. The edition from GitHub can do it.",
-  "appsStoreGet": "See the edition on GitHub",
-  "@appsStoreGet": {
-    "description": "Opens a web page with the downloads"
-  },
-  "appsStoreMove": "It takes the place of this app and keeps its data. If the phone refuses to install it, remove this app first. That deletes its data, so make a backup under Storage before.",
-  "appsStoreCan": "What works here",
-  "appsStoreOpen": "Open apps and links",
-  "appsStoreOpenMore": "Your agent brings an app, a page or a place on the map to the screen.",
-  "appsStoreShare": "Prepare and hand over",
-  "appsStoreShareMore": "A message, a mail or a file, which you send yourself",
-  "appsStoreClock": "Alarms, timers, calendar and music",
-  "appsStoreClockMore": "Without opening the other app",
   "askAllowed": "You allowed it",
   "askAllowedChat": "You allowed it for this chat",
   "askAllowedAlways": "You always allow it",
@@ -8915,11 +8909,6 @@
     "description": "An Android phone that cannot run Linux"
   },
   "phoneLinuxCannotWhy": "This phone can’t run it. Your agents work with files, the web and everything else without it.",
-  "phoneLinuxLeftOut": "Not in the app from Google Play",
-  "@phoneLinuxLeftOut": {
-    "description": "The app from Google Play comes without Linux, although the phone could run it"
-  },
-  "phoneLinuxLeftOutWhy": "Google Play doesn’t let an app run programs that don’t come with it. The full edition of FlutterClaw can. It is on the page of the project on GitHub, not in the store.",
   "phoneSound": "What agents play",
   "@phoneSound": {
     "description": "Kind of notification in the settings of Android: the controls for music or a podcast that an agent plays"
@@ -10527,7 +10516,7 @@
   "searchWordsWebSearch": "internet, Google, Brave, Tavily, DuckDuckGo, SearXNG, search engine, API key",
   "searchWordsLinux": "terminal, shell, command line, sandbox, packages, Alpine",
   "searchWordsLending": "permissions, privacy, calendar, reminders, contacts, location, health, photos, camera, alarms, notifications, screen, clipboard",
-  "searchWordsApps": "accessibility, screen, tap, type, operate, control, automation, Google Play, wake, WhatsApp",
+  "searchWordsApps": "accessibility, screen, tap, type, operate, control, automation, wake, WhatsApp",
   "searchWordsLendingHistory": "log, what agents did, record, who used the camera, who used the location",
   "searchWordsNotifications": "alerts, sounds, badge, banners, quiet, push",
   "searchWordsVoice": "talk, speech, speaking, listening, microphone, dictation, read aloud, language of the voice",
@@ -12135,13 +12124,9 @@
     "description": "Row and title. Whether the phone stays awake to answer at once, or saves battery"
   },
   "settingsSetReliabilityText": "This is about the time while the screen is off. It changes nothing if agents can be reached only while the app is open.",
-  "settingsSetReliabilityAuto": "The phone stays awake while it charges. On battery it sleeps where it can and looks at its connections every few minutes.",
+  "settingsSetReliabilityAuto": "The phone stays awake while it charges, and on battery while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes.",
   "@settingsSetReliabilityAuto": {
-    "description": "What happens without a choice, in the edition from Google Play"
-  },
-  "settingsSetReliabilityAutoFull": "The phone stays awake while it charges, and on battery while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes.",
-  "@settingsSetReliabilityAutoFull": {
-    "description": "The same as settingsSetReliabilityAuto, in the edition from GitHub"
+    "description": "What happens without a choice"
   },
   "settingsSetReliabilityMaximum": "Always at once",
   "settingsSetReliabilityMaximumMore": "The phone never sleeps. Best on a charger: it needs much more battery.",
@@ -12866,9 +12851,9 @@
     }
   },
   "welcomeNotePlaceAbout": "Open the routine and allow the location, also while the app is closed.",
-  "welcomeNotePlaceMissing": "This edition can’t notice places, so it does not run. The edition from GitHub can.",
+  "welcomeNotePlaceMissing": "This phone can’t notice places, so it does not run.",
   "@welcomeNotePlaceMissing": {
-    "description": "Below welcomeNotePlace, in the app from the Play Store. “It” is the routine"
+    "description": "Below welcomeNotePlace, on a phone without a location. “It” is the routine"
   },
   "welcomeNoteLeftOut": "“{name}” is not among your routines",
   "@welcomeNoteLeftOut": {
@@ -13015,8 +13000,6 @@
   },
   "welcomeNoteSignal": "New Signal messages start new chats",
   "welcomeNoteSignalAbout": "The old chats are still there to read.",
-  "welcomeNotePlay": "Some things are not in this version",
-  "welcomeNotePlayAbout": "It can’t control other apps, notice places or run Linux commands.",
   "welcomeNoteApple": "Linux is not in this version",
   "welcomeNoteAppleAbout": "Your agents can’t run commands on this device any more.",
   "whenNow": "now",

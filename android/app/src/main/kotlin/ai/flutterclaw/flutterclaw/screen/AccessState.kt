@@ -19,6 +19,7 @@ internal class AccessState(private val context: Context) {
     private val switch = AccessSwitch(context, component)
 
     fun current(): ScreenAccess {
+        if (!switch.exists) return ScreenAccess.UNSUPPORTED
         val enabled = Settings.Secure.getString(
             context.contentResolver,
             Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,

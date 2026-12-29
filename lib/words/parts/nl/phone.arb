@@ -206,7 +206,5 @@
   "phoneLinuxNotHere": "Niet op iPhone en iPad",
   "phoneLinuxNotHereWhy": "iOS laat apps geen andere programma’s draaien. Je agents werken ook zonder met bestanden, het web en al het andere.",
   "phoneLinuxCannot": "Niet op deze telefoon",
-  "phoneLinuxCannotWhy": "Deze telefoon kan het niet draaien. Je agents werken ook zonder met bestanden, het web en al het andere.",
-  "phoneLinuxLeftOut": "Niet in de app van Google Play",
-  "phoneLinuxLeftOutWhy": "Google Play laat een app geen programma’s draaien die niet zijn meegeleverd. De volledige editie van FlutterClaw kan dat wel. Die staat op de pagina van het project op GitHub, niet in de winkel."
+  "phoneLinuxCannotWhy": "Deze telefoon kan het niet draaien. Je agents werken ook zonder met bestanden, het web en al het andere."
 }

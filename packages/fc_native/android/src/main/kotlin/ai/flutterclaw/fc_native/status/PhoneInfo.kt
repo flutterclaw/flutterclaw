@@ -4,7 +4,6 @@ import ai.flutterclaw.fc_native.NativeInfo
 import ai.flutterclaw.fc_native.NativeResources
 import android.app.ActivityManager
 import android.content.Context
-import android.content.pm.PackageManager
 import android.os.Build
 import android.os.PowerManager
 import android.os.StatFs
@@ -12,14 +11,14 @@ import android.os.SystemClock
 import android.provider.Settings
 import androidx.core.content.pm.PackageInfoCompat
 
-/** What the phone and this build are. */
+/** What the phone and the app are. */
 internal class PhoneInfo(
     private val context: Context,
     private val hasSandbox: Boolean,
     private val hasScreenControl: Boolean,
 ) {
     fun info(): NativeInfo {
-        val app = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_META_DATA)
+        val app = context.packageManager.getPackageInfo(context.packageName, 0)
         val model = model()
         return NativeInfo(
             osVersion = Build.VERSION.RELEASE,
@@ -32,7 +31,6 @@ internal class PhoneInfo(
             appVersion = app.versionName.orEmpty(),
             buildNumber = PackageInfoCompat.getLongVersionCode(app).toString(),
             packageName = context.packageName,
-            flavor = app.applicationInfo?.metaData?.getString(FLAVOR) ?: "play",
             hasSandbox = hasSandbox,
             hasScreenControl = hasScreenControl,
             hasLiveRuns = Build.VERSION.SDK_INT >= 36,
@@ -63,8 +61,6 @@ internal class PhoneInfo(
     }
 
     private companion object {
-        /** Set by the app module for each flavor. */
-        const val FLAVOR = "ai.flutterclaw.fc_native.flavor"
         const val TABLET_WIDTH = 600
     }
 }

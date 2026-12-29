@@ -2656,6 +2656,13 @@ class WordsPl extends Words {
   String get appsRemove => 'Usuń';
 
   @override
+  String get appsAbove => 'Open apps at any time';
+
+  @override
+  String get appsAboveMore =>
+      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+
+  @override
   String get appsAway => 'Gdy Cię przy tym nie ma';
 
   @override
@@ -2672,43 +2679,6 @@ class WordsPl extends Words {
   @override
   String get appsWakeLock =>
       'Telefon z kodem PIN, wzorem lub odciskiem palca pozostaje zablokowany i agenci nie mogą używać innych aplikacji, dopóki go nie odblokujesz. Blokada otwierana przesunięciem palcem nie przeszkadza.';
-
-  @override
-  String get appsStoreTitle => 'Nie w tej edycji';
-
-  @override
-  String get appsStoreText =>
-      'Google Play nie pozwala, aby aplikacje takie jak ta dotykały i czytały w innych aplikacjach. Potrafi to edycja z GitHub.';
-
-  @override
-  String get appsStoreGet => 'Zobacz edycję na GitHub';
-
-  @override
-  String get appsStoreMove =>
-      'Zajmuje miejsce tej aplikacji i zachowuje jej dane. Jeśli telefon odmówi instalacji, najpierw usuń tę aplikację. To usunie jej dane, więc przedtem utwórz kopię zapasową w sekcji „Dane i kopia zapasowa”.';
-
-  @override
-  String get appsStoreCan => 'Co działa tutaj';
-
-  @override
-  String get appsStoreOpen => 'Otwieranie aplikacji i linków';
-
-  @override
-  String get appsStoreOpenMore =>
-      'Twój agent wyświetla na ekranie aplikację, stronę lub miejsce na mapie.';
-
-  @override
-  String get appsStoreShare => 'Przygotowanie i przekazanie';
-
-  @override
-  String get appsStoreShareMore =>
-      'Wiadomość, e-mail lub plik, który wysyłasz samodzielnie';
-
-  @override
-  String get appsStoreClock => 'Alarmy, minutniki, kalendarz i muzyka';
-
-  @override
-  String get appsStoreClockMore => 'Bez otwierania innej aplikacji';
 
   @override
   String get askAllowed => 'Dozwolone przez Ciebie';
@@ -8786,13 +8756,6 @@ class WordsPl extends Words {
       'Ten telefon nie może go uruchomić. Twoi agenci pracują z plikami, internetem i wszystkim innym bez niego.';
 
   @override
-  String get phoneLinuxLeftOut => 'Niedostępny w aplikacji z Google Play';
-
-  @override
-  String get phoneLinuxLeftOutWhy =>
-      'Google Play nie pozwala aplikacjom uruchamiać programów, które nie są do nich dołączone. Pełna edycja FlutterClaw to potrafi. Jest na stronie projektu na GitHub, nie w sklepie.';
-
-  @override
   String get phoneSound => 'What agents play';
 
   @override
@@ -12402,10 +12365,6 @@ class WordsPl extends Words {
 
   @override
   String get settingsSetReliabilityAuto =>
-      'Telefon nie usypia podczas ładowania. Na baterii śpi, gdy może, i co kilka minut sprawdza swoje połączenia.';
-
-  @override
-  String get settingsSetReliabilityAutoFull =>
       'Telefon nie usypia podczas ładowania, a na baterii wtedy, gdy połączony jest WhatsApp, Discord, Slack lub Signal. W przeciwnym razie co kilka minut sprawdza swoje połączenia.';
 
   @override
@@ -13528,13 +13487,6 @@ class WordsPl extends Words {
 
   @override
   String get welcomeNoteSignalAbout => 'Stare czaty nadal można czytać.';
-
-  @override
-  String get welcomeNotePlay => 'Niektórych rzeczy nie ma w tej wersji';
-
-  @override
-  String get welcomeNotePlayAbout =>
-      'Nie może sterować innymi aplikacjami, zauważać miejsc ani wykonywać poleceń Linuksa.';
 
   @override
   String get welcomeNoteApple => 'W tej wersji nie ma Linuksa';

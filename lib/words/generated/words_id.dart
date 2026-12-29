@@ -2622,6 +2622,13 @@ class WordsId extends Words {
   String get appsRemove => 'Hapus';
 
   @override
+  String get appsAbove => 'Open apps at any time';
+
+  @override
+  String get appsAboveMore =>
+      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+
+  @override
   String get appsAway => 'Saat Anda tidak ada';
 
   @override
@@ -2638,43 +2645,6 @@ class WordsId extends Words {
   @override
   String get appsWakeLock =>
       'Ponsel dengan PIN, pola, atau sidik jari tetap terkunci, dan agen tidak bisa memakai aplikasi lain sampai Anda membuka kuncinya. Kunci yang terbuka dengan geser bukan halangan.';
-
-  @override
-  String get appsStoreTitle => 'Tidak ada di edisi ini';
-
-  @override
-  String get appsStoreText =>
-      'Google Play tidak mengizinkan aplikasi seperti ini mengetuk dan membaca di aplikasi lain. Edisi dari GitHub bisa.';
-
-  @override
-  String get appsStoreGet => 'Lihat edisi di GitHub';
-
-  @override
-  String get appsStoreMove =>
-      'Edisi itu menggantikan aplikasi ini dan menyimpan datanya. Jika ponsel menolak memasangnya, hapus dulu aplikasi ini. Menghapusnya akan menghapus datanya, jadi buat cadangan di “Penyimpanan” sebelumnya.';
-
-  @override
-  String get appsStoreCan => 'Yang berfungsi di sini';
-
-  @override
-  String get appsStoreOpen => 'Membuka aplikasi dan link';
-
-  @override
-  String get appsStoreOpenMore =>
-      'Agen Anda menampilkan aplikasi, halaman, atau tempat di peta ke layar.';
-
-  @override
-  String get appsStoreShare => 'Menyiapkan lalu menyerahkan';
-
-  @override
-  String get appsStoreShareMore =>
-      'Pesan, email, atau file, yang Anda kirim sendiri';
-
-  @override
-  String get appsStoreClock => 'Alarm, timer, kalender, dan musik';
-
-  @override
-  String get appsStoreClockMore => 'Tanpa membuka aplikasi lain itu';
 
   @override
   String get askAllowed => 'Anda mengizinkannya';
@@ -8684,13 +8654,6 @@ class WordsId extends Words {
       'Ponsel ini tidak bisa menjalankannya. Agen Anda tetap bisa bekerja dengan file, web, dan semua hal lain tanpanya.';
 
   @override
-  String get phoneLinuxLeftOut => 'Tidak ada di aplikasi dari Google Play';
-
-  @override
-  String get phoneLinuxLeftOutWhy =>
-      'Google Play tidak mengizinkan aplikasi menjalankan program yang bukan bawaannya. Edisi lengkap FlutterClaw bisa. Edisi itu ada di halaman proyek di GitHub, bukan di toko aplikasi.';
-
-  @override
   String get phoneSound => 'What agents play';
 
   @override
@@ -12213,10 +12176,6 @@ class WordsId extends Words {
 
   @override
   String get settingsSetReliabilityAuto =>
-      'Ponsel tetap terjaga selagi diisi daya. Saat memakai baterai, ponsel tidur bila bisa dan memeriksa koneksinya setiap beberapa menit.';
-
-  @override
-  String get settingsSetReliabilityAutoFull =>
       'Ponsel tetap terjaga selagi diisi daya, dan saat memakai baterai selagi WhatsApp, Discord, Slack, atau Signal terhubung. Selain itu, ponsel memeriksa koneksinya setiap beberapa menit.';
 
   @override
@@ -13289,13 +13248,6 @@ class WordsId extends Words {
 
   @override
   String get welcomeNoteSignalAbout => 'Chat lama masih ada untuk dibaca.';
-
-  @override
-  String get welcomeNotePlay => 'Beberapa hal tidak ada di versi ini';
-
-  @override
-  String get welcomeNotePlayAbout =>
-      'Versi ini tidak bisa mengendalikan aplikasi lain, mengenali tempat, atau menjalankan perintah Linux.';
 
   @override
   String get welcomeNoteApple => 'Linux tidak ada di versi ini';

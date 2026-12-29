@@ -130,8 +130,11 @@ stays as it is; version 1 never sent one.
 What a user made or set up and will miss is told after the update, by name where there is one
 (`leftover_import.dart`): rules, watchers and places without a successor, the action center, plugins,
 browser sign-ins, the sign-in for ClawHub, the web address for tasks, old Signal chats and the search
-service. The rest is only listed here. What only the edition lacks, Linux and the control of other apps in the
-one from Google Play and on iOS, the app says there itself.
+service. The rest is only listed here. That there is no Linux on iOS, the app says there itself.
+
+The app for Android has the id and the key of version 1, so it is installed over it and over every version
+2, and the rights that the user gave stay. The names of the services that the user switches on in the
+settings must not change, because Android keeps the switch by the name.
 
 - OAuth connections and e-mail accounts of version 1: they could not be created in
   the app and none of their code worked.

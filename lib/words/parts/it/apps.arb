@@ -37,16 +37,5 @@
   "appsWake": "Accendere lo schermo",
   "appsWakeMore": "Per le routine e i tuoi messaggi mentre nessuno usa il telefono. Gli agenti usano allora le altre app come se lo avessi sbloccato tu.",
   "appsWakeOffMore": "Può farlo solo un telefono che risponde sempre. Si attiva in “Server”.",
-  "appsWakeLock": "Un telefono con PIN, sequenza o impronta resta bloccato, e gli agenti non possono usare altre app finché non lo sblocchi. Un blocco che si apre scorrendo il dito non è un ostacolo.",
-  "appsStoreTitle": "Non in questa edizione",
-  "appsStoreText": "Google Play non consente ad app come questa di toccare e leggere nelle altre app. L’edizione di GitHub può farlo.",
-  "appsStoreGet": "Vedi l’edizione su GitHub",
-  "appsStoreMove": "Prende il posto di questa app e ne conserva i dati. Se il telefono si rifiuta di installarla, rimuovi prima questa app. Così i suoi dati vengono eliminati, quindi fai prima un backup in “Archiviazione e backup”.",
-  "appsStoreCan": "Cosa funziona qui",
-  "appsStoreOpen": "Aprire app e link",
-  "appsStoreOpenMore": "Il tuo agente porta sullo schermo un’app, una pagina o un luogo sulla mappa.",
-  "appsStoreShare": "Preparare e passare a te",
-  "appsStoreShareMore": "Un messaggio, un’email o un file, che invii tu",
-  "appsStoreClock": "Sveglie, timer, calendario e musica",
-  "appsStoreClockMore": "Senza aprire l’altra app"
+  "appsWakeLock": "Un telefono con PIN, sequenza o impronta resta bloccato, e gli agenti non possono usare altre app finché non lo sblocchi. Un blocco che si apre scorrendo il dito non è un ostacolo."
 }

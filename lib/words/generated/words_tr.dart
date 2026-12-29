@@ -2635,6 +2635,13 @@ class WordsTr extends Words {
   String get appsRemove => 'Kaldır';
 
   @override
+  String get appsAbove => 'Open apps at any time';
+
+  @override
+  String get appsAboveMore =>
+      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+
+  @override
   String get appsAway => 'Siz başında değilken';
 
   @override
@@ -2651,43 +2658,6 @@ class WordsTr extends Words {
   @override
   String get appsWakeLock =>
       'PIN, desen veya parmak iziyle korunan telefon kilitli kalır ve siz kilidi açana kadar ajanlar diğer uygulamaları kullanamaz. Kaydırarak açılan kilit engel değildir.';
-
-  @override
-  String get appsStoreTitle => 'Bu sürümde yok';
-
-  @override
-  String get appsStoreText =>
-      'Google Play, bunun gibi uygulamaların diğer uygulamalarda dokunmasına ve okumasına izin vermiyor. GitHub’daki sürüm bunu yapabilir.';
-
-  @override
-  String get appsStoreGet => 'GitHub’daki sürüme bak';
-
-  @override
-  String get appsStoreMove =>
-      'Bu uygulamanın yerini alır ve verilerini korur. Telefon yüklemeyi reddederse önce bu uygulamayı kaldırın. Bu, verilerini siler; bu yüzden önce “Depolama ve yedek” bölümünden yedek alın.';
-
-  @override
-  String get appsStoreCan => 'Burada çalışanlar';
-
-  @override
-  String get appsStoreOpen => 'Uygulama ve bağlantı açmak';
-
-  @override
-  String get appsStoreOpenMore =>
-      'Ajanınız bir uygulamayı, bir sayfayı veya haritada bir yeri ekrana getirir.';
-
-  @override
-  String get appsStoreShare => 'Hazırlayıp size bırakmak';
-
-  @override
-  String get appsStoreShareMore =>
-      'Kendinizin gönderdiği bir mesaj, e-posta veya dosya';
-
-  @override
-  String get appsStoreClock => 'Alarmlar, zamanlayıcılar, takvim ve müzik';
-
-  @override
-  String get appsStoreClockMore => 'Diğer uygulamayı açmadan';
 
   @override
   String get askAllowed => 'İzin verdiniz';
@@ -8712,13 +8682,6 @@ class WordsTr extends Words {
       'Bu telefon onu çalıştıramıyor. Ajanlarınız o olmadan da dosyalarla, web ile ve diğer her şeyle çalışır.';
 
   @override
-  String get phoneLinuxLeftOut => 'Google Play’deki uygulamada yok';
-
-  @override
-  String get phoneLinuxLeftOutWhy =>
-      'Google Play, bir uygulamanın kendisiyle gelmeyen programları çalıştırmasına izin vermez. FlutterClaw’un tam sürümü bunu yapabilir. O sürüm mağazada değil, projenin GitHub’daki sayfasındadır.';
-
-  @override
   String get phoneSound => 'What agents play';
 
   @override
@@ -12263,10 +12226,6 @@ class WordsTr extends Words {
 
   @override
   String get settingsSetReliabilityAuto =>
-      'Telefon şarj olurken uyanık kalır. Pildeyken mümkün olduğunda uyur ve bağlantılarına birkaç dakikada bir bakar.';
-
-  @override
-  String get settingsSetReliabilityAutoFull =>
       'Telefon şarj olurken, pildeyken de WhatsApp, Discord, Slack veya Signal bağlı olduğu sürece uyanık kalır. Aksi hâlde bağlantılarına birkaç dakikada bir bakar.';
 
   @override
@@ -13358,13 +13317,6 @@ class WordsTr extends Words {
   @override
   String get welcomeNoteSignalAbout =>
       'Eski sohbetler okunmak üzere hâlâ duruyor.';
-
-  @override
-  String get welcomeNotePlay => 'Bazı şeyler bu sürümde yok';
-
-  @override
-  String get welcomeNotePlayAbout =>
-      'Diğer uygulamaları kontrol edemez, yerleri fark edemez ve Linux komutları çalıştıramaz.';
 
   @override
   String get welcomeNoteApple => 'Bu sürümde Linux yok';

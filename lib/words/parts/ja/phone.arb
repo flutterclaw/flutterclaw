@@ -206,7 +206,5 @@
   "phoneLinuxNotHere": "iPhoneとiPadでは利用不可",
   "phoneLinuxNotHereWhy": "iOSでは、アプリがほかのプログラムを実行することはできません。エージェントは、それがなくてもファイル、ウェブ、そのほかすべてを扱えます。",
   "phoneLinuxCannot": "このスマートフォンでは利用不可",
-  "phoneLinuxCannotWhy": "このスマートフォンでは実行できません。エージェントは、それがなくてもファイル、ウェブ、そのほかすべてを扱えます。",
-  "phoneLinuxLeftOut": "Google Playのアプリには含まれていません",
-  "phoneLinuxLeftOutWhy": "Google Playでは、アプリに付属していないプログラムをアプリが実行することは認められていません。FlutterClawのフルエディションなら実行できます。ストアではなく、GitHubのプロジェクトページにあります。"
+  "phoneLinuxCannotWhy": "このスマートフォンでは実行できません。エージェントは、それがなくてもファイル、ウェブ、そのほかすべてを扱えます。"
 }

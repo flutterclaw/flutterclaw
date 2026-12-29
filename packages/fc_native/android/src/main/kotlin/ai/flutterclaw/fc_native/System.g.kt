@@ -552,7 +552,12 @@ enum class NativeSettingsPage(val raw: Int) {
   DISPLAY(8),
   SOUND(9),
   /** Where a screen lock is set up. */
-  SCREEN_LOCK(10);
+  SCREEN_LOCK(10),
+  /**
+   * Whether the app may show itself above others, and so open something while
+   * another one is in front.
+   */
+  ABOVE_OTHERS(11);
 
   companion object {
     private val pigeonValues = values()
@@ -631,11 +636,9 @@ data class NativeInfo (
   val appVersion: String,
   val buildNumber: String,
   val packageName: String,
-  /** `play` or `full` on Android, `ios` on iOS. */
-  val flavor: String,
-  /** Whether this build can have a Linux sandbox, installed or not. */
+  /** Whether there can be a Linux sandbox, installed or not. */
   val hasSandbox: Boolean,
-  /** Whether this build can operate other apps, allowed or not. */
+  /** Whether other apps can be operated, allowed or not. */
   val hasScreenControl: Boolean,
   /** Whether a running task can be shown as a Live Activity or Live Update. */
   val hasLiveRuns: Boolean
@@ -652,11 +655,10 @@ data class NativeInfo (
       val appVersion = pigeonVar_list[6] as String
       val buildNumber = pigeonVar_list[7] as String
       val packageName = pigeonVar_list[8] as String
-      val flavor = pigeonVar_list[9] as String
-      val hasSandbox = pigeonVar_list[10] as Boolean
-      val hasScreenControl = pigeonVar_list[11] as Boolean
-      val hasLiveRuns = pigeonVar_list[12] as Boolean
-      return NativeInfo(osVersion, apiLevel, manufacturer, model, deviceName, isTablet, appVersion, buildNumber, packageName, flavor, hasSandbox, hasScreenControl, hasLiveRuns)
+      val hasSandbox = pigeonVar_list[9] as Boolean
+      val hasScreenControl = pigeonVar_list[10] as Boolean
+      val hasLiveRuns = pigeonVar_list[11] as Boolean
+      return NativeInfo(osVersion, apiLevel, manufacturer, model, deviceName, isTablet, appVersion, buildNumber, packageName, hasSandbox, hasScreenControl, hasLiveRuns)
     }
   }
   fun toList(): List<Any?> {
@@ -670,7 +672,6 @@ data class NativeInfo (
       appVersion,
       buildNumber,
       packageName,
-      flavor,
       hasSandbox,
       hasScreenControl,
       hasLiveRuns,
@@ -684,7 +685,7 @@ data class NativeInfo (
       return true
     }
     val other = other as NativeInfo
-    return SystemPigeonUtils.deepEquals(this.osVersion, other.osVersion) && SystemPigeonUtils.deepEquals(this.apiLevel, other.apiLevel) && SystemPigeonUtils.deepEquals(this.manufacturer, other.manufacturer) && SystemPigeonUtils.deepEquals(this.model, other.model) && SystemPigeonUtils.deepEquals(this.deviceName, other.deviceName) && SystemPigeonUtils.deepEquals(this.isTablet, other.isTablet) && SystemPigeonUtils.deepEquals(this.appVersion, other.appVersion) && SystemPigeonUtils.deepEquals(this.buildNumber, other.buildNumber) && SystemPigeonUtils.deepEquals(this.packageName, other.packageName) && SystemPigeonUtils.deepEquals(this.flavor, other.flavor) && SystemPigeonUtils.deepEquals(this.hasSandbox, other.hasSandbox) && SystemPigeonUtils.deepEquals(this.hasScreenControl, other.hasScreenControl) && SystemPigeonUtils.deepEquals(this.hasLiveRuns, other.hasLiveRuns)
+    return SystemPigeonUtils.deepEquals(this.osVersion, other.osVersion) && SystemPigeonUtils.deepEquals(this.apiLevel, other.apiLevel) && SystemPigeonUtils.deepEquals(this.manufacturer, other.manufacturer) && SystemPigeonUtils.deepEquals(this.model, other.model) && SystemPigeonUtils.deepEquals(this.deviceName, other.deviceName) && SystemPigeonUtils.deepEquals(this.isTablet, other.isTablet) && SystemPigeonUtils.deepEquals(this.appVersion, other.appVersion) && SystemPigeonUtils.deepEquals(this.buildNumber, other.buildNumber) && SystemPigeonUtils.deepEquals(this.packageName, other.packageName) && SystemPigeonUtils.deepEquals(this.hasSandbox, other.hasSandbox) && SystemPigeonUtils.deepEquals(this.hasScreenControl, other.hasScreenControl) && SystemPigeonUtils.deepEquals(this.hasLiveRuns, other.hasLiveRuns)
   }
 
   override fun hashCode(): Int {
@@ -698,14 +699,13 @@ data class NativeInfo (
     result = 31 * result + SystemPigeonUtils.deepHash(this.appVersion)
     result = 31 * result + SystemPigeonUtils.deepHash(this.buildNumber)
     result = 31 * result + SystemPigeonUtils.deepHash(this.packageName)
-    result = 31 * result + SystemPigeonUtils.deepHash(this.flavor)
     result = 31 * result + SystemPigeonUtils.deepHash(this.hasSandbox)
     result = 31 * result + SystemPigeonUtils.deepHash(this.hasScreenControl)
     result = 31 * result + SystemPigeonUtils.deepHash(this.hasLiveRuns)
     return result
   }
   override fun toString(): String {
-    return "NativeInfo(osVersion=$osVersion, apiLevel=$apiLevel, manufacturer=$manufacturer, model=$model, deviceName=$deviceName, isTablet=$isTablet, appVersion=$appVersion, buildNumber=$buildNumber, packageName=$packageName, flavor=$flavor, hasSandbox=$hasSandbox, hasScreenControl=$hasScreenControl, hasLiveRuns=$hasLiveRuns)"
+    return "NativeInfo(osVersion=$osVersion, apiLevel=$apiLevel, manufacturer=$manufacturer, model=$model, deviceName=$deviceName, isTablet=$isTablet, appVersion=$appVersion, buildNumber=$buildNumber, packageName=$packageName, hasSandbox=$hasSandbox, hasScreenControl=$hasScreenControl, hasLiveRuns=$hasLiveRuns)"
   }
 }
 

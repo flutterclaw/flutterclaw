@@ -122,8 +122,6 @@
   "welcomeNoteWebhookAbout": "Končí na :8642/v1/tasks. Zapnete ji tím, že v části „Tento telefon“ povolíte připojení jiných agentů. Klíč zůstává stejný.",
   "welcomeNoteSignal": "Nové zprávy ze Signal začínají nové chaty",
   "welcomeNoteSignalAbout": "Staré chaty si stále můžete přečíst.",
-  "welcomeNotePlay": "Některé věci v této verzi nejsou",
-  "welcomeNotePlayAbout": "Neumí ovládat jiné aplikace, všímat si míst ani spouštět příkazy Linuxu.",
   "welcomeNoteApple": "Linux v této verzi není",
   "welcomeNoteAppleAbout": "Vaši agenti už v tomto zařízení nemohou spouštět příkazy."
 }

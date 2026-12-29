@@ -122,8 +122,6 @@
   "welcomeNoteWebhookAbout": "ที่อยู่ลงท้ายด้วย :8642/v1/tasks ให้เอเจนต์อื่นเชื่อมต่อใน “โทรศัพท์เครื่องนี้” เพื่อเปิดใช้ คีย์ยังเป็นอันเดิม",
   "welcomeNoteSignal": "ข้อความ Signal ใหม่จะเริ่มแชทใหม่",
   "welcomeNoteSignalAbout": "แชทเก่ายังเปิดอ่านได้",
-  "welcomeNotePlay": "บางอย่างไม่มีในเวอร์ชันนี้",
-  "welcomeNotePlayAbout": "ควบคุมแอปอื่น รับรู้สถานที่ หรือรันคำสั่ง Linux ไม่ได้",
   "welcomeNoteApple": "เวอร์ชันนี้ไม่มี Linux",
   "welcomeNoteAppleAbout": "เอเจนต์ของคุณรันคำสั่งบนอุปกรณ์เครื่องนี้ไม่ได้อีกแล้ว"
 }

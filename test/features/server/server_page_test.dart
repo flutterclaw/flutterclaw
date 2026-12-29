@@ -156,15 +156,6 @@ void main() {
     });
   }
 
-  testWidgets('Linux says what is missing: the edition, not the phone', (
-    tester,
-  ) async {
-    app.linux.state.value = const LinuxUnsupported(isLeftOut: true);
-    await show(tester);
-    await to(tester, 'Not in the app from Google Play');
-    expect(find.text('Not on this phone'), findsNothing);
-  });
-
   testWidgets('is reached from the settings too', (tester) async {
     await app.pump(
       tester,
@@ -262,11 +253,8 @@ void main() {
     await show(tester);
     await tester.tap(await to(tester, shownWords.serverReliability));
     await tester.pumpAndSettle();
-    // What the edition from GitHub does without a choice.
-    expect(
-      find.text(shownWords.settingsSetReliabilityAutoFull),
-      findsOneWidget,
-    );
+    // What happens without a choice.
+    expect(find.text(shownWords.settingsSetReliabilityAuto), findsOneWidget);
     await tester.tap(find.text(shownWords.settingsSetReliabilityMaximum).last);
     await tester.pumpAndSettle();
     expect(app.thisPhone.settings['energy.reliability'], 'maximum');

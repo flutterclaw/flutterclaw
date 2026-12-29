@@ -4276,6 +4276,18 @@ abstract class Words {
   /// **'Remove'**
   String get appsRemove;
 
+  /// Row with a switch of Android behind it. Agents can open an app, a page or the map although the user has another app in front of them
+  ///
+  /// In en, this message translates to:
+  /// **'Open apps at any time'**
+  String get appsAbove;
+
+  /// Below appsAbove. The quoted words are the name of the page in the settings of Android, in the language of the user
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.'**
+  String get appsAboveMore;
+
   /// No description provided for @appsAway.
   ///
   /// In en, this message translates to:
@@ -4305,72 +4317,6 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'A phone with a PIN, a pattern or a fingerprint stays locked, and agents can’t use other apps until you unlock it. A lock that opens with a swipe is no obstacle.'**
   String get appsWakeLock;
-
-  /// No description provided for @appsStoreTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Not in this edition'**
-  String get appsStoreTitle;
-
-  /// No description provided for @appsStoreText.
-  ///
-  /// In en, this message translates to:
-  /// **'Google Play doesn’t allow apps like this one to tap and read in other apps. The edition from GitHub can do it.'**
-  String get appsStoreText;
-
-  /// Opens a web page with the downloads
-  ///
-  /// In en, this message translates to:
-  /// **'See the edition on GitHub'**
-  String get appsStoreGet;
-
-  /// No description provided for @appsStoreMove.
-  ///
-  /// In en, this message translates to:
-  /// **'It takes the place of this app and keeps its data. If the phone refuses to install it, remove this app first. That deletes its data, so make a backup under Storage before.'**
-  String get appsStoreMove;
-
-  /// No description provided for @appsStoreCan.
-  ///
-  /// In en, this message translates to:
-  /// **'What works here'**
-  String get appsStoreCan;
-
-  /// No description provided for @appsStoreOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'Open apps and links'**
-  String get appsStoreOpen;
-
-  /// No description provided for @appsStoreOpenMore.
-  ///
-  /// In en, this message translates to:
-  /// **'Your agent brings an app, a page or a place on the map to the screen.'**
-  String get appsStoreOpenMore;
-
-  /// No description provided for @appsStoreShare.
-  ///
-  /// In en, this message translates to:
-  /// **'Prepare and hand over'**
-  String get appsStoreShare;
-
-  /// No description provided for @appsStoreShareMore.
-  ///
-  /// In en, this message translates to:
-  /// **'A message, a mail or a file, which you send yourself'**
-  String get appsStoreShareMore;
-
-  /// No description provided for @appsStoreClock.
-  ///
-  /// In en, this message translates to:
-  /// **'Alarms, timers, calendar and music'**
-  String get appsStoreClock;
-
-  /// No description provided for @appsStoreClockMore.
-  ///
-  /// In en, this message translates to:
-  /// **'Without opening the other app'**
-  String get appsStoreClockMore;
 
   /// No description provided for @askAllowed.
   ///
@@ -14014,18 +13960,6 @@ abstract class Words {
   /// **'This phone can’t run it. Your agents work with files, the web and everything else without it.'**
   String get phoneLinuxCannotWhy;
 
-  /// The app from Google Play comes without Linux, although the phone could run it
-  ///
-  /// In en, this message translates to:
-  /// **'Not in the app from Google Play'**
-  String get phoneLinuxLeftOut;
-
-  /// No description provided for @phoneLinuxLeftOutWhy.
-  ///
-  /// In en, this message translates to:
-  /// **'Google Play doesn’t let an app run programs that don’t come with it. The full edition of FlutterClaw can. It is on the page of the project on GitHub, not in the store.'**
-  String get phoneLinuxLeftOutWhy;
-
   /// Kind of notification in the settings of Android: the controls for music or a podcast that an agent plays
   ///
   /// In en, this message translates to:
@@ -16297,7 +16231,7 @@ abstract class Words {
   /// No description provided for @searchWordsApps.
   ///
   /// In en, this message translates to:
-  /// **'accessibility, screen, tap, type, operate, control, automation, Google Play, wake, WhatsApp'**
+  /// **'accessibility, screen, tap, type, operate, control, automation, wake, WhatsApp'**
   String get searchWordsApps;
 
   /// No description provided for @searchWordsLendingHistory.
@@ -19624,17 +19558,11 @@ abstract class Words {
   /// **'This is about the time while the screen is off. It changes nothing if agents can be reached only while the app is open.'**
   String get settingsSetReliabilityText;
 
-  /// What happens without a choice, in the edition from Google Play
-  ///
-  /// In en, this message translates to:
-  /// **'The phone stays awake while it charges. On battery it sleeps where it can and looks at its connections every few minutes.'**
-  String get settingsSetReliabilityAuto;
-
-  /// The same as settingsSetReliabilityAuto, in the edition from GitHub
+  /// What happens without a choice
   ///
   /// In en, this message translates to:
   /// **'The phone stays awake while it charges, and on battery while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes.'**
-  String get settingsSetReliabilityAutoFull;
+  String get settingsSetReliabilityAuto;
 
   /// No description provided for @settingsSetReliabilityMaximum.
   ///
@@ -20980,10 +20908,10 @@ abstract class Words {
   /// **'Open the routine and allow the location, also while the app is closed.'**
   String get welcomeNotePlaceAbout;
 
-  /// Below welcomeNotePlace, in the app from the Play Store. “It” is the routine
+  /// Below welcomeNotePlace, on a phone without a location. “It” is the routine
   ///
   /// In en, this message translates to:
-  /// **'This edition can’t notice places, so it does not run. The edition from GitHub can.'**
+  /// **'This phone can’t notice places, so it does not run.'**
   String get welcomeNotePlaceMissing;
 
   /// Title of a note. {name} is something the old version did by itself when something happened
@@ -21201,18 +21129,6 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'The old chats are still there to read.'**
   String get welcomeNoteSignalAbout;
-
-  /// No description provided for @welcomeNotePlay.
-  ///
-  /// In en, this message translates to:
-  /// **'Some things are not in this version'**
-  String get welcomeNotePlay;
-
-  /// No description provided for @welcomeNotePlayAbout.
-  ///
-  /// In en, this message translates to:
-  /// **'It can’t control other apps, notice places or run Linux commands.'**
-  String get welcomeNotePlayAbout;
 
   /// No description provided for @welcomeNoteApple.
   ///

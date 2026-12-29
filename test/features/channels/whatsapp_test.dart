@@ -173,10 +173,12 @@ void main() {
       expect(find.text(words.channelsBackgroundAndroid), findsOneWidget);
     });
 
-    testWidgets('says on the edition of the store that answers can be late, '
-        'and offers more', (tester) async {
-      final app = channelsApp(isAndroid: true, isFromStore: true);
+    testWidgets('says when answers can be late, and offers more', (
+      tester,
+    ) async {
+      final app = channelsApp(isAndroid: true);
       app.outside.isFree = true;
+      await app.thisPhone.settings.set('energy.reliability', 'saving');
       await _open(tester, app);
       final words = shownWords;
       expect(find.text(words.channelsBackgroundLate), findsOneWidget);
