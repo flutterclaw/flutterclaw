@@ -66,7 +66,8 @@ final class ChatMessages {
       if (delivery != null &&
           delivery.message.change == null &&
           _isSentBy(delivery, agentId)) {
-        return _sent(delivery);
+        return _asItStands(delivery, _changesIn(delivery.message.target)) ??
+            (throw const ToolFailure('This message was deleted already.'));
       }
     }
     throw ToolFailure(
@@ -109,52 +110,66 @@ final class ChatMessages {
   /// The sign of ours that is at [message] now, as the messenger names it. Null
   /// without one.
   String? signAt(NamedMessage message) {
-    for (final Delivery(message: sent, :externalIds)
-        in _kernel.store.deliveries.sentTo(message.chat.target)) {
+    for (final Delivery(message: sent, :externalIds, :createdAt) in _changesIn(
+      message.chat.target,
+    )) {
       if (sent.change case final change?
           when change.act == MessageAct.react &&
-              change.ids.single == message.externalIds.single) {
-        return change.sign.isEmpty ? null : externalIds.first;
+              change.ids.single == message.externalIds.single &&
+              !createdAt.isBefore(message.at)) {
+        return change.sign.isEmpty
+            ? null
+            : externalIds.firstOrNull ?? change.sign;
       }
     }
     return null;
   }
 
+  List<Delivery> _changesIn(DeliveryTarget chat) =>
+      _kernel.store.deliveries.changesIn(chat);
+
   Iterable<NamedMessage> _sentTo(DeliveryTarget chat, String agentId) sync* {
-    final gone = <String>{};
-    final corrected = <String, String>{};
-    // Changes come before what they changed.
+    final changes = _changesIn(chat);
     for (final delivery in _kernel.store.deliveries.sentTo(chat)) {
-      final OutgoingMessage(:change, :target, :text) = delivery.message;
-      final ids = delivery.externalIds;
-      switch (change?.act) {
-        case MessageAct.delete:
-          gone.addAll(change!.ids);
-        case MessageAct.edit:
-          corrected.putIfAbsent(change!.ids.single, () => text);
-        case MessageAct.react:
-          break;
-        case null
-            when target.threadId == chat.threadId &&
-                ids.isNotEmpty &&
-                !gone.contains(ids.first) &&
-                _isSentBy(delivery, agentId):
-          yield _sent(delivery, text: corrected[ids.first]);
-        case null:
-          break;
+      if (delivery.message.target.threadId == chat.threadId &&
+          delivery.externalIds.isNotEmpty &&
+          _isSentBy(delivery, agentId)) {
+        if (_asItStands(delivery, changes) case final message?) yield message;
       }
     }
   }
 
-  NamedMessage _sent(Delivery delivery, {String? text}) => NamedMessage(
-    id: idOf(delivery),
-    chat: _known(delivery.message.target),
-    externalIds: _isThere(delivery) ? delivery.externalIds : const [],
-    text: text ?? delivery.message.text,
-    at: delivery.updatedAt,
-    isOwn: true,
-    hasFiles: delivery.message.media.isNotEmpty,
-  );
+  /// The message as people see it after [changes], which are those of its chat
+  /// with the newest first. Null when it was deleted.
+  ///
+  /// What was done before it was sent is about another one: a bot that takes the
+  /// place of another counts its messages from the beginning.
+  NamedMessage? _asItStands(Delivery delivery, List<Delivery> changes) {
+    String? text;
+    for (final Delivery(:message, :createdAt) in changes) {
+      if (createdAt.isBefore(delivery.createdAt) ||
+          !delivery.externalIds.any(message.change!.ids.contains)) {
+        continue;
+      }
+      switch (message.change!.act) {
+        case MessageAct.delete:
+          return null;
+        case MessageAct.edit:
+          text ??= message.text;
+        case MessageAct.react:
+          break;
+      }
+    }
+    return NamedMessage(
+      id: idOf(delivery),
+      chat: _known(delivery.message.target),
+      externalIds: _isThere(delivery) ? delivery.externalIds : const [],
+      text: text ?? delivery.message.text,
+      at: delivery.updatedAt,
+      isOwn: true,
+      hasFiles: delivery.message.media.isNotEmpty,
+    );
+  }
 
   static bool _isThere(Delivery delivery) =>
       delivery.status == DeliveryStatus.sent;
