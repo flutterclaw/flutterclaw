@@ -7,8 +7,16 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:fc_native/fc_native.dart';
+import 'package:fc_native/fc_native.dart' hide ScreenElement;
 import 'package:fc_native/testing.dart';
+import 'package:fc_phone/fc_phone.dart'
+    show
+        PermissionState,
+        PhoneAbility,
+        PhoneApp,
+        ScreenElement,
+        ScreenView,
+        SwitchState;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/boot/app_paths.dart';
@@ -63,8 +71,25 @@ final class _Phone {
   _Phone(this.tester, this.app, this.model) {
     // As after the installation. What the system keeps is put back after a kill.
     app.native.sandbox.state = FakeSandbox.statusOf(SandboxPhase.missing);
+    if (app.isAndroid) {
+      app.phone
+        ..switches[PhoneAbility.screen] = SwitchState.off
+        ..setPermission(PhoneAbility.screen, PermissionState.notAsked)
+        ..apps.installed.add(const PhoneApp(id: _clock, name: 'Clock'))
+        ..screen.view = const ScreenView(
+          appId: _clock,
+          app: 'Clock',
+          width: 1080,
+          height: 2400,
+          elements: [
+            ScreenElement(id: 1, kind: 'tab', x: 150, y: 2300, text: 'Alarm'),
+          ],
+        );
+    }
     _dressUp();
   }
+
+  static const _clock = 'com.android.deskclock';
 
   final WidgetTester tester;
   final AppPhone app;
@@ -108,6 +133,11 @@ final class _Phone {
         await _walker.tap(argument);
       case 'see' when _said() != null:
         expect(_said(), contains(argument));
+      // On a real phone the clock itself is in front now.
+      case 'see' when argument == 'Alarm':
+        await eventually(
+          () => app.phone.calls.any((it) => it.name == 'apps.open'),
+        );
       case 'see':
         await _walker.see(argument);
       case 'await' when _isShadeOpen:
@@ -201,6 +231,9 @@ final class _Phone {
         app.native.lock.way = NativeLockKind.code;
       case 'locksettings clear --old 1234':
         app.native.lock.way = NativeLockKind.none;
+      case 'settings put secure accessibility_enabled 1':
+        expect(app.phone.requested, contains(PhoneAbility.screen));
+        app.phone.setPermission(PhoneAbility.screen, PermissionState.granted);
       case 'input keyevent ENTER':
         app.native.lock.answer(NativeUnlock.yes);
       case 'cmd statusbar expand-notifications':

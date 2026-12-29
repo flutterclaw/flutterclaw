@@ -48,6 +48,7 @@ final class Companion {
 
   void _teach() {
     model.titles.addAll({
+      'the clock app': 'The alarms',
       'capital of France': 'The capital of France',
       'Which Linux': 'The Linux on this phone',
       'Remind me in': 'A reminder for the cat',
@@ -71,6 +72,12 @@ final class Companion {
       }),
       'example.com/tickets': (reply) => reply.say('There are the tickets.'),
       'did not allow': (reply) => reply.say('Then I leave it.'),
+      'Open the clock app': (reply) => reply.call('screen', {
+        'action': 'open_app',
+        'apps': ['Clock'],
+        'task': 'Read the alarms',
+      }),
+      'In Clock:': (reply) => reply.say('The clock is open.'),
       'Remind me in': (reply) => reply.call('cronjob_manage', {
         'action': 'create',
         'name': 'Cat',

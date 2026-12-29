@@ -12,7 +12,7 @@ There are three journeys in `test/devices`:
   large text and in a large window. Look at its pictures after a change of the design. The iPad shows a sheet beside the
   sidebar in light (`ios-ipad`) and in dark (`ios-ipad-dark`): the system dims the one half and Flutter the other.
 - **`app.journey`** uses the app as it is, from the first start on: account, chat, permission, a kill in the middle of an
-  answer, and clients of Hermes and OpenClaw that connect to the phone. `companion.dart` plays the model and the other computers.
+  answer, an agent that uses another app, and clients of Hermes and OpenClaw that connect to the phone. `companion.dart` plays the model and the other computers.
 - **`moving.journey`** starts it for the first time on a phone with the data of version 1, which `old_home.dart` writes: what has
   arrived, which account is the user's own, and an old chat that goes on.
 
@@ -50,7 +50,8 @@ beginning, or a part of it.
 | `ask <path>` | Asks the companion, and remembers the answer as `$answer` |
 | `shell <command>` | Android: runs a command of `adb shell` |
 
-`ios:`, `android:`, `phone:`, `tablet:` and `full:` (the edition with Linux) before a step limit it to these.
+`ios:`, `android:`, `phone:`, `tablet:` and `full:` (the edition with Linux and screen control) and `play:` (that of Google
+Play) before a step limit it to these.
 
 ## Running them yourself
 

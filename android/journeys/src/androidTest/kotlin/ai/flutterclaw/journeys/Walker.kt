@@ -1,5 +1,6 @@
 package ai.flutterclaw.journeys
 
+import android.app.UiAutomation
 import android.graphics.Bitmap
 import android.graphics.Point
 import android.graphics.Rect
@@ -41,7 +42,7 @@ class Lost(message: String) : Exception(message) {
 class Walker(private val companion: String?) {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val automation
-        get() = instrumentation.uiAutomation
+        get() = instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
     private val device: UiDevice
 
     /** The directory for pictures. */
@@ -66,6 +67,8 @@ class Walker(private val companion: String?) {
     init {
         // An orb that breathes never lets the screen come to rest.
         Configurator.getInstance().waitForIdleTimeout = 0
+        // Otherwise the system turns off the service with which agents use other apps.
+        Configurator.getInstance().uiAutomationFlags = UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES
         device = UiDevice.getInstance(instrumentation)
     }
 

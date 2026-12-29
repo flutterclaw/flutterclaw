@@ -128,7 +128,9 @@ Repeat 28 and 29 with the oldest iPhone there is.
     that the agent waits, and it goes on after 10 seconds, or with *Continue* when you went to
     another app. Press *Stop*, and another time switch the screen off. Both end it at once. Let it
     open a bank app, a password field, the settings of FlutterClaw and the accessibility switch. All
-    are refused. Let a question for a permission appear while it works: the agent touches nothing
+    are refused. Let it change the ringtone in the settings and read the notifications: both work. Do this
+    on phones of two makers and in two languages, and look at the pages for special access, VPN and
+    device administrators. Let a question for a permission appear while it works: the agent touches nothing
     and looks again. Then have it ask for something else, such as a message to somebody. The bar
     asks, with large text in the settings of the phone too, and *Open FlutterClaw* leads to the
     chat. Ask for the same from Telegram: with the calculator in front the answer from there counts,
@@ -137,9 +139,15 @@ Repeat 28 and 29 with the oldest iPhone there is.
     Have it write in a chat app, a browser and a note, find something far down in a long list, move an
     icon, zoom a map, and work in an app that draws everything itself, such as a game: it gets a
     picture with numbers there. Watch that it does several steps in a row, and take the phone in
-    between. On a divided screen it sees only the app you allowed.
+    between. Have it write to somebody in WhatsApp: the card says to whom and what, and with *Always* only
+    that person is not asked about again. Let it go to the last step of an order: it asks before the
+    button. On a divided screen it sees only the app you allowed.
+    Then under **Use other apps** use *Try it*. Set the phone to be reachable all the time, take its lock away
+    and let it lie until the screen is off. A message from Telegram and a routine with a named app both wake it.
+    With a PIN it stays locked, and the agent says why. A routine that opens another app is refused.
 45. Without the screen control ask an agent to open another app and the pages of the settings for Wi-Fi, sound and battery. They
-    open. Ask for a bank app. It is refused.
+    open. Ask for a bank app. It is refused. In
+    the edition of Google Play the page **Use other apps** says why it is not there and leads to GitHub.
 46. Ask for a picture of a page with a card number typed in. It shows dots. Copy an access key in the settings of the app: from
     Android 13 on the preview of the system shows dots, and the clipboard of the keyboard does not keep the key.
 47. Turn all speech engines off in the settings of the phone, then have something read. The app says that it cannot. Choose a voice

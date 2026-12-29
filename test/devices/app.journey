@@ -24,6 +24,9 @@ tap Continue
 see Start chatting
 shot agent
 tap Start chatting
+full: see May Molty use your apps?
+full: shot offers-apps
+full: tap Not now
 
 chapter answer
 tap Ask Molty anything
@@ -171,6 +174,44 @@ full: write Which Linux is this?
 full: tap Send
 full: see Linux says hello
 full: shot linux-hello
+
+# The switch of the system is behind pages that every version of Android orders in
+# its own way, so a command turns it on. Only the app itself makes it available,
+# when the user asks for it.
+chapter other apps
+full: open
+full: link flutterclaw://chats
+full: see Filter
+full: tap Settings
+full: tap What agents can use
+full: tap Use other apps
+full: see Not turned on yet
+full: shot other-apps-off
+full: tap Open the settings
+full: shot other-apps-switch
+full: shell settings put secure enabled_accessibility_services ai.flutterclaw.flutterclaw/ai.flutterclaw.flutterclaw.screen.ScreenService
+full: shell settings put secure accessibility_enabled 1
+full: return
+full: see Agents can use other apps
+full: shot other-apps-on
+full: tap Try it
+full: tap Allow once
+full: see Alarm
+full: shot other-apps-clock
+full: return
+full: see The clock is open
+full: shot other-apps-done
+
+# What Google Play allows, and that the app says so.
+chapter edition of the store
+play: open
+play: link flutterclaw://chats
+play: see Filter
+play: tap Settings
+play: tap What agents can use
+play: tap Use other apps
+play: see Not in this edition
+play: shot other-apps-store
 
 chapter always available
 android: open
