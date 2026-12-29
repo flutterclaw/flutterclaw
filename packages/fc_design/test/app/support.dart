@@ -1,5 +1,6 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:fc_design/testing.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,6 +27,20 @@ const material = FcLook(
   padding: EdgeInsets.only(top: 40, bottom: 24),
 );
 
+/// Like [cupertino] and [material], with animations.
+const movingCupertino = FcLook(
+  DesignLanguage.cupertino,
+  size: phone,
+  padding: phonePadding,
+  reduceMotion: false,
+);
+const movingMaterial = FcLook(
+  DesignLanguage.material,
+  size: Size(412, 892),
+  padding: EdgeInsets.only(top: 40, bottom: 24),
+  reduceMotion: false,
+);
+
 /// What the app told the bars of the system.
 extension ChromeCalls on List<MethodCall> {
   List<Map<Object?, Object?>> get updates => [
@@ -42,6 +57,23 @@ extension ChromeCalls on List<MethodCall> {
 }
 
 extension AppTester on WidgetTester {
+  /// Where a screen reader finds [node] in the window.
+  Rect placeOnScreen(SemanticsNode node) {
+    var place = node.rect;
+    for (SemanticsNode? at = node; at != null; at = at.parent) {
+      if (at.transform case final transform?) {
+        place = MatrixUtils.transformRect(transform, place);
+      }
+    }
+    final pixels = view.devicePixelRatio;
+    return Rect.fromLTRB(
+      place.left / pixels,
+      place.top / pixels,
+      place.right / pixels,
+      place.bottom / pixels,
+    );
+  }
+
   /// Starts [home] on iOS 26 and returns what is sent to the bars.
   Future<List<MethodCall>> pumpGlass(Widget home, {FcLook look = glass}) async {
     await pumpFcApp(home: home, look: look);
