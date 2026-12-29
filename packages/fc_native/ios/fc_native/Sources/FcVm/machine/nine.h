@@ -26,7 +26,8 @@ enum {
 };
 
 typedef struct {
-  uint32_t command, number;
+  uint32_t command;
+  char name[24];  // `<command>.<number>`
   int root;
   bool is_read_only;
 } Share;

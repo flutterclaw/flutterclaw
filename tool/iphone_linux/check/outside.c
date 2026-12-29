@@ -1,5 +1,5 @@
-// What the machine finds outside while it is checked. The engine is linked so that its connect() and getaddrinfo() come
-// here first.
+// What the machine finds outside while it is checked. The engine is linked so that its connect(), getaddrinfo() and
+// clock_gettime() come here first.
 //
 //   here.test   is this computer, which the engine itself refuses to connect to
 //   HTTPS_PROXY names go through this proxy, for a computer that has no other way to the network
@@ -14,6 +14,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/socket.h>
+#include <time.h>
 #include <unistd.h>
 
 #define HERE 0xc6336401u   // 198.51.100.1, from a range for documentation
@@ -21,6 +22,7 @@
 #define MAX_NAMES 200
 #define MAX_WAITING 256
 
+int __real_clock_gettime(clockid_t clock, struct timespec *now);
 int __real_connect(int socket, const struct sockaddr *address, socklen_t size);
 int __real_getaddrinfo(const char *name, const char *service, const struct addrinfo *hints, struct addrinfo **found);
 
@@ -32,6 +34,15 @@ static struct {
   uint16_t from, to;
   int name;
 } waiting[MAX_WAITING];
+
+// Hours in which the system had stopped the app, as if they had passed.
+_Atomic long outside_jumped;
+
+int __wrap_clock_gettime(clockid_t clock, struct timespec *now) {
+  const int result = __real_clock_gettime(clock, now);
+  if (result == 0 && (clock == CLOCK_BOOTTIME || clock == CLOCK_REALTIME)) now->tv_sec += outside_jumped;
+  return result;
+}
 
 static bool find_proxy(struct sockaddr_in *proxy) {
   const char *text = getenv("HTTPS_PROXY");
@@ -70,6 +81,7 @@ static void carry(int a, int b) {
 
 static void *relay(void *context) {
   const int inside = (int)(intptr_t)context;
+  pthread_setname_np(pthread_self(), "outside");
   struct sockaddr_in peer, proxy;
   socklen_t size = sizeof(peer);
   char name[256] = "", request[600];
@@ -106,6 +118,7 @@ static void *relay(void *context) {
 
 static void *listen_inside(void *context) {
   (void)context;
+  pthread_setname_np(pthread_self(), "outside");
   for (;;) {
     const int inside = accept(listener, NULL, NULL);
     if (inside < 0) return NULL;

@@ -11,6 +11,8 @@
 
 #define MAX_WORDS 4096
 
+extern _Atomic long outside_jumped;  // outside.c
+
 static pthread_mutex_t printing = PTHREAD_MUTEX_INITIALIZER;
 static char *words[MAX_WORDS];
 static int word_count, word_next;
@@ -148,6 +150,9 @@ int main(void) {
       result = fcvm_installed_version(version, sizeof(version));
     } else if (strcmp(order, "processes") == 0) {
       id = fcvm_processes();
+      result = FCVM_OK;
+    } else if (strcmp(order, "jump") == 0) {
+      outside_jumped += number();
       result = FCVM_OK;
     } else if (strcmp(order, "install") == 0) {
       static const char *packages[MAX_WORDS];

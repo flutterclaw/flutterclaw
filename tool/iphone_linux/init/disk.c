@@ -48,7 +48,7 @@ static void grow(void) {
 
 bool disk_mount(void) {
   // An empty place reads as zeros, so its tables need not be written.
-  if (mount(DEVICE, DISK, "ext4", MS_NOATIME, "discard,noinit_itable") != 0) return false;
+  if (mount(DEVICE, DISK, "ext4", MS_NOATIME, "discard,noinit_itable,commit=2") != 0) return false;
   grow();
   mkdir(OWNERS, 0700);
   mkdir(TRASH, 0700);

@@ -83,6 +83,9 @@ void machine_interrupt(Machine *machine, uint32_t number, bool is_on);
 // Nanoseconds of the host that also pass while the system sleeps or has stopped the app.
 uint64_t clock_now(void);
 
+// What a new thread of the engine says about itself to the system.
+void thread_begin(const char *name);
+
 // --- boot.c ---
 fcvm_result boot_load(Machine *machine, const MachineFiles *files);
 

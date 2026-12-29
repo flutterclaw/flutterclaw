@@ -74,10 +74,7 @@ static void free_session(Session *session) {
 static void *run(void *argument) {
   Session *const session = argument;
   Machine *const machine = &session->machine;
-#ifdef __APPLE__
-  pthread_setname_np("ai.flutterclaw.linux");
-  pthread_set_qos_class_self_np(QOS_CLASS_USER_INITIATED, 0);
-#endif
+  thread_begin("fcvm");
   pthread_mutex_lock(&telling);
   tell_state(session, FCVM_STARTING, "");
   if (machine_init(machine, &session->files) == FCVM_OK) machine_run(machine);

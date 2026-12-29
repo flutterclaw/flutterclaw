@@ -31,6 +31,16 @@ uint64_t clock_now(void) {
   return (uint64_t)now.tv_sec * 1000000000ull + (uint64_t)now.tv_nsec;
 }
 
+void thread_begin(const char *name) {
+#ifdef __APPLE__
+  pthread_setname_np(name);
+  // Somebody waits for what commands say.
+  pthread_set_qos_class_self_np(QOS_CLASS_USER_INITIATED, 0);
+#else
+  pthread_setname_np(pthread_self(), name);
+#endif
+}
+
 // --- Memory ---
 
 uint8_t *machine_ram(Machine *machine, uint64_t address, uint64_t size) {

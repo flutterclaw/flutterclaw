@@ -42,8 +42,9 @@ fcvm_result files_share(Machine *machine, uint32_t command, uint32_t number, con
     server->shares = shares;
     server->share_room = room;
   }
-  server->shares[server->share_count++] =
-      (Share){.command = command, .number = number, .root = root, .is_read_only = is_read_only};
+  Share *const share = &server->shares[server->share_count++];
+  *share = (Share){.command = command, .root = root, .is_read_only = is_read_only};
+  snprintf(share->name, sizeof(share->name), "%u.%u", command, number);
   pthread_mutex_unlock(&server->lock);
   return FCVM_OK;
 }
@@ -76,11 +77,10 @@ void files_unshare(Machine *machine, uint32_t command) {
 // --- Paths ---
 
 static const Share *find_share(const FileServer *server, const char *path) {
-  unsigned command, number;
-  int size = 0;
-  if (sscanf(path, "%u.%u%n", &command, &number, &size) != 2 || (path[size] != 0 && path[size] != '/')) return NULL;
+  const size_t size = strcspn(path, "/");
   for (size_t i = 0; i < server->share_count; i++) {
-    if (server->shares[i].command == command && server->shares[i].number == number) return &server->shares[i];
+    const Share *const share = &server->shares[i];
+    if (strncmp(share->name, path, size) == 0 && share->name[size] == 0) return share;
   }
   return NULL;
 }

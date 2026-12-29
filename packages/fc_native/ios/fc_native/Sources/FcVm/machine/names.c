@@ -123,6 +123,7 @@ static void free_office(Office *office) {
 
 static void *work(void *context) {
   Office *const office = context;
+  thread_begin("fcvm-names");
   pthread_mutex_lock(&office->lock);
   while (office->machine != NULL && office->waiting != NULL) {
     Job *const job = office->waiting;

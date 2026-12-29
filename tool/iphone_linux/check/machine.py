@@ -166,6 +166,10 @@ class Machine:
         with self._changed:
             return self._command(number)
 
+    def jump(self, seconds: int) -> None:
+        """Lets hours pass in which the system had stopped the app."""
+        self.call("jump", seconds)
+
     # --- What the checks need often ---
 
     def wait(self, command: Command, seconds: float = 60) -> int:
@@ -179,7 +183,10 @@ class Machine:
     def sh(self, command: str | list[str], seconds: float = 60, **options) -> tuple[int, str]:
         """Runs a command to its end, without input. The exit code and the output."""
         started = self.run(command, **options)
-        self.close_input(started)
+        try:
+            self.close_input(started)
+        except Refused:
+            pass  # It is over already.
         code = self.wait(started, seconds)
         return code, started.output.decode("utf-8", "replace")
 

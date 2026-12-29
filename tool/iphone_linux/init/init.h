@@ -25,6 +25,7 @@ void send_bytes(const void *bytes, size_t size);
 void send_message(uint32_t kind, uint32_t command, const void *bytes, size_t size);
 void watch(int descriptor, uint32_t events, void *who);
 void change_watch(int descriptor, uint32_t events, void *who);
+void stop_watching(int descriptor);
 bool write_file(const char *path, const char *text);
 void set_clock(uint64_t realtime_ns);
 
@@ -63,10 +64,14 @@ Owner *owners_first(void);
 void drop_rights(void);
 bool make_directories(const char *path);
 
+// --- start.c ---
+void command_run(uint32_t id, const uint8_t *body, size_t size);
+
+// --- install.c ---
+void command_install(uint32_t id, const uint8_t *body, size_t size);
+
 // --- commands.c ---
 void commands_init(void);
-void command_run(uint32_t id, const uint8_t *body, size_t size);
-void command_install(uint32_t id, const uint8_t *body, size_t size);
 void command_input(uint32_t id, const uint8_t *bytes, size_t count);
 void command_close_input(uint32_t id);
 void command_resize(uint32_t id, uint16_t columns, uint16_t rows);

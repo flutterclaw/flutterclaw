@@ -1,7 +1,6 @@
 // Names, files and directories: what the guest reads and writes.
 #include <dirent.h>
 #include <fcntl.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
@@ -249,9 +248,7 @@ static uint32_t list(FileServer *server, Fid *fid) {
   if (fid->path[0] == 0) {
     bool is_added = add_entry(fid, &room, ".", 0, DT_DIR) && add_entry(fid, &room, "..", 0, DT_DIR);
     for (size_t i = 0; is_added && i < server->share_count; i++) {
-      char name[32];
-      snprintf(name, sizeof(name), "%u.%u", server->shares[i].command, server->shares[i].number);
-      is_added = add_entry(fid, &room, name, i + 1, DT_DIR);
+      is_added = add_entry(fid, &room, server->shares[i].name, i + 1, DT_DIR);
     }
     return is_added ? 0 : NINE_ENOMEM;
   }

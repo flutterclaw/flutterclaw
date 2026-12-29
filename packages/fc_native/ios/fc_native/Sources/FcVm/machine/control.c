@@ -30,7 +30,6 @@ typedef struct {
 struct Control {
   Buffer to_guest;
   Command commands[MAX_COMMANDS];
-  uint32_t next_id;
   bool is_ready;
   uint64_t started_at;
   _Atomic uint64_t shut_down_at;  // 0 while nobody asked for it.
@@ -44,13 +43,15 @@ struct Control {
   uint32_t body_left;
 };
 
+// Goes on from one machine to the next, so that no command is taken for another. Protected by the lock.
+static uint32_t next_id = 1;
+
 static void receive(Machine *machine, const uint8_t *bytes, size_t count);
 
 bool control_init(Machine *machine) {
   Control *const control = calloc(1, sizeof(Control));
   if (control == NULL) return false;
   control->started_at = clock_now();
-  control->next_id = 1;
   machine->control = control;
   port_init(machine, receive);
   return true;
@@ -106,8 +107,8 @@ static fcvm_result add(Machine *machine, Command **added) {
     }
   }
   if (place == NULL || running >= MAX_RUNNING) return FCVM_BUSY;
-  *place = (Command){.id = control->next_id++, .credit = PROTOCOL_CREDIT};
-  if (control->next_id == 0) control->next_id = 1;
+  *place = (Command){.id = next_id++, .credit = PROTOCOL_CREDIT};
+  if (next_id == 0) next_id = 1;
   *added = place;
   return FCVM_OK;
 }

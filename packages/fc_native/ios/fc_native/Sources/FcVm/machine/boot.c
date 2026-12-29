@@ -15,7 +15,7 @@
 #define TREE_SIZE 0x2000u
 
 static const char arguments[] =
-    "earlycon=sbi keep_bootcon loglevel=5 panic=-1 rdinit=/init page_reporting.page_reporting_order=4";
+    "loglevel=4 earlycon=sbi keep_bootcon panic=-1 rdinit=/init page_reporting.page_reporting_order=4";
 
 // Unpacks a file into `to`. Files that are not packed are taken as they are.
 static int64_t unpack(const char *path, uint8_t *to, uint64_t room) {

@@ -87,6 +87,8 @@ void change_watch(int descriptor, uint32_t events, void *who) {
   epoll_ctl(epoll, EPOLL_CTL_MOD, descriptor, &event);
 }
 
+void stop_watching(int descriptor) { epoll_ctl(epoll, EPOLL_CTL_DEL, descriptor, NULL); }
+
 bool write_file(const char *path, const char *text) {
   const int file = open(path, O_WRONLY | O_CLOEXEC);
   if (file < 0) return false;
@@ -133,8 +135,8 @@ static void mount_basics(void) {
 
 static void set_kernel(void) {
   // iOS may end the app at any time, so what is written should not stay in memory for long.
-  write_file("/proc/sys/vm/dirty_writeback_centisecs", "200");
-  write_file("/proc/sys/vm/dirty_expire_centisecs", "300");
+  write_file("/proc/sys/vm/dirty_writeback_centisecs", "100");
+  write_file("/proc/sys/vm/dirty_expire_centisecs", "200");
   write_file("/proc/sys/kernel/printk", "4 4 1 4");
   write_file("/proc/sys/fs/inotify/max_user_watches", "65536");
   write_file(GROUPS "/cgroup.subtree_control", "+pids");
