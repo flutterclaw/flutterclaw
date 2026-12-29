@@ -13,6 +13,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <!-- Android accepts the type microphone only after the user granted this. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Sends the sound of a live call to the loudspeaker or to headphones. -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <!-- Starts the service again after a restart, if the user chose so, and sets the alarm again. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Keeps the processor awake during one turn of an agent, for a limited time. -->

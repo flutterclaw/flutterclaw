@@ -3,6 +3,7 @@ import 'package:meta/meta.dart';
 import 'native_device.dart';
 import 'native_exception.dart';
 import 'native_hearing.dart';
+import 'native_line.dart';
 import 'native_lock.dart';
 import 'native_notices.dart';
 import 'native_papers.dart';
@@ -29,6 +30,7 @@ final class Native {
     required this.papers,
     required this.hearing,
     required this.voice,
+    required this.line,
     required this.sandbox,
     required this.screen,
   });
@@ -42,6 +44,7 @@ final class Native {
     papers: PlatformPapers(),
     hearing: PlatformHearing(),
     voice: PlatformSpeaker(),
+    line: PlatformLine(),
     sandbox: PlatformSandbox(),
     screen: PlatformScreen(),
   );
@@ -54,6 +57,7 @@ final class Native {
   final NativePapers papers;
   final NativeHearing hearing;
   final NativeSpeaker voice;
+  final NativeLine line;
   final NativeSandbox sandbox;
   final NativeScreen screen;
 }

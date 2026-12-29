@@ -18,6 +18,8 @@ import ai.flutterclaw.fc_native.engine.ShareReader
 import ai.flutterclaw.fc_native.engine.UiState
 import ai.flutterclaw.fc_native.engine.WindowFlags
 import ai.flutterclaw.fc_native.hearing.Hearing
+import ai.flutterclaw.fc_native.line.Line
+import ai.flutterclaw.fc_native.line.SystemLineSound
 import ai.flutterclaw.fc_native.lock.Absences
 import ai.flutterclaw.fc_native.lock.LockApi
 import ai.flutterclaw.fc_native.lock.Owner
@@ -42,12 +44,14 @@ import ai.flutterclaw.fc_native.surfaces.HomeWidget
 import ai.flutterclaw.fc_native.surfaces.Shortcuts
 import ai.flutterclaw.fc_native.voice.Speaker
 import ai.flutterclaw.fc_native.voice.SystemVoiceMachine
+import android.Manifest.permission.RECORD_AUDIO
 import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.VisibleForTesting
 import io.flutter.plugin.common.BinaryMessenger
 import kotlinx.coroutines.CoroutineScope
@@ -153,6 +157,7 @@ internal class FcNative private constructor(private val context: Context) {
         LockHostApi.setUp(messenger, lockApi)
         HearingHostApi.setUp(messenger, hearing)
         VoiceHostApi.setUp(messenger, speaker)
+        LineHostApi.setUp(messenger, line)
         SandboxHostApi.setUp(messenger, sandbox.api)
         ScreenHostApi.setUp(messenger, screen ?: NoScreenControl)
     }
@@ -168,6 +173,8 @@ internal class FcNative private constructor(private val context: Context) {
         HearingHostApi.setUp(messenger, null)
         VoiceHostApi.setUp(messenger, null)
         speaker.end()
+        LineHostApi.setUp(messenger, null)
+        line.stop()
         SandboxHostApi.setUp(messenger, null)
         ScreenHostApi.setUp(messenger, null)
     }
@@ -192,7 +199,15 @@ internal class FcNative private constructor(private val context: Context) {
     private val lockApi by lazy { LockApi(Owner(context, ui, calls), absences, cover) }
     private val hearing by lazy { Hearing(context, permissions) }
     private val speaker = Speaker(main) { SystemVoiceMachine.open(context, it) }
+    private val line = Line(main, ::allowMicrophone) { SystemLineSound.open(context) }
     private val deviceApi by lazy { DeviceApi(context, ui, calls, permissions, steps) }
+
+    private suspend fun allowMicrophone(): Boolean {
+        if (permissions.isGranted(RECORD_AUDIO)) return true
+        val answer = calls.start("microphone", ActivityResultContracts.RequestPermission(), RECORD_AUDIO)
+        if (answer != null) permissions.rememberAsked(RECORD_AUDIO)
+        return permissions.isGranted(RECORD_AUDIO)
+    }
 
     /** Something happened that Dart should know of and may have to work for. */
     fun wake(reason: NativeWakeReason, pending: BroadcastReceiver.PendingResult?) {

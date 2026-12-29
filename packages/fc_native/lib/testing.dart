@@ -5,6 +5,7 @@ library;
 import 'fc_native.dart';
 import 'src/testing/fake_device.dart';
 import 'src/testing/fake_hearing.dart';
+import 'src/testing/fake_line.dart';
 import 'src/testing/fake_lock.dart';
 import 'src/testing/fake_notices.dart';
 import 'src/testing/fake_papers.dart';
@@ -16,6 +17,7 @@ import 'src/testing/fake_voice.dart';
 
 export 'src/testing/fake_device.dart';
 export 'src/testing/fake_hearing.dart';
+export 'src/testing/fake_line.dart';
 export 'src/testing/fake_lock.dart';
 export 'src/testing/fake_notices.dart';
 export 'src/testing/fake_papers.dart';
@@ -35,6 +37,7 @@ final class FakeNative {
   final papers = FakePapers();
   final hearing = FakeHearing();
   final voice = FakeSpeaker();
+  final line = FakeLine();
   final sandbox = FakeSandbox();
   final screen = FakeScreen();
 
@@ -47,6 +50,7 @@ final class FakeNative {
     papers: papers,
     hearing: hearing,
     voice: voice,
+    line: line,
     sandbox: sandbox,
     screen: screen,
   );

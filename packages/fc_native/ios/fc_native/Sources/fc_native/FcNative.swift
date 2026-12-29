@@ -48,6 +48,7 @@ public final class FcNative {
   let papers = PaperShelf()
   let hearing = Hearing()
   let speaker = Speaker()
+  let line = Line()
   let noticeCenter: NoticeCenter
   let runs: (any RunDisplay)?
 
@@ -126,6 +127,8 @@ public final class FcNative {
     hearing.stop()
     speaker.stop()
     speaker.events.disconnect()
+    line.stop()
+    line.events.disconnect()
     Task { await papers.closeAll() }
   }
 

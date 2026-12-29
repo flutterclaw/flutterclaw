@@ -17,6 +17,7 @@ public final class FcNativePlugin: NSObject, FlutterPlugin {
       LockHostApiSetup.setUp(binaryMessenger: main, api: LockApi(native))
       HearingHostApiSetup.setUp(binaryMessenger: main, api: HearingApi(native.hearing))
       VoiceHostApiSetup.setUp(binaryMessenger: main, api: VoiceApi(native.speaker))
+      LineHostApiSetup.setUp(binaryMessenger: main, api: LineApi(native.line))
       native.didStartDart(plugin)
     }
   }
