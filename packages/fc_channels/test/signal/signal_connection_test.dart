@@ -68,6 +68,23 @@ void main() {
       expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
     });
 
+    test('a request that is overdue after a sleep is asked again', () async {
+      final clock = ManualClock();
+      final adapter = const SignalChannel().open(
+        signalSetup(server.url, clock: clock),
+      );
+      start(adapter);
+      await until(() => server.of('/v1/receive').length == 1);
+      adapter.checkConnection();
+      await pumpEventQueue();
+      expect(server.of('/v1/receive'), hasLength(1));
+
+      clock.advance(const Duration(minutes: 12));
+      adapter.checkConnection();
+
+      await until(() => server.of('/v1/receive').length == 2);
+    });
+
     test('many that wait are taken in batches', () async {
       final events = await receive([
         for (var i = 0; i < 120; i++) incoming('$i', timestamp: i + 1),

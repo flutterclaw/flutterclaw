@@ -3,6 +3,7 @@ import 'package:logging/logging.dart';
 
 import '../adapter/channel_adapter.dart';
 import '../adapter/channel_event.dart';
+import '../adapter/held_request.dart';
 import '../adapter/service_client.dart';
 import 'telegram_api.dart';
 import 'telegram_updates.dart';
@@ -48,6 +49,8 @@ final class TelegramReceiver {
   final ChannelLink _link;
   final Clock _clock;
 
+  late final HeldRequest _asking = HeldRequest(_clock);
+
   /// Also ends when an update could not be stored.
   final CancelToken _life;
   (Object, StackTrace)? _failure;
@@ -83,16 +86,22 @@ final class TelegramReceiver {
     while (_waiting.length >= _mostWaiting) {
       await _life.race(Future.any(_handing));
     }
-    final reply = await _api.call(
-      'getUpdates',
-      params: {
-        'offset': _offset,
-        'timeout': wait.inSeconds,
-        'allowed_updates': _updateTypes,
-      },
-      timeout: wait + const Duration(seconds: 15),
+    final limit = wait + const Duration(seconds: 15);
+    final reply = await _asking.run(
+      limit,
+      (cancel) => _api.call(
+        'getUpdates',
+        params: {
+          'offset': _offset,
+          'timeout': wait.inSeconds,
+          'allowed_updates': _updateTypes,
+        },
+        timeout: limit,
+        cancel: cancel,
+      ),
       cancel: _life,
     );
+    if (reply == null) return 0;
     if (reply is TelegramError) {
       throw reply.isConflict ? const TelegramConflict() : reply.problem;
     }
@@ -117,6 +126,9 @@ final class TelegramReceiver {
     handOver();
     return updates.length;
   });
+
+  /// Gives up a request whose answer is overdue; [fetch] then finds nothing.
+  void check() => _asking.check();
 
   /// Completes when the core has taken care of everything that was fetched.
   Future<void> get stored => _orFailure(() async {

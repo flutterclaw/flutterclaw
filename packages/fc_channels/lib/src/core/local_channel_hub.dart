@@ -185,11 +185,18 @@ final class LocalChannelHub implements ChannelHub {
     ]);
   }
 
-  /// Fetches what waits on the services when the system wakes the suspended app,
-  /// which it does for a routine. Nothing asks to be woken for this. What the
-  /// routine has to say can go out afterwards.
+  /// The system woke the phone. Connections that are kept may have died while it
+  /// slept. The suspended app has none and fetches what waits on the services;
+  /// what a routine has to say can go out afterwards.
   Future<void> _look() async {
-    if (_isClosed || !_isSuspended || _syncing != null) return;
+    if (_isClosed) return;
+    if (!_isSuspended) {
+      for (final channel in _channels.values) {
+        channel.supervisor.check();
+      }
+      return;
+    }
+    if (_syncing != null) return;
     if (!_runtime.host.status.isOnline) return;
     final cancel = _syncing = CancelToken();
     final timer = Timer(_visit, () => cancel.cancel('out of time'));

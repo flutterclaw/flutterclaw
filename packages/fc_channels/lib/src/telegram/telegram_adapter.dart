@@ -19,7 +19,7 @@ const _longPoll = Duration(seconds: 50);
 const _maxConflicts = 2;
 
 /// The connection to one Telegram bot.
-final class TelegramAdapter implements ChannelAdapter {
+final class TelegramAdapter implements ChannelAdapter, ChecksConnection {
   TelegramAdapter({
     required this._api,
     required this._outbound,
@@ -37,6 +37,7 @@ final class TelegramAdapter implements ChannelAdapter {
   /// Telegram allows one getUpdates per bot at a time.
   final Mutex _receiving = Mutex();
   bool _running = false;
+  TelegramReceiver? _receiver;
   int _conflicts = 0;
 
   @override
@@ -69,6 +70,9 @@ final class TelegramAdapter implements ChannelAdapter {
   }
 
   @override
+  void checkConnection() => _receiver?.check();
+
+  @override
   Future<void> sync(ChannelLink link, CancelToken cancel) async {
     // While connected, everything that waits is being fetched already.
     if (_running) return;
@@ -92,7 +96,7 @@ final class TelegramAdapter implements ChannelAdapter {
     TelegramReceiver? receiver;
     try {
       final (bot, account) = await identify(_api, cancel);
-      receiver = TelegramReceiver(
+      receiver = _receiver = TelegramReceiver(
         api: _api,
         updates: TelegramUpdates(
           bot: bot,
@@ -127,6 +131,7 @@ final class TelegramAdapter implements ChannelAdapter {
               retryAfter: Duration(seconds: 20),
             );
     } finally {
+      _receiver = null;
       await receiver?.close();
     }
   }

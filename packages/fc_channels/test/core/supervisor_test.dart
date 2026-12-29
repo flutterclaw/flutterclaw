@@ -137,6 +137,36 @@ void main() {
     });
   });
 
+  test('a wait that ended while the phone slept ends when it wakes', () async {
+    final clock = ManualClock();
+    listener = QuietListener();
+    supervisor = listener.supervisor = Supervisor(
+      kind: channel,
+      memo: ChannelMemo(MemoryStorage(), 'telegram'),
+      status: () => status,
+      longestRetry: () => retryLimit(status),
+      listener: listener,
+      clock: clock,
+      random: HastyRandom(),
+    );
+    channel.connectProblem = const ChannelProblem.passing(
+      'Busy',
+      retryAfter: Duration(minutes: 10),
+    );
+    await start();
+    await until(() => supervisor.phase == ConnectionPhase.reconnecting);
+    channel.connectProblem = null;
+    supervisor.check();
+    await pumpEventQueue();
+    expect(channel.connections, 1);
+
+    // No timer noticed it.
+    clock.advance(const Duration(minutes: 11));
+    supervisor.check();
+
+    await until(() => supervisor.phase == ConnectionPhase.connected);
+  });
+
   test('news about the battery do not cut a wait short', () async {
     listener = QuietListener();
     supervisor = _slowSupervisor(channel, listener, () => status);

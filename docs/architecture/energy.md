@@ -121,6 +121,11 @@ to show. Once iOS suspends the app nobody does, and then the words are true.
    in the foreground and to minutes in the background, and none while there is no
    network. A connectivity change tries again at once. A connection that died without
    a word is noticed by the system (TCP keepalive), not by pings with a timer.
+   No timer advances while the phone sleeps, so whenever the system wakes it the
+   channels look at the clock that counted the sleep (`Clock.elapsed`): waits that are
+   over end, a heartbeat that is late is sent or the connection renewed, a request
+   that is overdue is asked again, and a quiet socket gets one ping
+   (`ChecksConnection`).
 4. **Offline costs nothing.** Attempts are not spent and nothing is polled until the
    system reports a network.
 5. **Streaming is batched.** The gateway sends text every 60 to 100 ms. The screen shows

@@ -53,7 +53,8 @@ final class AttemptSchedule {
 
   void connectionLasted(Duration time) => _policy.connectionClosed(time);
 
-  /// Makes a running [untilDue] see what changed.
+  /// Makes a running [untilDue] see what changed, or that its time has passed
+  /// while the phone was asleep.
   void lookAgain() {
     _nudge?.complete();
     _nudge = null;

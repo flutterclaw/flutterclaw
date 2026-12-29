@@ -84,6 +84,37 @@ void main() {
     expect(await socket.closed, isNot(anyOf(1000, 1001)));
   });
 
+  test('a heartbeat the phone slept through is sent when it wakes', () async {
+    final clock = ManualClock();
+    adapter = discord.channel.open(setupWith({'token': token}, clock: clock));
+    final (running, socket) = await connect();
+    final checks = adapter as ChecksConnection..checkConnection();
+    expect(sent(socket, 1), isNull);
+
+    clock.advance(const Duration(seconds: 11));
+    checks.checkConnection();
+
+    await socket.where((it) => it['op'] == 1);
+    await running.stop();
+  });
+
+  test('a connection that slept too long is resumed at once', () async {
+    final clock = ManualClock();
+    adapter = discord.channel.open(setupWith({'token': token}, clock: clock));
+    final (running, _) = await connect();
+
+    // No timer noticed any of it.
+    clock.advance(const Duration(minutes: 12));
+    (adapter as ChecksConnection).checkConnection();
+
+    await expectLater(
+      running.done.timeout(const Duration(seconds: 5)),
+      throwsA(problem(needsOwner: false)),
+    );
+    final (_, second) = await connect();
+    expect(sent(second, 6), isNotNull);
+  });
+
   test('op 1 is answered at once', () async {
     final (_, socket) = await connect();
     final before = socket.received.where((it) => it['op'] == 1).length;

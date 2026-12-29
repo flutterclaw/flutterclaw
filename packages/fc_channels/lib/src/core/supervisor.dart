@@ -199,6 +199,18 @@ final class Supervisor {
     _schedule.lookAgain();
   }
 
+  /// The phone may have been asleep: does what was due meanwhile.
+  void check() {
+    _schedule.lookAgain();
+    final adapter = _opened?.adapter;
+    if (_run == null || adapter is! ChecksConnection) return;
+    try {
+      (adapter as ChecksConnection).checkConnection();
+    } on Object catch (error, stack) {
+      _log.severe('${kind.id}: the check failed', error.runtimeType, stack);
+    }
+  }
+
   /// Runs [body] with the adapter. Throws a [ChannelProblem] when messages
   /// cannot go out now, and in place of an [Error]: a mistake in an adapter must
   /// not end the process.
