@@ -14,6 +14,7 @@ import 'node_link.dart';
 import 'phone_agents.dart';
 import 'services.dart';
 import 'settings.dart';
+import 'shell_commands.dart';
 import 'storage/node_storage.dart';
 import 'storage/replacing.dart';
 import 'trouble_of.dart';
@@ -49,6 +50,7 @@ final class NodePhone implements ThisPhone {
     webSearch = NodeWebSearch(link);
     mediaWork = NodeMediaWork(link);
     connections = NodeConnections(link);
+    shellCommands = NodeShellCommands(link);
     settings = NodeSettings(link);
     storage = NodeStorage(
       link,
@@ -77,6 +79,8 @@ final class NodePhone implements ThisPhone {
   late final NodeMediaWork mediaWork;
   @override
   late final NodeConnections connections;
+  @override
+  late final NodeShellCommands shellCommands;
   @override
   late final NodeSettings settings;
   @override

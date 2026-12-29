@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import '../../../words/words.dart';
 import '../lines/work_teller.dart';
 import 'chat_scope.dart';
+import 'command_controls.dart';
 
 /// What the agent does right now, or did between a message and its answer.
 class WorkView extends StatelessWidget {
@@ -29,7 +30,7 @@ class WorkView extends StatelessWidget {
       );
     }
     final now = teller.now(work);
-    return ValueListenableBuilder(
+    final live = ValueListenableBuilder(
       valueListenable: acts.stopsBelow,
       builder: (context, stopsBelow, _) => FcLiveWork(
         id: 'work ${work.id}',
@@ -40,7 +41,23 @@ class WorkView extends StatelessWidget {
         onStop: stopsBelow ? null : acts.stop,
       ),
     );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        live,
+        if (acts.machine.kind == MachineKind.phone && _runsCommand(work))
+          CommandControls(acts.chat.chatId),
+      ],
+    );
   }
+
+  static bool _runsCommand(Work work) => work.entries.any(
+    (entry) =>
+        entry is ToolStep &&
+        entry.tool == 'terminal' &&
+        entry.state == StepState.running,
+  );
 }
 
 /// The agent has the message, and nothing it does has arrived yet.

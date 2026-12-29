@@ -4620,6 +4620,19 @@ class WordsIt extends Words {
   }
 
   @override
+  String get chatCommandStop => 'Stop command';
+
+  @override
+  String get chatCommandAnswer => 'Your answer';
+
+  @override
+  String get chatCommandHelp =>
+      'What you type goes to the command, not to the agent.';
+
+  @override
+  String get chatCommandDone => 'Done typing';
+
+  @override
   String get chatsPinned => 'Fissate';
 
   @override

@@ -1024,6 +1024,7 @@
   "(keeps running in the background)": "After a command",
   "Runs a command in the Linux sandbox.": "On the card of a step of the agent. In a sentence without a subject, the subject is the agent",
   "Started in the background": "On the card of a step of the agent. In a sentence without a subject, the subject is the agent",
+  "Stopped by you": "",
   "File {path}, sent as {field}": "",
   "Sends a request to a server.": "On the card of a step of the agent. In a sentence without a subject, the subject is the agent",
   "Sends a file of its workspace to {host}.": "",

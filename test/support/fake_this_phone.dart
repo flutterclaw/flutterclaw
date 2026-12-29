@@ -48,6 +48,7 @@ final class FakeThisPhone implements ThisPhone {
     webSearch = FakeWebSearch(_calls);
     mediaWork = FakeMediaWork(_calls);
     connections = FakeConnections(_calls);
+    shellCommands = FakeShellCommands(_calls);
     settings = FakePhoneSettings(_calls);
     storage = FakeStorage(_calls);
     this.agents.onThrownAway = storage.throwAway;
@@ -92,6 +93,9 @@ final class FakeThisPhone implements ThisPhone {
 
   @override
   late final FakeConnections connections;
+
+  @override
+  late final FakeShellCommands shellCommands;
 
   @override
   late final FakePhoneSettings settings;
@@ -1103,6 +1107,37 @@ final class FakeWebSearch implements WebSearch {
     await _calls.check('try the search');
     return results;
   }
+}
+
+final class FakeShellCommands implements ShellCommands {
+  FakeShellCommands(this._calls);
+
+  final CallLog _calls;
+  final Map<String, List<RunningCommand>> _running = {};
+  final StreamController<String> _changes = StreamController.broadcast();
+
+  /// The agent now waits for [commands] in the chat.
+  void set(String chatId, List<RunningCommand> commands) {
+    _running[chatId] = commands;
+    _changes.add(chatId);
+  }
+
+  @override
+  Stream<List<RunningCommand>> running(String chatId) async* {
+    yield _running[chatId] ?? const [];
+    await for (final changed in _changes.stream) {
+      if (changed == chatId) yield _running[chatId] ?? const [];
+    }
+  }
+
+  @override
+  Future<void> stop(String id) => _calls.check('stop $id');
+
+  @override
+  Future<void> type(String id, String text) => _calls.check('type $id $text');
+
+  @override
+  Future<void> endInput(String id) => _calls.check('end input $id');
 }
 
 final class FakeMediaWork implements MediaWork {

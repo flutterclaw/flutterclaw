@@ -60,6 +60,10 @@ internal class Sandbox(context: Context, network: NetworkState) {
 
         override fun cancel(commandId: String) = manager.cancel(commandId)
 
+        override fun write(commandId: String, bytes: ByteArray) = manager.write(commandId, bytes)
+
+        override fun closeInput(commandId: String) = manager.write(commandId, null)
+
         override suspend fun forget(owner: String) {
             if (owner == OldSandbox.HEIR) withContext(Dispatchers.IO) { reporting { old.deleteHome() } }
             manager.forget(owner)

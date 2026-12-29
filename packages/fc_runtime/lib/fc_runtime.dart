@@ -19,6 +19,7 @@ export 'src/api/prompt.dart';
 export 'src/api/refusal.dart';
 export 'src/api/runtime.dart';
 export 'src/api/session.dart';
+export 'src/api/terminal.dart';
 export 'src/api/tool.dart';
 export 'src/kernel/zones.dart' show findZone, wallClock;
 export 'src/local_runtime.dart' show LocalRuntime;

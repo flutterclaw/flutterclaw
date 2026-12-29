@@ -13,6 +13,7 @@ import '../energy/local_energy.dart';
 import '../services/memory/memory_editor.dart';
 import '../services/skills/skill_editor.dart';
 import '../store/state_store.dart';
+import '../tools/terminal/running_commands.dart';
 import 'event_bus.dart';
 import 'ports.dart';
 
@@ -51,6 +52,8 @@ final class Kernel {
 
   /// Null until the app attaches them.
   ChannelHub? channels;
+
+  late final RunningCommands foreground = RunningCommands(this);
 
   late final AgentService agents;
   late final SessionService sessions;

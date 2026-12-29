@@ -265,6 +265,14 @@ see at `/workspace`; nothing else of the app is shown to them. That holds for
 ordinary programs and is no wall against hostile ones, which run as the app itself:
 see *The sandbox* in [security.md](security.md).
 
+The input of a command is closed, so that one which reads it by mistake does not wait. The
+model sets `interactive` for a command that asks something only the user knows; that holds
+when the user asked in the app, the only place with a field for it. The input is a pipe and
+no terminal: a program that insists on one, such as `ssh` asking for a password, does not
+work, and what is typed is not echoed, stored or logged. `ForegroundCommands` of the runtime
+lists the commands a conversation waits for; stopping one of them ends it alone, and the
+model is told that the user did.
+
 A command names its owner (`ShellCommand.owner`): each agent has a home, a `/tmp` and a
 `/dev/shm` of its own, and what is installed is there for all of them. A command that goes on
 in the background keeps its log in the home, so that it can still be read when the app was

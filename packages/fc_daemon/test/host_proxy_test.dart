@@ -339,6 +339,26 @@ void main() {
       expect(chunks, hasLength(100));
     });
 
+    test('what is typed reaches the command', () async {
+      shell.handler = (command, _) async => ShellResult(
+        output: [for (final chunk in await command.typed!.toList()) ...chunk],
+        exitCode: 0,
+      );
+      final typed = StreamController<List<int>>()
+        ..add([121, 10])
+        ..add([110, 10]);
+      unawaited(typed.close());
+      final result = await proxy.shell!.run(
+        ShellCommand(
+          owner: const ShellOwner.agent('main'),
+          command: 'ask',
+          typed: typed.stream,
+        ),
+        cancel: CancelToken(),
+      );
+      expect(result.output, [121, 10, 110, 10]);
+    });
+
     test('a stopped command ends at once with what it said', () async {
       final started = Completer<void>();
       final ended = Completer<void>();

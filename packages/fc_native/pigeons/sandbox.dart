@@ -85,7 +85,8 @@ class SandboxCommand {
   Map<String, String> environment;
   List<SandboxMount> mounts;
 
-  /// Always closed after writing, also when null.
+  /// What the standard input has at the start. Closed behind it, also when
+  /// null, unless [keepsInputOpen].
   Uint8List? stdin;
   int timeoutMillis;
   bool isLogin;
@@ -95,6 +96,10 @@ class SandboxCommand {
 
   /// Whether [SandboxOutput] events are wanted while the command runs.
   bool streamsOutput;
+
+  /// The standard input stays open for [SandboxHostApi.write] until
+  /// [SandboxHostApi.closeInput].
+  bool keepsInputOpen;
 }
 
 class SandboxResult {
@@ -137,6 +142,13 @@ abstract class SandboxHostApi {
   SandboxResult run(SandboxCommand command);
 
   void cancel(String commandId);
+
+  /// Adds to the standard input of a command that [SandboxCommand.keepsInputOpen].
+  /// Nothing happens when it is over.
+  void write(String commandId, Uint8List bytes);
+
+  /// The command reads the end of its input.
+  void closeInput(String commandId);
 
   /// Ends every command of [owner], also what it left running in the background,
   /// and deletes its home and its temporary files. Can be repeated.

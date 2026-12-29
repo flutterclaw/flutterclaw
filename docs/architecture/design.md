@@ -260,6 +260,12 @@ into "Worked for 18 s · 3 steps". Opening it shows the steps with their target,
 result and where they ran; "Details" shows input and output. Images, files and answers to
 approvals stay outside of the fold. Red only when something failed for good.
 
+**A running command.** Below the live line, a command of an agent of this phone can be
+stopped by itself, and the answer goes on; the button comes after three seconds, so that
+quick commands do not flash it. A command that asks for something shows the end of what it
+printed and a field: what is typed there goes to the command, not to the agent, and *Done
+typing* ends its input.
+
 **Streaming.** The first words appear at once, the rest at most eight times a second,
 with the same picture that moves the orb. Finished blocks are never laid out again. The view follows the end only when it is already there;
 otherwise a button takes the reader to it.

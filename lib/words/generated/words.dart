@@ -7432,6 +7432,30 @@ abstract class Words {
   /// **'{place} of {length}'**
   String chatPlaceOf(String place, String length);
 
+  /// Button below a command that the agent runs: ends this command only, the answer goes on
+  ///
+  /// In en, this message translates to:
+  /// **'Stop command'**
+  String get chatCommandStop;
+
+  /// Label of the field into which the user types what a running command asks for
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get chatCommandAnswer;
+
+  /// Below the field into which the user types for a running command. The chat has a second field, for messages
+  ///
+  /// In en, this message translates to:
+  /// **'What you type goes to the command, not to the agent.'**
+  String get chatCommandHelp;
+
+  /// Button: tells a running command that no more input comes
+  ///
+  /// In en, this message translates to:
+  /// **'Done typing'**
+  String get chatCommandDone;
+
   /// Header above the chats the user has pinned
   ///
   /// In en, this message translates to:

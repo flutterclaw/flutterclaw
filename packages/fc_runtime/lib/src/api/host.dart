@@ -212,6 +212,7 @@ final class ShellCommand {
     this.workingDirectory,
     this.environment = const {},
     this.stdin,
+    this.typed,
     this.timeout = const Duration(minutes: 3),
     this.isLoginShell = false,
     this.maxOutputBytes = 1 << 20,
@@ -234,11 +235,30 @@ final class ShellCommand {
   final String? workingDirectory;
   final Map<String, String> environment;
   final List<int>? stdin;
+
+  /// What somebody types while it runs. It is its input after [stdin], and the
+  /// input ends when the stream does. Null: the input ends at once. A shell that
+  /// cannot pass it on ignores it.
+  final Stream<List<int>>? typed;
   final Duration timeout;
   final bool isLoginShell;
 
   /// The end of the output is kept.
   final int maxOutputBytes;
+
+  /// The same command with another source of what is [typed].
+  ShellCommand typing(Stream<List<int>>? typed) => ShellCommand(
+    owner: owner,
+    command: command,
+    workspace: workspace,
+    workingDirectory: workingDirectory,
+    environment: environment,
+    stdin: stdin,
+    typed: typed,
+    timeout: timeout,
+    isLoginShell: isLoginShell,
+    maxOutputBytes: maxOutputBytes,
+  );
 }
 
 @immutable
