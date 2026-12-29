@@ -2464,6 +2464,18 @@ class WordsKo extends Words {
   String get askSkipped => '질문을 건너뜀';
 
   @override
+  String get askScreenGoOn => 'Continue';
+
+  @override
+  String get askScreenPaused => 'Paused while you use the phone';
+
+  @override
+  String get askScreenWaits => 'Waiting for your answer';
+
+  @override
+  String get askScreenOpen => 'Open FlutterClaw';
+
+  @override
   String bootVoice(int number) {
     return '음성 $number';
   }

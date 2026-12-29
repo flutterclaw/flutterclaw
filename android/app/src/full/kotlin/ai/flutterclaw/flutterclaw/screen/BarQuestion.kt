@@ -1,0 +1,78 @@
+package ai.flutterclaw.flutterclaw.screen
+
+import ai.flutterclaw.fc_native.ScreenQuestion
+import ai.flutterclaw.fc_native.ScreenQuestionButton
+import ai.flutterclaw.flutterclaw.R
+import android.text.method.ScrollingMovementMethod
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.TextView
+
+/**
+ * The part of the bar that asks the user something. It lies in a window of the service, which no
+ * agent reads or touches.
+ */
+internal class BarQuestion(
+    private val bar: View,
+    private val onAnswer: (id: String, button: ScreenQuestionButton) -> Unit,
+) {
+    private val block = bar.findViewById<View>(R.id.control_question)
+    private val buttons = bar.findViewById<ViewGroup>(R.id.control_answers)
+
+    private var shown: String? = null
+
+    val isShown get() = shown != null
+
+    fun show(question: ScreenQuestion) {
+        shown = question.id
+        val screen = bar.resources.displayMetrics
+        val margin = bar.resources.getDimensionPixelSize(R.dimen.control_bar_margin)
+        val most = bar.resources.getDimensionPixelSize(R.dimen.control_question_width)
+        block.layoutParams = block.layoutParams.apply { width = minOf(screen.widthPixels - 2 * margin, most) }
+        bar.findViewById<TextView>(R.id.control_question_title).text = question.title
+        bar.findViewById<TextView>(R.id.control_question_text).apply {
+            text = question.text
+            visibility = if (question.text.isBlank()) View.GONE else View.VISIBLE
+            // All of it has to be readable, and the buttons have to stay on the screen.
+            maxHeight = screen.heightPixels * MOST_PERCENT / 100
+            movementMethod = ScrollingMovementMethod()
+            scrollTo(0, 0)
+        }
+        buttons.removeAllViews()
+        question.buttons.forEach { add(question.id, it) }
+        block.visibility = View.VISIBLE
+        // A finger that was on its way to something else is no answer.
+        bar.postDelayed({ if (shown == question.id) setEnabled(true) }, PAUSE_MILLIS)
+    }
+
+    private fun add(question: String, button: ScreenQuestionButton) {
+        val view = LayoutInflater.from(bar.context).inflate(R.layout.control_answer, buttons, false) as Button
+        view.text = button.label
+        view.isEnabled = false
+        view.filterTouchesWhenObscured = true
+        view.setOnClickListener {
+            if (shown != question) return@setOnClickListener
+            hide(question)
+            onAnswer(question, button)
+        }
+        buttons.addView(view)
+    }
+
+    private fun setEnabled(isEnabled: Boolean) {
+        for (index in 0 until buttons.childCount) buttons.getChildAt(index).isEnabled = isEnabled
+    }
+
+    fun hide(id: String) {
+        if (shown != id) return
+        shown = null
+        block.visibility = View.GONE
+        buttons.removeAllViews()
+    }
+
+    companion object {
+        private const val MOST_PERCENT = 35
+        const val PAUSE_MILLIS = 600L
+    }
+}

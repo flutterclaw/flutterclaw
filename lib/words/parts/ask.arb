@@ -117,5 +117,21 @@
     }
   },
   "askYourAnswer": "You answered",
-  "askSkipped": "You skipped the question"
+  "askSkipped": "You skipped the question",
+  "askScreenGoOn": "Continue",
+  "@askScreenGoOn": {
+    "description": "Button above other apps, while the user has the phone: a verb. Gives it back to the agent"
+  },
+  "askScreenPaused": "Paused while you use the phone",
+  "@askScreenPaused": {
+    "description": "Under the name of an agent that operates the phone. It waits, because the user has touched the screen"
+  },
+  "askScreenWaits": "Waiting for your answer",
+  "@askScreenWaits": {
+    "description": "Under the name of an agent that operates the phone"
+  },
+  "askScreenOpen": "Open FlutterClaw",
+  "@askScreenOpen": {
+    "description": "Button above other apps, under a question of an agent. The app shows all of the question and has more answers"
+  }
 }

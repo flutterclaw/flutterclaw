@@ -106,15 +106,31 @@ class ScreenPrivacyTest : ScreenTest() {
     }
 
     @Test
-    fun `the list of apps has no protected ones`() {
+    fun `the list of apps says what an agent could do with each`() {
         val launcher = IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) }
-        for (app in listOf(MAIL, "com.my.bank", "com.android.vending")) {
+        fun opens(scheme: String, host: String) = IntentFilter(Intent.ACTION_VIEW).apply {
+            addCategory(Intent.CATEGORY_BROWSABLE)
+            addDataScheme(scheme)
+            addDataAuthority(host, null)
+        }
+        val filters = mapOf(
+            MAIL to emptyList(),
+            "com.my.bank" to emptyList(),
+            "com.net" to listOf(opens("https", "example.com")),
+            "com.other.telegram" to listOf(opens("tg", "resolve")),
+        )
+        for ((app, more) in filters) {
             val main = ComponentName(app, "$app.Main")
             shadowOf(application.packageManager).run {
                 addActivityIfNotPresent(main)
-                addIntentFilterForActivity(main, launcher)
+                (more + launcher).forEach { addIntentFilterForActivity(main, it) }
             }
         }
-        assertEquals(listOf(MAIL), run { apps() }.map { it.packageName })
+        val apps = run { apps() }.associateBy { it.packageName }
+        val ours = application.packageName
+        assertEquals(filters.keys + ours, apps.keys)
+        assertEquals(setOf("com.my.bank", ours), apps.filterValues { it.isProtected }.keys)
+        assertEquals(setOf("com.net"), apps.filterValues { it.isBrowser }.keys)
+        assertEquals(setOf("com.other.telegram"), apps.filterValues { it.isMessenger }.keys)
     }
 }

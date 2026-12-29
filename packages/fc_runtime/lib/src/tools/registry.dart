@@ -84,7 +84,6 @@ final class LocalTools implements ToolService, ToolBox {
     );
     _turnEnds ??= _kernel.events.stream.listen((event) {
       if (event is TurnCompleted && _hostTurns.remove(event.turnId)) {
-        _kernel.gate.screenReturned(event.turnId);
         unawaited(_tellTurnEnded(event.turnId));
       }
     });
@@ -456,7 +455,6 @@ final class LocalTools implements ToolService, ToolBox {
       cancel?.throwIfCancelled();
       return ToolResult.error(error.reason ?? 'It was cancelled.');
     } finally {
-      _kernel.gate.screenReturned(callId);
       unlink?.call();
       token.dispose();
       try {

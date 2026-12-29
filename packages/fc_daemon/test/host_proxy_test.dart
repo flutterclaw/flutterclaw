@@ -136,6 +136,25 @@ void main() {
       expect(changes, 3);
     });
 
+    test('say whom an agent on the screen can reach, before it acts', () async {
+      final reaches = <ScreenReach>[];
+      proxy.tools.screenReaches.listen(reaches.add);
+      phone.tools.handler = (_) async {
+        phone.tools.screenReach = ScreenReach.chats;
+        return const ToolResult(text: 'opened');
+      };
+      expect(proxy.tools.screenReach, ScreenReach.nobody);
+      await proxy.tools.run(
+        HostToolCall(name: 'screen', arguments: const {}, context: context()),
+      );
+      expect(proxy.tools.screenReach, ScreenReach.chats);
+      await settle();
+      expect(reaches, [ScreenReach.chats]);
+
+      await proxy.tools.userAsked(isWaiting: true);
+      expect(phone.tools.isUserAsked, isTrue);
+    });
+
     test('run with their context and report progress', () async {
       phone.tools.handler = (call) async {
         call.context.onProgress?.call(const ToolProgress(message: 'Focusing'));

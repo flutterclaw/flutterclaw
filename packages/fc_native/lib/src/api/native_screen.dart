@@ -7,7 +7,8 @@ import 'shared_events.dart';
 /// Seeing and touching other apps. Only the `full` build for Android has it.
 ///
 /// Nothing but [access], [openAccessSettings], [apps] and [openApp] works before
-/// [showControlBar], and nothing after the user ended it.
+/// [showControlBar], and nothing after the user ended it. While the user has the
+/// phone, what sees or touches fails with [NativeErrorCode.paused].
 abstract interface class NativeScreen {
   /// Broadcast.
   Stream<ScreenEvent> get events;
@@ -54,19 +55,35 @@ abstract interface class NativeScreen {
   /// [NativeErrorCode.background] while that is not in front.
   Future<void> openApp(String packageName);
 
-  /// Without those that agents must not use.
+  /// With those that agents must not use, which say so.
   Future<List<ScreenApp>> apps();
 
-  /// Completes when the user can see it.
+  /// Completes when the user can see it. The screen stays on as long as it is
+  /// there.
   Future<void> showControlBar({
     required String agentName,
     required String step,
-    required String stopLabel,
+    required ScreenBarLabels labels,
   });
 
   Future<void> updateControlBar(String step);
 
   Future<void> hideControlBar();
+
+  /// Waits while the user has the phone or is asked something, and returns
+  /// whether they have used it since the last call. Fails with
+  /// [NativeErrorCode.stopped] when it ends.
+  Future<bool> awaitTurn();
+
+  /// Whether the user is asked something, there or anywhere else.
+  Future<void> waitForUser({required bool isWaiting});
+
+  /// Asks on the bar, where only the user can answer. Fails with
+  /// [NativeErrorCode.stopped] while there is no bar. The answer is a
+  /// [ScreenQuestionAnswered].
+  Future<void> showQuestion(ScreenQuestion question);
+
+  Future<void> hideQuestion(String id);
 }
 
 final class PlatformScreen implements NativeScreen {
@@ -146,8 +163,8 @@ final class PlatformScreen implements NativeScreen {
   Future<void> showControlBar({
     required String agentName,
     required String step,
-    required String stopLabel,
-  }) => calling(() => _api.showControlBar(agentName, step, stopLabel));
+    required ScreenBarLabels labels,
+  }) => calling(() => _api.showControlBar(agentName, step, labels));
 
   @override
   Future<void> updateControlBar(String step) =>
@@ -155,4 +172,18 @@ final class PlatformScreen implements NativeScreen {
 
   @override
   Future<void> hideControlBar() => wishing(_api.hideControlBar);
+
+  @override
+  Future<bool> awaitTurn() => calling(_api.awaitTurn);
+
+  @override
+  Future<void> waitForUser({required bool isWaiting}) =>
+      wishing(() => _api.waitForUser(isWaiting));
+
+  @override
+  Future<void> showQuestion(ScreenQuestion question) =>
+      calling(() => _api.showQuestion(question));
+
+  @override
+  Future<void> hideQuestion(String id) => wishing(() => _api.hideQuestion(id));
 }

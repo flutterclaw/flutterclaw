@@ -240,6 +240,15 @@ final class _OneTool implements HostToolProvider {
 
   @override
   Future<void> turnEnded(String turnId) async {}
+
+  @override
+  ScreenReach get screenReach => ScreenReach.nobody;
+
+  @override
+  Stream<ScreenReach> get screenReaches => const Stream.empty();
+
+  @override
+  Future<void> userAsked({required bool isWaiting}) async {}
 }
 
 final class _FreeLeases implements WorkLeases {

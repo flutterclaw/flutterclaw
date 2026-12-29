@@ -1,49 +1,70 @@
+import 'package:fc_core/fc_core.dart' show Phrases;
 import 'package:fc_runtime/fc_runtime.dart' show ToolActionSummary;
 
 import '../../phone/ability.dart';
-import '../../phone/everyday.dart';
 import '../phone_tool.dart';
 import '../support/card.dart';
 import '../support/output.dart';
+import 'screen_opening.dart';
 import 'screen_picture.dart';
 
-/// The card for operating an app until the turn ends.
+/// The card for operating apps until the turn ends.
 ///
-/// Every app is asked about in every turn, because whoever may operate one can do
-/// everything in it.
+/// It names every app, and an answer that is kept is kept for each of them:
+/// whoever may operate one can do everything in it.
 Future<ToolActionSummary> openingCard(ToolRequest request) async {
   final args = request.arguments;
   final say = request.say;
-  final name = args.require('app', max: 100);
-  final isCurrent = name.toLowerCase() == 'current';
-  final apps = isCurrent
-      ? null
-      : await request.find(PhoneAbility.apps, request.phone.apps.list);
-  final app = appsNamed(apps ?? const [], name).singleOrNull;
+  final names = ScreenOpening.namesIn(args);
+  final reason = detail(
+    say,
+    args.require('task', max: 200),
+    (text) => say('Reason: {text}', {'text': text}),
+  );
+  if (ScreenOpening.isCurrent(names)) {
+    return card(
+      say,
+      say('Use an app on the screen'),
+      operation: 'open_app',
+      explanation: _explained(say),
+      lines: [say('The app that is open now'), reason],
+    );
+  }
+  final apps =
+      await request.find(PhoneAbility.apps, request.phone.apps.list) ??
+      const [];
+  final found = [
+    for (final name in names) (name, appsNamed(apps, name).singleOrNull),
+  ];
+  final isKnown = found.every((entry) => entry.$2 != null);
   return card(
     say,
-    say('Use an app on the screen'),
+    names.length == 1
+        ? say('Use an app on the screen')
+        : say('Use {count} apps on the screen', {'count': names.length}),
     operation: 'open_app',
-    explanation: app == null && !isCurrent
-        ? unknownToPhone(say)
-        : say(
-            'It sees and uses this app until its answer is complete. You can watch '
-            'and stop it.',
-          ),
+    explanation: isKnown ? _explained(say) : unknownToPhone(say),
     lines: [
-      if (isCurrent)
-        say('The app that is open now')
-      else
+      for (final (name, app) in found) ...[
         quoted(app?.name ?? name),
-      if (app != null) say('App {name}', {'name': oneLineOf(app.id, 200)}),
-      detail(
-        say,
-        args.require('task', max: 200),
-        (text) => say('Reason: {text}', {'text': text}),
-      ),
+        if (app != null) say('App {name}', {'name': oneLineOf(app.id, 200)}),
+      ],
+      reason,
     ],
+    grants: {
+      if (isKnown)
+        for (final (_, app) in found)
+          'open_app ${app!.id}': say('using {app} on the screen', {
+            'app': quoted(app.name),
+          }),
+    },
   );
 }
+
+String _explained(Phrases say) => say(
+  'It sees and uses this until its answer is complete, also after it has read '
+  'there what others wrote. You can watch, pause and stop it.',
+);
 
 /// The card for everything else. [seen] is the screen the model knows, for the
 /// names behind its numbers.
@@ -70,6 +91,7 @@ ToolActionSummary screenCard(
     say,
     switch (action) {
       'look' => say('Look at the screen'),
+      'wait' => say('Wait for the screen'),
       'tap' => say('Tap on the screen'),
       'long_press' => say('Press and hold on the screen'),
       'type' => say('Type on the screen'),
@@ -93,14 +115,4 @@ ToolActionSummary screenCard(
     body: text,
     always: (scope: 'act', label: say('using the apps you allowed')),
   );
-}
-
-/// The apps that are called [name] or have it as their id.
-List<PhoneApp> appsNamed(List<PhoneApp> apps, String name) {
-  final wanted = name.toLowerCase();
-  return [
-    for (final app in apps)
-      if (app.id.toLowerCase() == wanted || app.name.toLowerCase() == wanted)
-        app,
-  ];
 }

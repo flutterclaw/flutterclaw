@@ -61,7 +61,12 @@ void main() {
     await native.screen.showControlBar(
       agentName: 'Lola',
       step: '',
-      stopLabel: 'Stop',
+      labels: ScreenBarLabels(
+        stop: 'Stop',
+        goOn: 'Continue',
+        paused: 'Paused',
+        asking: 'Waiting',
+      ),
     );
     await native.screen.press(ScreenKey.back);
     expect(fake.screen.actions, ['press back']);

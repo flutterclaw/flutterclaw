@@ -21,12 +21,24 @@ final class ScreenSession {
     required this.turnId,
     required this.agentId,
     required this.sessionId,
+    required this._patience,
     this._pace = 1,
   });
 
-  static const String whenStopped =
+  /// What an agent hears that goes on in a turn whose control has ended.
+  static String wordsFor(ScreenStop why) => switch (why) {
+    ScreenStop.user =>
       'The user stopped it. Do not go on with the screen in this turn. Tell '
-      'them what is done and what is not.';
+          'them what is done and what is not.',
+    ScreenStop.lock =>
+      'The screen of the phone was switched off, which ends it. Do not go on '
+          'with the screen in this turn. Tell the user what is done and what is '
+          'not.',
+    ScreenStop.access =>
+      'The access to the screen ended, in the settings of the phone or because '
+          'the phone ended it. Do not go on with the screen in this turn. Tell '
+          'the user what is done and what is not.',
+  };
 
   final ScreenControl screen;
 
@@ -38,6 +50,9 @@ final class ScreenSession {
 
   /// Multiplies the times to wait for the screen.
   final double _pace;
+
+  /// How long one call waits for the user to give the phone back.
+  final Duration _patience;
 
   /// The apps the user allowed.
   final Set<String> apps = {};
@@ -53,9 +68,55 @@ final class ScreenSession {
   /// Ends the session when it is not used.
   Timer? timer;
   bool isOver = false;
+  ScreenStop _why = ScreenStop.user;
+
+  /// Whether the user has used the phone since the agent was last told what the
+  /// screen shows.
+  bool isDisturbed = false;
+
+  /// Everything the control ends with.
+  void stopped(ScreenStop why) {
+    isOver = true;
+    _why = why;
+    timer?.cancel();
+  }
 
   void checkNotStopped() {
-    if (isOver) throw const PhoneToolError(whenStopped);
+    if (isOver) throw PhoneToolError(wordsFor(_why));
+  }
+
+  /// Waits until the user is done with the phone.
+  Future<void> turnToAct(CancelToken cancel) async {
+    try {
+      final wasUsed = await cancel.race(screen.awaitTurn().timeout(_patience));
+      isDisturbed |= wasUsed;
+    } on TimeoutException {
+      checkNotStopped();
+      // Whoever still waits there takes the news with it.
+      isDisturbed = true;
+      throw const PhoneToolError(
+        'The user is using the phone themselves, or it waits for them, so '
+        'nothing was done. They give it back with Continue on the bar at the '
+        'edge of the screen. Tell them, or try again later.',
+      );
+    }
+    checkNotStopped();
+  }
+
+  /// Does [work], which can be done twice, and begins again whenever the user
+  /// comes between.
+  Future<T> undisturbed<T>(
+    CancelToken cancel,
+    Future<T> Function() work,
+  ) async {
+    while (true) {
+      await turnToAct(cancel);
+      try {
+        return await work();
+      } on ScreenPaused {
+        isDisturbed = true;
+      }
+    }
   }
 
   Future<void> swipe(Arguments args) {
@@ -226,6 +287,28 @@ final class ScreenSession {
     }
   }
 
+  /// Looks until the screen shows something else, for [seconds] at most.
+  Future<bool> change(CancelToken cancel, int seconds) async {
+    final before = _textOf(seen);
+    for (var i = 0; i < seconds * 2; i++) {
+      await cancel.delay(_paced(500));
+      checkNotStopped();
+      final view = await screen.look();
+      if (!apps.contains(view.appId)) {
+        seen = null;
+        elsewhere = view;
+        return true;
+      }
+      elsewhere = null;
+      take(view);
+      if (_textOf(seen) != before) return true;
+    }
+    return false;
+  }
+
+  static String? _textOf(ScreenPicture? picture) =>
+      picture?.outline.lines.join('\n');
+
   /// Looks until two looks in a row show the same, for about two seconds.
   Future<void> settle(CancelToken cancel) async {
     String? last;
@@ -240,7 +323,7 @@ final class ScreenSession {
       }
       elsewhere = null;
       take(view);
-      final text = seen!.outline.lines.join('\n');
+      final text = _textOf(seen);
       if (text == last) return;
       last = text;
     }
@@ -249,8 +332,15 @@ final class ScreenSession {
   Duration _paced(int milliseconds) =>
       Duration(microseconds: (milliseconds * 1000 * _pace).round());
 
-  ToolResult show({ScreenPicture? before}) {
+  /// What the agent hears about the screen, after [note].
+  ToolResult show({ScreenPicture? before, String? note}) {
     checkNotStopped();
+    isDisturbed = false;
+    final said = _shown(before);
+    return note == null ? said : ToolResult(text: '$note\n${said.text}');
+  }
+
+  ToolResult _shown(ScreenPicture? before) {
     final seen = this.seen;
     if (seen == null) {
       final view = elsewhere;

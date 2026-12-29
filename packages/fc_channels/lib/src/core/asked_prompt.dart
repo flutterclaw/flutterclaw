@@ -23,6 +23,9 @@ final class AskedPrompt {
   ShownQuestion? shown;
   bool isAnsweredHere = false;
 
+  /// How often somebody wrote a permission here without the code it needs.
+  int wrongCodes = 0;
+
   ClarifyQuestion? get question => switch (prompt) {
     ClarifyPrompt(:final questions) => questions[index],
     ApprovalPrompt() => null,

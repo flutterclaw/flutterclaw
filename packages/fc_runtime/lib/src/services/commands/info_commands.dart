@@ -3,6 +3,7 @@ import 'package:fc_core/fc_core.dart';
 import '../../api/catalog.dart';
 import '../../api/interaction.dart';
 import '../../api/model_trouble.dart';
+import '../../api/principal.dart';
 import '../../api/session.dart';
 import '../../kernel/ports.dart';
 import '../shared/text.dart';
@@ -238,6 +239,11 @@ Future<CommandOutcome> _answer(CommandCall call, ApprovalChoice choice) async {
   }
   if (choice != ApprovalChoice.deny && !open.single.choices.contains(choice)) {
     return commandError(call.say('This can only be allowed once.'));
+  }
+  if (choice != ApprovalChoice.deny &&
+      call.by.surface == Surface.directMessage &&
+      open.single.typedCode != null) {
+    return commandError(call.say('This can only be allowed in the app.'));
   }
   for (final prompt in open) {
     await call.kernel.interactions.approve(prompt.id, choice, by: call.by);

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="screen_label">FlutterClaw screen control</string>
-    <string name="screen_description">Lets one of your agents see and touch other apps when you ask it to do something there. A bar at the edge of the screen shows which agent does it and has a button to stop it, and touching the screen stops it too. Agents never see passwords and cannot use password managers, payment apps or questions of the system about permissions.</string>
+    <string name="screen_description">Lets one of your agents see and touch other apps when you ask it to do something there. A bar at the edge of the screen shows which agent does it and has a button to stop it, and touching the screen pauses it. Agents never see passwords and cannot use password managers, payment apps or questions of the system about permissions.</string>
     <string name="screen_summary">An agent can use other apps for you</string>
 </resources>

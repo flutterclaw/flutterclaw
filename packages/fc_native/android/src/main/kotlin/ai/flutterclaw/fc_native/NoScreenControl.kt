@@ -38,11 +38,19 @@ internal object NoScreenControl : ScreenHostApi {
 
     override suspend fun apps() = refuse()
 
-    override suspend fun showControlBar(agentName: String, step: String, stopLabel: String) = refuse()
+    override suspend fun showControlBar(agentName: String, step: String, labels: ScreenBarLabels) = refuse()
 
     override fun updateControlBar(step: String) = Unit
 
     override fun hideControlBar() = Unit
+
+    override suspend fun awaitTurn() = refuse()
+
+    override fun waitForUser(isWaiting: Boolean) = Unit
+
+    override suspend fun showQuestion(question: ScreenQuestion) = refuse()
+
+    override fun hideQuestion(id: String) = Unit
 
     private fun refuse(): Nothing = throw Failures.unsupported("This build cannot operate other apps")
 }

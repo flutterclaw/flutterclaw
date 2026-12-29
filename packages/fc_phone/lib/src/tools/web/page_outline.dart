@@ -87,7 +87,7 @@ final class PageOutline {
 
   static int _indentOf(String line) => line.length - line.trimLeft().length;
 
-  static final RegExp _ref = RegExp(r'^\s*(?:[^"\[]*: )?\[(e\d+)\]');
+  static final RegExp _ref = RegExp(r'^\s*(?:[^"\[]*: )?\[(e?\d+)\]');
 
   static String? _refOf(String line) => _ref.firstMatch(line)?[1];
 

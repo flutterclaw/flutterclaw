@@ -4,9 +4,10 @@ import 'package:fc_phone/src/phone/everyday.dart';
 import 'package:fc_phone/src/phone/phone_error.dart';
 import 'package:fc_phone/src/phone/screen_control.dart';
 import 'package:fc_phone/src/tools/screen/protected_apps.dart';
+import 'package:fc_phone/src/tools/screen/screen_reach.dart';
 import 'package:fc_phone/src/tools/screen/screen_tool.dart';
 import 'package:fc_phone/testing.dart';
-import 'package:fc_runtime/fc_runtime.dart' show Surface, ToolRisk;
+import 'package:fc_runtime/fc_runtime.dart' show ScreenReach, Surface, ToolRisk;
 import 'package:test/test.dart';
 
 import '../web/tool_kit.dart';
@@ -59,8 +60,12 @@ void main() {
   late ScreenTool tool;
   late FakePhone phone;
 
-  void prepare({Duration idle = const Duration(minutes: 2)}) {
-    tool = ScreenTool(idle: idle, pace: 0.001);
+  void prepare({
+    Duration idle = const Duration(minutes: 2),
+    Duration echo = Duration.zero,
+    Duration patience = const Duration(minutes: 1),
+  }) {
+    tool = ScreenTool(idle: idle, echo: echo, pace: 0.001, patience: patience);
     kit = ToolKit([tool]);
     phone = kit.phone;
     phone.apps.installed
@@ -159,7 +164,7 @@ void main() {
     });
     expect(
       typed,
-      'What changed on the screen:\n- [1] text field "Message"\n'
+      'What changed on the screen:\n'
       '+ [1] text field "Message": "Hi \'all\'"',
     );
     // The number of the model stayed; the one of the system is another.
@@ -486,6 +491,7 @@ void main() {
       {'action': 'look'},
       _open,
       {'action': 'apps'},
+      {'action': 'wait'},
     ]) {
       expect(
         await kit.refused('screen', arguments),
@@ -508,14 +514,20 @@ void main() {
     expect(result.text, startsWith('The user stopped it.'));
   });
 
-  test('the card names the app and is asked in every turn', () async {
+  test('the card names the app, and the answer is kept for it', () async {
     final opening = await kit.card('screen', _open);
     await kit.ok('screen', _open);
     final tapping = await kit.card('screen', {'action': 'tap', 'element': 2});
     final unknown = await kit.card('screen', {..._open, 'app': 'Bank'});
 
     expect(opening.facts.content, '“Chat”\nApp com.chat\nReason: Answer Vera');
-    expect(opening.scope, isNull);
+    expect(opening.grants, {'open_app com.chat': 'using “Chat” on the screen'});
+    expect(opening.explanation, contains('what others wrote'));
+    expect(unknown.grants, isEmpty);
+    expect(
+      (await kit.card('screen', {..._open, 'app': 'current'})).grants,
+      isEmpty,
+    );
     expect(tapping.facts.content, 'On “Send”');
     expect(tapping.scopeLabel, 'using the apps you allowed');
     expect(unknown.explanation, startsWith('The phone could not look this up'));
@@ -532,6 +544,194 @@ void main() {
       (await kit.call('screen', {'action': 'look'}, turn: 't2')).text,
       contains('Begin with'),
     );
+  });
+
+  group('while the user has the phone', () {
+    test('the agent waits, and does not act on what it knew', () async {
+      await kit.ok('screen', _open);
+      phone.screen.pauseByUser();
+      final call = kit.call('screen', {'action': 'tap', 'element': 2});
+      await pumpEventQueue();
+      phone.screen
+        ..view = _view(const [_title])
+        ..resume();
+      final result = await call;
+      expect(result.isError, isFalse);
+      expect(result.text, startsWith('The user has used the phone meanwhile'));
+      expect(result.text, endsWith('In Chat:\n"Vera"'));
+      expect(count('screen.tapElement'), 0);
+      phone.screen.view = _view(const [_title, _send]);
+      await kit.ok('screen', {'action': 'look'});
+      await kit.ok('screen', {'action': 'tap', 'element': 3});
+      expect(count('screen.tapElement'), 1);
+    });
+
+    test('a touch that met theirs is not done again', () async {
+      await kit.ok('screen', _open);
+      final held = phone.hold('screen.tapElement');
+      final call = kit.call('screen', {'action': 'tap', 'element': 2});
+      await pumpEventQueue();
+      phone.screen.pauseByUser();
+      held.complete();
+      await pumpEventQueue();
+      phone.screen.resume();
+      final result = await call;
+      expect(result.text, contains('Nobody knows whether this was done'));
+      expect(result.text, contains('In Chat:'));
+      expect(count('screen.tapElement'), 1);
+    });
+
+    test('it ends when they keep it, or stop it', () async {
+      prepare(patience: const Duration(milliseconds: 5));
+      await kit.ok('screen', _open);
+      phone.screen.pauseByUser();
+      expect(
+        await kit.refused('screen', {'action': 'look'}),
+        contains('with Continue on the bar'),
+      );
+      prepare();
+      await kit.ok('screen', _open);
+      phone.screen.pauseByUser();
+      final call = kit.call('screen', {'action': 'look'});
+      await pumpEventQueue();
+      phone.screen.stopByUser(ScreenStop.lock);
+      expect((await call).text, startsWith('The screen of the phone was sw'));
+    });
+
+    test('a question may take its time', () async {
+      prepare(idle: const Duration(milliseconds: 20));
+      await kit.ok('screen', _open);
+      await kit.tools.userAsked(isWaiting: true);
+      expect(phone.screen.isUserAsked, isTrue);
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      expect(phone.screen.agent, 'Ada');
+      await kit.tools.userAsked(isWaiting: false);
+      await kit.ok('screen', {'action': 'tap', 'element': 2});
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      expect(phone.screen.agent, isNull);
+    });
+  });
+
+  group('several apps', () {
+    setUp(() {
+      phone.apps.installed.add(
+        const PhoneApp(id: 'com.google.android.apps.maps', name: 'Maps'),
+      );
+    });
+    final both = {
+      'action': 'open_app',
+      'apps': ['Chat', 'Maps'],
+      'task': 'Where Vera is',
+    };
+
+    test('are on one card', () async {
+      final card = await kit.card('screen', both);
+      expect(card.action, startsWith('Use 2 apps on the screen'));
+      expect(card.facts.content, contains('App com.google.android.apps.maps'));
+      expect(card.grants.keys, [
+        'open_app com.chat',
+        'open_app com.google.android.apps.maps',
+      ]);
+      final one = await kit.card('screen', {
+        ...both,
+        'apps': ['Chat', 'Nope'],
+      });
+      expect(one.grants, isEmpty);
+    });
+
+    test('are allowed together, and the first opens', () async {
+      expect(await kit.ok('screen', both), startsWith('In Chat:'));
+      expect(count('apps.open'), 1);
+      phone.screen.view = _view(
+        const [_title],
+        appId: 'com.google.android.apps.maps',
+        app: 'Maps',
+      );
+      expect(
+        await kit.ok('screen', {'action': 'look'}),
+        startsWith('In Maps:'),
+      );
+    });
+
+    test('without one that is not for agents', () async {
+      phone.apps.installed.add(
+        const PhoneApp(id: 'com.my.money', name: 'Money', isProtected: true),
+      );
+      expect(
+        await kit.refused('screen', {
+          ...both,
+          'apps': ['Chat', 'Money'],
+        }),
+        contains('Money is not for agents: it handles money'),
+      );
+      expect(
+        await kit.ok('screen', {'action': 'apps'}),
+        isNot(contains('Money')),
+      );
+    });
+  });
+
+  group('whom the agent can reach', () {
+    test('is known before it can act there, and a while longer', () async {
+      prepare(echo: const Duration(milliseconds: 20));
+      final reaches = <ScreenReach>[];
+      kit.tools.screenReaches.listen(reaches.add);
+      phone.apps.installed.add(
+        const PhoneApp(id: 'com.whatsapp', name: 'WhatsApp'),
+      );
+      await kit.ok('screen', _open);
+      expect(kit.tools.screenReach, ScreenReach.nobody);
+      final held = phone.hold('apps.open');
+      final call = kit.call('screen', {..._open, 'app': 'WhatsApp'});
+      await pumpEventQueue();
+      expect(kit.tools.screenReach, ScreenReach.chats);
+      held.complete();
+      await call;
+      await kit.tools.turnEnded('t1');
+      expect(kit.tools.screenReach, ScreenReach.chats);
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      expect(reaches, [ScreenReach.chats, ScreenReach.nobody]);
+    });
+
+    test('follows from the app', () {
+      ScreenReach reach(String id, String name) =>
+          reachOf(PhoneApp(id: id, name: name));
+      for (final (id, name) in [
+        ('org.telegram.messenger', 'Telegram'),
+        ('com.whatsapp.w4b', 'WhatsApp Business'),
+        ('org.thoughtcrime.securesms', 'Signal'),
+        ('com.discord', 'Discord'),
+        ('com.Slack', 'Slack'),
+      ]) {
+        expect(reach(id, name), ScreenReach.chats, reason: id);
+      }
+      for (final (id, name) in [
+        ('com.android.chrome', 'Chrome'),
+        ('org.mozilla.firefox', 'Firefox'),
+        ('com.sec.android.app.sbrowser', 'Samsung Internet'),
+        ('com.microsoft.emmx', 'Edge'),
+        ('org.connectbot', 'ConnectBot'),
+        ('com.anydesk.anydeskandroid', 'AnyDesk'),
+        ('net.dinglisch.android.taskerm', 'Tasker'),
+        ('com.nousresearch.hermes', 'Hermes'),
+      ]) {
+        expect(reach(id, name), ScreenReach.programs, reason: id);
+      }
+      expect(reach('com.google.android.apps.maps', 'Maps'), ScreenReach.nobody);
+      expect(reachOf(null), ScreenReach.programs);
+    });
+  });
+
+  test('waits for a change', () async {
+    await kit.ok('screen', _open);
+    expect(
+      await kit.ok('screen', {'action': 'wait', 'seconds': 2}),
+      contains('Nothing on the screen changed within 2 seconds'),
+    );
+    final call = kit.ok('screen', {'action': 'wait', 'seconds': 60});
+    await pumpEventQueue();
+    phone.screen.view = _view(const [_title]);
+    expect(await call, startsWith('In Chat:'));
   });
 
   test('ends after a while without a call', () async {

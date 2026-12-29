@@ -218,18 +218,25 @@ final class ToolPolicy {
       devices: floor.devices,
     );
     final canLookUp = described == null && tool is LooksUpCalls;
-    final isRememberable = risk != ToolRisk.spend && action.scope != null;
+    bool isKept(String scope) =>
+        state.isGranted(tool.name, scope) ||
+        state.isGrantedFor(context.turnId, tool.name, scope) ||
+        ((origin.isOwner || origin.surface == Surface.scheduled) &&
+            _kernel.store.rules.allows(
+              agentId: agent.id,
+              toolName: tool.name,
+              scope: scope,
+              now: _kernel.now,
+            ));
+    final kept = action.kept.keys;
     final hasStoredAnswer =
-        isRememberable &&
+        risk != ToolRisk.spend &&
         rule != RuleEffect.ask &&
-        (state.isGranted(tool.name, action.scope!) ||
-            ((origin.isOwner || origin.surface == Surface.scheduled) &&
-                _kernel.store.rules.allows(
-                  agentId: agent.id,
-                  toolName: tool.name,
-                  scope: action.scope!,
-                  now: _kernel.now,
-                )));
+        kept.isNotEmpty &&
+        kept.every(isKept);
+    // The user has allowed what the agent uses, with all that others write there.
+    final standsAfterStrangers =
+        action.grants.isNotEmpty && risk != ToolRisk.spend;
     final isAllowedInRoutine =
         risk != ToolRisk.spend &&
         rule != RuleEffect.ask &&
@@ -277,7 +284,9 @@ final class ToolPolicy {
     );
     final freshReason =
         (writesStanding ? strangerWouldStay : null) ??
-        (isUntrusted && (isSensitiveAfterUntrusted(risk) || sendsData)
+        (isUntrusted &&
+                (isSensitiveAfterUntrusted(risk) || sendsData) &&
+                !(standsAfterStrangers && hasStoredAnswer)
             ? FreshReason.strangerInTurn
             : null) ??
         (sendsData ? FreshReason.strangerInChat : null) ??
@@ -340,10 +349,11 @@ final class ToolPolicy {
     };
     final ruleName = isAboutAddress ? siteRuleName : tool.name;
     final mayBeKept =
-        shown.scope != null &&
+        shown.kept.isNotEmpty &&
         risk != ToolRisk.spend &&
         rule != RuleEffect.ask &&
         (!needsFreshAnswer ||
+            standsAfterStrangers ||
             freshReason == FreshReason.ownRequest &&
                 OwnRequestRule.settles(ruleName, shown.scope, unasked));
     return CallNeedsApproval(
@@ -370,31 +380,45 @@ final class ToolPolicy {
     );
   }
 
-  /// Remembers an answer. An answer that was not offered counts once.
+  /// Remembers an answer. An answer that was not offered counts once, which for
+  /// what the agent uses until it is done means until the turn ends.
   void remember(
     CallNeedsApproval request,
     ApprovalChoice choice, {
     required Tool tool,
     required String agentId,
     required String? sessionId,
+    required String? turnId,
   }) {
-    final scope = request.action.scope;
-    if (scope == null || !request.choices.contains(choice)) return;
+    final action = request.action;
+    final state = _states.of(sessionId);
+    if (choice != ApprovalChoice.deny && request.risk != ToolRisk.spend) {
+      for (final scope in action.grants.keys) {
+        state.grantFor(turnId, request.ruleName, scope);
+      }
+    }
+    if (!request.choices.contains(choice)) return;
     switch (choice) {
       case ApprovalChoice.session:
-        _states.of(sessionId).grant(request.ruleName, scope);
+        for (final scope in action.kept.keys) {
+          state.grant(request.ruleName, scope);
+        }
       case ApprovalChoice.always:
-        _kernel.store.rules.add(
-          ApprovalRule(
-            id: newUuidHex(),
-            agentId: agentId,
-            toolName: request.ruleName,
-            scope: scope,
-            label: request.action.scopeLabel ?? tool.name,
-            createdAt: _kernel.now,
-          ),
-        );
-        _kernel.changed(Catalog.tools, agentId: agentId);
+        for (final MapEntry(key: scope, value: label) in action.kept.entries) {
+          _kernel.store.rules.add(
+            ApprovalRule(
+              id: newUuidHex(),
+              agentId: agentId,
+              toolName: request.ruleName,
+              scope: scope,
+              label: label.isEmpty ? tool.name : label,
+              createdAt: _kernel.now,
+            ),
+          );
+        }
+        if (action.kept.isNotEmpty) {
+          _kernel.changed(Catalog.tools, agentId: agentId);
+        }
       case ApprovalChoice.once || ApprovalChoice.deny:
     }
   }

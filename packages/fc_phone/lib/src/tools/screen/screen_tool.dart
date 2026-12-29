@@ -5,43 +5,63 @@ import 'package:fc_runtime/fc_runtime.dart';
 import 'package:logging/logging.dart';
 
 import '../../phone/ability.dart';
-import '../../phone/everyday.dart';
 import '../../phone/phone.dart';
 import '../../phone/phone_error.dart';
 import '../../phone/screen_control.dart';
 import '../phone_tool.dart';
 import '../support/output.dart';
 import '../support/schema.dart';
-import 'protected_apps.dart';
 import 'screen_card.dart';
+import 'screen_opening.dart';
+import 'screen_reach.dart';
 import 'screen_session.dart';
+import 'screen_steps.dart';
 
 final Logger _log = Logger('fc.phone.screen');
 
 /// Operates one app after the other on the screen of the phone, while the user
-/// can watch and stop it.
+/// can watch, take the phone for a moment, and stop it.
 ///
 /// The user is asked when an app is opened, and that answer is for this app
-/// until the turn ends. Every other action first makes sure that one of those
-/// apps is in front.
-final class ScreenTool extends PhoneTool {
-  ScreenTool({this._idle = const Duration(minutes: 2), this._pace = 1});
+/// until the turn ends, or for longer when they say so. Every other action first
+/// makes sure that one of those apps is in front.
+final class ScreenTool extends PhoneTool implements OperatesScreen {
+  ScreenTool({
+    this._idle = const Duration(minutes: 2),
+    this._echo = const Duration(seconds: 20),
+    this._pace = 1,
+    this._patience = const Duration(minutes: 4),
+  });
 
   final Duration _idle;
+
+  /// How long something the agent wrote in an app can be on its way.
+  final Duration _echo;
 
   /// Multiplies the times to wait for the screen. Tests use less.
   final double _pace;
 
+  /// How long one call waits for the user to give the phone back.
+  final Duration _patience;
+
   final Mutex _mutex = Mutex();
   ScreenSession? _control;
+  bool _isUserAsked = false;
 
-  /// Turns the user stopped, the latest last.
-  final List<String> _stopped = [];
+  /// Turns whose control ended without the agent, the latest last.
+  final Map<String, ScreenStop> _stopped = {};
+
+  ScreenReach _reach = ScreenReach.nobody;
+  Timer? _echoes;
+  final StreamController<ScreenReach> _reaches = StreamController.broadcast(
+    sync: true,
+  );
 
   static const Map<String, ToolRisk> _actions = {
     'open_app': ToolRisk.control,
     // Only possible in an app the user has just allowed.
     'look': ToolRisk.write,
+    'wait': ToolRisk.write,
     'tap': ToolRisk.write,
     'long_press': ToolRisk.write,
     'type': ToolRisk.write,
@@ -50,9 +70,6 @@ final class ScreenTool extends PhoneTool {
     'press': ToolRisk.write,
     'apps': ToolRisk.readPrivate,
   };
-
-  /// Those that are left out open what agents never touch.
-  static const List<String> _keys = ['back', 'home', 'enter'];
 
   @override
   HostTool? offer(Phone phone) {
@@ -65,9 +82,11 @@ final class ScreenTool extends PhoneTool {
       isOwnerOnly: true,
       descriptor: ToolDescriptor(
         name: 'screen',
-        toolset: 'screen',
+        toolset: screenToolset,
         risk: ToolRisk.control,
         hasUntrustedOutput: true,
+        // The user may have the phone for a while.
+        timeout: const Duration(minutes: 6),
         // Nobody watches a routine, so none is told about it.
         surfaces: const {
           Surface.app,
@@ -77,16 +96,21 @@ final class ScreenTool extends PhoneTool {
         },
         description:
             'Operates other apps on the screen of this phone, for what no '
-            'other tool can do. Begin with open_app and say in task what you '
-            'are going to do; the user allows each app. Every action returns '
-            'what the screen shows, with numbers such as [5] for element. Not '
-            'for passwords, payments, settings or installing apps: the user '
-            'does that.',
+            'other tool can do. Begin with open_app, say in task what you are '
+            'going to do and name in apps all apps you need, so that the user '
+            'is asked once. Then go on without asking until the task is done. '
+            'Every action returns what the screen shows, with numbers such as '
+            '[5] for element. Not for passwords, payments, settings or '
+            'installing apps: the user does that.',
         parameters: schema(
           {
             'action': action(_actions.keys.toList()),
             'app': string(
               'open_app: its name, or "current" for the one in front',
+            ),
+            'apps': array(
+              string(),
+              'open_app: all apps the task needs, the one to open first',
             ),
             'task': string('open_app: what for, in a few words for the user'),
             'element': integer(),
@@ -96,7 +120,8 @@ final class ScreenTool extends PhoneTool {
             'to_y': integer('swipe'),
             'text': string('type: replaces what is in the field'),
             'direction': choice(['down', 'up', 'left', 'right'], 'scroll'),
-            'key': choice(_keys, 'press'),
+            'key': choice(ScreenSteps.keys, 'press'),
+            'seconds': integer('wait: how long for a change, 10 if not given'),
             'picture': boolean('look: also as a picture'),
             'offset': integer('look: line to go on from'),
           },
@@ -129,22 +154,36 @@ final class ScreenTool extends PhoneTool {
   Future<ToolResult> _run(ToolRequest request, String action) async {
     request.cancel.throwIfCancelled();
     final turn = _turnOf(request);
-    if (_stopped.contains(turn)) {
-      throw const PhoneToolError(ScreenSession.whenStopped);
-    }
+    _checkNotStopped(turn);
+    _control?.timer?.cancel();
     try {
       return switch (action) {
         'apps' => await _apps(request),
         'open_app' => await _open(request, turn),
-        _ => await _act(request, turn, action),
+        _ => await ScreenSteps.run(_controlOf(turn), request, action),
       };
     } on PhoneUnavailable {
       // The system refuses everything after a stop, in its own words.
-      if (_stopped.contains(turn)) {
-        throw const PhoneToolError(ScreenSession.whenStopped);
-      }
+      _checkNotStopped(turn);
       rethrow;
+    } finally {
+      // From the end of the call: it can have waited for the user for longer.
+      _keepAlive();
     }
+  }
+
+  void _checkNotStopped(String turn) {
+    if (_stopped[turn] case final why?) {
+      throw PhoneToolError(ScreenSession.wordsFor(why));
+    }
+  }
+
+  ScreenSession _controlOf(String turn) {
+    final control = _control;
+    if (control != null && control.turn == turn) return control;
+    throw const PhoneToolError(
+      'Begin with action open_app, so that the user can allow the app.',
+    );
   }
 
   /// Ends the control when the turn that has it is over. Should nobody tell, it
@@ -155,82 +194,51 @@ final class ScreenTool extends PhoneTool {
   }
 
   @override
-  Future<void> close() => _end();
+  Future<void> close() async {
+    await _end();
+    _echoes?.cancel();
+    await _reaches.close();
+  }
 
   static String _turnOf(ToolRequest request) =>
       '${request.context.sessionId}\n'
       '${request.context.turnId ?? request.context.callId}';
 
   Future<ToolResult> _apps(ToolRequest request) async {
-    final apps = await _list(request);
+    final apps = await ScreenOpening.listed(request);
     return ToolResult(
       text: [
         for (final app in apps)
-          if (reasonToProtect(app.id) == null) oneLineOf(app.name, 60),
+          if (!ScreenOpening.isProtected(app)) oneLineOf(app.name, 60),
       ].join('\n'),
     );
   }
 
-  Future<List<PhoneApp>> _list(ToolRequest request) async {
-    if (!request.phone.abilities.contains(PhoneAbility.apps)) return const [];
-    await request.need(PhoneAbility.apps);
-    return request.wait(request.phone.apps.list());
-  }
-
   Future<ToolResult> _open(ToolRequest request, String turn) async {
-    final args = request.arguments;
-    final name = args.require('app', max: 100);
-    final task = revealed(oneLineOf(args.require('task', max: 200), 200));
-    final isCurrent = name.toLowerCase() == 'current';
-    final app = isCurrent ? null : await _find(request, name);
-    if (app != null) _refuseProtected(app.id, app.name);
-    await request.need(PhoneAbility.screen);
+    final task = revealed(
+      oneLineOf(request.arguments.require('task', max: 200), 200),
+    );
+    final cancel = request.cancel;
     final phone = request.phone;
-
-    var control = _control;
-    if (control != null && control.turn != turn) {
-      if (control.agentId != request.context.agentId ||
-          control.sessionId != request.context.sessionId) {
-        throw const PhoneToolError(
-          'Another conversation is operating the screen. Try again later.',
-        );
-      }
-      // The turn before did not tell that it ended.
-      await _end();
-      control = null;
-    }
-    if (control == null) {
-      final begun = ScreenSession(
-        phone.screen,
-        turn: turn,
-        turnId: request.context.turnId,
-        agentId: request.context.agentId,
-        sessionId: request.context.sessionId,
-        pace: _pace,
-      );
-      _control = control = begun;
-      try {
-        await phone.screen.begin(
-          agent: request.askedBy,
-          onStopped: () => _onStopped(begun),
-        );
-      } on Object {
-        if (identical(_control, begun)) _control = null;
-        rethrow;
-      }
-    }
-    _keepAlive(control);
+    final opening = await ScreenOpening.of(request);
+    await request.need(PhoneAbility.screen);
+    final control = await _begin(request, turn);
     control.checkNotStopped();
-    request.cancel.throwIfCancelled();
+    cancel.throwIfCancelled();
     await phone.screen.show(task);
-    if (app != null) {
-      control.apps.add(app.id);
+    if (opening.found.firstOrNull case final app?) {
+      // Before anything can be done there.
+      _reachTo(opening.reach);
+      control.apps.addAll(opening.found.map((app) => app.id));
       control.seen = null;
-      await phone.apps.open(app.id);
-      await control.arrive(request.cancel, app);
+      await control.undisturbed(cancel, () => phone.apps.open(app.id));
+      await control.undisturbed(cancel, () => control.arrive(cancel, app));
     } else {
-      final view = await phone.screen.look();
-      _refuseProtected(view.appId, view.app);
+      final view = await control.undisturbed(cancel, phone.screen.look);
+      final apps = await ScreenOpening.listed(request);
+      final app = apps.where((app) => app.id == view.appId).firstOrNull;
+      ScreenOpening.refuseProtected(view.appId, view.app, app);
+      _reachTo(reachOf(app));
       control.apps.add(view.appId);
       control.seen = null;
       control.take(view);
@@ -238,56 +246,67 @@ final class ScreenTool extends PhoneTool {
     return control.show();
   }
 
-  Future<PhoneApp> _find(ToolRequest request, String name) async {
-    final apps = await _list(request);
-    final wanted = name.toLowerCase();
-    final exact = appsNamed(apps, name);
-    if (exact.length == 1) return exact.single;
-    final near = exact.isNotEmpty
-        ? exact
-        : [
-            for (final app in apps)
-              if (app.name.toLowerCase().contains(wanted)) app,
-          ];
-    // The name of the app is what the user allowed, so nothing is guessed.
-    throw PhoneToolError(
-      near.isEmpty
-          ? 'There is no app "${oneLineOf(name, 60)}" on this phone. The '
-                'action apps lists them.'
-          : 'Which one? ${[for (final app in near.take(8)) '${oneLineOf(app.name, 60)} (${app.id})'].join(', ')}. '
-                'Give the exact name or what is in brackets.',
-      // Names are the words of whoever made the app.
-      wasExecuted: near.isNotEmpty,
-    );
-  }
-
-  static void _refuseProtected(String appId, String name) {
-    if (reasonToProtect(appId) case final reason?) {
-      throw PhoneToolError(
-        '${oneLineOf(name, 60)} is not for agents: $reason. Tell the user what '
-        'they can do there themselves.',
-        wasExecuted: true,
-      );
+  /// The control that [turn] has, or a new one.
+  Future<ScreenSession> _begin(ToolRequest request, String turn) async {
+    final context = request.context;
+    final screen = request.phone.screen;
+    if (_control case final control?) {
+      if (control.turn == turn) return control;
+      if (control.agentId != context.agentId ||
+          control.sessionId != context.sessionId) {
+        throw const PhoneToolError(
+          'Another conversation is operating the screen. Try again later.',
+        );
+      }
+      // The turn before did not tell that it ended.
+      await _end();
     }
+    final begun = _control = ScreenSession(
+      screen,
+      turn: turn,
+      turnId: context.turnId,
+      agentId: context.agentId,
+      sessionId: context.sessionId,
+      pace: _pace,
+      patience: _patience,
+    );
+    _echoes?.cancel();
+    try {
+      await screen.begin(
+        agent: request.askedBy,
+        onStopped: (why) => _onStopped(begun, why),
+      );
+      if (_isUserAsked) await screen.waitForUser(isWaiting: true);
+    } on Object {
+      if (identical(_control, begun)) {
+        _control = null;
+        _fade();
+      }
+      rethrow;
+    }
+    return begun;
   }
 
-  void _onStopped(ScreenSession control) {
+  void _onStopped(ScreenSession control, ScreenStop why) {
     if (control.isOver) return;
-    control
-      ..isOver = true
-      ..timer?.cancel();
+    control.stopped(why);
     if (identical(_control, control)) _control = null;
-    _stopped.add(control.turn);
-    if (_stopped.length > 20) _stopped.removeAt(0);
+    _fade();
+    _stopped[control.turn] = why;
+    if (_stopped.length > 20) _stopped.remove(_stopped.keys.first);
   }
 
-  void _keepAlive(ScreenSession control) {
+  void _keepAlive() {
+    final control = _control;
+    if (control == null || control.isOver) return;
     control.timer?.cancel();
+    // Whoever is asked something may take their time.
+    if (_isUserAsked) return;
     control.timer = Timer(_idle, () => unawaited(_mutex.run(_endIfIdle)));
   }
 
   Future<void> _endIfIdle() async {
-    if (_control?.timer?.isActive ?? true) return;
+    if (_isUserAsked || (_control?.timer?.isActive ?? true)) return;
     await _end();
   }
 
@@ -302,6 +321,7 @@ final class ScreenTool extends PhoneTool {
     control
       ..isOver = true
       ..timer?.cancel();
+    _fade();
     try {
       await control.screen.end();
     } on Exception catch (error) {
@@ -310,89 +330,41 @@ final class ScreenTool extends PhoneTool {
     }
   }
 
-  Future<ToolResult> _act(
-    ToolRequest request,
-    String turn,
-    String action,
-  ) async {
-    final control = _control;
-    if (control == null || control.turn != turn) {
-      throw const PhoneToolError(
-        'Begin with action open_app, so that the user can allow the app.',
-      );
-    }
-    _keepAlive(control);
-    final args = request.arguments;
-    if (action == 'look') {
-      final withPicture = args.flag('picture') ?? false;
-      final offset = args.integer('offset', min: 0, max: 10000) ?? 0;
-      return _look(control, request, withPicture: withPicture, offset: offset);
-    }
-    final key = action == 'press' ? args.choice('key', _keys) : null;
-    // What is in front may have changed since the model looked.
-    final before = control.seen;
-    final view = await control.screen.look();
-    control.checkNotStopped();
-    if (control.apps.contains(view.appId)) {
-      control.take(view);
-    } else {
-      control.seen = null;
-      if (key != 'back' && key != 'home') {
-        return ToolResult(text: ScreenSession.tellElsewhere(view));
-      }
-    }
-    request.cancel.throwIfCancelled();
-    switch (action) {
-      case 'tap' || 'long_press':
-        await control.tap(args, before, isLong: action == 'long_press');
-      case 'type':
-        await control.type(args, before);
-      case 'swipe':
-        await control.swipe(args);
-      case 'scroll':
-        await control.scroll(args, before);
-      case 'press':
-        await control.press(ScreenKey.values.byName(key!));
-    }
-    await control.settle(request.cancel);
-    return control.show(before: before);
+  @override
+  ScreenReach get reach => _reach;
+
+  @override
+  Stream<ScreenReach> get reaches => _reaches.stream;
+
+  /// Grows as long as the control lasts, because an app the agent has left can
+  /// still send what it prepared there.
+  void _reachTo(ScreenReach reach) {
+    if (reach.index <= _reach.index) return;
+    _reach = reach;
+    if (!_reaches.isClosed) _reaches.add(reach);
   }
 
-  Future<ToolResult> _look(
-    ScreenSession control,
-    ToolRequest request, {
-    required bool withPicture,
-    required int offset,
-  }) async {
-    final view = await control.screen.look(withPicture: withPicture);
-    final file = view.picture;
-    var isKept = false;
+  /// Forgets the reach a while after the control has ended.
+  void _fade() {
+    _echoes?.cancel();
+    if (_reach == ScreenReach.nobody) return;
+    _echoes = Timer(_echo, () {
+      _reach = ScreenReach.nobody;
+      if (!_reaches.isClosed) _reaches.add(_reach);
+    });
+  }
+
+  @override
+  Future<void> userAsked({required bool isWaiting}) async {
+    _isUserAsked = isWaiting;
+    final control = _control;
+    if (control == null) return;
+    // Its end waits until the call that runs now is over.
+    if (!_mutex.isBusy) _keepAlive();
     try {
-      control.checkNotStopped();
-      if (!control.apps.contains(view.appId)) {
-        return ToolResult(text: ScreenSession.tellElsewhere(view));
-      }
-      control.take(view);
-      final text = control.texts(control.seen!.outline.part(offset: offset));
-      if (!withPicture) return ToolResult(text: text);
-      if (file == null) {
-        return ToolResult(text: '$text\nThis app allows no picture.');
-      }
-      if (control.seen!.showsSecrets) {
-        return ToolResult(
-          text: '$text\nNo picture while a code or a card number is filled in.',
-        );
-      }
-      control.pictured(view, width: file.width);
-      final part = await request.media.attach(
-        file.path,
-        mimeType: file.mimeType,
-        name: 'screen.${file.mimeType == 'image/png' ? 'png' : 'jpg'}',
-      );
-      isKept = part.blob.path == file.path;
-      return ToolResult(text: text, media: [part]);
-    } finally {
-      if (file != null && !isKept) WorkspaceFolder.discard(file);
+      await control.screen.waitForUser(isWaiting: isWaiting);
+    } on Exception catch (error) {
+      _log.info('The bar does not say who waits: ${error.runtimeType}');
     }
   }
 }

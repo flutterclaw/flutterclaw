@@ -20,6 +20,8 @@ Future<T> guard<T>(String what, Future<T> Function() call) async {
     rethrow;
   } on PhoneFailed {
     rethrow;
+  } on ScreenPaused {
+    rethrow;
   } on CancelledException {
     rethrow;
   } on Object catch (error, stack) {
@@ -31,8 +33,14 @@ Future<T> guard<T>(String what, Future<T> Function() call) async {
 /// messages of plugins can quote what the user wrote.
 Object phoneError(String what, Object error) {
   switch (error) {
-    case PhoneUnavailable() || PhoneFailed() || CancelledException():
+    case PhoneUnavailable() ||
+        PhoneFailed() ||
+        ScreenPaused() ||
+        CancelledException():
       return error;
+    // Nobody did anything wrong, so there is nothing to log.
+    case NativeException(code: NativeErrorCode.paused):
+      return const ScreenPaused();
     case NativeException(:final code):
       _log.warning('$what: native ${code.name}');
       return _native(what, code);
@@ -77,6 +85,7 @@ Object _native(String what, NativeErrorCode code) => switch (code) {
   ),
   NativeErrorCode.tooLarge ||
   NativeErrorCode.protected ||
+  NativeErrorCode.paused ||
   NativeErrorCode.failed => PhoneFailed('The phone could not $what.'),
 };
 

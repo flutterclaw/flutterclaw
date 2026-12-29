@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:fc_core/fc_core.dart' show Clock, SystemClock;
 import 'package:fc_native/fc_native.dart'
-    show Native, NativeSettingsPage, NoticeAgent;
+    show Native, NativeSettingsPage, NoticeAgent, ScreenBarLabels;
 import 'package:fc_phone/fc_phone.dart' show Phone;
 import 'package:flutter/widgets.dart';
 
@@ -145,7 +145,15 @@ PhoneMaker realPhone({
     showsContent: setting.showsContent,
     agentOf: setting.agentOf,
     hiddenText: (agent) => setting.words().noticeNews(agent),
-    screenStopLabel: () => setting.words().chatStop,
+    screenLabels: () {
+      final words = setting.words();
+      return ScreenBarLabels(
+        stop: words.chatStop,
+        goOn: words.askScreenGoOn,
+        paused: words.askScreenPaused,
+        asking: words.askScreenWaits,
+      );
+    },
     native: native,
     clock: clock,
   );

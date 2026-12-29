@@ -17,6 +17,8 @@ typedef Always = ({String scope, String label});
 /// from looking like a line of ours. [body] is the text that is sent or shown;
 /// it stands alone where there are no lines.
 ///
+/// [grants] are as in [ToolActionSummary.grants].
+///
 /// The action also goes into notices and to other clients, so what is long is cut
 /// there. The facts have all of it.
 ToolActionSummary card(
@@ -31,6 +33,7 @@ ToolActionSummary card(
   String? site,
   bool? canBeUndone,
   Always? always,
+  Map<String, String> grants = const {},
 }) {
   final own = lines.nonNulls.toList();
   final bodyLine = detail(
@@ -59,6 +62,7 @@ ToolActionSummary card(
     explanation: explanation,
     scope: always?.scope,
     scopeLabel: always?.label,
+    grants: grants,
     facts: ActionFacts(
       operation: operation,
       content: details.isEmpty && facts.isEmpty

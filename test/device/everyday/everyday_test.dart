@@ -170,12 +170,42 @@ void main() {
   });
 
   test('apps by name', () async {
+    ScreenApp app(
+      String id,
+      String name, {
+      bool isProtected = false,
+      bool isBrowser = false,
+      bool isMessenger = false,
+    }) => ScreenApp(
+      packageName: id,
+      name: name,
+      isProtected: isProtected,
+      isBrowser: isBrowser,
+      isMessenger: isMessenger,
+    );
     fake.screen.installed = [
-      ScreenApp(packageName: 'b', name: 'zoo'),
-      ScreenApp(packageName: 'a', name: 'Ant'),
+      app('b', 'zoo', isProtected: true),
+      app('a', 'Ant', isBrowser: true, isMessenger: true),
     ];
     final apps = await PhoneApps(fake.screen).list();
     expect([for (final app in apps) app.name], ['Ant', 'zoo']);
+    expect([for (final app in apps) app.isProtected], [false, true]);
+    expect([for (final app in apps) app.isBrowser], [true, false]);
+    expect([for (final app in apps) app.isMessenger], [true, false]);
+  });
+
+  test('an app does not open while the user has the phone', () async {
+    await fake.screen.showControlBar(
+      agentName: 'Ada',
+      step: '',
+      labels: ScreenBarLabels(stop: '', goOn: '', paused: '', asking: ''),
+    );
+    fake.screen.pause();
+    await expectLater(
+      PhoneApps(fake.screen).open('com.example.mail'),
+      throwsA(isA<ScreenPaused>()),
+    );
+    expect(fake.screen.actions, isEmpty);
   });
 
   test('an app opens without control of the screen', () async {

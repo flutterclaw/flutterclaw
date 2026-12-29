@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:collection';
 
+import 'package:fc_core/fc_core.dart';
 import 'package:logging/logging.dart';
 
 import '../api/event.dart';
@@ -15,6 +16,7 @@ import '../kernel/ports.dart';
 import '../kernel/refuse.dart';
 import 'notices.dart';
 import 'parts.dart';
+import 'tied_hands.dart';
 
 final Logger _log = Logger('fc.engine.interactions');
 
@@ -24,6 +26,8 @@ final Logger _log = Logger('fc.engine.interactions');
 /// the process either, and its turn asks again when it continues.
 final class LocalInteractions implements InteractionService, PromptGate {
   LocalInteractions(this._kernel);
+
+  late final TiedHands _hands = TiedHands(() => _kernel.host.tools);
 
   static const int _rememberedAnswers = 500;
 
@@ -36,9 +40,6 @@ final class LocalInteractions implements InteractionService, PromptGate {
   /// Ids of prompts that are over, oldest first.
   final LinkedHashSet<String> _settled = LinkedHashSet();
   StreamSubscription<DeviceStatus>? _status;
-
-  /// Turns and calls that operate other apps on the screen.
-  final Set<String> _screenUsers = {};
 
   @override
   List<OpenPrompt> open({String? sessionId}) => [
@@ -91,9 +92,9 @@ final class LocalInteractions implements InteractionService, PromptGate {
       );
     }
     final place = _placeOf(context);
-    final outcome = await _wait(
+    final outcome = await _ask(
       context,
-      ApprovalPrompt(
+      ({required isAtRest}) => ApprovalPrompt(
         id: _kernel.randomId(),
         sessionId: place.sessionId,
         agentId: context.agentId,
@@ -110,9 +111,18 @@ final class LocalInteractions implements InteractionService, PromptGate {
           ...choices,
           ApprovalChoice.deny,
         }),
-        scopeLabel: action.scopeLabel,
+        scopeLabel:
+            action.scopeLabel ??
+            (action.grants.isEmpty
+                ? null
+                : _kernel.say.list(action.grants.values)),
         facts: action.facts,
-        isOnlyForApp: _screenUsers.isNotEmpty,
+        isOnlyForApp:
+            _reach == ScreenReach.programs ||
+            _reach == ScreenReach.chats && !isAtRest,
+        typedCode: _reach == ScreenReach.nobody
+            ? null
+            : '${1000 + _kernel.random.nextInt(9000)}',
       ),
     );
     return ApprovalDecision(outcome.choice ?? ApprovalChoice.deny, outcome.by);
@@ -125,9 +135,9 @@ final class LocalInteractions implements InteractionService, PromptGate {
   ) async {
     if (questions.isEmpty || !_canAnswer(context.principal)) return null;
     final place = _placeOf(context);
-    final outcome = await _wait(
+    final outcome = await _ask(
       context,
-      ClarifyPrompt(
+      ({required isAtRest}) => ClarifyPrompt(
         id: _kernel.randomId(),
         sessionId: place.sessionId,
         agentId: context.agentId,
@@ -158,26 +168,34 @@ final class LocalInteractions implements InteractionService, PromptGate {
   }
 
   @override
-  void screenTaken(String user) {
-    _screenUsers.add(user);
-    // Also after the screen is given back: an answer it pressed at the last
-    // moment may still be on its way.
-    for (final waiting in _open.values) {
-      waiting.isOnlyForApp = true;
-    }
-  }
+  Future<void Function()> takeScreen(CancelToken cancel) => _hands.take(cancel);
 
-  @override
-  void screenReturned(String user) => _screenUsers.remove(user);
+  ScreenReach get _reach => _kernel.host.tools.screenReach;
 
   @override
   bool mayAdminister(Principal by) =>
-      by.canAdminister && (_screenUsers.isEmpty || !_canBeOperated(by));
+      by.canAdminister && !_isWithin(_reach, by);
 
-  /// Whether an agent that operates the screen could be the one who answers as
-  /// [by]. The app itself is out of its reach.
-  static bool _canBeOperated(Principal by) =>
-      by.surface == Surface.directMessage || by.isOnThisPhone;
+  /// Whether an agent with this [reach] could be the one who speaks as [by]. The
+  /// app itself is out of its reach.
+  static bool _isWithin(ScreenReach reach, Principal by) => switch (reach) {
+    ScreenReach.nobody => false,
+    ScreenReach.chats => by.surface == Surface.directMessage,
+    ScreenReach.programs =>
+      by.surface == Surface.directMessage || by.isOnThisPhone,
+  };
+
+  Future<_Outcome> _ask(
+    ToolContext context,
+    OpenPrompt Function({required bool isAtRest}) prompt,
+  ) async {
+    final isAtRest = await _hands.tie(context.cancel);
+    try {
+      return await _wait(context, prompt(isAtRest: isAtRest));
+    } finally {
+      _hands.untie();
+    }
+  }
 
   Future<_Outcome> _wait(ToolContext context, OpenPrompt prompt) {
     if (context.cancel.isCancelled) {
@@ -326,9 +344,12 @@ final class LocalInteractions implements InteractionService, PromptGate {
     if (!prompt.choices.contains(choice)) {
       throw invalid('choice', 'This choice was not offered.');
     }
-    if (waiting.isOnlyForApp &&
-        choice != ApprovalChoice.deny &&
-        _canBeOperated(by)) {
+    // Also when the agent has given the screen back meanwhile: an answer it
+    // prepared may still be on its way.
+    final reach = prompt.isOnlyForApp ? ScreenReach.programs : _reach;
+    if (choice != ApprovalChoice.deny &&
+        reach == ScreenReach.programs &&
+        _isWithin(reach, by)) {
       throw const RuntimeRefusal(
         RefusalReason.permissionDenied,
         detail:
@@ -397,8 +418,7 @@ final class _Outcome {
 }
 
 final class _Waiting {
-  _Waiting(this.prompt, {required this.asker})
-    : isOnlyForApp = prompt is ApprovalPrompt && prompt.isOnlyForApp;
+  _Waiting(this.prompt, {required this.asker});
 
   final OpenPrompt prompt;
 
@@ -408,8 +428,5 @@ final class _Waiting {
   Timer? deadline;
   void Function()? removeCancel;
   bool isOver = false;
-
-  /// Becomes true when an agent takes the screen while this waits.
-  bool isOnlyForApp;
   bool hasNotice = false;
 }

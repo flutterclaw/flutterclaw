@@ -44,6 +44,18 @@ abstract base class PhoneTool {
   Future<void> close() async {}
 }
 
+/// A tool that operates other apps on the screen.
+abstract interface class OperatesScreen {
+  /// As in [HostToolProvider].
+  ScreenReach get reach;
+
+  /// Emits when [reach] changes.
+  Stream<ScreenReach> get reaches;
+
+  /// As in [HostToolProvider].
+  Future<void> userAsked({required bool isWaiting});
+}
+
 /// One call of a tool and what it may use.
 final class ToolRequest {
   const ToolRequest({

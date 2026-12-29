@@ -21,6 +21,7 @@ final class _HostState {
     required this.tools,
     required this.hasShell,
     required this.isShellReady,
+    required this.screenReach,
   });
 
   factory _HostState.of(
@@ -33,6 +34,7 @@ final class _HostState {
     tools: withTools ? host.tools.tools : null,
     hasShell: host.shell != null,
     isShellReady: host.shell?.isReady ?? false,
+    screenReach: host.tools.screenReach,
   );
 
   final DeviceStatus status;
@@ -43,6 +45,7 @@ final class _HostState {
   final List<HostTool>? tools;
   final bool hasShell;
   final bool isShellReady;
+  final ScreenReach screenReach;
 }
 
 /// What is said in a recording. Null when the phone cannot do it.
@@ -152,12 +155,14 @@ final class HostProxy implements HostServices {
     await _following.cancel();
     await _statuses.close();
     await _tools._changes.close();
+    await _tools._reaches.close();
   }
 
   void _take(_HostState state) {
     _state = state;
     _phrases = state.phrases ?? _phrases;
     if (state.tools case final tools?) _tools._take(tools);
+    _tools._reachesTo(state.screenReach);
     _shell.isReady = state.isShellReady;
     _statuses.add(state.status);
   }
@@ -200,7 +205,9 @@ final class HostProxy implements HostServices {
       onListen: () {
         sources
           ..add(host.statusChanges.listen((_) => schedule()))
-          ..add(host.tools.changes.listen((_) => schedule(ofTools: true)));
+          ..add(host.tools.changes.listen((_) => schedule(ofTools: true)))
+          // At once: what the agent does next must not arrive before it.
+          ..add(host.tools.screenReaches.listen((_) => send()));
         withTools = true;
         send();
       },
@@ -267,6 +274,25 @@ final class _Tools implements HostToolProvider {
   @override
   Future<void> turnEnded(String turnId) =>
       _host.run((h) => h.tools.turnEnded(turnId));
+
+  @override
+  ScreenReach screenReach = ScreenReach.nobody;
+  // Closed by the proxy.
+  // ignore: close_sinks
+  final StreamController<ScreenReach> _reaches = StreamController.broadcast();
+
+  @override
+  Stream<ScreenReach> get screenReaches => _reaches.stream;
+
+  void _reachesTo(ScreenReach now) {
+    if (now == screenReach) return;
+    screenReach = now;
+    _reaches.add(now);
+  }
+
+  @override
+  Future<void> userAsked({required bool isWaiting}) =>
+      _host.run((h) => h.tools.userAsked(isWaiting: isWaiting));
 
   /// Hands [call] to [use] on the other side. Its context cannot travel, because
   /// it holds functions of its isolate, so another one is made there.

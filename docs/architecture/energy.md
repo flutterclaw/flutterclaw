@@ -93,6 +93,15 @@ allowed in Doze. The first that rings cancels the other, and when the system sen
 together they count as one. When the process ends before the agent has looked at its
 routines, the alarm rings again after 15 minutes, three times at most.
 
+## While an agent operates other apps
+
+The screen stays on as long as the bar above the other apps is there, because an agent cannot go on
+without it, and nobody touches a phone that lies at home. That includes the time it waits for an
+answer of the user, which ends with the deadline of the question. The bar goes when the turn ends,
+after two minutes without a call, and with *Stop*. The user can always switch the screen off, which
+ends it too. Nothing of this runs while no agent has the screen, and the bar has no timer but the
+one that gives the phone back 10 seconds after a touch.
+
 ## When the app leaves the screen of an iPhone
 
 Work that is under way holds a lease, and iOS gives all leases together some seconds, about

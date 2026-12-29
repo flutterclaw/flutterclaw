@@ -4126,6 +4126,30 @@ abstract class Words {
   /// **'You skipped the question'**
   String get askSkipped;
 
+  /// Button above other apps, while the user has the phone: a verb. Gives it back to the agent
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get askScreenGoOn;
+
+  /// Under the name of an agent that operates the phone. It waits, because the user has touched the screen
+  ///
+  /// In en, this message translates to:
+  /// **'Paused while you use the phone'**
+  String get askScreenPaused;
+
+  /// Under the name of an agent that operates the phone
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your answer'**
+  String get askScreenWaits;
+
+  /// Button above other apps, under a question of an agent. The app shows all of the question and has more answers
+  ///
+  /// In en, this message translates to:
+  /// **'Open FlutterClaw'**
+  String get askScreenOpen;
+
   /// Names a voice of the phone that has no name of its own for people, in the list to choose from. Voices are counted for each language
   ///
   /// In en, this message translates to:

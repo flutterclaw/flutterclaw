@@ -310,10 +310,9 @@
   "It is marked as done": "Se marca como completado",
   "It is open again": "Vuelve a estar pendiente",
   "changing reminders": "cambiar recordatorios",
-  "Use an app on the screen": "Usar una app en la pantalla",
-  "It sees and uses this app until its answer is complete. You can watch and stop it.": "Ve y usa esta app hasta que termina su respuesta. Puedes ver lo que hace y detenerlo.",
-  "The app that is open now": "La app que está abierta ahora",
   "Reason: {text}": "Motivo: {text}",
+  "Use an app on the screen": "Usar una app en la pantalla",
+  "The app that is open now": "La app que está abierta ahora",
   "See which apps you have": "Ver qué apps tienes",
   "It sees the names of the apps on this phone.": "Ve los nombres de las apps de este teléfono.",
   "seeing which apps you have": "ver qué apps tienes",
@@ -975,7 +974,6 @@
   "To refuse, answer with /deny.": "Para rechazarlo, responde con /deny.",
   "Answer with /approve, /approve always or /deny.": "Responde con /approve, /approve always o /deny.",
   "Answer with /approve or /deny.": "Responde con /approve o /deny.",
-  "An agent is using the screen of the phone right now, so this can only be allowed in the FlutterClaw app.": "Un agente está usando ahora la pantalla del teléfono, así que esto solo se puede permitir en la app FlutterClaw.",
   "Not allowed: nobody answered in time.": "No permitido: nadie respondió a tiempo.",
   "Not needed any more.": "Ya no hace falta.",
   "Not allowed.": "No permitido.",
@@ -1037,6 +1035,8 @@
   "The phone cannot run routines with “continuity”.": "El teléfono no puede ejecutar rutinas con “continuity”.",
   "This routine has finished, so it cannot be paused.": "Esta rutina ya terminó, así que no se puede pausar.",
   "The phone does not listen for a wake word.": "El teléfono no escucha palabras de activación.",
+  "Ask something without adding it to the chat": "Preguntar algo sin que quede en el chat",
+  "<question>": "<pregunta>",
   "{description} (usage: {command})": "{description} (uso: {command})",
   "No model is chosen. Set one up in FlutterClaw on the phone.": "No se eligió ningún modelo. Configura uno en FlutterClaw, en el teléfono.",
   "There is no working account at {provider}. Connect one in FlutterClaw on the phone.": "En {provider} no hay ninguna cuenta que funcione. Conecta una en FlutterClaw, en el teléfono.",
@@ -1105,7 +1105,5 @@
   "Run {command} on a connected device": "Ejecutar {command} en un dispositivo conectado",
   "Run {command} on {device}": "Ejecutar {command} en {device}",
   "Asks another device to run a command.": "Pide a otro dispositivo que ejecute un comando.",
-  "{command} on {device}": "{command} en {device}",
-  "Ask something without adding it to the chat": "Preguntar algo sin que quede en el chat",
-  "<question>": "<pregunta>"
+  "{command} on {device}": "{command} en {device}"
 }

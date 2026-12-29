@@ -113,7 +113,8 @@ final class OpenClawDevice {
         final text = query.query?.toLowerCase() ?? '';
         final found = [
           for (final app in await _phone.apps.list())
-            if ((query.includeSystem || !app.isSystem) &&
+            if (!app.isProtected &&
+                (query.includeSystem || !app.isSystem) &&
                 (app.name.toLowerCase().contains(text) ||
                     app.id.toLowerCase().contains(text)))
               app,

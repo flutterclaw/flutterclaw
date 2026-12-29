@@ -124,10 +124,6 @@ final class ToolExecutor {
       context.cancel.throwIfCancelled();
     }
 
-    if (tool is HostToolAdapter && descriptor.toolset == screenToolset) {
-      // Not before the user allowed it.
-      _kernel.gate.screenTaken(context.turnId ?? context.callId ?? tool.name);
-    }
     await _shelf.restoreNamed(
       arguments,
       agentId: context.agentId,
@@ -136,22 +132,30 @@ final class ToolExecutor {
     );
     context.cancel.throwIfCancelled();
     onStart?.call();
-    final result = await _runGuarded(
-      tool,
-      arguments,
-      context,
-      keepsInstructions: switch (decision) {
-        CallAllowed(:final keepsInstructions) ||
-        CallNeedsApproval(:final keepsInstructions) => keepsInstructions,
-        CallRefused() || CallNeedsLookUp() => false,
-      },
-      keepsToSite: switch (decision) {
-        CallAllowed(:final keepsToSite) ||
-        CallNeedsApproval(:final keepsToSite) => keepsToSite,
-        CallRefused() || CallNeedsLookUp() => false,
-      },
-      agent: agent,
-    );
+    final letGo = tool is HostToolAdapter && descriptor.toolset == screenToolset
+        ? await _kernel.gate.takeScreen(context.cancel)
+        : null;
+    final ToolResult result;
+    try {
+      result = await _runGuarded(
+        tool,
+        arguments,
+        context,
+        keepsInstructions: switch (decision) {
+          CallAllowed(:final keepsInstructions) ||
+          CallNeedsApproval(:final keepsInstructions) => keepsInstructions,
+          CallRefused() || CallNeedsLookUp() => false,
+        },
+        keepsToSite: switch (decision) {
+          CallAllowed(:final keepsToSite) ||
+          CallNeedsApproval(:final keepsToSite) => keepsToSite,
+          CallRefused() || CallNeedsLookUp() => false,
+        },
+        agent: agent,
+      );
+    } finally {
+      letGo?.call();
+    }
     context.cancel.throwIfCancelled();
 
     final isUntrusted =

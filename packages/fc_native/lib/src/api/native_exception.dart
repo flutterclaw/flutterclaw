@@ -40,6 +40,9 @@ enum NativeErrorCode {
 
   /// The user stopped the agent.
   stopped,
+
+  /// The user has the phone in their hands, and the agent has to wait.
+  paused,
 }
 
 /// A refusal of the phone. [message] is for the log, not for the user.

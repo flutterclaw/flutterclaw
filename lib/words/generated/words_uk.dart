@@ -2563,6 +2563,18 @@ class WordsUk extends Words {
   String get askSkipped => 'Ви пропустили запитання';
 
   @override
+  String get askScreenGoOn => 'Continue';
+
+  @override
+  String get askScreenPaused => 'Paused while you use the phone';
+
+  @override
+  String get askScreenWaits => 'Waiting for your answer';
+
+  @override
+  String get askScreenOpen => 'Open FlutterClaw';
+
+  @override
   String bootVoice(int number) {
     return 'Голос $number';
   }

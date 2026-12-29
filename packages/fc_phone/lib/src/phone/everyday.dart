@@ -145,6 +145,9 @@ final class PhoneApp {
     required this.name,
     this.version,
     this.isSystem = false,
+    this.isProtected = false,
+    this.isBrowser = false,
+    this.isMessenger = false,
   });
 
   final String id;
@@ -153,6 +156,17 @@ final class PhoneApp {
 
   /// Whether it came with the system.
   final bool isSystem;
+
+  /// Whether agents can neither open nor operate it: it handles money, passwords
+  /// or permissions.
+  final bool isProtected;
+
+  /// Whether it opens any web page, as far as the phone knows.
+  final bool isBrowser;
+
+  /// Whether it opens the links of a messenger in which agents can be reached,
+  /// as far as the phone knows.
+  final bool isMessenger;
 }
 
 /// The Shortcuts app of Apple.

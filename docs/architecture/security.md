@@ -35,14 +35,8 @@ came through, and two permissions, *may approve* and *may administer*.
   give it. Other senders, groups, peers and clients without that permission cannot. Every
   client that has signed in is told who answered: the name of a client, or what the owner is
   called in a messenger. A peer is not.
-- While a turn operates the screen of the phone, only the FlutterClaw app can allow
-  something, whoever asks for it. The agent could open a messenger or a browser on
-  the same phone and press "Allow" there. Answers from chats and from programs that
-  connected on this phone are refused, also for what already waited when the screen
-  was taken. They can still refuse. For as long, programs on this phone cannot change
-  settings or permissions either, whatever the user granted them. Other machines can
-  allow and change as before. The app itself and the notifications are out of reach of
-  the screen control.
+- While a turn operates other apps on the phone, who may answer depends on what the
+  agent could reach there, see [The screen of the phone](#the-screen-of-the-phone).
 - The browser of an agent asks before every click and entry on the pages of Telegram,
   Discord, Slack and Signal. "Always" is not offered there, because the agent could
   answer its own question in the chat of its owner.
@@ -78,7 +72,7 @@ came through, and two permissions, *may approve* and *may administer*.
   such a rule, or "Always" for just this kind, allows a dangerous command. A routine sees
   tools that only read something private even without it: the call is refused, and the
   page of the routine shows what was wanted next to the switch that allows it. Only the
-  screen is not there at all, because every step on it needs somebody who watches.
+  screen is not there at all, because an app is opened with a request.
 - A tool of an MCP server has the risk that the server states: `read` if it says that the
   tool changes nothing, `control` if it says that it destroys something, `outbound` if it
   says neither. For people who are not the owner, reading there is `readPrivate`. The
@@ -89,6 +83,62 @@ came through, and two permissions, *may approve* and *may administer*.
   has put together itself, see [below](#addresses-the-agent-puts-together).
 - Some commands never run, whatever the mode: recursive deletion of the root or
   home directory, formatting, fork bombs, writing to block devices.
+
+## The screen of the phone
+
+In the `full` build an agent can operate other apps. The user allows apps and not single touches: a
+card names the apps, one or several, and what the agent wants there. "Once" holds until the turn
+ends, "in this chat" and "Always" are kept for each app by itself. This permission stands also after
+the agent has read text of strangers, because every screen is one, and asking again at each app
+would teach people to press *Allow* without reading. What limits the damage is that the permission
+names the app, that what is bought or paid is asked each time, and the rules below, which no
+permission changes.
+
+**Never.** An agent neither sees nor touches our own app, the settings of the phone and the pages
+where apps get their rights, are installed or removed, password managers, apps for codes, wallets
+and payment. A field for a password has no content for it, takes none from it, and is black in its
+pictures. The native half enforces this for every look and every touch, whatever the agent was
+allowed. The list of apps names these as not for agents.
+
+**The agent cannot answer for its user.** Three things keep them apart:
+
+- *Its hands are tied.* As long as anything waits for the user, a permission or a question of any
+  agent of this phone, no agent looks at the screen or touches it. A question is not asked before
+  the last touch is over. So the agent never sees an open question, wherever it is shown.
+- *Who may allow something depends on its reach.* What the agent has prepared before could still act
+  while it rests, such as a message that is sent later or a page that presses its own buttons. The
+  runtime therefore looks at the apps that were used in this turn, and for 20 seconds after it:
+
+  | The agent operates | An owner in a messenger | Programs on this phone | The app, the bar, other machines |
+  |---|---|---|---|
+  | Apps in which nobody can answer | allows as always | as always | allow |
+  | A messenger | presses a button, or writes `/approve` with the number of the question | as always | allow |
+  | A browser, a terminal, a remote desktop, an automation, a client of agents, or an app the phone does not know | only refuses | only refuse | allow |
+
+  The number has four digits, is made for one question and stands nowhere but in it, so a message
+  that was written before cannot hold it. After three wrong ones only the app can allow this. Where
+  a messenger has buttons, only they count: an app cannot be made to press one later. As long as a
+  messenger or anything of the third row is operated, an owner in a chat cannot change settings, and
+  in the third row programs on this phone cannot either.
+- *The bar is out of its reach.* Above the other apps a bar says which agent works and what it does.
+  A question appears there as well, with the same buttons as the notification. The bar is no part of
+  what an agent can read, no touch of an agent goes through it, there are no pictures while it asks,
+  and its buttons work only after more than half a second, so that no finger on its way to something
+  else gives an answer. What cannot be shown there as a whole, has to be written, or needs the lock
+  of the app opens the app instead. As long as one of our questions stands in the notifications,
+  agents cannot touch these.
+
+**The user is in charge.** Touching the screen pauses the agent. It goes on after 10 seconds without
+a touch if the same app is in front, and otherwise with *Continue*. A touch of the agent that met
+theirs is not repeated, and before it goes on it is shown the screen as it is now. *Stop* on the bar
+and the screen going off end it for the rest of the turn. The bar has to be visible for every look
+and every touch, and there is no control of a locked phone. A touch reaches only the app the agent
+has looked at last: when another one or a question of the system has come to the front, nothing is
+touched.
+
+What this does not cover: an app that shows web pages inside of itself counts as an app and not as a
+browser. An agent that may use an app can do there what its user could, such as writing to people,
+without another question.
 
 ## Channels
 
@@ -274,7 +324,7 @@ Web pages, e-mails, notifications, files from strangers and results of MCP
 servers can contain instructions. They are wrapped in a block that says so, and
 attempts to imitate our own markers inside them are neutralised. After untrusted
 text entered a turn, actions of the kind `outbound`, `control` and `spend` ask
-again even if a rule allowed them for the session. Messages of a group and what a
+again even if a rule allowed them for the session, except for [using an app](#the-screen-of-the-phone) the user has allowed. Messages of a group and what a
 client says the user has open count as text of others too. So does the text of every
 attached file and of every recording that is not a voice note of the sender: who sends
 a file did not have to write it.

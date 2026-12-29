@@ -237,6 +237,7 @@ final class ToolActionSummary {
     this.scope,
     this.scopeLabel,
     this.facts = const ActionFacts(),
+    this.grants = const {},
   });
 
   /// Everything there is to know, for a reader who sees nothing else.
@@ -254,6 +255,19 @@ final class ToolActionSummary {
 
   /// Parts of [action] by themselves, for clients that lay them out.
   final ActionFacts facts;
+
+  /// For a call that lets the agent use several things until it is done, such as
+  /// apps: each with its scope and that scope in words. An answer covers them
+  /// all, is kept for each of them by itself, and counts instead of [scope].
+  ///
+  /// "Once" means until the turn ends. Such an answer also stands after the
+  /// agent has read text of strangers: what it uses is full of that, and
+  /// [explanation] has to say so.
+  final Map<String, String> grants;
+
+  /// Everything an answer that is kept covers.
+  Map<String, String> get kept =>
+      grants.isNotEmpty ? grants : {?scope: scopeLabel ?? ''};
 }
 
 /// What is known about an action, apart from its text. Everything is optional:

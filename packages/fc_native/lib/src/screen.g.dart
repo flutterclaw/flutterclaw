@@ -544,14 +544,29 @@ class ScreenSnapshot {
 }
 
 class ScreenApp {
-  ScreenApp({required this.packageName, required this.name});
+  ScreenApp({
+    required this.packageName,
+    required this.name,
+    required this.isProtected,
+    required this.isBrowser,
+    required this.isMessenger,
+  });
 
   String packageName;
 
   String name;
 
+  /// No agent may use it.
+  bool isProtected;
+
+  /// It opens every page of the web.
+  bool isBrowser;
+
+  /// It opens the links of a messenger in which agents answer.
+  bool isMessenger;
+
   List<Object?> _toList() {
-    return <Object?>[packageName, name];
+    return <Object?>[packageName, name, isProtected, isBrowser, isMessenger];
   }
 
   Object encode() {
@@ -563,6 +578,9 @@ class ScreenApp {
     return ScreenApp(
       packageName: result[0]! as String,
       name: result[1]! as String,
+      isProtected: result[2]! as bool,
+      isBrowser: result[3]! as bool,
+      isMessenger: result[4]! as bool,
     );
   }
 
@@ -576,7 +594,10 @@ class ScreenApp {
       return true;
     }
     return _deepEquals(packageName, other.packageName) &&
-        _deepEquals(name, other.name);
+        _deepEquals(name, other.name) &&
+        _deepEquals(isProtected, other.isProtected) &&
+        _deepEquals(isBrowser, other.isBrowser) &&
+        _deepEquals(isMessenger, other.isMessenger);
   }
 
   @override
@@ -585,7 +606,184 @@ class ScreenApp {
 
   @override
   String toString() {
-    return 'ScreenApp(packageName: $packageName, name: $name)';
+    return 'ScreenApp(packageName: $packageName, name: $name, isProtected: $isProtected, isBrowser: $isBrowser, isMessenger: $isMessenger)';
+  }
+}
+
+/// What the bar says, in the language of the user.
+class ScreenBarLabels {
+  ScreenBarLabels({
+    required this.stop,
+    required this.goOn,
+    required this.paused,
+    required this.asking,
+  });
+
+  String stop;
+
+  /// On the button that gives the phone back to the agent.
+  String goOn;
+
+  /// While the user has the phone.
+  String paused;
+
+  /// While the agent waits for an answer of the user.
+  String asking;
+
+  List<Object?> _toList() {
+    return <Object?>[stop, goOn, paused, asking];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static ScreenBarLabels decode(Object result) {
+    result as List<Object?>;
+    return ScreenBarLabels(
+      stop: result[0]! as String,
+      goOn: result[1]! as String,
+      paused: result[2]! as String,
+      asking: result[3]! as String,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! ScreenBarLabels || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(stop, other.stop) &&
+        _deepEquals(goOn, other.goOn) &&
+        _deepEquals(paused, other.paused) &&
+        _deepEquals(asking, other.asking);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'ScreenBarLabels(stop: $stop, goOn: $goOn, paused: $paused, asking: $asking)';
+  }
+}
+
+class ScreenQuestion {
+  ScreenQuestion({
+    required this.id,
+    required this.title,
+    required this.text,
+    required this.buttons,
+  });
+
+  String id;
+
+  String title;
+
+  String text;
+
+  List<ScreenQuestionButton> buttons;
+
+  List<Object?> _toList() {
+    return <Object?>[id, title, text, buttons];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static ScreenQuestion decode(Object result) {
+    result as List<Object?>;
+    return ScreenQuestion(
+      id: result[0]! as String,
+      title: result[1]! as String,
+      text: result[2]! as String,
+      buttons: (result[3]! as List<Object?>).cast<ScreenQuestionButton>(),
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! ScreenQuestion || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(id, other.id) &&
+        _deepEquals(title, other.title) &&
+        _deepEquals(text, other.text) &&
+        _deepEquals(buttons, other.buttons);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'ScreenQuestion(id: $id, title: $title, text: $text, buttons: $buttons)';
+  }
+}
+
+class ScreenQuestionButton {
+  ScreenQuestionButton({
+    required this.id,
+    required this.label,
+    required this.opensApp,
+  });
+
+  String id;
+
+  String label;
+
+  /// Leads to this app, where the rest can be seen and answered.
+  bool opensApp;
+
+  List<Object?> _toList() {
+    return <Object?>[id, label, opensApp];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static ScreenQuestionButton decode(Object result) {
+    result as List<Object?>;
+    return ScreenQuestionButton(
+      id: result[0]! as String,
+      label: result[1]! as String,
+      opensApp: result[2]! as bool,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! ScreenQuestionButton || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(id, other.id) &&
+        _deepEquals(label, other.label) &&
+        _deepEquals(opensApp, other.opensApp);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'ScreenQuestionButton(id: $id, label: $label, opensApp: $opensApp)';
   }
 }
 
@@ -631,12 +829,11 @@ class ScreenAccessChanged extends ScreenEvent {
   }
 }
 
-/// The user pressed Stop, touched the screen while the agent acted, or locked
-/// the phone.
+/// The user pressed Stop, or the screen went off.
 class ScreenControlEnded extends ScreenEvent {
   ScreenControlEnded({required this.reason});
 
-  /// `stop`, `touch` or `lock`.
+  /// `stop` or `lock`.
   String reason;
 
   List<Object?> _toList() {
@@ -674,6 +871,52 @@ class ScreenControlEnded extends ScreenEvent {
   }
 }
 
+/// The user pressed a button of a question on the bar, which is gone then.
+class ScreenQuestionAnswered extends ScreenEvent {
+  ScreenQuestionAnswered({required this.id, required this.button});
+
+  String id;
+
+  String button;
+
+  List<Object?> _toList() {
+    return <Object?>[id, button];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static ScreenQuestionAnswered decode(Object result) {
+    result as List<Object?>;
+    return ScreenQuestionAnswered(
+      id: result[0]! as String,
+      button: result[1]! as String,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! ScreenQuestionAnswered || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(id, other.id) && _deepEquals(button, other.button);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'ScreenQuestionAnswered(id: $id, button: $button)';
+  }
+}
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -696,11 +939,23 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is ScreenApp) {
       buffer.putUint8(133);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenAccessChanged) {
+    } else if (value is ScreenBarLabels) {
       buffer.putUint8(134);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenControlEnded) {
+    } else if (value is ScreenQuestion) {
       buffer.putUint8(135);
+      writeValue(buffer, value.encode());
+    } else if (value is ScreenQuestionButton) {
+      buffer.putUint8(136);
+      writeValue(buffer, value.encode());
+    } else if (value is ScreenAccessChanged) {
+      buffer.putUint8(137);
+      writeValue(buffer, value.encode());
+    } else if (value is ScreenControlEnded) {
+      buffer.putUint8(138);
+      writeValue(buffer, value.encode());
+    } else if (value is ScreenQuestionAnswered) {
+      buffer.putUint8(139);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -723,9 +978,17 @@ class _PigeonCodec extends StandardMessageCodec {
       case 133:
         return ScreenApp.decode(readValue(buffer)!);
       case 134:
-        return ScreenAccessChanged.decode(readValue(buffer)!);
+        return ScreenBarLabels.decode(readValue(buffer)!);
       case 135:
+        return ScreenQuestion.decode(readValue(buffer)!);
+      case 136:
+        return ScreenQuestionButton.decode(readValue(buffer)!);
+      case 137:
+        return ScreenAccessChanged.decode(readValue(buffer)!);
+      case 138:
         return ScreenControlEnded.decode(readValue(buffer)!);
+      case 139:
+        return ScreenQuestionAnswered.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -739,6 +1002,8 @@ class _PigeonCodec extends StandardMessageCodec {
 /// Every action fails with `locked` while the phone is locked, with `protected`
 /// on screens we never touch (password managers, payment, system permission
 /// dialogs, our own approvals), and with `stopped` after the user pressed Stop.
+/// While the user has the phone or is asked something, it fails with `paused`. A
+/// touch that the user interrupted fails with it too, and may have arrived.
 class ScreenHostApi {
   /// Constructor for [ScreenHostApi]. The [binaryMessenger] named argument is
   /// available for dependency injection. If it is left null, the default
@@ -987,11 +1252,11 @@ class ScreenHostApi {
   }
 
   /// Shows who controls the phone and a stop button above every app. Actions
-  /// are refused while it is not visible.
+  /// are refused while it is not visible. The screen stays on until it goes.
   Future<void> showControlBar(
     String agentName,
     String step,
-    String stopLabel,
+    ScreenBarLabels labels,
   ) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.fc_native.ScreenHostApi.showControlBar$pigeonVar_messageChannelSuffix';
@@ -1001,7 +1266,7 @@ class ScreenHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[agentName, step, stopLabel],
+      <Object?>[agentName, step, labels],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
@@ -1039,6 +1304,86 @@ class ScreenHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Waits while the user has the phone or is asked something. Returns whether
+  /// they have used it since the last call.
+  Future<bool> awaitTurn() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.ScreenHostApi.awaitTurn$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
+  }
+
+  /// Whether the user is asked something, here or anywhere else.
+  Future<void> waitForUser(bool isWaiting) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.ScreenHostApi.waitForUser$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[isWaiting],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Asks on the bar. Only the user can press its buttons: agents neither see
+  /// nor touch it, and nothing else on the screen while it is there.
+  Future<void> showQuestion(ScreenQuestion question) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.ScreenHostApi.showQuestion$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[question],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  Future<void> hideQuestion(String id) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.ScreenHostApi.hideQuestion$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[id],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
       pigeonVar_replyList,

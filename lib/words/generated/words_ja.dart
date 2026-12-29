@@ -2463,6 +2463,18 @@ class WordsJa extends Words {
   String get askSkipped => '質問をスキップしました';
 
   @override
+  String get askScreenGoOn => 'Continue';
+
+  @override
+  String get askScreenPaused => 'Paused while you use the phone';
+
+  @override
+  String get askScreenWaits => 'Waiting for your answer';
+
+  @override
+  String get askScreenOpen => 'Open FlutterClaw';
+
+  @override
   String bootVoice(int number) {
     return '音声$number';
   }

@@ -99,8 +99,18 @@ final class OpenTool extends PhoneTool {
   Future<ToolResult> _app(ToolRequest request, String target) async {
     await request.need(PhoneAbility.apps);
     final apps = await request.wait(request.phone.apps.list());
-    final found = _matching(apps, target);
+    final found = _matching([
+      for (final app in apps)
+        if (!app.isProtected) app,
+    ], target);
     if (found.isEmpty) {
+      if (_matching(apps, target).firstOrNull case final app?) {
+        throw PhoneToolError(
+          '${oneLineOf(app.name, 60)} is not for agents, because it handles '
+          'money, passwords or permissions. The user can open it themselves.',
+          wasExecuted: true,
+        );
+      }
       throw PhoneToolError('No app named "$target" is installed.');
     }
     if (found.length > 1 &&

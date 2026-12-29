@@ -91,10 +91,74 @@ class ScreenSnapshot {
 enum ScreenKey { back, home, recents, notifications, quickSettings, enter }
 
 class ScreenApp {
-  ScreenApp({required this.packageName, required this.name});
+  ScreenApp({
+    required this.packageName,
+    required this.name,
+    required this.isProtected,
+    required this.isBrowser,
+    required this.isMessenger,
+  });
 
   String packageName;
   String name;
+
+  /// No agent may use it.
+  bool isProtected;
+
+  /// It opens every page of the web.
+  bool isBrowser;
+
+  /// It opens the links of a messenger in which agents answer.
+  bool isMessenger;
+}
+
+/// What the bar says, in the language of the user.
+class ScreenBarLabels {
+  ScreenBarLabels({
+    required this.stop,
+    required this.goOn,
+    required this.paused,
+    required this.asking,
+  });
+
+  String stop;
+
+  /// On the button that gives the phone back to the agent.
+  String goOn;
+
+  /// While the user has the phone.
+  String paused;
+
+  /// While the agent waits for an answer of the user.
+  String asking;
+}
+
+class ScreenQuestion {
+  ScreenQuestion({
+    required this.id,
+    required this.title,
+    required this.text,
+    required this.buttons,
+  });
+
+  String id;
+  String title;
+  String text;
+  List<ScreenQuestionButton> buttons;
+}
+
+class ScreenQuestionButton {
+  ScreenQuestionButton({
+    required this.id,
+    required this.label,
+    required this.opensApp,
+  });
+
+  String id;
+  String label;
+
+  /// Leads to this app, where the rest can be seen and answered.
+  bool opensApp;
 }
 
 /// `expectedPackage` is the app that the agent has looked at. Nothing is touched, and
@@ -104,6 +168,8 @@ class ScreenApp {
 /// Every action fails with `locked` while the phone is locked, with `protected`
 /// on screens we never touch (password managers, payment, system permission
 /// dialogs, our own approvals), and with `stopped` after the user pressed Stop.
+/// While the user has the phone or is asked something, it fails with `paused`. A
+/// touch that the user interrupted fails with it too, and may have arrived.
 @HostApi()
 abstract class ScreenHostApi {
   Stream<ScreenEvent> events();
@@ -151,13 +217,28 @@ abstract class ScreenHostApi {
   List<ScreenApp> apps();
 
   /// Shows who controls the phone and a stop button above every app. Actions
-  /// are refused while it is not visible.
+  /// are refused while it is not visible. The screen stays on until it goes.
   @async
-  void showControlBar(String agentName, String step, String stopLabel);
+  void showControlBar(String agentName, String step, ScreenBarLabels labels);
 
   void updateControlBar(String step);
 
   void hideControlBar();
+
+  /// Waits while the user has the phone or is asked something. Returns whether
+  /// they have used it since the last call.
+  @async
+  bool awaitTurn();
+
+  /// Whether the user is asked something, here or anywhere else.
+  void waitForUser(bool isWaiting);
+
+  /// Asks on the bar. Only the user can press its buttons: agents neither see
+  /// nor touch it, and nothing else on the screen while it is there.
+  @async
+  void showQuestion(ScreenQuestion question);
+
+  void hideQuestion(String id);
 }
 
 sealed class ScreenEvent {}
@@ -168,11 +249,18 @@ class ScreenAccessChanged extends ScreenEvent {
   ScreenAccess access;
 }
 
-/// The user pressed Stop, touched the screen while the agent acted, or locked
-/// the phone.
+/// The user pressed Stop, or the screen went off.
 class ScreenControlEnded extends ScreenEvent {
   ScreenControlEnded(this.reason);
 
-  /// `stop`, `touch` or `lock`.
+  /// `stop` or `lock`.
   String reason;
+}
+
+/// The user pressed a button of a question on the bar, which is gone then.
+class ScreenQuestionAnswered extends ScreenEvent {
+  ScreenQuestionAnswered(this.id, this.button);
+
+  String id;
+  String button;
 }

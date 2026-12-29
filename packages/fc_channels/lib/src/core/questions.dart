@@ -232,6 +232,7 @@ final class Questions {
     required String channel,
     required ApprovalChoice choice,
     required Principal by,
+    String? code,
   }) async {
     if (!by.canApprove) return null;
     final asked = _open.values
@@ -251,6 +252,9 @@ final class Questions {
         'This can only be allowed once. Answer with /approve or /deny.',
       );
     }
+    if (_refusal(asked, prompt, choice, code) case final refusal?) {
+      return refusal;
+    }
     switch (await _approve(asked, choice)) {
       case _Reply.tooLate:
         return _runtime.say('It is too late for that.');
@@ -265,6 +269,40 @@ final class Questions {
         ? _runtime.say('Not allowed: {action}', {'action': action})
         : _runtime.say('Allowed: {action}', {'action': action});
   }
+
+  /// What to say when a permission was written without the code it needs. An
+  /// agent with the messenger of the user could have sent it, so it does not get
+  /// many attempts.
+  String? _refusal(
+    AskedPrompt asked,
+    ApprovalPrompt prompt,
+    ApprovalChoice choice,
+    String? code,
+  ) {
+    final needed = prompt.typedCode;
+    if (needed == null ||
+        prompt.isOnlyForApp ||
+        choice == ApprovalChoice.deny) {
+      return null;
+    }
+    final say = _runtime.say;
+    if (asked.shown?.isText != true) {
+      return say(
+        'An agent is using a messenger on the phone, so only the buttons of the '
+        'question count.',
+      );
+    }
+    if (asked.wrongCodes >= _attempts) return onlyForApp(say);
+    if (code == needed) return null;
+    asked.wrongCodes++;
+    return asked.wrongCodes >= _attempts
+        ? onlyForApp(say)
+        : say(
+            'The number of the question is missing: /approve and the number.',
+          );
+  }
+
+  static const int _attempts = 3;
 
   Future<_Reply> _approve(AskedPrompt asked, ApprovalChoice choice) async {
     final by = _principalOf(asked.origin);

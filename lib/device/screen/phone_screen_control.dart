@@ -19,7 +19,7 @@ final class PhoneScreenControl implements ScreenControl {
   PhoneScreenControl(
     this._screen, {
     required this._files,
-    required this._stopLabel,
+    required this._labels,
   });
 
   static const int _pictureSide = 1600;
@@ -28,11 +28,11 @@ final class PhoneScreenControl implements ScreenControl {
   final native.NativeScreen _screen;
   final TemporaryFiles _files;
 
-  /// On the button that stops it, in the language of the user.
-  final String Function() _stopLabel;
+  /// What the bar says, in the language of the user.
+  final native.ScreenBarLabels Function() _labels;
 
   StreamSubscription<native.ScreenEvent>? _events;
-  void Function()? _onStopped;
+  void Function(ScreenStop why)? _onStopped;
 
   /// Runs while the sign of the last one goes away.
   Future<void>? _ending;
@@ -44,7 +44,7 @@ final class PhoneScreenControl implements ScreenControl {
   @override
   Future<void> begin({
     required String agent,
-    required void Function() onStopped,
+    required void Function(ScreenStop why) onStopped,
   }) async {
     if (_onStopped != null) {
       throw const PhoneUnavailable(
@@ -63,7 +63,7 @@ final class PhoneScreenControl implements ScreenControl {
         () => _screen.showControlBar(
           agentName: agent,
           step: '',
-          stopLabel: _stopLabel(),
+          labels: _labels(),
         ),
       );
     } on Object {
@@ -106,18 +106,21 @@ final class PhoneScreenControl implements ScreenControl {
 
   void _hear(native.ScreenEvent event) {
     switch (event) {
-      case native.ScreenControlEnded():
-        _end();
+      case native.ScreenControlEnded(:final reason):
+        _end(reason == 'lock' ? ScreenStop.lock : ScreenStop.user);
       case native.ScreenAccessChanged(:final access):
-        if (access != native.ScreenAccess.on) _end();
+        if (access != native.ScreenAccess.on) _end(ScreenStop.access);
+      // Whoever has asked listens for it.
+      case native.ScreenQuestionAnswered():
+        break;
     }
   }
 
   /// It ended without the agent.
-  void _end() {
+  void _end(ScreenStop why) {
     final onStopped = _onStopped;
     unawaited(_close());
-    onStopped?.call();
+    onStopped?.call(why);
   }
 
   Future<void> _close() async {
@@ -127,6 +130,13 @@ final class PhoneScreenControl implements ScreenControl {
     _events = null;
     await events?.cancel();
   }
+
+  @override
+  Future<bool> awaitTurn() => _act(_screen.awaitTurn);
+
+  @override
+  Future<void> waitForUser({required bool isWaiting}) =>
+      _act(() => _screen.waitForUser(isWaiting: isWaiting));
 
   @override
   Future<void> show(String step) => _act(() => _screen.updateControlBar(step));
@@ -272,7 +282,7 @@ final class PhoneScreenControl implements ScreenControl {
       // The answer can be faster than the event.
       if (error.obstacle == Obstacle.dismissed &&
           identical(_onStopped, before)) {
-        _end();
+        _end(ScreenStop.user);
       }
       rethrow;
     }
@@ -292,7 +302,9 @@ final class PhoneScreenControl implements ScreenControl {
               'unlocks it.',
             ),
             NativeErrorCode.protected => const PhoneFailed(
-              'Agents cannot see or touch this app or this field.',
+              'Agents cannot see or touch this app or this field. When the '
+              'user has just answered in FlutterClaw, it is in front now: open '
+              'your app again.',
             ),
             NativeErrorCode.stopped => _stopped,
             NativeErrorCode.notFound => _elsewhere,

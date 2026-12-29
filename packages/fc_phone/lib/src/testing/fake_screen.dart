@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../phone/ability.dart';
 import '../phone/phone_error.dart';
 import '../phone/screen_control.dart';
@@ -37,20 +39,61 @@ final class FakeScreen implements ScreenControl {
   /// The agent in control, or null.
   String? agent;
   final List<String> steps = [];
-  void Function()? _onStopped;
+  void Function(ScreenStop why)? _onStopped;
 
-  /// Stops the control as the user does.
-  void stopByUser() {
+  /// Ends the control as the user does.
+  void stopByUser([ScreenStop why = ScreenStop.user]) {
     final stopped = _onStopped;
     agent = null;
     _onStopped = null;
-    stopped?.call();
+    stopped?.call(why);
+    _free();
+  }
+
+  /// Whether the user has the phone in their hands.
+  bool isPaused = false;
+
+  /// Whether the sign on the screen says that the user is asked something.
+  bool isUserAsked = false;
+  bool _wasUsed = false;
+  Completer<void>? _isFree;
+
+  /// The user touches the screen.
+  void pauseByUser() => isPaused = _wasUsed = true;
+
+  /// The user gives the phone back.
+  void resume() {
+    isPaused = false;
+    _free();
+  }
+
+  void _free() {
+    if ((isPaused || isUserAsked) && agent != null) return;
+    _isFree?.complete();
+    _isFree = null;
+  }
+
+  @override
+  Future<bool> awaitTurn() async {
+    if (agent != null && (isPaused || isUserAsked)) {
+      await (_isFree ??= Completer()).future;
+    }
+    await _act('screen.awaitTurn', const {});
+    final wasUsed = _wasUsed;
+    _wasUsed = false;
+    return wasUsed;
+  }
+
+  @override
+  Future<void> waitForUser({required bool isWaiting}) async {
+    isUserAsked = isWaiting;
+    _free();
   }
 
   @override
   Future<void> begin({
     required String agent,
-    required void Function() onStopped,
+    required void Function(ScreenStop why) onStopped,
   }) async {
     await _control.enter(
       'screen.begin',
@@ -58,12 +101,13 @@ final class FakeScreen implements ScreenControl {
       of: PhoneAbility.screen,
     );
     this.agent = agent;
+    isPaused = isUserAsked = _wasUsed = false;
     _onStopped = onStopped;
   }
 
   @override
   Future<void> show(String step) async {
-    await _act('screen.show', {'step': step});
+    await _act('screen.show', {'step': step}, isTouch: false);
     steps.add(step);
   }
 
@@ -133,7 +177,11 @@ final class FakeScreen implements ScreenControl {
   @override
   Future<void> press(ScreenKey key) => _act('screen.press', {'key': key});
 
-  Future<void> _act(String name, Map<String, Object?> arguments) async {
+  Future<void> _act(
+    String name,
+    Map<String, Object?> arguments, {
+    bool isTouch = true,
+  }) async {
     await _control.enter(name, arguments: arguments, of: PhoneAbility.screen);
     if (agent == null) {
       throw const PhoneUnavailable(
@@ -141,5 +189,6 @@ final class FakeScreen implements ScreenControl {
         'Screen control has not begun or was stopped.',
       );
     }
+    if (isTouch && (isPaused || isUserAsked)) throw const ScreenPaused();
   }
 }

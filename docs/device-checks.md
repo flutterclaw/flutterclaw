@@ -123,9 +123,17 @@ Repeat 28 and 29 with the oldest iPhone there is.
     activities" switched on in the developer options. Each gives its answer. Open the camera from the composer, end the app with
     `adb shell am kill ai.flutterclaw.flutterclaw`, and confirm the picture. The app starts again with it in the composer.
 43. With the app in Recents, share a text and then a photo to it. Recents shows one window, and both arrive in the composer.
-44. Start the screen control and press Stop, then lock the phone. Both end it at once. Let it open a bank app, a password field, the
-    settings of FlutterClaw and the accessibility switch. All are refused. Let a question for a permission appear while it works:
-    the agent touches nothing and looks again.
+44. Let an agent do something in two other apps. One card names both. Set the phone to switch the
+    screen off after 15 seconds: it stays on until the agent is done. Touch the screen: the bar says
+    that the agent waits, and it goes on after 10 seconds, or with *Continue* when you went to
+    another app. Press *Stop*, and another time switch the screen off. Both end it at once. Let it
+    open a bank app, a password field, the settings of FlutterClaw and the accessibility switch. All
+    are refused. Let a question for a permission appear while it works: the agent touches nothing
+    and looks again. Then have it ask for something else, such as a message to somebody. The bar
+    asks, with large text in the settings of the phone too, and *Open FlutterClaw* leads to the
+    chat. Ask for the same from Telegram: with the calculator in front the answer from there counts,
+    with Telegram in front only its buttons, and with Chrome in front only the bar and the app.
+    Install the app from a file and turn screen control on: it leads past "restricted setting".
 45. Without the screen control ask an agent to open another app and the pages of the settings for Wi-Fi, sound and battery. They
     open. Ask for a bank app. It is refused.
 46. Ask for a picture of a page with a card number typed in. It shows dots. Copy an access key in the settings of the app: from

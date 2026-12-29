@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="control_bar_margin">8dp</dimen>
+    <dimen name="control_question_width">440dp</dimen>
     <dimen name="touch_mark">56dp</dimen>
 
     <!-- Darker than what lies below in light mode and lighter in dark mode, so that it stands out. -->
@@ -13,7 +14,7 @@
 
     <style name="ControlBar" parent="DeviceTheme" />
 
-    <style name="ControlBar.Stop" parent="@android:style/Widget.DeviceDefault.Button.Borderless">
+    <style name="ControlBar.Button" parent="@android:style/Widget.DeviceDefault.Button.Borderless">
         <item name="android:background">@drawable/control_stop</item>
         <item name="android:textColor">@color/control_stop_text</item>
         <item name="android:textSize">14sp</item>
@@ -22,5 +23,11 @@
         <item name="android:minWidth">64dp</item>
         <item name="android:paddingStart">20dp</item>
         <item name="android:paddingEnd">20dp</item>
+    </style>
+
+    <!-- All answers look the same: the bar does not say which one is right. -->
+    <style name="ControlBar.Answer" parent="ControlBar.Button">
+        <item name="android:background">@drawable/control_answer</item>
+        <item name="android:textColor">@color/control_bar_text</item>
     </style>
 </resources>

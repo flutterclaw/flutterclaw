@@ -67,33 +67,38 @@ void main() {
   late FakeScreen phone;
   late PhoneScreenControl control;
   late Directory directory;
-  late int stops;
+  late List<ScreenStop> stops;
 
   setUp(() {
     directory = Directory.systemTemp.createTempSync('fc_screen_');
     phone = FakeScreen();
-    stops = 0;
+    stops = [];
     control = PhoneScreenControl(
       phone,
       files: TemporaryFiles(base: () async => directory),
-      stopLabel: () => 'Parar',
+      labels: () => native.ScreenBarLabels(
+        stop: 'Parar',
+        goOn: 'Seguir',
+        paused: 'En pausa',
+        asking: 'Esperando',
+      ),
     );
   });
   tearDown(() => directory.deleteSync(recursive: true));
 
-  Future<void> begin() => control.begin(agent: 'Ada', onStopped: () => stops++);
+  Future<void> begin() => control.begin(agent: 'Ada', onStopped: stops.add);
 
   group('Who has the screen', () {
     test('is shown with a way to stop it', () async {
       await expectLater(control.look(), _unavailable(Obstacle.dismissed));
       await begin();
       expect(phone.bar!.agentName, 'Ada');
-      expect(phone.bar!.stopLabel, 'Parar');
+      expect(phone.bar!.labels.stop, 'Parar');
       await control.show('Opening the mail');
       expect(phone.bar!.step, 'Opening the mail');
       await control.end();
       expect(phone.bar, isNull);
-      expect(stops, 0);
+      expect(stops, isEmpty);
       await begin();
     });
 
@@ -134,7 +139,7 @@ void main() {
         ..end('lock')
         ..setAccess(native.ScreenAccess.off);
       await pumpEventQueue();
-      expect(stops, 1);
+      expect(stops, [ScreenStop.user]);
       await expectLater(control.tap(1, 1), _unavailable(Obstacle.dismissed));
     });
 
@@ -142,14 +147,49 @@ void main() {
       await begin();
       phone.obstacle = const NativeException(NativeErrorCode.stopped, '');
       await expectLater(control.look(), _unavailable(Obstacle.dismissed));
-      expect(stops, 1);
+      expect(stops, [ScreenStop.user]);
     });
 
     test('the permission ends', () async {
       await begin();
       phone.setAccess(native.ScreenAccess.off);
       await pumpEventQueue();
-      expect(stops, 1);
+      expect(stops, [ScreenStop.access]);
+    });
+
+    test('the screen goes off', () async {
+      await begin();
+      phone.end('lock');
+      await pumpEventQueue();
+      expect(stops, [ScreenStop.lock]);
+    });
+
+    test('is the user, who touches it and gives it back', () async {
+      await begin();
+      expect(await control.awaitTurn(), isFalse);
+      await control.look();
+      phone.pause();
+      await expectLater(control.look(), throwsA(isA<ScreenPaused>()));
+      await expectLater(control.tap(1, 1), throwsA(isA<ScreenPaused>()));
+      final turn = control.awaitTurn();
+      phone.goOn();
+      expect(await turn, isTrue);
+      expect(await control.awaitTurn(), isFalse);
+      await control.look();
+      expect(stops, isEmpty);
+    });
+
+    test('waits for an answer of the user, and ends there', () async {
+      await begin();
+      await control.waitForUser(isWaiting: true);
+      await expectLater(control.look(), throwsA(isA<ScreenPaused>()));
+      await control.waitForUser(isWaiting: false);
+      await control.look();
+      phone.pause();
+      final turn = control.awaitTurn();
+      phone.end('stop');
+      await expectLater(turn, _unavailable(Obstacle.dismissed));
+      expect(stops, [ScreenStop.user]);
     });
 
     test('a locked phone', () async {
@@ -262,7 +302,7 @@ void main() {
       await control.look();
       phone.obstacle = const NativeException(NativeErrorCode.protected, '');
       await expectLater(control.tap(5, 5), throwsA(isA<PhoneFailed>()));
-      expect(stops, 0);
+      expect(stops, isEmpty);
     });
   });
 }

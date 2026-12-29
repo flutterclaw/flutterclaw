@@ -136,18 +136,20 @@ final class ChatCommands {
           {'name': agent.name},
         );
       case 'approve':
-        final word = message.text
-            .trim()
+        final words = message.text
+            .toLowerCase()
             .split(RegExp(r'\s+'))
-            .elementAtOrNull(1);
+            .skip(1)
+            .toSet();
         return _questions.decide(
           message,
           channel: _desk.channel,
-          choice: switch (word?.toLowerCase()) {
-            'always' => ApprovalChoice.always,
-            'session' => ApprovalChoice.session,
-            _ => ApprovalChoice.once,
-          },
+          choice: words.contains('always')
+              ? ApprovalChoice.always
+              : words.contains('session')
+              ? ApprovalChoice.session
+              : ApprovalChoice.once,
+          code: words.where(RegExp(r'^\d+$').hasMatch).firstOrNull,
           by: by,
         );
       case 'deny':

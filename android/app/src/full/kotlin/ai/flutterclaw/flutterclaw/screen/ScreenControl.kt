@@ -4,10 +4,13 @@ import ai.flutterclaw.fc_native.NativeError
 import ai.flutterclaw.fc_native.ScreenAccess
 import ai.flutterclaw.fc_native.ScreenAccessChanged
 import ai.flutterclaw.fc_native.ScreenApp
+import ai.flutterclaw.fc_native.ScreenBarLabels
 import ai.flutterclaw.fc_native.ScreenControlEnded
 import ai.flutterclaw.fc_native.ScreenEvent
 import ai.flutterclaw.fc_native.ScreenHostApi
 import ai.flutterclaw.fc_native.ScreenKey
+import ai.flutterclaw.fc_native.ScreenQuestion
+import ai.flutterclaw.fc_native.ScreenQuestionAnswered
 import ai.flutterclaw.fc_native.core.EventOutbox
 import ai.flutterclaw.fc_native.core.reporting
 import android.accessibilityservice.AccessibilityService
@@ -46,10 +49,20 @@ class ScreenControl internal constructor(
     private val accessState = AccessState(context)
     private val apps = ProtectedApps(context)
     private val reader = ScreenReader(context.packageManager, apps)
-    private val supervision = Supervision(context, MainScope(), now, ::isOurAppInFront) { reason ->
-        hideControlBar()
-        outbox.send(ScreenControlEnded(reason))
-    }
+    private val supervision = Supervision(
+        context,
+        MainScope(),
+        now,
+        ::appInFront,
+        onAnswer = { question, button ->
+            if (button.opensApp) openOurApp()
+            outbox.send(ScreenQuestionAnswered(question, button.id))
+        },
+        onEnded = { reason ->
+            outbox.send(ScreenControlEnded(reason))
+            hideControlBar()
+        },
+    )
     private val oneAtATime = Mutex()
 
     private var service: ScreenService? = null
@@ -89,15 +102,7 @@ class ScreenControl internal constructor(
         }
     }
 
-    override suspend fun apps(): List<ScreenApp> = withContext(worker) {
-        val packages = context.packageManager
-        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        packages.queryIntentActivities(launcher, 0)
-            .distinctBy { it.activityInfo.packageName }
-            .filterNot { apps.isProtected(it.activityInfo.packageName) }
-            .map { ScreenApp(it.activityInfo.packageName, it.loadLabel(packages).toString()) }
-            .sortedBy { it.name.lowercase() }
-    }
+    override suspend fun apps(): List<ScreenApp> = withContext(worker) { InstalledApps(context, apps).all() }
 
     // endregion
     // region Touching
@@ -205,16 +210,22 @@ class ScreenControl internal constructor(
             ?: throw NativeError("failed", "There is nothing at this point")
         apps.checkTouch(target.root ?: throw NativeError("failed", "The app does not say what is there"))
         inFront(service, expected)
+        // The user can have taken the phone while the bar made room.
+        if (!supervision.isAgentsTurn) throw paused()
         if (supervision.duringOwnTouch { Hands(service).touch(from, to, millis) }) return
         // Only a finger of the user interrupts ours.
-        onMain { supervision.end("touch") }
-        throw stopped()
+        onMain { supervision.pause(expected) }
+        throw paused()
     }
 
     // endregion
     // region The bar
 
-    override suspend fun showControlBar(agentName: String, step: String, stopLabel: String) = oneAtATime.withLock {
+    override suspend fun showControlBar(
+        agentName: String,
+        step: String,
+        labels: ScreenBarLabels,
+    ) = oneAtATime.withLock {
         checkUnlocked()
         hideControlBar()
         isBarWanted = true
@@ -222,7 +233,7 @@ class ScreenControl internal constructor(
         try {
             if (isBarWanted) {
                 service.keepsCopies(true)
-                supervision.start(service, agentName, step, stopLabel)
+                supervision.start(service, agentName, step, labels)
             }
         } finally {
             if (!supervision.isOn) hideControlBar()
@@ -240,8 +251,30 @@ class ScreenControl internal constructor(
         service?.keepsCopies(false)
     }
 
-    private suspend fun isOurAppInFront() =
-        withContext(worker) { service?.appInFront() } == context.packageName
+    private suspend fun appInFront() = withContext(worker) { service?.appInFront() }
+
+    // endregion
+    // region The user
+
+    /** Not one at a time: the action that waits here must not hold up the bar. */
+    override suspend fun awaitTurn(): Boolean = supervision.awaitAgent() ?: throw stopped()
+
+    override fun waitForUser(isWaiting: Boolean) = supervision.waitForUser(isWaiting)
+
+    /** Never while a finger of the agent is on the screen or a picture is taken. */
+    override suspend fun showQuestion(question: ScreenQuestion) = oneAtATime.withLock {
+        checkUnlocked()
+        if (!supervision.isOn) throw stopped()
+        supervision.ask(question)
+    }
+
+    /** The user pressed a button for it, which no agent can. */
+    private fun openOurApp() {
+        val launch = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return
+        service?.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    override fun hideQuestion(id: String) = supervision.hideQuestion(id)
 
     // endregion
     // region Called by the service
@@ -265,6 +298,7 @@ class ScreenControl internal constructor(
         checkUnlocked()
         val service = service ?: throw off()
         if (!supervision.isOn) throw stopped()
+        if (!supervision.isAgentsTurn) throw paused()
         val outcome = runCatching { reporting { withContext(worker) { action(service) } } }
         // When the user ended it meanwhile, that is what the agent has to know, whatever came out.
         if (!supervision.isOn) throw stopped()
@@ -292,6 +326,8 @@ class ScreenControl internal constructor(
     private fun off() = NativeError("off", "Screen control is off")
 
     private fun stopped() = NativeError("stopped", "The user did not allow it or has ended it")
+
+    private fun paused() = NativeError("paused", "The user has the phone")
 
     private fun screenSize(service: AccessibilityService) = accessState.screenSize(service)
 

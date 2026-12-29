@@ -2546,6 +2546,18 @@ class WordsPt extends Words {
   String get askSkipped => 'Você pulou a pergunta';
 
   @override
+  String get askScreenGoOn => 'Continue';
+
+  @override
+  String get askScreenPaused => 'Paused while you use the phone';
+
+  @override
+  String get askScreenWaits => 'Waiting for your answer';
+
+  @override
+  String get askScreenOpen => 'Open FlutterClaw';
+
+  @override
   String bootVoice(int number) {
     return 'Voz $number';
   }

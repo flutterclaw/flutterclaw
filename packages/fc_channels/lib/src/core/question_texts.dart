@@ -31,17 +31,28 @@ String approvalText(
       onlyForApp(say),
       if (!hasButtons) say('To refuse, answer with /deny.'),
     ] else if (!hasButtons)
-      offersAlways
-          ? say('Answer with /approve, /approve always or /deny.')
-          : say('Answer with /approve or /deny.'),
+      switch (prompt.typedCode) {
+        final code? when offersAlways => say(
+          'Answer with /approve {code}, /approve {code} always or /deny.',
+          {'code': code},
+        ),
+        final code? => say('Answer with /approve {code} or /deny.', {
+          'code': code,
+        }),
+        null when offersAlways => say(
+          'Answer with /approve, /approve always or /deny.',
+        ),
+        null => say('Answer with /approve or /deny.'),
+      },
   ].join('\n\n');
 }
 
 /// Why a chat cannot allow anything while an agent could be the one who taps
 /// there.
 String onlyForApp(Phrases say) => say(
-  'An agent is using the screen of the phone right now, so this can only '
-  'be allowed in the FlutterClaw app.',
+  'An agent is using an app on the phone with which it could answer for you, '
+  'so this can only be allowed in the FlutterClaw app or on the bar above the '
+  'other apps.',
 );
 
 /// Longer than any run of backticks inside [text].

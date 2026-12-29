@@ -1,3 +1,4 @@
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/src/kernel/kernel.dart';
@@ -161,14 +162,14 @@ final class FakeGate implements PromptGate {
     return answers;
   }
 
-  /// Turns and calls that have the screen.
-  final Set<String> screenUsers = {};
+  /// How many tools operate the screen now.
+  int screenUsers = 0;
 
   @override
-  void screenTaken(String user) => screenUsers.add(user);
-
-  @override
-  void screenReturned(String user) => screenUsers.remove(user);
+  Future<void Function()> takeScreen(CancelToken cancel) async {
+    screenUsers++;
+    return () => screenUsers--;
+  }
 }
 
 final class ApprovalRequest {

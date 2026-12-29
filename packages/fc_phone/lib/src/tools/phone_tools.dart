@@ -162,6 +162,21 @@ final class PhoneTools implements HostToolProvider {
     }
   }
 
+  late final OperatesScreen? _operator = _tools
+      .whereType<OperatesScreen>()
+      .firstOrNull;
+
+  @override
+  ScreenReach get screenReach => _operator?.reach ?? ScreenReach.nobody;
+
+  @override
+  Stream<ScreenReach> get screenReaches =>
+      _operator?.reaches ?? const Stream.empty();
+
+  @override
+  Future<void> userAsked({required bool isWaiting}) async =>
+      _operator?.userAsked(isWaiting: isWaiting);
+
   static ToolResult _refused(String reason) =>
       ToolResult.error(reason, wasExecuted: false);
 

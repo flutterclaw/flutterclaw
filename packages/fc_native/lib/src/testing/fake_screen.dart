@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import '../api/native_exception.dart';
@@ -31,12 +32,61 @@ final class FakeScreen implements NativeScreen {
   final List<String> actions = [];
 
   /// Null while no agent has control.
-  ({String agentName, String step, String stopLabel})? bar;
+  ({String agentName, String step, ScreenBarLabels labels})? bar;
 
-  /// The user takes over. [reason] is `stop`, `touch` or `lock`.
+  /// What the bar asks.
+  ScreenQuestion? question;
+
+  /// The user is asked something somewhere.
+  bool isWaiting = false;
+  bool _isPaused = false;
+  bool _wasUsed = false;
+  Completer<void> _turn = Completer()..complete();
+
+  /// The user ends it. [reason] is `stop` or `lock`.
   void end(String reason) {
-    bar = null;
+    _gone();
     _events.add(ScreenControlEnded(reason: reason));
+  }
+
+  /// The user touches the screen.
+  void pause() {
+    _wasUsed = true;
+    _isPaused = true;
+    _review();
+  }
+
+  /// They give it back.
+  void goOn() {
+    _isPaused = false;
+    _review();
+  }
+
+  /// They press a button of the [question].
+  void answer(String button) {
+    final asked = question!;
+    question = null;
+    _review();
+    _events.add(ScreenQuestionAnswered(id: asked.id, button: button));
+  }
+
+  bool get _isUsersTurn => _isPaused || isWaiting || question != null;
+
+  void _review() {
+    if (_isUsersTurn && bar != null) {
+      if (_turn.isCompleted) _turn = Completer();
+    } else if (!_turn.isCompleted) {
+      _turn.complete();
+    }
+  }
+
+  void _gone() {
+    bar = null;
+    question = null;
+    isWaiting = false;
+    _isPaused = false;
+    _wasUsed = false;
+    _review();
   }
 
   void setAccess(ScreenAccess access) {
@@ -50,6 +100,9 @@ final class FakeScreen implements NativeScreen {
     }
     if (bar == null) {
       throw const NativeException(NativeErrorCode.stopped, 'No control');
+    }
+    if (_isUsersTurn) {
+      throw const NativeException(NativeErrorCode.paused, 'Not now');
     }
     if (obstacle case final obstacle?) throw obstacle;
   }
@@ -126,6 +179,9 @@ final class FakeScreen implements NativeScreen {
     if (bar == null && !isAppOnScreen) {
       throw const NativeException(NativeErrorCode.background, 'Not in front');
     }
+    if (bar != null && _isUsersTurn) {
+      throw const NativeException(NativeErrorCode.paused, 'Not now');
+    }
     actions.add('openApp $packageName');
   }
 
@@ -136,25 +192,56 @@ final class FakeScreen implements NativeScreen {
   Future<void> showControlBar({
     required String agentName,
     required String step,
-    required String stopLabel,
+    required ScreenBarLabels labels,
   }) async {
     if (allowed != ScreenAccess.on) {
       throw const NativeException(NativeErrorCode.off, 'No access');
     }
-    bar = (agentName: agentName, step: step, stopLabel: stopLabel);
+    bar = (agentName: agentName, step: step, labels: labels);
   }
 
   @override
   Future<void> updateControlBar(String step) async {
     if (bar case final shown?) {
-      bar = (
-        agentName: shown.agentName,
-        step: step,
-        stopLabel: shown.stopLabel,
-      );
+      bar = (agentName: shown.agentName, step: step, labels: shown.labels);
     }
   }
 
   @override
-  Future<void> hideControlBar() async => bar = null;
+  Future<void> hideControlBar() async => _gone();
+
+  void _checkBar() {
+    if (bar == null) {
+      throw const NativeException(NativeErrorCode.stopped, 'No control');
+    }
+  }
+
+  @override
+  Future<bool> awaitTurn() async {
+    _checkBar();
+    await _turn.future;
+    _checkBar();
+    final wasUsed = _wasUsed;
+    _wasUsed = false;
+    return wasUsed;
+  }
+
+  @override
+  Future<void> waitForUser({required bool isWaiting}) async {
+    this.isWaiting = isWaiting && bar != null;
+    _review();
+  }
+
+  @override
+  Future<void> showQuestion(ScreenQuestion question) async {
+    _checkBar();
+    this.question = question;
+    _review();
+  }
+
+  @override
+  Future<void> hideQuestion(String id) async {
+    if (question?.id == id) question = null;
+    _review();
+  }
 }

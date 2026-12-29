@@ -1,6 +1,5 @@
 import 'package:fc_gateway/fc_gateway.dart';
 import 'package:fc_runtime/fc_runtime.dart';
-import 'package:fc_runtime/src/kernel/ports.dart' show PromptGate;
 import 'package:test/test.dart';
 
 import 'hermes/rest/rest_routes.dart';
@@ -15,8 +14,6 @@ void main() {
     isOnThisPhone: isOnThisPhone,
   );
 
-  PromptGate gate(ClawRuntime runtime) => runtime.interactions as PromptGate;
-
   test('a Hermes client on this phone cannot change settings then', () async {
     final lab = await hermes.Lab.open();
     final runtime = lab.phone.runtime;
@@ -30,7 +27,7 @@ void main() {
       'session_id': id,
     });
 
-    gate(runtime).screenTaken('t');
+    lab.phone.host.tools.screenReach = ScreenReach.programs;
     expect('${await mode(here)}', contains('permission_denied'));
     expect(runtime.config.value('approvals.mode'), 'manual');
     expect(
@@ -52,7 +49,7 @@ void main() {
     final desktop = owner(lab.context.clients, isOnThisPhone: false);
     expect(runtime.interactions.mayAdminister(desktop.principal), isTrue);
 
-    gate(runtime).screenReturned('t');
+    lab.phone.host.tools.screenReach = ScreenReach.nobody;
     final browser = owner(lab.context.clients, isOnThisPhone: true).principal;
     expect(runtime.interactions.mayAdminister(browser), isTrue);
   });
@@ -69,24 +66,23 @@ void main() {
         },
       },
     )).status;
-    gate(rest.phone.runtime).screenTaken('t');
+    rest.phone.host.tools.screenReach = ScreenReach.programs;
     expect(await change(), 403);
-    gate(rest.phone.runtime).screenReturned('t');
+    rest.phone.host.tools.screenReach = ScreenReach.nobody;
     expect(await change(), 200);
   });
 
   test('neither does an OpenClaw client', () async {
     final lab = await openclaw.Lab.open();
     final wire = await lab.operator();
-    final runtime = lab.phone.runtime;
-    gate(runtime).screenTaken('t');
+    lab.phone.host.tools.screenReach = ScreenReach.programs;
     final refused = await wire.ask('config.get');
     expect(refused['ok'], isTrue);
     for (final method in ['config.patch', 'device.pair.list']) {
       final answer = await wire.ask(method);
       expect('${answer['error']}', contains('missing scope'), reason: method);
     }
-    gate(runtime).screenReturned('t');
+    lab.phone.host.tools.screenReach = ScreenReach.nobody;
     expect((await wire.ask('device.pair.list'))['ok'], isTrue);
     expect(wire.isClosed, isFalse);
   });

@@ -10,7 +10,6 @@ import android.content.ComponentName
 import android.content.Intent
 import android.content.IntentFilter
 import android.provider.Settings
-import android.view.MotionEvent
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.TextView
@@ -102,47 +101,13 @@ class ScreenControlTest : ScreenTest() {
     }
 
     @Test
-    fun `a finger of the user ends it`() {
-        show(node(text = "Inbox"))
-        showBar()
-        val swipe = begin { swipe(50, 300, 50, 200, 300, MAIL) }
-        // The echo of our own touch does not count.
-        touchOutside()
-        assertEquals(emptyList(), events.filterIsInstance<ScreenControlEnded>())
-        shadowOf(service).gesturesDispatched.single().let { it.callback().onCancelled(it.description()) }
-        settle()
-        assertEquals("stopped", (swipe.getCompletionExceptionOrNull() as NativeError).code)
-        assertEquals("touch", events.filterIsInstance<ScreenControlEnded>().single().reason)
-
-        showBar()
-        settle(1_000)
-        touchOutside()
-        assertEquals(2, events.filterIsInstance<ScreenControlEnded>().size)
-    }
-
-    @Test
-    fun `reading along in our own app does not end it`() {
-        show(node(application.packageName, "Chat"))
-        showBar()
-        settle(1_000)
-        touchOutside()
-        assertEquals(emptyList(), events.filterIsInstance<ScreenControlEnded>())
-    }
-
-    private fun touchOutside() {
-        val event = MotionEvent.obtain(0, 0, MotionEvent.ACTION_OUTSIDE, 0f, 0f, 0)
-        bar.dispatchTouchEvent(event)
-        settle()
-    }
-
-    @Test
     fun `a locked phone is left alone`() {
         showBar()
         application.sendBroadcast(Intent(Intent.ACTION_SCREEN_OFF))
         settle()
         assertEquals("lock", events.filterIsInstance<ScreenControlEnded>().single().reason)
         shadowOf(application.getSystemService(KeyguardManager::class.java)).setKeyguardLocked(true)
-        assertEquals("locked", failure { showControlBar("Lola", "", "Stop") })
+        assertEquals("locked", failure { showControlBar("Lola", "", LABELS) })
     }
 
     @Test
@@ -151,7 +116,7 @@ class ScreenControlTest : ScreenTest() {
         switchOnInSettings()
         assertEquals(ScreenAccess.ON, control.access())
         control.disconnected(service)
-        assertEquals("off", failure { showControlBar("Lola", "", "Stop") })
+        assertEquals("off", failure { showControlBar("Lola", "", LABELS) })
         assertNull(shadowOf(application).nextStartedActivity)
         control.openAccessSettings()
         assertEquals(Settings.ACTION_ACCESSIBILITY_SETTINGS, shadowOf(application).nextStartedActivity.action)
@@ -161,7 +126,7 @@ class ScreenControlTest : ScreenTest() {
     fun `it waits for a service that is on but not there yet`() {
         control.disconnected(service)
         switchOnInSettings()
-        val shown = begin { showControlBar("Lola", "", "Stop") }
+        val shown = begin { showControlBar("Lola", "", LABELS) }
         settle(500)
         assertFalse(shown.isCompleted)
         control.connected(service)
@@ -169,7 +134,7 @@ class ScreenControlTest : ScreenTest() {
         assertTrue(shown.isCompleted && shown.getCompletionExceptionOrNull() == null)
 
         control.disconnected(service)
-        val unwanted = begin { showControlBar("Lola", "", "Stop") }
+        val unwanted = begin { showControlBar("Lola", "", LABELS) }
         control.hideControlBar()
         control.connected(service)
         settle(500)
@@ -180,8 +145,8 @@ class ScreenControlTest : ScreenTest() {
     @Test
     fun `there is one bar at a time`() {
         showBar()
-        begin { showControlBar("Max", "", "Stop") }
-        begin { showControlBar("Ana", "", "Stop") }
+        begin { showControlBar("Max", "", LABELS) }
+        begin { showControlBar("Ana", "", LABELS) }
         settle(5_000)
         assertEquals(listOf("Ana"), bars.map { it.findViewById<TextView>(R.id.control_agent).text })
         control.hideControlBar()

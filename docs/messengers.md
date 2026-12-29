@@ -66,7 +66,8 @@ A stranger gets a short reply with a code, and your phone shows a request under 
 - **Let them write** accepts the person. Ask for the code if you are not sure who it is.
 - **Not this person** turns them down. Strangers are not answered again for 30 days.
 - **This is me**, on the page of the messenger, makes the account an owner. Owners may always write, and in a
-  direct chat they can answer approvals with `/approve` and `/deny` or with the buttons.
+  direct chat they can answer approvals with `/approve` and `/deny` or with the buttons. While an agent uses a messenger on your
+  phone, `/approve` needs the number that stands in the question, and while it uses a browser there, only the app can allow something.
 
 Make yourself an owner first. Approvals that others cause are never shown to them.
 

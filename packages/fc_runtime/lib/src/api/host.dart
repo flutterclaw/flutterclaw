@@ -83,11 +83,36 @@ abstract interface class HostToolProvider {
   /// ended. What was lent for one turn, such as the control of the screen, ends
   /// here.
   Future<void> turnEnded(String turnId);
+
+  /// Whom an agent could pass itself off as in the apps it operates on the
+  /// screen now, or has just operated. It is known before the agent can do
+  /// anything there.
+  ScreenReach get screenReach;
+
+  /// Emits when [screenReach] changes.
+  Stream<ScreenReach> get screenReaches;
+
+  /// Tells the phone that the user is being asked something, and later that
+  /// nothing is asked any more. No tool of [screenToolset] runs in between.
+  Future<void> userAsked({required bool isWaiting});
 }
 
-/// The toolset of host tools that operate other apps on the screen. While a
-/// turn uses one, approvals can only be given in the FlutterClaw app.
+/// The toolset of host tools that operate other apps on the screen.
 const String screenToolset = 'screen';
+
+/// What an agent that operates apps on the screen could do as the user, each
+/// with all of what is before it.
+enum ScreenReach {
+  /// It operates none, or none in which somebody can answer the agents.
+  nobody,
+
+  /// Write in the messengers of the user.
+  chats,
+
+  /// Act on this phone as a program the user signed in with, such as a browser,
+  /// and prepare there what goes on by itself.
+  programs,
+}
 
 @immutable
 final class HostTool {

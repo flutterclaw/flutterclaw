@@ -3,7 +3,7 @@ import 'package:fc_phone/fc_phone.dart';
 
 import '../permissions/guard.dart';
 
-/// Apps the user can open. Those that agents may not use are left out.
+/// Apps the user can open. Those that agents may not use say so.
 final class PhoneApps implements Apps {
   const PhoneApps(this._screen);
 
@@ -17,6 +17,9 @@ final class PhoneApps implements Apps {
         PhoneApp(
           id: app.packageName,
           name: app.name.isEmpty ? app.packageName : app.name,
+          isProtected: app.isProtected,
+          isBrowser: app.isBrowser,
+          isMessenger: app.isMessenger,
         ),
     ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
   });

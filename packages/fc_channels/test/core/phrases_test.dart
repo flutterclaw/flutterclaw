@@ -8,7 +8,7 @@ import 'package:test/test.dart';
 import 'support/bench.dart';
 
 /// Commands are typed the same in every language.
-final _command = RegExp(r'/[a-z]+( always)?');
+final _command = RegExp(r'/[a-z]+( \d{4})?( always)?');
 
 void main() {
   final say = markedPhrases();
@@ -21,6 +21,7 @@ void main() {
 
   ApprovalPrompt approval({
     bool isOnlyForApp = false,
+    String? typedCode,
     List<ApprovalChoice> choices = ApprovalChoice.values,
   }) => ApprovalPrompt(
     id: 'p',
@@ -35,6 +36,7 @@ void main() {
     risk: ToolRisk.control,
     choices: choices,
     isOnlyForApp: isOnlyForApp,
+    typedCode: typedCode,
   );
 
   test('an approval and what became of it', () {
@@ -43,6 +45,11 @@ void main() {
         approval(),
         approval(choices: const [ApprovalChoice.once, ApprovalChoice.deny]),
         approval(isOnlyForApp: true),
+        approval(typedCode: '4821'),
+        approval(
+          typedCode: '4821',
+          choices: const [ApprovalChoice.once, ApprovalChoice.deny],
+        ),
       ]) {
         expectSaid(approvalText(prompt, say, hasButtons: hasButtons));
       }

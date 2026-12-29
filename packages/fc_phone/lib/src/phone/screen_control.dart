@@ -8,12 +8,25 @@ abstract interface class ScreenControl {
   /// Shows on top of everything that [agent] controls the phone, with a way to
   /// stop it. Nothing else works before.
   ///
-  /// [onStopped] is called once when the user stops it, when the screen turns
-  /// off, or when the permission ends.
+  /// [onStopped] is called once when it ends without [end].
+  ///
+  /// The screen stays on until then.
   Future<void> begin({
     required String agent,
-    required void Function() onStopped,
+    required void Function(ScreenStop why) onStopped,
   });
+
+  /// Waits as long as the user has the phone: after they touched the screen or
+  /// while they are asked something, until they give it back. Everything below
+  /// throws [ScreenPaused] meanwhile.
+  ///
+  /// Returns whether they have used it since the last call of this, so that the
+  /// screen can show something else than what the agent knows.
+  Future<bool> awaitTurn();
+
+  /// Whether the user is being asked something. The agent rests, and the sign on
+  /// the screen says so.
+  Future<void> waitForUser({required bool isWaiting});
 
   /// What the agent is about to do, in a few words.
   Future<void> show(String step);
@@ -41,6 +54,28 @@ abstract interface class ScreenControl {
   Future<void> type(int element, String text);
 
   Future<void> press(ScreenKey key);
+}
+
+/// Why the control of the screen ended.
+enum ScreenStop {
+  /// The user pressed the button for it.
+  user,
+
+  /// The screen went off or the phone was locked.
+  lock,
+
+  /// The access was switched off, or the phone cannot go on.
+  access,
+}
+
+/// The user has the phone in their hands. Of a touch that this ended, nobody
+/// knows whether it arrived; anything else was not done.
+@immutable
+final class ScreenPaused implements Exception {
+  const ScreenPaused();
+
+  @override
+  String toString() => 'The user is using the phone.';
 }
 
 enum ScreenKey { back, home, recents, notifications, quickSettings, enter }

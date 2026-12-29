@@ -108,13 +108,10 @@ abstract interface class PromptGate {
     List<ClarifyQuestion> questions,
   );
 
-  /// Notes that the turn or call [user] operates other apps on the screen of
-  /// the phone. What waits for an approval now, or asks for one before
-  /// [screenReturned], can only be allowed in the app.
-  void screenTaken(String user);
-
-  /// Notes that [user] is over. Does nothing when it never had the screen.
-  void screenReturned(String user);
+  /// Waits until nothing is asked, so that no agent answers itself on the
+  /// screen. A tool that operates it runs only between this and a call of what
+  /// it returns.
+  Future<void Function()> takeScreen(CancelToken cancel);
 }
 
 @immutable

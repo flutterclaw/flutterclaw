@@ -96,5 +96,11 @@ ToolActionSummary shownAction(
         ? null
         : withVisibleControls(scopeLabel, say),
     facts: shownFacts(own.facts, say),
+    grants: findings.isNotEmpty
+        ? const {}
+        : {
+            for (final MapEntry(:key, :value) in own.grants.entries)
+              key: withVisibleControls(value, say),
+          },
   );
 }

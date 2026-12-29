@@ -27,6 +27,21 @@ final class ToolSessionState {
       _grants.contains('$tool\u0000$scope');
 
   void grant(String tool, String scope) => _grants.add('$tool\u0000$scope');
+
+  /// What was allowed for one turn, and which.
+  final Set<String> _ofTurn = {};
+  String? _grantedTurn;
+
+  bool isGrantedFor(String? turnId, String tool, String scope) =>
+      turnId != null &&
+      turnId == _grantedTurn &&
+      _ofTurn.contains('$tool\u0000$scope');
+
+  void grantFor(String? turnId, String tool, String scope) {
+    if (turnId != _grantedTurn) _ofTurn.clear();
+    _grantedTurn = turnId;
+    _ofTurn.add('$tool\u0000$scope');
+  }
 }
 
 /// Whether the transcript of [sessionId] has text of a stranger that the model

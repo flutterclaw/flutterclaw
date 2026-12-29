@@ -39,7 +39,7 @@ final class LoopGuard {
     required bool isUnattended,
   }) {
     _enter(turnId);
-    if (_isExempt(tool)) return null;
+    if (_isExempt(tool, arguments)) return null;
     final call = _keyOf(tool, arguments);
     final repeats = _repeats[call]?.count ?? 0;
     if (repeats >= refuseAt - 1) {
@@ -75,7 +75,7 @@ final class LoopGuard {
   }) {
     _enter(turnId);
     _uses[tool] = (_uses[tool] ?? 0) + 1;
-    if (_isExempt(tool)) return (note: null, isRepetition: false);
+    if (_isExempt(tool, arguments)) return (note: null, isRepetition: false);
     final call = _keyOf(tool, arguments);
     final digest = sha256
         .convert(utf8.encode('${result.isError}\n${result.text}'))
@@ -113,8 +113,12 @@ final class LoopGuard {
     return (note: null, isRepetition: false);
   }
 
-  /// Waiting for a process means asking the same thing again.
-  static bool _isExempt(String tool) => tool == 'process' || tool == 'clarify';
+  /// Waiting for a process or for the screen means asking the same thing again.
+  static bool _isExempt(String tool, JsonMap arguments) => switch (tool) {
+    'process' || 'clarify' => true,
+    'screen' => const {'look', 'wait'}.contains(arguments['action']),
+    _ => false,
+  };
 
   void _enter(String? turnId) {
     if (turnId == _turnId) return;

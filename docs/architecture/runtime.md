@@ -248,7 +248,10 @@ A tool of the platform can state the risk of each value of its argument
 `action`: listing a calendar is `readPrivate`, deleting from it `control`. In the
 same way an action can say that it needs the screen, that it brings text of others,
 or that it can run next to other calls. The platform is told when a turn that used
-its tools has ended, so that it can close what it opened.
+its tools has ended, so that it can close what it opened. It is also told while the user is asked
+anything, and says whom an agent on its screen could reach (`ScreenReach`): both decide who may answer, see
+*The screen of the phone* in [security.md](security.md). A request can cover several things of the same kind, such as apps, and the
+answer is kept for each of them (`ToolActionSummary.grants`).
 
 A tool that opens web addresses says which ones are in its arguments (`OpensAddresses`; for
 a tool of the platform `addressArgument` and `pageTextArgument`). Without that, nobody is

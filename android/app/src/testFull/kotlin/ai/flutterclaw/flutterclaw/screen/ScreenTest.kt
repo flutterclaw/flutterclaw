@@ -1,15 +1,18 @@
 package ai.flutterclaw.flutterclaw.screen
 
 import ai.flutterclaw.fc_native.NativeError
+import ai.flutterclaw.fc_native.ScreenBarLabels
 import ai.flutterclaw.fc_native.ScreenEvent
 import ai.flutterclaw.flutterclaw.FullApplication
 import ai.flutterclaw.flutterclaw.R
 import android.graphics.Rect
 import android.os.Looper
+import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
+import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import java.time.Duration
 import kotlin.test.assertNotNull
@@ -68,7 +71,17 @@ abstract class ScreenTest {
         return (assertNotNull(result.getCompletionExceptionOrNull()) as NativeError).code
     }
 
-    protected fun showBar() = run { showControlBar("Lola", "Opens the mail", "Stop") }
+    protected fun showBar() = run { showControlBar("Lola", "Opens the mail", LABELS) }
+
+    protected fun touchOutside() {
+        val event = MotionEvent.obtain(0, 0, MotionEvent.ACTION_OUTSIDE, 0f, 0f, 0)
+        bar.dispatchTouchEvent(event)
+        settle()
+    }
+
+    protected fun line() = bar.findViewById<TextView>(R.id.control_step).text.toString()
+
+    protected fun press(id: Int) = bar.findViewById<View>(id).performClick()
 
     protected val bars
         get() = Shadow.extract<ShadowWindowManagerImpl>(service.getSystemService(WindowManager::class.java))
@@ -108,6 +121,7 @@ abstract class ScreenTest {
     }
 
     protected companion object {
+        val LABELS = ScreenBarLabels(stop = "Stop", goOn = "Continue", paused = "Paused", asking = "Waiting for you")
         const val MAIL = "com.mail"
         const val SYSTEM_UI = "com.android.systemui"
     }

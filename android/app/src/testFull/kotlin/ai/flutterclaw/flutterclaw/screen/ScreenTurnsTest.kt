@@ -1,0 +1,194 @@
+package ai.flutterclaw.flutterclaw.screen
+
+import ai.flutterclaw.fc_native.NativeError
+import ai.flutterclaw.fc_native.ScreenControlEnded
+import ai.flutterclaw.fc_native.ScreenKey
+import ai.flutterclaw.fc_native.ScreenQuestion
+import ai.flutterclaw.fc_native.ScreenQuestionAnswered
+import ai.flutterclaw.fc_native.ScreenQuestionButton
+import ai.flutterclaw.flutterclaw.R
+import android.content.ComponentName
+import android.content.Intent
+import android.content.IntentFilter
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
+import android.widget.Button
+import android.widget.TextView
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import org.junit.Test
+import org.robolectric.Shadows.shadowOf
+
+/** Whose turn it is on the screen: that of the agent, or that of the user. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class ScreenTurnsTest : ScreenTest() {
+    private val question = ScreenQuestion(
+        id = "q1",
+        title = "Send this?",
+        text = "To: Vera",
+        buttons = listOf(
+            ScreenQuestionButton("once", "Allow once", opensApp = false),
+            ScreenQuestionButton("open", "Open", opensApp = true),
+        ),
+    )
+
+    private fun isVisible(id: Int) = bar.findViewById<View>(id).visibility == View.VISIBLE
+
+    private fun answers(): List<Button> {
+        val group = bar.findViewById<ViewGroup>(R.id.control_answers)
+        return (0 until group.childCount).map { group.getChildAt(it) as Button }
+    }
+
+    @Test
+    fun `a finger of the user pauses it, and the button goes on`() {
+        show(node(text = "Inbox"))
+        showBar()
+        assertFalse(run { awaitTurn() })
+        val swipe = begin { swipe(50, 300, 50, 200, 300, MAIL) }
+        // The echo of our own touch does not count.
+        touchOutside()
+        assertEquals("Opens the mail", line())
+        shadowOf(service).gesturesDispatched.single().let { it.callback().onCancelled(it.description()) }
+        settle()
+        assertEquals("paused", (swipe.getCompletionExceptionOrNull() as NativeError).code)
+        assertEquals("Paused", line())
+        assertTrue(isVisible(R.id.control_go_on))
+
+        val turn = begin { awaitTurn() }
+        assertEquals("paused", (begin { snapshot(10) }.getCompletionExceptionOrNull() as NativeError).code)
+        assertFalse(turn.isCompleted)
+        press(R.id.control_go_on)
+        settle()
+        assertTrue(turn.getCompleted())
+        assertFalse(run { awaitTurn() })
+        assertEquals("Opens the mail", line())
+        assertEquals(1, run { snapshot(10) }.elements.size)
+        assertEquals(emptyList(), events.filterIsInstance<ScreenControlEnded>())
+    }
+
+    @Test
+    fun `it goes on by itself where the agent was, and nowhere else`() {
+        show(node(text = "Inbox"))
+        showBar()
+        settle(1_000)
+        touchOutside()
+        settle(Supervision.QUIET_MILLIS - 1_000)
+        touchOutside()
+        settle(Supervision.QUIET_MILLIS - 1_000)
+        assertEquals("Paused", line())
+        settle(1_000)
+        assertEquals("Opens the mail", line())
+
+        touchOutside()
+        show(node("com.other", "Notes"))
+        settle(2 * Supervision.QUIET_MILLIS)
+        assertEquals("Paused", line())
+        press(R.id.control_go_on)
+        assertTrue(run { awaitTurn() })
+    }
+
+    @Test
+    fun `reading along in our own app does not pause it`() {
+        show(node(application.packageName, "Chat"))
+        showBar()
+        settle(1_000)
+        touchOutside()
+        assertEquals("Opens the mail", line())
+    }
+
+    @Test
+    fun `whoever waits hears of the end`() {
+        show(node(text = "Inbox"))
+        showBar()
+        settle(1_000)
+        touchOutside()
+        val turn = begin { awaitTurn() }
+        press(R.id.control_stop)
+        settle()
+        assertEquals("stopped", (turn.getCompletionExceptionOrNull() as NativeError).code)
+        assertEquals("stopped", failure { awaitTurn() })
+        settle(2 * Supervision.QUIET_MILLIS)
+        assertEquals(emptyList(), bars)
+    }
+
+    @Test
+    fun `it rests while the user is asked somewhere`() {
+        show(node(text = "Inbox"))
+        showBar()
+        settle(1_000)
+        control.waitForUser(true)
+        assertEquals("Waiting for you", line())
+        assertFalse(isVisible(R.id.control_go_on))
+        // They go to another app to answer.
+        touchOutside()
+        assertEquals("paused", failure { press(ScreenKey.BACK, null) })
+        control.waitForUser(false)
+        assertEquals("Opens the mail", line())
+        assertTrue(run { awaitTurn() })
+    }
+
+    @Test
+    fun `the bar asks, and takes one answer`() {
+        show(node(text = "Inbox"))
+        showBar()
+        run { showQuestion(question) }
+        assertTrue(isVisible(R.id.control_question))
+        assertEquals("To: Vera", bar.findViewById<TextView>(R.id.control_question_text).text.toString())
+        assertEquals(listOf("Allow once", "Open"), answers().map { it.text.toString() })
+        assertEquals("paused", failure { snapshot(10) })
+        assertEquals("paused", failure { screenshot(500, 80) })
+        val once = answers().first()
+        once.performClick()
+        once.performClick()
+        settle()
+        assertEquals(listOf(ScreenQuestionAnswered("q1", "once")), events.filterIsInstance<ScreenQuestionAnswered>())
+        assertFalse(isVisible(R.id.control_question))
+        assertFalse(run { awaitTurn() })
+    }
+
+    @Test
+    fun `a button leads to our app for the rest`() {
+        shadowOf(application.packageManager).run {
+            val main = ComponentName(application, "Main")
+            addActivityIfNotPresent(main)
+            addIntentFilterForActivity(
+                main,
+                IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) },
+            )
+        }
+        showBar()
+        run { showQuestion(question) }
+        answers().last().performClick()
+        settle()
+        assertEquals(application.packageName, shadowOf(application).nextStartedActivity.component?.packageName)
+        assertEquals("open", events.filterIsInstance<ScreenQuestionAnswered>().single().button)
+        assertTrue(run { awaitTurn() })
+    }
+
+    @Test
+    fun `a finger on its way to something else is no answer`() {
+        showBar()
+        begin { showQuestion(question) }
+        assertTrue(answers().none { it.isEnabled })
+        assertTrue(answers().all { it.filterTouchesWhenObscured })
+        settle(BarQuestion.PAUSE_MILLIS)
+        assertTrue(answers().all { it.isEnabled })
+        control.hideQuestion("another")
+        assertTrue(isVisible(R.id.control_question))
+        control.hideQuestion("q1")
+        assertFalse(isVisible(R.id.control_question))
+        assertEquals("stopped", run { hideControlBar() }.let { failure { showQuestion(question) } })
+    }
+
+    @Test
+    fun `the screen stays on as long as the bar is there`() {
+        showBar()
+        val place = bar.layoutParams as WindowManager.LayoutParams
+        assertTrue(place.flags and WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON != 0)
+        control.hideControlBar()
+        assertEquals(emptyList(), bars)
+    }
+}

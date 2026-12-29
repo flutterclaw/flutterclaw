@@ -4,45 +4,100 @@
     android:layout_height="wrap_content"
     android:background="@drawable/control_bar"
     android:elevation="6dp"
-    android:gravity="center_vertical"
-    android:minHeight="56dp"
-    android:orientation="horizontal"
-    android:paddingStart="20dp"
-    android:paddingEnd="4dp">
+    android:orientation="vertical">
 
     <LinearLayout
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:accessibilityLiveRegion="polite"
-        android:orientation="vertical"
-        android:paddingVertical="6dp">
+        android:gravity="center_vertical"
+        android:minHeight="56dp"
+        android:orientation="horizontal"
+        android:paddingStart="20dp"
+        android:paddingEnd="4dp">
 
-        <TextView
-            android:id="@+id/control_agent"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:fontFamily="sans-serif-medium"
-            android:maxWidth="200dp"
-            android:maxLines="1"
-            android:textColor="@color/control_bar_text"
-            android:textSize="14sp" />
+            android:layout_weight="1"
+            android:accessibilityLiveRegion="polite"
+            android:orientation="vertical"
+            android:paddingVertical="6dp">
 
-        <TextView
-            android:id="@+id/control_step"
+            <TextView
+                android:id="@+id/control_agent"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:maxWidth="200dp"
+                android:maxLines="1"
+                android:textColor="@color/control_bar_text"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/control_step"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxWidth="200dp"
+                android:maxLines="2"
+                android:textColor="@color/control_bar_text"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/control_stop"
+            style="@style/ControlBar.Button"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxWidth="200dp"
-            android:maxLines="1"
-            android:textColor="@color/control_bar_text"
-            android:textSize="12sp" />
+            android:layout_height="48dp"
+            android:layout_marginStart="16dp" />
     </LinearLayout>
 
     <Button
-        android:id="@+id/control_stop"
-        style="@style/ControlBar.Stop"
+        android:id="@+id/control_go_on"
+        style="@style/ControlBar.Answer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="4dp"
+        android:layout_marginBottom="4dp"
+        android:minHeight="48dp"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/control_question"
         android:layout_width="wrap_content"
-        android:layout_height="48dp"
-        android:layout_marginStart="16dp" />
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="16dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/control_question_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="@color/control_bar_text"
+            android:textSize="16sp" />
+
+        <!-- The bar at its side stays visible, because the text can be longer than it looks. -->
+        <TextView
+            android:id="@+id/control_question_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:fadeScrollbars="false"
+            android:requiresFadingEdge="vertical"
+            android:scrollbars="vertical"
+            android:textColor="@color/control_bar_text"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:id="@+id/control_answers"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </LinearLayout>
 </LinearLayout>

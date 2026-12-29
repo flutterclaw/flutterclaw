@@ -153,6 +153,35 @@ final class FakeHostTools implements HostToolProvider {
 
   @override
   Future<void> turnEnded(String turnId) async => endedTurns.add(turnId);
+
+  ScreenReach _reach = ScreenReach.nobody;
+  final StreamController<ScreenReach> _reaches = StreamController.broadcast(
+    sync: true,
+  );
+
+  @override
+  ScreenReach get screenReach => _reach;
+
+  /// An agent takes other apps on the screen, or gives them back.
+  set screenReach(ScreenReach reach) {
+    _reach = reach;
+    _reaches.add(reach);
+  }
+
+  @override
+  Stream<ScreenReach> get screenReaches => _reaches.stream;
+
+  /// Whether the user is being asked something, as the phone was told.
+  bool isUserAsked = false;
+
+  /// Hears of it as well.
+  Future<void> Function({required bool isWaiting})? onUserAsked;
+
+  @override
+  Future<void> userAsked({required bool isWaiting}) async {
+    isUserAsked = isWaiting;
+    await onUserAsked?.call(isWaiting: isWaiting);
+  }
 }
 
 /// A shell whose answers are written in the test.
