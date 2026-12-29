@@ -64,8 +64,8 @@ Future<CommandOutcome> runInSandbox(CommandCall call) async {
   if (!shell.isReady) {
     return commandError(
       say(
-        'Linux is not installed yet. Install it in the app under Settings, '
-        'This phone, Linux.',
+        'Linux is not installed yet. Install it in the app under Server, '
+        'Linux.',
       ),
     );
   }
