@@ -6,8 +6,9 @@ import 'package:fc_core/fc_core.dart';
 import '../api/mcp_server.dart';
 import '../kernel/kernel.dart';
 import '../tools/net/address_guard.dart';
-import '../tools/net/shown_address.dart';
 import '../tools/text_window.dart';
+import 'mcp_address.dart';
+import 'mcp_change.dart';
 import 'mcp_program_kind.dart';
 
 /// The settings of a server that decide what runs on the phone.
@@ -23,9 +24,10 @@ const List<String> programKeys = ['command', 'args', 'env', 'workspace'];
 /// values of its variables. A configuration that came from elsewhere, such as a
 /// backup, therefore starts nothing by itself.
 final class McpSettings {
-  const McpSettings(this._kernel);
+  McpSettings(this._kernel);
 
   final Kernel _kernel;
+  late final McpAddresses addresses = McpAddresses(_kernel, this);
 
   JsonMap? _entryOf(String name) =>
       asJsonMap(_kernel.config.value('mcp_servers'))?.object(name);
@@ -104,21 +106,30 @@ final class McpSettings {
 
   // Tokens
 
+  /// What the credential of [name] belongs to. While it changes, that is two.
+  Set<String> _originsOf(String name) => {
+    ...?_kernel.storage.read(_originKeyOf(name))?.split('\n'),
+  };
+
   bool hasCredential(McpServer server) => switch (server.url) {
-    final url? =>
-      _kernel.storage.read(_originKeyOf(server.name)) == originOfServer(url),
+    final url? => _originsOf(server.name).contains(originOfServer(url)),
     null =>
       server.program!.variables.isNotEmpty &&
           (isAllowed(server) ||
-              _kernel.storage.read(_originKeyOf(server.name)) ==
-                  '$_waiting${identityOf(server)}'),
+              _originsOf(server.name)
+                  .contains('$_waiting${identityOf(server)}')),
   };
+
+  Future<String?> _tokenFor(McpServer server) async => hasCredential(server)
+      ? heldFor(
+          await _kernel.host.secrets.read(_secretOf(server.name)),
+          originOf(server),
+        )
+      : null;
 
   /// The headers with secrets for a request to [server].
   Future<Map<String, String>> credentialsFor(McpServer server) async {
-    final token = hasCredential(server)
-        ? await _kernel.host.secrets.read(_secretOf(server.name))
-        : null;
+    final token = await _tokenFor(server);
     return {
       ...await headersFor(server),
       if (token != null) 'authorization': 'Bearer $token',
@@ -127,106 +138,95 @@ final class McpSettings {
 
   Future<void> forget(String name) async {
     await _kernel.host.secrets.delete(addressSecretOf(name));
-    await storeHeaders(name, null, const {});
-    await forgetCredential(name);
-  }
-
-  Future<void> forgetCredential(String name) async {
+    await _forgetHeaders(name);
     _kernel.storage.write(_originKeyOf(name), null);
     await _kernel.host.secrets.delete(_secretOf(name));
     await _kernel.host.secrets.delete(programSecretOf(name));
   }
 
-  Future<void> storeCredential(String name, Uri url, String token) async {
-    // If the app dies in between, the token must not belong to the old address.
-    _kernel.storage.write(_originKeyOf(name), null);
-    await _kernel.host.secrets.write(_secretOf(name), token);
-    _kernel.storage.write(_originKeyOf(name), originOfServer(url));
+  /// What changes in the keychain when [server] takes the place of [before],
+  /// and the address that the configuration gets.
+  ///
+  /// Without a [token] it keeps the one it has if [keepsToken] says so. Null for
+  /// [headers] keeps those it has.
+  Future<({McpChange change, Uri shown})> changeTo(
+    McpServer server,
+    McpServer? before, {
+    required String? token,
+    required bool keepsToken,
+    required Map<String, String>? headers,
+  }) async {
+    final name = server.name;
+    final url = server.url!;
+    final origin = originOfServer(url);
+    final change = McpChange(_kernel);
+    final shown = await addresses.change(change, name, url, before);
+    final old = before?.url == null ? null : before;
+    if (token != null && token.isNotEmpty) {
+      final known = old == null ? null : await _tokenFor(old);
+      change.replace(
+        _secretOf(name),
+        next: (about: origin, value: token),
+        before: known == null ? null : (about: originOf(old!), value: known),
+        settled: token,
+        noteKey: _originKeyOf(name),
+        note: origin,
+      );
+    } else if (!keepsToken) {
+      change.delete(_secretOf(name), noteKey: _originKeyOf(name));
+    }
+    if (before?.program != null) change.delete(programSecretOf(name));
+    if (headers != null && headers.isNotEmpty) {
+      final known = old == null
+          ? const <String, String>{}
+          : await headersFor(old);
+      change.replace(
+        headersSecretOf(name),
+        next: (about: origin, value: jsonEncode(headers)),
+        before: known.isEmpty
+            ? null
+            : (about: originOf(old!), value: jsonEncode(known)),
+        settled: jsonEncode(headers),
+        noteKey: headersKeyOf(name),
+        note: headersNote(url, headers.keys),
+      );
+    } else if (headers != null) {
+      change.delete(headersSecretOf(name), noteKey: headersKeyOf(name));
+    }
+    return (change: change, shown: shown);
   }
-
-  // Addresses. One with a key in it is in the keychain, and the configuration
-  // has stars where the key is.
 
   /// The keychain entry with all of the address of the server [name].
   static String addressSecretOf(String name) => 'mcp_address_$name';
-
-  /// Where requests to [server] go. If its address was changed behind our back,
-  /// that is the new one, and the key goes nowhere.
-  Future<Uri> addressOf(McpServer server) async {
-    final shown = server.url!;
-    if (!hasStars(shown)) return shown;
-    final whole = await _wholeAddressOf(server.name);
-    return whole == null || behindStars(shown, whole) == null
-        ? shown
-        : Uri.parse(whole);
-  }
-
-  /// Keeps [url] for the server [name], which was [before] until now. Gives what
-  /// the configuration gets. Stars in [url] are what somebody was shown, and mean
-  /// what they meant there.
-  Future<Uri> storeAddress(String name, Uri url, McpServer? before) async {
-    final known = hasStars(url) ? await _wholeAddressOf(name) : null;
-    final whole = switch (before?.url) {
-      final shown? when known != null => withoutStars(
-        url,
-        shown: shown,
-        whole: known,
-      ),
-      _ => url,
-    };
-    final shown = shownAddress(whole);
-    if (shown == whole) {
-      await _kernel.host.secrets.delete(addressSecretOf(name));
-    } else {
-      await _kernel.host.secrets.write(addressSecretOf(name), '$whole');
-    }
-    return shown;
-  }
-
-  Future<String?> _wholeAddressOf(String name) =>
-      _kernel.host.secrets.read(addressSecretOf(name));
 
   // Headers. Their names are not in the configuration either, because only
   // together with their values do they mean anything.
 
   Set<String> _headersOf(String name, Uri url) {
-    final json = tryDecodeJsonObject(
-      _kernel.storage.read(headersKeyOf(name)) ?? '',
-    );
-    return json?.str('origin') == originOfServer(url)
-        ? json!.strings('names').toSet()
-        : const {};
+    final notes = _kernel.storage.read(headersKeyOf(name)) ?? '';
+    for (final note in notes.split('\n')) {
+      final json = tryDecodeJsonObject(note);
+      if (json?.str('origin') == originOfServer(url)) {
+        return json!.strings('names').toSet();
+      }
+    }
+    return const {};
   }
 
   /// The headers the owner gave for [server], with names in lower case.
   Future<Map<String, String>> headersFor(McpServer server) async {
     if (server.url == null || server.headers.isEmpty) return const {};
-    final json = tryDecodeJsonObject(
-      await _kernel.host.secrets.read(headersSecretOf(server.name)) ?? '',
-    );
+    final entry = await _kernel.host.secrets.read(headersSecretOf(server.name));
+    final json = tryDecodeJsonObject(heldFor(entry, originOf(server)) ?? '');
     return {
       for (final MapEntry(:key, :value) in (json ?? const {}).entries)
         if (value is String) key.toLowerCase(): value,
     };
   }
 
-  /// Keeps [headers] for the server [name] at [url]. Without any, those that are
-  /// there are deleted.
-  Future<void> storeHeaders(
-    String name,
-    Uri? url,
-    Map<String, String> headers,
-  ) async {
-    // As with the token, they must not belong to the old address in between.
+  Future<void> _forgetHeaders(String name) {
     _kernel.storage.write(headersKeyOf(name), null);
-    if (headers.isEmpty || url == null) {
-      return _kernel.host.secrets.delete(headersSecretOf(name));
-    }
-    await _kernel.host.secrets.write(
-      headersSecretOf(name),
-      jsonEncode(headers),
-    );
-    _kernel.storage.write(headersKeyOf(name), headersNote(url, headers.keys));
+    return _kernel.host.secrets.delete(headersSecretOf(name));
   }
 
   static String headersSecretOf(String name) => 'mcp_headers_$name';
@@ -241,7 +241,7 @@ final class McpSettings {
 
   /// Whether the owner has allowed the program as it is configured now.
   bool isAllowed(McpServer server) =>
-      _kernel.storage.read(_originKeyOf(server.name)) == identityOf(server);
+      _originsOf(server.name).contains(identityOf(server));
 
   /// Writes the program of [server] into the configuration and allows it.
   /// Variables without one of [values] keep what they had, if it is the same
@@ -295,7 +295,7 @@ final class McpSettings {
     );
     await _kernel.host.secrets.delete(_secretOf(name));
     await _kernel.host.secrets.delete(addressSecretOf(name));
-    await storeHeaders(name, null, const {});
+    await _forgetHeaders(name);
     _kernel.storage.write(_originKeyOf(name), identity);
   }
 

@@ -11649,6 +11649,17 @@ class WordsTr extends Words {
   String get servicesEnterKey => 'Anahtar gir';
 
   @override
+  String get servicesAddressKey =>
+      'Adresteki anahtar eksik veya kabul edilmedi';
+
+  @override
+  String get servicesAddressKeyText =>
+      'Anahtarı yıldızların yerine yaz veya adresin tamamını yeniden yapıştır.';
+
+  @override
+  String get servicesAddressChange => 'Adresi değiştir';
+
+  @override
   String get servicesTools => 'Araçlar';
 
   @override

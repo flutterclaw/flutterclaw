@@ -11112,6 +11112,15 @@ class WordsZh extends Words {
   String get servicesEnterKey => '输入密钥';
 
   @override
+  String get servicesAddressKey => '地址中的密钥缺失或未被接受';
+
+  @override
+  String get servicesAddressKeyText => '请将星号替换为密钥，或重新粘贴完整地址。';
+
+  @override
+  String get servicesAddressChange => '更改地址';
+
+  @override
   String get servicesTools => '工具';
 
   @override

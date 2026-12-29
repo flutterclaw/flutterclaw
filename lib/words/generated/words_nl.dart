@@ -11665,6 +11665,17 @@ class WordsNl extends Words {
   String get servicesEnterKey => 'Sleutel invoeren';
 
   @override
+  String get servicesAddressKey =>
+      'De sleutel in het adres ontbreekt of wordt niet geaccepteerd';
+
+  @override
+  String get servicesAddressKeyText =>
+      'Zet de sleutel op de plek van de sterretjes of plak het hele adres opnieuw.';
+
+  @override
+  String get servicesAddressChange => 'Adres wijzigen';
+
+  @override
   String get servicesTools => 'Tools';
 
   @override

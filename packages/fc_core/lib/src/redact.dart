@@ -39,7 +39,7 @@ final List<(RegExp, String Function(Match))> _rules = [
     _keepPrefix,
   ),
   // user:password@host
-  (RegExp(r'(://[^/\s:@]+:)[^@\s/]+(?=@)'), _keepPrefix),
+  (RegExp(r'(://[^/\s:@]+:)(?!\*+@)[^@\s/]+(?=@)'), _keepPrefix),
   (
     RegExp(
       r'(\b(?:bearer|basic)\s+)[A-Za-z0-9._~+/=-]{8,}',
@@ -49,7 +49,7 @@ final List<(RegExp, String Function(Match))> _rules = [
   ),
   (
     RegExp(
-      r'''(["']?(?:authorization|x-api-key|api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|bot[_-]?token)["']?\s*[:=]\s*["']?)(?!\[redacted\]|bearer\b|basic\b)[^\s"',}]{6,}''',
+      r'''(["']?(?:authorization|x-api-key|api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|bot[_-]?token)["']?\s*[:=]\s*["']?)(?!\[redacted\]|\*+(?:[&\s"'#,}]|$)|bearer\b|basic\b)[^\s"',}]{6,}''',
       caseSensitive: false,
     ),
     _keepPrefix,

@@ -18532,6 +18532,24 @@ abstract class Words {
   /// **'Enter a key'**
   String get servicesEnterKey;
 
+  /// Title of a card on the page of a service whose address has the key in it
+  ///
+  /// In en, this message translates to:
+  /// **'The key in the address is missing or not accepted'**
+  String get servicesAddressKey;
+
+  /// Below servicesAddressKey. The stars are ***, which the app shows in place of the key
+  ///
+  /// In en, this message translates to:
+  /// **'Put the key where the stars are, or paste the whole address again.'**
+  String get servicesAddressKeyText;
+
+  /// Button: a verb
+  ///
+  /// In en, this message translates to:
+  /// **'Change address'**
+  String get servicesAddressChange;
+
   /// No description provided for @servicesTools.
   ///
   /// In en, this message translates to:

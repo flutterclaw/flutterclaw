@@ -5,6 +5,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:logging/logging.dart';
 
 import '../tools/net/safe_http.dart';
+import '../tools/net/shown_address.dart';
 import 'mcp_client.dart';
 import 'mcp_event_stream.dart';
 import 'mcp_protocol.dart';
@@ -75,8 +76,6 @@ final class McpConnection implements McpClient {
     return _opening.run(() async => _era ??= await _negotiate(cancel));
   }
 
-  /// A session that has expired is replaced once; the server has not handled the
-  /// request then.
   @override
   Future<JsonMap> request(
     String method,
@@ -85,6 +84,35 @@ final class McpConnection implements McpClient {
     Map<String, String> headers = const {},
     Duration timeout = McpClient.quickTimeout,
     void Function(JsonMap progress)? onProgress,
+  }) async {
+    try {
+      return await _request(
+        method,
+        params,
+        cancel: cancel,
+        headers: headers,
+        timeout: timeout,
+        onProgress: onProgress,
+      );
+    } on McpException catch (error) {
+      // Servers like to repeat what they were asked for.
+      final whole = await _whole();
+      throw error.without([
+        ...?behindStars(url, '$whole'),
+        ...?behindStars(shownAddress(whole), '$whole'),
+      ]);
+    }
+  }
+
+  /// A session that has expired is replaced once; the server has not handled the
+  /// request then.
+  Future<JsonMap> _request(
+    String method,
+    JsonMap params, {
+    required CancelToken cancel,
+    required Map<String, String> headers,
+    required Duration timeout,
+    required void Function(JsonMap progress)? onProgress,
   }) async {
     for (var attempt = 0; ; attempt++) {
       final era = await open(cancel);
@@ -142,7 +170,7 @@ final class McpConnection implements McpClient {
       );
       response.discard();
     } on Exception catch (error) {
-      _log.fine('Ending a session failed: $error');
+      _log.fine('Ending a session failed: ${error.runtimeType}');
     } finally {
       cancel.dispose();
     }
@@ -441,7 +469,7 @@ final class McpConnection implements McpClient {
       await cancel.delay(resumeDelay);
       response = await _http.send(
         'GET',
-        url,
+        await _whole(),
         cancel: cancel,
         headers: {
           ..._headersOf(era),

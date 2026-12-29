@@ -11615,6 +11615,17 @@ class WordsEn extends Words {
   String get servicesEnterKey => 'Enter a key';
 
   @override
+  String get servicesAddressKey =>
+      'The key in the address is missing or not accepted';
+
+  @override
+  String get servicesAddressKeyText =>
+      'Put the key where the stars are, or paste the whole address again.';
+
+  @override
+  String get servicesAddressChange => 'Change address';
+
+  @override
   String get servicesTools => 'Tools';
 
   @override

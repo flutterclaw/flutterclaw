@@ -11781,6 +11781,16 @@ class WordsRu extends Words {
   String get servicesEnterKey => 'Ввести ключ';
 
   @override
+  String get servicesAddressKey => 'Ключ в адресе отсутствует или не принят';
+
+  @override
+  String get servicesAddressKeyText =>
+      'Вставьте ключ на место звёздочек или вставьте весь адрес заново.';
+
+  @override
+  String get servicesAddressChange => 'Изменить адрес';
+
+  @override
   String get servicesTools => 'Инструменты';
 
   @override

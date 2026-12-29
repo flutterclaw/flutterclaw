@@ -11707,6 +11707,17 @@ class WordsFr extends Words {
   String get servicesEnterKey => 'Saisir une clé';
 
   @override
+  String get servicesAddressKey =>
+      'La clé dans l’adresse manque ou n’est pas acceptée';
+
+  @override
+  String get servicesAddressKeyText =>
+      'Mettez la clé à la place des étoiles, ou collez à nouveau l’adresse entière.';
+
+  @override
+  String get servicesAddressChange => 'Modifier l’adresse';
+
+  @override
   String get servicesTools => 'Outils';
 
   @override

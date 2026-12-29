@@ -11294,6 +11294,15 @@ class WordsJa extends Words {
   String get servicesEnterKey => 'キーを入力';
 
   @override
+  String get servicesAddressKey => 'アドレス内のキーがないか、受け付けられませんでした';
+
+  @override
+  String get servicesAddressKeyText => '星印の部分をキーに置き換えるか、アドレス全体をもう一度貼り付けてください。';
+
+  @override
+  String get servicesAddressChange => 'アドレスを変更';
+
+  @override
   String get servicesTools => 'ツール';
 
   @override

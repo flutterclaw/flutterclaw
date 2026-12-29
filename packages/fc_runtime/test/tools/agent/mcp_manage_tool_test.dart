@@ -59,6 +59,24 @@ void main() {
     expect((await chat.calls('mcp_my_notes_write')).isError, isFalse);
   });
 
+  test('shows stars for a key in the address', () async {
+    const key = 'hosted-key-0001';
+    final url = server.url.replace(
+      path: '/@owner/server/mcp',
+      query: 'api_key=$key&profile=home',
+    );
+    final shown = '$url'.replaceFirst(key, '***');
+    fixture.gate.answer(ApprovalChoice.once);
+    final added = await manage(add(url: '$url'));
+    expect(added.isError, isFalse, reason: added.text);
+    expect(card(), contains('Address: $shown\n'));
+    expect(added.text, contains('mcp_my_notes_find_note'));
+    final listed = await manage({'action': 'list'});
+    expect(listed.text, contains(shown));
+    expect(listed.text, isNot(contains(key)));
+    expect(fixture.host.secrets.values.values.single, '$url');
+  });
+
   test('asks also in the mode that never asks', () async {
     await fixture.configure({
       'approvals': {

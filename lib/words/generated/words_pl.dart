@@ -11782,6 +11782,17 @@ class WordsPl extends Words {
   String get servicesEnterKey => 'Wpisz klucz';
 
   @override
+  String get servicesAddressKey =>
+      'Brakuje klucza w adresie lub nie został przyjęty';
+
+  @override
+  String get servicesAddressKeyText =>
+      'Wpisz klucz w miejsce gwiazdek albo wklej ponownie cały adres.';
+
+  @override
+  String get servicesAddressChange => 'Zmień adres';
+
+  @override
   String get servicesTools => 'Narzędzia';
 
   @override

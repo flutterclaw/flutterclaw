@@ -11575,6 +11575,17 @@ class WordsVi extends Words {
   String get servicesEnterKey => 'Nhập khóa';
 
   @override
+  String get servicesAddressKey =>
+      'Khóa trong địa chỉ bị thiếu hoặc không được chấp nhận';
+
+  @override
+  String get servicesAddressKeyText =>
+      'Đặt khóa vào chỗ các dấu sao, hoặc dán lại toàn bộ địa chỉ.';
+
+  @override
+  String get servicesAddressChange => 'Thay đổi địa chỉ';
+
+  @override
   String get servicesTools => 'Công cụ';
 
   @override
