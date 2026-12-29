@@ -269,7 +269,7 @@ final class AnswerDesk {
         ask,
         ApprovalChoice.deny,
       ),
-      (final QuestionAsk ask, final button) => switch (_answerOf(
+      (final QuestionAsk ask, final button) => switch (answersOf(
         ask,
         button,
         event.text,
@@ -288,33 +288,6 @@ final class AnswerDesk {
         _needs.notAnswered(what);
     }
     return true;
-  }
-
-  static Map<String, List<String>>? _answerOf(
-    QuestionAsk ask,
-    String button,
-    String? text,
-  ) {
-    if (ask.questions case [final question]) {
-      final written = text?.trim() ?? '';
-      if (button == NoticeButtons.reply && written.isNotEmpty) {
-        return {
-          question.id: [written],
-        };
-      }
-      if (button.startsWith(NoticeButtons.choice)) {
-        final index = int.tryParse(
-          button.substring(NoticeButtons.choice.length),
-        );
-        final choice = question.choices.elementAtOrNull(index ?? 1 << 30);
-        if (choice != null) {
-          return {
-            question.id: [choice.value],
-          };
-        }
-      }
-    }
-    return null;
   }
 
   void _tellLate(String what, NoticeLoad load) => _tell(

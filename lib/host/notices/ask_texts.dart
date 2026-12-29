@@ -134,6 +134,33 @@ final class AskTexts {
   }
 }
 
+/// What the user has said to [ask] with [button], and with [text] where they
+/// have written something. Null when that is no answer.
+Map<String, List<String>>? answersOf(
+  QuestionAsk ask,
+  String button, [
+  String? text,
+]) {
+  if (ask.questions case [final question]) {
+    final written = text?.trim() ?? '';
+    if (button == NoticeButtons.reply && written.isNotEmpty) {
+      return {
+        question.id: [written],
+      };
+    }
+    if (button.startsWith(NoticeButtons.choice)) {
+      final index = int.tryParse(button.substring(NoticeButtons.choice.length));
+      final choice = question.choices.elementAtOrNull(index ?? 1 << 30);
+      if (choice != null) {
+        return {
+          question.id: [choice.value],
+        };
+      }
+    }
+  }
+  return null;
+}
+
 NoticeButton noticeButton(
   String id,
   String label, {

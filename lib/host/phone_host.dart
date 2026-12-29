@@ -96,6 +96,7 @@ final class PhoneHost implements HostServices {
     if (status != null) _system.value = status;
     notifier = NoticeCenter(
       _native.notices,
+      screen: _isAndroid ? _native.screen : null,
       isAndroid: _isAndroid,
       preferences: _preferences,
       words: () => words,

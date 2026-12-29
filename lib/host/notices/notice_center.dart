@@ -2,7 +2,12 @@ import 'dart:async';
 
 import 'package:fc_client/fc_client.dart' show ChatRef, Fleet, Live, Trouble;
 import 'package:fc_native/fc_native.dart'
-    show NativeException, NativeNotices, NativeSettingsPage, NoticeEvent;
+    show
+        NativeException,
+        NativeNotices,
+        NativeScreen,
+        NativeSettingsPage,
+        NoticeEvent;
 import 'package:fc_runtime/fc_runtime.dart'
     show HostNotice, HostNotifier, WorkLease;
 import 'package:logging/logging.dart';
@@ -16,6 +21,7 @@ import '../../local/this_phone.dart' show AgentProfile;
 import '../../words/words.dart';
 import 'agent_faces.dart';
 import 'answer_desk.dart';
+import 'bar_questions.dart';
 import 'need_notices.dart';
 import 'notice_board.dart';
 import 'notice_maker.dart';
@@ -57,6 +63,7 @@ final class NoticeCenter implements HostNotifier {
     required Future<WorkLease> Function(Duration atMost) hold,
     required Future<void> Function(NativeSettingsPage page) openSettings,
     required void Function(RunStep step) onStep,
+    NativeScreen? screen,
   }) : _isForeground = isForeground,
        _native = native {
     bool notifiesAbout(String machineId) =>
@@ -109,6 +116,17 @@ final class NoticeCenter implements HostNotifier {
       isLocked: () => isLocked.value,
       run: run,
     );
+    if (screen != null) {
+      _bar = BarQuestions(
+        screen,
+        _maker,
+        phoneId: phoneId,
+        isForeground: isForeground,
+        showsContent: () => showsContent.value,
+        isLocked: () => isLocked.value,
+        lead: _answers.opened.add,
+      );
+    }
     permission = PhoneNotices(native, openSettings: openSettings, words: words);
     _listening
       ..add(showsContent.changes.listen((_) => _needs.review()))
@@ -127,6 +145,9 @@ final class NoticeCenter implements HostNotifier {
   late final ReplyWatch _replies;
   late final RunDisplay _runs;
   late final AnswerDesk _answers;
+
+  /// Null where agents cannot operate other apps.
+  BarQuestions? _bar;
   final List<StreamSubscription<Object?>> _listening = [];
   Fleet? _fleet;
 
@@ -174,6 +195,7 @@ final class NoticeCenter implements HostNotifier {
     _replies.attach(fleet);
     _runs.attach(fleet);
     _answers.attach(fleet, lending);
+    _bar?.attach(fleet, needs);
   }
 
   @override
@@ -220,6 +242,7 @@ final class NoticeCenter implements HostNotifier {
       unawaited(permission.refresh());
     }
     _renewButtons();
+    _bar?.review();
     _replies.foregroundChanged();
     _runs.review();
   }
@@ -267,6 +290,7 @@ final class NoticeCenter implements HostNotifier {
     for (final subscription in _listening) {
       unawaited(subscription.cancel());
     }
+    _bar?.close();
     _answers.close();
     _replies.close();
     permission.close();

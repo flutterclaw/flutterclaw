@@ -30,6 +30,7 @@ final class Office {
     : preferences = preferences ?? Preferences.inMemory() {
     center = NoticeCenter(
       phone,
+      screen: screen,
       isAndroid: isAndroid,
       preferences: this.preferences,
       words: () => words,
@@ -47,6 +48,7 @@ final class Office {
   final String run;
   final Preferences preferences;
   final phone = FakeNotices();
+  final screen = FakeScreen();
   final system = FakeSystem();
   late final pool = LeasePool(
     system,
