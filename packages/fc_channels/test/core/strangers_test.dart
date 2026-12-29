@@ -43,10 +43,7 @@ void main() {
     bench.phone.model.says('Hello.');
     await bench.channel.receive('Hello', from: 'me');
     await bench.until(() => bench.texts.contains('Hello.'));
-    expect(
-      bench.texts,
-      isNot(contains('Nothing waits for your permission.')),
-    );
+    expect(bench.texts, isNot(contains('Nothing waits for your permission.')));
   });
 
   test('somebody who is added begins anew, with more rights', () async {
@@ -124,6 +121,26 @@ void main() {
         clock.advance(const Duration(seconds: 65));
       }
     });
+  });
+
+  test('a friend can have a machine as well, and the owner cannot', () async {
+    final bench = await Bench.open();
+    bench.phone.runtime.storage.write(
+      'channels.${bench.channel.id}.silent',
+      canonicalJson({
+        for (final id in ['ana', 'me'])
+          id: DateTime.now()
+              .add(const Duration(hours: 1))
+              .millisecondsSinceEpoch,
+      }),
+    );
+    await bench.crash();
+    await bench.channel.receive('Hello', from: 'ana');
+    bench.phone.model.says('Hello, owner.');
+    await bench.channel.receive('Hello', from: 'me');
+    await bench.sent(1);
+    expect(bench.texts, ['Hello, owner.']);
+    expect(bench.phone.model.requests, hasLength(1));
   });
 
   test('silence means no answer, no question and nothing stored', () async {

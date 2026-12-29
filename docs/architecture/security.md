@@ -255,8 +255,11 @@ is turned on. Whoever is not in `allow_from` or `owners` is then a stranger stil
 (`ChatKind.stranger`) with the rights of a group (`Surface.group`), which are the few tools of `groupTools`, no memory,
 no files and no approval. The personality and the instructions of the agent (`SOUL.md` and `AGENTS.md`) apply there as in a
 group, so nothing private belongs in them. All that a stranger writes is marked as text from elsewhere. Their messages start no
-routine. When the owner adds the person, a new conversation begins with the rights of a contact. `StrangerBrake` takes at most 60
-messages in an hour from one of them. Then that chat gets nothing for six hours, and the owner is told, once in 30 days for each chat.
+routine. When the owner adds the person, a new conversation begins with the rights of a contact.
+
+Another machine can be the one who writes, also in the name of somebody whom the owner let in. `StrangerBrake` takes at most 60
+messages in an hour from one person who is not the owner. Then that chat gets nothing for six hours, and the owner is told, once
+in 30 days for each chat.
 
 Letting somebody write is a big permission. They talk to the same agent as the owner: its
 memory and what it knows about the owner are in its prompt, and it can read and change
@@ -278,7 +281,7 @@ A device that is linked to WhatsApp receives everything the number receives. Wit
 the user (`mode` `self`, the default) everybody they know writes there. `WhatsAppGate` drops what somebody writes who is not
 let in, before the inbox, the runtime or a log sees it: nothing of it is stored, loaded, shown or marked as read. The same gate is
 the last guard before the network. It lets an answer go to somebody who is let in, and otherwise only what the owner has agreed
-to: a message from `send_message` after its card or a rule of the user, a change of a message that is there, the reply that
+to: a message from `send_message` after its card or a rule of the user, a change of a message in the same way, the reply that
 somebody has to be accepted, and what a routine sends to the chat that the owner chose. So no mistake above it can write to a contact in
 the name of the user.
 

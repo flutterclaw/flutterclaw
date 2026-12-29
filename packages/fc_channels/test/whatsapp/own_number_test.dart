@@ -102,7 +102,7 @@ void main() {
     expect(client.read, isEmpty);
     expect(client.log.where((line) => !line.contains(ownId)), isEmpty);
     expect(hub.requests, isEmpty);
-    expect(hub.channels.single.names, isEmpty);
+    expect(hub.channels.single.names.keys, ['self']);
     expect(phone.host.notifier.history, isEmpty);
     expect(phone.model.requests, hasLength(1));
     final everything = '${everythingStored()}\n${logged.join('\n')}';

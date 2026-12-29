@@ -82,6 +82,7 @@ void main() {
       expect(changed()!.ids, ['900']);
       expect(changed()!.sign, '👍');
       expect(messenger.sent.single.target.chatId, '42');
+      expect(messenger.sent.single.isApproved, isTrue);
     });
 
     test('takes a reaction back, and says which one stood there', () async {

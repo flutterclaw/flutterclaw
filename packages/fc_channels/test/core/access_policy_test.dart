@@ -159,7 +159,10 @@ void main() {
 
     test('the owner is answered whatever the policy says', () {
       for (final policy in ['ask', 'allowlist', 'open', 'off', 'nonsense']) {
-        expect(decide(_message(from: 'self'), {'dm_policy': policy}), Access.run);
+        expect(
+          decide(_message(from: 'self'), {'dm_policy': policy}),
+          Access.run,
+        );
       }
       expect(decide(_message(from: 'self'), {'enabled': false}), Access.drop);
     });
@@ -175,12 +178,13 @@ void main() {
       expect(rules.isOwner(const SenderRef(id: 'self')), isTrue);
     });
 
+    test('nobody hears a word while no policy is set', () {
+      expect(decide(_message(), const {}), Access.drop);
+    });
+
     test('a group that was not added is no question', () {
       expect(decide(_message(group: 'g'), {'dm_policy': 'open'}), Access.drop);
-      expect(
-        decide(_message(group: 'g', from: 'self'), const {}),
-        Access.drop,
-      );
+      expect(decide(_message(group: 'g', from: 'self'), const {}), Access.drop);
       expect(
         decide(_message(group: 'g'), {
           'groups': {
@@ -200,7 +204,12 @@ void main() {
     expect(standing(direct, {}), Standing.asked);
     expect(standing(direct, {'dm_policy': 'allowlist'}), Standing.ignored);
     expect(standing(direct, {'dm_policy': 'open'}), Standing.letIn);
-    expect(standing(direct, {'allow_from': ['ana']}), Standing.letIn);
+    expect(
+      standing(direct, {
+        'allow_from': ['ana'],
+      }),
+      Standing.letIn,
+    );
     expect(
       standing(direct, {'enabled': false, 'dm_policy': 'open'}),
       Standing.ignored,

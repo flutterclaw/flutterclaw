@@ -120,8 +120,11 @@ On the page of the messenger, under **Who may write**, choose what happens to ne
 With **Everybody**, whoever writes costs you what your AI provider charges. People you have not added can chat with the agent
 and have it look things up on the web. They get none of its memory, your files or your phone, they cannot approve
 anything, and their messages start no routine. What you write in the personality and the instructions of the agent holds for
-them too, so keep private things out of there. After 60 messages from one of them within an hour, which is more than a person
-writes, the agent is silent in that chat for 6 hours, and a notification tells you.
+them too, so keep private things out of there.
+
+After 60 messages from one person within an hour, which is more than a person writes, the agent is silent in that chat for
+6 hours, and a notification tells you. Otherwise two agents could answer each other for ever. This holds for people you have
+added as well, and never for you.
 
 **Who answers** chooses the agent. Whoever may write can give it tasks, so accept only people you trust with it.
 

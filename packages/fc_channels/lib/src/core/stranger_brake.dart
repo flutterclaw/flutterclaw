@@ -7,10 +7,11 @@ import 'text.dart';
 
 final Logger _log = Logger('fc.channels');
 
-/// Ends conversations with strangers that no person would have.
+/// Ends conversations with others than the owner that no person would have.
 ///
-/// Where everybody gets an answer, another machine can be the one who writes.
-/// Two of them never stop, and the owner pays for each answer.
+/// Another machine can be the one who writes: where everybody gets an answer, and
+/// also with a friend who has an agent too. Two of them never stop, and the owner
+/// pays for each answer.
 final class StrangerBrake {
   StrangerBrake(this._runtime, ChannelKind kind, {required this._clock})
     : _channel = kind.id,
@@ -44,7 +45,7 @@ final class StrangerBrake {
   /// time, or the owner would be told every day of the same machine.
   final Map<String, int> _silentUntil = {};
 
-  /// Counts a message of the stranger [name] in [chat] that wants an answer.
+  /// Counts a message of [name] in [chat] that wants an answer.
   /// False when it gets none.
   bool take(String chat, {required String name}) {
     final now = _clock.now();
@@ -69,7 +70,7 @@ final class StrangerBrake {
   }
 
   void _fallSilent(String chat, String name, DateTime now) {
-    _log.warning('$_channel: a chat with a stranger is silent for a while');
+    _log.warning('$_channel: a chat is silent for a while');
     final oldest = now.subtract(_remembered).millisecondsSinceEpoch;
     _silentUntil.removeWhere((_, until) => until < oldest);
     final wasTold = _silentUntil.remove(chat) != null;

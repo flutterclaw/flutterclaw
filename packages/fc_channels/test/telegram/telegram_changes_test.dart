@@ -21,7 +21,7 @@ void main() {
       adapter,
       const DeliveryTarget(channel: 'telegram', chatId: '7'),
       change,
-      text,
+      text: text,
     ),
   );
 

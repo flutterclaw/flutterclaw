@@ -142,10 +142,13 @@ final class Inbox {
     }
   }
 
-  /// Whether a message of a stranger is one too many. The parts of one count
-  /// once.
-  bool _isTooMuch(MessageReceived message) =>
-      message.chat.kind == ChatKind.stranger &&
+  /// Whether a message of somebody else is one too many. The parts of one count
+  /// once. A friend can have an agent as well, so being let in is no exception.
+  /// Where the owner has not said who they are, it could be them.
+  bool _isTooMuch(MessageReceived message, ChannelRules rules) =>
+      message.chat.kind != ChatKind.group &&
+      (message.chat.kind == ChatKind.stranger ||
+          rules.saysOwners && !rules.isOwner(message.sender)) &&
       !_batcher.isContinuedBy(message) &&
       !_brake.take(message.chat.id, name: shortLabel(message.sender));
 
@@ -198,7 +201,7 @@ final class Inbox {
           () => _commands.drop(event.chat, agent: agent),
           stopsDownloads: true,
         );
-      case MessageReceived() when _isTooMuch(event):
+      case MessageReceived() when _isTooMuch(event, rules):
         _desk.markHandled(event);
       case MessageReceived() when ChatCommands.isCommand(event):
         await _command(event, agent: agent, by: by);

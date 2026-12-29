@@ -157,6 +157,7 @@ Uri? botChat(ChannelView channel) {
 final class Access {
   Access(Map<String, Object?> settings)
     : policy = switch (settings['dm_policy']) {
+        null when settings['mode'] == 'self' => 'allowlist',
         null || 'ask' => 'ask',
         'allowlist' => 'allowlist',
         'open' => 'open',
@@ -201,9 +202,11 @@ final class Access {
         if ('$id'.trim().isNotEmpty) '$id'.trim(),
   ];
 
-  /// Nobody is let in, and nobody can ask either.
+  /// Nobody but the linked account itself is let in, and nobody can ask either.
   bool get isClosed =>
-      policy == 'allowlist' && owners.isEmpty && people.isEmpty;
+      policy == 'allowlist' &&
+      people.every(_linked.contains) &&
+      owners.every(_linked.contains);
 
   /// Whether anybody but the user can get an answer, or a word.
   bool get hasOthers =>

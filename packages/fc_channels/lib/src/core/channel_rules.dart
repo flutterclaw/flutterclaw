@@ -47,6 +47,8 @@ final class ChannelRules {
         isEnabled: settings.flag('enabled'),
         agentId: _agentOf(settings),
         directPolicy: switch (settings['dm_policy']) {
+          // Everybody the owner knows would be told that they have to wait.
+          null when ownersId != null => DirectPolicy.allowlist,
           null || 'ask' => DirectPolicy.ask,
           'allowlist' => DirectPolicy.allowlist,
           'open' => DirectPolicy.open,

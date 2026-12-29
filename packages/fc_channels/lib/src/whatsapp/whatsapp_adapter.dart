@@ -281,10 +281,9 @@ final class WhatsAppAdapter
 
   /// The last guard before the network. Whatever a tool or a mistake asks for,
   /// the number of the owner writes only to people who get answers, or what the
-  /// owner has agreed to. A change is always the latter: only the tool that asks
-  /// for permission makes one, and only of a message that is there.
+  /// owner has agreed to.
   bool _mayGoTo(WaChatId chat, OutgoingMessage message) =>
-      message.isApproved || message.change != null || _gate.answersIn(chat);
+      message.isApproved || _gate.answersIn(chat);
 
   Future<SendOutcome?> _sendOne(
     WaChatId chat,
