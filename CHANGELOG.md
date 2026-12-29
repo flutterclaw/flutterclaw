@@ -19,14 +19,18 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   motion and in dark mode, in the same 20 languages as before.
 - **Approvals that say what will happen.** A card shows who gets a message, what changes in a file, how risky a command is and
   which agent wants it. An answer counts for one call, one chat or always.
-- **Protection against pages that give orders.** While text of strangers is in a chat, such as a web page or an e-mail, an agent
+- **Protection against pages that give orders.** While text of strangers is in a chat, such as a web page or an email, an agent
   asks before it opens an address that it put together itself, so that no page can make it carry your data away.
 - **Signing in instead of copying tokens.** A program asks to connect, the phone shows a number, you confirm. Every connection
   can be ended on its own.
 - **Routines** with a history of their runs, a pause after repeated failures, and delivery to a chat or a messenger.
 - **WhatsApp** as a linked device: with your own number the agent answers only in your chat with yourself, with a number of its own
   you decide who gets an answer.
-- **Routines that wait for something:** a page or a file that changes, a message, a place, the charger, or a program that calls.
+- **Email.** Version 1 announced it, but there was no way to enter an account. Now you add one under **Server, Email** with your
+  address and a password, and the app finds the servers of your service. Agents search, read, sort and answer your mail and save
+  the files in it. A card shows every word before something is sent. Gmail, iCloud, Yahoo and others want a password for apps, and
+  the app says where to make it. Outlook.com and Microsoft 365 accept no passwords any more, so they cannot be added.
+- **Routines that wait for something:** a page or a file that changes, an email, a message, a place, the charger, or a program that calls.
   The model is asked only when it happened. Rules, watchers, places and the heartbeat of version 1 become routines, and
   `POST /v1/tasks` is there again, with the old key and at another port.
 - **Rules for messengers.** The same for WhatsApp, Telegram, Signal, Discord and Slack: somebody new has to be let in by you.
@@ -89,7 +93,7 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - The Linux virtual machine on iOS. It was slow, used a lot of energy and memory, and Apple does not allow what made it useful.
 - Answering for a while after an iPhone or iPad has closed the app. Messengers are answered there while the app is open: put it
   on a charger and turn on server mode.
-- E-mail accounts, and Perplexity as a search service.
+- Perplexity as a search service.
 - Services (MCP) that are started by a command. Services with an HTTP address work, also over the old SSE transport.
 - The tool that wrote spreadsheets. In the `full` edition an agent can use Python for it.
 - The sign-in for ClawHub.

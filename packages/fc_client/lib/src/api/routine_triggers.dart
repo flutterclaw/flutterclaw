@@ -46,6 +46,21 @@ final class FileChanges extends LookingTrigger {
   Object get _identity => ('file', path, every, text);
 }
 
+/// An email comes to the inbox of the owner of the machine.
+final class MailComes extends LookingTrigger {
+  const MailComes({required super.every, this.account, this.from, super.text});
+
+  /// The address of the account, or null for the first one.
+  final String? account;
+
+  /// A part of the name or address of whoever writes, or null for anybody. The
+  /// [text] has to be in the subject.
+  final String? from;
+
+  @override
+  Object get _identity => ('mail', account, from, every, text);
+}
+
 /// A program calls the address of the routine.
 final class WebhookCalls extends RoutineTrigger {
   const WebhookCalls();

@@ -79,7 +79,7 @@ Future<Download> downloadInto(
   if (wanted == null) {
     final name = _nameFor(response.header('content-disposition'), response.url);
     mimeType = sniffMimeType(head, declared: response.mimeType, name: name);
-    resolved = _freePlace(files, _withEnding(name, mimeType));
+    resolved = _freePlace(files, withEnding(name, mimeType));
   } else {
     mimeType = sniffMimeType(
       head,
@@ -117,13 +117,15 @@ String _target(WorkspaceFiles files, String path) {
   return resolved;
 }
 
-/// [name] in the folder of downloads, with a number when it is taken.
-String _freePlace(WorkspaceFiles files, String name) {
+String _freePlace(WorkspaceFiles files, String name) =>
+    freePlaceIn(downloadsFolder, files, name);
+
+/// [name] in [folder], with a number when it is taken.
+String freePlaceIn(String folder, WorkspaceFiles files, String name) {
   final ending = p.posix.extension(name);
   final stem = name.substring(0, name.length - ending.length);
   for (var number = 1; number <= 1000; number++) {
-    final candidate =
-        '$downloadsFolder/$stem${number == 1 ? '' : '-$number'}$ending';
+    final candidate = '$folder/$stem${number == 1 ? '' : '-$number'}$ending';
     final resolved = files.resolveForWriting(candidate);
     if (!files.exists(resolved)) return resolved;
   }
@@ -132,9 +134,7 @@ String _freePlace(WorkspaceFiles files, String name) {
   );
 }
 
-/// The name a server gives a file, or the end of its address. It comes from a
-/// stranger, so only characters that mean nothing to a shell or a file system
-/// are left of it.
+/// The name a server gives a file, or the end of its address.
 String _nameFor(String? disposition, Uri url) {
   final given = disposition == null
       ? null
@@ -144,7 +144,13 @@ String _nameFor(String? disposition, Uri url) {
               caseSensitive: false,
             ).firstMatch(disposition)?.groups([1, 2]).nonNulls.firstOrNull;
   final last = url.pathSegments.where((part) => part.isNotEmpty).lastOrNull;
-  final raw = (given ?? last ?? '').split(RegExp(r'[/\\]')).last;
+  return safeFileName(given ?? last ?? '');
+}
+
+/// What can stay of a [name] that a stranger gave a file: characters that mean
+/// nothing to a shell or a file system.
+String safeFileName(String name) {
+  final raw = name.split(RegExp(r'[/\\]')).last;
   final clean = raw
       .replaceAll(RegExp(r'[^\p{L}\p{N}\p{M}._-]+', unicode: true), '-')
       .replaceAll(RegExp(r'-{2,}|\.{2,}'), '-')
@@ -175,7 +181,7 @@ String? _extendedName(String disposition) {
 }
 
 /// [name], with an ending that says what it is when it has none.
-String _withEnding(String name, String mimeType) {
+String withEnding(String name, String mimeType) {
   if (p.posix.extension(name).isNotEmpty) return name;
   final ending = const {
     'application/pdf': 'pdf',

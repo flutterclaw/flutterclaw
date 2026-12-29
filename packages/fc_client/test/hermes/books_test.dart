@@ -219,6 +219,13 @@ void main() {
         text: 'sale',
       ),
       FileChanges('list.txt', every: Duration(minutes: 15)),
+      MailComes(every: Duration(hours: 1)),
+      MailComes(
+        account: 'me@example.com',
+        from: 'ana',
+        text: 'bill',
+        every: Duration(minutes: 15),
+      ),
       WebhookCalls(),
       MessageComes(channel: 'telegram', chat: '7', text: 'help'),
       MessageComes(),

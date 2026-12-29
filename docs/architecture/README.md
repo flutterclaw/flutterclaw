@@ -50,19 +50,20 @@ it is tested without a device and can run headless against real clients.
               ┌────────┴─────────┐
           fc_gateway        fc_channels ─── fc_whatsapp
               └────────┬─────────┘
-                   fc_runtime ─────── fc_llm
-                       │                 │
-                    fc_core ─────────────┘
+         fc_mail ─ fc_runtime ─────── fc_llm
+            │          │                 │
+            └─────── fc_core ────────────┘
 ```
 
 | Package | Responsibility | Must not |
 |---|---|---|
 | `fc_core` | Cancellation, clock, JSON readers, sockets, JSON-RPC, SSE | know about agents or protocols |
 | `fc_llm` | Providers, streaming, retries, credentials, model catalog | know about sessions or tools |
-| `fc_runtime` | The agent: the only code that writes its data | open a listening socket, import a protocol |
+| `fc_runtime` | The agent: the only code that writes its data | open a listening socket, import a protocol of clients |
 | `fc_gateway` | Serves Hermes and OpenClaw clients | keep agent state of its own |
 | `fc_channels` | WhatsApp, Telegram, Discord, Slack, Signal | decide what an agent may do |
 | `fc_whatsapp` | The protocol of a linked device of WhatsApp, for `fc_channels` | know about agents or the runtime |
+| `fc_mail` | Email for `fc_runtime`: IMAP, SMTP and messages ([mail.md](mail.md)) | know about agents or the runtime |
 | `fc_daemon` | Puts the above together in one isolate | contain logic |
 | `fc_hermes`, `fc_openclaw` | Clients for remote machines, and this phone as their device | depend on the runtime |
 | `fc_client` | Machines, chats, timelines, outbox: what the UI shows | import Flutter |

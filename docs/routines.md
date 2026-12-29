@@ -29,6 +29,7 @@ page changes."
 |---|---|---|
 | **A web page changes** | The address, how often to look (every 15 minutes to once a day), and a text it needs to have if you want | At the next look |
 | **A file changes** | The same, for a file of the agent | At the next look |
+| **An email comes** | The account, who it is from and a text in the subject, and how often to look | At the next look |
 | **A message comes** | The messenger and a text in it | At once, while the messenger is connected |
 | **You arrive somewhere**, **You leave a place** | The place and how far around it | Usually within minutes, also while the app is closed |
 | **When the phone starts charging** | Nothing | At once while the app runs, else when it runs again |

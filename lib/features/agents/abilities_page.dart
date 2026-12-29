@@ -193,6 +193,10 @@ class _LackRow extends ConsumerWidget {
         words.agentsLacksMessenger,
         () => context.open(const ChannelsSpot()),
       ),
+      LacksMail() => (
+        words.agentsLacksMail,
+        () => context.open(const EmailSpot()),
+      ),
       LacksService(:final name) => (
         words.agentsLacksService,
         () => context.open(ServiceSpot(name)),

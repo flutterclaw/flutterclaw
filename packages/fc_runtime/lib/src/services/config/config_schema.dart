@@ -1,5 +1,7 @@
 import 'package:fc_core/fc_core.dart';
 
+import 'mail_schema.dart';
+
 /// JSON Schema of `config.json`. Titles and descriptions are shown by clients
 /// that build their settings page from it. The defaults of the runtime are the
 /// `default`s written here, and nowhere else.
@@ -480,6 +482,7 @@ JsonMap configSchemaIn(Phrases say) => {
         },
       },
     },
+    'email_accounts': mailAccountsSchema(say, idSchema: _idSchema),
     'mcp_servers': {
       'type': 'object',
       'title': say('MCP servers'),

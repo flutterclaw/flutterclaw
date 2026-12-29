@@ -1886,6 +1886,9 @@ class WordsKo extends Words {
   String get agentsLacksLinuxBroken => 'Linux를 시작할 수 없어요. 이유를 확인하세요.';
 
   @override
+  String get agentsLacksMail => 'No email account is connected. Connect one.';
+
+  @override
   String get agentsLacksMessenger => '연결된 메신저가 없어요. 메신저를 연결하세요.';
 
   @override
@@ -5452,6 +5455,39 @@ class WordsKo extends Words {
   }
 
   @override
+  String get deedReadMailNow => 'Reading your email';
+
+  @override
+  String get deedReadMailDone => 'Read your email';
+
+  @override
+  String deedReadMailAsk(String agent) {
+    return '$agent wants to read your email';
+  }
+
+  @override
+  String get deedSendMailNow => 'Sending an email';
+
+  @override
+  String get deedSendMailDone => 'Sent an email';
+
+  @override
+  String deedSendMailAsk(String agent) {
+    return '$agent wants to send an email';
+  }
+
+  @override
+  String get deedSortMailNow => 'Sorting your email';
+
+  @override
+  String get deedSortMailDone => 'Sorted your email';
+
+  @override
+  String deedSortMailAsk(String agent) {
+    return '$agent wants to sort your email';
+  }
+
+  @override
   String get deedSendMessageNow => '메시지 보내는 중';
 
   @override
@@ -6140,6 +6176,217 @@ class WordsKo extends Words {
   @override
   String deedOtherAsk(String agent) {
     return '$agent 에이전트가 허락을 요청해요';
+  }
+
+  @override
+  String get emailTitle => 'Email';
+
+  @override
+  String get emailNone => 'No account';
+
+  @override
+  String emailCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count accounts',
+      one: '1 account',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get emailEmpty => 'Let your agents help with email';
+
+  @override
+  String get emailEmptyText =>
+      'They can read it, sort it and write answers. Nothing is sent before you have seen it, unless you allow it.';
+
+  @override
+  String get emailAdd => 'Add an email account';
+
+  @override
+  String get emailText =>
+      'The first account is used when you do not name one. Your password stays in the secure storage of this phone.';
+
+  @override
+  String get emailReady => 'Connected';
+
+  @override
+  String get emailNeedsPassword => 'Needs your password';
+
+  @override
+  String get emailFailed => 'Can’t sign in';
+
+  @override
+  String get emailAccount => 'Account';
+
+  @override
+  String get emailAddress => 'Email address';
+
+  @override
+  String get emailPassword => 'Password';
+
+  @override
+  String get emailAppPassword => 'Password for apps';
+
+  @override
+  String emailAppPasswordTitle(String service) {
+    return '$service wants a password for apps';
+  }
+
+  @override
+  String emailAppPasswordText(String service) {
+    return 'Your usual password does not work here. Make a password for apps on the page of $service, then paste it below. The page may ask you to turn on sign-in in two steps first.';
+  }
+
+  @override
+  String get emailAppPasswordOpen => 'Make a password for apps';
+
+  @override
+  String get emailAllowTitle => 'Allow access first';
+
+  @override
+  String emailAllowText(String service) {
+    return '$service lets apps in only after you have turned on IMAP in its settings.';
+  }
+
+  @override
+  String emailAllowOpen(String service) {
+    return 'Open $service';
+  }
+
+  @override
+  String get emailMicrosoft =>
+      'Microsoft does not accept passwords from email apps any more, only a sign-in of its own that FlutterClaw does not have. This account can’t be added. You can have its email forwarded to an account elsewhere.';
+
+  @override
+  String emailClosed(String service) {
+    return '$service gives your email only to its own apps, so this account can’t be added.';
+  }
+
+  @override
+  String get emailName => 'Your name';
+
+  @override
+  String get emailNameHint => 'Optional';
+
+  @override
+  String get emailNameText => 'Others see it as the sender.';
+
+  @override
+  String get emailByHand => 'Enter the servers yourself';
+
+  @override
+  String get emailByHandText =>
+      'FlutterClaw knows the servers of the big services and looks for the others.';
+
+  @override
+  String get emailServersText =>
+      'Your mail service or your company tells you these. Add another port behind the address, such as :143 or :587. The connection is always encrypted.';
+
+  @override
+  String get emailIncoming => 'Incoming mail (IMAP)';
+
+  @override
+  String get emailOutgoing => 'Outgoing mail (SMTP)';
+
+  @override
+  String get emailServerWrong => 'This is not the address of a server.';
+
+  @override
+  String get emailUser => 'User name';
+
+  @override
+  String get emailUserHint => 'Same as the address';
+
+  @override
+  String get emailConnect => 'Connect';
+
+  @override
+  String get emailCheck => 'Check the connection';
+
+  @override
+  String get emailWorks => 'Reading and sending work';
+
+  @override
+  String get emailNewPassword => 'Enter a new password';
+
+  @override
+  String get emailPasswordStored => 'Password saved';
+
+  @override
+  String get emailGone => 'This account is not here any more';
+
+  @override
+  String get emailRemove => 'Remove account';
+
+  @override
+  String emailRemoveTitle(String address) {
+    return 'Remove $address?';
+  }
+
+  @override
+  String get emailRemoveText =>
+      'Its password is deleted from this phone, and your agents can’t use it any more. Your email stays where it is.';
+
+  @override
+  String emailFaultUnreachable(String server) {
+    return '$server can’t be reached. Check the connection of this phone, or whether the server is right.';
+  }
+
+  @override
+  String emailFaultNoAnswer(String server) {
+    return '$server does not answer. Try again in a moment.';
+  }
+
+  @override
+  String emailFaultCertificate(String server) {
+    return '$server can’t prove who it is. FlutterClaw has not sent your password. Check the address of the server.';
+  }
+
+  @override
+  String emailFaultPlain(String server) {
+    return '$server offers no encryption. FlutterClaw has not sent your password. Try another port: 993 for incoming and 465 for outgoing mail.';
+  }
+
+  @override
+  String emailFaultPassword(String server) {
+    return '$server does not accept the address or the password. Check both.';
+  }
+
+  @override
+  String get emailFaultAppPassword =>
+      'The service wants a password for apps instead of your usual one. Make one in the settings of your account there, under security.';
+
+  @override
+  String get emailFaultAccess =>
+      'The service does not let apps in yet. Turn on IMAP in its settings, then try again.';
+
+  @override
+  String get emailFaultLater =>
+      'The service has had too many tries. Wait a few minutes, then try again.';
+
+  @override
+  String get emailFaultServers =>
+      'FlutterClaw did not find the servers of this address. Enter them below. Your mail service tells you which they are.';
+
+  @override
+  String emailFaultRefused(String server) {
+    return '$server did not take it.';
+  }
+
+  @override
+  String emailFaultStrange(String server) {
+    return '$server answered something that is not email. Check the address and the port of the server.';
+  }
+
+  @override
+  String get emailFaultSending => 'Reading works, but sending does not.';
+
+  @override
+  String emailSays(String text) {
+    return 'It says: $text';
   }
 
   @override
@@ -9358,6 +9605,10 @@ class WordsKo extends Words {
   String get routinesMayNotifications => '다른 앱의 알림을 읽고 답장할 수 있어요.';
 
   @override
+  String get routinesMayMail =>
+      'It reads and sorts your email without asking you, and can send some. Once it has read email from others, it sends nothing in that run.';
+
+  @override
   String get routinesMayMessages =>
       '메신저로 다른 사람에게 메시지를 보내요. 보내기 전에 아무도 내용을 확인하지 않아요.';
 
@@ -9395,6 +9646,10 @@ class WordsKo extends Words {
   @override
   String get routinesMayRefused =>
       '이 휴대폰에서 FlutterClaw가 이 일을 하도록 허용되어 있지 않아요. 휴대폰 설정에서 허용하세요.';
+
+  @override
+  String get routinesMayNoMail =>
+      'No email account is connected yet. Connect one on the page “Server”.';
 
   @override
   String get routinesMayNoMessenger => '아직 연결된 메신저가 없어요. “서버” 페이지에서 연결하세요.';
@@ -9564,6 +9819,9 @@ class WordsKo extends Words {
   String get routinesKindFile => '파일이 바뀜';
 
   @override
+  String get routinesKindMail => 'An email comes';
+
+  @override
   String get routinesKindMessage => '메시지가 옴';
 
   @override
@@ -9586,6 +9844,19 @@ class WordsKo extends Words {
 
   @override
   String get routinesFileMissing => 'notes/shopping.md처럼 에이전트의 어느 파일인지 입력하세요.';
+
+  @override
+  String get routinesMailMissing =>
+      'The routine needs an account it can look at.';
+
+  @override
+  String get routinesMailFrom => 'From';
+
+  @override
+  String get routinesMailFromHint => 'Anyone';
+
+  @override
+  String get routinesMailSubject => 'In the subject';
 
   @override
   String get routinesOnlyWith => '포함할 때만';
@@ -9671,6 +9942,24 @@ class WordsKo extends Words {
   @override
   String routinesOnText(String text, String what) {
     return '$what에 “$text”이(가) 나타날 때';
+  }
+
+  @override
+  String get routinesOnMail => 'When an email comes';
+
+  @override
+  String routinesOnMailWith(String text) {
+    return 'When an email about “$text” comes';
+  }
+
+  @override
+  String routinesOnMailFrom(String name) {
+    return 'When $name sends an email';
+  }
+
+  @override
+  String routinesOnMailFromWith(String name, String text) {
+    return 'When $name sends an email about “$text”';
   }
 
   @override
@@ -9882,6 +10171,10 @@ class WordsKo extends Words {
   @override
   String get searchWordsChannels =>
       '채널, 봇, Telegram, 텔레그램, WhatsApp, 왓츠앱, Discord, 디스코드, Slack, 슬랙, Signal, 채팅 앱, 메신저, 보낸 사람';
+
+  @override
+  String get searchWordsEmail =>
+      'mail, Gmail, iCloud, Yahoo, GMX, Outlook, IMAP, SMTP, inbox, account, password';
 
   @override
   String get searchWordsServices => 'MCP, 도구, 플러그인, 커넥터, 확장 프로그램, 서버';
@@ -12074,6 +12367,12 @@ class WordsKo extends Words {
   String get toolsetMessagingMore => '메신저로 나와 다른 사람에게 메시지 보내기';
 
   @override
+  String get toolsetEmail => 'Email';
+
+  @override
+  String get toolsetEmailMore => 'Read, sort and send your email';
+
+  @override
   String get toolsetMedia => '이미지';
 
   @override
@@ -12803,6 +13102,22 @@ class WordsKo extends Words {
   String welcomeNoteKey(String name) {
     return '$name의 키를 다시 입력해야 해요';
   }
+
+  @override
+  String welcomeNoteMailPassword(String address) {
+    return '$address needs its password';
+  }
+
+  @override
+  String get welcomeNoteMailPasswordAbout =>
+      'The old version had none for this email account. Enter it on the page “Email”, then your agents can use it.';
+
+  @override
+  String get welcomeNoteMail => 'Enter your email account again';
+
+  @override
+  String get welcomeNoteMailAbout =>
+      'Its address or its servers were not complete. Add it on the page “Email”.';
 
   @override
   String get welcomeNoteKeyAbout => '이전 버전에 키가 남아 있지 않았어요.';

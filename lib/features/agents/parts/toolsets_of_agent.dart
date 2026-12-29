@@ -21,6 +21,11 @@ final class LacksMessenger extends Lack {
   const LacksMessenger();
 }
 
+/// No email account has a password.
+final class LacksMail extends Lack {
+  const LacksMail();
+}
+
 /// A service is not connected at the moment.
 final class LacksService extends Lack {
   const LacksService(this.name);
@@ -131,6 +136,7 @@ List<Lack> _lacks(
   if (serviceOfToolset(id) case final name?) return [LacksService(name)];
   if (id == 'terminal') return const [LacksLinux()];
   if (id == 'messaging') return const [LacksMessenger()];
+  if (id == 'email') return const [LacksMail()];
   final denied = {
     for (final tool in broken)
       if (abilityOfTool(tool.descriptor.name) case final ability?

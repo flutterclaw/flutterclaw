@@ -118,6 +118,48 @@ void main() {
     RoutineTrigger made(TestApp app) =>
         (bookOf(app).all.value.last.timing as RunOnEvent).trigger;
 
+    testWidgets('waits for email, from one sender about one thing', (
+      tester,
+    ) async {
+      final app = await waiting(
+        tester,
+        'An email comes',
+        prepare: (app) => app.thisPhone.mail.all.value = [
+          for (final address in ['me@example.com', 'me@work.example'])
+            MailAccount(
+              id: address,
+              address: address,
+              imap: MailServer.at('imap.example.com', 993),
+              smtp: MailServer.at('smtp.example.com', 465),
+              hasPassword: true,
+            ),
+        ],
+      );
+      await tapOn(tester, rowNamed('Account'));
+      await tapOn(tester, buttonNamed('me@work.example'));
+      await typeInto(tester, 'From', 'Ana');
+      await typeInto(tester, 'In the subject', 'bill');
+      await tapOn(tester, buttonNamed('Add'));
+      expect(
+        made(app),
+        const MailComes(
+          account: 'me@work.example',
+          from: 'Ana',
+          text: 'bill',
+          every: Duration(hours: 1),
+        ),
+      );
+      expect(
+        find.textContaining('When Ana sends an email about “bill”'),
+        findsWidgets,
+      );
+    });
+
+    testWidgets('says that email needs an account first', (tester) async {
+      await waiting(tester, 'An email comes');
+      expect(find.text('Add an email account'), findsOneWidget);
+    });
+
     testWidgets('watches a page, and says what that costs', (tester) async {
       final app = await waiting(tester, 'A web page changes');
       expect(find.textContaining('asks the agent only when'), findsOneWidget);

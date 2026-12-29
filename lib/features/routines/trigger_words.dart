@@ -9,6 +9,10 @@ extension TriggerWords on Words {
   String trigger(RoutineTrigger trigger) => switch (trigger) {
     PageChanges(:final url, :final text) => _changes(_hostOf(url), text),
     FileChanges(:final path, :final text) => _changes(path, text),
+    MailComes(from: null, text: null) => routinesOnMail,
+    MailComes(from: null, :final text?) => routinesOnMailWith(text),
+    MailComes(:final from?, text: null) => routinesOnMailFrom(from),
+    MailComes(:final from?, :final text?) => routinesOnMailFromWith(from, text),
     MessageComes(channel: null, text: null) => routinesOnMessage,
     MessageComes(channel: null, :final text?) => routinesOnMessageWith(text),
     MessageComes(:final channel?, text: null) => routinesOnMessageIn(

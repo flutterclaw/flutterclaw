@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 enum TriggerKind {
   page,
   file,
+  mail,
   message,
   arrive,
   leave,
@@ -15,7 +16,7 @@ enum TriggerKind {
   bool get isPlace => this == arrive || this == leave;
 
   /// Whether the phone has to look again and again.
-  bool get looks => this == page || this == file;
+  bool get looks => this == page || this == file || this == mail;
 }
 
 /// What a routine waits for, as the form holds it. What was entered for one kind
@@ -28,6 +29,8 @@ final class TriggerDraft {
     this.path = '',
     this.text = '',
     this.every = CronTrigger.defaultPace,
+    this.mailAccount,
+    this.sender = '',
     this.channel,
     this.chat,
     this.placeName = '',
@@ -47,6 +50,14 @@ final class TriggerDraft {
       every: every,
       text: text ?? '',
     ),
+    MailComes(:final account, :final from, :final every, :final text) =>
+      TriggerDraft(
+        kind: TriggerKind.mail,
+        mailAccount: account,
+        sender: from ?? '',
+        every: every,
+        text: text ?? '',
+      ),
     MessageComes(:final channel, :final chat, :final text) => TriggerDraft(
       kind: TriggerKind.message,
       channel: channel,
@@ -85,6 +96,12 @@ final class TriggerDraft {
   /// What has to be in what is new. Empty for anything.
   final String text;
   final Duration every;
+
+  /// The address the email comes to. Null for the first account.
+  final String? mailAccount;
+
+  /// A part of the name or address of who sends the email. Empty for anybody.
+  final String sender;
 
   /// Null for any messenger.
   final String? channel;
@@ -126,7 +143,10 @@ final class TriggerDraft {
     TriggerKind.page => url != null,
     TriggerKind.file => path.trim().isNotEmpty,
     TriggerKind.arrive || TriggerKind.leave => coordinates != null,
-    TriggerKind.message || TriggerKind.charger || TriggerKind.webhook => true,
+    TriggerKind.mail ||
+    TriggerKind.message ||
+    TriggerKind.charger ||
+    TriggerKind.webhook => true,
   };
 
   /// What the routine is told. Means something only when it [isComplete].
@@ -140,6 +160,12 @@ final class TriggerDraft {
         text: text,
       ),
       TriggerKind.file => FileChanges(path.trim(), every: every, text: text),
+      TriggerKind.mail => MailComes(
+        account: mailAccount,
+        from: sender.trim().isEmpty ? null : sender.trim(),
+        every: every,
+        text: text,
+      ),
       TriggerKind.message => MessageComes(
         channel: channel,
         chat: chat,
@@ -163,6 +189,8 @@ final class TriggerDraft {
     String? path,
     String? text,
     Duration? every,
+    String? Function()? mailAccount,
+    String? sender,
     String? Function()? channel,
     String? Function()? chat,
     String? placeName,
@@ -174,6 +202,8 @@ final class TriggerDraft {
     path: path ?? this.path,
     text: text ?? this.text,
     every: every ?? this.every,
+    mailAccount: mailAccount == null ? this.mailAccount : mailAccount(),
+    sender: sender ?? this.sender,
     channel: channel == null ? this.channel : channel(),
     chat: chat == null ? this.chat : chat(),
     placeName: placeName ?? this.placeName,
@@ -187,6 +217,8 @@ final class TriggerDraft {
     path,
     text,
     every,
+    mailAccount,
+    sender,
     channel,
     chat,
     placeName,

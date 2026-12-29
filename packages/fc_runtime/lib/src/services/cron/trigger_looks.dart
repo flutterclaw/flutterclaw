@@ -15,7 +15,7 @@ import 'trigger_text.dart';
 
 final Logger _log = Logger('fc.cron');
 
-/// Looks at the pages and files that routines watch, and compares them with the
+/// Looks at the pages, files and inboxes that routines watch, and compares them with the
 /// last look.
 final class TriggerLooks {
   TriggerLooks(this._kernel, this._host, {SafeHttp? http})
@@ -39,7 +39,7 @@ final class TriggerLooks {
   /// Looks once and stores what it saw. A change is stored as something that
   /// happened, and the job is due at once.
   Future<void> look(CronJob job, LooksAgain trigger) async {
-    final isOffline = trigger is PageChanged && !_kernel.host.status.isOnline;
+    final isOffline = trigger is! FileChanged && !_kernel.host.status.isOnline;
     if (isOffline || !_looking.add(job.id)) return;
     final life = _life;
     WorkLease? lease;
@@ -106,40 +106,59 @@ final class TriggerLooks {
         final changes = before.content == null || depth == null
             ? null
             : changesSince(before, result, filter: trigger.text);
-        final watch = before.seen(
-          now,
-          marks: result.marks,
-          content: result.content,
+        _store(
+          job,
+          trigger,
+          before.seen(now, marks: result.marks, content: result.content),
+          changes,
+          depth: depth ?? 0,
         );
-        _kernel.store.durable(() {
-          _events.saveWatch(job.id, watch);
-          if (changes == null) return;
-          _events
-            ..add(
-              job.id,
-              CronEvent(
-                key: 'look:${now.microsecondsSinceEpoch}',
-                at: now,
-                source: switch (trigger) {
-                  PageChanged(:final url) => '$url',
-                  FileChanged() => 'read_file',
-                },
-                headline: switch (trigger) {
-                  PageChanged(:final url) =>
-                    'The page ${shownPage(url)} changed since the last look:',
-                  FileChanged(:final path) =>
-                    'The file "$path" in the workspace changed since the last '
-                        'look:',
-                },
-                content: changes,
-                depth: depth ?? 0,
-              ),
-            )
-            ..noteChange(job.id, now);
-          _kernel.store.cron.save(job.copyWith(nextRunAt: now));
-        });
-        _host.changed(job, isDue: changes != null);
+      case Arrived(:final marks, :final news):
+        _store(job, trigger, before.seen(now, marks: marks), news);
     }
+  }
+
+  /// Stores what was seen together with the [changes] in it, so that a look
+  /// after a crash neither forgets nor repeats them.
+  void _store(
+    CronJob job,
+    LooksAgain trigger,
+    CronWatch watch,
+    String? changes, {
+    int depth = 0,
+  }) {
+    final now = _kernel.now;
+    _kernel.store.durable(() {
+      _events.saveWatch(job.id, watch);
+      if (changes == null) return;
+      _events
+        ..add(
+          job.id,
+          CronEvent(
+            key: 'look:${now.microsecondsSinceEpoch}',
+            at: now,
+            source: switch (trigger) {
+              PageChanged(:final url) => '$url',
+              FileChanged() => 'read_file',
+              MailCame() => 'email',
+            },
+            headline: switch (trigger) {
+              PageChanged(:final url) =>
+                'The page ${shownPage(url)} changed since the last look:',
+              FileChanged(:final path) =>
+                'The file "$path" in the workspace changed since the last '
+                    'look:',
+              MailCame() =>
+                'New emails came. The tool email reads them by their ids:',
+            },
+            content: changes,
+            depth: depth,
+          ),
+        )
+        ..noteChange(job.id, now);
+      _kernel.store.cron.save(job.copyWith(nextRunAt: now));
+    });
+    _host.changed(job, isDue: changes != null);
   }
 
   static const int _mostFailures = 5;

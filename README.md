@@ -41,7 +41,10 @@ answers their questions, and lends them the phone as a device, one ability at a 
 
 **Messengers.** WhatsApp, Telegram, Signal, Discord and Slack. Somebody new has to be let in by you.
 
-**Routines.** Every morning, every two hours, on Monday at nine, or when a page changes, a message comes or you arrive somewhere. They run while the app is closed as far as the system
+**Email.** Agents search, read, sort and answer your mail, with Gmail, iCloud, Yahoo, GMX, Fastmail and any other service that speaks
+IMAP and SMTP. A card shows you every message before it is sent, until you allow more.
+
+**Routines.** Every morning, every two hours, on Monday at nine, or when a page changes, a message or an email comes or you arrive somewhere. They run while the app is closed as far as the system
 allows; [energy.md](docs/architecture/energy.md) says what that means on each platform.
 
 **Talk.** A conversation with your voice, on the phone's own speech recognition and voices with every model. With a Google Gemini

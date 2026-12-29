@@ -101,6 +101,7 @@ copied. No more than one line of a transcript is in memory at a time.
 | `config.json`: `gateway` | `gateway.*`, reachable from this phone only. `auto_start` also decides `energy.mode`: `always`, or `open` if it was off; the page "Your phone is now a server" has the switch for it. The old token goes to the keychain as `gateway_version1_token`, for the gateway to make an access key named "Version 1" of it |
 | `config.json`: `heartbeat` | A routine that reads `HEARTBEAT.md`, at the same interval, from 5 minutes to a day. It goes on if the heartbeat was on, and is paused if it was off. Nothing if `HEARTBEAT.md` says no more than the template. The user is told |
 | `config.json`: `mcp_servers` | `mcp_servers.<name>` for HTTP servers. Servers started as a program are listed as not supported. A server with headers of its own, or without HTTPS outside the home network, is turned off |
+| `config.json`: `email_accounts` | `email_accounts.<id>`, always encrypted, with the password from the keychain. Version 1 had no page for them, so only who wrote them into the file has any. Without a password, or without usable servers, the user is told |
 | `workspace/sessions/*.jsonl` | Sessions and messages in `state.db`, chats without an index entry included |
 | `rewind` and `compaction` entries | Hidden and summarised rows, as in version 2. They are replayed in order: what was taken back stays away, and nothing else does. The numbers in them count what version 1 had in memory. After a restart or a summary that was not always the conversation, because it brought back messages that had been taken back and left out later ones, so the memory is replayed as well |
 | Conversations before a reset | Ended sessions that lead to the present one |
@@ -133,8 +134,8 @@ service. Whoever had a messenger on an iPhone or iPad reads there that it is ans
 is open. The rest is only listed here. What only the edition lacks, Linux and the control of other apps in the
 one from Google Play and on iOS, the app says there itself.
 
-- OAuth connections and e-mail accounts of version 1: they could not be created in
-  the app and none of their code worked.
+- OAuth connections of version 1: they could not be created in the app and none of their
+  code worked.
 - Rules, watchers and places that nothing here corresponds to: a page without an address that may be opened, a file
   outside the workspace, a rule with a condition that no trigger has. "What moved in" names each with its reason.
 - The connection of old Signal conversations to new messages: version 1 knew people by

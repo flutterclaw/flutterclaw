@@ -72,6 +72,8 @@ void main() {
       ServicesSpot(),
       ServiceSpot('github'),
       WebSearchSpot(),
+      EmailSpot(),
+      EmailAccountSpot('me-example-com'),
       LinuxSpot(),
       LendingSpot(),
       OtherAppsSpot(),

@@ -145,6 +145,16 @@ class _TriggerSectionState extends ConsumerState<TriggerSection> with Acting {
       if (text != null) _only(words, text),
       FcRow(title: words.routinesLooks, value: words.everyInterval(every)),
     ],
+    MailComes(:final account, :final from, :final every, :final text) => [
+      FcRow(
+        icon: FcIcon.mail,
+        title: words.routinesKindMail,
+        subtitle: account,
+      ),
+      if (from != null) FcRow(title: words.routinesMailFrom, value: from),
+      if (text != null) FcRow(title: words.routinesMailSubject, value: text),
+      FcRow(title: words.routinesLooks, value: words.everyInterval(every)),
+    ],
     MessageComes(:final channel, :final chat, :final text) => [
       FcRow(
         icon: FcIcon.message,

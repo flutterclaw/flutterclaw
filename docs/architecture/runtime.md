@@ -261,7 +261,7 @@ A tool declares what it can do to the user, not just what it does:
 | `readPrivate` | Location, contacts, health, photos, screen | asks, can be remembered |
 | `write` | Changes on this phone that can be undone | runs |
 | `sandbox` | Commands inside the Linux sandbox | runs, with a hard floor |
-| `outbound` | Messages, e-mail, calls, requests that change remote state | asks |
+| `outbound` | Messages, email, calls, requests that change remote state | asks |
 | `control` | Deleting, operating other apps, changing settings | asks |
 | `spend` | Money | always asks |
 
@@ -319,6 +319,7 @@ schemas however many tools there are.
 | `automation` | `cronjob_manage` |
 | `agents` | `agent_manage` |
 | `messaging` | `send_message` |
+| `email` | `email`, see [mail.md](mail.md) |
 | `media` | `vision_analyze`, `image_generate` |
 | `discovery` | `tool_search`, `tool_describe`, `tool_call` |
 | `phone`, `personal`, `camera`, `screen`, `browser`, `documents` | Supplied by the platform; these are the tools the gateway offers at `/mcp` |
@@ -532,6 +533,7 @@ about such a job is special: runs, limits, permissions, delivery and `[SILENT]` 
 | Trigger | How it is noticed |
 |---|---|
 | `PageChanged`, `FileChanged` | A look of our own code at the pace of the job, one hour if nothing else is said and never below 15 minutes. A page is asked with `ETag` and `Last-Modified`; its text is compared, not its code. The first look only remembers |
+| `MailCame` | A look at the inbox, at the same pace: one question for the number of the next message, and the headers of what came since. The first look only remembers. See [mail.md](mail.md#waiting-for-mail) |
 | `MessageCame` | A messenger reports a message after it is stored and its sender was let in |
 | `WebhookCame` | `POST /v1/hooks/{id}` of the API server, with the key of this job |
 | `PlaceCrossed` | The system, through `HostServices.places` |

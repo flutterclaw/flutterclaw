@@ -192,6 +192,7 @@ without looking again and again.
 |---|---|---|
 | A web page | One small request at each look, every 15 minutes at the most. It shares the alarm of the routines | As late as a [routine](#how-late-a-routine-may-be) |
 | A file | Reading it, at the same pace | The same |
+| An email | One connection to the mail server at each look and a few short questions, at the same pace | The same |
 | A message | Nothing more than the messenger | While the messenger is connected |
 | A webhook | Nothing more than being reachable | While the phone can be reached: on Android *All the time*, on iOS while the app is open |
 | A place, Android `full` | Proximity alerts of the system. It limits how often apps in the background learn where they are, so the price is small | Some minutes late. A place that was left while the phone was off is noticed at the next crossing |

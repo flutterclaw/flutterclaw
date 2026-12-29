@@ -291,6 +291,36 @@
       }
     }
   },
+  "deedReadMailNow": "Reading your email",
+  "deedReadMailDone": "Read your email",
+  "deedReadMailAsk": "{agent} wants to read your email",
+  "@deedReadMailAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedSendMailNow": "Sending an email",
+  "deedSendMailDone": "Sent an email",
+  "deedSendMailAsk": "{agent} wants to send an email",
+  "@deedSendMailAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedSortMailNow": "Sorting your email",
+  "deedSortMailDone": "Sorted your email",
+  "deedSortMailAsk": "{agent} wants to sort your email",
+  "@deedSortMailAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
   "deedSendMessageNow": "Sending a message",
   "deedSendMessageDone": "Sent a message",
   "deedSendMessageAsk": "{agent} wants to send a message",

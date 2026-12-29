@@ -7,6 +7,7 @@ import 'agent.dart';
 import 'catalog.dart';
 import 'channel.dart';
 import 'cron.dart';
+import 'mail.dart';
 import 'principal.dart';
 import 'prompt.dart';
 import 'tool.dart';
@@ -247,6 +248,29 @@ abstract interface class McpService {
   Future<void> remove(String name);
 
   Future<McpServer> reconnect(String name);
+}
+
+/// The email accounts agents may use.
+abstract interface class MailService {
+  /// The one that was added first comes first, and is used when none is named.
+  List<MailAccount> get accounts;
+
+  /// Finds the servers, signs in to both and stores the account, whose password
+  /// goes to the keychain. An account with the same address is replaced.
+  ///
+  /// Nothing is stored when it does not work. The refusal then holds a
+  /// [MailFault].
+  Future<MailAccount> connect(MailSignUp entered);
+
+  /// Changes how the owner is called in what is sent.
+  Future<MailAccount> rename(String id, String name);
+
+  /// Signs in to both servers again. Refused with a [MailFault] when it does
+  /// not work.
+  Future<MailAccount> check(String id);
+
+  /// Forgets the account and its password. The mail stays where it is.
+  Future<void> remove(String id);
 }
 
 /// The configuration file. Its keys are those of Hermes where both have the

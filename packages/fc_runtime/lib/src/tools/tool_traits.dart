@@ -46,6 +46,13 @@ abstract interface class NeedsConsent {
   bool needsConsent(JsonMap arguments);
 }
 
+/// A tool with calls about things that are full of what strangers wrote, and
+/// that cannot be used without reading it. An answer the user gave for longer,
+/// or for a routine, stands for them after that too, which the card says.
+abstract interface class KeepsAnswers {
+  bool keepsAnswerAfterStrangers(JsonMap arguments);
+}
+
 /// A tool that looks things up before it can say what a call does, such as the
 /// title of an event or the present text of a file.
 abstract interface class LooksUpCalls {

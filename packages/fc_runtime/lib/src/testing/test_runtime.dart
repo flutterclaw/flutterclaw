@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
+import 'package:fc_mail/fc_mail.dart' show MailNetwork;
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
@@ -35,6 +36,7 @@ final class TestRuntime {
     this.model,
     this._clock,
     this._httpClient,
+    this._mailNetwork,
     this._seed,
   );
 
@@ -50,6 +52,7 @@ final class TestRuntime {
     ScriptedModel? model,
     Clock clock = const SystemClock(),
     http.Client? httpClient,
+    MailNetwork mailNetwork = const MailNetwork(),
     JsonMap config = const {},
     bool isConnected = true,
     int seed = 1,
@@ -60,6 +63,7 @@ final class TestRuntime {
       model ?? ScriptedModel(),
       clock,
       httpClient ?? MockClient((_) async => http.Response('', 503)),
+      mailNetwork,
       seed,
     );
     tearDown?.call(phone.close);
@@ -77,6 +81,7 @@ final class TestRuntime {
   final ScriptedModel model;
   final Clock _clock;
   final http.Client _httpClient;
+  final MailNetwork _mailNetwork;
   int _seed;
 
   String get home => '${directory.path}/home';
@@ -98,6 +103,7 @@ final class TestRuntime {
           model,
       version: '2.0.0',
       httpClient: _httpClient,
+      mailNetwork: _mailNetwork,
       clock: _clock,
       random: Random(_seed++),
     );

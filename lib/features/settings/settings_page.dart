@@ -284,6 +284,8 @@ Spot? _wayTo(Spot? spot) => switch (spot) {
   ServicesSpot() ||
   ServiceSpot() ||
   WebSearchSpot() ||
+  EmailSpot() ||
+  EmailAccountSpot() ||
   LinuxSpot() => const ThisPhoneSpot(),
   LendingToSpot() ||
   LendingHistorySpot() ||

@@ -116,6 +116,13 @@ List<SettingsEntry> settingsIndex(Words words, {required bool isAndroid}) {
       words.searchWordsServices,
     ),
     entry(
+      const EmailSpot(),
+      FcIcon.mail,
+      words.emailTitle,
+      words.searchWordsEmail,
+      within: words.appThisPhone,
+    ),
+    entry(
       const WebSearchSpot(),
       FcIcon.search,
       words.servicesSearch,

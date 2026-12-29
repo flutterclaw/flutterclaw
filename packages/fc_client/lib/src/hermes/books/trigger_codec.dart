@@ -16,6 +16,13 @@ RoutineTrigger? triggerOf(JsonMap json) {
     case 'file':
       final path = json.text('path');
       return path == null ? null : FileChanges(path, every: every, text: text);
+    case 'mail':
+      return MailComes(
+        account: json.text('account'),
+        from: json.text('from'),
+        every: every,
+        text: text,
+      );
     case 'webhook':
       return const WebhookCalls();
     case 'message':
@@ -53,6 +60,13 @@ JsonMap triggerFields(RoutineTrigger trigger) => switch (trigger) {
   FileChanges(:final path, :final every, :final text) => {
     'event': 'file',
     'path': path,
+    'minutes': every.inMinutes,
+    'text': ?text,
+  },
+  MailComes(:final account, :final from, :final every, :final text) => {
+    'event': 'mail',
+    'account': ?account,
+    'from': ?from,
     'minutes': every.inMinutes,
     'text': ?text,
   },

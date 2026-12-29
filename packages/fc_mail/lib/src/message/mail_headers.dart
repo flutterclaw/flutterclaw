@@ -58,7 +58,8 @@ final class MailHeaders {
     for (final match in _id.allMatches(this[name] ?? '')) match[0]!,
   ];
 
-  static final RegExp _id = RegExp(r'<[^<>\s]{1,990}>');
+  // Only what may stand in an id, because answers repeat it in their headers.
+  static final RegExp _id = RegExp(r'<[!-;=?-~]{1,990}>');
 
   String get subject => text('subject');
 

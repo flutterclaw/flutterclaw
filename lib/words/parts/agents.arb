@@ -395,6 +395,7 @@
   "@agentsLacksLinux": {"description": "What is missing, and what a tap does. The keys with Lacks are of this kind"},
   "agentsLacksLinuxYet": "Linux is being installed. See how far it is.",
   "agentsLacksLinuxBroken": "Linux can’t start. See why.",
+  "agentsLacksMail": "No email account is connected. Connect one.",
   "agentsLacksMessenger": "No messenger is connected. Connect one.",
   "agentsLacksService": "Not connected. See why.",
   "agentsLacksPermission": "This phone doesn’t allow it. Open settings.",

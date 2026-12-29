@@ -304,9 +304,12 @@ final class ToolPolicy {
         rule != RuleEffect.ask &&
         kept.isNotEmpty &&
         kept.every(isKept);
+    final keepsAnswer =
+        tool is KeepsAnswers &&
+        (tool as KeepsAnswers).keepsAnswerAfterStrangers(arguments);
     // The user has allowed what the agent uses, with all that others write there.
     final standsAfterStrangers =
-        action.grants.isNotEmpty && risk != ToolRisk.spend;
+        risk != ToolRisk.spend && (action.grants.isNotEmpty || keepsAnswer);
     final isAllowedInRoutine =
         risk != ToolRisk.spend &&
         rule != RuleEffect.ask &&
@@ -359,7 +362,8 @@ final class ToolPolicy {
         (writesStanding ? strangerWouldStay : null) ??
         (isUntrusted &&
                 (isSensitiveAfterUntrusted(risk) || sendsData) &&
-                !(standsAfterStrangers && hasStoredAnswer)
+                !(standsAfterStrangers && hasStoredAnswer ||
+                    keepsAnswer && isAllowedInRoutine)
             ? FreshReason.strangerInTurn
             : null) ??
         (sendsData ? FreshReason.strangerInChat : null) ??

@@ -48,10 +48,12 @@ final JsonMap whenParameter = object(
   {
     'event': oneOf(
       const [
-        'page', 'file', 'webhook', 'message', 'arrive', 'leave', 'charger', //
+        'page', 'file', 'mail', 'webhook', 'message', 'arrive', 'leave', //
+        'charger',
       ],
       'page: the text of a web page changed (url). file: a file of the '
-      'workspace changed (path). webhook: a program sent something. message: '
+      'workspace changed (path). mail: an email came (from, text in the '
+      'subject, account). webhook: a program sent something. message: '
       'somebody wrote in a messenger (channel, chat, text). arrive and leave: '
       'the phone comes to a place or leaves it (name, latitude, longitude). '
       'charger: the phone was plugged in.',
@@ -59,13 +61,17 @@ final JsonMap whenParameter = object(
     'url': text(),
     'path': text(),
     'text': text(
-      'For page, file and message: only what has this text in it counts.',
+      'For page, file, mail and message: only what has this text in it counts.',
     ),
     'minutes': integer(
-      'For page and file: how often to look. Every look costs battery; the '
+      'For page, file and mail: how often to look. Every look costs battery; the '
       'task runs only after a change.',
       min: CronTrigger.fastestPace.inMinutes,
       fallback: CronTrigger.defaultPace.inMinutes,
+    ),
+    'from': text('For mail: a part of the name or address of the sender.'),
+    'account': text(
+      'For mail: the address of the account; the first if left out.',
     ),
     'channel': text("Such as 'telegram'; any messenger if left out."),
     'chat': text('Id of a chat; any chat if left out.'),
@@ -86,7 +92,7 @@ final JsonMap whenParameter = object(
 
 const String whenProblem =
     'Cannot read when. page needs url, file needs path, arrive and leave need '
-    'latitude and longitude; webhook, message and charger need nothing more.';
+    'latitude and longitude; mail, webhook, message and charger need nothing more.';
 
 /// What a call does to the routine [name], for its card.
 String cronjobDeed(Phrases say, String action, String name) => switch (action) {

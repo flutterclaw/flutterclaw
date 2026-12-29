@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fc_llm/fc_llm.dart';
+import 'package:fc_mail/fc_mail.dart' show MailNetwork;
 import 'package:logging/logging.dart';
 
 import '../attachments/attachment_shelf.dart';
@@ -20,6 +21,7 @@ import '../services/files/local_data.dart';
 import '../services/files/local_files.dart';
 import '../services/files/local_storage.dart';
 import '../services/files/local_usage.dart';
+import '../services/mail/local_mail.dart';
 import '../services/media/local_media.dart';
 import '../services/memory/local_memory.dart';
 import '../services/models/local_models.dart';
@@ -37,7 +39,11 @@ final class RuntimeParts {
   /// Constructors only read files, so nothing runs yet. The order matters for
   /// the first four: agents read settings, and the model client needs to know
   /// where providers and credentials come from.
-  RuntimeParts(this._kernel, {required LlmBackendFactory llm}) {
+  RuntimeParts(
+    this._kernel, {
+    required LlmBackendFactory llm,
+    required MailNetwork mail,
+  }) {
     final kernel = _kernel;
     kernel
       ..config = LocalConfig(kernel)
@@ -63,6 +69,7 @@ final class RuntimeParts {
       ..interactions = _interactions = LocalInteractions(kernel)
       ..gate = _interactions
       ..mcp = _mcp = LocalMcp(kernel)
+      ..mail = _mail = LocalMail(kernel, network: mail)
       ..tools = _tools = LocalTools(kernel)
       ..toolBox = _tools
       ..deliveries = _deliveries = LocalDeliveries(kernel)
@@ -92,6 +99,7 @@ final class RuntimeParts {
   late final LocalCalls _calls;
   late final LocalInteractions _interactions;
   late final LocalMcp _mcp;
+  late final LocalMail _mail;
   late final LocalTools _tools;
   late final LocalDeliveries _deliveries;
   late final LocalCron _cron;
@@ -124,6 +132,7 @@ final class RuntimeParts {
     await _attempt('deliveries', _deliveries.stop);
     await _attempt('tools', _tools.close);
     await _attempt('mcp', _mcp.stop);
+    await _attempt('mail', () async => _mail.stop());
     await _attempt('data', data.stop);
     await _attempt('accounts', () async => _accounts);
     await _attempt('model client', () async => _kernel.llm.close());

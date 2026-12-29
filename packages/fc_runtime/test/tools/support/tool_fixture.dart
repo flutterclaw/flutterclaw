@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_llm/testing.dart';
+import 'package:fc_mail/fc_mail.dart' show MailNetwork;
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/src/kernel/kernel.dart';
 import 'package:fc_runtime/src/kernel/ports.dart';
@@ -13,6 +14,7 @@ import 'package:fc_runtime/src/services/config/local_config.dart';
 import 'package:fc_runtime/src/services/cron/local_cron.dart';
 import 'package:fc_runtime/src/services/delivery/local_deliveries.dart';
 import 'package:fc_runtime/src/services/files/local_storage.dart';
+import 'package:fc_runtime/src/services/mail/local_mail.dart';
 import 'package:fc_runtime/src/services/media/local_media.dart';
 import 'package:fc_runtime/src/services/memory/local_memory.dart';
 import 'package:fc_runtime/src/services/skills/local_skills.dart';
@@ -77,7 +79,12 @@ SafeHttp testHttp() => SafeHttp(
 /// The tools on a temporary directory, with the real store and services around
 /// them and fakes for the engine.
 final class ToolFixture {
-  ToolFixture._(this.directory, {required this.host, required this.models}) {
+  ToolFixture._(
+    this.directory, {
+    required this.host,
+    required this.models,
+    MailNetwork network = const MailNetwork(),
+  }) {
     kernel = Kernel(
       identity: RuntimeIdentity(
         installId: 'install',
@@ -120,10 +127,19 @@ final class ToolFixture {
       ..tools = tools = LocalTools(kernel, givenHttp: testHttp())
       ..toolBox = tools
       ..mcp = mcp = LocalMcp(kernel, givenHttp: testHttp())
+      ..mail = LocalMail(
+        kernel,
+        network: network,
+        givenLoad: (url) async => published['$url'],
+      )
       ..phase = RuntimePhase.ready;
   }
 
-  factory ToolFixture.create({FakeHost? host, FakeModels? models}) {
+  factory ToolFixture.create({
+    FakeHost? host,
+    FakeModels? models,
+    MailNetwork network = const MailNetwork(),
+  }) {
     final directory = Directory.systemTemp.createTempSync('fc_tools_');
     addTearDown(() => directory.deleteSync(recursive: true));
     Directory('${directory.path}/work').createSync();
@@ -133,6 +149,7 @@ final class ToolFixture {
       Directory(directory.resolveSymbolicLinksSync()),
       host: host ?? FakeHost(),
       models: models ?? FakeModels(),
+      network: network,
     );
     addTearDown(() async {
       await fixture.tools.close();
@@ -237,6 +254,9 @@ final class ToolFixture {
       by: Principal(id: 'subagent:$sessionId', surface: Surface.subagent),
     );
   }
+
+  /// What domains publish about their mail servers, by address.
+  final Map<String, String> published = {};
 
   int _calls = 0;
 

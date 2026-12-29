@@ -31,6 +31,7 @@ void main() {
             'agent_profiles',
             'provider_credentials',
             'mcp_servers',
+            'email_accounts',
           ])
             key: 5,
         }),
@@ -336,5 +337,52 @@ void main() {
         );
       }
     }
+  });
+
+  test('email accounts keep their servers and passwords', () async {
+    final phone = UpdatedPhone();
+    JsonMap account(String id, String address, [String? imap]) => {
+      'id': id,
+      'label': 'Private',
+      'email': address,
+      'smtp_host': 'smtp.example.com',
+      'smtp_port': 587,
+      'smtp_ssl': true,
+      'imap_host': imap ?? 'imap.example.com',
+      'imap_port': 993,
+      'imap_ssl': true,
+    };
+    phone.legacy
+      ..keychain['secret_email_1'] = 'test-password'
+      ..config({
+        'email_accounts': [
+          account('1', 'me@example.com'),
+          account('2', 'work@example.com'),
+          account('3', 'odd@example.com', 'https://imap.example.com/x'),
+        ],
+        'tools': {
+          'disabled': ['email_read'],
+        },
+      });
+    final report = await phone.migrate();
+    final runtime = await phone.open();
+
+    final [private, work] = runtime.mail.accounts;
+    expect(private.address, 'me@example.com');
+    expect('${private.imap} ${private.smtp}', contains('smtp.example.com:587'));
+    expect(private.smtp.startsPlain, isTrue);
+    expect(private.hasPassword, isTrue);
+    expect(work.hasPassword, isFalse);
+    expect(phone.host.secrets.values.values, contains('test-password'));
+    expect(phone.newFiles, isNot(contains('test-password')));
+    expect(
+      noticesOf(report!, MigrationNoticeKind.secretMissing).single.values,
+      {'kind': 'email', 'name': 'work@example.com'},
+    );
+    expect(
+      noticesOf(report, MigrationNoticeKind.mailAccountUnusable).single.values,
+      {'account': 'odd@example.com'},
+    );
+    expect(runtime.config.value('approvals.tools'), {'email': 'deny'});
   });
 }

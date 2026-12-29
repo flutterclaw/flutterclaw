@@ -3172,6 +3172,12 @@ abstract class Words {
   /// **'Linux can’t start. See why.'**
   String get agentsLacksLinuxBroken;
 
+  /// No description provided for @agentsLacksMail.
+  ///
+  /// In en, this message translates to:
+  /// **'No email account is connected. Connect one.'**
+  String get agentsLacksMail;
+
   /// No description provided for @agentsLacksMessenger.
   ///
   /// In en, this message translates to:
@@ -9094,6 +9100,60 @@ abstract class Words {
   /// **'{agent} wants to change your agents'**
   String deedChangeAgentsAsk(String agent);
 
+  /// No description provided for @deedReadMailNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading your email'**
+  String get deedReadMailNow;
+
+  /// No description provided for @deedReadMailDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Read your email'**
+  String get deedReadMailDone;
+
+  /// No description provided for @deedReadMailAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} wants to read your email'**
+  String deedReadMailAsk(String agent);
+
+  /// No description provided for @deedSendMailNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending an email'**
+  String get deedSendMailNow;
+
+  /// No description provided for @deedSendMailDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent an email'**
+  String get deedSendMailDone;
+
+  /// No description provided for @deedSendMailAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} wants to send an email'**
+  String deedSendMailAsk(String agent);
+
+  /// No description provided for @deedSortMailNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorting your email'**
+  String get deedSortMailNow;
+
+  /// No description provided for @deedSortMailDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorted your email'**
+  String get deedSortMailDone;
+
+  /// No description provided for @deedSortMailAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} wants to sort your email'**
+  String deedSortMailAsk(String agent);
+
   /// No description provided for @deedSendMessageNow.
   ///
   /// In en, this message translates to:
@@ -10215,6 +10275,336 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'{agent} asks for permission'**
   String deedOtherAsk(String agent);
+
+  /// Title of the page with the email accounts the agents may use
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get emailTitle;
+
+  /// Below “Email” in a list of settings
+  ///
+  /// In en, this message translates to:
+  /// **'No account'**
+  String get emailNone;
+
+  /// No description provided for @emailCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 account} other{{count} accounts}}'**
+  String emailCount(int count);
+
+  /// Title of the page while there is no account
+  ///
+  /// In en, this message translates to:
+  /// **'Let your agents help with email'**
+  String get emailEmpty;
+
+  /// No description provided for @emailEmptyText.
+  ///
+  /// In en, this message translates to:
+  /// **'They can read it, sort it and write answers. Nothing is sent before you have seen it, unless you allow it.'**
+  String get emailEmptyText;
+
+  /// No description provided for @emailAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an email account'**
+  String get emailAdd;
+
+  /// No description provided for @emailText.
+  ///
+  /// In en, this message translates to:
+  /// **'The first account is used when you do not name one. Your password stays in the secure storage of this phone.'**
+  String get emailText;
+
+  /// State of an email account
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get emailReady;
+
+  /// State of an email account
+  ///
+  /// In en, this message translates to:
+  /// **'Needs your password'**
+  String get emailNeedsPassword;
+
+  /// State of an email account
+  ///
+  /// In en, this message translates to:
+  /// **'Can’t sign in'**
+  String get emailFailed;
+
+  /// Label. The address of an email account stands next to it
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get emailAccount;
+
+  /// No description provided for @emailAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
+  String get emailAddress;
+
+  /// No description provided for @emailPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get emailPassword;
+
+  /// Label of a field. Mail services call it “app password”: a second password, made for one app
+  ///
+  /// In en, this message translates to:
+  /// **'Password for apps'**
+  String get emailAppPassword;
+
+  /// No description provided for @emailAppPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{service} wants a password for apps'**
+  String emailAppPasswordTitle(String service);
+
+  /// No description provided for @emailAppPasswordText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your usual password does not work here. Make a password for apps on the page of {service}, then paste it below. The page may ask you to turn on sign-in in two steps first.'**
+  String emailAppPasswordText(String service);
+
+  /// Opens a page of the mail service. Its address stands below
+  ///
+  /// In en, this message translates to:
+  /// **'Make a password for apps'**
+  String get emailAppPasswordOpen;
+
+  /// No description provided for @emailAllowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow access first'**
+  String get emailAllowTitle;
+
+  /// IMAP is the technical word the settings of the service use too
+  ///
+  /// In en, this message translates to:
+  /// **'{service} lets apps in only after you have turned on IMAP in its settings.'**
+  String emailAllowText(String service);
+
+  /// No description provided for @emailAllowOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open {service}'**
+  String emailAllowOpen(String service);
+
+  /// For Outlook.com, Hotmail and Microsoft 365
+  ///
+  /// In en, this message translates to:
+  /// **'Microsoft does not accept passwords from email apps any more, only a sign-in of its own that FlutterClaw does not have. This account can’t be added. You can have its email forwarded to an account elsewhere.'**
+  String get emailMicrosoft;
+
+  /// No description provided for @emailClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'{service} gives your email only to its own apps, so this account can’t be added.'**
+  String emailClosed(String service);
+
+  /// Label: what others see as the sender of an email
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get emailName;
+
+  /// No description provided for @emailNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional'**
+  String get emailNameHint;
+
+  /// No description provided for @emailNameText.
+  ///
+  /// In en, this message translates to:
+  /// **'Others see it as the sender.'**
+  String get emailNameText;
+
+  /// Switch in the form of an email account
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the servers yourself'**
+  String get emailByHand;
+
+  /// No description provided for @emailByHandText.
+  ///
+  /// In en, this message translates to:
+  /// **'FlutterClaw knows the servers of the big services and looks for the others.'**
+  String get emailByHandText;
+
+  /// No description provided for @emailServersText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your mail service or your company tells you these. Add another port behind the address, such as :143 or :587. The connection is always encrypted.'**
+  String get emailServersText;
+
+  /// No description provided for @emailIncoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming mail (IMAP)'**
+  String get emailIncoming;
+
+  /// No description provided for @emailOutgoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Outgoing mail (SMTP)'**
+  String get emailOutgoing;
+
+  /// No description provided for @emailServerWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not the address of a server.'**
+  String get emailServerWrong;
+
+  /// No description provided for @emailUser.
+  ///
+  /// In en, this message translates to:
+  /// **'User name'**
+  String get emailUser;
+
+  /// Shown in the empty field “User name”
+  ///
+  /// In en, this message translates to:
+  /// **'Same as the address'**
+  String get emailUserHint;
+
+  /// Button: a verb
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get emailConnect;
+
+  /// No description provided for @emailCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the connection'**
+  String get emailCheck;
+
+  /// Said after “Check the connection”
+  ///
+  /// In en, this message translates to:
+  /// **'Reading and sending work'**
+  String get emailWorks;
+
+  /// No description provided for @emailNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a new password'**
+  String get emailNewPassword;
+
+  /// No description provided for @emailPasswordStored.
+  ///
+  /// In en, this message translates to:
+  /// **'Password saved'**
+  String get emailPasswordStored;
+
+  /// No description provided for @emailGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is not here any more'**
+  String get emailGone;
+
+  /// Button: a verb
+  ///
+  /// In en, this message translates to:
+  /// **'Remove account'**
+  String get emailRemove;
+
+  /// No description provided for @emailRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {address}?'**
+  String emailRemoveTitle(String address);
+
+  /// No description provided for @emailRemoveText.
+  ///
+  /// In en, this message translates to:
+  /// **'Its password is deleted from this phone, and your agents can’t use it any more. Your email stays where it is.'**
+  String get emailRemoveText;
+
+  /// No description provided for @emailFaultUnreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'{server} can’t be reached. Check the connection of this phone, or whether the server is right.'**
+  String emailFaultUnreachable(String server);
+
+  /// No description provided for @emailFaultNoAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'{server} does not answer. Try again in a moment.'**
+  String emailFaultNoAnswer(String server);
+
+  /// No description provided for @emailFaultCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'{server} can’t prove who it is. FlutterClaw has not sent your password. Check the address of the server.'**
+  String emailFaultCertificate(String server);
+
+  /// No description provided for @emailFaultPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'{server} offers no encryption. FlutterClaw has not sent your password. Try another port: 993 for incoming and 465 for outgoing mail.'**
+  String emailFaultPlain(String server);
+
+  /// No description provided for @emailFaultPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'{server} does not accept the address or the password. Check both.'**
+  String emailFaultPassword(String server);
+
+  /// No description provided for @emailFaultAppPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'The service wants a password for apps instead of your usual one. Make one in the settings of your account there, under security.'**
+  String get emailFaultAppPassword;
+
+  /// No description provided for @emailFaultAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'The service does not let apps in yet. Turn on IMAP in its settings, then try again.'**
+  String get emailFaultAccess;
+
+  /// No description provided for @emailFaultLater.
+  ///
+  /// In en, this message translates to:
+  /// **'The service has had too many tries. Wait a few minutes, then try again.'**
+  String get emailFaultLater;
+
+  /// No description provided for @emailFaultServers.
+  ///
+  /// In en, this message translates to:
+  /// **'FlutterClaw did not find the servers of this address. Enter them below. Your mail service tells you which they are.'**
+  String get emailFaultServers;
+
+  /// No description provided for @emailFaultRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'{server} did not take it.'**
+  String emailFaultRefused(String server);
+
+  /// No description provided for @emailFaultStrange.
+  ///
+  /// In en, this message translates to:
+  /// **'{server} answered something that is not email. Check the address and the port of the server.'**
+  String emailFaultStrange(String server);
+
+  /// Stands before what is wrong with the server for outgoing mail
+  ///
+  /// In en, this message translates to:
+  /// **'Reading works, but sending does not.'**
+  String get emailFaultSending;
+
+  /// text is what a server answered, often in English
+  ///
+  /// In en, this message translates to:
+  /// **'It says: {text}'**
+  String emailSays(String text);
 
   /// Header above several requests and questions of agents and people that wait for the user
   ///
@@ -15382,6 +15772,12 @@ abstract class Words {
   /// **'It reads the notifications of other apps, and can answer them.'**
   String get routinesMayNotifications;
 
+  /// No description provided for @routinesMayMail.
+  ///
+  /// In en, this message translates to:
+  /// **'It reads and sorts your email without asking you, and can send some. Once it has read email from others, it sends nothing in that run.'**
+  String get routinesMayMail;
+
   /// No description provided for @routinesMayMessages.
   ///
   /// In en, this message translates to:
@@ -15447,6 +15843,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.'**
   String get routinesMayRefused;
+
+  /// Below “Email”, something a routine may do. Quotes appServer
+  ///
+  /// In en, this message translates to:
+  /// **'No email account is connected yet. Connect one on the page “Server”.'**
+  String get routinesMayNoMail;
 
   /// Below “Messages”, something a routine may do. Quotes appServer
   ///
@@ -15700,6 +16102,12 @@ abstract class Words {
   /// **'A file changes'**
   String get routinesKindFile;
 
+  /// Something a routine can wait for
+  ///
+  /// In en, this message translates to:
+  /// **'An email comes'**
+  String get routinesKindMail;
+
   /// Something a routine can wait for, in Telegram or another messenger
   ///
   /// In en, this message translates to:
@@ -15747,6 +16155,30 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Type which file of the agent, such as notes/shopping.md.'**
   String get routinesFileMissing;
+
+  /// Below “Add an email account”, in the form of a routine that waits for email
+  ///
+  /// In en, this message translates to:
+  /// **'The routine needs an account it can look at.'**
+  String get routinesMailMissing;
+
+  /// Label: who sends the email a routine waits for, a name or an address
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get routinesMailFrom;
+
+  /// Shown in the empty field “From”: every sender counts
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone'**
+  String get routinesMailFromHint;
+
+  /// Label of a text that has to be in the subject of the email a routine waits for
+  ///
+  /// In en, this message translates to:
+  /// **'In the subject'**
+  String get routinesMailSubject;
 
   /// Label of a text that has to be in what is new. The text stands next to it
   ///
@@ -15891,6 +16323,30 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'When “{text}” appears in {what}'**
   String routinesOnText(String text, String what);
+
+  /// When a routine runs
+  ///
+  /// In en, this message translates to:
+  /// **'When an email comes'**
+  String get routinesOnMail;
+
+  /// When a routine runs. text is in the subject
+  ///
+  /// In en, this message translates to:
+  /// **'When an email about “{text}” comes'**
+  String routinesOnMailWith(String text);
+
+  /// When a routine runs. name is a name or an address
+  ///
+  /// In en, this message translates to:
+  /// **'When {name} sends an email'**
+  String routinesOnMailFrom(String name);
+
+  /// When a routine runs. name is a name or an address, text is in the subject
+  ///
+  /// In en, this message translates to:
+  /// **'When {name} sends an email about “{text}”'**
+  String routinesOnMailFromWith(String name, String text);
 
   /// When a routine runs
   ///
@@ -16221,6 +16677,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'channels, bot, Telegram, WhatsApp, Discord, Slack, Signal, chat apps, senders'**
   String get searchWordsChannels;
+
+  /// No description provided for @searchWordsEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'mail, Gmail, iCloud, Yahoo, GMX, Outlook, IMAP, SMTP, inbox, account, password'**
+  String get searchWordsEmail;
 
   /// No description provided for @searchWordsServices.
   ///
@@ -19966,6 +20428,18 @@ abstract class Words {
   /// **'Write to you and others in your messengers'**
   String get toolsetMessagingMore;
 
+  /// No description provided for @toolsetEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get toolsetEmail;
+
+  /// No description provided for @toolsetEmailMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Read, sort and send your email'**
+  String get toolsetEmailMore;
+
   /// No description provided for @toolsetMedia.
   ///
   /// In en, this message translates to:
@@ -21033,6 +21507,30 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'{name} needs its key again'**
   String welcomeNoteKey(String name);
+
+  /// address is an email address
+  ///
+  /// In en, this message translates to:
+  /// **'{address} needs its password'**
+  String welcomeNoteMailPassword(String address);
+
+  /// Quotes emailTitle
+  ///
+  /// In en, this message translates to:
+  /// **'The old version had none for this email account. Enter it on the page “Email”, then your agents can use it.'**
+  String get welcomeNoteMailPasswordAbout;
+
+  /// No description provided for @welcomeNoteMail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email account again'**
+  String get welcomeNoteMail;
+
+  /// Quotes emailTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Its address or its servers were not complete. Add it on the page “Email”.'**
+  String get welcomeNoteMailAbout;
 
   /// No description provided for @welcomeNoteKeyAbout.
   ///

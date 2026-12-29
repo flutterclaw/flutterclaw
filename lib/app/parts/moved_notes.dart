@@ -223,6 +223,13 @@ MovedNote? _noteOf(
     ),
     // The key of the gateway is made anew, for whoever connects.
     MigrationNoticeKind.secretMissing when values['kind'] == 'gateway' => null,
+    MigrationNoticeKind.secretMissing when values['kind'] == 'email' =>
+      MovedNote(
+        FcIcon.mail,
+        words.welcomeNoteMailPassword(text('name')),
+        words.welcomeNoteMailPasswordAbout,
+        settings: const [EmailSpot()],
+      ),
     MigrationNoticeKind.secretMissing => MovedNote(
       FcIcon.key,
       words.welcomeNoteKey(switch (values['kind']) {
@@ -239,6 +246,12 @@ MovedNote? _noteOf(
         'mcp' => const [ServicesSpot()],
         _ => const [],
       },
+    ),
+    MigrationNoticeKind.mailAccountUnusable => MovedNote(
+      FcIcon.mail,
+      words.welcomeNoteMail,
+      words.welcomeNoteMailAbout,
+      settings: const [EmailSpot()],
     ),
     MigrationNoticeKind.providerOff => MovedNote(
       FcIcon.unlock,
