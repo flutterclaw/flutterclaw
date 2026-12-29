@@ -225,6 +225,14 @@ Some words that go \non in the next line.
       );
     });
 
+    test('a line of nothing but the space that joins it can be read', () {
+      final mail = read(
+        'Content-Type: text/plain; format=flowed; delsp=yes\n\n'
+        'One \n \ntwo\n> three \n> \n> four',
+      );
+      expect(mail.texts.single.text, 'Onetwo\n> threefour');
+    });
+
     test('an encrypted one says so', () {
       final mail = read('''
 Content-Type: multipart/encrypted; boundary=x
@@ -275,7 +283,7 @@ Content-Transfer-Encoding: base64
         'Content-Type: ', 'multipart/mixed', '; boundary=', 'x', '\r\n', //
         '--x', '\r\n\r\n', '=?utf-8?Q?', '?=', '"', '(', '<', '=C3', '*0*=',
         'text/plain', 'charset=gbk', 'base64', 'Content-Transfer-Encoding: ',
-        'format=flowed', '> ', ' ',
+        'format=flowed', '> ', ' ', '; delsp=yes',
       ];
       for (var i = 0; i < 2000; i++) {
         final source = BytesBuilder();

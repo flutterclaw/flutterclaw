@@ -18,6 +18,8 @@ final class MailPeer {
   bool _isOver = false;
   bool isEncrypted = false;
 
+  bool get isOpen => !_isOver;
+
   void _listen() {
     _subscription = _socket.listen(
       (chunk) {

@@ -91,6 +91,10 @@ final class FakeMailServer {
   /// `.` is the end of a message that is handed in.
   String? hangsUpAt;
 
+  /// A command of a client that begins with it is never done, though the server
+  /// says something all the time.
+  String? neverEndsAt;
+
   /// Hosts nobody can connect to.
   final Set<String> unreachable = {};
 

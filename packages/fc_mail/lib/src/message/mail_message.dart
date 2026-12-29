@@ -213,7 +213,9 @@ final class _PartReader {
       final goesOn = _goesOn(lines, index);
       final isJoined = index > 0 && _goesOn(lines, index - 1);
       final own = isJoined ? body.replaceFirst(RegExp('^>+ ?'), '') : body;
-      out.write(goesOn && dropsSpace ? own.substring(0, own.length - 1) : own);
+      // The space may have gone with the mark of the quote.
+      final isShorter = goesOn && dropsSpace && own.endsWith(' ');
+      out.write(isShorter ? own.substring(0, own.length - 1) : own);
       if (!goesOn && index + 1 < lines.length) out.write('\n');
     }
     return '$out';

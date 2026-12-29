@@ -381,7 +381,9 @@ final class ToolPolicy {
         (isUntrusted &&
                 (isSensitiveAfterUntrusted(risk) || sendsData) &&
                 !(standsAfterStrangers && hasStoredAnswer ||
-                    keepsAnswer && isAllowedInRoutine)
+                    keepsAnswer &&
+                        (isAllowedInRoutine ||
+                            _isNamedForRoutine(tool, origin)))
             ? FreshReason.strangerInTurn
             : null) ??
         (sendsData ? FreshReason.strangerInChat : null) ??
@@ -580,6 +582,7 @@ final class ToolPolicy {
   static bool _isNamed(Tool tool, Set<String>? toolsets) {
     final toolset = tool.descriptor.toolset;
     return toolsets == null ||
+        toolsets.contains(everyToolset) ||
         toolsets.contains(toolset) ||
         (toolset == 'discovery' && toolsets.isNotEmpty);
   }

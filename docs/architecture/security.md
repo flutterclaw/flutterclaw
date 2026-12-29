@@ -92,7 +92,9 @@ came through, and two permissions, *may approve* and *may administer*.
   for this agent, or the server has changed the tool, for which the permission was. One for a tool that no routine may
   use says that it is only for chats. The runtime tells all of this (`ApprovalRule`); no screen works it out.
 - "Only if allowed for the job" is a standing permission: one for a kind of action, a
-  toolset the user chose for the routine, or one that lets this routine use this tool. An
+  toolset the user chose for the routine, or one that lets this routine use this tool. What
+  an agent names for a routine allows more and takes nothing away (`all`, as in Hermes); a client that
+  names toolsets without `all` leaves the routine only these. An
   `allow` in `approvals.tools` is one too. None of them loosens a "no" in the table, and only
   such a rule, or "Always" for just this kind, allows a dangerous command. A routine sees
   tools that only read something private even without it: the call is refused, and the
@@ -538,7 +540,8 @@ servers can contain instructions. They are wrapped in a block that says so, and
 attempts to imitate our own markers inside them are neutralised. After untrusted
 text entered a turn, actions of the kind `outbound`, `control` and `spend` ask
 again even if a rule allowed them for the session, except for [using an app](#the-screen-of-the-phone) the user has allowed
-and for sorting [email](mail.md#the-tool), which loses nothing and cannot be done without reading what others wrote. Messages of a group and what a
+and for sorting [email](mail.md#the-tool), which loses nothing and cannot be done without reading what others wrote. A routine sorts too, when it
+may use the tool or its toolset. Messages of a group and what a
 client says the user has open count as text of others too. So does the text of every
 attached file and of every recording that is not a voice note of the sender: who sends
 a file did not have to write it.

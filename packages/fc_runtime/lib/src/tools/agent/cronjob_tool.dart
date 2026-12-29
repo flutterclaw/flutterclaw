@@ -8,6 +8,7 @@ import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
 import '../../services/cron/schedule_text.dart';
 import '../../services/cron/trigger_text.dart';
+import '../policy/surface_resolver.dart' show everyToolset;
 import '../text_window.dart';
 import '../tool_failure.dart';
 import '../tool_traits.dart';
@@ -32,7 +33,7 @@ final class CronjobTool extends Tool
   /// another one is a permission for the time when nobody can be asked.
   static const Set<String> _harmlessToolsets = {
     'files', 'memory', 'skills', 'planning', 'terminal', 'media', //
-    'automation', 'discovery',
+    'automation', 'discovery', everyToolset,
   };
 
   final Kernel _kernel;
@@ -431,7 +432,7 @@ final class CronjobTool extends Tool
         schedule: schedule,
         name: arguments.text('name'),
         deliver: _target(arguments, context),
-        toolsets: toolsets.isEmpty ? null : _withBasics(toolsets),
+        toolsets: toolsets.isEmpty ? null : _withAll(toolsets),
         skills: arguments.strings('skills'),
         repeatLimit: arguments.integer('repeat'),
         originSessionId: context.sessionId,
@@ -467,13 +468,14 @@ final class CronjobTool extends Tool
           ? job.toolsets
           : arguments.strings('enabled_toolsets').isEmpty
           ? null
-          : _withBasics(arguments.strings('enabled_toolsets')),
+          : _withAll(arguments.strings('enabled_toolsets')),
     );
   }
 
-  /// Naming one toolset must not take the ordinary ones away.
-  static List<String> _withBasics(List<String> toolsets) =>
-      {..._harmlessToolsets, ...toolsets}.toList();
+  /// Naming a toolset lets the routine use it unasked. It must not take away
+  /// what every routine has, such as searching the web.
+  static List<String> _withAll(List<String> toolsets) =>
+      {everyToolset, ...toolsets}.toList();
 
   /// Null when the call says nothing about it.
   CronSchedule? _schedule(JsonMap arguments) {

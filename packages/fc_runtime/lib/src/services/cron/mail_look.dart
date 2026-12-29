@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_mail/fc_mail.dart';
 
@@ -31,14 +33,19 @@ Future<LookResult> lookForMail(
   Kernel kernel,
   MailCame trigger,
   JsonMap? marks,
-  CancelToken cancel,
-) async {
+  CancelToken cancel, {
+  Duration longest = const Duration(minutes: 3),
+}) async {
   final account = mailAccountFor(kernel, trigger.account);
   if (account == null) {
     return NotSeen(kernel.say('This email account is not there any more.'));
   }
+  // A server that says a little now and then would hold the phone awake, and the
+  // routine would never look again.
+  final limited = cancel.child();
+  final limit = Timer(longest, limited.cancel);
   try {
-    return await kernel.mail.read(account, cancel, (session) async {
+    return await kernel.mail.read(account, limited, (session) async {
       final inbox = (await session.folders())
           .where((folder) => folder.role == FolderRole.inbox)
           .firstOrNull;
@@ -62,22 +69,22 @@ Future<LookResult> lookForMail(
         last + 1,
         if (isKnown) first,
       ].reduce((a, b) => a > b ? a : b);
-      final heads = isKnown
-          ? await session.heads(came.take(_maxNews).toList())
+      final fitting = isKnown
+          ? await _fitting(session, came, trigger)
           : const <MailHead>[];
       final news = [
-        for (final head in heads)
-          if (_fits(head, trigger))
-            mailLine(
-              head,
-              MailId(
-                account: account.id,
-                folder: inbox.path,
-                validity: open.validity,
-                uid: head.uid,
-              ),
-              kernel.host.status.timeZone,
+        for (final head in fitting.take(_maxNews))
+          mailLine(
+            head,
+            MailId(
+              account: account.id,
+              folder: inbox.path,
+              validity: open.validity,
+              uid: head.uid,
             ),
+            kernel.host.status.timeZone,
+          ),
+        if (fitting.length > _maxNews) 'More came than these.',
       ];
       return Arrived(
         marks: {
@@ -90,8 +97,36 @@ Future<LookResult> lookForMail(
     });
   } on MailFailure catch (failure) {
     return NotSeen(_reasonOf(failure, account, kernel.say));
+  } on CancelledException {
+    if (cancel.isCancelled) rethrow;
+    return NotSeen(
+      _reasonOf(MailFailure(MailProblem.noAnswer), account, kernel.say),
+    );
+  } finally {
+    limit.cancel();
+    limited.dispose();
   }
 }
+
+/// The emails among [uids] that count, the newest first. All that came are
+/// looked at: a night of newsletters must not hide the one that is waited for.
+Future<List<MailHead>> _fitting(
+  ImapSession session,
+  List<int> uids,
+  MailCame trigger,
+) async {
+  final fitting = <MailHead>[];
+  final all = uids.take(_mostLookedAt).toList();
+  for (var from = 0; from < all.length; from += _atOnce) {
+    final heads = await session.heads(all.skip(from).take(_atOnce).toList());
+    fitting.addAll(heads.where((head) => _fits(head, trigger)));
+    if (fitting.length > _maxNews) break;
+  }
+  return fitting;
+}
+
+const int _mostLookedAt = 2000;
+const int _atOnce = 100;
 
 /// Of more at once the newest are told.
 const int _maxNews = 50;

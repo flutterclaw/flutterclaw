@@ -234,6 +234,22 @@ void main() {
       expect(result.text, isNot(contains('terminal')));
     });
 
+    test(
+      'says how to go on when words of another language find nothing',
+      () async {
+        final result = await fixture.call('tool_search', {
+          'queries': ['avisarme cuando llegue'],
+        }, here);
+        expect(result.text, contains('in English'));
+        expect(result.text, contains('empty list'));
+        final search = fixture.tools
+            .offer(fixture.agent, by: owner)
+            .firstWhere((tool) => tool.name == 'tool_search');
+        expect('${search.parameters}', contains('In English'));
+        expect(search.description, contains('email'));
+      },
+    );
+
     test('shows only what could run', () async {
       fixture.host.tools.tools.addAll([
         hostTool('photo_wipe', risk: ToolRisk.control),
