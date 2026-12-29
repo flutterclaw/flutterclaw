@@ -46,8 +46,9 @@ abstract interface class Storage {
   /// moved in at all.
   Live<DateTime?> get oldVersionKeptUntil;
 
-  /// Deletes what version 1 has left behind.
-  Future<void> deleteOldVersion();
+  /// Deletes what version 1 has left behind. False when the saved sign-ins of its
+  /// browser are still there, because they could not be taken over.
+  Future<bool> deleteOldVersion();
 
   /// Deletes all agents, chats, keys and settings of this phone.
   Future<void> eraseEverything();

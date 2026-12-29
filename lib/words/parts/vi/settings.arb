@@ -183,6 +183,8 @@
   "settingsStorageOldMoveText": "Dữ liệu này sẽ thay thế trợ lý, đoạn chat, khóa và cài đặt đang có ở đây. Nếu muốn giữ chúng, hãy sao lưu trước.",
   "settingsStorageOldWhatsApp": "Khóa của liên kết WhatsApp cũ cũng bị xóa theo. Nếu WhatsApp chưa hoạt động ở đây, bạn sẽ phải liên kết lại.",
   "settingsStorageOldLoseText": "Trợ lý và đoạn chat từ phiên bản 1 chưa được chuyển. Sau bước này, tất cả sẽ mất vĩnh viễn.",
+  "settingsStorageOldSignInsTitle": "Phiên đăng nhập đã lưu vẫn còn ở đây",
+  "settingsStorageOldSignIns": "Chưa chuyển được các phiên đăng nhập mà trợ lý của bạn đã lưu trong trình duyệt của phiên bản 1, nên chúng chưa bị xóa. Mọi thứ khác đã được xóa. Hãy khởi động lại điện thoại rồi thử lại.",
   "settingsStorageOldText": "Việc này giải phóng {size}. Những gì chưa chuyển được sẽ mất vĩnh viễn, và phiên bản cũ của ứng dụng không đọc được dữ liệu của bạn nữa.",
   "settingsStorageDamaged": "Đoạn chat bị hỏng",
   "settingsStorageDamagedText": "Không đọc được tệp chứa đoạn chat và việc tự động, nên trợ lý đã bắt đầu với một tệp trống. Nếu có bản sao lưu, hãy khôi phục. Nếu không, người biết về cơ sở dữ liệu có thể lấy được đoạn chat từ tệp này. Xóa tệp khi bạn không cần nữa.",

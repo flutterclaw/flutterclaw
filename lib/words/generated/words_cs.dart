@@ -12811,6 +12811,14 @@ class WordsCs extends Words {
       'Vaši agenti a chaty z verze 1 nebyli přeneseni. Po tomto kroku budou nenávratně ztraceni.';
 
   @override
+  String get settingsStorageOldSignInsTitle =>
+      'Uložená přihlášení tu ještě jsou';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      'Přihlášení, která si vaši agenti uložili v prohlížeči verze 1, se zatím nepodařilo přenést, proto nebyla smazána. Vše ostatní je pryč. Restartujte telefon a zkuste to znovu.';
+
+  @override
   String settingsStorageOldText(String size) {
     return 'Uvolní se $size. Co se nepodařilo přenést, bude pak nenávratně ztraceno a stará verze aplikace už vaše data nepřečte.';
   }

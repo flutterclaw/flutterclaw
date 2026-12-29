@@ -183,6 +183,8 @@
   "settingsStorageOldMoveText": "Elles remplaceront les agents, discussions, clés et réglages présents ici. Si vous voulez garder ceux-ci, faites d’abord une sauvegarde.",
   "settingsStorageOldWhatsApp": "Les clés de votre ancienne connexion WhatsApp disparaissent avec elles. Si WhatsApp ne fonctionne pas encore ici, vous devrez le connecter à nouveau.",
   "settingsStorageOldLoseText": "Vos agents et discussions de la version 1 n’ont pas été transférés. Après cela, ils seront perdus définitivement.",
+  "settingsStorageOldSignInsTitle": "Les sessions enregistrées sont encore là",
+  "settingsStorageOldSignIns": "Les sessions que vos agents avaient enregistrées dans le navigateur de la version 1 n’ont pas encore pu être transférées, elles n’ont donc pas été supprimées. Tout le reste est supprimé. Redémarrez votre téléphone et réessayez.",
   "settingsStorageOldText": "Cela libère {size}. Ce qui n’a pas pu être transféré sera alors perdu définitivement, et l’ancienne version de l’app ne pourra plus lire vos données.",
   "settingsStorageDamaged": "Discussions endommagées",
   "settingsStorageDamagedText": "Le fichier de vos discussions et routines était illisible, vos agents sont donc repartis d’un fichier vide. Si vous avez une sauvegarde, restaurez-la. Sinon, une personne qui connaît les bases de données pourra peut-être en extraire des discussions. Supprimez-le quand vous n’en aurez plus besoin.",

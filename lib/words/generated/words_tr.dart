@@ -12718,6 +12718,13 @@ class WordsTr extends Words {
       '1. sürümdeki ajanlarınız ve sohbetleriniz taşınmadı. Bunun ardından kalıcı olarak kaybolurlar.';
 
   @override
+  String get settingsStorageOldSignInsTitle => 'Kayıtlı oturumlar hâlâ burada';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      'Ajanlarınızın 1. sürümün tarayıcısında kaydettiği oturumlar henüz taşınamadı, bu yüzden silinmedi. Geri kalan her şey silindi. Telefonunuzu yeniden başlatıp tekrar deneyin.';
+
+  @override
   String settingsStorageOldText(String size) {
     return 'Bu, $size yer açar. Taşınamayanlar kalıcı olarak kaybolur ve uygulamanın eski sürümü verilerinizi artık okuyamaz.';
   }

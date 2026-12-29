@@ -128,6 +128,36 @@ void main() {
     expect(File('$folder/b.signin.new').existsSync(), isFalse);
   });
 
+  test('what could not be written comes along as soon as it can', () async {
+    await writeOldProfile(old, 'a');
+    await writeOldProfile(old, 'b');
+    final folder = Directory('${root.path}/${KeptSignIns.folder}');
+    final shelf = signInsIn(root, keys: keys);
+    // No file can take this place, as when the storage is full.
+    final obstacle = Directory('${folder.path}/b.signin.new/x')
+      ..createSync(recursive: true);
+    expect(await shelf.settle(), isFalse);
+    expect(await shelf.all(), isEmpty);
+
+    obstacle.parent.deleteSync(recursive: true);
+    expect(await shelf.settle(), isTrue);
+    expect([for (final it in await shelf.all()) it.name], ['a', 'b']);
+  });
+
+  test('what was deleted does not come along again', () async {
+    await writeOldProfile(old, 'a');
+    await writeOldProfile(old, 'b');
+    // This one has to be tried again.
+    final obstacle = Directory('${root.path}/${KeptSignIns.folder}/b.signin/x')
+      ..createSync(recursive: true);
+    final shelf = signInsIn(root, keys: keys);
+    expect([for (final it in await shelf.all()) it.name], ['a']);
+    expect(await shelf.delete('a'), isTrue);
+    expect(await shelf.all(), isEmpty);
+    obstacle.parent.deleteSync(recursive: true);
+    expect([for (final it in await shelf.all()) it.name], ['b']);
+  });
+
   test('waits for a keychain that is locked', () async {
     await writeOldProfile(old, 'work');
     keys.isLocked = true;
@@ -156,8 +186,12 @@ void main() {
     File('${old.path}/half.enc').writeAsStringSync(
       (await encryptedAsBefore('{"domains": {"hidden-9f3a": ')),
     );
+    final whole = await encryptedAsBefore(jsonEncode(oldProfile()));
+    // As when the app was killed while it wrote: not a whole block at the end.
+    File('${old.path}/cut.enc').writeAsStringSync(whole.substring(0, 60));
+    File('${old.path}/bytes.enc').writeAsBytesSync([0xff, 0xfe, 0x80]);
     expect(await names(), ['fine']);
-    expect('$heard', contains('1 of 5 browser profiles taken over'));
+    expect('$heard', contains('1 of 7 browser profiles taken over'));
     for (final secret in ['hidden-9f3a', 'made-up', 'pears', oldProfileKey]) {
       expect('$heard', isNot(contains(secret)));
     }

@@ -183,6 +183,8 @@
   "settingsStorageOldMoveText": "Reemplaza los agentes, chats, claves y ajustes que hay ahora. Si quieres conservarlos, haz primero una copia de seguridad.",
   "settingsStorageOldWhatsApp": "Con ellos se van las claves de tu vínculo anterior de WhatsApp. Si WhatsApp aún no funciona aquí, tendrás que vincularlo de nuevo.",
   "settingsStorageOldLoseText": "Tus agentes y chats de la versión 1 no se han traído. Después de esto se pierden para siempre.",
+  "settingsStorageOldSignInsTitle": "Las sesiones guardadas siguen aquí",
+  "settingsStorageOldSignIns": "Las sesiones que tus agentes habían guardado en el navegador de la versión 1 aún no se han podido traer, así que no se han eliminado. Todo lo demás ya no está. Reinicia el teléfono e inténtalo de nuevo.",
   "settingsStorageOldText": "Se liberan {size}. Lo que no se pudo traer se pierde para siempre, y la versión anterior de la app ya no podrá leer tus datos.",
   "settingsStorageDamaged": "Chats dañados",
   "settingsStorageDamagedText": "No se pudo leer el archivo con tus chats y rutinas, así que los agentes empezaron con uno vacío. Si tienes una copia de seguridad, restáurala. Si no, alguien que sepa de bases de datos quizá pueda sacar chats de este archivo. Elimínalo cuando ya no lo necesites.",

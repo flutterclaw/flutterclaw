@@ -12681,6 +12681,13 @@ class WordsEn extends Words {
       'Your agents and chats from version 1 have not been moved. After this, they are lost for good.';
 
   @override
+  String get settingsStorageOldSignInsTitle => 'Saved sign-ins are still here';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      'The sign-ins that your agents had saved in the browser of version 1 could not be moved yet, so they were not deleted. Everything else is gone. Restart your phone and try again.';
+
+  @override
   String settingsStorageOldText(String size) {
     return 'This frees $size. What could not be moved is then lost for good, and the old version of the app can’t read your data any more.';
   }

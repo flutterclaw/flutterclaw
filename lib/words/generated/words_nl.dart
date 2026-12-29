@@ -12741,6 +12741,14 @@ class WordsNl extends Words {
       'Je agents en chats van versie 1 zijn niet overgezet. Hierna zijn ze voorgoed verloren.';
 
   @override
+  String get settingsStorageOldSignInsTitle =>
+      'Bewaarde aanmeldingen zijn er nog';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      'De aanmeldingen die je agents in de browser van versie 1 hadden bewaard, konden nog niet worden overgezet en zijn daarom niet verwijderd. Al het andere is weg. Start je telefoon opnieuw op en probeer het nog eens.';
+
+  @override
   String settingsStorageOldText(String size) {
     return 'Dit maakt $size vrij. Wat niet kon worden overgezet, is dan voorgoed verloren, en de oude versie van de app kan je gegevens niet meer lezen.';
   }

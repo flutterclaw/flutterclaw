@@ -12859,6 +12859,13 @@ class WordsPl extends Words {
       'Twoi agenci i czaty z wersji 1 nie zostali przeniesieni. Po tej operacji przepadną na zawsze.';
 
   @override
+  String get settingsStorageOldSignInsTitle => 'Zapisane logowania nadal tu są';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      'Logowań, które Twoi agenci zapisali w przeglądarce wersji 1, nie udało się jeszcze przenieść, więc nie zostały usunięte. Cała reszta została usunięta. Uruchom telefon ponownie i spróbuj jeszcze raz.';
+
+  @override
   String settingsStorageOldText(String size) {
     return 'Zwolni to $size. To, czego nie udało się przenieść, przepadnie wtedy na zawsze, a stara wersja aplikacji nie będzie już mogła czytać Twoich danych.';
   }

@@ -12862,6 +12862,14 @@ class WordsAr extends Words {
       'لم يُنقل وكلاؤك ومحادثاتك من الإصدار 1. بعد هذا ستضيع نهائيًا.';
 
   @override
+  String get settingsStorageOldSignInsTitle =>
+      'ما زالت تسجيلات الدخول المحفوظة هنا';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      'لم يمكن بعد نقل تسجيلات الدخول التي حفظها وكلاؤك في متصفح الإصدار 1، لذلك لم تُحذف. حُذف كل ما عداها. أعد تشغيل هاتفك وحاول مرة أخرى.';
+
+  @override
   String settingsStorageOldText(String size) {
     return 'يحرّر هذا $size. ما تعذّر نقله سيضيع عندئذٍ نهائيًا، ولن يتمكن الإصدار القديم من التطبيق من قراءة بياناتك بعد ذلك.';
   }

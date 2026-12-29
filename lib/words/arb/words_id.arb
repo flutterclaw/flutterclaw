@@ -3363,6 +3363,8 @@
   "settingsStorageOldMoveText": "Ini menggantikan agen, chat, kunci, dan pengaturan yang ada di sini sekarang. Jika ingin menyimpannya, buat cadangan dulu.",
   "settingsStorageOldWhatsApp": "Kunci tautan WhatsApp lama Anda ikut terhapus. Jika WhatsApp belum berfungsi di sini, Anda harus menautkannya lagi.",
   "settingsStorageOldLoseText": "Agen dan chat dari versi 1 belum dipindahkan. Setelah ini, semuanya hilang selamanya.",
+  "settingsStorageOldSignInsTitle": "Sesi masuk tersimpan masih ada",
+  "settingsStorageOldSignIns": "Sesi masuk yang disimpan agen Anda di browser versi 1 belum bisa dipindahkan, jadi tidak dihapus. Semua yang lain sudah terhapus. Mulai ulang ponsel Anda, lalu coba lagi.",
   "settingsStorageOldText": "Ini mengosongkan {size}. Yang tidak bisa dipindahkan akan hilang selamanya, dan versi lama aplikasi tidak bisa membaca data Anda lagi.",
   "settingsStorageDamaged": "Chat rusak",
   "settingsStorageDamagedText": "File berisi chat dan rutinitas Anda tidak bisa dibaca, sehingga agen mulai dengan file kosong. Jika punya cadangan, pulihkan. Jika tidak, orang yang paham database mungkin bisa mengambil chat dari file ini. Hapus jika sudah tidak diperlukan.",

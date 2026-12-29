@@ -54,7 +54,7 @@ final class PhoneParts {
     required this.files,
     required this.isInTalk,
     this.wrap = _asItIs,
-    this.settle = _nothing,
+    this.settle = _settled,
     this.close = _nothing,
   });
 
@@ -73,13 +73,14 @@ final class PhoneParts {
   /// Lies around all pages. Agents take pictures there.
   final TransitionBuilder wrap;
 
-  /// What is still to be done with the data of an earlier version. It can wait
-  /// until the agents work.
-  final Future<void> Function() settle;
+  /// Takes over what version 1 had saved for the browser of its agents. It can
+  /// wait until the agents work. Returns whether nothing of it is left.
+  final Future<bool> Function() settle;
   final Future<void> Function() close;
 
   static Widget _asItIs(BuildContext context, Widget? child) => child!;
   static Future<void> _nothing() async {}
+  static Future<bool> _settled() async => true;
 }
 
 /// What the phone has to know about the app.

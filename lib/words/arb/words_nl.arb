@@ -3363,6 +3363,8 @@
   "settingsStorageOldMoveText": "Dit vervangt de agents, chats, sleutels en instellingen die hier nu staan. Wil je die houden, maak dan eerst een back-up.",
   "settingsStorageOldWhatsApp": "De sleutels van je oude WhatsApp-koppeling gaan mee weg. Als WhatsApp hier nog niet werkt, moet je het opnieuw koppelen.",
   "settingsStorageOldLoseText": "Je agents en chats van versie 1 zijn niet overgezet. Hierna zijn ze voorgoed verloren.",
+  "settingsStorageOldSignInsTitle": "Bewaarde aanmeldingen zijn er nog",
+  "settingsStorageOldSignIns": "De aanmeldingen die je agents in de browser van versie 1 hadden bewaard, konden nog niet worden overgezet en zijn daarom niet verwijderd. Al het andere is weg. Start je telefoon opnieuw op en probeer het nog eens.",
   "settingsStorageOldText": "Dit maakt {size} vrij. Wat niet kon worden overgezet, is dan voorgoed verloren, en de oude versie van de app kan je gegevens niet meer lezen.",
   "settingsStorageDamaged": "Beschadigde chats",
   "settingsStorageDamagedText": "Het bestand met je chats en routines kon niet worden gelezen, dus begonnen je agents met een leeg bestand. Heb je een back-up, herstel die dan. Anders kan iemand met verstand van databases er misschien chats uit halen. Verwijder het als je het niet meer nodig hebt.",

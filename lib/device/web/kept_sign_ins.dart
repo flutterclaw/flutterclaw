@@ -46,21 +46,19 @@ final class KeptSignIns implements SignInShelf {
   bool _isSettled = false;
 
   /// Takes over what version 1 has saved, if that is still to be done. Whoever
-  /// uses the sign-ins waits for it; nobody else has to.
-  Future<void> settle() async {
+  /// uses the sign-ins waits for it; nobody else has to. Returns whether nothing
+  /// is left there that is worth keeping. Otherwise the next use tries again.
+  Future<bool> settle() async {
     try {
-      await _using(() async {});
+      return await _using(() async => _isSettled);
     } on PhoneFailed {
-      // The next use tries again.
+      return false;
     }
   }
 
   Future<T> _using<T>(Future<T> Function() work) => _mutex.run(() async {
     try {
-      if (!_isSettled) {
-        await _bringOver();
-        _isSettled = true;
-      }
+      if (!_isSettled) _isSettled = await _bringOver();
       return await work();
     } on SecretsUnavailable {
       throw const PhoneFailed(
@@ -76,16 +74,17 @@ final class KeptSignIns implements SignInShelf {
     }
   });
 
-  Future<void> _bringOver() async {
+  Future<bool> _bringOver() async {
     try {
       await _deleteUnfinished();
-      await _old.bringOver(
+      return await _old.bringOver(
         has: (name) => _fileOf(name).existsSync(),
         save: _write,
       );
     } on FileSystemException catch (error) {
-      // The next start tries again. Until then the user can make room here.
+      // What is here can be used all the same, and deleted to make room.
       _log.warning('Profiles of version 1 are left: ${kindOf(error)}');
+      return false;
     }
   }
 
@@ -229,7 +228,8 @@ final class KeptSignIns implements SignInShelf {
   @override
   Future<bool> delete(String name) => _using(() async {
     final file = _fileOf(name);
-    if (!file.existsSync()) return false;
+    final wasLeft = !_isSettled && await _old.delete(name);
+    if (!file.existsSync()) return wasLeft;
     await file.delete();
     return true;
   });

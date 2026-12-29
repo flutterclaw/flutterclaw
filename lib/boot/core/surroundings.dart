@@ -50,7 +50,7 @@ final class Surroundings {
 
   /// The keychain. Version 1 used the same one, under names of its own.
   final PhoneSecrets secrets;
-  final Future<void> Function() deleteOldSecrets;
+  final Future<void> Function({bool keepsSignIns}) deleteOldSecrets;
   final PhoneMaker makePhone;
 
   /// Plays the models. A top-level function, because it goes to another isolate.

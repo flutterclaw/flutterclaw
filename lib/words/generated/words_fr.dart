@@ -12787,6 +12787,14 @@ class WordsFr extends Words {
       'Vos agents et discussions de la version 1 n’ont pas été transférés. Après cela, ils seront perdus définitivement.';
 
   @override
+  String get settingsStorageOldSignInsTitle =>
+      'Les sessions enregistrées sont encore là';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      'Les sessions que vos agents avaient enregistrées dans le navigateur de la version 1 n’ont pas encore pu être transférées, elles n’ont donc pas été supprimées. Tout le reste est supprimé. Redémarrez votre téléphone et réessayez.';
+
+  @override
   String settingsStorageOldText(String size) {
     return 'Cela libère $size. Ce qui n’a pas pu être transféré sera alors perdu définitivement, et l’ancienne version de l’app ne pourra plus lire vos données.';
   }

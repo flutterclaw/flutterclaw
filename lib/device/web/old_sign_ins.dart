@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
+import 'dart:typed_data';
 
 import 'package:fc_client/fc_client.dart' show KeyStore;
 import 'package:fc_core/fc_core.dart';
@@ -39,32 +41,52 @@ final class OldSignIns {
   final File _done;
   final KeyStore _keys;
 
-  Future<void> bringOver({
+  /// Returns whether nothing is left to do. What cannot be used at all does not
+  /// count, but what the phone could not read or write now does.
+  Future<bool> bringOver({
     required bool Function(String name) has,
     required SaveSignIns save,
   }) async {
-    if (!directory.existsSync() || _done.existsSync()) return;
+    if (!directory.existsSync() || _done.existsSync()) return true;
     final files = [
       for (final entity in directory.listSync())
         if (entity is File && entity.path.endsWith('.enc')) entity,
     ]..sort((a, b) => a.path.compareTo(b.path));
     final key = files.isEmpty ? null : _keyIn(await _keys.read(keyName));
     var taken = 0;
+    var isDone = true;
     for (final file in files) {
       final name = p.basenameWithoutExtension(file.path);
       final isName = SignInShelf.isName(name);
       if (isName && has(name)) continue;
-      final old = isName && key != null ? await _read(file, key) : null;
-      if (old == null || !await save(name, old.signIns, old.savedAt)) {
-        _log.warning('A browser profile of version 1 cannot be used');
-      } else {
-        taken++;
+      try {
+        final old = isName && key != null ? await _read(file, key) : null;
+        if (old == null || !await save(name, old.signIns, old.savedAt)) {
+          _log.warning('A browser profile of version 1 cannot be used');
+        } else {
+          taken++;
+        }
+      } on FileSystemException catch (error) {
+        _log.warning(
+          'A browser profile of version 1 is left: ${kindOf(error)}',
+        );
+        isDone = false;
       }
     }
-    await _done.create(recursive: true);
+    if (isDone) await _done.create(recursive: true);
     if (files.isNotEmpty) {
       _log.info('$taken of ${files.length} browser profiles taken over');
     }
+    return isDone;
+  }
+
+  /// Deletes the profile [name], which would come along again otherwise. False
+  /// when there is none.
+  Future<bool> delete(String name) async {
+    final file = File(p.join(directory.path, '$name.enc'));
+    if (!file.existsSync()) return false;
+    await file.delete();
+    return true;
   }
 
   static List<int>? _keyIn(String? hex) =>
@@ -83,10 +105,13 @@ final class OldSignIns {
       final size = await file.length();
       // Base64 makes three bytes four.
       if (size > SignInShelf.mostBytes * 3 ~/ 2) return null;
-      final text = await file.readAsString();
+      final bytes = await file.readAsBytes();
       final modified = file.lastModifiedSync();
-      return await Isolate.run(() => _opened(key, text, modified));
-    } on Exception catch (error) {
+      return await Isolate.run(() => _opened(key, bytes, modified));
+    } on FileSystemException {
+      rethrow;
+    } on Object catch (error) {
+      // Whatever is in it, it must not stop the others.
       _log.info('A browser profile was not read: ${kindOf(error)}');
       return null;
     }
@@ -94,10 +119,10 @@ final class OldSignIns {
 
   static Future<({SignIns signIns, DateTime savedAt})?> _opened(
     List<int> key,
-    String text,
+    Uint8List bytes,
     DateTime modified,
   ) async {
-    final json = await openOldSignIns(key, text);
+    final json = await openOldSignIns(key, latin1.decode(bytes));
     final domains = json.object('domains');
     if (domains == null) return null;
     final signIns = SignIns.fromJson({

@@ -12635,6 +12635,14 @@ class WordsVi extends Words {
       'Trợ lý và đoạn chat từ phiên bản 1 chưa được chuyển. Sau bước này, tất cả sẽ mất vĩnh viễn.';
 
   @override
+  String get settingsStorageOldSignInsTitle =>
+      'Phiên đăng nhập đã lưu vẫn còn ở đây';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      'Chưa chuyển được các phiên đăng nhập mà trợ lý của bạn đã lưu trong trình duyệt của phiên bản 1, nên chúng chưa bị xóa. Mọi thứ khác đã được xóa. Hãy khởi động lại điện thoại rồi thử lại.';
+
+  @override
   String settingsStorageOldText(String size) {
     return 'Việc này giải phóng $size. Những gì chưa chuyển được sẽ mất vĩnh viễn, và phiên bản cũ của ứng dụng không đọc được dữ liệu của bạn nữa.';
   }

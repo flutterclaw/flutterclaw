@@ -151,9 +151,15 @@ What the browser of the agents was signed in to last stays: it is the same store
 The browser profiles that an agent had saved under a name with `save_profile` (`browser_profiles/*.enc`) become saved sign-ins of the
 same name, which `browser_sign_ins` loads. The app does this itself (`OldSignIns`), after the agents have started, because the files and
 their key belong to the phone and not to an agent. It happens once, also on a phone that has gone through 2.0.0, as long as
-the files are there. A name that exists already wins. One that cannot be read is left out. When the app ends in between, it begins
-again and leaves alone what is there. The old files stay as they are until the data of version 1 is deleted. Version 1 knew the
-`localStorage` only of the page that was open; that of the others stays as it is when the profile is loaded.
+the files are there. A name that exists already wins. One that cannot be read, such as a cut file, is left out and stops no other.
+When the app ends in between, the storage is full or the keychain is locked, it is not done: the next use and the next start try
+again and leave alone what is there. The old files stay as they are until the data of version 1 is deleted; only a name that an agent
+deletes before all are taken over goes there too, or it would come back. Version 1 knew the `localStorage` only of the page
+that was open; that of the others stays as it is when the profile is loaded, and the answer says so.
+
+When the user deletes the data of version 1, the profiles are taken over first (`Replacing.deleteOldVersion`). If that fails, the
+rest is deleted to make room and it is tried once more. If it still fails, their folder and their key stay, the user is told, and
+can delete again later. **Delete everything** and **Sign out of all websites** do not wait for that.
 
 ## What is not brought over
 

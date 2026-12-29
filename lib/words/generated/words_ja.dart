@@ -12318,6 +12318,13 @@ class WordsJa extends Words {
       'バージョン1のエージェントとチャットは引き継がれていません。この操作の後は完全に失われます。';
 
   @override
+  String get settingsStorageOldSignInsTitle => '保存したサインイン状態は残っています';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      'エージェントがバージョン1のブラウザで保存したサインイン状態は、まだ引き継げていないため削除していません。それ以外はすべて削除しました。スマートフォンを再起動して、もう一度お試しください。';
+
+  @override
   String settingsStorageOldText(String size) {
     return '$sizeの空きができます。引き継げなかったものは完全に失われ、旧バージョンのアプリでもデータを読めなくなります。';
   }

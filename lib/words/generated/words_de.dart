@@ -12768,6 +12768,14 @@ class WordsDe extends Words {
       'Deine Agenten und Chats aus Version 1 wurden nicht übernommen. Nach dem Löschen sind sie endgültig verloren.';
 
   @override
+  String get settingsStorageOldSignInsTitle =>
+      'Gespeicherte Anmeldungen sind noch da';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      'Die Anmeldungen, die deine Agenten im Browser von Version 1 gespeichert hatten, konnten noch nicht übernommen werden und wurden deshalb nicht gelöscht. Alles andere ist weg. Starte dein Telefon neu und versuche es noch einmal.';
+
+  @override
   String settingsStorageOldText(String size) {
     return 'Dadurch werden $size frei. Was nicht übernommen werden konnte, ist dann endgültig verloren, und die alte Version der App kann deine Daten nicht mehr lesen.';
   }
