@@ -57,7 +57,19 @@ void main() {
       await tester.enterText(find.byType(EditableText).at(1), 'test-password');
       app.thisPhone.mail.fault = const MailFault(MailProblem.notFound);
       await tester.pumpAndSettle();
+      // Below the screen where the texts are long.
       final button = find.widgetWithText(FcButton, words.emailConnect);
+      await tester.scrollUntilVisible(
+        button,
+        200,
+        // Every field has one of its own.
+        scrollable: find
+            .ancestor(
+              of: find.byType(EditableText).first,
+              matching: find.byType(Scrollable),
+            )
+            .last,
+      );
       await tester.ensureVisible(button);
       await tester.pumpAndSettle();
       await tester.tap(button);
