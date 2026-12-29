@@ -192,8 +192,10 @@ copied. No more than one line of a transcript is in memory at a time.
 | `config.json`: `email_accounts` | `email_accounts.<id>`, always encrypted, with the password from the keychain. Version 1 had no page for them, so only who wrote them into the file has any. Without a password, or without usable servers, the user is told |
 | `workspace/sessions/*.jsonl` | Sessions and messages in `state.db`, chats without an index entry included |
 | `rewind` and `compaction` entries | Hidden and summarised rows, as in version 2. They are replayed in order: what was taken back stays away, and nothing else does. The numbers in them count what version 1 had in memory. After a restart or a summary that was not always the conversation, because it brought back messages that had been taken back and left out later ones, so the memory is replayed as well |
-| Web address `POST /v1/tasks` | The same address, port and key. A program goes on in the conversation it names, and none is refused because others run. Any name of the phone is taken there, as a tunnel needs it |
-| Conversations before a reset | Ended sessions that lead to the present one |
+| Web address `POST /v1/tasks` | The same address, port and key. A program goes on in the conversation it names, whatever the name is: version 1 noted by which way a message came (`channelType`). None is refused because others run. Any name of the phone is taken there, as a tunnel needs it |
+| Conversations before a reset | Ended sessions that lead to the present one, also when that is still empty because `/new` was the last thing in a messenger. The empty one keeps its model, is not counted, and is where the results of routines go on arriving |
+| `agent:<agent>:…`, and `…_bg_<time>` of a task that `/bg` started | Conversations of helpers, which are not among the chats of the user. In a messenger they are no chat: nobody has that id |
+| Tokens and cost in `sessions.json` | They stay with the conversation, for `/usage`. How many requests there were, and on which days, is not known |
 | Session key `telegram:123` | `agent:default:telegram:direct:123`, or `group` when the chat id is one. On WhatsApp a person has [their number](#whatsapp) there. Where version 1 knew less about a chat than this version, its conversation goes on [with the next message](#telegram-discord-slack-and-signal) |
 | Images and documents inside messages | `media/` |
 | The home directory in Linux | The home of `default` there, when Linux is installed again; on an iPhone its directory `flutterclaw-1`. All agents had one in version 1 |
@@ -333,6 +335,7 @@ The importers run once more, into a home beside the real one, and only these pie
 | The heartbeat, and routines with a day and a weekday or a step larger than its field | 2.0.0 had paused the routine, and nobody has changed it |
 | [What routines may do](#what-routines-may-go-on-to-do) | nobody has changed the routine |
 | Conversations on WhatsApp under the number of the person | version 1 knew it |
+| Conversations of helpers and programs that 2.0.0 took for some of the user | nobody has written in them since. What `/bg` had started in a messenger leaves it anyway, and is a chat of the app if somebody has |
 | Results of a routine to a messenger | nobody has changed the routine, and it is the same bot or number. [Which chat](#where-results-of-routines-go) depends on who may write now. For WhatsApp, which 2.0.0 did not have, they wait until it is set up, with the old link or a new one, and somebody can write there |
 | Who wrote [where everybody could](#where-everybody-could-write) | it is the same bot or number, there is no fixed list, and the user has not said who they are. The only one is let in if nobody else has been since, nobody was taken off the list, and they were not turned down |
 | The address of a Signal server with a name and a password | 2.0.0 had left it out, and nobody has entered another one or another number since. Signal is turned on again if it was on |
@@ -365,6 +368,9 @@ Conversations on Telegram, Discord, Slack and Signal need nothing of this. They 
 whichever version brought them over. But what happened with 2.0.0 stays:
 
 - A conversation that began with it, because the old one was not found, does not become one with the old one. The newer one goes on.
+- A conversation that somebody had ended with `/new` just before the update has gone on. The results of routines arrive in that chat
+  again, but the conversation is not ended a second time.
+- Tokens and cost of the time before 2.0.0 are not added. These conversations have counted anew since.
 - Results that were in the app instead of a messenger are not sent there afterwards.
 - What somebody wrote where 2.0.0 did not answer, such as in a channel of Discord, was not kept and gets no answer.
 - Whoever was turned down when it asked about them stays out, also if it was the user. The page of the messenger can add them.
