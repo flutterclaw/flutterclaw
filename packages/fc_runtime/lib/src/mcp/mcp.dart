@@ -81,6 +81,15 @@ final class LocalMcp implements McpService, McpToolSource {
     if (!await _settings.addresses.hideKeys()) {
       _log.warning('A key in an address stays in the settings');
     }
+    try {
+      _catalog.hideKeys(
+        current: {
+          for (final server in _settings.servers) _settings.identityOf(server),
+        },
+      );
+    } on Object catch (error) {
+      _log.warning('A key stays in a list of tools: ${error.runtimeType}');
+    }
   }
 
   void _onLinux(bool isReady) {
@@ -130,11 +139,45 @@ final class LocalMcp implements McpService, McpToolSource {
     McpServer server, {
     String? credential,
     Map<String, String> headers = const {},
-  }) async {
-    final name = server.name;
+  }) => _save(server.name, () => server, credential, headers);
+
+  /// [wish] is asked once nobody else changes a server.
+  Future<McpServer> _save(
+    String name,
+    McpServer Function() wish,
+    String? credential,
+    Map<String, String> headers,
+  ) async {
     checkServerName(name);
-    final url = server.url;
-    if (url == null) return _saveChoices(server, credential);
+    final server = await _settings.lock.run(() async {
+      final server = wish();
+      await (server.url == null
+          ? _storeChoices(server, credential)
+          : _store(server, credential, headers));
+      return server;
+    });
+    if (server.url == null) {
+      if (!server.isEnabled) await _unlink(name);
+      _learn(name);
+      return _view(_required(name));
+    }
+    await _unlink(name);
+    // Connecting announces the new state itself.
+    if (server.isEnabled) {
+      await _refreshQuietly(name);
+    } else {
+      _kernel.toolsChanged();
+    }
+    return _view(_required(name));
+  }
+
+  Future<void> _store(
+    McpServer server,
+    String? credential,
+    Map<String, String> headers,
+  ) async {
+    final name = server.name;
+    final url = server.url!;
     final problem = refusalOfUrl(url, isTrusted: true);
     if (problem != null) throw invalid('url', problem);
     final token = credential?.trim();
@@ -181,15 +224,10 @@ final class LocalMcp implements McpService, McpToolSource {
         },
       }),
     );
-    await _unlink(name);
-    if (!isSame) await _forgetOther(name, before);
-    // Connecting announces the new state itself.
-    if (server.isEnabled) {
-      await _refreshQuietly(name);
-    } else {
-      _kernel.toolsChanged();
-    }
-    return _view(_required(name));
+    if (isSame) return;
+    // It must not run any more when its files are deleted.
+    if (before?.program != null) await _unlink(name);
+    await _forgetOther(name, before);
   }
 
   @override
@@ -220,7 +258,7 @@ final class LocalMcp implements McpService, McpToolSource {
   }
 
   /// What anybody who may change settings can change about a program.
-  Future<McpServer> _saveChoices(McpServer server, String? credential) async {
+  Future<void> _storeChoices(McpServer server, String? credential) async {
     final name = server.name;
     if (credential != null) {
       throw invalid(
@@ -245,9 +283,6 @@ final class LocalMcp implements McpService, McpToolSource {
         },
       },
     });
-    if (!server.isEnabled) await _unlink(name);
-    _learn(name);
-    return _view(_required(name));
   }
 
   @override
@@ -258,11 +293,13 @@ final class LocalMcp implements McpService, McpToolSource {
     final name = server.name;
     checkServerName(name);
     checkProgram(server.program!, values);
-    final before = _settings.find(name);
     await _unlink(name);
-    // First, because it can fail: the program must not find these files.
-    if (!_isSame(before, server)) await _forgetOther(name, before);
-    await _settings.storeProgram(server, values);
+    await _settings.lock.run(() async {
+      final before = _settings.find(name);
+      // First, because it can fail: the program must not find these files.
+      if (!_isSame(before, server)) await _forgetOther(name, before);
+      await _settings.storeProgram(server, values);
+    });
     _learn(name);
     return _view(_required(name));
   }
@@ -299,23 +336,26 @@ final class LocalMcp implements McpService, McpToolSource {
 
   @override
   Future<void> remove(String name) async {
-    final server = _required(name);
+    _required(name);
     await _unlink(name);
-    // First, because it can fail and be repeated: the next server with this name
-    // must not find the files of this one.
-    if (server.program != null) await _sandbox.forget(name);
-    await _kernel.config.patch({
-      'mcp_servers': {name: null},
+    await _settings.lock.run(() async {
+      final server = _required(name);
+      // First, because it can fail and be repeated: the next server with this
+      // name must not find the files of this one.
+      if (server.program != null) await _sandbox.forget(name);
+      await _kernel.config.patch({
+        'mcp_servers': {name: null},
+      });
+      await _settings.forget(name);
+      _catalog.forget(name);
+      _forgetRules(name);
     });
-    await _settings.forget(name);
-    _catalog.forget(name);
-    _forgetRules(name);
     _kernel.toolsChanged();
   }
 
   @override
   Future<McpServer> removeCredential(String name) async {
-    return save(_required(name), credential: '');
+    return _save(name, () => _required(name), '', const {});
   }
 
   @override

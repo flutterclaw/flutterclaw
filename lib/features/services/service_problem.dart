@@ -55,12 +55,12 @@ class ServiceProblem extends StatelessWidget {
                 Semantics(
                   header: true,
                   child: WholeWords(
-                    isInAddress
+                    needsKey && service.hasCredential
+                        ? words.servicesRefused
+                        : isInAddress
                         ? words.servicesAddressKey
                         : needsKey
-                        ? service.hasCredential
-                              ? words.servicesRefused
-                              : words.servicesWantsKey
+                        ? words.servicesWantsKey
                         : service.program == null
                         ? words.servicesUnreachable
                         : words.servicesProgramFailed,
@@ -88,6 +88,18 @@ class ServiceProblem extends StatelessWidget {
                         : onAgain,
                   ),
                 ),
+                // Nobody can know which of the two the service has refused.
+                if (isInAddress) ...[
+                  const SizedBox(height: FcSpace.x2),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: FcButton(
+                      label: words.servicesEnterKey,
+                      kind: FcButtonKind.secondary,
+                      onPressed: isBusy ? null : onKey,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

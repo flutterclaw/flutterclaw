@@ -89,17 +89,27 @@ void main() {
         'https://m.example/s/***/sse?key=***',
         'https://m.example/s/one/sse?key=two',
       ),
-      // Nobody can say which of them is left.
-      ('https://m.example/s/***/mcp', 'https://m.example/s/***/mcp'),
+      // One key is renewed or removed.
+      ('https://m.example/s/***/mcp', 'https://m.example/s/one/mcp'),
+      (
+        'https://m.example/s/***/mcp?key=new',
+        'https://m.example/s/one/mcp?key=new',
+      ),
+      (
+        'https://m.example/s/new/mcp?key=***',
+        'https://m.example/s/new/mcp?key=two',
+      ),
+      // The path is another one, with the key in it.
+      (
+        'https://m.example/v2/s/***/mcp?q=***',
+        'https://m.example/v2/s/one/mcp?q=two',
+      ),
+      // Nobody can say what they stand for.
+      ('https://m.example/s/new/mcp?q=***', null),
+      ('https://m.example/s/***/mcp?key=***&q=***', null),
       // Another server gets nothing.
-      (
-        'https://x.example/s/***/mcp?key=***',
-        'https://x.example/s/***/mcp?key=***',
-      ),
-      (
-        'http://m.example/s/***/mcp?key=***',
-        'http://m.example/s/***/mcp?key=***',
-      ),
+      ('https://x.example/s/***/mcp?key=***', null),
+      ('http://m.example/s/***/mcp?key=***', null),
       (
         'https://m.example/s/new/mcp?key=new',
         'https://m.example/s/new/mcp?key=new',
@@ -111,9 +121,18 @@ void main() {
           shown: shown,
           whole: whole,
         );
-        expect('$filled', expected);
+        expect(filled?.toString(), expected);
       });
     }
+
+    test('keep their parameter when the order is another one', () {
+      final filled = withoutStars(
+        Uri.parse('https://m.example/mcp?token=***&api_key=***'),
+        shown: Uri.parse('https://m.example/mcp?api_key=***&token=***'),
+        whole: 'https://m.example/mcp?api_key=one&token=two',
+      );
+      expect('$filled', 'https://m.example/mcp?token=two&api_key=one');
+    });
 
     test('never turn into another host', () {
       const whole = 'https://m.example/@owner/mcp?key=two';
@@ -127,10 +146,7 @@ void main() {
           shown: Uri.parse(shown),
           whole: whole,
         );
-        expect([
-          Uri.parse(whole).host,
-          Uri.parse(typed).host,
-        ], contains(filled.host));
+        expect(filled?.host, anyOf(isNull, 'm.example'));
       }
     });
 

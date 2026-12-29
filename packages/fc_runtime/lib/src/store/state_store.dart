@@ -88,6 +88,10 @@ final class StateStore {
   /// Costs a write to the flash memory.
   T durable<T>(T Function() body) => _db.durable(body);
 
+  /// Like [transaction], and nothing that is deleted or replaced stays in the
+  /// file.
+  T erasing<T>(T Function() body) => _db.erasing(body);
+
   void checkpoint() => _db.checkpoint();
 
   /// Whether the last write failed because the phone has no space left.

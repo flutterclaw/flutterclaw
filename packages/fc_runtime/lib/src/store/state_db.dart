@@ -280,6 +280,17 @@ final class StateDb {
     }
   }
 
+  /// Like [transaction], and what is deleted or replaced is also gone from the
+  /// file. Otherwise it stays there until its place is needed.
+  T erasing<T>(T Function() body) {
+    _db.execute('PRAGMA secure_delete = ON');
+    try {
+      return transaction(body);
+    } finally {
+      _db.execute('PRAGMA secure_delete = OFF');
+    }
+  }
+
   /// Moves the write-ahead log into the main file. Cheap; call it when the app
   /// goes to the background.
   void checkpoint() => _db.execute('PRAGMA wal_checkpoint(PASSIVE)');

@@ -102,6 +102,18 @@ void main() {
       );
     }
     expect(redactSecrets('api_key=***abcdef'), 'api_key=[redacted]');
+    // Only the app writes three stars, and only an address goes on after them.
+    for (final (text, clean) in [
+      ('password=***#mysecret99', 'password=[redacted]'),
+      ('password: *&Hunter2secret', 'password: [redacted]'),
+      ('{"password":"*#Hunter2secret"}', '{"password":"[redacted]"}'),
+      ('api_key: *&abcdef1234', 'api_key: [redacted]'),
+      ('password=***&mysecret99', 'password=[redacted]'),
+      ('/mcp?api_key=*&abcdef1234', '/mcp?api_key=[redacted]&abcdef1234'),
+      ('password=***', 'password=***'),
+    ]) {
+      expect(redactSecrets(text), clean);
+    }
     expect(redactSecrets('/mcp?token=***a'), '/mcp?token=[redacted]');
   });
 

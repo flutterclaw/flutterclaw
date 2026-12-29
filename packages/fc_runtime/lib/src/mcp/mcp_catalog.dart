@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:fc_core/fc_core.dart';
 
 import '../kernel/kernel.dart';
+import '../tools/net/shown_address.dart';
 import 'mcp_tool.dart';
 
 /// The tools of a server as they were last listed.
@@ -82,6 +83,29 @@ final class McpCatalog {
   void forget(String server) {
     _cache.remove(server);
     _kernel.storage.write('$_prefix$server', null);
+  }
+
+  /// Takes keys out of the addresses that lists were stored with. Those that are
+  /// [current] stay, because their server still has them.
+  void hideKeys({required Set<String> current}) {
+    for (final MapEntry(:key, :value)
+        in _kernel.storage.readAll(_prefix).entries) {
+      final json = tryDecodeJsonObject(value);
+      final identity = json?.str('url') ?? '';
+      if (!identity.startsWith(RegExp('https?://')) ||
+          current.contains(identity)) {
+        continue;
+      }
+      final url = Uri.tryParse(identity);
+      if (url == null || shownAddress(url) == url) continue;
+      _cache.remove(key.substring(_prefix.length));
+      _kernel.store.erasing(
+        () => _kernel.storage.write(
+          key,
+          jsonEncode({...json!, 'url': '${shownAddress(url)}'}),
+        ),
+      );
+    }
   }
 
   StoredTools? _read(String server) {

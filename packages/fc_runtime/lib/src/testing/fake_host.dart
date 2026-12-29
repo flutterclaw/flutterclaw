@@ -140,17 +140,25 @@ final class FakeSecrets implements SecretStore {
   /// Called before each change, which does not happen if this throws.
   void Function(String name)? onChange;
 
+  /// What each operation waits for, as the keychain of a phone takes its time.
+  Future<void> Function()? takesTime;
+
   @override
-  Future<String?> read(String name) async => values[name];
+  Future<String?> read(String name) async {
+    await takesTime?.call();
+    return values[name];
+  }
 
   @override
   Future<void> write(String name, String value) async {
+    await takesTime?.call();
     onChange?.call(name);
     values[name] = value;
   }
 
   @override
   Future<void> delete(String name) async {
+    await takesTime?.call();
     onChange?.call(name);
     values.remove(name);
   }
