@@ -141,6 +141,8 @@ open
 link flutterclaw://chats
 see Filter
 tap Server
+# The page of an earlier chapter is still open there. Once more leaves it.
+tap Server
 tap Who has access
 tap OpenClaw app
 see Setup code

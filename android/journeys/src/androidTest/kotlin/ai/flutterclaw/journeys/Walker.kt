@@ -162,8 +162,10 @@ class Walker(private val companion: String?) {
                 .ifEmpty { null }
         }.flatten().toSet()
         val isCut = minOf(thing.frame.width(), thing.frame.height()) < leastSize
+        // A long list goes on under the bars, and at the lower edge the finger belongs to the system.
+        val isAtTheEdge = thing.middle.y > device.displayHeight - leastSize
         thing.isCovered =
-            isCut || all.drop(all.indexOf(thing.node) + 1).any { node ->
+            isCut || isAtTheEdge || all.drop(all.indexOf(thing.node) + 1).any { node ->
                 node.isClickable && node !in inside &&
                     Rect().also(node::getBoundsInScreen).contains(thing.middle.x, thing.middle.y)
             }
