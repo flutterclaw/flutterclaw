@@ -126,6 +126,8 @@ final class SubagentTask {
     this.maxTurns = 30,
     this.agentId,
     this.model,
+    this.continues,
+    this.timeLimit,
   });
 
   final String goal;
@@ -139,6 +141,13 @@ final class SubagentTask {
 
   /// Null for the model the helper would have by itself.
   final ModelRef? model;
+
+  /// An earlier subagent that goes on with this, knowing what it did; null for
+  /// a new one.
+  final String? continues;
+
+  /// Counted from its first step. Then it ends with what it has.
+  final Duration? timeLimit;
 }
 
 @immutable
@@ -148,11 +157,15 @@ final class SubagentHandle {
     required this.sessionId,
     required this.goal,
     required this.status,
+    this.agentId = '',
     this.text = '',
   });
 
   final String id;
   final String sessionId;
+
+  /// Whose conversation it is: the agent that works, or worked, there.
+  final String agentId;
   final String goal;
 
   /// `queued`, `running`, `completed`, `failed`, `interrupted`.
@@ -170,7 +183,15 @@ abstract interface class SubagentRunner {
   /// Most tasks that one call may start.
   static const int maxPerCall = 8;
 
-  /// Starts [tasks]. Those beyond the limit of parallel subagents wait.
+  /// Most subagents one below the other.
+  static const int deepest = 3;
+
+  /// Whether the setting `delegation.max_depth` lets [sessionId] start
+  /// subagents: it is a conversation, or a subagent that is not too deep.
+  bool mayStart(String sessionId);
+
+  /// Starts [tasks], or lets earlier subagents go on with them. Those beyond the
+  /// limit of parallel subagents wait, whoever started them.
   Future<List<SubagentHandle>> spawn(
     List<SubagentTask> tasks,
     ToolContext context,
@@ -179,10 +200,19 @@ abstract interface class SubagentRunner {
   /// Subagents of a session, newest first.
   List<SubagentHandle> of(String sessionId);
 
+  /// The latest subagents that other conversations of the same agent started.
+  List<SubagentHandle> earlier(ToolContext context, {int limit = 10});
+
+  /// Whether a session waits for subagents, or has not read all their results.
+  bool isAwaited(String sessionId);
+
   /// Hands a note to a running subagent. False when it no longer runs.
   Future<bool> steer(String id, String text, ToolContext context);
 
   Future<bool> stop(String id, ToolContext context);
+
+  /// Stops all that a session waits for. Nobody hears from them.
+  Future<void> stopAll(String sessionId);
 }
 
 /// The part of the delivery ledger the turn engine needs.

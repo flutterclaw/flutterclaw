@@ -117,7 +117,5 @@
   "welcomeNoteBrowser": "Melde dich neu bei Websites an",
   "welcomeNoteBrowserAbout": "Die Anmeldungen im Browser deiner Agenten wurden nicht übernommen.",
   "welcomeNoteSignal": "Neue Signal-Nachrichten beginnen neue Chats",
-  "welcomeNoteSignalAbout": "Die alten Chats kannst du weiter lesen.",
-  "welcomeNoteApple": "Linux ist nicht in dieser Version",
-  "welcomeNoteAppleAbout": "Deine Agenten können auf diesem Gerät keine Befehle mehr ausführen."
+  "welcomeNoteSignalAbout": "Die alten Chats kannst du weiter lesen."
 }

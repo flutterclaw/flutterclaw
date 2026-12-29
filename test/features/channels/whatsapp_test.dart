@@ -77,6 +77,7 @@ TestApp _linkedApp({
         state: fault == null ? 'connected' : 'needs_attention',
         accountName: '+34600000000',
         fault: fault,
+        listsGroups: true,
       ),
     );
   return app;
@@ -260,28 +261,148 @@ void main() {
   });
 
   group('a linked phone', () {
-    testWidgets('with the user’s number asks nothing about other people', (
+    testWidgets('with the user’s number begins with an empty list', (
       tester,
     ) async {
       final app = _linkedApp();
       await _open(tester, app);
       for (final text in [
         words.channelsWho,
-        words.channelsPeople,
-        words.channelsGroups,
+        words.channelsPolicyListOwn,
+        words.channelsPolicyAskOwn,
+        words.channelsPolicyOffOwn,
+        words.channelsNobodyOwn,
+        words.channelsPeopleOwn,
+        words.channelsGroupsOwn,
+      ]) {
+        expect(find.text(text), findsOneWidget, reason: text);
+      }
+      for (final text in [
         words.channelsAddOwner,
+        words.channelsNobody,
+        // Nobody could notice it yet.
         words.channelsReadReceipts,
         words.channelsFirst,
         words.channelsFirstSelf,
       ]) {
         expect(find.text(text), findsNothing, reason: text);
       }
+      // Its own ids are no people.
+      expect(find.textContaining('s.whatsapp.net'), findsNothing);
+      await tester.shoot('channels/whatsapp_own_number');
+    });
+
+    testWidgets('with the user’s number answers whom they add', (tester) async {
+      final app = _linkedApp();
+      Map<String, Object?> settings() =>
+          app.thisPhone.channels.settings['whatsapp']!;
+      await _open(tester, app);
+      await _tap(tester, words.channelsAddPerson);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(EditableText), '+34 611 111 111');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(words.channelsAddNow).last);
+      await tester.pumpAndSettle();
+      expect(settings()['allow_from'], ['34611111111@s.whatsapp.net']);
+      expect(settings()['dm_policy'], 'allowlist');
+      expect(find.text(words.channelsNobodyOwn), findsNothing);
+      expect(find.text(words.channelsReadReceipts), findsOneWidget);
+    });
+
+    testWidgets('chooses from the groups that the number is in', (
+      tester,
+    ) async {
+      final app = _linkedApp(
+        settings: {
+          'groups': {
+            '1@g.us': {'enabled': true},
+          },
+        },
+      );
+      app.thisPhone.channels.groups = const [
+        ChannelGroup(id: '1@g.us', title: 'Added before', members: 3),
+        ChannelGroup(id: '2@g.us', title: 'Family', members: 5),
+      ];
+      await _open(tester, app);
+      await _tap(tester, words.channelsAddGroup);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Added before'), findsNothing);
+      expect(find.text(words.channelsGroupSize(5)), findsOneWidget);
+      await tester.tap(find.textContaining('Family'));
+      await tester.pumpAndSettle();
+      expect(app.thisPhone.channels.settings['whatsapp']?['groups'], {
+        '1@g.us': {'enabled': true},
+        '2@g.us': {'enabled': true, 'require_mention': true},
+      });
+    });
+
+    testWidgets('answers everybody only after a warning', (tester) async {
+      final app = _linkedApp();
+      Object? policy() =>
+          app.thisPhone.channels.settings['whatsapp']?['dm_policy'];
+      final warning = find.text(
+        words.channelsPolicyOpenWarning(
+          StrangerBrake.mostInAnHour,
+          StrangerBrake.silence.inHours,
+        ),
+      );
+      await _open(tester, app);
+      expect(warning, findsNothing);
+      await _tap(tester, words.channelsPolicyOpen);
+      await tester.pumpAndSettle();
+      expect(warning, findsOneWidget);
+      await tester.shoot('channels/whatsapp_open_question');
+      await tester.tap(find.text(words.appCancel));
+      await tester.pumpAndSettle();
+      expect(policy(), 'allowlist');
+
+      await _tap(tester, words.channelsPolicyOpen);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(words.channelsPolicyOpenNow));
+      await tester.pumpAndSettle();
+      expect(policy(), 'open');
+      // It stays there while everybody can write.
+      expect(warning, findsOneWidget);
+      await tester.shoot('channels/whatsapp_open');
+    });
+
+    testWidgets('signs its answers until the user turns it off', (
+      tester,
+    ) async {
+      final app = _linkedApp(settings: {'sign_answers': null});
+      await _open(tester, app);
+      final row = find.ancestor(
+        of: find.text(words.channelsSigned),
+        matching: find.byType(FcSwitchRow),
+      );
+      expect(tester.widget<FcSwitchRow>(row).value, isTrue);
       await _tap(tester, words.channelsSigned);
       await tester.pumpAndSettle();
+      expect(tester.widget<FcSwitchRow>(row).value, isFalse);
       expect(
         app.thisPhone.channels.settings['whatsapp']?['sign_answers'],
-        isNot(true),
+        isFalse,
       );
+    });
+
+    testWidgets('with the user’s number nobody who asks is the user', (
+      tester,
+    ) async {
+      final app = _linkedApp(settings: {'dm_policy': 'ask'});
+      app.thisPhone.channels.requests.value = [
+        SenderRequest(
+          id: 'r1',
+          channel: 'whatsapp',
+          senderId: '34611111111@s.whatsapp.net',
+          senderName: 'Ana',
+          code: 'ABC',
+          preview: 'Hello',
+          createdAt: DateTime.now(),
+        ),
+      ];
+      await _open(tester, app);
+      expect(find.textContaining('Ana'), findsWidgets);
+      expect(find.text(words.channelsMe), findsNothing);
     });
 
     testWidgets('with a number of the agent has the rules of the others', (
@@ -314,7 +435,7 @@ void main() {
       expect(settings['whatsapp']?['mode'], 'self');
       // As when it is linked: the rules of the other choice do not stay.
       expect(settings['whatsapp']?['dm_policy'], 'allowlist');
-      expect(find.text(words.channelsWho), findsNothing);
+      expect(find.text(words.channelsPolicyListOwn), findsOneWidget);
       await _tap(tester, words.channelsWhatsappOther);
       await tester.pumpAndSettle();
       expect(settings['whatsapp']?['mode'], 'number');

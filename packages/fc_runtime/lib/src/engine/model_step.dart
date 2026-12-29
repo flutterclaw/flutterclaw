@@ -11,6 +11,7 @@ import 'history.dart';
 import 'model_call.dart';
 import 'parts.dart';
 import 'texts.dart';
+import 'thinking/asked_effort.dart';
 import 'turn.dart';
 
 final Logger _log = Logger('fc.engine.model');
@@ -90,14 +91,23 @@ final class ModelStep {
         LlmException(LlmFailure.notConfigured, 'No model is set up yet.'),
       );
     }
-    if (turn.modelCalls >= turn.maxCalls && !_isLastCall) {
+    final isLimit = turn.modelCalls >= turn.maxCalls;
+    if ((turn.isOutOfTime || isLimit || turn.isStuck) && !_isLastCall) {
       _isLastCall = true;
       // The tools stay in the request: without them the prompt cache would be
       // lost, and some providers refuse a history with calls but no tools.
-      turn.appendNudge(Nudge.callLimit);
+      turn.appendNudge(
+        turn.isOutOfTime
+            ? Nudge.timeLimit
+            : isLimit
+            ? Nudge.callLimit
+            : Nudge.goingInCircles,
+      );
     }
     final kernel = turn.kernel;
     final info = kernel.models.info(turn.models.first);
+    // The model of a call answers with its own voice and effort.
+    turn.askedEffort = turn.exchange == null ? askedEffort(turn, info) : null;
     final token = turn.lease.guard(turn.cancel);
     turn.interruptibleCall = token;
     final CallResult result;
@@ -107,6 +117,8 @@ final class ModelStep {
             kernel,
             turn.feed,
             isContinuation: turn.shown.isNotEmpty,
+            onModelChanged: (change) =>
+                turn.switchModel(change.from, change.to, change.error.failure),
             generate: turn.exchange?.generate,
           ).run(
             LlmRequest(
@@ -119,7 +131,7 @@ final class ModelStep {
               ),
               cancel: token,
               sessionId: turn.sessionId,
-              effort: turn.effort,
+              effort: turn.askedEffort ?? turn.chosenEffort,
               temperature: turn.agent.temperature,
               maxOutputTokens: turn.agent.maxOutputTokens,
               pacing: turn.pacing,
@@ -388,7 +400,11 @@ final class ModelStep {
       return const StepAgain();
     }
     if (turn.models.length > 1) {
-      turn.models.removeAt(0);
+      final silent = turn.models.first;
+      turn
+        ..switchModel(silent, turn.models[1], LlmFailure.incompleteResponse)
+        // It answers, though with nothing, and would do so for ever.
+        ..models.remove(silent);
       turn.feed.status(
         'fallback',
         _turn.kernel.say('Continuing with {model}', {

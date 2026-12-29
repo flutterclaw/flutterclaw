@@ -12,11 +12,14 @@ final class HeldInsets {
   /// In front again, but the bars are still those of the other page.
   bool _returning = false;
 
-  /// The insets of the window, or for what is not in front the ones it had.
+  /// The insets of the window, or for what is not in front the ones it had. [room]
+  /// is what a strip of the app takes of the window at its top: that comes and goes
+  /// at once, also behind another page.
   MediaQueryData of(
     MediaQueryData media, {
     required bool active,
     required TextDirection direction,
+    required double room,
   }) {
     if (active && !_active) _returning = _held != null;
     _active = active;
@@ -24,9 +27,10 @@ final class HeldInsets {
     if ((!active || _returning) && held?.window == media.size) {
       final was = held!.insets;
       // The sidebar goes to the other side with the language.
-      final insets = held.direction == direction
+      final sides = held.direction == direction
           ? was
           : was.copyWith(left: was.right, right: was.left);
+      final insets = sides.copyWith(top: sides.top + room);
       return media.copyWith(
         viewPadding: insets,
         padding: insets.copyWith(
@@ -36,7 +40,9 @@ final class HeldInsets {
     }
     if (active) {
       _held = (
-        insets: media.viewPadding,
+        insets: media.viewPadding.copyWith(
+          top: math.max(0, media.viewPadding.top - room),
+        ),
         window: media.size,
         direction: direction,
       );

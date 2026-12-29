@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../controls/button.dart';
 import '../../controls/identity/agent_orb.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/metrics.dart';
@@ -43,6 +44,7 @@ class FcVoiceView extends StatelessWidget {
     this.onPicture,
     this.pictureLabel = '',
     this.onKeyboard,
+    this.onMinimize,
     this.onInterrupt,
     this.interruptHint,
     this.note,
@@ -80,6 +82,9 @@ class FcVoiceView extends StatelessWidget {
 
   /// Goes on in writing.
   final VoidCallback? onKeyboard;
+
+  /// Goes on in an `FcCallStrip` above the other pages.
+  final VoidCallback? onMinimize;
   final VoidCallback onEnd;
 
   /// A tap on the orb, in every state: the agent stops to speak and listens, the
@@ -126,18 +131,38 @@ class FcVoiceView extends StatelessWidget {
               ],
             ),
           ),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              padding.left,
-              padding.top + FcSpace.x4,
-              padding.right,
-              padding.bottom + FcSpace.x4,
-            ),
-            child: _content(
-              context,
-              constraints.maxHeight - padding.vertical - FcSpace.x8,
-              wide: wide,
-            ),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  padding.left,
+                  padding.top + FcSpace.x4,
+                  padding.right,
+                  padding.bottom + FcSpace.x4,
+                ),
+                child: _content(
+                  context,
+                  constraints.maxHeight - padding.vertical - FcSpace.x8,
+                  wide: wide,
+                ),
+              ),
+              if (onMinimize case final onMinimize?)
+                PositionedDirectional(
+                  start: 0,
+                  top: 0,
+                  child: Padding(
+                    padding:
+                        padding.copyWith(bottom: 0) +
+                        const EdgeInsets.all(FcSpace.x2),
+                    child: FcIconButton(
+                      icon: FcIcon.down,
+                      label: context.chatStrings.minimize,
+                      onPressed: onMinimize,
+                    ),
+                  ),
+                ),
+            ],
           ),
         );
       },

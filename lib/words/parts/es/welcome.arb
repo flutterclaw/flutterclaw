@@ -117,7 +117,5 @@
   "welcomeNoteBrowser": "Inicia sesión otra vez en los sitios web",
   "welcomeNoteBrowserAbout": "No se trajeron las sesiones iniciadas en el navegador de tus agentes.",
   "welcomeNoteSignal": "Los mensajes nuevos de Signal empiezan chats nuevos",
-  "welcomeNoteSignalAbout": "Los chats anteriores siguen ahí para leerlos.",
-  "welcomeNoteApple": "Linux no está en esta versión",
-  "welcomeNoteAppleAbout": "Tus agentes ya no pueden ejecutar comandos en este dispositivo."
+  "welcomeNoteSignalAbout": "Los chats anteriores siguen ahí para leerlos."
 }

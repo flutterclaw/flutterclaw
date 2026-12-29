@@ -158,9 +158,9 @@ Add `--draft` to look at it first.
 
 ## 7. The Linux sandbox
 
-Only Android has it. It has two parts.
+It has two parts on Android and two on iOS.
 
-**PRoot** runs the Linux programs. Its binaries are in the repository, under `android/app/src/main/jniLibs`. To
+**PRoot** runs the Linux programs on Android. Its binaries are in the repository, under `android/app/src/main/jniLibs`. To
 build them again:
 
 ```sh
@@ -175,10 +175,18 @@ repository, so `git status` shows no difference. On a Mac this has not been trie
 To move to a newer PRoot, change the commit in the script, build, and run `scripts/ci/sandbox-conformance.sh`. Do
 not go back behind `60df4f2a`: older ones let a failed hard link move files of the app.
 
+**The machine** runs them on an iPhone or iPad. Its engine is compiled with the app from C
+(`packages/fc_native/ios/fc_native/Sources/FcVm`). The kernel and the program that starts everything in it lie in
+`packages/fc_native/ios/fc_native/Sources/fc_native/Machine`; build them again with `tool/iphone_linux/build.sh`, which names
+the version of Linux and its checksum. Change the version in `assets/licenses/iphone-linux.txt` with it: the license of Linux
+wants everybody who gets the app to find the source it was built from. Attach the archive of the source to the release on
+GitHub too, so that this does not depend on kernel.org.
+
 **The root file system** is not in the app. The phone downloads the Alpine minimal root file system from
 `dl-cdn.alpinelinux.org` when the sandbox is first installed, and checks its SHA-256. To move to a newer Alpine,
 change the version, sizes and checksums in
-`packages/fc_native/android/src/main/kotlin/ai/flutterclaw/fc_native/sandbox/SystemImage.kt`.
+`packages/fc_native/android/src/main/kotlin/ai/flutterclaw/fc_native/sandbox/SystemImage.kt` and in
+`packages/fc_native/ios/fc_native/Sources/fc_native/Sandbox/SystemImage.swift`.
 
 ## 8. The stores
 
@@ -190,8 +198,15 @@ and age are in [store-listing.md](store-listing.md).
 - **App Store:** upload the `.ipa` with [Transporter](https://apps.apple.com/app/transporter/id1450874784). After some minutes it is
   in App Store Connect under **TestFlight**. Install it from there over version 1, then choose the build in the version you submit,
   with a phased release.
-  China asks for a permit of its own for services with an AI, and the app offers providers that have none there. Unless you have one, leave
-  out mainland China under **Pricing and Availability**.
+  China asks for a permit of its own for services with an AI, and Apple once refused the app for offering companies
+  that have none there (guideline 5). The app does not offer them on a phone whose region is China mainland or whose App
+  Store account is Chinese; [models.md](models.md#in-mainland-china) lists them. Check it before you submit:
+  - On a phone without any account, set the first language to 简体中文 and the region to China mainland. **Models and
+    accounts** and **Connect an account** name none of those companies, **Settings → Voice** has no live calls, and a
+    search of the settings for “claude” finds nothing.
+  - On an iPhone with a sandbox account of the Chinese App Store the same is true whatever the language. Only a real
+    phone shows this.
+  - With an account that was connected before, that account is still there and answers.
 
 The icons are drawn by `python3 scripts/make-icons.py` from `assets/logo.png`: a light, a dark and a tinted one for iOS, two layers
 for Android. On a Mac with Xcode 26 or later you can go one step further and make a layered icon in Icon Composer from the same
@@ -216,11 +231,12 @@ true any more.
 | Health Connect: distance, exercise, resting heart rate, active energy, oxygen, weight | new | The same. Version 1 also asked for writing steps, which this one does not |
 | Contacts | yes | A declaration, once the app is built for Android 17 (`targetSdk` 37). Exact location gets one too |
 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, `SYSTEM_ALERT_WINDOW` | yes | No form |
+| `USE_EXACT_ALARM` | new | A declaration that alarms or a calendar are a core function of the app |
 | Notifications of other apps (`PostedListener`) | new | No form. It belongs to the data safety form |
 | Microphone, camera, calendar, activity | camera and activity are new | The data safety form. What the agent reads goes to the provider of the model that the user chose, so it is **collected** and **shared** |
 | Answers written by a model | | The declaration about AI-generated content, and a way to report an answer: **Report this answer** in its menu |
 
-There are no exact alarms and no notices that fill the screen, so the forms for these do not appear.
+There are no notices that fill the screen, so the form for these does not appear.
 
 Texts to paste. Each says what the app really does; change them with the app.
 
@@ -250,6 +266,12 @@ Video: **Routines → New routine → Repeat → When something happens → You 
 
 ```text
 The assistant can look at the newest photos when its user asks for it in a chat or from a messenger, for example "What does the receipt say that I just photographed?". The user may be away from the phone then, so the photo picker of the system cannot be used. The app reads only what the request needs, and works with "Selected photos" too. When the user adds a picture to a message, the photo picker is used.
+```
+
+**Exact alarms (USE_EXACT_ALARM)**
+
+```text
+The user asks an assistant to remind them at a time, for example "Remind me at 9 to call Ana". The phone keeps the reminder and shows it at that minute, also while the app is closed and without a network. The user sees all reminders in a list in the app and can delete them. Exact alarms are used for nothing else.
 ```
 
 **Foreground service: connectedDevice** ([help](https://support.google.com/googleplay/android-developer/answer/13392821))
@@ -306,6 +328,7 @@ only is made from a branch without these lines.
 | Health | There the lines `android.permission.health.*` that are not wanted |
 | Live calls with the screen off | In `packages/fc_native/android/src/main/AndroidManifest.xml` the permission `FOREGROUND_SERVICE_MICROPHONE` and the type `microphone` of the service |
 | Sound that goes on after leaving the app | There the permission `FOREGROUND_SERVICE_MEDIA_PLAYBACK` and the service with the type `mediaPlayback` |
+| Reminders to the minute | There the permission `USE_EXACT_ALARM`, and the limit `maxSdkVersion` of `SCHEDULE_EXACT_ALARM`. Reminders may then come late until the user allows them in the settings, and the app says so |
 | Linux | `android/app/src/main/jniLibs`. The app then says that there is none on this phone |
 
 Take the same names out of `scripts/ci/check-apk.sh` and of `ManifestTest.kt`, which make sure that nothing gets lost by accident.

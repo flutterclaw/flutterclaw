@@ -17,8 +17,6 @@
   "accountsDefaultFailing": "{company}, donde está tu modelo predeterminado, respondió con un error la última vez.",
   "accountsFix": "Resolver",
   "accountsFallbacks": "Si no responde",
-  "accountsFallbacksNone": "Agrega un segundo modelo, mejor si es de otro proveedor de IA. Responde cuando el primero no puede.",
-  "accountsFallbacksText": "Se prueban de arriba abajo.",
   "accountsFallbackAdd": "Agregar modelo alternativo",
   "accountsFallbackThere": "Ese modelo ya se usa aquí.",
   "accountsFallbackRemoved": "Se quitó el modelo alternativo",

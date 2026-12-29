@@ -60,8 +60,10 @@ final class ToolPolicy {
     String? sessionId,
     Set<String>? toolsets,
   }) {
-    final other = delegatorOf(_kernel, sessionId ?? by.subagentSessionId);
-    final agent = other == null ? own : boundBy(own, other);
+    final agent = boundBy(
+      own,
+      delegatorsOf(_kernel, sessionId ?? by.subagentSessionId),
+    );
     final descriptor = tool.descriptor;
     final origin = originOf(_kernel, by, sessionId);
     if (_excluded(tool, agent, by, origin, sessionId: sessionId) != null) {
@@ -177,13 +179,13 @@ final class ToolPolicy {
     required AgentProfile agent,
     ToolActionSummary? described,
   }) {
-    final other = delegatorOf(_kernel, context.sessionId);
+    final others = delegatorsOf(_kernel, context.sessionId);
     return _decide(
       tool,
       arguments,
       context,
-      agent: other == null ? agent : boundBy(agent, other),
-      delegator: other?.id,
+      agent: boundBy(agent, others),
+      delegators: [for (final other in others) other.id],
       described: described,
     );
   }
@@ -205,7 +207,7 @@ final class ToolPolicy {
     JsonMap arguments,
     ToolContext context, {
     required AgentProfile agent,
-    required String? delegator,
+    required List<String> delegators,
     ToolActionSummary? described,
   }) {
     final by = context.principal;
@@ -303,7 +305,7 @@ final class ToolPolicy {
         ((origin.isOwner || origin.surface == Surface.scheduled) &&
             // What was allowed one agent for good is not allowed another one
             // that borrows it.
-            [agent.id, ?delegator].every(
+            [agent.id, ...delegators].every(
               (id) => _kernel.store.rules.allows(
                 agentId: id,
                 toolName: tool.name,
@@ -319,7 +321,8 @@ final class ToolPolicy {
         kept.every(isKept);
     // The user has allowed what the agent uses, with all that others write there.
     final standsAfterStrangers =
-        action.grants.isNotEmpty && risk != ToolRisk.spend;
+        (action.grants.isNotEmpty || action.standsAfterStrangers) &&
+        risk != ToolRisk.spend;
     final isAllowedInRoutine =
         risk != ToolRisk.spend &&
         rule != RuleEffect.ask &&
@@ -467,8 +470,8 @@ final class ToolPolicy {
         ApprovalChoice.once,
         if (mayBeKept) ...[
           ApprovalChoice.session,
-          // It would be kept for one of the two agents and have no effect.
-          if (origin.isOwner && delegator == null) ApprovalChoice.always,
+          // It would be kept for one of the agents and have no effect.
+          if (origin.isOwner && delegators.isEmpty) ApprovalChoice.always,
         ],
         ApprovalChoice.deny,
       ],

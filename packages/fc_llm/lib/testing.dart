@@ -40,6 +40,7 @@ final class FakeLlm with ScriptedLive implements LlmBackend {
     List<ScriptedReply>? replies,
     ScriptedReply? fallback,
     this.providers,
+    this.catalog = const FakeCatalog(),
   }) : replies = [...?replies],
        fallback = fallback ?? say('ok');
 
@@ -192,7 +193,7 @@ final class FakeLlm with ScriptedLive implements LlmBackend {
       ];
 
   @override
-  final ModelCatalog catalog = const FakeCatalog();
+  final ModelCatalog catalog;
 
   @override
   Future<List<ModelInfo>> discoverModels(ProviderConfig provider) async {

@@ -36,11 +36,15 @@ JsonMap sessionSnapshot(
     'stored_session_id': session.id,
     'messages': [
       for (final message in messages ?? const <MessageRecord>[])
-        messageRow(message, providers: providers),
+        messageRow(message, providers: providers, say: runtime.say),
     ],
     if (messages == null) 'messages_omitted': true,
     if (withDisplayRows && messages != null)
-      'display_messages': displayRows(messages, providers: providers),
+      'display_messages': displayRows(
+        messages,
+        providers: providers,
+        say: runtime.say,
+      ),
     'message_count': session.messageCount,
     'todo_state': snapshot.todos.isEmpty
         ? null

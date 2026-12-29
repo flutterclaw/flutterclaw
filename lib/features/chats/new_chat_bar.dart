@@ -9,6 +9,7 @@ import '../../app/services/app_services.dart';
 import '../../app/start_chat.dart';
 import '../../app/state/live_watch.dart';
 import '../../words/words.dart';
+import '../talk/talk_desk.dart';
 
 /// Looks like the place to write and opens a new chat with one tap. Shows who
 /// will answer; a tap on the orb chooses somebody else.
@@ -60,10 +61,12 @@ class NewChatBar extends ConsumerWidget {
                       tint: AgentTint.of(context),
                       onPressed: () => context.cover(
                         TalkCover(
-                          ChatRef.unborn(
-                            machineId: who.machineId,
-                            agentId: who.id,
-                          ),
+                          ref
+                              .read(talkDeskProvider)
+                              .chatWith(
+                                machineId: who.machineId,
+                                agentId: who.id,
+                              ),
                         ),
                       ),
                     ),

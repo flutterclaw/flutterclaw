@@ -4,6 +4,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:logging/logging.dart';
 
 import '../../api/cron.dart';
+import '../../api/energy.dart';
 import '../../api/event.dart';
 import '../../api/principal.dart';
 import '../../api/refusal.dart';
@@ -268,8 +269,16 @@ final class LocalCron implements CronService, CronTriggerHost {
   List<DateTime> preview(CronSchedule schedule, {int count = 3}) =>
       _times.upcoming(schedule, now: _kernel.now, count: count);
 
-  DateTime? _next(CronJob job, {required DateTime after}) =>
-      _times.next(job.schedule, after: after, anchor: job.createdAt);
+  DateTime? _next(CronJob job, {required DateTime after}) {
+    final schedule = switch (job.schedule) {
+      RunWhen(trigger: LooksAgain(:final every))
+          when every < CronTrigger.savingPace &&
+              _kernel.energy.state.level.index <= EnergyLevel.saver.index =>
+        const RunEvery(CronTrigger.savingPace),
+      final usual => usual,
+    };
+    return _times.next(schedule, after: after, anchor: job.createdAt);
+  }
 
   /// Starts everything that is due and arms the timer for the rest. What the
   /// phone cannot do now, because it is empty or without a network, stays due.

@@ -5,6 +5,7 @@ import ai.flutterclaw.fc_native.NoticeSpec
 import ai.flutterclaw.fc_native.NoticeTopic
 import ai.flutterclaw.fc_native.NoticeTopicText
 import ai.flutterclaw.fc_native.NoticesHostApi
+import ai.flutterclaw.fc_native.ReminderSpec
 import ai.flutterclaw.fc_native.RunSpec
 import ai.flutterclaw.fc_native.core.Permissions
 import ai.flutterclaw.fc_native.core.reporting
@@ -19,6 +20,7 @@ internal class NoticesApi(
     private val channels: Channels,
     private val notices: Notices,
     private val runs: Runs,
+    private val reminders: Reminders,
     private val permissions: Permissions,
     private val calls: ActivityCalls,
 ) : NoticesHostApi {
@@ -58,6 +60,14 @@ internal class NoticesApi(
 
     /** Android counts the notifications itself. */
     override fun setBadge(count: Long) = Unit
+
+    override suspend fun remind(reminder: ReminderSpec) = reporting { reminders.remind(reminder) }
+
+    override suspend fun reminders() = reminders.all
+
+    override suspend fun forgetReminder(id: String) = reminders.forget(id)
+
+    override fun areRemindersExact() = reminders.areExact
 
     override suspend fun showRun(run: RunSpec) = reporting { runs.show(run) }
 

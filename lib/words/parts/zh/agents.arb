@@ -119,8 +119,6 @@
   "agentsModelOwnMore": "单独为这个智能体选择模型",
   "agentsModelNoAccount": "{name} 需要一个 AI 提供商账户。",
   "agentsFallbacks": "如果它没有回答",
-  "agentsFallbacksNone": "如果没有其他模型，{name} 会停下来告诉你。",
-  "agentsFallbacksMore": "按此顺序尝试。费用可能高于或低于第一个模型。",
   "agentsFallbackAdd": "添加模型",
   "agentsFallbackSame": "它已经在使用这个模型。",
   "agentsFallbackRemoved": "模型已移除",

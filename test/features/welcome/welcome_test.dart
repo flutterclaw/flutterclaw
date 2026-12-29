@@ -17,6 +17,7 @@ import 'package:flutter/widgets.dart'
         ValueKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/parts/winged_orb.dart';
+import 'package:flutterclaw/app/services/linux_home.dart';
 import 'package:flutterclaw/app/services/notices.dart' show NoticePermission;
 import 'package:flutterclaw/local/this_phone.dart';
 
@@ -778,18 +779,28 @@ void main() {
       }
     });
 
-    testWidgets('on an iPhone it says that Linux is gone', (tester) async {
+    testWidgets('on an iPhone it says that Linux has to be installed again', (
+      tester,
+    ) async {
       final report = MigrationReport(
         finishedAt: DateTime(2026, 3, 18),
         counts: const MigrationCounts(agents: 1, chats: 3),
         notices: [MigrationNotice(MigrationNoticeKind.pluginsLeftOut)],
       );
       final app = _newApp(state: PhoneReady(movedIn: report), isAndroid: false);
+      app.linux.state.value = const LinuxMissing(downloadBytes: 26 << 20);
       await app.pump(tester, at: _welcome, look: AppLooks.glass, picture: true);
-      expect(find.text('Linux is not in this version'), findsOneWidget);
+      final linux = find.text('Linux has to be installed again');
+      expect(linux, findsOneWidget);
       expect(find.text('Plugins don’t run any more'), findsOneWidget);
       expect(find.text('Everything has arrived'), findsNothing);
       await tester.shoot('welcome/moved in on an iPhone');
+      await tester.tap(linux);
+      await tester.pumpAndSettle();
+      expect(
+        app.navigator.place.covers.last,
+        const SettingsCover([LinuxSpot()]),
+      );
     });
 
     testWidgets('a missing key can be entered there', (tester) async {

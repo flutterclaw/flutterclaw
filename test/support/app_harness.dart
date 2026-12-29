@@ -22,6 +22,7 @@ import 'package:flutterclaw/boot/window/lock_cover.dart';
 import 'fake_calls.dart';
 import 'fake_services.dart';
 import 'fake_this_phone.dart';
+import 'fake_web_pictures.dart';
 import 'shown_language.dart';
 
 export 'package:fc_client/fc_client.dart';
@@ -116,6 +117,7 @@ final class TestApp {
   final FakeSpeech speech = FakeSpeech();
   final FakeCallLine line = FakeCallLine();
   final FakeRecordings recordings = FakeRecordings();
+  final FakeWebPictures webPictures = FakeWebPictures();
   final FakeOutside outside = FakeOutside();
   final FakeServerWatch serverWatch = FakeServerWatch();
   final LogBook log = LogBook();
@@ -139,6 +141,7 @@ final class TestApp {
     speech: speech,
     line: line,
     recordings: recordings,
+    webPictures: webPictures,
     outside: outside,
     server: serverWatch,
     log: log,

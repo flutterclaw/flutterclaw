@@ -8,6 +8,7 @@
     <string name="fc_topic_routines">Сценарии</string>
     <string name="fc_topic_status">Что агенты делают сейчас</string>
     <string name="fc_topic_problems">Проблемы</string>
+    <string name="fc_topic_reminders">Напоминания</string>
     <string name="fc_you">Вы</string>
     <string name="fc_talk">Говорить</string>
     <string name="fc_ask">Спросить</string>

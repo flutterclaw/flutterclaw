@@ -117,12 +117,11 @@ shot inbox
 chapter server
 open
 tap Server
-see Messengers
+see Answer all the time
 shot server
 phone: drag up
 # In a wide window the page stands on the left.
-ios: tablet: drag up Server mode
-android: tablet: drag up Only while charging
+tablet: drag up Answer all the time
 tablet: drag up Connect a messenger
 shot server-more
 tablet: drag up Reachable in your network

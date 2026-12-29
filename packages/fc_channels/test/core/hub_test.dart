@@ -37,12 +37,59 @@ void main() {
       expect(bench.view.state, 'off');
     });
 
+    test('are kept for later when the service is out of reach', () async {
+      final bench = await Bench.open(isConnected: false);
+      const outage = ChannelProblem.passing(
+        'No route to host',
+        fault: ChannelFault.unreachable,
+      );
+      bench.channel
+        ..verifyProblem = outage
+        ..connectProblem = outage;
+      Future<void> save({required bool canWait}) => bench.hub.configure(
+        'telegram',
+        secrets: {'token': 'good'},
+        canWait: canWait,
+      );
+      await expectLater(save(canWait: false), throwsA(isA<RuntimeRefusal>()));
+      expect(bench.view.isConfigured, isFalse);
+
+      await save(canWait: true);
+      expect(bench.view.isConfigured, isTrue);
+      expect(bench.view.isEnabled, isTrue);
+      expect(bench.phone.host.secrets.values['channel_telegram_token'], 'good');
+      // Nobody has to do anything when the network is there again.
+      bench.channel
+        ..verifyProblem = null
+        ..connectProblem = null;
+      await bench.until(() => bench.hub.canSend('telegram'));
+      expect(bench.view.accountName, bench.channel.account.name);
+    });
+
+    test('that are wrong are not kept for later', () async {
+      final bench = await Bench.open(isConnected: false);
+      bench.channel.verifyProblem = const ChannelProblem.needsOwner(
+        'This token is wrong.',
+        fault: ChannelFault.tokenRejected,
+      );
+      await expectLater(
+        bench.hub.configure(
+          'telegram',
+          secrets: {'token': 'bad'},
+          canWait: true,
+        ),
+        throwsA(isA<RuntimeRefusal>()),
+      );
+      expect(bench.view.isConfigured, isFalse);
+      expect(bench.settings, isEmpty);
+    });
+
     test('that the configuration refuses put the secret back', () async {
       final bench = await Bench.open();
       await expectLater(
         bench.hub.configure(
           'telegram',
-          settings: {'dm_policy': 'open'},
+          settings: {'dm_policy': 'nonsense'},
           secrets: {'token': 'other'},
         ),
         throwsA(isA<RuntimeRefusal>()),

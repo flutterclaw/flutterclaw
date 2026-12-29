@@ -4,8 +4,8 @@
 /// It takes away what goes around the proxy (WebRTC, WebTransport), and what
 /// would act on the phone of the user without a question of ours: the place, the
 /// clipboard and the share sheet. A page reaches fresh copies of all that
-/// through a frame it has just made, so frames are cleaned when it looks into
-/// them. What is left open: `window[0]` of an empty frame in the moment before
+/// through a frame it has just made, or a window it has just made, so those
+/// are cleaned when it looks into them. What is left open: `window[0]` of an empty frame in the moment before
 /// the system has run this script there.
 const String guardScript = r'''
 (() => {
@@ -35,6 +35,12 @@ const String guardScript = r'''
     const clipboard = win.Clipboard && win.Clipboard.prototype;
     for (const name of ['read', 'readText', 'write', 'writeText']) put(clipboard, name, refuse(win));
     put(win.Navigator && win.Navigator.prototype, 'share', refuse(win));
+    const open = win.open;
+    put(win, 'open', (...more) => {
+      const made = open.apply(win, more);
+      try { if (made) clean(made); } catch (_) {}
+      return made;
+    });
     const documents = win.Document && win.Document.prototype;
     if (documents && documents.execCommand) {
       const run = documents.execCommand;
@@ -60,6 +66,8 @@ const String guardScript = r'''
     }
   };
   clean(window);
+  // The agent can ask what a page has loaded, and 250 is not much.
+  try { performance.setResourceTimingBufferSize(1500); } catch (_) {}
 })();
 ''';
 

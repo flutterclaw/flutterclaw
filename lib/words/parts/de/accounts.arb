@@ -17,8 +17,6 @@
   "accountsDefaultFailing": "{company} hat zuletzt mit einem Fehler geantwortet. Darüber läuft dein Standardmodell.",
   "accountsFix": "Beheben",
   "accountsFallbacks": "Wenn es nicht antwortet",
-  "accountsFallbacksNone": "Füge ein zweites Modell hinzu, am besten von einem anderen KI-Anbieter. Es antwortet, wenn das erste nicht kann.",
-  "accountsFallbacksText": "Wird von oben nach unten versucht.",
   "accountsFallbackAdd": "Ersatzmodell hinzufügen",
   "accountsFallbackThere": "Dieses Modell wird hier schon verwendet.",
   "accountsFallbackRemoved": "Ersatzmodell entfernt",

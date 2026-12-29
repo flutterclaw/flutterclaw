@@ -17,8 +17,6 @@
   "accountsDefaultFailing": "{company}, waar je standaardmodel is, antwoordde de laatste keer met een fout.",
   "accountsFix": "Oplossen",
   "accountsFallbacks": "Als het niet antwoordt",
-  "accountsFallbacksNone": "Voeg een tweede model toe, liefst van een andere AI-aanbieder. Het antwoordt als het eerste dat niet kan.",
-  "accountsFallbacksText": "Worden van boven naar beneden geprobeerd.",
   "accountsFallbackAdd": "Reservemodel toevoegen",
   "accountsFallbackThere": "Dat model is hier al in gebruik.",
   "accountsFallbackRemoved": "Reservemodel verwijderd",

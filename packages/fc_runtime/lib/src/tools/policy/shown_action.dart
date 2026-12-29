@@ -104,5 +104,6 @@ ToolActionSummary shownAction(
             for (final MapEntry(:key, :value) in own.grants.entries)
               key: withVisibleControls(value, say),
           },
+    standsAfterStrangers: findings.isEmpty && own.standsAfterStrangers,
   );
 }

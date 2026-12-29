@@ -289,8 +289,7 @@ function giveFile() {
 }
 
 // Enter, as on a keyboard: scripts of the page come first, then its form.
-function submit() {
-  const el = byRef(args.ref);
+function submit(el) {
   if (!el) return { stale: true };
   const win = el.ownerDocument.defaultView;
   const key = (type) => el.dispatchEvent(new win.KeyboardEvent(type, {

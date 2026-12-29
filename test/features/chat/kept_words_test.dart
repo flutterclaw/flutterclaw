@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/services/speech.dart' show SpeechObstacle;
+import 'package:flutterclaw/features/settings/voice_preferences.dart';
+import 'package:flutterclaw/local/this_phone.dart'
+    show MigrationCounts, MigrationReport, PhoneReady;
 
 import 'support.dart';
 
@@ -208,6 +211,90 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(tester.written, isEmpty);
       expect(chat.draft.value.text, 'Buy milk');
+    });
+
+    group('is sent', () {
+      setUp(
+        () =>
+            VoicePreferences(app.preferences)
+                    .sendsDictated(isFromBefore: false)
+                    .value =
+                true,
+      );
+
+      testWidgets('after three seconds of silence', (tester) async {
+        await app.pump(tester, at: chatAt(chat.ref));
+        final listening = await dictate(tester);
+        await tester.pump(const Duration(milliseconds: 2800));
+        listening.text.value = 'Buy milk and bread';
+        await tester.pump(const Duration(milliseconds: 2900));
+        expect(chat.sent, isEmpty);
+        await tester.pump(const Duration(milliseconds: 200));
+        await tester.pumpAndSettle();
+        expect(chat.sent.single.text, 'Buy milk and bread');
+        expect(tester.written, isEmpty);
+      });
+
+      testWidgets('with what was written before it', (tester) async {
+        await app.pump(tester, at: chatAt(chat.ref));
+        await tester.enterText(field(), 'Tomorrow:');
+        await tester.pumpAndSettle();
+        await (await dictate(tester)).finish();
+        await tester.pumpAndSettle();
+        expect(chat.sent.single.text, 'Tomorrow: Buy milk');
+      });
+
+      testWidgets('but not when the user cancels or leaves', (tester) async {
+        await app.pump(tester, at: chatAt(chat.ref));
+        await (await dictate(tester)).cancel();
+        await tester.pumpAndSettle();
+        expect(tester.written, isEmpty);
+        await dictate(tester);
+        app.navigator.select(Destination.agents);
+        await tester.pumpAndSettle();
+        app.navigator.select(Destination.chats);
+        await tester.pumpAndSettle(const Duration(seconds: 1));
+        expect(chat.sent, isEmpty);
+        expect(tester.written, 'Buy milk');
+      });
+
+      testWidgets('nor half of it, when something is in the way', (
+        tester,
+      ) async {
+        await app.pump(tester, at: chatAt(chat.ref));
+        (await dictate(tester)).fail(SpeechObstacle.busy);
+        await tester.pumpAndSettle(const Duration(seconds: 1));
+        expect(chat.sent, isEmpty);
+        expect(tester.written, 'Buy milk');
+      });
+
+      testWidgets('nor as a change of an earlier message', (tester) async {
+        chat.add(const UserMessage(id: 'e', text: 'In May', canEdit: true));
+        await app.pump(tester, at: chatAt(chat.ref));
+        await tester.longPress(find.text('In May'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Edit').last);
+        await tester.pumpAndSettle();
+        await (await dictate(tester)).finish();
+        await tester.pumpAndSettle();
+        expect(chat.sent, isEmpty);
+        expect(tester.written, 'In May Buy milk');
+      });
+    });
+
+    testWidgets('is sent for those who know that from version 1', (
+      tester,
+    ) async {
+      app.thisPhone.state.value = PhoneReady(
+        movedIn: MigrationReport(
+          finishedAt: DateTime(2026),
+          counts: const MigrationCounts(),
+        ),
+      );
+      await app.pump(tester, at: chatAt(chat.ref));
+      await (await dictate(tester)).finish();
+      await tester.pumpAndSettle();
+      expect(chat.sent.single.text, 'Buy milk');
     });
   });
 }

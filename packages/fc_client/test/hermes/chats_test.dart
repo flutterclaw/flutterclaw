@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:fc_client/src/api/chat.dart';
 import 'package:fc_client/src/api/chat_handle.dart';
 import 'package:fc_client/src/api/machine.dart';
@@ -422,6 +424,50 @@ void main() {
 
     expect(file.fileName, 'old.json');
     expect(file.content, '{}');
+  });
+
+  test('an export has the tools of the agent only when asked', () async {
+    final rig = Rig(server: server());
+    rig.server.methods['session.export'] = (_) => {
+      'filename': 'hermes_session_old.json',
+      'content': jsonEncode({
+        'title': 'Rome / May',
+        'model': 'fast-1',
+        'messages': [
+          {'role': 'user', 'content': 'Which train?'},
+          {
+            'role': 'assistant',
+            'content': '',
+            'tool_calls': [
+              {
+                'id': 'c1',
+                'function': {'name': 'lookup', 'arguments': '{"to":"Rome"}'},
+              },
+            ],
+          },
+          {'role': 'tool', 'tool_call_id': 'c1', 'content': 'found ' * 400},
+          {'role': 'user', 'content': 'the summary', 'row_kind': 'compaction'},
+          {'role': 'assistant', 'content': 'The one at nine.'},
+        ],
+      }),
+    };
+    await rig.connect();
+
+    final said = await rig.machine.export(ref('old'));
+    expect(said.fileName, 'Rome-May.md');
+    expect(
+      said.content,
+      '# Rome / May\n\n## You\n\nWhich train?\n\n## Agent\n\n'
+      'The one at nine.\n',
+    );
+
+    final full = await rig.machine.export(ref('old'), withWork: true);
+    expect(full.content, contains('Model: fast-1'));
+    expect(full.content, contains('### Tool: lookup'));
+    expect(full.content, contains('{"to":"Rome"}'));
+    expect(full.content, contains('### Result of lookup'));
+    expect(full.content, contains('more characters)'));
+    expect(full.content.length, lessThan(1200));
   });
 
   test('a rename of a chat that does not exist yet is refused', () async {

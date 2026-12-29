@@ -213,6 +213,15 @@ Nothing waits for a fixed time. After a touch the agent goes on 200 ms after the
 after 350 ms when nothing changes, and after 1.5 seconds at the latest. How long that is in real apps,
 and what a picture costs, only a phone can tell.
 
+### Linux on an iPhone
+
+An iPhone runs no programs of others, so its Linux is an emulated machine
+([security.md](security.md#the-sandbox)). On a computer it has started and done its first command after 0.2 s, and a
+command that does nothing takes 17 ms. A program that calculates is thirty to sixty times slower than without the
+machine, one that waits for the network or for files much less. The tool for commands tells the agent so.
+[The table with all times](../../tool/iphone_linux/README.md#what-it-costs) also says what the machine takes of the
+memory. No phone has been measured yet.
+
 ## What clients get
 
 ```bash

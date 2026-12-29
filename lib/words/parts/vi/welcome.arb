@@ -117,7 +117,5 @@
   "welcomeNoteBrowser": "Đăng nhập lại vào các trang web",
   "welcomeNoteBrowserAbout": "Những phiên đăng nhập trong trình duyệt của trợ lý không được chuyển sang.",
   "welcomeNoteSignal": "Tin nhắn Signal mới sẽ mở đoạn chat mới",
-  "welcomeNoteSignalAbout": "Các đoạn chat cũ vẫn còn để đọc.",
-  "welcomeNoteApple": "Phiên bản này không có Linux",
-  "welcomeNoteAppleAbout": "Các trợ lý không còn chạy được lệnh trên thiết bị này."
+  "welcomeNoteSignalAbout": "Các đoạn chat cũ vẫn còn để đọc."
 }

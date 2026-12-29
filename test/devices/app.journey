@@ -167,9 +167,8 @@ shot link
 
 chapter linux
 android: open
-android: link flutterclaw://chats
-android: see Filter
-android: tap Server
+# Its first page, also if the app comes back to a page behind it.
+android: link flutterclaw://server
 android: tap Linux
 android: shot linux
 android: tap Install

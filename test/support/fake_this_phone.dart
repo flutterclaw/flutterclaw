@@ -331,6 +331,12 @@ final class FakePhoneAgents implements PhoneAgents {
   @override
   Stream<String> get changed => changes.stream;
 
+  /// Chats in which the user asked for another agent.
+  final StreamController<AgentWanted> wishes = StreamController.broadcast();
+
+  @override
+  Stream<AgentWanted> get wanted => wishes.stream;
+
   /// The chat in which a new agent speaks first. Null while none can.
   String? Function(String agentId)? onFirstConversation;
 
@@ -744,6 +750,9 @@ final class FakeAccounts implements Accounts {
   @override
   final LiveValue<DefaultModels> models;
 
+  @override
+  final LiveValue<bool> isInMainlandChina = LiveValue(false);
+
   final Map<String, List<ModelInfo>> modelsBy = {};
 
   /// What a sign-in shows before it succeeds.
@@ -760,6 +769,15 @@ final class FakeAccounts implements Accounts {
     models.value = DefaultModels(
       model: model,
       fallbacks: fallbacks ?? models.value.fallbacks,
+    );
+  }
+
+  @override
+  Future<void> setFallbacks(List<ModelRef>? fallbacks) async {
+    await _calls.check('fallbacks');
+    models.value = DefaultModels(
+      model: models.value.model,
+      fallbacks: fallbacks,
     );
   }
 
@@ -987,8 +1005,11 @@ final class FakeChannels implements Channels {
     String channelId, {
     Map<String, Object?> settings = const {},
     Map<String, String?> secrets = const {},
+    bool canWait = false,
   }) async {
-    await _calls.check('save $channelId ${settings.keys.join(' ')}');
+    if (!canWait) {
+      await _calls.check('save $channelId ${settings.keys.join(' ')}');
+    }
     this.settings[channelId] = {...?this.settings[channelId], ...settings};
     put(
       ChannelView(
@@ -996,7 +1017,7 @@ final class FakeChannels implements Channels {
         name: _of(channelId).name,
         isConfigured: true,
         isEnabled: true,
-        state: 'connected',
+        state: canWait ? 'connecting' : 'connected',
         accountName: '@molty_bot',
         names: _of(channelId).names,
         unclaimed: [
@@ -1008,6 +1029,15 @@ final class FakeChannels implements Channels {
       ),
     );
     return _of(channelId);
+  }
+
+  /// The groups that every messenger is in.
+  List<ChannelGroup> groups = const [];
+
+  @override
+  Future<List<ChannelGroup>> groupsOf(String channelId) async {
+    await _calls.check('groups of $channelId');
+    return groups;
   }
 
   /// What was asked for last in [link], and the steps a test sends into it.

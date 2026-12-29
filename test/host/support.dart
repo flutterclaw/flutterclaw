@@ -37,6 +37,9 @@ final class SlowSystem implements NativeSystem {
   Stream<SystemEvent> get events => _system.events;
 
   @override
+  Future<String?> storeCountry() => _system.storeCountry();
+
+  @override
   Future<void> acquireLease(NativeLease lease) async {
     requested.add(lease);
     await _wait();

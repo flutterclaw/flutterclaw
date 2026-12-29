@@ -18,6 +18,9 @@ typedef Always = ({String scope, String label});
 /// it stands alone where there are no lines.
 ///
 /// [grants] and [isDecidedOnPhone] are as in [ToolActionSummary].
+/// [standsAfterStrangers] is for
+/// what the agent can only do after it read what others wrote: the card then
+/// says that *always* counts all the same.
 ///
 /// The action also goes into notices and to other clients, so what is long is cut
 /// there. The facts have all of it.
@@ -35,6 +38,7 @@ ToolActionSummary card(
   Always? always,
   Map<String, String> grants = const {},
   bool isDecidedOnPhone = false,
+  bool standsAfterStrangers = false,
 }) {
   final own = lines.nonNulls.toList();
   final bodyLine = detail(
@@ -60,11 +64,14 @@ ToolActionSummary card(
     action: isNamed
         ? say('{deed}: {details}', {'deed': deed, 'details': short})
         : [deed, ...facts, if (short.isNotEmpty) short].join('\n'),
-    explanation: explanation,
+    explanation: standsAfterStrangers && always != null
+        ? '$explanation ${say('Always counts here also after the agent has read what others wrote.')}'
+        : explanation,
     scope: always?.scope,
     scopeLabel: always?.label,
     grants: grants,
     isDecidedOnPhone: isDecidedOnPhone,
+    standsAfterStrangers: standsAfterStrangers && always != null,
     facts: ActionFacts(
       operation: operation,
       content: details.isEmpty && facts.isEmpty

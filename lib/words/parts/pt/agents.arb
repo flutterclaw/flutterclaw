@@ -119,8 +119,6 @@
   "agentsModelOwnMore": "Escolher um modelo só para este agente",
   "agentsModelNoAccount": "{name} precisa de uma conta em um provedor de IA.",
   "agentsFallbacks": "Se ele não responder",
-  "agentsFallbacksNone": "Sem outro modelo, {name} para e avisa você.",
-  "agentsFallbacksMore": "São tentados nesta ordem. Podem custar mais ou menos que o primeiro.",
   "agentsFallbackAdd": "Adicionar modelo",
   "agentsFallbackSame": "Ele já usa este modelo.",
   "agentsFallbackRemoved": "Modelo removido",

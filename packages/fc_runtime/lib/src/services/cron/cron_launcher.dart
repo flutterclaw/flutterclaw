@@ -7,6 +7,7 @@ import '../../api/refusal.dart';
 import '../../api/session.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
+import 'cron_notices.dart';
 import 'cron_prompt.dart';
 import 'cron_run_watch.dart';
 
@@ -72,7 +73,7 @@ final class CronLauncher {
           title: job.name,
           model: job.model,
           effort: job.effort,
-          maxTurns: _kernel.setting('agent.unattended_max_turns', 30),
+          maxTurns: _kernel.setting('agent.unattended_max_turns', 120),
           toolsets: job.toolsets,
           skills: job.skills,
         ),
@@ -114,6 +115,7 @@ final class CronLauncher {
           },
         ),
         deliver: job.deliver,
+        isDeliveryApproved: goesWhereOwnerChose(_kernel, job),
       ),
       by: Principal.system,
     );

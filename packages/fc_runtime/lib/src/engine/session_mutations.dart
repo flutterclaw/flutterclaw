@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 
 import '../api/event.dart';
 import '../api/principal.dart';
+import '../api/prompt.dart';
 import '../api/refusal.dart';
 import '../api/session.dart';
 import '../kernel/kernel.dart';
@@ -76,12 +77,7 @@ final class SessionMutations {
     );
 
     if (change is CompactSession) {
-      return _kernel.turns.compactNow(
-        session.id,
-        change,
-        by: by,
-        onCommit: save,
-      );
+      return _kernel.turns.compactNow(session.id, change, onCommit: save);
     }
     final events = <void Function()>[];
     final receipt = _store.transaction(() {
@@ -283,7 +279,7 @@ final class SessionMutations {
     if (_kernel.subagents case final LocalSubagents subagents) {
       await _kernel.turns.holding(
         sessionId,
-        () => subagents.stopAllIn(sessionId),
+        () => subagents.stopAll(sessionId, reason: StopReason.sessionDeleted),
       );
     }
   }

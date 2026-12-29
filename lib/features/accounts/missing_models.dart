@@ -1,4 +1,5 @@
 import '../../local/this_phone.dart';
+import 'choose_model.dart';
 
 /// Models that a server does not have any more, and the one that is used instead.
 final class SwappedModels {
@@ -33,22 +34,26 @@ Future<SwappedModels?> swapMissingModels(
     return next;
   }
 
+  List<ModelRef>? swappedAll(List<ModelRef>? models, ModelRef? first) {
+    // Whoever chose none still wants none.
+    if (models == null || models.isEmpty) return models;
+    final all = {...models.map(swapped)}..remove(first);
+    return all.isEmpty ? null : all.toList();
+  }
+
   final DefaultModels(:model, :fallbacks) = accounts.models.value;
-  if (model != null && [model, ...fallbacks].any(isGone)) {
+  if (model != null && [model, ...?fallbacks].any(isGone)) {
     final first = swapped(model);
-    await accounts.setDefault(
-      first,
-      fallbacks: ({...fallbacks.map(swapped)}..remove(first)).toList(),
-    );
+    await saveDefaults(accounts, first, swappedAll(fallbacks, first));
   }
   for (final agent in phone.agents.all.value) {
     final own = agent.model;
-    if (![?own, ...agent.fallbacks].any(isGone)) continue;
+    if (![?own, ...?agent.fallbacks].any(isGone)) continue;
     final first = own == null ? null : swapped(own);
     await phone.agents.save(
       agent.copyWith(
         model: first,
-        fallbacks: ({...agent.fallbacks.map(swapped)}..remove(first)).toList(),
+        fallbacks: swappedAll(agent.fallbacks, first),
       ),
     );
   }

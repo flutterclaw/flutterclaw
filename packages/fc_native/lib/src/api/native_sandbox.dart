@@ -4,7 +4,9 @@ import '../sandbox.g.dart';
 import 'native_exception.dart';
 import 'shared_events.dart';
 
-/// The Linux system in which agents run commands. Only Android has it.
+/// The Linux system in which agents run commands, where `NativeInfo.hasSandbox`
+/// is true. On Android its programs run as those of the app, on iOS in a machine
+/// of their own inside it.
 abstract interface class NativeSandbox {
   /// Broadcast: the progress of an installation, changes of the state, and the
   /// output of commands.

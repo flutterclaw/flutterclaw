@@ -53,8 +53,11 @@ class NoticeCenter {
   // Goes away together with the overlay.
   static final _centers = Expando<NoticeCenter>();
 
-  static NoticeCenter of(BuildContext context) =>
-      on(Overlay.of(context, rootOverlay: true));
+  /// [context] can also be that of the overlay, for news that no page tells.
+  static NoticeCenter of(BuildContext context) => on(switch (context) {
+    StatefulElement(:final OverlayState state) => state,
+    _ => Overlay.of(context, rootOverlay: true),
+  });
 
   static NoticeCenter on(OverlayState overlay) =>
       _centers[overlay] ??= NoticeCenter._(overlay);

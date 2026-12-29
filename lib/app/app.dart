@@ -3,10 +3,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart'
     show ProviderContainer, ProviderScope, UncontrolledProviderScope;
 
+import '../features/talk/talk_frame.dart';
 import '../words/design_words.dart';
 import '../words/words.dart';
 import 'navigation/app_navigator.dart';
 import 'services/app_services.dart';
+import 'services/web_pictures.dart';
 import 'shell.dart';
 import 'state/live_watch.dart';
 
@@ -90,12 +92,20 @@ class _FlutterClawAppState extends State<FlutterClawApp> {
           supportedLocales: AppLanguages.all,
           languageOverride: widget.languageOverride,
           builder: (context, child) {
-            final pages = widget.wrap?.call(context, child) ?? child!;
+            // Behind the door of the app, as everything that is said.
+            final framed = TalkFrame(
+              navigator: widget.navigator,
+              child: child!,
+            );
             return FcStringsScope(
               strings: designStrings(context.words),
               child: FcChatStringsScope(
                 strings: chatStrings(context.words),
-                child: pages,
+                child: FcWebPictures(
+                  imageOf: (address) =>
+                      WebPictureImage(widget.services.webPictures, address),
+                  child: widget.wrap?.call(context, framed) ?? framed,
+                ),
               ),
             );
           },

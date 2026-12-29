@@ -119,10 +119,26 @@ final class FakeVoiceCalls implements VoiceCalls {
   @override
   Future<void> choose(CallChoice choice) async {
     await _calls.check('calls by ${choice.id}');
-    final CallSetup(:providers, :voices, :voice) = setup.value;
+    final CallSetup(:providers, :models, :voices, :voice) = setup.value;
     setup.value = CallSetup(
       chosen: choice,
       providers: providers,
+      models: models,
+      voices: voices,
+      voice: voice,
+    );
+  }
+
+  @override
+  Future<void> chooseModel(String? id) async {
+    await _calls.check('call model $id');
+    final CallSetup(:chosen, :providers, :models, :voices, :voice) =
+        setup.value;
+    setup.value = CallSetup(
+      chosen: chosen,
+      providers: providers,
+      models: models,
+      model: id,
       voices: voices,
       voice: voice,
     );
@@ -131,10 +147,13 @@ final class FakeVoiceCalls implements VoiceCalls {
   @override
   Future<void> chooseVoice(String? name) async {
     await _calls.check('call voice $name');
-    final CallSetup(:chosen, :providers, :voices) = setup.value;
+    final CallSetup(:chosen, :providers, :models, :model, :voices) =
+        setup.value;
     setup.value = CallSetup(
       chosen: chosen,
       providers: providers,
+      models: models,
+      model: model,
       voices: voices,
       voice: name,
     );

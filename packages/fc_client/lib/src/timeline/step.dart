@@ -46,8 +46,11 @@ final class StepText {
     this.at,
     this.rowId,
     this.model,
+    this.standsInFor,
+    this.effort,
     this.footer,
     this.delivery,
+    this.pictures = const [],
     this.end = ReplyEnd.complete,
     this.isInterim = false,
   });
@@ -59,11 +62,20 @@ final class StepText {
   final int? rowId;
   final String? model;
 
+  /// See [AgentReply.standsInFor].
+  final String? standsInFor;
+
+  /// See [AgentReply.effort].
+  final String? effort;
+
   /// See [AgentReply.footer].
   final String? footer;
 
   /// See [AgentReply.delivery].
   final Undelivered? delivery;
+
+  /// See [AgentReply.pictures].
+  final List<String> pictures;
   final ReplyEnd end;
 
   /// The machine said that the turn goes on after it.
@@ -76,7 +88,10 @@ final class StepText {
     List<ChatFile>? files,
     int? rowId,
     String? model,
+    String? standsInFor,
+    String? effort,
     String? footer,
+    List<String>? pictures,
     ReplyEnd? end,
     bool? isInterim,
   }) => StepText(
@@ -86,8 +101,11 @@ final class StepText {
     at: at,
     rowId: rowId ?? this.rowId,
     model: model ?? this.model,
+    standsInFor: standsInFor ?? this.standsInFor,
+    effort: effort ?? this.effort,
     footer: footer ?? this.footer,
     delivery: delivery,
+    pictures: pictures ?? this.pictures,
     end: end ?? this.end,
     isInterim: isInterim ?? this.isInterim,
   );

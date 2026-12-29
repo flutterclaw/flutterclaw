@@ -38,7 +38,7 @@ your screen lock, and leaves out pictures and recordings.
 ```
 
 Next to this folder the app keeps its own preferences, what you lend to machines, and what it has read from them.
-The Linux of Android is in the storage of the app too.
+Linux is in the storage of the app too.
 
 Keys and tokens are never in these files. They are in the Keychain of iOS or the Keystore of Android and do not
 move to a new phone, so sign in there again.
@@ -64,7 +64,7 @@ reachable once it has an agent and an account, a messenger, or is open to your n
 | Setting | Default | Meaning |
 |---|---|---|
 | `model.default` |  | Used by agents without a model of their own. Written as provider/model. |
-| `model.fallbacks` | empty | Tried in this order when the default model fails. Empty means that the agent never switches models. |
+| `model.fallbacks` |  | Tried in this order when a model does not answer. Without a list, your other accounts take over. An empty list means that no other model ever answers. |
 | `auxiliary.model` |  | Writes titles, summaries and reviews. Without one, the model of the agent does it. |
 | `providers.<id>.name` |  | The name you see in lists. |
 | `providers.<id>.base_url` |  | Where the server is, starting with https://. |
@@ -73,8 +73,8 @@ reachable once it has an agent and an account, a messenger, or is open to your n
 | `providers.<id>.region` |  | The AWS region, for Amazon Bedrock. |
 | `providers.<id>.enabled` |  | On unless you turn it off, which keeps the settings and the key. |
 | `agent.default` | `default` | Id of the agent that answers where no other one is chosen. |
-| `agent.max_turns` | `60` | After this many calls the agent stops and says how far it got. 1 to 500. |
-| `agent.unattended_max_turns` | `30` | The same limit for routines and for helpers of an agent. 1 to 500. |
+| `agent.max_turns` | `120` | After this many calls the agent stops and says how far it got. It stops earlier when it only repeats itself. 1 to 500. |
+| `agent.unattended_max_turns` | `120` | The same limit for routines and for helpers of an agent. 1 to 500. |
 | `approvals.mode` | `manual` | manual asks you. smart lets a model allow what is harmless and asks you about the rest. off asks only before money is spent and about tools whose rule is ask. One of `manual`, `smart`, `off`. |
 | `approvals.timeout` | `300` | When nobody answers for this many seconds, it counts as a no. 10 to 86400. |
 | `approvals.tools.<name>` |  | By name of a tool or toolset, or by a pattern such as mcp-*. allow lets it run without asking, ask always asks, deny never lets it run. One of `allow`, `ask`, `deny`. |
@@ -87,6 +87,7 @@ reachable once it has an agent and an account, a messenger, or is open to your n
 | `memory.memory_char_limit` | `2200` | At most this many characters. They are sent with every message, so more of them cost more. 200 to 20000. |
 | `memory.user_char_limit` | `1375` | At most this many characters. They are sent with every message, so more of them cost more. 200 to 20000. |
 | `delegation.max_concurrent_children` | `2` | Helpers an agent starts for parts of a task. Further ones wait for their turn. 1 to 8. |
+| `delegation.max_depth` | `3` | How many levels of helpers there can be. With 1, helpers start no others. All levels count as helpers at the same time. |
 | `web.search_backend` | `auto` | auto, searxng, brave, tavily or duckduckgo. auto takes the first of them that is set up. Brave and Tavily need a key. |
 | `web.searxng_url` |  | Your own search server, if you have one. |
 | `web.local_hosts` | empty | Names or addresses in your own network, such as nas.local or 192.168.1.20:8080. The browser of the agents opens pages there and downloads files from there. All others in your network stay closed to it. |
@@ -107,7 +108,7 @@ reachable once it has an agent and an account, a messenger, or is open to your n
 | `mcp_servers.<id>.agents` |  | Ids of agents. Without this setting all of them may use it, with an empty list none. |
 | `channels.<id>.enabled` |  | Off until you turn it on. Turning it off keeps the settings and the token. |
 | `channels.<id>.agent` |  | Id of the agent that answers. Without one, the default agent does. Empty after its agent was deleted: then nobody answers. |
-| `channels.<id>.dm_policy` |  | ask lets you decide about each new sender and is the default. allowlist answers only the people listed here. off answers nobody, not even you. One of `ask`, `allowlist`, `off`. |
+| `channels.<id>.dm_policy` |  | ask lets you decide about each new sender and is the default. allowlist answers only the people listed here. open answers everybody, strangers with few tools and no memory. off answers nobody, not even you, except in your chat with yourself. One of `ask`, `allowlist`, `open`, `off`. |
 | `channels.<id>.allow_from` |  | Ids of the people the agent answers in direct messages, besides you. |
 | `channels.<id>.owners` |  | Ids of your accounts in this messenger. Only they can give permission from a chat. |
 | `channels.<id>.groups.<chat id>.enabled` |  | Off until you turn it on. Turning it off keeps the settings. |
@@ -128,6 +129,7 @@ reachable once it has an agent and an account, a messenger, or is open to your n
 | `gateway.nodes.commands.deny` | empty | Names of OpenClaw. They are refused on every device. |
 | `energy.mode` | `auto` | open: while the app is open. charging: also while the phone charges. always: all the time, on iOS until the system ends the app. auto: always once the phone has an agent and an account, otherwise open. |
 | `energy.reliability` | `auto` | While they can be reached all the time, on Android only. auto: the phone stays awake while it charges, and on battery while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes. maximum: it always stays awake, which needs much more battery. saving: it never stays awake for this, and answers can be late. |
+| `energy.cheaper_model` | `true` | At 10 % and below, without a charger, a cheaper model of a connected account answers when nobody waits in the app, if it can do the same. |
 
 <!-- settings:end -->
 

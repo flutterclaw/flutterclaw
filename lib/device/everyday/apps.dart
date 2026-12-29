@@ -1,7 +1,9 @@
-import 'package:fc_native/fc_native.dart' show NativeScreen, ScreenCare;
+import 'package:fc_native/fc_native.dart'
+    show NativeIntents, NativeScreen, ScreenCare;
 import 'package:fc_phone/fc_phone.dart';
 
 import '../permissions/guard.dart';
+import 'app_pages.dart';
 
 AppCare? careIn(ScreenCare? care) =>
     care == null ? null : AppCare.values.byName(care.name);
@@ -9,9 +11,13 @@ AppCare? careIn(ScreenCare? care) =>
 /// Apps the user can open. Those that agents may not use say so, and those that
 /// the user decides about by name.
 final class PhoneApps implements Apps {
-  const PhoneApps(this._screen);
+  PhoneApps(this._screen, NativeIntents intents)
+    : pages = PhoneAppPages(intents);
 
   final NativeScreen _screen;
+
+  @override
+  final AppPages pages;
 
   @override
   Future<List<PhoneApp>> list({bool isAll = false}) =>

@@ -258,6 +258,16 @@ abstract interface class ChatFeed {
 final class ChatExport {
   const ChatExport({required this.fileName, required this.content});
 
+  /// A name for the file of the chat [title] that every system takes.
+  static String nameFor(String title) {
+    final name = title
+        .replaceAll(RegExp(r'[^\p{L}\p{N}_\- ]', unicode: true), '')
+        .trim()
+        .replaceAll(RegExp(' +'), '-');
+    final short = String.fromCharCodes(name.runes.take(60));
+    return '${short.isEmpty ? 'chat' : short}.md';
+  }
+
   final String fileName;
   final String content;
 }

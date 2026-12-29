@@ -151,11 +151,6 @@ extension on Words {
           '+1 202 555 0100',
           channelsFindWhatsapp,
         ),
-        ('whatsapp', Member.group) => (
-          channelsIdGroup,
-          '…@g.us',
-          channelsFindWhatsappGroup,
-        ),
         _ => (channelsIdOther, null, null),
       };
 
@@ -169,7 +164,6 @@ extension on Words {
         ('slack', Member.group) => channelsNotSlackGroup,
         ('signal' || 'whatsapp', Member.person) => channelsNotNumber,
         ('signal', Member.group) => channelsNotSignalGroup,
-        ('whatsapp', Member.group) => channelsNotWhatsappGroup,
         _ => channelsNotId,
       };
 }

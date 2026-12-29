@@ -53,10 +53,13 @@ public final class FcNative {
   let playing = Playing()
   let places = Places(
     journal: EventJournal(folder: FcNative.folder.appendingPathComponent("places")))
+  let sandbox = Sandbox.ofThisPhone()
   let noticeCenter: NoticeCenter
+  let timedNotices: TimedNotices
   let runs: (any RunDisplay)?
   let service: AwakeService
 
+  private let sandboxTime = BackgroundTime()
   private var observers: [any NSObjectProtocol] = []
   private var memoryPressure: (any DispatchSourceMemoryPressure)?
 
@@ -72,7 +75,9 @@ public final class FcNative {
     launches = Launches(events: events)
     requests = Requests { events.send(Requested(request: $0)) }
     let notices = noticeEvents
-    noticeCenter = NoticeCenter(events: notices)
+    let center = NoticeCenter(events: notices)
+    noticeCenter = center
+    timedNotices = TimedNotices(permission: { await center.permission() })
     if #available(iOS 17.0, *) {
       runs = Runs { id in notices.send(NoticeRecord(kind: .hidden, id: id)) }
     } else {
@@ -95,6 +100,7 @@ public final class FcNative {
     dart.start = startDart
     noticeCenter.install()
     wakes.register()
+    sandbox.tidyUp()
     do {
       try LinkKey.create()
     } catch {
@@ -138,6 +144,7 @@ public final class FcNative {
     speaker.events.disconnect()
     line.stop()
     line.events.disconnect()
+    sandbox.events.disconnect()
     playing.hide()
     playing.events.disconnect()
     // Nobody is left who could answer.
@@ -188,6 +195,7 @@ public final class FcNative {
     let events = systemEvents
     status.onChange = { events.send(StatusChanged(status: $0)) }
     leases.onExpired = { events.send(LeaseExpired(leaseId: $0)) }
+    leases.onFree = { [weak self] in self?.putSandboxToSleep() }
     leases.onEmptyChanged = { [weak self] in self?.wakes.leasesChanged(isEmpty: $0) }
     wakes.onWoken = { [weak self] reason in
       events.send(Woken(reason: reason))
@@ -234,7 +242,10 @@ public final class FcNative {
     observe(UIScene.didDisconnectNotification) {
       $0.systemEvents.send(UiAttached(isAttached: false))
     }
-    observe(UIApplication.didReceiveMemoryWarningNotification) { $0.memoryLow(isCritical: true) }
+    observe(UIApplication.didReceiveMemoryWarningNotification) {
+      $0.sandbox.room.memoryIsLow()
+      $0.memoryLow(isCritical: true)
+    }
   }
 
   private func observe(
@@ -245,6 +256,16 @@ public final class FcNative {
         [weak self] _ in
         MainActor.assumeIsolated { if let self { action(self) } }
       })
+  }
+
+  /// A suspended app cannot write what its Linux has not written yet, and iOS ends the largest first.
+  private func putSandboxToSleep() {
+    guard sandbox.isAwake else { return }
+    sandboxTime.begin()
+    Task {
+      await sandbox.prepareForSuspension()
+      sandboxTime.end()
+    }
   }
 
   /// Nothing is watched while nobody listens.

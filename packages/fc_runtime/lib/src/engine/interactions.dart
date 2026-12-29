@@ -71,9 +71,10 @@ final class LocalInteractions implements InteractionService, PromptGate {
     _ => false,
   };
 
+  /// Whom a subagent works for in the end.
   Principal? _parentOf(Principal by) => switch (by.subagentSessionId) {
     final sessionId? =>
-      _kernel.store.subagents.ofSession(sessionId)?.parentPrincipal,
+      _kernel.store.subagents.chainOf(sessionId).lastOrNull?.parentPrincipal,
     null => null,
   };
 
@@ -158,12 +159,12 @@ final class LocalInteractions implements InteractionService, PromptGate {
         .round(),
   );
 
-  /// Where to ask. The user watches the conversation that started a subagent,
-  /// not the subagent's own.
+  /// Where to ask. The user watches the conversation behind a subagent, not the
+  /// subagent's own.
   ({String sessionId, int generation}) _placeOf(ToolContext context) {
     final own = context.sessionId;
     if (own == null) return (sessionId: '', generation: 0);
-    final id = _kernel.store.subagents.ofSession(own)?.parentSessionId ?? own;
+    final id = _kernel.store.subagents.rootOf(own);
     return (
       sessionId: id,
       generation: _kernel.store.sessions.find(id)?.generation ?? 0,

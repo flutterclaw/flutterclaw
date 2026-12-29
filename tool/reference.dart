@@ -23,9 +23,9 @@ const _words = {
   PolicyAnswer.deny: 'never',
 };
 
-/// These need the Linux sandbox, the notifications of other apps or their
-/// screens, which only Android has.
-const _onlyAndroid = {'notifications', 'process', 'screen', 'terminal'};
+/// These need the notifications of other apps or their screens, which only
+/// Android has.
+const _onlyAndroid = {'notifications', 'screen'};
 
 /// Tools of the runtime with calls that count more or less than the tool.
 /// Phone tools say it.

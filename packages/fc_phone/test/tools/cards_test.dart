@@ -34,8 +34,10 @@ void main() {
               'contacts.read',
               'contacts.search',
               'apps.list',
+              'apps.targetOf',
               'clock.alarms',
               'notifications.list',
+              'plannedNotices.all',
             }),
             isEmpty,
           );

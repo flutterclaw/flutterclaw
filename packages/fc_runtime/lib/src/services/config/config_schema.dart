@@ -26,15 +26,15 @@ JsonMap configSchemaIn(Phrases say) => {
           'type': 'array',
           'title': say('Fallback models'),
           'description': say(
-            'Tried in this order when the default model fails. Empty means '
-            'that the agent never switches models.',
+            'Tried in this order when a model does not answer. Without a list, '
+            'your other accounts take over. An empty list means that no other '
+            'model ever answers.',
           ),
           'items': {
             'type': 'string',
             'pattern': _modelPattern,
             'patternDescription': _modelHint,
           },
-          'default': const <Object?>[],
         },
       },
     },
@@ -132,11 +132,12 @@ JsonMap configSchemaIn(Phrases say) => {
           'type': 'integer',
           'title': say('Model calls per turn'),
           'description': say(
-            'After this many calls the agent stops and says how far it got.',
+            'After this many calls the agent stops and says how far it got. It '
+            'stops earlier when it only repeats itself.',
           ),
           'minimum': 1,
           'maximum': 500,
-          'default': 60,
+          'default': 120,
         },
         'unattended_max_turns': {
           'type': 'integer',
@@ -146,7 +147,7 @@ JsonMap configSchemaIn(Phrases say) => {
           ),
           'minimum': 1,
           'maximum': 500,
-          'default': 30,
+          'default': 120,
         },
       },
     },
@@ -298,6 +299,17 @@ JsonMap configSchemaIn(Phrases say) => {
           'minimum': 1,
           'maximum': 8,
           'default': 2,
+        },
+        'max_depth': {
+          'type': 'integer',
+          'title': say('Helpers of helpers'),
+          'description': say(
+            'How many levels of helpers there can be. With 1, helpers start no '
+            'others. All levels count as helpers at the same time.',
+          ),
+          'minimum': 1,
+          'maximum': 3,
+          'default': 3,
         },
       },
     },
@@ -559,10 +571,11 @@ JsonMap configSchemaIn(Phrases say) => {
             'title': say('Direct messages'),
             'description': say(
               'ask lets you decide about each new sender and is the default. '
-              'allowlist answers only the people listed here. off answers '
-              'nobody, not even you.',
+              'allowlist answers only the people listed here. open answers '
+              'everybody, strangers with few tools and no memory. off answers '
+              'nobody, not even you, except in your chat with yourself.',
             ),
-            'enum': ['ask', 'allowlist', 'off'],
+            'enum': ['ask', 'allowlist', 'open', 'off'],
           },
           'allow_from': {
             ..._senders,
@@ -780,6 +793,16 @@ JsonMap configSchemaIn(Phrases say) => {
             'saving: it never stays awake for this, and answers can be late.',
           ),
           'default': 'auto',
+        },
+        'cheaper_model': {
+          'type': 'boolean',
+          'title': say('Cheaper model on an almost empty battery'),
+          'description': say(
+            'At 10 % and below, without a charger, a cheaper model of a '
+            'connected account answers when nobody waits in the app, if it '
+            'can do the same.',
+          ),
+          'default': true,
         },
       },
     },

@@ -33,6 +33,7 @@ void addSessionReadMethods(MethodTable table) {
         final rows = displayRows(
           allMessages(call.runtime, call.session().id),
           providers: call.runtime.models.providers,
+          say: call.runtime.say,
         );
         return {'count': rows.length, 'messages': rows};
       },
@@ -65,15 +66,22 @@ void addSessionReadMethods(MethodTable table) {
 }
 
 /// Every message of a session, oldest first, read in portions.
+/// [includeCompacted]: also those that a summary has replaced for the model.
 Iterable<MessageRecord> allMessages(
   ClawRuntime runtime,
-  String sessionId,
-) sync* {
+  String sessionId, {
+  bool includeCompacted = false,
+}) sync* {
   int? after;
   while (true) {
     final page = runtime.sessions.messages(
       sessionId,
-      MessageQuery(limit: 500, afterId: after, newestFirstPage: false),
+      MessageQuery(
+        limit: 500,
+        afterId: after,
+        newestFirstPage: false,
+        includeCompacted: includeCompacted,
+      ),
     );
     yield* page.messages;
     if (!page.hasMore || page.messages.isEmpty) return;
@@ -132,7 +140,7 @@ JsonMap _export(HermesCall call) {
     _ => throw invalidParams(),
   };
   final runtime = call.runtime;
-  final messages = allMessages(runtime, session.id);
+  final messages = allMessages(runtime, session.id, includeCompacted: true);
   final model = modelOfSession(runtime, session);
   return exportResult(
     sessionId: session.id,

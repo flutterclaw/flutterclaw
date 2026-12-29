@@ -143,8 +143,12 @@ void main() {
           settingFieldsFor(isAndroid: isAndroid)
               .map((field) => field.path)
               .where((path) => path.startsWith('energy.'));
-      expect(energy(isAndroid: true), ['energy.mode', 'energy.reliability']);
-      expect(energy(isAndroid: false), ['energy.mode']);
+      expect(energy(isAndroid: true), [
+        'energy.mode',
+        'energy.reliability',
+        'energy.cheaper_model',
+      ]);
+      expect(energy(isAndroid: false), ['energy.mode', 'energy.cheaper_model']);
     });
 
     test('are found by their name and by the name Hermes uses', () {

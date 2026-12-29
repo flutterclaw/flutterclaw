@@ -125,6 +125,10 @@ final class LegacyConfig {
   /// the agent of a new installation, 20 for the ones added later.
   static const Set<int> _usualTurns = {20, 40};
 
+  /// Version 1 began again by itself when the steps were used up, so many times
+  /// in all.
+  static const int _rounds = 3;
+
   final JsonMap json;
 
   /// Never empty.
@@ -196,7 +200,7 @@ final class LegacyConfig {
     final turns = json.integer('max_tool_iterations');
     return turns == null || _usualTurns.contains(turns) || turns < 1
         ? null
-        : turns.clamp(1, 500);
+        : (turns * _rounds).clamp(1, 500);
   }
 
   /// 0.7 and 8192 came with every agent of version 1.

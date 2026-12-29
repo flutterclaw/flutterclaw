@@ -44,6 +44,7 @@ void main() {
                 speechFile: phone.speechFile,
                 sandbox: phone.sandbox,
                 screen: phone.screen,
+                intents: phone.intents,
               ),
         tools: tools,
         closeTools: () async => areToolsClosed = true,
@@ -344,6 +345,44 @@ void main() {
     },
   );
 
+  group('the country', () {
+    Future<bool> isInChina({String locale = 'en-US', String? store}) async {
+      phone.system.state = phone.system.state..locale = locale;
+      phone.system.store = store;
+      final host = await start(isAndroid: false);
+      await pumpEventQueue();
+      final isThere = host.status.isInMainlandChina;
+      await host.close();
+      return isThere;
+    }
+
+    test('is that of the language of the phone', () async {
+      expect(await isInChina(locale: 'zh-Hans-CN'), isTrue);
+      expect(await isInChina(locale: 'en-CN'), isTrue);
+      expect(await isInChina(locale: 'zh-Hant-HK'), isFalse);
+      expect(await isInChina(locale: 'de-DE-u-rg-cnzzzz'), isFalse);
+      expect(await isInChina(locale: 'zh-Hans'), isFalse);
+    });
+
+    test('or that of the account of the app store', () async {
+      expect(await isInChina(store: 'CHN'), isTrue);
+      expect(await isInChina(store: 'DEU'), isFalse);
+      expect(await isInChina(locale: 'zh-Hans-CN', store: 'USA'), isTrue);
+    });
+  });
+
+  test('an iPhone has a Linux like an Android phone', () async {
+    final host = await start(isAndroid: false);
+    await pumpEventQueue();
+    expect(host.linux.state.value, isA<LinuxReady>());
+    final result = await host.shell!.run(
+      const ShellCommand(owner: ShellOwner.agent('main'), command: 'ls'),
+      cancel: CancelToken(),
+    );
+    expect(result.exitCode, 0);
+    await host.close();
+  });
+
   test('an iPhone goes on behind other apps', () async {
     phone.system.phone = phone.system.phone..hasSandbox = false;
     final host = await start(isAndroid: false);
@@ -494,6 +533,10 @@ final class LateSystem implements NativeSystem {
 
   @override
   Future<NativeInfo> info() => answer.future.then((_) => _system.info());
+
+  @override
+  Future<String?> storeCountry() =>
+      answer.future.then((_) => _system.storeCountry());
 
   @override
   Future<NativeStatus> status() => answer.future.then((_) => _system.status());

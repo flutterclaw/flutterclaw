@@ -97,6 +97,7 @@ final class FcChatStrings {
     this.speaker = 'Speaker',
     this.captions = 'Captions',
     this.keyboard = 'Keyboard',
+    this.minimize = 'Minimize',
     this.end = 'End',
     this.checked = 'Done',
     this.unchecked = 'Not done',
@@ -104,6 +105,8 @@ final class FcChatStrings {
     this.linkLeadsTo = _linkLeadsTo,
     this.copyLink = 'Copy link',
     this.loadImage = 'Load',
+    this.loadImages = 'Load all',
+    this.imagesFrom = _imagesFrom,
     this.missingImage = "This image can't be shown",
     this.formula = 'Formula',
     this.note = 'Note',
@@ -166,6 +169,7 @@ final class FcChatStrings {
 
   static String _queued(int count) => '$count queued';
 
+  static String _imagesFrom(int count) => '$count images';
   static String _imageOf(int index, int count) => 'Image $index of $count';
 
   /// Said before what the user wrote, for screen readers.
@@ -313,6 +317,7 @@ final class FcChatStrings {
   final String speaker;
   final String captions;
   final String keyboard;
+  final String minimize;
   final String end;
 
   /// State of an entry of a task list, for screen readers.
@@ -326,6 +331,8 @@ final class FcChatStrings {
 
   /// On a picture from the internet, which is not loaded without a tap.
   final String loadImage;
+  final String loadImages;
+  final String Function(int count) imagesFrom;
   final String missingImage;
 
   /// What a screen reader says for a formula that has no spoken form.

@@ -8,6 +8,7 @@ import '../screen/protected_apps.dart';
 import '../support/card.dart';
 import '../support/output.dart';
 import '../support/schema.dart';
+import 'app_intents.dart';
 import 'web_address.dart';
 
 /// Opens a web page, an app, a page of the settings or a place on the map.
@@ -18,6 +19,11 @@ final class OpenTool extends PhoneTool {
     'url',
     if (phone.abilities.contains(PhoneAbility.apps) && phone.apps.opensAlone)
       'app',
+    if (phone.abilities.contains(PhoneAbility.apps) &&
+        phone.apps.pages != null) ...[
+      'intent',
+      'pages',
+    ],
     if (phone.doors.settingsPages.isNotEmpty) 'settings',
     'map',
   ];
@@ -30,11 +36,13 @@ final class OpenTool extends PhoneTool {
       actionRisks: const {
         'url': ToolRisk.outbound,
         'app': ToolRisk.write,
+        'intent': ToolRisk.outbound,
+        'pages': ToolRisk.read,
         'settings': ToolRisk.write,
         'map': ToolRisk.write,
       },
       isOwnerOnly: true,
-      mayBeDecidedOnPhone: const {'app'},
+      mayBeDecidedOnPhone: const {'app', 'intent'},
       addressArgument: 'target',
       descriptor: ToolDescriptor(
         name: 'open',
@@ -47,7 +55,10 @@ final class OpenTool extends PhoneTool {
             '${actions.contains('app') ? 'app an app by name, ' : ''}'
             '${actions.contains('settings') ? 'settings a page of the '
                       'settings, ' : ''}'
-            'map an address or place in the map.',
+            'map an address or place in the map.'
+            '${actions.contains('intent') ? ' intent starts a page of an app '
+                      'with data; pages lists what the app target can be '
+                      'started with.' : ''}',
         parameters: schema(
           {
             'action': action(actions),
@@ -55,8 +66,9 @@ final class OpenTool extends PhoneTool {
               'The address, name'
               '${pages.isEmpty ? '' : ' or page (${pages.join(', ')})'}',
             ),
+            if (actions.contains('intent')) ...intentArguments,
           },
-          required: ['action', 'target'],
+          required: ['action', if (!actions.contains('intent')) 'target'],
         ),
       ),
     );
@@ -66,10 +78,13 @@ final class OpenTool extends PhoneTool {
   Future<ToolResult> run(ToolRequest request) async {
     final args = request.arguments;
     final action = args.choice('action', _actions(request.phone));
+    if (action == 'intent') return _intents(request).start();
     // As long as the card can show it, with nothing left out.
     final target = args.require('target', max: 2000);
     final doors = request.phone.doors;
     switch (action) {
+      case 'pages':
+        return _intents(request).list(target);
       case 'url':
         final address = webAddress(target);
         await request.wait(doors.open(address));
@@ -97,6 +112,16 @@ final class OpenTool extends PhoneTool {
         return answer({'shown_on_map': target});
     }
   }
+
+  AppIntents _intents(ToolRequest request) => AppIntents(
+    request,
+    request.phone.apps.pages!,
+    (apps, name) => switch (_matching(apps, name)) {
+      [final app] => app,
+      _ => null,
+    },
+    _named,
+  );
 
   Future<ToolResult> _app(ToolRequest request, String target) async {
     await request.need(PhoneAbility.apps);
@@ -128,9 +153,20 @@ final class OpenTool extends PhoneTool {
   Future<ToolActionSummary> describe(ToolRequest request) async {
     final args = request.arguments;
     final action = args.choice('action', _actions(request.phone));
+    if (action == 'intent') return _intents(request).describe();
     final target = args.require('target', max: 2000);
     final say = request.say;
     switch (action) {
+      case 'pages':
+        return card(
+          say,
+          say('Look up with what an app can be started'),
+          operation: action,
+          explanation: say('Nothing is opened.'),
+          lines: [quoted(target)],
+          canBeUndone: true,
+          always: (scope: 'pages', label: say('looking up pages of apps')),
+        );
       case 'url':
         final address = webAddress(target);
         final isPage = address.isScheme('http') || address.isScheme('https');

@@ -50,14 +50,22 @@ came through, and two permissions, *may approve* and *may administer*.
 - A tool whose permissions name one thing at a time (`HostTool.namingAction`), such as an
   app of the phone, is there for a routine that has been given a name, and only for what was
   named. `spend` asks in a chat with the owner too, because its card says what is paid.
-- A subagent has the limits of the turn that started it and cannot start others. The
-  owner can have it be another agent. It then works with that agent's memory and files,
-  may use only what both agents have, asks as often as the stricter of the two, and an
-  "Always" counts only if both have it.
+- A subagent has the limits of the turn that started it, and so have those it starts itself:
+  for all of them the rights are looked up at the conversation or the routine at the top. The
+  owner, and a routine, which only the owner sets up, can have it be another agent. It then
+  works with that agent's memory and files, may use only what all agents above it have as well,
+  asks as often as the strictest of them, and an "Always" counts only if all have it.
+- A subagent that is done goes on only for the conversation it worked for, or for a later one
+  of the owner when it had worked for the owner. What somebody else had it do is among its
+  instructions and never gets the rights of the owner.
 - `agent_manage` makes, changes and deletes agents for the owner, not in routines. It
   reaches name, emoji, description, personality and model, never what an agent may do or
   when it asks. Deleting an agent asks, and so does replacing its personality, which only
-  the user wrote. No agent deletes itself.
+  the user wrote. No agent deletes itself. Who answers in a chat (`switch`) changes only for
+  those who may use `/agent`: the owner in the app and in the direct chat of a messenger, and
+  not while an agent operates the screen.
+- `session_search` reads the conversations of the agent that asks. Those of another agent can
+  be read only when the owner asks in the app, as `readPrivate`, with a card that names the agent.
 - A group gets `web_search`, `web_extract` and `clarify`. It never sees memory,
   the user profile or files. This holds for the chat, also when its owner writes in
   it from the app: a call of another tool is refused, offered or not.
@@ -286,6 +294,17 @@ read, and by default answered only when the bot is addressed. What an agent can 
 same little in both cases. The check is in one place, used by every channel, and an unknown
 setting counts as closed.
 
+The owner can also let everybody write (`dm_policy: open`). It is never the default, and the app says what it means before it
+is turned on. Whoever is not in `allow_from` or `owners` is then a stranger still: a conversation of its own kind
+(`ChatKind.stranger`) with the rights of a group (`Surface.group`), which are the few tools of `groupTools`, no memory,
+no files and no approval. The personality and the instructions of the agent (`SOUL.md` and `AGENTS.md`) apply there as in a
+group, so nothing private belongs in them. All that a stranger writes is marked as text from elsewhere. Their messages start no
+routine. When the owner adds the person, a new conversation begins with the rights of a contact.
+
+Another machine can be the one who writes, also in the name of somebody whom the owner let in. `StrangerBrake` takes at most 60
+messages in an hour from one person who is not the owner. Then that chat gets nothing for six hours, and the owner is told, once
+in 30 days for each chat.
+
 Letting somebody write is a big permission. They talk to the same agent as the owner: its
 memory and what it knows about the owner are in its prompt, and it can read and change
 its workspace and run commands in the sandbox for them without a question. What it knows
@@ -303,11 +322,18 @@ forward or quote reaches the model marked as text from elsewhere, and what the a
 wants to do in such a turn is judged as after reading a web page.
 
 A device that is linked to WhatsApp receives everything the number receives. With the number of
-the user (`mode` `self`, the default) the adapter drops whatever is not the chat of the account
-with itself, before the inbox, the runtime or a log sees it. In that mode it also refuses to send anywhere
-else, and it marks nothing as read, and reacts, corrects and deletes nowhere else, so no mistake above it can write to a contact in the
-name of the user. Whoever writes in that chat holds the phone of the user, so linking makes the
-account an owner. With `number`, WhatsApp is a messenger like the others.
+the user (`mode` `self`, the default) everybody they know writes there. `WhatsAppGate` drops what somebody writes who is not
+let in, before the inbox, the runtime or a log sees it: nothing of it is stored, loaded, shown or marked as read. The same gate is
+the last guard before the network. It lets an answer go to somebody who is let in, and otherwise only what the owner has agreed
+to: a message from `send_message` after its card or a rule of the user, a change of a message in the same way, the reply that
+somebody has to be accepted, and what a routine sends to the chat that the owner chose. So no mistake above it can write to a contact in
+the name of the user.
+
+Whoever writes in the chat of the number with itself holds the phone of the user, so that chat is the owner, and it is the only
+one: `owners` in the settings does not count in that mode. People who are let in have the rights of a contact and approve
+nothing. A group that the owner has not added is ignored, also when it mentions the number, because that is meant for the
+person. What the user writes to others by hand is no task. It only ends an answer of the agent to that person that is not finished yet.
+With `number`, WhatsApp is a messenger like the others.
 
 Which devices an account has is what the servers of WhatsApp say, as for WhatsApp Web. Whoever
 controls them could add a device and speak to the agent as the user. This is not noticed here.
@@ -335,13 +361,13 @@ either, and Android never did.
 A command says who sent it. Those that change settings, routines, memory or permissions
 need the right to administer, which a messenger never has. Four are about the phone and
 are also the owner's in their own direct chat, where they may approve what an agent does:
-`/agent`, `/doctor`, `/export` and `/sh`. They are refused there while an agent operates
+`/agent` (and `/agents` with a name, which is the same), `/doctor`, `/export` and `/sh`. They are refused there while an agent operates
 the screen, because it could type them.
 
 `/sh` runs what the owner wrote, without a card: they wrote the command themselves. It runs
 in the sandbox only, never where the agent's tools for commands are turned off, never a
 command from the list of those that never run or from `approvals.deny`, and the agent does
-not see the output.
+not see the output. It may take 3 minutes, and 10 when it installs or fetches something. `/stop` and a line at the composer end it.
 
 ## The gateway
 
@@ -529,6 +555,11 @@ cannot change what stays, because nobody is there to ask. What started a routine
 new page, a message or the body of a webhook, counts as such text from the first word. The mode "never ask" turns
 all of this off, except for the last sentence.
 
+What the agent [writes down before a summary](runtime.md#before-a-summary) is saved without a question. Where
+text of strangers is in the conversation, the model that decides about it therefore gets only the messages of the
+user: neither results of tools or files they sent, nor what the agent said, which could repeat them. Conversations with other people and
+groups are never looked through.
+
 A request for permission is a target as well. Names from a calendar, a contact or a
 notification stand in quotes that they cannot close, further lines are moved in, and
 invisible characters are written out, so that no title can pass for a line of the
@@ -543,6 +574,14 @@ setting `web.local_hosts`. Public IPv6 addresses of devices at home look like al
 are not refused. iOS before 17 cannot send its web
 pages through that client. There the rules for content of WebKit refuse the same addresses,
 with the same exceptions.
+
+**Pictures in answers.** Loading a picture tells its site whatever is in the address, and a page or a message can have told the
+agent to write something private into it. So the runtime decides for each answer which pictures may appear by
+themselves (`engine/safe_pictures.dart`): all of them as long as the conversation has nothing from outside in it, and after that only
+those whose exact address stands in what a search or a page showed the agent. The others wait behind a card
+with the names of their sites, and one tap loads all of that answer. *Settings, Privacy, Load pictures from the web* makes all of
+them wait. The app fetches them with the client for tools: no cookies, no address in the home network, at most 12 MB. They are kept in
+the cache of the app, up to 120 MB, under names that say nothing, and go when everything is deleted.
 
 The player of the phone loads sounds by itself. Before it gets an address, the same client
 follows its redirects and looks at the addresses in a playlist. The player asks for the
@@ -621,7 +660,7 @@ site that the user has allowed. Another subdomain is another site. `https` and `
 | `web_extract`, `web_download`, `pdf`, `browser_navigate`, `media`, `open` | the address |
 | `http_request`, when it only reads | the address and the headers |
 | `vision_analyze`, `image_generate`, `delegate_task` | the addresses of pictures |
-| `browser_type`, which searches in a page | words that the user has not written |
+| `browser_type`, when it searches in a page | words that the user has not written |
 | a tool of an MCP server | every address in what it is given |
 | the sandbox | the addresses in a command, code in it that talks to the network, and programs that send data, such as `ssh`, `scp`, `nc`, `rsync` or `git push` |
 
@@ -633,6 +672,11 @@ one of another site. Then the card names that site too. In a routine and in a gr
 can answer. The agent is told to search or to follow a link instead, and the page of the
 routine names the site.
 
+**A page in the home network that a routine watches** (`home` in `when`), such as that of a router, is no public address, and
+all other private addresses stay closed to routines. The owner agrees to exactly that address for that routine: with a switch
+below it in the app, or on a card when an agent makes, changes or resumes the routine. Nobody else can, and no other routine
+gets it. A redirect to another private address is not followed, and the addresses where clouds keep secrets are refused all the same.
+
 This is what gets through:
 
 - One number of up to three digits and the choice between given links, for each request.
@@ -643,10 +687,70 @@ This is what gets through:
 - Everything, with the mode "never ask", and what a rule in `approvals.tools` allows that
   names the address, such as `web_extract(urls=https://example.com/*)`.
 
+## The browser of the agents
+
+Each agent has a browser of its own, with its own cookies. It is the web view of the system and
+opens only what `WebGate` allows: no addresses of the home network, whatever name or redirect
+leads there. Everything a page, a script or a cookie returns is text from outside and marked as such.
+
+**What only looks needs no card.** That is the outline, tabs, forward and back, waiting, hovering,
+the code of a page, what it loaded, a picture, another size, and the page for a computer.
+
+**What acts has one.** A click that sends or buys, an entry, a sign-in and a file, as far as our
+script in the page can tell what a button does. These always have one, and it shows all of it:
+
+| What | The card shows | "Always" holds for |
+|---|---|---|
+| A script of the agent, now or on each page that opens in the tab | the whole script and the site | scripts on this site |
+| Reading cookies or storage | the site, and the name if it is only one | reading on this site |
+| Setting or deleting them | the site, the name and the value | changing them on this site |
+| Telling a site a place | the site and the place | telling this site one |
+
+A site is known by its host. The page is looked at again before it happens, so a script that was
+allowed for one site does not run on another that has taken its place. More than 1,800 characters in
+one script are refused, because a card would leave out the middle.
+
+"Always" for a site also counts after the agent has read text of strangers, unlike elsewhere
+(`ToolActionSummary.standsAfterStrangers`): every page is such text, so it would never count
+otherwise. The card says so. It means that a page of that site can talk the agent into another
+script there, with what the user can do on that site. In routines only what has been allowed in this
+way happens. On the pages of WhatsApp, Telegram, Discord, Slack and Signal there is no "Always".
+
+**Cookies are read and set for the open page only**, which includes those hidden from scripts. Keys and
+tokens of ours are never in a page.
+
+**It says that it is the usual browser of the phone**, Chrome on Android and Safari on an iPhone, not a
+web view. Many sites refuse those at the sign-in. The agent can say another name. Nothing here solves or
+goes around a captcha: the user gets the page for that, and for passwords and codes.
+
+**A window that a page opens is a tab.** Its address goes through the same gate. It has no way back to
+the page that opened it (`window.opener`), so a sign-in in a window that reports back there does not work;
+the user can do it on the page that `browser_ask_user` shows.
+
+## Starting other apps
+
+On Android `open` starts a page of another app with an intent. The phone looks up which app that is
+before it asks. The card shows its name and package, the page, what it is to do, the address, the kind of
+data and every extra with its value. If the user has to choose the app, the card says that instead of a name. "Always" holds
+for exactly the same data. Then that app is started and no other, even if another one has been installed
+in the meantime.
+
+- FlutterClaw itself is never started, neither by its name nor by an intent that leads to it.
+- An app that is allowed by name (see [The screen of the phone](#the-screen-of-the-phone)) is started only when the user
+  agrees on the phone itself, on a card that says what can happen with it.
+- An address of ours, a file, a script or another intent inside of the address is refused, and so are
+  numbers with `*` or `#`, which change the settings of a line.
+- No right to read anything of ours goes along. Extras are texts, numbers, yes or no, and lists of
+  texts.
+- It works only while FlutterClaw is on the screen and the phone is unlocked.
+
+What the other app does with the data is up to it. Some act at once, which is why every start has a card.
+
 ## The sandbox
 
-Commands run in a small Linux on Android. It has its own files, sees of the phone only the
-workspace, and gets no secrets.
+Commands run in a small Linux. It has its own files, sees of the phone only the
+workspace, and gets no secrets. On Android its programs are processes of the app. On an iPhone or
+iPad they run in an emulated machine inside the app, with a kernel of its own.
 
 Every agent has a home, a `/tmp` and a `/dev/shm` there that the others do not see, and so has
 every machine that borrows the phone, for all of its agents together. So nobody comes across
@@ -664,15 +768,21 @@ agent should turn the tools for commands off for that agent.
 The sandbox keeps mistakes away from the phone. `kill -9 -1`, which means every process, cannot
 end the app: signals to it and to everybody are refused.
 
-It is no wall against a program that was written to break out. PRoot, which makes the
+On Android it is no wall against a program that was written to break out. PRoot, which makes the
 Linux, needs no special rights and gives no protection of that kind: the programs in it
-run as the app itself. What protects the user is in front of it: the commands that never
+run as the app itself. The machine of an iPhone is such a wall, as good as the code of the
+machine is: a program there sees no files, processes and memory of the app, and gets out only through
+the directories that a command was given and through the network. The app gives it only directories at least two
+levels below its own places for files, never the folder in which the machine itself lives, and
+never a path that leads over a link (`SharedDirectories`). In both cases
+what protects the user is in front of it: the commands that never
 run, the question before a dangerous one and before anything that leaves the phone, and
 asking again after text of strangers. A script that was written to a file first and run
 afterwards is not looked into.
 
-It has no network of its own either. Its programs use the network of the phone, so they
-reach the home network, a VPN and, at 127.0.0.1, the phone itself. A command that names a
+The programs use the network of the phone, so they
+reach the home network, a VPN and, on Android at 127.0.0.1, the phone itself. On an iPhone the machine
+makes their connections those of the app and refuses the ones to the phone; 127.0.0.1 is the machine there. A command that names a
 device in one of those networks is asked about like other dangerous ones, and refused where
 nobody can answer: an address of a private range in any spelling, a name that exists only
 at home, such as `printer.local`, and a host without a dot where a program such as `curl`,

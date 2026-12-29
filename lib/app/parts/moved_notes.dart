@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show immutable;
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
 import '../navigation/place.dart';
+import '../services/linux_home.dart';
 
 /// Something about the move from version 1 that the user should know.
 @immutable
@@ -155,6 +156,7 @@ MovedNote? _noteOf(
       switch (values['reason']) {
         'noTask' => words.welcomeNoteRoutinesNoTask,
         'neverRan' => words.welcomeNoteRoutinesNeverRan,
+        'homePage' => words.welcomeNoteRoutinesHomePage,
         _ => words.welcomeNoteRoutinesAbout(text('reason')),
       },
     ),
@@ -191,6 +193,18 @@ MovedNote? _noteOf(
       FcIcon.approval,
       words.welcomeNoteAsks(channel()),
       words.welcomeNoteAsksAbout,
+      settings: [ChannelSpot(text('channel'))],
+    ),
+    MigrationNoticeKind.channelStaysOpen => MovedNote(
+      FcIcon.profile,
+      words.welcomeNoteOpen(channel()),
+      words.welcomeNoteOpenAbout,
+      settings: [ChannelSpot(text('channel'))],
+    ),
+    MigrationNoticeKind.channelNowListed => MovedNote(
+      FcIcon.profile,
+      words.welcomeNoteListed(channel()),
+      words.welcomeNoteListedAbout,
       settings: [ChannelSpot(text('channel'))],
     ),
     MigrationNoticeKind.channelGroupsGoOn => MovedNote(
@@ -292,11 +306,16 @@ MovedNote? _noteOf(
   };
 }
 
-/// On an iPhone, where version 1 could run commands and this one cannot.
-MovedNote? linuxNote(Words words, {required bool isAndroid}) => isAndroid
+/// The Linux of version 1 on an iPhone was another one, which could not move.
+MovedNote? linuxNote(
+  Words words, {
+  required bool isAndroid,
+  required LinuxState linux,
+}) => isAndroid || linux is! LinuxMissing
     ? null
     : MovedNote(
-        FcIcon.phone,
-        words.welcomeNoteApple,
-        words.welcomeNoteAppleAbout,
+        FcIcon.terminal,
+        words.welcomeNoteAppleLinux,
+        words.welcomeNoteAppleLinuxAbout,
+        settings: const [LinuxSpot()],
       );

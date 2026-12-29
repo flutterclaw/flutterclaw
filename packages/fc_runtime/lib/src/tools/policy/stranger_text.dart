@@ -14,7 +14,7 @@ final class StrangerText {
 
   /// Whether text of a stranger can be behind this call: from a group, from
   /// this turn, from a subagent, whose report may repeat what it read, or from
-  /// the turn that wrote the task of this subagent.
+  /// a conversation that this subagent works for.
   bool isBehind(ToolContext context, Origin origin) =>
       // Anybody can write in a group.
       origin.surface == Surface.group ||
@@ -37,12 +37,11 @@ final class StrangerText {
   bool _isNextTo(ToolContext context, Origin origin) {
     final sessionId = context.sessionId;
     if (sessionId == null) return false;
-    final parentId = origin.sessionId;
-    return (parentId != null &&
-            parentId != sessionId &&
-            _states.sawUntrustedText(parentId)) ||
-        _kernel.subagents
-            .of(sessionId)
-            .any((child) => _states.sawUntrustedText(child.sessionId));
+    final subagents = _kernel.store.subagents;
+    return {
+      ?origin.sessionId,
+      for (final row in subagents.chainOf(sessionId)) row.parentSessionId,
+      for (final row in subagents.below(sessionId)) row.sessionId,
+    }.any((id) => id != sessionId && _states.sawUntrustedText(id));
   }
 }

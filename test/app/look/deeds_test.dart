@@ -24,10 +24,13 @@ void main() {
           ('calendar', {'action': 'merge'}, Deed.changeCalendar),
           ('open', {'action': 'url'}, Deed.openPage),
           ('open', {'action': 'map'}, Deed.openSomething),
+          ('open', {'action': 'intent'}, Deed.openSomething),
+          ('open', {'action': 'pages'}, Deed.readApps),
           ('compose', {'action': 'email'}, Deed.prepareMessage),
           ('health', {'action': 'log'}, Deed.logHealth),
           ('health', {'action': 'summary'}, Deed.readHealth),
           ('browser_click', {'ref': 'e3'}, Deed.useBrowser),
+          ('browser_script', {'action': 'run'}, Deed.useBrowser),
         ]) {
       expect(
         DeedOfTool(tool, arguments).deed,

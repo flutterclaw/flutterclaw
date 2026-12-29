@@ -8,6 +8,7 @@
     <string name="fc_topic_routines">Rutinitas</string>
     <string name="fc_topic_status">Yang sedang dilakukan agen</string>
     <string name="fc_topic_problems">Masalah</string>
+    <string name="fc_topic_reminders">Pengingat</string>
     <string name="fc_you">Anda</string>
     <string name="fc_talk">Bicara</string>
     <string name="fc_ask">Tanya</string>

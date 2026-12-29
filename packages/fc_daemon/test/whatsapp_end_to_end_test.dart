@@ -65,8 +65,10 @@ void main() {
     await _until(() => account.linked.any((device) => device.isActive));
   }
 
-  Iterable<String> answers() =>
-      eva.phone.received.map((one) => one.message.content.text ?? '');
+  /// Without the marks at the messages that the agent has taken on.
+  Iterable<String> answers() => eva.phone.received
+      .map((one) => one.message.content.text ?? '')
+      .where((text) => text.isNotEmpty);
 
   test('the agent answers its owner and nobody else', () async {
     model
@@ -93,7 +95,8 @@ void main() {
     final own = eva.phone.received.where(
       (one) => one.sender.isSamePerson(eva.address),
     );
-    expect(own.map((one) => one.chat.jid), [eva.address.jid, eva.address.jid]);
+    expect(own.map((one) => one.chat.jid).toSet(), {eva.address.jid});
+    expect(own.where((one) => one.message.content.text != null), hasLength(2));
     expect(benjamin.phone.received.map((one) => one.message.text), [
       'I will not tell',
     ]);

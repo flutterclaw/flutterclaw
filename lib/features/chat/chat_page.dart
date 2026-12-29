@@ -12,6 +12,7 @@ import '../../app/parts/link_strip.dart';
 import '../../app/services/app_services.dart';
 import '../../app/start_chat.dart';
 import '../../app/state/live_watch.dart';
+import '../../local/this_phone.dart' show AgentWanted;
 import '../../words/words.dart';
 import 'chat_menus.dart';
 import 'chat_sounds.dart';
@@ -42,6 +43,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   OpenChat? _open;
   StreamSubscription<ChatDetails>? _details;
   StreamSubscription<MachineInfo>? _info;
+  StreamSubscription<AgentWanted>? _wanted;
   AppNavigator? _navigator;
 
   /// The chat in which an agent has begun to speak that nobody had asked. It
@@ -71,12 +73,14 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (open == null || widget.chat == oldWidget.chat) return;
     // The first message gave the chat its name. Everything stays as it is.
     if (open.handle.details.value.ref == widget.chat) return;
-    // Another agent is to answer. What the user has begun to write is for them.
+    // Another agent is to answer, or a talk is written down elsewhere. What the
+    // user has begun to write goes along.
     final desk = open.acts.desk;
     final isSameTalk = widget.chat == _begun;
+    final written = oldWidget.chat.isUnborn ? desk.message : null;
     final message =
-        oldWidget.chat.isUnborn && (widget.chat.isUnborn || isSameTalk)
-        ? desk.message
+        widget.chat.isUnborn || isSameTalk || !(written?.isEmpty ?? true)
+        ? written
         : null;
     final isWriting = isSameTalk && desk.controller.focusNode.hasFocus;
     if (isSameTalk) {
@@ -118,6 +122,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     _details = open.handle.details.changes.listen(_onDetails);
     // Another version of the machine may take larger files.
     _info = machine.info.changes.listen((_) => open.acts.desk.lookAgain());
+    if (machine.kind == MachineKind.phone) {
+      _wanted = ref.read(thisPhoneProvider).agents.wanted.listen(_onWanted);
+    }
     // Not while pages are being built: others are told that it is read now.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -130,6 +137,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   void _close(OpenChat open) {
     unawaited(_details?.cancel());
     unawaited(_info?.cancel());
+    unawaited(_wanted?.cancel());
     _open = null;
     open.close();
   }
@@ -189,6 +197,18 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     final born = details.ref;
     if (born == null || born == widget.chat || !mounted) return;
     AppNavigator.of(context).rename(ChatSpot(widget.chat), ChatSpot(born));
+  }
+
+  /// The user asked this agent for another one. Whoever has left the chat in the
+  /// meantime stays where they are.
+  void _onWanted(AgentWanted wanted) {
+    final open = _open;
+    if (!mounted || open == null || !_isInFront(open)) return;
+    if (open.handle.details.value.ref?.chatId != wanted.chatId) return;
+    final agent = open.acts.machine.agents.all.value
+        .where((agent) => agent.id == wanted.agentId)
+        .firstOrNull;
+    if (agent != null) startChat(context, ref, agent: agent, isToWrite: true);
   }
 
   /// The agent speaks first, in the chat [chatId]. Unless the user was faster:

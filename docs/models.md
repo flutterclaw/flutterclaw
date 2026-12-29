@@ -22,6 +22,24 @@ stays as it is, and a new account uses `us-east-1`. To change it, enter the key 
 Where a company also has a model that costs nothing, as OpenRouter does, the page that says that you are connected
 offers **Use a free model**. It allows fewer messages a day, and whoever runs it may use what you write.
 
+## On an almost empty battery and without internet
+
+- At 10 % and below, without a charger, messages and routines are answered by a cheaper model while nobody waits in the app.
+  It is one you have chosen somewhere, or one the app recommends of the same company, and it can do the same: use tools and
+  see pictures. Turn this off under **Settings**, **Advanced** (`energy.cheaper_model`).
+- Without internet, a model of [a computer of your own](#use-a-computer-of-your-own) takes over, if one is connected, can be
+  reached and can use tools. Routines wait for the internet all the same, unless their agent uses such a model anyway.
+
+The answer names the model and the reason below its text. Neither happens where you chose that no other model may
+[ever answer](#when-a-model-does-not-answer).
+
+## In mainland China
+
+On a phone whose region is China mainland, and on an iPhone whose App Store account is Chinese, companies that have no
+license there are not offered: the ChatGPT plan, OpenAI, Anthropic, Google Gemini, xAI and Amazon Bedrock. Their models
+are also left out of what the others list, such as OpenRouter and Groq. An account you have already goes on working, a model
+you chose stays chosen, and a server of your own is not touched.
+
 ## Use a computer of your own
 
 Under **On your own computer**, choose **Ollama** or **Your own server** (LM Studio, or anything that speaks like OpenAI or
@@ -52,6 +70,14 @@ Some servers take tools only when they are started for it, for example vLLM with
 - **One chat**: tap **Model and thinking** where you type.
 - **Model for small tasks**: writes titles, summaries and reviews. Without one, the model of the agent does it. Set a
   cheap one under **Settings**, **Advanced** (`auxiliary.model`).
+
+A model that is not in the list, such as a new one, is used by its name: type it into the search of the list and tap
+**Use … with …**. In a chat it is `/model openai/some-model --exact`. The app then knows neither its price nor how much it can
+read, and assumes usual values, as with a server of your own.
+
+Your own words can change how long the agent thinks over one answer: “think harder” or “ultrathink” for more, “don’t think”
+for none, in all languages of the app. It counts when you write it in the app or in a messenger, not when others do. The
+answer says so below its text.
 
 The model list says what each model can do, for example **Sees pictures**, **Can’t use tools** or **Free**.
 
@@ -86,22 +112,31 @@ answers aloud. You can speak at any time, also to interrupt it. It has the tools
 said is in the chat afterwards. When it needs your permission, a card appears, and only a finger answers it: a spoken yes does not
 count. The call goes on while you use another app or the phone is locked.
 
+The arrow at the top makes the page of the call small, and so does going back. A strip at the top of the app then shows who speaks
+and has the buttons to mute and to end the call. Meanwhile you can read the chat, open others, and write or add a
+picture, which the agent answers in the same call. The same goes for talking without a live call.
+
 **Settings**, **Voice**, **Live calls** has the choices:
 
 - **Account for calls**: by itself only agents that use the account anyway hold live calls. Choose the account to have
   all of them do so, whatever model they think with, or turn live calls off.
+- **Model for calls**: the best one the account has, or one you choose.
 - **Voice in calls**: one of 30.
 
 Without such an account the phone recognizes what you say and reads the answers aloud, with every model. The app also does that when a
 call cannot begin, and says so.
 
-A live call costs more than writing, some cents for a minute in which both speak. The model is the best the account has;
-`voice_call.model` in [the configuration](configuration.md) names another one.
+A live call costs more than writing, some cents for a minute in which both speak. `voice_call.model` in
+[the configuration](configuration.md) also takes a model that is not in the list.
 
 ## When a model does not answer
 
-Under **If it doesn’t answer**, tap **Add a fallback model**. Best take one from another company. The fallbacks
-are tried from top to bottom.
+Another one takes over by itself as soon as you have a second account: the model you last used with it, or the one
+that is recommended. Models that can do about the same come first, those on the phone or in your home network last. A line below
+the answer says once which model answered and why. The next message goes to the model you chose again.
+
+Under **If it doesn’t answer** you decide this yourself: choose the models and their order, or **Never**. In the settings of
+the model of an agent you decide it for that agent alone.
 
 The app tries a model up to three times after a passing error, then takes the next. Offline, it waits for the
 network: two minutes while you watch, ten in the background.

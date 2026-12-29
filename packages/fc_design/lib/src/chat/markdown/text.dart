@@ -30,8 +30,8 @@ class MarkdownText extends StatefulWidget {
   final TextAlign align;
 
   /// Shows a picture or a large formula that was written inside of the text.
-  /// They stand below it.
-  final Widget Function(md.Element element)? blockBuilder;
+  /// They stand below it, pictures from the web that follow each other together.
+  final Widget Function(List<md.Element> elements)? blockBuilder;
 
   @override
   State<MarkdownText> createState() => _MarkdownTextState();
@@ -194,7 +194,10 @@ class _MarkdownTextState extends State<MarkdownText> {
     }
     if (content.links.isNotEmpty) {
       final words = context.chatStrings;
+      final isAlone = content.links.length == 1;
       text = Semantics(
+        // The actions are at a node of their own, which needs a name.
+        label: isAlone ? null : words.copyLink,
         customSemanticsActions: {
           for (final link in content.links)
             CustomSemanticsAction(
@@ -205,6 +208,9 @@ class _MarkdownTextState extends State<MarkdownText> {
         },
         child: text,
       );
+      // With one link a tap can only mean that one, so nobody has to go through
+      // the text piece by piece.
+      if (isAlone) text = MergeSemantics(child: text);
       // One node per link around the same text: the keyboard reaches them in the
       // order of the text, and nothing is laid out differently.
       for (var i = content.links.length - 1; i >= 0; i--) {
@@ -230,10 +236,25 @@ class _MarkdownTextState extends State<MarkdownText> {
       spacing: FcSpace.x2,
       children: [
         if (content.span.toPlainText().trim().isNotEmpty) text,
-        for (final block in content.blocks) builder(block),
+        for (final blocks in _together(content.blocks)) builder(blocks),
       ],
     );
   }
+}
+
+List<List<md.Element>> _together(List<md.Element> blocks) {
+  final result = <List<md.Element>>[];
+  for (final block in blocks) {
+    final before = result.lastOrNull;
+    if (before != null &&
+        webPictureAddress(before.last) != null &&
+        webPictureAddress(block) != null) {
+      before.add(block);
+    } else {
+      result.add([block]);
+    }
+  }
+  return result;
 }
 
 /// Paints rounded boxes behind [ranges] of the paragraph that is its child.

@@ -103,6 +103,7 @@ class _ModelSheetState extends State<_ModelSheet> {
     }
     final chosen = menu.find(widget.modelId ?? menu.defaultId);
     final found = menu.options.where(_fits).toList();
+    final typed = typedModels(menu, _query.text);
     final providers = <String, List<ModelOption>>{};
     for (final model in found) {
       (providers[model.providerName ?? model.provider] ??= []).add(model);
@@ -111,17 +112,16 @@ class _ModelSheetState extends State<_ModelSheet> {
     return CustomScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
-        if (menu.options.length > 8)
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: FcSpace.x4),
-              child: FcSearchField(
-                hint: words.pickModelHint,
-                controller: _query,
-                onChanged: (_) => setState(() {}),
-              ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: FcSpace.x4),
+            child: FcSearchField(
+              hint: words.pickModelHint,
+              controller: _query,
+              onChanged: (_) => setState(() {}),
             ),
           ),
+        ),
         if (widget.onEffort != null &&
             efforts.isNotEmpty &&
             _query.text.isEmpty)
@@ -150,13 +150,30 @@ class _ModelSheetState extends State<_ModelSheet> {
               ],
             ),
           ),
-        if (found.isEmpty)
+        if (found.isEmpty) ...[
           SliverToBoxAdapter(
             child: FcEmpty(
               icon: FcIcon.search,
               title: words.pickModelNone(_query.text.trim()),
             ),
           ),
+          if (typed.isNotEmpty)
+            SliverToBoxAdapter(
+              child: FcSection(
+                children: [
+                  for (final model in typed)
+                    TypedModelRow(
+                      name: model.name,
+                      company: model.providerName ?? model.provider,
+                      onTap: () {
+                        widget.onModel(model);
+                        Navigator.pop(context);
+                      },
+                    ),
+                ],
+              ),
+            ),
+        ],
         for (final MapEntry(key: provider, value: models) in providers.entries)
           FcSliverSection(
             header: provider,
@@ -176,6 +193,56 @@ class _ModelSheetState extends State<_ModelSheet> {
       ],
     );
   }
+}
+
+/// The model [text] names at each company of [menu], for one that a company
+/// does not list, or not yet. With the company in front, as in
+/// `openai/some-model`, only there.
+List<ModelOption> typedModels(ModelMenu menu, String text) {
+  final typed = text.trim();
+  if (typed.isEmpty || typed.contains(RegExp(r'\s'))) return const [];
+  // Any model of a company shows how the machine writes its ids.
+  final companies = <String, ModelOption>{};
+  for (final option in menu.options) {
+    companies.putIfAbsent(option.provider, () => option);
+  }
+  final slash = typed.indexOf('/');
+  final named = slash < 0 ? null : companies[typed.substring(0, slash)];
+  final model = named == null ? typed : typed.substring(slash + 1);
+  if (model.isEmpty) return const [];
+  return [
+    for (final like in named == null ? companies.values : [named])
+      ModelOption(
+        id: like.id.startsWith('${like.provider}/')
+            ? '${like.provider}/$model'
+            : model,
+        name: model,
+        provider: like.provider,
+        providerName: like.providerName,
+      ),
+  ];
+}
+
+/// Offers a model by the name the user typed, since no list has it.
+class TypedModelRow extends StatelessWidget {
+  const TypedModelRow({
+    required this.name,
+    required this.company,
+    required this.onTap,
+    super.key,
+  });
+
+  final String name;
+  final String company;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => FcRow(
+    icon: FcIcon.model,
+    title: context.words.pickModelTyped(name, company),
+    subtitle: context.words.pickModelTypedMore(company),
+    onTap: onTap,
+  );
 }
 
 class _ModelRow extends StatelessWidget {

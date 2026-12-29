@@ -71,7 +71,11 @@ class MovedInView extends ConsumerWidget {
             // Nothing has to be said about one that is gone or not here yet.
             (note.routineId == null || running.contains(note.routineId)),
       ),
-      ?linuxNote(words, isAndroid: facts.isAndroid),
+      ?linuxNote(
+        words,
+        isAndroid: facts.isAndroid,
+        linux: ref.watch(linuxProvider).state.watch(context),
+      ),
     ];
     final unclaimed = [
       for (final channel in channels)

@@ -85,7 +85,7 @@ last, and both phones do them at the same time.
 25. Update from version 1 on a phone that is nearly full. *Start without the old data* works, the page about storage offers the
     old data, and with enough space it comes over.
     With WhatsApp linked in version 1, a message in your chat with yourself is answered after the update without linking
-    again, and then the page about storage no longer counts the old keys.
+    again, and so is somebody whom version 1 had let in. Then the page about storage no longer counts the old keys.
 26. Bring a backup of the system (Google or iCloud) to another phone. The app starts and asks for the accounts again.
 27. *Delete everything* while an agent works, on Android with Linux installed. Welcome appears, and the app can be set up again
     without closing it.
@@ -123,13 +123,37 @@ Repeat 28 and 29 with the oldest iPhone there is.
 41. Leave the app while the alert before a chat is deleted is open, with the lock on. On the way back it is gone and nothing was
     deleted.
 
+42. Have an agent open a page that shows the name of the browser, such as `https://www.whatismybrowser.com`. It says Chrome on
+    Android and Safari on an iPhone, and no web view. Ask for the page as a computer sees it: it changes and the tab stays.
+43. Have an agent click on a link that opens a window, and on a button that opens one with a script. Both open as a tab. Let
+    it close the first tab and go on in the second.
+44. Sign in on a site through `browser_ask_user`. Let the agent read the cookies of the site: the card names it, and the answer
+    has those hidden from scripts too. Delete them, open the page again: you are signed out.
+45. Run a script on a page, and one on each page that opens. Both cards show the whole script. After *Always* neither is asked
+    about on this site, and on another one it is.
+46. Turn off pictures for a tab and open a page with many: none appears, and the text does. Tell a map a place: it shows it, and
+    the phone asks for no permission.
+
+These are about Linux on an iPhone, with the oldest one there is and with a new one:
+
+- Install it under *Server*, *Linux*, once with the app in front and once leaving the app as soon as the first percents show. The
+  second time it goes on behind other apps, or when the app is opened again, and ends with *Alpine* and its version.
+- Let an agent write a Python script and run it, install a program with `apk add`, and work with a file of its workspace. The
+  files page shows what the command wrote.
+- Let an agent start `sleep 600` in the background and go to the home screen for ten minutes. The app is not ended by iOS, and the
+  next command works.
+- Open a camera and a large game while a command runs. The app may be ended, but Linux still starts afterwards.
+- Update from version 1 with something in its Linux. "What moved in" says that Linux has to be installed again. After that
+  `ls ~/flutterclaw-1` shows the old files.
+- Look at *Battery* in the settings after a day on which nobody used Linux. Nothing of it shows.
+
 ## Only Android
 
-42. Open the camera, the photo picker, the file chooser and the share sheet, each from an agent and from the chat, with "Don't keep
+47. Open the camera, the photo picker, the file chooser and the share sheet, each from an agent and from the chat, with "Don't keep
     activities" switched on in the developer options. Each gives its answer. Open the camera from the composer, end the app with
     `adb shell am kill ai.flutterclaw.flutterclaw`, and confirm the picture. The app starts again with it in the composer.
-43. With the app in Recents, share a text and then a photo to it. Recents shows one window, and both arrive in the composer.
-44. Let an agent do something in two other apps. One card names both. Set the phone to switch the
+48. With the app in Recents, share a text and then a photo to it. Recents shows one window, and both arrive in the composer.
+49. Let an agent do something in two other apps. One card names both. Set the phone to switch the
     screen off after 15 seconds: it stays on until the agent is done. Touch the screen: the bar says
     that the agent waits, and it goes on after 10 seconds, or with *Continue* when you went to
     another app. Press *Stop*, and another time switch the screen off. Both end it at once. Let it
@@ -156,48 +180,54 @@ Repeat 28 and 29 with the oldest iPhone there is.
     Then under **Use other apps** use *Try it*. Set the phone to be reachable all the time (**Wake the screen** is on by itself), take its lock away
     and let it lie until the screen is off. A message from Telegram and a routine with a named app both wake it.
     With a PIN it stays locked, and the agent says why. A routine that opens another app is refused.
-45. Without the screen control ask an agent to open another app and the pages of the settings for Wi-Fi, sound and battery. They
-    open. Ask for a bank app. It asks first, only on the phone. Then turn on **Open apps at any time** under **Use other apps**, leave the app and
-    ask from a messenger: the app and a web page open above what you are doing. Turn it off again: the agent says that it needs you.
-46. Ask for a picture of a page with a card number typed in. It shows dots. Copy an access key in the settings of the app: from
+50. Without the screen control ask an agent to open another app and the pages of the settings for Wi-Fi, sound and battery. They
+    open. Ask what the clock app can be started with, and have it start a timer of a minute with a label: the card names the app and
+    every value. Share a text without naming an app: the system asks you which one, and FlutterClaw is not among them. Ask for a
+    bank app. It asks first, only on the phone. Then turn on **Open apps at any time** under **Use other apps**, leave the app and ask from a
+    messenger: the app and a web page open above what you are doing. Turn it off again: the agent says that it needs you.
+51. Ask for a picture of a page with a card number typed in. It shows dots. Copy an access key in the settings of the app: from
     Android 13 on the preview of the system shows dots, and the clipboard of the keyboard does not keep the key.
-47. Turn all speech engines off in the settings of the phone, then have something read. The app says that it cannot. Choose a voice
+52. Turn all speech engines off in the settings of the phone, then have something read. The app says that it cannot. Choose a voice
     that needs the network and go offline. It says why it does not read.
-48. With an agent, an account and a messenger, and nothing chosen under *When agents can be reached*, on phones with Android 12,
+53. With an agent, an account and a messenger, and nothing chosen under *When agents can be reached*, on phones with Android 12,
     14, 15 and 16: restart the phone and unlock it without opening the app. The notice "Your agents can be reached" appears and the
     messenger is answered. The same after an update of the app, after `adb shell am kill ai.flutterclaw.flutterclaw`, and after
     many large apps were opened one after the other. Press *Stop* in it, then connect the charger, wait for a routine and restart
     the phone: it stays off until the app is opened. Press *Stop* once more with the app open: *Server* says that it is not
     running, and *Start now* starts it. Do the same with *While the phone charges*.
-49. Choose *While the phone charges* and leave the app. Connect and disconnect the charger twice. The notice comes and goes each time,
+54. Choose *While the phone charges* and leave the app. Connect and disconnect the charger twice. The notice comes and goes each time,
     also after a restart and after an update of the app.
-50. Let an agent run `pkill -9 -f flutterclaw` in Linux. It may end other commands, and the app goes on.
-51. Install the app anew and set it up with an agent and an account. When no page covers the app any more it asks whether the
+55. Let an agent run `pkill -9 -f flutterclaw` in Linux. It may end other commands, and the app goes on.
+56. Install the app anew and set it up with an agent and an account. When no page covers the app any more it asks whether the
     agents may stay on. *Continue* shows the question of the system. Repeat it with *Not now*: it does not ask again after the next start, and *Battery use* on
     *Server* still leads to the same question.
-52. Turn the phone off for an hour, then on, and unlock it. A notice says from when to when the agents were off, because the phone
+57. Turn the phone off for an hour, then on, and unlock it. A notice says from when to when the agents were off, because the phone
     was off, and *Server* says it too. Restart it right after that: there is no other notice.
-53. Take the key of the Telegram bot back in Telegram while the app is not on the screen. A notice says that Telegram doesn’t work,
+58. Take the key of the Telegram bot back in Telegram while the app is not on the screen. A notice says that Telegram doesn’t work,
     once, also after a restart. It goes when a new key works. Remove the phone from the linked devices of WhatsApp: one
     notice says that it is not linked any more and opens the page with *Link again*.
-54. On a Xiaomi and a Samsung phone with its usual settings for the battery, not exempt: do 48. Write down what does not come back,
+59. On a Xiaomi and a Samsung phone with its usual settings for the battery, not exempt: do 53. Write down what does not come back,
     because these makers have limits of their own.
 
 ## With real accounts and computers
 
-55. WhatsApp, Telegram, Signal, Discord and Slack, each with an account of its own: connect it by its guide, let in a second person, chat,
+60. WhatsApp, Telegram, Signal, Discord and Slack, each with an account of its own: connect it by its guide, let in a second person, chat,
     send a picture both ways, answer a question for a permission there, and turn the network off for a minute while somebody
     writes. Every message is answered once.
     With WhatsApp, use a number that you can lose, and also: write from a second linked device, write in a group of ten or more,
     send and get a voice note, a picture and a document, and let the app rest over night while people write. The tests know its
     protocol only from the same sources as the app, so this is the only check against the real one.
-56. Search the web with Brave and with Tavily. Have pictures made by OpenAI, Gemini, OpenRouter and xAI, by xAI also from two
+    Then link it with *My own number*. A friend who is not added writes: they get no answer and no blue
+    ticks, no question arrives, and the message stays unread on the main phone. Add them: the next message is answered with the
+    name of the agent above it. Add a group from the list and mention the number there. Ask the agent to write to somebody who is not
+    added, and to a number that has no WhatsApp: a card names both, and the second one ends with the reason.
+61. Search the web with Brave and with Tavily. Have pictures made by OpenAI, Gemini, OpenRouter and xAI, by xAI also from two
     pictures of yours. Have a voice note written down by each account that can.
-57. Connect Hermes Desktop and a client of OpenClaw to the phone, chat, answer a question for a permission and stop an answer. Then
+62. Connect Hermes Desktop and a client of OpenClaw to the phone, chat, answer a question for a permission and stop an answer. Then
     lock the phone in the middle of an answer. With *Answer all the time* the computer goes on. Turn that off on the
     iPhone: when iOS stops the app, the computer says that the connection is gone, and has everything once the app is open again. Repeat it with mobile data over
     a VPN.
-58. Do the first part of 57 with the official phone apps of Hermes and OpenClaw on another phone. Nobody has tried them yet.
+63. Do the first part of 62 with the official phone apps of Hermes and OpenClaw on another phone. Nobody has tried them yet.
 
 ## Routines that wait for something
 
@@ -214,18 +244,18 @@ These need a phone that moves, and nobody has tried them yet.
 
 ## The night
 
-59. Android, *All the time*: let a routine run every hour with the phone lying still. It is late by what
+64. Android, *All the time*: let a routine run every hour with the phone lying still. It is late by what
     [energy.md](architecture/energy.md) says, and never missing.
-60. iPhone: set a routine for the night, leave the app without ending it, and put the iPhone on its charger with Wi-Fi. In the
+65. iPhone: set a routine for the night, leave the app without ending it, and put the iPhone on its charger with Wi-Fi. In the
     morning it has run once.
-61. Then restart the iPhone and leave it locked until a messenger or a routine would have woken the app. After unlocking, all
+66. Then restart the iPhone and leave it locked until a messenger or a routine would have woken the app. After unlocking, all
     settings and accounts are as before.
-62. Look at the use of the battery in the settings of both phones after some hours without work. The app has no entry of note.
-63. Android, all night with the phone lying still and Telegram, Discord and WhatsApp connected: write to each from another phone in
+67. Look at the use of the battery in the settings of both phones after some hours without work. The app has no entry of note.
+68. Android, all night with the phone lying still and Telegram, Discord and WhatsApp connected: write to each from another phone in
     the evening, at some hour of the night and before anybody touches the phone. Do it four times: with and without the exception
     from battery optimization, on a charger and not. On the charger, and with the exception, answers come within a
     minute. Otherwise they come within a quarter of an hour, or an hour in deep sleep, and no message is lost.
-64. Repeat the night on battery with *How well agents can be reached* at *Save battery* and at *Always at once*, and write down what
+69. Repeat the night on battery with *How well agents can be reached* at *Save battery* and at *Always at once*, and write down what
     the battery lost each time.
 
 ## An iPhone behind other apps
@@ -251,32 +281,40 @@ Nobody has tried these on an iPhone yet. Set up an account and Telegram or Whats
 
 ## Server mode
 
-65. iPhone on its charger, with Telegram connected: open *Server mode* on the page *Server* and leave it for a night. After
+70. iPhone on its charger, with Telegram connected: open *Server mode* on the page *Server* and leave it for a night. After
     about 20 seconds the screen is almost dark and still readable up close, the clock moves a little each minute, and a
     message is answered within a minute at any hour. In the morning the battery is full and the iPhone is not hot.
-66. In server mode pull down Control Center, take a call, and open another app. Each time the brightness is the one you had,
+71. In server mode pull down Control Center, take a call, and open another app. Each time the brightness is the one you had,
     and it goes down again after coming back. Close server mode: brightness and Auto-Lock are as before. End the app from
     the app switcher while the screen is dim, and write down which brightness stays.
-67. Unplug: the page says so, and the screen locks after the time of Auto-Lock. Plug in again: it stays on. Unplug and choose
+72. Unplug: the page says so, and the screen locks after the time of Auto-Lock. Plug in again: it stays on. Unplug and choose
     *Stay on with the battery*: it stays on.
-68. Turn the Wi-Fi off for ten minutes: the page says that there is no network. Turn it on again: the messengers connect by
+73. Turn the Wi-Fi off for ten minutes: the page says that there is no network. Turn it on again: the messengers connect by
     themselves and answer what was written meanwhile. Do the same by restarting the router.
-69. Ask in Telegram for something that takes some seconds, and go to the home screen at once: the answer still arrives. Ask
+74. Ask in Telegram for something that takes some seconds, and go to the home screen at once: the answer still arrives. Ask
     for something that takes minutes and do the same: it arrives once, after the app is opened again.
-70. Set Guided Access up as *Before you leave it* says, and check that every name there is the one in the settings. Leave it
-    for a night. Repeat 65 and this on an iPad, whose screen may give more light and heat.
-71. Android: *Dim the screen*. The screen goes dim after 20 seconds, has its usual brightness in other apps, and after
+75. Set Guided Access up as *Before you leave it* says, and check that every name there is the one in the settings. Leave it
+    for a night. Repeat 70 and this on an iPad, whose screen may give more light and heat.
+76. Android: *Dim the screen*. The screen goes dim after 20 seconds, has its usual brightness in other apps, and after
     *Close* turns off by itself again.
 
 ## Live calls
 
-72. Talk with an agent that uses a Google Gemini account, at the loudspeaker, with wired and with Bluetooth headphones. It does not hear
+77. Talk with an agent that uses a Google Gemini account, at the loudspeaker, with wired and with Bluetooth headphones. It does not hear
     itself, stops within a moment when you speak, and *Tap to interrupt* is silent at once. Ask for something that needs a
     permission: it says that it needs you, "yes" does nothing, and the card does. The chat has every sentence afterwards, once.
-73. Lock the phone during a live call and go on talking for five minutes, with a task that uses a tool, on both platforms. Then with the lock
+78. Lock the phone during a live call and go on talking for five minutes, with a task that uses a tool, on both platforms. Then with the lock
     of the app on: behind the lock screen the call goes on, in front of the locked app nobody hears or speaks. The first call of all,
     in which the microphone is asked for, does the same.
-74. During a live call take a telephone call, pull out the headphones, switch from Wi-Fi to mobile data, and mute for three minutes. The first
+79. During a live call take a telephone call, pull out the headphones, switch from Wi-Fi to mobile data, and mute for three minutes. The first
     two pause the call and a tap goes on; the others do not end it. After *End* the light of the microphone is off and the
     notice of the service is gone.
-75. Talk for longer than fifteen minutes. The call goes on without repeating anything.
+80. Talk for longer than fifteen minutes. The call goes on without repeating anything.
+81. Make a call small with the arrow and with the back gesture, on an iPhone with a Dynamic Island, on an iPad and on Android with two
+    columns. The strip covers neither the island nor a button, stays while pages, sheets and the keyboard come and go, and does not
+    jump when the bars of iOS 26 change. Speak: the words grow in the chat and are there once. Write a flight number: the
+    agent takes it up. Take a photo and choose one from the composer: the call goes on. With a screen reader the
+    strip is read first and does not talk into the conversation.
+82. The same without a live call, by dictation and reading aloud: what you write is answered aloud.
+83. *Voice*, *Send what I dictate*: dictate with pauses of two and of four seconds, on both platforms. Only the second one sends. On a
+    phone that comes from version 1 the switch is on.

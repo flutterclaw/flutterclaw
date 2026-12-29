@@ -1,71 +1,11 @@
-import 'dart:async';
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:fc_design/fc_design.dart';
 import 'package:fc_design/src/chat/markdown/address.dart';
+import 'package:fc_design/testing.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
-
-/// A site with one answer for everything.
-final class _Site extends Fake implements HttpClient {
-  _Site({required this.isThere});
-
-  final bool isThere;
-  final asked = <Uri>[];
-
-  @override
-  bool autoUncompress = false;
-
-  @override
-  Future<HttpClientRequest> getUrl(Uri url) async {
-    asked.add(url);
-    return _Request(isThere: isThere);
-  }
-}
-
-final class _Request extends Fake implements HttpClientRequest {
-  _Request({required this.isThere});
-
-  final bool isThere;
-
-  @override
-  Future<HttpClientResponse> close() async => _Response(isThere: isThere);
-}
-
-final class _Response extends Fake implements HttpClientResponse {
-  _Response({required this.isThere});
-
-  static const _pixel =
-      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwAD'
-      'hgGAWjR9awAAAABJRU5ErkJggg==';
-
-  final bool isThere;
-
-  @override
-  int get statusCode => isThere ? HttpStatus.ok : HttpStatus.notFound;
-
-  @override
-  int get contentLength => base64.decode(_pixel).length;
-
-  @override
-  HttpClientResponseCompressionState get compressionState =>
-      HttpClientResponseCompressionState.notCompressed;
-
-  @override
-  StreamSubscription<List<int>> listen(
-    void Function(List<int> event)? onData, {
-    Function? onError,
-    void Function()? onDone,
-    bool? cancelOnError,
-  }) => Stream.value(base64.decode(_pixel)).listen(onData, onDone: onDone);
-
-  @override
-  Future<E> drain<E>([E? futureValue]) async => futureValue as E;
-}
 
 void main() {
   group('words that name another place', () {
@@ -162,52 +102,6 @@ void main() {
     expect(opened.single.host, 'flutter.dev');
   });
 
-  group('a picture from the internet', () {
-    const text = 'Look:\n\n![A cat](https://pictures.example/cat.png?me=1)';
-
-    setUp(imageCache.clear);
-
-    Future<_Site> at(WidgetTester tester, {required bool isThere}) async {
-      final site = _Site(isThere: isThere);
-      debugNetworkImageHttpClientProvider = () => site;
-      await show(tester, text);
-      return site;
-    }
-
-    Future<void> load(WidgetTester tester) async {
-      await tester.tap(find.text('Load'));
-      // The answer comes in the time of the test, and the decoder has its own.
-      for (var i = 0; i < 100 && find.text('Load').evaluate().isNotEmpty; i++) {
-        await tester.pump(const Duration(milliseconds: 20));
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 5)),
-        );
-      }
-      await tester.pumpAndSettle();
-      debugNetworkImageHttpClientProvider = null;
-    }
-
-    testWidgets('is loaded with a tap and not before', (tester) async {
-      final site = await at(tester, isThere: true);
-      expect(find.text('A cat'), findsOneWidget);
-      expect(find.text('pictures.example'), findsOneWidget);
-      expect(site.asked, isEmpty);
-      await load(tester);
-      expect(site.asked, hasLength(1));
-      expect(find.byType(Image), findsOneWidget);
-      expect(find.text('Load'), findsNothing);
-      expect(find.bySemanticsLabel('A cat'), findsOneWidget);
-    });
-
-    testWidgets('that is not there says so', (tester) async {
-      await at(tester, isThere: false);
-      await load(tester);
-      expect(tester.takeException(), isNull);
-      expect(find.text("This image can't be shown"), findsOneWidget);
-      expect(find.bySemanticsLabel('Open link'), findsOneWidget);
-    });
-  });
-
   testWidgets('a table begins where its language begins', (tester) async {
     await show(tester, '| الاسم | العمر |\n|---|---|\n| سارة | ٣٠ |');
     final name = tester.getCenter(
@@ -251,6 +145,17 @@ void main() {
       ),
       contains('Copy link: flutter.dev'),
     );
+  });
+
+  testWidgets('nothing in a text with links is without a name', (tester) async {
+    for (final text in [
+      '[The castle](https://a.example/b)',
+      'See [the castle](https://a.example/b) today.',
+      'See [the castle](https://a.example/b) and [the town](https://b.example/c).',
+    ]) {
+      await show(tester, text);
+      expect(tester.findObstacles(target: 0), isEmpty, reason: text);
+    }
   });
 }
 

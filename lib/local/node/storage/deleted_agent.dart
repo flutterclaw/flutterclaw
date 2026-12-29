@@ -272,10 +272,7 @@ AgentProfile _withSettings(AgentProfile agent, JsonMap settings) {
     hue: settings.integer('hue')?.clamp(0, 9),
     description: settings.str('description'),
     model: ModelRef.tryParse(settings.str('model') ?? ''),
-    fallbacks: [
-      for (final text in settings.strings('fallbacks'))
-        ?ModelRef.tryParse(text),
-    ],
+    fallbacks: fallbacksInFile(settings['fallbacks']),
     effort: ReasoningEffort.values.asNameMap()[settings.str('effort')],
     temperature: settings.number('temperature')?.clamp(0, 2),
     maxOutputTokens: settings.integer('max_output_tokens')?.clamp(256, 1000000),
@@ -296,6 +293,7 @@ Future<void> _bringBack(
   var ties = const <String, Object?>{};
   SavedChat? chat;
   var messages = <MessageRecord>[];
+  final routines = <JsonMap>[];
   Future<void> store() async {
     final done = chat;
     if (done != null && messages.isNotEmpty) {
@@ -318,7 +316,7 @@ Future<void> _bringBack(
   await for (final line in lines) {
     final json = tryDecodeJsonObject(line) ?? const {};
     if (json.object('routine') case final routine?) {
-      await _addRoutine(runtime, agentId, routine);
+      routines.add(routine);
     } else if (json.object('ties') case final kept?) {
       ties = kept;
     } else if (json.object('chat') case final next?) {
@@ -334,28 +332,68 @@ Future<void> _bringBack(
     }
   }
   await store();
+  await _addRoutines(runtime, agentId, routines);
   // Last, so that nobody begins a chat in a messenger before the old one is back.
   await tieAgain(runtime, agentId, ties);
 }
 
-Future<void> _addRoutine(
+/// The routines get new ids. One that runs after another follows that one, so
+/// it comes later and learns its new id.
+Future<void> _addRoutines(
+  ClawRuntime runtime,
+  String agentId,
+  List<JsonMap> routines,
+) async {
+  final ids = <String, String>{};
+  var left = [...routines];
+  while (left.isNotEmpty) {
+    final later = <JsonMap>[];
+    for (final json in left) {
+      final schedule = json.object('schedule') ?? const {};
+      final before = schedule.str('event') == 'after'
+          ? schedule.text('job_id')
+          : null;
+      if (before != null &&
+          !ids.containsKey(before) &&
+          left.any((other) => other.text('id') == before)) {
+        later.add(json);
+        continue;
+      }
+      final id = await _addRoutine(runtime, agentId, {
+        ...json,
+        if (before != null)
+          'schedule': {...schedule, 'job_id': ids[before] ?? before},
+      });
+      if (id != null) ids[json.text('id') ?? ''] = id;
+    }
+    // None of them can come before the others.
+    if (later.length == left.length) return;
+    left = later;
+  }
+}
+
+/// The id it has now, or null when it did not come back.
+Future<String?> _addRoutine(
   ClawRuntime runtime,
   String agentId,
   JsonMap json,
 ) async {
   final draft = routineFromJson(json, agentId: agentId);
-  if (draft == null) return;
-  final isThere = runtime.cron
+  if (draft == null) return null;
+  final there = runtime.cron
       .jobs(agentId: agentId)
-      .any((job) => job.name == draft.name && job.prompt == draft.prompt);
-  if (isThere) return;
+      .where((job) => job.name == draft.name && job.prompt == draft.prompt)
+      .firstOrNull;
+  if (there != null) return there.id;
   try {
     final job = await runtime.cron.create(draft, by: Principal.owner);
     if (json.flag('paused')) {
       await runtime.cron.save(job.copyWith(state: CronJobState.paused));
     }
+    return job.id;
   } on RuntimeRefusal catch (refusal) {
     // Such as one whose only time is over.
     _log.info('A routine did not come back: ${refusal.reason.token}');
+    return null;
   }
 }

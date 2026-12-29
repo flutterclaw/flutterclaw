@@ -117,7 +117,5 @@
   "welcomeNoteBrowser": "वेबसाइटों में दोबारा साइन इन करें",
   "welcomeNoteBrowserAbout": "आपके एजेंटों का ब्राउज़र जहाँ साइन इन था, वह यहाँ नहीं लाया गया।",
   "welcomeNoteSignal": "नए Signal मैसेज से नई चैट शुरू होती हैं",
-  "welcomeNoteSignalAbout": "पुरानी चैट पढ़ने के लिए अब भी मौजूद हैं।",
-  "welcomeNoteApple": "इस संस्करण में Linux नहीं है",
-  "welcomeNoteAppleAbout": "आपके एजेंट अब इस डिवाइस पर कमांड नहीं चला सकते।"
+  "welcomeNoteSignalAbout": "पुरानी चैट पढ़ने के लिए अब भी मौजूद हैं।"
 }

@@ -10,6 +10,7 @@ import 'echoes.dart';
 import 'node_link.dart';
 import 'storage/deleted_agent.dart';
 import 'storage/trash.dart';
+import 'wanted_agents.dart';
 
 /// The agents of this phone, behind the wall between the isolates.
 final class NodeAgents implements PhoneAgents {
@@ -17,6 +18,7 @@ final class NodeAgents implements PhoneAgents {
 
   final NodeLink _link;
   final Echoes _echoes = Echoes();
+  final WantedAgents _wanted = WantedAgents();
 
   /// Two deletions at the same time could otherwise leave no agent.
   final Mutex _deleting = Mutex();
@@ -39,17 +41,24 @@ final class NodeAgents implements PhoneAgents {
     catalogChanges(node, const {Catalog.tools, Catalog.config, Catalog.agents}),
   ]);
 
-  Future<void> follow(NodeIsolate node) => _echoes.follow(node);
+  Future<void> follow(NodeIsolate node) =>
+      (_echoes.follow(node), _wanted.follow(node)).wait;
 
-  Future<void> stop() => _echoes.stop();
+  Future<void> stop() => (_echoes.stop(), _wanted.stop()).wait;
 
-  void close() => _echoes.close();
+  void close() {
+    _echoes.close();
+    _wanted.close();
+  }
 
   @override
   Live<List<AgentProfile>> get all => _all.live;
 
   @override
   Stream<String> get changed => _echoes.changed;
+
+  @override
+  Stream<AgentWanted> get wanted => _wanted.changes;
 
   @override
   Future<AgentProfile> create(AgentDraft draft) =>

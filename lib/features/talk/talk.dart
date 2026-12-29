@@ -74,6 +74,9 @@ final class Talk implements Talking {
   bool _isMuted = false;
   bool _isAway = false;
   bool _isSending = false;
+
+  /// What was said and waits for the agent to stop.
+  String _unsent = '';
   bool _isTelling = false;
   bool _isClosed = false;
 
@@ -154,6 +157,19 @@ final class Talk implements Talking {
     _show();
   }
 
+  /// It is the next turn, unless the user is in the middle of a sentence.
+  @override
+  void wrote(String messageId, String text) {
+    if (_isClosed) return;
+    _addLine(TalkLine(text, isUser: true));
+    _turn.begin(messageId);
+    _reader.skip();
+    unawaited(_voice.clear());
+    if (_hearer.text.isEmpty) _hearer.stop();
+    if (_phase is Resting) _phase = const Starting();
+    _look();
+  }
+
   /// The user looks at something else. Neither hears nor speaks until [back].
   @override
   void away() {
@@ -215,6 +231,7 @@ final class Talk implements Talking {
   Future<void> _send(String text) async {
     _addLine(TalkLine(text, isUser: true));
     _isSending = true;
+    _unsent = text;
     _become(const Thinking());
     final message = ChatMessage(text: text, files: _files);
     _files = const [];
@@ -237,6 +254,7 @@ final class Talk implements Talking {
         mode: _canSteer() ? SendMode.now : SendMode.afterThis,
       ),
     );
+    _unsent = '';
     if (!written.isEmpty) _chat.saveDraft(written);
     // The conversation has ended in the meantime, but this was said before.
     if (_isClosed) return _chat.close();
@@ -375,6 +393,7 @@ final class Talk implements Talking {
     _state.value = TalkState(
       phase: _phase,
       lines: [..._lines, if (heard.isNotEmpty) TalkLine(heard, isUser: true)],
+      hearing: _isSending ? _unsent : heard,
       isMuted: _isMuted,
       ask: _turn.ask,
       question: _turn.question,

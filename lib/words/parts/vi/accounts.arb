@@ -17,8 +17,6 @@
   "accountsDefaultFailing": "Lần gần nhất, {company} trả về lỗi. Mô hình mặc định của bạn ở đó.",
   "accountsFix": "Khắc phục",
   "accountsFallbacks": "Khi mô hình không trả lời",
-  "accountsFallbacksNone": "Thêm mô hình thứ hai, tốt nhất là của nhà cung cấp AI khác. Mô hình này trả lời khi mô hình đầu không trả lời được.",
-  "accountsFallbacksText": "Thử lần lượt từ trên xuống.",
   "accountsFallbackAdd": "Thêm mô hình dự phòng",
   "accountsFallbackThere": "Mô hình đó đã được dùng ở đây.",
   "accountsFallbackRemoved": "Đã gỡ mô hình dự phòng",
