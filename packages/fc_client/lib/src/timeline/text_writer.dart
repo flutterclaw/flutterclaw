@@ -156,7 +156,11 @@ abstract base class TextWriter {
     bool wasShown = false,
     DateTime? at,
     int? rowId,
+    String? model,
+    String? standsInFor,
+    String? effort,
     String? footer,
+    List<String> pictures = const [],
   }) {
     final content = agentText(whole, anchor: '', file: file);
     final hasContent = content.text.isNotEmpty || content.files.isNotEmpty;
@@ -186,7 +190,11 @@ abstract base class TextWriter {
       isInterim: false,
       end: end,
       rowId: rowId,
+      model: model,
+      standsInFor: standsInFor,
+      effort: effort,
       footer: footer,
+      pictures: pictures,
     );
   }
 

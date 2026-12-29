@@ -20,7 +20,7 @@ void main() {
       adapter,
       const DeliveryTarget(channel: 'discord', chatId: '42', threadId: '43'),
       change,
-      text,
+      text: text,
     ),
   );
 

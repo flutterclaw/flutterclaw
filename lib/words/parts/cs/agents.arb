@@ -119,8 +119,6 @@
   "agentsModelOwnMore": "Vyberte model jen pro tohoto agenta",
   "agentsModelNoAccount": "{name} potřebuje účet u poskytovatele AI.",
   "agentsFallbacks": "Když neodpovídá",
-  "agentsFallbacksNone": "Bez dalšího modelu se {name} zastaví a dá vám vědět.",
-  "agentsFallbacksMore": "Zkoušejí se v tomto pořadí. Mohou stát víc i méně než ten první.",
   "agentsFallbackAdd": "Přidat model",
   "agentsFallbackSame": "Tento model už používá.",
   "agentsFallbackRemoved": "Model odebrán",

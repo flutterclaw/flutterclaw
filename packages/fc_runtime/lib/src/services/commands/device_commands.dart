@@ -9,11 +9,11 @@ import '../../api/host.dart';
 import '../../api/model_trouble.dart';
 import '../../api/session.dart';
 import '../../tools/agent/agent_reference.dart';
-import '../../tools/policy/command_floor.dart';
 import '../../tools/terminal/shell_access.dart';
-import '../../tools/terminal/terminal_output.dart';
 import '../shared/text.dart';
+import 'answering_agent.dart';
 import 'model_commands.dart';
+import 'sandbox_command.dart';
 import 'slash_command.dart';
 
 /// Commands about the phone and who answers on it. All are for the owner,
@@ -28,7 +28,7 @@ List<SlashCommand> deviceCommands(Phrases say) => [
       needsOwner: true,
       isForMessengerOwner: true,
     ),
-    _agent,
+    chooseAgent,
   ),
   SlashCommand(
     CommandInfo(
@@ -49,14 +49,16 @@ List<SlashCommand> deviceCommands(Phrases say) => [
       needsOwner: true,
       isForMessengerOwner: true,
     ),
-    _shell,
+    runInSandbox,
   ),
 ];
 
-Future<CommandOutcome> _agent(CommandCall call) async {
+/// Shows the agents, or lets the one that is named answer here.
+Future<CommandOutcome> chooseAgent(CommandCall call, {String? name}) async {
+  final wanted = name ?? call.arguments;
   final kernel = call.kernel;
   final session = call.session;
-  if (call.arguments.isEmpty) {
+  if (wanted.isEmpty) {
     return CommandReply(
       [
         call.say('Agent: {name}', {'name': call.agent.name}),
@@ -67,11 +69,11 @@ Future<CommandOutcome> _agent(CommandCall call) async {
       ].join('\n'),
     );
   }
-  final agent = agentNamed(kernel, call.arguments);
+  final agent = agentNamed(kernel, wanted);
   if (agent == null) {
     return commandError(
       call.say('There is no agent called {name}.', {
-        'name': shorten(call.arguments, 40),
+        'name': shorten(wanted, 40),
       }),
     );
   }
@@ -80,15 +82,8 @@ Future<CommandOutcome> _agent(CommandCall call) async {
       call.say('{name} already answers here.', {'name': agent.name}),
     );
   }
-  final channel = kernel.channels?.channels
-      .where((channel) => channel.id == session.source)
-      .firstOrNull;
-  if (channel != null && session.chatId != null) {
-    await kernel.config.patch({
-      'channels': {
-        channel.id: {'agent': agent.isDefault ? null : agent.id},
-      },
-    });
+  if (messengerOf(kernel, session) case final channel?) {
+    await letAnswerIn(kernel, channel, agent);
     return CommandReply(
       call.say(
         '{name} now answers on {channel}. Write your next message to it.',
@@ -152,71 +147,51 @@ Future<CommandOutcome> _doctor(CommandCall call) async {
   if (unsent > 0) {
     found.add(say('Messages that were not sent: {count}', {'count': unsent}));
   }
+  final linux = await _linux(call);
+  if (linux.isBroken) found.add(linux.text);
   return CommandReply(
     [
       if (found.isEmpty) say('Nothing looks wrong.') else ...found,
+      if (!linux.isBroken) linux.text,
       'FlutterClaw ${kernel.identity.version}',
     ].join('\n'),
   );
 }
 
-const Duration _shellTime = Duration(minutes: 1);
-const int _shellReply = 3000;
-
-/// The owner wrote the command, so nobody is asked again. What the user has
-/// forbidden, and what no mode allows, stays refused.
-Future<CommandOutcome> _shell(CommandCall call) async {
-  final kernel = call.kernel;
+/// Whether commands can run, found out by running one.
+Future<({String text, bool isBroken})> _linux(CommandCall call) async {
   final say = call.say;
-  final command = call.arguments;
-  final terminal = kernel.tools
-      .toolsOf(call.agent.id, by: call.by)
-      .where((tool) => tool.descriptor.name == 'terminal')
-      .firstOrNull;
-  if (terminal == null || !hasShell(kernel)) {
-    return commandError(say('There is no Linux sandbox on this phone.'));
+  final shell = call.kernel.host.shell;
+  if (shell == null) {
+    return (text: say('There is no Linux on this device.'), isBroken: false);
   }
-  if (!terminal.isEnabled) {
-    return commandError(
-      say('Commands are turned off for {name}.', {'name': call.agent.name}),
-    );
+  if (!shell.isReady) {
+    return (text: say('Linux is not installed.'), isBroken: false);
   }
-  if (command.isEmpty) {
-    return commandError(say('Write the command after /sh.'));
-  }
-  if (commandRefusal(kernel, command) case final refusal?) {
-    return commandError(refusal);
-  }
-  final lease = await kernel.host.leases.acquire(WorkKind.toolProcess);
-  final stop = CancelToken();
-  unawaited(lease.expired.then((_) => stop.cancel()));
+  final broken = (
+    text: say('Linux is installed but does not answer.'),
+    isBroken: true,
+  );
+  final cancel = CancelToken();
   try {
-    final result = await shellOf(kernel).run(
+    final result = await shell.run(
       ShellCommand(
         owner: ShellOwner.agent(call.agent.id),
-        command: command,
-        workspace: call.session.workspace ?? call.agent.workspace,
+        command: 'true',
         environment: quietEnvironment,
-        timeout: _shellTime,
+        timeout: _linuxPatience,
       ),
-      cancel: stop,
+      cancel: cancel,
     );
-    var output = plainOutput(result.output).trimRight();
-    if (output.length > _shellReply) {
-      output = '…${output.substring(output.length - _shellReply)}';
-    }
-    return CommandReply(
-      [
-        if (output.isEmpty) say('No output.') else '````\n$output\n````',
-        if (result.exitCode == 124)
-          say('Stopped after one minute.')
-        else if (result.exitCode != 0)
-          say('Exit code {code}', {'code': result.exitCode}),
-      ].join('\n'),
-      isError: result.exitCode != 0,
-    );
+    return result.exitCode == 0
+        ? (text: say('Linux works.'), isBroken: false)
+        : broken;
+  } on Exception {
+    return broken;
   } finally {
-    stop.dispose();
-    await lease.release();
+    cancel.dispose();
   }
 }
+
+/// It may have to start first.
+const Duration _linuxPatience = Duration(seconds: 30);

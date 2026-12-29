@@ -109,5 +109,5 @@ agents uses typed calls (`node.run`, `node.watch`). The runtime reaches the phon
 ## Platforms
 
 - Android: minSdk 26, targetSdk 36, Java 17 byte code, one app for Google Play and GitHub. Signing with `android/key.properties`, which is never committed.
-- iOS: 15.5, the bars of iOS 26 when the system has them. No Linux on iOS. Signing: `ios/Flutter/Signing.xcconfig`, never committed.
+- iOS: 15.5, the bars of iOS 26 when the system has them. Its Linux runs in a machine inside the app, made by `tool/iphone_linux`; without its files in `Machine/` there is none. Signing: `ios/Flutter/Signing.xcconfig`, never committed.
 - One Flutter engine for each process on both platforms. The Android service and the alarms run in it, without a window.

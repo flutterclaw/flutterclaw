@@ -119,8 +119,6 @@
   "agentsModelOwnMore": "Chọn mô hình chỉ cho trợ lý này",
   "agentsModelNoAccount": "{name} cần một tài khoản ở nhà cung cấp AI.",
   "agentsFallbacks": "Khi mô hình không trả lời",
-  "agentsFallbacksNone": "Nếu không có mô hình khác, {name} dừng lại và báo cho bạn.",
-  "agentsFallbacksMore": "Các mô hình được thử lần lượt theo thứ tự này. Chi phí có thể cao hoặc thấp hơn mô hình đầu tiên.",
   "agentsFallbackAdd": "Thêm mô hình",
   "agentsFallbackSame": "Trợ lý đang dùng mô hình này rồi.",
   "agentsFallbackRemoved": "Đã gỡ mô hình",

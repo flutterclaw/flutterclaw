@@ -119,8 +119,6 @@
   "agentsModelOwnMore": "Wybierz model tylko dla tego agenta",
   "agentsModelNoAccount": "{name} potrzebuje konta u dostawcy AI.",
   "agentsFallbacks": "Gdy nie odpowiada",
-  "agentsFallbacksNone": "Bez drugiego modelu {name} przerywa i daje Ci znać.",
-  "agentsFallbacksMore": "Próbowane są w tej kolejności. Mogą kosztować więcej lub mniej niż pierwszy.",
   "agentsFallbackAdd": "Dodaj model",
   "agentsFallbackSame": "Ten model jest już używany.",
   "agentsFallbackRemoved": "Usunięto model",

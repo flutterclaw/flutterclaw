@@ -59,6 +59,25 @@ void main() {
     expect(own.object('info')!.containsKey('deliver_to'), isFalse);
   });
 
+  test('a stranger whom everybody may be is one person to clients', () async {
+    final stranger = await lab.phone.runtime.sessions.create(
+      const NewSession(
+        requestId: 'stranger',
+        source: 'whatsapp',
+        key: 'agent:default:whatsapp:stranger:34600333444',
+        chatId: '34600333444',
+        chatType: 'stranger',
+        contactName: 'Zoe',
+      ),
+      by: Principal.owner,
+    );
+    final client = await lab.connect(caller: Caller.app);
+    final answer = await client.call('session.resume', {
+      'session_id': stranger.id,
+    });
+    expect(answer.object('info')?.object('deliver_to')?['chat_type'], 'direct');
+  });
+
   test('takes that back when the messenger is gone', () async {
     final gone = await lab.phone.runtime.sessions.create(
       const NewSession(

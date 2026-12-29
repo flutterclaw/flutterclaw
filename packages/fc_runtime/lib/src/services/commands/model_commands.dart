@@ -12,7 +12,7 @@ List<SlashCommand> modelCommands(Phrases say) => [
     CommandInfo(
       name: 'model',
       description: say('Show or change the model of this chat'),
-      arguments: say('[model | reset] [--global]'),
+      arguments: say('[model | reset] [--global] [--exact]'),
       category: 'Configuration',
     ),
     _model,
@@ -61,6 +61,7 @@ Future<CommandOutcome> _model(CommandCall call) async {
   final words = [...call.words];
   final isGlobal = words.remove('--global');
   words.remove('--session');
+  final isExact = words.remove('--exact');
   if (words.isEmpty) return _models(call);
   if (words.length > 1) {
     return commandError(
@@ -79,14 +80,26 @@ Future<CommandOutcome> _model(CommandCall call) async {
     );
   }
   final available = await _available(call);
-  final (ref, problem) = _find(call, words.single, available);
+  final (ref, problem) = _find(call, words.single, available, isExact: isExact);
   if (ref == null) return commandError(problem);
   if (isGlobal) await call.kernel.models.setDefault(ref);
   await call.mutate(ChangeModel(ref));
+  final provider = call.kernel.models.providers
+      .where((provider) => provider.id == ref.provider)
+      .firstOrNull;
   return CommandReply(
-    isGlobal
-        ? call.say('Default model: {model}', {'model': ref})
-        : call.say('Model of this chat: {model}', {'model': ref}),
+    [
+      if (isGlobal)
+        call.say('Default model: {model}', {'model': ref})
+      else
+        call.say('Model of this chat: {model}', {'model': ref}),
+      if (provider != null && !available.contains(ref))
+        call.say(
+          '{company} does not list it. With a mistake in the name, it cannot '
+          'answer.',
+          {'company': provider.name},
+        ),
+    ].join('\n'),
   );
 }
 
@@ -129,12 +142,14 @@ Future<List<ModelRef>> _available(CommandCall call) async {
   return models;
 }
 
-/// Never guesses: a mistyped name must not become the model of the session.
+/// Never guesses: a mistyped name must not become the model of the session. One
+/// that its company does not list is only taken with [isExact].
 (ModelRef?, String) _find(
   CommandCall call,
   String name,
-  List<ModelRef> available,
-) {
+  List<ModelRef> available, {
+  required bool isExact,
+}) {
   final lower = name.toLowerCase();
   final exact = [
     for (final ref in available)
@@ -143,12 +158,17 @@ Future<List<ModelRef>> _available(CommandCall call) async {
   ];
   if (exact.length == 1) return (exact.single, '');
   final written = ModelRef.tryParse(name);
-  final isListed = available.any((ref) => ref.provider == written?.provider);
   final isConfigured = call.kernel.models.providers.any(
     (provider) => provider.id == written?.provider && provider.isConfigured,
   );
+  final isListed = available.any((ref) => ref.provider == written?.provider);
   if (exact.isEmpty && written != null && isConfigured && !isListed) {
     return (written, '');
+  }
+  final company = modelOf(call)?.provider;
+  if (exact.isEmpty && isExact) {
+    if (written != null && isConfigured) return (written, '');
+    if (company != null) return (ModelRef(company, name), '');
   }
   final similar = exact.isNotEmpty
       ? exact
@@ -159,14 +179,18 @@ Future<List<ModelRef>> _available(CommandCall call) async {
   if (similar.length == 1) return (similar.single, '');
   return (
     null,
-    similar.isEmpty
-        ? call.say(
-            'There is no model “{name}”. Use /model to see the models.',
-            {'name': name},
-          )
-        : call.say('Which one? {names}', {
-            'names': similar.take(10).join(', '),
-          }),
+    [
+      if (similar.isEmpty)
+        call.say('There is no model “{name}”. Use /model to see the models.', {
+          'name': name,
+        })
+      else
+        call.say('Which one? {names}', {'names': similar.take(10).join(', ')}),
+      if (exact.isEmpty)
+        call.say('To use this name although no list has it: {command}', {
+          'command': '/model $name --exact',
+        }),
+    ].join('\n'),
   );
 }
 

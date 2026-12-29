@@ -74,6 +74,11 @@ final class PhoneNotices implements Notices {
           words.settingsNotifyRoutinesText,
         ),
         topic(
+          native.NoticeTopic.reminders,
+          words.settingsNotifyReminders,
+          words.settingsNotifyRemindersText,
+        ),
+        topic(
           native.NoticeTopic.problems,
           words.settingsNotifyProblems,
           words.settingsNotifyProblemsText,

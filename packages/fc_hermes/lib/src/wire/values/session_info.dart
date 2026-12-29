@@ -24,6 +24,7 @@ final class HermesSessionInfo {
     this.personality,
     this.terminalBackend,
     this.contextLength,
+    this.contextSummaryAt,
     this.isRunning,
     this.turnStartedAt,
     this.startedAt,
@@ -57,6 +58,7 @@ final class HermesSessionInfo {
     personality: json.text('personality'),
     terminalBackend: json.text('terminal_backend'),
     contextLength: json.integer('context_length'),
+    contextSummaryAt: json.integer('context_summary_at'),
     isRunning: json.boolean('running'),
     turnStartedAt: json.epoch('turn_started_at'),
     startedAt: json.epoch('started_at'),
@@ -100,6 +102,10 @@ final class HermesSessionInfo {
   final String? personality;
   final String? terminalBackend;
   final int? contextLength;
+
+  /// The tokens at which the server summarizes older messages. Only the gateway
+  /// of this app says it.
+  final int? contextSummaryAt;
   final bool? isRunning;
   final DateTime? turnStartedAt;
   final DateTime? startedAt;

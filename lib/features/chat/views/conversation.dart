@@ -137,6 +137,7 @@ class _ConversationState extends ConsumerState<Conversation> {
       modelName: details.modelName,
       teller: _tellerFor(context),
       texts: widget.texts,
+      pictures: ref.watch(preferencesProvider).webPictures.watch(context),
       child: FcLinks(
         onLink: widget.acts.openLink,
         child: NotificationListener<LoadOlderNotification>(

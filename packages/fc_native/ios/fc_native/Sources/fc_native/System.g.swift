@@ -2465,6 +2465,9 @@ protocol SystemHostApi {
   /// Events that happen before Dart listens are kept and delivered first.
   func events() -> AsyncThrowingStream<SystemEvent, Error>
   func info() throws -> NativeInfo
+  /// The country of the account of the app store, as three letters such as
+  /// `CHN`. Null where the store does not say, and on Android.
+  func storeCountry() async throws -> String?
   func status() throws -> NativeStatus
   func resources() throws -> NativeResources
   /// Whether a window exists. False when the service or an alarm started the
@@ -2581,6 +2584,23 @@ class SystemHostApiSetup {
       }
     } else {
       infoChannel.setMessageHandler(nil)
+    }
+    /// The country of the account of the app store, as three letters such as
+    /// `CHN`. Null where the store does not say, and on Android.
+    let storeCountryChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.storeCountry\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      storeCountryChannel.setMessageHandler { _, reply in
+        Task { @MainActor in
+          do {
+            let result = try await api.storeCountry()
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      storeCountryChannel.setMessageHandler(nil)
     }
     let statusChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.status\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {

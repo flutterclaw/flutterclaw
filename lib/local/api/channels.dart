@@ -1,12 +1,19 @@
 import 'package:fc_channels/fc_channels.dart' show ChannelField;
 import 'package:fc_client/fc_client.dart' show Live, Trouble;
 import 'package:fc_runtime/fc_runtime.dart'
-    show ChannelFault, ChannelLinkStep, ChannelView, LinkRequest, SenderRequest;
+    show
+        ChannelFault,
+        ChannelGroup,
+        ChannelLinkStep,
+        ChannelView,
+        LinkRequest,
+        SenderRequest;
 
-export 'package:fc_channels/fc_channels.dart' show ChannelField;
+export 'package:fc_channels/fc_channels.dart' show ChannelField, StrangerBrake;
 export 'package:fc_runtime/fc_runtime.dart'
     show
         ChannelFault,
+        ChannelGroup,
         ChannelLinkStep,
         ChannelLinked,
         ChannelView,
@@ -60,11 +67,19 @@ abstract interface class Channels {
   /// Checks [settings] and [secrets] with the messenger, keeps them and
   /// connects. What is not mentioned stays as it is. When they are not taken,
   /// the [ChannelTrouble.channelFault] of the trouble says why.
+  ///
+  /// With [canWait] they are also kept when the messenger could not be reached.
+  /// The phone then goes on trying by itself.
   Future<ChannelView> save(
     String channelId, {
     Map<String, Object?> settings = const {},
     Map<String, String?> secrets = const {},
+    bool canWait = false,
   });
+
+  /// The groups that the account of a messenger is in, where
+  /// [ChannelView.listsGroups].
+  Future<List<ChannelGroup>> groupsOf(String channelId);
 
   /// Links this phone to an account of a messenger that is confirmed in its own
   /// app, and connects. Ends with a [ChannelLinked], or with a [Trouble] like

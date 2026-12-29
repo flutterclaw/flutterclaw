@@ -95,7 +95,7 @@ void main() {
       'kind': 'when',
       'event': 'page',
       'url': 'https://example.com/news',
-      'minutes': 15,
+      'minutes': 5,
     });
     expect(jobs['r1']!.state, CronJobState.active);
     expect(jobs['r1']!.nextRunAt!.isAfter(updateTime), isTrue);
@@ -126,16 +126,15 @@ void main() {
     final jobs = await update();
     final home = jobs['in']!.schedule.toJson();
     expect(home['event'], 'arrive');
-    expect(home['radius'], 100);
-    expect(jobs['both']!.schedule.toJson()['event'], 'arrive');
-    expect(jobs['both-2']!.schedule.toJson()['event'], 'leave');
+    expect(home['radius'], 50);
+    expect(jobs['both']!.schedule.toJson()['event'], 'both');
     expect(jobs.values.map((job) => job.state).toSet(), {CronJobState.active});
-    expect(notices(MigrationNoticeKind.placeNeedsPermission), hasLength(3));
+    expect(notices(MigrationNoticeKind.placeNeedsPermission), hasLength(2));
   });
 
   test('no more places wait than the phone can watch', () async {
     write('a1', 'geofence/fences.json', [
-      for (var i = 0; i < 11; i++)
+      for (var i = 0; i < 22; i++)
         {
           'id': 'f${10 + i}',
           'name': 'Place $i',
@@ -146,7 +145,7 @@ void main() {
         },
     ]);
     write('a1', 'automation/rules.json', [
-      for (var i = 0; i < 11; i++)
+      for (var i = 0; i < 22; i++)
         rule('r$i', 'Note it', type: 'geofence', source: 'f${10 + i}'),
     ]);
     final jobs = await update();
@@ -156,8 +155,8 @@ void main() {
       hasLength(20),
     );
     expect(notices(MigrationNoticeKind.routinePaused), [
-      {'job': 'r10', 'agent': jobs['r10']!.agentId, 'reason': 'tooMany'},
-      {'job': 'r10-2', 'agent': jobs['r10']!.agentId, 'reason': 'tooMany'},
+      {'job': 'r20', 'agent': jobs['r20']!.agentId, 'reason': 'tooMany'},
+      {'job': 'r21', 'agent': jobs['r21']!.agentId, 'reason': 'tooMany'},
     ]);
   });
 
@@ -202,9 +201,24 @@ void main() {
     );
   });
 
-  test('what cannot be taken over is named', () async {
+  test('a page at home waits until the user agrees to it', () async {
     write('a1', 'watcher/watchers.json', [
       watcher('home', 'http://192.168.1.4/state'),
+    ]);
+    write('a1', 'automation/rules.json', [
+      rule('r', 'Say it', type: 'watcher', source: 'home'),
+    ]);
+    final jobs = await update();
+    expect(jobs['r']!.state, CronJobState.paused);
+    expect(jobs['r']!.schedule.toJson()['home'], isTrue);
+    expect(notices(MigrationNoticeKind.routinePaused), [
+      {'job': 'r', 'agent': jobs['r']!.agentId, 'reason': 'homePage'},
+    ]);
+  });
+
+  test('what cannot be taken over is named', () async {
+    write('a1', 'watcher/watchers.json', [
+      watcher('odd', 'ftp://192.168.1.4/state'),
       watcher('out', '/sdcard/Download/x.txt', type: 'file'),
     ]);
     write('a1', 'geofence/fences.json', [
@@ -217,7 +231,7 @@ void main() {
     phone.legacy.write('agents/a2/automation/rules.json', '{broken');
     expect(await update(), isEmpty);
     expect(notices(MigrationNoticeKind.automationLeftOut), [
-      {'name': 'Watch home', 'what': 'watcher', 'reason': 'address'},
+      {'name': 'Watch odd', 'what': 'watcher', 'reason': 'address'},
       {'name': 'Watch out', 'what': 'watcher', 'reason': 'outside'},
       {'name': 'Nowhere', 'what': 'fence', 'reason': 'condition'},
       {'name': 'Rule c', 'what': 'rule', 'reason': 'condition'},

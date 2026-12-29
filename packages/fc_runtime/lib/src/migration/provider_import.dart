@@ -44,16 +44,15 @@ final class ProviderImport {
     'deepseek': 'https://api.deepseek.com/v1',
     'groq': 'https://api.groq.com/openai/v1',
     'ollama': 'https://ollama.com/v1',
+    // No screen offered these, but an entry written by hand worked.
+    'zhipu': 'https://open.bigmodel.cn/api/paas/v4',
+    'volcengine': 'https://ark.cn-beijing.volces.com/api/v3',
+    'qwen': 'https://dashscope.aliyuncs.com/compatible-mode/v1',
   };
 
   /// Those that can be used as they are.
-  int get count => _providers.values
-      .where(
-        (provider) =>
-            !provider.isOff &&
-            (provider.credentials.isNotEmpty || provider.isAtHome),
-      )
-      .length;
+  int get count =>
+      _providers.values.where((provider) => provider.isUsable).length;
 
   /// The section `providers` of the new settings.
   JsonMap get settings => {
@@ -150,10 +149,34 @@ final class ProviderImport {
     if (model == null) return null;
     final provider = _providerOf(model);
     if (provider.isUnknown) return null;
-    final id = provider.id == 'gemini' && model.model.startsWith('models/')
-        ? model.model.substring('models/'.length)
-        : model.model;
-    return ModelRef(provider.id, id);
+    // Version 1 took the name of the company off before it asked. On a server of
+    // one's own `openai/…` can be part of the name.
+    final base = _baseIdOf(model.provider);
+    final prefix = switch (provider.id) {
+      'gemini' when model.model.startsWith('models/') => 'models/',
+      'openrouter' || 'bedrock' => '',
+      final id when base == 'openai' && id != 'openai' => '',
+      _ => '$base/',
+    };
+    return ModelRef(
+      provider.id,
+      model.model.startsWith(prefix)
+          ? model.model.substring(prefix.length)
+          : model.model,
+    );
+  }
+
+  /// What answers when [model] does not: every other model, in the order of the
+  /// list, as in version 1. Null when there is none, and then accounts that are
+  /// connected later take over by themselves.
+  List<ModelRef>? othersThan(ModelRef model) {
+    final others = {
+      for (final entry in _config.models)
+        if (!entry.isLive)
+          if (refOf(entry.name) case final ref?)
+            if (_providers[ref.provider]?.isUsable ?? false) ref,
+    }..remove(model);
+    return others.isEmpty ? null : others.toList();
   }
 
   _Provider _place(String base, String? address, {String? name}) {
@@ -304,9 +327,12 @@ final class _Provider {
   bool isUnknown = false;
   final List<Credential> credentials = [];
 
+  bool get isUsable => !isOff && (credentials.isNotEmpty || isAtHome);
+
   bool get isAtHome => switch (Uri.tryParse(baseUrl ?? '')) {
-    final url? => ProviderSettings.isHomeAddress(url),
-    null => false,
+    // A company at its usual address has none here.
+    final url? when url.host.isNotEmpty => ProviderSettings.isHomeAddress(url),
+    _ => false,
   };
 
   void addKey(String key, {required String? label, bool isPair = false}) {

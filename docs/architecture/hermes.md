@@ -24,8 +24,8 @@ both:
 | **Device bridge** | `device.*` requests on the WebSocket | A shell: files and commands run on the phone | Nothing |
 
 Device access is what most people want and is offered first. The bridge is off
-until the user turns it on for a machine and an agent, exists only on Android,
-where there is a Linux sandbox, and asks before it runs a command unless told
+until the user turns it on for a machine and an agent, exists only where the phone
+has a Linux sandbox, and asks before it runs a command unless told
 otherwise.
 
 ## How our words map
@@ -78,8 +78,16 @@ otherwise.
   messenger does not have says so in `display_metadata.delivery`, with `channel`, `status` (`waiting`,
   `failed`, `unknown`) and a `reason`, and `message.updated` tells of each change. All of this is ours.
   A server without `deliver_to` gets no `deliver`, and the app offers no choice there.
+- **Pictures from the web.** `display_metadata.pictures` of an answer, and `pictures` of its `message.complete`, are the
+  addresses in it that can be loaded [without asking](security.md#untrusted-text). They are ours. For the answers of
+  a server that does not send them the app asks.
+- **When a summary comes.** `context_summary_at` in `info` is the number of tokens at which older messages are summarized, or
+  null when that is turned off. It is ours. Without it the app measures how full a chat is by `context_length`.
 - **Several questions at once.** `clarify.lock` stores one answer of a request. It can be given anew until
   the last question has one: people go back to an earlier question. `remaining` lists what is still open.
+- **How an answer came to be.** `answered` in `message.complete`, and the same in the `display_metadata` of its row, when it was
+  not as usual: `model` (the name of the model), `stands_in_for` (`battery`, `offline`) when another model than the usual one
+  answered, and `effort` when the words of the message asked for more or less thought. All of this is ours.
 - **The face of an agent.** Hermes knows no emoji for a profile. Ours is a note in the open part of the row, `ui_meta.emoji`.
 - **Which models see pictures.** `model.options` of Hermes does not say it. Ours is `vision_models` in the row of a provider,
   from model to yes or no, without the models where that would be a guess. It is not in `capabilities`, which the schema
@@ -154,7 +162,8 @@ its words will be. This is how the app makes one chat of them. The code is in
   was stopped before it began, the app shows a stopped answer, otherwise a refusal with that notice.
 - **The line below an answer.** With `display.runtime_footer` a server adds one such as `model · 5% · ~/dir`. The event has it
   at the end of `text` and in `runtime_footer`, the row only in `display_metadata`. The app takes it out of the text and shows
-  it below, so that it is not copied, shared or read aloud. The phone adds no such line to its own answers.
+  it below, so that it is not copied, shared or read aloud. The phone says there, and only in these fields, when
+  another model answered than the one that was chosen, and why.
 - **What waits.** `pending` lists the messages in the line, and the notes to the running turn with
   `steering: true`. The app also remembers its own notes, because a Hermes server lists them only until the
   agent took them over. `pending_steer` is something else: in the result of a turn, a note that the
@@ -186,7 +195,8 @@ its words will be. This is how the app makes one chat of them. The code is in
   gateway reads that as `manual`.
 - **When something happens.** Hermes has no such job either. The phone sends `schedule: {kind: "event"}` with what it waits
   for in `schedule_display`, which clients show, and `next_run_at` when it looks next. `trigger` (the same object that a
-  client may send to make one) and `trigger_state` (`looked_at`, `changed_at`, `problem`, `has_key`) are ours. A client
+  client may send to make one, with `home` for a page in the home network that the owner agreed to, and `job_name` next to
+  `job_id` for one that waits for another job) and `trigger_state` (`looked_at`, `changed_at`, `problem`, `has_key`) are ours. A client
   that sends back the `schedule` it was shown changes nothing. The app offers such routines only on the phone.
 - **Runs.** `live_execution` and `latest_execution` are rows of the log of runs as in Hermes.
   A run that did not start is `missed` and one that was stopped is `cancelled`; neither

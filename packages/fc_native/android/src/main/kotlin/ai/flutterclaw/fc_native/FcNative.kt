@@ -1,5 +1,6 @@
 package ai.flutterclaw.fc_native
 
+import ai.flutterclaw.fc_native.apps.AppIntents
 import ai.flutterclaw.fc_native.background.BackgroundReport
 import ai.flutterclaw.fc_native.background.Leases
 import ai.flutterclaw.fc_native.background.Pulse
@@ -31,6 +32,8 @@ import ai.flutterclaw.fc_native.notices.Conversations
 import ai.flutterclaw.fc_native.notices.NoticeEvents
 import ai.flutterclaw.fc_native.notices.Notices
 import ai.flutterclaw.fc_native.notices.NoticesApi
+import ai.flutterclaw.fc_native.notices.OldReminders
+import ai.flutterclaw.fc_native.notices.Reminders
 import ai.flutterclaw.fc_native.notices.Runs
 import ai.flutterclaw.fc_native.papers.Papers
 import ai.flutterclaw.fc_native.places.Places
@@ -143,6 +146,7 @@ internal class FcNative private constructor(private val context: Context) {
     val noticeEvents = NoticeEvents(settings)
     private val conversations = Conversations(shortcuts)
     val notices = Notices(context, channels, conversations, openIntents)
+    val reminders = Reminders(context, settings, notices, OldReminders(context))
     val runs = Runs(context, main, channels, conversations, openIntents, serviceNotice)
 
     val playing = Playing(context, main, scope, openApp = { openIntents.pending(OpenIntents.Target.App) })
@@ -193,6 +197,7 @@ internal class FcNative private constructor(private val context: Context) {
 
     /** Connects a running engine to the contracts in `pigeons/`. */
     fun attach(messenger: BinaryMessenger) {
+        reminders.start()
         SystemHostApi.setUp(messenger, systemApi)
         NoticesHostApi.setUp(messenger, noticesApi)
         DeviceHostApi.setUp(messenger, deviceApi)
@@ -207,6 +212,7 @@ internal class FcNative private constructor(private val context: Context) {
         SpeechFileHostApi.setUp(messenger, speechFiles)
         SandboxHostApi.setUp(messenger, sandbox.api)
         ScreenHostApi.setUp(messenger, screen)
+        IntentsHostApi.setUp(messenger, AppIntents(context))
     }
 
     fun detach(messenger: BinaryMessenger) {
@@ -228,6 +234,7 @@ internal class FcNative private constructor(private val context: Context) {
         playing.hide()
         SandboxHostApi.setUp(messenger, null)
         ScreenHostApi.setUp(messenger, null)
+        IntentsHostApi.setUp(messenger, null)
     }
 
     private val systemApi by lazy {
@@ -244,7 +251,7 @@ internal class FcNative private constructor(private val context: Context) {
         )
     }
     private val noticesApi by lazy {
-        NoticesApi(noticeEvents, channels, notices, runs, permissions, calls)
+        NoticesApi(noticeEvents, channels, notices, runs, reminders, permissions, calls)
     }
     private val papers = Papers()
     private val lockApi by lazy { LockApi(Owner(context, ui, calls), absences, cover) }

@@ -54,6 +54,22 @@ void main() {
     here = CallOptions(sessionId: fixture.session());
   });
 
+  test('an agent on an iPhone knows that programs are slow there', () {
+    String told(String platform) =>
+        ToolFixture.create(
+              host: FakeHost(
+                shell: FakeShell(),
+                status: DeviceStatus(platform: platform),
+              ),
+            ).tools
+            .toolsOf('default')
+            .map((tool) => tool.descriptor)
+            .singleWhere((tool) => tool.name == 'terminal')
+            .description;
+    expect(told('ios'), contains('longer timeout'));
+    expect(told('android'), isNot(contains('longer timeout')));
+  });
+
   void answer(String output, {int code = 0}) =>
       shell.handler = (_, _) async =>
           ShellResult(output: utf8.encode(output), exitCode: code);

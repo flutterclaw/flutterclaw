@@ -17,8 +17,6 @@
   "accountsDefaultFailing": "默认模型所在的 {company} 上次返回了错误。",
   "accountsFix": "修复",
   "accountsFallbacks": "如果它没有回答",
-  "accountsFallbacksNone": "添加第二个模型，最好来自另一家 AI 提供商。第一个无法回答时由它回答。",
-  "accountsFallbacksText": "按从上到下的顺序尝试。",
   "accountsFallbackAdd": "添加备用模型",
   "accountsFallbackThere": "这里已经在使用该模型。",
   "accountsFallbackRemoved": "已移除备用模型",

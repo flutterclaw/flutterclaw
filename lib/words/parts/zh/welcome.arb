@@ -117,7 +117,5 @@
   "welcomeNoteBrowser": "请重新登录网站",
   "welcomeNoteBrowserAbout": "智能体浏览器中的登录状态没有迁移过来。",
   "welcomeNoteSignal": "新的 Signal 消息会开启新对话",
-  "welcomeNoteSignalAbout": "旧对话仍然可以阅读。",
-  "welcomeNoteApple": "此版本没有 Linux",
-  "welcomeNoteAppleAbout": "你的智能体无法再在此设备上运行命令。"
+  "welcomeNoteSignalAbout": "旧对话仍然可以阅读。"
 }

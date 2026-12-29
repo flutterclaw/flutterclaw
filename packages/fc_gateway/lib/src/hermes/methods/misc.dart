@@ -229,7 +229,10 @@ JsonMap _delegation(HermesCall call) {
           },
     ],
     'paused': false,
-    'max_spawn_depth': 1,
+    'max_spawn_depth': switch (runtime.config.value('delegation.max_depth')) {
+      final int depth => depth,
+      _ => 3,
+    },
     'max_concurrent_children': switch (runtime.config.value(
       'delegation.max_concurrent_children',
     )) {

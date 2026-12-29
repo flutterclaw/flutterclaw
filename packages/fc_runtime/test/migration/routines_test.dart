@@ -155,6 +155,38 @@ void main() {
       expect(await delivered(['telegram:987654321']), isNull);
     });
 
+    test('on WhatsApp in the chat with oneself', () async {
+      const channels = {
+        'whatsapp': {
+          'enabled': true,
+          'dm_policy': 'allowlist',
+          'allow_from': ['34611111111@s.whatsapp.net'],
+        },
+      };
+      phone.legacy.whatsAppLink('34600000000');
+      expect(
+        (await delivered([
+          'whatsapp:34600000000@s.whatsapp.net',
+        ], channels: channels))?.chatId,
+        '34600000000@s.whatsapp.net',
+      );
+    });
+
+    test('on WhatsApp never in the chat with a friend', () async {
+      phone.legacy.whatsAppLink('34600000000');
+      final target = await delivered(
+        ['whatsapp:34611111111@s.whatsapp.net'],
+        channels: {
+          'whatsapp': {
+            'enabled': true,
+            'dm_policy': 'allowlist',
+            'allow_from': ['34611111111@s.whatsapp.net'],
+          },
+        },
+      );
+      expect(target, isNull);
+    });
+
     test('in the app when the messenger is off', () async {
       expect(
         await delivered(

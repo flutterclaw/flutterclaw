@@ -129,7 +129,9 @@ final class Server {
     int? userRow,
     int? row,
     String? footer,
+    JsonMap? answered,
   }) => event('message.complete', {
+    'answered': ?answered,
     'text': footer == null ? text : '$text\n\n$footer',
     'runtime_footer': ?footer,
     'status': status,
@@ -195,10 +197,10 @@ final class Server {
 
   /// A summary, which stands before the last row, or before the row [before],
   /// although it is newer. Our gateway marks it in another way than Hermes does.
-  void summaryRow({int? before}) {
+  void summaryRow({int? before, String text = 'What was said'}) {
     _store({
       'role': 'user',
-      'content': 'What was said',
+      'content': text,
       if (isPhone) ...{
         'display_kind': 'hidden',
         'row_kind': 'compaction',
@@ -223,7 +225,9 @@ final class Server {
     bool isInterrupted = false,
     String? thought,
     String? footer,
+    JsonMap? metadata,
   }) => _store({
+    'display_metadata': ?metadata,
     'role': 'assistant',
     'content': text,
     'reasoning': ?thought,

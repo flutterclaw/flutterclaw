@@ -18,6 +18,7 @@ import '../talk/talk_desk.dart';
 import 'change_model.dart';
 import 'chat_sounds.dart';
 import 'composer/draft_desk.dart';
+import 'composer/linux_offer.dart';
 import 'lines/stop_place.dart';
 import 'repairs.dart';
 import 'views/file_viewer.dart';
@@ -261,9 +262,12 @@ final class ChatActs {
   /// for the machine.
   void askToContinue() => send(ChatMessage(text: _words.chatContinueSaid));
 
-  void compact() => unawaited(
-    perform(handle.compact, key: 'compact', done: _words.chatSummarized),
-  );
+  /// Is [busy] while the older messages are summarized.
+  static const String compacting = 'compact';
+
+  /// Completes with whether it worked.
+  Future<bool> compact() =>
+      perform(handle.compact, key: compacting, done: _words.chatSummarized);
 
   /// [onChosen] runs when the chat has another model.
   void chooseModel({VoidCallback? onChosen}) {
@@ -354,6 +358,9 @@ final class ChatActs {
 
   /// Follows what a command wants of the app.
   Future<void> run(String line) async {
+    if (await offersLinux(_page, _ref, machine, line)) {
+      return giveBack(ChatMessage(text: line));
+    }
     CommandReply? reply;
     // Some machines take a command as a message.
     desk.onSending();

@@ -15,12 +15,33 @@ void main() {
       'Kostenpflichtig bestellen', 'Comprar', 'Pagar ahora', 'Finalizar',
       'Acheter', 'Payer', 'Commander', 'Acquista', 'Bestellen', 'Zapłać',
       'Satın al', 'Купить', 'Оплатить', '購入する', '立即购买', '결제하기',
-      'Sign in', 'Log in', 'Login', 'Create an account', 'Delete my account',
-      'Anmelden', 'Konto löschen', 'Iniciar sesión', 'Registrarse',
-      'Se connecter', 'Войти', '登录', 'Continue with Google',
+      'Create an account', 'Delete my account', 'Sign up', 'Log out',
+      'Konto löschen', 'Registrarse', 'Change password', 'Authorize',
+      'Allow access', 'Verify', 'Регистрация', '注册', '회원가입', 'تسجيل',
     ]) {
       expect(_tap(name), Deed.commit, reason: name);
     }
+  });
+
+  test('signing in is told apart from what becomes of an account', () {
+    for (final name in [
+      'Sign in', 'Log in', 'Login', 'Anmelden', 'Iniciar sesión', //
+      'Se connecter', 'Войти', '登录', '로그인', 'تسجيل الدخول',
+      'Continue with Google',
+    ]) {
+      expect(_tap(name), Deed.signIn, reason: name);
+      expect(
+        _tap(name, {'hasSecrets': true, 'isSubmit': true}),
+        Deed.signIn,
+        reason: name,
+      );
+      expect(
+        judgeEnter(PageFacts({'enters': name, 'hasSecrets': true})).deed,
+        Deed.signIn,
+        reason: name,
+      );
+    }
+    expect(_tap('Sign in and pay'), Deed.commit);
   });
 
   test('what we do not know is an action', () {

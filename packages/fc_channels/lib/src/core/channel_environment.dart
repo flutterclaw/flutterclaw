@@ -3,7 +3,10 @@ import 'dart:math';
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
+import '../adapter/channel_adapter.dart';
 import '../adapter/service_client.dart';
+import 'access_policy.dart';
+import 'channel_rules.dart';
 import 'chat_origin.dart';
 import 'outlets.dart';
 import 'questions.dart';
@@ -41,4 +44,24 @@ final class ChannelEnvironment {
   final Duration patience;
   final void Function() onChanged;
   final void Function(String channel) onConnected;
+
+  /// What an adapter works with. [rules] are read when it asks, because they can
+  /// change while it is connected.
+  ChannelSetup setupWith(
+    JsonMap settings,
+    Map<String, String> secrets, {
+    required ChannelRules Function() rules,
+  }) => ChannelSetup(
+    settings: settings,
+    secrets: secrets,
+    http: http,
+    clock: clock,
+    phrases: () => runtime.say,
+    agentName: () => switch (rules().agentId) {
+      null => runtime.agents.defaultAgent.name,
+      final id => runtime.agents.find(id)?.name ?? '',
+    },
+    standingOf: (chat, sender) => standingOf(chat, sender, rules()),
+    random: random,
+  );
 }

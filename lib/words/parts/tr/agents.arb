@@ -119,8 +119,6 @@
   "agentsModelOwnMore": "Yalnızca bu ajan için bir model seçin",
   "agentsModelNoAccount": "{name} için bir yapay zekâ sağlayıcısında hesap gerekiyor.",
   "agentsFallbacks": "Yanıt vermezse",
-  "agentsFallbacksNone": "Başka bir model yoksa {name} durur ve size haber verir.",
-  "agentsFallbacksMore": "Bu sırayla denenirler. İlk modelden daha pahalı veya daha ucuz olabilirler.",
   "agentsFallbackAdd": "Model ekle",
   "agentsFallbackSame": "Bu modeli zaten kullanıyor.",
   "agentsFallbackRemoved": "Model kaldırıldı",

@@ -9,8 +9,10 @@ import 'package:logging/logging.dart';
 
 import '../services/recordings.dart' show PlaySpeed;
 import 'lock_after.dart';
+import 'picture_loading.dart';
 
 export 'lock_after.dart';
+export 'picture_loading.dart';
 
 final Logger _log = Logger('app.preferences');
 
@@ -72,6 +74,14 @@ final class Preferences {
 
   /// Shows the reasoning of models in chats.
   late final Preference<bool> showThoughts = _flag('show_thoughts', true);
+
+  /// Whether pictures from the web in answers are loaded without a tap. Those
+  /// whose address may carry something private ask in any case.
+  late final Preference<PictureLoading> webPictures = _choice(
+    'web_pictures',
+    PictureLoading.values,
+    PictureLoading.always,
+  );
 
   /// Hides what is on the screen in the list of recent apps.
   late final Preference<bool> privateScreen = _flag('private_screen', false);

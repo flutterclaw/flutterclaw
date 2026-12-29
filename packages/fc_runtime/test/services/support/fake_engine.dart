@@ -372,6 +372,15 @@ final class FakeSubagents implements SubagentRunner {
   List<SubagentHandle> of(String sessionId) => const [];
 
   @override
+  bool isAwaited(String sessionId) => false;
+
+  @override
+  Future<void> stopAll(
+    String sessionId, {
+    StopReason reason = StopReason.user,
+  }) async {}
+
+  @override
   Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 

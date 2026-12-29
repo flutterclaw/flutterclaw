@@ -1,3 +1,7 @@
+import 'package:markdown/markdown.dart' as md;
+
+import 'heal.dart';
+
 /// What is written in the brackets of a link, as an address. A site without
 /// `https://` is one too; everything else without a scheme is a file of the
 /// agent. Null if it cannot be read.
@@ -129,3 +133,20 @@ final _hidden = RegExp(
   r'\u17B4\u17B5\u180B-\u180F\u200B\u200E\u200F\u2028-\u202E\u2060-\u206F'
   r'\u2800\u3164\uFEFF\uFFA0\uFFF0-\uFFFB]',
 );
+
+/// Where the picture [element] is. Null while it is still being written, or when
+/// nobody can read it.
+Uri? pictureAddress(md.Element element) {
+  final written = element.attributes['src'] ?? '';
+  return written == pendingLink ? null : addressOf(written);
+}
+
+/// Where [node] is on the web. Null when it is not a picture from there.
+Uri? webPictureAddress(md.Node node) => switch (node) {
+  md.Element(tag: 'img') => switch (pictureAddress(node)) {
+    final address? when address.isScheme('http') || address.isScheme('https') =>
+      address,
+    _ => null,
+  },
+  _ => null,
+};

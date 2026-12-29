@@ -49,7 +49,7 @@ List<Tool> builtInTools(
     PatchTool(kernel, states),
     SearchFilesTool(shaper),
     WebSearchTool(kernel, http),
-    WebExtractTool(http, shaper),
+    WebExtractTool(kernel, http, shaper),
     HttpRequestTool(http),
     WebDownloadTool(kernel, http),
     MemoryTool(kernel),

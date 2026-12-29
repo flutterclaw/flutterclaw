@@ -7,6 +7,7 @@ import ai.flutterclaw.fc_native.NativeWakeReason
 import ai.flutterclaw.fc_native.core.Settings
 import ai.flutterclaw.fc_native.service.ServiceController
 import ai.flutterclaw.fc_native.service.ServiceLog
+import android.app.AlarmManager
 import android.app.job.JobInfo
 import android.app.job.JobParameters
 import android.app.job.JobScheduler
@@ -178,13 +179,18 @@ internal class SystemReceiver : BroadcastReceiver() {
             in QUICK_BOOTS -> restarted(native, NativeServiceStartReason.BOOT)
             Intent.ACTION_MY_PACKAGE_REPLACED -> restarted(native, NativeServiceStartReason.UPDATE)
             // "Every day at nine" is at another moment now, and only Dart can tell which.
-            Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_TIME_CHANGED ->
+            Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_TIME_CHANGED -> {
+                native.reminders.clockChanged()
                 if (native.alarm.isPending) native.wake(NativeWakeReason.ALARM, goAsync())
+            }
+            // The system has kept the alarm that is not exact.
+            AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED -> native.reminders.arm()
         }
     }
 
     private fun restarted(native: FcNative, reason: NativeServiceStartReason) {
         native.alarm.arm()
+        native.reminders.start()
         native.triggers.arm()
         native.places.arm()
         val isWanted = native.triggers.current.onBoot && !native.serviceLog.wasStoppedByUser

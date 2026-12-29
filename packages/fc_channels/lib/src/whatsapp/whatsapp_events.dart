@@ -1,17 +1,17 @@
 import 'package:fc_whatsapp/fc_whatsapp.dart';
 
 import '../adapter/channel_event.dart';
+import 'whatsapp_gate.dart';
 import 'whatsapp_ids.dart';
 
 /// The event [message] is for the core, or null when it is none of the agent's
 /// business.
 ///
-/// With the owner's own number that is everything but the chat with themselves.
-/// It is decided here, before anything is logged, stored or answered: the core
-/// would tell every contact who writes that somebody has to accept them.
-MessageReceived? eventOf(
+/// With the owner's own number that is what everybody writes whom they have not
+/// added. It is decided here, before anything is logged, stored or answered.
+ChannelEvent? eventOf(
   WaMessage message, {
-  required WhatsAppMode mode,
+  required WhatsAppGate gate,
   required OwnIds own,
   required WhatsAppClient client,
 }) {
@@ -21,10 +21,7 @@ MessageReceived? eventOf(
   // The old and the new phone would answer each other for ever.
   if (message.isFromAgent) return null;
   if (key.isOurs || own.contains(key.sender) || own.contains(key.chat)) {
-    // What the owner writes by hand to others is no task.
-    if (!isToOneself) return null;
-  } else if (mode == WhatsAppMode.self) {
-    return null;
+    if (!isToOneself) return _byHand(message, gate);
   }
 
   final sender = isToOneself ? _owner(message, own) : _somebody(message);
@@ -38,6 +35,7 @@ MessageReceived? eventOf(
           id: isToOneself ? own.chat.value : sender.id,
           kind: ChatKind.direct,
         );
+  if (!isToOneself && !gate.letsIn(chat, sender)) return null;
   final text = _withoutOwnMentions(message, own);
   return MessageReceived(
     // Only the sender makes sure that an id is not used twice.
@@ -68,6 +66,22 @@ MessageReceived? eventOf(
         message.mentions.any(own.contains) ||
         (message.quoted?.isFromThisDevice ?? false) ||
         text.startsWith('/'),
+  );
+}
+
+/// What the owner writes to others is no task. To somebody who gets answers it
+/// says that they had one now.
+AnsweredByOwner? _byHand(WaMessage message, WhatsAppGate gate) {
+  final WaMessage(:key, :at) = message;
+  final isToPerson = key.isOurs && !key.chat.isGroup;
+  if (!isToPerson || !gate.isOwnersNumber || !gate.answersIn(key.chat)) {
+    return null;
+  }
+  return AnsweredByOwner(
+    id: _shortened('${OwnIds.sender}:${key.id}'),
+    chat: ChatRef(id: key.chat.value, kind: ChatKind.direct),
+    sender: WhatsAppGate.personOf(key.chat),
+    at: at,
   );
 }
 

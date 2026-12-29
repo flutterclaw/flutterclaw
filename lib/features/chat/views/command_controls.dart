@@ -37,7 +37,13 @@ class _CommandControlsState extends ConsumerState<CommandControls> {
         .shellCommands
         .running(widget.chatId)
         .listen(
-          (running) => setState(() => _running = running),
+          (running) => setState(
+            () => _running = [
+              for (final command in running)
+                // Those stand at the composer.
+                if (!command.isOfUser) command,
+            ],
+          ),
           // Without the agent there is nothing to stop.
           onError: (Object _) => setState(() => _running = const []),
         );

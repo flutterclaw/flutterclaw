@@ -368,7 +368,13 @@ void main() {
       expect(find.text(shownWords.serverSwitchOff), findsOneWidget);
       await to(tester, 'Services');
       expect(find.text('Battery use'), findsNothing);
-      expect(find.text('Linux'), findsNothing);
+    });
+
+    testWidgets('it leads to Linux', (tester) async {
+      app.linux.state.value = const LinuxMissing(downloadBytes: 9);
+      await show(tester);
+      await to(tester, 'Linux');
+      expect(find.text('Not installed'), findsOneWidget);
     });
 
     testWidgets('server mode keeps the screen on until it is closed', (

@@ -138,6 +138,8 @@
   "@welcomeNoteRoutinesNoTask": {"description": "Why one or several routines are paused"},
   "welcomeNoteRoutinesNeverRan": "They waited for something that the old version never noticed.",
   "@welcomeNoteRoutinesNeverRan": {"description": "Why one or several routines are paused"},
+  "welcomeNoteRoutinesHomePage": "They look at a device in your own network. Turn them on if they may open its address.",
+  "@welcomeNoteRoutinesHomePage": {"description": "Why one or several routines are paused"},
   "welcomeNoteHeartbeat": "The heartbeat is a routine now",
   "@welcomeNoteHeartbeat": {"description": "The old version had a function called Heartbeat, with which the agent did something every now and then"},
   "welcomeNoteHeartbeatAbout": "It is paused until you turn it on.",
@@ -158,6 +160,13 @@
   "welcomeNoteAsks": "New people on {channel} need your permission",
   "@welcomeNoteAsks": {"description": "{channel} is a messenger, such as Telegram", "placeholders": {"channel": {"type": "String"}}},
   "welcomeNoteAsksAbout": "Until now, everybody could write to your agent.",
+  "welcomeNoteOpen": "Everybody can still write to your agent on {channel}",
+  "@welcomeNoteOpen": {"description": "{channel} is a messenger, such as Telegram", "placeholders": {"channel": {"type": "String"}}},
+  "welcomeNoteOpenAbout": "As you had chosen. People you haven’t added can now only chat and have it look things up on the web. They get nothing of your phone, your files or its memory.",
+  "@welcomeNoteOpenAbout": {"description": "it and its: the agent"},
+  "welcomeNoteListed": "On {channel}, only people you add get an answer",
+  "@welcomeNoteListed": {"description": "{channel} is a messenger that is linked with the owner’s own number", "placeholders": {"channel": {"type": "String"}}},
+  "welcomeNoteListedAbout": "Until now, others who wrote to you got a code or an answer. Now they notice nothing.",
   "welcomeNoteGroups": "Groups on {channel} go on",
   "@welcomeNoteGroups": {"placeholders": {"channel": {"type": "String"}}},
   "welcomeNoteGroupsAbout": "Your agent answers where it did before. In a group it now only talks, searches the web and reads pages. You can turn off each group on the page of the messenger.",
@@ -201,6 +210,8 @@
   "welcomeNoteBrowserAbout": "What the browser of your agents was signed in to was not moved.",
   "welcomeNoteSignal": "New Signal messages start new chats",
   "welcomeNoteSignalAbout": "The old chats are still there to read.",
-  "welcomeNoteApple": "Linux is not in this version",
-  "welcomeNoteAppleAbout": "Your agents can’t run commands on this device any more."
+  "welcomeNoteAppleLinux": "Linux has to be installed again",
+  "@welcomeNoteAppleLinux": {"description": "Title of a note on an iPhone whose old version had Linux"},
+  "welcomeNoteAppleLinuxAbout": "The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.",
+  "@welcomeNoteAppleLinuxAbout": {"description": "“One” is the Linux system in this app"}
 }

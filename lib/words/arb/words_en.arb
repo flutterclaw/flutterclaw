@@ -145,8 +145,10 @@
   "@accountsFallbacks": {
     "description": "Header above the models that are tried when the default model does not answer"
   },
-  "accountsFallbacksNone": "Add a second model, best from another AI provider. It answers when the first one can’t.",
-  "accountsFallbacksText": "Tried from top to bottom.",
+  "accountsFallbacksSaved": "Saved for all agents",
+  "@accountsFallbacksSaved": {
+    "description": "Message after the user chose who answers when a model does not"
+  },
   "accountsFallbackAdd": "Add a fallback model",
   "accountsFallbackThere": "That model is already in use here.",
   "accountsFallbackRemoved": "Fallback removed",
@@ -363,6 +365,10 @@
     "description": "Name of a row. accountsNoneFound quotes it"
   },
   "accountsOwnServerText": "LM Studio, or any server that works like OpenAI or Anthropic",
+  "accountsOwnServerTextInChina": "LM Studio, or any other server of your own that runs models",
+  "@accountsOwnServerTextInChina": {
+    "description": "Takes the place of accountsOwnServerText on a phone in mainland China. Must not name a company"
+  },
   "accountsConnectedState": "Connected",
   "@accountsConnectedState": {
     "description": "State of an account"
@@ -602,6 +608,10 @@
   "accountsNoneFound": "No AI provider with that name. If its server works like OpenAI or Anthropic, connect it as “Your own server”.",
   "@accountsNoneFound": {
     "description": "Quotes accountsOwnServer"
+  },
+  "accountsNoneFoundInChina": "No AI provider with that name. If you run a server of your own, connect it as “Your own server”.",
+  "@accountsNoneFoundInChina": {
+    "description": "Takes the place of accountsNoneFound on a phone in mainland China. Quotes accountsOwnServer. Must not name a company"
   },
   "accountsGetKey": "Get a key from {company}",
   "@accountsGetKey": {
@@ -1030,6 +1040,14 @@
   },
   "accountsVoiceWho": "Possible with OpenAI if you use a key, and with Groq, Mistral, Google and OpenRouter.",
   "accountsPicturesWho": "Possible with OpenAI and xAI if you use a key, and with Google and OpenRouter.",
+  "accountsVoiceWhoInChina": "Possible with Groq, Mistral and OpenRouter.",
+  "@accountsVoiceWhoInChina": {
+    "description": "Takes the place of accountsVoiceWho on a phone in mainland China. Must not name other companies"
+  },
+  "accountsPicturesWhoInChina": "Possible with OpenRouter.",
+  "@accountsPicturesWhoInChina": {
+    "description": "Takes the place of accountsPicturesWho on a phone in mainland China. Must not name other companies"
+  },
   "agentsNew": "New agent",
   "agentsFirst": "Create your first agent",
   "agentsFirstMore": "It lives on this phone and works for you",
@@ -1535,16 +1553,11 @@
   "@agentsFallbacks": {
     "description": "Header above models that are used when the first one does not answer"
   },
-  "agentsFallbacksNone": "Without another model, {name} stops and tells you.",
-  "@agentsFallbacksNone": {
-    "description": "name is an agent.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
+  "agentsFallbacksShared": "As for all agents",
+  "@agentsFallbacksShared": {
+    "description": "Choice for one agent: it does what is set for all agents"
   },
-  "agentsFallbacksMore": "They are tried in this order. They may cost more or less than the first one.",
+  "agentsFallbacksSharedNever": "No other model takes over",
   "agentsFallbackAdd": "Add a model",
   "agentsFallbackSame": "It already uses this model.",
   "@agentsFallbackSame": {
@@ -3267,7 +3280,7 @@
   "@channelsWhatsappSelf": {
     "description": "A choice: the user links the number they use themselves"
   },
-  "channelsWhatsappSelfText": "You write to your agent in your chat with yourself. It doesn’t see your other chats, and nobody else gets an answer.",
+  "channelsWhatsappSelfText": "You write to your agent in your chat with yourself. Nobody else gets an answer or notices anything until you add them, and your agent doesn’t see your other chats.",
   "@channelsWhatsappSelfText": {
     "description": "Below “My own number”"
   },
@@ -3283,7 +3296,7 @@
   "@channelsWhatsappRisk": {
     "description": "Title of a step"
   },
-  "channelsWhatsappRiskText": "WhatsApp does not allow unofficial programs like this one, and it may block a number that uses one. Don’t link a number you can’t do without.",
+  "channelsWhatsappRiskText": "WhatsApp does not allow unofficial programs like this one, and it may block a number that uses one, above all one that writes to many strangers. Don’t link a number you can’t do without.",
   "@channelsWhatsappRiskText": {
     "description": "The honest warning before linking"
   },
@@ -3595,7 +3608,7 @@
   "@channelsAnswers": {
     "description": "Header above the agent that answers in this messenger"
   },
-  "channelsAnswersText": "Everybody who may write here talks to this agent, with its memory and its tools.",
+  "channelsAnswersText": "Everybody you let in talks to this agent, with its memory and its tools.",
   "channelsNoAgent": "Choose an agent",
   "channelsWho": "Who may write",
   "@channelsWho": {
@@ -3607,13 +3620,50 @@
     "description": "Choice: what happens when somebody new writes. channelsNobody quotes it"
   },
   "channelsPolicyAskText": "New people get a greeting and wait until you let them in",
+  "channelsPolicyAskOwn": "Everybody who writes to you for the first time is told that you have to accept them, also friends and family",
+  "@channelsPolicyAskOwn": {
+    "description": "Below “Ask me about new people”, when the user has linked the WhatsApp number they use themselves"
+  },
   "channelsPolicyList": "Only people on the list",
   "channelsPolicyListText": "Nobody else gets an answer, and you don’t hear about them",
+  "channelsPolicyListOwn": "Nobody else gets an answer or notices anything, and your agent doesn’t see what they write",
+  "@channelsPolicyListOwn": {
+    "description": "Below “Only people on the list”, when the user has linked the WhatsApp number they use themselves"
+  },
+  "channelsPolicyOpen": "Everybody",
+  "@channelsPolicyOpen": {
+    "description": "Choice: whoever writes gets an answer from the agent, also strangers"
+  },
+  "channelsPolicyOpenText": "Whoever writes gets an answer, also people you don’t know",
+  "channelsPolicyOpenTitle": "Answer everybody?",
+  "@channelsPolicyOpenTitle": {
+    "description": "Title of the question before “Everybody” is turned on"
+  },
+  "channelsPolicyOpenWarning": "Every answer costs you what your AI provider charges, whoever wrote. People who are not on your list can chat with your agent and have it look things up on the web. They don’t get its memory, your files or anything else of this phone. After {count} messages from one of them within an hour, your agent is silent in that chat for {hours} hours.",
+  "@channelsPolicyOpenWarning": {
+    "description": "Warning in the question before “Everybody” is turned on, and below the choices while it is on. {count} is about 60, {hours} about 6",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "channelsPolicyOpenNow": "Answer everybody",
+  "@channelsPolicyOpenNow": {
+    "description": "Button that confirms “Everybody”"
+  },
   "channelsPolicyOff": "No direct messages",
   "@channelsPolicyOff": {
     "description": "Choice: the agent answers only in groups"
   },
   "channelsPolicyOffText": "Nobody gets an answer to a direct message, not even you. Groups still work",
+  "channelsPolicyOffOwn": "Your agent answers only in your chat with yourself and in the groups below",
+  "@channelsPolicyOffOwn": {
+    "description": "Below “No direct messages”, when the user has linked the WhatsApp number they use themselves"
+  },
   "channelsOwners": "Owners",
   "@channelsOwners": {
     "description": "Header: accounts of the user, who may do everything. The same word as in “This account becomes an owner”"
@@ -3641,15 +3691,15 @@
   "@channelsReadReceipts": {
     "description": "Option: people see that the agent has read their message"
   },
-  "channelsReadReceiptsText": "People see it on the messages your agent answers",
+  "channelsReadReceiptsText": "People see the blue ticks and that your agent is typing, on the messages it answers",
   "@channelsReadReceiptsText": {
     "description": "Below “Show what it has read”"
   },
   "channelsSigned": "Name above its answers",
   "@channelsSigned": {
-    "description": "Option for the chat with oneself"
+    "description": "Option for a number that the user also writes with: each answer begins with the name of the agent"
   },
-  "channelsSignedText": "Without it, answers look as if you wrote them yourself",
+  "channelsSignedText": "Without it, answers look as if you wrote them yourself, also to other people",
   "@channelsSignedText": {
     "description": "Below “Name above its answers”"
   },
@@ -3746,7 +3796,7 @@
   "@channelsFirstSelf": {
     "description": "Card after the user has linked their own WhatsApp. They write to it in the chat with themselves"
   },
-  "channelsFirstSelfText": "In WhatsApp, open the chat with yourself and write there. Your agent answers in it.",
+  "channelsFirstSelfText": "In WhatsApp, open the chat with yourself and write there. Your agent answers in it. If it should also answer other people, add them below.",
   "channelsFirstSelfOpen": "Open the chat with yourself",
   "@channelsFirstSelfOpen": {
     "description": "Button that opens WhatsApp"
@@ -3772,6 +3822,10 @@
   "channelsNobody": "The list is empty, so nobody gets an answer. Choose “Ask me about new people” until you have written to the bot yourself.",
   "@channelsNobody": {
     "description": "Quotes channelsPolicyAsk"
+  },
+  "channelsNobodyOwn": "The list is empty, so your agent answers only in your chat with yourself.",
+  "@channelsNobodyOwn": {
+    "description": "Below “Only people on the list”, when the user has linked the WhatsApp number they use themselves"
   },
   "channelsAddOwner": "Add yourself",
   "@channelsAddOwner": {
@@ -3851,10 +3905,6 @@
   "@channelsFindSignalGroup": {
     "description": "How to find what goes into the field. /v1/groups/ and “group.” stay as they are"
   },
-  "channelsFindWhatsappGroup": "WhatsApp does not show the ID of a group. It is easier to add the number to the group and to mention it there: the group then appears here and in the inbox.",
-  "@channelsFindWhatsappGroup": {
-    "description": "Where to find what identifies a group in WhatsApp"
-  },
   "channelsNotTelegramPerson": "Only the number works here, not a name or a @username.",
   "@channelsNotTelegramPerson": {
     "description": "Below a field, after something wrong was typed. So are the other keys with Not"
@@ -3867,10 +3917,6 @@
   "channelsNotSignalGroup": "The ID of a group begins with “group.”",
   "@channelsNotSignalGroup": {
     "description": "Below a field, after something wrong was typed. “group.” stays as it is"
-  },
-  "channelsNotWhatsappGroup": "The ID of a group ends with “@g.us”.",
-  "@channelsNotWhatsappGroup": {
-    "description": "A wrong ID of a group"
   },
   "channelsNotId": "An ID has no spaces.",
   "channelsGroupAnswer": "Answer in this group",
@@ -3915,6 +3961,36 @@
   "channelsGroupGone": "This group is not here any more",
   "@channelsGroupGone": {
     "description": "Title of an empty page: the group was removed in the meantime"
+  },
+  "channelsPeopleOwn": "When one of them writes to you, your agent answers in your chat with them. They can ask it for anything it is able to do. What needs your permission still waits for you, and only you can give it.",
+  "@channelsPeopleOwn": {
+    "description": "Below the people who may write, when the user has linked the WhatsApp number they use themselves"
+  },
+  "channelsGroupsOwn": "In a group you add, your agent answers when somebody mentions you. In all others it does nothing.",
+  "@channelsGroupsOwn": {
+    "description": "Below the groups, when the user has linked the WhatsApp number they use themselves"
+  },
+  "channelsNoGroups": "This account is in no other group on {messenger}.",
+  "@channelsNoGroups": {
+    "description": "Instead of the list of groups to choose from. {messenger} is WhatsApp",
+    "placeholders": {
+      "messenger": {
+        "type": "String"
+      }
+    }
+  },
+  "channelsGroupSize": "{count, plural, one{1 member} other{{count} members}}",
+  "@channelsGroupSize": {
+    "description": "How many people are in a group",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "channelsSaveForLater": "Save and connect later",
+  "@channelsSaveForLater": {
+    "description": "Button when the messenger can’t be reached now. The phone then goes on trying by itself"
   },
   "channelsPeopleText": "They can ask your agent for anything it is able to do. What needs your permission still waits for you.",
   "channelsEveryMessage": "Answers every message",
@@ -4480,6 +4556,19 @@
   "@chatLoadImage": {
     "description": "Button on a picture from the internet, which is only loaded when the user wants it"
   },
+  "chatLoadImages": "Load all",
+  "@chatLoadImages": {
+    "description": "Button: loads all pictures from the internet that an answer shows, not only the next one"
+  },
+  "chatImagesFrom": "{count, plural, one{1 picture} other{{count} pictures}}",
+  "@chatImagesFrom": {
+    "description": "Title of a card for pictures from the internet that are not loaded yet. Their sites stand below it",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "chatMissingImage": "This picture can’t be shown",
   "chatFormula": "Formula",
   "@chatFormula": {
@@ -4671,6 +4760,23 @@
       }
     }
   },
+  "chatAnsweredBattery": "Cheaper, because the battery is almost empty",
+  "@chatAnsweredBattery": {
+    "description": "Below an answer, after chatAnsweredBy: why this model answered and not the usual one"
+  },
+  "chatAnsweredOffline": "From your own network, because there is no internet",
+  "@chatAnsweredOffline": {
+    "description": "Below an answer, after chatAnsweredBy: why this model answered and not the usual one"
+  },
+  "chatAnsweredThinking": "Thinking: {effort}",
+  "@chatAnsweredThinking": {
+    "description": "Below an answer for which the message asked for more or less thought. effort is how much it thought, such as “High” or “Off”",
+    "placeholders": {
+      "effort": {
+        "type": "String"
+      }
+    }
+  },
   "chatSteered": "Sent while it worked",
   "@chatSteered": {
     "description": "Below a message that the user sent while the agent was busy"
@@ -4680,6 +4786,11 @@
   "chatOlderFailed": "Older messages could not be loaded.",
   "chatNoApp": "No app can open this.",
   "chatCompacted": "Older messages were summarized",
+  "chatSummary": "Summary",
+  "@chatSummary": {
+    "description": "Title of a sheet with what the agent keeps of the older messages of a chat"
+  },
+  "chatSummaryWhat": "This is what the agent remembers of the older messages. You can still read them above.",
   "chatRewound": "You went back to an earlier message",
   "@chatRewound": {
     "description": "Mark in the chat: what came after that message is gone"
@@ -4926,6 +5037,10 @@
   },
   "chatAboutChat": "Chat details",
   "chatShare": "Share chat",
+  "chatShareWork": "Share with all steps",
+  "@chatShareWork": {
+    "description": "Button below “Share chat”: the file also has the tools the agent used, the beginning of their results, and the model"
+  },
   "chatFindOther": "Find another chat",
   "chatSwitchOther": "All agents…",
   "chatReadOnly": "You can read this chat here. To answer, use {origin}.",
@@ -5309,6 +5424,18 @@
       }
     }
   },
+  "chatMemoryUntil": "{percent} used. Older messages are summarized at {tokens}.",
+  "@chatMemoryUntil": {
+    "description": "tokens is a number with its unit, such as “100K tokens”",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "tokens": {
+        "type": "String"
+      }
+    }
+  },
   "chatMemoryHigh": "{percent} used. Older messages will be summarized soon.",
   "@chatMemoryHigh": {
     "placeholders": {
@@ -5316,6 +5443,14 @@
         "type": "String"
       }
     }
+  },
+  "chatRoomLong": "This chat is getting long",
+  "@chatRoomLong": {
+    "description": "What a screen reader says for a ring at the message field that fills up. A tap shows how full the chat is"
+  },
+  "chatRoomSoon": "Older messages will be summarized soon",
+  "@chatRoomSoon": {
+    "description": "The same ring, when it is nearly full"
   },
   "chatSummarizeNow": "Summarize now",
   "chatSummarized": "Older messages were summarized.",
@@ -5401,6 +5536,21 @@
   "@chatCommandStop": {
     "description": "Button below a command that the agent runs: ends this command only, the answer goes on"
   },
+  "chatCommandRuns": "Running {command}",
+  "@chatCommandRuns": {
+    "description": "Line above the message field while a command runs that the user wrote after /sh. Next to it stands “Stop command”",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "chatLinuxTitle": "Linux isn’t ready",
+  "chatLinuxText": "Commands run in a small Linux system inside this app. Set it up once, then send the command again.",
+  "@chatLinuxText": {
+    "description": "Shown when the user writes a command after /sh and Linux is not installed"
+  },
+  "chatLinuxSetUp": "Set up Linux",
   "chatCommandAnswer": "Your answer",
   "@chatCommandAnswer": {
     "description": "Label of the field into which the user types what a running command asks for"
@@ -8964,11 +9114,9 @@
     "description": "What agents keep only in Linux are the home folders of the system there. The files on their pages are those under agentsFiles"
   },
   "phoneLinuxFilesStay": "The files on the pages of your agents are not part of it.",
-  "phoneLinuxNotHere": "Not on iPhone and iPad",
-  "phoneLinuxNotHereWhy": "iOS does not let apps run other programs. Your agents work with files, the web and everything else without them.",
   "phoneLinuxCannot": "Not on this phone",
   "@phoneLinuxCannot": {
-    "description": "An Android phone that cannot run Linux"
+    "description": "A phone that cannot run Linux"
   },
   "phoneLinuxCannotWhy": "This phone can’t run it. Your agents work with files, the web and everything else without it.",
   "phoneSound": "What agents play",
@@ -8996,6 +9144,27 @@
       }
     }
   },
+  "pickModelTyped": "Use {model} with {company}",
+  "@pickModelTyped": {
+    "description": "Choice when no list has the model that was typed. company is an AI provider, such as “OpenAI”, or a server the user named",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      },
+      "company": {
+        "type": "String"
+      }
+    }
+  },
+  "pickModelTypedMore": "{company} does not list it. With a mistake in the name, it can’t answer.",
+  "@pickModelTypedMore": {
+    "description": "Below “Use some-model with OpenAI”",
+    "placeholders": {
+      "company": {
+        "type": "String"
+      }
+    }
+  },
   "pickModelEmpty": "There is no model yet.",
   "pickModelAccounts": "Connect an account",
   "@pickModelAccounts": {
@@ -9015,6 +9184,22 @@
     }
   },
   "pickModelNoImages": "Can’t see pictures",
+  "pickStandInAuto": "Automatic",
+  "@pickStandInAuto": {
+    "description": "Who answers when a model does not: a model of another account, without the user having to choose it"
+  },
+  "pickStandInAutoMore": "Your other accounts take over, the most similar model first",
+  "pickStandInNever": "Never",
+  "@pickStandInNever": {
+    "description": "Who answers when a model does not: nobody, no other model ever takes over"
+  },
+  "pickStandInNeverMore": "The agent stops and tells you",
+  "pickStandInList": "Models you choose",
+  "@pickStandInList": {
+    "description": "Who answers when a model does not: the models of a list that the user makes"
+  },
+  "pickStandInListHint": "Tap to add the first one",
+  "pickStandInListMore": "They are tried in this order. They may cost more or less than the first one.",
   "pickEffort": "Thinking",
   "@pickEffort": {
     "description": "How long a model thinks before it answers"
@@ -9184,6 +9369,29 @@
   "@routinesRunning": {
     "description": "State of a routine"
   },
+  "routinesReminders": "Reminders",
+  "@routinesReminders": {
+    "description": "Header of the list of reminders that agents set and the phone shows by itself"
+  },
+  "routinesRemindersWhy": "The phone shows these by itself, without an agent or a network. To get one, ask an agent, such as “Remind me at 9 to call Ana”.",
+  "routinesRemindersLate": "They may come late",
+  "@routinesRemindersLate": {
+    "description": "They are the reminders. Row that opens the settings of the phone"
+  },
+  "routinesRemindersLateText": "Allow “Alarms & reminders” for FlutterClaw, and they come to the minute",
+  "@routinesRemindersLateText": {
+    "description": "“Alarms & reminders” is the name of a switch in the settings of Android"
+  },
+  "routinesReminderDelete": "Delete “{title}”?",
+  "@routinesReminderDelete": {
+    "description": "Question about a reminder",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesReminderDeleteText": "This reminder will not come any more.",
   "routinesFacts": "{first} · {second}",
   "@routinesFacts": {
     "description": "Two facts about a routine next to each other",
@@ -10223,6 +10431,14 @@
   "@routinesKindLeave": {
     "description": "Something a routine can wait for"
   },
+  "routinesKindBoth": "You arrive or leave",
+  "@routinesKindBoth": {
+    "description": "Choice of what a routine waits for: coming to a place and going from it, both count"
+  },
+  "routinesKindAfter": "Another routine is done",
+  "@routinesKindAfter": {
+    "description": "Choice of what a routine waits for"
+  },
   "routinesKindWebhook": "A program calls",
   "@routinesKindWebhook": {
     "description": "Something a routine can wait for: a program sends something over the network"
@@ -10232,6 +10448,22 @@
     "description": "Label of the address of a web page"
   },
   "routinesPageMissing": "Type the address of a page, such as example.com/news.",
+  "routinesHomeSwitch": "May open this address",
+  "@routinesHomeSwitch": {
+    "description": "Switch below an address in the user's own network, such as that of a router"
+  },
+  "routinesHomeWhy": "It is in your own network. This routine then opens it again and again, and no other address there.",
+  "routinesHomeMissing": "This address is in your own network. Turn this on, or type another address.",
+  "routinesAfterWhich": "Runs after",
+  "@routinesAfterWhich": {
+    "description": "Row with the routine that has to end before this one runs"
+  },
+  "routinesAfterChoose": "Choose one",
+  "@routinesAfterChoose": {
+    "description": "Value of the row “Runs after” before a routine is chosen"
+  },
+  "routinesAfterMissing": "Choose the routine that runs before this one.",
+  "routinesAfterNone": "This agent has no other routine yet.",
   "routinesFile": "File",
   "@routinesFile": {
     "description": "Label of the path of a file in the workspace of the agent"
@@ -10309,6 +10541,8 @@
   "routinesCostLooks": "The phone looks by itself and asks the agent only when something new is there. Each look uses a little battery and data. While the app is closed, looks can come later.",
   "routinesCostMessage": "Messages from people who may write to your agents count. The agent is asked each time one fits, so be precise in a busy chat.",
   "routinesCostPlace": "The phone itself notices the place, so this uses little battery, but it can take some minutes. It works only if FlutterClaw may always use the exact location. The phone asks when you save.",
+  "routinesCostSmallPlace": "Within 50 m, the phone often notices it late.",
+  "routinesCostAfter": "It runs when the other one ends well, and gets its answer. Up to 5 routines can follow one another.",
   "routinesCostCharger": "This uses no battery. While the app is closed, it is noticed when FlutterClaw runs again.",
   "routinesCostWebhook": "You find the address and the key on the page of the routine after you save it. This uses no battery, but others reach the phone only while it is available.",
   "routinesOnChange": "When {what} changes",
@@ -10392,6 +10626,25 @@
   "@routinesOnLeaveSomewhere": {
     "description": "When a routine runs"
   },
+  "routinesOnBoth": "When you arrive or leave: {place}",
+  "@routinesOnBoth": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesOnBothSomewhere": "When you arrive at a place or leave it",
+  "routinesOnAfter": "After “{routine}”",
+  "@routinesOnAfter": {
+    "description": "When a routine runs: when the other routine is done",
+    "placeholders": {
+      "routine": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesOnAfterAnother": "After another routine",
   "routinesOnCharger": "When the phone starts charging",
   "@routinesOnCharger": {
     "description": "When a routine runs"
@@ -10895,7 +11148,7 @@
   "serverAdviceUpdate": "Look at it now and then",
   "serverAdviceUpdateWhy": "After a restart, some phones start no app before somebody has unlocked them once.",
   "serverTest": "Test the server",
-  "serverTestWhy": "Looks whether everything works, and helps where it does not",
+  "serverTestWhy": "Checks whether everything works, and helps where it does not",
   "serverTestAgain": "Test again",
   "serverTestRunning": "Looking…",
   "@serverTestRunning": {
@@ -11053,7 +11306,7 @@
     }
   },
   "serverPulseYoung": "Not due yet",
-  "serverPulseLate": "Android does not wake the app as it should. It has not since {time}.",
+  "serverPulseLate": "Android wakes the app too seldom. Last time: {time}",
   "@serverPulseLate": {
     "placeholders": {
       "time": {
@@ -11061,7 +11314,7 @@
       }
     }
   },
-  "serverPulseNever": "Android has not woken the app since {time}.",
+  "serverPulseNever": "Android has not woken the app a single time since {time}.",
   "@serverPulseNever": {
     "placeholders": {
       "time": {
@@ -11452,7 +11705,7 @@
   "settingsNoAccountTitle": "Connect an AI account",
   "settingsNoAccountText": "Agents on this phone can’t answer without one.",
   "settingsBrokenTitle": "Agents on this phone aren’t working",
-  "settingsBrokenText": "Open “This phone” to see what happened.",
+  "settingsBrokenText": "Open “Server” to see what happened.",
   "@settingsBrokenText": {
     "description": "Quotes settingsThisPhone"
   },
@@ -11514,6 +11767,11 @@
     "description": "Kind of notification"
   },
   "settingsNotifyRoutinesText": "The result of a routine",
+  "settingsNotifyReminders": "Reminders",
+  "@settingsNotifyReminders": {
+    "description": "Kind of notification, only in the settings of Android"
+  },
+  "settingsNotifyRemindersText": "What you wanted to be reminded of",
   "settingsNotifyProblems": "Problems",
   "@settingsNotifyProblems": {
     "description": "Kind of notification"
@@ -11581,6 +11839,11 @@
     "description": "Section and sheet. Talking with an agent over an open connection to an AI model that itself hears and speaks"
   },
   "settingsCallsBy": "Account for calls",
+  "settingsCallsModel": "Model for calls",
+  "@settingsCallsModel": {
+    "description": "Row and title. Which AI model of the account holds live calls"
+  },
+  "settingsCallsModelAutoText": "The best one the account has",
   "settingsCallsVoice": "Voice in calls",
   "settingsCallsAuto": "Automatic",
   "settingsCallsAutoText": "With agents whose own account can do it",
@@ -11656,6 +11919,15 @@
   },
   "settingsPrivacyHideAndroid": "Hide in recent apps",
   "settingsPrivacyHideNote": "Others can’t read your chats from the list of open apps.",
+  "settingsPrivacyPictures": "Load pictures from the web",
+  "@settingsPrivacyPictures": {
+    "description": "Label of a setting about pictures in the answers of agents. Its values are the next two"
+  },
+  "settingsPrivacyPicturesAlways": "Always",
+  "settingsPrivacyPicturesAsk": "Ask",
+  "settingsPrivacyPicturesAlwaysText": "You are only asked when an address could give away something private.",
+  "settingsPrivacyPicturesAskText": "One tap loads all pictures of an answer.",
+  "settingsPrivacyPicturesNote": "Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.",
   "settingsLockFace": "Ask for Face ID",
   "@settingsLockFace": {
     "description": "Switch: the app asks for it before it opens. The next ones are of this kind"
@@ -12189,6 +12461,11 @@
   "settingsSetReachCharging": "While the phone charges",
   "settingsSetReachAlways": "All the time",
   "settingsSetReachAlwaysMore": "Needs more battery",
+  "settingsSetCheaper": "Cheaper model on an almost empty battery",
+  "@settingsSetCheaper": {
+    "description": "Setting that is on or off"
+  },
+  "settingsSetCheaperText": "At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.",
   "settingsSetReliability": "How well agents can be reached",
   "@settingsSetReliability": {
     "description": "Row and title. Whether the phone stays awake to answer at once, or saves battery"
@@ -12916,6 +13193,10 @@
   "@welcomeNoteRoutinesNeverRan": {
     "description": "Why one or several routines are paused"
   },
+  "welcomeNoteRoutinesHomePage": "They look at a device in your own network. Turn them on if they may open its address.",
+  "@welcomeNoteRoutinesHomePage": {
+    "description": "Why one or several routines are paused"
+  },
   "welcomeNoteHeartbeat": "The heartbeat is a routine now",
   "@welcomeNoteHeartbeat": {
     "description": "The old version had a function called Heartbeat, with which the agent did something every now and then"
@@ -12977,6 +13258,29 @@
     }
   },
   "welcomeNoteAsksAbout": "Until now, everybody could write to your agent.",
+  "welcomeNoteOpen": "Everybody can still write to your agent on {channel}",
+  "@welcomeNoteOpen": {
+    "description": "{channel} is a messenger, such as Telegram",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "welcomeNoteOpenAbout": "As you had chosen. People you haven’t added can now only chat and have it look things up on the web. They get nothing of your phone, your files or its memory.",
+  "@welcomeNoteOpenAbout": {
+    "description": "it and its: the agent"
+  },
+  "welcomeNoteListed": "On {channel}, only people you add get an answer",
+  "@welcomeNoteListed": {
+    "description": "{channel} is a messenger that is linked with the owner’s own number",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "welcomeNoteListedAbout": "Until now, others who wrote to you got a code or an answer. Now they notice nothing.",
   "welcomeNoteGroups": "Groups on {channel} go on",
   "@welcomeNoteGroups": {
     "placeholders": {
@@ -13085,8 +13389,14 @@
   "welcomeNoteBrowserAbout": "What the browser of your agents was signed in to was not moved.",
   "welcomeNoteSignal": "New Signal messages start new chats",
   "welcomeNoteSignalAbout": "The old chats are still there to read.",
-  "welcomeNoteApple": "Linux is not in this version",
-  "welcomeNoteAppleAbout": "Your agents can’t run commands on this device any more.",
+  "welcomeNoteAppleLinux": "Linux has to be installed again",
+  "@welcomeNoteAppleLinux": {
+    "description": "Title of a note on an iPhone whose old version had Linux"
+  },
+  "welcomeNoteAppleLinuxAbout": "The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.",
+  "@welcomeNoteAppleLinuxAbout": {
+    "description": "“One” is the Linux system in this app"
+  },
   "whenNow": "now",
   "@whenNow": {
     "description": "Less than a minute ago: the time stamp of something that has just happened, so “just now” is as good. Keep it short, it stands at the end of a row. Written as in the middle of a sentence; the app makes the first letter large where it stands alone"

@@ -1,8 +1,10 @@
 import 'dart:collection';
 
+import 'package:fc_phone/fc_phone.dart' show PageLoads;
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 import 'content_rules.dart';
+import 'page_blocking.dart';
 import 'page_scripts.dart';
 import 'page_world_runner.dart';
 
@@ -16,7 +18,12 @@ InAppWebViewSettings pageSettings({
   required bool isAndroid,
   required bool isRouted,
   required Set<String> homeHosts,
+  required String userAgent,
+  Set<PageLoads> blocked = const {},
 }) => InAppWebViewSettings(
+  userAgent: userAgent,
+  // Android tells every site the name of the app otherwise.
+  requestedWithHeaderOriginAllowList: isAndroid ? const {} : null,
   // The bridge of the plugin would be an object in every page.
   javaScriptBridgeEnabled: false,
   useShouldOverrideUrlLoading: true,
@@ -24,7 +31,9 @@ InAppWebViewSettings pageSettings({
   useShouldInterceptRequest: isAndroid,
   useOnRenderProcessGone: isAndroid,
   useOnShowFileChooser: isAndroid,
+  // A tap of ours is none for the system. Each window is asked about.
   supportMultipleWindows: true,
+  javaScriptCanOpenWindowsAutomatically: true,
   mediaPlaybackRequiresUserGesture: true,
   allowsInlineMediaPlayback: true,
   allowsAirPlayForMediaPlayback: false,
@@ -38,13 +47,17 @@ InAppWebViewSettings pageSettings({
   enterpriseAuthenticationAppLinkPolicyEnabled: false,
   needInitialFocus: false,
   isInspectable: false,
-  contentBlockers: isAndroid || isRouted
+  contentBlockers: isAndroid
       ? const []
       : [
-          for (final filter in homeAddressFilters)
-            _rule(filter, ContentBlockerActionType.BLOCK),
-          for (final filter in filtersOfAllowed(homeHosts))
-            _rule(filter, ContentBlockerActionType.IGNORE_PREVIOUS_RULES),
+          if (!isRouted) ...[
+            for (final filter in homeAddressFilters)
+              _rule(filter, ContentBlockerActionType.BLOCK),
+            for (final filter in filtersOfAllowed(homeHosts))
+              _rule(filter, ContentBlockerActionType.IGNORE_PREVIOUS_RULES),
+          ],
+          // Last, because the rules above would undo them.
+          ...blockersOf(blocked),
         ],
 );
 

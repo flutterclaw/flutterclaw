@@ -64,7 +64,7 @@ Future<JsonMap> _mutate(HermesCall call) async {
       agent: call.agent,
     ),
     if (target != null) ...{
-      'target_message': messageRow(target),
+      'target_message': messageRow(target, say: call.runtime.say),
       'new_head_id': _headOf(call.runtime, id),
       'replacement_message_id': null,
     },

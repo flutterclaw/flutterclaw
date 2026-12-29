@@ -64,6 +64,16 @@ final class FakeChannels implements ChannelHub {
     return onSend(message, cancel ?? CancelToken.never);
   }
 
+  /// What [chatMeant] answers, such as the person behind a phone number.
+  ({String id, String name})? Function(String text) onChatMeant = (_) => null;
+
+  @override
+  ({String id, String name})? chatMeant(String channel, String text) =>
+      channel == id ? onChatMeant(text) : null;
+
+  @override
+  Future<List<ChannelGroup>> groupsOf(String channel) async => const [];
+
   @override
   JsonMap settingsOf(String channel) => _settings[channel] ?? const {};
 
@@ -72,6 +82,7 @@ final class FakeChannels implements ChannelHub {
     String channel, {
     JsonMap settings = const {},
     Map<String, String?> secrets = const {},
+    bool canWait = false,
   }) async {
     _settings[channel] = settings;
     notifyChanged();

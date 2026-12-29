@@ -13,9 +13,9 @@ import '../../words/words.dart';
 import 'access_desk.dart';
 import 'add_member.dart';
 import 'answering_agent.dart';
-import 'channel_access.dart';
 import 'channel_logic.dart';
 import 'member_ids.dart';
+import 'person_row.dart';
 
 /// One group of a messenger: whether an agent answers there, which one, when and
 /// whom.

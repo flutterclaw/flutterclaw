@@ -5,7 +5,6 @@ import 'package:logging/logging.dart';
 
 import '../api/energy.dart';
 import '../api/event.dart';
-import '../api/principal.dart';
 import '../api/prompt.dart';
 import '../api/refusal.dart';
 import '../api/runtime.dart';
@@ -121,7 +120,8 @@ final class Scheduler {
   int get _limit => _kernel.energy.state.limits.sessions;
 
   /// One slot always stays free of subagents, so that the user is not kept
-  /// waiting by work they handed out.
+  /// waiting by work they handed out. Subagents of subagents count like all
+  /// others; the one that started them has no slot while it waits.
   int get _subagentLimit => _kernel
       .setting<int>('delegation.max_concurrent_children', 2)
       .clamp(1, _limit - 1);
@@ -421,7 +421,6 @@ final class Scheduler {
   Future<MutationReceipt> compactNow(
     String sessionId,
     CompactSession change, {
-    required Principal by,
     void Function(MutationReceipt receipt)? onCommit,
   }) {
     final session = _kernel.store.sessions.require(sessionId);
@@ -434,7 +433,6 @@ final class Scheduler {
           session,
           change,
           models: modelsFor(_kernel, session, agent),
-          by: by,
           lease: lease,
           cancel: cancel,
           onCommit: onCommit,

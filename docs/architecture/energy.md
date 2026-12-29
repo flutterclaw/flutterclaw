@@ -136,6 +136,9 @@ such margin, because the system has smoothed them already.
 | Text of an answer goes to clients every | 60 ms | 60 ms | 100 ms |
 | Lists of MCP servers that are only old | refreshed | refreshed | kept |
 
+At 10 % and below, without a charger, a turn that nobody waits for in the app gets a cheaper model that can do the same
+(`engine/stand_in.dart`), unless `energy.cheaper_model` is off.
+
 The availability mode above (`energy.mode`) decides whether the phone can be
 reached, and nothing else. It does not change the level. Who wants the app to do
 less turns on the battery saver of the phone, which the app follows.
@@ -171,10 +174,11 @@ nothing of each other: the phone sleeps when both are gone, and letting go of on
 
 ## How late a routine may be
 
-The app does not ask for the permission to wake a phone to the second
-(`SCHEDULE_EXACT_ALARM`). It is meant for clocks and calendars, and every such alarm
-costs the phone a start of its own. Something that must ring on time belongs in the
-clock app; the tool `alarm` puts it there.
+Routines do not use exact alarms: every one costs the phone a start of its own, and a model
+needs its time anyway. What must come to the minute is a [reminder](runtime.md#reminders). It has
+an exact alarm, which shows a finished notification without starting the agent, so it costs next
+to nothing. Something that must ring on a silent phone belongs in the clock app; the tool `alarm`
+puts it there.
 
 | | A routine starts |
 |---|---|
@@ -215,8 +219,9 @@ without looking again and again.
 
 | A routine waits for | Costs | Noticed |
 |---|---|---|
-| A web page | One small request at each look, every 15 minutes at the most. It shares the alarm of the routines | As late as a [routine](#how-late-a-routine-may-be) |
+| A web page | One small request at each look, every 5 minutes at the most, and every 15 while the phone saves. It shares the alarm of the routines | As late as a [routine](#how-late-a-routine-may-be) |
 | A file | Reading it, at the same pace | The same |
+| Another routine | Nothing | When its result is there |
 | A message | Nothing more than the messenger | While the messenger is connected |
 | A webhook | Nothing more than being reachable | While the phone can be reached: *All the time*, or while the app is open |
 | A place, Android | Proximity alerts of the system. It limits how often apps in the background learn where they are, so the price is small | Some minutes late. A place that was left while the phone was off is noticed at the next crossing |
@@ -253,6 +258,23 @@ than that goes out, a longer one when the app is opened.
 The Live Activity of a run says after five minutes without news that it does not know how
 things stand. While the process is awake the app renews it before that, without a change
 to show. Once iOS suspends the app nobody does, and then the words are true.
+
+## Linux on an iPhone
+
+The Linux of an iPhone is an emulated machine in the process of the app (`MachineRoom`). It costs memory and, while a
+program computes, a core of the processor. So it is on only when somebody needs it:
+
+- It starts with the first command and is switched off three minutes after the last command and the last process that a
+  command left in the background. While such processes live, the app looks every 10 seconds whether they still do.
+- When iOS warns that memory is short, it is switched off at once if nothing runs in it.
+- A command holds the app like other work: by the lease of its turn, or one of its own when another machine sent it
+  (`AwakeShell`). As long as something keeps the app awake in the background, programs run on there. An iPhone that is
+  [held](#an-iphone-behind-other-apps) behind other apps is awake all the time.
+- When nothing holds the app any more, everything in the machine is ended, its disk is written and it is switched off
+  before iOS suspends the app (`Leases.onFree`). A process that a command left in the background ends with it.
+- An installation asks for the same time of its own as a turn that the user started with a tap. If iOS ends it all the same, it
+  goes on when the app is on the screen again; what was downloaded is still there.
+- The machine has 256 MB, or 512 MB to 1 GB on an iPhone with at least 8 or 12 GB. What it uses counts as memory of the app.
 
 ## During a live call
 
@@ -368,6 +390,7 @@ count every timer that fires.
 | Telegram | 72 | A request is held for 50 s, the longest Telegram allows |
 | Signal over a socket | 0 | |
 | Signal with a server in the mode `normal` | 120 | It has to be asked, and holds a request for 30 s |
+| Linux on an iPhone, off | 0 | It is off three minutes after its last use. While a program runs there in the background the app looks 360 times an hour, but the program itself keeps the processor busier than that |
 | The pulse of the service on Android | 2 to 6 | See [Reliability](#reliability). Not in the tests of the packages, which have no Android |
 
 The counts are timers and requests of ours. Packets that others send, such as pings

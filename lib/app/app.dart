@@ -8,6 +8,7 @@ import '../words/design_words.dart';
 import '../words/words.dart';
 import 'navigation/app_navigator.dart';
 import 'services/app_services.dart';
+import 'services/web_pictures.dart';
 import 'shell.dart';
 import 'state/live_watch.dart';
 
@@ -100,7 +101,11 @@ class _FlutterClawAppState extends State<FlutterClawApp> {
               strings: designStrings(context.words),
               child: FcChatStringsScope(
                 strings: chatStrings(context.words),
-                child: widget.wrap?.call(context, framed) ?? framed,
+                child: FcWebPictures(
+                  imageOf: (address) =>
+                      WebPictureImage(widget.services.webPictures, address),
+                  child: widget.wrap?.call(context, framed) ?? framed,
+                ),
               ),
             );
           },

@@ -137,6 +137,17 @@ INSERT INTO session_admissions (
         detail: 'No admission "$id".',
       ));
 
+  /// Everybody who wrote in [sessionId], the latest last, with the rights they
+  /// had with their latest prompt.
+  List<Principal> speakersOf(String sessionId) => [
+    for (final row in _db.select(
+      'SELECT principal_json, MAX(rowid) AS latest FROM session_admissions '
+      'WHERE target_session_id = ? GROUP BY principal_id ORDER BY latest',
+      [sessionId],
+    ))
+      principalFromJson(tryDecodeJsonObject(row.str('principal_json'))!),
+  ];
+
   Admission? findSubmission({
     required String sessionId,
     required String submissionId,

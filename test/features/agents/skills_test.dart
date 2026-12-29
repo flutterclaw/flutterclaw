@@ -461,7 +461,7 @@ void main() {
       final agents = app.thisPhone.agents;
       await app.pump(tester, at: cover);
       Future<void> open() async {
-        await tester.tap(find.bySemanticsLabel('Your ClawHub account'));
+        await tester.tap(find.byTooltip('Your ClawHub account'));
         await tester.pumpAndSettle();
       }
 

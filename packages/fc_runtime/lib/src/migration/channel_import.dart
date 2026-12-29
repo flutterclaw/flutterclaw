@@ -14,7 +14,7 @@ import 'whatsapp_import.dart';
 ///
 /// Version 1 let everybody in when a list of senders was empty, even where the
 /// setting said that only listed senders may write. Here an empty list lets
-/// nobody in.
+/// nobody in. Where the user had chosen that everybody may write, they still may.
 final class ChannelImport {
   ChannelImport(
     this._config,
@@ -81,7 +81,7 @@ final class ChannelImport {
     _keepNames('whatsapp', found.names);
     if (!wasOn) return;
     count++;
-    if (found.isOpen) _note(MigrationNoticeKind.channelNowAsks, 'whatsapp');
+    _noteChange(found.change, 'whatsapp');
   }
 
   /// Where the results of routines go on arriving. Version 1 sent them into the
@@ -93,7 +93,7 @@ final class ChannelImport {
       for (final MapEntry(key: id, value: chats) in directChats.entries)
         if (settings.object(id) case final channel?
             when channel.flag('enabled'))
-          for (final chat in chats) (id, chat, channel.strings('allow_from')),
+          for (final chat in chats) (id, chat, _readers(channel)),
     ];
     if (inUse case [(final id, final chat, [final person])]) {
       // Discord did not say which chats were groups. In Slack a chat has another
@@ -105,11 +105,21 @@ final class ChannelImport {
     return null;
   }
 
+  /// Who may be the user. With their own number it is only that number: the
+  /// others are people they let in, who must not get what the user asked for.
+  static List<String> _readers(JsonMap channel) => channel['mode'] == 'self'
+      ? ['${channel['account']}']
+      : channel.strings('allow_from');
+
   static String _digits(String id) =>
       id.split(RegExp('[:@]')).first.replaceAll(RegExp(r'\D'), '');
 
   void _note(MigrationNoticeKind kind, String channel) =>
       _journal.note(kind, {'channel': channel});
+
+  void _noteChange(AccessChange change, String channel) {
+    if (change.notice case final kind?) _note(kind, channel);
+  }
 
   Future<void> _channel(
     String id,
@@ -151,25 +161,18 @@ final class ChannelImport {
     final approved = policy == 'pairing'
         ? _approved(id)
         : const <String, String>{};
-    final isOpen =
-        policy == 'open' ||
-        listed.contains('*') ||
-        policy == 'allowlist' && listed.isEmpty;
+    final (access, change) = accessOfVersion1(policy, listed);
     final allowed = {...listed, ...approved.keys}..remove('*');
     settings[id] = {
       'enabled': wasOn && isComplete,
-      'dm_policy': switch (policy) {
-        'disabled' => 'off',
-        'allowlist' when !isOpen => 'allowlist',
-        _ => 'ask',
-      },
+      'dm_policy': access,
       if (allowed.isNotEmpty) 'allow_from': allowed.toList()..sort(),
       'groups': ?_groups(id, groups, listed: listed),
       ...signal,
     };
     _keepNames(id, approved);
     if (wasOn && isComplete) count++;
-    if (wasOn && isOpen) _note(MigrationNoticeKind.channelNowAsks, id);
+    if (wasOn) _noteChange(change, id);
     if (wasOn && groups.isNotEmpty) {
       _note(MigrationNoticeKind.channelGroupsGoOn, id);
     }

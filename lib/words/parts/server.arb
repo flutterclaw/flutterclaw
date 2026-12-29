@@ -305,7 +305,7 @@
   "serverAdviceUpdate": "Look at it now and then",
   "serverAdviceUpdateWhy": "After a restart, some phones start no app before somebody has unlocked them once.",
   "serverTest": "Test the server",
-  "serverTestWhy": "Looks whether everything works, and helps where it does not",
+  "serverTestWhy": "Checks whether everything works, and helps where it does not",
   "serverTestAgain": "Test again",
   "serverTestRunning": "Looking…",
   "@serverTestRunning": {
@@ -463,7 +463,7 @@
     }
   },
   "serverPulseYoung": "Not due yet",
-  "serverPulseLate": "Android does not wake the app as it should. It has not since {time}.",
+  "serverPulseLate": "Android wakes the app too seldom. Last time: {time}",
   "@serverPulseLate": {
     "placeholders": {
       "time": {
@@ -471,7 +471,7 @@
       }
     }
   },
-  "serverPulseNever": "Android has not woken the app since {time}.",
+  "serverPulseNever": "Android has not woken the app a single time since {time}.",
   "@serverPulseNever": {
     "placeholders": {
       "time": {

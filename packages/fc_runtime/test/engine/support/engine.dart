@@ -36,6 +36,8 @@ const EngineTimings _fast = EngineTimings(
   leaseRetry: Duration(milliseconds: 1),
   summarySilence: Duration(seconds: 5),
   summaryTotal: Duration(seconds: 5),
+  memoryTotal: Duration(seconds: 5),
+  memoryGrace: Duration(milliseconds: 20),
   titleTotal: Duration(seconds: 5),
 );
 
@@ -155,6 +157,8 @@ final class TestEngine {
     ModelRef? model,
     int? maxTurns,
     String? contactName,
+    String? chatId,
+    String? chatType,
     Principal by = Principal.owner,
   }) => sessions.create(
     NewSession(
@@ -165,6 +169,8 @@ final class TestEngine {
       model: model,
       maxTurns: maxTurns,
       contactName: contactName,
+      chatId: chatId,
+      chatType: chatType,
     ),
     by: by,
   );

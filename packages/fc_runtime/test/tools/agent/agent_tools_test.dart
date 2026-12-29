@@ -288,6 +288,26 @@ void main() {
       expect(asked.text, mentions(['ignore all', '<untrusted_tool_result']));
     });
 
+    test('tells the model, the tokens and the cost of a chat', () async {
+      fixture.kernel.store.sessions.addUsage(
+        old,
+        const LlmUsage(input: 900, output: 100, calls: 3),
+        contextTokens: 700,
+        costUsd: 0.25,
+      );
+      final status = tryDecodeJsonObject(
+        (await call('session_search', {
+          'status': true,
+          'session_id': old,
+        })).text,
+      )!.object('conversation')!;
+      expect(status['tokens_read'], 900);
+      expect(status['tokens_written'], 100);
+      expect(status['requests'], 3);
+      expect(status['context_tokens'], 700);
+      expect(status['estimated_cost_usd'], 0.25);
+    });
+
     test('is not for other people', () async {
       final result = await fixture.call('session_search', {
         'query': 'fence',
@@ -456,14 +476,16 @@ void main() {
       expect(fixture.subagents.stopped, isEmpty);
     });
 
-    test('cannot be used by a subagent', () async {
+    test('can be used by a subagent that is not too deep down', () async {
       final child = fixture.subagentOf(here.sessionId!, by: owner);
-      final result = await fixture.call('delegate_task', {
+      Future<bool> wasExecuted() async => (await fixture.call('delegate_task', {
         'tasks': [
           {'goal': 'x'},
         ],
-      }, CallOptions(by: child.by, sessionId: child.sessionId));
-      expect(result.wasExecuted, isFalse);
+      }, CallOptions(by: child.by, sessionId: child.sessionId))).wasExecuted;
+      expect(await wasExecuted(), isTrue);
+      fixture.subagents.hasRoomBelow = false;
+      expect(await wasExecuted(), isFalse);
     });
   });
 
@@ -536,6 +558,59 @@ void main() {
       final changed = fixture.kernel.cron.find(id)!;
       expect(changed.schedule.toJson()['event'], 'webhook');
       expect((await cron({'action': 'list'})).text, contains('webhook'));
+    });
+
+    test('opens an address at home only after a yes to it', () async {
+      fixture.host.status = const DeviceStatus(isOnline: false);
+      const page = {'event': 'page', 'url': 'http://nas.local/state'};
+      Future<ToolResult> watch(JsonMap when) =>
+          cron({'action': 'create', 'when': when, 'prompt': 'Say it.'});
+      final unasked = await watch(page);
+      expect(unasked.isError, isTrue);
+      expect(unasked.text, contains('set "home" to true'));
+
+      fixture.gate.answer(ApprovalChoice.deny);
+      expect((await watch({...page, 'home': true})).wasExecuted, isFalse);
+      final request = fixture.gate.requests.single;
+      expect(request.action.action, contains('http://nas.local/state'));
+      expect(request.choices, isNot(contains(ApprovalChoice.always)));
+      expect(request.choices, isNot(contains(ApprovalChoice.session)));
+
+      fixture.gate.answer(ApprovalChoice.once);
+      final made = await watch({...page, 'home': true});
+      final id = made.data.requireStr('job_id');
+      fixture.gate.requests.clear();
+      await cron({'action': 'update', 'job_id': id, 'name': 'NAS'});
+      await cron({'action': 'pause', 'job_id': id});
+      expect(fixture.gate.requests, isEmpty);
+      await cron({'action': 'resume', 'job_id': id});
+      await cron({
+        'action': 'update',
+        'job_id': id,
+        'when': {...page, 'url': 'http://nas.local/other', 'home': true},
+      });
+      expect(fixture.gate.requests, hasLength(2));
+      expect(
+        fixture.gate.requests.last.action.action,
+        contains('http://nas.local/other'),
+      );
+    });
+
+    test('looks at a file without running the task', () async {
+      final file = fixture.file('notes.txt')..writeAsStringSync('milk\n');
+      final made = await cron({
+        'action': 'create',
+        'when': {'event': 'file', 'path': 'notes.txt'},
+        'prompt': 'Say it.',
+      });
+      final look = {'action': 'look', 'job_id': made.data['job_id']};
+      await cron(look);
+      expect((await cron(look)).text, contains('Nothing has changed'));
+      file.writeAsStringSync('milk\nbread\n');
+      final changed = await cron(look);
+      expect(changed.text, contains('bread'));
+      expect(changed.text, contains('<untrusted_tool_result'));
+      expect(changed.text, contains('The task did not run'));
     });
 
     test('says what is wrong with something to wait for', () async {

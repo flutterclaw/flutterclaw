@@ -101,6 +101,24 @@ void main() {
       expect(result.summary, '2 of 3 pages');
     });
 
+    test('names the browser for a page that needs scripts', () async {
+      server.text(
+        '/app',
+        '<html><title>App</title><div id="root"></div></html>',
+      );
+      final alone = await extract(['${server.url('/app')}']);
+      expect(alone.text, contains('needs scripts'));
+      expect(alone.text, isNot(contains('browser_navigate')));
+
+      fixture.tools.register(FakeTool('browser_navigate'));
+      final result = await extract(['${server.url('/app')}']);
+      expect(result.text, contains('Open it with browser_navigate'));
+      server.text('/thin', '<html><p>Please turn on JavaScript.</p></html>');
+      final thin = await extract(['${server.url('/thin')}']);
+      expect(thin.isError, isFalse);
+      expect(thin.text, contains('open it with browser_navigate'));
+    });
+
     test('refuses PDF files and binary data', () async {
       server
         ..bytes('/pdf', utf8.encode('%PDF-1.7'), type: 'application/pdf')

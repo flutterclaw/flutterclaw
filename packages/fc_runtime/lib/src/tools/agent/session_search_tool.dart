@@ -1,20 +1,24 @@
 import 'package:fc_core/fc_core.dart';
 
+import '../../api/agent.dart';
 import '../../api/principal.dart';
 import '../../api/session.dart';
 import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
 import '../../services/cron/schedule_text.dart' show parseDuration;
 import '../policy/session_state.dart';
+import '../policy/surface_resolver.dart';
 import '../schema.dart';
 import '../text_window.dart';
 import '../tool_failure.dart';
 import '../tool_traits.dart';
+import 'agent_reference.dart';
+import 'session_status.dart';
 
 /// `session_search`: finds and reads earlier conversations. They are nobody
 /// else's business, not even of people the owner lets write to the agent.
 final class SessionSearchTool extends Tool
-    implements HasVariableTrust, OwnerOnly {
+    implements HasVariableTrust, HasVariableRisk, HasRiskByPlace, OwnerOnly {
   SessionSearchTool(this._kernel);
 
   static const int _maxMessageChars = 1500;
@@ -29,7 +33,8 @@ final class SessionSearchTool extends Tool
         'mention something; query with session_id searches inside one; '
         'session_id with around_message_id shows the messages around a match; '
         'session_id alone reads the conversation; without arguments you get '
-        'the most recent ones. Only knows what was said, so when the user '
+        'the most recent ones. status tells the model, the tokens and the cost '
+        'of this conversation or of session_id. Only knows what was said, so when the user '
         'names a file, a page or an app, look there first.',
     parameters: schema({
       'query': text('Words or an "exact phrase".'),
@@ -47,6 +52,11 @@ final class SessionSearchTool extends Tool
       'role_filter': text(
         'Roles to include, by default "user,assistant". Add "tool" for the '
         'output of tools.',
+      ),
+      'status': flag('Model, tokens and cost instead of what was said.'),
+      'agent': text(
+        'Another agent of this phone whose conversations to look at. Only when '
+        'the user asks for it in the app; they are asked to allow it.',
       ),
     }),
     toolset: 'memory',
@@ -91,14 +101,63 @@ final class SessionSearchTool extends Tool
   };
 
   @override
-  ToolActionSummary describe(JsonMap arguments, Phrases say) =>
-      ToolActionSummary(
-        action:
-            arguments.text('query') ??
-            arguments.text('session_id') ??
-            say('Recent chats'),
+  ToolRisk get lowestRisk => ToolRisk.read;
+
+  /// The conversations of an agent are its own. Another one gets to see them
+  /// when the user agrees.
+  @override
+  ToolRisk riskOf(JsonMap arguments) =>
+      arguments.text('agent') == null ? ToolRisk.read : ToolRisk.readPrivate;
+
+  @override
+  ToolRisk riskHere(JsonMap arguments, ToolContext context) =>
+      _otherAgent(arguments, context) == null || !_isInApp(context)
+      // Where it is refused, nobody is asked first.
+      ? ToolRisk.read
+      : ToolRisk.readPrivate;
+
+  bool _isInApp(ToolContext context) =>
+      originOf(_kernel, context.principal, context.sessionId).surface ==
+      Surface.app;
+
+  AgentProfile? _otherAgent(JsonMap arguments, ToolContext context) =>
+      switch (arguments.text('agent')) {
+        final name? => switch (agentNamed(_kernel, name)) {
+          final agent? when agent.id != context.agentId => agent,
+          _ => null,
+        },
+        null => null,
+      };
+
+  @override
+  ToolActionSummary describe(JsonMap arguments, Phrases say) {
+    final what =
+        arguments.text('query') ??
+        arguments.text('session_id') ??
+        (_asksForStatus(arguments)
+            ? say('Model, tokens and cost')
+            : say('Recent chats'));
+    final name = arguments.text('agent');
+    if (name == null) {
+      return ToolActionSummary(
+        action: what,
         explanation: say('Searches earlier chats.'),
       );
+    }
+    final agent = agentNamed(_kernel, name);
+    final shown = oneLine(agent?.name ?? name, 80);
+    return ToolActionSummary(
+      action: [
+        say('Agent: {name}', {'name': shown}),
+        what,
+      ].join('\n'),
+      explanation: say('Reads the chats of another agent.'),
+      scope: agent == null ? null : 'chats ${agent.id}',
+      scopeLabel: say('reading the chats of {name}', {'name': shown}),
+    );
+  }
+
+  static bool _asksForStatus(JsonMap arguments) => arguments['status'] == true;
 
   static Set<String> _rolesOf(JsonMap arguments) =>
       (arguments.text('role_filter') ?? 'user,assistant')
@@ -112,15 +171,16 @@ final class SessionSearchTool extends Tool
     final query = arguments.text('query')?.trim();
     final sessionId = arguments.text('session_id')?.trim().split('/').last;
     final roles = _rolesOf(arguments);
+    final agentId = _agentIn(arguments, context);
+    if (_asksForStatus(arguments)) {
+      return _status(sessionId ?? context.sessionId, agentId, context);
+    }
     if (sessionId == null) {
       return query == null
-          ? _recent(arguments, context)
-          : _discover(query, arguments, context, roles);
+          ? _recent(arguments, context, agentId)
+          : _discover(query, arguments, context, roles, agentId);
     }
-    final session = _kernel.sessions.find(sessionId);
-    if (session == null || session.agentId != context.agentId) {
-      throw ToolFailure('There is no conversation "$sessionId".');
-    }
+    final session = _sessionOf(sessionId, agentId);
     final around = arguments.integer('around_message_id');
     if (around != null) {
       final window = (arguments.integer('window') ?? 5).clamp(1, 20);
@@ -133,7 +193,7 @@ final class SessionSearchTool extends Tool
     if (query != null) {
       final hits = _kernel.store.search.messages(
         query,
-        agentId: context.agentId,
+        agentId: agentId,
         sessionId: session.id,
         limit: 20,
       );
@@ -167,10 +227,50 @@ final class SessionSearchTool extends Tool
     );
   }
 
-  ToolResult _recent(JsonMap arguments, ToolContext context) {
+  /// Whose conversations to look at.
+  String _agentIn(JsonMap arguments, ToolContext context) {
+    final name = arguments.text('agent');
+    if (name == null) return context.agentId;
+    final agent = requireAgentNamed(_kernel, name);
+    if (agent.id != context.agentId && !_isInApp(context)) {
+      throw const ToolFailure(
+        'The conversations of another agent can only be read when the owner '
+        'asks for it in the app.',
+      );
+    }
+    return agent.id;
+  }
+
+  SessionRecord _sessionOf(String id, String agentId) {
+    final session = _kernel.sessions.find(id);
+    if (session == null || session.agentId != agentId) {
+      throw ToolFailure('There is no conversation "$id".');
+    }
+    return session;
+  }
+
+  ToolResult _status(String? id, String agentId, ToolContext context) {
+    if (id == null) {
+      throw const ToolFailure('There is no conversation. Give session_id.');
+    }
+    final isHere = id == context.sessionId;
+    return ToolResult(
+      text: canonicalJson({
+        // Asked with "agent", the present one is still that of the caller.
+        'conversation': sessionStatus(
+          _kernel,
+          _sessionOf(id, isHere ? context.agentId : agentId),
+        ),
+        if (isHere) 'last_30_days_of_all_agents': recentUsage(_kernel),
+      }),
+      summary: context.say('Model, tokens and cost'),
+    );
+  }
+
+  ToolResult _recent(JsonMap arguments, ToolContext context, String agentId) {
     final page = _kernel.sessions.list(
       SessionQuery(
-        agentId: context.agentId,
+        agentId: agentId,
         archived: null,
         excludeSources: const {SessionSource.subagent, SessionSource.tool},
         minMessages: 1,
@@ -200,6 +300,7 @@ final class SessionSearchTool extends Tool
     JsonMap arguments,
     ToolContext context,
     Set<String> roles,
+    String agentId,
   ) {
     final excluded = {
       ...arguments.strings('exclude_session_ids'),
@@ -210,7 +311,7 @@ final class SessionSearchTool extends Tool
     final hits = [
       for (final hit in _kernel.sessions.search(
         query,
-        agentId: context.agentId,
+        agentId: agentId,
         limit: 100,
       ))
         if (!excluded.contains(hit.session.id) &&

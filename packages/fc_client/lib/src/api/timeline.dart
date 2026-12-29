@@ -158,8 +158,11 @@ final class AgentReply extends TimelineItem {
     this.files = const [],
     this.end = ReplyEnd.complete,
     this.model,
+    this.standsInFor,
+    this.effort,
     this.footer,
     this.delivery,
+    this.pictures = const [],
     this.rowId,
   });
 
@@ -176,12 +179,24 @@ final class AgentReply extends TimelineItem {
   /// What wrote it, if that is not the usual one of the chat.
   final String? model;
 
+  /// Why [model] took the place of the usual one: `battery` when that is almost
+  /// empty, `offline` without a network. A machine may name others.
+  final String? standsInFor;
+
+  /// How hard it was asked to think, such as `high`, when the words of the
+  /// message asked for it.
+  final String? effort;
+
   /// What the machine adds about how it was made, such as the model and the
   /// folder. The agent did not say it: not to be copied, shared or read aloud.
   final String? footer;
 
   /// Set when it was for a messenger too and is not there.
   final Undelivered? delivery;
+
+  /// The addresses of pictures from the web in [text] that can be loaded without
+  /// asking. The others could carry something private to their site.
+  final List<String> pictures;
   final int? rowId;
 
   bool get isLive => live != null;
@@ -578,6 +593,7 @@ final class ChatNotice extends TimelineItem {
 
   final NoticeKind kind;
 
-  /// Markdown, for those kinds that have a text.
+  /// Markdown, for those kinds that have a text. Of [NoticeKind.compacted] it is
+  /// the summary, or empty when the machine keeps that to itself.
   final String text;
 }

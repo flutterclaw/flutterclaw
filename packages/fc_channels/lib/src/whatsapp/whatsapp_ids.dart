@@ -3,14 +3,14 @@ import 'package:meta/meta.dart';
 
 /// How the linked account is used, `mode` in the settings.
 enum WhatsAppMode {
-  /// It is the owner's own number. Only the chat with themselves exists for the
-  /// agent.
+  /// It is the owner's own number. The agent answers them in their chat with
+  /// themselves, and whomever they add.
   self,
 
   /// The number belongs to the agent, and people write to it.
   number;
 
-  /// Everything unknown is the mode in which nobody else is answered.
+  /// Everything unknown is the mode in which nobody else notices anything.
   static WhatsAppMode of(Object? setting) =>
       setting == number.name ? number : self;
 }
