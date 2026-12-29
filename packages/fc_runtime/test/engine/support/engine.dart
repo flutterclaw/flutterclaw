@@ -111,6 +111,11 @@ final class TestEngine {
     return engine;
   }
 
+  /// What waits for the messengers.
+  List<String> get messagesToSend => [
+    for (final delivery in store.deliveries.open) delivery.message.text,
+  ];
+
   final StateStore store;
   final FakeLlm llm;
   final ManualClock clock;

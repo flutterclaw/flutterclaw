@@ -10,6 +10,9 @@ const Principal _ana = Principal(
   label: 'Ana',
 );
 
+const String _tryAgain =
+    'Something went wrong and I could not answer. Try again in a moment.';
+
 /// A turn with everything in it: text, tools with and without effects, a cut
 /// connection, an answer.
 List<ScriptedReply> _script() => [
@@ -117,10 +120,11 @@ void main() {
       expect(lines.last, 'assistant: It is done.');
       expect(lines.where((line) => line.startsWith('user')), hasLength(1));
       expect(lines.where((line) => line == 'assistant: On it.'), hasLength(1));
-      expect(
-        second.store.deliveries.due(second.kernel.now).single.message.text,
+      expect(second.messagesToSend, [
+        // Ana heard that she waits in vain, before the owner decided.
+        if (isUndecided) _tryAgain,
         'It is done.',
-      );
+      ]);
       expect(second.host.leases.held, isEmpty);
       for (final request in second.llm.requests) {
         expectValid(request.messages);
@@ -321,6 +325,91 @@ void main() {
     await second.settled();
     expect(second.llm.requests, isEmpty);
     expect(second.transcript(sessionId).last, startsWith('failed_turn: '));
+  });
+
+  group('Who wrote in a messenger', () {
+    const owner = Principal(
+      id: 'whatsapp:self',
+      surface: Surface.directMessage,
+      label: 'Eva',
+      canApprove: true,
+    );
+    const group = Principal(id: 'telegram:9', surface: Surface.group);
+
+    /// Ends the process while [tool] runs, and starts it again [later].
+    Future<(TestEngine, String)> killed({
+      required FakeTool tool,
+      required Principal by,
+      Duration later = Duration.zero,
+    }) async {
+      final home = newHome();
+      final first = TestEngine(
+        home: home,
+        tools: [tool],
+        llm: FakeLlm(replies: [FakeLlm.callTool(tool.name, {})]),
+      );
+      final session = await first.newSession(source: 'telegram');
+      final admission = await first.submit(
+        session.id,
+        'Go',
+        by: by,
+        deliver: const DeliveryTarget(channel: 'telegram', chatId: '7'),
+      );
+      await first.until(() => first.toolBox.contexts.isNotEmpty);
+      final second = TestEngine(
+        home: crashImage(home, 'image'),
+        clock: ManualClock()..advance(later),
+      );
+      await second.settled();
+      return (second, admission.id);
+    }
+
+    test('hears that there is no answer when nobody knows what a tool '
+        'did', () async {
+      for (final (by, words) in [
+        (_ana, _tryAgain),
+        (owner, 'The app was closed before the answer was complete.'),
+      ]) {
+        final (engine, id) = await killed(
+          tool: stuck('send', ToolRisk.outbound),
+          by: by,
+        );
+        expect(engine.prompts.find(id)!.status, AdmissionStatus.unknown);
+        expect(engine.messagesToSend, [words]);
+      }
+    });
+
+    test('is still answered when the phone was off for a night', () async {
+      final (engine, id) = await killed(
+        tool: stuck('read', ToolRisk.read),
+        by: _ana,
+        later: const Duration(hours: 9),
+      );
+      expect((await engine.turnEnd(id)).status, TurnStatus.complete);
+      expect(engine.messagesToSend, hasLength(1));
+      expect(engine.messagesToSend, isNot([_tryAgain]));
+    });
+
+    test('hears that there is no answer after more than a day', () async {
+      final (engine, id) = await killed(
+        tool: stuck('read', ToolRisk.read),
+        by: _ana,
+        later: const Duration(hours: 30),
+      );
+      expect(engine.llm.requests, isEmpty);
+      expect(engine.prompts.find(id)!.outcome, AdmissionOutcome.interrupted);
+      expect(engine.messagesToSend, [_tryAgain]);
+    });
+
+    test('is not disturbed in a group', () async {
+      final (engine, _) = await killed(
+        tool: stuck('read', ToolRisk.read),
+        by: group,
+        later: const Duration(hours: 9),
+      );
+      expect(engine.llm.requests, isEmpty);
+      expect(engine.messagesToSend, isEmpty);
+    });
   });
 
   test('what was shown before the crash is shown to a new client', () async {

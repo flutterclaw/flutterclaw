@@ -224,12 +224,15 @@ a computer, offer neither.
 Each start increases the *authority epoch*. Prompts that an older epoch had
 started are looked at once:
 
-- No tool with effects was running and the turn began less than an hour ago: it
-  goes back to the front of the queue and continues from what is stored, at most
+- No tool with effects was running and the turn began less than an hour ago, or
+  less than a day when a person wrote it in a messenger: it goes back to the front of the queue and continues from what is stored, at most
   twice.
 - A tool with effects was running: the prompt becomes `unknown`. The user sees
   what was going on and chooses to continue or to leave it.
 - Otherwise it ends as interrupted and offers "Continue".
+
+In the last two cases a person who wrote in a direct chat of a messenger gets a message that there
+is no answer, because they see nothing of the app.
 
 If other prompts of the session ran in between, the model decides again about
 the calls that had not begun: what it wanted may be out of date.
