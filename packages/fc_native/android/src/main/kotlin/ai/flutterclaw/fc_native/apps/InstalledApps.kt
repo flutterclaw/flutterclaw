@@ -68,14 +68,17 @@ class InstalledApps(
         }
         // Android drops the request of an app that is not there, without a word.
         if (!isOnScreen() && !opensFromAnywhere()) throw Failures.background("The app is not on screen")
-        reporting { context.startActivity(launch) }
+        reporting {
+            try {
+                context.startActivity(launch)
+            } catch (_: ActivityNotFoundException) {
+                throw Failures.notFound("No app opens this")
+            }
+        }
     }
 
-    fun openAddress(address: String) = try {
+    fun openAddress(address: String) =
         open(Intent(Intent.ACTION_VIEW, Uri.parse(address)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    } catch (_: ActivityNotFoundException) {
-        throw Failures.notFound("No app opens this address")
-    }
 
     /** Without the flag it would be the browser that the user prefers, and no other. */
     private fun thatOpen(link: String): Set<String> {

@@ -701,8 +701,17 @@ data class NativeStatus (
   val thermal: NativeThermal,
   /** Of the default network, below a VPN if there is one. */
   val transport: NativeTransport,
-  /** Whether the system believes that the internet can be reached. */
+  /**
+   * Whether there is a network that should lead to the internet. A page to sign
+   * in, as hotels have it, does not. Whether it works is only known by trying.
+   */
   val isOnline: Boolean,
+  /**
+   * Whether the system itself got through by this network. Once it does, what
+   * waits may try again. That it does not says nothing: many networks work and
+   * let its question not pass.
+   */
+  val isProven: Boolean,
   val isMetered: Boolean,
   /** Data Saver or Low Data Mode is on. */
   val isConstrained: Boolean,
@@ -727,14 +736,15 @@ data class NativeStatus (
       val thermal = pigeonVar_list[3] as NativeThermal
       val transport = pigeonVar_list[4] as NativeTransport
       val isOnline = pigeonVar_list[5] as Boolean
-      val isMetered = pigeonVar_list[6] as Boolean
-      val isConstrained = pigeonVar_list[7] as Boolean
-      val hasVpn = pigeonVar_list[8] as Boolean
-      val localAddresses = pigeonVar_list[9] as List<String>
-      val timeZone = pigeonVar_list[10] as String
-      val locale = pigeonVar_list[11] as String
-      val isForeground = pigeonVar_list[12] as Boolean
-      return NativeStatus(batteryPercent, isCharging, isLowPowerMode, thermal, transport, isOnline, isMetered, isConstrained, hasVpn, localAddresses, timeZone, locale, isForeground)
+      val isProven = pigeonVar_list[6] as Boolean
+      val isMetered = pigeonVar_list[7] as Boolean
+      val isConstrained = pigeonVar_list[8] as Boolean
+      val hasVpn = pigeonVar_list[9] as Boolean
+      val localAddresses = pigeonVar_list[10] as List<String>
+      val timeZone = pigeonVar_list[11] as String
+      val locale = pigeonVar_list[12] as String
+      val isForeground = pigeonVar_list[13] as Boolean
+      return NativeStatus(batteryPercent, isCharging, isLowPowerMode, thermal, transport, isOnline, isProven, isMetered, isConstrained, hasVpn, localAddresses, timeZone, locale, isForeground)
     }
   }
   fun toList(): List<Any?> {
@@ -745,6 +755,7 @@ data class NativeStatus (
       thermal,
       transport,
       isOnline,
+      isProven,
       isMetered,
       isConstrained,
       hasVpn,
@@ -762,7 +773,7 @@ data class NativeStatus (
       return true
     }
     val other = other as NativeStatus
-    return SystemPigeonUtils.deepEquals(this.batteryPercent, other.batteryPercent) && SystemPigeonUtils.deepEquals(this.isCharging, other.isCharging) && SystemPigeonUtils.deepEquals(this.isLowPowerMode, other.isLowPowerMode) && SystemPigeonUtils.deepEquals(this.thermal, other.thermal) && SystemPigeonUtils.deepEquals(this.transport, other.transport) && SystemPigeonUtils.deepEquals(this.isOnline, other.isOnline) && SystemPigeonUtils.deepEquals(this.isMetered, other.isMetered) && SystemPigeonUtils.deepEquals(this.isConstrained, other.isConstrained) && SystemPigeonUtils.deepEquals(this.hasVpn, other.hasVpn) && SystemPigeonUtils.deepEquals(this.localAddresses, other.localAddresses) && SystemPigeonUtils.deepEquals(this.timeZone, other.timeZone) && SystemPigeonUtils.deepEquals(this.locale, other.locale) && SystemPigeonUtils.deepEquals(this.isForeground, other.isForeground)
+    return SystemPigeonUtils.deepEquals(this.batteryPercent, other.batteryPercent) && SystemPigeonUtils.deepEquals(this.isCharging, other.isCharging) && SystemPigeonUtils.deepEquals(this.isLowPowerMode, other.isLowPowerMode) && SystemPigeonUtils.deepEquals(this.thermal, other.thermal) && SystemPigeonUtils.deepEquals(this.transport, other.transport) && SystemPigeonUtils.deepEquals(this.isOnline, other.isOnline) && SystemPigeonUtils.deepEquals(this.isProven, other.isProven) && SystemPigeonUtils.deepEquals(this.isMetered, other.isMetered) && SystemPigeonUtils.deepEquals(this.isConstrained, other.isConstrained) && SystemPigeonUtils.deepEquals(this.hasVpn, other.hasVpn) && SystemPigeonUtils.deepEquals(this.localAddresses, other.localAddresses) && SystemPigeonUtils.deepEquals(this.timeZone, other.timeZone) && SystemPigeonUtils.deepEquals(this.locale, other.locale) && SystemPigeonUtils.deepEquals(this.isForeground, other.isForeground)
   }
 
   override fun hashCode(): Int {
@@ -773,6 +784,7 @@ data class NativeStatus (
     result = 31 * result + SystemPigeonUtils.deepHash(this.thermal)
     result = 31 * result + SystemPigeonUtils.deepHash(this.transport)
     result = 31 * result + SystemPigeonUtils.deepHash(this.isOnline)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.isProven)
     result = 31 * result + SystemPigeonUtils.deepHash(this.isMetered)
     result = 31 * result + SystemPigeonUtils.deepHash(this.isConstrained)
     result = 31 * result + SystemPigeonUtils.deepHash(this.hasVpn)
@@ -783,7 +795,7 @@ data class NativeStatus (
     return result
   }
   override fun toString(): String {
-    return "NativeStatus(batteryPercent=$batteryPercent, isCharging=$isCharging, isLowPowerMode=$isLowPowerMode, thermal=$thermal, transport=$transport, isOnline=$isOnline, isMetered=$isMetered, isConstrained=$isConstrained, hasVpn=$hasVpn, localAddresses=$localAddresses, timeZone=$timeZone, locale=$locale, isForeground=$isForeground)"
+    return "NativeStatus(batteryPercent=$batteryPercent, isCharging=$isCharging, isLowPowerMode=$isLowPowerMode, thermal=$thermal, transport=$transport, isOnline=$isOnline, isProven=$isProven, isMetered=$isMetered, isConstrained=$isConstrained, hasVpn=$hasVpn, localAddresses=$localAddresses, timeZone=$timeZone, locale=$locale, isForeground=$isForeground)"
   }
 }
 

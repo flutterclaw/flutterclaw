@@ -17,6 +17,12 @@ abstract interface class MusicMachine {
   /// Emits once, when it has ended, or an error when it has broken off.
   Stream<void> get ended;
 
+  /// Whether it waits for the network, though it plays.
+  bool get isWaiting;
+
+  /// Emits when [isWaiting] or the length has changed.
+  Stream<void> get changes;
+
   Future<void> close();
 }
 
@@ -28,6 +34,7 @@ abstract interface class RecordingMachine implements MusicMachine {
   /// Null when the file does not say.
   Duration? get length;
 
+  /// Completes when [place] is the new one, not when the sound of it is there.
   Future<void> seek(Duration place);
 
   /// 1 is the speed at which it was recorded. The voice keeps its pitch.
@@ -103,6 +110,17 @@ final class PluginMusicMachine implements RecordingMachine {
       .asBroadcastStream();
 
   @override
+  bool get isWaiting => _waits(_player.processingState);
+
+  static bool _waits(ProcessingState state) =>
+      state == ProcessingState.loading || state == ProcessingState.buffering;
+
+  @override
+  late final Stream<void> changes = _player.playbackEventStream
+      .map((event) => (_waits(event.processingState), event.duration))
+      .distinct();
+
+  @override
   Future<void> load(Uri source) async =>
       _player.setAudioSource(await soundAt(source));
 
@@ -122,7 +140,11 @@ final class PluginMusicMachine implements RecordingMachine {
   Duration? get length => _player.duration;
 
   @override
-  Future<void> seek(Duration place) => _player.seek(place);
+  Future<void> seek(Duration place) async {
+    // The plugin completes when it can play from there: on a slow network late,
+    // and on Android never when that is the end or the network breaks off.
+    unawaited(_player.seek(place).catchError((_) {}));
+  }
 
   @override
   Future<void> setSpeed(double factor) => _player.setSpeed(factor);

@@ -46,6 +46,7 @@ final class WhatsAppChannel implements LinkedChannelKind {
     typingInterval: Duration(seconds: 10),
     canSync: true,
     needsOpus: true,
+    changes: {...MessageAct.values},
   );
 
   @override

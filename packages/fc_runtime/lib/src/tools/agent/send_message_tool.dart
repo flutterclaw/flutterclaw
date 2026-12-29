@@ -1,3 +1,6 @@
+import 'dart:math';
+import 'dart:typed_data';
+
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 
@@ -6,23 +9,33 @@ import '../../api/channel.dart';
 import '../../api/principal.dart';
 import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
-import '../files/content_type.dart';
+import '../../services/delivery/owners_chat.dart';
+import '../../services/media/mime_sniffer.dart';
 import '../files/workspace_files.dart';
 import '../schema.dart';
 import '../text_window.dart';
 import '../tool_failure.dart';
 import '../tool_traits.dart';
+import 'chat_messages.dart';
+import 'message_changes.dart';
 import 'message_targets.dart';
 
-/// `send_message`: writes to people through the messaging channels.
+/// `send_message`: writes to people through the messaging channels, and changes
+/// what stands there.
 final class SendMessageTool extends Tool
-    implements OwnerOnly, ExplainsAbsence, NamesTargets {
+    implements
+        OwnerOnly,
+        ExplainsAbsence,
+        NamesTargets,
+        HasRiskByPlace,
+        HasVariableTrust {
   SendMessageTool(this._kernel);
 
   static const int _maxFiles = 10;
   static const int _maxFileBytes = 50 * 1024 * 1024;
 
   final Kernel _kernel;
+  late final MessageChanges _changes = MessageChanges(_kernel);
 
   ({String messengers, ToolDescriptor descriptor})? _described;
 
@@ -42,10 +55,13 @@ final class SendMessageTool extends Tool
           'Send a message to somebody on a connected messenger'
           '${messengers.isEmpty ? '' : ' ($messengers)'}. Do not use it to '
           "answer in the current conversation. 'list' shows the messengers and "
-          'chats.',
+          'chats, and with a target the latest messages there with their ids. '
+          "'react' puts an emoji on a message of somebody else, by default the "
+          "one you are answering. 'edit' and 'delete' change a message that you "
+          'sent.',
       parameters: schema({
         'action': oneOf(
-          const ['send', 'list'],
+          const ['send', 'list', 'react', 'edit', 'delete'],
           'What to do.',
           fallback: 'send',
         ),
@@ -53,7 +69,11 @@ final class SendMessageTool extends Tool
           "Who gets it: '$example:<chat id>', '$example:Ana', or only "
           "'$example' when it has one chat.",
         ),
-        'message': text('The text, as Markdown.'),
+        'message': text('The text, as Markdown. The new one for edit.'),
+        'message_id': text(
+          'For react, edit and delete: an id from list or from sending.',
+        ),
+        'reaction': text('One emoji. Empty takes the reaction away.'),
         'files': list(
           text(),
           'Files of the workspace to attach.',
@@ -89,13 +109,37 @@ final class SendMessageTool extends Tool
   ToolRisk riskOf(JsonMap arguments) =>
       arguments.str('action') == 'list' ? ToolRisk.read : ToolRisk.outbound;
 
+  /// What it does in the chat it answers in counts like the answer itself. That
+  /// it stays there, [MessageChanges] makes sure of.
+  @override
+  ToolRisk riskHere(JsonMap arguments, ToolContext context) =>
+      MessageChanges.actOf(arguments) != null &&
+          context.principal.surface == Surface.directMessage
+      ? ToolRisk.write
+      : riskOf(arguments);
+
+  /// The messages of a chat are the words of other people too.
+  @override
+  bool returnsUntrustedText(JsonMap arguments, ToolResult result) =>
+      arguments.str('action') == 'list' && arguments.text('target') != null;
+
   @override
   ArgumentNames namesIn(JsonMap arguments) => {
-    'target': [namesOfTarget(_kernel, arguments.str('target') ?? '')],
+    'target': [
+      namesOfTarget(
+        _kernel,
+        MessageChanges.actOf(arguments) == null
+            ? arguments.str('target') ?? ''
+            : _changes.named(arguments)?.chat.address ?? '',
+      ),
+    ],
   };
 
   @override
   ToolActionSummary describe(JsonMap arguments, Phrases say) {
+    if (MessageChanges.actOf(arguments) case final act?) {
+      return _changes.describe(act, arguments, say);
+    }
     final target = arguments.str('target') ?? '';
     KnownChat? chat;
     try {
@@ -133,7 +177,15 @@ final class SendMessageTool extends Tool
 
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
-    if (arguments.str('action') == 'list') return _list(context);
+    if (MessageChanges.actOf(arguments) case final act?) {
+      return _changes.run(act, arguments, context);
+    }
+    if (arguments.str('action') == 'list') {
+      return switch (arguments.text('target')) {
+        final target? => _listChat(target, context),
+        null => _list(context),
+      };
+    }
     final target = arguments.text('target');
     if (target == null) throw const ToolFailure('A target is missing.');
     final message = arguments.str('message')?.trim() ?? '';
@@ -165,7 +217,9 @@ final class SendMessageTool extends Tool
         _ when isWaiting =>
           'The message to ${chat.name} is stored and goes out as soon as '
               '${chat.target.channel} is connected. Do not send it again.',
-        _ => 'The message to ${chat.name} is on its way. Do not send it again.',
+        _ =>
+          'The message to ${chat.name} is on its way. Do not send it again. '
+              'Its id for edit and delete: ${ChatMessages.idOf(delivery)}.',
       },
       isError: delivery.status == DeliveryStatus.failed,
       summary: context.say('Message to {name}', {'name': chat.name}),
@@ -187,6 +241,33 @@ final class SendMessageTool extends Tool
     );
   }
 
+  ToolResult _listChat(String target, ToolContext context) {
+    final chat = resolveTarget(_kernel, target, agentId: context.agentId);
+    if (context.principal.surface == Surface.directMessage) {
+      final session = _kernel.sessions.find(context.sessionId ?? '');
+      final here = session == null ? null : chatOf(session);
+      if (here == null || addressOf(here) != chat.address) {
+        throw const ToolFailure(
+          'From here you can only look at the chat you are answering.',
+        );
+      }
+    }
+    final messages = ChatMessages(_kernel)
+        .latest(chat, agentId: context.agentId);
+    return ToolResult(
+      text: [
+        if (messages.isEmpty)
+          'No messages of ${chat.address} are known.'
+        else
+          'Latest messages of ${chat.address}, oldest first:',
+        for (final message in messages)
+          '- ${message.id} (${message.isOwn ? 'yours' : 'theirs'}): '
+              '${oneLine(message.text, 200)}',
+      ].join('\n'),
+      summary: context.say('Looked at the chats'),
+    );
+  }
+
   Future<MediaPart> _attach(String path, ToolContext context) async {
     final files = WorkspaceFiles(context);
     final resolved = files.resolve(path);
@@ -196,13 +277,13 @@ final class SendMessageTool extends Tool
     final attachment = await _kernel.media.import(
       Stream.value(bytes),
       name: name,
-      mimeType:
-          sniffImage(bytes) ??
-          (isPdf(bytes)
-              ? 'application/pdf'
-              : looksBinary(bytes)
-              ? 'application/octet-stream'
-              : 'text/plain'),
+      // By its first bytes and its name: a messenger plays what it knows for a
+      // sound or a video, and shows everything else as a file.
+      mimeType: sniffMimeType(
+        Uint8List.sublistView(bytes, 0, min(bytes.length, 512)),
+        declared: '',
+        name: name,
+      ),
     );
     return MediaPart(
       mimeType: attachment.mimeType,

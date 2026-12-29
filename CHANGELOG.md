@@ -31,7 +31,8 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   `POST /v1/tasks` is there again, with the old key and at another port.
 - **Rules for messengers.** The same for WhatsApp, Telegram, Signal, Discord and Slack: somebody new has to be let in by you.
   A voice note can be answered aloud, a message gets an 👀 when the agent has taken it on, several short messages get one
-  answer, and what an agent writes on the way stays in the chat.
+  answer, and what an agent writes on the way stays in the chat. An agent can react to a message with an emoji, and correct
+  and delete what it sent.
 - **Your phone as a server.** It is on by itself once there is an agent and an account. The tab **Server** shows since when it
   runs, what stopped it last, messengers, connections and power, and tests itself. On Android it comes back after a restart, an
   update and a crash, and a notice says from when to when the agents were off. Your agent can look that up too.
@@ -56,6 +57,8 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   app. What a model cannot hear is written down first, by one of your accounts or on the phone. Agents read PDF and Office
   files, and make pictures with OpenAI, Gemini, OpenRouter or xAI.
 - **A lock for the app** with Face ID, fingerprint or the screen lock, and a private screen among the recent apps.
+- **Music and podcasts** that an agent plays have their controls on the lock screen, in the control center, on headphones and on a
+  watch, on Android now too, and go on when you leave the app.
 - **More of the phone.** Alarms and timers, the torch, steps and activity, changing and deleting events, reminders on iOS, and
   health data that works on Android.
 - **A home for each agent in Linux** (Android). Agents, and machines that borrow the phone, do not see what others keep in

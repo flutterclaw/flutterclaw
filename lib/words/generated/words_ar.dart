@@ -5649,6 +5649,17 @@ class WordsAr extends Words {
   }
 
   @override
+  String get deedChangeMessageNow => 'Changing something in a messenger';
+
+  @override
+  String get deedChangeMessageDone => 'Changed something in a messenger';
+
+  @override
+  String deedChangeMessageAsk(String agent) {
+    return '$agent wants to change something in a messenger';
+  }
+
+  @override
   String get deedPrepareMessageNow => 'يجهّز رسالة';
 
   @override
@@ -8702,6 +8713,15 @@ class WordsAr extends Words {
   @override
   String get phoneLinuxCannotWhy =>
       'لا يستطيع هذا الهاتف تشغيله. يعمل وكلاؤك مع الملفات والويب وكل ما عدا ذلك من دونه.';
+
+  @override
+  String get phoneSound => 'What agents play';
+
+  @override
+  String get phoneSoundBack => 'Back 15 seconds';
+
+  @override
+  String get phoneSoundForward => 'Forward 30 seconds';
 
   @override
   String get pickModel => 'النموذج';

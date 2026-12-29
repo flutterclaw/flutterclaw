@@ -260,7 +260,7 @@ final class AppWorks {
   void _attend({required bool isAttentive}) {
     // Machines ask at once what they may use of this phone.
     unawaited(
-      _core.lending.whenComplete(() {
+      _core.beforeMachines.whenComplete(() {
         if (!_isClosed) _core.fleet.isForeground = life.orders.isAttentive;
       }),
     );

@@ -628,5 +628,17 @@
   "@phoneLinuxCannot": {
     "description": "An Android phone that cannot run Linux"
   },
-  "phoneLinuxCannotWhy": "This phone can’t run it. Your agents work with files, the web and everything else without it."
+  "phoneLinuxCannotWhy": "This phone can’t run it. Your agents work with files, the web and everything else without it.",
+  "phoneSound": "What agents play",
+  "@phoneSound": {
+    "description": "Kind of notification in the settings of Android: the controls for music or a podcast that an agent plays"
+  },
+  "phoneSoundBack": "Back 15 seconds",
+  "@phoneSoundBack": {
+    "description": "Button on the lock screen, for music or a podcast that an agent plays"
+  },
+  "phoneSoundForward": "Forward 30 seconds",
+  "@phoneSoundForward": {
+    "description": "Button on the lock screen, for music or a podcast that an agent plays"
+  }
 }

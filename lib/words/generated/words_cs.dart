@@ -5637,6 +5637,17 @@ class WordsCs extends Words {
   }
 
   @override
+  String get deedChangeMessageNow => 'Changing something in a messenger';
+
+  @override
+  String get deedChangeMessageDone => 'Changed something in a messenger';
+
+  @override
+  String deedChangeMessageAsk(String agent) {
+    return '$agent wants to change something in a messenger';
+  }
+
+  @override
   String get deedPrepareMessageNow => 'Připravuje zprávu';
 
   @override
@@ -8685,6 +8696,15 @@ class WordsCs extends Words {
   @override
   String get phoneLinuxCannotWhy =>
       'Tento telefon ho nezvládne spustit. Vaši agenti pracují se soubory, webem a vším ostatním i bez něj.';
+
+  @override
+  String get phoneSound => 'What agents play';
+
+  @override
+  String get phoneSoundBack => 'Back 15 seconds';
+
+  @override
+  String get phoneSoundForward => 'Forward 30 seconds';
 
   @override
   String get pickModel => 'Model';

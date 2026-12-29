@@ -29,6 +29,27 @@ void main() {
     expect(phone.player.sought, hasLength(1));
   });
 
+  test('on an iPhone media only speaks of what the app itself plays', () async {
+    final apple = FakePhone(isAndroid: false);
+    final tool = MediaTool().offer(apple)!.descriptor;
+    expect(tool.description, isNot(contains('whatever app')));
+    final properties = tool.parameters['properties']! as Map;
+    final actions = (properties['action'] as Map)['enum'] as List;
+    expect(actions, containsAll(['play', 'pause', 'resume', 'stop', 'seek']));
+    for (final name in ['next', 'previous', 'volume']) {
+      expect(actions, isNot(contains(name)));
+    }
+    expect(properties, isNot(contains('level')));
+    final card = await ToolKit([
+      MediaTool(),
+    ], phone: apple).card('media', {'action': 'pause'});
+    expect(card.explanation, 'This is for what FlutterClaw itself plays.');
+    expect(
+      (await kit.card('media', {'action': 'pause'})).explanation,
+      'This is for whatever app is playing.',
+    );
+  });
+
   test('camera reads the code in a picture of the workspace', () async {
     File('${kit.workspace.path}/poster.png').writeAsBytesSync([1, 2, 3]);
     final none = await kit.ok('camera', {

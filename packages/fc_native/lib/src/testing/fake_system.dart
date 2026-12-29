@@ -28,6 +28,7 @@ final class FakeSystem implements NativeSystem {
     thermal: NativeThermal.nominal,
     transport: NativeTransport.wifi,
     isOnline: true,
+    isProven: true,
     isMetered: false,
     isConstrained: false,
     hasVpn: false,

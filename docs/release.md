@@ -211,6 +211,7 @@ true any more.
 | `READ_MEDIA_IMAGES`, `READ_MEDIA_VISUAL_USER_SELECTED` | new | A declaration for photos and videos |
 | `FOREGROUND_SERVICE_CONNECTED_DEVICE` | new, before `DATA_SYNC` and `REMOTE_MESSAGING` | A declaration with a video |
 | `FOREGROUND_SERVICE_MICROPHONE` | new | The same |
+| `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | new | The same |
 | Health Connect: steps, heart rate, sleep, all energy | yes | The declaration for health apps, with a reason for each type |
 | Health Connect: distance, exercise, resting heart rate, active energy, oxygen, weight | new | The same. Version 1 also asked for writing steps, which this one does not |
 | Contacts | yes | A declaration, once the app is built for Android 17 (`targetSdk` 37). Exact location gets one too |
@@ -267,6 +268,14 @@ A spoken conversation with an assistant, which the user starts in the app, goes 
 
 Video: a live call (an account of Google Gemini) that goes on while the screen is off.
 
+**Foreground service: mediaPlayback**
+
+```text
+An assistant can play music or a podcast that its user asks for. The sound goes on while the screen is off or another app is open, with its controls on the lock screen. The service runs only while something plays, and up to ten minutes into a pause.
+```
+
+Video: an agent that plays a podcast, then the app left and the controls on the lock screen.
+
 **Health Connect**, the same reason for each type
 
 ```text
@@ -296,6 +305,7 @@ only is made from a branch without these lines.
 | Staying awake for messengers | In `lib/boot/life/reachability.dart`, `upkeepOf`: `NativeHold.whileCharging` in its last case |
 | Health | There the lines `android.permission.health.*` that are not wanted |
 | Live calls with the screen off | In `packages/fc_native/android/src/main/AndroidManifest.xml` the permission `FOREGROUND_SERVICE_MICROPHONE` and the type `microphone` of the service |
+| Sound that goes on after leaving the app | There the permission `FOREGROUND_SERVICE_MEDIA_PLAYBACK` and the service with the type `mediaPlayback` |
 | Linux | `android/app/src/main/jniLibs`. The app then says that there is none on this phone |
 
 Take the same names out of `scripts/ci/check-apk.sh` and of `ManifestTest.kt`, which make sure that nothing gets lost by accident.

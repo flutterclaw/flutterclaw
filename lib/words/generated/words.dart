@@ -9058,6 +9058,24 @@ abstract class Words {
   /// **'{agent} wants to send a message'**
   String deedSendMessageAsk(String agent);
 
+  /// No description provided for @deedChangeMessageNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing something in a messenger'**
+  String get deedChangeMessageNow;
+
+  /// No description provided for @deedChangeMessageDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed something in a messenger'**
+  String get deedChangeMessageDone;
+
+  /// No description provided for @deedChangeMessageAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} wants to change something in a messenger'**
+  String deedChangeMessageAsk(String agent);
+
   /// No description provided for @deedPrepareMessageNow.
   ///
   /// In en, this message translates to:
@@ -13893,6 +13911,24 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'This phone can’t run it. Your agents work with files, the web and everything else without it.'**
   String get phoneLinuxCannotWhy;
+
+  /// Kind of notification in the settings of Android: the controls for music or a podcast that an agent plays
+  ///
+  /// In en, this message translates to:
+  /// **'What agents play'**
+  String get phoneSound;
+
+  /// Button on the lock screen, for music or a podcast that an agent plays
+  ///
+  /// In en, this message translates to:
+  /// **'Back 15 seconds'**
+  String get phoneSoundBack;
+
+  /// Button on the lock screen, for music or a podcast that an agent plays
+  ///
+  /// In en, this message translates to:
+  /// **'Forward 30 seconds'**
+  String get phoneSoundForward;
 
   /// Title of the sheet on which a model is chosen
   ///

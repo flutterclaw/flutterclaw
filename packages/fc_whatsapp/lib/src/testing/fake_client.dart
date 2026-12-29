@@ -283,6 +283,27 @@ final class FakeWhatsApp implements WhatsAppClient {
   }
 
   @override
+  Future<void> edit(
+    WaChatId chat,
+    String id,
+    String text, {
+    required CancelToken cancel,
+  }) async {
+    _requireRun();
+    log.add('edit ${chat.value} $id: $text');
+  }
+
+  @override
+  Future<void> revoke(
+    WaChatId chat,
+    String id, {
+    required CancelToken cancel,
+  }) async {
+    _requireRun();
+    log.add('revoke ${chat.value} $id');
+  }
+
+  @override
   Future<void> showTyping(WaChatId chat, {bool isRecording = false}) async {
     _requireRun();
     log.add('typing ${chat.value}');

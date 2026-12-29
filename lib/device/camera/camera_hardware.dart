@@ -3,6 +3,8 @@ import 'package:fc_phone/fc_phone.dart';
 import 'package:flutter/widgets.dart';
 import 'package:logging/logging.dart';
 
+import '../error_kind.dart';
+
 final _log = Logger('phone');
 
 /// One camera that is open.
@@ -120,7 +122,7 @@ Future<void> _dispose(plugin.CameraController controller) async {
   try {
     await controller.dispose().timeout(const Duration(seconds: 10));
   } on Object catch (error) {
-    _log.info('close camera: ${error.runtimeType}');
+    _log.info('close camera: ${kindOf(error)}');
   }
 }
 

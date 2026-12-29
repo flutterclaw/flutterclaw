@@ -12,6 +12,8 @@ import android.content.IntentFilter
 import android.provider.Settings
 import android.os.PowerManager
 import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.TextView
 import kotlin.test.assertEquals
@@ -22,6 +24,19 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import org.junit.Test
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+import org.robolectric.shadows.ShadowWindowManagerImpl
+
+/** Refuses the mark of a touch, as the system does when the service is about to end. */
+@Implements(className = "android.view.WindowManagerImpl", isInAndroidSdk = false)
+class NoWindowForMarks : ShadowWindowManagerImpl() {
+    @Implementation
+    override fun addView(view: View, params: ViewGroup.LayoutParams) {
+        if (view !is ViewGroup) throw WindowManager.BadTokenException("Unable to add window")
+        super.addView(view, params)
+    }
+}
 
 /** Who may operate the phone, when that ends, and what an action does. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -155,7 +170,8 @@ class ScreenControlTest : ScreenTest() {
         control.disconnected(service)
         switchOnInSettings()
         val shown = begin { showControlBar("Lola", "", LABELS, false) }
-        settle(500)
+        // Android waits before it starts a process again that has just ended.
+        settle(5_000)
         assertFalse(shown.isCompleted)
         control.connected(service)
         settle(500)
@@ -248,5 +264,15 @@ class ScreenControlTest : ScreenTest() {
         showBar()
         assertEquals("Inbox", run { snapshot(10, false) }.elements.single().text)
         control.hideControlBar()
+    }
+
+    @Test
+    @Config(shadows = [NoWindowForMarks::class])
+    fun `a touch counts although its mark cannot be shown`() {
+        show(node(text = "Inbox"))
+        showBar()
+        val tap = begin { touch(at(50, 300), MAIL) }
+        finish()
+        assertNull(tap.getCompletionExceptionOrNull())
     }
 }

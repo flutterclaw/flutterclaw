@@ -170,7 +170,12 @@ internal class SystemReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val native = FcNative.of(context)
         when (intent.action) {
-            Intent.ACTION_BOOT_COMPLETED, in QUICK_BOOTS -> restarted(native, NativeServiceStartReason.BOOT)
+            Intent.ACTION_BOOT_COMPLETED -> restarted(
+                native,
+                // Without a boot it means that somebody uses the app again after stopping it.
+                if (native.serviceLog.isNewBoot) NativeServiceStartReason.BOOT else NativeServiceStartReason.APP,
+            )
+            in QUICK_BOOTS -> restarted(native, NativeServiceStartReason.BOOT)
             Intent.ACTION_MY_PACKAGE_REPLACED -> restarted(native, NativeServiceStartReason.UPDATE)
             // "Every day at nine" is at another moment now, and only Dart can tell which.
             Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_TIME_CHANGED ->

@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:fc_native/fc_native.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/boot/errors/broken_part.dart';
@@ -111,6 +113,14 @@ void main() {
       'FileSystemException',
     );
     expect(outlineOf(ArgumentError.value('my key')), 'ArgumentError');
+    expect(
+      outlineOf(const NativeException(NativeErrorCode.permission, 'Ana')),
+      'NativeException permission',
+    );
+    expect(
+      outlineOf(PlatformException(code: 'no_camera', message: 'Ana')),
+      'PlatformException no_camera',
+    );
   });
 
   testWidgets('a broken part fits everywhere', (tester) async {

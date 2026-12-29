@@ -1,5 +1,5 @@
-// Operating other apps with the accessibility service. Only in the `full` build for
-// Android, whose app module implements it. Generate with tool/gen_pigeon.sh.
+// Operating other apps with the accessibility service. Only on Android,
+// where the app module implements it. Generate with tool/gen_pigeon.sh.
 import 'package:pigeon/pigeon.dart';
 
 @ConfigurePigeon(

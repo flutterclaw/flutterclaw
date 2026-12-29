@@ -11,11 +11,13 @@ import androidx.core.content.edit
  * can end without a word, so what matters is on disk while the service still runs.
  *
  * [isMeantToStay] says whether the user wants the agents to be reachable all the time. Only then
- * is a service that is gone an outage.
+ * is a service that is gone an outage. [bootCount] says how often the phone was turned on, or null
+ * where it does not tell.
  */
 internal class ServiceLog(
     private val settings: Settings,
     private val isMeantToStay: () -> Boolean,
+    private val bootCount: () -> Int? = { null },
     private val now: () -> Long = System::currentTimeMillis,
 ) {
     /** Null while no service runs in this process. */
@@ -28,12 +30,25 @@ internal class ServiceLog(
      */
     val wasStoppedByUser get() = settings.preferences.getBoolean(STOPPED, false)
 
+    /**
+     * Whether the phone was turned on since the service last began. Since Android 15 an app that was
+     * stopped in the settings gets the message of a boot as well when it is used again.
+     */
+    val isNewBoot: Boolean
+        get() {
+            val count = bootCount() ?: return true
+            return count != settings.preferences.getInt(BOOTS, -1)
+        }
+
     fun started(reason: NativeServiceStartReason) {
         val at = now()
         // A clock that was set back would tell of an outage in the future.
         val seen = settings.preferences.getLong(SEEN, 0).takeIf { it in 1..at }
         run = NativeServiceRun(at, reason, goneSinceMillis = seen)
-        settings.preferences.edit { remove(STOPPED) }
+        settings.preferences.edit {
+            remove(STOPPED)
+            bootCount()?.let { putInt(BOOTS, it) }
+        }
         seen()
     }
 
@@ -58,5 +73,6 @@ internal class ServiceLog(
     private companion object {
         const val SEEN = "service.seen"
         const val STOPPED = "service.stopped"
+        const val BOOTS = "service.boots"
     }
 }

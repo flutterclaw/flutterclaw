@@ -31,6 +31,7 @@ NativeStatus _status({
   thermal: thermal,
   transport: NativeTransport.wifi,
   isOnline: isOnline,
+  isProven: isOnline,
   isMetered: false,
   isConstrained: false,
   hasVpn: false,
@@ -208,5 +209,23 @@ void main() {
     expect(signal.state, 'needs attention');
     expect(signal.problem, 'Link the app again.');
     expect([signal.name, signal.problem], everyElement(isNot(contains('+49'))));
+  });
+
+  test('an iPhone calls saving battery what its settings call it', () async {
+    final phone = FakeThisPhone();
+    phone.energy.value = const PhoneEnergy(
+      EnergyLevel.saver,
+      EnergyReason.lowPowerMode,
+    );
+    Future<List<String>> power({required bool isAndroid}) async =>
+        (await makeHostReport(
+          phone: phone,
+          outside: FakeOutside(),
+          server: FakeServerWatch(),
+          notices: FakeNotices(),
+          isAndroid: isAndroid,
+        )).power;
+    expect(await power(isAndroid: false), [startsWith('Low Power Mode')]);
+    expect(await power(isAndroid: true), [startsWith('Battery saver')]);
   });
 }

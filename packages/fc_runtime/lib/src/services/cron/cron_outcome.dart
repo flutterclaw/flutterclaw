@@ -17,7 +17,9 @@ const List<Duration> cronRetryDelays = [
 ];
 
 /// What the end of a run means for its job. [streak] counts failures in a row
-/// before this run.
+/// before this run. Below zero it counts those that only had no connection:
+/// however long that lasts, the job is right, and the next failure of another
+/// kind is the first one.
 ///
 /// [CronJob.nextRunAt] of [job] is the next regular time, which was stored when
 /// the run began.
@@ -77,18 +79,19 @@ const List<Duration> cronRetryDelays = [
     );
   }
 
-  // A network without the internet looks like one. However long that lasts, the
-  // job is right.
-  final count = result.isConnection
-      ? min(streak + 1, maxCronFailures - 1)
-      : streak + 1;
+  // A network without the internet looks like one.
+  final isConnection = result.isConnection;
+  final count = isConnection
+      ? (streak < 0 ? streak - 1 : -1)
+      : (streak < 0 ? 1 : streak + 1);
   if (job.state != CronJobState.active) {
     return (job: summary, streak: count, pauseReason: null, isRetry: false);
   }
-  final isOnlyDate = result.isConnection && !goesOn;
-  final retryAt =
-      result.canRetry && (count <= cronRetryDelays.length || isOnlyDate)
-      ? now.add(cronRetryDelays[min(count, cronRetryDelays.length) - 1])
+  // The only date of a job is tried until there is a connection.
+  final isOnlyDate = isConnection && !goesOn;
+  final attempt = min(count.abs(), cronRetryDelays.length);
+  final retryAt = result.canRetry && (attempt == count.abs() || isOnlyDate)
+      ? now.add(cronRetryDelays[attempt - 1])
       : null;
   final pauseReason = count >= maxCronFailures
       ? say('Paused, because it failed {count} times in a row.', {

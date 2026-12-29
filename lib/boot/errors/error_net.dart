@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:logging/logging.dart';
 
+import '../../device/error_kind.dart';
 import 'broken_part.dart';
 
 final Logger _log = Logger('app.errors');
@@ -37,7 +38,7 @@ String outlineOf(Object error) => switch (error) {
   UnimplementedError() ||
   UnsupportedError() ||
   ConcurrentModificationError() => _firstLines('$error'),
-  _ => '${error.runtimeType}',
+  _ => kindOf(error),
 };
 
 String _firstLines(String text) {

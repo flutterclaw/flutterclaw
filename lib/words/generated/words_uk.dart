@@ -5655,6 +5655,17 @@ class WordsUk extends Words {
   }
 
   @override
+  String get deedChangeMessageNow => 'Changing something in a messenger';
+
+  @override
+  String get deedChangeMessageDone => 'Changed something in a messenger';
+
+  @override
+  String deedChangeMessageAsk(String agent) {
+    return '$agent wants to change something in a messenger';
+  }
+
+  @override
   String get deedPrepareMessageNow => 'Підготовка повідомлення';
 
   @override
@@ -8712,6 +8723,15 @@ class WordsUk extends Words {
   @override
   String get phoneLinuxCannotWhy =>
       'Цей телефон не може його запустити. Ваші агенти працюють із файлами, інтернетом і всім іншим без нього.';
+
+  @override
+  String get phoneSound => 'What agents play';
+
+  @override
+  String get phoneSoundBack => 'Back 15 seconds';
+
+  @override
+  String get phoneSoundForward => 'Forward 30 seconds';
 
   @override
   String get pickModel => 'Модель';

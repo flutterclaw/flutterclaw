@@ -44,7 +44,9 @@ final class CronResult {
             null => say('The run failed.'),
           },
           canRetry: !needsUser(turn.failure?.failure),
-          isConnection: _ofConnection.contains(turn.failure?.failure),
+          isConnection:
+              turn.usage.calls == 0 &&
+              _ofConnection.contains(turn.failure?.failure),
         ),
       };
 
@@ -64,7 +66,8 @@ final class CronResult {
   final bool canRetry;
 
   /// Nothing was reached, which says something about the network and nothing
-  /// about the job.
+  /// about the job. Not so when a model has answered before the connection was
+  /// lost: the run may have done something, which must not repeat without end.
   final bool isConnection;
 
   static const Set<LlmFailure?> _ofConnection = {

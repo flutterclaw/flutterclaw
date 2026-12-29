@@ -112,6 +112,7 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
   late final KnownAccount _account = KnownAccount(
     _env.runtime.storage,
     kind.id,
+    clock: _env.clock,
   );
 
   /// What the owner has to do something about.
@@ -141,10 +142,15 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
     unclaimed: config.rules.saysOwners
         ? const []
         : config.rules.allowFrom.toList(),
+    changes: kind.traits.changes,
   );
 
   static DateTime? _latest(DateTime? a, DateTime? b) =>
       a == null || (b != null && b.isAfter(a)) ? b : a;
+
+  /// Whether [change] is about a message of the account that is connected.
+  bool isOfAccount(MessageChange change) =>
+      change.at == null || !_account.isNewerThan(change.at!);
 
   void noteSent() => _lastSentAt = _env.clock.now();
 

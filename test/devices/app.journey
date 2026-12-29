@@ -27,12 +27,12 @@ tap Continue
 see Your phone is now a server
 shot now-a-server
 tap Continue
-see Where do you want to write to it?
-shot where-to-write
-tap Write in the app
 android: see May Molty use your apps?
 android: shot offers-apps
 android: tap Not now
+see Where do you want to write to it?
+shot where-to-write
+tap Write in the app
 
 chapter answer
 tap Ask Molty anything
@@ -128,7 +128,7 @@ shot reach
 ask hermes/status
 # Every tab keeps the page that is open in it.
 back
-see Test the server
+see Who has access
 
 chapter guest from a computer
 open
@@ -156,7 +156,7 @@ ask openclaw/connect/$answer
 see Kitchen tablet
 shot guest
 ask openclaw/say
-back
+tap Done
 
 chapter link
 link flutterclaw://routines

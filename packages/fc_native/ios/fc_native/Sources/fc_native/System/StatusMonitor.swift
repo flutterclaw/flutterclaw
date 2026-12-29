@@ -76,6 +76,7 @@ final class StatusMonitor {
       thermal: NativeThermal(ProcessInfo.processInfo.thermalState),
       transport: network.transport,
       isOnline: network.isOnline,
+      isProven: network.isOnline,
       isMetered: network.isMetered,
       isConstrained: network.isConstrained,
       hasVpn: network.hasVpn,

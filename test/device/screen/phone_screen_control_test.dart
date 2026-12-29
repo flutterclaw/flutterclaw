@@ -140,6 +140,21 @@ void main() {
       await begin();
     });
 
+    test('switched on, but not started by Android', () async {
+      await begin();
+      phone.obstacle = const NativeException(NativeErrorCode.off, '');
+      await expectLater(
+        control.look(),
+        throwsA(
+          isA<PhoneUnavailable>().having(
+            (it) => it.message,
+            'message',
+            contains('off and on again'),
+          ),
+        ),
+      );
+    });
+
     test(
       'a phone that sleeps wakes only when it may and has no code',
       () async {

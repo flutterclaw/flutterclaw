@@ -60,9 +60,10 @@ Nobody looks at a phone that lies on a shelf, so what stops there has to come ba
 
 | What happens | What the app does |
 |---|---|
-| The phone restarts, or the app is updated | `BOOT_COMPLETED` and `MY_PACKAGE_REPLACED` start the service, also `QUICKBOOT_POWERON` of phones that only seem to switch off. Nothing runs before the phone was unlocked once: the files of the app cannot be read until then |
+| The phone restarts, or the app is updated | `BOOT_COMPLETED` and `MY_PACKAGE_REPLACED` start the service, also `QUICKBOOT_POWERON` of phones that only seem to switch off. Since Android 15 the first one also comes when an app that was stopped in the settings is used again, so the count of boots decides whether the page of the server speaks of the phone. Nothing runs before the phone was unlocked once: the files of the app cannot be read until then |
 | Android ends the process | `START_STICKY` brings the service back, or the next pulse does. While the phone charges, the pulse asks for the job of the charger again |
 | Android does not let the service start | Each wake is another chance, and the pulse comes once an hour. The user hears of it once until it runs again or the app was opened, however many processes try |
+| Android has no urgent time left for an alarm or a button of a notification | From version 12 on such a job is granted a few minutes a day. When they are used up, `WakeWindow` asks for an ordinary job. That one also starts at once while the phone is awake, and may wait while it sleeps |
 | The phone is unplugged in the mode *While the phone charges* | The service ends. When an agent still works or a call goes on, it stays until that is over, because Android would not let it begin again without the app on the screen |
 | The user presses *Stop* | Everything stops until the app is opened. A restart, an update, the charger and a routine do not undo it. Whoever has the app open starts it again with *Start now* on *Server* |
 | The agent ends by itself | It starts again at once, but only once in ten minutes. What it left open on the phone ends with it: the control of other apps, and a question nobody waits for any more |
@@ -126,10 +127,12 @@ for, and clients are told when that begins. Nothing keeps the process busy
 meanwhile: the charger or the battery starts it, and the alarm of the system looks
 once an hour, for a process that has ended.
 
-A routine that is due also waits while the phone has no network, unless its model runs on the
-phone or in the network at home. A run that could not reach anything all the same, such as behind
-the sign-in page of a hotel, is tried again and never pauses the routine: the failure says nothing
-about it. Five other failures in a row do.
+A routine that is due also waits while the phone has no network, unless its model, or one that may stand in for
+it, runs on the phone or in the network at home. A run that could not reach anything all the same,
+such as behind the sign-in page of a hotel, is tried again and never pauses the routine: the failure
+says nothing about it, and those after it are counted from the beginning. Five other failures in a
+row do. When a model had answered before the connection was lost, the run may have done something, and
+counts like any other failure.
 
 Channels stay connected. A message to the phone is a person who asks.
 
@@ -230,6 +233,25 @@ service of the type `microphone`, which begins while the app is in view, on iOS 
 of it ends with the call, and the call ends when the user hangs up, when another app or a telephone call takes the
 sound, when headphones go away, when the connection cannot be made again, and after ten minutes without a word. A
 muted call goes on, but nothing the microphone hears is sent.
+
+## While an agent plays something
+
+Music or a podcast that an agent plays (`media`) is on the lock screen with its controls: `PhonePlayer` tells the
+`PlayingBoard` after every change, and `NativePlaying` of `fc_native` hands it to the system. What the user presses there goes
+to the same player, so the agent and the user never have two states. The system counts the seconds by itself; nothing
+is sent while it simply plays.
+
+- **Android** keeps the process with a service of its own, `PlayingService` of the type `mediaPlayback`. It starts no Dart and is no
+  sign that the agents can be reached. Android lets it start only while the app is in view, or when the user presses
+  something in the notification. If an agent starts to play in the background, the sound goes on as long as the service of the agents
+  keeps the process, and the controls are there without a service; it starts as soon as the user opens the app. If the network
+  is slow, the processor waits up to one minute for it.
+- **iOS** plays on with the background mode `audio`, and suspends the app soon after a pause. A press on the lock screen wakes it.
+- The controls and the service go at the end, after *Stop*, when the user swipes them away, and after a pause of ten minutes.
+  The music is still there then, and is shown again as soon as it goes on.
+- While the next sound loads, its name is there already and *Pause* or *Stop* gives it up. The controls, the service and the sound
+  of the phone are not given back in between.
+- While somebody speaks, or the user talks with an agent, the music waits and the place stands still.
 
 ## Server mode
 

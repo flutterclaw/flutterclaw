@@ -100,7 +100,8 @@ lets a messaging channel acknowledge a message only once it cannot be lost.
 Prompts of one session run in order. In the direct chat of a messenger, what the same person wrote
 while a turn ran is answered together: the next turn takes all of it as one message, in the
 transaction that claims it (`joined_prompts.dart`). A voice note is not put together with writing, and
-a command or a skill is answered alone. Up to three sessions run at the same time, two
+a command or a skill is answered alone. When such a turn goes on after a crash, the message that is
+stored in the conversation is what was asked, because the prompt has only the first part. Up to three sessions run at the same time, two
 when the phone has to save energy. When its battery is almost empty or it is too hot,
 routines wait and people do not; see [energy.md](energy.md).
 
@@ -323,6 +324,18 @@ schemas however many tools there are.
 | `phone`, `personal`, `camera`, `screen`, `browser`, `documents` | Supplied by the platform; these are the tools the gateway offers at `/mcp` |
 | `nodes` | `nodes`, from the gateway: devices that help, which joined as nodes of OpenClaw |
 | `mcp-<server>` | Whatever the server offers |
+
+`send_message` also reacts to a message (`react`), corrects one (`edit`) and deletes one (`delete`). The
+model names a message by an id of ours: `m` and a number for what came in, ten characters of the
+delivery for what the agent sent. It hears them from the action `list` with a chat as target and from the
+result of sending. `ChatMessages` looks them up in the messages and the deliveries, so that an invented id
+names nothing, and only what this agent sent can be corrected or deleted. Later changes count there: a
+card shows the text that stands in the chat now, and what was deleted is not changed again. When a channel
+gets another account, the hub refuses changes of messages from before, because two bots of Telegram use
+the same ids in the chat with one person. The change is an `OutgoingMessage`
+with a `MessageChange` and goes through the deliveries like a message: it is stored first, and one that
+was cut off is reported and not repeated. The tool waits up to 20 seconds to tell the model what became of
+it. A reaction that fails is told only to the model. `ChannelView.changes` says what a messenger offers.
 
 `host_status` answers "why did you not answer last night?", which an agent cannot know: it slept
 too. The app puts the report together when it is asked (`lib/host/server/host_report.dart`): since

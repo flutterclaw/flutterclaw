@@ -686,8 +686,13 @@ struct NativeStatus: Hashable, CustomStringConvertible {
   var thermal: NativeThermal
   /// Of the default network, below a VPN if there is one.
   var transport: NativeTransport
-  /// Whether the system believes that the internet can be reached.
+  /// Whether there is a network that should lead to the internet. A page to sign
+  /// in, as hotels have it, does not. Whether it works is only known by trying.
   var isOnline: Bool
+  /// Whether the system itself got through by this network. Once it does, what
+  /// waits may try again. That it does not says nothing: many networks work and
+  /// let its question not pass.
+  var isProven: Bool
   var isMetered: Bool
   /// Data Saver or Low Data Mode is on.
   var isConstrained: Bool
@@ -710,13 +715,14 @@ struct NativeStatus: Hashable, CustomStringConvertible {
     let thermal = pigeonVar_list[3] as! NativeThermal
     let transport = pigeonVar_list[4] as! NativeTransport
     let isOnline = pigeonVar_list[5] as! Bool
-    let isMetered = pigeonVar_list[6] as! Bool
-    let isConstrained = pigeonVar_list[7] as! Bool
-    let hasVpn = pigeonVar_list[8] as! Bool
-    let localAddresses = pigeonVar_list[9] as! [String]
-    let timeZone = pigeonVar_list[10] as! String
-    let locale = pigeonVar_list[11] as! String
-    let isForeground = pigeonVar_list[12] as! Bool
+    let isProven = pigeonVar_list[6] as! Bool
+    let isMetered = pigeonVar_list[7] as! Bool
+    let isConstrained = pigeonVar_list[8] as! Bool
+    let hasVpn = pigeonVar_list[9] as! Bool
+    let localAddresses = pigeonVar_list[10] as! [String]
+    let timeZone = pigeonVar_list[11] as! String
+    let locale = pigeonVar_list[12] as! String
+    let isForeground = pigeonVar_list[13] as! Bool
 
     return NativeStatus(
       batteryPercent: batteryPercent,
@@ -725,6 +731,7 @@ struct NativeStatus: Hashable, CustomStringConvertible {
       thermal: thermal,
       transport: transport,
       isOnline: isOnline,
+      isProven: isProven,
       isMetered: isMetered,
       isConstrained: isConstrained,
       hasVpn: hasVpn,
@@ -742,6 +749,7 @@ struct NativeStatus: Hashable, CustomStringConvertible {
       thermal,
       transport,
       isOnline,
+      isProven,
       isMetered,
       isConstrained,
       hasVpn,
@@ -755,7 +763,7 @@ struct NativeStatus: Hashable, CustomStringConvertible {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return SystemPigeonInternal.deepEquals(lhs.batteryPercent, rhs.batteryPercent) && SystemPigeonInternal.deepEquals(lhs.isCharging, rhs.isCharging) && SystemPigeonInternal.deepEquals(lhs.isLowPowerMode, rhs.isLowPowerMode) && SystemPigeonInternal.deepEquals(lhs.thermal, rhs.thermal) && SystemPigeonInternal.deepEquals(lhs.transport, rhs.transport) && SystemPigeonInternal.deepEquals(lhs.isOnline, rhs.isOnline) && SystemPigeonInternal.deepEquals(lhs.isMetered, rhs.isMetered) && SystemPigeonInternal.deepEquals(lhs.isConstrained, rhs.isConstrained) && SystemPigeonInternal.deepEquals(lhs.hasVpn, rhs.hasVpn) && SystemPigeonInternal.deepEquals(lhs.localAddresses, rhs.localAddresses) && SystemPigeonInternal.deepEquals(lhs.timeZone, rhs.timeZone) && SystemPigeonInternal.deepEquals(lhs.locale, rhs.locale) && SystemPigeonInternal.deepEquals(lhs.isForeground, rhs.isForeground)
+    return SystemPigeonInternal.deepEquals(lhs.batteryPercent, rhs.batteryPercent) && SystemPigeonInternal.deepEquals(lhs.isCharging, rhs.isCharging) && SystemPigeonInternal.deepEquals(lhs.isLowPowerMode, rhs.isLowPowerMode) && SystemPigeonInternal.deepEquals(lhs.thermal, rhs.thermal) && SystemPigeonInternal.deepEquals(lhs.transport, rhs.transport) && SystemPigeonInternal.deepEquals(lhs.isOnline, rhs.isOnline) && SystemPigeonInternal.deepEquals(lhs.isProven, rhs.isProven) && SystemPigeonInternal.deepEquals(lhs.isMetered, rhs.isMetered) && SystemPigeonInternal.deepEquals(lhs.isConstrained, rhs.isConstrained) && SystemPigeonInternal.deepEquals(lhs.hasVpn, rhs.hasVpn) && SystemPigeonInternal.deepEquals(lhs.localAddresses, rhs.localAddresses) && SystemPigeonInternal.deepEquals(lhs.timeZone, rhs.timeZone) && SystemPigeonInternal.deepEquals(lhs.locale, rhs.locale) && SystemPigeonInternal.deepEquals(lhs.isForeground, rhs.isForeground)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -766,6 +774,7 @@ struct NativeStatus: Hashable, CustomStringConvertible {
     SystemPigeonInternal.deepHash(value: thermal, hasher: &hasher)
     SystemPigeonInternal.deepHash(value: transport, hasher: &hasher)
     SystemPigeonInternal.deepHash(value: isOnline, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: isProven, hasher: &hasher)
     SystemPigeonInternal.deepHash(value: isMetered, hasher: &hasher)
     SystemPigeonInternal.deepHash(value: isConstrained, hasher: &hasher)
     SystemPigeonInternal.deepHash(value: hasVpn, hasher: &hasher)
@@ -776,7 +785,7 @@ struct NativeStatus: Hashable, CustomStringConvertible {
   }
 
   public var description: String {
-    return "NativeStatus(batteryPercent: \(String(describing: batteryPercent)), isCharging: \(String(describing: isCharging)), isLowPowerMode: \(String(describing: isLowPowerMode)), thermal: \(String(describing: thermal)), transport: \(String(describing: transport)), isOnline: \(String(describing: isOnline)), isMetered: \(String(describing: isMetered)), isConstrained: \(String(describing: isConstrained)), hasVpn: \(String(describing: hasVpn)), localAddresses: \(String(describing: localAddresses)), timeZone: \(String(describing: timeZone)), locale: \(String(describing: locale)), isForeground: \(String(describing: isForeground)))"
+    return "NativeStatus(batteryPercent: \(String(describing: batteryPercent)), isCharging: \(String(describing: isCharging)), isLowPowerMode: \(String(describing: isLowPowerMode)), thermal: \(String(describing: thermal)), transport: \(String(describing: transport)), isOnline: \(String(describing: isOnline)), isProven: \(String(describing: isProven)), isMetered: \(String(describing: isMetered)), isConstrained: \(String(describing: isConstrained)), hasVpn: \(String(describing: hasVpn)), localAddresses: \(String(describing: localAddresses)), timeZone: \(String(describing: timeZone)), locale: \(String(describing: locale)), isForeground: \(String(describing: isForeground)))"
   }
 }
 
