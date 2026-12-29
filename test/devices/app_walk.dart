@@ -7,6 +7,7 @@ library;
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:fc_daemon/fc_daemon.dart' show WhatsAppFactory, linkedWhatsApp;
 import 'package:fc_native/fc_native.dart' hide ScreenElement;
 import 'package:fc_native/testing.dart';
 import 'package:fc_phone/fc_phone.dart'
@@ -31,18 +32,22 @@ import 'walker.dart';
 
 /// The whole [journey] is one test, because its chapters build on each other.
 /// [before] is for what is on the phone already. `main` begins with
-/// [useRealTime].
+/// [useRealTime]. A journey that comes to WhatsApp brings its own [whatsApp].
 void walkThroughTheApp({
   required Set<String> traits,
   String journey = 'app',
   void Function(AppPaths paths, ModelServer model)? before,
+  WhatsAppFactory whatsApp = linkedWhatsApp,
 }) {
   final text = File('test/devices/$journey.journey').readAsStringSync();
   testWidgets('$journey.journey on ${traits.first}', (tester) async {
     final semantics = tester.ensureSemantics();
     final model = await ModelServer.start();
     addTearDown(model.close);
-    final app = AppPhone(isAndroid: traits.contains('android'));
+    final app = AppPhone(
+      isAndroid: traits.contains('android'),
+      whatsApp: whatsApp,
+    );
     before?.call(app.paths, model);
     final phone = _Phone(tester, app, model);
     final problems = <String>[];

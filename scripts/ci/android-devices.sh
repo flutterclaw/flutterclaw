@@ -6,6 +6,7 @@
 #   scripts/ci/android-devices.sh start <version of the API>
 #   scripts/ci/android-devices.sh tour <light|dark|large|tablet>...
 #   scripts/ci/android-devices.sh app
+#   scripts/ci/android-devices.sh whatsapp
 #
 # Everything it finds goes to build/devices. With MODE=release the app is the one that people get.
 set -euo pipefail
@@ -166,6 +167,15 @@ app() {
   dart run test/devices/companion.dart > "$out/companion.log" 2>&1 &
   real moving || failed=1
   real app || failed=1
+  kill %1 || true
+  return $failed
+}
+
+# The real WhatsApp, until it shows its code. Only by hand.
+whatsapp() {
+  local failed=0
+  dart run test/devices/companion.dart > "$out/companion.log" 2>&1 &
+  real whatsapp || failed=1
   kill %1 || true
   return $failed
 }

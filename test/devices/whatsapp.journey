@@ -1,0 +1,28 @@
+# Asks the real WhatsApp to be linked, as far as that goes without a phone that has it: its servers
+# send the code that somebody would scan. Nothing is asked of any number. These are the servers of
+# somebody else, so it starts only by hand.
+# How steps are written: docs/device-tests.md
+
+chapter code of WhatsApp
+open
+tap Set up this phone
+tap Your own server
+tap Address
+ios: write http://127.0.0.1:8811/v1
+android: write http://10.0.2.2:8811/v1
+tap API key
+write test-key
+tap Connect
+tap Continue
+see I’m Molty
+tap Continue
+see Your phone is now a server
+tap Continue
+android: tap Not now
+see Where do you want to write to it?
+tap WhatsApp
+see Whose number is it?
+shot whatsapp-start
+tap WhatsApp is on another phone
+await QR code to link this phone
+shot whatsapp-code

@@ -6,7 +6,7 @@ every Monday, after a change of the tests themselves, and by hand: do that after
 hand you can also choose a part of it, because Macs are rare on GitHub: a job that none has taken after 15 minutes ends as
 "cancelled", which says nothing about the app. What only a real phone can prove is in [device-checks.md](device-checks.md).
 
-There are three journeys in `test/devices`:
+There are four journeys in `test/devices`:
 
 - **`tour.journey`** shows every important screen, with a life that is made up (`tour_main.dart`). It runs in light, dark, with
   large text and in a large window. Look at its pictures after a change of the design. The iPad shows a sheet beside the
@@ -15,6 +15,8 @@ There are three journeys in `test/devices`:
   answer, an agent that uses another app, and clients of Hermes and OpenClaw that connect to the phone. `companion.dart` plays the model and the other computers.
 - **`moving.journey`** starts it for the first time on a phone with the data of version 1, which `old_home.dart` writes: what has
   arrived, which account is the user's own, and an old chat that goes on.
+- **`whatsapp.journey`** links the app as people get it to the real WhatsApp, until its servers have sent the code that somebody
+  would scan. It asks nothing of any number. It starts only by hand, as `whatsapp`, because these are the servers of somebody else.
 
 `flutter test test/devices` walks through all of them without a phone, so a text that changes or a step that no longer fits is
 noticed in two minutes. The pages, the agents and the gateway are the real ones there too. What the system of a phone shows is played,
