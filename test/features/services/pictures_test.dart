@@ -101,4 +101,47 @@ void main() {
       await tester.shoot('services/add ${look.name}');
     });
   }
+
+  const github = McpProgram(
+    command: 'npx',
+    arguments: ['-y', '@modelcontextprotocol/server-github'],
+    variables: {'GITHUB_TOKEN'},
+    missing: {'GITHUB_TOKEN'},
+  );
+  for (final look in _small) {
+    for (final state in [
+      McpConnectionState.needsConsent,
+      McpConnectionState.needsLinux,
+      McpConnectionState.ready,
+    ]) {
+      testWidgets('program ${state.name} ${look.name}', (tester) async {
+        final app = TestApp()..fillWithSamples();
+        app.thisPhone.services.all.value = [
+          McpServer.program(name: 'github', program: github, state: state),
+        ];
+        await app.pump(tester, at: _one('github'), look: look, picture: true);
+        expect(tester.takeException(), isNull);
+        await tester.shoot('services/program ${state.name} ${look.name}');
+        await tester.ensureVisible(find.text(words.servicesEdit));
+        await tester.tap(find.text(words.servicesEdit));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        await tester.shoot('services/edit ${state.name} ${look.name}');
+      });
+    }
+
+    testWidgets('add a program ${look.name}', (tester) async {
+      final app = TestApp();
+      await app.pump(tester, at: _list, look: look, picture: true);
+      await tester.tap(find.text(words.servicesAdd));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byType(EditableText).first,
+        'GITHUB_TOKEN=abc npx -y @modelcontextprotocol/server-github',
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.shoot('services/add program ${look.name}');
+    });
+  }
 }

@@ -1095,11 +1095,22 @@ final class FakeServices implements Services {
   }
 
   @override
-  Future<McpServer> save(McpServer service, {String? credential}) async {
+  Future<McpServer> save(
+    McpServer service, {
+    String? credential,
+    Map<String, String> headers = const {},
+  }) async {
     await _calls.check('save ${service.name}');
     return _put(
       service.copyWith(
         hasCredential: credential != null || service.hasCredential,
+        headers: {
+          ...?all.value
+              .where((other) => other.name == service.name)
+              .firstOrNull
+              ?.headers,
+          ...headers.keys,
+        }..removeWhere((name) => headers[name] == ''),
         state: service.isEnabled
             ? McpConnectionState.ready
             : McpConnectionState.off,
@@ -1140,7 +1151,10 @@ final class FakeServices implements Services {
           command: program.command,
           arguments: program.arguments,
           variables: program.variables,
-          missing: program.variables.difference(all.keys.toSet()),
+          missing: program.variables.difference({
+            for (final MapEntry(:key, :value) in all.entries)
+              if (value.isNotEmpty) key,
+          }),
           workspaceOf: program.workspaceOf,
         ),
         hasCredential: all.isNotEmpty,

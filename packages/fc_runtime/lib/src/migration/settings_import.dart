@@ -1,6 +1,9 @@
+import 'dart:convert';
+
 import 'package:fc_core/fc_core.dart';
 
 import '../mcp/mcp_names.dart';
+import '../mcp/mcp_server_check.dart';
 import '../mcp/mcp_settings.dart';
 import '../mcp/mcp_words.dart';
 import '../services/models/provider_settings.dart';
@@ -94,14 +97,18 @@ final class SettingsImport {
       final name = _nameOf(given, servers);
       final headers = server.object('headers') ?? const {};
       final token = await _tokenOf(server, headers, name);
-      final others = headers.keys.where(
-        (header) => header.toLowerCase() != 'authorization',
+      final others = {
+        for (final MapEntry(:key, :value) in headers.entries)
+          if (key.toLowerCase() != 'authorization') key.toLowerCase(): '$value',
+      };
+      final canSend = others.entries.every(
+        (header) => isHeader(header.key, header.value),
       );
       final isSafe =
           url.isScheme('https') || ProviderSettings.isHomeAddress(url);
       final isClean = !SecretTransfer.isIn('$url');
       final wasOn = server.boolean('enabled') ?? true;
-      final isOn = wasOn && isSafe && isClean && others.isEmpty;
+      final isOn = wasOn && isSafe && isClean && canSend;
       servers[name] = {
         'url': '${isClean ? url : url.replace(query: '')}'.replaceFirst(
           RegExp(r'\?$'),
@@ -114,6 +121,13 @@ final class SettingsImport {
         _secrets.keep('mcp_token_$name', token);
         // Ties the token to the server, as the runtime does.
         _home.meta.write('app.mcp.origin.$name', originOfServer(url));
+      }
+      if (others.isNotEmpty && canSend) {
+        _secrets.keep(McpSettings.headersSecretOf(name), jsonEncode(others));
+        _home.meta.write(
+          'app.${McpSettings.headersKeyOf(name)}',
+          McpSettings.headersNote(url, others.keys),
+        );
       }
       if (wasOn && !isOn) {
         _journal.note(MigrationNoticeKind.mcpServerOff, {

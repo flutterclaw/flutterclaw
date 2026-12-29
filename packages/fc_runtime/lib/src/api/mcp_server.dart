@@ -93,6 +93,8 @@ final class McpServer {
   const McpServer({
     required this.name,
     required Uri this.url,
+    this.title,
+    this.headers = const {},
     this.isEnabled = true,
     this.agentIds,
     this.hasCredential = false,
@@ -105,6 +107,7 @@ final class McpServer {
   const McpServer.program({
     required this.name,
     required McpProgram this.program,
+    this.title,
     this.isEnabled = true,
     this.agentIds,
     this.hasCredential = false,
@@ -112,12 +115,15 @@ final class McpServer {
     this.toolCount = 0,
     this.error,
     this.step,
-  }) : url = null;
+  }) : url = null,
+       headers = const {};
 
   const McpServer._({
     required this.name,
     required this.url,
     required this.program,
+    required this.title,
+    required this.headers,
     required this.isEnabled,
     required this.agentIds,
     required this.hasCredential,
@@ -130,18 +136,26 @@ final class McpServer {
   /// Lowercase identifier; part of the tool names.
   final String name;
 
+  /// What people call it, if that is more than [name] can say. It may change at
+  /// any time, while [name] is part of rules and of old conversations.
+  final String? title;
+
   /// Null for a program.
   final Uri? url;
 
   /// Null for a server with an address.
   final McpProgram? program;
+
+  /// Names of the headers that go to [url] with every request, besides the
+  /// token. Their values are in the keychain and are not shown again.
+  final Set<String> headers;
   final bool isEnabled;
 
   /// Agents that may use it. Null means all, an empty set none.
   final Set<String>? agentIds;
 
-  /// Whether something for it is in the keychain: a token, or the values of the
-  /// variables of a program.
+  /// Whether its token is in the keychain, or for a program the values of its
+  /// variables.
   final bool hasCredential;
   final McpConnectionState state;
   final int toolCount;
@@ -152,6 +166,8 @@ final class McpServer {
   final McpStep? step;
 
   McpServer copyWith({
+    String? Function()? title,
+    Set<String>? headers,
     bool? isEnabled,
     Set<String>? Function()? agentIds,
     McpProgram? program,
@@ -164,6 +180,8 @@ final class McpServer {
     name: name,
     url: url,
     program: program ?? this.program,
+    title: title == null ? this.title : title(),
+    headers: headers ?? this.headers,
     isEnabled: isEnabled ?? this.isEnabled,
     agentIds: agentIds == null ? this.agentIds : agentIds(),
     hasCredential: hasCredential ?? this.hasCredential,

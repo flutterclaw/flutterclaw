@@ -3,8 +3,15 @@ import 'package:fc_design/fc_design.dart';
 import '../../app/parts/said.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
+import 'service_names.dart';
 
 extension ServiceWords on Words {
+  /// What people call [service].
+  String serviceName(McpServer service) => switch (service.title) {
+    final title? => revealed(title),
+    null => serviceTitle(service.name),
+  };
+
   /// One line about how a service is doing.
   String serviceState(McpServer service) => switch (service.state) {
     _ when !service.isEnabled => servicesOff,

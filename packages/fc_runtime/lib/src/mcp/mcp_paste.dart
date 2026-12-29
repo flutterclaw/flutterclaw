@@ -7,6 +7,7 @@ import 'package:yaml/yaml.dart';
 import '../api/mcp_server.dart';
 import '../tools/pipeline/json_limits.dart';
 import 'mcp_program_kind.dart';
+import 'mcp_server_check.dart';
 import 'mcp_words.dart';
 
 /// Why nothing can be made of a text that is not an address.
@@ -31,7 +32,7 @@ final class McpWish {
     this.program,
     this.values = const {},
     this.token,
-    this.hasOtherHeaders = false,
+    this.headers = const {},
   });
 
   /// As it was called there, or a name made from the program. Empty when there
@@ -49,14 +50,17 @@ final class McpWish {
   /// The bearer token that came with a [url].
   final String? token;
 
-  /// Whether it wants headers that this app cannot send.
-  final bool hasOtherHeaders;
+  /// The other headers it wants, with an empty text for an example.
+  final Map<String, String> headers;
 }
 
 /// Reads servers out of what people copy from a page about one: a command, or
 /// the configuration of another program in JSON or YAML, whole or in part.
 ///
 /// [isAddress] says that it is neither, so that it can be an address.
+///
+/// `known` are the variables of a program whose command is being changed. They
+/// stay, as they are written, while the text is a command.
 final class McpPaste {
   const McpPaste._({
     this.wishes = const [],
@@ -64,7 +68,7 @@ final class McpPaste {
     this.isAddress = false,
   });
 
-  factory McpPaste.read(String text) {
+  factory McpPaste.read(String text, {Set<String> known = const {}}) {
     final typed = text.trim();
     if (typed.length > _maxLength) return _unreadable;
     if (_configuration.hasMatch(typed)) return _fromConfiguration(typed);
@@ -76,7 +80,7 @@ final class McpPaste {
     if (words == null) {
       return const McpPaste._(problem: McpPasteProblem.severalCommands);
     }
-    final values = <String, String>{};
+    final values = {for (final name in known) name: ''};
     var first = 0;
     for (; first < words.length; first++) {
       final match = _assignment.firstMatch(words[first]);
@@ -180,7 +184,7 @@ final class McpPaste {
     if (_addressOf(entry) case final url?) {
       final headers = entry.object('headers') ?? const {};
       String? token;
-      var others = false;
+      final others = <String, String>{};
       for (final MapEntry(:key, :value) in headers.entries) {
         final bearer = RegExp(
           r'^\s*bearer\s+(.*)$',
@@ -188,16 +192,11 @@ final class McpPaste {
         ).firstMatch('$value')?[1];
         if (key.toLowerCase() == 'authorization' && bearer != null) {
           token = isExampleValue(bearer) ? null : bearer.trim();
-        } else {
-          others = true;
+        } else if (isHeader(key, '$value')) {
+          others[key] = isExampleValue('$value') ? '' : '$value'.trim();
         }
       }
-      return McpWish(
-        name: name,
-        url: url,
-        token: token,
-        hasOtherHeaders: others,
-      );
+      return McpWish(name: name, url: url, token: token, headers: others);
     }
     final command = switch (entry['command']) {
       // Some programs take the whole line here.

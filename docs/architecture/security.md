@@ -530,6 +530,23 @@ A tool of an MCP server is asked about again when the server changes its descrip
 unless it says that it only reads. Everything the server sends, also its errors, is
 marked as text of others.
 
+An MCP server that is started by a command is a program of a stranger on the phone:
+
+- Only the page in the app adds or changes one, after it has shown the command, where the program
+  is downloaded from, what is installed for it and what it may do. Agents, clients and changes of the
+  configuration are refused. One that came another way, from version 1 or a backup, waits: the
+  keychain has the fingerprint of what the owner allowed, and nothing else starts.
+- It runs in the sandbox of Linux, with a home of its own. It sees no files of agents and of other
+  services, unless the owner gives it those of one agent. It can use the internet.
+- The values of its variables are in the keychain and reach only its environment. They are not in
+  the configuration, in the script that starts it or in the log that the page shows. What looks like
+  a secret in a pasted command becomes a variable.
+
+The token and other headers for a server with an address belong to its host. When a service is
+changed to another host or another program, its values and files are deleted, and what was
+allowed for its tools does not count any more: a permission names the tool as it was described and
+whose it is. The page says so before it is saved.
+
 A skill is text that the agent follows, so installing one is trusting its author. An
 agent can search for skills and ask to install one (`skill_hub`, for the owner, not in
 routines). The card says where it comes from, what the check found and what its author

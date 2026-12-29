@@ -11,6 +11,8 @@ export 'package:fc_runtime/fc_runtime.dart'
         McpServer,
         McpStep,
         McpWish,
+        isHeader,
+        isVariableName,
         ShellExecutor,
         ToolDescriptor;
 
@@ -26,7 +28,12 @@ abstract interface class Services {
   /// Adds a service or changes the choices about one, and connects to it.
   /// Without a [credential] the stored one stays, unless the address is another
   /// one.
-  Future<McpServer> save(McpServer service, {String? credential});
+  /// [headers] are values for headers it wants besides; an empty one is removed.
+  Future<McpServer> save(
+    McpServer service, {
+    String? credential,
+    Map<String, String> headers = const {},
+  });
 
   /// Adds or changes a service that is a program, and allows it to run: only for
   /// a page that has just shown what will run. [values] are those of its

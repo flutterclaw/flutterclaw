@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/services.dart' show TextInputAction;
 import 'package:flutter/widgets.dart';
@@ -32,10 +34,31 @@ class DraftFields extends StatelessWidget {
   /// The last field was left with the key of the keyboard for it.
   final VoidCallback onDone;
 
+  Future<void> _addValue(BuildContext context) async {
+    final words = context.words;
+    final typed = await showFcPrompt(
+      context,
+      title: draft.isProgram
+          ? words.servicesVariableAdd
+          : words.servicesHeaderAdd,
+      message: words.servicesValueName,
+      hint: draft.isProgram ? 'API_KEY' : 'X-API-Key',
+      confirm: words.appAdd,
+    );
+    final name = typed?.trim() ?? '';
+    if (name.isEmpty || !context.mounted) return;
+    if (!draft.canName(name)) {
+      return showFcNotice(context, words.servicesValueBadName);
+    }
+    draft.add(name);
+    onChanged();
+  }
+
   @override
   Widget build(BuildContext context) {
     final words = context.words;
     final program = draft.program;
+    final hasValues = draft.values.isNotEmpty;
     final suggestion = draft.suggestion;
     final title = suggestion.isEmpty
         ? words.servicesNameHint
@@ -64,7 +87,6 @@ class DraftFields extends StatelessWidget {
           ),
         if (!isOneOfMany || isOpen) ...[
           FcSection(
-            footer: draft.wish.hasOtherHeaders ? words.servicesHeaders : null,
             children: [
               FcFieldRow(
                 label: words.servicesName,
@@ -83,6 +105,7 @@ class DraftFields extends StatelessWidget {
                 FcFieldRow(
                   label: words.servicesKey,
                   controller: draft.key,
+                  hint: draft.isKeySaved ? words.servicesKeySaved : null,
                   secret: true,
                   pasteButton: true,
                   autocorrect: false,
@@ -91,19 +114,41 @@ class DraftFields extends StatelessWidget {
                   onSubmitted: (_) => onDone(),
                 ),
               ],
-            )
-          else ...[
-            if (draft.values.isNotEmpty)
-              FcSection(
-                header: words.servicesVariables,
-                footer: words.servicesVariablesText,
-                children: [
-                  for (final MapEntry(:key, :value) in draft.values.entries)
-                    VariableField(name: key, controller: value),
-                ],
+            ),
+          FcSection(
+            header: hasValues
+                ? program == null
+                      ? words.servicesHeaders
+                      : words.servicesVariables
+                : null,
+            footer: hasValues
+                ? program == null
+                      ? words.servicesHeadersText
+                      : words.servicesVariablesText
+                : null,
+            children: [
+              for (final MapEntry(:key, :value) in draft.values.entries)
+                VariableField(
+                  key: ObjectKey(value),
+                  name: key,
+                  controller: value,
+                  isSaved: draft.isSaved(key),
+                  onChanged: onChanged,
+                  onRemove: () {
+                    draft.remove(key);
+                    onChanged();
+                  },
+                ),
+              FcButtonRow(
+                label: program == null
+                    ? words.servicesHeaderAdd
+                    : words.servicesVariableAdd,
+                icon: FcIcon.add,
+                onPressed: () => unawaited(_addValue(context)),
               ),
-            ProgramCard(program: program),
-          ],
+            ],
+          ),
+          if (program != null) ProgramCard(program: program),
         ],
       ],
     );

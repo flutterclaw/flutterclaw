@@ -101,7 +101,7 @@ The numbers are those of the audit of December 2026. The tests are below `packag
 | **S-05** Slack and Signal had no rule for direct messages | The same `decideAccess` for all messengers | `access_policy_test`: *direct messages*; `inbox_test`: *from a stranger never reaches the model* |
 | **S-06** Text of web pages came in unmarked, and link previews as a message of the system | Text of others is wrapped, and imitated marks are taken apart. No links are loaded unasked. After such text the user is asked again | `executor_test`: *from strangers cannot leave their wrapper*; `tool_policy_test`: *text of strangers*; `standing_text_test` |
 | **S-07** The gateway took any page, any size and any number of guesses, one token could do everything, and errors told internals | Rules for `Host` and `Origin`, 64 KB before the sign-in for OpenClaw, limits for connections, delays, tokens stored as hashes, scopes for each method | `guards_test`, `crowd_test`; `http_listener_test`: *a failure of a module says nothing about it*, *nobody sends much before signing in*; `openclaw/catalog/decisions_test`: *a reader can change nothing* |
-| **S-08** The agent could add MCP servers and start programs with them | No tool adds a server or changes the settings of the gateway, clients need the right to administer, and only HTTP is possible | `own_settings_test`; `rest/lists_test`: *are added over HTTP only*, *changes need an administrator* |
+| **S-08** The agent could add MCP servers and start programs with them | No tool adds a server or changes the settings of the gateway, clients need the right to administer, and only the page in the app adds a program, which runs in the sandbox after the owner has seen what it is | `own_settings_test`; `rest/lists_test`: *are added over HTTP only*, *changes need an administrator* |
 | **S-09** A new file below a linked folder could lie outside the workspace | `WorkspacePaths` resolves the nearest folder that exists | `workspace_path_test`: *may not lead outside, also not for a file that is new* |
 | **S-10** The name of a skill was used as a path, for writing and deleting, and a skill from the net was installed without a question | Names have a fixed form, archives are checked, and a tool of the agent installs from the net only after the user has agreed to this one skill | `local_skills_test`: *names and files cannot leave the directory*; `skill_package_test`: *refuses*; `skill_hub_tool_test`: *asks also with the mode that never asks* |
 | **S-11** The agent could read the cookies of any site | No tool of the browser reads or sets cookies, or runs scripts of the agent | `browser_limits_test` |
@@ -122,8 +122,8 @@ The audit named these as well, as reasons not to ship:
 
 ## What a phone does not have, on purpose
 
-- **Plugins and Code Mode.** Both need a JavaScript runtime. Tools of others come as MCP servers over HTTP.
-- **Programs as MCP servers**, and coding agents as a backend.
+- **Plugins and Code Mode.** Both need a JavaScript runtime. Tools of others come as MCP servers.
+- **Coding agents as a backend.**
 - **A Linux on iOS**, and one in the edition for Google Play. The stores do not allow it.
 - **The files of OpenClaw.** We speak its protocol. `openclaw.json` and its workspace are neither read nor written.
 - **The Control UI.** It comes from a gateway on a computer and can be pointed at the phone.

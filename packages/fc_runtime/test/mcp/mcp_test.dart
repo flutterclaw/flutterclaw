@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:fc_runtime/src/mcp/mcp.dart';
 import 'package:fc_runtime/src/mcp/mcp_connection.dart';
+import 'package:fc_runtime/src/mcp/mcp_tool.dart';
 
 import '../tools/support/tool_fixture.dart';
 import '../tools/support/web_server.dart' show TestServer, mentions;
@@ -419,7 +420,7 @@ void main() {
       final connection = McpConnection(
         url: server.url,
         http: testHttp(),
-        credential: () async => null,
+        credentials: () async => const {},
         appVersion: '2.0.0',
         onToolsChanged: () {},
         resumeDelay: Duration.zero,
@@ -718,6 +719,76 @@ void main() {
       expect(values, isNot(contains('mcp_token_home')));
     });
 
+    test('can be in other headers', () async {
+      final server = await FakeMcpServer.start(
+        '2026-07-28',
+        address: '127.0.0.2',
+      );
+      final url = Uri.parse('http://127.0.0.2:${server.port}/mcp');
+      final saved = await fixture.mcp.save(
+        McpServer(name: 'home', url: url),
+        headers: const {'X-API-Key': 'secret-key', 'X-Team': 'blue'},
+      );
+      expect(saved.headers, {'x-api-key', 'x-team'});
+      expect(saved.hasCredential, isFalse);
+      expect(server.seen.last.headers['x-api-key'], 'secret-key');
+      expect(
+        jsonEncode(fixture.kernel.config.value('')),
+        isNot(contains('secret-key')),
+      );
+      // One can go, and what is not named stays.
+      final less = await fixture.mcp.save(
+        saved.copyWith(title: () => 'Our house'),
+        headers: const {'x-team': ''},
+      );
+      expect(less.headers, {'x-api-key'});
+      expect(less.title, 'Our house');
+      expect(server.seen.last.headers, isNot(contains('x-team')));
+      expect(server.seen.last.headers['x-api-key'], 'secret-key');
+
+      // They belong to this server.
+      final other = await FakeMcpServer.start(
+        '2026-07-28',
+        address: '127.0.0.2',
+      );
+      final moved = await fixture.mcp.save(
+        McpServer(
+          name: 'home',
+          url: Uri.parse('http://127.0.0.2:${other.port}/mcp'),
+        ),
+      );
+      expect(moved.headers, isEmpty);
+      for (final seen in other.seen) {
+        expect(seen.headers, isNot(contains('x-api-key')));
+      }
+      expect(fixture.host.secrets.values, isEmpty);
+    });
+
+    test('are refused in headers that are not free', () async {
+      for (final headers in const [
+        {'Host': 'x'},
+        {'Mcp-Session-Id': 'x'},
+        {'a b': 'x'},
+        {'X-Key': 'a\r\nb: c'},
+      ]) {
+        await expectLater(
+          fixture.mcp.save(
+            McpServer(name: 'web', url: Uri.parse('https://example.com/mcp')),
+            headers: headers,
+          ),
+          throwsA(isA<RuntimeRefusal>()),
+          reason: '$headers',
+        );
+      }
+      await expectLater(
+        fixture.mcp.save(
+          McpServer(name: 'web', url: Uri.parse('http://example.com/mcp')),
+          headers: const {'X-Key': 'a'},
+        ),
+        throwsA(isA<RuntimeRefusal>()),
+      );
+    });
+
     test('stay until they are removed', () async {
       final server = await FakeMcpServer.start(
         '2026-07-28',
@@ -820,6 +891,36 @@ void main() {
       );
     },
   );
+
+  test('what was allowed is not for a server at another host', () async {
+    final server = await FakeMcpServer.start('2026-07-28');
+    server.tools = [FakeMcpServer.tool('send', annotations: const {})];
+    await add(server);
+    McpTool tool() => fixture.mcp.toolsOf('default').single as McpTool;
+    final before = tool().definitionScope;
+    fixture.kernel.store.rules.add(
+      ApprovalRule(
+        id: 'rule',
+        agentId: 'default',
+        toolName: 'mcp_fake_send',
+        scope: before,
+        label: 'Send',
+        createdAt: fixture.kernel.now,
+      ),
+    );
+    final now = fixture.mcp.servers.single;
+    // Another path is still the same server.
+    await fixture.mcp.save(now.copyWith(title: () => 'Letters'));
+    expect(tool().definitionScope, before);
+    expect(fixture.kernel.store.rules.all(), hasLength(1));
+
+    // It offers a tool that looks the same.
+    final other = await FakeMcpServer.start('2026-07-28');
+    other.tools = server.tools;
+    await add(other);
+    expect(tool().definitionScope, isNot(before));
+    expect(fixture.kernel.store.rules.all(), isEmpty);
+  });
 
   test('a permission for a routine is for the tool as it was', () async {
     final server = await FakeMcpServer.start('2026-07-28');

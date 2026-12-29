@@ -19,8 +19,9 @@ final class McpProgramKind {
   const McpProgramKind._({
     this.registry,
     this.package,
-    this.needs = const [],
-    this.isContainer = false,
+    required this.needs,
+    required this.source,
+    required this.isContainer,
   });
 
   factory McpProgramKind.of(McpProgram program) {
@@ -31,34 +32,29 @@ final class McpProgramKind {
       // Both launchers fetch from a repository with it.
       if (arguments.any((argument) => argument.contains(_repository))) 'git',
     ];
-    final (registry, package) = switch (launcher) {
-      'npx' || 'pnpx' => (
-        McpRegistry.npm,
-        _package(arguments, named: const {'-p', '--package'}),
-      ),
-      'npm' when arguments.firstOrNull == 'exec' => (
-        McpRegistry.npm,
-        _package(arguments.skip(1), named: const {'-p', '--package'}),
-      ),
-      'pnpm' || 'yarn' when arguments.firstOrNull == 'dlx' => (
-        McpRegistry.npm,
-        _package(arguments.skip(1), named: const {'-p', '--package'}),
-      ),
-      'uvx' => (McpRegistry.pypi, _package(arguments, named: _from)),
+    final first = arguments.firstOrNull;
+    final (registry, launched) = switch (launcher) {
+      'npx' || 'pnpx' => (McpRegistry.npm, _launched(program, 0)),
+      'npm' when first == 'exec' => (McpRegistry.npm, _launched(program, 1)),
+      'pnpm' ||
+      'yarn' when first == 'dlx' => (McpRegistry.npm, _launched(program, 1)),
+      'uvx' => (McpRegistry.pypi, _launched(program, 0, named: _from)),
       'uv' when arguments.take(2).join(' ') == 'tool run' => (
         McpRegistry.pypi,
-        _package(arguments.skip(2), named: _from),
+        _launched(program, 2, named: _from),
       ),
-      'pipx' when arguments.firstOrNull == 'run' => (
+      'pipx' when first == 'run' => (
         McpRegistry.pypi,
-        _package(arguments.skip(1), named: const {'--spec'}),
+        _launched(program, 1, named: const {'--spec'}),
       ),
       _ => (null, null),
     };
+    final package = launched?.package;
     return McpProgramKind._(
       registry: package == null ? null : registry,
       package: package,
       needs: needs,
+      source: launched?.source ?? program.line,
       isContainer: const {'docker', 'podman', 'nerdctl'}.contains(launcher),
     );
   }
@@ -67,6 +63,11 @@ final class McpProgramKind {
   /// can be told from the command.
   final McpRegistry? registry;
   final String? package;
+
+  /// What is started, without what may change while it stays the same program:
+  /// the version of a [package] and what the program itself is told. Of a program
+  /// that is not a package everything counts.
+  final String source;
 
   /// Packages of Alpine that have to be there.
   final List<String> needs;
@@ -96,6 +97,10 @@ final class McpProgramKind {
     r'^(?:git\+|git:|github:|gitlab:|bitbucket:)',
   );
 
+  /// The version of a package, but not the scope in front of its name and not
+  /// another package that takes its place.
+  static final RegExp _version = RegExp(r'(?<=.)(?:@|[=<>~!]=)[\w.^~<>=*+-]*$');
+
   /// Options of the launchers that are followed by a value.
   static const Set<String> _withValue = {
     '--python', '--with', '--with-editable', '--index', '--index-url', //
@@ -103,29 +108,43 @@ final class McpProgramKind {
     '--prefix', '--userconfig', '--loglevel', '-c', '--call',
   };
 
-  /// The package in the arguments of a launcher: what an option of [named] says,
-  /// or else the first that is no option.
-  static String? _package(
-    Iterable<String> arguments, {
-    required Set<String> named,
+  /// The package that [program] makes a launcher start: what an option of
+  /// [named] says, or else the first word that is no option. The launcher reads
+  /// its [arguments] up to that word, and the rest is meant for the program.
+  static ({String? package, String source}) _launched(
+    McpProgram program,
+    int from, {
+    Set<String> named = const {'-p', '--package'},
   }) {
-    final words = arguments.toList();
-    String? first;
-    for (var i = 0; i < words.length; i++) {
+    final words = program.arguments;
+    String? package;
+    var i = from;
+    for (; i < words.length; i++) {
       final word = words[i];
       final [option, ...rest] = word.split('=');
       if (named.contains(option)) {
-        return rest.isEmpty ? words.elementAtOrNull(i + 1) : rest.join('=');
-      }
-      if (first != null) continue;
-      if (_withValue.contains(word)) {
+        package ??= rest.isEmpty ? words.elementAtOrNull(++i) : rest.join('=');
+      } else if (_withValue.contains(word)) {
         i++;
       } else if (!word.startsWith('-')) {
-        first = word;
+        package ??= word;
+        i++;
+        break;
       }
-      // What comes behind the program is meant for the program.
-      if (first != null) break;
     }
-    return first;
+    if (package == null) return (package: null, source: program.line);
+    final plain = package.replaceFirst(_version, '');
+    return (
+      package: package,
+      source: McpProgram(
+        command: program.command,
+        arguments: [
+          for (final word in words.take(i))
+            word.endsWith(package)
+                ? '${word.substring(0, word.length - package.length)}$plain'
+                : word,
+        ],
+      ).line,
+    );
   }
 }

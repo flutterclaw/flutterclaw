@@ -1209,7 +1209,6 @@
   "The phone has no setting “{name}” for a server.": "โทรศัพท์ไม่มีการตั้งค่า “{name}” สำหรับเซิร์ฟเวอร์",
   "A server needs the address it listens on.": "เซิร์ฟเวอร์ต้องมีที่อยู่ที่รอรับการเชื่อมต่อ",
   "Sign in to this server on the phone.": "ลงชื่อเข้าใช้เซิร์ฟเวอร์นี้บนโทรศัพท์",
-  "Only a bearer token can be sent to a server.": "ส่งได้เฉพาะ bearer token ไปยังเซิร์ฟเวอร์",
   "The server asks to sign in.": "เซิร์ฟเวอร์ขอให้ลงชื่อเข้าใช้",
   "The server is not connected.": "ไม่ได้เชื่อมต่อเซิร์ฟเวอร์",
   "Set it up in FlutterClaw on the phone.": "ตั้งค่าใน FlutterClaw บนโทรศัพท์",

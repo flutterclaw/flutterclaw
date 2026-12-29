@@ -1209,7 +1209,6 @@
   "The phone has no setting “{name}” for a server.": "Điện thoại không có cài đặt “{name}” cho máy chủ.",
   "A server needs the address it listens on.": "Máy chủ cần địa chỉ để lắng nghe.",
   "Sign in to this server on the phone.": "Hãy đăng nhập vào máy chủ này trên điện thoại.",
-  "Only a bearer token can be sent to a server.": "Chỉ gửi được bearer token đến máy chủ.",
   "The server asks to sign in.": "Máy chủ yêu cầu đăng nhập.",
   "The server is not connected.": "Máy chủ chưa được kết nối.",
   "Set it up in FlutterClaw on the phone.": "Hãy thiết lập trong FlutterClaw trên điện thoại.",

@@ -531,6 +531,14 @@ JsonMap configSchemaIn(Phrases say) => {
               'the agents.',
             ),
           },
+          'title': {
+            'type': 'string',
+            'title': say('Name for people'),
+            'description': say(
+              'What the app and the agents call it. Without this setting it is '
+              'the name of the entry.',
+            ),
+          },
           'enabled': {
             'type': 'boolean',
             'title': say('Enabled'),

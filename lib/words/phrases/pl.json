@@ -1209,7 +1209,6 @@
   "The phone has no setting “{name}” for a server.": "Telefon nie ma dla serwera ustawienia „{name}”.",
   "A server needs the address it listens on.": "Serwer wymaga adresu, na którym nasłuchuje.",
   "Sign in to this server on the phone.": "Zaloguj się do tego serwera na telefonie.",
-  "Only a bearer token can be sent to a server.": "Do serwera można wysłać tylko token typu bearer.",
   "The server asks to sign in.": "Serwer prosi o zalogowanie.",
   "The server is not connected.": "Serwer nie jest połączony.",
   "Set it up in FlutterClaw on the phone.": "Skonfiguruj to w FlutterClaw na telefonie.",

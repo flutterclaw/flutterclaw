@@ -1209,7 +1209,6 @@
   "The phone has no setting “{name}” for a server.": "Telefonda bir sunucu için “{name}” adlı bir ayar yok.",
   "A server needs the address it listens on.": "Sunucu için, dinlediği adres gerekir.",
   "Sign in to this server on the phone.": "Bu sunucuda telefondan oturum açın.",
-  "Only a bearer token can be sent to a server.": "Sunucuya yalnızca bearer token gönderilebilir.",
   "The server asks to sign in.": "Sunucu oturum açılmasını istiyor.",
   "The server is not connected.": "Sunucu bağlı değil.",
   "Set it up in FlutterClaw on the phone.": "Telefondaki FlutterClaw’da kurun.",

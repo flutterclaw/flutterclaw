@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/features/services/service_names.dart';
 import 'package:flutterclaw/features/services/service_page.dart';
+import 'package:flutterclaw/features/services/variable_field.dart';
 
 import '../accounts/accounts_world.dart';
 
@@ -115,6 +116,174 @@ void main() {
     expect(find.text(words.troubleOffline), findsOneWidget);
     expect(find.text('https://example.com/mcp'), findsOneWidget);
     expect(app.navigator.place.covers.single.trail, [const ServicesSpot()]);
+  });
+
+  Finder button(String label) => find.widgetWithText(FcButton, label);
+  Finder field(String name) => find.descendant(
+    of: find.widgetWithText(VariableField, name),
+    matching: find.byType(EditableText),
+  );
+
+  testWidgets('a command says what will run before it does', (tester) async {
+    final app = _app();
+    await _openAdd(tester, app);
+    await _type(tester, 'npx -y @a/server-github --token=abc', 0);
+    expect(find.text(words.servicesRunFrom('npm')), findsOneWidget);
+    expect(find.text(words.servicesRunNeeds('nodejs, npm')), findsOneWidget);
+    expect(find.text(words.servicesLinux), findsOneWidget);
+    await _tap(tester, button(words.phoneLinuxInstall));
+    expect(app.linux.calls, ['install']);
+    await tester.ensureVisible(button(words.servicesAllow));
+    await tester.tap(button(words.servicesAllow));
+    // It is still starting, which never comes to rest.
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(app.thisPhone.calls, contains('allow github'));
+    expect(app.thisPhone.services.values['github'], {'TOKEN': 'abc'});
+    expect(_server(app, 'github').program!.arguments.last, r'--token=${TOKEN}');
+  });
+
+  testWidgets('the configuration of a page can have several', (tester) async {
+    final app = _app();
+    await _openAdd(tester, app);
+    await _type(tester, '{"mcpServers": {"a": ', 0);
+    expect(find.text(words.servicesUnreadable), findsOneWidget);
+    await _type(tester, '''
+{"mcpServers": {
+  "one": {"url": "https://one.example/mcp", "headers": {"X-Team": "blue"}},
+  "two": {"command": "docker", "args": ["run", "x"]},
+  "three": {"url": "https://three.example/mcp"}
+}}''', 0);
+    expect(find.text(words.servicesContainer), findsOneWidget);
+    await _tap(tester, button(words.servicesAllConnect(2)));
+    expect(app.thisPhone.calls, ['save one', 'save three']);
+    expect(_server(app, 'one').headers, {'x-team'});
+  });
+
+  testWidgets('a program from version 1 waits to be allowed', (tester) async {
+    final app = _app();
+    app.thisPhone.services.programState = McpConnectionState.ready;
+    app.thisPhone.services.all.value = [
+      const McpServer.program(
+        name: 'files',
+        program: McpProgram(command: 'npx', arguments: ['files']),
+        state: McpConnectionState.needsConsent,
+      ),
+    ];
+    await app.pump(tester, at: _one('files'), look: tall);
+    expect(find.text(words.servicesConsent), findsOneWidget);
+    expect(app.thisPhone.calls, isEmpty);
+    await _tap(tester, button(words.servicesAllow));
+    expect(app.thisPhone.calls, ['allow files']);
+    expect(find.text(words.servicesConsent), findsNothing);
+  });
+
+  testWidgets('what a program wrote can be read', (tester) async {
+    final app = _app();
+    app.thisPhone.services.outputs['files'] = 'Error: no token';
+    app.thisPhone.services.all.value = [
+      const McpServer.program(
+        name: 'files',
+        program: McpProgram(command: 'npx', arguments: ['files']),
+        state: McpConnectionState.failed,
+      ),
+    ];
+    await app.pump(tester, at: _one('files'), look: tall);
+    await _tap(tester, find.text(words.servicesOutput));
+    expect(find.text('Error: no token'), findsOneWidget);
+  });
+
+  testWidgets('its name is changed and nothing else', (tester) async {
+    final app = _app();
+    await app.pump(tester, at: _one('notion'), look: tall);
+    await _tap(tester, find.text(words.servicesEdit));
+    await _type(tester, 'home', 1);
+    expect(find.text(words.servicesNameTaken), findsOneWidget);
+    await _type(tester, 'Our Wiki', 1);
+    await _tap(tester, button(words.appSave));
+    expect(app.thisPhone.calls, ['save notion']);
+    expect(_server(app, 'notion').title, 'Our Wiki');
+    expect(_server(app, 'notion').hasCredential, isTrue);
+    expect(find.text('Our Wiki'), findsWidgets);
+  });
+
+  testWidgets('another host is said to be another service', (tester) async {
+    final app = _app();
+    await app.pump(tester, at: _one('notion'), look: tall);
+    await _tap(tester, find.text(words.servicesEdit));
+    await _type(tester, 'https://mcp.notion.example/v2', 0);
+    expect(find.text(words.servicesOther), findsNothing);
+    await _type(tester, 'http://mcp.notion.example/v2', 0);
+    expect(find.text(words.servicesNotPrivate), findsOneWidget);
+    expect(tester.widget<FcButton>(button(words.appSave)).onPressed, isNull);
+    await _type(tester, 'https://other.example/mcp', 0);
+    expect(find.text(words.servicesOther), findsOneWidget);
+    await _tap(tester, button(words.appSave));
+    expect(_server(app, 'notion').url!.host, 'other.example');
+  });
+
+  testWidgets('a header is added and taken away', (tester) async {
+    final app = _app();
+    await app.pump(tester, at: _one('notion'), look: tall);
+    Future<void> addHeader(String name) async {
+      await _tap(tester, find.text(words.servicesHeaderAdd));
+      await tester.enterText(find.byType(EditableText).last, name);
+      await _tap(tester, find.text(words.appAdd));
+    }
+
+    await _tap(tester, find.text(words.servicesEdit));
+    await addHeader('Host');
+    expect(find.text(words.servicesValueBadName), findsOneWidget);
+    await addHeader('X-Team');
+    await tester.enterText(field('x-team'), 'blue');
+    await _tap(tester, button(words.appSave));
+    expect(_server(app, 'notion').headers, {'x-team'});
+    await _tap(tester, find.text(words.servicesEdit));
+    await _tap(
+      tester,
+      find.bySemanticsLabel(words.servicesValueRemove('x-team')),
+    );
+    await _tap(tester, button(words.appSave));
+    expect(_server(app, 'notion').headers, isEmpty);
+  });
+
+  testWidgets('a changed command is allowed again', (tester) async {
+    final app = _app();
+    app.thisPhone.services
+      ..programState = McpConnectionState.ready
+      ..all.value = [
+        const McpServer.program(
+          name: 'files',
+          program: McpProgram(
+            command: 'npx',
+            arguments: ['files', r'--key=${api_key}'],
+            variables: {'api_key'},
+            workspaceOf: 'default',
+          ),
+          hasCredential: true,
+          state: McpConnectionState.ready,
+        ),
+      ];
+    await app.pump(tester, at: _one('files'), look: tall);
+    await _tap(tester, find.text(words.servicesEdit));
+    // Nothing runs that did not run before.
+    expect(button(words.appSave), findsOneWidget);
+    await _type(tester, r'npx files@2 --key=${api_key} "', 0);
+    expect(find.text(words.servicesOneCommand), findsOneWidget);
+    await _type(tester, r'npx files@2 --key=${api_key}', 0);
+    expect(find.text(words.servicesOther), findsNothing);
+    expect(button(words.appSave), findsNothing);
+    await _tap(tester, button(words.servicesAllow));
+    var program = _server(app, 'files').program!;
+    expect(program.arguments, ['files@2', r'--key=${api_key}']);
+    expect(program.workspaceOf, 'default');
+
+    await _tap(tester, find.text(words.servicesEdit));
+    await _type(tester, 'npx others', 0);
+    expect(find.text(words.servicesOther), findsOneWidget);
+    await _tap(tester, button(words.servicesAllow));
+    program = _server(app, 'files').program!;
+    expect(program.workspaceOf, isNull);
   });
 
   testWidgets('a missing key is entered where it is said', (tester) async {

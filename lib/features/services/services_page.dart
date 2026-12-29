@@ -10,9 +10,8 @@ import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
-import 'add_service.dart';
 import 'service_actions.dart';
-import 'service_names.dart';
+import 'service_form.dart';
 import 'service_words.dart';
 
 /// Services whose tools the agents can use: MCP servers.
@@ -84,7 +83,7 @@ class _ServiceRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final words = context.words;
     final spot = ServiceSpot(service.name);
-    final title = serviceTitle(service.name);
+    final title = words.serviceName(service);
     final actions = serviceActions(context, ref, service);
     return FcSwipe(
       trailing: [actions.last],

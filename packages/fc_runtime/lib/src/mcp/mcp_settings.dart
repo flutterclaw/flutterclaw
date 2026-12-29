@@ -6,6 +6,8 @@ import 'package:fc_core/fc_core.dart';
 import '../api/mcp_server.dart';
 import '../kernel/kernel.dart';
 import '../tools/net/address_guard.dart';
+import '../tools/text_window.dart';
+import 'mcp_program_kind.dart';
 
 /// The settings of a server that decide what runs on the phone.
 const List<String> programKeys = ['command', 'args', 'env', 'workspace'];
@@ -36,8 +38,9 @@ final class McpSettings {
     ];
   }
 
-  static McpServer? _read(String name, JsonMap entry) {
+  McpServer? _read(String name, JsonMap entry) {
     final isEnabled = entry['enabled'] != false;
+    final title = oneLine(entry.text('title') ?? '', 60);
     final agentIds = entry['agents'] == null
         ? null
         : entry.strings('agents').toSet();
@@ -46,6 +49,8 @@ final class McpSettings {
       return McpServer(
         name: name,
         url: url,
+        title: title.isEmpty ? null : title,
+        headers: _headersOf(name, url),
         isEnabled: isEnabled,
         agentIds: agentIds,
       );
@@ -55,6 +60,7 @@ final class McpSettings {
     final variables = entry.object('env') ?? const {};
     return McpServer.program(
       name: name,
+      title: title.isEmpty ? null : title,
       program: McpProgram(
         command: command,
         arguments: [for (final item in entry.list('args')) '$item'],
@@ -80,6 +86,13 @@ final class McpSettings {
     null => _programIdentity(_entryOf(server.name) ?? const {}),
   };
 
+  /// Whose tools [server] has: a host, or a program. Secrets, files and
+  /// permissions belong to it, and not to whatever has the same name later.
+  static String originOf(McpServer server) => switch (server.url) {
+    final url? => originOfServer(url),
+    null => 'program:${McpProgramKind.of(server.program!).source}',
+  };
+
   static String _secretOf(String name) => 'mcp_token_$name';
 
   /// The keychain entry with the consent for the program [name] and the values
@@ -100,9 +113,21 @@ final class McpSettings {
                   '$_waiting${identityOf(server)}'),
   };
 
-  Future<String?> credentialFor(McpServer server) async => hasCredential(server)
-      ? await _kernel.host.secrets.read(_secretOf(server.name))
-      : null;
+  /// The headers with secrets for a request to [server].
+  Future<Map<String, String>> credentialsFor(McpServer server) async {
+    final token = hasCredential(server)
+        ? await _kernel.host.secrets.read(_secretOf(server.name))
+        : null;
+    return {
+      ...await headersFor(server),
+      if (token != null) 'authorization': 'Bearer $token',
+    };
+  }
+
+  Future<void> forget(String name) async {
+    await storeHeaders(name, null, const {});
+    await forgetCredential(name);
+  }
 
   Future<void> forgetCredential(String name) async {
     _kernel.storage.write(_originKeyOf(name), null);
@@ -117,6 +142,57 @@ final class McpSettings {
     _kernel.storage.write(_originKeyOf(name), originOfServer(url));
   }
 
+  // Headers. Their names are not in the configuration either, because only
+  // together with their values do they mean anything.
+
+  Set<String> _headersOf(String name, Uri url) {
+    final json = tryDecodeJsonObject(
+      _kernel.storage.read(headersKeyOf(name)) ?? '',
+    );
+    return json?.str('origin') == originOfServer(url)
+        ? json!.strings('names').toSet()
+        : const {};
+  }
+
+  /// The headers the owner gave for [server], with names in lower case.
+  Future<Map<String, String>> headersFor(McpServer server) async {
+    if (server.url == null || server.headers.isEmpty) return const {};
+    final json = tryDecodeJsonObject(
+      await _kernel.host.secrets.read(headersSecretOf(server.name)) ?? '',
+    );
+    return {
+      for (final MapEntry(:key, :value) in (json ?? const {}).entries)
+        if (value is String) key.toLowerCase(): value,
+    };
+  }
+
+  /// Keeps [headers] for the server [name] at [url]. Without any, those that are
+  /// there are deleted.
+  Future<void> storeHeaders(
+    String name,
+    Uri? url,
+    Map<String, String> headers,
+  ) async {
+    // As with the token, they must not belong to the old address in between.
+    _kernel.storage.write(headersKeyOf(name), null);
+    if (headers.isEmpty || url == null) {
+      return _kernel.host.secrets.delete(headersSecretOf(name));
+    }
+    await _kernel.host.secrets.write(
+      headersSecretOf(name),
+      jsonEncode(headers),
+    );
+    _kernel.storage.write(headersKeyOf(name), headersNote(url, headers.keys));
+  }
+
+  static String headersSecretOf(String name) => 'mcp_headers_$name';
+
+  static String headersKeyOf(String name) => 'mcp.headers.$name';
+
+  /// What is stored next to the headers [names] for [url].
+  static String headersNote(Uri url, Iterable<String> names) =>
+      jsonEncode({'origin': originOfServer(url), 'names': names.toList()});
+
   // Programs
 
   /// Whether the owner has allowed the program as it is configured now.
@@ -124,7 +200,8 @@ final class McpSettings {
       _kernel.storage.read(_originKeyOf(server.name)) == identityOf(server);
 
   /// Writes the program of [server] into the configuration and allows it.
-  /// Variables without one of [values] keep what they had.
+  /// Variables without one of [values] keep what they had, if it is the same
+  /// program.
   Future<void> storeProgram(
     McpServer server,
     Map<String, String> values,
@@ -133,13 +210,16 @@ final class McpSettings {
     final program = server.program!;
     final before = _entryOf(name) ?? const <String, Object?>{};
     final oldNames = before.object('env') ?? const {};
-    final kept = await _valuesOf(name, before);
+    final old = _read(name, before);
+    final isSame = old != null && originOf(old) == originOf(server);
     final all =
         {
-          // What somebody wrote into the configuration by hand.
-          for (final MapEntry(:key, :value) in oldNames.entries)
-            if (!_reference.hasMatch('$value')) key: '$value',
-          ...?kept,
+          if (isSame) ...{
+            // What somebody wrote into the configuration by hand.
+            for (final MapEntry(:key, :value) in oldNames.entries)
+              if (!_reference.hasMatch('$value')) key: '$value',
+            ...?await _valuesOf(name, before),
+          },
           ...values,
         }..removeWhere(
           (name, value) => value.isEmpty || !program.variables.contains(name),
@@ -158,6 +238,7 @@ final class McpSettings {
               variable: all.containsKey(variable) ? '\${$variable}' : '',
           },
           'workspace': program.workspaceOf,
+          'title': server.title,
           'enabled': server.isEnabled,
           'agents': server.agentIds?.toList(),
         },
@@ -169,6 +250,7 @@ final class McpSettings {
       jsonEncode({'program': identity, 'values': all}),
     );
     await _kernel.host.secrets.delete(_secretOf(name));
+    await storeHeaders(name, null, const {});
     _kernel.storage.write(_originKeyOf(name), identity);
   }
 

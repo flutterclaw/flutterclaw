@@ -13,6 +13,7 @@ import '../../local/this_phone.dart';
 import '../../words/words.dart';
 import 'draft_fields.dart';
 import 'linux_first.dart';
+import 'service_actions.dart' show serviceNow;
 import 'service_draft.dart';
 import 'service_words.dart';
 
@@ -23,7 +24,7 @@ Future<void> addService(BuildContext context) async {
     context,
     title: context.words.servicesAdd,
     initial: 0.9,
-    builder: (context) => _AddService(onAdded: (names) => added = names),
+    builder: (context) => _ServiceForm(onAdded: (names) => added = names),
   );
   // Of several, the list shows how they are doing.
   if (added case [final name] when context.mounted) {
@@ -31,18 +32,31 @@ Future<void> addService(BuildContext context) async {
   }
 }
 
-class _AddService extends ConsumerStatefulWidget {
-  const _AddService({required this.onAdded});
+/// Changes the name of [service], where it is or what it is, and its keys.
+Future<void> editService(BuildContext context, McpServer service) =>
+    showFcSheet<void>(
+      context,
+      title: context.words.servicesEdit,
+      initial: 0.9,
+      builder: (context) => _ServiceForm(before: service),
+    );
 
-  final ValueChanged<List<String>> onAdded;
+class _ServiceForm extends ConsumerStatefulWidget {
+  const _ServiceForm({this.before, this.onAdded});
+
+  /// The service that is being changed. Null for new ones.
+  final McpServer? before;
+  final ValueChanged<List<String>>? onAdded;
 
   @override
-  ConsumerState<_AddService> createState() => _AddServiceState();
+  ConsumerState<_ServiceForm> createState() => _ServiceFormState();
 }
 
-class _AddServiceState extends ConsumerState<_AddService> with Acting {
-  final _text = TextEditingController();
-  final List<ServiceDraft> _drafts = [ServiceDraft()];
+class _ServiceFormState extends ConsumerState<_ServiceForm> with Acting {
+  late final McpServer? _before = widget.before;
+  late final String _stored = _before?.program?.line ?? '${_before?.url ?? ''}';
+  late final _text = TextEditingController(text: _stored);
+  late final List<ServiceDraft> _drafts = [ServiceDraft(_before)];
   McpPaste _paste = McpPaste.read('');
   Trouble? _trouble;
 
@@ -55,7 +69,7 @@ class _AddServiceState extends ConsumerState<_AddService> with Acting {
   @override
   void initState() {
     super.initState();
-    _read('');
+    _read(_stored);
   }
 
   @override
@@ -68,7 +82,17 @@ class _AddServiceState extends ConsumerState<_AddService> with Acting {
   }
 
   void _read(String text) {
-    _paste = McpPaste.read(text);
+    final before = _before;
+    if (before != null && text.trim() == _stored) {
+      _paste = McpPaste.read('');
+      _drafts.single.follow(
+        McpWish(url: before.url?.toString(), program: before.program),
+      );
+      return;
+    }
+    _paste = McpPaste.read(text, known: before?.program?.variables ?? const {});
+    // What was typed so far stays while a quote is still open.
+    if (!_isReadable) return;
     // An address is one service from the first letter on.
     final wishes = _paste.wishes.isEmpty
         ? [McpWish(url: _paste.isAddress ? text : null)]
@@ -84,6 +108,9 @@ class _AddServiceState extends ConsumerState<_AddService> with Acting {
     }
   }
 
+  bool get _isReadable =>
+      _paste.problem == null && (_before == null || _paste.wishes.length <= 1);
+
   void _onText(String text) => setState(() {
     _trouble = null;
     _read(text);
@@ -91,10 +118,10 @@ class _AddServiceState extends ConsumerState<_AddService> with Acting {
 
   void _onChanged() => setState(() => _trouble = null);
 
-  Set<String> get _taken => {
+  List<McpServer> get _others => [
     for (final service in ref.read(thisPhoneProvider).services.all.value)
-      service.name,
-  };
+      if (service.name != _before?.name) service,
+  ];
 
   List<ServiceDraft> get _wanted => _drafts.length == 1
       ? _drafts
@@ -105,7 +132,15 @@ class _AddServiceState extends ConsumerState<_AddService> with Acting {
 
   /// The name for each of the wanted, or null for one that is taken.
   Map<ServiceDraft, String?> get _names {
-    final taken = _taken;
+    final others = _others;
+    if (_before case final before?) {
+      final typed = _drafts.single.name.text.trim().toLowerCase();
+      final isTaken = others.any(
+        (other) => context.words.serviceName(other).toLowerCase() == typed,
+      );
+      return {_drafts.single: isTaken ? null : before.name};
+    }
+    final taken = {for (final other in others) other.name};
     final names = <ServiceDraft, String?>{};
     for (final draft in _wanted) {
       final id = draft.idAmong(taken);
@@ -123,7 +158,14 @@ class _AddServiceState extends ConsumerState<_AddService> with Acting {
     await act(() async {
       for (final MapEntry(key: draft, value: id) in names.entries) {
         try {
-          await draft.saveAs(id!, services);
+          await draft.saveAs(
+            id!,
+            services,
+            now: switch (_before) {
+              final before? => serviceNow(services, before),
+              null => null,
+            },
+          );
         } on Trouble catch (trouble) {
           if (!mounted) return;
           FcHaptics.failed();
@@ -138,7 +180,7 @@ class _AddServiceState extends ConsumerState<_AddService> with Acting {
         // The rest can be tried again without it.
         draft.isWanted = _drafts.length == 1;
       }
-      widget.onAdded(_added);
+      widget.onAdded?.call(_added);
       Navigator.pop(context);
     });
   }
@@ -151,6 +193,8 @@ class _AddServiceState extends ConsumerState<_AddService> with Acting {
       McpPasteProblem.unreadable => words.servicesUnreadable,
       McpPasteProblem.noServer => words.servicesNoServer,
       McpPasteProblem.severalCommands => words.servicesOneCommand,
+      null when _before != null && _paste.wishes.length > 1 =>
+        words.servicesOnlyOne,
       null when _drafts.length > 1 => null,
       null when _drafts.single.isContainer => words.servicesContainer,
       null => switch (_drafts.single.address) {
@@ -165,9 +209,9 @@ class _AddServiceState extends ConsumerState<_AddService> with Acting {
   Widget build(BuildContext context) {
     final words = context.words;
     final names = _names;
-    final hasProgram = _wanted.any((draft) => draft.program != null);
+    final hasProgram = _wanted.any((draft) => draft.isProgram);
     final canAdd =
-        _paste.problem == null &&
+        _isReadable &&
         names.isNotEmpty &&
         !names.values.contains(null) &&
         _wanted.every((draft) => draft.isComplete);
@@ -182,7 +226,11 @@ class _AddServiceState extends ConsumerState<_AddService> with Acting {
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       children: [
         FcSection(
-          footer: isPlain ? words.servicesPlain : words.servicesAddressHelp,
+          footer: _before != null && !_drafts.single.isSame && canAdd
+              ? words.servicesOther
+              : isPlain
+              ? words.servicesPlain
+              : words.servicesAddressHelp,
           children: [
             FcFieldRow(
               label: words.servicesAddress,
@@ -192,13 +240,13 @@ class _AddServiceState extends ConsumerState<_AddService> with Acting {
               maxLines: 6,
               textInputAction: TextInputAction.newline,
               autocorrect: false,
-              autofocus: true,
+              autofocus: _before == null,
               pasteButton: true,
               onChanged: _onText,
             ),
           ],
         ),
-        if (_paste.problem == null)
+        if (_isReadable)
           for (final draft in _drafts)
             DraftFields(
               key: ObjectKey(draft),
@@ -211,7 +259,9 @@ class _AddServiceState extends ConsumerState<_AddService> with Acting {
         if (canAdd && hasProgram) const LinuxFirst(),
         BottomAction(
           child: FcButton(
-            label: names.length > 1
+            label: _before != null && !_drafts.single.asksToRun
+                ? words.appSave
+                : names.length > 1
                 ? words.servicesAllConnect(names.length)
                 : hasProgram
                 ? words.servicesAllow

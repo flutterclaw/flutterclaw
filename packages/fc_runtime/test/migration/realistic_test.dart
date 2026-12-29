@@ -299,7 +299,7 @@ void main() {
   test('the servers and services', () async {
     expect(
       {for (final server in runtime.mcp.servers) server.name: server.isEnabled},
-      {'files': true, 'my-notes': true, 'odd': false},
+      {'files': true, 'my-notes': true, 'odd': true},
     );
     // A program waits for the user, with everything it needs.
     final files = runtime.mcp.servers.first;
@@ -326,10 +326,12 @@ void main() {
     expect(noticesOf(report, MigrationNoticeKind.mcpServerAsks).single.values, {
       'server': 'files',
     });
-    expect(noticesOf(report, MigrationNoticeKind.mcpServerOff).single.values, {
-      'server': 'odd',
-      'reason': 'headers',
-    });
+    expect(noticesOf(report, MigrationNoticeKind.mcpServerOff), isEmpty);
+    expect(runtime.mcp.servers.last.headers, {'x-token'});
+    expect(
+      phone.host.secrets.values['mcp_headers_odd'],
+      contains(realisticSecrets.last),
+    );
     expect(runtime.config.value('web.search_backend'), 'brave');
     expect(
       phone.host.secrets.values,

@@ -113,7 +113,11 @@ final class LocalMcp implements McpService, McpToolSource {
   ];
 
   @override
-  Future<McpServer> save(McpServer server, {String? credential}) async {
+  Future<McpServer> save(
+    McpServer server, {
+    String? credential,
+    Map<String, String> headers = const {},
+  }) async {
     final name = server.name;
     checkServerName(name);
     final url = server.url;
@@ -124,15 +128,20 @@ final class LocalMcp implements McpService, McpToolSource {
     if (token != null && !RegExp(r'^[\x21-\x7e]*$').hasMatch(token)) {
       throw invalid('credential', 'The token contains invalid characters.');
     }
+    checkHeaders(headers);
     final before = _settings.find(name);
-    final keepsToken =
-        token == null && before != null && _settings.hasCredential(before);
+    final isSame = _isSame(before, server);
     final willHaveToken =
         (token?.isNotEmpty ?? false) ||
-        (keepsToken &&
-            before.url != null &&
-            originOfServer(before.url!) == originOfServer(url));
-    if (willHaveToken && url.isScheme('http') && !isNearbyServer(url)) {
+        (token == null && isSame && _settings.hasCredential(before!));
+    final allHeaders = {
+      if (isSame) ...await _settings.headersFor(before!),
+      for (final MapEntry(:key, :value) in headers.entries)
+        key.toLowerCase(): value.trim(),
+    }..removeWhere((_, value) => value.isEmpty);
+    if ((willHaveToken || allHeaders.isNotEmpty) &&
+        url.isScheme('http') &&
+        !isNearbyServer(url)) {
       throw invalid(
         'url',
         'A token may only be sent over https, or to a server in the local '
@@ -144,6 +153,7 @@ final class LocalMcp implements McpService, McpToolSource {
         name: {
           for (final key in programKeys) key: null,
           'url': '$url',
+          'title': server.title,
           'enabled': server.isEnabled,
           'agents': server.agentIds?.toList(),
         },
@@ -154,7 +164,11 @@ final class LocalMcp implements McpService, McpToolSource {
     } else if (token != null || !willHaveToken) {
       await _settings.forgetCredential(name);
     }
+    if (headers.isNotEmpty || !isSame) {
+      await _settings.storeHeaders(name, url, allHeaders);
+    }
     await _unlink(name);
+    if (!isSame) await _forgetOther(name, before);
     // Connecting announces the new state itself.
     if (server.isEnabled) {
       await _refreshQuietly(name);
@@ -162,6 +176,27 @@ final class LocalMcp implements McpService, McpToolSource {
       _kernel.toolsChanged();
     }
     return _view(_required(name));
+  }
+
+  static bool _isSame(McpServer? before, McpServer server) =>
+      before != null &&
+      McpSettings.originOf(before) == McpSettings.originOf(server);
+
+  /// Another server has taken the place of [before]. It gets nothing of it. What
+  /// was allowed to a routine has no effect any more, and stays to say so.
+  Future<void> _forgetOther(String name, McpServer? before) async {
+    if (before == null) return;
+    if (before.program != null) await _sandbox.forget(name);
+    _forgetRules(name, andOfRoutines: false);
+  }
+
+  void _forgetRules(String name, {bool andOfRoutines = true}) {
+    for (final rule in _kernel.store.rules.all()) {
+      if (rule.routineId != null && !andOfRoutines) continue;
+      if (rule.scope.startsWith('mcp:$name:')) {
+        _kernel.store.rules.remove(rule.id);
+      }
+    }
   }
 
   /// What anybody who may change settings can change about a program.
@@ -184,6 +219,7 @@ final class LocalMcp implements McpService, McpToolSource {
     await _kernel.config.patch({
       'mcp_servers': {
         name: {
+          'title': server.title,
           'enabled': server.isEnabled,
           'agents': server.agentIds?.toList(),
         },
@@ -202,7 +238,10 @@ final class LocalMcp implements McpService, McpToolSource {
     final name = server.name;
     checkServerName(name);
     checkProgram(server.program!, values);
+    final before = _settings.find(name);
     await _unlink(name);
+    // First, because it can fail: the program must not find these files.
+    if (!_isSame(before, server)) await _forgetOther(name, before);
     await _settings.storeProgram(server, values);
     _learn(name);
     return _view(_required(name));
@@ -248,13 +287,9 @@ final class LocalMcp implements McpService, McpToolSource {
     await _kernel.config.patch({
       'mcp_servers': {name: null},
     });
-    await _settings.forgetCredential(name);
+    await _settings.forget(name);
     _catalog.forget(name);
-    for (final rule in _kernel.store.rules.all()) {
-      if (rule.scope.startsWith('mcp:$name:')) {
-        _kernel.store.rules.remove(rule.id);
-      }
-    }
+    _forgetRules(name);
     _kernel.toolsChanged();
   }
 
@@ -445,7 +480,7 @@ final class LocalMcp implements McpService, McpToolSource {
       final url? => McpConnection(
         url: url,
         http: _http,
-        credential: () => _settings.credentialFor(server),
+        credentials: () => _settings.credentialsFor(server),
         appVersion: _kernel.identity.version,
         onToolsChanged: onToolsChanged,
       ),

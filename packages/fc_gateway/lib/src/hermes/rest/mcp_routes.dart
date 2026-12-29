@@ -59,6 +59,7 @@ Future<HttpReply> _add(RestContext rest, GatewayRequest request) async {
   final saved = await rest.runtime.mcp.save(
     wanted.server,
     credential: wanted.token,
+    headers: wanted.headers,
   );
   return HttpReply.json(mcpServerRow(saved));
 }
@@ -80,7 +81,11 @@ Future<HttpReply> _replace(RestContext rest, GatewayRequest request) async {
   ];
   for (final entry in wanted) {
     existing.remove(entry.server.name);
-    await mcp.save(entry.server, credential: entry.token);
+    await mcp.save(
+      entry.server,
+      credential: entry.token,
+      headers: entry.headers,
+    );
   }
   for (final name in existing.keys) {
     await mcp.remove(name);

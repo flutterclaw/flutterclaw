@@ -293,11 +293,12 @@ void main() {
         body: {
           'name': 'docs',
           'url': 'https://example.com/mcp',
-          'bearer_token': 'tok-123456',
+          'headers': {'Authorization': 'Bearer tok-123456', 'X-Team': 'blue'},
         },
       );
       expect(added['auth'], 'header');
       expect(jsonEncode(added), isNot(contains('tok-123456')));
+      expect(rest.phone.runtime.mcp.servers.single.headers, {'x-team'});
       final again = await rest.send(
         'POST',
         '/api/mcp/servers',

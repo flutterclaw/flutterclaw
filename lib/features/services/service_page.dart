@@ -20,6 +20,7 @@ import '../agents/parts/changes.dart' show lastingContext;
 import 'program_needs.dart';
 import 'program_settings.dart';
 import 'service_actions.dart';
+import 'service_form.dart';
 import 'service_names.dart';
 import 'service_problem.dart';
 import 'service_words.dart';
@@ -41,7 +42,9 @@ class ServicePage extends ConsumerWidget {
         .firstOrNull;
     final words = context.words;
     return PhoneGate(
-      title: serviceTitle(serviceName),
+      title: service == null
+          ? serviceTitle(serviceName)
+          : words.serviceName(service),
       child: service == null
           ? FcPage(
               title: serviceTitle(serviceName),
@@ -173,7 +176,7 @@ class _ServiceState extends ConsumerState<_Service> with Acting, NameInBar {
 
   Widget _page(BuildContext context, McpServer service) {
     final words = context.words;
-    final title = serviceTitle(service.name);
+    final title = words.serviceName(service);
     final agents = ref.watch(thisPhoneProvider).agents.all.watch(context);
     final allowed = service.agentIds;
     final program = service.program;
@@ -239,6 +242,13 @@ class _ServiceState extends ConsumerState<_Service> with Acting, NameInBar {
                       : null,
                   onTap: () => unawaited(_enterKey()),
                 ),
+              FcButtonRow(
+                label: words.servicesEdit,
+                icon: FcIcon.edit,
+                onPressed: () => unawaited(
+                  editService(context, serviceNow(_services, service)),
+                ),
+              ),
             ],
           ),
         ),

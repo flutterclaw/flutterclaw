@@ -21,7 +21,7 @@ final class McpConnection implements McpClient {
   McpConnection({
     required this.url,
     required this._http,
-    required this._credential,
+    required this._credentials,
     required this._appVersion,
     required this._onToolsChanged,
     this.resumeDelay = const Duration(seconds: 1),
@@ -33,9 +33,9 @@ final class McpConnection implements McpClient {
   final Uri url;
   final SafeHttp _http;
 
-  /// The bearer token, or null. Read for every request, so a new one works at
-  /// once.
-  final Future<String?> Function() _credential;
+  /// The headers with the secrets of the owner. Read for every request, so a new
+  /// one works at once.
+  final Future<Map<String, String>> Function() _credentials;
   final String _appVersion;
   final void Function() _onToolsChanged;
 
@@ -235,11 +235,6 @@ final class McpConnection implements McpClient {
     if (era case HandshakeEra(:final sessionId?)) 'Mcp-Session-Id': sessionId,
     if (era is ModernEra) 'Mcp-Method': ?method,
   };
-
-  Future<Map<String, String>> _credentials() async {
-    final token = await _credential();
-    return {if (token != null) 'Authorization': 'Bearer $token'};
-  }
 
   Future<SafeHttpResponse> _sendRaw(
     String method,

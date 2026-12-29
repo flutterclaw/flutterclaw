@@ -101,7 +101,7 @@ mcp_servers:
     expect([for (final wish in wishes) wish.name], ['time', 'web']);
     expect(wishes.last.url, 'https://mcp.example.com');
     expect(wishes.last.token, 'abc');
-    expect(wishes.last.hasOtherHeaders, isTrue);
+    expect(wishes.last.headers, {'X-Team': '1'});
   });
 
   test('what is no configuration of servers is told', () {
@@ -121,6 +121,46 @@ mcp_servers:
     ]);
     expect(wish.values, {'API_KEY': 'abc123', 'TOKEN': 'def456'});
     expect(wish.program!.variables, {'API_KEY', 'TOKEN', 'SITE_URL'});
+  });
+
+  test('a changed command keeps its variables as they are written', () {
+    final wish = McpPaste.read(
+      r'npx other --key=${api_key}',
+      known: const {'api_key', 'Level'},
+    ).wishes.single;
+    expect(wish.program!.arguments.last, r'--key=${api_key}');
+    expect(wish.program!.variables, {'api_key', 'Level'});
+    expect(wish.values, isEmpty);
+  });
+
+  test('the same program is told from another one', () {
+    String of(String line) => McpProgramKind.of(only(line).program!).source;
+    for (final (one, other) in [
+      ('npx -y @a/files /one', 'npx -y @a/files@1.2 /two /three'),
+      ('npx -p @a/files@2 files x', 'npx -p @a/files files'),
+      ('uvx tool==1.0', 'uvx tool==1.1 --all'),
+      (
+        'uvx --from git+https://a.example/b@v1 b', //
+        'uvx --from git+https://a.example/b@v2 b',
+      ),
+    ]) {
+      expect(of(one), of(other), reason: other);
+    }
+    for (final (one, other) in [
+      ('npx -y @a/files', 'npx -y @b/files'),
+      ('npx files', 'npx files@npm:other'),
+      ('npx files', 'npx --registry https://b.example files'),
+      ('npx -p a b', 'npx -p a c'),
+      ('npx files', 'uvx files'),
+      (
+        'uvx --from a --index-url https://a.example b', //
+        'uvx --from a --index-url https://b.example b',
+      ),
+      ('python one.py', 'python two.py'),
+      ('sh -c "a b"', 'sh -c "a c"'),
+    ]) {
+      expect(of(one), isNot(of(other)), reason: other);
+    }
   });
 
   test('what a command needs and downloads', () {

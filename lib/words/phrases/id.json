@@ -1209,7 +1209,6 @@
   "The phone has no setting “{name}” for a server.": "Ponsel tidak punya pengaturan “{name}” untuk server.",
   "A server needs the address it listens on.": "Server butuh alamat tempatnya mendengarkan.",
   "Sign in to this server on the phone.": "Masuk ke server ini di ponsel.",
-  "Only a bearer token can be sent to a server.": "Hanya bearer token yang bisa dikirim ke server.",
   "The server asks to sign in.": "Server meminta Anda masuk.",
   "The server is not connected.": "Server tidak terhubung.",
   "Set it up in FlutterClaw on the phone.": "Siapkan di FlutterClaw pada ponsel.",

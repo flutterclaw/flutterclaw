@@ -29,6 +29,8 @@ export 'src/kernel/zones.dart' show findZone, wallClock;
 export 'src/local_runtime.dart' show LocalRuntime;
 export 'src/mcp/mcp_paste.dart';
 export 'src/mcp/mcp_program_kind.dart';
+export 'src/mcp/mcp_server_check.dart' show isHeader;
+export 'src/mcp/mcp_settings.dart' show isVariableName;
 export 'src/migration/migration_api.dart';
 export 'src/services/config/config_schema.dart'
     show configSchema, configSchemaIn;

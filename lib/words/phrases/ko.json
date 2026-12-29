@@ -1209,7 +1209,6 @@
   "The phone has no setting “{name}” for a server.": "휴대폰에는 서버의 “{name}” 설정이 없어요.",
   "A server needs the address it listens on.": "서버가 연결을 받는 주소가 필요해요.",
   "Sign in to this server on the phone.": "휴대폰에서 이 서버에 로그인하세요.",
-  "Only a bearer token can be sent to a server.": "서버에는 bearer 토큰만 보낼 수 있어요.",
   "The server asks to sign in.": "서버에서 로그인을 요청해요.",
   "The server is not connected.": "서버가 연결되어 있지 않아요.",
   "Set it up in FlutterClaw on the phone.": "휴대폰의 FlutterClaw에서 설정하세요.",

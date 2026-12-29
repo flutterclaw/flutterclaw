@@ -17512,11 +17512,65 @@ abstract class Words {
   /// **'This needs Docker, which a phone can’t run. Look in the help of the service for a command with npx or uvx.'**
   String get servicesContainer;
 
-  /// No description provided for @servicesHeaders.
+  /// Header above the values of HTTP headers a service asks for. The technical word is right here
   ///
   /// In en, this message translates to:
-  /// **'It asks for more than a key, which this app can’t send. It may refuse to connect.'**
+  /// **'Headers'**
   String get servicesHeaders;
+
+  /// No description provided for @servicesHeadersText.
+  ///
+  /// In en, this message translates to:
+  /// **'What the service asks for besides a key. It stays in this phone’s secure storage, and only this service gets it.'**
+  String get servicesHeadersText;
+
+  /// Button. An HTTP header, the technical word
+  ///
+  /// In en, this message translates to:
+  /// **'Add a header'**
+  String get servicesHeaderAdd;
+
+  /// Button: one more value that a program gets
+  ///
+  /// In en, this message translates to:
+  /// **'Add a key or setting'**
+  String get servicesVariableAdd;
+
+  /// Above a field for the name of a header or of a setting, such as API_KEY
+  ///
+  /// In en, this message translates to:
+  /// **'Its name, exactly as the help of the service writes it.'**
+  String get servicesValueName;
+
+  /// No description provided for @servicesValueBadName.
+  ///
+  /// In en, this message translates to:
+  /// **'This name can’t be used. Check how the help of the service writes it.'**
+  String get servicesValueBadName;
+
+  /// Button: a verb. name is technical, such as API_KEY
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String servicesValueRemove(String name);
+
+  /// Button: a verb. Also the title of the page it opens
+  ///
+  /// In en, this message translates to:
+  /// **'Change service'**
+  String get servicesEdit;
+
+  /// Below the address or command of a service, when the user has changed it to another host or program
+  ///
+  /// In en, this message translates to:
+  /// **'This is another service. The keys of the old one are deleted, and your agents ask again before they use the new tools.'**
+  String get servicesOther;
+
+  /// No description provided for @servicesOnlyOne.
+  ///
+  /// In en, this message translates to:
+  /// **'There are several services in this text. Paste only one here.'**
+  String get servicesOnlyOne;
 
   /// A switch, when several services were pasted at once
   ///

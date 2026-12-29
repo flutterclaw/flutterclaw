@@ -2,6 +2,7 @@ import 'package:fc_core/fc_core.dart';
 
 import '../api/mcp_server.dart';
 import '../kernel/refuse.dart';
+import '../tools/net/safe_http.dart';
 import 'mcp_program_kind.dart';
 import 'mcp_settings.dart';
 
@@ -14,6 +15,33 @@ void checkServerName(String name) {
     );
   }
 }
+
+/// Refuses [headers] that cannot be sent, or that belong to the protocol.
+void checkHeaders(Map<String, String> headers) {
+  for (final MapEntry(:key, :value) in headers.entries) {
+    if (!isHeader(key, value)) {
+      throw invalid('headers', 'The header "${_short(key)}" cannot be sent.');
+    }
+  }
+}
+
+/// Whether the owner can have [name] sent with every request to a server.
+bool isHeader(String name, String value) =>
+    name.length <= 200 &&
+    value.length <= 8000 &&
+    SafeHttp.canSend(name, value) &&
+    !_ownHeaders.contains(name.toLowerCase());
+
+/// What the connection itself says.
+const Set<String> _ownHeaders = {
+  'accept',
+  'content-type',
+  'last-event-id',
+  'mcp-method',
+  'mcp-name',
+  'mcp-protocol-version',
+  'mcp-session-id',
+};
 
 /// Refuses a [program] that Linux could not run as the owner has seen it.
 void checkProgram(McpProgram program, Map<String, String> values) {

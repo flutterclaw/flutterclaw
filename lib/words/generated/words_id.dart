@@ -10943,8 +10943,41 @@ class WordsId extends Words {
       'This needs Docker, which a phone can’t run. Look in the help of the service for a command with npx or uvx.';
 
   @override
-  String get servicesHeaders =>
-      'It asks for more than a key, which this app can’t send. It may refuse to connect.';
+  String get servicesHeaders => 'Headers';
+
+  @override
+  String get servicesHeadersText =>
+      'What the service asks for besides a key. It stays in this phone’s secure storage, and only this service gets it.';
+
+  @override
+  String get servicesHeaderAdd => 'Add a header';
+
+  @override
+  String get servicesVariableAdd => 'Add a key or setting';
+
+  @override
+  String get servicesValueName =>
+      'Its name, exactly as the help of the service writes it.';
+
+  @override
+  String get servicesValueBadName =>
+      'This name can’t be used. Check how the help of the service writes it.';
+
+  @override
+  String servicesValueRemove(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get servicesEdit => 'Change service';
+
+  @override
+  String get servicesOther =>
+      'This is another service. The keys of the old one are deleted, and your agents ask again before they use the new tools.';
+
+  @override
+  String get servicesOnlyOne =>
+      'There are several services in this text. Paste only one here.';
 
   @override
   String get servicesInclude => 'Connect this service';

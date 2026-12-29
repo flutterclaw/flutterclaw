@@ -6,7 +6,7 @@ import 'mcp_view.dart';
 /// A server as a client describes it, in a request to add one or in the
 /// `mcp_servers` form of Hermes.
 final class McpInput {
-  const McpInput._(this.server, {this.token});
+  const McpInput._(this.server, {this.token, this.headers = const {}});
 
   /// Throws `invalid_params` for anything the phone cannot do.
   ///
@@ -61,10 +61,12 @@ final class McpInput {
       McpServer(
         name: name,
         url: url,
+        title: known?.title,
         isEnabled: _enabled(values) ?? true,
         agentIds: known?.agentIds,
       ),
       token: _token(values, say),
+      headers: _headers(values),
     );
   }
 
@@ -92,6 +94,9 @@ final class McpInput {
   /// Null keeps the token the server has.
   final String? token;
 
+  /// Values for other headers. Those it has already stay.
+  final Map<String, String> headers;
+
   static String? _token(JsonMap values, Phrases say) {
     final auth = values['auth'];
     if (auth != null && auth != '' && auth != 'header' && auth != 'none') {
@@ -100,21 +105,30 @@ final class McpInput {
     if (values['bearer_token'] case final String token when token.isNotEmpty) {
       return token;
     }
-    final headers = asJsonMap(values['headers']) ?? const {};
-    if (headers.isEmpty) return null;
-    final bearer = switch (headers.entries.singleOrNull) {
-      MapEntry(:final key, value: final String value)
-          when key.toLowerCase() == 'authorization' &&
-              value.startsWith('Bearer ') =>
-        value.substring(7).trim(),
-      _ => null,
-    };
-    return bearer ??
-        (throw _refused(
-          'headers',
-          say('Only a bearer token can be sent to a server.'),
-        ));
+    return values['bearer_token'] is String
+        ? null
+        : _bearerIn(asJsonMap(values['headers']) ?? const {});
   }
+
+  static String? _bearerIn(JsonMap headers) => headers.entries
+      .where((header) => header.key.toLowerCase() == 'authorization')
+      .map((header) => _bearer.firstMatch('${header.value}')?[1])
+      .firstOrNull;
+
+  /// All but the token.
+  static Map<String, String> _headers(JsonMap values) {
+    final headers = asJsonMap(values['headers']) ?? const {};
+    return {
+      for (final MapEntry(:key, :value) in headers.entries)
+        if (key.toLowerCase() != 'authorization' || !_bearer.hasMatch('$value'))
+          key: '$value',
+    };
+  }
+
+  static final RegExp _bearer = RegExp(
+    r'^\s*bearer\s+(\S+)\s*$',
+    caseSensitive: false,
+  );
 }
 
 RuntimeRefusal _refused(String key, String detail) => RuntimeRefusal(

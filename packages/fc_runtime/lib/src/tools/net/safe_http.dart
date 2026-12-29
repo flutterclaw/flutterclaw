@@ -372,6 +372,12 @@ final class SafeHttp {
     'content-type',
   };
 
+  /// Whether a header can be sent as somebody gives it.
+  static bool canSend(String name, String value) =>
+      _headerName.hasMatch(name.toLowerCase()) &&
+      !_managedHeaders.contains(name.toLowerCase()) &&
+      _headerValue.hasMatch(value);
+
   static Map<String, String> _checkedHeaders(Map<String, String> headers) {
     final checked = <String, String>{};
     headers.forEach((name, value) {

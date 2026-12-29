@@ -111,6 +111,7 @@ such margin, because the system has smoothed them already.
 | The same in the background | 5 min | 1 min | 15 min |
 | Text of an answer goes to clients every | 60 ms | 60 ms | 100 ms |
 | Lists of MCP servers that are only old | refreshed | refreshed | kept |
+| MCP servers that are programs, idle | end after 5 min, or before the phone sleeps | the same | the same |
 
 The availability mode above (`energy.mode`) decides whether the phone can be
 reached, and nothing else. It does not change the level. Who wants the app to do

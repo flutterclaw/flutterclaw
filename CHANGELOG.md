@@ -67,6 +67,9 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   pictures, write what they say into a sound file, create other agents, find skills, hand a task to another agent or model, and
   send forms and files to a web address. The commands `/sh`, `/doctor`, `/agent`, `/export` and `/rewind` are there again, and
   so are the temperature and the longest answer of each agent.
+- **Services (MCP) that are started by a command,** such as `npx` or `uvx`, work now: they run in the Linux of the phone, each in a
+  home of its own. Paste the command, or the JSON from the page of the service, see what will run and allow it. Those of
+  version 1 come over and wait for you. The name, the address or command, the headers and the keys of a service can be changed.
 - **Usage and cost** for each day, agent and model.
 - **Backups,** encrypted with a password if they hold keys.
 - **Accounts** for OpenRouter and ChatGPT by signing in with the browser, several keys per provider, and fallbacks.
@@ -90,7 +93,6 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - Answering for a while after an iPhone or iPad has closed the app. Messengers are answered there while the app is open: put it
   on a charger and turn on server mode.
 - E-mail accounts, and Perplexity as a search service.
-- Services (MCP) that are started by a command. Services with an HTTP address work, also over the old SSE transport.
 - The tool that wrote spreadsheets. In the `full` edition an agent can use Python for it.
 - The sign-in for ClawHub.
 

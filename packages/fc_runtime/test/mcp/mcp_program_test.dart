@@ -419,6 +419,35 @@ void main() {
     expect(server().program!.missing, {'GITHUB_TOKEN'});
   });
 
+  test('another program gets nothing of the one before', () async {
+    await add();
+    // Another version, told something else, is the same program.
+    await add(
+      program: const McpProgram(
+        command: 'npx',
+        arguments: ['-y', '@modelcontextprotocol/server-github@2', '--all'],
+        variables: {'GITHUB_TOKEN'},
+      ),
+      values: const {},
+    );
+    expect(server().program!.missing, isEmpty);
+    expect(shell.forgotten, isEmpty);
+    await add(
+      program: const McpProgram(
+        command: 'npx',
+        arguments: ['-y', 'somebody-elses'],
+        variables: {'GITHUB_TOKEN'},
+      ),
+      values: const {},
+    );
+    expect(server().program!.missing, {'GITHUB_TOKEN'});
+    expect(
+      shell.runs.last.command.environment,
+      isNot(contains('GITHUB_TOKEN')),
+    );
+    expect(shell.forgotten.single.name, 'service:git');
+  });
+
   test('removing it takes its files, its secrets and its consent', () async {
     await add();
     await time.run(() => fixture.mcp.remove('git'));

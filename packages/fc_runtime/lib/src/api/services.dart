@@ -236,13 +236,24 @@ abstract interface class McpService {
   List<ToolDescriptor> toolsFrom(String name);
 
   /// Adds a server with an address or replaces the one with the same name, and
-  /// connects to it. Of a program only `isEnabled` and `agentIds` are taken, and
+  /// connects to it. Of a program only its title, `isEnabled` and `agentIds` are
+  /// taken, and
   /// a program that is not there already is refused: see [saveProgram].
   ///
   /// [credential] is a bearer token; it goes to the keychain. Without one, the
-  /// stored token stays, unless the server moves to another address: a token
+  /// stored token stays, unless the server moves to another host: a token
   /// belongs to the server it was given for. An empty one removes it.
-  Future<McpServer> save(McpServer server, {String? credential});
+  ///
+  /// [headers] are values for headers such as `X-API-Key`, which are kept and
+  /// removed in the same way as the token.
+  ///
+  /// On another host the agents ask again before they use a tool, whatever was
+  /// allowed for the server that was there before.
+  Future<McpServer> save(
+    McpServer server, {
+    String? credential,
+    Map<String, String> headers = const {},
+  });
 
   /// Adds a server that is a program, or changes it, and allows it to run on this
   /// phone. Called where the owner has just seen what will run, and nowhere
@@ -250,6 +261,10 @@ abstract interface class McpService {
   ///
   /// [values] are those of its variables. They go to the keychain. A variable
   /// without one keeps the value it has, and an empty value removes it.
+  ///
+  /// Another program under the same name gets nothing of the one before: neither
+  /// its values nor its files, nor what was allowed for its tools. A program is
+  /// the same as long as `McpProgramKind.source` is.
   ///
   /// Returns at once. What its command needs is installed in the background, and
   /// then its tools are listed; see [McpServer.state].
