@@ -6,6 +6,10 @@
 /// a permission the user took away must not come back under another name.
 List<String> successorsOf(String tool) => _successors[tool] ?? const [];
 
+/// The rules that 2.0.0 wrote for [tool]. It turned off all of the tool that does
+/// the same now, and it did not have every tool there is.
+List<String> rulesOf200(String tool) => _in200[tool] ?? successorsOf(tool);
+
 const Map<String, List<String>> _successors = {
   'read_file': ['read_file'],
   'list_dir': ['search_files'],
@@ -137,3 +141,54 @@ const List<String> _writing = ['write_file', 'patch'];
 const List<String> _shell = ['terminal', 'process'];
 const List<String> _location = ['*location*'];
 const List<String> _screen = ['*screen*'];
+
+/// Where [rulesOf200] has something else than [successorsOf].
+const Map<String, List<String>> _in200 = {
+  'web_image_search': [],
+  'http_request': ['http_request'],
+  'tts': ['text_to_speech', ..._media],
+  'cron_list': _routines,
+  'cron_create': _routines,
+  'cron_update': _routines,
+  'cron_delete': _routines,
+  'schedule_reminder': _reminders,
+  'cancel_reminder': _reminders,
+  'skill_install': _skills,
+  'skill_remove': _skills,
+  'skill_search': _skills,
+  'email_send': ['compose'],
+  'email_read': [],
+  'email_folders': [],
+  'mcp_server_list': [],
+  'mcp_server_add': [],
+  'mcp_server_remove': [],
+  'camera_take_photo': _camera,
+  'camera_record_video': _camera,
+  'scan_qr': _camera,
+  'pick_image_to_workspace': [..._camera, 'files_from_user'],
+  'get_health_data': ['*health*', 'activity'],
+  'contacts_search': _contacts,
+  'contacts_create': _contacts,
+  'contacts_update': _contacts,
+  'calendar_list_events': _calendar,
+  'calendar_create_event': _calendar,
+  'clipboard_read': _clipboard,
+  'clipboard_write': _clipboard,
+  'send_notification': ['*notification*'],
+  'media_control': _media,
+  'media_play': _media,
+  'ui_list_apps': _screen,
+  'ui_swipe': _screen,
+  'ui_type_text': _screen,
+  'ui_batch_actions': _screen,
+  'ui_global_action': _screen,
+};
+
+const List<String> _routines = ['cronjob_manage'];
+const List<String> _reminders = [..._routines, '*reminder*', '*alarm*'];
+const List<String> _skills = ['skill_manage'];
+const List<String> _camera = ['*camera*'];
+const List<String> _contacts = ['*contact*'];
+const List<String> _calendar = ['*calendar*'];
+const List<String> _clipboard = ['*clipboard*'];
+const List<String> _media = ['*media*'];

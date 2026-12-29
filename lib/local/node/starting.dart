@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:fc_daemon/fc_daemon.dart';
 import 'package:fc_llm/fc_llm.dart' show LlmBackendFactory;
 import 'package:fc_runtime/fc_runtime.dart';
+import 'package:logging/logging.dart';
 
 import '../this_phone.dart' show PhoneMovingIn, PhoneReady, PhoneState;
 import 'moving_in.dart';
@@ -11,6 +12,8 @@ import 'old_key.dart';
 import 'phone_files.dart';
 import 'remembered_secrets.dart';
 import 'storage/replacing.dart';
+
+final Logger _log = Logger('app.phone');
 
 /// Everything that happens before the agent works: finishing what the last run
 /// left undone, taking over the data of version 1, and starting the isolate.
@@ -42,6 +45,7 @@ final class Starting {
   Future<NodeIsolate> _start(void Function(PhoneState state) tell) async {
     await replacing.finish();
     await _moveIn(tell);
+    await _moveRest();
     await takeOverOldKey(home: files.home, secrets: replacing.secrets);
     final node = await NodeIsolate.start(
       NodeOptions(
@@ -75,6 +79,23 @@ final class Starting {
       secrets: replacing.secrets,
       onProgress: (done) => tell(PhoneMovingIn(done)),
     );
+  }
+
+  /// The migration of 2.0.0 left some of version 1 behind. The phone works without
+  /// it, so nothing that goes wrong here keeps the agents from starting. The next
+  /// start tries again, as long as there is reason to.
+  Future<void> _moveRest() async {
+    try {
+      if (!isRestMissing(files.home)) return;
+      await moveRest(
+        replacing.oldVersion,
+        home: files.home,
+        secrets: replacing.secrets,
+      );
+    } on Object catch (error) {
+      // The cause is in the log already.
+      _log.warning('Starting without the rest: ${error.runtimeType}');
+    }
   }
 
   /// Whether there is data already, or the user has chosen to begin with none.

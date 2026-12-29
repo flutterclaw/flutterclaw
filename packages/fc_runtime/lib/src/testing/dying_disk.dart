@@ -1,9 +1,13 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:path/path.dart' as p;
 
-/// The process dies at the operation with the number [limit]: that one and all
-/// after it do nothing. A file that is written then has only half of the bytes.
+/// A disk for `IOOverrides.runWithIOOverrides`, with which the process dies at the
+/// operation with the number [limit]: that one and all after it do nothing. A file
+/// that is written then has only half of the bytes.
+///
+/// It knows what is done to files at once and not in the background.
 final class DyingDisk extends IOOverrides {
   DyingDisk(this.root, this.limit);
 
@@ -14,12 +18,15 @@ final class DyingDisk extends IOOverrides {
 
   bool get isDead => operations >= limit;
 
-  void step(String path) {
-    if (!p.isWithin(root, path)) return;
-    if (isDead) {
+  void check(String path) {
+    if (isDead && p.isWithin(root, path)) {
       throw FileSystemException('Gone', path, const OSError('Gone', 5));
     }
-    operations++;
+  }
+
+  void step(String path) {
+    check(path);
+    if (p.isWithin(root, path)) operations++;
   }
 
   @override
@@ -55,6 +62,12 @@ final class _DyingFile implements File {
   void setLastModifiedSync(DateTime time) {
     _disk.step(path);
     _file.setLastModifiedSync(time);
+  }
+
+  @override
+  Uint8List readAsBytesSync() {
+    _disk.check(path);
+    return _file.readAsBytesSync();
   }
 
   @override

@@ -16,6 +16,9 @@ final class SecretTransfer {
   final MigrationJournal _journal;
   final Map<String, String> _collected = {};
 
+  /// What [keep] was given, by its new name.
+  Map<String, String> get collected => Map.unmodifiable(_collected);
+
   /// How version 1 pointed from its settings to the keychain.
   static final RegExp _reference = RegExp(r'^\s*\{\s*"\$ref"');
   static final RegExp _named = RegExp(

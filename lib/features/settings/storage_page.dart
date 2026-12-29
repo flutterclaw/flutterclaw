@@ -117,7 +117,14 @@ class _StoragePageState extends ConsumerState<StoragePage> with Acting {
                       FcRow(
                         icon: FcIcon.history,
                         title: words.settingsStorageMoved,
-                        onTap: () => unawaited(_showMoved(movedIn)),
+                        // For those who have closed it too early.
+                        onTap: () => unawaited(
+                          showMovedIn(
+                            context,
+                            movedIn.whole,
+                            title: words.settingsStorageMoved,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -194,40 +201,6 @@ class _StoragePageState extends ConsumerState<StoragePage> with Acting {
           onTap: () => unawaited(_bringBack(reload)),
         ),
       ],
-    );
-  }
-
-  /// What came from version 1, for those who have closed it too early.
-  Future<void> _showMoved(MigrationReport report) {
-    final navigator = AppNavigator.of(context);
-    return showFcSheet<void>(
-      context,
-      title: context.words.settingsStorageMoved,
-      initial: 0.75,
-      builder: (context) {
-        void leaveFor(void Function() open) {
-          Navigator.pop(context);
-          open();
-        }
-
-        return SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(
-            FcWidth.of(context).margin,
-            0,
-            FcWidth.of(context).margin,
-            FcSpace.x6 + MediaQuery.paddingOf(context).bottom,
-          ),
-          child: MovedInView(
-            report,
-            onAddAccount: (id) =>
-                leaveFor(() => navigator.cover(AddAccountCover(id))),
-            onSettings: (trail) =>
-                leaveFor(() => navigator.cover(SettingsCover(trail))),
-            onRoutine: (routine) =>
-                leaveFor(() => navigator.go(Destination.routines, [routine])),
-          ),
-        );
-      },
     );
   }
 

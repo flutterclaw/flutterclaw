@@ -12,7 +12,7 @@ import '../../app/parts/plain_list.dart';
 import '../../app/parts/timely.dart';
 import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
-import '../../local/this_phone.dart' show MediaTask;
+import '../../local/this_phone.dart' show MediaTask, PhoneReady;
 import '../../words/words.dart';
 import 'need_row.dart';
 import 'needs_view.dart';
@@ -130,6 +130,10 @@ class _InboxPageState extends ConsumerState<InboxPage> {
           ref.watch(preferencesProvider).hasMissedVoice.watch(context) &&
           phone.mediaWork.of(MediaTask.transcribe).watch(context).isByPhone,
       oldVersionKeptUntil: phone.storage.oldVersionKeptUntil.watch(context),
+      moreMoved: switch (phone.state.watch(context)) {
+        PhoneReady(:final movedIn?) => movedIn.later,
+        _ => null,
+      },
       oldWhatsApp: phone.channels.oldWhatsApp.watch(context),
     );
   }

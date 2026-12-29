@@ -71,12 +71,15 @@ final class TranscriptImport {
     final day = '${at.year}${two(at.month)}${two(at.day)}';
     final time = '${two(at.hour)}${two(at.minute)}${two(at.second)}';
     for (var n = 0; ; n++) {
-      final seed = utf8.encode(n == 0 ? legacyId : '$legacyId $n');
-      final hash = hexEncode(sha256.convert(seed).bytes.sublist(0, 4));
-      final id = '${day}_${time}_$hash';
+      final id =
+          '${day}_${time}_${endOfId(n == 0 ? legacyId : '$legacyId $n')}';
       if (_ids.add(id)) return id;
     }
   }
+
+  /// How the id of the conversation in the file [legacyId] ends.
+  static String endOfId(String legacyId) =>
+      hexEncode(sha256.convert(utf8.encode(legacyId)).bytes.sublist(0, 4));
 }
 
 /// Collects the entries of one file and stores them in small transactions.

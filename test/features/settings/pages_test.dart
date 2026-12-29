@@ -436,11 +436,17 @@ void main() {
               'name': 'openai',
             }),
           ],
+          // With a later version.
+          later: MigrationReport(
+            finishedAt: DateTime(2026, 4, 2),
+            counts: const MigrationCounts(routines: 3),
+          ),
         ),
       ),
     );
     await _tap(tester, 'Moved from version 1');
     expect(find.text('2 agents'), findsOneWidget);
+    expect(find.text('3 routines'), findsOneWidget);
     await _tap(tester, 'OpenAI needs its key again');
     expect(app.navigator.place.covers.last, const AddAccountCover('openai'));
   });

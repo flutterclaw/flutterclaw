@@ -22,6 +22,12 @@ final class LeftoverImport {
 
   static const String actionCenterFile = 'action-center.md';
 
+  /// Its names, of which the first is taken that is free.
+  static const List<String> names = [
+    actionCenterFile,
+    'action-center-version-1.md',
+  ];
+
   /// Longest file about the action center.
   static const int _maxText = 200000;
 
@@ -84,10 +90,10 @@ final class LeftoverImport {
       if (item.text('body') case final body?) text.write('\n${body.trim()}\n');
     }
     final workspace = p.join(_home.agentHome(agent.id), 'workspace');
-    var name = actionCenterFile;
-    if (File(p.join(workspace, name)).existsSync()) {
-      name = 'action-center-version-1.md';
-    }
+    final name = names.firstWhere(
+      (name) => !File(p.join(workspace, name)).existsSync(),
+      orElse: () => names.last,
+    );
     Directory(workspace).createSync(recursive: true);
     writeTextAtomically(p.join(workspace, name), shorten('$text', _maxText));
     _journal.note(MigrationNoticeKind.actionCenterKept, {

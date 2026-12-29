@@ -101,7 +101,8 @@ enum MigrationNoticeKind {
   /// The tool `tool` was turned off. Nothing in version 2 corresponds to it.
   toolRuleDropped,
 
-  /// The gateway was reachable from the network, and still is.
+  /// The gateway was reachable from the network, and still is. `again` when 2.0.0
+  /// had closed it in between.
   gatewayStaysOpen,
 
   /// The user had chosen a key for the gateway that is too short for version 2.
@@ -226,6 +227,19 @@ final class MigrationCounts {
   final int memories;
   final int mcpServers;
 
+  MigrationCounts operator +(MigrationCounts other) => MigrationCounts(
+    agents: agents + other.agents,
+    chats: chats + other.chats,
+    messages: messages + other.messages,
+    attachments: attachments + other.attachments,
+    providers: providers + other.providers,
+    channels: channels + other.channels,
+    routines: routines + other.routines,
+    skills: skills + other.skills,
+    memories: memories + other.memories,
+    mcpServers: mcpServers + other.mcpServers,
+  );
+
   JsonMap toJson() => {
     'agents': agents,
     'chats': chats,
@@ -247,6 +261,7 @@ final class MigrationReport {
     required this.finishedAt,
     required this.counts,
     List<MigrationNotice> notices = const [],
+    this.later,
   }) : notices = List.unmodifiable(notices);
 
   factory MigrationReport.fromJson(JsonMap json) => MigrationReport(
@@ -256,27 +271,74 @@ final class MigrationReport {
       for (final notice in json.objects('notices'))
         ?MigrationNotice._fromJson(notice),
     ],
+    later: switch (json.object('later')) {
+      final later? => MigrationReport.fromJson(later),
+      null => null,
+    },
   );
 
   final DateTime finishedAt;
   final MigrationCounts counts;
   final List<MigrationNotice> notices;
 
+  /// What came over afterwards: 2.0.0 made this home, and left things behind that
+  /// a newer version has a place for. Null when there is nothing to tell.
+  final MigrationReport? later;
+
+  /// This with what came [later], as if all of it had come at once.
+  MigrationReport get whole => switch (later) {
+    final later? => MigrationReport(
+      finishedAt: finishedAt,
+      counts: counts + later.counts,
+      notices: [...notices, ...later.notices],
+    ),
+    null => this,
+  };
+
   JsonMap toJson() => {
     'finished_at': finishedAt.epochSeconds,
     'counts': counts.toJson(),
     'notices': [for (final notice in notices) notice.toJson()],
+    'later': ?later?.toJson(),
   };
 }
 
 String _reportPath(String home) => p.join(home, 'migration.json');
 
+/// What the migration can bring over. The one of 2.0.0 wrote no number.
+const int _version = 2;
+
 void writeMigrationReport(String home, MigrationReport report) =>
-    writeJsonAtomically(_reportPath(home), report.toJson());
+    writeJsonAtomically(_reportPath(home), {
+      'version': _version,
+      ...report.toJson(),
+    });
 
 /// The report of the migration that made the data directory [home], or null
 /// when it did not come from version 1.
 MigrationReport? readMigrationReport(String home) {
   final json = tryDecodeJsonObject(readRegularText(_reportPath(home)));
   return json == null ? null : MigrationReport.fromJson(json);
+}
+
+/// Whether 2.0.0 made [home] from version 1, and nobody has looked yet for what
+/// its migration left behind.
+bool isRestMissing(String home) {
+  final json = tryDecodeJsonObject(readRegularText(_reportPath(home)));
+  return json != null && (json.integer('version') ?? 1) < _version;
+}
+
+/// Counts in the report of [home] that somebody begins to look for the rest, and
+/// returns how often that was.
+int countTryForRest(String home) => _addTry(home, 1);
+
+/// Takes the last [countTryForRest] back. The first one stays: something may have
+/// been begun.
+void forgetTryForRest(String home) => _addTry(home, -1);
+
+int _addTry(String home, int more) {
+  final json = tryDecodeJsonObject(readRegularText(_reportPath(home)))!;
+  final tries = ((json.integer('tries') ?? 0) + more).clamp(1, 1000);
+  writeJsonAtomically(_reportPath(home), {...json, 'tries': tries});
+  return tries;
 }

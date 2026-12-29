@@ -1,0 +1,158 @@
+import 'package:fc_core/fc_core.dart';
+
+import '../api/session.dart';
+import '../services/agents/local_agents.dart';
+import 'agent_import.dart';
+import 'channel_import.dart';
+import 'chat_address.dart';
+import 'home_builder.dart';
+import 'leftover_import.dart';
+import 'legacy_chats.dart';
+import 'legacy_config.dart';
+import 'legacy_files.dart';
+import 'lived_home.dart';
+import 'migration_journal.dart';
+import 'migration_progress.dart';
+import 'new_home.dart';
+import 'provider_import.dart';
+import 'routine_import.dart';
+import 'secret_transfer.dart';
+import 'settings_import.dart';
+import 'transcript_import.dart';
+
+/// What this version makes of version 1, in a [home] of its own beside the one
+/// that 2.0.0 has made. Pieces of it are then taken over.
+///
+/// Conversations, media, documents, memory and skills are not in it: 2.0.0
+/// brought them over in the same way.
+final class RestTrial {
+  RestTrial._({
+    required this.config,
+    required this.agents,
+    required this.home,
+    required this.secrets,
+    required this.journal,
+    required this.providers,
+    required this.settings,
+    required this.channels,
+    required this.webTasks,
+  });
+
+  static Future<RestTrial> run({
+    required LegacyFiles files,
+    required LegacyFiles? whatsAppLink,
+    required LivedHome lived,
+    required NewHome home,
+    required SecretTransfer secrets,
+    required MigrationJournal journal,
+    required Pace pace,
+    required DateTime now,
+  }) async {
+    final config = _withProgramsLast(HomeBuilder.readConfig(files, journal));
+    final agents = AgentImport.plan(config, files);
+    final chats = _OldChats(await LegacyChats.find(files, pace), lived, agents);
+
+    final providers = ProviderImport(config, secrets, journal);
+    await providers.run(files);
+    providers.store(home);
+    final settings = SettingsImport(config, secrets, journal, home);
+    await settings.run();
+    final channels = ChannelImport(
+      config,
+      files,
+      secrets,
+      journal,
+      home,
+      whatsAppLink: whatsAppLink,
+    );
+    await channels.run(groups: chats.groups);
+    await RoutineImport(files, home, journal, now).run(
+      agents,
+      heartbeat: config.section('heartbeat'),
+      sessionOfJob: const {},
+      deliver: channels.onlyChat(chats.directChats),
+    );
+    await LeftoverImport(
+      files: files,
+      home: home,
+      journal: journal,
+    ).run(agents, chatSources: chats.sources);
+    return RestTrial._(
+      config: config,
+      agents: agents,
+      home: home,
+      secrets: secrets,
+      journal: journal,
+      providers: providers,
+      settings: settings,
+      channels: channels,
+      webTasks: chats.webTasks,
+    );
+  }
+
+  final LegacyConfig config;
+  final List<PlannedAgent> agents;
+  final NewHome home;
+  final SecretTransfer secrets;
+  final MigrationJournal journal;
+  final ProviderImport providers;
+  final SettingsImport settings;
+  final ChannelImport channels;
+
+  /// The conversation of each name under which programs start tasks, by its key
+  /// in `state.db`.
+  final Map<String, String> webTasks;
+
+  /// 2.0.0 left services that are programs out, so the others have the names
+  /// they get without them.
+  static LegacyConfig _withProgramsLast(LegacyConfig config) {
+    bool isProgram(JsonMap server) => server.str('transport_type') == 'stdio';
+    final servers = config.json.objects('mcp_servers');
+    return servers.any(isProgram)
+        ? LegacyConfig.of({
+            ...config.json,
+            'mcp_servers': [
+              ...servers.where((server) => !isProgram(server)),
+              ...servers.where(isProgram),
+            ],
+          })
+        : config;
+  }
+}
+
+/// The conversations of version 1 that are still in the home, without opening
+/// one of them again.
+final class _OldChats {
+  _OldChats(LegacyChats found, LivedHome home, List<PlannedAgent> agents) {
+    final kept = keptChats(home);
+    final book = ChatAddressBook(
+      agents: {for (final agent in agents.reversed) agent.legacy.id: agent.id},
+      activeAgent: LocalAgents.firstId,
+    );
+    for (final chat in found.all) {
+      final it = kept[TranscriptImport.endOfId(chat.id)];
+      if (it == null) continue;
+      sources.add(it.source);
+      if (it.chatId case final id?) {
+        // Discord did not say which of its chats were groups.
+        if (it.chatType == 'group' || it.source == 'discord') {
+          (groups[it.source] ??= {}).add(id);
+        }
+        if (it.chatType == 'direct') (directChats[it.source] ??= {}).add(id);
+      }
+      // Version 1 went on with those that were still on its list.
+      final key = chat.entry?.key;
+      if (key != null &&
+          it.source == SessionSource.api &&
+          book.find(key).source == SessionSource.api) {
+        webTasks['app.api.alias.\n${it.agentId}\n$key'] = it.id;
+      }
+    }
+  }
+
+  /// Ids of the chats, by channel.
+  final Map<String, Set<String>> groups = {};
+  final Map<String, Set<String>> directChats = {};
+  final Set<String> sources = {};
+  final Map<String, String> webTasks = {};
+}

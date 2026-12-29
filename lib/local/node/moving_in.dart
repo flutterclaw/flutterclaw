@@ -9,14 +9,45 @@ import 'old_version.dart';
 
 /// Builds the data directory [home] from what version 1 has left, which stays as
 /// it is. Throws a [MigrationPostponed] when that is not possible now.
-///
-/// Runs in an isolate of its own, because it reads and writes everything the
-/// user ever had. The keychain stays here, where the plugins are.
 Future<void> moveIn(
   OldVersion old, {
   required String home,
   required SecretStore secrets,
   required void Function(double done) onProgress,
+}) => _apart(
+  old,
+  secrets,
+  _whole(
+    old.directory,
+    old.whatsAppDirectory,
+    home,
+    knowsFreeSpace: old.readFreeSpace != null,
+  ),
+  onProgress: onProgress,
+);
+
+/// Adds to the data directory [home], which 2.0.0 made of version 1, what that
+/// one had to leave behind. Throws like [moveIn], and then [home] can be used as
+/// it is.
+Future<void> moveRest(
+  OldVersion old, {
+  required String home,
+  required SecretStore secrets,
+}) => _apart(old, secrets, _rest(old.directory, old.whatsAppDirectory, home));
+
+/// Reads and writes much. [progress] takes what has been done, from 0 to 1.
+typedef _Work = Future<void> Function(
+  Remote<_Keychains> phone,
+  SendPort progress,
+);
+
+/// Runs [work] in an isolate of its own, because it has to do with everything
+/// the user ever had. The keychain stays here, where the plugins are.
+Future<void> _apart(
+  OldVersion old,
+  SecretStore secrets,
+  _Work work, {
+  void Function(double done)? onProgress,
 }) async {
   final keychains = RemoteServer(
     _Keychains(secrets, old.readSecret, old.readFreeSpace),
@@ -25,21 +56,14 @@ Future<void> moveIn(
   final updates = progress.listen((news) {
     switch (news) {
       case final double done:
-        onProgress(done);
+        onProgress?.call(done);
       case (final String logger, final int level, final String text):
         Logger(logger).log(_levelOf(level), text);
     }
   });
   try {
     await Isolate.run(
-      _migration(
-        old.directory,
-        old.whatsAppDirectory,
-        home,
-        keychains.port,
-        progress.sendPort,
-        knowsFreeSpace: old.readFreeSpace != null,
-      ),
+      _withLog(keychains.port, progress.sendPort, work),
       debugName: 'moving in',
     );
   } finally {
@@ -49,14 +73,11 @@ Future<void> moveIn(
   }
 }
 
-Future<void> Function() _migration(
-  String oldVersion,
-  String whatsApp,
-  String home,
+Future<void> Function() _withLog(
   SendPort keychains,
-  SendPort progress, {
-  required bool knowsFreeSpace,
-}) => () async {
+  SendPort progress,
+  _Work work,
+) => () async {
   final phone = Remote<_Keychains>(keychains);
   // An isolate has a log of its own, which nobody would see.
   final records = Logger.root.onRecord.listen(
@@ -71,22 +92,45 @@ Future<void> Function() _migration(
     )),
   );
   try {
-    await migrateFromVersion1(
-      from: LegacySource(
-        directory: oldVersion,
-        readSecret: (key) => _readOld(phone, key),
-        whatsAppDirectory: whatsApp,
-      ),
-      home: home,
-      secrets: _RemoteSecrets(phone),
-      onProgress: (now) => progress.send(now.fraction),
-      readFreeSpace: knowsFreeSpace ? () => _freeSpace(phone) : null,
-    );
+    await work(phone, progress);
   } finally {
     await records.cancel();
     phone.close();
   }
 };
+
+// Only what an isolate can be given is in these two.
+
+_Work _whole(
+  String oldVersion,
+  String whatsApp,
+  String home, {
+  required bool knowsFreeSpace,
+}) =>
+    (phone, progress) => migrateFromVersion1(
+      from: _source(phone, oldVersion, whatsApp),
+      home: home,
+      secrets: _RemoteSecrets(phone),
+      onProgress: (now) => progress.send(now.fraction),
+      readFreeSpace: knowsFreeSpace ? () => _freeSpace(phone) : null,
+    );
+
+_Work _rest(String oldVersion, String whatsApp, String home) =>
+    (phone, _) => moveRestIn(
+      from: _source(phone, oldVersion, whatsApp),
+      home: home,
+      secrets: _RemoteSecrets(phone),
+    );
+
+LegacySource _source(
+  Remote<_Keychains> phone,
+  String oldVersion,
+  String whatsApp,
+) => LegacySource(
+  directory: oldVersion,
+  readSecret: (key) => _readOld(phone, key),
+  whatsAppDirectory: whatsApp,
+);
 
 Level _levelOf(int value) => Level.LEVELS.lastWhere(
   (level) => level.value <= value,

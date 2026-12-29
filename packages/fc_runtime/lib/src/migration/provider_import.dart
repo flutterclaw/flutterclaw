@@ -50,6 +50,12 @@ final class ProviderImport {
     'qwen': 'https://dashscope.aliyuncs.com/compatible-mode/v1',
   };
 
+  /// Companies whose accounts 2.0.0 left behind, because it did not know their
+  /// address. It wrote them down without one, turned off.
+  static const Set<String> leftBehind = {'zhipu', 'volcengine', 'qwen'};
+
+  static String? usualAddressOf(String company) => _usualAddresses[company];
+
   /// Those that can be used as they are.
   int get count =>
       _providers.values.where((provider) => provider.isUsable).length;
@@ -164,6 +170,17 @@ final class ProviderImport {
           ? model.model.substring(prefix.length)
           : model.model,
     );
+  }
+
+  /// What 2.0.0 made of [refOf] when it knew the address: it left the name of
+  /// the company in front, and then the company did not know the model.
+  ModelRef? refIn200(String name) {
+    final ref = refOf(name);
+    final model = _config.model(name)?.model ?? '';
+    return ref == null ||
+            model.startsWith('models/') && ref.provider == 'gemini'
+        ? ref
+        : ModelRef(ref.provider, model);
   }
 
   /// What answers when [model] does not: every other model, in the order of the

@@ -5595,6 +5595,10 @@ class WordsHi extends Words {
       'आप अनुमति दें तो वे आपके फ़ोन के दूसरे ऐप भी इस्तेमाल कर सकते हैं।';
 
   @override
+  String get chatsNewsMoved =>
+      'More from version 1 has arrived. You find it under “Inbox”.';
+
+  @override
   String get chatsNewsServer => '“सर्वर” खोलें';
 
   @override
@@ -6980,6 +6984,9 @@ class WordsHi extends Words {
   @override
   String get inboxOldVersionText =>
       'अगर कुछ छूटा नहीं है, तो आप इसे मिटाकर जगह खाली कर सकते हैं।';
+
+  @override
+  String get inboxMoreMoved => 'More from version 1 has arrived';
 
   @override
   String get inboxOldWhatsapp => 'संस्करण 1 वाले WhatsApp से जारी रखें';
@@ -14238,6 +14245,13 @@ class WordsHi extends Words {
   @override
   String get welcomeNoteReachAbout =>
       'यह पहले दूसरे डिवाइस के लिए खुला था, और जिनके पास कुंजी है उनके लिए अब भी खुला है। आप इसे “सर्वर” पेज पर “ऐप और कंप्यूटर” के अंदर बदल सकते हैं।';
+
+  @override
+  String get welcomeNoteReachAgain => 'Your network can reach this phone again';
+
+  @override
+  String get welcomeNoteReachAgainAbout =>
+      'It was open to other devices in version 1, and now is again for who has a key. You can change that on the page “Server”, under “Apps and computers”.';
 
   @override
   String get welcomeNoteGatewayKey =>

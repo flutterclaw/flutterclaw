@@ -5647,6 +5647,10 @@ class WordsCs extends Words {
       'Mohou také používat další aplikace v telefonu, pokud to povolíte.';
 
   @override
+  String get chatsNewsMoved =>
+      'More from version 1 has arrived. You find it under “Inbox”.';
+
+  @override
   String get chatsNewsServer => 'Otevřít „Server“';
 
   @override
@@ -7033,6 +7037,9 @@ class WordsCs extends Words {
   @override
   String get inboxOldVersionText =>
       'Pokud nic nechybí, můžete je smazat a uvolnit místo.';
+
+  @override
+  String get inboxMoreMoved => 'More from version 1 has arrived';
 
   @override
   String get inboxOldWhatsapp => 'Pokračovat s WhatsApp z verze 1';
@@ -14392,6 +14399,13 @@ class WordsCs extends Words {
   @override
   String get welcomeNoteReachAbout =>
       'Dřív byl otevřený jiným zařízením a pro ta, která mají klíč, stále je. Změnit to můžete na stránce „Server“ v části „Aplikace a počítače“.';
+
+  @override
+  String get welcomeNoteReachAgain => 'Your network can reach this phone again';
+
+  @override
+  String get welcomeNoteReachAgainAbout =>
+      'It was open to other devices in version 1, and now is again for who has a key. You can change that on the page “Server”, under “Apps and computers”.';
 
   @override
   String get welcomeNoteGatewayKey =>

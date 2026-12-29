@@ -5,12 +5,12 @@ import 'dart:typed_data';
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/src/migration/migration_failure.dart';
+import 'package:fc_runtime/testing.dart';
 import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
 
-import 'dying_disk.dart';
 import 'legacy_home.dart';
 import 'realistic_home.dart';
 import 'support.dart';

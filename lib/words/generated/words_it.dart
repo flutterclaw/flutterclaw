@@ -5613,6 +5613,10 @@ class WordsIt extends Words {
       'Possono anche usare le altre app del tuo telefono, se lo consenti.';
 
   @override
+  String get chatsNewsMoved =>
+      'More from version 1 has arrived. You find it under “Inbox”.';
+
+  @override
   String get chatsNewsServer => 'Apri Server';
 
   @override
@@ -6998,6 +7002,9 @@ class WordsIt extends Words {
   @override
   String get inboxOldVersionText =>
       'Se non manca nulla, puoi eliminarli e liberare spazio.';
+
+  @override
+  String get inboxMoreMoved => 'More from version 1 has arrived';
 
   @override
   String get inboxOldWhatsapp => 'Continua con WhatsApp della versione 1';
@@ -14306,6 +14313,13 @@ class WordsIt extends Words {
   @override
   String get welcomeNoteReachAbout =>
       'Prima era aperto ad altri dispositivi, e lo è ancora per chi ha una chiave. Puoi cambiarlo nella pagina “Server”, in “App e computer”.';
+
+  @override
+  String get welcomeNoteReachAgain => 'Your network can reach this phone again';
+
+  @override
+  String get welcomeNoteReachAgainAbout =>
+      'It was open to other devices in version 1, and now is again for who has a key. You can change that on the page “Server”, under “Apps and computers”.';
 
   @override
   String get welcomeNoteGatewayKey =>

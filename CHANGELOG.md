@@ -158,7 +158,9 @@ Agents, chats, memory, accounts, channels, skills and routines move the first ti
 finished getting to know you goes on with that. The link to WhatsApp
 goes on if WhatsApp still accepts it. The old data is not changed and can be deleted later. Routines go on by themselves
 wherever their schedule still says the same; a reminder that was due during the update comes late instead of never, and results
-go on arriving in your messenger if you are the only one who writes there. [migration.md](https://github.com/flutterclaw/flutterclaw/blob/master/docs/architecture/migration.md) lists what becomes what.
+go on arriving in your messenger if you are the only one who writes there. If an earlier build of version 2 has moved
+your data already, what it had to leave out arrives now, as long as the old data is still on the phone: rules, watchers, places, the
+heartbeat, more services, groups, stand-in models and email accounts. What you have changed or deleted since stays as it is. [migration.md](https://github.com/flutterclaw/flutterclaw/blob/master/docs/architecture/migration.md) lists what becomes what.
 
 Shortcuts on iOS that open the `callbackUrl` of version 1 at the end go on working. New ones do not need that step.
 

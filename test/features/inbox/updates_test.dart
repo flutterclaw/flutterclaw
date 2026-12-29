@@ -47,6 +47,7 @@ void main() {
     List<ProviderView> accounts = const [],
     List<ChatUpdate> chats = const [],
     DateTime? oldVersionKeptUntil,
+    MigrationReport? moreMoved,
     String? oldWhatsApp,
     MachineLink link = const LinkUp(),
     Trouble? warning,
@@ -61,6 +62,7 @@ void main() {
       accounts: accounts,
       chats: chats,
       oldVersionKeptUntil: oldVersionKeptUntil,
+      moreMoved: moreMoved,
       oldWhatsApp: oldWhatsApp,
     );
   }
@@ -80,6 +82,21 @@ void main() {
       // Also after more news than is kept has been cleared away.
       memory.clear([for (var i = 0; i < 900; i++) 'routine $i'], all: late);
       expect(memory.shown(after(const Duration(days: 400))), isEmpty);
+    });
+
+    test('what 2.0.0 left behind of version 1, once it is here', () {
+      List<Update> after(Duration time) => collect(
+        moreMoved: MigrationReport(
+          finishedAt: now.subtract(time),
+          counts: const MigrationCounts(routines: 3),
+        ),
+      );
+      // Also for somebody who comes much later.
+      final late = after(const Duration(days: 60));
+      expect(late.single, isA<MoreMovedUpdate>());
+      final memory = UpdateMemory(TestApp().preferences);
+      memory.clear([late.single.id], all: late);
+      expect(memory.shown(after(const Duration(days: 90))), isEmpty);
     });
 
     test('the link to WhatsApp of version 1, while it waits', () {

@@ -77,7 +77,7 @@ final class HomeBuilder {
   Future<MigrationCounts> _fill() async {
     await _pace.breathe();
     _pace.report(MigrationStep.settings, 0.01);
-    final config = _readConfig();
+    final config = readConfig(_files, _journal);
     final agents = AgentImport.plan(config, _files);
     await _pace.breathe();
     final providers = ProviderImport(config, _secrets, _journal);
@@ -98,7 +98,7 @@ final class HomeBuilder {
       journal: _journal,
       now: _now,
     );
-    final shared = switch (_defaultOf(config)) {
+    final shared = switch (defaultOf(config)) {
       final name? => providers.refOf(name),
       null => null,
     };
@@ -197,22 +197,23 @@ final class HomeBuilder {
 
   /// The settings, from their copy when they are damaged. Without either, the
   /// agents are those that have a directory.
-  LegacyConfig _readConfig() {
-    final file = _files.readJson('config.json');
+  static LegacyConfig readConfig(LegacyFiles files, MigrationJournal journal) {
+    final file = files.readJson('config.json');
     final json = asJsonMap(file.value);
     if (json != null) {
       if (file.isDamaged) {
-        _journal.note(MigrationNoticeKind.settingsDamaged, {'recovered': true});
+        journal.note(MigrationNoticeKind.settingsDamaged, {'recovered': true});
       }
       return LegacyConfig.of(json);
     }
-    _journal.note(MigrationNoticeKind.settingsDamaged, {'recovered': false});
+    journal.note(MigrationNoticeKind.settingsDamaged, {'recovered': false});
     final config = LegacyConfig.of(const {});
-    final agents = AgentImport.found(_files);
+    final agents = AgentImport.found(files);
     return agents.isEmpty ? config : config.withAgents(agents);
   }
 
-  static String? _defaultOf(LegacyConfig legacy) =>
+  /// The name of the model that answers for everybody.
+  static String? defaultOf(LegacyConfig legacy) =>
       legacy.defaultModel ?? legacy.activeAgent.model;
 
   void _writeConfig(
@@ -221,7 +222,7 @@ final class HomeBuilder {
     SettingsImport settings,
     ChannelImport channels,
   ) {
-    final name = _defaultOf(legacy);
+    final name = defaultOf(legacy);
     final model = name == null ? null : providers.refOf(name);
     if (name != null && model == null && legacy.models.isNotEmpty) {
       _journal.note(MigrationNoticeKind.modelUnknown);

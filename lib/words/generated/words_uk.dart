@@ -5668,6 +5668,10 @@ class WordsUk extends Words {
       'Вони також можуть користуватися іншими застосунками на вашому телефоні, якщо ви це дозволите.';
 
   @override
+  String get chatsNewsMoved =>
+      'More from version 1 has arrived. You find it under “Inbox”.';
+
+  @override
   String get chatsNewsServer => 'Відкрити «Сервер»';
 
   @override
@@ -7053,6 +7057,9 @@ class WordsUk extends Words {
   @override
   String get inboxOldVersionText =>
       'Якщо нічого не бракує, їх можна видалити й звільнити місце.';
+
+  @override
+  String get inboxMoreMoved => 'More from version 1 has arrived';
 
   @override
   String get inboxOldWhatsapp => 'Продовжити з WhatsApp із версії 1';
@@ -14451,6 +14458,13 @@ class WordsUk extends Words {
   @override
   String get welcomeNoteReachAbout =>
       'Раніше він був відкритий для інших пристроїв і залишається відкритим для тих, хто має ключ. Це можна змінити на сторінці «Сервер», у розділі «Застосунки й комп’ютери».';
+
+  @override
+  String get welcomeNoteReachAgain => 'Your network can reach this phone again';
+
+  @override
+  String get welcomeNoteReachAgainAbout =>
+      'It was open to other devices in version 1, and now is again for who has a key. You can change that on the page “Server”, under “Apps and computers”.';
 
   @override
   String get welcomeNoteGatewayKey =>

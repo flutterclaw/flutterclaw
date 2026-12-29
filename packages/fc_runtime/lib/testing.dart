@@ -5,6 +5,7 @@ library;
 export 'package:fc_llm/testing.dart' show ScriptedReply;
 
 export 'src/energy/local_energy.dart' show LocalEnergy;
+export 'src/testing/dying_disk.dart';
 export 'src/testing/fake_channels.dart';
 export 'src/testing/fake_host.dart';
 export 'src/testing/fake_time.dart';
