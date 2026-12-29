@@ -11,6 +11,7 @@ final class FakeHost implements HostServices {
   FakeHost({
     List<HostTool> tools = const [],
     this.shell,
+    this.speechSynthesis,
     this._status = const DeviceStatus(
       deviceName: 'Test phone',
       model: 'Test',
@@ -63,6 +64,10 @@ final class FakeHost implements HostServices {
   /// What the last recording can be given up with.
   CancelToken? hearingCancel;
 
+  /// Null, as on a computer, unless a test gives one.
+  @override
+  FakeSpeechSynthesis? speechSynthesis;
+
   @override
   Future<String?> transcribe(
     String path, {
@@ -85,6 +90,28 @@ final class FakeHost implements HostServices {
       _changes.hasListener ||
       tools._changes.hasListener ||
       wakes._wakes.hasListener;
+}
+
+/// Writes the words themselves where the sound would be, behind the beginning
+/// of an MPEG-4 file.
+final class FakeSpeechSynthesis implements SpeechSynthesis {
+  /// What was asked to be said, in order.
+  final List<({String text, String? language})> said = [];
+
+  /// Set it to have nothing come out, as with a phone without a voice.
+  bool isMute = false;
+
+  @override
+  Future<List<int>?> synthesize(
+    String text, {
+    String? language,
+    CancelToken? cancel,
+  }) async {
+    said.add((text: text, language: language));
+    return isMute
+        ? null
+        : [0, 0, 0, 24, ...ascii.encode('ftypM4A '), ...utf8.encode(text)];
+  }
 }
 
 final class FakeSecrets implements SecretStore {

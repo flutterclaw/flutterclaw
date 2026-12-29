@@ -13,6 +13,7 @@ export 'src/api/native_papers.dart';
 export 'src/api/native_posted.dart';
 export 'src/api/native_sandbox.dart';
 export 'src/api/native_screen.dart';
+export 'src/api/native_speech_file.dart';
 export 'src/api/native_system.dart';
 export 'src/api/native_voice.dart';
 export 'src/device.g.dart' hide DeviceHostApi;

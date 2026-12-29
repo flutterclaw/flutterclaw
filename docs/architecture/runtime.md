@@ -162,6 +162,11 @@ offered without one. It makes at most four pictures for a call and eight for a t
 A provider that refuses a picture is not followed by another one. The costs of both
 are booked on the chat like those of any call.
 
+`text_to_speech` and the spoken answers of a messenger (`voice_replies`) use the voice of
+the phone (`HostServices.speechSynthesis`), with the voice and speed the user chose for
+reading aloud. The words go nowhere else than where reading aloud sends them. The result
+is AAC in an MPEG-4 file. A phone without a voice, and a computer, offer neither.
+
 ### Stop, send next, steer, redirect
 
 - **Stop** ends the turn and holds the queue. Text already shown is kept.
@@ -481,6 +486,7 @@ own:
 | `owners` | nobody | Ids of senders that are the user; only they approve from a chat |
 | `groups.<chat id>` | ignored | `enabled`, `require_mention` (true), `allow_from` (everybody), `agent` |
 | `show_progress` | on | Show in the chat what the agent writes while it works. What it says before it uses a tool stays as a message without sound. A message it takes on is marked with eyes, where the messenger has reactions |
+| `voice_replies` | off | A voice note is also answered with a voice message, spoken by the voice of the phone. Answers over 3000 characters, or with sound of their own, are only written |
 
 The schema has no defaults for entries with free names, so whoever reads these
 applies the middle column.

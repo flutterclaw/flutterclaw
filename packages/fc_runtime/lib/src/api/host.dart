@@ -40,9 +40,24 @@ abstract interface class HostServices {
     CancelToken? cancel,
   });
 
+  /// The voice of the phone writing into files, null where there is none.
+  SpeechSynthesis? get speechSynthesis;
+
   /// Emits when [status] or [phrases] change. Broadcast, like every stream here: several
   /// parts of the runtime listen.
   Stream<DeviceStatus> get statusChanges;
+}
+
+/// What is said aloud, as sound that can be kept or sent.
+abstract interface class SpeechSynthesis {
+  /// [text], as a model writes it, spoken: AAC in an MPEG-4 file. Code and the
+  /// signs of formatting are left out. Null when there was nothing to say, the
+  /// phone could not, or [cancel] fired.
+  Future<List<int>?> synthesize(
+    String text, {
+    String? language,
+    CancelToken? cancel,
+  });
 }
 
 /// Keychain or Keystore.

@@ -17,7 +17,12 @@ import 'package:fc_native/fc_native.dart'
         SystemEvent,
         Woken;
 import 'package:fc_runtime/fc_runtime.dart'
-    show DeviceStatus, HostServices, HostToolProvider, WorkKind;
+    show
+        DeviceStatus,
+        HostServices,
+        HostToolProvider,
+        SpeechSynthesis,
+        WorkKind;
 import 'package:logging/logging.dart';
 
 import '../app/navigation/place.dart';
@@ -58,6 +63,7 @@ final class PhoneHost implements HostServices {
     required this._phrases,
     required this._isAndroid,
     required this._spokenLanguage,
+    required this.speechSynthesis,
     required DateTime Function() now,
     required bool hasSandbox,
     required NativeInfo? info,
@@ -152,6 +158,7 @@ final class PhoneHost implements HostServices {
     PhoneSecrets? secrets,
     Future<void> Function()? closeTools,
     String? Function()? spokenLanguage,
+    SpeechSynthesis? speechSynthesis,
     DateTime Function() now = DateTime.now,
     Duration patience = const Duration(seconds: 2),
   }) async {
@@ -172,6 +179,7 @@ final class PhoneHost implements HostServices {
       closeTools: closeTools,
       preferences: preferences,
       spokenLanguage: spokenLanguage,
+      speechSynthesis: speechSynthesis,
       phrases: phrases,
       isAndroid: isAndroid,
       now: now,
@@ -203,6 +211,9 @@ final class PhoneHost implements HostServices {
 
   /// The language the user speaks, if they have said so.
   final String? Function()? _spokenLanguage;
+
+  @override
+  final SpeechSynthesis? speechSynthesis;
   final Future<void> Function()? _closeTools;
 
   @override

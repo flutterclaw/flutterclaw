@@ -3033,6 +3033,13 @@ class WordsZh extends Words {
   String get channelsProgressText => '智能体工作时，对话中会有一行说明它正在做什么';
 
   @override
+  String get channelsVoiceReplies => 'Answer voice notes aloud';
+
+  @override
+  String get channelsVoiceRepliesText =>
+      'A voice note also gets a voice message back, in the voice of this phone';
+
+  @override
   String channelsDetails(String message) {
     return '详情：$message';
   }

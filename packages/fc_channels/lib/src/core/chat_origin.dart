@@ -12,10 +12,14 @@ final class ChatOrigin {
     required this.target,
     required this.kind,
     required this.sender,
+    this.isSpoken = false,
   });
 
   /// Where the answer goes.
   final DeliveryTarget target;
+
+  /// Whether the sender recorded what they sent. Unknown after a restart.
+  final bool isSpoken;
   final ChatKind kind;
   final SenderRef sender;
 

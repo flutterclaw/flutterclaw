@@ -41,6 +41,7 @@ import ai.flutterclaw.fc_native.status.StatusMonitor
 import ai.flutterclaw.fc_native.surfaces.HomeWidget
 import ai.flutterclaw.fc_native.surfaces.Shortcuts
 import ai.flutterclaw.fc_native.voice.Speaker
+import ai.flutterclaw.fc_native.voice.SpeechFiles
 import ai.flutterclaw.fc_native.voice.SystemVoiceMachine
 import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
@@ -153,6 +154,7 @@ internal class FcNative private constructor(private val context: Context) {
         LockHostApi.setUp(messenger, lockApi)
         HearingHostApi.setUp(messenger, hearing)
         VoiceHostApi.setUp(messenger, speaker)
+        SpeechFileHostApi.setUp(messenger, speechFiles)
         SandboxHostApi.setUp(messenger, sandbox.api)
         ScreenHostApi.setUp(messenger, screen ?: NoScreenControl)
     }
@@ -167,6 +169,7 @@ internal class FcNative private constructor(private val context: Context) {
         papers.closeAll()
         HearingHostApi.setUp(messenger, null)
         VoiceHostApi.setUp(messenger, null)
+        SpeechFileHostApi.setUp(messenger, null)
         speaker.end()
         SandboxHostApi.setUp(messenger, null)
         ScreenHostApi.setUp(messenger, null)
@@ -192,6 +195,7 @@ internal class FcNative private constructor(private val context: Context) {
     private val lockApi by lazy { LockApi(Owner(context, ui, calls), absences, cover) }
     private val hearing by lazy { Hearing(context, permissions) }
     private val speaker = Speaker(main) { SystemVoiceMachine.open(context, it) }
+    private val speechFiles = SpeechFiles { SystemVoiceMachine.open(context, it) }
     private val deviceApi by lazy { DeviceApi(context, ui, calls, permissions, steps) }
 
     /** Something happened that Dart should know of and may have to work for. */

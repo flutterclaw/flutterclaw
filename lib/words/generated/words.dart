@@ -5206,6 +5206,18 @@ abstract class Words {
   /// **'What the agent writes while it works shows in the chat and stays there'**
   String get channelsProgressText;
 
+  /// Switch: a voice note in this messenger also gets a spoken answer
+  ///
+  /// In en, this message translates to:
+  /// **'Answer voice notes aloud'**
+  String get channelsVoiceReplies;
+
+  /// Explains the switch for spoken answers. The voice is the text to speech of the phone
+  ///
+  /// In en, this message translates to:
+  /// **'A voice note also gets a voice message back, in the voice of this phone'**
+  String get channelsVoiceRepliesText;
+
   /// message is technical and in English
   ///
   /// In en, this message translates to:

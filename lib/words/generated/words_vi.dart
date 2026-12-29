@@ -3159,6 +3159,13 @@ class WordsVi extends Words {
       'Khi trợ lý làm việc, một dòng trong đoạn chat cho biết trợ lý đang làm gì';
 
   @override
+  String get channelsVoiceReplies => 'Answer voice notes aloud';
+
+  @override
+  String get channelsVoiceRepliesText =>
+      'A voice note also gets a voice message back, in the voice of this phone';
+
+  @override
   String channelsDetails(String message) {
     return 'Chi tiết: $message';
   }

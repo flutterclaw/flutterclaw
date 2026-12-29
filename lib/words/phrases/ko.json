@@ -849,7 +849,6 @@
   "Run commands in the Linux sandbox": "Linux 샌드박스에서 명령어 실행",
   "Reminders and routines": "미리 알림 및 루틴",
   "Send messages in the connected messengers": "연결된 메신저로 메시지 보내기",
-  "Look at pictures and make them": "이미지 보기 및 만들기",
   "Find tools that are loaded when they are needed": "필요할 때 불러오는 도구 찾기",
   "Runs several tools.": "여러 도구를 실행해요.",
   "Tools: {count}": "도구: {count}",

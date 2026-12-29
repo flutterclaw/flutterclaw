@@ -12,6 +12,7 @@ import 'agent/send_message_tool.dart';
 import 'agent/session_search_tool.dart';
 import 'agent/skill_hub_tool.dart';
 import 'agent/skill_tools.dart';
+import 'agent/text_to_speech_tool.dart';
 import 'agent/todo_list_tool.dart';
 import 'agent/vision_tool.dart';
 import 'discovery/discovery_tools.dart';
@@ -62,6 +63,7 @@ List<Tool> builtInTools(
     SendMessageTool(kernel),
     VisionTool(kernel, http),
     ImageGenerateTool(kernel, http),
+    TextToSpeechTool(kernel),
     TerminalTool(kernel, jobs, shaper),
     ProcessTool(kernel, jobs),
     ToolSearchTool(deferred),
@@ -81,6 +83,6 @@ List<Toolset> knownToolsets(Phrases say) => [
   Toolset('automation', say('Reminders and routines')),
   Toolset('agents', say('Make, change and delete agents')),
   Toolset('messaging', say('Send messages in the connected messengers')),
-  Toolset('media', say('Look at pictures and make them')),
+  Toolset('media', say('Look at pictures, make them and put words into sound')),
   Toolset('discovery', say('Find tools that are loaded when they are needed')),
 ];

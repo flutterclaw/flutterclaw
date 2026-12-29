@@ -3084,6 +3084,13 @@ class WordsJa extends Words {
   String get channelsProgressText => 'エージェントの作業中は、何をしているかを示す行がチャットに表示されます';
 
   @override
+  String get channelsVoiceReplies => 'Answer voice notes aloud';
+
+  @override
+  String get channelsVoiceRepliesText =>
+      'A voice note also gets a voice message back, in the voice of this phone';
+
+  @override
   String channelsDetails(String message) {
     return '詳細：$message';
   }

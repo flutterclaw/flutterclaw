@@ -3160,6 +3160,13 @@ class WordsEn extends Words {
       'What the agent writes while it works shows in the chat and stays there';
 
   @override
+  String get channelsVoiceReplies => 'Answer voice notes aloud';
+
+  @override
+  String get channelsVoiceRepliesText =>
+      'A voice note also gets a voice message back, in the voice of this phone';
+
+  @override
   String channelsDetails(String message) {
     return 'Details: $message';
   }

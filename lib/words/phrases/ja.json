@@ -849,7 +849,6 @@
   "Run commands in the Linux sandbox": "Linuxサンドボックスでコマンドを実行する",
   "Reminders and routines": "リマインダーとルーティン",
   "Send messages in the connected messengers": "接続したメッセージアプリでメッセージを送る",
-  "Look at pictures and make them": "画像を見て、作成する",
   "Find tools that are loaded when they are needed": "必要なときに読み込まれるツールを探す",
   "Runs several tools.": "複数のツールを実行します。",
   "Tools: {count}": "ツール：{count}件",

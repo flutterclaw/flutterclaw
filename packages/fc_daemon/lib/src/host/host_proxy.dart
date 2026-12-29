@@ -21,6 +21,7 @@ final class _HostState {
     required this.tools,
     required this.hasShell,
     required this.isShellReady,
+    required this.canSpeak,
   });
 
   factory _HostState.of(
@@ -33,6 +34,7 @@ final class _HostState {
     tools: withTools ? host.tools.tools : null,
     hasShell: host.shell != null,
     isShellReady: host.shell?.isReady ?? false,
+    canSpeak: host.speechSynthesis != null,
   );
 
   final DeviceStatus status;
@@ -43,6 +45,7 @@ final class _HostState {
   final List<HostTool>? tools;
   final bool hasShell;
   final bool isShellReady;
+  final bool canSpeak;
 }
 
 /// What is said in a recording. Null when the phone cannot do it.
@@ -51,6 +54,14 @@ final class _Heard {
   const _Heard(this.text);
 
   final String? text;
+}
+
+/// The sound of something said. Null when the phone could not say it.
+@immutable
+final class _Said {
+  const _Said(this.sound);
+
+  final List<int>? sound;
 }
 
 /// The services of the phone, for the isolate the agent lives in.
@@ -105,6 +116,11 @@ final class HostProxy implements HostServices {
 
   @override
   ShellExecutor? get shell => _state.hasShell ? _shell : null;
+
+  @override
+  SpeechSynthesis? get speechSynthesis => _state.canSpeak ? _speech : null;
+
+  late final SpeechSynthesis _speech = _Speech(_host);
 
   @override
   DeviceStatus get status => _state.status;
@@ -357,4 +373,39 @@ final class _Notifier implements HostNotifier {
       .run(task)
       .onError<Object>((error, _) => _log.warning('No notification', error))
       .ignore();
+}
+
+final class _Speech implements SpeechSynthesis {
+  const _Speech(this._host);
+
+  final Remote<HostServices> _host;
+
+  @override
+  Future<List<int>?> synthesize(
+    String text, {
+    String? language,
+    CancelToken? cancel,
+  }) async {
+    final said = await outcomeOf<_Said>(
+      _host.watch(_synthesize(text, language)),
+      cancel: cancel,
+    );
+    return said.sound;
+  }
+
+  static Stream<Object> Function(HostServices host) _synthesize(
+    String text,
+    String? language,
+  ) =>
+      (host) => cancellable(
+        (cancel, emit) async => emit(
+          _Said(
+            await host.speechSynthesis?.synthesize(
+              text,
+              language: language,
+              cancel: cancel,
+            ),
+          ),
+        ),
+      );
 }

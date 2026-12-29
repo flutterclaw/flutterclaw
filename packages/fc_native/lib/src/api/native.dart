@@ -9,6 +9,7 @@ import 'native_papers.dart';
 import 'native_posted.dart';
 import 'native_sandbox.dart';
 import 'native_screen.dart';
+import 'native_speech_file.dart';
 import 'native_system.dart';
 import 'native_voice.dart';
 
@@ -29,6 +30,7 @@ final class Native {
     required this.papers,
     required this.hearing,
     required this.voice,
+    required this.speechFile,
     required this.sandbox,
     required this.screen,
   });
@@ -42,6 +44,7 @@ final class Native {
     papers: PlatformPapers(),
     hearing: PlatformHearing(),
     voice: PlatformSpeaker(),
+    speechFile: PlatformSpeechFile(),
     sandbox: PlatformSandbox(),
     screen: PlatformScreen(),
   );
@@ -54,6 +57,7 @@ final class Native {
   final NativePapers papers;
   final NativeHearing hearing;
   final NativeSpeaker voice;
+  final NativeSpeechFile speechFile;
   final NativeSandbox sandbox;
   final NativeScreen screen;
 }

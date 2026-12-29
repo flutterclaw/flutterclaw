@@ -576,6 +576,14 @@ JsonMap configSchemaIn(Phrases say) => {
               'unless you turn it off.',
             ),
           },
+          'voice_replies': {
+            'type': 'boolean',
+            'title': say('Answer voice notes aloud'),
+            'description': say(
+              'Sends a voice message with the answer to a voice note, spoken '
+              'by the voice of the phone. Off unless you turn it on.',
+            ),
+          },
         },
       },
     },

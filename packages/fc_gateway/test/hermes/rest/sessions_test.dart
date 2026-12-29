@@ -130,13 +130,13 @@ void main() {
       )
       ..register(
         FakeTool(
-          'text_to_speech',
+          'message_agent',
           handler: (_, _) async => ToolResult(text: 'a card ' * 1000),
         ),
       );
     rest.phone.model
       ..calls('look', const {})
-      ..calls('text_to_speech', const {})
+      ..calls('message_agent', const {})
       ..says('There it is.');
     await rest.phone.ask('Look.', sessionId: session.id);
     final path = '/api/sessions/${session.id}/messages';
@@ -157,7 +157,7 @@ void main() {
     expect(cut['look']!['content_chars'], long.length);
     expect(cut['look']!['content_bytes'], long.length);
     // Clients make a card of it.
-    expect(cut['text_to_speech'], whole['text_to_speech']);
+    expect(cut['message_agent'], whole['message_agent']);
     final one = await rest.get('$path/${cut['look']!['id']}');
     expect(one.object('message')!['content'], long);
     final bad = await rest.send(

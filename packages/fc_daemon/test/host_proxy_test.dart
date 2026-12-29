@@ -69,6 +69,23 @@ void main() {
     expect(await proxy.transcribe('/a', mimeType: 'audio/ogg'), 'Hello.');
   });
 
+  test('has the phone say something into a file', () async {
+    expect(proxy.speechSynthesis, isNull);
+    await proxy.close();
+    remote.close();
+    await server.close();
+    final speech = FakeSpeechSynthesis();
+    await connect(FakeHost(speechSynthesis: speech));
+    final sound = await proxy.speechSynthesis!.synthesize(
+      'Good morning',
+      language: 'en-GB',
+    );
+    expect(String.fromCharCodes(sound!), endsWith('Good morning'));
+    expect(speech.said, [(text: 'Good morning', language: 'en-GB')]);
+    speech.isMute = true;
+    expect(await proxy.speechSynthesis!.synthesize('Again'), isNull);
+  });
+
   test('follows the language of the phone', () async {
     expect(proxy.phrases('Allow once'), 'Allow once');
     final said = <String>[];

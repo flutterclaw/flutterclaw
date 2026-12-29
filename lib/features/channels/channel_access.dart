@@ -129,6 +129,13 @@ class ChannelAccess extends ConsumerWidget {
                 value: settings['show_progress'] != false,
                 onChanged: (value) => onChange((_) => {'show_progress': value}),
               ),
+              FcSwitchRow(
+                title: words.channelsVoiceReplies,
+                subtitle: words.channelsVoiceRepliesText,
+                value: settings['voice_replies'] == true,
+                onChanged: (value) =>
+                    onChange((_) => {'voice_replies': value ? true : null}),
+              ),
               for (final field in fields)
                 if (field.key == 'link_previews')
                   FcSwitchRow(

@@ -3084,6 +3084,13 @@ class WordsKo extends Words {
   String get channelsProgressText => '에이전트가 작업하는 동안 지금 무엇을 하는지 채팅에 한 줄로 표시돼요';
 
   @override
+  String get channelsVoiceReplies => 'Answer voice notes aloud';
+
+  @override
+  String get channelsVoiceRepliesText =>
+      'A voice note also gets a voice message back, in the voice of this phone';
+
+  @override
   String channelsDetails(String message) {
     return '세부 정보: $message';
   }

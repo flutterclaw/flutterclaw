@@ -101,7 +101,12 @@ final class PromptDesk {
         _memory.add(message.id, prompt: ref);
       }
       _origins.note(
-        ChatOrigin(target: target, kind: last.chat.kind, sender: last.sender),
+        ChatOrigin(
+          target: target,
+          kind: last.chat.kind,
+          sender: last.sender,
+          isSpoken: attachments.any((file) => file.isVoiceNote),
+        ),
         submissionId: ref.submissionId,
       );
       await _runtime.prompts.submit(

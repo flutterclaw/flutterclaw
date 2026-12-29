@@ -96,6 +96,9 @@ final class HostWithSecrets implements HostServices {
   DeviceStatus get status => _host.status;
 
   @override
+  SpeechSynthesis? get speechSynthesis => _host.speechSynthesis;
+
+  @override
   Future<String?> transcribe(
     String path, {
     required String mimeType,

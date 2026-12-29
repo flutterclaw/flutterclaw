@@ -43,6 +43,9 @@ final class HeadlessHost implements HostServices {
   final DeviceStatus status;
 
   @override
+  SpeechSynthesis? get speechSynthesis => null;
+
+  @override
   Future<String?> transcribe(
     String path, {
     required String mimeType,

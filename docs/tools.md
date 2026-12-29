@@ -151,6 +151,7 @@ descriptions are the ones the agent reads.
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
 | `image_generate` | Make pictures from a description, or change and combine pictures that exist. | runs | runs |  |
+| `text_to_speech` | Turn a text into a sound file spoken by the voice of the phone, for a voice message or something to listen to later. | runs | runs |  |
 | `vision_analyze` | Look at an image from the workspace or the web. | runs | runs |  |
 
 ### Planning

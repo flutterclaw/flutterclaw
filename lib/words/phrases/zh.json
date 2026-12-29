@@ -849,7 +849,6 @@
   "Run commands in the Linux sandbox": "在 Linux 沙盒中运行命令",
   "Reminders and routines": "提醒和定时任务",
   "Send messages in the connected messengers": "在已连接的通讯应用中发送消息",
-  "Look at pictures and make them": "查看图片和生成图片",
   "Find tools that are loaded when they are needed": "查找按需加载的工具",
   "Runs several tools.": "运行多个工具。",
   "Tools: {count}": "工具：{count}",

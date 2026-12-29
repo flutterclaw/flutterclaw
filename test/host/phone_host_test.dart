@@ -38,6 +38,7 @@ void main() {
                 papers: phone.papers,
                 hearing: phone.hearing,
                 voice: phone.voice,
+                speechFile: phone.speechFile,
                 sandbox: phone.sandbox,
                 screen: phone.screen,
               ),

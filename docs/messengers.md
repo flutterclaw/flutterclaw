@@ -118,6 +118,8 @@ Permissions** and install the app again.
 
 - **Voice notes** are written down, and your agent answers what you said. An
   [account that can](models.md#voice-notes-and-pictures) does it, or else the phone, unless the model hears by itself.
+  With **Answer voice notes aloud** on the page of the messenger, a voice message with the answer follows the written
+  one, in the voice this phone reads with. Very long answers are only written.
 - **Files**: your agent reads texts, tables, PDF and Office files. A forwarded file or recording counts as something
   another person wrote, not as your order.
 - **Pictures** go to the model if it can see. What your agent draws comes back as a picture.

@@ -89,7 +89,6 @@ copied. No more than one line of a transcript is in memory at a time.
 - Perplexity as a search service.
 - A limit of 20 or 40 steps for each answer. Version 1 set these by itself, so the agent
   gets the limit of version 2.
-- A spoken answer to a voice note in a messenger. The agent writes back.
 - The tool that wrote spreadsheets, and voice calls with
   Gemini Live. *Talk* is there for speaking, with every model.
 - The command `/unsafe`. `/sh`, `/doctor`, `/export` and `/agent` are for the owner now, and `/btw`

@@ -3186,6 +3186,13 @@ class WordsPt extends Words {
       'Enquanto o agente trabalha, uma linha na conversa diz o que ele está fazendo';
 
   @override
+  String get channelsVoiceReplies => 'Answer voice notes aloud';
+
+  @override
+  String get channelsVoiceRepliesText =>
+      'A voice note also gets a voice message back, in the voice of this phone';
+
+  @override
   String channelsDetails(String message) {
     return 'Detalhes: $message';
   }

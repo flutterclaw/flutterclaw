@@ -849,7 +849,6 @@
   "Run commands in the Linux sandbox": "Выполнять команды в песочнице Linux",
   "Reminders and routines": "Напоминания и сценарии",
   "Send messages in the connected messengers": "Отправлять сообщения в подключённых мессенджерах",
-  "Look at pictures and make them": "Смотреть и создавать изображения",
   "Find tools that are loaded when they are needed": "Находить инструменты, которые загружаются по мере надобности",
   "Runs several tools.": "Запускает несколько инструментов.",
   "Tools: {count}": "Инструментов: {count}",
