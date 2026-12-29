@@ -14559,12 +14559,6 @@ class WordsRu extends Words {
   String get welcomeNotePluginsAbout => 'Теперь это делают навыки и сервисы.';
 
   @override
-  String get welcomeNoteSignal => 'Новые сообщения Signal начинают новые чаты';
-
-  @override
-  String get welcomeNoteSignalAbout => 'Старые чаты по-прежнему можно читать.';
-
-  @override
   String get welcomeNoteAppleLinux => 'Linux нужно установить заново';
 
   @override

@@ -3783,8 +3783,6 @@
   "welcomeNoteActionsAbout": "{count, plural, =1{1件の項目が、{agent}のファイルの{file}にあります。} other{{count}件の項目が、{agent}のファイルの{file}にあります。}}",
   "welcomeNotePlugins": "プラグインは動作しなくなりました",
   "welcomeNotePluginsAbout": "今後はスキルとサービスがその役割を担います。",
-  "welcomeNoteSignal": "Signalの新しいメッセージは新しいチャットになります",
-  "welcomeNoteSignalAbout": "以前のチャットは引き続き読むことができます。",
   "welcomeNoteAppleLinux": "Linuxをもう一度インストールする必要があります",
   "welcomeNoteAppleLinuxAbout": "以前のLinuxは引き継げませんでした。エージェントがプログラムを実行する必要があるときは、新しいLinuxをインストールしてください。以前のLinuxのファイルは新しいほうに移されます。",
   "whenNow": "たった今",

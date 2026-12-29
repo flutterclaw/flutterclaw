@@ -14482,14 +14482,6 @@ class WordsPt extends Words {
       'Agora as habilidades e os serviços fazem isso.';
 
   @override
-  String get welcomeNoteSignal =>
-      'Novas mensagens do Signal começam novas conversas';
-
-  @override
-  String get welcomeNoteSignalAbout =>
-      'As conversas antigas continuam disponíveis para leitura.';
-
-  @override
   String get welcomeNoteAppleLinux => 'O Linux precisa ser instalado de novo';
 
   @override

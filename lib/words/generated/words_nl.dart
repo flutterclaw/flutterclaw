@@ -14413,13 +14413,6 @@ class WordsNl extends Words {
   String get welcomeNotePluginsAbout => 'Vaardigheden en diensten doen dit nu.';
 
   @override
-  String get welcomeNoteSignal =>
-      'Nieuwe Signal-berichten beginnen nieuwe chats';
-
-  @override
-  String get welcomeNoteSignalAbout => 'De oude chats kun je nog lezen.';
-
-  @override
   String get welcomeNoteAppleLinux => 'Linux moet opnieuw worden geïnstalleerd';
 
   @override

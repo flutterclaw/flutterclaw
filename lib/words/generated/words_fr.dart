@@ -14473,14 +14473,6 @@ class WordsFr extends Words {
       'Les compétences et les services s’en chargent désormais.';
 
   @override
-  String get welcomeNoteSignal =>
-      'Les nouveaux messages Signal ouvrent de nouvelles discussions';
-
-  @override
-  String get welcomeNoteSignalAbout =>
-      'Les anciennes discussions restent lisibles.';
-
-  @override
   String get welcomeNoteAppleLinux => 'Linux doit être réinstallé';
 
   @override

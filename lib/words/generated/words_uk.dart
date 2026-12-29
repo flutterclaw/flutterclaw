@@ -14565,13 +14565,6 @@ class WordsUk extends Words {
   String get welcomeNotePluginsAbout => 'Тепер це роблять навички й сервіси.';
 
   @override
-  String get welcomeNoteSignal =>
-      'Нові повідомлення Signal починають нові чати';
-
-  @override
-  String get welcomeNoteSignalAbout => 'Старі чати й далі можна читати.';
-
-  @override
   String get welcomeNoteAppleLinux => 'Linux треба встановити заново';
 
   @override

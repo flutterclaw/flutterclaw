@@ -14388,13 +14388,6 @@ class WordsTr extends Words {
       'Bunu artık beceriler ve hizmetler yapıyor.';
 
   @override
-  String get welcomeNoteSignal => 'Yeni Signal mesajları yeni sohbet başlatır';
-
-  @override
-  String get welcomeNoteSignalAbout =>
-      'Eski sohbetler okunmak üzere hâlâ duruyor.';
-
-  @override
   String get welcomeNoteAppleLinux => 'Linux’un yeniden yüklenmesi gerekiyor';
 
   @override

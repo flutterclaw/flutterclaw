@@ -13665,12 +13665,6 @@ class WordsZh extends Words {
   String get welcomeNotePluginsAbout => '现在由技能和服务来完成这些事。';
 
   @override
-  String get welcomeNoteSignal => '新的 Signal 消息会开启新对话';
-
-  @override
-  String get welcomeNoteSignalAbout => '旧对话仍然可以阅读。';
-
-  @override
   String get welcomeNoteAppleLinux => '需要重新安装 Linux';
 
   @override

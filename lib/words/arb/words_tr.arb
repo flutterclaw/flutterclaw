@@ -3783,8 +3783,6 @@
   "welcomeNoteActionsAbout": "{count, plural, one{{count} kayıt şu dosyada: {file} ({agent} ajanının dosyaları arasında).} other{{count} kayıt şu dosyada: {file} ({agent} ajanının dosyaları arasında).}}",
   "welcomeNotePlugins": "Eklentiler artık çalışmıyor",
   "welcomeNotePluginsAbout": "Bunu artık beceriler ve hizmetler yapıyor.",
-  "welcomeNoteSignal": "Yeni Signal mesajları yeni sohbet başlatır",
-  "welcomeNoteSignalAbout": "Eski sohbetler okunmak üzere hâlâ duruyor.",
   "welcomeNoteAppleLinux": "Linux’un yeniden yüklenmesi gerekiyor",
   "welcomeNoteAppleLinuxAbout": "Eskisi taşınamadı. Ajanlarınızın program çalıştırması gerektiğinde yenisini yükleyin. Eskisindeki dosyalar yenisine taşınır.",
   "whenNow": "şimdi",

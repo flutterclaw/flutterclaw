@@ -13909,12 +13909,6 @@ class WordsKo extends Words {
   String get welcomeNotePluginsAbout => '이제 스킬과 서비스가 그 일을 해요.';
 
   @override
-  String get welcomeNoteSignal => '새 Signal 메시지는 새 채팅으로 시작돼요';
-
-  @override
-  String get welcomeNoteSignalAbout => '이전 채팅은 계속 읽을 수 있어요.';
-
-  @override
   String get welcomeNoteAppleLinux => 'Linux를 다시 설치해야 해요';
 
   @override

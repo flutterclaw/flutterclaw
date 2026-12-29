@@ -14396,14 +14396,6 @@ class WordsEs extends Words {
       'Ahora lo hacen las habilidades y los servicios.';
 
   @override
-  String get welcomeNoteSignal =>
-      'Los mensajes nuevos de Signal empiezan chats nuevos';
-
-  @override
-  String get welcomeNoteSignalAbout =>
-      'Los chats anteriores siguen ahí para leerlos.';
-
-  @override
   String get welcomeNoteAppleLinux => 'Hay que instalar Linux de nuevo';
 
   @override

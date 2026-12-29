@@ -14601,13 +14601,6 @@ class WordsAr extends Words {
   String get welcomeNotePluginsAbout => 'تقوم المهارات والخدمات بذلك الآن.';
 
   @override
-  String get welcomeNoteSignal => 'رسائل Signal الجديدة تبدأ محادثات جديدة';
-
-  @override
-  String get welcomeNoteSignalAbout =>
-      'المحادثات القديمة ما زالت موجودة للقراءة.';
-
-  @override
   String get welcomeNoteAppleLinux => 'يجب تثبيت Linux من جديد';
 
   @override

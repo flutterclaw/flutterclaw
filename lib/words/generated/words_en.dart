@@ -14339,12 +14339,6 @@ class WordsEn extends Words {
   String get welcomeNotePluginsAbout => 'Skills and services do this now.';
 
   @override
-  String get welcomeNoteSignal => 'New Signal messages start new chats';
-
-  @override
-  String get welcomeNoteSignalAbout => 'The old chats are still there to read.';
-
-  @override
   String get welcomeNoteAppleLinux => 'Linux has to be installed again';
 
   @override

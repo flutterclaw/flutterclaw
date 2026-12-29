@@ -14566,12 +14566,6 @@ class WordsPl extends Words {
   String get welcomeNotePluginsAbout => 'Robią to teraz umiejętności i usługi.';
 
   @override
-  String get welcomeNoteSignal => 'Nowe wiadomości Signal zaczynają nowe czaty';
-
-  @override
-  String get welcomeNoteSignalAbout => 'Stare czaty nadal można czytać.';
-
-  @override
   String get welcomeNoteAppleLinux => 'Linux trzeba zainstalować ponownie';
 
   @override

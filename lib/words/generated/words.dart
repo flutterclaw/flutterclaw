@@ -22828,18 +22828,6 @@ abstract class Words {
   /// **'Skills and services do this now.'**
   String get welcomeNotePluginsAbout;
 
-  /// No description provided for @welcomeNoteSignal.
-  ///
-  /// In en, this message translates to:
-  /// **'New Signal messages start new chats'**
-  String get welcomeNoteSignal;
-
-  /// No description provided for @welcomeNoteSignalAbout.
-  ///
-  /// In en, this message translates to:
-  /// **'The old chats are still there to read.'**
-  String get welcomeNoteSignalAbout;
-
   /// Title of a note on an iPhone whose old version had Linux
   ///
   /// In en, this message translates to:

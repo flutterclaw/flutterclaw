@@ -14323,12 +14323,6 @@ class WordsId extends Words {
       'Keahlian dan layanan kini melakukan ini.';
 
   @override
-  String get welcomeNoteSignal => 'Pesan Signal baru memulai chat baru';
-
-  @override
-  String get welcomeNoteSignalAbout => 'Chat lama masih ada untuk dibaca.';
-
-  @override
   String get welcomeNoteAppleLinux => 'Linux harus dipasang lagi';
 
   @override

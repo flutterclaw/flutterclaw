@@ -14352,13 +14352,6 @@ class WordsHi extends Words {
   String get welcomeNotePluginsAbout => 'यह काम अब स्किल और सेवाएँ करती हैं।';
 
   @override
-  String get welcomeNoteSignal => 'नए Signal मैसेज से नई चैट शुरू होती हैं';
-
-  @override
-  String get welcomeNoteSignalAbout =>
-      'पुरानी चैट पढ़ने के लिए अब भी मौजूद हैं।';
-
-  @override
   String get welcomeNoteAppleLinux => 'Linux फिर से इंस्टॉल करना होगा';
 
   @override

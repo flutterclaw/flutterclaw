@@ -14274,12 +14274,6 @@ class WordsVi extends Words {
   String get welcomeNotePluginsAbout => 'Giờ kỹ năng và dịch vụ làm việc này.';
 
   @override
-  String get welcomeNoteSignal => 'Tin nhắn Signal mới sẽ mở đoạn chat mới';
-
-  @override
-  String get welcomeNoteSignalAbout => 'Các đoạn chat cũ vẫn còn để đọc.';
-
-  @override
   String get welcomeNoteAppleLinux => 'Phải cài lại Linux';
 
   @override

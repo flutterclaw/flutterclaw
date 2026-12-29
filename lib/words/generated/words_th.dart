@@ -14178,12 +14178,6 @@ class WordsTh extends Words {
   String get welcomeNotePluginsAbout => 'ตอนนี้ทักษะและบริการทำหน้าที่นี้แทน';
 
   @override
-  String get welcomeNoteSignal => 'ข้อความ Signal ใหม่จะเริ่มแชทใหม่';
-
-  @override
-  String get welcomeNoteSignalAbout => 'แชทเก่ายังเปิดอ่านได้';
-
-  @override
   String get welcomeNoteAppleLinux => 'ต้องติดตั้ง Linux ใหม่';
 
   @override

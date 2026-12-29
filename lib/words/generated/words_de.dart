@@ -14443,13 +14443,6 @@ class WordsDe extends Words {
       'Das übernehmen jetzt Fähigkeiten und Dienste.';
 
   @override
-  String get welcomeNoteSignal => 'Neue Signal-Nachrichten beginnen neue Chats';
-
-  @override
-  String get welcomeNoteSignalAbout =>
-      'Die alten Chats kannst du weiter lesen.';
-
-  @override
   String get welcomeNoteAppleLinux => 'Linux muss erneut installiert werden';
 
   @override

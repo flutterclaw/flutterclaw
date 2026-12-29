@@ -14507,12 +14507,6 @@ class WordsCs extends Words {
   String get welcomeNotePluginsAbout => 'Nahrazují je dovednosti a služby.';
 
   @override
-  String get welcomeNoteSignal => 'Nové zprávy ze Signal začínají nové chaty';
-
-  @override
-  String get welcomeNoteSignalAbout => 'Staré chaty si stále můžete přečíst.';
-
-  @override
   String get welcomeNoteAppleLinux => 'Linux je třeba nainstalovat znovu';
 
   @override
