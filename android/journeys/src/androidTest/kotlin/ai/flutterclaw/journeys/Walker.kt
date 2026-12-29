@@ -173,7 +173,7 @@ class Walker(private val companion: String?) {
         val isAtTheEdge = thing.middle.y > device.displayHeight - leastSize
         thing.isCovered =
             isCut || isAtTheEdge || all.drop(all.indexOf(thing.node) + 1).any { node ->
-                node.isClickable && node !in inside &&
+                (node.isClickable || !node.isEnabled) && node !in inside &&
                     Rect().also(node::getBoundsInScreen).contains(thing.middle.x, thing.middle.y)
             }
         return thing
