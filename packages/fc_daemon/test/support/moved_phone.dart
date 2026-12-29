@@ -52,6 +52,10 @@ final class MovedPhone {
       readJson('$home/agents/$agent/agent.json');
   MigrationReport get report => readMigrationReport(home)!;
 
+  /// The one of [movedInByThisVersion].
+  MigrationReport get reportAsNew => readMigrationReport(_newHome)!;
+  String get _newHome => '${folder.path}/new';
+
   LegacySource get _from => LegacySource(
     directory: old.path,
     readSecret: (key) async => _oldSecrets[key],
@@ -71,12 +75,12 @@ final class MovedPhone {
     final secrets = FakeSecrets();
     final report = await migrateFromVersion1(
       from: _from,
-      home: '${folder.path}/new',
+      home: _newHome,
       secrets: secrets,
       clock: ManualClock(DateTime.utc(2026, 12, 10, 9)),
     );
     expect(report, isNotNull);
-    return _contentsOf('${folder.path}/new', secrets);
+    return _contentsOf(_newHome, secrets);
   }
 
   Future<({LocalNode node, Map<String, FakeChannel> channels})> start() async {

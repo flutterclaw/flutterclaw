@@ -28,6 +28,19 @@ void main() {
     expect(now.agents, asNew.agents);
     expect(now.routines, asNew.routines);
     expect(now.secrets, asNew.secrets);
+
+    final (told, wouldBe) = (phone.report.whole, phone.reportAsNew);
+    expect(told.counts.toJson(), wouldBe.counts.toJson());
+    expect(
+      told.notices.map((notice) => '$notice'),
+      unorderedEquals([
+        for (final notice in wouldBe.notices)
+          if (notice.kind != MigrationNoticeKind.gatewayStaysOpen) '$notice',
+        // 2.0.0 had closed it.
+        'MigrationNotice(gatewayStaysOpen, {again: true})',
+        contains('job: past'),
+      ]),
+    );
   });
 
   test('everything of it works', () async {

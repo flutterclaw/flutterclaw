@@ -45,7 +45,9 @@ final class RestOfSettings {
     final isAsBefore =
         _home.valueAt(isOn) == LivedHome.valueIn(_settings, isOn);
     if (isAsBefore && _fill(['gateway', 'lan'])) {
-      _plan.addNotices(_trial, MigrationNoticeKind.gatewayStaysOpen);
+      _plan.notices.add(
+        MigrationNotice(MigrationNoticeKind.gatewayStaysOpen, {'again': true}),
+      );
     }
     _plan.addNotices(_trial, MigrationNoticeKind.gatewayKeyTooShort);
   }

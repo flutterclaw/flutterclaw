@@ -105,7 +105,11 @@ final class RestOfRoutines {
         state: job.state,
         nextRunAt: job.nextRunAt,
       );
-      if (next.state == CronJobState.active) _plan.addedRoutines++;
+      if (next.state == CronJobState.active) {
+        _plan
+          ..addedRoutines += 1
+          ..repairedRoutines += 1;
+      }
       _plan
         ..settle(MigrationNoticeKind.routinePaused, 'job', job.id)
         ..settle(MigrationNoticeKind.heartbeatIsRoutine, 'job', job.id);

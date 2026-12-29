@@ -101,7 +101,8 @@ enum MigrationNoticeKind {
   /// The tool `tool` was turned off. Nothing in version 2 corresponds to it.
   toolRuleDropped,
 
-  /// The gateway was reachable from the network, and still is.
+  /// The gateway was reachable from the network, and still is. `again` when 2.0.0
+  /// had closed it in between.
   gatewayStaysOpen,
 
   /// The user had chosen a key for the gateway that is too short for version 2.
@@ -226,6 +227,19 @@ final class MigrationCounts {
   final int memories;
   final int mcpServers;
 
+  MigrationCounts operator +(MigrationCounts other) => MigrationCounts(
+    agents: agents + other.agents,
+    chats: chats + other.chats,
+    messages: messages + other.messages,
+    attachments: attachments + other.attachments,
+    providers: providers + other.providers,
+    channels: channels + other.channels,
+    routines: routines + other.routines,
+    skills: skills + other.skills,
+    memories: memories + other.memories,
+    mcpServers: mcpServers + other.mcpServers,
+  );
+
   JsonMap toJson() => {
     'agents': agents,
     'chats': chats,
@@ -268,8 +282,18 @@ final class MigrationReport {
   final List<MigrationNotice> notices;
 
   /// What came over afterwards: 2.0.0 made this home, and left things behind that
-  /// a newer version has a place for. Null when there was nothing.
+  /// a newer version has a place for. Null when there is nothing to tell.
   final MigrationReport? later;
+
+  /// This with what came [later], as if all of it had come at once.
+  MigrationReport get whole => switch (later) {
+    final later? => MigrationReport(
+      finishedAt: finishedAt,
+      counts: counts + later.counts,
+      notices: [...notices, ...later.notices],
+    ),
+    null => this,
+  };
 
   JsonMap toJson() => {
     'finished_at': finishedAt.epochSeconds,

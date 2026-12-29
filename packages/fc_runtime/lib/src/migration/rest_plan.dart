@@ -39,6 +39,9 @@ final class RestPlan {
 
   /// How many of each began to work with this.
   int addedRoutines = 0;
+
+  /// Those of [addedRoutines] that were there already, and could not run.
+  int repairedRoutines = 0;
   int addedServers = 0;
   int addedProviders = 0;
 
@@ -96,6 +99,7 @@ final class RestPlan {
     notices.addAll(part.notices);
     _settled.addAll(part._settled);
     addedRoutines += part.addedRoutines;
+    repairedRoutines += part.repairedRoutines;
     addedServers += part.addedServers;
     addedProviders += part.addedProviders;
   }
@@ -125,7 +129,8 @@ final class RestPlan {
         documents,
         MigrationReport(
           finishedAt: first.finishedAt,
-          counts: first.counts,
+          // Each is counted once, where it began to work.
+          counts: first.counts + MigrationCounts(routines: -repairedRoutines),
           notices: [
             for (final notice in first.notices)
               if (!_settled.any(
