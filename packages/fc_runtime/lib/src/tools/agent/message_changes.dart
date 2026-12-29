@@ -203,7 +203,7 @@ final class MessageChanges {
   /// The chat a messenger started this turn in, or null when the turn came from
   /// somewhere else.
   (SessionRecord, DeliveryTarget)? _chatOfTurn(ToolContext context) {
-    if (context.principal.surface != Surface.directMessage) return null;
+    if (context.principal.rulesOf != Surface.directMessage) return null;
     final session = switch (context.sessionId) {
       final id? => _kernel.sessions.find(id),
       null => null,

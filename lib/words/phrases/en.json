@@ -1344,6 +1344,7 @@
   "{name} has blocked the number. Your agent cannot answer there.": "",
   "{name} has stopped": "",
   "Too many messages on {messenger}": "",
+  "{name} wrote more in the group “{group}” than a person can, so another program may be answering. Your agent does not answer it there for {hours} hours.": "",
   "{name} wrote more than a person can, so another program may be answering. Your agent is silent in that chat for {hours} hours.": "",
   "[{name} is too large for Discord]": "In the place of a file that was not sent. {name} is its name",
   "[{name} could not be read]": "In the place of a file that was not sent. {name} is its name",

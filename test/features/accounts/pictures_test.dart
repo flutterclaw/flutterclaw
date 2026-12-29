@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:fc_design/fc_design.dart' show DesignLanguage;
+import 'package:fc_design/fc_design.dart' show DesignLanguage, FcRow;
 import 'package:fc_llm/fc_llm.dart' show LlmException, LlmFailure;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -112,7 +112,16 @@ void main() {
         ),
       );
       await _show(tester, app, _accounts, look, 'list refused');
-      await tester.tap(find.text('Anthropic').last);
+      // It is below the screen where a language needs more room.
+      final account = find.widgetWithText(FcRow, 'Anthropic');
+      await tester.scrollUntilVisible(
+        account,
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.ensureVisible(account);
+      await tester.pumpAndSettle();
+      await tester.tap(account);
       await tester.pumpAndSettle();
       await tester.shoot('accounts/one refused ${look.name}');
     });

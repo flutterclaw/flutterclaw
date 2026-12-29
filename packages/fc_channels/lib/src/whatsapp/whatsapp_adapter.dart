@@ -27,6 +27,15 @@ const int _maxRestarts = 3;
 /// A connection that lived this long is not one of those in a row.
 const Duration _stableAfter = Duration(minutes: 1);
 
+/// How often in a row the server may say that another connection uses the link
+/// before only a person can end it. Mostly it is an old one of this phone.
+const int _maxConflicts = 2;
+
+/// Two phones with the same link push each other out as often as they come back,
+/// so each has its connection for as long as the other one waits. Only when it
+/// went well for much longer nobody else is there.
+const Duration _aloneAfter = Duration(hours: 6);
+
 /// How long a connection may take that is made only to send something.
 const Duration _visitPatience = Duration(seconds: 10);
 
@@ -79,6 +88,8 @@ final class WhatsAppAdapter
   final Mutex _connecting = Mutex();
   bool _isRunning = false;
   bool _isReady = false;
+  int _conflicts = 0;
+  Duration _lastConflict = Duration.zero;
 
   /// What [run] keeps connected.
   WhatsAppClient? _connected;
@@ -148,7 +159,7 @@ final class WhatsAppAdapter
         if (listener.wasReady && hasLasted) restarts = 0;
         if (closed.end == WaEnd.restart && restarts < _maxRestarts) continue;
         if (limitationOf(closed) case final problem?) link.limited(problem);
-        throw problemOf(closed);
+        throw _problemOf(closed);
       } on CancelledException {
         // It ended because an event could not be stored, or as it should.
         listener.throwIfFailed();
@@ -158,6 +169,18 @@ final class WhatsAppAdapter
         listener.cancel.dispose();
       }
     }
+  }
+
+  /// Why a connection ended, with what ended those before it in mind.
+  ChannelProblem _problemOf(WaClosed closed) {
+    if (closed.end != WaEnd.replaced) return problemOf(closed);
+    final now = _clock.elapsed();
+    if (now - _lastConflict >= _aloneAfter) _conflicts = 0;
+    _lastConflict = now;
+    if (++_conflicts <= _maxConflicts) return usedByAnother;
+    // The owner has seen to it when it goes on after this.
+    _conflicts = 0;
+    return problemOf(closed);
   }
 
   @override
@@ -170,7 +193,7 @@ final class WhatsAppAdapter
         await client.fetch(listener, listener.cancel);
         listener.throwIfFailed();
       } on WaClosed catch (closed) {
-        throw problemOf(closed);
+        throw _problemOf(closed);
       } on CancelledException {
         listener.throwIfFailed();
         if (!cancel.isCancelled) rethrow;

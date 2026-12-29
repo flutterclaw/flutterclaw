@@ -73,6 +73,8 @@ FrozenPrompt freezePrompt(
       kernel.promptSources.identityOf(agent),
       model,
       kernel.say.language,
+      // It is about who asks, and others in a group have other tools.
+      if (audience.isOwnerInGroup) 'owner',
     ].join('\u0000'),
   );
   var system = frame.system;
@@ -96,6 +98,7 @@ FrozenPrompt freezePrompt(
         session: session,
         agent: agent,
         model: model,
+        audience: audience,
         toolNames: names.toSet(),
         memory: memory,
         skills: [
@@ -146,6 +149,7 @@ String _context(
   required SessionRecord session,
   required AgentProfile agent,
   required ModelRef model,
+  required Principal audience,
   required Set<String> toolNames,
   required String memory,
   required List<String> skills,
@@ -154,6 +158,7 @@ String _context(
     session,
     isGroup: isGroupChat(session),
     isStranger: isWithStranger(session),
+    isForOwner: audience.isOwnerInGroup,
   ),
   kernel.promptSources.contextOf(agent, maxChars: _maxContextChars).trim(),
   for (final name in skills)

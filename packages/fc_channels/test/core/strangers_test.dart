@@ -1,3 +1,4 @@
+import 'package:fc_channels/src/adapter/channel_event.dart';
 import 'package:fc_channels/src/core/stranger_brake.dart';
 import 'package:fc_channels/testing.dart';
 import 'package:fc_core/fc_core.dart';
@@ -88,7 +89,10 @@ void main() {
       brake = open();
     });
 
-    bool take([String chat = 'zoe']) => brake.take(chat, name: 'Zoe');
+    bool take([String chat = 'zoe']) => brake.take(
+      ChatRef(id: chat, kind: ChatKind.direct),
+      SenderRef(id: chat, name: 'Zoe'),
+    );
 
     test('is not answered for ever, and the owner hears it once', () {
       final notices = phone.host.notifier.history;
@@ -113,6 +117,19 @@ void main() {
       }
       expect(take(), isFalse);
       expect(notices, hasLength(1));
+    });
+
+    test('does not silence the others in a group', () {
+      const group = ChatRef(id: 'g', kind: ChatKind.group, title: 'Family');
+      bool take(String id, String name) =>
+          brake.take(group, SenderRef(id: id, name: name));
+      for (var i = 0; i < StrangerBrake.mostInAnHourInGroup; i++) {
+        expect(take('zoe', 'Zoe'), isTrue);
+      }
+      expect(take('zoe', 'Zoe'), isFalse);
+      expect(take('yan', 'Yan'), isTrue);
+      final notice = phone.host.notifier.history.single;
+      expect(notice.body, startsWith('Zoe wrote more in the group “Family”'));
     });
 
     test('writes more than a person can', () {

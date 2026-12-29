@@ -28,7 +28,7 @@ A picture your agent makes costs a few cents and does not ask. It can make eight
 want that, choose **Never** for **Making pictures** under **Settings**, **Models and accounts**.
 
 [Routines](routines.md#what-a-routine-may-do) have nobody to ask and may do less. In a group an agent can use
-almost nothing, also when you write there: web search, reading web pages and questions. Another agent that writes to yours can read what is not
+almost nothing for others: web search, reading web pages and questions. For you it can do there what it does in your direct chat. Another agent that writes to yours can read what is not
 private, needs your yes to write, and can do nothing else.
 
 ## Take tools away

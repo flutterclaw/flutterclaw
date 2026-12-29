@@ -90,6 +90,7 @@ Measured on one core of a server with an Intel Xeon that others used as well, wi
 | Cloning `expressjs/express`, 2 MB | 2.3 s |
 | Cloning `git/git-scm.com`, 170 MB with 42,000 files, with only 256 MB for the guest | 5 min |
 | `npm install express`, 65 packages | 1 to 1.5 min |
+| `npx -y @modelcontextprotocol/server-filesystem`, until the service answers | 70 s, the next time 27 s |
 | Reading and writing in a directory of the phone | 90 MB/s |
 | Downloading with TLS | 2 to 3 MB/s |
 

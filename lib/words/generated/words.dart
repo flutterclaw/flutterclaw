@@ -6103,7 +6103,7 @@ abstract class Words {
   /// No description provided for @channelsOnlyMentioned.
   ///
   /// In en, this message translates to:
-  /// **'Answers when somebody mentions it'**
+  /// **'Answers when somebody mentions it or says its name'**
   String get channelsOnlyMentioned;
 
   /// Switch: whether the chat shows what the agent is doing. it is the agent
@@ -6517,7 +6517,7 @@ abstract class Words {
   /// Below channelsGroupMention. it: the agent
   ///
   /// In en, this message translates to:
-  /// **'Otherwise it answers every message.'**
+  /// **'With a mention, a reply or its name. Otherwise it answers every message.'**
   String get channelsGroupMentionText;
 
   /// Below the name of the agent that answers in the group
@@ -6589,7 +6589,7 @@ abstract class Words {
   /// Below the groups, when the user has linked the WhatsApp number they use themselves
   ///
   /// In en, this message translates to:
-  /// **'In a group you add, your agent answers when somebody mentions you. In all others it does nothing.'**
+  /// **'In a group you add, your agent answers when somebody mentions you or replies to it. In all others it does nothing.'**
   String get channelsGroupsOwn;
 
   /// Instead of the list of groups to choose from. {messenger} is WhatsApp
@@ -22555,7 +22555,7 @@ abstract class Words {
   /// No description provided for @welcomeNoteGroupsAbout.
   ///
   /// In en, this message translates to:
-  /// **'Your agent answers where it did before. In a group it now only talks, searches the web and reads pages. You can turn off each group on the page of the messenger.'**
+  /// **'Your agent answers where it did before. For others in a group it now only talks, searches the web and reads pages. You can turn off each group on the page of the messenger.'**
   String get welcomeNoteGroupsAbout;
 
   /// No description provided for @welcomeNoteChannel.

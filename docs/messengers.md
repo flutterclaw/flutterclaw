@@ -123,8 +123,8 @@ anything, and their messages start no routine. What you write in the personality
 them too, so keep private things out of there.
 
 After 60 messages from one person within an hour, which is more than a person writes, the agent is silent in that chat for
-6 hours, and a notification tells you. Otherwise two agents could answer each other for ever. This holds for people you have
-added as well, and never for you.
+6 hours, and a notification tells you. In a group it is 120 messages from one person, and only that person gets no answer.
+Otherwise two agents could answer each other for ever. This holds for people you have added as well, and never for you.
 
 **Who answers** chooses the agent. Whoever may write can give it tasks, so accept only people you trust with it.
 
@@ -143,12 +143,16 @@ If you come from version 1, the people you had let in may still write. The app a
 
 ## Groups
 
-In a group your agent only talks, searches the web and reads pages, also for you. For anything else write to it directly.
+For others in a group your agent only talks, searches the web and reads pages. When you write there with your own account, it can
+do what it does in your direct chat. What needs your permission it asks you in the app and in your direct chat, never in the
+group. Everybody in the group reads its answers, so ask for private things in your direct chat.
 
 Add the bot to a group and mention it. You and the people who may write to your agent get an answer. When somebody else
 mentions it, you are asked: in **Inbox**, choose **Let the group write**, or use **Add a group** on the page
-of the messenger. Everybody in the group may then write, and the agent answers when somebody mentions it. With your own
-WhatsApp number only **Add a group** counts, because a mention of you is usually meant for you.
+of the messenger. Everybody in the group may then write, and the agent answers when somebody mentions it, replies to it or says its
+name: "Molty, when is dinner?" With your own WhatsApp number only **Add a group** counts, because a mention of you is usually
+meant for you. Nobody can mention your agent there, so you and the others call it by its name. It answers every message once
+you turn **Only when mentioned** off for this group.
 
 Tap the group on the page of the messenger to change that: turn it off and on, let it answer every message, choose
 another agent for this group, or let only some people write.
@@ -166,7 +170,7 @@ have the answer, a line below it says why.
 ## Commands in a chat
 
 In a direct chat, `/help` lists the commands. `/new` starts a new conversation and `/stop` stops an answer. In a
-group there is `/stop`.
+group everybody has `/stop`, and you also have `/new`, `/compress`, `/help` and your skills.
 
 ## While the agent works
 
@@ -177,7 +181,7 @@ chat, without a sound, so that a long task can be followed. **Show what it is do
 both off. On WhatsApp other people get the 👀 only with **Show what it has read**.
 
 When you write to your agent directly, it can also react to a message with another emoji, correct what it sent and delete it for everybody.
-Ask it to, or tell it when it should. From other chats it asks you first, as for a message. For other people and in groups it does none of this. It can never correct or delete what
+Ask it to, or tell it when it should. From other chats it asks you first, as for a message. For other people it does none of this. It can never correct or delete what
 others wrote. The messengers have limits:
 
 | Messenger | Reactions | Correct | Delete |

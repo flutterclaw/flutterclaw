@@ -11,6 +11,7 @@ import 'features/channels/pictures_test.dart' as channels;
 import 'features/chat/item_pictures_test.dart' as chat_items;
 import 'features/chat/pictures_test.dart' as chat;
 import 'features/chats/pictures_test.dart' as chats;
+import 'features/email/pictures_test.dart' as email;
 import 'features/inbox/pictures_test.dart' as inbox;
 import 'features/lending/pictures_test.dart' as lending;
 import 'features/machines/pictures_test.dart' as machines;
@@ -20,6 +21,7 @@ import 'features/server/pictures_test.dart' as server;
 import 'features/services/pictures_test.dart' as services;
 import 'features/settings/pictures_test.dart' as settings;
 import 'features/talk/pictures_test.dart' as talk;
+import 'features/talk/strip_pictures_test.dart' as talk_strip;
 import 'features/this_phone/pictures_test.dart' as this_phone;
 import 'features/welcome/pictures_test.dart' as welcome;
 
@@ -33,6 +35,7 @@ void main() {
   group('chat_items', chat_items.main);
   group('chat', chat.main);
   group('chats', chats.main);
+  group('email', email.main);
   group('inbox', inbox.main);
   group('lending', lending.main);
   group('machines', machines.main);
@@ -42,6 +45,7 @@ void main() {
   group('services', services.main);
   group('settings', settings.main);
   group('talk', talk.main);
+  group('talk_strip', talk_strip.main);
   group('this_phone', this_phone.main);
   group('welcome', welcome.main);
 }

@@ -138,6 +138,27 @@ void main() {
     expect(engine.lastMessages.first, isNot(contains('attachments/')));
   });
 
+  test('what the owner sends to a group gets a place, what others send does '
+      'not', () async {
+    final engine = engineOf(FakeLlm(fallback: FakeLlm.say('Ok')));
+    final session = await engine.newSession();
+    for (final (name, isOwner) in [('mine.txt', true), ('theirs.txt', false)]) {
+      await engine.ask(
+        session.id,
+        'Look',
+        by: Principal(
+          id: name,
+          surface: Surface.group,
+          isOwnerInGroup: isOwner,
+        ),
+        attachments: [textFile('In the file', name: name)],
+      );
+    }
+    final seen = engine.lastMessages.join('\n');
+    expect(seen, contains('attachments/mine-'));
+    expect(seen, isNot(contains('attachments/theirs-')));
+  });
+
   test('what was sent stays the same when the file is gone', () async {
     final engine = engineOf(FakeLlm(fallback: FakeLlm.say('Ok')));
     final session = await engine.newSession();

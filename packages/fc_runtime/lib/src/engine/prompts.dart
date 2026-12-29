@@ -138,7 +138,7 @@ final class LocalPrompts implements PromptService, TurnHost {
   /// Whether an agent that operates the screen could be the one who writes. It
   /// has the accounts of the owner there and not those of others.
   bool _mayBeAgent(Principal by) =>
-      (by.canApprove || by.isOnThisPhone) &&
+      (by.canApprove || by.isOwnerInGroup || by.isOnThisPhone) &&
       switch (_kernel.interactions) {
         final LocalInteractions interactions => interactions.mayBeAgent(by),
         _ => false,

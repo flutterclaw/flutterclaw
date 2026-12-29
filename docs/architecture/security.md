@@ -14,11 +14,14 @@ came through, and two permissions, *may approve* and *may administer*.
 | `client` | A Hermes or OpenClaw client that signed in | yes, unless the user turned it off | only if the user granted it |
 | `peer` | Another agent, over the API server | no | no |
 | `directMessage` | A sender the owner accepted, one to one | only the owner's own accounts | no |
-| `group` | Anyone in a group the owner allowed | no | no |
+| `group` | Anyone in a group the owner allowed | no, also not the owner | no |
 | `scheduled` | A routine | no | no |
 | `subagent` | A task started by a turn | no | no |
 
 ## What each surface may do
+
+The column `group` is for everybody but the owner. What the owner's own account writes in a group is judged as in
+their direct chat, see [The owner in a group](#the-owner-in-a-group).
 
 | Risk | app | client | directMessage | group | peer | scheduled |
 |---|---|---|---|---|---|---|
@@ -69,11 +72,12 @@ came through, and two permissions, *may approve* and *may administer*.
 - `session_search` reads the conversations of the agent that asks. Those of another agent can
   be read only when the owner asks in the app, as `readPrivate`, with a card that names the agent.
 - A group gets `web_search`, `web_extract` and `clarify`. It never sees memory,
-  the user profile or files. This holds for the chat, also when its owner writes in
-  it from the app: a call of another tool is refused, offered or not.
+  the user profile or files. This holds for the chat, also when its owner continues
+  it in the app: a call of another tool is refused, offered or not. Only what the owner's own
+  account wrote in the group itself is judged otherwise.
 - The tools of the phone work only for the owner, on any surface that is theirs, and
   for routines. Other senders and peers get two of them at most, the state of the
-  phone and reading a PDF file, and groups get none.
+  phone and reading a PDF file, and others in groups get none.
 - Rules in `approvals.tools` can be stricter than this table or, for the owner's
   surfaces and routines, looser. They hold for all agents. `deny` always wins, then `ask`, then
   `allow`, however exact each of them is. `ask` also comes before answers that were given for
@@ -289,6 +293,28 @@ messenger, a routine, or a program on this phone, into which an agent that opera
 the chat gets its answer. What the owner wrote is never sent. A remark of the owner that comes
 too late for an answer to somebody else is answered in the app and not there.
 
+## The owner in a group
+
+A message in a group is the owner's when the messenger says that one of their accounts sent it: the id of the sender is in
+`owners`, or with the own number on WhatsApp the message came from that number. No name and no text counts.
+`principalOf` in `fc_channels` decides it with the same rule as for a direct chat and sets `Principal.isOwnerInGroup`. The
+surface stays `group`; `Principal.rulesOf` is what the policy looks at.
+
+- **Tools.** The turn has the tools and the questions of the direct chat. Its principal is that of the one message it
+  answers: messages of several people are never put together, nobody else can add something while it runs, and what they
+  write then gets a turn with their own rights. The prompt and the tools change with whoever is being answered.
+- **Questions before something risky** go to the app, its notification and the owner's direct chat in that messenger, if there
+  is one. The group never sees them, and no answer from there counts, also not the owner's.
+- **Text of strangers** is always behind such a turn, because others write there. So what sends, controls or spends asks each time, an
+  earlier "Always" does not hold, and nothing is kept.
+- **Others read along.** The memory and the profile of the user are not in the prompt, and it says that private things belong there
+  only when the owner asks for exactly that. The agent can still look something up without a question, as in the direct chat, and
+  what it answers is read by everybody; what its tools have shown stays in the conversation of the group. No rule of ours can tell whether an answer says too much, only the
+  prompt asks for it, also when others are answered later.
+- **Commands.** The owner can use `/new`, `/compress`, `/stop`, `/help` and their skills there
+  (`CommandInfo.isForOwnerInGroup`): everybody may read what these answer. All others are refused in a group.
+- An agent that operates the screen could write there as the owner, so the guard for direct chats holds here as well.
+
 ## Channels
 
 A channel starts closed. An unknown sender gets one short answer with a code, and
@@ -297,7 +323,8 @@ own kind that no answer to an agent is mixed up with. Nothing they write
 reaches the model until the owner accepts them. In a group that is not in the
 settings only the people who may write are answered, and only when they address the bot;
 if somebody else does, the owner is asked about the group. A group that is turned on is
-read, and by default answered only when the bot is addressed. What an agent can do in a group is the
+read, and by default answered only when the bot is addressed: with a mention, a reply, a command or, in a group that was
+added, the name of the agent (`callsByName`), because with the owner's own number a mention means the owner. What an agent can do for others in a group is the
 same little in both cases. The check is in one place, used by every channel, and an unknown
 setting counts as closed.
 
@@ -309,8 +336,8 @@ group, so nothing private belongs in them. All that a stranger writes is marked 
 routine. When the owner adds the person, a new conversation begins with the rights of a contact.
 
 Another machine can be the one who writes, also in the name of somebody whom the owner let in. `StrangerBrake` takes at most 60
-messages in an hour from one person who is not the owner. Then that chat gets nothing for six hours, and the owner is told, once
-in 30 days for each chat.
+messages in an hour from one person who is not the owner, and 120 from one person in a group. Then that chat gets nothing for
+six hours, in a group only that person, and the owner is told, once in 30 days for each of them.
 
 Letting somebody write is a big permission. They talk to the same agent as the owner: its
 memory and what it knows about the owner are in its prompt, and it can read and change
@@ -339,7 +366,9 @@ the name of the user.
 Whoever writes in the chat of the number with itself holds the phone of the user, so that chat is the owner, and it is the only
 one: `owners` in the settings does not count in that mode. People who are let in have the rights of a contact and approve
 nothing. A group that the owner has not added is ignored, also when it mentions the number, because that is meant for the
-person. What the user writes to others by hand is no task. It only ends an answer of the agent to that person that is not finished yet.
+person. In a group that they have added they can ask the agent
+themselves, from their own phone, as everybody else there: with a reply to it, a command, or any message where it answers all.
+What the user writes to others by hand is no task otherwise. It only ends an answer of the agent to that person that is not finished yet.
 With `number`, WhatsApp is a messenger like the others.
 
 Which devices an account has is what the servers of WhatsApp say, as for WhatsApp Web. Whoever

@@ -3875,7 +3875,7 @@
   "@channelsGroupsOther": {
     "description": "Below the list of groups in which the agent answers. any other group: one that is not on the list"
   },
-  "channelsOnlyMentioned": "Answers when somebody mentions it",
+  "channelsOnlyMentioned": "Answers when somebody mentions it or says its name",
   "channelsProgress": "Show what it is doing",
   "@channelsProgress": {
     "description": "Switch: whether the chat shows what the agent is doing. it is the agent"
@@ -4121,7 +4121,7 @@
   "@channelsGroupMention": {
     "description": "Switch: the agent answers in the group only when somebody mentions it or replies to it"
   },
-  "channelsGroupMentionText": "Otherwise it answers every message.",
+  "channelsGroupMentionText": "With a mention, a reply or its name. Otherwise it answers every message.",
   "@channelsGroupMentionText": {
     "description": "Below channelsGroupMention. it: the agent"
   },
@@ -4160,7 +4160,7 @@
   "@channelsPeopleOwn": {
     "description": "Below the people who may write, when the user has linked the WhatsApp number they use themselves"
   },
-  "channelsGroupsOwn": "In a group you add, your agent answers when somebody mentions you. In all others it does nothing.",
+  "channelsGroupsOwn": "In a group you add, your agent answers when somebody mentions you or replies to it. In all others it does nothing.",
   "@channelsGroupsOwn": {
     "description": "Below the groups, when the user has linked the WhatsApp number they use themselves"
   },
@@ -13996,7 +13996,7 @@
       }
     }
   },
-  "welcomeNoteGroupsAbout": "Your agent answers where it did before. In a group it now only talks, searches the web and reads pages. You can turn off each group on the page of the messenger.",
+  "welcomeNoteGroupsAbout": "Your agent answers where it did before. For others in a group it now only talks, searches the web and reads pages. You can turn off each group on the page of the messenger.",
   "welcomeNoteChannel": "{channel} has to be linked again",
   "@welcomeNoteChannel": {
     "placeholders": {

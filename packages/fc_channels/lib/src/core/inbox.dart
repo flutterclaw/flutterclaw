@@ -118,6 +118,7 @@ final class Inbox {
       rules,
       ownId: _ownId(),
       now: _clock.now(),
+      agentName: _agentFor(event.chat, rules)?.name,
     );
     switch (access) {
       case Access.drop:
@@ -156,11 +157,10 @@ final class Inbox {
   /// once. A friend can have an agent as well, so being let in is no exception.
   /// Where the owner has not said who they are, it could be them.
   bool _isTooMuch(MessageReceived message, ChannelRules rules) =>
-      message.chat.kind != ChatKind.group &&
       (message.chat.kind == ChatKind.stranger ||
           rules.saysOwners && !rules.isOwner(message.sender)) &&
       !_batcher.isContinuedBy(message) &&
-      !_brake.take(message.chat.id, name: shortLabel(message.sender));
+      !_brake.take(message.chat, message.sender);
 
   void _knock(MessageReceived message) {
     final reply = _strangers.knock(message);

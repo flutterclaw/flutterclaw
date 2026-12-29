@@ -23,6 +23,8 @@ see Where do you want to write to it?
 tap WhatsApp
 see Whose number is it?
 shot whatsapp-start
+# The bar with the big button covers it.
+drag up
 tap WhatsApp is on another phone
 await QR code to link this phone
 shot whatsapp-code

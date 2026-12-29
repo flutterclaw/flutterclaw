@@ -20,11 +20,21 @@ ChannelEvent? eventOf(
   if (message.isFromThisDevice || !isPersonOrGroup(key.chat)) return null;
   // The old and the new phone would answer each other for ever.
   if (message.isFromAgent) return null;
-  if (key.isOurs || own.contains(key.sender) || own.contains(key.chat)) {
-    if (!isToOneself) return _byHand(message, gate);
+  final isByOwner = key.isOurs || own.contains(key.sender);
+  // In a group that the owner has added they can ask the agent too. To a person
+  // they write as themselves.
+  final isInOwnGroup =
+      isByOwner &&
+      key.chat.isGroup &&
+      gate.isOwnersNumber &&
+      gate.answersIn(key.chat);
+  if ((isByOwner || own.contains(key.chat)) && !isToOneself && !isInOwnGroup) {
+    return _byHand(message, gate);
   }
 
-  final sender = isToOneself ? _owner(message, own) : _somebody(message);
+  final sender = isToOneself || isInOwnGroup
+      ? _owner(message, own)
+      : _somebody(message);
   final chat = key.chat.isGroup
       ? ChatRef(
           id: key.chat.value,
@@ -35,7 +45,7 @@ ChannelEvent? eventOf(
           id: isToOneself ? own.chat.value : sender.id,
           kind: ChatKind.direct,
         );
-  if (!isToOneself && !gate.letsIn(chat, sender)) return null;
+  if (!isToOneself && !isInOwnGroup && !gate.letsIn(chat, sender)) return null;
   final text = _withoutOwnMentions(message, own);
   return MessageReceived(
     // Only the sender makes sure that an id is not used twice.

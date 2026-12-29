@@ -69,6 +69,7 @@ JsonMap principalToJson(Principal principal) => {
   'label': principal.label,
   'can_approve': principal.canApprove,
   'can_administer': principal.canAdminister,
+  if (principal.isOwnerInGroup) 'owner_in_group': true,
 };
 
 /// An unknown surface reads as a group, which may do the least.
@@ -78,6 +79,7 @@ Principal principalFromJson(JsonMap json) => Principal(
   label: json.str('label') ?? '',
   canApprove: json.flag('can_approve'),
   canAdminister: json.flag('can_administer'),
+  isOwnerInGroup: json.flag('owner_in_group'),
 );
 
 LlmUsage usageFromRow(Row row) => LlmUsage(

@@ -135,7 +135,7 @@ final class SendMessageTool extends Tool
   @override
   ToolRisk riskHere(JsonMap arguments, ToolContext context) =>
       MessageChanges.actOf(arguments) != null &&
-          context.principal.surface == Surface.directMessage
+          context.principal.rulesOf == Surface.directMessage
       ? ToolRisk.write
       : riskOf(arguments);
 
@@ -282,7 +282,7 @@ final class SendMessageTool extends Tool
 
   ToolResult _listChat(String target, ToolContext context) {
     final chat = resolveTarget(_kernel, target, agentId: context.agentId);
-    if (context.principal.surface == Surface.directMessage) {
+    if (context.principal.rulesOf == Surface.directMessage) {
       final session = _kernel.sessions.find(context.sessionId ?? '');
       final here = session == null ? null : chatOf(session);
       if (here == null || addressOf(here) != chat.address) {
