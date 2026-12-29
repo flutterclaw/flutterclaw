@@ -56,7 +56,10 @@ void main() {
       expect(rows, [('user', 'hidden'), ('assistant', null)]);
       lab.model.says('Nice to meet you, Ana.');
       final answer = await client.submit(chat, 'I am Ana', id: 'p1');
-      expect((await client.endOf(answer)).payload['text'], 'Nice to meet you, Ana.');
+      expect(
+        (await client.endOf(answer)).payload['text'],
+        'Nice to meet you, Ana.',
+      );
     },
   );
 
