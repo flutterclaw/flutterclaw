@@ -77,7 +77,7 @@
   "emailFaultAppPassword": "The service wants a password for apps instead of your usual one. Make one in the settings of your account there, under security.",
   "emailFaultAccess": "The service does not let apps in yet. Turn on IMAP in its settings, then try again.",
   "emailFaultLater": "The service has had too many tries. Wait a few minutes, then try again.",
-  "emailFaultServers": "FlutterClaw did not find the servers of this address. Enter them below. Your mail service tells you which they are.",
+  "emailFaultServers": "FlutterClaw did not find the servers of this address. Enter them yourself. Your mail service tells you which they are.",
   "emailFaultRefused": "{server} did not take it.",
   "@emailFaultRefused": {"placeholders": {"server": {"type": "String"}}},
   "emailFaultStrange": "{server} answered something that is not email. Check the address and the port of the server.",

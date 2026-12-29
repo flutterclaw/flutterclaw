@@ -61,7 +61,7 @@ final class DeviceLocator implements Locator {
     } on PermissionDefinitionsNotFoundException {
       throw const PhoneUnavailable(
         Obstacle.unsupported,
-        'This edition of the app cannot use the location.',
+        'The app cannot use the location of this phone.',
       );
     }
   });

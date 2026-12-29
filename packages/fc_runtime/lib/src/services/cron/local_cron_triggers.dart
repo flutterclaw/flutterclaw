@@ -13,9 +13,8 @@ import '../../kernel/refuse.dart';
 import '../../store/cron_event_store.dart';
 import '../../tools/files/workspace_path.dart';
 import '../../tools/net/safe_http.dart';
-import '../../tools/text_window.dart';
+import 'cron_chain.dart';
 import 'cron_notices.dart';
-import 'cron_prompt.dart' show maxEventText;
 import 'cron_record.dart';
 import 'cron_run_watch.dart';
 import 'cron_trigger_host.dart';
@@ -35,16 +34,9 @@ final class LocalCronTriggers implements CronTriggers {
   LocalCronTriggers(this._kernel, this._host, {SafeHttp? http})
     : _looks = TriggerLooks(_kernel, _host, http: http);
 
-  /// How many routines may set each other off in a row, each by changing a file
-  /// the next one watches.
-  static const int maxDepth = 5;
-
-  /// What may wait for one routine.
-  static const int maxWaiting = 100;
-
   /// A phone near the border of a place seems to come and go, and one that does
   /// not lie well on its charger is connected again and again. Within this time
-  /// it counts once.
+  /// it counts once, for coming and for going each.
   static const Duration wobble = Duration(minutes: 10);
 
   /// The systems do not watch more places for one app.
@@ -107,6 +99,8 @@ final class LocalCronTriggers implements CronTriggers {
                 : 'There is no email account $account.',
           );
         }
+      case final RoutineEnded trigger:
+        checkChain(_kernel, trigger, agentId: agentId, jobId: jobId);
       case PageChanged() ||
           WebhookCame() ||
           MessageCame() ||
@@ -143,6 +137,8 @@ final class LocalCronTriggers implements CronTriggers {
       changedAt: watch?.changedAt,
       problem: switch (_kernel.store.cron.find(jobId)) {
         CronJob(schedule: RunWhen(trigger: PlaceCrossed())) => _placeProblem,
+        CronJob(schedule: RunWhen(trigger: final RoutineEnded trigger)) =>
+          brokenChain(_kernel, trigger),
         _ => watch?.problem,
       },
       hasHookKey: watch?.hookHash != null,
@@ -157,6 +153,31 @@ final class LocalCronTriggers implements CronTriggers {
     ),
     PlaceAccess.unsupported => _kernel.say('This phone cannot watch places.'),
   };
+
+  @override
+  Future<LookAnswer> lookNow(String jobId) async {
+    final job =
+        _kernel.store.cron.find(jobId) ??
+        (throw notFound('id', 'No job "$jobId".'));
+    return switch (job.schedule) {
+      // The yes to the address comes with turning the routine on.
+      RunWhen(trigger: PageChanged(isHome: true))
+          when job.state != CronJobState.active =>
+        throw invalid(
+          'id',
+          'This job watches a page in the network of the user and does not run '
+              'at the moment. Resume it first.',
+        ),
+      RunWhen(trigger: final LooksAgain trigger) => _looks.lookNow(
+        job,
+        trigger,
+      ),
+      _ => throw invalid(
+        'id',
+        'This job watches no page, no file and no inbox.',
+      ),
+    };
+  }
 
   // What comes from outside.
 
@@ -249,7 +270,7 @@ final class LocalCronTriggers implements CronTriggers {
             schedule: RunWhen(trigger: ChargerConnected()),
             state: CronJobState.active,
           )
-          when !_wobbles(job.id, _kernel.now)) {
+          when !_isClose(_events.watch(job.id)?.changedAt, _kernel.now)) {
         _happened(
           job,
           CronEvent(
@@ -268,36 +289,37 @@ final class LocalCronTriggers implements CronTriggers {
     if (job?.schedule case RunWhen(trigger: final PlaceCrossed trigger)
         when _host.isEnabled &&
             job!.state == CronJobState.active &&
-            trigger.isLeaving != crossing.isInside &&
-            !_wobbles(job.id, crossing.at)) {
+            trigger.move.counts(isInside: crossing.isInside)) {
       final place = trigger.name.isEmpty ? 'the place' : '"${trigger.name}"';
+      final headline = crossing.isInside
+          ? 'The phone arrived at $place.'
+          : 'The phone left $place.';
+      if (_isClose(_events.lastTime(job.id, headline), crossing.at)) return;
       _happened(
         job,
         CronEvent(
           key: 'place:${crossing.id}',
           at: crossing.at,
           source: 'phone',
-          headline: trigger.isLeaving
-              ? 'The phone left $place.'
-              : 'The phone arrived at $place.',
+          headline: headline,
         ),
       );
     }
   }
 
-  bool _wobbles(String jobId, DateTime at) {
-    final last = _events.watch(jobId)?.changedAt;
-    return last != null && at.difference(last).abs() < wobble;
-  }
+  static bool _isClose(DateTime? last, DateTime at) =>
+      last != null && at.difference(last).abs() < wobble;
 
   /// Stores [event] and plans its run. False when too much waits already.
   bool _happened(CronJob job, CronEvent event) {
-    if (_events.waitingCount(job.id) >= maxWaiting) {
+    if (_events.waitingCount(job.id) >= maxWaitingEvents) {
       _log.warning('Too much waits for the job ${job.id}.');
       return false;
     }
     final isNew = _kernel.store.durable(() {
-      if (!_events.add(job.id, _readable(job, event))) return false;
+      if (!_events.add(job.id, readableEvent(_kernel, job, event))) {
+        return false;
+      }
       _events.noteChange(job.id, event.at);
       if (job.nextRunAt == null) {
         _kernel.store.cron.save(planWaiting(_kernel, job));
@@ -306,16 +328,6 @@ final class LocalCronTriggers implements CronTriggers {
     });
     if (isNew) _host.changed(job, isDue: true);
     return true;
-  }
-
-  /// [event] with as much of its text as the next run can still show. Whoever
-  /// sends it must not fill the phone with more.
-  CronEvent _readable(CronJob job, CronEvent event) {
-    final room = maxEventText - _events.waitingLength(job.id);
-    if (event.content.length <= room) return event;
-    return event.withContent(
-      room <= 1 ? '' : '${safeHead(event.content, room - 1)}…',
-    );
   }
 
   // What is due.
@@ -353,7 +365,7 @@ final class LocalCronTriggers implements CronTriggers {
         depth: depth,
       );
       _events.take(job.id, id);
-      if (depth <= maxDepth) return run;
+      if (depth <= maxCronDepth) return run;
       cron.endRun(
         id,
         status: CronResult.missed,

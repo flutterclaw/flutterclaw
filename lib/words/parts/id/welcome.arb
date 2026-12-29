@@ -116,16 +116,6 @@
   "welcomeNotePluginsAbout": "Keahlian dan layanan kini melakukan ini.",
   "welcomeNoteBrowser": "Masuk lagi ke situs web",
   "welcomeNoteBrowserAbout": "Sesi masuk di browser agen Anda tidak dipindahkan.",
-  "welcomeNoteClawHub": "Anda sudah keluar dari ClawHub",
-  "welcomeNoteClawHubAbout": "Agen Anda hanya bisa memakai yang publik di sana.",
-  "welcomeNoteWebhook": "Program yang mengirim tugas perlu alamat baru",
-  "welcomeNoteWebhookAbout": "Alamatnya berakhiran :8642/v1/tasks. Izinkan agen lain terhubung di “Ponsel ini” untuk mengaktifkannya. Kuncinya tetap sama.",
   "welcomeNoteSignal": "Pesan Signal baru memulai chat baru",
-  "welcomeNoteSignalAbout": "Chat lama masih ada untuk dibaca.",
-  "welcomeNotePlay": "Beberapa hal tidak ada di versi ini",
-  "welcomeNotePlayAbout": "Versi ini tidak bisa mengendalikan aplikasi lain, mengenali tempat, atau menjalankan perintah Linux.",
-  "welcomeNoteAppleMessengers": "Aplikasi perpesanan dijawab selagi aplikasi terbuka",
-  "welcomeNoteAppleMessengersAbout": "Mode server menjaga aplikasi tetap terbuka di pengisi daya. Ketuk di sini untuk mencobanya.",
-  "welcomeNoteApple": "Linux tidak ada di versi ini",
-  "welcomeNoteAppleAbout": "Agen Anda tidak bisa lagi menjalankan perintah di perangkat ini."
+  "welcomeNoteSignalAbout": "Chat lama masih ada untuk dibaca."
 }

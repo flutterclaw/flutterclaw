@@ -9,9 +9,9 @@ Nothing connects until you allow it.
 2. Choose **Same Wi-Fi or VPN**. The page shows **Address of this phone**, such as `http://192.168.1.20:9120`.
 3. Under **Connect an app**, choose what you connect. Each entry shows the lines to copy.
 
-A Wi-Fi network is not encrypted, so use it where you trust everybody, or use a VPN such as Tailscale. iOS closes
-the connection when you leave the app. Android keeps it, and shows a notification. The phone never listens on its
-mobile network.
+A Wi-Fi network is not encrypted, so use it where you trust everybody, or use a VPN such as Tailscale. With
+**Answer all the time** on the page **Server** the connection stays when you leave the app. Android shows a notification for that, and an
+iPhone something on the lock screen. The phone never listens on its mobile network.
 
 **Has access** lists who got in. There you choose what each may do, and **End access** disconnects it.
 
@@ -188,7 +188,7 @@ number on the other phone.
 Open **Settings**, **Machines**, the machine, **Lend this phone**. Set each ability to **Off**, **Ask** or **On**.
 **What happened** lists everything that was read or done, for 90 days.
 
-A Hermes machine can use calendar, reminders, contacts, location, health, alarms and, on Android, the Linux. For
+A Hermes machine can use calendar, reminders, contacts, location, health, alarms and Linux. For
 data it needs the Hermes Mobile plugin, which recent versions have. Otherwise run there:
 
 ```sh
@@ -207,9 +207,9 @@ openclaw config set gateway.nodes.commands.allow \
   --strict-json
 ```
 
-Leave out what you do not want. The three `system` commands belong together: they are for the Linux, on Android
-only. An agent runs a command there with its tool `exec` and `host: "node"`, and the phone asks you before each one
-unless you set **Linux** to **On** for this machine.
+Leave out what you do not want. The three `system` commands belong together: they are for Linux. An agent runs a
+command there with its tool `exec` and `host: "node"`, and the phone asks you before each one unless you set
+**Linux** to **On** for this machine.
 
 ## From outside your home
 
@@ -223,7 +223,7 @@ Install Tailscale on both and sign in to the same account.
 
 | What you see | Why | What to do |
 |---|---|---|
-| Nothing answers, or a time out | Phone not open, another network, or app closed on iOS | Choose **Same Wi-Fi or VPN**, keep the app open, check that both are in one network |
+| Nothing answers, or a time out | Another network, or the app has ended | Choose **Same Wi-Fi or VPN**, open the app, look at **Answer all the time**, check that both are in one network |
 | **No network** on the phone | No Wi-Fi and no VPN | Join one. Mobile data alone does not count |
 | **Another app uses port 9120** (or another) | A second program took the port | Choose **Use port …**, then use the new address |
 | Guest or office Wi-Fi, address is right | The network keeps devices apart | Use Tailscale, or another network |

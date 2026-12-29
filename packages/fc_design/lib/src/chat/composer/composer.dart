@@ -23,6 +23,7 @@ import 'controller.dart';
 import 'dictation.dart';
 import 'dock.dart';
 import 'field.dart';
+import 'gauge.dart';
 import 'keys.dart';
 import 'layout.dart';
 import 'look.dart';
@@ -55,6 +56,7 @@ class FcComposer extends StatefulWidget {
     this.dictation,
     this.add = const [],
     this.pill,
+    this.gauge,
     this.complete,
     this.onLongPaste,
     this.onPaste,
@@ -105,6 +107,9 @@ class FcComposer extends StatefulWidget {
 
   /// Model and effort, below the text.
   final FcComposerPill? pill;
+
+  /// Next to the round button, also while nobody writes.
+  final FcComposerGauge? gauge;
 
   /// Finds commands and mentions.
   final FcComplete? complete;
@@ -329,7 +334,13 @@ class _FcComposerState extends State<FcComposer> {
                         child: _tools(context),
                       )
                     : null,
-                button: _button(context),
+                button: switch (widget.gauge) {
+                  final gauge? => Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [ComposerGauge(gauge), _button(context)],
+                  ),
+                  null => _button(context),
+                },
               ),
             ),
           ),

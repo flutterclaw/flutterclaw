@@ -34,6 +34,16 @@ Future<ChannelAccount> checkSetup(
   }
 }
 
+/// Whether [refusal] says only that the service could not be asked, so that the
+/// settings may be right.
+bool isAboutReaching(RuntimeRefusal refusal) =>
+    switch (ChannelFault.of(refusal)?.fault) {
+      ChannelFault.unreachable ||
+      ChannelFault.noAnswer ||
+      ChannelFault.rateLimited => true,
+      _ => false,
+    };
+
 /// What to tell whoever wanted to set up [channel] when it ended with [error].
 RuntimeRefusal refusalOf(
   Object error,

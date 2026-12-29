@@ -20,7 +20,12 @@ sealed class CronTrigger {
       case 'page':
         final url = Uri.tryParse(json.str('url') ?? '');
         if (url == null || url.host.isEmpty || every == null) return null;
-        return PageChanged(url, every: every, text: text);
+        return PageChanged(
+          url,
+          every: every,
+          text: text,
+          isHome: json.flag('home'),
+        );
       case 'file':
         final path = _textOf(json.str('path'));
         if (path == null || every == null) return null;
@@ -41,7 +46,7 @@ sealed class CronTrigger {
           chat: _textOf(json.str('chat')),
           text: text,
         );
-      case final event && ('arrive' || 'leave'):
+      case final event && ('arrive' || 'leave' || 'both'):
         final latitude = json.number('latitude');
         final longitude = json.number('longitude');
         if (latitude == null || longitude == null) return null;
@@ -50,8 +55,11 @@ sealed class CronTrigger {
           latitude: latitude,
           longitude: longitude,
           radius: json.number('radius') ?? defaultRadius,
-          isLeaving: event == 'leave',
+          move: PlaceMove.values.byName(event!),
         );
+      case 'after':
+        final job = _textOf(json.str('job_id'));
+        return job == null ? null : RoutineEnded(job);
       case 'charger':
         return const ChargerConnected();
       default:
@@ -68,11 +76,15 @@ sealed class CronTrigger {
   static const Duration defaultPace = Duration(hours: 1);
 
   /// The fastest pace. Each look wakes the phone, and a page may also cost data.
-  static const Duration fastestPace = Duration(minutes: 15);
+  static const Duration fastestPace = Duration(minutes: 5);
 
-  /// In meters. The phone cannot tell smaller places apart.
+  /// The fastest pace while the phone saves its battery.
+  static const Duration savingPace = Duration(minutes: 15);
+
+  /// In meters. The phone cannot tell smaller places apart, and near the
+  /// smallest one it is often late.
   static const double defaultRadius = 200;
-  static const double smallestRadius = 100;
+  static const double smallestRadius = 50;
   static const double largestRadius = 50000;
 
   JsonMap toJson();
@@ -95,9 +107,14 @@ final class PageChanged extends LooksAgain {
     this.url, {
     super.every = CronTrigger.defaultPace,
     super.text,
+    this.isHome = false,
   });
 
   final Uri url;
+
+  /// Whether the user agreed that this routine opens [url] although it is in
+  /// their own network. That is for this address alone.
+  final bool isHome;
 
   @override
   JsonMap toJson() => withoutNulls({
@@ -105,6 +122,7 @@ final class PageChanged extends LooksAgain {
     'url': '$url',
     'minutes': every.inMinutes,
     'text': text,
+    'home': isHome ? true : null,
   });
 }
 
@@ -184,6 +202,20 @@ final class MessageCame extends CronTrigger {
   });
 }
 
+/// Which way over the border of a place counts. The names are those in the JSON.
+enum PlaceMove {
+  arrive,
+  leave,
+  both;
+
+  /// Whether coming ([isInside]) or going counts.
+  bool counts({required bool isInside}) => switch (this) {
+    arrive => isInside,
+    leave => !isInside,
+    both => true,
+  };
+}
+
 /// The phone came to a place or left it.
 final class PlaceCrossed extends CronTrigger {
   const PlaceCrossed({
@@ -191,7 +223,7 @@ final class PlaceCrossed extends CronTrigger {
     required this.latitude,
     required this.longitude,
     this.radius = CronTrigger.defaultRadius,
-    this.isLeaving = false,
+    this.move = PlaceMove.arrive,
   });
 
   /// What the user calls it. May be empty.
@@ -201,11 +233,11 @@ final class PlaceCrossed extends CronTrigger {
 
   /// In meters.
   final double radius;
-  final bool isLeaving;
+  final PlaceMove move;
 
   @override
   JsonMap toJson() => {
-    'event': isLeaving ? 'leave' : 'arrive',
+    'event': move.name,
     'name': name,
     'latitude': latitude,
     'longitude': longitude,
@@ -221,88 +253,13 @@ final class ChargerConnected extends CronTrigger {
   JsonMap toJson() => const {'event': 'charger'};
 }
 
-/// A message in a messenger, for [MessageCame].
-@immutable
-final class ChatMessage {
-  const ChatMessage({
-    required this.channel,
-    required this.chat,
-    required this.id,
-    required this.text,
-    this.sender = '',
-    this.chatName = '',
-  });
+/// A run of another routine of the same agent ended well. This one gets its
+/// answer.
+final class RoutineEnded extends CronTrigger {
+  const RoutineEnded(this.jobId);
 
-  final String channel;
-  final String chat;
+  final String jobId;
 
-  /// Of the message, unique in its conversation.
-  final String id;
-  final String text;
-  final String sender;
-  final String chatName;
-}
-
-/// What became of something that was sent to the address of a routine.
-enum HookAnswer {
-  /// It is stored, and the routine runs in a moment.
-  accepted,
-
-  /// There is no such routine, or the key is not its key.
-  refused,
-
-  /// The routine is paused, or routines are turned off.
-  off,
-
-  /// Too much is waiting already.
-  full,
-}
-
-/// What a trigger found the last times.
-@immutable
-final class TriggerState {
-  const TriggerState({
-    this.lookedAt,
-    this.changedAt,
-    this.problem,
-    this.hasHookKey = false,
-  });
-
-  /// When the phone looked last.
-  final DateTime? lookedAt;
-
-  /// When something happened last.
-  final DateTime? changedAt;
-
-  /// Why nothing can be noticed at the moment, in words for the user.
-  final String? problem;
-
-  /// Whether a webhook has a key. Without one nothing can come in.
-  final bool hasHookKey;
-}
-
-/// What makes routines start by themselves apart from the time.
-abstract interface class CronTriggers {
-  TriggerState stateOf(String jobId);
-
-  /// Makes a key for the webhook of a routine; the one before stops working.
-  /// The key is returned this one time and can be read nowhere afterwards.
-  Future<String> renewHookKey(String jobId);
-
-  /// Whether [key] opens the webhook of [jobId], to ask before anything that
-  /// was sent is read.
-  bool isHookKey(String jobId, String key);
-
-  /// Takes what a program sent to the webhook of [jobId]. It is on disk when
-  /// this returns. The same [eventId] counts once.
-  HookAnswer receiveHook(
-    String jobId, {
-    required String key,
-    required String body,
-    String? eventId,
-  });
-
-  /// Tells of a [message] of somebody who may write to an agent. Costs nothing
-  /// when no routine waits for one.
-  void messageCame(ChatMessage message);
+  @override
+  JsonMap toJson() => {'event': 'after', 'job_id': jobId};
 }

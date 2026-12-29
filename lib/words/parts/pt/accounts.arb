@@ -17,8 +17,6 @@
   "accountsDefaultFailing": "{company}, onde fica seu modelo padrão, respondeu com erro da última vez.",
   "accountsFix": "Corrigir",
   "accountsFallbacks": "Se ele não responder",
-  "accountsFallbacksNone": "Adicione um segundo modelo, de preferência de outro provedor de IA. Ele responde quando o primeiro não consegue.",
-  "accountsFallbacksText": "Tentados de cima para baixo.",
   "accountsFallbackAdd": "Adicionar modelo reserva",
   "accountsFallbackThere": "Esse modelo já está em uso aqui.",
   "accountsFallbackRemoved": "Modelo reserva removido",

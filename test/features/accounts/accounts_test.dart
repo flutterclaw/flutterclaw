@@ -108,10 +108,31 @@ void main() {
         find.bySemanticsLabel(words.accountsFallbackMore('GPT-6.2 Sol')),
       );
       await _tap(tester, find.text(words.appRemove));
-      expect(_models(app).fallbacks, isEmpty);
-      expect(find.text(words.accountsFallbacksNone), findsOneWidget);
+      // Without a list it is up to the app again.
+      expect(_models(app).fallbacks, isNull);
       await _tap(tester, find.text(words.appUndo));
       expect(_models(app).fallbacks, [_gpt]);
+    });
+
+    testWidgets('the user decides whether another account may answer', (
+      tester,
+    ) async {
+      final app = accountsApp();
+      await app.pump(tester, at: _list, look: tall);
+      List<String> chosen() => [
+        for (final row in tester.widgetList<FcCheckRow>(
+          find.byType(FcCheckRow),
+        ))
+          if (row.selected) row.title,
+      ];
+      expect(chosen(), [words.pickStandInList]);
+      await _tap(tester, find.text(words.pickStandInNever));
+      expect(_models(app).fallbacks, isEmpty);
+      expect(chosen(), [words.pickStandInNever]);
+      await _tap(tester, find.text(words.pickStandInAuto));
+      expect(_models(app).fallbacks, isNull);
+      expect(chosen(), [words.pickStandInAuto]);
+      await tester.shoot('accounts/stand_ins_auto');
     });
 
     testWidgets('a fallback made default trades places with it', (
@@ -489,6 +510,22 @@ void main() {
       await tester.enterText(find.byType(EditableText), 'zzz');
       await tester.pumpAndSettle();
       expect(find.text(words.pickModelNone('zzz')), findsOneWidget);
+    });
+
+    testWidgets('a model that the company does not list is used by its name', (
+      tester,
+    ) async {
+      final app = accountsApp();
+      await app.pump(tester, at: _one('anthropic'), look: tall);
+      await tester.enterText(find.byType(EditableText), 'claude-next-1');
+      await tester.pumpAndSettle();
+      expect(find.text(words.pickModelTypedMore('Anthropic')), findsOneWidget);
+      await tester.shoot('accounts/typed_model');
+      await _tap(
+        tester,
+        find.text(words.pickModelTyped('claude-next-1', 'Anthropic')),
+      );
+      expect(_models(app).model, const ModelRef('anthropic', 'claude-next-1'));
     });
 
     testWidgets('disconnecting says what stops and asks first', (tester) async {

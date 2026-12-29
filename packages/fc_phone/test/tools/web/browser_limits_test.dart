@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:fc_phone/fc_phone.dart';
 import 'package:fc_phone/src/tools/web/page_script.g.dart';
 import 'package:fc_phone/testing.dart';
+import 'package:fc_runtime/fc_runtime.dart' show ToolRisk;
 import 'package:test/test.dart';
 
 import 'tool_kit.dart';
@@ -34,37 +35,46 @@ Object? _answer(String body, Map<String, Object?> arguments) {
 
 const String _code = 'return document.cookie';
 
-/// Words in the names of arguments and in their values, at any depth.
-Iterable<String> _namesIn(Object? schema) sync* {
-  if (schema is List) yield* schema.expand(_namesIn);
-  if (schema is! Map) return;
-  for (final MapEntry(:key, :value) in schema.entries) {
-    if (key == 'properties') yield* (value as Map).keys.cast<String>();
-    if (key == 'enum') yield* (value as List).map((it) => '$it');
-    yield* _namesIn(value);
-  }
-}
-
 /// The pages know the accounts the user signed in to.
 void main() {
-  test('no tool of the browser has a word for cookies or scripts', () {
+  test('what runs or reads as the user is asked about', () {
     final phone = FakePhone();
     addTearDown(phone.dispose);
-    final words = RegExp('cookie|storage|script|eval|console|header|session');
+    final risks = <String, ToolRisk>{};
     for (final tool in browserTools()) {
-      final descriptor = tool.offer(phone)!.descriptor;
-      expect(
-        [
-          descriptor.name,
-          ..._namesIn(descriptor.parameters),
-        ].where(words.hasMatch),
-        isEmpty,
-        reason: descriptor.name,
-      );
+      final offered = tool.offer(phone)!;
+      final name = offered.descriptor.name;
+      if (offered.actionRisks.isEmpty) risks[name] = offered.descriptor.risk;
+      for (final MapEntry(:key, :value) in offered.actionRisks.entries) {
+        risks['$name $key'] = value;
+      }
     }
+    expect(risks, {
+      'browser_navigate': ToolRisk.read,
+      'browser_snapshot': ToolRisk.read,
+      'browser_click': ToolRisk.read,
+      'browser_type': ToolRisk.read,
+      'browser_scroll': ToolRisk.read,
+      'browser_back': ToolRisk.read,
+      'browser_wait': ToolRisk.read,
+      'browser_tabs list': ToolRisk.read,
+      'browser_tabs switch': ToolRisk.read,
+      'browser_tabs close': ToolRisk.read,
+      'browser_tabs view': ToolRisk.read,
+      'browser_tabs place': ToolRisk.outbound,
+      'browser_act act': ToolRisk.outbound,
+      'browser_act sign_in': ToolRisk.outbound,
+      'browser_act commit': ToolRisk.spend,
+      'browser_script run': ToolRisk.outbound,
+      'browser_script on_open': ToolRisk.outbound,
+      'browser_script read': ToolRisk.outbound,
+      'browser_script set': ToolRisk.outbound,
+      'browser_script delete': ToolRisk.outbound,
+      'browser_ask_user': ToolRisk.write,
+    });
   });
 
-  test('a page runs only our own script, whatever a tool is given', () async {
+  test('without browser_script a page runs only our own script', () async {
     final kit = ToolKit(
       browserTools(
         addresses: WebAddresses(
@@ -79,6 +89,10 @@ void main() {
       ('browser_navigate', {'url': 'javascript:$_code'}),
       ('browser_navigate', {'url': ' javascript:$_code'}),
       ('browser_snapshot', {'script': _code}),
+      ('browser_snapshot', {'view': 'requests', 'filter': _code}),
+      ('browser_wait', {'text': _code, 'seconds': 1}),
+      ('browser_tabs', {'action': 'view', 'user_agent': _code}),
+      ('browser_tabs', {'action': 'list', 'script': _code}),
       ('browser_click', {'ref': _code}),
       ('browser_click', {'ref': 'e3'}),
       ('browser_type', {'ref': 'e1', 'text': _code}),
@@ -102,6 +116,13 @@ void main() {
         if (call.name == 'webView.run') call.arguments,
     ];
     expect({for (final run in runs) run['body']}, {pageScript});
+    expect(kit.phone.called, isNot(contains('webView.runInPage')));
+    expect(kit.phone.called, isNot(contains('webView.startWith')));
+    // A page on Android sees what our script is given.
+    expect(
+      runs.where((run) => '${run['arguments']}'.contains('words')),
+      everyElement(predicate((run) => !'$run'.contains(_code))),
+    );
     // The text did reach both fields, as a value that the script puts in.
     final filled = <(Object?, Object?)>[];
     for (final run in runs) {
@@ -113,7 +134,9 @@ void main() {
       }
     }
     expect(filled, [('e1', _code), ('e2', _code)]);
-    expect(views.opened.single.history, [Uri.parse('https://shop.test/')]);
+    expect(views.opened.single.history.toSet(), {
+      Uri.parse('https://shop.test/'),
+    });
   });
 
   test('our script reads no cookies and runs no text as code', () {
@@ -122,11 +145,38 @@ void main() {
       isNot(
         matches(
           RegExp(
-            r'document\.cookie|cookieStore|localStorage|sessionStorage'
-            r'|indexedDB|\beval\(|new Function|\bimport\(',
+            r'document\.cookie|cookieStore|indexedDB|\beval\(|new Function'
+            r'|\bimport\(',
           ),
         ),
       ),
+    );
+  });
+
+  test('only browser_script looks at what a site keeps', () async {
+    final kit = ToolKit(
+      browserTools(
+        addresses: WebAddresses(
+          lookup: (_) async => [InternetAddress('93.184.216.34')],
+        ),
+      ),
+    );
+    kit.phone.webViews!.pages['https://shop.test/'] = const FakePage(
+      run: _answer,
+    );
+    await kit.ok('browser_navigate', {'url': 'https://shop.test/'});
+    await kit.ok('browser_script', {
+      'action': 'read',
+      'site': 'shop.test',
+      'where': 'storage',
+    });
+    expect(
+      [
+        for (final call in kit.phone.calls)
+          if (call.name == 'webView.run')
+            (call.arguments['arguments']! as Map)['op'],
+      ],
+      ['snapshot', 'storage'],
     );
   });
 }

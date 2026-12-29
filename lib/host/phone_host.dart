@@ -104,7 +104,9 @@ final class PhoneHost implements HostServices {
       onRefused: () => notifier.tell(
         AppNews.unreachable,
         title: words.noticeUnreachable,
-        text: words.noticeUnreachableText,
+        text: _isAndroid
+            ? words.noticeUnreachableText
+            : words.noticeUnreachableApple,
       ),
     );
     if (status != null) _system.value = status;
@@ -136,8 +138,9 @@ final class PhoneHost implements HostServices {
       shell = PhoneShell(sandbox);
       linux = PhoneLinux(
         sandbox,
-        hold: () => leases.acquire(WorkKind.transfer),
+        hold: () => leases.start(WorkKind.transfer),
         isOnline: () => _status.value.isOnline,
+        untilForeground: _untilForeground,
       );
       var isUsable = sandbox.isUsable;
       _listening.add(
@@ -202,6 +205,14 @@ final class PhoneHost implements HostServices {
     return host;
   }
 
+  Future<void> _untilForeground() async {
+    if (_status.value.isForeground) return;
+    await _status.changes.firstWhere(
+      (status) => status.isForeground,
+      orElse: () => _status.value,
+    );
+  }
+
   static Future<T?> _within<T>(Future<T> call, Duration patience) async {
     try {
       return await call.timeout(patience);
@@ -256,7 +267,8 @@ final class PhoneHost implements HostServices {
   Live<NativeStatus?> get system => _system;
   final LiveValue<NativeStatus?> _system = LiveValue(null);
 
-  /// Whether the foreground service of Android keeps the app from being frozen.
+  /// Whether the foreground service of Android keeps the app from being frozen, or
+  /// what an iPhone has in its place.
   Live<bool> get isServed => _isServed;
   final LiveValue<bool> _isServed = LiveValue(false);
 
@@ -360,8 +372,8 @@ final class PhoneHost implements HostServices {
   /// Whether the user and an agent talk, with the microphone.
   set isTalking(bool value) => _service.isTalking = value;
 
-  /// What the permanent notification of Android says while the agents can be
-  /// reached: what is connected.
+  /// What the permanent notification of Android and the Live Activity of iOS say
+  /// while the agents can be reached: what is connected.
   set reachableText(String value) {
     if (value == _reachableText) return;
     _reachableText = value;
@@ -373,6 +385,8 @@ final class PhoneHost implements HostServices {
   void _start({required (Future<NativeInfo>?, Future<NativeStatus>?) late}) {
     _touch.start();
     final (info, status) = late;
+    // Asks the app store, which may take its time.
+    unawaited(_later(_native.system.storeCountry(), _status.takeStoreCountry));
     if (info != null) unawaited(_later(info, _status.takeInfo));
     if (status != null) {
       unawaited(
@@ -395,17 +409,15 @@ final class PhoneHost implements HostServices {
     places.start();
     notifier.start();
     notifier.foregroundChanged();
-    if (_isAndroid) {
-      unawaited(
-        _later(
-          _findService(),
-          (service) => _service.found(
-            isRunning: service.isRunning,
-            wasStoppedByUser: service.wasStopped,
-          ),
+    unawaited(
+      _later(
+        _findService(),
+        (service) => _service.found(
+          isRunning: service.isRunning,
+          wasStoppedByUser: service.wasStopped,
         ),
-      );
-    }
+      ),
+    );
   }
 
   Future<({bool isRunning, bool wasStopped})> _findService() async => (

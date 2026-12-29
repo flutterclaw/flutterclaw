@@ -77,7 +77,7 @@
   "settingsNoAccountTitle": "Connect an AI account",
   "settingsNoAccountText": "Agents on this phone can’t answer without one.",
   "settingsBrokenTitle": "Agents on this phone aren’t working",
-  "settingsBrokenText": "Open “This phone” to see what happened.",
+  "settingsBrokenText": "Open “Server” to see what happened.",
   "@settingsBrokenText": {
     "description": "Quotes settingsThisPhone"
   },
@@ -139,6 +139,11 @@
     "description": "Kind of notification"
   },
   "settingsNotifyRoutinesText": "The result of a routine",
+  "settingsNotifyReminders": "Reminders",
+  "@settingsNotifyReminders": {
+    "description": "Kind of notification, only in the settings of Android"
+  },
+  "settingsNotifyRemindersText": "What you wanted to be reminded of",
   "settingsNotifyProblems": "Problems",
   "@settingsNotifyProblems": {
     "description": "Kind of notification"
@@ -192,12 +197,25 @@
     "description": "Heading: how the app understands speech"
   },
   "settingsVoiceLanguage": "Language you speak",
+  "settingsVoiceSendDictated": "Send what I dictate",
+  "@settingsVoiceSendDictated": {
+    "description": "Switch on the page about voice"
+  },
+  "settingsVoiceSendDictatedNote": "After three seconds of silence. Otherwise it waits in the message field, where you can correct it.",
+  "@settingsVoiceSendDictatedNote": {
+    "description": "Below the switch “Send what I dictate”"
+  },
   "settingsVoiceSameAsPhone": "Same as the phone",
   "settingsCalls": "Live calls",
   "@settingsCalls": {
     "description": "Section and sheet. Talking with an agent over an open connection to an AI model that itself hears and speaks"
   },
   "settingsCallsBy": "Account for calls",
+  "settingsCallsModel": "Model for calls",
+  "@settingsCallsModel": {
+    "description": "Row and title. Which AI model of the account holds live calls"
+  },
+  "settingsCallsModelAutoText": "The best one the account has",
   "settingsCallsVoice": "Voice in calls",
   "settingsCallsAuto": "Automatic",
   "settingsCallsAutoText": "With agents whose own account can do it",
@@ -273,6 +291,15 @@
   },
   "settingsPrivacyHideAndroid": "Hide in recent apps",
   "settingsPrivacyHideNote": "Others can’t read your chats from the list of open apps.",
+  "settingsPrivacyPictures": "Load pictures from the web",
+  "@settingsPrivacyPictures": {
+    "description": "Label of a setting about pictures in the answers of agents. Its values are the next two"
+  },
+  "settingsPrivacyPicturesAlways": "Always",
+  "settingsPrivacyPicturesAsk": "Ask",
+  "settingsPrivacyPicturesAlwaysText": "You are only asked when an address could give away something private.",
+  "settingsPrivacyPicturesAskText": "One tap loads all pictures of an answer.",
+  "settingsPrivacyPicturesNote": "Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.",
   "settingsLockFace": "Ask for Face ID",
   "@settingsLockFace": {
     "description": "Switch: the app asks for it before it opens. The next ones are of this kind"
@@ -565,7 +592,7 @@
   "settingsHelpComputerDo": "Set up a computer",
   "settingsHelpNoticeQ": "Why don’t I get notifications?",
   "settingsHelpNoticeAndroid": "Notifications have to be allowed for the app, and each kind has its own switch in the settings of your phone. Battery saving can delay them. Agents that answer messages need the app to stay available.",
-  "settingsHelpNoticeApple": "Notifications have to be allowed for the app. iPhone doesn’t let apps stay connected in the background, so agents on this phone answer while the app is open. On a charger, server mode keeps them awake.",
+  "settingsHelpNoticeApple": "Notifications have to be allowed for the app. Agents on this phone also work while you use other apps or the phone is locked. After a restart, or when iOS or you have ended the app, open it once.",
   "settingsHelpNoticeDo": "Check notifications",
   "settingsHelpSeeQ": "What can agents see on this phone?",
   "settingsHelpSeeA": "Only what you allow. Agents on this phone ask before they read your calendar or contacts, and the system asks for its own permission too. Agents on other machines get nothing until you lend them this phone.",
@@ -787,18 +814,19 @@
   "settingsSetReachCharging": "While the phone charges",
   "settingsSetReachAlways": "All the time",
   "settingsSetReachAlwaysMore": "Needs more battery",
+  "settingsSetCheaper": "Cheaper model on an almost empty battery",
+  "@settingsSetCheaper": {
+    "description": "Setting that is on or off"
+  },
+  "settingsSetCheaperText": "At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.",
   "settingsSetReliability": "How well agents can be reached",
   "@settingsSetReliability": {
     "description": "Row and title. Whether the phone stays awake to answer at once, or saves battery"
   },
   "settingsSetReliabilityText": "This is about the time while the screen is off. It changes nothing if agents can be reached only while the app is open.",
-  "settingsSetReliabilityAuto": "The phone stays awake while it charges. On battery it sleeps where it can and looks at its connections every few minutes.",
+  "settingsSetReliabilityAuto": "The phone stays awake while it charges, and on battery while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes.",
   "@settingsSetReliabilityAuto": {
-    "description": "What happens without a choice, in the edition from Google Play"
-  },
-  "settingsSetReliabilityAutoFull": "The phone stays awake while it charges, and on battery while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes.",
-  "@settingsSetReliabilityAutoFull": {
-    "description": "The same as settingsSetReliabilityAuto, in the edition from GitHub"
+    "description": "What happens without a choice"
   },
   "settingsSetReliabilityMaximum": "Always at once",
   "settingsSetReliabilityMaximumMore": "The phone never sleeps. Best on a charger: it needs much more battery.",

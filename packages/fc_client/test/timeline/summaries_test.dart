@@ -2,6 +2,7 @@
 /// made and not where it stands.
 library;
 
+import 'package:fc_client/src/api/timeline.dart';
 import 'package:test/test.dart';
 
 import 'support/described.dart';
@@ -44,6 +45,27 @@ void main() {
     final end = server.rows.sublist(3);
     server.book.showEnd(end, isStart: false, asOf: server.book.mark);
     expect(shown().sublist(2, 5), ['row:107', 'row:108', 'two']);
+  });
+
+  test('has the words of the summary', () {
+    server.book.showEnd(server.rows, isStart: true, asOf: 0);
+    ChatNotice notice(Server server) => server.book.items
+        .whereType<ChatNotice>()
+        .singleWhere((item) => item.kind == NoticeKind.compacted);
+    expect(notice(server).text, 'What was said');
+
+    // A Hermes server keeps what the model reads around it.
+    final other = Server()
+      ..userRow('Hello')
+      ..agentRow('Hi.')
+      ..summaryRow(
+        text:
+            '[CONTEXT COMPACTION — REFERENCE ONLY] Earlier turns were '
+            'compacted:\nWhat was said\n\n'
+            '--- END OF CONTEXT SUMMARY — respond below ---',
+      );
+    other.book.showEnd(other.rows, isStart: true, asOf: 0);
+    expect(notice(other).text, 'What was said');
   });
 
   for (final (what, last) in [

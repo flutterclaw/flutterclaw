@@ -15,6 +15,11 @@ extension type VoicePreferences(Preferences _all) {
   /// The language to listen for, such as `de-DE`. Null follows the phone.
   Preference<String?> get language => _all.text('settings.voice.language');
 
+  /// Whether what is dictated in a chat is sent without a look at it. Version 1 did
+  /// that, so it is what somebody expects who [isFromBefore].
+  Preference<bool> sendsDictated({required bool isFromBefore}) =>
+      _all.flag('settings.voice.sendDictated', or: isFromBefore);
+
   double get speed => double.tryParse(speedText.value ?? '') ?? 1;
 
   set speed(double value) =>

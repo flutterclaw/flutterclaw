@@ -121,6 +121,18 @@ void main() {
       expect(findSettings(index, SearchWords('voice')).first.by, isNull);
     });
 
+    test('name no company that is not offered in mainland China', () {
+      String? firstThere(String query) => findSettings(
+        settingsIndex(WordsEn(), isAndroid: true, isInMainlandChina: true),
+        SearchWords(query),
+      ).firstOrNull?.entry.title;
+      expect(first('claude'), 'Models and accounts');
+      for (final name in ['claude', 'openai', 'gemini', 'google']) {
+        expect(firstThere(name), isNull, reason: name);
+      }
+      expect(firstThere('openrouter'), 'Models and accounts');
+    });
+
     test('each page is there once, with other words', () {
       expect({for (final entry in index) entry.spot}, hasLength(index.length));
       for (final entry in index) {

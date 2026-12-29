@@ -7,6 +7,7 @@ import 'package:logging/logging.dart';
 import 'package:meta/meta.dart';
 
 import 'api/api_server_module.dart';
+import 'api/task_door.dart';
 import 'auth/authenticator.dart';
 import 'auth/client_record.dart';
 import 'auth/client_store.dart';
@@ -107,6 +108,10 @@ final class ClawGateway {
   late final HermesModule _hermes;
   late final OpenClawModule _openClaw;
   late final ApiServerModule _apiServer;
+  late final TaskDoor _taskDoor = TaskDoor(
+    _apiServer,
+    isOpen: () => _settings.apiServerPort != null,
+  );
 
   final Map<GatewayPort, HttpListener> _listeners = {};
   final Mutex _changing = Mutex();
@@ -232,6 +237,7 @@ final class ClawGateway {
         modules: _modulesOf(use),
         hosts: hosts,
         origins: origins,
+        isUnderAnyName: use == GatewayPort.hermes ? null : isCallFromOutside,
       );
       listener
         ..hosts = hosts
@@ -248,14 +254,12 @@ final class ClawGateway {
   };
 
   /// The same path means different things to these protocols, so none shares a
-  /// port with another.
-  List<GatewayModule> _modulesOf(GatewayPort use) => [
-    switch (use) {
-      GatewayPort.hermes => _hermes,
-      GatewayPort.openClaw => _openClaw,
-      GatewayPort.apiServer => _apiServer,
-    },
-  ];
+  /// port with another. Only the address that starts a task has two.
+  List<GatewayModule> _modulesOf(GatewayPort use) => switch (use) {
+    GatewayPort.hermes => [_hermes],
+    GatewayPort.openClaw => [_taskDoor, _openClaw],
+    GatewayPort.apiServer => [_apiServer],
+  };
 
   /// Answers on the addresses the phone has now, and hangs up on those who may
   /// not reach it any more.

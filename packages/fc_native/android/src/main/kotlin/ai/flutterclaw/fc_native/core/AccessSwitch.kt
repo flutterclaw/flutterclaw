@@ -22,14 +22,25 @@ class AccessSwitch(
     /** Null until this process has opened one of them. */
     private var isAppNext: Boolean? = null
 
+    /** Whether the manifest has it at all. */
+    val exists by lazy {
+        try {
+            context.packageManager.getServiceInfo(component, PackageManager.MATCH_DISABLED_COMPONENTS)
+            true
+        } catch (_: PackageManager.NameNotFoundException) {
+            false
+        }
+    }
+
     /** Where the user has to go next. [list] is the page with the switch. */
     fun next(list: Intent): Intent {
         val packages = context.packageManager
-        // The page lists only services that are enabled. Whoever never comes here has none.
-        val wasListed = packages.getComponentEnabledSetting(component) == ENABLED
+        // It is enabled from the start. That it was said here as well tells the next process that
+        // the user has seen the page with the switch.
+        val wasThere = packages.getComponentEnabledSetting(component) == ENABLED
         packages.setComponentEnabledSetting(component, ENABLED, PackageManager.DONT_KILL_APP)
         if (!isLocked()) return list
-        val isApp = isAppNext ?: wasListed
+        val isApp = isAppNext ?: wasThere
         isAppNext = !isApp
         if (!isApp) return list
         return Intent(

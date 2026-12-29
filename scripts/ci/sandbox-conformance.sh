@@ -27,7 +27,7 @@ cd "$root/android"
 ./gradlew --console=plain :fc_native:testDebugUnitTest --tests '*.sandbox.*' \
   "-Pfcproc.library=$cache/libfcproc.so" \
   "-Pfc.sandbox.directory=$cache/lab" \
-  "-Pfc.sandbox.proot=$root/android/app/src/full/jniLibs/x86_64" "$@"
+  "-Pfc.sandbox.proot=$root/android/app/src/main/jniLibs/x86_64" "$@"
 
 reports=$root/build/fc_native/test-results/testDebugUnitTest
 for suite in SandboxConformanceTest SandboxBoundaryTest SandboxStressTest; do

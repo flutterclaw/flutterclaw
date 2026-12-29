@@ -20,6 +20,16 @@ that is under way, except on an OpenClaw machine. **Pause** keeps it from starti
 **Delete**, you can still choose **Undo** while the notice is there. Turn on notifications for routines under
 **Settings**, **Notifications**.
 
+## Reminders
+
+"Remind me at 9 to call Ana" needs no routine. Ask an agent, in the app or in a messenger, and the phone reminds you by
+itself: to the minute, also without a network, also while the app is closed, and without asking your AI provider. One can
+come once, or at a time on the days of the week you name.
+
+They are under **Routines**, in the list **Reminders**. A tap opens the chat it came from. Swipe or hold one to delete it, or
+tell the agent. On Android 12 you can forbid the app alarms to the minute; then the list says that they may come late, and
+where to change it.
+
 ## When something happens
 
 Under **Waits for**, choose what starts the routine. An agent can also make one for you: "Tell me when the price on this
@@ -27,19 +37,25 @@ page changes."
 
 | It waits for | You say | When it is noticed |
 |---|---|---|
-| **A web page changes** | The address, how often to look (every 15 minutes to once a day), and a text it needs to have if you want | At the next look |
+| **A web page changes** | The address, how often to look (every 5 minutes to once a day), and a text it needs to have if you want | At the next look |
 | **A file changes** | The same, for a file of the agent | At the next look |
 | **An email comes** | The account, who it is from and a text in the subject, and how often to look | At the next look |
 | **A message comes** | The messenger and a text in it | At once, while the messenger is connected |
-| **You arrive somewhere**, **You leave a place** | The place and how far around it | Usually within minutes, also while the app is closed |
+| **You arrive somewhere**, **You leave a place**, or both | The place and how far around it, 50 m or more | Usually within minutes, also while the app is closed |
+| **Another routine is done** | Which one. This one gets its result | At once |
 | **When the phone starts charging** | Nothing | At once while the app runs, else when it runs again |
 | **A program calls** | Nothing. The page of the routine has [the address and the key](automation.md#start-a-routine) | At once, while the phone can be reached |
 
 The agent, and so your AI provider, is asked only when something really changed. The first look at a page only
 remembers it. The page of the routine shows the last look, the last time it happened, and what keeps it from noticing.
 
-- **Places** need the exact location at all times. The phone asks when you save the routine. On Android they are in the
-  edition `full` only. Up to 20 routines can wait for a place.
+- **Pages in your own network**, such as those of a router or a home server, need your consent for exactly that address: turn
+  on the switch below it, or answer the card when an agent makes the routine.
+- **One after another** goes up to five routines in a row, and never in a circle. One that failed does
+  not start the next.
+- **Often** costs battery. While the phone saves energy, it looks every 15 minutes at the most. To know at once, ask an
+  agent: "Look whether the page has changed."
+- **Places** need the exact location at all times. The phone asks when you save the routine. Up to 20 routines can wait for a place.
 - **Messages** count only from people and groups that may write to your agents.
 - **Limits.** What comes together makes one run. A routine runs at most 50 times a day for what happened
   (`cron.event_runs_per_day`), and routines that set each other off stop after five in a row.
@@ -55,26 +71,27 @@ A phone runs a routine when its system lets it.
 **Android.** A routine usually starts within ten minutes, and up to an hour late when the phone sleeps deeply. It
 survives a restart of the phone. After you force stop the app, nothing runs until you open it.
 
-**iOS.** A routine is on time only while FlutterClaw is open. Otherwise iOS decides when the app may run: maybe
+**iOS.** A routine is on time while FlutterClaw is open, and also behind other apps with **Answer all the time**, which is on
+once the phone is set up. When iOS or you have ended the app, iOS decides when the app may run: maybe
 hours later, and not at all if Background App Refresh is off. A long task may not finish.
 
 A missed routine runs once when it can, not once for every time missed. Below 5 percent battery, or when the
 phone is too hot, routines wait. The routine and the page **Server** say so.
 
-If it must be on time on an iPhone, leave it on a charger with **Server**, **Server mode** open.
+If it must be on time on an iPhone, open the app after each restart, or leave it on a charger with **Server**, **Server mode** open.
 
 ## What a routine may do
 
 Nobody is there to say yes, so a routine can do less than a chat.
 
-- It can read the web, work with its own files and memory and, in the Android `full` edition, use its Linux.
+- It can read the web, work with its own files and memory and, where Linux is installed, use it.
 - It can look at private things, such as your calendar or where you are, or send something out, only if you allowed
   that before. Edit the routine and turn it on under **May do without asking**. If the phone has to ask you as well,
   it does so then: when you say no, the switch stays off and says why. What a run was refused is at the top there. What
   you always allow an agent in chats works in its routines too.
 - After it has read a page or a mail, it opens only addresses that you wrote into the task or that it found on a page or
   in a search. What it left out is on the page of the routine.
-- With the Android `full` edition it can use other apps, only those you choose under **Other apps it may use**, and it
+- On Android it can use other apps, only those you choose under **Other apps it may use**, and it
   writes there only to people you name. A phone that is locked with a PIN has to be unlocked for this.
 - It cannot buy anything.
 

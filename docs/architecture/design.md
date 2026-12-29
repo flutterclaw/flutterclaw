@@ -111,8 +111,8 @@ something is missing here.
   address with its code for a camera, the switch for the network, who has access and who is
   connected · the last turns, the next routine and the tokens of today · power, how hard the
   phone tries, and advice for one that is always plugged in · the test · what agents can use.
-  On iOS *Server mode* takes the place of the switch, and on Android *Dim the screen* is below
-  the power: a black page that keeps the screen on, with the time and how the agents are,
+  On an iPhone the page also says what ends it there. *Server mode* is below the switches on iOS, and *Dim the screen* below
+  the power on Android: a black page that keeps the screen on, with the time and how the agents are,
   everything at another place every minute, so that nothing burns in
   ([energy.md](energy.md#server-mode)). *This phone* in the settings opens the
   same page.
@@ -307,7 +307,8 @@ on its side, everything is in one row and the pill and the lines above it wait. 
 shows the pill before anybody has touched the text, unless it is low. Large letters
 must not cover the page: without the keyboard the capsule of iOS stays one row, and the hint
 and the pill shrink to their usual size before they are cut (`FcOneLine`). Drafts are kept
-per chat. A picture gets into its chat also when Android ended the app while the camera was
+per chat. From 60 % of the way to the next summary on, a small ring stands next to the round button, from 80 % on a heavier one
+in amber. A tap shows how much is used and offers to summarize now. Below 60 % nothing is there. A picture gets into its chat also when Android ended the app while the camera was
 open. What another app shares while there is no agent waits on the phone until there is one.
 
 **Who gets the answer.** In the chat of the agent with somebody in a messenger, a line directly above
@@ -336,6 +337,25 @@ place, what is left, and the speed, which holds for all of them. One plays at a 
 held by a call, another app, dictation and talking, and goes on only when the user says so;
 it ends with the chat, with the lock, and when it is sent, removed or thrown away. There is
 no waveform, because nobody knows the levels, and nothing is drawn while nothing plays.
+
+**Talk.** A conversation by voice has a page of its own, `TalkPage`, with a large orb and what both say. It is no trap:
+the arrow at its top, the back button and *Keyboard* make it small, and only *End* ends it. Small, it is a strip
+(`FcCallStrip`) at the top of the app, above every page and behind the lock: the orb that follows the voice, the name of the
+agent, what it does now, mute and end. A tap makes it large again. The strip is amber when only the user can go on. After a
+rest it offers *Resume* in place of *Mute*. `FcTopStrip` keeps it below the status bar, the Dynamic Island and the
+bars of iOS 26, and gives all pages the room it takes through their `MediaQuery`, so no page has to know of it. Its
+texts have one line each and shrink before they are cut. In the largest letters the name goes and the state stays.
+
+The chat below is an ordinary chat meanwhile. What the user says grows in it as a bubble with *Listening* below it and becomes a
+message; the answer appears while it is spoken. One can scroll, open other chats, add pictures and write. What is written in the
+chat of the talk goes into a live call. Without one it is the next turn, which is answered aloud, and a sentence that the
+user is in the middle of goes on. Dictating, voice messages and *Listen* wait until the talk is over. There is one talk at
+a time: beginning another one ends it, and what was said and not sent becomes the draft.
+
+**Dictation** puts the words into the field, where they can be corrected. With *Send what I dictate* on the page *Voice* they
+are sent after three seconds of silence, or with *Done*, together with what the field has already. Not when the user cancels,
+goes elsewhere or changes an earlier message, nor when something cut the sentence short: then the words stay in the field. Version 1 did
+it that way, so the switch is on for everybody who comes from there.
 
 **Empty chat.** A large orb, a greeting that fits the time of day, and up to four
 suggestions that fit what this agent can use. An agent of this phone with nothing in its memory about the user
@@ -400,10 +420,13 @@ changes its address; its chats stay.
 3. Who the agent is. Everything has a good default.
 4. **"Your phone is now a server."** Two rows ask for what it needs: notifications, and on
    Android that the system does not slow the app down. Nothing has to be allowed to go on, and
-   nobody is asked for the same again right after it. An iPhone says that it answers while the
-   app is open, and shows server mode.
+   nobody is asked for the same again right after it. An iPhone says that it also answers behind
+   other apps, what to do when iOS has ended it, and shows server mode.
 5. **"Where do you want to write to it?"** The messengers, each with its page, or *Write in the
-   app*: the first chat, with the composer focused.
+   app*: the first chat.
+6. The agent has the first word. It says hello, what it can do, and asks what to call the user. Until it speaks, the empty chat
+   shows its orb at work and proposes nothing. If its account can hold calls, the chat asks first: *Write* or *Talk*. Whoever
+   writes before it speaks has their chat, and it does not begin. If nobody answers, the chat proposes what every empty chat does.
 
 Somebody who comes from version 1 sees what has arrived, then steps 4 and 5; the last one is left
 out when a messenger came along. For a server elsewhere there is one field that takes an address, a

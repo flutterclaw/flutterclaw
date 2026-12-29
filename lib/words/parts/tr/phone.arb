@@ -203,10 +203,6 @@
   "phoneLinuxRemoveAsk": "Linux kaldırılsın mı?",
   "phoneLinuxRemoveWhy": "Ajanlar artık program çalıştıramaz. Kurdukları ve yalnızca Linux’ta tuttukları silinir. Sayfalarındaki dosyalar kalır.",
   "phoneLinuxFilesStay": "Ajanlarınızın sayfalarındaki dosyalar bunun parçası değil.",
-  "phoneLinuxNotHere": "iPhone ve iPad’de yok",
-  "phoneLinuxNotHereWhy": "iOS, uygulamaların başka programlar çalıştırmasına izin vermez. Ajanlarınız onlar olmadan da dosyalarla, web ile ve diğer her şeyle çalışır.",
   "phoneLinuxCannot": "Bu telefonda yok",
-  "phoneLinuxCannotWhy": "Bu telefon onu çalıştıramıyor. Ajanlarınız o olmadan da dosyalarla, web ile ve diğer her şeyle çalışır.",
-  "phoneLinuxLeftOut": "Google Play’deki uygulamada yok",
-  "phoneLinuxLeftOutWhy": "Google Play, bir uygulamanın kendisiyle gelmeyen programları çalıştırmasına izin vermez. FlutterClaw’un tam sürümü bunu yapabilir. O sürüm mağazada değil, projenin GitHub’daki sayfasındadır."
+  "phoneLinuxCannotWhy": "Bu telefon onu çalıştıramıyor. Ajanlarınız o olmadan da dosyalarla, web ile ve diğer her şeyle çalışır."
 }

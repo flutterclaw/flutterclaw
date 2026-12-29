@@ -1,8 +1,25 @@
 // Looking at one element.
 
+// Where a frame of another site comes from, or an empty text.
+function frameAddress(el) {
+  if (el.localName !== 'iframe' && el.localName !== 'frame' || documentOf(el)) return '';
+  try {
+    const address = new URL(attribute(el, 'src'), el.ownerDocument.baseURI);
+    return address.protocol === 'https:' || address.protocol === 'http:' ? address.href : '';
+  } catch (_) {
+    return '';
+  }
+}
+
+// Whether a link opens a window of its own.
+function opensWindow(link) {
+  const target = attribute(link, 'target') || attribute(link.ownerDocument.querySelector('base[target]') || link, 'target');
+  return !!target && !/^_(self|top|parent)$/i.test(target) && !link.ownerDocument.defaultView.frames[target];
+}
+
 // What an element is, for the rule that decides whether the user must be asked.
 function facts(el) {
-  const role = roleOf(el) || 'clickable';
+  const role = frameAddress(el) ? 'frame' : roleOf(el) || 'clickable';
   const tag = el.localName;
   const form = el.form || closest(el, (at) => at.localName === 'form');
   const link = role === 'link' ? el : closest(el, (at) => at.localName === 'a' && at.hasAttribute('href'));
@@ -14,7 +31,7 @@ function facts(el) {
   const type = tag === 'input' || tag === 'button' ? el.type : '';
   return {
     role: role,
-    name: cut(controls[role] ? nameOf(el, role) || hintOf(el) :
+    name: cut(role === 'frame' ? squeeze(attribute(el, 'title') || attribute(el, 'aria-label') || attribute(el, 'name')) : controls[role] ? nameOf(el, role) || hintOf(el) :
       squeeze(textFor(el, { isTop: true, fromContent: true, seen: new Set() })), 160),
     tag: tag,
     type: type,
@@ -22,6 +39,8 @@ function facts(el) {
     address: location.href,
     link: link && link.href && !link.hasAttribute('download') ? '' + (link.href.baseVal || link.href) : '',
     linkText: link ? attribute(link, 'href') : '',
+    frame: frameAddress(el),
+    opensWindow: !!link && opensWindow(link),
     isDownload: !!link && link.hasAttribute('download'),
     isDisabled: el.disabled === true || attribute(el, 'aria-disabled') === 'true' || el.matches(':disabled'),
     isField: isField(el),

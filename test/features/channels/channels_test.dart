@@ -160,6 +160,7 @@ void main() {
       );
       app.thisPhone.nextTrouble = const Trouble(
         TroubleKind.notReady,
+        reason: 'unreachable',
         detail: 'Telegram is unreachable',
       );
       await _tap(tester, _connect);
@@ -168,6 +169,13 @@ void main() {
         tester.widget<EditableText>(find.byType(EditableText)).controller.text,
         _telegram,
       );
+      // What was typed can be right all the same.
+      await _tap(tester, find.text(words.channelsSaveForLater));
+      final channel = app.thisPhone.channels.all.value.firstWhere(
+        (channel) => channel.id == 'telegram',
+      );
+      expect(channel.isConfigured, isTrue);
+      expect(find.text(words.channelsAnswer), findsOneWidget);
     });
 
     testWidgets('Discord: the invite link appears with the token', (
@@ -859,29 +867,29 @@ void main() {
       });
     });
 
-    testWidgets('spoken answers to voice notes are turned on and off', (
-      tester,
-    ) async {
-      final app = channelsApp();
-      app.thisPhone.channels.settings['telegram'] = {
-        'owners': ['1'],
-      };
-      await _open(tester, app, channelPlace('telegram'));
-      await tester.ensureVisible(find.text(words.channelsVoiceReplies));
-      await tester.tap(find.text(words.channelsVoiceReplies));
-      await tester.pumpAndSettle();
-      expect(
-        app.thisPhone.channels.settings['telegram']!['voice_replies'],
-        isTrue,
-      );
-      await tester.tap(find.text(words.channelsVoiceReplies));
-      await tester.pumpAndSettle();
-      // Null takes the key out of the configuration.
-      expect(
-        app.thisPhone.channels.settings['telegram']!['voice_replies'],
-        isNull,
-      );
-    });
+    testWidgets(
+      'spoken answers to voice notes are on until somebody turns them off',
+      (tester) async {
+        final app = channelsApp();
+        app.thisPhone.channels.settings['telegram'] = {
+          'owners': ['1'],
+        };
+        await _open(tester, app, channelPlace('telegram'));
+        await tester.ensureVisible(find.text(words.channelsVoiceReplies));
+        await tester.tap(find.text(words.channelsVoiceReplies));
+        await tester.pumpAndSettle();
+        expect(
+          app.thisPhone.channels.settings['telegram']!['voice_replies'],
+          isFalse,
+        );
+        await tester.tap(find.text(words.channelsVoiceReplies));
+        await tester.pumpAndSettle();
+        expect(
+          app.thisPhone.channels.settings['telegram']!['voice_replies'],
+          isTrue,
+        );
+      },
+    );
 
     testWidgets('right after connecting it says how to show who you are', (
       tester,

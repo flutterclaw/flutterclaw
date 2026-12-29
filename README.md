@@ -22,8 +22,9 @@ you choose. There is no server of ours in between, no account with us and no tel
 
 ## What it does
 
-**Your agents, on the phone.** Several agents with their own character, memory, skills and files. They use the calendar,
-contacts, reminders, location, health data, camera, notifications and a browser. On Android the edition from GitHub also gives them a
+**Your agents, on the phone.** Several agents with their own character, memory, skills and files. A new one introduces itself and
+gets to know you. They use the calendar, contacts, reminders to the minute, location, health data, camera, notifications and a browser with
+tabs, scripts and sign-ins. On Android they also have a
 Linux of their own and, if you allow it, the other apps on your phone: they open, read, tap and type, while you watch and can stop
 them. Whatever cannot be undone, costs money or is private is asked first, on a card that says exactly
 what is going to happen.
@@ -39,7 +40,8 @@ night, and it looks it up.
 **A client for the servers you have.** The app connects to Hermes and OpenClaw servers, shows their chats beside the phone's own,
 answers their questions, and lends them the phone as a device, one ability at a time.
 
-**Messengers.** WhatsApp, Telegram, Signal, Discord and Slack. Somebody new has to be let in by you.
+**Messengers.** WhatsApp, Telegram, Signal, Discord and Slack. Somebody new has to be let in by you. On WhatsApp the agent can use your own number: it answers you and
+the people you add, and writes to others when you tell it to.
 
 **Email.** Agents search, read, sort and answer your mail, with Gmail, iCloud, Yahoo, GMX, Fastmail and any other service that speaks
 IMAP and SMTP. A card shows you every message before it is sent, until you allow more.
@@ -48,7 +50,8 @@ IMAP and SMTP. A card shows you every message before it is sent, until you allow
 allows; [energy.md](docs/architecture/energy.md) says what that means on each platform.
 
 **Talk.** A conversation with your voice, on the phone's own speech recognition and voices with every model. With a Google Gemini
-account it is a live call: the model hears you and speaks by itself, you can interrupt it, and it uses the agent's tools.
+account it is a live call: the model hears you and speaks by itself, you can interrupt it, and it uses the agent's tools. It goes
+on in a strip at the top while you read, write and look at other pages, and what is said appears in the chat.
 
 **Pictures, files and voice notes,** in the app and in messengers. If your model cannot hear, one of your accounts or the phone itself
 writes the recording down. Agents can make pictures too.
@@ -81,21 +84,22 @@ In a Wi-Fi network this connection is not encrypted. Use it where you trust ever
 
 [models.md](docs/models.md) says how to connect each of them, and your own server.
 
-## Two editions for Android
+## Android and iOS
 
-| | `play` | `full` |
+| | Android | iOS |
 |---|---|---|
-| Agents, gateway, messengers, routines | yes | yes |
-| Linux (Alpine in PRoot) | no | yes |
-| Using the other apps on the phone | no | yes |
-| Reading the notifications of other apps | no | yes |
-| Looking at your newest photos | no | yes |
-| Routines that wait for a place | no | yes |
-| Stays awake on battery for WhatsApp, Discord, Slack and Signal | only if you choose it | yes |
+| Agents, gateway, routines, chats with your other machines | yes | yes |
+| WhatsApp, Telegram, Signal, Discord and Slack | all the time | until iOS ends the app |
+| Calendar, contacts, location, health, camera, newest photos | yes | yes |
+| Routines that wait for a place | yes | yes |
+| Reminders and shortcuts of the phone | no | yes |
+| Linux (Alpine), in which agents run programs | in PRoot | in a machine inside the app |
+| Using the other apps on the phone | yes | no |
+| Reading and answering the notifications of other apps | yes | no |
 
-Google Play does not allow these abilities for an app like this one. The full edition is on the
-[releases page](https://github.com/flutterclaw/flutterclaw/releases). On iOS agents can look at
-photos and routines can wait for a place, and there is none of the rest. Messengers are answered on iOS while the app is open.
+The app for Android is the same on Google Play and on the [releases page](https://github.com/flutterclaw/flutterclaw/releases).
+Messengers and clients are answered on iOS too while you use other apps or the phone is locked. When iOS has ended the app, or after
+a restart, open it once.
 
 ## Coming from version 1
 
@@ -106,9 +110,9 @@ data. [migration.md](docs/architecture/migration.md) lists what becomes what and
 
 - **Notices while the app is closed on iOS.** iOS ends connections and work when the app leaves the screen. A small relay that you
   can run yourself would wake the phone for a question or a message.
-- **A `phone` command in the Linux of the Android edition**, so that scripts of an agent can use the phone's tools.
+- **A `phone` command in Linux**, so that scripts of an agent can use the phone's tools.
 - **Live calls with more companies** than Google.
-- **Writing Word, Excel and PowerPoint files.** Agents read them today, and write them only with Python in the `full` edition.
+- **Writing Word, Excel and PowerPoint files.** Agents read them today, and write them only with Python in Linux.
 - **The official mobile app of Hermes** has not been tried with the phone's gateway.
 
 ## Build it
@@ -119,8 +123,7 @@ You need the Flutter version named in [`.flutter-version`](.flutter-version). An
 git clone https://github.com/flutterclaw/flutterclaw.git
 cd flutterclaw
 flutter pub get
-flutter run --flavor full    # Android; or --flavor play
-flutter run                  # iOS
+flutter run
 ```
 
 No keys and no configuration files are needed. [release.md](docs/release.md) has signing and releases.

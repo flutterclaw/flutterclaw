@@ -52,18 +52,8 @@ internal class Posted(
 
     override fun events() = outbox.events
 
-    /** Only some editions of the app declare the service. */
-    private val isIncluded by lazy {
-        try {
-            context.packageManager.getServiceInfo(component, PackageManager.MATCH_DISABLED_COMPONENTS)
-            true
-        } catch (_: PackageManager.NameNotFoundException) {
-            false
-        }
-    }
-
     override fun access(): PostedAccess {
-        if (!isIncluded) return PostedAccess.UNSUPPORTED
+        if (!switch.exists) return PostedAccess.UNSUPPORTED
         val allowed = Settings.Secure.getString(context.contentResolver, ALLOWED_LISTENERS).orEmpty()
         if (allowed.split(':').any { ComponentName.unflattenFromString(it) == component }) {
             RestrictedSettings.rememberOpened(context)
@@ -73,7 +63,7 @@ internal class Posted(
     }
 
     override fun openAccessSettings() {
-        if (!isIncluded) throw Failures.unsupported("This edition cannot read notifications of other apps")
+        if (!switch.exists) throw Failures.unsupported("This app cannot read notifications of other apps")
         val list = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
         val details = if (Build.VERSION.SDK_INT < 30) list else {
             Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(

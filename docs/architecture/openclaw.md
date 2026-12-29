@@ -46,7 +46,7 @@ version 4.
 
 ## Nodes
 
-**The phone as a node.** What the user lends is offered as commands of OpenClaw's own apps. On Android with Linux
+**The phone as a node.** What the user lends is offered as commands of OpenClaw's own apps. Where Linux is installed
 this includes the commands of a node host: `system.which`, `system.run.prepare` and `system.run`. The agent then
 runs commands with its tool `exec` and `host: "node"`.
 

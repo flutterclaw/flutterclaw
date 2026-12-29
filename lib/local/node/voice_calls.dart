@@ -36,10 +36,23 @@ final class NodeVoiceCalls implements VoiceCalls {
   static CallSetup _read(ClawRuntime runtime) {
     String of(String key) =>
         '${runtime.config.value('voice_call.$key') ?? ''}'.trim();
-    final (chosen, voice) = (of('provider'), of('voice'));
+    final (provider, model, voice) = (of('provider'), of('model'), of('voice'));
+    final chosen = provider.isEmpty
+        ? CallChoice.automatic
+        : CallChoice(provider);
     return CallSetup(
-      chosen: chosen.isEmpty ? CallChoice.automatic : CallChoice(chosen),
+      chosen: chosen,
       providers: runtime.calls.providers,
+      models: [
+        for (final model in runtime.calls.models)
+          if (chosen == CallChoice.automatic || chosen.id == model.ref.provider)
+            (
+              provider: model.ref.provider,
+              id: model.ref.model,
+              name: model.name,
+            ),
+      ],
+      model: model.isEmpty ? null : model,
       voices: runtime.calls.voices,
       voice: voice.isEmpty ? null : voice,
     );
@@ -61,6 +74,14 @@ final class NodeVoiceCalls implements VoiceCalls {
           },
         });
       };
+
+  @override
+  Future<void> chooseModel(String? id) => _link.change(_callingWith(id));
+
+  static Future<void> Function(LocalNode node) _callingWith(String? id) =>
+      (node) => node.runtime.config.patch({
+        'voice_call': {'model': id},
+      });
 
   @override
   Future<void> chooseVoice(String? name) => _link.change(_speakingAs(name));
@@ -142,6 +163,15 @@ final class NodeVoiceCalls implements VoiceCalls {
         language: language,
       );
       yield _Began(call.id, session);
+      if (known == null) {
+        // An agent that is new to the user speaks first, and that stays.
+        hasWords =
+            await node.runtime.prompts.beginFirstConversation(
+              sessions.find(session)!.agentId,
+              sessionId: session,
+            ) !=
+            null;
+      }
       yield* call.events.map((event) {
         hasWords |= event is CallHeard;
         return event;

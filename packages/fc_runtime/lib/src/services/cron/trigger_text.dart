@@ -3,7 +3,12 @@ import 'package:fc_core/fc_core.dart';
 import '../../api/cron.dart';
 
 /// A short description of a trigger, such as `When example.com/news changes`.
-String describeTrigger(CronTrigger trigger, Phrases say) => switch (trigger) {
+/// [nameOf] knows the names of routines by their ids.
+String describeTrigger(
+  CronTrigger trigger,
+  Phrases say, {
+  String? Function(String jobId)? nameOf,
+}) => switch (trigger) {
   PageChanged(:final url, :final every, :final text) => _looks(
     say('When {page} changes', {'page': shownPage(url)}),
     every,
@@ -30,10 +35,19 @@ String describeTrigger(CronTrigger trigger, Phrases say) => switch (trigger) {
     if (chat != null) say('in the chat {chat}', {'chat': chat}),
     if (text != null) say('with “{text}”', {'text': text}),
   ], say),
-  PlaceCrossed(isLeaving: false) => say('When you arrive at {place}', {
+  PlaceCrossed(move: PlaceMove.arrive) => say('When you arrive at {place}', {
     'place': _placeOf(trigger),
   }),
-  PlaceCrossed() => say('When you leave {place}', {'place': _placeOf(trigger)}),
+  PlaceCrossed(move: PlaceMove.leave) => say('When you leave {place}', {
+    'place': _placeOf(trigger),
+  }),
+  PlaceCrossed() => say('When you arrive at {place} or leave it', {
+    'place': _placeOf(trigger),
+  }),
+  RoutineEnded(:final jobId) => switch (nameOf?.call(jobId)) {
+    final name? => say('After the routine “{name}”', {'name': name}),
+    null => say('After another routine'),
+  },
   ChargerConnected() => say('When the phone starts to charge'),
 };
 

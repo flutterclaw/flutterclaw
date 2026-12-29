@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_phone/fc_phone.dart';
@@ -8,12 +7,15 @@ import 'package:logging/logging.dart';
 
 import '../camera/temp_files.dart';
 import '../error_kind.dart';
+import 'coming_windows.dart';
 import 'engine_calls.dart';
+import 'page_calls.dart';
 import 'page_load.dart';
 import 'page_news.dart';
 import 'page_picture.dart';
-import 'page_scripts.dart';
+import 'page_settling.dart';
 import 'shown_page.dart';
+import 'user_turn.dart';
 import 'web_engine.dart';
 
 final Logger _log = Logger('app.device.web');
@@ -28,6 +30,7 @@ final class PhoneWebView implements WebView, PageListener {
     required this._files,
     required this._isOnScreen,
     required this._onClosed,
+    required this._begin,
     this._patience = const Duration(seconds: 20),
     this._clock = const SystemClock(),
   }) : _lastUse = _clock.elapsed();
@@ -37,6 +40,10 @@ final class PhoneWebView implements WebView, PageListener {
   final TemporaryFiles _files;
   final bool Function() _isOnScreen;
   final void Function(PhoneWebView view) _onClosed;
+
+  /// Opens an empty page that is heard by [PageListener].
+  final Future<EnginePage> Function(PageListener listener, PageDress dress)
+  _begin;
   final Duration _patience;
   final Clock _clock;
 
@@ -44,6 +51,16 @@ final class PhoneWebView implements WebView, PageListener {
   late final PageNews _news = PageNews(onTooMuch: onCrashed);
   final ValueNotifier<Uri?> _address = ValueNotifier(null);
   final Completer<void> _ended = Completer();
+  final ComingWindows _windows = ComingWindows();
+  late final PageCalls _calls = PageCalls(
+    page: () => _open,
+    ended: _ended.future,
+    onHang: () {
+      onCrashed();
+      return close();
+    },
+  );
+  List<String> _starts = const [];
   EnginePage? _page;
   String _title = '';
   bool _isShown = false;
@@ -54,7 +71,7 @@ final class PhoneWebView implements WebView, PageListener {
   /// How long nobody has done anything with it. Null while somebody does.
   Duration? get idleFor => _working > 0 ? null : _clock.elapsed() - _lastUse;
 
-  void attach(EnginePage page) => _page = page;
+  Future<void> start() async => _page = await _begin(this, const PageDress());
 
   @override
   Uri? get address => _address.value;
@@ -108,119 +125,126 @@ final class PhoneWebView implements WebView, PageListener {
   });
 
   @override
-  Future<bool> back() => _work(() async {
-    final page = _open;
-    _load.expect();
-    if (!await askEngine(page.back)) {
-      _load.dropped();
-      return false;
-    }
-    if (!await _load.wait(const Duration(seconds: 10))) _load.dropped();
-    _throwIfClosed();
-    return true;
-  });
+  Future<bool> back() => _leaf((page) => page.back);
+
+  @override
+  Future<bool> forward() => _leaf((page) => page.forward);
+
+  Future<bool> _leaf(Future<bool> Function() Function(EnginePage page) turn) =>
+      _work(() async {
+        final page = _open;
+        _load.expect();
+        if (!await askEngine(turn(page))) {
+          _load.dropped();
+          return false;
+        }
+        if (!await _load.wait(const Duration(seconds: 10))) _load.dropped();
+        _throwIfClosed();
+        return true;
+      });
 
   @override
   Future<Object?> run(
     String body, {
     Map<String, Object?> arguments = const {},
     Duration timeout = const Duration(seconds: 15),
-  }) => _work(() async {
-    try {
-      return await _script(body, arguments, timeout);
-    } on TimeoutException {
-      // It would go on using the processor for as long as it is open.
-      _log.info('A page hangs and is closed');
-      onCrashed();
-      await close();
-      throw const PhoneFailed(
-        'The page did not answer in time and was closed.',
-      );
-    }
+  }) => _work(() => _calls.runOrClose(body, arguments, timeout));
+
+  @override
+  Future<Object?> runInPage(
+    String body, {
+    Duration timeout = const Duration(seconds: 30),
+  }) => _work(() => _calls.runInPage(body, timeout));
+
+  @override
+  Future<void> startWith(List<String> scripts) => _work(() async {
+    await askEngine(() => _open.startWith(scripts));
+    _starts = scripts;
   });
 
-  Future<Object?> _script(
-    String body,
-    Map<String, Object?> arguments,
-    Duration timeout,
-  ) async {
-    final page = _open;
+  @override
+  String get userAgent => _open.userAgent;
+
+  @override
+  Future<void> dress(PageDress dress) => _work(() async {
+    final before = _open;
+    if (_isShown) throw _isBusy;
+    // It does nothing any more, so it says nothing either.
+    _page = null;
+    await tellEngine(before.close);
+    _load.dropped();
+    _address.value = null;
+    _title = '';
+    final EnginePage page;
     try {
-      return await Future.any([
-        page.run(body, arguments).timeout(timeout),
-        _ended.future.then((_) => throw _gone),
-      ]);
-    } on ScriptFailed catch (error) {
-      // The text can be one of the page, so it stays out of the message.
-      _log.fine('A script failed on a page', kindOf(error));
-      throw const PhoneFailed(
-        'The page changed while it was being used. Look at it again.',
-      );
-    } on PhoneFailed {
+      page = await _begin(this, dress);
+    } on Object {
+      onCrashed();
       rethrow;
-    } on Exception catch (error) {
-      if (error is TimeoutException) rethrow;
-      throw engineFailure(error);
     }
-  }
+    if (_isClosed) {
+      await tellEngine(page.close);
+      throw PageCalls.gone;
+    }
+    _page = page;
+    if (_starts.isNotEmpty) await askEngine(() => page.startWith(_starts));
+  });
+
+  @override
+  Future<List<WebCookie>> cookies() =>
+      _withCookies((cookies, at) => cookies.of(at), orElse: const []);
+
+  @override
+  Future<bool> setCookie(WebCookie cookie) =>
+      _withCookies((cookies, at) => cookies.set(at, cookie), orElse: false);
+
+  @override
+  Future<void> deleteCookie(WebCookie cookie) =>
+      _withCookies((cookies, at) => cookies.delete(at, cookie), orElse: null);
+
+  /// An empty page has none.
+  Future<T> _withCookies<T>(
+    Future<T> Function(EngineCookies cookies, Uri at) use, {
+    required T orElse,
+  }) => _work(() async {
+    final cookies = _open.cookies;
+    final at = address;
+    return at == null ? orElse : await askEngine(() => use(cookies, at));
+  });
 
   @override
   Future<void> tap(double x, double y) => _work(() async {
     _news.startOver();
-    final hit = await _script(tapScript, {
-      'x': x,
-      'y': y,
-    }, const Duration(seconds: 5));
-    switch (hit) {
-      case 'nothing':
-        throw const PhoneFailed('There is nothing at that place.');
-      case 'foreign':
-        throw const PhoneFailed(
-          'That part comes from another site and cannot be tapped here. Ask '
-          'the user with browser_ask_user.',
-        );
-    }
+    await _calls.tap(x, y);
   });
 
   @override
   Future<void> settled({Duration timeout = const Duration(seconds: 5)}) =>
-      _work(() async {
-        final clock = Stopwatch()..start();
-        while (!_isClosed) {
-          final left = timeout - clock.elapsed;
-          if (left <= Duration.zero) break;
-          if (!await _load.wait(left)) break;
-          final most = timeout - clock.elapsed;
-          if (_isClosed || most <= Duration.zero) break;
-          try {
-            await _script(settleScript, {
-              'quiet': min(500, most.inMilliseconds),
-              'most': most.inMilliseconds,
-            }, most + const Duration(seconds: 1));
-          } on PhoneFailed {
-            // The document went away, and there is a new one to wait for.
-            await Future<void>.delayed(const Duration(milliseconds: 50));
-            continue;
-          } on TimeoutException {
-            break;
-          }
-          if (!_load.isLoading) return;
-        }
-        // Something announced itself and never came, such as an empty answer.
-        if (!_isClosed && _load.isLoading) _load.dropped();
-      });
-
-  @override
-  Future<PhoneFile> picture({bool isWholePage = false, int maxSize = 1600}) =>
       _work(
-        () => takePicture(
-          _open,
-          isWholePage: isWholePage && !_isShown,
-          maxSize: maxSize,
-          files: _files,
-          script: _script,
+        () => settlePage(
+          _load,
+          _windows,
+          _calls,
+          timeout: timeout,
+          isClosed: () => _isClosed,
         ),
       );
+
+  @override
+  Future<PhoneFile> picture({
+    bool isWholePage = false,
+    int maxSize = 1600,
+    PagePart? part,
+  }) => _work(
+    () => takePicture(
+      _open,
+      isWholePage: isWholePage && !_isShown,
+      maxSize: maxSize,
+      part: part,
+      files: _files,
+      script: _calls.run,
+    ),
+  );
 
   @override
   Future<bool> letUserContinue({
@@ -237,41 +261,30 @@ final class PhoneWebView implements WebView, PageListener {
         'Ask them to open it and try again.',
       );
     }
-    if (_isShown) {
-      throw const PhoneUnavailable(
-        Obstacle.busy,
-        'The user is looking at this page already.',
-      );
-    }
+    if (_isShown) throw _isBusy;
     _news.startOver();
     _isShown = true;
-    final gone = Completer<void>();
-    final end = CancelToken();
-    final stopWithAgent = cancel?.onCancel(end.cancel);
-    unawaited(_ended.future.then((_) => end.cancel()));
     try {
-      final isDone = await _show(
-        ShownPage(
-          address: _address,
-          askedBy: askedBy,
-          reason: reason,
-          view: () => page.view(onGone: gone.complete),
-        ),
-        end,
+      final isDone = await showToUser(
+        page,
+        _show,
+        address: _address,
+        askedBy: askedBy,
+        reason: reason,
+        ended: _ended.future,
+        cancel: cancel,
       );
-      // The sheet slides away with the page in it. Until it is gone the agent
-      // could not touch the page. If it was never built, nothing goes.
-      await Future.any([gone.future, Future<void>.delayed(_slide)]);
-      cancel?.throwIfCancelled();
       _throwIfClosed();
       return isDone;
     } finally {
-      stopWithAgent?.call();
       _isShown = false;
     }
   });
 
-  static const Duration _slide = Duration(seconds: 1);
+  static const PhoneUnavailable _isBusy = PhoneUnavailable(
+    Obstacle.busy,
+    'The user is looking at this page already.',
+  );
 
   @override
   Future<void> close() => _closing ??= _close();
@@ -360,7 +373,11 @@ final class PhoneWebView implements WebView, PageListener {
   }
 
   @override
+  void onWindowAsked() => _windows.asked();
+
+  @override
   bool onWindow(Uri? address) {
+    _windows.arrived();
     if (_isShown) return true;
     _news.tell(WebNewsKind.window, '', address);
     return false;
@@ -375,17 +392,13 @@ final class PhoneWebView implements WebView, PageListener {
 
   // Around the engine.
 
-  static const PhoneFailed _gone = PhoneFailed(
-    'The page was closed. Open it again.',
-  );
-
   EnginePage get _open {
     _throwIfClosed();
-    return _page ?? (throw _gone);
+    return _page ?? (throw PageCalls.gone);
   }
 
   void _throwIfClosed() {
-    if (_isClosed) throw _gone;
+    if (_isClosed) throw PageCalls.gone;
   }
 
   Future<T> _work<T>(Future<T> Function() work) async {

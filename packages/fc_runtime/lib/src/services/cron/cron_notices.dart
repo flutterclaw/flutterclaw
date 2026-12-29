@@ -24,6 +24,21 @@ void showCronNotice(Kernel kernel, NoticeKind kind, CronJob job, String body) =>
       ),
     );
 
+/// Whether the results of [job] go to a chat that the owner chose. Whoever may
+/// write to an agent can make routines for their own chat, which is no word of
+/// the owner.
+bool goesWhereOwnerChose(Kernel kernel, CronJob job) {
+  final target = job.deliver;
+  if (target == null) return false;
+  final origin = switch (job.originSessionId) {
+    final id? => kernel.sessions.find(id),
+    null => null,
+  };
+  return origin == null
+      ? job.lastChange?.by != '${target.channel}:${target.chatId}'
+      : origin.source != target.channel || origin.chatId != target.chatId;
+}
+
 /// Says that a job was paused, also in the chat that gets its results: whoever
 /// waits for them there would never learn why they stopped.
 void tellCronFailure(Kernel kernel, CronJob job, String reason) {
@@ -38,6 +53,7 @@ void tellCronFailure(Kernel kernel, CronJob job, String reason) {
             'name': job.name,
             'text': reason,
           }),
+          isApproved: goesWhereOwnerChose(kernel, job),
         ),
         sessionId: job.lastSessionId,
       ),

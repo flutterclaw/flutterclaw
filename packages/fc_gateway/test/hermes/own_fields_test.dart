@@ -7,6 +7,7 @@ library;
 import 'dart:convert';
 
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
@@ -33,6 +34,18 @@ void main() {
       'session.resume',
       {'session_id': id},
     )).objects('messages');
+
+    test('an answer says that the words of the message changed it', () async {
+      lab.model.says('Done.');
+      await client.ask(id, 'Think harder about it.');
+      final told = client.events.lastWhere((e) => e.type == 'message.complete');
+      final how = told.payload.object('answered');
+      expect(how, containsPair('effort', 'high'));
+      expect((await messages()).last['display_metadata'], how);
+      await client.ask(id, 'Thanks.');
+      final next = client.events.lastWhere((e) => e.type == 'message.complete');
+      expect(next.payload.containsKey('answered'), isFalse);
+    });
 
     test('the result of a tool says that it failed', () async {
       lab.phone.runtime.tools
@@ -87,6 +100,45 @@ void main() {
         null,
         'Exit code 2',
       ]);
+    });
+
+    test('a line below the answer says that another model gave it', () async {
+      const other = ModelRef('other', 'big');
+      ScriptedReply byOther() => (request) async* {
+        yield LlmStarted(request.models.first);
+        yield LlmModelChanged(
+          from: request.models.first,
+          to: other,
+          error: const LlmException(LlmFailure.billing, 'Scripted'),
+        );
+        yield const TextDelta('Here I am.');
+        yield LlmCompleted(
+          message: LlmMessage.assistant('Here I am.'),
+          finish: LlmFinish.stop,
+          usage: const LlmUsage(input: 10, output: 5, calls: 1),
+          model: other,
+        );
+      };
+      lab.model
+        ..answers(byOther())
+        ..answers(byOther());
+      await client.ask(id, 'Are you there?');
+      await client.ask(id, 'Still?');
+      final told = [
+        for (final event in client.events)
+          if (event.type == 'message.complete') event.payload,
+      ];
+      final line = told.first.text('runtime_footer');
+      expect(line, startsWith('big answered, because fake-model did not.'));
+      expect(told.first['text'], 'Here I am.');
+      // Once is enough.
+      expect(told.last, isNot(contains('runtime_footer')));
+      final rows = [
+        for (final row in await messages())
+          if (row['content'] == 'Here I am.')
+            row.object('display_metadata')?['runtime_footer'],
+      ];
+      expect(rows, [line, null]);
     });
 
     test('a summary says that it is one', () async {
@@ -201,6 +253,35 @@ void main() {
     );
     expect(timed.containsKey('trigger'), isFalse);
     expect(cron.jobs().single.schedule, isA<RunEvery>());
+
+    // The owner says yes to an address at home by sending it like this.
+    final home = {
+      'event': 'page',
+      'url': 'http://192.168.1.1/',
+      'minutes': 5,
+      'home': true,
+    };
+    final after = await rest.ok(
+      'POST',
+      '/api/cron/jobs',
+      body: {'name': 'Router', 'prompt': 'What is it?', 'trigger': home},
+    );
+    expect(after['trigger'], home);
+    final next = await rest.ok(
+      'POST',
+      '/api/cron/jobs',
+      body: {
+        'name': 'Next',
+        'prompt': 'Write it down',
+        'trigger': {'event': 'after', 'job_id': after['id']},
+      },
+    );
+    expect(next['schedule_display'], 'After another routine');
+    expect(next['trigger'], {
+      'event': 'after',
+      'job_id': after['id'],
+      'job_name': 'Router',
+    });
 
     for (final wrong in [
       'charger',

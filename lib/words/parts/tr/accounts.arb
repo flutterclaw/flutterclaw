@@ -17,8 +17,6 @@
   "accountsDefaultFailing": "Varsayılan modelinizin sağlayıcısı son olarak hata verdi: {company}.",
   "accountsFix": "Düzelt",
   "accountsFallbacks": "Yanıt vermezse",
-  "accountsFallbacksNone": "Tercihen başka bir yapay zekâ sağlayıcısından ikinci bir model ekleyin. İlki yanıt veremediğinde o yanıtlar.",
-  "accountsFallbacksText": "Yukarıdan aşağıya denenir.",
   "accountsFallbackAdd": "Alternatif model ekle",
   "accountsFallbackThere": "Bu model burada zaten kullanılıyor.",
   "accountsFallbackRemoved": "Alternatif model kaldırıldı",

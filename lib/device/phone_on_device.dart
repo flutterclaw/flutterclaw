@@ -26,6 +26,8 @@ import 'everyday/apps.dart';
 import 'everyday/clipboard.dart';
 import 'everyday/doors.dart';
 import 'everyday/messages.dart';
+import 'everyday/opening_reach.dart';
+import 'everyday/planned_notices.dart';
 import 'everyday/player.dart';
 import 'everyday/playing_board.dart';
 import 'everyday/posted_notices.dart';
@@ -73,6 +75,7 @@ final class PhoneOnDevice implements Phone {
     required this.photos,
     required this.clock,
     required this.notifications,
+    required this.plannedNotices,
     required this.messages,
     required this.clipboard,
     required this.player,
@@ -142,12 +145,21 @@ final class PhoneOnDevice implements Phone {
     }
 
     late final DevicePermissions permissions;
+    late final OpeningReach reach;
     final presence = ScreenPresence(
       binding: binding,
       onChange: changed,
-      onReturn: () => unawaited(permissions.refresh()),
+      onReturn: () {
+        unawaited(permissions.refresh());
+        unawaited(reach.refresh());
+      },
     );
     bool isOnScreen() => presence.isOnScreen && !isLocked();
+    reach = OpeningReach(
+      system.screen,
+      isOnScreen: isOnScreen,
+      onChange: changed,
+    );
 
     final specs = healthSpecs(isAndroid: isAndroid, osVersion: info.osVersion);
     final healthStore = SystemHealthStore(isAndroid: isAndroid);
@@ -172,7 +184,9 @@ final class PhoneOnDevice implements Phone {
     // that waits for it is told at once.
     final screenAccess = abilities.contains(PhoneAbility.screen)
         ? system.screen.events.listen((event) {
-            if (event is ScreenAccessChanged) unawaited(permissions.refresh());
+            if (event is! ScreenAccessChanged) return;
+            unawaited(permissions.refresh());
+            unawaited(reach.refresh());
           })
         : null;
 
@@ -190,6 +204,12 @@ final class PhoneOnDevice implements Phone {
       ),
     );
 
+    final plannedNotices = PhonePlannedNotices(
+      system,
+      showsContent: showsContent,
+      hiddenText: hiddenText,
+      clock: clock,
+    );
     final webViews = PhoneWebViews(
       engine: InAppEngine(
         isAndroid: isAndroid,
@@ -205,6 +225,7 @@ final class PhoneOnDevice implements Phone {
     );
 
     unawaited(permissions.refresh());
+    unawaited(reach.refresh());
     unawaited(files.tidy());
     return PhoneOnDevice(
       facts: facts,
@@ -265,6 +286,7 @@ final class PhoneOnDevice implements Phone {
         clock: clock,
       ),
       notifications: PhonePostedNotices(system.posted),
+      plannedNotices: plannedNotices,
       messages: PhoneMessages(system.device, isOnScreen: isOnScreen),
       clipboard: PhoneClipboard(isOnScreen: isOnScreen),
       player: player,
@@ -274,12 +296,12 @@ final class PhoneOnDevice implements Phone {
         sheet: sheet,
         pickers: pickers,
         isAndroid: isAndroid,
-        isOnScreen: isOnScreen,
+        reach: reach,
         showsContent: showsContent,
         agentOf: agentOf,
         hiddenText: hiddenText,
       ),
-      apps: PhoneApps(system.screen),
+      apps: PhoneApps(system.screen, system.intents),
       shortcuts: PhoneShortcuts(system.system, isOnScreen: isOnScreen),
       papers: PhonePapers(NativePaperReader(system.papers), files: files),
       screen: PhoneScreenControl(
@@ -298,7 +320,12 @@ final class PhoneOnDevice implements Phone {
       presence: presence,
       changes: changes,
       stage: stage,
-      closers: [webViews.close, player.close, ?screenAccess?.cancel],
+      closers: [
+        webViews.close,
+        player.close,
+        plannedNotices.close,
+        ?screenAccess?.cancel,
+      ],
     );
   }
 
@@ -326,6 +353,8 @@ final class PhoneOnDevice implements Phone {
   final ClockApp clock;
   @override
   final PostedNotices notifications;
+  @override
+  final PhonePlannedNotices plannedNotices;
   @override
   final Messages messages;
   @override

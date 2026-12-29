@@ -81,17 +81,25 @@ final class CronLooks {
     required CronWatch? before,
     required CancelToken cancel,
   }) async => switch (trigger) {
-    PageChanged(:final url) => await _page(url, before?.marks, cancel),
+    final PageChanged page => await _page(page, before?.marks, cancel),
     FileChanged(:final path) => _file(job.agentId, path, before?.marks),
     MailCame() => await lookForMail(_kernel, trigger, before?.marks, cancel),
   };
 
-  Future<LookResult> _page(Uri url, JsonMap? marks, CancelToken cancel) async {
+  Future<LookResult> _page(
+    PageChanged trigger,
+    JsonMap? marks,
+    CancelToken cancel,
+  ) async {
     try {
       final response = await (_http ??= _givenHttp ?? SafeHttp()).send(
         'GET',
-        url,
+        trigger.url,
         cancel: cancel,
+        // Only this server at home, and only for the routine it was agreed for.
+        reach: trigger.isHome
+            ? ConfiguredReach(trigger.url)
+            : const PublicReach(),
         headers: {
           ...pageHeaders,
           'If-None-Match': ?marks?.str('etag'),

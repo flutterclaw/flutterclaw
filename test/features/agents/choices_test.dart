@@ -142,13 +142,42 @@ void main() {
       expect(agent('otto').fallbacks, [third, second]);
     });
 
+    testWidgets('who takes over is decided for all, or for this one', (
+      tester,
+    ) async {
+      final words = shownWords;
+      final accounts = app.thisPhone.accounts;
+      accounts.models.value = DefaultModels(model: accounts.models.value.model);
+      await app.pump(tester, at: page);
+      FcCheckRow row(String title) =>
+          tester.widget(find.widgetWithText(FcCheckRow, title));
+      expect(row(words.pickStandInAuto).selected, isTrue);
+      await tester.shoot('agents/model_stand_ins');
+      await tester.reach(words.pickStandInNever);
+      expect(agent('otto').fallbacks, isEmpty);
+      expect(row(words.pickStandInNever).selected, isTrue);
+      await tester.reach(words.pickStandInAuto);
+      expect(agent('otto').fallbacks, isNull);
+
+      // What applies to all agents is told, whatever it is.
+      accounts.models.value = DefaultModels(
+        model: accounts.models.value.model,
+        fallbacks: const [],
+      );
+      await tester.pumpAndSettle();
+      expect(
+        row(words.agentsFallbacksShared).subtitle,
+        words.agentsFallbacksSharedNever,
+      );
+    });
+
     testWidgets('the model it already uses is no help', (tester) async {
       await app.pump(tester, at: page);
-      await tester.reach('Add a model');
+      await tester.reach(shownWords.pickStandInList);
       await tester.reach(find.text('Claude Haiku 5.5').last);
       expect(find.text('It already uses this model.'), findsOneWidget);
       expect(app.asked, isEmpty);
-      await tester.reach('Add a model');
+      await tester.reach(shownWords.pickStandInList);
       await tester.reach(find.text('Claude Sonnet 5.6').last);
       expect(agent('otto').fallbacks, [
         const ModelRef('anthropic', 'claude-sonnet-5-6'),
@@ -175,7 +204,10 @@ void main() {
           if (row.selected) row.title,
       ];
       expect(chosen, contains('High'));
-      expect(chosen, isNot(contains('Automatic')));
+      final automatic = tester.widget<FcCheckRow>(
+        find.widgetWithText(FcCheckRow, shownWords.agentsEffortAutoMore),
+      );
+      expect(automatic.selected, isFalse);
     });
 
     testWidgets('how long it works', (tester) async {
@@ -184,7 +216,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tapAt(tester.getCenter(find.byType(FcSlider)));
       await tester.pumpAndSettle();
-      expect(agent('otto').maxTurns, inInclusiveRange(90, 120));
+      expect(agent('otto').maxTurns, inInclusiveRange(140, 170));
       expect(find.text('Up to ${agent('otto').maxTurns} steps'), findsWidgets);
       expect(app.asked, hasLength(1));
     });

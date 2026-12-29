@@ -31,6 +31,7 @@ NativeStatus _status({
   thermal: thermal,
   transport: NativeTransport.wifi,
   isOnline: isOnline,
+  isProven: isOnline,
   isMetered: false,
   isConstrained: false,
   hasVpn: false,
@@ -226,5 +227,32 @@ void main() {
         )).power;
     expect(await power(isAndroid: false), [startsWith('Low Power Mode')]);
     expect(await power(isAndroid: true), [startsWith('Battery saver')]);
+  });
+
+  test('what an agent of an iPhone hears about the background', () async {
+    final phone = FakeThisPhone();
+    final outside = FakeOutside();
+    Future<String> answers(String mode, {required bool isHeld}) async {
+      phone.settings['energy.mode'] = mode;
+      outside.service = isHeld
+          ? ServiceRun(since: now, start: ServiceStart.app)
+          : null;
+      final report = await makeHostReport(
+        phone: phone,
+        outside: outside,
+        server: FakeServerWatch(),
+        notices: FakeNotices(),
+        isAndroid: false,
+      );
+      return report.answers;
+    }
+
+    expect(
+      await answers('auto', isHeld: true),
+      startsWith('always, until iOS'),
+    );
+    expect(await answers('auto', isHeld: false), contains('goes on when'));
+    expect(await answers('charging', isHeld: true), contains('open the app'));
+    expect(await answers('open', isHeld: false), startsWith('only while'));
   });
 }

@@ -1,3 +1,4 @@
+import 'package:fc_phone/fc_phone.dart' show PageLoads;
 import 'package:flutter/foundation.dart';
 // ignore: depend_on_referenced_packages
 import 'package:flutter_inappwebview_ios/flutter_inappwebview_ios.dart';
@@ -6,17 +7,26 @@ import 'package:flutterclaw/device/web/inapp_settings.dart';
 
 /// Whether WebKit would load [address] with the rules that the plugin hands
 /// over: every rule is looked at in its order, and the last word counts.
-bool _isOpen(String address, [Set<String> homeHosts = const {}]) {
+bool _isOpen(
+  String address, [
+  Set<String> homeHosts = const {},
+  String kind = 'document',
+]) {
   final rules =
       pageSettings(
             isAndroid: false,
             isRouted: false,
             homeHosts: homeHosts,
+            userAgent: '',
+            blocked: const {PageLoads.images},
           ).toMap()['contentBlockers']!
           as List<Object?>;
   var isOpen = true;
   for (final rule in rules.cast<Map<String, Object?>>()) {
-    final filter = (rule['trigger']! as Map)['url-filter'] as String;
+    final trigger = rule['trigger']! as Map;
+    final kinds = trigger['resource-type'] as List?;
+    if (kinds != null && kinds.isNotEmpty && !kinds.contains(kind)) continue;
+    final filter = trigger['url-filter'] as String;
     if (!RegExp(filter, caseSensitive: false).hasMatch(address)) continue;
     isOpen = switch ((rule['action']! as Map)['type']) {
       'block' => false,
@@ -150,6 +160,7 @@ void main() {
         isAndroid: false,
         isRouted: true,
         homeHosts: {'nas'},
+        userAgent: '',
       ).contentBlockers,
       isEmpty,
     );

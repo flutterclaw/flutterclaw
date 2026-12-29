@@ -171,7 +171,58 @@ void main() {
       ],
     });
     final runtime = await phone.update();
-    expect(runtime.agents.all.map((agent) => agent.maxTurns), [60, 60, 7]);
+    expect(runtime.agents.all.map((agent) => agent.maxTurns), [120, 120, 21]);
+  });
+
+  group('the other models take over as before', () {
+    JsonMap model(String name, {String? company, String key = ''}) => {
+      'model_name': name,
+      'model': name,
+      'provider': company ?? 'openai',
+      if (key.isNotEmpty) 'api_key': key,
+    };
+
+    test('in their order, for each agent without its own', () async {
+      final phone = UpdatedPhone();
+      phone.legacy.config({
+        'agents': {
+          'defaults': {'model_name': 'first'},
+        },
+        'model_list': [
+          model('second', key: 'k1'),
+          model('first', key: 'k1'),
+          model('third', company: 'deepseek', key: 'k2'),
+          model('keyless', company: 'groq'),
+        ],
+        'agent_profiles': [
+          {'id': 'a', 'name': 'A', 'model_name': 'first'},
+          {'id': 'b', 'name': 'B', 'model_name': 'third'},
+        ],
+      });
+      final runtime = await phone.update();
+      expect(runtime.config.value('model.fallbacks'), [
+        'openai/second',
+        'deepseek/third',
+      ]);
+      final [a, b] = runtime.agents.all;
+      expect(a.fallbacks, isNull);
+      expect(b.fallbacks!.map((ref) => '$ref'), [
+        'openai/second',
+        'openai/first',
+      ]);
+    });
+
+    test('of a single one, nobody decided anything', () async {
+      final phone = UpdatedPhone();
+      phone.legacy.config({
+        'agents': {
+          'defaults': {'model_name': 'first'},
+        },
+        'model_list': [model('first', key: 'k1')],
+      });
+      final runtime = await phone.update();
+      expect(runtime.models.defaultFallbacks, isNull);
+    });
   });
 
   for (final (old, voice) in [
@@ -192,6 +243,62 @@ void main() {
     });
   }
 
+  for (final (old, model) in [
+    ('gemini-3.1-flash-live-preview', 'gemini-3.1-flash-live-preview'),
+    (
+      'google/gemini-2.5-flash-preview-native-audio-dialog',
+      'gemini-2.5-flash-native-audio-preview-12-2025',
+    ),
+    ('something-else', null),
+  ]) {
+    test('the model of calls: $old', () async {
+      final phone = UpdatedPhone();
+      phone.legacy.config({
+        'agents': {
+          'defaults': {'live_voice_model_id': old, 'live_voice_name': 'Puck'},
+        },
+      });
+      final runtime = await phone.update();
+      expect(runtime.config.value('voice_call.model'), model);
+      expect(runtime.config.value('voice_call.voice'), isNull);
+    });
+  }
+
+  for (final (company, address) in [
+    ('zhipu', 'https://open.bigmodel.cn/api/paas/v4'),
+    ('volcengine', 'https://ark.cn-beijing.volces.com/api/v3'),
+    ('qwen', 'https://dashscope.aliyuncs.com/compatible-mode/v1'),
+  ]) {
+    test(
+      'a model of $company that was written by hand still answers',
+      () async {
+        final phone = UpdatedPhone();
+        phone.legacy.config({
+          'agents': {
+            'defaults': {'model_name': 'mine'},
+          },
+          'model_list': [
+            {
+              'model_name': 'mine',
+              'model': '$company/some-model',
+              'provider': company,
+              'api_key': 'key-of-$company',
+            },
+          ],
+        });
+        final runtime = await phone.update();
+        final model = runtime.models.defaultModel!;
+        expect(model.model, 'some-model');
+        final view = runtime.models.providers.firstWhere(
+          (view) => view.id == model.provider,
+        );
+        expect('${view.baseUrl}', address);
+        expect(view.isConfigured, isTrue);
+        expect(phone.host.secrets.values.values.join(), contains(company));
+      },
+    );
+  }
+
   test('variety and length of answers stay when the user chose them', () async {
     final phone = UpdatedPhone();
     phone.legacy.config({
@@ -206,6 +313,42 @@ void main() {
         (agent) => (agent.temperature, agent.maxOutputTokens),
       ),
       [(null, null), (0.2, 2000)],
+    );
+  });
+
+  test('a first conversation that was not finished goes on', () async {
+    final phone = UpdatedPhone();
+    phone.legacy
+      ..config({
+        'agent_profiles': [
+          for (final id in ['ana', 'ben', 'cleo'])
+            {'id': id, 'name': id, 'workspace_path': 'agents/$id'},
+        ],
+        'active_agent_id': 'ana',
+      })
+      ..write('agents/ana/BOOTSTRAP.md', '# Bootstrap\n\nHello.\n')
+      ..write('agents/ben/BOOTSTRAP.md', ' \n')
+      ..write('agents/cleo/SOUL.md', 'You are Cleo.')
+      ..transcript('webchat:ana').user('Hi');
+    final runtime = await phone.update();
+    expect(
+      {for (final agent in runtime.agents.all) agent.name: agent.isNew},
+      {'ana': true, 'ben': false, 'cleo': false},
+    );
+
+    await runtime.models.connect('fake', apiKey: 'test-key');
+    phone.model.says('Where were we?');
+    final end = runtime.events.firstWhere((event) => event is TurnCompleted);
+    final admission = await runtime.prompts.beginFirstConversation(
+      runtime.agents.defaultAgent.id,
+    );
+    await end;
+    expect(transcriptOf(runtime, admission!.sessionId), [
+      'assistant: Where were we?',
+    ]);
+    expect(
+      phone.model.requests.single.messages.single.text,
+      contains('never finished getting to know each other'),
     );
   });
 
@@ -233,11 +376,87 @@ void main() {
         },
       })
       ..transcript('discord:77').user('Hi');
-    final report = await phone.migrate();
+    final runtime = await phone.update();
     expect(
-      noticesOf(report!, MigrationNoticeKind.channelGroupsOff).single.values,
+      noticesOf(
+        readMigrationReport(phone.home)!,
+        MigrationNoticeKind.channelGroupsGoOn,
+      ).single.values,
       {'channel': 'discord'},
     );
+    // The first message there tells whether it is a group.
+    expect(runtime.config.value('channels.discord.groups'), isNull);
+    expect(runtime.storage.read('channels.discord.old_groups'), '["77"]');
+  });
+
+  test('a list of people counts in the groups of Slack too', () async {
+    final phone = UpdatedPhone();
+    phone.legacy
+      ..config({
+        'channels': {
+          'slack': {
+            'enabled': true,
+            'bot_token': 'abc',
+            'app_token': 'def',
+            'allow_from': ['U1'],
+          },
+        },
+      })
+      ..transcript('slack:C7').user('Hi');
+    final runtime = await phone.update();
+    expect(runtime.config.value('channels.slack.groups'), {
+      'C7': {
+        'enabled': true,
+        'require_mention': false,
+        'allow_from': ['U1'],
+      },
+    });
+  });
+
+  group('the gateway', () {
+    Future<(LocalRuntime, Set<MigrationNoticeKind>)> update(
+      JsonMap gateway,
+    ) async {
+      final phone = UpdatedPhone();
+      phone.legacy.config({'gateway': gateway});
+      final runtime = await phone.update();
+      final report = readMigrationReport(phone.home)!;
+      return (runtime, {for (final notice in report.notices) notice.kind});
+    }
+
+    const token = 'a-token-of-version-1';
+
+    test('stays open to the network where it was', () async {
+      final (runtime, notices) = await update({
+        'host': '0.0.0.0',
+        'port': 18789,
+        'token': token,
+      });
+      expect(runtime.config.value('gateway.lan'), isTrue);
+      expect(runtime.config.value('gateway.openclaw_port'), 18789);
+      expect(notices, contains(MigrationNoticeKind.gatewayStaysOpen));
+    });
+
+    test('was never open to it without a key', () async {
+      final (runtime, notices) = await update({'host': '0.0.0.0'});
+      expect(runtime.config.value('gateway.lan'), isFalse);
+      expect(notices, isNot(contains(MigrationNoticeKind.gatewayStaysOpen)));
+    });
+
+    test('takes tasks unless somebody turned that off', () async {
+      final (usual, _) = await update({'token': token});
+      expect(usual.config.value('gateway.peer_api'), isTrue);
+      expect(usual.config.value('gateway.lan'), isFalse);
+      final (off, _) = await update({'token': token, 'webhook_enabled': false});
+      expect(off.config.value('gateway.peer_api'), isFalse);
+    });
+
+    test('says that a key is too short to go on with', () async {
+      final (_, short) = await update({'token': 'fifteen-letters'});
+      expect(short, contains(MigrationNoticeKind.gatewayKeyTooShort));
+      final (_, long) = await update({'token': 'sixteen-letters.'});
+      expect(long, isNot(contains(MigrationNoticeKind.gatewayKeyTooShort)));
+    });
   });
 
   test('people who were let in keep the names they had', () async {
@@ -305,9 +524,10 @@ void main() {
       'open_external_uri': ['open'],
       'ui_launch_app': ['open', 'screen'],
       'ui_tap': ['screen'],
-      'schedule_reminder': ['cronjob_manage', 'reminders', 'alarm'],
+      'schedule_reminder': ['notify', 'reminders', 'alarm'],
       'pdf': ['pdf'],
       'mcp_a__b_read.all': ['mcp_a_b_read_all'],
+      'mcp_server_add': ['mcp_manage'],
     };
     for (final MapEntry(key: old, value: names) in successors.entries) {
       final phone = UpdatedPhone()

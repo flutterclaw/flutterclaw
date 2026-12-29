@@ -167,5 +167,6 @@ final class _Reader {
               .messages
         : const [],
     providers: _runtime.models.providers,
+    say: _runtime.say,
   );
 }

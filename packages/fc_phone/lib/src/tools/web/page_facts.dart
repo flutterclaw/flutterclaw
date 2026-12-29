@@ -15,6 +15,12 @@ extension type PageFacts(JsonMap json) {
 
   /// The same as it is written in the page.
   String get linkText => json.str('linkText') ?? '';
+
+  /// Whether the link opens a window of its own.
+  bool get opensWindow => json.flag('opensWindow');
+
+  /// Where a frame comes from that nothing can be read of, or empty.
+  String get frame => json.str('frame') ?? '';
   bool get isDownload => json.flag('isDownload');
   bool get isDisabled => json.flag('isDisabled');
 

@@ -35,6 +35,9 @@ enum Deed {
   getHelp(FcIcon.helper),
   readAgents(FcIcon.agents, onlyLooks: true),
   changeAgents(FcIcon.agents),
+  readServices(FcIcon.cloud, onlyLooks: true),
+  addService(FcIcon.cloud, saysAll: true),
+  removeService(FcIcon.cloud, saysAll: true),
   sendMessage(FcIcon.message, saysAll: true),
   changeMessage(FcIcon.message),
   prepareMessage(FcIcon.message, saysAll: true),
@@ -242,6 +245,11 @@ Deed? _deedOf(String tool, Map<String, Object?> arguments) {
       _ => Deed.readMail,
     },
     'agent_manage' => onlyReads ? Deed.readAgents : Deed.changeAgents,
+    'mcp_manage' => switch (action) {
+      'add' => Deed.addService,
+      'remove' => Deed.removeService,
+      _ => Deed.readServices,
+    },
     'compose' => action == 'call' ? Deed.callSomebody : Deed.prepareMessage,
     'cronjob_manage' ||
     'cronjob' ||
@@ -297,10 +305,17 @@ Deed? _deedOf(String tool, Map<String, Object?> arguments) {
     'media' => action == 'speak' ? Deed.speakAloud : Deed.controlMedia,
     'phone_status' || 'host_status' => Deed.checkPhone,
     'signal' => Deed.getAttention,
-    'notify' => Deed.showNotice,
+    'notify' => switch (action) {
+      'list' => Deed.readReminders,
+      'cancel' => Deed.deleteReminder,
+      _ when arguments['at'] != null || arguments['time'] != null =>
+        Deed.addReminder,
+      _ => Deed.showNotice,
+    },
     'open' => switch (action) {
       'url' => Deed.openPage,
       'app' => Deed.openApp,
+      'pages' => Deed.readApps,
       _ => Deed.openSomething,
     },
     'share' => Deed.shareSomething,
@@ -329,6 +344,8 @@ String? _targetOf(Deed? deed, Map<String, Object?> arguments) {
     Deed.sendMail: ['subject'],
     Deed.getHelp: ['goal', 'task', 'message'],
     Deed.changeAgents: ['name', 'agent'],
+    Deed.addService: ['name', 'url'],
+    Deed.removeService: ['name'],
     Deed.callService: ['url'],
     Deed.downloadFile: ['url'],
     Deed.readSkill: ['name'],

@@ -34,6 +34,9 @@ export 'package:fc_runtime/fc_runtime.dart'
         Toolset,
         memorySize;
 
+/// The user asked in the chat [chatId] to go on with the agent [agentId].
+typedef AgentWanted = ({String chatId, String agentId});
+
 /// The agents of this phone, with everything that belongs to them.
 abstract interface class PhoneAgents {
   /// The default one first.
@@ -51,6 +54,11 @@ abstract interface class PhoneAgents {
   /// This, [removeSkill] and [deleteFile] return what `Storage.restore` takes to
   /// undo exactly this, or null when it cannot be undone.
   Future<String?> delete(String agentId);
+
+  /// Lets an agent that is `AgentProfile.isNew` speak first, in a new chat, whose
+  /// id is returned. Null when it has met the user or no account answers: then
+  /// the user has the first word.
+  Future<String?> beginFirstConversation(String agentId);
 
   Future<String> readDocument(String agentId, AgentDocument document);
 
@@ -77,6 +85,9 @@ abstract interface class PhoneAgents {
 
   /// Emits when an agent has changed its own documents or skills.
   Stream<String> get changed;
+
+  /// Emits when an answer is over in which the user asked for another agent.
+  Stream<AgentWanted> get wanted;
 
   // Skills.
 
@@ -105,6 +116,14 @@ abstract interface class PhoneAgents {
   /// Looks for skills on the internet.
   Future<List<SkillListing>> findSkills(String words);
   Future<SkillInfo> installSkill(String agentId, SkillListing skill);
+
+  /// Whether there is a token for ClawHub, where [findSkills] looks. It works
+  /// without.
+  Future<bool> isSignedInToHub();
+
+  /// Keeps [token] if ClawHub knows it, and tells whether it does.
+  Future<bool> signInToHub(String token);
+  Future<void> signOutOfHub();
 
   // Files. Paths are relative to the folder of the agent, `.` is the first one.
 

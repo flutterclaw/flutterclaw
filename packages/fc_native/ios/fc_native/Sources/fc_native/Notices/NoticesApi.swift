@@ -44,6 +44,20 @@ final class NoticesApi: @preconcurrency NoticesHostApi {
     native.noticeCenter.setBadge(Int(count))
   }
 
+  func remind(reminder: ReminderSpec) async throws {
+    try await NativeError.wrap { try await native.timedNotices.remind(reminder) }
+  }
+
+  func reminders() async -> [KeptReminder] {
+    await native.timedNotices.all()
+  }
+
+  func forgetReminder(id: String) async {
+    await native.timedNotices.forget(id)
+  }
+
+  func areRemindersExact() -> Bool { true }
+
   func showRun(run: RunSpec) async -> Bool {
     await native.runs?.show(run) ?? false
   }

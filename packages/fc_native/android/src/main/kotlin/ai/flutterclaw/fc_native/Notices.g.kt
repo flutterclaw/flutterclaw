@@ -402,7 +402,9 @@ enum class NoticeTopic(val raw: Int) {
   /** What goes on now: the service of Android and every run. It never makes a sound. */
   STATUS(4),
   /** Something failed or ended, such as a routine or a sign-in. */
-  PROBLEMS(5);
+  PROBLEMS(5),
+  /** What the user wanted to be reminded of. */
+  REMINDERS(6);
 
   companion object {
     private val pigeonValues = values()
@@ -696,6 +698,148 @@ data class NoticeSpec (
   }
   override fun toString(): String {
     return "NoticeSpec(id=$id, topic=$topic, threadId=$threadId, agent=$agent, title=$title, body=$body, hiddenText=$hiddenText, buttons=$buttons, payload=$payload, isSilent=$isSilent, atMillis=$atMillis, expiresInSeconds=$expiresInSeconds)"
+  }
+}
+
+/**
+ * A notice that the phone keeps and shows at its time, without Dart and without a
+ * network, also after a restart. A later one with the same id replaces it.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class ReminderSpec (
+  /** Only its texts, its payload and whether it is silent count. */
+  val notice: NoticeSpec,
+  /** The moment of one that comes once. The phone works out those of the others. */
+  val atMillis: Long,
+  /**
+   * The time on the clock of the phone, wherever it is then. Null for one that comes
+   * once.
+   */
+  val hour: Long? = null,
+  val minute: Long? = null,
+  /** Monday is 1. Every day has all seven. Empty for one that comes once. */
+  val weekdays: List<Long>,
+  /** Comes back with [KeptReminder.details]. The phone does not look at it. */
+  val details: String
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): ReminderSpec {
+      val notice = pigeonVar_list[0] as NoticeSpec
+      val atMillis = pigeonVar_list[1] as Long
+      val hour = pigeonVar_list[2] as Long?
+      val minute = pigeonVar_list[3] as Long?
+      val weekdays = pigeonVar_list[4] as List<Long>
+      val details = pigeonVar_list[5] as String
+      return ReminderSpec(notice, atMillis, hour, minute, weekdays, details)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      notice,
+      atMillis,
+      hour,
+      minute,
+      weekdays,
+      details,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as ReminderSpec
+    return NoticesPigeonUtils.deepEquals(this.notice, other.notice) && NoticesPigeonUtils.deepEquals(this.atMillis, other.atMillis) && NoticesPigeonUtils.deepEquals(this.hour, other.hour) && NoticesPigeonUtils.deepEquals(this.minute, other.minute) && NoticesPigeonUtils.deepEquals(this.weekdays, other.weekdays) && NoticesPigeonUtils.deepEquals(this.details, other.details)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + NoticesPigeonUtils.deepHash(this.notice)
+    result = 31 * result + NoticesPigeonUtils.deepHash(this.atMillis)
+    result = 31 * result + NoticesPigeonUtils.deepHash(this.hour)
+    result = 31 * result + NoticesPigeonUtils.deepHash(this.minute)
+    result = 31 * result + NoticesPigeonUtils.deepHash(this.weekdays)
+    result = 31 * result + NoticesPigeonUtils.deepHash(this.details)
+    return result
+  }
+  override fun toString(): String {
+    return "ReminderSpec(notice=$notice, atMillis=$atMillis, hour=$hour, minute=$minute, weekdays=$weekdays, details=$details)"
+  }
+}
+
+/**
+ * A reminder that is still to come.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class KeptReminder (
+  val id: String,
+  /** As the notice shows them. */
+  val title: String,
+  val body: String,
+  /** When it comes the next time. */
+  val atMillis: Long,
+  val hour: Long? = null,
+  val minute: Long? = null,
+  val weekdays: List<Long>,
+  /** Empty for one that version 1 of the app left. */
+  val details: String
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): KeptReminder {
+      val id = pigeonVar_list[0] as String
+      val title = pigeonVar_list[1] as String
+      val body = pigeonVar_list[2] as String
+      val atMillis = pigeonVar_list[3] as Long
+      val hour = pigeonVar_list[4] as Long?
+      val minute = pigeonVar_list[5] as Long?
+      val weekdays = pigeonVar_list[6] as List<Long>
+      val details = pigeonVar_list[7] as String
+      return KeptReminder(id, title, body, atMillis, hour, minute, weekdays, details)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      id,
+      title,
+      body,
+      atMillis,
+      hour,
+      minute,
+      weekdays,
+      details,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as KeptReminder
+    return NoticesPigeonUtils.deepEquals(this.id, other.id) && NoticesPigeonUtils.deepEquals(this.title, other.title) && NoticesPigeonUtils.deepEquals(this.body, other.body) && NoticesPigeonUtils.deepEquals(this.atMillis, other.atMillis) && NoticesPigeonUtils.deepEquals(this.hour, other.hour) && NoticesPigeonUtils.deepEquals(this.minute, other.minute) && NoticesPigeonUtils.deepEquals(this.weekdays, other.weekdays) && NoticesPigeonUtils.deepEquals(this.details, other.details)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + NoticesPigeonUtils.deepHash(this.id)
+    result = 31 * result + NoticesPigeonUtils.deepHash(this.title)
+    result = 31 * result + NoticesPigeonUtils.deepHash(this.body)
+    result = 31 * result + NoticesPigeonUtils.deepHash(this.atMillis)
+    result = 31 * result + NoticesPigeonUtils.deepHash(this.hour)
+    result = 31 * result + NoticesPigeonUtils.deepHash(this.minute)
+    result = 31 * result + NoticesPigeonUtils.deepHash(this.weekdays)
+    result = 31 * result + NoticesPigeonUtils.deepHash(this.details)
+    return result
+  }
+  override fun toString(): String {
+    return "KeptReminder(id=$id, title=$title, body=$body, atMillis=$atMillis, hour=$hour, minute=$minute, weekdays=$weekdays, details=$details)"
   }
 }
 
@@ -1023,25 +1167,35 @@ private open class NoticesPigeonCodec : StandardMessageCodec() {
       }
       136.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NoticeTint.fromList(it)
+          ReminderSpec.fromList(it)
         }
       }
       137.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          RunSpec.fromList(it)
+          KeptReminder.fromList(it)
         }
       }
       138.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NoticeOpened.fromList(it)
+          NoticeTint.fromList(it)
         }
       }
       139.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NoticePressed.fromList(it)
+          RunSpec.fromList(it)
         }
       }
       140.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          NoticeOpened.fromList(it)
+        }
+      }
+      141.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          NoticePressed.fromList(it)
+        }
+      }
+      142.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           RunHidden.fromList(it)
         }
@@ -1079,24 +1233,32 @@ private open class NoticesPigeonCodec : StandardMessageCodec() {
         stream.write(135)
         writeValue(stream, value.toList())
       }
-      is NoticeTint -> {
+      is ReminderSpec -> {
         stream.write(136)
         writeValue(stream, value.toList())
       }
-      is RunSpec -> {
+      is KeptReminder -> {
         stream.write(137)
         writeValue(stream, value.toList())
       }
-      is NoticeOpened -> {
+      is NoticeTint -> {
         stream.write(138)
         writeValue(stream, value.toList())
       }
-      is NoticePressed -> {
+      is RunSpec -> {
         stream.write(139)
         writeValue(stream, value.toList())
       }
-      is RunHidden -> {
+      is NoticeOpened -> {
         stream.write(140)
+        writeValue(stream, value.toList())
+      }
+      is NoticePressed -> {
+        stream.write(141)
+        writeValue(stream, value.toList())
+      }
+      is RunHidden -> {
+        stream.write(142)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -1124,6 +1286,12 @@ interface NoticesHostApi {
   /** Removes all notices of one chat, also those that an earlier process showed. */
   fun dismissThread(threadId: String)
   fun setBadge(count: Long)
+  suspend fun remind(reminder: ReminderSpec)
+  /** In no order. */
+  suspend fun reminders(): List<KeptReminder>
+  suspend fun forgetReminder(id: String)
+  /** Whether reminders come to the minute. Otherwise the system may be late. */
+  fun areRemindersExact(): Boolean
   /**
    * Shows or updates a run. False when the system or the user does not allow
    * it; the run then goes on without it.
@@ -1305,6 +1473,78 @@ interface NoticesHostApi {
             val wrapped: List<Any?> = try {
               api.setBadge(countArg)
               listOf(null)
+            } catch (exception: Throwable) {
+              NoticesPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.NoticesHostApi.remind$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val reminderArg = args[0] as ReminderSpec
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.remind(reminderArg)
+                listOf(null)
+              } catch (exception: Throwable) {
+                NoticesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.NoticesHostApi.reminders$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.reminders())
+              } catch (exception: Throwable) {
+                NoticesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.NoticesHostApi.forgetReminder$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val idArg = args[0] as String
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.forgetReminder(idArg)
+                listOf(null)
+              } catch (exception: Throwable) {
+                NoticesPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.NoticesHostApi.areRemindersExact$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.areRemindersExact())
             } catch (exception: Throwable) {
               NoticesPigeonUtils.wrapError(exception)
             }

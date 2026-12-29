@@ -25,8 +25,7 @@ flutter test                                  # tests of the app
 dart run tool/words.dart                      # after a change of a text, in lib/words/parts/*.arb or in say('…')
 dart run tool/reference.dart --write          # after a change of settings or tools: the tables in docs/
 dart run tool/upstream.dart                   # what changed in Hermes and OpenClaw since our versions
-flutter run --flavor full                     # Android; `play` is the edition for Google Play
-flutter run                                   # iOS
+flutter run                                   # on the phone or tablet that is connected
 ```
 
 `flutter run` deletes an app with another signature from an Android phone first, with all its data.
@@ -82,7 +81,7 @@ agents uses typed calls (`node.run`, `node.watch`). The runtime reaches the phon
   going to happen, in words made by our code and never by a model. Text from outside is data and is marked as such.
 - **Secrets** live in the keychain. They never appear in logs, errors, prompts, URLs or tests with real values.
 - **Energy.** Nothing polls and nothing keeps a timer while idle, except the pulse of the Android service while the phone is a
-  server. Whatever keeps the phone awake is a lease.
+  server. Whatever keeps the phone awake is a lease, and on an iPhone the silent sound of `BackgroundHold` while it is a server.
 - **No telemetry**, no server of ours.
 
 ## Style
@@ -110,6 +109,6 @@ agents uses typed calls (`node.run`, `node.watch`). The runtime reaches the phon
 
 ## Platforms
 
-- Android: minSdk 26, targetSdk 36, Java 17 byte code, flavors `play` (without sandbox and screen control) and `full`. Signing with `android/key.properties`, which is never committed.
-- iOS: 15.5, the bars of iOS 26 when the system has them. No Linux on iOS. Signing: `ios/Flutter/Signing.xcconfig`, never committed.
+- Android: minSdk 26, targetSdk 36, Java 17 byte code, one app for Google Play and GitHub. Signing with `android/key.properties`, which is never committed.
+- iOS: 15.5, the bars of iOS 26 when the system has them. Its Linux runs in a machine inside the app, made by `tool/iphone_linux`; without its files in `Machine/` there is none. Signing: `ios/Flutter/Signing.xcconfig`, never committed.
 - One Flutter engine for each process on both platforms. The Android service and the alarms run in it, without a window.

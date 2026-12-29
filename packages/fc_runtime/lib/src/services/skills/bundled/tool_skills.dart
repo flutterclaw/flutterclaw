@@ -22,12 +22,13 @@ are relative to it. Photos, downloads and other apps' files are outside.
 | Read a PDF file | `pdf` |
 | Change part of a file | `patch` |
 | Create a file or replace all of it | `write_file` |
+| Add a line to a log or a table | `write_file` with `append` |
 
 ## Rules
 
 1. Look before you write. Read the file, or search for it, so that you do not
    create `notes-2.md` next to `notes.md`.
-2. Prefer `patch`. `write_file` replaces everything, including what you did not
+2. Prefer `patch`. Without `append`, `write_file` replaces everything, including what you did not
    read.
 3. Before you replace or reorganize more than one file, say which ones and wait
    for a yes.

@@ -18,12 +18,28 @@ abstract interface class ModelService {
   /// Null until the user connected a provider.
   ModelRef? get defaultModel;
 
-  List<ModelRef> get defaultFallbacks;
+  /// The models the user chose to take over when another one does not answer.
+  /// Empty means that none ever does. Null while the user has not decided.
+  List<ModelRef>? get defaultFallbacks;
 
+  /// Makes [model] the default. Without [fallbacks], those stay as they are.
   Future<void> setDefault(ModelRef model, {List<ModelRef>? fallbacks});
+
+  /// Changes [defaultFallbacks].
+  Future<void> setFallbacks(List<ModelRef>? fallbacks);
 
   /// Model an agent uses, after applying the defaults.
   ModelRef? modelOf(AgentProfile agent);
+
+  /// What answers in place of [model] when that does not, in this order: the
+  /// models the user chose for [agent], or else for all agents. While the user
+  /// has decided nothing, these are the other connected accounts, each with one
+  /// model whose context window holds [tokens].
+  List<ModelRef> standInsOf(
+    AgentProfile agent,
+    ModelRef model, {
+    int tokens = 0,
+  });
 
   ModelInfo info(ModelRef ref);
 
@@ -167,6 +183,13 @@ abstract interface class SkillService {
 
   /// Downloads, checks and installs a skill from a hub or a GitHub repository.
   Future<SkillInfo> install(String agentId, String reference);
+
+  /// Whether there is a token for ClawHub. Nothing needs one.
+  Future<bool> isSignedInToHub();
+
+  /// Keeps [token] if ClawHub knows it, and tells whether it does.
+  Future<bool> signInToHub(String token);
+  Future<void> signOutOfHub();
 }
 
 abstract interface class MemoryService {
@@ -241,6 +264,12 @@ abstract interface class McpService {
   /// stored token stays, unless the server moves to another address: a token
   /// belongs to the server it was given for. An empty one removes it.
   Future<McpServer> save(McpServer server, {String? credential});
+
+  /// The names of the tools the server at [url] offers to anybody. Keeps nothing
+  /// and sends no token, and asks no server in the home network, which nobody has
+  /// agreed to reach yet. Refused with the field `credential` when the server
+  /// wants a login, and with `url` when it cannot be asked.
+  Future<List<String>> peek(Uri url, {CancelToken? cancel});
 
   /// Deletes the stored token and connects without it.
   Future<McpServer> removeCredential(String name);

@@ -22,12 +22,16 @@ extension TriggerWords on Words {
       messenger(channel),
       text,
     ),
-    PlaceCrosses(:final name, isLeaving: false) =>
+    PlaceCrosses(:final name, way: PlaceWay.arrive) =>
       name.isEmpty ? routinesOnArriveSomewhere : routinesOnArrive(name),
-    PlaceCrosses(:final name) =>
+    PlaceCrosses(:final name, way: PlaceWay.leave) =>
       name.isEmpty ? routinesOnLeaveSomewhere : routinesOnLeave(name),
+    PlaceCrosses(:final name) =>
+      name.isEmpty ? routinesOnBothSomewhere : routinesOnBoth(name),
     ChargingBegins() => routinesOnCharger,
     WebhookCalls() => routinesOnWebhook,
+    RoutineEnds(:final name?) => routinesOnAfter(name),
+    RoutineEnds() => routinesOnAfterAnother,
   };
 
   String _changes(String what, String? text) =>

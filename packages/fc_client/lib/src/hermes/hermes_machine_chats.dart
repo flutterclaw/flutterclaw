@@ -49,8 +49,8 @@ mixin _ChatsAndAsks {
 
   Future<void> delete(ChatRef chat) => _directory.actions.delete(_real(chat));
 
-  Future<ChatExport> export(ChatRef chat) =>
-      _directory.actions.export(_real(chat));
+  Future<ChatExport> export(ChatRef chat, {bool withWork = false}) =>
+      _directory.actions.export(_real(chat), withWork: withWork);
 
   Future<bool?> hasAnyOf(List<ChatRef> chats) async {
     for (final chat in chats.map(_real)) {

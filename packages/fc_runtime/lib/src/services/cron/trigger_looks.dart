@@ -15,8 +15,8 @@ import 'trigger_text.dart';
 
 final Logger _log = Logger('fc.cron');
 
-/// Looks at the pages, files and inboxes that routines watch, and compares them with the
-/// last look.
+/// Looks at the pages, files and inboxes that routines watch, and compares them
+/// with the last look.
 final class TriggerLooks {
   TriggerLooks(this._kernel, this._host, {SafeHttp? http})
     : _eyes = CronLooks(_kernel, givenHttp: http);
@@ -75,6 +75,58 @@ final class TriggerLooks {
       await look(current, now);
     }
   }
+
+  /// Looks once for somebody who asks. Nothing is stored, so the next regular
+  /// look finds the same change and runs the task. Only a first look is kept,
+  /// because there is nothing else to compare later ones with.
+  Future<LookAnswer> lookNow(CronJob job, LooksAgain trigger) async {
+    if (trigger is PageChanged && !_kernel.host.status.isOnline) {
+      return LookAnswer(
+        LookOutcome.unseen,
+        text: _kernel.say('The phone is offline.'),
+      );
+    }
+    final lease = await _kernel.host.leases.acquire(WorkKind.transfer);
+    try {
+      final before = _events.watch(job.id);
+      final result = await _eyes.look(
+        job,
+        trigger,
+        before: before,
+        cancel: _life,
+      );
+      if (_isFirst(before, result)) {
+        final now = _kernel.store.cron.find(job.id);
+        if (_isSame(job, now) && _isFirst(_events.watch(job.id), result)) {
+          _noteLook(now!, trigger, before ?? const CronWatch(), result);
+        }
+        return const LookAnswer(LookOutcome.first);
+      }
+      return switch (result) {
+        NotSeen(:final reason) => LookAnswer(LookOutcome.unseen, text: reason),
+        SameAsBefore() => const LookAnswer(LookOutcome.same),
+        Seen() => switch (changesSince(before!, result, filter: trigger.text)) {
+          null => const LookAnswer(LookOutcome.same),
+          _ when _depthOf(job, result) == null => const LookAnswer(
+            LookOutcome.own,
+          ),
+          final changes => LookAnswer(LookOutcome.changed, text: changes),
+        },
+        Arrived(news: null) => const LookAnswer(LookOutcome.same),
+        Arrived(:final news?) => LookAnswer(LookOutcome.changed, text: news),
+      };
+    } finally {
+      await lease.release();
+    }
+  }
+
+  /// Whether there was nothing to compare [result] with.
+  static bool _isFirst(CronWatch? before, LookResult result) =>
+      switch (result) {
+        Seen() => before?.content == null,
+        Arrived() => before?.marks == null,
+        SameAsBefore() || NotSeen() => false,
+      };
 
   static bool _isSame(CronJob before, CronJob? now) =>
       now != null &&

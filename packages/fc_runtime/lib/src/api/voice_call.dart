@@ -123,8 +123,16 @@ abstract interface class VoiceCallService {
   /// Ids of the connected providers that can hold calls.
   List<String> get providers;
 
+  /// Models of the connected providers for the setting `voice_call.model`, best
+  /// first.
+  List<LiveModel> get models;
+
   /// Names for the setting `voice_call.voice`.
   List<String> get voices;
+
+  /// The names among them that a call in the session [sessionId], or in a new
+  /// one of the agent [agentId], can have. Empty when there is no [offerFor] it.
+  List<String> voicesFor({String? sessionId, String? agentId});
 
   /// Completes once the agent listens. There is one call at a time: another one
   /// ends. [language] is what is mostly spoken, such as `de-DE`.

@@ -1,8 +1,10 @@
 import 'package:fc_core/fc_core.dart';
 
 import '../../api/cron.dart';
+import '../../api/tool.dart';
 import '../schema.dart';
 import '../text_window.dart';
+import '../tool_failure.dart';
 import 'message_targets.dart';
 
 final JsonMap cronjobParameters = schema(
@@ -10,10 +12,12 @@ final JsonMap cronjobParameters = schema(
     'action': oneOf(
       const [
         'create', 'list', 'update', 'pause', 'resume', 'remove', 'run', //
-        'stop', 'runs',
+        'stop', 'runs', 'look',
       ],
       "What to do. create needs a prompt and schedule or when; 'run' starts a job "
-      "now and 'stop' ends its run; 'runs' shows how the last runs went.",
+      "now and 'stop' ends its run; 'runs' shows how the last runs went; 'look' "
+      'says whether what a job watches (page, file or mail) has changed since the '
+      'last look, without running it.',
     ),
     'job_id': text('The job, for everything but create and list.'),
     'schedule': text(
@@ -49,16 +53,22 @@ final JsonMap whenParameter = object(
     'event': oneOf(
       const [
         'page', 'file', 'mail', 'webhook', 'message', 'arrive', 'leave', //
-        'charger',
+        'both', 'charger', 'after',
       ],
       'page: the text of a web page changed (url). file: a file of the '
       'workspace changed (path). mail: an email came (from, text in the '
       'subject, account). webhook: a program sent something. message: '
-      'somebody wrote in a messenger (channel, chat, text). arrive and leave: '
-      'the phone comes to a place or leaves it (name, latitude, longitude). '
-      'charger: the phone was plugged in.',
+      'somebody wrote in a messenger (channel, chat, text). arrive, leave and '
+      'both: the phone comes to a place, leaves it, or either (name, latitude, '
+      'longitude). charger: the phone was plugged in. after: another job '
+      '(job_id) ended well; this one gets its answer.',
     ),
+    'job_id': text('For after: the job that runs before.'),
     'url': text(),
+    'home': flag(
+      'The page is in the network of the user, such as http://192.168.1.1/ or '
+      'http://nas.local/. The user has to agree to the address each time.',
+    ),
     'path': text(),
     'text': text(
       'For page, file, mail and message: only what has this text in it counts.',
@@ -91,8 +101,9 @@ final JsonMap whenParameter = object(
 );
 
 const String whenProblem =
-    'Cannot read when. page needs url, file needs path, arrive and leave need '
-    'latitude and longitude; mail, webhook, message and charger need nothing more.';
+    'Cannot read when. page needs url, file needs path, after needs job_id; '
+    'arrive, leave and both need latitude and longitude; mail, webhook, message '
+    'and charger need nothing more.';
 
 /// What a call does to the routine [name], for its card.
 String cronjobDeed(Phrases say, String action, String name) => switch (action) {
@@ -105,6 +116,7 @@ String cronjobDeed(Phrases say, String action, String name) => switch (action) {
   'resume' => say('Resume a routine: {name}', {'name': name}),
   'stop' => say('Stop a routine: {name}', {'name': name}),
   'runs' => say('Look at past runs: {name}', {'name': name}),
+  'look' => say('Look whether something changed: {name}', {'name': name}),
   _ => say('Look at the routines'),
 };
 
@@ -125,3 +137,46 @@ JsonMap cronjobView(CronJob job) => withoutNulls({
   'skills': job.skills.isEmpty ? null : job.skills,
   'enabled_toolsets': job.toolsets,
 });
+
+/// The last [runs] of a job, as a model reads them.
+ToolResult cronjobRuns(List<CronRun> runs) => ToolResult(
+  text: canonicalJson({
+    'runs': [
+      for (final run in runs)
+        withoutNulls({
+          'status': run.status,
+          'scheduled_for': run.scheduledFor.toIso8601String(),
+          'ended_at': run.endedAt?.toIso8601String(),
+          'summary': run.summary == null ? null : oneLine(run.summary!, 300),
+          'error': run.error,
+          'session_id': run.sessionId,
+        }),
+    ],
+  }),
+);
+
+/// What a look at what the job called [name] watches found.
+ToolResult cronjobLook(LookAnswer answer, String name, ToolContext context) {
+  final names = {'name': name};
+  return switch (answer.outcome) {
+    LookOutcome.unseen => throw ToolFailure(answer.text),
+    LookOutcome.first => ToolResult(
+      text: 'There is nothing to compare with yet.',
+      summary: context.say('Nothing to compare with yet: {name}', names),
+    ),
+    LookOutcome.same => ToolResult(
+      text: 'Nothing has changed since the last look.',
+      summary: context.say('Nothing new: {name}', names),
+    ),
+    LookOutcome.own => ToolResult(
+      text: 'Only the routine itself changed it, which does not count.',
+      summary: context.say('Nothing new: {name}', names),
+    ),
+    LookOutcome.changed => ToolResult(
+      text:
+          'It has changed since the last look. The task did not run; it does '
+          'at the next regular look, or with action "run".\n\n${answer.text}',
+      summary: context.say('Something changed: {name}', names),
+    ),
+  };
+}

@@ -37,8 +37,22 @@ const _all = <RoutineTrigger>[
     latitude: -33.5,
     longitude: 151.25,
     radius: 750,
-    isLeaving: true,
+    way: PlaceWay.leave,
   ),
+  PlaceCrosses(
+    name: 'Office',
+    latitude: 1,
+    longitude: 2,
+    radius: 50,
+    way: PlaceWay.both,
+  ),
+  PageChanges(
+    'http://nas.local/state',
+    every: Duration(minutes: 5),
+    isHome: true,
+  ),
+  RoutineEnds('news', name: 'News'),
+  RoutineEnds('gone'),
   ChargingBegins(),
   WebhookCalls(),
 ];
@@ -73,6 +87,53 @@ void main() {
       for (final typed in ['', 'news', 'ftp://example.com', 'file:///etc']) {
         expect(page(typed).isComplete, isFalse, reason: typed);
       }
+    });
+
+    test('opens an address at home only after a yes to it', () {
+      const typed = TriggerDraft(address: '192.168.1.1/state');
+      expect(typed.url, Uri.parse('http://192.168.1.1/state'));
+      expect((typed.isHome, typed.isComplete), (true, false));
+      final agreed = typed.copyWith(agreesToHome: true);
+      expect((agreed.trigger as PageChanges).isHome, isTrue);
+      expect(agreed.copyWith(text: 'on').isComplete, isTrue);
+      expect(agreed.copyWith(address: '192.168.1.2').isComplete, isFalse);
+      expect(const TriggerDraft(address: 'http://nas/').isHome, isTrue);
+      final public = agreed.copyWith(
+        address: 'example.com',
+        agreesToHome: true,
+      );
+      expect((public.trigger as PageChanges).isHome, isFalse);
+    });
+
+    test('offers what can run before, and no circle', () {
+      Routine named(String id, {String? after, String agent = 'default'}) =>
+          Routine(
+            machineId: 'phone',
+            agentId: agent,
+            id: id,
+            name: id,
+            timing: after == null
+                ? const RunByHand()
+                : RunOnEvent(RoutineEnds(after)),
+          );
+      final all = [
+        named('c', after: 'b'),
+        named('a'),
+        named('b', after: 'a'),
+        named('other'),
+        named('theirs', agent: 'ada'),
+      ];
+      List<String> before(String? id) => [
+        for (final routine in possiblyBefore(
+          all,
+          agentId: 'default',
+          routineId: id,
+        ))
+          routine.id,
+      ];
+      expect(before(null), ['c', 'a', 'b', 'other']);
+      expect(before('a'), ['other']);
+      expect(before('b'), ['a', 'other']);
     });
 
     test('reads the two numbers of a map app', () {
@@ -179,6 +240,40 @@ void main() {
           text: 'Lisbon',
         ),
       );
+    });
+
+    testWidgets('watches a device at home when the user agrees', (
+      tester,
+    ) async {
+      final app = await waiting(tester, 'A web page changes');
+      await typeInto(tester, 'Page', 'router.local');
+      await tapOn(tester, buttonNamed('Add'));
+      expect(bookOf(app).all.value, isEmpty);
+      expect(find.textContaining('Turn this on'), findsOneWidget);
+      await tapOn(tester, find.text('May open this address'));
+      await tapOn(tester, buttonNamed('Add'));
+      expect(
+        made(app),
+        const PageChanges(
+          'http://router.local',
+          every: Duration(hours: 1),
+          isHome: true,
+        ),
+      );
+    });
+
+    testWidgets('runs after another routine', (tester) async {
+      final app = await waiting(
+        tester,
+        'Another routine is done',
+        prepare: (app) => bookOf(app).put(_routine(_all.first)),
+      );
+      await tapOn(tester, buttonNamed('Add'));
+      expect(find.textContaining('Choose the routine'), findsOneWidget);
+      await tapOn(tester, rowNamed('Runs after'));
+      await tapOn(tester, buttonNamed('Watch'));
+      await tapOn(tester, buttonNamed('Add'));
+      expect(made(app), const RoutineEnds('watch'));
     });
 
     testWidgets('fills in where the phone is, and asks for the permission '
@@ -390,6 +485,8 @@ void main() {
       ('page', _all[1]),
       ('place', _home),
       ('webhook', const WebhookCalls()),
+      ('device at home', _all[10]),
+      ('routine', const RoutineEnds('news', name: 'News')),
     ]) {
       testWidgets('waits for a $name, ${look.name}', (tester) async {
         final routine = _routine(

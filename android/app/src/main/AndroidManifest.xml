@@ -1,7 +1,7 @@
 <!--
-  Permissions that every build has. fc_native and the plugins bring more, each with its reason:
-  the service, notifications, alarms and the network come from fc_native. What only the build
-  outside of stores may have stands in src/full.
+  fc_native and the plugins bring more permissions, each with its reason: the service,
+  notifications, alarms and the network come from fc_native. docs/release.md says which of all
+  these a store asks about.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
@@ -13,6 +13,15 @@
     <!-- "What is near me?", only while the app is on screen. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Routines that start when the phone enters or leaves a place, also while the app is closed.
+         Asked for only when the user makes such a routine. -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <!-- "Look at my last photo", without picking it by hand. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
     <!-- Appointments, if the user lets agents read or make them. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <uses-permission android:name="android.permission.WRITE_CALENDAR" />
@@ -32,6 +41,21 @@
     <uses-permission android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED" />
     <uses-permission android:name="android.permission.health.READ_OXYGEN_SATURATION" />
     <uses-permission android:name="android.permission.health.READ_WEIGHT" />
+
+    <!-- Asks directly whether the app may run without the limits of the battery optimization. -->
+    <uses-permission
+        android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
+        tools:ignore="BatteryLife" />
+    <!-- Lets an agent open an app, a page or the map while the user has another app in front of them.
+         Android allows that to an app that may show itself above others. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- All apps of the phone, also those without an icon. Without it the agents still know those
+         that the queries below name. -->
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+    <!-- Whether Advanced Protection forbids operating other apps. -->
+    <uses-permission android:name="android.permission.QUERY_ADVANCED_PROTECTION_MODE" />
 
     <!-- The camera plugin asks for this one, but its pictures stay in the files of the app. -->
     <uses-permission
@@ -89,10 +113,23 @@
             <data android:mimeType="text/plain" />
         </intent>
         <package android:name="com.google.android.apps.healthdata" />
+        <!-- What asks for permissions, wallets and password managers, which no agent may operate. -->
+        <intent>
+            <action android:name="android.content.pm.action.REQUEST_PERMISSIONS" />
+        </intent>
+        <intent>
+            <action android:name="android.nfc.cardemulation.action.HOST_APDU_SERVICE" />
+        </intent>
+        <intent>
+            <action android:name="android.service.autofill.AutofillService" />
+        </intent>
+        <intent>
+            <action android:name="android.service.credentials.CredentialProviderService" />
+        </intent>
     </queries>
 
     <application
-        android:name="${applicationName}"
+        android:name=".FlutterClawApplication"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:enableOnBackInvokedCallback="true"
         android:fullBackupContent="@xml/backup_rules"
@@ -162,6 +199,41 @@
                 <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
             </intent-filter>
         </activity-alias>
+
+        <!-- Operates other apps once the user has turned it on in the settings of the system.
+             Android 14 does not list a service there that appears after the installation. -->
+        <service
+            android:name=".screen.ScreenService"
+            android:exported="true"
+            android:label="@string/screen_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/screen_service" />
+        </service>
+
+        <!-- Wakes a phone that the user has set up to be used while it lies around. -->
+        <activity
+            android:name=".screen.WakeActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/ScreenWake" />
+
+        <!-- Reads notifications of other apps once the user has turned it on there. -->
+        <service
+            android:name="ai.flutterclaw.fc_native.posted.PostedListener"
+            android:exported="true"
+            android:label="@string/fc_posted_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
 
         <!-- A browser tab above the app holds on to this empty service, so that the system does not
              end the app during a sign-in. The browser is another app: it has to be exported. -->

@@ -1,3 +1,4 @@
+import StoreKit
 import UIKit
 
 /// The contract of the process and the phone for one engine. Everything that outlives the engine is
@@ -14,7 +15,11 @@ final class SystemApi: @preconcurrency SystemHostApi {
 
   func events() -> AsyncThrowingStream<any SystemEvent, any Error> { native.systemEvents.stream() }
 
-  func info() -> NativeInfo { .current() }
+  func info() -> NativeInfo { .current(hasSandbox: native.sandbox.isIncluded) }
+
+  /// The country of the account of the App Store, which is what Apple goes by.
+  /// Nil until the store knows it, and for a build that did not come from it.
+  func storeCountry() async -> String? { await Storefront.current?.countryCode }
 
   func status() -> NativeStatus { native.status.current() }
 
@@ -56,24 +61,27 @@ final class SystemApi: @preconcurrency SystemHostApi {
     )
   }
 
-  // MARK: The service of Android
+  // MARK: The service of Android, and what comes closest
 
-  func startService(notice: NativeServiceNotice) throws {
-    throw NativeError(
-      code: "unsupported", message: "iOS has no permanent background service", details: nil)
-  }
+  func startService(notice: NativeServiceNotice) throws { try native.service.start(notice) }
 
-  func updateService(notice: NativeServiceNotice) {}
+  func updateService(notice: NativeServiceNotice) { native.service.update(notice) }
 
-  func stopService() {}
+  func stopService() { native.service.stop() }
 
-  func isServiceRunning() -> Bool { false }
+  func isServiceRunning() -> Bool { native.service.startedAt != nil }
 
-  func wasServiceStoppedByUser() -> Bool { false }
+  func wasServiceStoppedByUser() -> Bool { native.service.wasStoppedByUser }
 
   func setServiceUpkeep(upkeep: NativeServiceUpkeep) {}
 
-  func serviceRun() -> NativeServiceRun? { nil }
+  func setSoundUse(use: NativeSoundUse) { native.service.hold.setUse(use) }
+
+  func serviceRun() -> NativeServiceRun? {
+    native.service.startedAt.map {
+      NativeServiceRun(startedAtMillis: $0.millis, reason: .app, goneSinceMillis: nil)
+    }
+  }
 
   func askForBatteryExemption() throws {
     throw NativeError(

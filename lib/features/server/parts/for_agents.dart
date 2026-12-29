@@ -27,17 +27,16 @@ class ServerForAgents extends ConsumerWidget {
       header: words.phoneForAgents,
       children: [
         // iOS lets no app use another one.
-        if (facts.isAndroid)
+        if (facts.canControlScreen)
           StreamBuilder(
             stream: host.changes,
             builder: (context, _) => FcRow(
               icon: FcIcon.screen,
               iconTile: true,
               title: words.appsTitle,
-              subtitle: !facts.canControlScreen
-                  ? words.appsStoreTitle
-                  : host.permission(PhoneAbility.screen) ==
-                        PermissionState.granted
+              subtitle:
+                  host.permission(PhoneAbility.screen) ==
+                      PermissionState.granted
                   ? words.lendingAllowed
                   : words.lendingSwitchOff,
               selected: context.showsBeside(const OtherAppsSpot()),
@@ -85,26 +84,23 @@ class ServerForAgents extends ConsumerWidget {
           selected: context.showsBeside(const WebSearchSpot()),
           onTap: () => context.open(const WebSearchSpot()),
         ),
-        // iOS lets no app run programs of its own.
-        if (facts.isAndroid)
-          FcRow(
-            icon: FcIcon.terminal,
-            iconTile: true,
-            title: words.phoneLinux,
-            subtitle: switch (linux) {
-              LinuxUnsupported(isLeftOut: true) => words.phoneLinuxLeftOut,
-              LinuxUnsupported() => words.phoneLinuxCannot,
-              LinuxMissing() => words.phoneLinuxMissing,
-              LinuxInstalling(:final done) => words.phoneLinuxInstalling(
-                words.percent(done),
-              ),
-              LinuxReady(:final version) => version,
-              LinuxBroken() => words.phoneLinuxBroken,
-            },
-            subtitleTone: linux is LinuxBroken ? FcTone.danger : null,
-            selected: context.showsBeside(const LinuxSpot()),
-            onTap: () => context.open(const LinuxSpot()),
-          ),
+        FcRow(
+          icon: FcIcon.terminal,
+          iconTile: true,
+          title: words.phoneLinux,
+          subtitle: switch (linux) {
+            LinuxUnsupported() => words.phoneLinuxCannot,
+            LinuxMissing() => words.phoneLinuxMissing,
+            LinuxInstalling(:final done) => words.phoneLinuxInstalling(
+              words.percent(done),
+            ),
+            LinuxReady(:final version) => version,
+            LinuxBroken() => words.phoneLinuxBroken,
+          },
+          subtitleTone: linux is LinuxBroken ? FcTone.danger : null,
+          selected: context.showsBeside(const LinuxSpot()),
+          onTap: () => context.open(const LinuxSpot()),
+        ),
       ],
     );
   }

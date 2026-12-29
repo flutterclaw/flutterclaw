@@ -28,15 +28,15 @@ JsonMap configSchemaIn(Phrases say) => {
           'type': 'array',
           'title': say('Fallback models'),
           'description': say(
-            'Tried in this order when the default model fails. Empty means '
-            'that the agent never switches models.',
+            'Tried in this order when a model does not answer. Without a list, '
+            'your other accounts take over. An empty list means that no other '
+            'model ever answers.',
           ),
           'items': {
             'type': 'string',
             'pattern': _modelPattern,
             'patternDescription': _modelHint,
           },
-          'default': const <Object?>[],
         },
       },
     },
@@ -134,11 +134,12 @@ JsonMap configSchemaIn(Phrases say) => {
           'type': 'integer',
           'title': say('Model calls per turn'),
           'description': say(
-            'After this many calls the agent stops and says how far it got.',
+            'After this many calls the agent stops and says how far it got. It '
+            'stops earlier when it only repeats itself.',
           ),
           'minimum': 1,
           'maximum': 500,
-          'default': 60,
+          'default': 120,
         },
         'unattended_max_turns': {
           'type': 'integer',
@@ -148,7 +149,7 @@ JsonMap configSchemaIn(Phrases say) => {
           ),
           'minimum': 1,
           'maximum': 500,
-          'default': 30,
+          'default': 120,
         },
       },
     },
@@ -250,6 +251,18 @@ JsonMap configSchemaIn(Phrases say) => {
           ),
           'default': true,
         },
+        'flush_min_turns': {
+          'type': 'integer',
+          'title': say('Remember before a summary'),
+          'description': say(
+            'When older messages are replaced by a summary, the agent first '
+            'keeps what matters later in its memory, if at least this many '
+            'of them are yours. 0 turns it off.',
+          ),
+          'minimum': 0,
+          'maximum': 1000,
+          'default': 6,
+        },
         'memory_char_limit': {
           'type': 'integer',
           'title': say('Size of the notes'),
@@ -288,6 +301,17 @@ JsonMap configSchemaIn(Phrases say) => {
           'minimum': 1,
           'maximum': 8,
           'default': 2,
+        },
+        'max_depth': {
+          'type': 'integer',
+          'title': say('Helpers of helpers'),
+          'description': say(
+            'How many levels of helpers there can be. With 1, helpers start no '
+            'others. All levels count as helpers at the same time.',
+          ),
+          'minimum': 1,
+          'maximum': 3,
+          'default': 3,
         },
       },
     },
@@ -550,10 +574,11 @@ JsonMap configSchemaIn(Phrases say) => {
             'title': say('Direct messages'),
             'description': say(
               'ask lets you decide about each new sender and is the default. '
-              'allowlist answers only the people listed here. off answers '
-              'nobody, not even you.',
+              'allowlist answers only the people listed here. open answers '
+              'everybody, strangers with few tools and no memory. off answers '
+              'nobody, not even you, except in your chat with yourself.',
             ),
-            'enum': ['ask', 'allowlist', 'off'],
+            'enum': ['ask', 'allowlist', 'open', 'off'],
           },
           'allow_from': {
             ..._senders,
@@ -575,8 +600,9 @@ JsonMap configSchemaIn(Phrases say) => {
             'type': 'object',
             'title': say('Groups'),
             'description': say(
-              'Groups the agent answers in, by chat id. It asks you when it is '
-              'mentioned in another one.',
+              'Groups the agent answers in, by chat id. In another one it '
+              'answers people who may write to it when they mention it, and '
+              'asks you about the others.',
             ),
             'additionalProperties': {
               'type': 'object',
@@ -631,7 +657,7 @@ JsonMap configSchemaIn(Phrases say) => {
             'title': say('Answer voice notes aloud'),
             'description': say(
               'Sends a voice message with the answer to a voice note, spoken '
-              'by the voice of the phone. Off unless you turn it on.',
+              'by the voice of the phone. On unless you turn it off.',
             ),
           },
         },
@@ -695,10 +721,10 @@ JsonMap configSchemaIn(Phrases say) => {
           'type': 'boolean',
           'title': say('API server for other agents'),
           'description': say(
-            'Lets other programs talk to your agents as if they were a server '
-            'of OpenAI. Each needs a key of its own.',
+            'Lets other programs give your agents tasks and talk to them as if '
+            'they were a server of OpenAI. Each needs a key of its own.',
           ),
-          'default': false,
+          'default': true,
         },
         'peer_api_port': {
           ..._port,
@@ -752,8 +778,9 @@ JsonMap configSchemaIn(Phrases say) => {
           'title': say('When agents can be reached'),
           'description': say(
             'open: while the app is open. charging: also while the phone '
-            'charges. always: all the time, on Android only. auto: always '
-            'once the phone has an agent and an account, otherwise open.',
+            'charges. always: all the time, on iOS until the system ends the '
+            'app. auto: always once the phone has an agent and an account, '
+            'otherwise open.',
           ),
           'default': 'auto',
         },
@@ -762,13 +789,23 @@ JsonMap configSchemaIn(Phrases say) => {
           'title': say('How well agents can be reached'),
           'description': say(
             'While they can be reached all the time, on Android only. auto: '
-            'the phone stays awake while it charges and, in the edition from '
-            'GitHub, while WhatsApp, Discord, Slack or Signal is connected. '
+            'the phone stays awake while it charges, and on battery while '
+            'WhatsApp, Discord, Slack or Signal is connected. '
             'Otherwise it looks at its connections every few minutes. '
             'maximum: it always stays awake, which needs much more battery. '
             'saving: it never stays awake for this, and answers can be late.',
           ),
           'default': 'auto',
+        },
+        'cheaper_model': {
+          'type': 'boolean',
+          'title': say('Cheaper model on an almost empty battery'),
+          'description': say(
+            'At 10 % and below, without a charger, a cheaper model of a '
+            'connected account answers when nobody waits in the app, if it '
+            'can do the same.',
+          ),
+          'default': true,
         },
       },
     },

@@ -16,6 +16,7 @@ import 'outside.dart';
 import 'recordings.dart';
 import 'server_watch.dart';
 import 'speech.dart';
+import 'web_pictures.dart';
 
 export 'package:flutter_riverpod/flutter_riverpod.dart'
     show ConsumerState, ConsumerStatefulWidget, ConsumerWidget, WidgetRef;
@@ -37,6 +38,7 @@ final class AppServices {
     required this.speech,
     required this.line,
     required this.recordings,
+    required this.webPictures,
     required this.outside,
     required this.server,
     required this.log,
@@ -56,6 +58,7 @@ final class AppServices {
   final Speech speech;
   final CallLine line;
   final Recordings recordings;
+  final WebPictures webPictures;
   final Outside outside;
   final ServerWatch server;
   final LogBook log;
@@ -77,6 +80,7 @@ final class AppServices {
     speechProvider.overrideWithValue(speech),
     lineProvider.overrideWithValue(line),
     recordingsProvider.overrideWithValue(recordings),
+    webPicturesProvider.overrideWithValue(webPictures),
     outsideProvider.overrideWithValue(outside),
     serverWatchProvider.overrideWithValue(server),
     logProvider.overrideWithValue(log),
@@ -103,12 +107,8 @@ final class AppFacts {
   final String deviceName;
   final String systemVersion;
 
-  /// Not in the version from the Play Store, nor on iOS.
+  /// Not on iOS, which lets no app use another one.
   final bool canControlScreen;
-
-  /// The edition from GitHub, which may also keep the phone awake on battery and
-  /// notice places while the app is closed.
-  bool get isFullEdition => canControlScreen;
 }
 
 Provider<T> _given<T>() =>
@@ -137,6 +137,9 @@ final lineProvider = _given<CallLine>();
 
 /// Voice messages and other sounds in chats.
 final recordingsProvider = _given<Recordings>();
+
+/// Pictures from the web in answers.
+final webPicturesProvider = _given<WebPictures>();
 
 /// Browser, other apps, camera, pictures and files.
 final outsideProvider = _given<Outside>();

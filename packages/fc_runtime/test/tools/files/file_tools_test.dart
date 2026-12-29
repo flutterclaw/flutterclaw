@@ -129,6 +129,35 @@ void main() {
       expect(again.isError, isFalse);
     });
 
+    test('adds to the end without reading, as for a log', () async {
+      const log = {'path': 'log.csv', 'append': true};
+      final first = await call('write_file', {...log, 'content': 'mon,1'});
+      expect(first.data['created'], true);
+      final second = await call('write_file', {...log, 'content': 'tue,2\n'});
+      expect(second.isError, isFalse, reason: second.text);
+      await call('write_file', {...log, 'content': 'wed,3\n'});
+      final file = fixture.file('log.csv');
+      expect(file.readAsStringSync(), 'mon,1\ntue,2\nwed,3\n');
+
+      // The line breaks of the file, and what others wrote, stay.
+      file.writeAsStringSync('mon,1\r\nthu,4\r\n');
+      final added = await call('write_file', {...log, 'content': 'fri,5\n'});
+      expect(added.data['diff'], contains('+fri,5'));
+      expect(file.readAsStringSync(), 'mon,1\r\nthu,4\r\nfri,5\r\n');
+      // Adding is not reading: what others wrote is still unknown.
+      await fails('write_file', {
+        'path': 'log.csv',
+        'content': 'x',
+      }, 'changed since you read it');
+
+      fixture.file('x.bin').writeAsBytesSync([0, 1, 255]);
+      await fails('write_file', {
+        ...log,
+        'path': 'x.bin',
+        'content': 'x',
+      }, 'not a UTF-8 text file');
+    });
+
     test('refuses content with the line numbers of read_file', () async {
       await fails('write_file', {
         'path': 'a.txt',

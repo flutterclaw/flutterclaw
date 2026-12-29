@@ -19,22 +19,29 @@
   "@serverStart": {
     "description": "Button below “Not running” that lets this phone answer all the time again"
   },
-  "serverStartWhy": "You or Android stopped it. Until you start it, your agents answer only while the app is open.",
-  "serverWhileOpen": "On while the app is open",
-  "@serverWhileOpen": {
-    "description": "State of an iPhone as a server"
-  },
+  "serverStartWhy": "You or the phone stopped it. Until you start it, your agents answer only while the app is open.",
   "serverSwitch": "Answer all the time",
   "@serverSwitch": {
     "description": "Title of the big switch that makes this phone a server"
   },
   "serverSwitchOn": "Your agents work also when the app is closed and the screen is off. Android shows a notification for that.",
+  "@serverSwitchOn": {
+    "description": "Below serverSwitch while it is on, on Android"
+  },
+  "serverSwitchOnApple": "Your agents also work while you use other apps or the phone is locked.",
+  "@serverSwitchOnApple": {
+    "description": "Below serverSwitch while it is on, on an iPhone"
+  },
   "serverSwitchOff": "Your agents answer only while the app is open.",
   "serverCharging": "Only while charging",
   "@serverCharging": {
     "description": "Switch below “Answer all the time”"
   },
   "serverChargingWhy": "Without the charger, agents answer only while the app is open.",
+  "serverChargingWhyApple": "Without the charger, agents answer only while the app is open. When you connect it, open the app once.",
+  "@serverChargingWhyApple": {
+    "description": "Below serverCharging, on an iPhone"
+  },
   "serverSince": "On since {time}",
   "@serverSince": {
     "description": "Below the name of the phone while its agents answer all the time. {time} is a day and a time, inside a sentence: “yesterday, 23:10”",
@@ -61,12 +68,15 @@
   "serverStartedCharger": "The charger was connected then.",
   "serverStartedRecovery": "The app had stopped and came back by itself.",
   "serverStartedSystem": "Android had ended it and started it again.",
-  "serverApple": "iPhone lets no app work in the background for long. Agents here answer while the app is open. Messages that arrive in the meantime are answered when you open it.",
+  "serverApple": "iOS can end the app when others need the memory. A restart ends it too, and so does swiping it away. Open it once, and your agents answer again.",
+  "@serverApple": {
+    "description": "Below the switches “Answer all the time” and “Only while charging”, on an iPhone"
+  },
   "serverMode": "Server mode",
   "@serverMode": {
-    "description": "A page for an iPhone on a charger: it keeps the screen on, so that the agents always answer"
+    "description": "A page for an iPhone on a charger: it keeps the screen on and the app open, so that iOS does not end it"
   },
-  "serverModeWhy": "Keeps the app open on a charger, so that your agents always answer.",
+  "serverModeWhy": "Keeps the app open on a charger, so that iOS leaves it alone.",
   "serverModeOn": "Your agents answer",
   "@serverModeOn": {
     "description": "On a black page that stays on, below the time"
@@ -98,7 +108,7 @@
   },
   "serverModeLast": "Last activity: {facts}",
   "@serverModeLast": {
-    "description": "On a black page that stays on. {facts} is serverFacts with the name of an agent and a time: “Molty · 14:02”",
+    "description": "On a black page that stays on, and on the lock screen of an iPhone. {facts} is serverFacts with the name of an agent or a messenger and a time: “Molty · 14:02”",
     "placeholders": {
       "facts": {
         "type": "String"
@@ -130,7 +140,7 @@
     "description": "Display Auto-Lock and Never are names in the settings of iOS; use those of your language"
   },
   "serverSetupStay": "Do not leave the app",
-  "serverSetupStayWhy": "If you open another app or lock the phone, your agents wait. An answer that is being written has about half a minute to finish.",
+  "serverSetupStayWhy": "iOS can end an app that is not on the screen, for example when another one needs the memory.",
   "serverSetupPin": "Pin the app",
   "serverSetupPinWhy": "Android can keep one app on the screen. Look for “App pinning” in the security settings.",
   "@serverSetupPinWhy": {
@@ -295,7 +305,7 @@
   "serverAdviceUpdate": "Look at it now and then",
   "serverAdviceUpdateWhy": "After a restart, some phones start no app before somebody has unlocked them once.",
   "serverTest": "Test the server",
-  "serverTestWhy": "Looks whether everything works, and helps where it does not",
+  "serverTestWhy": "Checks whether everything works, and helps where it does not",
   "serverTestAgain": "Test again",
   "serverTestRunning": "Looking…",
   "@serverTestRunning": {
@@ -355,8 +365,7 @@
   },
   "serverRunCharger": "Starts when the phone is on a charger",
   "serverRunOff": "Turned off. Agents answer only while the app is open.",
-  "serverRunNot": "It should run and does not. You or Android stopped it. Tap here to start it.",
-  "serverRunApple": "iPhone lets agents work only while the app is open. Server mode keeps it open.",
+  "serverRunNot": "It should run and does not. You or the phone stopped it. Tap here to start it.",
   "serverAccountFine": "{names} answers",
   "@serverAccountFine": {
     "description": "{names} is one company with AI models, or several: “OpenAI and Anthropic”",
@@ -454,7 +463,7 @@
     }
   },
   "serverPulseYoung": "Not due yet",
-  "serverPulseLate": "Android does not wake the app as it should. It has not since {time}.",
+  "serverPulseLate": "Android wakes the app too seldom. Last time: {time}",
   "@serverPulseLate": {
     "placeholders": {
       "time": {
@@ -462,7 +471,7 @@
       }
     }
   },
-  "serverPulseNever": "Android has not woken the app since {time}.",
+  "serverPulseNever": "Android has not woken the app a single time since {time}.",
   "@serverPulseNever": {
     "placeholders": {
       "time": {

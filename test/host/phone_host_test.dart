@@ -44,6 +44,7 @@ void main() {
                 speechFile: phone.speechFile,
                 sandbox: phone.sandbox,
                 screen: phone.screen,
+                intents: phone.intents,
               ),
         tools: tools,
         closeTools: () async => areToolsClosed = true,
@@ -66,6 +67,7 @@ void main() {
           thermal: last.thermal,
           transport: last.transport,
           isOnline: last.isOnline,
+          isProven: last.isProven,
           isMetered: last.isMetered,
           isConstrained: true,
           hasVpn: last.hasVpn,
@@ -343,17 +345,93 @@ void main() {
     },
   );
 
-  test('iOS has no Linux and no service', () async {
+  group('the country', () {
+    Future<bool> isInChina({String locale = 'en-US', String? store}) async {
+      phone.system.state = phone.system.state..locale = locale;
+      phone.system.store = store;
+      final host = await start(isAndroid: false);
+      await pumpEventQueue();
+      final isThere = host.status.isInMainlandChina;
+      await host.close();
+      return isThere;
+    }
+
+    test('is that of the language of the phone', () async {
+      expect(await isInChina(locale: 'zh-Hans-CN'), isTrue);
+      expect(await isInChina(locale: 'en-CN'), isTrue);
+      expect(await isInChina(locale: 'zh-Hant-HK'), isFalse);
+      expect(await isInChina(locale: 'de-DE-u-rg-cnzzzz'), isFalse);
+      expect(await isInChina(locale: 'zh-Hans'), isFalse);
+    });
+
+    test('or that of the account of the app store', () async {
+      expect(await isInChina(store: 'CHN'), isTrue);
+      expect(await isInChina(store: 'DEU'), isFalse);
+      expect(await isInChina(locale: 'zh-Hans-CN', store: 'USA'), isTrue);
+    });
+  });
+
+  test('an iPhone has a Linux like an Android phone', () async {
+    final host = await start(isAndroid: false);
+    await pumpEventQueue();
+    expect(host.linux.state.value, isA<LinuxReady>());
+    final result = await host.shell!.run(
+      const ShellCommand(owner: ShellOwner.agent('main'), command: 'ls'),
+      cancel: CancelToken(),
+    );
+    expect(result.exitCode, 0);
+    await host.close();
+  });
+
+  test('an iPhone goes on behind other apps', () async {
     phone.system.phone = phone.system.phone..hasSandbox = false;
     final host = await start(isAndroid: false);
-    host.availability = Availability.always;
+    host.availability = Availability.whenOpen;
     expect(host.shell, isNull);
     expect(host.linux.state.value, isA<LinuxUnsupported>());
     expect(host.status.platform, 'ios');
+    // Work has a lease of its own there.
     await host.leases.acquire(WorkKind.turn);
     become(isForeground: false);
     await pumpEventQueue();
     expect(phone.system.service, isNull);
+    become();
+    host.availability = Availability.always;
+    become(isForeground: false);
+    await pumpEventQueue();
+    expect(phone.system.service, isNotNull);
+    expect(host.isServed.value, isTrue);
+    phone.system.stopServiceAs(NativeServiceStop.system);
+    await pumpEventQueue();
+    expect(host.isServed.value, isFalse);
+    phone.system.emit(Woken(reason: NativeWakeReason.pulse));
+    await pumpEventQueue();
+    expect(host.isServed.value, isTrue);
+    await host.close();
+  });
+
+  test('an iPhone in low power mode goes on', () async {
+    final host = await start(isAndroid: false);
+    host.availability = Availability.always;
+    phone.system.state.isLowPowerMode = true;
+    become(isForeground: false, battery: 15);
+    await pumpEventQueue();
+    expect(host.status.isLowPowerMode, isTrue);
+    expect(host.isServed.value, isTrue);
+    await host.close();
+  });
+
+  test('an iPhone that may not go on says what to do', () async {
+    final host = await start(isAndroid: false);
+    phone.system.isServiceRefused = true;
+    become(isForeground: false);
+    host.availability = Availability.always;
+    await pumpEventQueue();
+    expect(phone.notices.shown.keys, ['app:unreachable']);
+    expect(
+      phone.notices.shown.values.single.body,
+      allOf(startsWith('iOS '), contains('Open the app once')),
+    );
     await host.close();
   });
 
@@ -455,6 +533,10 @@ final class LateSystem implements NativeSystem {
 
   @override
   Future<NativeInfo> info() => answer.future.then((_) => _system.info());
+
+  @override
+  Future<String?> storeCountry() =>
+      answer.future.then((_) => _system.storeCountry());
 
   @override
   Future<NativeStatus> status() => answer.future.then((_) => _system.status());

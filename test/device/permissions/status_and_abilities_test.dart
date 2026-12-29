@@ -16,7 +16,6 @@ import 'package:geolocator/geolocator.dart';
 NativeInfo _info({
   String osVersion = '17.5',
   int apiLevel = 0,
-  String flavor = 'ios',
   bool sandbox = false,
   bool screen = false,
 }) => NativeInfo(
@@ -29,7 +28,6 @@ NativeInfo _info({
   appVersion: '2.0.0',
   buildNumber: '7',
   packageName: 'ai.flutterclaw',
-  flavor: flavor,
   hasSandbox: sandbox,
   hasScreenControl: screen,
   hasLiveRuns: false,
@@ -87,12 +85,12 @@ void main() {
       contains(PhoneAbility.alarms),
     );
 
-    final full = abilitiesOf(
-      _info(apiLevel: 34, flavor: 'full', sandbox: true, screen: true),
+    final all = abilitiesOf(
+      _info(apiLevel: 34, sandbox: true, screen: true),
       isAndroid: true,
     );
     expect(
-      full,
+      all,
       containsAll([
         PhoneAbility.apps,
         PhoneAbility.screen,
@@ -101,12 +99,9 @@ void main() {
         PhoneAbility.health,
       ]),
     );
-    final old = abilitiesOf(
-      _info(apiLevel: 26, flavor: 'play'),
-      isAndroid: true,
-    );
+    final old = abilitiesOf(_info(apiLevel: 26), isAndroid: true);
     expect(old, isNot(contains(PhoneAbility.health)));
-    expect(old, isNot(contains(PhoneAbility.notifications)));
+    expect(old, contains(PhoneAbility.notifications));
     // Opening an app is no more than what the user could do as well.
     expect(old, contains(PhoneAbility.apps));
     expect(old, isNot(contains(PhoneAbility.screen)));

@@ -118,6 +118,31 @@ void main() {
       expect(reply(server.loaded).text, _answer);
     });
 
+    test('is also who answered and how, when that was not as usual', () {
+      const answered = {
+        'model': 'Llama',
+        'stands_in_for': 'offline',
+        'effort': 'high',
+      };
+      (String?, String?, String?) how(TimelineBook book) {
+        final AgentReply(:model, :standsInFor, :effort) = reply(book);
+        return (model, standsInFor, effort);
+      }
+
+      final server = Server()
+        ..start(id: 'one', text: 'Do it')
+        ..step(1)
+        ..say(_answer)
+        ..end(_answer, answered: answered);
+      expect(how(server.book), ('Llama', 'offline', 'high'));
+      server
+        ..userRow('Do it', id: 'one')
+        ..agentRow(_answer, metadata: answered)
+        ..load();
+      expect(how(server.book), ('Llama', 'offline', 'high'));
+      expect(how(server.loaded), ('Llama', 'offline', 'high'));
+    });
+
     test('is not lost when the rows were read a moment too early', () {
       final server = Server()
         ..start(id: 'one', text: 'Do it')

@@ -34,7 +34,7 @@ void main() {
       'Chef Ñoño',
     ]);
     expect(agents.first.emoji, '🌙');
-    expect(agents[1].maxTurns, 8);
+    expect(agents[1].maxTurns, 24);
     expect(agents.map((agent) => agent.model), [
       const ModelRef('openrouter', 'z-ai/glm-5.3'),
       const ModelRef('gemini', 'gemini-3.8-flash'),
@@ -184,7 +184,7 @@ void main() {
     expect(report.counts.messages, 10);
   });
 
-  test('the routines, none of which runs for the past', () async {
+  test('the routines, none of which runs twice', () async {
     final jobs = {for (final job in runtime.cron.jobs()) job.id: job};
     expect(
       {
@@ -244,15 +244,25 @@ void main() {
     expect(phone.model.requests, isEmpty);
   });
 
-  test('nobody gets in who was not let in', () {
+  test('who could write still can, and nobody else', () {
     final channels = asJsonMap(runtime.config.value('channels'))!;
     expect(channels.object('telegram'), {
       'enabled': true,
       'dm_policy': 'ask',
       'allow_from': ['100', '200', '300'],
+      'groups': {
+        '-500': {'enabled': true, 'require_mention': true},
+      },
     });
-    expect(channels.object('discord'), {'enabled': true, 'dm_policy': 'ask'});
-    expect(channels.object('slack'), {'enabled': true, 'dm_policy': 'ask'});
+    // There the user had chosen that everybody can write.
+    expect(channels.object('discord'), {'enabled': true, 'dm_policy': 'open'});
+    expect(channels.object('slack'), {
+      'enabled': true,
+      'dm_policy': 'ask',
+      'groups': {
+        'C1': {'enabled': true, 'require_mention': false},
+      },
+    });
     expect(channels.object('signal'), {
       'enabled': false,
       'dm_policy': 'allowlist',
@@ -260,7 +270,7 @@ void main() {
       'url': 'http://192.168.1.5:8080',
       'number': '+15550100',
     });
-    // With the own number, the chat with oneself is all there is to answer.
+    // With the own number nobody else is told anything.
     expect(channels.object('whatsapp'), {
       'enabled': true,
       'account': '34600000000',
@@ -276,14 +286,17 @@ void main() {
     List<Object?> named(MigrationNoticeKind kind) => [
       for (final notice in noticesOf(report, kind)) notice.values['channel'],
     ];
-    expect(named(MigrationNoticeKind.channelNowAsks), ['discord', 'slack']);
-    expect(named(MigrationNoticeKind.channelGroupsOff), ['telegram', 'slack']);
+    expect(named(MigrationNoticeKind.channelNowAsks), ['slack']);
+    expect(named(MigrationNoticeKind.channelStaysOpen), ['discord']);
+    expect(named(MigrationNoticeKind.channelNowListed), ['whatsapp']);
+    expect(named(MigrationNoticeKind.channelGroupsGoOn), ['telegram', 'slack']);
     expect(named(MigrationNoticeKind.channelUnsupported), isEmpty);
-    expect(runtime.config.value('gateway.lan'), isFalse);
+    expect(runtime.config.value('gateway.lan'), isTrue);
+    expect(runtime.config.value('gateway.peer_api'), isTrue);
     expect(runtime.config.value('gateway.openclaw_port'), 18800);
     // It started by itself, so its agents are to be reached all the time.
     expect(runtime.config.value('energy.mode'), 'always');
-    expect(noticesOf(report, MigrationNoticeKind.gatewayNowLocal), isNotEmpty);
+    expect(noticesOf(report, MigrationNoticeKind.gatewayStaysOpen), isNotEmpty);
     expect(runtime.config.value('approvals.tools'), {
       'terminal': 'deny',
       'process': 'deny',
@@ -299,7 +312,7 @@ void main() {
   test('the servers and services', () {
     expect(
       {for (final server in runtime.mcp.servers) server.name: server.isEnabled},
-      {'my-notes': true, 'odd': false},
+      {'my-notes': true, 'odd': true},
     );
     // The runtime takes the token for this address.
     expect(
@@ -312,10 +325,11 @@ void main() {
       noticesOf(report, MigrationNoticeKind.mcpServerUnsupported).single.values,
       {'server': 'Files'},
     );
-    expect(noticesOf(report, MigrationNoticeKind.mcpServerOff).single.values, {
-      'server': 'odd',
-      'reason': 'headers',
-    });
+    expect(noticesOf(report, MigrationNoticeKind.mcpServerOff), isEmpty);
+    expect(
+      phone.host.secrets.values['mcp_headers_odd'],
+      '{"X-Token":"mcp-header-token-0013"}',
+    );
     expect(runtime.config.value('web.search_backend'), 'brave');
     expect(
       phone.host.secrets.values,

@@ -8,6 +8,7 @@ import '../../../app/needs_you.dart';
 import '../../../app/services/app_services.dart';
 import '../../../app/state/live_watch.dart';
 import '../../../words/words.dart';
+import '../../talk/talk_desk.dart';
 import '../chat_acts.dart';
 import '../lines/chat_lines.dart';
 import '../lines/live_texts.dart';
@@ -88,6 +89,14 @@ class _ConversationState extends ConsumerState<Conversation> {
     return _views[id] = LineView(line);
   }
 
+  /// What the user says in a talk that is written down here.
+  String _hearing(BuildContext context) {
+    final ongoing = ref.watch(talkDeskProvider).now.watch(context);
+    return ongoing != null && ongoing.isIn(widget.acts.chat)
+        ? ongoing.talk.state.watch(context).hearing
+        : '';
+  }
+
   @override
   Widget build(BuildContext context) {
     final handle = widget.acts.handle;
@@ -114,6 +123,7 @@ class _ConversationState extends ConsumerState<Conversation> {
       ],
       suggestions: handle.suggestions.watch(context),
       couldNotLoadOlder: _couldNotLoadOlder,
+      hearing: _hearing(context),
     );
     widget.texts.keepOnly(_liveTextsOf(timeline));
     if (_views.length > ids.length + 50) {
@@ -127,6 +137,7 @@ class _ConversationState extends ConsumerState<Conversation> {
       modelName: details.modelName,
       teller: _tellerFor(context),
       texts: widget.texts,
+      pictures: ref.watch(preferencesProvider).webPictures.watch(context),
       child: FcLinks(
         onLink: widget.acts.openLink,
         child: NotificationListener<LoadOlderNotification>(

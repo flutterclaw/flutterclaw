@@ -162,11 +162,12 @@ final class AppPhone {
     // Version 1 brings its own.
     if (file.existsSync() || Directory(paths.oldVersion).existsSync()) return;
     final sockets = [
-      for (var i = 0; i < 2; i++)
+      for (var i = 0; i < 3; i++)
         await ServerSocket.bind(InternetAddress.loopbackIPv4, 0),
     ];
     hermesPort = sockets.first.port;
-    openClawPort = sockets.last.port;
+    openClawPort = sockets[1].port;
+    final apiPort = sockets.last.port;
     for (final socket in sockets) {
       await socket.close();
     }
@@ -178,6 +179,7 @@ final class AppPhone {
             'enabled': false,
             'port': hermesPort,
             'openclaw_port': openClawPort,
+            'peer_api_port': apiPort,
           },
           ...config,
         }),
@@ -185,7 +187,12 @@ final class AppPhone {
   }
 
   /// The user goes away, or comes back.
-  void change({bool? isForeground, bool? isOnline, List<String>? addresses}) {
+  void change({
+    bool? isForeground,
+    bool? isOnline,
+    bool? isProven,
+    List<String>? addresses,
+  }) {
     final now = native.system.state;
     native.system.change(
       NativeStatus(
@@ -195,6 +202,7 @@ final class AppPhone {
         thermal: now.thermal,
         transport: now.transport,
         isOnline: isOnline ?? now.isOnline,
+        isProven: isProven ?? isOnline ?? now.isProven,
         isMetered: now.isMetered,
         isConstrained: now.isConstrained,
         hasVpn: now.hasVpn,

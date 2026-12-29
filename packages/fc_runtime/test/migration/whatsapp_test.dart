@@ -62,19 +62,55 @@ void main() {
     expect(count, 1);
   });
 
-  test('a number that everybody could write to now asks', () async {
-    phone.legacy.whatsAppLink(_own);
-    settings({'enabled': true, 'self_chat_mode': false, 'dm_policy': 'open'});
-    final (channel, notices, _) = await update();
-    expect(channel!['dm_policy'], 'ask');
-    expect(about(notices), [MigrationNoticeKind.channelNowAsks]);
-  });
+  for (final (isOwn, policy, listed, expected, notice)
+      in <(bool, String?, List<String>, String, MigrationNoticeKind?)>[
+        // What the user had chosen stays.
+        (false, 'open', [], 'open', MigrationNoticeKind.channelStaysOpen),
+        (true, 'open', [], 'open', MigrationNoticeKind.channelStaysOpen),
+        (false, 'allowlist', [_ana], 'allowlist', null),
+        (true, 'allowlist', [_ana], 'allowlist', null),
+        (false, 'pairing', [], 'ask', null),
+        (true, 'disabled', [_ana], 'off', null),
+        // An empty list let everybody in, which nobody had chosen.
+        (false, 'allowlist', [], 'ask', MigrationNoticeKind.channelNowAsks),
+        (
+          true,
+          'allowlist',
+          [],
+          'allowlist',
+          MigrationNoticeKind.channelNowListed,
+        ),
+        // Everybody who knows the user got a code.
+        (
+          true,
+          'pairing',
+          [],
+          'allowlist',
+          MigrationNoticeKind.channelNowListed,
+        ),
+        (true, null, [], 'allowlist', MigrationNoticeKind.channelNowListed),
+      ]) {
+    final number = isOwn ? 'the own number' : 'a number of the agent';
+    test('$policy with $listed and $number is $expected', () async {
+      phone.legacy.whatsAppLink(_own);
+      settings({
+        'enabled': true,
+        if (!isOwn) 'self_chat_mode': false,
+        'dm_policy': ?policy,
+        'allow_from': listed,
+      });
+      final (channel, notices, _) = await update();
+      expect(channel!['dm_policy'], expected);
+      expect(channel['mode'], isOwn ? 'self' : 'number');
+      expect(about(notices), [?notice]);
+    });
+  }
 
-  test('with the own number there is nobody else to ask about', () async {
+  test('people who were let in stay so with the own number', () async {
     phone.legacy.whatsAppLink(_own);
     settings({
       'enabled': true,
-      'dm_policy': 'open',
+      'dm_policy': 'allowlist',
       'allow_from': [_ana],
     });
     final (channel, notices, _) = await update();

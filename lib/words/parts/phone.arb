@@ -118,7 +118,7 @@
     "description": "The app applies a setting"
   },
   "phoneReachNote": "In a Wi-Fi network the connection is not encrypted. Use it only where you trust everybody, or use a VPN such as Tailscale. While apps are connected, this phone uses a little more battery.",
-  "phoneReachNoteIos": "In a Wi-Fi network the connection is not encrypted. Use it only where you trust everybody, or use a VPN such as Tailscale. iOS closes the connection when you leave the app.",
+  "phoneReachNoteIos": "In a Wi-Fi network the connection is not encrypted. Use it only where you trust everybody, or use a VPN such as Tailscale. Connections go on behind other apps while your agents answer all the time.",
   "phoneAddress": "Address of this phone",
   "@phoneAddress": {
     "description": "Header above the address"
@@ -622,18 +622,11 @@
     "description": "What agents keep only in Linux are the home folders of the system there. The files on their pages are those under agentsFiles"
   },
   "phoneLinuxFilesStay": "The files on the pages of your agents are not part of it.",
-  "phoneLinuxNotHere": "Not on iPhone and iPad",
-  "phoneLinuxNotHereWhy": "iOS does not let apps run other programs. Your agents work with files, the web and everything else without them.",
   "phoneLinuxCannot": "Not on this phone",
   "@phoneLinuxCannot": {
-    "description": "An Android phone that cannot run Linux"
+    "description": "A phone that cannot run Linux"
   },
   "phoneLinuxCannotWhy": "This phone can’t run it. Your agents work with files, the web and everything else without it.",
-  "phoneLinuxLeftOut": "Not in the app from Google Play",
-  "@phoneLinuxLeftOut": {
-    "description": "The app from Google Play comes without Linux, although the phone could run it"
-  },
-  "phoneLinuxLeftOutWhy": "Google Play doesn’t let an app run programs that don’t come with it. The full edition of FlutterClaw can. It is on the page of the project on GitHub, not in the store.",
   "phoneSound": "What agents play",
   "@phoneSound": {
     "description": "Kind of notification in the settings of Android: the controls for music or a podcast that an agent plays"

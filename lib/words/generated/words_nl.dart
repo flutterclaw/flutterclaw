@@ -205,12 +205,7 @@ class WordsNl extends Words {
   String get accountsFallbacks => 'Als het niet antwoordt';
 
   @override
-  String get accountsFallbacksNone =>
-      'Voeg een tweede model toe, liefst van een andere AI-aanbieder. Het antwoordt als het eerste dat niet kan.';
-
-  @override
-  String get accountsFallbacksText =>
-      'Worden van boven naar beneden geprobeerd.';
+  String get accountsFallbacksSaved => 'Saved for all agents';
 
   @override
   String get accountsFallbackAdd => 'Reservemodel toevoegen';
@@ -458,6 +453,10 @@ class WordsNl extends Words {
       'LM Studio, of elke server die werkt zoals OpenAI of Anthropic';
 
   @override
+  String get accountsOwnServerTextInChina =>
+      'LM Studio, or any other server of your own that runs models';
+
+  @override
   String get accountsConnectedState => 'Gekoppeld';
 
   @override
@@ -677,6 +676,10 @@ class WordsNl extends Words {
   @override
   String get accountsNoneFound =>
       'Geen AI-aanbieder met die naam. Als de server ervan werkt zoals OpenAI of Anthropic, koppel die dan als ‘Je eigen server’.';
+
+  @override
+  String get accountsNoneFoundInChina =>
+      'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.';
 
   @override
   String accountsGetKey(String company) {
@@ -1075,6 +1078,13 @@ class WordsNl extends Words {
   @override
   String get accountsPicturesWho =>
       'Mogelijk met OpenAI en xAI als je een sleutel gebruikt, en met Google en OpenRouter.';
+
+  @override
+  String get accountsVoiceWhoInChina =>
+      'Possible with Groq, Mistral and OpenRouter.';
+
+  @override
+  String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
 
   @override
   String get agentsNew => 'Nieuwe agent';
@@ -1530,13 +1540,10 @@ class WordsNl extends Words {
   String get agentsFallbacks => 'Als het niet antwoordt';
 
   @override
-  String agentsFallbacksNone(String name) {
-    return 'Zonder ander model stopt $name en laat je dat weten.';
-  }
+  String get agentsFallbacksShared => 'As for all agents';
 
   @override
-  String get agentsFallbacksMore =>
-      'Ze worden in deze volgorde geprobeerd. Ze kunnen meer of minder kosten dan het eerste.';
+  String get agentsFallbacksSharedNever => 'No other model takes over';
 
   @override
   String get agentsFallbackAdd => 'Model toevoegen';
@@ -2182,6 +2189,36 @@ class WordsNl extends Words {
   String get agentsSkillsPopular => 'Populair';
 
   @override
+  String get agentsHub => 'Your ClawHub account';
+
+  @override
+  String get agentsHubText =>
+      'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.';
+
+  @override
+  String get agentsHubGet => 'Get a token';
+
+  @override
+  String get agentsHubToken => 'Token';
+
+  @override
+  String get agentsHubTokenText =>
+      'It stays in this phone’s secure storage and is only sent to ClawHub.';
+
+  @override
+  String get agentsHubNotToken => 'A token has no spaces. Copy it again.';
+
+  @override
+  String get agentsHubUnknown =>
+      'ClawHub doesn’t know this token. Copy it again, or make a new one.';
+
+  @override
+  String get agentsHubSignedIn => 'Signed in';
+
+  @override
+  String get agentsHubSignOut => 'Sign out of ClawHub';
+
+  @override
   String agentsSkillsFindMore(String name) {
     return 'Gemaakt door anderen. Elke vaardigheid wordt gecontroleerd voordat $name die gebruikt.';
   }
@@ -2634,6 +2671,13 @@ class WordsNl extends Words {
   String get appsRemove => 'Verwijderen';
 
   @override
+  String get appsAbove => 'Open apps at any time';
+
+  @override
+  String get appsAboveMore =>
+      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+
+  @override
   String get appsAway => 'Als je er niet bent';
 
   @override
@@ -2650,43 +2694,6 @@ class WordsNl extends Words {
   @override
   String get appsWakeLock =>
       'Een telefoon met een pincode, een patroon of een vingerafdruk blijft vergrendeld, en agents kunnen andere apps pas gebruiken als je hem ontgrendelt. Een vergrendeling die opengaat met vegen is geen belemmering.';
-
-  @override
-  String get appsStoreTitle => 'Niet in deze editie';
-
-  @override
-  String get appsStoreText =>
-      'Google Play staat niet toe dat apps zoals deze in andere apps tikken en lezen. De editie van GitHub kan het.';
-
-  @override
-  String get appsStoreGet => 'De editie op GitHub bekijken';
-
-  @override
-  String get appsStoreMove =>
-      'Die neemt de plaats van deze app in en behoudt de gegevens. Weigert de telefoon de installatie, verwijder dan eerst deze app. Daarbij worden de gegevens gewist, dus maak eerst een back-up onder ‘Opslag en back-up’.';
-
-  @override
-  String get appsStoreCan => 'Wat hier werkt';
-
-  @override
-  String get appsStoreOpen => 'Apps en links openen';
-
-  @override
-  String get appsStoreOpenMore =>
-      'Je agent brengt een app, een pagina of een plek op de kaart op het scherm.';
-
-  @override
-  String get appsStoreShare => 'Klaarzetten en overdragen';
-
-  @override
-  String get appsStoreShareMore =>
-      'Een bericht, een e-mail of een bestand, dat je zelf verstuurt';
-
-  @override
-  String get appsStoreClock => 'Wekkers, timers, agenda en muziek';
-
-  @override
-  String get appsStoreClockMore => 'Zonder de andere app te openen';
 
   @override
   String get askAllowed => 'Je hebt het toegestaan';
@@ -3527,6 +3534,10 @@ class WordsNl extends Words {
       'Nieuwe mensen krijgen een begroeting en wachten tot je ze toelaat';
 
   @override
+  String get channelsPolicyAskOwn =>
+      'Everybody who writes to you for the first time is told that you have to accept them, also friends and family';
+
+  @override
   String get channelsPolicyList => 'Alleen mensen op de lijst';
 
   @override
@@ -3534,11 +3545,37 @@ class WordsNl extends Words {
       'Niemand anders krijgt antwoord, en je hoort niet van ze';
 
   @override
+  String get channelsPolicyListOwn =>
+      'Nobody else gets an answer or notices anything, and your agent doesn’t see what they write';
+
+  @override
+  String get channelsPolicyOpen => 'Everybody';
+
+  @override
+  String get channelsPolicyOpenText =>
+      'Whoever writes gets an answer, also people you don’t know';
+
+  @override
+  String get channelsPolicyOpenTitle => 'Answer everybody?';
+
+  @override
+  String channelsPolicyOpenWarning(int count, int hours) {
+    return 'Every answer costs you what your AI provider charges, whoever wrote. People who are not on your list can chat with your agent and have it look things up on the web. They don’t get its memory, your files or anything else of this phone. After $count messages from one of them within an hour, your agent is silent in that chat for $hours hours.';
+  }
+
+  @override
+  String get channelsPolicyOpenNow => 'Answer everybody';
+
+  @override
   String get channelsPolicyOff => 'Geen privéberichten';
 
   @override
   String get channelsPolicyOffText =>
       'Niemand krijgt antwoord op een privébericht, ook jij niet. Groepen werken nog';
+
+  @override
+  String get channelsPolicyOffOwn =>
+      'Your agent answers only in your chat with yourself and in the groups below';
 
   @override
   String get channelsOwners => 'Eigenaren';
@@ -3552,6 +3589,10 @@ class WordsNl extends Words {
   @override
   String get channelsGroupsText =>
       'Iedereen in deze groepen kan je agent berichten sturen.';
+
+  @override
+  String get channelsGroupsOther =>
+      'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.';
 
   @override
   String get channelsOnlyMentioned => 'Antwoordt als iemand de agent noemt';
@@ -3702,6 +3743,10 @@ class WordsNl extends Words {
       'De lijst is leeg, dus niemand krijgt antwoord. Kies ‘Vraag het me bij nieuwe mensen’ tot je zelf de bot een bericht hebt gestuurd.';
 
   @override
+  String get channelsNobodyOwn =>
+      'The list is empty, so your agent answers only in your chat with yourself.';
+
+  @override
   String get channelsAddOwner => 'Jezelf toevoegen';
 
   @override
@@ -3774,10 +3819,6 @@ class WordsNl extends Words {
       'Je Signal-server toont de groepen onder /v1/groups/ en het nummer. Kopieer de ID die begint met ‘group.’.';
 
   @override
-  String get channelsFindWhatsappGroup =>
-      'WhatsApp toont de ID van een groep niet. Het is makkelijker om het nummer aan de groep toe te voegen en het daar te vermelden: de groep verschijnt dan hier en in de inbox.';
-
-  @override
   String get channelsNotTelegramPerson =>
       'Hier werkt alleen het nummer, geen naam of @gebruikersnaam.';
 
@@ -3804,10 +3845,6 @@ class WordsNl extends Words {
   @override
   String get channelsNotSignalGroup =>
       'De ID van een groep begint met ‘group.’';
-
-  @override
-  String get channelsNotWhatsappGroup =>
-      'De ID van een groep eindigt op ‘@g.us’.';
 
   @override
   String get channelsNotId => 'Een ID heeft geen spaties.';
@@ -3855,6 +3892,33 @@ class WordsNl extends Words {
 
   @override
   String get channelsGroupGone => 'Deze groep is er niet meer';
+
+  @override
+  String get channelsPeopleOwn =>
+      'When one of them writes to you, your agent answers in your chat with them. They can ask it for anything it is able to do. What needs your permission still waits for you, and only you can give it.';
+
+  @override
+  String get channelsGroupsOwn =>
+      'In a group you add, your agent answers when somebody mentions you. In all others it does nothing.';
+
+  @override
+  String channelsNoGroups(String messenger) {
+    return 'This account is in no other group on $messenger.';
+  }
+
+  @override
+  String channelsGroupSize(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get channelsSaveForLater => 'Save and connect later';
 
   @override
   String get channelsPeopleText =>
@@ -4306,6 +4370,9 @@ class WordsNl extends Words {
   String get chatKeyboard => 'Toetsenbord';
 
   @override
+  String get chatMinimize => 'Minimize';
+
+  @override
   String get chatEnd => 'Beëindigen';
 
   @override
@@ -4324,6 +4391,20 @@ class WordsNl extends Words {
 
   @override
   String get chatLoadImage => 'Laden';
+
+  @override
+  String get chatLoadImages => 'Load all';
+
+  @override
+  String chatImagesFrom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pictures',
+      one: '1 picture',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get chatMissingImage => 'Deze afbeelding kan niet worden getoond';
@@ -4481,6 +4562,19 @@ class WordsNl extends Words {
   }
 
   @override
+  String get chatAnsweredBattery =>
+      'Cheaper, because the battery is almost empty';
+
+  @override
+  String get chatAnsweredOffline =>
+      'From your own network, because there is no internet';
+
+  @override
+  String chatAnsweredThinking(String effort) {
+    return 'Thinking: $effort';
+  }
+
+  @override
   String get chatSteered => 'Verstuurd terwijl de agent bezig was';
 
   @override
@@ -4497,6 +4591,13 @@ class WordsNl extends Words {
 
   @override
   String get chatCompacted => 'Oudere berichten zijn samengevat';
+
+  @override
+  String get chatSummary => 'Summary';
+
+  @override
+  String get chatSummaryWhat =>
+      'This is what the agent remembers of the older messages. You can still read them above.';
 
   @override
   String get chatRewound => 'Je bent teruggegaan naar een eerder bericht';
@@ -4730,6 +4831,9 @@ class WordsNl extends Words {
   String get chatShare => 'Chat delen';
 
   @override
+  String get chatShareWork => 'Share with all steps';
+
+  @override
   String get chatFindOther => 'Andere chat zoeken';
 
   @override
@@ -4933,6 +5037,28 @@ class WordsNl extends Words {
   }
 
   @override
+  String get chatFirstAsk => 'How would you like to begin?';
+
+  @override
+  String chatFirstAskMore(String agent) {
+    return '$agent wants to get to know you';
+  }
+
+  @override
+  String get chatFirstWrite => 'Write';
+
+  @override
+  String chatFirstWriteMore(String agent) {
+    return '$agent says hello here in the chat';
+  }
+
+  @override
+  String get chatFirstTalk => 'Talk';
+
+  @override
+  String get chatFirstTalkMore => 'Like a short call';
+
+  @override
   String get chatIdeaMeet => 'Leer me kennen';
 
   @override
@@ -5036,9 +5162,20 @@ class WordsNl extends Words {
   }
 
   @override
+  String chatMemoryUntil(String percent, String tokens) {
+    return '$percent used. Older messages are summarized at $tokens.';
+  }
+
+  @override
   String chatMemoryHigh(String percent) {
     return '$percent gebruikt. Oudere berichten worden binnenkort samengevat.';
   }
+
+  @override
+  String get chatRoomLong => 'This chat is getting long';
+
+  @override
+  String get chatRoomSoon => 'Older messages will be summarized soon';
 
   @override
   String get chatSummarizeNow => 'Nu samenvatten';
@@ -5115,6 +5252,21 @@ class WordsNl extends Words {
 
   @override
   String get chatCommandStop => 'Commando stoppen';
+
+  @override
+  String chatCommandRuns(String command) {
+    return 'Running $command';
+  }
+
+  @override
+  String get chatLinuxTitle => 'Linux isn’t ready';
+
+  @override
+  String get chatLinuxText =>
+      'Commands run in a small Linux system inside this app. Set it up once, then send the command again.';
+
+  @override
+  String get chatLinuxSetUp => 'Set up Linux';
 
   @override
   String get chatCommandAnswer => 'Jouw antwoord';
@@ -5315,6 +5467,10 @@ class WordsNl extends Words {
   @override
   String get chatsNewsAlways =>
       'Je agents antwoorden in WhatsApp en andere berichtenapps, ook als de app gesloten is.';
+
+  @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
 
   @override
   String get chatsNewsOpen =>
@@ -5625,6 +5781,39 @@ class WordsNl extends Words {
   @override
   String deedChangeAgentsAsk(String agent) {
     return '$agent wil je agents wijzigen';
+  }
+
+  @override
+  String get deedReadServicesNow => 'Looking at the services';
+
+  @override
+  String get deedReadServicesDone => 'Looked at the services';
+
+  @override
+  String deedReadServicesAsk(String agent) {
+    return '$agent wants to see your services';
+  }
+
+  @override
+  String get deedAddServiceNow => 'Connecting a service';
+
+  @override
+  String get deedAddServiceDone => 'Connected a service';
+
+  @override
+  String deedAddServiceAsk(String agent) {
+    return '$agent wants to connect a service';
+  }
+
+  @override
+  String get deedRemoveServiceNow => 'Removing a service';
+
+  @override
+  String get deedRemoveServiceDone => 'Removed a service';
+
+  @override
+  String deedRemoveServiceAsk(String agent) {
+    return '$agent wants to remove a service';
   }
 
   @override
@@ -6542,7 +6731,7 @@ class WordsNl extends Words {
 
   @override
   String get emailFaultServers =>
-      'FlutterClaw did not find the servers of this address. Enter them below. Your mail service tells you which they are.';
+      'FlutterClaw did not find the servers of this address. Enter them yourself. Your mail service tells you which they are.';
 
   @override
   String emailFaultRefused(String server) {
@@ -8193,6 +8382,10 @@ class WordsNl extends Words {
       'Android laat FlutterClaw nu niet vanzelf starten. Het probeert het later opnieuw. Als je de app een keer opent, zijn je agents meteen bereikbaar.';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => 'Klaar';
 
   @override
@@ -8920,25 +9113,11 @@ class WordsNl extends Words {
       'De bestanden op de pagina’s van je agents horen er niet bij.';
 
   @override
-  String get phoneLinuxNotHere => 'Niet op iPhone en iPad';
-
-  @override
-  String get phoneLinuxNotHereWhy =>
-      'iOS laat apps geen andere programma’s draaien. Je agents werken ook zonder met bestanden, het web en al het andere.';
-
-  @override
   String get phoneLinuxCannot => 'Niet op deze telefoon';
 
   @override
   String get phoneLinuxCannotWhy =>
       'Deze telefoon kan het niet draaien. Je agents werken ook zonder met bestanden, het web en al het andere.';
-
-  @override
-  String get phoneLinuxLeftOut => 'Niet in de app van Google Play';
-
-  @override
-  String get phoneLinuxLeftOutWhy =>
-      'Google Play laat een app geen programma’s draaien die niet zijn meegeleverd. De volledige editie van FlutterClaw kan dat wel. Die staat op de pagina van het project op GitHub, niet in de winkel.';
 
   @override
   String get phoneSound => 'What agents play';
@@ -8961,6 +9140,16 @@ class WordsNl extends Words {
   }
 
   @override
+  String pickModelTyped(String model, String company) {
+    return 'Use $model with $company';
+  }
+
+  @override
+  String pickModelTypedMore(String company) {
+    return '$company does not list it. With a mistake in the name, it can’t answer.';
+  }
+
+  @override
   String get pickModelEmpty => 'Er is nog geen model.';
 
   @override
@@ -8976,6 +9165,29 @@ class WordsNl extends Words {
 
   @override
   String get pickModelNoImages => 'Kan geen afbeeldingen zien';
+
+  @override
+  String get pickStandInAuto => 'Automatic';
+
+  @override
+  String get pickStandInAutoMore =>
+      'Your other accounts take over, the most similar model first';
+
+  @override
+  String get pickStandInNever => 'Never';
+
+  @override
+  String get pickStandInNeverMore => 'The agent stops and tells you';
+
+  @override
+  String get pickStandInList => 'Models you choose';
+
+  @override
+  String get pickStandInListHint => 'Tap to add the first one';
+
+  @override
+  String get pickStandInListMore =>
+      'They are tried in this order. They may cost more or less than the first one.';
 
   @override
   String get pickEffort => 'Redeneren';
@@ -9102,6 +9314,29 @@ class WordsNl extends Words {
 
   @override
   String get routinesRunning => 'Bezig';
+
+  @override
+  String get routinesReminders => 'Reminders';
+
+  @override
+  String get routinesRemindersWhy =>
+      'The phone shows these by itself, without an agent or a network. To get one, ask an agent, such as “Remind me at 9 to call Ana”.';
+
+  @override
+  String get routinesRemindersLate => 'They may come late';
+
+  @override
+  String get routinesRemindersLateText =>
+      'Allow “Alarms & reminders” for FlutterClaw, and they come to the minute';
+
+  @override
+  String routinesReminderDelete(String title) {
+    return 'Delete “$title”?';
+  }
+
+  @override
+  String get routinesReminderDeleteText =>
+      'This reminder will not come any more.';
 
   @override
   String routinesFacts(String first, String second) {
@@ -10130,6 +10365,12 @@ class WordsNl extends Words {
   String get routinesKindLeave => 'Je vertrekt van een plek';
 
   @override
+  String get routinesKindBoth => 'You arrive or leave';
+
+  @override
+  String get routinesKindAfter => 'Another routine is done';
+
+  @override
   String get routinesKindWebhook => 'Een programma roept aan';
 
   @override
@@ -10138,6 +10379,30 @@ class WordsNl extends Words {
   @override
   String get routinesPageMissing =>
       'Typ het adres van een pagina, zoals example.com/news.';
+
+  @override
+  String get routinesHomeSwitch => 'May open this address';
+
+  @override
+  String get routinesHomeWhy =>
+      'It is in your own network. This routine then opens it again and again, and no other address there.';
+
+  @override
+  String get routinesHomeMissing =>
+      'This address is in your own network. Turn this on, or type another address.';
+
+  @override
+  String get routinesAfterWhich => 'Runs after';
+
+  @override
+  String get routinesAfterChoose => 'Choose one';
+
+  @override
+  String get routinesAfterMissing =>
+      'Choose the routine that runs before this one.';
+
+  @override
+  String get routinesAfterNone => 'This agent has no other routine yet.';
 
   @override
   String get routinesFile => 'Bestand';
@@ -10230,6 +10495,14 @@ class WordsNl extends Words {
       'De telefoon merkt de plek zelf op, dus dit kost weinig batterij, maar het kan enkele minuten duren. Het werkt alleen als FlutterClaw altijd de exacte locatie mag gebruiken. De telefoon vraagt dat als je opslaat.';
 
   @override
+  String get routinesCostSmallPlace =>
+      'Within 50 m, the phone often notices it late.';
+
+  @override
+  String get routinesCostAfter =>
+      'It runs when the other one ends well, and gets its answer. Up to 5 routines can follow one another.';
+
+  @override
   String get routinesCostCharger =>
       'Dit kost geen batterij. Terwijl de app gesloten is, wordt het opgemerkt zodra FlutterClaw weer draait.';
 
@@ -10298,6 +10571,23 @@ class WordsNl extends Words {
 
   @override
   String get routinesOnLeaveSomewhere => 'Als je van een plek vertrekt';
+
+  @override
+  String routinesOnBoth(String place) {
+    return 'When you arrive or leave: $place';
+  }
+
+  @override
+  String get routinesOnBothSomewhere =>
+      'When you arrive at a place or leave it';
+
+  @override
+  String routinesOnAfter(String routine) {
+    return 'After “$routine”';
+  }
+
+  @override
+  String get routinesOnAfterAnother => 'After another routine';
 
   @override
   String get routinesOnCharger => 'Als de telefoon begint op te laden';
@@ -10563,14 +10853,15 @@ class WordsNl extends Words {
       'Jij of Android heeft het gestopt. Tot je het start, antwoorden je agents alleen zolang de app open is.';
 
   @override
-  String get serverWhileOpen => 'Aan zolang de app open is';
-
-  @override
   String get serverSwitch => 'Altijd antwoorden';
 
   @override
   String get serverSwitchOn =>
       'Je agents werken ook als de app gesloten is en het scherm uit is. Android toont daarvoor een melding.';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff =>
@@ -10582,6 +10873,10 @@ class WordsNl extends Words {
   @override
   String get serverChargingWhy =>
       'Zonder oplader antwoorden agents alleen zolang de app open is.';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10970,10 +11265,6 @@ class WordsNl extends Words {
   @override
   String get serverRunNot =>
       'Zou moeten draaien, maar doet dat niet. Jij of Android heeft het gestopt. Tik hier om het te starten.';
-
-  @override
-  String get serverRunApple =>
-      'De iPhone laat agents alleen werken zolang de app open is. De servermodus houdt de app open.';
 
   @override
   String serverAccountFine(String names) {
@@ -11629,6 +11920,12 @@ class WordsNl extends Words {
   String get settingsNotifyRoutinesText => 'Het resultaat van een routine';
 
   @override
+  String get settingsNotifyReminders => 'Reminders';
+
+  @override
+  String get settingsNotifyRemindersText => 'What you wanted to be reminded of';
+
+  @override
   String get settingsNotifyProblems => 'Problemen';
 
   @override
@@ -11690,6 +11987,13 @@ class WordsNl extends Words {
   String get settingsVoiceLanguage => 'Taal die je spreekt';
 
   @override
+  String get settingsVoiceSendDictated => 'Send what I dictate';
+
+  @override
+  String get settingsVoiceSendDictatedNote =>
+      'After three seconds of silence. Otherwise it waits in the message field, where you can correct it.';
+
+  @override
   String get settingsVoiceSameAsPhone => 'Taal van de telefoon';
 
   @override
@@ -11697,6 +12001,12 @@ class WordsNl extends Words {
 
   @override
   String get settingsCallsBy => 'Account voor gesprekken';
+
+  @override
+  String get settingsCallsModel => 'Model for calls';
+
+  @override
+  String get settingsCallsModelAutoText => 'The best one the account has';
 
   @override
   String get settingsCallsVoice => 'Stem in gesprekken';
@@ -11825,6 +12135,27 @@ class WordsNl extends Words {
   @override
   String get settingsPrivacyHideNote =>
       'Anderen kunnen je chats niet lezen in het overzicht van open apps.';
+
+  @override
+  String get settingsPrivacyPictures => 'Load pictures from the web';
+
+  @override
+  String get settingsPrivacyPicturesAlways => 'Always';
+
+  @override
+  String get settingsPrivacyPicturesAsk => 'Ask';
+
+  @override
+  String get settingsPrivacyPicturesAlwaysText =>
+      'You are only asked when an address could give away something private.';
+
+  @override
+  String get settingsPrivacyPicturesAskText =>
+      'One tap loads all pictures of an answer.';
+
+  @override
+  String get settingsPrivacyPicturesNote =>
+      'Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.';
 
   @override
   String get settingsLockFace => 'Om Face ID vragen';
@@ -12542,6 +12873,13 @@ class WordsNl extends Words {
   String get settingsSetReachAlwaysMore => 'Kost meer batterij';
 
   @override
+  String get settingsSetCheaper => 'Cheaper model on an almost empty battery';
+
+  @override
+  String get settingsSetCheaperText =>
+      'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.';
+
+  @override
   String get settingsSetReliability => 'Hoe goed agents bereikbaar zijn';
 
   @override
@@ -12550,10 +12888,6 @@ class WordsNl extends Words {
 
   @override
   String get settingsSetReliabilityAuto =>
-      'De telefoon blijft wakker tijdens het opladen. Op de batterij slaapt hij waar het kan en controleert hij om de paar minuten zijn verbindingen.';
-
-  @override
-  String get settingsSetReliabilityAutoFull =>
       'De telefoon blijft wakker tijdens het opladen, en op de batterij zolang WhatsApp, Discord, Slack of Signal gekoppeld is. Anders controleert hij om de paar minuten zijn verbindingen.';
 
   @override
@@ -12607,6 +12941,11 @@ class WordsNl extends Words {
 
   @override
   String get talkWaits => 'Heeft je nodig';
+
+  @override
+  String talkOngoing(String agent) {
+    return 'Talking with $agent';
+  }
 
   @override
   String talkFiles(int count) {
@@ -12780,6 +13119,13 @@ class WordsNl extends Words {
 
   @override
   String get toolsetAgentsMore => 'Agents maken, wijzigen en verwijderen';
+
+  @override
+  String get toolsetServices => 'Services';
+
+  @override
+  String get toolsetServicesMore =>
+      'Connect services that bring more tools, and remove them';
 
   @override
   String get toolsetMessaging => 'Berichten';
@@ -13469,6 +13815,10 @@ class WordsNl extends Words {
       'Ze wachtten op iets wat de oude versie nooit opmerkte.';
 
   @override
+  String get welcomeNoteRoutinesHomePage =>
+      'They look at a device in your own network. Turn them on if they may open its address.';
+
+  @override
   String get welcomeNoteHeartbeat => 'De heartbeat is nu een routine';
 
   @override
@@ -13524,6 +13874,24 @@ class WordsNl extends Words {
   @override
   String get welcomeNoteAsksAbout =>
       'Tot nu toe kon iedereen je agent berichten sturen.';
+
+  @override
+  String welcomeNoteOpen(String channel) {
+    return 'Everybody can still write to your agent on $channel';
+  }
+
+  @override
+  String get welcomeNoteOpenAbout =>
+      'As you had chosen. People you haven’t added can now only chat and have it look things up on the web. They get nothing of your phone, your files or its memory.';
+
+  @override
+  String welcomeNoteListed(String channel) {
+    return 'On $channel, only people you add get an answer';
+  }
+
+  @override
+  String get welcomeNoteListedAbout =>
+      'Until now, others who wrote to you got a code or an answer. Now they notice nothing.';
 
   @override
   String welcomeNoteGroups(String channel) {
@@ -13609,6 +13977,13 @@ class WordsNl extends Words {
       'Sta dit toe op de pagina ‘Server’, onder ‘Apps en computers’.';
 
   @override
+  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+
+  @override
+  String get welcomeNoteGatewayKeyAbout =>
+      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
+
+  @override
   String get welcomeNoteSearch =>
       'Je agents zoeken op het web met een andere dienst';
 
@@ -13645,21 +14020,6 @@ class WordsNl extends Words {
       'Waar de browser van je agents was ingelogd, is niet overgezet.';
 
   @override
-  String get welcomeNoteClawHub => 'Je bent uitgelogd bij ClawHub';
-
-  @override
-  String get welcomeNoteClawHubAbout =>
-      'Je agents kunnen daar alleen gebruiken wat openbaar is.';
-
-  @override
-  String get welcomeNoteWebhook =>
-      'Programma’s die taken sturen, hebben een nieuw adres nodig';
-
-  @override
-  String get welcomeNoteWebhookAbout =>
-      'Het eindigt op :8642/v1/tasks. Laat onder ‘Deze telefoon’ andere agents verbinding maken om het aan te zetten. De sleutel blijft dezelfde.';
-
-  @override
   String get welcomeNoteSignal =>
       'Nieuwe Signal-berichten beginnen nieuwe chats';
 
@@ -13667,26 +14027,11 @@ class WordsNl extends Words {
   String get welcomeNoteSignalAbout => 'De oude chats kun je nog lezen.';
 
   @override
-  String get welcomeNotePlay => 'Sommige dingen zitten niet in deze versie';
+  String get welcomeNoteAppleLinux => 'Linux has to be installed again';
 
   @override
-  String get welcomeNotePlayAbout =>
-      'Deze versie kan geen andere apps besturen, geen plekken opmerken en geen Linux-commando’s uitvoeren.';
-
-  @override
-  String get welcomeNoteAppleMessengers =>
-      'Berichtenapps worden beantwoord zolang de app open is';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'De servermodus houdt de app open aan een oplader. Tik hier om het uit te proberen.';
-
-  @override
-  String get welcomeNoteApple => 'Linux zit niet in deze versie';
-
-  @override
-  String get welcomeNoteAppleAbout =>
-      'Je agents kunnen op dit apparaat geen commando’s meer uitvoeren.';
+  String get welcomeNoteAppleLinuxAbout =>
+      'The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.';
 
   @override
   String get whenNow => 'nu';

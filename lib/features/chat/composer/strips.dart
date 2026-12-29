@@ -2,6 +2,7 @@ import 'package:fc_client/fc_client.dart';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../../local/this_phone.dart' show RunningCommand;
 import '../../../words/words.dart';
 import '../chat_acts.dart';
 
@@ -59,6 +60,31 @@ class HelpersStrip extends StatelessWidget {
           )
         : null,
   );
+}
+
+/// A command that the user runs with `/sh`.
+class OwnCommandStrip extends StatelessWidget {
+  const OwnCommandStrip(this.command, {required this.onStop, super.key});
+
+  final RunningCommand command;
+  final VoidCallback onStop;
+
+  static const int _most = 60;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = context.words;
+    final line = command.command.trim().split('\n').first.characters;
+    return FcConnectionStrip(
+      icon: FcIcon.command,
+      busy: true,
+      text: words.chatCommandRuns(
+        line.length > _most ? '${line.take(_most)}…' : '$line',
+      ),
+      action: words.chatCommandStop,
+      onAction: onStop,
+    );
+  }
 }
 
 /// What answers in the chat of [details], as far as the machine tells.

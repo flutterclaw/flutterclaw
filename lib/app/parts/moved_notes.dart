@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show immutable;
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
 import '../navigation/place.dart';
+import '../services/linux_home.dart';
 
 /// Something about the move from version 1 that the user should know.
 @immutable
@@ -17,7 +18,6 @@ final class MovedNote {
     this.channelId,
     this.routineId,
     this.settings = const [],
-    this.opens,
   });
 
   final FcIcon icon;
@@ -36,9 +36,6 @@ final class MovedNote {
   /// The page of the settings where something can be done about it. Empty when
   /// there is none.
   final List<Spot> settings;
-
-  /// What helps, when that is no page of the settings.
-  final Cover? opens;
 }
 
 /// What an id is called.
@@ -87,7 +84,8 @@ Object? _groupOf(MigrationNotice notice) => switch (notice.kind) {
   MigrationNoticeKind.chatDamaged ||
   MigrationNoticeKind.chatsMissing ||
   MigrationNoticeKind.attachmentsDamaged ||
-  MigrationNoticeKind.gatewayNowLocal => null,
+  MigrationNoticeKind.gatewayStaysOpen ||
+  MigrationNoticeKind.gatewayKeyTooShort => null,
   MigrationNoticeKind.heartbeatIsRoutine => notice.values['isOn'] == true,
   MigrationNoticeKind.memoryOverLimit ||
   MigrationNoticeKind.documentCut => notice.values['agent'],
@@ -158,6 +156,7 @@ MovedNote? _noteOf(
       switch (values['reason']) {
         'noTask' => words.welcomeNoteRoutinesNoTask,
         'neverRan' => words.welcomeNoteRoutinesNeverRan,
+        'homePage' => words.welcomeNoteRoutinesHomePage,
         _ => words.welcomeNoteRoutinesAbout(text('reason')),
       },
     ),
@@ -196,7 +195,19 @@ MovedNote? _noteOf(
       words.welcomeNoteAsksAbout,
       settings: [ChannelSpot(text('channel'))],
     ),
-    MigrationNoticeKind.channelGroupsOff => MovedNote(
+    MigrationNoticeKind.channelStaysOpen => MovedNote(
+      FcIcon.profile,
+      words.welcomeNoteOpen(channel()),
+      words.welcomeNoteOpenAbout,
+      settings: [ChannelSpot(text('channel'))],
+    ),
+    MigrationNoticeKind.channelNowListed => MovedNote(
+      FcIcon.profile,
+      words.welcomeNoteListed(channel()),
+      words.welcomeNoteListedAbout,
+      settings: [ChannelSpot(text('channel'))],
+    ),
+    MigrationNoticeKind.channelGroupsGoOn => MovedNote(
       FcIcon.message,
       words.welcomeNoteGroups(channel()),
       words.welcomeNoteGroupsAbout,
@@ -266,10 +277,16 @@ MovedNote? _noteOf(
           : words.welcomeNoteModelAll,
       words.welcomeNoteModelAbout,
     ),
-    MigrationNoticeKind.gatewayNowLocal => MovedNote(
+    MigrationNoticeKind.gatewayStaysOpen => MovedNote(
       FcIcon.connection,
       words.welcomeNoteReach,
       words.welcomeNoteReachAbout,
+      settings: const [ThisPhoneSpot()],
+    ),
+    MigrationNoticeKind.gatewayKeyTooShort => MovedNote(
+      FcIcon.key,
+      words.welcomeNoteGatewayKey,
+      words.welcomeNoteGatewayKeyAbout,
       settings: const [ThisPhoneSpot()],
     ),
     MigrationNoticeKind.searchServiceUnsupported => MovedNote(
@@ -294,16 +311,6 @@ MovedNote? _noteOf(
       words.welcomeNoteBrowser,
       words.welcomeNoteBrowserAbout,
     ),
-    MigrationNoticeKind.clawHubSignInLeftOut => MovedNote(
-      FcIcon.key,
-      words.welcomeNoteClawHub,
-      words.welcomeNoteClawHubAbout,
-    ),
-    MigrationNoticeKind.webhookLeftOut => MovedNote(
-      FcIcon.connection,
-      words.welcomeNoteWebhook,
-      words.welcomeNoteWebhookAbout,
-    ),
     MigrationNoticeKind.signalStartsAnew => MovedNote(
       FcIcon.message,
       words.welcomeNoteSignal,
@@ -312,34 +319,16 @@ MovedNote? _noteOf(
   };
 }
 
-/// An iPhone lets nobody work while the app is closed. Version 1 went on for a
-/// while after it.
-MovedNote? messengersNote(Words words, {required bool isAndroid}) => isAndroid
-    ? null
-    : MovedNote(
-        FcIcon.message,
-        words.welcomeNoteAppleMessengers,
-        words.welcomeNoteAppleMessengersAbout,
-        opens: const ServerModeCover(),
-      );
-
-/// What the app on this device cannot do, although version 1 could. The version
-/// from the Play Store and the one for iPhones have neither Linux nor the
-/// control of other apps.
-MovedNote? editionNote(
+/// The Linux of version 1 on an iPhone was another one, which could not move.
+MovedNote? linuxNote(
   Words words, {
   required bool isAndroid,
-  required bool canControlScreen,
-}) => switch ((isAndroid, canControlScreen)) {
-  (true, true) => null,
-  (true, false) => MovedNote(
-    FcIcon.phone,
-    words.welcomeNotePlay,
-    words.welcomeNotePlayAbout,
-  ),
-  (false, _) => MovedNote(
-    FcIcon.phone,
-    words.welcomeNoteApple,
-    words.welcomeNoteAppleAbout,
-  ),
-};
+  required LinuxState linux,
+}) => isAndroid || linux is! LinuxMissing
+    ? null
+    : MovedNote(
+        FcIcon.terminal,
+        words.welcomeNoteAppleLinux,
+        words.welcomeNoteAppleLinuxAbout,
+        settings: const [LinuxSpot()],
+      );

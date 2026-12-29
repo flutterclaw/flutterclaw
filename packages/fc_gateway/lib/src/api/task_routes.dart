@@ -8,6 +8,7 @@ import 'conversations.dart';
 import 'idempotency.dart';
 import 'run_book.dart';
 import 'session_routes.dart';
+import 'task_door.dart' show taskPath;
 import 'turn_desk.dart';
 
 /// `POST /v1/tasks`: starts a task and does not wait for its answer, as version
@@ -26,7 +27,7 @@ final class TaskRoutes {
   final Conversations _conversations;
   final Idempotency _idempotency;
 
-  void register(ApiRoutes routes) => routes.post('/v1/tasks', _start);
+  void register(ApiRoutes routes) => routes.post(taskPath, _start);
 
   Future<HttpReply> _start(ApiCall call) async {
     final body = await call.body();

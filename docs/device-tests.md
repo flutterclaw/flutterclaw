@@ -50,8 +50,7 @@ beginning, or a part of it.
 | `ask <path>` | Asks the companion, and remembers the answer as `$answer` |
 | `shell <command>` | Android: runs a command of `adb shell` |
 
-`ios:`, `android:`, `phone:`, `tablet:` and `full:` (the edition with Linux and screen control) and `play:` (that of Google
-Play) before a step limit it to these.
+`ios:`, `android:`, `phone:` and `tablet:` before a step limit it to these.
 
 ## Running them yourself
 
@@ -59,18 +58,18 @@ Play) before a step limit it to these.
 scripts/ci/ios-devices.sh build test/devices/tour_main.dart      # on a Mac
 scripts/ci/ios-devices.sh tour light                      # or dark, text, ipad
 
-scripts/ci/android-devices.sh build full test/devices/tour_main.dart
+scripts/ci/android-devices.sh build test/devices/tour_main.dart
 scripts/ci/android-devices.sh start 36                           # on Linux with KVM
 scripts/ci/android-devices.sh tour light                  # or dark, large, tablet
 ```
 
-With `build lib/main.dart` (Android: `build full lib/main.dart`), `app` (Android: `app full`) walks through the other two journeys.
+With `build lib/main.dart`, `app` walks through the other two journeys.
 `FILM=1` makes a film on a Mac too. The machines of GitHub are too weak to do it beside a simulator.
 
 ```sh
-MODE=release scripts/ci/android-devices.sh build full lib/main.dart
+MODE=release scripts/ci/android-devices.sh build lib/main.dart
 scripts/ci/android-devices.sh start 36
-scripts/ci/android-quiet.sh full
+scripts/ci/android-quiet.sh
 ```
 
 The results are in `build/devices`. The emulator crashes now and then while an app draws, so the Android tour takes every chapter

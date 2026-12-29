@@ -1,7 +1,8 @@
 import 'package:fc_design/fc_design.dart' show FcVoiceState;
+import 'package:flutter/foundation.dart' show ValueListenable;
 
 import '../../app/look/deeds.dart';
-import '../../app/services/speech.dart' show SpeechObstacle;
+import '../../app/services/speech.dart' show Speech, SpeechObstacle;
 import '../../words/words.dart';
 import 'spoken.dart';
 import 'talk_state.dart';
@@ -28,6 +29,15 @@ TalkWords talkWords(
     TalkRest.headphonesGone => words.talkPaused,
   },
 );
+
+/// Loudness of whoever speaks. Answers are read by the voice of [speech] unless a
+/// model speaks itself.
+ValueListenable<double>? levelOf(TalkPhase phase, Speech speech) =>
+    switch (phase) {
+      Hearing(:final level) => level,
+      Speaking(:final level) => level ?? speech.voiceLevel,
+      _ => null,
+    };
 
 /// What the page shows below the orb.
 final class TalkLook {

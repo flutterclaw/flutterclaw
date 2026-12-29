@@ -1,5 +1,6 @@
 package ai.flutterclaw.fc_native
 
+import ai.flutterclaw.fc_native.apps.AppIntents
 import ai.flutterclaw.fc_native.background.BackgroundReport
 import ai.flutterclaw.fc_native.background.Leases
 import ai.flutterclaw.fc_native.background.Pulse
@@ -31,6 +32,8 @@ import ai.flutterclaw.fc_native.notices.Conversations
 import ai.flutterclaw.fc_native.notices.NoticeEvents
 import ai.flutterclaw.fc_native.notices.Notices
 import ai.flutterclaw.fc_native.notices.NoticesApi
+import ai.flutterclaw.fc_native.notices.OldReminders
+import ai.flutterclaw.fc_native.notices.Reminders
 import ai.flutterclaw.fc_native.notices.Runs
 import ai.flutterclaw.fc_native.papers.Papers
 import ai.flutterclaw.fc_native.places.Places
@@ -68,8 +71,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 
 /**
- * Implemented by the `Application` of a build that can operate other apps. The process can start
- * without an activity, so the application is the only place that is always there in time.
+ * Implemented by the `Application` of the app, which operates other apps with windows and texts of
+ * its own. The process can start without an activity, so the application is the only place that is
+ * always there in time.
  */
 interface ScreenProvider {
     val screen: ScreenHostApi
@@ -142,6 +146,7 @@ internal class FcNative private constructor(private val context: Context) {
     val noticeEvents = NoticeEvents(settings)
     private val conversations = Conversations(shortcuts)
     val notices = Notices(context, channels, conversations, openIntents)
+    val reminders = Reminders(context, settings, notices, OldReminders(context))
     val runs = Runs(context, main, channels, conversations, openIntents, serviceNotice)
 
     val playing = Playing(context, main, scope, openApp = { openIntents.pending(OpenIntents.Target.App) })
@@ -156,7 +161,7 @@ internal class FcNative private constructor(private val context: Context) {
     private val info = PhoneInfo(
         context,
         hasSandbox = sandbox.isIncluded,
-        hasScreenControl = screen != null,
+        hasScreenControl = screen != null && screen.access() != ScreenAccess.UNSUPPORTED,
     )
 
     init {
@@ -181,6 +186,7 @@ internal class FcNative private constructor(private val context: Context) {
                 override fun onAttached(isAttached: Boolean) = events.send(UiAttached(isAttached))
 
                 override fun onForeground(isForeground: Boolean) {
+                    if (isForeground) playing.userIsBack()
                     if (!isForeground || !serviceLog.wasStoppedByUser) return
                     serviceLog.userIsBack()
                     pulse.arm()
@@ -191,6 +197,7 @@ internal class FcNative private constructor(private val context: Context) {
 
     /** Connects a running engine to the contracts in `pigeons/`. */
     fun attach(messenger: BinaryMessenger) {
+        reminders.start()
         SystemHostApi.setUp(messenger, systemApi)
         NoticesHostApi.setUp(messenger, noticesApi)
         DeviceHostApi.setUp(messenger, deviceApi)
@@ -204,7 +211,8 @@ internal class FcNative private constructor(private val context: Context) {
         PlayingHostApi.setUp(messenger, playing)
         SpeechFileHostApi.setUp(messenger, speechFiles)
         SandboxHostApi.setUp(messenger, sandbox.api)
-        ScreenHostApi.setUp(messenger, screen ?: NoScreenControl(context))
+        ScreenHostApi.setUp(messenger, screen)
+        IntentsHostApi.setUp(messenger, AppIntents(context))
     }
 
     fun detach(messenger: BinaryMessenger) {
@@ -226,6 +234,7 @@ internal class FcNative private constructor(private val context: Context) {
         playing.hide()
         SandboxHostApi.setUp(messenger, null)
         ScreenHostApi.setUp(messenger, null)
+        IntentsHostApi.setUp(messenger, null)
     }
 
     private val systemApi by lazy {
@@ -242,7 +251,7 @@ internal class FcNative private constructor(private val context: Context) {
         )
     }
     private val noticesApi by lazy {
-        NoticesApi(noticeEvents, channels, notices, runs, permissions, calls)
+        NoticesApi(noticeEvents, channels, notices, runs, reminders, permissions, calls)
     }
     private val papers = Papers()
     private val lockApi by lazy { LockApi(Owner(context, ui, calls), absences, cover) }

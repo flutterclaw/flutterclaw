@@ -12,7 +12,14 @@ RoutineTrigger? triggerOf(JsonMap json) {
   switch (json.str('event')) {
     case 'page':
       final url = json.text('url');
-      return url == null ? null : PageChanges(url, every: every, text: text);
+      return url == null
+          ? null
+          : PageChanges(
+              url,
+              every: every,
+              text: text,
+              isHome: json.flag('home'),
+            );
     case 'file':
       final path = json.text('path');
       return path == null ? null : FileChanges(path, every: every, text: text);
@@ -31,7 +38,7 @@ RoutineTrigger? triggerOf(JsonMap json) {
         chat: json.text('chat'),
         text: text,
       );
-    case final event && ('arrive' || 'leave'):
+    case final event && ('arrive' || 'leave' || 'both'):
       final latitude = json.number('latitude');
       final longitude = json.number('longitude');
       final radius = json.number('radius');
@@ -41,21 +48,25 @@ RoutineTrigger? triggerOf(JsonMap json) {
         latitude: latitude.toDouble(),
         longitude: longitude.toDouble(),
         radius: radius.toDouble(),
-        isLeaving: event == 'leave',
+        way: PlaceWay.values.byName(event!),
       );
     case 'charger':
       return const ChargingBegins();
+    case 'after':
+      final id = json.text('job_id');
+      return id == null ? null : RoutineEnds(id, name: json.text('job_name'));
     default:
       return null;
   }
 }
 
 JsonMap triggerFields(RoutineTrigger trigger) => switch (trigger) {
-  PageChanges(:final url, :final every, :final text) => {
+  PageChanges(:final url, :final every, :final text, :final isHome) => {
     'event': 'page',
     'url': url,
     'minutes': every.inMinutes,
     'text': ?text,
+    if (isHome) 'home': true,
   },
   FileChanges(:final path, :final every, :final text) => {
     'event': 'file',
@@ -78,13 +89,14 @@ JsonMap triggerFields(RoutineTrigger trigger) => switch (trigger) {
     'text': ?text,
   },
   PlaceCrosses() => {
-    'event': trigger.isLeaving ? 'leave' : 'arrive',
+    'event': trigger.way.name,
     'name': trigger.name,
     'latitude': trigger.latitude,
     'longitude': trigger.longitude,
     'radius': trigger.radius,
   },
   ChargingBegins() => {'event': 'charger'},
+  RoutineEnds(:final routineId) => {'event': 'after', 'job_id': routineId},
 };
 
 TriggerNews? triggerNewsOf(JsonMap? json) => json == null

@@ -1,6 +1,7 @@
 import 'package:fc_core/fc_core.dart';
 
 import '../../api/tool.dart';
+import '../../kernel/kernel.dart';
 import '../net/safe_http.dart';
 import '../pipeline/result_shaper.dart';
 import '../schema.dart';
@@ -12,11 +13,17 @@ import 'web_page.dart';
 /// `web_extract`: the readable text of web pages.
 final class WebExtractTool extends Tool
     implements NamesTargets, OpensAddresses {
-  WebExtractTool(this._http, this._shaper);
+  WebExtractTool(this._kernel, this._http, this._shaper);
 
   static const int _maxUrls = 5;
   static const int _defaultChars = 15000;
 
+  /// Less than this is what a page says while its scripts have not run.
+  static const int _fewChars = 200;
+
+  static const String _browser = 'browser_navigate';
+
+  final Kernel _kernel;
   final SafeHttp _http;
   final ResultShaper _shaper;
 
@@ -124,14 +131,22 @@ final class WebExtractTool extends Tool
         'URL: ${page.url}',
         if (page.title.isNotEmpty) 'Title: ${oneLine(page.title, 300)}',
       ].join('\n');
+      final hasFew = page.isHtml && page.text.length < _fewChars;
+      final canBrowse = hasFew && _hasBrowser(context);
       if (page.text.isEmpty) {
         return ToolResult.error(
           '$heading\n\nThe page has no readable text. It probably needs '
-          'scripts.',
+          'scripts.${canBrowse ? ' Open it with $_browser, which runs them.' : ''}',
         );
       }
       return ToolResult(
-        text: '$heading\n\n${_shortened(page, index, limit, context)}',
+        text: [
+          heading,
+          _shortened(page, index, limit, context),
+          if (canBrowse)
+            '[This is little text. If the page needs scripts to show the rest, '
+                'open it with $_browser.]',
+        ].join('\n\n'),
         summary: page.title.isEmpty ? '${page.url}' : oneLine(page.title, 80),
       );
     } on ToolFailure catch (failure) {
@@ -146,6 +161,11 @@ final class WebExtractTool extends Tool
       );
     }
   }
+
+  /// Whether the agent can open a page in a browser that runs scripts.
+  bool _hasBrowser(ToolContext context) => _kernel.tools
+      .toolsOf(context.agentId, by: context.principal)
+      .any((tool) => tool.isEnabled && tool.descriptor.name == _browser);
 
   String _shortened(
     FetchedPage page,

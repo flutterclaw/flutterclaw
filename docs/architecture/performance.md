@@ -78,7 +78,7 @@ and 2,000 messages, and prints a table. The machines, the chats and the answers 
 of the tests, so it needs no network. On a phone:
 
 ```bash
-flutter run --profile --flavor full -t tool/bench.dart    # on an iPhone without --flavor
+flutter run --profile -t tool/bench.dart
 #   one part of it: --dart-define=ONLY=answer
 ```
 
@@ -213,6 +213,15 @@ Nothing waits for a fixed time. After a touch the agent goes on 200 ms after the
 after 350 ms when nothing changes, and after 1.5 seconds at the latest. How long that is in real apps,
 and what a picture costs, only a phone can tell.
 
+### Linux on an iPhone
+
+An iPhone runs no programs of others, so its Linux is an emulated machine
+([security.md](security.md#the-sandbox)). On a computer it has started and done its first command after 0.2 s, and a
+command that does nothing takes 17 ms. A program that calculates is thirty to sixty times slower than without the
+machine, one that waits for the network or for files much less. The tool for commands tells the agent so.
+[The table with all times](../../tool/iphone_linux/README.md#what-it-costs) also says what the machine takes of the
+memory. No phone has been measured yet.
+
 ## What clients get
 
 ```bash
@@ -338,8 +347,8 @@ while the screen is off, and compare that with the table in [energy.md](energy.m
 
 ### iOS
 
-iOS stops the app soon after it leaves the screen, so what matters is the app on the
-screen, and the background tasks.
+What matters is the app on the screen, the app behind others while it is
+[held](energy.md#an-iphone-behind-other-apps), and the background tasks. Compare a night with *Answer all the time* and one without.
 
 ```bash
 xcrun xctrace list devices

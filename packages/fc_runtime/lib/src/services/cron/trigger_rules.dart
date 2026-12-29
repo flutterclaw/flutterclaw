@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import '../../api/cron.dart';
 import '../../kernel/refuse.dart';
 import '../../tools/net/address_guard.dart';
@@ -20,10 +18,13 @@ void checkTrigger(CronTrigger trigger) {
     _checkText(text);
   }
   switch (trigger) {
-    case PageChanged(:final url):
-      final address = InternetAddress.tryParse(url.host);
-      final refusal = address != null && !isPublicAddress(address)
-          ? localTargetMessage
+    case PageChanged(:final url, :final isHome):
+      final refusal = isHome
+          ? refusalOfUrl(url, isTrusted: true)
+          : isAtHome(url)
+          ? 'This address is on this phone or in the network of the user. A '
+                'routine opens it when the user agrees to exactly this '
+                'address: set "home" to true.'
           : refusalOfUrl(url);
       if (refusal != null) throw invalid('schedule', refusal);
       if ('$url'.length > 2000) {
@@ -54,7 +55,7 @@ void checkTrigger(CronTrigger trigger) {
       if (name.length > 100) {
         throw invalid('schedule', 'The name of the place is too long.');
       }
-    case FileChanged() || WebhookCame() || ChargerConnected():
+    case FileChanged() || WebhookCame() || ChargerConnected() || RoutineEnded():
   }
 }
 

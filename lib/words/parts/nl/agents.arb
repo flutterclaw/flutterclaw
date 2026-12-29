@@ -119,8 +119,6 @@
   "agentsModelOwnMore": "Kies een model alleen voor deze agent",
   "agentsModelNoAccount": "{name} heeft een account bij een AI-aanbieder nodig.",
   "agentsFallbacks": "Als het niet antwoordt",
-  "agentsFallbacksNone": "Zonder ander model stopt {name} en laat je dat weten.",
-  "agentsFallbacksMore": "Ze worden in deze volgorde geprobeerd. Ze kunnen meer of minder kosten dan het eerste.",
   "agentsFallbackAdd": "Model toevoegen",
   "agentsFallbackSame": "Dit model wordt al gebruikt.",
   "agentsFallbackRemoved": "Model verwijderd",

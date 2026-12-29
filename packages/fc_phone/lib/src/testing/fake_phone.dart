@@ -12,6 +12,7 @@ import 'fake_health.dart';
 import 'fake_papers.dart';
 import 'fake_personal.dart';
 import 'fake_pictures.dart';
+import 'fake_planned_notices.dart';
 import 'fake_screen.dart';
 import 'fake_web.dart';
 
@@ -113,6 +114,8 @@ final class FakePhone implements Phone {
   );
   @override
   late final FakeNotices notifications = FakeNotices(_control);
+  @override
+  late final FakePlannedNotices plannedNotices = FakePlannedNotices(_control);
   @override
   late final FakeMessages messages = FakeMessages(_control);
   @override

@@ -8,21 +8,12 @@ import '../phone_tool.dart';
 import '../support/alarm_words.dart';
 import '../support/card.dart';
 import '../support/output.dart';
+import '../support/ring_times.dart';
 import '../support/schema.dart';
 
 /// Alarms and timers of the clock of the phone.
 final class AlarmTool extends PhoneTool {
   const AlarmTool();
-
-  static const List<String> _days = [
-    'mon',
-    'tue',
-    'wed',
-    'thu',
-    'fri',
-    'sat',
-    'sun',
-  ];
 
   static List<String> _actions(Phone phone) => [
     'set',
@@ -63,13 +54,13 @@ final class AlarmTool extends PhoneTool {
             '${canList ? 'list and cancel cover those this app set.' : 'This '
                       'phone\'s clock app keeps them; they cannot be listed or '
                       'cancelled from here.'}'
-            '${phone.abilities.contains(PhoneAbility.reminders) ? '' : routinesRemind}',
+            '${notifyReminds(phone)}',
         parameters: schema(
           {
             'action': action(_actions(phone)),
             'at': string('set: date and time'),
             'time': string('set: HH:MM'),
-            'weekdays': array(choice(_days), 'set with time'),
+            'weekdays': weekdaysSchema('set with time'),
             'duration_seconds': integer('timer: 1 to 86400'),
             'label': string(canList ? 'cancel: the one it has' : null),
             if (canList) 'id': string('cancel'),
@@ -128,53 +119,11 @@ final class AlarmTool extends PhoneTool {
     return Duration(seconds: seconds);
   }
 
-  /// When an alarm rings: once at a moment, or at a time of the day.
-  static ({DateTime? at, ClockTime? time, Set<int> weekdays}) _when(
-    ToolRequest request,
-  ) {
-    final args = request.arguments;
-    final at = args.moment('at');
-    final time = args.text('time', max: 8);
-    if ((at == null) == (time == null)) {
-      throw const PhoneToolError('Give either "at" or "time".');
-    }
-    final names = args.texts('weekdays', max: 7, maxLength: 9) ?? const [];
-    final weekdays = <int>{};
-    for (final name in names) {
-      final short = name.toLowerCase();
-      final day = short.length < 3 ? -1 : _days.indexOf(short.substring(0, 3));
-      if (day < 0) {
-        throw PhoneToolError('"$name" is not a day. Use ${_days.join(', ')}.');
-      }
-      weekdays.add(day + 1);
-    }
-    ClockTime? clockTime;
-    if (time != null) {
-      final match = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch(time);
-      final hour = int.tryParse(match?[1] ?? '') ?? 99;
-      final minute = int.tryParse(match?[2] ?? '') ?? 99;
-      if (hour > 23 || minute > 59) {
-        throw const PhoneToolError('"time" must be HH:MM, such as 07:30.');
-      }
-      clockTime = ClockTime(hour, minute);
-    } else {
-      final now = request.clock.now();
-      if (weekdays.isNotEmpty) {
-        throw const PhoneToolError('"weekdays" go with "time", not "at".');
-      }
-      if (at!.isDate) {
-        throw const PhoneToolError('"at" needs a time of day.');
-      }
-      if (!at.instant.isAfter(now) ||
-          at.instant.difference(now) > const Duration(days: 366)) {
-        throw const PhoneToolError('"at" must be within the next year.');
-      }
-    }
-    return (at: at?.instant, time: clockTime, weekdays: weekdays);
-  }
-
   Future<ToolResult> _set(ToolRequest request) async {
-    final (:at, :time, :weekdays) = _when(request);
+    final (:at, :time, :weekdays) = ringTimeOf(
+      request.arguments,
+      request.clock.now(),
+    );
     final label = request.arguments.text('label', max: 100);
     await request.need(PhoneAbility.alarms);
     final alarm = await request.wait(
@@ -201,8 +150,8 @@ final class AlarmTool extends PhoneTool {
     'id': alarm.id,
     'kind': alarm.isTimer ? 'timer' : 'alarm',
     'label': ?alarm.label,
-    if (alarm.time case final time?) 'time': _text(time),
-    if (alarm.weekdays.isNotEmpty) 'weekdays': _named(alarm.weekdays),
+    if (alarm.time case final time?) 'time': clockText(time),
+    if (alarm.weekdays.isNotEmpty) 'weekdays': dayNames(alarm.weekdays),
     if (alarm.nextRing case final next?) 'rings_at': zone.text(next),
   };
 
@@ -216,7 +165,10 @@ final class AlarmTool extends PhoneTool {
     final setting = (scope: 'set', label: say('setting alarms and timers'));
     switch (action) {
       case 'set':
-        final (:at, :time, :weekdays) = _when(request);
+        final (:at, :time, :weekdays) = ringTimeOf(
+          request.arguments,
+          request.clock.now(),
+        );
         return card(
           say,
           say('Set an alarm'),
@@ -281,13 +233,4 @@ final class AlarmTool extends PhoneTool {
         );
     }
   }
-
-  static String _text(ClockTime time) =>
-      '${time.hour.toString().padLeft(2, '0')}:'
-      '${time.minute.toString().padLeft(2, '0')}';
-
-  static List<String> _named(Set<int> weekdays) => [
-    for (var day = 1; day <= 7; day++)
-      if (weekdays.contains(day)) _days[day - 1],
-  ];
 }

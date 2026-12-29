@@ -26,6 +26,7 @@ final class HttpListener {
     required List<GatewayModule> modules,
     required this.hosts,
     required this.origins,
+    this._isUnderAnyName,
   }) : _modules = List.unmodifiable(modules);
 
   /// For logs and the settings screen.
@@ -38,6 +39,10 @@ final class HttpListener {
   /// May change at any time. Whoever is connected already stays.
   HostRule hosts;
   OriginRule origins;
+
+  /// Requests that [hosts] does not concern. Their answers must need a key, so
+  /// that a page whose name was turned to the phone learns nothing from them.
+  final bool Function(String method, String path)? _isUnderAnyName;
 
   final Gate _gate = Gate();
   late final ReplyWriter _replies = ReplyWriter(name);
@@ -201,7 +206,9 @@ final class HttpListener {
 
   HttpReply? _guard(HttpRequest raw) {
     final host = raw.headers.value(HttpHeaders.hostHeader);
-    if (!hosts.allows(host)) {
+    final isUnderAnyName =
+        _isUnderAnyName?.call(raw.method, raw.uri.path) ?? false;
+    if (!isUnderAnyName && !hosts.allows(host)) {
       return _error(
         400,
         'Invalid Host header. Use the address of this phone, or add the name '

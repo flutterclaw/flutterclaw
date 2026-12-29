@@ -18,6 +18,7 @@ final class FetchedPage {
     required this.title,
     required this.text,
     this.wasCut = false,
+    this.isHtml = false,
   });
 
   /// After redirects.
@@ -27,6 +28,9 @@ final class FetchedPage {
 
   /// The page was larger than the download limit.
   final bool wasCut;
+
+  /// Scripts may show more than what is in [text].
+  final bool isHtml;
 }
 
 /// Reads an address written by the model. A missing scheme means HTTPS.
@@ -129,6 +133,7 @@ Future<FetchedPage> pageOf(
       title: page.title,
       text: page.markdown,
       wasCut: wasCut,
+      isHtml: true,
     );
   }
   return FetchedPage(

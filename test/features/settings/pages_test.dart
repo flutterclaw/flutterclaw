@@ -11,6 +11,7 @@ import 'package:flutterclaw/app/services/log_book.dart';
 import 'package:flutterclaw/app/services/notices.dart';
 import 'package:flutterclaw/app/services/speech.dart';
 import 'package:flutterclaw/app/state/preferences.dart' show LockAfter;
+import 'package:flutterclaw/features/settings/voice_preferences.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 import 'package:flutterclaw/words/words.dart' show MeasureWords;
 import 'package:logging/logging.dart' show Level;
@@ -82,6 +83,15 @@ void main() {
     expect(app.speech.said.single, startsWith('Hello.'));
   });
 
+  testWidgets('what is dictated is sent when the user says so', (tester) async {
+    final app = await _open(tester, const VoiceSpot());
+    final sends = VoicePreferences(app.preferences)
+        .sendsDictated(isFromBefore: false);
+    expect(sends.value, isFalse);
+    await _tap(tester, 'Send what I dictate');
+    expect(sends.value, isTrue);
+  });
+
   testWidgets('notifications are asked for when the user wants them', (
     tester,
   ) async {
@@ -128,21 +138,45 @@ void main() {
     expect(app.navigator.place.covers.whereType<AddAccountCover>(), isNotEmpty);
   });
 
+  testWidgets('no live calls are offered in mainland China', (tester) async {
+    await _open(
+      tester,
+      const VoiceSpot(),
+      // Tall enough to build the whole page.
+      look: const FcLook(DesignLanguage.material, size: Size(393, 3000)),
+      arrange: (app) => app.thisPhone.accounts.isInMainlandChina.value = true,
+    );
+    expect(find.text('Live calls'), findsNothing);
+    expect(find.textContaining('Gemini'), findsNothing);
+  });
+
   testWidgets('who holds live calls, and with which voice', (tester) async {
     final app = await _open(
       tester,
       const VoiceSpot(),
       arrange: (app) => app.thisPhone.voiceCalls.setup.value = const CallSetup(
         providers: ['gemini'],
+        models: [
+          (provider: 'gemini', id: 'gemini-live-1', name: 'Gemini Live 1'),
+          (provider: 'gemini', id: 'gemini-4-live', name: 'Gemini 4 Live'),
+        ],
         voices: ['Kore', 'Puck'],
       ),
     );
     await tester.scrollUntilVisible(find.text('Voice in calls'), 200);
+    await _tap(tester, 'Model for calls');
+    expect(find.text('The best one the account has'), findsOneWidget);
+    await _tap(tester, 'Gemini 4 Live');
     await _tap(tester, 'Voice in calls');
     await _tap(tester, 'Puck');
     await _tap(tester, 'Account for calls');
     await _tap(tester, 'Off');
-    expect(app.thisPhone.calls, ['call voice Puck', 'calls by off']);
+    expect(app.thisPhone.calls, [
+      'call model gemini-4-live',
+      'call voice Puck',
+      'calls by off',
+    ]);
+    expect(find.text('Model for calls'), findsNothing);
     expect(find.text('Voice in calls'), findsNothing);
     expect(find.text('Off'), findsOneWidget);
   });
@@ -716,7 +750,7 @@ void main() {
       final row = find.byType(FcSwitchRow);
       await tester.tap(row);
       await tester.pumpAndSettle();
-      expect(app.thisPhone.calls, ['set gateway.peer_api true']);
+      expect(app.thisPhone.calls, ['set gateway.peer_api false']);
       app.thisPhone.calls.clear();
       await tester.tap(row);
       await tester.pumpAndSettle();

@@ -177,7 +177,13 @@ void main() {
     expect(app.outside.isScreenKeptOn, isFalse);
     expect(app.outside.isScreenDimmed, isFalse);
     expect(find.text('Not charging'), findsOneWidget);
-    expect(find.textContaining('Connect the charger'), findsOneWidget);
+    // The agents of an iPhone go on behind the lock.
+    expect(find.text(shownWords.serverDimUnplugged), findsOneWidget);
+    app.thisPhone.settings['energy.mode'] = 'charging';
+    app.serverWatch.now(isCharging: false, battery: 53);
+    await tester.pump();
+    await tester.pump();
+    expect(find.text(shownWords.serverModeUnplugged), findsOneWidget);
 
     app.serverWatch.now(isCharging: true);
     await tester.pump();

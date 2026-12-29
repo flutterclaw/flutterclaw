@@ -37,16 +37,5 @@
   "appsWake": "Nyalakan layar",
   "appsWakeMore": "Untuk rutinitas dan pesan dari Anda selagi ponsel tergeletak. Agen lalu memakai aplikasi lain seolah-olah Anda sudah membuka kunci ponsel.",
   "appsWakeOffMore": "Hanya ponsel yang menjawab terus-menerus yang bisa melakukan ini. Aktifkan itu di “Server”.",
-  "appsWakeLock": "Ponsel dengan PIN, pola, atau sidik jari tetap terkunci, dan agen tidak bisa memakai aplikasi lain sampai Anda membuka kuncinya. Kunci yang terbuka dengan geser bukan halangan.",
-  "appsStoreTitle": "Tidak ada di edisi ini",
-  "appsStoreText": "Google Play tidak mengizinkan aplikasi seperti ini mengetuk dan membaca di aplikasi lain. Edisi dari GitHub bisa.",
-  "appsStoreGet": "Lihat edisi di GitHub",
-  "appsStoreMove": "Edisi itu menggantikan aplikasi ini dan menyimpan datanya. Jika ponsel menolak memasangnya, hapus dulu aplikasi ini. Menghapusnya akan menghapus datanya, jadi buat cadangan di “Penyimpanan” sebelumnya.",
-  "appsStoreCan": "Yang berfungsi di sini",
-  "appsStoreOpen": "Membuka aplikasi dan link",
-  "appsStoreOpenMore": "Agen Anda menampilkan aplikasi, halaman, atau tempat di peta ke layar.",
-  "appsStoreShare": "Menyiapkan lalu menyerahkan",
-  "appsStoreShareMore": "Pesan, email, atau file, yang Anda kirim sendiri",
-  "appsStoreClock": "Alarm, timer, kalender, dan musik",
-  "appsStoreClockMore": "Tanpa membuka aplikasi lain itu"
+  "appsWakeLock": "Ponsel dengan PIN, pola, atau sidik jari tetap terkunci, dan agen tidak bisa memakai aplikasi lain sampai Anda membuka kuncinya. Kunci yang terbuka dengan geser bukan halangan."
 }

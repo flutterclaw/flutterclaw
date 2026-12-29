@@ -464,7 +464,7 @@ enum PlaceAccess {
   /// The user has not allowed the location at all times.
   denied,
 
-  /// This phone or this edition of the app cannot do it.
+  /// This phone cannot do it.
   unsupported,
 }
 
@@ -533,6 +533,7 @@ final class DeviceStatus {
     this.isMetered = false,
     this.isForeground = true,
     this.placeAccess = PlaceAccess.unsupported,
+    this.isInMainlandChina = false,
   });
 
   final String deviceName;
@@ -560,4 +561,8 @@ final class DeviceStatus {
 
   /// Whether [HostServices.places] can tell anything.
   final PlaceAccess placeAccess;
+
+  /// Whether the region of the phone, or of the account of its app store, is
+  /// mainland China. Companies without a license there are then not offered.
+  final bool isInMainlandChina;
 }

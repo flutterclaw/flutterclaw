@@ -13,8 +13,10 @@ import '../../kernel/refuse.dart';
 import '../media/media_models.dart';
 import '../shared/names.dart';
 import 'credential_vault.dart';
+import 'offering.dart';
 import 'provider_auth.dart';
 import 'provider_settings.dart';
+import 'stand_ins.dart';
 
 final Logger _log = Logger('fc.models');
 
@@ -40,8 +42,12 @@ final class LocalModels
   /// one.
   final Set<String> _asked = {};
 
+  late final StandIns _standIns = StandIns(_kernel, _settings, _offering);
+
   /// Providers that are being disconnected right now.
   final Set<String> _leaving = {};
+
+  late final Offering _offering = Offering(_kernel, _settings, _vault);
 
   // For the model client.
 
@@ -71,7 +77,10 @@ final class LocalModels
     final known = _kernel.llm.knownProviders;
     final added = _settings.addedIds;
     final ids = {for (final info in known) info.id, ...added};
-    final views = [for (final id in ids) ?_view(id)];
+    final views = [
+      for (final id in ids)
+        if (!_offering.withholds(id)) ?_view(id),
+    ];
     // Connected ones first, otherwise in the order of the backend.
     return [
       ...views.where((view) => view.isConfigured),
@@ -112,7 +121,7 @@ final class LocalModels
               problem.message,
               provider: id,
             ),
-      modelCount: _kernel.llm.catalog.modelsOf(id).length,
+      modelCount: _offering.of(id, _kernel.llm.catalog.modelsOf(id)).length,
       summary: info?.summary,
       keyHint: info?.keyHint,
       isLocal: config.isLocal,
@@ -147,10 +156,14 @@ final class LocalModels
       ModelRef.tryParse(_kernel.setting('model.default', ''));
 
   @override
-  List<ModelRef> get defaultFallbacks => [
-    for (final item in _kernel.setting('model.fallbacks', const <Object?>[]))
-      if (item is String) ?ModelRef.tryParse(item),
-  ];
+  List<ModelRef>? get defaultFallbacks =>
+      switch (_kernel.config.value('model.fallbacks')) {
+        final List<Object?> chosen => [
+          for (final item in chosen)
+            if (item is String) ?ModelRef.tryParse(item),
+        ],
+        _ => null,
+      };
 
   @override
   Future<void> setDefault(ModelRef model, {List<ModelRef>? fallbacks}) async {
@@ -161,10 +174,22 @@ final class LocalModels
       'model': {
         'default': '$model',
         if (fallbacks != null)
-          'fallbacks': [
-            for (final fallback in fallbacks.toSet())
-              if (fallback != model) '$fallback',
-          ],
+          'fallbacks': [for (final fallback in fallbacks.toSet()) '$fallback'],
+      },
+    });
+    _changed();
+  }
+
+  @override
+  Future<void> setFallbacks(List<ModelRef>? fallbacks) async {
+    for (final ref in fallbacks ?? const <ModelRef>[]) {
+      _requireAdded(ref.provider);
+    }
+    await _kernel.config.patch({
+      'model': {
+        'fallbacks': fallbacks == null
+            ? null
+            : [for (final fallback in fallbacks.toSet()) '$fallback'],
       },
     });
     _changed();
@@ -172,6 +197,21 @@ final class LocalModels
 
   @override
   ModelRef? modelOf(AgentProfile agent) => agent.model ?? defaultModel;
+
+  @override
+  List<ModelRef> standInsOf(
+    AgentProfile agent,
+    ModelRef model, {
+    int tokens = 0,
+  }) {
+    final chosen = agent.fallbacks ?? defaultFallbacks;
+    if (chosen != null && chosen.isEmpty) return const [];
+    final others = {...?chosen}..remove(model);
+    // The only model of a list can have become the one that is used.
+    return others.isEmpty
+        ? _standIns.of(model, tokens: tokens)
+        : others.toList();
+  }
 
   @override
   ModelInfo info(ModelRef ref) {
@@ -187,7 +227,11 @@ final class LocalModels
     String providerId, {
     bool refresh = false,
   }) async {
-    final known = _kernel.llm.catalog.modelsOf(providerId);
+    if (_offering.withholds(providerId)) return const [];
+    final known = _offering.of(
+      providerId,
+      _kernel.llm.catalog.modelsOf(providerId),
+    );
     final config = _settings.find(providerId);
     final isOwn = config != null && (config.isLocal || config.isCustom);
     if (!refresh &&
@@ -205,7 +249,7 @@ final class LocalModels
       final models = await _kernel.llm.discoverModels(config);
       _asked.add(providerId);
       _changed();
-      return models;
+      return _offering.of(providerId, models);
     } on LlmException catch (error) {
       if (refresh) rethrow;
       _log.info('No model list from $providerId: ${error.failure.name}');
@@ -227,6 +271,7 @@ final class LocalModels
         'A provider id has up to 64 lowercase letters, digits, - and _.',
       );
     }
+    _offering.require(providerId);
     final address = baseUrl == null
         ? null
         : ProviderSettings.checkedAddress(baseUrl);
@@ -349,7 +394,10 @@ final class LocalModels
 
   /// The first provider somebody connects should just work.
   Future<void> _chooseDefault(String providerId) async {
-    final suggested = _settings.known(providerId)?.defaultModel;
+    var suggested = _settings.known(providerId)?.defaultModel;
+    if (suggested != null && _offering.leavesOut(providerId, suggested)) {
+      suggested = null;
+    }
     final model = suggested != null
         ? ModelRef(providerId, suggested)
         : (await modelsOf(providerId)).firstOrNull?.ref;
@@ -361,6 +409,7 @@ final class LocalModels
 
   @override
   Future<ProviderLogin> startLogin(String providerId) async {
+    _offering.require(providerId);
     final config = _settings.configFor(providerId);
     if (config == null) throw notFound('provider', 'No such provider.');
     final auth = authOf(_settings.known(providerId), config);
@@ -427,15 +476,20 @@ final class LocalModels
     }
     _kernel.llm.resetHealth(providerId);
 
-    final fallbacks = defaultFallbacks
-        .where((ref) => ref.provider != providerId)
-        .toList();
+    final before = defaultFallbacks;
+    final fallbacks = [
+      for (final ref in before ?? const <ModelRef>[])
+        if (ref.provider != providerId) ref,
+    ];
     final wasDefault = defaultModel?.provider == providerId;
     await _kernel.config.patch({
       'model': {
         if (wasDefault) 'default': null,
-        if (fallbacks.length != defaultFallbacks.length)
-          'fallbacks': [for (final ref in fallbacks) '$ref'],
+        // A list that nothing is left of was no wish to have none.
+        if (before != null && fallbacks.length != before.length)
+          'fallbacks': fallbacks.isEmpty
+              ? null
+              : [for (final ref in fallbacks) '$ref'],
       },
     });
     if (wasDefault) {
@@ -450,6 +504,7 @@ final class LocalModels
   /// Reads the keychain once, so that [providers] is right also after
   /// `state.db` was lost. Called when the runtime starts.
   Future<void> refreshAccounts() async {
+    _offering.watch(_changed);
     var hasChanged = false;
     for (final id in _settings.addedIds) {
       try {
@@ -464,6 +519,8 @@ final class LocalModels
     }
     if (hasChanged) _changed();
   }
+
+  Future<void> close() => _offering.close();
 
   /// Updates prices, windows and names of known models. Called by the
   /// housekeeping; the client decides whether it is time and the connection is

@@ -37,6 +37,9 @@ final class SlowSystem implements NativeSystem {
   Stream<SystemEvent> get events => _system.events;
 
   @override
+  Future<String?> storeCountry() => _system.storeCountry();
+
+  @override
   Future<void> acquireLease(NativeLease lease) async {
     requested.add(lease);
     await _wait();
@@ -71,8 +74,13 @@ final class SlowSystem implements NativeSystem {
   Future<void> updateService(NativeServiceNotice notice) =>
       _system.updateService(notice);
 
+  int serviceStops = 0;
+
   @override
-  Future<void> stopService() => _system.stopService();
+  Future<void> stopService() {
+    serviceStops++;
+    return _system.stopService();
+  }
 
   /// Each time the service was told how to go on.
   final List<NativeServiceUpkeep> upkeeps = [];

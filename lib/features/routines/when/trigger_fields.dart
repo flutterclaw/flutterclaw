@@ -1,3 +1,4 @@
+import 'package:fc_client/fc_client.dart' show Routine;
 import 'package:fc_design/fc_design.dart';
 import 'package:fc_phone/fc_phone.dart'
     show PhoneAbility, PhoneFailed, PhoneUnavailable;
@@ -20,10 +21,14 @@ class TriggerFields extends ConsumerStatefulWidget {
     required this.draft,
     required this.onChanged,
     required this.showsProblem,
+    required this.others,
     super.key,
   });
 
   final TriggerDraft draft;
+
+  /// The routines this one can run after.
+  final List<Routine> others;
   final ValueChanged<TriggerDraft> onChanged;
 
   /// The user has tried to save.
@@ -35,6 +40,7 @@ class TriggerFields extends ConsumerStatefulWidget {
 
 class _TriggerFieldsState extends ConsumerState<TriggerFields> {
   static const _paces = [
+    Duration(minutes: 5),
     Duration(minutes: 15),
     Duration(minutes: 30),
     Duration(hours: 1),
@@ -43,7 +49,7 @@ class _TriggerFieldsState extends ConsumerState<TriggerFields> {
     Duration(hours: 12),
     Duration(days: 1),
   ];
-  static const List<double> _radii = [100, 200, 500, 1000, 5000];
+  static const List<double> _radii = [50, 100, 200, 500, 1000, 5000];
 
   late final _address = TextEditingController(text: _draft.address);
   late final _path = TextEditingController(text: _draft.path);
@@ -116,9 +122,21 @@ class _TriggerFieldsState extends ConsumerState<TriggerFields> {
               keyboardType: TextInputType.url,
               autocorrect: false,
               pasteButton: true,
-              error: _errorOf(_draft.address, words.routinesPageMissing),
+              error: _draft.url == null
+                  ? _errorOf(_draft.address, words.routinesPageMissing)
+                  : null,
               onChanged: (value) => _change(_draft.copyWith(address: value)),
             ),
+            if (_draft.isHome)
+              FcSwitchRow(
+                title: words.routinesHomeSwitch,
+                subtitle: widget.showsProblem && !_draft.agreesToHome
+                    ? words.routinesHomeMissing
+                    : words.routinesHomeWhy,
+                value: _draft.agreesToHome,
+                onChanged: (value) =>
+                    _change(_draft.copyWith(agreesToHome: value)),
+              ),
             _onlyWith(words),
             _pace(words),
           ],
@@ -136,7 +154,10 @@ class _TriggerFieldsState extends ConsumerState<TriggerFields> {
           ],
           TriggerKind.mail => _mail(words),
           TriggerKind.message => _message(words),
-          TriggerKind.arrive || TriggerKind.leave => _place(words),
+          TriggerKind.arrive ||
+          TriggerKind.leave ||
+          TriggerKind.both => _place(words),
+          TriggerKind.after => _after(words),
           TriggerKind.charger || TriggerKind.webhook => const [],
         },
       ],
@@ -152,6 +173,8 @@ class _TriggerFieldsState extends ConsumerState<TriggerFields> {
       TriggerKind.message => words.routinesKindMessage,
       TriggerKind.arrive => words.routinesKindArrive,
       TriggerKind.leave => words.routinesKindLeave,
+      TriggerKind.both => words.routinesKindBoth,
+      TriggerKind.after => words.routinesKindAfter,
       TriggerKind.charger => words.routinesOnCharger,
       TriggerKind.webhook => words.routinesKindWebhook,
     };
@@ -162,7 +185,14 @@ class _TriggerFieldsState extends ConsumerState<TriggerFields> {
     TriggerKind.file ||
     TriggerKind.mail => words.routinesCostLooks,
     TriggerKind.message => words.routinesCostMessage,
-    TriggerKind.arrive || TriggerKind.leave => words.routinesCostPlace,
+    TriggerKind.arrive || TriggerKind.leave || TriggerKind.both =>
+      _draft.radius < 100
+          ? '${words.routinesCostPlace} ${words.routinesCostSmallPlace}'
+          : words.routinesCostPlace,
+    TriggerKind.after =>
+      widget.showsProblem && !_draft.isComplete
+          ? words.routinesAfterMissing
+          : words.routinesCostAfter,
     TriggerKind.charger => words.routinesCostCharger,
     TriggerKind.webhook => words.routinesCostWebhook,
   };
@@ -269,6 +299,30 @@ class _TriggerFieldsState extends ConsumerState<TriggerFields> {
           ),
         ),
       _onlyWith(words),
+    ];
+  }
+
+  List<Widget> _after(Words words) {
+    final others = widget.others;
+    final chosen = others
+        .where((routine) => routine.id == _draft.routineId)
+        .firstOrNull;
+    return [
+      if (others.isEmpty)
+        FcRow(title: words.routinesAfterNone)
+      else
+        _menu<Routine?>(
+          title: words.routinesAfterWhich,
+          values: others,
+          chosen: chosen,
+          label: (routine) => routine?.name ?? words.routinesAfterChoose,
+          onChosen: (routine) => _change(
+            _draft.copyWith(
+              before: () =>
+                  routine == null ? null : (id: routine.id, name: routine.name),
+            ),
+          ),
+        ),
     ];
   }
 

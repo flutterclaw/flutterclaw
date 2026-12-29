@@ -114,35 +114,34 @@ The files are in `build/release/`.
 
 | File | For |
 |---|---|
-| `flutterclaw-<version>-<build>-play.aab` | Google Play |
-| `flutterclaw-<version>-<build>-full.apk` | GitHub |
+| `flutterclaw-<version>-<build>.aab` | Google Play |
+| `flutterclaw-<version>-<build>.apk` | GitHub |
 | `flutterclaw-<version>-<build>.ipa` | App Store Connect |
 
 Without `android/key.properties` the script stops. `--debug-signing` builds anyway, for tests only, and marks the
 files `debug-signed`.
 
-### The two Android editions
+### The app for Android
 
-Both have the id `ai.flutterclaw.flutterclaw` and need Android 8 or later.
+Google Play and GitHub get the same app, with the id `ai.flutterclaw.flutterclaw`. It needs Android 8 or later.
 
-- `play` follows the rules of Google Play.
-- `full` adds the Linux sandbox, operating other apps, reading notifications of other apps, access to photos, watching places while the
-  app is closed, and asking directly for the exception from battery optimization.
+A phone can change from one to the other, and from version 1 to this one, only if both carry the same signature. With Play App
+Signing, that means giving Google your own app signing key. The Play Console shows the certificate it uses under **App signing**:
+compare it with the one in step 4.
 
-A phone can change from one to the other only if both carry the same signature. With Play App Signing, that means
-giving Google your own app signing key. The Play Console shows the certificate it uses under **App signing**: compare it with the one
-in step 4.
+The programs of the Linux sandbox have to lie on the phone as files. `useLegacyPackaging` in `android/app/build.gradle.kts` says so to
+the APK, and to the App Bundle for the APKs that Google Play makes from it.
 
-F-Droid itself takes neither: the code that reads QR codes is not free software (ML Kit of Google), and `full` holds programs that
-were built before.
+F-Droid itself does not take the app: the code that reads QR codes is not free software (ML Kit of Google), and the programs of the
+sandbox were built before.
 
 Android will ask for a developer whose identity is known also for apps that do not come from a store, country by country since
-September 2026. Register the package name and the key of `full` in the
+September 2026. Register the package name and the key in the
 Play Console (or in the [Android Developer Console](https://developer.android.com/developer-verification)), or phones in those
 countries will refuse the APK.
 
-`scripts/ci/check-apk.sh <apk> <play|full>` fails when an APK holds what its edition must not, or grew too large.
-It runs on Linux. To check the `play` edition, build its APK with `flutter build apk --release --flavor play`.
+`scripts/ci/check-apk.sh <apk>` fails when an APK lacks the service or the permission of an ability or a program of the sandbox, or
+grew too large. It runs on Linux.
 
 ## 6. Publish on GitHub
 
@@ -152,16 +151,16 @@ First bring the work to `master`: the app and the stores show the privacy policy
 git tag v2.0.0
 git push origin v2.0.0
 awk '/^## /{n++; next} n==1' CHANGELOG.md > build/notes.md    # only the newest version
-gh release create v2.0.0 --title "v2.0.0" --notes-file build/notes.md build/release/flutterclaw-2.0.0-21-full.apk
+gh release create v2.0.0 --title "v2.0.0" --notes-file build/notes.md build/release/flutterclaw-2.0.0-21.apk
 ```
 
 Add `--draft` to look at it first.
 
 ## 7. The Linux sandbox
 
-Only `full` has it. It has two parts.
+It has two parts on Android and two on iOS.
 
-**PRoot** runs the Linux programs. Its binaries are in the repository, under `android/app/src/full/jniLibs`. To
+**PRoot** runs the Linux programs on Android. Its binaries are in the repository, under `android/app/src/main/jniLibs`. To
 build them again:
 
 ```sh
@@ -176,10 +175,18 @@ repository, so `git status` shows no difference. On a Mac this has not been trie
 To move to a newer PRoot, change the commit in the script, build, and run `scripts/ci/sandbox-conformance.sh`. Do
 not go back behind `60df4f2a`: older ones let a failed hard link move files of the app.
 
+**The machine** runs them on an iPhone or iPad. Its engine is compiled with the app from C
+(`packages/fc_native/ios/fc_native/Sources/FcVm`). The kernel and the program that starts everything in it lie in
+`packages/fc_native/ios/fc_native/Sources/fc_native/Machine`; build them again with `tool/iphone_linux/build.sh`, which names
+the version of Linux and its checksum. Change the version in `assets/licenses/iphone-linux.txt` with it: the license of Linux
+wants everybody who gets the app to find the source it was built from. Attach the archive of the source to the release on
+GitHub too, so that this does not depend on kernel.org.
+
 **The root file system** is not in the app. The phone downloads the Alpine minimal root file system from
 `dl-cdn.alpinelinux.org` when the sandbox is first installed, and checks its SHA-256. To move to a newer Alpine,
 change the version, sizes and checksums in
-`packages/fc_native/android/src/main/kotlin/ai/flutterclaw/fc_native/sandbox/SystemImage.kt`.
+`packages/fc_native/android/src/main/kotlin/ai/flutterclaw/fc_native/sandbox/SystemImage.kt` and in
+`packages/fc_native/ios/fc_native/Sources/fc_native/Sandbox/SystemImage.swift`.
 
 ## 8. The stores
 
@@ -191,32 +198,140 @@ and age are in [store-listing.md](store-listing.md).
 - **App Store:** upload the `.ipa` with [Transporter](https://apps.apple.com/app/transporter/id1450874784). After some minutes it is
   in App Store Connect under **TestFlight**. Install it from there over version 1, then choose the build in the version you submit,
   with a phased release.
-  China asks for a permit of its own for services with an AI, and the app offers providers that have none there. Unless you have one, leave
-  out mainland China under **Pricing and Availability**.
+  China asks for a permit of its own for services with an AI, and Apple once refused the app for offering companies
+  that have none there (guideline 5). The app does not offer them on a phone whose region is China mainland or whose App
+  Store account is Chinese; [models.md](models.md#in-mainland-china) lists them. Check it before you submit:
+  - On a phone without any account, set the first language to 简体中文 and the region to China mainland. **Models and
+    accounts** and **Connect an account** name none of those companies, **Settings → Voice** has no live calls, and a
+    search of the settings for “claude” finds nothing.
+  - On an iPhone with a sandbox account of the Chinese App Store the same is true whatever the language. Only a real
+    phone shows this.
+  - With an account that was connected before, that account is still there and answers.
 
 The icons are drawn by `python3 scripts/make-icons.py` from `assets/logo.png`: a light, a dark and a tinted one for iOS, two layers
 for Android. On a Mac with Xcode 26 or later you can go one step further and make a layered icon in Icon Composer from the same
 picture, so that Liquid Glass can work with it.
 
-### Google Play (`play`)
+### Google Play
 
-Everything here is under **Policy and programs → App content**, except the listing.
+The Play Console finds the permissions in the App Bundle and shows a form for some of them under **Policy and programs → App content**.
+"Before" says whether version 1 had the permission in its manifest. Look at what was answered then, and change it where it is not
+true any more.
 
-| What the app has | What Play asks for |
+| Permission or service | Before | What Play shows |
+|---|---|---|
+| Accessibility service (`ScreenService`) | yes | A declaration with a video |
+| `QUERY_ALL_PACKAGES` | yes | A declaration |
+| `ACCESS_BACKGROUND_LOCATION` | yes | A declaration with a video |
+| `READ_MEDIA_IMAGES`, `READ_MEDIA_VISUAL_USER_SELECTED` | new | A declaration for photos and videos |
+| `FOREGROUND_SERVICE_CONNECTED_DEVICE` | new, before `DATA_SYNC` and `REMOTE_MESSAGING` | A declaration with a video |
+| `FOREGROUND_SERVICE_MICROPHONE` | new | The same |
+| `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | new | The same |
+| Health Connect: steps, heart rate, sleep, all energy | yes | The declaration for health apps, with a reason for each type |
+| Health Connect: distance, exercise, resting heart rate, active energy, oxygen, weight | new | The same. Version 1 also asked for writing steps, which this one does not |
+| Contacts | yes | A declaration, once the app is built for Android 17 (`targetSdk` 37). Exact location gets one too |
+| `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, `SYSTEM_ALERT_WINDOW` | yes | No form |
+| `USE_EXACT_ALARM` | new | A declaration that alarms or a calendar are a core function of the app |
+| Notifications of other apps (`PostedListener`) | new | No form. It belongs to the data safety form |
+| Microphone, camera, calendar, activity | camera and activity are new | The data safety form. What the agent reads goes to the provider of the model that the user chose, so it is **collected** and **shared** |
+| Answers written by a model | | The declaration about AI-generated content, and a way to report an answer: **Report this answer** in its menu |
+
+There are no notices that fill the screen, so the form for these does not appear.
+
+Texts to paste. Each says what the app really does; change them with the app.
+
+**Accessibility service**
+
+```text
+FlutterClaw is an AI assistant that runs on the phone. With the accessibility service, an assistant does in other apps what its user asks for, such as opening an app, reading what is there, tapping and typing. The user turns the service on in the settings, after a page that explains it, and allows each app by name. A bar shows which assistant works, with a button to stop it, and touching the screen pauses it. Paying, and writing to somebody new, is asked each time. Passwords, password managers, payment apps and the permission dialogs of the system are off limits. Texts and pictures of the screen go only to the AI provider that the user has chosen, while a task runs. The app is not made only for people with disabilities, and says so (isAccessibilityTool is false).
+```
+
+Video: **Settings → What agents can use → Use other apps**, the switch in the settings, *Try it*, the card, the bar and *Stop*.
+
+**All apps (QUERY_ALL_PACKAGES)**
+
+```text
+The assistant opens and operates the apps that its user names, whichever they are, so it has to find any app on the phone by its name. The app also refuses to operate password managers, payment and banking apps, and has to recognize them. The list is read when an assistant needs it. It is not used for advertising or analytics and not sold.
+```
+
+**Location in the background**
+
+```text
+The user can make a routine that runs when they arrive at or leave a place, for example "When I leave work, tell me what to buy". Android has to report the place while the app is closed. The permission is asked for only when such a routine is saved, after the app has said what it is for. The places stay on the phone; the AI provider learns only the name the user gave the place and whether they came or went.
+```
+
+Video: **Routines → New routine → Repeat → When something happens → You arrive somewhere**, then the question.
+
+**Photos**
+
+```text
+The assistant can look at the newest photos when its user asks for it in a chat or from a messenger, for example "What does the receipt say that I just photographed?". The user may be away from the phone then, so the photo picker of the system cannot be used. The app reads only what the request needs, and works with "Selected photos" too. When the user adds a picture to a message, the photo picker is used.
+```
+
+**Exact alarms (USE_EXACT_ALARM)**
+
+```text
+The user asks an assistant to remind them at a time, for example "Remind me at 9 to call Ana". The phone keeps the reminder and shows it at that minute, also while the app is closed and without a network. The user sees all reminders in a list in the app and can delete them. Exact alarms are used for nothing else.
+```
+
+**Foreground service: connectedDevice** ([help](https://support.google.com/googleplay/android-developer/answer/13392821))
+
+```text
+The phone is the server of the user's own assistants. The service keeps the connections to the user's computers and messengers (WhatsApp, Telegram, Signal, Discord, Slack), so that a message to an assistant is answered while the app is closed. Without it, messages stay unanswered. A notice shows that it runs and has a button to stop it. The user chooses when it runs under Settings, When agents can be reached.
+```
+
+Video: set up an agent with an account, connect a messenger, leave the app, write from another phone.
+
+**Foreground service: microphone**
+
+```text
+A spoken conversation with an assistant, which the user starts in the app, goes on while the screen is off or another app is open. A notice shows it and ends it.
+```
+
+Video: a live call (an account of Google Gemini) that goes on while the screen is off.
+
+**Foreground service: mediaPlayback**
+
+```text
+An assistant can play music or a podcast that its user asks for. The sound goes on while the screen is off or another app is open, with its controls on the lock screen. The service runs only while something plays, and up to ten minutes into a pause.
+```
+
+Video: an agent that plays a podcast, then the app left and the controls on the lock screen.
+
+**Health Connect**, the same reason for each type
+
+```text
+The user asks an assistant about their own data, for example "How did I sleep this week?" or "Did I walk more than last month?". The app reads the type that the question needs, when it is asked, and shows the answer in the chat. It writes nothing, and the data is never used for advertising.
+```
+
+**Contacts**
+
+```text
+The assistant finds people by name while it works, for example "Write to Ana that I am late", and saves new ones when it is asked to. A picker cannot do that, because the user does not have the phone in hand when they write from a messenger.
+```
+
+### If a store ever complains
+
+Nothing has to be taken out before. Each ability is a few lines, and the rest of the app goes on without them. A release for one store
+only is made from a branch without these lines.
+
+| Ability | What to remove |
 |---|---|
-| Foreground service of the type `connectedDevice` | A declaration with a video: the user sets up an agent with an account, or chooses **All the time** under **Settings → Advanced → When agents can be reached**, and the app keeps the connections to the computers and messengers of the user. Without it, messages to the agent stay unanswered ([help](https://support.google.com/googleplay/android-developer/answer/13392821)) |
-| Foreground service of the type `microphone` | The same, with a video of a live call (an account of Google Gemini) that goes on while the screen is off |
-| Foreground service of the type `mediaPlayback` | The same, with a video of an agent that plays a podcast: the sound goes on after leaving the app, with its controls on the lock screen. It runs only while something plays, and up to ten minutes into a pause |
-| Health Connect: steps, distance, exercise, heart rate, sleep, energy, oxygen, weight | The declaration for health apps, with a reason for each type, and the same reasons in the privacy policy |
-| Location while the app is used | The data safety form. No declaration: that is only for location in the background |
-| Microphone, camera, calendar, contacts, activity | The data safety form. What the agent reads goes to the provider of the model that the user chose, so it is **collected** and **shared** |
-| Contacts, for finding and saving people | A declaration, once the app is built for Android 17 (`targetSdk` 37). The reason: an agent is a personal assistant that finds people by name while it works, which a picker cannot do. Exact location gets one too |
-| Answers written by a model | The declaration about AI-generated content, and a way to report an answer: **Report this answer** in its menu |
-| Notifications | Nothing. The user is asked on the phone |
+| Using other apps | In `android/app/src/main/AndroidManifest.xml` the service `.screen.ScreenService` and the activity `.screen.WakeActivity`. The app then shows nothing about it |
+| Reading notifications | There the service `ai.flutterclaw.fc_native.posted.PostedListener`, and `PhoneAbility.notifications` in `lib/device/permissions/abilities.dart` |
+| All apps | There the permission `QUERY_ALL_PACKAGES`. Agents still know the apps with an icon, by the `queries` |
+| Opening apps at any time | There `SYSTEM_ALERT_WINDOW`, and the section with `appsAbove` in `lib/features/lending/apps/other_apps_page.dart` |
+| Waiting for places | There `ACCESS_BACKGROUND_LOCATION`. The app then says that this phone cannot notice places |
+| Newest photos | There `READ_MEDIA_IMAGES`, `READ_MEDIA_VISUAL_USER_SELECTED` and `READ_EXTERNAL_STORAGE`, and `PhoneAbility.photos` for Android in `abilities.dart` |
+| The direct question about the battery | There `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`. The same button then opens the list of the system |
+| Staying awake for messengers | In `lib/boot/life/reachability.dart`, `upkeepOf`: `NativeHold.whileCharging` in its last case |
+| Health | There the lines `android.permission.health.*` that are not wanted |
+| Live calls with the screen off | In `packages/fc_native/android/src/main/AndroidManifest.xml` the permission `FOREGROUND_SERVICE_MICROPHONE` and the type `microphone` of the service |
+| Sound that goes on after leaving the app | There the permission `FOREGROUND_SERVICE_MEDIA_PLAYBACK` and the service with the type `mediaPlayback` |
+| Reminders to the minute | There the permission `USE_EXACT_ALARM`, and the limit `maxSdkVersion` of `SCHEDULE_EXACT_ALARM`. Reminders may then come late until the user allows them in the settings, and the app says so |
+| Linux | `android/app/src/main/jniLibs`. The app then says that there is none on this phone |
 
-The app asks for none of the permissions with a declaration of their own beyond these: no exact alarms, no location in
-the background, no photo access (the picker of the system needs none), no list of installed apps, no accessibility
-service, no access to notifications, no direct question about battery optimization. `check-apk.sh` fails if one slips into `play`.
+Take the same names out of `scripts/ci/check-apk.sh` and of `ManifestTest.kt`, which make sure that nothing gets lost by accident.
 
 ### App Store
 
@@ -225,8 +340,10 @@ service, no access to notifications, no direct question about battery optimizati
 - Every permission in `ios/Runner/Info.plist` has a text that says why. Keep them true.
 - On the iPhone the app reads Health data and writes entries the user asks for. Say so in the privacy answers, and never use
   that data for advertising. On Android it only reads: the manifest asks Health Connect for no permission to write.
-- Background modes: `audio` for voice conversations, of which a live call goes on while the iPhone is locked, `fetch` and `processing` for routines. Explain them in the
-  review notes.
+- Background modes: `audio` for voice conversations, of which a live call goes on while the iPhone is locked, for what an agent plays, and for the
+  silent sound with which the agents go on answering ([energy.md](architecture/energy.md#an-iphone-behind-other-apps)), `fetch` and `processing` for
+  routines. Explain them in the review notes. If Apple ever asks about the silent sound, guideline 2.5.4 is the one to look at, and the
+  default to change is that of `energy.mode`, in `availabilityOf` (`lib/boot/life/reachability.dart`).
 - Location "always" is for routines that wait for a place. The notes for the reviewers say how to see it.
 - The app asks for the local network, to reach your computers and to be reached by them. Explain how a reviewer
   can try it, with an account of a model provider in the review notes.

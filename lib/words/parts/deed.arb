@@ -291,6 +291,36 @@
       }
     }
   },
+  "deedReadServicesNow": "Looking at the services",
+  "deedReadServicesDone": "Looked at the services",
+  "deedReadServicesAsk": "{agent} wants to see your services",
+  "@deedReadServicesAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedAddServiceNow": "Connecting a service",
+  "deedAddServiceDone": "Connected a service",
+  "deedAddServiceAsk": "{agent} wants to connect a service",
+  "@deedAddServiceAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedRemoveServiceNow": "Removing a service",
+  "deedRemoveServiceDone": "Removed a service",
+  "deedRemoveServiceAsk": "{agent} wants to remove a service",
+  "@deedRemoveServiceAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
   "deedReadMailNow": "Reading your email",
   "deedReadMailDone": "Read your email",
   "deedReadMailAsk": "{agent} wants to read your email",

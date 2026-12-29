@@ -484,17 +484,11 @@ abstract class Words {
   /// **'If it doesn’t answer'**
   String get accountsFallbacks;
 
-  /// No description provided for @accountsFallbacksNone.
+  /// Message after the user chose who answers when a model does not
   ///
   /// In en, this message translates to:
-  /// **'Add a second model, best from another AI provider. It answers when the first one can’t.'**
-  String get accountsFallbacksNone;
-
-  /// No description provided for @accountsFallbacksText.
-  ///
-  /// In en, this message translates to:
-  /// **'Tried from top to bottom.'**
-  String get accountsFallbacksText;
+  /// **'Saved for all agents'**
+  String get accountsFallbacksSaved;
 
   /// No description provided for @accountsFallbackAdd.
   ///
@@ -898,6 +892,12 @@ abstract class Words {
   /// **'LM Studio, or any server that works like OpenAI or Anthropic'**
   String get accountsOwnServerText;
 
+  /// Takes the place of accountsOwnServerText on a phone in mainland China. Must not name a company
+  ///
+  /// In en, this message translates to:
+  /// **'LM Studio, or any other server of your own that runs models'**
+  String get accountsOwnServerTextInChina;
+
   /// State of an account
   ///
   /// In en, this message translates to:
@@ -1233,6 +1233,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'No AI provider with that name. If its server works like OpenAI or Anthropic, connect it as “Your own server”.'**
   String get accountsNoneFound;
+
+  /// Takes the place of accountsNoneFound on a phone in mainland China. Quotes accountsOwnServer. Must not name a company
+  ///
+  /// In en, this message translates to:
+  /// **'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.'**
+  String get accountsNoneFoundInChina;
 
   /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
@@ -1815,6 +1821,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Possible with OpenAI and xAI if you use a key, and with Google and OpenRouter.'**
   String get accountsPicturesWho;
+
+  /// Takes the place of accountsVoiceWho on a phone in mainland China. Must not name other companies
+  ///
+  /// In en, this message translates to:
+  /// **'Possible with Groq, Mistral and OpenRouter.'**
+  String get accountsVoiceWhoInChina;
+
+  /// Takes the place of accountsPicturesWho on a phone in mainland China. Must not name other companies
+  ///
+  /// In en, this message translates to:
+  /// **'Possible with OpenRouter.'**
+  String get accountsPicturesWhoInChina;
 
   /// No description provided for @agentsNew.
   ///
@@ -2536,17 +2554,17 @@ abstract class Words {
   /// **'If it doesn’t answer'**
   String get agentsFallbacks;
 
-  /// name is an agent.
+  /// Choice for one agent: it does what is set for all agents
   ///
   /// In en, this message translates to:
-  /// **'Without another model, {name} stops and tells you.'**
-  String agentsFallbacksNone(String name);
+  /// **'As for all agents'**
+  String get agentsFallbacksShared;
 
-  /// No description provided for @agentsFallbacksMore.
+  /// No description provided for @agentsFallbacksSharedNever.
   ///
   /// In en, this message translates to:
-  /// **'They are tried in this order. They may cost more or less than the first one.'**
-  String get agentsFallbacksMore;
+  /// **'No other model takes over'**
+  String get agentsFallbacksSharedNever;
 
   /// No description provided for @agentsFallbackAdd.
   ///
@@ -3544,6 +3562,60 @@ abstract class Words {
   /// **'Popular'**
   String get agentsSkillsPopular;
 
+  /// Button and title of a sheet. ClawHub is a website with skills that others have made
+  ///
+  /// In en, this message translates to:
+  /// **'Your ClawHub account'**
+  String get agentsHub;
+
+  /// Why somebody may want to sign in. ClawHub limits how often one internet address may ask
+  ///
+  /// In en, this message translates to:
+  /// **'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.'**
+  String get agentsHubText;
+
+  /// Row that opens the page of ClawHub where one makes a token
+  ///
+  /// In en, this message translates to:
+  /// **'Get a token'**
+  String get agentsHubGet;
+
+  /// Label of a field: what ClawHub gives somebody who is signed in there, for use in programs
+  ///
+  /// In en, this message translates to:
+  /// **'Token'**
+  String get agentsHubToken;
+
+  /// No description provided for @agentsHubTokenText.
+  ///
+  /// In en, this message translates to:
+  /// **'It stays in this phone’s secure storage and is only sent to ClawHub.'**
+  String get agentsHubTokenText;
+
+  /// No description provided for @agentsHubNotToken.
+  ///
+  /// In en, this message translates to:
+  /// **'A token has no spaces. Copy it again.'**
+  String get agentsHubNotToken;
+
+  /// No description provided for @agentsHubUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'ClawHub doesn’t know this token. Copy it again, or make a new one.'**
+  String get agentsHubUnknown;
+
+  /// State: the phone has a token for ClawHub
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in'**
+  String get agentsHubSignedIn;
+
+  /// No description provided for @agentsHubSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of ClawHub'**
+  String get agentsHubSignOut;
+
   /// name is an agent.
   ///
   /// In en, this message translates to:
@@ -4282,6 +4354,18 @@ abstract class Words {
   /// **'Remove'**
   String get appsRemove;
 
+  /// Row with a switch of Android behind it. Agents can open an app, a page or the map although the user has another app in front of them
+  ///
+  /// In en, this message translates to:
+  /// **'Open apps at any time'**
+  String get appsAbove;
+
+  /// Below appsAbove. The quoted words are the name of the page in the settings of Android, in the language of the user
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.'**
+  String get appsAboveMore;
+
   /// No description provided for @appsAway.
   ///
   /// In en, this message translates to:
@@ -4311,72 +4395,6 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'A phone with a PIN, a pattern or a fingerprint stays locked, and agents can’t use other apps until you unlock it. A lock that opens with a swipe is no obstacle.'**
   String get appsWakeLock;
-
-  /// No description provided for @appsStoreTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Not in this edition'**
-  String get appsStoreTitle;
-
-  /// No description provided for @appsStoreText.
-  ///
-  /// In en, this message translates to:
-  /// **'Google Play doesn’t allow apps like this one to tap and read in other apps. The edition from GitHub can do it.'**
-  String get appsStoreText;
-
-  /// Opens a web page with the downloads
-  ///
-  /// In en, this message translates to:
-  /// **'See the edition on GitHub'**
-  String get appsStoreGet;
-
-  /// No description provided for @appsStoreMove.
-  ///
-  /// In en, this message translates to:
-  /// **'It takes the place of this app and keeps its data. If the phone refuses to install it, remove this app first. That deletes its data, so make a backup under Storage before.'**
-  String get appsStoreMove;
-
-  /// No description provided for @appsStoreCan.
-  ///
-  /// In en, this message translates to:
-  /// **'What works here'**
-  String get appsStoreCan;
-
-  /// No description provided for @appsStoreOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'Open apps and links'**
-  String get appsStoreOpen;
-
-  /// No description provided for @appsStoreOpenMore.
-  ///
-  /// In en, this message translates to:
-  /// **'Your agent brings an app, a page or a place on the map to the screen.'**
-  String get appsStoreOpenMore;
-
-  /// No description provided for @appsStoreShare.
-  ///
-  /// In en, this message translates to:
-  /// **'Prepare and hand over'**
-  String get appsStoreShare;
-
-  /// No description provided for @appsStoreShareMore.
-  ///
-  /// In en, this message translates to:
-  /// **'A message, a mail or a file, which you send yourself'**
-  String get appsStoreShareMore;
-
-  /// No description provided for @appsStoreClock.
-  ///
-  /// In en, this message translates to:
-  /// **'Alarms, timers, calendar and music'**
-  String get appsStoreClock;
-
-  /// No description provided for @appsStoreClockMore.
-  ///
-  /// In en, this message translates to:
-  /// **'Without opening the other app'**
-  String get appsStoreClockMore;
 
   /// No description provided for @askAllowed.
   ///
@@ -4894,10 +4912,10 @@ abstract class Words {
   /// **'Write to your agents from the messengers you already use.'**
   String get channelsText;
 
-  /// No description provided for @channelsBackgroundIos.
+  /// On the page of a messenger, on an iPhone. The button next to it is channelsBackgroundSetUp
   ///
   /// In en, this message translates to:
-  /// **'iPhones don’t keep apps connected in the background. Messages get an answer while FlutterClaw is open.'**
+  /// **'Messages are also answered while you use other apps or the phone is locked. If iOS has ended the app, open it once.'**
   String get channelsBackgroundIos;
 
   /// No description provided for @channelsBackgroundAndroid.
@@ -5161,7 +5179,7 @@ abstract class Words {
   /// Below “My own number”
   ///
   /// In en, this message translates to:
-  /// **'You write to your agent in your chat with yourself. It doesn’t see your other chats, and nobody else gets an answer.'**
+  /// **'You write to your agent in your chat with yourself. Nobody else gets an answer or notices anything until you add them, and your agent doesn’t see your other chats.'**
   String get channelsWhatsappSelfText;
 
   /// A choice: the user links another number, which people write to
@@ -5185,7 +5203,7 @@ abstract class Words {
   /// The honest warning before linking
   ///
   /// In en, this message translates to:
-  /// **'WhatsApp does not allow unofficial programs like this one, and it may block a number that uses one. Don’t link a number you can’t do without.'**
+  /// **'WhatsApp does not allow unofficial programs like this one, and it may block a number that uses one, above all one that writes to many strangers. Don’t link a number you can’t do without.'**
   String get channelsWhatsappRiskText;
 
   /// Title of a step: typing the phone number of the WhatsApp account
@@ -5755,7 +5773,7 @@ abstract class Words {
   /// No description provided for @channelsAnswersText.
   ///
   /// In en, this message translates to:
-  /// **'Everybody who may write here talks to this agent, with its memory and its tools.'**
+  /// **'Everybody you let in talks to this agent, with its memory and its tools.'**
   String get channelsAnswersText;
 
   /// No description provided for @channelsNoAgent.
@@ -5788,6 +5806,12 @@ abstract class Words {
   /// **'New people get a greeting and wait until you let them in'**
   String get channelsPolicyAskText;
 
+  /// Below “Ask me about new people”, when the user has linked the WhatsApp number they use themselves
+  ///
+  /// In en, this message translates to:
+  /// **'Everybody who writes to you for the first time is told that you have to accept them, also friends and family'**
+  String get channelsPolicyAskOwn;
+
   /// No description provided for @channelsPolicyList.
   ///
   /// In en, this message translates to:
@@ -5800,6 +5824,42 @@ abstract class Words {
   /// **'Nobody else gets an answer, and you don’t hear about them'**
   String get channelsPolicyListText;
 
+  /// Below “Only people on the list”, when the user has linked the WhatsApp number they use themselves
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody else gets an answer or notices anything, and your agent doesn’t see what they write'**
+  String get channelsPolicyListOwn;
+
+  /// Choice: whoever writes gets an answer from the agent, also strangers
+  ///
+  /// In en, this message translates to:
+  /// **'Everybody'**
+  String get channelsPolicyOpen;
+
+  /// No description provided for @channelsPolicyOpenText.
+  ///
+  /// In en, this message translates to:
+  /// **'Whoever writes gets an answer, also people you don’t know'**
+  String get channelsPolicyOpenText;
+
+  /// Title of the question before “Everybody” is turned on
+  ///
+  /// In en, this message translates to:
+  /// **'Answer everybody?'**
+  String get channelsPolicyOpenTitle;
+
+  /// Warning in the question before “Everybody” is turned on, and below the choices while it is on. {count} is about 60, {hours} about 6
+  ///
+  /// In en, this message translates to:
+  /// **'Every answer costs you what your AI provider charges, whoever wrote. People who are not on your list can chat with your agent and have it look things up on the web. They don’t get its memory, your files or anything else of this phone. After {count} messages from one of them within an hour, your agent is silent in that chat for {hours} hours.'**
+  String channelsPolicyOpenWarning(int count, int hours);
+
+  /// Button that confirms “Everybody”
+  ///
+  /// In en, this message translates to:
+  /// **'Answer everybody'**
+  String get channelsPolicyOpenNow;
+
   /// Choice: the agent answers only in groups
   ///
   /// In en, this message translates to:
@@ -5811,6 +5871,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Nobody gets an answer to a direct message, not even you. Groups still work'**
   String get channelsPolicyOffText;
+
+  /// Below “No direct messages”, when the user has linked the WhatsApp number they use themselves
+  ///
+  /// In en, this message translates to:
+  /// **'Your agent answers only in your chat with yourself and in the groups below'**
+  String get channelsPolicyOffOwn;
 
   /// Header: accounts of the user, who may do everything. The same word as in “This account becomes an owner”
   ///
@@ -5835,6 +5901,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Everybody in these groups can write to your agent.'**
   String get channelsGroupsText;
+
+  /// Below the list of groups in which the agent answers. any other group: one that is not on the list
+  ///
+  /// In en, this message translates to:
+  /// **'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.'**
+  String get channelsGroupsOther;
 
   /// No description provided for @channelsOnlyMentioned.
   ///
@@ -5863,10 +5935,10 @@ abstract class Words {
   /// Below “Show what it has read”
   ///
   /// In en, this message translates to:
-  /// **'People see it on the messages your agent answers'**
+  /// **'People see the blue ticks and that your agent is typing, on the messages it answers'**
   String get channelsReadReceiptsText;
 
-  /// Option for the chat with oneself
+  /// Option for a number that the user also writes with: each answer begins with the name of the agent
   ///
   /// In en, this message translates to:
   /// **'Name above its answers'**
@@ -5875,7 +5947,7 @@ abstract class Words {
   /// Below “Name above its answers”
   ///
   /// In en, this message translates to:
-  /// **'Without it, answers look as if you wrote them yourself'**
+  /// **'Without it, answers look as if you wrote them yourself, also to other people'**
   String get channelsSignedText;
 
   /// Switch: a voice note in this messenger also gets a spoken answer
@@ -6031,7 +6103,7 @@ abstract class Words {
   /// No description provided for @channelsFirstSelfText.
   ///
   /// In en, this message translates to:
-  /// **'In WhatsApp, open the chat with yourself and write there. Your agent answers in it.'**
+  /// **'In WhatsApp, open the chat with yourself and write there. Your agent answers in it. If it should also answer other people, add them below.'**
   String get channelsFirstSelfText;
 
   /// Button that opens WhatsApp
@@ -6057,6 +6129,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'The list is empty, so nobody gets an answer. Choose “Ask me about new people” until you have written to the bot yourself.'**
   String get channelsNobody;
+
+  /// Below “Only people on the list”, when the user has linked the WhatsApp number they use themselves
+  ///
+  /// In en, this message translates to:
+  /// **'The list is empty, so your agent answers only in your chat with yourself.'**
+  String get channelsNobodyOwn;
 
   /// Button below the accounts of the user, and title of the sheet it opens
   ///
@@ -6184,12 +6262,6 @@ abstract class Words {
   /// **'Your Signal server lists its groups under /v1/groups/ and its number. Copy the ID that begins with “group.”.'**
   String get channelsFindSignalGroup;
 
-  /// Where to find what identifies a group in WhatsApp
-  ///
-  /// In en, this message translates to:
-  /// **'WhatsApp does not show the ID of a group. It is easier to add the number to the group and to mention it there: the group then appears here and in the inbox.'**
-  String get channelsFindWhatsappGroup;
-
   /// Below a field, after something wrong was typed. So are the other keys with Not
   ///
   /// In en, this message translates to:
@@ -6231,12 +6303,6 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'The ID of a group begins with “group.”'**
   String get channelsNotSignalGroup;
-
-  /// A wrong ID of a group
-  ///
-  /// In en, this message translates to:
-  /// **'The ID of a group ends with “@g.us”.'**
-  String get channelsNotWhatsappGroup;
 
   /// No description provided for @channelsNotId.
   ///
@@ -6321,6 +6387,36 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'This group is not here any more'**
   String get channelsGroupGone;
+
+  /// Below the people who may write, when the user has linked the WhatsApp number they use themselves
+  ///
+  /// In en, this message translates to:
+  /// **'When one of them writes to you, your agent answers in your chat with them. They can ask it for anything it is able to do. What needs your permission still waits for you, and only you can give it.'**
+  String get channelsPeopleOwn;
+
+  /// Below the groups, when the user has linked the WhatsApp number they use themselves
+  ///
+  /// In en, this message translates to:
+  /// **'In a group you add, your agent answers when somebody mentions you. In all others it does nothing.'**
+  String get channelsGroupsOwn;
+
+  /// Instead of the list of groups to choose from. {messenger} is WhatsApp
+  ///
+  /// In en, this message translates to:
+  /// **'This account is in no other group on {messenger}.'**
+  String channelsNoGroups(String messenger);
+
+  /// How many people are in a group
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 member} other{{count} members}}'**
+  String channelsGroupSize(int count);
+
+  /// Button when the messenger can’t be reached now. The phone then goes on trying by itself
+  ///
+  /// In en, this message translates to:
+  /// **'Save and connect later'**
+  String get channelsSaveForLater;
 
   /// No description provided for @channelsPeopleText.
   ///
@@ -6982,11 +7078,17 @@ abstract class Words {
   /// **'Captions'**
   String get chatCaptions;
 
-  /// Button: leaves the spoken conversation and types instead
+  /// Button: makes the page of a spoken conversation small and shows the chat, to write there. The conversation goes on
   ///
   /// In en, this message translates to:
   /// **'Keyboard'**
   String get chatKeyboard;
+
+  /// Button: makes the page of a spoken conversation small. It goes on in a strip above the other pages
+  ///
+  /// In en, this message translates to:
+  /// **'Minimize'**
+  String get chatMinimize;
 
   /// Ends a spoken conversation
   ///
@@ -7023,6 +7125,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Load'**
   String get chatLoadImage;
+
+  /// Button: loads all pictures from the internet that an answer shows, not only the next one
+  ///
+  /// In en, this message translates to:
+  /// **'Load all'**
+  String get chatLoadImages;
+
+  /// Title of a card for pictures from the internet that are not loaded yet. Their sites stand below it
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 picture} other{{count} pictures}}'**
+  String chatImagesFrom(int count);
 
   /// No description provided for @chatMissingImage.
   ///
@@ -7240,6 +7354,24 @@ abstract class Words {
   /// **'Answered by {model}'**
   String chatAnsweredBy(String model);
 
+  /// Below an answer, after chatAnsweredBy: why this model answered and not the usual one
+  ///
+  /// In en, this message translates to:
+  /// **'Cheaper, because the battery is almost empty'**
+  String get chatAnsweredBattery;
+
+  /// Below an answer, after chatAnsweredBy: why this model answered and not the usual one
+  ///
+  /// In en, this message translates to:
+  /// **'From your own network, because there is no internet'**
+  String get chatAnsweredOffline;
+
+  /// Below an answer for which the message asked for more or less thought. effort is how much it thought, such as “High” or “Off”
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking: {effort}'**
+  String chatAnsweredThinking(String effort);
+
   /// Below a message that the user sent while the agent was busy
   ///
   /// In en, this message translates to:
@@ -7275,6 +7407,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Older messages were summarized'**
   String get chatCompacted;
+
+  /// Title of a sheet with what the agent keeps of the older messages of a chat
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get chatSummary;
+
+  /// No description provided for @chatSummaryWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'This is what the agent remembers of the older messages. You can still read them above.'**
+  String get chatSummaryWhat;
 
   /// Mark in the chat: what came after that message is gone
   ///
@@ -7648,6 +7792,12 @@ abstract class Words {
   /// **'Share chat'**
   String get chatShare;
 
+  /// Button below “Share chat”: the file also has the tools the agent used, the beginning of their results, and the model
+  ///
+  /// In en, this message translates to:
+  /// **'Share with all steps'**
+  String get chatShareWork;
+
   /// No description provided for @chatFindOther.
   ///
   /// In en, this message translates to:
@@ -7930,6 +8080,42 @@ abstract class Words {
   /// **'{agent} on {machine} answers with {model}'**
   String chatAnswersWithOn(String agent, String machine, String model);
 
+  /// Question in the empty chat of a new agent that can hold calls. The two answers below it are Write and Talk
+  ///
+  /// In en, this message translates to:
+  /// **'How would you like to begin?'**
+  String get chatFirstAsk;
+
+  /// Below the question how to begin
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} wants to get to know you'**
+  String chatFirstAskMore(String agent);
+
+  /// Answer to How would you like to begin?
+  ///
+  /// In en, this message translates to:
+  /// **'Write'**
+  String get chatFirstWrite;
+
+  /// No description provided for @chatFirstWriteMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} says hello here in the chat'**
+  String chatFirstWriteMore(String agent);
+
+  /// Answer to How would you like to begin? It begins a call with the agent
+  ///
+  /// In en, this message translates to:
+  /// **'Talk'**
+  String get chatFirstTalk;
+
+  /// No description provided for @chatFirstTalkMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Like a short call'**
+  String get chatFirstTalkMore;
+
   /// Suggestion in the empty chat of a new agent. The user speaks to the agent
   ///
   /// In en, this message translates to:
@@ -8110,11 +8296,29 @@ abstract class Words {
   /// **'{percent} used. When it is full, older messages are summarized.'**
   String chatMemoryLow(String percent);
 
+  /// tokens is a number with its unit, such as “100K tokens”
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} used. Older messages are summarized at {tokens}.'**
+  String chatMemoryUntil(String percent, String tokens);
+
   /// No description provided for @chatMemoryHigh.
   ///
   /// In en, this message translates to:
   /// **'{percent} used. Older messages will be summarized soon.'**
   String chatMemoryHigh(String percent);
+
+  /// What a screen reader says for a ring at the message field that fills up. A tap shows how full the chat is
+  ///
+  /// In en, this message translates to:
+  /// **'This chat is getting long'**
+  String get chatRoomLong;
+
+  /// The same ring, when it is nearly full
+  ///
+  /// In en, this message translates to:
+  /// **'Older messages will be summarized soon'**
+  String get chatRoomSoon;
 
   /// No description provided for @chatSummarizeNow.
   ///
@@ -8241,6 +8445,30 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Stop command'**
   String get chatCommandStop;
+
+  /// Line above the message field while a command runs that the user wrote after /sh. Next to it stands “Stop command”
+  ///
+  /// In en, this message translates to:
+  /// **'Running {command}'**
+  String chatCommandRuns(String command);
+
+  /// No description provided for @chatLinuxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Linux isn’t ready'**
+  String get chatLinuxTitle;
+
+  /// Shown when the user writes a command after /sh and Linux is not installed
+  ///
+  /// In en, this message translates to:
+  /// **'Commands run in a small Linux system inside this app. Set it up once, then send the command again.'**
+  String get chatLinuxText;
+
+  /// No description provided for @chatLinuxSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up Linux'**
+  String get chatLinuxSetUp;
 
   /// Label of the field into which the user types what a running command asks for
   ///
@@ -8591,6 +8819,12 @@ abstract class Words {
   String get chatsNewsAlways;
 
   /// Below chatsNewsTitle, on an iPhone
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.'**
+  String get chatsNewsAlwaysApple;
+
+  /// Below chatsNewsTitle, when the user chose that agents answer only then
   ///
   /// In en, this message translates to:
   /// **'Your agents answer in WhatsApp and other messengers while the app is open.'**
@@ -9099,6 +9333,60 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'{agent} wants to change your agents'**
   String deedChangeAgentsAsk(String agent);
+
+  /// No description provided for @deedReadServicesNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking at the services'**
+  String get deedReadServicesNow;
+
+  /// No description provided for @deedReadServicesDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Looked at the services'**
+  String get deedReadServicesDone;
+
+  /// No description provided for @deedReadServicesAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} wants to see your services'**
+  String deedReadServicesAsk(String agent);
+
+  /// No description provided for @deedAddServiceNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting a service'**
+  String get deedAddServiceNow;
+
+  /// No description provided for @deedAddServiceDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected a service'**
+  String get deedAddServiceDone;
+
+  /// No description provided for @deedAddServiceAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} wants to connect a service'**
+  String deedAddServiceAsk(String agent);
+
+  /// No description provided for @deedRemoveServiceNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Removing a service'**
+  String get deedRemoveServiceNow;
+
+  /// No description provided for @deedRemoveServiceDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed a service'**
+  String get deedRemoveServiceDone;
+
+  /// No description provided for @deedRemoveServiceAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} wants to remove a service'**
+  String deedRemoveServiceAsk(String agent);
 
   /// No description provided for @deedReadMailNow.
   ///
@@ -10579,7 +10867,7 @@ abstract class Words {
   /// No description provided for @emailFaultServers.
   ///
   /// In en, this message translates to:
-  /// **'FlutterClaw did not find the servers of this address. Enter them below. Your mail service tells you which they are.'**
+  /// **'FlutterClaw did not find the servers of this address. Enter them yourself. Your mail service tells you which they are.'**
   String get emailFaultServers;
 
   /// No description provided for @emailFaultRefused.
@@ -12958,7 +13246,7 @@ abstract class Words {
   /// **'It didn’t finish'**
   String get noticeRunFailed;
 
-  /// The permanent notification of Android
+  /// The permanent notification of Android, and what the lock screen of an iPhone shows
   ///
   /// In en, this message translates to:
   /// **'Your agents can be reached'**
@@ -13036,7 +13324,7 @@ abstract class Words {
   /// **'Something went wrong on this phone. Open the app to start them again.'**
   String get noticeStoppedText;
 
-  /// Below noticeStopped, on Android
+  /// Below noticeStopped, while the app goes on in the background
   ///
   /// In en, this message translates to:
   /// **'Something went wrong on this phone. FlutterClaw tries again by itself. Open it to see more.'**
@@ -13096,17 +13384,23 @@ abstract class Words {
   /// **'Nobody gets an answer there until you have looked at it. Open FlutterClaw to see what is wrong.'**
   String get noticeMessengerText;
 
-  /// Android refused to start the app by itself
+  /// Android or iOS does not let the app work in the background now
   ///
   /// In en, this message translates to:
   /// **'Your agents can’t be reached'**
   String get noticeUnreachable;
 
-  /// No description provided for @noticeUnreachableText.
+  /// Below noticeUnreachable, on Android
   ///
   /// In en, this message translates to:
   /// **'Android doesn’t let FlutterClaw start by itself right now. It tries again later. If you open the app once, your agents can be reached at once.'**
   String get noticeUnreachableText;
+
+  /// Below noticeUnreachable, on an iPhone
+  ///
+  /// In en, this message translates to:
+  /// **'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.'**
+  String get noticeUnreachableApple;
 
   /// State of this phone as a machine: its agents can be used
   ///
@@ -13297,7 +13591,7 @@ abstract class Words {
   /// No description provided for @phoneReachNoteIos.
   ///
   /// In en, this message translates to:
-  /// **'In a Wi-Fi network the connection is not encrypted. Use it only where you trust everybody, or use a VPN such as Tailscale. iOS closes the connection when you leave the app.'**
+  /// **'In a Wi-Fi network the connection is not encrypted. Use it only where you trust everybody, or use a VPN such as Tailscale. Connections go on behind other apps while your agents answer all the time.'**
   String get phoneReachNoteIos;
 
   /// Header above the address
@@ -14332,19 +14626,7 @@ abstract class Words {
   /// **'The files on the pages of your agents are not part of it.'**
   String get phoneLinuxFilesStay;
 
-  /// No description provided for @phoneLinuxNotHere.
-  ///
-  /// In en, this message translates to:
-  /// **'Not on iPhone and iPad'**
-  String get phoneLinuxNotHere;
-
-  /// No description provided for @phoneLinuxNotHereWhy.
-  ///
-  /// In en, this message translates to:
-  /// **'iOS does not let apps run other programs. Your agents work with files, the web and everything else without them.'**
-  String get phoneLinuxNotHereWhy;
-
-  /// An Android phone that cannot run Linux
+  /// A phone that cannot run Linux
   ///
   /// In en, this message translates to:
   /// **'Not on this phone'**
@@ -14355,18 +14637,6 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'This phone can’t run it. Your agents work with files, the web and everything else without it.'**
   String get phoneLinuxCannotWhy;
-
-  /// The app from Google Play comes without Linux, although the phone could run it
-  ///
-  /// In en, this message translates to:
-  /// **'Not in the app from Google Play'**
-  String get phoneLinuxLeftOut;
-
-  /// No description provided for @phoneLinuxLeftOutWhy.
-  ///
-  /// In en, this message translates to:
-  /// **'Google Play doesn’t let an app run programs that don’t come with it. The full edition of FlutterClaw can. It is on the page of the project on GitHub, not in the store.'**
-  String get phoneLinuxLeftOutWhy;
 
   /// Kind of notification in the settings of Android: the controls for music or a podcast that an agent plays
   ///
@@ -14404,6 +14674,18 @@ abstract class Words {
   /// **'No model fits “{query}”.'**
   String pickModelNone(String query);
 
+  /// Choice when no list has the model that was typed. company is an AI provider, such as “OpenAI”, or a server the user named
+  ///
+  /// In en, this message translates to:
+  /// **'Use {model} with {company}'**
+  String pickModelTyped(String model, String company);
+
+  /// Below “Use some-model with OpenAI”
+  ///
+  /// In en, this message translates to:
+  /// **'{company} does not list it. With a mistake in the name, it can’t answer.'**
+  String pickModelTypedMore(String company);
+
   /// No description provided for @pickModelEmpty.
   ///
   /// In en, this message translates to:
@@ -14433,6 +14715,48 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Can’t see pictures'**
   String get pickModelNoImages;
+
+  /// Who answers when a model does not: a model of another account, without the user having to choose it
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get pickStandInAuto;
+
+  /// No description provided for @pickStandInAutoMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Your other accounts take over, the most similar model first'**
+  String get pickStandInAutoMore;
+
+  /// Who answers when a model does not: nobody, no other model ever takes over
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get pickStandInNever;
+
+  /// No description provided for @pickStandInNeverMore.
+  ///
+  /// In en, this message translates to:
+  /// **'The agent stops and tells you'**
+  String get pickStandInNeverMore;
+
+  /// Who answers when a model does not: the models of a list that the user makes
+  ///
+  /// In en, this message translates to:
+  /// **'Models you choose'**
+  String get pickStandInList;
+
+  /// No description provided for @pickStandInListHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to add the first one'**
+  String get pickStandInListHint;
+
+  /// No description provided for @pickStandInListMore.
+  ///
+  /// In en, this message translates to:
+  /// **'They are tried in this order. They may cost more or less than the first one.'**
+  String get pickStandInListMore;
 
   /// How long a model thinks before it answers
   ///
@@ -14625,6 +14949,42 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Running now'**
   String get routinesRunning;
+
+  /// Header of the list of reminders that agents set and the phone shows by itself
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get routinesReminders;
+
+  /// No description provided for @routinesRemindersWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone shows these by itself, without an agent or a network. To get one, ask an agent, such as “Remind me at 9 to call Ana”.'**
+  String get routinesRemindersWhy;
+
+  /// They are the reminders. Row that opens the settings of the phone
+  ///
+  /// In en, this message translates to:
+  /// **'They may come late'**
+  String get routinesRemindersLate;
+
+  /// “Alarms & reminders” is the name of a switch in the settings of Android
+  ///
+  /// In en, this message translates to:
+  /// **'Allow “Alarms & reminders” for FlutterClaw, and they come to the minute'**
+  String get routinesRemindersLateText;
+
+  /// Question about a reminder
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{title}”?'**
+  String routinesReminderDelete(String title);
+
+  /// No description provided for @routinesReminderDeleteText.
+  ///
+  /// In en, this message translates to:
+  /// **'This reminder will not come any more.'**
+  String get routinesReminderDeleteText;
 
   /// Two facts about a routine next to each other
   ///
@@ -15487,7 +15847,7 @@ abstract class Words {
   /// No description provided for @routinesLateIos.
   ///
   /// In en, this message translates to:
-  /// **'iOS decides when a routine runs while FlutterClaw is closed. That can be hours late, or not at all.'**
+  /// **'A routine is on time while FlutterClaw is open or answers all the time. When iOS has closed the app, it can start hours late, or not at all.'**
   String get routinesLateIos;
 
   /// No description provided for @routinesLateAndroid.
@@ -16126,6 +16486,18 @@ abstract class Words {
   /// **'You leave a place'**
   String get routinesKindLeave;
 
+  /// Choice of what a routine waits for: coming to a place and going from it, both count
+  ///
+  /// In en, this message translates to:
+  /// **'You arrive or leave'**
+  String get routinesKindBoth;
+
+  /// Choice of what a routine waits for
+  ///
+  /// In en, this message translates to:
+  /// **'Another routine is done'**
+  String get routinesKindAfter;
+
   /// Something a routine can wait for: a program sends something over the network
   ///
   /// In en, this message translates to:
@@ -16143,6 +16515,48 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Type the address of a page, such as example.com/news.'**
   String get routinesPageMissing;
+
+  /// Switch below an address in the user's own network, such as that of a router
+  ///
+  /// In en, this message translates to:
+  /// **'May open this address'**
+  String get routinesHomeSwitch;
+
+  /// No description provided for @routinesHomeWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'It is in your own network. This routine then opens it again and again, and no other address there.'**
+  String get routinesHomeWhy;
+
+  /// No description provided for @routinesHomeMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This address is in your own network. Turn this on, or type another address.'**
+  String get routinesHomeMissing;
+
+  /// Row with the routine that has to end before this one runs
+  ///
+  /// In en, this message translates to:
+  /// **'Runs after'**
+  String get routinesAfterWhich;
+
+  /// Value of the row “Runs after” before a routine is chosen
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one'**
+  String get routinesAfterChoose;
+
+  /// No description provided for @routinesAfterMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the routine that runs before this one.'**
+  String get routinesAfterMissing;
+
+  /// No description provided for @routinesAfterNone.
+  ///
+  /// In en, this message translates to:
+  /// **'This agent has no other routine yet.'**
+  String get routinesAfterNone;
 
   /// Label of the path of a file in the workspace of the agent
   ///
@@ -16300,6 +16714,18 @@ abstract class Words {
   /// **'The phone itself notices the place, so this uses little battery, but it can take some minutes. It works only if FlutterClaw may always use the exact location. The phone asks when you save.'**
   String get routinesCostPlace;
 
+  /// No description provided for @routinesCostSmallPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Within 50 m, the phone often notices it late.'**
+  String get routinesCostSmallPlace;
+
+  /// No description provided for @routinesCostAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'It runs when the other one ends well, and gets its answer. Up to 5 routines can follow one another.'**
+  String get routinesCostAfter;
+
   /// No description provided for @routinesCostCharger.
   ///
   /// In en, this message translates to:
@@ -16395,6 +16821,30 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'When you leave a place'**
   String get routinesOnLeaveSomewhere;
+
+  /// No description provided for @routinesOnBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'When you arrive or leave: {place}'**
+  String routinesOnBoth(String place);
+
+  /// No description provided for @routinesOnBothSomewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'When you arrive at a place or leave it'**
+  String get routinesOnBothSomewhere;
+
+  /// When a routine runs: when the other routine is done
+  ///
+  /// In en, this message translates to:
+  /// **'After “{routine}”'**
+  String routinesOnAfter(String routine);
+
+  /// No description provided for @routinesOnAfterAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'After another routine'**
+  String get routinesOnAfterAnother;
 
   /// When a routine runs
   ///
@@ -16711,7 +17161,7 @@ abstract class Words {
   /// No description provided for @searchWordsApps.
   ///
   /// In en, this message translates to:
-  /// **'accessibility, screen, tap, type, operate, control, automation, Google Play, wake, WhatsApp'**
+  /// **'accessibility, screen, tap, type, operate, control, automation, wake, WhatsApp'**
   String get searchWordsApps;
 
   /// No description provided for @searchWordsLendingHistory.
@@ -16807,14 +17257,8 @@ abstract class Words {
   /// No description provided for @serverStartWhy.
   ///
   /// In en, this message translates to:
-  /// **'You or Android stopped it. Until you start it, your agents answer only while the app is open.'**
+  /// **'You or the phone stopped it. Until you start it, your agents answer only while the app is open.'**
   String get serverStartWhy;
-
-  /// State of an iPhone as a server
-  ///
-  /// In en, this message translates to:
-  /// **'On while the app is open'**
-  String get serverWhileOpen;
 
   /// Title of the big switch that makes this phone a server
   ///
@@ -16822,11 +17266,17 @@ abstract class Words {
   /// **'Answer all the time'**
   String get serverSwitch;
 
-  /// No description provided for @serverSwitchOn.
+  /// Below serverSwitch while it is on, on Android
   ///
   /// In en, this message translates to:
   /// **'Your agents work also when the app is closed and the screen is off. Android shows a notification for that.'**
   String get serverSwitchOn;
+
+  /// Below serverSwitch while it is on, on an iPhone
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents also work while you use other apps or the phone is locked.'**
+  String get serverSwitchOnApple;
 
   /// No description provided for @serverSwitchOff.
   ///
@@ -16845,6 +17295,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Without the charger, agents answer only while the app is open.'**
   String get serverChargingWhy;
+
+  /// Below serverCharging, on an iPhone
+  ///
+  /// In en, this message translates to:
+  /// **'Without the charger, agents answer only while the app is open. When you connect it, open the app once.'**
+  String get serverChargingWhyApple;
 
   /// Below the name of the phone while its agents answer all the time. {time} is a day and a time, inside a sentence: “yesterday, 23:10”
   ///
@@ -16888,13 +17344,13 @@ abstract class Words {
   /// **'Android had ended it and started it again.'**
   String get serverStartedSystem;
 
-  /// No description provided for @serverApple.
+  /// Below the switches “Answer all the time” and “Only while charging”, on an iPhone
   ///
   /// In en, this message translates to:
-  /// **'iPhone lets no app work in the background for long. Agents here answer while the app is open. Messages that arrive in the meantime are answered when you open it.'**
+  /// **'iOS can end the app when others need the memory. A restart ends it too, and so does swiping it away. Open it once, and your agents answer again.'**
   String get serverApple;
 
-  /// A page for an iPhone on a charger: it keeps the screen on, so that the agents always answer
+  /// A page for an iPhone on a charger: it keeps the screen on and the app open, so that iOS does not end it
   ///
   /// In en, this message translates to:
   /// **'Server mode'**
@@ -16903,7 +17359,7 @@ abstract class Words {
   /// No description provided for @serverModeWhy.
   ///
   /// In en, this message translates to:
-  /// **'Keeps the app open on a charger, so that your agents always answer.'**
+  /// **'Keeps the app open on a charger, so that iOS leaves it alone.'**
   String get serverModeWhy;
 
   /// On a black page that stays on, below the time
@@ -16972,7 +17428,7 @@ abstract class Words {
   /// **'Stay on only while charging'**
   String get serverModeUseCharger;
 
-  /// On a black page that stays on. {facts} is serverFacts with the name of an agent and a time: “Molty · 14:02”
+  /// On a black page that stays on, and on the lock screen of an iPhone. {facts} is serverFacts with the name of an agent or a messenger and a time: “Molty · 14:02”
   ///
   /// In en, this message translates to:
   /// **'Last activity: {facts}'**
@@ -17041,7 +17497,7 @@ abstract class Words {
   /// No description provided for @serverSetupStayWhy.
   ///
   /// In en, this message translates to:
-  /// **'If you open another app or lock the phone, your agents wait. An answer that is being written has about half a minute to finish.'**
+  /// **'iOS can end an app that is not on the screen, for example when another one needs the memory.'**
   String get serverSetupStayWhy;
 
   /// No description provided for @serverSetupPin.
@@ -17353,7 +17809,7 @@ abstract class Words {
   /// No description provided for @serverTestWhy.
   ///
   /// In en, this message translates to:
-  /// **'Looks whether everything works, and helps where it does not'**
+  /// **'Checks whether everything works, and helps where it does not'**
   String get serverTestWhy;
 
   /// No description provided for @serverTestAgain.
@@ -17461,14 +17917,8 @@ abstract class Words {
   /// No description provided for @serverRunNot.
   ///
   /// In en, this message translates to:
-  /// **'It should run and does not. You or Android stopped it. Tap here to start it.'**
+  /// **'It should run and does not. You or the phone stopped it. Tap here to start it.'**
   String get serverRunNot;
-
-  /// No description provided for @serverRunApple.
-  ///
-  /// In en, this message translates to:
-  /// **'iPhone lets agents work only while the app is open. Server mode keeps it open.'**
-  String get serverRunApple;
 
   /// {names} is one company with AI models, or several: “OpenAI and Anthropic”
   ///
@@ -17587,13 +18037,13 @@ abstract class Words {
   /// No description provided for @serverPulseLate.
   ///
   /// In en, this message translates to:
-  /// **'Android does not wake the app as it should. It has not since {time}.'**
+  /// **'Android wakes the app too seldom. Last time: {time}'**
   String serverPulseLate(String time);
 
   /// No description provided for @serverPulseNever.
   ///
   /// In en, this message translates to:
-  /// **'Android has not woken the app since {time}.'**
+  /// **'Android has not woken the app a single time since {time}.'**
   String serverPulseNever(String time);
 
   /// No description provided for @serverSpaceFine.
@@ -18337,7 +18787,7 @@ abstract class Words {
   /// Quotes settingsThisPhone
   ///
   /// In en, this message translates to:
-  /// **'Open “This phone” to see what happened.'**
+  /// **'Open “Server” to see what happened.'**
   String get settingsBrokenText;
 
   /// No description provided for @settingsSignedOutTitle.
@@ -18478,6 +18928,18 @@ abstract class Words {
   /// **'The result of a routine'**
   String get settingsNotifyRoutinesText;
 
+  /// Kind of notification, only in the settings of Android
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get settingsNotifyReminders;
+
+  /// No description provided for @settingsNotifyRemindersText.
+  ///
+  /// In en, this message translates to:
+  /// **'What you wanted to be reminded of'**
+  String get settingsNotifyRemindersText;
+
   /// Kind of notification
   ///
   /// In en, this message translates to:
@@ -18586,6 +19048,18 @@ abstract class Words {
   /// **'Language you speak'**
   String get settingsVoiceLanguage;
 
+  /// Switch on the page about voice
+  ///
+  /// In en, this message translates to:
+  /// **'Send what I dictate'**
+  String get settingsVoiceSendDictated;
+
+  /// Below the switch “Send what I dictate”
+  ///
+  /// In en, this message translates to:
+  /// **'After three seconds of silence. Otherwise it waits in the message field, where you can correct it.'**
+  String get settingsVoiceSendDictatedNote;
+
   /// No description provided for @settingsVoiceSameAsPhone.
   ///
   /// In en, this message translates to:
@@ -18603,6 +19077,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Account for calls'**
   String get settingsCallsBy;
+
+  /// Row and title. Which AI model of the account holds live calls
+  ///
+  /// In en, this message translates to:
+  /// **'Model for calls'**
+  String get settingsCallsModel;
+
+  /// No description provided for @settingsCallsModelAutoText.
+  ///
+  /// In en, this message translates to:
+  /// **'The best one the account has'**
+  String get settingsCallsModelAutoText;
 
   /// No description provided for @settingsCallsVoice.
   ///
@@ -18825,6 +19311,42 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Others can’t read your chats from the list of open apps.'**
   String get settingsPrivacyHideNote;
+
+  /// Label of a setting about pictures in the answers of agents. Its values are the next two
+  ///
+  /// In en, this message translates to:
+  /// **'Load pictures from the web'**
+  String get settingsPrivacyPictures;
+
+  /// No description provided for @settingsPrivacyPicturesAlways.
+  ///
+  /// In en, this message translates to:
+  /// **'Always'**
+  String get settingsPrivacyPicturesAlways;
+
+  /// No description provided for @settingsPrivacyPicturesAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask'**
+  String get settingsPrivacyPicturesAsk;
+
+  /// No description provided for @settingsPrivacyPicturesAlwaysText.
+  ///
+  /// In en, this message translates to:
+  /// **'You are only asked when an address could give away something private.'**
+  String get settingsPrivacyPicturesAlwaysText;
+
+  /// No description provided for @settingsPrivacyPicturesAskText.
+  ///
+  /// In en, this message translates to:
+  /// **'One tap loads all pictures of an answer.'**
+  String get settingsPrivacyPicturesAskText;
+
+  /// No description provided for @settingsPrivacyPicturesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.'**
+  String get settingsPrivacyPicturesNote;
 
   /// Switch: the app asks for it before it opens. The next ones are of this kind
   ///
@@ -19507,7 +20029,7 @@ abstract class Words {
   /// No description provided for @settingsHelpNoticeApple.
   ///
   /// In en, this message translates to:
-  /// **'Notifications have to be allowed for the app. iPhone doesn’t let apps stay connected in the background, so agents on this phone answer while the app is open. On a charger, server mode keeps them awake.'**
+  /// **'Notifications have to be allowed for the app. Agents on this phone also work while you use other apps or the phone is locked. After a restart, or when iOS or you have ended the app, open it once.'**
   String get settingsHelpNoticeApple;
 
   /// No description provided for @settingsHelpNoticeDo.
@@ -20026,6 +20548,18 @@ abstract class Words {
   /// **'Needs more battery'**
   String get settingsSetReachAlwaysMore;
 
+  /// Setting that is on or off
+  ///
+  /// In en, this message translates to:
+  /// **'Cheaper model on an almost empty battery'**
+  String get settingsSetCheaper;
+
+  /// No description provided for @settingsSetCheaperText.
+  ///
+  /// In en, this message translates to:
+  /// **'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.'**
+  String get settingsSetCheaperText;
+
   /// Row and title. Whether the phone stays awake to answer at once, or saves battery
   ///
   /// In en, this message translates to:
@@ -20038,17 +20572,11 @@ abstract class Words {
   /// **'This is about the time while the screen is off. It changes nothing if agents can be reached only while the app is open.'**
   String get settingsSetReliabilityText;
 
-  /// What happens without a choice, in the edition from Google Play
-  ///
-  /// In en, this message translates to:
-  /// **'The phone stays awake while it charges. On battery it sleeps where it can and looks at its connections every few minutes.'**
-  String get settingsSetReliabilityAuto;
-
-  /// The same as settingsSetReliabilityAuto, in the edition from GitHub
+  /// What happens without a choice
   ///
   /// In en, this message translates to:
   /// **'The phone stays awake while it charges, and on battery while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes.'**
-  String get settingsSetReliabilityAutoFull;
+  String get settingsSetReliabilityAuto;
 
   /// No description provided for @settingsSetReliabilityMaximum.
   ///
@@ -20127,6 +20655,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Needs you'**
   String get talkWaits;
+
+  /// Read by a screen reader. Names the strip at the top of the app while a talk goes on and the user looks at another page; a tap opens the talk
+  ///
+  /// In en, this message translates to:
+  /// **'Talking with {agent}'**
+  String talkOngoing(String agent);
 
   /// Read aloud after an answer that comes with files
   ///
@@ -20415,6 +20949,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Make, change and delete agents'**
   String get toolsetAgentsMore;
+
+  /// Services such as notes or a home server, whose tools the agent can use
+  ///
+  /// In en, this message translates to:
+  /// **'Services'**
+  String get toolsetServices;
+
+  /// No description provided for @toolsetServicesMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect services that bring more tools, and remove them'**
+  String get toolsetServicesMore;
 
   /// No description provided for @toolsetMessaging.
   ///
@@ -21046,10 +21592,10 @@ abstract class Words {
   /// **'Your agent lives here and answers also while the app is closed. Keep the phone online, and on a charger if you can: on battery, answers can be some minutes late.'**
   String get welcomeServerAbout;
 
-  /// Below welcomeServer, on an iPhone. Quotes serverMode
+  /// Below welcomeServer, on an iPhone
   ///
   /// In en, this message translates to:
-  /// **'Your agent lives here and answers while the app is open. Server mode keeps it open, on a phone that stays on a charger.'**
+  /// **'Your agent lives here and also answers while you use other apps or the phone is locked. If iOS ends the app, open it once. Keep the phone online, and on a charger if you can.'**
   String get welcomeServerAboutApple;
 
   /// No description provided for @welcomeServerNotices.
@@ -21361,7 +21907,7 @@ abstract class Words {
   /// Why one or several routines are paused
   ///
   /// In en, this message translates to:
-  /// **'{reason, select, schedule{The schedule could not be read.} dayAndWeekday{The schedule would now mean other days.} dormant{The agent was not in use, so they did not run before either.} missed{The date has passed.} task{The task was empty or too long.} tooMany{There are more than this version runs.} other{Check them before you turn them on.}}'**
+  /// **'{reason, select, schedule{The schedule could not be read.} dayAndWeekday{The schedule would now mean other days.} dormant{The agent was not in use, so they did not run before either.} missed{The old version stopped while it was running, so it may be done already.} task{The task was empty or too long.} tooMany{There are more than this version runs.} other{Check them before you turn them on.}}'**
   String welcomeNoteRoutinesAbout(String reason);
 
   /// Why one or several routines are paused
@@ -21375,6 +21921,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'They waited for something that the old version never noticed.'**
   String get welcomeNoteRoutinesNeverRan;
+
+  /// Why one or several routines are paused
+  ///
+  /// In en, this message translates to:
+  /// **'They look at a device in your own network. Turn them on if they may open its address.'**
+  String get welcomeNoteRoutinesHomePage;
 
   /// The old version had a function called Heartbeat, with which the agent did something every now and then
   ///
@@ -21406,10 +21958,10 @@ abstract class Words {
   /// **'Open the routine and allow the location, also while the app is closed.'**
   String get welcomeNotePlaceAbout;
 
-  /// Below welcomeNotePlace, in the app from the Play Store. “It” is the routine
+  /// Below welcomeNotePlace, on a phone without a location. “It” is the routine
   ///
   /// In en, this message translates to:
-  /// **'This edition can’t notice places, so it does not run. The edition from GitHub can.'**
+  /// **'This phone can’t notice places, so it does not run.'**
   String get welcomeNotePlaceMissing;
 
   /// Title of a note. {name} is something the old version did by itself when something happened
@@ -21448,16 +22000,40 @@ abstract class Words {
   /// **'Until now, everybody could write to your agent.'**
   String get welcomeNoteAsksAbout;
 
+  /// {channel} is a messenger, such as Telegram
+  ///
+  /// In en, this message translates to:
+  /// **'Everybody can still write to your agent on {channel}'**
+  String welcomeNoteOpen(String channel);
+
+  /// it and its: the agent
+  ///
+  /// In en, this message translates to:
+  /// **'As you had chosen. People you haven’t added can now only chat and have it look things up on the web. They get nothing of your phone, your files or its memory.'**
+  String get welcomeNoteOpenAbout;
+
+  /// {channel} is a messenger that is linked with the owner’s own number
+  ///
+  /// In en, this message translates to:
+  /// **'On {channel}, only people you add get an answer'**
+  String welcomeNoteListed(String channel);
+
+  /// No description provided for @welcomeNoteListedAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Until now, others who wrote to you got a code or an answer. Now they notice nothing.'**
+  String get welcomeNoteListedAbout;
+
   /// No description provided for @welcomeNoteGroups.
   ///
   /// In en, this message translates to:
-  /// **'Groups on {channel} are off'**
+  /// **'Groups on {channel} go on'**
   String welcomeNoteGroups(String channel);
 
   /// No description provided for @welcomeNoteGroupsAbout.
   ///
   /// In en, this message translates to:
-  /// **'Allow each group in which your agent may answer.'**
+  /// **'Your agent answers where it did before. In a group it now only talks, searches the web and reads pages. You can turn off each group on the page of the messenger.'**
   String get welcomeNoteGroupsAbout;
 
   /// No description provided for @welcomeNoteChannel.
@@ -21559,14 +22135,26 @@ abstract class Words {
   /// No description provided for @welcomeNoteReach.
   ///
   /// In en, this message translates to:
-  /// **'Other devices can’t reach your agents for now'**
+  /// **'Your network can still reach this phone'**
   String get welcomeNoteReach;
 
   /// Quotes appServer and serverConnections
   ///
   /// In en, this message translates to:
-  /// **'Allow it on the page “Server”, under “Apps and computers”.'**
+  /// **'It was open to other devices before, and still is for who has a key. You can change that on the page “Server”, under “Apps and computers”.'**
   String get welcomeNoteReachAbout;
+
+  /// The key that other programs used to reach the agents on this phone is not accepted any more
+  ///
+  /// In en, this message translates to:
+  /// **'Programs need a new key for this phone'**
+  String get welcomeNoteGatewayKey;
+
+  /// Quotes appServer and serverConnections
+  ///
+  /// In en, this message translates to:
+  /// **'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.'**
+  String get welcomeNoteGatewayKeyAbout;
 
   /// No description provided for @welcomeNoteSearch.
   ///
@@ -21616,30 +22204,6 @@ abstract class Words {
   /// **'What the browser of your agents was signed in to was not moved.'**
   String get welcomeNoteBrowserAbout;
 
-  /// No description provided for @welcomeNoteClawHub.
-  ///
-  /// In en, this message translates to:
-  /// **'You are signed out of ClawHub'**
-  String get welcomeNoteClawHub;
-
-  /// No description provided for @welcomeNoteClawHubAbout.
-  ///
-  /// In en, this message translates to:
-  /// **'Your agents can only use what is public there.'**
-  String get welcomeNoteClawHubAbout;
-
-  /// No description provided for @welcomeNoteWebhook.
-  ///
-  /// In en, this message translates to:
-  /// **'Programs that send tasks need a new address'**
-  String get welcomeNoteWebhook;
-
-  /// Below welcomeNoteWebhook: other programs start an agent by calling an address (a webhook). Its beginning is the address of the phone, as before. Keep “:8642/v1/tasks”
-  ///
-  /// In en, this message translates to:
-  /// **'It ends with :8642/v1/tasks. Let other agents connect under “This phone” to turn it on. The key stays the same.'**
-  String get welcomeNoteWebhookAbout;
-
   /// No description provided for @welcomeNoteSignal.
   ///
   /// In en, this message translates to:
@@ -21652,41 +22216,17 @@ abstract class Words {
   /// **'The old chats are still there to read.'**
   String get welcomeNoteSignalAbout;
 
-  /// No description provided for @welcomeNotePlay.
+  /// Title of a note on an iPhone whose old version had Linux
   ///
   /// In en, this message translates to:
-  /// **'Some things are not in this version'**
-  String get welcomeNotePlay;
+  /// **'Linux has to be installed again'**
+  String get welcomeNoteAppleLinux;
 
-  /// No description provided for @welcomeNotePlayAbout.
+  /// “One” is the Linux system in this app
   ///
   /// In en, this message translates to:
-  /// **'It can’t control other apps, notice places or run Linux commands.'**
-  String get welcomeNotePlayAbout;
-
-  /// Title of a note on an iPhone. The old version also answered for a while after the app was closed
-  ///
-  /// In en, this message translates to:
-  /// **'Messengers are answered while the app is open'**
-  String get welcomeNoteAppleMessengers;
-
-  /// Quotes serverMode. “It” is the app
-  ///
-  /// In en, this message translates to:
-  /// **'Server mode keeps it open on a charger. Tap here to try it.'**
-  String get welcomeNoteAppleMessengersAbout;
-
-  /// No description provided for @welcomeNoteApple.
-  ///
-  /// In en, this message translates to:
-  /// **'Linux is not in this version'**
-  String get welcomeNoteApple;
-
-  /// No description provided for @welcomeNoteAppleAbout.
-  ///
-  /// In en, this message translates to:
-  /// **'Your agents can’t run commands on this device any more.'**
-  String get welcomeNoteAppleAbout;
+  /// **'The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.'**
+  String get welcomeNoteAppleLinuxAbout;
 
   /// Less than a minute ago: the time stamp of something that has just happened, so “just now” is as good. Keep it short, it stands at the end of a row. Written as in the middle of a sentence; the app makes the first letter large where it stands alone
   ///

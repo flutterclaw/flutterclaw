@@ -1,8 +1,11 @@
+import 'dart:io' show Platform;
+
 import 'package:fc_phone/fc_phone.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 import 'inapp_page.dart';
+import 'page_cookies.dart';
 import 'web_engine.dart';
 
 /// [WebEngine] with the plugin flutter_inappwebview.
@@ -54,8 +57,25 @@ final class InAppEngine implements WebEngine {
     }
   }
 
+  String? _normalAgent;
+
+  /// What Chrome or Safari of this phone says.
+  Future<String> _agentOf(PageDress dress) async =>
+      dress.userAgent ??
+      (_normalAgent ??= normalAgent(
+        await InAppWebViewController.getDefaultUserAgent(),
+        version: isAndroid
+            ? null
+            : RegExp(r'\d+(\.\d+)?')
+                  .firstMatch(Platform.operatingSystemVersion)?[0],
+      ));
+
   @override
-  Future<EnginePage> open(PageListener listener, Set<String> homeHosts) async {
+  Future<EnginePage> open(
+    PageListener listener,
+    Set<String> homeHosts,
+    PageDress dress,
+  ) async {
     if (isAndroid) {
       await ServiceWorkerController.setAllowContentAccess(false);
       await ServiceWorkerController.setAllowFileAccess(false);
@@ -65,6 +85,9 @@ final class InAppEngine implements WebEngine {
       isAndroid: isAndroid,
       isRouted: _isRouted,
       homeHosts: homeHosts,
+      dress: dress,
+      userAgent: await _agentOf(dress),
+      cookies: PageCookies(isAndroid: isAndroid),
       pixelRatio: _pixelRatio,
     );
     try {

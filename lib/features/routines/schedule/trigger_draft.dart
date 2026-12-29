@@ -1,5 +1,5 @@
 import 'package:fc_client/fc_client.dart';
-import 'package:fc_runtime/fc_runtime.dart' show CronTrigger;
+import 'package:fc_runtime/fc_runtime.dart' show CronTrigger, isAtHome;
 import 'package:flutter/foundation.dart';
 
 /// What can make a routine run, as the editor offers it.
@@ -10,10 +10,12 @@ enum TriggerKind {
   message,
   arrive,
   leave,
+  both,
   charger,
+  after,
   webhook;
 
-  bool get isPlace => this == arrive || this == leave;
+  bool get isPlace => this == arrive || this == leave || this == both;
 
   /// Whether the phone has to look again and again.
   bool get looks => this == page || this == file || this == mail;
@@ -26,6 +28,7 @@ final class TriggerDraft {
   const TriggerDraft({
     this.kind = TriggerKind.page,
     this.address = '',
+    this.agreesToHome = false,
     this.path = '',
     this.text = '',
     this.every = CronTrigger.defaultPace,
@@ -36,14 +39,18 @@ final class TriggerDraft {
     this.placeName = '',
     this.position = '',
     this.radius = CronTrigger.defaultRadius,
+    this.routineId,
+    this.routineName,
   });
 
   factory TriggerDraft.of(RoutineTrigger trigger) => switch (trigger) {
-    PageChanges(:final url, :final every, :final text) => TriggerDraft(
-      address: url,
-      every: every,
-      text: text ?? '',
-    ),
+    PageChanges(:final url, :final every, :final text, :final isHome) =>
+      TriggerDraft(
+        address: url,
+        agreesToHome: isHome,
+        every: every,
+        text: text ?? '',
+      ),
     FileChanges(:final path, :final every, :final text) => TriggerDraft(
       kind: TriggerKind.file,
       path: path,
@@ -69,16 +76,25 @@ final class TriggerDraft {
       :final latitude,
       :final longitude,
       :final radius,
-      :final isLeaving,
+      :final way,
     ) =>
       TriggerDraft(
-        kind: isLeaving ? TriggerKind.leave : TriggerKind.arrive,
+        kind: switch (way) {
+          PlaceWay.arrive => TriggerKind.arrive,
+          PlaceWay.leave => TriggerKind.leave,
+          PlaceWay.both => TriggerKind.both,
+        },
         placeName: name,
         position: positionText(latitude, longitude),
         radius: radius,
       ),
     ChargingBegins() => const TriggerDraft(kind: TriggerKind.charger),
     WebhookCalls() => const TriggerDraft(kind: TriggerKind.webhook),
+    RoutineEnds(:final routineId, :final name) => TriggerDraft(
+      kind: TriggerKind.after,
+      routineId: routineId,
+      routineName: name,
+    ),
   };
 
   /// "52.52000, 13.40500", which is a meter exact, as map apps copy it.
@@ -89,6 +105,10 @@ final class TriggerDraft {
 
   /// Of the page, as it was typed.
   final String address;
+
+  /// Whether the user said yes to [address], which is in their own network. It
+  /// ends when another address is typed.
+  final bool agreesToHome;
 
   /// Of the file, in the workspace of the agent.
   final String path;
@@ -116,16 +136,29 @@ final class TriggerDraft {
   /// In meters.
   final double radius;
 
-  /// Nobody types `https://`.
+  /// The routine that runs before, and what it is called.
+  final String? routineId;
+  final String? routineName;
+
+  /// Nobody types `https://`, and few devices at home understand it.
   Uri? get url {
     final typed = address.trim();
-    final uri = Uri.tryParse(typed.contains('://') ? typed : 'https://$typed');
+    final isWhole = typed.contains('://');
+    final uri = Uri.tryParse(isWhole ? typed : 'https://$typed');
     final isPage =
         uri != null &&
         (uri.isScheme('https') || uri.isScheme('http')) &&
-        uri.host.contains('.');
-    return isPage ? uri : null;
+        // `http://nas/` is meant, and `news` is not an address yet.
+        (uri.host.contains('.') || isWhole && uri.host.isNotEmpty);
+    if (!isPage) return null;
+    return !isWhole && isAtHome(uri) ? uri.replace(scheme: 'http') : uri;
   }
+
+  /// Whether the page is on a device of the user.
+  bool get isHome => switch (url) {
+    final url? => isAtHome(url),
+    null => false,
+  };
 
   /// Null when [position] is no place on earth.
   (double latitude, double longitude)? get coordinates {
@@ -140,9 +173,12 @@ final class TriggerDraft {
   }
 
   bool get isComplete => switch (kind) {
-    TriggerKind.page => url != null,
+    TriggerKind.page => url != null && (!isHome || agreesToHome),
     TriggerKind.file => path.trim().isNotEmpty,
-    TriggerKind.arrive || TriggerKind.leave => coordinates != null,
+    TriggerKind.arrive ||
+    TriggerKind.leave ||
+    TriggerKind.both => coordinates != null,
+    TriggerKind.after => routineId != null,
     TriggerKind.mail ||
     TriggerKind.message ||
     TriggerKind.charger ||
@@ -158,6 +194,7 @@ final class TriggerDraft {
         '${url ?? address.trim()}',
         every: every,
         text: text,
+        isHome: isHome && agreesToHome,
       ),
       TriggerKind.file => FileChanges(path.trim(), every: every, text: text),
       TriggerKind.mail => MailComes(
@@ -171,21 +208,29 @@ final class TriggerDraft {
         chat: chat,
         text: text,
       ),
-      TriggerKind.arrive || TriggerKind.leave => PlaceCrosses(
+      TriggerKind.arrive ||
+      TriggerKind.leave ||
+      TriggerKind.both => PlaceCrosses(
         name: placeName.trim(),
         latitude: latitude,
         longitude: longitude,
         radius: radius,
-        isLeaving: kind == TriggerKind.leave,
+        way: switch (kind) {
+          TriggerKind.arrive => PlaceWay.arrive,
+          TriggerKind.leave => PlaceWay.leave,
+          _ => PlaceWay.both,
+        },
       ),
       TriggerKind.charger => const ChargingBegins(),
       TriggerKind.webhook => const WebhookCalls(),
+      TriggerKind.after => RoutineEnds(routineId ?? '', name: routineName),
     };
   }
 
   TriggerDraft copyWith({
     TriggerKind? kind,
     String? address,
+    bool? agreesToHome,
     String? path,
     String? text,
     Duration? every,
@@ -196,9 +241,13 @@ final class TriggerDraft {
     String? placeName,
     String? position,
     double? radius,
+    ({String id, String name})? Function()? before,
   }) => TriggerDraft(
     kind: kind ?? this.kind,
     address: address ?? this.address,
+    agreesToHome:
+        agreesToHome ??
+        (this.agreesToHome && (address == null || address == this.address)),
     path: path ?? this.path,
     text: text ?? this.text,
     every: every ?? this.every,
@@ -209,11 +258,14 @@ final class TriggerDraft {
     placeName: placeName ?? this.placeName,
     position: position ?? this.position,
     radius: radius ?? this.radius,
+    routineId: before == null ? routineId : before()?.id,
+    routineName: before == null ? routineName : before()?.name,
   );
 
   Object get _identity => (
     kind,
     address,
+    agreesToHome,
     path,
     text,
     every,
@@ -224,6 +276,7 @@ final class TriggerDraft {
     placeName,
     position,
     radius,
+    routineId,
   );
 
   @override
@@ -232,4 +285,30 @@ final class TriggerDraft {
 
   @override
   int get hashCode => _identity.hashCode;
+}
+
+/// The routines that one of [agentId] can wait for: all but itself and those
+/// that wait for it.
+List<Routine> possiblyBefore(
+  List<Routine> routines, {
+  required String? agentId,
+  required String? routineId,
+}) {
+  final after = {?routineId};
+  // Each round finds those that follow the ones found before.
+  var known = -1;
+  while (known != after.length) {
+    known = after.length;
+    for (final routine in routines) {
+      if (routine.timing
+          case RunOnEvent(trigger: RoutineEnds(routineId: final before))
+          when after.contains(before)) {
+        after.add(routine.id);
+      }
+    }
+  }
+  return [
+    for (final routine in routines)
+      if (routine.agentId == agentId && !after.contains(routine.id)) routine,
+  ];
 }

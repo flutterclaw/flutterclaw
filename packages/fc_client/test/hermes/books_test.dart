@@ -234,8 +234,21 @@ void main() {
         latitude: 1.5,
         longitude: 2,
         radius: 200,
-        isLeaving: true,
+        way: PlaceWay.leave,
       ),
+      PlaceCrosses(
+        name: 'Home',
+        latitude: 1.5,
+        longitude: 2,
+        radius: 50,
+        way: PlaceWay.both,
+      ),
+      PageChanges(
+        'http://nas.local/',
+        every: Duration(minutes: 5),
+        isHome: true,
+      ),
+      RoutineEnds('news'),
       ChargingBegins(),
     ]) {
       final fields = newJobFields(

@@ -11,11 +11,12 @@ import '../tool_failure.dart';
 import '../tool_traits.dart';
 import 'content_type.dart';
 import 'edit/diff.dart';
+import 'edit/replace_text.dart';
 import 'edit/text_file.dart';
 import 'syntax_check.dart';
 import 'workspace_files.dart';
 
-/// `write_file`: replaces a whole file.
+/// `write_file`: replaces a whole file, or adds to its end.
 final class WriteFileTool extends Tool
     implements LooksUpCalls, WritesStandingText {
   WriteFileTool(this._states);
@@ -29,14 +30,17 @@ final class WriteFileTool extends Tool
     name: 'write_file',
     description:
         'Create a file or replace all of its content. Missing directories are '
-        "created. Use 'patch' to change a part of a file. An existing file must "
-        'have been read completely with read_file before, and not have changed '
-        'since; otherwise nothing is written. There is no need to read the '
-        'file again afterwards.',
+        "created. Use 'patch' to change a part of a file. With append the "
+        'content is added on new lines at the end, as for a log, and nothing '
+        'has to be read. Otherwise an existing file must have been read '
+        'completely with read_file before, and not have changed since, or '
+        'nothing is written. There is no need to read the file again '
+        'afterwards.',
     parameters: schema(
       {
         'path': text('File to write, relative to the workspace.'),
-        'content': text('The complete new content.'),
+        'content': text('The complete new content, or what to append.'),
+        'append': flag('Add to the end and keep what is there.'),
       },
       required: ['path', 'content'],
     ),
@@ -47,6 +51,8 @@ final class WriteFileTool extends Tool
     pathArguments: const ['path'],
   );
 
+  static bool _appends(JsonMap arguments) => arguments.flag('append');
+
   @override
   ToolActionSummary describe(JsonMap arguments, Phrases say) =>
       ToolActionSummary(
@@ -55,7 +61,9 @@ final class WriteFileTool extends Tool
           if (arguments.text('content') case final content?)
             '\n${middleCut(content, 4000, say: say)}',
         ].join('\n'),
-        explanation: say('Writes a file in the workspace.'),
+        explanation: _appends(arguments)
+            ? say('Adds to the end of a file in the workspace.')
+            : say('Writes a file in the workspace.'),
         scope: 'files',
         scopeLabel: say('writing files in the workspace'),
         facts: ActionFacts(
@@ -80,21 +88,26 @@ final class WriteFileTool extends Tool
     try {
       final resolved = files.resolveForWriting(arguments.str('path') ?? '');
       path = files.relative(resolved);
-      diff = files.exists(resolved)
-          ? unifiedDiff(
-              files.readText(resolved).text,
-              content.replaceAll('\r\n', '\n'),
-              path: path,
-              say: context.say,
-            )
-          : '';
+      if (files.exists(resolved)) {
+        final before = files.readText(resolved);
+        diff = unifiedDiff(
+          before.text,
+          _appends(arguments)
+              ? _added(before, content).text
+              : content.replaceAll('\r\n', '\n'),
+          path: path,
+          say: context.say,
+        );
+      } else {
+        diff = '';
+      }
     } on ToolFailure {
       // Running the tool explains what is wrong with it.
       return own;
     }
     return ToolActionSummary(
       action: own.action,
-      explanation: diff.isEmpty
+      explanation: diff.isEmpty || _appends(arguments)
           ? own.explanation
           : context.say('Replaces a file in the workspace.'),
       scope: own.scope,
@@ -117,6 +130,9 @@ final class WriteFileTool extends Tool
     final resolved = files.resolveForWriting(arguments.requireStr('path'));
     final content = arguments.requireStr('content');
     final shown = files.relative(resolved);
+    if (_appends(arguments) && files.exists(resolved)) {
+      return _append(files, resolved, content, context);
+    }
     final bytes = utf8.encode(content);
     if (bytes.length > _maxBytes) {
       throw const ToolFailure('The content is too large for one file.');
@@ -171,6 +187,65 @@ final class WriteFileTool extends Tool
       data: withoutNulls({
         'path': shown,
         'created': type == FileSystemEntityType.notFound,
+        'diff': diff.isEmpty ? null : diff,
+      }),
+    );
+  }
+
+  /// [content] at the end of [file], on lines of its own.
+  static TextFile _added(TextFile file, String content) {
+    final end = file.text.length;
+    final gap = end == 0 || file.text.endsWith('\n') ? '' : '\n';
+    return file.apply([
+      TextEdit(end, end, '$gap${content.replaceAll('\r\n', '\n')}'),
+    ]);
+  }
+
+  Future<ToolResult> _append(
+    WorkspaceFiles files,
+    String resolved,
+    String content,
+    ToolContext context,
+  ) async {
+    final shown = files.relative(resolved);
+    if (files.typeOf(resolved) == FileSystemEntityType.directory) {
+      throw ToolFailure('$shown is a directory.');
+    }
+    final old = files.read(resolved);
+    final before =
+        TextFile.decode(old) ??
+        (throw ToolFailure('$shown is not a UTF-8 text file.'));
+    final after = _added(before, content);
+    final bytes = after.encode();
+    if (bytes.length > _maxBytes) {
+      throw ToolFailure('$shown would become too large. Go on in a new file.');
+    }
+    final ledger = _states.of(context.sessionId).files;
+    // Whoever has not read the beginning must not replace it later.
+    final isKnown = old.isEmpty || ledger.knows(resolved, old);
+    files.write(resolved, bytes);
+    if (isKnown) ledger.wrote(resolved, bytes);
+    final diff = unifiedDiff(
+      before.text,
+      after.text,
+      path: shown,
+      say: context.say,
+    );
+    final problem = await syntaxProblem(
+      shown,
+      after.text,
+      before: before.text,
+      cancel: context.cancel,
+    );
+    return ToolResult(
+      text: [
+        'Added to the end of $shown (${formatBytes(bytes.length)} now).',
+        ?problem,
+      ].join('\n'),
+      summary: shown,
+      data: withoutNulls({
+        'path': shown,
+        'created': false,
         'diff': diff.isEmpty ? null : diff,
       }),
     );

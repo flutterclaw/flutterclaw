@@ -70,8 +70,7 @@ final class GivenAddresses {
   void forget(String sessionId) => _conversations.remove(sessionId);
 
   String _conversationOf(String sessionId) =>
-      _kernel.store.subagents.ofSession(sessionId)?.parentSessionId ??
-      sessionId;
+      _kernel.store.subagents.rootOf(sessionId);
 
   /// What the agent reads at the beginning of each conversation: who it is, its
   /// memory and its skills. Nothing gets there without the user, once text of
@@ -104,7 +103,7 @@ final class GivenAddresses {
     final about = _partToSearch(address.site);
     for (final sessionId in {
       id,
-      for (final row in store.subagents.of(id)) row.sessionId,
+      for (final row in store.subagents.below(id)) row.sessionId,
     }) {
       final reader = TranscriptReader(
         store.transcript,

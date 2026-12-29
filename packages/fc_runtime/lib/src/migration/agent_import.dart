@@ -100,6 +100,7 @@ final class AgentImport {
     PlannedAgent agent, {
     required int hue,
     required ModelRef? model,
+    List<ModelRef>? fallbacks,
   }) async {
     final home = _home.agentHome(agent.id);
     final workspace = agent.legacy.workspace;
@@ -136,9 +137,14 @@ final class AgentImport {
         emoji: agent.emoji,
         hue: hue % 10,
         model: model,
+        fallbacks: fallbacks,
         maxTurns: agent.legacy.maxTurns,
         temperature: agent.legacy.temperature,
         maxOutputTokens: agent.legacy.maxOutputTokens,
+        // In version 1 the agent emptied it after the first conversation.
+        isNew:
+            _files.readText('$workspace/BOOTSTRAP.md')?.trim().isNotEmpty ??
+            false,
       ).toJson(),
     );
   }

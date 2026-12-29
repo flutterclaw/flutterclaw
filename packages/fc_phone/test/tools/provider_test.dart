@@ -47,23 +47,10 @@ void main() {
     );
     expect(_actions(android, 'alarm'), ['set', 'timer']);
     expect(_actions(iphone, 'alarm'), ['set', 'timer', 'list', 'cancel']);
-    expect(_actions(iphone, 'open'), isNot(contains('app')));
-  });
-
-  test('without reminders, descriptions say that routines remind', () {
-    final android = Harness();
-    final iphone = Harness(isAndroid: false);
-
-    for (final name in ['calendar', 'alarm']) {
-      expect(
-        android.tool(name)!.descriptor.description,
-        contains('cronjob_manage'),
-      );
-      expect(
-        iphone.tool(name)!.descriptor.description,
-        isNot(contains('cronjob_manage')),
-      );
-    }
+    expect(_actions(android, 'open'), [
+      ...['url', 'app', 'intent', 'pages', 'settings', 'map'],
+    ]);
+    expect(_actions(iphone, 'open'), ['url', 'settings', 'map']);
   });
 
   test('descriptors are valid and stay small', () {
@@ -111,6 +98,8 @@ void main() {
     expect(risk('location'), ToolRisk.readPrivate);
     expect(risk('compose'), ToolRisk.write);
     expect(risk('open', 'url'), ToolRisk.outbound);
+    expect(risk('open', 'intent'), ToolRisk.outbound);
+    expect(risk('open', 'pages'), ToolRisk.read);
     expect(risk('run_shortcut'), ToolRisk.outbound);
     expect(risk('alarm', 'cancel'), ToolRisk.control);
     expect(
@@ -155,6 +144,19 @@ void main() {
         }
       }
     }
+  });
+
+  test('something opens from behind once the user has allowed it', () async {
+    final h = Harness();
+    final listening = h.tools.changes.listen((_) {});
+    addTearDown(listening.cancel);
+    bool needsScreen() => h.tool('open')!.descriptor.needsForeground;
+    expect(needsScreen(), isTrue);
+    h.phone.doors.opensFromAnywhere = true;
+    // The phone says that something changed, and not what.
+    h.phone.isOnScreen = !h.phone.isOnScreen;
+    await pumpEventQueue();
+    expect(needsScreen(), isFalse);
   });
 
   test('what strangers write is marked as such', () {

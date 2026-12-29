@@ -7,14 +7,17 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_native/fc_native.dart';
 import 'package:fc_native/testing.dart';
 import 'package:fc_runtime/fc_runtime.dart'
-    show ShellCommand, ShellOwner, WorkKind, WorkLease;
+    show ShellCommand, ShellOwner, WorkKind;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/services/linux_home.dart';
 import 'package:flutterclaw/host/host_failure.dart';
+import 'package:flutterclaw/host/shell/awake_shell.dart';
 import 'package:flutterclaw/host/shell/phone_linux.dart';
 import 'package:flutterclaw/host/shell/phone_shell.dart';
 import 'package:flutterclaw/host/shell/sandbox_watch.dart';
 import 'package:flutterclaw/host/work/lease_pool.dart';
+
+import 'support.dart';
 
 void main() {
   late SlowSandbox sandbox;
@@ -246,14 +249,12 @@ void main() {
     });
   });
 
-  group('the Linux page', () {
-    late PhoneLinux linux;
-    late LeasePool pool;
+  group('commands of other machines', () {
     late FakeSystem system;
-    var isOnline = true;
+    late LeasePool pool;
+    late AwakeShell shell;
 
-    setUp(() async {
-      isOnline = true;
+    setUp(() {
       system = FakeSystem();
       pool = LeasePool(
         system,
@@ -261,10 +262,63 @@ void main() {
         wasJustTouched: () => false,
         title: () => '',
       );
+      shell = AwakeShell(PhoneShell(watch), pool);
+    });
+    tearDown(() => pool.close());
+
+    const command = ShellCommand(
+      owner: ShellOwner.machine('desk'),
+      command: 'make',
+    );
+
+    test('keep the phone awake as long as they run', () async {
+      sandbox.onRun = (_) => null;
+      final cancel = CancelToken();
+      final result = shell.run(command, cancel: cancel);
+      await pumpEventQueue();
+      expect(system.leases, hasLength(1));
+      cancel.cancel();
+      expect((await result).exitCode, 130);
+      await pumpEventQueue();
+      expect(system.leases, isEmpty);
+    });
+
+    test('end when the system takes the time back', () async {
+      sandbox.onRun = (_) => null;
+      final result = shell.run(command, cancel: CancelToken());
+      await pumpEventQueue();
+      pool.expireAll();
+      expect((await result).exitCode, 130);
+    });
+  });
+
+  group('the Linux page', () {
+    late PhoneLinux linux;
+    late LeasePool pool;
+    late SlowSystem system;
+    var isOnline = true;
+    var wasTouched = false;
+    late Completer<void> onScreen;
+
+    setUp(() async {
+      isOnline = true;
+      wasTouched = false;
+      onScreen = Completer();
+      system = SlowSystem();
+      pool = LeasePool(
+        system,
+        costsNothing: () => false,
+        wasJustTouched: () => wasTouched,
+        title: () => '',
+      );
       sandbox.state = FakeSandbox.statusOf(SandboxPhase.missing);
       await watch.refresh();
-      Future<WorkLease> hold() => pool.acquire(WorkKind.transfer);
-      linux = PhoneLinux(watch, hold: hold, isOnline: () => isOnline);
+      linux = PhoneLinux(
+        watch,
+        hold: () => pool.start(WorkKind.transfer),
+        isOnline: () => isOnline,
+        untilForeground: () => onScreen.future,
+      );
     });
     tearDown(() async {
       await linux.close();
@@ -335,6 +389,45 @@ void main() {
       expect(system.leases, isEmpty);
     });
 
+    test('goes on when the user is back in the app', () async {
+      wasTouched = true;
+      sandbox.failure = const NativeException(
+        NativeErrorCode.background,
+        'The app had to stop',
+      );
+      final done = linux.install();
+      await pumpEventQueue();
+      expect(system.requested.single.isUserStarted, isTrue);
+      expect(system.leases, isEmpty);
+      expect(sandbox.installations, 1);
+      sandbox.failure = null;
+      final end = sandbox.installation = Completer<void>();
+      onScreen.complete();
+      await pumpEventQueue();
+      expect(sandbox.installations, 2);
+      sandbox.emit(
+        SandboxInstallProgress(stage: 'packages', done: 1, total: 2),
+      );
+      await pumpEventQueue();
+      expect(system.reports.last.$2, 86);
+      end.complete();
+      await done;
+      expect(linux.state.value, isA<LinuxReady>());
+    });
+
+    test('is not taken up again after the user gave up', () async {
+      sandbox.failure = const NativeException(
+        NativeErrorCode.background,
+        'The app had to stop',
+      );
+      final done = linux.install();
+      await pumpEventQueue();
+      linux.cancelInstall();
+      onScreen.complete();
+      await done;
+      expect(sandbox.installations, 1);
+    });
+
     test('a failure says why and can be tried again', () async {
       sandbox.failure = const NativeException(
         NativeErrorCode.failed,
@@ -379,10 +472,7 @@ void main() {
       sandbox.state = FakeSandbox.statusOf(SandboxPhase.broken);
       await watch.refresh();
       expect(linux.state.value, isA<LinuxBroken>());
-      expect(
-        NoLinux().state.value,
-        isA<LinuxUnsupported>().having((s) => s.isLeftOut, 'left out', isTrue),
-      );
+      expect(NoLinux().state.value, isA<LinuxUnsupported>());
       expect(NoLinux().install(), throwsA(isA<Trouble>()));
     });
   });
@@ -393,6 +483,9 @@ final class SlowSandbox implements NativeSandbox {
   final FakeSandbox _sandbox = FakeSandbox();
   Completer<void>? installation;
   NativeException? failure;
+
+  /// How often somebody asked for one.
+  int installations = 0;
 
   /// Commands do not react to being cancelled.
   bool isDeaf = false;
@@ -430,6 +523,7 @@ final class SlowSandbox implements NativeSandbox {
 
   @override
   Future<void> install() async {
+    installations++;
     if (failure case final failure?) throw failure;
     await installation?.future;
     await _sandbox.install();

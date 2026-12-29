@@ -4,6 +4,7 @@ import '../../api/agent.dart';
 import '../../api/principal.dart';
 import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
+import '../../services/commands/answering_agent.dart';
 import '../schema.dart';
 import '../text_window.dart';
 import '../tool_failure.dart';
@@ -31,8 +32,10 @@ final class AgentManageTool extends Tool
     description:
         'The agents of this phone: assistants with a name, a personality, a '
         'memory and conversations of their own. List them, make one, change '
-        'one or delete one. What an agent may do is set by the user in the '
-        'app.',
+        'one or delete one. switch lets another one answer the user here from '
+        'now on, when they ask for it; call_voice shows or sets the voice of '
+        'voice calls. What an agent may do is set by the '
+        'user in the app.',
     parameters: schema(
       {
         'action': oneOf(const [
@@ -40,8 +43,10 @@ final class AgentManageTool extends Tool
           'create',
           'update',
           'delete',
+          'switch',
+          'call_voice',
         ], 'What to do.'),
-        'agent': text('update, delete: the id or name of the agent.'),
+        'agent': text('update, delete, switch: the id or name of the agent.'),
         'name': text('create, update: what it is called.'),
         'emoji': text('create, update: one emoji for it.'),
         'description': text('create, update: one line on what it is for.'),
@@ -52,6 +57,10 @@ final class AgentManageTool extends Tool
         'model': text(
           'create, update: provider/model. Left out, it uses the default '
           'model.',
+        ),
+        'voice': text(
+          'call_voice: the name of the voice from the next call on, or '
+          '"default". Left out, you get the names.',
         ),
       },
       required: ['action'],
@@ -67,6 +76,7 @@ final class AgentManageTool extends Tool
   @override
   ToolRisk riskOf(JsonMap arguments) => switch (_actionOf(arguments)) {
     'list' => ToolRisk.read,
+    'call_voice' when arguments.text('voice') == null => ToolRisk.read,
     'delete' => ToolRisk.control,
     // Who an agent is was written by the user; only they let it be replaced.
     'update' when arguments.text('persona') != null => ToolRisk.control,
@@ -94,6 +104,16 @@ final class AgentManageTool extends Tool
           'create' => say('Create an agent: {name}', {'name': name}),
           'update' => say('Change an agent: {name}', {'name': name}),
           'delete' => say('Delete an agent: {name}', {'name': name}),
+          'call_voice' => switch (arguments.text('voice')) {
+            final voice? when voice.trim().toLowerCase() == 'default' => say(
+              'Use the usual voice in calls',
+            ),
+            final voice? => say('Voice of calls: {name}', {
+              'name': oneLine(voice, 80),
+            }),
+            null => say('Look at the voices of calls'),
+          },
+          'switch' => say('Let {name} answer here from now on', {'name': name}),
           _ => say('Look at the agents'),
         },
         if (action == 'update')
@@ -116,6 +136,8 @@ final class AgentManageTool extends Tool
         'delete' => say(
           'Deletes the agent with its memory, files, chats and routines.',
         ),
+        'switch' => say('Changes which agent answers here.'),
+        'call_voice' => say('Changes the voice you hear in calls.'),
         _ => say('Looks at the agents of this phone.'),
       },
       scope: riskOf(arguments) == ToolRisk.write ? 'agents' : null,
@@ -124,7 +146,7 @@ final class AgentManageTool extends Tool
         operation: action,
         canBeUndone: switch (action) {
           'delete' => false,
-          'create' => true,
+          'create' || 'switch' || 'call_voice' => true,
           _ => null,
         },
       ),
@@ -144,6 +166,8 @@ final class AgentManageTool extends Tool
       'create' => await _create(arguments, context),
       'update' => await _update(arguments, context),
       'delete' => await _delete(arguments, context),
+      'switch' => await _switch(arguments, context),
+      'call_voice' => await _callVoice(arguments, context),
       final action => throw ToolFailure('The action "$action" is not known.'),
     };
   }
@@ -217,8 +241,8 @@ final class AgentManageTool extends Tool
     }
     return ToolResult(
       text:
-          'Changed the agent "${agent.name}". A new personality counts in new '
-          'conversations.',
+          'Changed the agent "${agent.name}". A new personality counts '
+          'from the next message on.',
       summary: context.say('Changed: {name}', {'name': agent.name}),
       data: {'agent_id': agent.id},
     );
@@ -235,6 +259,106 @@ final class AgentManageTool extends Tool
     return ToolResult(
       text: 'Deleted the agent "${agent.name}".',
       summary: context.say('Deleted: {name}', {'name': agent.name}),
+    );
+  }
+
+  /// What `/agent` does, for a user who says it in words.
+  Future<ToolResult> _switch(JsonMap arguments, ToolContext context) async {
+    final session = switch (context.sessionId) {
+      final id? => _kernel.store.sessions.find(id),
+      null => null,
+    };
+    if (session == null) throw const ToolFailure('There is no chat here.');
+    _checkMayChange(context);
+    final agent = _required(arguments);
+    if (agent.id == context.agentId) {
+      throw const ToolFailure('That is you: you answer here already.');
+    }
+    final say = context.say;
+    if (messengerOf(_kernel, session) case final messenger?) {
+      await letAnswerIn(_kernel, messenger, agent);
+      return ToolResult(
+        text:
+            '"${agent.name}" answers on ${messenger.name} from the next '
+            'message on. It does not know this conversation. Tell the user in '
+            'one line.',
+        summary: say('{name} now answers on {channel}', {
+          'name': agent.name,
+          'channel': messenger.name,
+        }),
+      );
+    }
+    if (context.principal.surface != Surface.app) {
+      throw ToolFailure(
+        'In the program the user writes in, they choose the agent themselves. '
+        'Tell them to start a chat with "${agent.name}" there.',
+      );
+    }
+    return ToolResult(
+      text:
+          'When you are done, the app opens a new chat with "${agent.name}", '
+          'which does not know this conversation. Tell the user in one line.',
+      summary: say('{name} answers next', {'name': agent.name}),
+      data: {answersNext: agent.id},
+    );
+  }
+
+  void _checkMayChange(ToolContext context) {
+    if (mayChangePhone(_kernel, context.principal, alsoInMessenger: true)) {
+      return;
+    }
+    throw const ToolFailure(
+      'Only the owner can change this, and not while an agent operates the '
+      'screen. They can do it in the app.',
+    );
+  }
+
+  /// The voice of the setting `voice_call.voice`, among those that whoever
+  /// holds the calls of this conversation has.
+  Future<ToolResult> _callVoice(JsonMap arguments, ToolContext context) async {
+    final voices = _kernel.calls.voicesFor(
+      sessionId: context.sessionId,
+      agentId: context.agentId,
+    );
+    if (voices.isEmpty) {
+      throw const ToolFailure(
+        'No connected account holds voice calls with this agent, or the user '
+        'has turned them off. The phone reads answers aloud with its own '
+        'voice. The user chooses both in the app, under Settings, Voice.',
+      );
+    }
+    final now = _kernel.setting('voice_call.voice', '').trim();
+    final wanted = arguments.text('voice')?.trim();
+    if (wanted == null) {
+      return ToolResult(
+        text: canonicalJson({
+          'voices': voices,
+          'now': now.isEmpty ? 'default' : now,
+        }),
+        summary: context.say('Voices: {count}', {'count': voices.length}),
+      );
+    }
+    final isDefault = wanted.toLowerCase() == 'default';
+    final voice = voices
+        .where((voice) => voice.toLowerCase() == wanted.toLowerCase())
+        .firstOrNull;
+    if (voice == null && !isDefault) {
+      throw ToolFailure(
+        'There is no voice "${oneLine(wanted, 80)}". The voices are: '
+        '${voices.join(', ')}.',
+      );
+    }
+    _checkMayChange(context);
+    await _kernel.config.patch({
+      'voice_call': {'voice': voice},
+    });
+    return ToolResult(
+      text:
+          'The voice is ${voice ?? 'the default one'} from the next voice call '
+          'on. A call that runs keeps its voice.',
+      summary: voice == null
+          ? context.say('Calls use the usual voice')
+          : context.say('Voice of calls: {name}', {'name': voice}),
     );
   }
 

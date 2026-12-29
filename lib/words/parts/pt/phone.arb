@@ -203,10 +203,6 @@
   "phoneLinuxRemoveAsk": "Remover o Linux?",
   "phoneLinuxRemoveWhy": "Os agentes não podem mais executar programas. O que eles instalaram e o que guardam só no Linux é excluído. Os arquivos nas páginas deles ficam.",
   "phoneLinuxFilesStay": "Os arquivos nas páginas dos seus agentes não fazem parte dele.",
-  "phoneLinuxNotHere": "Não disponível no iPhone nem no iPad",
-  "phoneLinuxNotHereWhy": "O iOS não deixa apps executarem outros programas. Seus agentes trabalham sem eles com arquivos, a web e todo o resto.",
   "phoneLinuxCannot": "Não disponível neste celular",
-  "phoneLinuxCannotWhy": "Este celular não consegue executá-lo. Seus agentes trabalham sem ele com arquivos, a web e todo o resto.",
-  "phoneLinuxLeftOut": "Não disponível no app do Google Play",
-  "phoneLinuxLeftOutWhy": "O Google Play não deixa um app executar programas que não vêm com ele. A edição completa do FlutterClaw consegue. Ela está na página do projeto no GitHub, não na loja."
+  "phoneLinuxCannotWhy": "Este celular não consegue executá-lo. Seus agentes trabalham sem ele com arquivos, a web e todo o resto."
 }

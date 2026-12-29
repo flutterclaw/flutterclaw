@@ -119,8 +119,6 @@
   "agentsModelOwnMore": "เลือกโมเดลสำหรับเอเจนต์นี้โดยเฉพาะ",
   "agentsModelNoAccount": "{name} ต้องมีบัญชีกับผู้ให้บริการ AI",
   "agentsFallbacks": "ถ้าโมเดลไม่ตอบ",
-  "agentsFallbacksNone": "ถ้าไม่มีโมเดลอื่น {name} จะหยุดและบอกคุณ",
-  "agentsFallbacksMore": "ระบบจะลองตามลำดับนี้ ค่าใช้จ่ายอาจสูงหรือต่ำกว่าโมเดลแรก",
   "agentsFallbackAdd": "เพิ่มโมเดล",
   "agentsFallbackSame": "ใช้โมเดลนี้อยู่แล้ว",
   "agentsFallbackRemoved": "เอาโมเดลออกแล้ว",

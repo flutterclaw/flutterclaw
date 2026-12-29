@@ -9,6 +9,7 @@ import 'personal.dart';
 import 'phone_error.dart';
 import 'pictures.dart';
 import 'place.dart';
+import 'planned_notices.dart';
 import 'screen_control.dart';
 import 'web_view.dart';
 
@@ -23,8 +24,8 @@ import 'web_view.dart';
 abstract interface class Phone {
   PhoneFacts get facts;
 
-  /// What this phone can do with its system and this edition of the app. It
-  /// stays the same while the app runs.
+  /// What this phone can do with its system. It stays the same while the app
+  /// runs.
   Set<PhoneAbility> get abilities;
 
   /// Whether the user has the app in front of them.
@@ -59,6 +60,7 @@ abstract interface class Phone {
   PhotoLibrary get photos;
   ClockApp get clock;
   PostedNotices get notifications;
+  PlannedNotices get plannedNotices;
   Messages get messages;
   Clipboard get clipboard;
   Player get player;

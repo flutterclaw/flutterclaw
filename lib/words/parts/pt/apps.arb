@@ -37,16 +37,5 @@
   "appsWake": "Acender a tela",
   "appsWakeMore": "Para rotinas e para suas mensagens enquanto ninguém usa o celular. Os agentes então usam outros apps como se você tivesse desbloqueado o celular.",
   "appsWakeOffMore": "Só um celular que responde o tempo todo consegue fazer isso. Você ativa essa opção em “Servidor”.",
-  "appsWakeLock": "Um celular com PIN, padrão ou impressão digital continua bloqueado, e os agentes não podem usar outros apps até você desbloqueá-lo. Um bloqueio que abre ao deslizar não é obstáculo.",
-  "appsStoreTitle": "Não está nesta edição",
-  "appsStoreText": "O Google Play não permite que apps como este toquem e leiam em outros apps. A edição do GitHub consegue.",
-  "appsStoreGet": "Ver a edição no GitHub",
-  "appsStoreMove": "Ela substitui este app e mantém os dados dele. Se o celular se recusar a instalá-la, remova este app primeiro. Isso exclui os dados dele, então faça antes um backup em “Armazenamento e backup”.",
-  "appsStoreCan": "O que funciona aqui",
-  "appsStoreOpen": "Abrir apps e links",
-  "appsStoreOpenMore": "Seu agente traz para a tela um app, uma página ou um lugar no mapa.",
-  "appsStoreShare": "Preparar e entregar",
-  "appsStoreShareMore": "Uma mensagem, um e-mail ou um arquivo, que você mesmo envia",
-  "appsStoreClock": "Alarmes, timers, calendário e música",
-  "appsStoreClockMore": "Sem abrir o outro app"
+  "appsWakeLock": "Um celular com PIN, padrão ou impressão digital continua bloqueado, e os agentes não podem usar outros apps até você desbloqueá-lo. Um bloqueio que abre ao deslizar não é obstáculo."
 }

@@ -119,8 +119,6 @@
   "agentsModelOwnMore": "Pilih model khusus untuk agen ini",
   "agentsModelNoAccount": "{name} butuh akun di penyedia AI.",
   "agentsFallbacks": "Jika model tidak menjawab",
-  "agentsFallbacksNone": "Tanpa model lain, {name} berhenti dan memberi tahu Anda.",
-  "agentsFallbacksMore": "Dicoba sesuai urutan ini. Biayanya bisa lebih mahal atau lebih murah daripada yang pertama.",
   "agentsFallbackAdd": "Tambah model",
   "agentsFallbackSame": "Model ini sudah dipakai.",
   "agentsFallbackRemoved": "Model dihapus",
