@@ -8,6 +8,7 @@ import '../services/memory/older_notes.dart';
 import '../services/shared/atomic_file.dart';
 import '../services/shared/threat_scan.dart';
 import 'agent_documents.dart';
+import 'imported_facts.dart';
 import 'legacy_files.dart';
 import 'memory_limit.dart';
 import 'migration_journal.dart';
@@ -71,13 +72,15 @@ final class MemoryImport {
     }
     final over = entries.sublist(fitting);
     if (over.isEmpty) return;
-    final day = _now.toLocal().toIso8601String().substring(0, 10);
-    final file = 'imported-$day.md';
+    final file = importedFileOf(_now);
     final path = p.join(agentHome, 'workspace', OlderNotes.folder, file);
     final before = readRegularText(path);
     writeTextAtomically(
       path,
-      [?before?.trimRight(), '# ${document.fileName}', ...over].join('\n\n'),
+      [
+        ?before?.trimRight(),
+        textOfFacts({document: over}),
+      ].join('\n\n'),
     );
     _journal.note(MigrationNoticeKind.memoryOverLimit, {
       'agent': agentId,

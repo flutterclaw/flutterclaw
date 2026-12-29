@@ -18,6 +18,7 @@ import 'api/runtime.dart';
 import 'api/terminal.dart';
 import 'api/voice_call.dart';
 import 'kernel/kernel.dart';
+import 'migration/rest_of_memory.dart';
 import 'migration/results_later.dart';
 import 'runtime/home_claim.dart';
 import 'runtime/runtime_parts.dart';
@@ -94,6 +95,7 @@ final class LocalRuntime implements ClawRuntime {
       undo.add(claim.release);
       final store = _openStore(claim.path);
       undo.add(store.close);
+      RestOfMemory(claim.path, store.meta).bringBack();
       final ownedHttp = httpClient == null ? _newHttpClient() : null;
       if (ownedHttp != null) undo.add(ownedHttp.close);
 

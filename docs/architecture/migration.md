@@ -362,6 +362,18 @@ What the user has done with 2.0.0 counts more. Nothing that they changed or dele
 nothing, nor does a messenger that was removed or has another bot. What acts by itself comes neither freer nor stricter than with
 the migration above.
 
+**What the agents knew** needs nothing of version 1. 2.0.0 had put the notes of single days, and all facts beyond 2,200 characters
+of `MEMORY.md` and 1,375 of `USER.md`, into `agents/<id>/memories/daily`, where neither the agent nor the user could open them. So
+`RestOfMemory` brings them back whenever the runtime starts and finds this directory, also without the old data and in a backup of
+2.0.0:
+
+- The facts go into the memory again, behind what is there now, and none comes twice. One that was deleted with 2.0.0 stays away.
+- While nobody has set `memory.memory_char_limit` or `memory.user_char_limit`, they are raised [as above](#what-becomes-what). A limit
+  that the user has raised counts, and only as many come back as fit. Whoever has made the memory smaller than usual gets nothing back into it.
+- The notes, and the facts that do not fit, go to `workspace/memory/`, where they are [older notes](runtime.md#older-notes). If the
+  agent has a file with the same name by now, they get another one.
+- The note about facts that did not fit says how many are left, or goes.
+
 Conversations on Telegram, Discord, Slack and Signal need nothing of this. They go on [with the next message](#telegram-discord-slack-and-signal),
 whichever version brought them over. But what happened with 2.0.0 stays:
 

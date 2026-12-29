@@ -18,7 +18,8 @@ final class OlderNotes {
   /// Whoever has more in one file did not write notes.
   static const int _maxBytes = 1024 * 1024;
 
-  static final RegExp _day = RegExp(r'^\d{4}-\d{2}-\d{2}(?=\.md$)');
+  /// There can be several of one day.
+  static final RegExp _day = RegExp(r'^\d{4}-\d{2}-\d{2}(?=(?:-\d+)?\.md$)');
 
   final String _path;
 

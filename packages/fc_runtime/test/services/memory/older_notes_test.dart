@@ -27,10 +27,12 @@ void main() {
     expect(notes.files, isEmpty);
     write('2026-12-01.md', 'a');
     write('2026-05-02.md', 'b');
+    write('2026-05-02-2.md', 'b');
     write('2026-13-99.md', 'c');
     write('people.md', 'd');
     write('photo.png', 'e');
     expect(notes.files, [
+      (name: '2026-05-02-2.md', day: DateTime.utc(2026, 5, 2)),
       (name: '2026-05-02.md', day: DateTime.utc(2026, 5, 2)),
       (name: '2026-12-01.md', day: DateTime.utc(2026, 12)),
       (name: '2026-13-99.md', day: null),
