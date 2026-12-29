@@ -7,15 +7,16 @@ OpenAI. Something that only has to start a [routine](#start-a-routine) gets a ke
 made for FlutterClaw 1 can go on as they are, see [below](#from-flutterclaw-1).
 
 The program has to reach the phone, and on iOS the app must be open. A cloud service such as Zapier cannot reach a
-phone at home. Run your automation in the same network or the same Tailscale network.
+phone at home. Run your automation in the same network or the same Tailscale network, or put a tunnel on the phone. Its name
+is accepted for `/v1/tasks` and the addresses of routines; for the rest, add it to `gateway.allowed_hosts`.
 
-## Turn it on
+## Get ready
 
 1. Open **Server**, **Who has access** and choose **Same Wi-Fi or VPN**. A program on the
    phone itself can use `127.0.0.1` without this.
-2. Open **Settings**, **Advanced**, search `gateway.peer_api` and turn it on. The port is 8642
-   (`gateway.peer_api_port`).
-3. Make a key, on the page of step 1.
+2. Make a key, on the same page.
+
+The port is 8642 (`gateway.peer_api_port`). To close it, turn off `gateway.peer_api` under **Settings**, **Advanced**.
 
 Choose the key by where the text comes from.
 
@@ -84,7 +85,7 @@ A routine with **When something happens** and **A program calls** has an address
 events, because the key of a routine starts that routine and reads nothing.
 
 1. Make the routine. Write what the agent should do with what the program sends.
-2. Open its page. Turn on **Let programs reach your agents**, tap **Make a key** and copy the line. It is shown once.
+2. Open its page. Tap **Make a key** and copy the line. It is shown once.
 3. Let the program send a POST to the address on that page:
 
 ```sh
@@ -139,9 +140,10 @@ curl -X POST "$PHONE/api/jobs/<id>/run" -H "Authorization: Bearer $KEY"
 
 ## From FlutterClaw 1
 
-`POST /v1/tasks` is still there, with `message` (or `text`) and, if you want, `session_key`. It needs the port and the key
-from [above](#turn-it-on); the old key works, listed as **Version 1**. The answer is `202` as before, and has a `run_id`
-besides, for `/v1/runs/<run_id>`.
+`POST /v1/tasks` works as before, with `message` (or `text`) and, if you want, `session_key`: at the same port, 18789
+unless you had changed it, and with the same key, listed as **Version 1**. If version 1 was open to your network, version 2 is
+too. The address is also at the port from [above](#get-ready). The answer is `202`, and has a `run_id` besides, for
+`/v1/runs/<run_id>`.
 
 ```sh
 curl "$PHONE/v1/tasks" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \

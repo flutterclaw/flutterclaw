@@ -28,9 +28,9 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   you decide who gets an answer.
 - **Routines that wait for something:** a page or a file that changes, a message, a place, the charger, or a program that calls.
   The model is asked only when it happened. Rules, watchers, places and the heartbeat of version 1 become routines, and
-  `POST /v1/tasks` is there again, with the old key and at another port.
+  `POST /v1/tasks` takes tasks as before, at the same port and with the same key.
 - **Rules for messengers.** The same for WhatsApp, Telegram, Signal, Discord and Slack: somebody new has to be let in by you.
-  A voice note can be answered aloud, a message gets an 👀 when the agent has taken it on, several short messages get one
+  In a group they get an answer when they mention the agent. A voice note is answered aloud as well, a message gets an 👀 when the agent has taken it on, several short messages get one
   answer, and what an agent writes on the way stays in the chat.
 - **Your phone as a server.** It is on by itself once there is an agent and an account. The tab **Server** shows since when it
   runs, what stopped it last, messengers, connections and power, and tests itself. On Android it comes back after a restart, an
@@ -39,7 +39,8 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   types, scrolls and drags, takes up to 12 steps at once, and works from a picture where an app says nothing about itself. You
   watch, it stops when you touch the screen, and a bar asks you what only you can answer. It also works when you write from a
   messenger, and in routines for the apps you name.
-- **Memory and skills** that can be read, changed and turned off one by one. Skills from ClawHub and GitHub are checked before
+- **Memory and skills** that can be read, changed and turned off one by one. Before a long chat is summarized, the agent keeps
+  what matters later. Skills from ClawHub and GitHub are checked before
   they are installed. Deleted agents, skills and files stay in the trash for 30 days.
 - **Chats you can work with.** Search in all of them, pin, archive, branch, edit and send again, take back a step, or correct an
   agent while it works.
@@ -61,7 +62,7 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - **A home for each agent in Linux** (`full` edition). Agents, and machines that borrow the phone, do not see what others keep in
   their home folder and their temporary files.
 - **Back from version 1.** Agents send notifications, download files, read a PDF or a QR code in a picture, search for
-  pictures, write what they say into a sound file, create other agents, find skills, hand a task to another agent or model, and
+  pictures, write what they say into a sound file, create other agents, find skills, connect services (MCP), hand a task to another agent or model, and
   send forms and files to a web address. The commands `/sh`, `/doctor`, `/agent`, `/export` and `/rewind` are there again, and
   so are the temperature and the longest answer of each agent.
 - **Usage and cost** for each day, agent and model.
@@ -74,8 +75,8 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   of iOS 26).
 - Android comes in two editions. `play` follows the rules of Google Play and has neither the Linux sandbox nor screen control
   nor access to the notifications of other apps and your newest photos, and its routines cannot wait for a place. If you used them in version 1, install `full` from the releases page.
-- The gateway listens on this phone only until you open it, and asks for a sign-in. Old tokens become an access key named
-  "Version 1" that you can revoke.
+- The gateway listens on this phone only until you open it, or if you had opened version 1 to your network, and asks for a
+  sign-in. Old tokens become an access key named "Version 1" that you can revoke.
 - Agents work without keeping the phone awake for nothing: no timers while nothing is due, one connection per service, and
   limits for low battery. The `full` edition does stay awake on battery while WhatsApp, Discord, Slack or Signal is connected,
   so that they answer at once. You can change that under **Server**. [energy.md](https://github.com/flutterclaw/flutterclaw/blob/master/docs/architecture/energy.md) has the details.
@@ -89,12 +90,13 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - E-mail accounts, and Perplexity as a search service.
 - Services (MCP) that are started by a command. Services with an HTTP address work, also over the old SSE transport.
 - The tool that wrote spreadsheets. In the `full` edition an agent can use Python for it.
-- The sign-in for ClawHub.
 
 ### Coming from version 1
 
 Agents, chats, memory, accounts, channels, skills and routines move the first time version 2 starts. The link to WhatsApp
-goes on if WhatsApp still accepts it. The old data is not changed and can be deleted later. [migration.md](https://github.com/flutterclaw/flutterclaw/blob/master/docs/architecture/migration.md) lists what becomes what.
+goes on if WhatsApp still accepts it. The old data is not changed and can be deleted later. Routines go on by themselves
+wherever their schedule still says the same; a reminder that was due during the update comes late instead of never, and results
+go on arriving in your messenger if you are the only one who writes there. [migration.md](https://github.com/flutterclaw/flutterclaw/blob/master/docs/architecture/migration.md) lists what becomes what.
 
 Shortcuts on iOS that open the `callbackUrl` of version 1 at the end go on working. New ones do not need that step.
 

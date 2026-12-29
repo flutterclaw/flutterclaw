@@ -262,6 +262,8 @@
   "channelsGroups": "Groups",
   "@channelsGroups": {"description": "Header: groups in which the agent answers"},
   "channelsGroupsText": "Everybody in these groups can write to your agent.",
+  "channelsGroupsOther": "In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.",
+  "@channelsGroupsOther": {"description": "Below the list of groups in which the agent answers. any other group: one that is not on the list"},
   "channelsOnlyMentioned": "Answers when somebody mentions it",
   "channelsProgress": "Show what it is doing",
   "@channelsProgress": {"description": "Switch: whether the chat shows what the agent is doing. it is the agent"},

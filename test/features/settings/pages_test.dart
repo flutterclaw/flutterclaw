@@ -716,7 +716,7 @@ void main() {
       final row = find.byType(FcSwitchRow);
       await tester.tap(row);
       await tester.pumpAndSettle();
-      expect(app.thisPhone.calls, ['set gateway.peer_api true']);
+      expect(app.thisPhone.calls, ['set gateway.peer_api false']);
       app.thisPhone.calls.clear();
       await tester.tap(row);
       await tester.pumpAndSettle();

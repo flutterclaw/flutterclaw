@@ -17,6 +17,7 @@ import 'chat_origin.dart';
 import 'event_memory.dart';
 import 'inbox.dart';
 import 'known_account.dart';
+import 'old_groups.dart';
 import 'open_adapter.dart';
 import 'overheard.dart';
 import 'prompt_desk.dart';
@@ -55,6 +56,7 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
     onChanged: _env.onChanged,
   );
   final Overheard _overheard = Overheard();
+  late final OldGroups _oldGroups = OldGroups(_env.runtime, kind.id);
   final Mutex _changes = Mutex();
   late final StopNotice _stopNotice = StopNotice(_env.runtime, kind);
   late final ChannelLinkRun _linking = ChannelLinkRun(this, _env.guard);
@@ -87,6 +89,7 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
       },
     ),
     strangers: strangers,
+    oldGroups: _oldGroups,
     questions: _env.questions,
     outlets: _env.outlets,
     guard: _env.guard,
@@ -357,6 +360,7 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
       _memo.clear();
       _memory.clear();
       strangers.clear();
+      _oldGroups.clear();
       _names.clear();
     }
     _account.keep(account);

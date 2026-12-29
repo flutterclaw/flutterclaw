@@ -1,0 +1,170 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+import 'package:test/test.dart';
+
+import 'legacy_home.dart';
+import 'support.dart';
+
+/// What the routines of version 1 do after the update without anybody turning
+/// them on.
+void main() {
+  late UpdatedPhone phone;
+  late MigrationReport report;
+  setUp(() => phone = UpdatedPhone());
+
+  JsonMap job(
+    String id, {
+    String? cron,
+    DateTime? once,
+    String status = 'pending',
+  }) => {
+    'id': id,
+    'name': id,
+    'task': 'Do $id',
+    'cron_expression': ?cron,
+    'repeat': once == null,
+    'enabled': true,
+    'created_at': legacyIso(DateTime.utc(2026, 11)),
+    if (once != null) 'next_run_at': legacyIso(once),
+    'last_status': status,
+  };
+
+  Future<LocalRuntime> update(
+    List<JsonMap> jobs, {
+    JsonMap channels = const {},
+  }) async {
+    phone.legacy
+      ..config({
+        'channels': channels,
+        'agents': {
+          'defaults': {'model_name': 'GLM'},
+        },
+        'model_list': [
+          {
+            'model_name': 'GLM',
+            'model': 'z-ai/glm-5.3',
+            'provider': 'openrouter',
+          },
+        ],
+        'provider_credentials': {
+          'openrouter': {'api_key': 'key-of-a-test-0001'},
+        },
+      })
+      ..writeJson('workspace/cron/jobs.json', jobs);
+    report = (await phone.migrate())!;
+    return phone.open();
+  }
+
+  Map<Object?, Object?> paused() => {
+    for (final notice in noticesOf(report, MigrationNoticeKind.routinePaused))
+      notice.values['job']: notice.values['reason'],
+  };
+
+  test('a reminder that was missed comes late, and only once', () async {
+    phone.model.says('Call Ana.');
+    final runtime = await update([
+      job('late', once: updateTime.subtract(const Duration(hours: 3))),
+      job(
+        'maybe',
+        once: updateTime.subtract(const Duration(hours: 3)),
+        status: 'running',
+      ),
+    ]);
+    CronJob find(String id) =>
+        runtime.cron.jobs().singleWhere((job) => job.id == id);
+    while (find('late').lastStatus != 'ok') {
+      await runtime.events.first.timeout(const Duration(seconds: 5));
+    }
+
+    expect(find('late').nextRunAt, isNull);
+    expect(phone.model.requests, hasLength(1));
+    expect(
+      textsOf(phone.model.requests.single.messages).join(),
+      contains('Do late'),
+    );
+    // What may have been done is not done again.
+    expect(find('maybe').state, CronJobState.paused);
+    expect(paused(), {'maybe': 'missed'});
+  });
+
+  test('a day of the month and a weekday still match together', () async {
+    final runtime = await update([
+      job('first-monday', cron: '0 9 1-7 * 1'),
+      job('sunday', cron: '0 9 8-14 * 0,7'),
+      job('friday-13', cron: '0 9 13 * 5'),
+    ]);
+    final jobs = {for (final job in runtime.cron.jobs()) job.id: job};
+    List<int> daysOf(String id, int month) {
+      final cron = CronExpression.parse(
+        (jobs[id]!.schedule as RunOnCron).expression,
+      );
+      return [
+        for (var day = 1; day <= 28; day++)
+          if (cron.runsOn(DateTime.utc(2027, month, day))) day,
+      ];
+    }
+
+    expect(jobs['first-monday']!.state, CronJobState.active);
+    expect(daysOf('first-monday', 1), [4]);
+    expect(daysOf('first-monday', 2), [1]);
+    expect(jobs['sunday']!.state, CronJobState.active);
+    expect(daysOf('sunday', 2), [14]);
+    // Cron has no words for it.
+    expect(paused(), {'friday-13': 'dayAndWeekday'});
+  });
+
+  group('results arrive', () {
+    const telegram = {
+      'telegram': {
+        'enabled': true,
+        'token': 'telegram-token-of-a-test',
+        'allow_from': ['123456789'],
+      },
+    };
+
+    Future<DeliveryTarget?> delivered(
+      List<String> chats, {
+      JsonMap channels = telegram,
+    }) async {
+      final entries = <JsonMap>[];
+      for (final chat in chats) {
+        final transcript = phone.legacy.transcript(chat)
+          ..message('user', 'Hello');
+        entries.add(transcript.entry(chat));
+      }
+      phone.legacy.index(entries);
+      final runtime = await update([
+        job('daily', cron: '0 9 * * *'),
+      ], channels: channels);
+      return runtime.cron.jobs().single.deliver;
+    }
+
+    test('in the only chat with the only person who may write', () async {
+      final target = await delivered(['telegram:123456789']);
+      expect((target?.channel, target?.chatId), ('telegram', '123456789'));
+    });
+
+    test('in the app when somebody else has a chat as well', () async {
+      expect(
+        await delivered(['telegram:123456789', 'telegram:987654321']),
+        isNull,
+      );
+    });
+
+    test('in the app when the chat is not with that person', () async {
+      expect(await delivered(['telegram:987654321']), isNull);
+    });
+
+    test('in the app when the messenger is off', () async {
+      expect(
+        await delivered(
+          ['telegram:123456789'],
+          channels: {
+            'telegram': {...telegram['telegram']!, 'enabled': false},
+          },
+        ),
+        isNull,
+      );
+    });
+  });
+}
