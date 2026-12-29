@@ -261,6 +261,9 @@ class WordsAr extends Words {
   String get accountsKeyRefused => 'المفتاح غير مقبول';
 
   @override
+  String get accountsKeyRestricted => 'المفتاح ينقصه إذن';
+
+  @override
   String get accountsNoCredit => 'نفد الرصيد';
 
   @override
@@ -422,6 +425,15 @@ class WordsAr extends Words {
   @override
   String get accountsRefusedText =>
       'ربما حُذف أو انتهت صلاحيته. إلى أن تستبدله، لن يتمكن الوكلاء الذين يستخدمون هذه النماذج من الرد.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'لا يُسمح لهذا المفتاح باستخدام نماذج $company';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'غيّر أذوناته هناك، أو استخدم مفتاحًا آخر. حتى ذلك الحين لا يستطيع الوكلاء الذين يستخدمون هذه النماذج الرد.';
 
   @override
   String accountsCreditTitle(String company) {

@@ -252,6 +252,28 @@ void main() {
       expect(app.navigator.place.covers.last, isA<AddAccountCover>());
     });
 
+    testWidgets('a key without a permission is not called wrong', (
+      tester,
+    ) async {
+      final app = accountsApp();
+      putAccount(app, _broken(LlmFailure.keyRestricted));
+      await app.pump(tester, at: _one('anthropic'), look: tall);
+      expect(
+        find.text(words.accountsRestrictedTitle('Anthropic')),
+        findsOneWidget,
+      );
+      expect(find.textContaining(words.accountsKeyRefused), findsNothing);
+      await tester.shoot('accounts/one restricted');
+      await _tap(tester, find.text(words.accountsOpenCompany('Anthropic')));
+      expect(
+        app.outside.calls,
+        contains('browse https://platform.claude.com/settings/keys'),
+      );
+      // Once the permission is there, and with another key.
+      expect(find.text(words.accountsUseAgain), findsOneWidget);
+      expect(find.text(words.accountsReplaceKey), findsOneWidget);
+    });
+
     testWidgets('no credit leads to where it is added, and to trying again', (
       tester,
     ) async {

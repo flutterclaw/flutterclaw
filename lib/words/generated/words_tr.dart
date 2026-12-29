@@ -265,6 +265,9 @@ class WordsTr extends Words {
   String get accountsKeyRefused => 'Anahtar kabul edilmedi';
 
   @override
+  String get accountsKeyRestricted => 'Anahtarın izni eksik';
+
+  @override
   String get accountsNoCredit => 'Bakiye kalmadı';
 
   @override
@@ -428,6 +431,15 @@ class WordsTr extends Words {
   @override
   String get accountsRefusedText =>
       'Anahtar silinmiş veya süresi dolmuş olabilir. Siz değiştirene kadar bu modelleri kullanan ajanlar yanıt veremez.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'Bu anahtar $company modellerini kullanamaz';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'İzinlerini orada değiştirin veya başka bir anahtar kullanın. O zamana kadar bu modelleri kullanan ajanlar yanıt veremez.';
 
   @override
   String accountsCreditTitle(String company) {

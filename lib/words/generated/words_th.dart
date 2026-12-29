@@ -255,6 +255,9 @@ class WordsTh extends Words {
   String get accountsKeyRefused => 'คีย์ใช้ไม่ได้';
 
   @override
+  String get accountsKeyRestricted => 'คีย์ขาดสิทธิ์';
+
+  @override
   String get accountsNoCredit => 'เครดิตหมด';
 
   @override
@@ -412,6 +415,15 @@ class WordsTh extends Words {
   @override
   String get accountsRefusedText =>
       'คีย์อาจถูกลบหรือหมดอายุแล้ว เอเจนต์ที่ใช้โมเดลเหล่านี้จะตอบไม่ได้จนกว่าคุณจะเปลี่ยนคีย์';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'คีย์นี้ใช้โมเดลของ $company ไม่ได้';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'เปลี่ยนสิทธิ์ของคีย์ที่นั่น หรือใช้คีย์อื่น ระหว่างนี้เอเจนต์ที่ใช้โมเดลเหล่านี้จะตอบไม่ได้';
 
   @override
   String accountsCreditTitle(String company) {

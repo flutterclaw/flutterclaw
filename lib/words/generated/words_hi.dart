@@ -260,6 +260,9 @@ class WordsHi extends Words {
   String get accountsKeyRefused => 'कुंजी स्वीकार नहीं हुई';
 
   @override
+  String get accountsKeyRestricted => 'कुंजी के पास अनुमति नहीं';
+
+  @override
   String get accountsNoCredit => 'क्रेडिट नहीं बचा';
 
   @override
@@ -421,6 +424,15 @@ class WordsHi extends Words {
   @override
   String get accountsRefusedText =>
       'शायद इसे मिटा दिया गया है या इसकी अवधि खत्म हो गई है। जब तक आप इसे नहीं बदलते, ये मॉडल इस्तेमाल करने वाले एजेंट जवाब नहीं दे सकते।';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'यह कुंजी $company के मॉडल इस्तेमाल नहीं कर सकती';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'वहाँ इसकी अनुमतियाँ बदलें या कोई दूसरी कुंजी इस्तेमाल करें। तब तक इन मॉडल वाले एजेंट जवाब नहीं दे सकते।';
 
   @override
   String accountsCreditTitle(String company) {

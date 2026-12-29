@@ -74,8 +74,11 @@ final class MediaRunner {
               LlmFailure.modelEntitlement ||
               LlmFailure.auth ||
               LlmFailure.authPermanent ||
+              LlmFailure.keyRestricted ||
               LlmFailure.billing:
-            if (CredentialPool.needsUser(error)) {
+            // A key that may not do this can still be good for conversations.
+            if (CredentialPool.needsUser(error) &&
+                error.failure != LlmFailure.keyRestricted) {
               await _core.pool.failed(provider, credential, error);
             }
             queue.removeAt(0);

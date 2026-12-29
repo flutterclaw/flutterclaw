@@ -497,6 +497,7 @@
   "The phone was too hot, so the agent stopped.": "كان الهاتف ساخنًا جدًا، لذا توقف الوكيل.",
   "The app was closed before the answer was complete.": "أُغلق التطبيق قبل أن تكتمل الإجابة.",
   "The AI provider does not accept the sign-in any more. The key may have expired.": "لم يعد مزوّد الذكاء الاصطناعي يقبل تسجيل الدخول. ربما انتهت صلاحية المفتاح.",
+  "The key is not allowed to do this. Change its permissions at the AI provider, or use another key.": "لا يُسمح للمفتاح بفعل ذلك. غيّر أذوناته لدى مزوّد الذكاء الاصطناعي، أو استخدم مفتاحًا آخر.",
   "There is no credit left at the AI provider.": "نفد الرصيد لدى مزوّد الذكاء الاصطناعي.",
   "The limit of the AI provider is reached. This passes by itself after some time.": "تم بلوغ حد مزوّد الذكاء الاصطناعي. يزول هذا من تلقاء نفسه بعد بعض الوقت.",
   "The AI provider is overloaded. This usually passes within a minute.": "مزوّد الذكاء الاصطناعي مثقل بالطلبات. يزول هذا عادةً خلال دقيقة.",

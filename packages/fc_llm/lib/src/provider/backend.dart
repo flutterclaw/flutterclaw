@@ -129,7 +129,7 @@ final class LlmProblem {
   const LlmProblem({
     required this.providerId,
     required this.message,
-    required this.needsSignIn,
+    required this.failure,
     required this.at,
     this.credentialId,
     this.until,
@@ -139,12 +139,14 @@ final class LlmProblem {
   final String? credentialId;
   final String message;
 
-  /// True for a rejected key or token, false for billing and the like.
-  final bool needsSignIn;
+  final LlmFailure failure;
   final DateTime at;
 
   /// When it is worth trying again without the user.
   final DateTime? until;
+
+  /// True for a rejected key or token, false for billing.
+  bool get needsSignIn => failure != LlmFailure.billing;
 }
 
 /// Creates the backend, once the runtime knows its providers and credentials.

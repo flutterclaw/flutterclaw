@@ -137,6 +137,7 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   on an almost empty battery while nobody waits in the app, and without internet a model of your own computer takes over. The answer says so.
 - **Accounts** for OpenRouter and ChatGPT by signing in with the browser, several keys per provider, and a list of the
   models that take over, if you want to decide it. A key can have a name and be paused, and says why it is resting.
+  Restricted keys of OpenAI work as in version 1, also those that allow only chat completions.
 - **A rule for one thing.** The rules for all agents open to what is inside a group: allow, ask or never for each.
 - **Skills made for a computer.** An agent rewrites one for this phone. You see what changes and take it or keep the original.
 

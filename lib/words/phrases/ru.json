@@ -497,6 +497,7 @@
   "The phone was too hot, so the agent stopped.": "Телефон был слишком горячим, поэтому агент остановился.",
   "The app was closed before the answer was complete.": "Приложение закрылось раньше, чем ответ был готов.",
   "The AI provider does not accept the sign-in any more. The key may have expired.": "Вход у провайдера ИИ больше не действует. Возможно, истёк срок действия ключа.",
+  "The key is not allowed to do this. Change its permissions at the AI provider, or use another key.": "У ключа нет на это разрешения. Измените его разрешения у провайдера ИИ или используйте другой ключ.",
   "There is no credit left at the AI provider.": "Баланс у провайдера ИИ исчерпан.",
   "The limit of the AI provider is reached. This passes by itself after some time.": "Лимит провайдера ИИ исчерпан. Со временем он восстановится сам.",
   "The AI provider is overloaded. This usually passes within a minute.": "Серверы провайдера ИИ перегружены. Обычно это проходит за минуту.",

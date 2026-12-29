@@ -267,6 +267,9 @@ class WordsCs extends Words {
   String get accountsKeyRefused => 'Klíč nepřijat';
 
   @override
+  String get accountsKeyRestricted => 'Klíči chybí oprávnění';
+
+  @override
   String get accountsNoCredit => 'Kredit vyčerpán';
 
   @override
@@ -430,6 +433,15 @@ class WordsCs extends Words {
   @override
   String get accountsRefusedText =>
       'Mohl být smazán nebo mu vypršela platnost. Dokud ho nevyměníte, agenti používající tyto modely nemohou odpovídat.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'Tento klíč nesmí používat modely $company';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'Změňte tam jeho oprávnění, nebo použijte jiný klíč. Do té doby nemohou agenti s těmito modely odpovídat.';
 
   @override
   String accountsCreditTitle(String company) {

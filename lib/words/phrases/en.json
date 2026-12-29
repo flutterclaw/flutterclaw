@@ -497,6 +497,7 @@
   "The phone was too hot, so the agent stopped.": "Why there is no answer, in the chat or in a messenger",
   "The app was closed before the answer was complete.": "Why there is no answer, in the chat or in a messenger",
   "The AI provider does not accept the sign-in any more. The key may have expired.": "Why there is no answer, in the chat or in a messenger",
+  "The key is not allowed to do this. Change its permissions at the AI provider, or use another key.": "Why there is no answer, in the chat or in a messenger. The key is right, but whoever made it left out a permission",
   "There is no credit left at the AI provider.": "Why there is no answer, in the chat or in a messenger",
   "The limit of the AI provider is reached. This passes by itself after some time.": "Why there is no answer, in the chat or in a messenger. The provider accepts no more for a while, from this account or from everybody",
   "The AI provider is overloaded. This usually passes within a minute.": "Why there is no answer, in the chat or in a messenger",

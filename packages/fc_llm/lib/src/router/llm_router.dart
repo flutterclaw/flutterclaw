@@ -360,7 +360,10 @@ final class LlmRouter implements LlmBackend {
       _core.pool.restsOf(providerId);
 
   @override
-  void resetHealth(String providerId) => _core.pool.reset(providerId);
+  void resetHealth(String providerId) {
+    _core.pool.reset(providerId);
+    _core.memory.forgetKeysOf(providerId);
+  }
 
   @override
   void close() {

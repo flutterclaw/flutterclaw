@@ -139,6 +139,9 @@ One state machine runs every turn, for every surface:
 
 A model that does not answer, is overloaded or gone, whose key is refused or whose credit is used up is
 replaced by the next one of `modelsFor`. A refusal of the content is an answer and changes nothing.
+A key of OpenAI can be restricted. When it lacks only the Responses API (`Missing scopes: api.responses.write`), the same
+request goes out over chat completions, and `RouteMemory` keeps that for the key until the app starts again. A key that lacks
+more is `keyRestricted`: it is right, so nobody is told to look for a typing error.
 
 | `fallbacks` of the agent, or else `model.fallbacks` | Who takes over |
 |---|---|

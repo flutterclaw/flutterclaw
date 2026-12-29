@@ -124,7 +124,11 @@ final class LocalModels
       problem: problem == null
           ? null
           : LlmException(
-              problem.needsSignIn ? LlmFailure.auth : LlmFailure.billing,
+              switch (problem.failure) {
+                LlmFailure.billing ||
+                LlmFailure.keyRestricted => problem.failure,
+                _ => LlmFailure.auth,
+              },
               problem.message,
               provider: id,
             ),
