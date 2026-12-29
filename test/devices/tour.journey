@@ -128,6 +128,7 @@ shot server-more
 tablet: drag up Reachable in your network
 tablet: drag up Activity
 tablet: drag up Used today
+tablet: drag up Battery at 80%
 tap Test the server
 see Test again
 shot server-test
