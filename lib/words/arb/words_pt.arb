@@ -3728,7 +3728,7 @@
   "welcomeNoteAttachments": "{count, plural, one{{count} imagem ou arquivo estava danificado} many{{count} de imagens e arquivos estavam danificados} other{{count} imagens e arquivos estavam danificados}}",
   "welcomeNoteAttachmentsAbout": "As conversas a que pertencem estão lá.",
   "welcomeNoteMemory": "{agent} sabia mais do que cabe na memória",
-  "welcomeNoteMemoryAbout": "{count, plural, one{{count} item de memória agora está nas anotações, onde pode ser consultado.} many{{count} de itens de memória agora estão nas anotações, onde podem ser consultados.} other{{count} itens de memória agora estão nas anotações, onde podem ser consultados.}}",
+  "welcomeNoteMemoryAbout": "{count, plural, one{{count} item de memória agora está na pasta “memory” dos arquivos, onde pode ser consultado.} many{{count} de itens de memória agora estão na pasta “memory” dos arquivos, onde podem ser consultados.} other{{count} itens de memória agora estão na pasta “memory” dos arquivos, onde podem ser consultados.}}",
   "welcomeNoteCut": "A personalidade de {agent} foi encurtada",
   "welcomeNoteCutAbout": "Era mais longa do que um agente consegue ler.",
   "welcomeNoteSkill": "Falta a habilidade {skill}",

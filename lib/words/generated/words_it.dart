@@ -14161,8 +14161,10 @@ class WordsIt extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count ricordi ora sono nelle sue note, dove può consultarli.',
-      one: '$count ricordo ora è nelle sue note, dove può consultarlo.',
+      other:
+          '$count ricordi ora sono nella cartella “memory” tra i suoi file, dove può consultarli.',
+      one:
+          '$count ricordo ora è nella cartella “memory” tra i suoi file, dove può consultarlo.',
     );
     return '$_temp0';
   }

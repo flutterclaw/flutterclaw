@@ -92,6 +92,13 @@ final class FakeSources implements PromptSources {
       by.surface == Surface.group ? '' : memory;
 
   @override
+  String notesOf(
+    AgentProfile agent,
+    Principal by, {
+    required Set<String> toolNames,
+  }) => '';
+
+  @override
   String skillsOf(AgentProfile agent, {required Set<String> toolNames}) =>
       skills;
 

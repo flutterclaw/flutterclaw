@@ -14083,8 +14083,9 @@ class WordsEn extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count memories are now in its notes, where it can look them up.',
-      one: '1 memory is now in its notes, where it can look it up.',
+      other:
+          '$count memories are now in the folder “memory” among its files, where it can look them up.',
+      one: '1 memory is now in the folder “memory” among its files, where it can look it up.',
     );
     return '$_temp0';
   }

@@ -3728,7 +3728,7 @@
   "welcomeNoteAttachments": "{count, plural, other{{count}件の画像やファイルが破損していました}}",
   "welcomeNoteAttachmentsAbout": "それらがあったチャットは残っています。",
   "welcomeNoteMemory": "{agent}の知っていることがメモリに収まりきりません",
-  "welcomeNoteMemoryAbout": "{count, plural, other{{count}件の記憶はメモに移したので、そこで参照できます。}}",
+  "welcomeNoteMemoryAbout": "{count, plural, other{{count}件の記憶はファイルの「memory」フォルダに移したので、そこで参照できます。}}",
   "welcomeNoteCut": "{agent}の性格を短くしました",
   "welcomeNoteCutAbout": "エージェントが読める長さを超えていました。",
   "welcomeNoteSkill": "スキル「{skill}」がありません",

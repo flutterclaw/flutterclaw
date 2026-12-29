@@ -13660,7 +13660,7 @@ class WordsJa extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count件の記憶はメモに移したので、そこで参照できます。',
+      other: '$count件の記憶はファイルの「memory」フォルダに移したので、そこで参照できます。',
     );
     return '$_temp0';
   }

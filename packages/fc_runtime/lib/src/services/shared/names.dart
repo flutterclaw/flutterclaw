@@ -4,16 +4,18 @@ final RegExp validId = RegExp(r'^[a-z0-9][a-z0-9_-]{0,63}$');
 /// A valid id made from a name such as `Mi cocina ñoña`, or [fallback] when
 /// nothing of it can be used.
 String idFromName(String name, {required String fallback, int maxLength = 40}) {
-  final plain = name
-      .toLowerCase()
-      .split('')
-      .map((letter) => _plain[letter] ?? letter)
-      .join()
-      .replaceAll(RegExp('[^a-z0-9]+'), '-');
+  final plain = plainLetters(name).replaceAll(RegExp('[^a-z0-9]+'), '-');
   final cut = plain.length > maxLength ? plain.substring(0, maxLength) : plain;
   final id = cut.replaceAll(RegExp(r'^-+|-+$'), '');
   return id.isEmpty ? fallback : id;
 }
+
+/// [text] in lower case, its letters without accents.
+String plainLetters(String text) => text
+    .toLowerCase()
+    .split('')
+    .map((letter) => _plain[letter] ?? letter)
+    .join();
 
 /// [id], or the first of `id-2`, `id-3`, … that [isTaken] does not know.
 String uniqueId(String id, bool Function(String id) isTaken) {

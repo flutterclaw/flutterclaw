@@ -71,7 +71,7 @@
   "welcomeNoteAttachments": "{count, plural, one{{count} Bild oder Datei war beschädigt} other{{count} Bilder und Dateien waren beschädigt}}",
   "welcomeNoteAttachmentsAbout": "Die zugehörigen Chats sind da.",
   "welcomeNoteMemory": "{agent} wusste mehr, als ins Gedächtnis passt",
-  "welcomeNoteMemoryAbout": "{count, plural, one{{count} Gedächtniseintrag steht jetzt in den Notizen und kann dort nachgeschlagen werden.} other{{count} Gedächtniseinträge stehen jetzt in den Notizen und können dort nachgeschlagen werden.}}",
+  "welcomeNoteMemoryAbout": "{count, plural, one{{count} Gedächtniseintrag steht jetzt im Ordner „memory“ bei den Dateien und kann dort nachgeschlagen werden.} other{{count} Gedächtniseinträge stehen jetzt im Ordner „memory“ bei den Dateien und können dort nachgeschlagen werden.}}",
   "welcomeNoteCut": "Die Persönlichkeit von {agent} wurde gekürzt",
   "welcomeNoteCutAbout": "Sie war länger, als ein Agent lesen kann.",
   "welcomeNoteSkill": "Die Fähigkeit {skill} fehlt",

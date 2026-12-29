@@ -13926,7 +13926,7 @@ class WordsTh extends Words {
       count,
       locale: localeName,
       other:
-          'ความจำ $count เรื่องย้ายไปอยู่ในบันทึกของเอเจนต์ ซึ่งเอเจนต์เปิดดูได้',
+          'ความจำ $count เรื่องย้ายไปอยู่ในโฟลเดอร์ “memory” ในไฟล์ของเอเจนต์ ซึ่งเอเจนต์เปิดดูได้',
     );
     return '$_temp0';
   }

@@ -71,7 +71,7 @@
   "welcomeNoteAttachments": "{count, plural, one{{count} तस्वीर या फ़ाइल खराब थी} other{{count} तस्वीरें और फ़ाइलें खराब थीं}}",
   "welcomeNoteAttachmentsAbout": "जिन चैट की वे हैं, वे मौजूद हैं।",
   "welcomeNoteMemory": "{agent} को जितनी बातें पता थीं, वे उसकी मेमोरी में नहीं समातीं",
-  "welcomeNoteMemoryAbout": "{count, plural, one{याद रखी {count} बात अब उसके नोट में है, जहाँ उसे देखा जा सकता है।} other{याद रखी {count} बातें अब उसके नोट में हैं, जहाँ उन्हें देखा जा सकता है।}}",
+  "welcomeNoteMemoryAbout": "{count, plural, one{याद रखी {count} बात अब उसकी फ़ाइलों के “memory” फ़ोल्डर में है, जहाँ उसे देखा जा सकता है।} other{याद रखी {count} बातें अब उसकी फ़ाइलों के “memory” फ़ोल्डर में हैं, जहाँ उन्हें देखा जा सकता है।}}",
   "welcomeNoteCut": "{agent} का व्यक्तित्व छोटा किया गया",
   "welcomeNoteCutAbout": "वह एजेंट के पढ़ सकने की सीमा से लंबा था।",
   "welcomeNoteSkill": "{skill} स्किल नहीं मिली",

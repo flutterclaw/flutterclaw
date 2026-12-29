@@ -33,6 +33,7 @@ your screen lock, and leaves out pictures and recordings.
     skills/                   instructions for kinds of tasks
     workspace/                the only place its file tools reach
       AGENTS.md               standing instructions
+      memory/                 older notes, such as those of version 1 for each day
       attachments/            files that came with messages, and pictures the agent made
       .trash/                 deleted files, for 30 days
 ```

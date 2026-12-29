@@ -22498,10 +22498,10 @@ abstract class Words {
   /// **'{agent} knew more than fits into its memory'**
   String welcomeNoteMemory(String agent);
 
-  /// No description provided for @welcomeNoteMemoryAbout.
+  /// Below “{agent} knew more than fits into its memory”. The folder is really called “memory”: leave its name as it is.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{1 memory is now in its notes, where it can look it up.} other{{count} memories are now in its notes, where it can look them up.}}'**
+  /// **'{count, plural, one{1 memory is now in the folder “memory” among its files, where it can look it up.} other{{count} memories are now in the folder “memory” among its files, where it can look them up.}}'**
   String welcomeNoteMemoryAbout(int count);
 
   /// No description provided for @welcomeNoteCut.

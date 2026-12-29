@@ -14154,9 +14154,9 @@ class WordsNl extends Words {
       count,
       locale: localeName,
       other:
-          '$count herinneringen staan nu in de notities, waar de agent ze kan opzoeken.',
+          '$count herinneringen staan nu in de map ‘memory’ bij de bestanden, waar de agent ze kan opzoeken.',
       one:
-          '$count herinnering staat nu in de notities, waar de agent hem kan opzoeken.',
+          '$count herinnering staat nu in de map ‘memory’ bij de bestanden, waar de agent hem kan opzoeken.',
     );
     return '$_temp0';
   }

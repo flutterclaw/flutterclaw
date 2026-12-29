@@ -14019,7 +14019,7 @@ class WordsVi extends Words {
       count,
       locale: localeName,
       other:
-          '$count ghi nhớ giờ nằm trong ghi chú của trợ lý, nơi trợ lý có thể tra lại.',
+          '$count ghi nhớ giờ nằm trong thư mục “memory” trong các tệp của trợ lý, nơi trợ lý có thể tra lại.',
     );
     return '$_temp0';
   }

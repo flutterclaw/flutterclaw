@@ -13915,13 +13915,14 @@
       }
     }
   },
-  "welcomeNoteMemoryAbout": "{count, plural, one{1 memory is now in its notes, where it can look it up.} other{{count} memories are now in its notes, where it can look them up.}}",
+  "welcomeNoteMemoryAbout": "{count, plural, one{1 memory is now in the folder “memory” among its files, where it can look it up.} other{{count} memories are now in the folder “memory” among its files, where it can look them up.}}",
   "@welcomeNoteMemoryAbout": {
     "placeholders": {
       "count": {
         "type": "int"
       }
-    }
+    },
+    "description": "Below “{agent} knew more than fits into its memory”. The folder is really called “memory”: leave its name as it is."
   },
   "welcomeNoteCut": "The personality of {agent} was shortened",
   "@welcomeNoteCut": {

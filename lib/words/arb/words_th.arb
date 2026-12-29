@@ -3728,7 +3728,7 @@
   "welcomeNoteAttachments": "{count, plural, other{รูปภาพและไฟล์เสียหาย {count} รายการ}}",
   "welcomeNoteAttachmentsAbout": "แชทที่มีรูปภาพและไฟล์เหล่านั้นยังอยู่",
   "welcomeNoteMemory": "{agent} รู้มากกว่าที่ความจำจะเก็บได้",
-  "welcomeNoteMemoryAbout": "{count, plural, other{ความจำ {count} เรื่องย้ายไปอยู่ในบันทึกของเอเจนต์ ซึ่งเอเจนต์เปิดดูได้}}",
+  "welcomeNoteMemoryAbout": "{count, plural, other{ความจำ {count} เรื่องย้ายไปอยู่ในโฟลเดอร์ “memory” ในไฟล์ของเอเจนต์ ซึ่งเอเจนต์เปิดดูได้}}",
   "welcomeNoteCut": "บุคลิกของ {agent} ถูกย่อ",
   "welcomeNoteCutAbout": "ยาวเกินกว่าที่เอเจนต์จะอ่านได้",
   "welcomeNoteSkill": "ทักษะ {skill} หายไป",

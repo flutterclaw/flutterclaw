@@ -3728,7 +3728,7 @@
   "welcomeNoteAttachments": "{count, plural, other{이미지 및 파일 {count}개가 손상됐어요}}",
   "welcomeNoteAttachmentsAbout": "해당 채팅은 남아 있어요.",
   "welcomeNoteMemory": "기억이 많아서 {agent}의 메모리에 다 담지 못했어요",
-  "welcomeNoteMemoryAbout": "{count, plural, other{기억 {count}개는 이제 에이전트의 노트에 있고, 에이전트가 필요할 때 찾아볼 수 있어요.}}",
+  "welcomeNoteMemoryAbout": "{count, plural, other{기억 {count}개는 이제 에이전트 파일의 “memory” 폴더에 있고, 에이전트가 필요할 때 찾아볼 수 있어요.}}",
   "welcomeNoteCut": "{agent}의 성격 설명을 줄였어요",
   "welcomeNoteCutAbout": "에이전트가 읽을 수 있는 것보다 길었어요.",
   "welcomeNoteSkill": "{skill} 스킬이 없어요",

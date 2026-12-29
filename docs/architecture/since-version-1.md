@@ -81,7 +81,7 @@ and wrote them in Dart. None of its code is in the app.
 | **Epoch, revision and generation** | An old tap on *Stop* or an old edit cannot hit newer work |
 | **One loop** for chats, messengers and routines, and calls stored before they run | After a crash it is known what ran. What may have had an effect is not repeated |
 | **One database** with full-text search; a summary hides rows and deletes none | One writer, and nothing is lost by compaction |
-| **Bounded memory**: `MEMORY.md` with 2,200 characters and `USER.md` with 1,375 | The prompt stays small and equal, so caches work |
+| **Bounded memory**: `MEMORY.md` with 2,200 characters and `USER.md` with 1,375, or [as much as came from version 1](migration.md#what-becomes-what) | The prompt stays small and equal, so caches work |
 | **Skills** as folders with one line in the prompt, and the first twelve tools with their schemas | What is written for Hermes works here |
 | **Approvals**: once, this chat, always, no; no answer is a no; some commands never run | The same question can be answered on any connected client |
 | **Profiles** as the shape of an agent and its folder | An agent of the phone is a profile for a Hermes client, and one of a server is an agent in the app |

@@ -13426,7 +13426,7 @@ class WordsZh extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 条记忆已移到它的笔记中，需要时可以查阅。',
+      other: '$count 条记忆已移到它的文件中的“memory”文件夹，需要时可以查阅。',
     );
     return '$_temp0';
   }

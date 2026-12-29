@@ -14220,11 +14220,11 @@ class WordsPt extends Words {
       count,
       locale: localeName,
       other:
-          '$count itens de memória agora estão nas anotações, onde podem ser consultados.',
+          '$count itens de memória agora estão na pasta “memory” dos arquivos, onde podem ser consultados.',
       many:
-          '$count de itens de memória agora estão nas anotações, onde podem ser consultados.',
+          '$count de itens de memória agora estão na pasta “memory” dos arquivos, onde podem ser consultados.',
       one:
-          '$count item de memória agora está nas anotações, onde pode ser consultado.',
+          '$count item de memória agora está na pasta “memory” dos arquivos, onde pode ser consultado.',
     );
     return '$_temp0';
   }

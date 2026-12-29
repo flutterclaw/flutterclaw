@@ -13665,7 +13665,7 @@ class WordsKo extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '기억 $count개는 이제 에이전트의 노트에 있고, 에이전트가 필요할 때 찾아볼 수 있어요.',
+      other: '기억 $count개는 이제 에이전트 파일의 “memory” 폴더에 있고, 에이전트가 필요할 때 찾아볼 수 있어요.',
     );
     return '$_temp0';
   }

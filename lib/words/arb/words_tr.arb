@@ -3728,7 +3728,7 @@
   "welcomeNoteAttachments": "{count, plural, one{1 görsel veya dosya hasarlıydı} other{{count} görsel ve dosya hasarlıydı}}",
   "welcomeNoteAttachmentsAbout": "Ait oldukları sohbetler duruyor.",
   "welcomeNoteMemory": "{agent} hafızasına sığandan fazlasını biliyordu",
-  "welcomeNoteMemoryAbout": "{count, plural, one{1 hafıza kaydı artık notlarında; gerektiğinde oradan bakabilir.} other{{count} hafıza kaydı artık notlarında; gerektiğinde oradan bakabilir.}}",
+  "welcomeNoteMemoryAbout": "{count, plural, one{1 hafıza kaydı artık dosyalarındaki “memory” klasöründe; gerektiğinde oradan bakabilir.} other{{count} hafıza kaydı artık dosyalarındaki “memory” klasöründe; gerektiğinde oradan bakabilir.}}",
   "welcomeNoteCut": "{agent} için kişilik metni kısaltıldı",
   "welcomeNoteCutAbout": "Bir ajanın okuyabileceğinden uzundu.",
   "welcomeNoteSkill": "{skill} becerisi eksik",

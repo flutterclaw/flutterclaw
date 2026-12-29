@@ -3728,7 +3728,7 @@
   "welcomeNoteAttachments": "{count, plural, one{{count} afbeelding of bestand was beschadigd} other{{count} afbeeldingen en bestanden waren beschadigd}}",
   "welcomeNoteAttachmentsAbout": "De chats waar ze bij horen, zijn er.",
   "welcomeNoteMemory": "{agent} wist meer dan in het geheugen past",
-  "welcomeNoteMemoryAbout": "{count, plural, one{{count} herinnering staat nu in de notities, waar de agent hem kan opzoeken.} other{{count} herinneringen staan nu in de notities, waar de agent ze kan opzoeken.}}",
+  "welcomeNoteMemoryAbout": "{count, plural, one{{count} herinnering staat nu in de map ‘memory’ bij de bestanden, waar de agent hem kan opzoeken.} other{{count} herinneringen staan nu in de map ‘memory’ bij de bestanden, waar de agent ze kan opzoeken.}}",
   "welcomeNoteCut": "De persoonlijkheid van {agent} is ingekort",
   "welcomeNoteCutAbout": "Die was langer dan een agent kan lezen.",
   "welcomeNoteSkill": "De vaardigheid {skill} ontbreekt",

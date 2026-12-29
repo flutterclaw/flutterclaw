@@ -14182,9 +14182,9 @@ class WordsDe extends Words {
       count,
       locale: localeName,
       other:
-          '$count Gedächtniseinträge stehen jetzt in den Notizen und können dort nachgeschlagen werden.',
+          '$count Gedächtniseinträge stehen jetzt im Ordner „memory“ bei den Dateien und können dort nachgeschlagen werden.',
       one:
-          '$count Gedächtniseintrag steht jetzt in den Notizen und kann dort nachgeschlagen werden.',
+          '$count Gedächtniseintrag steht jetzt im Ordner „memory“ bei den Dateien und kann dort nachgeschlagen werden.',
     );
     return '$_temp0';
   }

@@ -3728,7 +3728,7 @@
   "welcomeNoteAttachments": "{count, plural, one{1 obraz lub plik był uszkodzony} few{{count} obrazy i pliki były uszkodzone} many{{count} obrazów i plików było uszkodzonych} other{{count} obrazu lub pliku było uszkodzone}}",
   "welcomeNoteAttachmentsAbout": "Czaty, do których należą, są na miejscu.",
   "welcomeNoteMemory": "Wiedza agenta {agent} nie mieści się w jego pamięci",
-  "welcomeNoteMemoryAbout": "{count, plural, one{1 wspomnienie jest teraz w notatkach, gdzie można je wyszukać.} few{{count} wspomnienia są teraz w notatkach, gdzie można je wyszukać.} many{{count} wspomnień jest teraz w notatkach, gdzie można je wyszukać.} other{{count} wspomnienia jest teraz w notatkach, gdzie można je wyszukać.}}",
+  "welcomeNoteMemoryAbout": "{count, plural, one{1 wspomnienie jest teraz w folderze „memory” wśród jego plików, gdzie można je wyszukać.} few{{count} wspomnienia są teraz w folderze „memory” wśród jego plików, gdzie można je wyszukać.} many{{count} wspomnień jest teraz w folderze „memory” wśród jego plików, gdzie można je wyszukać.} other{{count} wspomnienia jest teraz w folderze „memory” wśród jego plików, gdzie można je wyszukać.}}",
   "welcomeNoteCut": "Skrócono osobowość agenta {agent}",
   "welcomeNoteCutAbout": "Była dłuższa, niż agent może przeczytać.",
   "welcomeNoteSkill": "Brakuje umiejętności {skill}",

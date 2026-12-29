@@ -3728,7 +3728,7 @@
   "welcomeNoteAttachments": "{count, plural, one{{count} image ou fichier était endommagé} other{{count} images et fichiers étaient endommagés}}",
   "welcomeNoteAttachmentsAbout": "Les discussions concernées sont là.",
   "welcomeNoteMemory": "{agent} en savait plus que sa mémoire ne peut contenir",
-  "welcomeNoteMemoryAbout": "{count, plural, one{{count} souvenir est maintenant dans ses notes, où l’agent peut le retrouver.} other{{count} souvenirs sont maintenant dans ses notes, où l’agent peut les retrouver.}}",
+  "welcomeNoteMemoryAbout": "{count, plural, one{{count} souvenir est maintenant dans le dossier « memory » de ses fichiers, où l’agent peut le retrouver.} other{{count} souvenirs sont maintenant dans le dossier « memory » de ses fichiers, où l’agent peut les retrouver.}}",
   "welcomeNoteCut": "Personnalité raccourcie : {agent}",
   "welcomeNoteCutAbout": "Elle était plus longue qu’un agent ne peut en lire.",
   "welcomeNoteSkill": "La compétence {skill} manque",

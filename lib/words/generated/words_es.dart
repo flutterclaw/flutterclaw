@@ -14136,8 +14136,8 @@ class WordsEs extends Words {
       count,
       locale: localeName,
       other:
-          '$count recuerdos están ahora en sus notas, donde puede consultarlos.',
-      one: '1 recuerdo está ahora en sus notas, donde puede consultarlo.',
+          '$count recuerdos están ahora en la carpeta “memory” de sus archivos, donde puede consultarlos.',
+      one: '1 recuerdo está ahora en la carpeta “memory” de sus archivos, donde puede consultarlo.',
     );
     return '$_temp0';
   }

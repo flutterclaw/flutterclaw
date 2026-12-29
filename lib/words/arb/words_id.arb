@@ -3728,7 +3728,7 @@
   "welcomeNoteAttachments": "{count, plural, other{{count} gambar atau file rusak}}",
   "welcomeNoteAttachmentsAbout": "Chat yang memuatnya masih ada.",
   "welcomeNoteMemory": "{agent} tahu lebih banyak daripada yang muat di memorinya",
-  "welcomeNoteMemoryAbout": "{count, plural, other{{count} memori sekarang ada di catatannya, dan bisa dicari di sana.}}",
+  "welcomeNoteMemoryAbout": "{count, plural, other{{count} memori sekarang ada di folder “memory” di antara filenya, dan bisa dicari di sana.}}",
   "welcomeNoteCut": "Kepribadian {agent} dipersingkat",
   "welcomeNoteCutAbout": "Terlalu panjang untuk dibaca agen.",
   "welcomeNoteSkill": "Keahlian {skill} hilang",

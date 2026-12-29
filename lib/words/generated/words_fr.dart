@@ -14209,9 +14209,9 @@ class WordsFr extends Words {
       count,
       locale: localeName,
       other:
-          '$count souvenirs sont maintenant dans ses notes, où l’agent peut les retrouver.',
+          '$count souvenirs sont maintenant dans le dossier « memory » de ses fichiers, où l’agent peut les retrouver.',
       one:
-          '$count souvenir est maintenant dans ses notes, où l’agent peut le retrouver.',
+          '$count souvenir est maintenant dans le dossier « memory » de ses fichiers, où l’agent peut le retrouver.',
     );
     return '$_temp0';
   }

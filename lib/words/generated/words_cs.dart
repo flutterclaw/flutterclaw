@@ -14245,11 +14245,13 @@ class WordsCs extends Words {
       count,
       locale: localeName,
       other:
-          '$count vzpomínek je teď v poznámkách, kde je agent může dohledat.',
-      many: '$count vzpomínky je teď v poznámkách, kde je agent může dohledat.',
+          '$count vzpomínek je teď ve složce „memory“ mezi soubory agenta, kde je může dohledat.',
+      many:
+          '$count vzpomínky je teď ve složce „memory“ mezi soubory agenta, kde je může dohledat.',
       few:
-          '$count vzpomínky jsou teď v poznámkách, kde je agent může dohledat.',
-      one: '$count vzpomínka je teď v poznámkách, kde ji agent může dohledat.',
+          '$count vzpomínky jsou teď ve složce „memory“ mezi soubory agenta, kde je může dohledat.',
+      one:
+          '$count vzpomínka je teď ve složce „memory“ mezi soubory agenta, kde ji může dohledat.',
     );
     return '$_temp0';
   }

@@ -61,22 +61,21 @@ void main() {
     );
   });
 
-  test('memory in entries, and what does not fit', () async {
+  test('memory in entries, and the notes of a day', () async {
     expect(runtime.memory.entries('default', AgentDocument.user), [
       'Name: Sam',
       'Food: No nuts',
       'Food: Likes soup\n  - tomato most of all',
     ]);
-    final kept = runtime.memory.entries('default', AgentDocument.memory);
-    expect(kept.first, startsWith('Fact number 0 '));
-    final over = noticesOf(report, MigrationNoticeKind.memoryOverLimit).single;
-    expect(over.values['count'], 60 - kept.length);
-    final daily = '${phone.home}/agents/default/memories/daily';
-    expect(phone.newFiles, contains('$daily/${over.values['file']}'));
-    expect(phone.newFiles, contains('Fact number 59 '));
-    expect(phone.newFiles, contains('$daily/2026-12-01.md'));
-    // Adding an entry works, so the limit is kept.
-    expect(kept.join('\n§\n').length, lessThanOrEqualTo(2200));
+    final facts = runtime.memory.entries('default', AgentDocument.memory);
+    expect(facts, hasLength(60));
+    expect(facts.first, startsWith('Fact number 0 '));
+    expect(facts.last, startsWith('Fact number 59 '));
+    expect(noticesOf(report, MigrationNoticeKind.memoryOverLimit), isEmpty);
+    expect(
+      utf8.decode(await runtime.files.read('default', 'memory/2026-12-01.md')),
+      '\n\n## 2026-12-01T10:00:00\nBought a bike',
+    );
   });
 
   test('files and skills', () async {
@@ -87,6 +86,7 @@ void main() {
         'AGENTS.md',
         'HEARTBEAT.md',
         'automation',
+        'memory',
         'notes',
         'skills',
       ]),

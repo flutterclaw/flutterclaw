@@ -14127,8 +14127,8 @@ class WordsTr extends Words {
       count,
       locale: localeName,
       other:
-          '$count hafıza kaydı artık notlarında; gerektiğinde oradan bakabilir.',
-      one: '1 hafıza kaydı artık notlarında; gerektiğinde oradan bakabilir.',
+          '$count hafıza kaydı artık dosyalarındaki “memory” klasöründe; gerektiğinde oradan bakabilir.',
+      one: '1 hafıza kaydı artık dosyalarındaki “memory” klasöründe; gerektiğinde oradan bakabilir.',
     );
     return '$_temp0';
   }

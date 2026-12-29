@@ -3728,7 +3728,7 @@
   "welcomeNoteAttachments": "{count, plural, other{{count} hình ảnh và tệp bị hỏng}}",
   "welcomeNoteAttachmentsAbout": "Các đoạn chat chứa chúng vẫn còn.",
   "welcomeNoteMemory": "{agent} biết nhiều hơn sức chứa của bộ nhớ",
-  "welcomeNoteMemoryAbout": "{count, plural, other{{count} ghi nhớ giờ nằm trong ghi chú của trợ lý, nơi trợ lý có thể tra lại.}}",
+  "welcomeNoteMemoryAbout": "{count, plural, other{{count} ghi nhớ giờ nằm trong thư mục “memory” trong các tệp của trợ lý, nơi trợ lý có thể tra lại.}}",
   "welcomeNoteCut": "Tính cách của {agent} đã được rút ngắn",
   "welcomeNoteCutAbout": "Nội dung dài hơn mức trợ lý đọc được.",
   "welcomeNoteSkill": "Thiếu kỹ năng {skill}",

@@ -14302,10 +14302,12 @@ class WordsPl extends Words {
       count,
       locale: localeName,
       other:
-          '$count wspomnienia jest teraz w notatkach, gdzie można je wyszukać.',
-      many: '$count wspomnień jest teraz w notatkach, gdzie można je wyszukać.',
-      few: '$count wspomnienia są teraz w notatkach, gdzie można je wyszukać.',
-      one: '1 wspomnienie jest teraz w notatkach, gdzie można je wyszukać.',
+          '$count wspomnienia jest teraz w folderze „memory” wśród jego plików, gdzie można je wyszukać.',
+      many:
+          '$count wspomnień jest teraz w folderze „memory” wśród jego plików, gdzie można je wyszukać.',
+      few:
+          '$count wspomnienia są teraz w folderze „memory” wśród jego plików, gdzie można je wyszukać.',
+      one: '1 wspomnienie jest teraz w folderze „memory” wśród jego plików, gdzie można je wyszukać.',
     );
     return '$_temp0';
   }

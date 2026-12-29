@@ -3728,7 +3728,7 @@
   "welcomeNoteAttachments": "{count, plural, one{{count} obrázek nebo soubor byl poškozený} few{{count} obrázky a soubory byly poškozené} many{{count} obrázku a souboru bylo poškozeno} other{{count} obrázků a souborů bylo poškozeno}}",
   "welcomeNoteAttachmentsAbout": "Chaty, ke kterým patří, tu jsou.",
   "welcomeNoteMemory": "Agent {agent} si pamatoval víc, než se vejde do paměti",
-  "welcomeNoteMemoryAbout": "{count, plural, one{{count} vzpomínka je teď v poznámkách, kde ji agent může dohledat.} few{{count} vzpomínky jsou teď v poznámkách, kde je agent může dohledat.} many{{count} vzpomínky je teď v poznámkách, kde je agent může dohledat.} other{{count} vzpomínek je teď v poznámkách, kde je agent může dohledat.}}",
+  "welcomeNoteMemoryAbout": "{count, plural, one{{count} vzpomínka je teď ve složce „memory“ mezi soubory agenta, kde ji může dohledat.} few{{count} vzpomínky jsou teď ve složce „memory“ mezi soubory agenta, kde je může dohledat.} many{{count} vzpomínky je teď ve složce „memory“ mezi soubory agenta, kde je může dohledat.} other{{count} vzpomínek je teď ve složce „memory“ mezi soubory agenta, kde je může dohledat.}}",
   "welcomeNoteCut": "Osobnost agenta {agent} byla zkrácena",
   "welcomeNoteCutAbout": "Byla delší, než agent dokáže přečíst.",
   "welcomeNoteSkill": "Chybí dovednost {skill}",
