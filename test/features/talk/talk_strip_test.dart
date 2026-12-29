@@ -141,7 +141,7 @@ void main() {
     await _pass(tester);
     expect(scene.app.speech.isListening, isTrue);
 
-    scene.app.speech.interrupt(SpeechBreak.interrupted);
+    await scene.app.speech.interrupt(SpeechBreak.interrupted);
     await tester.pumpAndSettle();
     expect(_inStrip(find.text('Paused')), findsOneWidget);
     expect(find.bySemanticsLabel('Mute'), findsNothing);

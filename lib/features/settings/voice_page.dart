@@ -24,7 +24,7 @@ class VoicePage extends ConsumerStatefulWidget {
 
 class _VoicePageState extends ConsumerState<VoicePage> {
   late final Speech _speech = ref.read(speechProvider);
-  late final TalkDesk _talks = ref.read(talkDeskProvider);
+  late final TalkDesk _talks;
   late final Future<List<Voice>> _voices;
 
   /// Where the slider is while it is dragged.
@@ -33,6 +33,7 @@ class _VoicePageState extends ConsumerState<VoicePage> {
   @override
   void initState() {
     super.initState();
+    _talks = ref.read(talkDeskProvider);
     _voices = _speech.voices();
     _voices.ignore();
   }

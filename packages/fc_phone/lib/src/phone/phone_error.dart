@@ -2,7 +2,7 @@ import 'package:meta/meta.dart';
 
 /// Why something is not possible now.
 enum Obstacle {
-  /// This phone, its system or this edition of the app cannot do it.
+  /// This phone or its system cannot do it.
   unsupported,
 
   /// The system or the user does not allow it.

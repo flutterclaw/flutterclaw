@@ -118,7 +118,8 @@ With your own WhatsApp number there are none: the agent answers only in your cha
 
 In a group your agent only talks, searches the web and reads pages, also for you. For anything else write to it directly.
 
-Add the bot to a group and mention it. In **Inbox**, choose **Let the group write**, or use **Add a group** on the page
+Add the bot to a group and mention it. You and the people who may write to your agent get an answer. When somebody else
+mentions it, you are asked: in **Inbox**, choose **Let the group write**, or use **Add a group** on the page
 of the messenger. Everybody in the group may then write, and the agent answers when somebody mentions it.
 
 Tap the group on the page of the messenger to change that: turn it off and on, let it answer every message, choose
@@ -184,8 +185,11 @@ notification. Open the app and tap **Open the page**. That works for five minute
   restarted and unlocked once, and shows a notification. If the app has to be allowed to run in the background, the page
   of the messenger says so and **Allow** asks for it. If somebody pressed **Stop** in the notification, open **Server**
   and tap **Start now**, or open the app again.
-- **iOS**: iOS does not keep apps connected. Messages get an answer while FlutterClaw is open. **Server mode**, on the page
-  **Server** and on the page of the messenger, keeps it open on an iPhone or iPad that stays on a charger.
+- **iOS**: with a messenger connected, the app also answers while you use other apps or the phone is locked, and the lock screen
+  shows that. During a telephone call it waits, and goes on after it. When iOS needs the memory, after a restart, and when
+  you swipe the app away it is over: open FlutterClaw once, and what arrived meanwhile is answered. **Server mode**, on the
+  page **Server**, keeps the app open on an iPhone or iPad that stays on a charger, so that iOS leaves it alone.
+- **Both**: **Answer all the time** and **Only while charging** on the page **Server** decide whether it does this.
 
 ## What goes wrong
 

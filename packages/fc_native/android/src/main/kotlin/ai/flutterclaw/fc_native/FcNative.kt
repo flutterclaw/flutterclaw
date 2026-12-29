@@ -68,8 +68,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 
 /**
- * Implemented by the `Application` of a build that can operate other apps. The process can start
- * without an activity, so the application is the only place that is always there in time.
+ * Implemented by the `Application` of the app, which operates other apps with windows and texts of
+ * its own. The process can start without an activity, so the application is the only place that is
+ * always there in time.
  */
 interface ScreenProvider {
     val screen: ScreenHostApi
@@ -156,7 +157,7 @@ internal class FcNative private constructor(private val context: Context) {
     private val info = PhoneInfo(
         context,
         hasSandbox = sandbox.isIncluded,
-        hasScreenControl = screen != null,
+        hasScreenControl = screen != null && screen.access() != ScreenAccess.UNSUPPORTED,
     )
 
     init {
@@ -181,6 +182,7 @@ internal class FcNative private constructor(private val context: Context) {
                 override fun onAttached(isAttached: Boolean) = events.send(UiAttached(isAttached))
 
                 override fun onForeground(isForeground: Boolean) {
+                    if (isForeground) playing.userIsBack()
                     if (!isForeground || !serviceLog.wasStoppedByUser) return
                     serviceLog.userIsBack()
                     pulse.arm()
@@ -204,7 +206,7 @@ internal class FcNative private constructor(private val context: Context) {
         PlayingHostApi.setUp(messenger, playing)
         SpeechFileHostApi.setUp(messenger, speechFiles)
         SandboxHostApi.setUp(messenger, sandbox.api)
-        ScreenHostApi.setUp(messenger, screen ?: NoScreenControl(context))
+        ScreenHostApi.setUp(messenger, screen)
     }
 
     fun detach(messenger: BinaryMessenger) {

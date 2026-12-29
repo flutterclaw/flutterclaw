@@ -32,7 +32,8 @@ struct RunLockScreen: View {
             Text(state.step)
               .font(.subheadline)
               .foregroundStyle(.secondary)
-              .lineLimit(2)
+              // The agents that answer say on a line of their own what was last.
+              .lineLimit(state.phase == .answering ? 3 : 2)
               .privacySensitive()
           }
         }

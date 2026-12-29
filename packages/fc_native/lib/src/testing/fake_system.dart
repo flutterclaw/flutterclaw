@@ -16,7 +16,6 @@ final class FakeSystem implements NativeSystem {
     appVersion: '2.0.0',
     buildNumber: '1',
     packageName: 'ai.flutterclaw.flutterclaw',
-    flavor: 'full',
     hasSandbox: true,
     hasScreenControl: true,
     hasLiveRuns: true,
@@ -60,6 +59,7 @@ final class FakeSystem implements NativeSystem {
   NativeServiceNotice? service;
   NativeServiceTriggers? triggers;
   NativeServiceUpkeep? upkeep;
+  NativeSoundUse soundUse = NativeSoundUse.none;
 
   /// Told while [service] runs.
   NativeServiceRun? run;
@@ -179,6 +179,9 @@ final class FakeSystem implements NativeSystem {
   @override
   Future<void> setServiceUpkeep(NativeServiceUpkeep upkeep) async =>
       this.upkeep = upkeep;
+
+  @override
+  Future<void> setSoundUse(NativeSoundUse use) async => soundUse = use;
 
   @override
   Future<NativeServiceRun?> serviceRun() async => service == null ? null : run;

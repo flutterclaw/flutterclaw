@@ -27,24 +27,24 @@ class NowServerView extends ConsumerWidget {
     final isAndroid = ref.watch(factsProvider).isAndroid;
     final settings = ref.watch(thisPhoneProvider).settings;
     settings.all.watch(context);
-    final isOn = !isAndroid || PowerMode.of(settings).isOn;
+    final isOn = PowerMode.of(settings).isOn;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         WelcomeHeading(
           title: words.welcomeServer,
-          text: !isAndroid
-              ? words.welcomeServerAboutApple
-              : isOn
+          text: !isOn
+              ? words.serverSwitchOff
+              : isAndroid
               ? words.welcomeServerAbout
-              : words.serverSwitchOff,
+              : words.welcomeServerAboutApple,
         ),
         WithBackground(
           builder: (context, background) => FcSection(
             margin: const EdgeInsets.only(top: FcSpace.x6),
             children: [
               // Version 1 may have brought a choice, which can be another one now.
-              if (isAndroid && settings[PowerMode.path] != null)
+              if (settings[PowerMode.path] != null)
                 FcSwitchRow(
                   icon: FcIcon.timer,
                   iconTone: FcTone.neutral,

@@ -1,5 +1,5 @@
 <!--
-  What this package needs on every phone. The app module adds what only its flavors may have, and
+  What this package needs. The app module adds what belongs to the abilities of the agents, and
   explains each permission of the whole app.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">

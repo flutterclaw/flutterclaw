@@ -113,7 +113,13 @@ final class TelegramChanges {
   }) async {
     if (cancel.isCancelled) return SendDeferred(_why(SendTrouble.interrupted));
     try {
-      final reply = await _requests.call(method, params, cancel);
+      var reply = await _requests.call(method, params, cancel);
+      if (params['entities'] != null && refusesEntities(reply)) {
+        reply = await _requests.call(method, {
+          ...params,
+          'entities': null,
+        }, cancel);
+      }
       if (reply is! TelegramError) return null;
       if (done != null && reply.saysAny([done])) return null;
       if (reply.saysAny(const [

@@ -2183,6 +2183,36 @@ class WordsPt extends Words {
   String get agentsSkillsPopular => 'Populares';
 
   @override
+  String get agentsHub => 'Your ClawHub account';
+
+  @override
+  String get agentsHubText =>
+      'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.';
+
+  @override
+  String get agentsHubGet => 'Get a token';
+
+  @override
+  String get agentsHubToken => 'Token';
+
+  @override
+  String get agentsHubTokenText =>
+      'It stays in this phone’s secure storage and is only sent to ClawHub.';
+
+  @override
+  String get agentsHubNotToken => 'A token has no spaces. Copy it again.';
+
+  @override
+  String get agentsHubUnknown =>
+      'ClawHub doesn’t know this token. Copy it again, or make a new one.';
+
+  @override
+  String get agentsHubSignedIn => 'Signed in';
+
+  @override
+  String get agentsHubSignOut => 'Sign out of ClawHub';
+
+  @override
   String agentsSkillsFindMore(String name) {
     return 'Feitas por outras pessoas. Cada uma é verificada antes de $name usar.';
   }
@@ -2637,6 +2667,13 @@ class WordsPt extends Words {
   String get appsRemove => 'Remover';
 
   @override
+  String get appsAbove => 'Open apps at any time';
+
+  @override
+  String get appsAboveMore =>
+      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+
+  @override
   String get appsAway => 'Quando você não está';
 
   @override
@@ -2653,43 +2690,6 @@ class WordsPt extends Words {
   @override
   String get appsWakeLock =>
       'Um celular com PIN, padrão ou impressão digital continua bloqueado, e os agentes não podem usar outros apps até você desbloqueá-lo. Um bloqueio que abre ao deslizar não é obstáculo.';
-
-  @override
-  String get appsStoreTitle => 'Não está nesta edição';
-
-  @override
-  String get appsStoreText =>
-      'O Google Play não permite que apps como este toquem e leiam em outros apps. A edição do GitHub consegue.';
-
-  @override
-  String get appsStoreGet => 'Ver a edição no GitHub';
-
-  @override
-  String get appsStoreMove =>
-      'Ela substitui este app e mantém os dados dele. Se o celular se recusar a instalá-la, remova este app primeiro. Isso exclui os dados dele, então faça antes um backup em “Armazenamento e backup”.';
-
-  @override
-  String get appsStoreCan => 'O que funciona aqui';
-
-  @override
-  String get appsStoreOpen => 'Abrir apps e links';
-
-  @override
-  String get appsStoreOpenMore =>
-      'Seu agente traz para a tela um app, uma página ou um lugar no mapa.';
-
-  @override
-  String get appsStoreShare => 'Preparar e entregar';
-
-  @override
-  String get appsStoreShareMore =>
-      'Uma mensagem, um e-mail ou um arquivo, que você mesmo envia';
-
-  @override
-  String get appsStoreClock => 'Alarmes, timers, calendário e música';
-
-  @override
-  String get appsStoreClockMore => 'Sem abrir o outro app';
 
   @override
   String get askAllowed => 'Você permitiu';
@@ -3555,6 +3555,10 @@ class WordsPt extends Words {
   @override
   String get channelsGroupsText =>
       'Todo mundo nestes grupos pode escrever para seu agente.';
+
+  @override
+  String get channelsGroupsOther =>
+      'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.';
 
   @override
   String get channelsOnlyMentioned => 'Responde quando alguém o menciona';
@@ -4949,6 +4953,28 @@ class WordsPt extends Words {
   }
 
   @override
+  String get chatFirstAsk => 'How would you like to begin?';
+
+  @override
+  String chatFirstAskMore(String agent) {
+    return '$agent wants to get to know you';
+  }
+
+  @override
+  String get chatFirstWrite => 'Write';
+
+  @override
+  String chatFirstWriteMore(String agent) {
+    return '$agent says hello here in the chat';
+  }
+
+  @override
+  String get chatFirstTalk => 'Talk';
+
+  @override
+  String get chatFirstTalkMore => 'Like a short call';
+
+  @override
   String get chatIdeaMeet => 'Me conheça';
 
   @override
@@ -5335,6 +5361,10 @@ class WordsPt extends Words {
       'Seus agentes respondem no WhatsApp e em outros apps de mensagens, também com o app fechado.';
 
   @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
+
+  @override
   String get chatsNewsOpen =>
       'Seus agentes respondem no WhatsApp e em outros apps de mensagens enquanto o app está aberto.';
 
@@ -5643,6 +5673,39 @@ class WordsPt extends Words {
   @override
   String deedChangeAgentsAsk(String agent) {
     return '$agent quer alterar seus agentes';
+  }
+
+  @override
+  String get deedReadServicesNow => 'Looking at the services';
+
+  @override
+  String get deedReadServicesDone => 'Looked at the services';
+
+  @override
+  String deedReadServicesAsk(String agent) {
+    return '$agent wants to see your services';
+  }
+
+  @override
+  String get deedAddServiceNow => 'Connecting a service';
+
+  @override
+  String get deedAddServiceDone => 'Connected a service';
+
+  @override
+  String deedAddServiceAsk(String agent) {
+    return '$agent wants to connect a service';
+  }
+
+  @override
+  String get deedRemoveServiceNow => 'Removing a service';
+
+  @override
+  String get deedRemoveServiceDone => 'Removed a service';
+
+  @override
+  String deedRemoveServiceAsk(String agent) {
+    return '$agent wants to remove a service';
   }
 
   @override
@@ -7976,6 +8039,10 @@ class WordsPt extends Words {
       'O Android não deixa o FlutterClaw iniciar sozinho agora. Ele tenta de novo mais tarde. Se você abrir o app uma vez, seus agentes voltam a ficar acessíveis na hora.';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => 'Pronto';
 
   @override
@@ -8718,13 +8785,6 @@ class WordsPt extends Words {
   @override
   String get phoneLinuxCannotWhy =>
       'Este celular não consegue executá-lo. Seus agentes trabalham sem ele com arquivos, a web e todo o resto.';
-
-  @override
-  String get phoneLinuxLeftOut => 'Não disponível no app do Google Play';
-
-  @override
-  String get phoneLinuxLeftOutWhy =>
-      'O Google Play não deixa um app executar programas que não vêm com ele. A edição completa do FlutterClaw consegue. Ela está na página do projeto no GitHub, não na loja.';
 
   @override
   String get phoneSound => 'What agents play';
@@ -10316,14 +10376,15 @@ class WordsPt extends Words {
       'Você ou o Android o interrompeu. Até você iniciá-lo, seus agentes só respondem enquanto o app está aberto.';
 
   @override
-  String get serverWhileOpen => 'Ativado enquanto o app está aberto';
-
-  @override
   String get serverSwitch => 'Responder o tempo todo';
 
   @override
   String get serverSwitchOn =>
       'Seus agentes trabalham também com o app fechado e a tela apagada. O Android mostra uma notificação por isso.';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff =>
@@ -10335,6 +10396,10 @@ class WordsPt extends Words {
   @override
   String get serverChargingWhy =>
       'Sem o carregador, os agentes só respondem enquanto o app está aberto.';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10727,10 +10792,6 @@ class WordsPt extends Words {
   @override
   String get serverRunNot =>
       'Deveria estar funcionando e não está. Você ou o Android o interrompeu. Toque aqui para iniciá-lo.';
-
-  @override
-  String get serverRunApple =>
-      'O iPhone só deixa os agentes trabalharem enquanto o app está aberto. O modo servidor o mantém aberto.';
 
   @override
   String serverAccountFine(String names) {
@@ -12315,10 +12376,6 @@ class WordsPt extends Words {
 
   @override
   String get settingsSetReliabilityAuto =>
-      'O celular fica acordado enquanto carrega. Na bateria, ele entra em repouso quando pode e verifica as conexões a cada poucos minutos.';
-
-  @override
-  String get settingsSetReliabilityAutoFull =>
       'O celular fica acordado enquanto carrega e, na bateria, enquanto WhatsApp, Discord, Slack ou Signal estiver conectado. Fora isso, ele verifica as conexões a cada poucos minutos.';
 
   @override
@@ -12556,6 +12613,13 @@ class WordsPt extends Words {
 
   @override
   String get toolsetAgentsMore => 'Criar, alterar e excluir agentes';
+
+  @override
+  String get toolsetServices => 'Services';
+
+  @override
+  String get toolsetServicesMore =>
+      'Connect services that bring more tools, and remove them';
 
   @override
   String get toolsetMessaging => 'Mensagens';
@@ -13374,6 +13438,13 @@ class WordsPt extends Words {
       'Permita na página “Servidor”, em “Apps e computadores”.';
 
   @override
+  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+
+  @override
+  String get welcomeNoteGatewayKeyAbout =>
+      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
+
+  @override
   String get welcomeNoteSearch =>
       'Seus agentes pesquisam na web com outro serviço';
 
@@ -13412,42 +13483,12 @@ class WordsPt extends Words {
       'Os logins do navegador dos seus agentes não foram trazidos.';
 
   @override
-  String get welcomeNoteClawHub => 'Sua sessão no ClawHub está encerrada';
-
-  @override
-  String get welcomeNoteClawHubAbout =>
-      'Seus agentes só podem usar o que é público lá.';
-
-  @override
-  String get welcomeNoteWebhook =>
-      'Programas que enviam tarefas precisam de um novo endereço';
-
-  @override
-  String get welcomeNoteWebhookAbout =>
-      'Ele termina em :8642/v1/tasks. Para ativá-lo, deixe outros agentes se conectarem em “Este celular”. A chave continua a mesma.';
-
-  @override
   String get welcomeNoteSignal =>
       'Novas mensagens do Signal começam novas conversas';
 
   @override
   String get welcomeNoteSignalAbout =>
       'As conversas antigas continuam disponíveis para leitura.';
-
-  @override
-  String get welcomeNotePlay => 'Algumas coisas não estão nesta versão';
-
-  @override
-  String get welcomeNotePlayAbout =>
-      'Ela não consegue controlar outros apps, perceber lugares nem executar comandos do Linux.';
-
-  @override
-  String get welcomeNoteAppleMessengers =>
-      'As mensagens são respondidas enquanto o app está aberto';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'O modo servidor o mantém aberto em um carregador. Toque aqui para testar.';
 
   @override
   String get welcomeNoteApple => 'O Linux não está nesta versão';

@@ -319,7 +319,7 @@ enum NativePlaceAccess {
   /// The system still has a question to ask.
   notDetermined,
 
-  /// This edition cannot watch places.
+  /// This phone cannot watch places.
   unsupported,
 }
 

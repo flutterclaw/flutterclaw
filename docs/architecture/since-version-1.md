@@ -20,14 +20,14 @@ Paths without a beginning are below `packages/`.
 | **Protocol, sign-in** | Protocol 4 with `deltaText` and `replace` (5.12), live text in pieces (9.7) | Taken, as a server and as a client. Protocol 3 is refused for operators | `fc_gateway/lib/src/openclaw`, `fc_openclaw`, [openclaw.md](openclaw.md) |
 | | Signed device identity, scopes for each method, setup codes for one use (3.12) | Taken. Only the owner of the phone lets a device in | `fc_gateway/lib/src/openclaw/auth` |
 | | Fingerprint of the certificate in the setup code (12.13) | Taken as a client. The phone serves no TLS; the way from outside is a VPN | `fc_openclaw/lib/src/connection/connector.dart` |
-| | OpenAI-compatible HTTP | Own way: the API server of Hermes, off at first | [automation.md](../automation.md) |
+| | OpenAI-compatible HTTP | Own way: the API server of Hermes. `POST /v1/tasks` works as it did | [automation.md](../automation.md) |
 | **Nodes** | Commands of a phone, approved in a second step (3.31), dangerous ones off | Taken, in both roles | `fc_openclaw/lib/src/node`, `fc_gateway/lib/src/openclaw/node` |
 | | `system.run` on a node | Taken on Android with Linux. The phone asks for each command by itself | `fc_phone/lib/src/lending/openclaw` |
 | | Work that waits for a sleeping phone (3.11) | Taken for commands that need the screen of an iPhone | `openclaw_node.dart` |
 | | Signs of life from the background (4.27) | Taken: the phone says when it goes to sleep. It does not wake up to say more | `openclaw_node.dart` |
 | | Forwarded notices | Left out: an agent reads them when it needs them | [openclaw.md](openclaw.md#nodes) |
 | | Push through the relay of OpenClaw (3.11) | Left out: it accepts only the apps of OpenClaw | |
-| | `screen.record`, SMS, call log, `health.summary`, `mobile.ui.*`, push-to-talk | Left out of what the phone lends. Its own agents have health data and, in `full`, the screen | `fc_phone/lib/src/tools` |
+| | `screen.record`, SMS, call log, `health.summary`, `mobile.ui.*`, push-to-talk | Left out of what the phone lends. Its own agents have health data and, on Android, the screen | `fc_phone/lib/src/tools` |
 | **Sessions, storage** | Sessions in SQLite (8.1) | Taken as an idea, with the design of Hermes | `fc_runtime/lib/src/store` |
 | | Pin, rename, archive, branch, unread (7.1, 8.1), messages that wait without a network (7.1) | Taken | `session_change.dart`, `fc_client/lib/src/outbox` |
 | | Interrupted work goes on after a restart (9.2) | Own way: only if nothing with an effect was running, at most twice | [runtime.md](runtime.md#after-a-crash) |
@@ -58,6 +58,7 @@ Paths without a beginning are below `packages/`.
 | **Automations** | The heartbeat became an ordinary automation (8.1, 11.5) | Taken: a routine that reads `HEARTBEAT.md`, as an example that says what it costs. One that was on goes on | `migration/routine_import.dart` |
 | | Missed runs, waiting after failures, pause after many of them (3.8, 4.x) | Taken in the form of Hermes: one run for all missed ones, pause after five failures | `services/cron` |
 | | Watchers and events as triggers (7.1, 10.10) | Own way: a routine can wait for a page, a file, a message, a webhook, a place or the charger. Our code looks, at most every 15 minutes, and a model is asked only when something changed | `services/cron/local_cron_triggers.dart` |
+| **First start** | *Bootstrap*: a new agent asks who it is and who the user is, guided by `BOOTSTRAP.md` | Own way: the same conversation, which the agent begins after the setup, without a file. The app keeps in `agent.json` whether it is still to come | [runtime.md](runtime.md#the-first-conversation) |
 | **Voice** | Realtime *Talk* over the gateway (5.12) | Own way: *Talk* with an agent of the phone is a live call when its account can hold one (Gemini), with the session, tools and cards of every turn. Otherwise it uses the speech recognition and voices of the phone, with every model. It goes on in a strip above all pages, as the bar of version 1 did above the chat. Gateway clients are refused | [runtime.md](runtime.md#voice-calls), `lib/features/talk` of the app |
 | **Security** | Fences around text from outside, checked addresses, redaction (3.2 to 11.12) | Own way, see [below](#security-defects-of-version-1) | [security.md](security.md) |
 | **Performance, energy** | Fewer events (11.5), slow clients dropped, no wake-up for nothing (5.3) | Taken, and stricter: no timer while idle but the pulse of the server | [energy.md](energy.md), [performance.md](performance.md) |
@@ -101,7 +102,7 @@ The numbers are those of the audit of December 2026. The tests are below `packag
 | **S-05** Slack and Signal had no rule for direct messages | The same `decideAccess` for all messengers | `access_policy_test`: *direct messages*; `inbox_test`: *from a stranger never reaches the model* |
 | **S-06** Text of web pages came in unmarked, and link previews as a message of the system | Text of others is wrapped, and imitated marks are taken apart. No links are loaded unasked. After such text the user is asked again | `executor_test`: *from strangers cannot leave their wrapper*; `tool_policy_test`: *text of strangers*; `standing_text_test` |
 | **S-07** The gateway took any page, any size and any number of guesses, one token could do everything, and errors told internals | Rules for `Host` and `Origin`, 64 KB before the sign-in for OpenClaw, limits for connections, delays, tokens stored as hashes, scopes for each method | `guards_test`, `crowd_test`; `http_listener_test`: *a failure of a module says nothing about it*, *nobody sends much before signing in*; `openclaw/catalog/decisions_test`: *a reader can change nothing* |
-| **S-08** The agent could add MCP servers and start programs with them | No tool adds a server or changes the settings of the gateway, clients need the right to administer, and only HTTP is possible | `own_settings_test`; `rest/lists_test`: *are added over HTTP only*, *changes need an administrator* |
+| **S-08** The agent could add MCP servers and start programs with them | A server is added from a chat only after the owner has agreed to this one address, in every mode, and no tool changes the settings of the gateway. Clients need the right to administer, and only HTTP is possible | `mcp_manage_tool_test`: *asks also in the mode that never asks*; `own_settings_test`; `rest/lists_test`: *are added over HTTP only*, *changes need an administrator* |
 | **S-09** A new file below a linked folder could lie outside the workspace | `WorkspacePaths` resolves the nearest folder that exists | `workspace_path_test`: *may not lead outside, also not for a file that is new* |
 | **S-10** The name of a skill was used as a path, for writing and deleting, and a skill from the net was installed without a question | Names have a fixed form, archives are checked, and a tool of the agent installs from the net only after the user has agreed to this one skill | `local_skills_test`: *names and files cannot leave the directory*; `skill_package_test`: *refuses*; `skill_hub_tool_test`: *asks also with the mode that never asks* |
 | **S-11** The agent could read the cookies of any site | No tool of the browser reads or sets cookies, or runs scripts of the agent | `browser_limits_test` |
@@ -124,7 +125,7 @@ The audit named these as well, as reasons not to ship:
 
 - **Plugins and Code Mode.** Both need a JavaScript runtime. Tools of others come as MCP servers over HTTP.
 - **Programs as MCP servers**, and coding agents as a backend.
-- **A Linux on iOS**, and one in the edition for Google Play. The stores do not allow it.
+- **A Linux on iOS.**
 - **The files of OpenClaw.** We speak its protocol. `openclaw.json` and its workspace are neither read nor written.
 - **The Control UI.** It comes from a gateway on a computer and can be pointed at the phone.
 - **Worktrees, cloud workers, a terminal for clients, dashboards and canvas.** They belong to a computer.

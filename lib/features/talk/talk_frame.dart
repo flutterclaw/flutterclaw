@@ -41,7 +41,7 @@ class _TalkFrameState extends ConsumerState<TalkFrame> {
     _news = [
       _desk.fallBacks.listen((_) {
         final pages = widget.navigator.state?.overlay?.context;
-        if (!mounted || pages == null) return;
+        if (!mounted || pages == null || !pages.mounted) return;
         showFcNotice(pages, context.words.talkPlain);
       }),
       // The page of the new chat goes along.

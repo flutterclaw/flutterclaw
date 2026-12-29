@@ -116,8 +116,8 @@ void main() {
     );
     await app.pump(
       tester,
-      at: Place(
-        trails: const {
+      at: const Place(
+        trails: {
           Destination.chats: [ChatSpot(asked)],
         },
       ),

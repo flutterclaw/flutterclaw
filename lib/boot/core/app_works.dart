@@ -5,7 +5,6 @@ import 'package:fc_client/fc_client.dart'
     show ChatRef, LiveValue, phoneMachineId;
 import 'package:fc_design/fc_design.dart' show showFcAlert;
 import 'package:fc_native/fc_native.dart';
-import 'package:fc_phone/fc_phone.dart' show PhoneAbility;
 import 'package:flutter/painting.dart' show PaintingBinding;
 import 'package:logging/logging.dart';
 
@@ -80,7 +79,6 @@ final class AppWorks {
   );
 
   late final AppLife life = AppLife(
-    isAndroid: _around.isAndroid,
     isVisible: isVisible,
     isServed: _core.host.isServed,
     isBusy: _core.host.isBusy,
@@ -100,9 +98,9 @@ final class AppWorks {
   late final Reachability _reachability = Reachability(
     _core.phone,
     isAndroid: _around.isAndroid,
+    now: _around.now,
     words: () => _core.host.words,
     language: _core.preferences.language,
-    isFullEdition: _core.parts.phone.abilities.contains(PhoneAbility.screen),
     setAvailability: (availability) => _core.host.availability = availability,
     setUpkeep: (upkeep) => _core.host.upkeep = upkeep,
     setText: (text) => _core.host.reachableText = text,
@@ -315,7 +313,8 @@ final class AppWorks {
     _core.host.notifier.tell(
       AppNews.stopped,
       title: words.noticeStopped,
-      text: _around.isAndroid
+      // An iPhone that is not held stands still, and nothing tries again.
+      text: _around.isAndroid || _core.host.isServed.value
           ? words.noticeStoppedRetryText
           : words.noticeStoppedText,
     );

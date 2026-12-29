@@ -73,7 +73,9 @@ routes to it is its *key*, `agent:<agent>:<channel>:<chat type>:<chat id>`, whic
 matches OpenClaw's. Chats of the app and of Hermes clients have no key.
 
 - **Compaction** keeps the id. The replaced rows stay readable and searchable,
-  and a summary takes their place for the model.
+  and a summary takes their place for the model. Before that a side call may put
+  what matters in later chats into the memory, with the memory tool and its rules.
+  Not in a chat with text of strangers, which would then be followed everywhere.
 - **Rewind** hides rows. Rewinding to before a summary brings the original rows
   back.
 - **Reset** ends the session and starts another one under the same key.
@@ -227,6 +229,30 @@ were to be sent count as unknown. A routine goes on with its next time; one that
 paused, and the user is told. The copies that the phone makes itself, for iCloud or Google,
 do not say that they are copies: with those a start is like one after a crash.
 
+## The first conversation
+
+An agent and its user get to know each other in a conversation that the agent begins. `AgentProfile.isNew`
+says that this is still to come. It is true for the first agent of the phone, for a further one that was
+created without a description and a personality, and for one from version 1 whose `BOOTSTRAP.md` was not
+empty. `agent.json` keeps it as `is_new`, only as long as it is true.
+
+`beginFirstConversation` is called by the app when somebody looks at an empty chat with such an agent and has
+not begun to write. It checks the account, creates a session and submits a hidden prompt, `engine/first_conversation.dart`. What
+follows is a turn like any other and costs one small answer. The prompt says how such a conversation goes: greet in
+the language of the app, say what is possible on this phone, ask one or two things, keep what is learned with
+`memory`, and change the name or, with a card, the personality with `agent_manage`. An errand comes first.
+
+- **Clients.** Hermes stores the prompt with `display_kind: hidden`, as it does for everything nobody
+  typed, and clients of OpenClaw do not get it. They see a session in which the agent spoke first.
+- **The model** gets it as the first message of the session, so what follows has a beginning. No other session has it.
+- **The end.** Nothing has to end it. The agent counts as met as soon as the prompt is on disk, or when the user
+  writes to it first, in the app or in a client.
+- **A crash.** The session and the prompt have fixed ids for each agent, so a second attempt finds both. A turn that was cut off
+  is treated like any other; see [below](#after-a-crash).
+- **Without an account** that answers nothing happens, and the next empty chat tries again.
+- **As a call.** Where a model can hold calls the app asks first whether to write or to talk. A call in a new chat gives
+  the same prompt to the open connection, and the agent has the first word there.
+
 ## The prompt
 
 The system prompt and the list of tools are built once per session and stored.
@@ -318,6 +344,7 @@ schemas however many tools there are.
 | `terminal` | `terminal`, `process` |
 | `automation` | `cronjob_manage` |
 | `agents` | `agent_manage` |
+| `services` | `mcp_manage` |
 | `messaging` | `send_message` |
 | `media` | `vision_analyze`, `image_generate` |
 | `discovery` | `tool_search`, `tool_describe`, `tool_call` |
@@ -329,7 +356,10 @@ schemas however many tools there are.
 model names a message by an id of ours: `m` and a number for what came in, ten characters of the
 delivery for what the agent sent. It hears them from the action `list` with a chat as target and from the
 result of sending. `ChatMessages` looks them up in the messages and the deliveries, so that an invented id
-names nothing, and only what this agent sent can be corrected or deleted. The change is an `OutgoingMessage`
+names nothing, and only what this agent sent can be corrected or deleted. Later changes count there: a
+card shows the text that stands in the chat now, and what was deleted is not changed again. When a channel
+gets another account, the hub refuses changes of messages from before, because two bots of Telegram use
+the same ids in the chat with one person. The change is an `OutgoingMessage`
 with a `MessageChange` and goes through the deliveries like a message: it is stored first, and one that
 was cut off is reported and not repeated. The tool waits up to 20 seconds to tell the model what became of
 it. A reaction that fails is told only to the model. `ChannelView.changes` says what a messenger offers.
@@ -567,7 +597,7 @@ have to wait for a release. The package is updated before each release, see
 
 Neither system lets an app run at an exact minute whenever it likes. The app says
 so where a time is chosen: on Android up to ten minutes late, and up to an hour while
-nobody uses the phone; on iOS hours late or not at all while the app is closed, with the
+nobody uses the phone; on iOS on time while the app is open or held in the background, else hours late or not at all, with the
 advice to give what must be on time to an agent on a machine that is always on.
 
 ## Configuration
@@ -590,6 +620,7 @@ advice to give what must be on time to an agent on a machine that is always on.
 | `compression.enabled` | true | |
 | `compression.threshold` | 0.5 | Share of the context window |
 | `memory.memory_enabled`, `memory.user_profile_enabled` | true | |
+| `memory.flush_min_turns` | 6 | Messages of the user in the replaced part from which on the memory is updated before a summary; 0 for never |
 | `memory.memory_char_limit`, `memory.user_char_limit` | 2200, 1375 | |
 | `delegation.max_concurrent_children` | 2 | |
 | `web.search_backend` | `auto` | |
@@ -601,7 +632,7 @@ advice to give what must be on time to an agent on a machine that is always on.
 | `stt.<provider>.model` | none | Instead of the model the app would take |
 | `image_gen.provider` | `auto` | Id of a provider, or `off` |
 | `image_gen.model` | none | Only together with a provider |
-| `skills.hub_url` | `https://clawhub.ai` | Where skills come from |
+| `skills.hub_url` | `https://clawhub.ai` | Where skills come from. The token of an account at ClawHub is in the keychain (`skills_hub_token`) and goes to `https://clawhub.ai` only. Nothing needs it: it raises the limits of the hub |
 | `cron.enabled` | true | |
 | `cron.event_runs_per_day` | 50 | How often what happened may start one job within 24 hours |
 | `mcp_servers.<name>` | | `url`, `enabled`, `agents`; without `agents` all of them may use it |
@@ -625,9 +656,9 @@ own:
 | `dm_policy` | `ask` | `ask` about new senders, `allowlist` or `off` |
 | `allow_from` | nobody | Ids of senders who may write |
 | `owners` | nobody | Ids of senders that are the user; only they approve from a chat |
-| `groups.<chat id>` | ignored | `enabled`, `require_mention` (true), `allow_from` (everybody), `agent` |
+| `groups.<chat id>` | people who may write are answered when they mention the agent, the owner is asked about others | `enabled`, `require_mention` (true), `allow_from` (everybody), `agent` |
 | `show_progress` | on | Show in the chat what the agent writes while it works. What it says before it uses a tool stays as a message without sound. A message it takes on is marked with eyes, where the messenger has reactions |
-| `voice_replies` | off | A voice note is also answered with a voice message, spoken by the voice of the phone. Answers over 3000 characters, or with sound of their own, are only written |
+| `voice_replies` | on | A voice note is also answered with a voice message, spoken by the voice of the phone. Answers over 3000 characters, or with sound of their own, are only written |
 
 A messenger without a token is linked: its own app confirms this phone as another device.
 `ChannelHub.link` makes such a link and tells each step, first a `ShowLinkCode` or one

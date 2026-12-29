@@ -29,15 +29,17 @@ void main() {
   late String key;
   late int hermesPort;
   late int openClawPort;
+  late int apiPort;
 
   Future<void> start([JsonMap settings = const {}]) async {
-    [hermesPort, openClawPort] = await freePorts(2);
+    [hermesPort, openClawPort, apiPort] = await freePorts(3);
     phone = await TestRuntime.open(
       tearDown: addTearDown,
       config: {
         'gateway': {
           'port': hermesPort,
           'openclaw_port': openClawPort,
+          'peer_api_port': apiPort,
           ...settings,
         },
       },
@@ -89,10 +91,10 @@ void main() {
   Future<IoMessageSocket> newcomer([String host = '127.0.0.1']) =>
       IoMessageSocket.connect(Uri.parse('ws://$host:$openClawPort/'));
 
-  List<int> openPorts() => [
+  Set<int> openPorts() => {
     for (final port in gateway.status.ports)
       if (port.isListening) port.port,
-  ];
+  };
 
   Future<void> expectClosed(Object host, int port) =>
       expectLater(Socket.connect(host, port), throwsA(isA<SocketException>()));
@@ -118,7 +120,7 @@ void main() {
     }
 
     expect(await open(), 200);
-    expect(openPorts(), [hermesPort, openClawPort]);
+    expect(openPorts(), {hermesPort, openClawPort, apiPort});
     expect(gateway.context.connections.all, hasLength(3));
 
     await gateway.suspend();
@@ -145,7 +147,7 @@ void main() {
     await expectClosed('127.0.0.1', hermesPort);
 
     await gateway.resumed();
-    expect(openPorts(), [hermesPort, openClawPort]);
+    expect(openPorts(), {hermesPort, openClawPort, apiPort});
     expect(await open(), 200);
     await (await operator()).close();
     final again = await desktop();
@@ -172,7 +174,7 @@ void main() {
     // Coming back without having been away changes nothing.
     await gateway.resumed();
     expect(again.socket.isOpen, isTrue);
-    expect(openPorts(), [hermesPort, openClawPort]);
+    expect(openPorts(), {hermesPort, openClawPort, apiPort});
     await again.hangUp();
   });
 
@@ -232,7 +234,7 @@ void main() {
     await set({'openclaw_port': moved});
     expect(await node.closed, _goodbye);
     await expectClosed('127.0.0.1', openClawPort);
-    expect(openPorts(), [hermesPort, moved]);
+    expect(openPorts(), {hermesPort, moved, apiPort});
     expect(client.socket.isOpen, isTrue);
     await client.hangUp();
   });

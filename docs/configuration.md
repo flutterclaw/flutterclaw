@@ -38,7 +38,7 @@ your screen lock, and leaves out pictures and recordings.
 ```
 
 Next to this folder the app keeps its own preferences, what you lend to machines, and what it has read from them.
-The Linux of the `full` edition is in the storage of the app too.
+The Linux of Android is in the storage of the app too.
 
 Keys and tokens are never in these files. They are in the Keychain of iOS or the Keystore of Android and do not
 move to a new phone, so sign in there again.
@@ -83,6 +83,7 @@ reachable once it has an agent and an account, a messenger, or is open to your n
 | `compression.threshold` | `0.5` | How full the context window of the model may get: 0.5 is half. 0.1 to 0.95. |
 | `memory.memory_enabled` | `true` | Lets the agent keep notes in MEMORY.md and gives them to every new chat. |
 | `memory.user_profile_enabled` | `true` | Lets the agent keep what it learns about you in USER.md and gives it to every new chat. |
+| `memory.flush_min_turns` | `6` | When older messages are replaced by a summary, the agent first keeps what matters later in its memory, if at least this many of them are yours. 0 turns it off. |
 | `memory.memory_char_limit` | `2200` | At most this many characters. They are sent with every message, so more of them cost more. 200 to 20000. |
 | `memory.user_char_limit` | `1375` | At most this many characters. They are sent with every message, so more of them cost more. 200 to 20000. |
 | `delegation.max_concurrent_children` | `2` | Helpers an agent starts for parts of a task. Further ones wait for their turn. 1 to 8. |
@@ -114,19 +115,19 @@ reachable once it has an agent and an account, a messenger, or is open to your n
 | `channels.<id>.groups.<chat id>.allow_from` |  | Ids of people in this group. Without this setting everybody in the group may write, with an empty list only you. |
 | `channels.<id>.groups.<chat id>.agent` |  | Id of the agent for this group. Without one, the agent of the messenger answers. |
 | `channels.<id>.show_progress` |  | Shows in the chat what the agent writes while it works, keeps it there, and marks your message when the agent takes it on. On unless you turn it off. |
-| `channels.<id>.voice_replies` |  | Sends a voice message with the answer to a voice note, spoken by the voice of the phone. Off unless you turn it on. |
+| `channels.<id>.voice_replies` |  | Sends a voice message with the answer to a voice note, spoken by the voice of the phone. On unless you turn it off. |
 | `gateway.enabled` | `true` | Lets Hermes and OpenClaw clients use this phone. |
 | `gateway.lan` | `false` | Lets devices in the same network connect, which have to sign in first. What they send and read is not encrypted there. |
 | `gateway.port` | `9120` | Where Hermes clients connect. 1024 to 65535. |
 | `gateway.openclaw_port` | `18789` | OpenClaw apps try port 18789 by themselves. 1024 to 65535. |
 | `gateway.allowed_hosts` | empty | Host names under which clients reach the phone, besides its addresses, *.local and *.ts.net. |
 | `gateway.allowed_origins` | empty | Their addresses, such as https://chat.example.com. All other web pages are refused. |
-| `gateway.peer_api` | `false` | Lets other programs talk to your agents as if they were a server of OpenAI. Each needs a key of its own. |
+| `gateway.peer_api` | `true` | Lets other programs give your agents tasks and talk to them as if they were a server of OpenAI. Each needs a key of its own. |
 | `gateway.peer_api_port` | `8642` | Programs made for Hermes try port 8642 by themselves. 1024 to 65535. |
 | `gateway.nodes.commands.allow` | empty | Names of OpenClaw such as camera.snap or screen.record. Agents can use them only if they are listed here. |
 | `gateway.nodes.commands.deny` | empty | Names of OpenClaw. They are refused on every device. |
-| `energy.mode` | `auto` | open: while the app is open. charging: also while the phone charges. always: all the time, on Android only. auto: always once the phone has an agent and an account, otherwise open. |
-| `energy.reliability` | `auto` | While they can be reached all the time, on Android only. auto: the phone stays awake while it charges and, in the edition from GitHub, while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes. maximum: it always stays awake, which needs much more battery. saving: it never stays awake for this, and answers can be late. |
+| `energy.mode` | `auto` | open: while the app is open. charging: also while the phone charges. always: all the time, on iOS until the system ends the app. auto: always once the phone has an agent and an account, otherwise open. |
+| `energy.reliability` | `auto` | While they can be reached all the time, on Android only. auto: the phone stays awake while it charges, and on battery while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes. maximum: it always stays awake, which needs much more battery. saving: it never stays awake for this, and answers can be late. |
 
 <!-- settings:end -->
 

@@ -34,6 +34,7 @@ abstract interface class RecordingMachine implements MusicMachine {
   /// Null when the file does not say.
   Duration? get length;
 
+  /// Completes when [place] is the new one, not when the sound of it is there.
   Future<void> seek(Duration place);
 
   /// 1 is the speed at which it was recorded. The voice keeps its pitch.
@@ -139,7 +140,11 @@ final class PluginMusicMachine implements RecordingMachine {
   Duration? get length => _player.duration;
 
   @override
-  Future<void> seek(Duration place) => _player.seek(place);
+  Future<void> seek(Duration place) async {
+    // The plugin completes when it can play from there: on a slow network late,
+    // and on Android never when that is the end or the network breaks off.
+    unawaited(_player.seek(place).catchError((_) {}));
+  }
 
   @override
   Future<void> setSpeed(double factor) => _player.setSpeed(factor);

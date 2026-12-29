@@ -131,16 +131,16 @@ void main() {
       await _step(tester, app, _linked);
       await tester.pumpAndSettle();
       expect(find.text(words.channelsUnlink), findsOneWidget);
-      // An iPhone answers only while the app is open, so this comes first.
+      // What can end that comes first.
       final note = find.text(words.channelsBackgroundIos);
       expect(
         tester.getTopLeft(note).dy,
         lessThan(tester.getTopLeft(find.text(words.channelsAnswer)).dy),
       );
       await tester.shoot('channels/whatsapp_linked_ios');
-      await _tap(tester, words.serverMode);
+      await _tap(tester, words.channelsBackgroundSetUp);
       await tester.pumpAndSettle();
-      expect(app.navigator.place.covers.last, const ServerModeCover());
+      expect(app.navigator.place.covers.last.trail.last, const ThisPhoneSpot());
     });
 
     testWidgets('ends with what Android has to allow, until it does', (
@@ -173,10 +173,12 @@ void main() {
       expect(find.text(words.channelsBackgroundAndroid), findsOneWidget);
     });
 
-    testWidgets('says on the edition of the store that answers can be late, '
-        'and offers more', (tester) async {
-      final app = channelsApp(isAndroid: true, isFromStore: true);
+    testWidgets('says when answers can be late, and offers more', (
+      tester,
+    ) async {
+      final app = channelsApp(isAndroid: true);
       app.outside.isFree = true;
+      await app.thisPhone.settings.set('energy.reliability', 'saving');
       await _open(tester, app);
       final words = shownWords;
       expect(find.text(words.channelsBackgroundLate), findsOneWidget);

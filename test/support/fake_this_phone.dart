@@ -134,6 +134,7 @@ AgentProfile agentNamed(
   String description = '',
   bool isDefault = true,
   ModelRef? model,
+  bool isNew = false,
 }) => AgentProfile(
   id: id,
   name: name,
@@ -145,6 +146,7 @@ AgentProfile agentNamed(
   description: description,
   isDefault: isDefault,
   model: model,
+  isNew: isNew,
 );
 
 /// An account with a key that ends in [keyEnd], or one that somebody [signedInAs]
@@ -328,6 +330,15 @@ final class FakePhoneAgents implements PhoneAgents {
 
   @override
   Stream<String> get changed => changes.stream;
+
+  /// The chat in which a new agent speaks first. Null while none can.
+  String? Function(String agentId)? onFirstConversation;
+
+  @override
+  Future<String?> beginFirstConversation(String agentId) async {
+    await _calls.check('first conversation of $agentId');
+    return onFirstConversation?.call(agentId);
+  }
 
   AgentProfile _of(String id) => all.value.firstWhere((a) => a.id == id);
 
@@ -524,6 +535,27 @@ final class FakePhoneAgents implements PhoneAgents {
         ))
           skill,
     ];
+  }
+
+  /// The token of ClawHub that was entered. The hub knows only [goodHubToken].
+  String? hubToken;
+  static const String goodHubToken = 'clh-good-token';
+
+  @override
+  Future<bool> isSignedInToHub() async => hubToken != null;
+
+  @override
+  Future<bool> signInToHub(String token) async {
+    await _calls.check('sign in to the hub');
+    if (token != goodHubToken) return false;
+    hubToken = token;
+    return true;
+  }
+
+  @override
+  Future<void> signOutOfHub() async {
+    await _calls.check('sign out of the hub');
+    hubToken = null;
   }
 
   /// What downloaded skills call themselves, by reference, where that is another

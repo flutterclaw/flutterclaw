@@ -161,6 +161,9 @@ final class FakeDoors implements Doors {
   @override
   Set<SettingsPage> settingsPages = {...SettingsPage.values};
 
+  @override
+  bool opensFromAnywhere = false;
+
   final List<SettingsPage> openedSettings = [];
 
   @override
@@ -187,9 +190,12 @@ final class FakeApps implements Apps {
   bool opensAlone = true;
 
   @override
-  Future<List<PhoneApp>> list() async {
+  Future<List<PhoneApp>> list({bool isAll = false}) async {
     await _control.enter('apps.list', of: PhoneAbility.apps);
-    return List.of(installed);
+    return [
+      for (final app in installed)
+        if (isAll || app.hasIcon) app,
+    ];
   }
 
   @override

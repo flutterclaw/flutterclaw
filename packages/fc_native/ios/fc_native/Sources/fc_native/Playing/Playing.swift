@@ -1,4 +1,5 @@
 import AVFoundation
+import ImageIO
 import MediaPlayer
 import UIKit
 
@@ -146,7 +147,21 @@ final class Playing {
       ).first,
       let data = try? await item.load(.dataValue)
     else { return nil }
-    return UIImage(data: data)
+    return smallPicture(data)
+  }
+
+  /// Somebody else may have made the file. Drawn at its own size, a picture of few bytes can take
+  /// more memory than the app has.
+  nonisolated static func smallPicture(_ data: Data) -> UIImage? {
+    let options: [CFString: Any] = [
+      kCGImageSourceCreateThumbnailFromImageAlways: true,
+      kCGImageSourceCreateThumbnailWithTransform: true,
+      kCGImageSourceThumbnailMaxPixelSize: 1024,
+    ]
+    guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+      let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+    else { return nil }
+    return UIImage(cgImage: image)
   }
 
   /// Outside of the main actor, because the system asks for the picture on a thread of its own.

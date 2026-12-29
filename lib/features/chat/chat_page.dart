@@ -43,6 +43,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   StreamSubscription<ChatDetails>? _details;
   StreamSubscription<MachineInfo>? _info;
   AppNavigator? _navigator;
+
+  /// The chat in which an agent has begun to speak that nobody had asked. It
+  /// takes the place of the empty one.
+  ChatRef? _begun;
   late final AppLifecycleListener _life;
 
   @override
@@ -67,12 +71,20 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (open == null || widget.chat == oldWidget.chat) return;
     // The first message gave the chat its name. Everything stays as it is.
     if (open.handle.details.value.ref == widget.chat) return;
-    // Another agent is to answer, or a live call is written down elsewhere. What
-    // the user has begun to write goes along.
-    final written = oldWidget.chat.isUnborn ? open.acts.desk.message : null;
-    final message = widget.chat.isUnborn || !(written?.isEmpty ?? true)
+    // Another agent is to answer, or a talk is written down elsewhere. What the
+    // user has begun to write goes along.
+    final desk = open.acts.desk;
+    final isSameTalk = widget.chat == _begun;
+    final written = oldWidget.chat.isUnborn ? desk.message : null;
+    final message =
+        widget.chat.isUnborn || isSameTalk || !(written?.isEmpty ?? true)
         ? written
         : null;
+    final isWriting = isSameTalk && desk.controller.focusNode.hasFocus;
+    if (isSameTalk) {
+      desk.flush();
+      open.handle.saveDraft(const ChatMessage());
+    }
     _close(open);
     _begin(
       open.acts.machine.id == widget.chat.machineId
@@ -80,6 +92,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           : ref.read(fleetProvider).find(widget.chat.machineId),
       message,
     );
+    if (isWriting) _open?.acts.desk.controller.focus();
   }
 
   @override
@@ -180,6 +193,24 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     AppNavigator.of(context).rename(ChatSpot(widget.chat), ChatSpot(born));
   }
 
+  /// The agent speaks first, in the chat [chatId]. Unless the user was faster:
+  /// then this one is theirs.
+  void _onBegun(String chatId) {
+    final open = _open;
+    if (open == null || !mounted) return;
+    if (open.handle.details.value.ref != null ||
+        open.handle.timeline.value.items.isNotEmpty) {
+      return;
+    }
+    final ChatRef(:machineId, :agentId) = widget.chat;
+    final begun = _begun = ChatRef(
+      machineId: machineId,
+      agentId: agentId,
+      chatId: chatId,
+    );
+    AppNavigator.of(context).rename(ChatSpot(widget.chat), ChatSpot(begun));
+  }
+
   /// Another agent is to answer in this chat, which nobody has written in yet.
   void _switchTo(AgentSummary agent) {
     ref.read(preferencesProvider).lastAgent.value =
@@ -226,6 +257,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           isToWrite: widget.isToWrite,
           isOnlyMachine: machines.length == 1,
           onAgent: _switchTo,
+          onBegun: _onBegun,
         ),
       ),
     );
@@ -240,6 +272,7 @@ class _OpenChatView extends ConsumerWidget {
     required this.isToWrite,
     required this.isOnlyMachine,
     required this.onAgent,
+    required this.onBegun,
   });
 
   final OpenChat open;
@@ -250,6 +283,7 @@ class _OpenChatView extends ConsumerWidget {
   final bool isToWrite;
   final bool isOnlyMachine;
   final ValueChanged<AgentSummary> onAgent;
+  final ValueChanged<String> onBegun;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -323,7 +357,7 @@ class _OpenChatView extends ConsumerWidget {
                 TimelineState.loading ||
                 TimelineState.remembered ||
                 TimelineState.current ||
-                TimelineState.gone => EmptyChat(acts: acts),
+                TimelineState.gone => EmptyChat(acts: acts, onBegun: onBegun),
               },
             ),
     );

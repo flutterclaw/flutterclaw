@@ -139,6 +139,10 @@ final class AgentImport {
         maxTurns: agent.legacy.maxTurns,
         temperature: agent.legacy.temperature,
         maxOutputTokens: agent.legacy.maxOutputTokens,
+        // In version 1 the agent emptied it after the first conversation.
+        isNew:
+            _files.readText('$workspace/BOOTSTRAP.md')?.trim().isNotEmpty ??
+            false,
       ).toJson(),
     );
   }
