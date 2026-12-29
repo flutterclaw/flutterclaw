@@ -579,8 +579,17 @@ final class FakePhoneAgents implements PhoneAgents {
   }
 
   @override
-  Future<void> writeFile(String agentId, String path, List<int> bytes) async {
+  Future<void> writeFile(
+    String agentId,
+    String path,
+    List<int> bytes, {
+    List<int>? base,
+  }) async {
     await _calls.check('write $path');
+    if (base != null &&
+        !listEquals(base, contents[(agentId, path)] ?? const <int>[])) {
+      throw const Trouble(TroubleKind.changed);
+    }
     contents[(agentId, path)] = bytes;
   }
 

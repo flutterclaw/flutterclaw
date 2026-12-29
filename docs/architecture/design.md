@@ -109,6 +109,10 @@ Chats      Inbox (n)      Routines      Agents            four destinations
   routine names all it does without asking, whoever has allowed it.
   Turning something on there asks for the permission of the system at once, because nobody is
   there to answer when the routine runs. An example shows first what it needs.
+  *Files* shows the folder of an agent. A text that is shown as a whole can be written in; it is
+  saved like the personality, when the user is done, leaves or puts the app away. The agent writes
+  there too: what it wrote meanwhile is not replaced before the user has chosen, and *Undo* brings
+  back what the save replaced.
   The pages of memory and skills say when the tools for them are turned off, and lead there.
   In lists of what an agent may do, here and in routines, a tool has a name that tells of
   no time (`nameOfTool`: "Search the web"); "Searching the web" is said only while it does.

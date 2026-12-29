@@ -13,6 +13,7 @@ import '../../local/this_phone.dart';
 import '../../words/words.dart';
 import 'parts/archetypes.dart';
 import 'parts/changes.dart';
+import 'parts/conflict_card.dart';
 import 'parts/document_draft.dart';
 import 'parts/known_agent.dart';
 import 'parts/revisions.dart';
@@ -265,7 +266,7 @@ class _PersonalityViewState extends ConsumerState<_PersonalityView>
                 ),
                 const SizedBox(height: FcSpace.x4),
                 if (_text.draft.theirs != null) ...[
-                  _Conflict(
+                  ConflictCard(
                     name: name,
                     onTake: () =>
                         setState(() => _text.show(_text.draft.takeTheirs())),
@@ -308,52 +309,6 @@ class _PersonalityViewState extends ConsumerState<_PersonalityView>
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Both have written: whose text stays?
-class _Conflict extends StatelessWidget {
-  const _Conflict({
-    required this.name,
-    required this.onTake,
-    required this.onKeep,
-  });
-
-  final String name;
-  final VoidCallback onTake;
-  final VoidCallback onKeep;
-
-  @override
-  Widget build(BuildContext context) {
-    final words = context.words;
-    return FcCard(
-      tone: FcTone.info,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          WholeWords(words.agentsConflict(name)),
-          const SizedBox(height: FcSpace.x3),
-          Wrap(
-            spacing: FcSpace.x2,
-            runSpacing: FcSpace.x2,
-            children: [
-              FcButton(
-                label: words.agentsConflictMine,
-                size: FcButtonSize.small,
-                kind: FcButtonKind.secondary,
-                onPressed: onKeep,
-              ),
-              FcButton(
-                label: words.agentsConflictTheirs(name),
-                size: FcButtonSize.small,
-                kind: FcButtonKind.plain,
-                onPressed: onTake,
-              ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }

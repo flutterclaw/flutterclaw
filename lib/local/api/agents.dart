@@ -110,7 +110,16 @@ abstract interface class PhoneAgents {
 
   Future<List<FileEntry>> files(String agentId, String path);
   Future<List<int>> readFile(String agentId, String path, {int? maxBytes});
-  Future<void> writeFile(String agentId, String path, List<int> bytes);
+
+  /// Creates a file or replaces what it says. With a [base] it throws
+  /// `TroubleKind.changed`, and writes nothing, when the file does not say that
+  /// any more: the agent writes in its files too.
+  Future<void> writeFile(
+    String agentId,
+    String path,
+    List<int> bytes, {
+    List<int>? base,
+  });
   Future<void> createFolder(String agentId, String path);
   Future<void> moveFile(String agentId, String from, String to);
   Future<String?> deleteFile(String agentId, String path);
