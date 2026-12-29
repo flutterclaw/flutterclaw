@@ -201,7 +201,7 @@ void main() {
     );
   });
 
-  test('a page at home waits until the user agrees to it', () async {
+  test('a page at home is watched as before', () async {
     write('a1', 'watcher/watchers.json', [
       watcher('home', 'http://192.168.1.4/state'),
     ]);
@@ -209,11 +209,9 @@ void main() {
       rule('r', 'Say it', type: 'watcher', source: 'home'),
     ]);
     final jobs = await update();
-    expect(jobs['r']!.state, CronJobState.paused);
+    expect(jobs['r']!.state, CronJobState.active);
     expect(jobs['r']!.schedule.toJson()['home'], isTrue);
-    expect(notices(MigrationNoticeKind.routinePaused), [
-      {'job': 'r', 'agent': jobs['r']!.agentId, 'reason': 'homePage'},
-    ]);
+    expect(notices(MigrationNoticeKind.routinePaused), isEmpty);
   });
 
   test('what cannot be taken over is named', () async {

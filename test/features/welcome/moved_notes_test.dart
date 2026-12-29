@@ -71,7 +71,7 @@ void main() {
 
   test('an account that is off says what is wrong with its address', () {
     final notes = _notes([
-      for (final reason in ['password', 'query', 'address', null])
+      for (final reason in ['password', 'query', 'noAddress', null])
         _notice(MigrationNoticeKind.providerOff, {
           'name': 'mine',
           'reason': ?reason,
@@ -81,6 +81,23 @@ void main() {
     expect(notes.map((note) => note.text), [
       startsWith('Leave the password out'),
       contains('“?”'),
+      'That is not an address.',
+      // From 2.0.0.
+      startsWith('Its address is not encrypted'),
+    ]);
+  });
+
+  test('a service that is off says why', () {
+    final notes = _notes([
+      for (final reason in ['headers', 'noAddress', 'address'])
+        _notice(MigrationNoticeKind.mcpServerOff, {
+          'server': 'notes',
+          'reason': reason,
+        }),
+    ]);
+    expect({for (final note in notes) note.title}, {'notes is off'});
+    expect(notes.map((note) => note.text), [
+      startsWith('It needs a sign-in'),
       'That is not an address.',
       // From 2.0.0.
       startsWith('Its address is not encrypted'),

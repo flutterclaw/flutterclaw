@@ -306,7 +306,7 @@ void main() {
     expect(told(), [
       'providerOff {name: a-example-com, reason: query}',
       'providerOff {name: b-example-com, reason: password}',
-      'providerOff {name: custom, reason: address}',
+      'providerOff {name: custom, reason: noAddress}',
     ]);
     expect(phone.newFiles, isNot(contains('me:pw')));
   });

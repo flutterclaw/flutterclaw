@@ -12385,6 +12385,19 @@ class WordsVi extends Words {
       'Trợ lý có thể hiện hình ảnh trong câu trả lời. Trang web chứa hình sẽ biết hình đã được tải.';
 
   @override
+  String get settingsPrivacySites => 'Đăng xuất khỏi mọi trang web';
+
+  @override
+  String get settingsPrivacySitesTitle => 'Đăng xuất khỏi mọi trang web?';
+
+  @override
+  String get settingsPrivacySitesDone => 'Đã đăng xuất khỏi mọi trang web';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      'Các trợ lý của bạn dùng chung một trình duyệt. Thao tác này xóa các phiên đăng nhập và mọi thứ khác mà trang web đã lưu ở đó.';
+
+  @override
   String get settingsLockFace => 'Yêu cầu Face ID';
 
   @override
@@ -14009,10 +14022,6 @@ class WordsVi extends Words {
       'Chúng chờ một việc mà phiên bản cũ chưa bao giờ nhận ra.';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      'Các việc này xem một thiết bị trong mạng riêng của bạn. Hãy bật nếu chúng được phép mở địa chỉ của thiết bị đó.';
-
-  @override
   String get welcomeNoteHeartbeat => 'Heartbeat giờ là một việc tự động';
 
   @override
@@ -14179,12 +14188,11 @@ class WordsVi extends Words {
       'Ở phiên bản 1, điện thoại này mở cho thiết bị khác, và giờ lại mở cho người có khóa. Bạn có thể đổi ở trang “Máy chủ”, mục “Ứng dụng và máy tính”.';
 
   @override
-  String get welcomeNoteGatewayKey =>
-      'Các chương trình cần khóa mới cho điện thoại này';
+  String get welcomeNoteGatewayKey => 'Khóa của điện thoại này ngắn';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'Khóa cũ ngắn đến mức người khác có thể đoán được. Hãy tạo khóa mới ở trang “Máy chủ”, mục “Ứng dụng và máy tính”.';
+      'Các chương trình vẫn dùng khóa này. Người khác trong mạng của bạn có thể đoán được, nên tốt hơn hãy tạo khóa mới ở trang “Máy chủ”, mục “Ứng dụng và máy tính”.';
 
   @override
   String get welcomeNoteSearch => 'Trợ lý tìm trên web bằng dịch vụ khác';
@@ -14214,11 +14222,12 @@ class WordsVi extends Words {
   String get welcomeNotePluginsAbout => 'Giờ kỹ năng và dịch vụ làm việc này.';
 
   @override
-  String get welcomeNoteBrowser => 'Đăng nhập lại vào các trang web';
+  String get welcomeNoteBrowser =>
+      'Hồ sơ trình duyệt đã lưu không được chuyển sang';
 
   @override
   String get welcomeNoteBrowserAbout =>
-      'Những phiên đăng nhập trong trình duyệt của trợ lý không được chuyển sang.';
+      'Các trợ lý của bạn vẫn đăng nhập ở những trang mà trình duyệt đăng nhập lần cuối.';
 
   @override
   String get welcomeNoteSignal => 'Tin nhắn Signal mới sẽ mở đoạn chat mới';

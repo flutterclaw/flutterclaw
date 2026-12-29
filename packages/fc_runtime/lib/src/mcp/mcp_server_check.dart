@@ -30,7 +30,12 @@ bool isHeader(String name, String value) =>
     name.length <= 200 &&
     value.length <= 8000 &&
     SafeHttp.canSend(name, value) &&
-    !_ownHeaders.contains(name.toLowerCase());
+    !isOwnHeader(name);
+
+/// Whether every request has the header [name] by itself. Examples often name
+/// such headers too.
+bool isOwnHeader(String name) =>
+    _ownHeaders.contains(name.toLowerCase()) || SafeHttp.isManaged(name);
 
 /// What the connection itself says.
 const Set<String> _ownHeaders = {

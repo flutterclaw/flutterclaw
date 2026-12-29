@@ -80,7 +80,7 @@ void main() {
   }
 
   void expectNothingOf(AppPhone phone, String agent) {
-    expect(phone.phone.webViews!.forgotten, contains(agent));
+    expect(phone.phone.webViews!.forgotten, 1);
     expect(phone.phone.plannedNotices.kept, isEmpty);
     expect(phone.native.sandbox.forgotten, contains('agent:$agent'));
     expect(File('${phone.paths.borrowed}/report.txt').existsSync(), isFalse);

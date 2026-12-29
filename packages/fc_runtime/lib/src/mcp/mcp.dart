@@ -140,11 +140,13 @@ final class LocalMcp implements McpService, McpToolSource {
       for (final MapEntry(:key, :value) in headers.entries)
         key.toLowerCase(): value.trim(),
     }..removeWhere((_, value) => value.isEmpty);
+    // First: with the old address, a new key would fit nothing.
+    final shown = await _settings.storeAddress(name, url, before);
     await _kernel.config.patch({
       'mcp_servers': {
         name: {
           for (final key in programKeys) key: null,
-          'url': '$url',
+          'url': '$shown',
           'title': server.title,
           'enabled': server.isEnabled,
           'agents': server.agentIds?.toList(),
@@ -478,6 +480,7 @@ final class LocalMcp implements McpService, McpToolSource {
       final url? => McpConnection(
         url: url,
         http: _http,
+        address: () => _settings.addressOf(server),
         credentials: () => _settings.credentialsFor(server),
         appVersion: _kernel.identity.version,
         onToolsChanged: onToolsChanged,

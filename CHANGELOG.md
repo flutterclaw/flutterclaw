@@ -57,6 +57,8 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   key, hover, look at the code of a page, at what it loaded or at a picture of one part, and see it as a computer would. They
   run scripts, read and set cookies, and tell a site a place, after a card that shows all of it; the answer can count for one
   site for good. The card for an order shows the total that is on the page. Sites see the usual browser of the phone, so more sign-ins work. Windows that a page opens become tabs.
+  Your agents share one browser. Where you sign in once, you stay signed in, also after the update from version 1. **Privacy**
+  has a button that signs out of all websites.
 - **Work above other apps** (Android). When you go to another app, a small bubble at the edge of the screen says what your agent
   does and did before, and shows a tick when it is done. Tap it to open the chat, drag it where you like, or swipe it away. A question of an
   agent that uses your apps can be answered right there, also with a text. The permanent notification has the address of the
@@ -120,7 +122,7 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - **Services (MCP) that are started by a command,** such as `npx` or `uvx`, work now. They run in the Linux of the phone, each in a home of
   its own; on an iPhone it takes them longer to start. Paste the command, or the JSON from the page of the service, see what will
   run and allow it. Those of version 1 come over and wait for you. The name, the address or command, the headers and the keys of
-  a service can be changed.
+  a service can be changed. A key that is part of the address is kept like any other key, and pages show stars in its place.
 - **An agent that introduces itself.** After the setup the agent has the first word: it says hello in its own character, tells
   you what it can do on your phone, and asks what to call you. It remembers what you tell it and becomes who you want it to
   be. With a Google Gemini account this can be a call. Further agents do the same if you did not describe them, and what you ask for

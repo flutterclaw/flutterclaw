@@ -88,10 +88,9 @@ final class BrowserPages {
   }
 
   /// The current page of [conversation], a new one if it has none or if
-  /// [isNew]. Pages of the same [profile] share what sites remember.
+  /// [isNew].
   Future<BrowserPage> openFor(
     String conversation, {
-    required String profile,
     required WebViews views,
     bool isNew = false,
   }) => _opening.run(() async {
@@ -112,7 +111,7 @@ final class BrowserPages {
     final BrowserPage page;
     _isOpening = true;
     try {
-      page = await _make(refs, profile, views, like: tabs?.current.page);
+      page = await _make(refs, views, like: tabs?.current.page);
     } on Object {
       _isOpening = false;
       await _rest();
@@ -149,7 +148,6 @@ final class BrowserPages {
   /// A page that is set up as the one before was for the same task, [like].
   Future<BrowserPage> _make(
     PageRefs refs,
-    String profile,
     WebViews views, {
     BrowserPage? like,
   }) async {
@@ -157,7 +155,6 @@ final class BrowserPages {
     _warnings ??= views.memoryWarnings.listen((_) => _saveMemory());
     final page = BrowserPage(
       await views.open(
-        profile: profile,
         allows: _addresses.allows,
         proxy: gate.address,
         homeHosts: _addresses.allowedHosts,

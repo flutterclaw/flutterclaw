@@ -12609,6 +12609,19 @@ class WordsPl extends Words {
       'Agenci mogą pokazywać obrazy w odpowiedziach. Strona, z której pochodzi obraz, dowiaduje się, że został wczytany.';
 
   @override
+  String get settingsPrivacySites => 'Wyloguj się ze wszystkich stron';
+
+  @override
+  String get settingsPrivacySitesTitle => 'Wylogować się ze wszystkich stron?';
+
+  @override
+  String get settingsPrivacySitesDone => 'Wylogowano ze wszystkich stron';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      'Twoi agenci korzystają z jednej przeglądarki. Spowoduje to usunięcie jej logowań i wszystkiego, co zapisały w niej strony.';
+
+  @override
   String get settingsLockFace => 'Pytaj o Face ID';
 
   @override
@@ -14299,10 +14312,6 @@ class WordsPl extends Words {
       'Czekały na coś, czego stara wersja nigdy nie zauważała.';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      'Zaglądają do urządzenia w Twojej sieci. Włącz je, jeśli mogą otwierać jego adres.';
-
-  @override
   String get welcomeNoteHeartbeat => 'Heartbeat jest teraz rutyną';
 
   @override
@@ -14468,12 +14477,11 @@ class WordsPl extends Words {
       'W wersji 1 był otwarty dla innych urządzeń, a teraz znów jest dla tych, które mają klucz. Możesz to zmienić na stronie „Serwer”, w sekcji „Aplikacje i komputery”.';
 
   @override
-  String get welcomeNoteGatewayKey =>
-      'Programy potrzebują nowego klucza do tego telefonu';
+  String get welcomeNoteGatewayKey => 'Klucz do tego telefonu jest krótki';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'Stary był tak krótki, że inni mogli go odgadnąć. Utwórz nowy na stronie „Serwer”, w sekcji „Aplikacje i komputery”.';
+      'Programy nadal go używają. Inni w Twojej sieci mogliby go odgadnąć, więc lepiej utwórz nowy na stronie „Serwer”, w sekcji „Aplikacje i komputery”.';
 
   @override
   String get welcomeNoteSearch =>
@@ -14507,11 +14515,12 @@ class WordsPl extends Words {
   String get welcomeNotePluginsAbout => 'Robią to teraz umiejętności i usługi.';
 
   @override
-  String get welcomeNoteBrowser => 'Zaloguj się ponownie na stronach';
+  String get welcomeNoteBrowser =>
+      'Zapisane profile przeglądarki nie zostały przeniesione';
 
   @override
   String get welcomeNoteBrowserAbout =>
-      'Logowania z przeglądarki Twoich agentów nie zostały przeniesione.';
+      'Twoi agenci pozostają zalogowani tam, gdzie przeglądarka była zalogowana ostatnio.';
 
   @override
   String get welcomeNoteSignal => 'Nowe wiadomości Signal zaczynają nowe czaty';

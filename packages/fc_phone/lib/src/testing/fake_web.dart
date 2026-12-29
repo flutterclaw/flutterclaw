@@ -32,24 +32,18 @@ final class FakeWebViews implements WebViews {
   /// By address. An unknown one gives an empty page.
   final Map<String, FakePage> pages = {};
   final List<FakeWebView> opened = [];
-  final List<String> forgotten = [];
+
+  /// How often everything was forgotten.
+  int forgotten = 0;
 
   @override
   Future<WebView> open({
-    required String profile,
     required Future<bool> Function(Uri address) allows,
     required Uri proxy,
     Set<String> homeHosts = const {},
   }) async {
-    await _control.enter('webViews.open', arguments: {'profile': profile});
-    final view = FakeWebView._(
-      this,
-      _control,
-      profile,
-      allows,
-      proxy,
-      homeHosts,
-    );
+    await _control.enter('webViews.open');
+    final view = FakeWebView._(this, _control, allows, proxy, homeHosts);
     opened.add(view);
     return view;
   }
@@ -65,9 +59,9 @@ final class FakeWebViews implements WebViews {
   );
 
   @override
-  Future<void> forget(String profile) async {
-    await _control.enter('webViews.forget', arguments: {'profile': profile});
-    forgotten.add(profile);
+  Future<void> forget() async {
+    await _control.enter('webViews.forget');
+    forgotten++;
   }
 }
 
@@ -75,7 +69,6 @@ final class FakeWebView implements WebView {
   FakeWebView._(
     this._views,
     this._control,
-    this.profile,
     this._allows,
     this.proxy,
     this.homeHosts,
@@ -83,7 +76,6 @@ final class FakeWebView implements WebView {
 
   final FakeWebViews _views;
   final FakeControl _control;
-  final String profile;
 
   /// What the page was told to load through.
   final Uri proxy;

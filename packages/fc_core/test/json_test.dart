@@ -72,10 +72,14 @@ void main() {
     ]) {
       expect(redactSecrets('Key "$key" is wrong'), 'Key "[redacted]" is wrong');
     }
-    expect(
-      redactSecrets('The token budget is 4000'),
+    for (final harmless in [
       'The token budget is 4000',
-    );
+      'https://mcp.example.com/mcp?token=***&team=blue',
+      'https://mcp.example.com/mcp?token=***',
+    ]) {
+      expect(redactSecrets(harmless), harmless);
+    }
+    expect(redactSecrets('/mcp?token=***a'), '/mcp?token=[redacted]');
   });
 
   test('ids', () {

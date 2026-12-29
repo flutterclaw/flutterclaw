@@ -6,6 +6,7 @@ import 'package:fc_core/fc_core.dart';
 import '../addresses/web_address.dart';
 import 'address_guard.dart';
 import 'safe_http_response.dart';
+import 'shown_address.dart';
 
 export 'safe_http_response.dart';
 
@@ -375,8 +376,12 @@ final class SafeHttp {
   /// Whether a header can be sent as somebody gives it.
   static bool canSend(String name, String value) =>
       _headerName.hasMatch(name.toLowerCase()) &&
-      !_managedHeaders.contains(name.toLowerCase()) &&
+      !isManaged(name) &&
       _headerValue.hasMatch(value);
+
+  /// Whether the header [name] belongs to the connection.
+  static bool isManaged(String name) =>
+      _managedHeaders.contains(name.toLowerCase());
 
   static Map<String, String> _checkedHeaders(Map<String, String> headers) {
     final checked = <String, String>{};
@@ -420,6 +425,9 @@ final class SafeHttp {
     return text.isEmpty ? 'no connection' : text;
   }
 
-  /// A URL without its query, which may hold private data or a key.
-  static String _shown(Uri url) => '${url.scheme}://${url.host}${url.path}';
+  /// A URL without its query, which may hold private data, and without a key.
+  static String _shown(Uri url) {
+    final Uri(:scheme, :host, :path) = shownAddress(url);
+    return '$scheme://$host$path';
+  }
 }

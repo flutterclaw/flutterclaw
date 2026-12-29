@@ -219,24 +219,31 @@ class _RenderSlide extends RenderProxyBox {
   set cover(TabCover value) {
     if (value == _cover) return;
     if (attached) {
-      _cover.removeListener(markNeedsPaint);
-      value.addListener(markNeedsPaint);
+      _cover.removeListener(_onMoved);
+      value.addListener(_onMoved);
     }
     _cover = value;
-    markNeedsPaint();
+    _onMoved();
   }
 
   double get _shift => size.height * _cover.value;
 
+  void _onMoved() {
+    markNeedsPaint();
+    // Otherwise a screen reader finds the tabs where they were when they came
+    // back into its reach, which is in the middle of their way.
+    markNeedsSemanticsUpdate();
+  }
+
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
-    _cover.addListener(markNeedsPaint);
+    _cover.addListener(_onMoved);
   }
 
   @override
   void detach() {
-    _cover.removeListener(markNeedsPaint);
+    _cover.removeListener(_onMoved);
     super.detach();
   }
 

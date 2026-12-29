@@ -12466,6 +12466,20 @@ class WordsTr extends Words {
       'Ajanlar yanıtlarında görsel gösterebilir. Görselin geldiği site, görselin yüklendiğini öğrenir.';
 
   @override
+  String get settingsPrivacySites => 'Tüm web sitelerinde oturumu kapat';
+
+  @override
+  String get settingsPrivacySitesTitle =>
+      'Tüm web sitelerinde oturum kapatılsın mı?';
+
+  @override
+  String get settingsPrivacySitesDone => 'Tüm web sitelerinde oturum kapatıldı';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      'Ajanlarınız tek bir tarayıcıyı paylaşır. Bu, oradaki oturumları ve web sitelerinin orada sakladığı her şeyi siler.';
+
+  @override
   String get settingsLockFace => 'Face ID iste';
 
   @override
@@ -14120,10 +14134,6 @@ class WordsTr extends Words {
       'Eski sürümün hiç fark etmediği bir şeyi bekliyorlardı.';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      'Kendi ağınızdaki bir cihaza bakıyorlar. O cihazın adresini açmalarına izin varsa bunları açın.';
-
-  @override
   String get welcomeNoteHeartbeat => 'Heartbeat artık bir rutin';
 
   @override
@@ -14288,12 +14298,11 @@ class WordsTr extends Words {
       '1. sürümde diğer cihazlara açıktı ve şimdi anahtarı olanlar için yeniden açık. Bunu “Sunucu” sayfasında, “Uygulamalar ve bilgisayarlar” altından değiştirebilirsiniz.';
 
   @override
-  String get welcomeNoteGatewayKey =>
-      'Programların bu telefon için yeni bir anahtara ihtiyacı var';
+  String get welcomeNoteGatewayKey => 'Bu telefonun anahtarı kısa';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'Eskisi o kadar kısaydı ki başkaları tahmin edebilirdi. “Sunucu” sayfasında, “Uygulamalar ve bilgisayarlar” altından yenisini oluşturun.';
+      'Programlar onu kullanmaya devam ediyor. Ağınızdaki başkaları onu tahmin edebilir. “Sunucu” sayfasında, “Uygulamalar ve bilgisayarlar” altından yenisini oluşturmanız daha iyi olur.';
 
   @override
   String get welcomeNoteSearch =>
@@ -14328,11 +14337,11 @@ class WordsTr extends Words {
       'Bunu artık beceriler ve hizmetler yapıyor.';
 
   @override
-  String get welcomeNoteBrowser => 'Web sitelerinde yeniden oturum açın';
+  String get welcomeNoteBrowser => 'Kayıtlı tarayıcı profilleri taşınmadı';
 
   @override
   String get welcomeNoteBrowserAbout =>
-      'Ajanlarınızın tarayıcısındaki açık oturumlar taşınmadı.';
+      'Ajanlarınızın tarayıcısında en son açık olan oturumlar duruyor.';
 
   @override
   String get welcomeNoteSignal => 'Yeni Signal mesajları yeni sohbet başlatır';

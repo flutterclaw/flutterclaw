@@ -85,7 +85,7 @@ Object? _groupOf(MigrationNotice notice) => switch (notice.kind) {
   MigrationNoticeKind.chatsMissing ||
   MigrationNoticeKind.attachmentsDamaged ||
   MigrationNoticeKind.gatewayStaysOpen ||
-  MigrationNoticeKind.gatewayKeyTooShort => null,
+  MigrationNoticeKind.gatewayKeyIsShort => null,
   MigrationNoticeKind.heartbeatIsRoutine => notice.values['isOn'] == true,
   MigrationNoticeKind.memoryOverLimit ||
   MigrationNoticeKind.documentCut => notice.values['agent'],
@@ -156,7 +156,6 @@ MovedNote? _noteOf(
       switch (values['reason']) {
         'noTask' => words.welcomeNoteRoutinesNoTask,
         'neverRan' => words.welcomeNoteRoutinesNeverRan,
-        'homePage' => words.welcomeNoteRoutinesHomePage,
         _ => words.welcomeNoteRoutinesAbout(text('reason')),
       },
       routineId: group.length == 1 && values.containsKey('job')
@@ -231,9 +230,12 @@ MovedNote? _noteOf(
     MigrationNoticeKind.mcpServerOff => MovedNote(
       FcIcon.connection,
       words.welcomeNoteOff(text('server')),
-      values['reason'] == 'headers'
-          ? words.welcomeNoteOffHeaders
-          : words.welcomeNoteOffAddress,
+      switch (values['reason']) {
+        'headers' => words.welcomeNoteOffHeaders,
+        'noAddress' => words.channelsNotAddress,
+        // From 2.0.0, about one that the user has changed or deleted since.
+        _ => words.welcomeNoteOffAddress,
+      },
       settings: const [ServicesSpot()],
     ),
     // The key of the gateway is made anew, for whoever connects.
@@ -275,7 +277,7 @@ MovedNote? _noteOf(
       switch (values['reason']) {
         'password' => words.accountsAddressPassword,
         'query' => words.servicesSearchOnlyServer,
-        'address' => words.channelsNotAddress,
+        'noAddress' => words.channelsNotAddress,
         // 2.0.0 did not say why. Mostly it was this.
         _ => words.welcomeNoteOffAddress,
       },
@@ -312,7 +314,7 @@ MovedNote? _noteOf(
           : words.welcomeNoteReachAbout,
       settings: const [ThisPhoneSpot()],
     ),
-    MigrationNoticeKind.gatewayKeyTooShort => MovedNote(
+    MigrationNoticeKind.gatewayKeyIsShort => MovedNote(
       FcIcon.key,
       words.welcomeNoteGatewayKey,
       words.welcomeNoteGatewayKeyAbout,

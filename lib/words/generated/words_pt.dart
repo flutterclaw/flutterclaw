@@ -12543,6 +12543,19 @@ class WordsPt extends Words {
       'Os agentes podem mostrar imagens nas respostas. O site de onde vem uma imagem fica sabendo que ela foi carregada.';
 
   @override
+  String get settingsPrivacySites => 'Sair de todos os sites';
+
+  @override
+  String get settingsPrivacySitesTitle => 'Sair de todos os sites?';
+
+  @override
+  String get settingsPrivacySitesDone => 'Você saiu de todos os sites';
+
+  @override
+  String get settingsPrivacySitesNote =>
+      'Seus agentes compartilham um navegador. Isto exclui os logins e tudo o mais que os sites guardaram nele.';
+
+  @override
   String get settingsLockFace => 'Pedir Face ID';
 
   @override
@@ -14216,10 +14229,6 @@ class WordsPt extends Words {
       'Esperavam algo que a versão antiga nunca percebeu.';
 
   @override
-  String get welcomeNoteRoutinesHomePage =>
-      'Elas olham um dispositivo na sua própria rede. Ative-as se puderem abrir o endereço dele.';
-
-  @override
   String get welcomeNoteHeartbeat => 'O Heartbeat agora é uma rotina';
 
   @override
@@ -14383,12 +14392,11 @@ class WordsPt extends Words {
       'Na versão 1 ele estava aberto a outros dispositivos, e agora está de novo para quem tem uma chave. Você pode mudar isso na página “Servidor”, em “Apps e computadores”.';
 
   @override
-  String get welcomeNoteGatewayKey =>
-      'Os programas precisam de uma nova chave para este celular';
+  String get welcomeNoteGatewayKey => 'A chave deste celular é curta';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'A antiga era tão curta que outras pessoas poderiam adivinhá-la. Crie uma nova na página “Servidor”, em “Apps e computadores”.';
+      'Os programas continuam a usá-la. Outras pessoas na sua rede poderiam adivinhá-la, então é melhor criar uma nova na página “Servidor”, em “Apps e computadores”.';
 
   @override
   String get welcomeNoteSearch =>
@@ -14422,11 +14430,12 @@ class WordsPt extends Words {
       'Agora as habilidades e os serviços fazem isso.';
 
   @override
-  String get welcomeNoteBrowser => 'Entre de novo nos sites';
+  String get welcomeNoteBrowser =>
+      'Os perfis salvos do navegador não foram trazidos';
 
   @override
   String get welcomeNoteBrowserAbout =>
-      'Os logins do navegador dos seus agentes não foram trazidos.';
+      'Seus agentes continuam conectados onde o navegador estava conectado por último.';
 
   @override
   String get welcomeNoteSignal =>

@@ -18,7 +18,7 @@ final class LegacyAddress {
       company,
       url,
       problem: switch (text) {
-        _ when url == null => 'address',
+        _ when url == null => 'noAddress',
         _ when text.contains('@') => 'password',
         _ when text.contains(RegExp('[?#]')) => 'query',
         _ => null,
@@ -35,8 +35,8 @@ final class LegacyAddress {
   /// address at all.
   final Uri? url;
 
-  /// Why nothing could be sent there as it was written: it is no `address`, or
-  /// has a `password` or a `query` in it.
+  /// Why nothing could be sent there as it was written: there is `noAddress`, or
+  /// a `password` or a `query` is in it.
   final String? problem;
 
   /// Whether 2.0.0 did not know it, because nobody had written it down.

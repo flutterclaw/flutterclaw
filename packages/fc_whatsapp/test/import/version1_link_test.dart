@@ -109,6 +109,26 @@ void main() {
     );
   });
 
+  test('nobody is taken for the account itself', () {
+    // Version 1 wrote these down when the owner wrote from another device.
+    const oursAsLid = WaAddress(Version1Phone.lid, domain: WaDomain.lid);
+    final key = CurveKeyPair.generate().publicKey;
+    phone
+      ..writeCredentials(
+        lidToPn: {
+          '${Version1Phone.lid}@lid': '$_friend@s.whatsapp.net',
+          '$_friendLid@lid': '${Version1Phone.number}@s.whatsapp.net',
+        },
+      )
+      ..writeIdentity('$_friend@s.whatsapp.net', key);
+    taken();
+    expect(db.people.lidOf(_theirs), isNull);
+    expect(db.people.lidOf(_ours), isNull);
+    expect(db.people.numberOf(oursAsLid), isNull);
+    expect(db.sessions.identity(_theirs), key);
+    expect(db.sessions.identity(oursAsLid), phone.accountKey.publicKey);
+  });
+
   group('a conversation that version 1 had', () {
     late WhatsAppDb friendDb;
     late SignalSessions friend;

@@ -39,7 +39,7 @@ final class Walker {
     let argument = step.argument.replacingOccurrences(of: "$answer", with: answer)
     remark = nil
     // After these the same screen no longer means that nothing has come of the last touch.
-    if ["open", "kill", "leave", "return", "back", "link", "turn", "drag"].contains(step.verb) {
+    if ["open", "kill", "leave", "return", "back", "link", "turn"].contains(step.verb) {
       touch = nil
     }
     switch step.verb {
@@ -62,7 +62,9 @@ final class Walker {
     case "back": try goBack()
     case "drag":
       let words = argument.split(separator: " ", maxSplits: 1).map(String.init)
+      // What it starts at can still be missing because the last touch was lost.
       let start = try words.count > 1 ? find(words[1]).middle : nil
+      touch = nil
       drag(words.first == "up" ? -0.3 : 0.3, from: start)
     case "turn":
       XCUIDevice.shared.orientation = argument == "landscape" ? .landscapeLeft : .portrait

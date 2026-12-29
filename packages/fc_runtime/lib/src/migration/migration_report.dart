@@ -79,8 +79,10 @@ enum MigrationNoticeKind {
   /// run in Linux.
   mcpServerAsks,
 
-  /// The MCP server `server` is turned off, because its key stands in the
-  /// address. `reason` is `address`.
+  /// The MCP server `server` is turned off. `reason` is `noAddress`, or `headers`
+  /// if one of its headers cannot be sent. 2.0.0 also did so because of any other
+  /// header, and said `address` when there was no encryption or a key in the
+  /// address.
   mcpServerOff,
 
   /// The key of `kind` (`provider`, `channel`, `mcp`, `search`, `gateway`,
@@ -92,9 +94,8 @@ enum MigrationNoticeKind {
   mailAccountUnusable,
 
   /// The provider `name` is turned off, because nothing can be sent to its
-  /// address: it has a `password` or a `query` in it, or is no `address`, as
-  /// `reason` says. 2.0.0 gave no reason, and also turned those off that are not
-  /// encrypted.
+  /// address. `reason` is `noAddress`, or a `password` or `query` that is in it.
+  /// 2.0.0 gave no reason, and also turned those off that are not encrypted.
   providerOff,
 
   /// The address of `name`, an account or an MCP server (`provider` or `mcp` in
@@ -111,9 +112,9 @@ enum MigrationNoticeKind {
   /// had closed it in between.
   gatewayStaysOpen,
 
-  /// The user had chosen a key for the gateway that is too short for version 2.
-  /// Programs that use it need a new one.
-  gatewayKeyTooShort,
+  /// The user had chosen a key for the gateway that is short. Programs go on with
+  /// it.
+  gatewayKeyIsShort,
 
   /// Version 2 has no web search service `service`.
   searchServiceUnsupported,
@@ -159,9 +160,6 @@ enum RoutineIssue {
 
   /// There are more routines than allowed.
   tooMany,
-
-  /// It watches a page in the network of the user, who has not agreed to it.
-  homePage,
 }
 
 @immutable

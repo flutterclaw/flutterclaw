@@ -8,34 +8,29 @@ import '../camera/temp_files.dart';
 import '../error_kind.dart';
 import 'engine_calls.dart';
 import 'phone_web_view.dart';
-import 'profile_keeper.dart';
 import 'shown_page.dart';
 import 'web_engine.dart';
 
 final Logger _log = Logger('app.device.web');
 
 /// Web pages without a window, in the browser of the system.
+///
+/// It has one store for the whole app, and version 1 used the same one, so what
+/// its agents were signed in to is there.
 final class PhoneWebViews implements WebViews {
   PhoneWebViews({
     required this._engine,
-    required this._keeper,
     required this._show,
     required this._files,
     required this._isOnScreen,
     required this.memoryWarnings,
     this._patience = const Duration(seconds: 30),
-    this._clock = const SystemClock(),
   });
 
-  /// So long a page of another profile may take to come back to.
-  static const Duration _quiet = Duration(minutes: 2);
-
   final WebEngine _engine;
-  final ProfileKeeper _keeper;
   final ShowPage _show;
   final TemporaryFiles _files;
   final bool Function() _isOnScreen;
-  final Clock _clock;
 
   /// Everything else of the browser waits for each step.
   final Duration _patience;
@@ -43,7 +38,7 @@ final class PhoneWebViews implements WebViews {
   /// Opening, closing and forgetting change the store and the proxy of all
   /// pages, so they happen one after the other.
   final Mutex _mutex = Mutex();
-  final Map<PhoneWebView, String> _open = {};
+  final Set<PhoneWebView> _open = {};
   bool _isShowing = false;
 
   @override
@@ -51,21 +46,11 @@ final class PhoneWebViews implements WebViews {
 
   @override
   Future<WebView> open({
-    required String profile,
     required Future<bool> Function(Uri address) allows,
     required Uri proxy,
     Set<String> homeHosts = const {},
   }) => _mutex.run(() async {
-    await _makeRoomFor(profile);
-    await _translated(() async {
-      if (await _keeper.owner() != profile) {
-        // Emptied first and noted second: if the app ends in between, it is
-        // emptied once more.
-        await _engine.clear();
-        await _keeper.hand(profile);
-      }
-      await _engine.route(proxy);
-    });
+    await _translated(() => _engine.route(proxy));
     final view = PhoneWebView(
       allows: allows,
       show: _showOne,
@@ -74,9 +59,8 @@ final class PhoneWebViews implements WebViews {
       onClosed: _forgetView,
       begin: (listener, dress) =>
           _translated(() => _openPage(listener, homeHosts, dress)),
-      clock: _clock,
     );
-    _open[view] = profile;
+    _open.add(view);
     try {
       await view.start();
     } on Object {
@@ -104,36 +88,15 @@ final class PhoneWebViews implements WebViews {
     );
   }
 
-  /// Only pages of one profile can be open, because they share the store.
-  Future<void> _makeRoomFor(String profile) async {
-    final others = [
-      for (final MapEntry(:key, :value) in _open.entries)
-        if (value != profile) key,
-    ];
-    for (final view in others) {
-      final idle = view.idleFor;
-      if (idle == null || idle < _quiet) {
-        throw const PhoneUnavailable(
-          Obstacle.busy,
-          'Another agent is using the browser. Try again in a few minutes.',
-        );
-      }
-    }
-    for (final view in others) {
-      view.onCrashed();
-      await view.close();
-    }
-  }
-
   /// Closes all pages. The store stays as it is, for the next start.
   Future<void> close() => _mutex.run(() async {
-    for (final view in _open.keys.toList()) {
+    for (final view in _open.toList()) {
       await view.close();
     }
   });
 
   void _forgetView(PhoneWebView view) {
-    if (_open.remove(view) == null || _open.isNotEmpty) return;
+    if (!_open.remove(view) || _open.isNotEmpty) return;
     unawaited(
       _mutex.run(() async {
         if (_open.isNotEmpty) return;
@@ -164,20 +127,13 @@ final class PhoneWebViews implements WebViews {
   }
 
   @override
-  Future<void> forget(String profile) => _mutex.run(() async {
-    if (await _translated(_keeper.owner) case final owner
-        when owner != profile && owner != '') {
-      return;
+  Future<void> forget() => _mutex.run(() async {
+    // A page that is still there would store something once more.
+    for (final view in _open.toList()) {
+      view.onCrashed();
+      await view.close();
     }
-    for (final MapEntry(:key, :value) in _open.entries.toList()) {
-      if (value != profile) continue;
-      key.onCrashed();
-      await key.close();
-    }
-    await _translated(() async {
-      await _engine.clear();
-      await _keeper.hand(null);
-    });
+    await _translated(_engine.clear);
   });
 
   Future<T> _translated<T>(Future<T> Function() call) async {

@@ -12642,6 +12642,16 @@
   "settingsPrivacyPicturesAlwaysText": "You are only asked when an address could give away something private.",
   "settingsPrivacyPicturesAskText": "One tap loads all pictures of an answer.",
   "settingsPrivacyPicturesNote": "Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.",
+  "settingsPrivacySites": "Sign out of all websites",
+  "@settingsPrivacySites": {
+    "description": "Button: a verb. The agents have a browser in which the user has signed in to websites"
+  },
+  "settingsPrivacySitesTitle": "Sign out of all websites?",
+  "settingsPrivacySitesDone": "Signed out of all websites",
+  "settingsPrivacySitesNote": "Your agents share one browser. This deletes its sign-ins and everything else that websites have stored there.",
+  "@settingsPrivacySitesNote": {
+    "description": "Below the button settingsPrivacySites, and in the question before it is done"
+  },
   "settingsLockFace": "Ask for Face ID",
   "@settingsLockFace": {
     "description": "Switch: the app asks for it before it opens. The next ones are of this kind"
@@ -13906,10 +13916,6 @@
   "@welcomeNoteRoutinesNeverRan": {
     "description": "Why one or several routines are paused"
   },
-  "welcomeNoteRoutinesHomePage": "They look at a device in your own network. Turn them on if they may open its address.",
-  "@welcomeNoteRoutinesHomePage": {
-    "description": "Why one or several routines are paused"
-  },
   "welcomeNoteHeartbeat": "The heartbeat is a routine now",
   "@welcomeNoteHeartbeat": {
     "description": "The old version had a function called Heartbeat, with which the agent did something every now and then"
@@ -14083,11 +14089,11 @@
   "@welcomeNoteReachAgainAbout": {
     "description": "Version 2.0 had closed it in between. Quotes appServer and serverConnections"
   },
-  "welcomeNoteGatewayKey": "Programs need a new key for this phone",
+  "welcomeNoteGatewayKey": "The key for this phone is short",
   "@welcomeNoteGatewayKey": {
-    "description": "The key that other programs used to reach the agents on this phone is not accepted any more"
+    "description": "The key with which other programs reach the agents on this phone. The user had made it up"
   },
-  "welcomeNoteGatewayKeyAbout": "The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.",
+  "welcomeNoteGatewayKeyAbout": "Programs go on with it. Others in your network could guess it, so better make a new one on the page “Server”, under “Apps and computers”.",
   "@welcomeNoteGatewayKeyAbout": {
     "description": "Quotes appServer and serverConnections"
   },
@@ -14121,8 +14127,8 @@
   },
   "welcomeNotePlugins": "Plugins don’t run any more",
   "welcomeNotePluginsAbout": "Skills and services do this now.",
-  "welcomeNoteBrowser": "Sign in to websites again",
-  "welcomeNoteBrowserAbout": "What the browser of your agents was signed in to was not moved.",
+  "welcomeNoteBrowser": "Saved browser profiles were not moved",
+  "welcomeNoteBrowserAbout": "Your agents stay signed in where their browser was signed in last.",
   "welcomeNoteSignal": "New Signal messages start new chats",
   "welcomeNoteSignalAbout": "The old chats are still there to read.",
   "welcomeNoteAppleLinux": "Linux has to be installed again",
