@@ -186,7 +186,7 @@ Repeat 28 and 29 with the oldest iPhone there is.
 58. Take the key of the Telegram bot back in Telegram while the app is not on the screen. A notice says that Telegram doesn’t work,
     once, also after a restart. It goes when a new key works. Remove the phone from the linked devices of WhatsApp: one
     notice says that it is not linked any more and opens the page with *Link again*.
-59. On a Xiaomi and a Samsung phone with its usual settings for the battery, not exempt: do 48. Write down what does not come back,
+59. On a Xiaomi and a Samsung phone with its usual settings for the battery, not exempt: do 53. Write down what does not come back,
     because these makers have limits of their own.
 
 ## With real accounts and computers
@@ -203,7 +203,7 @@ Repeat 28 and 29 with the oldest iPhone there is.
     lock the phone in the middle of an answer. On Android with *All the time* the computer goes on. When the iPhone stops the app,
     the computer says that the connection is gone, and has everything once the app is open again. Repeat it with mobile data over
     a VPN.
-63. Do the first part of 57 with the official phone apps of Hermes and OpenClaw on another phone. Nobody has tried them yet.
+63. Do the first part of 62 with the official phone apps of Hermes and OpenClaw on another phone. Nobody has tried them yet.
 
 ## Routines that wait for something
 

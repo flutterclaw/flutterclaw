@@ -58,7 +58,7 @@ void main() {
     final controller = InAppWebViewController.fromPlatformCreationParams(
       params: PlatformInAppWebViewControllerCreationParams(
         id: 0,
-        webviewParams: const PlatformInAppWebViewWidgetCreationParams(),
+        webviewParams: PlatformInAppWebViewWidgetCreationParams(),
       ),
     );
     setUp(() => loaded = []);
