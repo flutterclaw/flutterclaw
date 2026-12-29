@@ -7,6 +7,7 @@ import 'package:logging/logging.dart';
 
 import '../adapter/channel_adapter.dart';
 import '../shared/send_trouble.dart';
+import 'whatsapp_changes.dart';
 import 'whatsapp_events.dart';
 import 'whatsapp_format.dart';
 import 'whatsapp_ids.dart';
@@ -28,7 +29,11 @@ const Duration _visitPatience = Duration(seconds: 10);
 
 /// The connection of one linked account.
 final class WhatsAppAdapter
-    implements ChannelAdapter, ChannelReactions, ChecksConnection {
+    implements
+        ChannelAdapter,
+        ChannelReactions,
+        ChannelChanges,
+        ChecksConnection {
   WhatsAppAdapter({
     required ChannelSetup setup,
     required this.mode,
@@ -38,11 +43,18 @@ final class WhatsAppAdapter
        _clock = setup.clock,
        _tellsRead = mode == WhatsAppMode.number && setup.isOn('read_receipts') {
     final isSigned = setup.isOn('sign_answers');
+    final pace = SendingPace(setup.clock);
     _outbound = WhatsAppOutbound(
       memory: _memory,
-      pace: SendingPace(setup.clock),
+      pace: pace,
       send: _sendOne,
       signature: () => isSigned ? signatureOf(setup.agentName()) : '',
+      why: _why,
+    );
+    _changes = WhatsAppChanges(
+      outbound: _outbound,
+      pace: pace,
+      clock: _clock,
       why: _why,
     );
   }
@@ -55,6 +67,7 @@ final class WhatsAppAdapter
   final bool _tellsRead;
   final WhatsAppMemory _memory = WhatsAppMemory();
   late final WhatsAppOutbound _outbound;
+  late final WhatsAppChanges _changes;
 
   /// The server lets one connection of this device live.
   final Mutex _connecting = Mutex();
@@ -179,8 +192,43 @@ final class WhatsAppAdapter
     OutgoingMessage message, {
     String? preview,
     required CancelToken cancel,
-  }) async {
-    final OutgoingMessage(:target) = message;
+  }) => _write(message.target, cancel, (client, chat, isToOneself) async {
+    await _tellRead(client, chat, message.target.replyTo);
+    return _outbound.send(
+      chat,
+      message,
+      isToOneself: isToOneself,
+      cancel: cancel,
+    );
+  });
+
+  @override
+  Future<SendOutcome> change(
+    OutgoingMessage message, {
+    required CancelToken cancel,
+  }) => _write(
+    message.target,
+    cancel,
+    (client, chat, isToOneself) => _changes.change(
+      client,
+      chat,
+      message,
+      isToOneself: isToOneself,
+      cancel: cancel,
+    ),
+  );
+
+  /// Runs [body] for the chat [target] names, if the agent may write there.
+  Future<SendOutcome> _write(
+    DeliveryTarget target,
+    CancelToken cancel,
+    Future<SendOutcome> Function(
+      WhatsAppClient client,
+      WaChatId chat,
+      bool isToOneself,
+    )
+    body,
+  ) async {
     final (WhatsAppClient, OwnIds) linked;
     try {
       linked = await _linked();
@@ -193,16 +241,13 @@ final class WhatsAppAdapter
       return SendRefused(_why(SendTrouble.onlyToOwner));
     }
     if (chat == null) return SendRefused(_why(SendTrouble.notOnWhatsApp));
+    final isToOneself = own.contains(chat);
     try {
-      return await _whileConnected(client, cancel, () async {
-        await _tellRead(client, chat, target.replyTo);
-        return _outbound.send(
-          own.contains(chat) ? own.chat : chat,
-          message,
-          isToOneself: own.contains(chat),
-          cancel: cancel,
-        );
-      });
+      return await _whileConnected(
+        client,
+        cancel,
+        () => body(client, isToOneself ? own.chat : chat, isToOneself),
+      );
     } on WaClosed catch (closed) {
       return SendDeferred(
         _why(SendTrouble.unreachable),

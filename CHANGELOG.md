@@ -31,7 +31,8 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   `POST /v1/tasks` is there again, with the old key and at another port.
 - **Rules for messengers.** The same for WhatsApp, Telegram, Signal, Discord and Slack: somebody new has to be let in by you.
   A voice note can be answered aloud, a message gets an 👀 when the agent has taken it on, several short messages get one
-  answer, and what an agent writes on the way stays in the chat.
+  answer, and what an agent writes on the way stays in the chat. An agent can react to a message with an emoji, and correct
+  and delete what it sent.
 - **Your phone as a server.** It is on by itself once there is an agent and an account. The tab **Server** shows since when it
   runs, what stopped it last, messengers, connections and power, and tests itself. On Android it comes back after a restart, an
   update and a crash, and a notice says from when to when the agents were off. Your agent can look that up too.

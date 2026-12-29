@@ -41,8 +41,8 @@ abstract interface class WaConversation {
   void end();
 
   /// These are the methods of `WhatsAppClient` with the same names. Without a
-  /// connection they throw a `WaClosed`, and [send] and [react] a `WaNotSent` with
-  /// `WaRefusal.offline`.
+  /// connection they throw a `WaClosed`, and those that send a message a
+  /// `WaNotSent` with `WaRefusal.offline`.
   Future<WaSent> send(
     WaChatId chat,
     WaOutgoing message, {
@@ -53,6 +53,13 @@ abstract interface class WaConversation {
     String emoji, {
     required CancelToken cancel,
   });
+  Future<void> edit(
+    WaChatId chat,
+    String id,
+    String text, {
+    required CancelToken cancel,
+  });
+  Future<void> revoke(WaChatId chat, String id, {required CancelToken cancel});
   Future<void> showTyping(WaChatId chat, {bool isRecording = false});
   Future<void> markRead(List<WaMessageKey> messages);
   Stream<Uint8List> download(WaFile file, CancelToken cancel);

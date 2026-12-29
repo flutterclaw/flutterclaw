@@ -18,7 +18,7 @@ import 'signal_styles.dart';
 final _log = Logger('fc.channels.signal');
 
 /// Signal shows longer messages as an attached text, without styles.
-const _maxText = 2000;
+const signalMaxText = 2000;
 
 /// What Signal takes as attachments of one message.
 const _maxAttachmentBytes = 95 << 20;
@@ -60,7 +60,7 @@ final class SignalOutbound {
     }
     final parts = splitRichText(
       writtenOut(parseMarkdown(message.text)),
-      limit: _maxText,
+      limit: signalMaxText,
     );
     if (parts.isEmpty) {
       if (attachments.isEmpty) {
@@ -178,7 +178,7 @@ final class SignalOutbound {
     } on CancelledException {
       return SendUncertain(_why(SendTrouble.interrupted));
     }
-    if (!reply.isOk) return _refusal(reply);
+    if (!reply.isOk) return refusal(reply);
     final isGroup = message.target.chatId.startsWith('group.');
     return _record(reply, part, sent, isGroup: isGroup);
   }
@@ -236,7 +236,8 @@ final class SignalOutbound {
         : SendDeferred(_why(SendTrouble.refused, reason));
   }
 
-  SendOutcome _refusal(ServiceReply reply) {
+  /// Why a request that the server refused did not work.
+  SendOutcome refusal(ServiceReply reply) {
     final output = SignalApi.outputOf(reply);
     final said = output.toLowerCase();
     bool says(List<String> words) => words.any(said.contains);

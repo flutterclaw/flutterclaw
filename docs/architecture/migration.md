@@ -152,8 +152,7 @@ one from Google Play and on iOS, the app says there itself.
 - The model that was chosen for voice calls. The best one the account has is taken now.
 - The command `/unsafe`. `/sh`, `/doctor`, `/export` and `/agent` are for the owner now, and `/btw`
   and `/rewind` work as before.
-- Small things agents could do: react to messages in a messenger as they like (version 2 only
-  marks the ones it takes on) or change sent ones, start other
+- Small things agents could do: start other
   apps of Android with any action and extras, open several tabs in the browser, and pretend
   to be another browser. In a page they could also run scripts, read cookies, hover, go forward, ask for
   the desktop version and wait for a text.

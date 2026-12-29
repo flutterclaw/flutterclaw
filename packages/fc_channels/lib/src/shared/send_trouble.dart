@@ -27,6 +27,16 @@ enum SendTrouble {
   onlyToOwner,
   uploadFailed,
 
+  /// The messenger, or this kind of message, has no such change.
+  notThere,
+
+  /// The message is gone, or its messenger does not let it be changed any more.
+  tooLate,
+  tooLongForOne,
+
+  /// The messenger has other signs.
+  otherSigns,
+
   /// The service says why itself, in English.
   refused,
   noChannel,
@@ -70,6 +80,13 @@ enum SendTrouble {
       'With your own number, the agent writes only to you on WhatsApp.',
     ),
     uploadFailed => say('A file could not be uploaded.'),
+    notThere => say('The messenger cannot do that with this message.'),
+    tooLate => say('The message is gone, or it is too late to change it.'),
+    tooLongForOne => say('The text is too long for one message.'),
+    otherSigns => say(
+      'The messenger does not have this reaction. It has: {signs}',
+      {'signs': details},
+    ),
     refused when details.isEmpty => say('The messenger refused the message.'),
     refused => say('The messenger refused the message. Details: {details}', {
       'details': details,

@@ -204,6 +204,29 @@ final class DiscordWrites {
     if (!reply.isOk && reply.status != 404) throw _rejected(reply);
   }
 
+  /// Puts a reaction of the bot on a message, or takes it away.
+  Future<void> react(
+    String channel,
+    String messageId,
+    String sign, {
+    bool isThere = true,
+    required CancelToken cancel,
+  }) async {
+    final reply = await _guard(
+      cancel,
+      () => _api.call(isThere ? 'PUT' : 'DELETE', [
+        'channels',
+        channel,
+        'messages',
+        messageId,
+        'reactions',
+        sign,
+        '@me',
+      ], cancel: cancel),
+    );
+    if (!reply.isOk && (isThere || reply.status != 404)) throw _rejected(reply);
+  }
+
   /// Through the token of the command that created the message while it
   /// works, and as the bot otherwise.
   Future<ServiceReply> _change(

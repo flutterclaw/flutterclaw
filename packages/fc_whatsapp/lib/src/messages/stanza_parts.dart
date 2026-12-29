@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import '../crypto/primitives.dart';
 import '../proto/message.dart';
+import '../proto/message_control.dart';
 import '../proto/message_media.dart';
 import '../wire/address.dart';
 import '../wire/node.dart';
@@ -31,6 +32,14 @@ String kindOf(Message message) {
   if (content.reaction != null) return 'reaction';
   return content.media == null ? 'text' : 'media';
 }
+
+/// What [message] does to one that this device sent before, as the server wants to
+/// know it. Null for a message that stands by itself.
+String? changeOf(Message message) => switch (message.content.protocol?.kind) {
+  ProtocolKind.edit => '1',
+  ProtocolKind.revoke => '7',
+  _ => null,
+};
 
 /// The attributes of the encrypted parts of [message].
 Map<String, String> encAttributes(Message message) {

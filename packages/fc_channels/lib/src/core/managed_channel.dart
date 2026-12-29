@@ -141,6 +141,7 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
     unclaimed: config.rules.saysOwners
         ? const []
         : config.rules.allowFrom.toList(),
+    changes: kind.traits.changes,
   );
 
   static DateTime? _latest(DateTime? a, DateTime? b) =>

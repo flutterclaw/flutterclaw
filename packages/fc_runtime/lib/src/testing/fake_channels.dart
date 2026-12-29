@@ -5,12 +5,16 @@ import 'package:fc_core/fc_core.dart';
 import '../api/catalog.dart';
 import '../api/channel.dart';
 import '../api/channel_linking.dart';
+import '../api/message_change.dart';
 
 /// One connected channel that keeps what was sent.
 final class FakeChannels implements ChannelHub {
   FakeChannels({this.id = 'telegram'});
 
   final String id;
+
+  /// What the messenger can do with a message afterwards.
+  Set<MessageAct> abilities = {...MessageAct.values};
 
   /// What went out, in order.
   final List<OutgoingMessage> sent = [];
@@ -47,6 +51,7 @@ final class FakeChannels implements ChannelHub {
       isEnabled: true,
       state: _isOnline ? 'connected' : 'reconnecting',
       pendingPairings: requests.length,
+      changes: abilities,
     ),
   ];
 

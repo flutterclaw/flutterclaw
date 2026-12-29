@@ -252,7 +252,7 @@ final class _Delivery {
           sent.add('${reply.object.integer('message_id')}');
           return null;
         case final TelegramError error:
-          return _outcome(error, lost);
+          return outcomeOfError(error, _phrases(), lost: lost);
       }
     } on ServiceUnreachable catch (error) {
       return error.mayHaveArrived
@@ -263,23 +263,25 @@ final class _Delivery {
     }
   }
 
-  String _why(SendTrouble trouble, [String details = '']) =>
-      trouble.words(_phrases(), details: details);
+  String _why(SendTrouble trouble) => trouble.words(_phrases());
+}
 
-  SendOutcome _outcome(
-    TelegramError error,
-    SendOutcome Function(String reason) lost,
-  ) {
-    final why = error.description;
-    return switch (error.status) {
-      _ when error.status == 429 || error.retryAfter != null => SendDeferred(
-        _why(SendTrouble.mustWait),
-        retryAfter: error.retryAfter,
-      ),
-      401 || 404 => SendDeferred(_why(SendTrouble.signInRefused)),
-      409 => SendDeferred(_why(SendTrouble.refused, why)),
-      >= 500 => lost(_why(SendTrouble.unconfirmed, why)),
-      _ => SendRefused(_why(SendTrouble.refused, why)),
-    };
-  }
+/// What an [error] means for the message it is about. [lost] is the outcome when
+/// nobody knows whether Telegram has done it.
+SendOutcome outcomeOfError(
+  TelegramError error,
+  Phrases say, {
+  required SendOutcome Function(String reason) lost,
+}) {
+  final why = error.description;
+  return switch (error.status) {
+    _ when error.status == 429 || error.retryAfter != null => SendDeferred(
+      SendTrouble.mustWait.words(say),
+      retryAfter: error.retryAfter,
+    ),
+    401 || 404 => SendDeferred(SendTrouble.signInRefused.words(say)),
+    409 => SendDeferred(SendTrouble.refused.words(say, details: why)),
+    >= 500 => lost(SendTrouble.unconfirmed.words(say, details: why)),
+    _ => SendRefused(SendTrouble.refused.words(say, details: why)),
+  };
 }

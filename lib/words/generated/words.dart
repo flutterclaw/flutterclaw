@@ -9112,6 +9112,24 @@ abstract class Words {
   /// **'{agent} wants to send a message'**
   String deedSendMessageAsk(String agent);
 
+  /// No description provided for @deedChangeMessageNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing something in a messenger'**
+  String get deedChangeMessageNow;
+
+  /// No description provided for @deedChangeMessageDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed something in a messenger'**
+  String get deedChangeMessageDone;
+
+  /// No description provided for @deedChangeMessageAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} wants to change something in a messenger'**
+  String deedChangeMessageAsk(String agent);
+
   /// No description provided for @deedPrepareMessageNow.
   ///
   /// In en, this message translates to:
