@@ -315,8 +315,9 @@ final class _Provider {
   bool get isUsable => !isOff && (credentials.isNotEmpty || isAtHome);
 
   bool get isAtHome => switch (Uri.tryParse(baseUrl ?? '')) {
-    final url? => ProviderSettings.isHomeAddress(url),
-    null => false,
+    // A company at its usual address has none here.
+    final url? when url.host.isNotEmpty => ProviderSettings.isHomeAddress(url),
+    _ => false,
   };
 
   void addKey(String key, {required String? label, bool isPair = false}) {

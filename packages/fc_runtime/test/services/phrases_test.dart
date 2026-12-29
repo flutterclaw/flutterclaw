@@ -28,7 +28,7 @@ void main() {
     if (text == null) return;
     // What people type is the same in every language.
     final typed = text.replaceAll(
-      RegExp(r'(?<!\w)/(cron remove \w+|[a-z][\w-]*)'),
+      RegExp(r'(?<!\w)/(cron remove \w+|model \S+ --exact|[a-z][\w-]*)'),
       '',
     );
     expect(unmarked(typed, values: values), isEmpty, reason: '$where: $text');
