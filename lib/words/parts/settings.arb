@@ -77,7 +77,7 @@
   "settingsNoAccountTitle": "Connect an AI account",
   "settingsNoAccountText": "Agents on this phone can’t answer without one.",
   "settingsBrokenTitle": "Agents on this phone aren’t working",
-  "settingsBrokenText": "Open “This phone” to see what happened.",
+  "settingsBrokenText": "Open “Server” to see what happened.",
   "@settingsBrokenText": {
     "description": "Quotes settingsThisPhone"
   },

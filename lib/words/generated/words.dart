@@ -17299,7 +17299,7 @@ abstract class Words {
   /// No description provided for @serverTestWhy.
   ///
   /// In en, this message translates to:
-  /// **'Looks whether everything works, and helps where it does not'**
+  /// **'Checks whether everything works, and helps where it does not'**
   String get serverTestWhy;
 
   /// No description provided for @serverTestAgain.
@@ -17527,13 +17527,13 @@ abstract class Words {
   /// No description provided for @serverPulseLate.
   ///
   /// In en, this message translates to:
-  /// **'Android does not wake the app as it should. It has not since {time}.'**
+  /// **'Android wakes the app too seldom. Last time: {time}'**
   String serverPulseLate(String time);
 
   /// No description provided for @serverPulseNever.
   ///
   /// In en, this message translates to:
-  /// **'Android has not woken the app since {time}.'**
+  /// **'Android has not woken the app a single time since {time}.'**
   String serverPulseNever(String time);
 
   /// No description provided for @serverSpaceFine.
@@ -18277,7 +18277,7 @@ abstract class Words {
   /// Quotes settingsThisPhone
   ///
   /// In en, this message translates to:
-  /// **'Open “This phone” to see what happened.'**
+  /// **'Open “Server” to see what happened.'**
   String get settingsBrokenText;
 
   /// No description provided for @settingsSignedOutTitle.

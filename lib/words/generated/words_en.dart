@@ -10832,7 +10832,7 @@ class WordsEn extends Words {
 
   @override
   String get serverTestWhy =>
-      'Looks whether everything works, and helps where it does not';
+      'Checks whether everything works, and helps where it does not';
 
   @override
   String get serverTestAgain => 'Test again';
@@ -10987,12 +10987,12 @@ class WordsEn extends Words {
 
   @override
   String serverPulseLate(String time) {
-    return 'Android does not wake the app as it should. It has not since $time.';
+    return 'Android wakes the app too seldom. Last time: $time';
   }
 
   @override
   String serverPulseNever(String time) {
-    return 'Android has not woken the app since $time.';
+    return 'Android has not woken the app a single time since $time.';
   }
 
   @override
@@ -11466,7 +11466,7 @@ class WordsEn extends Words {
   String get settingsBrokenTitle => 'Agents on this phone aren’t working';
 
   @override
-  String get settingsBrokenText => 'Open “This phone” to see what happened.';
+  String get settingsBrokenText => 'Open “Server” to see what happened.';
 
   @override
   String settingsSignedOutTitle(String machine) {
