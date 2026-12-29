@@ -43,6 +43,7 @@ final class PhoneStarter {
       host: _host,
       replacing: replacing,
       llm: _around.llm,
+      whatsApp: _around.whatsApp,
     );
   }
 

@@ -208,12 +208,17 @@ void main() {
     final telegram = phone.channels.all.value.firstWhere(
       (channel) => channel.id == 'telegram',
     );
-    ChannelView as(String state, {bool isEnabled = true}) => ChannelView(
+    ChannelView as(
+      String state, {
+      bool isEnabled = true,
+      ChannelFault? fault,
+    }) => ChannelView(
       id: telegram.id,
       name: telegram.name,
       isConfigured: true,
       isEnabled: isEnabled,
       state: state,
+      fault: fault,
     );
     final channels = LiveValue([as('connected')]);
     final isVisible = LiveValue(false);
@@ -244,6 +249,11 @@ void main() {
     expect(news, ['tell telegram']);
     await become(as('connected'));
     expect(news, ['tell telegram', 'take back telegram']);
+    await become(as('needs_attention'));
+    expect(news.last, 'tell telegram');
+    // The agents say it themselves, and one notification is enough.
+    await become(as('needs_attention', fault: ChannelFault.linkEnded));
+    expect(news.last, 'take back telegram');
     await become(as('needs_attention'));
     expect(news.last, 'tell telegram');
     isVisible.value = true;

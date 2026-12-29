@@ -214,15 +214,18 @@ void main() {
       expect(phone.system.leases, isEmpty);
     });
 
-    test('a wake-up is set and rings', () async {
-      final at = DateTime.utc(2030);
-      await proxy.wakes.schedule(at);
-      expect(phone.system.wake, at);
-      final rung = proxy.wakes.wakes.first;
-      await settle();
-      phone.system.emit(Woken(reason: NativeWakeReason.alarm));
-      await rung;
-    });
+    for (final reason in [NativeWakeReason.alarm, NativeWakeReason.pulse]) {
+      // The agents look at their routines and at their connections.
+      test('a wake-up by ${reason.name} rings', () async {
+        final at = DateTime.utc(2030);
+        await proxy.wakes.schedule(at);
+        expect(phone.system.wake, at);
+        final rung = proxy.wakes.wakes.first;
+        await settle();
+        phone.system.emit(Woken(reason: reason));
+        await rung;
+      });
+    }
 
     test('a notice is shown and taken back', () async {
       become(isForeground: false);

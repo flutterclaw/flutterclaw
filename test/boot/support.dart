@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:fc_client/fc_client.dart' show LiveValue;
 import 'package:fc_core/fc_core.dart' show Clock, SystemClock;
+import 'package:fc_daemon/fc_daemon.dart' show WhatsAppFactory, linkedWhatsApp;
 import 'package:fc_llm/fc_llm.dart' show LlmBackendFactory;
 import 'package:fc_native/fc_native.dart' show NativeStatus;
 import 'package:fc_native/testing.dart' show FakeNative;
@@ -58,6 +59,7 @@ final class AppPhone {
   AppPhone({
     this.isAndroid = true,
     this.llm,
+    this.whatsApp = linkedWhatsApp,
     this.clock = const SystemClock(),
   }) {
     addTearDown(close);
@@ -65,6 +67,9 @@ final class AppPhone {
 
   final bool isAndroid;
   final LlmBackendFactory? llm;
+
+  /// Another one for each process, as far as a test needs it.
+  WhatsAppFactory whatsApp;
   final Clock clock;
   final Directory root = Directory.systemTemp.createTempSync('boot_');
   final vault = MemoryVault();
@@ -114,6 +119,7 @@ final class AppPhone {
         deleteOldSecrets: () async => deletedOldSecrets++,
         makePhone: _makePhone,
         llm: llm,
+        whatsApp: whatsApp,
       ),
       log: LogBook(),
       show: (widget) {

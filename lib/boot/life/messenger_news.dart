@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import '../../app/state/preferences.dart' show Preference;
-import '../../local/this_phone.dart' show ChannelView, Live;
+import '../../local/this_phone.dart' show ChannelFault, ChannelView, Live;
 
 /// Tells the user when a messenger cannot go on without them, such as when its
 /// key is not valid any more. Whoever writes there gets no answer, and on a phone
 /// that nobody uses nobody would notice.
+///
+/// The agents themselves tell of a link that is over, with words of their own.
 final class MessengerNews {
   MessengerNews({
     required this._channels,
@@ -35,15 +37,23 @@ final class MessengerNews {
     _review();
   }
 
+  static const Set<ChannelFault> _toldByAgents = {
+    ChannelFault.linkEnded,
+    ChannelFault.accountBlocked,
+  };
+
   Set<String> get _ids => {...?_known.value?.split(' ')};
 
   void _review() {
     final known = _ids;
     for (final channel in _channels.value) {
-      if (channel.isEnabled && channel.state == 'needs_attention') {
+      final needsUser = channel.isEnabled && channel.state == 'needs_attention';
+      if (needsUser && !_toldByAgents.contains(channel.fault)) {
         // The inbox shows it to whoever looks at the app.
         if (known.add(channel.id) && !_isVisible.value) _tell(channel);
-      } else if (!channel.isEnabled || channel.state == 'connected') {
+      } else if (needsUser ||
+          !channel.isEnabled ||
+          channel.state == 'connected') {
         // Not yet while it only tries again: that may well fail as before.
         if (known.remove(channel.id)) _takeBack(channel.id);
       }
