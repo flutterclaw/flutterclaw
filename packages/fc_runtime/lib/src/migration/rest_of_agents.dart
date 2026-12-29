@@ -16,7 +16,7 @@ import 'rest_plan.dart';
 import 'rest_trial.dart';
 
 /// The models of version 1 that stand in for others, those whose name or account
-/// 2.0.0 got wrong, and what it did not know of an agent.
+/// 2.0.0 got wrong, and what it did not know of an agent or had read wrong.
 final class RestOfAgents {
   RestOfAgents(this._trial, this._home, this._plan, this._readSecret);
 
@@ -89,6 +89,13 @@ final class RestOfAgents {
     void change(String key, Object? now) =>
         _plan.change(file, [key], was: there[key], now: now);
 
+    final before = AgentImport.lookIn200(agent.legacy, _trial.files);
+    if (there['name'] == before.name && before.name != agent.name) {
+      change('name', agent.name);
+    }
+    if (there['emoji'] == before.emoji && before.emoji != agent.emoji) {
+      change('emoji', agent.emoji);
+    }
     final LegacyAgent(
       :model,
       :temperature,

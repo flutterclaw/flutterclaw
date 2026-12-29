@@ -16,6 +16,7 @@ import 'migration_report.dart';
 import 'new_home.dart';
 import 'rest_of_agents.dart';
 import 'rest_of_chats.dart';
+import 'rest_of_documents.dart';
 import 'rest_of_groups.dart';
 import 'rest_of_messengers.dart';
 import 'rest_of_routines.dart';
@@ -162,6 +163,7 @@ final class _RestMove {
       final all = RestPlan();
       for (final part in <FutureOr<void> Function(RestPlan plan)>[
         (plan) => RestOfAgents(trial, _home, plan, _readSecret).run(),
+        (plan) => RestOfDocuments(trial, _home, plan).run(),
         (plan) => RestOfSettings(trial, _home, plan, _readSecret).run(),
         (plan) => RestOfServices(trial, _home, plan, _readSecret).run(),
         (plan) => RestOfTools(trial, _home, plan).run(),

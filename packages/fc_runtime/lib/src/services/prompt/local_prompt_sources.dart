@@ -9,6 +9,7 @@ import '../agents/local_agents.dart';
 import '../memory/memory_text.dart';
 import '../memory/older_notes.dart';
 import '../shared/atomic_file.dart';
+import '../shared/old_texts.dart';
 import '../shared/text.dart';
 import '../shared/threat_scan.dart';
 import '../skills/skill_fit.dart';
@@ -28,6 +29,7 @@ final class LocalPromptSources implements PromptSources {
 
   final Kernel _kernel;
   final SkillLibrary _library = SkillLibrary();
+  late final OldTexts _old = OldTexts(_kernel.store.meta);
 
   @override
   String identityOf(AgentProfile agent) {
@@ -43,7 +45,7 @@ final class LocalPromptSources implements PromptSources {
     if (text.isEmpty) return '';
     // The agent's own tools can write this file, so what is in it may come
     // from a web page.
-    final threats = scanForThreats(text);
+    final threats = _old.threatsIn(text, scope: ThreatScope.context);
     if (threats.isNotEmpty) {
       _log.warning('AGENTS.md of ${agent.id} was left out: $threats');
       return '[BLOCKED: AGENTS.md contained potential prompt injection '
@@ -133,7 +135,7 @@ final class LocalPromptSources implements PromptSources {
   ) {
     final entries = [
       for (final entry in _kernel.memory.entries(agent.id, document))
-        promptSafeEntry(entry, fileName: document.fileName),
+        promptSafeEntry(entry, fileName: document.fileName, old: _old),
     ];
     if (entries.isEmpty) return '';
     final text = joinEntries(entries);

@@ -10,6 +10,7 @@ import '../../api/event.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
 import '../shared/atomic_file.dart';
+import '../shared/old_texts.dart';
 import '../shared/text.dart';
 import '../shared/threat_scan.dart';
 import 'memory_batch.dart';
@@ -161,7 +162,11 @@ final class LocalMemory implements MemoryEditor {
 
   List<String> _shown(String path, List<String> entries) => [
     for (final entry in entries)
-      promptSafeEntry(entry, fileName: p.basename(path)),
+      promptSafeEntry(
+        entry,
+        fileName: p.basename(path),
+        old: OldTexts(_kernel.store.meta),
+      ),
   ];
 
   String _path(String agentId, AgentDocument document) {

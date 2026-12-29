@@ -54,29 +54,21 @@ List<Row> queryHome(
   }
 }
 
-Future<LocalRuntime> openHome(String home, FakeHost host) => LocalRuntime.open(
+Future<LocalRuntime> openHome(
+  String home,
+  FakeHost host, {
+  ScriptedModel? model,
+}) => LocalRuntime.open(
   home: home,
   host: host,
   llm: ({required providers, required credentials, required environment}) =>
-      ScriptedModel(),
+      model ?? ScriptedModel(),
   version: '2.1.0',
   httpClient: MockClient((_) async => http.Response('', 503)),
   clock: ManualClock(today),
 );
 
 Future<Contents> contentsOf(String home, FakeSecrets secrets) async {
-  final settings = readJson('$home/config.json');
-  final agents = <String, Object?>{
-    for (final file in Directory('$home/agents').listSync(recursive: true))
-      if (file is File && !file.path.contains(RegExp(r'/\.trash/|\.tmp$')))
-        file.path.substring(home.length + 1): file.path.endsWith('.json')
-            ? ({...readJson(file.path)}..removeWhere(
-                (key, value) =>
-                    const {'revision', 'created_at'}.contains(key) ||
-                    '$value' == '[]',
-              ))
-            : file.readAsStringSync(),
-  };
   final all = {...secrets.values};
   final runtime = await openHome(home, FakeHost()..secrets.values.addAll(all));
   final routines = {
@@ -97,6 +89,19 @@ Future<Contents> contentsOf(String home, FakeSecrets secrets) async {
     }
   }
   await runtime.close(grace: Duration.zero);
+  // The start of the runtime has a part in it.
+  final settings = readJson('$home/config.json');
+  final agents = <String, Object?>{
+    for (final file in Directory('$home/agents').listSync(recursive: true))
+      if (file is File && !file.path.contains(RegExp(r'/\.trash/|\.tmp$')))
+        file.path.substring(home.length + 1): file.path.endsWith('.json')
+            ? ({...readJson(file.path)}..removeWhere(
+                (key, value) =>
+                    const {'revision', 'created_at'}.contains(key) ||
+                    '$value' == '[]',
+              ))
+            : file.readAsStringSync(),
+  };
   final models = {
     for (final row in queryHome(home, 'SELECT id, model FROM sessions'))
       if (row['model'] case final String model) '${row['id']}': model,

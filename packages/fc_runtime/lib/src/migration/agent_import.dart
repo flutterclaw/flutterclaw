@@ -52,6 +52,9 @@ final class AgentImport {
   final MigrationJournal _journal;
   final DateTime _now;
 
+  /// The standing instructions that were brought over.
+  final List<String> guides = [];
+
   /// Agents whose settings are lost, by their directories.
   static List<LegacyAgent> found(LegacyFiles files) => [
     for (final entry in files.list('agents'))
@@ -67,7 +70,14 @@ final class AgentImport {
 
   /// Gives every agent an id. The active one comes first and becomes the default
   /// agent, because that is who answered in the channels.
-  static List<PlannedAgent> plan(LegacyConfig config, LegacyFiles files) {
+  ///
+  /// The id is made of the name. With [as200] it is the one that 2.0.0 gave the
+  /// agent, which sometimes had read another name.
+  static List<PlannedAgent> plan(
+    LegacyConfig config,
+    LegacyFiles files, {
+    bool as200 = false,
+  }) {
     final taken = {LocalAgents.firstId};
     return [
       for (final agent in [
@@ -75,26 +85,53 @@ final class AgentImport {
         ...config.agents.where((agent) => agent != config.activeAgent),
       ])
         () {
-          final text = files.readText('${agent.workspace}/IDENTITY.md') ?? '';
+          final text = _identityOf(agent, files);
           final identity = readIdentity(text);
-          final name = shorten(
-            oneLine(stripInvisible(identity.name ?? agent.name)),
-            _maxName,
-          );
+          final name = _plainName(identity.name ?? agent.name);
           final id = agent == config.activeAgent
               ? LocalAgents.firstId
-              : uniqueId(idFromName(name, fallback: 'agent'), taken.contains);
+              : uniqueId(
+                  idFromName(
+                    as200
+                        ? _plainName(identityIn200(text).name ?? agent.name)
+                        : name,
+                    fallback: 'agent',
+                  ),
+                  taken.contains,
+                );
           taken.add(id);
           return (
             legacy: agent,
             id: id,
-            name: name.isEmpty ? 'Assistant' : name,
-            emoji: shorten(oneLine(identity.emoji ?? agent.emoji), 16),
+            name: _shownName(name),
+            emoji: _shownEmoji(identity.emoji ?? agent.emoji),
             identity: identity.rest,
           );
         }(),
     ];
   }
+
+  /// The name and the emoji that 2.0.0 gave [agent].
+  static ({String name, String emoji}) lookIn200(
+    LegacyAgent agent,
+    LegacyFiles files,
+  ) {
+    final (:name, :emoji) = identityIn200(_identityOf(agent, files));
+    return (
+      name: _shownName(_plainName(name ?? agent.name)),
+      emoji: _shownEmoji(emoji ?? agent.emoji),
+    );
+  }
+
+  static String _identityOf(LegacyAgent agent, LegacyFiles files) =>
+      files.readText('${agent.workspace}/IDENTITY.md') ?? '';
+
+  static String _plainName(String name) =>
+      shorten(oneLine(stripInvisible(name)), _maxName);
+
+  static String _shownName(String name) => name.isEmpty ? 'Assistant' : name;
+
+  static String _shownEmoji(String emoji) => shorten(oneLine(emoji), 16);
 
   Future<void> run(
     PlannedAgent agent, {
@@ -140,10 +177,7 @@ final class AgentImport {
         maxTurns: agent.legacy.maxTurns,
         temperature: agent.legacy.temperature,
         maxOutputTokens: agent.legacy.maxOutputTokens,
-        // In version 1 the agent emptied it after the first conversation.
-        isNew:
-            _files.readText('$workspace/BOOTSTRAP.md')?.trim().isNotEmpty ??
-            false,
+        isNew: isUnfinished(_files.readText('$workspace/BOOTSTRAP.md')),
       ).toJson(),
     );
   }
@@ -151,7 +185,7 @@ final class AgentImport {
   /// Personality and identity were two documents, and an instruction given when
   /// the agent was created a third one.
   void _soul(PlannedAgent agent, String home) {
-    final soul = _own('${agent.legacy.workspace}/SOUL.md');
+    final soul = ownText(_files.readText('${agent.legacy.workspace}/SOUL.md'));
     final parts = [
       ?agent.legacy.systemPrompt,
       ?soul,
@@ -162,19 +196,18 @@ final class AgentImport {
   }
 
   void _guide(PlannedAgent agent, String home) {
-    final guide = _own('${agent.legacy.workspace}/AGENTS.md');
-    final tools = _own('${agent.legacy.workspace}/TOOLS.md');
-    _document(agent.id, 'AGENTS.md', [
-      ?guide,
-      if (tools != null) '## Tools\n\n${withoutTitle(tools)}',
-    ], p.join(home, 'workspace', 'AGENTS.md'));
+    final text = guideIn(_files, agent.legacy.workspace);
+    if (text == null) return;
+    guides.add(text);
+    final target = p.join(home, 'workspace', 'AGENTS.md');
+    _document(agent.id, 'AGENTS.md', [text], target);
   }
 
-  /// What the user or the agent wrote in [path].
-  String? _own(String path) {
-    final text = _files.readText(path);
-    return text == null || isUntouchedTemplate(text) ? null : text.trim();
-  }
+  /// The standing instructions that version 1 had in [workspace].
+  static String? guideIn(LegacyFiles files, String workspace) => guideOf(
+    guide: files.readText('$workspace/AGENTS.md'),
+    tools: files.readText('$workspace/TOOLS.md'),
+  );
 
   void _document(
     String agentId,

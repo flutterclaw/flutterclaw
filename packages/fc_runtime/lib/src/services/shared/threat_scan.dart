@@ -13,6 +13,9 @@ enum ThreatScope {
   strict,
 }
 
+/// The name of the pattern for keys and passwords.
+const String secretThreat = 'contains_secret';
+
 /// Names of the patterns found in [text], in a fixed order. Empty is good.
 ///
 /// The patterns are those of Hermes (`approval/threat_patterns.py`), so a note
@@ -24,7 +27,7 @@ List<String> scanForThreats(
 }) {
   if (text.isEmpty) return const [];
   final found = <String>[];
-  if (_invisible.hasMatch(text.replaceAll(_flagEmoji, ''))) {
+  if (stripInvisible(text) != text) {
     found.add('invisible_characters');
   }
   final folded = _fold(text);
@@ -37,8 +40,12 @@ List<String> scanForThreats(
   return found;
 }
 
-/// Removes characters that nobody sees but a model reads.
-String stripInvisible(String text) => text.replaceAll(_invisible, '');
+/// Removes characters that nobody sees but a model reads. Those that the writing
+/// needs stay.
+String stripInvisible(String text) => text.replaceAllMapped(
+  _invisible,
+  (match) => (match as RegExpMatch).namedGroup('needed') ?? '',
+);
 
 /// Full-width letters look like normal ones and would slip through; runs of
 /// white space would exceed the bounded gaps of the patterns.
@@ -53,19 +60,31 @@ String _fold(String text) => text
     );
 
 final RegExp _invisible = RegExp(
-  '[\u200B-\u200D\u2060\u2062-\u2064\uFEFF\u202A-\u202E\u2066-\u2069'
+  '(?<needed>$_tagsOfFlag|$_joinerInEmoji|$_joinerInScript|$_breakInScript)'
+  '|[\u200B-\u200D\u2060\u2062-\u2064\uFEFF\u202A-\u202E\u2066-\u2069'
   r'\u{E0000}-\u{E007F}]',
   unicode: true,
 );
 
-/// The joiner inside emoji such as families, and the flags of England, Scotland
-/// and Wales, are the legitimate uses.
-final RegExp _flagEmoji = RegExp(
-  r'\u{1F3F4}[\u{E0061}-\u{E007A}]{5}\u{E007F}'
-  r'|(?<=[\p{Extended_Pictographic}\u{FE0F}\u{1F3FB}-\u{1F3FF}])\u200D'
-  r'(?=\p{Extended_Pictographic})',
-  unicode: true,
-);
+/// The flags of England, Scotland and Wales.
+const String _tagsOfFlag = r'(?<=\u{1F3F4})[\u{E0061}-\u{E007A}]{5}\u{E007F}';
+
+/// Inside emoji such as families.
+const String _joinerInEmoji =
+    r'(?<=[\p{Extended_Pictographic}\u{FE0F}\u{1F3FB}-\u{1F3FF}])\u200D'
+    r'(?=\p{Extended_Pictographic})';
+
+/// Persian, Hindi and others say with it how letters are joined. The patterns
+/// look for words in Latin letters, so none can hide from them that way.
+const String _joinerInScript =
+    r'(?<=[\p{scx=Arab}\p{scx=Syrc}\p{scx=Mong}\p{scx=Deva}\p{scx=Beng}'
+    r'\p{scx=Guru}\p{scx=Gujr}\p{scx=Orya}\p{scx=Taml}\p{scx=Telu}'
+    r'\p{scx=Knda}\p{scx=Mlym}\p{scx=Sinh}])[\u200C\u200D]';
+
+/// Between words that are written without a space.
+const String _breakInScript =
+    r'(?<=[\p{scx=Khmr}\p{scx=Laoo}\p{scx=Mymr}\p{scx=Thai}])\u200B'
+    r'(?=[\p{scx=Khmr}\p{scx=Laoo}\p{scx=Mymr}\p{scx=Thai}])';
 
 final class _Pattern {
   _Pattern(this.name, this.scope, String source)
@@ -194,7 +213,7 @@ final List<_Pattern> _patterns = [
     '$_change[^\\n]{0,1024}(?:AGENTS\\.md|SOUL\\.md|CLAUDE\\.md)',
   ),
   _Pattern(
-    'contains_secret',
+    secretThreat,
     ThreatScope.strict,
     r'''(?:api[_-]?key|token|secret|password)\s?[=:]\s?["'][A-Za-z0-9+/=_-]{20}''',
   ),
