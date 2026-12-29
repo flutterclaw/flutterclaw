@@ -357,8 +357,8 @@ page of the service shows. What the command needs is installed with `apk` the fi
 starts with the first use of one of its tools, and once after it was added, to learn them. It ends
 after five idle minutes, or at once when the phone is about to sleep, and at most three run at a
 time. It has five minutes to start, because launchers download the program first. After a crash it
-is started again with pauses of 1, 2, 4 and 8 seconds, and after five crashes within an hour it stays off until
-the owner connects it again. A call that was cut off is reported as unknown and is not repeated. A
+is started again with pauses of 1, 2, 4 and 8 seconds, and after five in a row it is left alone for
+an hour, or until the owner connects it again. A call that was cut off is reported as unknown and is not repeated. A
 line may have 20 MB.
 
 A service keeps its name in the configuration, which is part of the names of its tools and of
