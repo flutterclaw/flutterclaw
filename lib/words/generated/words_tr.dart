@@ -4900,6 +4900,28 @@ class WordsTr extends Words {
   }
 
   @override
+  String get chatFirstAsk => 'How would you like to begin?';
+
+  @override
+  String chatFirstAskMore(String agent) {
+    return '$agent wants to get to know you';
+  }
+
+  @override
+  String get chatFirstWrite => 'Write';
+
+  @override
+  String chatFirstWriteMore(String agent) {
+    return '$agent says hello here in the chat';
+  }
+
+  @override
+  String get chatFirstTalk => 'Talk';
+
+  @override
+  String get chatFirstTalkMore => 'Like a short call';
+
+  @override
   String get chatIdeaMeet => 'Beni tanı';
 
   @override
@@ -5280,6 +5302,10 @@ class WordsTr extends Words {
   @override
   String get chatsNewsAlways =>
       'Ajanlarınız, uygulama kapalıyken de WhatsApp’ta ve diğer mesajlaşma uygulamalarında yanıt verir.';
+
+  @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
 
   @override
   String get chatsNewsOpen =>
@@ -7912,6 +7938,10 @@ class WordsTr extends Words {
       'Android şu anda FlutterClaw’un kendi başına başlamasına izin vermiyor. Daha sonra yeniden dener. Uygulamayı bir kez açarsanız ajanlarınıza hemen ulaşılabilir.';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => 'Hazır';
 
   @override
@@ -10218,14 +10248,15 @@ class WordsTr extends Words {
       'Siz veya Android durdurdu. Siz başlatana kadar ajanlarınız yalnızca uygulama açıkken yanıt verir.';
 
   @override
-  String get serverWhileOpen => 'Uygulama açıkken açık';
-
-  @override
   String get serverSwitch => 'Her zaman yanıt ver';
 
   @override
   String get serverSwitchOn =>
       'Ajanlarınız uygulama kapalıyken ve ekran kapalıyken de çalışır. Android bunun için bir bildirim gösterir.';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff =>
@@ -10237,6 +10268,10 @@ class WordsTr extends Words {
   @override
   String get serverChargingWhy =>
       'Şarj cihazı yokken ajanlar yalnızca uygulama açıkken yanıt verir.';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10624,10 +10659,6 @@ class WordsTr extends Words {
   @override
   String get serverRunNot =>
       'Çalışması gerekirken çalışmıyor. Siz veya Android durdurdu. Başlatmak için buraya dokunun.';
-
-  @override
-  String get serverRunApple =>
-      'iPhone, ajanların yalnızca uygulama açıkken çalışmasına izin verir. Sunucu modu uygulamayı açık tutar.';
 
   @override
   String serverAccountFine(String names) {
@@ -13286,14 +13317,6 @@ class WordsTr extends Words {
   @override
   String get welcomeNoteSignalAbout =>
       'Eski sohbetler okunmak üzere hâlâ duruyor.';
-
-  @override
-  String get welcomeNoteAppleMessengers =>
-      'Mesajlaşma uygulamaları, uygulama açıkken yanıtlanır';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'Sunucu modu uygulamayı şarjdayken açık tutar. Denemek için buraya dokunun.';
 
   @override
   String get welcomeNoteApple => 'Bu sürümde Linux yok';

@@ -2,6 +2,7 @@ import 'package:fc_llm/fc_llm.dart';
 
 import '../../store/message_store.dart';
 import '../compaction_plan.dart' show cutBefore;
+import '../first_conversation.dart';
 import '../texts.dart';
 
 /// What an agent is told about a call, after its usual instructions.
@@ -22,22 +23,26 @@ const int _maxCharacters = 16000;
 const int _maxPerMessage = 2000;
 
 /// The latest words of the conversation, oldest first. Neither the results of
-/// tools nor what only the machinery reads: an agent looks up what it needs.
+/// tools nor what only the machinery reads: an agent looks up what it needs. How
+/// a first conversation goes it has to know, also in a call that comes later.
 List<LlmMessage> callHistory(List<HistoryRow> rows) {
   final messages = <LlmMessage>[];
   var room = _maxCharacters;
   for (final row in rows.reversed) {
     final message = row.message;
     final isSummary = message.displayKind == DisplayKind.compaction;
+    final isOpening = message.submissionId == FirstConversation.submissionId;
     final isSaid =
-        message.displayKind == null || message.displayKind == DisplayKind.steer;
+        message.displayKind == null ||
+        message.displayKind == DisplayKind.steer ||
+        isOpening;
     final isUser = message.role == 'user';
     if (!isSummary && (!isSaid || !isUser && message.role != 'assistant')) {
       continue;
     }
     final text = (isSummary ? row.modelText : message.text).trim();
     if (text.isEmpty) continue;
-    final limit = isSummary ? _maxCharacters : _maxPerMessage;
+    final limit = isSummary || isOpening ? _maxCharacters : _maxPerMessage;
     final part = text.length <= limit ? text : '${cutBefore(text, limit)}…';
     room -= part.length;
     if (messages.isNotEmpty && room < 0) break;

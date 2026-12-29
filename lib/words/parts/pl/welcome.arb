@@ -122,8 +122,6 @@
   "welcomeNoteWebhookAbout": "Kończy się on na :8642/v1/tasks. Aby go włączyć, pozwól innym agentom łączyć się w sekcji „Ten telefon”. Klucz pozostaje ten sam.",
   "welcomeNoteSignal": "Nowe wiadomości Signal zaczynają nowe czaty",
   "welcomeNoteSignalAbout": "Stare czaty nadal można czytać.",
-  "welcomeNoteAppleMessengers": "Na wiadomości z komunikatorów odpowiada, gdy aplikacja jest otwarta",
-  "welcomeNoteAppleMessengersAbout": "Tryb serwera trzyma aplikację otwartą na ładowarce. Dotknij tutaj, aby go wypróbować.",
   "welcomeNoteApple": "W tej wersji nie ma Linuksa",
   "welcomeNoteAppleAbout": "Twoi agenci nie mogą już wykonywać poleceń na tym urządzeniu."
 }

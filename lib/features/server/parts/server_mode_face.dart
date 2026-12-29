@@ -11,6 +11,7 @@ import '../../../app/state/live_watch.dart';
 import '../../../local/this_phone.dart';
 import '../../../words/words.dart';
 import '../../channels/channel_words.dart';
+import '../power_mode.dart';
 import 'activity_section.dart' show recentChats;
 import 'messengers_section.dart' show offeredFirst;
 
@@ -128,7 +129,7 @@ class ServerModeFace extends ConsumerWidget {
         WholeWords(
           staysOnBattery
               ? words.serverBatteryAt(words.percent((battery ?? 0) / 100))
-              : isAndroid
+              : isAndroid || PowerMode.of(phone.settings).isDue(condition)
               ? words.serverDimUnplugged
               : words.serverModeUnplugged,
           textAlign: TextAlign.center,

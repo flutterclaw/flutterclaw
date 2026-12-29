@@ -4920,6 +4920,28 @@ class WordsFr extends Words {
   }
 
   @override
+  String get chatFirstAsk => 'How would you like to begin?';
+
+  @override
+  String chatFirstAskMore(String agent) {
+    return '$agent wants to get to know you';
+  }
+
+  @override
+  String get chatFirstWrite => 'Write';
+
+  @override
+  String chatFirstWriteMore(String agent) {
+    return '$agent says hello here in the chat';
+  }
+
+  @override
+  String get chatFirstTalk => 'Talk';
+
+  @override
+  String get chatFirstTalkMore => 'Like a short call';
+
+  @override
   String get chatIdeaMeet => 'Apprends à me connaître';
 
   @override
@@ -5304,6 +5326,10 @@ class WordsFr extends Words {
   @override
   String get chatsNewsAlways =>
       'Vos agents répondent dans WhatsApp et d’autres messageries, aussi quand l’app est fermée.';
+
+  @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
 
   @override
   String get chatsNewsOpen =>
@@ -7945,6 +7971,10 @@ class WordsFr extends Words {
       'Android ne laisse pas FlutterClaw démarrer tout seul pour l’instant. Il réessaiera plus tard. Si vous ouvrez l’app une fois, vos agents seront joignables tout de suite.';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => 'Prêt';
 
   @override
@@ -10269,14 +10299,15 @@ class WordsFr extends Words {
       'Vous ou Android l’avez arrêté. Tant que vous ne le démarrez pas, vos agents ne répondent que quand l’app est ouverte.';
 
   @override
-  String get serverWhileOpen => 'Activé quand l’app est ouverte';
-
-  @override
   String get serverSwitch => 'Répondre tout le temps';
 
   @override
   String get serverSwitchOn =>
       'Vos agents travaillent aussi quand l’app est fermée et l’écran éteint. Android affiche une notification pour cela.';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff =>
@@ -10288,6 +10319,10 @@ class WordsFr extends Words {
   @override
   String get serverChargingWhy =>
       'Sans le chargeur, les agents ne répondent que quand l’app est ouverte.';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10678,10 +10713,6 @@ class WordsFr extends Words {
   @override
   String get serverRunNot =>
       'Devrait tourner, mais ne tourne pas. Vous ou Android l’avez arrêté. Touchez ici pour le démarrer.';
-
-  @override
-  String get serverRunApple =>
-      'L’iPhone ne laisse les agents travailler que quand l’app est ouverte. Le mode serveur la garde ouverte.';
 
   @override
   String serverAccountFine(String names) {
@@ -13363,14 +13394,6 @@ class WordsFr extends Words {
   @override
   String get welcomeNoteSignalAbout =>
       'Les anciennes discussions restent lisibles.';
-
-  @override
-  String get welcomeNoteAppleMessengers =>
-      'Les messageries reçoivent des réponses quand l’app est ouverte';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'Le mode serveur la garde ouverte sur un chargeur. Touchez ici pour l’essayer.';
 
   @override
   String get welcomeNoteApple => 'Linux n’est pas dans cette version';

@@ -8,20 +8,47 @@ decides.
 
 | Mode | Android | iOS | Who it is for |
 |---|---|---|---|
-| **While the app is open** | No service | Default | Chats in the app, remote machines |
-| **All the time** | Foreground service of the type `connectedDevice`. Default once the phone is set up | Only with [server mode](#server-mode) | Channels, routines, clients that connect to the phone |
-| **While the phone charges** | The service starts with the charger | Background processing when the system allows it | Routines, maintenance |
+| **While the app is open** | No service | Some seconds after the app has left the screen iOS suspends it | Chats in the app, remote machines |
+| **All the time** | Foreground service of the type `connectedDevice` | [A sound that nobody hears](#an-iphone-behind-other-apps) | Channels, routines, clients that connect to the phone |
+| **While the phone charges** | The service starts with the charger | The same sound. The app has to be opened once after the charger was connected | Routines, maintenance |
 
-iOS does not let an app keep a connection open in the background. We say so instead
-of playing silent audio to stay alive, which drains the battery and is against
-the rules of the App Store. Android keeps the process, not the processor: the CPU
-sleeps between packets unless something holds it, see [below](#reliability).
-
-`energy.mode` on `auto` means *All the time* on Android as soon as the phone has an agent
+`energy.mode` on `auto`, the default on both systems, means *All the time* as soon as the phone has an agent
 and an account, a messenger, or is open to the network. That is what a phone that
-answers is for, and the permanent notification says so and can end it. A phone that
-comes from version 1 keeps what it did there: `auto_start` becomes `always`, or `open`
+answers is for, and the permanent notification of Android and the Live Activity of iOS say so and can end it.
+A phone that comes from version 1 keeps what it did there: `auto_start` becomes `always`, or `open`
 if the user had turned it off.
+
+Android keeps the process, not the processor: the CPU sleeps between packets unless something holds it,
+see [below](#reliability). An iPhone that plays a sound does not sleep, so it answers at once and has no choice of
+how well it can be reached. That costs more battery.
+
+## An iPhone behind other apps
+
+iOS suspends an app some seconds after it has left the screen, unless it plays sound. So while the mode asks for it and
+the app is not on the screen, `BackgroundHold` of `fc_native` plays silence, which it makes itself (`SilentSound`). The
+session is `playback` and mixes with others: music of other apps goes on, and nothing shows up among the controls for
+music. With the app in front nothing plays. Everything goes on meanwhile: messengers, the gateway for clients in the home
+network, routines on time, and leases without an end.
+
+For Dart this is the service of Android under the same name: `ReachableService` starts and stops it, `AppLife` counts it as
+served, and `ServiceStopped` and `Woken` tell of it. It does not begin for work or a call alone, which have
+[ways of their own](#when-the-app-leaves-the-screen-of-an-iphone).
+
+| What happens | What the app does |
+|---|---|
+| A telephone call, Siri, or an app that wants the sound for itself | iOS takes the sound. The app has some seconds to say goodbye to its clients, and is suspended if it lasts longer. When iOS says that it is over, the silence goes on and the channels look at their connections. Because iOS does not always say so, it also tries after 1, 3, 6 and 10 seconds, and then no more |
+| Headphones go away, or the media services start anew | The silence begins again, with a new player if it must |
+| An agent speaks, listens or plays something | `SoundDesk` tells the silence first (`setSoundUse`). It stays below what is heard, because there are pauses in which iOS would suspend the app, and takes the session over at the end |
+| A live call | The silence rests: a call keeps the app awake by itself |
+| Low Power Mode | It goes on. The [policy](#one-policy) saves instead |
+| iOS needs the memory, the phone restarts, or the user swipes the app away | It is over until somebody opens the app, and the page *Server* says so. When iOS itself starts the app, such as for a routine, it is tried as well |
+| The user presses *Stop* in the Live Activity | It is over until the app is opened, or *Start now* on *Server* |
+| iOS refuses it in the background | A notification says once that the app has to be opened |
+
+The Live Activity says that the agents answer, what is connected, and which messenger was active last and when, without
+names of people and texts. A tap opens *Server*. iOS lets it begin only while the app is on the screen, and takes it away
+after eight hours at most; the app goes on without it, and shows it again the next time it is opened. If the silence
+cannot be brought back it says that the app has to be opened, and it goes when the hold ends.
 
 ## Reliability
 
@@ -156,7 +183,8 @@ clock app; the tool `alarm` puts it there.
 | Android, phone lying still for an hour or more (Doze) | Up to an hour late, and no two within 9 minutes |
 | Android before 12, in Doze | Usually the same, but the system promises nothing |
 | Android, app restricted by the user or the maker of the phone | When the app is opened |
-| iOS | When the system thinks it fits: in the night on a charger, or hours late, or not at all |
+| iOS, held [in the background](#an-iphone-behind-other-apps) | On time |
+| iOS otherwise | When the system thinks it fits: in the night on a charger, or hours late, or not at all |
 
 When iOS wakes the app for a routine, the messengers that can (WhatsApp, Telegram, Signal) also hand over
 what waits there, for 15 seconds at most and without staying connected. So the result
@@ -190,7 +218,7 @@ without looking again and again.
 | A web page | One small request at each look, every 15 minutes at the most. It shares the alarm of the routines | As late as a [routine](#how-late-a-routine-may-be) |
 | A file | Reading it, at the same pace | The same |
 | A message | Nothing more than the messenger | While the messenger is connected |
-| A webhook | Nothing more than being reachable | While the phone can be reached: on Android *All the time*, on iOS while the app is open |
+| A webhook | Nothing more than being reachable | While the phone can be reached: *All the time*, or while the app is open |
 | A place, Android | Proximity alerts of the system. It limits how often apps in the background learn where they are, so the price is small | Some minutes late. A place that was left while the phone was off is noticed at the next crossing |
 | A place, iOS | Region monitoring, which uses the cells and networks the phone sees anyway | Usually within minutes. iOS starts the app for it and gives it about 30 seconds |
 | The charger | Nothing. Within ten minutes it counts once | At once while the process lives, else when it runs again. Neither system wakes an app for it |
@@ -204,6 +232,7 @@ The real price is the model. It is asked when something has changed, and 50 time
 
 ## When the app leaves the screen of an iPhone
 
+This is about a phone that is not [held](#an-iphone-behind-other-apps): by choice, after *Stop*, or because something took the sound.
 Work that is under way holds a lease, and iOS gives all leases together some seconds, about
 half a minute. Then they expire, the turn stands still, and it goes on when the app is
 opened or woken again. Some things last longer:
@@ -217,9 +246,8 @@ opened or woken again. Some things last longer:
 
 - A live call. The system keeps an app awake that records and plays, so the turns of the call go on as well.
 
-A turn that a messenger or a client has started never asks for a continued processing task,
-also not in server mode. Apple made it for work that the user has just started, and it must
-not stand in for a server. Such a turn has the common time: an answer that needs no more
+A turn that a messenger or a client has started never asks for a continued processing task.
+Apple made it for work that the user has just started. Such a turn has the common time: an answer that needs no more
 than that goes out, a longer one when the app is opened.
 
 The Live Activity of a run says after five minutes without news that it does not know how
@@ -246,7 +274,7 @@ is sent while it simply plays.
   something in the notification. If an agent starts to play in the background, the sound goes on as long as the service of the agents
   keeps the process, and the controls are there without a service; it starts as soon as the user opens the app. If the network
   is slow, the processor waits up to one minute for it.
-- **iOS** plays on with the background mode `audio`, and suspends the app soon after a pause. A press on the lock screen wakes it.
+- **iOS** plays on with the background mode `audio`, and suspends an app that is not held soon after a pause. A press on the lock screen wakes it.
 - The controls and the service go at the end, after *Stop*, when the user swipes them away, and after a pause of ten minutes.
   The music is still there then, and is shown again as soon as it goes on.
 - While the next sound loads, its name is there already and *Pause* or *Stop* gives it up. The controls, the service and the sound
@@ -255,11 +283,9 @@ is sent while it simply plays.
 
 ## Server mode
 
-iOS suspends an app soon after it has left the screen, and App Review refuses the ways around
-that, such as playing silence. So an iPhone or iPad that is to answer all the time stays with
-FlutterClaw in front. *Server mode*, on the page *Server*, is a page made for that. Android
-needs no page to answer, and offers the same one as *Dim the screen* for a phone that stands
-on a desk.
+No phone needs a page to answer. But iOS ends apps behind others when it needs their memory, and hardly ever the one in
+front. So for an iPhone or iPad that lies on a charger as a server there is *Server mode*, on the page *Server*: it
+keeps the app in front, day and night. Android offers the same page as *Dim the screen* for a phone that stands on a desk.
 
 - The screen does not lock by itself. The page is black with gray text, and 20 seconds after
   it opened or was last touched the light of the screen goes down to 5 % (`setScreenDimmed`).
@@ -276,7 +302,7 @@ on a desk.
   else it shows comes as the system and the channels tell it (`ServerWatch.condition`).
 - A network that comes back needs nothing from the page: the channels and the gateway follow
   the system here as everywhere.
-- *Before you leave it* tells what the app cannot do: keep it on the charger, do not leave
+- *Before you leave it* tells what the app cannot do: keep it on the charger, stay in
   the app, and use Guided Access, with its own *Display Auto-Lock* set to *Never*.
 - When the system has ended the app, the page is there again the next time it is opened.
   iOS does not open it by itself.

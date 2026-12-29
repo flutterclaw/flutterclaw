@@ -108,6 +108,7 @@ copied. No more than one line of a transcript is in memory at a time.
 | Images and documents inside messages | `media/` |
 | The home directory in Linux | The home of `default` there, when Linux is installed again. All agents had one in version 1 |
 | `SOUL.md`, `IDENTITY.md` | `SOUL.md`; name and emoji go to `agent.json` |
+| `BOOTSTRAP.md` | Not copied. If it says something, the first conversation was not finished, and the agent [goes on with it](runtime.md#the-first-conversation) in the next empty chat. Version 1 had told it to empty the file at the end |
 | `USER.md`, `memory/MEMORY.md` | `memories/USER.md`, `memories/MEMORY.md`, split into entries |
 | Entries beyond the size limit | `memories/daily/imported-<date>.md`, and the user is told how many |
 | `memory/YYYY-MM-DD.md` | `memories/daily/` |
@@ -129,8 +130,7 @@ stays as it is; version 1 never sent one.
 What a user made or set up and will miss is told after the update, by name where there is one
 (`leftover_import.dart`): rules, watchers and places without a successor, the action center, plugins,
 browser sign-ins, the sign-in for ClawHub, the web address for tasks, old Signal chats and the search
-service. Whoever had a messenger on an iPhone or iPad reads there that it is answered only while the app
-is open. The rest is only listed here. That there is no Linux on iOS, the app says there itself.
+service. The rest is only listed here. That there is no Linux on iOS, the app says there itself.
 
 The app for Android has the id and the key of version 1, so it is installed over it and over every version
 2, and the rights that the user gave stay. The names of the services that the user switches on in the

@@ -791,7 +791,6 @@
   "Names of OpenClaw. They are refused on every device.": "OpenClaw의 명령어 이름이에요. 모든 기기에서 거부돼요.",
   "Energy": "에너지",
   "When agents can be reached": "에이전트에 연결 가능한 시간",
-  "open: while the app is open. charging: also while the phone charges. always: all the time, on Android only. auto: always once the phone has an agent and an account, otherwise open.": "open: 앱이 열려 있는 동안. charging: 휴대폰을 충전하는 동안에도. always: 항상, Android에서만. auto: 휴대폰에 에이전트와 계정이 있으면 항상, 그렇지 않으면 open.",
   "How well agents can be reached": "에이전트에 얼마나 잘 연결되는지",
   "The run could not be started. Details: {details}": "실행을 시작하지 못했어요. 세부 정보: {details}",
   "The run could not be started.": "실행을 시작하지 못했어요.",

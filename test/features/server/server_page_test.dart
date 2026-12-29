@@ -349,10 +349,23 @@ void main() {
       app.outside.isFree = null;
     });
 
-    testWidgets('it promises nothing that iOS forbids', (tester) async {
+    testWidgets('it answers all the time, and says what can end that', (
+      tester,
+    ) async {
       app.linux.state.value = const LinuxMissing(downloadBytes: 9);
       await show(tester);
-      expect(find.text('Answer all the time'), findsNothing);
+      expect(find.text(shownWords.serverSwitchOnApple), findsOneWidget);
+      expect(find.text(shownWords.serverApple), findsOneWidget);
+      expect(find.textContaining('Android'), findsNothing);
+      await tester.tap(find.text('Only while charging'));
+      await tester.pumpAndSettle();
+      expect(app.thisPhone.settings['energy.mode'], 'charging');
+      expect(find.text(shownWords.serverChargingWhyApple), findsOneWidget);
+      await tester.tap(find.text('Answer all the time'));
+      await tester.pumpAndSettle();
+      expect(app.thisPhone.settings['energy.mode'], 'open');
+      expect(find.text(shownWords.serverApple), findsNothing);
+      expect(find.text(shownWords.serverSwitchOff), findsOneWidget);
       await to(tester, 'Services');
       expect(find.text('Battery use'), findsNothing);
       expect(find.text('Linux'), findsNothing);
@@ -362,7 +375,7 @@ void main() {
       tester,
     ) async {
       await show(tester);
-      await tester.tap(find.text('Server mode'));
+      await tester.tap(await to(tester, 'Server mode'));
       await tester.pumpAndSettle();
       expect(app.navigator.place.covers, [const ServerModeCover()]);
       expect(app.outside.isScreenKeptOn, isTrue);

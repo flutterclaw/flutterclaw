@@ -791,7 +791,6 @@
   "Names of OpenClaw. They are refused on every device.": "OpenClaw 的名称。在任何设备上都会拒绝。",
   "Energy": "耗电",
   "When agents can be reached": "智能体何时可访问",
-  "open: while the app is open. charging: also while the phone charges. always: all the time, on Android only. auto: always once the phone has an agent and an account, otherwise open.": "open：应用打开时。charging：手机充电时也可以。always：始终，仅限 Android。auto：手机有了智能体和账户后即为始终，否则为 open。",
   "How well agents can be reached": "智能体的可访问程度",
   "The run could not be started. Details: {details}": "无法启动本次运行。详情：{details}",
   "The run could not be started.": "无法启动本次运行。",

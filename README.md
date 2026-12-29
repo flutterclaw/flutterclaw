@@ -22,7 +22,8 @@ you choose. There is no server of ours in between, no account with us and no tel
 
 ## What it does
 
-**Your agents, on the phone.** Several agents with their own character, memory, skills and files. They use the calendar,
+**Your agents, on the phone.** Several agents with their own character, memory, skills and files. A new one introduces itself and
+gets to know you. They use the calendar,
 contacts, reminders, location, health data, camera, notifications and a browser. On Android they also have a
 Linux of their own and, if you allow it, the other apps on your phone: they open, read, tap and type, while you watch and can stop
 them. Whatever cannot be undone, costs money or is private is asked first, on a card that says exactly
@@ -83,7 +84,7 @@ In a Wi-Fi network this connection is not encrypted. Use it where you trust ever
 | | Android | iOS |
 |---|---|---|
 | Agents, gateway, routines, chats with your other machines | yes | yes |
-| WhatsApp, Telegram, Signal, Discord and Slack | all the time | while the app is open |
+| WhatsApp, Telegram, Signal, Discord and Slack | all the time | until iOS ends the app |
 | Calendar, contacts, location, health, camera, newest photos | yes | yes |
 | Routines that wait for a place | yes | yes |
 | Reminders and shortcuts of the phone | no | yes |
@@ -92,6 +93,8 @@ In a Wi-Fi network this connection is not encrypted. Use it where you trust ever
 | Reading and answering the notifications of other apps | yes | no |
 
 The app for Android is the same on Google Play and on the [releases page](https://github.com/flutterclaw/flutterclaw/releases).
+Messengers and clients are answered on iOS too while you use other apps or the phone is locked. When iOS has ended the app, or after
+a restart, open it once.
 
 ## Coming from version 1
 

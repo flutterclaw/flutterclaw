@@ -29,27 +29,15 @@ class BackgroundNote extends ConsumerWidget {
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: FcSpace.form),
-          child: ref.watch(factsProvider).isAndroid
-              ? WithBackground(
-                  builder: (context, background) =>
-                      _onAndroid(context, ref, background),
-                )
-              : FcBanner(
-                  tone: FcTone.info,
-                  text: context.words.channelsBackgroundIos,
-                  action: context.words.serverMode,
-                  onAction: () => context.cover(const ServerModeCover()),
-                ),
+          child: WithBackground(
+            builder: (context, background) => _banner(context, ref, background),
+          ),
         ),
       ),
     );
   }
 
-  Widget _onAndroid(
-    BuildContext context,
-    WidgetRef ref,
-    Background background,
-  ) {
+  Widget _banner(BuildContext context, WidgetRef ref, Background background) {
     final words = context.words;
     final settings = ref.watch(thisPhoneProvider).settings;
     settings.all.watch(context);
@@ -64,8 +52,10 @@ class BackgroundNote extends ConsumerWidget {
         ),
       );
     }
+    final isAndroid = ref.watch(factsProvider).isAndroid;
     final chosen = Reliability.of(settings);
-    if (isOn &&
+    if (isAndroid &&
+        isOn &&
         _needsConnection(context, ref) &&
         !Reliability.staysAwake(chosen)) {
       return FcBanner(
@@ -77,7 +67,11 @@ class BackgroundNote extends ConsumerWidget {
     }
     return FcBanner(
       tone: FcTone.info,
-      text: isOn ? words.channelsBackgroundAndroid : words.serverSwitchOff,
+      text: !isOn
+          ? words.serverSwitchOff
+          : isAndroid
+          ? words.channelsBackgroundAndroid
+          : words.channelsBackgroundIos,
       action: words.channelsBackgroundSetUp,
       onAction: () => context.open(const ThisPhoneSpot()),
     );

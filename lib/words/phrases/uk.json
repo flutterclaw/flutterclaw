@@ -791,7 +791,6 @@
   "Names of OpenClaw. They are refused on every device.": "Назви OpenClaw. Вони відхиляються на кожному пристрої.",
   "Energy": "Енергія",
   "When agents can be reached": "Коли агенти доступні",
-  "open: while the app is open. charging: also while the phone charges. always: all the time, on Android only. auto: always once the phone has an agent and an account, otherwise open.": "open: поки застосунок відкритий. charging: також поки телефон заряджається. always: постійно, лише на Android. auto: постійно, коли на телефоні є агент і обліковий запис, інакше open.",
   "How well agents can be reached": "Наскільки доступні агенти",
   "The run could not be started. Details: {details}": "Не вдалося почати запуск. Подробиці: {details}",
   "The run could not be started.": "Не вдалося почати запуск.",

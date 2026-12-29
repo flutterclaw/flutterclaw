@@ -791,7 +791,6 @@
   "Names of OpenClaw. They are refused on every device.": "OpenClawの名前です。すべてのデバイスで拒否されます。",
   "Energy": "電力",
   "When agents can be reached": "エージェントに連絡できる時間",
-  "open: while the app is open. charging: also while the phone charges. always: all the time, on Android only. auto: always once the phone has an agent and an account, otherwise open.": "open：アプリを開いている間。charging：スマートフォンの充電中も。always：常時（Androidのみ）。auto：スマートフォンにエージェントとアカウントがそろったら常時、それまではopen。",
   "How well agents can be reached": "エージェントへのつながりやすさ",
   "The run could not be started. Details: {details}": "実行を開始できませんでした。詳細：{details}",
   "The run could not be started.": "実行を開始できませんでした。",

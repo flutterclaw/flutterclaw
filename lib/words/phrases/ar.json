@@ -791,7 +791,6 @@
   "Names of OpenClaw. They are refused on every device.": "أسماء OpenClaw. تُرفض على كل جهاز.",
   "Energy": "الطاقة",
   "When agents can be reached": "متى يمكن الوصول إلى الوكلاء",
-  "open: while the app is open. charging: also while the phone charges. always: all the time, on Android only. auto: always once the phone has an agent and an account, otherwise open.": "open: ما دام التطبيق مفتوحًا. charging: وكذلك أثناء شحن الهاتف. always: طوال الوقت، على Android فقط. auto: بمنزلة always بمجرد أن يكون للهاتف وكيل وحساب، وإلا فبمنزلة open.",
   "How well agents can be reached": "مدى إمكانية الوصول إلى الوكلاء",
   "The run could not be started. Details: {details}": "تعذّر بدء التشغيل. التفاصيل: {details}",
   "The run could not be started.": "تعذّر بدء التشغيل.",

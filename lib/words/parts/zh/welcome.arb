@@ -122,8 +122,6 @@
   "welcomeNoteWebhookAbout": "地址以 :8642/v1/tasks 结尾。要启用它，请在“本机”中允许其他智能体连接。密钥保持不变。",
   "welcomeNoteSignal": "新的 Signal 消息会开启新对话",
   "welcomeNoteSignalAbout": "旧对话仍然可以阅读。",
-  "welcomeNoteAppleMessengers": "应用打开时才回复通讯应用",
-  "welcomeNoteAppleMessengersAbout": "服务器模式可让应用在充电时保持打开。点按此处试一试。",
   "welcomeNoteApple": "此版本没有 Linux",
   "welcomeNoteAppleAbout": "你的智能体无法再在此设备上运行命令。"
 }

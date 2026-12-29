@@ -791,7 +791,6 @@
   "Names of OpenClaw. They are refused on every device.": "Nazwy z OpenClaw. Każde urządzenie je odrzuca.",
   "Energy": "Energia",
   "When agents can be reached": "Kiedy agenci są dostępni",
-  "open: while the app is open. charging: also while the phone charges. always: all the time, on Android only. auto: always once the phone has an agent and an account, otherwise open.": "open: gdy aplikacja jest otwarta. charging: także gdy telefon się ładuje. always: cały czas, tylko na Androidzie. auto: always, gdy telefon ma agenta i konto, w przeciwnym razie open.",
   "How well agents can be reached": "Jak łatwo dotrzeć do agentów",
   "The run could not be started. Details: {details}": "Uruchomienie się nie powiodło. Szczegóły: {details}",
   "The run could not be started.": "Uruchomienie się nie powiodło.",

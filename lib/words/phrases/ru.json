@@ -791,7 +791,6 @@
   "Names of OpenClaw. They are refused on every device.": "Названия команд OpenClaw. Они запрещены на всех устройствах.",
   "Energy": "Энергопотребление",
   "When agents can be reached": "Когда агенты доступны",
-  "open: while the app is open. charging: also while the phone charges. always: all the time, on Android only. auto: always once the phone has an agent and an account, otherwise open.": "open: пока приложение открыто. charging: также пока телефон заряжается. always: всегда, только на Android. auto: всегда, когда на телефоне есть агент и аккаунт, иначе open.",
   "How well agents can be reached": "Насколько доступны агенты",
   "The run could not be started. Details: {details}": "Не удалось запустить. Подробности: {details}",
   "The run could not be started.": "Не удалось запустить.",

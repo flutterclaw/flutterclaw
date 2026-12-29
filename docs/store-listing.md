@@ -58,8 +58,8 @@ FlutterClaw is new from the ground up. Your agents, chats, accounts and routines
 • Backups, a lock for the app, and no analytics
 ```
 
-For the App Store leave out “also while the app is
-closed”, which iOS does not allow. The description of the App Store must not
+For the App Store write “also while the phone is locked” instead of “also while the
+app is closed”, because an iPhone that was swiped away does not answer. The description of the App Store must not
 name Android, so leave out the sentence about it.
 
 - **Category:** Productivity.

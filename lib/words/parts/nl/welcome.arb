@@ -122,8 +122,6 @@
   "welcomeNoteWebhookAbout": "Het eindigt op :8642/v1/tasks. Laat onder ‘Deze telefoon’ andere agents verbinding maken om het aan te zetten. De sleutel blijft dezelfde.",
   "welcomeNoteSignal": "Nieuwe Signal-berichten beginnen nieuwe chats",
   "welcomeNoteSignalAbout": "De oude chats kun je nog lezen.",
-  "welcomeNoteAppleMessengers": "Berichtenapps worden beantwoord zolang de app open is",
-  "welcomeNoteAppleMessengersAbout": "De servermodus houdt de app open aan een oplader. Tik hier om het uit te proberen.",
   "welcomeNoteApple": "Linux zit niet in deze versie",
   "welcomeNoteAppleAbout": "Je agents kunnen op dit apparaat geen commando’s meer uitvoeren."
 }

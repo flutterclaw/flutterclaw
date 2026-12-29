@@ -122,8 +122,6 @@
   "welcomeNoteWebhookAbout": "주소는 :8642/v1/tasks로 끝나요. 켜려면 “이 휴대폰”에서 다른 에이전트의 연결을 허용하세요. 키는 그대로예요.",
   "welcomeNoteSignal": "새 Signal 메시지는 새 채팅으로 시작돼요",
   "welcomeNoteSignalAbout": "이전 채팅은 계속 읽을 수 있어요.",
-  "welcomeNoteAppleMessengers": "메신저에는 앱이 열려 있는 동안 답해요",
-  "welcomeNoteAppleMessengersAbout": "서버 모드는 충전기에 연결한 채 앱을 열어 둬요. 여기를 탭해 써 보세요.",
   "welcomeNoteApple": "이 버전에는 Linux가 없어요",
   "welcomeNoteAppleAbout": "에이전트는 더 이상 이 기기에서 명령어를 실행할 수 없어요."
 }

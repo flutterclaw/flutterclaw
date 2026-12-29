@@ -122,8 +122,6 @@
   "welcomeNoteWebhookAbout": "Sie endet auf :8642/v1/tasks. Lass unter „Dieses Telefon“ andere Agenten sich verbinden, um sie zu aktivieren. Der Schlüssel bleibt derselbe.",
   "welcomeNoteSignal": "Neue Signal-Nachrichten beginnen neue Chats",
   "welcomeNoteSignalAbout": "Die alten Chats kannst du weiter lesen.",
-  "welcomeNoteAppleMessengers": "Messenger werden beantwortet, während die App geöffnet ist",
-  "welcomeNoteAppleMessengersAbout": "Der Servermodus hält sie am Ladegerät geöffnet. Tippe hier, um ihn zu testen.",
   "welcomeNoteApple": "Linux ist nicht in dieser Version",
   "welcomeNoteAppleAbout": "Deine Agenten können auf diesem Gerät keine Befehle mehr ausführen."
 }
