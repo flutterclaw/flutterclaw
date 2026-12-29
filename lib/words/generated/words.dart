@@ -12070,12 +12070,6 @@ abstract class Words {
   /// **'All its agents'**
   String get lendingEveryAgent;
 
-  /// No description provided for @lendingAddMachine.
-  ///
-  /// In en, this message translates to:
-  /// **'Connect a machine'**
-  String get lendingAddMachine;
-
   /// Header: what agents of other machines did on this phone
   ///
   /// In en, this message translates to:
@@ -17806,12 +17800,6 @@ abstract class Words {
   /// **'{names} and others'**
   String serverConnectWhy(String names);
 
-  /// {names} are one or more messengers
-  ///
-  /// In en, this message translates to:
-  /// **'Connect {names}'**
-  String serverConnectLast(String names);
-
   /// Two facts about one thing, such as how a messenger is and when the last message came: “Connected · 14:02”. Only the sign in between needs translation
   ///
   /// In en, this message translates to:
@@ -21561,12 +21549,6 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Alarms, notifications, music, and opening apps'**
   String get toolsetPhoneMore;
-
-  /// What an agent can use: the screen of the phone
-  ///
-  /// In en, this message translates to:
-  /// **'Screen'**
-  String get toolsetScreen;
 
   /// No description provided for @toolsetScreenMore.
   ///

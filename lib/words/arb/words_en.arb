@@ -7884,7 +7884,6 @@
   "@lendingEveryAgent": {
     "description": "A row that stands for every agent of an OpenClaw machine"
   },
-  "lendingAddMachine": "Connect a machine",
   "lendingHistory": "History",
   "@lendingHistory": {
     "description": "Header: what agents of other machines did on this phone"
@@ -11549,15 +11548,6 @@
       }
     }
   },
-  "serverConnectLast": "Connect {names}",
-  "@serverConnectLast": {
-    "description": "{names} are one or more messengers",
-    "placeholders": {
-      "names": {
-        "type": "String"
-      }
-    }
-  },
   "serverFacts": "{first} · {second}",
   "@serverFacts": {
     "description": "Two facts about one thing, such as how a messenger is and when the last message came: “Connected · 14:02”. Only the sign in between needs translation",
@@ -13366,10 +13356,6 @@
   "toolsetCameraMore": "Take photos while the app is open",
   "toolsetPhone": "This phone",
   "toolsetPhoneMore": "Alarms, notifications, music, and opening apps",
-  "toolsetScreen": "Screen",
-  "@toolsetScreen": {
-    "description": "What an agent can use: the screen of the phone"
-  },
   "toolsetScreenMore": "See other apps and tap in them for you",
   "toolsetNodes": "Other devices",
   "@toolsetNodes": {
