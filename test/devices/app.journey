@@ -140,7 +140,8 @@ ask hermes/sign-in
 tap Inbox
 see Which number does the other screen show?
 shot sign-in
-tap $answer
+# Not only the number, which can stand in the time of something else too.
+tap The other screen shows $answer
 ask hermes/say
 shot signed-in
 
