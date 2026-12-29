@@ -1,6 +1,7 @@
 import '../api/session.dart';
 import 'imported_chat.dart';
 import 'legacy_chats.dart';
+import 'messenger_chats.dart';
 import 'migration_journal.dart';
 import 'migration_progress.dart';
 import 'migration_report.dart';
@@ -25,29 +26,8 @@ final class ChatsImport {
   /// Session of a routine by its old id, to link the routine to it.
   final Map<String, String> sessionOfJob = {};
 
-  /// Ids of the chats with one person, by channel.
-  Map<String, Set<String>> get directChats {
-    final chats = <String, Set<String>>{};
-    for (final address in _done.map((chat) => chat.address)) {
-      if (address.chatId case final id? when address.chatType == 'direct') {
-        (chats[address.source] ??= {}).add(id);
-      }
-    }
-    return chats;
-  }
-
-  /// Ids of the groups with a conversation, by channel. On Discord version 1 did
-  /// not write down which ones were groups, so there every chat may be one.
-  Map<String, Set<String>> get groups {
-    final groups = <String, Set<String>>{};
-    for (final address in _done.map((chat) => chat.address)) {
-      if (address.chatType != 'group' && address.source != 'discord') continue;
-      if (address.chatId case final id?) {
-        (groups[address.source] ??= {}).add(id);
-      }
-    }
-    return groups;
-  }
+  /// Those on messengers.
+  final MessengerChats messengers = MessengerChats();
 
   Future<void> run(
     LegacyChats chats, {
@@ -72,11 +52,27 @@ final class ChatsImport {
           },
         );
         _messages += outcome.messages;
-        if (outcome.chat case final done?) _done.add(done);
+        if (outcome.chat case final done?) {
+          _done.add(done);
+          _noteMessenger(done, hasList: chats.hasList);
+        }
         _noteDamage(outcome);
       });
     }
     await _connect();
+  }
+
+  void _noteMessenger(ImportedChat chat, {required bool hasList}) {
+    final address = chat.address;
+    final id = address.chatId;
+    if (id == null) return;
+    messengers.add(
+      channel: address.source,
+      chatId: id,
+      isGroup: address.chatType == 'group',
+      isInUse: chat.isListed || !hasList,
+      usedAt: chat.endedAt,
+    );
   }
 
   void _noteDamage(ChatOutcome outcome) {

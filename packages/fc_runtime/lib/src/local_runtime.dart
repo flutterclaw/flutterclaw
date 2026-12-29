@@ -178,6 +178,7 @@ final class LocalRuntime implements ClawRuntime {
   final HomeClaim _claim;
   final http.Client? _ownedHttp;
   StreamSubscription<void>? _hubChanges;
+  ResultsLater? _results;
   Future<void>? _closing;
 
   @override
@@ -268,12 +269,8 @@ final class LocalRuntime implements ClawRuntime {
       throw StateError('The channels are attached already');
     }
     _kernel.channels = hub;
-    final results = ResultsLater.of(_kernel);
-    _hubChanges = hub.changes.listen((_) {
-      _announceChannels();
-      if (results != null) unawaited(results.look());
-    });
-    if (results != null) unawaited(results.look());
+    _hubChanges = hub.changes.listen((_) => _announceChannels());
+    _results = ResultsLater.of(_kernel)?..start();
     _announceChannels();
     _kernel.deliveries.flush();
   }
@@ -286,6 +283,7 @@ final class LocalRuntime implements ClawRuntime {
 
   Future<void> _close(Duration grace) async {
     await _hubChanges?.cancel();
+    _results?.stop();
     await _parts.stop(grace);
     // A paused listener must not keep the database open.
     unawaited(_kernel.events.close());

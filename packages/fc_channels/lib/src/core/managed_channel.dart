@@ -147,6 +147,7 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
     (adapter, cancel) => adapter is KnowsChats
         ? (adapter as KnowsChats).isPrivate(chatId, cancel: cancel)
         : Future.value(true),
+    isAboutMessage: true,
   );
 
   /// What the owner has to do something about.
@@ -192,6 +193,8 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
   void noteSent() => _lastSentAt = _env.clock.now();
 
   Future<void> start() => _changes.run(() async {
+    // The settings can have changed while the app was closed.
+    _settle();
     await _readSecrets();
     await _apply(force: true);
   });

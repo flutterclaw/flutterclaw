@@ -1,8 +1,13 @@
 import 'package:fc_core/fc_core.dart';
 
+import 'chat_address.dart';
+import 'legacy_chats.dart';
 import 'legacy_config.dart';
 import 'legacy_files.dart';
+import 'legacy_people.dart';
+import 'migration_progress.dart';
 import 'migration_report.dart';
+import 'open_access.dart';
 
 /// What version 1 said about WhatsApp, in the settings of version 2.
 ///
@@ -13,6 +18,7 @@ final class WhatsAppFromVersion1 {
   const WhatsAppFromVersion1({
     required this.settings,
     required this.names,
+    required this.open,
     required this.change,
   });
 
@@ -21,6 +27,9 @@ final class WhatsAppFromVersion1 {
 
   /// What people called themselves, by their id.
   final Map<String, String> names;
+
+  /// Null where version 1 did not answer everybody, or on the user's own number.
+  final OpenAccess? open;
 
   /// What is different now about who gets an answer.
   final AccessChange change;
@@ -67,11 +76,12 @@ enum AccessChange {
 };
 
 /// Null when [link], which is `whatsapp-auth`, has no account to go on with.
-/// [approved] are those the owner let in one by one, with their names.
+/// [people] and the private [chats] are those of version 1.
 WhatsAppFromVersion1? whatsAppOfVersion1(
   LegacyConfig config, {
   required LegacyFiles? link,
-  required Map<String, String> approved,
+  required LegacyPeople people,
+  required Iterable<String> chats,
 }) {
   final credentials = asJsonMap(link?.readJson('creds.json').value);
   // Without the confirmation of the account there is no link.
@@ -93,25 +103,34 @@ WhatsAppFromVersion1? whatsAppOfVersion1(
   };
   final policy = channel.str('dm_policy') ?? 'pairing';
   final (access, change) = accessOfVersion1(policy, listed, isOwnNumber: isOwn);
-  final names = {
-    if (policy == 'pairing')
-      for (final MapEntry(:key, :value) in approved.entries)
-        _idOf(key, numbers): value,
-  };
-  final allowed = {
+  String idOf(String written) => _idOf(written, numbers);
+  final byId = people.withIds(idOf);
+  final own = '$number@$_server';
+  final isOpen = answeredEverybody(policy, listed);
+  final known = {
     for (final sender in listed)
-      if (sender != '*') _idOf(sender, numbers),
-    ...names.keys,
-  }.toList()..sort();
+      if (sender != '*') idOf(sender),
+    if (policy == 'pairing' || isOpen) ...byId.approved.keys,
+  };
+  // On their own number the user is known, and the others are not.
+  final open = isOpen && !isOwn
+      ? OpenAccess.of(
+          'whatsapp',
+          chats: chats.map(idOf).where((id) => id != own),
+          known: known,
+        )
+      : null;
+  final allowed = {...known, ?open?.letIn}.toList()..sort();
   return WhatsAppFromVersion1(
     settings: {
       'account': number,
       'mode': isOwn ? 'self' : 'number',
       'dm_policy': access,
-      if (isOwn) 'owners': ['self', '$number@$_server'],
+      if (isOwn) 'owners': ['self', own],
       if (allowed.isNotEmpty) 'allow_from': allowed,
     },
-    names: names,
+    names: byId.namesOf({...allowed, ...?open?.people}),
+    open: open,
     change: change,
   );
 }
@@ -120,39 +139,35 @@ WhatsAppFromVersion1? whatsAppOfVersion1(
 /// phone that had moved in before this version could take the link over.
 /// [oldDirectory] is where the settings of version 1 were, if they still are.
 /// Null when there is no link to go on with.
-Map<String, Object?>? version1WhatsAppSettings({
+Future<Map<String, Object?>?> version1WhatsAppSettings({
   required String whatsAppDirectory,
   required String oldDirectory,
-}) {
+}) async {
   LegacyFiles? open(String directory) =>
       LegacyFiles.open(directory, onUnreadable: (_) {});
   final old = open(oldDirectory);
   final found = whatsAppOfVersion1(
     LegacyConfig.of(asJsonMap(old?.readJson('config.json').value) ?? const {}),
     link: open(whatsAppDirectory),
-    approved: old == null ? const {} : approvedPeople(old, 'whatsapp'),
+    people: old == null
+        ? const LegacyPeople()
+        : LegacyPeople.on(old, 'whatsapp'),
+    chats: old == null ? const [] : await _privateChatsIn(old),
   );
   return found == null ? null : {...found.settings, 'enabled': true};
 }
 
-/// People the user let in one by one, by their id. The first versions did not
-/// store their names.
-Map<String, String> approvedPeople(
-  LegacyFiles files,
-  String channel, {
-  void Function(String path)? onDamaged,
-}) {
-  final path = 'credentials/$channel-allowFrom.json';
-  final file = files.readJson(path);
-  if (file.isDamaged && file.value == null) onDamaged?.call(path);
-  return {
-    if (file.value case final List<Object?> people)
-      for (final person in people)
-        if (person is String && person.trim().isNotEmpty)
-          person.trim(): ''
-        else if (asJsonMap(person) case final json?)
-          ?json.text('id'): json.str('name') ?? '',
-  };
+/// Ids of the private chats on WhatsApp in the data directory of version 1.
+Future<List<String>> _privateChatsIn(LegacyFiles files) async {
+  const book = ChatAddressBook(agents: {}, activeAgent: '', numbers: {});
+  final found = await LegacyChats.find(files, Pace(const SystemClock(), null));
+  return [
+    for (final chat in found.all)
+      if (chat.keyIn(files) case final key?)
+        if (book.find(key) case final address
+            when address.source == 'whatsapp' && address.chatType == 'direct')
+          address.chatId!,
+  ];
 }
 
 /// Those `…@s.whatsapp.net` ids that belong to a `…@lid`, by the latter, as far

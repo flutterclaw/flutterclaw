@@ -77,12 +77,13 @@ final class Bench {
     phone.runtime.attachChannels(hub);
   }
 
-  /// The process dies now, and starts again.
-  Future<void> crash() async {
+  /// The process dies now, and starts again after [meanwhile].
+  Future<void> crash({Future<void> Function()? meanwhile}) async {
     final old = hub;
     channel.cutOff();
     await phone.crash();
     await old.close();
+    await meanwhile?.call();
     _attach();
     await hub.start();
     await until(() => hub.canSend(channel.id));

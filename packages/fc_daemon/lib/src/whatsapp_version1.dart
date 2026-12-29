@@ -72,7 +72,7 @@ final class Version1WhatsApp {
 
   /// The owner wants to go on with the link of version 1.
   Future<void> accept() async {
-    final settings = version1WhatsAppSettings(
+    final settings = await version1WhatsAppSettings(
       whatsAppDirectory: _directory.path,
       oldDirectory: '$_documents/flutterclaw',
     );

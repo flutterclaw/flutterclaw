@@ -30,40 +30,33 @@ void main() {
   });
 
   test('results go to the only chat there is, as in version 1', () async {
-    Future<String> morningOf(void Function(MovedPhone phone) change) async {
+    Future<String> morningWith(JsonMap telegram) async {
       const others = {'discord': null, 'slack': null};
       final phone = MovedPhone('moved')
         ..changeOld({'channels': others})
-        ..change({'channels': others});
-      change(phone);
+        ..change({
+          'channels': {...others, 'telegram': telegram},
+        });
       await phone.moveRest();
       return (await phone.contents()).routines['morning']!;
     }
 
-    expect(await morningOf((_) {}), endsWith('| telegram'));
+    expect(await morningWith({}), endsWith('| telegram'));
     expect(
-      await morningOf(
-        (phone) => phone.change({
-          'channels': {
-            'telegram': {
-              'allow_from': ['100', '200'],
-            },
-          },
-        }),
-      ),
-      endsWith('| null'),
-      reason: 'somebody else would read them',
+      await morningWith({
+        'allow_from': ['100', '200'],
+      }),
+      endsWith('| telegram'),
+      reason: 'whoever came later has a chat of their own',
     );
     expect(
-      await morningOf(
-        (phone) => phone.change({
-          'channels': {
-            'telegram': {'enabled': false},
-          },
-        }),
-      ),
+      await morningWith({
+        'allow_from': ['200'],
+      }),
       endsWith('| null'),
+      reason: 'they may not write any more',
     );
+    expect(await morningWith({'enabled': false}), endsWith('| null'));
   });
 
   test('a gateway that was turned off does not open to the network', () async {

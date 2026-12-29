@@ -38,21 +38,26 @@ void main() {
         rules: {'allow_from': null, 'owners': null, ...rules},
       );
 
+  MessageReceived message(
+    String text,
+    ChatRef chat, {
+    String from = 'eve',
+    bool isBot = false,
+  }) => MessageReceived(
+    id: bench.channel.nextId(),
+    chat: chat,
+    sender: SenderRef(id: from, name: 'Name of $from', isBot: isBot),
+    at: DateTime.now().toUtc(),
+    text: text,
+    isForUs: chat.kind == ChatKind.direct,
+  );
+
   Future<void> write(
     String text,
     ChatRef chat, {
     String from = 'eve',
     bool isBot = false,
-  }) => bench.channel.deliver(
-    MessageReceived(
-      id: bench.channel.nextId(),
-      chat: chat,
-      sender: SenderRef(id: from, name: 'Name of $from', isBot: isBot),
-      at: DateTime.now().toUtc(),
-      text: text,
-      isForUs: chat.kind == ChatKind.direct,
-    ),
-  );
+  }) => bench.channel.deliver(message(text, chat, from: from, isBot: isBot));
 
   ChatRef private(String id) => ChatRef(id: id, kind: ChatKind.direct);
   final thread = ChatRef(
@@ -236,6 +241,17 @@ void main() {
         expect(bench.view.names, {'eve': 'Name of eve'});
       });
     }
+
+    test('the only one is let in while nothing can go out yet', () async {
+      wasOpen(chats: ['9001', 'g']);
+      await open(rules: {'dm_policy': 'open'});
+      bench.channel.isPrivate = (_) async => false;
+      await bench.hub.suspend();
+      bench.channel.waiting.add(message('Hi', private('9001')));
+      phone.host.wakes.wake();
+      await bench.sent(1);
+      expect(bench.settings['allow_from'], ['eve']);
+    });
 
     test('of several each is offered, and nobody let in', () async {
       wasOpen(chats: ['9001', '9002']);

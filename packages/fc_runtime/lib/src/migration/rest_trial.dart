@@ -11,6 +11,7 @@ import 'legacy_chats.dart';
 import 'legacy_config.dart';
 import 'legacy_files.dart';
 import 'lived_home.dart';
+import 'messenger_chats.dart';
 import 'migration_journal.dart';
 import 'migration_progress.dart';
 import 'new_home.dart';
@@ -36,6 +37,7 @@ final class RestTrial {
     required this.providers,
     required this.settings,
     required this.channels,
+    required this.routines,
     required this.webTasks,
     required this.numbers,
   });
@@ -54,7 +56,7 @@ final class RestTrial {
     final agents = AgentImport.plan(config, files);
     final numbers = numbersOfVersion1(whatsAppLink);
     final found = await LegacyChats.find(files, pace);
-    final chats = _OldChats(found, lived, agents, numbers);
+    final chats = _OldChats(files, found, lived, agents, numbers);
 
     final providers = ProviderImport(config, secrets, journal);
     await providers.run(files);
@@ -67,14 +69,17 @@ final class RestTrial {
       secrets,
       journal,
       home,
+      chats: chats.messengers,
       whatsAppLink: whatsAppLink,
     );
-    await channels.run(groups: chats.groups);
-    await RoutineImport(files, home, journal, now).run(
+    await channels.run();
+    final routines = RoutineImport(files, home, journal, now);
+    // Where results go depends on what the user has done since.
+    await routines.run(
       agents,
       heartbeat: config.section('heartbeat'),
       sessionOfJob: const {},
-      deliver: channels.onlyChat(chats.directChats),
+      deliver: null,
     );
     await LeftoverImport(
       files: files,
@@ -90,6 +95,7 @@ final class RestTrial {
       providers: providers,
       settings: settings,
       channels: channels,
+      routines: routines,
       webTasks: chats.webTasks,
       numbers: numbers,
     );
@@ -103,6 +109,7 @@ final class RestTrial {
   final ProviderImport providers;
   final SettingsImport settings;
   final ChannelImport channels;
+  final RoutineImport routines;
 
   /// The conversation of each name under which programs start tasks, by its key
   /// in `state.db`.
@@ -128,10 +135,11 @@ final class RestTrial {
   }
 }
 
-/// The conversations of version 1 that are still in the home, without opening
-/// one of them again.
+/// The conversations of version 1 that are still in the home, without reading
+/// them again.
 final class _OldChats {
   _OldChats(
+    LegacyFiles files,
     LegacyChats found,
     LivedHome home,
     List<PlannedAgent> agents,
@@ -145,13 +153,25 @@ final class _OldChats {
     );
     for (final chat in found.all) {
       final it = kept[TranscriptImport.endOfId(chat.id)];
-      if (it == null) continue;
-      if (numbers[it.chatId] ?? it.chatId case final id?) {
-        // Discord did not say which of its chats were groups.
-        if (it.chatType == 'group' || it.source == 'discord') {
-          (groups[it.source] ??= {}).add(id);
+      if (it == null) {
+        // The user has deleted it since, or there was never anything in it.
+        final address = switch (chat.keyIn(files)) {
+          final key? => book.find(key),
+          null => null,
+        };
+        if (address?.chatId case final id? when address!.chatType == 'direct') {
+          messengers.addGone(channel: address.source, chatId: id);
         }
-        if (it.chatType == 'direct') (directChats[it.source] ??= {}).add(id);
+        continue;
+      }
+      if (numbers[it.chatId] ?? it.chatId case final id?) {
+        messengers.add(
+          channel: it.source,
+          chatId: id,
+          isGroup: it.chatType == 'group',
+          isInUse: chat.entry != null || !found.hasList,
+          usedAt: it.usedAt,
+        );
       }
       // Version 1 went on with those that were still on its list.
       final key = chat.entry?.key;
@@ -163,8 +183,6 @@ final class _OldChats {
     }
   }
 
-  /// Ids of the chats, by channel.
-  final Map<String, Set<String>> groups = {};
-  final Map<String, Set<String>> directChats = {};
+  final MessengerChats messengers = MessengerChats();
   final Map<String, String> webTasks = {};
 }

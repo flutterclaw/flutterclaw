@@ -77,15 +77,15 @@ void main() {
     expect('${chef.model}', 'open-bigmodel-cn/hand-1');
     expect((chef.temperature, chef.maxTurns), (0.2, 90));
 
+    // What was due in the morning is in the chat where version 1 sent it.
+    final telegram = channels['telegram']!;
+    final sent = telegram.sent.map((message) => message.target.chatId);
+    await until(() => sent.isNotEmpty);
+    expect(sent, ['100']);
     // Without a word to it, as in version 1.
-    await channels['telegram']!.receive(
-      'Hello',
-      id: 'n1',
-      group: '-600',
-      isForUs: false,
-    );
-    await until(() => channels['telegram']!.sent.isNotEmpty);
-    expect(channels['telegram']!.sent.single.target.chatId, '-600');
+    await telegram.receive('Hello', id: 'n1', group: '-600', isForUs: false);
+    await until(() => sent.length > 1);
+    expect(sent.last, '-600');
   });
 
   test('what the user has done with 2.0.0 counts more', () async {

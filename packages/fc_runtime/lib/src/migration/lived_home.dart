@@ -73,6 +73,13 @@ final class LivedHome {
         _ => null,
       };
 
+  /// The people and groups on the messenger [id] that the user has turned down.
+  Set<String> deniedOn(String id) => {
+    ...?tryDecodeJsonObject(meta.read('app.channels.$id.requests'))
+        ?.object('denied')
+        ?.keys,
+  };
+
   /// The settings of [agent], or null when it is gone. Another one can have its
   /// id by now, but was made after those of version 1.
   ///
@@ -122,13 +129,15 @@ typedef KeptChat = ({
   String source,
   String? chatId,
   String? chatType,
+  DateTime usedAt,
 });
 
 /// All conversations of [home], by the last part of their id. For those of
 /// version 1 it was made from the name of the file.
 Map<String, KeptChat> keptChats(LivedHome home) => {
   for (final row in home.db.select(
-    'SELECT id, profile_name, source, chat_id, chat_type FROM sessions',
+    'SELECT id, profile_name, source, chat_id, chat_type, last_activity_at '
+    'FROM sessions',
   ))
     row.str('id').split('_').last: (
       id: row.str('id'),
@@ -136,5 +145,6 @@ Map<String, KeptChat> keptChats(LivedHome home) => {
       source: row.str('source'),
       chatId: row.strOrNull('chat_id'),
       chatType: row.strOrNull('chat_type'),
+      usedAt: row.time('last_activity_at'),
     ),
 };
