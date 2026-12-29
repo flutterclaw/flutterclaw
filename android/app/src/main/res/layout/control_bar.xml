@@ -102,13 +102,13 @@
             android:orientation="vertical"
             android:visibility="gone">
 
-            <EditText
+            <ai.flutterclaw.flutterclaw.screen.BarField
                 android:id="@+id/control_reply_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@drawable/control_field"
                 android:filterTouchesWhenObscured="true"
-                android:imeOptions="actionSend"
+                android:imeOptions="actionSend|flagNoExtractUi|flagNoFullscreen"
                 android:importantForAutofill="no"
                 android:inputType="textCapSentences|textAutoCorrect"
                 android:maxLength="4000"

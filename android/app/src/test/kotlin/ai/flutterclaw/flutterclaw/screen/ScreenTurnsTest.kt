@@ -11,18 +11,22 @@ import ai.flutterclaw.flutterclaw.R
 import android.content.ComponentName
 import android.content.Intent
 import android.content.IntentFilter
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.TextView
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import org.junit.Test
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
 /** Whose turn it is on the screen: that of the agent, or that of the user. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -269,5 +273,67 @@ class ScreenTurnsTest : ScreenTest() {
         assertFalse(send.isEnabled)
         settle(BarQuestion.PAUSE_MILLIS)
         assertTrue(send.isEnabled)
+    }
+
+    @Test
+    fun `back ends the writing and leaves the question`() {
+        showBar()
+        run { showQuestion(asked()) }
+        assertFalse(field.back(KeyEvent.ACTION_UP))
+        field.performClick()
+        // What else could be pressed makes room for the keyboard.
+        assertFalse(isVisible(R.id.control_answers))
+        assertTrue(field.back(KeyEvent.ACTION_DOWN))
+        assertTrue(hasKeys)
+        assertTrue(field.back(KeyEvent.ACTION_UP))
+        assertFalse(hasKeys)
+        assertTrue(isVisible(R.id.control_answers))
+        assertTrue(isVisible(R.id.control_question))
+        // The next one is for the app below.
+        assertFalse(field.back(KeyEvent.ACTION_UP))
+        assertEquals("paused", failure { snapshot(10, false) })
+    }
+
+    private fun EditText.back(action: Int) =
+        dispatchKeyEventPreIme(KeyEvent(action, KeyEvent.KEYCODE_BACK))
+
+    @Test
+    fun `the agent goes on when the system knows the app in front again`() {
+        val inbox = node(text = "Inbox")
+        show(inbox)
+        showBar()
+        run { snapshot(10, false) }
+        run { showQuestion(asked()) }
+        field.performClick()
+        shadowOf(service).setWindows(listOf(window(inbox, isActive = false)))
+        field.setText("At eight")
+        send.performClick()
+        settle(300)
+        assertEquals(1, events.filterIsInstance<ScreenQuestionAnswered>().size)
+        val turn = begin { awaitTurn() }
+        assertFalse(turn.isCompleted)
+        assertEquals("paused", (begin { snapshot(10, false) }.getCompletionExceptionOrNull() as NativeError).code)
+        show(inbox)
+        settle(100)
+        assertTrue(turn.getCompleted())
+        assertEquals(1, run { snapshot(10, false) }.elements.size)
+    }
+
+    @Test
+    @Config(qualifiers = "w400dp-h800dp-port")
+    fun `the question fits when the phone is turned`() {
+        showBar()
+        run { showQuestion(asked()) }
+        val text = bar.findViewById<TextView>(R.id.control_question_text)
+        val reply = bar.findViewById<LinearLayout>(R.id.control_reply)
+        assertEquals(280, text.maxHeight)
+        assertEquals(LinearLayout.VERTICAL, reply.orientation)
+        RuntimeEnvironment.setQualifiers("w800dp-h400dp-land")
+        application.onConfigurationChanged(application.resources.configuration)
+        assertEquals(140, text.maxHeight)
+        assertEquals(LinearLayout.HORIZONTAL, reply.orientation)
+        assertEquals(440, bar.findViewById<View>(R.id.control_question).layoutParams.width)
+        field.performClick()
+        assertEquals(24, text.maxHeight)
     }
 }

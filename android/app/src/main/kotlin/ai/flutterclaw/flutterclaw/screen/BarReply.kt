@@ -3,15 +3,15 @@ package ai.flutterclaw.flutterclaw.screen
 import ai.flutterclaw.fc_native.ScreenReply
 import ai.flutterclaw.flutterclaw.R
 import android.annotation.SuppressLint
-import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.ViewTreeObserver
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.Button
-import android.widget.EditText
-import android.widget.TextView
+import android.widget.LinearLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.doAfterTextChanged
@@ -22,15 +22,13 @@ import androidx.core.widget.doAfterTextChanged
  * [onWriting] says when that begins and ends.
  */
 internal class BarReply(private val bar: View, private val onWriting: (Boolean) -> Unit) {
-    private val block = bar.findViewById<View>(R.id.control_reply)
-    private val field = bar.findViewById<EditText>(R.id.control_reply_text)
+    private val block = bar.findViewById<LinearLayout>(R.id.control_reply)
+    private val field = bar.findViewById<BarField>(R.id.control_reply_text)
     private val send = bar.findViewById<Button>(R.id.control_reply_send)
-    private val question = bar.findViewById<TextView>(R.id.control_question_text)
     private val keyboard = bar.context.getSystemService(InputMethodManager::class.java)
 
     private var onSend: ((String) -> Unit)? = null
     private var hadKeyboard = false
-    private var questionHeight = 0
 
     var isWriting = false
         private set
@@ -49,11 +47,6 @@ internal class BarReply(private val bar: View, private val onWriting: (Boolean) 
         field.doAfterTextChanged { refresh() }
         field.setOnEditorActionListener { _, action, _ ->
             (action == EditorInfo.IME_ACTION_SEND).also { if (it) send() }
-        }
-        field.setOnKeyListener { _, key, event ->
-            val isBack = key == KeyEvent.KEYCODE_BACK && isWriting
-            if (isBack && event.action == KeyEvent.ACTION_UP) stop()
-            isBack
         }
         listenForTouch()
         send.setOnClickListener { send() }
@@ -98,6 +91,16 @@ internal class BarReply(private val bar: View, private val onWriting: (Boolean) 
         field.text = null
     }
 
+    /** Beside the field, the button leaves a row for the keyboard. */
+    fun lieDown(isLow: Boolean) {
+        block.orientation = if (isLow) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+        field.layoutParams = LinearLayout.LayoutParams(if (isLow) 0 else MATCH_PARENT, WRAP_CONTENT, if (isLow) 1f else 0f)
+        send.layoutParams = LinearLayout.LayoutParams(if (isLow) WRAP_CONTENT else MATCH_PARENT, WRAP_CONTENT).apply {
+            val gap = bar.resources.getDimensionPixelSize(R.dimen.control_bar_margin)
+            if (isLow) marginStart = gap else topMargin = gap
+        }
+    }
+
     private fun refresh() {
         send.isEnabled = isReady && !field.text.isNullOrBlank()
         send.alpha = if (send.isEnabled) 1f else FAINT
@@ -111,9 +114,7 @@ internal class BarReply(private val bar: View, private val onWriting: (Boolean) 
     private fun start() {
         if (isWriting || onSend == null) return
         isWriting = true
-        // With the keyboard there is less room for the question, which can still be scrolled.
-        questionHeight = question.maxHeight
-        question.maxHeight = bar.resources.displayMetrics.heightPixels * QUESTION_PERCENT / 100
+        field.onBack = ::stop
         onWriting(true)
         field.requestFocus()
         if (field.hasWindowFocus()) showKeyboard()
@@ -127,7 +128,7 @@ internal class BarReply(private val bar: View, private val onWriting: (Boolean) 
         if (!isWriting) return
         isWriting = false
         hadKeyboard = false
-        question.maxHeight = questionHeight
+        field.onBack = null
         keyboard.hideSoftInputFromWindow(field.windowToken, 0)
         field.clearFocus()
         onWriting(false)
@@ -135,7 +136,6 @@ internal class BarReply(private val bar: View, private val onWriting: (Boolean) 
 
     private companion object {
         const val MOST_LINES = 4
-        const val QUESTION_PERCENT = 15
         const val FAINT = 0.5f
     }
 }

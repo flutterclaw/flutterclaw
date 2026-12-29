@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * While an agent operates the phone the user sees the bar. They end it with its button or by
@@ -48,6 +49,9 @@ internal class Supervision(
 
     /** The user is asked something, here or anywhere else. */
     private var isAsked = false
+
+    /** The bar had the keys, and the system does not say yet which app has them now. */
+    private var isGivingBack = false
 
     /** The answer can be there before the agent hears of it, and the other way round. */
     private val waitsForAnswer get() = isAsked || bar?.asks == true
@@ -80,6 +84,8 @@ internal class Supervision(
         }
 
         override fun touchedElsewhere(event: MotionEvent) = this@Supervision.touchedElsewhere(event)
+
+        override fun wroteAnswer() = giveBack()
     }
 
     /** Whether the user can see the bar. */
@@ -114,6 +120,7 @@ internal class Supervision(
         isPaused = false
         isAsked = false
         wasUsed = false
+        isGivingBack = false
         refresh()
         shown.hide()
         context.unregisterReceiver(screenOff)
@@ -169,6 +176,23 @@ internal class Supervision(
         }
     }
 
+    /**
+     * For a moment no app is in front, and an agent that looks then would hear that there is
+     * nothing to see.
+     */
+    private fun giveBack() {
+        val shown = bar ?: return
+        isGivingBack = true
+        scope.launch {
+            withTimeoutOrNull(GIVE_BACK_MILLIS) {
+                while (appInFront() == null) delay(GIVE_BACK_PAUSE_MILLIS)
+            }
+            if (bar !== shown) return@launch
+            isGivingBack = false
+            refresh()
+        }
+    }
+
     private fun goOn() {
         release()
         refresh()
@@ -182,7 +206,7 @@ internal class Supervision(
     private fun refresh() {
         turn.value = when {
             bar?.isShown != true -> Turn.NOBODY
-            waitsForAnswer || isPaused -> Turn.USER
+            waitsForAnswer || isPaused || isGivingBack -> Turn.USER
             else -> Turn.AGENT
         }
         bar?.update(
@@ -234,6 +258,10 @@ internal class Supervision(
     companion object {
         /** The report of our own touch can come a little after it. */
         private const val ECHO_MILLIS = 300L
+
+        /** The system tells of its windows about twice a second. */
+        private const val GIVE_BACK_MILLIS = 2_000L
+        private const val GIVE_BACK_PAUSE_MILLIS = 50L
 
         /** `MotionEvent.FLAG_IS_ACCESSIBILITY_EVENT`, set by newer versions of Android and not public. */
         private const val FLAG_IS_ACCESSIBILITY_EVENT = 0x800
