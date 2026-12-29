@@ -1,10 +1,12 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:fc_channels/src/adapter/channel_adapter.dart';
 import 'package:fc_channels/src/shared/markdown.dart';
 import 'package:fc_channels/src/shared/written_out.dart';
 import 'package:fc_channels/src/whatsapp/whatsapp_files.dart';
 import 'package:fc_channels/src/whatsapp/whatsapp_format.dart';
+import 'package:fc_core/fc_core.dart' show CancelToken;
 import 'package:fc_llm/fc_llm.dart' show BlobRef, MediaPart;
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/testing.dart' show FakeTime;
@@ -100,10 +102,33 @@ void main() {
       expect(await after(WaRefusal.upload), isA<SendDeferred>());
     });
 
+    test('sends the same message again over the next connection when the first '
+        'one ended too early', () async {
+      final ids = <String>[];
+      var isLost = true;
+      final link = RecordingLink();
+      final cancel = CancelToken();
+      addTearDown(cancel.cancel);
+      agent.client.onSend = (_, message) async {
+        ids.add(message.id);
+        if (!isLost) return;
+        if (ids.length > 1) throw const WaNotSent(WaRefusal.offline);
+        agent.client.drop(const WaClosed(WaEnd.lost));
+        throw const WaNotSent(WaRefusal.unknown);
+      };
+      final sending = agent.send('Hello');
+      await expectLater(agent.run, throwsA(isA<ChannelProblem>()));
+      isLost = false;
+      agent.adapter.run(link, cancel).ignore();
+      expect(await sending, isA<SendSucceeded>());
+      expect(ids.toSet(), hasLength(1));
+      expect(agent.client.sent, hasLength(1));
+    });
+
     test('is uncertain when only a part arrived', () async {
       var count = 0;
       agent.client.onSend = (_, _) async {
-        if (++count == 2) throw const WaNotSent(WaRefusal.unknown);
+        if (++count >= 2) throw const WaNotSent(WaRefusal.unknown);
       };
       final outcome = await agent.send('A paragraph of words. ' * 400);
       expect(outcome, isA<SendUncertain>());

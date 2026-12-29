@@ -8,7 +8,8 @@ import 'package:fc_core/fc_core.dart';
 /// How much of the file is read. It has some hundred kilobytes.
 const int _longestFile = 8 << 20;
 
-/// The version that the page of WhatsApp Web loads today.
+/// The version that the page of WhatsApp Web loads today. Null when it does not say so,
+/// and an exception when it cannot be asked now.
 Future<int?> readRevision(CancelToken cancel) async {
   final client = HttpClient()
     // Other programs than a browser get a page that says so.
@@ -34,7 +35,11 @@ Future<int?> _read(HttpClient client) async {
     ..followRedirects = false
     ..headers.set('sec-fetch-site', 'none');
   final response = await request.close();
-  if (response.statusCode != HttpStatus.ok) return null;
+  final status = response.statusCode;
+  if (status == HttpStatus.tooManyRequests || status >= 500) {
+    throw HttpException('The page is not there now ($status)');
+  }
+  if (status != HttpStatus.ok) return null;
   final bytes = BytesBuilder(copy: false);
   await for (final part in response) {
     bytes.add(part);

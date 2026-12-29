@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:fc_whatsapp/src/api/closed.dart';
 import 'package:fc_whatsapp/src/connection/wa_version.dart';
 import 'package:fc_whatsapp/src/wire/node.dart';
@@ -96,6 +98,28 @@ void main() {
     expect(await phone.run().why, closedAs(WaEnd.outdated, 405));
     expect(world.server.revisionLookups, 1);
     expect(world.server.refusals, [405]);
+  });
+
+  test('is not outdated while nobody can look for a newer version', () async {
+    final world = await World.start();
+    final phone = await world.linkedPhone();
+    world.server
+      ..revisionTrouble = const SocketException('No network')
+      ..refusals.add(405);
+
+    final why = await phone.run().why;
+    expect(why, closedAs(WaEnd.lost));
+    expect(why.retryAfter, isNotNull);
+
+    world.server
+      ..revisionTrouble = null
+      ..newestRevision = WaVersion.newestKnown + 1
+      ..refusals.add(405);
+    await phone.online();
+    expect(
+      world.server.lastConnection.payload.userAgent!.version[2],
+      WaVersion.newestKnown + 1,
+    );
   });
 
   test('is outdated when the newer version is too old as well', () async {

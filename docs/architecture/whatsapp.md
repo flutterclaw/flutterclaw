@@ -33,7 +33,8 @@ goes to the server. If the app ends in between, a key is lost, which the other s
 A message that is sent is stored with that state for 14 days, because devices may ask for it
 again. Sending the same id again sends the stored message, whatever the caller says now. If
 the connection ends before the server answers, the outcome is *unknown*, and only the
-caller can decide to send again.
+caller can decide to send again. The channel does so over the next connection, if there is one within a
+minute (`SendAgain`): WhatsApp shows a message with the same id once.
 
 ## Whether the connection is there
 
@@ -141,7 +142,7 @@ are Opus on Android 10 and later. Older ones and iOS cannot write such files, so
 
 ## What is missing
 
-- Edited and deleted messages are not followed, and none are edited or deleted.
+- What people edit or delete is not followed.
 - A file that WhatsApp has deleted is gone. The phone of the sender is not asked for it.
 - The *reporting token*, with which people can prove to WhatsApp what they report, is not
   sent. The sources disagree about how it is made, and Baileys leaves it out of most messages

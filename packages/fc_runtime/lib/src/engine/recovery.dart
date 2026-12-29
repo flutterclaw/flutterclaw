@@ -1,5 +1,7 @@
 import 'package:logging/logging.dart';
 
+import '../api/channel.dart';
+import '../api/principal.dart';
 import '../api/prompt.dart';
 import '../api/session.dart';
 import '../kernel/kernel.dart';
@@ -38,6 +40,10 @@ final class Recovery {
   const Recovery(this._kernel);
 
   static const Duration _maxAge = Duration(hours: 1);
+
+  /// The same for a person who wrote in a messenger. They still wait for their
+  /// answer when the phone was off for a night, and cannot ask it to go on.
+  static const Duration _maxAgeInMessenger = Duration(hours: 24);
   static const int _maxResumes = 2;
 
   final Kernel _kernel;
@@ -111,19 +117,51 @@ final class Recovery {
         end(orphan, isExplained: true);
       } else {
         admissions.markUnknown(orphan.id);
+        _tellWriter(orphan);
       }
       return;
     }
     final startedAt = orphan.startedAt;
+    final maxAge = _isFromMessenger(orphan) ? _maxAgeInMessenger : _maxAge;
     final isRecent =
-        startedAt != null && _kernel.now.difference(startedAt) < _maxAge;
+        startedAt != null && _kernel.now.difference(startedAt) < maxAge;
     final wasSuspended = admissions.isSuspended(orphan.id);
     if (isRecent &&
         (wasSuspended || admissions.resumesOf(orphan.id) < _maxResumes)) {
       admissions.requeue(orphan.id, countsAsCrash: !wasSuspended);
     } else {
       end(orphan, isExplained: true);
+      _tellWriter(orphan);
     }
+  }
+
+  bool _isFromMessenger(Admission admission) {
+    final admissions = _kernel.store.admissions;
+    final prompt = admissions.promptOf(admission.id);
+    return prompt.deliver != null &&
+        !prompt.isHidden &&
+        admissions.principalOf(admission.id).surface == Surface.directMessage;
+  }
+
+  /// Whoever wrote in a messenger sees nothing of the app and would wait for
+  /// ever.
+  void _tellWriter(Admission admission) {
+    if (!_isFromMessenger(admission)) return;
+    final admissions = _kernel.store.admissions;
+    final isOwner = admissions.principalOf(admission.id).canApprove;
+    _kernel.deliveries.enqueueNow(
+      OutgoingMessage(
+        target: admissions.promptOf(admission.id).deliver!,
+        text: isOwner
+            ? _kernel.say('The app was closed before the answer was complete.')
+            : _kernel.say(
+                'Something went wrong and I could not answer. Try again in a '
+                'moment.',
+              ),
+      ),
+      sessionId: admission.sessionId,
+      admissionId: admission.id,
+    );
   }
 
   /// Carries out the user's decision about a prompt in the state `unknown`.
