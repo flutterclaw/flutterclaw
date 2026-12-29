@@ -37,6 +37,9 @@ sockets of the app, so a VPN and the rules of iOS apply. Names are resolved by t
 phone itself are refused, whichever way they are written, since the gateway of the app listens there. There is no IPv6 inside the
 machine; a server that has nothing else is reached through an address made up for it.
 
+**What was written** is saved as soon as a command has ended and no other follows at once, and within a few seconds while one goes on,
+because iOS ends an app without a word. The file system has a journal, so it is whole after an end at any moment.
+
 **The clock** is set with each command, so it is right also after iOS had stopped the app for hours.
 
 ## Building
@@ -57,10 +60,10 @@ A new version of Alpine is chosen in the app. Use the same one in `check/check.p
 
 ## Checking
 
-Needed: clang, lld, zlib and Python 3.
+Needed: clang, lld, zlib and Python 3, and for `--sanitize` the libraries of clang (`libclang-rt-18-dev` on Ubuntu).
 
 ```bash
-tool/iphone_linux/check/check.py                       # everything, a quarter of an hour
+tool/iphone_linux/check/check.py                       # everything, about five minutes
 tool/iphone_linux/check/check.py --only exit terminal  # what has this in its name
 tool/iphone_linux/check/check.py --sanitize            # compiled to find errors with memory
 ```
@@ -70,6 +73,32 @@ It installs Alpine with the packages of the app into a new disk, over the networ
 ways out of them, owners, the network, the clock after five hours of standstill, a cut-off installation, the processor while idle and
 the memory. Each check says how long it took. `--work` keeps the disk for the next run, `--machine` takes a kernel and an initrd
 from another place.
+
+## What it costs
+
+Measured on one core of a server with an Intel Xeon that others used as well, with 1 GB for the guest. No phone has run this yet.
+
+| What | Time |
+|---|---|
+| Start until the first command has ended | 0.2 s |
+| A command that does nothing | 17 ms |
+| Installing Alpine with its 55 packages, 31 MB over the network | 20 s |
+| `apk add nodejs tree` | 15 s |
+| `python3 -c pass` | 0.4 s |
+| A loop of a million rounds in Python | 2.6 s |
+| A loop of ten million rounds in Node | 1.3 s |
+| Cloning `expressjs/express`, 2 MB | 2.3 s |
+| Cloning `git/git-scm.com`, 170 MB with 42,000 files, with only 256 MB for the guest | 5 min |
+| `npm install express`, 65 packages | 1 to 1.5 min |
+| Reading and writing in a directory of the phone | 90 MB/s |
+| Downloading with TLS | 2 to 3 MB/s |
+
+Programs that calculate run some thirty to sixty times slower than on the computer itself. Idle, with a server in the background, it takes
+0.2 % of a core. The process of the check holds 41 MB after a start and 45 MB a minute after a program had used 600 MB.
+
+A profile shows the time in the instructions themselves. Room for more decoded pages (`CODE_PAGES`) made nothing faster.
+
+## The check of the processor
 
 `check/guest/instructions.c` runs about a million instructions with random operands. The sums in
 `instructions.expected` are what QEMU 11.1.4 made of the same program:
