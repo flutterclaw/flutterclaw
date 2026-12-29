@@ -408,7 +408,8 @@ JsonMap configSchemaIn(Phrases say) => {
           'title': say('Model'),
           'description': say(
             'Which model of this AI provider makes pictures. Without it, a '
-            'good one is chosen.',
+            'good one is chosen. Any server with the interface of OpenAI can '
+            'make them once its model is named here.',
           ),
         },
       },

@@ -21,6 +21,33 @@ List<WebRequest> imageRequests(Iterable<String?> sources) => [
       if (webUrlIn(source) case final address?) WebRequest(address),
 ];
 
+/// The bytes of the image at [url].
+Future<List<int>> fetchImage(
+  SafeHttp http,
+  Uri url,
+  ToolContext context, {
+  bool keepsToSite = false,
+}) async {
+  final response = await http.send(
+    'GET',
+    url,
+    cancel: context.cancel,
+    keepsToSite: keepsToSite,
+    headers: const {'Accept': 'image/*'},
+  );
+  final body = await response.read(maxBytes: _maxBytes);
+  if (!response.isOk) {
+    throw ToolFailure(
+      '${url.host} answered with an error (${response.status}).',
+      wasExecuted: true,
+    );
+  }
+  if (body.wasCut) {
+    throw const ToolFailure('The image is too large.', wasExecuted: true);
+  }
+  return body.bytes;
+}
+
 /// Loads an image from the workspace or the web and stores it, so that it can
 /// be shown to a model.
 Future<MediaPart> loadImage(
@@ -34,24 +61,12 @@ Future<MediaPart> loadImage(
   final String name;
   if (isRemoteImage(path)) {
     final url = parseWebUrl(path);
-    final response = await http.send(
-      'GET',
+    bytes = await fetchImage(
+      http,
       url,
-      cancel: context.cancel,
+      context,
       keepsToSite: context.keepsToSite,
-      headers: const {'Accept': 'image/*'},
     );
-    final body = await response.read(maxBytes: _maxBytes);
-    if (!response.isOk) {
-      throw ToolFailure(
-        '${url.host} answered with an error (${response.status}).',
-        wasExecuted: true,
-      );
-    }
-    if (body.wasCut) {
-      throw const ToolFailure('The image is too large.', wasExecuted: true);
-    }
-    bytes = body.bytes;
     name =
         url.pathSegments.where((part) => part.isNotEmpty).lastOrNull ?? 'image';
   } else if (path.startsWith('data:')) {

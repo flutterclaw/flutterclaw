@@ -81,6 +81,9 @@ final class Transcription {
 
 enum ImageShape { square, tall, wide }
 
+/// How carefully a picture is made. Better ones take longer and cost more.
+enum ImageQuality { low, medium, high }
+
 @immutable
 final class ImageRequest {
   const ImageRequest({
@@ -90,6 +93,7 @@ final class ImageRequest {
     this.shape = ImageShape.square,
     this.sources = const [],
     this.count = 1,
+    this.quality,
   });
 
   final ModelRef model;
@@ -99,6 +103,9 @@ final class ImageRequest {
   /// Pictures to change or to be guided by, the most important first.
   final List<MediaPart> sources;
   final int count;
+
+  /// Null leaves it to the model. Those that know no quality ignore it.
+  final ImageQuality? quality;
   final CancelToken cancel;
 }
 
@@ -112,10 +119,19 @@ final class MadeImage {
 
 @immutable
 final class MadeImages {
-  const MadeImages(this.images, {this.usage = LlmUsage.zero, this.costUsd});
+  const MadeImages(
+    this.images, {
+    this.addresses = const [],
+    this.usage = LlmUsage.zero,
+    this.costUsd,
+  });
 
-  /// At least one.
+  /// At least one, here or in [addresses].
   final List<MadeImage> images;
+
+  /// Where some servers leave their pictures for a while instead of sending
+  /// them.
+  final List<Uri> addresses;
   final LlmUsage usage;
   final double? costUsd;
 }

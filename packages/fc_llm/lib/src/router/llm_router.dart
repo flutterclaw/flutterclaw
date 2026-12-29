@@ -184,6 +184,7 @@ final class LlmRouter implements LlmBackend {
           shape: request.shape,
           sources: request.sources,
           count: request.count,
+          quality: request.quality,
           cancel: cancel,
         ),
       ),

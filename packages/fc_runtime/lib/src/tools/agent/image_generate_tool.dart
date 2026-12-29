@@ -69,6 +69,15 @@ final class ImageGenerateTool extends Tool
           max: _maxCount,
           fallback: 1,
         ),
+        'quality': oneOf(
+          const ['low', 'medium', 'high'],
+          'How carefully it is made. High takes longer and costs more. Not '
+          'every model knows it. Default: what the model finds best.',
+        ),
+        'model': text(
+          'Another model for pictures, when the user wants one. A result names '
+          'those there are.',
+        ),
       },
       required: ['prompt'],
     ),
@@ -120,8 +129,12 @@ final class ImageGenerateTool extends Tool
     if (addresses.length > _maxSources) {
       throw const ToolFailure('At most $_maxSources pictures can be given.');
     }
-    final models = mediaModelsFor(_kernel, MediaTask.makeImages);
-    if (models.isEmpty) throw ToolFailure(absenceReason ?? 'Not available.');
+    final all = mediaModelsFor(_kernel, MediaTask.makeImages);
+    if (all.isEmpty) throw ToolFailure(absenceReason ?? 'Not available.');
+    final models = switch (arguments.text('model')?.trim()) {
+      null || '' => all,
+      final name => [_chosen(name)],
+    };
     _count(context.turnId ?? context.agentId, count);
     final sources = [
       for (final address in addresses)
@@ -136,9 +149,22 @@ final class ImageGenerateTool extends Tool
         'portrait' => ImageShape.tall,
         _ => ImageShape.wide,
       },
+      quality: ImageQuality.values.asNameMap()[arguments.str('quality')],
       sources: sources,
       context: context,
     );
+  }
+
+  /// The model somebody has asked for, and no other in its place.
+  MediaModel _chosen(String name) {
+    final models = pictureModels(_kernel);
+    return models
+            .where((it) => '${it.ref}' == name || it.ref.model == name)
+            .firstOrNull ??
+        (throw ToolFailure(
+          'There is no model "${oneLine(name, 100)}" for pictures. There are: '
+          '${models.map((it) => it.ref).join(', ')}.',
+        ));
   }
 
   void _count(String turnId, int count) {
@@ -160,6 +186,7 @@ final class ImageGenerateTool extends Tool
     required int count,
     required String prompt,
     required ImageShape shape,
+    required ImageQuality? quality,
     required List<MediaPart> sources,
     required ToolContext context,
   }) async {
@@ -174,11 +201,17 @@ final class ImageGenerateTool extends Tool
             shape: shape,
             sources: sources,
             count: count,
+            quality: quality,
             cancel: context.cancel,
           ),
         );
         _kernel.store.transaction(() => _book(model.ref, made, context));
-        return await _result(made.images, prompt, model, context);
+        return await _result(
+          await _bytesOf(made, context),
+          prompt,
+          model,
+          context,
+        );
       } on LlmException catch (error) {
         if (context.cancel.isCancelled) throw const CancelledException();
         first ??= error;
@@ -233,19 +266,29 @@ final class ImageGenerateTool extends Tool
     _ => false,
   };
 
+  /// The pictures of [made], also those that are still on a server.
+  Future<List<List<int>>> _bytesOf(
+    MadeImages made,
+    ToolContext context,
+  ) async => [
+    for (final image in made.images) image.bytes,
+    for (final address in made.addresses)
+      await fetchImage(_http, address, context),
+  ];
+
   Future<ToolResult> _result(
-    List<MadeImage> images,
+    List<List<int>> images,
     String prompt,
     MediaModel model,
     ToolContext context,
   ) async {
     final shelf = AttachmentShelf(_kernel);
     final media = <MediaPart>[];
-    for (final (index, image) in images.indexed) {
-      final type = sniffImage(image.bytes);
+    for (final (index, bytes) in images.indexed) {
+      final type = sniffImage(bytes);
       if (type == null) continue;
       final stored = await _kernel.media.import(
-        Stream.value(image.bytes),
+        Stream.value(bytes),
         name:
             '${_nameOf(prompt)}${images.length > 1 ? '-${index + 1}' : ''}'
             '.${type.split('/').last.replaceFirst('jpeg', 'jpg')}',
@@ -269,11 +312,16 @@ final class ImageGenerateTool extends Tool
         wasExecuted: true,
       );
     }
+    final others = [
+      for (final other in pictureModels(_kernel))
+        if (other.ref != model.ref) other.ref,
+    ];
     return ToolResult(
       text: [
         'Made with ${model.ref.model}. The user gets to see:',
         for (final part in media) '- ${attachmentPlace(part)}',
         'To change one, give its path as image_url.',
+        if (others.isNotEmpty) 'Other models: ${others.join(', ')}.',
       ].join('\n'),
       media: media,
       summary: oneLine(prompt, 80),

@@ -29,6 +29,7 @@ List<MediaModel> mediaModelsFor(Kernel kernel, MediaTask task) {
       return const [];
     case '' || 'auto':
       return [
+        if (task == MediaTask.makeImages) ..._named(kernel, modelOf('')),
         for (final provider in kernel.models.providers)
           if (_hasKey(provider))
             ?_modelOf(
@@ -54,6 +55,48 @@ List<MediaModel> mediaModelsFor(Kernel kernel, MediaTask task) {
         ),
       ];
   }
+}
+
+/// The model called [name] in the settings, when nobody has said whose it is: of
+/// the provider that is known for it, or else of the servers the user added.
+List<MediaModel> _named(Kernel kernel, String? name) {
+  if (name == null) return const [];
+  final models = [
+    for (final provider in kernel.models.providers)
+      if (_hasKey(provider))
+        ?kernel.llm.mediaModel(
+          ModelRef(provider.id, name),
+          MediaTask.makeImages,
+        ),
+  ];
+  final known = [
+    for (final model in models)
+      if (kernel.llm
+          .mediaModels(model.ref.provider, MediaTask.makeImages)
+          .any((it) => it.ref == model.ref))
+        model,
+  ];
+  if (known.isNotEmpty) return known;
+  return [
+    for (final model in models)
+      if (_isCustom(kernel, model.ref.provider)) model,
+  ];
+}
+
+/// Every model that can make pictures with the accounts of the user, for an
+/// agent to choose from. Where the user has chosen a provider, only its models.
+List<MediaModel> pictureModels(Kernel kernel) {
+  const task = MediaTask.makeImages;
+  final first = mediaModelsFor(kernel, task);
+  final refs = <ModelRef>{};
+  return [
+    for (final model in [
+      ...first,
+      for (final provider in {for (final model in first) model.ref.provider})
+        ...kernel.llm.mediaModels(provider, task),
+    ])
+      if (refs.add(model.ref)) model,
+  ];
 }
 
 /// Ids of the connected providers that can do [task], in the order in which they

@@ -7,6 +7,7 @@ import '../http/llm_http.dart';
 import '../model/error.dart';
 import '../model/media_work.dart';
 import '../model/usage.dart';
+import '../provider/profile.dart';
 import '../provider/provider.dart';
 import '../transport/openai_chat.dart';
 import 'media_catalog.dart';
@@ -44,6 +45,7 @@ final class ImageMaker {
         _runner.send(provider, model.ref, wire, cancel: request.cancel),
     ]);
     final images = <MadeImage>[];
+    final addresses = <Uri>[];
     var usage = LlmUsage.zero;
     double? cost;
     for (final json in answers) {
@@ -51,13 +53,25 @@ final class ImageMaker {
           ? _geminiImages(json)
           : _listed(json);
       images.addAll(made);
+      final elsewhere = made.isEmpty ? _addressesIn(json) : const <Uri>[];
+      addresses.addAll(elsewhere);
       final used = mediaUsage(json);
       usage += used;
-      final price = imageCost(model, json, used, made.length);
+      final price = imageCost(
+        model,
+        json,
+        used,
+        made.length + elsewhere.length,
+      );
       if (price != null) cost = (cost ?? 0) + price;
     }
-    if (images.isEmpty) throw _refusal(answers.first);
-    return MadeImages(images, usage: usage, costUsd: cost);
+    if (images.isEmpty && addresses.isEmpty) throw _refusal(answers.first);
+    return MadeImages(
+      images,
+      addresses: addresses,
+      usage: usage,
+      costUsd: cost,
+    );
   }
 
   static WireRequest _openAi(
@@ -78,6 +92,10 @@ final class ImageMaker {
         ImageShape.tall => '1024x1536',
         ImageShape.wide => '1536x1024',
       },
+      'quality': ?request.quality?.name,
+      // OpenAI refuses the word, and sends pictures anyway. Others send only
+      // an address without it.
+      if (profileOf(provider).id != 'openai') 'response_format': 'b64_json',
       if (sources.isNotEmpty)
         'images': [
           for (final source in sources) {'image_url': source},
@@ -119,6 +137,7 @@ final class ImageMaker {
     'model': request.model.model,
     'prompt': request.prompt,
     'aspect_ratio': _ratioOf(request.shape),
+    'quality': ?request.quality?.name,
     if (sources.isNotEmpty)
       'input_references': [
         for (final source in sources)
@@ -173,6 +192,13 @@ final class ImageMaker {
         item.str('b64_json'),
         item.str('media_type') ?? item.str('mime_type'),
       ),
+  ];
+
+  static List<Uri> _addressesIn(JsonMap json) => [
+    for (final item in json.objects('data'))
+      if (Uri.tryParse(item.str('url') ?? '') case final address?
+          when address.isScheme('https') || address.isScheme('http'))
+        address,
   ];
 
   static List<MadeImage> _geminiImages(JsonMap json) => [

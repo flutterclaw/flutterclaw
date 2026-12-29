@@ -58,6 +58,12 @@ MediaRoute? routeOf(ProviderConfig provider, MediaTask task, ModelInfo info) {
       'openrouter' => MediaRoute.openRouterImages,
       'gemini' => MediaRoute.geminiImages,
       'xai' => MediaRoute.xaiImages,
+      // Many servers have this interface too. Only a model the user has named
+      // is tried there.
+      _
+          when provider.wire == WireFormat.openAiChat ||
+              provider.wire == WireFormat.openAiResponses =>
+        MediaRoute.openAiImages,
       _ => null,
     },
   };
