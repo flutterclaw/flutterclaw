@@ -4,7 +4,7 @@
 ///
 /// Where a column means the same as in the `state.db` of Hermes, it has the
 /// same name.
-const List<List<String>> migrations = [_v1, _v2, _v3, _v4, _v5];
+const List<List<String>> migrations = [_v1, _v2, _v3, _v4, _v5, _v6];
 
 const List<String> _v1 = [
   '''
@@ -475,4 +475,15 @@ CREATE TABLE cron_watches (
   marks TEXT,
   content TEXT
 )''',
+];
+
+/// An agent that named a toolset for a routine got these eight beside it, and
+/// the routine nothing else, though nobody had said so. "all" gives such a
+/// routine its ordinary tools back. A client that named others meant just those.
+const List<String> _v6 = [
+  r'''
+UPDATE cron_jobs SET toolsets = json_insert(toolsets, '$[#]', 'all')
+WHERE toolsets LIKE '["files","memory","skills","planning","terminal",'
+  || '"media","automation","discovery"%'
+''',
 ];
