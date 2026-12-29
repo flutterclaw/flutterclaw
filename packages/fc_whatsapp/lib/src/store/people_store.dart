@@ -57,6 +57,10 @@ final class PeopleStore {
     hosted: WaDomain.hosted,
   );
 
+  /// The address under which everything about a person is kept: the LID if it is
+  /// known, else the address as it is.
+  WaAddress mainOf(WaAddress address) => lidOf(address) ?? address;
+
   /// Stores that both are one person, in place of what was known about either.
   /// Gives whether that is new.
   ///
