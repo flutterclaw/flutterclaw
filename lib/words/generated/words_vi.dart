@@ -14221,12 +14221,6 @@ class WordsVi extends Words {
       'Những phiên đăng nhập trong trình duyệt của trợ lý không được chuyển sang.';
 
   @override
-  String get welcomeNoteSignal => 'Tin nhắn Signal mới sẽ mở đoạn chat mới';
-
-  @override
-  String get welcomeNoteSignalAbout => 'Các đoạn chat cũ vẫn còn để đọc.';
-
-  @override
   String get welcomeNoteAppleLinux => 'Phải cài lại Linux';
 
   @override

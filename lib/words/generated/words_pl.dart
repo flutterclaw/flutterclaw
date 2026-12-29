@@ -14514,12 +14514,6 @@ class WordsPl extends Words {
       'Logowania z przeglądarki Twoich agentów nie zostały przeniesione.';
 
   @override
-  String get welcomeNoteSignal => 'Nowe wiadomości Signal zaczynają nowe czaty';
-
-  @override
-  String get welcomeNoteSignalAbout => 'Stare czaty nadal można czytać.';
-
-  @override
   String get welcomeNoteAppleLinux => 'Linux trzeba zainstalować ponownie';
 
   @override

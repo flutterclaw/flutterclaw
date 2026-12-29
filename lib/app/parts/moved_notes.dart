@@ -322,11 +322,6 @@ MovedNote? _noteOf(
       words.welcomeNoteBrowser,
       words.welcomeNoteBrowserAbout,
     ),
-    MigrationNoticeKind.signalStartsAnew => MovedNote(
-      FcIcon.message,
-      words.welcomeNoteSignal,
-      words.welcomeNoteSignalAbout,
-    ),
   };
 }
 

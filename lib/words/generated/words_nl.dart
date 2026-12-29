@@ -14360,13 +14360,6 @@ class WordsNl extends Words {
       'Waar de browser van je agents was ingelogd, is niet overgezet.';
 
   @override
-  String get welcomeNoteSignal =>
-      'Nieuwe Signal-berichten beginnen nieuwe chats';
-
-  @override
-  String get welcomeNoteSignalAbout => 'De oude chats kun je nog lezen.';
-
-  @override
   String get welcomeNoteAppleLinux => 'Linux moet opnieuw worden geïnstalleerd';
 
   @override

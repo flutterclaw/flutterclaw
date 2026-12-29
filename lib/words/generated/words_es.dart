@@ -14341,14 +14341,6 @@ class WordsEs extends Words {
       'No se trajeron las sesiones iniciadas en el navegador de tus agentes.';
 
   @override
-  String get welcomeNoteSignal =>
-      'Los mensajes nuevos de Signal empiezan chats nuevos';
-
-  @override
-  String get welcomeNoteSignalAbout =>
-      'Los chats anteriores siguen ahí para leerlos.';
-
-  @override
   String get welcomeNoteAppleLinux => 'Hay que instalar Linux de nuevo';
 
   @override

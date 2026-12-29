@@ -25,9 +25,6 @@ final class ChatsImport {
   /// Session of a routine by its old id, to link the routine to it.
   final Map<String, String> sessionOfJob = {};
 
-  /// Where the conversations are from, such as `telegram` or the API.
-  Set<String> get sources => {for (final chat in _done) chat.address.source};
-
   /// Ids of the chats with one person, by channel.
   Map<String, Set<String>> get directChats {
     final chats = <String, Set<String>>{};

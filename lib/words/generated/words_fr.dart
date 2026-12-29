@@ -14418,14 +14418,6 @@ class WordsFr extends Words {
       'Les sessions ouvertes dans le navigateur de vos agents n’ont pas été transférées.';
 
   @override
-  String get welcomeNoteSignal =>
-      'Les nouveaux messages Signal ouvrent de nouvelles discussions';
-
-  @override
-  String get welcomeNoteSignalAbout =>
-      'Les anciennes discussions restent lisibles.';
-
-  @override
   String get welcomeNoteAppleLinux => 'Linux doit être réinstallé';
 
   @override

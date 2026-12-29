@@ -129,8 +129,6 @@
   "welcomeNotePluginsAbout": "Ahora lo hacen las habilidades y los servicios.",
   "welcomeNoteBrowser": "Inicia sesión otra vez en los sitios web",
   "welcomeNoteBrowserAbout": "No se trajeron las sesiones iniciadas en el navegador de tus agentes.",
-  "welcomeNoteSignal": "Los mensajes nuevos de Signal empiezan chats nuevos",
-  "welcomeNoteSignalAbout": "Los chats anteriores siguen ahí para leerlos.",
   "welcomeNoteAppleLinux": "Hay que instalar Linux de nuevo",
   "welcomeNoteAppleLinuxAbout": "El anterior no se pudo trasladar. Instala el nuevo cuando tus agentes deban ejecutar programas. Los archivos del anterior pasan a él."
 }

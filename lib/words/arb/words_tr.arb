@@ -3768,8 +3768,6 @@
   "welcomeNotePluginsAbout": "Bunu artık beceriler ve hizmetler yapıyor.",
   "welcomeNoteBrowser": "Web sitelerinde yeniden oturum açın",
   "welcomeNoteBrowserAbout": "Ajanlarınızın tarayıcısındaki açık oturumlar taşınmadı.",
-  "welcomeNoteSignal": "Yeni Signal mesajları yeni sohbet başlatır",
-  "welcomeNoteSignalAbout": "Eski sohbetler okunmak üzere hâlâ duruyor.",
   "welcomeNoteAppleLinux": "Linux’un yeniden yüklenmesi gerekiyor",
   "welcomeNoteAppleLinuxAbout": "Eskisi taşınamadı. Ajanlarınızın program çalıştırması gerektiğinde yenisini yükleyin. Eskisindeki dosyalar yenisine taşınır.",
   "whenNow": "şimdi",

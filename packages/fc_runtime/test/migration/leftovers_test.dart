@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
@@ -17,7 +19,6 @@ void main() {
     MigrationNoticeKind.actionCenterKept,
     MigrationNoticeKind.pluginsLeftOut,
     MigrationNoticeKind.browserSignInsLeftOut,
-    MigrationNoticeKind.signalStartsAnew,
   };
 
   test('what stays behind is named to who had it', () async {
@@ -36,7 +37,6 @@ void main() {
     ]);
     legacy.write('workspace/plugins/weather/plugin.json', '{}');
     legacy.write('browser_profiles/default.json', '{}');
-    legacy.transcript('signal:+15550001111').user('Hi');
 
     final runtime = await phone.update();
     final report = readMigrationReport(phone.home)!;
@@ -83,6 +83,30 @@ void main() {
       File(p.join(workspace, 'action-center-version-1.md')).readAsStringSync(),
       contains('## New'),
     );
+  });
+
+  test('a report with a kind that is gone tells the others', () async {
+    final phone = UpdatedPhone();
+    phone.legacy.config({});
+    phone.legacy.write('workspace/plugins/weather/plugin.json', '{}');
+    await phone.migrate();
+    final file = File(p.join(phone.home, 'migration.json'));
+    final json = jsonDecode(file.readAsStringSync()) as JsonMap;
+    file.writeAsStringSync(
+      jsonEncode({
+        ...json,
+        'notices': [
+          // An earlier version did not go on with these chats.
+          {'kind': 'signalStartsAnew', 'values': <String, Object?>{}},
+          ...json.objects('notices'),
+        ],
+      }),
+    );
+
+    final report = readMigrationReport(phone.home)!;
+    expect(kindsOf(report), {MigrationNoticeKind.pluginsLeftOut});
+    expect(isRestMissing(phone.home), isFalse);
+    expect((await phone.open()).agents.all, isNotEmpty);
   });
 
   test('who had none of it hears nothing', () async {

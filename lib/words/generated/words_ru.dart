@@ -14508,12 +14508,6 @@ class WordsRu extends Words {
       'Входы на сайты, выполненные в браузере ваших агентов, не перенесены.';
 
   @override
-  String get welcomeNoteSignal => 'Новые сообщения Signal начинают новые чаты';
-
-  @override
-  String get welcomeNoteSignalAbout => 'Старые чаты по-прежнему можно читать.';
-
-  @override
   String get welcomeNoteAppleLinux => 'Linux нужно установить заново';
 
   @override

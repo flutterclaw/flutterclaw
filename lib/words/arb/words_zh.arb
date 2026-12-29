@@ -3768,8 +3768,6 @@
   "welcomeNotePluginsAbout": "现在由技能和服务来完成这些事。",
   "welcomeNoteBrowser": "请重新登录网站",
   "welcomeNoteBrowserAbout": "智能体浏览器中的登录状态没有迁移过来。",
-  "welcomeNoteSignal": "新的 Signal 消息会开启新对话",
-  "welcomeNoteSignalAbout": "旧对话仍然可以阅读。",
   "welcomeNoteAppleLinux": "需要重新安装 Linux",
   "welcomeNoteAppleLinuxAbout": "旧系统无法迁移。当你的智能体需要运行程序时，请安装新的系统。旧系统中的文件会移入新系统。",
   "whenNow": "刚刚",

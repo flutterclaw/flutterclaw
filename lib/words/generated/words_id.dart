@@ -14271,12 +14271,6 @@ class WordsId extends Words {
       'Sesi masuk di browser agen Anda tidak dipindahkan.';
 
   @override
-  String get welcomeNoteSignal => 'Pesan Signal baru memulai chat baru';
-
-  @override
-  String get welcomeNoteSignalAbout => 'Chat lama masih ada untuk dibaca.';
-
-  @override
   String get welcomeNoteAppleLinux => 'Linux harus dipasang lagi';
 
   @override

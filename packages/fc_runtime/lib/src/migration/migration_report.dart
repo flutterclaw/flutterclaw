@@ -121,9 +121,6 @@ enum MigrationNoticeKind {
 
   /// What the browser was signed in to was not brought over.
   browserSignInsLeftOut,
-
-  /// New messages on Signal do not continue the old conversations.
-  signalStartsAnew,
 }
 
 /// Why a routine is paused.
@@ -171,6 +168,7 @@ final class MigrationNotice {
 
   JsonMap toJson() => {'kind': kind.name, 'values': values};
 
+  /// Null for a kind that another version has and this one does not.
   static MigrationNotice? _fromJson(JsonMap json) {
     final kind = MigrationNoticeKind.values.asNameMap()[json.str('kind')];
     if (kind == null) return null;

@@ -3768,8 +3768,6 @@
   "welcomeNotePluginsAbout": "Vaardigheden en diensten doen dit nu.",
   "welcomeNoteBrowser": "Log opnieuw in op websites",
   "welcomeNoteBrowserAbout": "Waar de browser van je agents was ingelogd, is niet overgezet.",
-  "welcomeNoteSignal": "Nieuwe Signal-berichten beginnen nieuwe chats",
-  "welcomeNoteSignalAbout": "De oude chats kun je nog lezen.",
   "welcomeNoteAppleLinux": "Linux moet opnieuw worden geïnstalleerd",
   "welcomeNoteAppleLinuxAbout": "De oude kon niet worden overgezet. Installeer de nieuwe wanneer je agents programma’s moeten uitvoeren. De bestanden uit de oude gaan erin mee.",
   "whenNow": "nu",

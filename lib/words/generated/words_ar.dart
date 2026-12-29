@@ -14548,13 +14548,6 @@ class WordsAr extends Words {
       'لم يُنقل ما كان متصفح وكلائك قد سجّل الدخول إليه.';
 
   @override
-  String get welcomeNoteSignal => 'رسائل Signal الجديدة تبدأ محادثات جديدة';
-
-  @override
-  String get welcomeNoteSignalAbout =>
-      'المحادثات القديمة ما زالت موجودة للقراءة.';
-
-  @override
   String get welcomeNoteAppleLinux => 'يجب تثبيت Linux من جديد';
 
   @override

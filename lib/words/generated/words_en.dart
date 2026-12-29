@@ -14286,12 +14286,6 @@ class WordsEn extends Words {
       'What the browser of your agents was signed in to was not moved.';
 
   @override
-  String get welcomeNoteSignal => 'New Signal messages start new chats';
-
-  @override
-  String get welcomeNoteSignalAbout => 'The old chats are still there to read.';
-
-  @override
   String get welcomeNoteAppleLinux => 'Linux has to be installed again';
 
   @override

@@ -176,7 +176,7 @@ final class HomeBuilder {
       files: _files,
       home: _home,
       journal: _journal,
-    ).run(agents, chatSources: chats.sources);
+    ).run(agents);
 
     _pace.report(MigrationStep.checking, 0.93);
     final counts = MigrationCounts(

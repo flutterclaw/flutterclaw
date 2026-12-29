@@ -3768,8 +3768,6 @@
   "welcomeNotePluginsAbout": "Das übernehmen jetzt Fähigkeiten und Dienste.",
   "welcomeNoteBrowser": "Melde dich neu bei Websites an",
   "welcomeNoteBrowserAbout": "Die Anmeldungen im Browser deiner Agenten wurden nicht übernommen.",
-  "welcomeNoteSignal": "Neue Signal-Nachrichten beginnen neue Chats",
-  "welcomeNoteSignalAbout": "Die alten Chats kannst du weiter lesen.",
   "welcomeNoteAppleLinux": "Linux muss erneut installiert werden",
   "welcomeNoteAppleLinuxAbout": "Das alte konnte nicht übernommen werden. Installiere das neue, wenn deine Agenten Programme ausführen sollen. Die Dateien aus dem alten werden dorthin übernommen.",
   "whenNow": "jetzt",

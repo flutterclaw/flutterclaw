@@ -14299,13 +14299,6 @@ class WordsHi extends Words {
       'आपके एजेंटों का ब्राउज़र जहाँ साइन इन था, वह यहाँ नहीं लाया गया।';
 
   @override
-  String get welcomeNoteSignal => 'नए Signal मैसेज से नई चैट शुरू होती हैं';
-
-  @override
-  String get welcomeNoteSignalAbout =>
-      'पुरानी चैट पढ़ने के लिए अब भी मौजूद हैं।';
-
-  @override
   String get welcomeNoteAppleLinux => 'Linux फिर से इंस्टॉल करना होगा';
 
   @override

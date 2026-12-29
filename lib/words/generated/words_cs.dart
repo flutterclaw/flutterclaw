@@ -14455,12 +14455,6 @@ class WordsCs extends Words {
       'Přihlášení z prohlížeče vašich agentů se nepřenesla.';
 
   @override
-  String get welcomeNoteSignal => 'Nové zprávy ze Signal začínají nové chaty';
-
-  @override
-  String get welcomeNoteSignalAbout => 'Staré chaty si stále můžete přečíst.';
-
-  @override
   String get welcomeNoteAppleLinux => 'Linux je třeba nainstalovat znovu';
 
   @override

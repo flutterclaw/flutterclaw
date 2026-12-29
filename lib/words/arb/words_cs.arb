@@ -3768,8 +3768,6 @@
   "welcomeNotePluginsAbout": "Nahrazují je dovednosti a služby.",
   "welcomeNoteBrowser": "Přihlaste se na weby znovu",
   "welcomeNoteBrowserAbout": "Přihlášení z prohlížeče vašich agentů se nepřenesla.",
-  "welcomeNoteSignal": "Nové zprávy ze Signal začínají nové chaty",
-  "welcomeNoteSignalAbout": "Staré chaty si stále můžete přečíst.",
   "welcomeNoteAppleLinux": "Linux je třeba nainstalovat znovu",
   "welcomeNoteAppleLinuxAbout": "Starý nešlo přenést. Nainstalujte nový, až mají vaši agenti spouštět programy. Soubory ze starého se do něj přesunou.",
   "whenNow": "právě teď",

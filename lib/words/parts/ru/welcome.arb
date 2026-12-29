@@ -129,8 +129,6 @@
   "welcomeNotePluginsAbout": "Теперь это делают навыки и сервисы.",
   "welcomeNoteBrowser": "Войдите на сайты заново",
   "welcomeNoteBrowserAbout": "Входы на сайты, выполненные в браузере ваших агентов, не перенесены.",
-  "welcomeNoteSignal": "Новые сообщения Signal начинают новые чаты",
-  "welcomeNoteSignalAbout": "Старые чаты по-прежнему можно читать.",
   "welcomeNoteAppleLinux": "Linux нужно установить заново",
   "welcomeNoteAppleLinuxAbout": "Старую систему перенести не удалось. Установите новую, когда агентам понадобится запускать программы. Файлы из старой переедут в неё."
 }

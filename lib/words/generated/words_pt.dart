@@ -14429,14 +14429,6 @@ class WordsPt extends Words {
       'Os logins do navegador dos seus agentes não foram trazidos.';
 
   @override
-  String get welcomeNoteSignal =>
-      'Novas mensagens do Signal começam novas conversas';
-
-  @override
-  String get welcomeNoteSignalAbout =>
-      'As conversas antigas continuam disponíveis para leitura.';
-
-  @override
   String get welcomeNoteAppleLinux => 'O Linux precisa ser instalado de novo';
 
   @override

@@ -3768,8 +3768,6 @@
   "welcomeNotePluginsAbout": "Keahlian dan layanan kini melakukan ini.",
   "welcomeNoteBrowser": "Masuk lagi ke situs web",
   "welcomeNoteBrowserAbout": "Sesi masuk di browser agen Anda tidak dipindahkan.",
-  "welcomeNoteSignal": "Pesan Signal baru memulai chat baru",
-  "welcomeNoteSignalAbout": "Chat lama masih ada untuk dibaca.",
   "welcomeNoteAppleLinux": "Linux harus dipasang lagi",
   "welcomeNoteAppleLinuxAbout": "Yang lama tidak bisa dipindahkan. Pasang yang baru saat agen Anda perlu menjalankan program. File dari yang lama dipindahkan ke dalamnya.",
   "whenNow": "baru saja",

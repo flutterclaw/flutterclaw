@@ -14335,13 +14335,6 @@ class WordsTr extends Words {
       'Ajanlarınızın tarayıcısındaki açık oturumlar taşınmadı.';
 
   @override
-  String get welcomeNoteSignal => 'Yeni Signal mesajları yeni sohbet başlatır';
-
-  @override
-  String get welcomeNoteSignalAbout =>
-      'Eski sohbetler okunmak üzere hâlâ duruyor.';
-
-  @override
   String get welcomeNoteAppleLinux => 'Linux’un yeniden yüklenmesi gerekiyor';
 
   @override

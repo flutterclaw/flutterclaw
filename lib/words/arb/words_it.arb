@@ -3768,8 +3768,6 @@
   "welcomeNotePluginsAbout": "Ora lo fanno le abilità e i servizi.",
   "welcomeNoteBrowser": "Accedi di nuovo ai siti web",
   "welcomeNoteBrowserAbout": "Gli accessi effettuati nel browser dei tuoi agenti non sono stati trasferiti.",
-  "welcomeNoteSignal": "I nuovi messaggi di Signal iniziano nuove chat",
-  "welcomeNoteSignalAbout": "Le vecchie chat si possono ancora leggere.",
   "welcomeNoteAppleLinux": "Linux deve essere installato di nuovo",
   "welcomeNoteAppleLinuxAbout": "Quello vecchio non si è potuto trasferire. Installa quello nuovo quando i tuoi agenti devono eseguire programmi. I file di quello vecchio passano in quello nuovo.",
   "whenNow": "ora",

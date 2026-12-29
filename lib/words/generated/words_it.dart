@@ -14367,14 +14367,6 @@ class WordsIt extends Words {
       'Gli accessi effettuati nel browser dei tuoi agenti non sono stati trasferiti.';
 
   @override
-  String get welcomeNoteSignal =>
-      'I nuovi messaggi di Signal iniziano nuove chat';
-
-  @override
-  String get welcomeNoteSignalAbout =>
-      'Le vecchie chat si possono ancora leggere.';
-
-  @override
   String get welcomeNoteAppleLinux => 'Linux deve essere installato di nuovo';
 
   @override

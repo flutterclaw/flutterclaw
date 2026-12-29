@@ -13612,12 +13612,6 @@ class WordsZh extends Words {
   String get welcomeNoteBrowserAbout => '智能体浏览器中的登录状态没有迁移过来。';
 
   @override
-  String get welcomeNoteSignal => '新的 Signal 消息会开启新对话';
-
-  @override
-  String get welcomeNoteSignalAbout => '旧对话仍然可以阅读。';
-
-  @override
   String get welcomeNoteAppleLinux => '需要重新安装 Linux';
 
   @override

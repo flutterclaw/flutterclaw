@@ -13849,12 +13849,6 @@ class WordsJa extends Words {
   String get welcomeNoteBrowserAbout => 'エージェントのブラウザでサインインしていた状態は引き継がれませんでした。';
 
   @override
-  String get welcomeNoteSignal => 'Signalの新しいメッセージは新しいチャットになります';
-
-  @override
-  String get welcomeNoteSignalAbout => '以前のチャットは引き続き読むことができます。';
-
-  @override
   String get welcomeNoteAppleLinux => 'Linuxをもう一度インストールする必要があります';
 
   @override

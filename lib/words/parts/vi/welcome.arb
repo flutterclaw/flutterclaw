@@ -129,8 +129,6 @@
   "welcomeNotePluginsAbout": "Giờ kỹ năng và dịch vụ làm việc này.",
   "welcomeNoteBrowser": "Đăng nhập lại vào các trang web",
   "welcomeNoteBrowserAbout": "Những phiên đăng nhập trong trình duyệt của trợ lý không được chuyển sang.",
-  "welcomeNoteSignal": "Tin nhắn Signal mới sẽ mở đoạn chat mới",
-  "welcomeNoteSignalAbout": "Các đoạn chat cũ vẫn còn để đọc.",
   "welcomeNoteAppleLinux": "Phải cài lại Linux",
   "welcomeNoteAppleLinuxAbout": "Bản cũ không chuyển sang được. Hãy cài bản mới khi bạn muốn trợ lý chạy chương trình. Tệp từ bản cũ sẽ được chuyển vào đó."
 }

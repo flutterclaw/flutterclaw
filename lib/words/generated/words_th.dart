@@ -14126,12 +14126,6 @@ class WordsTh extends Words {
       'การลงชื่อเข้าใช้ในเบราว์เซอร์ของเอเจนต์ไม่ได้ถูกย้ายมา';
 
   @override
-  String get welcomeNoteSignal => 'ข้อความ Signal ใหม่จะเริ่มแชทใหม่';
-
-  @override
-  String get welcomeNoteSignalAbout => 'แชทเก่ายังเปิดอ่านได้';
-
-  @override
   String get welcomeNoteAppleLinux => 'ต้องติดตั้ง Linux ใหม่';
 
   @override

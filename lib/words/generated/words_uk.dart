@@ -14514,13 +14514,6 @@ class WordsUk extends Words {
       'Входи на сайти, виконані в браузері ваших агентів, не перенесено.';
 
   @override
-  String get welcomeNoteSignal =>
-      'Нові повідомлення Signal починають нові чати';
-
-  @override
-  String get welcomeNoteSignalAbout => 'Старі чати й далі можна читати.';
-
-  @override
   String get welcomeNoteAppleLinux => 'Linux треба встановити заново';
 
   @override

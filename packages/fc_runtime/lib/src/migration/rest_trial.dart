@@ -80,7 +80,7 @@ final class RestTrial {
       files: files,
       home: home,
       journal: journal,
-    ).run(agents, chatSources: chats.sources);
+    ).run(agents);
     return RestTrial._(
       config: config,
       agents: agents,
@@ -146,7 +146,6 @@ final class _OldChats {
     for (final chat in found.all) {
       final it = kept[TranscriptImport.endOfId(chat.id)];
       if (it == null) continue;
-      sources.add(it.source);
       if (numbers[it.chatId] ?? it.chatId case final id?) {
         // Discord did not say which of its chats were groups.
         if (it.chatType == 'group' || it.source == 'discord') {
@@ -167,6 +166,5 @@ final class _OldChats {
   /// Ids of the chats, by channel.
   final Map<String, Set<String>> groups = {};
   final Map<String, Set<String>> directChats = {};
-  final Set<String> sources = {};
   final Map<String, String> webTasks = {};
 }

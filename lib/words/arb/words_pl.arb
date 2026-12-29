@@ -3768,8 +3768,6 @@
   "welcomeNotePluginsAbout": "Robią to teraz umiejętności i usługi.",
   "welcomeNoteBrowser": "Zaloguj się ponownie na stronach",
   "welcomeNoteBrowserAbout": "Logowania z przeglądarki Twoich agentów nie zostały przeniesione.",
-  "welcomeNoteSignal": "Nowe wiadomości Signal zaczynają nowe czaty",
-  "welcomeNoteSignalAbout": "Stare czaty nadal można czytać.",
   "welcomeNoteAppleLinux": "Linux trzeba zainstalować ponownie",
   "welcomeNoteAppleLinuxAbout": "Starego nie dało się przenieść. Zainstaluj nowy, gdy agenci mają uruchamiać programy. Pliki ze starego zostaną do niego przeniesione.",
   "whenNow": "teraz",

@@ -35,12 +35,7 @@ final class LeftoverImport {
   final NewHome _home;
   final MigrationJournal _journal;
 
-  /// [chatSources] says where the conversations that were brought over are
-  /// from.
-  Future<void> run(
-    List<PlannedAgent> agents, {
-    required Set<String> chatSources,
-  }) async {
+  Future<void> run(List<PlannedAgent> agents) async {
     for (final agent in agents) {
       final workspace = agent.legacy.workspace;
       await _journal.guard(
@@ -55,10 +50,6 @@ final class LeftoverImport {
     }
     if (_files.list('browser_profiles').isNotEmpty) {
       _journal.note(MigrationNoticeKind.browserSignInsLeftOut);
-    }
-    // Version 1 knew people by their number, version 2 does by an id.
-    if (chatSources.contains('signal')) {
-      _journal.note(MigrationNoticeKind.signalStartsAnew);
     }
   }
 
