@@ -20,7 +20,6 @@
   "lendingLentNote": "Os agentes dessa máquina perguntam toda vez, exceto para mostrar uma notificação ou ver bateria, rede e armazenamento. Você pode mudar isso item por item.",
   "lendingLentNoteHermes": "Os agentes dessa máquina perguntam toda vez. Você pode mudar isso item por item.",
   "lendingEveryAgent": "Todos os agentes dela",
-  "lendingAddMachine": "Conectar uma máquina",
   "lendingHistory": "Histórico",
   "lendingSummaryNothing": "Nada",
   "lendingSummaryAsks": "Só depois de perguntar",

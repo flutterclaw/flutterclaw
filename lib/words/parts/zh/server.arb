@@ -61,7 +61,6 @@
   "serverMessengersWhy": "用你每天使用的应用给智能体发消息。",
   "serverConnect": "连接通讯应用",
   "serverConnectWhy": "{names}等",
-  "serverConnectLast": "连接 {names}",
   "serverFacts": "{first} · {second}",
   "serverConnections": "应用和电脑",
   "serverLan": "可从你的网络访问",

@@ -62,7 +62,7 @@ extension ToolsetWords on Words {
     'personal' => toolsetPersonal,
     'camera' => toolsetCamera,
     'phone' => toolsetPhone,
-    'screen' => toolsetScreen,
+    'screen' => appsTitle,
     'nodes' => toolsetNodes,
     _ => _readable(serviceOfToolset(id) ?? id),
   };

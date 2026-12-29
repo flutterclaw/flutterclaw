@@ -7181,9 +7181,6 @@ class WordsZh extends Words {
   String get lendingEveryAgent => '它的所有智能体';
 
   @override
-  String get lendingAddMachine => '连接主机';
-
-  @override
   String get lendingHistory => '历史记录';
 
   @override
@@ -10676,11 +10673,6 @@ class WordsZh extends Words {
   }
 
   @override
-  String serverConnectLast(String names) {
-    return '连接 $names';
-  }
-
-  @override
   String serverFacts(String first, String second) {
     return '$first · $second';
   }
@@ -12816,9 +12808,6 @@ class WordsZh extends Words {
 
   @override
   String get toolsetPhoneMore => '闹钟、通知、音乐和打开应用';
-
-  @override
-  String get toolsetScreen => '屏幕';
 
   @override
   String get toolsetScreenMore => '替你查看和点按其他应用';

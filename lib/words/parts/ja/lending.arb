@@ -20,7 +20,6 @@
   "lendingLentNote": "通知の表示と、バッテリー・ネットワーク・ストレージの確認を除き、そのマシンのエージェントは毎回あなたに確認します。項目ごとに変更できます。",
   "lendingLentNoteHermes": "そのマシンのエージェントは毎回あなたに確認します。項目ごとに変更できます。",
   "lendingEveryAgent": "すべてのエージェント",
-  "lendingAddMachine": "マシンを接続",
   "lendingHistory": "履歴",
   "lendingSummaryNothing": "なし",
   "lendingSummaryAsks": "確認してから",

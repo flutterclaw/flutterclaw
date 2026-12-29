@@ -7485,9 +7485,6 @@ class WordsTr extends Words {
   String get lendingEveryAgent => 'Tüm ajanları';
 
   @override
-  String get lendingAddMachine => 'Makine bağla';
-
-  @override
   String get lendingHistory => 'Geçmiş';
 
   @override
@@ -11184,11 +11181,6 @@ class WordsTr extends Words {
   }
 
   @override
-  String serverConnectLast(String names) {
-    return '$names bağla';
-  }
-
-  @override
   String serverFacts(String first, String second) {
     return '$first · $second';
   }
@@ -13473,9 +13465,6 @@ class WordsTr extends Words {
   @override
   String get toolsetPhoneMore =>
       'Alarmlar, bildirimler, müzik ve uygulama açma';
-
-  @override
-  String get toolsetScreen => 'Ekran';
 
   @override
   String get toolsetScreenMore =>

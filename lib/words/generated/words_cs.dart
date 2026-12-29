@@ -7518,9 +7518,6 @@ class WordsCs extends Words {
   String get lendingEveryAgent => 'Všichni jeho agenti';
 
   @override
-  String get lendingAddMachine => 'Připojit počítač';
-
-  @override
   String get lendingHistory => 'Historie';
 
   @override
@@ -11272,11 +11269,6 @@ class WordsCs extends Words {
   }
 
   @override
-  String serverConnectLast(String names) {
-    return 'Připojit: $names';
-  }
-
-  @override
   String serverFacts(String first, String second) {
     return '$first · $second';
   }
@@ -13571,9 +13563,6 @@ class WordsCs extends Words {
 
   @override
   String get toolsetPhoneMore => 'Budíky, oznámení, hudba a otevírání aplikací';
-
-  @override
-  String get toolsetScreen => 'Obrazovka';
 
   @override
   String get toolsetScreenMore => 'Vidět jiné aplikace a klepat v nich za vás';

@@ -7485,9 +7485,6 @@ class WordsIt extends Words {
   String get lendingEveryAgent => 'Tutti i suoi agenti';
 
   @override
-  String get lendingAddMachine => 'Collega una macchina';
-
-  @override
   String get lendingHistory => 'Cronologia';
 
   @override
@@ -11206,11 +11203,6 @@ class WordsIt extends Words {
   }
 
   @override
-  String serverConnectLast(String names) {
-    return 'Collega $names';
-  }
-
-  @override
   String serverFacts(String first, String second) {
     return '$first · $second';
   }
@@ -13501,9 +13493,6 @@ class WordsIt extends Words {
 
   @override
   String get toolsetPhoneMore => 'Sveglie, notifiche, musica e apertura di app';
-
-  @override
-  String get toolsetScreen => 'Schermo';
 
   @override
   String get toolsetScreenMore => 'Vedere altre app e toccarle per te';

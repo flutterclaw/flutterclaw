@@ -61,7 +61,6 @@
   "serverMessengersWhy": "راسل وكلاءك من تطبيق تستخدمه كل يوم.",
   "serverConnect": "ربط تطبيق مراسلة",
   "serverConnectWhy": "{names} وغيرها",
-  "serverConnectLast": "ربط {names}",
   "serverFacts": "{first} · {second}",
   "serverConnections": "التطبيقات وأجهزة الكمبيوتر",
   "serverLan": "يمكن الوصول إليه في شبكتك",

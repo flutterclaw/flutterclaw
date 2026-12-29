@@ -61,7 +61,6 @@
   "serverMessengersWhy": "Scrivi ai tuoi agenti da un’app che usi ogni giorno.",
   "serverConnect": "Collega un’app di messaggistica",
   "serverConnectWhy": "{names} e altre",
-  "serverConnectLast": "Collega {names}",
   "serverFacts": "{first} · {second}",
   "serverConnections": "App e computer",
   "serverLan": "Raggiungibile nella tua rete",

@@ -61,7 +61,6 @@
   "serverMessengersWhy": "毎日使っているアプリからエージェントに書けます。",
   "serverConnect": "メッセージアプリを接続",
   "serverConnectWhy": "{names}など",
-  "serverConnectLast": "{names}を接続",
   "serverFacts": "{first} · {second}",
   "serverConnections": "アプリとコンピュータ",
   "serverLan": "ネットワークから接続可能",

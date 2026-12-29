@@ -61,7 +61,6 @@
   "serverMessengersWhy": "Kirim pesan ke agen Anda dari aplikasi yang Anda pakai setiap hari.",
   "serverConnect": "Hubungkan aplikasi perpesanan",
   "serverConnectWhy": "{names} dan lainnya",
-  "serverConnectLast": "Hubungkan {names}",
   "serverFacts": "{first} · {second}",
   "serverConnections": "Aplikasi dan komputer",
   "serverLan": "Bisa dijangkau di jaringan Anda",

@@ -7454,9 +7454,6 @@ class WordsEn extends Words {
   String get lendingEveryAgent => 'All its agents';
 
   @override
-  String get lendingAddMachine => 'Connect a machine';
-
-  @override
   String get lendingHistory => 'History';
 
   @override
@@ -11155,11 +11152,6 @@ class WordsEn extends Words {
   }
 
   @override
-  String serverConnectLast(String names) {
-    return 'Connect $names';
-  }
-
-  @override
   String serverFacts(String first, String second) {
     return '$first · $second';
   }
@@ -13428,9 +13420,6 @@ class WordsEn extends Words {
   @override
   String get toolsetPhoneMore =>
       'Alarms, notifications, music, and opening apps';
-
-  @override
-  String get toolsetScreen => 'Screen';
 
   @override
   String get toolsetScreenMore => 'See other apps and tap in them for you';

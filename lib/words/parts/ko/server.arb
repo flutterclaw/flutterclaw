@@ -61,7 +61,6 @@
   "serverMessengersWhy": "매일 쓰는 앱에서 에이전트에게 메시지를 보내세요.",
   "serverConnect": "메신저 연결",
   "serverConnectWhy": "{names} 등",
-  "serverConnectLast": "{names} 연결",
   "serverFacts": "{first} · {second}",
   "serverConnections": "앱과 컴퓨터",
   "serverLan": "내 네트워크에서 접속 가능",

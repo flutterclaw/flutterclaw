@@ -61,7 +61,6 @@
   "serverMessengersWhy": "Schrijf aan je agents vanuit een app die je elke dag gebruikt.",
   "serverConnect": "Een berichtenapp koppelen",
   "serverConnectWhy": "{names} en andere",
-  "serverConnectLast": "{names} koppelen",
   "serverFacts": "{first} · {second}",
   "serverConnections": "Apps en computers",
   "serverLan": "Bereikbaar in je netwerk",

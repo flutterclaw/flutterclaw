@@ -70,7 +70,6 @@
   "@lendingEveryAgent": {
     "description": "A row that stands for every agent of an OpenClaw machine"
   },
-  "lendingAddMachine": "Connect a machine",
   "lendingHistory": "History",
   "@lendingHistory": {
     "description": "Header: what agents of other machines did on this phone"
