@@ -170,6 +170,32 @@ class WordsJa extends Words {
   String get accountsDefaultSaved => 'デフォルトのモデルを変更しました';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '独自のモデルがないすべてのエージェントが使います。独自のモデルを持つエージェントは$count個です。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return '$modelをすべてのエージェントで使いますか？';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return '独自のモデルを使用中: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'すべてで使う';
+
+  @override
+  String get accountsForAllNo => 'デフォルトのみ';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'デフォルトのモデルの提供元である$companyは、もう接続されていません。';
   }
@@ -12605,6 +12631,9 @@ class WordsJa extends Words {
 
   @override
   String get settingsAboutLine => 'このスマートフォンのエージェントも、ほかの場所にいるエージェントも。';
+
+  @override
+  String get settingsAboutWebsite => 'ウェブサイト';
 
   @override
   String get settingsAboutSource => 'ソースコード';

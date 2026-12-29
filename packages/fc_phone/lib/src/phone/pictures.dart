@@ -66,9 +66,9 @@ abstract interface class Camera {
   /// closed it.
   Future<ScannedCode?> scan({CancelToken? cancel});
 
-  /// Reads a code in a picture that is a file already. Null when it holds none.
-  /// Uses no camera and asks for nothing.
-  Future<ScannedCode?> readCode(String path);
+  /// Reads all codes in a picture that is a file already. Uses no camera and asks
+  /// for nothing.
+  Future<List<ScannedCode>> readCodes(String path);
 }
 
 @immutable
@@ -90,9 +90,13 @@ abstract interface class PhotoLibrary {
   });
 
   /// Lets the user choose. Empty when they closed it. Needs no permission.
+  ///
+  /// An [original] is the file as it is, whatever its size and format, with all
+  /// it says about itself, such as where it was taken.
   Future<List<PhoneFile>> pick({
     int limit = 10,
     int maxSize = 1600,
     double quality = 0.85,
+    bool original = false,
   });
 }

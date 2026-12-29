@@ -269,6 +269,7 @@
   "settingsLogError": "エラー",
   "settingsAboutVersion": "バージョン{version}（{build}）",
   "settingsAboutLine": "このスマートフォンのエージェントも、ほかの場所にいるエージェントも。",
+  "settingsAboutWebsite": "ウェブサイト",
   "settingsAboutSource": "ソースコード",
   "settingsAboutLicenses": "ライセンス",
   "settingsAboutThanks": "謝辞",

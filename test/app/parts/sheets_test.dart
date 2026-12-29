@@ -115,6 +115,51 @@ void main() {
     });
   }
 
+  test('a model that only looks like a listed one is offered by its name', () {
+    const menu = ModelMenu(
+      options: [
+        ModelOption(id: 'a/gpt-6-mini', name: 'GPT-6 mini', provider: 'a'),
+        ModelOption(id: 'b/other', name: 'other', provider: 'b'),
+      ],
+    );
+    List<String> typed(String text) => [
+      for (final model in typedModels(menu, text)) model.id,
+    ];
+    expect(typed('gpt-6'), ['a/gpt-6', 'b/gpt-6']);
+    expect(typed('gpt-6-mini'), isEmpty);
+    expect(typed('GPT-6-Mini'), isEmpty);
+    expect(typed('a/gpt-6-mini'), isEmpty);
+    expect(typed('b/gpt-6-mini'), ['b/gpt-6-mini']);
+  });
+
+  testWidgets('the row for a typed name stands below what was found', (
+    tester,
+  ) async {
+    final app = TestApp();
+    await app.pump(
+      tester,
+      home: _opener(
+        (context) => showModelSheet(
+          context,
+          machine: app.machine,
+          modelId: null,
+          onModel: (_) {},
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    final like = app.machine.models.menu.value.options.first;
+    final text = like.id.split('/').last;
+    await tester.enterText(
+      find.byType(EditableText),
+      text.substring(0, text.length - 1),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(like.name), findsOneWidget);
+    expect(find.byType(TypedModelRow), findsWidgets);
+  });
+
   testWidgets('a model is chosen with a tap, an effort beside it', (
     tester,
   ) async {

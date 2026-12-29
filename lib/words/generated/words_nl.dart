@@ -179,6 +179,35 @@ class WordsNl extends Words {
   String get accountsDefaultSaved => 'Standaardmodel gewijzigd';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Wordt gebruikt door elke agent zonder eigen model. $count agents hebben een eigen model.',
+      one:
+          'Wordt gebruikt door elke agent zonder eigen model. $count agent heeft een eigen model.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return '$model voor alle agents gebruiken?';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return 'Met een eigen model: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'Voor alle gebruiken';
+
+  @override
+  String get accountsForAllNo => 'Alleen de standaard';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'Het standaardmodel is van $company, en die is niet meer gekoppeld.';
   }
@@ -13041,6 +13070,9 @@ class WordsNl extends Words {
   @override
   String get settingsAboutLine =>
       'Je agents, op deze telefoon en waar ze ook wonen.';
+
+  @override
+  String get settingsAboutWebsite => 'Website';
 
   @override
   String get settingsAboutSource => 'Broncode';

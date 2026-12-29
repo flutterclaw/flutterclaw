@@ -78,6 +78,10 @@ abstract interface class Player {
   /// that is over: the sound of other apps cannot be moved.
   Future<void> seek(Duration place);
 
+  /// What was given to [play] and is not over yet, or null. No app sees what
+  /// others play.
+  Future<SoundNow?> now();
+
   /// The volume of the phone, between 0 and 1. Null where an app cannot tell or
   /// change it.
   Future<double?> volume([double? value]);
@@ -85,6 +89,29 @@ abstract interface class Player {
   /// The volume of what is given to [play], also of what comes later, between 0
   /// and 1. The volume of the phone stays as it is.
   Future<double> ownVolume([double? value]);
+}
+
+/// Where the sound is that the app plays.
+@immutable
+final class SoundNow {
+  const SoundNow({
+    required this.isPlaying,
+    this.isLoading = false,
+    this.title,
+    this.place = Duration.zero,
+    this.length,
+  });
+
+  /// False while it is paused.
+  final bool isPlaying;
+
+  /// Whether it has not begun, as its address has not answered yet.
+  final bool isLoading;
+  final String? title;
+  final Duration place;
+
+  /// Null when the file does not say, as with a radio station.
+  final Duration? length;
 }
 
 enum MediaKey { play, pause, playPause, next, previous, stop }

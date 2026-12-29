@@ -48,6 +48,7 @@ final class _Library implements PhotoLibrary {
     int limit = 10,
     int maxSize = 1600,
     double quality = 0.85,
+    bool original = false,
   }) => throw UnimplementedError();
 }
 

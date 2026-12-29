@@ -67,6 +67,7 @@ class AboutPage extends ConsumerWidget {
         SliverToBoxAdapter(
           child: FcSection(
             children: [
+              link(words.settingsAboutWebsite, Links.website),
               link(words.settingsAboutSource, Links.source),
               FcRow(
                 icon: FcIcon.document,

@@ -699,6 +699,8 @@
     }
   },
   "settingsAboutLine": "Your agents, on this phone and wherever they live.",
+  "settingsAboutWebsite": "Website",
+  "@settingsAboutWebsite": {"description": "Row that opens the website of the app"},
   "settingsAboutSource": "Source code",
   "settingsAboutLicenses": "Licenses",
   "settingsAboutThanks": "With thanks to",

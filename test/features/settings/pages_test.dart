@@ -937,6 +937,21 @@ void main() {
     expect(tester.findObstacles(target: 0), isEmpty);
   });
 
+  testWidgets('the website stands above the source', (tester) async {
+    final app = TestApp();
+    await app.pump(
+      tester,
+      at: const Place().covered(const SettingsCover([AboutSpot()])),
+    );
+    final [website, source] = [
+      for (final title in ['Website', 'Source code'])
+        tester.getTopLeft(find.text(title)).dy,
+    ];
+    expect(website, lessThan(source));
+    await _tap(tester, 'Website');
+    expect(app.outside.calls, ['browse https://flutterclaw.ai']);
+  });
+
   testWidgets('licenses are listed', (tester) async {
     await _open(tester, const AboutSpot());
     await _tap(tester, 'Licenses');

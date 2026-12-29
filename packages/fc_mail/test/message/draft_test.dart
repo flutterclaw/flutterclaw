@@ -12,6 +12,7 @@ void main() {
     List<String> bcc = const [],
     String subject = 'Hello',
     String text = 'Hi',
+    String? html,
     List<DraftFile> files = const [],
   }) => MailDraft(
     from: parseAddresses(from).single,
@@ -20,6 +21,7 @@ void main() {
     bcc: [for (final one in bcc) ...parseAddresses(one)],
     subject: subject,
     text: text,
+    html: html,
     files: files,
     date: DateTime.utc(2027, 1, 4, 8),
     messageId: '<abc@example.com>',
@@ -44,6 +46,33 @@ void main() {
       'Bye',
       '',
     ]);
+  });
+
+  test('HTML goes with the same as plain text, also beside files', () {
+    for (final files in <List<DraftFile>>[
+      const [],
+      [(name: 'b.txt', mimeType: 'text/csv', bytes: Uint8List(3))],
+    ]) {
+      final source = draft(
+        text: 'As text',
+        html: '<p>As <b>HTML</b></p>',
+        files: files,
+      ).build();
+      final mail = MailMessage.parse(source);
+      // Whoever reads text gets that one alone.
+      expect(mail.texts.single.text.trimRight(), 'As text');
+      expect(mail.attachments, hasLength(files.length));
+      expect(
+        utf8.decode(source).split('\r\n'),
+        containsAllInOrder([
+          startsWith('Content-Type: multipart/alternative;'),
+          'Content-Type: text/plain; charset=utf-8',
+          'As text',
+          'Content-Type: text/html; charset=utf-8',
+          '<p>As <b>HTML</b></p>',
+        ]),
+      );
+    }
   });
 
   test('every language and every file arrives as it was sent', () {

@@ -5,6 +5,7 @@ import '../../app/services/outside.dart';
 
 /// The addresses of the project and of what it builds on.
 abstract final class Links {
+  static final Uri website = Uri.https('flutterclaw.ai');
   static final Uri source = Uri.https('github.com', '/flutterclaw/flutterclaw');
   static final Uri issues = Uri.https(
     'github.com',

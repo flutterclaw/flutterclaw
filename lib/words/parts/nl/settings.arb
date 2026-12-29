@@ -269,6 +269,7 @@
   "settingsLogError": "Fout",
   "settingsAboutVersion": "Versie {version} ({build})",
   "settingsAboutLine": "Je agents, op deze telefoon en waar ze ook wonen.",
+  "settingsAboutWebsite": "Website",
   "settingsAboutSource": "Broncode",
   "settingsAboutLicenses": "Licenties",
   "settingsAboutThanks": "Met dank aan",

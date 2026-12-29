@@ -269,6 +269,7 @@
   "settingsLogError": "오류",
   "settingsAboutVersion": "버전 {version} ({build})",
   "settingsAboutLine": "이 휴대폰에 있든 다른 곳에 있든, 나의 에이전트.",
+  "settingsAboutWebsite": "웹사이트",
   "settingsAboutSource": "소스 코드",
   "settingsAboutLicenses": "라이선스",
   "settingsAboutThanks": "감사의 말",

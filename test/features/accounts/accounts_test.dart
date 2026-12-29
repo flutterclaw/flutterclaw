@@ -85,6 +85,89 @@ void main() {
       expect(_models(app).fallbacks, [_gpt]);
     });
 
+    group('with agents that have a model of their own', () {
+      TestApp withOwn() {
+        final app = accountsApp();
+        app.thisPhone.agents.all.value = [
+          agentNamed('Molty'),
+          agentNamed(
+            'Nova',
+            id: 'nova',
+            isDefault: false,
+            model: _opus,
+          ).copyWith(
+            fallbacks: [const ModelRef('anthropic', 'claude-haiku-5-5'), _gpt],
+          ),
+          agentNamed('Otto', id: 'otto', isDefault: false, model: _gpt),
+        ];
+        return app;
+      }
+
+      List<ModelRef?> own(TestApp app) => [
+        for (final agent in app.thisPhone.agents.all.value) agent.model,
+      ];
+
+      testWidgets('another default is offered to them, and Undo takes back '
+          'both', (tester) async {
+        final app = withOwn();
+        await app.pump(tester, at: _list, look: tall);
+        expect(find.text(words.accountsDefaultOthers(2)), findsOneWidget);
+        await _tap(tester, find.byType(ModelCard));
+        await _tap(tester, find.text('Claude Haiku 5.5'));
+        expect(
+          find.text(words.accountsForAll('Claude Haiku 5.5')),
+          findsOneWidget,
+        );
+        expect(
+          find.text(words.accountsForAllText('Nova, Otto')),
+          findsOneWidget,
+        );
+        await _tap(tester, find.text(words.accountsForAllYes));
+        expect(_models(app).model?.model, 'claude-haiku-5-5');
+        expect(own(app), [null, null, null]);
+        // It is not tried twice.
+        expect(app.thisPhone.agents.all.value[1].fallbacks, [_gpt]);
+        await _tap(tester, find.text(words.appUndo));
+        expect(_models(app).model, _sonnet);
+        expect(own(app), [null, _opus, _gpt]);
+        expect(app.thisPhone.agents.all.value[1].fallbacks, hasLength(2));
+      });
+
+      testWidgets('they keep theirs when only the default changes', (
+        tester,
+      ) async {
+        final app = withOwn();
+        await app.pump(tester, at: _list, look: tall);
+        await _tap(tester, find.byType(ModelCard));
+        await _tap(tester, find.text('Claude Haiku 5.5'));
+        await _tap(tester, find.text(words.accountsForAllNo));
+        expect(_models(app).model?.model, 'claude-haiku-5-5');
+        expect(own(app), [null, _opus, _gpt]);
+        expect(find.text(words.accountsDefaultSaved), findsOneWidget);
+      });
+
+      testWidgets('nobody is asked about one whose account is gone, or when '
+          'only the fallbacks change', (tester) async {
+        final app = withOwn();
+        app.thisPhone.agents.all.value = [
+          agentNamed('Molty'),
+          agentNamed(
+            'Nova',
+            id: 'nova',
+            isDefault: false,
+            model: const ModelRef('mistral', 'large'),
+          ),
+        ];
+        await app.pump(tester, at: _list, look: tall);
+        await _tap(tester, find.text(words.pickStandInNever));
+        expect(own(app).last, isNotNull);
+        await _tap(tester, find.byType(ModelCard));
+        await _tap(tester, find.text('Claude Haiku 5.5'));
+        expect(find.text(words.accountsForAllYes), findsNothing);
+        expect(own(app), [null, null]);
+      });
+    });
+
     testWidgets('a default that could not be saved is not shown', (
       tester,
     ) async {
@@ -576,6 +659,22 @@ void main() {
         find.text(words.pickModelTyped('claude-next-1', 'Anthropic')),
       );
       expect(_models(app).model, const ModelRef('anthropic', 'claude-next-1'));
+    });
+
+    testWidgets('a name is offered beside models that only look like it', (
+      tester,
+    ) async {
+      final app = accountsApp();
+      await app.pump(tester, at: _one('anthropic'), look: tall);
+      final offer = find.text(words.pickModelTypedMore('Anthropic'));
+      await tester.enterText(find.byType(EditableText), 'claude-sonnet-5');
+      await tester.pumpAndSettle();
+      expect(find.text('Claude Sonnet 5.6'), findsOneWidget);
+      expect(offer, findsOneWidget);
+      await tester.enterText(find.byType(EditableText), 'claude-sonnet-5-6');
+      await tester.pumpAndSettle();
+      expect(find.text('Claude Sonnet 5.6'), findsOneWidget);
+      expect(offer, findsNothing);
     });
 
     testWidgets('disconnecting says what stops and asks first', (tester) async {

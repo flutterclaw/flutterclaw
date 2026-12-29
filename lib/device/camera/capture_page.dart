@@ -48,7 +48,7 @@ class CapturePage extends StatelessWidget {
     if (show.kind == CaptureKind.scan) {
       return MobileScanner(
         onDetect: (capture) {
-          final code = scannedCode(capture);
+          final code = scannedCodes(capture).firstOrNull;
           if (code != null) show.finishScan(code);
         },
         errorBuilder: (context, error) =>

@@ -52,6 +52,40 @@ final class PictureFiles {
     );
   }
 
+  /// Moves the picture at [path], as it is, whatever its format.
+  Future<PhoneFile> original(String path, {String? name}) async {
+    final bytes = await _beginningOf(path);
+    final (type, ending) = switch (pictureFormat(bytes)) {
+      final known? => known,
+      null => throw const PhoneFailed(
+        'That picture is in a format that is not known.',
+      ),
+    };
+    final target = await _files.reserve('photo.$ending');
+    await _move(path, target);
+    return PhoneFile(path: target, mimeType: type, name: name);
+  }
+
+  static Future<Uint8List> _beginningOf(String path) async {
+    final file = await File(path).open();
+    try {
+      return await file.read(16);
+    } finally {
+      await file.close();
+    }
+  }
+
+  static Future<void> _move(String path, String target) async {
+    final source = File(path);
+    try {
+      await source.rename(target);
+    } on FileSystemException {
+      // Another file system.
+      await source.copy(target);
+      await discard(path);
+    }
+  }
+
   /// Moves the video at [path], as it is.
   Future<PhoneFile> video(
     String path, {
@@ -62,14 +96,7 @@ final class PictureFiles {
     final target = await _files.reserve(
       isQuickTime ? 'video.mov' : 'video.mp4',
     );
-    final source = File(path);
-    try {
-      await source.rename(target);
-    } on FileSystemException {
-      // Another file system.
-      await source.copy(target);
-      await discard(path);
-    }
+    await _move(path, target);
     return PhoneFile(
       path: target,
       mimeType: isQuickTime ? 'video/quicktime' : 'video/mp4',

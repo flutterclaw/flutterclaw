@@ -269,6 +269,7 @@
   "settingsLogError": "Error",
   "settingsAboutVersion": "Versi {version} ({build})",
   "settingsAboutLine": "Agen Anda, di ponsel ini dan di mana pun mereka berada.",
+  "settingsAboutWebsite": "Situs web",
   "settingsAboutSource": "Kode sumber",
   "settingsAboutLicenses": "Lisensi",
   "settingsAboutThanks": "Terima kasih kepada",

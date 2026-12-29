@@ -179,6 +179,33 @@ class WordsVi extends Words {
   String get accountsDefaultSaved => 'Đã đổi mô hình mặc định';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Dùng cho mọi trợ lý không có mô hình riêng. $count trợ lý có mô hình riêng.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return 'Dùng $model cho mọi trợ lý?';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return 'Có mô hình riêng: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'Dùng cho tất cả';
+
+  @override
+  String get accountsForAllNo => 'Chỉ mặc định';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'Mô hình mặc định là của $company, hiện không còn được kết nối.';
   }
@@ -12931,6 +12958,9 @@ class WordsVi extends Words {
   @override
   String get settingsAboutLine =>
       'Trợ lý của bạn, trên điện thoại này và ở bất cứ nơi nào khác.';
+
+  @override
+  String get settingsAboutWebsite => 'Trang web';
 
   @override
   String get settingsAboutSource => 'Mã nguồn';

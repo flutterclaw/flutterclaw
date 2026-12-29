@@ -269,6 +269,7 @@
   "settingsLogError": "Помилка",
   "settingsAboutVersion": "Версія {version} ({build})",
   "settingsAboutLine": "Ваші агенти, на цьому телефоні та всюди, де вони живуть.",
+  "settingsAboutWebsite": "Вебсайт",
   "settingsAboutSource": "Вихідний код",
   "settingsAboutLicenses": "Ліцензії",
   "settingsAboutThanks": "Подяка",

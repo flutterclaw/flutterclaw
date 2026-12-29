@@ -269,6 +269,7 @@
   "settingsLogError": "Ошибка",
   "settingsAboutVersion": "Версия {version} ({build})",
   "settingsAboutLine": "Ваши агенты — на этом телефоне и там, где они живут.",
+  "settingsAboutWebsite": "Сайт",
   "settingsAboutSource": "Исходный код",
   "settingsAboutLicenses": "Лицензии",
   "settingsAboutThanks": "Благодарности",

@@ -249,6 +249,24 @@ final class PhonePlayer implements Player {
     }),
   );
 
+  @override
+  Future<SoundNow?> now() => guard('see what plays', () async {
+    final music = _music;
+    if (music == null) {
+      final coming = _coming;
+      return coming == null
+          ? null
+          : SoundNow(isPlaying: false, isLoading: true, title: coming.title);
+    }
+    final machine = music.machine;
+    return SoundNow(
+      isPlaying: music.isWanted,
+      title: music.title,
+      place: machine is RecordingMachine ? machine.place : Duration.zero,
+      length: machine is RecordingMachine ? machine.length : null,
+    );
+  });
+
   static const PhoneFailed _noOther = PhoneFailed(
     'There is nothing before or after this.',
   );

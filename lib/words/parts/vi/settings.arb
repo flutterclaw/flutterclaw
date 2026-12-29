@@ -269,6 +269,7 @@
   "settingsLogError": "Lỗi",
   "settingsAboutVersion": "Phiên bản {version} ({build})",
   "settingsAboutLine": "Trợ lý của bạn, trên điện thoại này và ở bất cứ nơi nào khác.",
+  "settingsAboutWebsite": "Trang web",
   "settingsAboutSource": "Mã nguồn",
   "settingsAboutLicenses": "Giấy phép",
   "settingsAboutThanks": "Xin cảm ơn",

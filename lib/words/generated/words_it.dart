@@ -181,6 +181,35 @@ class WordsIt extends Words {
   String get accountsDefaultSaved => 'Modello predefinito cambiato';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Usato da tutti gli agenti che non hanno un modello proprio. $count agenti ne hanno uno.',
+      one:
+          'Usato da tutti gli agenti che non hanno un modello proprio. $count agente ne ha uno.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return 'Usare $model per tutti gli agenti?';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return 'Con un modello proprio: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'Usa per tutti';
+
+  @override
+  String get accountsForAllNo => 'Solo il predefinito';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'Il modello predefinito è di $company, che non è più collegato.';
   }
@@ -13043,6 +13072,9 @@ class WordsIt extends Words {
   @override
   String get settingsAboutLine =>
       'I tuoi agenti, su questo telefono e ovunque vivano.';
+
+  @override
+  String get settingsAboutWebsite => 'Sito web';
 
   @override
   String get settingsAboutSource => 'Codice sorgente';

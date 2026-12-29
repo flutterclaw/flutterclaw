@@ -90,6 +90,8 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - **A lock for the app** with Face ID, fingerprint or the screen lock, and a private screen among the recent apps.
 - **Music and podcasts** that an agent plays have their controls on the lock screen, in the control center, on headphones and on a
   watch, on Android now too, and go on when you leave the app.
+- **Small things for agents.** They send email with formatting, get a photo you choose in its original size, read all codes in a
+  picture, know how far a sound has played, and see all headers and cookies that a web address answers with.
 - **More of the phone.** Alarms and timers, the torch, steps and activity, changing and deleting events, reminders on iOS, and
   health data that works on Android.
 - **A new Linux on iPhone and iPad.** Agents install programs and run them there, as on Android. It is a small machine inside the
@@ -119,7 +121,8 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   agent when you allow it, and changes the voice of live calls.
 - **Agents that go on.** When a model does not answer, one of your other accounts takes over by itself, and the chat says which
   one and why. An agent works for up to 120 steps, and stops earlier only when it gets nowhere.
-- **Any model by its name,** also one that its company does not list yet.
+- **Any model by its name,** also one that its company does not list yet. When you change the default model, agents with a model
+  of their own can use the new one with one tap.
 - **Services (MCP) that are started by a command,** such as `npx` or `uvx`, work now. They run in the Linux of the phone, each in a home of
   its own; on an iPhone it takes them longer to start. Paste the command, or the JSON from the page of the service, see what will
   run and allow it. Those of version 1 come over and wait for you. The name, the address or command, the headers and the keys of
