@@ -43,7 +43,6 @@ extension ChannelTexts on Words {
     FieldProblem.slackBotToken => channelsNotBotToken,
     FieldProblem.slackAppToken => channelsNotAppToken,
     FieldProblem.address => channelsNotAddress,
-    FieldProblem.addressNotPrivate => channelsNotPrivate,
     FieldProblem.phoneNumber => channelsNotNumber,
   };
 }

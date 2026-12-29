@@ -178,6 +178,35 @@ class WordsDe extends Words {
   String get accountsDefaultSaved => 'Standardmodell geändert';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Wird von jedem Agenten ohne eigenes Modell verwendet. $count Agenten haben ein eigenes.',
+      one:
+          'Wird von jedem Agenten ohne eigenes Modell verwendet. $count Agent hat ein eigenes.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return '$model für alle Agenten verwenden?';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return 'Mit eigenem Modell: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'Für alle verwenden';
+
+  @override
+  String get accountsForAllNo => 'Nur den Standard ändern';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'Das Standardmodell stammt von $company. Dort ist kein Konto mehr verbunden.';
   }
@@ -232,6 +261,9 @@ class WordsDe extends Words {
 
   @override
   String get accountsKeyRefused => 'Schlüssel abgelehnt';
+
+  @override
+  String get accountsKeyRestricted => 'Schlüssel fehlt eine Berechtigung';
 
   @override
   String get accountsNoCredit => 'Kein Guthaben mehr';
@@ -395,6 +427,15 @@ class WordsDe extends Words {
   @override
   String get accountsRefusedText =>
       'Er wurde vielleicht gelöscht oder ist abgelaufen. Bis du ihn ersetzt, können Agenten mit diesen Modellen nicht antworten.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'Dieser Schlüssel darf die Modelle von $company nicht verwenden';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'Ändere dort seine Berechtigungen oder verwende einen anderen Schlüssel. Bis dahin können Agenten mit diesen Modellen nicht antworten.';
 
   @override
   String accountsCreditTitle(String company) {
@@ -10229,7 +10270,7 @@ class WordsDe extends Words {
 
   @override
   String get routinesMaySends =>
-      'Nachdem sie Webseiten oder Nachrichten von anderen gelesen hat, sendet sie in dieser Ausführung nichts mehr, auch wenn das hier aktiviert ist.';
+      'Nachdem sie Webseiten oder Nachrichten von anderen gelesen hat, sendet sie nur noch an dich, an Personen, die du zugelassen hast, und an Personen und Adressen, die in ihrer Aufgabe stehen.';
 
   @override
   String get routinesMayWasRefused =>
@@ -10371,6 +10412,21 @@ class WordsDe extends Words {
   @override
   String get routinesMayMedia =>
       'Sie spielt Inhalte aus dem Internet auf diesem Telefon ab.';
+
+  @override
+  String get routinesMayClipboard => 'Sie liest, was du zuletzt kopiert hast.';
+
+  @override
+  String get routinesMayOpen =>
+      'Sie öffnet Webseiten, Links und Apps auf deinem Bildschirm.';
+
+  @override
+  String get routinesMayShortcut =>
+      'Sie führt die Kurzbefehle aus, die du erstellt hast.';
+
+  @override
+  String get routinesMayPages =>
+      'Sie füllt in deinem Namen Formulare aus und tippt auf Tasten, auf den Websites, deren Adressen in ihrer Aufgabe stehen.';
 
   @override
   String get routinesMayRefused =>
@@ -13069,6 +13125,9 @@ class WordsDe extends Words {
       'Deine Agenten, auf diesem Telefon und wo immer sie leben.';
 
   @override
+  String get settingsAboutWebsite => 'Website';
+
+  @override
   String get settingsAboutSource => 'Quellcode';
 
   @override
@@ -14285,6 +14344,14 @@ class WordsDe extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'Die alte Version hat sie jeden Tag ausgeführt. Prüfe, ob der Zeitplan so ist, wie du möchtest.';
+
+  @override
+  String get welcomeNoteGoOn =>
+      'Deine Routinen dürfen weiter tun, was sie taten';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'Die alte Version hat nie gefragt. Du kannst das auf der Seite jeder Routine ändern. Dort kannst du auch die Apps nennen, die eine Routine bedienen darf.';
 
   @override
   String welcomeNoteAsks(String channel) {

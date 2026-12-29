@@ -90,8 +90,8 @@ Signal has no bots. You need a computer that runs
 
 1. Run the server in `normal` or `native` mode. In `json-rpc` mode, messages that arrive while the phone is offline
    are lost.
-2. Under **Server**, enter its address, for example `http://192.168.1.20:8080`. Outside your own network it must
-   be `https`.
+2. Under **Server**, enter its address, for example `http://192.168.1.20:8080`. Outside your own network, use
+   `https`: without it, others could read your messages on the way.
 3. Under **Number**, enter the number with `+` and the country code. With your own number, write to
    **Note to Self**.
 4. **Sign-in** (`user:password`) is only for a proxy in front of the server that asks for one.

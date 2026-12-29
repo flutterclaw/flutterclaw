@@ -155,6 +155,9 @@
   "welcomeNoteDays": "{routine} runs only on its days now",
   "@welcomeNoteDays": {"description": "Title of a note. The old version ran this routine every day, although its schedule says on which days. The routine is called {routine}", "placeholders": {"routine": {"type": "String"}}},
   "welcomeNoteDaysAbout": "The old version ran it every day. Check whether the schedule is what you want.",
+  "welcomeNoteGoOn": "Your routines may do what they did before",
+  "@welcomeNoteGoOn": {"description": "Title of a note after the update from the old version, which let routines use everything"},
+  "welcomeNoteGoOnAbout": "The old version never asked. You can change it on the page of each routine. There you can also name the apps a routine may operate.",
   "welcomeNoteAsks": "New people on {channel} need your permission",
   "@welcomeNoteAsks": {"description": "{channel} is a messenger, such as Telegram", "placeholders": {"channel": {"type": "String"}}},
   "welcomeNoteAsksAbout": "Until now, everybody could write to your agent.",
@@ -215,7 +218,7 @@
   "welcomeNotePlugins": "Plugins don’t run any more",
   "welcomeNotePluginsAbout": "Skills and services do this now.",
   "welcomeNoteAppleLinux": "Linux has to be installed again",
-  "@welcomeNoteAppleLinux": {"description": "Title of a note on an iPhone whose old version had Linux"},
+  "@welcomeNoteAppleLinux": {"description": "Title of a note on a phone whose old version had Linux"},
   "welcomeNoteAppleLinuxAbout": "The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.",
   "@welcomeNoteAppleLinuxAbout": {"description": "“One” is the Linux system in this app"}
 }

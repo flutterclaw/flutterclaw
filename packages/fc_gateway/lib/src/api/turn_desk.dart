@@ -12,10 +12,14 @@ final class TurnDesk {
   final ClawRuntime _runtime;
   final int maxConcurrent;
   final Set<ApiTurn> _turns = {};
+
+  /// Turns that wait for their time instead of being refused.
+  final Set<ApiTurn> _patient = {};
   final Set<ApiTurn> _observed = {};
   int _starting = 0;
 
-  /// Turns asked for over the API that have not ended.
+  /// Turns asked for over the API that have not ended, without those that were
+  /// allowed to wait.
   int get active => _turns.length + _starting;
 
   /// Refuses when the runtime is going away.
@@ -41,10 +45,13 @@ final class TurnDesk {
   }
 
   /// Submits [prompt] and returns the watch over its turn. A repeated
-  /// submission gets the turn that already exists, without counting twice.
+  /// submission gets the turn that already exists, without counting twice. One
+  /// that [mayWait] neither counts nor is refused: it stays with the runtime
+  /// until there is room.
   Future<ApiTurn> start(
     PromptSubmission prompt, {
     required Principal by,
+    bool mayWait = false,
   }) async {
     requireReady();
     final sessionId = _runtime.sessions.resolve(prompt.sessionId);
@@ -56,31 +63,31 @@ final class TurnDesk {
     if (repeated != null) {
       final running = find(repeated.id);
       if (running != null) return running;
-    } else if (active >= maxConcurrent) {
+    } else if (!mayWait && active >= maxConcurrent) {
       throw ApiError.busy(maxConcurrent);
     }
     final turn = ApiTurn(_runtime, repeated?.sessionId ?? sessionId);
-    _starting++;
+    if (!mayWait) _starting++;
     try {
       turn.attach(await _runtime.prompts.submit(prompt, by: by));
     } on Object {
       turn.dispose();
       rethrow;
     } finally {
-      _starting--;
+      if (!mayWait) _starting--;
     }
-    if (!turn.isOver) _keep(turn);
+    if (!turn.isOver) _keep(turn, mayWait ? _patient : _turns);
     return turn;
   }
 
-  void _keep(ApiTurn turn) {
-    _turns.add(turn);
-    unawaited(turn.result.whenComplete(() => _turns.remove(turn)));
+  void _keep(ApiTurn turn, Set<ApiTurn> among) {
+    among.add(turn);
+    unawaited(turn.result.whenComplete(() => among.remove(turn)));
   }
 
   /// The turn of [admissionId], while it runs.
   ApiTurn? find(String admissionId) {
-    for (final turn in _turns) {
+    for (final turn in _turns.followedBy(_patient)) {
       if (turn.admission.id == admissionId) return turn;
     }
     return null;
@@ -88,10 +95,11 @@ final class TurnDesk {
 
   /// Lets go of every watch. The turns themselves go on.
   void close() {
-    for (final turn in [..._turns, ..._observed]) {
+    for (final turn in [..._turns, ..._patient, ..._observed]) {
       turn.dispose();
     }
     _turns.clear();
+    _patient.clear();
     _observed.clear();
   }
 }

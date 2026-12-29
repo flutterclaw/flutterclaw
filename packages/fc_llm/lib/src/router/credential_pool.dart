@@ -160,7 +160,9 @@ final class CredentialPool {
           stated ??
           switch (error.failure) {
             _ when isLone => _loneRest,
-            LlmFailure.auth || LlmFailure.authPermanent => _authRest,
+            LlmFailure.auth ||
+            LlmFailure.authPermanent ||
+            LlmFailure.keyRestricted => _authRest,
             LlmFailure.billing => _billingRest,
             _ => _limitRest,
           };
@@ -176,7 +178,7 @@ final class CredentialPool {
       providerId: provider.id,
       credentialId: credential?.id,
       message: error.message,
-      needsSignIn: error.failure != LlmFailure.billing,
+      failure: error.failure,
       at: now,
       until: error.failure == LlmFailure.billing ? until : null,
     );
@@ -186,6 +188,7 @@ final class CredentialPool {
   static bool needsUser(LlmException error) => switch (error.failure) {
     LlmFailure.auth ||
     LlmFailure.authPermanent ||
+    LlmFailure.keyRestricted ||
     LlmFailure.billing ||
     LlmFailure.notConfigured => true,
     _ => false,

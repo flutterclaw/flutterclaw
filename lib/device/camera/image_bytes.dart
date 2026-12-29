@@ -27,6 +27,25 @@ final class CleanPicture {
   final DateTime? takenAt;
 }
 
+/// The media type of a picture and the ending of its file, by how it begins.
+(String, String)? pictureFormat(Uint8List bytes) {
+  bool has(String text, int at) => _startsWith(bytes, text.codeUnits, at);
+  if (_startsWith(bytes, const [0xff, 0xd8])) return ('image/jpeg', 'jpg');
+  if (has('\x89PNG', 0)) return ('image/png', 'png');
+  if (has('GIF8', 0)) return ('image/gif', 'gif');
+  if (has('RIFF', 0) && has('WEBP', 8)) return ('image/webp', 'webp');
+  if (has('ftypavi', 4)) return ('image/avif', 'avif');
+  if (has('ftyphe', 4) || has('ftypmif1', 4) || has('ftypmsf1', 4)) {
+    return ('image/heic', 'heic');
+  }
+  // DNG as well, which cameras of phones write as a raw picture.
+  if (_startsWith(bytes, const [0x49, 0x49, 0x2a, 0]) ||
+      _startsWith(bytes, const [0x4d, 0x4d, 0, 0x2a])) {
+    return ('image/tiff', 'tiff');
+  }
+  return null;
+}
+
 /// Null for a format whose metadata cannot be removed here.
 CleanPicture? cleanPicture(Uint8List bytes) {
   if (bytes.length > 3 && bytes[0] == 0xff && bytes[1] == 0xd8) {

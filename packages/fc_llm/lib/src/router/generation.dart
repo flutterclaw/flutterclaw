@@ -2,6 +2,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:logging/logging.dart';
 
 import '../catalog/migrations.dart';
+import '../error/error_classifier.dart';
 import '../model/content.dart';
 import '../model/error.dart';
 import '../model/event.dart';
@@ -219,6 +220,9 @@ final class Generation {
             _core.clock.now(),
           );
           _announceRetry(progress, Duration.zero, error);
+        case UseChat():
+          _core.memory.useChat(credential!);
+          _announceRetry(progress, Duration.zero, error);
         case NextModel():
           throw _RouteFailure(missing ?? error, mayMoveOn: true);
         case GiveUp():
@@ -270,7 +274,12 @@ final class Generation {
         memory.leavesToolsOut(provider.host, ref.model, _core.clock.now());
     return RouteCall(
       request: takesNoTools ? withoutTools(_request) : _request,
-      provider: provider,
+      // Everything that depends on the format reads it from here.
+      provider:
+          provider.wire == WireFormat.openAiResponses &&
+              memory.needsChat(credential)
+          ? provider.overChat()
+          : provider,
       profile: profileOf(provider),
       model: _core.registry.info(ref),
       credential: credential,
@@ -323,10 +332,16 @@ final class Generation {
       hadReplay: call != null && _sentReplay(call),
       controlledReasoning: call != null && !call.leaveReasoningAlone,
       offeredTools: call != null && call.request.tools.isNotEmpty,
+      canUseChat:
+          call != null &&
+          call.provider.wire == WireFormat.openAiResponses &&
+          call.credential?.kind == CredentialKind.apiKey &&
+          lacksResponses(error),
     );
     final isAboutAccount = switch (error.failure) {
       LlmFailure.auth ||
       LlmFailure.authPermanent ||
+      LlmFailure.keyRestricted ||
       LlmFailure.billing ||
       LlmFailure.rateLimit => true,
       _ => false,
@@ -334,6 +349,9 @@ final class Generation {
     if (isAboutAccount &&
         (recovery is SwitchCredential || recovery is NextModel)) {
       await _core.pool.failed(provider, credential, error);
+      if (error.failure == LlmFailure.keyRestricted && credential != null) {
+        _core.memory.forgetChat(credential);
+      }
     }
     return recovery;
   }

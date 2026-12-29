@@ -5,10 +5,11 @@ import '../permissions/guard.dart';
 import 'camera.dart' show jpegQuality;
 import 'picker.dart';
 import 'picture_files.dart';
+import 'temp_files.dart' show discard;
 
 /// The photos of the phone: the latest through fc_native, others through the
 /// picker of the system, which needs no permission. Every copy loses its
-/// metadata, and with it where it was taken.
+/// metadata, and with it where it was taken, unless the original is wanted.
 final class DevicePhotos implements PhotoLibrary {
   const DevicePhotos({
     required this._device,
@@ -55,6 +56,7 @@ final class DevicePhotos implements PhotoLibrary {
     int limit = 10,
     int maxSize = 1600,
     double quality = 0.85,
+    bool original = false,
   }) => guard('choose photos', () async {
     requireAbility(_abilities, PhoneAbility.photos);
     if (limit <= 0) return [];
@@ -67,17 +69,22 @@ final class DevicePhotos implements PhotoLibrary {
     final most = limit > _most ? _most : limit;
     final picked = await _picker.choosePhotos(
       limit: most,
-      maxSize: maxSize,
-      quality: jpegQuality(quality),
+      maxSize: original ? null : maxSize,
+      quality: original ? null : jpegQuality(quality),
     );
     final files = <PhoneFile>[];
     PhoneFailed? unreadable;
     // Not every picker keeps to the limit.
     for (final photo in picked.take(most)) {
       try {
-        files.add(await _files.picture(photo.path, name: photo.name));
+        files.add(
+          original
+              ? await _files.original(photo.path, name: photo.name)
+              : await _files.picture(photo.path, name: photo.name),
+        );
       } on PhoneFailed catch (error) {
         unreadable = error;
+        await discard(photo.path);
       }
     }
     if (files.isEmpty && unreadable != null) throw unreadable;

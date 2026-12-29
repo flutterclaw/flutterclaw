@@ -9,6 +9,7 @@ import ai.flutterclaw.fc_native.NoticeTopic
 import ai.flutterclaw.fc_native.PhoneTest
 import ai.flutterclaw.fc_native.TestActivity
 import android.app.Notification
+import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.RemoteInput
 import android.content.Intent
@@ -79,6 +80,23 @@ class NoticesTest : PhoneTest() {
         assertEquals("What agents do now", status.name)
         assertEquals(NotificationManager.IMPORTANCE_LOW, status.importance)
         assertFalse(status.canShowBadge())
+    }
+
+    @Test
+    fun `the channels of version 1 go, except below a notice that is still there`() {
+        val old = listOf("flutterclaw_foreground", "flutterclaw_messages", "flutterclaw_reminders")
+        manager.createNotificationChannels(
+            old.map { NotificationChannel(it, it, NotificationManager.IMPORTANCE_DEFAULT) },
+        )
+        fun left() = manager.notificationChannels.map { it.id }.filter { it in old }
+        val unread = Notification.Builder(application, "flutterclaw_reminders")
+            .setSmallIcon(android.R.drawable.ic_dialog_info).build()
+        manager.notify(7, unread)
+        Channels(application).set(emptyList())
+        assertEquals(listOf("flutterclaw_reminders"), left())
+        manager.cancel(7)
+        Channels(application).set(emptyList())
+        assertEquals(emptyList(), left())
     }
 
     @Test

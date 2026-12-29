@@ -67,9 +67,9 @@ OwnRequest? _ownRequest(
     null => null,
   };
   if (address == null) {
-    // What the user said themselves is theirs to send.
-    if (request.isInPage &&
-        request.additions.every((text) => given.isSaid(sessionId, text))) {
+    // What the user said themselves is theirs to send, such as a link into an
+    // app.
+    if (request.additions.every((text) => given.isSaid(sessionId, text))) {
       return null;
     }
     final site = switch (request.isInPage ? openSite : null) {

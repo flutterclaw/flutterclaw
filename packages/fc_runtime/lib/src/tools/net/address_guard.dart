@@ -141,7 +141,3 @@ bool isLocalLiteral(Uri url) {
   final address = InternetAddress.tryParse(url.host);
   return address != null && !isPublicAddress(address);
 }
-
-/// Whether [url] is in the network of the user, as far as its spelling tells.
-bool isAtHome(Uri url) =>
-    isLocalLiteral(url) || refusalOfUrl(url) == localTargetMessage;

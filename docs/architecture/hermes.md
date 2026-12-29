@@ -226,7 +226,7 @@ The API server has two routes that Hermes does not have. Other clients never ask
 | Route | What it does |
 |---|---|
 | `POST /v1/hooks/{id}` | Tells a routine that something happened. The bearer is the key of that routine and opens nothing else; the key of a client does not work here. Any body up to 256 KB, `Idempotency-Key` as with `/v1/runs`. `202`, or `401`, `409` for a paused routine, `413`, `429` |
-| `POST /v1/tasks` | What version 1 had: `message` or `text`, and `session_key`. A run like that of `/v1/runs`, with the same rights. Also on the port of OpenClaw clients, where version 1 had it. `202` with `ok`, `accepted`, `session_key`, and `run_id`, which is new |
+| `POST /v1/tasks` | What version 1 had: `message` or `text`, and `session_key`. A run like that of `/v1/runs`, with the same rights. It is never refused with `429`: it waits for its turn, behind those with the same name. `session_key` may have a slash, because it is only a name. Also on the port of OpenClaw clients, where version 1 had it. `202` with `ok`, `accepted`, `session_key`, and `run_id`, which is new |
 
 ## Conformance
 

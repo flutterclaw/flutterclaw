@@ -51,10 +51,17 @@ class _AccountProblemState extends ConsumerState<AccountProblem> with Acting {
     final (title, text) = words.accountProblem(account, health);
     void connectAnew() => context.cover(AddAccountCover(account.id));
     final page = account.billingUrl ?? account.keyUrl;
+    final keys = account.keyUrl;
     final main = switch (health) {
       AccountHealth.keyRefused => FcButton(
         label: words.accountsReplaceKey,
         onPressed: connectAnew,
+      ),
+      AccountHealth.keyRestricted when keys != null => FcButton(
+        label: words.accountsOpenCompany(account.name),
+        onPressed: () => unawaited(
+          attempt(context, () => ref.read(outsideProvider).browse(keys)),
+        ),
       ),
       AccountHealth.signedOut => FcButton(
         label: words.accountsSignInAgain,

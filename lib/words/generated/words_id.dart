@@ -182,6 +182,33 @@ class WordsId extends Words {
   String get accountsDefaultSaved => 'Model bawaan diubah';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Dipakai oleh setiap agen yang tidak punya model sendiri. $count agen punya model sendiri.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return 'Pakai $model untuk semua agen?';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return 'Dengan model sendiri: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'Pakai untuk semua';
+
+  @override
+  String get accountsForAllNo => 'Hanya bawaan';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'Model bawaan berasal dari $company, yang sudah tidak terhubung.';
   }
@@ -235,6 +262,9 @@ class WordsId extends Words {
 
   @override
   String get accountsKeyRefused => 'Kunci tidak diterima';
+
+  @override
+  String get accountsKeyRestricted => 'Kunci kurang izin';
 
   @override
   String get accountsNoCredit => 'Saldo habis';
@@ -398,6 +428,15 @@ class WordsId extends Words {
   @override
   String get accountsRefusedText =>
       'Kunci mungkin sudah dihapus atau kedaluwarsa. Sebelum Anda menggantinya, agen yang memakai model ini tidak bisa menjawab.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'Kunci ini tidak boleh memakai model $company';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'Ubah izinnya di sana, atau gunakan kunci lain. Sampai saat itu, agen yang memakai model ini tidak bisa menjawab.';
 
   @override
   String accountsCreditTitle(String company) {
@@ -10163,7 +10202,7 @@ class WordsId extends Words {
 
   @override
   String get routinesMaySends =>
-      'Setelah membaca halaman web atau pesan dari orang lain, rutinitas tidak mengirim apa pun lagi sampai selesai, meskipun itu diaktifkan di sini.';
+      'Setelah membaca halaman web atau pesan dari orang lain, rutinitas hanya mengirim kepada Anda, orang yang Anda izinkan, serta orang dan alamat yang ada dalam tugasnya.';
 
   @override
   String get routinesMayWasRefused => 'Baru-baru ini ditolak';
@@ -10302,6 +10341,20 @@ class WordsId extends Words {
 
   @override
   String get routinesMayMedia => 'Memutar sesuatu dari internet di ponsel ini.';
+
+  @override
+  String get routinesMayClipboard => 'Membaca apa yang terakhir Anda salin.';
+
+  @override
+  String get routinesMayOpen =>
+      'Membuka halaman web, tautan, dan aplikasi di layar Anda.';
+
+  @override
+  String get routinesMayShortcut => 'Menjalankan pintasan yang Anda buat.';
+
+  @override
+  String get routinesMayPages =>
+      'Mengisi formulir dan mengetuk tombol atas nama Anda di situs web yang alamatnya ada dalam tugasnya.';
 
   @override
   String get routinesMayRefused =>
@@ -12969,6 +13022,9 @@ class WordsId extends Words {
       'Agen Anda, di ponsel ini dan di mana pun mereka berada.';
 
   @override
+  String get settingsAboutWebsite => 'Situs web';
+
+  @override
   String get settingsAboutSource => 'Kode sumber';
 
   @override
@@ -14167,6 +14223,14 @@ class WordsId extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'Versi lama menjalankannya setiap hari. Periksa apakah jadwalnya sesuai keinginan Anda.';
+
+  @override
+  String get welcomeNoteGoOn =>
+      'Rutinitas Anda tetap boleh melakukan yang dulu dilakukannya';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'Versi lama tidak pernah bertanya. Anda dapat mengubahnya di halaman setiap rutinitas. Di sana Anda juga dapat menentukan aplikasi yang boleh dijalankan rutinitas.';
 
   @override
   String welcomeNoteAsks(String channel) {

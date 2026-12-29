@@ -4,6 +4,7 @@ import 'package:fc_design/fc_design.dart';
 import 'package:flutter/services.dart' show TextInputAction;
 import 'package:flutter/widgets.dart';
 
+import '../../app/parts/address.dart';
 import '../../words/words.dart';
 import 'program_card.dart';
 import 'service_draft.dart';
@@ -70,7 +71,12 @@ class DraftFields extends StatelessWidget {
         if (isOneOfMany)
           FcSection(
             header: title,
-            footer: draft.isContainer ? words.servicesContainer : null,
+            footer: switch (draft) {
+              ServiceDraft(isContainer: true) => words.servicesContainer,
+              ServiceDraft(address: GoodAddress(isExposed: true)) =>
+                words.servicesNotPrivate,
+              _ => null,
+            },
             children: [
               FcSwitchRow(
                 title: words.servicesInclude,

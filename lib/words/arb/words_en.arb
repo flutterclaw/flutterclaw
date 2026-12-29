@@ -101,6 +101,41 @@
     "description": "What a tap on the card of the default model does, for screen readers"
   },
   "accountsDefaultSaved": "Default model changed",
+  "accountsDefaultOthers": "{count, plural, one{Used by every agent that has no model of its own. {count} agent has one.} other{Used by every agent that has no model of its own. {count} agents have one.}}",
+  "@accountsDefaultOthers": {
+    "description": "Below “Default model”, when some agents have another model. count is how many agents have a model of their own",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountsForAll": "Use {model} for all agents?",
+  "@accountsForAll": {
+    "description": "Question after the default model was changed, when some agents have another model of their own",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsForAllText": "With a model of their own: {agents}",
+  "@accountsForAllText": {
+    "description": "Below “Use some-model for all agents?”. agents is a list of the names of one or more agents",
+    "placeholders": {
+      "agents": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsForAllYes": "Use for all",
+  "@accountsForAllYes": {
+    "description": "Button: the agents with a model of their own use the default model from now on"
+  },
+  "accountsForAllNo": "Only the default",
+  "@accountsForAllNo": {
+    "description": "Button: only the default model is changed, and the agents with a model of their own keep it"
+  },
   "accountsDefaultGone": "The default model is from {company}, which is not connected any more.",
   "@accountsDefaultGone": {
     "description": "company is, here and in all texts of this file, the name of an AI provider such as OpenAI, or of a server that the user named",
@@ -170,6 +205,10 @@
   "accountsMoveUp": "Move up",
   "accountsMoveDown": "Move down",
   "accountsKeyRefused": "Key not accepted",
+  "accountsKeyRestricted": "Key lacks a permission",
+  "@accountsKeyRestricted": {
+    "description": "State of an account, very short. The key is right, but whoever made it did not allow it to use the models"
+  },
   "accountsNoCredit": "No credit left",
   "accountsFailing": "Not working",
   "@accountsFailing": {
@@ -314,6 +353,19 @@
     }
   },
   "accountsRefusedText": "It may have been deleted or have expired. Until you replace it, agents that use these models can’t answer.",
+  "accountsRestrictedTitle": "This key may not use the models of {company}",
+  "@accountsRestrictedTitle": {
+    "description": "The key is right, but whoever made it did not give it this permission. company is an AI provider, such as “OpenAI”, or a server the user named",
+    "placeholders": {
+      "company": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsRestrictedText": "Change its permissions there, or use another key. Until then, agents that use these models can’t answer.",
+  "@accountsRestrictedText": {
+    "description": "Below “This key may not use the models of OpenAI”. “There” is at that company"
+  },
   "accountsCreditTitle": "No credit left at {company}",
   "@accountsCreditTitle": {
     "description": "company is an AI provider, such as “OpenAI”, or a server the user named",
@@ -10655,7 +10707,7 @@
       }
     }
   },
-  "routinesMaySends": "After it has read web pages or messages from others, it sends nothing in that run, even if that is turned on here.",
+  "routinesMaySends": "After it has read web pages or messages from others, it sends only to you, to people you have let in, and to people and addresses in its task.",
   "routinesMayWasRefused": "Refused in a recent run",
   "@routinesMayWasRefused": {
     "description": "Below something that a routine may not do: it tried, and was not allowed"
@@ -10758,6 +10810,10 @@
   },
   "routinesProblemNoMonths": "Choose at least one month.",
   "routinesMayMedia": "It plays things from the internet on this phone.",
+  "routinesMayClipboard": "It reads what you have copied last.",
+  "routinesMayOpen": "It opens web pages, links and apps on your screen.",
+  "routinesMayShortcut": "It runs the shortcuts you have made.",
+  "routinesMayPages": "It fills in forms and taps buttons, as you, on the websites whose addresses are in its task.",
   "routinesMayRefused": "This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.",
   "@routinesMayRefused": {
     "description": "Below something a routine may do, for which the user has refused the permission of the system"
@@ -13076,6 +13132,10 @@
     }
   },
   "settingsAboutLine": "Your agents, on this phone and wherever they live.",
+  "settingsAboutWebsite": "Website",
+  "@settingsAboutWebsite": {
+    "description": "Row that opens the website of the app"
+  },
   "settingsAboutSource": "Source code",
   "settingsAboutLicenses": "Licenses",
   "settingsAboutThanks": "With thanks to",
@@ -14018,6 +14078,11 @@
     }
   },
   "welcomeNoteDaysAbout": "The old version ran it every day. Check whether the schedule is what you want.",
+  "welcomeNoteGoOn": "Your routines may do what they did before",
+  "@welcomeNoteGoOn": {
+    "description": "Title of a note after the update from the old version, which let routines use everything"
+  },
+  "welcomeNoteGoOnAbout": "The old version never asked. You can change it on the page of each routine. There you can also name the apps a routine may operate.",
   "welcomeNoteAsks": "New people on {channel} need your permission",
   "@welcomeNoteAsks": {
     "description": "{channel} is a messenger, such as Telegram",
@@ -14180,7 +14245,7 @@
   "welcomeNotePluginsAbout": "Skills and services do this now.",
   "welcomeNoteAppleLinux": "Linux has to be installed again",
   "@welcomeNoteAppleLinux": {
-    "description": "Title of a note on an iPhone whose old version had Linux"
+    "description": "Title of a note on a phone whose old version had Linux"
   },
   "welcomeNoteAppleLinuxAbout": "The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.",
   "@welcomeNoteAppleLinuxAbout": {

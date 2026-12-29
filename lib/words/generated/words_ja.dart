@@ -170,6 +170,32 @@ class WordsJa extends Words {
   String get accountsDefaultSaved => 'デフォルトのモデルを変更しました';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '独自のモデルがないすべてのエージェントが使います。独自のモデルを持つエージェントは$count個です。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return '$modelをすべてのエージェントで使いますか？';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return '独自のモデルを使用中: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'すべてで使う';
+
+  @override
+  String get accountsForAllNo => 'デフォルトのみ';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'デフォルトのモデルの提供元である$companyは、もう接続されていません。';
   }
@@ -223,6 +249,9 @@ class WordsJa extends Words {
 
   @override
   String get accountsKeyRefused => 'キーが無効です';
+
+  @override
+  String get accountsKeyRestricted => 'キーに権限がありません';
 
   @override
   String get accountsNoCredit => 'クレジット残高なし';
@@ -379,6 +408,15 @@ class WordsJa extends Words {
   @override
   String get accountsRefusedText =>
       '削除されたか、有効期限が切れた可能性があります。差し替えるまで、これらのモデルを使うエージェントは応答できません。';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'このキーでは$companyのモデルを使えません';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'そこでキーの権限を変更するか、別のキーを使ってください。それまで、これらのモデルを使うエージェントは応答できません。';
 
   @override
   String accountsCreditTitle(String company) {
@@ -9916,7 +9954,7 @@ class WordsJa extends Words {
 
   @override
   String get routinesMaySends =>
-      'ウェブページやほかの人からのメッセージを読んだ後は、ここでオンにしていても、その実行中は何も送信しません。';
+      'ウェブページやほかの人からのメッセージを読んだ後は、あなた、あなたが許可した人、タスクに書かれた相手とアドレスにだけ送信します。';
 
   @override
   String get routinesMayWasRefused => '最近の実行で拒否されました';
@@ -10042,6 +10080,19 @@ class WordsJa extends Words {
 
   @override
   String get routinesMayMedia => 'インターネット上のコンテンツをこのスマートフォンで再生します。';
+
+  @override
+  String get routinesMayClipboard => '最後にコピーした内容を読み取ります。';
+
+  @override
+  String get routinesMayOpen => 'ウェブページ、リンク、アプリを画面に開きます。';
+
+  @override
+  String get routinesMayShortcut => 'あなたが作ったショートカットを実行します。';
+
+  @override
+  String get routinesMayPages =>
+      'タスクにアドレスが書かれたウェブサイトで、あなたとしてフォームに入力し、ボタンをタップします。';
 
   @override
   String get routinesMayRefused =>
@@ -12607,6 +12658,9 @@ class WordsJa extends Words {
   String get settingsAboutLine => 'このスマートフォンのエージェントも、ほかの場所にいるエージェントも。';
 
   @override
+  String get settingsAboutWebsite => 'ウェブサイト';
+
+  @override
   String get settingsAboutSource => 'ソースコード';
 
   @override
@@ -13754,6 +13808,13 @@ class WordsJa extends Words {
 
   @override
   String get welcomeNoteDaysAbout => '旧バージョンでは毎日実行していました。このスケジュールでよいか確認してください。';
+
+  @override
+  String get welcomeNoteGoOn => 'ルーティンはこれまでと同じことを続けられます';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      '旧バージョンは確認しませんでした。各ルーティンのページで変更できます。ルーティンが操作してよいアプリもそこで指定できます。';
 
   @override
   String welcomeNoteAsks(String channel) {

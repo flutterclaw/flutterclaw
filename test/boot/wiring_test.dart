@@ -51,6 +51,17 @@ void main() {
     expect(old.existsSync(), isFalse);
   });
 
+  test('Linux of version 1 is noticed where it was', () async {
+    final without = AppPhone(llm: obedientModel);
+    await without.open();
+    expect(without.core.services.facts.hasOldLinux, isFalse);
+    final phone = AppPhone(llm: obedientModel);
+    Directory('${phone.paths.support}/sandbox/rootfs')
+        .createSync(recursive: true);
+    await phone.open();
+    expect(phone.core.services.facts.hasOldLinux, isTrue);
+  });
+
   test('the agents have the tools of the phone', () async {
     final phone = AppPhone(llm: obedientModel);
     await phone.open();

@@ -44,6 +44,8 @@ final class OpenTool extends PhoneTool {
       isOwnerOnly: true,
       mayBeDecidedOnPhone: const {'app', 'intent'},
       addressArgument: 'target',
+      // An intent can have anything in it, for any app.
+      recipients: const {'url': HostRecipient.address('target')},
       descriptor: ToolDescriptor(
         name: 'open',
         toolset: 'phone',

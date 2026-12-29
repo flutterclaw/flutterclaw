@@ -173,6 +173,39 @@ class WordsAr extends Words {
   String get accountsDefaultSaved => 'تم تغيير النموذج الافتراضي';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يستخدمه كل وكيل ليس له نموذج خاص به. لدى $count وكيل نموذج خاص.',
+      many: 'يستخدمه كل وكيل ليس له نموذج خاص به. لدى $count وكيلًا نموذج خاص.',
+      few: 'يستخدمه كل وكيل ليس له نموذج خاص به. لدى $count وكلاء نموذج خاص.',
+      two:
+          'يستخدمه كل وكيل ليس له نموذج خاص به. لدى وكيلين ($count) نموذج خاص.',
+      one:
+          'يستخدمه كل وكيل ليس له نموذج خاص به. لدى وكيل واحد ($count) نموذج خاص.',
+      zero: 'يستخدمه كل وكيل ليس له نموذج خاص به. لدى $count وكيل نموذج خاص.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return 'هل تريد استخدام $model لكل الوكلاء؟';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return 'لديهم نموذج خاص: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'استخدامه للكل';
+
+  @override
+  String get accountsForAllNo => 'الافتراضي فقط';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'النموذج الافتراضي من $company الذي لم يعد مرتبطًا.';
   }
@@ -226,6 +259,9 @@ class WordsAr extends Words {
 
   @override
   String get accountsKeyRefused => 'المفتاح غير مقبول';
+
+  @override
+  String get accountsKeyRestricted => 'المفتاح ينقصه إذن';
 
   @override
   String get accountsNoCredit => 'نفد الرصيد';
@@ -389,6 +425,15 @@ class WordsAr extends Words {
   @override
   String get accountsRefusedText =>
       'ربما حُذف أو انتهت صلاحيته. إلى أن تستبدله، لن يتمكن الوكلاء الذين يستخدمون هذه النماذج من الرد.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'لا يُسمح لهذا المفتاح باستخدام نماذج $company';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'غيّر أذوناته هناك، أو استخدم مفتاحًا آخر. حتى ذلك الحين لا يستطيع الوكلاء الذين يستخدمون هذه النماذج الرد.';
 
   @override
   String accountsCreditTitle(String company) {
@@ -10316,7 +10361,7 @@ class WordsAr extends Words {
 
   @override
   String get routinesMaySends =>
-      'بعد قراءته صفحات ويب أو رسائل من الآخرين، لا يرسل أي شيء في ذلك التشغيل، حتى لو كان ذلك مفعّلًا هنا.';
+      'بعد قراءته صفحات ويب أو رسائل من الآخرين، لا يرسل إلا إليك وإلى من سمحت لهم وإلى الأشخاص والعناوين المذكورين في مهمته.';
 
   @override
   String get routinesMayWasRefused => 'رُفض مؤخرًا أثناء التشغيل';
@@ -10448,6 +10493,19 @@ class WordsAr extends Words {
 
   @override
   String get routinesMayMedia => 'يشغّل أشياء من الإنترنت على هذا الهاتف.';
+
+  @override
+  String get routinesMayClipboard => 'يقرأ آخر ما نسخته.';
+
+  @override
+  String get routinesMayOpen => 'يفتح صفحات ويب وروابط وتطبيقات على شاشتك.';
+
+  @override
+  String get routinesMayShortcut => 'يشغّل الاختصارات التي أنشأتها.';
+
+  @override
+  String get routinesMayPages =>
+      'يملأ النماذج وينقر الأزرار باسمك على المواقع التي ترد عناوينها في مهمته.';
 
   @override
   String get routinesMayRefused =>
@@ -13177,6 +13235,9 @@ class WordsAr extends Words {
   String get settingsAboutLine => 'وكلاؤك، على هذا الهاتف وأينما كانوا.';
 
   @override
+  String get settingsAboutWebsite => 'الموقع الإلكتروني';
+
+  @override
   String get settingsAboutSource => 'الشيفرة المصدرية';
 
   @override
@@ -14447,6 +14508,13 @@ class WordsAr extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'كان الإصدار القديم يشغّله كل يوم. تحقق من أن الجدول هو ما تريده.';
+
+  @override
+  String get welcomeNoteGoOn => 'ما زال بإمكان روتيناتك أن تفعل ما كانت تفعله';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'لم يكن الإصدار القديم يسأل أبدًا. يمكنك تغيير ذلك في صفحة كل روتين. وهناك يمكنك أيضًا تحديد التطبيقات التي يجوز للروتين تشغيلها.';
 
   @override
   String welcomeNoteAsks(String channel) {

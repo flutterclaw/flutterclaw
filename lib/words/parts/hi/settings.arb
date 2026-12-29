@@ -269,6 +269,7 @@
   "settingsLogError": "गड़बड़ी",
   "settingsAboutVersion": "वर्शन {version} ({build})",
   "settingsAboutLine": "आपके एजेंट, इस फ़ोन पर और जहाँ भी वे रहते हैं।",
+  "settingsAboutWebsite": "वेबसाइट",
   "settingsAboutSource": "सोर्स कोड",
   "settingsAboutLicenses": "लाइसेंस",
   "settingsAboutThanks": "इनका आभार",

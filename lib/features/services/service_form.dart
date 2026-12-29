@@ -198,7 +198,6 @@ class _ServiceFormState extends ConsumerState<_ServiceForm> with Acting {
       null when _drafts.length > 1 => null,
       null when _drafts.single.isContainer => words.servicesContainer,
       null => switch (_drafts.single.address) {
-        AddressNotPrivate() => words.servicesNotPrivate,
         AddressWithPassword() => words.servicesPassword,
         NoAddress() || GoodAddress() => null,
       },
@@ -215,22 +214,22 @@ class _ServiceFormState extends ConsumerState<_ServiceForm> with Acting {
         names.isNotEmpty &&
         !names.values.contains(null) &&
         _wanted.every((draft) => draft.isComplete);
-    final isPlain =
-        _drafts.length == 1 &&
-        switch (_drafts.single.address) {
-          GoodAddress(:final isPlain) => isPlain,
-          _ => false,
-        };
+    // Of several, each says it for itself.
+    final address = _drafts.length == 1 ? _drafts.single.address : null;
+    final isOther = _before != null && !_drafts.single.isSame && canAdd;
+    final notes = [
+      if (isOther) words.servicesOther,
+      if (address case GoodAddress(isExposed: true))
+        words.servicesNotPrivate
+      else if (address case GoodAddress(isPlain: true) when !isOther)
+        words.servicesPlain,
+    ];
     return ListView(
       shrinkWrap: true,
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       children: [
         FcSection(
-          footer: _before != null && !_drafts.single.isSame && canAdd
-              ? words.servicesOther
-              : isPlain
-              ? words.servicesPlain
-              : words.servicesAddressHelp,
+          footer: notes.isEmpty ? words.servicesAddressHelp : notes.join('\n'),
           children: [
             FcFieldRow(
               label: words.servicesAddress,

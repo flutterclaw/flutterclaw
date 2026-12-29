@@ -247,33 +247,30 @@ void main() {
     expect((await result)['exit_code'], 130);
   });
 
-  test(
-    'what runs in the background survives its command, not the loan',
-    () async {
-      await open();
-      final started = await run('sleep 300 >/dev/null 2>&1 & echo \$!');
-      final pid = int.parse(started.requireStr('output').trim());
-      bool isAlive() {
-        try {
-          // Empty for one that has ended and was not collected yet.
-          return File('/proc/$pid/environ').readAsBytesSync().isNotEmpty;
-        } on FileSystemException {
-          return false;
-        }
+  test('what runs in the background survives its command, not the loan', () async {
+    await open();
+    final started = await run('sleep 300 >/dev/null 2>&1 & echo \$!');
+    final pid = int.parse(started.requireStr('output').trim());
+    bool isAlive() {
+      try {
+        // Empty for one that has ended and was not collected yet.
+        return File('/proc/$pid/environ').readAsBytesSync().isNotEmpty;
+      } on FileSystemException {
+        return false;
       }
+    }
 
-      expect(isAlive(), isTrue);
-      // Another agent loses the shell. This one keeps what it has begun.
-      await run('true', {'profile': 'default'});
-      await kit.setRules(rulesWith({}), 'default');
-      await settle();
-      expect(isAlive(), isTrue);
-      await kit.store.book.takeBack('studio');
-      await until(() => !isAlive());
-      expect(kit.loans.toHermes('studio'), isNull);
-    },
-    testOn: 'linux',
-  );
+    // For a moment, while the shell becomes `sleep`, there is nothing to read.
+    await until(isAlive);
+    // Another agent loses the shell. This one keeps what it has begun.
+    await run('true', {'profile': 'default'});
+    await kit.setRules(rulesWith({}), 'default');
+    await settle();
+    expect(isAlive(), isTrue);
+    await kit.store.book.takeBack('studio');
+    await until(() => !isAlive());
+    expect(kit.loans.toHermes('studio'), isNull);
+  }, testOn: 'linux');
 
   test('nobody gets a shell the rules do not give', () async {
     await open();

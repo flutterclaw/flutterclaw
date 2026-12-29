@@ -246,6 +246,9 @@ class _ChannelGuideState extends ConsumerState<ChannelGuide> with Acting {
       fields: _fields,
       field: _field,
       invite: invite,
+      aboutServer: isExposed(_id, 'url', _texts['url']?.text ?? '')
+          ? words.channelsNotPrivate
+          : null,
     );
     final cancel = widget.onCancel;
     final margin = FcWidth.of(context).margin;

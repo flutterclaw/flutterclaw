@@ -273,7 +273,10 @@ final class _Phone {
       case 'locksettings clear --old 1234':
         app.native.lock.way = NativeLockKind.none;
       case 'settings put secure accessibility_enabled 1':
-        expect(app.phone.requested, contains(PhoneAbility.screen));
+        // Without a switch of version 1, the app has to lead there first.
+        if (!Directory(app.paths.oldVersion).existsSync()) {
+          expect(app.phone.requested, contains(PhoneAbility.screen));
+        }
         app.phone.setPermission(PhoneAbility.screen, PermissionState.granted);
       case 'input keyevent ENTER':
         app.native.lock.answer(NativeUnlock.yes);

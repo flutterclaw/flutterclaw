@@ -269,6 +269,7 @@
   "settingsLogError": "ข้อผิดพลาด",
   "settingsAboutVersion": "เวอร์ชัน {version} ({build})",
   "settingsAboutLine": "เอเจนต์ของคุณ บนโทรศัพท์เครื่องนี้และทุกที่ที่เอเจนต์อยู่",
+  "settingsAboutWebsite": "เว็บไซต์",
   "settingsAboutSource": "ซอร์สโค้ด",
   "settingsAboutLicenses": "สัญญาอนุญาต",
   "settingsAboutThanks": "ขอขอบคุณ",

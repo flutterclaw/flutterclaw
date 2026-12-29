@@ -72,7 +72,10 @@ final class LiveChoice {
     if (needsUser ||
         error.failure == LlmFailure.rateLimit ||
         error.failure == LlmFailure.modelEntitlement) {
-      if (needsUser) await _core.pool.failed(provider, key, error);
+      // A key that may not make calls can still be good for conversations.
+      if (needsUser && error.failure != LlmFailure.keyRestricted) {
+        await _core.pool.failed(provider, key, error);
+      }
       if (hasSpareKey) {
         _spare.removeAt(0);
         return true;

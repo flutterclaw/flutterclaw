@@ -8,7 +8,8 @@ import '../api/event.dart';
 import '../api/session.dart';
 import '../kernel/kernel.dart';
 import '../store/message_store.dart';
-import '../tools/policy/session_state.dart' show showsUntrustedText;
+import '../tools/policy/session_state.dart'
+    show showsSecondHandText, showsUntrustedText;
 import 'accounting.dart';
 import 'call_line.dart';
 import 'compaction_plan.dart';
@@ -312,7 +313,8 @@ final class Compactor {
           displayData: {
             'replaced': plan.replaced.length,
             // What strangers wrote lives on in the summary.
-            if (showsUntrustedText(_kernel, sessionId))
+            if (showsUntrustedText(_kernel, sessionId) ||
+                showsSecondHandText(_kernel, sessionId))
               MessageStore.untrustedKey: true,
           },
           turnId: turnId,

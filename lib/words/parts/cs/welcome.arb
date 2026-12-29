@@ -90,6 +90,8 @@
   "welcomeNoteLeftOutAbout": "{reason, select, address{Její stránka nemá adresu, kterou tato verze smí otevřít.} outside{Její soubor nepatří agentovi.} other{Tato verze to neumí udělat stejným způsobem. Můžete si na to vytvořit rutinu.}}",
   "welcomeNoteDays": "Rutina {routine} teď běží jen ve své dny",
   "welcomeNoteDaysAbout": "Stará verze ji spouštěla každý den. Zkontrolujte, jestli je plán takový, jaký chcete.",
+  "welcomeNoteGoOn": "Vaše rutiny smějí dál dělat, co dělaly",
+  "welcomeNoteGoOnAbout": "Stará verze se nikdy neptala. Změnit to můžete na stránce každé rutiny. Tam také můžete určit aplikace, které smí rutina ovládat.",
   "welcomeNoteAsks": "Noví lidé v aplikaci {channel} potřebují vaše povolení",
   "welcomeNoteAsksAbout": "Dosud mohl vašemu agentovi psát kdokoli.",
   "welcomeNoteOpen": "V aplikaci {channel} může vašemu agentovi stále psát každý",

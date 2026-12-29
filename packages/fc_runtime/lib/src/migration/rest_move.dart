@@ -61,7 +61,7 @@ Future<void> moveRestIn({
     if (!canBegin && (tries == 1 || tries > 2 * _maxTries)) {
       return writeMigrationReport(home, report);
     }
-    final lived = LivedHome.open(home, madeAt: report.finishedAt);
+    final lived = LivedHome.open(home, first: report);
     try {
       final move = _RestMove(from, lived, secrets, report, clock);
       await move.run(canBegin ? files : null);
@@ -127,6 +127,7 @@ final class _RestMove {
     final rest = plan.files(_first, now: _clock.now().toUtc());
     _home.db.durable(() {
       plan.routines.forEach(_home.cron.save);
+      plan.rules.forEach(_home.rules.add);
       for (final (:id, :columns) in plan.chats) {
         _home.sessions.update(id, columns);
       }
@@ -160,14 +161,15 @@ final class _RestMove {
       await messengers.find();
       final all = RestPlan();
       for (final part in <FutureOr<void> Function(RestPlan plan)>[
-        (plan) => RestOfAgents(trial, _home, plan).run(),
+        (plan) => RestOfAgents(trial, _home, plan, _readSecret).run(),
         (plan) => RestOfSettings(trial, _home, plan, _readSecret).run(),
         (plan) => RestOfServices(trial, _home, plan, _readSecret).run(),
         (plan) => RestOfTools(trial, _home, plan).run(),
         messengers.run,
         (plan) => RestOfGroups(trial, _home, plan, messengers.settings).run(),
         (plan) => RestOfChats(trial, _home, plan).run(),
-        (plan) => RestOfRoutines(trial, _home, plan, messengers.settings).run(),
+        (plan) =>
+            RestOfRoutines(trial, _home, plan, all, messengers.settings).run(),
       ]) {
         final plan = RestPlan();
         try {

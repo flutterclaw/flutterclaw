@@ -227,7 +227,7 @@ descriptions are the ones the agent reads.
 
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
-| `http_request` | Send an HTTP request to a public web service, such as a JSON API, or to a device at home that the user has allowed in the settings, and get the status, the headers and the body. | runs / asks | runs / if allowed |  |
+| `http_request` | Send an HTTP request to a public web service, such as a JSON API, or to a device at home that the user has allowed in the settings, and get the status, all headers with their cookies, and the body. | runs / asks | runs / if allowed |  |
 | `web_download` | Download a file from a web address, or from a device at home that the user has allowed in the settings, into the workspace: a PDF, a picture, an archive or anything else. | runs | runs |  |
 | `web_extract` | Read web pages as Markdown. | runs | runs |  |
 | `web_search` | Search the web. | runs | runs |  |
@@ -237,8 +237,8 @@ descriptions are the ones the agent reads.
 ## More tools from MCP servers
 
 Open **Server**, **Services**, **Connect a service**, and enter the address of an MCP server, with a
-key if it wants one. The address must be `https`, or a server in your own network. Its tools appear to your agents
-as `mcp_<server>_<tool>`. You can also ask an agent to connect one: a card shows you the address and what the server
+key if it wants one. Outside your own network, use `https`: without it, others could read the key and what your agents
+send. Its tools appear to your agents as `mcp_<server>_<tool>`. You can also ask an agent to connect one: a card shows you the address and what the server
 offers before anything is connected.
 
 Many servers are started by a command instead. Paste it into the same field, for example

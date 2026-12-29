@@ -140,7 +140,8 @@ ask hermes/sign-in
 tap Inbox
 see Which number does the other screen show?
 shot sign-in
-tap $answer
+# Not only the number, which can stand in the time of something else too.
+tap The other screen shows $answer
 ask hermes/say
 shot signed-in
 
@@ -197,7 +198,7 @@ android: see Not turned on yet
 android: shot other-apps-off
 android: tap Open the settings
 android: shot other-apps-switch
-android: shell settings put secure enabled_accessibility_services ai.flutterclaw.flutterclaw/ai.flutterclaw.flutterclaw.screen.ScreenService
+android: shell settings put secure enabled_accessibility_services ai.flutterclaw.flutterclaw/ai.flutterclaw.flutterclaw.FlutterClawAccessibilityService
 android: shell settings put secure accessibility_enabled 1
 android: return
 android: see Agents can use other apps
@@ -216,7 +217,7 @@ android: shot other-apps-done
 # until it may go on, asks for words, taps in the clock, waits again, and asks for a choice.
 chapter asked in another app
 android: open
-android: shell settings put secure enabled_accessibility_services ai.flutterclaw.flutterclaw/ai.flutterclaw.flutterclaw.screen.ScreenService
+android: shell settings put secure enabled_accessibility_services ai.flutterclaw.flutterclaw/ai.flutterclaw.flutterclaw.FlutterClawAccessibilityService
 android: shell settings put secure accessibility_enabled 1
 android: link flutterclaw://chats
 android: see Filter
@@ -243,7 +244,8 @@ android: back
 android: keyboard down
 android: see Alarm
 android: tap Your answer
-android: type Four minutes, not five
+# Digits, because the keyboard corrects words: “Four” has become “Your”.
+android: type 4 minutes, not 5
 android: shot bar-written
 android: tap Send answer
 android: ask pause
@@ -254,13 +256,13 @@ android: see Which tea is it?
 android: shot bar-choices
 android: tap Green
 android: return
-android: see You wrote “Four minutes, not five” and chose “Green”.
+android: see You wrote “4 minutes, not 5” and chose “Green”.
 android: shot bar-done
 
 # The pill needs no right of its own while agents may use other apps.
 chapter at work above other apps
 android: open
-android: shell settings put secure enabled_accessibility_services ai.flutterclaw.flutterclaw/ai.flutterclaw.flutterclaw.screen.ScreenService
+android: shell settings put secure enabled_accessibility_services ai.flutterclaw.flutterclaw/ai.flutterclaw.flutterclaw.FlutterClawAccessibilityService
 android: shell settings put secure accessibility_enabled 1
 android: link flutterclaw://chats
 android: see Filter

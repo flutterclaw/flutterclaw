@@ -181,6 +181,35 @@ class WordsTr extends Words {
   String get accountsDefaultSaved => 'Varsayılan model değiştirildi';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Kendi modeli olmayan her ajan bunu kullanır. $count ajanın kendi modeli var.',
+      one:
+          'Kendi modeli olmayan her ajan bunu kullanır. $count ajanın kendi modeli var.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return 'Tüm ajanlar için $model kullanılsın mı?';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return 'Kendi modeli olanlar: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'Hepsi için kullan';
+
+  @override
+  String get accountsForAllNo => 'Yalnızca varsayılan';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'Varsayılan modelin sağlayıcısı artık bağlı değil: $company.';
   }
@@ -234,6 +263,9 @@ class WordsTr extends Words {
 
   @override
   String get accountsKeyRefused => 'Anahtar kabul edilmedi';
+
+  @override
+  String get accountsKeyRestricted => 'Anahtarın izni eksik';
 
   @override
   String get accountsNoCredit => 'Bakiye kalmadı';
@@ -399,6 +431,15 @@ class WordsTr extends Words {
   @override
   String get accountsRefusedText =>
       'Anahtar silinmiş veya süresi dolmuş olabilir. Siz değiştirene kadar bu modelleri kullanan ajanlar yanıt veremez.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'Bu anahtar $company modellerini kullanamaz';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'İzinlerini orada değiştirin veya başka bir anahtar kullanın. O zamana kadar bu modelleri kullanan ajanlar yanıt veremez.';
 
   @override
   String accountsCreditTitle(String company) {
@@ -10195,7 +10236,7 @@ class WordsTr extends Words {
 
   @override
   String get routinesMaySends =>
-      'Web sayfalarını veya başkalarının mesajlarını okuduktan sonra, burada açık olsa bile o çalıştırmada hiçbir şey göndermez.';
+      'Web sayfalarını veya başkalarının mesajlarını okuduktan sonra yalnızca size, izin verdiğiniz kişilere ve görevinde yazan kişi ve adreslere gönderir.';
 
   @override
   String get routinesMayWasRefused =>
@@ -10333,6 +10374,20 @@ class WordsTr extends Words {
   @override
   String get routinesMayMedia =>
       'Bu telefonda internetteki içerikleri oynatır.';
+
+  @override
+  String get routinesMayClipboard => 'En son kopyaladığınızı okur.';
+
+  @override
+  String get routinesMayOpen =>
+      'Ekranınızda web sayfalarını, bağlantıları ve uygulamaları açar.';
+
+  @override
+  String get routinesMayShortcut => 'Oluşturduğunuz kestirmeleri çalıştırır.';
+
+  @override
+  String get routinesMayPages =>
+      'Adresi görevinde yazan web sitelerinde sizin adınıza formları doldurur ve düğmelere dokunur.';
 
   @override
   String get routinesMayRefused =>
@@ -13017,6 +13072,9 @@ class WordsTr extends Words {
       'Ajanlarınız, bu telefonda ve yaşadıkları her yerde.';
 
   @override
+  String get settingsAboutWebsite => 'Web sitesi';
+
+  @override
   String get settingsAboutSource => 'Kaynak kodu';
 
   @override
@@ -14231,6 +14289,14 @@ class WordsTr extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'Eski sürüm onu her gün çalıştırıyordu. Zamanlamanın istediğiniz gibi olup olmadığını kontrol edin.';
+
+  @override
+  String get welcomeNoteGoOn =>
+      'Rutinleriniz eskiden yaptıklarını yapmaya devam edebilir';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'Eski sürüm hiç sormazdı. Bunu her rutinin sayfasında değiştirebilirsiniz. Bir rutinin kullanabileceği uygulamaları da orada belirtebilirsiniz.';
 
   @override
   String welcomeNoteAsks(String channel) {

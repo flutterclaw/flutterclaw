@@ -170,6 +170,32 @@ class WordsKo extends Words {
   String get accountsDefaultSaved => '기본 모델을 변경했어요';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '전용 모델이 없는 모든 에이전트가 사용해요. 에이전트 $count개는 전용 모델이 있어요.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return '모든 에이전트에 $model 모델을 사용할까요?';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return '전용 모델이 있는 에이전트: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => '모두에 사용';
+
+  @override
+  String get accountsForAllNo => '기본 모델만';
+
+  @override
   String accountsDefaultGone(String company) {
     return '기본 모델을 제공하는 $company에 더 이상 연결되어 있지 않아요.';
   }
@@ -223,6 +249,9 @@ class WordsKo extends Words {
 
   @override
   String get accountsKeyRefused => '키가 거절됨';
+
+  @override
+  String get accountsKeyRestricted => '키에 권한이 없어요';
 
   @override
   String get accountsNoCredit => '크레딧 없음';
@@ -379,6 +408,15 @@ class WordsKo extends Words {
   @override
   String get accountsRefusedText =>
       '삭제됐거나 만료됐을 수 있어요. 키를 교체하기 전까지 이 모델을 쓰는 에이전트는 답할 수 없어요.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return '이 키로는 $company 모델을 사용할 수 없어요';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      '그곳에서 키의 권한을 바꾸거나 다른 키를 사용하세요. 그때까지 이 모델을 쓰는 에이전트는 답할 수 없어요.';
 
   @override
   String accountsCreditTitle(String company) {
@@ -9920,7 +9958,7 @@ class WordsKo extends Words {
 
   @override
   String get routinesMaySends =>
-      '웹페이지나 다른 사람의 메시지를 읽은 뒤에는, 여기에서 켜져 있어도 그 실행에서는 아무것도 보내지 않아요.';
+      '웹페이지나 다른 사람의 메시지를 읽은 뒤에는 나와 내가 허용한 사람, 그리고 작업에 적힌 사람과 주소로만 보내요.';
 
   @override
   String get routinesMayWasRefused => '최근 실행에서 거절됨';
@@ -10046,6 +10084,18 @@ class WordsKo extends Words {
 
   @override
   String get routinesMayMedia => '인터넷의 콘텐츠를 이 휴대폰에서 재생해요.';
+
+  @override
+  String get routinesMayClipboard => '마지막으로 복사한 내용을 읽어요.';
+
+  @override
+  String get routinesMayOpen => '내 화면에 웹페이지, 링크, 앱을 열어요.';
+
+  @override
+  String get routinesMayShortcut => '내가 만든 단축어를 실행해요.';
+
+  @override
+  String get routinesMayPages => '작업에 주소가 적힌 웹사이트에서 내 이름으로 양식을 채우고 버튼을 탭해요.';
 
   @override
   String get routinesMayRefused =>
@@ -12612,6 +12662,9 @@ class WordsKo extends Words {
   String get settingsAboutLine => '이 휴대폰에 있든 다른 곳에 있든, 나의 에이전트.';
 
   @override
+  String get settingsAboutWebsite => '웹사이트';
+
+  @override
   String get settingsAboutSource => '소스 코드';
 
   @override
@@ -13761,6 +13814,13 @@ class WordsKo extends Words {
 
   @override
   String get welcomeNoteDaysAbout => '이전 버전에서는 매일 실행했어요. 일정이 원하는 대로인지 확인하세요.';
+
+  @override
+  String get welcomeNoteGoOn => '루틴은 하던 일을 계속할 수 있어요';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      '이전 버전은 묻지 않았어요. 각 루틴의 페이지에서 바꿀 수 있어요. 루틴이 조작해도 되는 앱도 거기에서 정할 수 있어요.';
 
   @override
   String welcomeNoteAsks(String channel) {

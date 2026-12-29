@@ -365,6 +365,8 @@ class ScreenControl internal constructor(
     internal fun heard(event: AccessibilityEvent) = stillness.hear(event, context.packageName)
 
     internal fun connected(connected: ScreenService) {
+        // The system can have bound both before one of them was switched off.
+        if (!accessState.uses(connected)) return
         service = connected
         overApps.service = connected
         outbox.send(ScreenAccessChanged(ScreenAccess.ON))

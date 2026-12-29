@@ -1,29 +1,31 @@
 import 'dart:io';
 
 import 'package:fc_core/fc_core.dart';
-import 'package:fc_llm/fc_llm.dart' show ModelRef;
+import 'package:fc_llm/fc_llm.dart' show ModelRef, knownProviderInfos;
 import 'package:path/path.dart' as p;
 
-import '../services/models/provider_settings.dart';
 import '../services/shared/atomic_file.dart';
 import '../store/codec.dart';
 import '../store/cron_store.dart';
 import '../store/ledger_store.dart';
+import '../store/rule_store.dart';
 import '../store/session_store.dart';
 import '../store/state_db.dart';
+import '../tools/net/host_kind.dart';
 import 'agent_import.dart';
 import 'migration_failure.dart';
+import 'migration_report.dart';
 
 /// The data directory as 2.0.0 and its user have left it, while nobody else has
 /// it open.
 final class LivedHome {
-  LivedHome._(this.path, this.madeAt, this.config, this.db)
+  LivedHome._(this.path, this.first, this.config, this.db)
     : sessions = SessionStore(db, StoreCodec(path)),
       cron = CronStore(db),
+      rules = RuleStore(db),
       meta = MetaStore(db);
 
-  /// [madeAt] is when 2.0.0 made [path] from version 1.
-  factory LivedHome.open(String path, {required DateTime madeAt}) {
+  factory LivedHome.open(String path, {required MigrationReport first}) {
     final text = readRegularText(p.join(path, configFile));
     final config = text == null
         ? const <String, Object?>{}
@@ -34,7 +36,7 @@ final class LivedHome {
     }
     return LivedHome._(
       path,
-      madeAt,
+      first,
       config,
       StateDb.open(p.join(path, 'state.db')),
     );
@@ -46,13 +48,16 @@ final class LivedHome {
   static String agentFile(String id) => 'agents/$id/agent.json';
 
   final String path;
-  final DateTime madeAt;
+
+  /// The report of 2.0.0, which made this from version 1.
+  final MigrationReport first;
 
   /// What the file has, without the defaults.
   final JsonMap config;
   final StateDb db;
   final SessionStore sessions;
   final CronStore cron;
+  final RuleStore rules;
   final MetaStore meta;
 
   Object? valueAt(List<String> path) => valueIn(config, path);
@@ -90,8 +95,13 @@ final class LivedHome {
       readRegularText(p.join(path, agentFile(agent.id))),
     );
     final made = json?.number('created_at') ?? 0;
-    return made < madeAt.epochSeconds + 0.001 ? json : null;
+    return made < first.finishedAt.epochSeconds + 0.001 ? json : null;
   }
+
+  /// Whether 2.0.0 said [kind] about the one that has the [name] at [key]. If it
+  /// did not say that it had turned something off, then the user has.
+  bool wasTold(MigrationNoticeKind kind, String key, String name) =>
+      first.notices.any((it) => it.kind == kind && it.values[key] == name);
 
   /// Whether the account at [provider] is there and turned on.
   bool hasProvider(String provider) =>
@@ -100,19 +110,31 @@ final class LivedHome {
         null => false,
       };
 
-  /// Whether [model] could answer.
+  /// Whether [model] could answer. A server of one's own may ask for no key.
   bool canUse(ModelRef model) {
-    if (!hasProvider(model.provider)) return false;
-    final entry = asJsonMap(valueAt(['providers', model.provider]))!;
+    final ModelRef(:provider) = model;
+    if (!hasProvider(provider)) return false;
+    if (hasKeys(provider)) return true;
+    final entry = asJsonMap(valueAt(['providers', provider]))!;
     final url = Uri.tryParse(entry.text('base_url') ?? '');
-    final accounts = tryDecodeJsonObject(
-      meta.read('credentials.${model.provider}'),
-    );
-    return accounts?.objects('accounts').isNotEmpty == true ||
-        url != null &&
-            url.host.isNotEmpty &&
-            ProviderSettings.isHomeAddress(url);
+    if (url == null || url.host.isEmpty) return false;
+    final isOwn =
+        entry['wire'] != 'bedrock' &&
+        knownProviderInfos.every((info) => info.id != provider);
+    return isOwn || isAtHome(url);
   }
+
+  /// Whether there is a key for the account at [provider].
+  bool hasKeys(String provider) => keysOf(provider).isNotEmpty;
+
+  /// What may be shown of the keys at [provider], in the order in which they are
+  /// tried.
+  List<JsonMap> keysOf(String provider) =>
+      shownKeys(meta.read('credentials.$provider'));
+
+  /// The keys in [hints], which `state.db` keeps for a provider.
+  static List<JsonMap> shownKeys(String? hints) =>
+      tryDecodeJsonObject(hints)?.objects('accounts') ?? const [];
 
   /// Whether nothing is at [place] in the home.
   bool isFree(String place) =>

@@ -2,10 +2,14 @@ import 'package:fc_llm/fc_llm.dart';
 
 import '../../api/catalog.dart';
 
-/// How an account at a provider can be added.
+/// How an account at a provider can be added. Nobody knows whether a server of
+/// one's own asks for a key, except that Amazon always does.
 Set<ProviderAuth> authOf(ProviderInfo? info, ProviderConfig config) =>
     info == null
-    ? {if (config.isLocal) ProviderAuth.none, ProviderAuth.apiKey}
+    ? {
+        if (config.wire != WireFormat.bedrock) ProviderAuth.none,
+        ProviderAuth.apiKey,
+      }
     : {
         for (final method in info.auth)
           switch (method) {

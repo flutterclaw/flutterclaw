@@ -23,7 +23,7 @@ JsonMap errorDetail(LlmException failure, {ModelRef? model}) => withoutNulls({
 
 String _reason(LlmFailure failure) => switch (failure) {
   LlmFailure.auth || LlmFailure.notConfigured => 'auth',
-  LlmFailure.authPermanent => 'auth_permanent',
+  LlmFailure.authPermanent || LlmFailure.keyRestricted => 'auth_permanent',
   LlmFailure.billing => 'billing',
   LlmFailure.rateLimit || LlmFailure.upstreamRateLimit => 'rate_limit',
   LlmFailure.overloaded => 'overloaded',

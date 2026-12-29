@@ -32,17 +32,17 @@ final class FakeCamera implements Camera {
     format: 'qr',
   );
 
-  /// The code in a picture that is read, by the path of its file.
-  Map<String, ScannedCode> inPictures = {};
+  /// The codes in a picture that is read, by the path of its file.
+  Map<String, List<ScannedCode>> inPictures = {};
 
   @override
-  Future<ScannedCode?> readCode(String path) async {
+  Future<List<ScannedCode>> readCodes(String path) async {
     await _control.enter(
-      'camera.readCode',
+      'camera.readCodes',
       of: PhoneAbility.camera,
       needsPermission: false,
     );
-    return inPictures[path.split('/').last];
+    return inPictures[path.split('/').last] ?? const [];
   }
 
   PhoneFile _picture(String name, {int width = 1200, int height = 1600}) =>
@@ -184,10 +184,11 @@ final class FakePhotos implements PhotoLibrary {
     int limit = 10,
     int maxSize = 1600,
     double quality = 0.85,
+    bool original = false,
   }) async {
     await _control.enter(
       'photos.pick',
-      arguments: {'limit': limit, 'maxSize': maxSize},
+      arguments: {'limit': limit, 'maxSize': maxSize, 'original': original},
     );
     return [for (final name in userPicks.take(limit)) _copy(name)];
   }

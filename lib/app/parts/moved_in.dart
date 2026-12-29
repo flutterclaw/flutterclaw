@@ -102,10 +102,14 @@ class MovedInView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final words = context.words;
     final phone = ref.watch(thisPhoneProvider);
-    // What was said about these is settled.
+    // What was said about these is settled. A server that asks for no key works
+    // without the one that is missing, or does not.
     final accounts = {
       for (final account in phone.accounts.all.watch(context))
-        if (account.isConfigured) account.id,
+        if (account.isConfigured &&
+            (account.accountLabel != null ||
+                !account.auth.contains(ProviderAuth.none)))
+          account.id,
     };
     final channels = [
       for (final channel in phone.channels.all.watch(context))
@@ -138,7 +142,7 @@ class MovedInView extends ConsumerWidget {
       ),
       ?linuxNote(
         words,
-        isAndroid: facts.isAndroid,
+        isOldThere: facts.hasOldLinux,
         linux: ref.watch(linuxProvider).state.watch(context),
       ),
     ];

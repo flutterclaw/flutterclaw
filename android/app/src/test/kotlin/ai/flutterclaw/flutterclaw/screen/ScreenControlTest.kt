@@ -4,6 +4,7 @@ import ai.flutterclaw.fc_native.NativeError
 import ai.flutterclaw.fc_native.ScreenAccess
 import ai.flutterclaw.fc_native.ScreenControlEnded
 import ai.flutterclaw.fc_native.ScreenKey
+import ai.flutterclaw.flutterclaw.FlutterClawAccessibilityService
 import ai.flutterclaw.flutterclaw.R
 import android.app.KeyguardManager
 import android.content.ComponentName
@@ -44,7 +45,7 @@ class ScreenControlTest : ScreenTest() {
     private fun switchOnInSettings() = Settings.Secure.putString(
         application.contentResolver,
         Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
-        ComponentName(application, ScreenService::class.java).flattenToShortString(),
+        ComponentName(application, FlutterClawAccessibilityService::class.java).flattenToShortString(),
     )
 
     @Test

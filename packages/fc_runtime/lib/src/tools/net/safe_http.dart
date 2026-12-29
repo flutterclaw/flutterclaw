@@ -136,6 +136,7 @@ final class SafeHttp {
     var currentMethod = method;
     var currentHeaders = headers;
     var currentBody = body;
+    final cookies = <({Uri from, String value})>[];
     for (var hop = 0; ; hop++) {
       final HttpClientResponse response;
       try {
@@ -155,7 +156,17 @@ final class SafeHttp {
       if (!followRedirects ||
           !_redirects.contains(response.statusCode) ||
           location == null) {
-        return SafeHttpResponse(current, response, lifetime);
+        return SafeHttpResponse(
+          current,
+          response,
+          lifetime,
+          cookiesOnTheWay: cookies,
+        );
+      }
+      for (final value
+          in response.headers[HttpHeaders.setCookieHeader] ??
+              const <String>[]) {
+        cookies.add((from: current, value: value));
       }
       // The body of a redirect is of no interest; closing the connection is
       // cheaper than reading it.

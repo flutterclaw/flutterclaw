@@ -90,6 +90,8 @@
   "welcomeNoteLeftOutAbout": "{reason, select, address{A página não tem um endereço que esta versão possa abrir.} outside{O arquivo não é um dos arquivos do agente.} other{Esta versão não consegue fazer isso do mesmo jeito. Você pode criar uma rotina para isso.}}",
   "welcomeNoteDays": "{routine} agora só é executada nos dias definidos",
   "welcomeNoteDaysAbout": "A versão antiga a executava todos os dias. Veja se a programação é a que você quer.",
+  "welcomeNoteGoOn": "Suas rotinas podem continuar fazendo o que faziam",
+  "welcomeNoteGoOnAbout": "A versão antiga nunca perguntava. Você pode mudar isso na página de cada rotina. Lá você também pode indicar os apps que uma rotina pode operar.",
   "welcomeNoteAsks": "Pessoas novas em {channel} precisam da sua permissão",
   "welcomeNoteAsksAbout": "Até agora, qualquer pessoa podia escrever para seu agente.",
   "welcomeNoteOpen": "Todo mundo ainda pode escrever para seu agente em {channel}",

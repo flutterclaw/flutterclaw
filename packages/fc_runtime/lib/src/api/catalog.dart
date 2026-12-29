@@ -3,6 +3,7 @@ import 'package:fc_llm/fc_llm.dart';
 import 'package:meta/meta.dart';
 
 import 'channel_fault.dart';
+import 'cron.dart';
 import 'message_change.dart';
 import 'principal.dart';
 import 'prompt.dart';
@@ -282,6 +283,23 @@ final class ApprovalRule {
     this.gap,
     this.reachesRoutines = true,
   });
+
+  /// What the switch of a tool on the page of [routine] stands for.
+  factory ApprovalRule.inRoutine(
+    CronJob routine,
+    String toolName, {
+    required DateTime createdAt,
+    String scope = '',
+    String? label,
+  }) => ApprovalRule(
+    id: newUuidHex(),
+    agentId: routine.agentId,
+    routineId: routine.id,
+    toolName: toolName,
+    scope: scope,
+    label: label ?? '$toolName in the routine "${routine.name}"',
+    createdAt: createdAt,
+  );
 
   final String id;
   final String agentId;

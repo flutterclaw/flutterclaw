@@ -173,6 +173,33 @@ class WordsTh extends Words {
   String get accountsDefaultSaved => 'เปลี่ยนโมเดลเริ่มต้นแล้ว';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'ใช้กับเอเจนต์ทุกตัวที่ไม่มีโมเดลของตัวเอง มี $count เอเจนต์ที่มีโมเดลของตัวเอง',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return 'ใช้ $model กับเอเจนต์ทุกตัวไหม';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return 'มีโมเดลของตัวเอง: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'ใช้กับทุกตัว';
+
+  @override
+  String get accountsForAllNo => 'เฉพาะค่าเริ่มต้น';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'โมเดลเริ่มต้นเป็นของ $company ซึ่งไม่ได้เชื่อมต่อแล้ว';
   }
@@ -226,6 +253,9 @@ class WordsTh extends Words {
 
   @override
   String get accountsKeyRefused => 'คีย์ใช้ไม่ได้';
+
+  @override
+  String get accountsKeyRestricted => 'คีย์ขาดสิทธิ์';
 
   @override
   String get accountsNoCredit => 'เครดิตหมด';
@@ -385,6 +415,15 @@ class WordsTh extends Words {
   @override
   String get accountsRefusedText =>
       'คีย์อาจถูกลบหรือหมดอายุแล้ว เอเจนต์ที่ใช้โมเดลเหล่านี้จะตอบไม่ได้จนกว่าคุณจะเปลี่ยนคีย์';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'คีย์นี้ใช้โมเดลของ $company ไม่ได้';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'เปลี่ยนสิทธิ์ของคีย์ที่นั่น หรือใช้คีย์อื่น ระหว่างนี้เอเจนต์ที่ใช้โมเดลเหล่านี้จะตอบไม่ได้';
 
   @override
   String accountsCreditTitle(String company) {
@@ -10068,7 +10107,7 @@ class WordsTh extends Words {
 
   @override
   String get routinesMaySends =>
-      'หลังจากอ่านหน้าเว็บหรือข้อความจากคนอื่นแล้ว กิจวัตรจะไม่ส่งอะไรในรอบนั้น แม้จะเปิดไว้ที่นี่';
+      'หลังจากอ่านหน้าเว็บหรือข้อความจากคนอื่นแล้ว กิจวัตรจะส่งถึงคุณ คนที่คุณอนุญาต รวมถึงคนและที่อยู่ที่ระบุไว้ในงานเท่านั้น';
 
   @override
   String get routinesMayWasRefused => 'ถูกปฏิเสธในรอบล่าสุด';
@@ -10202,6 +10241,19 @@ class WordsTh extends Words {
 
   @override
   String get routinesMayMedia => 'เล่นสื่อจากอินเทอร์เน็ตบนโทรศัพท์เครื่องนี้';
+
+  @override
+  String get routinesMayClipboard => 'อ่านสิ่งที่คุณคัดลอกล่าสุด';
+
+  @override
+  String get routinesMayOpen => 'เปิดหน้าเว็บ ลิงก์ และแอปบนหน้าจอของคุณ';
+
+  @override
+  String get routinesMayShortcut => 'เรียกใช้คำสั่งลัดที่คุณสร้างไว้';
+
+  @override
+  String get routinesMayPages =>
+      'กรอกแบบฟอร์มและแตะปุ่มในนามของคุณ บนเว็บไซต์ที่มีที่อยู่ระบุไว้ในงาน';
 
   @override
   String get routinesMayRefused =>
@@ -12845,6 +12897,9 @@ class WordsTh extends Words {
       'เอเจนต์ของคุณ บนโทรศัพท์เครื่องนี้และทุกที่ที่เอเจนต์อยู่';
 
   @override
+  String get settingsAboutWebsite => 'เว็บไซต์';
+
+  @override
   String get settingsAboutSource => 'ซอร์สโค้ด';
 
   @override
@@ -14025,6 +14080,13 @@ class WordsTh extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'เวอร์ชันเก่าเรียกใช้ทุกวัน ตรวจสอบว่ากำหนดเวลาตรงกับที่คุณต้องการ';
+
+  @override
+  String get welcomeNoteGoOn => 'กิจวัตรของคุณยังทำสิ่งที่เคยทำได้';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'เวอร์ชันเก่าไม่เคยถาม คุณเปลี่ยนได้ในหน้าของแต่ละกิจวัตร และระบุแอปที่กิจวัตรใช้งานได้ที่นั่นด้วย';
 
   @override
   String welcomeNoteAsks(String channel) {

@@ -67,6 +67,7 @@ final class NoticesApi: @preconcurrency NoticesHostApi {
   }
 
   func clearRuns() async {
+    if #available(iOS 16.1, *) { await RunsOfVersion1.end() }
     await native.runs?.clear()
   }
 }

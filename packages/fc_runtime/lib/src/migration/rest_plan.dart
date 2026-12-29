@@ -1,9 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:fc_core/fc_core.dart';
 import 'package:path/path.dart' as p;
 
+import '../api/catalog.dart';
 import '../api/cron.dart';
 import '../services/config/config_schema.dart';
 import '../services/config/json_tree.dart';
@@ -13,14 +15,23 @@ import 'lived_home.dart';
 import 'migration_report.dart';
 import 'rest_trial.dart';
 
-/// A value of a JSON file. It takes the place of [was], and of nothing else.
-/// Null is one that is not there.
-typedef ValueChange = ({List<String> path, Object? was, Object? now});
+/// A value of a JSON file. It takes the place of the one with the digest [was],
+/// and of nothing else. Null is one that is not there.
+///
+/// The value itself stays out of `state.db`, where this is kept for a while: 2.0.0
+/// left keys in the addresses of services.
+typedef ValueChange = ({List<String> path, String was, Object? now});
+
+String _digestOf(Object? value) =>
+    '${sha256.convert(utf8.encode(canonicalJson(value)))}';
 
 /// What is still to be added to a home that 2.0.0 made of version 1.
 final class RestPlan {
   /// New ones, and those of 2.0.0 as they should be.
   final List<CronJob> routines = [];
+
+  /// What routines may do.
+  final List<ApprovalRule> rules = [];
 
   /// What is different about conversations, in this order.
   final List<({String id, Map<String, Object?> columns})> chats = [];
@@ -48,18 +59,24 @@ final class RestPlan {
   int addedServers = 0;
   int addedProviders = 0;
 
-  /// Changes the value at [path] in [file].
+  /// Changes the value at [path] in [file], if that still [was] there.
   void change(
     String file,
     List<String> path, {
     required Object? was,
     required Object? now,
-  }) => (_values[file] ??= []).add((path: path, was: was, now: now));
+  }) => (_values[file] ??= []).add((path: path, was: _digestOf(was), now: now));
 
   void changeConfig(List<String> path, {Object? was, required Object? now}) =>
       change(LivedHome.configFile, path, was: was, now: now);
 
   bool changes(String file) => _values.containsKey(file);
+
+  /// The value at [path] in the settings of [home], with these changes.
+  Object? settingIn(LivedHome home, List<String> path) => LivedHome.valueIn(
+    _with(home.config, _values[LivedHome.configFile] ?? const []),
+    path,
+  );
 
   /// Takes the secret [name] over, if [trial] has one.
   void takeSecret(RestTrial trial, String name) {
@@ -93,6 +110,7 @@ final class RestPlan {
   /// Takes over all of [part].
   void add(RestPlan part) {
     routines.addAll(part.routines);
+    rules.addAll(part.rules);
     chats.addAll(part.chats);
     meta.addAll(part.meta);
     secrets.addAll(part.secrets);
@@ -177,7 +195,11 @@ final class RestOfFiles {
             in (json.object('values') ?? const {}).entries)
           key: [
             for (final item in value! as List<Object?>)
-              if (item case [final List<Object?> path, final was, final now])
+              if (item case [
+                final List<Object?> path,
+                final String was,
+                final now,
+              ])
                 (path: path.cast<String>(), was: was, now: now),
           ],
       },
@@ -212,7 +234,8 @@ final class RestOfFiles {
       if (before == null && (text != null || !isConfig)) continue;
       final after = _with(before ?? const {}, changes);
       if (canonicalJson(after) == canonicalJson(before)) continue;
-      if (isConfig && text != null) writeTextAtomically('$path.bak', text);
+      // Its copy as well, or a key that was in an address would stay there.
+      if (isConfig) writeJsonAtomically('$path.bak', after);
       writeJsonAtomically(path, after);
     }
     for (final MapEntry(key: name, value: text) in _documents.entries) {
@@ -243,8 +266,8 @@ final class RestOfFiles {
 JsonMap _with(JsonMap json, List<ValueChange> changes) {
   var result = json;
   for (final (:path, :was, :now) in changes) {
-    final there = canonicalJson(LivedHome.valueIn(json, path));
-    if (there != canonicalJson(was) || !_hasRoom(json, path)) continue;
+    final there = _digestOf(LivedHome.valueIn(json, path));
+    if (there != was || !_hasRoom(json, path)) continue;
     var patch = now;
     for (final key in path.reversed) {
       patch = {key: patch};

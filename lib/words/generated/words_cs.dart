@@ -179,6 +179,39 @@ class WordsCs extends Words {
   String get accountsDefaultSaved => 'Výchozí model změněn';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Používá ho každý agent, který nemá vlastní model. Vlastní má $count agentů.',
+      many:
+          'Používá ho každý agent, který nemá vlastní model. Vlastní má $count agenta.',
+      few:
+          'Používá ho každý agent, který nemá vlastní model. Vlastní mají $count agenti.',
+      one:
+          'Používá ho každý agent, který nemá vlastní model. Vlastní má $count agent.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return 'Používat $model pro všechny agenty?';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return 'Vlastní model mají: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'Použít pro všechny';
+
+  @override
+  String get accountsForAllNo => 'Jen výchozí';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'Výchozí model je od poskytovatele $company, který už není připojený.';
   }
@@ -232,6 +265,9 @@ class WordsCs extends Words {
 
   @override
   String get accountsKeyRefused => 'Klíč nepřijat';
+
+  @override
+  String get accountsKeyRestricted => 'Klíči chybí oprávnění';
 
   @override
   String get accountsNoCredit => 'Kredit vyčerpán';
@@ -397,6 +433,15 @@ class WordsCs extends Words {
   @override
   String get accountsRefusedText =>
       'Mohl být smazán nebo mu vypršela platnost. Dokud ho nevyměníte, agenti používající tyto modely nemohou odpovídat.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'Tento klíč nesmí používat modely $company';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'Změňte tam jeho oprávnění, nebo použijte jiný klíč. Do té doby nemohou agenti s těmito modely odpovídat.';
 
   @override
   String accountsCreditTitle(String company) {
@@ -10270,7 +10315,7 @@ class WordsCs extends Words {
 
   @override
   String get routinesMaySends =>
-      'Po přečtení webových stránek nebo zpráv od ostatních už v tomto spuštění nic neodešle, ani když je to tady zapnuté.';
+      'Po přečtení webových stránek nebo zpráv od ostatních posílá jen vám, lidem, které jste povolili, a lidem a na adresy uvedené v zadání.';
 
   @override
   String get routinesMayWasRefused =>
@@ -10408,6 +10453,20 @@ class WordsCs extends Words {
 
   @override
   String get routinesMayMedia => 'Přehrává v tomto telefonu věci z internetu.';
+
+  @override
+  String get routinesMayClipboard => 'Čte, co jste naposledy zkopírovali.';
+
+  @override
+  String get routinesMayOpen =>
+      'Otevírá na vaší obrazovce webové stránky, odkazy a aplikace.';
+
+  @override
+  String get routinesMayShortcut => 'Spouští zkratky, které jste vytvořili.';
+
+  @override
+  String get routinesMayPages =>
+      'Vaším jménem vyplňuje formuláře a klepe na tlačítka na webech, jejichž adresy jsou v zadání.';
 
   @override
   String get routinesMayRefused =>
@@ -13108,6 +13167,9 @@ class WordsCs extends Words {
       'Vaši agenti, v tomto telefonu i kdekoli jinde.';
 
   @override
+  String get settingsAboutWebsite => 'Webové stránky';
+
+  @override
   String get settingsAboutSource => 'Zdrojový kód';
 
   @override
@@ -14353,6 +14415,13 @@ class WordsCs extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'Stará verze ji spouštěla každý den. Zkontrolujte, jestli je plán takový, jaký chcete.';
+
+  @override
+  String get welcomeNoteGoOn => 'Vaše rutiny smějí dál dělat, co dělaly';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'Stará verze se nikdy neptala. Změnit to můžete na stránce každé rutiny. Tam také můžete určit aplikace, které smí rutina ovládat.';
 
   @override
   String welcomeNoteAsks(String channel) {

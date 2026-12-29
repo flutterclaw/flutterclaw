@@ -5,6 +5,10 @@
 chapter moving in
 open
 see Your agents have arrived
+# In version 1 agents could use other apps, and Android keeps that by the name of the service. It
+# comes after "open", which ends the app the hard way: Android turns the switch off then.
+android: shell settings put secure enabled_accessibility_services ai.flutterclaw.flutterclaw/ai.flutterclaw.flutterclaw.FlutterClawAccessibilityService
+android: shell settings put secure accessibility_enabled 1
 shot moved-in
 tap Which account on Signal is yours?
 see None of these
@@ -19,10 +23,17 @@ see Your phone is now a server
 shot moved-in-server
 # Signal came along, so nobody is asked where to write.
 tap Continue
-android: see May Luna use your apps?
-android: tap Not now
+# Nobody is asked for a switch that is on.
 see Garden plan
+android: gone May Luna use your apps?
 shot moved-in-chats
+android: tap Settings
+android: tap What agents can use
+android: tap Use other apps
+android: see Agents can use other apps
+android: shot moved-in-other-apps
+android: link flutterclaw://chats
+android: see Filter
 
 chapter old chat
 tap Garden plan

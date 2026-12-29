@@ -180,6 +180,59 @@ void main() {
       expect(server.folders['Sent']!.mails, hasLength(1));
     });
 
+    test('HTML is sent as its reader sees it, and the card shows that as '
+        'text', () async {
+      final result = await email({
+        'action': 'send',
+        'to': ['ana@example.com'],
+        'subject': 'Friday',
+        'html': true,
+        'body':
+            '<style>p{}</style><p style="color:red">See you at <b>8</b>.</p>'
+            '<!-- secret one --><p style="display:none">secret two</p>'
+            '<script>secret()</script>'
+            '<p data-note="secret three" style="background:url(x)">Bye</p>'
+            '<a href="https://example.com/map">Map</a>'
+            '<img src="https://example.com/logo.png">'
+            '<a href="mailto:eve@example.com">ana@example.com</a>',
+      });
+      expect(result.isError, isFalse, reason: result.text);
+      final action = fixture.gate.requests.single.action.action;
+      expect(
+        action,
+        'From: me@example.com\n'
+        'To: ana@example.com\n'
+        'Subject: Friday\n'
+        'With formatting (HTML)\n'
+        'Pictures and links: https://example.com/logo.png\n\n'
+        'See you at **8**.\n\n'
+        'Bye\n\n'
+        '[Map](https://example.com/map)ana@example.com',
+      );
+      final source = server.sent.single.mail.source;
+      final plain = MailMessage.parse(source).texts.single.text;
+      expect(plain, startsWith('See you at **8**.'));
+      final html = utf8.decode(source);
+      expect(html, contains('<p style="color:red">See you at <b>8</b>.</p>'));
+      expect(html, contains('<img src="https://example.com/logo.png">'));
+      for (final part in ['secret', 'url(', 'eve@', '<style']) {
+        expect(html, isNot(contains(part)));
+      }
+    });
+
+    test('HTML that shows nothing, or is too long, is not sent', () async {
+      for (final body in ['<p hidden>Hi</p>', '<p>${'a' * 200001}</p>']) {
+        final result = await email({
+          'action': 'send',
+          'to': ['ana@example.com'],
+          'html': true,
+          'body': body,
+        });
+        expect(result.isError, isTrue);
+      }
+      expect(server.sent, isEmpty);
+    });
+
     test('"always" is for the same people only', () async {
       fixture.gate.answer(ApprovalChoice.always);
       JsonMap to(List<String> people, [String body = 'Hello']) => {

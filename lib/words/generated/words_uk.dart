@@ -182,6 +182,39 @@ class WordsUk extends Words {
   String get accountsDefaultSaved => 'Модель за замовчуванням змінено';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Її використовує кожен агент, який не має власної моделі. Власну має $count агента.',
+      many:
+          'Її використовує кожен агент, який не має власної моделі. Власну мають $count агентів.',
+      few:
+          'Її використовує кожен агент, який не має власної моделі. Власну мають $count агенти.',
+      one:
+          'Її використовує кожен агент, який не має власної моделі. Власну має $count агент.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return 'Використовувати $model для всіх агентів?';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return 'Із власною моделлю: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'Використовувати для всіх';
+
+  @override
+  String get accountsForAllNo => 'Лише за замовчуванням';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'Підключення до $company, де ваша модель за замовчуванням, більше немає.';
   }
@@ -235,6 +268,9 @@ class WordsUk extends Words {
 
   @override
   String get accountsKeyRefused => 'Ключ не прийнято';
+
+  @override
+  String get accountsKeyRestricted => 'Ключу бракує дозволу';
 
   @override
   String get accountsNoCredit => 'Немає коштів';
@@ -400,6 +436,15 @@ class WordsUk extends Words {
   @override
   String get accountsRefusedText =>
       'Можливо, його видалено чи термін дії минув. Доки ви його не заміните, агенти з цими моделями не зможуть відповідати.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'Цьому ключу не можна використовувати моделі $company';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'Змініть там його дозволи або використайте інший ключ. Доти агенти з цими моделями не зможуть відповідати.';
 
   @override
   String accountsCreditTitle(String company) {
@@ -10300,7 +10345,7 @@ class WordsUk extends Words {
 
   @override
   String get routinesMaySends =>
-      'Після читання вебсторінок чи повідомлень від інших він у тому запуску нічого не надсилає, навіть якщо тут це ввімкнено.';
+      'Після читання вебсторінок чи повідомлень від інших він надсилає щось лише вам, людям, яким ви дозволили, а також людям і на адреси з його завдання.';
 
   @override
   String get routinesMayWasRefused => 'Відхилено в недавньому запуску';
@@ -10440,6 +10485,20 @@ class WordsUk extends Words {
   @override
   String get routinesMayMedia =>
       'Відтворює матеріали з інтернету на цьому телефоні.';
+
+  @override
+  String get routinesMayClipboard => 'Читає те, що ви скопіювали останнім.';
+
+  @override
+  String get routinesMayOpen =>
+      'Відкриває на вашому екрані вебсторінки, посилання й програми.';
+
+  @override
+  String get routinesMayShortcut => 'Запускає швидкі команди, які ви створили.';
+
+  @override
+  String get routinesMayPages =>
+      'Від вашого імені заповнює форми й натискає кнопки на сайтах, адреси яких є в його завданні.';
 
   @override
   String get routinesMayRefused =>
@@ -13151,6 +13210,9 @@ class WordsUk extends Words {
       'Ваші агенти, на цьому телефоні та всюди, де вони живуть.';
 
   @override
+  String get settingsAboutWebsite => 'Вебсайт';
+
+  @override
   String get settingsAboutSource => 'Вихідний код';
 
   @override
@@ -14407,6 +14469,14 @@ class WordsUk extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'Стара версія запускала його щодня. Перевірте, чи розклад такий, як вам потрібно.';
+
+  @override
+  String get welcomeNoteGoOn =>
+      'Ваші сценарії можуть робити те саме, що й раніше';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'Стара версія ніколи не запитувала. Це можна змінити на сторінці кожного сценарію. Там також можна вказати застосунки, якими сценарій може керувати.';
 
   @override
   String welcomeNoteAsks(String channel) {

@@ -301,7 +301,8 @@ extension on Words {
     if (time == null) return null;
     return switch (rest!.failure) {
       LlmFailure.auth ||
-      LlmFailure.authPermanent => accountsKeyRestsRefused(time),
+      LlmFailure.authPermanent ||
+      LlmFailure.keyRestricted => accountsKeyRestsRefused(time),
       LlmFailure.billing => accountsKeyRestsCredit(time),
       LlmFailure.rateLimit ||
       LlmFailure.upstreamRateLimit => accountsKeyRestsLimit(time),

@@ -269,6 +269,7 @@
   "settingsLogError": "错误",
   "settingsAboutVersion": "版本 {version}（{build}）",
   "settingsAboutLine": "你的智能体，在本机上，也在它们所在的任何地方。",
+  "settingsAboutWebsite": "网站",
   "settingsAboutSource": "源代码",
   "settingsAboutLicenses": "许可证",
   "settingsAboutThanks": "鸣谢",

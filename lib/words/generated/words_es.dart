@@ -175,6 +175,35 @@ class WordsEs extends Words {
   String get accountsDefaultSaved => 'Se cambió el modelo predeterminado';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Lo usan todos los agentes que no tienen un modelo propio. $count agentes tienen uno.',
+      one:
+          'Lo usan todos los agentes que no tienen un modelo propio. $count agente tiene uno.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return '¿Usar $model para todos los agentes?';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return 'Con un modelo propio: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'Usar para todos';
+
+  @override
+  String get accountsForAllNo => 'Solo el predeterminado';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'El modelo predeterminado es de $company, y esa cuenta ya no está conectada.';
   }
@@ -228,6 +257,9 @@ class WordsEs extends Words {
 
   @override
   String get accountsKeyRefused => 'Clave no aceptada';
+
+  @override
+  String get accountsKeyRestricted => 'A la clave le falta un permiso';
 
   @override
   String get accountsNoCredit => 'Sin saldo';
@@ -392,6 +424,15 @@ class WordsEs extends Words {
   @override
   String get accountsRefusedText =>
       'Puede que se haya eliminado o que haya vencido. Hasta que la cambies, los agentes que usan estos modelos no pueden responder.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'Esta clave no puede usar los modelos de $company';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'Cambia allí sus permisos o usa otra clave. Hasta entonces, los agentes que usan estos modelos no pueden responder.';
 
   @override
   String accountsCreditTitle(String company) {
@@ -10191,7 +10232,7 @@ class WordsEs extends Words {
 
   @override
   String get routinesMaySends =>
-      'Después de leer páginas web o mensajes de otras personas, no envía nada en esa ejecución, aunque esté activado aquí.';
+      'Después de leer páginas web o mensajes de otras personas, solo te envía algo a ti, a las personas que permitiste y a las personas y direcciones que figuran en su tarea.';
 
   @override
   String get routinesMayWasRefused => 'Rechazado en una ejecución reciente';
@@ -10329,6 +10370,20 @@ class WordsEs extends Words {
   @override
   String get routinesMayMedia =>
       'Reproduce contenido de internet en este teléfono.';
+
+  @override
+  String get routinesMayClipboard => 'Lee lo último que copiaste.';
+
+  @override
+  String get routinesMayOpen =>
+      'Abre páginas web, enlaces y apps en tu pantalla.';
+
+  @override
+  String get routinesMayShortcut => 'Ejecuta los atajos que creaste.';
+
+  @override
+  String get routinesMayPages =>
+      'Rellena formularios y toca botones en tu nombre, en los sitios web cuyas direcciones están en su tarea.';
 
   @override
   String get routinesMayRefused =>
@@ -13024,6 +13079,9 @@ class WordsEs extends Words {
       'Tus agentes, en este teléfono y dondequiera que vivan.';
 
   @override
+  String get settingsAboutWebsite => 'Sitio web';
+
+  @override
   String get settingsAboutSource => 'Código fuente';
 
   @override
@@ -14240,6 +14298,14 @@ class WordsEs extends Words {
   @override
   String get welcomeNoteDaysAbout =>
       'La versión anterior la ejecutaba todos los días. Comprueba si el horario es el que quieres.';
+
+  @override
+  String get welcomeNoteGoOn =>
+      'Tus rutinas pueden seguir haciendo lo que hacían';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'La versión anterior nunca preguntaba. Puedes cambiarlo en la página de cada rutina. Allí también puedes indicar las apps que una rutina puede manejar.';
 
   @override
   String welcomeNoteAsks(String channel) {

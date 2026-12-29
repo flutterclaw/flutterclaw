@@ -16,8 +16,21 @@ internal class Channels(private val context: Context) {
     private val manager = context.getSystemService(NotificationManager::class.java)
 
     /** Creates the channels or gives existing ones new words, after a change of the language. */
-    fun set(texts: List<NoticeTopicText>) =
+    fun set(texts: List<NoticeTopicText>) {
         manager.createNotificationChannels(texts.map { channel(it.topic, it.name, it.explanation) })
+        removeThoseOfVersion1()
+    }
+
+    /**
+     * Nothing uses them, but the settings of the system would list them for ever. With a channel go
+     * its notices, so one that somebody may not have read yet keeps its channel until another start.
+     */
+    private fun removeThoseOfVersion1() {
+        val left = OF_VERSION_1.filter { manager.getNotificationChannel(it) != null }
+        if (left.isEmpty()) return
+        val shown = manager.activeNotifications.map { it.notification.channelId }
+        left.filter { it == SERVICE_OF_VERSION_1 || it !in shown }.forEach(manager::deleteNotificationChannel)
+    }
 
     /** The id of the channel. It gets words of ours if Dart never ran since the installation. */
     fun ensure(topic: NoticeTopic): String {
@@ -57,6 +70,9 @@ internal class Channels(private val context: Context) {
     }
 
     companion object {
+        private const val SERVICE_OF_VERSION_1 = "flutterclaw_foreground"
+        private val OF_VERSION_1 = listOf(SERVICE_OF_VERSION_1, "flutterclaw_messages", "flutterclaw_reminders")
+
         fun id(topic: NoticeTopic) = "fc.${topic.name.lowercase()}"
     }
 }

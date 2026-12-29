@@ -5,6 +5,7 @@ import ai.flutterclaw.fc_native.ScreenBarLabels
 import ai.flutterclaw.fc_native.ScreenEvent
 import ai.flutterclaw.fc_native.ScreenFinger
 import ai.flutterclaw.fc_native.pill.OverApps
+import ai.flutterclaw.flutterclaw.FlutterClawAccessibilityService
 import ai.flutterclaw.flutterclaw.FlutterClawApplication
 import ai.flutterclaw.flutterclaw.R
 import android.graphics.Rect
@@ -69,7 +70,7 @@ abstract class ScreenTest {
         // AndroidX asks for it before Android 13, and only its manifest declares it.
         shadowOf(application).grantPermissions("${application.packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION")
         scope.launch { control.events().collect { events += it } }
-        service = buildService(ScreenService::class.java).create().get()
+        service = buildService(FlutterClawAccessibilityService::class.java).create().get()
         control.connected(service)
     }
 

@@ -41,12 +41,16 @@ final class WorkspaceFiles {
     return resolved;
   }
 
-  /// Whether one of [paths] is the file with the instructions the agent reads
-  /// in every conversation. Null, for paths nobody knows, counts as one.
+  /// Whether one of [paths] is a file whose text the agent follows later: the
+  /// instructions it reads in every conversation, or the tasks of the heartbeat.
+  /// Null, for paths nobody knows, counts as one.
   bool areInstructions(List<String>? paths) =>
       paths?.any((path) {
         try {
-          return relative(resolve(path)).toLowerCase() == 'agents.md';
+          return const {
+            'agents.md',
+            'heartbeat.md',
+          }.contains(relative(resolve(path)).toLowerCase());
         } on ToolFailure {
           return false;
         }

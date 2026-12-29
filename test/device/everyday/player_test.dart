@@ -162,6 +162,20 @@ void main() {
     expect(log.where((entry) => entry.startsWith('seek')), hasLength(1));
   });
 
+  test('says where its sound is, until it is over', () async {
+    expect(await player.now(), isNull);
+    await player.play(song, title: 'Song');
+    await player.seek(const Duration(seconds: 90));
+    final playing = (await player.now())!;
+    expect((playing.isPlaying, playing.title), (true, 'Song'));
+    expect(playing.place, const Duration(seconds: 90));
+    expect(playing.length, const Duration(minutes: 10));
+    await player.press(MediaKey.pause);
+    expect((await player.now())!.isPlaying, isFalse);
+    await player.press(MediaKey.stop);
+    expect(await player.now(), isNull);
+  });
+
   test('has a volume of its own, also for what comes later', () async {
     expect(await player.ownVolume(), 1);
     await player.play(song);

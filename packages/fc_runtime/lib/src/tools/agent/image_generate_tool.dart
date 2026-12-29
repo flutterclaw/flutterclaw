@@ -261,6 +261,7 @@ final class ImageGenerateTool extends Tool
   static bool _isAboutAccount(LlmFailure failure) => switch (failure) {
     LlmFailure.auth ||
     LlmFailure.authPermanent ||
+    LlmFailure.keyRestricted ||
     LlmFailure.billing ||
     LlmFailure.rateLimit ||
     LlmFailure.modelNotFound ||

@@ -269,6 +269,7 @@
   "settingsLogError": "Error",
   "settingsAboutVersion": "Versión {version} ({build})",
   "settingsAboutLine": "Tus agentes, en este teléfono y dondequiera que vivan.",
+  "settingsAboutWebsite": "Sitio web",
   "settingsAboutSource": "Código fuente",
   "settingsAboutLicenses": "Licencias",
   "settingsAboutThanks": "Gracias a",

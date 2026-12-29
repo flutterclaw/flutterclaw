@@ -62,6 +62,10 @@ final class AppPaths {
 
   String get oldVersion => p.join(documents, 'flutterclaw');
 
+  /// The Linux of version 1 on Android. The native side deletes it when it has
+  /// installed the new one.
+  Directory get oldLinux => Directory(p.join(support, 'sandbox', 'rootfs'));
+
   PhoneFiles get phone => PhoneFiles(
     home: p.join(support, 'flutterclaw'),
     cache: p.join(cache, 'agents'),

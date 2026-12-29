@@ -6,6 +6,9 @@
 /// a permission the user took away must not come back under another name.
 List<String> successorsOf(String tool) => _successors[tool] ?? const [];
 
+/// The tools of version 1 that have a successor.
+Iterable<String> get toolsOfVersion1 => _successors.keys;
+
 /// The rules that 2.0.0 wrote for [tool]. It turned off all of the tool that does
 /// the same now, and it did not have every tool there is.
 List<String> rulesOf200(String tool) => _in200[tool] ?? successorsOf(tool);

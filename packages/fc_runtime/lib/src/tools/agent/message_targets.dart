@@ -1,3 +1,5 @@
+import 'package:fc_core/fc_core.dart';
+
 import '../../api/catalog.dart';
 import '../../api/prompt.dart';
 import '../../api/session.dart';
@@ -65,6 +67,37 @@ List<String> namesOfTarget(Kernel kernel, String text) {
   } on ToolFailure {
     return const [];
   }
+}
+
+/// Whether the user has let the person or the group of [target] in, or it is a
+/// chat with one of their own accounts.
+bool isLetIn(Kernel kernel, DeliveryTarget target) {
+  final DeliveryTarget(:channel, :chatId) = target;
+  final settings = kernel.config.snapshot.values
+      .object('channels')
+      ?.object(channel);
+  if (settings == null) return false;
+  final group = settings.object('groups')?.object(chatId);
+  if (group != null) return group.flag('enabled');
+  // A file written by hand can hold numbers for ids.
+  final people = {
+    for (final key in const ['owners', 'allow_from'])
+      if (settings[key] case final List<Object?> ids)
+        for (final id in ids) '$id'.trim(),
+  };
+  return people.contains(chatId) ||
+      people.any(
+        (id) => kernel.channels?.chatMeant(channel, id)?.id == chatId,
+      ) ||
+      kernel.sessions
+          .list(SessionQuery(sources: {channel}, archived: null, limit: 200))
+          .sessions
+          .any(
+            (chat) =>
+                chat.chatId == chatId &&
+                chat.chatType == 'direct' &&
+                isChatWith(kernel, chat, people),
+          );
 }
 
 /// Reads a target such as `telegram:12345`, `telegram:Ana` or `telegram`, which

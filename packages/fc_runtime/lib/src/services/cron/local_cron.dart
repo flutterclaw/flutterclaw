@@ -23,6 +23,7 @@ import 'cron_run_watch.dart';
 import 'cron_runs.dart';
 import 'cron_trigger_host.dart';
 import 'cron_zone.dart';
+import 'earlier_runs.dart';
 import 'local_cron_triggers.dart';
 import 'schedule_times.dart';
 
@@ -150,6 +151,7 @@ final class LocalCron implements CronService, CronTriggerHost {
         by: by,
       ),
     );
+    _keepNamedTools(job);
     triggers.edited(job, startsOver: true);
     changed(job);
     _arm();
@@ -158,13 +160,8 @@ final class LocalCron implements CronService, CronTriggerHost {
 
   @override
   Future<CronJob> save(CronJob job, {Principal by = Principal.owner}) async {
-    final edit = editJob(
-      _require(job.id),
-      job,
-      now: _kernel.now,
-      times: _times,
-      by: by,
-    );
+    final before = _require(job.id);
+    final edit = editJob(before, job, now: _kernel.now, times: _times, by: by);
     if (edit.startsOver) {
       triggers.check(job.schedule, agentId: edit.job.agentId, jobId: job.id);
     }
@@ -172,16 +169,23 @@ final class LocalCron implements CronService, CronTriggerHost {
       if (edit.startsOver) _kernel.store.cron.setFailureStreak(job.id, 0);
       return _kernel.store.cron.save(edit.job);
     });
+    _keepNamedTools(saved, before: before.toolsets);
     triggers.edited(saved, startsOver: edit.startsOver);
     changed(saved);
     _arm();
     return saved;
   }
 
+  void _keepNamedTools(CronJob job, {List<String>? before}) {
+    if (job.toolsets == null && before == null) return;
+    _kernel.toolBox.keepNamedTools(job, before: before);
+  }
+
   @override
   Future<void> delete(String id) async {
     final job = _require(id);
     _kernel.store.cron.delete(id);
+    _kernel.store.meta.write(EarlierRuns.keyOf(id), null);
     triggers.edited(job, startsOver: true);
     changed(job);
     _arm();

@@ -5,7 +5,6 @@ import 'package:fc_core/fc_core.dart';
 
 import '../api/mcp_server.dart';
 import '../kernel/kernel.dart';
-import '../tools/net/address_guard.dart';
 import '../tools/text_window.dart';
 import 'mcp_address.dart';
 import 'mcp_change.dart';
@@ -378,8 +377,3 @@ bool isVariableName(String name) =>
     !name.startsWith(RegExp('LD_|PROOT_'));
 
 String originOfServer(Uri url) => '${url.scheme}://${url.host}:${url.port}';
-
-/// Whether the spelling of the address says it is a server at home, where
-/// certificates are rare.
-bool isNearbyServer(Uri url) =>
-    refusalOfUrl(url) != null || isLocalLiteral(url);

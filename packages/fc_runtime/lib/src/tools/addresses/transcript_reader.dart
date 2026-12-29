@@ -112,7 +112,7 @@ final class TranscriptReader {
 
   void _readResult(TranscriptRow row) {
     if (_isGivenWhole.contains(row.toolName)) {
-      _find(row.text, _giveUnlessOwn);
+      _find(row.text, (url) => _giveUnlessOwn(url, isOfPeople: true));
       return;
     }
     for (final (source, text) in _partsOfOthers(row.text)) {
@@ -179,10 +179,11 @@ final class TranscriptReader {
     }
   }
 
-  void _giveUnlessOwn(Uri url) {
+  void _giveUnlessOwn(Uri url, {bool isOfPeople = false}) {
     if (_addressHere(url) case final address?) {
       final numbers = _numbers.ofEnds(address);
-      if (!_known.isOwn(numbers.last)) _add(address, numbers);
+      if (_known.isOwn(numbers.last)) return;
+      _add(address, numbers, isOfPeople: isOfPeople);
     }
   }
 

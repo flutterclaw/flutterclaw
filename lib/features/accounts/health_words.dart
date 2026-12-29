@@ -10,6 +10,7 @@ extension HealthWords on Words {
   String accountState(AccountHealth health) => switch (health) {
     AccountHealth.connected => accountsConnectedState,
     AccountHealth.keyRefused => accountsKeyRefused,
+    AccountHealth.keyRestricted => accountsKeyRestricted,
     AccountHealth.signedOut => accountsSignedOut,
     AccountHealth.noCredit => accountsNoCredit,
     AccountHealth.planUsedUp => accountsPlanUsedUp,
@@ -42,6 +43,7 @@ extension HealthWords on Words {
         AccountHealth.signedOut => accountsDefaultSignedOut(company),
         AccountHealth.noCredit => accountsDefaultNoCredit(company),
         AccountHealth.planUsedUp => accountsDefaultPlan(company),
+        AccountHealth.keyRestricted ||
         AccountHealth.failing => accountsDefaultFailing(company),
         AccountHealth.notConnected => accountsDefaultGone(company),
       };
@@ -56,6 +58,10 @@ extension HealthWords on Words {
       AccountHealth.keyRefused => (
         accountsRefusedTitle(company),
         accountsRefusedText,
+      ),
+      AccountHealth.keyRestricted => (
+        accountsRestrictedTitle(company),
+        accountsRestrictedText,
       ),
       AccountHealth.signedOut => (
         accountsSignedOutTitle(company),

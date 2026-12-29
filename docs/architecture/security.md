@@ -106,6 +106,7 @@ their direct chat, see [The owner in a group](#the-owner-in-a-group).
   tools that only read something private even without it: the call is refused, and the
   page of the routine shows what was wanted next to the switch that allows it. Only the
   screen is not there at all, because an app is opened with a request.
+  Text of others narrows it, see [below](#what-a-routine-sends-after-text-of-others).
 - A tool of an MCP server has the risk that the server states: `read` if it says that the
   tool changes nothing, `control` if it says that it destroys something, `outbound` if it
   says neither. For people who are not the owner, reading there is `readPrivate`. The
@@ -440,6 +441,10 @@ pairing at all.
 Every request has to name the phone as it is known, so that a web page whose own name is turned to the phone
 gets nothing. `POST /v1/tasks` and `POST /v1/hooks/…` are answered under any name, because a tunnel
 brings one of its own: both need a key, which such a page does not have, and say only that they took the task.
+Tasks are not limited to two at once like other requests. Each is stored, and the runtime runs as many conversations as the phone can bear.
+
+The port of OpenClaw also understands `connect` and `chat.send` of version 1 of the app. Only the key that came from version 1 opens
+that, with the same rights and the same brake on guessing as elsewhere, and nothing can be read or changed there.
 
 The gateway binds each address by name, never all of them at once. Interfaces of
 the mobile network are left out whatever the settings say: some operators let
@@ -587,17 +592,17 @@ attempts to imitate our own markers inside them are neutralised. After untrusted
 text entered a turn, actions of the kind `outbound`, `control` and `spend` ask
 again even if a rule allowed them for the session, except for [using an app](#the-screen-of-the-phone) the user has allowed
 and for sorting [email](mail.md#the-tool), which loses nothing and cannot be done without reading what others wrote. A routine sorts too, when it
-may use the tool or its toolset. Messages of a group and what a
+may use the tool or its toolset, and it [goes on sending](#what-a-routine-sends-after-text-of-others) to whom the user has chosen. Messages of a group and what a
 client says the user has open count as text of others too. So does the text of every
 attached file and of every recording that is not a voice note of the sender: who sends
 a file did not have to write it.
 
 An injection must not outlive its conversation. What would stay in later prompts
-(memory, skills, routines and the instructions in `AGENTS.md`) is asked about, with
+(memory, skills, routines and the instructions in `AGENTS.md` and `HEARTBEAT.md`) is asked about, with
 the text on the card, as long as text of a stranger is in anything the model still
 sees: from this turn or an earlier one, in a summary of it, in the report of a
 subagent, or found again by looking into past conversations. A person the owner lets
-write is a stranger here as well. A command of the sandbox that names `AGENTS.md` is
+write is a stranger here as well. A command of the sandbox that names one of these files is
 asked about; one that changes the file without naming it is undone. Two things are not
 covered: a command that goes on in the background and writes to the file later, and
 other files, which the agent reads as data. A routine that read text of strangers
@@ -611,6 +616,30 @@ each prompt. A fact that has some is left out there, with a note in its place, a
 my name changes" goes on. `state.db` has the digests of these texts: one that is new or changed by a single letter is judged like
 any other, and what is suspicious in any text, or a key or password, is left out in any case. Characters that nobody sees count as
 suspicious, except where the writing needs them, as in Persian, Hindi and Khmer.
+
+### What a routine sends after text of others
+
+"Search the news and send them to Ana" and "read the page, then post it to my address" are what routines are for, and nobody
+is there to ask. So a permission of a routine holds after it has read text of others, whether it comes from a
+switch on its page, from the toolsets on its card or [from version 1](migration.md#what-routines-may-go-on-to-do). But who gets something never
+comes from that text (`NamesRecipients`, for tools of the phone `HostTool.recipients`, and `RoutineRecipients`):
+
+| Tool | Goes on for |
+|---|---|
+| `send_message` | the chat its results go to, the chats with the user, people and groups that are let in (`allow_from`, `groups`), and whoever its task names: by id, by phone number, or by name together with the messenger (`telegram:Ana`). A name alone is not enough, because the others choose theirs and could be called "News" |
+| `http_request`, to send | addresses that the user has given: in the task, in what the agent reads at the beginning or in a skill, and sites that are allowed for good. A link on a page does not count here, although it may be opened |
+| `media`, `play_url` | addresses that anybody has written in this run, also a page: it only loads them, as reading a page does |
+| `open`, `url` | addresses and links into apps that the user has given or allowed as above. No intents: they can hold anything for any app |
+| `run_shortcut` | shortcuts whose name is in its task |
+| `browser_act` | sites of which an address stands in its task, and never those of messengers |
+| A tool of an MCP server | the tool as it was allowed. For a toolset on the card, that is as the server described it then |
+
+Everything else is refused as before, and so is [sending email](mail.md#the-tool). The answer tells the agent whom it may write to, and that the user can put the
+recipient into the task. What is sent can still have the words of the stranger in it: the user has chosen that by allowing it.
+
+**What earlier runs told** is in the next run (`EarlierRuns`), as data. When one of them had read text of others, their words
+can be in it, so that sending, and changing what stays, are judged as after such text. Opening addresses is not: the run could
+not open those in its own files any more. An address or a person that stands only there was given by nobody.
 
 What the agent [writes down before a summary](runtime.md#before-a-summary) is saved without a question. Where
 text of strangers is in the conversation, the model that decides about it therefore gets only the messages of the
@@ -745,7 +774,8 @@ a summary change nothing.
 
 No question is needed for a page above a given one, up to the start page of its site, for
 an address that differs from a given one in one number of up to three digits, and for a
-site that the user has allowed. Another subdomain is another site. `https` and `http`, a
+site that the user has allowed. A link into an app that names no site, such as `spotify:playlist:…`, needs none if the user has
+written exactly that. Another subdomain is another site. `https` and `http`, a
 `www.` and the way characters are written make no difference.
 
 | What | Asks about |
@@ -762,7 +792,7 @@ what the agent has put into the address. "Always" then holds for addresses of th
 all of these tools. The programs that send data have no "Always" here. A request with
 something of the agent in it is not followed to another site, unless the address carries
 one of another site. Then the card names that site too. In a routine and in a group nobody
-can answer. The agent is told to search or to follow a link instead, and the page of the
+can answer. The page whose changes a routine waits for counts as given in it. The agent is told to search or to follow a link instead, and the page of the
 routine names the site.
 
 **A page in the home network that a routine watches** (`home` in `when`), such as that of a router, is no public address, and
@@ -845,7 +875,7 @@ shortened by us, so other clients get all of it too. More than 20,000 characters
 (`ToolActionSummary.standsAfterStrangers`): every page is such text, so it would never count
 otherwise. The card says so. It means that a page of that site can talk the agent into another
 script there, with what the user can do on that site. In routines only what has been allowed in this
-way happens. On the pages of WhatsApp, Telegram, Discord, Slack and Signal there is no "Always".
+way happens, and for `browser_act` [what its page allows](#what-a-routine-sends-after-text-of-others). On the pages of WhatsApp, Telegram, Discord, Slack and Signal there is no "Always".
 
 **The agent reads and sets cookies for the open page only**, which includes those hidden from scripts. Keys and
 tokens of ours are never in a page.
@@ -1070,6 +1100,15 @@ settings.
   code (`kindOf`), never the message.
 - A provider key is bound to the host it was saved for. Changing the address of a
   provider does not send it elsewhere. The password of an email account is bound to its address and its servers.
+- A server that the user sets up may be without encryption, wherever it is: one with models, an MCP
+  server, one that searches, the one of Signal. Not everybody who rents a computer has a certificate for it. Everybody on
+  the way can then read what is sent there, the key too. So the page says it below the address, a card
+  of `mcp_manage` does, and the accounts and MCP servers that came like that from version 1 are named once after the move.
+  Nothing is sent without encryption by mistake: an address without `http://` in front gets `https://` unless it is at
+  home, and a company that the app knows is reached at its own address only with it, whatever the configuration says. For
+  all of these, `isAtHome` judges by the spelling what is at home: addresses of private networks and of a VPN such as
+  Tailscale, and names that only exist there. The other machines of the user follow the rules of Hermes and OpenClaw
+  instead.
 - Tools never return secrets to the model, and the environment of the sandbox does
   not contain them.
 - The model cannot add an MCP server without a yes, change permissions, approve its own requests

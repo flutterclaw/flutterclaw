@@ -168,6 +168,7 @@ final class HostTool {
     this.askedEachTime = const {},
     this.mayBeDecidedOnPhone = const {},
     this.wordsOfUser,
+    this.recipients = const {},
   });
 
   /// Its risk is that of the worst call.
@@ -229,7 +230,45 @@ final class HostTool {
   /// in the argument `into`. They are in no call that is stored, shown or logged.
   final ({String action, String after, String before, String into})?
   wordsOfUser;
+
+  /// Which argument says who gets what a call sends, by the argument `action`, or
+  /// under `''` for a tool without one. A permission of a routine goes on for
+  /// such a call after the routine has read text of others, as long as the user
+  /// has chosen who that is. Where nothing is said here it ends.
+  final Map<String, HostRecipient> recipients;
 }
+
+/// Who gets what a call of a [HostTool] sends, and what counts as chosen by the
+/// user.
+@immutable
+final class HostRecipient {
+  /// A web address or a link into an app. The user has written it.
+  const HostRecipient.address(this.argument)
+    : kind = HostRecipientKind.address,
+      never = const {};
+
+  /// A web address that is only loaded, so that nobody learns anything from it
+  /// that they have not written themselves. It may come from a page as well.
+  const HostRecipient.source(this.argument)
+    : kind = HostRecipientKind.source,
+      never = const {};
+
+  /// The host of a site. The user has written an address there. Never one of
+  /// [never], nor what is below them.
+  const HostRecipient.site(this.argument, {this.never = const {}})
+    : kind = HostRecipientKind.site;
+
+  /// The name of something the user has made. It is in the task.
+  const HostRecipient.name(this.argument)
+    : kind = HostRecipientKind.name,
+      never = const {};
+
+  final String argument;
+  final HostRecipientKind kind;
+  final Set<String> never;
+}
+
+enum HostRecipientKind { address, source, site, name }
 
 /// How one action of a [HostTool] differs from its descriptor, which describes
 /// the worst one. Null means that it does not.

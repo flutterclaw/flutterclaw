@@ -16,7 +16,12 @@ import 'web_page.dart';
 
 /// `http_request`: calls to web services.
 final class HttpRequestTool extends Tool
-    implements HasVariableRisk, NamesPaths, NamesTargets, OpensAddresses {
+    implements
+        HasVariableRisk,
+        NamesPaths,
+        NamesRecipients,
+        NamesTargets,
+        OpensAddresses {
   HttpRequestTool(this._http, this._home);
 
   static const int _maxBytes = 2 * 1024 * 1024;
@@ -36,7 +41,7 @@ final class HttpRequestTool extends Tool
     description:
         'Send an HTTP request to a public web service, such as a JSON API, or '
         'to a device at home that the user has allowed in the settings, and '
-        'get the status, the headers and the body. For pages to read use '
+        'get the status, all headers with their cookies, and the body. For pages to read use '
         'web_extract. Everything but GET, HEAD and OPTIONS needs approval. To '
         'upload a file of the workspace, give its path as file.',
     parameters: schema(
@@ -183,6 +188,16 @@ final class HttpRequestTool extends Tool
         ),
   ];
 
+  @override
+  String? strangeRecipient(JsonMap arguments, ChosenRecipients chosen) {
+    final url = webUrlIn(_addressOf(arguments));
+    if (url == null || chosen.gives(url)) return null;
+    return 'this routine can only send something to addresses that stand in its '
+        'task, and to sites the user has allowed for good. ${url.host} got '
+        'neither. The user can write the whole address into the task, on the '
+        'page of the routine.';
+  }
+
   /// Only which kind of answer is wanted, in the words everybody uses. A header
   /// can hold anything else as well.
   static bool _isUsual(String header, String value) =>
@@ -306,11 +321,7 @@ final class HttpRequestTool extends Tool
     final (:bytes, :wasCut) = await response.read(maxBytes: _maxBytes);
     final out = StringBuffer('HTTP ${response.status}\n');
     if (response.url != url) out.writeln('url: ${response.url}');
-    response.headers.forEach((name, value) {
-      if (_shownHeaders.contains(name.toLowerCase())) {
-        out.writeln('$name: ${oneLine(value, 300)}');
-      }
-    });
+    _writeHeaders(response, out);
     if (bytes.isEmpty) {
       out.write('\n(no body)');
     } else if (looksBinary(bytes)) {
@@ -363,8 +374,32 @@ final class HttpRequestTool extends Tool
     }
   }
 
-  static const Set<String> _shownHeaders = {
-    'content-type', 'location', 'link', 'etag', 'last-modified', //
-    'retry-after', 'x-ratelimit-remaining', 'x-ratelimit-reset', 'date',
-  };
+  static const int _mostHeaders = 60;
+
+  /// All of them, as services put cookies, counts and limits in headers of
+  /// their own. A cookie that is cut is worth nothing, so it has more room.
+  static void _writeHeaders(SafeHttpResponse response, StringBuffer out) {
+    final lines = [
+      for (final (:from, :value) in response.cookiesOnTheWay)
+        (
+          name: 'set-cookie',
+          // Without its query, which can hold a key.
+          text:
+              'set-cookie from ${from.host}${from.path}, on the way here: '
+              '${oneLine(value, 2000)}',
+        ),
+      for (final value in response.cookies)
+        (name: 'set-cookie', text: 'set-cookie: ${oneLine(value, 2000)}'),
+      for (final MapEntry(key: name, :value) in response.headers.entries)
+        if (name != 'set-cookie')
+          (name: name, text: '$name: ${oneLine(value, 300)}'),
+    ];
+    for (final line in lines.take(_mostHeaders)) {
+      out.writeln(line.text);
+    }
+    final rest = {for (final line in lines.skip(_mostHeaders)) line.name};
+    if (rest.isNotEmpty) {
+      out.writeln('Not shown: ${oneLine(rest.join(', '), 1000)}');
+    }
+  }
 }
