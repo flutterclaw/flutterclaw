@@ -94,6 +94,7 @@ reachable once a messenger is connected or it is open to your network. `always` 
 | `image_gen.model` |  | Which model of this AI provider makes pictures. Without it, a good one is chosen. |
 | `skills.hub_url` | `https://clawhub.ai` | Where skills are searched for and installed from. |
 | `cron.enabled` | `true` | When this is off no routine starts by itself. You can still start one by hand. |
+| `cron.event_runs_per_day` | `50` | How often one routine that waits for something to happen may run in 24 hours. What happens after that waits. 1 to 1000. |
 | `mcp_servers.<id>.url` |  | Where the server is, starting with https://. |
 | `mcp_servers.<id>.enabled` |  | On unless you turn it off, which keeps the settings and the token. |
 | `mcp_servers.<id>.agents` |  | Ids of agents. Without this setting all of them may use it, with an empty list none. |

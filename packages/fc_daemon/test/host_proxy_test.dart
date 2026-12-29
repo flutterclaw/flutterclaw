@@ -414,6 +414,26 @@ void main() {
     expect(wakes, 1);
   });
 
+  test('places are watched, and a crossing is told and confirmed', () async {
+    const home = WatchedPlace(id: 'a', latitude: 1, longitude: 2, radius: 200);
+    final crossings = <PlaceCrossing>[];
+    proxy.places.crossings.listen(crossings.add);
+    await proxy.places.watch(const [home]);
+    expect(phone.places.watched, const [home]);
+    phone.places.cross(
+      PlaceCrossing(
+        id: 'c1',
+        placeId: 'a',
+        isInside: true,
+        at: DateTime.utc(2027),
+      ),
+    );
+    await settle();
+    expect(crossings.single.placeId, 'a');
+    await proxy.places.confirm('c1');
+    expect(phone.places.confirmed, ['c1']);
+  });
+
   test('notifications appear and disappear in order', () async {
     proxy.notifier
       ..show(

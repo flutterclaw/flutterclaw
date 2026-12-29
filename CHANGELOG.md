@@ -24,6 +24,9 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - **Signing in instead of copying tokens.** A program asks to connect, the phone shows a number, you confirm. Every connection
   can be ended on its own.
 - **Routines** with a history of their runs, a pause after repeated failures, and delivery to a chat or a messenger.
+- **Routines that wait for something:** a page or a file that changes, a message, a place, the charger, or a program that calls.
+  The model is asked only when it happened. Rules, watchers, places and the heartbeat of version 1 become routines, and
+  `POST /v1/tasks` works as before.
 - **Signal** beside Telegram, Discord and Slack. Somebody new has to be let in by you.
 - **Memory and skills** that can be read, changed and turned off one by one. Skills from ClawHub and GitHub are checked before
   they are installed. Deleted agents, skills and files stay in the trash for 30 days.
@@ -61,8 +64,7 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 
 - The Linux virtual machine on iOS. It was slow, used a lot of energy and memory, and Apple does not allow what made it useful.
 - WhatsApp by the unofficial protocol. It works through a Hermes or OpenClaw server.
-- The HTTP webhook of version 1. The API server does the same with keys and in the format of OpenAI.
-- Automation rules, geofences and watchers, e-mail accounts, and Perplexity as a search service.
+- E-mail accounts, and Perplexity as a search service.
 - Voice calls with Gemini Live. **Talk** is the successor: it works with every model and uses the speech recognition and the
   voices of the phone.
 - Services (MCP) that are started by a command or use the old SSE transport. Services with a current HTTP address work.

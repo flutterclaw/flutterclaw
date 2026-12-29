@@ -18,7 +18,7 @@ String _read(String text, {String? timeZone}) {
     RunEvery(:final interval) => 'every ${interval.inMinutes}m',
     RunOnCron(:final expression, :final timeZone) =>
       '$expression${timeZone == null ? '' : ' $timeZone'}',
-    RunByHand() => 'manual',
+    RunByHand() || RunWhen() => 'manual',
   };
 }
 

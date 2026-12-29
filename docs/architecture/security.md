@@ -183,6 +183,7 @@ strangers connect to phones. The addresses follow the network as it changes.
 | Access token `fcat_…` | 12 hours | hash |
 | Refresh token `fcrt_…` | 30 days, replaced at every use | hash |
 | Token of an OpenClaw device | until the device is removed | hash |
+| Key of the webhook of a routine | until a new one is made or the routine is deleted | hash |
 | Ticket for one WebSocket | 30 seconds, once | in memory |
 | Sign-in request, sign-in code | 5 minutes, 2 minutes | in memory |
 | Setup code | 10 minutes, one device | in memory |
@@ -195,6 +196,11 @@ Hashes are plain SHA-256: the tokens are 256 random bits, so there is nothing to
 guess. Every client is listed with its last use and can be signed out, which closes
 its connections at once. Whether a client may approve actions or change settings
 can be changed at any time and applies to its next request.
+
+**The key of a webhook** belongs to one routine and does one thing: it tells that routine that something happened. It
+reads nothing, starts nothing else, and is no key of a client. It is shown once and stored as a hash. A wrong one is
+slowed down like every wrong key, and the answer does not say whether the routine exists. A backup that is
+restored on another phone has forgotten these keys.
 
 **What every client can do.** The two permissions are about approving and about settings.
 Without them, a client still reads all chats, routines and files of the agents, writes to the
@@ -308,7 +314,8 @@ write is a stranger here as well. A command of the sandbox that names `AGENTS.md
 asked about; one that changes the file without naming it is undone. Two things are not
 covered: a command that goes on in the background and writes to the file later, and
 other files, which the agent reads as data. A routine that read text of strangers
-cannot change what stays, because nobody is there to ask. The mode "never ask" turns
+cannot change what stays, because nobody is there to ask. What started a routine, such as a
+new page, a message or the body of a webhook, counts as such text from the first word. The mode "never ask" turns
 all of this off, except for the last sentence.
 
 A request for permission is a target as well. Names from a calendar, a contact or a

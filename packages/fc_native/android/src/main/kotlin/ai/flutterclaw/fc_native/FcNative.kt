@@ -30,6 +30,8 @@ import ai.flutterclaw.fc_native.notices.Notices
 import ai.flutterclaw.fc_native.notices.NoticesApi
 import ai.flutterclaw.fc_native.notices.Runs
 import ai.flutterclaw.fc_native.papers.Papers
+import ai.flutterclaw.fc_native.places.Places
+import ai.flutterclaw.fc_native.places.SystemFences
 import ai.flutterclaw.fc_native.posted.Posted
 import ai.flutterclaw.fc_native.sandbox.Sandbox
 import ai.flutterclaw.fc_native.service.ServiceController
@@ -121,6 +123,8 @@ internal class FcNative private constructor(private val context: Context) {
     val runs = Runs(context, main, channels, conversations, openIntents, serviceNotice)
     val posted = Posted(context, main)
 
+    val places = Places(settings, permissions, calls, SystemFences(context))
+
     private val sandbox = Sandbox(context, network)
     private val screen = (context as? ScreenProvider)?.screen
     private val info = PhoneInfo(
@@ -150,6 +154,7 @@ internal class FcNative private constructor(private val context: Context) {
         NoticesHostApi.setUp(messenger, noticesApi)
         DeviceHostApi.setUp(messenger, deviceApi)
         PostedHostApi.setUp(messenger, posted)
+        PlacesHostApi.setUp(messenger, places)
         PapersHostApi.setUp(messenger, papers)
         LockHostApi.setUp(messenger, lockApi)
         HearingHostApi.setUp(messenger, hearing)
@@ -164,6 +169,7 @@ internal class FcNative private constructor(private val context: Context) {
         NoticesHostApi.setUp(messenger, null)
         DeviceHostApi.setUp(messenger, null)
         PostedHostApi.setUp(messenger, null)
+        PlacesHostApi.setUp(messenger, null)
         PapersHostApi.setUp(messenger, null)
         LockHostApi.setUp(messenger, null)
         papers.closeAll()

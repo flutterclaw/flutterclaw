@@ -431,6 +431,17 @@ JsonMap configSchemaIn(Phrases say) => {
           ),
           'default': true,
         },
+        'event_runs_per_day': {
+          'type': 'integer',
+          'title': say('Runs a day when something happens'),
+          'description': say(
+            'How often one routine that waits for something to happen may run '
+            'in 24 hours. What happens after that waits.',
+          ),
+          'minimum': 1,
+          'maximum': 1000,
+          'default': 50,
+        },
       },
     },
     'mcp_servers': {

@@ -4,6 +4,7 @@ import 'package:timezone/timezone.dart' as tz;
 import '../../api/cron.dart';
 import '../../kernel/refuse.dart';
 import '../../kernel/zones.dart';
+import 'trigger_text.dart';
 
 /// Reads a schedule the way people and models write it, with the forms Hermes
 /// accepts:
@@ -175,5 +176,6 @@ String describeSchedule(
   }),
   RunOnCron(:final expression, :final timeZone?) => '$expression ($timeZone)',
   RunOnCron(:final expression) => expression,
+  RunWhen(:final trigger) => describeTrigger(trigger, say),
   RunByHand() => say('Only when somebody starts it'),
 };

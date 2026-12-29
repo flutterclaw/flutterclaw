@@ -28,7 +28,7 @@ final class JobRoutes {
   /// What a new job may have. The rest is skipped, as in Hermes.
   static const Set<String> _forNew = {
     'name', 'schedule', 'prompt', 'deliver', 'skills', 'repeat', //
-    'timezone',
+    'timezone', 'trigger',
   };
   static const Set<String> _forChange = {..._forNew, 'skill', 'enabled'};
 
@@ -104,7 +104,8 @@ final class JobRoutes {
     if ((fields.str('name') ?? '').trim().isEmpty) {
       throw const ApiError(400, 'Name is required');
     }
-    if ((fields.str('schedule') ?? '').trim().isEmpty) {
+    if ((fields.str('schedule') ?? '').trim().isEmpty &&
+        fields['trigger'] == null) {
       throw const ApiError(400, 'Schedule is required');
     }
     _check(fields);

@@ -79,8 +79,8 @@ Object? _groupOf(MigrationNotice notice) => switch (notice.kind) {
   MigrationNoticeKind.chatDamaged ||
   MigrationNoticeKind.chatsMissing ||
   MigrationNoticeKind.attachmentsDamaged ||
-  MigrationNoticeKind.heartbeatIsRoutine ||
   MigrationNoticeKind.gatewayNowLocal => null,
+  MigrationNoticeKind.heartbeatIsRoutine => notice.values['isOn'] == true,
   MigrationNoticeKind.memoryOverLimit ||
   MigrationNoticeKind.documentCut => notice.values['agent'],
   MigrationNoticeKind.routinePaused => notice.values['reason'],
@@ -142,12 +142,32 @@ MovedNote? _noteOf(List<MigrationNotice> group, Words words, NameOf nameOf) {
     MigrationNoticeKind.routinePaused => MovedNote(
       FcIcon.routines,
       words.welcomeNoteRoutines(group.length),
-      words.welcomeNoteRoutinesAbout(text('reason')),
+      switch (values['reason']) {
+        'noTask' => words.welcomeNoteRoutinesNoTask,
+        'neverRan' => words.welcomeNoteRoutinesNeverRan,
+        _ => words.welcomeNoteRoutinesAbout(text('reason')),
+      },
     ),
     MigrationNoticeKind.heartbeatIsRoutine => MovedNote(
       FcIcon.routines,
       words.welcomeNoteHeartbeat,
-      words.welcomeNoteHeartbeatAbout,
+      values['isOn'] == true
+          ? words.welcomeNoteHeartbeatOn
+          : words.welcomeNoteHeartbeatAbout,
+      routineId: group.length == 1 && values.containsKey('job')
+          ? text('job')
+          : null,
+    ),
+    MigrationNoticeKind.placeNeedsPermission => MovedNote(
+      FcIcon.location,
+      words.welcomeNotePlace(nameOf(Named.routine, text('job'))),
+      words.welcomeNotePlaceAbout,
+      routineId: text('job'),
+    ),
+    MigrationNoticeKind.automationLeftOut => MovedNote(
+      FcIcon.routines,
+      words.welcomeNoteLeftOut(text('name')),
+      words.welcomeNoteLeftOutAbout(text('reason')),
     ),
     MigrationNoticeKind.routineOnItsDays => MovedNote(
       FcIcon.routines,

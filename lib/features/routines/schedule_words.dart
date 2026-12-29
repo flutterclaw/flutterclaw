@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../words/words.dart';
 import 'schedule/phrase.dart';
 import 'schedule/zones.dart';
+import 'trigger_words.dart';
 
 /// Schedules in the words of the user.
 extension ScheduleWords on Words {
@@ -14,6 +15,7 @@ extension ScheduleWords on Words {
     RunOnce(:final at) => routinesOnce(when.full(at)),
     RunEvery(:final interval) => everyInterval(interval),
     RunByHand() => routinesByHand,
+    RunOnEvent(trigger: final awaited) => trigger(awaited),
     RunByCron(:final expression) => cronSchedule(expression, when),
     RunOtherwise(:final text) => text,
   };

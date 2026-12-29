@@ -26,7 +26,9 @@ class UpcomingSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final words = context.words;
     final isOver = !routine.isEnabled || routine.isDone;
-    if (isOver || routine.timing is RunByHand) return const SizedBox.shrink();
+    if (isOver || routine.timing is RunByHand || routine.timing is RunOnEvent) {
+      return const SizedBox.shrink();
+    }
     final upcoming = Upcoming.of(routine, now(), place.zone);
     final notes = [
       if (upcoming.isByMachineClock)

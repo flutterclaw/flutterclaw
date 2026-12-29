@@ -243,6 +243,9 @@ final class TestHost implements HostServices {
   WakeScheduler get wakes => _host.wakes;
 
   @override
+  PlaceWatcher get places => _host.places;
+
+  @override
   FakeNotifier get notifier => _host.notifier;
 
   @override

@@ -33,8 +33,8 @@ final class ApiRoutes {
   void get(String pattern, ApiHandler handler, {bool isPublic = false}) =>
       add('GET', pattern, handler, isPublic: isPublic);
 
-  void post(String pattern, ApiHandler handler) =>
-      add('POST', pattern, handler);
+  void post(String pattern, ApiHandler handler, {bool isPublic = false}) =>
+      add('POST', pattern, handler, isPublic: isPublic);
 
   void patch(String pattern, ApiHandler handler) =>
       add('PATCH', pattern, handler);

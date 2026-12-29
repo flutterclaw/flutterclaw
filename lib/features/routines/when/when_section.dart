@@ -16,6 +16,7 @@ import 'day_buttons.dart';
 import 'day_rows.dart';
 import 'interval_rows.dart';
 import 'time_rows.dart';
+import 'trigger_fields.dart';
 
 /// The part of the form that says when: how it repeats, then only what that way
 /// needs, and when it will run.
@@ -69,6 +70,7 @@ class _ScheduleSectionState extends State<ScheduleSection> {
     RepeatKind.monthly => words.routinesKindMonthly,
     RepeatKind.yearly => words.routinesKindYearly,
     RepeatKind.interval => words.routinesKindInterval,
+    RepeatKind.event => words.routinesKindEvent,
     RepeatKind.byHand => words.routinesKindByHand,
     RepeatKind.cron => words.routinesKindCron,
   };
@@ -95,6 +97,7 @@ class _ScheduleSectionState extends State<ScheduleSection> {
     final problem = _draft.problem(widget.now);
     final error = problem == null ? null : _said(words, when, problem);
     final isCron = _draft.kind == RepeatKind.cron;
+    final isEvent = _draft.kind == RepeatKind.event;
     final runs = problem != null ? const <NextRun>[] : _runs();
     final notes = [
       if (isCron) words.routinesExpressionHelp,
@@ -104,12 +107,15 @@ class _ScheduleSectionState extends State<ScheduleSection> {
         ?widget.place.there(words, when, runs.first.at),
       ],
       if (_draft.usesClock) ?widget.place.note(context, widget.now),
-      if (_draft.kind != RepeatKind.byHand)
+      if (_draft.kind != RepeatKind.byHand && !isEvent)
         ?widget.place.latenessNote(words, advice: true),
     ];
     // A problem of the text fields stands at the field itself.
     final belowSection = switch (problem) {
-      ScheduleProblem.interval || ScheduleProblem.cron || null => false,
+      ScheduleProblem.interval ||
+      ScheduleProblem.cron ||
+      ScheduleProblem.trigger ||
+      null => false,
       ScheduleProblem.never => !isCron,
       ScheduleProblem.past => widget.showsProblem,
       _ => true,
@@ -123,6 +129,13 @@ class _ScheduleSectionState extends State<ScheduleSection> {
           children: [_repeat(context), ..._rows(context, problem, error)],
         ),
         if (belowSection) _Problem(error!),
+        if (isEvent)
+          TriggerFields(
+            draft: _draft.trigger,
+            showsProblem: widget.showsProblem,
+            onChanged: (trigger) =>
+                widget.onChanged(_draft.copyWith(trigger: trigger)),
+          ),
         if (isCron && runs.isNotEmpty)
           FcSection(
             header: words.routinesNextRuns,
@@ -161,16 +174,20 @@ class _ScheduleSectionState extends State<ScheduleSection> {
     return FcMenu(
       actions: [
         for (final kind in RepeatKind.values)
-          FcAction(
-            label: _kind(words, kind),
-            selected: kind == _draft.kind,
-            section: switch (kind) {
-              RepeatKind.byHand => 1,
-              RepeatKind.cron => 2,
-              _ => 0,
-            },
-            onSelected: () => _choose(kind),
-          ),
+          // Other machines know nothing but times.
+          if (kind != RepeatKind.event ||
+              kind == _draft.kind ||
+              widget.place.machine.kind == MachineKind.phone)
+            FcAction(
+              label: _kind(words, kind),
+              selected: kind == _draft.kind,
+              section: switch (kind) {
+                RepeatKind.event || RepeatKind.byHand => 1,
+                RepeatKind.cron => 2,
+                _ => 0,
+              },
+              onSelected: () => _choose(kind),
+            ),
       ],
       builder: (context, open) => FcRow(
         title: words.routinesRepeat,
@@ -227,7 +244,7 @@ class _ScheduleSectionState extends State<ScheduleSection> {
           error: problem == ScheduleProblem.interval ? error : null,
         ),
       ],
-      RepeatKind.byHand => const [],
+      RepeatKind.event || RepeatKind.byHand => const [],
       RepeatKind.cron => [
         FcFieldRow(
           label: words.routinesExpression,
@@ -277,6 +294,9 @@ class _ScheduleSectionState extends State<ScheduleSection> {
         return words.routinesProblemHours;
       case ScheduleProblem.never:
         return words.routinesProblemNever;
+      case ScheduleProblem.trigger:
+        // Each field says it itself.
+        return '';
       case ScheduleProblem.cron:
         try {
           CronExpression.parse(_draft.expression);

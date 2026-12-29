@@ -29,6 +29,7 @@ import 'result/result_section.dart';
 import 'routine_header.dart';
 import 'routine_history.dart';
 import 'support.dart';
+import 'trigger_section.dart';
 import 'upcoming_section.dart';
 
 /// One routine and its last runs.
@@ -171,6 +172,14 @@ class _RoutinePageState extends ConsumerState<RoutinePage>
         ),
         if (routine.prompt.isNotEmpty)
           SliverToBoxAdapter(child: _Prompt(routine.prompt)),
+        if (routine.timing case RunOnEvent(:final trigger))
+          SliverToBoxAdapter(
+            child: TriggerSection(
+              routine: routine,
+              trigger: trigger,
+              isOnPhone: machine.kind == MachineKind.phone,
+            ),
+          ),
         SliverToBoxAdapter(
           child: UpcomingSection(routine: routine, place: place, now: now),
         ),

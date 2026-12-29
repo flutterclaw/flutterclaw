@@ -51,6 +51,7 @@ final class FakeThisPhone implements ThisPhone {
     shellCommands = FakeShellCommands(_calls);
     settings = FakePhoneSettings(_calls);
     storage = FakeStorage(_calls);
+    triggers = FakeTriggers(_calls);
     this.agents.onThrownAway = storage.throwAway;
     settings.onChanged = () =>
         this.agents.followRules(settings['approvals.tools']);
@@ -102,6 +103,9 @@ final class FakeThisPhone implements ThisPhone {
 
   @override
   late final FakeStorage storage;
+
+  @override
+  late final FakeTriggers triggers;
 
   @override
   Future<void> restart() async {
@@ -1138,6 +1142,40 @@ final class FakeShellCommands implements ShellCommands {
 
   @override
   Future<void> endInput(String id) => _calls.check('end input $id');
+}
+
+final class FakeTriggers implements PhoneTriggers {
+  FakeTriggers(this._calls);
+
+  final CallLog _calls;
+  int _keys = 0;
+
+  @override
+  late final FakePlacePermission places = FakePlacePermission(_calls);
+
+  @override
+  Future<String> newKey(String routineId) async {
+    await _calls.check('new key for $routineId');
+    return 'key-${++_keys}-of-$routineId';
+  }
+}
+
+final class FakePlacePermission implements PlacePermission {
+  FakePlacePermission(this._calls);
+
+  final CallLog _calls;
+
+  @override
+  final LiveValue<PlaceAccess> access = LiveValue(PlaceAccess.granted);
+
+  /// What the user answers.
+  PlaceAccess answer = PlaceAccess.granted;
+
+  @override
+  Future<PlaceAccess> ask() async {
+    await _calls.check('ask for places');
+    return access.value = answer;
+  }
 }
 
 final class FakeMediaWork implements MediaWork {

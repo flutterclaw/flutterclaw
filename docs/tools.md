@@ -166,7 +166,7 @@ descriptions are the ones the agent reads.
 
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
-| `cronjob_manage` | Schedule reminders, follow-ups and checks: once, a few times or again and again. | runs / asks | runs / if allowed / never |  |
+| `cronjob_manage` | Schedule reminders, follow-ups and checks: once, a few times, again and again, or when something happens. | runs / asks | runs / if allowed / never |  |
 
 ### Screen
 

@@ -89,6 +89,7 @@ final class CronLauncher {
       for (final skill in _kernel.skills.installed(job.agentId)) skill.name,
     };
     final extra = extraPrompt?.trim() ?? '';
+    final events = _kernel.store.cronEvents.ofRun(run.id);
     await _kernel.prompts.submit(
       PromptSubmission(
         sessionId: session.id,
@@ -97,7 +98,10 @@ final class CronLauncher {
         context: cronContext(
           jobName: job.name,
           now: _kernel.now,
-          scheduledFor: run.scheduledFor,
+          // What happened tells when it did.
+          scheduledFor: events.isEmpty ? run.scheduledFor : _kernel.now,
+          events: events,
+          waitsForEvents: job.schedule is RunWhen,
           isDelivered: job.deliver != null,
           isManual: run.isManual,
           missingSkills: [

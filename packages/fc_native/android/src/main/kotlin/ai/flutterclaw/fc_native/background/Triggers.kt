@@ -157,6 +157,7 @@ internal class SystemReceiver : BroadcastReceiver() {
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> {
                 native.alarm.arm()
                 native.triggers.arm()
+                native.places.arm()
                 if (native.triggers.current.onBoot && native.service.startFromBackground()) {
                     native.wake(NativeWakeReason.BOOT, goAsync())
                 }

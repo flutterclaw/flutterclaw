@@ -1,0 +1,171 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
+import 'package:fc_core/fc_core.dart';
+
+import '../../api/cron.dart';
+import '../../kernel/kernel.dart';
+import '../../kernel/refuse.dart';
+import '../../store/cron_event_store.dart';
+import '../../tools/files/content_type.dart';
+import '../../tools/files/workspace_path.dart';
+import '../../tools/net/safe_http.dart';
+import '../../tools/tool_failure.dart';
+import '../../tools/web/web_page.dart';
+import 'text_changes.dart';
+
+/// What one look at a page or a file found.
+sealed class LookResult {
+  const LookResult();
+}
+
+/// The server or the file system says that nothing changed.
+final class SameAsBefore extends LookResult {
+  const SameAsBefore();
+}
+
+/// What is there now.
+final class Seen extends LookResult {
+  const Seen({required this.content, required this.marks, this.modifiedAt});
+
+  /// The readable text, cut to a length that can be kept.
+  final String content;
+
+  /// To recognize the same state without reading it.
+  final JsonMap marks;
+
+  /// Only for files.
+  final DateTime? modifiedAt;
+}
+
+/// Nothing could be seen. [reason] is for the user.
+final class NotSeen extends LookResult {
+  const NotSeen(this.reason);
+
+  final String reason;
+}
+
+/// Looks at what routines watch.
+final class CronLooks {
+  CronLooks(this._kernel, {this._givenHttp});
+
+  final Kernel _kernel;
+  final SafeHttp? _givenHttp;
+  SafeHttp? _http;
+
+  /// Enough for a long page. What comes after it is compared by its digest.
+  static const int _maxContent = 100000;
+  static const int _maxFile = 5 * 1024 * 1024;
+
+  void close() {
+    if (_givenHttp == null) _http?.close();
+    _http = null;
+  }
+
+  Future<LookResult> look(
+    CronJob job,
+    LooksAgain trigger, {
+    required CronWatch? before,
+    required CancelToken cancel,
+  }) async => switch (trigger) {
+    PageChanged(:final url) => await _page(url, before?.marks, cancel),
+    FileChanged(:final path) => _file(job.agentId, path, before?.marks),
+  };
+
+  Future<LookResult> _page(Uri url, JsonMap? marks, CancelToken cancel) async {
+    try {
+      final response = await (_http ??= _givenHttp ?? SafeHttp()).send(
+        'GET',
+        url,
+        cancel: cancel,
+        headers: {
+          ...pageHeaders,
+          'If-None-Match': ?marks?.str('etag'),
+          'If-Modified-Since': ?marks?.str('modified'),
+        },
+      );
+      if (response.status == HttpStatus.notModified) {
+        response.discard();
+        return const SameAsBefore();
+      }
+      final page = await pageOf(response, cancel: cancel);
+      return _seen(page.text, {
+        'etag': ?response.header(HttpHeaders.etagHeader),
+        'modified': ?response.header(HttpHeaders.lastModifiedHeader),
+      });
+    } on SafeHttpException catch (error) {
+      return _notSeen(error.message);
+    } on ToolFailure catch (error) {
+      return _notSeen(error.message);
+    } on HttpException {
+      return _notSeen('The connection was lost.');
+    } on SocketException {
+      return _notSeen('The connection was lost.');
+    }
+  }
+
+  NotSeen _notSeen(String details) => NotSeen(
+    _kernel.say('The page could not be read. Details: {details}', {
+      'details': details,
+    }),
+  );
+
+  LookResult _file(String agentId, String path, JsonMap? marks) {
+    try {
+      final paths = WorkspacePaths(requireAgent(_kernel, agentId).workspace);
+      final resolved = paths.resolve(path);
+      final stat = FileStat.statSync(resolved);
+      if (stat.type == FileSystemEntityType.notFound) {
+        return const Seen(content: '', marks: {'exists': false});
+      }
+      final state = '${stat.modified.microsecondsSinceEpoch}:${stat.size}';
+      if (marks?.str('state') == state) return const SameAsBefore();
+      final bytes = paths.readRegularFile(resolved, maxBytes: _maxFile);
+      final isText = !looksBinary(bytes);
+      return _seen(isText ? decodeText(bytes, null) : '', {
+        'exists': true,
+        'state': state,
+        if (!isText || stat.size > bytes.length)
+          'digest': '${stat.size}:${sha256.convert(bytes)}',
+      }, modifiedAt: stat.modified.toUtc());
+    } on WorkspacePathException catch (error) {
+      return NotSeen(error.message);
+    } on FileSystemException {
+      return NotSeen(_kernel.say('The file could not be read.'));
+    }
+  }
+
+  static Seen _seen(String text, JsonMap marks, {DateTime? modifiedAt}) {
+    final content = readableLines(text);
+    if (content.length <= _maxContent) {
+      return Seen(content: content, marks: marks, modifiedAt: modifiedAt);
+    }
+    return Seen(
+      content: content.substring(0, _maxContent),
+      marks: {'digest': '${sha256.convert(utf8.encode(content))}', ...marks},
+      modifiedAt: modifiedAt,
+    );
+  }
+}
+
+/// What a reader should know about the difference between the last look and
+/// [seen], or null when there is none that counts.
+String? changesSince(CronWatch before, Seen seen, {String? filter}) {
+  final changes = textChanges(
+    before.content ?? '',
+    seen.content,
+    filter: filter,
+  );
+  if (changes != null || filter != null) return changes;
+  final had = before.marks ?? const {};
+  if (had['exists'] != seen.marks['exists']) {
+    return seen.marks['exists'] == false
+        ? 'The file is gone.'
+        : 'The file is there now, and it is empty.';
+  }
+  return had['digest'] != seen.marks['digest']
+      ? 'It changed in a part that is not text or further down than what is '
+            'compared line by line.'
+      : null;
+}

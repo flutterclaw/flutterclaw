@@ -42,8 +42,19 @@ enum MigrationNoticeKind {
   /// ran it every day.
   routineOnItsDays,
 
-  /// The heartbeat became the paused routine `job`.
+  /// The heartbeat of `agent` became the routine `job`, and `isOn` tells
+  /// whether it runs.
   heartbeatIsRoutine,
+
+  /// The routine `job` waits for a place, and needs a permission for it that
+  /// version 1 did not ask for.
+  placeNeedsPermission,
+
+  /// `name`, a rule, watcher or place (`rule`, `watcher`, `fence` in `what`),
+  /// has nothing that corresponds to it in version 2. `reason` is `address` for
+  /// a page that cannot be reached safely, `outside` for a file that is not in
+  /// the workspace, and `condition` for anything else.
+  automationLeftOut,
 
   /// Everybody could write to `channel`. Now the user is asked about new people.
   channelNowAsks,
@@ -120,6 +131,12 @@ enum RoutineIssue {
 
   /// Its task was empty or too long.
   task,
+
+  /// It noted that something happened, and nothing was to be done then.
+  noTask,
+
+  /// It waited for something that version 1 never told it.
+  neverRan,
 
   /// There are more routines than allowed.
   tooMany,

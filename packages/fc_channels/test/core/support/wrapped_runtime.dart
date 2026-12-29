@@ -30,6 +30,8 @@ final class WrappedRuntime implements ClawRuntime {
   @override
   ConfigService get config => _real.config;
   @override
+  CronService get cron => _real.cron;
+  @override
   DeliveryService get deliveries => _real.deliveries;
   @override
   MediaService get media => _real.media;
@@ -72,6 +74,8 @@ base class LockedHost implements HostServices, SecretStore {
   WorkLeases get leases => _real.leases;
   @override
   WakeScheduler get wakes => _real.wakes;
+  @override
+  PlaceWatcher get places => _real.places;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => _missing(invocation);

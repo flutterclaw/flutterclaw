@@ -37,6 +37,7 @@ import 'kept_events.dart';
 import 'last_touch.dart';
 import 'notices/notice_center.dart';
 import 'phone_phrases.dart';
+import 'places/phone_places.dart';
 import 'secrets/phone_secrets.dart';
 import 'secrets/secret_vault.dart';
 import 'shell/phone_linux.dart';
@@ -84,6 +85,7 @@ final class PhoneHost implements HostServices {
       title: () => words.noticeServiceWorking,
     );
     wakes = WakeBell(_native.system, hold: leases.hold);
+    places = PhonePlaces(_native.places, hold: leases.hold);
     _service = ReachableService(
       _native.system,
       isAndroid: _isAndroid,
@@ -234,6 +236,9 @@ final class PhoneHost implements HostServices {
   @override
   late final NoticeCenter notifier;
 
+  @override
+  late final PhonePlaces places;
+
   /// The Linux environment, for its page.
   late final LinuxHome linux;
 
@@ -350,6 +355,10 @@ final class PhoneHost implements HostServices {
         onError: (Object error) => _log.warning('No news: $error'),
       ),
     );
+    _listening.add(
+      places.access.changes.listen((access) => _status.placeAccess = access),
+    );
+    places.start();
     notifier.start();
     notifier.foregroundChanged();
     if (_isAndroid) {
@@ -409,6 +418,7 @@ final class PhoneHost implements HostServices {
     if (now.isForeground != before.isForeground) {
       // The clock can be another one after a visit to the settings.
       unawaited(_phrases.review());
+      if (now.isForeground) unawaited(places.review());
       _service.foregroundChanged();
       notifier.foregroundChanged();
     } else if (now.isCharging != before.isCharging) {
@@ -461,6 +471,7 @@ final class PhoneHost implements HostServices {
     _touch.stop();
     await [for (final subscription in _listening) subscription.cancel()].wait;
     wakes.close();
+    places.close();
     await _closeTools?.call();
     await notifier.close();
     if (linux case final PhoneLinux linux) await linux.close();

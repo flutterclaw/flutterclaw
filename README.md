@@ -36,7 +36,7 @@ answers their questions, and lends them the phone as a device, one ability at a 
 
 **Messengers.** Telegram, Signal, Discord and Slack. Somebody new has to be let in by you.
 
-**Routines.** Every morning, every two hours, on Monday at nine, or once. They run while the app is closed as far as the system
+**Routines.** Every morning, every two hours, on Monday at nine, or when a page changes, a message comes or you arrive somewhere. They run while the app is closed as far as the system
 allows; [energy.md](docs/architecture/energy.md) says what that means on each platform.
 
 **Talk.** A conversation with your voice, on the phone's own speech recognition and voices.

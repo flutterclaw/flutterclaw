@@ -214,6 +214,19 @@ void main() {
     });
     expect(elsewhere.facts.recipients, ['telegram:1']);
     expect(elsewhere.scope, isNull);
+    final page = await card('cronjob_manage', {
+      'action': 'create',
+      'when': {
+        'event': 'page',
+        'url': 'https://example.com/jobs?q=1',
+        'text': 'Berlin',
+        'minutes': 30,
+      },
+      'prompt': 'Tell me',
+    });
+    expect(page.action, contains('When example.com/jobs?q=1 changes'));
+    expect(page.action, contains('Berlin'));
+    expect(page.action, contains('looks every'));
   });
 
   test('facts of a call do not contain what the model did not say', () async {

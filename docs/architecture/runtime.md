@@ -432,6 +432,36 @@ that goes to a messenger is read there.
 run and is never over. In the protocols it is described in
 [hermes.md](hermes.md#routines) and [openclaw.md](openclaw.md#routines).
 
+### What starts because something happened
+
+`RunWhen` is the schedule of a job that waits for a `CronTrigger`. `CronTriggers` notices what happens, and nothing else
+about such a job is special: runs, limits, permissions, delivery and `[SILENT]` are those of every job.
+
+| Trigger | How it is noticed |
+|---|---|
+| `PageChanged`, `FileChanged` | A look of our own code at the pace of the job, one hour if nothing else is said and never below 15 minutes. A page is asked with `ETag` and `Last-Modified`; its text is compared, not its code. The first look only remembers |
+| `MessageCame` | A messenger reports a message after it is stored and its sender was let in |
+| `WebhookCame` | `POST /v1/hooks/{id}` of the API server, with the key of this job |
+| `PlaceCrossed` | The system, through `HostServices.places` |
+| `ChargerConnected` | `DeviceStatus` turns from not charging to charging |
+
+- **On disk first.** What happened is a row with a key of its own, so the same thing told twice counts once. Then the
+  job is due: at once for places and the charger, because iOS gives the app only seconds, and after 30 seconds for the
+  others. All that waits by then makes one run. The rows are taken in the same transaction in which the run begins, so a
+  crash loses neither.
+- **A model is asked only for something.** A look that finds nothing new, and one that fails, cost no request. After
+  five failures in a row over a day or longer the job is paused and the user is told why.
+- **What it means is data.** The prompt of the run says in our words what happened. What was found, sent or written is
+  put into the fence for [text from outside](security.md#untrusted-text).
+- **Routines cannot start each other for ever.** An event has the depth of the run that caused it, plus one. A file that a
+  job changed itself does not wake it, and after five in a row the next one is left out and says so. 50 runs a day
+  (`cron.event_runs_per_day`) are the end for each job; what happens then waits, at most 100 things.
+- **At the border of a place** a phone seems to come and go. What repeats within ten minutes counts once.
+
+The tool `cronjob_manage` has one parameter for all of them, `when`, next to `schedule`.
+
+### Zones and exact times
+
 Offsets of the phone's own zone and of all others come from the IANA database. The app
 brings one with the `timezone` package. The systems have one too: Android 10 and later
 update it through Google Play, iOS and older versions of Android with the system. The
@@ -477,6 +507,7 @@ advice to give what must be on time to an agent on a machine that is always on.
 | `image_gen.model` | none | Only together with a provider |
 | `skills.hub_url` | `https://clawhub.ai` | Where skills come from |
 | `cron.enabled` | true | |
+| `cron.event_runs_per_day` | 50 | How often what happened may start one job within 24 hours |
 | `mcp_servers.<name>` | | `url`, `enabled`, `agents`; without `agents` all of them may use it |
 | `channels.<id>` | | See below |
 | `gateway.allowed_hosts`, `gateway.allowed_origins` | `[]` | More names of the phone, and web pages that may connect |
