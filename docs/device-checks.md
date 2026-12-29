@@ -294,3 +294,18 @@ Nobody has tried these on an iPhone yet. Set up an account and Telegram or Whats
     two pause the call and a tap goes on; the others do not end it. After *End* the light of the microphone is off and the
     notice of the service is gone.
 80. Talk for longer than fifteen minutes. The call goes on without repeating anything.
+
+## Work above other apps
+
+81. Android, with *Display over other apps* allowed and the accessibility service off: give an agent a task of some minutes and go to
+    another app. After four seconds the pill is at the edge, its steps change, and what lies beside it can be touched and typed
+    into. Drag it down and to the other side, tap it (the chat opens), go back, swipe it away. The next task has one again, where it
+    was dragged to. At the end there is a tick.
+82. The same with only the accessibility service on. Lock the phone meanwhile, with a code and with a swipe: nothing is above the
+    lock screen, and the pill is back after unlocking. Take a call, turn the phone, unfold it, change to dark and to the largest letters.
+83. Let an agent use another app: the pill is gone while the bar is there. Let it ask something that has to be written. Touch the
+    field: the keyboard comes and does not cover it, also when the bar was at the bottom. Send the answer; the agent goes on and
+    the app has the keyboard again. Once more, and put the keyboard away with *Back* instead.
+84. TalkBack: the pill is one element with the step, a double tap opens the chat, and its menu has *Hide for this task* and *Move to
+    the other side*.
+85. Open the permanent notification up: address, connections and since when. On the lock screen it has only the first line.

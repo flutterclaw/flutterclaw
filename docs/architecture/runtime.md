@@ -414,6 +414,9 @@ screen of this phone, where the page then opens. It ends with the same deadline.
 question it does not survive the process: the old one is closed, and the turn asks again when it goes on. A routine has nobody to wait for, so it is
 refused there, and so are all other tools that need the screen of the app.
 
+While an agent operates other apps, a question that needs a text is answered on the bar above them as well. The text goes with
+the id of the question it was written for, as an answer from a chat does, so it can never answer the next one.
+
 `action` is the complete text, for clients that show nothing else. Its parts are in
 `facts` as well: operation, recipients, file and change, site, place, whether it can
 be undone, and the content without the rest. Texts have a limit and say how much is

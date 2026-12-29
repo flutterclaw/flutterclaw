@@ -4564,6 +4564,12 @@ abstract class Words {
   /// **'Open FlutterClaw'**
   String get askScreenOpen;
 
+  /// In the empty field for an answer above other apps, under a question of an agent
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get askScreenAnswer;
+
   /// Title of a card and of a notification. The agent cannot go on by itself: the user has to sign in on a page, for example, which opens in the app
   ///
   /// In en, this message translates to:
@@ -12772,6 +12778,24 @@ abstract class Words {
   /// **'Nothing is connected right now.'**
   String get noticeServiceNoLinks;
 
+  /// In the permanent notification of Android when it is opened up: where other devices find this phone
+  ///
+  /// In en, this message translates to:
+  /// **'In your network: {address}'**
+  String noticeServiceAddress(String address);
+
+  /// Spoken by a screen reader. Takes away the small pill above other apps that says what an agent does. It comes back with the next task
+  ///
+  /// In en, this message translates to:
+  /// **'Hide for this task'**
+  String get noticePillHide;
+
+  /// Spoken by a screen reader. Moves that pill to the other edge of the screen
+  ///
+  /// In en, this message translates to:
+  /// **'Move to the other side'**
+  String get noticePillMove;
+
   /// Title of the permanent notification while the agents of this phone cannot work
   ///
   /// In en, this message translates to:
@@ -18207,6 +18231,36 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'The progress of their work, and that they can be reached'**
   String get settingsNotifyStatusText;
+
+  /// Header above the switch “Show work above other apps”
+  ///
+  /// In en, this message translates to:
+  /// **'While you use other apps'**
+  String get settingsNotifyElsewhere;
+
+  /// No description provided for @settingsNotifyAbove.
+  ///
+  /// In en, this message translates to:
+  /// **'Show work above other apps'**
+  String get settingsNotifyAbove;
+
+  /// Below the switch “Show work above other apps”, only on Android
+  ///
+  /// In en, this message translates to:
+  /// **'When an agent works for more than a few seconds, a small pill at the edge of the screen says what it does. Tap it to open the chat, or swipe it away.'**
+  String get settingsNotifyAboveNote;
+
+  /// Row that opens a page in the settings of Android, below the switch “Show work above other apps”
+  ///
+  /// In en, this message translates to:
+  /// **'Allow it in Android'**
+  String get settingsNotifyAboveAllow;
+
+  /// Below settingsNotifyAboveAllow. The quoted words are the name of the page in the settings of Android, in the language of the user
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on “Display over other apps” for FlutterClaw.'**
+  String get settingsNotifyAboveAllowText;
 
   /// Header above the switch “Show what agents say”
   ///

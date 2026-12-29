@@ -5,6 +5,7 @@ import 'package:fc_native/fc_native.dart'
     show
         NativeException,
         NativeNotices,
+        NativePill,
         NativeScreen,
         NativeSettingsPage,
         NoticeEvent;
@@ -29,6 +30,7 @@ import 'phone_notices.dart';
 import 'reply_watch.dart';
 import 'run_display.dart';
 import 'run_step.dart';
+import 'work_pill.dart';
 
 final Logger _log = Logger('host.notices');
 
@@ -77,6 +79,7 @@ final class NoticeCenter implements HostNotifier {
     required Future<void> Function(NativeSettingsPage page) openSettings,
     required void Function(RunStep step) onStep,
     NativeScreen? screen,
+    NativePill? pill,
   }) : _isForeground = isForeground,
        _native = native {
     bool notifiesAbout(String machineId) =>
@@ -116,6 +119,14 @@ final class NoticeCenter implements HostNotifier {
       showsContent: () => showsContent.value,
       onStep: onStep,
       now: now,
+      pill: pill == null
+          ? null
+          : PillDisplay(
+              pill,
+              isWanted: preferences.flag(PillDisplay.setting, or: true),
+              showsContent: () => showsContent.value,
+              words: words,
+            ),
     );
     _answers = AnswerDesk(
       board: _board,
@@ -140,7 +151,12 @@ final class NoticeCenter implements HostNotifier {
         lead: _answers.opened.add,
       );
     }
-    permission = PhoneNotices(native, openSettings: openSettings, words: words);
+    permission = PhoneNotices(
+      native,
+      openSettings: openSettings,
+      words: words,
+      pill: pill,
+    );
     _listening
       ..add(showsContent.changes.listen((_) => _needs.review()))
       ..add(isLocked.changes.listen((_) => _renewButtons()));

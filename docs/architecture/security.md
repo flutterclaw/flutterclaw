@@ -178,10 +178,10 @@ pattern, a password or a finger stays locked, nothing tries to get past it, and 
   "Always" covers it, and an address in it is one the agent has made up. Such a program cannot give
   a running turn directions either.
 - *The bar is out of its reach.* Above the other apps a bar says which agent works and what it does.
-  A question appears there as well, with the same buttons as the notification. The bar is no part of
+  A question appears there as well, with the same buttons as the notification, and a field where an answer has to be written. The bar is no part of
   what an agent can read, no touch of an agent goes through it, there are no pictures while it asks,
   and its buttons work only after more than half a second, so that no finger on its way to something
-  else gives an answer. What cannot be shown there as a whole, has to be written, or needs the lock
+  else gives an answer. What cannot be shown there as a whole, is a secret, or needs the lock
   of the app opens the app instead. As long as one of our questions stands in the notifications,
   agents cannot touch these.
 

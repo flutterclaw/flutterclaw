@@ -162,6 +162,9 @@ void main() {
       late FakeThisPhone phone;
       late List<Availability> modes;
       late List<NativeServiceUpkeep> upkeeps;
+      String? details;
+      late DateTime time;
+      late LiveValue<bool> served;
       late List<String> texts;
       late List<bool> pauses;
       final words = lookupWords(const Locale('en'));
@@ -170,22 +173,29 @@ void main() {
         modes = [];
         upkeeps = [];
         texts = [];
+        details = null;
         pauses = [];
         final reachability = Reachability(
           phone,
           isAndroid: isAndroid,
-          now: () => DateTime(2026, 7, 14, 15),
+          now: () => time,
           words: () => words,
           language: LiveValue(null),
           setAvailability: modes.add,
           setUpkeep: upkeeps.add,
-          setText: texts.add,
+          served: served,
+          setText: (text, more) {
+            texts.add(text);
+            details = more;
+          },
           setPaused: pauses.add,
         )..start();
         addTearDown(reachability.close);
       }
 
       setUp(() {
+        time = DateTime(2026, 7, 14, 15);
+        served = LiveValue(false);
         phone = FakeThisPhone(state: const PhoneStarting());
         phone.connections.status.value = const GatewayStatus();
       });
@@ -223,6 +233,35 @@ void main() {
         ];
         expect(connected, isNotEmpty);
         expect(connected.every(texts.last.contains), isTrue);
+      });
+
+      test('says more on Android when it is opened up', () async {
+        await PhoneFormats.of('en', is24Hours: true);
+        await open();
+        phone.connections.status.value = const GatewayStatus();
+        phone.state.value = const PhoneReady();
+        await pumpEventQueue();
+        expect(details, isNull);
+
+        phone.connections.status.value = reachable();
+        served.value = true;
+        await pumpEventQueue();
+        final lines = details!.split('\n');
+        expect(lines, hasLength(3));
+        expect(lines.first, texts.last);
+        expect(lines[1], startsWith('In your network: http://'));
+        expect(lines[2], startsWith('On since Jul 14, 3:00'));
+
+        // Nothing in it moves with the clock.
+        final before = details;
+        time = DateTime(2026, 7, 16, 8);
+        phone.channels.all.value = [...phone.channels.all.value];
+        await pumpEventQueue();
+        expect(details, before);
+
+        served.value = false;
+        await pumpEventQueue();
+        expect(details, isNot(contains('On since')));
       });
 
       test('says on the lock screen of an iPhone what was last', () async {

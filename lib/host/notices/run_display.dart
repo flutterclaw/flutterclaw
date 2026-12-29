@@ -19,6 +19,7 @@ import 'package:logging/logging.dart';
 import 'notice_load.dart';
 import 'notice_maker.dart';
 import 'run_step.dart';
+import 'work_pill.dart';
 
 final Logger _log = Logger('host.runs');
 
@@ -26,7 +27,8 @@ final Logger _log = Logger('host.runs');
 /// a notification on Android, a Live Activity on iOS.
 ///
 /// iOS lets an app start one only while it is on the screen, so it appears as
-/// soon as a task takes a while. Android shows it when the user leaves.
+/// soon as a task takes a while. Android shows it when the user leaves, and in a
+/// pill above the other apps as soon as it takes a while.
 final class RunDisplay {
   RunDisplay(
     this._native,
@@ -36,6 +38,7 @@ final class RunDisplay {
     required this._showsContent,
     required this._onStep,
     required this._now,
+    this._pill,
   });
 
   /// A short answer needs none.
@@ -57,6 +60,17 @@ final class RunDisplay {
   /// Keeps the time that iOS has given for the work.
   final void Function(RunStep step) _onStep;
   final DateTime Function() _now;
+
+  /// Null on iOS, which lets nobody draw above other apps.
+  final PillDisplay? _pill;
+  StreamSubscription<Object?>? _swipes;
+
+  /// The run that the pill shows. Others wait until it ends.
+  _Run? _onPill;
+
+  /// When the work began whose pill the user swiped away. It stays away, also
+  /// when they were in the app meanwhile.
+  final Map<ChatRef, DateTime> _swept = {};
   Machine? _phone;
   bool _isBusy = false;
   ChatFeed? _feed;
@@ -73,7 +87,11 @@ final class RunDisplay {
   Future<void> _last = Future.value();
 
   /// Removes what a process that was killed has left.
-  void clear() => _send(_native.clearRuns);
+  void clear() {
+    _send(_native.clearRuns);
+    _pill?.hide();
+    _swipes ??= _pill?.listen(_pillHidden);
+  }
 
   void attach(Fleet fleet) {
     _phone = fleet.machines.value
@@ -116,18 +134,49 @@ final class RunDisplay {
     _look(phone, feed.state.value);
   }
 
+  /// The user swiped the notification away. The pill goes on, as long as it can
+  /// be seen.
   void hidden(String runId) {
-    for (final MapEntry(:key, :value) in _runs.entries.toList()) {
-      if (value.id != runId) continue;
-      _hidden.add(key);
-      _runs.remove(key);
-      value.close();
-    }
+    final run = _runOf(runId);
+    if (run == null) return;
+    run.hasNotice = false;
+    if (run.isPillGone || !(_pill?.isWanted ?? false)) _hide(run);
   }
 
-  Future<void> close() {
+  void _pillHidden(String runId) {
+    final run = _runOf(runId);
+    if (run == null) return;
+    run.isPillGone = true;
+    _swept[run.ref] = run.startedAt;
+    _leavePill(run);
+    if (!run.hasNotice) _hide(run);
+  }
+
+  _Run? _runOf(String id) =>
+      _runs.values.where((run) => run.id == id).firstOrNull;
+
+  void _hide(_Run run) {
+    _hidden.add(run.ref);
+    _runs.remove(run.ref);
+    run.close();
+    _leavePill(run);
+  }
+
+  /// The pill is free for the next one that has worked for a while.
+  void _leavePill(_Run run) {
+    if (_onPill != run) return;
+    _onPill = null;
+    _runs.values
+        .where((run) => run.isLong && !run.isPillGone && !run.isClosed)
+        .firstOrNull
+        ?.changed();
+  }
+
+  Future<void> close() async {
     _stop();
-    return _last;
+    unawaited(_swipes?.cancel());
+    await _last;
+    await _pill?.settled;
   }
 
   void _stop() {
@@ -138,8 +187,9 @@ final class RunDisplay {
     _feed = null;
     _running = const {};
     _hidden.clear();
-    _runs.values.toList().forEach(_end);
+    final runs = _runs.values.toList();
     _runs.clear();
+    runs.forEach(_end);
   }
 
   void _look(Machine phone, ChatFeedState state) {
@@ -170,6 +220,11 @@ final class RunDisplay {
     run.close();
     if (shown == null || last == null) return;
     final spec = _specOf(run, last, null);
+    if (_onPill == run) {
+      // In the app the user sees how it ended.
+      _isForeground() ? _pill?.hide() : _pill?.end(spec, last);
+      _leavePill(run);
+    }
     // On Android it only makes room for the answer, and when the user is back,
     // the screen shows everything.
     _send(
@@ -184,6 +239,8 @@ final class RunDisplay {
     final step = run.read(isRunning: true, ask: ask);
     _onStep(step);
     final spec = _specOf(run, step, ask);
+    _showPill(run, spec, step);
+    if (!run.hasNotice) return;
     final content = (
       spec.title,
       spec.step,
@@ -194,10 +251,23 @@ final class RunDisplay {
     if (content == run.shown) return;
     run.shown = content;
     _send(() async {
-      if (run.isClosed) return;
+      if (run.isClosed || !run.hasNotice) return;
+      if (await _native.showRun(spec)) return;
+      run.hasNotice = false;
       // Nobody can see it, now or later.
-      if (!await _native.showRun(spec)) run.close();
+      if (run.isPillGone || !(await _pill?.mayShow() ?? false)) run.close();
     });
+  }
+
+  void _showPill(_Run run, RunSpec spec, RunStep step) {
+    final pill = _pill;
+    if (pill == null || !pill.isWanted || run.isPillGone) return;
+    if (!run.isLong) return run.waitForPill(patience);
+    if (_swept[run.ref] == run.startedAt) {
+      run.isPillGone = true;
+      return;
+    }
+    if ((_onPill ??= run) == run) pill.show(spec, step);
   }
 
   RunSpec _specOf(_Run run, RunStep step, Ask? ask) {
@@ -261,6 +331,16 @@ final class _Run {
   bool _isDirty = false;
   bool isClosed = false;
 
+  /// False when the user swiped it away or wants no notifications.
+  bool hasNotice = true;
+
+  /// The user swiped it away.
+  bool isPillGone = false;
+
+  /// It takes longer than an answer that is there in a moment.
+  bool isLong = false;
+  Timer? _patience;
+
   /// What was shown last. Null while nothing is.
   Object? shown;
 
@@ -271,6 +351,16 @@ final class _Run {
     _changes = chat.timeline.changes.listen((_) => changed());
     _timer = null;
     changed();
+  }
+
+  /// Nothing may change for minutes, so the pill does not wait for that.
+  void waitForPill(Duration patience) {
+    if (_patience != null) return;
+    final left = patience - _display._now().difference(startedAt);
+    _patience = Timer(left.isNegative ? Duration.zero : left, () {
+      isLong = true;
+      changed();
+    });
   }
 
   RunStep read({required bool isRunning, Ask? ask}) {
@@ -303,6 +393,7 @@ final class _Run {
   void close() {
     isClosed = true;
     _timer?.cancel();
+    _patience?.cancel();
     unawaited(_changes?.cancel());
     _chat?.close();
   }

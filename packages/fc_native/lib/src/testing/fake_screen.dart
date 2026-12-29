@@ -98,7 +98,9 @@ final class FakeScreen implements NativeScreen {
     final asked = question!;
     question = null;
     _review();
-    _events.add(ScreenQuestionAnswered(id: asked.id, button: button, text: text));
+    _events.add(
+      ScreenQuestionAnswered(id: asked.id, button: button, text: text),
+    );
   }
 
   bool get _isUsersTurn => _isPaused || isWaiting || question != null;

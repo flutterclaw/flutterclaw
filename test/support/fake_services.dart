@@ -32,6 +32,14 @@ final class FakeNotices implements Notices {
 
   @override
   void openSystemSettings() => calls.add('system settings');
+
+  bool? isAboveAllowed;
+
+  @override
+  Future<bool?> mayShowAbove() async => isAboveAllowed;
+
+  @override
+  void openAboveSettings() => calls.add('above settings');
 }
 
 final class FakeLinux implements LinuxHome {

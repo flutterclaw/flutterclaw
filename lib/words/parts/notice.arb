@@ -74,6 +74,23 @@
     }
   },
   "noticeServiceNoLinks": "Nothing is connected right now.",
+  "noticeServiceAddress": "In your network: {address}",
+  "@noticeServiceAddress": {
+    "description": "In the permanent notification of Android when it is opened up: where other devices find this phone",
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "noticePillHide": "Hide for this task",
+  "@noticePillHide": {
+    "description": "Spoken by a screen reader. Takes away the small pill above other apps that says what an agent does. It comes back with the next task"
+  },
+  "noticePillMove": "Move to the other side",
+  "@noticePillMove": {
+    "description": "Spoken by a screen reader. Moves that pill to the other edge of the screen"
+  },
   "noticeServicePaused": "Your agents are paused",
   "@noticeServicePaused": {
     "description": "Title of the permanent notification while the agents of this phone cannot work"

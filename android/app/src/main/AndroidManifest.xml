@@ -47,7 +47,8 @@
         android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
         tools:ignore="BatteryLife" />
     <!-- Lets an agent open an app, a page or the map while the user has another app in front of them.
-         Android allows that to an app that may show itself above others. -->
+         Android allows that to an app that may show itself above others. It also shows there what an
+         agent does, when the accessibility service is off. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <!-- All apps of the phone, also those without an icon. Without it the agents still know those
          that the queries below name. -->

@@ -44,6 +44,7 @@ void main() {
                 speechFile: phone.speechFile,
                 sandbox: phone.sandbox,
                 screen: phone.screen,
+                pill: phone.pill,
                 intents: phone.intents,
               ),
         tools: tools,

@@ -4,6 +4,7 @@ import 'dart:ui' show PlatformDispatcher;
 import 'package:fc_native/fc_native.dart' show NativeHold, NativeServiceUpkeep;
 import 'package:logging/logging.dart';
 
+import '../../features/this_phone/reach.dart';
 import '../../host/phone_host.dart' show Availability;
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
@@ -49,6 +50,7 @@ final class Reachability {
     required this._isAndroid,
     required this._words,
     required this._language,
+    required this._served,
     required this._now,
     required this._setAvailability,
     required this._setUpkeep,
@@ -60,10 +62,14 @@ final class Reachability {
   final bool _isAndroid;
   final Words Function() _words;
   final Live<Object?> _language;
+
+  /// Whether the service runs that lets the phone answer.
+  final Live<bool> _served;
+  DateTime? _servedSince;
   final DateTime Function() _now;
   final void Function(Availability availability) _setAvailability;
   final void Function(NativeServiceUpkeep upkeep) _setUpkeep;
-  final void Function(String text) _setText;
+  final void Function(String text, String? details) _setText;
 
   /// The agents do not work, and come back when they can.
   final void Function(bool isPaused) _setPaused;
@@ -84,8 +90,17 @@ final class Reachability {
     ]) {
       _listening.add(live.changes.listen((_) => _review()));
     }
+    _listening.add(
+      _served.changes.listen((_) {
+        _noteService();
+        _review();
+      }),
+    );
+    _noteService();
     _review();
   }
+
+  void _noteService() => _servedSince = _served.value ? _now() : null;
 
   void _review() {
     switch (_phone.state.value) {
@@ -109,7 +124,8 @@ final class Reachability {
     final inUse = channels.where(
       (channel) => channel.isConfigured && channel.isEnabled,
     );
-    _setText(_textOf(channels));
+    final text = _textOf(channels);
+    _setText(text, _isAndroid ? _detailsOf(text) : null);
     _setUpkeep(
       upkeepOf(
         reliability: _phone.settings['energy.reliability'],
@@ -151,6 +167,48 @@ final class Reachability {
     return _isAndroid ? links : [links, ?_lastOf(channels, words)].join('\n');
   }
 
+  /// What the notification of Android says when it is opened up. Each line stays
+  /// true until something else changes, so a day has its date and not its name.
+  String? _detailsOf(String text) {
+    final words = _words();
+    final address = Reach(_phone.connections.status.value)
+        .addressFor(GatewayPort.hermes);
+    final details = [
+      text,
+      if (address != null) words.noticeServiceAddress(address),
+      ?_since(words),
+    ];
+    return details.length == 1 ? null : details.join('\n');
+  }
+
+  String? _since(Words words) {
+    final since = _servedSince;
+    if (since == null) return null;
+    final when = _when(words);
+    return _formatted(
+      () => words.serverSince(
+        words.whenDayAt(when.date(since), when.time(since)),
+      ),
+    );
+  }
+
+  When _when(Words words) => When(
+    words,
+    _now(),
+    is24Hours: PlatformDispatcher.instance.alwaysUse24HourFormat,
+  );
+
+  /// Null while the dates of the languages are not there yet, see
+  /// `PhoneFormats`.
+  static String? _formatted(String Function() text) {
+    try {
+      return text();
+    } on Exception catch (error) {
+      _log.info('No time for the notice: ${error.runtimeType}');
+      return null;
+    }
+  }
+
   /// The lock screen has room for what the agents did last. No names of people
   /// and no texts, because whoever passes by can read it.
   String? _lastOf(List<ChannelView> channels, Words words) {
@@ -161,20 +219,12 @@ final class Reachability {
       if (last == null || at.isAfter(last.lastActivityAt!)) last = channel;
     }
     if (last == null) return null;
-    final when = When(
-      words,
-      _now(),
-      is24Hours: PlatformDispatcher.instance.alwaysUse24HourFormat,
+    // Only the time: "today" would stand there tomorrow as well.
+    return _formatted(
+      () => words.serverModeLast(
+        words.serverFacts(last!.name, _when(words).time(last.lastActivityAt!)),
+      ),
     );
-    try {
-      // Only the time: "today" would stand there tomorrow as well.
-      final time = when.time(last.lastActivityAt!);
-      return words.serverModeLast(words.serverFacts(last.name, time));
-    } on Exception catch (error) {
-      // The dates of the languages are not there yet, see `PhoneFormats`.
-      _log.info('No time for the lock screen: ${error.runtimeType}');
-      return null;
-    }
   }
 
   Future<void> close() async {

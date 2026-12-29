@@ -78,11 +78,58 @@ void main() {
     await open();
     office.here.addAsk(question(office.here, colors));
     await pumpEventQueue();
-    // What has to be written is written in the app.
     expect(buttons(), ['choice:0', 'choice:1', 'open']);
     office.screen.answer('choice:1');
     await pumpEventQueue();
     expect(office.here.calls, ['answer']);
+  });
+
+  const free = Question(id: 'q', text: 'When?');
+
+  test('an answer is written there, and belongs to that question', () async {
+    await open();
+    office.here.addAsk(question(office.here, free));
+    await pumpEventQueue();
+    expect(shown()!.reply!.hint, 'Your answer');
+    expect(shown()!.reply!.draft, isEmpty);
+    expect(buttons(), ['open']);
+    office.here.nextTrouble = const Trouble(TroubleKind.offline);
+    office.screen.answer('reply', text: 'At eight');
+    await pumpEventQueue();
+    // It did not arrive, and nobody has to write it again.
+    expect(shown()!.reply!.draft, 'At eight');
+    office.screen.answer('reply', text: 'At nine');
+    await pumpEventQueue();
+    expect(office.here.calls, ['answer', 'answer']);
+    expect(shown(), isNull);
+    office.here.addAsk(
+      QuestionAsk(
+        id: '9',
+        chat: approval(office.here).chat,
+        questions: const [free],
+      ),
+    );
+    await pumpEventQueue();
+    expect(shown()!.reply!.draft, isEmpty);
+  });
+
+  test('a secret is never written there, nor anything while locked', () async {
+    await open();
+    office.here.addAsk(
+      question(
+        office.here,
+        const Question(id: 'q', text: 'Your PIN?', isSecret: true),
+      ),
+    );
+    await pumpEventQueue();
+    expect(shown()!.reply, isNull);
+    expect(buttons(), ['open']);
+    await office.close();
+    final preferences = Preferences.inMemory()..isLocked.value = true;
+    await open(preferences);
+    office.here.addAsk(question(office.here, free));
+    await pumpEventQueue();
+    expect(shown()!.reply, isNull);
   });
 
   test('leads to the chat for the rest', () async {

@@ -2788,6 +2788,9 @@ class WordsVi extends Words {
   String get askScreenOpen => 'Mở FlutterClaw';
 
   @override
+  String get askScreenAnswer => 'Your answer';
+
+  @override
   String askNeedsYou(String agent) {
     return '$agent cần bạn trên một trang web';
   }
@@ -7932,6 +7935,17 @@ class WordsVi extends Words {
   String get noticeServiceNoLinks => 'Hiện không có gì được kết nối.';
 
   @override
+  String noticeServiceAddress(String address) {
+    return 'In your network: $address';
+  }
+
+  @override
+  String get noticePillHide => 'Hide for this task';
+
+  @override
+  String get noticePillMove => 'Move to the other side';
+
+  @override
   String get noticeServicePaused => 'Các trợ lý đang tạm dừng';
 
   @override
@@ -11366,6 +11380,23 @@ class WordsVi extends Words {
   @override
   String get settingsNotifyStatusText =>
       'Tiến độ công việc, và cho biết có thể kết nối tới trợ lý';
+
+  @override
+  String get settingsNotifyElsewhere => 'While you use other apps';
+
+  @override
+  String get settingsNotifyAbove => 'Show work above other apps';
+
+  @override
+  String get settingsNotifyAboveNote =>
+      'When an agent works for more than a few seconds, a small pill at the edge of the screen says what it does. Tap it to open the chat, or swipe it away.';
+
+  @override
+  String get settingsNotifyAboveAllow => 'Allow it in Android';
+
+  @override
+  String get settingsNotifyAboveAllowText =>
+      'Turn on “Display over other apps” for FlutterClaw.';
 
   @override
   String get settingsNotifyContent => 'Nội dung hiển thị';

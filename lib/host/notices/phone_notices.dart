@@ -15,11 +15,13 @@ final class PhoneNotices implements Notices {
     this._notices, {
     required this._openSettings,
     required this._words,
+    this._pill,
   });
 
   final native.NativeNotices _notices;
   final Future<void> Function(native.NativeSettingsPage page) _openSettings;
   final Words Function() _words;
+  final native.NativePill? _pill;
   Future<NoticePermission>? _asking;
 
   /// "Not asked" until the phone has answered.
@@ -126,11 +128,25 @@ final class PhoneNotices implements Notices {
       };
 
   @override
-  void openSystemSettings() => unawaited(
-    _openSettings(native.NativeSettingsPage.notifications)
-        .onError<native.NativeException>(
-          (error, _) => _log.warning('The settings did not open: $error'),
-        ),
+  Future<bool?> mayShowAbove() async {
+    try {
+      return await _pill?.isAllowed();
+    } on native.NativeException catch (error) {
+      _log.warning('It is not known whether the pill may be shown: $error');
+      return null;
+    }
+  }
+
+  @override
+  void openAboveSettings() => _open(native.NativeSettingsPage.aboveOthers);
+
+  @override
+  void openSystemSettings() => _open(native.NativeSettingsPage.notifications);
+
+  void _open(native.NativeSettingsPage page) => unawaited(
+    _openSettings(page).onError<native.NativeException>(
+      (error, _) => _log.warning('The settings did not open: $error'),
+    ),
   );
 
   void close() => permission.close();
