@@ -262,18 +262,24 @@ class ScreenControl internal constructor(
         intent: Intent,
         isLink: Boolean,
     ) = stillness.acting {
-        val wasThere = isLink && service.appInFront() == app
+        val before = service.appInFront()
+        val wasThere = isLink && before == app
         checkAgentsTurn()
         service.startActivity(intent)
         // Until something changes this is still the page before it, perhaps the chat with another one.
         if (wasThere) stillness.change(LINK_MILLIS)
-        // Android can drop the request without a word.
-        val end = now() + OPEN_MILLIS
-        while (now() < end) {
-            if (service.appInFront() == app) return@acting
+        val begun = now()
+        while (supervision.isOn) {
+            val front = service.appInFront()
+            if (front == app) return@acting
+            val waited = now() - begun
+            // Something else came instead, such as a question of the system. The next look says what.
+            if (waited >= OPEN_MILLIS && front != null && front != before) return@acting
+            // Android can drop the request without a word, but a large app can also take this long.
+            if (waited >= SLOW_OPEN_MILLIS) throw NativeError("failed", "The app did not open")
             stillness.change(OPEN_PAUSE_MILLIS)
         }
-        throw NativeError("failed", "The app did not open")
+        throw stopped()
     }
 
     // endregion
@@ -413,6 +419,7 @@ class ScreenControl internal constructor(
         const val CONNECT_LOOKS = 80
         const val CONNECT_PAUSE_MILLIS = 100L
         const val OPEN_MILLIS = 4_000L
+        const val SLOW_OPEN_MILLIS = 12_000L
         const val OPEN_PAUSE_MILLIS = 150L
         const val LINK_MILLIS = 1_500L
     }

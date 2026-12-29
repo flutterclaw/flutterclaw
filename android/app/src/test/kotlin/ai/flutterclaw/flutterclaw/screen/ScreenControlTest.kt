@@ -203,20 +203,44 @@ class ScreenControlTest : ScreenTest() {
         showBar()
         val opens = begin { openApp(MAIL) }
         assertEquals("notFound", (opens.getCompletionExceptionOrNull() as NativeError).code)
-        val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        shadowOf(application.packageManager).run {
-            val main = ComponentName("com.other", "com.other.Main")
-            addActivityIfNotPresent(main)
-            addIntentFilterForActivity(
-                main,
-                IntentFilter(launcher.action).apply { addCategory(Intent.CATEGORY_LAUNCHER) },
-            )
-        }
+        install("com.other")
         val waits = begin { openApp("com.other") }
         assertFalse(waits.isCompleted)
         bar.findViewById<View>(R.id.control_stop).performClick()
         settle(5_000)
         assertEquals("stopped", (waits.getCompletionExceptionOrNull() as NativeError).code)
+    }
+
+    private fun install(app: String) = shadowOf(application.packageManager).run {
+        val main = ComponentName(app, "$app.Main")
+        addActivityIfNotPresent(main)
+        addIntentFilterForActivity(
+            main,
+            IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) },
+        )
+    }
+
+    @Test
+    fun `an app may take its time to open`() {
+        show(node(text = "Inbox"))
+        showBar()
+        install("com.other")
+        val opens = begin { openApp("com.other") }
+        settle(6_000)
+        assertFalse(opens.isCompleted)
+        show(node("com.other", "Welcome"))
+        settle(1_000)
+        assertNull(opens.getCompletionExceptionOrNull())
+        // One that never comes.
+        show(node(text = "Inbox"))
+        val never = begin { openApp("com.other") }
+        settle(15_000)
+        assertEquals("failed", (never.getCompletionExceptionOrNull() as NativeError).code)
+        // A question of the system stands there instead, and the next look says so.
+        val asks = begin { openApp("com.other") }
+        show(node("com.android.permissioncontroller", "Allow"))
+        settle(5_000)
+        assertNull(asks.getCompletionExceptionOrNull())
     }
 
     @Test
