@@ -10,6 +10,14 @@ const ChannelProblem notLinked = ChannelProblem.needsOwner(
   fault: ChannelFault.linkEnded,
 );
 
+/// Another connection took the place of this one, which may be over by itself:
+/// the one from before a crash, or the phone that the user has just left.
+const ChannelProblem usedByAnother = ChannelProblem.passing(
+  'Another connection used the same link to WhatsApp.',
+  fault: ChannelFault.usedElsewhere,
+  retryAfter: Duration(minutes: 5),
+);
+
 /// Why the connection or an attempt to link ended.
 ChannelProblem problemOf(WaClosed closed) => switch (closed.end) {
   WaEnd.signedOut => notLinked,

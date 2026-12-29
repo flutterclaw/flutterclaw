@@ -51,7 +51,9 @@ PolicyAnswer policyOf(Surface surface, ToolRisk risk) => switch (surface) {
     risk == ToolRisk.read ? PolicyAnswer.allow : PolicyAnswer.deny,
 };
 
-/// The only tools of a group conversation, where anybody can write.
+/// The only tools of a group conversation, where anybody can write. When the
+/// owner writes there, their own direct chat is what counts:
+/// [Principal.rulesOf].
 const Set<String> groupTools = {'web_search', 'web_extract', 'clarify'};
 
 /// Actions that ask again once untrusted text entered the turn, because that

@@ -169,7 +169,7 @@
   "welcomeNoteListedAbout": "Until now, others who wrote to you got a code or an answer. Now they notice nothing.",
   "welcomeNoteGroups": "Groups on {channel} go on",
   "@welcomeNoteGroups": {"placeholders": {"channel": {"type": "String"}}},
-  "welcomeNoteGroupsAbout": "Your agent answers where it did before. In a group it now only talks, searches the web and reads pages. You can turn off each group on the page of the messenger.",
+  "welcomeNoteGroupsAbout": "Your agent answers where it did before. For others in a group it now only talks, searches the web and reads pages. You can turn off each group on the page of the messenger.",
   "welcomeNoteChannel": "{channel} has to be linked again",
   "@welcomeNoteChannel": {"placeholders": {"channel": {"type": "String"}}},
   "welcomeNoteChannelAbout": "Tap here for the steps. The old chats are there to read.",

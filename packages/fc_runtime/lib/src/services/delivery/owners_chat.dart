@@ -16,17 +16,25 @@ DeliveryTarget? chatOf(SessionRecord session) => session.chatId == null
 /// The latest direct chat on [channel] that is with the owner, of any agent or
 /// of [agentId]. Contacts the owner accepted have direct chats too, and must
 /// never receive something this way, so a chat counts only when it is known to
-/// be the owner's.
-SessionRecord? ownersChat(Kernel kernel, String channel, {String? agentId}) {
+/// be the owner's. [among] are the ids of one of the accounts of the owner, when
+/// it must be the chat with that one.
+SessionRecord? ownersChat(
+  Kernel kernel,
+  String channel, {
+  String? agentId,
+  Set<String>? among,
+}) {
   final settings = kernel.config.snapshot.values
       .object('channels')
       ?.object(channel);
   final listed = settings?['owners'];
   // A file written by hand can hold numbers for ids.
-  final owners = {
-    if (listed is List<Object?>)
-      for (final id in listed) '$id'.trim(),
-  };
+  final owners =
+      among ??
+      {
+        if (listed is List<Object?>)
+          for (final id in listed) '$id'.trim(),
+      };
   if (owners.isEmpty) return null;
   return kernel.sessions
       .list(SessionQuery(agentId: agentId, sources: {channel}, limit: 200))

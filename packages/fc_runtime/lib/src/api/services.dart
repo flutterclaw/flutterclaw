@@ -435,8 +435,9 @@ abstract interface class DeliveryService {
   });
 
   /// The private chat of the owner on [channel]: where a message goes when only
-  /// the messenger is named. Null until the owner has written there.
-  DeliveryTarget? ownersChat(String channel);
+  /// the messenger is named. Null until the owner has written there. An owner can
+  /// have several accounts; [among] are the ids of the one that is meant.
+  DeliveryTarget? ownersChat(String channel, {Set<String>? among});
 
   /// Messages that were not sent yet or need a decision, oldest first.
   List<Delivery> get open;

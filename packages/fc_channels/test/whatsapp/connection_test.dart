@@ -34,7 +34,7 @@ void main() {
     (WaEnd.signedOut, ChannelFault.linkEnded, true),
     (WaEnd.blocked, ChannelFault.accountBlocked, true),
     (WaEnd.outdated, ChannelFault.appOutdated, true),
-    (WaEnd.replaced, ChannelFault.usedElsewhere, true),
+    (WaEnd.replaced, ChannelFault.usedElsewhere, false),
     (WaEnd.slowDown, ChannelFault.rateLimited, false),
   ]) {
     test('says what ${end.name} means', () async {
@@ -47,6 +47,46 @@ void main() {
       await ended;
     });
   }
+
+  test(
+    'another connection with the same link is waited for twice, and then the '
+    'owner is asked',
+    () async {
+      final client = FakeWhatsApp(account: FakeWhatsApp.sample);
+      final clock = ManualClock();
+      final adapter = WhatsAppChannel(() async => client)
+          .open(setupOf({}, clock: clock));
+
+      /// What the adapter says when it is pushed out after [lifetime].
+      Future<ChannelProblem> replacedAfter(Duration lifetime) async {
+        final link = RecordingLink();
+        final ended = adapter
+            .run(link, CancelToken())
+            .then<Object?>((_) => null, onError: (Object error) => error);
+        await link.onConnected;
+        clock.advance(lifetime);
+        client.drop(const WaClosed(WaEnd.replaced));
+        return await ended as ChannelProblem;
+      }
+
+      // Another phone waits as long as this one and then pushes it out again.
+      const other = Duration(minutes: 5);
+      for (var i = 0; i < 2; i++) {
+        final problem = await replacedAfter(other);
+        expect(problem.needsOwner, isFalse);
+        expect(problem.retryAfter, other);
+      }
+      expect((await replacedAfter(other)).needsOwner, isTrue);
+
+      // The owner has seen to it. A day later it is something new.
+      expect((await replacedAfter(other)).needsOwner, isFalse);
+      expect((await replacedAfter(other)).needsOwner, isFalse);
+      const day = Duration(days: 1);
+      expect((await replacedAfter(day)).needsOwner, isFalse);
+      expect((await replacedAfter(other)).needsOwner, isFalse);
+      expect((await replacedAfter(other)).needsOwner, isTrue);
+    },
+  );
 
   test('connects anew at once when the server asks for it', () async {
     final whatsApp = await Connected.open({});

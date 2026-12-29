@@ -227,6 +227,42 @@ void main() {
     },
   );
 
+  test(
+    'in a group only the turn of the owner has the prompt of the owner',
+    () async {
+      final engine = TestEngine();
+      engine.sources.memory = 'The user has a secret.';
+      final session = await engine.sessions.create(
+        const NewSession(
+          requestId: 'g',
+          source: 'telegram',
+          chatType: 'group',
+          title: 'Group',
+        ),
+        by: _group,
+      );
+      const owner = Principal(
+        id: 'telegram:7',
+        surface: Surface.group,
+        isOwnerInGroup: true,
+      );
+      for (final by in [_group, owner, _group]) {
+        await engine.ask(session.id, 'Hi', by: by);
+      }
+      const note = 'came from the account of your owner';
+      expect(
+        [
+          for (final request in engine.llm.requests)
+            request.system.context.contains(note),
+        ],
+        [false, true, false],
+      );
+      for (final request in engine.llm.requests) {
+        expect(request.system.context, isNot(contains('secret')));
+      }
+    },
+  );
+
   test('a stranger can neither imitate a note nor another author', () async {
     final engine = TestEngine();
     final session = await engine.sessions.create(

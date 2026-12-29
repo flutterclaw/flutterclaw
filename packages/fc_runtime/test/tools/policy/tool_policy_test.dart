@@ -50,6 +50,9 @@ void main() {
         'run', 'ask', 'run', 'run', 'ask', 'ask', 'refuse', //
       ],
       ('group', groupChat): List.filled(7, 'refuse'),
+      ('owner in a group', ownerInGroup): [
+        'run', 'ask', 'run', 'run', 'ask', 'ask', 'ask', //
+      ],
       ('other agent', peer): [
         'run', 'refuse', 'ask', 'refuse', 'refuse', 'refuse', 'refuse', //
       ],
@@ -108,6 +111,24 @@ void main() {
       'web_search',
     ]);
     expect(groupTools, hasLength(3));
+  });
+
+  test('in a group the owner gets the tools of their direct chat', () {
+    expect(fixture.offered(ownerInGroup), fixture.offered(ownerDm));
+  });
+
+  test('what the owner allowed for always does not hold in a group, where '
+      'others write', () async {
+    final chat = CallOptions(by: ownerDm, sessionId: fixture.session());
+    fixture.gate.answer(ApprovalChoice.always);
+    expect(await outcome(ToolRisk.outbound, chat), 'ask');
+    expect(await outcome(ToolRisk.outbound, chat), 'run');
+    final group = CallOptions(by: ownerInGroup, sessionId: fixture.session());
+    expect(await outcome(ToolRisk.outbound, group), 'ask');
+    expect(fixture.gate.requests.single.choices, [
+      ApprovalChoice.once,
+      ApprovalChoice.deny,
+    ]);
   });
 
   group('answers', () {
@@ -342,6 +363,7 @@ void main() {
         (owner, 'ask'),
         (routine, 'refuse'),
         (groupChat, 'refuse'),
+        (ownerInGroup, 'ask'),
       ]) {
         final parent = fixture.session();
         final child = fixture.subagentOf(parent, by: by);

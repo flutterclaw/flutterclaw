@@ -18,6 +18,7 @@ final class StrangerText {
   bool isBehind(ToolContext context, Origin origin) =>
       // Anybody can write in a group.
       origin.surface == Surface.group ||
+      origin.isOwnerInGroup ||
       _states.isUntrusted(context.sessionId, context.turnId) ||
       _isNextTo(context, origin);
 

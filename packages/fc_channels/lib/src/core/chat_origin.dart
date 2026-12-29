@@ -27,7 +27,8 @@ final class ChatOrigin {
 }
 
 /// The principal a [sender] acts as. Only an account of the owner may approve,
-/// and only in a direct chat: in a group others would read what is approved. A
+/// and only in a direct chat: in a group others would read what is approved. What
+/// the owner writes there still counts as theirs, by the id of the sender. A
 /// stranger may do what anybody in a group may.
 Principal principalOf(
   String channel,
@@ -39,6 +40,7 @@ Principal principalOf(
   surface: kind == ChatKind.direct ? Surface.directMessage : Surface.group,
   label: shortLabel(sender),
   canApprove: kind == ChatKind.direct && rules.isOwner(sender),
+  isOwnerInGroup: kind == ChatKind.group && rules.isOwner(sender),
 );
 
 String shortLabel(SenderRef sender) =>

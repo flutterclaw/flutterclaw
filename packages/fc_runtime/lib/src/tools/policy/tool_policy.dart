@@ -545,7 +545,7 @@ final class ToolPolicy {
     }
     final surfaces = descriptor.surfaces;
     if (surfaces != null &&
-        !(surfaces.contains(by.surface) && surfaces.contains(origin.surface))) {
+        !(surfaces.contains(by.rulesOf) && surfaces.contains(origin.surface))) {
       return _notFromHere(tool.name, origin.surface);
     }
     if (tool.isForOwnerOnly &&
@@ -553,11 +553,12 @@ final class ToolPolicy {
         origin.surface != Surface.scheduled) {
       return _notFromHere(tool.name, origin.surface);
     }
-    // A group stays a group when its owner writes in it: what the others wrote
-    // there must not get the owner's tools.
+    // A group stays a group whoever continues it from elsewhere. Only a message
+    // that the owner's own account wrote there gets their tools.
     final isInGroup =
-        origin.surface == Surface.group ||
-        {?sessionId, ?origin.sessionId}.any(_isGroupChat);
+        !origin.isOwnerInGroup &&
+        (origin.surface == Surface.group ||
+            {?sessionId, ?origin.sessionId}.any(_isGroupChat));
     if (isInGroup && !groupTools.contains(tool.name)) {
       return _notFromHere(tool.name, Surface.group);
     }

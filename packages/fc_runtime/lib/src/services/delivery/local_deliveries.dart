@@ -161,8 +161,8 @@ final class LocalDeliveries implements DeliveryLedger {
   }
 
   @override
-  DeliveryTarget? ownersChat(String channel) {
-    final chat = owners.ownersChat(_kernel, channel);
+  DeliveryTarget? ownersChat(String channel, {Set<String>? among}) {
+    final chat = owners.ownersChat(_kernel, channel, among: among);
     return chat == null ? null : owners.chatOf(chat);
   }
 

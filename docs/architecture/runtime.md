@@ -574,8 +574,9 @@ in a new chat creates its session first, and a call without a word leaves none b
 
 Memory is small on purpose: 2,200 characters of notes and 1,375 about the user,
 the limits of Hermes. The agent keeps it tidy instead of appending for ever; full
-conversations are found with `session_search`. A group conversation never sees
-it.
+conversations are found with `session_search`. The prompt of a group conversation never
+has it, whoever writes there. A group has two prompts, one for its owner and one for everybody else
+(`Principal.isOwnerInGroup`), and a turn gets the one of the person it answers.
 
 Skills follow [agentskills.io](https://agentskills.io/specification). The prompt
 lists their names and one line each; the text is read when a task calls for it. What

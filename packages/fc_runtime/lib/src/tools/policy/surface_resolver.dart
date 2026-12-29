@@ -3,7 +3,12 @@ import '../../kernel/kernel.dart';
 
 /// Where a request really comes from.
 final class Origin {
-  const Origin(this.surface, {required this.isOwner, this.sessionId});
+  const Origin(
+    this.surface, {
+    required this.isOwner,
+    this.isOwnerInGroup = false,
+    this.sessionId,
+  });
 
   /// Never [Surface.subagent] unless the parent is unknown.
   final Surface surface;
@@ -14,6 +19,10 @@ final class Origin {
   /// Whether it is the owner who asks, by whatever way. Settings that loosen
   /// the policy only apply to the owner's own requests.
   final bool isOwner;
+
+  /// Whether the owner asks in a group, which has the rules of their direct
+  /// chat. Text of strangers is always behind it.
+  final bool isOwnerInGroup;
 }
 
 /// Finds the turn behind a subagent, which has the limits of that turn.
@@ -25,10 +34,12 @@ Origin originOf(Kernel kernel, Principal by, String? sessionId) {
   for (var step = 0; step < 8; step++) {
     if (principal.surface != Surface.subagent) {
       return Origin(
-        principal.surface,
+        principal.rulesOf,
         sessionId: session,
+        isOwnerInGroup: principal.isOwnerInGroup,
         isOwner: switch (principal.surface) {
           Surface.app => true,
+          Surface.group => principal.isOwnerInGroup,
           Surface.client || Surface.directMessage => principal.canApprove,
           _ => false,
         },

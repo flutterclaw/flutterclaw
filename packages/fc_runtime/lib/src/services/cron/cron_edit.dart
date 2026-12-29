@@ -110,7 +110,7 @@ void _checkLimit(int? limit) {
 /// Jobs run with the rights of the owner and without anybody watching. A job
 /// must not plant further jobs either.
 void checkMayManageJobs(Principal by) {
-  switch (by.surface) {
+  switch (by.rulesOf) {
     case Surface.app || Surface.client || Surface.directMessage:
       return;
     case Surface.peer || Surface.group || Surface.scheduled || Surface.subagent:

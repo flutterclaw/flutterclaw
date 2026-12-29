@@ -20,6 +20,7 @@ final class CommandInfo {
     this.surfaces = const {Surface.app, Surface.client, Surface.directMessage},
     this.needsOwner = false,
     this.isForMessengerOwner = false,
+    this.isForOwnerInGroup = false,
   });
 
   /// Without the slash.
@@ -40,6 +41,10 @@ final class CommandInfo {
   /// Whether the owner may also use it from their direct chat in a messenger,
   /// where they can approve what an agent does but not administer.
   final bool isForMessengerOwner;
+
+  /// Whether the owner may also use it in a group, because everybody there may
+  /// read what it answers.
+  final bool isForOwnerInGroup;
 }
 
 /// What running a slash command led to.

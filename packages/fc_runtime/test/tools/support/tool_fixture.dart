@@ -54,6 +54,11 @@ const Principal friendDm = Principal(
   surface: Surface.directMessage,
 );
 const Principal groupChat = Principal(id: 'group', surface: Surface.group);
+const Principal ownerInGroup = Principal(
+  id: 'owner-dm',
+  surface: Surface.group,
+  isOwnerInGroup: true,
+);
 const Principal peer = Principal(id: 'peer', surface: Surface.peer);
 const Principal routine = Principal.system;
 

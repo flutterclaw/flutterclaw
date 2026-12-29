@@ -30,8 +30,8 @@ ReasoningEffort? askedEffort(Turn turn, ModelInfo info) {
 /// others and routines write is data.
 bool _isFromOwner(Turn turn) =>
     !turn.prompt.isHidden &&
-    turn.by.canApprove &&
-    switch (turn.by.surface) {
+    (turn.by.canApprove || turn.by.isOwnerInGroup) &&
+    switch (turn.by.rulesOf) {
       Surface.app || Surface.client || Surface.directMessage => true,
       _ => false,
     };
