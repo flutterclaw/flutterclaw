@@ -79,6 +79,21 @@ void main() {
       expect(db.preKeys.findSigned(first.id), isNull);
       expect(db.preKeys.findSigned(first.id + 1), isNotNull);
     });
+
+    test('nobody can fill the disk by asking for keys of their own', () {
+      final atServer = db.preKeys.toUpload(3);
+      db.preKeys.markUploaded([for (final key in atServer) key.id]);
+      final given = [
+        for (var i = 0; i < PreKeyStore.mostGiven + 5; i++)
+          db.preKeys.forOneDevice().id,
+      ];
+      expect(db.preKeys.find(given[4]), isNull);
+      expect(db.preKeys.find(given[5]), isNotNull);
+      expect(db.preKeys.find(given.last), isNotNull);
+      for (final key in atServer) {
+        expect(db.preKeys.find(key.id), isNotNull);
+      }
+    });
   });
 
   group('people', () {

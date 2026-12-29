@@ -53,6 +53,15 @@ final class PreKeyStore {
   /// comes with the key that was valid then.
   static const _signedToKeep = 3;
 
+  /// How many keys for one device alone stay. Whoever sends nonsense gets several
+  /// for each message, and never uses them.
+  static const mostGiven = 500;
+
+  /// The values of `is_uploaded`.
+  static const _isHere = 0;
+  static const _isAtServer = 1;
+  static const _isGiven = 2;
+
   static const _nextId = 'next prekey';
   static const _nextSignedId = 'next signed prekey';
 
@@ -91,8 +100,15 @@ final class PreKeyStore {
   PreKey forOneDevice() => _db.transaction(() {
     final id = _db.facts.readNumber(_nextId) ?? 1;
     final key = PreKey(id, CurveKeyPair.generate());
-    add(key, isUploaded: true);
-    _db.facts.writeNumber(_nextId, id == maxId ? 1 : id + 1);
+    _write(key, _isGiven);
+    _db
+      ..run(
+        'DELETE FROM prekeys WHERE is_uploaded = ? AND id NOT IN '
+        '(SELECT id FROM prekeys WHERE is_uploaded = ? '
+        'ORDER BY id DESC LIMIT ?)',
+        [_isGiven, _isGiven, mostGiven],
+      )
+      ..facts.writeNumber(_nextId, id == maxId ? 1 : id + 1);
     return key;
   });
 
@@ -103,13 +119,12 @@ final class PreKeyStore {
   });
 
   /// Stores a key that already exists, such as one of version 1.
-  void add(PreKey key, {bool isUploaded = false}) => _db.run(
+  void add(PreKey key, {bool isUploaded = false}) =>
+      _write(key, isUploaded ? _isAtServer : _isHere);
+
+  void _write(PreKey key, int place) => _db.run(
     'INSERT OR REPLACE INTO prekeys(id, sealed, is_uploaded) VALUES (?, ?, ?)',
-    [
-      key.id,
-      _db.seal('prekeys', key.id, key.pair.privateKey),
-      isUploaded ? 1 : 0,
-    ],
+    [key.id, _db.seal('prekeys', key.id, key.pair.privateKey), place],
   );
 
   /// Makes sure that new ids begin at [id] or later.
