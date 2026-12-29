@@ -238,7 +238,11 @@ void main() {
         );
         await tester.enterText(find.byType(EditableText), '+34600000000');
         await tester.pumpAndSettle();
-        await tester.ensureVisible(button.last);
+        // In the middle, as the bar covers the top.
+        await Scrollable.ensureVisible(
+          tester.element(button.last),
+          alignment: 0.5,
+        );
         await tester.pumpAndSettle();
         await tester.tap(button.last);
         await tester.pump();
