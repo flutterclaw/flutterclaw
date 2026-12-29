@@ -350,6 +350,7 @@ static bool run_rest(Cpu *cpu, uint32_t i) {
       }
     case 0x69:
       switch (rs2) {
+        case 0: *to_float = cvt_i32_sf64((int32_t)number, mode, flags); return true;
         case 1: *to_float = cvt_u32_sf64((uint32_t)number, mode, flags); return true;
         case 2: *to_float = cvt_i64_sf64((int64_t)number, mode, flags); return true;
         case 3: *to_float = cvt_u64_sf64(number, mode, flags); return true;

@@ -294,12 +294,13 @@ static Op decode_float(uint32_t i, uint32_t rd, uint32_t rs1, uint32_t rs2) {
     case 0x70: return mode == 0 && rs2 == 0 ? MAKE(fmv_x_w, target(rd), rs1, 0) : rest;
     case 0x78: return mode == 0 && rs2 == 0 ? MAKE(fmv_w_x, rd, rs1, 0) : rest;
     case 0x69:
-      return rs2 == 0 ? MAKE(fcvt_d_w, rd, rs1, 0) : rs2 == 2 && is_quick ? MAKE(fcvt_d_l, rd, rs1, c) : rest;
+      // Always exact, but a kind of rounding that does not exist is an error all the same.
+      return rs2 == 0 && mode < 5 ? MAKE(fcvt_d_w, rd, rs1, 0) : rs2 == 2 && is_quick ? MAKE(fcvt_d_l, rd, rs1, c) : rest;
     case 0x61:
       return is_cut && rs2 == 0   ? MAKE(fcvt_w_d, target(rd), rs1, c)
              : is_cut && rs2 == 2 ? MAKE(fcvt_l_d, target(rd), rs1, c)
                                   : rest;
-    case 0x21: return rs2 == 0 ? MAKE(fcvt_d_s, rd, rs1, c) : rest;
+    case 0x21: return rs2 == 0 && mode < 5 ? MAKE(fcvt_d_s, rd, rs1, c) : rest;
     case 0x20: return rs2 == 1 && is_quick ? MAKE(fcvt_s_d, rd, rs1, c) : rest;
     default: return rest;
   }

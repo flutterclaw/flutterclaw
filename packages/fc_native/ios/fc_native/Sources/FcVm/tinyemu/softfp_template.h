@@ -418,7 +418,10 @@ F_UINT fma_sf(F_UINT a, F_UINT b, F_UINT c, RoundingModeEnum rm,
     c_mant = c & MANT_MASK;
     if (a_exp == EXP_MASK || b_exp == EXP_MASK || c_exp == EXP_MASK) {
         if (isnan_sf(a) || isnan_sf(b) || isnan_sf(c)) {
-            if (issignan_sf(a) || issignan_sf(b) || issignan_sf(c)) {
+            /* RISC-V: infinity times zero is invalid also when a quiet NaN is added. */
+            if (issignan_sf(a) || issignan_sf(b) || issignan_sf(c) ||
+                (a_exp == EXP_MASK && a_mant == 0 && b_exp == 0 && b_mant == 0) ||
+                (b_exp == EXP_MASK && b_mant == 0 && a_exp == 0 && a_mant == 0)) {
                 *pfflags |= FFLAG_INVALID_OP;
             }
             return F_QNAN;
