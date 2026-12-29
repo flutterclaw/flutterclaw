@@ -125,7 +125,7 @@
   "settingsPrivacySites": "Tüm web sitelerinde oturumu kapat",
   "settingsPrivacySitesTitle": "Tüm web sitelerinde oturum kapatılsın mı?",
   "settingsPrivacySitesDone": "Tüm web sitelerinde oturum kapatıldı",
-  "settingsPrivacySitesNote": "Ajanlarınız tek bir tarayıcıyı paylaşır. Bu, oradaki oturumları ve web sitelerinin orada sakladığı her şeyi siler.",
+  "settingsPrivacySitesNote": "Ajanlarınız tek bir tarayıcıyı paylaşır. Bu, kayıtlı olanlar dahil oradaki oturumları ve web sitelerinin orada sakladığı her şeyi siler.",
   "settingsLockFace": "Face ID iste",
   "settingsLockTouch": "Touch ID iste",
   "settingsLockOptic": "Optic ID iste",

@@ -75,6 +75,10 @@ final class PhoneWebView implements WebView, PageListener {
   @override
   Stream<WebNews> get news => _news.stream;
 
+  @override
+  Stream<Uri> get visits => _visits.stream;
+  final StreamController<Uri> _visits = StreamController.broadcast(sync: true);
+
   // What the agent does.
 
   @override
@@ -198,7 +202,7 @@ final class PhoneWebView implements WebView, PageListener {
 
   /// An empty page has none.
   Future<T> _withCookies<T>(
-    Future<T> Function(EngineCookies cookies, Uri at) use, {
+    Future<T> Function(WebCookies cookies, Uri at) use, {
     required T orElse,
   }) async {
     final cookies = _open.cookies;
@@ -288,6 +292,7 @@ final class PhoneWebView implements WebView, PageListener {
     _onClosed(this);
     if (_page case final page?) await tellEngine(page.close);
     _news.close();
+    unawaited(_visits.close());
   }
 
   // What the page does.
@@ -334,6 +339,7 @@ final class PhoneWebView implements WebView, PageListener {
     final next = isEmpty ? null : address;
     if (next == _address.value) return;
     _address.value = next;
+    if (next != null) _visits.add(next);
     _load.moved(next);
   }
 

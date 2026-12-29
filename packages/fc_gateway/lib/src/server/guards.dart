@@ -81,9 +81,9 @@ final class OriginRule {
 
 /// Slows down addresses that keep failing to sign in.
 ///
-/// Credentials are too long to guess, so this is not what keeps strangers out.
-/// It stops a broken or hostile client from keeping the phone busy. A valid
-/// credential is never delayed.
+/// This is not what keeps strangers out: credentials are too long to guess, and
+/// for the others there is [GuessLimiter]. It stops a broken or hostile client
+/// from keeping the phone busy. A valid credential is never delayed.
 final class AttemptLimiter {
   AttemptLimiter(
     this._clock, {
@@ -122,4 +122,36 @@ final class AttemptLimiter {
   }
 
   void succeeded(String address) => _failures.remove(address);
+}
+
+/// Keeps everybody from trying one short key after the other.
+///
+/// The only short ones are those that somebody made up for version 1, with four
+/// digits perhaps. After too many wrong ones every short key is wrong until the
+/// minute is over, so nobody learns which one was right.
+final class GuessLimiter {
+  GuessLimiter(this._clock);
+
+  /// Wrong keys in each [_window], from one address and from all of them.
+  static const int _maxOfOne = 8;
+  static const int _maxOfAll = 30;
+  static const Duration _window = Duration(minutes: 1);
+
+  static bool isGuessable(String token) => token.length < 16;
+
+  final Clock _clock;
+  Duration _since = Duration.zero;
+  final Map<String, int> _failures = {};
+
+  bool allows(String address) {
+    if (_clock.elapsed() - _since > _window) _failures.clear();
+    final all = _failures.values.fold(0, (sum, count) => sum + count);
+    return all < _maxOfAll && (_failures[address] ?? 0) < _maxOfOne;
+  }
+
+  /// To call when a key that was [allows]ed is wrong.
+  void failed(String address) {
+    if (_failures.isEmpty) _since = _clock.elapsed();
+    _failures[address] = (_failures[address] ?? 0) + 1;
+  }
 }

@@ -188,6 +188,27 @@ void main() {
       );
     });
 
+    test('come back for the same pages of other sites', () async {
+      jar = [
+        for (final policy in ['None', 'Lax', 'Strict', null])
+          {'name': '$policy', 'value': '1', 'path': '/', 'sameSite': policy},
+      ];
+      final cookies = PageCookies(isAndroid: false);
+      final found = await cookies.of(page);
+      expect(
+        [for (final it in found) it.sameSite],
+        [SameSite.none, SameSite.lax, SameSite.strict, null],
+      );
+      calls.clear();
+      for (final it in found) {
+        await cookies.set(page, it);
+      }
+      expect(
+        [for (final call in calls) call['sameSite']],
+        ['None', 'Lax', 'Strict', null],
+      );
+    });
+
     test('one that is over takes the place of a deleted one', () async {
       await PageCookies(isAndroid: true)
           .delete(page, const WebCookie(name: '__Host-a', isSecure: true));

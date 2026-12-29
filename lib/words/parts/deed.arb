@@ -100,6 +100,39 @@
       }
     }
   },
+  "deedSaveSignInsNow": "Saving sign-ins",
+  "@deedSaveSignInsNow": {
+    "description": "The sign-ins to websites of the browser of the agents are kept under a name, which follows"
+  },
+  "deedSaveSignInsDone": "Saved sign-ins",
+  "deedSaveSignInsAsk": "{agent} wants to save where you are signed in",
+  "@deedSaveSignInsAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedLoadSignInsNow": "Loading saved sign-ins",
+  "deedLoadSignInsDone": "Loaded saved sign-ins",
+  "deedLoadSignInsAsk": "{agent} wants to use saved sign-ins",
+  "@deedLoadSignInsAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedDeleteSignInsNow": "Deleting saved sign-ins",
+  "deedDeleteSignInsDone": "Deleted saved sign-ins",
+  "deedDeleteSignInsAsk": "{agent} wants to delete saved sign-ins",
+  "@deedDeleteSignInsAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
   "deedCallServiceNow": "Sending a web request",
   "@deedCallServiceNow": {
     "description": "A request to an address on the internet, without a browser"

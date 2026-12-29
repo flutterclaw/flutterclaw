@@ -7,6 +7,7 @@ import 'package:logging/logging.dart';
 import '../camera/temp_files.dart';
 import '../error_kind.dart';
 import 'engine_calls.dart';
+import 'kept_sign_ins.dart';
 import 'phone_web_view.dart';
 import 'shown_page.dart';
 import 'web_engine.dart';
@@ -24,6 +25,7 @@ final class PhoneWebViews implements WebViews {
     required this._files,
     required this._isOnScreen,
     required this.memoryWarnings,
+    required this.signIns,
     this._patience = const Duration(seconds: 30),
   });
 
@@ -43,6 +45,18 @@ final class PhoneWebViews implements WebViews {
 
   @override
   final Stream<void> memoryWarnings;
+
+  @override
+  final KeptSignIns signIns;
+
+  @override
+  late final WebCookies cookies = _SharedCookies(_engine.cookies, _mutex);
+
+  @override
+  Stream<void> get endings => _endings.stream;
+  final StreamController<void> _endings = StreamController.broadcast(
+    sync: true,
+  );
 
   @override
   Future<WebView> open({
@@ -127,14 +141,26 @@ final class PhoneWebViews implements WebViews {
   }
 
   @override
-  Future<void> forget() => _mutex.run(() async {
-    // A page that is still there would store something once more.
-    for (final view in _open.toList()) {
-      view.onCrashed();
-      await view.close();
-    }
-    await _translated(_engine.clear);
-  });
+  Future<void> forget() {
+    _endings.add(null);
+    return _mutex.run(() async {
+      // A page that is still there would store something once more.
+      for (final view in _open.toList()) {
+        view.onCrashed();
+        await view.close();
+      }
+      try {
+        await signIns.forget();
+      } finally {
+        try {
+          await _translated(_engine.clear);
+        } finally {
+          // Whoever began meanwhile has not heard of it.
+          _endings.add(null);
+        }
+      }
+    });
+  }
 
   Future<T> _translated<T>(Future<T> Function() call) async {
     try {
@@ -148,4 +174,26 @@ final class PhoneWebViews implements WebViews {
       throw const PhoneFailed('The browser of the phone could not be opened.');
     }
   }
+}
+
+/// Nobody puts a cookie into a store that is being emptied.
+final class _SharedCookies implements WebCookies {
+  const _SharedCookies(this._cookies, this._mutex);
+
+  final WebCookies _cookies;
+  final Mutex _mutex;
+
+  @override
+  Future<List<WebCookie>> of(Uri page) => _do(() => _cookies.of(page));
+
+  @override
+  Future<bool> set(Uri page, WebCookie cookie) =>
+      _do(() => _cookies.set(page, cookie));
+
+  @override
+  Future<void> delete(Uri page, WebCookie cookie) =>
+      _do(() => _cookies.delete(page, cookie));
+
+  Future<T> _do<T>(Future<T> Function() call) =>
+      _mutex.run(() => askEngine(call));
 }

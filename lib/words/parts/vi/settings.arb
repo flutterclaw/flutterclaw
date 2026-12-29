@@ -125,7 +125,7 @@
   "settingsPrivacySites": "Đăng xuất khỏi mọi trang web",
   "settingsPrivacySitesTitle": "Đăng xuất khỏi mọi trang web?",
   "settingsPrivacySitesDone": "Đã đăng xuất khỏi mọi trang web",
-  "settingsPrivacySitesNote": "Các trợ lý của bạn dùng chung một trình duyệt. Thao tác này xóa các phiên đăng nhập và mọi thứ khác mà trang web đã lưu ở đó.",
+  "settingsPrivacySitesNote": "Các trợ lý của bạn dùng chung một trình duyệt. Thao tác này xóa các phiên đăng nhập, kể cả phiên đã lưu, và mọi thứ khác mà trang web đã lưu ở đó.",
   "settingsLockFace": "Yêu cầu Face ID",
   "settingsLockTouch": "Yêu cầu Touch ID",
   "settingsLockOptic": "Yêu cầu Optic ID",

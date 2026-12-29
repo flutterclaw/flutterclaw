@@ -165,12 +165,19 @@ Map<String, String> _numbersIn(JsonMap credentials) {
   final me = credentials.object('me');
   final ourLid = _lidIn(me?['lid']);
   final ourNumber = _numberIn(me?['id']);
-  return {
+  final pairs = [
+    for (final MapEntry(:key, :value)
+        in (credentials.object('pnToLid') ?? const {}).entries)
+      (_lidIn(value), _numberIn(key)),
     for (final MapEntry(:key, :value)
         in (credentials.object('lidToPn') ?? const {}).entries)
+      (_lidIn(key), _numberIn(value)),
+  ];
+  return {
+    for (final pair in pairs)
       // Version 1 noted the user and whoever they wrote to from another device
-      // as one person.
-      if ((_lidIn(key), _numberIn(value)) case (final lid?, final number?)
+      // as one person. Then only the list for the other direction is right.
+      if (pair case (final lid?, final number?)
           when ourLid == null || (lid == ourLid) == (number == ourNumber))
         lid: number,
     ?ourLid: ?ourNumber,

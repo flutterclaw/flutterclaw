@@ -125,7 +125,7 @@
   "settingsPrivacySites": "Cerrar sesión en todos los sitios web",
   "settingsPrivacySitesTitle": "¿Cerrar sesión en todos los sitios web?",
   "settingsPrivacySitesDone": "Se cerró la sesión en todos los sitios web",
-  "settingsPrivacySitesNote": "Tus agentes comparten un navegador. Esto elimina sus sesiones iniciadas y todo lo demás que los sitios web guardaron ahí.",
+  "settingsPrivacySitesNote": "Tus agentes comparten un navegador. Esto elimina sus sesiones iniciadas, también las guardadas, y todo lo demás que los sitios web dejaron ahí.",
   "settingsLockFace": "Pedir Face ID",
   "settingsLockTouch": "Pedir Touch ID",
   "settingsLockOptic": "Pedir Optic ID",

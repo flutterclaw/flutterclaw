@@ -10,6 +10,7 @@ const _key = 'secret-key-0001';
 
 void main() {
   late UpdatedPhone phone;
+  late ClawRuntime runtime;
   setUp(() => phone = UpdatedPhone());
 
   /// The server that version 1 had, and what the user is told about it.
@@ -18,7 +19,7 @@ void main() {
       'mcp_servers': [server],
     });
     final report = (await phone.migrate())!;
-    final runtime = await phone.open();
+    runtime = await phone.open();
     expect('${runtime.config.snapshot.values}', isNot(contains(_key)));
     return (
       runtime.mcp.servers.single,
@@ -50,6 +51,24 @@ void main() {
       expect(notices, isEmpty);
     });
   }
+
+  test('one of a hosted service can be changed after that', () async {
+    const path = 'https://server.example.com/@owner/server/mcp';
+    final (server, _) = await update({
+      'name': 'Hosted',
+      'base_url': '$path?api_key=$_key&profile=home',
+    });
+    expect('${server.url}', '$path?api_key=***&profile=home');
+    final mcp = runtime.mcp;
+    final off = await mcp.save(server.copyWith(isEnabled: false));
+    expect(off.isEnabled, isFalse);
+    final named = await mcp.save(off.copyWith(title: () => 'Search'));
+    expect((named.title, named.url), ('Search', server.url));
+    expect(
+      phone.host.secrets.values,
+      containsValue('$path?api_key=$_key&profile=home'),
+    );
+  });
 
   test('headers that every request has turn nothing off', () async {
     final (server, notices) = await update({

@@ -5466,6 +5466,39 @@ class WordsZh extends Words {
   }
 
   @override
+  String get deedSaveSignInsNow => '正在保存登录状态';
+
+  @override
+  String get deedSaveSignInsDone => '保存了登录状态';
+
+  @override
+  String deedSaveSignInsAsk(String agent) {
+    return '$agent 想保存你的登录状态';
+  }
+
+  @override
+  String get deedLoadSignInsNow => '正在载入已保存的登录状态';
+
+  @override
+  String get deedLoadSignInsDone => '载入了已保存的登录状态';
+
+  @override
+  String deedLoadSignInsAsk(String agent) {
+    return '$agent 想使用已保存的登录状态';
+  }
+
+  @override
+  String get deedDeleteSignInsNow => '正在删除已保存的登录状态';
+
+  @override
+  String get deedDeleteSignInsDone => '删除了已保存的登录状态';
+
+  @override
+  String deedDeleteSignInsAsk(String agent) {
+    return '$agent 想删除已保存的登录状态';
+  }
+
+  @override
   String get deedCallServiceNow => '正在发送网络请求';
 
   @override
@@ -11112,6 +11145,15 @@ class WordsZh extends Words {
   String get servicesEnterKey => '输入密钥';
 
   @override
+  String get servicesAddressKey => '地址中的密钥缺失或未被接受';
+
+  @override
+  String get servicesAddressKeyText => '请将星号替换为密钥，或重新粘贴完整地址。';
+
+  @override
+  String get servicesAddressChange => '更改地址';
+
+  @override
   String get servicesTools => '工具';
 
   @override
@@ -11881,7 +11923,7 @@ class WordsZh extends Words {
 
   @override
   String get settingsPrivacySitesNote =>
-      '你的智能体共用一个浏览器。此操作会删除其中的登录状态，以及网站在其中保存的其他所有内容。';
+      '你的智能体共用一个浏览器。此操作会删除其中的登录状态（包括已保存的），以及网站在其中保存的其他所有内容。';
 
   @override
   String get settingsLockFace => '需要面容 ID';
@@ -13036,7 +13078,7 @@ class WordsZh extends Words {
 
   @override
   String webShared(String agent) {
-    return '$agent 能看到你在这里的操作；你在这里登录的网站，它也会保持登录状态';
+    return '$agent 能看到你在这里的操作。你在这里登录的网站，本机上的所有智能体都会保持登录状态。';
   }
 
   @override
@@ -13614,12 +13656,6 @@ class WordsZh extends Words {
 
   @override
   String get welcomeNotePluginsAbout => '现在由技能和服务来完成这些事。';
-
-  @override
-  String get welcomeNoteBrowser => '已保存的浏览器配置没有迁移过来';
-
-  @override
-  String get welcomeNoteBrowserAbout => '浏览器上次登录的网站仍保持登录。';
 
   @override
   String get welcomeNoteSignal => '新的 Signal 消息会开启新对话';

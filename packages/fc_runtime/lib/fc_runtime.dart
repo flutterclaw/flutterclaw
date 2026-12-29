@@ -66,6 +66,7 @@ export 'src/tools/net/safe_http.dart'
         SafeHttp,
         SafeHttpException,
         SafeHttpResponse;
+export 'src/tools/net/shown_address.dart' show hasStars;
 export 'src/tools/pipeline/untrusted.dart' show wrapUntrusted;
 export 'src/tools/policy/tool_rules.dart' show ToolRules;
 export 'src/tools/text_window.dart' show movedIn;

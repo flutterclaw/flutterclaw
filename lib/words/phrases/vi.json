@@ -1477,5 +1477,13 @@
   "Run {command} on a connected device": "Chạy {command} trên một thiết bị đã kết nối",
   "Run {command} on {device}": "Chạy {command} trên {device}",
   "Asks another device to run a command.": "Yêu cầu thiết bị khác chạy một lệnh.",
-  "{command} on {device}": "{command} trên {device}"
+  "{command} on {device}": "{command} trên {device}",
+  "Look at the saved sign-ins": "Xem các phiên đăng nhập đã lưu",
+  "Save where you are signed in": "Lưu các phiên đăng nhập của bạn",
+  "It stays encrypted on this phone. The agent does not see it.": "Dữ liệu này được mã hóa và ở lại trên điện thoại này. Trợ lý không thấy nó.",
+  "Use saved sign-ins": "Dùng phiên đăng nhập đã lưu",
+  "All agents of this phone are then signed in to these sites with the saved accounts.": "Sau đó mọi trợ lý trên điện thoại này đều đăng nhập vào các trang này bằng tài khoản đã lưu.",
+  "Delete saved sign-ins": "Xóa phiên đăng nhập đã lưu",
+  "The browser stays signed in where it is now.": "Trình duyệt vẫn giữ đăng nhập ở những nơi hiện tại.",
+  "saving and using sign-ins": "lưu và dùng phiên đăng nhập"
 }

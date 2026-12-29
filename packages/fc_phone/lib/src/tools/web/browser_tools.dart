@@ -4,6 +4,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 
 import '../../phone/phone.dart';
 import '../../phone/phone_error.dart';
+import '../../phone/sign_ins.dart';
 import '../../phone/web_view.dart';
 import '../phone_tool.dart';
 import '../support/card.dart';
@@ -19,12 +20,14 @@ import 'page_key.dart';
 import 'page_outline.dart';
 import 'page_sites.dart';
 import 'page_tabs.dart';
+import 'sign_in_keeper.dart';
 import 'user_agents.dart';
 import 'web_addresses.dart';
 
 part 'browser_click_tools.dart';
 part 'browser_deed_tools.dart';
 part 'browser_script_tool.dart';
+part 'browser_sign_ins_tool.dart';
 part 'browser_tab_tools.dart';
 part 'browser_view_tools.dart';
 
@@ -49,6 +52,7 @@ List<PhoneTool> browserTools({
     BrowserActTool._(pages),
     BrowserScriptTool._(pages),
     BrowserAskUserTool._(pages),
+    BrowserSignInsTool._(pages),
   ];
 }
 
@@ -154,15 +158,18 @@ sealed class BrowserTool extends PhoneTool {
 
   BrowserPage _page(ToolRequest request) => _pages.of(_conversation(request));
 
-  Future<BrowserPage> _open(ToolRequest request, {bool isNew = false}) {
-    final views = request.phone.webViews;
-    if (views == null) {
-      throw const PhoneToolError('This phone has no browser for agents.');
-    }
-    return request.wait(
-      _pages.openFor(_conversation(request), views: views, isNew: isNew),
-    );
-  }
+  static WebViews _viewsOf(ToolRequest request) =>
+      request.phone.webViews ??
+      (throw const PhoneToolError('This phone has no browser for agents.'));
+
+  Future<BrowserPage> _open(ToolRequest request, {bool isNew = false}) =>
+      request.wait(
+        _pages.openFor(
+          _conversation(request),
+          views: _viewsOf(request),
+          isNew: isNew,
+        ),
+      );
 
   /// What became of [page], or the tab that it has opened.
   Future<String> _outcome(ToolRequest request, BrowserPage page) async {
@@ -182,14 +189,17 @@ sealed class BrowserTool extends PhoneTool {
     final before = _pages.tabsOf(conversation).current;
     BrowserPage? made;
     try {
-      made = await _open(request, isNew: true);
-      await made.alone(() => made!.go(address, request.cancel));
+      final tab = made = await _open(request, isNew: true);
+      await tab.alone(() async {
+        await tab.go(address, request.cancel);
+        await _pages.arrived(conversation, tab);
+      });
       final now = _pages.tabsOf(conversation).current.number;
       return [
         ...page.takeTidings(),
         'It opened in tab $now, which is the current one now. Tab '
             '${before.number} is still there: go back to it with browser_tabs.',
-        await made.outline(),
+        await tab.outline(),
       ].join('\n');
     } on Exception catch (error) {
       if (made != null) {
@@ -229,6 +239,8 @@ sealed class BrowserTool extends PhoneTool {
       } on PhoneToolError catch (error) {
         // It may quote the page as well.
         return ToolResult.error(error.message);
+      } finally {
+        await _pages.arrived(_conversation(request), page);
       }
     }),
   );

@@ -338,11 +338,6 @@ MovedNote? _noteOf(
       words.welcomeNotePlugins,
       words.welcomeNotePluginsAbout,
     ),
-    MigrationNoticeKind.browserSignInsLeftOut => MovedNote(
-      FcIcon.web,
-      words.welcomeNoteBrowser,
-      words.welcomeNoteBrowserAbout,
-    ),
     MigrationNoticeKind.signalStartsAnew => MovedNote(
       FcIcon.message,
       words.welcomeNoteSignal,

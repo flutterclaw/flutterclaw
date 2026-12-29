@@ -1477,5 +1477,13 @@
   "Run {command} on a connected device": "Menjalankan {command} di perangkat terhubung",
   "Run {command} on {device}": "Menjalankan {command} di {device}",
   "Asks another device to run a command.": "Meminta perangkat lain menjalankan perintah.",
-  "{command} on {device}": "{command} di {device}"
+  "{command} on {device}": "{command} di {device}",
+  "Look at the saved sign-ins": "Melihat sesi masuk tersimpan",
+  "Save where you are signed in": "Menyimpan sesi masuk Anda",
+  "It stays encrypted on this phone. The agent does not see it.": "Sesi ini tetap terenkripsi di ponsel ini. Agen tidak melihatnya.",
+  "Use saved sign-ins": "Memakai sesi masuk tersimpan",
+  "All agents of this phone are then signed in to these sites with the saved accounts.": "Setelah itu, semua agen di ponsel ini masuk ke situs-situs ini dengan akun yang tersimpan.",
+  "Delete saved sign-ins": "Menghapus sesi masuk tersimpan",
+  "The browser stays signed in where it is now.": "Browser tetap masuk di situs tempatnya masuk sekarang.",
+  "saving and using sign-ins": "menyimpan dan memakai sesi masuk"
 }

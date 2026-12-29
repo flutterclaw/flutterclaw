@@ -6,5 +6,5 @@
   "webSecure": "Kết nối bảo mật",
   "webInsecure": "Không bảo mật",
   "webNowhere": "Chưa mở trang nào",
-  "webShared": "{agent} thấy những gì bạn làm ở đây và vẫn giữ đăng nhập ở những nơi bạn đăng nhập"
+  "webShared": "{agent} thấy những gì bạn làm ở đây. Bạn đăng nhập ở đâu, mọi trợ lý trên điện thoại này vẫn giữ đăng nhập ở đó."
 }

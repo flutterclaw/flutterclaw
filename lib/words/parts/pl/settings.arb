@@ -125,7 +125,7 @@
   "settingsPrivacySites": "Wyloguj się ze wszystkich stron",
   "settingsPrivacySitesTitle": "Wylogować się ze wszystkich stron?",
   "settingsPrivacySitesDone": "Wylogowano ze wszystkich stron",
-  "settingsPrivacySitesNote": "Twoi agenci korzystają z jednej przeglądarki. Spowoduje to usunięcie jej logowań i wszystkiego, co zapisały w niej strony.",
+  "settingsPrivacySitesNote": "Twoi agenci korzystają z jednej przeglądarki. Spowoduje to usunięcie jej logowań, także zapisanych, i wszystkiego, co przechowują w niej strony.",
   "settingsLockFace": "Pytaj o Face ID",
   "settingsLockTouch": "Pytaj o Touch ID",
   "settingsLockOptic": "Pytaj o Optic ID",

@@ -58,6 +58,32 @@ void main() {
     expect(chatWith('999@lid')!.preview, 'Who?', reason: 'nobody knows it');
   });
 
+  test('of two that version 1 had for one person, the last used', () async {
+    final legacy = phone.legacy
+      ..whatsAppLink(
+        _own,
+        lid: '777',
+        lidToPn: {'888@lid': '$_ana@s.whatsapp.net'},
+      );
+    final inUse = legacy.transcript('whatsapp:888@lid', at: DateTime.utc(2026))
+      ..user('What we talk about');
+    const number = 'whatsapp:$_ana@s.whatsapp.net';
+    final once = legacy.transcript(number, at: DateTime.utc(2026, 3))
+      ..user('Only once');
+    legacy.index([
+      inUse.entry('whatsapp:888@lid', lastActivity: DateTime.utc(2026, 4)),
+      once.entry(number),
+    ]);
+    settings({'enabled': true});
+    final runtime = await phone.update();
+    final chat = runtime.sessions.findByKey(
+      'agent:default:whatsapp:direct:$_ana@s.whatsapp.net',
+    );
+    expect(chat!.preview, 'What we talk about');
+    final other = runtime.sessions.search('"Only once"').single.session;
+    expect(runtime.sessions.resolve(other.id), chat.id);
+  });
+
   test('nobody is taken for the user', () async {
     phone.legacy
       ..whatsAppLink(
@@ -78,6 +104,27 @@ void main() {
     expect(chatWith('$_own@s.whatsapp.net')!.preview, 'Mine');
     expect(chatWith('888@lid')!.preview, 'Hello');
     expect(chatWith('$_ana@s.whatsapp.net'), isNull);
+  });
+
+  test('a pair that was overwritten is found the other way round', () async {
+    phone.legacy
+      ..whatsAppLink(
+        _own,
+        lid: '777',
+        lidToPn: {'888@lid': '$_own@s.whatsapp.net'},
+        pnToLid: {
+          '$_ana@s.whatsapp.net': '888@lid',
+          '$_own@s.whatsapp.net': '888@lid',
+        },
+      )
+      ..transcript('whatsapp:777@lid', at: DateTime.utc(2026, 4)).user('Mine')
+      ..transcript('whatsapp:888@lid', at: DateTime.utc(2026, 5)).user('Hello');
+    settings({'enabled': true});
+    final runtime = await phone.update();
+    SessionRecord? chatWith(String id) =>
+        runtime.sessions.findByKey('agent:default:whatsapp:direct:$id');
+    expect(chatWith('$_own@s.whatsapp.net')!.preview, 'Mine');
+    expect(chatWith('$_ana@s.whatsapp.net')!.preview, 'Hello');
   });
 
   test('a number for the agent keeps who was let in, in any writing', () async {

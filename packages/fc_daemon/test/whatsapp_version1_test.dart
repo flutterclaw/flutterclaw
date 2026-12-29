@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:fc_daemon/fc_daemon.dart';
+import 'package:fc_daemon/src/whatsapp_opener.dart' show whatsAppStoreKey;
 import 'package:fc_runtime/testing.dart';
 import 'package:fc_whatsapp/testing.dart';
 import 'package:test/test.dart';
@@ -79,6 +80,27 @@ void main() {
       'owners': ['self', '${FakeWhatsApp.sample.number}@s.whatsapp.net'],
     });
     expect(File(whatsAppDatabase('${folder.path}/data')).existsSync(), isTrue);
+    await _until(() => !link().existsSync());
+  });
+
+  test('the offer stands when the app ends in the middle of it', () async {
+    await (await start()).close();
+    final key = await whatsAppStoreKey(host.secrets);
+    final ending = Version1WhatsApp(
+      documents: '${folder.path}/documents',
+      database: whatsAppDatabase('${folder.path}/data'),
+      key: () async => key,
+      settings: () => null,
+      turnOn: (_) async => throw StateError('The app ends'),
+    );
+    addTearDown(ending.close);
+    await expectLater(ending.accept(), throwsStateError);
+
+    final node = await start();
+    expect(node.version1WhatsApp!.offer, FakeWhatsApp.sample.number);
+    await node.version1WhatsApp!.accept();
+    await client.connected;
+    expect(node.version1WhatsApp!.offer, isNull);
     await _until(() => !link().existsSync());
   });
 

@@ -1477,5 +1477,13 @@
   "Run {command} on a connected device": "कनेक्ट किए गए डिवाइस पर {command} चलाना",
   "Run {command} on {device}": "{device} पर {command} चलाना",
   "Asks another device to run a command.": "दूसरे डिवाइस से कमांड चलाने को कहा जाता है।",
-  "{command} on {device}": "{device} पर {command}"
+  "{command} on {device}": "{device} पर {command}",
+  "Look at the saved sign-ins": "सेव किए गए साइन-इन देखना",
+  "Save where you are signed in": "सेव करना कि आप कहाँ साइन इन हैं",
+  "It stays encrypted on this phone. The agent does not see it.": "यह इस फ़ोन पर एन्क्रिप्ट रहता है। एजेंट को यह नहीं दिखता।",
+  "Use saved sign-ins": "सेव किए गए साइन-इन इस्तेमाल करना",
+  "All agents of this phone are then signed in to these sites with the saved accounts.": "इसके बाद इस फ़ोन के सभी एजेंट सेव किए गए खातों से इन साइटों पर साइन इन रहेंगे।",
+  "Delete saved sign-ins": "सेव किए गए साइन-इन मिटाना",
+  "The browser stays signed in where it is now.": "ब्राउज़र अभी जहाँ साइन इन है, वहाँ साइन इन रहता है।",
+  "saving and using sign-ins": "साइन-इन सेव करना और इस्तेमाल करना"
 }

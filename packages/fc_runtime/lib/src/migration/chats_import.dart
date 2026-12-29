@@ -169,9 +169,12 @@ final class ChatsImport {
     }
   }
 
-  /// The one on the list is the one version 1 went on with.
+  /// The one on the list is the one version 1 went on with. Somebody for whom
+  /// WhatsApp has two ids could have two there, and used one of them last.
   static bool _isLater(ImportedChat a, ImportedChat b) {
     if (a.isListed != b.isListed) return a.isListed;
+    final byUse = a.isListed ? a.endedAt.compareTo(b.endedAt) : 0;
+    if (byUse != 0) return byUse > 0;
     final byStart = a.startedAt.compareTo(b.startedAt);
     return byStart != 0 ? byStart > 0 : a.sessionId.compareTo(b.sessionId) > 0;
   }

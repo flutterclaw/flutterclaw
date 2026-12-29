@@ -125,7 +125,7 @@
   "settingsPrivacySites": "تسجيل الخروج من كل المواقع",
   "settingsPrivacySitesTitle": "تسجيل الخروج من كل المواقع؟",
   "settingsPrivacySitesDone": "تم تسجيل الخروج من كل المواقع",
-  "settingsPrivacySitesNote": "يتشارك وكلاؤك متصفحًا واحدًا. يحذف هذا عمليات تسجيل الدخول فيه وكل ما حفظته المواقع هناك.",
+  "settingsPrivacySitesNote": "يتشارك وكلاؤك متصفحًا واحدًا. يحذف هذا عمليات تسجيل الدخول فيه، حتى المحفوظة منها، وكل ما حفظته المواقع هناك.",
   "settingsLockFace": "طلب Face ID",
   "settingsLockTouch": "طلب Touch ID",
   "settingsLockOptic": "طلب Optic ID",

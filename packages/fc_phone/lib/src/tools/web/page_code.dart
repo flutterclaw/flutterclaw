@@ -12,6 +12,32 @@ String _hosts(String site) =>
 String onlyAt(String site, String script) =>
     'if ${_hosts(site)} {\n(() => {\n$script\n})();\n}';
 
+/// A script for the start of every document that puts [items] in the place of
+/// all that the site [origin] keeps in `localStorage`, once in a tab: [mark]
+/// says in its session that it was done.
+///
+/// Not in a frame, which has a store of its own there.
+String puttingBack(
+  String origin,
+  Map<String, String> items, {
+  required String mark,
+}) {
+  final pairs = [
+    for (final MapEntry(:key, :value) in items.entries) [key, value],
+  ];
+  return '''
+if (window === window.top && location.origin === ${jsonEncode(origin)}) {
+(() => {
+  try {
+    if (sessionStorage.getItem(${jsonEncode(mark)}) !== null) return;
+    sessionStorage.setItem(${jsonEncode(mark)}, '1');
+    localStorage.clear();
+    for (const [name, value] of ${jsonEncode(pairs)}) localStorage.setItem(name, value);
+  } catch (_) {}
+})();
+}''';
+}
+
 /// The body of a function that runs [script], the body of an async function,
 /// and gives back what it returns as text.
 ///

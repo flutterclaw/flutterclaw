@@ -7,6 +7,7 @@ import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
 import '../../services/shared/names.dart';
 import '../net/host_kind.dart';
+import '../net/shown_address.dart';
 import '../schema.dart';
 import '../text_window.dart';
 import '../tool_failure.dart';
@@ -131,7 +132,9 @@ final class McpManageTool extends Tool
       action: [
         say('Add a service: {name}', {'name': _nameIn(arguments)}),
         say('Address: {address}', {
-          'address': '${url ?? oneLine(arguments.text('url') ?? '', 500)}',
+          'address': url == null
+              ? redactSecrets(oneLine(arguments.text('url') ?? '', 500))
+              : '${shownAddress(url)}',
         }),
         if (_hasToken(arguments)) say('It gets the key from this chat.'),
         if (url != null && url.isScheme('http') && !isAtHome(url))

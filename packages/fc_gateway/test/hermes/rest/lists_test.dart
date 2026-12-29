@@ -320,6 +320,80 @@ void main() {
       expect(rest.phone.runtime.mcp.servers, isEmpty);
       expect((await rest.send('DELETE', '/api/mcp/servers/docs')).status, 404);
     });
+
+    test('with a key in the address show stars and take them back', () async {
+      const key = 'hosted-key-0001';
+      const whole =
+          'https://server.example.com/@owner/server/mcp?api_key=$key&profile=home';
+      const shown =
+          'https://server.example.com/@owner/server/mcp?api_key=***&profile=home';
+      final secrets = rest.phone.host.secrets.values;
+      final added = await rest.ok(
+        'POST',
+        '/api/mcp/servers',
+        body: {'name': 'web', 'url': whole},
+      );
+      expect(added['url'], shown);
+      await rest.ok(
+        'PUT',
+        '/api/mcp/servers/web/enabled',
+        body: {'enabled': false},
+      );
+
+      // The editor sends back all of the list with a change of its own.
+      Future<List<JsonMap>> list() async =>
+          (await rest.ok('GET', '/api/mcp/servers')).objects('servers');
+      JsonMap entry(JsonMap row) => {
+        'url': row['url'],
+        'enabled': row['enabled'],
+      };
+      final rows = await list();
+      expect(rows.single['url'], shown);
+      await rest.ok(
+        'PUT',
+        '/api/mcp/servers',
+        body: {
+          'servers': {
+            'web': entry(rows.single),
+            'docs': {'url': 'https://docs.example.com/mcp', 'enabled': false},
+          },
+        },
+      );
+      expect(secrets['mcp_address_web'], whole);
+
+      // One that moves the stars learns nothing.
+      for (final place in ['?q=***&profile=home', '/***', '?auth_token=***']) {
+        final url = 'https://server.example.com/@owner/server/mcp$place';
+        await rest.ok(
+          'PUT',
+          '/api/mcp/servers',
+          body: {
+            'servers': {
+              'web': {'url': url, 'enabled': false},
+            },
+          },
+        );
+        final now = await list();
+        expect(now.single['url'], url);
+        expect(jsonEncode(now), isNot(contains(key)));
+        expect(
+          jsonEncode(rest.phone.runtime.config.snapshot.values),
+          isNot(contains(key)),
+        );
+        expect(secrets['mcp_address_web'], contains(key));
+      }
+      final refused = await rest.send(
+        'PUT',
+        '/api/mcp/servers',
+        body: {
+          'servers': {
+            'web': {'url': 'https://server.example.com/mcp?api_key=[redacted]'},
+          },
+        },
+      );
+      expect(refused.status, 400);
+      expect(secrets['mcp_address_web'], contains(key));
+    });
   });
 
   group('memory and usage', () {

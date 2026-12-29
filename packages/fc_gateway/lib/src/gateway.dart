@@ -86,7 +86,7 @@ final class ClawGateway {
     context = GatewayContext(
       runtime: runtime,
       clients: clients,
-      auth: Authenticator(clients, tickets, AttemptLimiter(clock)),
+      auth: Authenticator(clients, tickets, clock),
       tickets: tickets,
       signIns: SignInBroker(clients, clock: clock),
       setupCodes: SetupCodeDesk(clock: clock),

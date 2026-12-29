@@ -323,7 +323,7 @@
   },
   "settingsPrivacySitesTitle": "Sign out of all websites?",
   "settingsPrivacySitesDone": "Signed out of all websites",
-  "settingsPrivacySitesNote": "Your agents share one browser. This deletes its sign-ins and everything else that websites have stored there.",
+  "settingsPrivacySitesNote": "Your agents share one browser. This deletes its sign-ins, also the saved ones, and everything else that websites have stored there.",
   "@settingsPrivacySitesNote": {
     "description": "Below the button settingsPrivacySites, and in the question before it is done"
   },

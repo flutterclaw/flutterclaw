@@ -129,7 +129,7 @@ final class Api {
     final context = GatewayContext(
       runtime: phone.runtime,
       clients: clients,
-      auth: Authenticator(clients, tickets, AttemptLimiter(clock)),
+      auth: Authenticator(clients, tickets, clock),
       tickets: tickets,
       signIns: SignInBroker(clients),
       setupCodes: SetupCodeDesk(),

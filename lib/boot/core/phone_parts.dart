@@ -11,6 +11,7 @@ import 'package:fc_native/fc_native.dart'
         ScreenBarLabels;
 import 'package:fc_phone/fc_phone.dart' show Phone;
 import 'package:flutter/widgets.dart';
+import 'package:path/path.dart' as p;
 
 import '../../app/services/call_line.dart';
 import '../../app/services/outside.dart';
@@ -33,8 +34,11 @@ import '../../device/speech/sound.dart';
 import '../../device/speech/sound_session.dart';
 import '../../device/speech/system_voice.dart';
 import '../../device/speech/voice_engine.dart';
+import '../../device/web/kept_sign_ins.dart';
+import '../../device/web/old_sign_ins.dart';
 import '../../features/settings/voice_preferences.dart';
 import '../../host/notices/notice_center.dart' show NoticeCenter;
+import '../../host/secrets/phone_secrets.dart';
 import '../../words/words.dart';
 import '../app_paths.dart';
 
@@ -50,6 +54,7 @@ final class PhoneParts {
     required this.files,
     required this.isInTalk,
     this.wrap = _asItIs,
+    this.settle = _nothing,
     this.close = _nothing,
   });
 
@@ -67,6 +72,10 @@ final class PhoneParts {
 
   /// Lies around all pages. Agents take pictures there.
   final TransitionBuilder wrap;
+
+  /// What is still to be done with the data of an earlier version. It can wait
+  /// until the agents work.
+  final Future<void> Function() settle;
   final Future<void> Function() close;
 
   static Widget _asItIs(BuildContext context, Widget? child) => child!;
@@ -106,10 +115,24 @@ final class PhoneSetting {
 
 typedef PhoneMaker = Future<PhoneParts> Function(PhoneSetting setting);
 
+/// The saved sign-ins of the browser of the agents.
+KeptSignIns keptSignIns(AppPaths paths, PhoneSecrets secrets, Clock clock) =>
+    KeptSignIns(
+      directory: paths.signIns,
+      keys: secrets,
+      old: OldSignIns(
+        directory: Directory(p.join(paths.oldVersion, OldSignIns.folder)),
+        done: File(p.join(paths.signIns.path, 'version_1_done')),
+        keys: secrets,
+      ),
+      clock: clock,
+    );
+
 /// The phone this app runs on.
 PhoneMaker realPhone({
   required Native native,
   required AppPaths paths,
+  required PhoneSecrets secrets,
   required bool isAndroid,
   Clock clock = const SystemClock(),
 }) => (setting) async {
@@ -164,9 +187,11 @@ PhoneMaker realPhone({
     playable: native.hearing.playable,
   );
   final sheet = ShareSheet(files: files);
+  final signIns = keptSignIns(paths, secrets, clock);
   final pickers = PluginPickers();
   final phone = await PhoneOnDevice.create(
     directory: Directory(paths.support),
+    signIns: signIns,
     navigator: setting.navigator,
     isLocked: setting.isLocked,
     speech: speech,
@@ -236,6 +261,7 @@ PhoneMaker realPhone({
     files: files,
     isInTalk: sound.isInTalk,
     wrap: (context, child) => phone.wrap(context, child!),
+    settle: signIns.settle,
     close: () async {
       for (final subscription in reworded) {
         await subscription.cancel();

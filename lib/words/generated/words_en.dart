@@ -5710,6 +5710,39 @@ class WordsEn extends Words {
   }
 
   @override
+  String get deedSaveSignInsNow => 'Saving sign-ins';
+
+  @override
+  String get deedSaveSignInsDone => 'Saved sign-ins';
+
+  @override
+  String deedSaveSignInsAsk(String agent) {
+    return '$agent wants to save where you are signed in';
+  }
+
+  @override
+  String get deedLoadSignInsNow => 'Loading saved sign-ins';
+
+  @override
+  String get deedLoadSignInsDone => 'Loaded saved sign-ins';
+
+  @override
+  String deedLoadSignInsAsk(String agent) {
+    return '$agent wants to use saved sign-ins';
+  }
+
+  @override
+  String get deedDeleteSignInsNow => 'Deleting saved sign-ins';
+
+  @override
+  String get deedDeleteSignInsDone => 'Deleted saved sign-ins';
+
+  @override
+  String deedDeleteSignInsAsk(String agent) {
+    return '$agent wants to delete saved sign-ins';
+  }
+
+  @override
   String get deedCallServiceNow => 'Sending a web request';
 
   @override
@@ -11615,6 +11648,17 @@ class WordsEn extends Words {
   String get servicesEnterKey => 'Enter a key';
 
   @override
+  String get servicesAddressKey =>
+      'The key in the address is missing or not accepted';
+
+  @override
+  String get servicesAddressKeyText =>
+      'Put the key where the stars are, or paste the whole address again.';
+
+  @override
+  String get servicesAddressChange => 'Change address';
+
+  @override
   String get servicesTools => 'Tools';
 
   @override
@@ -12441,7 +12485,7 @@ class WordsEn extends Words {
 
   @override
   String get settingsPrivacySitesNote =>
-      'Your agents share one browser. This deletes its sign-ins and everything else that websites have stored there.';
+      'Your agents share one browser. This deletes its sign-ins, also the saved ones, and everything else that websites have stored there.';
 
   @override
   String get settingsLockFace => 'Ask for Face ID';
@@ -13664,7 +13708,7 @@ class WordsEn extends Words {
 
   @override
   String webShared(String agent) {
-    return '$agent sees what you do here and stays signed in where you sign in';
+    return '$agent sees what you do here. All agents on this phone stay signed in where you sign in.';
   }
 
   @override
@@ -14286,13 +14330,6 @@ class WordsEn extends Words {
 
   @override
   String get welcomeNotePluginsAbout => 'Skills and services do this now.';
-
-  @override
-  String get welcomeNoteBrowser => 'Saved browser profiles were not moved';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'Your agents stay signed in where their browser was signed in last.';
 
   @override
   String get welcomeNoteSignal => 'New Signal messages start new chats';

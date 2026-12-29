@@ -25,20 +25,21 @@ import fc_native
       _ = self?.engine
     }
     if #available(iOS 16.0, *) { AgentShortcuts.keepUpToDate() }
-    keepWhatsAppOutOfBackups()
+    keepLinksOutOfBackups()
     // The directory may be made while the app is open. A backup is made while it is not.
     NotificationCenter.default.addObserver(
       forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
-    ) { _ in keepWhatsAppOutOfBackups() }
+    ) { _ in keepLinksOutOfBackups() }
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 }
 
 /// Keeps what links this phone to WhatsApp out of the backups of iCloud and of computers: the
-/// keys that change with every message would be used twice from an old copy.
+/// keys that change with every message would be used twice from an old copy. The saved sign-ins of
+/// the browser stay out as well: whoever could read a copy would be the user.
 ///
 /// Dart makes the directories, so one that is not there yet is left alone.
-func keepWhatsAppOutOfBackups(
+func keepLinksOutOfBackups(
   support: URL = FileManager.default.urls(
     for: .applicationSupportDirectory, in: .userDomainMask)[0],
   documents: URL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -47,6 +48,8 @@ func keepWhatsAppOutOfBackups(
     support.appendingPathComponent("flutterclaw/whatsapp", isDirectory: true),
     // Where version 1 kept the keys, until they are deleted.
     documents.appendingPathComponent("whatsapp-auth", isDirectory: true),
+    support.appendingPathComponent("sign_ins", isDirectory: true),
+    documents.appendingPathComponent("flutterclaw/browser_profiles", isDirectory: true),
   ]
   var values = URLResourceValues()
   values.isExcludedFromBackup = true

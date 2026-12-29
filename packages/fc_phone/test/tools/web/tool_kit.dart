@@ -18,6 +18,7 @@ final class ToolKit {
     tools = PhoneTools(
       this.phone,
       tools: made,
+      clock: this.phone.time,
       agentName: (_) => 'Ada',
       phrases: phrases,
     );

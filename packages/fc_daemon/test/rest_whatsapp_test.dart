@@ -111,6 +111,37 @@ void main() {
     expect(targetOf(node, 'morning'), isNull);
   });
 
+  test('with a number for the agent, once only the user is let in', () async {
+    const user = '34655555555@s.whatsapp.net';
+    for (final (people, isSent) in [
+      ([user], true),
+      ([user, '34666666666@s.whatsapp.net'], false),
+    ]) {
+      client = FakeWhatsApp(account: account);
+      final phone = MovedPhone('moved')
+        ..hadOnlyWhatsApp(account.number, names: [user])
+        ..changeOld({
+          'channels': {
+            'whatsapp': {
+              'self_chat_mode': false,
+              'allow_from': [user],
+            },
+          },
+        });
+      await phone.moveRest();
+      final node = await phone.startWithWhatsApp(client);
+      await linkAnew(node, {'mode': 'number'});
+      await pumpEventQueue();
+      expect(targetOf(node, 'morning'), isNull);
+      await node.channels.configure(
+        'whatsapp',
+        settings: {'allow_from': people},
+      );
+      await pumpEventQueue();
+      expect(targetOf(node, 'morning')?.chatId, isSent ? user : null);
+    }
+  });
+
   test('also with a new link, and after the app has ended', () async {
     final phone = await moved();
     await (await phone.startWithWhatsApp(client)).close();

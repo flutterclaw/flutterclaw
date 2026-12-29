@@ -6,5 +6,5 @@
   "webSecure": "Zabezpečené spojení",
   "webInsecure": "Nezabezpečeno",
   "webNowhere": "Žádná stránka",
-  "webShared": "{agent} vidí, co tu děláte. Kde se přihlásíte, tam přihlášení zůstane i pro agenta"
+  "webShared": "{agent} vidí, co tu děláte. Kde se přihlásíte, tam zůstanou přihlášeni všichni agenti v tomto telefonu."
 }

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:fc_runtime/fc_runtime.dart';
@@ -16,7 +17,6 @@ void main() {
   const leftovers = {
     MigrationNoticeKind.actionCenterKept,
     MigrationNoticeKind.pluginsLeftOut,
-    MigrationNoticeKind.browserSignInsLeftOut,
     MigrationNoticeKind.signalStartsAnew,
   };
 
@@ -35,7 +35,6 @@ void main() {
       {'id': '1', 'title': 'Old', 'status': 'dismissed'},
     ]);
     legacy.write('workspace/plugins/weather/plugin.json', '{}');
-    legacy.write('browser_profiles/default.json', '{}');
     legacy.transcript('signal:+15550001111').user('Hi');
 
     final runtime = await phone.update();
@@ -51,6 +50,24 @@ void main() {
     expect(kept, contains('## Backup ## failed\n\n2026-06-02\n'));
     expect(kept, contains('The disk is full.'));
     expect(kept, isNot(contains('Old')));
+  });
+
+  test('a report of 2.0.0 with a kind that is gone can be read', () async {
+    final phone = UpdatedPhone();
+    phone.legacy
+      ..config({})
+      ..write('workspace/plugins/weather/plugin.json', '{}');
+    await phone.update();
+    final file = File(p.join(phone.home, 'migration.json'));
+    final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+    (json['notices']! as List).insert(0, {
+      'kind': 'browserSignInsLeftOut',
+      'values': <String, Object?>{},
+    });
+    file.writeAsStringSync(jsonEncode(json));
+    expect(kindsOf(readMigrationReport(phone.home)!), {
+      MigrationNoticeKind.pluginsLeftOut,
+    });
   });
 
   test('who was signed in to ClawHub still is', () async {

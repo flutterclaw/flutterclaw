@@ -5731,6 +5731,39 @@ class WordsTr extends Words {
   }
 
   @override
+  String get deedSaveSignInsNow => 'Oturumları kaydediyor';
+
+  @override
+  String get deedSaveSignInsDone => 'Oturumları kaydetti';
+
+  @override
+  String deedSaveSignInsAsk(String agent) {
+    return '$agent açık oturumlarınızı kaydetmek istiyor';
+  }
+
+  @override
+  String get deedLoadSignInsNow => 'Kayıtlı oturumları yüklüyor';
+
+  @override
+  String get deedLoadSignInsDone => 'Kayıtlı oturumları yükledi';
+
+  @override
+  String deedLoadSignInsAsk(String agent) {
+    return '$agent kayıtlı oturumları kullanmak istiyor';
+  }
+
+  @override
+  String get deedDeleteSignInsNow => 'Kayıtlı oturumları siliyor';
+
+  @override
+  String get deedDeleteSignInsDone => 'Kayıtlı oturumları sildi';
+
+  @override
+  String deedDeleteSignInsAsk(String agent) {
+    return '$agent kayıtlı oturumları silmek istiyor';
+  }
+
+  @override
   String get deedCallServiceNow => 'Web isteği gönderiyor';
 
   @override
@@ -11649,6 +11682,17 @@ class WordsTr extends Words {
   String get servicesEnterKey => 'Anahtar gir';
 
   @override
+  String get servicesAddressKey =>
+      'Adresteki anahtar eksik veya kabul edilmedi';
+
+  @override
+  String get servicesAddressKeyText =>
+      'Anahtarı yıldızların yerine yaz veya adresin tamamını yeniden yapıştır.';
+
+  @override
+  String get servicesAddressChange => 'Adresi değiştir';
+
+  @override
   String get servicesTools => 'Araçlar';
 
   @override
@@ -12477,7 +12521,7 @@ class WordsTr extends Words {
 
   @override
   String get settingsPrivacySitesNote =>
-      'Ajanlarınız tek bir tarayıcıyı paylaşır. Bu, oradaki oturumları ve web sitelerinin orada sakladığı her şeyi siler.';
+      'Ajanlarınız tek bir tarayıcıyı paylaşır. Bu, kayıtlı olanlar dahil oradaki oturumları ve web sitelerinin orada sakladığı her şeyi siler.';
 
   @override
   String get settingsLockFace => 'Face ID iste';
@@ -13708,7 +13752,7 @@ class WordsTr extends Words {
 
   @override
   String webShared(String agent) {
-    return '$agent burada yaptıklarınızı görür ve sizin oturum açtığınız yerlerde oturumu açık kalır';
+    return '$agent burada yaptıklarınızı görür. Oturum açtığınız yerlerde bu telefondaki tüm ajanların oturumu açık kalır.';
   }
 
   @override
@@ -14335,13 +14379,6 @@ class WordsTr extends Words {
   @override
   String get welcomeNotePluginsAbout =>
       'Bunu artık beceriler ve hizmetler yapıyor.';
-
-  @override
-  String get welcomeNoteBrowser => 'Kayıtlı tarayıcı profilleri taşınmadı';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'Ajanlarınızın tarayıcısında en son açık olan oturumlar duruyor.';
 
   @override
   String get welcomeNoteSignal => 'Yeni Signal mesajları yeni sohbet başlatır';

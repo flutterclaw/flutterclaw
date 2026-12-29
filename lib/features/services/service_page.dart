@@ -138,6 +138,9 @@ class _ServiceState extends ConsumerState<_Service> with Acting, NameInBar {
     );
   }
 
+  Future<void> _edit(McpServer service) =>
+      editService(context, serviceNow(_services, service));
+
   Future<void> _removeKey() async {
     final words = context.words;
     final sure = await showFcConfirm(
@@ -206,6 +209,7 @@ class _ServiceState extends ConsumerState<_Service> with Acting, NameInBar {
               service: service,
               isBusy: isBusy('key') || isBusy('again'),
               onKey: () => unawaited(_enterKey()),
+              onAddress: () => unawaited(_edit(service)),
               onAgain: () => unawaited(
                 act(
                   () => _services.reconnect(service.name),
@@ -245,9 +249,7 @@ class _ServiceState extends ConsumerState<_Service> with Acting, NameInBar {
               FcButtonRow(
                 label: words.servicesEdit,
                 icon: FcIcon.edit,
-                onPressed: () => unawaited(
-                  editService(context, serviceNow(_services, service)),
-                ),
+                onPressed: () => unawaited(_edit(service)),
               ),
             ],
           ),

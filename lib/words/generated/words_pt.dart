@@ -5756,6 +5756,39 @@ class WordsPt extends Words {
   }
 
   @override
+  String get deedSaveSignInsNow => 'Salvando logins';
+
+  @override
+  String get deedSaveSignInsDone => 'Salvou logins';
+
+  @override
+  String deedSaveSignInsAsk(String agent) {
+    return '$agent quer salvar seus logins';
+  }
+
+  @override
+  String get deedLoadSignInsNow => 'Carregando logins salvos';
+
+  @override
+  String get deedLoadSignInsDone => 'Carregou logins salvos';
+
+  @override
+  String deedLoadSignInsAsk(String agent) {
+    return '$agent quer usar logins salvos';
+  }
+
+  @override
+  String get deedDeleteSignInsNow => 'Excluindo logins salvos';
+
+  @override
+  String get deedDeleteSignInsDone => 'Excluiu logins salvos';
+
+  @override
+  String deedDeleteSignInsAsk(String agent) {
+    return '$agent quer excluir logins salvos';
+  }
+
+  @override
   String get deedCallServiceNow => 'Enviando uma solicitação web';
 
   @override
@@ -11720,6 +11753,17 @@ class WordsPt extends Words {
   String get servicesEnterKey => 'Digitar uma chave';
 
   @override
+  String get servicesAddressKey =>
+      'A chave no endereço está faltando ou não foi aceita';
+
+  @override
+  String get servicesAddressKeyText =>
+      'Coloque a chave no lugar dos asteriscos ou cole o endereço completo de novo.';
+
+  @override
+  String get servicesAddressChange => 'Alterar endereço';
+
+  @override
   String get servicesTools => 'Ferramentas';
 
   @override
@@ -12553,7 +12597,7 @@ class WordsPt extends Words {
 
   @override
   String get settingsPrivacySitesNote =>
-      'Seus agentes compartilham um navegador. Isto exclui os logins e tudo o mais que os sites guardaram nele.';
+      'Seus agentes compartilham um navegador. Isto exclui os logins, também os salvos, e tudo o mais que os sites guardaram nele.';
 
   @override
   String get settingsLockFace => 'Pedir Face ID';
@@ -13787,7 +13831,7 @@ class WordsPt extends Words {
 
   @override
   String webShared(String agent) {
-    return '$agent vê o que você faz aqui e mantém a sessão nos sites em que você entrar';
+    return '$agent vê o que você faz aqui. Nos sites em que você entrar, todos os agentes deste celular continuam conectados.';
   }
 
   @override
@@ -14428,14 +14472,6 @@ class WordsPt extends Words {
   @override
   String get welcomeNotePluginsAbout =>
       'Agora as habilidades e os serviços fazem isso.';
-
-  @override
-  String get welcomeNoteBrowser =>
-      'Os perfis salvos do navegador não foram trazidos';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'Seus agentes continuam conectados onde o navegador estava conectado por último.';
 
   @override
   String get welcomeNoteSignal =>

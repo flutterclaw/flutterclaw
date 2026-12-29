@@ -180,21 +180,29 @@ void takeGroupKeys(Version1Files files, WhatsAppDb db) {
 
 /// The numbers and the LIDs that belong together, as `(number, lid)`. When the
 /// owner wrote to somebody from another device, version 1 noted that person and
-/// the account as one, which would give the keys of either to the other.
+/// the account as one, which would give the keys of either to the other. The
+/// list for the other direction then still has the right one.
 Iterable<(WaAddress, WaAddress)> pairsOf(JsonMap creds) sync* {
   final me = creds.object('me');
   final ourNumber = WaAddress.tryParse(me?.text('id'));
   final ourLid = WaAddress.tryParse(me?.text('lid'));
-  for (final MapEntry(:key, :value)
-      in (creds.object('lidToPn') ?? const {}).entries) {
-    final lid = WaAddress.tryParse(key);
-    final number = value is String ? WaAddress.tryParse(value) : null;
+  final done = <String>{};
+  for (final (written, id) in [
+    for (final MapEntry(:key, :value)
+        in (creds.object('lidToPn') ?? const {}).entries)
+      ('$value', key),
+    for (final MapEntry(:key, :value)
+        in (creds.object('pnToLid') ?? const {}).entries)
+      (key, '$value'),
+  ]) {
+    final number = WaAddress.tryParse(written);
+    final lid = WaAddress.tryParse(id);
     if (lid == null || !lid.isLid || number == null || !number.isPhone) {
       continue;
     }
     final isOurs = number.user == ourNumber?.user;
     if (ourLid != null && isOurs != (lid.user == ourLid.user)) continue;
-    yield (number.bare, lid.bare);
+    if (done.add(lid.user)) yield (number.bare, lid.bare);
   }
 }
 

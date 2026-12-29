@@ -53,9 +53,6 @@ final class LeftoverImport {
     )) {
       _journal.note(MigrationNoticeKind.pluginsLeftOut);
     }
-    if (_files.list('browser_profiles').isNotEmpty) {
-      _journal.note(MigrationNoticeKind.browserSignInsLeftOut);
-    }
     // Version 1 knew people by their number, version 2 does by an id.
     if (chatSources.contains('signal')) {
       _journal.note(MigrationNoticeKind.signalStartsAnew);
