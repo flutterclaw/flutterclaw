@@ -100,7 +100,7 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
           restore-keys: gradle-${{ runner.os }}-
-      - run: scripts/ci/android-devices.sh build full test/devices/tour_main.dart
+      - run: scripts/ci/android-devices.sh build test/devices/tour_main.dart
       - run: scripts/ci/android-devices.sh start 36
       - run: scripts/ci/android-devices.sh tour ${{ matrix.looks }}
       - uses: actions/upload-artifact@v7
@@ -111,16 +111,15 @@ jobs:
           retention-days: 7
 
   android-app:
-    name: "Android: app ${{ matrix.edition }}"
+    name: "Android: app on API ${{ matrix.api }}"
     if: ${{ contains(fromJSON('["", "everything", "android-app"]'), inputs.only || '') }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { edition: full, api: 36 }
-          - { edition: play, api: 34 }
+        # An older one as well: it has bugs and pages of the settings of its own.
+        api: [36, 34]
     concurrency:
-      group: devices-android-app-${{ matrix.edition }}-${{ github.ref }}
+      group: devices-android-app-${{ matrix.api }}-${{ github.ref }}
       cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -138,12 +137,12 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
           restore-keys: gradle-${{ runner.os }}-
-      - run: scripts/ci/android-devices.sh build ${{ matrix.edition }} lib/main.dart
+      - run: scripts/ci/android-devices.sh build lib/main.dart
       - run: scripts/ci/android-devices.sh start ${{ matrix.api }}
-      - run: scripts/ci/android-devices.sh app ${{ matrix.edition }}
+      - run: scripts/ci/android-devices.sh app
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: devices-android-app-${{ matrix.edition }}
+          name: devices-android-app-${{ matrix.api }}
           path: build/devices
           retention-days: 7

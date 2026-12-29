@@ -301,7 +301,12 @@ final class TurnEnd {
     final target = _turn.prompt.deliver;
     if (target == null || (text.trim().isEmpty && media.isEmpty)) return;
     _kernel.deliveries.enqueueNow(
-      OutgoingMessage(target: target, text: text, media: media),
+      OutgoingMessage(
+        target: target,
+        text: text,
+        media: media,
+        isApproved: _turn.prompt.isDeliveryApproved,
+      ),
       sessionId: _turn.sessionId,
       admissionId: _turn.admissionId,
     );

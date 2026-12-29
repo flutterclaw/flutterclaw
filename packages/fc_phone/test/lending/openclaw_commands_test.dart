@@ -186,7 +186,25 @@ void main() {
         'includeNonLaunchable': true,
       });
       expect(one.list('apps').length, lessThanOrEqualTo(1));
-      expect(one['visibility'], 'launcher');
+      expect(one['visibility'], 'android-visible');
+      kit.phone.apps.installed.add(
+        const PhoneApp(
+          id: 'com.hidden',
+          name: 'Hidden',
+          isSystem: true,
+          hasIcon: false,
+        ),
+      );
+      final shown = await node.data('device.apps', {'includeSystem': true});
+      expect('$shown', isNot(contains('com.hidden')));
+      final every = await node.data('device.apps', {
+        'includeSystem': true,
+        'includeNonLaunchable': true,
+      });
+      expect(
+        every.objects('apps').singleWhere((it) => it['label'] == 'Hidden'),
+        allOf(containsPair('launchable', false), containsPair('system', true)),
+      );
     });
   });
 

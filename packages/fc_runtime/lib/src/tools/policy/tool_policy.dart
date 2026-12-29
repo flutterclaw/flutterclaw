@@ -190,6 +190,18 @@ final class ToolPolicy {
     );
   }
 
+  /// Whether what a call sends can go out before anybody has answered: nothing in
+  /// it can be there because a stranger wanted it.
+  bool mayLookAt(Tool tool, JsonMap arguments, ToolContext context) =>
+      _ownRequests
+          .of(
+            tool,
+            arguments,
+            context,
+            origin: originOf(_kernel, context.principal, context.sessionId),
+          )
+          .isEmpty;
+
   PolicyDecision _decide(
     Tool tool,
     JsonMap arguments,
@@ -308,7 +320,8 @@ final class ToolPolicy {
         kept.every(isKept);
     // The user has allowed what the agent uses, with all that others write there.
     final standsAfterStrangers =
-        action.grants.isNotEmpty && risk != ToolRisk.spend;
+        (action.grants.isNotEmpty || action.standsAfterStrangers) &&
+        risk != ToolRisk.spend;
     final isAllowedInRoutine =
         risk != ToolRisk.spend &&
         rule != RuleEffect.ask &&

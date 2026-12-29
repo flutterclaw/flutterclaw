@@ -245,6 +245,7 @@ final class ToolActionSummary {
     this.scopeLabel,
     this.facts = const ActionFacts(),
     this.grants = const {},
+    this.standsAfterStrangers = false,
   });
 
   /// Everything there is to know, for a reader who sees nothing else.
@@ -271,6 +272,12 @@ final class ToolActionSummary {
   /// agent has read text of strangers: what it uses is full of that, and
   /// [explanation] has to say so.
   final Map<String, String> grants;
+
+  /// Whether an answer kept for [scope] also counts after the agent has read
+  /// text of strangers, as one for [grants] does. For what cannot be done
+  /// without reading such text first, like using a web page. "Once" is once, and
+  /// [explanation] has to say what the kept answer means.
+  final bool standsAfterStrangers;
 
   /// Everything an answer that is kept covers.
   Map<String, String> get kept =>

@@ -33,7 +33,8 @@ void main() {
     final other = await otherAddress();
     host = (other ?? InternetAddress.loopbackIPv4).address;
     time = FakeTime();
-    [hermesPort, openClawPort] = await freePorts(2);
+    final int apiPort;
+    [hermesPort, openClawPort, apiPort] = await freePorts(3);
     await time.run(() async {
       final phone = await TestRuntime.open(
         tearDown: addTearDown,
@@ -42,6 +43,7 @@ void main() {
           'gateway': {
             'port': hermesPort,
             'openclaw_port': openClawPort,
+            'peer_api_port': apiPort,
             'lan': other != null,
           },
         },

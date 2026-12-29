@@ -37,16 +37,5 @@
   "appsWake": "Encender la pantalla",
   "appsWakeMore": "Para las rutinas y para tus mensajes mientras nadie usa el teléfono. Los agentes usan entonces otras apps como si tú lo hubieras desbloqueado.",
   "appsWakeOffMore": "Solo puede hacerlo un teléfono que responde siempre. Eso se activa en “Servidor”.",
-  "appsWakeLock": "Un teléfono con PIN, patrón o huella sigue bloqueado, y los agentes no pueden usar otras apps hasta que lo desbloquees. Un bloqueo que se abre deslizando no es un obstáculo.",
-  "appsStoreTitle": "No está en esta edición",
-  "appsStoreText": "Google Play no permite que apps como esta toquen y lean en otras apps. La edición de GitHub sí puede hacerlo.",
-  "appsStoreGet": "Ver la edición en GitHub",
-  "appsStoreMove": "Reemplaza a esta app y conserva sus datos. Si el teléfono se niega a instalarla, quita primero esta app. Eso elimina sus datos, así que antes haz una copia de seguridad en “Almacenamiento y copias”.",
-  "appsStoreCan": "Lo que funciona aquí",
-  "appsStoreOpen": "Abrir apps y enlaces",
-  "appsStoreOpenMore": "Tu agente trae a la pantalla una app, una página o un lugar en el mapa.",
-  "appsStoreShare": "Preparar y entregar",
-  "appsStoreShareMore": "Un mensaje, un correo o un archivo, que envías tú",
-  "appsStoreClock": "Alarmas, temporizadores, calendario y música",
-  "appsStoreClockMore": "Sin abrir la otra app"
+  "appsWakeLock": "Un teléfono con PIN, patrón o huella sigue bloqueado, y los agentes no pueden usar otras apps hasta que lo desbloquees. Un bloqueo que se abre deslizando no es un obstáculo."
 }

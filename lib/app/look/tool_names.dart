@@ -61,6 +61,9 @@ extension ToolNames on Words {
       Deed.sendMessage || Deed.changeMessage => toolset('messaging'),
       Deed.readRoutines || Deed.changeRoutines => toolset('automation'),
       Deed.readAgents || Deed.changeAgents => toolset('agents'),
+      Deed.readServices ||
+      Deed.addService ||
+      Deed.removeService => toolset('services'),
       Deed.getAttention => toolsetDoGetAttention,
       Deed.shareSomething => toolsetDoShare,
       Deed.getFiles => toolsetDoGetFiles,

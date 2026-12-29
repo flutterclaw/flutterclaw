@@ -1,10 +1,9 @@
 // Measures what the screens cost in what people do most. Run it on a phone with
 //
-//     flutter run --profile --flavor full -t tool/bench.dart
+//     flutter run --profile -t tool/bench.dart
 //
-// or without `--flavor full` on an iPhone. It takes the place of the app, so do
-// not run it on a phone whose chats you want to keep. See
-// docs/architecture/performance.md.
+// It takes the place of the app, so do not run it on a phone whose chats you want
+// to keep. See docs/architecture/performance.md.
 //
 // Machines, chats and answers are the ones of the tests, so it needs no network.
 // It prints a line for each scenario, and then all of them as a table. The binding

@@ -241,8 +241,8 @@ final class AgentManageTool extends Tool
     }
     return ToolResult(
       text:
-          'Changed the agent "${agent.name}". A new personality counts in new '
-          'conversations.',
+          'Changed the agent "${agent.name}". A new personality counts '
+          'from the next message on.',
       summary: context.say('Changed: {name}', {'name': agent.name}),
       data: {'agent_id': agent.id},
     );

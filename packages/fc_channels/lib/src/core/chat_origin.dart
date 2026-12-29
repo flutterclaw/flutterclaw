@@ -27,7 +27,8 @@ final class ChatOrigin {
 }
 
 /// The principal a [sender] acts as. Only an account of the owner may approve,
-/// and only in a direct chat: in a group others would read what is approved.
+/// and only in a direct chat: in a group others would read what is approved. A
+/// stranger may do what anybody in a group may.
 Principal principalOf(
   String channel,
   SenderRef sender,
@@ -35,7 +36,7 @@ Principal principalOf(
   ChannelRules rules,
 ) => Principal(
   id: '$channel:${sender.id}',
-  surface: kind == ChatKind.group ? Surface.group : Surface.directMessage,
+  surface: kind == ChatKind.direct ? Surface.directMessage : Surface.group,
   label: shortLabel(sender),
   canApprove: kind == ChatKind.direct && rules.isOwner(sender),
 );
@@ -43,8 +44,8 @@ Principal principalOf(
 String shortLabel(SenderRef sender) =>
     sender.name ?? sender.handle ?? sender.id;
 
-/// `direct` or `group`, the words of the routing key. The runtime takes every
-/// other word for a group.
+/// `direct`, `group` or `stranger`, the words of the routing key. The runtime
+/// lets nobody see or do more than in a group where the word is not `direct`.
 String chatTypeOf(ChatKind kind) => kind.name;
 
 /// The routing key of a chat. Chat ids keep their capitals, because Slack and
@@ -105,9 +106,7 @@ final class ChatOrigins {
         chatId: session.chatId!,
         threadId: session.threadId,
       ),
-      kind: session.chatType == chatTypeOf(ChatKind.direct)
-          ? ChatKind.direct
-          : ChatKind.group,
+      kind: ChatKind.values.asNameMap()[session.chatType] ?? ChatKind.group,
       sender: SenderRef(
         id: admission.principalId.substring(prefix.length),
         name: session.contactName,

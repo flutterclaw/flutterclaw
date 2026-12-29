@@ -23,8 +23,9 @@ enum SendTrouble {
   /// WhatsApp lets a new number write only to people who wrote to it.
   mustWriteFirst,
 
-  /// The number of the owner is linked, and the agent writes to nobody else.
-  onlyToOwner,
+  /// The number of the owner is linked, and they neither added this person nor
+  /// agreed to the message.
+  notAdded,
   uploadFailed,
 
   /// The messenger, or this kind of message, has no such change.
@@ -76,8 +77,9 @@ enum SendTrouble {
       'WhatsApp does not let this number write to somebody new. The other '
       'person has to write first.',
     ),
-    onlyToOwner => say(
-      'With your own number, the agent writes only to you on WhatsApp.',
+    notAdded => say(
+      'From your own number the agent writes only to people you have added, or '
+      'when you have agreed to the message.',
     ),
     uploadFailed => say('A file could not be uploaded.'),
     notThere => say('The messenger cannot do that with this message.'),

@@ -15,6 +15,7 @@ import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
 import '../../tools/net/address_guard.dart';
 import '../shared/text.dart';
+import 'skill_hub_account.dart';
 import 'skill_package.dart';
 import 'skill_reference.dart';
 
@@ -40,13 +41,15 @@ final class SkillDownload {
 
 /// Finds and downloads skills from ClawHub and GitHub.
 final class SkillDownloads {
-  const SkillDownloads(this._kernel);
+  SkillDownloads(this._kernel)
+    : account = SkillHubAccount(_kernel.host.secrets);
 
   static const int _maxArchiveBytes = 25 * 1024 * 1024;
   static const int _maxAnswerBytes = 1024 * 1024;
   static const Duration _patience = Duration(seconds: 30);
 
   final Kernel _kernel;
+  final SkillHubAccount account;
 
   Uri get _hub =>
       Uri.parse(_kernel.setting('skills.hub_url', 'https://clawhub.ai'));
@@ -65,6 +68,22 @@ final class SkillDownloads {
       for (final item in [...json.objects('results'), ...json.objects('items')])
         ?_listing(item),
     ].take(limit).toList();
+  }
+
+  /// Asks the hub whether it knows [token], and keeps it if so.
+  Future<bool> signIn(String token) async {
+    final answer = await _get(
+      Uri.parse('${SkillHubAccount.origin}/api/v1/whoami'),
+      maxBytes: _maxAnswerBytes,
+      accept: 'application/json',
+      token: token,
+    );
+    if (const {401, 403}.contains(answer.status)) return false;
+    if (answer.status != 200) {
+      throw _statusProblem(answer.status, _hub.host);
+    }
+    await account.save(token);
+    return true;
   }
 
   static SkillListing? _listing(JsonMap item) {
@@ -255,11 +274,16 @@ final class SkillDownloads {
 
   /// Follows redirects by hand, because every address on the way must be a
   /// public one with a certificate, apart from the hub the user configured.
+  ///
+  /// With a [token] the hub gets that one, otherwise the one of the account. If it
+  /// does not know the latter any more, it is asked as by anybody.
   Future<({int status, Uint8List bytes})> _get(
     Uri start, {
     required int maxBytes,
     required String accept,
+    String? token,
   }) async {
+    var isAnonymous = false;
     var url = start;
     for (var hop = 0; hop <= 5; hop++) {
       final isHub = url.origin == _hub.origin;
@@ -272,7 +296,18 @@ final class SkillDownloads {
           ..followRedirects = false
           ..headers['accept'] = accept
           ..headers['user-agent'] = 'FlutterClaw';
+        final bearer = isAnonymous
+            ? null
+            : token ?? await account.tokenFor(url);
+        if (bearer != null && url.origin == SkillHubAccount.origin) {
+          request.headers['authorization'] = 'Bearer $bearer';
+        }
         final response = await _kernel.http.send(request).timeout(_patience);
+        if (response.statusCode == 401 && bearer != null && token == null) {
+          await response.stream.listen(null).cancel();
+          isAnonymous = true;
+          continue;
+        }
         final location = response.headers['location'];
         if (const {301, 302, 303, 307, 308}.contains(response.statusCode) &&
             location != null) {

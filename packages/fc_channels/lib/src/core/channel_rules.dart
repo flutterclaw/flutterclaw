@@ -11,6 +11,9 @@ enum DirectPolicy {
   /// Only listed senders are answered, others are ignored.
   allowlist,
 
+  /// Everybody is answered. Who is not listed gets what a group gets.
+  open,
+
   /// Nobody is answered.
   off,
 }
@@ -30,30 +33,39 @@ final class ChannelRules {
     required this.allowFrom,
     required this.owners,
     required this.saysOwners,
+    required this.isOwnersAccount,
     required this.groups,
     required this.showsProgress,
     required this.answersAloud,
   });
 
-  factory ChannelRules.of(JsonMap settings) => ChannelRules._(
-    isEnabled: settings.flag('enabled'),
-    agentId: _agentOf(settings),
-    directPolicy: switch (settings['dm_policy']) {
-      null || 'ask' => DirectPolicy.ask,
-      'allowlist' => DirectPolicy.allowlist,
-      _ => DirectPolicy.off,
-    },
-    allowFrom: _idsOf(settings['allow_from']),
-    owners: _idsOf(settings['owners']),
-    saysOwners: settings['owners'] != null,
-    groups: {
-      for (final MapEntry(:key, :value)
-          in (settings.object('groups') ?? const {}).entries)
-        key: GroupRules._of(asJsonMap(value) ?? const {}),
-    },
-    showsProgress: settings.flag('show_progress', orElse: true),
-    answersAloud: settings.flag('voice_replies'),
-  );
+  /// [ownersId] is the sender in the chat of the account with itself, when that
+  /// account is the one with which the owner writes to people. Then nobody else
+  /// counts as the owner: everybody they know writes to it.
+  factory ChannelRules.of(JsonMap settings, {String? ownersId}) =>
+      ChannelRules._(
+        isEnabled: settings.flag('enabled'),
+        agentId: _agentOf(settings),
+        directPolicy: switch (settings['dm_policy']) {
+          // Everybody the owner knows would be told that they have to wait.
+          null when ownersId != null => DirectPolicy.allowlist,
+          null || 'ask' => DirectPolicy.ask,
+          'allowlist' => DirectPolicy.allowlist,
+          'open' => DirectPolicy.open,
+          _ => DirectPolicy.off,
+        },
+        allowFrom: _idsOf(settings['allow_from']),
+        owners: ownersId == null ? _idsOf(settings['owners']) : {ownersId},
+        saysOwners: ownersId != null || settings['owners'] != null,
+        isOwnersAccount: ownersId != null,
+        groups: {
+          for (final MapEntry(:key, :value)
+              in (settings.object('groups') ?? const {}).entries)
+            key: GroupRules._of(asJsonMap(value) ?? const {}),
+        },
+        showsProgress: settings.flag('show_progress', orElse: true),
+        answersAloud: settings.flag('voice_replies', orElse: true),
+      );
 
   /// Settings that concern the core. The adapter does not have to connect again
   /// when one of them changes.
@@ -83,6 +95,10 @@ final class ChannelRules {
 
   /// Whether the user has said which accounts are theirs, maybe none.
   final bool saysOwners;
+
+  /// Whether the account is the one with which the owner writes to people, so
+  /// that nobody expects an agent there.
+  final bool isOwnersAccount;
 
   /// By chat id.
   final Map<String, GroupRules> groups;

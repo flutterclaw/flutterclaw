@@ -24,10 +24,13 @@ void main() {
           ('calendar', {'action': 'merge'}, Deed.changeCalendar),
           ('open', {'action': 'url'}, Deed.openPage),
           ('open', {'action': 'map'}, Deed.openSomething),
+          ('open', {'action': 'intent'}, Deed.openSomething),
+          ('open', {'action': 'pages'}, Deed.readApps),
           ('compose', {'action': 'email'}, Deed.prepareMessage),
           ('health', {'action': 'log'}, Deed.logHealth),
           ('health', {'action': 'summary'}, Deed.readHealth),
           ('browser_click', {'ref': 'e3'}, Deed.useBrowser),
+          ('browser_script', {'action': 'run'}, Deed.useBrowser),
         ]) {
       expect(
         DeedOfTool(tool, arguments).deed,
@@ -140,6 +143,9 @@ const Map<Deed, (String, Map<String, Object?>)> _oneToolPerDeed = {
   Deed.getHelp: ('delegate_task', {}),
   Deed.readAgents: ('agent_manage', {'action': 'list'}),
   Deed.changeAgents: ('agent_manage', {'action': 'create'}),
+  Deed.readServices: ('mcp_manage', {'action': 'list'}),
+  Deed.addService: ('mcp_manage', {'action': 'add'}),
+  Deed.removeService: ('mcp_manage', {'action': 'remove'}),
   Deed.sendMessage: ('send_message', {}),
   Deed.changeMessage: ('send_message', {'action': 'delete'}),
   Deed.prepareMessage: ('compose', {}),

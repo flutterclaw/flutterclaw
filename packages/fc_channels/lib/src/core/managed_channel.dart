@@ -17,12 +17,14 @@ import 'chat_origin.dart';
 import 'event_memory.dart';
 import 'inbox.dart';
 import 'known_account.dart';
+import 'old_groups.dart';
 import 'open_adapter.dart';
 import 'overheard.dart';
 import 'prompt_desk.dart';
 import 'sender_desk.dart';
 import 'setup_check.dart';
 import 'stop_notice.dart';
+import 'stranger_brake.dart';
 import 'supervisor.dart';
 
 final Logger _log = Logger('fc.channels');
@@ -55,6 +57,12 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
     onChanged: _env.onChanged,
   );
   final Overheard _overheard = Overheard();
+  late final StrangerBrake _brake = StrangerBrake(
+    _env.runtime,
+    kind,
+    clock: _env.clock,
+  );
+  late final OldGroups _oldGroups = OldGroups(_env.runtime, kind.id);
   final Mutex _changes = Mutex();
   late final StopNotice _stopNotice = StopNotice(_env.runtime, kind);
   late final ChannelLinkRun _linking = ChannelLinkRun(this, _env.guard);
@@ -87,6 +95,8 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
       },
     ),
     strangers: strangers,
+    brake: _brake,
+    oldGroups: _oldGroups,
     questions: _env.questions,
     outlets: _env.outlets,
     guard: _env.guard,
@@ -109,9 +119,14 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
   bool _isLocked = false;
   DateTime? _lastSentAt;
 
+  /// What the groups were called that the owner could choose from last. Those they
+  /// do not add are not kept.
+  Map<String, String> _titles = const {};
+
   late final KnownAccount _account = KnownAccount(
     _env.runtime.storage,
     kind.id,
+    clock: _env.clock,
   );
 
   /// What the owner has to do something about.
@@ -142,10 +157,15 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
         ? const []
         : config.rules.allowFrom.toList(),
     changes: kind.traits.changes,
+    listsGroups: kind.traits.listsGroups,
   );
 
   static DateTime? _latest(DateTime? a, DateTime? b) =>
       a == null || (b != null && b.isAfter(a)) ? b : a;
+
+  /// Whether [change] is about a message of the account that is connected.
+  bool isOfAccount(MessageChange change) =>
+      change.at == null || !_account.isNewerThan(change.at!);
 
   void noteSent() => _lastSentAt = _env.clock.now();
 
@@ -166,7 +186,10 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
 
   void _settle() {
     strangers.settle(config.rules);
-    _names.settle();
+    // One of them may have been added.
+    _names
+      ..learnAll(_titles)
+      ..settle();
   }
 
   /// Follows a change of the configuration, whoever made it.
@@ -227,25 +250,16 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
   }
 
   ChannelSetup _setup(JsonMap settings, Map<String, String> secrets) =>
-      ChannelSetup(
-        settings: settings,
-        secrets: secrets,
-        http: _env.http,
-        clock: _env.clock,
-        phrases: () => _env.runtime.say,
-        agentName: () => switch (config.rules.agentId) {
-          null => _env.runtime.agents.defaultAgent.name,
-          final id => _env.runtime.agents.find(id)?.name ?? '',
-        },
-        random: _env.random,
-      );
+      _env.setupWith(settings, secrets, rules: () => config.rules);
 
   /// Changes settings and secrets. What concerns the connection is checked with
-  /// the service first, and nothing changes when that fails.
+  /// the service first, and nothing changes when that fails, unless the service
+  /// cannot be asked now and the owner [canWait].
   Future<void> configure(
     JsonMap settings,
-    Map<String, String?> secrets,
-  ) => _change(() async {
+    Map<String, String?> secrets, {
+    required bool canWait,
+  }) => _change(() async {
     config.validate(settings, secrets);
     if (_isLocked) await _readSecrets();
     if (_isLocked) {
@@ -278,14 +292,19 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
       }
     }
     ChannelAccount? account;
-    if (concernsConnection && missing == null) {
+    final isUsable = concernsConnection && missing == null;
+    if (isUsable) {
       final setup = _setup(nextSettings, nextSecrets);
-      account = await checkSetup(kind, setup, _life);
+      try {
+        account = await checkSetup(kind, setup, _life);
+      } on RuntimeRefusal catch (refusal) {
+        if (!canWait || !isAboutReaching(refusal)) rethrow;
+      }
     }
     await _store({
       ...settings,
       // Somebody who fills in a token wants to use it.
-      if (account != null && nextSettings['enabled'] == null) 'enabled': true,
+      if (isUsable && nextSettings['enabled'] == null) 'enabled': true,
     }, nextSecrets);
     if (account != null) {
       if (_account.isOther(account)) {
@@ -299,6 +318,21 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
     await _apply(force: concernsConnection);
     _env.onChanged();
   });
+
+  /// See `ChannelHub.groupsOf`.
+  Future<List<ChannelGroup>> groups() async {
+    try {
+      final groups = await supervisor.request<List<ChannelGroup>>(
+        (adapter, cancel) => adapter is ListsGroups
+            ? (adapter as ListsGroups).groups(cancel: cancel)
+            : Future.value(const []),
+      );
+      _titles = {for (final group in groups) group.id: group.title};
+      return groups;
+    } on Exception catch (error, stack) {
+      throw refusalOf(error, stack, channel: kind.id);
+    }
+  }
 
   /// Makes a change of the owner, for which a link in the making gives way.
   Future<void> _change(Future<void> Function() body) {
@@ -358,6 +392,8 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
       _memo.clear();
       _memory.clear();
       strangers.clear();
+      _brake.clear();
+      _oldGroups.clear();
       _names.clear();
     }
     _account.keep(account);

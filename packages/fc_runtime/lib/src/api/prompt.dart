@@ -55,6 +55,7 @@ final class PromptSubmission {
     this.authorName,
     this.maxTurns,
     this.deliver,
+    this.isDeliveryApproved = false,
     this.displayText,
   });
 
@@ -92,6 +93,9 @@ final class PromptSubmission {
 
   /// Where to send the reply besides the session itself.
   final DeliveryTarget? deliver;
+
+  /// Whether the owner chose [deliver]. See `OutgoingMessage.isApproved`.
+  final bool isDeliveryApproved;
 
   /// What the chat shows instead of [text], such as `/daily-brief` for a skill
   /// whose instructions are the text.

@@ -29,9 +29,11 @@ void main() {
     });
   });
 
-  test('no tool has a word for servers, clients or settings', () {
+  // `mcp_manage` always asks, which its own test says.
+  test('no other tool has a word for servers, clients or settings', () {
     final settings = RegExp('mcp|gateway|config|setting|pairing|origin|_token');
     for (final tool in fixture.tools.offer(fixture.agent, by: owner)) {
+      if (tool.name == 'mcp_manage') continue;
       expect(
         [tool.name, ...namesIn(tool.parameters)].where(settings.hasMatch),
         isEmpty,

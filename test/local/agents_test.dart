@@ -41,6 +41,19 @@ void main() {
     expect(agents.all.value.first.id, ada.id);
   });
 
+  test('a new agent speaks first, once there is an account', () async {
+    final test = await TestPhone.start();
+    final agents = test.now.agents;
+    expect(agents.all.value.single.isNew, isTrue);
+    expect(await agents.beginFirstConversation('default'), isNull);
+
+    await test.now.accounts.connect('fake', key: 'sk-secret');
+    final chat = await agents.beginFirstConversation('default');
+    expect(chat, isNotNull);
+    await next(agents.all, (all) => !all.single.isNew);
+    expect(await agents.beginFirstConversation('default'), isNull);
+  });
+
   test('of two changes at the same time the second one is told', () async {
     final test = await TestPhone.start();
     final agents = test.now.agents;

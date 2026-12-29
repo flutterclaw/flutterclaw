@@ -55,6 +55,11 @@ abstract interface class PhoneAgents {
   /// undo exactly this, or null when it cannot be undone.
   Future<String?> delete(String agentId);
 
+  /// Lets an agent that is `AgentProfile.isNew` speak first, in a new chat, whose
+  /// id is returned. Null when it has met the user or no account answers: then
+  /// the user has the first word.
+  Future<String?> beginFirstConversation(String agentId);
+
   Future<String> readDocument(String agentId, AgentDocument document);
 
   /// Throws `TroubleKind.changed`, and writes nothing, when the document does not
@@ -111,6 +116,14 @@ abstract interface class PhoneAgents {
   /// Looks for skills on the internet.
   Future<List<SkillListing>> findSkills(String words);
   Future<SkillInfo> installSkill(String agentId, SkillListing skill);
+
+  /// Whether there is a token for ClawHub, where [findSkills] looks. It works
+  /// without.
+  Future<bool> isSignedInToHub();
+
+  /// Keeps [token] if ClawHub knows it, and tells whether it does.
+  Future<bool> signInToHub(String token);
+  Future<void> signOutOfHub();
 
   // Files. Paths are relative to the folder of the agent, `.` is the first one.
 

@@ -310,6 +310,15 @@ final class LocalSkills implements SkillEditor {
       _downloads.search(query, limit: limit);
 
   @override
+  Future<bool> isSignedInToHub() => _downloads.account.isSignedIn;
+
+  @override
+  Future<bool> signInToHub(String token) => _downloads.signIn(token.trim());
+
+  @override
+  Future<void> signOutOfHub() => _downloads.account.remove();
+
+  @override
   Future<SkillPreview> preview(String reference) async {
     final (download, document) = await _fetched(reference);
     final files = download.package.files;

@@ -88,6 +88,7 @@ abstract interface class TurnHost implements PromptService {
   Future<MutationReceipt> compactNow(
     String sessionId,
     CompactSession change, {
+    required Principal by,
     void Function(MutationReceipt receipt)? onCommit,
   });
 

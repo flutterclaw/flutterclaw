@@ -10,7 +10,7 @@ import 'old_home.dart';
 void main() {
   useRealTime();
   for (final traits in [
-    {'android', 'phone', 'full'},
+    {'android', 'phone'},
     {'ios', 'phone'},
   ]) {
     walkThroughTheApp(

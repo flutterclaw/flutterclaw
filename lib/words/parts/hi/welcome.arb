@@ -116,16 +116,8 @@
   "welcomeNotePluginsAbout": "यह काम अब स्किल और सेवाएँ करती हैं।",
   "welcomeNoteBrowser": "वेबसाइटों में दोबारा साइन इन करें",
   "welcomeNoteBrowserAbout": "आपके एजेंटों का ब्राउज़र जहाँ साइन इन था, वह यहाँ नहीं लाया गया।",
-  "welcomeNoteClawHub": "आप ClawHub से साइन आउट हैं",
-  "welcomeNoteClawHubAbout": "आपके एजेंट वहाँ सिर्फ़ सार्वजनिक चीज़ें इस्तेमाल कर सकते हैं।",
-  "welcomeNoteWebhook": "टास्क भेजने वाले प्रोग्राम को नया पता चाहिए",
-  "welcomeNoteWebhookAbout": "यह :8642/v1/tasks पर खत्म होता है। इसे चालू करने के लिए “यह फ़ोन” के अंदर दूसरे एजेंटों को कनेक्ट होने दें। कुंजी वही रहती है।",
   "welcomeNoteSignal": "नए Signal मैसेज से नई चैट शुरू होती हैं",
   "welcomeNoteSignalAbout": "पुरानी चैट पढ़ने के लिए अब भी मौजूद हैं।",
-  "welcomeNotePlay": "इस संस्करण में कुछ चीज़ें नहीं हैं",
-  "welcomeNotePlayAbout": "यह दूसरे ऐप कंट्रोल नहीं कर सकता, जगहों का पता नहीं लगा सकता और Linux कमांड नहीं चला सकता।",
-  "welcomeNoteAppleMessengers": "मैसेजिंग ऐप में जवाब ऐप खुला होने पर दिए जाते हैं",
-  "welcomeNoteAppleMessengersAbout": "सर्वर मोड इसे चार्जर पर खुला रखता है। आज़माने के लिए यहाँ टैप करें।",
   "welcomeNoteApple": "इस संस्करण में Linux नहीं है",
   "welcomeNoteAppleAbout": "आपके एजेंट अब इस डिवाइस पर कमांड नहीं चला सकते।"
 }

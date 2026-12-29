@@ -179,8 +179,7 @@ final class SignalOutbound {
       return SendUncertain(_why(SendTrouble.interrupted));
     }
     if (!reply.isOk) return refusal(reply);
-    final isGroup = message.target.chatId.startsWith('group.');
-    return _record(reply, part, sent, isGroup: isGroup);
+    return _record(reply, part, sent, message.target.chatId);
   }
 
   /// Reads the answer of a successful send, which can still say that nobody got
@@ -188,37 +187,32 @@ final class SignalOutbound {
   SendOutcome? _record(
     ServiceReply reply,
     RichText part,
-    List<String> sent, {
-    required bool isGroup,
-  }) {
-    Object? body;
-    try {
-      body = jsonDecode(reply.text);
-    } on FormatException {
-      return SendUncertain(_why(SendTrouble.unconfirmed));
-    }
-    final results = [
-      for (final item in body is List<Object?> ? body : [body])
-        ?asJsonMap(item),
-    ];
+    List<String> sent,
+    String chat,
+  ) {
+    final results = resultsOf(reply);
     final timestamp = results.firstOrNull?.integer('timestamp');
     if (timestamp == null) {
       return SendUncertain(_why(SendTrouble.unconfirmed));
     }
+    if (undelivered(results, chat) case final failure?) return failure;
+    _memory.noteSent(timestamp, part.text);
+    sent.add('$timestamp');
+    return null;
+  }
+
+  /// Why nobody in [chat] got what the server took, or null when somebody did.
+  SendOutcome? undelivered(List<JsonMap> results, String chat) {
     final failures = [
       for (final result in results)
         ...?result.object('errors')?.objects('recipients'),
     ];
-    if (failures.isNotEmpty) {
-      _log.warning('${failures.length} recipients did not get a message');
-      // In a group the others did get it.
-      if (!isGroup) {
-        return _recipientFailure(failures.first.str('reason') ?? 'unknown');
-      }
-    }
-    _memory.noteSent(timestamp, part.text);
-    sent.add('$timestamp');
-    return null;
+    if (failures.isEmpty) return null;
+    _log.warning('${failures.length} recipients did not get a message');
+    // In a group the others did get it.
+    return chat.startsWith('group.')
+        ? null
+        : _recipientFailure(failures.first.str('reason') ?? 'unknown');
   }
 
   String _why(SendTrouble trouble, [String details = '']) =>
@@ -285,5 +279,18 @@ final class SignalOutbound {
         ? ''
         : ';filename="$safe"';
     return 'data:$type$filename;base64,${base64.encode(bytes)}';
+  }
+}
+
+/// What the server says about each message it took.
+List<JsonMap> resultsOf(ServiceReply reply) {
+  try {
+    final body = jsonDecode(reply.text) as Object?;
+    return [
+      for (final item in body is List<Object?> ? body : [body])
+        ?asJsonMap(item),
+    ];
+  } on FormatException {
+    return const [];
   }
 }

@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutterclaw/app/navigation/place.dart';
 import 'package:flutterclaw/app/parts/moved_notes.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 import 'package:flutterclaw/words/generated/words_en.dart';
@@ -53,7 +52,10 @@ void main() {
       '1 routine is paused',
     ]);
     expect(notes[1].text, 'The schedule could not be read.');
-    expect(notes[2].text, 'The date has passed.');
+    expect(
+      notes[2].text,
+      'The old version stopped while it was running, so it may be done already.',
+    );
   });
 
   test('every reason why a routine is paused has its own words', () {
@@ -164,28 +166,8 @@ void main() {
     expect(note(canWatchPlaces: false).text, contains('can’t notice places'));
   });
 
-  test('an iPhone says when its messengers are answered', () {
-    expect(messengersNote(WordsEn(), isAndroid: true), isNull);
-    final note = messengersNote(WordsEn(), isAndroid: false)!;
-    expect(note.title, 'Messengers are answered while the app is open');
-    expect(note.opens, const ServerModeCover());
-  });
-
-  test('a version without Linux says so', () {
-    MovedNote? note({required bool isAndroid, required bool canControl}) =>
-        editionNote(
-          WordsEn(),
-          isAndroid: isAndroid,
-          canControlScreen: canControl,
-        );
-    expect(note(isAndroid: true, canControl: true), isNull);
-    expect(
-      note(isAndroid: true, canControl: false)?.text,
-      contains('control other apps'),
-    );
-    expect(
-      note(isAndroid: false, canControl: false)?.text,
-      contains('commands'),
-    );
+  test('an iPhone says that it has no Linux', () {
+    expect(linuxNote(WordsEn(), isAndroid: true), isNull);
+    expect(linuxNote(WordsEn(), isAndroid: false)!.text, contains('commands'));
   });
 }

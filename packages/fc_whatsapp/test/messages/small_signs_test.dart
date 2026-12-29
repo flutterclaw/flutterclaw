@@ -130,6 +130,9 @@ void main() {
       'reaction',
     ).single.child('participants')!.children.first.child('enc')!;
     expect(enc['decrypt-fail'], 'hide');
+    await eva.client.react(key, '', cancel: eva.cancel);
+    expect(world.benjamin.phone.received.last.message.reaction!.emoji, '');
+    expect(heard('message', 'reaction').map((one) => one['edit']), [null, '7']);
   });
 
   test('a message of ours is corrected and taken back', () async {
@@ -154,6 +157,17 @@ void main() {
       ('text', '1'),
       ('text', '7'),
     ]);
+    expect(
+      heard('message').map(
+        (one) => one
+            .child('participants')!
+            .children
+            .first
+            .child('enc')!['decrypt-fail'],
+      ),
+      [null, 'hide', 'hide'],
+      reason: 'nobody waits for a change that cannot be read',
+    );
   });
 
   test('a reaction is no message', () async {

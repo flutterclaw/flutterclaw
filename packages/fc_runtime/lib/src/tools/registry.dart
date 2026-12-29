@@ -61,6 +61,7 @@ final class LocalTools implements ToolService, ToolBox {
       shaper: _shaper,
       http: _http,
       deferred: _deferredFor,
+      mayLookAt: _policy.mayLookAt,
     ))
       tool.name: tool,
   };

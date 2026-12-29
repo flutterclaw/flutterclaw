@@ -84,15 +84,15 @@ is available, because the phone of the owner would stop to ring. It says once in
 that it is *unavailable*, together with the name of the owner: without that some people see no name
 next to what the agent writes. The name comes with the messages that the owner writes on the phone.
 Whether people hear that something was read depends on the privacy settings of the account as well.
-With a number of the agent, a message it takes on gets a reaction with eyes. The reaction says that
-the message was read, so it is left out where `read_receipts` is off. In the chat with oneself
-there is neither.
+A message that the agent takes on gets a reaction with eyes. The reaction says that the message was read, so it is left out
+where `read_receipts` is off, except in the chat with oneself, where it tells nobody anything.
 
 An agent can put a reaction of its own on a message, and correct and delete what it sent. These
 are messages of the protocol that name another one, written by `edit`, `revoke` and `react` of
 `WhatsAppClient`. The apps ignore a correction after 15 minutes and a deletion after two days
-without a word, so the adapter refuses them then. With the number of the owner all of this goes
-only to the chat with oneself, like everything else.
+without a word, so the adapter refuses them then, and so it does with a reaction that is not one emoji. With the number of the owner all of this goes
+to other chats only after the owner has agreed to it, like a message to somebody who is not let in; see
+[security.md](security.md#channels).
 
 The inbox and the messages that were sent are encrypted on the disk like the keys. What a reply
 quotes is only kept in memory, for the last 400 messages.

@@ -74,12 +74,15 @@ descriptions are the ones the agent reads.
 |---|---|---|---|---|
 | `browser_act` | Fills in fields and taps buttons that send or change something, after the user has agreed to exactly these steps. | asks | if allowed / never |  |
 | `browser_ask_user` | Shows the page to the user on the phone, who does what only they may do: sign in, type a password or a card number, solve a captcha. | runs | runs |  |
-| `browser_back` | Goes back to the page before. | runs | runs |  |
+| `browser_back` | Goes back to the page before, or forward again. | runs | runs |  |
 | `browser_click` | Follows a link, or opens and closes something on the page: menus, tabs, dialogs, cookie questions, "Show more". | runs | runs |  |
 | `browser_navigate` | Opens a web page in a real browser and returns its outline, in which everything usable has a reference such as [e12]. | runs | runs |  |
+| `browser_script` | Runs JavaScript in the open page after the user has agreed, now or whenever a page of the site opens in this tab. | asks | if allowed |  |
 | `browser_scroll` | Scrolls by one screen and returns what is visible then. | runs | runs |  |
-| `browser_snapshot` | The open page again: its outline with references, its main text for reading, or a picture of the visible part. | runs | runs |  |
+| `browser_snapshot` | The open page again: its outline with references, its main text for reading, a picture of the visible part, its code, or the list of what it has loaded. | runs | runs |  |
+| `browser_tabs` | The open tabs: list, switch to and close them. | runs / asks | runs / if allowed |  |
 | `browser_type` | Searches: puts text into a search or filter field and presses Enter. | runs | runs |  |
+| `browser_wait` | Waits until words or the name of a button or field are on the open page, or until they or an element are gone. | runs | runs |  |
 
 ### Calendar and personal data
 
@@ -102,8 +105,8 @@ descriptions are the ones the agent reads.
 
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
-| `process` | Watch or stop commands started with terminal in the background. | runs | runs | Android `full` |
-| `terminal` | Run a shell command in the Linux sandbox of the phone (Alpine). | runs | runs | Android `full` |
+| `process` | Watch or stop commands started with terminal in the background. | runs | runs | Android |
+| `terminal` | Run a shell command in the Linux sandbox of the phone (Alpine). | runs | runs | Android |
 
 ### Discovery
 
@@ -160,7 +163,7 @@ descriptions are the ones the agent reads.
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
 | `clarify` | Ask the user when you need a decision. | runs | never |  |
-| `delegate_task` | Give parts of the work to subagents. | runs | never |  |
+| `delegate_task` | Give parts of the work to subagents. | runs | runs |  |
 | `todo_list` | Keep a list of tasks for work with three or more steps. | runs | runs |  |
 
 ### Routines
@@ -173,7 +176,13 @@ descriptions are the ones the agent reads.
 
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
-| `screen` | Operates other apps on the screen of this phone, for what no other tool can do. | runs / asks | runs / if allowed / never | Android `full` |
+| `screen` | Operates other apps on the screen of this phone, for what no other tool can do. | runs / asks | runs / if allowed / never | Android |
+
+### Services
+
+| Tool | What it does | In a chat | In a routine | Only on |
+|---|---|---|---|---|
+| `mcp_manage` | The MCP servers whose tools you can use, for example of a notes or project service. | runs / asks | never |  |
 
 ### Skills
 
@@ -194,7 +203,7 @@ descriptions are the ones the agent reads.
 | `files_from_user` | Let the user choose files on the phone; they are copied into the workspace. | runs | runs |  |
 | `host_status` | How the phone you run on does as your server: since when it runs, when and why it was off, whether messengers were connected, problems with AI accounts and battery saving. | runs | runs |  |
 | `media` | Sound on this phone. | runs / asks | runs / if allowed |  |
-| `notifications` | Notifications of other apps, such as new messages. | runs / asks | runs / if allowed / never | Android `full` |
+| `notifications` | Notifications of other apps, such as new messages. | runs / asks | runs / if allowed / never | Android |
 | `notify` | Show a notification on the phone of the user, when they should hear of something now: a result they wait for, or something they must not miss. | runs | runs |  |
 | `open` | Show something to the user on the phone: url opens a web address or an app link, app an app by name, settings a page of the settings, map an address or place in the map. | runs / asks | runs / if allowed |  |
 | `phone_status` | Battery, network, free storage and memory, model, system, language and local time of this phone. | runs | runs |  |
@@ -217,7 +226,8 @@ descriptions are the ones the agent reads.
 
 Open **Server**, **Services**, **Connect a service**, and enter the address of an MCP server, with a
 key if it wants one. The address must be `https`, or a server in your own network. Its tools appear to your agents
-as `mcp_<server>_<tool>`. Whatever such a tool returns is treated as text from strangers.
+as `mcp_<server>_<tool>`. You can also ask an agent to connect one: a card shows you the address and what the server
+offers before anything is connected. Whatever such a tool returns is treated as text from strangers.
 
 ## Devices that help
 

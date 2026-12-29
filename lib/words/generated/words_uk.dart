@@ -2197,6 +2197,36 @@ class WordsUk extends Words {
   String get agentsSkillsPopular => 'Популярні';
 
   @override
+  String get agentsHub => 'Your ClawHub account';
+
+  @override
+  String get agentsHubText =>
+      'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.';
+
+  @override
+  String get agentsHubGet => 'Get a token';
+
+  @override
+  String get agentsHubToken => 'Token';
+
+  @override
+  String get agentsHubTokenText =>
+      'It stays in this phone’s secure storage and is only sent to ClawHub.';
+
+  @override
+  String get agentsHubNotToken => 'A token has no spaces. Copy it again.';
+
+  @override
+  String get agentsHubUnknown =>
+      'ClawHub doesn’t know this token. Copy it again, or make a new one.';
+
+  @override
+  String get agentsHubSignedIn => 'Signed in';
+
+  @override
+  String get agentsHubSignOut => 'Sign out of ClawHub';
+
+  @override
   String agentsSkillsFindMore(String name) {
     return 'Створені іншими людьми. Кожна перевіряється, перш ніж $name її використає.';
   }
@@ -2655,6 +2685,13 @@ class WordsUk extends Words {
   String get appsRemove => 'Прибрати';
 
   @override
+  String get appsAbove => 'Open apps at any time';
+
+  @override
+  String get appsAboveMore =>
+      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+
+  @override
   String get appsAway => 'Коли вас немає поруч';
 
   @override
@@ -2671,43 +2708,6 @@ class WordsUk extends Words {
   @override
   String get appsWakeLock =>
       'Телефон із PIN-кодом, графічним ключем або відбитком пальця залишається заблокованим, і агенти не можуть користуватися іншими застосунками, поки ви його не розблокуєте. Блокування, яке знімається свайпом, не заважає.';
-
-  @override
-  String get appsStoreTitle => 'Немає в цій версії';
-
-  @override
-  String get appsStoreText =>
-      'Google Play не дозволяє застосункам на зразок цього натискати й читати в інших застосунках. Версія з GitHub це вміє.';
-
-  @override
-  String get appsStoreGet => 'Переглянути версію на GitHub';
-
-  @override
-  String get appsStoreMove =>
-      'Вона займає місце цього застосунку й зберігає його дані. Якщо телефон відмовляється її встановити, спершу видаліть цей застосунок. При цьому його дані видаляються, тому перед цим зробіть резервну копію в розділі «Сховище й резервна копія».';
-
-  @override
-  String get appsStoreCan => 'Що тут працює';
-
-  @override
-  String get appsStoreOpen => 'Відкривати застосунки й посилання';
-
-  @override
-  String get appsStoreOpenMore =>
-      'Ваш агент виводить на екран застосунок, сторінку або місце на карті.';
-
-  @override
-  String get appsStoreShare => 'Готувати й передавати';
-
-  @override
-  String get appsStoreShareMore =>
-      'Повідомлення, лист або файл, які ви надсилаєте самі';
-
-  @override
-  String get appsStoreClock => 'Будильники, таймери, календар і музика';
-
-  @override
-  String get appsStoreClockMore => 'Не відкриваючи інший застосунок';
 
   @override
   String get askAllowed => 'Ви дозволили';
@@ -3551,6 +3551,10 @@ class WordsUk extends Words {
       'Нові люди отримують привітання й чекають, доки ви їх пустите';
 
   @override
+  String get channelsPolicyAskOwn =>
+      'Everybody who writes to you for the first time is told that you have to accept them, also friends and family';
+
+  @override
   String get channelsPolicyList => 'Лише люди зі списку';
 
   @override
@@ -3558,11 +3562,37 @@ class WordsUk extends Words {
       'Інші не отримують відповіді, а ви про них не дізнаєтеся';
 
   @override
+  String get channelsPolicyListOwn =>
+      'Nobody else gets an answer or notices anything, and your agent doesn’t see what they write';
+
+  @override
+  String get channelsPolicyOpen => 'Everybody';
+
+  @override
+  String get channelsPolicyOpenText =>
+      'Whoever writes gets an answer, also people you don’t know';
+
+  @override
+  String get channelsPolicyOpenTitle => 'Answer everybody?';
+
+  @override
+  String channelsPolicyOpenWarning(int count, int hours) {
+    return 'Every answer costs you what your AI provider charges, whoever wrote. People who are not on your list can chat with your agent and have it look things up on the web. They don’t get its memory, your files or anything else of this phone. After $count messages from one of them within an hour, your agent is silent in that chat for $hours hours.';
+  }
+
+  @override
+  String get channelsPolicyOpenNow => 'Answer everybody';
+
+  @override
   String get channelsPolicyOff => 'Без особистих повідомлень';
 
   @override
   String get channelsPolicyOffText =>
       'На особисті повідомлення ніхто не отримує відповіді, навіть ви. Групи працюють і далі';
+
+  @override
+  String get channelsPolicyOffOwn =>
+      'Your agent answers only in your chat with yourself and in the groups below';
 
   @override
   String get channelsOwners => 'Власники';
@@ -3576,6 +3606,10 @@ class WordsUk extends Words {
   @override
   String get channelsGroupsText =>
       'Усі в цих групах можуть писати вашому агенту.';
+
+  @override
+  String get channelsGroupsOther =>
+      'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.';
 
   @override
   String get channelsOnlyMentioned => 'Відповідає, коли його згадують';
@@ -3726,6 +3760,10 @@ class WordsUk extends Words {
       'Список порожній, тож ніхто не отримує відповіді. Виберіть «Питати мене про нових людей», доки самі не напишете боту.';
 
   @override
+  String get channelsNobodyOwn =>
+      'The list is empty, so your agent answers only in your chat with yourself.';
+
+  @override
   String get channelsAddOwner => 'Додати себе';
 
   @override
@@ -3798,10 +3836,6 @@ class WordsUk extends Words {
       'Ваш сервер Signal показує свої групи за адресою /v1/groups/ з його номером. Скопіюйте ID, що починається з «group.».';
 
   @override
-  String get channelsFindWhatsappGroup =>
-      'WhatsApp не показує ID групи. Простіше додати номер до групи й згадати його там: тоді група з’явиться тут і у вхідних.';
-
-  @override
   String get channelsNotTelegramPerson =>
       'Тут підходить лише номер, не ім’я й не @username.';
 
@@ -3826,9 +3860,6 @@ class WordsUk extends Words {
 
   @override
   String get channelsNotSignalGroup => 'ID групи починається з «group.»';
-
-  @override
-  String get channelsNotWhatsappGroup => 'ID групи закінчується на «@g.us».';
 
   @override
   String get channelsNotId => 'В ID немає пробілів.';
@@ -3876,6 +3907,33 @@ class WordsUk extends Words {
 
   @override
   String get channelsGroupGone => 'Цієї групи тут більше немає';
+
+  @override
+  String get channelsPeopleOwn =>
+      'When one of them writes to you, your agent answers in your chat with them. They can ask it for anything it is able to do. What needs your permission still waits for you, and only you can give it.';
+
+  @override
+  String get channelsGroupsOwn =>
+      'In a group you add, your agent answers when somebody mentions you. In all others it does nothing.';
+
+  @override
+  String channelsNoGroups(String messenger) {
+    return 'This account is in no other group on $messenger.';
+  }
+
+  @override
+  String channelsGroupSize(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get channelsSaveForLater => 'Save and connect later';
 
   @override
   String get channelsPeopleText =>
@@ -4978,6 +5036,28 @@ class WordsUk extends Words {
   }
 
   @override
+  String get chatFirstAsk => 'How would you like to begin?';
+
+  @override
+  String chatFirstAskMore(String agent) {
+    return '$agent wants to get to know you';
+  }
+
+  @override
+  String get chatFirstWrite => 'Write';
+
+  @override
+  String chatFirstWriteMore(String agent) {
+    return '$agent says hello here in the chat';
+  }
+
+  @override
+  String get chatFirstTalk => 'Talk';
+
+  @override
+  String get chatFirstTalkMore => 'Like a short call';
+
+  @override
   String get chatIdeaMeet => 'Познайомся зі мною';
 
   @override
@@ -5363,6 +5443,10 @@ class WordsUk extends Words {
       'Ваші агенти відповідають у WhatsApp та інших месенджерах, навіть коли застосунок закритий.';
 
   @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
+
+  @override
   String get chatsNewsOpen =>
       'Ваші агенти відповідають у WhatsApp та інших месенджерах, поки застосунок відкритий.';
 
@@ -5671,6 +5755,39 @@ class WordsUk extends Words {
   @override
   String deedChangeAgentsAsk(String agent) {
     return '$agent хоче змінити ваших агентів';
+  }
+
+  @override
+  String get deedReadServicesNow => 'Looking at the services';
+
+  @override
+  String get deedReadServicesDone => 'Looked at the services';
+
+  @override
+  String deedReadServicesAsk(String agent) {
+    return '$agent wants to see your services';
+  }
+
+  @override
+  String get deedAddServiceNow => 'Connecting a service';
+
+  @override
+  String get deedAddServiceDone => 'Connected a service';
+
+  @override
+  String deedAddServiceAsk(String agent) {
+    return '$agent wants to connect a service';
+  }
+
+  @override
+  String get deedRemoveServiceNow => 'Removing a service';
+
+  @override
+  String get deedRemoveServiceDone => 'Removed a service';
+
+  @override
+  String deedRemoveServiceAsk(String agent) {
+    return '$agent wants to remove a service';
   }
 
   @override
@@ -8009,6 +8126,10 @@ class WordsUk extends Words {
       'Android зараз не дає FlutterClaw запуститися самостійно. Він спробує ще раз пізніше. Якщо відкрити застосунок один раз, агенти одразу стануть доступні.';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => 'Готовий';
 
   @override
@@ -8753,13 +8874,6 @@ class WordsUk extends Words {
   @override
   String get phoneLinuxCannotWhy =>
       'Цей телефон не може його запустити. Ваші агенти працюють із файлами, інтернетом і всім іншим без нього.';
-
-  @override
-  String get phoneLinuxLeftOut => 'Немає в застосунку з Google Play';
-
-  @override
-  String get phoneLinuxLeftOutWhy =>
-      'Google Play не дозволяє застосунку запускати програми, які до нього не входять. Повна версія FlutterClaw це вміє. Вона є на сторінці проєкту на GitHub, а не в магазині.';
 
   @override
   String get phoneSound => 'What agents play';
@@ -10368,14 +10482,15 @@ class WordsUk extends Words {
       'Ви або Android зупинили сервер. Доки ви не запустите сервер, агенти відповідають, лише поки застосунок відкритий.';
 
   @override
-  String get serverWhileOpen => 'Увімкнено, поки застосунок відкритий';
-
-  @override
   String get serverSwitch => 'Відповідати завжди';
 
   @override
   String get serverSwitchOn =>
       'Ваші агенти працюють і тоді, коли застосунок закритий, а екран вимкнений. Android показує про це сповіщення.';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff =>
@@ -10387,6 +10502,10 @@ class WordsUk extends Words {
   @override
   String get serverChargingWhy =>
       'Без зарядного пристрою агенти відповідають, лише поки застосунок відкритий.';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10779,10 +10898,6 @@ class WordsUk extends Words {
   @override
   String get serverRunNot =>
       'Має працювати, але не працює. Ви або Android зупинили сервер. Натисніть тут, щоб запустити.';
-
-  @override
-  String get serverRunApple =>
-      'iPhone дозволяє агентам працювати, лише поки застосунок відкритий. Режим сервера тримає застосунок відкритим.';
 
   @override
   String serverAccountFine(String names) {
@@ -12361,10 +12476,6 @@ class WordsUk extends Words {
 
   @override
   String get settingsSetReliabilityAuto =>
-      'Під час заряджання телефон не засинає. Від акумулятора він спить, коли може, і кожні кілька хвилин перевіряє підключення.';
-
-  @override
-  String get settingsSetReliabilityAutoFull =>
       'Під час заряджання телефон не засинає, а від акумулятора — поки підключено WhatsApp, Discord, Slack або Signal. Інакше він перевіряє підключення кожні кілька хвилин.';
 
   @override
@@ -12599,6 +12710,13 @@ class WordsUk extends Words {
 
   @override
   String get toolsetAgentsMore => 'Створювати, змінювати й видаляти агентів';
+
+  @override
+  String get toolsetServices => 'Services';
+
+  @override
+  String get toolsetServicesMore =>
+      'Connect services that bring more tools, and remove them';
 
   @override
   String get toolsetMessaging => 'Повідомлення';
@@ -13368,6 +13486,24 @@ class WordsUk extends Words {
       'Досі вашому агентові міг писати будь-хто.';
 
   @override
+  String welcomeNoteOpen(String channel) {
+    return 'Everybody can still write to your agent on $channel';
+  }
+
+  @override
+  String get welcomeNoteOpenAbout =>
+      'As you had chosen. People you haven’t added can now only chat and have it look things up on the web. They get nothing of your phone, your files or its memory.';
+
+  @override
+  String welcomeNoteListed(String channel) {
+    return 'On $channel, only people you add get an answer';
+  }
+
+  @override
+  String get welcomeNoteListedAbout =>
+      'Until now, others who wrote to you got a code or an answer. Now they notice nothing.';
+
+  @override
   String welcomeNoteGroups(String channel) {
     return 'Групи в $channel вимкнено';
   }
@@ -13435,6 +13571,13 @@ class WordsUk extends Words {
       'Дозвольте це на сторінці «Сервер», у розділі «Застосунки й комп’ютери».';
 
   @override
+  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+
+  @override
+  String get welcomeNoteGatewayKeyAbout =>
+      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
+
+  @override
   String get welcomeNoteSearch =>
       'Агенти шукають в інтернеті через інший сервіс';
 
@@ -13473,41 +13616,11 @@ class WordsUk extends Words {
       'Входи на сайти, виконані в браузері ваших агентів, не перенесено.';
 
   @override
-  String get welcomeNoteClawHub => 'Ви вийшли з ClawHub';
-
-  @override
-  String get welcomeNoteClawHubAbout =>
-      'Ваші агенти можуть користуватися там лише загальнодоступним.';
-
-  @override
-  String get welcomeNoteWebhook =>
-      'Програмам, які надсилають завдання, потрібна нова адреса';
-
-  @override
-  String get welcomeNoteWebhookAbout =>
-      'Вона закінчується на :8642/v1/tasks. Щоб увімкнути її, дозвольте іншим агентам підключатися в розділі «Цей телефон». Ключ залишається той самий.';
-
-  @override
   String get welcomeNoteSignal =>
       'Нові повідомлення Signal починають нові чати';
 
   @override
   String get welcomeNoteSignalAbout => 'Старі чати й далі можна читати.';
-
-  @override
-  String get welcomeNotePlay => 'У цій версії дечого немає';
-
-  @override
-  String get welcomeNotePlayAbout =>
-      'Вона не вміє керувати іншими застосунками, помічати місця й виконувати команди Linux.';
-
-  @override
-  String get welcomeNoteAppleMessengers =>
-      'У месенджерах відповіді надходять, поки застосунок відкритий';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'Режим сервера тримає застосунок відкритим на зарядці. Натисніть тут, щоб спробувати.';
 
   @override
   String get welcomeNoteApple => 'У цій версії немає Linux';

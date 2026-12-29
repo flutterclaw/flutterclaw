@@ -14,19 +14,13 @@ abstract final class Reliability {
 
   /// Whether one of the [messengersOnSockets] answers at once while the phone
   /// runs on its battery.
-  static bool staysAwake(String chosen, AppFacts facts) => switch (chosen) {
-    'maximum' => true,
-    'saving' => false,
-    _ => facts.isFullEdition,
-  };
+  static bool staysAwake(String chosen) => chosen != 'saving';
 
-  static List<Choice<String>> choices(Words words, AppFacts facts) => [
+  static List<Choice<String>> choices(Words words) => [
     (
       value: 'auto',
       title: words.settingsSystemDefault,
-      subtitle: facts.isFullEdition
-          ? words.settingsSetReliabilityAutoFull
-          : words.settingsSetReliabilityAuto,
+      subtitle: words.settingsSetReliabilityAuto,
     ),
     (
       value: 'maximum',
@@ -49,7 +43,7 @@ abstract final class Reliability {
     final next = await showChoiceSheet(
       context,
       title: context.words.settingsSetReliability,
-      choices: choices(context.words, ref.read(factsProvider)),
+      choices: choices(context.words),
       chosen: chosen,
     );
     return next == null || next.value == chosen ? null : next.value;

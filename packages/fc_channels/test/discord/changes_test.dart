@@ -20,7 +20,7 @@ void main() {
       adapter,
       const DeliveryTarget(channel: 'discord', chatId: '42', threadId: '43'),
       change,
-      text,
+      text: text,
     ),
   );
 
@@ -43,6 +43,11 @@ void main() {
       'DELETE 55/reactions/🎉/@me',
       'DELETE 55/reactions/👀/@me',
     ]);
+  });
+
+  test('a heart with and without its color is one reaction', () async {
+    await change(MessageChange.react('55', '\u2764', previous: '\u2764\uFE0F'));
+    expect(requests(), ['PUT 55/reactions/\u2764/@me']);
   });
 
   test('corrects and deletes', () async {

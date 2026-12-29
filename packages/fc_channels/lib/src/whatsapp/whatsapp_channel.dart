@@ -15,7 +15,7 @@ import 'whatsapp_problems.dart';
 typedef WhatsAppOpener = Future<WhatsAppClient> Function();
 
 /// WhatsApp, as a linked device like WhatsApp Web.
-final class WhatsAppChannel implements LinkedChannelKind {
+final class WhatsAppChannel implements LinkedChannelKind, NamesChats {
   /// Without an opener this only describes the channel, for forms.
   WhatsAppChannel([this._opener]);
 
@@ -47,6 +47,7 @@ final class WhatsAppChannel implements LinkedChannelKind {
     canSync: true,
     needsOpus: true,
     changes: {...MessageAct.values},
+    listsGroups: true,
   );
 
   @override
@@ -61,23 +62,24 @@ final class WhatsAppChannel implements LinkedChannelKind {
       key: 'mode',
       label: 'Whose number it is',
       help:
-          'self: your own number; the agent answers only in your chat with '
-          'yourself. number: a number for the agent, to which people write.',
+          'self: your own number; the agent answers in your chat with '
+          'yourself, and the people and groups you add. number: a number for '
+          'the agent, to which people write.',
       isRequired: false,
       example: 'self',
     ),
     ChannelField.toggle(
       key: 'read_receipts',
       label: 'Tell people that their message was read',
-      help:
-          'Only for messages the agent answers, and only with a number for '
-          'the agent.',
+      help: 'Only for messages the agent answers.',
     ),
     ChannelField.toggle(
       key: 'sign_answers',
       label: 'Put the name of the agent above its answers',
       help:
-          'In your chat with yourself, where the agent writes with your name.',
+          'With your own number, where the agent writes with your name. On '
+          'unless you turn it off.',
+      isOnAtFirst: true,
     ),
   ];
 
@@ -181,6 +183,20 @@ final class WhatsAppChannel implements LinkedChannelKind {
         if (!isSameAccount) ...{'allow_from': null, 'groups': null},
       },
     };
+  }
+
+  @override
+  String? ownersIdIn(JsonMap settings) =>
+      WhatsAppMode.of(settings['mode']) == WhatsAppMode.self
+      ? OwnIds.sender
+      : null;
+
+  @override
+  ({String id, String name})? chatMeant(String text) {
+    final chat = chatIdOf(text);
+    if (chat == null) return null;
+    final number = chat.number;
+    return (id: chat.value, name: number == null ? chat.value : '+$number');
   }
 
   @override

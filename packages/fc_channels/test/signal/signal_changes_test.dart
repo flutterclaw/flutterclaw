@@ -16,7 +16,7 @@ void main() {
       const SignalChannel().open(signalSetup(server.url)),
       const DeliveryTarget(channel: 'signal', chatId: friendUuid),
       change,
-      text,
+      text: text,
     ),
   );
 
@@ -55,6 +55,31 @@ void main() {
       {'recipient': friendUuid, 'timestamp': 1},
       {'recipient': friendUuid, 'timestamp': 2},
     ]);
+  });
+
+  test('does not call a change done that nobody got', () async {
+    server.answer('/v2/send', 201, [
+      {
+        'timestamp': '1800000000001',
+        'errors': {
+          'recipients': [
+            {'reason': 'IDENTITY_FAILURE'},
+          ],
+        },
+      },
+    ]);
+    expect(
+      await change(MessageChange.edit('1', at: DateTime.now()), 'At 8'),
+      startsWith('refused: The safety number'),
+    );
+  });
+
+  test('takes a word for no reaction', () async {
+    expect(
+      await change(MessageChange.react('1800000000000:$friendUuid', ':+1:')),
+      startsWith('refused: The messenger does not have this reaction'),
+    );
+    expect(server.requests, isEmpty);
   });
 
   test('does not pretend that a late change works', () async {

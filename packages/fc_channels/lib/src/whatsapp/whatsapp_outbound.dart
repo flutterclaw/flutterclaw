@@ -35,15 +35,16 @@ final class WhatsAppOutbound {
   final SendingPace _pace;
   final SendOne _send;
 
-  /// Written above answers in the chat with oneself, or empty.
+  /// Written above answers where the agent writes with the name of somebody else,
+  /// or empty.
   final String Function() _signature;
   final String Function(SendTrouble trouble) _why;
 
-  /// Sends [message] to [chat], which is the one with oneself if [isToOneself].
+  /// Sends [message] to [chat], with the signature if [isSigned].
   Future<SendOutcome> send(
     WaChatId chat,
     OutgoingMessage message, {
-    required bool isToOneself,
+    required bool isSigned,
     required CancelToken cancel,
   }) async {
     final files = <WaUpload>[];
@@ -61,7 +62,7 @@ final class WhatsAppOutbound {
         return SendRefused(_why(SendTrouble.tooLarge));
       }
     }
-    final texts = textsOf(message.text, isSigned: isToOneself);
+    final texts = textsOf(message.text, isSigned: isSigned);
     if (texts.isEmpty && files.isEmpty) {
       return SendRefused(_why(SendTrouble.empty));
     }

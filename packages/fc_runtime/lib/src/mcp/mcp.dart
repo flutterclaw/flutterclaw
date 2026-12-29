@@ -16,6 +16,8 @@ import '../tools/net/safe_http.dart';
 import 'mcp_catalog.dart';
 import 'mcp_connection.dart';
 import 'mcp_link.dart';
+import 'mcp_listing.dart';
+import 'mcp_peek.dart';
 import 'mcp_protocol.dart';
 import 'mcp_settings.dart';
 import 'mcp_tool.dart';
@@ -41,9 +43,6 @@ final class LocalMcp implements McpService, McpToolSource {
   LocalMcp(this._kernel, {this._givenHttp});
 
   static const Duration _patience = Duration(seconds: 6);
-  static const Duration _defaultTtl = Duration(minutes: 15);
-  static const int _maxTools = 400;
-  static const int _maxPages = 40;
 
   final Kernel _kernel;
   final SafeHttp? _givenHttp;
@@ -157,6 +156,12 @@ final class LocalMcp implements McpService, McpToolSource {
       _settings.find(name) ?? (throw notFound('name', 'No server "$name".')),
     );
   }
+
+  @override
+  Future<List<String>> peek(Uri url, {CancelToken? cancel}) =>
+      (cancel ?? CancelToken.never).race(
+        peekAt(url, _http, _kernel, cancel: _life),
+      );
 
   @override
   Future<void> remove(String name) async {
@@ -305,7 +310,13 @@ final class LocalMcp implements McpService, McpToolSource {
   Future<void> _refresh(McpServer server, McpLink link) async {
     _setState(link, McpConnectionState.connecting);
     try {
-      final stored = await _list(server, link);
+      final stored = await listTools(
+        link.connection,
+        identity: '${server.url}',
+        name: server.name,
+        now: _kernel.now,
+        cancel: _life,
+      );
       if (!identical(_links[server.name], link)) return;
       link.failures = 0;
       final isChanged = _catalog.save(server.name, stored);
@@ -324,45 +335,6 @@ final class LocalMcp implements McpService, McpToolSource {
     }
   }
 
-  Future<StoredTools> _list(McpServer server, McpLink link) async {
-    final tools = <McpToolDefinition>[];
-    final seen = <String>{};
-    var ttl = _defaultTtl;
-    String? cursor;
-    for (var page = 0; page < _maxPages; page++) {
-      final result = await link.connection.request('tools/list', {
-        'cursor': ?cursor,
-      }, cancel: _life);
-      for (final json in result.objects('tools')) {
-        final tool = McpToolDefinition(json);
-        if (!tool.isUsable ||
-            headerParameters(tool.schema) == null ||
-            !seen.add(tool.name)) {
-          _log.info('${server.name} offers a tool that cannot be used');
-          continue;
-        }
-        if (tools.length < _maxTools) tools.add(tool);
-      }
-      if (result.integer('ttlMs') case final milliseconds?) {
-        ttl = Duration(
-          milliseconds: milliseconds.clamp(
-            const Duration(minutes: 1).inMilliseconds,
-            const Duration(days: 1).inMilliseconds,
-          ),
-        );
-      }
-      final next = result.text('nextCursor');
-      if (next == null || next == cursor || tools.length >= _maxTools) break;
-      cursor = next;
-    }
-    return StoredTools(
-      url: '${server.url}',
-      tools: tools,
-      listedAt: _kernel.now,
-      ttl: ttl,
-    );
-  }
-
   // Connections
 
   McpLink _linkOf(McpServer server) {
@@ -374,6 +346,7 @@ final class LocalMcp implements McpService, McpToolSource {
         url: server.url,
         http: _http,
         credential: () => _settings.credentialFor(server),
+        ownHeaders: () => _settings.headersFor(server),
         appVersion: _kernel.identity.version,
         onToolsChanged: () => _catalog.expire(server.name),
       ),

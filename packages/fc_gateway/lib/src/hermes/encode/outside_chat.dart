@@ -20,6 +20,11 @@ DeliveryTarget? outsideTarget(ClawRuntime runtime, SessionRecord session) =>
         threadId: session.threadId,
       );
 
+/// The chat type of [session] as clients know it. That the owner has not let the
+/// other one in is of no meaning to them: it is a chat with one person.
+String? shownChatType(SessionRecord session) =>
+    session.chatType == 'stranger' ? 'direct' : session.chatType;
+
 /// The same for clients, in the settings of a session: with it they know that
 /// `prompt.submit` takes `deliver`. Null takes back what they knew. Ours.
 JsonMap? outsideChatRow(ClawRuntime runtime, SessionRecord session) =>
@@ -27,6 +32,6 @@ JsonMap? outsideChatRow(ClawRuntime runtime, SessionRecord session) =>
     ? null
     : withoutNulls({
         'channel': session.source,
-        'chat_type': session.chatType,
+        'chat_type': shownChatType(session),
         'name': session.contactName,
       });

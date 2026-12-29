@@ -323,7 +323,8 @@ enum NativeWakeReason {
   refresh,
   processing,
 
-  /// Android, from time to time, see [NativeServiceUpkeep.pulseMinutes].
+  /// Android, from time to time, see [NativeServiceUpkeep.pulseMinutes]. iOS when
+  /// the app goes on after a telephone call or something else had stopped it.
   pulse,
 }
 
@@ -347,6 +348,17 @@ enum NativeServiceStartReason {
   system,
 }
 
+/// What the app itself needs the sound of an iPhone for.
+enum NativeSoundUse {
+  none,
+
+  /// Music, a recording, a voice, or somebody who is listened to.
+  app,
+
+  /// A live call. It keeps the app awake by itself.
+  call,
+}
+
 enum NativeSettingsPage {
   app,
   notifications,
@@ -361,6 +373,10 @@ enum NativeSettingsPage {
 
   /// Where a screen lock is set up.
   screenLock,
+
+  /// Whether the app may show itself above others, and so open something while
+  /// another one is in front.
+  aboveOthers,
 }
 
 enum NativeLaunchKind { link, share, ask, talk, chat, inbox, routine }
@@ -382,7 +398,6 @@ class NativeInfo {
     required this.appVersion,
     required this.buildNumber,
     required this.packageName,
-    required this.flavor,
     required this.hasSandbox,
     required this.hasScreenControl,
     required this.hasLiveRuns,
@@ -411,13 +426,10 @@ class NativeInfo {
 
   String packageName;
 
-  /// `play` or `full` on Android, `ios` on iOS.
-  String flavor;
-
-  /// Whether this build can have a Linux sandbox, installed or not.
+  /// Whether there can be a Linux sandbox, installed or not.
   bool hasSandbox;
 
-  /// Whether this build can operate other apps, allowed or not.
+  /// Whether other apps can be operated, allowed or not.
   bool hasScreenControl;
 
   /// Whether a running task can be shown as a Live Activity or Live Update.
@@ -434,7 +446,6 @@ class NativeInfo {
       appVersion,
       buildNumber,
       packageName,
-      flavor,
       hasSandbox,
       hasScreenControl,
       hasLiveRuns,
@@ -457,10 +468,9 @@ class NativeInfo {
       appVersion: result[6]! as String,
       buildNumber: result[7]! as String,
       packageName: result[8]! as String,
-      flavor: result[9]! as String,
-      hasSandbox: result[10]! as bool,
-      hasScreenControl: result[11]! as bool,
-      hasLiveRuns: result[12]! as bool,
+      hasSandbox: result[9]! as bool,
+      hasScreenControl: result[10]! as bool,
+      hasLiveRuns: result[11]! as bool,
     );
   }
 
@@ -482,7 +492,6 @@ class NativeInfo {
         _deepEquals(appVersion, other.appVersion) &&
         _deepEquals(buildNumber, other.buildNumber) &&
         _deepEquals(packageName, other.packageName) &&
-        _deepEquals(flavor, other.flavor) &&
         _deepEquals(hasSandbox, other.hasSandbox) &&
         _deepEquals(hasScreenControl, other.hasScreenControl) &&
         _deepEquals(hasLiveRuns, other.hasLiveRuns);
@@ -494,7 +503,7 @@ class NativeInfo {
 
   @override
   String toString() {
-    return 'NativeInfo(osVersion: $osVersion, apiLevel: $apiLevel, manufacturer: $manufacturer, model: $model, deviceName: $deviceName, isTablet: $isTablet, appVersion: $appVersion, buildNumber: $buildNumber, packageName: $packageName, flavor: $flavor, hasSandbox: $hasSandbox, hasScreenControl: $hasScreenControl, hasLiveRuns: $hasLiveRuns)';
+    return 'NativeInfo(osVersion: $osVersion, apiLevel: $apiLevel, manufacturer: $manufacturer, model: $model, deviceName: $deviceName, isTablet: $isTablet, appVersion: $appVersion, buildNumber: $buildNumber, packageName: $packageName, hasSandbox: $hasSandbox, hasScreenControl: $hasScreenControl, hasLiveRuns: $hasLiveRuns)';
   }
 }
 
@@ -2225,107 +2234,110 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is NativeServiceStartReason) {
       buffer.putUint8(135);
       writeValue(buffer, value.index);
-    } else if (value is NativeSettingsPage) {
+    } else if (value is NativeSoundUse) {
       buffer.putUint8(136);
       writeValue(buffer, value.index);
-    } else if (value is NativeLaunchKind) {
+    } else if (value is NativeSettingsPage) {
       buffer.putUint8(137);
       writeValue(buffer, value.index);
-    } else if (value is NativeRequestKind) {
+    } else if (value is NativeLaunchKind) {
       buffer.putUint8(138);
       writeValue(buffer, value.index);
-    } else if (value is NativeRequestOutcome) {
+    } else if (value is NativeRequestKind) {
       buffer.putUint8(139);
       writeValue(buffer, value.index);
-    } else if (value is NativeInfo) {
+    } else if (value is NativeRequestOutcome) {
       buffer.putUint8(140);
-      writeValue(buffer, value.encode());
-    } else if (value is NativeStatus) {
+      writeValue(buffer, value.index);
+    } else if (value is NativeInfo) {
       buffer.putUint8(141);
       writeValue(buffer, value.encode());
-    } else if (value is NativeResources) {
+    } else if (value is NativeStatus) {
       buffer.putUint8(142);
       writeValue(buffer, value.encode());
-    } else if (value is NativeLease) {
+    } else if (value is NativeResources) {
       buffer.putUint8(143);
       writeValue(buffer, value.encode());
-    } else if (value is NativeServiceNotice) {
+    } else if (value is NativeLease) {
       buffer.putUint8(144);
       writeValue(buffer, value.encode());
-    } else if (value is NativeServiceTriggers) {
+    } else if (value is NativeServiceNotice) {
       buffer.putUint8(145);
       writeValue(buffer, value.encode());
-    } else if (value is NativeServiceUpkeep) {
+    } else if (value is NativeServiceTriggers) {
       buffer.putUint8(146);
       writeValue(buffer, value.encode());
-    } else if (value is NativeServiceRun) {
+    } else if (value is NativeServiceUpkeep) {
       buffer.putUint8(147);
       writeValue(buffer, value.encode());
-    } else if (value is NativeBackgroundLimits) {
+    } else if (value is NativeServiceRun) {
       buffer.putUint8(148);
       writeValue(buffer, value.encode());
-    } else if (value is NativeExit) {
+    } else if (value is NativeBackgroundLimits) {
       buffer.putUint8(149);
       writeValue(buffer, value.encode());
-    } else if (value is NativeLaunch) {
+    } else if (value is NativeExit) {
       buffer.putUint8(150);
       writeValue(buffer, value.encode());
-    } else if (value is NativeFile) {
+    } else if (value is NativeLaunch) {
       buffer.putUint8(151);
       writeValue(buffer, value.encode());
-    } else if (value is NativeShortcut) {
+    } else if (value is NativeFile) {
       buffer.putUint8(152);
       writeValue(buffer, value.encode());
-    } else if (value is NativeTint) {
+    } else if (value is NativeShortcut) {
       buffer.putUint8(153);
       writeValue(buffer, value.encode());
-    } else if (value is NativeWidgetState) {
+    } else if (value is NativeTint) {
       buffer.putUint8(154);
       writeValue(buffer, value.encode());
-    } else if (value is NativeAgentEntry) {
+    } else if (value is NativeWidgetState) {
       buffer.putUint8(155);
       writeValue(buffer, value.encode());
-    } else if (value is NativeRoutineEntry) {
+    } else if (value is NativeAgentEntry) {
       buffer.putUint8(156);
       writeValue(buffer, value.encode());
-    } else if (value is NativeRequest) {
+    } else if (value is NativeRoutineEntry) {
       buffer.putUint8(157);
       writeValue(buffer, value.encode());
-    } else if (value is NativePeer) {
+    } else if (value is NativeRequest) {
       buffer.putUint8(158);
       writeValue(buffer, value.encode());
-    } else if (value is StatusChanged) {
+    } else if (value is NativePeer) {
       buffer.putUint8(159);
       writeValue(buffer, value.encode());
-    } else if (value is UiAttached) {
+    } else if (value is StatusChanged) {
       buffer.putUint8(160);
       writeValue(buffer, value.encode());
-    } else if (value is LeaseExpired) {
+    } else if (value is UiAttached) {
       buffer.putUint8(161);
       writeValue(buffer, value.encode());
-    } else if (value is Woken) {
+    } else if (value is LeaseExpired) {
       buffer.putUint8(162);
       writeValue(buffer, value.encode());
-    } else if (value is ServiceStopped) {
+    } else if (value is Woken) {
       buffer.putUint8(163);
       writeValue(buffer, value.encode());
-    } else if (value is Launched) {
+    } else if (value is ServiceStopped) {
       buffer.putUint8(164);
       writeValue(buffer, value.encode());
-    } else if (value is Requested) {
+    } else if (value is Launched) {
       buffer.putUint8(165);
       writeValue(buffer, value.encode());
-    } else if (value is MemoryLow) {
+    } else if (value is Requested) {
       buffer.putUint8(166);
       writeValue(buffer, value.encode());
-    } else if (value is PeerFound) {
+    } else if (value is MemoryLow) {
       buffer.putUint8(167);
       writeValue(buffer, value.encode());
-    } else if (value is PeerLost) {
+    } else if (value is PeerFound) {
       buffer.putUint8(168);
       writeValue(buffer, value.encode());
-    } else if (value is DiscoveryDenied) {
+    } else if (value is PeerLost) {
       buffer.putUint8(169);
+      writeValue(buffer, value.encode());
+    } else if (value is DiscoveryDenied) {
+      buffer.putUint8(170);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -2358,75 +2370,78 @@ class _PigeonCodec extends StandardMessageCodec {
         return value == null ? null : NativeServiceStartReason.values[value];
       case 136:
         final value = readValue(buffer) as int?;
-        return value == null ? null : NativeSettingsPage.values[value];
+        return value == null ? null : NativeSoundUse.values[value];
       case 137:
         final value = readValue(buffer) as int?;
-        return value == null ? null : NativeLaunchKind.values[value];
+        return value == null ? null : NativeSettingsPage.values[value];
       case 138:
         final value = readValue(buffer) as int?;
-        return value == null ? null : NativeRequestKind.values[value];
+        return value == null ? null : NativeLaunchKind.values[value];
       case 139:
         final value = readValue(buffer) as int?;
-        return value == null ? null : NativeRequestOutcome.values[value];
+        return value == null ? null : NativeRequestKind.values[value];
       case 140:
-        return NativeInfo.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : NativeRequestOutcome.values[value];
       case 141:
-        return NativeStatus.decode(readValue(buffer)!);
+        return NativeInfo.decode(readValue(buffer)!);
       case 142:
-        return NativeResources.decode(readValue(buffer)!);
+        return NativeStatus.decode(readValue(buffer)!);
       case 143:
-        return NativeLease.decode(readValue(buffer)!);
+        return NativeResources.decode(readValue(buffer)!);
       case 144:
-        return NativeServiceNotice.decode(readValue(buffer)!);
+        return NativeLease.decode(readValue(buffer)!);
       case 145:
-        return NativeServiceTriggers.decode(readValue(buffer)!);
+        return NativeServiceNotice.decode(readValue(buffer)!);
       case 146:
-        return NativeServiceUpkeep.decode(readValue(buffer)!);
+        return NativeServiceTriggers.decode(readValue(buffer)!);
       case 147:
-        return NativeServiceRun.decode(readValue(buffer)!);
+        return NativeServiceUpkeep.decode(readValue(buffer)!);
       case 148:
-        return NativeBackgroundLimits.decode(readValue(buffer)!);
+        return NativeServiceRun.decode(readValue(buffer)!);
       case 149:
-        return NativeExit.decode(readValue(buffer)!);
+        return NativeBackgroundLimits.decode(readValue(buffer)!);
       case 150:
-        return NativeLaunch.decode(readValue(buffer)!);
+        return NativeExit.decode(readValue(buffer)!);
       case 151:
-        return NativeFile.decode(readValue(buffer)!);
+        return NativeLaunch.decode(readValue(buffer)!);
       case 152:
-        return NativeShortcut.decode(readValue(buffer)!);
+        return NativeFile.decode(readValue(buffer)!);
       case 153:
-        return NativeTint.decode(readValue(buffer)!);
+        return NativeShortcut.decode(readValue(buffer)!);
       case 154:
-        return NativeWidgetState.decode(readValue(buffer)!);
+        return NativeTint.decode(readValue(buffer)!);
       case 155:
-        return NativeAgentEntry.decode(readValue(buffer)!);
+        return NativeWidgetState.decode(readValue(buffer)!);
       case 156:
-        return NativeRoutineEntry.decode(readValue(buffer)!);
+        return NativeAgentEntry.decode(readValue(buffer)!);
       case 157:
-        return NativeRequest.decode(readValue(buffer)!);
+        return NativeRoutineEntry.decode(readValue(buffer)!);
       case 158:
-        return NativePeer.decode(readValue(buffer)!);
+        return NativeRequest.decode(readValue(buffer)!);
       case 159:
-        return StatusChanged.decode(readValue(buffer)!);
+        return NativePeer.decode(readValue(buffer)!);
       case 160:
-        return UiAttached.decode(readValue(buffer)!);
+        return StatusChanged.decode(readValue(buffer)!);
       case 161:
-        return LeaseExpired.decode(readValue(buffer)!);
+        return UiAttached.decode(readValue(buffer)!);
       case 162:
-        return Woken.decode(readValue(buffer)!);
+        return LeaseExpired.decode(readValue(buffer)!);
       case 163:
-        return ServiceStopped.decode(readValue(buffer)!);
+        return Woken.decode(readValue(buffer)!);
       case 164:
-        return Launched.decode(readValue(buffer)!);
+        return ServiceStopped.decode(readValue(buffer)!);
       case 165:
-        return Requested.decode(readValue(buffer)!);
+        return Launched.decode(readValue(buffer)!);
       case 166:
-        return MemoryLow.decode(readValue(buffer)!);
+        return Requested.decode(readValue(buffer)!);
       case 167:
-        return PeerFound.decode(readValue(buffer)!);
+        return MemoryLow.decode(readValue(buffer)!);
       case 168:
-        return PeerLost.decode(readValue(buffer)!);
+        return PeerFound.decode(readValue(buffer)!);
       case 169:
+        return PeerLost.decode(readValue(buffer)!);
+      case 170:
         return DiscoveryDenied.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -2642,6 +2657,11 @@ class SystemHostApi {
     );
   }
 
+  /// On iOS this keeps the app awake behind other apps with a sound that nobody
+  /// hears, and a Live Activity shows the notice. Fails with `background` when the
+  /// system does not let it begin now. After that, and after [ServiceStopped] by the
+  /// system, it begins by itself as soon as it may, unless [stopService] was called.
+  /// [Woken] with `pulse` tells so.
   Future<void> startService(NativeServiceNotice notice) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.fc_native.SystemHostApi.startService$pigeonVar_messageChannelSuffix';
@@ -2765,6 +2785,28 @@ class SystemHostApi {
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
       <Object?>[upkeep],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Tells the silent sound of [startService] what else sounds in this app, so
+  /// that it does not set up the audio session in between. [NativeSoundUse.none]
+  /// also gives the session back to other apps. Ignored on Android.
+  Future<void> setSoundUse(NativeSoundUse use) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.SystemHostApi.setSoundUse$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[use],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(

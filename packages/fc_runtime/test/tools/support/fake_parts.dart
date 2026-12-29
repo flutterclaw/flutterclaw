@@ -266,6 +266,9 @@ final class SilentChannels implements ChannelHub {
   bool canSend(String channel) => false;
 
   @override
+  ({String id, String name})? chatMeant(String channel, String text) => null;
+
+  @override
   Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 

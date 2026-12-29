@@ -2294,6 +2294,30 @@
   "@agentsSkillsPopular": {
     "description": "Header above skills many people use"
   },
+  "agentsHub": "Your ClawHub account",
+  "@agentsHub": {
+    "description": "Button and title of a sheet. ClawHub is a website with skills that others have made"
+  },
+  "agentsHubText": "Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.",
+  "@agentsHubText": {
+    "description": "Why somebody may want to sign in. ClawHub limits how often one internet address may ask"
+  },
+  "agentsHubGet": "Get a token",
+  "@agentsHubGet": {
+    "description": "Row that opens the page of ClawHub where one makes a token"
+  },
+  "agentsHubToken": "Token",
+  "@agentsHubToken": {
+    "description": "Label of a field: what ClawHub gives somebody who is signed in there, for use in programs"
+  },
+  "agentsHubTokenText": "It stays in this phone’s secure storage and is only sent to ClawHub.",
+  "agentsHubNotToken": "A token has no spaces. Copy it again.",
+  "agentsHubUnknown": "ClawHub doesn’t know this token. Copy it again, or make a new one.",
+  "agentsHubSignedIn": "Signed in",
+  "@agentsHubSignedIn": {
+    "description": "State: the phone has a token for ClawHub"
+  },
+  "agentsHubSignOut": "Sign out of ClawHub",
   "agentsSkillsFindMore": "Made by other people. Each one is checked before {name} uses it.",
   "@agentsSkillsFindMore": {
     "description": "name is an agent.",
@@ -2766,25 +2790,19 @@
   "@appsRemove": {
     "description": "Button that takes back a permission"
   },
+  "appsAbove": "Open apps at any time",
+  "@appsAbove": {
+    "description": "Row with a switch of Android behind it. Agents can open an app, a page or the map although the user has another app in front of them"
+  },
+  "appsAboveMore": "Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.",
+  "@appsAboveMore": {
+    "description": "Below appsAbove. The quoted words are the name of the page in the settings of Android, in the language of the user"
+  },
   "appsAway": "When you are not there",
   "appsWake": "Wake the screen",
   "appsWakeMore": "For routines and messages from you while the phone lies around. Agents use other apps then as if you had unlocked it.",
   "appsWakeOffMore": "Only a phone that answers all the time can do this. You turn that on in “Server”.",
   "appsWakeLock": "A phone with a PIN, a pattern or a fingerprint stays locked, and agents can’t use other apps until you unlock it. A lock that opens with a swipe is no obstacle.",
-  "appsStoreTitle": "Not in this edition",
-  "appsStoreText": "Google Play doesn’t allow apps like this one to tap and read in other apps. The edition from GitHub can do it.",
-  "appsStoreGet": "See the edition on GitHub",
-  "@appsStoreGet": {
-    "description": "Opens a web page with the downloads"
-  },
-  "appsStoreMove": "It takes the place of this app and keeps its data. If the phone refuses to install it, remove this app first. That deletes its data, so make a backup under Storage before.",
-  "appsStoreCan": "What works here",
-  "appsStoreOpen": "Open apps and links",
-  "appsStoreOpenMore": "Your agent brings an app, a page or a place on the map to the screen.",
-  "appsStoreShare": "Prepare and hand over",
-  "appsStoreShareMore": "A message, a mail or a file, which you send yourself",
-  "appsStoreClock": "Alarms, timers, calendar and music",
-  "appsStoreClockMore": "Without opening the other app",
   "askAllowed": "You allowed it",
   "askAllowedChat": "You allowed it for this chat",
   "askAllowedAlways": "You always allow it",
@@ -3111,7 +3129,10 @@
     "description": "Page of the messaging apps through which one can write to an agent"
   },
   "channelsText": "Write to your agents from the messengers you already use.",
-  "channelsBackgroundIos": "iPhones don’t keep apps connected in the background. Messages get an answer while FlutterClaw is open.",
+  "channelsBackgroundIos": "Messages are also answered while you use other apps or the phone is locked. If iOS has ended the app, open it once.",
+  "@channelsBackgroundIos": {
+    "description": "On the page of a messenger, on an iPhone. The button next to it is channelsBackgroundSetUp"
+  },
   "channelsBackgroundAndroid": "Messages come in while FlutterClaw can run in the background.",
   "channelsBackgroundLate": "On battery, answers can be some minutes late while the screen is off.",
   "@channelsBackgroundLate": {
@@ -3246,7 +3267,7 @@
   "@channelsWhatsappSelf": {
     "description": "A choice: the user links the number they use themselves"
   },
-  "channelsWhatsappSelfText": "You write to your agent in your chat with yourself. It doesn’t see your other chats, and nobody else gets an answer.",
+  "channelsWhatsappSelfText": "You write to your agent in your chat with yourself. Nobody else gets an answer or notices anything until you add them, and your agent doesn’t see your other chats.",
   "@channelsWhatsappSelfText": {
     "description": "Below “My own number”"
   },
@@ -3262,7 +3283,7 @@
   "@channelsWhatsappRisk": {
     "description": "Title of a step"
   },
-  "channelsWhatsappRiskText": "WhatsApp does not allow unofficial programs like this one, and it may block a number that uses one. Don’t link a number you can’t do without.",
+  "channelsWhatsappRiskText": "WhatsApp does not allow unofficial programs like this one, and it may block a number that uses one, above all one that writes to many strangers. Don’t link a number you can’t do without.",
   "@channelsWhatsappRiskText": {
     "description": "The honest warning before linking"
   },
@@ -3574,7 +3595,7 @@
   "@channelsAnswers": {
     "description": "Header above the agent that answers in this messenger"
   },
-  "channelsAnswersText": "Everybody who may write here talks to this agent, with its memory and its tools.",
+  "channelsAnswersText": "Everybody you let in talks to this agent, with its memory and its tools.",
   "channelsNoAgent": "Choose an agent",
   "channelsWho": "Who may write",
   "@channelsWho": {
@@ -3586,13 +3607,50 @@
     "description": "Choice: what happens when somebody new writes. channelsNobody quotes it"
   },
   "channelsPolicyAskText": "New people get a greeting and wait until you let them in",
+  "channelsPolicyAskOwn": "Everybody who writes to you for the first time is told that you have to accept them, also friends and family",
+  "@channelsPolicyAskOwn": {
+    "description": "Below “Ask me about new people”, when the user has linked the WhatsApp number they use themselves"
+  },
   "channelsPolicyList": "Only people on the list",
   "channelsPolicyListText": "Nobody else gets an answer, and you don’t hear about them",
+  "channelsPolicyListOwn": "Nobody else gets an answer or notices anything, and your agent doesn’t see what they write",
+  "@channelsPolicyListOwn": {
+    "description": "Below “Only people on the list”, when the user has linked the WhatsApp number they use themselves"
+  },
+  "channelsPolicyOpen": "Everybody",
+  "@channelsPolicyOpen": {
+    "description": "Choice: whoever writes gets an answer from the agent, also strangers"
+  },
+  "channelsPolicyOpenText": "Whoever writes gets an answer, also people you don’t know",
+  "channelsPolicyOpenTitle": "Answer everybody?",
+  "@channelsPolicyOpenTitle": {
+    "description": "Title of the question before “Everybody” is turned on"
+  },
+  "channelsPolicyOpenWarning": "Every answer costs you what your AI provider charges, whoever wrote. People who are not on your list can chat with your agent and have it look things up on the web. They don’t get its memory, your files or anything else of this phone. After {count} messages from one of them within an hour, your agent is silent in that chat for {hours} hours.",
+  "@channelsPolicyOpenWarning": {
+    "description": "Warning in the question before “Everybody” is turned on, and below the choices while it is on. {count} is about 60, {hours} about 6",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "channelsPolicyOpenNow": "Answer everybody",
+  "@channelsPolicyOpenNow": {
+    "description": "Button that confirms “Everybody”"
+  },
   "channelsPolicyOff": "No direct messages",
   "@channelsPolicyOff": {
     "description": "Choice: the agent answers only in groups"
   },
   "channelsPolicyOffText": "Nobody gets an answer to a direct message, not even you. Groups still work",
+  "channelsPolicyOffOwn": "Your agent answers only in your chat with yourself and in the groups below",
+  "@channelsPolicyOffOwn": {
+    "description": "Below “No direct messages”, when the user has linked the WhatsApp number they use themselves"
+  },
   "channelsOwners": "Owners",
   "@channelsOwners": {
     "description": "Header: accounts of the user, who may do everything. The same word as in “This account becomes an owner”"
@@ -3606,6 +3664,10 @@
     "description": "Header: groups in which the agent answers"
   },
   "channelsGroupsText": "Everybody in these groups can write to your agent.",
+  "channelsGroupsOther": "In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.",
+  "@channelsGroupsOther": {
+    "description": "Below the list of groups in which the agent answers. any other group: one that is not on the list"
+  },
   "channelsOnlyMentioned": "Answers when somebody mentions it",
   "channelsProgress": "Show what it is doing",
   "@channelsProgress": {
@@ -3616,15 +3678,15 @@
   "@channelsReadReceipts": {
     "description": "Option: people see that the agent has read their message"
   },
-  "channelsReadReceiptsText": "People see it on the messages your agent answers",
+  "channelsReadReceiptsText": "People see the blue ticks and that your agent is typing, on the messages it answers",
   "@channelsReadReceiptsText": {
     "description": "Below “Show what it has read”"
   },
   "channelsSigned": "Name above its answers",
   "@channelsSigned": {
-    "description": "Option for the chat with oneself"
+    "description": "Option for a number that the user also writes with: each answer begins with the name of the agent"
   },
-  "channelsSignedText": "Without it, answers look as if you wrote them yourself",
+  "channelsSignedText": "Without it, answers look as if you wrote them yourself, also to other people",
   "@channelsSignedText": {
     "description": "Below “Name above its answers”"
   },
@@ -3721,7 +3783,7 @@
   "@channelsFirstSelf": {
     "description": "Card after the user has linked their own WhatsApp. They write to it in the chat with themselves"
   },
-  "channelsFirstSelfText": "In WhatsApp, open the chat with yourself and write there. Your agent answers in it.",
+  "channelsFirstSelfText": "In WhatsApp, open the chat with yourself and write there. Your agent answers in it. If it should also answer other people, add them below.",
   "channelsFirstSelfOpen": "Open the chat with yourself",
   "@channelsFirstSelfOpen": {
     "description": "Button that opens WhatsApp"
@@ -3747,6 +3809,10 @@
   "channelsNobody": "The list is empty, so nobody gets an answer. Choose “Ask me about new people” until you have written to the bot yourself.",
   "@channelsNobody": {
     "description": "Quotes channelsPolicyAsk"
+  },
+  "channelsNobodyOwn": "The list is empty, so your agent answers only in your chat with yourself.",
+  "@channelsNobodyOwn": {
+    "description": "Below “Only people on the list”, when the user has linked the WhatsApp number they use themselves"
   },
   "channelsAddOwner": "Add yourself",
   "@channelsAddOwner": {
@@ -3826,10 +3892,6 @@
   "@channelsFindSignalGroup": {
     "description": "How to find what goes into the field. /v1/groups/ and “group.” stay as they are"
   },
-  "channelsFindWhatsappGroup": "WhatsApp does not show the ID of a group. It is easier to add the number to the group and to mention it there: the group then appears here and in the inbox.",
-  "@channelsFindWhatsappGroup": {
-    "description": "Where to find what identifies a group in WhatsApp"
-  },
   "channelsNotTelegramPerson": "Only the number works here, not a name or a @username.",
   "@channelsNotTelegramPerson": {
     "description": "Below a field, after something wrong was typed. So are the other keys with Not"
@@ -3842,10 +3904,6 @@
   "channelsNotSignalGroup": "The ID of a group begins with “group.”",
   "@channelsNotSignalGroup": {
     "description": "Below a field, after something wrong was typed. “group.” stays as it is"
-  },
-  "channelsNotWhatsappGroup": "The ID of a group ends with “@g.us”.",
-  "@channelsNotWhatsappGroup": {
-    "description": "A wrong ID of a group"
   },
   "channelsNotId": "An ID has no spaces.",
   "channelsGroupAnswer": "Answer in this group",
@@ -3890,6 +3948,36 @@
   "channelsGroupGone": "This group is not here any more",
   "@channelsGroupGone": {
     "description": "Title of an empty page: the group was removed in the meantime"
+  },
+  "channelsPeopleOwn": "When one of them writes to you, your agent answers in your chat with them. They can ask it for anything it is able to do. What needs your permission still waits for you, and only you can give it.",
+  "@channelsPeopleOwn": {
+    "description": "Below the people who may write, when the user has linked the WhatsApp number they use themselves"
+  },
+  "channelsGroupsOwn": "In a group you add, your agent answers when somebody mentions you. In all others it does nothing.",
+  "@channelsGroupsOwn": {
+    "description": "Below the groups, when the user has linked the WhatsApp number they use themselves"
+  },
+  "channelsNoGroups": "This account is in no other group on {messenger}.",
+  "@channelsNoGroups": {
+    "description": "Instead of the list of groups to choose from. {messenger} is WhatsApp",
+    "placeholders": {
+      "messenger": {
+        "type": "String"
+      }
+    }
+  },
+  "channelsGroupSize": "{count, plural, one{1 member} other{{count} members}}",
+  "@channelsGroupSize": {
+    "description": "How many people are in a group",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "channelsSaveForLater": "Save and connect later",
+  "@channelsSaveForLater": {
+    "description": "Button when the messenger can’t be reached now. The phone then goes on trying by itself"
   },
   "channelsPeopleText": "They can ask your agent for anything it is able to do. What needs your permission still waits for you.",
   "channelsEveryMessage": "Answers every message",
@@ -5138,6 +5226,36 @@
       }
     }
   },
+  "chatFirstAsk": "How would you like to begin?",
+  "@chatFirstAsk": {
+    "description": "Question in the empty chat of a new agent that can hold calls. The two answers below it are Write and Talk"
+  },
+  "chatFirstAskMore": "{agent} wants to get to know you",
+  "@chatFirstAskMore": {
+    "description": "Below the question how to begin",
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "chatFirstWrite": "Write",
+  "@chatFirstWrite": {
+    "description": "Answer to How would you like to begin?"
+  },
+  "chatFirstWriteMore": "{agent} says hello here in the chat",
+  "@chatFirstWriteMore": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "chatFirstTalk": "Talk",
+  "@chatFirstTalk": {
+    "description": "Answer to How would you like to begin? It begins a call with the agent"
+  },
+  "chatFirstTalkMore": "Like a short call",
   "chatIdeaMeet": "Get to know me",
   "@chatIdeaMeet": {
     "description": "Suggestion in the empty chat of a new agent. The user speaks to the agent"
@@ -5568,9 +5686,13 @@
   "@chatsNewsAlways": {
     "description": "Below chatsNewsTitle, on Android"
   },
+  "chatsNewsAlwaysApple": "Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.",
+  "@chatsNewsAlwaysApple": {
+    "description": "Below chatsNewsTitle, on an iPhone"
+  },
   "chatsNewsOpen": "Your agents answer in WhatsApp and other messengers while the app is open.",
   "@chatsNewsOpen": {
-    "description": "Below chatsNewsTitle, on an iPhone"
+    "description": "Below chatsNewsTitle, when the user chose that agents answer only then"
   },
   "chatsNewsApps": "They can also use the other apps on your phone, if you allow it.",
   "@chatsNewsApps": {
@@ -5870,6 +5992,36 @@
   "deedChangeAgentsDone": "Changed your agents",
   "deedChangeAgentsAsk": "{agent} wants to change your agents",
   "@deedChangeAgentsAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedReadServicesNow": "Looking at the services",
+  "deedReadServicesDone": "Looked at the services",
+  "deedReadServicesAsk": "{agent} wants to see your services",
+  "@deedReadServicesAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedAddServiceNow": "Connecting a service",
+  "deedAddServiceDone": "Connected a service",
+  "deedAddServiceAsk": "{agent} wants to connect a service",
+  "@deedAddServiceAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedRemoveServiceNow": "Removing a service",
+  "deedRemoveServiceDone": "Removed a service",
+  "deedRemoveServiceAsk": "{agent} wants to remove a service",
+  "@deedRemoveServiceAsk": {
     "placeholders": {
       "agent": {
         "type": "String"
@@ -8076,7 +8228,7 @@
   "noticeRunFailed": "It didn’t finish",
   "noticeServiceReachable": "Your agents can be reached",
   "@noticeServiceReachable": {
-    "description": "The permanent notification of Android"
+    "description": "The permanent notification of Android, and what the lock screen of an iPhone shows"
   },
   "noticeServiceReachableText": "You can stop this at any time.",
   "noticeServiceLinks": "Connected: {names}",
@@ -8114,7 +8266,7 @@
   "noticeStoppedText": "Something went wrong on this phone. Open the app to start them again.",
   "noticeStoppedRetryText": "Something went wrong on this phone. FlutterClaw tries again by itself. Open it to see more.",
   "@noticeStoppedRetryText": {
-    "description": "Below noticeStopped, on Android"
+    "description": "Below noticeStopped, while the app goes on in the background"
   },
   "noticeOutage": "Your agents were off",
   "@noticeOutage": {
@@ -8217,9 +8369,16 @@
   "noticeMessengerText": "Nobody gets an answer there until you have looked at it. Open FlutterClaw to see what is wrong.",
   "noticeUnreachable": "Your agents can’t be reached",
   "@noticeUnreachable": {
-    "description": "Android refused to start the app by itself"
+    "description": "Android or iOS does not let the app work in the background now"
   },
   "noticeUnreachableText": "Android doesn’t let FlutterClaw start by itself right now. It tries again later. If you open the app once, your agents can be reached at once.",
+  "@noticeUnreachableText": {
+    "description": "Below noticeUnreachable, on Android"
+  },
+  "noticeUnreachableApple": "iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.",
+  "@noticeUnreachableApple": {
+    "description": "Below noticeUnreachable, on an iPhone"
+  },
   "phoneReady": "Ready",
   "@phoneReady": {
     "description": "State of this phone as a machine: its agents can be used"
@@ -8339,7 +8498,7 @@
     "description": "The app applies a setting"
   },
   "phoneReachNote": "In a Wi-Fi network the connection is not encrypted. Use it only where you trust everybody, or use a VPN such as Tailscale. While apps are connected, this phone uses a little more battery.",
-  "phoneReachNoteIos": "In a Wi-Fi network the connection is not encrypted. Use it only where you trust everybody, or use a VPN such as Tailscale. iOS closes the connection when you leave the app.",
+  "phoneReachNoteIos": "In a Wi-Fi network the connection is not encrypted. Use it only where you trust everybody, or use a VPN such as Tailscale. Connections go on behind other apps while your agents answer all the time.",
   "phoneAddress": "Address of this phone",
   "@phoneAddress": {
     "description": "Header above the address"
@@ -8871,11 +9030,6 @@
     "description": "An Android phone that cannot run Linux"
   },
   "phoneLinuxCannotWhy": "This phone can’t run it. Your agents work with files, the web and everything else without it.",
-  "phoneLinuxLeftOut": "Not in the app from Google Play",
-  "@phoneLinuxLeftOut": {
-    "description": "The app from Google Play comes without Linux, although the phone could run it"
-  },
-  "phoneLinuxLeftOutWhy": "Google Play doesn’t let an app run programs that don’t come with it. The full edition of FlutterClaw can. It is on the page of the project on GitHub, not in the store.",
   "phoneSound": "What agents play",
   "@phoneSound": {
     "description": "Kind of notification in the settings of Android: the controls for music or a podcast that an agent plays"
@@ -9800,7 +9954,7 @@
       }
     }
   },
-  "routinesLateIos": "iOS decides when a routine runs while FlutterClaw is closed. That can be hours late, or not at all.",
+  "routinesLateIos": "A routine is on time while FlutterClaw is open or answers all the time. When iOS has closed the app, it can start hours late, or not at all.",
   "routinesLateAndroid": "It can start up to 10 minutes late, and up to an hour late while nobody uses the phone.",
   "routinesLateElsewhere": "If something must be on time, leave the phone on a charger with server mode open.",
   "routinesWaitBattery": "Waits for the battery",
@@ -10483,7 +10637,7 @@
   "searchWordsWebSearch": "internet, Google, Brave, Tavily, DuckDuckGo, SearXNG, search engine, API key",
   "searchWordsLinux": "terminal, shell, command line, sandbox, packages, Alpine",
   "searchWordsLending": "permissions, privacy, calendar, reminders, contacts, location, health, photos, camera, alarms, notifications, screen, clipboard",
-  "searchWordsApps": "accessibility, screen, tap, type, operate, control, automation, Google Play, wake, WhatsApp",
+  "searchWordsApps": "accessibility, screen, tap, type, operate, control, automation, wake, WhatsApp",
   "searchWordsLendingHistory": "log, what agents did, record, who used the camera, who used the location",
   "searchWordsNotifications": "alerts, sounds, badge, banners, quiet, push",
   "searchWordsVoice": "talk, speech, speaking, listening, microphone, dictation, read aloud, language of the voice",
@@ -10514,22 +10668,29 @@
   "@serverStart": {
     "description": "Button below “Not running” that lets this phone answer all the time again"
   },
-  "serverStartWhy": "You or Android stopped it. Until you start it, your agents answer only while the app is open.",
-  "serverWhileOpen": "On while the app is open",
-  "@serverWhileOpen": {
-    "description": "State of an iPhone as a server"
-  },
+  "serverStartWhy": "You or the phone stopped it. Until you start it, your agents answer only while the app is open.",
   "serverSwitch": "Answer all the time",
   "@serverSwitch": {
     "description": "Title of the big switch that makes this phone a server"
   },
   "serverSwitchOn": "Your agents work also when the app is closed and the screen is off. Android shows a notification for that.",
+  "@serverSwitchOn": {
+    "description": "Below serverSwitch while it is on, on Android"
+  },
+  "serverSwitchOnApple": "Your agents also work while you use other apps or the phone is locked.",
+  "@serverSwitchOnApple": {
+    "description": "Below serverSwitch while it is on, on an iPhone"
+  },
   "serverSwitchOff": "Your agents answer only while the app is open.",
   "serverCharging": "Only while charging",
   "@serverCharging": {
     "description": "Switch below “Answer all the time”"
   },
   "serverChargingWhy": "Without the charger, agents answer only while the app is open.",
+  "serverChargingWhyApple": "Without the charger, agents answer only while the app is open. When you connect it, open the app once.",
+  "@serverChargingWhyApple": {
+    "description": "Below serverCharging, on an iPhone"
+  },
   "serverSince": "On since {time}",
   "@serverSince": {
     "description": "Below the name of the phone while its agents answer all the time. {time} is a day and a time, inside a sentence: “yesterday, 23:10”",
@@ -10556,12 +10717,15 @@
   "serverStartedCharger": "The charger was connected then.",
   "serverStartedRecovery": "The app had stopped and came back by itself.",
   "serverStartedSystem": "Android had ended it and started it again.",
-  "serverApple": "iPhone lets no app work in the background for long. Agents here answer while the app is open. Messages that arrive in the meantime are answered when you open it.",
+  "serverApple": "iOS can end the app when others need the memory. A restart ends it too, and so does swiping it away. Open it once, and your agents answer again.",
+  "@serverApple": {
+    "description": "Below the switches “Answer all the time” and “Only while charging”, on an iPhone"
+  },
   "serverMode": "Server mode",
   "@serverMode": {
-    "description": "A page for an iPhone on a charger: it keeps the screen on, so that the agents always answer"
+    "description": "A page for an iPhone on a charger: it keeps the screen on and the app open, so that iOS does not end it"
   },
-  "serverModeWhy": "Keeps the app open on a charger, so that your agents always answer.",
+  "serverModeWhy": "Keeps the app open on a charger, so that iOS leaves it alone.",
   "serverModeOn": "Your agents answer",
   "@serverModeOn": {
     "description": "On a black page that stays on, below the time"
@@ -10593,7 +10757,7 @@
   },
   "serverModeLast": "Last activity: {facts}",
   "@serverModeLast": {
-    "description": "On a black page that stays on. {facts} is serverFacts with the name of an agent and a time: “Molty · 14:02”",
+    "description": "On a black page that stays on, and on the lock screen of an iPhone. {facts} is serverFacts with the name of an agent or a messenger and a time: “Molty · 14:02”",
     "placeholders": {
       "facts": {
         "type": "String"
@@ -10625,7 +10789,7 @@
     "description": "Display Auto-Lock and Never are names in the settings of iOS; use those of your language"
   },
   "serverSetupStay": "Do not leave the app",
-  "serverSetupStayWhy": "If you open another app or lock the phone, your agents wait. An answer that is being written has about half a minute to finish.",
+  "serverSetupStayWhy": "iOS can end an app that is not on the screen, for example when another one needs the memory.",
   "serverSetupPin": "Pin the app",
   "serverSetupPinWhy": "Android can keep one app on the screen. Look for “App pinning” in the security settings.",
   "@serverSetupPinWhy": {
@@ -10850,8 +11014,7 @@
   },
   "serverRunCharger": "Starts when the phone is on a charger",
   "serverRunOff": "Turned off. Agents answer only while the app is open.",
-  "serverRunNot": "It should run and does not. You or Android stopped it. Tap here to start it.",
-  "serverRunApple": "iPhone lets agents work only while the app is open. Server mode keeps it open.",
+  "serverRunNot": "It should run and does not. You or the phone stopped it. Tap here to start it.",
   "serverAccountFine": "{names} answers",
   "@serverAccountFine": {
     "description": "{names} is one company with AI models, or several: “OpenAI and Anthropic”",
@@ -11843,7 +12006,7 @@
   "settingsHelpComputerDo": "Set up a computer",
   "settingsHelpNoticeQ": "Why don’t I get notifications?",
   "settingsHelpNoticeAndroid": "Notifications have to be allowed for the app, and each kind has its own switch in the settings of your phone. Battery saving can delay them. Agents that answer messages need the app to stay available.",
-  "settingsHelpNoticeApple": "Notifications have to be allowed for the app. iPhone doesn’t let apps stay connected in the background, so agents on this phone answer while the app is open. On a charger, server mode keeps them awake.",
+  "settingsHelpNoticeApple": "Notifications have to be allowed for the app. Agents on this phone also work while you use other apps or the phone is locked. After a restart, or when iOS or you have ended the app, open it once.",
   "settingsHelpNoticeDo": "Check notifications",
   "settingsHelpSeeQ": "What can agents see on this phone?",
   "settingsHelpSeeA": "Only what you allow. Agents on this phone ask before they read your calendar or contacts, and the system asks for its own permission too. Agents on other machines get nothing until you lend them this phone.",
@@ -12082,13 +12245,9 @@
     "description": "Row and title. Whether the phone stays awake to answer at once, or saves battery"
   },
   "settingsSetReliabilityText": "This is about the time while the screen is off. It changes nothing if agents can be reached only while the app is open.",
-  "settingsSetReliabilityAuto": "The phone stays awake while it charges. On battery it sleeps where it can and looks at its connections every few minutes.",
+  "settingsSetReliabilityAuto": "The phone stays awake while it charges, and on battery while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes.",
   "@settingsSetReliabilityAuto": {
-    "description": "What happens without a choice, in the edition from Google Play"
-  },
-  "settingsSetReliabilityAutoFull": "The phone stays awake while it charges, and on battery while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes.",
-  "@settingsSetReliabilityAutoFull": {
-    "description": "The same as settingsSetReliabilityAuto, in the edition from GitHub"
+    "description": "What happens without a choice"
   },
   "settingsSetReliabilityMaximum": "Always at once",
   "settingsSetReliabilityMaximumMore": "The phone never sleeps. Best on a charger: it needs much more battery.",
@@ -12246,6 +12405,11 @@
   "toolsetAutomationMore": "Remind you, and work at set times",
   "toolsetAgents": "Agents",
   "toolsetAgentsMore": "Make, change and delete agents",
+  "toolsetServices": "Services",
+  "@toolsetServices": {
+    "description": "Services such as notes or a home server, whose tools the agent can use"
+  },
+  "toolsetServicesMore": "Connect services that bring more tools, and remove them",
   "toolsetMessaging": "Messages",
   "toolsetMessagingMore": "Write to you and others in your messengers",
   "toolsetMedia": "Pictures",
@@ -12540,9 +12704,9 @@
   "@welcomeServerAbout": {
     "description": "Below welcomeServer, on Android"
   },
-  "welcomeServerAboutApple": "Your agent lives here and answers while the app is open. Server mode keeps it open, on a phone that stays on a charger.",
+  "welcomeServerAboutApple": "Your agent lives here and also answers while you use other apps or the phone is locked. If iOS ends the app, open it once. Keep the phone online, and on a charger if you can.",
   "@welcomeServerAboutApple": {
-    "description": "Below welcomeServer, on an iPhone. Quotes serverMode"
+    "description": "Below welcomeServer, on an iPhone"
   },
   "welcomeServerNotices": "Notifications",
   "welcomeServerNoticesWhy": "Your agent can ask you, and you hear when something is wrong. Tap to allow them.",
@@ -12777,7 +12941,7 @@
       }
     }
   },
-  "welcomeNoteRoutinesAbout": "{reason, select, schedule{The schedule could not be read.} dayAndWeekday{The schedule would now mean other days.} dormant{The agent was not in use, so they did not run before either.} missed{The date has passed.} task{The task was empty or too long.} tooMany{There are more than this version runs.} other{Check them before you turn them on.}}",
+  "welcomeNoteRoutinesAbout": "{reason, select, schedule{The schedule could not be read.} dayAndWeekday{The schedule would now mean other days.} dormant{The agent was not in use, so they did not run before either.} missed{The old version stopped while it was running, so it may be done already.} task{The task was empty or too long.} tooMany{There are more than this version runs.} other{Check them before you turn them on.}}",
   "@welcomeNoteRoutinesAbout": {
     "description": "Why one or several routines are paused",
     "placeholders": {
@@ -12813,9 +12977,9 @@
     }
   },
   "welcomeNotePlaceAbout": "Open the routine and allow the location, also while the app is closed.",
-  "welcomeNotePlaceMissing": "This edition can’t notice places, so it does not run. The edition from GitHub can.",
+  "welcomeNotePlaceMissing": "This phone can’t notice places, so it does not run.",
   "@welcomeNotePlaceMissing": {
-    "description": "Below welcomeNotePlace, in the app from the Play Store. “It” is the routine"
+    "description": "Below welcomeNotePlace, on a phone without a location. “It” is the routine"
   },
   "welcomeNoteLeftOut": "“{name}” is not among your routines",
   "@welcomeNoteLeftOut": {
@@ -12855,7 +13019,30 @@
     }
   },
   "welcomeNoteAsksAbout": "Until now, everybody could write to your agent.",
-  "welcomeNoteGroups": "Groups on {channel} are off",
+  "welcomeNoteOpen": "Everybody can still write to your agent on {channel}",
+  "@welcomeNoteOpen": {
+    "description": "{channel} is a messenger, such as Telegram",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "welcomeNoteOpenAbout": "As you had chosen. People you haven’t added can now only chat and have it look things up on the web. They get nothing of your phone, your files or its memory.",
+  "@welcomeNoteOpenAbout": {
+    "description": "it and its: the agent"
+  },
+  "welcomeNoteListed": "On {channel}, only people you add get an answer",
+  "@welcomeNoteListed": {
+    "description": "{channel} is a messenger that is linked with the owner’s own number",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "welcomeNoteListedAbout": "Until now, others who wrote to you got a code or an answer. Now they notice nothing.",
+  "welcomeNoteGroups": "Groups on {channel} go on",
   "@welcomeNoteGroups": {
     "placeholders": {
       "channel": {
@@ -12863,7 +13050,7 @@
       }
     }
   },
-  "welcomeNoteGroupsAbout": "Allow each group in which your agent may answer.",
+  "welcomeNoteGroupsAbout": "Your agent answers where it did before. In a group it now only talks, searches the web and reads pages. You can turn off each group on the page of the messenger.",
   "welcomeNoteChannel": "{channel} has to be linked again",
   "@welcomeNoteChannel": {
     "placeholders": {
@@ -12916,9 +13103,17 @@
   },
   "welcomeNoteModelAll": "The default model has changed",
   "welcomeNoteModelAbout": "The one from before is not available any more.",
-  "welcomeNoteReach": "Other devices can’t reach your agents for now",
-  "welcomeNoteReachAbout": "Allow it on the page “Server”, under “Apps and computers”.",
+  "welcomeNoteReach": "Your network can still reach this phone",
+  "welcomeNoteReachAbout": "It was open to other devices before, and still is for who has a key. You can change that on the page “Server”, under “Apps and computers”.",
   "@welcomeNoteReachAbout": {
+    "description": "Quotes appServer and serverConnections"
+  },
+  "welcomeNoteGatewayKey": "Programs need a new key for this phone",
+  "@welcomeNoteGatewayKey": {
+    "description": "The key that other programs used to reach the agents on this phone is not accepted any more"
+  },
+  "welcomeNoteGatewayKeyAbout": "The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.",
+  "@welcomeNoteGatewayKeyAbout": {
     "description": "Quotes appServer and serverConnections"
   },
   "welcomeNoteSearch": "Your agents search the web with another service",
@@ -12953,25 +13148,8 @@
   "welcomeNotePluginsAbout": "Skills and services do this now.",
   "welcomeNoteBrowser": "Sign in to websites again",
   "welcomeNoteBrowserAbout": "What the browser of your agents was signed in to was not moved.",
-  "welcomeNoteClawHub": "You are signed out of ClawHub",
-  "welcomeNoteClawHubAbout": "Your agents can only use what is public there.",
-  "welcomeNoteWebhook": "Programs that send tasks need a new address",
-  "welcomeNoteWebhookAbout": "It ends with :8642/v1/tasks. Let other agents connect under “This phone” to turn it on. The key stays the same.",
-  "@welcomeNoteWebhookAbout": {
-    "description": "Below welcomeNoteWebhook: other programs start an agent by calling an address (a webhook). Its beginning is the address of the phone, as before. Keep “:8642/v1/tasks”"
-  },
   "welcomeNoteSignal": "New Signal messages start new chats",
   "welcomeNoteSignalAbout": "The old chats are still there to read.",
-  "welcomeNotePlay": "Some things are not in this version",
-  "welcomeNotePlayAbout": "It can’t control other apps, notice places or run Linux commands.",
-  "welcomeNoteAppleMessengers": "Messengers are answered while the app is open",
-  "@welcomeNoteAppleMessengers": {
-    "description": "Title of a note on an iPhone. The old version also answered for a while after the app was closed"
-  },
-  "welcomeNoteAppleMessengersAbout": "Server mode keeps it open on a charger. Tap here to try it.",
-  "@welcomeNoteAppleMessengersAbout": {
-    "description": "Quotes serverMode. “It” is the app"
-  },
   "welcomeNoteApple": "Linux is not in this version",
   "welcomeNoteAppleAbout": "Your agents can’t run commands on this device any more.",
   "whenNow": "now",

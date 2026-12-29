@@ -1,7 +1,14 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:meta/meta.dart';
 
-enum ChatKind { direct, group }
+enum ChatKind {
+  direct,
+  group,
+
+  /// A direct chat with somebody whom the owner has not let in, where everybody
+  /// gets an answer. Only the core says so: an adapter reports it as [direct].
+  stranger,
+}
 
 /// A conversation on a channel.
 @immutable
@@ -20,6 +27,9 @@ final class ChatRef {
   /// Topic or thread, when it is a conversation of its own.
   final String? threadId;
   final String? title;
+
+  ChatRef withKind(ChatKind kind) =>
+      ChatRef(id: id, kind: kind, threadId: threadId, title: title);
 }
 
 /// Somebody on a channel.
@@ -125,6 +135,9 @@ sealed class ChannelEvent {
 
   /// When it happened, according to the service.
   final DateTime at;
+
+  /// The same in [chat].
+  ChannelEvent inChat(ChatRef chat);
 }
 
 final class MessageReceived extends ChannelEvent {
@@ -170,6 +183,20 @@ final class MessageReceived extends ChannelEvent {
   /// Whether the message addresses the bot: a direct chat, a mention, a reply to
   /// one of its messages, or a command.
   final bool isForUs;
+
+  @override
+  MessageReceived inChat(ChatRef chat) => MessageReceived(
+    id: id,
+    chat: chat,
+    sender: sender,
+    at: at,
+    messageId: messageId,
+    text: text,
+    files: files,
+    quoted: quoted,
+    forwarded: forwarded,
+    isForUs: isForUs,
+  );
 }
 
 /// The user tapped a button of an earlier question.
@@ -186,6 +213,16 @@ final class ButtonPressed extends ChannelEvent {
   /// `ChannelButton.value` of the button. Can be forged on some channels.
   final String value;
   final String? messageId;
+
+  @override
+  ButtonPressed inChat(ChatRef chat) => ButtonPressed(
+    id: id,
+    chat: chat,
+    sender: sender,
+    at: at,
+    value: value,
+    messageId: messageId,
+  );
 }
 
 /// The user stopped the answer in progress with a control of the channel.
@@ -196,4 +233,24 @@ final class StopRequested extends ChannelEvent {
     required super.sender,
     required super.at,
   });
+
+  @override
+  StopRequested inChat(ChatRef chat) =>
+      StopRequested(id: id, chat: chat, sender: sender, at: at);
+}
+
+/// The owner wrote to [sender] themselves, from the account that the agent
+/// shares with them. So what the agent is still working on for that person comes
+/// too late.
+final class AnsweredByOwner extends ChannelEvent {
+  const AnsweredByOwner({
+    required super.id,
+    required super.chat,
+    required super.sender,
+    required super.at,
+  });
+
+  @override
+  AnsweredByOwner inChat(ChatRef chat) =>
+      AnsweredByOwner(id: id, chat: chat, sender: sender, at: at);
 }

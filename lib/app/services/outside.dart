@@ -22,8 +22,8 @@ abstract interface class Outside {
   Future<void> openSystemSettings();
 
   /// Lets the user decide that Android does not hold the app back to save
-  /// battery: with a question of the system where this edition may ask it, and on
-  /// its page otherwise. Throws `TroubleKind.unsupported` on iOS.
+  /// battery: with a question of the system, and on its page where there is no
+  /// such question. Throws `TroubleKind.unsupported` on iOS.
   Future<void> askForBackground();
 
   /// Whether Android leaves this app alone in the background. False when it holds
@@ -34,8 +34,8 @@ abstract interface class Outside {
   /// if that was in the last days. Null otherwise, and when nobody can tell.
   Future<UnwantedStop?> lastUnwantedStop();
 
-  /// Since when Android keeps the agents running and why, and whether they were
-  /// gone before that. Null while its service does not run, and on iOS.
+  /// Since when the system keeps the agents running and why, and whether they were
+  /// gone before that, which only Android tells. Null while it does not.
   Future<ServiceRun?> serviceRun();
 
   /// Keeps the screen from turning off by itself, for as long as the app is open.

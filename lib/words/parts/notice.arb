@@ -52,7 +52,7 @@
   "noticeRunFailed": "It didn’t finish",
   "noticeServiceReachable": "Your agents can be reached",
   "@noticeServiceReachable": {
-    "description": "The permanent notification of Android"
+    "description": "The permanent notification of Android, and what the lock screen of an iPhone shows"
   },
   "noticeServiceReachableText": "You can stop this at any time.",
   "noticeServiceLinks": "Connected: {names}",
@@ -90,7 +90,7 @@
   "noticeStoppedText": "Something went wrong on this phone. Open the app to start them again.",
   "noticeStoppedRetryText": "Something went wrong on this phone. FlutterClaw tries again by itself. Open it to see more.",
   "@noticeStoppedRetryText": {
-    "description": "Below noticeStopped, on Android"
+    "description": "Below noticeStopped, while the app goes on in the background"
   },
   "noticeOutage": "Your agents were off",
   "@noticeOutage": {
@@ -193,7 +193,14 @@
   "noticeMessengerText": "Nobody gets an answer there until you have looked at it. Open FlutterClaw to see what is wrong.",
   "noticeUnreachable": "Your agents can’t be reached",
   "@noticeUnreachable": {
-    "description": "Android refused to start the app by itself"
+    "description": "Android or iOS does not let the app work in the background now"
   },
-  "noticeUnreachableText": "Android doesn’t let FlutterClaw start by itself right now. It tries again later. If you open the app once, your agents can be reached at once."
+  "noticeUnreachableText": "Android doesn’t let FlutterClaw start by itself right now. It tries again later. If you open the app once, your agents can be reached at once.",
+  "@noticeUnreachableText": {
+    "description": "Below noticeUnreachable, on Android"
+  },
+  "noticeUnreachableApple": "iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.",
+  "@noticeUnreachableApple": {
+    "description": "Below noticeUnreachable, on an iPhone"
+  }
 }

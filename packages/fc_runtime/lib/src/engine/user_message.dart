@@ -25,8 +25,7 @@ MessageDraft userMessage(
   required Principal by,
   required String turnId,
 }) {
-  final isGroup = isGroupChat(session);
-  final hasStrangers = isGroup || by.surface == Surface.group;
+  final hasStrangers = isGroupChat(session) || by.surface == Surface.group;
   final author = _authorOf(prompt.authorName);
   return MessageDraft(
     role: 'user',

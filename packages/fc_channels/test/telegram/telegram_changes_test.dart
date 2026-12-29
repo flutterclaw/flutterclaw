@@ -21,7 +21,7 @@ void main() {
       adapter,
       const DeliveryTarget(channel: 'telegram', chatId: '7'),
       change,
-      text,
+      text: text,
     ),
   );
 
@@ -71,6 +71,19 @@ void main() {
       await change(MessageChange.edit('100'), 'word ' * 2000),
       'refused: The text is too long for one message.',
     );
+  });
+
+  test('corrects without the marks that Telegram does not take', () async {
+    server
+      ..answer(
+        'editMessageText',
+        Answer.error(400, "Bad Request: can't parse entities: wrong offset"),
+      )
+      ..answer('editMessageText', Answer.ok(true));
+    expect(await change(MessageChange.edit('100'), '**At 8**'), ['100']);
+    final last = server.of('editMessageText').last.params;
+    expect(last['text'], 'At 8');
+    expect(last['entities'], isNull);
   });
 
   test('deletes each part, and what is gone counts as deleted', () async {

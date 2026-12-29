@@ -2163,6 +2163,36 @@ class WordsEn extends Words {
   String get agentsSkillsPopular => 'Popular';
 
   @override
+  String get agentsHub => 'Your ClawHub account';
+
+  @override
+  String get agentsHubText =>
+      'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.';
+
+  @override
+  String get agentsHubGet => 'Get a token';
+
+  @override
+  String get agentsHubToken => 'Token';
+
+  @override
+  String get agentsHubTokenText =>
+      'It stays in this phone’s secure storage and is only sent to ClawHub.';
+
+  @override
+  String get agentsHubNotToken => 'A token has no spaces. Copy it again.';
+
+  @override
+  String get agentsHubUnknown =>
+      'ClawHub doesn’t know this token. Copy it again, or make a new one.';
+
+  @override
+  String get agentsHubSignedIn => 'Signed in';
+
+  @override
+  String get agentsHubSignOut => 'Sign out of ClawHub';
+
+  @override
   String agentsSkillsFindMore(String name) {
     return 'Made by other people. Each one is checked before $name uses it.';
   }
@@ -2614,6 +2644,13 @@ class WordsEn extends Words {
   String get appsRemove => 'Remove';
 
   @override
+  String get appsAbove => 'Open apps at any time';
+
+  @override
+  String get appsAboveMore =>
+      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+
+  @override
   String get appsAway => 'When you are not there';
 
   @override
@@ -2630,43 +2667,6 @@ class WordsEn extends Words {
   @override
   String get appsWakeLock =>
       'A phone with a PIN, a pattern or a fingerprint stays locked, and agents can’t use other apps until you unlock it. A lock that opens with a swipe is no obstacle.';
-
-  @override
-  String get appsStoreTitle => 'Not in this edition';
-
-  @override
-  String get appsStoreText =>
-      'Google Play doesn’t allow apps like this one to tap and read in other apps. The edition from GitHub can do it.';
-
-  @override
-  String get appsStoreGet => 'See the edition on GitHub';
-
-  @override
-  String get appsStoreMove =>
-      'It takes the place of this app and keeps its data. If the phone refuses to install it, remove this app first. That deletes its data, so make a backup under Storage before.';
-
-  @override
-  String get appsStoreCan => 'What works here';
-
-  @override
-  String get appsStoreOpen => 'Open apps and links';
-
-  @override
-  String get appsStoreOpenMore =>
-      'Your agent brings an app, a page or a place on the map to the screen.';
-
-  @override
-  String get appsStoreShare => 'Prepare and hand over';
-
-  @override
-  String get appsStoreShareMore =>
-      'A message, a mail or a file, which you send yourself';
-
-  @override
-  String get appsStoreClock => 'Alarms, timers, calendar and music';
-
-  @override
-  String get appsStoreClockMore => 'Without opening the other app';
 
   @override
   String get askAllowed => 'You allowed it';
@@ -2989,7 +2989,7 @@ class WordsEn extends Words {
 
   @override
   String get channelsBackgroundIos =>
-      'iPhones don’t keep apps connected in the background. Messages get an answer while FlutterClaw is open.';
+      'Messages are also answered while you use other apps or the phone is locked. If iOS has ended the app, open it once.';
 
   @override
   String get channelsBackgroundAndroid =>
@@ -3139,7 +3139,7 @@ class WordsEn extends Words {
 
   @override
   String get channelsWhatsappSelfText =>
-      'You write to your agent in your chat with yourself. It doesn’t see your other chats, and nobody else gets an answer.';
+      'You write to your agent in your chat with yourself. Nobody else gets an answer or notices anything until you add them, and your agent doesn’t see your other chats.';
 
   @override
   String get channelsWhatsappOther => 'A number for the agent';
@@ -3153,7 +3153,7 @@ class WordsEn extends Words {
 
   @override
   String get channelsWhatsappRiskText =>
-      'WhatsApp does not allow unofficial programs like this one, and it may block a number that uses one. Don’t link a number you can’t do without.';
+      'WhatsApp does not allow unofficial programs like this one, and it may block a number that uses one, above all one that writes to many strangers. Don’t link a number you can’t do without.';
 
   @override
   String get channelsWhatsappPhone => 'The number';
@@ -3482,7 +3482,7 @@ class WordsEn extends Words {
 
   @override
   String get channelsAnswersText =>
-      'Everybody who may write here talks to this agent, with its memory and its tools.';
+      'Everybody you let in talks to this agent, with its memory and its tools.';
 
   @override
   String get channelsNoAgent => 'Choose an agent';
@@ -3502,6 +3502,10 @@ class WordsEn extends Words {
       'New people get a greeting and wait until you let them in';
 
   @override
+  String get channelsPolicyAskOwn =>
+      'Everybody who writes to you for the first time is told that you have to accept them, also friends and family';
+
+  @override
   String get channelsPolicyList => 'Only people on the list';
 
   @override
@@ -3509,11 +3513,37 @@ class WordsEn extends Words {
       'Nobody else gets an answer, and you don’t hear about them';
 
   @override
+  String get channelsPolicyListOwn =>
+      'Nobody else gets an answer or notices anything, and your agent doesn’t see what they write';
+
+  @override
+  String get channelsPolicyOpen => 'Everybody';
+
+  @override
+  String get channelsPolicyOpenText =>
+      'Whoever writes gets an answer, also people you don’t know';
+
+  @override
+  String get channelsPolicyOpenTitle => 'Answer everybody?';
+
+  @override
+  String channelsPolicyOpenWarning(int count, int hours) {
+    return 'Every answer costs you what your AI provider charges, whoever wrote. People who are not on your list can chat with your agent and have it look things up on the web. They don’t get its memory, your files or anything else of this phone. After $count messages from one of them within an hour, your agent is silent in that chat for $hours hours.';
+  }
+
+  @override
+  String get channelsPolicyOpenNow => 'Answer everybody';
+
+  @override
   String get channelsPolicyOff => 'No direct messages';
 
   @override
   String get channelsPolicyOffText =>
       'Nobody gets an answer to a direct message, not even you. Groups still work';
+
+  @override
+  String get channelsPolicyOffOwn =>
+      'Your agent answers only in your chat with yourself and in the groups below';
 
   @override
   String get channelsOwners => 'Owners';
@@ -3527,6 +3557,10 @@ class WordsEn extends Words {
   @override
   String get channelsGroupsText =>
       'Everybody in these groups can write to your agent.';
+
+  @override
+  String get channelsGroupsOther =>
+      'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.';
 
   @override
   String get channelsOnlyMentioned => 'Answers when somebody mentions it';
@@ -3543,14 +3577,14 @@ class WordsEn extends Words {
 
   @override
   String get channelsReadReceiptsText =>
-      'People see it on the messages your agent answers';
+      'People see the blue ticks and that your agent is typing, on the messages it answers';
 
   @override
   String get channelsSigned => 'Name above its answers';
 
   @override
   String get channelsSignedText =>
-      'Without it, answers look as if you wrote them yourself';
+      'Without it, answers look as if you wrote them yourself, also to other people';
 
   @override
   String get channelsVoiceReplies => 'Answer voice notes aloud';
@@ -3657,7 +3691,7 @@ class WordsEn extends Words {
 
   @override
   String get channelsFirstSelfText =>
-      'In WhatsApp, open the chat with yourself and write there. Your agent answers in it.';
+      'In WhatsApp, open the chat with yourself and write there. Your agent answers in it. If it should also answer other people, add them below.';
 
   @override
   String get channelsFirstSelfOpen => 'Open the chat with yourself';
@@ -3675,6 +3709,10 @@ class WordsEn extends Words {
   @override
   String get channelsNobody =>
       'The list is empty, so nobody gets an answer. Choose “Ask me about new people” until you have written to the bot yourself.';
+
+  @override
+  String get channelsNobodyOwn =>
+      'The list is empty, so your agent answers only in your chat with yourself.';
 
   @override
   String get channelsAddOwner => 'Add yourself';
@@ -3749,10 +3787,6 @@ class WordsEn extends Words {
       'Your Signal server lists its groups under /v1/groups/ and its number. Copy the ID that begins with “group.”.';
 
   @override
-  String get channelsFindWhatsappGroup =>
-      'WhatsApp does not show the ID of a group. It is easier to add the number to the group and to mention it there: the group then appears here and in the inbox.';
-
-  @override
   String get channelsNotTelegramPerson =>
       'Only the number works here, not a name or a @username.';
 
@@ -3778,9 +3812,6 @@ class WordsEn extends Words {
 
   @override
   String get channelsNotSignalGroup => 'The ID of a group begins with “group.”';
-
-  @override
-  String get channelsNotWhatsappGroup => 'The ID of a group ends with “@g.us”.';
 
   @override
   String get channelsNotId => 'An ID has no spaces.';
@@ -3827,6 +3858,33 @@ class WordsEn extends Words {
 
   @override
   String get channelsGroupGone => 'This group is not here any more';
+
+  @override
+  String get channelsPeopleOwn =>
+      'When one of them writes to you, your agent answers in your chat with them. They can ask it for anything it is able to do. What needs your permission still waits for you, and only you can give it.';
+
+  @override
+  String get channelsGroupsOwn =>
+      'In a group you add, your agent answers when somebody mentions you. In all others it does nothing.';
+
+  @override
+  String channelsNoGroups(String messenger) {
+    return 'This account is in no other group on $messenger.';
+  }
+
+  @override
+  String channelsGroupSize(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get channelsSaveForLater => 'Save and connect later';
 
   @override
   String get channelsPeopleText =>
@@ -4905,6 +4963,28 @@ class WordsEn extends Words {
   }
 
   @override
+  String get chatFirstAsk => 'How would you like to begin?';
+
+  @override
+  String chatFirstAskMore(String agent) {
+    return '$agent wants to get to know you';
+  }
+
+  @override
+  String get chatFirstWrite => 'Write';
+
+  @override
+  String chatFirstWriteMore(String agent) {
+    return '$agent says hello here in the chat';
+  }
+
+  @override
+  String get chatFirstTalk => 'Talk';
+
+  @override
+  String get chatFirstTalkMore => 'Like a short call';
+
+  @override
   String get chatIdeaMeet => 'Get to know me';
 
   @override
@@ -5289,6 +5369,10 @@ class WordsEn extends Words {
       'Your agents answer in WhatsApp and other messengers, also while the app is closed.';
 
   @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
+
+  @override
   String get chatsNewsOpen =>
       'Your agents answer in WhatsApp and other messengers while the app is open.';
 
@@ -5597,6 +5681,39 @@ class WordsEn extends Words {
   @override
   String deedChangeAgentsAsk(String agent) {
     return '$agent wants to change your agents';
+  }
+
+  @override
+  String get deedReadServicesNow => 'Looking at the services';
+
+  @override
+  String get deedReadServicesDone => 'Looked at the services';
+
+  @override
+  String deedReadServicesAsk(String agent) {
+    return '$agent wants to see your services';
+  }
+
+  @override
+  String get deedAddServiceNow => 'Connecting a service';
+
+  @override
+  String get deedAddServiceDone => 'Connected a service';
+
+  @override
+  String deedAddServiceAsk(String agent) {
+    return '$agent wants to connect a service';
+  }
+
+  @override
+  String get deedRemoveServiceNow => 'Removing a service';
+
+  @override
+  String get deedRemoveServiceDone => 'Removed a service';
+
+  @override
+  String deedRemoveServiceAsk(String agent) {
+    return '$agent wants to remove a service';
   }
 
   @override
@@ -7912,6 +8029,10 @@ class WordsEn extends Words {
       'Android doesn’t let FlutterClaw start by itself right now. It tries again later. If you open the app once, your agents can be reached at once.';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => 'Ready';
 
   @override
@@ -8034,7 +8155,7 @@ class WordsEn extends Words {
 
   @override
   String get phoneReachNoteIos =>
-      'In a Wi-Fi network the connection is not encrypted. Use it only where you trust everybody, or use a VPN such as Tailscale. iOS closes the connection when you leave the app.';
+      'In a Wi-Fi network the connection is not encrypted. Use it only where you trust everybody, or use a VPN such as Tailscale. Connections go on behind other apps while your agents answer all the time.';
 
   @override
   String get phoneAddress => 'Address of this phone';
@@ -8647,13 +8768,6 @@ class WordsEn extends Words {
   @override
   String get phoneLinuxCannotWhy =>
       'This phone can’t run it. Your agents work with files, the web and everything else without it.';
-
-  @override
-  String get phoneLinuxLeftOut => 'Not in the app from Google Play';
-
-  @override
-  String get phoneLinuxLeftOutWhy =>
-      'Google Play doesn’t let an app run programs that don’t come with it. The full edition of FlutterClaw can. It is on the page of the project on GitHub, not in the store.';
 
   @override
   String get phoneSound => 'What agents play';
@@ -9421,7 +9535,7 @@ class WordsEn extends Words {
 
   @override
   String get routinesLateIos =>
-      'iOS decides when a routine runs while FlutterClaw is closed. That can be hours late, or not at all.';
+      'A routine is on time while FlutterClaw is open or answers all the time. When iOS has closed the app, it can start hours late, or not at all.';
 
   @override
   String get routinesLateAndroid =>
@@ -10163,7 +10277,7 @@ class WordsEn extends Words {
 
   @override
   String get searchWordsApps =>
-      'accessibility, screen, tap, type, operate, control, automation, Google Play, wake, WhatsApp';
+      'accessibility, screen, tap, type, operate, control, automation, wake, WhatsApp';
 
   @override
   String get searchWordsLendingHistory =>
@@ -10221,10 +10335,7 @@ class WordsEn extends Words {
 
   @override
   String get serverStartWhy =>
-      'You or Android stopped it. Until you start it, your agents answer only while the app is open.';
-
-  @override
-  String get serverWhileOpen => 'On while the app is open';
+      'You or the phone stopped it. Until you start it, your agents answer only while the app is open.';
 
   @override
   String get serverSwitch => 'Answer all the time';
@@ -10232,6 +10343,10 @@ class WordsEn extends Words {
   @override
   String get serverSwitchOn =>
       'Your agents work also when the app is closed and the screen is off. Android shows a notification for that.';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff =>
@@ -10243,6 +10358,10 @@ class WordsEn extends Words {
   @override
   String get serverChargingWhy =>
       'Without the charger, agents answer only while the app is open.';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10273,14 +10392,14 @@ class WordsEn extends Words {
 
   @override
   String get serverApple =>
-      'iPhone lets no app work in the background for long. Agents here answer while the app is open. Messages that arrive in the meantime are answered when you open it.';
+      'iOS can end the app when others need the memory. A restart ends it too, and so does swiping it away. Open it once, and your agents answer again.';
 
   @override
   String get serverMode => 'Server mode';
 
   @override
   String get serverModeWhy =>
-      'Keeps the app open on a charger, so that your agents always answer.';
+      'Keeps the app open on a charger, so that iOS leaves it alone.';
 
   @override
   String get serverModeOn => 'Your agents answer';
@@ -10360,7 +10479,7 @@ class WordsEn extends Words {
 
   @override
   String get serverSetupStayWhy =>
-      'If you open another app or lock the phone, your agents wait. An answer that is being written has about half a minute to finish.';
+      'iOS can end an app that is not on the screen, for example when another one needs the memory.';
 
   @override
   String get serverSetupPin => 'Pin the app';
@@ -10627,11 +10746,7 @@ class WordsEn extends Words {
 
   @override
   String get serverRunNot =>
-      'It should run and does not. You or Android stopped it. Tap here to start it.';
-
-  @override
-  String get serverRunApple =>
-      'iPhone lets agents work only while the app is open. Server mode keeps it open.';
+      'It should run and does not. You or the phone stopped it. Tap here to start it.';
 
   @override
   String serverAccountFine(String names) {
@@ -11869,7 +11984,7 @@ class WordsEn extends Words {
 
   @override
   String get settingsHelpNoticeApple =>
-      'Notifications have to be allowed for the app. iPhone doesn’t let apps stay connected in the background, so agents on this phone answer while the app is open. On a charger, server mode keeps them awake.';
+      'Notifications have to be allowed for the app. Agents on this phone also work while you use other apps or the phone is locked. After a restart, or when iOS or you have ended the app, open it once.';
 
   @override
   String get settingsHelpNoticeDo => 'Check notifications';
@@ -12193,10 +12308,6 @@ class WordsEn extends Words {
 
   @override
   String get settingsSetReliabilityAuto =>
-      'The phone stays awake while it charges. On battery it sleeps where it can and looks at its connections every few minutes.';
-
-  @override
-  String get settingsSetReliabilityAutoFull =>
       'The phone stays awake while it charges, and on battery while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes.';
 
   @override
@@ -12419,6 +12530,13 @@ class WordsEn extends Words {
 
   @override
   String get toolsetAgentsMore => 'Make, change and delete agents';
+
+  @override
+  String get toolsetServices => 'Services';
+
+  @override
+  String get toolsetServicesMore =>
+      'Connect services that bring more tools, and remove them';
 
   @override
   String get toolsetMessaging => 'Messages';
@@ -12775,7 +12893,7 @@ class WordsEn extends Words {
 
   @override
   String get welcomeServerAboutApple =>
-      'Your agent lives here and answers while the app is open. Server mode keeps it open, on a phone that stays on a charger.';
+      'Your agent lives here and also answers while you use other apps or the phone is locked. If iOS ends the app, open it once. Keep the phone online, and on a charger if you can.';
 
   @override
   String get welcomeServerNotices => 'Notifications';
@@ -13082,7 +13200,7 @@ class WordsEn extends Words {
       'schedule': 'The schedule could not be read.',
       'dayAndWeekday': 'The schedule would now mean other days.',
       'dormant': 'The agent was not in use, so they did not run before either.',
-      'missed': 'The date has passed.',
+      'missed': 'The old version stopped while it was running, so it may be done already.',
       'task': 'The task was empty or too long.',
       'tooMany': 'There are more than this version runs.',
       'other': 'Check them before you turn them on.',
@@ -13119,7 +13237,7 @@ class WordsEn extends Words {
 
   @override
   String get welcomeNotePlaceMissing =>
-      'This edition can’t notice places, so it does not run. The edition from GitHub can.';
+      'This phone can’t notice places, so it does not run.';
 
   @override
   String welcomeNoteLeftOut(String name) {
@@ -13155,13 +13273,31 @@ class WordsEn extends Words {
       'Until now, everybody could write to your agent.';
 
   @override
+  String welcomeNoteOpen(String channel) {
+    return 'Everybody can still write to your agent on $channel';
+  }
+
+  @override
+  String get welcomeNoteOpenAbout =>
+      'As you had chosen. People you haven’t added can now only chat and have it look things up on the web. They get nothing of your phone, your files or its memory.';
+
+  @override
+  String welcomeNoteListed(String channel) {
+    return 'On $channel, only people you add get an answer';
+  }
+
+  @override
+  String get welcomeNoteListedAbout =>
+      'Until now, others who wrote to you got a code or an answer. Now they notice nothing.';
+
+  @override
   String welcomeNoteGroups(String channel) {
-    return 'Groups on $channel are off';
+    return 'Groups on $channel go on';
   }
 
   @override
   String get welcomeNoteGroupsAbout =>
-      'Allow each group in which your agent may answer.';
+      'Your agent answers where it did before. In a group it now only talks, searches the web and reads pages. You can turn off each group on the page of the messenger.';
 
   @override
   String welcomeNoteChannel(String channel) {
@@ -13215,12 +13351,18 @@ class WordsEn extends Words {
       'The one from before is not available any more.';
 
   @override
-  String get welcomeNoteReach =>
-      'Other devices can’t reach your agents for now';
+  String get welcomeNoteReach => 'Your network can still reach this phone';
 
   @override
   String get welcomeNoteReachAbout =>
-      'Allow it on the page “Server”, under “Apps and computers”.';
+      'It was open to other devices before, and still is for who has a key. You can change that on the page “Server”, under “Apps and computers”.';
+
+  @override
+  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+
+  @override
+  String get welcomeNoteGatewayKeyAbout =>
+      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
 
   @override
   String get welcomeNoteSearch =>
@@ -13259,40 +13401,10 @@ class WordsEn extends Words {
       'What the browser of your agents was signed in to was not moved.';
 
   @override
-  String get welcomeNoteClawHub => 'You are signed out of ClawHub';
-
-  @override
-  String get welcomeNoteClawHubAbout =>
-      'Your agents can only use what is public there.';
-
-  @override
-  String get welcomeNoteWebhook =>
-      'Programs that send tasks need a new address';
-
-  @override
-  String get welcomeNoteWebhookAbout =>
-      'It ends with :8642/v1/tasks. Let other agents connect under “This phone” to turn it on. The key stays the same.';
-
-  @override
   String get welcomeNoteSignal => 'New Signal messages start new chats';
 
   @override
   String get welcomeNoteSignalAbout => 'The old chats are still there to read.';
-
-  @override
-  String get welcomeNotePlay => 'Some things are not in this version';
-
-  @override
-  String get welcomeNotePlayAbout =>
-      'It can’t control other apps, notice places or run Linux commands.';
-
-  @override
-  String get welcomeNoteAppleMessengers =>
-      'Messengers are answered while the app is open';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'Server mode keeps it open on a charger. Tap here to try it.';
 
   @override
   String get welcomeNoteApple => 'Linux is not in this version';
