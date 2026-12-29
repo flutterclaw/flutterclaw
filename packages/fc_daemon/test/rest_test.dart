@@ -52,7 +52,12 @@ void main() {
     final routines = {for (final job in runtime.cron.jobs()) job.id: job};
     expect(routines['read-news']!.nextRunAt, isNotNull);
     expect(routines['default-heartbeat']!.nextRunAt, isNotNull);
-    expect(routines['monday']!.nextRunAt, DateTime.utc(2027, 1, 4, 9));
+    // The first Monday, whatever the time zone of this computer is.
+    final monday = routines['monday']!.nextRunAt!;
+    expect(
+      monday.difference(DateTime.utc(2027, 1, 4, 9)).inHours,
+      inInclusiveRange(-14, 14),
+    );
     expect(phone.host.places.watched.single.id, 'arrived');
     expect(
       await runtime.agents.readDocument('default', AgentDocument.soul),

@@ -159,6 +159,33 @@ void main() {
     expect(phone.settingsOf('chef'), isNot(contains('model')));
   });
 
+  test('an agent is known again in another time zone', () async {
+    final phone = MovedPhone('moved');
+    // Version 1 wrote the time of the clock on the wall, and 2.0.0 read it far
+    // away from here.
+    for (final (agent, hours) in [('chef', -9), ('nora', 11)]) {
+      final made = phone.settingsOf(agent).number('created_at')!;
+      phone.changeAgent(agent, {'created_at': made + hours * 3600});
+    }
+    await phone.moveRest();
+    expect(phone.settingsOf('chef')['temperature'], 0.2);
+    expect(
+      (await phone.contents()).routines.keys,
+      containsAll(['prices', 'rain']),
+    );
+  });
+
+  test('another agent with the id of an old one gets nothing', () async {
+    final phone = MovedPhone('moved');
+    phone.changeAgent('chef', {
+      'created_at': phone.report.finishedAt.epochSeconds + 60,
+    });
+    final before = phone.settingsOf('chef');
+    await phone.moveRest();
+    expect(phone.settingsOf('chef'), before);
+    expect((await phone.contents()).routines, isNot(contains('prices')));
+  });
+
   test('without anything to tell there is no news', () async {
     final phone = MovedPhone('moved')
       ..change({
