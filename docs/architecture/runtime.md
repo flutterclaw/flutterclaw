@@ -10,6 +10,7 @@ contracts themselves are documented in `packages/fc_runtime/lib/src/api`.
   config.json                 settings, never secrets
   state.db                    sessions, messages, prompts, jobs, deliveries, usage
   gateway.db                  signed-in clients and access keys (fc_gateway)
+  whatsapp.db                 the link to WhatsApp and its keys (fc_whatsapp)
   media/<ab>/<sha256>         attachments, stored once per content
   spill/<session>/<call>.txt  tool results too long for the model, kept for a day
   cache/                      model catalog, models of own servers, skill hub; safe to delete
@@ -467,6 +468,26 @@ own:
 | `owners` | nobody | Ids of senders that are the user; only they approve from a chat |
 | `groups.<chat id>` | ignored | `enabled`, `require_mention` (true), `allow_from` (everybody), `agent` |
 | `show_progress` | | Tell the chat what the agent is doing |
+
+A messenger without a token is linked: its own app confirms this phone as another device.
+`ChannelHub.link` makes such a link and tells each step, first a `ShowLinkCode` or one
+`ShowLinkQr` after the other, then `LinkConfirming`, and at the end `ChannelLinked`. Only then are the
+settings written, among them the `account`, and an attempt that nobody listens to any more changes
+nothing. There is one attempt at a time, and the channel stays disconnected meanwhile, because
+two connections of one device end each other. Removing the channel ends the link.
+
+| Key of `channels.whatsapp` | Without it | Meaning |
+|---|---|---|
+| `account` | | The linked number, written by linking |
+| `mode` | `self` | `self` hears only the chat of the number with itself, `number` hears people by the rules above |
+| `read_receipts` | off | With `number`: people see that a message was read which the agent answers |
+| `sign_answers` | off | With `self`: the name of the agent stands above its answers |
+
+Linking turns the last two on. With `self` it makes the account itself an owner.
+
+When a messenger ends a channel for good, by ending the link or by blocking the account, the
+owner gets one notice about it. Everything else that needs attention stands on the page of the
+channel.
 
 The schema has no defaults for entries with free names, so whoever reads these
 applies the middle column.

@@ -53,7 +53,8 @@ Paths without a beginning are below `packages/`.
 | **Messengers** | Mention needed in groups (3.22), an empty list means nobody | Taken, in one place for all of them | `fc_channels/lib/src/core/access_policy.dart` |
 | | Messages survive a restart, unclear sends are not repeated (7.1, 8.1), Telegram counts anew after a pause (11.7) | Taken | `core/inbox.dart`, `telegram/telegram_receiver.dart` |
 | | Drafts and topics of Telegram (3.2) | Taken | `telegram/telegram_live.dart` |
-| | WhatsApp, voice channels of Discord | Left out: the unofficial protocol has no adapter here. Use a machine | [messengers.md](../messengers.md#whatsapp) |
+| | WhatsApp | Own way: a linked device, by a code or a QR code. With the number of the user the agent hears only the chat with oneself | `fc_channels/lib/src/whatsapp`, `fc_whatsapp` |
+| | Voice channels of Discord | Left out: no need yet | |
 | **Automations** | The heartbeat became an ordinary automation (8.1, 11.5) | Own way: no heartbeat. An old `HEARTBEAT.md` becomes a paused routine | `migration/routine_import.dart` |
 | | Missed runs, waiting after failures, pause after many of them (3.8, 4.x) | Taken in the form of Hermes: one run for all missed ones, pause after five failures | `services/cron` |
 | | Watchers and events as triggers (7.1, 10.10) | Left out: they keep a phone awake | |

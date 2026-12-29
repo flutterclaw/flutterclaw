@@ -34,7 +34,7 @@ line connect to the phone as they connect to any server. A chat that began in on
 **A client for the servers you have.** The app connects to Hermes and OpenClaw servers, shows their chats beside the phone's own,
 answers their questions, and lends them the phone as a device, one ability at a time.
 
-**Messengers.** Telegram, Signal, Discord and Slack. Somebody new has to be let in by you.
+**Messengers.** WhatsApp, Telegram, Signal, Discord and Slack. Somebody new has to be let in by you.
 
 **Routines.** Every morning, every two hours, on Monday at nine, or once. They run while the app is closed as far as the system
 allows; [energy.md](docs/architecture/energy.md) says what that means on each platform.
@@ -94,7 +94,6 @@ data. [migration.md](docs/architecture/migration.md) lists what becomes what and
 
 - **Notices while the app is closed on iOS.** iOS ends connections and work when the app leaves the screen. A small relay that you
   can run yourself would wake the phone for a question or a message.
-- **WhatsApp.** Today it needs a Hermes or OpenClaw machine that has it; the app shows and answers those chats.
 - **A `phone` command in the Linux of the Android edition**, so that scripts of an agent can use the phone's tools.
 - **Live voice** through a model that hears and speaks by itself, and voice notes as answers in messengers.
 - **Writing Word, Excel and PowerPoint files.** Agents read them today, and write them only with Python in the `full` edition.
@@ -129,7 +128,7 @@ cd packages/fc_daemon && dart run bin/flutterclaw.dart --help
 |---|---|
 | [connect.md](docs/connect.md) | Hermes and OpenClaw to the phone, the phone to your machines, lending the phone |
 | [models.md](docs/models.md) | Accounts, keys and your own model server |
-| [messengers.md](docs/messengers.md) | Telegram, Signal, Discord and Slack |
+| [messengers.md](docs/messengers.md) | WhatsApp, Telegram, Signal, Discord and Slack |
 | [routines.md](docs/routines.md) | Work at set times, with examples |
 | [automation.md](docs/automation.md) | Use the agents from scripts and other programs |
 | [configuration.md](docs/configuration.md), [tools.md](docs/tools.md) | Every setting and every tool |

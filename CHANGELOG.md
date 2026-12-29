@@ -24,6 +24,8 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - **Signing in instead of copying tokens.** A program asks to connect, the phone shows a number, you confirm. Every connection
   can be ended on its own.
 - **Routines** with a history of their runs, a pause after repeated failures, and delivery to a chat or a messenger.
+- **WhatsApp** as a linked device: with your own number the agent answers only in your chat with yourself, with a number of its own
+  you decide who gets an answer.
 - **Signal** beside Telegram, Discord and Slack. Somebody new has to be let in by you.
 - **Memory and skills** that can be read, changed and turned off one by one. Skills from ClawHub and GitHub are checked before
   they are installed. Deleted agents, skills and files stay in the trash for 30 days.
@@ -60,7 +62,6 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 ### Removed
 
 - The Linux virtual machine on iOS. It was slow, used a lot of energy and memory, and Apple does not allow what made it useful.
-- WhatsApp by the unofficial protocol. It works through a Hermes or OpenClaw server.
 - The HTTP webhook of version 1. The API server does the same with keys and in the format of OpenAI.
 - Automation rules, geofences and watchers, e-mail accounts, and Perplexity as a search service.
 - Voice calls with Gemini Live. **Talk** is the successor: it works with every model and uses the speech recognition and the

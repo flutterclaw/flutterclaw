@@ -116,6 +116,20 @@ A person who may write to the agent can still pass on the words of others. What 
 forward or quote reaches the model marked as text from elsewhere, and what the agent
 wants to do in such a turn is judged as after reading a web page.
 
+A device that is linked to WhatsApp receives everything the number receives. With the number of
+the user (`mode` `self`, the default) the adapter drops whatever is not the chat of the account
+with itself, before the inbox, the runtime or a log sees it. In that mode it also refuses to send anywhere
+else, and it marks nothing as read and reacts to nobody, so no mistake above it can write to a contact in the
+name of the user. Whoever writes in that chat holds the phone of the user, so linking makes the
+account an owner. With `number`, WhatsApp is a messenger like the others.
+
+The keys of the link are in `whatsapp.db`, encrypted with a key from the keychain. An old
+copy, or a second phone with the same one, would use a key of the ratchet twice. So neither the
+backup that the app makes nor that of Android has them. A backup of iOS has the file, which
+another phone cannot read, because the key in the keychain never leaves this one. An iPhone
+that is restored from its own backup may read an old copy: unlink it and link it again there. They are deleted when the user unlinks the phone, also when WhatsApp cannot be
+reached. While the phone is locked and the keychain is closed the channel waits.
+
 ## The gateway
 
 | Listener | Port | Default |

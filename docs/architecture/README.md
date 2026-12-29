@@ -47,7 +47,7 @@ it is tested without a device and can run headless against real clients.
                        │
                    fc_daemon                         composition, headless binary
               ┌────────┴─────────┐
-          fc_gateway        fc_channels
+          fc_gateway        fc_channels ─── fc_whatsapp
               └────────┬─────────┘
                    fc_runtime ─────── fc_llm
                        │                 │
@@ -60,7 +60,8 @@ it is tested without a device and can run headless against real clients.
 | `fc_llm` | Providers, streaming, retries, credentials, model catalog | know about sessions or tools |
 | `fc_runtime` | The agent: the only code that writes its data | open a listening socket, import a protocol |
 | `fc_gateway` | Serves Hermes and OpenClaw clients | keep agent state of its own |
-| `fc_channels` | Telegram, Discord, Slack, Signal | decide what an agent may do |
+| `fc_channels` | WhatsApp, Telegram, Discord, Slack, Signal | decide what an agent may do |
+| `fc_whatsapp` | The protocol of a linked device of WhatsApp, for `fc_channels` | know about agents or the runtime |
 | `fc_daemon` | Puts the above together in one isolate | contain logic |
 | `fc_hermes`, `fc_openclaw` | Clients for remote machines, and this phone as their device | depend on the runtime |
 | `fc_client` | Machines, chats, timelines, outbox: what the UI shows | import Flutter |

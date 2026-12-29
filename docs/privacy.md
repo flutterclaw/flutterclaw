@@ -24,13 +24,17 @@ chats, and it holds no keys. With a password, all of it is encrypted, the keys t
 | The description of a picture, and pictures to change | The first company you connected that makes pictures, or the one you chose there | When an agent makes a picture |
 | Search words | The search service: DuckDuckGo, or the one you set | When an agent searches the web |
 | The address of your connection and all that stands in the web address, as with any browser | Web pages an agent opens | When an agent reads the web |
-| Messages of an agent | Telegram, Signal, Discord or Slack | If you connect one of them |
+| Messages of an agent | WhatsApp, Telegram, Signal, Discord or Slack | If you connect one of them |
 | Chats and answers | Your own Hermes and OpenClaw machines | If you connect them |
 | What you allowed a machine to use, such as your calendar | That machine and the AI provider it uses | If you lend the phone to it, for each ability |
 | Chats, agents, files and routines of this phone | The programs and devices you let in under **Settings, This phone, Who can use this phone** | While they are connected. There you see who has access, and can end it |
 | What you say | The speech recognition of your phone. Apple or Google may process it on their servers | When you dictate or talk |
 | What a tool of a connected service needs | That service | If you connect it and an agent uses it |
 | What a program in the Linux of Android sends | Where that program connects | When an agent runs it |
+
+A linked device of WhatsApp gets all messages of the number. With **My own number** the app throws away what is not from your chat with
+yourself, before an agent, the storage or a log sees it. With **A number for the agent** it keeps what people write whom you have let in, and
+the request of somebody new.
 
 These companies handle your data by their own terms. Read those of the company whose model you use: it sees the most. A free model has
 a price of another kind: whoever runs it may use what you write.

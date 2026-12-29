@@ -1,9 +1,36 @@
 # Messengers
 
-At the end, you write to your agent from Telegram, Signal, Discord or Slack. Only people you accept get an answer.
+At the end, you write to your agent from WhatsApp, Telegram, Signal, Discord or Slack. Only people you accept get an answer.
 
 Open **Settings**, **This phone**, **Messengers**, choose one, follow its steps and tap **Connect**. Tokens stay in
 the keychain.
+
+## WhatsApp
+
+The phone becomes a linked device of a WhatsApp number, like WhatsApp Web.
+
+**WhatsApp does not allow unofficial programs like this one, and it may block a number that uses one.** Don’t link a
+number you can’t do without.
+
+1. Choose whose number it is.
+
+   | Choice | Who gets an answer |
+   |---|---|
+   | **My own number** | Only you, in your chat with yourself. What other people write never reaches the agent, and they notice nothing |
+   | **A number for the agent** | People who write to that number, after you let them. Take a second SIM card for example |
+
+2. Enter the number with `+` and the country code, and tap **Get a code**.
+3. Tap **Copy the code and open WhatsApp**. There, open **Linked devices**, tap **Link a device**, then **Link with
+   phone number instead**, and enter the code. Come back to FlutterClaw.
+
+If WhatsApp is on another phone, choose that below the number and scan the QR code with it instead.
+
+With your own number, the name of the agent stands above its answers, because WhatsApp shows them as yours. You can
+turn that off. With a number for the agent, you are not known at first: write to it from your own phone and tap **This
+is me**.
+
+**Unlink this phone** ends the connection, and so does removing the device in WhatsApp. A backup or a new phone does
+not take the link along. Link it again there.
 
 ## Telegram
 
@@ -47,18 +74,6 @@ Signal has no bots. You need a computer that runs
    **Note to Self**.
 4. **Sign-in** (`user:password`) is only for a proxy in front of the server that asks for one.
 
-## WhatsApp
-
-The phone cannot connect to WhatsApp. Set it up on a computer that runs Hermes or OpenClaw.
-
-```sh
-hermes whatsapp                              # on a Hermes machine
-openclaw channels login --channel whatsapp   # on an OpenClaw machine
-```
-
-The agent of that computer answers there. You can [connect it](connect.md#the-phone-to-your-machines) to the app
-and lend it your phone.
-
 ## Who may write
 
 A stranger gets a short reply with a code, and your phone shows a request under **Inbox**.
@@ -88,11 +103,14 @@ to find it:
 | Telegram | The number of the account, not the @username | The link of a message in a private group, or the number that begins with a minus |
 | Discord | The user ID | The link or the ID of the channel |
 | Slack | The member ID, such as `U012AB3CD` | The link or the ID of the channel |
+| WhatsApp | The phone number with `+` and the country code | The id that ends with `@g.us`. It is easier to mention the number in the group and to allow it in **Inbox** |
 | Signal | The phone number with `+` and the country code | The id that begins with `group.`, from your server |
 
 If you come from version 1, the people you had let in may still write. The app asks once which of them is you.
 
 ## Groups
+
+With your own WhatsApp number there are none: the agent answers only in your chat with yourself.
 
 Add the bot to a group and mention it. In **Inbox**, choose **Let the group write**, or use **Add a group** on the page
 of the messenger. Everybody in the group may then write, and the agent answers when somebody mentions it.
@@ -124,6 +142,9 @@ group there is `/stop`.
 | What you see | What to do |
 |---|---|
 | **Needs attention** on a messenger | Open it. It shows what the service said. Usually the token is wrong or revoked |
+| WhatsApp says that this phone is not linked any more | Tap **Link again**. Somebody removed the device, or WhatsApp did |
+| WhatsApp has blocked the number | Open WhatsApp on the phone with that number and ask for a review |
+| The code of WhatsApp ran out | Tap **Get a new code**. Each one works for a short time |
 | The bot never answers you | Accept yourself in **Inbox**, and check **Answer messages** is on |
 | An old message got no answer | Messages that waited more than 24 hours (groups: 1 hour) are skipped |
 | Messages are missing after the app was closed | Discord, Slack and Signal in `json-rpc` mode do not keep them for you |

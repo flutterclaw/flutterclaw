@@ -33,7 +33,7 @@ ONE APP FOR ALL YOUR AGENTS
 Connect your Hermes Agent and OpenClaw servers and see their chats beside those of the phone. Their apps can also connect to your phone.
 
 MESSENGERS
-Talk to your agents from Telegram, Signal, Discord or Slack. Somebody new has to be let in by you.
+Talk to your agents from WhatsApp, Telegram, Signal, Discord or Slack. Somebody new has to be let in by you.
 
 PRIVATE
 No account with us, no server of ours, no ads and no analytics. Your chats stay on the phone and go to the AI provider you choose. You can lock the app.

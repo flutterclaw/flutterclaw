@@ -141,7 +141,7 @@ Repeat 28 and 29 with the oldest iPhone there is.
 
 ## With real accounts and computers
 
-51. Telegram, Signal, Discord and Slack, each with an account of its own: connect it by its guide, let in a second person, chat,
+51. WhatsApp, Telegram, Signal, Discord and Slack, each with an account of its own: connect it by its guide, let in a second person, chat,
     send a picture both ways, answer a question for a permission there, and turn the network off for a minute while somebody
     writes. Every message is answered once.
 52. Search the web with Brave and with Tavily. Have pictures made by OpenAI, Gemini, OpenRouter and xAI, by xAI also from two

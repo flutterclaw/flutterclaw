@@ -68,6 +68,10 @@ once an hour, for a process that has ended.
 
 Channels stay connected. A message to the phone is a person who asks.
 
+WhatsApp decrypts before the runtime hears of a message, and must not fall asleep between that
+and the disk. So its connection holds a lease of its own, from the first frame until its queue is
+empty and never longer than the time it asked for.
+
 ## How late a routine may be
 
 The app does not ask for the permission to wake a phone to the second
@@ -84,7 +88,7 @@ clock app; the tool `alarm` puts it there.
 | Android, app restricted by the user or the maker of the phone | When the app is opened |
 | iOS | When the system thinks it fits: in the night on a charger, or hours late, or not at all |
 
-When iOS wakes the app for a routine, the messengers that can (Telegram, Signal) also hand over
+When iOS wakes the app for a routine, the messengers that can (WhatsApp, Telegram, Signal) also hand over
 what waits there, for 15 seconds at most and without staying connected. So the result
 of the routine can go out to a chat. Nothing asks to be woken for messages.
 
@@ -155,6 +159,7 @@ count every timer that fires.
 | The gateway with OpenClaw clients | 60 | The protocol wants a `tick`. One timer serves all clients, at the longest interval that is safe for them |
 | Slack | 0 | Slack sends its own pings |
 | Discord | 87 | The heartbeat, every 41 s as Discord demands |
+| WhatsApp | 0 from the channel | The connection adds a ping when nothing was sent or received for 30 s, at most 120 an hour. While the processor sleeps they wait, and a message that arrives wakes it |
 | Telegram | 72 | A request is held for 50 s, the longest Telegram allows |
 | Signal over a socket | 0 | |
 | Signal with a server in the mode `normal` | 120 | It has to be asked, and holds a request for 30 s |

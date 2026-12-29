@@ -83,7 +83,7 @@ copied. No more than one line of a transcript is in memory at a time.
   the app and none of their code worked.
 - Automation rules, watchers and geofences: they could be created only by the agent
   and could not be seen or removed.
-- WhatsApp, which has no adapter in version 2. Its conversations stay readable.
+- The link to WhatsApp. The phone is linked again, in a minute. Its conversations stay readable.
 - The connection of old Signal conversations to new messages: version 1 knew people by
   their number, Signal and version 2 by an id. The conversations stay readable.
 - Perplexity as a search service.
