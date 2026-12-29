@@ -227,8 +227,11 @@ final class FakeSubagents implements SubagentRunner {
   List<SubagentHandle> earlier(ToolContext context, {int limit = 10}) =>
       const [];
 
+  /// Whether a helper may start others.
+  bool hasRoomBelow = true;
+
   @override
-  bool mayStart(String sessionId) => true;
+  bool mayStart(String sessionId) => hasRoomBelow;
 
   @override
   Future<bool> steer(String id, String text, ToolContext context) async {

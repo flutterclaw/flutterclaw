@@ -48,6 +48,10 @@ void main() {
       if (request.system.context.contains('You are a subagent')) request,
   ];
 
+  /// What the request begins with, without the facts that the app adds.
+  String goalOf(LlmRequest request) =>
+      request.messages.first.text.split('\n').last;
+
   String lastResult(LlmRequest request) => request.messages
       .expand((message) => message.parts)
       .whereType<ToolResultPart>()
@@ -182,12 +186,11 @@ void main() {
       phone.runtime.agents.defaultAgent.copyWith(disabledToolsets: {'files'}),
     );
     phone.model.subagents = (request) {
-      final goal = (request.messages.first.parts.first as TextPart).text;
       final hasActed = request.messages.any(
         (message) => message.role == LlmRole.tool,
       );
       if (hasActed) return FakeLlm.say('Planted.')(request);
-      return goal.startsWith('Plan')
+      return goalOf(request) == 'Plan'
           ? FakeLlm.callTool('tool_call', {
               'calls': [
                 {
@@ -212,13 +215,7 @@ void main() {
 
     final gardener = phone.runtime.agents.find('gardener')!;
     expect(File('${gardener.workspace}/plan.md').existsSync(), isFalse);
-    expect(
-      helperRequests().any(
-        (request) =>
-            (request.messages.first.parts.first as TextPart).text == 'Write',
-      ),
-      isTrue,
-    );
+    expect(helperRequests().map(goalOf), contains('Write'));
   });
 
   test('goes on with a helper of an earlier conversation', () async {
@@ -228,8 +225,15 @@ void main() {
     final first = await phone.newSession();
     await phone.ask('Ask the gardener', sessionId: first.id);
     await reported();
-    final id = RegExp(r'"subagent_id":"([^"]+)"')
-        .firstMatch(lastResult(phone.model.requests[1]))![1]!;
+    final id = RegExp(r'"subagent_id":"([^"]+)"').firstMatch(
+      lastResult(
+        phone.model.requests.firstWhere(
+          (request) =>
+              !helperRequests().contains(request) &&
+              request.messages.length > 1,
+        ),
+      ),
+    )![1]!;
 
     delegate({'goal': 'And the roses?', 'continue': id, 'time_limit': 5});
     final second = await phone.newSession();

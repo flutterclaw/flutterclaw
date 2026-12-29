@@ -17,12 +17,13 @@ FakeTool _delegate(TestEngine Function() engine) => FakeTool(
   },
 );
 
-/// The task or question a conversation began with.
+/// The task or question a conversation began with, which comes after the facts
+/// that the app adds.
 String _goalOf(LlmRequest request) =>
     messagesOf(request).first
-        .replaceFirst('user: ', '')
         .split('\n')
-        .first
+        .last
+        .replaceFirst('user: ', '')
         .trim();
 
 /// Whoever is named in [splits] gives its work to others and sums up what they
@@ -131,7 +132,8 @@ void main() {
       );
       await engine.settled();
 
-      expect(engine.transcript(session.id), [
+      final said = engine.transcript(session.id);
+      expect(said.where((line) => line.contains('Go')), [
         'user: Go',
         'assistant: Go waits',
         'assistant: Go sums up a',
@@ -218,8 +220,10 @@ void main() {
         }),
       );
       var most = 0;
+      var working = 0;
       engine.kernel.events.stream.listen((event) {
-        final working = engine.sessions.active.length;
+        if (event is TurnStarted) working++;
+        if (event is TurnCompleted) working--;
         if (working > most) most = working;
       });
       final session = await engine.newSession();
@@ -421,8 +425,7 @@ void main() {
       final (engine, sessionId) = await begin(
         look,
         (request) =>
-            messagesOf(request).first.startsWith('user: Search') &&
-                request.messages.length == 1
+            _goalOf(request) == 'Search' && request.messages.length == 1
             ? FakeLlm.callTool('look', {})(request)
             : FakeLlm.say('Half of it.')(request),
       );

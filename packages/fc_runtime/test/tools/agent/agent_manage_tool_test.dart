@@ -188,7 +188,7 @@ void main() {
         phone.runtime.config.value('channels.telegram.agent'),
         gardener.id,
       );
-      expect(resultOf(1), contains('answers on Telegram'));
+      expect(resultOf(1), contains('answers on telegram'));
     });
 
     test('is not for others, and not for a routine', () async {
@@ -277,7 +277,7 @@ Future<SessionRecord> _telegram(TestRuntime phone, Principal by) =>
         source: 'telegram',
         title: 'Chat',
         chatId: by.id.split(':').last,
-        chatType: 'dm',
+        chatType: 'direct',
       ),
       by: by,
     );

@@ -60,6 +60,7 @@ void main() {
   test('whom the user asked for in a chat is told when it is over', () async {
     final test = await TestPhone.start();
     final agents = test.now.agents;
+    await test.now.accounts.connect('fake', key: 'key');
     final ada = await agents.create(const AgentDraft(name: 'Ada'));
     final wanted = agents.wanted.first;
     final call = jsonEncode({

@@ -306,9 +306,6 @@ void main() {
       expect(status['requests'], 3);
       expect(status['context_tokens'], 700);
       expect(status['estimated_cost_usd'], 0.25);
-
-      final here = await call('session_search', {'status': true});
-      expect(here.text, contains('last_30_days_of_all_agents'));
     });
 
     test('is not for other people', () async {
@@ -479,14 +476,16 @@ void main() {
       expect(fixture.subagents.stopped, isEmpty);
     });
 
-    test('cannot be used by a subagent', () async {
+    test('can be used by a subagent that is not too deep down', () async {
       final child = fixture.subagentOf(here.sessionId!, by: owner);
-      final result = await fixture.call('delegate_task', {
+      Future<bool> wasExecuted() async => (await fixture.call('delegate_task', {
         'tasks': [
           {'goal': 'x'},
         ],
-      }, CallOptions(by: child.by, sessionId: child.sessionId));
-      expect(result.wasExecuted, isFalse);
+      }, CallOptions(by: child.by, sessionId: child.sessionId))).wasExecuted;
+      expect(await wasExecuted(), isTrue);
+      fixture.subagents.hasRoomBelow = false;
+      expect(await wasExecuted(), isFalse);
     });
   });
 

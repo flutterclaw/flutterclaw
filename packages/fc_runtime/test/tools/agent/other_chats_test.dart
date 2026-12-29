@@ -71,4 +71,15 @@ void main() {
     await phone.ask('Look', sessionId: session.id, by: owner);
     expect(result(), contains('only be read when the owner'));
   });
+
+  test('is not needed to know what this one costs', () async {
+    search({'status': true});
+    final session = await phone.newSession();
+    await phone.ask('What has this cost?', sessionId: session.id);
+    expect(
+      result(),
+      allOf(contains(session.id), contains('last_30_days_of_all_agents')),
+    );
+    expect(phone.runtime.interactions.open(), isEmpty);
+  });
 }

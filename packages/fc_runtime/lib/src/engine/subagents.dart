@@ -45,6 +45,9 @@ final class LocalSubagents implements SubagentRunner {
   /// Sessions of the subagents that are not done.
   final Set<String> _working = {};
 
+  /// Sessions of those that are being stopped.
+  final Set<String> _stopped = {};
+
   /// Sessions of those whose end could not be stored, or whose result could not
   /// be handed over. The next change of any session is a chance to do it.
   final Set<String> _late = {};
@@ -264,6 +267,8 @@ final class LocalSubagents implements SubagentRunner {
     SubagentRow row, {
     StopReason reason = StopReason.user,
   }) async {
+    // The end of the last one below must not count as success of this one.
+    _stopped.add(row.sessionId);
     try {
       // Whoever stops it knows already, so there is nothing to report.
       _kernel.store.subagents.markReported(row.id);
@@ -292,7 +297,7 @@ final class LocalSubagents implements SubagentRunner {
       );
     }
     // Without a turn, because it waited for others, nothing else ends it.
-    _finish(row.sessionId, wasStopped: true);
+    _finish(row.sessionId);
   }
 
   void _onEvent(RuntimeEvent event) {
@@ -329,9 +334,9 @@ final class LocalSubagents implements SubagentRunner {
     }
   }
 
-  void _finish(String sessionId, {bool wasStopped = false}) {
+  void _finish(String sessionId) {
     try {
-      _check(sessionId, wasStopped: wasStopped);
+      _check(sessionId);
     } on Object catch (error, stack) {
       _log.severe('The end of a subagent could not be stored', error, stack);
       _late.add(sessionId);
@@ -340,7 +345,7 @@ final class LocalSubagents implements SubagentRunner {
 
   /// Closes a subagent whose session has nothing left to do and waits for no
   /// others, and hands over what it found.
-  void _check(String sessionId, {required bool wasStopped}) {
+  void _check(String sessionId) {
     final store = _kernel.store;
     final row = store.subagents.ofSession(sessionId);
     if (row == null) {
@@ -355,7 +360,7 @@ final class LocalSubagents implements SubagentRunner {
     store.subagents.setStatus(row.id, switch (store.admissions.lastOutcomeOf(
       sessionId,
     )) {
-      _ when wasStopped => 'interrupted',
+      _ when _stopped.contains(sessionId) => 'interrupted',
       AdmissionOutcome.completed => 'completed',
       AdmissionOutcome.failed => 'failed',
       _ => 'interrupted',
@@ -367,6 +372,7 @@ final class LocalSubagents implements SubagentRunner {
 
   void _forget(String sessionId) {
     _working.remove(sessionId);
+    _stopped.remove(sessionId);
     _time.forget(sessionId);
   }
 
