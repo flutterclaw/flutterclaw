@@ -24,6 +24,7 @@ import 'terminal/background_jobs.dart';
 import 'terminal/process_tool.dart';
 import 'terminal/terminal_tool.dart';
 import 'web/http_request_tool.dart';
+import 'web/web_download_tool.dart';
 import 'web/web_extract_tool.dart';
 import 'web/web_search_tool.dart';
 
@@ -44,6 +45,7 @@ List<Tool> builtInTools(
     WebSearchTool(kernel, http),
     WebExtractTool(http, shaper),
     HttpRequestTool(http),
+    WebDownloadTool(kernel, http),
     MemoryTool(kernel),
     SessionSearchTool(kernel),
     SkillViewTool(kernel, states),

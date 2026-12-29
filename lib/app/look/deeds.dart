@@ -19,6 +19,7 @@ enum Deed {
   readPage(FcIcon.web, onlyLooks: true),
   useBrowser(FcIcon.web),
   callService(FcIcon.cloud),
+  downloadFile(FcIcon.download, saysAll: true),
   lookAtPicture(FcIcon.image, onlyLooks: true),
   makePicture(FcIcon.image),
   makeVideo(FcIcon.video),
@@ -196,6 +197,7 @@ Deed? _deedOf(String tool, Map<String, Object?> arguments) {
     'web_search' => Deed.searchWeb,
     'web_extract' || 'web_fetch' || 'browser_snapshot' => Deed.readPage,
     'http_request' => Deed.callService,
+    'web_download' => Deed.downloadFile,
     'vision_analyze' ||
     'video_analyze' ||
     'image' ||
@@ -305,6 +307,7 @@ String? _targetOf(Deed? deed, Map<String, Object?> arguments) {
     Deed.sendMessage: ['to', 'recipient', 'target', 'channel'],
     Deed.getHelp: ['goal', 'task', 'message'],
     Deed.callService: ['url'],
+    Deed.downloadFile: ['url'],
     Deed.readSkill: ['name'],
     Deed.changeSkill: ['name'],
     Deed.readContacts: ['query', 'name'],

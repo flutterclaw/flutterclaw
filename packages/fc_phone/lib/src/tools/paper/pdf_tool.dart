@@ -26,22 +26,25 @@ final class PdfTool extends PhoneTool {
             name: 'pdf',
             toolset: 'documents',
             description:
-                'Reads a PDF file of the workspace: how many pages it has and '
-                'their text, or pictures of up to $_maxPictures pages for '
-                'scans, tables and layouts. Long files come in parts.',
+                'Reads a PDF file of the workspace or at a web address: how '
+                'many pages it has and their text, or pictures of up to '
+                '$_maxPictures pages for scans, tables and layouts. Long files '
+                'come in parts.',
             hasUntrustedOutput: true,
             pathArguments: const ['path'],
-            parameters: schema(
-              {
-                'path': string(),
-                'pages': string('Such as 3, 5-9 or 12-; default from page 1'),
-                'offset': integer('Character of the first page to go on from'),
-                'as': choice(['text', 'pictures'], 'Default text'),
-                'password': string('Only one the user gave you'),
-              },
-              required: ['path'],
-            ),
+            parameters: schema({
+              'path': string('A file of the workspace'),
+              'url': string(
+                'Instead of path: its address on the web. A copy is saved in '
+                'the workspace',
+              ),
+              'pages': string('Such as 3, 5-9 or 12-; default from page 1'),
+              'offset': integer('Character of the first page to go on from'),
+              'as': choice(['text', 'pictures'], 'Default text'),
+              'password': string('Only one the user gave you'),
+            }),
           ),
+          download: (address: 'url', path: 'path'),
         );
 
   @override
@@ -76,7 +79,8 @@ final class PdfTool extends PhoneTool {
       say,
       say('Read a PDF file'),
       explanation: say('It reads a file of its workspace.'),
-      files: [args.require('path')],
+      // Before the download there is only the address.
+      files: [args.text('path', max: 4096) ?? args.require('url')],
       lines: [
         detail(
           say,

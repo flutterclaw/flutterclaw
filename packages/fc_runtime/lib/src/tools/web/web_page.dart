@@ -83,9 +83,9 @@ Future<FetchedPage> fetchPage(
     response.discard();
     throw ToolFailure(
       type == 'application/pdf'
-          ? 'This is a PDF. web_extract cannot read PDF files; look for the '
-                'same text as a web page.'
-          : 'This is not a text page but $type. web_extract cannot read it.',
+          ? _isPdfWords
+          : 'This is not a text page but $type. web_extract cannot read it. '
+                'web_download saves it as a file.',
       wasExecuted: true,
     );
   }
@@ -101,11 +101,7 @@ Future<FetchedPage> fetchPage(
     }, wasExecuted: true);
   }
   if (isPdf(bytes)) {
-    throw const ToolFailure(
-      'This is a PDF. web_extract cannot read PDF files; look for the same '
-      'text as a web page.',
-      wasExecuted: true,
-    );
+    throw const ToolFailure(_isPdfWords, wasExecuted: true);
   }
   if (looksBinary(bytes)) {
     throw ToolFailure(
@@ -130,6 +126,10 @@ Future<FetchedPage> fetchPage(
     wasCut: wasCut,
   );
 }
+
+const String _isPdfWords =
+    'This is a PDF, which web_extract cannot read. Where there is the tool pdf, '
+    'give it this url. Otherwise web_download saves the file.';
 
 /// Longer than any page a person made takes on an old phone.
 const Duration _maxReadingTime = Duration(seconds: 20);

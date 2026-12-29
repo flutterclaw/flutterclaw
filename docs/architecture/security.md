@@ -319,6 +319,12 @@ without a check and without a question to anybody.
 File tools resolve every path, symbolic links included, and refuse whatever lies
 outside the workspace.
 
+A download (`web_download`, or `pdf` with an address) goes through the same client and
+counts as writing, so a peer has to be allowed. The name the server gives is reduced to
+letters, digits and `.`, `_`, `-`, nothing is ever replaced, and `AGENTS.md` cannot be
+written this way. What was saved is text of others: the result is marked, and the
+conversation counts as having read it.
+
 A tool of an MCP server is asked about again when the server changes its description,
 unless it says that it only reads. Everything the server sends, also its errors, is
 marked as text of others.
@@ -357,7 +363,7 @@ site that the user has allowed. Another subdomain is another site. `https` and `
 
 | What | Asks about |
 |---|---|
-| `web_extract`, `browser_navigate`, `media`, `open` | the address |
+| `web_extract`, `web_download`, `pdf`, `browser_navigate`, `media`, `open` | the address |
 | `http_request`, when it only reads | the address and the headers |
 | `vision_analyze`, `image_generate`, `delegate_task` | the addresses of pictures |
 | `browser_type`, which searches in a page | words that the user has not written |

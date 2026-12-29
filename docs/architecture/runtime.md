@@ -278,7 +278,7 @@ schemas however many tools there are.
 | Toolset | Tools |
 |---|---|
 | `files` | `read_file`, `write_file`, `patch`, `search_files` |
-| `web` | `web_search`, `web_extract`, `http_request` |
+| `web` | `web_search`, `web_extract`, `http_request`, `web_download` |
 | `memory` | `memory`, `session_search` |
 | `skills` | `skill_view`, `skills_list`, `skill_manage` |
 | `planning` | `todo_list`, `clarify`, `delegate_task` |
@@ -293,6 +293,13 @@ schemas however many tools there are.
 
 A result longer than 100,000 characters, or 15 % of the context window, is saved
 to `spill/` and replaced by a preview that says how to read the rest.
+
+**Files from the web.** `web_download` saves a file into the workspace, under
+`downloads/` when no path is given: at most 50 MB, 10 MB over mobile data, and it
+never replaces a file or writes the instructions of the agent. A tool of the
+platform does not reach the web itself. It names in `HostTool.download` the
+argument that can be an address, and the runtime downloads the file by the same
+rules before the call: this is how `pdf` reads a PDF at an address.
 
 ## Approvals and questions
 

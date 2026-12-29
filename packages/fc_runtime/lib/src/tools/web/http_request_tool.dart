@@ -182,7 +182,10 @@ final class HttpRequestTool extends Tool
     if (bytes.isEmpty) {
       out.write('\n(no body)');
     } else if (looksBinary(bytes)) {
-      out.write('\n(${formatBytes(bytes.length)} of binary data, not shown)');
+      out.write(
+        '\n(${formatBytes(bytes.length)} of binary data, not shown. '
+        'web_download saves a file.)',
+      );
     } else {
       out.write('\n${decodeText(bytes, response.charset)}');
       if (wasCut) out.write('\n\n[The body is longer than 2 MB.]');

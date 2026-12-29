@@ -100,6 +100,7 @@ final class HostTool {
     this.isOwnerOnly = false,
     this.addressArgument,
     this.pageTextArgument,
+    this.download,
   });
 
   /// Its risk is that of the worst call.
@@ -125,6 +126,12 @@ final class HostTool {
   /// In the same way the argument with words that go to the web page that is
   /// open. The site is then what [HostToolProvider.describe] names in its facts.
   final String? pageTextArgument;
+
+  /// For a tool that works with a file of the workspace: the argument that can
+  /// give its address on the web instead, and the argument that gets the path.
+  /// The runtime downloads it before the call, by the rules of its web tools,
+  /// so that no tool of the platform reaches the web by itself.
+  final ({String address, String path})? download;
   final bool isAvailable;
   final String? unavailableReason;
 }

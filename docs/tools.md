@@ -110,7 +110,7 @@ descriptions are the ones the agent reads.
 
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
-| `pdf` | Reads a PDF file of the workspace: how many pages it has and their text, or pictures of up to 4 pages for scans, tables and layouts. | runs | runs |  |
+| `pdf` | Reads a PDF file of the workspace or at a web address: how many pages it has and their text, or pictures of up to 4 pages for scans, tables and layouts. | runs | runs |  |
 
 ### Files
 
@@ -196,6 +196,7 @@ descriptions are the ones the agent reads.
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
 | `http_request` | Send an HTTP request to a public web service, such as a JSON API, and get the status, the headers and the body. | runs / asks | runs / if allowed |  |
+| `web_download` | Download a file from a public web address into the workspace: a PDF, a picture, an archive or anything else. | runs | runs |  |
 | `web_extract` | Read web pages as Markdown. | runs | runs |  |
 | `web_search` | Search the web. | runs | runs |  |
 

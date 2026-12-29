@@ -75,7 +75,7 @@ void main() {
     expect(names, {
       'http_request', 'session_search', 'skills_list', 'skill_manage', //
       'todo_list', 'delegate_task', 'terminal', 'process', 'cronjob_manage',
-      'send_message', 'vision_analyze', 'image_generate',
+      'send_message', 'vision_analyze', 'image_generate', 'web_download',
     });
     for (final view in fixture.tools.toolsOf('default')) {
       expect(view.descriptor.parameters['type'], 'object');
@@ -229,7 +229,7 @@ void main() {
       final result = await fixture.call('tool_search', {
         'queries': <Object?>[],
       }, here);
-      expect(result.text, contains('- web (1): http_request'));
+      expect(result.text, contains('- web (2): http_request, web_download'));
       expect(result.text, isNot(contains('terminal')));
     });
 

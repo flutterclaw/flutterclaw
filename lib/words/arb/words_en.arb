@@ -5049,6 +5049,19 @@
       }
     }
   },
+  "deedDownloadFileNow": "Downloading a file",
+  "@deedDownloadFileNow": {
+    "description": "A file from the internet is saved in the files of the agent"
+  },
+  "deedDownloadFileDone": "Downloaded a file",
+  "deedDownloadFileAsk": "{agent} wants to download a file",
+  "@deedDownloadFileAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
   "deedLookAtPictureNow": "Looking at a picture",
   "deedLookAtPictureDone": "Looked at a picture",
   "deedLookAtPictureAsk": "{agent} wants to look at a picture",

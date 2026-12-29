@@ -7822,6 +7822,24 @@ abstract class Words {
   /// **'{agent} wants to send a web request'**
   String deedCallServiceAsk(String agent);
 
+  /// A file from the internet is saved in the files of the agent
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading a file'**
+  String get deedDownloadFileNow;
+
+  /// No description provided for @deedDownloadFileDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded a file'**
+  String get deedDownloadFileDone;
+
+  /// No description provided for @deedDownloadFileAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} wants to download a file'**
+  String deedDownloadFileAsk(String agent);
+
   /// No description provided for @deedLookAtPictureNow.
   ///
   /// In en, this message translates to:

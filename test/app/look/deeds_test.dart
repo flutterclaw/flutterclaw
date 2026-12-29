@@ -124,6 +124,7 @@ const Map<Deed, (String, Map<String, Object?>)> _oneToolPerDeed = {
   Deed.readPage: ('web_extract', {}),
   Deed.useBrowser: ('browser_navigate', {}),
   Deed.callService: ('http_request', {}),
+  Deed.downloadFile: ('web_download', {}),
   Deed.lookAtPicture: ('vision_analyze', {}),
   Deed.makePicture: ('image_generate', {}),
   Deed.makeVideo: ('video_generate', {}),

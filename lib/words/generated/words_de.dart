@@ -4860,6 +4860,17 @@ class WordsDe extends Words {
   }
 
   @override
+  String get deedDownloadFileNow => 'Downloading a file';
+
+  @override
+  String get deedDownloadFileDone => 'Downloaded a file';
+
+  @override
+  String deedDownloadFileAsk(String agent) {
+    return '$agent wants to download a file';
+  }
+
+  @override
   String get deedLookAtPictureNow => 'Sieht ein Bild an';
 
   @override
