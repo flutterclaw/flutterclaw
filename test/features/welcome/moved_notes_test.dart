@@ -52,7 +52,10 @@ void main() {
       '1 routine is paused',
     ]);
     expect(notes[1].text, 'The schedule could not be read.');
-    expect(notes[2].text, 'The date has passed.');
+    expect(
+      notes[2].text,
+      'The old version stopped while it was running, so it may be done already.',
+    );
   });
 
   test('every reason why a routine is paused has its own words', () {

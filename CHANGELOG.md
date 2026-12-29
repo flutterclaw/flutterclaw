@@ -72,6 +72,10 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   pictures, write what they say into a sound file, create other agents, find skills, connect services (MCP), hand a task to another agent or model, and
   send forms and files to a web address. The commands `/sh`, `/doctor`, `/agent`, `/export` and `/rewind` are there again, and
   so are the temperature and the longest answer of each agent.
+- **An agent that introduces itself.** After the setup the agent has the first word: it says hello in its own character, tells
+  you what it can do on your phone, and asks what to call you. It remembers what you tell it and becomes who you want it to
+  be. With a Google Gemini account this can be a call. Further agents do the same if you did not describe them, and what you ask for
+  always comes first.
 - **Usage and cost** for each day, agent and model.
 - **Backups,** encrypted with a password if they hold keys.
 - **Accounts** for OpenRouter and ChatGPT by signing in with the browser, several keys per provider, and fallbacks.
@@ -98,7 +102,8 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 
 ### Coming from version 1
 
-Agents, chats, memory, accounts, channels, skills and routines move the first time version 2 starts. The link to WhatsApp
+Agents, chats, memory, accounts, channels, skills and routines move the first time version 2 starts. An agent that had not
+finished getting to know you goes on with that. The link to WhatsApp
 goes on if WhatsApp still accepts it. The old data is not changed and can be deleted later. Routines go on by themselves
 wherever their schedule still says the same; a reminder that was due during the update comes late instead of never, and results
 go on arriving in your messenger if you are the only one who writes there. [migration.md](https://github.com/flutterclaw/flutterclaw/blob/master/docs/architecture/migration.md) lists what becomes what.

@@ -118,6 +118,7 @@ copied. No more than one line of a transcript is in memory at a time.
 | Images and documents inside messages | `media/` |
 | The home directory in Linux | The home of `default` there, when Linux is installed again. All agents had one in version 1 |
 | `SOUL.md`, `IDENTITY.md` | `SOUL.md`; name and emoji go to `agent.json` |
+| `BOOTSTRAP.md` | Not copied. If it says something, the first conversation was not finished, and the agent [goes on with it](runtime.md#the-first-conversation) in the next empty chat. Version 1 had told it to empty the file at the end |
 | `USER.md`, `memory/MEMORY.md` | `memories/USER.md`, `memories/MEMORY.md`, split into entries |
 | Entries beyond the size limit | `memories/daily/imported-<date>.md`, and the user is told how many |
 | `memory/YYYY-MM-DD.md` | `memories/daily/` |

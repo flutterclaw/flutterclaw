@@ -54,6 +54,8 @@ final class Companion {
       'Remind me in': 'A reminder for the cat',
     });
     model.turns.addAll({
+      'you speak first': (reply) =>
+          reply.say('Hello, I am Molty. What may I call you?'),
       'capital of France': (reply) async {
         await reply.say('It is **Par');
         await _half.future;

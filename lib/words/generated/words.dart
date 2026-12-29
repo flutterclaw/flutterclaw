@@ -8056,6 +8056,42 @@ abstract class Words {
   /// **'{agent} on {machine} answers with {model}'**
   String chatAnswersWithOn(String agent, String machine, String model);
 
+  /// Question in the empty chat of a new agent that can hold calls. The two answers below it are Write and Talk
+  ///
+  /// In en, this message translates to:
+  /// **'How would you like to begin?'**
+  String get chatFirstAsk;
+
+  /// Below the question how to begin
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} wants to get to know you'**
+  String chatFirstAskMore(String agent);
+
+  /// Answer to How would you like to begin?
+  ///
+  /// In en, this message translates to:
+  /// **'Write'**
+  String get chatFirstWrite;
+
+  /// No description provided for @chatFirstWriteMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} says hello here in the chat'**
+  String chatFirstWriteMore(String agent);
+
+  /// Answer to How would you like to begin? It begins a call with the agent
+  ///
+  /// In en, this message translates to:
+  /// **'Talk'**
+  String get chatFirstTalk;
+
+  /// No description provided for @chatFirstTalkMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Like a short call'**
+  String get chatFirstTalkMore;
+
   /// Suggestion in the empty chat of a new agent. The user speaks to the agent
   ///
   /// In en, this message translates to:

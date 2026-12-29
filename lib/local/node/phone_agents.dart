@@ -68,6 +68,15 @@ final class NodeAgents implements PhoneAgents {
       (node) => deleteAgent(node.runtime, agentId);
 
   @override
+  Future<String?> beginFirstConversation(String agentId) =>
+      _link.change(_beginning(agentId));
+
+  static Future<String?> Function(LocalNode node) _beginning(String agentId) =>
+      (node) async =>
+          (await node.runtime.prompts.beginFirstConversation(agentId))
+              ?.sessionId;
+
+  @override
   Future<String> readDocument(String agentId, AgentDocument document) =>
       _link.read((node) => node.runtime.agents.readDocument(agentId, document));
 

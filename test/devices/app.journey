@@ -33,6 +33,8 @@ full: tap Not now
 see Where do you want to write to it?
 shot where-to-write
 tap Write in the app
+see What may I call you?
+shot first-words
 
 chapter answer
 tap Ask Molty anything
