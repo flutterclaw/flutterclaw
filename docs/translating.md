@@ -43,7 +43,7 @@ one form (Spanish: infinitive) and use it in all of them.
   `lendingMetric` = the phrases for health data.
 - Words of commands and settings stay as they are: /approve, always, smart, off, auto, gateway.port, names of files.
 
-**Length.** Buttons have one to three words. Tabs (`appChats`, `appInbox`, `appRoutines`, `appAgents`) have one short word.
+**Length.** Buttons have one to three words. Tabs (`appChats`, `appServer`, `appRoutines`, `appAgents`) have one short word.
 Everything else may wrap.
 
 **`deed.arb`.** `…Now`: what happens now ("Reading a file"). `…Done`: what the agent did ("Read a file"). `…Ask`: "{agent} wants to …".
@@ -79,6 +79,7 @@ general. What your language calls it already is in its files; the Spanish word i
 | agent | An AI assistant with a name, a color, a memory and tools. The user picks its name, so its gender is unknown: avoid adjectives and participles that must agree with it | agente |
 | chat | One written or spoken conversation with an agent. Never "session" | chat |
 | machine | Where agents live: this phone, a computer, a server, another phone. A thing, not a robot. Needs a word that covers a phone and a server | equipo |
+| Server | Tab about this phone as the place where agents live and answer. The usual word for a computer that serves others | Servidor |
 | This phone | The name of the phone in the list of machines; `appThisPhoneWithin` is the same inside a sentence | Este teléfono / este teléfono |
 | computer | A Mac or PC, always somebody's own. In Spanish the same word as machine, because the word for it differs by country | equipo |
 | device | Any phone, tablet or browser that connects, or lends its camera and so on. Not a synonym of machine | dispositivo |
@@ -102,7 +103,7 @@ general. What your language calls it already is in its files; the Spanish word i
 | connect | Make an account, a machine, a messenger or a service usable here. "Add" is only for keys, models and files | conectar |
 | messenger | An app such as Telegram or Signal through which people write to an agent. Not a person | app de mensajería; page: Mensajería |
 | service | Something on the internet whose tools agents use (an MCP server) | servicio |
-| Inbox | Tab with what waits for the user, and with news. Not email | Bandeja |
+| Inbox | Page with what waits for the user, and with news. Not email | Bandeja |
 | needs you | An agent waits for an answer or permission. The most important words of the app; short, friendly, not alarming | te necesita / te necesitan |
 | waiting for you | A person, a group or a thing in a list waits, not an agent | te espera |
 | Needs attention | Something is wrong and stays wrong until the user looks at it: a machine, a messenger, a skill, a routine. Not "needs you" | requiere atención |

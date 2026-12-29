@@ -540,7 +540,7 @@ other settings, such as the mode for permissions, MCP servers and routines.
 
 Without the lock, a minute is enough to make an access key, to sign in from another device, or
 to make a backup without a password and take it along. Keys and devices are listed under
-*Settings, This phone, Who can use this phone* with their last use and can be removed there.
+*Server, Who has access* with their last use and can be removed there.
 Nothing tells of a backup afterwards.
 
 Turning the lock on and off asks once. *Delete everything* turns it off with all other

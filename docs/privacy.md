@@ -27,7 +27,7 @@ chats, and it holds no keys. With a password, all of it is encrypted, the keys t
 | Messages of an agent | Telegram, Signal, Discord or Slack | If you connect one of them |
 | Chats and answers | Your own Hermes and OpenClaw machines | If you connect them |
 | What you allowed a machine to use, such as your calendar | That machine and the AI provider it uses | If you lend the phone to it, for each ability |
-| Chats, agents, files and routines of this phone | The programs and devices you let in under **Settings, This phone, Who can use this phone** | While they are connected. There you see who has access, and can end it |
+| Chats, agents, files and routines of this phone | The programs and devices you let in under **Server, Who has access** | While they are connected. There you see who has access, and can end it |
 | What you say | The speech recognition of your phone. Apple or Google may process it on their servers | When you dictate or talk |
 | What a tool of a connected service needs | That service | If you connect it and an agent uses it |
 | What a program in the Linux of Android sends | Where that program connects | When an agent runs it |

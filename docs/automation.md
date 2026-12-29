@@ -10,7 +10,7 @@ phone at home. Run your automation in the same network or the same Tailscale net
 
 ## Turn it on
 
-1. Open **Settings**, **This phone**, **Who can use this phone** and choose **Same Wi-Fi or VPN**. A program on the
+1. Open **Server**, **Who has access** and choose **Same Wi-Fi or VPN**. A program on the
    phone itself can use `127.0.0.1` without this.
 2. Open **Settings**, **Advanced**, search `gateway.peer_api` and turn it on. The port is 8642
    (`gateway.peer_api_port`).

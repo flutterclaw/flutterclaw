@@ -46,7 +46,7 @@ last, and both phones do them at the same time.
     provider in the browser tab and take three minutes for it. The app is still there and takes the answer.
 13. Show the code of an OpenClaw computer as a picture and scan it with the camera app of the phone, with FlutterClaw closed and
     once with it open. The page that connects a machine opens, filled in, and connects nothing by itself.
-14. *This phone*, *Who can use this phone*, *Same Wi-Fi or VPN*, with mobile data on and Wi-Fi off. No address of the mobile
+14. *Server*, *Who has access*, *Same Wi-Fi or VPN*, with mobile data on and Wi-Fi off. No address of the mobile
     network is there. Turn on Wi-Fi: its address appears, and a client connects.
 15. Look for machines in the home network with two computers that announce themselves. Pull the network cable of one, then look
     again at once. The other one is found within half a minute, with its address. On Android use a phone before version 14, which cannot give up on
@@ -107,7 +107,7 @@ Repeat 28 and 29 with the oldest iPhone there is.
 35. With *Only this phone* for voice notes, before the first dictation, the agent says that it cannot hear, and no question
     of the system appears.
 36. With VoiceOver on, an answer is read with the voice and the speed chosen in the app. A personal voice is not in the list.
-37. Copy the code for a new client on the page *This phone*. A Mac with the same Apple account cannot paste it, and after ten
+37. Copy the code for a new client on the page *Server*. A Mac with the same Apple account cannot paste it, and after ten
     minutes the iPhone cannot either.
 38. Say "Ask FlutterClaw", and "Ask", the name of an agent and "in FlutterClaw", with the app ended. Rename the agent, open the app
     once and say the new name. With the lock on, Siri says that the app is locked.
@@ -145,7 +145,7 @@ Repeat 28 and 29 with the oldest iPhone there is.
     app in the edition `play`. Repeat it with *Not now*: it does not ask again after the next start, and *Battery use* on *This
     phone* still leads to the same question.
 52. Turn the phone off for an hour, then on, and unlock it. A notice says from when to when the agents were off, because the phone
-    was off, and *This phone* says it too. Restart it right after that: there is no other notice.
+    was off, and *Server* says it too. Restart it right after that: there is no other notice.
 53. Take the key of the Telegram bot back in Telegram while the app is not on the screen. A notice says that Telegram doesn’t work,
     once, also after a restart. It goes when a new key works.
 54. On a Xiaomi and a Samsung phone with its usual settings for the battery, not exempt: do 48. Write down what does not come back,

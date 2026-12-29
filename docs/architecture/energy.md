@@ -52,7 +52,7 @@ app asks for one: after the setup, or when a messenger or the setting has made t
 reachable all the time, as soon as no page covers the app. Whoever says no is asked again
 only after Android has ended the agents, and not within 14 days. The edition `full` shows the question of the system
 (`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), which Google Play allows to few kinds of apps, so
-the edition `play` opens the page of the system instead. The row **Battery use** on *This phone*
+the edition `play` opens the page of the system instead. The row **Battery use** on *Server*
 does the same at any time.
 
 ## Staying on
@@ -69,7 +69,7 @@ Nobody looks at a phone that lies on a shelf, so what stops there has to come ba
 | It cannot start, or has ended twice | The service stays, says that the agents are paused, and `Recovery` tries again after 1, 5 and 15 minutes and then every hour. The user hears of it once, until the agents have worked for ten minutes |
 | The app itself ended three times within ten seconds of its start | `StartGuard` starts it without the agents, so that the chats can be read. With nobody looking they get another chance after 15 minutes, 1 hour and then every 6 hours. An open app asks the user instead |
 | A messenger cannot go on without the user | A notification for each, once until it works again. The inbox has it too |
-| The agents were gone for 15 minutes or more | When they are back a notification says from when to when, and why. *This phone* shows it as well |
+| The agents were gone for 15 minutes or more | When they are back a notification says from when to when, and why. *Server* shows it as well |
 
 The service writes down that it is alive with each pulse and when the phone is turned off
 (`ServiceLog`). Together with what Android knows about the end of the last process that tells how
@@ -94,7 +94,7 @@ function without a timer. The state is computed when somebody asks, and
 When several lines fit, the most careful one counts, except that a charger makes up
 for a low battery. The screen follows the level too, from the saver down: no haptics but
 for a touch, such as while an answer is written, no motion that only pleases, and no blur
-of our own. The page **This phone** says that it saves, why, and what waits.
+of our own. The page **Server** says that it saves, why, and what waits.
 
 A level that was entered because of the battery is left later than it began: the
 saver at 25 %, the pause at 8 %. A battery that goes back and forth around a limit

@@ -2,7 +2,7 @@
 
 At the end, you write to your agent from Telegram, Signal, Discord or Slack. Only people you accept get an answer.
 
-Open **Settings**, **This phone**, **Messengers**, choose one, follow its steps and tap **Connect**. Tokens stay in
+Open **Server**, **Messengers**, choose one, follow its steps and tap **Connect**. Tokens stay in
 the keychain.
 
 ## Telegram
@@ -61,7 +61,7 @@ and lend it your phone.
 
 ## Who may write
 
-A stranger gets a short reply with a code, and your phone shows a request under **Inbox**.
+A stranger gets a short reply with a code, and your phone shows a request in the **Inbox**, a button on the page **Chats**.
 
 - **Let them write** accepts the person. Ask for the code if you are not sure who it is.
 - **Not this person** turns them down. Strangers are not answered again for 30 days.
