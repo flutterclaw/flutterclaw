@@ -86,6 +86,16 @@ final class PreKeyStore {
     return keys;
   });
 
+  /// A key for one device alone, which this one sends to it directly. The server
+  /// never gets it, so that nobody else can take it.
+  PreKey forOneDevice() => _db.transaction(() {
+    final id = _db.facts.readNumber(_nextId) ?? 1;
+    final key = PreKey(id, CurveKeyPair.generate());
+    add(key, isUploaded: true);
+    _db.facts.writeNumber(_nextId, id == maxId ? 1 : id + 1);
+    return key;
+  });
+
   void markUploaded(Iterable<int> ids) => _db.transaction(() {
     for (final id in ids) {
       _db.run('UPDATE prekeys SET is_uploaded = 1 WHERE id = ?', [id]);

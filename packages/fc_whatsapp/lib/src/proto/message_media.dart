@@ -236,6 +236,33 @@ final class MediaMessage {
     );
   }
 
+  /// The same file with [caption] below it, in answer to what [context] says.
+  MediaMessage withText(String? caption, ContextInfo? context) => MediaMessage(
+    kind: kind,
+    url: url,
+    mimeType: mimeType,
+    caption: caption,
+    title: title,
+    name: name,
+    hash: hash,
+    size: size,
+    pages: pages,
+    seconds: seconds,
+    isVoice: isVoice,
+    isGif: isGif,
+    isAnimated: isAnimated,
+    height: height,
+    width: width,
+    key: key,
+    encryptedHash: encryptedHash,
+    path: path,
+    keyTimestamp: keyTimestamp,
+    thumbnail: thumbnail,
+    waveform: waveform,
+    isViewOnce: isViewOnce,
+    context: context,
+  );
+
   final MediaKind kind;
   final String? url;
   final String? mimeType;

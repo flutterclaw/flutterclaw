@@ -15,6 +15,7 @@ import 'connection/wa_connection.dart';
 import 'connection/wa_server.dart';
 import 'connection/wa_version.dart';
 import 'linking/link_run.dart';
+import 'messages/linked_conversation.dart';
 import 'store/link_store.dart';
 import 'store/whatsapp_db.dart';
 import 'wire/address.dart';
@@ -24,16 +25,34 @@ final Logger _log = Logger('fc.whatsapp');
 
 /// The account that this phone is a linked device of.
 final class LinkedWhatsApp implements WhatsAppClient {
-  /// [stayAwake] keeps the phone awake while something arrives. [server] is another
-  /// one only in a test. The client closes [_db] with itself.
+  /// [stayAwake] keeps the phone awake while something arrives. [server] and
+  /// [conversation] are others only in a test. The client closes [_db] with itself.
   LinkedWhatsApp(
     this._db, {
-    required WaConversationMaker conversation,
     this._clock = const SystemClock(),
     this._stayAwake,
     WaServer? server,
-  }) : _server = server ?? WaServer(),
-       _conversation = conversation(_db, _clock);
+    WaConversationMaker? conversation,
+  }) : _server = server ?? WaServer() {
+    _conversation =
+        conversation?.call(_db, _clock) ??
+        LinkedConversation(_db, _clock, _server.media);
+  }
+
+  /// Opens what is stored at [path], or begins there. [key] has 32 bytes and
+  /// encrypts the keys in it.
+  factory LinkedWhatsApp.open(
+    String path, {
+    required Uint8List key,
+    Clock clock = const SystemClock(),
+    WaStayAwake? stayAwake,
+    WaServer? server,
+  }) => LinkedWhatsApp(
+    WhatsAppDb.open(path, key: key),
+    clock: clock,
+    stayAwake: stayAwake,
+    server: server,
+  );
 
   /// Set when the server said that the link is over. The keys stay until somebody
   /// links again or unlinks, but nobody knocks at the server with them any more.
@@ -46,7 +65,7 @@ final class LinkedWhatsApp implements WhatsAppClient {
   final Clock _clock;
   final WaStayAwake? _stayAwake;
   final WaServer _server;
-  final WaConversation _conversation;
+  late final WaConversation _conversation;
   late final WaVersion _version = WaVersion(_db, _server);
 
   /// What uses the connection now, and how to end it.

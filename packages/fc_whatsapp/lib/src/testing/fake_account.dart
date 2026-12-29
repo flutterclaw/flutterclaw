@@ -1,6 +1,7 @@
 import 'dart:collection';
 import 'dart:typed_data';
 
+import '../crypto/primitives.dart' show randomBytes;
 import '../proto/client_payload.dart';
 import '../wire/address.dart';
 import '../wire/node.dart';
@@ -22,9 +23,16 @@ final class FakeWaAccount {
   final String name;
 
   /// Where the owner uses WhatsApp, which is device 0.
-  late final FakeWaPhone phone;
+  late FakeWaPhone phone;
   final SplayTreeMap<int, FakeWaDevice> devices = SplayTreeMap();
   int _lastDevice = 0;
+
+  /// Whether its owner lets others see what they have read.
+  bool tellsRead = true;
+
+  /// What it gives to people it trusts, and to whom it did.
+  final Uint8List token = randomBytes(8);
+  final List<FakeWaAccount> tokensGiven = [];
 
   /// WhatsApp gives a new number to each device, also when an old one is gone.
   int nextDevice() => ++_lastDevice;

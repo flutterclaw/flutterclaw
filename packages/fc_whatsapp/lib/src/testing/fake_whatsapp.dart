@@ -11,8 +11,11 @@ import '../wire/address.dart';
 import '../wire/node.dart';
 import 'fake_account.dart';
 import 'fake_connection.dart';
+import 'fake_files.dart';
 import 'fake_keys.dart';
 import 'fake_linking.dart';
+import 'fake_people.dart';
+import 'fake_phone.dart';
 import 'fake_post.dart';
 
 /// WhatsApp for tests, on this machine: a server that several clients connect to,
@@ -43,6 +46,10 @@ final class FakeWhatsAppServer {
   late final FakeKeys _keys = FakeKeys(this);
   late final FakeLinking _linking = FakeLinking(this);
   late final FakePost _post = FakePost(this);
+  late final FakePeople _people = FakePeople(this);
+
+  /// The files that people sent.
+  late final FakeFiles files = FakeFiles(_http.port);
 
   final List<FakeWaAccount> accounts = [];
   final Map<WaAddress, FakeGroup> groups = {};
@@ -80,6 +87,12 @@ final class FakeWhatsAppServer {
   /// number. The other one comes along in both cases.
   bool writesWithLid = false;
 
+  /// The next messages are refused with these numbers.
+  final List<int> messageRefusals = [];
+
+  /// Whether messages get lost on their way to the server.
+  bool losesMessages = false;
+
   /// The next query with this `xmlns` is refused with this number.
   final Map<String, int> queryRefusals = {};
 
@@ -92,6 +105,7 @@ final class FakeWhatsAppServer {
   late final WaServer address = WaServer(
     chat: Uri.parse('ws://127.0.0.1:${_http.port}/ws/chat'),
     rootKey: _root.publicKey,
+    media: files.net,
     newestRevision: (CancelToken cancel) async {
       revisionLookups++;
       return newestRevision;
@@ -143,6 +157,20 @@ final class FakeWhatsAppServer {
   void leave(FakeGroup group, FakeWaAccount account) =>
       _post.leave(group, account);
 
+  /// The server tells that the devices of [account] are others now, which it does
+  /// not do by itself here.
+  void tellOfDevices(FakeWaAccount account, {FakeWaDevice? removed}) =>
+      _people.tellOfDevices(account, removed: removed);
+
+  /// The owner of [account] registers the number on a new phone, which knows
+  /// nothing of the old one. All links are over.
+  void changePhone(FakeWaAccount account) {
+    account.linked.toList().forEach(removeDevice);
+    account.phone.close();
+    account.phone = FakeWaPhone(account)..switchOn();
+    _people.tellOfNewPhone(account);
+  }
+
   /// The owner ends the link of [device] on the phone.
   void removeDevice(FakeWaDevice device) {
     device.account.devices.remove(device.id);
@@ -177,6 +205,7 @@ final class FakeWhatsAppServer {
   }
 
   Future<void> _accept(HttpRequest request) async {
+    if (request.uri.path.startsWith('/mms/')) return files.answer(request);
     if (httpStatus case final status?) {
       request.response.statusCode = status;
       return request.response.close().ignore();
@@ -307,9 +336,13 @@ final class FakeWhatsAppServer {
       case 'encrypt':
         return _keys.answer(device, query);
       case 'usync':
-        return _post.devicesFor(query);
+        return _people.devicesFor(query);
       case 'w:g2':
-        return _post.groupsFor(device, query);
+        return _people.groupsFor(device, query);
+      case 'privacy':
+        return _people.privacyFor(device, query);
+      case 'w:m':
+        return ([files.places()], null);
       default:
         final children = answers[query['xmlns']]?.call(device, query);
         return (children, children == null ? 501 : null);

@@ -213,6 +213,17 @@ final class FakeWaPhone {
     }
   }
 
+  /// Loses the keys of all sessions and groups, as a damaged phone does.
+  void forgetSessions() {
+    for (final account in _account.server.accounts) {
+      _sessions.forgetPerson(account.address);
+    }
+    for (final group in _account.server.groups.values) {
+      _db.run('DELETE FROM group_keys WHERE chat = ?', [group.id.jid]);
+      _groups.renewKey(group.id, group.addressOf(_account));
+    }
+  }
+
   /// What the server brings. It works at once, so there is no queue for a phone.
   void take(WaNode stanza) {
     _learnPeople();
@@ -247,7 +258,11 @@ final class FakeWaPhone {
         });
         if (message.groupKey case final key?) {
           _groups.receiveKey(from, sender, key.distribution!);
-          continue;
+          final hasContent =
+              message.text != null ||
+              message.extendedText != null ||
+              message.media != null;
+          if (!hasContent) continue;
         }
         final own = message.deviceSent;
         final one = FakeReceived(

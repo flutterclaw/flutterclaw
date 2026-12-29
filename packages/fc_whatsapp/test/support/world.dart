@@ -8,6 +8,7 @@ import 'package:fc_whatsapp/src/api/linking.dart';
 import 'package:fc_whatsapp/src/api/messages.dart';
 import 'package:fc_whatsapp/src/store/whatsapp_db.dart';
 import 'package:fc_whatsapp/src/whatsapp_client.dart';
+import 'package:fc_whatsapp/src/wire/address.dart';
 import 'package:fc_whatsapp/testing.dart';
 import 'package:test/test.dart';
 
@@ -41,21 +42,28 @@ final class World {
   final List<ThisPhone> _phones = [];
 
   /// A phone with this app, with what [db] has stored.
-  ThisPhone phone({WhatsAppDb? db}) {
-    final phone = time.run(() => ThisPhone(this, db ?? WhatsAppDb.memory()));
+  ThisPhone phone({WhatsAppDb? db, bool talks = false}) {
+    final phone = time.run(
+      () => ThisPhone(this, db ?? WhatsAppDb.memory(), talks: talks),
+    );
     _phones.add(phone);
     return phone;
   }
 
   /// A phone that is linked to [account], by QR code because that is quick.
-  Future<ThisPhone> linkedPhone([FakeWaAccount? account]) async {
-    final phone = this.phone();
-    final linking = phone.link(const WaLinkByQr());
-    final qr = await linking.next<WaShowQr>();
-    await (account ?? eva).phone.scan(qr.text);
-    await linking.end;
+  Future<ThisPhone> linkedPhone([
+    FakeWaAccount? account,
+    bool talks = false,
+  ]) async {
+    final phone = this.phone(talks: talks);
+    await phone.linkTo(account ?? eva);
     return phone;
   }
+
+  /// A phone that is linked to [account] and connected, and that sends and receives
+  /// messages.
+  Future<Running> talker([FakeWaAccount? account]) async =>
+      (await linkedPhone(account, true)).online();
 
   /// Lets [duration] pass. A server on the same machine answers in between, also
   /// when the machine has a lot to do.
@@ -70,6 +78,15 @@ final class World {
     }
   }
 
+  /// Lets short times pass until [condition] holds, for what waited at the server:
+  /// between two parts of it a client waits a moment.
+  Future<void> catchUp(bool Function() condition) async {
+    for (var i = 0; !condition(); i++) {
+      if (i == 1000) fail('It does not catch up');
+      await time.elapse(const Duration(milliseconds: 100));
+    }
+  }
+
   /// Lets real time pass until [condition] holds. Timers do not fire meanwhile.
   Future<void> until(bool Function() condition, {String? reason}) async {
     for (var i = 0; !condition(); i++) {
@@ -81,7 +98,9 @@ final class World {
 
 /// A phone on which this app runs.
 final class ThisPhone {
-  ThisPhone(this.world, this.db) {
+  /// Only a phone that [talks] understands messages. The others take note of what
+  /// comes, in [conversation].
+  ThisPhone(this.world, this.db, {bool talks = false}) {
     client = LinkedWhatsApp(
       db,
       server: world.server.address,
@@ -90,7 +109,7 @@ final class ThisPhone {
         leases++;
         return () => leases--;
       },
-      conversation: (_, _) => conversation,
+      conversation: talks ? null : (_, _) => conversation,
     );
   }
 
@@ -104,6 +123,14 @@ final class ThisPhone {
 
   Linking link(WaLinkWay way) =>
       world.time.run(() => Linking(world, client.link(way)));
+
+  /// Makes it a device of [account].
+  Future<void> linkTo(FakeWaAccount account) async {
+    final linking = link(const WaLinkByQr());
+    final qr = await linking.next<WaShowQr>();
+    await account.phone.scan(qr.text);
+    await linking.end;
+  }
 
   Running run() => _start(client.run);
   Running fetch() => _start(client.fetch);
@@ -166,7 +193,7 @@ final class Linking {
 /// A call of `run` or `fetch`.
 final class Running implements WaListener {
   Running(
-    this._phone,
+    this.phone,
     Future<void> Function(WaListener listener, CancelToken cancel) body,
   ) {
     body(this, cancel)
@@ -175,28 +202,54 @@ final class Running implements WaListener {
         .ignore();
   }
 
-  final ThisPhone _phone;
+  final ThisPhone phone;
   final CancelToken cancel = CancelToken();
   final List<WaAccount> ready = [];
   bool isOver = false;
   Object? failure;
 
+  /// Everything that was handed over.
+  final List<WaMessage> messages = [];
+
+  /// Set it to keep whoever hands over a message waiting.
+  Completer<void>? gate;
+
+  /// Set it to refuse what is handed over.
+  bool isBroken = false;
+
+  LinkedWhatsApp get client => phone.client;
+
+  Iterable<String> get texts => messages.map((message) => message.text);
+
+  /// Waits until [count] messages were handed over in all.
+  Future<void> has(int count) => phone.world.until(
+    () => messages.length >= count,
+    reason: '$count messages, and not ${messages.length}',
+  );
+
+  /// Sends a text.
+  Future<WaSent> say(WaAddress chat, String text, {String? id}) =>
+      send(chat, WaOutgoing(id: id ?? newWaMessageId(), text: text));
+
+  Future<WaSent> send(WaAddress chat, WaOutgoing message) => phone.world.time
+      .run(() => client.send(chat.chatId, message, cancel: CancelToken.never));
+
   bool get isCaughtUp {
     if (isOver) fail('It ended with $failure');
-    return ready.isNotEmpty &&
-        _phone.world.server.open.any((c) => c.device?.isActive ?? false);
+    final device = phone.world.server.deviceOf(phone.db.link.read()?.me);
+    return ready.isNotEmpty && (device?.isActive ?? false);
   }
 
   /// Why it ended.
   Future<WaClosed> get why async {
-    await _phone.world.until(() => isOver, reason: 'the end');
+    await phone.world.until(() => isOver, reason: 'the end');
     return failure! as WaClosed;
   }
 
   /// Ends it from here.
   Future<void> stop() async {
     cancel.cancel('the test is over');
-    await _phone.world.until(() => isOver, reason: 'the end');
+    await phone.world.until(() => isOver, reason: 'the end');
     expect(failure, isA<CancelledException>());
   }
 
@@ -204,5 +257,9 @@ final class Running implements WaListener {
   void onReady(WaAccount account) => ready.add(account);
 
   @override
-  Future<void> onMessage(WaMessage message) async {}
+  Future<void> onMessage(WaMessage message) async {
+    messages.add(message);
+    await gate?.future;
+    if (isBroken) throw StateError('broken');
+  }
 }

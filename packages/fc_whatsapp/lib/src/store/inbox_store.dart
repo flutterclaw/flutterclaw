@@ -65,6 +65,14 @@ final class InboxStore {
       ),
   ];
 
+  /// Whether the message of [entry] still waits.
+  bool contains(InboxEntry entry) =>
+      _db.selectOne(
+        'SELECT 1 FROM inbox WHERE chat = ? AND sender = ? AND id = ?',
+        _keyOf(entry),
+      ) !=
+      null;
+
   /// Somebody else has it now.
   void remove(InboxEntry entry) => _db.run(
     'DELETE FROM inbox WHERE chat = ? AND sender = ? AND id = ?',

@@ -1,23 +1,8 @@
 import '../wire/address.dart';
 import '../wire/node.dart';
 import 'fake_account.dart';
+import 'fake_people.dart';
 import 'fake_whatsapp.dart';
-
-/// A group of a [FakeWhatsAppServer].
-final class FakeGroup {
-  FakeGroup(this.id, this.title, this.members);
-
-  final WaAddress id;
-  final String title;
-  final List<FakeWaAccount> members;
-
-  /// Whether its members are known by their LID, as in most groups today, or by
-  /// their number.
-  bool usesLid = true;
-
-  WaAddress addressOf(FakeWaAccount account) =>
-      usesLid ? account.lidAddress : account.address;
-}
 
 /// Brings stanzas from device to device, and keeps them until they are
 /// acknowledged.
@@ -145,6 +130,10 @@ final class FakePost {
     final to = message.address('to');
     final group = _server.groups[to?.bare];
     final isKnown = group != null || _server.accountOf(to) != null;
+    final refusal = _server.messageRefusals.isEmpty
+        ? null
+        : _server.messageRefusals.removeAt(0);
+    if (_server.losesMessages) return;
     from.connection?.send(
       WaNode(
         'ack',
@@ -153,11 +142,12 @@ final class FakePost {
           'id': message['id']!,
           'from': message['to']!,
           't': _now(),
-          if (!isKnown) 'error': '404',
+          'phash': ?_hashFor(from, message, group),
+          if (!isKnown) 'error': '404' else 'error': ?refusal?.toString(),
         },
       ),
     );
-    if (!isKnown) return;
+    if (!isKnown || refusal != null) return;
     // Either for each device its own, or one for the only device it is meant for.
     final forDevices = {
       for (final one
@@ -166,11 +156,14 @@ final class FakePost {
         ?_server.deviceOf(one.address('jid')): one.childrenNamed('enc'),
     };
     final forAll = message.childrenNamed('enc').toList();
-    final devices = group != null && to!.device == 0
+    final only = _server.deviceOf(message.address('participant'));
+    final devices = only != null
+        ? [only]
+        : group != null
         ? {..._devicesOf(to), ...forDevices.keys}
         : forDevices.isNotEmpty
         ? forDevices.keys
-        : [?_server.deviceOf(message.address('participant') ?? to)];
+        : [?_server.deviceOf(to)];
     for (final device in devices) {
       if (device == from) continue;
       final parts = [...?forDevices[device], ...forAll];
@@ -186,7 +179,7 @@ final class FakePost {
             'notify': from.account.name,
             'edit': ?message['edit'],
             'category': ?message['category'],
-            ..._sender(from, device, group, to!),
+            ..._sender(from, device, group, to!, message['recipient']),
           },
           children: [...parts, ?message.child('device-identity')],
         ),
@@ -194,17 +187,38 @@ final class FakePost {
     }
   }
 
+  /// The hash over all devices that should get [message], if the sender does not
+  /// know them.
+  String? _hashFor(FakeWaDevice from, WaNode message, FakeGroup? group) {
+    final to = message.address('to');
+    if (to == null || message['participant'] != null || to.device != 0) {
+      return null;
+    }
+    final devices = group != null
+        ? _devicesOf(group.id)
+        : {..._devicesOf(to), ...from.account.devices.values};
+    final isLid = group?.usesLid ?? to.isLid;
+    final hash = fakeHashOf([
+      for (final device in devices) isLid ? device.lidAddress : device.address,
+    ]);
+    if (group != null) return message['phash'] == hash ? null : hash;
+    final reached = message.child('participants')?.children.length ?? 0;
+    return reached == devices.length - 1 ? null : hash;
+  }
+
   Map<String, String> _sender(
     FakeWaDevice from,
     FakeWaDevice device,
     FakeGroup? group,
     WaAddress to,
+    String? recipient,
   ) {
     if (group == null) {
       return {
         'from': _nameFor(from),
         ..._otherName(from, isLid: _server.writesWithLid),
-        if (device.account == from.account) 'recipient': to.bare.jid,
+        if (device.account == from.account)
+          'recipient': recipient ?? to.bare.jid,
       };
     }
     final isLid = group.usesLid;
@@ -258,118 +272,6 @@ final class FakePost {
       );
     }
   }
-
-  /// Which devices people have, and what else a `usync` asks for.
-  (List<WaNode>?, int?) devicesFor(WaNode query) {
-    final usync = query.child('usync');
-    final asks = {...?usync?.child('query')?.children.map((ask) => ask.tag)};
-    final users = usync?.child('list')?.childrenNamed('user') ?? const [];
-    return (
-      [
-        WaNode(
-          'usync',
-          attributes: {...?usync?.attributes},
-          children: [
-            const WaNode('result'),
-            WaNode(
-              'list',
-              children: [for (final user in users) ?_userFor(user, asks)],
-            ),
-          ],
-        ),
-      ],
-      null,
-    );
-  }
-
-  WaNode? _userFor(WaNode user, Set<String> asks) {
-    final phone = user.child('contact')?.text?.replaceAll('+', '');
-    final address =
-        user.address('jid') ?? (phone == null ? null : WaAddress(phone));
-    final account = _server.accountOf(address);
-    if (account == null) {
-      if (!asks.contains('contact') || address == null) return null;
-      return WaNode(
-        'user',
-        attributes: {'jid': address.jid},
-        children: const [
-          WaNode('contact', attributes: {'type': 'out'}),
-        ],
-      );
-    }
-    return WaNode(
-      'user',
-      attributes: {'jid': address!.bare.jid},
-      children: [
-        if (asks.contains('contact'))
-          const WaNode('contact', attributes: {'type': 'in'}),
-        if (asks.contains('devices'))
-          WaNode(
-            'devices',
-            children: [
-              WaNode(
-                'device-list',
-                children: [
-                  for (final id in account.devices.keys)
-                    WaNode(
-                      'device',
-                      attributes: {
-                        'id': '$id',
-                        if (id != 0) 'key-index': '$id',
-                      },
-                    ),
-                ],
-              ),
-            ],
-          ),
-        if (asks.contains('lid'))
-          WaNode('lid', attributes: {'val': account.lidAddress.jid}),
-      ],
-    );
-  }
-
-  /// One group, or all in which the account of [device] is.
-  (List<WaNode>?, int?) groupsFor(FakeWaDevice device, WaNode query) {
-    if (query.child('participating') != null) {
-      final mine = _server.groups.values.where(
-        (group) => group.members.contains(device.account),
-      );
-      return (
-        [WaNode('groups', children: mine.map(_groupNode).toList())],
-        null,
-      );
-    }
-    final group = _server.groups[query.address('to')];
-    if (group == null) return (null, 404);
-    if (!group.members.contains(device.account)) return (null, 403);
-    return ([_groupNode(group)], null);
-  }
-
-  WaNode _groupNode(FakeGroup group) => WaNode(
-    'group',
-    attributes: {
-      'id': group.id.user,
-      'subject': group.title,
-      'creation': '1798000000',
-      'creator': group.addressOf(group.members.first).jid,
-      'size': '${group.members.length}',
-      'addressing_mode': group.usesLid ? 'lid' : 'pn',
-    },
-    children: [
-      for (final (index, member) in group.members.indexed)
-        WaNode(
-          'participant',
-          attributes: {
-            'jid': group.addressOf(member).jid,
-            if (group.usesLid)
-              'phone_number': member.address.jid
-            else
-              'lid': member.lidAddress.jid,
-            if (index == 0) 'type': 'admin',
-          },
-        ),
-    ],
-  );
 
   void leave(FakeGroup group, FakeWaAccount account) {
     final hearing = _devicesOf(group.id).toList();
