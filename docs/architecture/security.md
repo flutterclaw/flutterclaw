@@ -219,7 +219,8 @@ the app, so that nobody answers a card for something that cannot begin.
   it. So nothing lets an agent write there twice: every message has its own card with the text, also
   when the app or the person was allowed before, and a routine cannot write there. The chat is known
   by the names of the agents and of the accounts of the messengers, by "(You)" behind the name in
-  WhatsApp, and by a page that says it is a bot. What still comes from an owner in a messenger while
+  WhatsApp, and by a page that says it is a bot. Whoever has chosen the mode "never ask" for an agent
+  gets no card for this either: such a message goes without one. What still comes from an owner in a messenger while
   the agent has the reach of the second row, or from a program on this phone in the third, is carried
   out, but counts as if text of strangers had been read: what lasts, sends or costs asks again, no
   "Always" covers it, and an address in it is one the agent has made up. Such a program cannot give
