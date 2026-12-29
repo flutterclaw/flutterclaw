@@ -6016,6 +6016,24 @@ abstract class Words {
   /// **'Open the bot in {messenger}'**
   String channelsFirstOpen(String messenger);
 
+  /// Card after the user has linked their own WhatsApp. They write to it in the chat with themselves
+  ///
+  /// In en, this message translates to:
+  /// **'Write to your agent'**
+  String get channelsFirstSelf;
+
+  /// No description provided for @channelsFirstSelfText.
+  ///
+  /// In en, this message translates to:
+  /// **'In WhatsApp, open the chat with yourself and write there. Your agent answers in it.'**
+  String get channelsFirstSelfText;
+
+  /// Button that opens WhatsApp
+  ///
+  /// In en, this message translates to:
+  /// **'Open the chat with yourself'**
+  String get channelsFirstSelfOpen;
+
   /// name is a person.
   ///
   /// In en, this message translates to:

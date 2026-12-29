@@ -21,32 +21,35 @@ enum ChannelRemedy {
   openPage,
 }
 
-ChannelRemedy remedyFor(ChannelFault fault) => switch (fault) {
-  ChannelFault.incomplete ||
-  ChannelFault.malformed ||
-  ChannelFault.tokenRejected ||
-  ChannelFault.webhookSet ||
-  ChannelFault.accountMissing ||
-  ChannelFault.addressWrong ||
-  ChannelFault.signInRefused => ChannelRemedy.change,
-  ChannelFault.messageContentIntent ||
-  ChannelFault.scopesMissing ||
-  ChannelFault.socketModeOff => ChannelRemedy.openPage,
-  ChannelFault.linkEnded ||
-  ChannelFault.linkExpired ||
-  ChannelFault.accountBlocked => ChannelRemedy.link,
-  ChannelFault.agentMissing => ChannelRemedy.chooseAgent,
-  ChannelFault.usedElsewhere ||
-  ChannelFault.tooManyServers ||
-  ChannelFault.appOutdated ||
-  ChannelFault.refused ||
-  ChannelFault.phoneLocked ||
-  ChannelFault.notSaved ||
-  ChannelFault.unreachable ||
-  ChannelFault.noAnswer ||
-  ChannelFault.rateLimited ||
-  ChannelFault.other => ChannelRemedy.retry,
-};
+ChannelRemedy remedyFor(ChannelFault fault, {bool isLinked = false}) =>
+    switch (fault) {
+      // Another device took the link of this one, and does so again.
+      ChannelFault.usedElsewhere when isLinked => ChannelRemedy.link,
+      ChannelFault.incomplete ||
+      ChannelFault.malformed ||
+      ChannelFault.tokenRejected ||
+      ChannelFault.webhookSet ||
+      ChannelFault.accountMissing ||
+      ChannelFault.addressWrong ||
+      ChannelFault.signInRefused => ChannelRemedy.change,
+      ChannelFault.messageContentIntent ||
+      ChannelFault.scopesMissing ||
+      ChannelFault.socketModeOff => ChannelRemedy.openPage,
+      ChannelFault.linkEnded ||
+      ChannelFault.linkExpired ||
+      ChannelFault.accountBlocked => ChannelRemedy.link,
+      ChannelFault.agentMissing => ChannelRemedy.chooseAgent,
+      ChannelFault.usedElsewhere ||
+      ChannelFault.tooManyServers ||
+      ChannelFault.appOutdated ||
+      ChannelFault.refused ||
+      ChannelFault.phoneLocked ||
+      ChannelFault.notSaved ||
+      ChannelFault.unreachable ||
+      ChannelFault.noAnswer ||
+      ChannelFault.rateLimited ||
+      ChannelFault.other => ChannelRemedy.retry,
+    };
 
 /// Where the messenger [channelId] has the setting that [fault] is about.
 Uri? faultPage(String channelId, ChannelFault fault, List<String> details) =>

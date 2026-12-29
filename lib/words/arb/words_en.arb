@@ -3717,6 +3717,15 @@
       }
     }
   },
+  "channelsFirstSelf": "Write to your agent",
+  "@channelsFirstSelf": {
+    "description": "Card after the user has linked their own WhatsApp. They write to it in the chat with themselves"
+  },
+  "channelsFirstSelfText": "In WhatsApp, open the chat with yourself and write there. Your agent answers in it.",
+  "channelsFirstSelfOpen": "Open the chat with yourself",
+  "@channelsFirstSelfOpen": {
+    "description": "Button that opens WhatsApp"
+  },
   "channelsRemoved": "{name} may not write any more.",
   "@channelsRemoved": {
     "description": "name is a person.",

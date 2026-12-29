@@ -151,6 +151,10 @@ void main() {
       await _askForCode(tester);
       await _step(tester, app, _linked);
       await tester.pumpAndSettle();
+      // Nothing else says where the agent can be written to.
+      expect(find.text(words.channelsFirstSelfText), findsOneWidget);
+      await _tap(tester, words.channelsFirstSelfOpen);
+      expect(app.outside.calls, contains('open https://wa.me/34600000000'));
       final held = find.text(words.serverBatteryHeldWhy);
       expect(
         tester.getTopLeft(held).dy,
@@ -266,6 +270,7 @@ void main() {
         words.channelsAddOwner,
         words.channelsReadReceipts,
         words.channelsFirst,
+        words.channelsFirstSelf,
       ]) {
         expect(find.text(text), findsNothing, reason: text);
       }
@@ -303,8 +308,29 @@ void main() {
       await _open(tester, app);
       await _tap(tester, words.channelsWhatsappSelf);
       await tester.pumpAndSettle();
-      expect(app.thisPhone.channels.settings['whatsapp']?['mode'], 'self');
+      final settings = app.thisPhone.channels.settings;
+      expect(settings['whatsapp']?['mode'], 'self');
+      // As when it is linked: the rules of the other choice do not stay.
+      expect(settings['whatsapp']?['dm_policy'], 'allowlist');
       expect(find.text(words.channelsWho), findsNothing);
+      await _tap(tester, words.channelsWhatsappOther);
+      await tester.pumpAndSettle();
+      expect(settings['whatsapp']?['mode'], 'number');
+      expect(settings['whatsapp']?['dm_policy'], 'ask');
+    });
+
+    testWidgets('that another program uses is linked again, or tried', (
+      tester,
+    ) async {
+      await _open(tester, _linkedApp(fault: ChannelFault.usedElsewhere));
+      final buttons = tester.widgetList<FcButton>(find.byType(FcButton));
+      expect(
+        [for (final button in buttons) (button.label, button.kind)],
+        containsAllInOrder([
+          (words.channelsLinkAgain, FcButtonKind.primary),
+          (words.appTryAgain, FcButtonKind.plain),
+        ]),
+      );
     });
 
     testWidgets('that WhatsApp has unlinked is linked again', (tester) async {

@@ -192,9 +192,16 @@ class _ChannelHomeState extends ConsumerState<ChannelHome>
               if (requests.isEmpty &&
                   channel.isEnabled &&
                   channel.state == 'connected' &&
-                  Access(settings).isWaitingForUser)
+                  (_isLinked && isOwnNumber(settings)
+                      ? widget.isNew
+                      : Access(settings).isWaitingForUser))
                 SliverToBoxAdapter(
-                  child: ChannelFirstMessage(channel: channel),
+                  child: ChannelFirstMessage(
+                    channel: channel,
+                    ownNumber: _isLinked && isOwnNumber(settings)
+                        ? '${settings['account'] ?? ''}'
+                        : null,
+                  ),
                 ),
               SliverToBoxAdapter(child: _onOff(context)),
               ChannelAccess(

@@ -122,7 +122,7 @@ class ChannelAttention extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final words = context.words;
     final fault = channel.fault ?? ChannelFault.other;
-    final remedy = remedyFor(fault);
+    final remedy = remedyFor(fault, isLinked: isLinked(channel));
     final page = faultPage(channel.id, fault, channel.faultDetails);
     FcButtonKind kindOf(ChannelRemedy other) =>
         remedy == other ? FcButtonKind.primary : FcButtonKind.plain;
@@ -148,7 +148,11 @@ class ChannelAttention extends ConsumerWidget {
           FcButton(label: words.channelsNoAgent, onPressed: onChooseAgent),
         ],
         ChannelRemedy.change => [change, retry],
-        ChannelRemedy.link => [change],
+        ChannelRemedy.link => [
+          change,
+          // The other program may have ended meanwhile.
+          if (fault == ChannelFault.usedElsewhere) retry,
+        ],
         ChannelRemedy.retry => [retry, change],
         ChannelRemedy.openPage => [
           if (page != null)
@@ -170,17 +174,24 @@ class ChannelAttention extends ConsumerWidget {
 
 /// Right after connecting: how the user shows the phone who they are.
 class ChannelFirstMessage extends ConsumerWidget {
-  const ChannelFirstMessage({required this.channel, super.key});
+  const ChannelFirstMessage({required this.channel, this.ownNumber, super.key});
 
   final ChannelView channel;
+
+  /// The digits of the user's own number, when that is what was linked. They
+  /// write to themselves then.
+  final String? ownNumber;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final words = context.words;
-    final chat = botChat(channel);
+    final chat = ownNumber == null
+        ? botChat(channel)
+        : Uri.https('wa.me', '/$ownNumber');
     return _Card(
-      title: words.channelsFirst,
+      title: ownNumber == null ? words.channelsFirst : words.channelsFirstSelf,
       text: switch (channel.id) {
+        _ when ownNumber != null => words.channelsFirstSelfText,
         'discord' => words.channelsFirstDiscord,
         'slack' => words.channelsFirstSlack,
         'signal' => words.channelsFirstSignal,
@@ -190,7 +201,9 @@ class ChannelFirstMessage extends ConsumerWidget {
       actions: [
         if (chat != null)
           FcButton(
-            label: words.channelsFirstOpen(channel.name),
+            label: ownNumber == null
+                ? words.channelsFirstOpen(channel.name)
+                : words.channelsFirstSelfOpen,
             onPressed: () => unawaited(
               attempt(context, () async {
                 await ref.read(outsideProvider).open(chat);

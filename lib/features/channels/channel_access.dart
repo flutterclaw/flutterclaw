@@ -60,8 +60,14 @@ class ChannelAccess extends ConsumerWidget {
               children: whoseNumber(
                 words,
                 isOwn: isAlone,
-                onChange: (isOwn) =>
-                    onChange((_) => {'mode': isOwn ? 'self' : 'number'}),
+                // As after linking: others may ask to write to a number of the
+                // agent, and never to that of the user.
+                onChange: (isOwn) => onChange(
+                  (_) => {
+                    'mode': isOwn ? 'self' : 'number',
+                    'dm_policy': isOwn ? 'allowlist' : 'ask',
+                  },
+                ),
               ),
             ),
           ),

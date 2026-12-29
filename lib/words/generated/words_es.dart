@@ -3665,6 +3665,16 @@ class WordsEs extends Words {
   }
 
   @override
+  String get channelsFirstSelf => 'Write to your agent';
+
+  @override
+  String get channelsFirstSelfText =>
+      'In WhatsApp, open the chat with yourself and write there. Your agent answers in it.';
+
+  @override
+  String get channelsFirstSelfOpen => 'Open the chat with yourself';
+
+  @override
   String channelsRemoved(String name) {
     return '$name ya no puede escribir.';
   }
