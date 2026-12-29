@@ -61,6 +61,12 @@ descriptions are the ones the agent reads.
 
 <!-- tools:begin -->
 
+### Agents
+
+| Tool | What it does | In a chat | In a routine | Only on |
+|---|---|---|---|---|
+| `agent_manage` | The agents of this phone: assistants with a name, a personality, a memory and conversations of their own. | runs / asks | never |  |
+
 ### Browser
 
 | Tool | What it does | In a chat | In a routine | Only on |

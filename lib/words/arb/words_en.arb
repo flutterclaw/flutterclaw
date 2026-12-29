@@ -5184,6 +5184,26 @@
       }
     }
   },
+  "deedReadAgentsNow": "Looking at the agents",
+  "deedReadAgentsDone": "Looked at the agents",
+  "deedReadAgentsAsk": "{agent} wants to see your agents",
+  "@deedReadAgentsAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedChangeAgentsNow": "Changing your agents",
+  "deedChangeAgentsDone": "Changed your agents",
+  "deedChangeAgentsAsk": "{agent} wants to change your agents",
+  "@deedChangeAgentsAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
   "deedSendMessageNow": "Sending a message",
   "deedSendMessageDone": "Sent a message",
   "deedSendMessageAsk": "{agent} wants to send a message",
@@ -10599,6 +10619,8 @@
   "toolsetTerminalMore": "Run programs in Linux, inside this app",
   "toolsetAutomation": "Routines",
   "toolsetAutomationMore": "Remind you, and work at set times",
+  "toolsetAgents": "Agents",
+  "toolsetAgentsMore": "Make, change and delete agents",
   "toolsetMessaging": "Messages",
   "toolsetMessagingMore": "Write to you and others in your messengers",
   "toolsetMedia": "Pictures",

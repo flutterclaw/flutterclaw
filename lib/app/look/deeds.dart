@@ -31,6 +31,8 @@ enum Deed {
   plan(FcIcon.reminders),
   askUser(FcIcon.question, onlyLooks: true),
   getHelp(FcIcon.helper),
+  readAgents(FcIcon.agents, onlyLooks: true),
+  changeAgents(FcIcon.agents),
   sendMessage(FcIcon.message, saysAll: true),
   prepareMessage(FcIcon.message, saysAll: true),
   callSomebody(FcIcon.talk, saysAll: true),
@@ -224,6 +226,7 @@ Deed? _deedOf(String tool, Map<String, Object?> arguments) {
     'agents_wait' ||
     'message_agent' => Deed.getHelp,
     'send_message' || 'message' => Deed.sendMessage,
+    'agent_manage' => onlyReads ? Deed.readAgents : Deed.changeAgents,
     'compose' => action == 'call' ? Deed.callSomebody : Deed.prepareMessage,
     'cronjob_manage' ||
     'cronjob' ||
@@ -307,6 +310,7 @@ String? _targetOf(Deed? deed, Map<String, Object?> arguments) {
     Deed.findFiles: ['pattern', 'query', 'path'],
     Deed.sendMessage: ['to', 'recipient', 'target', 'channel'],
     Deed.getHelp: ['goal', 'task', 'message'],
+    Deed.changeAgents: ['name', 'agent'],
     Deed.callService: ['url'],
     Deed.downloadFile: ['url'],
     Deed.readSkill: ['name'],

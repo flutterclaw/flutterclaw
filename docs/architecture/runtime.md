@@ -284,6 +284,7 @@ schemas however many tools there are.
 | `planning` | `todo_list`, `clarify`, `delegate_task` |
 | `terminal` | `terminal`, `process` |
 | `automation` | `cronjob_manage` |
+| `agents` | `agent_manage` |
 | `messaging` | `send_message` |
 | `media` | `vision_analyze`, `image_generate` |
 | `discovery` | `tool_search`, `tool_describe`, `tool_call` |

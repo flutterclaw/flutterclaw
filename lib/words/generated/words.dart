@@ -8038,6 +8038,42 @@ abstract class Words {
   /// **'{agent} wants to get help from another agent'**
   String deedGetHelpAsk(String agent);
 
+  /// No description provided for @deedReadAgentsNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking at the agents'**
+  String get deedReadAgentsNow;
+
+  /// No description provided for @deedReadAgentsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Looked at the agents'**
+  String get deedReadAgentsDone;
+
+  /// No description provided for @deedReadAgentsAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} wants to see your agents'**
+  String deedReadAgentsAsk(String agent);
+
+  /// No description provided for @deedChangeAgentsNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing your agents'**
+  String get deedChangeAgentsNow;
+
+  /// No description provided for @deedChangeAgentsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed your agents'**
+  String get deedChangeAgentsDone;
+
+  /// No description provided for @deedChangeAgentsAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} wants to change your agents'**
+  String deedChangeAgentsAsk(String agent);
+
   /// No description provided for @deedSendMessageNow.
   ///
   /// In en, this message translates to:
@@ -17367,6 +17403,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Remind you, and work at set times'**
   String get toolsetAutomationMore;
+
+  /// No description provided for @toolsetAgents.
+  ///
+  /// In en, this message translates to:
+  /// **'Agents'**
+  String get toolsetAgents;
+
+  /// No description provided for @toolsetAgentsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Make, change and delete agents'**
+  String get toolsetAgentsMore;
 
   /// No description provided for @toolsetMessaging.
   ///

@@ -2,6 +2,7 @@ import 'package:fc_core/fc_core.dart' show Phrases;
 
 import '../api/tool.dart';
 import '../kernel/kernel.dart';
+import 'agent/agent_manage_tool.dart';
 import 'agent/clarify_tool.dart';
 import 'agent/cronjob_tool.dart';
 import 'agent/delegate_task_tool.dart';
@@ -55,6 +56,7 @@ List<Tool> builtInTools(
     TodoListTool(kernel),
     DelegateTaskTool(kernel, http),
     CronjobTool(kernel),
+    AgentManageTool(kernel),
     SendMessageTool(kernel),
     VisionTool(kernel, http),
     ImageGenerateTool(kernel, http),
@@ -75,6 +77,7 @@ List<Toolset> knownToolsets(Phrases say) => [
   Toolset('planning', say('To-do lists, questions to you and helpers')),
   Toolset('terminal', say('Run commands in the Linux sandbox')),
   Toolset('automation', say('Reminders and routines')),
+  Toolset('agents', say('Make, change and delete agents')),
   Toolset('messaging', say('Send messages in the connected messengers')),
   Toolset('media', say('Look at pictures and make them')),
   Toolset('discovery', say('Find tools that are loaded when they are needed')),

@@ -5030,6 +5030,28 @@ class WordsUk extends Words {
   }
 
   @override
+  String get deedReadAgentsNow => 'Looking at the agents';
+
+  @override
+  String get deedReadAgentsDone => 'Looked at the agents';
+
+  @override
+  String deedReadAgentsAsk(String agent) {
+    return '$agent wants to see your agents';
+  }
+
+  @override
+  String get deedChangeAgentsNow => 'Changing your agents';
+
+  @override
+  String get deedChangeAgentsDone => 'Changed your agents';
+
+  @override
+  String deedChangeAgentsAsk(String agent) {
+    return '$agent wants to change your agents';
+  }
+
+  @override
   String get deedSendMessageNow => 'Надсилання повідомлення';
 
   @override
@@ -11010,6 +11032,12 @@ class WordsUk extends Words {
   @override
   String get toolsetAutomationMore =>
       'Нагадувати вам і працювати в заданий час';
+
+  @override
+  String get toolsetAgents => 'Agents';
+
+  @override
+  String get toolsetAgentsMore => 'Make, change and delete agents';
 
   @override
   String get toolsetMessaging => 'Повідомлення';

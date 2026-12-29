@@ -47,6 +47,10 @@ came through, and two permissions, *may approve* and *may administer*.
   Discord, Slack and Signal. "Always" is not offered there, because the agent could
   answer its own question in the chat of its owner.
 - A subagent has the limits of the turn that started it and cannot start others.
+- `agent_manage` makes, changes and deletes agents for the owner, not in routines. It
+  reaches name, emoji, description, personality and model, never what an agent may do or
+  when it asks. Deleting an agent asks, and so does replacing its personality, which only
+  the user wrote. No agent deletes itself.
 - A group gets `web_search`, `web_extract` and `clarify`. It never sees memory,
   the user profile or files. This holds for the chat, also when its owner writes in
   it from the app: a call of another tool is refused, offered or not.

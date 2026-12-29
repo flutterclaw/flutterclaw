@@ -26,8 +26,10 @@ const _words = {
 /// These need the Linux sandbox or screen control, which only `full` has.
 const _onlyFull = {'notifications', 'process', 'screen', 'terminal'};
 
-/// Tools of the runtime with calls that count less. Phone tools say it.
-const _alsoLess = {
+/// Tools of the runtime with calls that count more or less than the tool.
+/// Phone tools say it.
+const _otherCalls = {
+  'agent_manage': [ToolRisk.read, ToolRisk.control],
   'http_request': [ToolRisk.read],
   'nodes': [ToolRisk.read, ToolRisk.outbound],
   'send_message': [ToolRisk.read],
@@ -127,7 +129,7 @@ String _tools(LocalRuntime runtime) {
   void add(ToolDescriptor tool, [String? system]) {
     final entry = found.putIfAbsent(tool.name, () => (tool, <String>{}));
     if (system != null) entry.$2.add(system);
-    (risks[tool.name] ??= {...?_alsoLess[tool.name]}).add(tool.risk);
+    (risks[tool.name] ??= {...?_otherCalls[tool.name]}).add(tool.risk);
   }
 
   for (final view in runtime.tools.toolsOf('default')) {
