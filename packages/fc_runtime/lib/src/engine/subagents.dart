@@ -67,7 +67,7 @@ final class LocalSubagents implements SubagentRunner {
     if (tasks.isEmpty || tasks.length > SubagentRunner.maxPerCall) {
       throw invalid(
         'tasks',
-        'Give between 1 and $SubagentRunner.maxPerCall tasks.',
+        'Give between 1 and ${SubagentRunner.maxPerCall} tasks.',
       );
     }
     if (tasks.any((task) => task.goal.trim().isEmpty)) {

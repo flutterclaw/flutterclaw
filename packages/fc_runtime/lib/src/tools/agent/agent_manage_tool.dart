@@ -22,6 +22,9 @@ final class AgentManageTool extends Tool
 
   static const int _maxPersona = 20000;
 
+  /// Longer than any emoji, even one of a family or of a flag.
+  static const int _maxEmoji = 32;
+
   @override
   final ToolDescriptor descriptor = ToolDescriptor(
     name: 'agent_manage',
@@ -96,6 +99,8 @@ final class AgentManageTool extends Tool
         if (action == 'update')
           if (arguments.text('name') case final next?)
             say('New name: {name}', {'name': oneLine(next, 200)}),
+        if (arguments.text('emoji') case final emoji?)
+          say('Emoji: {emoji}', {'emoji': oneLine(emoji, _maxEmoji)}),
         if (arguments.text('description') case final about?)
           say('About: {text}', {'text': oneLine(about, 500)}),
         if (arguments.text('model') case final model?)
@@ -130,6 +135,9 @@ final class AgentManageTool extends Tool
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
     if ((arguments.str('persona')?.length ?? 0) > _maxPersona) {
       throw const ToolFailure('The persona is too long.');
+    }
+    if ((arguments.text('emoji')?.trim().length ?? 0) > _maxEmoji) {
+      throw const ToolFailure('emoji takes one emoji and no text.');
     }
     return switch (_actionOf(arguments)) {
       'list' => _list(context),

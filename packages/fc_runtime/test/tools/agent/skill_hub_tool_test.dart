@@ -10,13 +10,16 @@ import '../../services/support/zip.dart';
 void main() {
   late TestRuntime phone;
   var recipe = skillText('tea');
+  var isDown = false;
 
   setUp(() async {
     recipe = skillText('tea');
+    isDown = false;
     phone = await TestRuntime.open(
       tearDown: addTearDown,
       httpClient: MockClient((request) async {
         final url = '${request.url}';
+        if (isDown) return http.Response('', 503);
         if (url == 'https://codeload.github.com/ann/kit/zip/HEAD') {
           return http.Response.bytes(zipOf({'kit-main/SKILL.md': recipe}), 200);
         }
@@ -114,5 +117,18 @@ void main() {
     await answer(prompt, ApprovalChoice.once);
     expect(isInstalled(), isFalse);
     expect(resultOf(1), contains('has changed'));
+  });
+
+  test('installs nothing when the card could not show it', () async {
+    isDown = true;
+    hub({'action': 'install', 'reference': 'github:ann/kit'});
+    await phone.submit('Install the tea skill');
+
+    final prompt = await asked();
+    expect(prompt.action, contains('could not be looked at'));
+    isDown = false;
+    await answer(prompt, ApprovalChoice.once);
+    expect(isInstalled(), isFalse);
+    expect(resultOf(1), contains('could not be shown'));
   });
 }

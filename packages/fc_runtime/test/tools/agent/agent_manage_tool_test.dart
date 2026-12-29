@@ -100,6 +100,30 @@ void main() {
     );
   });
 
+  test('shows a new emoji on the card, and takes only one', () async {
+    await phone.runtime.agents.create(const AgentDraft(name: 'Gardener'));
+    manage({
+      'action': 'update',
+      'agent': 'gardener',
+      'emoji': '🌱',
+      'persona': 'You know about plants.',
+    });
+    await phone.submit('Give it a plant');
+    final prompt = await asked();
+    expect(prompt.action, contains('🌱'));
+    await phone.runtime.interactions.approve(
+      prompt.id,
+      ApprovalChoice.once,
+      by: Principal.owner,
+    );
+    await phone.next<TurnCompleted>();
+    expect(phone.runtime.agents.find('gardener')!.emoji, '🌱');
+
+    manage({'action': 'update', 'agent': 'gardener', 'emoji': 'plant ' * 20});
+    await phone.ask('Another one');
+    expect(phone.runtime.agents.find('gardener')!.emoji, '🌱');
+  });
+
   test('asks before it deletes one', () async {
     await phone.runtime.agents.create(const AgentDraft(name: 'Gardener'));
     manage({'action': 'delete', 'agent': 'gardener'});

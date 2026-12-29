@@ -104,6 +104,8 @@ final class SkillHubTool extends Tool
   ) async {
     final say = context.say;
     if (!_isInstall(arguments)) return describe(arguments, say);
+    // Some providers give the calls of every turn the same names.
+    _shown.remove(context.callId);
     final SkillPreview preview;
     try {
       preview = await context.cancel.race(
@@ -112,8 +114,13 @@ final class SkillHubTool extends Tool
     } on CancelledException {
       rethrow;
     } on Object {
-      // The installation will say what is wrong with it.
-      return describe(arguments, say);
+      return _card(say, [
+        describe(arguments, say).action,
+        say(
+          'It could not be looked at, so nothing will be installed. Try it '
+          'again later.',
+        ),
+      ]);
     }
     if (context.callId case final call?) {
       _shown[call] = preview.hash;
@@ -180,10 +187,18 @@ final class SkillHubTool extends Tool
     if (reference.isEmpty) {
       throw const ToolFailure('install needs a reference.');
     }
+    final shown = _shown.remove(context.callId);
+    if (shown == null) {
+      // Whoever serves it could fail once on purpose, and then serve anything.
+      await context.cancel.race(_kernel.skills.preview(reference));
+      throw const ToolFailure(
+        'The skill could not be shown to the user. Try again.',
+      );
+    }
     final skill = await _kernel.skills.installShown(
       context.agentId,
       reference,
-      _shown.remove(context.callId),
+      shown,
     );
     return ToolResult(
       text: skill.isEnabled

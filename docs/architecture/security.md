@@ -359,7 +359,8 @@ marked as text of others.
 A skill is text that the agent follows, so installing one is trusting its author. An
 agent can search for skills and ask to install one (`skill_hub`, for the owner, not in
 routines). The card says where it comes from, what the check found and what its author
-says of it, and what is then installed is what the card showed. No mode, rule or earlier
+says of it, and what is then installed is what the card showed: nothing, if it could not be
+looked at. No mode, rule or earlier
 answer stands in for the user here, "never ask" included. Its
 files are checked before they are stored: no paths out of its folder, no links, 200 files
 and 5 MB at most. A search for typical attacks turns a suspicious skill off and says why.
