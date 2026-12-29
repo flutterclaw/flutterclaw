@@ -59,6 +59,7 @@ void main() {
       await tester.pumpAndSettle();
       final button = find.widgetWithText(FcButton, words.emailConnect);
       await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
       await tester.tap(button);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);

@@ -42,7 +42,7 @@ void main() {
     final result = await fixture.call('tool_search', {
       'queries': ['read and send email'],
     }, options);
-    return RegExp(r'\bemail\b.*inbox', dotAll: true).hasMatch(result.text);
+    return result.text.contains('The email of the user');
   }
 
   /// The ids in what `search` said.

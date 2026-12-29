@@ -78,7 +78,10 @@ void main() {
     );
     expect(mail().accounts, isEmpty);
     expect(keychain(), isEmpty);
-    expect(fixture.kernel.config.value(MailSettings.section), anyOf(isNull, isEmpty));
+    expect(
+      fixture.kernel.config.value(MailSettings.section),
+      anyOf(isNull, isEmpty),
+    );
   });
 
   test('the servers of a known service need nobody to enter them', () async {
