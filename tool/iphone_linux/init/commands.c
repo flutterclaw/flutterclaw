@@ -48,6 +48,7 @@ struct Command {
   char last_input;
   // For an installation.
   int step;
+  int held;  // The end of its output for the second step.
   char *texts;
   size_t texts_size;
   Watched watched[ROLE_COUNT];
@@ -126,6 +127,7 @@ static void forget_command(Command *command) {
 }
 
 static void end(Command *command, int code) {
+  close_if_open(&command->held);
   // All that was written before the end, but not what others go on writing.
   int left = 0;
   if (command->output >= 0 && !command->is_terminal) ioctl(command->output, FIONREAD, &left);
@@ -176,6 +178,7 @@ static void process_ended(pid_t process, int status) {
   }
   Owner *const owner = owner_of_keeper(process);
   if (owner != NULL) owner_remove(owner);
+  if (owner == NULL) cleaner_ended(process);
 }
 
 void reap(void) {
@@ -312,25 +315,31 @@ void command_signal(uint32_t id, int number) {
   if (find(id) != NULL) signal_group(id, number);
 }
 
+static bool is_of(const char *owner, const char *name) { return name == NULL || strcmp(owner, name) == 0; }
+
+// Whether a process of an owner still has to be collected. Kills its keeper, and with that all in its space.
+static bool has_processes(const char *name) {
+  bool has_any = false;
+  for (int i = 0; i < MAX_COMMANDS; i++) {
+    has_any = has_any || (commands[i].id != 0 && commands[i].process != 0 && is_of(commands[i].owner, name));
+  }
+  for (Owner *owner = owners_first(); owner != NULL; owner = owner->next) {
+    if (!is_of(owner->name, name)) continue;
+    kill(owner->keeper, SIGKILL);
+    has_any = true;
+  }
+  return has_any;
+}
+
 void end_owner(const char *name) {
   for (int i = 0; i < MAX_COMMANDS; i++) {
-    if (commands[i].id != 0 && (name == NULL || strcmp(commands[i].owner, name) == 0)) {
-      signal_group(commands[i].id, SIGKILL);
-    }
+    if (commands[i].id != 0 && is_of(commands[i].owner, name)) signal_group(commands[i].id, SIGKILL);
   }
-  for (;;) {
-    Owner *owner = owners_first();
-    while (owner != NULL && name != NULL && strcmp(owner->name, name) != 0) owner = owner->next;
-    if (owner == NULL) return;
-    kill(owner->keeper, SIGKILL);
-    const pid_t keeper = owner->keeper;
-    // The space ends when all in it were collected, also those that belong to this process.
-    while (owner_of_keeper(keeper) != NULL) {
-      int status;
-      const pid_t process = waitpid(-1, &status, 0);
-      if (process > 0) process_ended(process, status);
-      if (process < 0 && errno == ECHILD) die("wait");
-    }
+  while (has_processes(name)) {
+    int status;
+    const pid_t process = waitpid(-1, &status, 0);
+    if (process > 0) process_ended(process, status);
+    if (process < 0 && errno != EINTR) return;
   }
 }
 
@@ -484,7 +493,7 @@ static Command *new_command(uint32_t id, const char *owner) {
     if (command->id != 0) continue;
     Watched watched[ROLE_COUNT];
     memcpy(watched, command->watched, sizeof(watched));
-    *command = (Command){.id = id, .output = -1, .input = -1, .group = -1};
+    *command = (Command){.id = id, .output = -1, .input = -1, .group = -1, .held = -1};
     memcpy(command->watched, watched, sizeof(watched));
     snprintf(command->owner, sizeof(command->owner), "%s", owner);
     return command;
@@ -541,9 +550,8 @@ static bool begin(Command *command, const Plan *plan, const RunHead *head) {
   if (!is_new) {
     // The second step of an installation says its words where the first did.
     inner[0] = open("/dev/null", O_RDONLY | O_CLOEXEC);
-    char path[64];
-    snprintf(path, sizeof(path), "/proc/self/fd/%d", command->output);
-    inner[1] = open(path, O_WRONLY | O_CLOEXEC);
+    inner[1] = command->held;
+    command->held = -1;
   }
   const pid_t process = fork_into(command, owner);
   if (process == 0) run_program(command->id, plan, owner, inner[0], inner[1], command->is_terminal);
@@ -564,6 +572,7 @@ static void give_up(Command *command, const char *what) {
   const uint32_t id = command->id;
   const int error = errno;
   char path[64];
+  close_if_open(&command->held);
   close_if_open(&command->output);
   if (!command->is_terminal) close_if_open(&command->input);
   close_if_open(&command->group);
@@ -606,6 +615,12 @@ void command_run(uint32_t id, const uint8_t *body, size_t size) {
 
 // First everything goes that is there; then a process of its own fills the disk while others are not served.
 void command_install(uint32_t id, const uint8_t *body, size_t size) {
+  uint64_t realtime_ns;
+  if (size < sizeof(realtime_ns)) die("protocol");
+  memcpy(&realtime_ns, body, sizeof(realtime_ns));
+  body += sizeof(realtime_ns);
+  size -= sizeof(realtime_ns);
+  set_clock(realtime_ns);
   end_owner(NULL);
   disk_unmount();
   Command *const command = new_command(id, INSTALLER);
@@ -640,7 +655,7 @@ void command_install(uint32_t id, const uint8_t *body, size_t size) {
     _exit(unpack(0, SYSTEM) ? 0 : 1);
   }
   close(inner[0]);
-  close(inner[1]);
+  command->held = inner[1];
   if (process < 0) {
     give_up(command, "The installation cannot start");
     return;

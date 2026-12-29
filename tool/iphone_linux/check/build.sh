@@ -7,4 +7,4 @@ target=$1
 shift
 mapfile -t files < <(find "$source" -name '*.c' | sort)
 "${CC:-clang}" -std=gnu11 -D_GNU_SOURCE -O3 -g -Wall -Wextra -Wno-unused-parameter -Wno-unused-function \
-  -I "$source/include" "$@" -o "$target" "$here"/*.c "${files[@]}" -lz -lm -lpthread
+  -Wl,--wrap=connect -Wl,--wrap=getaddrinfo -I "$source/include" "$@" -o "$target" "$here"/*.c "${files[@]}" -lz -lm -lpthread

@@ -38,6 +38,8 @@ bool write_version(const char *version);
 // Moves something away at once and deletes it later.
 void throw_away(const char *path);
 void empty_trash(void);
+// Whether this process was the one that deletes.
+bool cleaner_ended(pid_t process);
 
 // --- unpack.c ---
 // Unpacks a tar archive from a descriptor below `root`. Prints what is wrong.

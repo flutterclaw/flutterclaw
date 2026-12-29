@@ -251,13 +251,6 @@ static void read_port(void) {
 }
 
 int main(void) {
-  // The clock of the phone when the machine began, from the command line of the kernel.
-  const char *const started = getenv("started");
-  if (started != NULL) {
-    struct timespec since;
-    clock_gettime(CLOCK_BOOTTIME, &since);
-    set_clock(strtoull(started, NULL, 10) + (uint64_t)since.tv_sec * 1000000000ull + (uint64_t)since.tv_nsec);
-  }
   clearenv();
   umask(022);
   mount_basics();

@@ -8,6 +8,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <linux/fs.h>
+#include <signal.h>
 #include <stdio.h>
 #include <string.h>
 #include <sys/ioctl.h>
@@ -15,6 +16,7 @@
 #include <sys/resource.h>
 #include <sys/stat.h>
 #include <sys/vfs.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 #include "init.h"
@@ -23,6 +25,9 @@
 // An empty file system of 256 MiB, as pieces that are not zero. It grows to the size of the disk when it is mounted.
 #define TEMPLATE "/ext4"
 #define EXT4_IOC_RESIZE_FS _IOW('f', 16, uint64_t)
+
+static pid_t cleaner;  // Deletes what is in the trash.
+static bool has_more_trash;
 
 static void grow(void) {
   const int disk = open(DEVICE, O_RDONLY | O_CLOEXEC);
@@ -51,6 +56,11 @@ bool disk_mount(void) {
 }
 
 void disk_unmount(void) {
+  if (cleaner > 0) {
+    kill(cleaner, SIGKILL);
+    waitpid(cleaner, NULL, 0);
+    cleaner = 0;
+  }
   if (umount2(DISK, 0) == 0) return;
   // Something still holds it. Everything is written, which is what counts.
   mount(NULL, DISK, NULL, MS_REMOUNT | MS_RDONLY, NULL);
@@ -135,8 +145,20 @@ static void delete_below(int parent, const char *name) {
   unlinkat(parent, name, AT_REMOVEDIR);
 }
 
+bool cleaner_ended(pid_t process) {
+  if (process != cleaner) return false;
+  cleaner = 0;
+  if (has_more_trash) empty_trash();
+  return true;
+}
+
 void empty_trash(void) {
-  if (access(TRASH, F_OK) != 0 || fork() != 0) return;
+  if (access(TRASH, F_OK) != 0) return;
+  // The one that runs may have passed the new things already.
+  has_more_trash = cleaner > 0;
+  if (cleaner > 0) return;
+  cleaner = fork();
+  if (cleaner != 0) return;
   setpriority(PRIO_PROCESS, 0, 19);
   const int disk = open(DISK, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
   DIR *const entries = opendir(TRASH);

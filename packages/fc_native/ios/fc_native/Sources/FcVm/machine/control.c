@@ -175,6 +175,13 @@ static bool is_environment(const char *const *environment) {
   return true;
 }
 
+// The clock of the phone. The guest has none that knows the date, so it hears it with each command.
+static uint64_t realtime(void) {
+  struct timespec now;
+  clock_gettime(CLOCK_REALTIME, &now);
+  return (uint64_t)now.tv_sec * 1000000000ull + (uint64_t)now.tv_nsec;
+}
+
 fcvm_result control_run(Machine *machine, const fcvm_command *command, uint32_t *id) {
   Control *const control = machine->control;
   if (!control->is_ready || control->installed[0] == 0) return FCVM_NOT_READY;
@@ -185,9 +192,7 @@ fcvm_result control_run(Machine *machine, const fcvm_command *command, uint32_t 
     return FCVM_INVALID;
   }
   RunHead head = {.columns = command->columns, .rows = command->rows, .mounts = (uint32_t)command->mount_count};
-  struct timespec now;
-  clock_gettime(CLOCK_REALTIME, &now);
-  head.realtime_ns = (uint64_t)now.tv_sec * 1000000000ull + (uint64_t)now.tv_nsec;
+  head.realtime_ns = realtime();
   Buffer body = {0};
   bool fits = buffer_add(&body, &head, sizeof(head)) && add_text(&body, command->owner) &&
               add_text(&body, command->working_directory == NULL ? "" : command->working_directory);
@@ -280,7 +285,8 @@ fcvm_result control_install(Machine *machine, const char *archive, const char *v
   Buffer body = {0};
   uint32_t count;
   Command *added;
-  fcvm_result result = add_text(&body, version) && add_texts(&body, packages, &count) ? add(machine, &added)
+  const uint64_t now = realtime();
+  fcvm_result result = buffer_add(&body, &now, sizeof(now)) && add_text(&body, version) && add_texts(&body, packages, &count) ? add(machine, &added)
                                                                                       : FCVM_INVALID;
   if (result != FCVM_OK) {
     gzclose(file);

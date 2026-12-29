@@ -25,7 +25,8 @@ enum {
   TO_RESIZE = 4,    // Two uint16_t: columns and rows.
   TO_SIGNAL = 5,    // int32_t. For the command and everything it started.
   TO_FORGET = 6,    // The owner.
-  TO_INSTALL = 7,   // The version, then the packages. The unpacked archive follows as input.
+  TO_INSTALL = 7,   // uint64_t: the clock of the phone. Then the version and the packages. The unpacked archive
+                    // follows as input.
   TO_SHUT_DOWN = 8,
 
   // From the guest.
