@@ -18,6 +18,7 @@ import 'api/runtime.dart';
 import 'api/terminal.dart';
 import 'api/voice_call.dart';
 import 'kernel/kernel.dart';
+import 'migration/results_later.dart';
 import 'runtime/home_claim.dart';
 import 'runtime/runtime_parts.dart';
 import 'store/state_store.dart';
@@ -267,7 +268,12 @@ final class LocalRuntime implements ClawRuntime {
       throw StateError('The channels are attached already');
     }
     _kernel.channels = hub;
-    _hubChanges = hub.changes.listen((_) => _announceChannels());
+    final results = ResultsLater.of(_kernel);
+    _hubChanges = hub.changes.listen((_) {
+      _announceChannels();
+      if (results != null) unawaited(results.look());
+    });
+    if (results != null) unawaited(results.look());
     _announceChannels();
     _kernel.deliveries.flush();
   }

@@ -26,13 +26,21 @@ final class ChatAddress {
 
 /// Reads the keys of version 1, such as `telegram:123`.
 final class ChatAddressBook {
-  const ChatAddressBook({required this.agents, required this.activeAgent});
+  const ChatAddressBook({
+    required this.agents,
+    required this.activeAgent,
+    required this.numbers,
+  });
 
   /// New id of an agent by its old one.
   final Map<String, String> agents;
 
   /// The agent that answered in all channels.
   final String activeAgent;
+
+  /// The id by which this version knows a chat on WhatsApp, by the other one it
+  /// can have. See `numbersOfVersion1`.
+  final Map<String, String> numbers;
 
   static const Set<String> _channels = {
     'telegram',
@@ -52,7 +60,8 @@ final class ChatAddressBook {
     final rest = colon < 0 ? '' : key.substring(colon + 1);
     if (_channels.contains(kind) && rest.isNotEmpty) {
       final isFork = _fork.hasMatch(rest);
-      final chat = rest.replaceFirst(_fork, '');
+      final written = rest.replaceFirst(_fork, '');
+      final chat = numbers[written] ?? written;
       final type = _isGroup(kind, chat) ? 'group' : 'direct';
       return ChatAddress(
         agentId: activeAgent,

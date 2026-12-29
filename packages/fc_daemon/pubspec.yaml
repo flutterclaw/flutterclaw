@@ -25,3 +25,4 @@ dev_dependencies:
   test: ^1.31.0
   fc_client: any
   fc_phone: any
+  sqlite3: any

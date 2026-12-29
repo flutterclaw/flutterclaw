@@ -81,6 +81,10 @@ behind. The next message of that person cannot be read; WhatsApp is asked for it
 it comes with a new session. Files that are too large, links and damaged files are skipped,
 and without the keys of the device there is no link to take.
 
+WhatsApp has two ids for everybody, the number and one that ends in `@lid`. Version 1 called a chat by the one that the
+last message had come with, mostly the latter, and this version calls it by the number. So the conversations get the number
+where `creds.json` knows it. Two of the same person become one that goes on and one that leads to it, as after a reset.
+
 A phone that moved in before this version could take the link over is not changed
 without asking: weeks have passed. The inbox and the page of WhatsApp offer to go on with
 the old link, or to leave it.
@@ -117,7 +121,7 @@ copied. No more than one line of a transcript is in memory at a time.
 | `rewind` and `compaction` entries | Hidden and summarised rows, as in version 2. They are replayed in order: what was taken back stays away, and nothing else does. The numbers in them count what version 1 had in memory. After a restart or a summary that was not always the conversation, because it brought back messages that had been taken back and left out later ones, so the memory is replayed as well |
 | Web address `POST /v1/tasks` | The same address, port and key. A program goes on in the conversation it names. Any name of the phone is taken there, as a tunnel needs it |
 | Conversations before a reset | Ended sessions that lead to the present one |
-| Session key `telegram:123` | `agent:default:telegram:direct:123`, or `group` when the chat id is one. The ids of Discord do not say, so its old chats count as direct ones. Their ids are kept, and one that proves to be a channel of a server with its first message is turned on for every message there, as it was |
+| Session key `telegram:123` | `agent:default:telegram:direct:123`, or `group` when the chat id is one. On WhatsApp a person has [their number](#whatsapp) there. The ids of Discord do not say, so its old chats count as direct ones. Their ids are kept, and one that proves to be a channel of a server with its first message is turned on for every message there, as it was |
 | Images and documents inside messages | `media/` |
 | The home directory in Linux | The home of `default` there, when Linux is installed again; on an iPhone its directory `flutterclaw-1`. All agents had one in version 1 |
 | `SOUL.md`, `IDENTITY.md` | `SOUL.md`; name and emoji go to `agent.json` |
@@ -202,7 +206,8 @@ The importers run once more, into a home beside the real one, and only these pie
 |---|---|
 | Rules, watchers, places | their agent is still there. They are paused when there are too many routines or places already |
 | The heartbeat, and routines with a day and a weekday | 2.0.0 had paused the routine, and nobody has changed it |
-| Results of a routine to a messenger | nobody has changed the routine, and still only the user can write there |
+| Conversations on WhatsApp under the number of the person | version 1 knew it |
+| Results of a routine to a messenger | nobody has changed the routine, and still only the user can write there. For WhatsApp, which 2.0.0 did not have, they wait (`migration.results` in `state.db`) until it is set up, with the old link or a new one, and then the same holds |
 | Services that are programs | no service has their name. They wait for consent |
 | Services with headers, or without encryption and without a key | their address is the same. They are turned on again if 2.0.0 had turned them off |
 | Groups without a mention | it is the same bot or number, and the user has not said yes or no to the group. Of the people who may write there, those who still are let in |

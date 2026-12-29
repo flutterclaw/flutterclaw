@@ -19,6 +19,7 @@ import 'routine_import.dart';
 import 'secret_transfer.dart';
 import 'settings_import.dart';
 import 'transcript_import.dart';
+import 'whatsapp_import.dart';
 
 /// What this version makes of version 1, in a [home] of its own beside the one
 /// that 2.0.0 has made. Pieces of it are then taken over.
@@ -36,6 +37,7 @@ final class RestTrial {
     required this.settings,
     required this.channels,
     required this.webTasks,
+    required this.numbers,
   });
 
   static Future<RestTrial> run({
@@ -50,7 +52,9 @@ final class RestTrial {
   }) async {
     final config = _withProgramsLast(HomeBuilder.readConfig(files, journal));
     final agents = AgentImport.plan(config, files);
-    final chats = _OldChats(await LegacyChats.find(files, pace), lived, agents);
+    final numbers = numbersOfVersion1(whatsAppLink);
+    final found = await LegacyChats.find(files, pace);
+    final chats = _OldChats(found, lived, agents, numbers);
 
     final providers = ProviderImport(config, secrets, journal);
     await providers.run(files);
@@ -87,6 +91,7 @@ final class RestTrial {
       settings: settings,
       channels: channels,
       webTasks: chats.webTasks,
+      numbers: numbers,
     );
   }
 
@@ -102,6 +107,9 @@ final class RestTrial {
   /// The conversation of each name under which programs start tasks, by its key
   /// in `state.db`.
   final Map<String, String> webTasks;
+
+  /// See `numbersOfVersion1`.
+  final Map<String, String> numbers;
 
   /// 2.0.0 left services that are programs out, so the others have the names
   /// they get without them.
@@ -123,17 +131,23 @@ final class RestTrial {
 /// The conversations of version 1 that are still in the home, without opening
 /// one of them again.
 final class _OldChats {
-  _OldChats(LegacyChats found, LivedHome home, List<PlannedAgent> agents) {
+  _OldChats(
+    LegacyChats found,
+    LivedHome home,
+    List<PlannedAgent> agents,
+    Map<String, String> numbers,
+  ) {
     final kept = keptChats(home);
     final book = ChatAddressBook(
       agents: {for (final agent in agents.reversed) agent.legacy.id: agent.id},
       activeAgent: LocalAgents.firstId,
+      numbers: numbers,
     );
     for (final chat in found.all) {
       final it = kept[TranscriptImport.endOfId(chat.id)];
       if (it == null) continue;
       sources.add(it.source);
-      if (it.chatId case final id?) {
+      if (numbers[it.chatId] ?? it.chatId case final id?) {
         // Discord did not say which of its chats were groups.
         if (it.chatType == 'group' || it.source == 'discord') {
           (groups[it.source] ??= {}).add(id);

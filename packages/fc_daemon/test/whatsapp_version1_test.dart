@@ -1,12 +1,12 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:fc_daemon/fc_daemon.dart';
 import 'package:fc_runtime/testing.dart';
 import 'package:fc_whatsapp/testing.dart';
 import 'package:test/test.dart';
+
+import 'support/version1_link.dart';
 
 void main() {
   late Directory folder;
@@ -21,7 +21,7 @@ void main() {
     host = FakeHost();
     client = FakeWhatsApp(account: FakeWhatsApp.sample);
     storeWasThere = false;
-    _writeLink(link(), number: FakeWhatsApp.sample.number);
+    writeVersion1Link(link(), number: FakeWhatsApp.sample.number);
   });
   tearDown(() => folder.deleteSync(recursive: true));
 
@@ -94,7 +94,7 @@ void main() {
 
   test('a channel for another number leaves the keys alone', () async {
     client = FakeWhatsApp(account: FakeWhatsApp.sample);
-    _writeLink(link(), number: '34699999999');
+    writeVersion1Link(link(), number: '34699999999');
     final node = await start(
       whatsApp: {'enabled': true, 'account': FakeWhatsApp.sample.number},
     );
@@ -103,34 +103,6 @@ void main() {
     expect(node.version1WhatsApp!.offer, isNull);
     expect(link().existsSync(), isTrue);
   });
-}
-
-/// The directory of version 1 with a link to [number], with as much in it as
-/// the store needs.
-void _writeLink(Directory directory, {required String number}) {
-  final random = Random.secure();
-  List<int> bytes(int length) => [
-    for (var i = 0; i < length; i++) random.nextInt(256),
-  ];
-  String key(int length) => base64Encode(bytes(length));
-  Map<String, Object?> pair() => {'private': key(32)};
-  directory.createSync(recursive: true);
-  File('${directory.path}/creds.json').writeAsStringSync(
-    jsonEncode({
-      'noiseKey': pair(),
-      'signedIdentityKey': pair(),
-      'signedPreKey': {'keyId': 1, 'keyPair': pair(), 'signature': key(64)},
-      'registrationId': 99,
-      'me': {'id': '$number:3@s.whatsapp.net'},
-      // What the phone of the owner signed: details, key and two signatures.
-      'account': base64Encode([
-        0x0a, 1, 7, //
-        0x12, 32, ...bytes(32),
-        0x1a, 64, ...bytes(64),
-        0x22, 64, ...bytes(64),
-      ]),
-    }),
-  );
 }
 
 Future<void> _until(bool Function() condition) async {

@@ -32,6 +32,32 @@ void main() {
       if (notice.values['channel'] == 'whatsapp') notice.kind,
   ];
 
+  test('chats go on under the number of the person', () async {
+    phone.legacy
+      ..whatsAppLink(
+        _own,
+        lid: '777',
+        lidToPn: {'888@lid': '$_ana@s.whatsapp.net'},
+      )
+      ..transcript(
+        'whatsapp:$_ana@s.whatsapp.net',
+        at: DateTime.utc(2026, 2),
+      ).user('Before WhatsApp had another id for her')
+      ..transcript('whatsapp:888@lid', at: DateTime.utc(2026, 3)).user('Hello')
+      ..transcript('whatsapp:777@lid', at: DateTime.utc(2026, 4)).user('Mine')
+      ..transcript('whatsapp:999@lid', at: DateTime.utc(2026, 5)).user('Who?');
+    settings({'enabled': true});
+    final runtime = await phone.update();
+    SessionRecord? chatWith(String id) =>
+        runtime.sessions.findByKey('agent:default:whatsapp:direct:$id');
+    final ana = chatWith('$_ana@s.whatsapp.net')!;
+    expect((ana.preview, ana.chatId), ('Hello', '$_ana@s.whatsapp.net'));
+    final before = runtime.sessions.search('"another id"').single.session;
+    expect(runtime.sessions.resolve(before.id), ana.id);
+    expect(chatWith('$_own@s.whatsapp.net')!.preview, 'Mine');
+    expect(chatWith('999@lid')!.preview, 'Who?', reason: 'nobody knows it');
+  });
+
   test('a number for the agent keeps who was let in, in any writing', () async {
     phone.legacy
       ..whatsAppLink(_own, lidToPn: {'888@lid': '34622222222@s.whatsapp.net'})

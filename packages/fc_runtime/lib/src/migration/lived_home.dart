@@ -9,6 +9,7 @@ import '../services/shared/atomic_file.dart';
 import '../store/codec.dart';
 import '../store/cron_store.dart';
 import '../store/ledger_store.dart';
+import '../store/session_store.dart';
 import '../store/state_db.dart';
 import 'agent_import.dart';
 import 'migration_failure.dart';
@@ -17,7 +18,8 @@ import 'migration_failure.dart';
 /// it open.
 final class LivedHome {
   LivedHome._(this.path, this.madeAt, this.config, this.db)
-    : cron = CronStore(db),
+    : sessions = SessionStore(db, StoreCodec(path)),
+      cron = CronStore(db),
       meta = MetaStore(db);
 
   /// [madeAt] is when 2.0.0 made [path] from version 1.
@@ -49,6 +51,7 @@ final class LivedHome {
   /// What the file has, without the defaults.
   final JsonMap config;
   final StateDb db;
+  final SessionStore sessions;
   final CronStore cron;
   final MetaStore meta;
 

@@ -93,17 +93,28 @@ final class ChannelImport {
       for (final MapEntry(key: id, value: chats) in directChats.entries)
         if (settings.object(id) case final channel?
             when channel.flag('enabled'))
-          for (final chat in chats) (id, chat, _readers(channel)),
+          for (final chat in chats)
+            (DeliveryTarget(channel: id, chatId: chat), channel),
     ];
-    if (inUse case [(final id, final chat, [final person])]) {
-      // Discord did not say which chats were groups. In Slack a chat has another
-      // id than the person.
-      final isThem =
-          id == 'slack' || id != 'discord' && _digits(chat) == _digits(person);
-      if (isThem) return DeliveryTarget(channel: id, chatId: chat);
-    }
-    return null;
+    return switch (inUse) {
+      [(final chat, final channel)] when isOnlyForTheUser(chat, channel) =>
+        chat,
+      _ => null,
+    };
   }
+
+  /// Whether nobody but the user can read [chat], with [channel] as the settings
+  /// of its messenger.
+  static bool isOnlyForTheUser(DeliveryTarget chat, JsonMap channel) =>
+      switch (_readers(channel)) {
+        // Discord did not say which chats were groups. In Slack a chat has
+        // another id than the person.
+        [final person] =>
+          chat.channel == 'slack' ||
+              chat.channel != 'discord' &&
+                  _digits(chat.chatId) == _digits(person),
+        _ => false,
+      };
 
   /// Who may be the user. With their own number it is only that number: the
   /// others are people they let in, who must not get what the user asked for.

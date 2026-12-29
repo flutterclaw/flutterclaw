@@ -12,6 +12,7 @@ import 'lived_home.dart';
 import 'migration_report.dart';
 import 'rest_plan.dart';
 import 'rest_trial.dart';
+import 'results_later.dart';
 
 /// Routines of 2.0.0 that can do now what version 1 did, and those that come of
 /// its rules, watchers and places, of which 2.0.0 knew nothing.
@@ -38,15 +39,27 @@ final class RestOfRoutines {
       .where((job) => job.state == CronJobState.active && _isPlace(job))
       .length;
 
+  /// Routines whose results went to WhatsApp, by the revision they have now.
+  final Map<String, int> _forWhatsApp = {};
+
   static bool _isPlace(CronJob job) => switch (job.schedule) {
     RunWhen(trigger: PlaceCrossed()) => true,
     _ => false,
   };
 
   void run() {
+    DeliveryTarget? whatsApp;
     for (final job in _trial.home.cron.jobs()) {
       if (!_agents.contains(job.agentId)) continue;
       job.schedule is RunWhen ? _add(job) : _improve(job);
+      if (_forWhatsApp.containsKey(job.id)) whatsApp = job.deliver;
+    }
+    // All of them went to the same chat.
+    if (whatsApp != null) {
+      _plan.meta[ResultsLater.key] = ResultsLater.textOf(
+        whatsApp,
+        _forWhatsApp,
+      );
     }
     // 2.0.0 said nothing about rules, so it did not say this either.
     _plan.notices.addAll(
@@ -115,12 +128,18 @@ final class RestOfRoutines {
         ..settle(MigrationNoticeKind.heartbeatIsRoutine, 'job', job.id);
       _tell(job.id, now: job.id);
     }
-    final target = job.deliver;
-    if (old.deliver == null && target != null && _isStillTheirs(target)) {
+    final target = old.deliver == null ? job.deliver : null;
+    if (target != null && _isStillTheirs(target)) {
       next = next.copyWith(deliver: target);
     }
-    if (identical(next, old)) return;
-    _plan.routines.add(next.copyWith(revision: old.revision + 1));
+    if (!identical(next, old)) {
+      next = next.copyWith(revision: old.revision + 1);
+      _plan.routines.add(next);
+    }
+    // 2.0.0 did not have it. Any other messenger that is not there was removed.
+    if (target?.channel == 'whatsapp' && _home.messenger('whatsapp') == null) {
+      _forWhatsApp[job.id] = next.revision;
+    }
   }
 
   /// Whether 2.0.0 had no words for its days, and paused it.

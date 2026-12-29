@@ -28,12 +28,20 @@ final class LegacyHome {
 
   /// The link of WhatsApp to [number], with only what says so. The keys are
   /// read by the phone, not by the migration.
-  void whatsAppLink(String number, {Map<String, String> lidToPn = const {}}) {
+  void whatsAppLink(
+    String number, {
+    String? lid,
+    Map<String, String> lidToPn = const {},
+  }) {
     File(p.join(whatsApp, 'creds.json'))
       ..parent.createSync(recursive: true)
       ..writeAsStringSync(
         jsonEncode({
-          'me': {'id': '$number:12@s.whatsapp.net', 'name': 'Ana'},
+          'me': {
+            'id': '$number:12@s.whatsapp.net',
+            'name': 'Ana',
+            'lid': lid == null ? null : '$lid:12@lid',
+          },
           'account': 'AAAA',
           'lidToPn': lidToPn,
         }),

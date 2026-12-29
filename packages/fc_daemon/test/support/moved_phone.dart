@@ -1,14 +1,19 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:fc_channels/fc_channels.dart';
 import 'package:fc_channels/testing.dart';
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_daemon/fc_daemon.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/testing.dart';
+import 'package:fc_whatsapp/testing.dart' show FakeWhatsApp;
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
+
+import 'version1_link.dart';
 
 /// A phone on which 2.0.0 was, and now this version is.
 ///
@@ -48,6 +53,39 @@ final class MovedPhone {
   /// Has it in version 1 from the beginning.
   void changeOld(JsonMap patch) => _patch('${old.path}/config.json', patch);
 
+  /// The only chat with the user was the one they have with themselves on
+  /// WhatsApp. 2.0.0 took its conversations over and could do nothing with them.
+  ///
+  /// [names] are what version 1 called it in each of up to three conversations,
+  /// the earliest first.
+  void hadOnlyWhatsApp(String number, {required List<String> names}) {
+    const others = {'telegram': null, 'discord': null, 'slack': null};
+    changeOld({
+      'channels': {
+        ...others,
+        'whatsapp': {'enabled': true},
+      },
+    });
+    change({'channels': others});
+    writeVersion1Link(whatsAppLink, number: number);
+    final db = sqlite3.open('$home/state.db');
+    for (final (index, name) in names.indexed) {
+      db.execute(
+        "UPDATE sessions SET source = 'whatsapp', chat_id = ?1, "
+        "session_key = 'agent:default:whatsapp:direct:' || ?1 "
+        'WHERE chat_id = ?2',
+        [
+          name,
+          const ['100', '9001', '9002'][index],
+        ],
+      );
+    }
+    db.close();
+  }
+
+  Directory get whatsAppLink =>
+      Directory('${folder.path}/documents/whatsapp-auth');
+
   /// The app has died so often while it looked for the rest.
   void hasTried(int tries) => _patch('$home/migration.json', {'tries': tries});
 
@@ -62,6 +100,7 @@ final class MovedPhone {
   LegacySource get _from => LegacySource(
     directory: old.path,
     readSecret: (key) async => _oldSecrets[key],
+    whatsAppDirectory: whatsAppLink.path,
   );
 
   Future<void> moveRest({SecretStore? secrets}) => moveRestIn(
@@ -91,8 +130,28 @@ final class MovedPhone {
       for (final id in ['telegram', 'discord', 'slack'])
         id: FakeChannel(id: id),
     };
+    final node = await _start(channelKinds: channels.values.toList());
+    await channels['telegram']!.connected;
+    return (node: node, channels: channels);
+  }
+
+  /// Starts it with WhatsApp, for which [client] stands.
+  Future<LocalNode> startWithWhatsApp(
+    FakeWhatsApp client, {
+    ScriptedModel? model,
+  }) => _start(whatsApp: (_) async => client, model: model);
+
+  Future<LocalNode> _start({
+    List<ChannelKind>? channelKinds,
+    WhatsAppFactory? whatsApp,
+    ScriptedModel? model,
+  }) async {
     final node = await LocalNode.start(
-      NodeOptions(home: home, version: '2.1.0'),
+      NodeOptions(
+        home: home,
+        version: '2.1.0',
+        version1Documents: '${folder.path}/documents',
+      ),
       host: host,
       // No test opens ports that another one could have.
       configure: {
@@ -100,13 +159,12 @@ final class MovedPhone {
       },
       clock: ShiftedClock()..offset = _today.difference(DateTime.now()),
       llm: ({required providers, required credentials, required environment}) =>
-          ScriptedModel(),
-      whatsApp: null,
-      channelKinds: channels.values.toList(),
+          model ?? ScriptedModel(),
+      whatsApp: whatsApp,
+      channelKinds: channelKinds,
     );
     addTearDown(node.close);
-    await channels['telegram']!.connected;
-    return (node: node, channels: channels);
+    return node;
   }
 }
 

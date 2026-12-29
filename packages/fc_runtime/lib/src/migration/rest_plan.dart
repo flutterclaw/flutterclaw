@@ -22,6 +22,9 @@ final class RestPlan {
   /// New ones, and those of 2.0.0 as they should be.
   final List<CronJob> routines = [];
 
+  /// What is different about conversations, in this order.
+  final List<({String id, Map<String, Object?> columns})> chats = [];
+
   /// By key in `state.db`.
   final Map<String, String?> meta = {};
 
@@ -90,6 +93,7 @@ final class RestPlan {
   /// Takes over all of [part].
   void add(RestPlan part) {
     routines.addAll(part.routines);
+    chats.addAll(part.chats);
     meta.addAll(part.meta);
     secrets.addAll(part.secrets);
     for (final MapEntry(:key, :value) in part._values.entries) {

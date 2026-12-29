@@ -85,7 +85,7 @@ WhatsAppFromVersion1? whatsAppOfVersion1(
       const <String, Object?>{};
   // Version 1 took the number for the owner's unless it was told otherwise.
   final isOwn = channel['self_chat_mode'] != false;
-  final lids = credentials.object('lidToPn') ?? const <String, Object?>{};
+  final numbers = _numbersIn(credentials);
   final listed = {
     for (final sender in channel.list('allow_from'))
       if (sender is String || sender is int)
@@ -96,11 +96,11 @@ WhatsAppFromVersion1? whatsAppOfVersion1(
   final names = {
     if (policy == 'pairing')
       for (final MapEntry(:key, :value) in approved.entries)
-        _idOf(key, lids): value,
+        _idOf(key, numbers): value,
   };
   final allowed = {
     for (final sender in listed)
-      if (sender != '*') _idOf(sender, lids),
+      if (sender != '*') _idOf(sender, numbers),
     ...names.keys,
   }.toList()..sort();
   return WhatsAppFromVersion1(
@@ -155,9 +155,33 @@ Map<String, String> approvedPeople(
   };
 }
 
+/// Those `…@s.whatsapp.net` ids that belong to a `…@lid`, by the latter, as far
+/// as [link] knows them. WhatsApp has both for everybody. Version 1 called a chat
+/// by the one that the last message came with, and this version by the number.
+Map<String, String> numbersOfVersion1(LegacyFiles? link) =>
+    _numbersIn(asJsonMap(link?.readJson('creds.json').value) ?? const {});
+
+Map<String, String> _numbersIn(JsonMap credentials) {
+  final me = credentials.object('me');
+  return {
+    for (final (lid, id) in [
+      for (final MapEntry(:key, :value)
+          in (credentials.object('lidToPn') ?? const {}).entries)
+        (key, value),
+      (me?.text('lid'), me?['id']),
+    ])
+      if ((_jidOfLid.firstMatch(lid ?? '')?[1], id) case (
+        final user?,
+        final String id,
+      ))
+        if (_jidOfNumber.firstMatch(id)?[1] case final number?)
+          '$user@lid': '$number@$_server',
+  };
+}
+
 /// The id by which version 2 knows the person that version 1 or its user wrote
 /// down as [written]: the number where it is known.
-String _idOf(String written, JsonMap lids) {
+String _idOf(String written, Map<String, String> numbers) {
   final at = written.indexOf('@');
   if (at < 0) {
     final digits = written.replaceAll(RegExp(r'[\s\-()+]'), '');
@@ -166,12 +190,10 @@ String _idOf(String written, JsonMap lids) {
   final user = written.substring(0, at).split(':').first;
   final server = written.substring(at + 1);
   if (server == _server || server == 'c.us') return '$user@$_server';
-  final number = lids['$user@$server'];
-  return number is String && _jidOfNumber.hasMatch(number)
-      ? number
-      : '$user@$server';
+  return numbers['$user@$server'] ?? '$user@$server';
 }
 
 const _server = 's.whatsapp.net';
 final _digits = RegExp(r'^[0-9]{5,20}$');
 final _jidOfNumber = RegExp(r'^([0-9]{5,20})(?::[0-9]+)?@s\.whatsapp\.net$');
+final _jidOfLid = RegExp(r'^([0-9]{1,32})(?::[0-9]+)?@lid$');

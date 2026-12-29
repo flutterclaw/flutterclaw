@@ -163,10 +163,12 @@ void main() {
           'allow_from': ['34611111111@s.whatsapp.net'],
         },
       };
-      phone.legacy.whatsAppLink('34600000000');
+      phone.legacy.whatsAppLink('34600000000', lid: '777');
       expect(
         (await delivered([
           'whatsapp:34600000000@s.whatsapp.net',
+          // What WhatsApp calls the same chat since then.
+          'whatsapp:777@lid',
         ], channels: channels))?.chatId,
         '34600000000@s.whatsapp.net',
       );

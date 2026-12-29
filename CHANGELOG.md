@@ -156,7 +156,7 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 
 Agents, chats, memory, accounts, channels, skills and routines move the first time version 2 starts. An agent that had not
 finished getting to know you goes on with that. The link to WhatsApp
-goes on if WhatsApp still accepts it. The old data is not changed and can be deleted later. Routines go on by themselves
+goes on if WhatsApp still accepts it, and your conversation there where it was. The old data is not changed and can be deleted later. Routines go on by themselves
 wherever their schedule still says the same; a reminder that was due during the update comes late instead of never, and results
 go on arriving in your messenger if you are the only one who writes there. If an earlier build of version 2 has moved
 your data already, what it had to leave out arrives now, as long as the old data is still on the phone: rules, watchers, places, the

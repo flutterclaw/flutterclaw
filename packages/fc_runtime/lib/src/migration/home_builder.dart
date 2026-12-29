@@ -31,6 +31,7 @@ import 'settings_import.dart';
 import 'skill_import.dart';
 import 'transcript_import.dart';
 import 'transcript_reader.dart';
+import 'whatsapp_import.dart';
 
 final Logger _log = Logger('fc.migration');
 
@@ -135,6 +136,7 @@ final class HomeBuilder {
             for (final agent in agents.reversed) agent.legacy.id: agent.id,
           },
           activeAgent: LocalAgents.firstId,
+          numbers: numbersOfVersion1(_whatsAppLink),
         ),
         modelOf: providers.refOf,
         now: _now,

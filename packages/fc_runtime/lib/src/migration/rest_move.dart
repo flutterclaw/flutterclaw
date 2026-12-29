@@ -15,6 +15,7 @@ import 'migration_progress.dart';
 import 'migration_report.dart';
 import 'new_home.dart';
 import 'rest_of_agents.dart';
+import 'rest_of_chats.dart';
 import 'rest_of_groups.dart';
 import 'rest_of_routines.dart';
 import 'rest_of_services.dart';
@@ -125,6 +126,9 @@ final class _RestMove {
     final rest = plan.files(_first, now: _clock.now().toUtc());
     _home.db.durable(() {
       plan.routines.forEach(_home.cron.save);
+      for (final (:id, :columns) in plan.chats) {
+        _home.sessions.update(id, columns);
+      }
       plan.meta.forEach(_home.meta.write);
       _home.meta.write(_pending, rest.text);
     });
@@ -159,6 +163,7 @@ final class _RestMove {
         (plan) => RestOfServices(trial, _home, plan, _readSecret).run(),
         (plan) => RestOfTools(trial, _home, plan).run(),
         (plan) => RestOfGroups(trial, _home, plan, messengers).run(),
+        (plan) => RestOfChats(trial, _home, plan).run(),
         (plan) => RestOfRoutines(trial, _home, plan, messengers).run(),
       ]) {
         final plan = RestPlan();
