@@ -216,29 +216,11 @@ and what a picture costs, only a phone can tell.
 ### Linux on an iPhone
 
 An iPhone runs no programs of others, so its Linux is an emulated machine
-([security.md](security.md#the-sandbox)). Its engine can be tried on a computer:
-
-```bash
-tool/iphone_linux/check/check.py
-```
-
-This is one run on the computer from above on 29 December 2026. A new iPhone has a faster processor,
-the oldest one a slower one; nobody has measured there yet.
-
-| What | Time |
-|---|---|
-| The machine starts | 0.2 s |
-| A command such as `true` | 16 ms |
-| Everything is on the disk and the machine is off | 0.2 s |
-| Python starts, with `json`, `ssl` and `sqlite3` | 1.1 s |
-| Python adds up a million numbers, `sum(i * i % 7 for i in range(1000000))` | 3.9 s |
-| Alpine with its packages is installed, over a fast network | 24 s |
-
-Python without the machine needs about 0.1 s for the sum there. So a program that computes is 20 to 40 times slower, one that waits
-for the network or for files hardly at all. The tool for commands tells the agent so.
-
-The machine takes 41 MB of memory after its start and gives back what its programs have freed. The system takes 83 MB of
-the storage. While a program there only waits, it takes 0.25 % of a core.
+([security.md](security.md#the-sandbox)). On a computer it has started and done its first command after 0.2 s, and a
+command that does nothing takes 17 ms. A program that calculates is thirty to sixty times slower than without the
+machine, one that waits for the network or for files much less. The tool for commands tells the agent so.
+[The table with all times](../../tool/iphone_linux/README.md#what-it-costs) also says what the machine takes of the
+memory. No phone has been measured yet.
 
 ## What clients get
 

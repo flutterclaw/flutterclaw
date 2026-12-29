@@ -18,7 +18,8 @@ struct SystemImage: Sendable {
   let archive: RemoteFile
   let packages: [String]
 
-  /// What the packages add to the size of `archive`, measured when the version was chosen.
+  /// What the packages add to the size of `archive`, with those that `apk` adds by itself such as
+  /// `python3-pycache-pyc0`. Measured when the version was chosen.
   let packagesSize: Int64
 
   var downloadSize: Int64 { archive.size + packagesSize }
@@ -42,7 +43,7 @@ struct SystemImage: Sendable {
       "bash", "coreutils", "findutils", "grep", "sed", "gawk", "diffutils", "tar", "gzip", "xz",
       "unzip", "curl", "ca-certificates", "git", "ripgrep", "python3", "jq", "procps-ng", "tzdata",
     ],
-    packagesSize: 22_839_578)
+    packagesSize: 27_503_300)
 
   /// The memory of the machine, which counts as memory of the app. iOS ends an app that takes too much,
   /// so a phone with much of it gives more, but only what is free now.
