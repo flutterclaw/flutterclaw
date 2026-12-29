@@ -1477,5 +1477,13 @@
   "Run {command} on a connected device": "Выполнить {command} на подключённом устройстве",
   "Run {command} on {device}": "Выполнить {command} на {device}",
   "Asks another device to run a command.": "Просит другое устройство выполнить команду.",
-  "{command} on {device}": "{command} на {device}"
+  "{command} on {device}": "{command} на {device}",
+  "Look at the saved sign-ins": "Посмотреть сохранённые входы",
+  "Save where you are signed in": "Сохранить ваши входы на сайты",
+  "It stays encrypted on this phone. The agent does not see it.": "Они остаются на этом телефоне в зашифрованном виде. Агент их не видит.",
+  "Use saved sign-ins": "Использовать сохранённые входы",
+  "All agents of this phone are then signed in to these sites with the saved accounts.": "После этого все агенты на этом телефоне будут в сохранённых аккаунтах на этих сайтах.",
+  "Delete saved sign-ins": "Удалить сохранённые входы",
+  "The browser stays signed in where it is now.": "Браузер остаётся в тех аккаунтах, в которых он сейчас.",
+  "saving and using sign-ins": "сохранять и использовать входы"
 }

@@ -9,10 +9,13 @@ import 'package:fc_runtime/fc_runtime.dart'
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/boot/core/old_keychain.dart';
+import 'package:flutterclaw/device/web/kept_sign_ins.dart';
+import 'package:flutterclaw/device/web/old_sign_ins.dart';
 import 'package:flutterclaw/local/node/node_media.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 
 import '../local/support.dart' show Agent, obedientModel;
+import '../support/old_profiles.dart';
 import 'support.dart';
 
 void main() {
@@ -59,7 +62,14 @@ void main() {
     );
     expect(
       tools,
-      containsAll(['calendar', 'compose', 'browser_act', 'screen', 'pdf']),
+      containsAll([
+        'calendar',
+        'compose',
+        'browser_act',
+        'browser_sign_ins',
+        'screen',
+        'pdf',
+      ]),
     );
   });
 
@@ -166,10 +176,43 @@ void main() {
     expect(left.book.machines, {'studio'});
   });
 
+  for (final hasGoneThrough in [false, true]) {
+    test(
+      'saved sign-ins of version 1 come along '
+      '${hasGoneThrough ? 'after an earlier version 2' : 'at once'}',
+      () async {
+        final phone = AppPhone(llm: obedientModel);
+        if (hasGoneThrough) {
+          await phone.open();
+          await phone.endProcess();
+        }
+        phone.vault.values[OldSignIns.keyName] = oldProfileKey;
+        final file = await writeOldProfile(
+          Directory('${phone.paths.oldVersion}/${OldSignIns.folder}'),
+          'work',
+        );
+        final before = file.readAsStringSync();
+        await phone.open();
+        final marker = File('${phone.paths.signIns.path}/version_1_done');
+        await eventually(marker.existsSync);
+        final saved = (await phone.signIns.all()).single;
+        expect((saved.name, saved.sites.single), ('work', 'shop.test'));
+        expect(file.readAsStringSync(), before);
+        // The app must not put the key into its backup.
+        final names = File(phone.paths.phone.secretNames);
+        expect(
+          names.existsSync() ? names.readAsStringSync() : '',
+          isNot(contains(KeptSignIns.keyName)),
+        );
+      },
+    );
+  }
+
   test('of the keychain only what version 1 wrote is deleted', () async {
     FlutterSecureStorage.setMockInitialValues({
       'api_key_openai': 'x',
       'secret_gateway_token': 'x',
+      'flutterclaw_browser_profile_key_v1': 'x',
       'fc.vault': 'x',
     });
     await emptyOldKeychain();

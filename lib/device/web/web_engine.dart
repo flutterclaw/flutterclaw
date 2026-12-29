@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:fc_phone/fc_phone.dart' show PageDress, WebCookie;
+import 'package:fc_phone/fc_phone.dart' show PageDress, WebCookies;
 import 'package:flutter/widgets.dart';
 
 /// The browser of the system, as thin as it gets. What may be opened, what a
@@ -20,6 +20,9 @@ abstract interface class WebEngine {
     Set<String> homeHosts,
     PageDress dress,
   );
+
+  /// Those that all pages share.
+  WebCookies get cookies;
 
   /// Deletes cookies, storage and the cache of all pages.
   Future<void> clear();
@@ -55,7 +58,7 @@ abstract interface class EnginePage {
   /// those that keep it from doing harm.
   Future<void> startWith(List<String> scripts);
 
-  EngineCookies get cookies;
+  WebCookies get cookies;
 
   /// The visible part as a JPEG, [width] pixels wide. Null when the system does
   /// not give one.
@@ -72,16 +75,6 @@ abstract interface class EnginePage {
   Widget view({required VoidCallback onGone});
 
   Future<void> close();
-}
-
-/// What sites leave in the browser, for the address of a page.
-abstract interface class EngineCookies {
-  Future<List<WebCookie>> of(Uri page);
-
-  /// False when the system does not take it.
-  Future<bool> set(Uri page, WebCookie cookie);
-
-  Future<void> delete(Uri page, WebCookie cookie);
 }
 
 /// Hears what a page does. Every answer is the one a stranger gets.

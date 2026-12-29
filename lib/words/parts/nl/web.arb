@@ -6,5 +6,5 @@
   "webSecure": "Beveiligde verbinding",
   "webInsecure": "Niet beveiligd",
   "webNowhere": "Geen pagina",
-  "webShared": "{agent} ziet wat je hier doet en blijft ingelogd waar jij inlogt"
+  "webShared": "{agent} ziet wat je hier doet. Waar je inlogt, blijven alle agents op deze telefoon ingelogd."
 }

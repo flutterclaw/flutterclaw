@@ -125,7 +125,7 @@
   "settingsPrivacySites": "सभी वेबसाइटों से साइन आउट करें",
   "settingsPrivacySitesTitle": "सभी वेबसाइटों से साइन आउट करें?",
   "settingsPrivacySitesDone": "सभी वेबसाइटों से साइन आउट किया गया",
-  "settingsPrivacySitesNote": "आपके एजेंट एक ही ब्राउज़र इस्तेमाल करते हैं। इससे उसके साइन-इन और वेबसाइटों का वहाँ सहेजा गया बाकी सब कुछ मिट जाता है।",
+  "settingsPrivacySitesNote": "आपके एजेंट एक ही ब्राउज़र इस्तेमाल करते हैं। इससे उसके साइन-इन, सेव किए गए भी, और वेबसाइटों का वहाँ सहेजा गया बाकी सब कुछ मिट जाता है।",
   "settingsLockFace": "Face ID माँगें",
   "settingsLockTouch": "Touch ID माँगें",
   "settingsLockOptic": "Optic ID माँगें",

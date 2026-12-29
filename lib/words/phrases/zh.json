@@ -1477,5 +1477,13 @@
   "Run {command} on a connected device": "在已连接的设备上运行 {command}",
   "Run {command} on {device}": "在 {device} 上运行 {command}",
   "Asks another device to run a command.": "请求另一台设备运行命令。",
-  "{command} on {device}": "在 {device} 上运行 {command}"
+  "{command} on {device}": "在 {device} 上运行 {command}",
+  "Look at the saved sign-ins": "查看已保存的登录状态",
+  "Save where you are signed in": "保存你的登录状态",
+  "It stays encrypted on this phone. The agent does not see it.": "它会加密保存在本机上，智能体看不到。",
+  "Use saved sign-ins": "使用已保存的登录状态",
+  "All agents of this phone are then signed in to these sites with the saved accounts.": "之后，本机上的所有智能体都会以已保存的账户登录这些网站。",
+  "Delete saved sign-ins": "删除已保存的登录状态",
+  "The browser stays signed in where it is now.": "浏览器会在目前已登录的网站保持登录。",
+  "saving and using sign-ins": "保存和使用登录状态"
 }

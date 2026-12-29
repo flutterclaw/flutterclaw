@@ -125,7 +125,7 @@
   "settingsPrivacySites": "すべてのウェブサイトからサインアウト",
   "settingsPrivacySitesTitle": "すべてのウェブサイトからサインアウトしますか？",
   "settingsPrivacySitesDone": "すべてのウェブサイトからサインアウトしました",
-  "settingsPrivacySitesNote": "エージェントは1つのブラウザを共有しています。そのサインイン状態と、ウェブサイトがそこに保存したものをすべて削除します。",
+  "settingsPrivacySitesNote": "エージェントは1つのブラウザを共有しています。そのサインイン状態（保存したものも含む）と、ウェブサイトがそこに保存したものをすべて削除します。",
   "settingsLockFace": "Face IDを必要にする",
   "settingsLockTouch": "Touch IDを必要にする",
   "settingsLockOptic": "Optic IDを必要にする",

@@ -125,7 +125,7 @@
   "settingsPrivacySites": "모든 웹사이트에서 로그아웃",
   "settingsPrivacySitesTitle": "모든 웹사이트에서 로그아웃할까요?",
   "settingsPrivacySitesDone": "모든 웹사이트에서 로그아웃했어요",
-  "settingsPrivacySitesNote": "에이전트들은 브라우저 하나를 함께 써요. 그곳의 로그인과 웹사이트가 저장한 모든 것을 삭제해요.",
+  "settingsPrivacySitesNote": "에이전트들은 브라우저 하나를 함께 써요. 저장한 것까지 포함해 그곳의 로그인과 웹사이트가 저장한 모든 것을 삭제해요.",
   "settingsLockFace": "Face ID 요구",
   "settingsLockTouch": "Touch ID 요구",
   "settingsLockOptic": "Optic ID 요구",

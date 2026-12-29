@@ -17,6 +17,7 @@ import 'package:flutterclaw/boot/core/phone_parts.dart';
 import 'package:flutterclaw/boot/core/surroundings.dart';
 import 'package:flutterclaw/boot/running_app.dart';
 import 'package:flutterclaw/device/camera/temp_files.dart';
+import 'package:flutterclaw/device/web/kept_sign_ins.dart';
 import 'package:flutterclaw/host/secrets/phone_secrets.dart';
 import 'package:flutterclaw/host/secrets/secret_vault.dart';
 import 'package:flutterclaw/local/this_phone.dart';
@@ -135,6 +136,10 @@ final class AppPhone {
     return app;
   }
 
+  /// Those a phone would have in place of the ones of [phone].
+  KeptSignIns get signIns =>
+      keptSignIns(paths, PhoneSecrets(vault, pause: (_) async {}), clock);
+
   /// Thrown once, when the app puts its parts together, after [beforeObstacle].
   Exception? obstacle;
   void Function()? beforeObstacle;
@@ -153,6 +158,7 @@ final class AppPhone {
       outside: outside,
       files: TemporaryFiles(base: () async => Directory(paths.temporary)),
       isInTalk: isInTalk,
+      settle: signIns.settle,
     );
   }
 

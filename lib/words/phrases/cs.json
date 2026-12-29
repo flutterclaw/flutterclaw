@@ -1477,5 +1477,13 @@
   "Run {command} on a connected device": "Spustit {command} na připojeném zařízení",
   "Run {command} on {device}": "Spustit {command} na zařízení {device}",
   "Asks another device to run a command.": "Žádá jiné zařízení o spuštění příkazu.",
-  "{command} on {device}": "{command} na zařízení {device}"
+  "{command} on {device}": "{command} na zařízení {device}",
+  "Look at the saved sign-ins": "Podívat se na uložená přihlášení",
+  "Save where you are signed in": "Uložit, kde jste přihlášeni",
+  "It stays encrypted on this phone. The agent does not see it.": "Zůstane to v tomto telefonu zašifrované. Agent to neuvidí.",
+  "Use saved sign-ins": "Použít uložená přihlášení",
+  "All agents of this phone are then signed in to these sites with the saved accounts.": "Všichni agenti v tomto telefonu pak budou na těchto webech přihlášeni k uloženým účtům.",
+  "Delete saved sign-ins": "Smazat uložená přihlášení",
+  "The browser stays signed in where it is now.": "Prohlížeč zůstane přihlášený tam, kde je teď.",
+  "saving and using sign-ins": "ukládat a používat přihlášení"
 }

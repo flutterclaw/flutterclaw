@@ -4,6 +4,7 @@ import 'package:fc_client/fc_client.dart' show ClientPaths;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../device/web/kept_sign_ins.dart' show KeptSignIns;
 import '../local/node/phone_files.dart';
 
 /// Where everything of the app is kept.
@@ -55,6 +56,9 @@ final class AppPaths {
 
   /// Pictures from the web that answers show.
   Directory get webPictures => Directory(p.join(cache, 'pictures'));
+
+  /// Saved sign-ins of the browser, encrypted.
+  Directory get signIns => Directory(p.join(support, KeptSignIns.folder));
 
   String get oldVersion => p.join(documents, 'flutterclaw');
 

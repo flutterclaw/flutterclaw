@@ -28,15 +28,17 @@ final class Surroundings {
   static Future<Surroundings> ofSystem() async {
     final paths = await AppPaths.ofSystem();
     final native = Native.platform();
+    final secrets = PhoneSecrets(const PluginVault());
     return Surroundings(
       native: native,
       paths: paths,
       isAndroid: Platform.isAndroid,
-      secrets: PhoneSecrets(const PluginVault()),
+      secrets: secrets,
       deleteOldSecrets: emptyOldKeychain,
       makePhone: realPhone(
         native: native,
         paths: paths,
+        secrets: secrets,
         isAndroid: Platform.isAndroid,
       ),
     );

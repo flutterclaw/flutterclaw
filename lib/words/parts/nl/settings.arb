@@ -125,7 +125,7 @@
   "settingsPrivacySites": "Uitloggen bij alle websites",
   "settingsPrivacySitesTitle": "Uitloggen bij alle websites?",
   "settingsPrivacySitesDone": "Uitgelogd bij alle websites",
-  "settingsPrivacySitesNote": "Je agents delen één browser. Dit verwijdert waar die is ingelogd en al het andere dat websites daar hebben bewaard.",
+  "settingsPrivacySitesNote": "Je agents delen één browser. Dit verwijdert waar die is ingelogd, ook de bewaarde aanmeldingen, en al het andere dat websites daar hebben bewaard.",
   "settingsLockFace": "Om Face ID vragen",
   "settingsLockTouch": "Om Touch ID vragen",
   "settingsLockOptic": "Om Optic ID vragen",

@@ -1477,5 +1477,13 @@
   "Run {command} on a connected device": "{command} uitvoeren op een verbonden apparaat",
   "Run {command} on {device}": "{command} uitvoeren op {device}",
   "Asks another device to run a command.": "Vraagt een ander apparaat een commando uit te voeren.",
-  "{command} on {device}": "{command} op {device}"
+  "{command} on {device}": "{command} op {device}",
+  "Look at the saved sign-ins": "De bewaarde aanmeldingen bekijken",
+  "Save where you are signed in": "Bewaren waar je bent ingelogd",
+  "It stays encrypted on this phone. The agent does not see it.": "Het blijft versleuteld op deze telefoon. De agent ziet het niet.",
+  "Use saved sign-ins": "Bewaarde aanmeldingen gebruiken",
+  "All agents of this phone are then signed in to these sites with the saved accounts.": "Daarna zijn alle agents op deze telefoon met de bewaarde accounts op deze sites ingelogd.",
+  "Delete saved sign-ins": "Bewaarde aanmeldingen verwijderen",
+  "The browser stays signed in where it is now.": "De browser blijft ingelogd waar die nu is ingelogd.",
+  "saving and using sign-ins": "aanmeldingen bewaren en gebruiken"
 }

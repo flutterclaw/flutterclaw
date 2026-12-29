@@ -165,7 +165,7 @@ final class AppCore {
           )
         : lends;
     _connect();
-    unawaited(_timed('agents work', phone.restart));
+    unawaited(_timed('agents work', phone.restart).whenComplete(parts.settle));
   }
 
   static Future<T> _timed<T>(String part, Future<T> Function() open) async {

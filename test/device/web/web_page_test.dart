@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/device/web/shown_page.dart';
 import 'package:flutterclaw/device/web/web_page.dart';
+import 'package:flutterclaw/words/words.dart';
 
 import '../../support/app_harness.dart';
 
@@ -42,10 +44,52 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('shop.example'), findsOneWidget);
       expect(find.textContaining('Pay, please'), findsOneWidget);
+      // The one who asks, and all others, for this is where a password is typed.
+      expect(
+        find.text(
+          'Kay sees what you do here. All agents on this phone stay signed in '
+          'where you sign in.',
+        ),
+        findsOneWidget,
+      );
       expect(find.byType(Placeholder), findsOneWidget);
       expect(tester.takeException(), isNull);
+      await tester.shoot('web_page/${look.name}');
       navigator!.pop(true);
       expect(await answer, isTrue);
+    });
+  }
+
+  for (final locale in Words.supportedLocales) {
+    testWidgets('all of it can be read on a small phone, $locale', (
+      tester,
+    ) async {
+      const small = FcLook(
+        DesignLanguage.material,
+        size: Size(320, 569),
+        textScale: 2,
+        padding: EdgeInsets.only(top: 24),
+      );
+      await TestApp().pump(tester, home: home, look: small, locale: locale);
+      unawaited(show());
+      await tester.pumpAndSettle();
+      final shared = find.text(lookupWords(locale).webShared('Kay'));
+      expect(shared, findsOneWidget);
+      // The page itself keeps its place, and the text can be moved.
+      expect(tester.getSize(find.byType(Placeholder)).height, greaterThan(200));
+      final head = find.byType(SingleChildScrollView);
+      await tester.drag(head, const Offset(0, -2000));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getBottomLeft(shared).dy,
+        lessThanOrEqualTo(tester.getBottomLeft(head).dy),
+      );
+      expect(tester.takeException(), isNull);
+      if (const {'de', 'ar'}.contains(locale.languageCode)) {
+        await tester.shoot('web_page/small_${locale.languageCode}');
+      }
+      end.cancel();
+      await tester.pumpAndSettle();
     });
   }
 
