@@ -10381,6 +10381,10 @@ class WordsNl extends Words {
       'Verstuurt iets, of wijzigt elders iets, zonder het je te vragen.';
 
   @override
+  String get routinesMayDestroy =>
+      'Kan daar dingen voorgoed wijzigen of verwijderen, zonder het je te vragen.';
+
+  @override
   String routinesRefusedText(String what) {
     return 'De laatste uitvoering moest het zonder dit doen: $what.';
   }

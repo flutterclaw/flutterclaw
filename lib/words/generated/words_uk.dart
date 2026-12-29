@@ -10476,6 +10476,10 @@ class WordsUk extends Words {
       'Щось надсилає чи змінює деінде, не питаючи вас.';
 
   @override
+  String get routinesMayDestroy =>
+      'Може назавжди змінити чи видалити там щось, не питаючи вас.';
+
+  @override
   String routinesRefusedText(String what) {
     return 'Останній запуск обійшовся без цього: $what.';
   }

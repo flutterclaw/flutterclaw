@@ -16504,6 +16504,12 @@ abstract class Words {
   /// **'It sends something, or changes something elsewhere, without asking you.'**
   String get routinesMaySend;
 
+  /// Below the tool of a service that says of itself that it can delete things. “There” is that service; the subject is the routine
+  ///
+  /// In en, this message translates to:
+  /// **'It can change or delete things there for good, without asking you.'**
+  String get routinesMayDestroy;
+
   /// What is a list: “Calendar, Contacts”
   ///
   /// In en, this message translates to:

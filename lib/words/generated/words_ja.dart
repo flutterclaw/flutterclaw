@@ -10071,6 +10071,9 @@ class WordsJa extends Words {
   String get routinesMaySend => '確認せずに何かを送信したり、ほかの場所の内容を変更したりします。';
 
   @override
+  String get routinesMayDestroy => '確認せずに、そこの内容を変更したり、完全に削除したりすることがあります。';
+
+  @override
   String routinesRefusedText(String what) {
     return '前回の実行では、次のものを使えませんでした：$what。';
   }

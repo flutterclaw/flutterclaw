@@ -10361,6 +10361,10 @@ class WordsEs extends Words {
       'Envía algo, o cambia algo en otro lugar, sin preguntarte.';
 
   @override
+  String get routinesMayDestroy =>
+      'Puede cambiar o eliminar cosas allí para siempre, sin preguntarte.';
+
+  @override
   String routinesRefusedText(String what) {
     return 'La última ejecución no pudo usar: $what.';
   }

@@ -10337,6 +10337,10 @@ class WordsEn extends Words {
       'It sends something, or changes something elsewhere, without asking you.';
 
   @override
+  String get routinesMayDestroy =>
+      'It can change or delete things there for good, without asking you.';
+
+  @override
   String routinesRefusedText(String what) {
     return 'The last run had to do without: $what.';
   }

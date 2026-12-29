@@ -10303,6 +10303,10 @@ class WordsVi extends Words {
       'Gửi nội dung, hoặc thay đổi thứ gì đó ở nơi khác, mà không hỏi bạn.';
 
   @override
+  String get routinesMayDestroy =>
+      'Có thể thay đổi hoặc xóa vĩnh viễn nội dung ở đó mà không hỏi bạn.';
+
+  @override
   String routinesRefusedText(String what) {
     return 'Lần chạy trước không được dùng: $what.';
   }

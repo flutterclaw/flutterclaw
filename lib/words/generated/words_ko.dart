@@ -10075,6 +10075,9 @@ class WordsKo extends Words {
   String get routinesMaySend => '묻지 않고 무언가를 보내거나 다른 곳의 내용을 바꿔요.';
 
   @override
+  String get routinesMayDestroy => '묻지 않고 그곳의 내용을 바꾸거나 완전히 삭제할 수 있어요.';
+
+  @override
   String routinesRefusedText(String what) {
     return '지난 실행에서 다음을 사용하지 못했어요: $what.';
   }

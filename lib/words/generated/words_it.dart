@@ -10380,6 +10380,10 @@ class WordsIt extends Words {
       'Invia qualcosa, o modifica qualcosa altrove, senza chiedertelo.';
 
   @override
+  String get routinesMayDestroy =>
+      'Può modificare o eliminare cose lì in modo definitivo, senza chiedertelo.';
+
+  @override
   String routinesRefusedText(String what) {
     return 'L’ultima esecuzione ha dovuto fare a meno di: $what.';
   }

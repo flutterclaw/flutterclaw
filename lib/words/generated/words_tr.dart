@@ -10364,6 +10364,10 @@ class WordsTr extends Words {
       'Size sormadan bir şey gönderir veya başka bir yerde bir şeyi değiştirir.';
 
   @override
+  String get routinesMayDestroy =>
+      'Size sormadan orada bir şeyleri kalıcı olarak değiştirebilir veya silebilir.';
+
+  @override
   String routinesRefusedText(String what) {
     return 'Son çalıştırma şunlar olmadan yapıldı: $what.';
   }

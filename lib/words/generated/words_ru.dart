@@ -10477,6 +10477,10 @@ class WordsRu extends Words {
       'Отправляет что-то или меняет что-то в другом месте, не спрашивая вас.';
 
   @override
+  String get routinesMayDestroy =>
+      'Может навсегда изменить или удалить там что-то, не спрашивая вас.';
+
+  @override
   String routinesRefusedText(String what) {
     return 'Последнему запуску пришлось обойтись без этого: $what.';
   }

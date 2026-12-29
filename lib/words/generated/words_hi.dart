@@ -10348,6 +10348,10 @@ class WordsHi extends Words {
       'यह आपसे पूछे बिना कुछ भेजता है, या कहीं और कुछ बदलता है।';
 
   @override
+  String get routinesMayDestroy =>
+      'यह आपसे पूछे बिना वहाँ की चीज़ें हमेशा के लिए बदल या मिटा सकता है।';
+
+  @override
   String routinesRefusedText(String what) {
     return 'पिछली बार इनके बिना काम चलाना पड़ा: $what।';
   }

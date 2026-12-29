@@ -2729,6 +2729,7 @@
   "routinesMayWebMore": "İnternetteki adreslere veri gönderir ve orada bir şeyleri değiştirebilir.",
   "routinesMayRead": "Size sormadan kişisel bir şeyi görür.",
   "routinesMaySend": "Size sormadan bir şey gönderir veya başka bir yerde bir şeyi değiştirir.",
+  "routinesMayDestroy": "Size sormadan orada bir şeyleri kalıcı olarak değiştirebilir veya silebilir.",
   "routinesRefusedText": "Son çalıştırma şunlar olmadan yapıldı: {what}.",
   "routinesRefusedAllow": "Neler yapabileceğini seçin",
   "routinesRefusedSites": "Son çalıştırma, ajan adresleri kendisi oluşturduğu için şu sitelerin adreslerini açmadı: {what}. Rutinin bunlara ihtiyacı varsa adresleri “Ne yapsın?” alanına yazın.",

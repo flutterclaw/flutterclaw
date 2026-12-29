@@ -10445,6 +10445,10 @@ class WordsCs extends Words {
       'Něco odešle nebo změní jinde, aniž by se vás zeptala.';
 
   @override
+  String get routinesMayDestroy =>
+      'Může tam věci natrvalo změnit nebo smazat, aniž by se vás zeptala.';
+
+  @override
   String routinesRefusedText(String what) {
     return 'Poslední spuštění se muselo obejít bez: $what.';
   }

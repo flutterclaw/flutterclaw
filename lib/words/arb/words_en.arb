@@ -10802,6 +10802,10 @@
   "routinesMayWebMore": "It sends data to addresses on the internet and can change things there.",
   "routinesMayRead": "It sees something personal without asking you.",
   "routinesMaySend": "It sends something, or changes something elsewhere, without asking you.",
+  "routinesMayDestroy": "It can change or delete things there for good, without asking you.",
+  "@routinesMayDestroy": {
+    "description": "Below the tool of a service that says of itself that it can delete things. “There” is that service; the subject is the routine"
+  },
   "routinesRefusedText": "The last run had to do without: {what}.",
   "@routinesRefusedText": {
     "description": "What is a list: “Calendar, Contacts”",

@@ -2729,6 +2729,7 @@
   "routinesMayWebMore": "인터넷 주소로 데이터를 보내며 그곳의 내용을 바꿀 수 있어요.",
   "routinesMayRead": "묻지 않고 개인적인 내용을 봐요.",
   "routinesMaySend": "묻지 않고 무언가를 보내거나 다른 곳의 내용을 바꿔요.",
+  "routinesMayDestroy": "묻지 않고 그곳의 내용을 바꾸거나 완전히 삭제할 수 있어요.",
   "routinesRefusedText": "지난 실행에서 다음을 사용하지 못했어요: {what}.",
   "routinesRefusedAllow": "할 수 있는 일 선택",
   "routinesRefusedSites": "지난 실행에서는 {what} 사이트의 주소를 열지 않았어요. 에이전트가 스스로 만들어 낸 주소였기 때문이에요. 루틴에 필요한 주소라면 “무엇을 해야 하나요?”에 적어 주세요.",
