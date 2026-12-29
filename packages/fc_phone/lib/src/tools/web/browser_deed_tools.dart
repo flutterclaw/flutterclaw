@@ -86,6 +86,8 @@ final class BrowserActTool extends BrowserTool {
   /// An agent that may use them without being asked could send itself orders in
   /// the name of the owner, and press "Allow" below its own questions.
   static bool _isMessenger(String site) => const {
+    'whatsapp.com',
+    'wa.me',
     'telegram.org',
     'discord.com',
     'slack.com',

@@ -2,6 +2,7 @@ import 'package:fc_channels/fc_channels.dart';
 import 'package:fc_channels/src/core/question_texts.dart';
 import 'package:fc_channels/testing.dart';
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart' show TextPart, ToolResultPart;
 import 'package:fc_runtime/fc_runtime.dart';
 import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
@@ -70,6 +71,52 @@ void main() {
       bench.texts.firstWhere((text) => text.contains('flash'));
 
   int calls(Bench bench) => bench.phone.host.tools.calls.length;
+
+  group('a question about something else', () {
+    Future<Bench> asked(ScreenReach reach) async {
+      final bench = await open(hasButtons: false);
+      bench.phone.host.tools.screenReach = reach;
+      bench.phone.model
+        ..calls('clarify', {
+          'questions': [
+            {'question': 'Which table?', 'options': <String>[]},
+          ],
+        })
+        ..says('Booked.');
+      await bench.channel.receive('Book a table', from: 'me');
+      await bench.until(
+        () => bench.phone.runtime.interactions.open().isNotEmpty,
+      );
+      await bench.sent(1);
+      return bench;
+    }
+
+    // What the agent wrote before it asked, and what arrives only now.
+    final before = DateTime.now().toUtc().subtract(const Duration(seconds: 30));
+
+    test('takes no words from before, where the agent can write', () async {
+      final bench = await asked(ScreenReach.chats);
+      await bench.channel.receive('The big one', from: 'me', at: before);
+      expect(bench.phone.runtime.interactions.open(), hasLength(1));
+      await bench.channel.receive('The small one', from: 'me');
+      await bench.until(() => bench.phone.runtime.interactions.open().isEmpty);
+      await bench.until(() => bench.phone.model.requests.length > 1);
+      expect(
+        bench.phone.model.requests[1].messages.last.parts
+            .whereType<ToolResultPart>()
+            .expand((result) => result.parts)
+            .whereType<TextPart>()
+            .map((part) => part.text),
+        contains(contains('The small one')),
+      );
+    });
+
+    test('allows for clocks that differ otherwise', () async {
+      final bench = await asked(ScreenReach.nobody);
+      await bench.channel.receive('The big one', from: 'me', at: before);
+      expect(bench.phone.runtime.interactions.open(), isEmpty);
+    });
+  });
 
   test('an app nobody can answer in changes nothing', () async {
     final bench = await operate(ScreenReach.nobody, hasButtons: false);

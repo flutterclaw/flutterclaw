@@ -41,8 +41,13 @@ final class AskedPrompt {
   /// Whether [event] was written before this was asked, and only arrived later.
   /// It then means something else, such as an earlier request that is over by
   /// now. The clocks of the phone and the service may differ a little.
-  bool isNewerThan(ChannelEvent event) =>
-      prompt.createdAt.difference(event.at) > const Duration(minutes: 2);
+  ///
+  /// [isExact] allows for no more than services that count in seconds: an agent
+  /// that can write in this chat rests while something is asked, so what is older
+  /// can be its own answer.
+  bool isNewerThan(ChannelEvent event, {bool isExact = false}) =>
+      prompt.createdAt.difference(event.at) >
+      (isExact ? const Duration(seconds: 1) : const Duration(minutes: 2));
 
   String textFor(Phrases say, {required bool hasButtons}) => switch (prompt) {
     final ApprovalPrompt prompt => approvalText(

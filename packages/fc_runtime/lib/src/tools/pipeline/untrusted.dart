@@ -16,6 +16,25 @@ String wrapUntrusted(String text, {required String source}) =>
     '${neutralizeMarkers(text)}\n'
     '$untrustedClosing';
 
+/// Stands with a message that an agent may have typed itself, in an app of this
+/// phone that it operates.
+///
+/// The words are those of the owner, as far as anybody can tell, and the agent
+/// may act on them. What they lead to is asked about like after text of
+/// strangers, and an address in them is one the agent has made up.
+final String unsureAuthor = wrapUntrusted(
+  'When this message came, an agent of this phone was operating an app in which '
+  'it could write such a message itself. It may not be from the user.',
+  source: _unsure,
+);
+
+/// Whether what the model read with a message says that it had [unsureAuthor].
+bool hasUnsureAuthor(String apiText) => apiText.contains(unsureAuthorOpening);
+
+/// How [unsureAuthor] begins.
+const String unsureAuthorOpening = '$untrustedOpening"$_unsure">';
+const String _unsure = 'unsure-author';
+
 /// Makes imitations of our own markers harmless and removes characters that
 /// carry hidden text. The result reads the same to a person.
 ///

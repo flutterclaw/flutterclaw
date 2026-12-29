@@ -56,7 +56,9 @@ final class TranscriptReader {
             !row.isHidden &&
             !(row.submissionId?.startsWith('subagent:') ?? false);
         if (!isWritten) return;
-        _find(row.text, (url) => _give(url, isOfPeople: true));
+        if (!hasUnsureAuthor(row.apiText ?? '')) {
+          _find(row.text, (url) => _give(url, isOfPeople: true));
+        }
         for (final (_, text) in _partsOfOthers(row.apiText ?? '')) {
           _find(text, _give);
         }

@@ -1,6 +1,7 @@
 import 'package:fc_llm/fc_llm.dart';
 import 'package:meta/meta.dart';
 
+import '../tools/pipeline/untrusted.dart' show unsureAuthorOpening;
 import 'codec.dart';
 import 'state_db.dart';
 
@@ -131,8 +132,9 @@ ORDER BY $_place LIMIT ?5''',
         'SELECT 1 FROM messages WHERE session_id = ? AND $_counts '
         "AND role = 'user' "
         "AND COALESCE(display_kind, '') NOT IN ('hidden', 'compaction') "
-        'AND instr(lower(content), lower(?)) > 0 LIMIT 1',
-        [sessionId, words],
+        'AND instr(lower(content), lower(?)) > 0 '
+        "AND instr(COALESCE(api_content, ''), ?) = 0 LIMIT 1",
+        [sessionId, words, unsureAuthorOpening],
       ) !=
       null;
 }

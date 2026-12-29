@@ -10,6 +10,7 @@ import '../api/session.dart';
 import '../kernel/kernel.dart';
 import '../kernel/refuse.dart';
 import '../store/admission_store.dart';
+import '../tools/pipeline/untrusted.dart';
 import 'interactions.dart';
 import 'parts.dart';
 import 'recovery.dart';
@@ -82,10 +83,19 @@ final class LocalPrompts implements PromptService, TurnHost {
         detail: 'The agent "${session.agentId}" of this session is gone.',
       );
     }
+    final isUnsure = _mayBeAgent(by);
     // Whoever sent it is told that it is here, and does not send it again.
     final admission = store.durable(() {
       final admission = store.admissions.admit(
-        prompt.sessionId == session.id ? prompt : _moved(prompt, session.id),
+        prompt.sessionId == session.id && !isUnsure
+            ? prompt
+            : _with(
+                prompt,
+                sessionId: session.id,
+                context: isUnsure
+                    ? [?prompt.context, unsureAuthor].join('\n\n')
+                    : prompt.context,
+              ),
         id: _kernel.randomId(),
         agentId: session.agentId,
         by: by,
@@ -117,23 +127,35 @@ final class LocalPrompts implements PromptService, TurnHost {
     return admission;
   }
 
-  static PromptSubmission _moved(PromptSubmission prompt, String sessionId) =>
-      PromptSubmission(
-        sessionId: sessionId,
-        submissionId: prompt.submissionId,
-        text: prompt.text,
-        attachments: prompt.attachments,
-        context: prompt.context,
-        model: prompt.model,
-        effort: prompt.effort,
-        isHidden: prompt.isHidden,
-        interruptAdmissionId: prompt.interruptAdmissionId,
-        externalId: prompt.externalId,
-        authorName: prompt.authorName,
-        maxTurns: prompt.maxTurns,
-        deliver: prompt.deliver,
-        displayText: prompt.displayText,
-      );
+  /// Whether an agent that operates the screen could be the one who writes. It
+  /// has the accounts of the owner there and not those of others.
+  bool _mayBeAgent(Principal by) =>
+      (by.canApprove || by.isOnThisPhone) &&
+      switch (_kernel.interactions) {
+        final LocalInteractions interactions => interactions.mayBeAgent(by),
+        _ => false,
+      };
+
+  static PromptSubmission _with(
+    PromptSubmission prompt, {
+    required String sessionId,
+    required String? context,
+  }) => PromptSubmission(
+    sessionId: sessionId,
+    submissionId: prompt.submissionId,
+    text: prompt.text,
+    attachments: prompt.attachments,
+    context: context,
+    model: prompt.model,
+    effort: prompt.effort,
+    isHidden: prompt.isHidden,
+    interruptAdmissionId: prompt.interruptAdmissionId,
+    externalId: prompt.externalId,
+    authorName: prompt.authorName,
+    maxTurns: prompt.maxTurns,
+    deliver: prompt.deliver,
+    displayText: prompt.displayText,
+  );
 
   @override
   Admission? find(String admissionId) =>
@@ -312,7 +334,8 @@ final class LocalPrompts implements PromptService, TurnHost {
         ? 'not_running'
         : generation != null && generation != current
         ? RefusalReason.staleGeneration.token
-        : !_maySteer(by, turn.by)
+        // As a prompt of its own it is marked, which a note cannot be.
+        : !_maySteer(by, turn.by) || _mayBeAgent(by)
         ? RefusalReason.permissionDenied.token
         : null;
     final submissionId = refusal == null ? _kernel.randomId() : null;

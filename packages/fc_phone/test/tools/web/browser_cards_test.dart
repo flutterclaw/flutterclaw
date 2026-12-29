@@ -57,7 +57,12 @@ void main() {
     expect(await scope('shop.test.evil'), isNot(await scope('shop.test')));
     expect(await scope('shop.test', 'commit'), isNull);
     // Where the owner answers agents and gives them orders.
-    for (final site in ['web.telegram.org', 'Discord.com', 'app.slack.com.']) {
+    for (final site in [
+      'web.telegram.org',
+      'web.whatsapp.com',
+      'Discord.com',
+      'app.slack.com.',
+    ]) {
       expect(await scope(site), isNull, reason: site);
     }
     expect(await scope('nottelegram.org'), isNotNull);

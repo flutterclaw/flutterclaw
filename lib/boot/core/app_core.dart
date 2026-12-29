@@ -6,6 +6,7 @@ import 'package:fc_client/fc_client.dart';
 import 'package:fc_native/fc_native.dart';
 import 'package:fc_phone/fc_phone.dart'
     show
+        AgentChats,
         HostStatusTool,
         LendableShell,
         LendingStore,
@@ -201,7 +202,7 @@ final class AppCore {
       tools: [
         ...deviceTools(addresses: addresses),
         ...browserTools(addresses: addresses),
-        ScreenTool(),
+        ScreenTool(agentChats: AgentChats(_namesInMessengers)),
         const PdfTool(),
         HostStatusTool(
           () => makeHostReport(
@@ -247,6 +248,13 @@ final class AppCore {
     );
     _closers.add(host.close);
   }
+
+  /// Under what the messengers of the user show the agents of this phone. A bot
+  /// has a name of its own there, which is mostly that of its agent.
+  Iterable<String> _namesInMessengers() => [
+    for (final channel in phone.channels.all.value) ?channel.accountName,
+    for (final agent in phone.agents.all.value) agent.name,
+  ];
 
   void _makePhone() {
     final version = parts.phone.facts.appVersion;

@@ -193,9 +193,12 @@ final class Questions {
             asked.prompt is ClarifyPrompt &&
             asked.shown != null &&
             asked.isFor(event, channel) &&
-            !asked.isNewerThan(event),
+            !asked.isNewerThan(event, isExact: _isInReach),
       )
       .firstOrNull;
+
+  /// Whether an agent could have written what comes from the owner.
+  bool get _isInReach => _runtime.host.tools.screenReach != ScreenReach.nobody;
 
   /// Takes [message] as an answer to the question that waits for it. False when
   /// the question is over by now, and [message] is an ordinary one.

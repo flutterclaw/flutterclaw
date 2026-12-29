@@ -173,8 +173,11 @@ final class LocalInteractions implements InteractionService, PromptGate {
   ScreenReach get _reach => _kernel.host.tools.screenReach;
 
   @override
-  bool mayAdminister(Principal by) =>
-      by.canAdminister && !_isWithin(_reach, by);
+  bool mayAdminister(Principal by) => by.canAdminister && !mayBeAgent(by);
+
+  /// Whether an agent that operates the screen could be the one who speaks as
+  /// [by] at this moment.
+  bool mayBeAgent(Principal by) => _isWithin(_reach, by);
 
   /// Whether an agent with this [reach] could be the one who speaks as [by]. The
   /// app itself is out of its reach.

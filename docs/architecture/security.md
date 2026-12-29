@@ -37,8 +37,8 @@ came through, and two permissions, *may approve* and *may administer*.
   called in a messenger. A peer is not.
 - While a turn operates other apps on the phone, who may answer depends on what the
   agent could reach there, see [The screen of the phone](#the-screen-of-the-phone).
-- The browser of an agent asks before every click and entry on the pages of Telegram,
-  Discord, Slack and Signal. "Always" is not offered there, because the agent could
+- The browser of an agent asks before every click and entry on the pages of WhatsApp,
+  Telegram, Discord, Slack and Signal. "Always" is not offered there, because the agent could
   answer its own question in the chat of its owner.
 - A tool whose permissions name one thing at a time (`HostTool.namingAction`), such as an
   app of the phone, is there for a routine that has been given a name, and only for what was
@@ -139,7 +139,7 @@ for whoever has the phone in their hands. A subagent has the apps of the turn th
 from the start. Then only a lock without a secret goes away, one that opens with a swipe. A phone with a PIN, a
 pattern, a password or a finger stays locked, nothing tries to get past it, and the agent says so.
 
-**The agent cannot answer for its user.** Three things keep them apart:
+**The agent cannot speak for its user.** Four things keep them apart:
 
 - *Its hands are tied.* As long as anything waits for the user, a permission or a question of any
   agent of this phone, no agent looks at the screen or touches it. A question is not asked before
@@ -158,7 +158,18 @@ pattern, a password or a finger stays locked, nothing tries to get past it, and 
   that was written before cannot hold it. After three wrong ones only the app can allow this. Where
   a messenger has buttons, only they count: an app cannot be made to press one later. As long as a
   messenger or anything of the third row is operated, an owner in a chat cannot change settings, and
-  in the third row programs on this phone cannot either.
+  in the third row programs on this phone cannot either. A question that wants words and no
+  permission takes only what was written after it was asked.
+- *What it writes to agents does not pass for the word of its user.* In the chat with oneself of a
+  linked WhatsApp, or in the chat with a bot, a message starts an agent as if its owner had written
+  it. So nothing lets an agent write there twice: every message has its own card with the text, also
+  when the app or the person was allowed before, and a routine cannot write there. The chat is known
+  by the names of the agents and of the accounts of the messengers, by "(You)" behind the name in
+  WhatsApp, and by a page that says it is a bot. What still comes from an owner in a messenger while
+  the agent has the reach of the second row, or from a program on this phone in the third, is carried
+  out, but counts as if text of strangers had been read: what lasts, sends or costs asks again, no
+  "Always" covers it, and an address in it is one the agent has made up. Such a program cannot give
+  a running turn directions either.
 - *The bar is out of its reach.* Above the other apps a bar says which agent works and what it does.
   A question appears there as well, with the same buttons as the notification. The bar is no part of
   what an agent can read, no touch of an agent goes through it, there are no pictures while it asks,
@@ -199,7 +210,8 @@ allowed an agent can do this without another question, as it can type an address
 marked as sensitive, and taken from the clipboard again. What was copied before comes back if the
 system lets us read it, which it mostly does not.
 
-What this does not cover: an app that shows web pages inside of itself counts as an app and not as a
+What this does not cover: a message to an agent that the user has allowed once and that the messenger
+delivers later, after the 20 seconds, is one of its owner. An app that shows web pages inside of itself counts as an app and not as a
 browser. What sends and what costs money is known by the names of buttons in the languages of the
 app and by how apps name their parts. A button that says neither, such as an icon without a name or
 one in a game, is pressed without a question. So is everything else that its user could do in an
