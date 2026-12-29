@@ -126,7 +126,8 @@ final class SandboxInstallTests: XCTestCase {
     XCTAssertFalse(FileManager.default.fileExists(atPath: lab.files.passing.path))
     let check = lab.machine.commands.first { $0.arguments.last == Conformance.script }
     XCTAssertEqual(
-      check?.arguments[2], "exec \"$@\" < /dev/null", "`rg` would search a pipe instead of the files")
+      check?.arguments[2], "exec \"$@\" < /dev/null",
+      "`rg` would search a pipe instead of the files")
   }
 
   func testAnUpdateThatFailsLeavesTheSystemBefore() async throws {
