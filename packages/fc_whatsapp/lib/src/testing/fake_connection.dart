@@ -29,6 +29,9 @@ final class FakeWaConnection {
     );
   }
 
+  /// The id of the last question of the server before it falls silent.
+  static const String _lastWords = 'last-words';
+
   final WebSocket _socket;
   final ServerHandshake _handshake;
   final void Function(FakeWaConnection connection) _onPayload;
@@ -36,6 +39,7 @@ final class FakeWaConnection {
   final void Function(FakeWaConnection connection) _onEnd;
   final FrameReader _frames = FrameReader();
   final Completer<void> _done = Completer();
+  final Completer<void> _lastRead = Completer();
   BytesBuilder? _start = BytesBuilder();
   bool _hasAnswered = false;
   bool _isClosing = false;
@@ -55,6 +59,25 @@ final class FakeWaConnection {
 
   /// Set it to have the server say nothing any more, like a network that is gone.
   bool isSilent = false;
+
+  /// Does that, and completes when the client has read what was still on the way.
+  /// With all that it reads the connection counts as alive, so the clock of a
+  /// test may go on only then.
+  Future<void> fallSilent() {
+    send(
+      const WaNode(
+        'iq',
+        attributes: {
+          'id': _lastWords,
+          'from': 's.whatsapp.net',
+          'type': 'get',
+          'xmlns': 'urn:xmpp:ping',
+        },
+      ),
+    );
+    isSilent = true;
+    return _lastRead.future;
+  }
 
   /// Whether the client believed the server, and told who it is.
   bool get hasPayload => _transport != null;
@@ -115,6 +138,7 @@ final class FakeWaConnection {
       if (transport != null) {
         final stanza = decodeNode(transport.open(frame));
         heard.add(stanza);
+        if (stanza['id'] == _lastWords) _lastRead.complete();
         if (!isSilent) _onStanza(this, stanza);
       } else if (!_hasAnswered) {
         _hasAnswered = true;

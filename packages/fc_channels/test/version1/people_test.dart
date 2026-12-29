@@ -224,6 +224,63 @@ void main() {
       );
     });
 
+    test('of several the user says who they are by their number', () async {
+      const other = '+15557654321';
+      const otherUuid = '33333333-3333-3333-3333-333333333333';
+      phone
+        ..hadMessenger('signal', {
+          'api_url': server.url,
+          'account': signal.ownNumber,
+        })
+        ..hadRoutine()
+        ..hadChat('signal:${signal.friend}')
+        ..hadChat('signal:$other');
+      await phone.update(const SignalChannel());
+      expect(phone.view.unclaimed, [other, signal.friend]);
+
+      var now = updateTime.millisecondsSinceEpoch;
+      void write(String text, {required String number, required String uuid}) =>
+          server.push(
+            signal.envelope(
+              source: number,
+              uuid: uuid,
+              timestamp: ++now,
+              data: {'timestamp': now, 'message': text},
+            ),
+          );
+
+      // Signal knows both of them by another id. Whoever the user turns down is
+      // not in the question any more.
+      write('Who is this?', number: other, uuid: otherUuid);
+      await until(() => phone.hub.requests.isNotEmpty);
+      await phone.hub.decide(phone.hub.requests.single.id, allow: false);
+      expect(phone.view.unclaimed, [signal.friend]);
+
+      // The user is let in with their answer, and no request of theirs waits.
+      write('Hello?', number: signal.friend, uuid: signal.friendUuid);
+      await until(() => phone.hub.requests.isNotEmpty);
+      await phone.hub.configure(
+        'signal',
+        settings: {
+          'owners': [signal.friend],
+        },
+      );
+      expect(phone.hub.requests, isEmpty);
+      await until(() => phone.resultsGoTo == signal.friend);
+      write(
+        'What is it called?',
+        number: signal.friend,
+        uuid: signal.friendUuid,
+      );
+      expect(
+        await phone.answered(
+          'signal:direct:${signal.friendUuid}',
+          'What is it called?',
+        ),
+        goesOnWith('What is it called?'),
+      );
+    });
+
     test('a server behind a proxy that wants a password goes on', () async {
       // Version 1 sent what stands before the host as it is.
       const login = 'ana:password%21of-a-test';

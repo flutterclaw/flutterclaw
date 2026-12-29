@@ -156,9 +156,11 @@ final class OldChats {
     }
   }
 
-  /// The owner has turned [id] down.
-  void forget(String id) {
-    if (_people.remove(id)) _savePeople();
+  /// The owner has decided about the person with these [ids].
+  void forget(Set<String> ids) {
+    if (!_people.any(ids.contains)) return;
+    _people.removeAll(ids);
+    _savePeople();
   }
 
   /// The owner has said who they are.
