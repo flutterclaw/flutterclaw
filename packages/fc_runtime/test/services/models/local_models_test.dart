@@ -297,6 +297,77 @@ void main() {
     expect(f.config.value('providers.fake'), isNull);
   });
 
+  group('a server of one’s own that is off', () {
+    const model = ModelRef('mine', 'llama');
+    final address = Uri.parse('https://llm.example.com/v1');
+
+    // So the move from version 1 leaves one whose address had a password.
+    setUp(() async {
+      await f.models.connect('mine', baseUrl: address, apiKey: _key);
+      await f.config.patch({
+        'providers': {
+          'mine': {'enabled': false, 'name': 'Mine'},
+        },
+        'model': {'default': '$model'},
+      });
+    });
+
+    ProviderView? mine() =>
+        f.models.providers.where((view) => view.id == 'mine').firstOrNull;
+
+    test('stays in the list, and nothing asks it', () async {
+      final view = mine();
+      expect(view?.name, 'Mine');
+      expect(view?.baseUrl, address);
+      expect(view?.isCustom, isTrue);
+      expect(view?.isConfigured, isFalse);
+      expect(f.models.provider('mine'), isNull);
+      final asked = (f.llm as FakeLlm).discoveries.length;
+      expect(await f.models.modelsOf('mine'), isA<List<ModelInfo>>());
+      expect((f.llm as FakeLlm).discoveries, hasLength(asked));
+      expect(
+        () => f.models.modelsOf('mine', refresh: true),
+        refusedWith(RefusalReason.notFound),
+      );
+    });
+
+    test('is the same one after it was connected again', () async {
+      final view = await f.models.connect('mine', baseUrl: address);
+      expect(view.id, 'mine');
+      expect(view.name, 'Mine');
+      expect(view.isConfigured, isTrue);
+      expect(await secrets('mine'), [_key]);
+      expect(f.models.defaultModel, model);
+    });
+
+    test('can be removed', () async {
+      await f.models.disconnect('mine');
+      expect(mine(), isNull);
+      expect(f.host.secrets.values, isEmpty);
+    });
+
+    test('is in no list without an address', () async {
+      await f.config.patch({
+        'providers': {
+          'mine': {'base_url': null},
+        },
+      });
+      expect(mine(), isNull);
+      expect(await f.models.modelsOf('mine'), isA<List<ModelInfo>>());
+    });
+  });
+
+  test('a company that is off is one to connect', () async {
+    await f.models.connect('fake', apiKey: _key);
+    await f.config.patch({
+      'providers': {
+        'fake': {'enabled': false},
+      },
+    });
+    expect(f.models.providers.single.isConfigured, isFalse);
+    expect((await f.models.connect('fake')).isConfigured, isTrue);
+  });
+
   test('a token renewed while disconnecting does not come back', () async {
     await f.models.connect('fake', apiKey: _key);
     final credential = (await f.models.credentialsFor(

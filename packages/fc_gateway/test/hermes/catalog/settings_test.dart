@@ -173,6 +173,29 @@ void main() {
       expect(provider['vision_models'], {'fake-model': true});
     });
 
+    test('of a server that is off are none, and it can be set up', () async {
+      await catalog.phone.runtime.config.patch({
+        'providers': {
+          'mine': {
+            'enabled': false,
+            'name': 'Mine',
+            'base_url': 'https://llm.example.com/v1',
+          },
+        },
+      });
+      Future<JsonMap?> mine(JsonMap params) async =>
+          (await catalog.call('model.options', params))
+              .objects('providers')
+              .where((provider) => provider['slug'] == 'mine')
+              .firstOrNull;
+      expect(await mine({'session_id': session.id}), isNull);
+      final row = await mine({'include_unconfigured': true});
+      expect(row?['name'], 'Mine');
+      expect(row?['authenticated'], isFalse);
+      expect(row?['models'], isEmpty);
+      expect(row?['warning'], contains('on the phone'));
+    });
+
     test('keys are saved and removed by the owner only', () async {
       final denied = await catalog.refused('model.save_key', {
         'slug': 'openai',

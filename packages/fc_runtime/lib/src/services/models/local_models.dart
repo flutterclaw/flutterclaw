@@ -81,8 +81,9 @@ final class LocalModels
   @override
   List<ProviderView> get providers {
     final known = _kernel.llm.knownProviders;
-    final added = _settings.addedIds;
-    final ids = {for (final info in known) info.id, ...added};
+    // A server of the user's own is there also while it is off. Otherwise nobody
+    // could correct its address, turn it on or remove it with its key.
+    final ids = {for (final info in known) info.id, ..._settings.storedIds};
     final views = [
       for (final id in ids)
         if (!_offering.withholds(id)) ?_view(id),
@@ -253,9 +254,9 @@ final class LocalModels
       return known;
     }
     if (config == null) {
-      if (refresh || _settings.known(providerId) == null) {
-        _requireAdded(providerId);
-      }
+      final isListed =
+          _settings.known(providerId) != null || _settings.isStored(providerId);
+      if (refresh || !isListed) _requireAdded(providerId);
       return known;
     }
     try {

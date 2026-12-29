@@ -28,6 +28,9 @@ final class ProviderSettings {
       if (asJsonMap(entry.value)?.boolean('enabled') ?? true) entry.key,
   ];
 
+  /// Ids of all providers that the configuration mentions, usable or not.
+  Iterable<String> get storedIds => _all.keys;
+
   /// Whether the configuration mentions [id], usable or not.
   bool isStored(String id) => _all.containsKey(id);
 

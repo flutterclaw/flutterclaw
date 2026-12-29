@@ -29,7 +29,7 @@ bool _runsWithoutNetwork(Kernel kernel, CronJob job) {
   if (model == null) return true;
   final near = {
     for (final provider in models.providers)
-      if (provider.isLocal) provider.id,
+      if (provider.isLocal && provider.isConfigured) provider.id,
   };
   return [
     model,

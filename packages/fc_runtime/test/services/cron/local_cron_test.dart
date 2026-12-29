@@ -686,6 +686,24 @@ void main() {
       expect(f.prompts.submitted, hasLength(1));
     });
 
+    test('holds it back while the server that is near is off', () async {
+      f.cron.start();
+      await f.config.patch({
+        'providers': {
+          'home': {
+            'base_url': 'http://192.168.1.20:11434/v1',
+            'enabled': false,
+          },
+        },
+        'model': {'default': 'home/llama3.2'},
+      });
+      final job = await create(hourly);
+      network(isOnline: false);
+      await pass(const Duration(hours: 1));
+      expect(f.prompts.submitted, isEmpty);
+      expect(f.cron.waitingFor(reload(job)), CronHold.offline);
+    });
+
     test('is never the reason to pause a job', () async {
       f.cron.start();
       final job = await create(hourly);

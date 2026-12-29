@@ -84,6 +84,19 @@ void main() {
       }
       expect(await client.call('session.list'), containsPair('sessions', []));
     });
+
+    test('does not know a model, also while a server is off', () async {
+      await lab.phone.runtime.config.patch({
+        'providers': {
+          'mine': {'enabled': false, 'base_url': 'https://llm.example.com/v1'},
+        },
+      });
+      final refused = await client.refusalOf('session.create', {
+        'provider': 'nobody',
+        'model': 'nothing',
+      });
+      expect(refused.message, 'unknown model');
+    });
   });
 
   group('session.resume', () {
