@@ -164,6 +164,26 @@ final class ChatCommands {
     }
   }
 
+  /// Ends all work for [chat], also on what waits: the owner has answered there.
+  Future<void> drop(ChatRef chat, {required AgentProfile agent}) async {
+    final session = _runtime.sessions.findByKey(
+      sessionKeyOf(agent.id, _desk.channel, chat),
+    );
+    if (session == null) return;
+    final waiting = _runtime.sessions
+        .snapshot(session.id, messageLimit: 0)
+        .pending
+        .where((admission) => admission.status == AdmissionStatus.queued);
+    for (final admission in waiting) {
+      try {
+        await _runtime.prompts.cancel(admission.id);
+      } on RuntimeRefusal catch (refusal) {
+        _log.info('A message is answered already: ${refusal.reason.token}');
+      }
+    }
+    await stop(chat, agent: agent);
+  }
+
   /// Interrupts the turn that runs for [chat]. Messages that wait are answered
   /// next: other people may have written them. False when nothing runs.
   Future<bool> stop(ChatRef chat, {required AgentProfile agent}) async {

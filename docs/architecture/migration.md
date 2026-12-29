@@ -52,9 +52,17 @@ After the update WhatsApp goes on by itself, as long as WhatsApp still accepts t
 it does not, the page of WhatsApp says **Link again**, and nothing else is lost.
 
 The migration turns `channels.whatsapp` on when there is a link with the account that the
-phone signed (`creds.json`). The number of the user stays the only one the agent hears
-(`mode` `self`), unless version 1 was set up with a number of its own. Then an empty list of
-people, which let everybody in, becomes "ask me", as for the other messengers.
+phone signed (`creds.json`). It is the number of the user (`mode` `self`), unless version 1 was set up with a number of its
+own. The people who were let in are answered again in both cases, also on a phone that had moved in before the app
+answered others from the number of the user.
+
+| `dm_policy` of version 1 | Number of the user | Number of the agent |
+|---|---|---|
+| `pairing` | Only the people who were let in. Others got a code | "Ask me" |
+| `allowlist` | The list | The list |
+| `allowlist` with an empty list, which let everybody in | Only people the user adds | "Ask me" |
+| `open` | Everybody, with few tools for strangers | The same |
+| `disabled` | Only the chat with oneself | Nobody |
 
 The keys are not moved by the migration, because their store needs a key from the keychain.
 The agent does it at its next start, before it opens WhatsApp, in one transaction:
@@ -95,7 +103,7 @@ copied. No more than one line of a transcript is in memory at a time.
 |---|---|
 | `config.json`: `agent_profiles` | `agents/<id>/agent.json`. The agent that was active becomes `default`, because it answered in the channels. The others get an id made from their name. Temperature and longest answer come with them when they are not the 0.7 and 8192 that version 1 set by itself |
 | `config.json`: `model_list`, `provider_credentials` | `providers.<id>` and the keychain. Keys found in plain text move to the keychain |
-| `config.json`: `channels` | `channels.<id>`, with the people who were let in and their names. `dm_policy: open` becomes "ask me", and so does an empty list of people, which let everybody in. A group with a conversation goes on: when the bot is mentioned on Telegram, for every message on Slack, there only for the people of the list if it had some. The user is told |
+| `config.json`: `channels` | `channels.<id>`, with the people who were let in and their names. `dm_policy: open` stays, with few tools for people who are not on the list. An empty list of people, which let everybody in, becomes "ask me", and with the user's own WhatsApp number nobody is asked. A group with a conversation goes on: when the bot is mentioned on Telegram, for every message on Slack, there only for the people of the list if it had some. The user is told |
 | `config.json`: `tools.disabled` | `approvals.tools` with `deny`. When several old tools are one now, turning off any of them turns off the new one |
 | `config.json`: `live_voice_name` | `voice_call.voice`, when another voice than the usual one was chosen for calls |
 | `config.json`: `gateway` | `gateway.*` with the same port. It is open to the network (`lan`) if it was, which needed a token, and the user is told. `webhook_enabled: false` turns the API server off. `auto_start` also decides `energy.mode`: `always`, or `open` if it was off; the page "Your phone is now a server" has the switch for it. The old token goes to the keychain as `gateway_version1_token`, for the gateway to make an access key named "Version 1" of it. One with fewer than 16 characters is not taken, and the user is told |

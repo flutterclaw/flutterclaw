@@ -17,6 +17,7 @@ final class OutgoingMessage {
     this.media = const [],
     this.isSilent = false,
     this.change,
+    this.isApproved = false,
   });
 
   final DeliveryTarget target;
@@ -31,6 +32,11 @@ final class OutgoingMessage {
   /// What happens to a message that is there already. Null for a new one. Only
   /// an edit has a [text] too, and nothing has [media].
   final MessageChange? change;
+
+  /// Whether the owner has agreed that this goes to [target]: on a card, with a
+  /// rule or a setting of theirs, or when they set a routine up. Their own number
+  /// writes without it only to people who may write to the agent.
+  final bool isApproved;
 }
 
 /// What a channel said about a message.
@@ -155,6 +161,22 @@ final class SenderRequest {
   final DateTime createdAt;
 }
 
+/// A group that the account of a channel is in.
+@immutable
+final class ChannelGroup {
+  const ChannelGroup({
+    required this.id,
+    required this.title,
+    required this.members,
+  });
+
+  final String id;
+
+  /// Empty when it has none.
+  final String title;
+  final int members;
+}
+
 /// The messaging channels, as seen by the runtime and the gateways. Implemented
 /// by `fc_channels`.
 ///
@@ -175,16 +197,30 @@ abstract interface class ChannelHub {
   /// takes care of retries.
   Future<SendOutcome> send(OutgoingMessage message, {CancelToken? cancel});
 
+  /// The chat that [text] means on [channel], and what to call it, where people
+  /// can be named in several ways, such as by their phone number in any form.
+  /// Null for something else, and where only the messenger has ids.
+  ({String id, String name})? chatMeant(String channel, String text);
+
+  /// The groups that the account of [channel] is in, for a messenger that can
+  /// say it. Refused with `execution_not_ready` while it is not connected.
+  Future<List<ChannelGroup>> groupsOf(String channel);
+
   /// Settings of a channel, without secrets.
   JsonMap settingsOf(String channel);
 
   /// Checks settings and secrets with the service, stores them and reconnects.
   /// What is not mentioned stays as it is, and so does a secret with an empty
   /// text. Null removes a setting or a secret.
+  ///
+  /// With [canWait] they are stored as well when the service cannot be asked now.
+  /// The channel is turned on then and connects by itself when it can. What the
+  /// service refuses is not stored in any case.
   Future<ChannelView> configure(
     String channel, {
     JsonMap settings = const {},
     Map<String, String?> secrets = const {},
+    bool canWait = false,
   });
 
   Future<void> setEnabled(String channel, {required bool enabled});

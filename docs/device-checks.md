@@ -85,7 +85,7 @@ last, and both phones do them at the same time.
 25. Update from version 1 on a phone that is nearly full. *Start without the old data* works, the page about storage offers the
     old data, and with enough space it comes over.
     With WhatsApp linked in version 1, a message in your chat with yourself is answered after the update without linking
-    again, and then the page about storage no longer counts the old keys.
+    again, and so is somebody whom version 1 had let in. Then the page about storage no longer counts the old keys.
 26. Bring a backup of the system (Google or iCloud) to another phone. The app starts and asks for the accounts again.
 27. *Delete everything* while an agent works, on Android with Linux installed. Welcome appears, and the app can be set up again
     without closing it.
@@ -201,6 +201,10 @@ Repeat 28 and 29 with the oldest iPhone there is.
     With WhatsApp, use a number that you can lose, and also: write from a second linked device, write in a group of ten or more,
     send and get a voice note, a picture and a document, and let the app rest over night while people write. The tests know its
     protocol only from the same sources as the app, so this is the only check against the real one.
+    Then link it with *My own number*. A friend who is not added writes: they get no answer and no blue
+    ticks, no question arrives, and the message stays unread on the main phone. Add them: the next message is answered with the
+    name of the agent above it. Add a group from the list and mention the number there. Ask the agent to write to somebody who is not
+    added, and to a number that has no WhatsApp: a card names both, and the second one ends with the reason.
 61. Search the web with Brave and with Tavily. Have pictures made by OpenAI, Gemini, OpenRouter and xAI, by xAI also from two
     pictures of yours. Have a voice note written down by each account that can.
 62. Connect Hermes Desktop and a client of OpenClaw to the phone, chat, answer a question for a permission and stop an answer. Then

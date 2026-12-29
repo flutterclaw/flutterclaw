@@ -4,6 +4,7 @@ import 'package:path/path.dart' as p;
 
 import '../rest/views/workspace_paths.dart';
 import 'names.dart';
+import 'outside_chat.dart';
 
 /// The working directory of [session] as clients see it, below
 /// [VirtualWorkspace.root].
@@ -63,7 +64,7 @@ JsonMap sessionRow(ClawRuntime runtime, SessionRecord session) {
     'user_id': null,
     'session_key': session.key ?? session.id,
     'chat_id': session.chatId,
-    'chat_type': session.chatType,
+    'chat_type': shownChatType(session),
     'thread_id': session.threadId,
     'display_name': session.contactName,
     'model': model?.model,

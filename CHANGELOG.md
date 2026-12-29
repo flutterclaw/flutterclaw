@@ -24,15 +24,16 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - **Signing in instead of copying tokens.** A program asks to connect, the phone shows a number, you confirm. Every connection
   can be ended on its own.
 - **Routines** with a history of their runs, a pause after repeated failures, and delivery to a chat or a messenger.
-- **WhatsApp** as a linked device: with your own number the agent answers only in your chat with yourself, with a number of its own
-  you decide who gets an answer.
+- **WhatsApp** as a linked device: with your own number the agent answers you in your chat with yourself, and the people and groups
+  you add. Nobody else notices anything. It writes to anybody for you after you have seen the message. With a number of its own you decide who gets an answer.
 - **Routines that wait for something:** a page or a file that changes, a message, a place, the charger, or a program that calls.
   The model is asked only when it happened. Rules, watchers, places and the heartbeat of version 1 become routines, and
   `POST /v1/tasks` takes tasks as before, at the same port and with the same key.
-- **Rules for messengers.** The same for WhatsApp, Telegram, Signal, Discord and Slack: somebody new has to be let in by you.
-  In a group they get an answer when they mention the agent. A voice note is answered aloud as well, a message gets an 👀 when
-  the agent has taken it on, several short messages get one answer, and what an agent writes on the way stays in the chat. An
-  agent can react to a message with an emoji, and correct and delete what it sent.
+- **Rules for messengers.** The same for WhatsApp, Telegram, Signal, Discord and Slack: somebody new has to be let in by you,
+  unless you choose that everybody gets an answer. A stranger can then only chat and have things looked up on the web.
+  In a group people who are let in get an answer when they mention the agent. A voice note is answered aloud as well, a message gets an 👀
+  when the agent has taken it on, several short messages get one answer, and what an agent writes on the way stays in the chat.
+  An agent can react to a message with an emoji, and correct and delete what it sent.
 - **Your phone as a server.** It is on by itself once there is an agent and an account. The tab **Server** shows since when it
   runs, what stopped it last, messengers, connections and power, and tests itself. On Android it comes back after a restart, an
   update and a crash, and a notice says from when to when the agents were off. Your agent can look that up too.

@@ -34,8 +34,9 @@ chats, and it holds no keys. With a password, all of it is encrypted, the keys t
 | What a tool of a connected service needs | That service | If you connect it and an agent uses it |
 | What a program in the Linux of Android sends | Where that program connects | When an agent runs it |
 
-A linked device of WhatsApp gets all messages of the number. With **My own number** the app throws away what is not from your chat with
-yourself, before an agent, the storage or a log sees it. With **A number for the agent** it keeps what people write whom you have let in, and
+A linked device of WhatsApp gets all messages of the number. With **My own number** the app throws away what people and groups write
+whom you have not added, before an agent, the storage or a log sees it. What people write whom you have added goes to your agent and the AI provider it
+uses, so tell them. With **A number for the agent** it keeps what people write whom you have let in, and
 the request of somebody new.
 
 These companies handle your data by their own terms. Read those of the company whose model you use: it sees the most. A free model has

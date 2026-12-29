@@ -40,7 +40,8 @@ night, and it looks it up.
 **A client for the servers you have.** The app connects to Hermes and OpenClaw servers, shows their chats beside the phone's own,
 answers their questions, and lends them the phone as a device, one ability at a time.
 
-**Messengers.** WhatsApp, Telegram, Signal, Discord and Slack. Somebody new has to be let in by you.
+**Messengers.** WhatsApp, Telegram, Signal, Discord and Slack. Somebody new has to be let in by you. On WhatsApp the agent can use your own number: it answers you and
+the people you add, and writes to others when you tell it to.
 
 **Routines.** Every morning, every two hours, on Monday at nine, or when a page changes, a message comes or you arrive somewhere. They run while the app is closed as far as the system
 allows; [energy.md](docs/architecture/energy.md) says what that means on each platform.

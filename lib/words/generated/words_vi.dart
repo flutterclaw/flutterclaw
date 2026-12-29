@@ -3500,6 +3500,10 @@ class WordsVi extends Words {
       'Người mới nhận một lời chào và chờ đến khi bạn cho phép';
 
   @override
+  String get channelsPolicyAskOwn =>
+      'Everybody who writes to you for the first time is told that you have to accept them, also friends and family';
+
+  @override
   String get channelsPolicyList => 'Chỉ người trong danh sách';
 
   @override
@@ -3507,11 +3511,37 @@ class WordsVi extends Words {
       'Người khác không được trả lời, và bạn cũng không được báo';
 
   @override
+  String get channelsPolicyListOwn =>
+      'Nobody else gets an answer or notices anything, and your agent doesn’t see what they write';
+
+  @override
+  String get channelsPolicyOpen => 'Everybody';
+
+  @override
+  String get channelsPolicyOpenText =>
+      'Whoever writes gets an answer, also people you don’t know';
+
+  @override
+  String get channelsPolicyOpenTitle => 'Answer everybody?';
+
+  @override
+  String channelsPolicyOpenWarning(int count, int hours) {
+    return 'Every answer costs you what your AI provider charges, whoever wrote. People who are not on your list can chat with your agent and have it look things up on the web. They don’t get its memory, your files or anything else of this phone. After $count messages from one of them within an hour, your agent is silent in that chat for $hours hours.';
+  }
+
+  @override
+  String get channelsPolicyOpenNow => 'Answer everybody';
+
+  @override
   String get channelsPolicyOff => 'Không nhắn trực tiếp';
 
   @override
   String get channelsPolicyOffText =>
       'Không ai được trả lời tin nhắn trực tiếp, kể cả bạn. Nhóm vẫn hoạt động';
+
+  @override
+  String get channelsPolicyOffOwn =>
+      'Your agent answers only in your chat with yourself and in the groups below';
 
   @override
   String get channelsOwners => 'Chủ sở hữu';
@@ -3679,6 +3709,10 @@ class WordsVi extends Words {
       'Danh sách trống nên không ai được trả lời. Hãy chọn “Hỏi tôi về người mới” cho đến khi bạn đã tự nhắn cho bot.';
 
   @override
+  String get channelsNobodyOwn =>
+      'The list is empty, so your agent answers only in your chat with yourself.';
+
+  @override
   String get channelsAddOwner => 'Thêm chính bạn';
 
   @override
@@ -3751,10 +3785,6 @@ class WordsVi extends Words {
       'Máy chủ Signal của bạn liệt kê các nhóm tại /v1/groups/ kèm số của máy chủ. Sao chép ID bắt đầu bằng “group.”.';
 
   @override
-  String get channelsFindWhatsappGroup =>
-      'WhatsApp không hiện ID của nhóm. Cách dễ hơn là thêm số này vào nhóm rồi nhắc đến nó ở đó: khi ấy nhóm sẽ hiện ở đây và trong hộp thư.';
-
-  @override
   String get channelsNotTelegramPerson =>
       'Ở đây chỉ dùng được số, không dùng tên hay @username.';
 
@@ -3780,9 +3810,6 @@ class WordsVi extends Words {
 
   @override
   String get channelsNotSignalGroup => 'ID của nhóm bắt đầu bằng “group.”';
-
-  @override
-  String get channelsNotWhatsappGroup => 'ID của nhóm kết thúc bằng “@g.us”.';
 
   @override
   String get channelsNotId => 'ID không có dấu cách.';
@@ -3830,6 +3857,33 @@ class WordsVi extends Words {
 
   @override
   String get channelsGroupGone => 'Nhóm này không còn ở đây';
+
+  @override
+  String get channelsPeopleOwn =>
+      'When one of them writes to you, your agent answers in your chat with them. They can ask it for anything it is able to do. What needs your permission still waits for you, and only you can give it.';
+
+  @override
+  String get channelsGroupsOwn =>
+      'In a group you add, your agent answers when somebody mentions you. In all others it does nothing.';
+
+  @override
+  String channelsNoGroups(String messenger) {
+    return 'This account is in no other group on $messenger.';
+  }
+
+  @override
+  String channelsGroupSize(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get channelsSaveForLater => 'Save and connect later';
 
   @override
   String get channelsPeopleText =>
@@ -13157,6 +13211,24 @@ class WordsVi extends Words {
   @override
   String get welcomeNoteAsksAbout =>
       'Trước đây, ai cũng nhắn được cho trợ lý của bạn.';
+
+  @override
+  String welcomeNoteOpen(String channel) {
+    return 'Everybody can still write to your agent on $channel';
+  }
+
+  @override
+  String get welcomeNoteOpenAbout =>
+      'As you had chosen. People you haven’t added can now only chat and have it look things up on the web. They get nothing of your phone, your files or its memory.';
+
+  @override
+  String welcomeNoteListed(String channel) {
+    return 'On $channel, only people you add get an answer';
+  }
+
+  @override
+  String get welcomeNoteListedAbout =>
+      'Until now, others who wrote to you got a code or an answer. Now they notice nothing.';
 
   @override
   String welcomeNoteGroups(String channel) {

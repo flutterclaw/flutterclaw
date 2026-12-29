@@ -1,6 +1,12 @@
 {
   "ar": [
+    "channelsAnswersText",
     "channelsBackgroundIos",
+    "channelsFirstSelfText",
+    "channelsReadReceiptsText",
+    "channelsSignedText",
+    "channelsWhatsappRiskText",
+    "channelsWhatsappSelfText",
     "phoneReachNoteIos",
     "routinesLateIos",
     "searchWordsApps",
@@ -19,7 +25,13 @@
     "welcomeServerAboutApple"
   ],
   "cs": [
+    "channelsAnswersText",
     "channelsBackgroundIos",
+    "channelsFirstSelfText",
+    "channelsReadReceiptsText",
+    "channelsSignedText",
+    "channelsWhatsappRiskText",
+    "channelsWhatsappSelfText",
     "phoneReachNoteIos",
     "routinesLateIos",
     "searchWordsApps",
@@ -38,7 +50,13 @@
     "welcomeServerAboutApple"
   ],
   "de": [
+    "channelsAnswersText",
     "channelsBackgroundIos",
+    "channelsFirstSelfText",
+    "channelsReadReceiptsText",
+    "channelsSignedText",
+    "channelsWhatsappRiskText",
+    "channelsWhatsappSelfText",
     "phoneReachNoteIos",
     "routinesLateIos",
     "searchWordsApps",
@@ -57,7 +75,13 @@
     "welcomeServerAboutApple"
   ],
   "es": [
+    "channelsAnswersText",
     "channelsBackgroundIos",
+    "channelsFirstSelfText",
+    "channelsReadReceiptsText",
+    "channelsSignedText",
+    "channelsWhatsappRiskText",
+    "channelsWhatsappSelfText",
     "phoneReachNoteIos",
     "routinesLateIos",
     "searchWordsApps",
@@ -76,7 +100,13 @@
     "welcomeServerAboutApple"
   ],
   "fr": [
+    "channelsAnswersText",
     "channelsBackgroundIos",
+    "channelsFirstSelfText",
+    "channelsReadReceiptsText",
+    "channelsSignedText",
+    "channelsWhatsappRiskText",
+    "channelsWhatsappSelfText",
     "phoneReachNoteIos",
     "routinesLateIos",
     "searchWordsApps",
@@ -95,7 +125,13 @@
     "welcomeServerAboutApple"
   ],
   "hi": [
+    "channelsAnswersText",
     "channelsBackgroundIos",
+    "channelsFirstSelfText",
+    "channelsReadReceiptsText",
+    "channelsSignedText",
+    "channelsWhatsappRiskText",
+    "channelsWhatsappSelfText",
     "phoneReachNoteIos",
     "routinesLateIos",
     "searchWordsApps",
@@ -114,7 +150,13 @@
     "welcomeServerAboutApple"
   ],
   "id": [
+    "channelsAnswersText",
     "channelsBackgroundIos",
+    "channelsFirstSelfText",
+    "channelsReadReceiptsText",
+    "channelsSignedText",
+    "channelsWhatsappRiskText",
+    "channelsWhatsappSelfText",
     "phoneReachNoteIos",
     "routinesLateIos",
     "searchWordsApps",
@@ -133,7 +175,13 @@
     "welcomeServerAboutApple"
   ],
   "it": [
+    "channelsAnswersText",
     "channelsBackgroundIos",
+    "channelsFirstSelfText",
+    "channelsReadReceiptsText",
+    "channelsSignedText",
+    "channelsWhatsappRiskText",
+    "channelsWhatsappSelfText",
     "phoneReachNoteIos",
     "routinesLateIos",
     "searchWordsApps",
@@ -152,7 +200,13 @@
     "welcomeServerAboutApple"
   ],
   "ja": [
+    "channelsAnswersText",
     "channelsBackgroundIos",
+    "channelsFirstSelfText",
+    "channelsReadReceiptsText",
+    "channelsSignedText",
+    "channelsWhatsappRiskText",
+    "channelsWhatsappSelfText",
     "phoneReachNoteIos",
     "routinesLateIos",
     "searchWordsApps",
@@ -171,7 +225,13 @@
     "welcomeServerAboutApple"
   ],
   "ko": [
+    "channelsAnswersText",
     "channelsBackgroundIos",
+    "channelsFirstSelfText",
+    "channelsReadReceiptsText",
+    "channelsSignedText",
+    "channelsWhatsappRiskText",
+    "channelsWhatsappSelfText",
     "phoneReachNoteIos",
     "routinesLateIos",
     "searchWordsApps",
@@ -190,7 +250,13 @@
     "welcomeServerAboutApple"
   ],
   "nl": [
+    "channelsAnswersText",
     "channelsBackgroundIos",
+    "channelsFirstSelfText",
+    "channelsReadReceiptsText",
+    "channelsSignedText",
+    "channelsWhatsappRiskText",
+    "channelsWhatsappSelfText",
     "phoneReachNoteIos",
     "routinesLateIos",
     "searchWordsApps",
@@ -209,7 +275,13 @@
     "welcomeServerAboutApple"
   ],
   "pl": [
+    "channelsAnswersText",
     "channelsBackgroundIos",
+    "channelsFirstSelfText",
+    "channelsReadReceiptsText",
+    "channelsSignedText",
+    "channelsWhatsappRiskText",
+    "channelsWhatsappSelfText",
     "phoneReachNoteIos",
     "routinesLateIos",
     "searchWordsApps",
@@ -228,7 +300,13 @@
     "welcomeServerAboutApple"
   ],
   "pt": [
+    "channelsAnswersText",
     "channelsBackgroundIos",
+    "channelsFirstSelfText",
+    "channelsReadReceiptsText",
+    "channelsSignedText",
+    "channelsWhatsappRiskText",
+    "channelsWhatsappSelfText",
     "phoneReachNoteIos",
     "routinesLateIos",
     "searchWordsApps",
@@ -247,7 +325,13 @@
     "welcomeServerAboutApple"
   ],
   "ru": [
+    "channelsAnswersText",
     "channelsBackgroundIos",
+    "channelsFirstSelfText",
+    "channelsReadReceiptsText",
+    "channelsSignedText",
+    "channelsWhatsappRiskText",
+    "channelsWhatsappSelfText",
     "phoneReachNoteIos",
     "routinesLateIos",
     "searchWordsApps",
@@ -266,7 +350,13 @@
     "welcomeServerAboutApple"
   ],
   "th": [
+    "channelsAnswersText",
     "channelsBackgroundIos",
+    "channelsFirstSelfText",
+    "channelsReadReceiptsText",
+    "channelsSignedText",
+    "channelsWhatsappRiskText",
+    "channelsWhatsappSelfText",
     "phoneReachNoteIos",
     "routinesLateIos",
     "searchWordsApps",
@@ -285,7 +375,13 @@
     "welcomeServerAboutApple"
   ],
   "tr": [
+    "channelsAnswersText",
     "channelsBackgroundIos",
+    "channelsFirstSelfText",
+    "channelsReadReceiptsText",
+    "channelsSignedText",
+    "channelsWhatsappRiskText",
+    "channelsWhatsappSelfText",
     "phoneReachNoteIos",
     "routinesLateIos",
     "searchWordsApps",
@@ -304,7 +400,13 @@
     "welcomeServerAboutApple"
   ],
   "uk": [
+    "channelsAnswersText",
     "channelsBackgroundIos",
+    "channelsFirstSelfText",
+    "channelsReadReceiptsText",
+    "channelsSignedText",
+    "channelsWhatsappRiskText",
+    "channelsWhatsappSelfText",
     "phoneReachNoteIos",
     "routinesLateIos",
     "searchWordsApps",
@@ -323,7 +425,13 @@
     "welcomeServerAboutApple"
   ],
   "vi": [
+    "channelsAnswersText",
     "channelsBackgroundIos",
+    "channelsFirstSelfText",
+    "channelsReadReceiptsText",
+    "channelsSignedText",
+    "channelsWhatsappRiskText",
+    "channelsWhatsappSelfText",
     "phoneReachNoteIos",
     "routinesLateIos",
     "searchWordsApps",
@@ -342,7 +450,13 @@
     "welcomeServerAboutApple"
   ],
   "zh": [
+    "channelsAnswersText",
     "channelsBackgroundIos",
+    "channelsFirstSelfText",
+    "channelsReadReceiptsText",
+    "channelsSignedText",
+    "channelsWhatsappRiskText",
+    "channelsWhatsappSelfText",
     "phoneReachNoteIos",
     "routinesLateIos",
     "searchWordsApps",

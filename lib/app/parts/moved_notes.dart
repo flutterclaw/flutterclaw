@@ -193,6 +193,18 @@ MovedNote? _noteOf(
       words.welcomeNoteAsksAbout,
       settings: [ChannelSpot(text('channel'))],
     ),
+    MigrationNoticeKind.channelStaysOpen => MovedNote(
+      FcIcon.profile,
+      words.welcomeNoteOpen(channel()),
+      words.welcomeNoteOpenAbout,
+      settings: [ChannelSpot(text('channel'))],
+    ),
+    MigrationNoticeKind.channelNowListed => MovedNote(
+      FcIcon.profile,
+      words.welcomeNoteListed(channel()),
+      words.welcomeNoteListedAbout,
+      settings: [ChannelSpot(text('channel'))],
+    ),
     MigrationNoticeKind.channelGroupsGoOn => MovedNote(
       FcIcon.message,
       words.welcomeNoteGroups(channel()),

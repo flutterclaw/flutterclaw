@@ -162,6 +162,7 @@ final class LocalPrompts implements PromptService, TurnHost {
     authorName: prompt.authorName,
     maxTurns: prompt.maxTurns,
     deliver: prompt.deliver,
+    isDeliveryApproved: prompt.isDeliveryApproved,
     displayText: prompt.displayText,
   );
 

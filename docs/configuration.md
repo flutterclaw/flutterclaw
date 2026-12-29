@@ -107,7 +107,7 @@ reachable once it has an agent and an account, a messenger, or is open to your n
 | `mcp_servers.<id>.agents` |  | Ids of agents. Without this setting all of them may use it, with an empty list none. |
 | `channels.<id>.enabled` |  | Off until you turn it on. Turning it off keeps the settings and the token. |
 | `channels.<id>.agent` |  | Id of the agent that answers. Without one, the default agent does. Empty after its agent was deleted: then nobody answers. |
-| `channels.<id>.dm_policy` |  | ask lets you decide about each new sender and is the default. allowlist answers only the people listed here. off answers nobody, not even you. One of `ask`, `allowlist`, `off`. |
+| `channels.<id>.dm_policy` |  | ask lets you decide about each new sender and is the default. allowlist answers only the people listed here. open answers everybody, strangers with few tools and no memory. off answers nobody, not even you, except in your chat with yourself. One of `ask`, `allowlist`, `open`, `off`. |
 | `channels.<id>.allow_from` |  | Ids of the people the agent answers in direct messages, besides you. |
 | `channels.<id>.owners` |  | Ids of your accounts in this messenger. Only they can give permission from a chat. |
 | `channels.<id>.groups.<chat id>.enabled` |  | Off until you turn it on. Turning it off keeps the settings. |

@@ -175,20 +175,23 @@ class _ChannelHomeState extends ConsumerState<ChannelHome>
               ],
             ),
           ),
-        for (final request in requests)
-          SliverToBoxAdapter(
-            child: ChannelRequest(
-              key: ValueKey(request.id),
-              request: request,
-              isBusy: isBusy('me'),
-              onMe: () => unawaited(_thisIsMe(request)),
-            ),
-          ),
         if (channel.unclaimed.isNotEmpty)
           SliverToBoxAdapter(child: FcSection(children: [WhoIsYou(channel)])),
         accessSliver(
           (context, settings) => FcSliverGroup(
             slivers: [
+              for (final request in requests)
+                SliverToBoxAdapter(
+                  child: ChannelRequest(
+                    key: ValueKey(request.id),
+                    request: request,
+                    isBusy: isBusy('me'),
+                    // Nobody else writes with the number of the user.
+                    onMe: _isLinked && isOwnNumber(settings)
+                        ? null
+                        : () => unawaited(_thisIsMe(request)),
+                  ),
+                ),
               if (requests.isEmpty &&
                   channel.isEnabled &&
                   channel.state == 'connected' &&
