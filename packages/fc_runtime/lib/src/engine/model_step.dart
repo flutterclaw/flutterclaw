@@ -92,7 +92,7 @@ final class ModelStep {
       );
     }
     final isLimit = turn.modelCalls >= turn.maxCalls;
-    if ((isLimit || turn.isOutOfTime || turn.isStuck) && !_isLastCall) {
+    if ((turn.isOutOfTime || isLimit || turn.isStuck) && !_isLastCall) {
       _isLastCall = true;
       // The tools stay in the request: without them the prompt cache would be
       // lost, and some providers refuse a history with calls but no tools.

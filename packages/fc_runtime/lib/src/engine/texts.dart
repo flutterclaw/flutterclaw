@@ -103,16 +103,16 @@ abstract final class Nudge {
       "Please provide a final response summarizing what you've found and "
       'accomplished so far, without calling any more tools.';
 
+  static const String timeLimit =
+      'The time you were given for this task is over. Please provide a final '
+      "response now with what you've found and accomplished so far and what is "
+      'left, without calling any more tools.';
+
   static const String goingInCircles =
       'Your last tool calls repeated themselves and brought nothing new, so '
       'this turn ends here. Without calling any more tools, tell the user what '
       'you have done, what blocks you, and what they could do or decide so '
       'that you can go on.';
-
-  static const String timeLimit =
-      'The time you were given for this task is over. Please provide a final '
-      "response now with what you've found and accomplished so far and what is "
-      'left, without calling any more tools.';
 
   /// For a turn that goes on although others came after it.
   static String returnTo(String request) =>
