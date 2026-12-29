@@ -134,7 +134,6 @@ class _PrivacyPageState extends ConsumerState<PrivacyPage> with Acting {
             ],
           ),
         ),
-        const SliverToBoxAdapter(child: WebPicturesSection()),
         const SliverToBoxAdapter(child: LockSection()),
         SliverToBoxAdapter(
           child: FcSection(
@@ -151,6 +150,7 @@ class _PrivacyPageState extends ConsumerState<PrivacyPage> with Acting {
             ],
           ),
         ),
+        const SliverToBoxAdapter(child: WebPicturesSection()),
         SliverToBoxAdapter(
           child: FcSection(
             footer: words.settingsPrivacyEraseNote,
