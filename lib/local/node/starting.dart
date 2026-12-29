@@ -21,6 +21,7 @@ final class Starting {
     required this.host,
     required this.replacing,
     this._llm,
+    this._whatsApp = linkedWhatsApp,
   });
 
   final PhoneFiles files;
@@ -32,8 +33,9 @@ final class Starting {
   /// Also knows what version 1 has left behind.
   final Replacing replacing;
 
-  /// For tests. A top-level function.
+  /// For tests, as another one of the next. Top-level functions.
   final LlmBackendFactory? _llm;
+  final WhatsAppFactory? _whatsApp;
 
   PhoneStart get call => _start;
 
@@ -49,6 +51,7 @@ final class Starting {
       ),
       host: HostWithSecrets(host, secrets: replacing.secrets),
       llm: _llm,
+      whatsApp: _whatsApp,
     );
     // Not from the migration itself: the app may have been closed since then.
     tell(PhoneReady(movedIn: await _reportIn(files.home)));

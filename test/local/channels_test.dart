@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fc_daemon/fc_daemon.dart';
+import 'package:fc_whatsapp/fc_whatsapp.dart';
+import 'package:fc_whatsapp/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 
@@ -37,7 +39,77 @@ Future<Uri> _signal() => _serve({
   '/v1/accounts': [_number],
 });
 
+/// Runs in the isolate of the agent. The owner there confirms the number of the
+/// sample at once, and never another one.
+Future<WhatsAppClient> _whatsApp(WhatsAppPlace place) async {
+  final client = FakeWhatsApp();
+  unawaited(_confirming(client));
+  return client;
+}
+
+Future<void> _confirming(FakeWhatsApp client) async {
+  while (!client.isClosed) {
+    final way = await client.linkAsked;
+    client.linkStep(const WaShowCode('ABCD1234'));
+    if (way is WaLinkByCode &&
+        way.number.endsWith(FakeWhatsApp.sample.number)) {
+      client
+        ..linkStep(const WaLinking())
+        ..finishLink();
+    } else {
+      client.failLink(const WaClosed(WaEnd.linkExpired));
+    }
+  }
+}
+
 void main() {
+  test('WhatsApp is linked step by step and unlinked', () async {
+    final phone = TestPhone.empty()..whatsApp = _whatsApp;
+    await phone.open();
+    final channels = phone.now.channels;
+    ChannelView whatsapp() => channels.all.value.first;
+    expect(whatsapp().id, 'whatsapp');
+    expect(channels.fieldsOf('whatsapp').map((field) => field.key), [
+      'account',
+      'mode',
+      'read_receipts',
+      'sign_answers',
+    ]);
+
+    await expectLater(
+      channels.link('whatsapp', const LinkByCode('+4999999999')),
+      emitsInOrder([
+        isA<ShowLinkCode>(),
+        emitsError(
+          isA<Trouble>()
+              .having((t) => t.kind, 'kind', TroubleKind.rejected)
+              .having((t) => t.channelFault, 'fault', ChannelFault.linkExpired),
+        ),
+      ]),
+    );
+    expect(whatsapp().isConfigured, isFalse, reason: 'nothing is kept');
+
+    final steps = await channels
+        .link(
+          'whatsapp',
+          const LinkByCode('+34 600 000 000'),
+          settings: const {'mode': 'self'},
+        )
+        .toList();
+    expect(steps.map((step) => step.runtimeType), [
+      ShowLinkCode,
+      LinkConfirming,
+      ChannelLinked,
+    ]);
+    expect((steps.first as ShowLinkCode).code, 'ABCD1234');
+    expect(await channels.settingsOf('whatsapp'), containsPair('mode', 'self'));
+    expect((whatsapp().isConfigured, whatsapp().isEnabled), (true, true));
+
+    await channels.remove('whatsapp');
+    expect(whatsapp().isConfigured, isFalse);
+    expect(await channels.settingsOf('whatsapp'), isEmpty);
+  });
+
   test('Signal is checked, connected and removed', () async {
     final test = await TestPhone.start();
     var channels = test.now.channels;
