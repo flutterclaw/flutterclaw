@@ -75,6 +75,22 @@ void main() {
     expect(key.sender, world.eva.address.chatId);
   });
 
+  test('what the owner writes to an unknown kind of chat is no note', () async {
+    final eva = await world.talker();
+    final phone = world.eva.phone;
+    const text = Message(text: 'Not for the agent');
+    // The other messengers that people can be reached in from here.
+    for (final jid in ['12025550102@interop', 'ben@msgr', 'nonsense']) {
+      phone
+        ..write(world.benjamin.address, text, sentTo: jid)
+        ..write(world.benjamin.address, text, sentTo: '', recipient: jid);
+    }
+    phone.say(world.eva.address, 'Buy milk');
+    await eva.has(1);
+    expect(eva.texts, ['Buy milk']);
+    await world.until(() => world.eva.linked.single.queue.isEmpty);
+  });
+
   test('nobody else can say what the owner wrote', () async {
     final eva = await world.talker();
     world.benjamin.phone.write(

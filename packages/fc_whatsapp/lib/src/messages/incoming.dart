@@ -155,6 +155,9 @@ final class Incoming {
       message.content.otherFields.isNotEmpty;
 
   _Result _store(Envelope envelope, Message message) {
+    // Nobody may take it for a word of the owner to themselves, which is one for
+    // the agent.
+    if (envelope.isElsewhere) return const _Silent();
     final sent = message.deviceSent;
     if (sent == null) return _keep(envelope, envelope.chat, message);
     // Only another device of the account may say what the owner wrote to whom.
@@ -162,8 +165,14 @@ final class Incoming {
     if (own == null) return const _Malformed();
     final chat = envelope.chat.isGroup
         ? envelope.chat
-        : WaAddress.tryParse(sent.chat)?.bare ?? envelope.chat;
-    return _keep(envelope, chat, own);
+        : _chatOf(sent, envelope);
+    return chat == null ? const _Silent() : _keep(envelope, chat, own);
+  }
+
+  /// Null for a form of address that is not known here.
+  static WaAddress? _chatOf(DeviceSentPart sent, Envelope envelope) {
+    final name = sent.chat ?? '';
+    return name.isEmpty ? envelope.chat : WaAddress.tryParse(name)?.bare;
   }
 
   /// Null as well when nobody can read it.

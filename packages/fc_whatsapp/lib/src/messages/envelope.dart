@@ -14,6 +14,7 @@ final class Envelope {
     required this.sender,
     required this.at,
     required this.isOurs,
+    this.isElsewhere = false,
     this.senderAlias,
     this.name,
   });
@@ -47,6 +48,7 @@ final class Envelope {
         isUtc: true,
       ),
       isOurs: isOurs,
+      isElsewhere: isOurs && recipient == null && stanza['recipient'] != null,
       name: _nameIn(stanza),
     );
   }
@@ -73,6 +75,11 @@ final class Envelope {
 
   /// Whether the linked account wrote it, on another device.
   final bool isOurs;
+
+  /// Whether the owner wrote it to somebody whose address has a form that is not
+  /// known here. [chat] says nothing then, least of all that it is the chat with
+  /// themselves.
+  final bool isElsewhere;
 
   /// What the sender calls themselves.
   final String? name;

@@ -110,8 +110,15 @@ final class FakeWaPhone {
   String say(WaAddress chat, String text) => write(chat, Message(text: text));
 
   /// Writes [message] to a person or group, and gives its id. Like a real phone it
-  /// encrypts for every device of the others and of its owner.
-  String write(WaAddress chat, Message message, {String? id}) {
+  /// encrypts for every device of the others and of its owner. The devices of the
+  /// owner hear that it went to [sentTo] and, on the outside, to [recipient].
+  String write(
+    WaAddress chat,
+    Message message, {
+    String? id,
+    String? sentTo,
+    String? recipient,
+  }) {
     id ??= newWaMessageId();
     _sent[id] = (chat, message);
     _learnPeople();
@@ -131,7 +138,9 @@ final class FakeWaPhone {
       final key = Message(
         groupKey: GroupKeyPart(group: chat.jid, distribution: distribution),
       );
-      _send(id, chat, {for (final device in devices) device: key}, bytes);
+      _send(id, chat, {
+        for (final device in devices) device: key,
+      }, forGroup: bytes);
       _groups.markGiven(chat, devices);
       return id;
     }
@@ -141,25 +150,31 @@ final class FakeWaPhone {
         for (final device in other?.devices.values ?? const <FakeWaDevice>[])
           device.address: message,
       for (final device in _account.linked)
-        device.address: _forOwner(chat, message),
-    });
+        device.address: _forOwner(sentTo ?? chat.jid, message),
+    }, recipient: recipient);
     return id;
   }
 
-  static Message _forOwner(WaAddress chat, Message message) => Message(
-    deviceSent: DeviceSentPart(chat: chat.jid, message: message.toBytes()),
+  static Message _forOwner(String chat, Message message) => Message(
+    deviceSent: DeviceSentPart(chat: chat, message: message.toBytes()),
   );
 
   void _send(
     String id,
     WaAddress to,
-    Map<WaAddress, Message> parts, [
+    Map<WaAddress, Message> parts, {
     Uint8List? forGroup,
-  ]) => _account.server.takeFrom(
+    String? recipient,
+  }) => _account.server.takeFrom(
     _device,
     WaNode(
       'message',
-      attributes: {'id': id, 'to': to.jid, 'type': 'text'},
+      attributes: {
+        'id': id,
+        'to': to.jid,
+        'type': 'text',
+        'recipient': ?recipient,
+      },
       children: [
         WaNode(
           'participants',
@@ -331,7 +346,7 @@ final class FakeWaPhone {
       return;
     }
     _send(receipt['id']!, isOwn ? chat : device, {
-      device: isOwn ? _forOwner(chat, message) : message,
+      device: isOwn ? _forOwner(chat.jid, message) : message,
     });
   }
 
