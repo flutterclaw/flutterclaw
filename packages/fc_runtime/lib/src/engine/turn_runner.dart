@@ -63,7 +63,7 @@ final class TurnRunner {
   Future<StepFinal> _loop(List<ToolCallPart> openCalls) async {
     final turn = _turn;
     // What a file becomes depends on the model that reads it.
-    await chooseStandIn(turn);
+    if (chooseStandIn(turn) case final looking?) await looking;
     await readFiles(turn);
     if (openCalls.isNotEmpty) await _tools.run(openCalls);
     while (true) {

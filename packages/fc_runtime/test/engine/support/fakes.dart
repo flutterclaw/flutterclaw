@@ -15,6 +15,9 @@ final class FakeAgents extends Fake implements AgentService {
   final List<AgentProfile> agents;
 
   @override
+  List<AgentProfile> get all => agents;
+
+  @override
   AgentProfile get defaultAgent => agents.first;
 
   @override
