@@ -91,20 +91,17 @@ class _LendingPageState extends ConsumerState<LendingPage> {
     }
 
     return [
-      if (facts.isAndroid)
+      if (facts.canControlScreen)
         SliverToBoxAdapter(
           child: FcSection(
             children: [
               FcRow(
                 icon: FcIcon.screen,
                 title: words.appsTitle,
-                subtitle: facts.canControlScreen
-                    ? words.aboutAbility(PhoneAbility.screen)
-                    : words.appsStoreTitle,
-                value: !facts.canControlScreen
-                    ? null
-                    : phone.permission(PhoneAbility.screen) ==
-                          PermissionState.granted
+                subtitle: words.aboutAbility(PhoneAbility.screen),
+                value:
+                    phone.permission(PhoneAbility.screen) ==
+                        PermissionState.granted
                     ? words.lendingAllowed
                     : words.lendingSwitchOff,
                 selected: context.showsBeside(const OtherAppsSpot()),

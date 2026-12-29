@@ -403,7 +403,7 @@ enum class NativePlaceAccess(val raw: Int) {
   DENIED(1),
   /** The system still has a question to ask. */
   NOT_DETERMINED(2),
-  /** This edition cannot watch places. */
+  /** This phone cannot watch places. */
   UNSUPPORTED(3);
 
   companion object {

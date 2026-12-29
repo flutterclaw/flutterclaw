@@ -2545,6 +2545,13 @@ class WordsJa extends Words {
   String get appsRemove => '削除';
 
   @override
+  String get appsAbove => 'Open apps at any time';
+
+  @override
+  String get appsAboveMore =>
+      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+
+  @override
   String get appsAway => 'あなたがいないとき';
 
   @override
@@ -2560,41 +2567,6 @@ class WordsJa extends Words {
   @override
   String get appsWakeLock =>
       'PIN、パターン、指紋でロックするスマートフォンはロックされたままで、ロックを解除するまでエージェントはほかのアプリを使えません。スワイプで開くロックなら問題ありません。';
-
-  @override
-  String get appsStoreTitle => 'このエディションにはありません';
-
-  @override
-  String get appsStoreText =>
-      'Google Playでは、このようなアプリがほかのアプリを読んだりタップしたりすることは認められていません。GitHubのエディションではできます。';
-
-  @override
-  String get appsStoreGet => 'GitHubのエディションを見る';
-
-  @override
-  String get appsStoreMove =>
-      'このアプリと置き換わり、データは引き継がれます。スマートフォンがインストールを拒否する場合は、先にこのアプリを削除してください。削除するとデータも消えるため、その前に「ストレージとバックアップ」でバックアップを作成してください。';
-
-  @override
-  String get appsStoreCan => 'このエディションでできること';
-
-  @override
-  String get appsStoreOpen => 'アプリやリンクを開く';
-
-  @override
-  String get appsStoreOpenMore => 'エージェントがアプリ、ページ、地図上の場所を画面に表示します。';
-
-  @override
-  String get appsStoreShare => '下書きして渡す';
-
-  @override
-  String get appsStoreShareMore => 'メッセージ、メール、ファイルを用意します。送るのはあなたです';
-
-  @override
-  String get appsStoreClock => 'アラーム、タイマー、カレンダー、音楽';
-
-  @override
-  String get appsStoreClockMore => 'ほかのアプリを開かずに';
 
   @override
   String get askAllowed => '許可しました';
@@ -4769,6 +4741,28 @@ class WordsJa extends Words {
   }
 
   @override
+  String get chatFirstAsk => 'How would you like to begin?';
+
+  @override
+  String chatFirstAskMore(String agent) {
+    return '$agent wants to get to know you';
+  }
+
+  @override
+  String get chatFirstWrite => 'Write';
+
+  @override
+  String chatFirstWriteMore(String agent) {
+    return '$agent says hello here in the chat';
+  }
+
+  @override
+  String get chatFirstTalk => 'Talk';
+
+  @override
+  String get chatFirstTalkMore => 'Like a short call';
+
+  @override
   String get chatIdeaMeet => '私を知ってもらう';
 
   @override
@@ -5141,6 +5135,10 @@ class WordsJa extends Words {
   @override
   String get chatsNewsAlways =>
       'エージェントは、アプリを閉じている間も、WhatsAppなどのメッセージアプリで返信します。';
+
+  @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
 
   @override
   String get chatsNewsOpen => 'エージェントは、アプリを開いている間、WhatsAppなどのメッセージアプリで返信します。';
@@ -7720,6 +7718,10 @@ class WordsJa extends Words {
       '現在、AndroidはFlutterClawの自動起動を許可していません。後でもう一度試します。アプリを一度開くと、すぐにエージェントに接続できます。';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => '準備完了';
 
   @override
@@ -8432,13 +8434,6 @@ class WordsJa extends Words {
   @override
   String get phoneLinuxCannotWhy =>
       'このスマートフォンでは実行できません。エージェントは、それがなくてもファイル、ウェブ、そのほかすべてを扱えます。';
-
-  @override
-  String get phoneLinuxLeftOut => 'Google Playのアプリには含まれていません';
-
-  @override
-  String get phoneLinuxLeftOutWhy =>
-      'Google Playでは、アプリに付属していないプログラムをアプリが実行することは認められていません。FlutterClawのフルエディションなら実行できます。ストアではなく、GitHubのプロジェクトページにあります。';
 
   @override
   String get phoneSound => 'What agents play';
@@ -10030,14 +10025,15 @@ class WordsJa extends Words {
       'あなたかAndroidが停止しました。開始するまで、エージェントはアプリを開いている間だけ応答します。';
 
   @override
-  String get serverWhileOpen => 'On while the app is open';
-
-  @override
   String get serverSwitch => '常に応答する';
 
   @override
   String get serverSwitchOn =>
       'アプリを閉じて画面がオフでも、エージェントは動作します。Androidはそのための通知を表示します。';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff => 'エージェントは、アプリを開いている間だけ応答します。';
@@ -10047,6 +10043,10 @@ class WordsJa extends Words {
 
   @override
   String get serverChargingWhy => '充電器がないときは、エージェントはアプリを開いている間だけ応答します。';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10412,10 +10412,6 @@ class WordsJa extends Words {
   @override
   String get serverRunNot =>
       '動作しているはずが、動作していません。あなたかAndroidが停止しました。ここをタップすると開始します。';
-
-  @override
-  String get serverRunApple =>
-      'iPhone lets agents work only while the app is open. Server mode keeps it open.';
 
   @override
   String serverAccountFine(String names) {
@@ -11925,10 +11921,6 @@ class WordsJa extends Words {
 
   @override
   String get settingsSetReliabilityAuto =>
-      '充電中はスマートフォンが起きたままになります。バッテリー使用中は、可能なときはスリープし、数分ごとに接続を確認します。';
-
-  @override
-  String get settingsSetReliabilityAutoFull =>
       '充電中と、WhatsApp、Discord、Slack、Signalのいずれかが接続されている間のバッテリー使用中は、スマートフォンが起きたままになります。それ以外は数分ごとに接続を確認します。';
 
   @override
@@ -12956,20 +12948,6 @@ class WordsJa extends Words {
 
   @override
   String get welcomeNoteSignalAbout => '以前のチャットは引き続き読むことができます。';
-
-  @override
-  String get welcomeNotePlay => 'このバージョンにはない機能があります';
-
-  @override
-  String get welcomeNotePlayAbout => 'ほかのアプリの操作、場所の検知、Linuxコマンドの実行はできません。';
-
-  @override
-  String get welcomeNoteAppleMessengers =>
-      'Messengers are answered while the app is open';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'Server mode keeps it open on a charger. Tap here to try it.';
 
   @override
   String get welcomeNoteApple => 'このバージョンにはLinuxがありません';

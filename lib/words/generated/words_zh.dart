@@ -2503,6 +2503,13 @@ class WordsZh extends Words {
   String get appsRemove => '移除';
 
   @override
+  String get appsAbove => 'Open apps at any time';
+
+  @override
+  String get appsAboveMore =>
+      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+
+  @override
   String get appsAway => '当你不在时';
 
   @override
@@ -2517,40 +2524,6 @@ class WordsZh extends Words {
   @override
   String get appsWakeLock =>
       '设有 PIN 码、图案或指纹锁的手机会保持锁定，在你解锁之前，智能体无法使用其他应用。滑动即可打开的锁屏则没有影响。';
-
-  @override
-  String get appsStoreTitle => '此版本不提供';
-
-  @override
-  String get appsStoreText => 'Google Play 不允许此类应用在其他应用中点按和读取。GitHub 版本可以做到。';
-
-  @override
-  String get appsStoreGet => '查看 GitHub 版本';
-
-  @override
-  String get appsStoreMove =>
-      '它会取代本应用并保留数据。如果手机拒绝安装，请先移除本应用。移除会删除其数据，所以请先在“存储与备份”中做好备份。';
-
-  @override
-  String get appsStoreCan => '此版本能做的事';
-
-  @override
-  String get appsStoreOpen => '打开应用和链接';
-
-  @override
-  String get appsStoreOpenMore => '你的智能体把应用、网页或地图上的地点显示到屏幕上。';
-
-  @override
-  String get appsStoreShare => '准备好后交给你';
-
-  @override
-  String get appsStoreShareMore => '消息、邮件或文件，由你自己发送';
-
-  @override
-  String get appsStoreClock => '闹钟、计时器、日历和音乐';
-
-  @override
-  String get appsStoreClockMore => '无需打开其他应用';
 
   @override
   String get askAllowed => '你已允许';
@@ -4689,6 +4662,28 @@ class WordsZh extends Words {
   }
 
   @override
+  String get chatFirstAsk => 'How would you like to begin?';
+
+  @override
+  String chatFirstAskMore(String agent) {
+    return '$agent wants to get to know you';
+  }
+
+  @override
+  String get chatFirstWrite => 'Write';
+
+  @override
+  String chatFirstWriteMore(String agent) {
+    return '$agent says hello here in the chat';
+  }
+
+  @override
+  String get chatFirstTalk => 'Talk';
+
+  @override
+  String get chatFirstTalkMore => 'Like a short call';
+
+  @override
   String get chatIdeaMeet => '认识我一下';
 
   @override
@@ -5059,6 +5054,10 @@ class WordsZh extends Words {
 
   @override
   String get chatsNewsAlways => '应用关闭时，你的智能体也会在 WhatsApp 和其他通讯应用中回复。';
+
+  @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
 
   @override
   String get chatsNewsOpen => '应用打开时，你的智能体会在 WhatsApp 和其他通讯应用中回复。';
@@ -7608,6 +7607,10 @@ class WordsZh extends Words {
       'Android 目前不允许 FlutterClaw 自行启动。它稍后会重试。如果你打开一次应用，智能体可以立即上线。';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => '就绪';
 
   @override
@@ -8304,13 +8307,6 @@ class WordsZh extends Words {
 
   @override
   String get phoneLinuxCannotWhy => '本机无法运行它。没有它，你的智能体照样能处理文件、网页和其他一切事情。';
-
-  @override
-  String get phoneLinuxLeftOut => 'Google Play 上的应用不包含此功能';
-
-  @override
-  String get phoneLinuxLeftOutWhy =>
-      'Google Play 不允许应用运行非自带的程序。FlutterClaw 的完整版可以做到。它在 GitHub 的项目页面上，不在应用商店里。';
 
   @override
   String get phoneSound => 'What agents play';
@@ -9878,13 +9874,14 @@ class WordsZh extends Words {
   String get serverStartWhy => '被你或 Android 停止了。在你启动之前，智能体只在应用打开时回复。';
 
   @override
-  String get serverWhileOpen => 'On while the app is open';
-
-  @override
   String get serverSwitch => '始终回复';
 
   @override
   String get serverSwitchOn => '应用关闭、屏幕熄灭时，你的智能体也照常工作。Android 会为此显示一条通知。';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff => '你的智能体只在应用打开时回复。';
@@ -9894,6 +9891,10 @@ class WordsZh extends Words {
 
   @override
   String get serverChargingWhy => '未接充电器时，智能体只在应用打开时回复。';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10250,10 +10251,6 @@ class WordsZh extends Words {
 
   @override
   String get serverRunNot => '本应运行，却没有运行。被你或 Android 停止了。点按此处启动。';
-
-  @override
-  String get serverRunApple =>
-      'iPhone lets agents work only while the app is open. Server mode keeps it open.';
 
   @override
   String serverAccountFine(String names) {
@@ -11731,10 +11728,7 @@ class WordsZh extends Words {
       '这里指屏幕关闭期间的情况。如果智能体只在应用打开时可访问，此项没有任何影响。';
 
   @override
-  String get settingsSetReliabilityAuto => '充电时手机保持唤醒。用电池时会尽量休眠，每隔几分钟检查一次连接。';
-
-  @override
-  String get settingsSetReliabilityAutoFull =>
+  String get settingsSetReliabilityAuto =>
       '充电时手机保持唤醒；用电池时，只要 WhatsApp、Discord、Slack 或 Signal 处于连接状态也保持唤醒。否则每隔几分钟检查一次连接。';
 
   @override
@@ -12744,20 +12738,6 @@ class WordsZh extends Words {
 
   @override
   String get welcomeNoteSignalAbout => '旧对话仍然可以阅读。';
-
-  @override
-  String get welcomeNotePlay => '有些功能此版本没有';
-
-  @override
-  String get welcomeNotePlayAbout => '它无法控制其他应用、察觉地点或运行 Linux 命令。';
-
-  @override
-  String get welcomeNoteAppleMessengers =>
-      'Messengers are answered while the app is open';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'Server mode keeps it open on a charger. Tap here to try it.';
 
   @override
   String get welcomeNoteApple => '此版本没有 Linux';

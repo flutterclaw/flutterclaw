@@ -20,10 +20,7 @@ sealed class LinuxState {
 }
 
 final class LinuxUnsupported extends LinuxState {
-  const LinuxUnsupported({this.isLeftOut = false});
-
-  /// This edition of the app comes without it, whatever the phone could do.
-  final bool isLeftOut;
+  const LinuxUnsupported();
 }
 
 final class LinuxMissing extends LinuxState {

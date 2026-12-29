@@ -2,11 +2,10 @@ import '../screen.g.dart';
 import 'native_exception.dart';
 import 'shared_events.dart';
 
-/// Seeing and touching other apps. Only the `full` build for Android has it;
-/// the other one has [apps] and [openApp].
+/// Seeing and touching other apps, on Android.
 ///
-/// Nothing but [access], [openAccessSettings], [apps] and [openApp] works before
-/// [showControlBar], and nothing after the user ended it. While the user has the
+/// Nothing but [access], [openAccessSettings], [apps], [openApp] and
+/// [openAddress] works before [showControlBar], and nothing after the user ended it. While the user has the
 /// phone, what sees or touches fails with [NativeErrorCode.paused].
 abstract interface class NativeScreen {
   /// Broadcast.
@@ -74,12 +73,21 @@ abstract interface class NativeScreen {
   Future<void> openLink(String packageName, String link);
 
   /// Under [showControlBar] it completes when the app is on the screen.
-  /// Otherwise it works only from this app, and fails with
-  /// [NativeErrorCode.background] while that is not in front.
+  /// Otherwise it fails with [NativeErrorCode.background] while this app is not
+  /// in front, unless it [opensFromAnywhere].
   Future<void> openApp(String packageName);
 
-  /// With those that agents must not use, which say so.
-  Future<List<ScreenApp>> apps();
+  /// Under the same conditions. Fails with [NativeErrorCode.notFound] when no app
+  /// is made for it.
+  Future<void> openAddress(Uri address);
+
+  /// Whether the user has allowed the app to operate others, or to show itself
+  /// above them. Android then lets it open something at any time.
+  Future<bool> opensFromAnywhere();
+
+  /// Those with an icon, or with [isAll] every one. Some must not be used by
+  /// agents, and say so.
+  Future<List<ScreenApp>> apps({bool isAll = false});
 
   /// Completes when the user can see it. The screen stays on as long as it is
   /// there. [mayWake] lets it wake a phone that sleeps and has no code, pattern
@@ -189,7 +197,16 @@ final class PlatformScreen implements NativeScreen {
       calling(() => _api.openApp(packageName));
 
   @override
-  Future<List<ScreenApp>> apps() => calling(_api.apps);
+  Future<void> openAddress(Uri address) =>
+      calling(() => _api.openAddress('$address'));
+
+  @override
+  Future<bool> opensFromAnywhere() =>
+      calling(_api.opensFromAnywhere, absent: () => false);
+
+  @override
+  Future<List<ScreenApp>> apps({bool isAll = false}) =>
+      calling(() => _api.apps(isAll));
 
   @override
   Future<void> showControlBar({

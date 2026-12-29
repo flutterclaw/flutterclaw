@@ -26,6 +26,7 @@ import 'everyday/apps.dart';
 import 'everyday/clipboard.dart';
 import 'everyday/doors.dart';
 import 'everyday/messages.dart';
+import 'everyday/opening_reach.dart';
 import 'everyday/planned_notices.dart';
 import 'everyday/player.dart';
 import 'everyday/playing_board.dart';
@@ -144,12 +145,21 @@ final class PhoneOnDevice implements Phone {
     }
 
     late final DevicePermissions permissions;
+    late final OpeningReach reach;
     final presence = ScreenPresence(
       binding: binding,
       onChange: changed,
-      onReturn: () => unawaited(permissions.refresh()),
+      onReturn: () {
+        unawaited(permissions.refresh());
+        unawaited(reach.refresh());
+      },
     );
     bool isOnScreen() => presence.isOnScreen && !isLocked();
+    reach = OpeningReach(
+      system.screen,
+      isOnScreen: isOnScreen,
+      onChange: changed,
+    );
 
     final specs = healthSpecs(isAndroid: isAndroid, osVersion: info.osVersion);
     final healthStore = SystemHealthStore(isAndroid: isAndroid);
@@ -174,7 +184,9 @@ final class PhoneOnDevice implements Phone {
     // that waits for it is told at once.
     final screenAccess = abilities.contains(PhoneAbility.screen)
         ? system.screen.events.listen((event) {
-            if (event is ScreenAccessChanged) unawaited(permissions.refresh());
+            if (event is! ScreenAccessChanged) return;
+            unawaited(permissions.refresh());
+            unawaited(reach.refresh());
           })
         : null;
 
@@ -213,6 +225,7 @@ final class PhoneOnDevice implements Phone {
     );
 
     unawaited(permissions.refresh());
+    unawaited(reach.refresh());
     unawaited(files.tidy());
     return PhoneOnDevice(
       facts: facts,
@@ -283,7 +296,7 @@ final class PhoneOnDevice implements Phone {
         sheet: sheet,
         pickers: pickers,
         isAndroid: isAndroid,
-        isOnScreen: isOnScreen,
+        reach: reach,
         showsContent: showsContent,
         agentOf: agentOf,
         hiddenText: hiddenText,

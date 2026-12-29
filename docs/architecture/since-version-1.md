@@ -27,7 +27,7 @@ Paths without a beginning are below `packages/`.
 | | Signs of life from the background (4.27) | Taken: the phone says when it goes to sleep. It does not wake up to say more | `openclaw_node.dart` |
 | | Forwarded notices | Left out: an agent reads them when it needs them | [openclaw.md](openclaw.md#nodes) |
 | | Push through the relay of OpenClaw (3.11) | Left out: it accepts only the apps of OpenClaw | |
-| | `screen.record`, SMS, call log, `health.summary`, `mobile.ui.*`, push-to-talk | Left out of what the phone lends. Its own agents have health data and, in `full`, the screen | `fc_phone/lib/src/tools` |
+| | `screen.record`, SMS, call log, `health.summary`, `mobile.ui.*`, push-to-talk | Left out of what the phone lends. Its own agents have health data and, on Android, the screen | `fc_phone/lib/src/tools` |
 | **Sessions, storage** | Sessions in SQLite (8.1) | Taken as an idea, with the design of Hermes | `fc_runtime/lib/src/store` |
 | | Pin, rename, archive, branch, unread (7.1, 8.1), messages that wait without a network (7.1) | Taken | `session_change.dart`, `fc_client/lib/src/outbox` |
 | | Interrupted work goes on after a restart (9.2) | Own way: only if nothing with an effect was running, at most twice | [runtime.md](runtime.md#after-a-crash) |
@@ -125,7 +125,7 @@ The audit named these as well, as reasons not to ship:
 
 - **Plugins and Code Mode.** Both need a JavaScript runtime. Tools of others come as MCP servers over HTTP.
 - **Programs as MCP servers**, and coding agents as a backend.
-- **A Linux on iOS**, and one in the edition for Google Play. The stores do not allow it.
+- **A Linux on iOS.**
 - **The files of OpenClaw.** We speak its protocol. `openclaw.json` and its workspace are neither read nor written.
 - **The Control UI.** It comes from a gateway on a computer and can be pointed at the phone.
 - **Worktrees, cloud workers, a terminal for clients, dashboards and canvas.** They belong to a computer.

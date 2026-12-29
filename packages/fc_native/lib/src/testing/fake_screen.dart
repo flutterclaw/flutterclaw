@@ -48,6 +48,9 @@ final class FakeScreen implements NativeScreen {
   /// Whether an app can be opened although no agent has control.
   bool isAppOnScreen = true;
 
+  /// Whether the user has allowed it to show itself above others.
+  bool isAboveOthers = false;
+
   /// Whether the screen is off, and whether only the user can open its lock.
   bool isAsleep = false;
   bool hasCode = false;
@@ -252,17 +255,32 @@ final class FakeScreen implements NativeScreen {
 
   @override
   Future<void> openApp(String packageName) async {
-    if (bar == null && !isAppOnScreen) {
-      throw const NativeException(NativeErrorCode.background, 'Not in front');
-    }
+    _checkFront();
     if (bar != null && _isUsersTurn) {
       throw const NativeException(NativeErrorCode.paused, 'Not now');
     }
     actions.add('openApp $packageName');
   }
 
+  void _checkFront() {
+    if (bar != null || isAppOnScreen || isAboveOthers) return;
+    throw const NativeException(NativeErrorCode.background, 'Not in front');
+  }
+
   @override
-  Future<List<ScreenApp>> apps() async => installed;
+  Future<void> openAddress(Uri address) async {
+    _checkFront();
+    actions.add('openAddress $address');
+  }
+
+  @override
+  Future<bool> opensFromAnywhere() async => isAboveOthers;
+
+  @override
+  Future<List<ScreenApp>> apps({bool isAll = false}) async => [
+    for (final app in installed)
+      if (isAll || app.hasIcon) app,
+  ];
 
   @override
   Future<void> showControlBar({

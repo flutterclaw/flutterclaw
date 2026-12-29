@@ -122,8 +122,6 @@
   "welcomeNoteWebhookAbout": "Alamatnya berakhiran :8642/v1/tasks. Izinkan agen lain terhubung di “Ponsel ini” untuk mengaktifkannya. Kuncinya tetap sama.",
   "welcomeNoteSignal": "Pesan Signal baru memulai chat baru",
   "welcomeNoteSignalAbout": "Chat lama masih ada untuk dibaca.",
-  "welcomeNotePlay": "Beberapa hal tidak ada di versi ini",
-  "welcomeNotePlayAbout": "Versi ini tidak bisa mengendalikan aplikasi lain, mengenali tempat, atau menjalankan perintah Linux.",
   "welcomeNoteApple": "Linux tidak ada di versi ini",
   "welcomeNoteAppleAbout": "Agen Anda tidak bisa lagi menjalankan perintah di perangkat ini."
 }

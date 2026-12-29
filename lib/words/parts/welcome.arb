@@ -148,8 +148,8 @@
   "welcomeNotePlace": "{routine} needs to know where you are",
   "@welcomeNotePlace": {"description": "Title of a note. The routine called {routine} waits until the user arrives at a place", "placeholders": {"routine": {"type": "String"}}},
   "welcomeNotePlaceAbout": "Open the routine and allow the location, also while the app is closed.",
-  "welcomeNotePlaceMissing": "This edition can’t notice places, so it does not run. The edition from GitHub can.",
-  "@welcomeNotePlaceMissing": {"description": "Below welcomeNotePlace, in the app from the Play Store. “It” is the routine"},
+  "welcomeNotePlaceMissing": "This phone can’t notice places, so it does not run.",
+  "@welcomeNotePlaceMissing": {"description": "Below welcomeNotePlace, on a phone without a location. “It” is the routine"},
   "welcomeNoteLeftOut": "“{name}” is not among your routines",
   "@welcomeNoteLeftOut": {"description": "Title of a note. {name} is something the old version did by itself when something happened", "placeholders": {"name": {"type": "String"}}},
   "welcomeNoteLeftOutAbout": "{reason, select, address{Its page has no address that this version may open.} outside{Its file is not one of the agent’s.} other{This version can’t do it the same way. You can make a routine for it.}}",
@@ -204,8 +204,6 @@
   "@welcomeNoteWebhookAbout": {"description": "Below welcomeNoteWebhook: other programs start an agent by calling an address (a webhook). Its beginning is the address of the phone, as before. Keep “:8642/v1/tasks”"},
   "welcomeNoteSignal": "New Signal messages start new chats",
   "welcomeNoteSignalAbout": "The old chats are still there to read.",
-  "welcomeNotePlay": "Some things are not in this version",
-  "welcomeNotePlayAbout": "It can’t control other apps, notice places or run Linux commands.",
   "welcomeNoteApple": "Linux is not in this version",
   "welcomeNoteAppleAbout": "Your agents can’t run commands on this device any more."
 }

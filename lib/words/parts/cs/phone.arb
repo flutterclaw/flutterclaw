@@ -206,7 +206,5 @@
   "phoneLinuxNotHere": "Na iPhonu a iPadu není",
   "phoneLinuxNotHereWhy": "iOS nedovoluje aplikacím spouštět jiné programy. Vaši agenti pracují se soubory, webem a vším ostatním i bez nich.",
   "phoneLinuxCannot": "V tomto telefonu to nejde",
-  "phoneLinuxCannotWhy": "Tento telefon ho nezvládne spustit. Vaši agenti pracují se soubory, webem a vším ostatním i bez něj.",
-  "phoneLinuxLeftOut": "V aplikaci z Google Play není",
-  "phoneLinuxLeftOutWhy": "Google Play nedovoluje aplikacím spouštět programy, které nejsou jejich součástí. Plná edice FlutterClaw to umí. Je na stránce projektu na GitHub, ne v obchodě."
+  "phoneLinuxCannotWhy": "Tento telefon ho nezvládne spustit. Vaši agenti pracují se soubory, webem a vším ostatním i bez něj."
 }

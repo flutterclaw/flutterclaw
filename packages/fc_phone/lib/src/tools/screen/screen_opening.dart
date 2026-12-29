@@ -139,10 +139,13 @@ final class ScreenOpening {
   }
 
   /// All apps of the phone, also those that are not for agents.
-  static Future<List<PhoneApp>> listed(ToolRequest request) async {
+  static Future<List<PhoneApp>> listed(
+    ToolRequest request, {
+    bool isAll = false,
+  }) async {
     if (!request.phone.abilities.contains(PhoneAbility.apps)) return const [];
     await request.need(PhoneAbility.apps);
-    return withShade(await request.wait(request.phone.apps.list()));
+    return withShade(await request.wait(request.phone.apps.list(isAll: isAll)));
   }
 
   /// [apps] and what the system shows above them.

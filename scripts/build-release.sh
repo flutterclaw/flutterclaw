@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds what gets released, into build/release/:
-#   the App Bundle of the `play` edition for Google Play,
-#   the APK of the `full` edition for GitHub,
+#   the App Bundle for Google Play,
+#   the APK for GitHub, which is the same app,
 #   the IPA for App Store Connect (on macOS only).
 #
 #   scripts/build-release.sh [android|ios|all] [--bump] [--debug-signing] [--new-key]
@@ -82,9 +82,6 @@ if $build_android; then
   elif ! $new_key; then
     check_key
   fi
-  if ls android/app/src/main/jniLibs/*/libproot*.so > /dev/null 2>&1; then
-    fail "the sandbox is in src/main, so the play edition would ship it. Move it to src/full."
-  fi
 fi
 
 version=$(sed -n 's/^version: *//p' pubspec.yaml)
@@ -103,15 +100,18 @@ flutter pub get --enforce-lockfile
 mkdir -p "$out"
 
 if $build_android; then
-  flutter build appbundle --release --flavor play
-  cp build/app/outputs/bundle/playRelease/app-play-release.aab \
-    "$out/flutterclaw-$name-$number-play$suffix.aab"
-
-  flutter build apk --release --flavor full
-  apk="$out/flutterclaw-$name-$number-full$suffix.apk"
-  cp build/app/outputs/flutter-apk/app-full-release.apk "$apk"
+  flutter build apk --release
+  apk="$out/flutterclaw-$name-$number$suffix.apk"
+  cp build/app/outputs/flutter-apk/app-release.apk "$apk"
   # The check uses the tools of GNU.
-  if [ "$(uname -s)" = Linux ]; then scripts/ci/check-apk.sh "$apk" full; fi
+  if [ "$(uname -s)" = Linux ]; then scripts/ci/check-apk.sh "$apk"; fi
+
+  flutter build appbundle --release
+  bundle="$out/flutterclaw-$name-$number$suffix.aab"
+  cp build/app/outputs/bundle/release/app-release.aab "$bundle"
+  for abi in arm64-v8a armeabi-v7a x86_64; do
+    unzip -Z1 "$bundle" "base/lib/$abi/libproot.so" > /dev/null || fail "$bundle has no Linux for $abi"
+  done
 fi
 
 if $build_ios; then

@@ -2642,6 +2642,13 @@ class WordsCs extends Words {
   String get appsRemove => 'Odebrat';
 
   @override
+  String get appsAbove => 'Open apps at any time';
+
+  @override
+  String get appsAboveMore =>
+      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+
+  @override
   String get appsAway => 'Když u toho nejste';
 
   @override
@@ -2658,43 +2665,6 @@ class WordsCs extends Words {
   @override
   String get appsWakeLock =>
       'Telefon s kódem PIN, gestem nebo otiskem prstu zůstane zamčený a agenti nemohou používat jiné aplikace, dokud ho neodemknete. Zámek, který se otevírá přejetím, nevadí.';
-
-  @override
-  String get appsStoreTitle => 'V této edici není';
-
-  @override
-  String get appsStoreText =>
-      'Google Play nedovoluje, aby aplikace jako tato klepaly a četly v jiných aplikacích. Edice z GitHub to umí.';
-
-  @override
-  String get appsStoreGet => 'Zobrazit edici na GitHub';
-
-  @override
-  String get appsStoreMove =>
-      'Nahradí tuto aplikaci a zachová její data. Pokud ji telefon odmítne nainstalovat, nejdřív tuto aplikaci odeberte. Tím se smažou její data, takže si předtím vytvořte zálohu v části „Úložiště a záloha“.';
-
-  @override
-  String get appsStoreCan => 'Co funguje zde';
-
-  @override
-  String get appsStoreOpen => 'Otevírat aplikace a odkazy';
-
-  @override
-  String get appsStoreOpenMore =>
-      'Váš agent zobrazí na obrazovce aplikaci, stránku nebo místo na mapě.';
-
-  @override
-  String get appsStoreShare => 'Připravit a předat';
-
-  @override
-  String get appsStoreShareMore =>
-      'Zprávu, e-mail nebo soubor, které odešlete sami';
-
-  @override
-  String get appsStoreClock => 'Budíky, minutky, kalendář a hudba';
-
-  @override
-  String get appsStoreClockMore => 'Bez otevření jiné aplikace';
 
   @override
   String get askAllowed => 'Povoleno';
@@ -4962,6 +4932,28 @@ class WordsCs extends Words {
   }
 
   @override
+  String get chatFirstAsk => 'How would you like to begin?';
+
+  @override
+  String chatFirstAskMore(String agent) {
+    return '$agent wants to get to know you';
+  }
+
+  @override
+  String get chatFirstWrite => 'Write';
+
+  @override
+  String chatFirstWriteMore(String agent) {
+    return '$agent says hello here in the chat';
+  }
+
+  @override
+  String get chatFirstTalk => 'Talk';
+
+  @override
+  String get chatFirstTalkMore => 'Like a short call';
+
+  @override
   String get chatIdeaMeet => 'Poznej mě';
 
   @override
@@ -5343,6 +5335,10 @@ class WordsCs extends Words {
   @override
   String get chatsNewsAlways =>
       'Vaši agenti odpovídají ve WhatsApp a dalších komunikačních aplikacích, i když je aplikace zavřená.';
+
+  @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
 
   @override
   String get chatsNewsOpen =>
@@ -7986,6 +7982,10 @@ class WordsCs extends Words {
       'Android teď FlutterClaw nedovolí spustit se samotný. Zkusí to později. Když aplikaci jednou otevřete, agenti budou hned dostupní.';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => 'Připraveno';
 
   @override
@@ -8726,13 +8726,6 @@ class WordsCs extends Words {
   @override
   String get phoneLinuxCannotWhy =>
       'Tento telefon ho nezvládne spustit. Vaši agenti pracují se soubory, webem a vším ostatním i bez něj.';
-
-  @override
-  String get phoneLinuxLeftOut => 'V aplikaci z Google Play není';
-
-  @override
-  String get phoneLinuxLeftOutWhy =>
-      'Google Play nedovoluje aplikacím spouštět programy, které nejsou jejich součástí. Plná edice FlutterClaw to umí. Je na stránce projektu na GitHub, ne v obchodě.';
 
   @override
   String get phoneSound => 'What agents play';
@@ -10416,14 +10409,15 @@ class WordsCs extends Words {
       'Byl zastaven vámi, nebo Androidem. Dokud ho nespustíte, agenti odpovídají, jen když je aplikace otevřená.';
 
   @override
-  String get serverWhileOpen => 'On while the app is open';
-
-  @override
   String get serverSwitch => 'Odpovídat pořád';
 
   @override
   String get serverSwitchOn =>
       'Agenti pracují, i když je aplikace zavřená a obrazovka vypnutá. Android k tomu zobrazuje oznámení.';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff =>
@@ -10435,6 +10429,10 @@ class WordsCs extends Words {
   @override
   String get serverChargingWhy =>
       'Bez nabíječky agenti odpovídají, jen když je aplikace otevřená.';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10826,10 +10824,6 @@ class WordsCs extends Words {
   @override
   String get serverRunNot =>
       'Měl by běžet, a neběží. Byl zastaven vámi, nebo Androidem. Klepnutím sem ho spustíte.';
-
-  @override
-  String get serverRunApple =>
-      'iPhone lets agents work only while the app is open. Server mode keeps it open.';
 
   @override
   String serverAccountFine(String names) {
@@ -12410,10 +12404,6 @@ class WordsCs extends Words {
 
   @override
   String get settingsSetReliabilityAuto =>
-      'Telefon zůstává vzhůru, když se nabíjí. Na baterii spí, kde může, a každých pár minut kontroluje svá spojení.';
-
-  @override
-  String get settingsSetReliabilityAutoFull =>
       'Telefon zůstává vzhůru, když se nabíjí, a na baterii tehdy, když je připojený WhatsApp, Discord, Slack nebo Signal. Jinak každých pár minut kontroluje svá spojení.';
 
   @override
@@ -13533,21 +13523,6 @@ class WordsCs extends Words {
 
   @override
   String get welcomeNoteSignalAbout => 'Staré chaty si stále můžete přečíst.';
-
-  @override
-  String get welcomeNotePlay => 'Některé věci v této verzi nejsou';
-
-  @override
-  String get welcomeNotePlayAbout =>
-      'Neumí ovládat jiné aplikace, všímat si míst ani spouštět příkazy Linuxu.';
-
-  @override
-  String get welcomeNoteAppleMessengers =>
-      'Messengers are answered while the app is open';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'Server mode keeps it open on a charger. Tap here to try it.';
 
   @override
   String get welcomeNoteApple => 'Linux v této verzi není';

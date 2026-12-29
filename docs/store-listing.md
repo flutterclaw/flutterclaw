@@ -18,7 +18,7 @@ Description, for both stores:
 FlutterClaw runs AI agents on your phone. They chat, remember, search the web, look at your calendar and do work at set times, with the AI model you choose.
 
 YOUR AGENTS, ON YOUR PHONE
-Make several agents, each with a character, a memory and skills of its own. If you allow it, they use your calendar, contacts, location, health data, camera and notifications, and a browser.
+Make several agents, each with a character, a memory and skills of its own. If you allow it, they use your calendar, contacts, location, health data, camera and notifications, and a browser. On Android they can also use other apps for you, while you watch, and have a Linux of their own.
 
 THEY ASK FIRST
 What costs money, is private or cannot be undone is asked first, on a card that says exactly what is going to happen: who gets the message, what changes in the file.
@@ -58,9 +58,9 @@ FlutterClaw is new from the ground up. Your agents, chats, accounts and routines
 • Backups, a lock for the app, and no analytics
 ```
 
-For Google Play leave out the place, which the edition `play` cannot wait for. For the App Store write “also while the phone is locked” instead of “also while the
+For the App Store write “also while the phone is locked” instead of “also while the
 app is closed”, because an iPhone that was swiped away does not answer. The description of the App Store must not
-name Android.
+name Android, so leave out the sentence about it.
 
 - **Category:** Productivity.
 - **Privacy policy:** <https://github.com/flutterclaw/flutterclaw/blob/master/docs/privacy.md>
@@ -85,8 +85,7 @@ scripts/ci/ios-devices.sh build test/devices/tour_main.dart
 IPAD="iPad Pro 13-inch (M5)" scripts/ci/ios-devices.sh tour light ipad
 ```
 
-A chat, a card with a question, the list of chats, routines and the memory of an agent tell the most. Pictures of the edition `full` must
-not show Linux or the control of the screen in Google Play.
+A chat, a card with a question, the list of chats, routines and the memory of an agent tell the most.
 
 ## Privacy
 
@@ -103,6 +102,7 @@ sends anything. `PrivacyInfo.xcprivacy` says the same. Explain in the review not
 | Messages, other content of the user | yes | yes, with the chosen AI company | no | How the app works |
 | Photos, videos, sound, files | yes | yes | yes | How the app works |
 | Calendar, contacts, location, health and fitness | yes | yes | yes | How the app works |
+| Installed apps, notifications and texts of other apps | yes | yes | yes | How the app works |
 | Web pages that agents open | yes | yes | yes | How the app works |
 | Diagnostics, identifier of the installation | yes, by ML Kit when a QR code is read | no | yes | Analytics of ML Kit |
 
@@ -145,5 +145,6 @@ FlutterClaw has no accounts of its own. People bring an account of an AI provide
 Audio in the background is for spoken conversations (Talk). With a Google Gemini key such a conversation is a live call, which goes on while the phone is locked. Fetch and processing are for routines at set times.
 Location “always” is for routines that wait until the user arrives at or leaves a place: Routines, New routine, Repeat, When something happens, You arrive somewhere. It is asked when such a routine is saved. The place stays on the phone.
 The local network is used to find and reach computers of the user that run Hermes Agent or OpenClaw. Nothing there is needed to try the app.
+On Android: Settings, What agents can use, Use other apps turns on the accessibility service and has a test. Linux is under Server.
 Pages without https are allowed only in the browser of the agents, which opens any page the user asks for.
 ```

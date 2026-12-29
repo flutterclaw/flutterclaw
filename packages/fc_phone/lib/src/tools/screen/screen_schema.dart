@@ -8,7 +8,7 @@ const String screenDescription =
     'can do. Begin with open_app, say in task what you are going to do and name '
     'in apps all apps you need, so that the user is asked once. Then go on '
     'without asking until the task is done. Every action returns what the '
-    'screen shows, with numbers such as [5] for element, so look only to read '
+    'screen shows, with numbers like [5] for element, so look only to read '
     'on or for a picture. Put what you can plan into one "do" with several '
     'steps, using find for things you do not see yet. The button that sends to '
     'somebody new needs the action send, one that costs money pay: the user is '
@@ -73,7 +73,8 @@ JsonMap screenParameters(Iterable<String> actions) => schema(
     'picture': boolean(
       'Comes by itself where words say too little; true or false decides it',
     ),
-    'offset': integer('look: line to go on from'),
+    'offset': integer('look: from line'),
+    'all': boolean('apps: hidden too'),
   },
   required: ['action'],
 );

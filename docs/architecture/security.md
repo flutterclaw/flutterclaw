@@ -103,7 +103,7 @@ came through, and two permissions, *may approve* and *may administer*.
 
 ## The screen of the phone
 
-In the `full` build an agent can operate other apps. The user allows apps and not single touches: a
+On Android an agent can operate other apps. The user allows apps and not single touches: a
 card names the apps, one or several, and what the agent wants there. "Once" holds until the turn
 ends, "in this chat" and "Always" are kept for each app by itself. This permission stands also after
 the agent has read text of strangers, because every screen is one, and asking again at each app
@@ -228,8 +228,9 @@ apart by their place only, so one can be another one's when the list moves at th
 of phones can give a page of the settings a title that nobody knows. Whoever leaves a phone without
 a secure lock, so that agents can wake it, leaves it open for everybody near it.
 
-The edition of Google Play has none of this: its build fails if the permission for it is there. Its
-agents open apps and links, and hand over what the user sends.
+Without this permission agents open apps and links, and hand over what the user sends. They do it while the
+app is in front. Android also lets an app do it from behind that may operate others or show itself above them,
+the row *Open apps at any time*: the same card asks first, and nothing opens on a locked phone.
 
 ## Writing in the chat of a messenger
 
@@ -648,7 +649,7 @@ without. The other one waits for the answer of a sign-in in the browser, only as
 that takes, and takes none without the secret of this one sign-in.
 
 So do not run programs there that you would not install. An agent that needs no commands
-is safer without them, and the edition of Google Play has no sandbox at all.
+is safer without them.
 
 ## Other apps on the phone
 
