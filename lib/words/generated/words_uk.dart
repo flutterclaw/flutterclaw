@@ -10345,7 +10345,7 @@ class WordsUk extends Words {
 
   @override
   String get routinesMaySends =>
-      'Після читання вебсторінок чи повідомлень від інших він у тому запуску нічого не надсилає, навіть якщо тут це ввімкнено.';
+      'Після читання вебсторінок чи повідомлень від інших він надсилає щось лише вам, людям, яким ви дозволили, а також людям і на адреси з його завдання.';
 
   @override
   String get routinesMayWasRefused => 'Відхилено в недавньому запуску';
@@ -10485,6 +10485,20 @@ class WordsUk extends Words {
   @override
   String get routinesMayMedia =>
       'Відтворює матеріали з інтернету на цьому телефоні.';
+
+  @override
+  String get routinesMayClipboard => 'Читає те, що ви скопіювали останнім.';
+
+  @override
+  String get routinesMayOpen =>
+      'Відкриває на вашому екрані вебсторінки, посилання й програми.';
+
+  @override
+  String get routinesMayShortcut => 'Запускає швидкі команди, які ви створили.';
+
+  @override
+  String get routinesMayPages =>
+      'Від вашого імені заповнює форми й натискає кнопки на сайтах, адреси яких є в його завданні.';
 
   @override
   String get routinesMayRefused =>

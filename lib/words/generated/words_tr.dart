@@ -10236,7 +10236,7 @@ class WordsTr extends Words {
 
   @override
   String get routinesMaySends =>
-      'Web sayfalarını veya başkalarının mesajlarını okuduktan sonra, burada açık olsa bile o çalıştırmada hiçbir şey göndermez.';
+      'Web sayfalarını veya başkalarının mesajlarını okuduktan sonra yalnızca size, izin verdiğiniz kişilere ve görevinde yazan kişi ve adreslere gönderir.';
 
   @override
   String get routinesMayWasRefused =>
@@ -10374,6 +10374,20 @@ class WordsTr extends Words {
   @override
   String get routinesMayMedia =>
       'Bu telefonda internetteki içerikleri oynatır.';
+
+  @override
+  String get routinesMayClipboard => 'En son kopyaladığınızı okur.';
+
+  @override
+  String get routinesMayOpen =>
+      'Ekranınızda web sayfalarını, bağlantıları ve uygulamaları açar.';
+
+  @override
+  String get routinesMayShortcut => 'Oluşturduğunuz kestirmeleri çalıştırır.';
+
+  @override
+  String get routinesMayPages =>
+      'Adresi görevinde yazan web sitelerinde sizin adınıza formları doldurur ve düğmelere dokunur.';
 
   @override
   String get routinesMayRefused =>

@@ -10346,7 +10346,7 @@ class WordsPl extends Words {
 
   @override
   String get routinesMaySends =>
-      'Po przeczytaniu stron internetowych lub cudzych wiadomości niczego w tym uruchomieniu nie wysyła, nawet jeśli jest to tutaj włączone.';
+      'Po przeczytaniu stron internetowych lub cudzych wiadomości wysyła coś tylko do Ciebie, do osób, którym na to pozwolono, oraz do osób i na adresy podane w zadaniu.';
 
   @override
   String get routinesMayWasRefused => 'Odmówiono w niedawnym uruchomieniu';
@@ -10486,6 +10486,20 @@ class WordsPl extends Words {
   @override
   String get routinesMayMedia =>
       'Odtwarza na tym telefonie treści z internetu.';
+
+  @override
+  String get routinesMayClipboard => 'Czyta to, co ostatnio skopiowano.';
+
+  @override
+  String get routinesMayOpen =>
+      'Otwiera na Twoim ekranie strony internetowe, linki i aplikacje.';
+
+  @override
+  String get routinesMayShortcut => 'Uruchamia utworzone przez Ciebie skróty.';
+
+  @override
+  String get routinesMayPages =>
+      'W Twoim imieniu wypełnia formularze i dotyka przycisków w witrynach, których adresy są w zadaniu.';
 
   @override
   String get routinesMayRefused =>

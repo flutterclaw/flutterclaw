@@ -191,7 +191,7 @@
   "routinesMissedMore": "No pudo ejecutarse a tiempo. La próxima vez se ejecutará sola.",
   "routinesMay": "Puede hacer sin preguntar",
   "routinesMayFooter": "Mientras se ejecuta una rutina, nadie puede dar permiso. Solo hace lo que está activado aquí y lo que siempre le permites a {agent} en los chats.",
-  "routinesMaySends": "Después de leer páginas web o mensajes de otras personas, solo envía algo a ti, a las personas que permitiste y a las personas y direcciones que están en su tarea.",
+  "routinesMaySends": "Después de leer páginas web o mensajes de otras personas, solo te envía algo a ti, a las personas que permitiste y a las personas y direcciones que figuran en su tarea.",
   "routinesMayWasRefused": "Rechazado en una ejecución reciente",
   "routinesMayMore": "Otras cosas que se pueden permitir",
   "routinesMayNothing": "Este agente no tiene herramientas que deban preguntar.",

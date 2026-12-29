@@ -10249,7 +10249,7 @@ class WordsNl extends Words {
 
   @override
   String get routinesMaySends =>
-      'Nadat er webpagina’s of berichten van anderen zijn gelezen, wordt er in die uitvoering niets verstuurd, ook als dat hier aanstaat.';
+      'Nadat er webpagina’s of berichten van anderen zijn gelezen, wordt er alleen nog iets verstuurd naar jou, naar mensen die je hebt toegelaten en naar mensen en adressen in de taak.';
 
   @override
   String get routinesMayWasRefused => 'Geweigerd bij een recente uitvoering';
@@ -10390,6 +10390,21 @@ class WordsNl extends Words {
   @override
   String get routinesMayMedia =>
       'Speelt dingen van internet af op deze telefoon.';
+
+  @override
+  String get routinesMayClipboard => 'Leest wat je het laatst hebt gekopieerd.';
+
+  @override
+  String get routinesMayOpen =>
+      'Opent webpagina’s, links en apps op je scherm.';
+
+  @override
+  String get routinesMayShortcut =>
+      'Voert de opdrachten uit die je hebt gemaakt.';
+
+  @override
+  String get routinesMayPages =>
+      'Vult namens jou formulieren in en tikt op knoppen, op de websites waarvan het adres in de taak staat.';
 
   @override
   String get routinesMayRefused =>

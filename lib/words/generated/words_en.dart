@@ -10205,7 +10205,7 @@ class WordsEn extends Words {
 
   @override
   String get routinesMaySends =>
-      'After it has read web pages or messages from others, it sends nothing in that run, even if that is turned on here.';
+      'After it has read web pages or messages from others, it sends only to you, to people you have let in, and to people and addresses in its task.';
 
   @override
   String get routinesMayWasRefused => 'Refused in a recent run';
@@ -10346,6 +10346,20 @@ class WordsEn extends Words {
   @override
   String get routinesMayMedia =>
       'It plays things from the internet on this phone.';
+
+  @override
+  String get routinesMayClipboard => 'It reads what you have copied last.';
+
+  @override
+  String get routinesMayOpen =>
+      'It opens web pages, links and apps on your screen.';
+
+  @override
+  String get routinesMayShortcut => 'It runs the shortcuts you have made.';
+
+  @override
+  String get routinesMayPages =>
+      'It fills in forms and taps buttons, as you, on the websites whose addresses are in its task.';
 
   @override
   String get routinesMayRefused =>

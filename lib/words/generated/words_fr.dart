@@ -10285,7 +10285,7 @@ class WordsFr extends Words {
 
   @override
   String get routinesMaySends =>
-      'Après avoir lu des pages web ou des messages d’autres personnes, elle n’envoie rien pendant cette exécution, même si c’est activé ici.';
+      'Après avoir lu des pages web ou des messages d’autres personnes, elle n’envoie plus rien qu’à vous, aux personnes que vous avez autorisées, et aux personnes et adresses indiquées dans sa tâche.';
 
   @override
   String get routinesMayWasRefused => 'Refusé lors d’une exécution récente';
@@ -10426,6 +10426,22 @@ class WordsFr extends Words {
   @override
   String get routinesMayMedia =>
       'Elle lit sur ce téléphone des contenus venus d’internet.';
+
+  @override
+  String get routinesMayClipboard =>
+      'Elle lit ce que vous avez copié en dernier.';
+
+  @override
+  String get routinesMayOpen =>
+      'Elle ouvre des pages web, des liens et des applications sur votre écran.';
+
+  @override
+  String get routinesMayShortcut =>
+      'Elle exécute les raccourcis que vous avez créés.';
+
+  @override
+  String get routinesMayPages =>
+      'Elle remplit des formulaires et touche des boutons en votre nom, sur les sites dont l’adresse est dans sa tâche.';
 
   @override
   String get routinesMayRefused =>

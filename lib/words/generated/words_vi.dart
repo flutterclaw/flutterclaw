@@ -10174,7 +10174,7 @@ class WordsVi extends Words {
 
   @override
   String get routinesMaySends =>
-      'Sau khi đã đọc trang web hoặc tin nhắn của người khác, trợ lý không gửi gì trong lần chạy đó, kể cả khi việc gửi được bật ở đây.';
+      'Sau khi đã đọc trang web hoặc tin nhắn của người khác, trợ lý chỉ gửi cho bạn, cho những người bạn đã cho phép, và cho người và địa chỉ có trong nhiệm vụ.';
 
   @override
   String get routinesMayWasRefused => 'Bị từ chối trong lần chạy gần đây';
@@ -10312,6 +10312,20 @@ class WordsVi extends Words {
   @override
   String get routinesMayMedia =>
       'Phát nội dung từ internet trên điện thoại này.';
+
+  @override
+  String get routinesMayClipboard => 'Đọc nội dung bạn sao chép gần nhất.';
+
+  @override
+  String get routinesMayOpen =>
+      'Mở trang web, liên kết và ứng dụng trên màn hình của bạn.';
+
+  @override
+  String get routinesMayShortcut => 'Chạy các phím tắt bạn đã tạo.';
+
+  @override
+  String get routinesMayPages =>
+      'Thay bạn điền biểu mẫu và chạm vào nút trên những trang web có địa chỉ trong nhiệm vụ.';
 
   @override
   String get routinesMayRefused =>
