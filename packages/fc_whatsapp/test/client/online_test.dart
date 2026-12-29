@@ -159,9 +159,9 @@ void main() {
     expect(phone.leases, 1);
 
     running.cancel.cancel('stop');
-    await world.until(() => world.time.running.isNotEmpty);
-    await world.pass(const Duration(seconds: 5));
-    await running.stop();
+    await world.time.settle();
+    expect(running.isOver, isFalse);
+    await world.passUntil(() => running.isOver);
     expect(world.time.running, isEmpty);
   });
 
@@ -211,7 +211,8 @@ void main() {
         ),
       );
     await world.until(() => connection.heard.any((s) => s['id'] == 'there'));
-    expect(connection.heard.last['type'], 'result');
+    final answer = connection.heard.firstWhere((s) => s['id'] == 'there');
+    expect(answer['type'], 'result');
     await running.stop();
   });
 

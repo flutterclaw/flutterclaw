@@ -60,7 +60,7 @@ final class World {
   /// Lets [duration] pass. A server on the same machine answers in between, also
   /// when the machine has a lot to do.
   Future<void> pass(Duration duration) =>
-      time.elapse(duration, quiet: const Duration(milliseconds: 24));
+      time.elapse(duration, quiet: const Duration(milliseconds: 45));
 
   /// Lets one second after the other pass until [condition] holds.
   Future<void> passUntil(bool Function() condition, {int seconds = 15}) async {

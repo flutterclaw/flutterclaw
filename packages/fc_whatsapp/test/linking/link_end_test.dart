@@ -103,7 +103,8 @@ void main() {
     final world = await World.start();
     world.server.isMute = true;
     final linking = world.phone().link(const WaLinkByQr());
-    await world.until(() => world.time.running.length > 1);
+    await world.until(() => world.server.connections.isNotEmpty);
+    await world.until(() => world.server.lastConnection.hasPayload);
 
     await world.pass(const Duration(seconds: 31));
 
