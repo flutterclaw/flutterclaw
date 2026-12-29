@@ -137,4 +137,18 @@ ORDER BY $_place LIMIT ?5''',
         [sessionId, words, unsureAuthorOpening],
       ) !=
       null;
+
+  /// The last message somebody has written in [sessionId] that has [words] in
+  /// it, as in [isSaid].
+  String? lastSaid(String sessionId, String words) => _db
+      .selectOne(
+        'SELECT content FROM messages WHERE session_id = ? AND $_counts '
+        "AND role = 'user' "
+        "AND COALESCE(display_kind, '') NOT IN ('hidden', 'compaction') "
+        'AND instr(lower(content), lower(?)) > 0 '
+        "AND instr(COALESCE(api_content, ''), ?) = 0 "
+        'ORDER BY $_place DESC LIMIT 1',
+        [sessionId, words, unsureAuthorOpening],
+      )
+      ?.str('content');
 }

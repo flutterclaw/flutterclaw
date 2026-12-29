@@ -49,8 +49,17 @@ String approvalText(
 }
 
 /// Why nobody can allow [prompt] in a chat.
-String whyNotHere(ApprovalPrompt prompt, Phrases say) =>
-    prompt.goesOnInApp ? goesOnInApp(say) : onlyForApp(say);
+String whyNotHere(ApprovalPrompt prompt, Phrases say) => prompt.goesOnInApp
+    ? goesOnInApp(say)
+    : prompt.isDecidedOnPhone
+    ? onlyOnPhone(say)
+    : onlyForApp(say);
+
+/// Why the owner has to be at the phone for it.
+String onlyOnPhone(Phrases say) => say(
+  'You can only allow this on the phone itself, in the FlutterClaw app or on '
+  'the bar above the other apps.',
+);
 
 String goesOnInApp(Phrases say) => say(
   'Open FlutterClaw on the phone where I run. It waits for you there, and it '

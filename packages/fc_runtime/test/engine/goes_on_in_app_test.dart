@@ -8,6 +8,12 @@ const Principal _chat = Principal(
   canApprove: true,
 );
 
+const Principal _browser = Principal(
+  id: 'client:1',
+  surface: Surface.client,
+  canApprove: true,
+);
+
 /// Something that the user can only finish in the app, such as signing in on a
 /// page, while the app is not on the screen.
 void main() {
@@ -62,5 +68,56 @@ void main() {
     await engine.until(() => engine.interactions.open().isNotEmpty);
     await answer(ApprovalChoice.deny, _chat);
     expect((await decision).isAllowed, isFalse);
+  });
+
+  test('what is decided on the phone is allowed nowhere else', () async {
+    for (final by in [_chat, _browser, Principal.owner]) {
+      final tool = FakeTool('screen', risk: ToolRisk.control);
+      final asked = engine.interactions.askApproval(
+        ToolContext(
+          agentId: 'default',
+          sessionId: null,
+          turnId: 't',
+          callId: 'on phone ${by.id}',
+          principal: by,
+          workspace: '/',
+          cancel: CancelToken(),
+        ),
+        tool: tool.descriptor,
+        action: const ToolActionSummary(
+          action: 'Use the bank',
+          explanation: 'It is about money.',
+          isDecidedOnPhone: true,
+        ),
+        risk: ToolRisk.control,
+        choices: const [ApprovalChoice.once, ApprovalChoice.deny],
+      );
+      ApprovalPrompt? open() => engine.interactions
+          .open()
+          .whereType<ApprovalPrompt>()
+          .where((prompt) => prompt.isDecidedOnPhone)
+          .firstOrNull;
+      await engine.until(() => open() != null);
+      expect(open()!.canBeAllowedInChats, isFalse);
+      if (by == Principal.owner) {
+        await engine.interactions.approve(
+          open()!.id,
+          ApprovalChoice.once,
+          by: by,
+        );
+        expect((await asked).isAllowed, isTrue);
+        continue;
+      }
+      await expectLater(
+        engine.interactions.approve(open()!.id, ApprovalChoice.once, by: by),
+        throwsA(isA<RuntimeRefusal>()),
+      );
+      await engine.interactions.approve(
+        open()!.id,
+        ApprovalChoice.deny,
+        by: by,
+      );
+      expect((await asked).isAllowed, isFalse);
+    }
   });
 }

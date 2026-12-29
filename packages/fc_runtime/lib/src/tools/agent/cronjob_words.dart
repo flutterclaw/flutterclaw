@@ -39,6 +39,15 @@ final JsonMap cronjobParameters = schema(
       'Toolsets the job may use without asking, such as messaging or '
       'calendar. Name only what the prompt needs.',
     ),
+    'apps': list(
+      text(),
+      'Other apps of the phone the job uses with the tool screen. The user '
+      'allows them on the same card, because a run cannot ask.',
+    ),
+    'people': list(
+      text(),
+      'To whom the job writes in these apps, as the app calls them.',
+    ),
   },
   required: ['action'],
 );

@@ -288,6 +288,9 @@ final class Questions {
     if (choice != ApprovalChoice.deny && prompt.goesOnInApp) {
       return goesOnInApp(_runtime.say);
     }
+    if (choice != ApprovalChoice.deny && prompt.isDecidedOnPhone) {
+      return onlyOnPhone(_runtime.say);
+    }
     final needed = prompt.typedCode;
     if (needed == null ||
         prompt.isOnlyForApp ||

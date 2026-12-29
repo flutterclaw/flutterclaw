@@ -245,6 +245,7 @@ final class ToolActionSummary {
     this.scopeLabel,
     this.facts = const ActionFacts(),
     this.grants = const {},
+    this.isDecidedOnPhone = false,
   });
 
   /// Everything there is to know, for a reader who sees nothing else.
@@ -271,6 +272,12 @@ final class ToolActionSummary {
   /// agent has read text of strangers: what it uses is full of that, and
   /// [explanation] has to say so.
   final Map<String, String> grants;
+
+  /// Whether only the owner can allow this, with this phone in their hands. No
+  /// mode, no rule for the tool and no second model stands in for them, and
+  /// nobody allows it from a messenger or another machine. An answer they have
+  /// kept counts as always.
+  final bool isDecidedOnPhone;
 
   /// Everything an answer that is kept covers.
   Map<String, String> get kept =>

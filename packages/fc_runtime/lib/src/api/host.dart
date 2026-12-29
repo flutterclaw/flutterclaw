@@ -162,6 +162,9 @@ final class HostTool {
     this.download,
     this.note,
     this.namingAction,
+    this.askedEachTime = const {},
+    this.mayBeDecidedOnPhone = const {},
+    this.wordsOfUser,
   });
 
   /// Its risk is that of the worst call.
@@ -209,6 +212,20 @@ final class HostTool {
   /// for good, whatever else is allowed. In a chat of its owner the tool may
   /// ask even about spending.
   final String? namingAction;
+
+  /// The actions that are asked about each time, whatever mode or rule there is.
+  final Set<String> askedEachTime;
+
+  /// The actions whose card may say [ToolActionSummary.isDecidedOnPhone]. Such a
+  /// call is always looked up before it runs.
+  final Set<String> mayBeDecidedOnPhone;
+
+  /// For an action that uses something the user wrote and the model must not
+  /// repeat, such as a password. The runtime finds the words of the user behind
+  /// those in the argument `after`, up to those in `before`, and hands them over
+  /// in the argument `into`. They are in no call that is stored, shown or logged.
+  final ({String action, String after, String before, String into})?
+  wordsOfUser;
 }
 
 /// How one action of a [HostTool] differs from its descriptor, which describes
