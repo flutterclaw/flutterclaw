@@ -8495,13 +8495,6 @@ class WordsZh extends Words {
   String get phoneLinuxFilesStay => '智能体页面上的文件不属于其中。';
 
   @override
-  String get phoneLinuxNotHere => 'iPhone 和 iPad 不支持';
-
-  @override
-  String get phoneLinuxNotHereWhy =>
-      'iOS 不允许应用运行其他程序。没有它们，你的智能体照样能处理文件、网页和其他一切事情。';
-
-  @override
   String get phoneLinuxCannot => '本机不支持';
 
   @override
@@ -12992,10 +12985,11 @@ class WordsZh extends Words {
   String get welcomeNoteSignalAbout => '旧对话仍然可以阅读。';
 
   @override
-  String get welcomeNoteApple => '此版本没有 Linux';
+  String get welcomeNoteAppleLinux => 'Linux has to be installed again';
 
   @override
-  String get welcomeNoteAppleAbout => '你的智能体无法再在此设备上运行命令。';
+  String get welcomeNoteAppleLinuxAbout =>
+      'The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.';
 
   @override
   String get whenNow => '刚刚';

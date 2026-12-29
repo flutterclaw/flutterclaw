@@ -8940,13 +8940,6 @@ class WordsUk extends Words {
       'Файли на сторінках ваших агентів сюди не входять.';
 
   @override
-  String get phoneLinuxNotHere => 'Недоступно на iPhone та iPad';
-
-  @override
-  String get phoneLinuxNotHereWhy =>
-      'iOS не дозволяє застосункам запускати інші програми. Ваші агенти працюють із файлами, інтернетом і всім іншим без них.';
-
-  @override
   String get phoneLinuxCannot => 'Недоступно на цьому телефоні';
 
   @override
@@ -13823,11 +13816,11 @@ class WordsUk extends Words {
   String get welcomeNoteSignalAbout => 'Старі чати й далі можна читати.';
 
   @override
-  String get welcomeNoteApple => 'У цій версії немає Linux';
+  String get welcomeNoteAppleLinux => 'Linux has to be installed again';
 
   @override
-  String get welcomeNoteAppleAbout =>
-      'Ваші агенти більше не можуть виконувати команди на цьому пристрої.';
+  String get welcomeNoteAppleLinuxAbout =>
+      'The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.';
 
   @override
   String get whenNow => 'зараз';

@@ -4,7 +4,7 @@ import os
 extension NativeInfo {
   /// The phone and this build.
   @MainActor
-  static func current(bundle: Bundle = .main) -> NativeInfo {
+  static func current(hasSandbox: Bool, bundle: Bundle = .main) -> NativeInfo {
     let device = UIDevice.current
     func text(_ key: String) -> String { bundle.object(forInfoDictionaryKey: key) as? String ?? "" }
     var hasLiveRuns = false
@@ -20,7 +20,7 @@ extension NativeInfo {
       appVersion: text("CFBundleShortVersionString"),
       buildNumber: text("CFBundleVersion"),
       packageName: bundle.bundleIdentifier ?? "",
-      hasSandbox: false,
+      hasSandbox: hasSandbox,
       hasScreenControl: false,
       hasLiveRuns: hasLiveRuns
     )

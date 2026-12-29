@@ -8875,13 +8875,6 @@ class WordsIt extends Words {
       'I file nelle pagine dei tuoi agenti non ne fanno parte.';
 
   @override
-  String get phoneLinuxNotHere => 'Non su iPhone e iPad';
-
-  @override
-  String get phoneLinuxNotHereWhy =>
-      'iOS non consente alle app di eseguire altri programmi. I tuoi agenti lavorano anche senza, con i file, il web e tutto il resto.';
-
-  @override
   String get phoneLinuxCannot => 'Non su questo telefono';
 
   @override
@@ -13687,11 +13680,11 @@ class WordsIt extends Words {
       'Le vecchie chat si possono ancora leggere.';
 
   @override
-  String get welcomeNoteApple => 'Linux non è in questa versione';
+  String get welcomeNoteAppleLinux => 'Linux has to be installed again';
 
   @override
-  String get welcomeNoteAppleAbout =>
-      'I tuoi agenti non possono più eseguire comandi su questo dispositivo.';
+  String get welcomeNoteAppleLinuxAbout =>
+      'The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.';
 
   @override
   String get whenNow => 'ora';

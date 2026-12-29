@@ -89,7 +89,7 @@ In a Wi-Fi network this connection is not encrypted. Use it where you trust ever
 | Calendar, contacts, location, health, camera, newest photos | yes | yes |
 | Routines that wait for a place | yes | yes |
 | Reminders and shortcuts of the phone | no | yes |
-| Linux (Alpine in PRoot) | yes | no |
+| Linux (Alpine), in which agents run programs | in PRoot | in a machine inside the app |
 | Using the other apps on the phone | yes | no |
 | Reading and answering the notifications of other apps | yes | no |
 
@@ -106,9 +106,9 @@ data. [migration.md](docs/architecture/migration.md) lists what becomes what and
 
 - **Notices while the app is closed on iOS.** iOS ends connections and work when the app leaves the screen. A small relay that you
   can run yourself would wake the phone for a question or a message.
-- **A `phone` command in the Linux of Android**, so that scripts of an agent can use the phone's tools.
+- **A `phone` command in Linux**, so that scripts of an agent can use the phone's tools.
 - **Live calls with more companies** than Google.
-- **Writing Word, Excel and PowerPoint files.** Agents read them today, and write them only with Python on Android.
+- **Writing Word, Excel and PowerPoint files.** Agents read them today, and write them only with Python in Linux.
 - **The official mobile app of Hermes** has not been tried with the phone's gateway.
 
 ## Build it

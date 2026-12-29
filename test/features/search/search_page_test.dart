@@ -86,7 +86,7 @@ void main() {
     );
   });
 
-  testWidgets('finds Linux only where there is Linux', (tester) async {
+  testWidgets('finds Linux on both systems', (tester) async {
     for (final isAndroid in [true, false]) {
       await open(tester, isAndroid: isAndroid);
       await type(tester, 'linux');
@@ -94,7 +94,7 @@ void main() {
         find.byWidgetPredicate(
           (widget) => widget is HitRow && widget.title == 'Linux',
         ),
-        isAndroid ? findsOne : findsNothing,
+        findsOne,
       );
       await tester.pumpWidget(const SizedBox());
     }

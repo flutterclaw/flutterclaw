@@ -38,7 +38,7 @@ your screen lock, and leaves out pictures and recordings.
 ```
 
 Next to this folder the app keeps its own preferences, what you lend to machines, and what it has read from them.
-The Linux of Android is in the storage of the app too.
+Linux is in the storage of the app too.
 
 Keys and tokens are never in these files. They are in the Keychain of iOS or the Keystore of Android and do not
 move to a new phone, so sign in there again.

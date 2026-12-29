@@ -8839,13 +8839,6 @@ class WordsId extends Words {
       'File di halaman agen Anda tidak termasuk di dalamnya.';
 
   @override
-  String get phoneLinuxNotHere => 'Tidak ada di iPhone dan iPad';
-
-  @override
-  String get phoneLinuxNotHereWhy =>
-      'iOS tidak mengizinkan aplikasi menjalankan program lain. Agen Anda tetap bisa bekerja dengan file, web, dan semua hal lain tanpa program itu.';
-
-  @override
   String get phoneLinuxCannot => 'Tidak bisa di ponsel ini';
 
   @override
@@ -13588,11 +13581,11 @@ class WordsId extends Words {
   String get welcomeNoteSignalAbout => 'Chat lama masih ada untuk dibaca.';
 
   @override
-  String get welcomeNoteApple => 'Linux tidak ada di versi ini';
+  String get welcomeNoteAppleLinux => 'Linux has to be installed again';
 
   @override
-  String get welcomeNoteAppleAbout =>
-      'Agen Anda tidak bisa lagi menjalankan perintah di perangkat ini.';
+  String get welcomeNoteAppleLinuxAbout =>
+      'The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.';
 
   @override
   String get whenNow => 'baru saja';

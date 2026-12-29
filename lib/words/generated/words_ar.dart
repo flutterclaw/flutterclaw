@@ -8930,13 +8930,6 @@ class WordsAr extends Words {
       'الملفات الموجودة في صفحات وكلائك ليست جزءًا منه.';
 
   @override
-  String get phoneLinuxNotHere => 'غير متوفر على iPhone وiPad';
-
-  @override
-  String get phoneLinuxNotHereWhy =>
-      'لا يسمح iOS للتطبيقات بتشغيل برامج أخرى. يعمل وكلاؤك مع الملفات والويب وكل ما عدا ذلك من دونها.';
-
-  @override
   String get phoneLinuxCannot => 'غير متوفر على هذا الهاتف';
 
   @override
@@ -13866,11 +13859,11 @@ class WordsAr extends Words {
       'المحادثات القديمة ما زالت موجودة للقراءة.';
 
   @override
-  String get welcomeNoteApple => 'Linux غير متوفر في هذا الإصدار';
+  String get welcomeNoteAppleLinux => 'Linux has to be installed again';
 
   @override
-  String get welcomeNoteAppleAbout =>
-      'لم يعد بإمكان وكلائك تشغيل الأوامر على هذا الجهاز.';
+  String get welcomeNoteAppleLinuxAbout =>
+      'The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.';
 
   @override
   String get whenNow => 'الآن';

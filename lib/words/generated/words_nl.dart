@@ -8871,13 +8871,6 @@ class WordsNl extends Words {
       'De bestanden op de pagina’s van je agents horen er niet bij.';
 
   @override
-  String get phoneLinuxNotHere => 'Niet op iPhone en iPad';
-
-  @override
-  String get phoneLinuxNotHereWhy =>
-      'iOS laat apps geen andere programma’s draaien. Je agents werken ook zonder met bestanden, het web en al het andere.';
-
-  @override
   String get phoneLinuxCannot => 'Niet op deze telefoon';
 
   @override
@@ -13679,11 +13672,11 @@ class WordsNl extends Words {
   String get welcomeNoteSignalAbout => 'De oude chats kun je nog lezen.';
 
   @override
-  String get welcomeNoteApple => 'Linux zit niet in deze versie';
+  String get welcomeNoteAppleLinux => 'Linux has to be installed again';
 
   @override
-  String get welcomeNoteAppleAbout =>
-      'Je agents kunnen op dit apparaat geen commando’s meer uitvoeren.';
+  String get welcomeNoteAppleLinuxAbout =>
+      'The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.';
 
   @override
   String get whenNow => 'nu';

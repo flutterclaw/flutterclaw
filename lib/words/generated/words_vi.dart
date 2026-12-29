@@ -8818,13 +8818,6 @@ class WordsVi extends Words {
       'Các tệp trên trang của trợ lý không nằm trong đó.';
 
   @override
-  String get phoneLinuxNotHere => 'Không có trên iPhone và iPad';
-
-  @override
-  String get phoneLinuxNotHereWhy =>
-      'iOS không cho ứng dụng chạy chương trình khác. Các trợ lý vẫn làm việc với tệp, web và mọi thứ khác mà không cần chúng.';
-
-  @override
   String get phoneLinuxCannot => 'Không có trên điện thoại này';
 
   @override
@@ -13545,11 +13538,11 @@ class WordsVi extends Words {
   String get welcomeNoteSignalAbout => 'Các đoạn chat cũ vẫn còn để đọc.';
 
   @override
-  String get welcomeNoteApple => 'Phiên bản này không có Linux';
+  String get welcomeNoteAppleLinux => 'Linux has to be installed again';
 
   @override
-  String get welcomeNoteAppleAbout =>
-      'Các trợ lý không còn chạy được lệnh trên thiết bị này.';
+  String get welcomeNoteAppleLinuxAbout =>
+      'The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.';
 
   @override
   String get whenNow => 'vừa xong';

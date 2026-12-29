@@ -36,6 +36,9 @@ final class Leases {
   /// The first lease was taken (false) or the last one is over (true).
   var onEmptyChanged: ((Bool) -> Void)?
 
+  /// The app is not on the screen and nothing holds it any more, so the system may suspend it soon.
+  var onFree: (() -> Void)?
+
   /// Not a lease of Dart: see `holdBriefly`.
   private static var wakeId: String { "native.wake" }
 
@@ -105,6 +108,7 @@ final class Leases {
   func didEnterBackground() {
     isInBackground = true
     holdTimeIfNeeded()
+    tellIfFree()
   }
 
   func willEnterForeground() {
@@ -131,6 +135,7 @@ final class Leases {
 
   func lose(_ lost: Cover) {
     cover.remove(lost)
+    guard !isEmpty else { return tellIfFree() }
     guard isInBackground, cover.isEmpty, !isExtended else { return }
     isEndingAll = true
     defer { isEndingAll = false }
@@ -172,8 +177,15 @@ final class Leases {
     release(id)
   }
 
+  /// Whatever covers more than the usual seconds, such as a background task, keeps the app awake also
+  /// while no lease is held.
+  private func tellIfFree() {
+    if isInBackground, isEmpty, cover.subtracting(.time).isEmpty { onFree?() }
+  }
+
   private func becameEmpty() {
     onEmptyChanged?(true)
+    tellIfFree()
     // Dart may write down what it did with the last bit of the time. The end of the time itself
     // ends the assertion in any case.
     guard cover.contains(.time) else { return }

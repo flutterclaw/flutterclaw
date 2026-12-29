@@ -117,7 +117,5 @@
   "welcomeNoteBrowser": "ウェブサイトにもう一度サインインしてください",
   "welcomeNoteBrowserAbout": "エージェントのブラウザでサインインしていた状態は引き継がれませんでした。",
   "welcomeNoteSignal": "Signalの新しいメッセージは新しいチャットになります",
-  "welcomeNoteSignalAbout": "以前のチャットは引き続き読むことができます。",
-  "welcomeNoteApple": "このバージョンにはLinuxがありません",
-  "welcomeNoteAppleAbout": "このデバイスでは、エージェントはコマンドを実行できなくなりました。"
+  "welcomeNoteSignalAbout": "以前のチャットは引き続き読むことができます。"
 }

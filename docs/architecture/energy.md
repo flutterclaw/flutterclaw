@@ -259,6 +259,23 @@ The Live Activity of a run says after five minutes without news that it does not
 things stand. While the process is awake the app renews it before that, without a change
 to show. Once iOS suspends the app nobody does, and then the words are true.
 
+## Linux on an iPhone
+
+The Linux of an iPhone is an emulated machine in the process of the app (`MachineRoom`). It costs memory and, while a
+program computes, a core of the processor. So it is on only when somebody needs it:
+
+- It starts with the first command and is switched off three minutes after the last command and the last process that a
+  command left in the background. While such processes live, the app looks every 10 seconds whether they still do.
+- When iOS warns that memory is short, it is switched off at once if nothing runs in it.
+- A command holds the app like other work: by the lease of its turn, or one of its own when another machine sent it
+  (`AwakeShell`). As long as something keeps the app awake in the background, programs run on there. An iPhone that is
+  [held](#an-iphone-behind-other-apps) behind other apps is awake all the time.
+- When nothing holds the app any more, everything in the machine is ended, its disk is written and it is switched off
+  before iOS suspends the app (`Leases.onFree`). A process that a command left in the background ends with it.
+- An installation asks for the same time of its own as a turn that the user started with a tap. If iOS ends it all the same, it
+  goes on when the app is on the screen again; what was downloaded is still there.
+- The machine has 256 MB, or 512 MB to 1 GB on an iPhone with at least 8 or 12 GB. What it uses counts as memory of the app.
+
 ## During a live call
 
 A call keeps the microphone, the loudspeaker and one connection open. It goes on without the screen: on Android with the
@@ -370,6 +387,7 @@ count every timer that fires.
 | Telegram | 72 | A request is held for 50 s, the longest Telegram allows |
 | Signal over a socket | 0 | |
 | Signal with a server in the mode `normal` | 120 | It has to be asked, and holds a request for 30 s |
+| Linux on an iPhone, off | 0 | It is off three minutes after its last use. While a program runs there in the background the app looks 360 times an hour, but the program itself keeps the processor busier than that |
 | The pulse of the service on Android | 2 to 6 | See [Reliability](#reliability). Not in the tests of the packages, which have no Android |
 
 The counts are timers and requests of ours. Packets that others send, such as pings

@@ -76,7 +76,10 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   watch, on Android now too, and go on when you leave the app.
 - **More of the phone.** Alarms and timers, the torch, steps and activity, changing and deleting events, reminders on iOS, and
   health data that works on Android.
-- **A home for each agent in Linux** (Android). Agents, and machines that borrow the phone, do not see what others keep in
+- **A new Linux on iPhone and iPad.** Agents install programs and run them there, as on Android. It is a small machine inside the
+  app that sleeps when nobody needs it. Install it once under **Server**, **Linux**; what your agents kept in the old one
+  moves in.
+- **A home for each agent in Linux.** Agents, and machines that borrow the phone, do not see what others keep in
   their home folder and their temporary files.
 - **Back from version 1.** Agents send notifications, download files, read a PDF or a QR code in a picture, search for
   pictures, write what they say into a sound file, create other agents, find skills, connect services (MCP), hand a task to another agent or model, and
@@ -117,10 +120,9 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 
 ### Removed
 
-- The Linux virtual machine on iOS. It was slow, used a lot of energy and memory, and Apple does not allow what made it useful.
-- E-mail accounts.
+- E-mail accounts, and Perplexity as a search service.
 - Services (MCP) that are started by a command. Services with an HTTP address work, also over the old SSE transport.
-- The tool that wrote spreadsheets. On Android an agent can use Python for it.
+- The tool that wrote spreadsheets. With Linux an agent can use Python for it.
 
 ### Coming from version 1
 

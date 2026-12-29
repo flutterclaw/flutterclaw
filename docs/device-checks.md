@@ -134,6 +134,19 @@ Repeat 28 and 29 with the oldest iPhone there is.
 46. Turn off pictures for a tab and open a page with many: none appears, and the text does. Tell a map a place: it shows it, and
     the phone asks for no permission.
 
+These are about Linux on an iPhone, with the oldest one there is and with a new one:
+
+- Install it under *Server*, *Linux*, once with the app in front and once leaving the app as soon as the first percents show. The
+  second time it goes on behind other apps, or when the app is opened again, and ends with *Alpine* and its version.
+- Let an agent write a Python script and run it, install a program with `apk add`, and work with a file of its workspace. The
+  files page shows what the command wrote.
+- Let an agent start `sleep 600` in the background and go to the home screen for ten minutes. The app is not ended by iOS, and the
+  next command works.
+- Open a camera and a large game while a command runs. The app may be ended, but Linux still starts afterwards.
+- Update from version 1 with something in its Linux. "What moved in" says that Linux has to be installed again. After that
+  `ls ~/flutterclaw-1` shows the old files.
+- Look at *Battery* in the settings after a day on which nobody used Linux. Nothing of it shows.
+
 ## Only Android
 
 47. Open the camera, the photo picker, the file chooser and the share sheet, each from an agent and from the chat, with "Don't keep

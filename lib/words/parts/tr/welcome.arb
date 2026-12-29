@@ -117,7 +117,5 @@
   "welcomeNoteBrowser": "Web sitelerinde yeniden oturum açın",
   "welcomeNoteBrowserAbout": "Ajanlarınızın tarayıcısındaki açık oturumlar taşınmadı.",
   "welcomeNoteSignal": "Yeni Signal mesajları yeni sohbet başlatır",
-  "welcomeNoteSignalAbout": "Eski sohbetler okunmak üzere hâlâ duruyor.",
-  "welcomeNoteApple": "Bu sürümde Linux yok",
-  "welcomeNoteAppleAbout": "Ajanlarınız artık bu cihazda komut çalıştıramaz."
+  "welcomeNoteSignalAbout": "Eski sohbetler okunmak üzere hâlâ duruyor."
 }

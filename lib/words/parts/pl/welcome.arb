@@ -117,7 +117,5 @@
   "welcomeNoteBrowser": "Zaloguj się ponownie na stronach",
   "welcomeNoteBrowserAbout": "Logowania z przeglądarki Twoich agentów nie zostały przeniesione.",
   "welcomeNoteSignal": "Nowe wiadomości Signal zaczynają nowe czaty",
-  "welcomeNoteSignalAbout": "Stare czaty nadal można czytać.",
-  "welcomeNoteApple": "W tej wersji nie ma Linuksa",
-  "welcomeNoteAppleAbout": "Twoi agenci nie mogą już wykonywać poleceń na tym urządzeniu."
+  "welcomeNoteSignalAbout": "Stare czaty nadal można czytać."
 }

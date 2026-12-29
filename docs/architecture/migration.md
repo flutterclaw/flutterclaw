@@ -116,7 +116,7 @@ copied. No more than one line of a transcript is in memory at a time.
 | Conversations before a reset | Ended sessions that lead to the present one |
 | Session key `telegram:123` | `agent:default:telegram:direct:123`, or `group` when the chat id is one. The ids of Discord do not say, so its old chats count as direct ones. Their ids are kept, and one that proves to be a channel of a server with its first message is turned on for every message there, as it was |
 | Images and documents inside messages | `media/` |
-| The home directory in Linux | The home of `default` there, when Linux is installed again. All agents had one in version 1 |
+| The home directory in Linux | The home of `default` there, when Linux is installed again; on an iPhone its directory `flutterclaw-1`. All agents had one in version 1 |
 | `SOUL.md`, `IDENTITY.md` | `SOUL.md`; name and emoji go to `agent.json` |
 | `BOOTSTRAP.md` | Not copied. If it says something, the first conversation was not finished, and the agent [goes on with it](runtime.md#the-first-conversation) in the next empty chat. Version 1 had told it to empty the file at the end |
 | `USER.md`, `memory/MEMORY.md` | `memories/USER.md`, `memories/MEMORY.md`, split into entries |
@@ -140,8 +140,8 @@ stays as it is; version 1 never sent one.
 
 What a user made or set up and will miss is told after the update, by name where there is one
 (`leftover_import.dart`): rules, watchers and places without a successor, the action center, plugins,
-browser sign-ins, old Signal chats and the search service. The rest is only listed here. That there is
-no Linux on iOS, the app says there itself.
+browser sign-ins, old Signal chats and the search service. Whoever comes from an iPhone or iPad also reads that
+Linux has to be installed once more, until it is. The rest is only listed here.
 
 The app for Android has the id and the key of version 1, so it is installed over it and over every version
 2, and the rights that the user gave stay. The names of the services that the user switches on in the
@@ -166,8 +166,9 @@ settings must not change, because Android keeps the switch by the name.
   and `/rewind` work as before.
 - Provider cookies, and the browser profiles of version 1: every agent has one of its own now, and the user signs in
   there once more.
-- Everything the iOS virtual machine contained. It was removed with version 2; see the
-  changelog. There is no Linux on iOS.
+- What was installed in the Linux of an iPhone. Version 1 had one for another processor. The files of its machine are
+  deleted at the first start, and Linux is installed again when the user wants it. Its home directory and the files it
+  shared with the app then move to `flutterclaw-1` in the home of `default` (`OldSandbox.swift`).
 
 Version 1 listed Perplexity as a search service, but its code only answered that it was not yet implemented, so nothing
 is lost with it. Whoever had turned it on is told that the agents search with another service.

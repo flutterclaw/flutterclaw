@@ -8758,13 +8758,6 @@ class WordsTh extends Words {
       'ไฟล์ในหน้าของเอเจนต์ไม่ได้เป็นส่วนหนึ่งของ Linux';
 
   @override
-  String get phoneLinuxNotHere => 'ไม่มีบน iPhone และ iPad';
-
-  @override
-  String get phoneLinuxNotHereWhy =>
-      'iOS ไม่ให้แอปเรียกใช้โปรแกรมอื่น เอเจนต์ของคุณทำงานกับไฟล์ เว็บ และอย่างอื่นได้ทั้งหมดโดยไม่ต้องมีโปรแกรมเหล่านั้น';
-
-  @override
   String get phoneLinuxCannot => 'ไม่มีบนโทรศัพท์เครื่องนี้';
 
   @override
@@ -13456,11 +13449,11 @@ class WordsTh extends Words {
   String get welcomeNoteSignalAbout => 'แชทเก่ายังเปิดอ่านได้';
 
   @override
-  String get welcomeNoteApple => 'เวอร์ชันนี้ไม่มี Linux';
+  String get welcomeNoteAppleLinux => 'Linux has to be installed again';
 
   @override
-  String get welcomeNoteAppleAbout =>
-      'เอเจนต์ของคุณรันคำสั่งบนอุปกรณ์เครื่องนี้ไม่ได้อีกแล้ว';
+  String get welcomeNoteAppleLinuxAbout =>
+      'The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.';
 
   @override
   String get whenNow => 'เมื่อสักครู่';

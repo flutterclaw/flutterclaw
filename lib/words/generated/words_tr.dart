@@ -8867,13 +8867,6 @@ class WordsTr extends Words {
       'Ajanlarınızın sayfalarındaki dosyalar bunun parçası değil.';
 
   @override
-  String get phoneLinuxNotHere => 'iPhone ve iPad’de yok';
-
-  @override
-  String get phoneLinuxNotHereWhy =>
-      'iOS, uygulamaların başka programlar çalıştırmasına izin vermez. Ajanlarınız onlar olmadan da dosyalarla, web ile ve diğer her şeyle çalışır.';
-
-  @override
   String get phoneLinuxCannot => 'Bu telefonda yok';
 
   @override
@@ -13657,11 +13650,11 @@ class WordsTr extends Words {
       'Eski sohbetler okunmak üzere hâlâ duruyor.';
 
   @override
-  String get welcomeNoteApple => 'Bu sürümde Linux yok';
+  String get welcomeNoteAppleLinux => 'Linux has to be installed again';
 
   @override
-  String get welcomeNoteAppleAbout =>
-      'Ajanlarınız artık bu cihazda komut çalıştıramaz.';
+  String get welcomeNoteAppleLinuxAbout =>
+      'The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.';
 
   @override
   String get whenNow => 'şimdi';

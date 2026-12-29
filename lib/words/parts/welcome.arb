@@ -210,6 +210,8 @@
   "welcomeNoteBrowserAbout": "What the browser of your agents was signed in to was not moved.",
   "welcomeNoteSignal": "New Signal messages start new chats",
   "welcomeNoteSignalAbout": "The old chats are still there to read.",
-  "welcomeNoteApple": "Linux is not in this version",
-  "welcomeNoteAppleAbout": "Your agents can’t run commands on this device any more."
+  "welcomeNoteAppleLinux": "Linux has to be installed again",
+  "@welcomeNoteAppleLinux": {"description": "Title of a note on an iPhone whose old version had Linux"},
+  "welcomeNoteAppleLinuxAbout": "The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.",
+  "@welcomeNoteAppleLinuxAbout": {"description": "“One” is the Linux system in this app"}
 }

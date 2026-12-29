@@ -117,7 +117,5 @@
   "welcomeNoteBrowser": "سجّل الدخول إلى المواقع من جديد",
   "welcomeNoteBrowserAbout": "لم يُنقل ما كان متصفح وكلائك قد سجّل الدخول إليه.",
   "welcomeNoteSignal": "رسائل Signal الجديدة تبدأ محادثات جديدة",
-  "welcomeNoteSignalAbout": "المحادثات القديمة ما زالت موجودة للقراءة.",
-  "welcomeNoteApple": "Linux غير متوفر في هذا الإصدار",
-  "welcomeNoteAppleAbout": "لم يعد بإمكان وكلائك تشغيل الأوامر على هذا الجهاز."
+  "welcomeNoteSignalAbout": "المحادثات القديمة ما زالت موجودة للقراءة."
 }
