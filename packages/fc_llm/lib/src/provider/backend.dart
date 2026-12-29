@@ -1,6 +1,7 @@
 import 'package:meta/meta.dart';
 
 import '../model/client.dart';
+import '../model/error.dart';
 import '../model/live.dart';
 import '../model/media_work.dart';
 import '../model/model_info.dart';
@@ -111,9 +112,16 @@ abstract interface class LlmBackend
   /// revoked key or an empty balance.
   LlmProblem? problemOf(String providerId);
 
+  /// The credentials of a provider that are not used for a while after a
+  /// failure, by their id.
+  Map<String, CredentialRest> restsOf(String providerId);
+
   /// Forgets cooldowns and problems, after the user changed something.
   void resetHealth(String providerId);
 }
+
+/// Until when a credential is left alone, and what happened.
+typedef CredentialRest = ({DateTime until, LlmFailure failure});
 
 /// A failure that waits for the user.
 @immutable

@@ -19,6 +19,7 @@ final class CredentialHint {
     required this.label,
     required this.isSignIn,
     this.keyEnd,
+    this.isPaused = false,
   });
 
   final String id;
@@ -31,6 +32,7 @@ final class CredentialHint {
   /// The last characters of a key. Null for a sign-in, and for a key so short
   /// that they would give it away.
   final String? keyEnd;
+  final bool isPaused;
 }
 
 /// Credentials of model providers in the keychain, one entry per provider that
@@ -60,6 +62,7 @@ final class CredentialVault {
           label: json.str('label') ?? '',
           isSignIn: json.flag('sign_in'),
           keyEnd: json.str('key_end'),
+          isPaused: json.flag('paused'),
         ),
     ];
   }
@@ -76,7 +79,7 @@ final class CredentialVault {
       _locked(providerId, () => _read(providerId));
 
   /// Adds or replaces a credential. A key that is already there keeps its id,
-  /// and as a reserve also its place.
+  /// its name and as a reserve also its place, and is in use again.
   ///
   /// When the keychain cannot be read, the error goes to the caller and nothing
   /// is written: the entry may hold accounts that would be lost.
@@ -90,7 +93,13 @@ final class CredentialVault {
           other.id == credential.id ||
           other.host == credential.host && other.secret == credential.secret,
     );
-    final saved = index < 0 ? credential : _withId(credential, all[index].id);
+    final saved = index < 0
+        ? credential
+        : _copy(
+            credential,
+            id: all[index].id,
+            label: credential.label ?? all[index].label,
+          );
     if (index >= 0) all.removeAt(index);
     await _write(credential.providerId, switch (place) {
       KeyPlace.only => [saved],
@@ -107,9 +116,38 @@ final class CredentialVault {
         final all = await _read(credential.providerId);
         final index = all.indexWhere((other) => other.id == credential.id);
         if (index < 0) return;
-        all[index] = credential;
+        // The user may have changed these while the token was on its way.
+        all[index] = _copy(
+          credential,
+          label: all[index].label ?? credential.label,
+          isPaused: all[index].isPaused,
+        );
         await _write(credential.providerId, all);
       });
+
+  /// Changes what the user says about a credential. An empty [label] takes the
+  /// name away.
+  Future<void> change(
+    String providerId,
+    String credentialId, {
+    String? label,
+    bool? isPaused,
+  }) => _locked(providerId, () async {
+    final all = await _read(providerId);
+    final index = all.indexWhere((it) => it.id == credentialId);
+    if (index < 0) return;
+    final old = all[index];
+    all[index] = _copy(
+      old,
+      label: switch (label) {
+        null => old.label,
+        '' => null,
+        _ => label,
+      },
+      isPaused: isPaused ?? old.isPaused,
+    );
+    await _write(providerId, all);
+  });
 
   Future<void> remove(String providerId, String credentialId) =>
       _locked(providerId, () async {
@@ -171,6 +209,7 @@ final class CredentialVault {
                     'sign_in': true
                   else
                     'key_end': _endOf(credential),
+                  if (credential.isPaused) 'paused': true,
                 }),
             ],
           });
@@ -201,8 +240,13 @@ final class CredentialVault {
     return key.length < 16 ? null : key.substring(key.length - 4);
   }
 
-  static Credential _withId(Credential credential, String id) => Credential(
-    id: id,
+  static Credential _copy(
+    Credential credential, {
+    required String? label,
+    String? id,
+    bool isPaused = false,
+  }) => Credential(
+    id: id ?? credential.id,
     providerId: credential.providerId,
     host: credential.host,
     kind: credential.kind,
@@ -210,7 +254,8 @@ final class CredentialVault {
     refreshToken: credential.refreshToken,
     expiresAt: credential.expiresAt,
     accountId: credential.accountId,
-    label: credential.label,
+    label: label,
+    isPaused: isPaused,
   );
 
   static JsonMap _encode(Credential credential) => withoutNulls({
@@ -222,6 +267,7 @@ final class CredentialVault {
     'expires_at': credential.expiresAt?.epochSeconds,
     'account_id': credential.accountId,
     'label': credential.label,
+    if (credential.isPaused) 'paused': true,
   });
 
   static Credential? _decode(JsonMap json, String providerId) {
@@ -245,6 +291,7 @@ final class CredentialVault {
       },
       accountId: json.str('account_id'),
       label: json.str('label'),
+      isPaused: json.flag('paused'),
     );
   }
 }

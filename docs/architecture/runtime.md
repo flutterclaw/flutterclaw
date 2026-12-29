@@ -166,6 +166,8 @@ too when nobody but the phone was to do it.
 
 `image_generate` uses the first account that makes pictures (`image_gen.*`) and is not
 offered without one. It makes at most four pictures for a call and eight for a turn.
+The model in `image_gen.model` may be one of any account whose server has the interface
+of OpenAI, and the agent may name another one of the user's models and a quality.
 A provider that refuses a picture is not followed by another one. The costs of both
 are booked on the chat like those of any call.
 

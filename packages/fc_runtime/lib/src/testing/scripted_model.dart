@@ -241,6 +241,10 @@ final class ScriptedModel with ScriptedLive implements LlmBackend {
   LlmProblem? problemOf(String providerId) => _base.problemOf(providerId);
 
   @override
+  Map<String, CredentialRest> restsOf(String providerId) =>
+      _base.restsOf(providerId);
+
+  @override
   void resetHealth(String providerId) => _base.resetHealth(providerId);
 
   /// Does nothing, so that the script goes on after a restart of the runtime.

@@ -304,6 +304,20 @@ void main() {
     });
   });
 
+  testWidgets('a group of tools opens to a rule for each', (tester) async {
+    await app.pump(tester, at: at(const [AskingSpot('phone', 'default')]));
+    await tester.reach('Rules for all agents');
+    await tester.reach('Web search');
+    expect(find.text('All of these'), findsOneWidget);
+    await tester.reach('Read web pages');
+    await tester.tap(find.text('Never').last);
+    await tester.pumpAndSettle();
+    expect(app.thisPhone.settings['approvals.tools'], {'web_extract': 'deny'});
+    await app.leave(tester);
+    expect(find.text('Differs'), findsOneWidget);
+    expect(find.text('Other rules'), findsNothing);
+  });
+
   group('a new agent', () {
     const cover = Place(covers: [NewAgentCover()]);
 

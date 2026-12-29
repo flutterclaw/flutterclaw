@@ -924,6 +924,49 @@ class WordsZh extends Words {
   String get accountsKeyReserve => '需要时接替';
 
   @override
+  String get accountsKeyPaused => 'Paused';
+
+  @override
+  String get accountsKeyPause => 'Pause';
+
+  @override
+  String get accountsKeyResume => 'Use again';
+
+  @override
+  String accountsKeyRestsRefused(String time) {
+    return 'Refused. Tried again at $time';
+  }
+
+  @override
+  String accountsKeyRestsLimit(String time) {
+    return 'Reached its limit. Tried again at $time';
+  }
+
+  @override
+  String accountsKeyRestsCredit(String time) {
+    return 'No credit left. Tried again at $time';
+  }
+
+  @override
+  String accountsKeyRestsOther(String time) {
+    return 'It did not work. Tried again at $time';
+  }
+
+  @override
+  String get accountsKeyName => 'Name';
+
+  @override
+  String get accountsKeyNameHint => 'Such as “Work”. Optional';
+
+  @override
+  String get accountsKeyNameWhy => 'Only you see this name.';
+
+  @override
+  String accountsKeyMore(String key) {
+    return 'Options for $key';
+  }
+
+  @override
   String get accountsKeyAdd => '添加密钥';
 
   @override
@@ -1765,6 +1808,16 @@ class WordsZh extends Words {
       '规则适用于本机上的每个智能体。已对某个智能体关闭的功能仍保持关闭。多条规则同时适用时，以最严格的为准。定时任务运行时无人可问，因此“询问”在那里等于不允许。';
 
   @override
+  String get agentsRulesDiffer => 'Differs';
+
+  @override
+  String get agentsRulesWhole => 'All of these';
+
+  @override
+  String get agentsRulesWholeMore =>
+      'A choice for all takes the place of those below.';
+
+  @override
   String get agentsRulesOther => '其他规则';
 
   @override
@@ -2041,6 +2094,42 @@ class WordsZh extends Words {
   String agentsSkillLacksSystem(String system) {
     return '适用于 $system';
   }
+
+  @override
+  String get agentsSkillAdapt => 'Adapt it to this phone';
+
+  @override
+  String agentsSkillAdaptMore(String name) {
+    return '$name rewrites the instructions so that they work without it. You see the changes first.';
+  }
+
+  @override
+  String agentsSkillAdapting(String name) {
+    return '$name is rewriting the instructions. This can take a few minutes.';
+  }
+
+  @override
+  String agentsSkillAdaptLook(String name) {
+    return 'This is what $name would change. The original stays in the trash for 30 days.';
+  }
+
+  @override
+  String get agentsSkillAdaptStill => 'This one also needs something first:';
+
+  @override
+  String get agentsSkillAdaptUse => 'Use the new one';
+
+  @override
+  String get agentsSkillAdaptKeep => 'Keep the original';
+
+  @override
+  String get agentsSkillAdapted => 'The skill is adapted to this phone';
+
+  @override
+  String get agentsSkillAdaptNot => 'It can’t be adapted';
+
+  @override
+  String get agentsSkillAdaptSame => 'No change would help here.';
 
   @override
   String get agentsSkillFound => '检查发现的问题';
@@ -12059,6 +12148,9 @@ class WordsZh extends Words {
 
   @override
   String get toolsetDoReadPages => '阅读网页';
+
+  @override
+  String get toolsetDoDownload => 'Download files';
 
   @override
   String get toolsetDoLookAtPictures => '查看图片';

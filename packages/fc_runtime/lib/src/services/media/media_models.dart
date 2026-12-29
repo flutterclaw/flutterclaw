@@ -116,7 +116,7 @@ bool _hasKey(ProviderView provider) =>
     provider.isConfigured &&
     (!const {'openai', 'xai'}.contains(provider.id) ||
         provider.keys.isEmpty ||
-        provider.keys.any((key) => !key.isSignedIn));
+        provider.keys.any((key) => !key.isSignedIn && !key.isPaused));
 
 MediaModel? _modelOf(
   Kernel kernel,

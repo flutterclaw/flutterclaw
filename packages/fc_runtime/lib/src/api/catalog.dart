@@ -170,6 +170,27 @@ enum SkillNeedKind {
   tools,
 }
 
+/// How a skill could be rewritten so that it works on this phone.
+typedef SkillProposal = ({
+  /// The `SKILL.md` it was made from.
+  String original,
+
+  /// The new one. Null when the model sees no way.
+  String? text,
+
+  /// From one to the other, in the unified format.
+  String changes,
+
+  /// Why there is no [text], in the words of the model.
+  String? reason,
+
+  /// What also the new one would not find here.
+  SkillNeed? stillNeeds,
+
+  /// What the check says about the new one.
+  List<String> warnings,
+});
+
 /// A skill that can be installed.
 @immutable
 final class SkillListing {
@@ -366,9 +387,11 @@ final class ProviderKey {
     this.isSignedIn = false,
     this.keyEnd,
     this.hasProblem = false,
+    this.isPaused = false,
+    this.rest,
   });
 
-  /// For `ModelService.removeKey`.
+  /// For `ModelService.removeKey` and `changeKey`.
   final String id;
 
   /// The account, a name somebody gave it, or the key with its middle hidden.
@@ -380,6 +403,12 @@ final class ProviderKey {
 
   /// It is the one that [ProviderView.problem] is about.
   final bool hasProblem;
+
+  /// The user keeps it, but it is not used.
+  final bool isPaused;
+
+  /// Set after it failed: it is tried again later, and the others go first.
+  final CredentialRest? rest;
 }
 
 /// A model provider and whether it works.

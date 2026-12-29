@@ -36,7 +36,8 @@ private, needs your yes to write, and can do nothing else.
 Open an agent, **What it can use**, and switch a group off. The headings below are the names of the groups.
 **Server**, **What agents can use** shows what your phone allows the app.
 
-For all agents at once, open **When it asks**, **Rules for all agents**, and choose for each group:
+For all agents at once, open **When it asks**, **Rules for all agents**, and choose for each group, or open a group and
+choose for each thing it can do, such as **Read web pages**:
 
 - **No rule**: what is set for each agent counts.
 - **Allow**: it runs without a question, also in routines. A purchase and installing a skill still ask. For **Terminal** that means
@@ -47,9 +48,13 @@ For all agents at once, open **When it asks**, **Rules for all agents**, and cho
 What is switched off for one agent stays off, whatever a rule allows. When several rules are about one tool, the
 strictest one counts, and a group says so when another rule decides about it. In a routine nobody can be asked, so
 **Ask** means no there. What you allowed one agent for good stays in its list, with a note while it has no effect: a rule
-for all agents overrules it, its group is off, or its service has changed what the tool does. Rules for a single tool or a
-pattern are listed under **Other rules**. You make them under **Settings**, **Advanced**, `approvals.tools`. A rule that
+for all agents overrules it, its group is off, or its service has changed what the tool does. When you allow one thing in
+a group that has a stricter rule, that rule stays with everything else in the group. Rules for a pattern are listed under
+**Other rules**. You make them under **Settings**, **Advanced**, `approvals.tools`. A rule that
 makes no sense forbids everything, until you correct or remove it.
+
+A skill that was made for a computer says what it does not find here. **Adapt it to this phone** on its page lets the agent
+rewrite it. You see what changes, and the original stays in the trash for 30 days.
 
 Commands that must never run go under **Settings**, **Advanced**, `approvals.deny`.
 

@@ -935,6 +935,75 @@
   "@accountsKeyReserve": {
     "description": "Below the other keys of a list"
   },
+  "accountsKeyPaused": "Paused",
+  "@accountsKeyPaused": {
+    "description": "Below a key of a list that the user has paused, so that it is not used"
+  },
+  "accountsKeyPause": "Pause",
+  "@accountsKeyPause": {
+    "description": "Button: keep this key without using it"
+  },
+  "accountsKeyResume": "Use again",
+  "@accountsKeyResume": {
+    "description": "Button: use a key again that was paused"
+  },
+  "accountsKeyRestsRefused": "Refused. Tried again at {time}",
+  "@accountsKeyRestsRefused": {
+    "description": "Below a key of a list that the company did not accept. time is such as “14:02”",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsKeyRestsLimit": "Reached its limit. Tried again at {time}",
+  "@accountsKeyRestsLimit": {
+    "description": "Below a key of a list. time is such as “14:02”",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsKeyRestsCredit": "No credit left. Tried again at {time}",
+  "@accountsKeyRestsCredit": {
+    "description": "Below a key of a list. time is such as “14:02”",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsKeyRestsOther": "It did not work. Tried again at {time}",
+  "@accountsKeyRestsOther": {
+    "description": "Below a key of a list. time is such as “14:02”",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsKeyName": "Name",
+  "@accountsKeyName": {
+    "description": "Label of a field: what the user calls a key"
+  },
+  "accountsKeyNameHint": "Such as “Work”. Optional",
+  "@accountsKeyNameHint": {
+    "description": "In the empty field for the name of a key"
+  },
+  "accountsKeyNameWhy": "Only you see this name.",
+  "@accountsKeyNameWhy": {
+    "description": "Below the title “Rename”, about the name of a key"
+  },
+  "accountsKeyMore": "Options for {key}",
+  "@accountsKeyMore": {
+    "description": "Label of a button that opens a menu. key is such as “Key ending in 3fA9”.",
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
   "accountsKeyAdd": "Add another key",
   "accountsKeyAdded": "Key added",
   "@accountsKeyAdded": {
@@ -1925,11 +1994,23 @@
   "@agentsRulesAllMore": {
     "description": "Quotes agentsRuleAsk"
   },
+  "agentsRulesDiffer": "Differs",
+  "@agentsRulesDiffer": {
+    "description": "At the end of a row for a group of tools, such as “Web search”, whose tools do not all have the same rule. In its place can stand “Allow”, “Ask”, “Never” or “No rule”"
+  },
+  "agentsRulesWhole": "All of these",
+  "@agentsRulesWhole": {
+    "description": "Row above a list of things an agent can do: the rule for all of them"
+  },
+  "agentsRulesWholeMore": "A choice for all takes the place of those below.",
+  "@agentsRulesWholeMore": {
+    "description": "Below the row “All of these”, above a list of things with a rule each"
+  },
   "agentsRulesOther": "Other rules",
   "@agentsRulesOther": {
     "description": "Header above the last group: rules about a single tool, or about a pattern such as mcp-*"
   },
-  "agentsRulesOtherMore": "You make these in the advanced settings, for one tool or for several at once.",
+  "agentsRulesOtherMore": "These were made in the advanced settings.",
   "@agentsRulesOtherMore": {
     "description": "Below the group “Other rules”"
   },
@@ -2255,6 +2336,61 @@
       }
     },
     "description": "Why a skill can’t be used on another machine. system is an operating system such as macOS"
+  },
+  "agentsSkillAdapt": "Adapt it to this phone",
+  "@agentsSkillAdapt": {
+    "description": "Button and title: the agent rewrites the instructions of a skill that was made for a computer. “It” is the skill"
+  },
+  "agentsSkillAdaptMore": "{name} rewrites the instructions so that they work without it. You see the changes first.",
+  "@agentsSkillAdaptMore": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "description": "Below “Adapt it to this phone”. The name is that of an agent. “Without it” is what the skill needs and this phone lacks, listed above"
+  },
+  "agentsSkillAdapting": "{name} is rewriting the instructions. This can take a few minutes.",
+  "@agentsSkillAdapting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "description": "While an agent rewrites the instructions of a skill"
+  },
+  "agentsSkillAdaptLook": "This is what {name} would change. The original stays in the trash for 30 days.",
+  "@agentsSkillAdaptLook": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    },
+    "description": "Above the changes to the instructions of a skill, which the user can take or leave"
+  },
+  "agentsSkillAdaptStill": "This one also needs something first:",
+  "@agentsSkillAdaptStill": {
+    "description": "“This one” is the new version of a skill. What it needs follows on the next line, such as “Needs Linux”"
+  },
+  "agentsSkillAdaptUse": "Use the new one",
+  "@agentsSkillAdaptUse": {
+    "description": "Button: the new version of a skill takes the place of the original"
+  },
+  "agentsSkillAdaptKeep": "Keep the original",
+  "@agentsSkillAdaptKeep": {
+    "description": "Button: the new version of a skill is dropped"
+  },
+  "agentsSkillAdapted": "The skill is adapted to this phone",
+  "@agentsSkillAdapted": {
+    "description": "Short message after the user took the new version"
+  },
+  "agentsSkillAdaptNot": "It can’t be adapted",
+  "@agentsSkillAdaptNot": {
+    "description": "Title when an agent sees no way to make a skill work on this phone. The reason follows"
+  },
+  "agentsSkillAdaptSame": "No change would help here.",
+  "@agentsSkillAdaptSame": {
+    "description": "Below “It can’t be adapted” when the agent has nothing to change"
   },
   "agentsSkillFound": "What the check found",
   "@agentsSkillFound": {
@@ -12447,6 +12583,7 @@
   "toolsetDoRunCode": "Run code",
   "toolsetDoSearchWeb": "Search the web",
   "toolsetDoReadPages": "Read web pages",
+  "toolsetDoDownload": "Download files",
   "toolsetDoLookAtPictures": "Look at pictures",
   "toolsetDoMakePictures": "Make pictures",
   "toolsetDoMakeVideos": "Make videos",

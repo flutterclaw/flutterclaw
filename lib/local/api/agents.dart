@@ -8,6 +8,7 @@ import 'package:fc_runtime/fc_runtime.dart'
         FileEntry,
         SkillInfo,
         SkillListing,
+        SkillProposal,
         ToolView,
         Toolset,
         memorySize;
@@ -27,6 +28,7 @@ export 'package:fc_runtime/fc_runtime.dart'
         SkillListing,
         SkillNeed,
         SkillNeedKind,
+        SkillProposal,
         ToolDescriptor,
         ToolRisk,
         ToolRules,
@@ -93,13 +95,19 @@ abstract interface class PhoneAgents {
 
   /// Creates a skill or replaces its instructions. Throws `TroubleKind.changed`,
   /// and writes nothing, when they are not [base] any more: the agent may change
-  /// its skills at the same time. The base of a new skill is empty.
+  /// its skills at the same time. The base of a new skill is empty. With
+  /// [keepsOld], what it said goes to the trash.
   Future<SkillInfo> writeSkill(
     String agentId,
     String name,
     String text, {
     String? base,
+    bool keepsOld = false,
   });
+
+  /// Lets the agent work out how a skill could do without what this phone does
+  /// not have. Takes as long as a long answer, and changes nothing.
+  Future<SkillProposal> adaptSkill(String agentId, String name);
   Future<void> setSkillEnabled(
     String agentId,
     String name, {

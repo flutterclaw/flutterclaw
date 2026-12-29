@@ -21,10 +21,11 @@ extension RulesOfPhone on PhoneSettings {
   Future<void> removeToolRule(String about) =>
       set(_path, {...toolRules}..remove(about));
 
-  /// Makes the only rule about a set of tools. Null takes it back.
-  Future<void> setToolRule(String toolset, String? effect) => set(_path, {
-    ...{...toolRules}..remove(toolset),
-    toolset: ?effect,
+  /// Makes rules for tools or sets of tools. Null takes one back.
+  Future<void> changeToolRules(Map<String, String?> effects) => set(_path, {
+    for (final MapEntry(:key, :value) in toolRules.entries)
+      if (!effects.containsKey(key)) key: value,
+    for (final MapEntry(:key, :value) in effects.entries) key: ?value,
   });
 
   /// A rule that was made in the meantime stays.

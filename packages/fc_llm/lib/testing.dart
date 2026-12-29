@@ -244,6 +244,9 @@ final class FakeLlm with ScriptedLive implements LlmBackend {
   LlmProblem? problemOf(String providerId) => null;
 
   @override
+  Map<String, CredentialRest> restsOf(String providerId) => const {};
+
+  @override
   void resetHealth(String providerId) {}
 
   @override

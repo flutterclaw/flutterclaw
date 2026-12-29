@@ -1666,6 +1666,72 @@ abstract class Words {
   /// **'Takes over when needed'**
   String get accountsKeyReserve;
 
+  /// Below a key of a list that the user has paused, so that it is not used
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get accountsKeyPaused;
+
+  /// Button: keep this key without using it
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get accountsKeyPause;
+
+  /// Button: use a key again that was paused
+  ///
+  /// In en, this message translates to:
+  /// **'Use again'**
+  String get accountsKeyResume;
+
+  /// Below a key of a list that the company did not accept. time is such as “14:02”
+  ///
+  /// In en, this message translates to:
+  /// **'Refused. Tried again at {time}'**
+  String accountsKeyRestsRefused(String time);
+
+  /// Below a key of a list. time is such as “14:02”
+  ///
+  /// In en, this message translates to:
+  /// **'Reached its limit. Tried again at {time}'**
+  String accountsKeyRestsLimit(String time);
+
+  /// Below a key of a list. time is such as “14:02”
+  ///
+  /// In en, this message translates to:
+  /// **'No credit left. Tried again at {time}'**
+  String accountsKeyRestsCredit(String time);
+
+  /// Below a key of a list. time is such as “14:02”
+  ///
+  /// In en, this message translates to:
+  /// **'It did not work. Tried again at {time}'**
+  String accountsKeyRestsOther(String time);
+
+  /// Label of a field: what the user calls a key
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get accountsKeyName;
+
+  /// In the empty field for the name of a key
+  ///
+  /// In en, this message translates to:
+  /// **'Such as “Work”. Optional'**
+  String get accountsKeyNameHint;
+
+  /// Below the title “Rename”, about the name of a key
+  ///
+  /// In en, this message translates to:
+  /// **'Only you see this name.'**
+  String get accountsKeyNameWhy;
+
+  /// Label of a button that opens a menu. key is such as “Key ending in 3fA9”.
+  ///
+  /// In en, this message translates to:
+  /// **'Options for {key}'**
+  String accountsKeyMore(String key);
+
   /// No description provided for @accountsKeyAdd.
   ///
   /// In en, this message translates to:
@@ -3022,6 +3088,24 @@ abstract class Words {
   /// **'A rule counts for every agent on this phone. What is turned off for one of them stays off. If several rules fit, the strictest one counts. In routines nobody can be asked, so “Ask” means no there.'**
   String get agentsRulesAllMore;
 
+  /// At the end of a row for a group of tools, such as “Web search”, whose tools do not all have the same rule. In its place can stand “Allow”, “Ask”, “Never” or “No rule”
+  ///
+  /// In en, this message translates to:
+  /// **'Differs'**
+  String get agentsRulesDiffer;
+
+  /// Row above a list of things an agent can do: the rule for all of them
+  ///
+  /// In en, this message translates to:
+  /// **'All of these'**
+  String get agentsRulesWhole;
+
+  /// Below the row “All of these”, above a list of things with a rule each
+  ///
+  /// In en, this message translates to:
+  /// **'A choice for all takes the place of those below.'**
+  String get agentsRulesWholeMore;
+
   /// Header above the last group: rules about a single tool, or about a pattern such as mcp-*
   ///
   /// In en, this message translates to:
@@ -3031,7 +3115,7 @@ abstract class Words {
   /// Below the group “Other rules”
   ///
   /// In en, this message translates to:
-  /// **'You make these in the advanced settings, for one tool or for several at once.'**
+  /// **'These were made in the advanced settings.'**
   String get agentsRulesOtherMore;
 
   /// Choice for a group of tools: there is no rule for all agents. The other choices are Allow, Ask, Never
@@ -3489,6 +3573,66 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Made for {system}'**
   String agentsSkillLacksSystem(String system);
+
+  /// Button and title: the agent rewrites the instructions of a skill that was made for a computer. “It” is the skill
+  ///
+  /// In en, this message translates to:
+  /// **'Adapt it to this phone'**
+  String get agentsSkillAdapt;
+
+  /// Below “Adapt it to this phone”. The name is that of an agent. “Without it” is what the skill needs and this phone lacks, listed above
+  ///
+  /// In en, this message translates to:
+  /// **'{name} rewrites the instructions so that they work without it. You see the changes first.'**
+  String agentsSkillAdaptMore(String name);
+
+  /// While an agent rewrites the instructions of a skill
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is rewriting the instructions. This can take a few minutes.'**
+  String agentsSkillAdapting(String name);
+
+  /// Above the changes to the instructions of a skill, which the user can take or leave
+  ///
+  /// In en, this message translates to:
+  /// **'This is what {name} would change. The original stays in the trash for 30 days.'**
+  String agentsSkillAdaptLook(String name);
+
+  /// “This one” is the new version of a skill. What it needs follows on the next line, such as “Needs Linux”
+  ///
+  /// In en, this message translates to:
+  /// **'This one also needs something first:'**
+  String get agentsSkillAdaptStill;
+
+  /// Button: the new version of a skill takes the place of the original
+  ///
+  /// In en, this message translates to:
+  /// **'Use the new one'**
+  String get agentsSkillAdaptUse;
+
+  /// Button: the new version of a skill is dropped
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the original'**
+  String get agentsSkillAdaptKeep;
+
+  /// Short message after the user took the new version
+  ///
+  /// In en, this message translates to:
+  /// **'The skill is adapted to this phone'**
+  String get agentsSkillAdapted;
+
+  /// Title when an agent sees no way to make a skill work on this phone. The reason follows
+  ///
+  /// In en, this message translates to:
+  /// **'It can’t be adapted'**
+  String get agentsSkillAdaptNot;
+
+  /// Below “It can’t be adapted” when the agent has nothing to change
+  ///
+  /// In en, this message translates to:
+  /// **'No change would help here.'**
+  String get agentsSkillAdaptSame;
 
   /// Header above warnings about a downloaded skill
   ///
@@ -20277,6 +20421,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Read web pages'**
   String get toolsetDoReadPages;
+
+  /// No description provided for @toolsetDoDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download files'**
+  String get toolsetDoDownload;
 
   /// No description provided for @toolsetDoLookAtPictures.
   ///

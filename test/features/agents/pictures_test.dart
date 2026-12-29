@@ -166,6 +166,8 @@ void main() {
     act: (tester, app) async {
       await tester.reach(shownWords.agentsRulesAll);
       await tester.reach(shownWords.toolsetWeb);
+      await tester.tap(find.text(shownWords.agentsRulesWhole));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(shownWords.agentsRuleAllow).last);
       await tester.pumpAndSettle();
     },
@@ -179,6 +181,20 @@ void main() {
       'mcp-*': 'ask',
     },
     act: (tester, app) => tester.reach(shownWords.agentsRulesAll),
+  );
+  pictures(
+    'rules of a set',
+    at(const [AskingSpot('phone', 'default')]),
+    looks: someLooks,
+    prepare: (app) => app.thisPhone.settings['approvals.tools'] = {
+      'web_search': 'allow',
+      'web_extract': 'deny',
+    },
+    act: (tester, app) async {
+      await tester.reach(shownWords.agentsRulesAll);
+      await tester.shoot('agents/rules that differ');
+      await tester.reach(shownWords.toolsetWeb);
+    },
   );
   pictures('elsewhere', at(const [AgentSpot('studio', 'default')]));
   pictures('skills', at(const [SkillsSpot('phone', 'default')]));
@@ -253,6 +269,33 @@ void main() {
     looks: someLooks,
     prepare: bringFiles,
     act: (tester, app) => tester.reach('scripts/repair.py'),
+  );
+  pictures(
+    'skill adapted',
+    at(const [SkillSpot('phone', 'default', 'video-cutter')]),
+    prepare: (app) => app.thisPhone.agents.proposal = (
+      original: 'x',
+      text: 'y',
+      changes:
+          '--- a/SKILL.md\n+++ b/SKILL.md\n@@ -1,9 +1,8 @@\n ---\n'
+          ' name: video-cutter\n description: Cuts and joins videos\n'
+          '-platforms: [macos, linux]\n ---\n \n # Video cutter\n \n'
+          '-Run `ffmpeg -ss START -to END -i in.mp4 out.mp4`.\n'
+          '+Ask which part to keep, then use `edit_video` with its beginning '
+          'and end.\n Show the result.',
+      reason: null,
+      stillNeeds: const SkillNeed(SkillNeedKind.tools, names: ['files']),
+      warnings: const <String>[],
+    ),
+    act: (tester, app) async {
+      await tester.scrollUntilVisible(
+        find.text(shownWords.agentsSkillAdapt),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.shoot('agents/skill that can be adapted');
+      await tester.reach(shownWords.agentsSkillAdapt);
+    },
   );
   pictures(
     'skill new',

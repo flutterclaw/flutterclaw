@@ -11,6 +11,7 @@ import '../../../app/services/linux_home.dart';
 import '../../../app/state/live_watch.dart';
 import '../../../local/this_phone.dart';
 import '../../../words/words.dart';
+import 'adapt_skill.dart';
 import 'known_agent.dart';
 import 'skill_shelf.dart';
 
@@ -19,14 +20,22 @@ const String _linux = 'terminal';
 extension SkillNeedWords on Words {
   /// What [skill] lacks, in a few words. Null when it lacks nothing.
   String? lackOf(Skill skill) => switch (skill.need) {
-    SkillNeed(kind: SkillNeedKind.linux) => agentsSkillNeeds(abilityShell),
-    SkillNeed(kind: SkillNeedKind.tools, :final names) => agentsSkillNeeds(
-      list([for (final name in names) nameOfTool(name)]),
-    ),
+    final need? when need.kind != SkillNeedKind.platform => needed(need),
     _ => switch (skill.lacks.firstOrNull) {
       final lack? => lackElsewhere(lack),
       null => skill.unavailableReason,
     },
+  };
+
+  /// [need] in a few words.
+  String needed(SkillNeed need) => switch (need.kind) {
+    SkillNeedKind.linux => agentsSkillNeeds(abilityShell),
+    SkillNeedKind.tools => agentsSkillNeeds(
+      list([for (final name in need.names) nameOfTool(name)]),
+    ),
+    SkillNeedKind.platform => agentsSkillLacksSystem(
+      list([for (final name in need.names) _system(revealed(name))]),
+    ),
   };
 
   /// What a skill lacks on another machine. Names are those of the machine.
@@ -66,7 +75,7 @@ class SkillNeeds extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final words = context.words;
     final linux = ref.watch(linuxProvider).state.watch(context);
-    return FcSection(
+    final lacks = FcSection(
       header: words.agentsToolsLacking,
       children: switch (skill.need) {
         // Installed, so it is this agent that may not use it.
@@ -100,6 +109,26 @@ class SkillNeeds extends ConsumerWidget {
             FcRow(icon: FcIcon.warning, iconTone: FcTone.needsYou, title: lack),
         ],
       },
+    );
+    if (skill.need == null ||
+        !agent.isOurs ||
+        skill.origin == SkillOrigin.app) {
+      return lacks;
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        lacks,
+        FcSection(
+          footer: words.agentsSkillAdaptMore(agent.name),
+          children: [
+            FcButtonRow(
+              label: words.agentsSkillAdapt,
+              onPressed: () => showAdaptSkill(context, agent, skill),
+            ),
+          ],
+        ),
+      ],
     );
   }
 

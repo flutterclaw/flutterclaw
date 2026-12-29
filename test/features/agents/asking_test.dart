@@ -204,30 +204,33 @@ void main() {
   });
 
   testWidgets('a rule for all agents is removed, and put back', (tester) async {
-    const rules = {'web_search': 'deny', 'mcp-*': 'ask'};
+    const rules = {'web_*': 'deny', 'mcp-*': 'ask'};
     final settings = app.thisPhone.settings..['approvals.tools'] = rules;
     await app.pump(tester, at: at(const [AskingSpot('phone', 'nova')]));
     // The page says at once what they are.
-    expect(find.text('Search the web: Never\nServices: Ask'), findsOneWidget);
+    expect(find.text('web_*: Never\nServices: Ask'), findsOneWidget);
     await tester.reach('Rules for all agents');
     expect(find.text('Asks every time'), findsOneWidget);
     expect(find.text('Never allowed'), findsOneWidget);
 
     await tester.reach('Remove');
     expect(settings['approvals.tools'], {'mcp-*': 'ask'});
-    expect(find.text('Search the web'), findsNothing);
+    expect(find.text('web_*'), findsNothing);
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
     expect(settings['approvals.tools'], rules);
-    expect(find.text('Search the web'), findsOneWidget);
+    expect(find.text('web_*'), findsOneWidget);
   });
 
   group('a rule for a set of tools', () {
     final page = at(const [AskingSpot('phone', 'default')]);
     Object? rules() => app.thisPhone.settings['approvals.tools'];
 
+    /// For a set that opens to what it can do.
     Future<void> choose(WidgetTester tester, String set, String what) async {
       await tester.reach(set);
+      await tester.tap(find.text('All of these'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(what).last);
       await tester.pumpAndSettle();
     }
@@ -239,8 +242,10 @@ void main() {
       expect(find.text('Discovery'), findsNothing);
       await choose(tester, 'Files', 'Ask');
       expect(rules(), {'files': 'ask'});
+      await app.leave(tester);
       await choose(tester, 'Web search', 'Never');
       expect(rules(), {'files': 'ask', 'web': 'deny'});
+      await app.leave(tester);
       await choose(tester, 'Files', 'No rule');
       expect(rules(), {'web': 'deny'});
     });
@@ -253,6 +258,7 @@ void main() {
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(rules(), anyOf(isNull, isEmpty));
+      await app.leave(tester);
       await choose(tester, 'Files', 'Allow');
       await tester.tap(find.text('Allow').last);
       await tester.pumpAndSettle();
@@ -267,7 +273,7 @@ void main() {
       expect(rules(), anyOf(isNull, isEmpty));
       final files = tester
           .widgetList<FcRow>(find.byType(FcRow))
-          .firstWhere((row) => row.title == 'Files');
+          .firstWhere((row) => row.title == 'All of these');
       expect(files.value, 'No rule');
       expect(
         find.text('This phone has no space left. Free some, then try again.'),
@@ -299,7 +305,7 @@ void main() {
       };
       await app.pump(tester, at: page);
       await tester.reach('Rules for all agents');
-      Future<String?> about(String set) async {
+      Future<FcRow> row(String set) async {
         await tester.scrollUntilVisible(
           find.text(set),
           200,
@@ -307,15 +313,27 @@ void main() {
         );
         return tester
             .widgetList<FcRow>(find.byType(FcRow))
-            .firstWhere((row) => row.title == set)
-            .subtitle;
+            .firstWhere((row) => row.title == set);
       }
 
-      expect(await about('Files'), endsWith('Another rule is stricter: Ask'));
+      expect((await row('Files')).value, 'Ask');
       // One of its tools is forbidden, the others ask.
-      expect(await about('Web search'), isNot(contains('nother rule')));
-      expect(await about('Memory'), isNot(contains('nother rule')));
-      expect(await about('Commands'), endsWith('Another rule decides: Ask'));
+      expect((await row('Web search')).value, 'Differs');
+      expect((await row('Memory')).subtitle, isNot(contains('nother rule')));
+      expect(
+        (await row('Commands')).subtitle,
+        endsWith('Another rule decides: Ask'),
+      );
+      await tester.scrollUntilVisible(
+        find.text('Files'),
+        -200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.reach('Files');
+      expect(
+        (await row('All of these')).subtitle,
+        endsWith('Another rule is stricter: Ask'),
+      );
     });
 
     testWidgets('tells all that it allows', (tester) async {

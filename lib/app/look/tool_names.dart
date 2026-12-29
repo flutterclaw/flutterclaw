@@ -46,6 +46,7 @@ extension ToolNames on Words {
       Deed.readPage => toolsetDoReadPages,
       Deed.useBrowser => toolset('browser'),
       Deed.callService => routinesMayWeb,
+      Deed.downloadFile => toolsetDoDownload,
       Deed.lookAtPicture => toolsetDoLookAtPictures,
       Deed.makePicture => toolsetDoMakePictures,
       Deed.makeVideo => toolsetDoMakeVideos,

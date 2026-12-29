@@ -206,13 +206,21 @@ ProviderView accountNamed(
 }
 
 /// One of the keys of an account.
-ProviderKey keyNamed(String id, {String? keyEnd, bool hasProblem = false}) =>
-    ProviderKey(
-      id: id,
-      label: keyEnd == null ? '••••' : 'sk-…$keyEnd',
-      keyEnd: keyEnd,
-      hasProblem: hasProblem,
-    );
+ProviderKey keyNamed(
+  String id, {
+  String? name,
+  String? keyEnd,
+  bool hasProblem = false,
+  bool isPaused = false,
+  CredentialRest? rest,
+}) => ProviderKey(
+  id: id,
+  label: name ?? (keyEnd == null ? '••••' : 'sk-…$keyEnd'),
+  keyEnd: keyEnd,
+  hasProblem: hasProblem,
+  isPaused: isPaused,
+  rest: rest,
+);
 
 final List<ProviderView> sampleAccounts = [
   accountNamed(
@@ -462,8 +470,9 @@ final class FakePhoneAgents implements PhoneAgents {
     String name,
     String text, {
     String? base,
+    bool keepsOld = false,
   }) async {
-    await _calls.check('write skill $name');
+    await _calls.check('write skill $name${keepsOld ? ', keep the old' : ''}');
     _letAgentGoFirst();
     final isThere = skillsOf[agentId]?.any((skill) => skill.name == name);
     final now = isThere ?? false ? await readSkill(agentId, name) : '';
@@ -478,6 +487,15 @@ final class FakePhoneAgents implements PhoneAgents {
       skill,
     ];
     return skill;
+  }
+
+  /// What [adaptSkill] answers.
+  SkillProposal? proposal;
+
+  @override
+  Future<SkillProposal> adaptSkill(String agentId, String name) async {
+    await _calls.check('adapt skill $name');
+    return proposal!;
   }
 
   @override
@@ -848,6 +866,33 @@ final class FakeAccounts implements Accounts {
     return _withKeys(old, [
       for (final key in old.keys)
         if (key.id != keyId) key,
+    ]);
+  }
+
+  @override
+  Future<ProviderView> changeKey(
+    String providerId,
+    String keyId, {
+    String? name,
+    bool? isPaused,
+  }) async {
+    await _calls.check(
+      'change $keyId of $providerId:'
+      '${name == null ? '' : ' name "$name"'}'
+      '${isPaused == null ? '' : ' paused $isPaused'}',
+    );
+    final old = _of(providerId);
+    return _withKeys(old, [
+      for (final key in old.keys)
+        if (key.id != keyId)
+          key
+        else
+          keyNamed(
+            key.id,
+            name: name == '' ? null : name ?? key.label,
+            keyEnd: key.keyEnd,
+            isPaused: isPaused ?? key.isPaused,
+          ),
     ]);
   }
 

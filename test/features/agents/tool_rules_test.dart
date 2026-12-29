@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/look/abilities.dart';
 import 'package:flutterclaw/app/look/deeds.dart';
 import 'package:flutterclaw/app/look/tool_rules.dart';
+import 'package:flutterclaw/features/agents/parts/rule_choices.dart';
 import 'package:flutterclaw/features/agents/parts/toolsets_of_agent.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 import 'package:flutterclaw/words/words.dart';
@@ -11,6 +12,102 @@ import 'package:flutterclaw/words/words.dart';
 import '../../support/app_harness.dart';
 
 void main() {
+  group('rules for what a set can do', () {
+    final words = lookupWords(const Locale('en'));
+    AgentTools having(Map<String, List<String>> sets) => AgentTools(
+      sets: [for (final id in sets.keys) Toolset(id, '')],
+      tools: [
+        for (final MapEntry(key: set, value: names) in sets.entries)
+          for (final name in names)
+            ToolView(
+              descriptor: ToolDescriptor(
+                name: name,
+                description: '',
+                parameters: const {},
+                toolset: set,
+                risk: ToolRisk.read,
+              ),
+              isEnabled: true,
+              isAvailable: true,
+            ),
+      ],
+    );
+    final tools = having(const {
+      'web': ['web_search', 'web_extract', 'http_request', 'web_download'],
+      'browser': ['browser_click', 'browser_type'],
+      'memory': ['memory', 'session_search'],
+    });
+    RuleChoice choice(String name) =>
+        choicesIn('web', tools, words).singleWhere((it) => it.name == name);
+
+    test('each has a name for people, and what has one name is one thing', () {
+      expect(
+        [for (final it in choicesIn('web', tools, words)) it.name],
+        ['Search the web', 'Read web pages', 'Web requests', 'Download files'],
+      );
+      expect(choicesIn('browser', tools, words), isEmpty);
+      // A rule called "memory" counts for the whole set.
+      expect(
+        [for (final it in choicesIn('memory', tools, words)) it.name],
+        ['Search earlier chats'],
+      );
+    });
+
+    test('a looser one takes the rule for all apart', () {
+      Map<String, String?> changes(
+        RuleEffect? effect,
+        Map<String, Object?> rules,
+      ) => changesFor(
+        choice('Search the web'),
+        effect,
+        set: 'web',
+        tools: tools,
+        rules: rules,
+      );
+      expect(changes(RuleEffect.allow, const {'web_extract': 'deny'}), {
+        'web_search': 'allow',
+      });
+      expect(changes(RuleEffect.deny, const {'web': 'ask'}), {
+        'web_search': 'deny',
+      });
+      expect(
+        changes(RuleEffect.allow, const {'web': 'ask', 'web_extract': 'deny'}),
+        {
+          'web': null,
+          'web_search': 'allow',
+          'http_request': 'ask',
+          'web_download': 'ask',
+        },
+      );
+    });
+
+    test('one for all takes the place of the others', () async {
+      final settings = TestApp().thisPhone.settings;
+      settings['approvals.tools'] = {'web_search': 'deny', 'pdf': 'ask'};
+      await settings.changeToolRules(
+        changesForAll(
+          'web',
+          RuleEffect.allow,
+          tools: tools,
+          rules: settings.toolRules,
+        ),
+      );
+      expect(settings.toolRules, {'pdf': 'ask', 'web': 'allow'});
+    });
+
+    test('they can differ', () {
+      final rules = ToolRules.parse(const {'web_search': 'allow'});
+      final all = [
+        for (final it in choicesIn('web', tools, words)) ...it.tools,
+      ];
+      expect(decidedOn(all, rules).differs, isTrue);
+      expect(
+        decidedOn(choice('Search the web').tools, rules).effect,
+        RuleEffect.allow,
+      );
+    });
+  });
+
   group('sets of tools', () {
     ToolView tool(String name, String set, {String? lacks, RuleEffect? rule}) =>
         ToolView(

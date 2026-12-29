@@ -270,6 +270,57 @@ void main() {
       expect(app.opened, const AbilitiesSpot('phone', 'default'));
     });
 
+    testWidgets('or is adapted to this phone', (tester) async {
+      app.thisPhone.agents
+        ..skillTexts['video-cutter'] = 'Run ffmpeg.'
+        ..proposal = (
+          original: 'Run ffmpeg.',
+          text: 'Use edit_video.',
+          changes:
+              '--- a/SKILL.md\n+++ b/SKILL.md\n@@ -1,1 +1,1 @@\n'
+              '-Run ffmpeg.\n+Use edit_video.',
+          reason: null,
+          stillNeeds: null,
+          warnings: const <String>[],
+        );
+      await lacking(tester, needsLinux);
+      await tester.tap(find.text('Video cutter'));
+      await tester.pumpAndSettle();
+      await tester.reach('Adapt it to this phone');
+      expect(find.textContaining('Use edit_video.'), findsOneWidget);
+      await tester.tap(find.text('Keep the original'));
+      await tester.pumpAndSettle();
+      expect(app.asked, ['adapt skill video-cutter']);
+
+      await tester.reach('Adapt it to this phone');
+      await tester.tap(find.text('Use the new one'));
+      await tester.pumpAndSettle();
+      expect(app.asked.last, 'write skill video-cutter, keep the old');
+      expect(
+        app.thisPhone.agents.skillTexts['video-cutter'],
+        'Use edit_video.',
+      );
+      expect(find.text('Use the new one'), findsNothing);
+      expect(find.text('Adapt it to this phone'), findsNothing);
+    });
+
+    testWidgets('and says when it cannot be adapted', (tester) async {
+      app.thisPhone.agents.proposal = (
+        original: 'x',
+        text: null,
+        changes: '',
+        reason: 'It needs a printer.',
+        stillNeeds: null,
+        warnings: const <String>[],
+      );
+      await lacking(tester, needsLinux);
+      await tester.tap(find.text('Video cutter'));
+      await tester.pumpAndSettle();
+      await tester.reach('Adapt it to this phone');
+      expect(find.text('It needs a printer.'), findsOneWidget);
+      expect(find.text('Use the new one'), findsNothing);
+    });
+
     testWidgets('nowhere, when it is made for another system', (tester) async {
       await lacking(
         tester,
