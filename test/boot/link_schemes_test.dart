@@ -77,9 +77,13 @@ void main() {
       ('data_extraction_rules.xml', 2),
     ]) {
       final text = File('$folder/$name').readAsStringSync();
-      for (final part in ['', '-wal', '-shm']) {
-        expect(excluded(text, 'flutterclaw/whatsapp.db$part'), places);
-      }
+      // The whole directory, and so also what lies beside the database.
+      expect(excluded(text, 'flutterclaw/whatsapp/'), places, reason: name);
+    }
+    // Version 1 kept its keys where only what is named is backed up.
+    for (final name in ['backup_rules.xml', 'data_extraction_rules.xml']) {
+      final text = File('$folder/$name').readAsStringSync();
+      expect(text, isNot(contains('<include domain="root"')), reason: name);
     }
   });
 }
