@@ -12791,6 +12791,10 @@
     }
   },
   "welcomeNotePlaceAbout": "Open the routine and allow the location, also while the app is closed.",
+  "welcomeNotePlaceMissing": "This edition can’t notice places, so it does not run. The edition from GitHub can.",
+  "@welcomeNotePlaceMissing": {
+    "description": "Below welcomeNotePlace, in the app from the Play Store. “It” is the routine"
+  },
   "welcomeNoteLeftOut": "“{name}” is not among your routines",
   "@welcomeNoteLeftOut": {
     "description": "Title of a note. {name} is something the old version did by itself when something happened",
@@ -12937,7 +12941,15 @@
   "welcomeNoteSignal": "New Signal messages start new chats",
   "welcomeNoteSignalAbout": "The old chats are still there to read.",
   "welcomeNotePlay": "Some things are not in this version",
-  "welcomeNotePlayAbout": "It can’t control other apps or run Linux commands.",
+  "welcomeNotePlayAbout": "It can’t control other apps, notice places or run Linux commands.",
+  "welcomeNoteAppleMessengers": "Messengers are answered while the app is open",
+  "@welcomeNoteAppleMessengers": {
+    "description": "Title of a note on an iPhone. The old version also answered for a while after the app was closed"
+  },
+  "welcomeNoteAppleMessengersAbout": "Server mode keeps it open on a charger. Tap here to try it.",
+  "@welcomeNoteAppleMessengersAbout": {
+    "description": "Quotes serverMode. “It” is the app"
+  },
   "welcomeNoteApple": "Linux is not in this version",
   "welcomeNoteAppleAbout": "Your agents can’t run commands on this device any more.",
   "whenNow": "now",

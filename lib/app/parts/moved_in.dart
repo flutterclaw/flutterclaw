@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
-import '../navigation/place.dart';
+import '../navigation/app_navigator.dart';
 import '../services/app_services.dart';
 import '../state/live_watch.dart';
 import 'moved_notes.dart';
@@ -57,13 +57,22 @@ class MovedInView extends ConsumerWidget {
     final running = {for (final routine in routines) routine.id};
     final facts = ref.watch(factsProvider);
     final notes = [
-      ...movedNotes(report.notices, words, namesOn(phone, routines)).where(
+      ...movedNotes(
+        report.notices,
+        words,
+        namesOn(phone, routines),
+        canWatchPlaces:
+            phone.triggers.places.access.watch(context) !=
+            PlaceAccess.unsupported,
+      ).where(
         (note) =>
             !accounts.contains(note.providerId) &&
             !connected.contains(note.channelId) &&
             // Nothing has to be said about one that is gone or not here yet.
             (note.routineId == null || running.contains(note.routineId)),
       ),
+      if (report.counts.channels > 0)
+        ?messengersNote(words, isAndroid: facts.isAndroid),
       ?editionNote(
         words,
         isAndroid: facts.isAndroid,
@@ -123,6 +132,7 @@ class MovedInView extends ConsumerWidget {
                     MovedNote(:final routineId?) => () => onRoutine(
                       RoutineSpot(machine!.id, routineId),
                     ),
+                    MovedNote(:final opens?) => () => context.cover(opens),
                     MovedNote(:final settings) when settings.isNotEmpty =>
                       () => onSettings(settings),
                     _ => null,

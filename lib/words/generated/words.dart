@@ -20896,6 +20896,12 @@ abstract class Words {
   /// **'Open the routine and allow the location, also while the app is closed.'**
   String get welcomeNotePlaceAbout;
 
+  /// Below welcomeNotePlace, in the app from the Play Store. “It” is the routine
+  ///
+  /// In en, this message translates to:
+  /// **'This edition can’t notice places, so it does not run. The edition from GitHub can.'**
+  String get welcomeNotePlaceMissing;
+
   /// Title of a note. {name} is something the old version did by itself when something happened
   ///
   /// In en, this message translates to:
@@ -21121,8 +21127,20 @@ abstract class Words {
   /// No description provided for @welcomeNotePlayAbout.
   ///
   /// In en, this message translates to:
-  /// **'It can’t control other apps or run Linux commands.'**
+  /// **'It can’t control other apps, notice places or run Linux commands.'**
   String get welcomeNotePlayAbout;
+
+  /// Title of a note on an iPhone. The old version also answered for a while after the app was closed
+  ///
+  /// In en, this message translates to:
+  /// **'Messengers are answered while the app is open'**
+  String get welcomeNoteAppleMessengers;
+
+  /// Quotes serverMode. “It” is the app
+  ///
+  /// In en, this message translates to:
+  /// **'Server mode keeps it open on a charger. Tap here to try it.'**
+  String get welcomeNoteAppleMessengersAbout;
 
   /// No description provided for @welcomeNoteApple.
   ///

@@ -17,6 +17,7 @@ final class MovedNote {
     this.channelId,
     this.routineId,
     this.settings = const [],
+    this.opens,
   });
 
   final FcIcon icon;
@@ -35,6 +36,9 @@ final class MovedNote {
   /// The page of the settings where something can be done about it. Empty when
   /// there is none.
   final List<Spot> settings;
+
+  /// What helps, when that is no page of the settings.
+  final Cover? opens;
 }
 
 /// What an id is called.
@@ -63,13 +67,17 @@ NameOf namesOn(ThisPhone phone, List<Routine> routines) => (kind, id) {
 List<MovedNote> movedNotes(
   List<MigrationNotice> notices,
   Words words,
-  NameOf nameOf,
-) {
+  NameOf nameOf, {
+  bool canWatchPlaces = true,
+}) {
   final groups = <(MigrationNoticeKind, Object?), List<MigrationNotice>>{};
   for (final notice in notices) {
     groups.putIfAbsent((notice.kind, _groupOf(notice)), () => []).add(notice);
   }
-  return [for (final group in groups.values) ?_noteOf(group, words, nameOf)];
+  return [
+    for (final group in groups.values)
+      ?_noteOf(group, words, nameOf, canWatchPlaces: canWatchPlaces),
+  ];
 }
 
 /// Notices of one kind stand together when this is the same.
@@ -87,7 +95,12 @@ Object? _groupOf(MigrationNotice notice) => switch (notice.kind) {
   _ => notice,
 };
 
-MovedNote? _noteOf(List<MigrationNotice> group, Words words, NameOf nameOf) {
+MovedNote? _noteOf(
+  List<MigrationNotice> group,
+  Words words,
+  NameOf nameOf, {
+  required bool canWatchPlaces,
+}) {
   final MigrationNotice(:kind, :values) = group.first;
   String text(String key) => '${values[key] ?? ''}';
   String agent() => nameOf(Named.agent, text('agent'));
@@ -161,7 +174,9 @@ MovedNote? _noteOf(List<MigrationNotice> group, Words words, NameOf nameOf) {
     MigrationNoticeKind.placeNeedsPermission => MovedNote(
       FcIcon.location,
       words.welcomeNotePlace(nameOf(Named.routine, text('job'))),
-      words.welcomeNotePlaceAbout,
+      canWatchPlaces
+          ? words.welcomeNotePlaceAbout
+          : words.welcomeNotePlaceMissing,
       routineId: text('job'),
     ),
     MigrationNoticeKind.automationLeftOut => MovedNote(
@@ -283,6 +298,17 @@ MovedNote? _noteOf(List<MigrationNotice> group, Words words, NameOf nameOf) {
     ),
   };
 }
+
+/// An iPhone lets nobody work while the app is closed. Version 1 went on for a
+/// while after it.
+MovedNote? messengersNote(Words words, {required bool isAndroid}) => isAndroid
+    ? null
+    : MovedNote(
+        FcIcon.message,
+        words.welcomeNoteAppleMessengers,
+        words.welcomeNoteAppleMessengersAbout,
+        opens: const ServerModeCover(),
+      );
 
 /// What the app on this device cannot do, although version 1 could. The version
 /// from the Play Store and the one for iPhones have neither Linux nor the

@@ -13186,6 +13186,10 @@ class WordsDe extends Words {
       'Open the routine and allow the location, also while the app is closed.';
 
   @override
+  String get welcomeNotePlaceMissing =>
+      'This edition can’t notice places, so it does not run. The edition from GitHub can.';
+
+  @override
   String welcomeNoteLeftOut(String name) {
     return '“$name” is not among your routines';
   }
@@ -13347,7 +13351,15 @@ class WordsDe extends Words {
 
   @override
   String get welcomeNotePlayAbout =>
-      'It can’t control other apps or run Linux commands.';
+      'It can’t control other apps, notice places or run Linux commands.';
+
+  @override
+  String get welcomeNoteAppleMessengers =>
+      'Messengers are answered while the app is open';
+
+  @override
+  String get welcomeNoteAppleMessengersAbout =>
+      'Server mode keeps it open on a charger. Tap here to try it.';
 
   @override
   String get welcomeNoteApple => 'Linux is not in this version';

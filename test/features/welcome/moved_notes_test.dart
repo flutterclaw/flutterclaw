@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/app/navigation/place.dart';
 import 'package:flutterclaw/app/parts/moved_notes.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 import 'package:flutterclaw/words/generated/words_en.dart';
@@ -148,6 +149,26 @@ void main() {
       notes.single.text,
       '2 entries are in action-center.md, in the files of <default>.',
     );
+  });
+
+  test('a place says what helps, or that nothing does here', () {
+    MovedNote note({required bool canWatchPlaces}) => movedNotes(
+      [
+        _notice(MigrationNoticeKind.placeNeedsPermission, {'job': 'a'}),
+      ],
+      WordsEn(),
+      (kind, id) => '<$id>',
+      canWatchPlaces: canWatchPlaces,
+    ).single;
+    expect(note(canWatchPlaces: true).text, contains('allow the location'));
+    expect(note(canWatchPlaces: false).text, contains('can’t notice places'));
+  });
+
+  test('an iPhone says when its messengers are answered', () {
+    expect(messengersNote(WordsEn(), isAndroid: true), isNull);
+    final note = messengersNote(WordsEn(), isAndroid: false)!;
+    expect(note.title, 'Messengers are answered while the app is open');
+    expect(note.opens, const ServerModeCover());
   });
 
   test('a version without Linux says so', () {
