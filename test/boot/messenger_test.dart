@@ -115,6 +115,43 @@ void main() {
     expect(await phone.there(_answers), 1);
   });
 
+  test('nothing holds the phone awake for it when it is off or its link is '
+      'over', () async {
+    final phone = _phone();
+    await phone.open();
+    await phone.link();
+    final system = phone.native.system;
+    await eventually(() => system.upkeep?.hold == NativeHold.always);
+    final channels = phone.core.phone.channels;
+    await channels.setEnabled('whatsapp', enabled: false);
+    await eventually(() => system.upkeep?.hold == NativeHold.whileCharging);
+    expect(await phone.there((client) => client.isRunning), isFalse);
+    await eventually(() => system.leases.isEmpty);
+
+    await channels.setEnabled('whatsapp', enabled: true);
+    await eventually(() => system.upkeep?.hold == NativeHold.always);
+    await phone.whatsAppIs('connected');
+    await phone.there((client) => client.drop(const WaClosed(WaEnd.signedOut)));
+    await phone.whatsAppIs('needs_attention');
+    await eventually(() => system.upkeep?.hold == NativeHold.whileCharging);
+    await eventually(() => system.leases.isEmpty);
+  });
+
+  test('stopped in its notification, it is started again on the page of the '
+      'server', () async {
+    final phone = _phone();
+    await phone.open();
+    await phone.link();
+    final server = phone.core.services.server;
+    await until(server.isServed, (isServed) => isServed);
+    phone.native.system.stopServiceAs(NativeServiceStop.user);
+    await until(server.isServed, (isServed) => !isServed);
+    expect(phone.native.system.service, isNull);
+    server.start();
+    await until(server.isServed, (isServed) => isServed);
+    expect(phone.native.system.service, isNotNull);
+  });
+
   test('it is connected again after a restart, without the user', () async {
     final phone = _phone();
     await phone.open();

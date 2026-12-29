@@ -123,8 +123,11 @@ final class Reachability {
       upkeepOf(
         reliability: _phone.settings['energy.reliability'],
         isFullEdition: _isFullEdition,
+        // One that waits for the user has no connection to be awake for.
         hasSocket: inUse.any(
-          (channel) => _livingOnSockets.contains(channel.id),
+          (channel) =>
+              _livingOnSockets.contains(channel.id) &&
+              channel.state != 'needs_attention',
         ),
         isSaving: _phone.energy.value.isSaving,
       ),
