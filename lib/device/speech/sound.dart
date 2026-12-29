@@ -61,9 +61,14 @@ abstract interface class SoundSession {
 /// Knows what the app needs sound for, so that one part does not take it away
 /// from another. Nothing of it is set up before the first use.
 final class SoundDesk {
-  SoundDesk(this._open);
+  SoundDesk(this._open, {this._share});
 
   final Future<SoundSession> Function() _open;
+
+  /// Tells the silent sound that keeps an iPhone awake what the sound is needed
+  /// for. With null it takes over again, and gives the sound back to other apps
+  /// before that.
+  final Future<void> Function(SoundUse? use)? _share;
   final Mutex _mutex = Mutex();
   final Set<SoundUse> _uses = {};
   final StreamController<SoundEvent> _events = StreamController.broadcast(
@@ -138,6 +143,17 @@ final class SoundDesk {
 
   Future<bool> _apply({required bool isForced}) async {
     final use = SoundUse.values.lastWhereOrNull(_uses.contains);
+    if (_share case final share?) {
+      try {
+        await share(use);
+      } on Exception catch (error) {
+        _log.warning('telling the silent sound: ${error.runtimeType}');
+      }
+      if (use == null) {
+        _current = null;
+        return true;
+      }
+    }
     // What is read aloud during a call goes the way of the call.
     final isFree = use != null && use != SoundUse.call;
     if (use == _current && !(isForced && isFree)) return true;

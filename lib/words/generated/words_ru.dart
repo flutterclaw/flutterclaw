@@ -5363,6 +5363,10 @@ class WordsRu extends Words {
       'Ваши агенты отвечают в WhatsApp и других мессенджерах, даже когда приложение закрыто.';
 
   @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
+
+  @override
   String get chatsNewsOpen =>
       'Ваши агенты отвечают в WhatsApp и других мессенджерах, пока приложение открыто.';
 
@@ -8009,6 +8013,10 @@ class WordsRu extends Words {
       'Сейчас Android не даёт FlutterClaw запуститься самостоятельно. Он попробует снова позже. Если открыть приложение один раз, агенты сразу станут доступны.';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => 'Готов';
 
   @override
@@ -10368,14 +10376,15 @@ class WordsRu extends Words {
       'Вы или Android остановили сервер. Пока вы не запустите сервер, агенты отвечают, только пока приложение открыто.';
 
   @override
-  String get serverWhileOpen => 'Включено, пока приложение открыто';
-
-  @override
   String get serverSwitch => 'Отвечать всегда';
 
   @override
   String get serverSwitchOn =>
       'Ваши агенты работают и тогда, когда приложение закрыто, а экран выключен. Android показывает об этом уведомление.';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff =>
@@ -10387,6 +10396,10 @@ class WordsRu extends Words {
   @override
   String get serverChargingWhy =>
       'Без зарядного устройства агенты отвечают, только пока приложение открыто.';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10780,10 +10793,6 @@ class WordsRu extends Words {
   @override
   String get serverRunNot =>
       'Должно работать, но не работает. Вы или Android остановили сервер. Нажмите здесь, чтобы запустить.';
-
-  @override
-  String get serverRunApple =>
-      'iPhone позволяет агентам работать, только пока приложение открыто. Режим сервера держит приложение открытым.';
 
   @override
   String serverAccountFine(String names) {
@@ -13493,14 +13502,6 @@ class WordsRu extends Words {
   @override
   String get welcomeNotePlayAbout =>
       'Она не умеет управлять другими приложениями, замечать места и выполнять команды Linux.';
-
-  @override
-  String get welcomeNoteAppleMessengers =>
-      'В мессенджерах ответы приходят, пока приложение открыто';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'Режим сервера держит приложение открытым на зарядке. Нажмите здесь, чтобы попробовать.';
 
   @override
   String get welcomeNoteApple => 'В этой версии нет Linux';

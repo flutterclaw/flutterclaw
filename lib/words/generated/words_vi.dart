@@ -5273,6 +5273,10 @@ class WordsVi extends Words {
       'Các trợ lý trả lời trong WhatsApp và các ứng dụng nhắn tin khác, cả khi ứng dụng đã đóng.';
 
   @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
+
+  @override
   String get chatsNewsOpen =>
       'Các trợ lý trả lời trong WhatsApp và các ứng dụng nhắn tin khác khi ứng dụng đang mở.';
 
@@ -7895,6 +7899,10 @@ class WordsVi extends Words {
       'Lúc này Android không cho FlutterClaw tự khởi động. Ứng dụng sẽ thử lại sau. Nếu bạn mở ứng dụng một lần, có thể kết nối tới các trợ lý ngay.';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => 'Sẵn sàng';
 
   @override
@@ -10192,14 +10200,15 @@ class WordsVi extends Words {
       'Bạn hoặc Android đã dừng nó. Cho đến khi bạn khởi động, các trợ lý chỉ trả lời khi ứng dụng đang mở.';
 
   @override
-  String get serverWhileOpen => 'Bật khi ứng dụng đang mở';
-
-  @override
   String get serverSwitch => 'Trả lời mọi lúc';
 
   @override
   String get serverSwitchOn =>
       'Các trợ lý làm việc cả khi ứng dụng đã đóng và màn hình tắt. Android hiện một thông báo cho việc này.';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff => 'Các trợ lý chỉ trả lời khi ứng dụng đang mở.';
@@ -10210,6 +10219,10 @@ class WordsVi extends Words {
   @override
   String get serverChargingWhy =>
       'Khi không cắm sạc, trợ lý chỉ trả lời khi ứng dụng đang mở.';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10590,10 +10603,6 @@ class WordsVi extends Words {
   @override
   String get serverRunNot =>
       'Đáng lẽ phải đang chạy nhưng không chạy. Bạn hoặc Android đã dừng nó. Chạm vào đây để khởi động.';
-
-  @override
-  String get serverRunApple =>
-      'iPhone chỉ cho trợ lý làm việc khi ứng dụng đang mở. Chế độ máy chủ giữ ứng dụng luôn mở.';
 
   @override
   String serverAccountFine(String names) {
@@ -13221,14 +13230,6 @@ class WordsVi extends Words {
   @override
   String get welcomeNotePlayAbout =>
       'Phiên bản này không điều khiển được ứng dụng khác, không nhận ra địa điểm và không chạy được lệnh Linux.';
-
-  @override
-  String get welcomeNoteAppleMessengers =>
-      'Ứng dụng nhắn tin được trả lời khi ứng dụng đang mở';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'Chế độ máy chủ giữ ứng dụng mở khi cắm sạc. Chạm vào đây để thử.';
 
   @override
   String get welcomeNoteApple => 'Phiên bản này không có Linux';

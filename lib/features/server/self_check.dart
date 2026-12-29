@@ -62,9 +62,6 @@ final class SelfCheck {
   };
 
   Future<Finding> _running() async {
-    if (!_isAndroid) {
-      return const Finding.note(WhatIsFound.runsWhileOpen, fix: Fix.serverMode);
-    }
     final mode = PowerMode.of(_phone.settings);
     if (!mode.isOn) {
       return const Finding.note(WhatIsFound.turnedOff, fix: Fix.turnOn);

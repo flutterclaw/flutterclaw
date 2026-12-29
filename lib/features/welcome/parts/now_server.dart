@@ -32,11 +32,11 @@ class NowServerView extends ConsumerWidget {
       children: [
         WelcomeHeading(
           title: words.welcomeServer,
-          text: !isAndroid
-              ? words.welcomeServerAboutApple
-              : PowerMode.of(settings).isOn
+          text: !PowerMode.of(settings).isOn
+              ? words.serverSwitchOff
+              : isAndroid
               ? words.welcomeServerAbout
-              : words.serverSwitchOff,
+              : words.welcomeServerAboutApple,
         ),
         WithBackground(
           builder: (context, background) => FcSection(

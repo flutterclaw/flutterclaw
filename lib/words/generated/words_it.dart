@@ -5312,6 +5312,10 @@ class WordsIt extends Words {
       'I tuoi agenti rispondono su WhatsApp e altre app di messaggistica, anche con l’app chiusa.';
 
   @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
+
+  @override
   String get chatsNewsOpen =>
       'I tuoi agenti rispondono su WhatsApp e altre app di messaggistica mentre l’app è aperta.';
 
@@ -7949,6 +7953,10 @@ class WordsIt extends Words {
       'In questo momento Android non permette a FlutterClaw di avviarsi da sola. L’app riprova più tardi. Se la apri una volta, i tuoi agenti sono subito raggiungibili.';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => 'Pronto';
 
   @override
@@ -10271,14 +10279,15 @@ class WordsIt extends Words {
       'L’hai fermato tu o l’ha fermato Android. Finché non lo avvii, i tuoi agenti rispondono solo mentre l’app è aperta.';
 
   @override
-  String get serverWhileOpen => 'Attivo mentre l’app è aperta';
-
-  @override
   String get serverSwitch => 'Rispondi sempre';
 
   @override
   String get serverSwitchOn =>
       'I tuoi agenti lavorano anche con l’app chiusa e lo schermo spento. Per questo Android mostra una notifica.';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff =>
@@ -10290,6 +10299,10 @@ class WordsIt extends Words {
   @override
   String get serverChargingWhy =>
       'Senza caricabatterie, gli agenti rispondono solo mentre l’app è aperta.';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10679,10 +10692,6 @@ class WordsIt extends Words {
   @override
   String get serverRunNot =>
       'Dovrebbe funzionare e non funziona. L’hai fermato tu o l’ha fermato Android. Tocca qui per avviarlo.';
-
-  @override
-  String get serverRunApple =>
-      'iPhone lascia lavorare gli agenti solo mentre l’app è aperta. La modalità server la tiene aperta.';
 
   @override
   String serverAccountFine(String names) {
@@ -13365,14 +13374,6 @@ class WordsIt extends Words {
   @override
   String get welcomeNotePlayAbout =>
       'Non può controllare altre app, accorgersi dei luoghi o eseguire comandi Linux.';
-
-  @override
-  String get welcomeNoteAppleMessengers =>
-      'I messaggi ricevono risposta mentre l’app è aperta';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'La modalità server la tiene aperta in carica. Tocca qui per provarla.';
 
   @override
   String get welcomeNoteApple => 'Linux non è in questa versione';
