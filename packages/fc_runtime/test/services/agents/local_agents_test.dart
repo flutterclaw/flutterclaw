@@ -55,6 +55,31 @@ void main() {
     expect(f.agents.defaultAgent.model, const ModelRef('fake', 'm'));
   });
 
+  test('keeps the variety and length of answers it was given', () async {
+    final saved = await f.agents.save(
+      f.agents.defaultAgent.copyWith(temperature: 0.2, maxOutputTokens: 2000),
+    );
+    await f.restart();
+    var agent = f.agents.defaultAgent;
+    expect((agent.temperature, agent.maxOutputTokens), (0.2, 2000));
+
+    for (final wrong in [
+      saved.copyWith(temperature: 2.5),
+      saved.copyWith(maxOutputTokens: 3),
+    ]) {
+      expect(
+        () => f.agents.save(wrong),
+        refusedWith(RefusalReason.invalidParams),
+      );
+    }
+    await f.agents.save(
+      agent.copyWith(temperature: null, maxOutputTokens: null),
+    );
+    await f.restart();
+    agent = f.agents.defaultAgent;
+    expect((agent.temperature, agent.maxOutputTokens), (null, null));
+  });
+
   test('follows the global default until it has a mode of its own', () async {
     await f.config.patch({
       'approvals': {'mode': 'smart'},

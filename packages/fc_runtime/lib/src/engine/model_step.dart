@@ -119,6 +119,8 @@ final class ModelStep {
               cancel: token,
               sessionId: turn.sessionId,
               effort: turn.effort,
+              temperature: turn.agent.temperature,
+              maxOutputTokens: turn.agent.maxOutputTokens,
               pacing: turn.pacing,
             ),
           );

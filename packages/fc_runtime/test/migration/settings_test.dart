@@ -161,6 +161,23 @@ void main() {
     expect(runtime.agents.all.map((agent) => agent.maxTurns), [60, 60, 7]);
   });
 
+  test('variety and length of answers stay when the user chose them', () async {
+    final phone = UpdatedPhone();
+    phone.legacy.config({
+      'agent_profiles': [
+        {'id': 'a', 'name': 'A', 'temperature': 0.7, 'max_tokens': 8192},
+        {'id': 'b', 'name': 'B', 'temperature': 0.2, 'max_tokens': 2000},
+      ],
+    });
+    final runtime = await phone.update();
+    expect(
+      runtime.agents.all.map(
+        (agent) => (agent.temperature, agent.maxOutputTokens),
+      ),
+      [(null, null), (0.2, 2000)],
+    );
+  });
+
   test('of two agents with the same id the first one has the chats', () async {
     final phone = UpdatedPhone();
     phone.legacy

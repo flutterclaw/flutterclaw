@@ -31,6 +31,8 @@ final class AgentProfile {
     this.model,
     this.fallbacks = const [],
     this.effort,
+    this.temperature,
+    this.maxOutputTokens,
     this.approvalMode = ApprovalMode.manual,
     this.disabledToolsets = const {},
     this.maxTurns = 60,
@@ -60,6 +62,13 @@ final class AgentProfile {
   final List<ModelRef> fallbacks;
   final ReasoningEffort? effort;
 
+  /// How varied the answers are, from 0 to 2. Null leaves it to the model.
+  /// Models that do not take it ignore it.
+  final double? temperature;
+
+  /// The longest answer in tokens. Null leaves it to the model.
+  final int? maxOutputTokens;
+
   /// The mode that applies: that of the agent, or `approvals.mode` of the
   /// configuration when it has none of its own.
   final ApprovalMode approvalMode;
@@ -88,6 +97,8 @@ final class AgentProfile {
     Object? model = _keep,
     List<ModelRef>? fallbacks,
     Object? effort = _keep,
+    Object? temperature = _keep,
+    Object? maxOutputTokens = _keep,
     ApprovalMode? approvalMode,
     Set<String>? disabledToolsets,
     int? maxTurns,
@@ -105,6 +116,12 @@ final class AgentProfile {
     model: identical(model, _keep) ? this.model : model as ModelRef?,
     fallbacks: fallbacks ?? this.fallbacks,
     effort: identical(effort, _keep) ? this.effort : effort as ReasoningEffort?,
+    temperature: identical(temperature, _keep)
+        ? this.temperature
+        : temperature as double?,
+    maxOutputTokens: identical(maxOutputTokens, _keep)
+        ? this.maxOutputTokens
+        : maxOutputTokens as int?,
     approvalMode: approvalMode ?? this.approvalMode,
     disabledToolsets: disabledToolsets ?? this.disabledToolsets,
     maxTurns: maxTurns ?? this.maxTurns,

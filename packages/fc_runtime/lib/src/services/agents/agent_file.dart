@@ -20,6 +20,8 @@ final class AgentFile {
     this.model,
     this.fallbacks = const [],
     this.effort,
+    this.temperature,
+    this.maxOutputTokens,
     this.approvalMode,
     this.disabledToolsets = const {},
     this.maxTurns,
@@ -45,6 +47,8 @@ final class AgentFile {
       for (final text in json.strings('fallbacks')) ?ModelRef.tryParse(text),
     ],
     effort: ReasoningEffort.values.asNameMap()[json.str('effort')],
+    temperature: json.number('temperature'),
+    maxOutputTokens: json.integer('max_output_tokens'),
     approvalMode: ApprovalMode.values.asNameMap()[json.str('approval_mode')],
     disabledToolsets: json.strings('disabled_toolsets').toSet(),
     maxTurns: json.integer('max_turns'),
@@ -64,6 +68,8 @@ final class AgentFile {
     'model',
     'fallbacks',
     'effort',
+    'temperature',
+    'max_output_tokens',
     'approval_mode',
     'disabled_toolsets',
     'max_turns',
@@ -78,6 +84,8 @@ final class AgentFile {
   final ModelRef? model;
   final List<ModelRef> fallbacks;
   final ReasoningEffort? effort;
+  final double? temperature;
+  final int? maxOutputTokens;
   final ApprovalMode? approvalMode;
   final Set<String> disabledToolsets;
   final int? maxTurns;
@@ -96,6 +104,8 @@ final class AgentFile {
       'model': model?.toString(),
       'fallbacks': [for (final model in fallbacks) '$model'],
       'effort': effort?.name,
+      'temperature': temperature,
+      'max_output_tokens': maxOutputTokens,
       'approval_mode': approvalMode?.name,
       'disabled_toolsets': disabledToolsets.toList()..sort(),
       'max_turns': maxTurns,

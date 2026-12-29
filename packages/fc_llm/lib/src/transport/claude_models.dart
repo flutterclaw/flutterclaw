@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:meta/meta.dart';
 
 import '../model/request.dart';
@@ -80,3 +82,8 @@ final class ClaudeModel {
     ReasoningEffort.xhigh || ReasoningEffort.max => 32000,
   };
 }
+
+/// Claude takes a temperature up to 1 and refuses more, while other models
+/// behind the same format take up to 2.
+double? claudeTemperature(double? wanted, ClaudeModel? claude) =>
+    wanted == null || claude == null ? wanted : min(wanted, 1);

@@ -466,7 +466,8 @@ advice to give what must be on time to an agent on a machine that is always on.
 | `energy.mode` | `auto` | See [energy.md](energy.md) |
 
 An agent can have its own model, approval mode and turn limit; the values here
-apply to agents that have none.
+apply to agents that have none. It can also have a temperature and a longest
+answer, which without a value are left to the model.
 
 The settings of a channel are the same everywhere, and each channel may add its
 own:

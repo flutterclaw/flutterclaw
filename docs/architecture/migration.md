@@ -55,7 +55,7 @@ copied. No more than one line of a transcript is in memory at a time.
 
 | Version 1 | Version 2 |
 |---|---|
-| `config.json`: `agent_profiles` | `agents/<id>/agent.json`. The agent that was active becomes `default`, because it answered in the channels. The others get an id made from their name |
+| `config.json`: `agent_profiles` | `agents/<id>/agent.json`. The agent that was active becomes `default`, because it answered in the channels. The others get an id made from their name. Temperature and longest answer come with them when they are not the 0.7 and 8192 that version 1 set by itself |
 | `config.json`: `model_list`, `provider_credentials` | `providers.<id>` and the keychain. Keys found in plain text move to the keychain |
 | `config.json`: `channels` | `channels.<id>`, with the people who were let in and their names. `dm_policy: open` becomes "ask me", and so does an empty list of people, which let everybody in. Groups start turned off. The user is told about each |
 | `config.json`: `tools.disabled` | `approvals.tools` with `deny`. When several old tools are one now, turning off any of them turns off the new one |
@@ -89,17 +89,16 @@ copied. No more than one line of a transcript is in memory at a time.
 - Perplexity as a search service.
 - A limit of 20 or 40 steps for each answer. Version 1 set these by itself, so the agent
   gets the limit of version 2.
-- Temperature and longest answer of an agent. Version 2 has no such settings.
 - A spoken answer to a voice note in a messenger. The agent writes back.
-- The search for pictures on the web, the tool that wrote spreadsheets, and voice calls with
+- The tool that wrote spreadsheets, and voice calls with
   Gemini Live. *Talk* is there for speaking, with every model.
-- Creating and switching agents by asking in a chat.
+- Switching the agent of a chat by asking for it. Agents are made and changed by asking.
 - Commands of the chat: `/export`, which is *Share chat* in the menu of a chat; `/sh`, because
   agents have a tool for commands in the edition `full`; `/doctor`, because each page says itself
   what is wrong and offers to fix it. `/btw`, a question on the side, is there as before.
 - Small things agents could do: react to messages in a messenger or change sent ones, start other
-  apps of Android with any action and extras, open several tabs in the browser, pretend
-  to be another browser, and post a notification at any time.
+  apps of Android with any action and extras, open several tabs in the browser, and pretend
+  to be another browser.
 - The sign-in for ClawHub. Version 2 only uses what is public there.
 - Provider cookies and browser profiles.
 - Everything the iOS virtual machine contained. It was removed with version 2; see the

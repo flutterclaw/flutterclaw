@@ -2620,6 +2620,102 @@ abstract class Words {
   /// **'As long as it takes, costs the most'**
   String get agentsEffortMaxMore;
 
+  /// Header above choices for the temperature of the model
+  ///
+  /// In en, this message translates to:
+  /// **'How varied the answers are'**
+  String get agentsVariety;
+
+  /// No description provided for @agentsVarietyMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Some models decide this themselves and ignore it.'**
+  String get agentsVarietyMore;
+
+  /// Choice: nothing is set, the model decides how varied its answers are
+  ///
+  /// In en, this message translates to:
+  /// **'As the model likes'**
+  String get agentsVarietyModel;
+
+  /// Choice: answers vary little
+  ///
+  /// In en, this message translates to:
+  /// **'Steady'**
+  String get agentsVarietySteady;
+
+  /// No description provided for @agentsVarietySteadyMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Good for facts and code'**
+  String get agentsVarietySteadyMore;
+
+  /// Choice: answers vary somewhat
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced'**
+  String get agentsVarietyBalanced;
+
+  /// Choice: answers vary a lot
+  ///
+  /// In en, this message translates to:
+  /// **'Varied'**
+  String get agentsVarietyWide;
+
+  /// No description provided for @agentsVarietyWideMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More ideas, less predictable'**
+  String get agentsVarietyWideMore;
+
+  /// Choice: a temperature that is none of the others. value is a number such as 0.3
+  ///
+  /// In en, this message translates to:
+  /// **'Set to {value}'**
+  String agentsVarietyOwn(String value);
+
+  /// No description provided for @agentsLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest answer'**
+  String get agentsLength;
+
+  /// No description provided for @agentsLengthMore.
+  ///
+  /// In en, this message translates to:
+  /// **'An answer that gets longer is cut off. Thinking before the answer can count too.'**
+  String get agentsLengthMore;
+
+  /// No description provided for @agentsLengthModel.
+  ///
+  /// In en, this message translates to:
+  /// **'As long as the model allows'**
+  String get agentsLengthModel;
+
+  /// No description provided for @agentsLengthShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Short, about 700 words'**
+  String get agentsLengthShort;
+
+  /// No description provided for @agentsLengthMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium, about 3,000 words'**
+  String get agentsLengthMedium;
+
+  /// No description provided for @agentsLengthLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Long, about 12,000 words'**
+  String get agentsLengthLong;
+
+  /// Choice: a longest answer that is none of the others. A token is a small piece of a word
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} tokens'**
+  String agentsLengthOwn(int count);
+
   /// Header above a slider with the number of steps an agent may take in one turn
   ///
   /// In en, this message translates to:

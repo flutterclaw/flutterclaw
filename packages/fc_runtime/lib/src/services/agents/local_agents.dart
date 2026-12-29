@@ -111,6 +111,8 @@ final class LocalAgents implements AgentService {
         model: draft.model ?? base?.model,
         fallbacks: base?.fallbacks ?? const [],
         effort: base?.effort,
+        temperature: base?.temperature,
+        maxOutputTokens: base?.maxOutputTokens,
         approvalMode: base?.approvalMode,
         disabledToolsets: base?.disabledToolsets ?? const {},
         maxTurns: base?.maxTurns,
@@ -136,6 +138,17 @@ final class LocalAgents implements AgentService {
     if (agent.maxTurns < 1 || agent.maxTurns > 500) {
       throw invalid('max_turns', 'The turn limit must be from 1 to 500.');
     }
+    if (agent.temperature case final value?
+        when value.isNaN || value < 0 || value > 2) {
+      throw invalid('temperature', 'The temperature must be from 0 to 2.');
+    }
+    if (agent.maxOutputTokens case final value?
+        when value < 256 || value > 1000000) {
+      throw invalid(
+        'max_output_tokens',
+        'The longest answer must be from 256 to 1,000,000 tokens.',
+      );
+    }
     _write(
       agent.id,
       AgentFile(
@@ -147,6 +160,8 @@ final class LocalAgents implements AgentService {
         model: agent.model,
         fallbacks: agent.fallbacks,
         effort: agent.effort,
+        temperature: agent.temperature,
+        maxOutputTokens: agent.maxOutputTokens,
         approvalMode: _chosen(
           agent.approvalMode,
           own: current.approvalMode,
@@ -308,6 +323,8 @@ final class LocalAgents implements AgentService {
       model: file.model,
       fallbacks: file.fallbacks,
       effort: file.effort,
+      temperature: file.temperature,
+      maxOutputTokens: file.maxOutputTokens,
       approvalMode: file.approvalMode ?? _defaultApprovalMode,
       disabledToolsets: file.disabledToolsets,
       maxTurns: file.maxTurns ?? _defaultMaxTurns,

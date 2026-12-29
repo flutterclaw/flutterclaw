@@ -1591,6 +1591,64 @@ class WordsUk extends Words {
   String get agentsEffortMaxMore => 'Скільки треба, найдорожче';
 
   @override
+  String get agentsVariety => 'How varied the answers are';
+
+  @override
+  String get agentsVarietyMore =>
+      'Some models decide this themselves and ignore it.';
+
+  @override
+  String get agentsVarietyModel => 'As the model likes';
+
+  @override
+  String get agentsVarietySteady => 'Steady';
+
+  @override
+  String get agentsVarietySteadyMore => 'Good for facts and code';
+
+  @override
+  String get agentsVarietyBalanced => 'Balanced';
+
+  @override
+  String get agentsVarietyWide => 'Varied';
+
+  @override
+  String get agentsVarietyWideMore => 'More ideas, less predictable';
+
+  @override
+  String agentsVarietyOwn(String value) {
+    return 'Set to $value';
+  }
+
+  @override
+  String get agentsLength => 'Longest answer';
+
+  @override
+  String get agentsLengthMore =>
+      'An answer that gets longer is cut off. Thinking before the answer can count too.';
+
+  @override
+  String get agentsLengthModel => 'As long as the model allows';
+
+  @override
+  String get agentsLengthShort => 'Short, about 700 words';
+
+  @override
+  String get agentsLengthMedium => 'Medium, about 3,000 words';
+
+  @override
+  String get agentsLengthLong => 'Long, about 12,000 words';
+
+  @override
+  String agentsLengthOwn(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Up to $countString tokens';
+  }
+
+  @override
   String get agentsSteps => 'Скільки працює над одним завданням';
 
   @override
