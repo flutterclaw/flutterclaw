@@ -68,6 +68,9 @@ final class FakeWhatsAppServer {
   int? newestRevision;
   int revisionLookups = 0;
 
+  /// Why nobody can look it up now.
+  Exception? revisionTrouble;
+
   /// Whether the server shows a certificate that WhatsApp did not sign.
   bool isImpostor = false;
 
@@ -117,6 +120,7 @@ final class FakeWhatsAppServer {
     media: files.net,
     newestRevision: (CancelToken cancel) async {
       revisionLookups++;
+      if (revisionTrouble case final trouble?) throw trouble;
       return newestRevision;
     },
   );

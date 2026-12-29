@@ -1,6 +1,7 @@
 import 'package:fc_core/fc_core.dart';
 import 'package:logging/logging.dart';
 
+import '../api/closed.dart';
 import '../store/whatsapp_db.dart';
 import 'wa_server.dart';
 
@@ -29,8 +30,13 @@ final class WaVersion {
     return found != null && found > newestKnown ? found : newestKnown;
   }
 
+  /// How long to wait before the server is asked again, when only the network
+  /// kept us from looking.
+  static const _pause = Duration(minutes: 5);
+
   /// Looks for a newer version. Gives whether there is one, which is then the
-  /// [current] one.
+  /// [current] one. Throws [WaClosed] when nobody could look: that says nothing
+  /// about this client, and the next attempt looks again.
   Future<bool> follow(CancelToken cancel) async {
     final int? newest;
     try {
@@ -38,7 +44,7 @@ final class WaVersion {
     } on Exception catch (error) {
       cancel.throwIfCancelled();
       _log.warning('No newer version was found: ${error.runtimeType}');
-      return false;
+      throw const WaClosed(WaEnd.lost, retryAfter: _pause);
     }
     cancel.throwIfCancelled();
     if (newest == null || newest <= _revision) return false;
