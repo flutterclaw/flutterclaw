@@ -162,7 +162,7 @@ final class Online {
     _catchUp.note(stanza);
     switch (stanza.tag) {
       case 'ib':
-        _learnRoute(stanza);
+        _work.start('route', () async => _learnRoute(stanza));
       case 'ack' || 'iq':
         // Answers to what nobody waits for any more.
         break;

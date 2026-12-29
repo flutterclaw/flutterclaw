@@ -41,6 +41,19 @@ void main() {
     await second.stop();
   });
 
+  test('stays connected when the way to the server cannot be stored', () async {
+    final world = await World.start();
+    final phone = await world.linkedPhone();
+    // As on a phone whose storage is full.
+    phone.db.run('''
+      CREATE TRIGGER full BEFORE INSERT ON facts WHEN NEW.name = 'link'
+      BEGIN SELECT RAISE(ABORT, 'full'); END
+    ''');
+    final running = await phone.online();
+    expect(running.isOver, isFalse);
+    await running.stop();
+  });
+
   test('nothing is left when it is stopped', () async {
     final world = await World.start();
     final phone = await world.linkedPhone();
