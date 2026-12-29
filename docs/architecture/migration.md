@@ -129,8 +129,7 @@ stays as it is; version 1 never sent one.
 What a user made or set up and will miss is told after the update, by name where there is one
 (`leftover_import.dart`): rules, watchers and places without a successor, the action center, plugins,
 browser sign-ins, the sign-in for ClawHub, the web address for tasks, old Signal chats and the search
-service. Whoever had a messenger on an iPhone or iPad reads there that it is answered only while the app
-is open. The rest is only listed here. What only the edition lacks, Linux and the control of other apps in the
+service. The rest is only listed here. What only the edition lacks, Linux and the control of other apps in the
 one from Google Play and on iOS, the app says there itself.
 
 - OAuth connections and e-mail accounts of version 1: they could not be created in

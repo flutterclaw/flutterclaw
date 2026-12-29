@@ -338,8 +338,8 @@ while the screen is off, and compare that with the table in [energy.md](energy.m
 
 ### iOS
 
-iOS stops the app soon after it leaves the screen, so what matters is the app on the
-screen, and the background tasks.
+What matters is the app on the screen, the app behind others while it is
+[held](energy.md#an-iphone-behind-other-apps), and the background tasks. Compare a night with *Answer all the time* and one without.
 
 ```bash
 xcrun xctrace list devices

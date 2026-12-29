@@ -92,7 +92,9 @@ In a Wi-Fi network this connection is not encrypted. Use it where you trust ever
 
 Google Play does not allow these abilities for an app like this one. The full edition is on the
 [releases page](https://github.com/flutterclaw/flutterclaw/releases). On iOS agents can look at
-photos and routines can wait for a place, and there is none of the rest. Messengers are answered on iOS while the app is open.
+photos and routines can wait for a place, and there is none of the rest.
+Messengers and clients are answered on iOS too while you use other apps or the phone is locked. When iOS has ended the app, or after
+a restart, open it once.
 
 ## Coming from version 1
 

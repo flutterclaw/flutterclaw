@@ -565,7 +565,7 @@ have to wait for a release. The package is updated before each release, see
 
 Neither system lets an app run at an exact minute whenever it likes. The app says
 so where a time is chosen: on Android up to ten minutes late, and up to an hour while
-nobody uses the phone; on iOS hours late or not at all while the app is closed, with the
+nobody uses the phone; on iOS on time while the app is open or held in the background, else hours late or not at all, with the
 advice to give what must be on time to an agent on a machine that is always on.
 
 ## Configuration
