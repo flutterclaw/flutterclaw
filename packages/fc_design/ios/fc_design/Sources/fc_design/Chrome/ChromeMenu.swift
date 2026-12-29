@@ -56,7 +56,7 @@ extension ChromeMenuEntry {
     let image = symbol.flatMap { UIImage(systemName: $0) }
     if !children.isEmpty {
       let menu = UIMenu(title: title, image: image, children: children.elements(below: path, pick))
-      menu.subtitle = subtitle
+      if #available(iOS 16.0, *) { menu.subtitle = subtitle }
       return menu
     }
     var attributes: UIMenuElement.Attributes = []
@@ -65,7 +65,7 @@ extension ChromeMenuEntry {
     let action = UIAction(
       title: title, image: image, attributes: attributes, state: selected ? .on : .off
     ) { _ in pick(path) }
-    action.subtitle = subtitle
+    if #available(iOS 16.0, *) { action.subtitle = subtitle }
     return action
   }
 }
