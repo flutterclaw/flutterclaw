@@ -9498,22 +9498,74 @@
   "@serverModeWait": {
     "description": "On a black page that stays on, below the time"
   },
-  "serverModeLinks": "Connected: {names}",
-  "@serverModeLinks": {
-    "description": "{names} are messengers, such as “Telegram and Signal”",
-    "placeholders": {
-      "names": {
-        "type": "String"
-      }
-    }
-  },
   "serverModeNoLinks": "No messenger is connected",
-  "serverModeHow": "Leave the phone on a charger, with this page open. Turn the brightness down: a dark screen needs little power.",
+  "serverModeHow": "The screen dims by itself. Touch it to see it better.",
   "serverModeCharge": "Not charging",
   "@serverModeCharge": {
     "description": "On a black page that stays on: the phone is not on a charger"
   },
   "serverModeEnd": "End server mode",
+  "serverModeOffline": "No network. Your agents go on when it is back.",
+  "@serverModeOffline": {
+    "description": "On a black page that stays on, below the time"
+  },
+  "serverModeUnplugged": "The screen turns off as usual, and then your agents wait. Connect the charger.",
+  "serverDimUnplugged": "The screen turns off as usual until the phone is on a charger.",
+  "serverModeUseBattery": "Stay on with the battery",
+  "@serverModeUseBattery": {
+    "description": "Button: keep the screen on although the phone is not on a charger"
+  },
+  "serverModeUseCharger": "Stay on only while charging",
+  "@serverModeUseCharger": {
+    "description": "Button, the opposite of serverModeUseBattery"
+  },
+  "serverModeLast": "Last activity: {facts}",
+  "@serverModeLast": {
+    "description": "On a black page that stays on. {facts} is serverFacts with the name of an agent and a time: “Molty · 14:02”",
+    "placeholders": {
+      "facts": {
+        "type": "String"
+      }
+    }
+  },
+  "serverModeSetup": "Before you leave it",
+  "@serverModeSetup": {
+    "description": "Button and title of a sheet with advice for a phone that is left alone with server mode"
+  },
+  "serverSetupCharger": "Leave it on a charger",
+  "serverSetupChargerWhy": "In a cool place and without a case, so that it does not get hot.",
+  "serverSetupLock": "Auto-Lock can stay as it is",
+  "@serverSetupLock": {
+    "description": "Auto-Lock is the setting of iOS; use the name of your language"
+  },
+  "serverSetupLockWhy": "While this page is open, the screen does not lock by itself.",
+  "serverSetupGuided": "Use Guided Access",
+  "@serverSetupGuided": {
+    "description": "Guided Access is a function of iOS; use the name of your language"
+  },
+  "serverSetupGuidedWhy": "It keeps this app in front, so that nobody leaves it by accident. Turn it on in Settings, under Accessibility. Then, on this page, press the button that locks the phone three times.",
+  "@serverSetupGuidedWhy": {
+    "description": "Settings, Accessibility and Guided Access are names in iOS; use those of your language"
+  },
+  "serverSetupGuidedLock": "Keep Guided Access from locking",
+  "serverSetupGuidedLockWhy": "In the settings of Guided Access, set Display Auto-Lock to Never.",
+  "@serverSetupGuidedLockWhy": {
+    "description": "Display Auto-Lock and Never are names in the settings of iOS; use those of your language"
+  },
+  "serverSetupStay": "Do not leave the app",
+  "serverSetupStayWhy": "If you open another app or lock the phone, your agents wait. An answer that is being written has about half a minute to finish.",
+  "serverSetupPin": "Pin the app",
+  "serverSetupPinWhy": "Android can keep one app on the screen. Look for “App pinning” in the security settings.",
+  "@serverSetupPinWhy": {
+    "description": "“App pinning” is the name of a setting of Android; use that of your language"
+  },
+  "serverSetupAlone": "Your agents do not need this page",
+  "serverSetupAloneWhy": "They work as the page “Server” says. This page only keeps the screen on and dark.",
+  "serverDim": "Dim the screen",
+  "@serverDim": {
+    "description": "Row that opens a page which stays on, almost black"
+  },
+  "serverDimWhy": "For a phone that stands on a desk: the screen stays on, almost black, with the time and how your agents are.",
   "serverNeedsYou": "Needs you",
   "@serverNeedsYou": {
     "description": "Header of the list of things that keep this phone from being a good server"

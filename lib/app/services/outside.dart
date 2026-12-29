@@ -41,6 +41,10 @@ abstract interface class Outside {
   /// Keeps the screen from turning off by itself, for as long as the app is open.
   Future<void> keepScreenOn({required bool isOn});
 
+  /// Turns the light of the screen down, or gives the user's brightness back.
+  /// The system does that by itself while the app is not in front.
+  Future<void> dimScreen({required bool isOn});
+
   /// Pictures and videos from the library. Empty when the user chooses none.
   ///
   /// If the system ends the app in the meantime, [lostPictures] has them for

@@ -1,5 +1,4 @@
 import 'package:fc_design/fc_design.dart';
-import 'package:fc_phone/fc_phone.dart' show PhoneNetwork, PhoneReadings;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/services/outside.dart';
@@ -107,15 +106,35 @@ void main() {
       app.outside.isFree = app.facts.isAndroid ? false : null;
     },
   );
+  const mode = Place(covers: [ServerModeCover()]);
+  picture('mode', const [
+    AppLooks.glass,
+    AppLooks.glassLargeText,
+    AppLooks.materialDark,
+    AppLooks.iPad,
+    _rtl,
+  ], mode);
   picture(
-    'mode',
-    const [AppLooks.glass, AppLooks.glassLargeText],
-    const Place(covers: [ServerModeCover()]),
-    prepare: (app) => app.phone.state = const PhoneReadings(
-      network: PhoneNetwork.wifi,
-      battery: 0.8,
-      isCharging: true,
+    'mode unplugged',
+    const [AppLooks.glass, AppLooks.material, AppLooks.smallest],
+    mode,
+    prepare: (app) => app.serverWatch.now(
+      isCharging: false,
+      isOnline: false,
+      isHot: true,
+      battery: 54,
     ),
+  );
+  picture(
+    'mode setup',
+    const [AppLooks.glass, AppLooks.materialDark],
+    mode,
+    then: (tester) async {
+      final button = find.text(shownWords.serverModeSetup);
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+    },
   );
   picture(
     'advice',

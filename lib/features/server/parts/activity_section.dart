@@ -14,6 +14,13 @@ import '../../chats/chat_row.dart' show ChatFace;
 import '../../routines/facts.dart';
 import '../../settings/usage_summary.dart';
 
+/// The chats of [machine] in which something happened, also what nobody had
+/// asked for at that moment. The work of helpers belongs to a chat that is there
+/// itself.
+ChatFeed recentChats(Machine machine) => machine.chats(
+  ChatFilter(origins: {...ChatOrigin.values}..remove(ChatOrigin.helper)),
+);
+
 /// What the agents of [machine] did last, what they do next, and what they used
 /// today.
 class ServerActivity extends ConsumerStatefulWidget {
@@ -28,11 +35,7 @@ class ServerActivity extends ConsumerStatefulWidget {
 class _ServerActivityState extends ConsumerState<ServerActivity> {
   static const int _most = 3;
 
-  /// Also what nobody had asked for at that moment. The work of helpers belongs
-  /// to a chat that is there itself.
-  late final ChatFeed _chats = widget.machine.chats(
-    ChatFilter(origins: {...ChatOrigin.values}..remove(ChatOrigin.helper)),
-  );
+  late final ChatFeed _chats = recentChats(widget.machine);
 
   @override
   void dispose() {

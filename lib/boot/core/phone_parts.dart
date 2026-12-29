@@ -165,6 +165,7 @@ PhoneMaker realPhone({
       pasted: native.system.clipboardFiles,
       copySecret: (text) => native.system.copyText(text, isSecret: true),
       keepAwake: ({required isOn}) => native.system.setKeepAwake(isOn),
+      dim: ({required isOn}) => native.system.setScreenDimmed(isOn),
       browser: PluginBrowserSheet(),
       pickers: pickers,
       note: isAndroid ? PictureNote(setting.preferences) : null,

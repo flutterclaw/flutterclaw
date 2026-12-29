@@ -240,6 +240,25 @@ final class FakeServerWatch implements ServerWatch {
   final LiveValue<bool> isServed = LiveValue(true);
 
   @override
+  final LiveValue<PhoneCondition> condition = LiveValue((
+    isOnline: true,
+    isCharging: true,
+    battery: 80,
+    isHot: false,
+  ));
+
+  /// Changes what [condition] tells.
+  void now({bool? isOnline, bool? isCharging, int? battery, bool? isHot}) {
+    final before = condition.value;
+    condition.value = (
+      isOnline: isOnline ?? before.isOnline,
+      isCharging: isCharging ?? before.isCharging,
+      battery: battery ?? before.battery,
+      isHot: isHot ?? before.isHot,
+    );
+  }
+
+  @override
   DateTime? lastPulseAt;
 
   final Map<String, List<LinkGap>> gaps = {};
@@ -316,6 +335,11 @@ final class FakeOutside implements Outside {
   @override
   Future<void> keepScreenOn({required bool isOn}) async =>
       isScreenKeptOn = isOn;
+
+  bool isScreenDimmed = false;
+
+  @override
+  Future<void> dimScreen({required bool isOn}) async => isScreenDimmed = isOn;
 
   ServiceRun? service;
 

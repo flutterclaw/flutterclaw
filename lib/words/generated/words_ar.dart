@@ -9462,22 +9462,99 @@ class WordsAr extends Words {
   String get serverModeWait => 'Your agents don’t answer now';
 
   @override
-  String serverModeLinks(String names) {
-    return 'Connected: $names';
-  }
-
-  @override
   String get serverModeNoLinks => 'No messenger is connected';
 
   @override
   String get serverModeHow =>
-      'Leave the phone on a charger, with this page open. Turn the brightness down: a dark screen needs little power.';
+      'The screen dims by itself. Touch it to see it better.';
 
   @override
   String get serverModeCharge => 'Not charging';
 
   @override
   String get serverModeEnd => 'End server mode';
+
+  @override
+  String get serverModeOffline =>
+      'No network. Your agents go on when it is back.';
+
+  @override
+  String get serverModeUnplugged =>
+      'The screen turns off as usual, and then your agents wait. Connect the charger.';
+
+  @override
+  String get serverDimUnplugged =>
+      'The screen turns off as usual until the phone is on a charger.';
+
+  @override
+  String get serverModeUseBattery => 'Stay on with the battery';
+
+  @override
+  String get serverModeUseCharger => 'Stay on only while charging';
+
+  @override
+  String serverModeLast(String facts) {
+    return 'Last activity: $facts';
+  }
+
+  @override
+  String get serverModeSetup => 'Before you leave it';
+
+  @override
+  String get serverSetupCharger => 'Leave it on a charger';
+
+  @override
+  String get serverSetupChargerWhy =>
+      'In a cool place and without a case, so that it does not get hot.';
+
+  @override
+  String get serverSetupLock => 'Auto-Lock can stay as it is';
+
+  @override
+  String get serverSetupLockWhy =>
+      'While this page is open, the screen does not lock by itself.';
+
+  @override
+  String get serverSetupGuided => 'Use Guided Access';
+
+  @override
+  String get serverSetupGuidedWhy =>
+      'It keeps this app in front, so that nobody leaves it by accident. Turn it on in Settings, under Accessibility. Then, on this page, press the button that locks the phone three times.';
+
+  @override
+  String get serverSetupGuidedLock => 'Keep Guided Access from locking';
+
+  @override
+  String get serverSetupGuidedLockWhy =>
+      'In the settings of Guided Access, set Display Auto-Lock to Never.';
+
+  @override
+  String get serverSetupStay => 'Do not leave the app';
+
+  @override
+  String get serverSetupStayWhy =>
+      'If you open another app or lock the phone, your agents wait. An answer that is being written has about half a minute to finish.';
+
+  @override
+  String get serverSetupPin => 'Pin the app';
+
+  @override
+  String get serverSetupPinWhy =>
+      'Android can keep one app on the screen. Look for “App pinning” in the security settings.';
+
+  @override
+  String get serverSetupAlone => 'Your agents do not need this page';
+
+  @override
+  String get serverSetupAloneWhy =>
+      'They work as the page “Server” says. This page only keeps the screen on and dark.';
+
+  @override
+  String get serverDim => 'Dim the screen';
+
+  @override
+  String get serverDimWhy =>
+      'For a phone that stands on a desk: the screen stays on, almost black, with the time and how your agents are.';
 
   @override
   String get serverNeedsYou => 'Needs you';

@@ -2,6 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:fc_client/fc_client.dart' show LiveValue;
+import 'package:fc_native/fc_native.dart' show NativeStatus, NativeThermal;
+
 import '../../app/services/server_watch.dart';
 import '../../local/this_phone.dart' show ChannelView;
 import 'link_gaps.dart';
@@ -10,12 +13,16 @@ import 'link_gaps.dart';
 final class PhoneServerWatch implements ServerWatch {
   PhoneServerWatch({
     required this.isServed,
+    required Live<NativeStatus?> system,
     required Live<List<ChannelView>> channels,
     required Stream<void> pulses,
     required this._now,
-  }) {
+  }) : _condition = LiveValue(_conditionOf(system.value)) {
     _gaps.take(channels.value, _now());
     _listening = [
+      system.changes.listen(
+        (status) => _condition.value = _conditionOf(status),
+      ),
       pulses.listen((_) => _lastPulseAt = _now()),
       channels.changes.listen((channels) => _gaps.take(channels, _now())),
     ];
@@ -23,6 +30,21 @@ final class PhoneServerWatch implements ServerWatch {
 
   @override
   final Live<bool> isServed;
+
+  @override
+  Live<PhoneCondition> get condition => _condition;
+  final LiveValue<PhoneCondition> _condition;
+
+  /// Until the system has told, nothing is wrong.
+  static PhoneCondition _conditionOf(NativeStatus? status) => (
+    isOnline: status?.isOnline ?? true,
+    isCharging: status?.isCharging ?? true,
+    battery: status?.batteryPercent,
+    isHot: switch (status?.thermal) {
+      NativeThermal.serious || NativeThermal.critical => true,
+      _ => false,
+    },
+  );
 
   final DateTime Function() _now;
   final LinkGaps _gaps = LinkGaps();

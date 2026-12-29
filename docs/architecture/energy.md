@@ -9,7 +9,7 @@ decides.
 | Mode | Android | iOS | Who it is for |
 |---|---|---|---|
 | **While the app is open** | No service | Default | Chats in the app, remote machines |
-| **All the time** | Foreground service of the type `connectedDevice`. Default once the phone is set up | Not possible | Channels, routines, clients that connect to the phone |
+| **All the time** | Foreground service of the type `connectedDevice`. Default once the phone is set up | Only with [server mode](#server-mode) | Channels, routines, clients that connect to the phone |
 | **While the phone charges** | The service starts with the charger | Background processing when the system allows it | Routines, maintenance |
 
 iOS does not let an app keep a connection open in the background. We say so instead
@@ -166,9 +166,42 @@ opened or woken again. Two things last longer:
   gets what is left of the common time.
 - A background task of the system, for a routine. All leases end with it.
 
+A turn that a messenger or a client has started never asks for a continued processing task,
+also not in server mode. Apple made it for work that the user has just started, and it must
+not stand in for a server. Such a turn has the common time: an answer that needs no more
+than that goes out, a longer one when the app is opened.
+
 The Live Activity of a run says after five minutes without news that it does not know how
 things stand. While the process is awake the app renews it before that, without a change
 to show. Once iOS suspends the app nobody does, and then the words are true.
+
+## Server mode
+
+iOS suspends an app soon after it has left the screen, and App Review refuses the ways around
+that, such as playing silence. So an iPhone or iPad that is to answer all the time stays with
+FlutterClaw in front. *Server mode*, on the page *Server*, is a page made for that. Android
+needs no page to answer, and offers the same one as *Dim the screen* for a phone that stands
+on a desk.
+
+- The screen does not lock by itself. The page is black with gray text, and 20 seconds after
+  it opened or was last touched the light of the screen goes down to 5 % (`setScreenDimmed`).
+  iOS keeps a brightness that an app has set until the phone is locked, so the user's own one
+  comes back whenever the app is not in front (`ScreenDimmer`). Android has a brightness for
+  each window.
+- Only on a charger. Without one the screen locks as usual and the page says so, until the
+  owner chooses *Stay on with the battery*, which is remembered.
+- It shows the time, whether the agents answer, how many requests wait, that there is no
+  network or the phone is hot, each messenger with its state, and which agent worked last.
+  No titles and no texts of chats, because whoever passes by can read it.
+- Everything is at another place every minute, so that nothing burns into an OLED screen.
+- It has a timer for the minute of the clock, and one while the screen is not yet dim. What
+  else it shows comes as the system and the channels tell it (`ServerWatch.condition`).
+- A network that comes back needs nothing from the page: the channels and the gateway follow
+  the system here as everywhere.
+- *Before you leave it* tells what the app cannot do: keep it on the charger, do not leave
+  the app, and use Guided Access, with its own *Display Auto-Lock* set to *Never*.
+- When the system has ended the app, the page is there again the next time it is opened.
+  iOS does not open it by itself.
 
 ## Rules
 

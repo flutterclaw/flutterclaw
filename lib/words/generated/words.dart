@@ -14830,12 +14830,6 @@ abstract class Words {
   /// **'Your agents don’t answer now'**
   String get serverModeWait;
 
-  /// {names} are messengers, such as “Telegram and Signal”
-  ///
-  /// In en, this message translates to:
-  /// **'Connected: {names}'**
-  String serverModeLinks(String names);
-
   /// No description provided for @serverModeNoLinks.
   ///
   /// In en, this message translates to:
@@ -14845,7 +14839,7 @@ abstract class Words {
   /// No description provided for @serverModeHow.
   ///
   /// In en, this message translates to:
-  /// **'Leave the phone on a charger, with this page open. Turn the brightness down: a dark screen needs little power.'**
+  /// **'The screen dims by itself. Touch it to see it better.'**
   String get serverModeHow;
 
   /// On a black page that stays on: the phone is not on a charger
@@ -14859,6 +14853,144 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'End server mode'**
   String get serverModeEnd;
+
+  /// On a black page that stays on, below the time
+  ///
+  /// In en, this message translates to:
+  /// **'No network. Your agents go on when it is back.'**
+  String get serverModeOffline;
+
+  /// No description provided for @serverModeUnplugged.
+  ///
+  /// In en, this message translates to:
+  /// **'The screen turns off as usual, and then your agents wait. Connect the charger.'**
+  String get serverModeUnplugged;
+
+  /// No description provided for @serverDimUnplugged.
+  ///
+  /// In en, this message translates to:
+  /// **'The screen turns off as usual until the phone is on a charger.'**
+  String get serverDimUnplugged;
+
+  /// Button: keep the screen on although the phone is not on a charger
+  ///
+  /// In en, this message translates to:
+  /// **'Stay on with the battery'**
+  String get serverModeUseBattery;
+
+  /// Button, the opposite of serverModeUseBattery
+  ///
+  /// In en, this message translates to:
+  /// **'Stay on only while charging'**
+  String get serverModeUseCharger;
+
+  /// On a black page that stays on. {facts} is serverFacts with the name of an agent and a time: “Molty · 14:02”
+  ///
+  /// In en, this message translates to:
+  /// **'Last activity: {facts}'**
+  String serverModeLast(String facts);
+
+  /// Button and title of a sheet with advice for a phone that is left alone with server mode
+  ///
+  /// In en, this message translates to:
+  /// **'Before you leave it'**
+  String get serverModeSetup;
+
+  /// No description provided for @serverSetupCharger.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave it on a charger'**
+  String get serverSetupCharger;
+
+  /// No description provided for @serverSetupChargerWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'In a cool place and without a case, so that it does not get hot.'**
+  String get serverSetupChargerWhy;
+
+  /// Auto-Lock is the setting of iOS; use the name of your language
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-Lock can stay as it is'**
+  String get serverSetupLock;
+
+  /// No description provided for @serverSetupLockWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'While this page is open, the screen does not lock by itself.'**
+  String get serverSetupLockWhy;
+
+  /// Guided Access is a function of iOS; use the name of your language
+  ///
+  /// In en, this message translates to:
+  /// **'Use Guided Access'**
+  String get serverSetupGuided;
+
+  /// Settings, Accessibility and Guided Access are names in iOS; use those of your language
+  ///
+  /// In en, this message translates to:
+  /// **'It keeps this app in front, so that nobody leaves it by accident. Turn it on in Settings, under Accessibility. Then, on this page, press the button that locks the phone three times.'**
+  String get serverSetupGuidedWhy;
+
+  /// No description provided for @serverSetupGuidedLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Guided Access from locking'**
+  String get serverSetupGuidedLock;
+
+  /// Display Auto-Lock and Never are names in the settings of iOS; use those of your language
+  ///
+  /// In en, this message translates to:
+  /// **'In the settings of Guided Access, set Display Auto-Lock to Never.'**
+  String get serverSetupGuidedLockWhy;
+
+  /// No description provided for @serverSetupStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not leave the app'**
+  String get serverSetupStay;
+
+  /// No description provided for @serverSetupStayWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'If you open another app or lock the phone, your agents wait. An answer that is being written has about half a minute to finish.'**
+  String get serverSetupStayWhy;
+
+  /// No description provided for @serverSetupPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin the app'**
+  String get serverSetupPin;
+
+  /// “App pinning” is the name of a setting of Android; use that of your language
+  ///
+  /// In en, this message translates to:
+  /// **'Android can keep one app on the screen. Look for “App pinning” in the security settings.'**
+  String get serverSetupPinWhy;
+
+  /// No description provided for @serverSetupAlone.
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents do not need this page'**
+  String get serverSetupAlone;
+
+  /// No description provided for @serverSetupAloneWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'They work as the page “Server” says. This page only keeps the screen on and dark.'**
+  String get serverSetupAloneWhy;
+
+  /// Row that opens a page which stays on, almost black
+  ///
+  /// In en, this message translates to:
+  /// **'Dim the screen'**
+  String get serverDim;
+
+  /// No description provided for @serverDimWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'For a phone that stands on a desk: the screen stays on, almost black, with the time and how your agents are.'**
+  String get serverDimWhy;
 
   /// Header of the list of things that keep this phone from being a good server
   ///

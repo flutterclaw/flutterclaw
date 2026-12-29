@@ -179,3 +179,22 @@ Repeat 28 and 29 with the oldest iPhone there is.
     minute. Otherwise they come within a quarter of an hour, or an hour in deep sleep, and no message is lost.
 64. Repeat the night on battery with *How well agents can be reached* at *Save battery* and at *Always at once*, and write down what
     the battery lost each time.
+
+## Server mode
+
+65. iPhone on its charger, with Telegram connected: open *Server mode* on the page *Server* and leave it for a night. After
+    about 20 seconds the screen is almost dark and still readable up close, the clock moves a little each minute, and a
+    message is answered within a minute at any hour. In the morning the battery is full and the iPhone is not hot.
+66. In server mode pull down Control Center, take a call, and open another app. Each time the brightness is the one you had,
+    and it goes down again after coming back. Close server mode: brightness and Auto-Lock are as before. End the app from
+    the app switcher while the screen is dim, and write down which brightness stays.
+67. Unplug: the page says so, and the screen locks after the time of Auto-Lock. Plug in again: it stays on. Unplug and choose
+    *Stay on with the battery*: it stays on.
+68. Turn the Wi-Fi off for ten minutes: the page says that there is no network. Turn it on again: the messengers connect by
+    themselves and answer what was written meanwhile. Do the same by restarting the router.
+69. Ask in Telegram for something that takes some seconds, and go to the home screen at once: the answer still arrives. Ask
+    for something that takes minutes and do the same: it arrives once, after the app is opened again.
+70. Set Guided Access up as *Before you leave it* says, and check that every name there is the one in the settings. Leave it
+    for a night. Repeat 65 and this on an iPad, whose screen may give more light and heat.
+71. Android: *Dim the screen*. The screen goes dim after 20 seconds, has its usual brightness in other apps, and after
+    *Close* turns off by itself again.

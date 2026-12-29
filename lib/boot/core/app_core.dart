@@ -288,6 +288,7 @@ final class AppCore {
     _closers.add(() async => nearby.close());
     _server = PhoneServerWatch(
       isServed: host.isServed,
+      system: host.system,
       channels: phone.channels.all,
       pulses: host.pulses,
       now: _around.now,

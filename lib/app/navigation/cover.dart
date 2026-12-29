@@ -109,7 +109,8 @@ final class WelcomeCover extends Cover {
   String get name => 'welcome';
 }
 
-/// An iPhone on a charger that stays awake, so that its agents always answer.
+/// A phone that is left with its screen on and almost black. On an iPhone this is
+/// how its agents answer all the time.
 final class ServerModeCover extends Cover {
   const ServerModeCover();
 

@@ -9,6 +9,9 @@ abstract interface class ServerWatch {
   /// on iOS.
   Live<bool> get isServed;
 
+  /// What the page that stays on follows while it is shown.
+  Live<PhoneCondition> get condition;
+
   /// When the phone last woke up to look after its connections. Null when it has
   /// not since the app was started, and on iOS.
   DateTime? get lastPulseAt;
@@ -23,3 +26,17 @@ abstract interface class ServerWatch {
 
 /// A time without connection. Without [to] it still goes on.
 typedef LinkGap = ({DateTime from, DateTime? to});
+
+/// How the phone is, as far as that matters to a server that somebody left alone.
+typedef PhoneCondition = ({
+  bool isOnline,
+
+  /// True on a charger, also when full, and where the system cannot tell.
+  bool isCharging,
+
+  /// Between 0 and 100. Null when unknown.
+  int? battery,
+
+  /// Hot enough that the system slows the phone down.
+  bool isHot,
+});

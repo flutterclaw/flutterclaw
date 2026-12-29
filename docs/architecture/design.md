@@ -111,8 +111,10 @@ something is missing here.
   address with its code for a camera, the switch for the network, who has access and who is
   connected · the last turns, the next routine and the tokens of today · power, how hard the
   phone tries, and advice for one that is always plugged in · the test · what agents can use.
-  On iOS *Server mode* takes the place of the switch: a black page that keeps the screen on and
-  moves its clock every minute, so that nothing burns in. *This phone* in the settings opens the
+  On iOS *Server mode* takes the place of the switch, and on Android *Dim the screen* is below
+  the power: a black page that keeps the screen on, with the time and how the agents are,
+  everything at another place every minute, so that nothing burns in
+  ([energy.md](energy.md#server-mode)). *This phone* in the settings opens the
   same page.
 - **The test** of the server looks at each part anew when the page opens: does the account
   answer, are the messengers connected, does the gateway answer at its own address in the

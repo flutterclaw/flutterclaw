@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:fc_native/fc_native.dart'
+    show NativeStatus, NativeThermal, NativeTransport;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/services/outside.dart';
 import 'package:flutterclaw/host/server/host_report.dart';
@@ -17,9 +19,31 @@ ChannelView _signal(String state, {bool isEnabled = true}) => ChannelView(
   state: state,
 );
 
+NativeStatus _status({
+  bool isOnline = true,
+  bool? isCharging,
+  int? battery,
+  NativeThermal thermal = NativeThermal.nominal,
+}) => NativeStatus(
+  batteryPercent: battery,
+  isCharging: isCharging,
+  isLowPowerMode: false,
+  thermal: thermal,
+  transport: NativeTransport.wifi,
+  isOnline: isOnline,
+  isMetered: false,
+  isConstrained: false,
+  hasVpn: false,
+  localAddresses: const [],
+  timeZone: 'Europe/Madrid',
+  locale: 'en',
+  isForeground: true,
+);
+
 void main() {
   late DateTime now;
   late LiveValue<List<ChannelView>> channels;
+  late LiveValue<NativeStatus?> system;
   late StreamController<void> pulses;
   late PhoneServerWatch watch;
 
@@ -27,8 +51,10 @@ void main() {
     now = DateTime(2026, 3, 18, 1);
     channels = LiveValue([_signal('connecting')]);
     pulses = StreamController.broadcast(sync: true);
+    system = LiveValue(null);
     watch = PhoneServerWatch(
       isServed: LiveValue(true),
+      system: system,
       channels: channels,
       pulses: pulses.stream,
       now: () => now,
@@ -44,6 +70,29 @@ void main() {
     channels.value = [_signal(state, isEnabled: isEnabled)];
     return pumpEventQueue();
   }
+
+  test('follows network, charger and heat as the system tells', () async {
+    expect(watch.condition.value, (
+      isOnline: true,
+      isCharging: true,
+      battery: null,
+      isHot: false,
+    ), reason: 'nothing is wrong before the system has told');
+
+    system.value = _status(isOnline: false, isCharging: false, battery: 40);
+    await pumpEventQueue();
+    expect(watch.condition.value, (
+      isOnline: false,
+      isCharging: false,
+      battery: 40,
+      isHot: false,
+    ));
+
+    system.value = _status(thermal: NativeThermal.serious);
+    await pumpEventQueue();
+    expect(watch.condition.value.isHot, isTrue);
+    expect(watch.condition.value.isCharging, isTrue, reason: 'unknown');
+  });
 
   group('the connection of a messenger', () {
     test('was gone only after it was there', () async {

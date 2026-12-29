@@ -274,6 +274,16 @@ void main() {
     });
   });
 
+  testWidgets('offers Android a dark screen for a phone on a desk', (
+    tester,
+  ) async {
+    await show(tester);
+    await tester.tap(await to(tester, 'Dim the screen'));
+    await tester.pumpAndSettle();
+    expect(app.navigator.place.covers, [const ServerModeCover()]);
+    expect(app.outside.isScreenKeptOn, isTrue);
+  });
+
   group('on an iPhone', () {
     setUp(() {
       app = TestApp(isAndroid: false)..fillWithSamples();

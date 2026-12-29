@@ -5,6 +5,7 @@ import 'package:fc_phone/fc_phone.dart' show Heat, PhoneReadings;
 import 'package:flutter/widgets.dart';
 
 import '../../../app/look/outage.dart';
+import '../../../app/navigation/app_navigator.dart';
 import '../../../app/parts/attempt.dart';
 import '../../../app/services/app_services.dart';
 import '../../../app/services/outside.dart';
@@ -142,6 +143,15 @@ class _ServerPowerState extends ConsumerState<ServerPower>
                 ),
               );
             },
+          ),
+        // An iPhone has it next to the state of the server, at the top.
+        if (isAndroid)
+          FcRow(
+            icon: FcIcon.appearance,
+            iconTone: FcTone.neutral,
+            title: words.serverDim,
+            subtitle: words.serverDimWhy,
+            onTap: () => context.cover(const ServerModeCover()),
           ),
         if (run?.outage case final outage?)
           FcRow(

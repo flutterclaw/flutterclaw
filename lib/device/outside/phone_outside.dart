@@ -50,6 +50,7 @@ final class PhoneOutside implements Outside {
     this._copySecret,
     this._note,
     this._keepAwake,
+    this._dim,
     this._openAddress = openWithSystem,
     this._measure = measurePicture,
     this._now = DateTime.now,
@@ -98,6 +99,9 @@ final class PhoneOutside implements Outside {
 
   /// Null where nobody can do that.
   final Future<void> Function({required bool isOn})? _keepAwake;
+
+  /// Null where nobody can do that.
+  final Future<void> Function({required bool isOn})? _dim;
 
   /// Null where the system never ends an app that waits for a picture.
   final PictureNote? _note;
@@ -161,6 +165,10 @@ final class PhoneOutside implements Outside {
   @override
   Future<void> keepScreenOn({required bool isOn}) =>
       _tried('screen on', () async => _keepAwake?.call(isOn: isOn));
+
+  @override
+  Future<void> dimScreen({required bool isOn}) =>
+      _tried('screen dim', () async => _dim?.call(isOn: isOn));
 
   @override
   Future<ServiceRun?> serviceRun() async {

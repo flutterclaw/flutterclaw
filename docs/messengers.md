@@ -117,7 +117,8 @@ group there is `/stop`.
 
 - **Android**: with a messenger connected, the app stays connected in the background and shows a notification. If
   messages arrive late, set the battery use of FlutterClaw to unrestricted in the settings of your phone.
-- **iOS**: iOS does not keep apps connected. Messages get an answer while FlutterClaw is open.
+- **iOS**: iOS does not keep apps connected. Messages get an answer while FlutterClaw is open. **Server mode**, on the page
+  **Server**, keeps it open on an iPhone or iPad that stays on a charger.
 
 ## What goes wrong
 
