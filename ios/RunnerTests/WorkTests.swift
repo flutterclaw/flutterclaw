@@ -165,6 +165,45 @@ final class WorkTests: XCTestCase {
     XCTAssertEqual(expired, ["a"])
   }
 
+  /// What needs a moment before the app is suspended, such as the machine with Linux, gets it then.
+  @MainActor
+  func testTheAppIsFreeOnceNothingHoldsItInTheBackground() async {
+    let time = Time()
+    let leases = Leases(time: time, extender: nil, isInBackground: false)
+    var free = 0
+    leases.onFree = { free += 1 }
+    leases.acquire(lease("a"))
+    leases.release("a")
+    XCTAssertEqual(free, 0, "It is on the screen")
+    leases.acquire(lease("b"))
+    leases.didEnterBackground()
+    XCTAssertEqual(free, 0)
+    leases.release("b")
+    XCTAssertEqual(free, 1)
+    leases.willEnterForeground()
+    leases.didEnterBackground()
+    XCTAssertEqual(free, 2)
+    // A background task of the system goes on without a lease.
+    leases.gain(.wake)
+    leases.acquire(lease("c"))
+    leases.release("c")
+    XCTAssertEqual(free, 2)
+    leases.lose(.wake)
+    XCTAssertEqual(free, 3)
+    leases.acquire(lease("d"))
+    time.onRunningOut?()
+    XCTAssertEqual(free, 4)
+    leases.willEnterForeground()
+    leases.gain(.hold)
+    leases.didEnterBackground()
+    leases.acquire(lease("e"))
+    leases.release("e")
+    XCTAssertEqual(free, 4, "The app is held and goes on")
+    leases.loseHold()
+    time.onRunningOut?()
+    XCTAssertEqual(free, 5)
+  }
+
   /// The app is held, so nobody counts seconds until that ends.
   @MainActor
   func testHeldAppTakesTimeOnlyWhenTheHoldIsLost() async {

@@ -45,13 +45,19 @@ JsonMap? _displayMetadata(MessageRecord message, List<ProviderView> providers) {
   if (submission != null) {
     return {'submission_id': submission, 'presentation': 'user'};
   }
-  // Ours: the messenger the answer is for does not have it, the pictures from
-  // the web that can be loaded without asking, and how an answer that did not
-  // come to be as usual did.
-  const ours = ['delivery', 'pictures', 'model', 'stands_in_for', 'effort'];
+  // Ours: the messenger the answer is for does not have it, the pictures from the
+  // web that can be loaded without asking, and how an answer that did not come to
+  // be as usual did.
   final data = {
     if (message.finish == 'interrupted') 'interrupted': true,
-    for (final key in ours) key: ?message.displayData[key],
+    for (final key in const [
+      'delivery',
+      'pictures',
+      'model',
+      'stands_in_for',
+      'effort',
+    ])
+      key: ?message.displayData[key],
   };
   return data.isEmpty ? null : data;
 }

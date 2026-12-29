@@ -62,6 +62,9 @@ final class LiveTalk implements Talking {
 
   /// What was heard and said, by the number of the question.
   final Map<int, ({String heard, String said})> _exchanges = {};
+
+  /// The last thing the user had said in the chat when they began to speak.
+  String? _lastBefore;
   bool _isMuted = false;
   bool _isAway = false;
   bool _isClosed = false;
@@ -174,6 +177,7 @@ final class LiveTalk implements Talking {
       case CallHushed():
         _sound?.hush();
       case CallHeard(:final question, :final text):
+        if (!_exchanges.containsKey(question)) _lastBefore = _lastWritten?.id;
         final said = _exchanges[question]?.said ?? '';
         _exchanges[question] = (heard: text, said: said);
       case CallSaid(:final question, :final text):
@@ -263,6 +267,10 @@ final class LiveTalk implements Talking {
   @override
   void addFile(ChatFile file) {}
 
+  /// The agent tells its model.
+  @override
+  void wrote(String messageId, String text) {}
+
   /// A call never asks before it takes what was said.
   @override
   void agree() {}
@@ -346,11 +354,33 @@ final class LiveTalk implements Talking {
         : lines;
   }
 
+  UserMessage? get _lastWritten =>
+      _chat.timeline.value.items.whereType<UserMessage>().lastOrNull;
+
+  /// The agent writes the words of the user into the chat when its model begins to
+  /// answer.
+  String get _hearing {
+    final last = _exchanges.keys.fold<int?>(
+      null,
+      (last, question) => last == null || question > last ? question : last,
+    );
+    final exchange = _exchanges[last];
+    if (exchange == null || exchange.said.isNotEmpty) return '';
+    final heard = exchange.heard;
+    final written = _lastWritten;
+    final isThere =
+        written != null &&
+        written.id != _lastBefore &&
+        (written.text.startsWith(heard) || heard.startsWith(written.text));
+    return isThere ? '' : heard;
+  }
+
   void _show() {
     if (_isClosed) return;
     _state.value = TalkState(
       phase: _phase,
       lines: _lines,
+      hearing: _hearing,
       isMuted: _isMuted,
       ask: _turn.ask,
       isLive: true,

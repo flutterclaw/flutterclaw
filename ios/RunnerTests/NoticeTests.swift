@@ -63,9 +63,12 @@ final class NoticeTests: XCTestCase {
   }
 
   func testOnlyWhatAnAgentWaitsForBreaksThroughAFocus() {
-    let levels = [NoticeTopic.approvals, .questions, .replies, .routines, .problems, .status]
+    let waiting = [NoticeTopic.approvals, .questions, .reminders]
+    XCTAssertTrue(
+      waiting.allSatisfy { NoticeContent.level(of: notice(topic: $0)) == .timeSensitive })
+    let levels = [NoticeTopic.replies, .routines, .problems, .status]
       .map { NoticeContent.level(of: notice(topic: $0)) }
-    XCTAssertEqual(levels, [.timeSensitive, .timeSensitive, .active, .active, .active, .passive])
+    XCTAssertEqual(levels, [.active, .active, .active, .passive])
     XCTAssertEqual(NoticeContent.level(of: notice(isSilent: true)), .passive)
   }
 

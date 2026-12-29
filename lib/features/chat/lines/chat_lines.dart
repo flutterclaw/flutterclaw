@@ -44,7 +44,7 @@ final class ChatLines {
             when item.state is AskAnswered =>
           LineGap.small,
         (WorkLine(), AskLine() || LendLine() || TodoLine()) => LineGap.medium,
-        (SaidLine(), SaidLine()) => LineGap.small,
+        (SaidLine(), SaidLine() || HearingLine()) => LineGap.small,
         (SaidLine(), WorkLine() || StartLine()) => LineGap.medium,
         (ReplyLine(), NextLine()) => LineGap.medium,
         (TimeLine(), _) => LineGap.medium,
@@ -52,7 +52,7 @@ final class ChatLines {
       };
 
   /// The ids of the lines, from the oldest to the newest. The same list as before
-  /// unless a line came or went.
+  /// unless a line came or went. [hearing] is what the user says in a talk.
   List<String> update({
     required Timeline timeline,
     required ChatDetails details,
@@ -60,6 +60,7 @@ final class ChatLines {
     List<OpenLending> lendings = const [],
     List<String> suggestions = const [],
     bool couldNotLoadOlder = false,
+    String hearing = '',
   }) {
     final items = timeline.items;
     final lines = <ChatLine>[if (couldNotLoadOlder) const OlderFailedLine()];
@@ -207,6 +208,8 @@ final class ChatLines {
     if (suggestions.isNotEmpty && !details.isRunning && last is AgentReply) {
       lines.add(NextLine('next', suggestions));
     }
+
+    if (hearing.isNotEmpty) lines.add(HearingLine('hearing', hearing));
 
     _known = known;
     _lines = {

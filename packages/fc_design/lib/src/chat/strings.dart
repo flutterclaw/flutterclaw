@@ -97,6 +97,7 @@ final class FcChatStrings {
     this.speaker = 'Speaker',
     this.captions = 'Captions',
     this.keyboard = 'Keyboard',
+    this.minimize = 'Minimize',
     this.end = 'End',
     this.checked = 'Done',
     this.unchecked = 'Not done',
@@ -316,6 +317,7 @@ final class FcChatStrings {
   final String speaker;
   final String captions;
   final String keyboard;
+  final String minimize;
   final String end;
 
   /// State of an entry of a task list, for screen readers.

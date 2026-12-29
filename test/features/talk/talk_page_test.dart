@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fc_design/fc_design.dart' show FcCallStrip;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/services/app_lock.dart' show NativeUnlock;
@@ -224,8 +225,9 @@ void main() {
     expect(scene.speech.isInTalk, isFalse);
   });
 
-  testWidgets('Keyboard uncovers the chat below, with what was not '
-      'sent', (tester) async {
+  testWidgets('Keyboard uncovers the chat below, and the talk goes on', (
+    tester,
+  ) async {
     final scene = _Scene();
     final spot = ChatSpot(scene.chat.ref);
     await scene.pump(
@@ -238,10 +240,31 @@ void main() {
     scene.speech.listening!.text.value = 'Half a thought';
     await tester.pump();
     await tester.tap(find.bySemanticsLabel('Keyboard'));
-    await tester.pumpAndSettle();
+    await _pass(tester);
     final place = scene.app.navigator.place;
     expect(place.covers, isEmpty);
     expect(place.trailOf(Destination.chats), [spot]);
+    expect(scene.speech.isListening, isTrue);
+    expect(scene.chat.sent, isEmpty);
+    await scene.say(tester, 'Half a thought, and the rest');
+    expect(scene.chat.sent.single.text, 'Half a thought, and the rest');
+  });
+
+  testWidgets('what was not sent at the end is in the chat below', (
+    tester,
+  ) async {
+    final scene = _Scene();
+    await scene.pump(
+      tester,
+      trails: {
+        Destination.chats: [ChatSpot(scene.chat.ref)],
+      },
+    );
+    await _pass(tester);
+    scene.speech.listening!.text.value = 'Half a thought';
+    await tester.pump();
+    await tester.tap(find.bySemanticsLabel('End'));
+    await tester.pumpAndSettle();
     expect(scene.chat.draft.value.text, 'Half a thought');
     expect(scene.chat.sent, isEmpty);
     expect(find.text('Half a thought').hitTestable(), findsOneWidget);
@@ -268,7 +291,7 @@ void main() {
     await _pass(tester);
     scene.speech.listening!.text.value = 'Half a thought';
     await tester.pump();
-    await tester.tap(find.bySemanticsLabel('Keyboard'));
+    await tester.tap(find.bySemanticsLabel('End'));
     await tester.pumpAndSettle();
     expect(find.text('Half a thought').hitTestable(), findsOneWidget);
   });
@@ -278,7 +301,9 @@ void main() {
     await scene.pump(tester);
     await _pass(tester);
     await tester.tap(find.bySemanticsLabel('Keyboard'));
-    await tester.pumpAndSettle();
+    await _pass(tester);
+    expect(tester.testTextInput.isVisible, isTrue);
+    expect(scene.speech.isListening, isTrue);
     expect(scene.app.navigator.place.trailOf(Destination.chats), [
       ChatSpot(scene.chat.ref),
     ]);
@@ -350,13 +375,14 @@ void main() {
     expect(scene.speech.isListening, isTrue);
   });
 
-  testWidgets('another cover over it has the word', (tester) async {
+  testWidgets('it goes on below another cover', (tester) async {
     final scene = _Scene();
     await scene.pump(tester);
     await _pass(tester);
     scene.app.navigator.cover(const SettingsCover());
     await _pass(tester);
-    expect(scene.speech.isListening, isFalse);
+    expect(scene.speech.isListening, isTrue);
+    expect(find.byType(FcCallStrip), findsOneWidget);
     scene.app.navigator.uncover();
     await _pass(tester);
     expect(scene.speech.isListening, isTrue);

@@ -40,6 +40,7 @@ import '../../host/notices/notice_center.dart' show NoticeCenter;
 import '../../host/phone_host.dart';
 import '../../host/server/host_report.dart';
 import '../../host/server/phone_server_watch.dart';
+import '../../host/shell/awake_shell.dart';
 import '../../local/node/node_media.dart';
 import '../../local/node/node_phone.dart';
 import '../errors/start_guard.dart';
@@ -405,6 +406,7 @@ final class AppCore {
       'chats': fleet.forgetPhone,
       'lending': _store.history.clear,
       'notifications': () async => host.notifier.clear(),
+      'reminders': _cancelReminders,
       'temporary files': parts.files.clear,
       'borrowed files': _deleteBorrowed,
       'shared files': shared.clear,
@@ -421,6 +423,13 @@ final class AppCore {
     // Last, so that whoever comes back in the middle of it begins with Welcome.
     preferences.reset();
     await preferences.flush();
+  }
+
+  Future<void> _cancelReminders() async {
+    final planned = parts.phone.plannedNotices;
+    for (final reminder in await planned.all()) {
+      await planned.cancel(reminder.id);
+    }
   }
 
   Future<void> _deleteBorrowed() async {
@@ -453,7 +462,7 @@ final class AppCore {
       shell: shell == null
           ? null
           : LendableShell(
-              executor: shell,
+              executor: AwakeShell(shell, host.leases),
               forget: shell.forget,
               directory: await directory.resolveSymbolicLinks(),
               systemName: 'Alpine Linux',

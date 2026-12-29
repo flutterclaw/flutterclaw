@@ -214,6 +214,35 @@ void main() {
     expect(timed.containsKey('trigger'), isFalse);
     expect(cron.jobs().single.schedule, isA<RunEvery>());
 
+    // The owner says yes to an address at home by sending it like this.
+    final home = {
+      'event': 'page',
+      'url': 'http://192.168.1.1/',
+      'minutes': 5,
+      'home': true,
+    };
+    final after = await rest.ok(
+      'POST',
+      '/api/cron/jobs',
+      body: {'name': 'Router', 'prompt': 'What is it?', 'trigger': home},
+    );
+    expect(after['trigger'], home);
+    final next = await rest.ok(
+      'POST',
+      '/api/cron/jobs',
+      body: {
+        'name': 'Next',
+        'prompt': 'Write it down',
+        'trigger': {'event': 'after', 'job_id': after['id']},
+      },
+    );
+    expect(next['schedule_display'], 'After another routine');
+    expect(next['trigger'], {
+      'event': 'after',
+      'job_id': after['id'],
+      'job_name': 'Router',
+    });
+
     for (final wrong in [
       'charger',
       {'event': 'full moon'},

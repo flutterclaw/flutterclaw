@@ -8,6 +8,7 @@
     <string name="fc_topic_routines">ルーティン</string>
     <string name="fc_topic_status">エージェントの現在の作業</string>
     <string name="fc_topic_problems">問題</string>
+    <string name="fc_topic_reminders">リマインダー</string>
     <string name="fc_you">あなた</string>
     <string name="fc_talk">話す</string>
     <string name="fc_ask">質問する</string>

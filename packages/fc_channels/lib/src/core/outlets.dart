@@ -22,12 +22,18 @@ final class Outlets {
   bool isBusy(DeliveryTarget target) =>
       _chats.isBusy((target.channel, target.chatId));
 
+  /// How long the answer waits for the mark. In a connection that has died without
+  /// a word it takes most of a minute until that is known.
+  static const Duration _markPatience = Duration(seconds: 3);
+
   /// Marks a message as seen, where the messenger can. Nothing depends on it.
   Future<void> markSeen(DeliveryTarget target, String messageId) async {
     try {
       await run(target, (adapter, cancel) async {
         if (adapter case final ChannelReactions reactions) {
-          await reactions.markSeen(target, messageId, cancel: cancel);
+          await reactions
+              .markSeen(target, messageId, cancel: cancel)
+              .timeout(_markPatience, onTimeout: () {});
         }
       });
     } on ChannelProblem {

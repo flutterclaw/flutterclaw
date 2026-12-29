@@ -11,6 +11,7 @@ import 'package:logging/logging.dart';
 import '../../app/look/outage.dart';
 import '../../app/navigation/place.dart' show ChatSpot;
 import '../../app/services/outside.dart' show Outage, OutageReason;
+import '../../features/talk/talk_desk.dart';
 import '../../host/kept_events.dart';
 import '../../host/notices/notice_center.dart' show AppNews;
 import '../../local/this_phone.dart' show PhoneBroken;
@@ -61,6 +62,9 @@ final class AppWorks {
     files: _core.parts.files,
     kept: _core.shared,
     unlocked: () => _core.lock.opened,
+    chatToTalk: (agent) => _core.container
+        .read(talkDeskProvider)
+        .chatWith(machineId: agent.machineId, agentId: agent.id),
     tell: _tellOfShare,
   );
 

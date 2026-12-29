@@ -4241,6 +4241,9 @@ class WordsKo extends Words {
   String get chatKeyboard => '키보드';
 
   @override
+  String get chatMinimize => 'Minimize';
+
+  @override
   String get chatEnd => '종료';
 
   @override
@@ -8622,13 +8625,6 @@ class WordsKo extends Words {
   String get phoneLinuxFilesStay => '에이전트 페이지에 있는 파일은 여기에 포함되지 않아요.';
 
   @override
-  String get phoneLinuxNotHere => 'iPhone과 iPad에서는 사용할 수 없음';
-
-  @override
-  String get phoneLinuxNotHereWhy =>
-      'iOS는 앱이 다른 프로그램을 실행하는 것을 허용하지 않아요. 에이전트는 그런 프로그램 없이도 파일, 웹 등 모든 것을 다뤄요.';
-
-  @override
   String get phoneLinuxCannot => '이 휴대폰에서는 사용할 수 없음';
 
   @override
@@ -8795,6 +8791,29 @@ class WordsKo extends Words {
 
   @override
   String get routinesRunning => '지금 실행 중';
+
+  @override
+  String get routinesReminders => 'Reminders';
+
+  @override
+  String get routinesRemindersWhy =>
+      'The phone shows these by itself, without an agent or a network. To get one, ask an agent, such as “Remind me at 9 to call Ana”.';
+
+  @override
+  String get routinesRemindersLate => 'They may come late';
+
+  @override
+  String get routinesRemindersLateText =>
+      'Allow “Alarms & reminders” for FlutterClaw, and they come to the minute';
+
+  @override
+  String routinesReminderDelete(String title) {
+    return 'Delete “$title”?';
+  }
+
+  @override
+  String get routinesReminderDeleteText =>
+      'This reminder will not come any more.';
 
   @override
   String routinesFacts(String first, String second) {
@@ -9767,6 +9786,12 @@ class WordsKo extends Words {
   String get routinesKindLeave => '장소를 떠남';
 
   @override
+  String get routinesKindBoth => 'You arrive or leave';
+
+  @override
+  String get routinesKindAfter => 'Another routine is done';
+
+  @override
   String get routinesKindWebhook => '프로그램이 호출함';
 
   @override
@@ -9774,6 +9799,30 @@ class WordsKo extends Words {
 
   @override
   String get routinesPageMissing => 'example.com/news처럼 페이지 주소를 입력하세요.';
+
+  @override
+  String get routinesHomeSwitch => 'May open this address';
+
+  @override
+  String get routinesHomeWhy =>
+      'It is in your own network. This routine then opens it again and again, and no other address there.';
+
+  @override
+  String get routinesHomeMissing =>
+      'This address is in your own network. Turn this on, or type another address.';
+
+  @override
+  String get routinesAfterWhich => 'Runs after';
+
+  @override
+  String get routinesAfterChoose => 'Choose one';
+
+  @override
+  String get routinesAfterMissing =>
+      'Choose the routine that runs before this one.';
+
+  @override
+  String get routinesAfterNone => 'This agent has no other routine yet.';
 
   @override
   String get routinesFile => '파일';
@@ -9850,6 +9899,14 @@ class WordsKo extends Words {
       '장소는 휴대폰이 직접 알아차려서 배터리를 거의 쓰지 않지만, 몇 분 걸릴 수 있어요. FlutterClaw가 정확한 위치를 항상 사용할 수 있어야만 작동해요. 저장할 때 휴대폰이 물어봐요.';
 
   @override
+  String get routinesCostSmallPlace =>
+      'Within 50 m, the phone often notices it late.';
+
+  @override
+  String get routinesCostAfter =>
+      'It runs when the other one ends well, and gets its answer. Up to 5 routines can follow one another.';
+
+  @override
   String get routinesCostCharger =>
       '배터리를 쓰지 않아요. 앱이 닫혀 있는 동안의 일은 FlutterClaw가 다시 실행될 때 알아차려요.';
 
@@ -9900,6 +9957,23 @@ class WordsKo extends Words {
 
   @override
   String get routinesOnLeaveSomewhere => '어떤 장소를 떠날 때';
+
+  @override
+  String routinesOnBoth(String place) {
+    return 'When you arrive or leave: $place';
+  }
+
+  @override
+  String get routinesOnBothSomewhere =>
+      'When you arrive at a place or leave it';
+
+  @override
+  String routinesOnAfter(String routine) {
+    return 'After “$routine”';
+  }
+
+  @override
+  String get routinesOnAfterAnother => 'After another routine';
 
   @override
   String get routinesOnCharger => '휴대폰 충전을 시작할 때';
@@ -11157,6 +11231,12 @@ class WordsKo extends Words {
   String get settingsNotifyRoutinesText => '루틴의 결과';
 
   @override
+  String get settingsNotifyReminders => 'Reminders';
+
+  @override
+  String get settingsNotifyRemindersText => 'What you wanted to be reminded of';
+
+  @override
   String get settingsNotifyProblems => '문제';
 
   @override
@@ -11212,6 +11292,13 @@ class WordsKo extends Words {
 
   @override
   String get settingsVoiceLanguage => '내가 말하는 언어';
+
+  @override
+  String get settingsVoiceSendDictated => 'Send what I dictate';
+
+  @override
+  String get settingsVoiceSendDictatedNote =>
+      'After three seconds of silence. Otherwise it waits in the message field, where you can correct it.';
 
   @override
   String get settingsVoiceSameAsPhone => '휴대폰과 같음';
@@ -12129,6 +12216,11 @@ class WordsKo extends Words {
   String get talkWaits => '확인 필요';
 
   @override
+  String talkOngoing(String agent) {
+    return 'Talking with $agent';
+  }
+
+  @override
   String talkFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -12942,6 +13034,10 @@ class WordsKo extends Words {
       '이전 버전이 한 번도 알아차리지 못한 일을 기다리고 있었어요.';
 
   @override
+  String get welcomeNoteRoutinesHomePage =>
+      'They look at a device in your own network. Turn them on if they may open its address.';
+
+  @override
   String get welcomeNoteHeartbeat => 'Heartbeat 기능이 이제 루틴으로 바뀌었어요';
 
   @override
@@ -13122,10 +13218,11 @@ class WordsKo extends Words {
   String get welcomeNoteSignalAbout => '이전 채팅은 계속 읽을 수 있어요.';
 
   @override
-  String get welcomeNoteApple => '이 버전에는 Linux가 없어요';
+  String get welcomeNoteAppleLinux => 'Linux has to be installed again';
 
   @override
-  String get welcomeNoteAppleAbout => '에이전트는 더 이상 이 기기에서 명령어를 실행할 수 없어요.';
+  String get welcomeNoteAppleLinuxAbout =>
+      'The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.';
 
   @override
   String get whenNow => '방금';

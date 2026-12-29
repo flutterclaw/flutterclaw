@@ -24,8 +24,8 @@ both:
 | **Device bridge** | `device.*` requests on the WebSocket | A shell: files and commands run on the phone | Nothing |
 
 Device access is what most people want and is offered first. The bridge is off
-until the user turns it on for a machine and an agent, exists only on Android,
-where there is a Linux sandbox, and asks before it runs a command unless told
+until the user turns it on for a machine and an agent, exists only where the phone
+has a Linux sandbox, and asks before it runs a command unless told
 otherwise.
 
 ## How our words map
@@ -194,7 +194,8 @@ its words will be. This is how the app makes one chat of them. The code is in
   gateway reads that as `manual`.
 - **When something happens.** Hermes has no such job either. The phone sends `schedule: {kind: "event"}` with what it waits
   for in `schedule_display`, which clients show, and `next_run_at` when it looks next. `trigger` (the same object that a
-  client may send to make one) and `trigger_state` (`looked_at`, `changed_at`, `problem`, `has_key`) are ours. A client
+  client may send to make one, with `home` for a page in the home network that the owner agreed to, and `job_name` next to
+  `job_id` for one that waits for another job) and `trigger_state` (`looked_at`, `changed_at`, `problem`, `has_key`) are ours. A client
   that sends back the `schedule` it was shown changes nothing. The app offers such routines only on the phone.
 - **Runs.** `live_execution` and `latest_execution` are rows of the log of runs as in Hermes.
   A run that did not start is `missed` and one that was stopped is `cancelled`; neither

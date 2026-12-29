@@ -203,8 +203,6 @@
   "phoneLinuxRemoveAsk": "Retirer Linux ?",
   "phoneLinuxRemoveWhy": "Les agents ne pourront plus exécuter de programmes. Ce qu’ils ont installé et ce qu’ils gardent seulement dans Linux sera supprimé. Les fichiers de leurs pages restent.",
   "phoneLinuxFilesStay": "Les fichiers des pages de vos agents n’en font pas partie.",
-  "phoneLinuxNotHere": "Pas sur iPhone et iPad",
-  "phoneLinuxNotHereWhy": "iOS ne laisse pas les apps exécuter d’autres programmes. Vos agents travaillent avec des fichiers, le web et tout le reste sans eux.",
   "phoneLinuxCannot": "Pas sur ce téléphone",
   "phoneLinuxCannotWhy": "Ce téléphone ne peut pas l’exécuter. Vos agents travaillent avec des fichiers, le web et tout le reste sans lui."
 }

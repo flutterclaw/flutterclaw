@@ -7078,11 +7078,17 @@ abstract class Words {
   /// **'Captions'**
   String get chatCaptions;
 
-  /// Button: leaves the spoken conversation and types instead
+  /// Button: makes the page of a spoken conversation small and shows the chat, to write there. The conversation goes on
   ///
   /// In en, this message translates to:
   /// **'Keyboard'**
   String get chatKeyboard;
+
+  /// Button: makes the page of a spoken conversation small. It goes on in a strip above the other pages
+  ///
+  /// In en, this message translates to:
+  /// **'Minimize'**
+  String get chatMinimize;
 
   /// Ends a spoken conversation
   ///
@@ -14236,19 +14242,7 @@ abstract class Words {
   /// **'The files on the pages of your agents are not part of it.'**
   String get phoneLinuxFilesStay;
 
-  /// No description provided for @phoneLinuxNotHere.
-  ///
-  /// In en, this message translates to:
-  /// **'Not on iPhone and iPad'**
-  String get phoneLinuxNotHere;
-
-  /// No description provided for @phoneLinuxNotHereWhy.
-  ///
-  /// In en, this message translates to:
-  /// **'iOS does not let apps run other programs. Your agents work with files, the web and everything else without them.'**
-  String get phoneLinuxNotHereWhy;
-
-  /// An Android phone that cannot run Linux
+  /// A phone that cannot run Linux
   ///
   /// In en, this message translates to:
   /// **'Not on this phone'**
@@ -14517,6 +14511,42 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Running now'**
   String get routinesRunning;
+
+  /// Header of the list of reminders that agents set and the phone shows by itself
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get routinesReminders;
+
+  /// No description provided for @routinesRemindersWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone shows these by itself, without an agent or a network. To get one, ask an agent, such as “Remind me at 9 to call Ana”.'**
+  String get routinesRemindersWhy;
+
+  /// They are the reminders. Row that opens the settings of the phone
+  ///
+  /// In en, this message translates to:
+  /// **'They may come late'**
+  String get routinesRemindersLate;
+
+  /// “Alarms & reminders” is the name of a switch in the settings of Android
+  ///
+  /// In en, this message translates to:
+  /// **'Allow “Alarms & reminders” for FlutterClaw, and they come to the minute'**
+  String get routinesRemindersLateText;
+
+  /// Question about a reminder
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{title}”?'**
+  String routinesReminderDelete(String title);
+
+  /// No description provided for @routinesReminderDeleteText.
+  ///
+  /// In en, this message translates to:
+  /// **'This reminder will not come any more.'**
+  String get routinesReminderDeleteText;
 
   /// Two facts about a routine next to each other
   ///
@@ -16000,6 +16030,18 @@ abstract class Words {
   /// **'You leave a place'**
   String get routinesKindLeave;
 
+  /// Choice of what a routine waits for: coming to a place and going from it, both count
+  ///
+  /// In en, this message translates to:
+  /// **'You arrive or leave'**
+  String get routinesKindBoth;
+
+  /// Choice of what a routine waits for
+  ///
+  /// In en, this message translates to:
+  /// **'Another routine is done'**
+  String get routinesKindAfter;
+
   /// Something a routine can wait for: a program sends something over the network
   ///
   /// In en, this message translates to:
@@ -16017,6 +16059,48 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Type the address of a page, such as example.com/news.'**
   String get routinesPageMissing;
+
+  /// Switch below an address in the user's own network, such as that of a router
+  ///
+  /// In en, this message translates to:
+  /// **'May open this address'**
+  String get routinesHomeSwitch;
+
+  /// No description provided for @routinesHomeWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'It is in your own network. This routine then opens it again and again, and no other address there.'**
+  String get routinesHomeWhy;
+
+  /// No description provided for @routinesHomeMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This address is in your own network. Turn this on, or type another address.'**
+  String get routinesHomeMissing;
+
+  /// Row with the routine that has to end before this one runs
+  ///
+  /// In en, this message translates to:
+  /// **'Runs after'**
+  String get routinesAfterWhich;
+
+  /// Value of the row “Runs after” before a routine is chosen
+  ///
+  /// In en, this message translates to:
+  /// **'Choose one'**
+  String get routinesAfterChoose;
+
+  /// No description provided for @routinesAfterMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the routine that runs before this one.'**
+  String get routinesAfterMissing;
+
+  /// No description provided for @routinesAfterNone.
+  ///
+  /// In en, this message translates to:
+  /// **'This agent has no other routine yet.'**
+  String get routinesAfterNone;
 
   /// Label of the path of a file in the workspace of the agent
   ///
@@ -16150,6 +16234,18 @@ abstract class Words {
   /// **'The phone itself notices the place, so this uses little battery, but it can take some minutes. It works only if FlutterClaw may always use the exact location. The phone asks when you save.'**
   String get routinesCostPlace;
 
+  /// No description provided for @routinesCostSmallPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Within 50 m, the phone often notices it late.'**
+  String get routinesCostSmallPlace;
+
+  /// No description provided for @routinesCostAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'It runs when the other one ends well, and gets its answer. Up to 5 routines can follow one another.'**
+  String get routinesCostAfter;
+
   /// No description provided for @routinesCostCharger.
   ///
   /// In en, this message translates to:
@@ -16221,6 +16317,30 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'When you leave a place'**
   String get routinesOnLeaveSomewhere;
+
+  /// No description provided for @routinesOnBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'When you arrive or leave: {place}'**
+  String routinesOnBoth(String place);
+
+  /// No description provided for @routinesOnBothSomewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'When you arrive at a place or leave it'**
+  String get routinesOnBothSomewhere;
+
+  /// When a routine runs: when the other routine is done
+  ///
+  /// In en, this message translates to:
+  /// **'After “{routine}”'**
+  String routinesOnAfter(String routine);
+
+  /// No description provided for @routinesOnAfterAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'After another routine'**
+  String get routinesOnAfterAnother;
 
   /// When a routine runs
   ///
@@ -18298,6 +18418,18 @@ abstract class Words {
   /// **'The result of a routine'**
   String get settingsNotifyRoutinesText;
 
+  /// Kind of notification, only in the settings of Android
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get settingsNotifyReminders;
+
+  /// No description provided for @settingsNotifyRemindersText.
+  ///
+  /// In en, this message translates to:
+  /// **'What you wanted to be reminded of'**
+  String get settingsNotifyRemindersText;
+
   /// Kind of notification
   ///
   /// In en, this message translates to:
@@ -18405,6 +18537,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Language you speak'**
   String get settingsVoiceLanguage;
+
+  /// Switch on the page about voice
+  ///
+  /// In en, this message translates to:
+  /// **'Send what I dictate'**
+  String get settingsVoiceSendDictated;
+
+  /// Below the switch “Send what I dictate”
+  ///
+  /// In en, this message translates to:
+  /// **'After three seconds of silence. Otherwise it waits in the message field, where you can correct it.'**
+  String get settingsVoiceSendDictatedNote;
 
   /// No description provided for @settingsVoiceSameAsPhone.
   ///
@@ -20002,6 +20146,12 @@ abstract class Words {
   /// **'Needs you'**
   String get talkWaits;
 
+  /// Read by a screen reader. Names the strip at the top of the app while a talk goes on and the user looks at another page; a tap opens the talk
+  ///
+  /// In en, this message translates to:
+  /// **'Talking with {agent}'**
+  String talkOngoing(String agent);
+
   /// Read aloud after an answer that comes with files
   ///
   /// In en, this message translates to:
@@ -21250,6 +21400,12 @@ abstract class Words {
   /// **'They waited for something that the old version never noticed.'**
   String get welcomeNoteRoutinesNeverRan;
 
+  /// Why one or several routines are paused
+  ///
+  /// In en, this message translates to:
+  /// **'They look at a device in your own network. Turn them on if they may open its address.'**
+  String get welcomeNoteRoutinesHomePage;
+
   /// The old version had a function called Heartbeat, with which the agent did something every now and then
   ///
   /// In en, this message translates to:
@@ -21514,17 +21670,17 @@ abstract class Words {
   /// **'The old chats are still there to read.'**
   String get welcomeNoteSignalAbout;
 
-  /// No description provided for @welcomeNoteApple.
+  /// Title of a note on an iPhone whose old version had Linux
   ///
   /// In en, this message translates to:
-  /// **'Linux is not in this version'**
-  String get welcomeNoteApple;
+  /// **'Linux has to be installed again'**
+  String get welcomeNoteAppleLinux;
 
-  /// No description provided for @welcomeNoteAppleAbout.
+  /// “One” is the Linux system in this app
   ///
   /// In en, this message translates to:
-  /// **'Your agents can’t run commands on this device any more.'**
-  String get welcomeNoteAppleAbout;
+  /// **'The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.'**
+  String get welcomeNoteAppleLinuxAbout;
 
   /// Less than a minute ago: the time stamp of something that has just happened, so “just now” is as good. Keep it short, it stands at the end of a row. Written as in the middle of a sentence; the app makes the first letter large where it stands alone
   ///

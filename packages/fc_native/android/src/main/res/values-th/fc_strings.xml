@@ -8,6 +8,7 @@
     <string name="fc_topic_routines">กิจวัตร</string>
     <string name="fc_topic_status">สิ่งที่เอเจนต์กำลังทำ</string>
     <string name="fc_topic_problems">ปัญหา</string>
+    <string name="fc_topic_reminders">การเตือนความจำ</string>
     <string name="fc_you">คุณ</string>
     <string name="fc_talk">คุย</string>
     <string name="fc_ask">ถาม</string>

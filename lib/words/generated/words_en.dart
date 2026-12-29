@@ -4351,6 +4351,9 @@ class WordsEn extends Words {
   String get chatKeyboard => 'Keyboard';
 
   @override
+  String get chatMinimize => 'Minimize';
+
+  @override
   String get chatEnd => 'End';
 
   @override
@@ -8834,13 +8837,6 @@ class WordsEn extends Words {
       'The files on the pages of your agents are not part of it.';
 
   @override
-  String get phoneLinuxNotHere => 'Not on iPhone and iPad';
-
-  @override
-  String get phoneLinuxNotHereWhy =>
-      'iOS does not let apps run other programs. Your agents work with files, the web and everything else without them.';
-
-  @override
   String get phoneLinuxCannot => 'Not on this phone';
 
   @override
@@ -9009,6 +9005,29 @@ class WordsEn extends Words {
 
   @override
   String get routinesRunning => 'Running now';
+
+  @override
+  String get routinesReminders => 'Reminders';
+
+  @override
+  String get routinesRemindersWhy =>
+      'The phone shows these by itself, without an agent or a network. To get one, ask an agent, such as “Remind me at 9 to call Ana”.';
+
+  @override
+  String get routinesRemindersLate => 'They may come late';
+
+  @override
+  String get routinesRemindersLateText =>
+      'Allow “Alarms & reminders” for FlutterClaw, and they come to the minute';
+
+  @override
+  String routinesReminderDelete(String title) {
+    return 'Delete “$title”?';
+  }
+
+  @override
+  String get routinesReminderDeleteText =>
+      'This reminder will not come any more.';
 
   @override
   String routinesFacts(String first, String second) {
@@ -10019,6 +10038,12 @@ class WordsEn extends Words {
   String get routinesKindLeave => 'You leave a place';
 
   @override
+  String get routinesKindBoth => 'You arrive or leave';
+
+  @override
+  String get routinesKindAfter => 'Another routine is done';
+
+  @override
   String get routinesKindWebhook => 'A program calls';
 
   @override
@@ -10027,6 +10052,30 @@ class WordsEn extends Words {
   @override
   String get routinesPageMissing =>
       'Type the address of a page, such as example.com/news.';
+
+  @override
+  String get routinesHomeSwitch => 'May open this address';
+
+  @override
+  String get routinesHomeWhy =>
+      'It is in your own network. This routine then opens it again and again, and no other address there.';
+
+  @override
+  String get routinesHomeMissing =>
+      'This address is in your own network. Turn this on, or type another address.';
+
+  @override
+  String get routinesAfterWhich => 'Runs after';
+
+  @override
+  String get routinesAfterChoose => 'Choose one';
+
+  @override
+  String get routinesAfterMissing =>
+      'Choose the routine that runs before this one.';
+
+  @override
+  String get routinesAfterNone => 'This agent has no other routine yet.';
 
   @override
   String get routinesFile => 'File';
@@ -10106,6 +10155,14 @@ class WordsEn extends Words {
       'The phone itself notices the place, so this uses little battery, but it can take some minutes. It works only if FlutterClaw may always use the exact location. The phone asks when you save.';
 
   @override
+  String get routinesCostSmallPlace =>
+      'Within 50 m, the phone often notices it late.';
+
+  @override
+  String get routinesCostAfter =>
+      'It runs when the other one ends well, and gets its answer. Up to 5 routines can follow one another.';
+
+  @override
   String get routinesCostCharger =>
       'This uses no battery. While the app is closed, it is noticed when FlutterClaw runs again.';
 
@@ -10156,6 +10213,23 @@ class WordsEn extends Words {
 
   @override
   String get routinesOnLeaveSomewhere => 'When you leave a place';
+
+  @override
+  String routinesOnBoth(String place) {
+    return 'When you arrive or leave: $place';
+  }
+
+  @override
+  String get routinesOnBothSomewhere =>
+      'When you arrive at a place or leave it';
+
+  @override
+  String routinesOnAfter(String routine) {
+    return 'After “$routine”';
+  }
+
+  @override
+  String get routinesOnAfterAnother => 'After another routine';
 
   @override
   String get routinesOnCharger => 'When the phone starts charging';
@@ -11472,6 +11546,12 @@ class WordsEn extends Words {
   String get settingsNotifyRoutinesText => 'The result of a routine';
 
   @override
+  String get settingsNotifyReminders => 'Reminders';
+
+  @override
+  String get settingsNotifyRemindersText => 'What you wanted to be reminded of';
+
+  @override
   String get settingsNotifyProblems => 'Problems';
 
   @override
@@ -11531,6 +11611,13 @@ class WordsEn extends Words {
 
   @override
   String get settingsVoiceLanguage => 'Language you speak';
+
+  @override
+  String get settingsVoiceSendDictated => 'Send what I dictate';
+
+  @override
+  String get settingsVoiceSendDictatedNote =>
+      'After three seconds of silence. Otherwise it waits in the message field, where you can correct it.';
 
   @override
   String get settingsVoiceSameAsPhone => 'Same as the phone';
@@ -12475,6 +12562,11 @@ class WordsEn extends Words {
   String get talkWaits => 'Needs you';
 
   @override
+  String talkOngoing(String agent) {
+    return 'Talking with $agent';
+  }
+
+  @override
   String talkFiles(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -13329,6 +13421,10 @@ class WordsEn extends Words {
       'They waited for something that the old version never noticed.';
 
   @override
+  String get welcomeNoteRoutinesHomePage =>
+      'They look at a device in your own network. Turn them on if they may open its address.';
+
+  @override
   String get welcomeNoteHeartbeat => 'The heartbeat is a routine now';
 
   @override
@@ -13519,11 +13615,11 @@ class WordsEn extends Words {
   String get welcomeNoteSignalAbout => 'The old chats are still there to read.';
 
   @override
-  String get welcomeNoteApple => 'Linux is not in this version';
+  String get welcomeNoteAppleLinux => 'Linux has to be installed again';
 
   @override
-  String get welcomeNoteAppleAbout =>
-      'Your agents can’t run commands on this device any more.';
+  String get welcomeNoteAppleLinuxAbout =>
+      'The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.';
 
   @override
   String get whenNow => 'now';

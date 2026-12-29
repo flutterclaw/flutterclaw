@@ -22,7 +22,7 @@ Paths without a beginning are below `packages/`.
 | | Fingerprint of the certificate in the setup code (12.13) | Taken as a client. The phone serves no TLS; the way from outside is a VPN | `fc_openclaw/lib/src/connection/connector.dart` |
 | | OpenAI-compatible HTTP | Own way: the API server of Hermes. `POST /v1/tasks` works as it did | [automation.md](../automation.md) |
 | **Nodes** | Commands of a phone, approved in a second step (3.31), dangerous ones off | Taken, in both roles | `fc_openclaw/lib/src/node`, `fc_gateway/lib/src/openclaw/node` |
-| | `system.run` on a node | Taken on Android with Linux. The phone asks for each command by itself | `fc_phone/lib/src/lending/openclaw` |
+| | `system.run` on a node | Taken where the phone has Linux. It asks for each command by itself | `fc_phone/lib/src/lending/openclaw` |
 | | Work that waits for a sleeping phone (3.11) | Taken for commands that need the screen of an iPhone | `openclaw_node.dart` |
 | | Signs of life from the background (4.27) | Taken: the phone says when it goes to sleep. It does not wake up to say more | `openclaw_node.dart` |
 | | Forwarded notices | Left out: an agent reads them when it needs them | [openclaw.md](openclaw.md#nodes) |
@@ -57,9 +57,9 @@ Paths without a beginning are below `packages/`.
 | | Voice channels of Discord | Left out: no need yet | |
 | **Automations** | The heartbeat became an ordinary automation (8.1, 11.5) | Taken: a routine that reads `HEARTBEAT.md`, as an example that says what it costs. One that was on goes on | `migration/routine_import.dart` |
 | | Missed runs, waiting after failures, pause after many of them (3.8, 4.x) | Taken in the form of Hermes: one run for all missed ones, pause after five failures | `services/cron` |
-| | Watchers and events as triggers (7.1, 10.10) | Own way: a routine can wait for a page, a file, a message, a webhook, a place or the charger. Our code looks, at most every 15 minutes, and a model is asked only when something changed | `services/cron/local_cron_triggers.dart` |
+| | Watchers and events as triggers (7.1, 10.10) | Own way: a routine can wait for a page, a file, a message, a webhook, a place, the charger or another routine. Our code looks, at most every 5 minutes, and a model is asked only when something changed | `services/cron/local_cron_triggers.dart` |
 | **First start** | *Bootstrap*: a new agent asks who it is and who the user is, guided by `BOOTSTRAP.md` | Own way: the same conversation, which the agent begins after the setup, without a file. The app keeps in `agent.json` whether it is still to come | [runtime.md](runtime.md#the-first-conversation) |
-| **Voice** | Realtime *Talk* over the gateway (5.12) | Own way: *Talk* with an agent of the phone is a live call when its account can hold one (Gemini), with the session, tools and cards of every turn. Otherwise it uses the speech recognition and voices of the phone, with every model. Gateway clients are refused | [runtime.md](runtime.md#voice-calls), `lib/features/talk` of the app |
+| **Voice** | Realtime *Talk* over the gateway (5.12) | Own way: *Talk* with an agent of the phone is a live call when its account can hold one (Gemini), with the session, tools and cards of every turn. Otherwise it uses the speech recognition and voices of the phone, with every model. It goes on in a strip above all pages, as the bar of version 1 did above the chat. Gateway clients are refused | [runtime.md](runtime.md#voice-calls), `lib/features/talk` of the app |
 | **Security** | Fences around text from outside, checked addresses, redaction (3.2 to 11.12) | Own way, see [below](#security-defects-of-version-1) | [security.md](security.md) |
 | **Performance, energy** | Fewer events (11.5), slow clients dropped, no wake-up for nothing (5.3) | Taken, and stricter: no timer while idle but the pulse of the server | [energy.md](energy.md), [performance.md](performance.md) |
 
@@ -84,7 +84,7 @@ and wrote them in Dart. None of its code is in the app.
 | **Approvals**: once, this chat, always, no; no answer is a no; some commands never run | The same question can be answered on any connected client |
 | **Profiles** as the shape of an agent and its folder | An agent of the phone is a profile for a Hermes client, and one of a server is an agent in the app |
 | **Routines** with a new session for each run, `[SILENT]`, and the next time stored before the start | A crash can lose a run and never repeats one |
-| **Device access and device bridge** | The phone lends its data, and on Android its Linux, to a Hermes server. See [hermes.md](hermes.md#hermes-has-no-nodes) |
+| **Device access and device bridge** | The phone lends its data and its Linux to a Hermes server. See [hermes.md](hermes.md#hermes-has-no-nodes) |
 
 Where Hermes is made for a computer we differ: 60 model calls for a turn instead of no limit, three tools at a time, two
 helpers at work, no background reviews, and no clock that looks every minute.
@@ -125,7 +125,6 @@ The audit named these as well, as reasons not to ship:
 
 - **Plugins and Code Mode.** Both need a JavaScript runtime. Tools of others come as MCP servers over HTTP.
 - **Programs as MCP servers**, and coding agents as a backend.
-- **A Linux on iOS.**
 - **The files of OpenClaw.** We speak its protocol. `openclaw.json` and its workspace are neither read nor written.
 - **The Control UI.** It comes from a gateway on a computer and can be pointed at the phone.
 - **Worktrees, cloud workers, a terminal for clients, dashboards and canvas.** They belong to a computer.

@@ -117,7 +117,5 @@
   "welcomeNoteBrowser": "Reconnectez-vous aux sites web",
   "welcomeNoteBrowserAbout": "Les sessions ouvertes dans le navigateur de vos agents n’ont pas été transférées.",
   "welcomeNoteSignal": "Les nouveaux messages Signal ouvrent de nouvelles discussions",
-  "welcomeNoteSignalAbout": "Les anciennes discussions restent lisibles.",
-  "welcomeNoteApple": "Linux n’est pas dans cette version",
-  "welcomeNoteAppleAbout": "Vos agents ne peuvent plus exécuter de commandes sur cet appareil."
+  "welcomeNoteSignalAbout": "Les anciennes discussions restent lisibles."
 }

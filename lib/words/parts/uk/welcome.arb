@@ -117,7 +117,5 @@
   "welcomeNoteBrowser": "Увійдіть на сайти знову",
   "welcomeNoteBrowserAbout": "Входи на сайти, виконані в браузері ваших агентів, не перенесено.",
   "welcomeNoteSignal": "Нові повідомлення Signal починають нові чати",
-  "welcomeNoteSignalAbout": "Старі чати й далі можна читати.",
-  "welcomeNoteApple": "У цій версії немає Linux",
-  "welcomeNoteAppleAbout": "Ваші агенти більше не можуть виконувати команди на цьому пристрої."
+  "welcomeNoteSignalAbout": "Старі чати й далі можна читати."
 }

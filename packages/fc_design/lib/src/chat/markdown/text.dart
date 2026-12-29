@@ -194,7 +194,10 @@ class _MarkdownTextState extends State<MarkdownText> {
     }
     if (content.links.isNotEmpty) {
       final words = context.chatStrings;
+      final isAlone = content.links.length == 1;
       text = Semantics(
+        // The actions are at a node of their own, which needs a name.
+        label: isAlone ? null : words.copyLink,
         customSemanticsActions: {
           for (final link in content.links)
             CustomSemanticsAction(
@@ -205,6 +208,9 @@ class _MarkdownTextState extends State<MarkdownText> {
         },
         child: text,
       );
+      // With one link a tap can only mean that one, so nobody has to go through
+      // the text piece by piece.
+      if (isAlone) text = MergeSemantics(child: text);
       // One node per link around the same text: the keyboard reaches them in the
       // order of the text, and nothing is laid out differently.
       for (var i = content.links.length - 1; i >= 0; i--) {

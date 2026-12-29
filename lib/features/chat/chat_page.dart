@@ -73,12 +73,14 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (open == null || widget.chat == oldWidget.chat) return;
     // The first message gave the chat its name. Everything stays as it is.
     if (open.handle.details.value.ref == widget.chat) return;
-    // Another agent is to answer. What the user has begun to write is for them.
+    // Another agent is to answer, or a talk is written down elsewhere. What the
+    // user has begun to write goes along.
     final desk = open.acts.desk;
     final isSameTalk = widget.chat == _begun;
+    final written = oldWidget.chat.isUnborn ? desk.message : null;
     final message =
-        oldWidget.chat.isUnborn && (widget.chat.isUnborn || isSameTalk)
-        ? desk.message
+        widget.chat.isUnborn || isSameTalk || !(written?.isEmpty ?? true)
+        ? written
         : null;
     final isWriting = isSameTalk && desk.controller.focusNode.hasFocus;
     if (isSameTalk) {

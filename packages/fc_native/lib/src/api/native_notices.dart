@@ -34,6 +34,18 @@ abstract interface class NativeNotices {
 
   Future<void> setBadge(int count);
 
+  /// Lets the phone show a notice at its time, whether the app runs then or not.
+  /// Fails with [NativeErrorCode.permission] when notifications are off.
+  Future<void> remind(ReminderSpec reminder);
+
+  /// Those that are still to come, in no order.
+  Future<List<KeptReminder>> reminders();
+
+  Future<void> forgetReminder(String id);
+
+  /// Whether reminders come to the minute. Otherwise the system may be late.
+  Future<bool> areRemindersExact();
+
   /// False when nobody can see it. The run goes on without it.
   Future<bool> showRun(RunSpec run);
 
@@ -84,6 +96,22 @@ final class PlatformNotices implements NativeNotices {
 
   @override
   Future<void> setBadge(int count) => wishing(() => _api.setBadge(count));
+
+  @override
+  Future<void> remind(ReminderSpec reminder) =>
+      calling(() => _api.remind(reminder));
+
+  @override
+  Future<List<KeptReminder>> reminders() =>
+      calling(_api.reminders, absent: () => const []);
+
+  @override
+  Future<void> forgetReminder(String id) =>
+      wishing(() => _api.forgetReminder(id));
+
+  @override
+  Future<bool> areRemindersExact() =>
+      calling(_api.areRemindersExact, absent: () => true);
 
   @override
   Future<bool> showRun(RunSpec run) =>

@@ -47,9 +47,10 @@ final class RemindersTool extends PhoneTool {
         isEager: true,
         hasUntrustedOutput: true,
         description:
-            'The reminders of this phone. list returns them with their ids '
-            'and the lists. A due date without time is due that day, with time '
-            'the phone rings then.',
+            'The Reminders app of the user: their lists, and what they want to '
+            'find there. list returns them with their ids and the lists. A due '
+            'date without time is due that day, with time the phone rings '
+            'then.${notifyReminds(phone)}',
         parameters: schema(
           {
             'action': action(_actions),

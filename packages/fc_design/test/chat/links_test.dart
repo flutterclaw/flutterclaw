@@ -1,5 +1,6 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:fc_design/src/chat/markdown/address.dart';
+import 'package:fc_design/testing.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -144,6 +145,17 @@ void main() {
       ),
       contains('Copy link: flutter.dev'),
     );
+  });
+
+  testWidgets('nothing in a text with links is without a name', (tester) async {
+    for (final text in [
+      '[The castle](https://a.example/b)',
+      'See [the castle](https://a.example/b) today.',
+      'See [the castle](https://a.example/b) and [the town](https://b.example/c).',
+    ]) {
+      await show(tester, text);
+      expect(tester.findObstacles(target: 0), isEmpty, reason: text);
+    }
   });
 }
 

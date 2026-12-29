@@ -9,6 +9,7 @@ import android.content.pm.PackageManager.MATCH_DISABLED_COMPONENTS
 import androidx.test.core.app.ApplicationProvider
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -25,8 +26,8 @@ class ManifestTest {
         val needed = listOf(
             "ACCESS_BACKGROUND_LOCATION", "ACCESS_FINE_LOCATION", "CAMERA", "FOREGROUND_SERVICE", "POST_NOTIFICATIONS",
             "QUERY_ALL_PACKAGES", "READ_CALENDAR", "READ_CONTACTS", "READ_MEDIA_IMAGES", "RECEIVE_BOOT_COMPLETED",
-            "RECORD_AUDIO", "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS", "SYSTEM_ALERT_WINDOW", "WAKE_LOCK",
-            "WRITE_CALENDAR", "WRITE_CONTACTS", "health.READ_STEPS",
+            "RECORD_AUDIO", "REQUEST_IGNORE_BATTERY_OPTIMIZATIONS", "SYSTEM_ALERT_WINDOW", "USE_EXACT_ALARM",
+            "WAKE_LOCK", "WRITE_CALENDAR", "WRITE_CONTACTS", "health.READ_STEPS",
         ).map { "android.permission.$it" }
         assertEquals(emptyList(), needed - declared)
     }
@@ -39,6 +40,8 @@ class ManifestTest {
         )) {
             val found = packages.getServiceInfo(ComponentName(application, service), MATCH_DISABLED_COMPONENTS)
             assertEquals("android.permission.$permission", found.permission)
+            // One that is enabled later is missing on the page of Android 14.
+            assertTrue(found.enabled, service)
         }
     }
 

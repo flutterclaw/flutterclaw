@@ -18,6 +18,7 @@ export 'src/app/panes.dart';
 export 'src/app/route.dart';
 export 'src/app/shell.dart';
 export 'src/app/strings.dart';
+export 'src/app/top_strip.dart' show FcOverTopStrip, FcTopStrip;
 export 'src/app/unheard.dart';
 // Chat: Markdown, messages, work, cards, composer, transcript, voice.
 export 'src/chat/attachments/attachment.dart';
@@ -63,6 +64,7 @@ export 'src/chat/reply_stream.dart';
 export 'src/chat/selection.dart';
 export 'src/chat/strings.dart';
 export 'src/chat/transcript/transcript.dart';
+export 'src/chat/voice/call_strip.dart';
 export 'src/chat/voice/captions.dart' show FcCaption;
 export 'src/chat/voice/voice_view.dart';
 export 'src/chat/work/entry.dart';
