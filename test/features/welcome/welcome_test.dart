@@ -725,6 +725,31 @@ void main() {
       expect(app.preferences.isWelcomed.value, isTrue);
     });
 
+    testWidgets('a phone that did not answer all the time can do so now', (
+      tester,
+    ) async {
+      final app = _newApp(state: PhoneReady(movedIn: _report));
+      app.thisPhone.settings['energy.mode'] = 'open';
+      await app.pump(tester, at: _welcome);
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Your agents answer only while the app is open.'),
+        findsOneWidget,
+      );
+      expect(find.text('Run in the background'), findsNothing);
+      await tester.shoot('welcome/moved-in-server');
+
+      await tester.tap(find.text('Answer all the time'));
+      await tester.pumpAndSettle();
+      expect(app.thisPhone.settings['energy.mode'], 'always');
+      expect(
+        find.text('Your agents answer only while the app is open.'),
+        findsNothing,
+      );
+      expect(find.text('Run in the background'), findsOneWidget);
+    });
+
     testWidgets('what came is in two columns if each has its line there', (
       tester,
     ) async {

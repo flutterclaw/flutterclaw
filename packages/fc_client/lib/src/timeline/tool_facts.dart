@@ -228,6 +228,13 @@ final RegExp _neverRan = RegExp(
   caseSensitive: false,
 );
 
+/// Our own server says it with a sentence, where Hermes has a status.
+final RegExp _notAllowed = RegExp(
+  r'^(?:The user did not allow|Nobody answered the request for approval|'
+  r'The turn was stopped before|This action needs the approval)'
+  r'[^.]*\bso (?:it|the action) was not done\.',
+);
+
 StepState _stateOf(
   String tool,
   JsonMap? json,
@@ -235,7 +242,9 @@ StepState _stateOf(
   required bool failed,
 }) {
   if (json == null) {
-    if (_neverRan.hasMatch(result)) return StepState.skipped;
+    if (_neverRan.hasMatch(result) || _notAllowed.hasMatch(result)) {
+      return StepState.skipped;
+    }
     return failed || _errorStart.hasMatch(result)
         ? StepState.failed
         : StepState.done;

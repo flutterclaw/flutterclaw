@@ -134,6 +134,12 @@ final class AppCore {
 
   /// Completes when this phone can be lent, or cannot be.
   late final Future<void> lending;
+
+  /// What machines have to wait for before they connect. The calendars can take
+  /// seconds to read, and nobody waits for them who does not borrow the phone.
+  Future<void> get beforeMachines => _isLent ? lending : Future.value();
+
+  bool get _isLent => _store.book.machines.any(_store.book.isLent);
   final LateLoans _loans = LateLoans();
   PhoneLoans? _lent;
 
@@ -148,10 +154,13 @@ final class AppCore {
       _makePhone();
       _openMachines();
     });
-    lending = _startLending().timeout(
-      const Duration(seconds: 3),
-      onTimeout: () => _logger.warning('Lending takes its time'),
-    );
+    final lends = _startLending();
+    lending = _isLent
+        ? lends.timeout(
+            const Duration(seconds: 3),
+            onTimeout: () => _logger.warning('Lending takes its time'),
+          )
+        : lends;
     _connect();
     unawaited(_timed('agents work', phone.restart));
   }

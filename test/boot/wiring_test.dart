@@ -139,6 +139,15 @@ void main() {
     expect(phone.native.sandbox.forgotten, ['machine:studio']);
   });
 
+  test('machines do not wait for calendars that nobody borrows', () async {
+    final phone = AppPhone(llm: obedientModel);
+    final calendars = phone.phone.hold('calendars.list');
+    await phone.open(waitsForAgents: false);
+    await phone.core.beforeMachines;
+    expect(calendars.isCompleted, isFalse);
+    calendars.complete();
+  });
+
   test('the app can end before it knows its calendars', () async {
     final phone = AppPhone(llm: obedientModel);
     final store = LendingStore.open(phone.paths.lending);
