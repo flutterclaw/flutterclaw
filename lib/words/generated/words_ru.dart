@@ -457,6 +457,10 @@ class WordsRu extends Words {
       'LM Studio или любой сервер, работающий как OpenAI или Anthropic';
 
   @override
+  String get accountsOwnServerTextInChina =>
+      'LM Studio, or any other server of your own that runs models';
+
+  @override
   String get accountsConnectedState => 'Подключён';
 
   @override
@@ -678,6 +682,10 @@ class WordsRu extends Words {
   @override
   String get accountsNoneFound =>
       'Провайдера ИИ с таким названием нет. Если его сервер работает как OpenAI или Anthropic, подключите его как «Свой сервер».';
+
+  @override
+  String get accountsNoneFoundInChina =>
+      'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.';
 
   @override
   String accountsGetKey(String company) {
@@ -1079,6 +1087,13 @@ class WordsRu extends Words {
   @override
   String get accountsPicturesWho =>
       'Возможно с OpenAI и xAI по ключу, а также с Google и OpenRouter.';
+
+  @override
+  String get accountsVoiceWhoInChina =>
+      'Possible with Groq, Mistral and OpenRouter.';
+
+  @override
+  String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
 
   @override
   String get agentsNew => 'Новый агент';
@@ -4515,6 +4530,19 @@ class WordsRu extends Words {
   }
 
   @override
+  String get chatAnsweredBattery =>
+      'Cheaper, because the battery is almost empty';
+
+  @override
+  String get chatAnsweredOffline =>
+      'From your own network, because there is no internet';
+
+  @override
+  String chatAnsweredThinking(String effort) {
+    return 'Thinking: $effort';
+  }
+
+  @override
   String get chatSteered => 'Отправлено во время работы';
 
   @override
@@ -4971,6 +4999,28 @@ class WordsRu extends Words {
   }
 
   @override
+  String get chatFirstAsk => 'How would you like to begin?';
+
+  @override
+  String chatFirstAskMore(String agent) {
+    return '$agent wants to get to know you';
+  }
+
+  @override
+  String get chatFirstWrite => 'Write';
+
+  @override
+  String chatFirstWriteMore(String agent) {
+    return '$agent says hello here in the chat';
+  }
+
+  @override
+  String get chatFirstTalk => 'Talk';
+
+  @override
+  String get chatFirstTalkMore => 'Like a short call';
+
+  @override
   String get chatIdeaMeet => 'Познакомься со мной';
 
   @override
@@ -5354,6 +5404,10 @@ class WordsRu extends Words {
   @override
   String get chatsNewsAlways =>
       'Ваши агенты отвечают в WhatsApp и других мессенджерах, даже когда приложение закрыто.';
+
+  @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
 
   @override
   String get chatsNewsOpen =>
@@ -8002,6 +8056,10 @@ class WordsRu extends Words {
       'Сейчас Android не даёт FlutterClaw запуститься самостоятельно. Он попробует снова позже. Если открыть приложение один раз, агенты сразу станут доступны.';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => 'Готов';
 
   @override
@@ -10394,14 +10452,15 @@ class WordsRu extends Words {
       'Вы или Android остановили сервер. Пока вы не запустите сервер, агенты отвечают, только пока приложение открыто.';
 
   @override
-  String get serverWhileOpen => 'Включено, пока приложение открыто';
-
-  @override
   String get serverSwitch => 'Отвечать всегда';
 
   @override
   String get serverSwitchOn =>
       'Ваши агенты работают и тогда, когда приложение закрыто, а экран выключен. Android показывает об этом уведомление.';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff =>
@@ -10413,6 +10472,10 @@ class WordsRu extends Words {
   @override
   String get serverChargingWhy =>
       'Без зарядного устройства агенты отвечают, только пока приложение открыто.';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10806,10 +10869,6 @@ class WordsRu extends Words {
   @override
   String get serverRunNot =>
       'Должно работать, но не работает. Вы или Android остановили сервер. Нажмите здесь, чтобы запустить.';
-
-  @override
-  String get serverRunApple =>
-      'iPhone позволяет агентам работать, только пока приложение открыто. Режим сервера держит приложение открытым.';
 
   @override
   String serverAccountFine(String names) {
@@ -11537,6 +11596,12 @@ class WordsRu extends Words {
 
   @override
   String get settingsCallsBy => 'Аккаунт для звонков';
+
+  @override
+  String get settingsCallsModel => 'Model for calls';
+
+  @override
+  String get settingsCallsModelAutoText => 'The best one the account has';
 
   @override
   String get settingsCallsVoice => 'Голос в звонках';
@@ -12380,6 +12445,13 @@ class WordsRu extends Words {
 
   @override
   String get settingsSetReachAlwaysMore => 'Расходует больше заряда';
+
+  @override
+  String get settingsSetCheaper => 'Cheaper model on an almost empty battery';
+
+  @override
+  String get settingsSetCheaperText =>
+      'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.';
 
   @override
   String get settingsSetReliability => 'Насколько доступны агенты';
@@ -13526,14 +13598,6 @@ class WordsRu extends Words {
   @override
   String get welcomeNotePlayAbout =>
       'Она не умеет управлять другими приложениями, замечать места и выполнять команды Linux.';
-
-  @override
-  String get welcomeNoteAppleMessengers =>
-      'В мессенджерах ответы приходят, пока приложение открыто';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'Режим сервера держит приложение открытым на зарядке. Нажмите здесь, чтобы попробовать.';
 
   @override
   String get welcomeNoteApple => 'В этой версии нет Linux';

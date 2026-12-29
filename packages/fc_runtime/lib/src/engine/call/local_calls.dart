@@ -28,10 +28,13 @@ final class LocalCalls implements VoiceCallService {
   List<String> get providers => callProviders(_kernel);
 
   @override
-  List<String> get voices => {
-    for (final provider in providers)
-      for (final model in _kernel.llm.liveModels(provider)) ...model.voices,
-  }.toList();
+  List<LiveModel> get models => [
+    for (final provider in providers) ..._kernel.llm.liveModels(provider),
+  ];
+
+  @override
+  List<String> get voices =>
+      {for (final model in models) ...model.voices}.toList();
 
   @override
   VoiceCall? find(String id) => switch (_current) {

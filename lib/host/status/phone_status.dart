@@ -32,6 +32,29 @@ final class PhoneStatus {
     announce();
   }
 
+  /// The app store told later which country its account is of.
+  void takeStoreCountry(String? country) {
+    _storeCountry = country;
+    announce();
+  }
+
+  String? _storeCountry;
+
+  /// Either what the phone is set to or where its store account is from.
+  bool _isInMainlandChina(String? locale) =>
+      _storeCountry == 'CHN' || regionOf(locale) == 'CN';
+
+  /// The region of a BCP 47 [tag], such as `CN` of `zh-Hans-CN`. Null when it
+  /// names none.
+  static String? regionOf(String? tag) {
+    for (final part in (tag ?? '').split(RegExp('[-_]')).skip(1)) {
+      // What follows a single letter is an extension, not the region.
+      if (part.length == 1) return null;
+      if (part.length == 2) return part.toUpperCase();
+    }
+    return null;
+  }
+
   /// Tells everybody to look again. What else can be read without waiting, such
   /// as whether commands can run, travels to the agent together with the
   /// status.
@@ -61,6 +84,7 @@ final class PhoneStatus {
       osVersion: info?.osVersion ?? '',
       appVersion: info?.appVersion ?? '',
       placeAccess: _placeAccess,
+      isInMainlandChina: _isInMainlandChina(null),
     );
     if (now == null) return about;
     return DeviceStatus(
@@ -86,6 +110,7 @@ final class PhoneStatus {
       isMetered: now.isMetered || now.isConstrained,
       isForeground: now.isForeground,
       placeAccess: _placeAccess,
+      isInMainlandChina: _isInMainlandChina(now.locale),
     );
   }
 }

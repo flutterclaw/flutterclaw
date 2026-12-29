@@ -434,6 +434,10 @@ class WordsKo extends Words {
       'LM Studio 또는 OpenAI나 Anthropic처럼 작동하는 서버';
 
   @override
+  String get accountsOwnServerTextInChina =>
+      'LM Studio, or any other server of your own that runs models';
+
+  @override
   String get accountsConnectedState => '연결됨';
 
   @override
@@ -643,6 +647,10 @@ class WordsKo extends Words {
   @override
   String get accountsNoneFound =>
       '이 이름의 AI 제공업체가 없어요. 서버가 OpenAI나 Anthropic처럼 작동하면 “내 서버”로 연결하세요.';
+
+  @override
+  String get accountsNoneFoundInChina =>
+      'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.';
 
   @override
   String accountsGetKey(String company) {
@@ -1027,6 +1035,13 @@ class WordsKo extends Words {
   @override
   String get accountsPicturesWho =>
       '키를 사용하는 OpenAI와 xAI, 그리고 Google, OpenRouter에서 가능해요.';
+
+  @override
+  String get accountsVoiceWhoInChina =>
+      'Possible with Groq, Mistral and OpenRouter.';
+
+  @override
+  String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
 
   @override
   String get agentsNew => '새 에이전트';
@@ -4329,6 +4344,19 @@ class WordsKo extends Words {
   }
 
   @override
+  String get chatAnsweredBattery =>
+      'Cheaper, because the battery is almost empty';
+
+  @override
+  String get chatAnsweredOffline =>
+      'From your own network, because there is no internet';
+
+  @override
+  String chatAnsweredThinking(String effort) {
+    return 'Thinking: $effort';
+  }
+
+  @override
   String get chatSteered => '작업 중에 보냄';
 
   @override
@@ -4764,6 +4792,28 @@ class WordsKo extends Words {
   }
 
   @override
+  String get chatFirstAsk => 'How would you like to begin?';
+
+  @override
+  String chatFirstAskMore(String agent) {
+    return '$agent wants to get to know you';
+  }
+
+  @override
+  String get chatFirstWrite => 'Write';
+
+  @override
+  String chatFirstWriteMore(String agent) {
+    return '$agent says hello here in the chat';
+  }
+
+  @override
+  String get chatFirstTalk => 'Talk';
+
+  @override
+  String get chatFirstTalkMore => 'Like a short call';
+
+  @override
   String get chatIdeaMeet => '나를 알아가기';
 
   @override
@@ -5134,6 +5184,10 @@ class WordsKo extends Words {
 
   @override
   String get chatsNewsAlways => '앱이 닫혀 있어도 에이전트가 WhatsApp과 다른 메신저에서 답해요.';
+
+  @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
 
   @override
   String get chatsNewsOpen => '앱이 열려 있는 동안 에이전트가 WhatsApp과 다른 메신저에서 답해요.';
@@ -7716,6 +7770,10 @@ class WordsKo extends Words {
       '지금은 Android에서 FlutterClaw의 자동 시작을 허용하지 않아요. 나중에 다시 시도해요. 앱을 한 번 열면 바로 에이전트에 연결할 수 있어요.';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => '준비됨';
 
   @override
@@ -9981,14 +10039,15 @@ class WordsKo extends Words {
       '내가 중지했거나 Android가 중지했어요. 시작하기 전까지 에이전트는 앱이 열려 있는 동안에만 답해요.';
 
   @override
-  String get serverWhileOpen => '앱이 열려 있는 동안 켜짐';
-
-  @override
   String get serverSwitch => '항상 답하기';
 
   @override
   String get serverSwitchOn =>
       '앱이 닫혀 있고 화면이 꺼져 있어도 에이전트가 작동해요. 이를 위해 Android에 알림이 표시돼요.';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff => '에이전트는 앱이 열려 있는 동안에만 답해요.';
@@ -9998,6 +10057,10 @@ class WordsKo extends Words {
 
   @override
   String get serverChargingWhy => '충전기가 없으면 에이전트는 앱이 열려 있는 동안에만 답해요.';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10364,10 +10427,6 @@ class WordsKo extends Words {
   @override
   String get serverRunNot =>
       '실행되어야 하는데 실행되고 있지 않아요. 내가 중지했거나 Android가 중지했어요. 여기를 탭해 시작하세요.';
-
-  @override
-  String get serverRunApple =>
-      'iPhone은 앱이 열려 있는 동안에만 에이전트가 작동하게 해요. 서버 모드는 앱을 열어 둬요.';
 
   @override
   String serverAccountFine(String names) {
@@ -11052,6 +11111,12 @@ class WordsKo extends Words {
 
   @override
   String get settingsCallsBy => '통화에 쓸 계정';
+
+  @override
+  String get settingsCallsModel => 'Model for calls';
+
+  @override
+  String get settingsCallsModelAutoText => 'The best one the account has';
 
   @override
   String get settingsCallsVoice => '통화 음성';
@@ -11870,6 +11935,13 @@ class WordsKo extends Words {
 
   @override
   String get settingsSetReachAlwaysMore => '배터리를 더 써요';
+
+  @override
+  String get settingsSetCheaper => 'Cheaper model on an almost empty battery';
+
+  @override
+  String get settingsSetCheaperText =>
+      'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.';
 
   @override
   String get settingsSetReliability => '에이전트에 얼마나 잘 연결되는지';
@@ -12916,13 +12988,6 @@ class WordsKo extends Words {
   @override
   String get welcomeNotePlayAbout =>
       '다른 앱 제어, 장소 알아차리기, Linux 명령어 실행은 할 수 없어요.';
-
-  @override
-  String get welcomeNoteAppleMessengers => '메신저에는 앱이 열려 있는 동안 답해요';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      '서버 모드는 충전기에 연결한 채 앱을 열어 둬요. 여기를 탭해 써 보세요.';
 
   @override
   String get welcomeNoteApple => '이 버전에는 Linux가 없어요';

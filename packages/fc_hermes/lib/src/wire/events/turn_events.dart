@@ -75,6 +75,9 @@ final class MessageCompleteEvent extends HermesEvent {
         json.text('runtime_footer'),
       ),
       runtimeFooter = json.text('runtime_footer'),
+      model = json.object('answered')?.text('model'),
+      standsInFor = json.object('answered')?.text('stands_in_for'),
+      effort = json.object('answered')?.text('effort'),
       status = _status(json),
       outcome = json.text('outcome'),
       admissionId = json.text('admission_id'),
@@ -106,6 +109,12 @@ final class MessageCompleteEvent extends HermesEvent {
   /// A line about the turn below the answer, such as `model · 5% · ~`, when the
   /// server is set to add one. The stored row has it beside its text as well.
   final String? runtimeFooter;
+
+  /// Ours: who answered, why it was not the usual model and how hard it
+  /// thought, when that was not as usual.
+  final String? model;
+  final String? standsInFor;
+  final String? effort;
   final TurnStatus status;
   final String? outcome;
   final String? admissionId;

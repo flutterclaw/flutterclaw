@@ -453,6 +453,10 @@ class WordsIt extends Words {
       'LM Studio o qualsiasi server che funziona come OpenAI o Anthropic';
 
   @override
+  String get accountsOwnServerTextInChina =>
+      'LM Studio, or any other server of your own that runs models';
+
+  @override
   String get accountsConnectedState => 'Collegato';
 
   @override
@@ -672,6 +676,10 @@ class WordsIt extends Words {
   @override
   String get accountsNoneFound =>
       'Nessun fornitore di IA con questo nome. Se il suo server funziona come OpenAI o Anthropic, collegalo come “Il tuo server”.';
+
+  @override
+  String get accountsNoneFoundInChina =>
+      'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.';
 
   @override
   String accountsGetKey(String company) {
@@ -1068,6 +1076,13 @@ class WordsIt extends Words {
   @override
   String get accountsPicturesWho =>
       'Possibile con OpenAI e xAI se usi una chiave, e con Google e OpenRouter.';
+
+  @override
+  String get accountsVoiceWhoInChina =>
+      'Possible with Groq, Mistral and OpenRouter.';
+
+  @override
+  String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
 
   @override
   String get agentsNew => 'Nuovo agente';
@@ -4466,6 +4481,19 @@ class WordsIt extends Words {
   }
 
   @override
+  String get chatAnsweredBattery =>
+      'Cheaper, because the battery is almost empty';
+
+  @override
+  String get chatAnsweredOffline =>
+      'From your own network, because there is no internet';
+
+  @override
+  String chatAnsweredThinking(String effort) {
+    return 'Thinking: $effort';
+  }
+
+  @override
   String get chatSteered => 'Inviato mentre lavorava';
 
   @override
@@ -4922,6 +4950,28 @@ class WordsIt extends Words {
   }
 
   @override
+  String get chatFirstAsk => 'How would you like to begin?';
+
+  @override
+  String chatFirstAskMore(String agent) {
+    return '$agent wants to get to know you';
+  }
+
+  @override
+  String get chatFirstWrite => 'Write';
+
+  @override
+  String chatFirstWriteMore(String agent) {
+    return '$agent says hello here in the chat';
+  }
+
+  @override
+  String get chatFirstTalk => 'Talk';
+
+  @override
+  String get chatFirstTalkMore => 'Like a short call';
+
+  @override
   String get chatIdeaMeet => 'Impara a conoscermi';
 
   @override
@@ -5302,6 +5352,10 @@ class WordsIt extends Words {
   @override
   String get chatsNewsAlways =>
       'I tuoi agenti rispondono su WhatsApp e altre app di messaggistica, anche con l’app chiusa.';
+
+  @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
 
   @override
   String get chatsNewsOpen =>
@@ -7941,6 +7995,10 @@ class WordsIt extends Words {
       'In questo momento Android non permette a FlutterClaw di avviarsi da sola. L’app riprova più tardi. Se la apri una volta, i tuoi agenti sono subito raggiungibili.';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => 'Pronto';
 
   @override
@@ -10296,14 +10354,15 @@ class WordsIt extends Words {
       'L’hai fermato tu o l’ha fermato Android. Finché non lo avvii, i tuoi agenti rispondono solo mentre l’app è aperta.';
 
   @override
-  String get serverWhileOpen => 'Attivo mentre l’app è aperta';
-
-  @override
   String get serverSwitch => 'Rispondi sempre';
 
   @override
   String get serverSwitchOn =>
       'I tuoi agenti lavorano anche con l’app chiusa e lo schermo spento. Per questo Android mostra una notifica.';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff =>
@@ -10315,6 +10374,10 @@ class WordsIt extends Words {
   @override
   String get serverChargingWhy =>
       'Senza caricabatterie, gli agenti rispondono solo mentre l’app è aperta.';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10704,10 +10767,6 @@ class WordsIt extends Words {
   @override
   String get serverRunNot =>
       'Dovrebbe funzionare e non funziona. L’hai fermato tu o l’ha fermato Android. Tocca qui per avviarlo.';
-
-  @override
-  String get serverRunApple =>
-      'iPhone lascia lavorare gli agenti solo mentre l’app è aperta. La modalità server la tiene aperta.';
 
   @override
   String serverAccountFine(String names) {
@@ -11430,6 +11489,12 @@ class WordsIt extends Words {
 
   @override
   String get settingsCallsBy => 'Account per le chiamate';
+
+  @override
+  String get settingsCallsModel => 'Model for calls';
+
+  @override
+  String get settingsCallsModelAutoText => 'The best one the account has';
 
   @override
   String get settingsCallsVoice => 'Voce nelle chiamate';
@@ -12282,6 +12347,13 @@ class WordsIt extends Words {
 
   @override
   String get settingsSetReachAlwaysMore => 'Richiede più batteria';
+
+  @override
+  String get settingsSetCheaper => 'Cheaper model on an almost empty battery';
+
+  @override
+  String get settingsSetCheaperText =>
+      'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.';
 
   @override
   String get settingsSetReliability => 'Quanto sono raggiungibili gli agenti';
@@ -13397,14 +13469,6 @@ class WordsIt extends Words {
   @override
   String get welcomeNotePlayAbout =>
       'Non può controllare altre app, accorgersi dei luoghi o eseguire comandi Linux.';
-
-  @override
-  String get welcomeNoteAppleMessengers =>
-      'I messaggi ricevono risposta mentre l’app è aperta';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'La modalità server la tiene aperta in carica. Tocca qui per provarla.';
 
   @override
   String get welcomeNoteApple => 'Linux non è in questa versione';

@@ -449,6 +449,10 @@ class WordsEs extends Words {
       'LM Studio, o cualquier servidor compatible con OpenAI o Anthropic';
 
   @override
+  String get accountsOwnServerTextInChina =>
+      'LM Studio, or any other server of your own that runs models';
+
+  @override
   String get accountsConnectedState => 'Conectada';
 
   @override
@@ -668,6 +672,10 @@ class WordsEs extends Words {
   @override
   String get accountsNoneFound =>
       'No hay ningún proveedor de IA con ese nombre. Si su servidor es compatible con OpenAI o Anthropic, conéctalo como “Tu propio servidor”.';
+
+  @override
+  String get accountsNoneFoundInChina =>
+      'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.';
 
   @override
   String accountsGetKey(String company) {
@@ -1064,6 +1072,13 @@ class WordsEs extends Words {
   @override
   String get accountsPicturesWho =>
       'Se puede con OpenAI y xAI si usas una clave, y con Google y OpenRouter.';
+
+  @override
+  String get accountsVoiceWhoInChina =>
+      'Possible with Groq, Mistral and OpenRouter.';
+
+  @override
+  String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
 
   @override
   String get agentsNew => 'Nuevo agente';
@@ -4460,6 +4475,19 @@ class WordsEs extends Words {
   }
 
   @override
+  String get chatAnsweredBattery =>
+      'Cheaper, because the battery is almost empty';
+
+  @override
+  String get chatAnsweredOffline =>
+      'From your own network, because there is no internet';
+
+  @override
+  String chatAnsweredThinking(String effort) {
+    return 'Thinking: $effort';
+  }
+
+  @override
   String get chatSteered => 'Enviado mientras trabajaba';
 
   @override
@@ -4913,6 +4941,28 @@ class WordsEs extends Words {
   }
 
   @override
+  String get chatFirstAsk => 'How would you like to begin?';
+
+  @override
+  String chatFirstAskMore(String agent) {
+    return '$agent wants to get to know you';
+  }
+
+  @override
+  String get chatFirstWrite => 'Write';
+
+  @override
+  String chatFirstWriteMore(String agent) {
+    return '$agent says hello here in the chat';
+  }
+
+  @override
+  String get chatFirstTalk => 'Talk';
+
+  @override
+  String get chatFirstTalkMore => 'Like a short call';
+
+  @override
   String get chatIdeaMeet => 'Conóceme';
 
   @override
@@ -5293,6 +5343,10 @@ class WordsEs extends Words {
   @override
   String get chatsNewsAlways =>
       'Tus agentes responden en WhatsApp y otras apps de mensajería, también con la app cerrada.';
+
+  @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
 
   @override
   String get chatsNewsOpen =>
@@ -7927,6 +7981,10 @@ class WordsEs extends Words {
       'Android no permite ahora mismo que FlutterClaw se inicie sola. Lo intenta de nuevo más tarde. Si abres la app una vez, tus agentes vuelven a estar disponibles de inmediato.';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => 'Listo';
 
   @override
@@ -10280,14 +10338,15 @@ class WordsEs extends Words {
       'Tú o Android lo detuvieron. Hasta que lo inicies, tus agentes solo responden mientras la app está abierta.';
 
   @override
-  String get serverWhileOpen => 'Activado mientras la app está abierta';
-
-  @override
   String get serverSwitch => 'Responder siempre';
 
   @override
   String get serverSwitchOn =>
       'Tus agentes trabajan también con la app cerrada y la pantalla apagada. Por eso Android muestra una notificación.';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff =>
@@ -10299,6 +10358,10 @@ class WordsEs extends Words {
   @override
   String get serverChargingWhy =>
       'Sin el cargador, los agentes solo responden mientras la app está abierta.';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10688,10 +10751,6 @@ class WordsEs extends Words {
   @override
   String get serverRunNot =>
       'Debería funcionar y no lo hace. Tú o Android lo detuvieron. Toca aquí para iniciarlo.';
-
-  @override
-  String get serverRunApple =>
-      'El iPhone solo deja trabajar a los agentes mientras la app está abierta. El modo servidor la mantiene abierta.';
 
   @override
   String serverAccountFine(String names) {
@@ -11414,6 +11473,12 @@ class WordsEs extends Words {
 
   @override
   String get settingsCallsBy => 'Cuenta para las llamadas';
+
+  @override
+  String get settingsCallsModel => 'Model for calls';
+
+  @override
+  String get settingsCallsModelAutoText => 'The best one the account has';
 
   @override
   String get settingsCallsVoice => 'Voz en las llamadas';
@@ -12262,6 +12327,13 @@ class WordsEs extends Words {
 
   @override
   String get settingsSetReachAlwaysMore => 'Gasta más batería';
+
+  @override
+  String get settingsSetCheaper => 'Cheaper model on an almost empty battery';
+
+  @override
+  String get settingsSetCheaperText =>
+      'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.';
 
   @override
   String get settingsSetReliability => 'Qué tan disponibles están los agentes';
@@ -13375,14 +13447,6 @@ class WordsEs extends Words {
   @override
   String get welcomeNotePlayAbout =>
       'No puede controlar otras apps, detectar lugares ni ejecutar comandos de Linux.';
-
-  @override
-  String get welcomeNoteAppleMessengers =>
-      'Los mensajes se responden mientras la app está abierta';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'El modo servidor la mantiene abierta en un cargador. Toca aquí para probarlo.';
 
   @override
   String get welcomeNoteApple => 'Linux no está en esta versión';

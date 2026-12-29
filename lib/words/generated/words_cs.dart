@@ -454,6 +454,10 @@ class WordsCs extends Words {
       'LM Studio nebo jakýkoli server fungující jako OpenAI či Anthropic';
 
   @override
+  String get accountsOwnServerTextInChina =>
+      'LM Studio, or any other server of your own that runs models';
+
+  @override
   String get accountsConnectedState => 'Připojeno';
 
   @override
@@ -674,6 +678,10 @@ class WordsCs extends Words {
   @override
   String get accountsNoneFound =>
       'Žádný poskytovatel AI s tímto názvem. Pokud jeho server funguje jako OpenAI nebo Anthropic, připojte ho jako „Váš vlastní server“.';
+
+  @override
+  String get accountsNoneFoundInChina =>
+      'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.';
 
   @override
   String accountsGetKey(String company) {
@@ -1070,6 +1078,13 @@ class WordsCs extends Words {
   @override
   String get accountsPicturesWho =>
       'Funguje s OpenAI a xAI, pokud používáte klíč, a s Google a OpenRouter.';
+
+  @override
+  String get accountsVoiceWhoInChina =>
+      'Possible with Groq, Mistral and OpenRouter.';
+
+  @override
+  String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
 
   @override
   String get agentsNew => 'Nový agent';
@@ -4501,6 +4516,19 @@ class WordsCs extends Words {
   }
 
   @override
+  String get chatAnsweredBattery =>
+      'Cheaper, because the battery is almost empty';
+
+  @override
+  String get chatAnsweredOffline =>
+      'From your own network, because there is no internet';
+
+  @override
+  String chatAnsweredThinking(String effort) {
+    return 'Thinking: $effort';
+  }
+
+  @override
   String get chatSteered => 'Odesláno během práce';
 
   @override
@@ -4955,6 +4983,28 @@ class WordsCs extends Words {
   }
 
   @override
+  String get chatFirstAsk => 'How would you like to begin?';
+
+  @override
+  String chatFirstAskMore(String agent) {
+    return '$agent wants to get to know you';
+  }
+
+  @override
+  String get chatFirstWrite => 'Write';
+
+  @override
+  String chatFirstWriteMore(String agent) {
+    return '$agent says hello here in the chat';
+  }
+
+  @override
+  String get chatFirstTalk => 'Talk';
+
+  @override
+  String get chatFirstTalkMore => 'Like a short call';
+
+  @override
   String get chatIdeaMeet => 'Poznej mě';
 
   @override
@@ -5336,6 +5386,10 @@ class WordsCs extends Words {
   @override
   String get chatsNewsAlways =>
       'Vaši agenti odpovídají ve WhatsApp a dalších komunikačních aplikacích, i když je aplikace zavřená.';
+
+  @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
 
   @override
   String get chatsNewsOpen =>
@@ -7979,6 +8033,10 @@ class WordsCs extends Words {
       'Android teď FlutterClaw nedovolí spustit se samotný. Zkusí to později. Když aplikaci jednou otevřete, agenti budou hned dostupní.';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => 'Připraveno';
 
   @override
@@ -10364,14 +10422,15 @@ class WordsCs extends Words {
       'Byl zastaven vámi, nebo Androidem. Dokud ho nespustíte, agenti odpovídají, jen když je aplikace otevřená.';
 
   @override
-  String get serverWhileOpen => 'Zapnuto, když je aplikace otevřená';
-
-  @override
   String get serverSwitch => 'Odpovídat pořád';
 
   @override
   String get serverSwitchOn =>
       'Agenti pracují, i když je aplikace zavřená a obrazovka vypnutá. Android k tomu zobrazuje oznámení.';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff =>
@@ -10383,6 +10442,10 @@ class WordsCs extends Words {
   @override
   String get serverChargingWhy =>
       'Bez nabíječky agenti odpovídají, jen když je aplikace otevřená.';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10774,10 +10837,6 @@ class WordsCs extends Words {
   @override
   String get serverRunNot =>
       'Měl by běžet, a neběží. Byl zastaven vámi, nebo Androidem. Klepnutím sem ho spustíte.';
-
-  @override
-  String get serverRunApple =>
-      'iPhone dovoluje agentům pracovat, jen když je aplikace otevřená. Režim serveru ji nechává otevřenou.';
 
   @override
   String serverAccountFine(String names) {
@@ -11504,6 +11563,12 @@ class WordsCs extends Words {
 
   @override
   String get settingsCallsBy => 'Účet pro hovory';
+
+  @override
+  String get settingsCallsModel => 'Model for calls';
+
+  @override
+  String get settingsCallsModelAutoText => 'The best one the account has';
 
   @override
   String get settingsCallsVoice => 'Hlas v hovorech';
@@ -12349,6 +12414,13 @@ class WordsCs extends Words {
 
   @override
   String get settingsSetReachAlwaysMore => 'Potřebuje víc baterie';
+
+  @override
+  String get settingsSetCheaper => 'Cheaper model on an almost empty battery';
+
+  @override
+  String get settingsSetCheaperText =>
+      'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.';
 
   @override
   String get settingsSetReliability => 'Jak dobře jsou agenti dosažitelní';
@@ -13485,14 +13557,6 @@ class WordsCs extends Words {
   @override
   String get welcomeNotePlayAbout =>
       'Neumí ovládat jiné aplikace, všímat si míst ani spouštět příkazy Linuxu.';
-
-  @override
-  String get welcomeNoteAppleMessengers =>
-      'Na zprávy z komunikačních aplikací se odpovídá, když je aplikace otevřená';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'Režim serveru ji nechává otevřenou na nabíječce. Klepnutím sem ho vyzkoušíte.';
 
   @override
   String get welcomeNoteApple => 'Linux v této verzi není';

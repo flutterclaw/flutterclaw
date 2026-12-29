@@ -3,15 +3,17 @@ import 'dart:math' as math;
 import 'package:fc_llm/fc_llm.dart';
 
 import '../../kernel/kernel.dart';
+import 'offering.dart';
 import 'provider_settings.dart';
 
 /// Chooses who takes over from a model that does not answer, for a user who has
 /// decided nothing: one model of every other connected account.
 final class StandIns {
-  const StandIns(this._kernel, this._settings);
+  const StandIns(this._kernel, this._settings, this._offering);
 
   final Kernel _kernel;
   final ProviderSettings _settings;
+  final Offering _offering;
 
   /// The best first. Those near the phone come last: they are the slowest and
   /// the least able, but they need nobody.
@@ -60,11 +62,15 @@ final class StandIns {
         (task) => _kernel.llm.mediaModel(ref, task) == null,
       );
 
-  ModelRef? _usual(String providerId) =>
-      switch (_settings.known(providerId)?.defaultModel) {
-        final model? => ModelRef(providerId, model),
-        null => _kernel.llm.catalog.modelsOf(providerId).firstOrNull?.ref,
-      };
+  /// Its recommended model, or another one where that is not offered.
+  ModelRef? _usual(String providerId) => [
+    for (final name in [
+      ?_settings.known(providerId)?.defaultModel,
+      ...?recommendedModels[providerId],
+    ])
+      ModelRef(providerId, name),
+    for (final info in _kernel.llm.catalog.modelsOf(providerId)) info.ref,
+  ].where((ref) => !_offering.leavesOut(providerId, ref.model)).firstOrNull;
 
   static int _lacking(ModelInfo info, ModelInfo wanted) => [
     wanted.supportsTools && !info.supportsTools,

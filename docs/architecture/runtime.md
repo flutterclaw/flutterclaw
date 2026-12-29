@@ -153,6 +153,18 @@ answer keeps who gave it instead of whom, and why (`StandIn`). People read it on
 when another model or another reason came up. In a messenger the owner gets it as a message of its own, and
 others get nothing. Routines and helpers have the same list.
 
+### Another model or effort for one turn
+
+- **Without a network or battery** (`stand_in.dart`) another model goes before the usual ones of a turn, which stay behind it. Not
+  when an empty list says that no other model may ever answer. Without a network it is a model of the user's own server, asked for its models at that moment, so one out of reach is never chosen. On an almost
+  empty battery it is a cheaper one, among those the user has chosen and those recommended of the companies that read the
+  conversation anyway. It must use tools and read what the usual one can.
+- **Words of the owner** (`thinking/`) such as "think harder" set the effort of their turn, within what the model can and never
+  below what the user has set, except for "don't think". Only a request at the start or the end of a clause counts, and none
+  in quotes or code.
+
+Both are told with the answer (`AnswerNotes`).
+
 ### Files and recordings
 
 What came with a message is read once, as the first step of its turn, so that the
@@ -569,6 +581,11 @@ empty balance, so a problem with the bill stays until an answer was paid.
 A sign-in ends when the browser comes back to an address on the phone. If it cannot,
 the user copies that address, and `finishLogin` takes it while the first call still
 waits. An address of something else does not end the sign-in.
+
+In mainland China (`DeviceStatus.isInMainlandChina`: the region of the phone or of its App Store account) companies
+without a license there are not offered (`ProviderInfo.isOfferedInChina`): they are not listed and cannot be connected, and
+their models are left out of what other companies sell, clients of the gateway included. Accounts that exist, models that
+were chosen and servers of the user's own stay as they are.
 
 ## Routines
 

@@ -36,7 +36,18 @@ final class NodeAccounts implements Accounts {
     _defaultsOf,
   );
 
-  List<Mirror<Object?>> get mirrors => [_all, _models];
+  late final Mirror<bool> _china = Mirror(
+    false,
+    _isInChina,
+    isWorthTelling: (before, after) => before != after,
+  );
+
+  List<Mirror<Object?>> get mirrors => [_all, _models, _china];
+
+  static Stream<bool> _isInChina(LocalNode node) => mirrored(
+    () => node.runtime.host.status.isInMainlandChina,
+    [node.runtime.host.statusChanges],
+  );
 
   /// A call that failed can be the first sign that a key does not work any
   /// more, and nothing announces that.
@@ -88,6 +99,9 @@ final class NodeAccounts implements Accounts {
 
   @override
   Live<DefaultModels> get models => _models.live;
+
+  @override
+  Live<bool> get isInMainlandChina => _china.live;
 
   @override
   Future<void> setDefault(ModelRef model, {List<ModelRef>? fallbacks}) =>

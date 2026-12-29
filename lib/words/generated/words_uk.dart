@@ -457,6 +457,10 @@ class WordsUk extends Words {
       'LM Studio або будь-який сервер, що працює як OpenAI чи Anthropic';
 
   @override
+  String get accountsOwnServerTextInChina =>
+      'LM Studio, or any other server of your own that runs models';
+
+  @override
   String get accountsConnectedState => 'Підключено';
 
   @override
@@ -677,6 +681,10 @@ class WordsUk extends Words {
   @override
   String get accountsNoneFound =>
       'Немає постачальника ШІ з такою назвою. Якщо його сервер працює як OpenAI чи Anthropic, підключіть його як «Ваш власний сервер».';
+
+  @override
+  String get accountsNoneFoundInChina =>
+      'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.';
 
   @override
   String accountsGetKey(String company) {
@@ -1079,6 +1087,13 @@ class WordsUk extends Words {
   @override
   String get accountsPicturesWho =>
       'Можливо з OpenAI та xAI, якщо ви маєте ключ, а також із Google та OpenRouter.';
+
+  @override
+  String get accountsVoiceWhoInChina =>
+      'Possible with Groq, Mistral and OpenRouter.';
+
+  @override
+  String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
 
   @override
   String get agentsNew => 'Новий агент';
@@ -4516,6 +4531,19 @@ class WordsUk extends Words {
   }
 
   @override
+  String get chatAnsweredBattery =>
+      'Cheaper, because the battery is almost empty';
+
+  @override
+  String get chatAnsweredOffline =>
+      'From your own network, because there is no internet';
+
+  @override
+  String chatAnsweredThinking(String effort) {
+    return 'Thinking: $effort';
+  }
+
+  @override
   String get chatSteered => 'Надіслано під час роботи';
 
   @override
@@ -4971,6 +4999,28 @@ class WordsUk extends Words {
   }
 
   @override
+  String get chatFirstAsk => 'How would you like to begin?';
+
+  @override
+  String chatFirstAskMore(String agent) {
+    return '$agent wants to get to know you';
+  }
+
+  @override
+  String get chatFirstWrite => 'Write';
+
+  @override
+  String chatFirstWriteMore(String agent) {
+    return '$agent says hello here in the chat';
+  }
+
+  @override
+  String get chatFirstTalk => 'Talk';
+
+  @override
+  String get chatFirstTalkMore => 'Like a short call';
+
+  @override
   String get chatIdeaMeet => 'Познайомся зі мною';
 
   @override
@@ -5354,6 +5404,10 @@ class WordsUk extends Words {
   @override
   String get chatsNewsAlways =>
       'Ваші агенти відповідають у WhatsApp та інших месенджерах, навіть коли застосунок закритий.';
+
+  @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
 
   @override
   String get chatsNewsOpen =>
@@ -8002,6 +8056,10 @@ class WordsUk extends Words {
       'Android зараз не дає FlutterClaw запуститися самостійно. Він спробує ще раз пізніше. Якщо відкрити застосунок один раз, агенти одразу стануть доступні.';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => 'Готовий';
 
   @override
@@ -10394,14 +10452,15 @@ class WordsUk extends Words {
       'Ви або Android зупинили сервер. Доки ви не запустите сервер, агенти відповідають, лише поки застосунок відкритий.';
 
   @override
-  String get serverWhileOpen => 'Увімкнено, поки застосунок відкритий';
-
-  @override
   String get serverSwitch => 'Відповідати завжди';
 
   @override
   String get serverSwitchOn =>
       'Ваші агенти працюють і тоді, коли застосунок закритий, а екран вимкнений. Android показує про це сповіщення.';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff =>
@@ -10413,6 +10472,10 @@ class WordsUk extends Words {
   @override
   String get serverChargingWhy =>
       'Без зарядного пристрою агенти відповідають, лише поки застосунок відкритий.';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10805,10 +10868,6 @@ class WordsUk extends Words {
   @override
   String get serverRunNot =>
       'Має працювати, але не працює. Ви або Android зупинили сервер. Натисніть тут, щоб запустити.';
-
-  @override
-  String get serverRunApple =>
-      'iPhone дозволяє агентам працювати, лише поки застосунок відкритий. Режим сервера тримає застосунок відкритим.';
 
   @override
   String serverAccountFine(String names) {
@@ -11537,6 +11596,12 @@ class WordsUk extends Words {
 
   @override
   String get settingsCallsBy => 'Обліковий запис для дзвінків';
+
+  @override
+  String get settingsCallsModel => 'Model for calls';
+
+  @override
+  String get settingsCallsModelAutoText => 'The best one the account has';
 
   @override
   String get settingsCallsVoice => 'Голос у дзвінках';
@@ -12384,6 +12449,13 @@ class WordsUk extends Words {
 
   @override
   String get settingsSetReachAlwaysMore => 'Потребує більше заряду';
+
+  @override
+  String get settingsSetCheaper => 'Cheaper model on an almost empty battery';
+
+  @override
+  String get settingsSetCheaperText =>
+      'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.';
 
   @override
   String get settingsSetReliability => 'Наскільки доступні агенти';
@@ -13533,14 +13605,6 @@ class WordsUk extends Words {
   @override
   String get welcomeNotePlayAbout =>
       'Вона не вміє керувати іншими застосунками, помічати місця й виконувати команди Linux.';
-
-  @override
-  String get welcomeNoteAppleMessengers =>
-      'У месенджерах відповіді надходять, поки застосунок відкритий';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'Режим сервера тримає застосунок відкритим на зарядці. Натисніть тут, щоб спробувати.';
 
   @override
   String get welcomeNoteApple => 'У цій версії немає Linux';

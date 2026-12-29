@@ -2500,6 +2500,26 @@ class SystemHostApi {
     return pigeonVar_replyValue! as NativeInfo;
   }
 
+  /// The country of the account of the app store, as three letters such as
+  /// `CHN`. Null where the store does not say, and on Android.
+  Future<String?> storeCountry() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.SystemHostApi.storeCountry$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as String?;
+  }
+
   Future<NativeStatus> status() async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.fc_native.SystemHostApi.status$pigeonVar_messageChannelSuffix';

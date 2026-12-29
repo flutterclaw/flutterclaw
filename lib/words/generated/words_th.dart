@@ -442,6 +442,10 @@ class WordsTh extends Words {
       'LM Studio หรือเซิร์ฟเวอร์ใดก็ได้ที่ทำงานแบบ OpenAI หรือ Anthropic';
 
   @override
+  String get accountsOwnServerTextInChina =>
+      'LM Studio, or any other server of your own that runs models';
+
+  @override
   String get accountsConnectedState => 'เชื่อมต่อแล้ว';
 
   @override
@@ -656,6 +660,10 @@ class WordsTh extends Words {
   @override
   String get accountsNoneFound =>
       'ไม่มีผู้ให้บริการ AI ชื่อนั้น ถ้าเซิร์ฟเวอร์ของผู้ให้บริการทำงานแบบ OpenAI หรือ Anthropic ให้เชื่อมต่อเป็น “เซิร์ฟเวอร์ของคุณเอง”';
+
+  @override
+  String get accountsNoneFoundInChina =>
+      'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.';
 
   @override
   String accountsGetKey(String company) {
@@ -1050,6 +1058,13 @@ class WordsTh extends Words {
   @override
   String get accountsPicturesWho =>
       'ทำได้กับ OpenAI และ xAI ถ้าคุณใช้คีย์ และกับ Google และ OpenRouter';
+
+  @override
+  String get accountsVoiceWhoInChina =>
+      'Possible with Groq, Mistral and OpenRouter.';
+
+  @override
+  String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
 
   @override
   String get agentsNew => 'เอเจนต์ใหม่';
@@ -4403,6 +4418,19 @@ class WordsTh extends Words {
   }
 
   @override
+  String get chatAnsweredBattery =>
+      'Cheaper, because the battery is almost empty';
+
+  @override
+  String get chatAnsweredOffline =>
+      'From your own network, because there is no internet';
+
+  @override
+  String chatAnsweredThinking(String effort) {
+    return 'Thinking: $effort';
+  }
+
+  @override
   String get chatSteered => 'ส่งขณะที่กำลังทำงาน';
 
   @override
@@ -4846,6 +4874,28 @@ class WordsTh extends Words {
   }
 
   @override
+  String get chatFirstAsk => 'How would you like to begin?';
+
+  @override
+  String chatFirstAskMore(String agent) {
+    return '$agent wants to get to know you';
+  }
+
+  @override
+  String get chatFirstWrite => 'Write';
+
+  @override
+  String chatFirstWriteMore(String agent) {
+    return '$agent says hello here in the chat';
+  }
+
+  @override
+  String get chatFirstTalk => 'Talk';
+
+  @override
+  String get chatFirstTalkMore => 'Like a short call';
+
+  @override
   String get chatIdeaMeet => 'ทำความรู้จักฉัน';
 
   @override
@@ -5223,6 +5273,10 @@ class WordsTh extends Words {
   @override
   String get chatsNewsAlways =>
       'เอเจนต์ของคุณตอบใน WhatsApp และแอปส่งข้อความอื่น แม้ขณะปิดแอปอยู่';
+
+  @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
 
   @override
   String get chatsNewsOpen =>
@@ -7835,6 +7889,10 @@ class WordsTh extends Words {
       'ตอนนี้ Android ไม่ยอมให้ FlutterClaw เริ่มทำงานเอง แอปจะลองอีกครั้งภายหลัง หากคุณเปิดแอปหนึ่งครั้ง จะเข้าถึงเอเจนต์ของคุณได้ทันที';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => 'พร้อม';
 
   @override
@@ -10147,14 +10205,15 @@ class WordsTh extends Words {
       'คุณหรือ Android หยุดการทำงานไว้ จนกว่าคุณจะเริ่ม เอเจนต์ของคุณจะตอบเฉพาะขณะเปิดแอปอยู่';
 
   @override
-  String get serverWhileOpen => 'เปิดอยู่ขณะเปิดแอป';
-
-  @override
   String get serverSwitch => 'ตอบตลอดเวลา';
 
   @override
   String get serverSwitchOn =>
       'เอเจนต์ของคุณทำงานแม้ขณะปิดแอปและปิดหน้าจอ Android จะแสดงการแจ้งเตือนสำหรับเรื่องนี้';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff => 'เอเจนต์ของคุณตอบเฉพาะขณะเปิดแอปอยู่';
@@ -10165,6 +10224,10 @@ class WordsTh extends Words {
   @override
   String get serverChargingWhy =>
       'หากไม่ได้เสียบที่ชาร์จ เอเจนต์จะตอบเฉพาะขณะเปิดแอปอยู่';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10542,10 +10605,6 @@ class WordsTh extends Words {
   @override
   String get serverRunNot =>
       'ควรทำงานอยู่แต่ไม่ได้ทำงาน คุณหรือ Android หยุดไว้ แตะที่นี่เพื่อเริ่ม';
-
-  @override
-  String get serverRunApple =>
-      'iPhone ให้เอเจนต์ทำงานเฉพาะขณะเปิดแอป โหมดเซิร์ฟเวอร์จะเปิดแอปค้างไว้';
 
   @override
   String serverAccountFine(String names) {
@@ -11252,6 +11311,12 @@ class WordsTh extends Words {
 
   @override
   String get settingsCallsBy => 'บัญชีสำหรับการโทร';
+
+  @override
+  String get settingsCallsModel => 'Model for calls';
+
+  @override
+  String get settingsCallsModelAutoText => 'The best one the account has';
 
   @override
   String get settingsCallsVoice => 'เสียงในการโทร';
@@ -12088,6 +12153,13 @@ class WordsTh extends Words {
 
   @override
   String get settingsSetReachAlwaysMore => 'ใช้แบตเตอรี่มากขึ้น';
+
+  @override
+  String get settingsSetCheaper => 'Cheaper model on an almost empty battery';
+
+  @override
+  String get settingsSetCheaperText =>
+      'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.';
 
   @override
   String get settingsSetReliability => 'การเข้าถึงเอเจนต์ได้ดีแค่ไหน';
@@ -13164,13 +13236,6 @@ class WordsTh extends Words {
   @override
   String get welcomeNotePlayAbout =>
       'ควบคุมแอปอื่น รับรู้สถานที่ หรือรันคำสั่ง Linux ไม่ได้';
-
-  @override
-  String get welcomeNoteAppleMessengers => 'ตอบแอปส่งข้อความขณะเปิดแอปอยู่';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'โหมดเซิร์ฟเวอร์จะเปิดแอปค้างไว้ขณะเสียบที่ชาร์จ แตะที่นี่เพื่อลอง';
 
   @override
   String get welcomeNoteApple => 'เวอร์ชันนี้ไม่มี Linux';

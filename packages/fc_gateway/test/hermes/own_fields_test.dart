@@ -35,6 +35,18 @@ void main() {
       {'session_id': id},
     )).objects('messages');
 
+    test('an answer says that the words of the message changed it', () async {
+      lab.model.says('Done.');
+      await client.ask(id, 'Think harder about it.');
+      final told = client.events.lastWhere((e) => e.type == 'message.complete');
+      final how = told.payload.object('answered');
+      expect(how, containsPair('effort', 'high'));
+      expect((await messages()).last['display_metadata'], how);
+      await client.ask(id, 'Thanks.');
+      final next = client.events.lastWhere((e) => e.type == 'message.complete');
+      expect(next.payload.containsKey('answered'), isFalse);
+    });
+
     test('the result of a tool says that it failed', () async {
       lab.phone.runtime.tools
         ..register(FakeTool('works'))

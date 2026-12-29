@@ -143,9 +143,12 @@ final class TurnEnd {
     final ownMedia =
         answer?.message.parts.whereType<MediaPart>().toList() ?? const [];
     final media = [...ownMedia, ...turn.deliverables];
-    final standIn = isSilent
-        ? null
-        : turn.standInFor(answer?.model ?? turn.lastModel);
+    final model = answer?.model ?? turn.lastModel;
+    final standIn = isSilent ? null : turn.standInFor(model);
+    final shownWith = {
+      ...?turn.notesFor(model)?.toJson(),
+      StandIn.key: ?standIn?.toJson(),
+    };
     late final int replyId;
     _kernel.store.transaction(() {
       replyId =
@@ -165,10 +168,13 @@ final class TurnEnd {
               model: answer?.model,
               usage: answer?.usage,
               displayKind: isSilent ? DisplayKind.hidden : null,
-              displayData: {StandIn.key: ?standIn?.toJson()},
+              displayData: shownWith,
               turnId: turn.turnId,
             ),
           );
+      if (step.storedRowId != null && shownWith.isNotEmpty) {
+        _kernel.store.messages.addDisplayData(replyId, shownWith);
+      }
       if (answer != null) turn.book(answer);
       _returnNotes();
       _settle(AdmissionOutcome.completed);

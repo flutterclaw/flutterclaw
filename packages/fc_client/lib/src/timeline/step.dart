@@ -46,6 +46,8 @@ final class StepText {
     this.at,
     this.rowId,
     this.model,
+    this.standsInFor,
+    this.effort,
     this.footer,
     this.delivery,
     this.end = ReplyEnd.complete,
@@ -58,6 +60,12 @@ final class StepText {
   final DateTime? at;
   final int? rowId;
   final String? model;
+
+  /// See [AgentReply.standsInFor].
+  final String? standsInFor;
+
+  /// See [AgentReply.effort].
+  final String? effort;
 
   /// See [AgentReply.footer].
   final String? footer;
@@ -76,6 +84,8 @@ final class StepText {
     List<ChatFile>? files,
     int? rowId,
     String? model,
+    String? standsInFor,
+    String? effort,
     String? footer,
     ReplyEnd? end,
     bool? isInterim,
@@ -86,6 +96,8 @@ final class StepText {
     at: at,
     rowId: rowId ?? this.rowId,
     model: model ?? this.model,
+    standsInFor: standsInFor ?? this.standsInFor,
+    effort: effort ?? this.effort,
     footer: footer ?? this.footer,
     delivery: delivery,
     end: end ?? this.end,

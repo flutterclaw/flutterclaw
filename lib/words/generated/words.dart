@@ -892,6 +892,12 @@ abstract class Words {
   /// **'LM Studio, or any server that works like OpenAI or Anthropic'**
   String get accountsOwnServerText;
 
+  /// Takes the place of accountsOwnServerText on a phone in mainland China. Must not name a company
+  ///
+  /// In en, this message translates to:
+  /// **'LM Studio, or any other server of your own that runs models'**
+  String get accountsOwnServerTextInChina;
+
   /// State of an account
   ///
   /// In en, this message translates to:
@@ -1227,6 +1233,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'No AI provider with that name. If its server works like OpenAI or Anthropic, connect it as “Your own server”.'**
   String get accountsNoneFound;
+
+  /// Takes the place of accountsNoneFound on a phone in mainland China. Quotes accountsOwnServer. Must not name a company
+  ///
+  /// In en, this message translates to:
+  /// **'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.'**
+  String get accountsNoneFoundInChina;
 
   /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
@@ -1809,6 +1821,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Possible with OpenAI and xAI if you use a key, and with Google and OpenRouter.'**
   String get accountsPicturesWho;
+
+  /// Takes the place of accountsVoiceWho on a phone in mainland China. Must not name other companies
+  ///
+  /// In en, this message translates to:
+  /// **'Possible with Groq, Mistral and OpenRouter.'**
+  String get accountsVoiceWhoInChina;
+
+  /// Takes the place of accountsPicturesWho on a phone in mainland China. Must not name other companies
+  ///
+  /// In en, this message translates to:
+  /// **'Possible with OpenRouter.'**
+  String get accountsPicturesWhoInChina;
 
   /// No description provided for @agentsNew.
   ///
@@ -4882,10 +4906,10 @@ abstract class Words {
   /// **'Write to your agents from the messengers you already use.'**
   String get channelsText;
 
-  /// No description provided for @channelsBackgroundIos.
+  /// On the page of a messenger, on an iPhone. The button next to it is channelsBackgroundSetUp
   ///
   /// In en, this message translates to:
-  /// **'iPhones don’t keep apps connected in the background. Messages get an answer while FlutterClaw is open.'**
+  /// **'Messages are also answered while you use other apps or the phone is locked. If iOS has ended the app, open it once.'**
   String get channelsBackgroundIos;
 
   /// No description provided for @channelsBackgroundAndroid.
@@ -7228,6 +7252,24 @@ abstract class Words {
   /// **'Answered by {model}'**
   String chatAnsweredBy(String model);
 
+  /// Below an answer, after chatAnsweredBy: why this model answered and not the usual one
+  ///
+  /// In en, this message translates to:
+  /// **'Cheaper, because the battery is almost empty'**
+  String get chatAnsweredBattery;
+
+  /// Below an answer, after chatAnsweredBy: why this model answered and not the usual one
+  ///
+  /// In en, this message translates to:
+  /// **'From your own network, because there is no internet'**
+  String get chatAnsweredOffline;
+
+  /// Below an answer for which the message asked for more or less thought. effort is how much it thought, such as “High” or “Off”
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking: {effort}'**
+  String chatAnsweredThinking(String effort);
+
   /// Below a message that the user sent while the agent was busy
   ///
   /// In en, this message translates to:
@@ -7918,6 +7960,42 @@ abstract class Words {
   /// **'{agent} on {machine} answers with {model}'**
   String chatAnswersWithOn(String agent, String machine, String model);
 
+  /// Question in the empty chat of a new agent that can hold calls. The two answers below it are Write and Talk
+  ///
+  /// In en, this message translates to:
+  /// **'How would you like to begin?'**
+  String get chatFirstAsk;
+
+  /// Below the question how to begin
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} wants to get to know you'**
+  String chatFirstAskMore(String agent);
+
+  /// Answer to How would you like to begin?
+  ///
+  /// In en, this message translates to:
+  /// **'Write'**
+  String get chatFirstWrite;
+
+  /// No description provided for @chatFirstWriteMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} says hello here in the chat'**
+  String chatFirstWriteMore(String agent);
+
+  /// Answer to How would you like to begin? It begins a call with the agent
+  ///
+  /// In en, this message translates to:
+  /// **'Talk'**
+  String get chatFirstTalk;
+
+  /// No description provided for @chatFirstTalkMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Like a short call'**
+  String get chatFirstTalkMore;
+
   /// Suggestion in the empty chat of a new agent. The user speaks to the agent
   ///
   /// In en, this message translates to:
@@ -8579,6 +8657,12 @@ abstract class Words {
   String get chatsNewsAlways;
 
   /// Below chatsNewsTitle, on an iPhone
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.'**
+  String get chatsNewsAlwaysApple;
+
+  /// Below chatsNewsTitle, when the user chose that agents answer only then
   ///
   /// In en, this message translates to:
   /// **'Your agents answer in WhatsApp and other messengers while the app is open.'**
@@ -12562,7 +12646,7 @@ abstract class Words {
   /// **'It didn’t finish'**
   String get noticeRunFailed;
 
-  /// The permanent notification of Android
+  /// The permanent notification of Android, and what the lock screen of an iPhone shows
   ///
   /// In en, this message translates to:
   /// **'Your agents can be reached'**
@@ -12640,7 +12724,7 @@ abstract class Words {
   /// **'Something went wrong on this phone. Open the app to start them again.'**
   String get noticeStoppedText;
 
-  /// Below noticeStopped, on Android
+  /// Below noticeStopped, while the app goes on in the background
   ///
   /// In en, this message translates to:
   /// **'Something went wrong on this phone. FlutterClaw tries again by itself. Open it to see more.'**
@@ -12700,17 +12784,23 @@ abstract class Words {
   /// **'Nobody gets an answer there until you have looked at it. Open FlutterClaw to see what is wrong.'**
   String get noticeMessengerText;
 
-  /// Android refused to start the app by itself
+  /// Android or iOS does not let the app work in the background now
   ///
   /// In en, this message translates to:
   /// **'Your agents can’t be reached'**
   String get noticeUnreachable;
 
-  /// No description provided for @noticeUnreachableText.
+  /// Below noticeUnreachable, on Android
   ///
   /// In en, this message translates to:
   /// **'Android doesn’t let FlutterClaw start by itself right now. It tries again later. If you open the app once, your agents can be reached at once.'**
   String get noticeUnreachableText;
+
+  /// Below noticeUnreachable, on an iPhone
+  ///
+  /// In en, this message translates to:
+  /// **'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.'**
+  String get noticeUnreachableApple;
 
   /// State of this phone as a machine: its agents can be used
   ///
@@ -12901,7 +12991,7 @@ abstract class Words {
   /// No description provided for @phoneReachNoteIos.
   ///
   /// In en, this message translates to:
-  /// **'In a Wi-Fi network the connection is not encrypted. Use it only where you trust everybody, or use a VPN such as Tailscale. iOS closes the connection when you leave the app.'**
+  /// **'In a Wi-Fi network the connection is not encrypted. Use it only where you trust everybody, or use a VPN such as Tailscale. Connections go on behind other apps while your agents answer all the time.'**
   String get phoneReachNoteIos;
 
   /// Header above the address
@@ -15145,7 +15235,7 @@ abstract class Words {
   /// No description provided for @routinesLateIos.
   ///
   /// In en, this message translates to:
-  /// **'iOS decides when a routine runs while FlutterClaw is closed. That can be hours late, or not at all.'**
+  /// **'A routine is on time while FlutterClaw is open or answers all the time. When iOS has closed the app, it can start hours late, or not at all.'**
   String get routinesLateIos;
 
   /// No description provided for @routinesLateAndroid.
@@ -16393,14 +16483,8 @@ abstract class Words {
   /// No description provided for @serverStartWhy.
   ///
   /// In en, this message translates to:
-  /// **'You or Android stopped it. Until you start it, your agents answer only while the app is open.'**
+  /// **'You or the phone stopped it. Until you start it, your agents answer only while the app is open.'**
   String get serverStartWhy;
-
-  /// State of an iPhone as a server
-  ///
-  /// In en, this message translates to:
-  /// **'On while the app is open'**
-  String get serverWhileOpen;
 
   /// Title of the big switch that makes this phone a server
   ///
@@ -16408,11 +16492,17 @@ abstract class Words {
   /// **'Answer all the time'**
   String get serverSwitch;
 
-  /// No description provided for @serverSwitchOn.
+  /// Below serverSwitch while it is on, on Android
   ///
   /// In en, this message translates to:
   /// **'Your agents work also when the app is closed and the screen is off. Android shows a notification for that.'**
   String get serverSwitchOn;
+
+  /// Below serverSwitch while it is on, on an iPhone
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents also work while you use other apps or the phone is locked.'**
+  String get serverSwitchOnApple;
 
   /// No description provided for @serverSwitchOff.
   ///
@@ -16431,6 +16521,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Without the charger, agents answer only while the app is open.'**
   String get serverChargingWhy;
+
+  /// Below serverCharging, on an iPhone
+  ///
+  /// In en, this message translates to:
+  /// **'Without the charger, agents answer only while the app is open. When you connect it, open the app once.'**
+  String get serverChargingWhyApple;
 
   /// Below the name of the phone while its agents answer all the time. {time} is a day and a time, inside a sentence: “yesterday, 23:10”
   ///
@@ -16474,13 +16570,13 @@ abstract class Words {
   /// **'Android had ended it and started it again.'**
   String get serverStartedSystem;
 
-  /// No description provided for @serverApple.
+  /// Below the switches “Answer all the time” and “Only while charging”, on an iPhone
   ///
   /// In en, this message translates to:
-  /// **'iPhone lets no app work in the background for long. Agents here answer while the app is open. Messages that arrive in the meantime are answered when you open it.'**
+  /// **'iOS can end the app when others need the memory. A restart ends it too, and so does swiping it away. Open it once, and your agents answer again.'**
   String get serverApple;
 
-  /// A page for an iPhone on a charger: it keeps the screen on, so that the agents always answer
+  /// A page for an iPhone on a charger: it keeps the screen on and the app open, so that iOS does not end it
   ///
   /// In en, this message translates to:
   /// **'Server mode'**
@@ -16489,7 +16585,7 @@ abstract class Words {
   /// No description provided for @serverModeWhy.
   ///
   /// In en, this message translates to:
-  /// **'Keeps the app open on a charger, so that your agents always answer.'**
+  /// **'Keeps the app open on a charger, so that iOS leaves it alone.'**
   String get serverModeWhy;
 
   /// On a black page that stays on, below the time
@@ -16558,7 +16654,7 @@ abstract class Words {
   /// **'Stay on only while charging'**
   String get serverModeUseCharger;
 
-  /// On a black page that stays on. {facts} is serverFacts with the name of an agent and a time: “Molty · 14:02”
+  /// On a black page that stays on, and on the lock screen of an iPhone. {facts} is serverFacts with the name of an agent or a messenger and a time: “Molty · 14:02”
   ///
   /// In en, this message translates to:
   /// **'Last activity: {facts}'**
@@ -16627,7 +16723,7 @@ abstract class Words {
   /// No description provided for @serverSetupStayWhy.
   ///
   /// In en, this message translates to:
-  /// **'If you open another app or lock the phone, your agents wait. An answer that is being written has about half a minute to finish.'**
+  /// **'iOS can end an app that is not on the screen, for example when another one needs the memory.'**
   String get serverSetupStayWhy;
 
   /// No description provided for @serverSetupPin.
@@ -17047,14 +17143,8 @@ abstract class Words {
   /// No description provided for @serverRunNot.
   ///
   /// In en, this message translates to:
-  /// **'It should run and does not. You or Android stopped it. Tap here to start it.'**
+  /// **'It should run and does not. You or the phone stopped it. Tap here to start it.'**
   String get serverRunNot;
-
-  /// No description provided for @serverRunApple.
-  ///
-  /// In en, this message translates to:
-  /// **'iPhone lets agents work only while the app is open. Server mode keeps it open.'**
-  String get serverRunApple;
 
   /// {names} is one company with AI models, or several: “OpenAI and Anthropic”
   ///
@@ -18190,6 +18280,18 @@ abstract class Words {
   /// **'Account for calls'**
   String get settingsCallsBy;
 
+  /// Row and title. Which AI model of the account holds live calls
+  ///
+  /// In en, this message translates to:
+  /// **'Model for calls'**
+  String get settingsCallsModel;
+
+  /// No description provided for @settingsCallsModelAutoText.
+  ///
+  /// In en, this message translates to:
+  /// **'The best one the account has'**
+  String get settingsCallsModelAutoText;
+
   /// No description provided for @settingsCallsVoice.
   ///
   /// In en, this message translates to:
@@ -19093,7 +19195,7 @@ abstract class Words {
   /// No description provided for @settingsHelpNoticeApple.
   ///
   /// In en, this message translates to:
-  /// **'Notifications have to be allowed for the app. iPhone doesn’t let apps stay connected in the background, so agents on this phone answer while the app is open. On a charger, server mode keeps them awake.'**
+  /// **'Notifications have to be allowed for the app. Agents on this phone also work while you use other apps or the phone is locked. After a restart, or when iOS or you have ended the app, open it once.'**
   String get settingsHelpNoticeApple;
 
   /// No description provided for @settingsHelpNoticeDo.
@@ -19623,6 +19725,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Needs more battery'**
   String get settingsSetReachAlwaysMore;
+
+  /// Setting that is on or off
+  ///
+  /// In en, this message translates to:
+  /// **'Cheaper model on an almost empty battery'**
+  String get settingsSetCheaper;
+
+  /// No description provided for @settingsSetCheaperText.
+  ///
+  /// In en, this message translates to:
+  /// **'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.'**
+  String get settingsSetCheaperText;
 
   /// Row and title. Whether the phone stays awake to answer at once, or saves battery
   ///
@@ -20632,10 +20746,10 @@ abstract class Words {
   /// **'Your agent lives here and answers also while the app is closed. Keep the phone online, and on a charger if you can: on battery, answers can be some minutes late.'**
   String get welcomeServerAbout;
 
-  /// Below welcomeServer, on an iPhone. Quotes serverMode
+  /// Below welcomeServer, on an iPhone
   ///
   /// In en, this message translates to:
-  /// **'Your agent lives here and answers while the app is open. Server mode keeps it open, on a phone that stays on a charger.'**
+  /// **'Your agent lives here and also answers while you use other apps or the phone is locked. If iOS ends the app, open it once. Keep the phone online, and on a charger if you can.'**
   String get welcomeServerAboutApple;
 
   /// No description provided for @welcomeServerNotices.
@@ -21225,18 +21339,6 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'It can’t control other apps, notice places or run Linux commands.'**
   String get welcomeNotePlayAbout;
-
-  /// Title of a note on an iPhone. The old version also answered for a while after the app was closed
-  ///
-  /// In en, this message translates to:
-  /// **'Messengers are answered while the app is open'**
-  String get welcomeNoteAppleMessengers;
-
-  /// Quotes serverMode. “It” is the app
-  ///
-  /// In en, this message translates to:
-  /// **'Server mode keeps it open on a charger. Tap here to try it.'**
-  String get welcomeNoteAppleMessengersAbout;
 
   /// No description provided for @welcomeNoteApple.
   ///

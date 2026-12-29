@@ -123,6 +123,10 @@ abstract interface class VoiceCallService {
   /// Ids of the connected providers that can hold calls.
   List<String> get providers;
 
+  /// Models of the connected providers for the setting `voice_call.model`, best
+  /// first.
+  List<LiveModel> get models;
+
   /// Names for the setting `voice_call.voice`.
   List<String> get voices;
 

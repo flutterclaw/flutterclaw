@@ -128,6 +128,7 @@ reachable once it has an agent and an account, a messenger, or is open to your n
 | `gateway.nodes.commands.deny` | empty | Names of OpenClaw. They are refused on every device. |
 | `energy.mode` | `auto` | open: while the app is open. charging: also while the phone charges. always: all the time, on iOS until the system ends the app. auto: always once the phone has an agent and an account, otherwise open. |
 | `energy.reliability` | `auto` | While they can be reached all the time, on Android only. auto: the phone stays awake while it charges and, in the edition from GitHub, while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes. maximum: it always stays awake, which needs much more battery. saving: it never stays awake for this, and answers can be late. |
+| `energy.cheaper_model` | `true` | At 10 % and below, without a charger, a cheaper model of a connected account answers when nobody waits in the app, if it can do the same. |
 
 <!-- settings:end -->
 

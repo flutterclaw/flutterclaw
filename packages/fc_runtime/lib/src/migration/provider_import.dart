@@ -44,6 +44,10 @@ final class ProviderImport {
     'deepseek': 'https://api.deepseek.com/v1',
     'groq': 'https://api.groq.com/openai/v1',
     'ollama': 'https://ollama.com/v1',
+    // No screen offered these, but an entry written by hand worked.
+    'zhipu': 'https://open.bigmodel.cn/api/paas/v4',
+    'volcengine': 'https://ark.cn-beijing.volces.com/api/v3',
+    'qwen': 'https://dashscope.aliyuncs.com/compatible-mode/v1',
   };
 
   /// Those that can be used as they are.
@@ -145,10 +149,21 @@ final class ProviderImport {
     if (model == null) return null;
     final provider = _providerOf(model);
     if (provider.isUnknown) return null;
-    final id = provider.id == 'gemini' && model.model.startsWith('models/')
-        ? model.model.substring('models/'.length)
-        : model.model;
-    return ModelRef(provider.id, id);
+    // Version 1 took the name of the company off before it asked. On a server of
+    // one's own `openai/…` can be part of the name.
+    final base = _baseIdOf(model.provider);
+    final prefix = switch (provider.id) {
+      'gemini' when model.model.startsWith('models/') => 'models/',
+      'openrouter' || 'bedrock' => '',
+      final id when base == 'openai' && id != 'openai' => '',
+      _ => '$base/',
+    };
+    return ModelRef(
+      provider.id,
+      model.model.startsWith(prefix)
+          ? model.model.substring(prefix.length)
+          : model.model,
+    );
   }
 
   /// What answers when [model] does not: every other model, in the order of the

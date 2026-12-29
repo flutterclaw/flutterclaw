@@ -778,6 +778,16 @@ JsonMap configSchemaIn(Phrases say) => {
           ),
           'default': 'auto',
         },
+        'cheaper_model': {
+          'type': 'boolean',
+          'title': say('Cheaper model on an almost empty battery'),
+          'description': say(
+            'At 10 % and below, without a charger, a cheaper model of a '
+            'connected account answers when nobody waits in the app, if it '
+            'can do the same.',
+          ),
+          'default': true,
+        },
       },
     },
   },

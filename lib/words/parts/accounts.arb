@@ -129,6 +129,8 @@
   "accountsOwnServer": "Your own server",
   "@accountsOwnServer": {"description": "Name of a row. accountsNoneFound quotes it"},
   "accountsOwnServerText": "LM Studio, or any server that works like OpenAI or Anthropic",
+  "accountsOwnServerTextInChina": "LM Studio, or any other server of your own that runs models",
+  "@accountsOwnServerTextInChina": {"description": "Takes the place of accountsOwnServerText on a phone in mainland China. Must not name a company"},
   "accountsConnectedState": "Connected",
   "@accountsConnectedState": {"description": "State of an account"},
   "accountsFreeToTry": "{summary} · Free to try",
@@ -218,6 +220,8 @@
   "@accountsConnectedWith": {"placeholders": {"count": {"type": "int"}}},
   "accountsNoneFound": "No AI provider with that name. If its server works like OpenAI or Anthropic, connect it as “Your own server”.",
   "@accountsNoneFound": {"description": "Quotes accountsOwnServer"},
+  "accountsNoneFoundInChina": "No AI provider with that name. If you run a server of your own, connect it as “Your own server”.",
+  "@accountsNoneFoundInChina": {"description": "Takes the place of accountsNoneFound on a phone in mainland China. Quotes accountsOwnServer. Must not name a company"},
   "accountsGetKey": "Get a key from {company}",
   "@accountsGetKey": {"description": "company is an AI provider, such as “OpenAI”, or a server the user named", "placeholders": {"company": {"type": "String"}}},
   "accountsGetKeyText": "Sign in there or create an account. Press the button that creates a key, then copy the key. Most AI providers show it only once.",
@@ -370,5 +374,9 @@
   "accountsMediaGone": "{company} can’t do this.",
   "@accountsMediaGone": {"description": "State of the rows for voice notes and pictures. This: turning recordings into text, or making pictures. company is the AI provider the user has chosen for it", "placeholders": {"company": {"type": "String"}}},
   "accountsVoiceWho": "Possible with OpenAI if you use a key, and with Groq, Mistral, Google and OpenRouter.",
-  "accountsPicturesWho": "Possible with OpenAI and xAI if you use a key, and with Google and OpenRouter."
+  "accountsPicturesWho": "Possible with OpenAI and xAI if you use a key, and with Google and OpenRouter.",
+  "accountsVoiceWhoInChina": "Possible with Groq, Mistral and OpenRouter.",
+  "@accountsVoiceWhoInChina": {"description": "Takes the place of accountsVoiceWho on a phone in mainland China. Must not name other companies"},
+  "accountsPicturesWhoInChina": "Possible with OpenRouter.",
+  "@accountsPicturesWhoInChina": {"description": "Takes the place of accountsPicturesWho on a phone in mainland China. Must not name other companies"}
 }

@@ -64,8 +64,17 @@ class FoundView extends ConsumerWidget {
             in machine.routines?.all.watch(context) ?? const <Routine>[])
           if (words.isIn([routine.name, routine.prompt])) (machine, routine),
     ];
+    final isInChina = ref
+        .watch(thisPhoneProvider)
+        .accounts
+        .isInMainlandChina
+        .watch(context);
     final settings = findSettings(
-      settingsIndex(texts, isAndroid: ref.watch(factsProvider).isAndroid),
+      settingsIndex(
+        texts,
+        isAndroid: ref.watch(factsProvider).isAndroid,
+        isInMainlandChina: isInChina,
+      ),
       words,
     );
     final found = desk.found.watch(context);

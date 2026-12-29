@@ -80,6 +80,8 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   always comes first.
 - **Usage and cost** for each day, agent and model.
 - **Backups,** encrypted with a password if they hold keys.
+- **The right model for the moment.** “Think harder” or “don’t think” in a message holds for that answer, a cheaper model answers
+  on an almost empty battery while nobody waits in the app, and without internet a model of your own computer takes over. The answer says so.
 - **Accounts** for OpenRouter and ChatGPT by signing in with the browser, several keys per provider, and a list of the
   models that take over, if you want to decide it.
 
@@ -95,11 +97,13 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   limits for low battery. The `full` edition does stay awake on battery while WhatsApp, Discord, Slack or Signal is connected,
   so that they answer at once. You can change that under **Server**. [energy.md](https://github.com/flutterclaw/flutterclaw/blob/master/docs/architecture/energy.md) has the details.
 - No analytics and no crash reports are sent anywhere. Firebase is gone.
+- In mainland China, companies without a license there are still not offered. Now the country of the App Store account
+  counts as well as the region of the phone.
 
 ### Removed
 
 - The Linux virtual machine on iOS. It was slow, used a lot of energy and memory, and Apple does not allow what made it useful.
-- E-mail accounts, and Perplexity as a search service.
+- E-mail accounts.
 - Services (MCP) that are started by a command. Services with an HTTP address work, also over the old SSE transport.
 - The tool that wrote spreadsheets. In the `full` edition an agent can use Python for it.
 - The sign-in for ClawHub.

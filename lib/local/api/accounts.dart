@@ -15,6 +15,11 @@ abstract interface class Accounts {
   /// account.
   Live<DefaultModels> get models;
 
+  /// Whether the region of the phone or of its app store is mainland China.
+  /// Companies without a license there are then not offered, and no text names
+  /// them.
+  Live<bool> get isInMainlandChina;
+
   /// Makes [model] the default. Without [fallbacks], those stay as they are.
   Future<void> setDefault(ModelRef model, {List<ModelRef>? fallbacks});
 

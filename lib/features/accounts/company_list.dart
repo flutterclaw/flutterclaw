@@ -43,7 +43,9 @@ class _CompanyListState extends ConsumerState<CompanyList> {
   @override
   Widget build(BuildContext context) {
     final words = context.words;
-    final all = ref.watch(thisPhoneProvider).accounts.all.watch(context);
+    final accounts = ref.watch(thisPhoneProvider).accounts;
+    final all = accounts.all.watch(context);
+    final isInChina = accounts.isInMainlandChina.watch(context);
     final browser = <ProviderView>[];
     final key = <ProviderView>[];
     final home = <ProviderView>[];
@@ -70,7 +72,9 @@ class _CompanyListState extends ConsumerState<CompanyList> {
           if (withOwn)
             FcRow(
               title: words.accountsOwnServer,
-              subtitle: words.accountsOwnServerText,
+              subtitle: isInChina
+                  ? words.accountsOwnServerTextInChina
+                  : words.accountsOwnServerText,
               leading: const _ServerTile(),
               onTap: () => widget.onChosen(CompanyList.ownServer),
             ),
@@ -106,7 +110,9 @@ class _CompanyListState extends ConsumerState<CompanyList> {
               child: Semantics(
                 liveRegion: true,
                 child: WholeWords(
-                  words.accountsNoneFound,
+                  isInChina
+                      ? words.accountsNoneFoundInChina
+                      : words.accountsNoneFound,
                   textAlign: TextAlign.center,
                   style: context.type.callout.copyWith(
                     color: context.colors.textSecondary,

@@ -1,5 +1,7 @@
 import 'package:fc_llm/fc_llm.dart';
 import 'package:fc_llm/testing.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+import 'package:fc_runtime/testing.dart';
 import 'package:test/test.dart';
 
 import '../support/fixture.dart';
@@ -12,6 +14,7 @@ const _prices = {
   'brook/brook-pro': 5.0,
   'brook/brook-nano': 0.2,
   'cedar/cedar-mini': 0.3,
+  'dune/qwen': 1.0,
 };
 
 final class _Catalog implements ModelCatalog {
@@ -48,15 +51,19 @@ ProviderInfo _company(String id, String model) => ProviderInfo(
 
 void main() {
   late Fixture f;
+  late FakeHost host;
 
   setUp(() async {
+    host = FakeHost();
     f = Fixture.create(
+      host: host,
       llm: FakeLlm(
         catalog: const _Catalog(),
         providers: [
           _company('anvil', 'anvil-pro'),
           _company('cedar', 'cedar-mini'),
           _company('brook', 'brook-pro'),
+          _company('dune', 'openai/gpt-oss-120b'),
         ],
       ),
     );
@@ -93,6 +100,22 @@ void main() {
       usage: const LlmUsage(calls: 1),
     );
     expect(standIns(), ['brook/brook-pro', 'cedar/cedar-mini', 'home/llama']);
+  });
+
+  test('in mainland China with a model that is offered there', () async {
+    await f.models.connect('dune', apiKey: 'd');
+    expect(standIns(), ['dune/openai/gpt-oss-120b']);
+    host.status = const DeviceStatus(
+      deviceName: 'Test phone',
+      model: 'Test',
+      platform: 'ios',
+      osVersion: '1',
+      appVersion: '2.0.0',
+      timeZone: 'Asia/Shanghai',
+      locale: 'zh-Hans-CN',
+      isInMainlandChina: true,
+    );
+    expect(standIns(), ['dune/qwen']);
   });
 
   test('a conversation too long for a model is not cut for it', () async {

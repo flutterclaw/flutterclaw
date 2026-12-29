@@ -129,7 +129,9 @@ final class Server {
     int? userRow,
     int? row,
     String? footer,
+    JsonMap? answered,
   }) => event('message.complete', {
+    'answered': ?answered,
     'text': footer == null ? text : '$text\n\n$footer',
     'runtime_footer': ?footer,
     'status': status,
@@ -223,7 +225,9 @@ final class Server {
     bool isInterrupted = false,
     String? thought,
     String? footer,
+    JsonMap? metadata,
   }) => _store({
+    'display_metadata': ?metadata,
     'role': 'assistant',
     'content': text,
     'reasoning': ?thought,

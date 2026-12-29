@@ -13,6 +13,7 @@ import '../../kernel/refuse.dart';
 import '../media/media_models.dart';
 import '../shared/names.dart';
 import 'credential_vault.dart';
+import 'offering.dart';
 import 'provider_auth.dart';
 import 'provider_settings.dart';
 import 'stand_ins.dart';
@@ -41,10 +42,12 @@ final class LocalModels
   /// one.
   final Set<String> _asked = {};
 
-  late final StandIns _standIns = StandIns(_kernel, _settings);
+  late final StandIns _standIns = StandIns(_kernel, _settings, _offering);
 
   /// Providers that are being disconnected right now.
   final Set<String> _leaving = {};
+
+  late final Offering _offering = Offering(_kernel, _settings, _vault);
 
   // For the model client.
 
@@ -74,7 +77,10 @@ final class LocalModels
     final known = _kernel.llm.knownProviders;
     final added = _settings.addedIds;
     final ids = {for (final info in known) info.id, ...added};
-    final views = [for (final id in ids) ?_view(id)];
+    final views = [
+      for (final id in ids)
+        if (!_offering.withholds(id)) ?_view(id),
+    ];
     // Connected ones first, otherwise in the order of the backend.
     return [
       ...views.where((view) => view.isConfigured),
@@ -115,7 +121,7 @@ final class LocalModels
               problem.message,
               provider: id,
             ),
-      modelCount: _kernel.llm.catalog.modelsOf(id).length,
+      modelCount: _offering.of(id, _kernel.llm.catalog.modelsOf(id)).length,
       summary: info?.summary,
       keyHint: info?.keyHint,
       isLocal: config.isLocal,
@@ -221,7 +227,11 @@ final class LocalModels
     String providerId, {
     bool refresh = false,
   }) async {
-    final known = _kernel.llm.catalog.modelsOf(providerId);
+    if (_offering.withholds(providerId)) return const [];
+    final known = _offering.of(
+      providerId,
+      _kernel.llm.catalog.modelsOf(providerId),
+    );
     final config = _settings.find(providerId);
     final isOwn = config != null && (config.isLocal || config.isCustom);
     if (!refresh &&
@@ -239,7 +249,7 @@ final class LocalModels
       final models = await _kernel.llm.discoverModels(config);
       _asked.add(providerId);
       _changed();
-      return models;
+      return _offering.of(providerId, models);
     } on LlmException catch (error) {
       if (refresh) rethrow;
       _log.info('No model list from $providerId: ${error.failure.name}');
@@ -261,6 +271,7 @@ final class LocalModels
         'A provider id has up to 64 lowercase letters, digits, - and _.',
       );
     }
+    _offering.require(providerId);
     final address = baseUrl == null
         ? null
         : ProviderSettings.checkedAddress(baseUrl);
@@ -383,7 +394,10 @@ final class LocalModels
 
   /// The first provider somebody connects should just work.
   Future<void> _chooseDefault(String providerId) async {
-    final suggested = _settings.known(providerId)?.defaultModel;
+    var suggested = _settings.known(providerId)?.defaultModel;
+    if (suggested != null && _offering.leavesOut(providerId, suggested)) {
+      suggested = null;
+    }
     final model = suggested != null
         ? ModelRef(providerId, suggested)
         : (await modelsOf(providerId)).firstOrNull?.ref;
@@ -395,6 +409,7 @@ final class LocalModels
 
   @override
   Future<ProviderLogin> startLogin(String providerId) async {
+    _offering.require(providerId);
     final config = _settings.configFor(providerId);
     if (config == null) throw notFound('provider', 'No such provider.');
     final auth = authOf(_settings.known(providerId), config);
@@ -489,6 +504,7 @@ final class LocalModels
   /// Reads the keychain once, so that [providers] is right also after
   /// `state.db` was lost. Called when the runtime starts.
   Future<void> refreshAccounts() async {
+    _offering.watch(_changed);
     var hasChanged = false;
     for (final id in _settings.addedIds) {
       try {
@@ -503,6 +519,8 @@ final class LocalModels
     }
     if (hasChanged) _changed();
   }
+
+  Future<void> close() => _offering.close();
 
   /// Updates prices, windows and names of known models. Called by the
   /// housekeeping; the client decides whether it is time and the connection is

@@ -198,6 +198,11 @@
     "description": "Section and sheet. Talking with an agent over an open connection to an AI model that itself hears and speaks"
   },
   "settingsCallsBy": "Account for calls",
+  "settingsCallsModel": "Model for calls",
+  "@settingsCallsModel": {
+    "description": "Row and title. Which AI model of the account holds live calls"
+  },
+  "settingsCallsModelAutoText": "The best one the account has",
   "settingsCallsVoice": "Voice in calls",
   "settingsCallsAuto": "Automatic",
   "settingsCallsAutoText": "With agents whose own account can do it",
@@ -792,6 +797,11 @@
   "settingsSetReachCharging": "While the phone charges",
   "settingsSetReachAlways": "All the time",
   "settingsSetReachAlwaysMore": "Needs more battery",
+  "settingsSetCheaper": "Cheaper model on an almost empty battery",
+  "@settingsSetCheaper": {
+    "description": "Setting that is on or off"
+  },
+  "settingsSetCheaperText": "At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.",
   "settingsSetReliability": "How well agents can be reached",
   "@settingsSetReliability": {
     "description": "Row and title. Whether the phone stays awake to answer at once, or saves battery"

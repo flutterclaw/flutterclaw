@@ -3,6 +3,7 @@ import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../app/look/origins.dart';
+import '../../../app/parts/model_sheet.dart';
 import '../../../words/words.dart';
 import '../lines/chat_line.dart';
 import 'chat_scope.dart';
@@ -41,6 +42,21 @@ class AnswerView extends StatelessWidget {
     );
   }
 
+  /// What answered, and what was different about it.
+  static String? _how(Words words, AgentReply reply) {
+    final parts = [
+      if (reply.model case final model?) words.chatAnsweredBy(model),
+      ...switch (reply.standsInFor) {
+        'battery' => [words.chatAnsweredBattery],
+        'offline' => [words.chatAnsweredOffline],
+        _ => const <String>[],
+      },
+      if (reply.effort case final effort?)
+        words.chatAnsweredThinking(words.effort(effort)),
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
+
   /// Behind why the answer is not in the messenger it was for.
   static String _undelivered(Words words, Undelivered delivery) {
     final messenger = originName(delivery.channel);
@@ -65,10 +81,7 @@ class AnswerView extends StatelessWidget {
       ReplyEnd.stopped => words.chatStopped,
       ReplyEnd.cut => words.chatCut,
       // What broke is said in a card of its own.
-      ReplyEnd.failed || ReplyEnd.complete => switch (reply.model) {
-        final model? => words.chatAnsweredBy(model),
-        null => null,
-      },
+      ReplyEnd.failed || ReplyEnd.complete => _how(words, reply),
     };
     final canContinue = reply.end == ReplyEnd.cut && line.isLast;
     return FcReply(

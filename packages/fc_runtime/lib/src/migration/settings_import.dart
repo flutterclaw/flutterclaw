@@ -38,16 +38,26 @@ final class SettingsImport {
     await _journal.guard('config.json', _calls);
   }
 
-  /// The voice of calls. Version 1 always wrote one down, so only a name that is
-  /// not the usual one was chosen, and it offered one that no model has.
+  /// The model and the voice of calls. Version 1 always wrote a voice down, so
+  /// only a name that is not the usual one was chosen, and it offered one that no
+  /// model has.
   Future<void> _calls() async {
-    final voice = _config.json
-        .object('agents')
-        ?.object('defaults')
-        ?.text('live_voice_name');
-    if (voice == null || const {'Puck', 'Shimmer'}.contains(voice)) return;
-    if (!RegExp(r'^[A-Z][a-z]{2,20}$').hasMatch(voice)) return;
-    settings['voice_call'] = {'voice': voice};
+    final old = _config.json.object('agents')?.object('defaults');
+    final voice = old?.text('live_voice_name');
+    final hasVoice =
+        voice != null &&
+        !const {'Puck', 'Shimmer'}.contains(voice) &&
+        RegExp(r'^[A-Z][a-z]{2,20}$').hasMatch(voice);
+    // The models version 1 offered. It wrote one down only when it was chosen.
+    final model = switch (old?.text('live_voice_model_id')?.split('/').last) {
+      final id? when id == 'gemini-3.1-flash-live-preview' => id,
+      // Google renamed it.
+      'gemini-2.5-flash-preview-native-audio-dialog' =>
+        'gemini-2.5-flash-native-audio-preview-12-2025',
+      _ => null,
+    };
+    if (!hasVoice && model == null) return;
+    settings['voice_call'] = {'model': ?model, if (hasVoice) 'voice': voice};
   }
 
   Future<void> _gateway() async {

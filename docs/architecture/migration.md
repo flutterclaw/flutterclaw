@@ -94,10 +94,10 @@ copied. No more than one line of a transcript is in memory at a time.
 | Version 1 | Version 2 |
 |---|---|
 | `config.json`: `agent_profiles` | `agents/<id>/agent.json`. The agent that was active becomes `default`, because it answered in the channels. The others get an id made from their name. Temperature and longest answer come with them when they are not the 0.7 and 8192 that version 1 set by itself |
-| `config.json`: `model_list`, `provider_credentials` | `providers.<id>` and the keychain. Keys found in plain text move to the keychain. The other models of the list become `model.fallbacks`, in their order, because version 1 tried them by itself; with only one model the setting stays unwritten |
+| `config.json`: `model_list`, `provider_credentials` | `providers.<id>` and the keychain. Keys found in plain text move to the keychain. Models of Zhipu, Volcengine and Qwen, which could only be written into the file by hand, become servers of one's own at the address version 1 used. The other models of the list become `model.fallbacks`, in their order, because version 1 tried them by itself; with only one model the setting stays unwritten |
 | `config.json`: `channels` | `channels.<id>`, with the people who were let in and their names. `dm_policy: open` becomes "ask me", and so does an empty list of people, which let everybody in. Groups start turned off. The user is told about each |
 | `config.json`: `tools.disabled` | `approvals.tools` with `deny`. When several old tools are one now, turning off any of them turns off the new one |
-| `config.json`: `live_voice_name` | `voice_call.voice`, when another voice than the usual one was chosen for calls |
+| `config.json`: `live_voice_name`, `live_voice_model_id` | `voice_call.voice`, when another voice than the usual one was chosen for calls, and `voice_call.model`, when one was chosen |
 | `config.json`: `gateway` | `gateway.*`, reachable from this phone only. `auto_start` also decides `energy.mode`: `always`, or `open` if it was off; the page "Your phone is now a server" has the switch for it. The old token goes to the keychain as `gateway_version1_token`, for the gateway to make an access key named "Version 1" of it |
 | `config.json`: `heartbeat` | A routine that reads `HEARTBEAT.md`, at the same interval, from 5 minutes to a day. It goes on if the heartbeat was on, and is paused if it was off. Nothing if `HEARTBEAT.md` says no more than the template. The user is told |
 | `config.json`: `mcp_servers` | `mcp_servers.<name>` for HTTP servers. Servers started as a program are listed as not supported. A server with headers of its own, or without HTTPS outside the home network, is turned off |
@@ -129,8 +129,8 @@ stays as it is; version 1 never sent one.
 
 What a user made or set up and will miss is told after the update, by name where there is one
 (`leftover_import.dart`): rules, watchers and places without a successor, the action center, plugins,
-browser sign-ins, the sign-in for ClawHub, the web address for tasks, old Signal chats and the search
-service. The rest is only listed here. What only the edition lacks, Linux and the control of other apps in the
+browser sign-ins, the sign-in for ClawHub, the web address for tasks and old Signal chats. The rest is only
+listed here. What only the edition lacks, Linux and the control of other apps in the
 one from Google Play and on iOS, the app says there itself.
 
 - OAuth connections and e-mail accounts of version 1: they could not be created in
@@ -139,7 +139,6 @@ one from Google Play and on iOS, the app says there itself.
   outside the workspace, a rule with a condition that no trigger has. "What moved in" names each with its reason.
 - The connection of old Signal conversations to new messages: version 1 knew people by
   their number, Signal and version 2 by an id. The conversations stay readable.
-- Perplexity as a search service.
 - The action center, a list in which an agent put things aside for the user. What was not
   dismissed is written to `action-center.md` in the workspace of the agent, or to
   `action-center-version-1.md` if a file of that name is there.
@@ -150,7 +149,6 @@ one from Google Play and on iOS, the app says there itself.
   gets the limit of version 2, which is 120. Any other limit counts three times, because version 1
   went on by itself twice.
 - The tool that wrote spreadsheets (CSV files, which `write_file` writes).
-- The model that was chosen for voice calls. The best one the account has is taken now.
 - The command `/unsafe`. `/sh`, `/doctor`, `/export` and `/agent` are for the owner now, and `/btw`
   and `/rewind` work as before.
 - Small things agents could do: start other
@@ -161,3 +159,6 @@ one from Google Play and on iOS, the app says there itself.
 - Provider cookies and browser profiles.
 - Everything the iOS virtual machine contained. It was removed with version 2; see the
   changelog. There is no Linux on iOS.
+
+Version 1 listed Perplexity as a search service, but its code only answered that it was not yet implemented, so nothing
+is lost with it. Whoever had turned it on is told that the agents search with another service.

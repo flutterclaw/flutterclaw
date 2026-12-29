@@ -80,6 +80,9 @@ otherwise.
   A server without `deliver_to` gets no `deliver`, and the app offers no choice there.
 - **Several questions at once.** `clarify.lock` stores one answer of a request. It can be given anew until
   the last question has one: people go back to an earlier question. `remaining` lists what is still open.
+- **How an answer came to be.** `answered` in `message.complete`, and the same in the `display_metadata` of its row, when it was
+  not as usual: `model` (the name of the model), `stands_in_for` (`battery`, `offline`) when another model than the usual one
+  answered, and `effort` when the words of the message asked for more or less thought. All of this is ours.
 - **The face of an agent.** Hermes knows no emoji for a profile. Ours is a note in the open part of the row, `ui_meta.emoji`.
 - **Which models see pictures.** `model.options` of Hermes does not say it. Ours is `vision_models` in the row of a provider,
   from model to yes or no, without the models where that would be a guess. It is not in `capabilities`, which the schema

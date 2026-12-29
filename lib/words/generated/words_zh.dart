@@ -430,6 +430,10 @@ class WordsZh extends Words {
       'LM Studio，或任何与 OpenAI 或 Anthropic 接口兼容的服务器';
 
   @override
+  String get accountsOwnServerTextInChina =>
+      'LM Studio, or any other server of your own that runs models';
+
+  @override
   String get accountsConnectedState => '已连接';
 
   @override
@@ -636,6 +640,10 @@ class WordsZh extends Words {
   @override
   String get accountsNoneFound =>
       '没有这个名称的 AI 提供商。如果它的服务器与 OpenAI 或 Anthropic 接口兼容，请作为“你自己的服务器”连接。';
+
+  @override
+  String get accountsNoneFoundInChina =>
+      'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.';
 
   @override
   String accountsGetKey(String company) {
@@ -1006,6 +1014,13 @@ class WordsZh extends Words {
   @override
   String get accountsPicturesWho =>
       '可使用 OpenAI 和 xAI（需用密钥），以及 Google 和 OpenRouter。';
+
+  @override
+  String get accountsVoiceWhoInChina =>
+      'Possible with Groq, Mistral and OpenRouter.';
+
+  @override
+  String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
 
   @override
   String get agentsNew => '新建智能体';
@@ -4253,6 +4268,19 @@ class WordsZh extends Words {
   }
 
   @override
+  String get chatAnsweredBattery =>
+      'Cheaper, because the battery is almost empty';
+
+  @override
+  String get chatAnsweredOffline =>
+      'From your own network, because there is no internet';
+
+  @override
+  String chatAnsweredThinking(String effort) {
+    return 'Thinking: $effort';
+  }
+
+  @override
   String get chatSteered => '在它工作时发送';
 
   @override
@@ -4684,6 +4712,28 @@ class WordsZh extends Words {
   }
 
   @override
+  String get chatFirstAsk => 'How would you like to begin?';
+
+  @override
+  String chatFirstAskMore(String agent) {
+    return '$agent wants to get to know you';
+  }
+
+  @override
+  String get chatFirstWrite => 'Write';
+
+  @override
+  String chatFirstWriteMore(String agent) {
+    return '$agent says hello here in the chat';
+  }
+
+  @override
+  String get chatFirstTalk => 'Talk';
+
+  @override
+  String get chatFirstTalkMore => 'Like a short call';
+
+  @override
   String get chatIdeaMeet => '认识我一下';
 
   @override
@@ -5054,6 +5104,10 @@ class WordsZh extends Words {
 
   @override
   String get chatsNewsAlways => '应用关闭时，你的智能体也会在 WhatsApp 和其他通讯应用中回复。';
+
+  @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
 
   @override
   String get chatsNewsOpen => '应用打开时，你的智能体会在 WhatsApp 和其他通讯应用中回复。';
@@ -7603,6 +7657,10 @@ class WordsZh extends Words {
       'Android 目前不允许 FlutterClaw 自行启动。它稍后会重试。如果你打开一次应用，智能体可以立即上线。';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => '就绪';
 
   @override
@@ -9828,13 +9886,14 @@ class WordsZh extends Words {
   String get serverStartWhy => '被你或 Android 停止了。在你启动之前，智能体只在应用打开时回复。';
 
   @override
-  String get serverWhileOpen => '应用打开时开启';
-
-  @override
   String get serverSwitch => '始终回复';
 
   @override
   String get serverSwitchOn => '应用关闭、屏幕熄灭时，你的智能体也照常工作。Android 会为此显示一条通知。';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff => '你的智能体只在应用打开时回复。';
@@ -9844,6 +9903,10 @@ class WordsZh extends Words {
 
   @override
   String get serverChargingWhy => '未接充电器时，智能体只在应用打开时回复。';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10200,9 +10263,6 @@ class WordsZh extends Words {
 
   @override
   String get serverRunNot => '本应运行，却没有运行。被你或 Android 停止了。点按此处启动。';
-
-  @override
-  String get serverRunApple => 'iPhone 只允许智能体在应用打开时工作。服务器模式让应用保持打开。';
 
   @override
   String serverAccountFine(String names) {
@@ -10878,6 +10938,12 @@ class WordsZh extends Words {
 
   @override
   String get settingsCallsBy => '通话使用的账户';
+
+  @override
+  String get settingsCallsModel => 'Model for calls';
+
+  @override
+  String get settingsCallsModelAutoText => 'The best one the account has';
 
   @override
   String get settingsCallsVoice => '通话中的声音';
@@ -11672,6 +11738,13 @@ class WordsZh extends Words {
 
   @override
   String get settingsSetReachAlwaysMore => '更耗电';
+
+  @override
+  String get settingsSetCheaper => 'Cheaper model on an almost empty battery';
+
+  @override
+  String get settingsSetCheaperText =>
+      'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.';
 
   @override
   String get settingsSetReliability => '智能体的可访问程度';
@@ -12696,12 +12769,6 @@ class WordsZh extends Words {
 
   @override
   String get welcomeNotePlayAbout => '它无法控制其他应用、察觉地点或运行 Linux 命令。';
-
-  @override
-  String get welcomeNoteAppleMessengers => '应用打开时才回复通讯应用';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout => '服务器模式可让应用在充电时保持打开。点按此处试一试。';
 
   @override
   String get welcomeNoteApple => '此版本没有 Linux';
