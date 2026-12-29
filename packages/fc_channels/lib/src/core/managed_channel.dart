@@ -6,24 +6,29 @@ import 'package:logging/logging.dart';
 
 import '../adapter/channel_adapter.dart';
 import '../adapter/channel_event.dart';
+import '../adapter/channel_linking.dart';
 import 'channel_config.dart';
 import 'channel_environment.dart';
+import 'channel_link_run.dart';
 import 'channel_memo.dart';
 import 'channel_names.dart';
 import 'channel_rules.dart';
 import 'chat_origin.dart';
 import 'event_memory.dart';
 import 'inbox.dart';
+import 'known_account.dart';
 import 'open_adapter.dart';
 import 'overheard.dart';
 import 'prompt_desk.dart';
 import 'sender_desk.dart';
+import 'setup_check.dart';
+import 'stop_notice.dart';
 import 'supervisor.dart';
 
 final Logger _log = Logger('fc.channels');
 
 /// One channel: its settings, its connection and what arrives on it.
-final class ManagedChannel implements SupervisorListener {
+final class ManagedChannel implements SupervisorListener, LinkOwner {
   ManagedChannel(this.kind, this._env)
     : config = ChannelConfig(_env.runtime, kind),
       strangers = SenderDesk(
@@ -51,6 +56,8 @@ final class ManagedChannel implements SupervisorListener {
   );
   final Overheard _overheard = Overheard();
   final Mutex _changes = Mutex();
+  late final StopNotice _stopNotice = StopNotice(_env.runtime, kind);
+  late final ChannelLinkRun _linking = ChannelLinkRun(this, _env.guard);
 
   late final Supervisor supervisor = Supervisor(
     kind: kind,
@@ -79,7 +86,8 @@ final class ManagedChannel implements SupervisorListener {
     outlets: _env.outlets,
     guard: _env.guard,
     rules: () => config.rules,
-    ownId: () => _accountId,
+    // Also before the first connection of this process.
+    ownId: () => supervisor.account?.id ?? _account.id,
     clock: _env.clock,
     partsWindow: _env.partsWindow,
   );
@@ -96,12 +104,10 @@ final class ManagedChannel implements SupervisorListener {
   bool _isLocked = false;
   DateTime? _lastSentAt;
 
-  String get _accountKey => 'channels.${kind.id}.account';
-  String get _nameKey => 'channels.${kind.id}.account_name';
-
-  /// The account, also before the first connection of this process.
-  String? get _accountId =>
-      supervisor.account?.id ?? _env.runtime.storage.read(_accountKey);
+  late final KnownAccount _account = KnownAccount(
+    _env.runtime.storage,
+    kind.id,
+  );
 
   /// What the owner has to do something about.
   ChannelProblem? get _problem => supervisor.phase == ConnectionPhase.needsOwner
@@ -120,8 +126,7 @@ final class ManagedChannel implements SupervisorListener {
       ConnectionPhase.reconnecting => 'reconnecting',
       ConnectionPhase.needsOwner => 'needs_attention',
     },
-    accountName:
-        supervisor.account?.name ?? _env.runtime.storage.read(_nameKey),
+    accountName: supervisor.account?.name ?? _account.name,
     detail: _problem?.message,
     fault: _problem?.fault,
     faultDetails: _problem?.details ?? const [],
@@ -167,10 +172,12 @@ final class ManagedChannel implements SupervisorListener {
 
   /// Something changed on the phone: it may have been unlocked.
   Future<void> retryLocked() async {
-    if (!_isLocked || _life.isCancelled) return;
+    // What a link consists of is opened by the adapter, which then says it.
+    bool isKept() => supervisor.problem?.fault == ChannelFault.phoneLocked;
+    if ((!_isLocked && !isKept()) || _life.isCancelled) return;
     await _changes.run(() async {
-      await _readSecrets();
-      await _apply(force: false);
+      if (_isLocked) await _readSecrets();
+      await _apply(force: isKept());
     });
   }
 
@@ -220,6 +227,10 @@ final class ManagedChannel implements SupervisorListener {
         http: _env.http,
         clock: _env.clock,
         phrases: () => _env.runtime.say,
+        agentName: () => switch (config.rules.agentId) {
+          null => _env.runtime.agents.defaultAgent.name,
+          final id => _env.runtime.agents.find(id)?.name ?? '',
+        },
         random: _env.random,
       );
 
@@ -228,7 +239,7 @@ final class ManagedChannel implements SupervisorListener {
   Future<void> configure(
     JsonMap settings,
     Map<String, String?> secrets,
-  ) => _changes.run(() async {
+  ) => _change(() async {
     config.validate(settings, secrets);
     if (_isLocked) await _readSecrets();
     if (_isLocked) {
@@ -249,23 +260,29 @@ final class ManagedChannel implements SupervisorListener {
           (secrets.containsKey(missing.key) && secrets[missing.key] == null) ||
           (settings.containsKey(missing.key) && settings[missing.key] == null);
       if (!isRemoved) throw config.missing(missing);
+      if (kind case final LinkedChannelKind kind when config.isComplete) {
+        _connectedWith = null;
+        await supervisor.stop();
+        try {
+          await _linking.end(kind, _setup(config.settings, config.secrets));
+        } on RuntimeRefusal {
+          await _apply(force: true);
+          rethrow;
+        }
+      }
     }
     ChannelAccount? account;
     if (concernsConnection && missing == null) {
-      account = await _verify(_setup(nextSettings, nextSecrets));
+      final setup = _setup(nextSettings, nextSecrets);
+      account = await checkSetup(kind, setup, _life);
     }
-    _isConfiguring = true;
-    try {
-      await config.store({
-        ...settings,
-        // Somebody who fills in a token wants to use it.
-        if (account != null && nextSettings['enabled'] == null) 'enabled': true,
-      }, nextSecrets);
-    } finally {
-      _isConfiguring = false;
-    }
+    await _store({
+      ...settings,
+      // Somebody who fills in a token wants to use it.
+      if (account != null && nextSettings['enabled'] == null) 'enabled': true,
+    }, nextSecrets);
     if (account != null) {
-      if (_isOtherAccount(account)) {
+      if (_account.isOther(account)) {
         // Whatever still arrives for the old one must not be remembered.
         _connectedWith = null;
         await supervisor.stop();
@@ -277,66 +294,71 @@ final class ManagedChannel implements SupervisorListener {
     _env.onChanged();
   });
 
-  Future<ChannelAccount> _verify(ChannelSetup setup) async {
-    final cancel = _life.child();
+  /// Makes a change of the owner, for which a link in the making gives way.
+  Future<void> _change(Future<void> Function() body) {
+    _linking.giveUp();
+    return _changes.run(body);
+  }
+
+  /// Stores without following what is stored.
+  Future<void> _store(JsonMap settings, Map<String, String> secrets) async {
+    _isConfiguring = true;
     try {
-      return await cancel
-          .race(kind.verify(setup, cancel))
-          .timeout(
-            const Duration(seconds: 30),
-            onTimeout: () {
-              cancel.cancel('timeout');
-              throw const ChannelProblem.passing(
-                'The service did not answer in time.',
-                fault: ChannelFault.noAnswer,
-              );
-            },
-          );
-    } on ChannelProblem catch (problem) {
-      throw RuntimeRefusal(
-        problem.needsOwner
-            ? RefusalReason.invalidParams
-            : RefusalReason.executionNotReady,
-        detail: problem.message,
-        data: problem.fault.toData(problem.details),
-      );
-    } on CancelledException {
-      throw const RuntimeRefusal(RefusalReason.runtimeDraining);
-    } on Object catch (error, stack) {
-      _log.severe('${kind.id}: the check failed', error.runtimeType, stack);
-      throw const RuntimeRefusal(
-        RefusalReason.executionNotReady,
-        detail: 'The settings could not be checked.',
-      );
+      await config.store(settings, secrets);
     } finally {
-      cancel.dispose();
+      _isConfiguring = false;
     }
   }
 
-  bool _isOtherAccount(ChannelAccount account) {
-    final known = _env.runtime.storage.read(_accountKey);
-    return known != null && known != account.id;
+  /// Links an account, with the fields the owner chose in [settings].
+  Stream<ChannelLinkStep> link(LinkRequest request, JsonMap settings) {
+    final kind = this.kind;
+    if (kind is! LinkedChannelKind) {
+      throw RuntimeRefusal(
+        RefusalReason.invalidParams,
+        field: 'channel',
+        detail: '${kind.name} is not connected with a link.',
+      );
+    }
+    config.validate(settings, const {});
+    return _linking.start(kind, request, settings);
+  }
+
+  @override
+  Future<void> whileDisconnected(
+    Future<void> Function(JsonMap before, ChannelSetup setup) body,
+  ) => _changes.run(() async {
+    if (_life.isCancelled) throw const CancelledException('closing');
+    _connectedWith = null;
+    await supervisor.stop();
+    try {
+      await body(config.settings, _setup(config.settings, config.secrets));
+    } finally {
+      await _apply(force: true);
+      _env.onChanged();
+    }
+  });
+
+  @override
+  Future<void> take(JsonMap settings, ChannelAccount account) async {
+    await _store({...settings, 'enabled': true}, config.secrets);
+    _adoptAccount(account);
+    _settle();
   }
 
   /// What was remembered about another account means nothing for this one.
   void _adoptAccount(ChannelAccount account) {
-    final storage = _env.runtime.storage;
-    if (_isOtherAccount(account)) {
+    if (_account.isOther(account)) {
       _memo.clear();
       _memory.clear();
       strangers.clear();
       _names.clear();
     }
-    if (storage.read(_accountKey) != account.id) {
-      storage.write(_accountKey, account.id);
-    }
-    if (storage.read(_nameKey) != account.name) {
-      storage.write(_nameKey, account.name);
-    }
+    _account.keep(account);
   }
 
   /// Turning it on again also tries again after a problem that needed the owner.
-  Future<void> setEnabled({required bool enabled}) => _changes.run(() async {
+  Future<void> setEnabled({required bool enabled}) => _change(() async {
     if (enabled && !config.isComplete && !_isLocked) {
       throw RuntimeRefusal(
         RefusalReason.invalidParams,
@@ -360,7 +382,8 @@ final class ManagedChannel implements SupervisorListener {
 
   Future<void> close() async {
     _life.cancel('closing');
-    await _changes.run(supervisor.stop);
+    await _change(supervisor.stop);
+    if (kind case final LinkedChannelKind kind) await kind.close();
     // A command such as /compress can wait for a model.
     if (!await isWithin(_env.patience, inbox.settled)) {
       _log.info('${kind.id}: a command is still running');
@@ -395,7 +418,18 @@ final class ManagedChannel implements SupervisorListener {
   void onEnding() => inbox.flush();
 
   @override
-  void onPhase() => _env.onChanged();
+  void onPhase() {
+    final phase = supervisor.phase;
+    // Whatever happens at the end is of no news, and nothing can be stored any more.
+    if (!_life.isCancelled) {
+      _stopNotice.look(
+        _problem,
+        isOver:
+            phase == ConnectionPhase.connected || phase == ConnectionPhase.off,
+      );
+    }
+    _env.onChanged();
+  }
 
   @override
   List<CommandInfo> get commands {

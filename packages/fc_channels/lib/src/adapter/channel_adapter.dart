@@ -145,6 +145,7 @@ final class ChannelSetup {
     required this.http,
     this.clock = const SystemClock(),
     this.phrases = inEnglish,
+    this.agentName = _nobody,
     Random? random,
   }) : random = random ?? Random();
 
@@ -158,7 +159,13 @@ final class ChannelSetup {
 
   /// For what the owner reads, such as why a message was not sent.
   final PhrasesNow phrases;
+
+  /// The agent that answers in direct chats now, for a messenger in which it
+  /// writes with the name of somebody else.
+  final String Function() agentName;
   final Random random;
+
+  static String _nobody() => '';
 
   /// Whether the switch [key] is on, also when a form or a file wrote it as a
   /// word.

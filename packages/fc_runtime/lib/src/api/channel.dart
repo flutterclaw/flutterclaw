@@ -3,7 +3,9 @@ import 'package:fc_llm/fc_llm.dart';
 import 'package:meta/meta.dart';
 
 import 'catalog.dart';
+import 'channel_linking.dart';
 import 'prompt.dart';
+import 'refusal.dart';
 
 /// Something to send through a messaging channel.
 @immutable
@@ -178,6 +180,18 @@ abstract interface class ChannelHub {
   });
 
   Future<void> setEnabled(String channel, {required bool enabled});
+
+  /// Links an account of the messenger to this phone, for a channel that is
+  /// connected that way. Ends with a [ChannelLinked], after which the channel is
+  /// set up with [settings] and connects, or with a [RuntimeRefusal].
+  ///
+  /// Whoever stops listening gives up, and everything is as before. A new
+  /// attempt takes the place of the one before it.
+  Stream<ChannelLinkStep> link(
+    String channel,
+    LinkRequest request, {
+    JsonMap settings = const {},
+  });
 
   List<SenderRequest> get requests;
 

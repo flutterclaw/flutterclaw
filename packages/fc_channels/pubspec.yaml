@@ -1,6 +1,6 @@
 name: fc_channels
 description: >-
-  Messaging channel adapters (Telegram, Discord, Slack, Signal) with a durable inbox and outbox.
+  Messaging channel adapters (WhatsApp, Telegram, Discord, Slack, Signal) with a durable inbox and outbox.
 publish_to: none
 version: 2.0.0
 resolution: workspace
@@ -11,6 +11,7 @@ environment:
 dependencies:
   fc_core:
   fc_runtime:
+  fc_whatsapp:
   logging: ^1.3.0
   meta: ^1.16.0
 

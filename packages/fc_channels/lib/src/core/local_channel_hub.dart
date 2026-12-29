@@ -298,6 +298,19 @@ final class LocalChannelHub implements ChannelHub {
   Future<void> setEnabled(String channel, {required bool enabled}) =>
       _require(channel).setEnabled(enabled: enabled);
 
+  @override
+  Stream<ChannelLinkStep> link(
+    String channel,
+    LinkRequest request, {
+    JsonMap settings = const {},
+  }) {
+    try {
+      return _require(channel).link(request, settings);
+    } on RuntimeRefusal catch (refusal) {
+      return Stream.error(refusal);
+    }
+  }
+
   ManagedChannel _require(String channel) =>
       _channels[channel] ??
       (throw RuntimeRefusal(
