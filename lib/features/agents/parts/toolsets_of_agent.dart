@@ -40,6 +40,14 @@ final class LacksPermission extends Lack {
   final PhoneAbility ability;
 }
 
+/// A switch in the settings of the phone is off, which nobody can be asked for
+/// while an agent works.
+final class LacksSwitch extends Lack {
+  const LacksSwitch(this.ability);
+
+  final PhoneAbility ability;
+}
+
 /// A rule for all agents forbids it.
 final class LacksConsent extends Lack {
   const LacksConsent({required this.isWhole});
@@ -90,12 +98,14 @@ final class ToolsetView {
 
 /// Everything in [tools] that can be shown, with the choices of the user.
 ///
-/// [isDenied] tells whether the system has refused a permission. Without [hasLinux]
+/// [isDenied] tells whether the system has refused a permission, and [isSwitchedOff]
+/// whether it waits for a switch in the settings of the phone. Without [hasLinux]
 /// the phone cannot have the Linux environment at all.
 List<ToolsetView> toolsetsOf(
   AgentTools tools, {
   required Set<String> disabled,
   required bool Function(PhoneAbility ability) isDenied,
+  required bool Function(PhoneAbility ability) isSwitchedOff,
   bool hasLinux = true,
 }) {
   final result = <ToolsetView>[];
@@ -107,16 +117,27 @@ List<ToolsetView> toolsetsOf(
         if (tool.descriptor.toolset == set.id) tool,
     ];
     final allowed = own.where((tool) => tool.rule != RuleEffect.deny);
+    final waiting = {
+      for (final tool in allowed)
+        if (abilityOfTool(tool.descriptor.name) case final ability?
+            when tool.isAvailable && isSwitchedOff(ability))
+          ability,
+    };
     final broken = allowed.where((tool) => !tool.isAvailable).toList();
     result.add(
       ToolsetView(
         id: set.id,
         isOn: !disabled.contains(set.id),
         // A service that is not connected has no tools to look at.
-        isUsable: allowed.length > broken.length,
+        isUsable: allowed.any(
+          (tool) =>
+              tool.isAvailable &&
+              !waiting.contains(abilityOfTool(tool.descriptor.name)),
+        ),
         lacks: [
           if (allowed.length < own.length)
             LacksConsent(isWhole: allowed.isEmpty),
+          for (final ability in waiting) LacksSwitch(ability),
           if (own.isNotEmpty || serviceOfToolset(set.id) != null)
             ..._lacks(set.id, broken, isDenied, isEmpty: own.isEmpty),
         ],

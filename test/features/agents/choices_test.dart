@@ -1,6 +1,7 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:fc_llm/fc_llm.dart' show ReasoningEffort;
-import 'package:fc_phone/fc_phone.dart' show PermissionState, PhoneAbility;
+import 'package:fc_phone/fc_phone.dart'
+    show PermissionState, PhoneAbility, SwitchState;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/services/linux_home.dart';
@@ -245,6 +246,31 @@ void main() {
       await app.pump(tester, at: page);
       await tester.reach('Linux isn’t installed. Set it up.');
       expect(app.opened, const LinuxSpot());
+    });
+
+    testWidgets('other apps, until the phone lets it', (tester) async {
+      app.phone.setPermission(PhoneAbility.screen, PermissionState.notAsked);
+      app.phone.switches[PhoneAbility.screen] = SwitchState.off;
+      app.thisPhone.agents.toolsOfAll = const AgentTools(
+        sets: [Toolset('screen', '')],
+        tools: [
+          ToolView(
+            descriptor: ToolDescriptor(
+              name: 'screen',
+              description: '',
+              parameters: {},
+              toolset: 'screen',
+              risk: ToolRisk.control,
+            ),
+            isEnabled: true,
+            isAvailable: true,
+          ),
+        ],
+      );
+      await app.pump(tester, at: page);
+      expect(find.byType(FcSwitch), findsNothing);
+      await tester.reach('Use other apps');
+      expect(app.opened, const OtherAppsSpot());
     });
 
     testWidgets('a permission of the system', (tester) async {
