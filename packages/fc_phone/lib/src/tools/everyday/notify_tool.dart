@@ -254,6 +254,7 @@ final class NotifyTool extends PhoneTool {
       return card(
         say,
         say('Show a notification'),
+        operation: args.text('action'),
         explanation: say('It appears among the notifications of this phone.'),
         lines: lines,
         canBeUndone: true,
@@ -264,7 +265,7 @@ final class NotifyTool extends PhoneTool {
     return card(
       say,
       say('Remind you of something'),
-      operation: action,
+      operation: args.text('action'),
       explanation: say('The phone does it by itself, also without a network.'),
       lines: [_when(say, at, time, weekdays, request), ...lines],
       canBeUndone: true,

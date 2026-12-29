@@ -548,12 +548,13 @@ about such a job is special: runs, limits, permissions, delivery and `[SILENT]` 
   put into the fence for [text from outside](security.md#untrusted-text).
 - **Routines cannot start each other for ever.** An event has the depth of the run that caused it, plus one. A file that a
   job changed itself does not wake it, and after five in a row the next one is left out and says so. Routines that wait for
-  one another are checked when they are saved: a circle is refused, and so is a chain of more than five.
-- **One after the other.** What a routine gets from the one before is its result, as data. A run that failed, or that had
-  nothing to say (`[SILENT]`), starts nothing. When the one before is deleted, the page of the next says so.
-- **Pages at home.** An address in the home network is opened only for a routine whose owner agreed to exactly that address
-  (`isHome`), see [security.md](security.md#addresses-the-agent-puts-together). 50 runs a day
+  one another are checked when they are saved: a circle is refused, and so is a chain of more than five. 50 runs a day
   (`cron.event_runs_per_day`) are the end for each job; what happens then waits, at most 100 things.
+- **One after the other.** What a routine gets from the one before is its result, as data. One that had nothing to say
+  (`[SILENT]`) has a result too, and the next one is told so. A run that failed starts nothing. When the one before is
+  deleted or paused, the page of the next says so.
+- **Pages at home.** An address in the home network is opened only for a routine whose owner agreed to exactly that address
+  (`isHome`), see [security.md](security.md#addresses-the-agent-puts-together).
 - **At the border of a place** a phone seems to come and go, and on a wireless charger it can lose the current again and
   again. What repeats within ten minutes counts once.
 - **No more is kept than is read.** What waits for one run has 24,000 characters together, whatever was sent. The rest is

@@ -104,7 +104,11 @@ List<Sample> samples() {
     ios('alarm', {'action': 'list'}),
     ios('alarm', {'action': 'cancel', 'id': 'alarm-4'}),
     android('notify', {'title': 'Done'}),
-    android('notify', {'title': 'Tea', 'at': '2027-01-05T09:00'}),
+    android('notify', {
+      'action': 'show',
+      'title': 'Tea',
+      'at': '2027-01-05T09:00',
+    }),
     android('notify', {'action': 'list'}),
     ios('notify', {'action': 'cancel', 'id': 'n1', 'title': 'Tea'}),
     android('notifications', {'action': 'list'}),

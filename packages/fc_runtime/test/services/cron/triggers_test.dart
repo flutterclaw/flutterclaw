@@ -242,6 +242,18 @@ void main() {
       await look(job);
       expect(f.prompts.submitted.single.context, contains('out of paper'));
     });
+
+    test('is not even looked at while its routine is paused', () async {
+      final url = Uri.parse('http://127.0.0.1:${site.url.port}/list');
+      final job = await create(PageChanged(url, isHome: true));
+      final triggers = f.cron.triggers;
+      expect((await triggers.lookNow(job.id)).outcome, LookOutcome.first);
+      await f.cron.save(reload(job).copyWith(state: CronJobState.paused));
+      await expectLater(
+        triggers.lookNow(job.id),
+        refusedWith(RefusalReason.invalidParams),
+      );
+    });
   });
 
   test('looks come less often while the phone saves its battery', () async {

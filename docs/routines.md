@@ -50,8 +50,8 @@ remembers it. The page of the routine shows the last look, the last time it happ
 
 - **Pages in your own network**, such as those of a router or a home server, need your consent for exactly that address: turn
   on the switch below it, or answer the card when an agent makes the routine.
-- **One after another** goes up to five routines in a row, and never in a circle. One that failed or had nothing to say
-  does not start the next.
+- **One after another** goes up to five routines in a row, and never in a circle. One that failed does
+  not start the next.
 - **Often** costs battery. While the phone saves energy, it looks every 15 minutes at the most. To know at once, ask an
   agent: "Look whether the page has changed."
 - **Places** need the exact location at all times. The phone asks when you save the routine. On Android they are in the

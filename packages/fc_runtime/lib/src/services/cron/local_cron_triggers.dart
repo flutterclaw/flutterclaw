@@ -150,6 +150,14 @@ final class LocalCronTriggers implements CronTriggers {
         _kernel.store.cron.find(jobId) ??
         (throw notFound('id', 'No job "$jobId".'));
     return switch (job.schedule) {
+      // The yes to the address comes with turning the routine on.
+      RunWhen(trigger: PageChanged(isHome: true))
+          when job.state != CronJobState.active =>
+        throw invalid(
+          'id',
+          'This job watches a page in the network of the user and does not run '
+              'at the moment. Resume it first.',
+        ),
       RunWhen(trigger: final LooksAgain trigger) => _looks.lookNow(
         job,
         trigger,
