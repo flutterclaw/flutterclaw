@@ -261,6 +261,9 @@ class WordsVi extends Words {
   String get accountsKeyRefused => 'Khóa không được chấp nhận';
 
   @override
+  String get accountsKeyRestricted => 'Khóa thiếu quyền';
+
+  @override
   String get accountsNoCredit => 'Hết số dư';
 
   @override
@@ -421,6 +424,15 @@ class WordsVi extends Words {
   @override
   String get accountsRefusedText =>
       'Có thể khóa đã bị xóa hoặc đã hết hạn. Khi chưa thay khóa, trợ lý dùng các mô hình này không trả lời được.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'Khóa này không được dùng các mô hình của $company';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'Hãy đổi quyền của khóa ở đó hoặc dùng khóa khác. Cho đến lúc đó, các trợ lý dùng những mô hình này không thể trả lời.';
 
   @override
   String accountsCreditTitle(String company) {

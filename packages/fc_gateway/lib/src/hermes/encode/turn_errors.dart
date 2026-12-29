@@ -5,7 +5,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 /// Why a turn failed, in the words Hermes clients translate and act on.
 String failureCode(LlmFailure failure) => switch (failure) {
   LlmFailure.auth => 'auth',
-  LlmFailure.authPermanent => 'auth_permanent',
+  LlmFailure.authPermanent || LlmFailure.keyRestricted => 'auth_permanent',
   LlmFailure.billing => 'billing',
   LlmFailure.rateLimit => 'rate_limit',
   LlmFailure.upstreamRateLimit => 'upstream_rate_limit',

@@ -1,6 +1,7 @@
 import 'dart:collection';
 
 import '../model/request.dart';
+import '../provider/provider.dart';
 
 /// What was learned about routes and conversations while the app runs, so a
 /// refused request is not repeated on every turn.
@@ -17,6 +18,26 @@ final class RouteMemory {
       LinkedHashSet();
   final LinkedHashMap<(String, String), DateTime> _toolsRefused =
       LinkedHashMap();
+  final LinkedHashSet<(String, String, String)> _overChat = LinkedHashSet();
+
+  /// Whether [credential] may use chat completions and not the Responses API.
+  bool needsChat(Credential? credential) =>
+      credential != null && _overChat.contains(_keyOf(credential));
+
+  void useChat(Credential credential) {
+    _overChat.add(_keyOf(credential));
+    if (_overChat.length > _limit) _overChat.remove(_overChat.first);
+  }
+
+  /// Its permissions may have been changed.
+  void forgetChat(Credential credential) =>
+      _overChat.remove(_keyOf(credential));
+
+  void forgetKeysOf(String providerId) =>
+      _overChat.removeWhere((key) => key.$1 == providerId);
+
+  static (String, String, String) _keyOf(Credential credential) =>
+      (credential.providerId, credential.host, credential.id);
 
   /// First of [length] messages whose provider state may still be sent.
   ///

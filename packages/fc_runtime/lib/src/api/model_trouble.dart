@@ -13,6 +13,7 @@ const String noSpaceCode = 'no_space';
 bool needsUser(LlmFailure? failure) => const {
   LlmFailure.auth,
   LlmFailure.authPermanent,
+  LlmFailure.keyRestricted,
   LlmFailure.billing,
   LlmFailure.regionBlocked,
   LlmFailure.modelNotFound,
@@ -49,6 +50,10 @@ String _troubleOf(
   LlmFailure.auth || LlmFailure.authPermanent => say(
     'The AI provider does not accept the sign-in any more. The key may have '
     'expired.',
+  ),
+  LlmFailure.keyRestricted => say(
+    'The key is not allowed to do this. Change its permissions at the AI '
+    'provider, or use another key.',
   ),
   LlmFailure.billing => say('There is no credit left at the AI provider.'),
   LlmFailure.rateLimit || LlmFailure.upstreamRateLimit => say(

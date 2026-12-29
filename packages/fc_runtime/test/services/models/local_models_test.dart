@@ -585,6 +585,24 @@ void main() {
     });
   });
 
+  test('what is wrong with a key reaches the page of the account', () async {
+    final llm = f.llm as FakeLlm;
+    await f.models.connect('fake', apiKey: _key);
+    for (final (failure, shown) in [
+      (LlmFailure.keyRestricted, LlmFailure.keyRestricted),
+      (LlmFailure.billing, LlmFailure.billing),
+      (LlmFailure.authPermanent, LlmFailure.auth),
+    ]) {
+      llm.problem = LlmProblem(
+        providerId: 'fake',
+        message: 'No',
+        failure: failure,
+        at: f.clock.now(),
+      );
+      expect(f.models.providers.first.problem?.failure, shown);
+    }
+  });
+
   test('a check asks with what is stored', () async {
     final llm = f.llm as FakeLlm;
     expect(() => f.models.check('fake'), refusedWith(RefusalReason.notFound));

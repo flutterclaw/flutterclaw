@@ -264,6 +264,9 @@ class WordsId extends Words {
   String get accountsKeyRefused => 'Kunci tidak diterima';
 
   @override
+  String get accountsKeyRestricted => 'Kunci kurang izin';
+
+  @override
   String get accountsNoCredit => 'Saldo habis';
 
   @override
@@ -425,6 +428,15 @@ class WordsId extends Words {
   @override
   String get accountsRefusedText =>
       'Kunci mungkin sudah dihapus atau kedaluwarsa. Sebelum Anda menggantinya, agen yang memakai model ini tidak bisa menjawab.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'Kunci ini tidak boleh memakai model $company';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'Ubah izinnya di sana, atau gunakan kunci lain. Sampai saat itu, agen yang memakai model ini tidak bisa menjawab.';
 
   @override
   String accountsCreditTitle(String company) {

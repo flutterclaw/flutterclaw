@@ -41,6 +41,11 @@ final class LeaveTools extends Recovery {
   const LeaveTools();
 }
 
+/// Send the request again over chat completions.
+final class UseChat extends Recovery {
+  const UseChat();
+}
+
 /// Go on with the next model the user chose, if there is one.
 final class NextModel extends Recovery {
   const NextModel();
@@ -98,6 +103,7 @@ final class RetryPolicy {
     required bool hadReplay,
     required bool controlledReasoning,
     required bool offeredTools,
+    required bool canUseChat,
   }) {
     final limit = maxWait(isForeground: isForeground);
     Recovery repeat() {
@@ -117,8 +123,11 @@ final class RetryPolicy {
         return hasOtherCredential
             ? const SwitchCredential()
             : const NextModel();
+      case LlmFailure.keyRestricted when canUseChat:
+        return const UseChat();
       // Another key can belong to an organization that has the model.
       case LlmFailure.authPermanent ||
+          LlmFailure.keyRestricted ||
           LlmFailure.billing ||
           LlmFailure.modelEntitlement ||
           LlmFailure.modelNotFound:

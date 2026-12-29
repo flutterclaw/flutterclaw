@@ -16,6 +16,10 @@ Open **Settings**, **Models and accounts**, **Connect an account**.
 **Get a key from …** opens the right page of the company. The key you paste stays in the secure storage of the phone
 and is sent only to that company.
 
+A restricted key of OpenAI needs the permission for chat completions or for the Responses API. The app uses the one it has.
+Without the permission to list models, the app shows the models it knows, and you can
+[type the name of another](#choose-models).
+
 For Amazon Bedrock, **Region** says where the models of your AWS account are, such as `eu-central-1`. Left empty it
 stays as it is, and a new account uses `us-east-1`. To change it, enter the key again with the new region.
 
@@ -159,6 +163,7 @@ less, start a new chat for a new subject, and give [routines](routines.md) a che
 | What you see | What to do |
 |---|---|
 | **Key not accepted** | The key was deleted or has expired. Choose **Replace key** or **Sign in again** |
+| **Key lacks a permission** | The key may not use the models. Change its permissions at the company, then choose **Use again**, or replace it |
 | **No credit left** | Add credit at the company, then choose **Use again** |
 | **Not working** | The company answered with an error. Choose **Check now** later |
 | No server answers at your own address | Check that it listens to the network and that the phone is in it |

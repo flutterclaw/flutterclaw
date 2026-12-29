@@ -41,8 +41,10 @@ final class RouteCall {
 
   /// The request is paid by the user's ChatGPT plan, which accepts fewer
   /// fields than an API key.
-  bool get isChatGptPlan =>
-      profile.id == 'openai' && credential?.kind == CredentialKind.oauth;
+  bool get isChatGptPlan => profile.id == 'openai' && isSignIn;
+
+  /// The account was connected by signing in, not with a key.
+  bool get isSignIn => credential?.kind == CredentialKind.oauth;
 
   /// Everything in the credential that must never show up in a message.
   List<String> get secrets {

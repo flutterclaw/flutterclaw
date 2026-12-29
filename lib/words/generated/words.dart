@@ -568,6 +568,12 @@ abstract class Words {
   /// **'Key not accepted'**
   String get accountsKeyRefused;
 
+  /// State of an account, very short. The key is right, but whoever made it did not allow it to use the models
+  ///
+  /// In en, this message translates to:
+  /// **'Key lacks a permission'**
+  String get accountsKeyRestricted;
+
   /// No description provided for @accountsNoCredit.
   ///
   /// In en, this message translates to:
@@ -831,6 +837,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'It may have been deleted or have expired. Until you replace it, agents that use these models can’t answer.'**
   String get accountsRefusedText;
+
+  /// The key is right, but whoever made it did not give it this permission. company is an AI provider, such as “OpenAI”, or a server the user named
+  ///
+  /// In en, this message translates to:
+  /// **'This key may not use the models of {company}'**
+  String accountsRestrictedTitle(String company);
+
+  /// Below “This key may not use the models of OpenAI”. “There” is at that company
+  ///
+  /// In en, this message translates to:
+  /// **'Change its permissions there, or use another key. Until then, agents that use these models can’t answer.'**
+  String get accountsRestrictedText;
 
   /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///

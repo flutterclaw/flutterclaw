@@ -497,6 +497,7 @@
   "The phone was too hot, so the agent stopped.": "फ़ोन बहुत गर्म था, इसलिए एजेंट का काम रोक दिया गया।",
   "The app was closed before the answer was complete.": "जवाब पूरा होने से पहले ऐप बंद हो गया।",
   "The AI provider does not accept the sign-in any more. The key may have expired.": "AI प्रोवाइडर अब साइन इन स्वीकार नहीं करता। शायद कुंजी की अवधि खत्म हो गई है।",
+  "The key is not allowed to do this. Change its permissions at the AI provider, or use another key.": "इस कुंजी को यह करने की अनुमति नहीं है। AI प्रोवाइडर के यहाँ इसकी अनुमतियाँ बदलें या कोई दूसरी कुंजी इस्तेमाल करें।",
   "There is no credit left at the AI provider.": "AI प्रोवाइडर पर क्रेडिट खत्म हो गया है।",
   "The limit of the AI provider is reached. This passes by itself after some time.": "AI प्रोवाइडर की सीमा पूरी हो गई है। कुछ समय बाद यह अपने आप ठीक हो जाता है।",
   "The AI provider is overloaded. This usually passes within a minute.": "AI प्रोवाइडर पर बहुत ज़्यादा लोड है। आम तौर पर यह एक मिनट में ठीक हो जाता है।",

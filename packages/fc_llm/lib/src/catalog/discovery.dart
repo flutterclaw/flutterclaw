@@ -23,7 +23,8 @@ final class ModelDiscovery {
   final LlmHttp _http;
   final Clock _clock;
 
-  /// Null when the provider has no list. Throws an [LlmException].
+  /// Null when the provider has no list, or a key that is right may not read it.
+  /// Throws an [LlmException].
   ///
   /// [call] supplies provider and credential; its model is not used. Without
   /// [withDetails] a server of one's own is asked for nothing but the list,
@@ -36,7 +37,13 @@ final class ModelDiscovery {
     final provider = call.provider;
     if (provider.wire == WireFormat.bedrock) return null;
     final uri = _listUri(provider);
-    final json = await getJson(call, uri, cancel);
+    final JsonMap json;
+    try {
+      json = await getJson(call, uri, cancel);
+    } on LlmException catch (error) {
+      if (error.failure == LlmFailure.keyRestricted) return null;
+      rethrow;
+    }
     // An empty list may be null, but it is there.
     if (!json.containsKey('data') && !json.containsKey('models')) {
       throw LlmException(
@@ -97,6 +104,7 @@ final class ModelDiscovery {
         ProviderError.fromResponse(response.status, response.headers, text),
         now: _clock.now(),
         secrets: signed.secrets,
+        isSignIn: call.isSignIn,
       );
     }
     try {

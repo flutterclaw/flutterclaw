@@ -263,6 +263,9 @@ class WordsNl extends Words {
   String get accountsKeyRefused => 'Sleutel geweigerd';
 
   @override
+  String get accountsKeyRestricted => 'Sleutel mist een recht';
+
+  @override
   String get accountsNoCredit => 'Geen tegoed meer';
 
   @override
@@ -425,6 +428,15 @@ class WordsNl extends Words {
   @override
   String get accountsRefusedText =>
       'Misschien is de sleutel verwijderd of verlopen. Tot je hem vervangt, kunnen agents die deze modellen gebruiken niet antwoorden.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'Deze sleutel mag de modellen van $company niet gebruiken';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'Wijzig daar de rechten of gebruik een andere sleutel. Tot die tijd kunnen agents met deze modellen niet antwoorden.';
 
   @override
   String accountsCreditTitle(String company) {

@@ -251,6 +251,9 @@ class WordsJa extends Words {
   String get accountsKeyRefused => 'キーが無効です';
 
   @override
+  String get accountsKeyRestricted => 'キーに権限がありません';
+
+  @override
   String get accountsNoCredit => 'クレジット残高なし';
 
   @override
@@ -405,6 +408,15 @@ class WordsJa extends Words {
   @override
   String get accountsRefusedText =>
       '削除されたか、有効期限が切れた可能性があります。差し替えるまで、これらのモデルを使うエージェントは応答できません。';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'このキーでは$companyのモデルを使えません';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'そこでキーの権限を変更するか、別のキーを使ってください。それまで、これらのモデルを使うエージェントは応答できません。';
 
   @override
   String accountsCreditTitle(String company) {

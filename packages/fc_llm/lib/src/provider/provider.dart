@@ -111,6 +111,18 @@ final class ProviderConfig {
   final bool isCustom;
   final bool isLocal;
 
+  /// The same provider, asked over chat completions.
+  ProviderConfig overChat() => ProviderConfig(
+    id: id,
+    name: name,
+    baseUrl: baseUrl,
+    wire: WireFormat.openAiChat,
+    region: region,
+    contextWindow: contextWindow,
+    isCustom: isCustom,
+    isLocal: isLocal,
+  );
+
   /// Credentials are bound to this host: a key saved for one host is never sent
   /// to another one, whatever the configuration says later.
   String get host =>

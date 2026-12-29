@@ -497,6 +497,7 @@
   "The phone was too hot, so the agent stopped.": "Telefon byl příliš horký, takže se agent zastavil.",
   "The app was closed before the answer was complete.": "Aplikace se zavřela dřív, než byla odpověď hotová.",
   "The AI provider does not accept the sign-in any more. The key may have expired.": "Poskytovatel AI už přihlášení nepřijímá. Klíči mohla vypršet platnost.",
+  "The key is not allowed to do this. Change its permissions at the AI provider, or use another key.": "Klíč k tomu nemá oprávnění. Změňte jeho oprávnění u poskytovatele AI, nebo použijte jiný klíč.",
   "There is no credit left at the AI provider.": "U poskytovatele AI nezbývá žádný kredit.",
   "The limit of the AI provider is reached. This passes by itself after some time.": "Limit poskytovatele AI je vyčerpaný. Po nějaké době to samo přejde.",
   "The AI provider is overloaded. This usually passes within a minute.": "Poskytovatel AI je přetížený. Obvykle to do minuty přejde.",

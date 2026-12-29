@@ -497,6 +497,7 @@
   "The phone was too hot, so the agent stopped.": "Điện thoại quá nóng nên trợ lý đã dừng.",
   "The app was closed before the answer was complete.": "Ứng dụng đã bị đóng trước khi trả lời xong.",
   "The AI provider does not accept the sign-in any more. The key may have expired.": "Nhà cung cấp AI không còn chấp nhận thông tin đăng nhập. Khóa có thể đã hết hạn.",
+  "The key is not allowed to do this. Change its permissions at the AI provider, or use another key.": "Khóa này không có quyền làm việc đó. Hãy đổi quyền của khóa tại nhà cung cấp AI hoặc dùng khóa khác.",
   "There is no credit left at the AI provider.": "Số dư tại nhà cung cấp AI đã hết.",
   "The limit of the AI provider is reached. This passes by itself after some time.": "Đã hết hạn mức của nhà cung cấp AI. Ít lâu sau sẽ dùng lại được.",
   "The AI provider is overloaded. This usually passes within a minute.": "Nhà cung cấp AI đang quá tải. Thường sẽ hết trong vòng một phút.",

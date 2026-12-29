@@ -259,6 +259,9 @@ class WordsEn extends Words {
   String get accountsKeyRefused => 'Key not accepted';
 
   @override
+  String get accountsKeyRestricted => 'Key lacks a permission';
+
+  @override
   String get accountsNoCredit => 'No credit left';
 
   @override
@@ -417,6 +420,15 @@ class WordsEn extends Words {
   @override
   String get accountsRefusedText =>
       'It may have been deleted or have expired. Until you replace it, agents that use these models can’t answer.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'This key may not use the models of $company';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'Change its permissions there, or use another key. Until then, agents that use these models can’t answer.';
 
   @override
   String accountsCreditTitle(String company) {

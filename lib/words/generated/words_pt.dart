@@ -260,6 +260,9 @@ class WordsPt extends Words {
   String get accountsKeyRefused => 'Chave não aceita';
 
   @override
+  String get accountsKeyRestricted => 'Falta uma permissão à chave';
+
+  @override
   String get accountsNoCredit => 'Sem créditos';
 
   @override
@@ -421,6 +424,15 @@ class WordsPt extends Words {
   @override
   String get accountsRefusedText =>
       'Ela pode ter sido excluída ou ter expirado. Até você trocá-la, os agentes que usam esses modelos não conseguem responder.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return 'Esta chave não pode usar os modelos de $company';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      'Mude as permissões dela lá ou use outra chave. Até lá, os agentes que usam esses modelos não podem responder.';
 
   @override
   String accountsCreditTitle(String company) {

@@ -251,6 +251,9 @@ class WordsKo extends Words {
   String get accountsKeyRefused => '키가 거절됨';
 
   @override
+  String get accountsKeyRestricted => '키에 권한이 없어요';
+
+  @override
   String get accountsNoCredit => '크레딧 없음';
 
   @override
@@ -405,6 +408,15 @@ class WordsKo extends Words {
   @override
   String get accountsRefusedText =>
       '삭제됐거나 만료됐을 수 있어요. 키를 교체하기 전까지 이 모델을 쓰는 에이전트는 답할 수 없어요.';
+
+  @override
+  String accountsRestrictedTitle(String company) {
+    return '이 키로는 $company 모델을 사용할 수 없어요';
+  }
+
+  @override
+  String get accountsRestrictedText =>
+      '그곳에서 키의 권한을 바꾸거나 다른 키를 사용하세요. 그때까지 이 모델을 쓰는 에이전트는 답할 수 없어요.';
 
   @override
   String accountsCreditTitle(String company) {
