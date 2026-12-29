@@ -120,6 +120,8 @@ void main() {
   });
 
   group('commands', () {
+    setUp(() => chat.commandOptions = const [CommandOption(name: 'sh')]);
+
     testWidgets('the notice of a summary opens it', (tester) async {
       show(const [
         ChatNotice(
