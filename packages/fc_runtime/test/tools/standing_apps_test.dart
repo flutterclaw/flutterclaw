@@ -10,7 +10,8 @@ const HostTool _screen = HostTool(
     risk: ToolRisk.control,
     hasUntrustedOutput: true,
   ),
-  actionRisks: {'look': ToolRisk.write},
+  actionRisks: {'look': ToolRisk.write, 'pay': ToolRisk.spend},
+  namingAction: 'open_app',
 );
 
 void main() {
@@ -93,6 +94,22 @@ void main() {
       final result = await fixture.call('screen', {'action': 'look'}, here);
       expect(result.isError, isFalse);
       expect(result.text, isNot(contains('same result')));
+    }
+  });
+
+  test('about money its owner is asked in a chat as well, each time', () async {
+    final chat = CallOptions(by: ownerDm, sessionId: fixture.session());
+    for (var i = 0; i < 2; i++) {
+      fixture.gate.requests.clear();
+      final result = await fixture.call('screen', {
+        'action': 'pay',
+        'n': i,
+      }, chat);
+      expect(result.wasExecuted, isTrue);
+      expect(fixture.gate.requests.single.choices, [
+        ApprovalChoice.once,
+        ApprovalChoice.deny,
+      ]);
     }
   });
 }

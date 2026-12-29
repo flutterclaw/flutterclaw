@@ -251,8 +251,8 @@ final class ApprovalRule {
   final String agentId;
   final String toolName;
 
-  /// Matches `ToolActionSummary.scope`. Empty for a rule of a routine, which
-  /// covers everything the tool does there.
+  /// Matches `ToolActionSummary.scope` or one of its `grants`. Empty for a rule
+  /// of a routine that covers everything the tool does there.
   final String scope;
   final String label;
   final DateTime createdAt;

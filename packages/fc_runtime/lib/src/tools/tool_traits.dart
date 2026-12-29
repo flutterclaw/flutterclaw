@@ -120,6 +120,12 @@ abstract interface class MayBeOwnerOnly {
   bool get isOwnerOnly;
 }
 
+/// A tool that uses things the user allows by name, such as apps.
+abstract interface class UsesNamedThings {
+  /// The first word of the scopes that name them, or null where there are none.
+  String? get namingAction;
+}
+
 /// A tool that can say why it is not available.
 abstract interface class ExplainsAbsence {
   String? get absenceReason;
@@ -130,6 +136,11 @@ extension ToolFacts on Tool {
     OwnerOnly() => true,
     final MayBeOwnerOnly tool => tool.isOwnerOnly,
     _ => false,
+  };
+
+  String? get namingAction => switch (this) {
+    final UsesNamedThings tool => tool.namingAction,
+    _ => null,
   };
 
   bool needsForegroundFor(JsonMap arguments) => switch (this) {

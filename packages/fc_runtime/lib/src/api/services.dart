@@ -208,11 +208,16 @@ abstract interface class ToolService {
   /// [removeRule] takes it back, and it ends with the routine. Allowing it twice
   /// returns the same rule.
   ///
+  /// A tool that uses things the user allows by name needs [only], which is one
+  /// of these: a scope of its [ToolActionSummary.grants] with its words. Others
+  /// are allowed as a whole.
+  ///
   /// It loosens nothing else: a tool that no routine may use is refused with
   /// `permission_denied`, as is a caller that may not administer.
   Future<ApprovalRule> allowInRoutine(
     String routineId,
     String toolName, {
+    ({String scope, String label})? only,
     Principal by = Principal.owner,
   });
 

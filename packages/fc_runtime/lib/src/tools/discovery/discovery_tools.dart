@@ -32,7 +32,8 @@ final class ToolSearchTool extends Tool {
         'sandbox, HTTP requests, past conversations, routines and reminders, '
         'subagents, todo lists, sending messages, looking at images, managing '
         'skills, the functions of this phone such as calendar, contacts, '
-        'location, camera and notifications, and servers the user connected. '
+        'location, camera and notifications, operating other apps on its '
+        'screen where that is possible, and servers the user connected. '
         'Never say that you cannot do something before searching here. Send '
         'one query per capability, then load the schemas with tool_describe '
         'and run them with tool_call.',

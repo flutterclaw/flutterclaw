@@ -227,6 +227,7 @@ final class LocalTools implements ToolService, ToolBox {
   Future<ApprovalRule> allowInRoutine(
     String routineId,
     String toolName, {
+    ({String scope, String label})? only,
     Principal by = Principal.owner,
   }) async {
     final job = _kernel.cron.find(routineId);
@@ -235,7 +236,9 @@ final class LocalTools implements ToolService, ToolBox {
     final tool = _toolsFor(agent.id)[toolName];
     if (tool == null) throw notFound('tool', 'No tool "$toolName".');
     final mayAllow = _kernel.interactions.mayAdminister(by);
-    if (!mayAllow || !_policy.canAllowInRoutines(tool, agent)) {
+    if (!mayAllow ||
+        !_policy.canAllowInRoutines(tool, agent) ||
+        (only == null) != (tool.namingAction == null)) {
       throw RuntimeRefusal(
         RefusalReason.permissionDenied,
         detail: mayAllow
@@ -243,7 +246,7 @@ final class LocalTools implements ToolService, ToolBox {
             : 'Only the owner can give permissions.',
       );
     }
-    final scope = ToolPolicy.routineScopeOf(tool);
+    final scope = only?.scope ?? ToolPolicy.routineScopeOf(tool);
     ApprovalRule? known() => rules(agentId: agent.id)
         .where(
           (rule) =>
@@ -260,7 +263,7 @@ final class LocalTools implements ToolService, ToolBox {
         routineId: job.id,
         toolName: tool.name,
         scope: scope,
-        label: '${tool.name} in the routine "${job.name}"',
+        label: only?.label ?? '${tool.name} in the routine "${job.name}"',
         createdAt: _kernel.now,
       ),
     );
@@ -317,9 +320,16 @@ final class LocalTools implements ToolService, ToolBox {
     if (_kernel.mcp case final McpToolSource mcp) {
       await mcp.prepare(agent.id, context.cancel);
     }
+    // What became usable after the conversation began is not in its list, which
+    // stays the same until it ends.
+    final sessionId = context.sessionId;
+    final listed = sessionId == null
+        ? null
+        : _kernel.store.sessions.frame(sessionId).toolNames;
     return [
       for (final tool in _toolsFor(agent.id).values)
-        if (!tool.descriptor.isEager &&
+        if ((!tool.descriptor.isEager ||
+                listed != null && !listed.contains(tool.name)) &&
             tool.isAvailable(context.principal) &&
             _policy.mayOffer(
               tool,

@@ -19,7 +19,8 @@ final class HostToolAdapter extends Tool
         HasVariableNeeds,
         LooksUpCalls,
         MayBeOwnerOnly,
-        OpensAddresses {
+        OpensAddresses,
+        UsesNamedThings {
   HostToolAdapter(
     this.tool,
     this._provider, {
@@ -44,6 +45,9 @@ final class HostToolAdapter extends Tool
 
   @override
   bool get isOwnerOnly => tool.isOwnerOnly;
+
+  @override
+  String? get namingAction => tool.namingAction;
 
   @override
   ToolRisk get lowestRisk => [

@@ -125,6 +125,8 @@ final class HostTool {
     this.isOwnerOnly = false,
     this.addressArgument,
     this.pageTextArgument,
+    this.note,
+    this.namingAction,
   });
 
   /// Its risk is that of the worst call.
@@ -152,6 +154,20 @@ final class HostTool {
   final String? pageTextArgument;
   final bool isAvailable;
   final String? unavailableReason;
+
+  /// What the agent has to know about the tool from the start, in one line of
+  /// its prompt: what it is for, or how the user can switch on what is missing.
+  /// Also shown for a tool that is not available.
+  final String? note;
+
+  /// For a tool that uses things the user allows by name, the action that names
+  /// them. The [ToolActionSummary.grants] of such a call are scopes that begin
+  /// with this word.
+  ///
+  /// A routine may use such a tool only with what the user has named for it, or
+  /// for good, whatever else is allowed. In a chat of its owner the tool may
+  /// ask even about spending.
+  final String? namingAction;
 }
 
 /// How one action of a [HostTool] differs from its descriptor, which describes

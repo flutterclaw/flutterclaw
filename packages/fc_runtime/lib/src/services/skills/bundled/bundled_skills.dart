@@ -1,4 +1,5 @@
 import 'everyday_skills.dart';
+import 'phone_skills.dart';
 import 'tool_skills.dart';
 
 /// A skill that ships with the app. It is not written to disk: an update of the
@@ -15,5 +16,6 @@ const Map<String, BundledSkill> bundledSkills = {
   'file-manager': (category: 'tools', text: fileManagerSkill),
   'health-analyst': (category: 'tools', text: healthAnalystSkill),
   'memory-manager': (category: 'tools', text: memoryManagerSkill),
+  'use-the-phone': (category: 'tools', text: useThePhoneSkill),
   'web-search': (category: 'tools', text: webSearchSkill),
 };

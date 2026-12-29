@@ -74,6 +74,9 @@ final class ToolPolicy {
         rule == RuleEffect.ask && !_kernel.interactions.canAsk(by)) {
       return false;
     }
+    if (origin.surface == Surface.scheduled && tool.namingAction != null) {
+      return _hasNames(tool, agent.id, job);
+    }
     final risk = _riskFor(
       origin,
       tool,
@@ -81,7 +84,7 @@ final class ToolPolicy {
           ? (tool as HasVariableRisk).lowestRisk
           : descriptor.risk,
     );
-    switch (policyOf(origin.surface, risk)) {
+    switch (_answerFor(origin.surface, tool, risk)) {
       case PolicyAnswer.allow:
         return true;
       case PolicyAnswer.deny:
@@ -122,6 +125,31 @@ final class ToolPolicy {
     return (descriptor.surfaces?.contains(Surface.scheduled) ?? true) &&
         policyOf(Surface.scheduled, risk) != PolicyAnswer.deny;
   }
+
+  /// The table, and what differs from it where the user allows things by name: a
+  /// routine may use what was named beforehand, and a chat of the owner may be
+  /// asked about money, because the card says what is paid.
+  static PolicyAnswer _answerFor(Surface surface, Tool tool, ToolRisk risk) =>
+      switch ((surface, risk)) {
+        (Surface.scheduled, ToolRisk.control) when tool.namingAction != null =>
+          PolicyAnswer.onlyIfAllowed,
+        (Surface.directMessage, ToolRisk.spend)
+            when tool.namingAction != null =>
+          PolicyAnswer.ask,
+        _ => policyOf(surface, risk),
+      };
+
+  /// Whether the user has named anything [tool] may use in the routine [jobId].
+  bool _hasNames(Tool tool, String agentId, String? jobId) => _kernel
+      .store
+      .rules
+      .all(agentId: agentId)
+      .any(
+        (rule) =>
+            rule.toolName == tool.name &&
+            rule.scope.startsWith('${tool.namingAction} ') &&
+            (rule.routineId == null || rule.routineId == jobId),
+      );
 
   /// [permission], which is about [tool], with what keeps it from having an effect.
   ApprovalRule tell(ApprovalRule permission, Tool tool, AgentProfile agent) =>
@@ -205,7 +233,7 @@ final class ToolPolicy {
     ];
 
     final risk = _riskFor(origin, tool, tool.riskOf(arguments));
-    final table = policyOf(origin.surface, risk);
+    final table = _answerFor(origin.surface, tool, risk);
     if (table == PolicyAnswer.deny) {
       return CallRefused(_notFromHere(tool.name, origin.surface));
     }
@@ -218,7 +246,23 @@ final class ToolPolicy {
       devices: floor.devices,
     );
     final canLookUp = described == null && tool is LooksUpCalls;
+    final routineId = _routineOf(origin);
+    // A routine keeps to what was named, so nothing else counts for it.
+    final isByName =
+        tool.namingAction != null && origin.surface == Surface.scheduled;
+    bool isNamedIn(String scope) =>
+        routineId != null &&
+        _namesFor(scope).any(
+          (name) => _kernel.store.rules.allows(
+            agentId: agent.id,
+            toolName: tool.name,
+            scope: name,
+            jobId: routineId,
+            now: _kernel.now,
+          ),
+        );
     bool isKept(String scope) =>
+        isByName && isNamedIn(scope) ||
         state.isGranted(tool.name, scope) ||
         state.isGrantedFor(context.turnId, tool.name, scope) ||
         ((origin.isOwner || origin.surface == Surface.scheduled) &&
@@ -240,7 +284,8 @@ final class ToolPolicy {
     final isAllowedInRoutine =
         risk != ToolRisk.spend &&
         rule != RuleEffect.ask &&
-        switch (_routineOf(origin)) {
+        !isByName &&
+        switch (routineId) {
           final jobId? => _kernel.store.rules.allows(
             agentId: agent.id,
             toolName: tool.name,
@@ -253,18 +298,20 @@ final class ToolPolicy {
     final isUserRule =
         rule == RuleEffect.allow &&
         risk != ToolRisk.spend &&
+        !isByName &&
         (origin.isOwner || origin.surface == Surface.scheduled);
 
     if (table == PolicyAnswer.onlyIfAllowed &&
         !hasStoredAnswer &&
         !isUserRule &&
         !isAllowedInRoutine &&
-        !_isNamedForRoutine(tool, origin)) {
+        (isByName || !_isNamedForRoutine(tool, origin))) {
       if (canLookUp &&
           (tool as LooksUpCalls).looksUpScope &&
           risk != ToolRisk.spend &&
           rule != RuleEffect.ask &&
-          _hasStoredRule(agent.id, tool.name)) {
+          (_hasStoredRule(agent.id, tool.name) ||
+              isByName && _hasNames(tool, agent.id, routineId))) {
         return const CallNeedsLookUp();
       }
       return CallRefused(
@@ -476,6 +523,13 @@ final class ToolPolicy {
         (toolset == 'discovery' && toolsets.isNotEmpty);
   }
 
+  /// The names that cover [scope]: itself, and what it is in. Whoever lets a
+  /// routine send with an app lets it send to everybody there.
+  static Iterable<String> _namesFor(String scope) => {
+    scope,
+    scope.split(' ').take(2).join(' '),
+  };
+
   static String _notFromHere(String tool, Surface surface) =>
       '$tool is not available ${switch (surface) {
         Surface.group => 'in group conversations',
@@ -514,7 +568,8 @@ final class ToolPolicy {
             (rule) =>
                 rule.routineId == jobId &&
                 rule.toolName == tool.name &&
-                rule.scope == routineScopeOf(tool),
+                (tool.namingAction != null ||
+                    rule.scope == routineScopeOf(tool)),
           );
 
   /// What a permission for a routine covers: everything the tool does, as long
