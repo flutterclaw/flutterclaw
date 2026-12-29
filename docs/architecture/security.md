@@ -358,6 +358,12 @@ administer: neither a message nor a member of a group can do it. When the app as
 these is you, compare the id, or the code of the request with the one in your own chat. After the
 update from version 1 that question can name people who are not let in, because everybody could write to it.
 
+Where a person has several ids, such as a number and one without it, each counts that the messenger gives with the message.
+A number can change hands, so a message is never judged by the ids of an earlier one. What the phone remembers of them
+(`KnownPeople`) only says where to find whoever is in the settings, such as the chat with the owner. There too an id belongs to the one
+who wrote with it last, and to nobody once they write without it. The @username of Telegram counts nowhere, because
+somebody else can have it tomorrow.
+
 A person who may write to the agent can still pass on the words of others. What they
 forward or quote reaches the model marked as text from elsewhere, and what the agent
 wants to do in such a turn is judged as after reading a web page.

@@ -12,22 +12,26 @@ import '../api/prompt.dart';
 /// one with somebody who may still write, if the user has let them in. Where
 /// they have said who they are, no other chat counts.
 ///
-/// [channels] are the settings of the messengers. [isWith] says whether a chat
-/// of Discord or Slack is known to be private and with a person: there it has
-/// another id than they have, and version 1 did not write down who it was.
+/// [channels] are the settings of the messengers. [isWith] says whether a chat is
+/// known to be private and with a person, though it has another id than they
+/// have. On Discord and Slack that is always so, and version 1 did not write down
+/// who it was. On Signal and WhatsApp the settings can name them by another id
+/// than version 1 did.
 DeliveryTarget? chatForResults(
   List<DeliveryTarget> chats, {
   required JsonMap channels,
   required bool Function(DeliveryTarget chat, String person) isWith,
 }) {
-  final possible = <DeliveryTarget>[];
+  // One for each person: version 1 could have two chats with somebody who has
+  // two ids. They are in the one used last.
+  final possible = <(String channel, String person), DeliveryTarget>{};
   var hasOthers = false;
   for (final chat in chats) {
     final channel = channels.object(chat.channel);
     if (channel == null || !channel.flag('enabled')) continue;
     final isNamedApart = const {'discord', 'slack'}.contains(chat.channel);
     bool isOf(String person) =>
-        isNamedApart ? isWith(chat, person) : _isSame(chat.chatId, person);
+        !isNamedApart && _isSame(chat.chatId, person) || isWith(chat, person);
     if (_ownersIn(channel) case final owners?) {
       if (owners.any(isOf)) return chat;
       continue;
@@ -36,9 +40,12 @@ DeliveryTarget? chatForResults(
     if (policy == 'off') continue;
     final people = _idsIn(channel['allow_from']);
     final isSingle = people.length == 1;
+    final person = people.where(isOf).firstOrNull;
     if (!isNamedApart) {
-      if (people.any(isOf)) {
-        if (isSingle || !_isNewLink(channel)) possible.add(chat);
+      if (person != null) {
+        if (isSingle || !_isNewLink(channel)) {
+          possible.putIfAbsent((chat.channel, person), () => chat);
+        }
       } else if (policy == 'open') {
         hasOthers = true;
       }
@@ -51,9 +58,11 @@ DeliveryTarget? chatForResults(
     if (!isAlone && !isSingle) continue;
     // Slack at least says which of its chats are private.
     final isClear = chat.channel == 'slack' && isAlone && isSingle;
-    if (isClear || people.any(isOf)) possible.add(chat);
+    if (isClear || person != null) {
+      possible.putIfAbsent((chat.channel, person ?? people.single), () => chat);
+    }
   }
-  return possible.length == 1 && !hasOthers ? possible.single : null;
+  return possible.length == 1 && !hasOthers ? possible.values.single : null;
 }
 
 /// The accounts that the user has called their own, or null if they have not

@@ -835,6 +835,14 @@ own:
 | `show_progress` | on | Show in the chat what the agent writes while it works. What it says before it uses a tool stays as a message without sound. A message it takes on is marked with eyes, where the messenger has reactions |
 | `voice_replies` | on | A voice note is also answered with a voice message, spoken by the voice of the phone. Answers over 3000 characters, or with sound of their own, are only written |
 
+Somebody can have several ids, such as a number and one without it on Signal and WhatsApp, and on Discord and Slack a
+private chat has an id of its own. The settings may name them by any id that comes with their messages, and stay as they were
+typed. A channel learns from the messages what belongs together, and keeps it for whoever is in its settings (`KnownPeople`).
+`ChannelHub.idsOf` tells the runtime. So the chat with the user is known (`ownersChat`) before they write again, also after a
+restart: for `send_message` to the bare name of a messenger, `/handoff`, questions about something in a group, the results of
+routines and the home of Hermes clients. A routine knows in the same way whom it may write to because they are let in. Which ids
+count is in [security.md](security.md#channels).
+
 A messenger without a token is linked: its own app confirms this phone as another device.
 `ChannelHub.link` makes such a link and tells each step, first a `ShowLinkCode` or one
 `ShowLinkQr` after the other, then `LinkConfirming`, and at the end `ChannelLinked`. Only then are the
