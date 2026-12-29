@@ -22,6 +22,7 @@ import 'files/patch_tool.dart';
 import 'files/read_file_tool.dart';
 import 'files/search_files_tool.dart';
 import 'files/write_file_tool.dart';
+import 'net/home_hosts.dart';
 import 'net/safe_http.dart';
 import 'pipeline/result_shaper.dart';
 import 'policy/session_state.dart';
@@ -51,7 +52,7 @@ List<Tool> builtInTools(
     SearchFilesTool(shaper),
     WebSearchTool(kernel, http),
     WebExtractTool(kernel, http, shaper),
-    HttpRequestTool(http),
+    HttpRequestTool(http, HomeHosts.of(kernel)),
     WebDownloadTool(kernel, http),
     MemoryTool(kernel),
     SessionSearchTool(kernel),

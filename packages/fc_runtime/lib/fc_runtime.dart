@@ -55,6 +55,7 @@ export 'src/services/memory/memory_text.dart' show memorySize;
 export 'src/store/state_db.dart' show isSoundDatabase;
 export 'src/tools/files/workspace_path.dart';
 export 'src/tools/net/address_guard.dart';
+export 'src/tools/net/home_hosts.dart';
 export 'src/tools/net/safe_http.dart'
     show
         ConfiguredReach,
