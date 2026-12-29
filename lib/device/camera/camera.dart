@@ -144,6 +144,7 @@ final class DeviceCamera implements Camera {
   @override
   Future<PhoneFile?> letUserTake({
     bool isVideo = false,
+    Duration? maxLength,
     int maxSize = 1600,
     double quality = 0.85,
   }) => _run('open the camera', () async {
@@ -151,7 +152,7 @@ final class DeviceCamera implements Camera {
     _claim();
     try {
       final picked = isVideo
-          ? await _picker.takeVideo()
+          ? await _picker.takeVideo(maxLength: maxLength)
           : await _picker.takePhoto(
               maxSize: maxSize,
               quality: jpegQuality(quality),

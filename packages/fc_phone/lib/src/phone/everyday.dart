@@ -78,8 +78,13 @@ abstract interface class Player {
   /// that is over: the sound of other apps cannot be moved.
   Future<void> seek(Duration place);
 
-  /// Between 0 and 1. Null where an app cannot tell or change it.
+  /// The volume of the phone, between 0 and 1. Null where an app cannot tell or
+  /// change it.
   Future<double?> volume([double? value]);
+
+  /// The volume of what is given to [play], also of what comes later, between 0
+  /// and 1. The volume of the phone stays as it is.
+  Future<double> ownVolume([double? value]);
 }
 
 enum MediaKey { play, pause, playPause, next, previous, stop }
@@ -93,12 +98,16 @@ abstract interface class Doors {
   Future<void> open(Uri address);
 
   /// Shows the sheet of the system to share something. Returns false when the
-  /// user closed it.
+  /// user closed it. [subject] is for apps that know one, such as e-mail.
   ///
   /// A program in the sandbox could put a link to something else in the place of
   /// one of [paths] while the sheet is open, so what is shared are copies, or
   /// links are not followed.
-  Future<bool> share({String? text, List<String> paths = const []});
+  Future<bool> share({
+    String? text,
+    String? subject,
+    List<String> paths = const [],
+  });
 
   /// Lets the user choose files. Empty when they closed it.
   Future<List<PhoneFile>> pickFiles({bool many = true});

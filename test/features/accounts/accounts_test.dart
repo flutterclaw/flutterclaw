@@ -295,10 +295,9 @@ void main() {
       final second = words.accountsProofKey('zz81');
       expect(find.text(second), findsOneWidget);
       expect(find.text(words.accountsKeyFirst), findsOneWidget);
-      await _tap(
-        tester,
-        find.bySemanticsLabel(words.accountsKeyRemove(second)),
-      );
+      final more = find.bySemanticsLabel(words.accountsKeyMore(second));
+      await _tap(tester, more);
+      await _tap(tester, find.text(words.accountsKeyRemove(second)));
       expect(
         find.text(words.accountsKeyRemoveText(second, 'OpenAI')),
         findsOneWidget,
@@ -307,12 +306,57 @@ void main() {
       expect(app.thisPhone.calls, contains('remove b of openai'));
       expect(find.text(second), findsNothing);
       // The last one goes only with the account.
-      expect(
-        find.bySemanticsLabel(
-          words.accountsKeyRemove(words.accountsProofKey('9xQ2')),
+      final first = words.accountsProofKey('9xQ2');
+      await _tap(tester, find.bySemanticsLabel(words.accountsKeyMore(first)));
+      expect(find.text(words.appRename), findsOneWidget);
+      expect(find.text(words.accountsKeyPause), findsNothing);
+      expect(find.text(words.accountsKeyRemove(first)), findsNothing);
+    });
+
+    testWidgets('a key gets a name, a pause, and says why it rests', (
+      tester,
+    ) async {
+      final app = accountsApp();
+      putAccount(
+        app,
+        accountNamed(
+          'openai',
+          'OpenAI',
+          isConnected: true,
+          keyEnd: '9xQ2',
+          keys: [
+            keyNamed(
+              'a',
+              keyEnd: '9xQ2',
+              rest: (
+                until: app.now.add(const Duration(minutes: 30)),
+                failure: LlmFailure.rateLimit,
+              ),
+            ),
+            keyNamed('b', keyEnd: 'zz81'),
+          ],
         ),
-        findsNothing,
       );
+      await app.pump(tester, at: _one('openai'), look: tall);
+      expect(
+        find.textContaining(words.accountsKeyRestsLimit('').trim()),
+        findsOneWidget,
+      );
+      final second = words.accountsProofKey('zz81');
+      Future<void> choose(String label) async {
+        await _tap(tester, find.bySemanticsLabel(RegExp('zz81\$')).last);
+        await _tap(tester, find.text(label));
+      }
+
+      await choose(words.accountsKeyPause);
+      expect(app.thisPhone.calls, contains('change b of openai: paused true'));
+      expect(find.text(words.accountsKeyPaused), findsOneWidget);
+      await choose(words.accountsKeyResume);
+      expect(find.text(words.accountsKeyPaused), findsNothing);
+      await choose(words.appRename);
+      await tester.enterText(find.byType(EditableText).last, 'Work');
+      await _tap(tester, find.text(words.appSave));
+      expect(find.text('Work · $second'), findsOneWidget);
     });
 
     testWidgets('another key joins as a reserve', (tester) async {
@@ -322,16 +366,22 @@ void main() {
       final add = find.widgetWithText(FcButton, words.accountsKeyAdd);
       expect(tester.widget<FcButton>(add).onPressed, isNull);
       await tester.enterText(
-        find.byType(EditableText).last,
+        find
+            .byType(EditableText)
+            .at(find.byType(EditableText).evaluate().length - 2),
         'sk-ant-api03-abcdWXYZ',
       );
+      await tester.enterText(find.byType(EditableText).last, 'Work');
       await tester.pumpAndSettle();
       app.thisPhone.nextTrouble = const Trouble(TroubleKind.rejected);
       await _tap(tester, add);
       expect(find.text(words.accountsKeyNotTaken('Anthropic')), findsOneWidget);
       await _tap(tester, add);
       expect(app.thisPhone.calls, contains('connect anthropic in reserve'));
-      expect(find.text(words.accountsProofKey('WXYZ')), findsOneWidget);
+      expect(
+        find.text('Work · ${words.accountsProofKey('WXYZ')}'),
+        findsOneWidget,
+      );
       // Of the header and of the list.
       expect(find.text(words.accountsProofKey('3fA9')), findsNWidgets(2));
     });

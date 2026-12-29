@@ -87,6 +87,7 @@ final class _Stage implements CameraStage {
 
 final class _Picker implements SystemPicker {
   Picked? photo;
+  final List<Duration?> lengths = [];
 
   @override
   Future<Picked?> takePhoto({
@@ -95,7 +96,10 @@ final class _Picker implements SystemPicker {
   }) async => photo;
 
   @override
-  Future<Picked?> takeVideo() async => null;
+  Future<Picked?> takeVideo({Duration? maxLength}) async {
+    lengths.add(maxLength);
+    return null;
+  }
 
   @override
   Future<List<Picked>> choosePhotos({
@@ -108,11 +112,13 @@ final class _Picker implements SystemPicker {
 void main() {
   late Directory folder;
   late _Hardware hardware;
+  late _Picker picker;
   late _Stage stage;
   var isOnScreen = true;
   var isHearing = false;
 
   setUp(() {
+    picker = _Picker();
     folder = Directory.systemTemp.createTempSync('camera');
     hardware = _Hardware(folder);
     stage = _Stage();
@@ -124,7 +130,7 @@ void main() {
   DeviceCamera camera() => DeviceCamera(
     hardware: hardware,
     stage: stage,
-    picker: _Picker(),
+    picker: picker,
     files: PictureFiles(TemporaryFiles(base: () async => folder)),
     abilities: {PhoneAbility.camera},
     isOnScreen: () => isOnScreen,
@@ -211,6 +217,12 @@ void main() {
     hardware.held!.complete();
     await first;
     expect(await phone.letUserTake(), isNull);
+  });
+
+  test('the camera app hears how long a video may be', () async {
+    const longest = Duration(minutes: 10);
+    await camera().letUserTake(isVideo: true, maxLength: longest);
+    expect(picker.lengths, [longest]);
   });
 
   test('nothing happens off screen', () async {

@@ -16,6 +16,12 @@ final class CameraTool extends PhoneTool {
   const CameraTool();
 
   static const int _maxSize = 1600;
+
+  /// In seconds. The camera of iOS takes no longer ones either.
+  static const int _maxVideo = 600;
+
+  /// Room for the longest one in the quality of today's cameras.
+  static const int _maxVideoBytes = 4 << 30;
   static const String _folder = 'photos';
 
   static List<String> _actions(Phone phone) => [
@@ -61,7 +67,8 @@ final class CameraTool extends PhoneTool {
         risk: ToolRisk.write,
         hasUntrustedOutput: true,
         needsForeground: true,
-        timeout: const Duration(minutes: 10),
+        // The longest video, and time to begin.
+        timeout: const Duration(minutes: 20),
         pathArguments: const ['path'],
         description:
             'Pictures; you see them and they are saved in the workspace. '
@@ -75,6 +82,7 @@ final class CameraTool extends PhoneTool {
             'action': action(actions),
             'side': choice(const ['back', 'front'], 'snap'),
             'video': boolean('take: a video instead'),
+            'seconds': integer('take: the longest a video may be, to 600'),
             'limit': integer('photos, pick: 1 to 5, default 1'),
             'path': string('read_code: the picture'),
           },
@@ -92,9 +100,14 @@ final class CameraTool extends PhoneTool {
     switch (action) {
       case 'take':
         final isVideo = args.flag('video') ?? false;
+        final longest = _longest(args);
         await request.need(PhoneAbility.camera);
         final taken = await request.wait(
-          request.phone.camera.letUserTake(isVideo: isVideo, maxSize: _maxSize),
+          request.phone.camera.letUserTake(
+            isVideo: isVideo,
+            maxLength: longest == null ? null : Duration(seconds: longest),
+            maxSize: _maxSize,
+          ),
           discard: _discardOne,
         );
         return _pictures(
@@ -102,6 +115,7 @@ final class CameraTool extends PhoneTool {
           [?taken],
           stem: isVideo ? 'video' : 'photo',
           none: 'The user closed the camera without taking anything.',
+          maxBytes: isVideo ? _maxVideoBytes : maxIncomingBytes,
         );
       case 'snap':
         final side = args.choice('side', const ['back', 'front'], 'back');
@@ -168,6 +182,11 @@ final class CameraTool extends PhoneTool {
     }
   }
 
+  /// The most seconds of a video, when the agent said how many.
+  static int? _longest(Arguments args) => args.flag('video') ?? false
+      ? args.integer('seconds', min: 1, max: _maxVideo)
+      : null;
+
   static void _discardOne(PhoneFile? file) {
     if (file != null) WorkspaceFolder.discard(file);
   }
@@ -181,9 +200,16 @@ final class CameraTool extends PhoneTool {
     required String stem,
     required String none,
     String? note,
+    int maxBytes = maxIncomingBytes,
   }) async {
     if (files.isEmpty) return ToolResult(text: none);
-    final taken = await takeIn(request, files, folder: _folder, stem: stem);
+    final taken = await takeIn(
+      request,
+      files,
+      folder: _folder,
+      stem: stem,
+      maxBytes: maxBytes,
+    );
     return ToolResult(
       text: canonicalJson({'files': taken.files, 'note': ?note}),
       media: taken.media,
@@ -207,6 +233,10 @@ final class CameraTool extends PhoneTool {
             : say('Ask you to take a photo'),
         operation: action,
         explanation: say('The camera opens. You take it, or close the camera.'),
+        lines: [
+          if (_longest(args) case final seconds?)
+            say('At most {count} seconds', {'count': seconds}),
+        ],
         always: (scope: 'take', label: say('asking you to take a photo')),
       ),
       // What is in front of the lens is different every time.

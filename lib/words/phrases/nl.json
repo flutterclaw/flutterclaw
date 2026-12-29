@@ -717,7 +717,6 @@
   "Making pictures": "Afbeeldingen maken",
   "Who makes them": "Wie ze maakt",
   "Id of an AI provider: openai, gemini, openrouter or xai. auto takes the first connected account that can. off never makes pictures.": "Id van een AI-aanbieder: openai, gemini, openrouter of xai. auto neemt het eerste gekoppelde account dat het kan. off maakt nooit afbeeldingen.",
-  "Which model of this AI provider makes pictures. Without it, a good one is chosen.": "Welk model van deze AI-aanbieder afbeeldingen maakt. Zonder dit wordt een goed model gekozen.",
   "Voice calls": "Spraakgesprekken",
   "Talking with an agent over an open connection, in which the AI provider itself hears and speaks.": "Praten met een agent via een open verbinding, waarbij de AI-aanbieder zelf hoort en spreekt.",
   "Who holds them": "Wie ze voert",

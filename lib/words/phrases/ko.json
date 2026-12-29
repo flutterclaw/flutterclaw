@@ -717,7 +717,6 @@
   "Making pictures": "이미지 만들기",
   "Who makes them": "이미지를 만들 서비스",
   "Id of an AI provider: openai, gemini, openrouter or xai. auto takes the first connected account that can. off never makes pictures.": "AI 제공업체의 ID예요. openai, gemini, openrouter, xai 중 하나를 입력해요. auto는 연결된 계정 중 가능한 첫 번째를 써요. off는 이미지를 절대 만들지 않아요.",
-  "Which model of this AI provider makes pictures. Without it, a good one is chosen.": "이미지를 만들 때 쓰는 이 AI 제공업체의 모델이에요. 지정하지 않으면 적합한 모델을 골라요.",
   "Voice calls": "음성 통화",
   "Talking with an agent over an open connection, in which the AI provider itself hears and speaks.": "AI 제공업체가 직접 듣고 말하는 지속 연결로 에이전트와 대화해요.",
   "Who holds them": "통화를 맡는 곳",

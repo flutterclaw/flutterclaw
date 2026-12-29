@@ -13,7 +13,10 @@ import '../../../app/state/live_watch.dart';
 import '../../../local/this_phone.dart';
 import '../../../words/words.dart';
 import 'changes.dart';
+import 'rule_choice_row.dart';
+import 'rule_choices.dart';
 import 'rule_row.dart';
+import 'rules_of_set.dart';
 
 /// Leads to the rules that hold for every agent of this phone, and says which there
 /// are. [agentId] is one of them: all know the same sets of tools.
@@ -75,21 +78,15 @@ class _RulesSheetState extends ConsumerState<_RulesSheet> with Acting {
     if (isBusy()) return;
     if (effect == RuleEffect.allow) {
       final words = context.words;
-      final isSure = await showFcConfirm(
+      final isSure = await confirmAllowed(
         context,
-        title: words.agentsRuleAllowTitle(words.toolset(toolset)),
-        // The name alone does not tell all that would be allowed.
-        message: [
-          ?words.aboutToolset(toolset),
-          words.agentsRuleAllowWarning,
-        ].join('\n\n'),
-        confirm: words.agentsRuleAllow,
-        destructive: true,
+        words.toolset(toolset),
+        about: words.aboutToolset(toolset),
       );
       if (!isSure || !mounted) return;
     }
     _changing = toolset;
-    await act(() => _settings.setToolRule(toolset, effect?.name));
+    await act(() => _settings.changeToolRules({toolset: effect?.name}));
   }
 
   Future<void> _remove(String about) async {
@@ -110,20 +107,6 @@ class _RulesSheetState extends ConsumerState<_RulesSheet> with Acting {
       onAction: () =>
           attempt(last, () => settings.putBackToolRule(about, effect)),
     );
-  }
-
-  /// What all rules together say about every tool of [toolset]. Null when they do
-  /// not say the same about all of them, or nothing.
-  static RuleEffect? _decided(
-    ToolRules rules,
-    AgentTools tools,
-    String toolset,
-  ) {
-    final effects = {
-      for (final tool in tools.tools)
-        if (tool.descriptor.toolset == toolset) rules.effectOn(tool.descriptor),
-    };
-    return effects.length == 1 ? effects.single : null;
   }
 
   @override
@@ -148,9 +131,18 @@ class _RulesSheetState extends ConsumerState<_RulesSheet> with Acting {
                     (id != 'terminal' || linux is! LinuxUnsupported))
                   id,
             ];
+            final choices = {
+              for (final id in sets) id: choicesIn(id, tools, words),
+            };
+            // These are shown with their set.
+            final single = {
+              for (final choice in choices.values.expand((it) => it))
+                if (choice.hasOneRule(rules))
+                  for (final tool in choice.tools) tool.name,
+            };
             final others = [
               for (final about in rules.keys)
-                if (!sets.contains(about)) about,
+                if (!sets.contains(about) && !single.contains(about)) about,
             ];
             return FcSliverGroup(
               slivers: [
@@ -178,13 +170,35 @@ class _RulesSheetState extends ConsumerState<_RulesSheet> with Acting {
                   itemCount: sets.length,
                   itemBuilder: (context, index) {
                     final id = sets[index];
-                    return _SetRow(
+                    final decided = decidedOn([
+                      for (final tool in tools.tools)
+                        if (tool.descriptor.toolset == id) tool.descriptor,
+                    ], read);
+                    if (choices[id]!.isNotEmpty) {
+                      return FcRow(
+                        key: ValueKey(id),
+                        icon: iconOfToolset(id),
+                        title: words.toolset(id),
+                        subtitle: words.aboutToolset(id),
+                        value: decided.differs
+                            ? words.agentsRulesDiffer
+                            : words.ruleChoice(decided.effect),
+                        onTap: () => showFcSheet<void>(
+                          context,
+                          title: words.toolset(id),
+                          builder: (_) => RulesOfSet(id, tools: tools),
+                        ),
+                      );
+                    }
+                    return RuleChoiceRow(
                       key: ValueKey(id),
-                      toolset: id,
+                      icon: iconOfToolset(id),
+                      title: words.toolset(id),
+                      about: words.aboutToolset(id),
                       effect: rules.containsKey(id)
                           ? RuleEffect.of(rules[id])
                           : null,
-                      decided: _decided(read, tools, id),
+                      decided: decided.effect,
                       isBusy: isBusy() && _changing == id,
                       onRule: (effect) => unawaited(_rule(id, effect)),
                     );
@@ -195,67 +209,6 @@ class _RulesSheetState extends ConsumerState<_RulesSheet> with Acting {
           },
         ),
       ],
-    );
-  }
-}
-
-/// A set of tools and what is decided about it.
-class _SetRow extends StatelessWidget {
-  const _SetRow({
-    required this.toolset,
-    required this.effect,
-    required this.decided,
-    required this.isBusy,
-    required this.onRule,
-    super.key,
-  });
-
-  final String toolset;
-
-  /// Null without a rule.
-  final RuleEffect? effect;
-
-  /// What counts for all of it, which can come from another rule.
-  final RuleEffect? decided;
-  final bool isBusy;
-  final ValueChanged<RuleEffect?> onRule;
-
-  @override
-  Widget build(BuildContext context) {
-    final words = context.words;
-    return FcMenu(
-      actions: [
-        for (final choice in [null, ...RuleEffect.values])
-          FcAction(
-            label: words.ruleChoice(choice),
-            subtitle: switch (choice) {
-              null => words.agentsRuleUsualMore,
-              RuleEffect.ask => words.agentsRuleAsks,
-              RuleEffect.allow => words.agentsRuleAllows,
-              RuleEffect.deny => words.agentsRuleForbids,
-            },
-            selected: choice == effect,
-            onSelected: () {
-              if (choice != effect) onRule(choice);
-            },
-          ),
-      ],
-      builder: (context, open) => FcRow(
-        icon: iconOfToolset(toolset),
-        title: words.toolset(toolset),
-        subtitle: [
-          ?words.aboutToolset(toolset),
-          if (decided case final decided? when decided != effect)
-            effect == null
-                ? words.agentsRuleElsewhere(words.ruleChoice(decided))
-                : words.agentsRuleStricter(words.ruleChoice(decided)),
-        ].join('\n'),
-        value: words.ruleChoice(effect),
-        busy: isBusy,
-        trailing: const FcRowArrow.choice(),
-        disclosure: false,
-        onTap: open,
-      ),
     );
   }
 }

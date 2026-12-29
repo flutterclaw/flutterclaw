@@ -14,6 +14,9 @@ abstract interface class MusicMachine {
   Future<void> play();
   Future<void> pause();
 
+  /// Between 0 and 1, where 1 is as loud as the phone is set.
+  Future<void> setVolume(double level);
+
   /// Emits once, when it has ended, or an error when it has broken off.
   Stream<void> get ended;
 
@@ -132,6 +135,9 @@ final class PluginMusicMachine implements RecordingMachine {
 
   @override
   Future<void> pause() => _player.pause();
+
+  @override
+  Future<void> setVolume(double level) => _player.setVolume(level);
 
   @override
   Duration get place => _player.position;

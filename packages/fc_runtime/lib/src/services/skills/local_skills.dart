@@ -14,6 +14,7 @@ import '../shared/names.dart';
 import '../shared/threat_scan.dart';
 import '../shared/trash.dart';
 import 'bundled/bundled_skills.dart';
+import 'skill_adapter.dart';
 import 'skill_document.dart';
 import 'skill_downloads.dart';
 import 'skill_editor.dart';
@@ -109,14 +110,30 @@ final class LocalSkills implements SkillEditor {
     String name,
     String text, {
     String? base,
+    bool keepsOld = false,
   }) async {
+    final agent = requireAgent(_kernel, agentId);
+    final skill = _find(agent, name);
     if (base != null) {
-      final skill = _find(requireAgent(_kernel, agentId), name);
       final now = skill == null ? '' : readSkillText(skill, null);
       // Nothing waits between this and the writing.
       if (now != base) throw changedMeanwhile(name);
     }
+    if (keepsOld && skill != null && !skill.isBundled) {
+      checkedSkill(name, text, by: SkillAuthor.user);
+      final root = p.join(agent.home, 'skills');
+      final copy = File(p.join(root, '.incoming-${randomHex(4)}', '$name.md'));
+      writeTextAtomically(copy.path, readSkillText(skill, null));
+      Trash(p.join(root, '.trash')).add(copy, now: _kernel.now);
+      copy.parent.deleteSync();
+    }
     return save(agentId, name, text, by: SkillAuthor.user);
+  }
+
+  @override
+  Future<SkillProposal> adapt(String agentId, String name) async {
+    final agent = requireAgent(_kernel, agentId);
+    return adaptSkill(_kernel, agent, _require(agent, name));
   }
 
   @override

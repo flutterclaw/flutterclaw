@@ -10,6 +10,7 @@ import 'lost_answer.dart';
 /// The sheet of the system with which something goes to another app.
 typedef ShowShareSheet = Future<bool> Function({
   String? text,
+  String? subject,
   List<String> paths,
   Rect? from,
 });
@@ -32,6 +33,7 @@ final class ShareSheet {
   /// everywhere, and counts as shared then.
   Future<bool> show({
     String? text,
+    String? subject,
     List<String> paths = const [],
     Rect? from,
   }) async {
@@ -40,6 +42,7 @@ final class ShareSheet {
     try {
       return await _show(
         text: text == null || text.isEmpty ? null : text,
+        subject: subject,
         paths: paths,
         from: from,
       );
@@ -60,12 +63,14 @@ final class ShareSheet {
 
   static Future<bool> _showWithPlugin({
     String? text,
+    String? subject,
     List<String> paths = const [],
     Rect? from,
   }) async {
     final sharing = SharePlus.instance.share(
       ShareParams(
         text: text,
+        subject: subject,
         files: paths.isEmpty ? null : [for (final path in paths) XFile(path)],
         sharePositionOrigin: from,
         // Both are for the web.

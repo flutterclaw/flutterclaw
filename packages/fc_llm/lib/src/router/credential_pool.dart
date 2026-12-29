@@ -193,6 +193,15 @@ final class CredentialPool {
 
   LlmProblem? problemOf(String providerId) => _problems[providerId];
 
+  Map<String, CredentialRest> restsOf(String providerId) {
+    final now = _clock.now();
+    return {
+      for (final MapEntry(:key, value: health) in _health.entries)
+        if (key.providerId == providerId && health.until.isAfter(now))
+          key.id: (until: health.until, failure: health.error.failure),
+    };
+  }
+
   void reset(String providerId) {
     _health.removeWhere((key, _) => key.providerId == providerId);
     _problems.remove(providerId);

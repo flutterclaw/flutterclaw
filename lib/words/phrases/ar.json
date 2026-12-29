@@ -717,7 +717,6 @@
   "Making pictures": "إنشاء الصور",
   "Who makes them": "من ينشئها",
   "Id of an AI provider: openai, gemini, openrouter or xai. auto takes the first connected account that can. off never makes pictures.": "معرّف مزوّد ذكاء اصطناعي: openai أو gemini أو openrouter أو xai. تأخذ auto أول حساب مرتبط يستطيع ذلك. off لا تنشئ صورًا أبدًا.",
-  "Which model of this AI provider makes pictures. Without it, a good one is chosen.": "أي نموذج لدى هذا المزوّد ينشئ الصور. بدونه يُختار نموذج جيد.",
   "Voice calls": "المكالمات الصوتية",
   "Talking with an agent over an open connection, in which the AI provider itself hears and speaks.": "التحدث مع وكيل عبر اتصال مفتوح، يسمع فيه مزوّد الذكاء الاصطناعي ويتكلم بنفسه.",
   "Who holds them": "من يجري المكالمات",

@@ -717,7 +717,6 @@
   "Making pictures": "生成图片",
   "Who makes them": "由谁生成",
   "Id of an AI provider: openai, gemini, openrouter or xai. auto takes the first connected account that can. off never makes pictures.": "AI 提供商的 id：openai、gemini、openrouter 或 xai。auto 使用第一个可用的已连接账户。off 从不生成图片。",
-  "Which model of this AI provider makes pictures. Without it, a good one is chosen.": "由此 AI 提供商的哪个模型生成图片。未设置时会选一个合适的。",
   "Voice calls": "语音通话",
   "Talking with an agent over an open connection, in which the AI provider itself hears and speaks.": "通过持续连接与智能体交谈，由 AI 提供商本身来听和说。",
   "Who holds them": "由谁处理通话",

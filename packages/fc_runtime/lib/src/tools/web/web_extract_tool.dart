@@ -31,7 +31,9 @@ final class WebExtractTool extends Tool
   final ToolDescriptor descriptor = ToolDescriptor(
     name: 'web_extract',
     description:
-        'Read web pages as Markdown. Of a long page you get the beginning and '
+        'Read web pages as Markdown. When a message of the user names an '
+        'address, read it at once, unless it is plain that they want something '
+        'else with it. Of a long page you get the beginning and '
         'the end, and a path to read the rest with read_file. Cannot read PDF '
         'files (pdf does), or pages that need a login or scripts.',
     parameters: schema(

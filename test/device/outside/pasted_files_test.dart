@@ -31,7 +31,7 @@ void main() {
       files: files,
       sheet: ShareSheet(
         files: files,
-        show: ({text, paths = const [], from}) async => true,
+        show: ({text, subject, paths = const [], from}) async => true,
       ),
       openSettings: () async {},
       browser: _Nobody(),

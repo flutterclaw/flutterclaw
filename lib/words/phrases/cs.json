@@ -717,7 +717,6 @@
   "Making pictures": "Vytváření obrázků",
   "Who makes them": "Kdo je vytváří",
   "Id of an AI provider: openai, gemini, openrouter or xai. auto takes the first connected account that can. off never makes pictures.": "ID poskytovatele AI: openai, gemini, openrouter nebo xai. auto vezme první připojený účet, který to umí. off obrázky nikdy nevytváří.",
-  "Which model of this AI provider makes pictures. Without it, a good one is chosen.": "Který model tohoto poskytovatele AI vytváří obrázky. Když není zadán, vybere se vhodný.",
   "Voice calls": "Hlasové hovory",
   "Talking with an agent over an open connection, in which the AI provider itself hears and speaks.": "Rozhovor s agentem přes otevřené spojení, při kterém poskytovatel AI sám slyší a mluví.",
   "Who holds them": "Kdo je zajišťuje",

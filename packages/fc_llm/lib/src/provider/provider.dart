@@ -141,6 +141,7 @@ final class Credential {
     this.expiresAt,
     this.accountId,
     this.label,
+    this.isPaused = false,
   });
 
   /// Stable and harmless to log.
@@ -160,6 +161,9 @@ final class Credential {
 
   /// Name or masked key, for display.
   final String? label;
+
+  /// The user keeps it without using it. A store hands out no such credential.
+  final bool isPaused;
 
   @override
   String toString() => 'Credential($id for $providerId at $host)';

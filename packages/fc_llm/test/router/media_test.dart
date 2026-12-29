@@ -258,6 +258,35 @@ void main() {
       );
     });
 
+    test('is made by any server with the interface of OpenAI', () async {
+      server.fallback = (_) => Reply.json({
+        'data': [
+          {'url': 'https://pictures.example/a.png'},
+          {'url': 'file:///etc/passwd'},
+        ],
+      });
+      for (final id in ['custom', 'groq']) {
+        final harness = harnessFor(id);
+        final ref = ModelRef(id, 'flux');
+        expect(harness.router.mediaModels(id, MediaTask.makeImages), isEmpty);
+        expect(harness.router.mediaModel(ref, MediaTask.makeImages), isNotNull);
+        final made = await harness.router.makeImages(
+          ImageRequest(
+            model: ref,
+            prompt: 'A cat',
+            quality: ImageQuality.high,
+            cancel: CancelToken(),
+          ),
+        );
+        expect(made.images, isEmpty);
+        expect(made.addresses, [Uri.parse('https://pictures.example/a.png')]);
+        expect(server.seen.last.uri.path, '/v1/images/generations');
+        expect(server.seen.last.json['model'], 'flux');
+        expect(server.seen.last.json['quality'], 'high');
+        expect(server.seen.last.json['response_format'], 'b64_json');
+      }
+    });
+
     test('is made by OpenRouter, one request for each', () async {
       server.fallback = (_) => listed;
       final made = await make(

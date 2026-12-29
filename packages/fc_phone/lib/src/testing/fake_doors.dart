@@ -78,6 +78,19 @@ final class FakePlayer implements Player {
     if (level != null && value != null) level = value;
     return level;
   }
+
+  /// The volume of what the app itself plays.
+  double ownLevel = 1;
+
+  @override
+  Future<double> ownVolume([double? value]) async {
+    await _control.enter(
+      'player.ownVolume',
+      arguments: {'value': value},
+      of: PhoneAbility.media,
+    );
+    return ownLevel = value ?? ownLevel;
+  }
 }
 
 final class FakeDoors implements Doors {
@@ -88,7 +101,9 @@ final class FakeDoors implements Doors {
 
   /// What was on the share sheet each time. The contents of the files are
   /// those of the moment the sheet was shown.
-  final List<({String? text, List<String> paths, List<String> contents})>
+  final List<
+    ({String? text, String? subject, List<String> paths, List<String> contents})
+  >
   shared = [];
   final List<({String askedBy, String title, String body})> notices = [];
 
@@ -110,13 +125,18 @@ final class FakeDoors implements Doors {
   }
 
   @override
-  Future<bool> share({String? text, List<String> paths = const []}) async {
+  Future<bool> share({
+    String? text,
+    String? subject,
+    List<String> paths = const [],
+  }) async {
     await _control.enter(
       'doors.share',
-      arguments: {'text': text, 'paths': paths},
+      arguments: {'text': text, 'subject': ?subject, 'paths': paths},
     );
     shared.add((
       text: text,
+      subject: subject,
       paths: paths,
       contents: [for (final path in paths) File(path).readAsStringSync()],
     ));

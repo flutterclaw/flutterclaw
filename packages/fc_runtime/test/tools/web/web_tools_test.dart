@@ -283,6 +283,56 @@ void main() {
       expect(fixture.gate.requests, hasLength(4));
     });
 
+    test('adds a query to the address, on the card too', () async {
+      server.text('/find', 'ok');
+      await fixture.call('http_request', {
+        'url': '${server.url('/find')}?a=1',
+        'query': {
+          'q': 'green tea & cake',
+          'tag': ['x', 2],
+          'none': null,
+        },
+        'method': 'DELETE',
+      }, here);
+      const query = 'a=1&q=green+tea+%26+cake&tag=x&tag=2';
+      expect(server.requests.single.uri.query, query);
+      expect(
+        fixture.gate.requests.single.action.action,
+        contains('/find?$query'),
+      );
+    });
+
+    test('asks for the options of a server without asking the user', () async {
+      server.text('/api', 'ok');
+      final result = await fixture.call('http_request', {
+        'url': '${server.url('/api')}',
+        'method': 'OPTIONS',
+      }, here);
+      expect(result.isError, isFalse, reason: result.text);
+      expect(server.requests.single.method, 'OPTIONS');
+      expect(fixture.gate.requests, isEmpty);
+    });
+
+    test('tells where a redirect leads instead of going there', () async {
+      server
+        ..redirect('/old', '/new')
+        ..text('/new', 'here');
+      final result = await fixture.call('http_request', {
+        'url': '${server.url('/old')}',
+        'follow_redirects': false,
+      }, here);
+      expect(result.isError, isFalse, reason: result.text);
+      expect(result.text, mentions(['HTTP 302', 'location: /new']));
+      expect(server.requests, hasLength(1));
+    });
+
+    test('waits up to five minutes', () {
+      final tool = fixture.tools.described(['http_request']).single;
+      final timeout = tool.parameters.object('properties')!.object('timeout')!;
+      expect(timeout['maximum'], 300);
+      expect(tool.timeout, greaterThan(const Duration(minutes: 5)));
+    });
+
     test('cannot turn certificate checks off', () {
       final tool = fixture.tools.described(['http_request']).single;
       final properties = tool.parameters.object('properties')!;

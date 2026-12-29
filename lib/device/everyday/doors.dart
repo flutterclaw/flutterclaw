@@ -99,25 +99,30 @@ final class PhoneDoors implements Doors {
   bool get opensFromAnywhere => _reach.isAnywhere;
 
   @override
-  Future<bool> share({String? text, List<String> paths = const []}) => guard(
-    'share this',
-    () async {
-      requireScreen(_reach.isOnScreen(), 'share something');
-      if ((text ?? '').isEmpty && paths.isEmpty) {
-        throw const PhoneFailed('There is nothing to share.');
-      }
-      if (_sheet.isOpen) throw _isBusy;
-      try {
-        return await _sheet.show(text: text, paths: await _sheet.copies(paths));
-      } on ShareSheetOpen {
-        throw _isBusy;
-      } on FileSystemException {
-        throw const PhoneFailed(
-          'One of the files does not exist or is not a plain file.',
-        );
-      }
-    },
-  );
+  Future<bool> share({
+    String? text,
+    String? subject,
+    List<String> paths = const [],
+  }) => guard('share this', () async {
+    requireScreen(_reach.isOnScreen(), 'share something');
+    if ((text ?? '').isEmpty && paths.isEmpty) {
+      throw const PhoneFailed('There is nothing to share.');
+    }
+    if (_sheet.isOpen) throw _isBusy;
+    try {
+      return await _sheet.show(
+        text: text,
+        subject: subject,
+        paths: await _sheet.copies(paths),
+      );
+    } on ShareSheetOpen {
+      throw _isBusy;
+    } on FileSystemException {
+      throw const PhoneFailed(
+        'One of the files does not exist or is not a plain file.',
+      );
+    }
+  });
 
   static const _isBusy = PhoneUnavailable(
     Obstacle.busy,

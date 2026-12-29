@@ -717,7 +717,6 @@
   "Making pictures": "तस्वीरें बनाना",
   "Who makes them": "इन्हें कौन बनाता है",
   "Id of an AI provider: openai, gemini, openrouter or xai. auto takes the first connected account that can. off never makes pictures.": "किसी AI प्रोवाइडर की ID: openai, gemini, openrouter या xai। auto यह कर सकने वाला पहला कनेक्ट अकाउंट लेता है। off कभी तस्वीर नहीं बनाता।",
-  "Which model of this AI provider makes pictures. Without it, a good one is chosen.": "इस AI प्रोवाइडर का कौन-सा मॉडल तस्वीरें बनाता है। इसके बिना कोई अच्छा मॉडल चुना जाता है।",
   "Voice calls": "वॉइस कॉल",
   "Talking with an agent over an open connection, in which the AI provider itself hears and speaks.": "एक खुले कनेक्शन पर एजेंट से बात करना, जिसमें AI प्रोवाइडर खुद सुनता और बोलता है।",
   "Who holds them": "कॉल कौन चलाता है",

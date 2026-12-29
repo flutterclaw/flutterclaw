@@ -189,6 +189,30 @@ void main() {
     expect(mac.calls, ['decide once']);
   });
 
+  testWidgets('a long script opens to its end', (tester) async {
+    final script = [
+      for (var line = 0; line < 400; line++) 'const line$line = $line;',
+    ].join('\n');
+    final ask = ApprovalAsk(
+      id: 'long',
+      chat: _chat,
+      subject: ApprovalSubject.phone,
+      toolName: 'browser_script',
+      toolAction: 'run',
+      action: 'Run a script on a web page\n$script',
+      site: 'shop.test',
+    );
+    final app = TestApp(others: [_mac()..addAsk(ask)]);
+    await app.pump(tester, home: _page([AskCard(ask)]));
+    final card = find.byType(AskCard);
+    final height = tester.getSize(card).height;
+    expect(height, lessThan(800));
+    await tester.tap(find.text('Show all'));
+    await tester.pumpAndSettle();
+    expect(tester.getSize(card).height, greaterThan(height * 4));
+    expect(find.textContaining('const line399 = 399;'), findsOneWidget);
+  });
+
   testWidgets('says what is allowed for good before it is', (tester) async {
     final mac = _mac()..addAsk(_asks.first);
     final app = TestApp(others: [mac]);

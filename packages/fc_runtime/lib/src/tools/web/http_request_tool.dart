@@ -22,6 +22,10 @@ final class HttpRequestTool extends Tool
   static const int _maxBodyLength = 1024 * 1024;
   static const int _maxFileBytes = 10 * 1024 * 1024;
 
+  /// The longest wait for an answer, in seconds. Some services work on it that
+  /// long. The turn ends it when it is stopped.
+  static const int _maxWait = 300;
+
   final SafeHttp _http;
 
   @override
@@ -30,13 +34,19 @@ final class HttpRequestTool extends Tool
     description:
         'Send an HTTP request to a public web service, such as a JSON API, and '
         'get the status, the headers and the body. For pages to read use '
-        'web_extract. Everything but GET and HEAD needs approval. To upload a '
-        'file of the workspace, give its path as file.',
+        'web_extract. Everything but GET, HEAD and OPTIONS needs approval. To '
+        'upload a file of the workspace, give its path as file.',
     parameters: schema(
       {
         'url': text('The full address, with https://.'),
+        'query': object(
+          {},
+          description:
+              'Names and values to add to the address, which get encoded. A '
+              'list repeats its name.',
+        ),
         'method': oneOf(
-          const ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'],
+          const ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
           'The method.',
           fallback: 'GET',
         ),
@@ -54,18 +64,50 @@ final class HttpRequestTool extends Tool
           'A file of the workspace to upload with the form, at most 10 MB.',
         ),
         'field': text('The name of the field of the file. Default: file.'),
-        'timeout': integer('Seconds to wait.', min: 1, max: 90, fallback: 30),
+        'follow_redirects': flag(
+          'Go on to where the server sends the request.',
+          fallback: true,
+        ),
+        'timeout': integer(
+          'Seconds to wait for the answer.',
+          min: 1,
+          max: _maxWait,
+          fallback: 30,
+        ),
       },
       required: ['url'],
     ),
     toolset: 'web',
     risk: ToolRisk.outbound,
     hasUntrustedOutput: true,
-    timeout: const Duration(seconds: 130),
+    // The body comes after the wait.
+    timeout: const Duration(seconds: _maxWait + 60),
   );
 
   @override
   ToolRisk get lowestRisk => ToolRisk.read;
+
+  /// The address with the values of `query`, for everything that shows, judges
+  /// or sends it.
+  static String _addressOf(JsonMap arguments) {
+    final text = arguments.str('url')?.trim() ?? '';
+    final url = webUrlIn(text);
+    final values = [
+      for (final MapEntry(:key, :value)
+          in (arguments.object('query') ?? const {}).entries)
+        for (final one in value is List ? value : [value])
+          if (one != null)
+            '${Uri.encodeQueryComponent(key)}='
+                '${Uri.encodeQueryComponent(_plain(one))}',
+    ];
+    if (url == null || values.isEmpty) return text;
+    return '${url.replace(query: [if (url.query.isNotEmpty) url.query, ...values].join('&'))}';
+  }
+
+  static String _plain(Object value) =>
+      value is String || value is num || value is bool
+      ? '$value'
+      : jsonEncode(value);
 
   static String _methodOf(JsonMap arguments) =>
       (arguments.text('method') ?? 'GET').trim().toUpperCase();
@@ -73,7 +115,7 @@ final class HttpRequestTool extends Tool
   @override
   ToolRisk riskOf(JsonMap arguments) => switch (_methodOf(arguments)) {
     // A body turns a request to read into one that sends something.
-    'GET' || 'HEAD'
+    'GET' || 'HEAD' || 'OPTIONS'
         when arguments.text('body') == null &&
             !_hasForm(arguments) &&
             !_headersOf(arguments).keys.any(_isMethodOverride) =>
@@ -97,10 +139,7 @@ final class HttpRequestTool extends Tool
   static Map<String, String> _fieldsOf(JsonMap arguments) => {
     for (final MapEntry(:key, :value)
         in (arguments.object('form') ?? const {}).entries)
-      if (value != null)
-        key: value is String || value is num || value is bool
-            ? '$value'
-            : jsonEncode(value),
+      if (value != null) key: _plain(value),
   };
 
   @override
@@ -119,7 +158,7 @@ final class HttpRequestTool extends Tool
 
   @override
   ArgumentNames namesIn(JsonMap arguments) => {
-    'url': [namesOfUrl(arguments.str('url') ?? '')],
+    'url': [namesOfUrl(_addressOf(arguments))],
     'method': [
       [_methodOf(arguments)],
     ],
@@ -128,7 +167,7 @@ final class HttpRequestTool extends Tool
   @override
   List<WebRequest> requestsOf(JsonMap arguments) => [
     if (riskOf(arguments) == ToolRisk.read)
-      if (webUrlIn(arguments.str('url')) case final address?)
+      if (webUrlIn(_addressOf(arguments)) case final address?)
         WebRequest(
           address,
           additions: [
@@ -153,7 +192,7 @@ final class HttpRequestTool extends Tool
   @override
   ToolActionSummary describe(JsonMap arguments, Phrases say) {
     final method = _methodOf(arguments);
-    final url = arguments.str('url')?.trim() ?? '';
+    final url = _addressOf(arguments);
     // Read exactly as in [run]: what the user approves and what is sent must be
     // the same.
     final target = namesOfUrl(url).firstOrNull;
@@ -203,7 +242,9 @@ final class HttpRequestTool extends Tool
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
     final method = _methodOf(arguments);
-    final url = parseWebUrl(arguments.requireStr('url'));
+    arguments.requireStr('url');
+    final url = parseWebUrl(_addressOf(arguments));
+    final followRedirects = arguments['follow_redirects'] != false;
     final body = arguments.text('body');
     if (body != null && body.length > _maxBodyLength) {
       throw const ToolFailure('The body is too large.');
@@ -242,8 +283,9 @@ final class HttpRequestTool extends Tool
       keepsToSite: context.keepsToSite,
       headers: headers,
       body: bytesToSend,
+      followRedirects: followRedirects,
       timeout: Duration(
-        seconds: (arguments.integer('timeout') ?? 30).clamp(1, 90),
+        seconds: (arguments.integer('timeout') ?? 30).clamp(1, _maxWait),
       ),
     );
     final (:bytes, :wasCut) = await response.read(maxBytes: _maxBytes);
@@ -267,7 +309,9 @@ final class HttpRequestTool extends Tool
     }
     return ToolResult(
       text: out.toString(),
-      isError: !response.isOk,
+      // Where it leads is the answer when that was asked for.
+      isError:
+          !response.isOk && (followRedirects || response.status ~/ 100 != 3),
       summary: context.say('{status} from {host}', {
         'status': response.status,
         'host': response.url.host,

@@ -110,12 +110,17 @@ final class FakeCamera implements Camera {
   @override
   Future<PhoneFile?> letUserTake({
     bool isVideo = false,
+    Duration? maxLength,
     int maxSize = 1600,
     double quality = 0.85,
   }) async {
     await _control.enter(
       'camera.letUserTake',
-      arguments: {'isVideo': isVideo, 'maxSize': maxSize},
+      arguments: {
+        'isVideo': isVideo,
+        'maxLength': maxLength,
+        'maxSize': maxSize,
+      },
       of: PhoneAbility.camera,
       needsPermission: false,
     );

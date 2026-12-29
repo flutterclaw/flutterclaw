@@ -982,6 +982,49 @@ class WordsEs extends Words {
   String get accountsKeyReserve => 'Se usa cuando hace falta';
 
   @override
+  String get accountsKeyPaused => 'Paused';
+
+  @override
+  String get accountsKeyPause => 'Pause';
+
+  @override
+  String get accountsKeyResume => 'Use again';
+
+  @override
+  String accountsKeyRestsRefused(String time) {
+    return 'Refused. Tried again at $time';
+  }
+
+  @override
+  String accountsKeyRestsLimit(String time) {
+    return 'Reached its limit. Tried again at $time';
+  }
+
+  @override
+  String accountsKeyRestsCredit(String time) {
+    return 'No credit left. Tried again at $time';
+  }
+
+  @override
+  String accountsKeyRestsOther(String time) {
+    return 'It did not work. Tried again at $time';
+  }
+
+  @override
+  String get accountsKeyName => 'Name';
+
+  @override
+  String get accountsKeyNameHint => 'Such as “Work”. Optional';
+
+  @override
+  String get accountsKeyNameWhy => 'Only you see this name.';
+
+  @override
+  String accountsKeyMore(String key) {
+    return 'Options for $key';
+  }
+
+  @override
   String get accountsKeyAdd => 'Agregar otra clave';
 
   @override
@@ -1858,6 +1901,16 @@ class WordsEs extends Words {
       'Una regla vale para todos los agentes de este teléfono. Lo que está desactivado para uno de ellos sigue desactivado. Si coinciden varias, cuenta la más estricta. En las rutinas no se puede preguntar a nadie, así que allí “Preguntar” significa que no.';
 
   @override
+  String get agentsRulesDiffer => 'Differs';
+
+  @override
+  String get agentsRulesWhole => 'All of these';
+
+  @override
+  String get agentsRulesWholeMore =>
+      'A choice for all takes the place of those below.';
+
+  @override
   String get agentsRulesOther => 'Otras reglas';
 
   @override
@@ -2151,6 +2204,42 @@ class WordsEs extends Words {
   String agentsSkillLacksSystem(String system) {
     return 'Hecha para $system';
   }
+
+  @override
+  String get agentsSkillAdapt => 'Adapt it to this phone';
+
+  @override
+  String agentsSkillAdaptMore(String name) {
+    return '$name rewrites the instructions so that they work without it. You see the changes first.';
+  }
+
+  @override
+  String agentsSkillAdapting(String name) {
+    return '$name is rewriting the instructions. This can take a few minutes.';
+  }
+
+  @override
+  String agentsSkillAdaptLook(String name) {
+    return 'This is what $name would change. The original stays in the trash for 30 days.';
+  }
+
+  @override
+  String get agentsSkillAdaptStill => 'This one also needs something first:';
+
+  @override
+  String get agentsSkillAdaptUse => 'Use the new one';
+
+  @override
+  String get agentsSkillAdaptKeep => 'Keep the original';
+
+  @override
+  String get agentsSkillAdapted => 'The skill is adapted to this phone';
+
+  @override
+  String get agentsSkillAdaptNot => 'It can’t be adapted';
+
+  @override
+  String get agentsSkillAdaptSame => 'No change would help here.';
 
   @override
   String get agentsSkillFound => 'Lo que encontró la revisión';
@@ -13427,6 +13516,9 @@ class WordsEs extends Words {
 
   @override
   String get toolsetDoReadPages => 'Leer páginas web';
+
+  @override
+  String get toolsetDoDownload => 'Download files';
 
   @override
   String get toolsetDoLookAtPictures => 'Ver imágenes';

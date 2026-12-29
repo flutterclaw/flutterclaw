@@ -320,6 +320,7 @@ void main() {
     late Directory directory;
     late _Pickers pickers;
     late List<List<String>> shared;
+    late List<String?> subjects;
     late bool showsContent;
     late OpeningReach reach;
     NoticeAgent? agent;
@@ -328,6 +329,7 @@ void main() {
       directory = Directory.systemTemp.createTempSync('fc_doors_');
       pickers = _Pickers();
       shared = [];
+      subjects = [];
       showsContent = true;
       reach = OpeningReach(
         fake.screen,
@@ -345,8 +347,9 @@ void main() {
         files: files,
         sheet: ShareSheet(
           files: files,
-          show: ({text, paths = const [], from}) async {
+          show: ({text, subject, paths = const [], from}) async {
             shared.add(paths);
+            subjects.add(subject);
             return text != 'no';
           },
         ),
@@ -414,6 +417,8 @@ void main() {
       expect(await doors().share(paths: [path]), isTrue);
       expect(shared.single.single, isNot(path));
       expect(File(shared.single.single).readAsStringSync(), 'x');
+      await doors().share(text: 'x', subject: 'Greetings');
+      expect(subjects.last, 'Greetings');
       Link('${directory.path}/link').createSync(path);
       await expectLater(
         doors().share(paths: ['${directory.path}/link']),

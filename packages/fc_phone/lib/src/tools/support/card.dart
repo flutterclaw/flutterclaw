@@ -23,7 +23,7 @@ typedef Always = ({String scope, String label});
 /// says that *always* counts all the same.
 ///
 /// The action also goes into notices and to other clients, so what is long is cut
-/// there. The facts have all of it.
+/// there, unless it [isWhole]. The facts have all of it.
 ToolActionSummary card(
   Phrases say,
   String deed, {
@@ -39,6 +39,7 @@ ToolActionSummary card(
   Map<String, String> grants = const {},
   bool isDecidedOnPhone = false,
   bool standsAfterStrangers = false,
+  bool isWhole = false,
 }) {
   final own = lines.nonNulls.toList();
   final bodyLine = detail(
@@ -55,10 +56,12 @@ ToolActionSummary card(
     if (names != null) say('Files: {names}', {'names': names}),
   ];
   final details = [...own, ?bodyLine].join('\n');
-  final short = [
-    for (final line in own) _shortened(say, line, 4000),
-    if (bodyLine != null) _shortened(say, bodyLine, 8000),
-  ].join('\n');
+  final short = isWhole
+      ? details
+      : [
+          for (final line in own) _shortened(say, line, 4000),
+          if (bodyLine != null) _shortened(say, bodyLine, 8000),
+        ].join('\n');
   final isNamed = facts.isEmpty && details.startsWith('“');
   return ToolActionSummary(
     action: isNamed

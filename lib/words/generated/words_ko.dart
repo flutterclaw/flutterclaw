@@ -947,6 +947,49 @@ class WordsKo extends Words {
   String get accountsKeyReserve => '필요할 때 이어받음';
 
   @override
+  String get accountsKeyPaused => 'Paused';
+
+  @override
+  String get accountsKeyPause => 'Pause';
+
+  @override
+  String get accountsKeyResume => 'Use again';
+
+  @override
+  String accountsKeyRestsRefused(String time) {
+    return 'Refused. Tried again at $time';
+  }
+
+  @override
+  String accountsKeyRestsLimit(String time) {
+    return 'Reached its limit. Tried again at $time';
+  }
+
+  @override
+  String accountsKeyRestsCredit(String time) {
+    return 'No credit left. Tried again at $time';
+  }
+
+  @override
+  String accountsKeyRestsOther(String time) {
+    return 'It did not work. Tried again at $time';
+  }
+
+  @override
+  String get accountsKeyName => 'Name';
+
+  @override
+  String get accountsKeyNameHint => 'Such as “Work”. Optional';
+
+  @override
+  String get accountsKeyNameWhy => 'Only you see this name.';
+
+  @override
+  String accountsKeyMore(String key) {
+    return 'Options for $key';
+  }
+
+  @override
   String get accountsKeyAdd => '키 추가';
 
   @override
@@ -1805,6 +1848,16 @@ class WordsKo extends Words {
       '규칙은 이 휴대폰의 모든 에이전트에 적용돼요. 에이전트별로 꺼 둔 것은 계속 꺼져 있어요. 규칙이 여러 개 해당하면 가장 엄격한 것이 적용돼요. 루틴에서는 아무에게도 물어볼 수 없으므로 “묻기”는 허용하지 않는다는 뜻이에요.';
 
   @override
+  String get agentsRulesDiffer => 'Differs';
+
+  @override
+  String get agentsRulesWhole => 'All of these';
+
+  @override
+  String get agentsRulesWholeMore =>
+      'A choice for all takes the place of those below.';
+
+  @override
   String get agentsRulesOther => '기타 규칙';
 
   @override
@@ -2087,6 +2140,42 @@ class WordsKo extends Words {
   String agentsSkillLacksSystem(String system) {
     return '$system용 스킬이에요';
   }
+
+  @override
+  String get agentsSkillAdapt => 'Adapt it to this phone';
+
+  @override
+  String agentsSkillAdaptMore(String name) {
+    return '$name rewrites the instructions so that they work without it. You see the changes first.';
+  }
+
+  @override
+  String agentsSkillAdapting(String name) {
+    return '$name is rewriting the instructions. This can take a few minutes.';
+  }
+
+  @override
+  String agentsSkillAdaptLook(String name) {
+    return 'This is what $name would change. The original stays in the trash for 30 days.';
+  }
+
+  @override
+  String get agentsSkillAdaptStill => 'This one also needs something first:';
+
+  @override
+  String get agentsSkillAdaptUse => 'Use the new one';
+
+  @override
+  String get agentsSkillAdaptKeep => 'Keep the original';
+
+  @override
+  String get agentsSkillAdapted => 'The skill is adapted to this phone';
+
+  @override
+  String get agentsSkillAdaptNot => 'It can’t be adapted';
+
+  @override
+  String get agentsSkillAdaptSame => 'No change would help here.';
 
   @override
   String get agentsSkillFound => '검사에서 발견된 내용';
@@ -13023,6 +13112,9 @@ class WordsKo extends Words {
 
   @override
   String get toolsetDoReadPages => '웹페이지 읽기';
+
+  @override
+  String get toolsetDoDownload => 'Download files';
 
   @override
   String get toolsetDoLookAtPictures => '이미지 보기';

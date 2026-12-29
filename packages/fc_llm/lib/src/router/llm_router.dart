@@ -184,6 +184,7 @@ final class LlmRouter implements LlmBackend {
           shape: request.shape,
           sources: request.sources,
           count: request.count,
+          quality: request.quality,
           cancel: cancel,
         ),
       ),
@@ -353,6 +354,10 @@ final class LlmRouter implements LlmBackend {
 
   @override
   LlmProblem? problemOf(String providerId) => _core.pool.problemOf(providerId);
+
+  @override
+  Map<String, CredentialRest> restsOf(String providerId) =>
+      _core.pool.restsOf(providerId);
 
   @override
   void resetHealth(String providerId) => _core.pool.reset(providerId);

@@ -40,6 +40,8 @@ final class _Machine implements RecordingMachine {
   @override
   Future<void> pause() async => log.add('pause');
   @override
+  Future<void> setVolume(double level) async => log.add('volume $level');
+  @override
   Future<void> close() async => log.add('close');
 
   @override
@@ -158,6 +160,17 @@ void main() {
     await player.press(MediaKey.stop);
     await expectLater(player.seek(Duration.zero), nothing);
     expect(log.where((entry) => entry.startsWith('seek')), hasLength(1));
+  });
+
+  test('has a volume of its own, also for what comes later', () async {
+    expect(await player.ownVolume(), 1);
+    await player.play(song);
+    expect(await player.ownVolume(0.3), 0.3);
+    expect(log.last, 'volume 0.3');
+    log.clear();
+    await player.play(song);
+    expect(log.indexOf('volume 0.3'), lessThan(log.indexOf('play')));
+    expect(log, contains('volume 0.3'));
   });
 
   test('an iPhone says why it cannot stop another app', () async {

@@ -70,6 +70,46 @@ void main() {
     );
   });
 
+  test('the agent chooses the quality and one of the models', () async {
+    MediaModel model(String name) => MediaModel(
+      ref: ModelRef('fake', name),
+      task: MediaTask.makeImages,
+      inputs: const {'image/png'},
+    );
+    phone.model.media.media = {
+      MediaTask.makeImages: [model('paints'), model('draws')],
+    };
+    phone.model
+      ..calls('image_generate', {'prompt': 'A fox'})
+      ..calls('image_generate', {
+        'prompt': 'A fox',
+        'model': 'draws',
+        'quality': 'high',
+      })
+      ..calls('image_generate', {'prompt': 'A fox', 'model': 'sings'})
+      ..says('Done.');
+    await phone.ask('Draw a fox');
+    expect(
+      [
+        for (final request in phone.model.media.imageRequests)
+          (request.model.model, request.quality),
+      ],
+      [('paints', null), ('draws', ImageQuality.high)],
+    );
+    expect(resultOf(1), contains('Other models: fake/draws.'));
+    expect(resultOf(3), contains('There are: fake/paints, fake/draws.'));
+
+    // Named in the settings, without saying whose it is.
+    await phone.runtime.config.patch({
+      'image_gen': {'model': 'draws'},
+    });
+    phone.model
+      ..calls('image_generate', {'prompt': 'A fox'})
+      ..says('Done.');
+    await phone.ask('Another one');
+    expect(phone.model.media.imageRequests.last.model.model, 'draws');
+  });
+
   test('a loop ends at the limit of one message', () async {
     for (var i = 0; i < 3; i++) {
       phone.model.calls('image_generate', {'prompt': 'Fox $i', 'n': 4});

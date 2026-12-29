@@ -144,13 +144,24 @@ final class NodeAgents implements PhoneAgents {
     String name,
     String text, {
     String? base,
+    bool keepsOld = false,
   }) => _echoes.hush(
     _link.change(
       Echoes.noted(
-        (runtime) => runtime.skills.write(agentId, name, text, base: base),
+        (runtime) => runtime.skills.write(
+          agentId,
+          name,
+          text,
+          base: base,
+          keepsOld: keepsOld,
+        ),
       ),
     ),
   );
+
+  @override
+  Future<SkillProposal> adaptSkill(String agentId, String name) =>
+      _link.read((node) => node.runtime.skills.adapt(agentId, name));
 
   @override
   Future<void> setSkillEnabled(

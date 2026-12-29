@@ -139,6 +139,49 @@ void main() {
       expect(await secrets('fake'), ['two']);
     });
 
+    test('gets a name and can be paused, but not the last in use', () async {
+      await f.models.connect('fake', apiKey: 'one');
+      var view = await f.models.connect(
+        'fake',
+        apiKey: 'two',
+        place: KeyPlace.reserve,
+      );
+      final [one, two] = view.keys;
+      await f.models.changeKey('fake', one.id, name: ' Work  account ');
+      view = await f.models.changeKey('fake', one.id, isPaused: true);
+      expect(view.isConfigured, isTrue);
+      expect(view.keys.first.label, 'Work account');
+      expect(view.keys.map((key) => key.isPaused), [true, false]);
+      expect(await secrets('fake'), ['two']);
+      await expectLater(
+        f.models.changeKey('fake', two.id, isPaused: true),
+        refusedWith(RefusalReason.invalidParams),
+      );
+      await expectLater(
+        f.models.removeKey('fake', two.id),
+        refusedWith(RefusalReason.invalidParams),
+      );
+
+      // A token that was renewed meanwhile brings neither back.
+      final stored = f.models.provider('fake')!;
+      await f.models.save(
+        Credential(
+          id: one.id,
+          providerId: 'fake',
+          host: stored.host,
+          kind: CredentialKind.apiKey,
+          secret: 'newer',
+        ),
+      );
+      expect(f.models.providers.first.keys.first.label, 'Work account');
+      expect(await secrets('fake'), ['two']);
+
+      view = await f.models.changeKey('fake', one.id, isPaused: false);
+      expect(await secrets('fake'), ['newer', 'two']);
+      view = await f.models.changeKey('fake', one.id, name: '');
+      expect(view.keys.first.label, isNot('Work account'));
+    });
+
     test('of a server that needs none can go', () async {
       final view = await f.models.connect(
         'den',
@@ -627,6 +670,9 @@ final class _BrowserLlm with WithoutLive implements LlmBackend {
 
   @override
   LlmProblem? problemOf(String providerId) => null;
+
+  @override
+  Map<String, CredentialRest> restsOf(String providerId) => const {};
 
   @override
   void resetHealth(String providerId) {}

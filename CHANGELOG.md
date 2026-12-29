@@ -82,7 +82,7 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   aloud. What both say appears in the chat at once.
 - **Pictures, files and voice notes** with every model: attach them, or paste a picture or a file that you copied in another
   app. What a model cannot hear is written down first, by one of your accounts or on the phone. Agents read PDF and Office
-  files, and make pictures with OpenAI, Gemini, OpenRouter or xAI.
+  files, up to ten PDF files at once, and make pictures with OpenAI, Gemini, OpenRouter, xAI or a server with the interface of OpenAI.
 - **A lock for the app** with Face ID, fingerprint or the screen lock, and a private screen among the recent apps.
 - **Music and podcasts** that an agent plays have their controls on the lock screen, in the control center, on headphones and on a
   watch, on Android now too, and go on when you leave the app.
@@ -123,7 +123,9 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - **The right model for the moment.** “Think harder” or “don’t think” in a message holds for that answer, a cheaper model answers
   on an almost empty battery while nobody waits in the app, and without internet a model of your own computer takes over. The answer says so.
 - **Accounts** for OpenRouter and ChatGPT by signing in with the browser, several keys per provider, and a list of the
-  models that take over, if you want to decide it.
+  models that take over, if you want to decide it. A key can have a name and be paused, and says why it is resting.
+- **A rule for one thing.** The rules for all agents open to what is inside a group: allow, ask or never for each.
+- **Skills made for a computer.** An agent rewrites one for this phone. You see what changes and take it or keep the original.
 
 ### Changed
 

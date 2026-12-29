@@ -717,7 +717,6 @@
   "Making pictures": "Création d’images",
   "Who makes them": "Qui les crée",
   "Id of an AI provider: openai, gemini, openrouter or xai. auto takes the first connected account that can. off never makes pictures.": "ID d’un fournisseur d’IA : openai, gemini, openrouter ou xai. auto prend le premier compte connecté qui le peut. off ne crée jamais d’images.",
-  "Which model of this AI provider makes pictures. Without it, a good one is chosen.": "Modèle de ce fournisseur d’IA qui crée les images. Sans lui, un bon modèle est choisi.",
   "Voice calls": "Appels vocaux",
   "Talking with an agent over an open connection, in which the AI provider itself hears and speaks.": "Parler avec un agent par une connexion ouverte, où le fournisseur d’IA entend et parle lui-même.",
   "Who holds them": "Qui les assure",

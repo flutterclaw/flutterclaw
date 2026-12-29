@@ -94,6 +94,19 @@ void main() {
     expect(isInstalled(), isTrue);
   });
 
+  test('says what is missing here, and offers to adapt it', () async {
+    recipe =
+        '---\nname: tea\ndescription: Makes tea.\nplatforms: [macos]\n---\n\n'
+        'Run `brew install tea`.\n';
+    hub({'action': 'install', 'reference': 'github:ann/kit'});
+    await phone.submit('Install the tea skill');
+
+    await answer(await asked(), ApprovalChoice.once);
+    expect(isInstalled(), isTrue);
+    expect(resultOf(1), contains('Made for macOS. Tell the user so'));
+    expect(resultOf(1), contains('adapt the skill to this phone'));
+  });
+
   test('asks also with the mode that never asks', () async {
     await phone.runtime.config.patch({
       'approvals': {

@@ -56,6 +56,12 @@ final class LocalModels
 
   @override
   Future<List<Credential>> credentialsFor(ProviderConfig provider) async => [
+    for (final credential in await _storedFor(provider))
+      if (!credential.isPaused) credential,
+  ];
+
+  /// With those the user has paused.
+  Future<List<Credential>> _storedFor(ProviderConfig provider) async => [
     for (final credential in await _vault.read(provider.id))
       if (credential.host == provider.host) credential,
   ];
@@ -100,8 +106,9 @@ final class LocalModels
       for (final hint in _vault.hints(id))
         if (hint.host == config.host) hint,
     ];
-    final account = accounts.firstOrNull;
+    final account = accounts.where((hint) => !hint.isPaused).firstOrNull;
     final problem = _kernel.llm.problemOf(id);
+    final rests = _kernel.llm.restsOf(id);
     return ProviderView(
       id: id,
       name: config.name,
@@ -139,6 +146,8 @@ final class LocalModels
             isSignedIn: hint.isSignIn,
             keyEnd: hint.keyEnd,
             hasProblem: hint.id == problem?.credentialId,
+            isPaused: hint.isPaused,
+            rest: hint.isPaused ? null : rests[hint.id],
           ),
       ],
     );
@@ -319,22 +328,45 @@ final class LocalModels
 
   @override
   Future<ProviderView> removeKey(String providerId, String keyId) async {
-    _requireAdded(providerId);
-    final config = _settings.find(providerId)!;
-    final stored = await credentialsFor(config);
-    if (stored.every((credential) => credential.id != keyId)) {
-      throw notFound('key', 'This key is not stored any more.');
-    }
-    final needsKey = !authOf(
-      _settings.known(providerId),
-      config,
-    ).contains(ProviderAuth.none);
-    if (needsKey && stored.length == 1) {
+    if (await _isOnlyKey(providerId, keyId)) {
       throw invalid('key', 'It is the only key. Disconnect the provider.');
     }
     final hadProblem = _kernel.llm.problemOf(providerId)?.credentialId == keyId;
     await _vault.remove(providerId, keyId);
     if (hadProblem) _kernel.llm.resetHealth(providerId);
+    _changed();
+    return _view(providerId)!;
+  }
+
+  /// Whether nothing would answer without this one.
+  Future<bool> _isOnlyKey(String providerId, String keyId) async {
+    _requireAdded(providerId);
+    final config = _settings.find(providerId)!;
+    final stored = await _storedFor(config);
+    if (stored.every((credential) => credential.id != keyId)) {
+      throw notFound('key', 'This key is not stored any more.');
+    }
+    final auth = authOf(_settings.known(providerId), config);
+    return !auth.contains(ProviderAuth.none) &&
+        stored.every((it) => it.isPaused || it.id == keyId);
+  }
+
+  @override
+  Future<ProviderView> changeKey(
+    String providerId,
+    String keyId, {
+    String? name,
+    bool? isPaused,
+  }) async {
+    final isOnly = await _isOnlyKey(providerId, keyId);
+    if (isOnly && (isPaused ?? false)) {
+      throw invalid('key', 'It is the only key in use.');
+    }
+    final label = name?.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (label != null && label.length > 60) {
+      throw invalid('name', 'A name has up to 60 characters.');
+    }
+    await _vault.change(providerId, keyId, label: label, isPaused: isPaused);
     _changed();
     return _view(providerId)!;
   }

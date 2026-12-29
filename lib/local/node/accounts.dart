@@ -80,7 +80,7 @@ final class NodeAccounts implements Accounts {
           a.isConfigured != b.isConfigured ||
           a.accountLabel != b.accountLabel ||
           a.isSignedIn != b.isSignedIn ||
-          _idsOf(a.keys) != _idsOf(b.keys) ||
+          _stateOf(a.keys) != _stateOf(b.keys) ||
           a.modelCount != b.modelCount ||
           a.auth.length != b.auth.length ||
           a.problem?.failure != b.problem?.failure ||
@@ -91,8 +91,10 @@ final class NodeAccounts implements Accounts {
     return false;
   }
 
-  static String _idsOf(List<ProviderKey> keys) =>
-      keys.map((key) => key.id).join(' ');
+  static String _stateOf(List<ProviderKey> keys) => [
+    for (final key in keys)
+      (key.id, key.label, key.isPaused, key.hasProblem, key.rest),
+  ].join(' ');
 
   @override
   Live<List<ProviderView>> get all => _all.live;
@@ -146,6 +148,21 @@ final class NodeAccounts implements Accounts {
   @override
   Future<ProviderView> removeKey(String providerId, String keyId) =>
       _link.change((node) => node.runtime.models.removeKey(providerId, keyId));
+
+  @override
+  Future<ProviderView> changeKey(
+    String providerId,
+    String keyId, {
+    String? name,
+    bool? isPaused,
+  }) => _link.change(
+    (node) => node.runtime.models.changeKey(
+      providerId,
+      keyId,
+      name: name,
+      isPaused: isPaused,
+    ),
+  );
 
   @override
   Future<ProviderView> connectOwn({

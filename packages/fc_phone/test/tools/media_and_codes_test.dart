@@ -36,10 +36,10 @@ void main() {
     final properties = tool.parameters['properties']! as Map;
     final actions = (properties['action'] as Map)['enum'] as List;
     expect(actions, containsAll(['play', 'pause', 'resume', 'stop', 'seek']));
-    for (final name in ['next', 'previous', 'volume']) {
+    for (final name in ['next', 'previous']) {
       expect(actions, isNot(contains(name)));
     }
-    expect(properties, isNot(contains('level')));
+    expect(properties, contains('level'));
     final card = await ToolKit([
       MediaTool(),
     ], phone: apple).card('media', {'action': 'pause'});
@@ -47,6 +47,37 @@ void main() {
     expect(
       (await kit.card('media', {'action': 'pause'})).explanation,
       'This is for whatever app is playing.',
+    );
+  });
+
+  test('on an iPhone the volume is that of what the app plays', () async {
+    final apple = FakePhone(isAndroid: false);
+    final own = ToolKit([MediaTool()], phone: apple);
+    final before = apple.player.level;
+    const call = {'action': 'volume', 'level': 30};
+    expect(await own.ok('media', call), '{"level":30}');
+    expect((apple.player.ownLevel, apple.player.level), (0.3, before));
+    expect(
+      (await own.card('media', call)).explanation,
+      'This is for what FlutterClaw itself plays. The volume of the phone '
+      'stays as it is.',
+    );
+  });
+
+  test('camera says how long a video may be', () async {
+    const call = {'action': 'take', 'video': true, 'seconds': 600};
+    await kit.ok('camera', call);
+    expect(
+      phone.calls.last.arguments['maxLength'],
+      const Duration(minutes: 10),
+    );
+    expect(
+      (await kit.card('camera', call)).action,
+      contains('At most 600 seconds'),
+    );
+    expect(
+      await kit.refused('camera', {...call, 'seconds': 601}),
+      contains('"seconds"'),
     );
   });
 

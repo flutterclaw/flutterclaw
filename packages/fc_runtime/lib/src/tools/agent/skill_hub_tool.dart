@@ -6,6 +6,7 @@ import '../../api/refusal.dart';
 import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
 import '../../services/skills/skill_editor.dart';
+import '../../services/skills/skill_fit.dart';
 import '../schema.dart';
 import '../text_window.dart';
 import '../tool_failure.dart';
@@ -34,7 +35,8 @@ final class SkillHubTool extends Tool
         'Find skills that others have published, and install one for yourself. '
         'search looks in ClawHub; install takes a reference from there, or a '
         'repository such as github:owner/repo/path. The user is asked before '
-        'anything is installed.',
+        'anything is installed. Many are made for a computer; install says what '
+        'one does not find here.',
     parameters: schema(
       {
         'action': oneOf(const ['search', 'install'], 'What to do.'),
@@ -201,12 +203,23 @@ final class SkillHubTool extends Tool
       shown,
     );
     return ToolResult(
-      text: skill.isEnabled
-          ? 'Installed the skill "${skill.name}". Read it with skill_view '
-                'before you follow it.'
-          : 'Installed the skill "${skill.name}", turned off because the '
-                'check found something. The user can read the warnings and '
-                'turn it on in the app.',
+      text: [
+        skill.isEnabled
+            ? 'Installed the skill "${skill.name}". Read it with skill_view '
+                  'before you follow it.'
+            : 'Installed the skill "${skill.name}", turned off because the '
+                  'check found something. The user can read the warnings and '
+                  'turn it on in the app.',
+        if (skill.need case final need?)
+          '${tellNeed(need, const Phrases())} Tell the user so, and offer to '
+              'adapt the skill to this phone. If they want that and it is '
+              'turned on, read it with skill_view, rewrite its SKILL.md with '
+              'skill_manage for the tools you have, with "platforms", '
+              '"requires_tools" and "requires_toolsets" in its front matter '
+              'corrected, and say what you changed. They can also do it '
+              'themselves on the page of the skill in the app, with "Adapt it to '
+              'this phone".',
+      ].join('\n'),
       summary: context.say('Installed: {name}', {'name': skill.name}),
     );
   }

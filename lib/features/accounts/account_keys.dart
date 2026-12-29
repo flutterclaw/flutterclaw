@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_llm/fc_llm.dart' show LlmFailure;
 import 'package:flutter/services.dart' show TextInputAction;
 import 'package:flutter/widgets.dart';
 
@@ -41,6 +42,59 @@ class _AccountKeysState extends ConsumerState<AccountKeys> with Acting {
     );
   }
 
+  Future<void> _change(ProviderKey key, {String? name, bool? isPaused}) => act(
+    () => ref
+        .read(thisPhoneProvider)
+        .accounts
+        .changeKey(widget.account.id, key.id, name: name, isPaused: isPaused),
+    key: key.id,
+  );
+
+  Future<void> _rename(ProviderKey key) async {
+    final words = context.words;
+    final name = await showFcPrompt(
+      context,
+      title: words.appRename,
+      message: words.accountsKeyNameWhy,
+      confirm: words.appSave,
+      initial: key.givenName,
+      hint: words.accountsKeyNameHint,
+    );
+    if (name == null || !mounted) return;
+    await _change(key, name: name);
+  }
+
+  List<FcAction> _actions(ProviderKey key, {required bool isNeeded}) {
+    final words = context.words;
+    return [
+      if (!key.isSignedIn)
+        FcAction(
+          label: words.appRename,
+          icon: FcIcon.edit,
+          onSelected: () => unawaited(_rename(key)),
+        ),
+      if (key.isPaused)
+        FcAction(
+          label: words.accountsKeyResume,
+          icon: FcIcon.play,
+          onSelected: () => unawaited(_change(key, isPaused: false)),
+        )
+      else if (!isNeeded)
+        FcAction(
+          label: words.accountsKeyPause,
+          icon: FcIcon.pause,
+          onSelected: () => unawaited(_change(key, isPaused: true)),
+        ),
+      if (!isNeeded)
+        FcAction(
+          label: words.accountsKeyRemove(words.keyName(key)),
+          icon: FcIcon.delete,
+          destructive: true,
+          onSelected: () => unawaited(_remove(key)),
+        ),
+    ];
+  }
+
   Future<void> _add() => showFcSheet<void>(
     context,
     title: context.words.accountsKeyAdd,
@@ -53,33 +107,49 @@ class _AccountKeysState extends ConsumerState<AccountKeys> with Acting {
     final words = context.words;
     final account = widget.account;
     final keys = account.keys;
+    final inUse = [
+      for (final key in keys)
+        if (!key.isPaused) key,
+    ];
+    final when = When.of(context);
     // Without any, only a server of one's own may still answer.
-    final canRemove =
-        keys.length > 1 || account.auth.contains(ProviderAuth.none);
+    bool isNeeded(ProviderKey key) =>
+        !account.auth.contains(ProviderAuth.none) &&
+        inUse.length == 1 &&
+        inUse.single == key;
     return FcSection(
       header: words.accountsKeys,
       footer: keys.length > 1 ? words.accountsKeysText : words.accountsKeysOne,
       children: [
-        for (final (index, key) in keys.indexed)
+        for (final key in keys)
           FcRow(
             key: ValueKey(key.id),
             title: words.keyName(key),
-            subtitle: key.hasProblem
-                ? words.accountsFailing
-                : keys.length == 1
-                ? null
-                : index == 0
-                ? words.accountsKeyFirst
-                : words.accountsKeyReserve,
-            subtitleTone: key.hasProblem ? FcTone.danger : null,
-            busy: isBusy(key.id),
-            trailing: canRemove
-                ? FcIconButton(
-                    icon: FcIcon.delete,
-                    label: words.accountsKeyRemove(words.keyName(key)),
-                    onPressed: () => unawaited(_remove(key)),
-                  )
+            subtitle: key.isPaused
+                ? words.accountsKeyPaused
+                : words.resting(key, when) ??
+                      (key.hasProblem
+                          ? words.accountsFailing
+                          : keys.length == 1
+                          ? null
+                          : key == inUse.first
+                          ? words.accountsKeyFirst
+                          : words.accountsKeyReserve),
+            subtitleTone: key.hasProblem && !key.isPaused
+                ? FcTone.danger
                 : null,
+            busy: isBusy(key.id),
+            trailing: switch (_actions(key, isNeeded: isNeeded(key))) {
+              [] => null,
+              final actions => FcMenu(
+                actions: actions,
+                builder: (context, open) => FcIconButton(
+                  icon: FcIcon.more,
+                  label: words.accountsKeyMore(words.keyName(key)),
+                  onPressed: open,
+                ),
+              ),
+            },
           ),
         FcButtonRow(
           label: words.accountsKeyAdd,
@@ -102,11 +172,13 @@ class _AddKey extends ConsumerStatefulWidget {
 
 class _AddKeyState extends ConsumerState<_AddKey> with Acting {
   final _key = TextEditingController();
+  final _name = TextEditingController();
   String? _refusal;
 
   @override
   void dispose() {
     _key.dispose();
+    _name.dispose();
     super.dispose();
   }
 
@@ -119,12 +191,10 @@ class _AddKeyState extends ConsumerState<_AddKey> with Acting {
     final text = _key.text.trim();
     final account = widget.account;
     await act(() async {
+      final accounts = ref.read(thisPhoneProvider).accounts;
       final ProviderView now;
       try {
-        now = await ref
-            .read(thisPhoneProvider)
-            .accounts
-            .connect(account.id, key: text, reserve: true);
+        now = await accounts.connect(account.id, key: text, reserve: true);
       } on Trouble catch (trouble) {
         if (!mounted) return;
         FcHaptics.failed();
@@ -143,6 +213,11 @@ class _AddKeyState extends ConsumerState<_AddKey> with Acting {
       if (now.keys.length == account.keys.length) {
         setState(() => _refusal = context.words.accountsKeyThere);
         return;
+      }
+      final name = _name.text.trim();
+      if (name.isNotEmpty) {
+        await accounts.changeKey(account.id, now.keys.last.id, name: name);
+        if (!mounted) return;
       }
       _key.clear();
       FcHaptics.finished();
@@ -180,8 +255,14 @@ class _AddKeyState extends ConsumerState<_AddKey> with Acting {
               pasteButton: true,
               autocorrect: false,
               autofocus: true,
-              textInputAction: TextInputAction.done,
+              textInputAction: TextInputAction.next,
               onChanged: (_) => setState(() => _refusal = null),
+            ),
+            FcFieldRow(
+              label: words.accountsKeyName,
+              controller: _name,
+              hint: words.accountsKeyNameHint,
+              textInputAction: TextInputAction.done,
               onSubmitted: (_) => unawaited(_add()),
             ),
           ],
@@ -201,14 +282,39 @@ class _AddKeyState extends ConsumerState<_AddKey> with Acting {
   }
 }
 
+extension on ProviderKey {
+  /// Null when nobody gave it one: the label is then the key with its middle
+  /// hidden.
+  String? get givenName =>
+      isSignedIn ||
+          label.isEmpty ||
+          RegExp('…|\\.\\.\\.|^[•*]+\$').hasMatch(label)
+      ? null
+      : label;
+}
+
 extension on Words {
+  /// Why [key] is not used at the moment, and until when. Null when it is.
+  String? resting(ProviderKey key, When when) {
+    final rest = key.rest;
+    final time = rest == null ? null : when.later(rest.until);
+    if (time == null) return null;
+    return switch (rest!.failure) {
+      LlmFailure.auth ||
+      LlmFailure.authPermanent => accountsKeyRestsRefused(time),
+      LlmFailure.billing => accountsKeyRestsCredit(time),
+      LlmFailure.rateLimit ||
+      LlmFailure.upstreamRateLimit => accountsKeyRestsLimit(time),
+      _ => accountsKeyRestsOther(time),
+    };
+  }
+
   /// The name somebody gave it, or its end.
   String keyName(ProviderKey key) {
-    final isMasked = RegExp('…|\\.\\.\\.|^[•*]+\$').hasMatch(key.label);
     return key.isSignedIn
         ? accountsProofSignedIn
         : [
-            if (!isMasked && key.label.isNotEmpty) revealed(key.label),
+            if (key.givenName case final name?) revealed(name),
             key.keyEnd == null
                 ? accountsKeyShort
                 : accountsProofKey(key.keyEnd!),

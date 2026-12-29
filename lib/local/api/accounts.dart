@@ -2,7 +2,7 @@ import 'package:fc_client/fc_client.dart' show Live;
 import 'package:fc_llm/fc_llm.dart' show ModelInfo, ModelRef;
 import 'package:fc_runtime/fc_runtime.dart' show ProviderView;
 
-export 'package:fc_llm/fc_llm.dart' show ModelInfo, ModelRef;
+export 'package:fc_llm/fc_llm.dart' show CredentialRest, ModelInfo, ModelRef;
 export 'package:fc_runtime/fc_runtime.dart'
     show ProviderAuth, ProviderKey, ProviderView;
 
@@ -49,6 +49,15 @@ abstract interface class Accounts {
   /// Deletes one of `ProviderView.keys`, but not the last one an account needs:
   /// that is what [disconnect] is for.
   Future<ProviderView> removeKey(String providerId, String keyId);
+
+  /// Gives one of `ProviderView.keys` a [name], where an empty one takes it
+  /// away, or stops using it with [isPaused]. The last one in use stays in use.
+  Future<ProviderView> changeKey(
+    String providerId,
+    String keyId, {
+    String? name,
+    bool? isPaused,
+  });
 
   /// Connects a server that speaks the protocol of OpenAI or Anthropic, such as
   /// Ollama at home.

@@ -49,6 +49,7 @@ Paths without a beginning are below `packages/`.
 | | Taking over the browser of the agent | Own way: `browser_ask_user` shows the page to the user. Tabs, scripts, cookies and storage are there as well | `fc_phone/lib/src/tools/web` |
 | **Skills, plugins** | Agents find skills without having read them all (10.1), checks before installing (3.31), verdict of ClawHub | Taken | `services/skills` |
 | | *Skill Workshop* with proposals and versions (9.3) | Own way: the agent writes, the user can read, pin and turn off, and old text goes to the trash | `services/skills/local_skills.dart` |
+| | Skills made for a computer | Own way: the model of the agent proposes a new text, the user sees the changes and decides | `services/skills/skill_adapter.dart` |
 | | Plugins and their market | Left out: they need Node | |
 | **Messengers** | Mention needed in groups (3.22), an empty list means nobody | Taken, in one place for all of them | `fc_channels/lib/src/core/access_policy.dart` |
 | | Messages survive a restart, unclear sends are not repeated (7.1, 8.1), Telegram counts anew after a pause (11.7) | Taken | `core/inbox.dart`, `telegram/telegram_receiver.dart` |

@@ -136,7 +136,7 @@ void main() {
     files: files,
     sheet: ShareSheet(
       files: files,
-      show: ({text, paths = const [], from}) {
+      show: ({text, subject, paths = const [], from}) {
         shared.add((text: text, paths: paths, from: from));
         return sheet?.future ?? Future.value(true);
       },

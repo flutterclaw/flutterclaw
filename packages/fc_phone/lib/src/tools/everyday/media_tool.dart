@@ -43,15 +43,16 @@ final class MediaTool extends PhoneTool {
     'volume',
   ];
 
-  /// iOS has neither the keys of other apps nor their volume, and what the app
-  /// plays itself is one piece.
-  static const Set<String> _onlyAndroid = {'next', 'previous', 'volume'};
+  /// iOS does not have the keys of other apps, and what the app plays itself is
+  /// one piece.
+  static const Set<String> _onlyAndroid = {'next', 'previous'};
   static const String _onAndroid =
       'pause, resume, next, previous and stop act on whatever app is playing; '
       'seek jumps in what play or play_url started; volume reads or sets it.';
   static const String _onApple =
-      'pause, resume, stop and seek act on what play or play_url started. iOS '
-      'lets no app control the sound of others or the volume.';
+      'pause, resume, stop and seek act on what play or play_url started; '
+      'volume reads or sets how loud that is. iOS lets no app control the '
+      'sound of others or the volume of the phone.';
 
   @override
   HostTool? offer(Phone phone) {
@@ -87,7 +88,7 @@ final class MediaTool extends PhoneTool {
             'text': string('speak'),
             'language': string('speak: such as de-DE'),
             'seconds': integer('seek: from the start'),
-            if (isAndroid) 'level': integer('volume: 0 to 100'),
+            'level': integer('volume: 0 to 100'),
           },
           required: ['action'],
         ),
@@ -114,8 +115,11 @@ final class MediaTool extends PhoneTool {
       case 'volume':
         final level = args.integer('level', min: 0, max: 100);
         await request.need(PhoneAbility.media);
+        final wanted = level == null ? null : level / 100;
         final now = await request.wait(
-          player.volume(level == null ? null : level / 100),
+          request.phone.facts.isAndroid
+              ? player.volume(wanted)
+              : player.ownVolume(wanted),
         );
         if (now == null) {
           throw const PhoneToolError(
@@ -205,7 +209,12 @@ final class MediaTool extends PhoneTool {
           say,
           level == null ? say('See the volume') : say('Change the volume'),
           operation: action,
-          explanation: say('This is the volume for music and videos.'),
+          explanation: request.phone.facts.isAndroid
+              ? say('This is the volume for music and videos.')
+              : say(
+                  'This is for what FlutterClaw itself plays. The volume of '
+                  'the phone stays as it is.',
+                ),
           lines: [
             if (level != null) say('{count}%', {'count': level}),
           ],

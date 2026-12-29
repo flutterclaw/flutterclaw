@@ -76,6 +76,16 @@ abstract interface class ModelService {
   /// one is refused: that is what [disconnect] is for.
   Future<ProviderView> removeKey(String providerId, String keyId);
 
+  /// Gives one of `ProviderView.keys` a [name], where an empty one takes it
+  /// away, or stops using it for a while with [isPaused]. The last one in use of
+  /// a provider that needs one cannot be paused.
+  Future<ProviderView> changeKey(
+    String providerId,
+    String keyId, {
+    String? name,
+    bool? isPaused,
+  });
+
   /// Asks the provider whether the stored key or sign-in works now. Throws the
   /// `LlmException` when it does not; [providers] shows it as `problem` then.
   ///
@@ -161,13 +171,20 @@ abstract interface class SkillService {
   ///
   /// Refused with `revision_conflict` when there is a [base] and the file says
   /// something else by now. Then nothing is written. The base of a skill that does
-  /// not exist is empty.
+  /// not exist is empty. With [keepsOld], what it said goes to the trash of the
+  /// agent.
   Future<SkillInfo> write(
     String agentId,
     String name,
     String text, {
     String? base,
+    bool keepsOld = false,
   });
+
+  /// Asks the model of the agent how the skill [name] could work on this phone.
+  /// Nothing is written: that is for [write], once the user has seen it. Throws an
+  /// `LlmException` when no usable answer comes.
+  Future<SkillProposal> adapt(String agentId, String name);
 
   Future<void> setEnabled(String agentId, String name, {required bool enabled});
 

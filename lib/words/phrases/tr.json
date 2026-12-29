@@ -717,7 +717,6 @@
   "Making pictures": "Görsel oluşturma",
   "Who makes them": "Kim oluştursun",
   "Id of an AI provider: openai, gemini, openrouter or xai. auto takes the first connected account that can. off never makes pictures.": "Bir yapay zekâ sağlayıcısının id’si: openai, gemini, openrouter veya xai. auto bunu yapabilen ilk bağlı hesabı seçer. off asla görsel oluşturmaz.",
-  "Which model of this AI provider makes pictures. Without it, a good one is chosen.": "Bu yapay zekâ sağlayıcısının hangi modelinin görsel oluşturacağı. Seçilmezse iyi bir model seçilir.",
   "Voice calls": "Sesli aramalar",
   "Talking with an agent over an open connection, in which the AI provider itself hears and speaks.": "Yapay zekâ sağlayıcısının kendisinin duyup konuştuğu açık bir bağlantı üzerinden ajanla konuşma.",
   "Who holds them": "Aramaları kim yürütür",

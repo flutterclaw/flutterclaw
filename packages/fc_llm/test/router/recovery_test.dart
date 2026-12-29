@@ -89,10 +89,18 @@ void main() {
       final problem = h.router.problemOf('one')!;
       expect(problem.credentialId, 'a');
       expect(problem.needsSignIn, isTrue);
+      expect(h.router.restsOf('one'), {
+        'a': (
+          until: h.clock.now().add(const Duration(minutes: 5)),
+          failure: LlmFailure.auth,
+        ),
+      });
 
       h.clock.advance(const Duration(minutes: 6));
       await h.run(ask(const [_first]));
       expect(sentKeys()[3], 'Bearer secret-of-a');
+      h.clock.advance(const Duration(minutes: 6));
+      expect(h.router.restsOf('one'), isEmpty);
     });
 
     test('a limited one gets a second chance before the next', () async {

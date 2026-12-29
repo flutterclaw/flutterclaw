@@ -717,7 +717,6 @@
   "Making pictures": "การสร้างรูปภาพ",
   "Who makes them": "ใครเป็นผู้สร้างรูปภาพ",
   "Id of an AI provider: openai, gemini, openrouter or xai. auto takes the first connected account that can. off never makes pictures.": "id ของผู้ให้บริการ AI: openai, gemini, openrouter หรือ xai โดย auto จะใช้บัญชีแรกที่เชื่อมต่อไว้และทำได้ ส่วน off จะไม่สร้างรูปภาพเลย",
-  "Which model of this AI provider makes pictures. Without it, a good one is chosen.": "โมเดลของผู้ให้บริการ AI นี้ที่จะใช้สร้างรูปภาพ ถ้าไม่ระบุ แอปจะเลือกโมเดลที่ดีให้",
   "Voice calls": "การโทรด้วยเสียง",
   "Talking with an agent over an open connection, in which the AI provider itself hears and speaks.": "การคุยกับเอเจนต์ผ่านการเชื่อมต่อที่เปิดค้างไว้ โดยผู้ให้บริการ AI เป็นผู้ฟังและพูดเอง",
   "Who holds them": "ใครเป็นผู้รองรับการโทร",

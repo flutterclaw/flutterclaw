@@ -210,8 +210,17 @@ void main() {
           keyEnd: '3fA9',
           modelCount: 3,
           keys: [
-            keyNamed('a', keyEnd: '3fA9'),
+            keyNamed(
+              'a',
+              name: 'Work',
+              keyEnd: '3fA9',
+              rest: (
+                until: app.now.add(const Duration(minutes: 30)),
+                failure: LlmFailure.rateLimit,
+              ),
+            ),
             keyNamed('b', keyEnd: 'x7Kq', hasProblem: true),
+            keyNamed('c', name: 'Old', keyEnd: 'Pw2z', isPaused: true),
           ],
         ),
       );

@@ -717,7 +717,6 @@
   "Making pictures": "Tạo hình ảnh",
   "Who makes them": "Ai tạo hình ảnh",
   "Id of an AI provider: openai, gemini, openrouter or xai. auto takes the first connected account that can. off never makes pictures.": "ID của một nhà cung cấp AI: openai, gemini, openrouter hoặc xai. auto chọn tài khoản đã kết nối đầu tiên làm được việc này. off không bao giờ tạo hình ảnh.",
-  "Which model of this AI provider makes pictures. Without it, a good one is chosen.": "Mô hình nào của nhà cung cấp AI này tạo hình ảnh. Nếu không đặt, một mô hình tốt được chọn.",
   "Voice calls": "Cuộc gọi thoại",
   "Talking with an agent over an open connection, in which the AI provider itself hears and speaks.": "Nói chuyện với trợ lý qua một kết nối mở, trong đó chính nhà cung cấp AI nghe và nói.",
   "Who holds them": "Ai đảm nhận cuộc gọi",
