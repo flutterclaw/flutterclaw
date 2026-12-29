@@ -37,6 +37,7 @@ final class McpProgram {
     required this.command,
     this.arguments = const [],
     this.variables = const {},
+    this.missing = const {},
     this.workspaceOf,
   });
 
@@ -49,6 +50,9 @@ final class McpProgram {
   /// Names of the environment variables it gets. The values are in the keychain
   /// and are not shown again.
   final Set<String> variables;
+
+  /// Those of the [variables] that have no value yet.
+  final Set<String> missing;
 
   /// The agent whose workspace it may read and change, at
   /// `ShellExecutor.workspacePath`. Null for none.
@@ -78,6 +82,7 @@ final class McpProgram {
     command: command,
     arguments: arguments,
     variables: variables ?? this.variables,
+    missing: missing,
     workspaceOf: workspaceOf == null ? this.workspaceOf : workspaceOf(),
   );
 }

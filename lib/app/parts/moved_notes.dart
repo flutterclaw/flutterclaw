@@ -208,10 +208,11 @@ MovedNote? _noteOf(
       words.welcomeNoteChannelAbout,
       settings: [ChannelSpot(text('channel'))],
     ),
-    MigrationNoticeKind.mcpServerUnsupported => MovedNote(
+    MigrationNoticeKind.mcpServerAsks => MovedNote(
       FcIcon.connection,
       words.welcomeNoteService(text('server')),
       words.welcomeNoteServiceAbout,
+      settings: [const ServicesSpot(), ServiceSpot(text('server'))],
     ),
     MigrationNoticeKind.mcpServerOff => MovedNote(
       FcIcon.connection,

@@ -198,7 +198,8 @@ void writeRealisticHome(LegacyHome home) {
         'enabled': true,
         'transport_type': 'stdio',
         'command': 'npx',
-        'args': ['server'],
+        'args': ['server', '--api-key', 'mcp-argument-key-0013'],
+        'env': {'LEVEL': '2', 'FILES_TOKEN': 'mcp-variable-0014'},
       },
       {
         'id': 'm3',

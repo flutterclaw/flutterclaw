@@ -296,11 +296,26 @@ void main() {
     );
   });
 
-  test('the servers and services', () {
+  test('the servers and services', () async {
     expect(
       {for (final server in runtime.mcp.servers) server.name: server.isEnabled},
-      {'my-notes': true, 'odd': false},
+      {'files': true, 'my-notes': true, 'odd': false},
     );
+    // A program waits for the user, with everything it needs.
+    final files = runtime.mcp.servers.first;
+    expect(files.state, McpConnectionState.needsConsent);
+    expect(files.hasCredential, isTrue);
+    expect(files.program!.arguments, ['server', '--api-key', r'${API_KEY}']);
+    expect(files.program!.variables, {'API_KEY', 'FILES_TOKEN', 'LEVEL'});
+    final program = phone.host.secrets.values['mcp_program_files'];
+    expect(program, contains('mcp-argument-key-0013'));
+    expect(program, contains('mcp-variable-0014'));
+    await runtime.mcp.saveProgram(files);
+    expect(
+      phone.host.secrets.values['mcp_program_files'],
+      allOf(contains('mcp-argument-key-0013'), contains('mcp-variable-0014')),
+    );
+    expect(runtime.mcp.servers.first.state, McpConnectionState.needsLinux);
     // The runtime takes the token for this address.
     expect(
       runtime.mcp.servers
@@ -308,10 +323,9 @@ void main() {
           .hasCredential,
       isTrue,
     );
-    expect(
-      noticesOf(report, MigrationNoticeKind.mcpServerUnsupported).single.values,
-      {'server': 'Files'},
-    );
+    expect(noticesOf(report, MigrationNoticeKind.mcpServerAsks).single.values, {
+      'server': 'files',
+    });
     expect(noticesOf(report, MigrationNoticeKind.mcpServerOff).single.values, {
       'server': 'odd',
       'reason': 'headers',

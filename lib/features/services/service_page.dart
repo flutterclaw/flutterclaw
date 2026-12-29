@@ -17,6 +17,8 @@ import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
 import '../../words/words.dart';
 import '../agents/parts/changes.dart' show lastingContext;
+import 'program_needs.dart';
+import 'program_settings.dart';
 import 'service_actions.dart';
 import 'service_names.dart';
 import 'service_problem.dart';
@@ -89,11 +91,10 @@ class _ServiceState extends ConsumerState<_Service> with Acting, NameInBar {
   Future<bool> _save(McpServer wish) => attempt(
     _lasting,
     () => _services.save(
-      changed(
-        serviceNow(_services, wish),
-        isEnabled: wish.isEnabled,
-        agentIds: () => wish.agentIds,
-      ),
+      serviceNow(
+        _services,
+        wish,
+      ).copyWith(isEnabled: wish.isEnabled, agentIds: () => wish.agentIds),
     ),
     // Only asked for while there is somewhere to say it.
     say: (trouble) => _lasting.words.serviceTrouble(trouble),
@@ -130,7 +131,7 @@ class _ServiceState extends ConsumerState<_Service> with Acting, NameInBar {
       ),
       key: 'key',
       done: words.servicesKeyStored,
-      say: (trouble) => words.serviceTrouble(trouble, key: trimmed),
+      say: (trouble) => words.serviceTrouble(trouble, secrets: [trimmed]),
     );
   }
 
@@ -163,8 +164,7 @@ class _ServiceState extends ConsumerState<_Service> with Acting, NameInBar {
       context,
       draft == null
           ? widget.service
-          : changed(
-              widget.service,
+          : widget.service.copyWith(
               isEnabled: draft.isEnabled,
               agentIds: () => draft.agentIds,
             ),
@@ -176,6 +176,7 @@ class _ServiceState extends ConsumerState<_Service> with Acting, NameInBar {
     final title = serviceTitle(service.name);
     final agents = ref.watch(thisPhoneProvider).agents.all.watch(context);
     final allowed = service.agentIds;
+    final program = service.program;
     final isReady =
         service.isEnabled && service.state == McpConnectionState.ready;
     return FcPage(
@@ -189,7 +190,7 @@ class _ServiceState extends ConsumerState<_Service> with Acting, NameInBar {
             nameKey: nameKey,
             art: Mark.letter(name: title, size: PageHead.artSize),
             title: title,
-            subtitle: '${service.url}',
+            subtitle: program?.line ?? '${service.url}',
             state: words.serviceState(service),
             tone: serviceTone(service),
           ),
@@ -211,6 +212,8 @@ class _ServiceState extends ConsumerState<_Service> with Acting, NameInBar {
               ),
             ),
           ),
+        if (program != null)
+          SliverToBoxAdapter(child: ProgramNeeds(service: service)),
         SliverToBoxAdapter(
           child: FcSection(
             children: [
@@ -218,26 +221,30 @@ class _ServiceState extends ConsumerState<_Service> with Acting, NameInBar {
                 title: words.servicesUse,
                 value: service.isEnabled,
                 onChanged: (value) =>
-                    unawaited(_draft.want(changed(service, isEnabled: value))),
+                    unawaited(_draft.want(service.copyWith(isEnabled: value))),
               ),
-              FcRow(
-                title: words.servicesKey,
-                value: service.hasCredential
-                    ? words.servicesKeySaved
-                    : words.servicesKeyNone,
-                busy: isBusy('key'),
-                trailing: service.hasCredential
-                    ? FcIconButton(
-                        icon: FcIcon.delete,
-                        label: words.servicesKeyRemove,
-                        onPressed: () => unawaited(_removeKey()),
-                      )
-                    : null,
-                onTap: () => unawaited(_enterKey()),
-              ),
+              if (program == null)
+                FcRow(
+                  title: words.servicesKey,
+                  value: service.hasCredential
+                      ? words.servicesKeySaved
+                      : words.servicesKeyNone,
+                  busy: isBusy('key'),
+                  trailing: service.hasCredential
+                      ? FcIconButton(
+                          icon: FcIcon.delete,
+                          label: words.servicesKeyRemove,
+                          onPressed: () => unawaited(_removeKey()),
+                        )
+                      : null,
+                  onTap: () => unawaited(_enterKey()),
+                ),
             ],
           ),
         ),
+        // Before that, its settings belong to what is asked.
+        if (program != null && service.state != McpConnectionState.needsConsent)
+          SliverToBoxAdapter(child: ProgramSettings(service: service)),
         SliverToBoxAdapter(
           child: FcSection(
             header: words.servicesWho,
@@ -297,7 +304,7 @@ class _ServiceState extends ConsumerState<_Service> with Acting, NameInBar {
     // Everybody is said as "no list", so that new agents are included.
     final everybody = next.containsAll(all);
     unawaited(
-      _draft.want(changed(service, agentIds: () => everybody ? null : next)),
+      _draft.want(service.copyWith(agentIds: () => everybody ? null : next)),
     );
   }
 }

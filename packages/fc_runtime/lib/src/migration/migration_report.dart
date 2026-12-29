@@ -66,9 +66,9 @@ enum MigrationNoticeKind {
   /// Its chats are there.
   channelUnsupported,
 
-  /// The MCP server `server` is started as a program, which is not possible any
-  /// more.
-  mcpServerUnsupported,
+  /// The MCP server `server` is a program. It waits until the user allows it to
+  /// run in Linux.
+  mcpServerAsks,
 
   /// The MCP server `server` is turned off, see `reason`: `address` when it
   /// cannot be reached safely, `headers` when it needs more than a token.

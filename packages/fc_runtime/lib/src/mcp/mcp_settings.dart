@@ -52,12 +52,17 @@ final class McpSettings {
     }
     final command = entry.text('command');
     if (command == null) return null;
+    final variables = entry.object('env') ?? const {};
     return McpServer.program(
       name: name,
       program: McpProgram(
         command: command,
         arguments: [for (final item in entry.list('args')) '$item'],
-        variables: (entry.object('env') ?? const {}).keys.toSet(),
+        variables: variables.keys.toSet(),
+        missing: {
+          for (final MapEntry(:key, :value) in variables.entries)
+            if (value == null || value == '') key,
+        },
         workspaceOf: entry.text('workspace'),
       ),
       isEnabled: isEnabled,
@@ -129,24 +134,6 @@ final class McpSettings {
     final before = _entryOf(name) ?? const <String, Object?>{};
     final oldNames = before.object('env') ?? const {};
     final kept = await _valuesOf(name, before);
-    _kernel.storage.write(_originKeyOf(name), null);
-    await _kernel.config.patch(byOwner: true, {
-      'mcp_servers': {
-        name: {
-          'url': null,
-          'command': program.command,
-          'args': program.arguments,
-          'env': {
-            for (final old in oldNames.keys)
-              if (!program.variables.contains(old)) old: null,
-            for (final variable in program.variables) variable: '\${$variable}',
-          },
-          'workspace': program.workspaceOf,
-          'enabled': server.isEnabled,
-          'agents': server.agentIds?.toList(),
-        },
-      },
-    });
     final all =
         {
           // What somebody wrote into the configuration by hand.
@@ -157,6 +144,25 @@ final class McpSettings {
         }..removeWhere(
           (name, value) => value.isEmpty || !program.variables.contains(name),
         );
+    _kernel.storage.write(_originKeyOf(name), null);
+    await _kernel.config.patch(byOwner: true, {
+      'mcp_servers': {
+        name: {
+          'url': null,
+          'command': program.command,
+          'args': program.arguments,
+          'env': {
+            for (final old in oldNames.keys)
+              if (!program.variables.contains(old)) old: null,
+            for (final variable in program.variables)
+              variable: all.containsKey(variable) ? '\${$variable}' : '',
+          },
+          'workspace': program.workspaceOf,
+          'enabled': server.isEnabled,
+          'agents': server.agentIds?.toList(),
+        },
+      },
+    });
     final identity = identityOf(server);
     await _kernel.host.secrets.write(
       programSecretOf(name),
@@ -200,7 +206,7 @@ final class McpSettings {
         if (secret == null) isKnown = false;
         return '${secret ?? ''}';
       });
-      if (isKnown) values[key] = text;
+      if (isKnown && text.isNotEmpty) values[key] = text;
     }
     return values;
   }

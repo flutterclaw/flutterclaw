@@ -28,16 +28,16 @@ List<FcAction> serviceActions(
           context,
           // As it is now: the menu may have been open for a while.
           () => services.save(
-            changed(
-              serviceNow(services, service),
-              isEnabled: !service.isEnabled,
-            ),
+            serviceNow(
+              services,
+              service,
+            ).copyWith(isEnabled: !service.isEnabled),
           ),
           say: say,
         ),
       ),
     ),
-    if (service.isEnabled)
+    if (service.isEnabled && !waitsForUser(service))
       FcAction(
         label: words.servicesReconnect,
         icon: FcIcon.retry,
@@ -54,6 +54,12 @@ List<FcAction> serviceActions(
     ),
   ];
 }
+
+/// Whether it is a program that cannot start before the user has done something.
+bool waitsForUser(McpServer service) => const {
+  McpConnectionState.needsConsent,
+  McpConnectionState.needsLinux,
+}.contains(service.state);
 
 /// [service] as it is stored now.
 McpServer serviceNow(Services services, McpServer service) =>

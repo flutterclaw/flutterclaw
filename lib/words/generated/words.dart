@@ -17269,13 +17269,13 @@ abstract class Words {
   /// No description provided for @servicesAddress.
   ///
   /// In en, this message translates to:
-  /// **'Address'**
+  /// **'Address or command'**
   String get servicesAddress;
 
   /// No description provided for @servicesAddressHelp.
   ///
   /// In en, this message translates to:
-  /// **'The address of its MCP server. You find it in the help of the service.'**
+  /// **'The address of its MCP server, the command that starts it, or the JSON from its page. You find them in the help of the service.'**
   String get servicesAddressHelp;
 
   /// No description provided for @servicesPlain.
@@ -17487,6 +17487,228 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'It is deleted from this phone. Without it, the service may refuse your agents.'**
   String get servicesKeyRemoveText;
+
+  /// Below the field for an address, a command or JSON, when the JSON is damaged
+  ///
+  /// In en, this message translates to:
+  /// **'This can’t be read. Copy the whole part again, with all its braces.'**
+  String get servicesUnreadable;
+
+  /// No description provided for @servicesNoServer.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no service in this text.'**
+  String get servicesNoServer;
+
+  /// No description provided for @servicesOneCommand.
+  ///
+  /// In en, this message translates to:
+  /// **'Only one command can be started, without signs such as | and &&.'**
+  String get servicesOneCommand;
+
+  /// npx and uvx are commands and are not translated
+  ///
+  /// In en, this message translates to:
+  /// **'This needs Docker, which a phone can’t run. Look in the help of the service for a command with npx or uvx.'**
+  String get servicesContainer;
+
+  /// No description provided for @servicesHeaders.
+  ///
+  /// In en, this message translates to:
+  /// **'It asks for more than a key, which this app can’t send. It may refuse to connect.'**
+  String get servicesHeaders;
+
+  /// A switch, when several services were pasted at once
+  ///
+  /// In en, this message translates to:
+  /// **'Connect this service'**
+  String get servicesInclude;
+
+  /// A button that connects several services at once
+  ///
+  /// In en, this message translates to:
+  /// **'Connect {count}'**
+  String servicesAllConnect(int count);
+
+  /// Header above the description of a program
+  ///
+  /// In en, this message translates to:
+  /// **'What will run'**
+  String get servicesRun;
+
+  /// The next line is the command that starts it
+  ///
+  /// In en, this message translates to:
+  /// **'A program on this phone'**
+  String get servicesRunHere;
+
+  /// registry is npm or PyPI, places where programmers publish programs. The next line is the name of the program and servicesRunFromText
+  ///
+  /// In en, this message translates to:
+  /// **'It is downloaded from {registry}'**
+  String servicesRunFrom(String registry);
+
+  /// No description provided for @servicesRunFromText.
+  ///
+  /// In en, this message translates to:
+  /// **'{package}. Anybody can publish there, so go on only if you trust it.'**
+  String servicesRunFromText(String package);
+
+  /// programs is a list of names such as nodejs, npm
+  ///
+  /// In en, this message translates to:
+  /// **'It needs {programs}'**
+  String servicesRunNeeds(String programs);
+
+  /// Below servicesRunNeeds. “Installed” is about the programs
+  ///
+  /// In en, this message translates to:
+  /// **'Installed in Linux if missing.'**
+  String get servicesRunNeedsText;
+
+  /// Title of a row about what the program may do. The next line is servicesRunCannot
+  ///
+  /// In en, this message translates to:
+  /// **'It can use the internet'**
+  String get servicesRunCan;
+
+  /// No description provided for @servicesRunCannot.
+  ///
+  /// In en, this message translates to:
+  /// **'It can’t see your apps, the files of your agents or other services.'**
+  String get servicesRunCannot;
+
+  /// No description provided for @servicesRunFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'It can use the internet and the files of {agent}'**
+  String servicesRunFiles(String agent);
+
+  /// A button: lets a program run on this phone
+  ///
+  /// In en, this message translates to:
+  /// **'Allow and start'**
+  String get servicesAllow;
+
+  /// Header above the values a program asks for, such as an API key
+  ///
+  /// In en, this message translates to:
+  /// **'Keys and settings'**
+  String get servicesVariables;
+
+  /// No description provided for @servicesVariablesText.
+  ///
+  /// In en, this message translates to:
+  /// **'What the program asks for. It stays in this phone’s secure storage, and only this program gets it.'**
+  String get servicesVariablesText;
+
+  /// State of a value the program asks for
+  ///
+  /// In en, this message translates to:
+  /// **'No value yet'**
+  String get servicesVariableMissing;
+
+  /// State of a service: the user has to allow its program
+  ///
+  /// In en, this message translates to:
+  /// **'Waits for you'**
+  String get servicesNeedsConsent;
+
+  /// State of a service
+  ///
+  /// In en, this message translates to:
+  /// **'Needs Linux'**
+  String get servicesNeedsLinux;
+
+  /// State of a service
+  ///
+  /// In en, this message translates to:
+  /// **'Installing what it needs…'**
+  String get servicesInstalling;
+
+  /// State of a service
+  ///
+  /// In en, this message translates to:
+  /// **'Starting. The first time can take some minutes.'**
+  String get servicesStarting;
+
+  /// No description provided for @servicesConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'May this program run?'**
+  String get servicesConsent;
+
+  /// No description provided for @servicesConsentText.
+  ///
+  /// In en, this message translates to:
+  /// **'It was brought over from elsewhere, or its command has changed. Nothing runs until you allow it.'**
+  String get servicesConsentText;
+
+  /// No description provided for @servicesLinux.
+  ///
+  /// In en, this message translates to:
+  /// **'It needs Linux'**
+  String get servicesLinux;
+
+  /// No description provided for @servicesLinuxText.
+  ///
+  /// In en, this message translates to:
+  /// **'The program runs in a small Linux system inside this app. Install it once for all services and agents.'**
+  String get servicesLinuxText;
+
+  /// No description provided for @servicesLinuxBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'Linux can’t start. Installing it again repairs it.'**
+  String get servicesLinuxBroken;
+
+  /// No description provided for @servicesLinuxCannot.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone can’t run Linux, so it can’t run this service. Services with a web address work.'**
+  String get servicesLinuxCannot;
+
+  /// No description provided for @servicesProgramFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The program doesn’t work'**
+  String get servicesProgramFailed;
+
+  /// Header above a choice: none, or those of one agent
+  ///
+  /// In en, this message translates to:
+  /// **'Files it can use'**
+  String get servicesFiles;
+
+  /// No description provided for @servicesFilesNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Only its own'**
+  String get servicesFilesNone;
+
+  /// No description provided for @servicesFilesOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Those of {agent} too'**
+  String servicesFilesOf(String agent);
+
+  /// folder is a path, such as /workspace
+  ///
+  /// In en, this message translates to:
+  /// **'It can read, change and delete the files of this agent. It finds them in {folder}.'**
+  String servicesFilesText(String folder);
+
+  /// A row that opens the log of a program
+  ///
+  /// In en, this message translates to:
+  /// **'What the program wrote'**
+  String get servicesOutput;
+
+  /// No description provided for @servicesOutputEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'It has not written anything yet.'**
+  String get servicesOutputEmpty;
 
   /// No description provided for @servicesSearch.
   ///
@@ -21001,13 +21223,13 @@ abstract class Words {
   /// No description provided for @welcomeNoteService.
   ///
   /// In en, this message translates to:
-  /// **'The service {service} can’t be used any more'**
+  /// **'The service {service} waits for you'**
   String welcomeNoteService(String service);
 
   /// Below welcomeNoteService. “It” is the service
   ///
   /// In en, this message translates to:
-  /// **'It is a program, and this app can’t run it. Services with a web address work.'**
+  /// **'It is a program. Open it, see what will run, and allow it.'**
   String get welcomeNoteServiceAbout;
 
   /// {name} is a service or an AI provider. If your verb or adjective would have to agree with the name, write a colon, such as “Deleted: …”.

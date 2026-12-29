@@ -406,6 +406,19 @@ void main() {
     );
   });
 
+  test('says which variables have no value yet', () async {
+    await add(values: const {});
+    expect(server().program!.missing, {'GITHUB_TOKEN'});
+    expect(
+      shell.runs.single.command.environment,
+      isNot(contains('GITHUB_TOKEN')),
+    );
+    await add();
+    expect(server().program!.missing, isEmpty);
+    await add(values: const {'GITHUB_TOKEN': ''});
+    expect(server().program!.missing, {'GITHUB_TOKEN'});
+  });
+
   test('removing it takes its files, its secrets and its consent', () async {
     await add();
     await time.run(() => fixture.mcp.remove('git'));

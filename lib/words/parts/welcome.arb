@@ -164,9 +164,9 @@
   "welcomeNoteChannel": "{channel} has to be linked again",
   "@welcomeNoteChannel": {"placeholders": {"channel": {"type": "String"}}},
   "welcomeNoteChannelAbout": "Tap here for the steps. The old chats are there to read.",
-  "welcomeNoteService": "The service {service} can’t be used any more",
+  "welcomeNoteService": "The service {service} waits for you",
   "@welcomeNoteService": {"placeholders": {"service": {"type": "String"}}},
-  "welcomeNoteServiceAbout": "It is a program, and this app can’t run it. Services with a web address work.",
+  "welcomeNoteServiceAbout": "It is a program. Open it, see what will run, and allow it.",
   "@welcomeNoteServiceAbout": {
     "description": "Below welcomeNoteService. “It” is the service"
   },

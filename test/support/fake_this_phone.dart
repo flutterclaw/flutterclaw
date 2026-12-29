@@ -1087,14 +1087,7 @@ final class FakeServices implements Services {
   Future<McpServer> removeCredential(String name) async {
     await _calls.check('remove credential $name');
     final old = all.value.firstWhere((service) => service.name == name);
-    final next = McpServer(
-      name: name,
-      url: old.url,
-      isEnabled: old.isEnabled,
-      agentIds: old.agentIds,
-      state: old.state,
-      toolCount: old.toolCount,
-    );
+    final next = old.copyWith(hasCredential: false);
     all.value = [
       for (final service in all.value) service.name == name ? next : service,
     ];
@@ -1104,24 +1097,64 @@ final class FakeServices implements Services {
   @override
   Future<McpServer> save(McpServer service, {String? credential}) async {
     await _calls.check('save ${service.name}');
-    final saved = McpServer(
-      name: service.name,
-      url: service.url,
-      isEnabled: service.isEnabled,
-      agentIds: service.agentIds,
-      hasCredential: credential != null || service.hasCredential,
-      state: service.isEnabled
-          ? McpConnectionState.ready
-          : McpConnectionState.off,
-      toolCount: 7,
+    return _put(
+      service.copyWith(
+        hasCredential: credential != null || service.hasCredential,
+        state: service.isEnabled
+            ? McpConnectionState.ready
+            : McpConnectionState.off,
+        toolCount: 7,
+      ),
     );
+  }
+
+  McpServer _put(McpServer saved) {
     all.value = [
       for (final other in all.value)
-        if (other.name != service.name) other,
+        if (other.name != saved.name) other,
       saved,
     ];
     return saved;
   }
+
+  /// What was given for the variables, by the name of the service.
+  final Map<String, Map<String, String>> values = {};
+
+  /// How a program is doing right after it was allowed.
+  McpConnectionState programState = McpConnectionState.connecting;
+
+  @override
+  Future<McpServer> saveProgram(
+    McpServer service, {
+    Map<String, String> values = const {},
+  }) async {
+    await _calls.check('allow ${service.name}');
+    final all = this.values[service.name] = {
+      ...?this.values[service.name],
+      ...values,
+    };
+    final program = service.program!;
+    return _put(
+      service.copyWith(
+        program: McpProgram(
+          command: program.command,
+          arguments: program.arguments,
+          variables: program.variables,
+          missing: program.variables.difference(all.keys.toSet()),
+          workspaceOf: program.workspaceOf,
+        ),
+        hasCredential: all.isNotEmpty,
+        state: programState,
+        step: () => McpStep.starting,
+      ),
+    );
+  }
+
+  /// By the name of the service.
+  final Map<String, String> outputs = {};
+
+  @override
+  Future<String> outputOf(String name) async => outputs[name] ?? '';
 
   @override
   Future<void> remove(String name) async {

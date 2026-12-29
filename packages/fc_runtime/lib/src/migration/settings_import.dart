@@ -2,6 +2,7 @@ import 'package:fc_core/fc_core.dart';
 
 import '../mcp/mcp_names.dart';
 import '../mcp/mcp_settings.dart';
+import '../mcp/mcp_words.dart';
 import '../services/models/provider_settings.dart';
 import '../services/shared/names.dart';
 import '../tools/web/web_search_tool.dart';
@@ -77,27 +78,20 @@ final class SettingsImport {
   Future<void> _servers() async {
     final servers = <String, Object?>{};
     for (final server in _config.json.objects('mcp_servers')) {
-      final url = _addressOf(server);
-      final given = server.text('name') ?? url?.host ?? 'server';
-      final transport = server.str('transport_type') ?? 'http';
-      if (transport == 'stdio' || url == null) {
-        _journal.note(
-          transport == 'stdio'
-              ? MigrationNoticeKind.mcpServerUnsupported
-              : MigrationNoticeKind.mcpServerOff,
-          {'server': given, if (transport != 'stdio') 'reason': 'address'},
-        );
+      if (server.str('transport_type') == 'stdio') {
+        _program(server, servers);
         continue;
       }
-      final name = uniqueId(
-        idFromName(given, fallback: 'server'),
-        servers.containsKey,
-      );
-      _toolPrefixes.add((
-        prefix:
-            'mcp_${given.toLowerCase().replaceAll(RegExp('[^a-z0-9]'), '_')}_',
-        server: name,
-      ));
+      final url = _addressOf(server);
+      final given = server.text('name') ?? url?.host ?? 'server';
+      if (url == null) {
+        _journal.note(MigrationNoticeKind.mcpServerOff, {
+          'server': given,
+          'reason': 'address',
+        });
+        continue;
+      }
+      final name = _nameOf(given, servers);
       final headers = server.object('headers') ?? const {};
       final token = await _tokenOf(server, headers, name);
       final others = headers.keys.where(
@@ -129,6 +123,53 @@ final class SettingsImport {
       }
     }
     if (servers.isNotEmpty) settings['mcp_servers'] = servers;
+  }
+
+  String _nameOf(String given, Map<String, Object?> taken) {
+    final name = uniqueId(
+      idFromName(given, fallback: 'server'),
+      taken.containsKey,
+    );
+    _toolPrefixes.add((
+      prefix:
+          'mcp_${given.toLowerCase().replaceAll(RegExp('[^a-z0-9]'), '_')}_',
+      server: name,
+    ));
+    return name;
+  }
+
+  /// A server that is a program. Version 1 could not run one, and let agents add
+  /// them as well, so the user has not agreed to it yet: it waits for that.
+  void _program(JsonMap server, Map<String, Object?> servers) {
+    final command = server.text('command');
+    // One without a command never was anything.
+    if (command == null) return;
+    final given = server.text('name') ?? command.split('/').last;
+    final name = _nameOf(given, servers);
+    final (:arguments, :values) = withoutSecrets(
+      [for (final argument in server.list('args')) '$argument'],
+      {
+        for (final MapEntry(:key, :value)
+            in (server.object('env') ?? const {}).entries)
+          if (isVariableName(key)) key: '$value',
+      },
+    );
+    final isOn = server.boolean('enabled') ?? true;
+    final program = {
+      'command': command,
+      'args': arguments,
+      'env': {
+        for (final MapEntry(:key, :value) in values.entries)
+          key: value.isEmpty ? '' : '\${$key}',
+      },
+    };
+    servers[name] = {...program, 'enabled': isOn};
+    final (:key, :value, :origin) = waitingProgram(program, values);
+    _secrets.keep('$key$name', value);
+    _home.meta.write('app.mcp.origin.$name', origin);
+    if (!isOn) return;
+    mcpServers++;
+    _journal.note(MigrationNoticeKind.mcpServerAsks, {'server': name});
   }
 
   static Uri? _addressOf(JsonMap server) {
