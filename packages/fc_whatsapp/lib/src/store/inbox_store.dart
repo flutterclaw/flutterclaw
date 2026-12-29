@@ -1,0 +1,79 @@
+import 'dart:typed_data';
+
+import 'package:meta/meta.dart';
+
+import '../wire/address.dart';
+import 'whatsapp_db.dart';
+
+/// A message that was decrypted and not yet handed over.
+@immutable
+final class InboxEntry {
+  const InboxEntry({
+    required this.chat,
+    required this.sender,
+    required this.id,
+    required this.at,
+    required this.data,
+  });
+
+  final WaAddress chat;
+
+  /// With the device.
+  final WaAddress sender;
+  final String id;
+  final DateTime at;
+
+  /// The message and what else has to survive, in a form that the caller knows.
+  final Uint8List data;
+}
+
+/// Messages between their decryption, which works only once, and the moment when
+/// somebody else has them stored.
+final class InboxStore {
+  InboxStore(this._db);
+
+  final WhatsAppDb _db;
+
+  /// Call it in the transaction that decrypts the message. False when the message
+  /// is here already.
+  bool add(InboxEntry entry) =>
+      _db.run(
+        'INSERT OR IGNORE INTO inbox(chat, sender, id, at, sealed) '
+        'VALUES (?, ?, ?, ?, ?)',
+        [
+          ..._keyOf(entry),
+          entry.at.millisecondsSinceEpoch,
+          _db.seal('inbox', _keyOf(entry).join(' '), entry.data),
+        ],
+      ) >
+      0;
+
+  /// Everything that waits, in the order of its arrival. After a crash this is
+  /// handed over first.
+  List<InboxEntry> waiting() => [
+    for (final row in _db.select('SELECT * FROM inbox ORDER BY seq'))
+      InboxEntry(
+        chat: WaAddress.parse(row['chat'] as String),
+        sender: WaAddress.parse(row['sender'] as String),
+        id: row['id'] as String,
+        at: DateTime.fromMillisecondsSinceEpoch(row['at'] as int, isUtc: true),
+        data: _db.unseal(
+          'inbox',
+          '${row['chat']} ${row['sender']} ${row['id']}',
+          row['sealed'] as Uint8List,
+        ),
+      ),
+  ];
+
+  /// Somebody else has it now.
+  void remove(InboxEntry entry) => _db.run(
+    'DELETE FROM inbox WHERE chat = ? AND sender = ? AND id = ?',
+    _keyOf(entry),
+  );
+
+  static List<String> _keyOf(InboxEntry entry) => [
+    entry.chat.jid,
+    entry.sender.jid,
+    entry.id,
+  ];
+}
