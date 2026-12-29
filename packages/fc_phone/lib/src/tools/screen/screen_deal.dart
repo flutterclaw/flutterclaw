@@ -1,7 +1,7 @@
 import 'package:meta/meta.dart';
 
 import '../../phone/screen_control.dart';
-import '../web/page_judge.dart' show isAboutMoney;
+import '../web/page_judge.dart' show asRead, isAboutMoney, namesSum;
 import 'screen_picture.dart';
 
 /// Which button is asked about before it is pressed.
@@ -37,21 +37,22 @@ final class ScreenDeal {
   ) {
     final view = screen.view;
     final page = [
-      for (final it in view.elements)
-        if (it.layer == element.layer && !it.isSecret) it,
+      for (final it in _around(view, element))
+        if (!it.isSecret) it,
     ];
+    final app = view.appOf(element);
     final person = page.where(_isPerson).map((it) => it.name).nonNulls;
     return ScreenDeal._(
       kind: kind,
-      appId: view.appId,
-      app: view.app,
+      appId: app.id,
+      app: app.name,
       button: element.name ?? element.resource ?? '',
       person: person.firstOrNull,
       heading: [
         for (final it in page)
           if (it.top < view.height ~/ 6 && !it.isEditable) ?it.name,
       ].take(3).toList(),
-      place: _placeOf(view, page),
+      place: _isLetter(page) ? '' : _placeOf(view, page),
       text: kind == ScreenDealKind.send ? _written(page) : null,
       sums: kind == ScreenDealKind.pay ? _sums(page) : const [],
     );
@@ -74,7 +75,8 @@ final class ScreenDeal {
   /// such as "Ana, last seen at 10:15".
   final String place;
 
-  /// What is written and not sent yet.
+  /// What is written and not sent yet, in all fields: a letter has more than
+  /// one.
   final String? text;
 
   /// What the page says about money.
@@ -94,6 +96,7 @@ final class ScreenDeal {
   /// Whether this is what the user has read in [other].
   bool isSame(ScreenDeal other) =>
       other.kind == kind &&
+      other.appId == appId &&
       other.target == target &&
       other.button == button &&
       other.text == text &&
@@ -108,13 +111,22 @@ final class ScreenDeal {
     return '';
   }
 
+  /// Whom a letter is for is written in it, and the page looks the same for the
+  /// next one.
+  static bool _isLetter(List<ScreenElement> page) =>
+      page.where((it) => it.isEditable && !isSearchField(it)).length > 1;
+
   static bool _isPerson(ScreenElement it) =>
       !it.isEditable && _personIds.hasMatch(it.resource ?? '');
 
-  static String? _written(List<ScreenElement> page) => page
-      .where((it) => it.isEditable && (it.text ?? '').trim().isNotEmpty)
-      .map((it) => it.text!.trim())
-      .firstOrNull;
+  static String? _written(List<ScreenElement> page) {
+    final texts = [
+      for (final it in page)
+        if (it.isEditable)
+          if (it.text?.trim() case final text? when text.isNotEmpty) text,
+    ];
+    return texts.isEmpty ? null : texts.join('\n');
+  }
 
   static List<String> _sums(List<ScreenElement> page) => {
     for (final it in page)
@@ -127,15 +139,46 @@ final class ScreenDeal {
       isAboutMoney(words) && RegExp(r'\d').hasMatch(words);
 }
 
-/// Why a touch of [element] has to be asked about, or null.
-ScreenDealKind? dealOn(ScreenElement element) {
+/// The window of [view] that [element] is in.
+Iterable<ScreenElement> _around(ScreenView view, ScreenElement element) =>
+    view.elements.where((it) => it.layer == element.layer);
+
+/// Why a touch of [element] in [view] has to be asked about, or null.
+ScreenDealKind? dealOn(ScreenElement element, ScreenView view) {
   final label = element.label;
   // Rows of a list may have a price; only a button with one takes the money.
-  if (label.length <= 80 && isAboutMoney(label, orAmount: element.isButton) ||
-      element.inside.any(isDealText)) {
+  // Long words are a message and no name, except on a button.
+  if ((element.isButton || label.length <= 80) &&
+          isAboutMoney(label, orAmount: element.isButton) ||
+      element.inside.any(isDealText) ||
+      _agreesToSum(element, view)) {
     return ScreenDealKind.pay;
   }
   return sends(element) ? ScreenDealKind.send : null;
+}
+
+/// Whether [element] says no more than yes, on a page that names a sum: a ride
+/// is ordered with "Confirm". Nobody pays with the cookies of a shop.
+bool _agreesToSum(ScreenElement element, ScreenView view) {
+  if (!element.isUsable || element.isEditable || element.isChecked != null) {
+    return false;
+  }
+  if (element.label.length > 40 || !element._says(_yesWords)) return false;
+  final page = [
+    for (final it in _around(view, element))
+      if (!it.isSecret) it.label,
+  ];
+  return page.any(namesSum) &&
+      !page.any((words) => words.toLowerCase().contains('cookie'));
+}
+
+extension on ScreenElement {
+  /// Whether anything it says begins with one of [words].
+  bool _says(RegExp words) => [
+    text,
+    description,
+    ...inside,
+  ].nonNulls.any((it) => words.hasMatch(asRead(it)));
 }
 
 /// Whether [text], which stands on something without a name, is about money.
@@ -149,10 +192,7 @@ bool sends(ScreenElement element) {
   }
   if (_sendIds.hasMatch(element.resource ?? '')) return true;
   // A row can begin with such a word as well, and says more.
-  return element.label.length <= 40 &&
-      [element.text, element.description, ...element.inside].nonNulls.any(
-        (words) => _sendWords.hasMatch(words.trim().toLowerCase()),
-      );
+  return element.label.length <= 40 && element._says(_sendWords);
 }
 
 /// Whether what is written in [field] is only searched for.
@@ -175,6 +215,17 @@ final RegExp _sendWords = RegExp(
   r'^(?:send|enviar|envía|envie|senden|absenden|envoyer|invia|verzend|verstuur|'
   r'wyślij|gönder|kirim|gửi|odeslat|отправить|надіслати)(?![\p{L}\p{N}])|'
   '^(?:送信|发送|發送|傳送|传送|보내기|전송|إرسال|भेजें|ส่ง)',
+  unicode: true,
+);
+
+/// The same for what only agrees to what the page says.
+final RegExp _yesWords = RegExp(
+  r'^(?:ok|okay|yes|confirm|request|accept|agree|ja|bestätig\p{L}*|anforder\p{L}*|'
+  r'annehmen|akzeptier\p{L}*|sí|sim|confirmar|solicitar|aceptar|aceitar|oui|'
+  r'confirmer|demander|accepter|sì|conferma|richiedi|accetta|bevestig\p{L}*|'
+  r'aanvragen|accepteren|tak|potwierdź|zatwierdź|evet|onayla|kabul et|да|'
+  r'подтвердить|подтверждаю|принять|так|підтвердити)(?![\p{L}\p{N}])|'
+  '^(?:確認|确认|確定|确定|同意|はい|확인|동의|تأكيد|نعم|موافق|पुष्टि|ยืนยัน|ตกลง)',
   unicode: true,
 );
 

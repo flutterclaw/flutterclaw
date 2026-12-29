@@ -104,16 +104,30 @@ Judgement judgeEnter(PageFacts it) {
 /// Whether the words of a button are about spending money, or with [orAmount]
 /// name a sum.
 bool isAboutMoney(String label, {bool orAmount = true}) {
-  final text = label.toLowerCase();
+  final text = asRead(label);
   return _money.hasMatch(text) || orAmount && _amount.hasMatch(text);
 }
+
+/// Whether [text] names a sum of money.
+bool namesSum(String text) => _amount.hasMatch(asRead(text));
+
+/// [label] as somebody reads it, in small letters: without marks nobody sees,
+/// such as a soft hyphen, which would hide a word from us, and with ordinary
+/// spaces.
+String asRead(String label) => label
+    .replaceAll(_unseen, '')
+    .replaceAll(RegExp(r'\s+'), ' ')
+    .trim()
+    .toLowerCase();
+
+final RegExp _unseen = RegExp(r'\p{Cf}', unicode: true);
 
 final RegExp _noWord = RegExp(r'[^\p{L}\p{N}]+', unicode: true);
 
 /// An amount of money, whatever the language.
 final RegExp _amount = RegExp(
-  r'(?:[$€£¥₹₽₩₺₴₫฿₪₱]|\b(?:usd|eur|gbp|chf|brl|ars|mxn|jpy|cny|inr|pln|kr|zł)\b)\s?\d'
-  r'|\d[\d.,]*\s?(?:[$€£¥₹₽₩₺₴₫฿₪₱]|(?:usd|eur|gbp|chf|brl|ars|mxn|jpy|cny|inr|pln|kr|zł)\b)',
+  r'(?:[$€£¥￥₹₽₩₺₴₫฿₪₱]|\b(?:usd|eur|gbp|chf|brl|ars|mxn|jpy|cny|inr|pln|kr|zł)\b)\s?\d'
+  r'|\d[\d.,]*\s?(?:[$€£¥￥円₹₽₩₺₴₫฿₪₱]|(?:usd|eur|gbp|chf|brl|ars|mxn|jpy|cny|inr|pln|kr|zł)\b)',
   unicode: true,
 );
 

@@ -109,6 +109,8 @@ final class ScreenHands {
     if (element == null) {
       throw const PhoneToolError('Say which button, with element or find.');
     }
+    // Sending can be allowed for good, and paying never.
+    if (kind == ScreenDealKind.send) targets.refuseCost(element);
     return ScreenDeal.of(kind, seen, element);
   }
 
@@ -183,7 +185,8 @@ final class ScreenHands {
     required int hold,
     required int duration,
   }) async {
-    final (:element, :x, :y) = _targets.begin(step);
+    final target = _targets.begin(step);
+    final (:element, :x, :y) = target;
     final (toX, toY) = _targets.end(step);
     // Apps take a very short one for a tap.
     final least = _control.seen!.view.width ~/ 15;
@@ -193,6 +196,9 @@ final class ScreenHands {
     if ((toX - x).abs() > (toY - y).abs()) {
       _targets.refuseDealAlong(y, x, toX);
     }
+    // Some buttons want to be held, which is how something is picked up.
+    if (hold > 0) _targets.refuseDeal(target);
+    _targets.refuseDealWithin(x, y, toX, toY);
     await _touching(step, element);
     await _screen.touch([
       ScreenFinger(

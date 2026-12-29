@@ -112,11 +112,15 @@ for the most dangerous pages, as with some makers. The app always opens at its f
 
 **Paying and writing to somebody.** A touch that would send something or cost money is not done. The
 agent is told to use the action `send` or `pay` for this one button, and that asks. The card is made
-from what the page says at that moment: the app, the button, the name of the chat, the text or the
-amounts. When any of it is different as the button is pressed, nothing is pressed. "Always" for
-sending is kept for this person in this app, and only where the app itself marks the name as that of
-the chat. With `people` in `open_app` the agent asks for the app and the people on one card. Paying is
-asked every time, and no rule, answer or mode replaces that.
+from what the page says at that moment: the app, the button, the name of the chat, the text of all
+fields or the amounts. When any of it is different as the button is pressed, nothing is pressed. It
+makes no difference whether a finger taps such a button, holds it or moves on it, and marks in its
+name that nobody sees do not hide it. A button that only says yes, such as "Confirm", counts as one
+that pays when the page names a sum. "Always" for sending is kept for this person in this app, and
+only where the app itself marks the name as that of the chat. With `people` in `open_app` the agent
+asks for the app and the people on one card. A letter, which has a field for whom it is for, is
+asked about each time. Paying is asked every time, and no rule, answer or mode replaces that: a
+button about money is not pressed with `send` either.
 
 **Routines and subagents.** A routine uses only the apps, and writes only to the people, that the user
 has named for it in its form or has always allowed the agent. Everything else is refused, because
@@ -160,18 +164,24 @@ pattern, a password or a finger stays locked, nothing tries to get past it, and 
 a touch if the same app is in front, and otherwise with *Continue*. A touch of the agent that met
 theirs is not repeated, and before it goes on it is shown the screen as it is now. *Stop* on the bar
 and the screen going off end it for the rest of the turn. The bar has to be visible for every look
-and every touch, and there is no control of a locked phone.
+and every touch, the turn is checked again right before each touch, and there is no control of a
+locked phone.
 
 **Only the allowed apps.** The native half knows which ones the user allowed in this turn. Of any
 other it tells the name, nothing else, also when it stands beside an allowed one on a divided
-screen, where it is black in pictures and takes no touch. A touch reaches only the app the agent has
-looked at last: when another one or a question of the system has come to the front, nothing is
-touched. What an agent means by a number must still say what it said, or nothing is touched either.
+screen, where it is black in pictures and takes no touch. So is all that lies above the allowed app:
+a message that comes in, a bubble, and the keyboard, which offers codes and what was copied. Only
+the thin bars of the system with the clock and the buttons are in every picture. A touch reaches
+only the app the agent has looked at last: when another one or a question of the system has come to
+the front, nothing is touched. What an agent means by a number must still say what it said, or
+nothing is touched either. For a row of a list that is its name, which no other row has, and not
+only the words they all share. Nothing is carried into an app that is not allowed.
 
 **Several steps in one call.** The agent can send up to 12 steps together. Each of them is checked
-like a single one, on the screen as it is at that moment, and what is about money ends the row. So do
-another app in front, a touch of the user, a question to them and *Stop*. Enter, typing and scrolling
-without naming a place do nothing in a dialog that came up on the way. The bar says each step.
+like a single one, on the screen as it is at that moment, and what is about money ends the row. So
+do an app in front that is not allowed, a touch of the user, a question to them and *Stop*. Enter,
+typing and scrolling without naming a place do nothing in a dialog or another allowed app that came
+up on the way. The bar says each step.
 
 **Links.** An app can be opened with an address, which the card shows. Only a harmless link is taken
 ([`web_address.dart`](../../packages/fc_phone/lib/src/tools/everyday/web_address.dart)), none that
@@ -183,12 +193,14 @@ marked as sensitive, and taken from the clipboard again. What was copied before 
 system lets us read it, which it mostly does not.
 
 What this does not cover: an app that shows web pages inside of itself counts as an app and not as a
-browser. What sends and what costs money is known by the names of buttons in the languages of the app
-and by how apps name their parts. A button that says neither, such as an icon without a name or one in
-a game, is pressed without a question. So is everything else that its user could do in an allowed app,
-such as deleting. The name on a card is the one the app shows, and somebody can call themselves like
-another person. A maker of phones can give a page of the settings a title that nobody knows. Whoever
-leaves a phone without a secure lock, so that agents can wake it, leaves it open for everybody near it.
+browser. What sends and what costs money is known by the names of buttons in the languages of the
+app and by how apps name their parts. A button that says neither, such as an icon without a name or
+one in a game, is pressed without a question. So is everything else that its user could do in an
+allowed app, such as deleting. The name on a card is the one the app shows, and somebody can call
+themselves like another person. Buttons that say the same in every row, such as "Call", are told
+apart by their place only, so one can be another one's when the list moves at that moment. A maker
+of phones can give a page of the settings a title that nobody knows. Whoever leaves a phone without
+a secure lock, so that agents can wake it, leaves it open for everybody near it.
 
 The edition of Google Play has none of this: its build fails if the permission for it is there. Its
 agents open apps and links, and hand over what the user sends.

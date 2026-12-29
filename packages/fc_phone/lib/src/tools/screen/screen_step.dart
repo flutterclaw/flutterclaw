@@ -77,6 +77,12 @@ final class ScreenStep {
 
   bool get hasTarget => args.has('element') || args.has('find');
 
+  bool get isKey => action == 'press';
+
+  /// Whether it names something that has to be there, so that the agent knows
+  /// where it is.
+  bool get knowsPlace => hasTarget || args.has('until');
+
   /// Whether it does something to whatever happens to be in front.
   bool get isBlind =>
       !leaves &&

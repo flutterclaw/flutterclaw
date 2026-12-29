@@ -111,7 +111,9 @@ final class ScreenOpening {
 
   static const Set<String> _paying = {
     'upi', 'bitcoin', 'ethereum', 'lightning', 'litecoin', 'paypal', //
-    'venmo', 'cashapp', 'pix', 'alipay', 'alipays', 'weixin',
+    'venmo', 'cashapp', 'pix', 'alipay', 'alipays', 'weixin', 'payto', //
+    'gpay', 'tez', 'phonepe', 'paytmmp', 'bhim', 'swish', 'twint', 'mbway',
+    'revolut', 'bizum', 'monero', 'dogecoin', 'bitcoincash', 'solana', 'lnurlp',
   };
 
   ScreenReach get reach => found

@@ -141,7 +141,9 @@ Repeat 28 and 29 with the oldest iPhone there is.
     picture with numbers there. Watch that it does several steps in a row, and take the phone in
     between. Have it write to somebody in WhatsApp: the card says to whom and what, and with *Always* only
     that person is not asked about again. Let it go to the last step of an order: it asks before the
-    button. On a divided screen it sees only the app you allowed.
+    button. On a divided screen it sees only the app you allowed. Send yourself a code while it takes a
+    picture: the message and the keyboard are black in what it gets. Let it open a link to another chat in an app
+    that is open already: it reads the new page.
     Then under **Use other apps** use *Try it*. Set the phone to be reachable all the time, take its lock away
     and let it lie until the screen is off. A message from Telegram and a routine with a named app both wake it.
     With a PIN it stays locked, and the agent says why. A routine that opens another app is refused.

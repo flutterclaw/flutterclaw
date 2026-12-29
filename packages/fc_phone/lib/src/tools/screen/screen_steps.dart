@@ -89,6 +89,8 @@ final class ScreenSteps {
     var verdict = 'was not done';
     var isFailure = false;
     var isResting = false;
+    // Where the agent knows it is. Null once it went somewhere by itself.
+    var app = _control.seen?.view.appId;
     for (final step in steps) {
       if (_request.clock.elapsed() - begun > _budget) {
         why = 'This takes too long for one call.';
@@ -96,7 +98,7 @@ final class ScreenSteps {
       }
       final window = _control.seen?.view.window;
       try {
-        if (done > 0 && step.isBlind) await _refuseBlind(window);
+        if (done > 0 && step.isBlind) await _refuseBlind(window, app);
         final (:note, :isRefused, :isTimeUp) = await _do(step);
         if (isRefused || isTimeUp) {
           why = note;
@@ -106,6 +108,9 @@ final class ScreenSteps {
         if (note != null) notes.add('Step ${done + 1}: $note');
         isTouched = step.isTouch;
         done++;
+        if (step.leaves || step.knowsPlace) {
+          app = step.isKey ? null : _control.seen?.view.appId;
+        }
       } on ScreenRests {
         isResting = true;
         break;
@@ -119,8 +124,13 @@ final class ScreenSteps {
         isFailure = true;
         break;
       } on PhoneUnavailable catch (error) {
-        if (!_control.isOver) rethrow;
+        // What was done must not be lost with it.
+        if (!_control.isOver && done == 0) rethrow;
         why = error.message;
+        if (!_control.isOver) {
+          verdict = 'did not work';
+          isFailure = true;
+        }
         break;
       }
     }
@@ -165,11 +175,17 @@ final class ScreenSteps {
   static String _span(int from, int to) =>
       from == to ? 'step $from' : 'steps $from to $to';
 
-  /// The agent did not know of a dialog that came up on the way.
-  Future<void> _refuseBlind(int? window) async {
+  /// The agent did not know of a dialog or another app that came up on the way.
+  Future<void> _refuseBlind(int? window, String? app) async {
     await _control.settle(_request.cancel);
     final view = _control.seen?.view;
-    if (view == null || !view.isDialog || view.window == window) return;
+    if (view == null) return;
+    if (app != null && view.appId != app) {
+      throw const PhoneToolError(
+        'Another app came to the front. See first what is there.',
+      );
+    }
+    if (!view.isDialog || view.window == window) return;
     throw const PhoneToolError(
       'Something opened on top of the page. See first what it is.',
     );

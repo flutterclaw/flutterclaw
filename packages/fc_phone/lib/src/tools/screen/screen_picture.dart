@@ -55,10 +55,11 @@ final class ScreenPicture {
     final old = before == null || before.view.appId != view.appId
         ? <int, ScreenElement>{}
         : Map.of(before._numbers);
+    final names = _namesOf(old.values);
     for (final element in view.elements) {
       if (!element.isUsable) continue;
       final number = old.entries
-          .where((entry) => _isSame(entry.value, element))
+          .where((entry) => _isSame(entry.value, element, names))
           .sortedBy<num>((entry) => _distance(entry.value, element))
           .firstOrNull
           ?.key;
@@ -94,18 +95,63 @@ final class ScreenPicture {
     return nameless >= 3 && nameless * 10 > _numbers.length * 3;
   }
 
-  static bool _isSame(ScreenElement a, ScreenElement b) =>
+  /// How often each of [elements] of one kind says something, which tells the
+  /// name of a row from the words that stand on all of them.
+  static Map<(String, String), int> _namesOf(Iterable<ScreenElement> elements) {
+    final names = <(String, String), int>{};
+    for (final it in elements) {
+      for (final words in it.inside.toSet()) {
+        names.update((it.kind, words), (many) => many + 1, ifAbsent: () => 1);
+      }
+    }
+    return names;
+  }
+
+  static bool _isSame(
+    ScreenElement a,
+    ScreenElement b,
+    Map<(String, String), int> names,
+  ) =>
       a.kind == b.kind &&
       a.description == b.description &&
       a.resource == b.resource &&
       a.isPassword == b.isPassword &&
       // What is written in a field changes.
       (a.isEditable && b.isEditable || a.text == b.text) &&
-      _isSameRow(a.inside, b.inside);
+      _isSameRow(
+        a.inside,
+        b.inside,
+        isCommon: (words) => (names[(a.kind, words)] ?? 0) > 1,
+      );
 
-  /// A row can count its messages, but most of it stays.
-  static bool _isSameRow(List<String> a, List<String> b) =>
-      a.isEmpty && b.isEmpty || a.where(b.contains).length * 2 > a.length - 1;
+  /// A row can count its messages, but most of it stays, and always its name:
+  /// the first of its words that no other row has. A short row says nothing
+  /// else, so only its numbers may change.
+  static bool _isSameRow(
+    List<String> a,
+    List<String> b, {
+    required bool Function(String words) isCommon,
+  }) {
+    if (a.isEmpty || b.isEmpty) return a.isEmpty && b.isEmpty;
+    final gone = [
+      for (final words in a)
+        if (_tells(words) && !b.contains(words)) words,
+    ];
+    if (gone.isEmpty) return true;
+    final telling = a.where(_tells);
+    final name = telling.where((words) => !isCommon(words)).firstOrNull;
+    return telling.length > 2 &&
+        name != null &&
+        b.contains(name) &&
+        a.where(b.contains).length * 2 > a.length - 1;
+  }
+
+  /// Whether [words] are more than a count or a time.
+  static bool _tells(String words) =>
+      _letter.hasMatch(words) || _digit.allMatches(words).length > 4;
+
+  static final RegExp _letter = RegExp(r'\p{L}', unicode: true);
+  static final RegExp _digit = RegExp(r'\d');
 
   static int _distance(ScreenElement a, ScreenElement b) =>
       (a.x - b.x).abs() + (a.y - b.y).abs();

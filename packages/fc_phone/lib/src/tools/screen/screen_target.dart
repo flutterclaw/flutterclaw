@@ -117,9 +117,24 @@ final class ScreenTargets {
     _refuseWords(_seen.textsAround(x, y));
   }
 
+  /// Throws where [element] costs money.
+  void refuseCost(ScreenElement element) {
+    if (dealOn(element, _seen.view) == ScreenDealKind.pay) {
+      throw const PhoneToolError(_pays);
+    }
+    if (element.isUsable && element.label.isNotEmpty) return;
+    _refuseWords([element.label, ..._seen.textsAround(element.x, element.y)]);
+  }
+
   /// Some apps pay when a knob is pushed to the side.
   void refuseDealAlong(int y, int x, [int? toX]) =>
       _seen.along(y, x, toX).forEach(_refuse);
+
+  /// A finger that stays on one button presses it, however it moves there.
+  void refuseDealWithin(int x, int y, int toX, int toY) {
+    final last = _seen.along(toY, toX).toSet();
+    _seen.along(y, x).where(last.contains).forEach(_refuse);
+  }
 
   /// Enter presses the button of what is being written, wherever that is. In a
   /// field for searching it only searches.
@@ -133,7 +148,7 @@ final class ScreenTargets {
   }
 
   void _refuse(ScreenElement element) {
-    switch (dealOn(element)) {
+    switch (dealOn(element, _seen.view)) {
       case null:
         return;
       case ScreenDealKind.pay:
