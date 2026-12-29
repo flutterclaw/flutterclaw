@@ -61,7 +61,10 @@ class RefusedBanner extends ConsumerWidget {
     final canChoose =
         tools != null &&
         (missing.contains(ScreenPermission.tool) ||
-            MayTool.among(tools).any((tool) => missing.contains(tool.name)));
+            MayTool.among(
+              tools,
+              wanted: missing,
+            ).any((tool) => missing.contains(tool.name)));
     final words = context.words;
     final margin = FcWidth.of(context).margin;
     final canEdit = canChoose && changesRoutines(machine) && routine.canEdit;

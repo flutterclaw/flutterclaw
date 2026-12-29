@@ -86,6 +86,20 @@ void main() {
     );
   });
 
+  test('reading pages is offered once a device at home was refused', () {
+    final tools = AgentTools(
+      sets: const [],
+      tools: [
+        _tool('web_extract', 'web', ToolRisk.read),
+        _tool('web_download', 'web', ToolRisk.write),
+      ],
+    );
+    expect(MayTool.among(tools), isEmpty);
+    final offered = MayTool.among(tools, wanted: {'web_extract'}).single;
+    expect(offered.name, 'web_extract');
+    expect(offered.sends, isFalse);
+  });
+
   test('the refusal is that of the runtime', () {
     expect(refusedToolIn(_refusal), 'calendar');
     expect(

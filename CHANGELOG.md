@@ -93,6 +93,8 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   app that sleeps when nobody needs it. What your agents kept in the old one moves in.
 - **Linux when it is needed.** The first command of an agent asks whether Linux may be set up, says how much that takes, sets it
   up and runs. You can also do it under **Server**, **Linux**.
+- **Devices at home without the browser.** Agents also read pages and save files from the devices you name under **Devices at home
+  that agents may open**, after they have asked.
 - **A home for each agent in Linux.** Agents, and machines that borrow the phone, do not see what others keep in
   their home folder and their temporary files.
 - **Back from version 1.** Agents send notifications, download files, read a PDF or a QR code in a picture, search for

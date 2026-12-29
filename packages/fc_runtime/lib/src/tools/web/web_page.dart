@@ -71,12 +71,14 @@ Future<FetchedPage> fetchPage(
   required CancelToken cancel,
   int maxBytes = 5 * 1024 * 1024,
   bool keepsToSite = false,
+  Reach reach = const PublicReach(),
 }) async {
   final response = await http.send(
     'GET',
     url,
     cancel: cancel,
     keepsToSite: keepsToSite,
+    reach: reach,
     headers: pageHeaders,
   );
   return pageOf(response, cancel: cancel, maxBytes: maxBytes);

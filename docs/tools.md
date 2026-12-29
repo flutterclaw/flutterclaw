@@ -227,7 +227,7 @@ descriptions are the ones the agent reads.
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
 | `http_request` | Send an HTTP request to a public web service, such as a JSON API, or to a device at home that the user has allowed in the settings, and get the status, the headers and the body. | runs / asks | runs / if allowed |  |
-| `web_download` | Download a file from a public web address into the workspace: a PDF, a picture, an archive or anything else. | runs | runs |  |
+| `web_download` | Download a file from a web address, or from a device at home that the user has allowed in the settings, into the workspace: a PDF, a picture, an archive or anything else. | runs | runs |  |
 | `web_extract` | Read web pages as Markdown. | runs | runs |  |
 | `web_search` | Search the web. | runs | runs |  |
 

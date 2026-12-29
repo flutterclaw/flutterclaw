@@ -31,6 +31,7 @@ Future<Download> downloadInto(
   Uri url, {
   String? path,
   bool isMetered = false,
+  Reach reach = const PublicReach(),
 }) async {
   final files = WorkspaceFiles(context);
   // Before anything is asked of the server.
@@ -47,6 +48,7 @@ Future<Download> downloadInto(
     url,
     cancel: context.cancel,
     keepsToSite: context.keepsToSite,
+    reach: reach,
     headers: const {'Accept': '*/*'},
   );
   if (!response.isOk) {

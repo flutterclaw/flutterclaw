@@ -45,14 +45,21 @@ final class MayTool {
   }
 
   /// Those of [tools] that ask outside of routines, and that no routine needs a
-  /// person for.
-  static List<MayTool> among(AgentTools tools) => [
+  /// person for. [wanted] are those that were allowed or refused.
+  static List<MayTool> among(
+    AgentTools tools, {
+    Set<String> wanted = const {},
+  }) => [
     for (final tool in tools.tools)
       if ((tool.isEnabled || tool.rule == RuleEffect.deny) &&
-          _asks(tool.descriptor))
+          (_asks(tool.descriptor) ||
+              _asksAtHome.contains(tool.descriptor.name) &&
+                  wanted.contains(tool.descriptor.name)))
         MayTool(
           tool.descriptor.name,
-          sends: tool.descriptor.risk != ToolRisk.readPrivate,
+          sends:
+              tool.descriptor.risk != ToolRisk.readPrivate &&
+              !_asksAtHome.contains(tool.descriptor.name),
           lack: tool.isAvailable ? null : _lackOf(tool.descriptor.name),
           rule: tool.rule,
         ),
@@ -72,6 +79,10 @@ final class MayTool {
         serviceOfToolset(tool.toolset) != null &&
         (tool.risk == ToolRisk.readPrivate || tool.risk == ToolRisk.outbound);
   }
+
+  /// These ask only for a device at home, which few routines read. So they are
+  /// not offered before one needs it.
+  static const Set<String> _asksAtHome = {'web_extract', 'web_download'};
 
   /// The tools of the app that read something private or send something. What
   /// else they do, such as deleting, no routine may do.
