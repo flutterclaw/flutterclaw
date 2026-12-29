@@ -54,9 +54,9 @@ Paths without a beginning are below `packages/`.
 | | Messages survive a restart, unclear sends are not repeated (7.1, 8.1), Telegram counts anew after a pause (11.7) | Taken | `core/inbox.dart`, `telegram/telegram_receiver.dart` |
 | | Drafts and topics of Telegram (3.2) | Taken | `telegram/telegram_live.dart` |
 | | WhatsApp, voice channels of Discord | Left out: the unofficial protocol has no adapter here. Use a machine | [messengers.md](../messengers.md#whatsapp) |
-| **Automations** | The heartbeat became an ordinary automation (8.1, 11.5) | Own way: no heartbeat. An old `HEARTBEAT.md` becomes a paused routine | `migration/routine_import.dart` |
+| **Automations** | The heartbeat became an ordinary automation (8.1, 11.5) | Taken: a routine that reads `HEARTBEAT.md`, as an example that says what it costs. One that was on goes on | `migration/routine_import.dart` |
 | | Missed runs, waiting after failures, pause after many of them (3.8, 4.x) | Taken in the form of Hermes: one run for all missed ones, pause after five failures | `services/cron` |
-| | Watchers and events as triggers (7.1, 10.10) | Left out: they keep a phone awake | |
+| | Watchers and events as triggers (7.1, 10.10) | Own way: a routine can wait for a page, a file, a message, a webhook, a place or the charger. Our code looks, at most every 15 minutes, and a model is asked only when something changed | `services/cron/local_cron_triggers.dart` |
 | **Voice** | Realtime *Talk* over the gateway (5.12) | Own way: *Talk* uses the speech recognition and voices of the phone with every model. Gateway clients are refused | `lib/features/talk` of the app |
 | **Security** | Fences around text from outside, checked addresses, redaction (3.2 to 11.12) | Own way, see [below](#security-defects-of-version-1) | [security.md](security.md) |
 | **Performance, energy** | Fewer events (11.5), slow clients dropped, no wake-up for nothing (5.3) | Taken, and stricter: no timer while idle | [energy.md](energy.md), [performance.md](performance.md) |
@@ -124,7 +124,8 @@ The audit named these as well, as reasons not to ship:
 - **The files of OpenClaw.** We speak its protocol. `openclaw.json` and its workspace are neither read nor written.
 - **The Control UI.** It comes from a gateway on a computer and can be pointed at the phone.
 - **Worktrees, cloud workers, a terminal for clients, dashboards and canvas.** They belong to a computer.
-- **A heartbeat**, watchers, and anything else that asks a model while nobody has asked for something.
+- **Asking a model for nothing.** What a routine waits for is noticed without one. Only a routine at set times, such as
+  the one that replaces the heartbeat, asks each time, and the app says so where it is made.
 - **Access without a sign-in**, by a setting or through a proxy.
 
 For these, connect a machine that runs OpenClaw or Hermes. Its chats are in the same app, and it can use the phone.

@@ -175,6 +175,10 @@ its words will be. This is how the app makes one chat of them. The code is in
   the state `scheduled`. The clients show the words of a kind they do not know. The app
   stores such a routine on a real Hermes as a paused job for `59 23 29 2 *`, and our
   gateway reads that as `manual`.
+- **When something happens.** Hermes has no such job either. The phone sends `schedule: {kind: "event"}` with what it waits
+  for in `schedule_display`, which clients show, and `next_run_at` when it looks next. `trigger` (the same object that a
+  client may send to make one) and `trigger_state` (`looked_at`, `changed_at`, `problem`, `has_key`) are ours. A client
+  that sends back the `schedule` it was shown changes nothing. The app offers such routines only on the phone.
 - **Runs.** `live_execution` and `latest_execution` are rows of the log of runs as in Hermes.
   A run that did not start is `missed` and one that was stopped is `cancelled`; neither
   is a failure.
@@ -193,6 +197,15 @@ its words will be. This is how the app makes one chat of them. The code is in
   `/api/fs` and `/api/files` serve the workspace under that name.
 - **Deleting** cannot be taken back in either protocol. The app hides a routine first and
   deletes it when the notice with "Undo" is gone.
+
+## Routes of our own
+
+The API server has two routes that Hermes does not have. Other clients never ask for them.
+
+| Route | What it does |
+|---|---|
+| `POST /v1/hooks/{id}` | Tells a routine that something happened. The bearer is the key of that routine and opens nothing else; the key of a client does not work here. Any body up to 256 KB, `Idempotency-Key` as with `/v1/runs`. `202`, or `401`, `409` for a paused routine, `413`, `429` |
+| `POST /v1/tasks` | What version 1 had: `message` or `text`, and `session_key`. A run like that of `/v1/runs`, with the same rights. `202` with `ok`, `accepted`, `session_key`, and `run_id`, which is new |
 
 ## Conformance
 

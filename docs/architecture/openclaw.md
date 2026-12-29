@@ -71,6 +71,7 @@ Both directions use `cron.*`. What the protocol has no word for:
 | | Clients of the phone's gateway | The app with an OpenClaw gateway |
 |---|---|---|
 | Only when somebody starts it | See a disabled job with the cron expression `59 23 29 2 *`. A job that comes in like that becomes such a routine | Writes and reads the same |
+| When something happens | See a job with `every` for a page or a file, as often as the phone looks, and otherwise `59 23 29 2 *`. `description` says what it waits for. Sending the same schedule back changes nothing, another one makes a job with a time of it | Not offered |
 | A run is stopped | Not possible | Not possible: a run of a job cannot be aborted by what the gateway tells about it |
 | Results nobody has read | Not told | Not known |
 | Ends after a number of runs | Not told | Not offered |

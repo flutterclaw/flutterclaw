@@ -34,7 +34,7 @@ and until when it is better kept: 30 days after the migration. It can be deleted
 time, after a question that says what is lost. When the 30 days are over, the inbox offers
 it once. The app never deletes it by itself.
 
-Two things need the user, so "What moved in" does not only tell them:
+Three things need the user, so "What moved in" does not only tell them:
 
 - Version 1 did not know which account of a messenger is the user's own. The people who
   were let in come over as people who may write, and `owners` stays unset. For each such
@@ -42,6 +42,8 @@ Two things need the user, so "What moved in" does not only tell them:
   well until there is an answer, even if that is "none of these".
 - Routines that ran every day and now run only on the days in their schedule are named,
   and a tap opens them.
+- A routine that waits for a place needs the location at all times, which version 1 did not ask for. It
+  is named as well, and its page asks.
 
 ## Time and space
 
@@ -60,7 +62,7 @@ copied. No more than one line of a transcript is in memory at a time.
 | `config.json`: `channels` | `channels.<id>`, with the people who were let in and their names. `dm_policy: open` becomes "ask me", and so does an empty list of people, which let everybody in. Groups start turned off. The user is told about each |
 | `config.json`: `tools.disabled` | `approvals.tools` with `deny`. When several old tools are one now, turning off any of them turns off the new one |
 | `config.json`: `gateway` | `gateway.*`, reachable from this phone only. The old token goes to the keychain as `gateway_version1_token`, for the gateway to make an access key named "Version 1" of it |
-| `config.json`: `heartbeat` | A paused routine if `HEARTBEAT.md` says more than the template, else nothing |
+| `config.json`: `heartbeat` | A routine that reads `HEARTBEAT.md`, at the same interval, from 5 minutes to a day. It goes on if the heartbeat was on, and is paused if it was off. Nothing if `HEARTBEAT.md` says no more than the template. The user is told |
 | `config.json`: `mcp_servers` | `mcp_servers.<name>` for HTTP servers. Servers started as a program are listed as not supported. One that was set to the old SSE transport is tried over HTTP. A server with headers of its own, or without HTTPS outside the home network, is turned off |
 | `workspace/sessions/*.jsonl` | Sessions and messages in `state.db`, chats without an index entry included |
 | `rewind` and `compaction` entries | Hidden and summarised rows, as in version 2. They are replayed in order: what was taken back stays away, and nothing else does. The numbers in them count what version 1 had in memory. After a restart or a summary that was not always the conversation, because it brought back messages that had been taken back and left out later ones, so the memory is replayed as well |
@@ -73,7 +75,8 @@ copied. No more than one line of a transcript is in memory at a time.
 | Entries beyond the size limit | `memories/daily/imported-<date>.md`, and the user is told how many |
 | `memory/YYYY-MM-DD.md` | `memories/daily/` |
 | `AGENTS.md`, `TOOLS.md` | `workspace/AGENTS.md`, with the tools as a section |
-| Other files of the agent's workspace | `workspace/`, without the records version 1 kept there (`automation/rules.json` and the like) and the copies of transcripts in `sessions/` |
+| Other files of the agent's workspace | `workspace/`, without the records version 1 kept there (`automation/rules.json` and the like, which become routines) and the copies of transcripts in `sessions/` |
+| `automation/rules.json`, `watcher/watchers.json`, `geofence/fences.json` | Routines that start [because something happened](runtime.md#what-starts-because-something-happened). A rule and the watcher or place that set it off become one, with the tasks of the rules it led to. What only noted that something happened is paused, because nobody said what to do then, and so is what waited for something that version 1 never told it |
 | `skills/<name>/` | `skills/<name>/`, unless a bundled skill replaces it |
 | `cron/jobs.json` | Routines, which never run for times that have passed. A weekday or a day of the month now counts: version 1 ran `0 9 * * 1` every day, because it took the other field for a match. The user is told about each. They are paused if their schedule cannot be read or means something else now (a day of the month together with a weekday), if they belong to an agent that was not active, or if their only time was missed |
 
@@ -81,8 +84,8 @@ copied. No more than one line of a transcript is in memory at a time.
 
 - OAuth connections and e-mail accounts of version 1: they could not be created in
   the app and none of their code worked.
-- Automation rules, watchers and geofences: they could be created only by the agent
-  and could not be seen or removed.
+- Rules, watchers and places that nothing here corresponds to: a page without an address that may be opened, a file
+  outside the workspace, a rule with a condition that no trigger has. "What moved in" names each with its reason.
 - WhatsApp, which has no adapter in version 2. Its conversations stay readable.
 - The connection of old Signal conversations to new messages: version 1 knew people by
   their number, Signal and version 2 by an id. The conversations stay readable.
