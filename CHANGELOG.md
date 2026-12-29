@@ -127,7 +127,7 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 
 ### Removed
 
-- E-mail accounts, and Perplexity as a search service.
+- E-mail accounts.
 - Services (MCP) that are started by a command. Services with an HTTP address work, also over the old SSE transport.
 - The tool that wrote spreadsheets. With Linux an agent can use Python for it.
 
