@@ -5684,6 +5684,17 @@ class WordsPl extends Words {
   }
 
   @override
+  String get deedChangeMessageNow => 'Changing something in a messenger';
+
+  @override
+  String get deedChangeMessageDone => 'Changed something in a messenger';
+
+  @override
+  String deedChangeMessageAsk(String agent) {
+    return '$agent wants to change something in a messenger';
+  }
+
+  @override
   String get deedPrepareMessageNow => 'Przygotowywanie wiadomości';
 
   @override

@@ -324,6 +324,15 @@ schemas however many tools there are.
 | `nodes` | `nodes`, from the gateway: devices that help, which joined as nodes of OpenClaw |
 | `mcp-<server>` | Whatever the server offers |
 
+`send_message` also reacts to a message (`react`), corrects one (`edit`) and deletes one (`delete`). The
+model names a message by an id of ours: `m` and a number for what came in, ten characters of the
+delivery for what the agent sent. It hears them from the action `list` with a chat as target and from the
+result of sending. `ChatMessages` looks them up in the messages and the deliveries, so that an invented id
+names nothing, and only what this agent sent can be corrected or deleted. The change is an `OutgoingMessage`
+with a `MessageChange` and goes through the deliveries like a message: it is stored first, and one that
+was cut off is reported and not repeated. The tool waits up to 20 seconds to tell the model what became of
+it. A reaction that fails is told only to the model. `ChannelView.changes` says what a messenger offers.
+
 `host_status` answers "why did you not answer last night?", which an agent cannot know: it slept
 too. The app puts the report together when it is asked (`lib/host/server/host_report.dart`): since
 when the phone runs and what started it, when it was off and why, how often each messenger lost its

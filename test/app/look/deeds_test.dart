@@ -141,6 +141,7 @@ const Map<Deed, (String, Map<String, Object?>)> _oneToolPerDeed = {
   Deed.readAgents: ('agent_manage', {'action': 'list'}),
   Deed.changeAgents: ('agent_manage', {'action': 'create'}),
   Deed.sendMessage: ('send_message', {}),
+  Deed.changeMessage: ('send_message', {'action': 'delete'}),
   Deed.prepareMessage: ('compose', {}),
   Deed.readRoutines: ('cronjob', {'action': 'list'}),
   Deed.changeRoutines: ('cronjob', {'action': 'create'}),
