@@ -1,6 +1,8 @@
 import 'package:fc_whatsapp/src/api/messages.dart';
 import 'package:fc_whatsapp/src/proto/message.dart';
+import 'package:fc_whatsapp/src/proto/message_context.dart';
 import 'package:fc_whatsapp/src/proto/message_control.dart';
+import 'package:fc_whatsapp/testing.dart';
 import 'package:test/test.dart';
 
 import '../support/world.dart';
@@ -90,6 +92,41 @@ void main() {
     expect(eva.texts, ['Buy milk']);
     await world.until(() => world.eva.linked.single.queue.isEmpty);
   });
+
+  test(
+    'what another agent writes can be told from what a person does',
+    () async {
+      // The old phone and the new one, both linked to the number of Eva.
+      final old = await world.talker();
+      final eva = await world.talker();
+      final ben = await world.talker(world.benjamin);
+      world.eva.phone.say(world.eva.address, 'Hello');
+      await old.has(1);
+      await eva.has(1);
+      expect(eva.messages.single.isFromAgent, isFalse);
+
+      await old.say(world.eva.address, 'Hello, Eva');
+      await eva.has(2);
+      expect(eva.messages.last.isFromAgent, isTrue);
+      expect(eva.messages.last.isFromThisDevice, isFalse);
+
+      // Other people have no need to know what wrote to them.
+      await old.say(world.benjamin.address, 'Hello, Benjamin');
+      await ben.has(1);
+      expect(ben.messages.single.isFromAgent, isFalse);
+
+      // A real phone has random bytes there as well.
+      world.eva.phone.write(
+        world.eva.address,
+        Message(
+          text: 'Thanks',
+          contextInfo: MessageContextInfo(secret: fakeBytes(32)),
+        ),
+      );
+      await eva.has(4);
+      expect(eva.messages.last.isFromAgent, isFalse);
+    },
+  );
 
   test('nobody else can say what the owner wrote', () async {
     final eva = await world.talker();

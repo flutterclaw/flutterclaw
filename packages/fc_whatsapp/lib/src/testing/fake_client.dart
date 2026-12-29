@@ -203,6 +203,7 @@ final class FakeWhatsApp implements WhatsAppClient {
     WaQuoted? quoted,
     bool isForwarded = false,
     bool isFromThisDevice = false,
+    bool isFromAgent = false,
     String? id,
     DateTime? at,
   }) {
@@ -223,6 +224,7 @@ final class FakeWhatsApp implements WhatsAppClient {
         quoted: quoted,
         isForwarded: isForwarded,
         isFromThisDevice: isFromThisDevice,
+        isFromAgent: isFromAgent,
       ),
     );
   }

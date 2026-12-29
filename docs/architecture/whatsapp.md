@@ -54,6 +54,12 @@ anything is decrypted. Somebody else who claims to be another device of the owne
 too, and so is what the owner writes to a kind of chat that has no address here: it must not be
 taken for a note to themselves.
 
+The channel drops what another agent of this app writes into the chat with oneself: the old and
+the new phone of somebody, both linked to their number, would answer each other for ever. The
+random bytes that each message has (`messageSecret`) carry a mark for this, only in that chat.
+They are encrypted with the text, so the server cannot see it. Programs that are not ours have no
+such mark.
+
 The receipt says that a message arrived on an inactive device. This device never says that it
 is available, because the phone of the owner would stop to ring. Whether people hear that
 something was read depends on the privacy settings of the account as well.

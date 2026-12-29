@@ -7,6 +7,7 @@ import '../proto/message.dart';
 import '../proto/message_context.dart';
 import '../proto/message_quote.dart';
 import '../wire/address.dart';
+import 'agent_mark.dart';
 import 'message_words.dart';
 import 'opened_message.dart';
 import 'recent_messages.dart';
@@ -73,6 +74,7 @@ final class MessageReader {
       isFromThisDevice:
           key.isOurs &&
           (_line.isThisDevice(sender) || _line.db.sent.contains(opened.id)),
+      isFromAgent: isMarked(message),
       isOld: opened.isOld,
     );
   }

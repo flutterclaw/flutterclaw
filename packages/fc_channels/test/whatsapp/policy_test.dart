@@ -81,6 +81,11 @@ void main() {
       expect(own.link.events, isEmpty);
     });
 
+    test('leaves the answers of another phone with this app alone', () async {
+      await own.client.ownerWrites('*Claw*\nDone', isFromAgent: true);
+      expect(own.link.events, isEmpty);
+    });
+
     test('takes a message of somebody else for nothing else', () async {
       // The chat is right and the writer is not, as a hostile server could say.
       await own.client.deliver(

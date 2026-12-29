@@ -6,6 +6,7 @@ import '../proto/message_context.dart';
 import '../proto/message_media.dart';
 import '../proto/message_parts.dart';
 import '../wire/address.dart';
+import 'agent_mark.dart';
 import 'recent_messages.dart';
 
 /// Makes the messages that this device sends.
@@ -34,7 +35,9 @@ final class OutgoingContent {
       text = text.replaceAll('@${person.user}', '@${named.user}');
     }
     final context = _context(outgoing.quoted, mentions, chat, usesLid);
-    final info = MessageContextInfo(secret: randomBytes(32));
+    final info = MessageContextInfo(
+      secret: _line.isOurs(chat) ? markedSecret() : randomBytes(32),
+    );
     if (media != null) {
       return Message(
         media: media.withText(text.isEmpty ? null : text, context),

@@ -18,6 +18,8 @@ MessageReceived? eventOf(
   final WaMessage(:key) = message;
   final isToOneself = key.isOurs && own.contains(key.chat);
   if (message.isFromThisDevice || !isPersonOrGroup(key.chat)) return null;
+  // The old and the new phone would answer each other for ever.
+  if (message.isFromAgent) return null;
   if (key.isOurs || own.contains(key.sender) || own.contains(key.chat)) {
     // What the owner writes by hand to others is no task.
     if (!isToOneself) return null;

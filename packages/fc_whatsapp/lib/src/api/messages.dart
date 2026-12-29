@@ -62,6 +62,7 @@ final class WaMessage {
     this.mentions = const {},
     this.isForwarded = false,
     this.isFromThisDevice = false,
+    this.isFromAgent = false,
     this.isOld = false,
   });
 
@@ -91,6 +92,10 @@ final class WaMessage {
 
   /// An echo of what [WaMessage.key] `send` of this client wrote.
   final bool isFromThisDevice;
+
+  /// Another phone with this app wrote it into the chat of the account with itself.
+  /// Two agents that answered each other there would not stop.
+  final bool isFromAgent;
 
   /// It waited at the server while there was no connection.
   final bool isOld;
