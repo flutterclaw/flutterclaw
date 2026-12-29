@@ -208,10 +208,14 @@ final class NodeAgents implements PhoneAgents {
   Live<List<ApprovalRule>> get rules => _rules.live;
 
   @override
-  Future<ApprovalRule> allowInRoutine(String routineId, String toolName) =>
-      _link.change(
-        (node) => node.runtime.tools.allowInRoutine(routineId, toolName),
-      );
+  Future<ApprovalRule> allowInRoutine(
+    String routineId,
+    String toolName, {
+    ({String scope, String label})? only,
+  }) => _link.change(
+    (node) =>
+        node.runtime.tools.allowInRoutine(routineId, toolName, only: only),
+  );
 
   @override
   Future<void> removeRule(String ruleId) =>

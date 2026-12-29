@@ -637,22 +637,29 @@ final class FakePhoneAgents implements PhoneAgents {
   }
 
   @override
-  Future<ApprovalRule> allowInRoutine(String routineId, String toolName) async {
-    await _calls.check('allow $toolName in $routineId');
+  Future<ApprovalRule> allowInRoutine(
+    String routineId,
+    String toolName, {
+    ({String scope, String label})? only,
+  }) async {
+    await _calls.check(
+      'allow ${[toolName, ?only?.scope].join(' ')} in $routineId',
+    );
     final known = rules.value.where(
       (rule) =>
           rule.routineId == routineId &&
           rule.toolName == toolName &&
+          rule.scope == (only?.scope ?? '') &&
           rule.gap != PermissionGap.toolChanged,
     );
     if (known.isNotEmpty) return known.first;
     final rule = ApprovalRule(
-      id: 'rule-$routineId-$toolName',
+      id: ['rule', routineId, toolName, ?only?.scope].join('-'),
       agentId: all.value.first.id,
       routineId: routineId,
       toolName: toolName,
-      scope: '',
-      label: toolName,
+      scope: only?.scope ?? '',
+      label: only?.label ?? toolName,
       createdAt: DateTime.utc(2026),
     );
     rules.value = [...rules.value, rule];

@@ -76,6 +76,7 @@ sealed class Spot {
           machine,
           agent,
         ),
+        ('other-apps', []) => const OtherAppsSpot(),
         ('lending-history', []) => const LendingHistorySpot(),
         ('notifications', []) => const NotificationsSpot(),
         ('voice', []) => const VoiceSpot(),
@@ -428,6 +429,14 @@ final class LendingSpot extends Spot {
 
   @override
   String get name => 'lending';
+}
+
+/// Whether agents may use the other apps of this phone.
+final class OtherAppsSpot extends Spot {
+  const OtherAppsSpot();
+
+  @override
+  String get name => 'other-apps';
 }
 
 final class LendingToSpot extends SpotOfAgent {

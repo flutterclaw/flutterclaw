@@ -88,6 +88,14 @@ List<SettingsEntry> settingsIndex(Words words, {required bool isAndroid}) {
       words.settingsLending,
       words.searchWordsLending,
     ),
+    if (isAndroid)
+      entry(
+        const OtherAppsSpot(),
+        FcIcon.screen,
+        words.appsTitle,
+        words.searchWordsApps,
+        within: words.settingsLending,
+      ),
     entry(
       const LendingHistorySpot(),
       FcIcon.history,

@@ -2599,6 +2599,124 @@
   "appOwnerErase": "Deletes everything in FlutterClaw.",
   "appOwnerAccess": "Lets others use your agents.",
   "appOwnerRestore": "Replaces everything with a backup.",
+  "appsTitle": "Use other apps",
+  "@appsTitle": {
+    "description": "Title of a page and of the row that leads to it: whether agents may tap and read in other apps of the phone"
+  },
+  "appsOnTitle": "Agents can use other apps",
+  "appsOnText": "An agent asks before it uses an app for the first time. While it works, a bar shows which agent it is. Tap Stop on the bar to end it, or touch the screen to take over.",
+  "appsOffTitle": "Not turned on yet",
+  "@appsOffTitle": {
+    "description": "State of the ability of agents to use other apps"
+  },
+  "appsOffText": "Your agent can open an app, read it, tap and type, like you do with a finger. It needs a permission that only you can give.",
+  "appsBlockedTitle": "Your phone doesn’t allow it",
+  "appsBlockedText": "Advanced Protection is on. To let agents use other apps, turn it off in the settings of the phone. It also protects you in other ways.",
+  "appsHow": "How to turn it on",
+  "appsStepOpen": "Tap the button below. The settings for accessibility open.",
+  "appsStepFind": "Tap FlutterClaw. On some phones it is under “Installed apps” or “Downloaded apps”.",
+  "appsStepSwitch": "Turn it on and confirm. Then come back here.",
+  "appsStepRefused": "Tap FlutterClaw once. Your phone refuses, because the app is not from a store.",
+  "appsStepMenu": "Come back and tap the button again. Now the page of the app opens. In the menu at the top, choose “Allow restricted settings”.",
+  "@appsStepMenu": {
+    "description": "The name in quotes is what Android calls it in this language"
+  },
+  "appsStepAgain": "Come back, tap the button once more, and turn FlutterClaw on.",
+  "appsOpenSettings": "Open the settings",
+  "appsTry": "Try it",
+  "appsTryMore": "A new chat begins, and your agent looks into the clock app.",
+  "appsTryMessage": "Open the clock app on my phone and tell me which alarms are set. Don’t change anything.",
+  "@appsTryMessage": {
+    "description": "The user sends this to their agent to try it out"
+  },
+  "appsCan": "What agents can do",
+  "appsCanRead": "Read, tap and type",
+  "@appsCanRead": {
+    "description": "What agents do in other apps"
+  },
+  "appsCanReadMore": "In every app you allow, also in the settings and in the notifications",
+  "appsCanAsk": "Ask first",
+  "@appsCanAsk": {
+    "description": "What agents do before something that costs money"
+  },
+  "appsCanAskMore": "Before anything that costs money, and before a message to somebody new",
+  "appsCanNever": "Never",
+  "@appsCanNever": {
+    "description": "Above the list of what agents never do in other apps"
+  },
+  "appsCanNeverMore": "See passwords, use banks, wallets or stores, or change permissions and security",
+  "appsAllowed": "Allowed apps",
+  "appsAllowedMore": "Agents use these without asking again, also in routines.",
+  "appsAllowedNone": "None yet",
+  "@appsAllowedNone": {
+    "description": "No app is allowed for good"
+  },
+  "appsAllowedNoneMore": "When an agent asks, you can allow an app for good.",
+  "appsAllowedFor": "{agent}, always",
+  "@appsAllowedFor": {
+    "description": "Which agent may use an app without asking",
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "appsAllowedIn": "{agent}, in the routine “{routine}”",
+  "@appsAllowedIn": {
+    "description": "Which agent may use an app without asking, and only in one routine",
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      },
+      "routine": {
+        "type": "String"
+      }
+    }
+  },
+  "appsWrite": "Write to {person} in {app}",
+  "@appsWrite": {
+    "description": "Something an agent may do without asking. {app} is the name of a messenger",
+    "placeholders": {
+      "person": {
+        "type": "String"
+      },
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "appsWriteAnybody": "Write in {app}",
+  "@appsWriteAnybody": {
+    "description": "Something an agent may do without asking, to anybody. {app} is the name of a messenger",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "appsRemove": "Remove",
+  "@appsRemove": {
+    "description": "Button that takes back a permission"
+  },
+  "appsAway": "When you are not there",
+  "appsWake": "Wake the screen",
+  "appsWakeMore": "For routines and messages from you while the phone lies around. Agents use other apps then as if you had unlocked it.",
+  "appsWakeOffMore": "Only while agents can be reached all the time. You choose that in the settings, under Advanced.",
+  "appsWakeLock": "A phone with a PIN, a pattern or a fingerprint stays locked, and agents can’t use other apps until you unlock it. A lock that opens with a swipe is no obstacle.",
+  "appsStoreTitle": "Not in this edition",
+  "appsStoreText": "Google Play doesn’t allow apps like this one to tap and read in other apps. The edition from GitHub can do it.",
+  "appsStoreGet": "See the edition on GitHub",
+  "@appsStoreGet": {
+    "description": "Opens a web page with the downloads"
+  },
+  "appsStoreMove": "It takes the place of this app and keeps its data. If the phone refuses to install it, remove this app first. That deletes its data, so make a backup under Storage before.",
+  "appsStoreCan": "What works here",
+  "appsStoreOpen": "Open apps and links",
+  "appsStoreOpenMore": "Your agent brings an app, a page or a place on the map to the screen.",
+  "appsStoreShare": "Prepare and hand over",
+  "appsStoreShareMore": "A message, a mail or a file, which you send yourself",
+  "appsStoreClock": "Alarms, timers, calendar and music",
+  "appsStoreClockMore": "Without opening the other app",
   "askAllowed": "You allowed it",
   "askAllowedChat": "You allowed it for this chat",
   "askAllowedAlways": "You always allow it",
@@ -9075,6 +9193,63 @@
     "description": "Shows more things that can be allowed"
   },
   "routinesMayNothing": "This agent has no tools that would have to ask.",
+  "routinesApps": "Other apps it may use",
+  "routinesAppsMore": "It uses only the apps you choose here or always allow, and writes only to people you name. It never pays for anything. If the phone is locked with a PIN, it can’t use other apps.",
+  "routinesAppsUse": "It reads, taps and types there without asking you.",
+  "routinesAppsWrite": "Write to {person} in {app}",
+  "@routinesAppsWrite": {
+    "placeholders": {
+      "person": {
+        "type": "String"
+      },
+      "app": {
+        "type": "String"
+      }
+    },
+    "description": "Something a routine may do. app is the name of a messenger"
+  },
+  "routinesAppsAdd": "Choose an app",
+  "routinesAppsAddWhom": "Let it write to somebody in {app}",
+  "@routinesAppsAddWhom": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesAppsWhom": "Who may it write to in {app}?",
+  "@routinesAppsWhom": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "routinesAppsWhomMore": "Enter the name of the chat exactly as the app shows it.",
+  "routinesAppsWhomDone": "Allow",
+  "routinesAppsSearch": "Search apps",
+  "routinesAppsNothing": "No app with this name",
+  "routinesAppsUsing": "using {app}",
+  "@routinesAppsUsing": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    },
+    "description": "What a permission covers, after “Allowed:”"
+  },
+  "routinesAppsWriting": "writing to {person} in {app}",
+  "@routinesAppsWriting": {
+    "placeholders": {
+      "person": {
+        "type": "String"
+      },
+      "app": {
+        "type": "String"
+      }
+    },
+    "description": "What a permission covers, after “Allowed:”"
+  },
   "routinesMayNotSaved": "The routine is saved, but not what it may do.",
   "routinesMayCalendar": "It sees your appointments and can write them into its result.",
   "routinesMayReminders": "It sees your reminders and can write them into its result.",
@@ -9378,6 +9553,7 @@
   "searchWordsWebSearch": "internet, Google, Brave, Tavily, DuckDuckGo, SearXNG, search engine, API key",
   "searchWordsLinux": "terminal, shell, command line, sandbox, packages, Alpine",
   "searchWordsLending": "permissions, privacy, calendar, reminders, contacts, location, health, photos, camera, alarms, notifications, screen, clipboard",
+  "searchWordsApps": "accessibility, screen, tap, type, operate, control, automation, Google Play, wake, WhatsApp",
   "searchWordsLendingHistory": "log, what agents did, record, who used the camera, who used the location",
   "searchWordsNotifications": "alerts, sounds, badge, banners, quiet, push",
   "searchWordsVoice": "talk, speech, speaking, listening, microphone, dictation, read aloud, language of the voice",
@@ -10889,6 +11065,28 @@
     "description": "Instructions for the language model"
   },
   "welcomeStart": "Start chatting",
+  "welcomeAppsTitle": "May {name} use your apps?",
+  "@welcomeAppsTitle": {
+    "description": "Last step of the first start. The name is that of the agent",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "welcomeAppsAbout": "{name} can open other apps on this phone, read them, tap and type for you. You allow each app, you see it happen, and you can stop it.",
+  "@welcomeAppsAbout": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "welcomeAppsHow": "Show me how",
+  "@welcomeAppsHow": {
+    "description": "Button that opens the page with the steps to turn it on"
+  },
+  "welcomeAppsLater": "Not now",
   "welcomeAccount": "AI provider",
   "@welcomeAccount": {
     "description": "Row with the company whose models the agent uses"

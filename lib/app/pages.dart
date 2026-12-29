@@ -24,6 +24,7 @@ import '../features/chat/chat_page.dart';
 import '../features/chats/archived_chats_page.dart';
 import '../features/chats/chats_page.dart';
 import '../features/inbox/inbox_page.dart';
+import '../features/lending/apps/other_apps_page.dart';
 import '../features/lending/lending_history_page.dart';
 import '../features/lending/lending_page.dart';
 import '../features/lending/lending_to_page.dart';
@@ -141,6 +142,7 @@ Widget pageOf(Spot spot) => switch (spot) {
   WebSearchSpot() => const WebSearchPage(),
   LinuxSpot() => const LinuxPage(),
   LendingSpot() => const LendingPage(),
+  OtherAppsSpot() => const OtherAppsPage(),
   LendingToSpot(:final machineId, :final agentId) => LendingToPage(
     machineId: machineId,
     agentId: agentId,

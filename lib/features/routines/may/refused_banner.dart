@@ -1,5 +1,6 @@
 import 'package:fc_client/fc_client.dart';
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_phone/fc_phone.dart' show ScreenPermission;
 import 'package:flutter/widgets.dart';
 
 import '../../../app/look/tool_names.dart';
@@ -59,7 +60,8 @@ class RefusedBanner extends ConsumerWidget {
     if (missing.isEmpty) return const SizedBox.shrink();
     final canChoose =
         tools != null &&
-        MayTool.among(tools).any((tool) => missing.contains(tool.name));
+        (missing.contains(ScreenPermission.tool) ||
+            MayTool.among(tools).any((tool) => missing.contains(tool.name)));
     final words = context.words;
     final margin = FcWidth.of(context).margin;
     final canEdit = canChoose && changesRoutines(machine) && routine.canEdit;

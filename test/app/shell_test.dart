@@ -326,6 +326,7 @@ void main() {
       WebSearchSpot(),
       LinuxSpot(),
       LendingSpot(),
+      OtherAppsSpot(),
       LendingToSpot('phone', 'main'),
       LendingHistorySpot(),
       NotificationsSpot(),

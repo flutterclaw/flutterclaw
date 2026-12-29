@@ -79,7 +79,8 @@ class _MaySectionState extends ConsumerState<MaySection> {
     // Allowed once, and no longer among the tools: it can still be taken back.
     final gone = [
       for (final name in {..._first, ...widget.may})
-        if (!names.contains(name)) MayTool.former(name, all),
+        if (!names.contains(name) && appIn(name) == null)
+          MayTool.former(name, all),
     ];
     bool isAllowed(MayTool tool) =>
         tool.isAllowedForAll || _first.contains(tool.name);

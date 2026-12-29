@@ -2441,6 +2441,186 @@ class WordsCs extends Words {
   String get appOwnerRestore => 'Nahradí všechno zálohou.';
 
   @override
+  String get appsTitle => 'Use other apps';
+
+  @override
+  String get appsOnTitle => 'Agents can use other apps';
+
+  @override
+  String get appsOnText =>
+      'An agent asks before it uses an app for the first time. While it works, a bar shows which agent it is. Tap Stop on the bar to end it, or touch the screen to take over.';
+
+  @override
+  String get appsOffTitle => 'Not turned on yet';
+
+  @override
+  String get appsOffText =>
+      'Your agent can open an app, read it, tap and type, like you do with a finger. It needs a permission that only you can give.';
+
+  @override
+  String get appsBlockedTitle => 'Your phone doesn’t allow it';
+
+  @override
+  String get appsBlockedText =>
+      'Advanced Protection is on. To let agents use other apps, turn it off in the settings of the phone. It also protects you in other ways.';
+
+  @override
+  String get appsHow => 'How to turn it on';
+
+  @override
+  String get appsStepOpen =>
+      'Tap the button below. The settings for accessibility open.';
+
+  @override
+  String get appsStepFind =>
+      'Tap FlutterClaw. On some phones it is under “Installed apps” or “Downloaded apps”.';
+
+  @override
+  String get appsStepSwitch => 'Turn it on and confirm. Then come back here.';
+
+  @override
+  String get appsStepRefused =>
+      'Tap FlutterClaw once. Your phone refuses, because the app is not from a store.';
+
+  @override
+  String get appsStepMenu =>
+      'Come back and tap the button again. Now the page of the app opens. In the menu at the top, choose “Allow restricted settings”.';
+
+  @override
+  String get appsStepAgain =>
+      'Come back, tap the button once more, and turn FlutterClaw on.';
+
+  @override
+  String get appsOpenSettings => 'Open the settings';
+
+  @override
+  String get appsTry => 'Try it';
+
+  @override
+  String get appsTryMore =>
+      'A new chat begins, and your agent looks into the clock app.';
+
+  @override
+  String get appsTryMessage =>
+      'Open the clock app on my phone and tell me which alarms are set. Don’t change anything.';
+
+  @override
+  String get appsCan => 'What agents can do';
+
+  @override
+  String get appsCanRead => 'Read, tap and type';
+
+  @override
+  String get appsCanReadMore =>
+      'In every app you allow, also in the settings and in the notifications';
+
+  @override
+  String get appsCanAsk => 'Ask first';
+
+  @override
+  String get appsCanAskMore =>
+      'Before anything that costs money, and before a message to somebody new';
+
+  @override
+  String get appsCanNever => 'Never';
+
+  @override
+  String get appsCanNeverMore =>
+      'See passwords, use banks, wallets or stores, or change permissions and security';
+
+  @override
+  String get appsAllowed => 'Allowed apps';
+
+  @override
+  String get appsAllowedMore =>
+      'Agents use these without asking again, also in routines.';
+
+  @override
+  String get appsAllowedNone => 'None yet';
+
+  @override
+  String get appsAllowedNoneMore =>
+      'When an agent asks, you can allow an app for good.';
+
+  @override
+  String appsAllowedFor(String agent) {
+    return '$agent, always';
+  }
+
+  @override
+  String appsAllowedIn(String agent, String routine) {
+    return '$agent, in the routine “$routine”';
+  }
+
+  @override
+  String appsWrite(String person, String app) {
+    return 'Write to $person in $app';
+  }
+
+  @override
+  String appsWriteAnybody(String app) {
+    return 'Write in $app';
+  }
+
+  @override
+  String get appsRemove => 'Remove';
+
+  @override
+  String get appsAway => 'When you are not there';
+
+  @override
+  String get appsWake => 'Wake the screen';
+
+  @override
+  String get appsWakeMore =>
+      'For routines and messages from you while the phone lies around. Agents use other apps then as if you had unlocked it.';
+
+  @override
+  String get appsWakeOffMore =>
+      'Only while agents can be reached all the time. You choose that in the settings, under Advanced.';
+
+  @override
+  String get appsWakeLock =>
+      'A phone with a PIN, a pattern or a fingerprint stays locked, and agents can’t use other apps until you unlock it. A lock that opens with a swipe is no obstacle.';
+
+  @override
+  String get appsStoreTitle => 'Not in this edition';
+
+  @override
+  String get appsStoreText =>
+      'Google Play doesn’t allow apps like this one to tap and read in other apps. The edition from GitHub can do it.';
+
+  @override
+  String get appsStoreGet => 'See the edition on GitHub';
+
+  @override
+  String get appsStoreMove =>
+      'It takes the place of this app and keeps its data. If the phone refuses to install it, remove this app first. That deletes its data, so make a backup under Storage before.';
+
+  @override
+  String get appsStoreCan => 'What works here';
+
+  @override
+  String get appsStoreOpen => 'Open apps and links';
+
+  @override
+  String get appsStoreOpenMore =>
+      'Your agent brings an app, a page or a place on the map to the screen.';
+
+  @override
+  String get appsStoreShare => 'Prepare and hand over';
+
+  @override
+  String get appsStoreShareMore =>
+      'A message, a mail or a file, which you send yourself';
+
+  @override
+  String get appsStoreClock => 'Alarms, timers, calendar and music';
+
+  @override
+  String get appsStoreClockMore => 'Without opening the other app';
+
+  @override
   String get askAllowed => 'Povoleno';
 
   @override
@@ -8953,6 +9133,58 @@ class WordsCs extends Words {
       'Tento agent nemá žádné nástroje, které by se musely ptát.';
 
   @override
+  String get routinesApps => 'Other apps it may use';
+
+  @override
+  String get routinesAppsMore =>
+      'It uses only the apps you choose here or always allow, and writes only to people you name. It never pays for anything. If the phone is locked with a PIN, it can’t use other apps.';
+
+  @override
+  String get routinesAppsUse =>
+      'It reads, taps and types there without asking you.';
+
+  @override
+  String routinesAppsWrite(String person, String app) {
+    return 'Write to $person in $app';
+  }
+
+  @override
+  String get routinesAppsAdd => 'Choose an app';
+
+  @override
+  String routinesAppsAddWhom(String app) {
+    return 'Let it write to somebody in $app';
+  }
+
+  @override
+  String routinesAppsWhom(String app) {
+    return 'Who may it write to in $app?';
+  }
+
+  @override
+  String get routinesAppsWhomMore =>
+      'Enter the name of the chat exactly as the app shows it.';
+
+  @override
+  String get routinesAppsWhomDone => 'Allow';
+
+  @override
+  String get routinesAppsSearch => 'Search apps';
+
+  @override
+  String get routinesAppsNothing => 'No app with this name';
+
+  @override
+  String routinesAppsUsing(String app) {
+    return 'using $app';
+  }
+
+  @override
+  String routinesAppsWriting(String person, String app) {
+    return 'writing to $person in $app';
+  }
+
+  @override
   String get routinesMayNotSaved =>
       'Rutina je uložena, ale to, co smí dělat, ne.';
 
@@ -9325,6 +9557,10 @@ class WordsCs extends Words {
   @override
   String get searchWordsLending =>
       'oprávnění, povolení, soukromí, kalendář, připomínky, kontakty, poloha, zdraví, fotky, fotoaparát, budíky, oznámení, obrazovka, schránka';
+
+  @override
+  String get searchWordsApps =>
+      'accessibility, screen, tap, type, operate, control, automation, Google Play, wake, WhatsApp';
 
   @override
   String get searchWordsLendingHistory =>
@@ -11334,6 +11570,22 @@ class WordsCs extends Words {
 
   @override
   String get welcomeStart => 'Začít chatovat';
+
+  @override
+  String welcomeAppsTitle(String name) {
+    return 'May $name use your apps?';
+  }
+
+  @override
+  String welcomeAppsAbout(String name) {
+    return '$name can open other apps on this phone, read them, tap and type for you. You allow each app, you see it happen, and you can stop it.';
+  }
+
+  @override
+  String get welcomeAppsHow => 'Show me how';
+
+  @override
+  String get welcomeAppsLater => 'Not now';
 
   @override
   String get welcomeAccount => 'Poskytovatel AI';

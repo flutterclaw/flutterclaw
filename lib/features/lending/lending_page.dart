@@ -81,13 +81,38 @@ class _LendingPageState extends ConsumerState<LendingPage> {
     final words = context.words;
     final abilities = [
       for (final ability in PhoneAbility.values)
-        if (phone.abilities.contains(ability)) ability,
+        // Has a row and a page of its own.
+        if (ability != PhoneAbility.screen && phone.abilities.contains(ability))
+          ability,
     ];
+    final facts = ref.watch(factsProvider);
     Future<void> openSettings() async {
       await attempt(context, ref.read(outsideProvider).openSystemSettings);
     }
 
     return [
+      if (facts.isAndroid)
+        SliverToBoxAdapter(
+          child: FcSection(
+            children: [
+              FcRow(
+                icon: FcIcon.screen,
+                title: words.appsTitle,
+                subtitle: facts.canControlScreen
+                    ? words.aboutAbility(PhoneAbility.screen)
+                    : words.appsStoreTitle,
+                value: !facts.canControlScreen
+                    ? null
+                    : phone.permission(PhoneAbility.screen) ==
+                          PermissionState.granted
+                    ? words.lendingAllowed
+                    : words.lendingSwitchOff,
+                selected: context.showsBeside(const OtherAppsSpot()),
+                onTap: () => context.open(const OtherAppsSpot()),
+              ),
+            ],
+          ),
+        ),
       FcSliverSection(
         header: words.lendingOwnHeader,
         footer: words.lendingOwnNote,

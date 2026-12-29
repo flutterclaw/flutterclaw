@@ -46,6 +46,7 @@ final Map<String, Place Function(TestApp app)> _places = {
     'web search': WebSearchSpot(),
     'linux': LinuxSpot(),
     'lending': LendingSpot(),
+    'using other apps': OtherAppsSpot(),
     'the history of lending': LendingHistorySpot(),
     'notifications': NotificationsSpot(),
     'voice': VoiceSpot(),

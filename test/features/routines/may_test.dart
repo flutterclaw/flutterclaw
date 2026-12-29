@@ -1,7 +1,9 @@
 import 'dart:io';
 
 import 'package:fc_design/fc_design.dart';
-import 'package:fc_phone/fc_phone.dart' show PermissionState, PhoneAbility;
+import 'package:fc_phone/fc_phone.dart'
+    show PermissionState, PhoneAbility, PhoneApp;
+import 'package:flutter/widgets.dart' show EditableText;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/features/routines/may/may_tool.dart';
 import 'package:flutterclaw/features/routines/result/run_report.dart';
@@ -224,6 +226,66 @@ void main() {
     expect(
       [for (final rule in app.thisPhone.agents.rules.value) rule.id],
       ['plants send_message'],
+    );
+  });
+
+  testWidgets('apps and people are named one by one', (tester) async {
+    final app = await showRoutines(
+      tester,
+      at: editorPlace('phone', 'briefing'),
+      prepare: (app) {
+        app.phone.apps.installed.addAll(const [
+          PhoneApp(id: 'com.chat', name: 'Chat'),
+          PhoneApp(id: 'com.whatsapp', name: 'WhatsApp'),
+          PhoneApp(id: 'com.paypal.android.p2pmobile', name: 'PayPal'),
+        ]);
+        app.thisPhone.agents
+          ..toolsOfAll = AgentTools(
+            sets: const [],
+            tools: [
+              ..._tools.tools,
+              _tool('screen', 'screen', ToolRisk.control),
+            ],
+          )
+          ..rules.value = [
+            ApprovalRule(
+              id: 'old',
+              agentId: 'default',
+              toolName: 'screen',
+              scope: 'open_app com.chat',
+              label: 'using Chat',
+              createdAt: DateTime(2026),
+              routineId: 'briefing',
+            ),
+          ];
+      },
+    );
+    // The app is a row of its own part and no tool that has gone.
+    expect(isOn(tester, 'Chat'), isTrue);
+    expect(find.textContaining('isn’t there at the moment'), findsNothing);
+    await tapOn(tester, mayRow('Chat'));
+
+    await tapOn(tester, buttonNamed('Choose an app'));
+    expect(find.text('PayPal'), findsNothing);
+    await tapOn(tester, find.text('WhatsApp'));
+    expect(isOn(tester, 'WhatsApp'), isTrue);
+    await tapOn(tester, buttonNamed('Let it write to somebody in WhatsApp'));
+    await tester.enterText(find.byType(EditableText).last, ' Vera  Lind ');
+    await tapOn(tester, buttonNamed('Allow'));
+    expect(isOn(tester, 'Write to Vera Lind in WhatsApp'), isTrue);
+    await tester.shoot('routines/may-apps');
+
+    await tapOn(tester, buttonNamed('Save'));
+    expect(
+      {
+        for (final rule in app.thisPhone.agents.rules.value)
+          if (rule.routineId == 'briefing' && rule.toolName == 'screen')
+            rule.scope: rule.label,
+      },
+      {
+        'open_app com.whatsapp': 'using WhatsApp',
+        'send com.whatsapp Vera Lind': 'writing to Vera Lind in WhatsApp',
+      },
     );
   });
 

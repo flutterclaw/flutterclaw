@@ -59,6 +59,7 @@ void main() {
       WebSearchSpot(),
       LinuxSpot(),
       LendingSpot(),
+      OtherAppsSpot(),
       LendingToSpot('studio', 'main'),
       LendingHistorySpot(),
       NotificationsSpot(),

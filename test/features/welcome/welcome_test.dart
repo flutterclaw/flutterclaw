@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fc_design/fc_design.dart';
 import 'package:fc_design/testing.dart';
+import 'package:fc_phone/fc_phone.dart' show PermissionState, PhoneAbility;
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart'
@@ -91,6 +92,38 @@ void main() {
       expect(_openChat(app)?.machineId, 'phone');
       expect(_openChat(app)?.isUnborn, isTrue);
     });
+
+    for (final (button, covers) in const [
+      ('Not now', <Cover>[]),
+      (
+        'Show me how',
+        <Cover>[
+          SettingsCover([OtherAppsSpot()]),
+        ],
+      ),
+    ]) {
+      testWidgets('other apps are offered before the first chat: $button', (
+        tester,
+      ) async {
+        final app = _newApp(accounts: ['anthropic']);
+        app.phone.setPermission(PhoneAbility.screen, PermissionState.notAsked);
+        await app.pump(tester, at: _welcome);
+        await tester.tap(find.text('Start chatting'));
+        await tester.pumpAndSettle();
+        expect(find.text('May Molty use your apps?'), findsOneWidget);
+        // Closing the app now loses nothing.
+        expect(app.preferences.isWelcomed.value, isTrue);
+        expect(app.navigator.place.covers, const [WelcomeCover()]);
+        await tester.shoot('welcome/other apps');
+
+        await tester.tap(find.text(button));
+        await tester.pumpAndSettle();
+        expect(app.navigator.place.covers, covers);
+        if (covers.isNotEmpty) app.navigator.uncover();
+        await tester.pumpAndSettle();
+        expect(_openChat(app)?.isUnborn, isTrue);
+      });
+    }
 
     testWidgets('who closes the account page is asked again', (tester) async {
       final app = _newApp();

@@ -20,6 +20,14 @@ final class MeetAgent extends WelcomeStep {
   const MeetAgent();
 }
 
+/// The agent is there, and could use the other apps of the phone.
+final class OfferApps extends WelcomeStep {
+  const OfferApps(this.agent);
+
+  /// Its name.
+  final String agent;
+}
+
 final class MovingIn extends WelcomeStep {
   const MovingIn(this.done);
 

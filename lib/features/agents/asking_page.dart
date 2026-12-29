@@ -1,6 +1,7 @@
 import 'package:fc_client/fc_client.dart' show Routine;
 import 'package:fc_core/fc_core.dart' show joinSentences;
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_phone/fc_phone.dart' show ScreenPermission;
 import 'package:flutter/widgets.dart';
 
 import '../../app/look/tool_names.dart';
@@ -200,7 +201,10 @@ class _Rule extends StatelessWidget {
     final words = context.words;
     final when = When.of(context).within;
     // Made from what the agent asked for, so it may contain anything.
-    final what = rule.label == rule.toolName || rule.routineId != null
+    final what =
+        rule.label == rule.toolName ||
+            rule.routineId != null &&
+                ScreenPermission.of(rule.toolName, rule.scope) == null
         ? null
         : words.revealed(rule.label);
     final title = rule.routineId == null

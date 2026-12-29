@@ -1,6 +1,7 @@
 import 'package:fc_client/fc_client.dart';
 import 'package:fc_core/fc_core.dart' show joinSentences;
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_phone/fc_phone.dart' show PhoneApp;
 import 'package:flutter/services.dart' show TextCapitalization;
 import 'package:flutter/widgets.dart';
 
@@ -14,6 +15,8 @@ import '../../words/words.dart';
 import 'clock_place.dart';
 import 'edit_more.dart';
 import 'form.dart';
+import 'may/choose_app.dart';
+import 'may/may_apps.dart';
 import 'may/may_section.dart';
 import 'may/may_tool.dart';
 import 'result/run_report.dart';
@@ -156,6 +159,7 @@ class _EditRoutineState extends ConsumerState<EditRoutine> with Acting {
     final navigator = AppNavigator.of(context);
     final book = machine!.routines!;
     final phoneAgents = ref.read(thisPhoneProvider).agents;
+    final phone = ref.read(phoneProvider);
     Routine? saved;
     final done = await act(
       () async {
@@ -164,7 +168,21 @@ class _EditRoutineState extends ConsumerState<EditRoutine> with Acting {
             ? await book.create(form.draft)
             : await book.save(original, form.draft);
         if (machine.kind == MachineKind.phone) {
-          await allowOnly(phoneAgents, routine.id, form.may);
+          final apps = form.may.any((name) => appIn(name) != null)
+              ? await appsById(phone)
+              : const <String, PhoneApp>{};
+          await allowOnly(
+            phoneAgents,
+            routine.id,
+            form.may,
+            labelOf: (it) {
+              final app = apps[it.appId]?.name ?? it.appId;
+              return switch (it.person) {
+                null => words.routinesAppsUsing(app),
+                final person => words.routinesAppsWriting(person, app),
+              };
+            },
+          );
         }
       },
       say: (trouble) => saved == null
@@ -326,6 +344,14 @@ class _EditRoutineState extends ConsumerState<EditRoutine> with Acting {
               final routine? => refusedLately(machine, routine),
               null => const {},
             },
+          ),
+        if (machine.kind == MachineKind.phone &&
+            ref.watch(factsProvider).canControlScreen)
+          MayApps(
+            key: ValueKey(('apps', form.agentId)),
+            agentId: form.agentId!,
+            may: form.may,
+            onChanged: (may) => _change(_form!.copyWith(may: may)),
           ),
         MoreSection(
           form: form,

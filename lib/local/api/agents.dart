@@ -127,8 +127,15 @@ abstract interface class PhoneAgents {
   /// Lets the routine [routineId] use a tool while nobody is there to ask.
   /// [removeRule] takes it back, and it ends with the routine.
   ///
+  /// A tool that is allowed for each thing by itself, such as other apps, needs
+  /// [only], which says what.
+  ///
   /// Throws `TroubleKind.refusedByMachine` for a tool that no routine may use.
-  Future<ApprovalRule> allowInRoutine(String routineId, String toolName);
+  Future<ApprovalRule> allowInRoutine(
+    String routineId,
+    String toolName, {
+    ({String scope, String label})? only,
+  });
   Future<void> removeRule(String ruleId);
 }
 

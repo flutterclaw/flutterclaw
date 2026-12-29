@@ -9,13 +9,14 @@ extension StepLook on WelcomeStep {
     Waking() => 0.6,
     ChooseHome() => 0.38,
     MovingIn() => 0.46,
+    OfferApps() => 0.42,
     CannotStart() => 0.36,
     MeetAgent() || MovedIn() => 0.26,
   };
 
   /// [own] is the color the user has chosen for the agent.
   AgentHue lightWith(AgentHue own) => switch (this) {
-    MeetAgent() => own,
+    MeetAgent() || OfferApps() => own,
     CannotStart() => AgentHue.graphite,
     _ => AgentHue.wing,
   };

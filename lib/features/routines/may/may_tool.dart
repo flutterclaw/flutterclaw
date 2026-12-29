@@ -1,6 +1,6 @@
 import 'package:fc_client/fc_client.dart' show Routine;
 import 'package:fc_design/fc_design.dart' show FcIcon;
-import 'package:fc_phone/fc_phone.dart' show PhoneAbility;
+import 'package:fc_phone/fc_phone.dart' show PhoneAbility, ScreenPermission;
 
 import 'package:fc_runtime/fc_runtime.dart' show Surface;
 
@@ -157,8 +157,23 @@ Set<String> allowedIn(Routine? routine, Iterable<ApprovalRule> rules) => {
     if (routine != null &&
         rule.routineId == routine.id &&
         rule.gap != PermissionGap.toolChanged)
-      rule.toolName,
+      switch (ScreenPermission.of(rule.toolName, rule.scope)) {
+        final it? => nameOfApp(it),
+        null => rule.toolName,
+      },
 };
+
+/// What stands for [permission] among the tools a routine may use: the tool
+/// alone would say nothing, because each app is allowed by itself.
+String nameOfApp(ScreenPermission permission) =>
+    '${ScreenPermission.tool} ${permission.scope}';
+
+/// The use of an app that [name] stands for, if it is not a tool.
+ScreenPermission? appIn(String name) => name.startsWith(_ofApps)
+    ? ScreenPermission.of(ScreenPermission.tool, name.substring(_ofApps.length))
+    : null;
+
+const _ofApps = '${ScreenPermission.tool} ';
 
 /// Everything [routine] does without asking at the moment: also what its agent may
 /// always do.
@@ -172,22 +187,36 @@ Set<String> effectiveIn(Routine routine, Iterable<ApprovalRule> rules) => {
       rule.toolName,
 };
 
-/// Makes the rules of the routine [routineId] the ones for [may].
+/// Makes the rules of the routine [routineId] the ones for [may]. The use of an
+/// app is kept with what [labelOf] says about it.
 Future<void> allowOnly(
   PhoneAgents agents,
   String routineId,
-  Set<String> may,
-) async {
+  Set<String> may, {
+  required String Function(ScreenPermission) labelOf,
+}) async {
   final known = <String>{};
   for (final rule in agents.rules.value) {
     if (rule.routineId != routineId) continue;
-    if (may.contains(rule.toolName) && rule.gap != PermissionGap.toolChanged) {
-      known.add(rule.toolName);
+    final name = switch (ScreenPermission.of(rule.toolName, rule.scope)) {
+      final it? => nameOfApp(it),
+      null => rule.toolName,
+    };
+    if (may.contains(name) && rule.gap != PermissionGap.toolChanged) {
+      known.add(name);
     } else {
       await agents.removeRule(rule.id);
     }
   }
   for (final tool in may.difference(known)) {
-    await agents.allowInRoutine(routineId, tool);
+    if (appIn(tool) case final app?) {
+      await agents.allowInRoutine(
+        routineId,
+        ScreenPermission.tool,
+        only: (scope: app.scope, label: labelOf(app)),
+      );
+    } else {
+      await agents.allowInRoutine(routineId, tool);
+    }
   }
 }

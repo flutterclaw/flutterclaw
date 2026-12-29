@@ -6,7 +6,7 @@ import 'package:fc_core/fc_core.dart' show ManualClock;
 import 'package:fc_design/fc_design.dart';
 import 'package:fc_design/testing.dart';
 import 'package:fc_native/testing.dart' show FakeLock;
-import 'package:fc_phone/fc_phone.dart' show LendingStore;
+import 'package:fc_phone/fc_phone.dart' show LendingStore, PhoneAbility;
 import 'package:fc_phone/testing.dart' show FakePhone;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -48,6 +48,7 @@ final class TestApp {
     FakeThisPhone? thisPhone,
     Map<String, Object?> preferences = const {'welcomed': true},
     bool isAndroid = true,
+    bool isFromStore = false,
   }) : machine =
            machine ??
            FakeMachine(
@@ -59,14 +60,19 @@ final class TestApp {
            ),
        thisPhone = thisPhone ?? FakeThisPhone(),
        preferences = Preferences.inMemory(preferences),
-       phone = FakePhone(isAndroid: isAndroid),
+       phone = FakePhone(
+         isAndroid: isAndroid,
+         abilities: FakePhone.abilitiesOf(isAndroid: isAndroid)
+             .where((it) => !isFromStore || it != PhoneAbility.screen)
+             .toSet(),
+       ),
        facts = AppFacts(
          version: '2.0.0',
          build: '100',
          isAndroid: isAndroid,
          deviceName: isAndroid ? 'Pixel 9' : "Ana's iPhone",
          systemVersion: isAndroid ? '16' : '26.1',
-         canControlScreen: isAndroid,
+         canControlScreen: isAndroid && !isFromStore,
        ) {
     owner.way = isAndroid ? NativeLockKind.touch : NativeLockKind.face;
     fleet = FakeFleet([this.machine, ...?others]);

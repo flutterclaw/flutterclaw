@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fc_client/fc_client.dart';
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_phone/fc_phone.dart' show PermissionState, PhoneAbility;
 import 'package:flutter/services.dart' show SystemNavigator;
 import 'package:flutter/widgets.dart';
 
@@ -24,6 +25,7 @@ import 'parts/choose_home.dart';
 import 'parts/first_agent.dart';
 import 'parts/meet_agent.dart';
 import 'parts/moving.dart';
+import 'parts/offer_apps.dart';
 import 'parts/stage.dart';
 import 'parts/step_look.dart';
 import 'welcome_step.dart';
@@ -53,6 +55,9 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
   bool _hasWaited = false;
   Timer? _patience;
   bool _isSlow = false;
+
+  /// Is ready to chat. Only the question about other apps comes before.
+  AgentSummary? _ready;
 
   final List<StreamSubscription<Object?>> _subscriptions = [];
   AppNavigator? _navigator;
@@ -121,7 +126,7 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
   /// Goes on when what the user went to add is there. The page where they add it
   /// lies above this one, and closes when they are done with it.
   void _look() {
-    if (!mounted || _isOver) return;
+    if (!mounted || _isOver || _ready != null) return;
     _useNewAccount();
     if (_machinesBefore case final before?) {
       final added = _others.where((m) => !before.contains(m.id)).lastOrNull;
@@ -266,7 +271,26 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
       );
     });
     // Unless they went back in the meantime.
-    if (isSaved && _wantsPhone != false) _finish(agentOnPhone(_fleet, agent));
+    if (!isSaved || !mounted || _wantsPhone == false) return;
+    final ready = agentOnPhone(_fleet, agent);
+    if (ready == null || !_canOfferApps) return _finish(ready);
+    // Whoever closes the app here has an agent that works.
+    _preferences.isWelcomed.value = true;
+    setState(() => _ready = ready);
+  }
+
+  /// The other apps of a phone are what an agent there is good for, and nobody
+  /// finds the switch for it alone.
+  bool get _canOfferApps =>
+      ref.read(factsProvider).canControlScreen &&
+      ref.read(phoneProvider).permission(PhoneAbility.screen) !=
+          PermissionState.granted;
+
+  /// The chat opens below, so that it is there when the user comes back.
+  void _showApps(AgentSummary agent) {
+    final navigator = AppNavigator.of(context);
+    _finish(agent);
+    navigator.cover(const SettingsCover([OtherAppsSpot()]));
   }
 
   Future<void> _startWithoutOld() async {
@@ -276,7 +300,9 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
 
   /// On the first page Back leaves the app, as on the first page of any app.
   void _back(WelcomeStep step) {
-    if (step is MeetAgent) {
+    if (step is OfferApps) {
+      _finish(_ready);
+    } else if (step is MeetAgent) {
       FocusManager.instance.primaryFocus?.unfocus();
       setState(() => _wantsPhone = false);
     } else {
@@ -289,32 +315,38 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
     final words = context.words;
     final phone = ref.watch(thisPhoneProvider);
     final isWelcomed = ref.watch(preferencesProvider).isWelcomed.watch(context);
-    final next = stepOf(
-      phone: phone.state.watch(context),
-      hasAccount: phone.accounts.all
-          .watch(context)
-          .any((account) => account.isConfigured),
-      isWelcomed: isWelcomed,
-      wantsPhone: _wantsPhone,
-    );
+    final ready = _ready;
+    // The lists of the app may still have the old name.
+    final next = ready != null
+        ? OfferApps(nameOrUsual(_name.text, context.words))
+        : stepOf(
+            phone: phone.state.watch(context),
+            hasAccount: phone.accounts.all
+                .watch(context)
+                .any((account) => account.isConfigured),
+            isWelcomed: isWelcomed,
+            wantsPhone: _wantsPhone,
+          );
     final step = _step = _isOver ? _step ?? next : next;
-    final canLeave = isWelcomed && _arrived == null && !_isOver;
+    final canLeave =
+        isWelcomed && _arrived == null && ready == null && !_isOver;
     final isMeeting = step is MeetAgent;
+    final hasAgent = isMeeting || step is OfferApps;
     return PopScope(
       canPop: canLeave && !isMeeting,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back(step);
       },
       child: AgentTint(
-        hue: isMeeting ? _hue : AgentHue.wing,
+        hue: hasAgent ? _hue : AgentHue.wing,
         child: Stage(
           share: step.orbShare,
           light: step.lightWith(_hue),
           orb: (size) => WingedOrb(
             size: size,
-            hue: isMeeting ? _hue : AgentHue.coral,
-            emoji: isMeeting ? firstEmoji : null,
-            hasWings: !isMeeting && step is! CannotStart,
+            hue: hasAgent ? _hue : AgentHue.coral,
+            emoji: hasAgent ? firstEmoji : null,
+            hasWings: !hasAgent && step is! CannotStart,
             state: step.orbState(isConnecting: _arrived != null),
           ),
           onBack: isMeeting
@@ -357,6 +389,7 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
       provider: providerInUse(context, _phone.accounts),
       onProvider: () => unawaited(_chooseAccount()),
     ),
+    OfferApps(:final agent) => OfferAppsView(agent),
     MovingIn(:final done) => MovingInView(done),
     MovedIn(:final report) => MovedInView(
       report,
@@ -382,6 +415,10 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
         expand: true,
         busy: isBusy(),
         onPressed: _start,
+      ),
+      OfferApps() => OfferAppsActions(
+        onHow: () => _showApps(_ready!),
+        onLater: () => _finish(_ready),
       ),
       MovedIn() => FcButton(
         label: words.welcomeMovedGo,

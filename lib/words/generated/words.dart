@@ -3958,6 +3958,306 @@ abstract class Words {
   /// **'Replaces everything with a backup.'**
   String get appOwnerRestore;
 
+  /// Title of a page and of the row that leads to it: whether agents may tap and read in other apps of the phone
+  ///
+  /// In en, this message translates to:
+  /// **'Use other apps'**
+  String get appsTitle;
+
+  /// No description provided for @appsOnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Agents can use other apps'**
+  String get appsOnTitle;
+
+  /// No description provided for @appsOnText.
+  ///
+  /// In en, this message translates to:
+  /// **'An agent asks before it uses an app for the first time. While it works, a bar shows which agent it is. Tap Stop on the bar to end it, or touch the screen to take over.'**
+  String get appsOnText;
+
+  /// State of the ability of agents to use other apps
+  ///
+  /// In en, this message translates to:
+  /// **'Not turned on yet'**
+  String get appsOffTitle;
+
+  /// No description provided for @appsOffText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your agent can open an app, read it, tap and type, like you do with a finger. It needs a permission that only you can give.'**
+  String get appsOffText;
+
+  /// No description provided for @appsBlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone doesn’t allow it'**
+  String get appsBlockedTitle;
+
+  /// No description provided for @appsBlockedText.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced Protection is on. To let agents use other apps, turn it off in the settings of the phone. It also protects you in other ways.'**
+  String get appsBlockedText;
+
+  /// No description provided for @appsHow.
+  ///
+  /// In en, this message translates to:
+  /// **'How to turn it on'**
+  String get appsHow;
+
+  /// No description provided for @appsStepOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the button below. The settings for accessibility open.'**
+  String get appsStepOpen;
+
+  /// No description provided for @appsStepFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap FlutterClaw. On some phones it is under “Installed apps” or “Downloaded apps”.'**
+  String get appsStepFind;
+
+  /// No description provided for @appsStepSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn it on and confirm. Then come back here.'**
+  String get appsStepSwitch;
+
+  /// No description provided for @appsStepRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap FlutterClaw once. Your phone refuses, because the app is not from a store.'**
+  String get appsStepRefused;
+
+  /// The name in quotes is what Android calls it in this language
+  ///
+  /// In en, this message translates to:
+  /// **'Come back and tap the button again. Now the page of the app opens. In the menu at the top, choose “Allow restricted settings”.'**
+  String get appsStepMenu;
+
+  /// No description provided for @appsStepAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Come back, tap the button once more, and turn FlutterClaw on.'**
+  String get appsStepAgain;
+
+  /// No description provided for @appsOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the settings'**
+  String get appsOpenSettings;
+
+  /// No description provided for @appsTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it'**
+  String get appsTry;
+
+  /// No description provided for @appsTryMore.
+  ///
+  /// In en, this message translates to:
+  /// **'A new chat begins, and your agent looks into the clock app.'**
+  String get appsTryMore;
+
+  /// The user sends this to their agent to try it out
+  ///
+  /// In en, this message translates to:
+  /// **'Open the clock app on my phone and tell me which alarms are set. Don’t change anything.'**
+  String get appsTryMessage;
+
+  /// No description provided for @appsCan.
+  ///
+  /// In en, this message translates to:
+  /// **'What agents can do'**
+  String get appsCan;
+
+  /// What agents do in other apps
+  ///
+  /// In en, this message translates to:
+  /// **'Read, tap and type'**
+  String get appsCanRead;
+
+  /// No description provided for @appsCanReadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'In every app you allow, also in the settings and in the notifications'**
+  String get appsCanReadMore;
+
+  /// What agents do before something that costs money
+  ///
+  /// In en, this message translates to:
+  /// **'Ask first'**
+  String get appsCanAsk;
+
+  /// No description provided for @appsCanAskMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Before anything that costs money, and before a message to somebody new'**
+  String get appsCanAskMore;
+
+  /// Above the list of what agents never do in other apps
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get appsCanNever;
+
+  /// No description provided for @appsCanNeverMore.
+  ///
+  /// In en, this message translates to:
+  /// **'See passwords, use banks, wallets or stores, or change permissions and security'**
+  String get appsCanNeverMore;
+
+  /// No description provided for @appsAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed apps'**
+  String get appsAllowed;
+
+  /// No description provided for @appsAllowedMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Agents use these without asking again, also in routines.'**
+  String get appsAllowedMore;
+
+  /// No app is allowed for good
+  ///
+  /// In en, this message translates to:
+  /// **'None yet'**
+  String get appsAllowedNone;
+
+  /// No description provided for @appsAllowedNoneMore.
+  ///
+  /// In en, this message translates to:
+  /// **'When an agent asks, you can allow an app for good.'**
+  String get appsAllowedNoneMore;
+
+  /// Which agent may use an app without asking
+  ///
+  /// In en, this message translates to:
+  /// **'{agent}, always'**
+  String appsAllowedFor(String agent);
+
+  /// Which agent may use an app without asking, and only in one routine
+  ///
+  /// In en, this message translates to:
+  /// **'{agent}, in the routine “{routine}”'**
+  String appsAllowedIn(String agent, String routine);
+
+  /// Something an agent may do without asking. {app} is the name of a messenger
+  ///
+  /// In en, this message translates to:
+  /// **'Write to {person} in {app}'**
+  String appsWrite(String person, String app);
+
+  /// Something an agent may do without asking, to anybody. {app} is the name of a messenger
+  ///
+  /// In en, this message translates to:
+  /// **'Write in {app}'**
+  String appsWriteAnybody(String app);
+
+  /// Button that takes back a permission
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get appsRemove;
+
+  /// No description provided for @appsAway.
+  ///
+  /// In en, this message translates to:
+  /// **'When you are not there'**
+  String get appsAway;
+
+  /// No description provided for @appsWake.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake the screen'**
+  String get appsWake;
+
+  /// No description provided for @appsWakeMore.
+  ///
+  /// In en, this message translates to:
+  /// **'For routines and messages from you while the phone lies around. Agents use other apps then as if you had unlocked it.'**
+  String get appsWakeMore;
+
+  /// No description provided for @appsWakeOffMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Only while agents can be reached all the time. You choose that in the settings, under Advanced.'**
+  String get appsWakeOffMore;
+
+  /// No description provided for @appsWakeLock.
+  ///
+  /// In en, this message translates to:
+  /// **'A phone with a PIN, a pattern or a fingerprint stays locked, and agents can’t use other apps until you unlock it. A lock that opens with a swipe is no obstacle.'**
+  String get appsWakeLock;
+
+  /// No description provided for @appsStoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in this edition'**
+  String get appsStoreTitle;
+
+  /// No description provided for @appsStoreText.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play doesn’t allow apps like this one to tap and read in other apps. The edition from GitHub can do it.'**
+  String get appsStoreText;
+
+  /// Opens a web page with the downloads
+  ///
+  /// In en, this message translates to:
+  /// **'See the edition on GitHub'**
+  String get appsStoreGet;
+
+  /// No description provided for @appsStoreMove.
+  ///
+  /// In en, this message translates to:
+  /// **'It takes the place of this app and keeps its data. If the phone refuses to install it, remove this app first. That deletes its data, so make a backup under Storage before.'**
+  String get appsStoreMove;
+
+  /// No description provided for @appsStoreCan.
+  ///
+  /// In en, this message translates to:
+  /// **'What works here'**
+  String get appsStoreCan;
+
+  /// No description provided for @appsStoreOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open apps and links'**
+  String get appsStoreOpen;
+
+  /// No description provided for @appsStoreOpenMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Your agent brings an app, a page or a place on the map to the screen.'**
+  String get appsStoreOpenMore;
+
+  /// No description provided for @appsStoreShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepare and hand over'**
+  String get appsStoreShare;
+
+  /// No description provided for @appsStoreShareMore.
+  ///
+  /// In en, this message translates to:
+  /// **'A message, a mail or a file, which you send yourself'**
+  String get appsStoreShareMore;
+
+  /// No description provided for @appsStoreClock.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarms, timers, calendar and music'**
+  String get appsStoreClock;
+
+  /// No description provided for @appsStoreClockMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Without opening the other app'**
+  String get appsStoreClockMore;
+
   /// No description provided for @askAllowed.
   ///
   /// In en, this message translates to:
@@ -14140,6 +14440,84 @@ abstract class Words {
   /// **'This agent has no tools that would have to ask.'**
   String get routinesMayNothing;
 
+  /// No description provided for @routinesApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Other apps it may use'**
+  String get routinesApps;
+
+  /// No description provided for @routinesAppsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'It uses only the apps you choose here or always allow, and writes only to people you name. It never pays for anything. If the phone is locked with a PIN, it can’t use other apps.'**
+  String get routinesAppsMore;
+
+  /// No description provided for @routinesAppsUse.
+  ///
+  /// In en, this message translates to:
+  /// **'It reads, taps and types there without asking you.'**
+  String get routinesAppsUse;
+
+  /// Something a routine may do. app is the name of a messenger
+  ///
+  /// In en, this message translates to:
+  /// **'Write to {person} in {app}'**
+  String routinesAppsWrite(String person, String app);
+
+  /// No description provided for @routinesAppsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an app'**
+  String get routinesAppsAdd;
+
+  /// No description provided for @routinesAppsAddWhom.
+  ///
+  /// In en, this message translates to:
+  /// **'Let it write to somebody in {app}'**
+  String routinesAppsAddWhom(String app);
+
+  /// No description provided for @routinesAppsWhom.
+  ///
+  /// In en, this message translates to:
+  /// **'Who may it write to in {app}?'**
+  String routinesAppsWhom(String app);
+
+  /// No description provided for @routinesAppsWhomMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the name of the chat exactly as the app shows it.'**
+  String get routinesAppsWhomMore;
+
+  /// No description provided for @routinesAppsWhomDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get routinesAppsWhomDone;
+
+  /// No description provided for @routinesAppsSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search apps'**
+  String get routinesAppsSearch;
+
+  /// No description provided for @routinesAppsNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No app with this name'**
+  String get routinesAppsNothing;
+
+  /// What a permission covers, after “Allowed:”
+  ///
+  /// In en, this message translates to:
+  /// **'using {app}'**
+  String routinesAppsUsing(String app);
+
+  /// What a permission covers, after “Allowed:”
+  ///
+  /// In en, this message translates to:
+  /// **'writing to {person} in {app}'**
+  String routinesAppsWriting(String person, String app);
+
   /// No description provided for @routinesMayNotSaved.
   ///
   /// In en, this message translates to:
@@ -14661,6 +15039,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'permissions, privacy, calendar, reminders, contacts, location, health, photos, camera, alarms, notifications, screen, clipboard'**
   String get searchWordsLending;
+
+  /// No description provided for @searchWordsApps.
+  ///
+  /// In en, this message translates to:
+  /// **'accessibility, screen, tap, type, operate, control, automation, Google Play, wake, WhatsApp'**
+  String get searchWordsApps;
 
   /// No description provided for @searchWordsLendingHistory.
   ///
@@ -18003,6 +18387,30 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Start chatting'**
   String get welcomeStart;
+
+  /// Last step of the first start. The name is that of the agent
+  ///
+  /// In en, this message translates to:
+  /// **'May {name} use your apps?'**
+  String welcomeAppsTitle(String name);
+
+  /// No description provided for @welcomeAppsAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} can open other apps on this phone, read them, tap and type for you. You allow each app, you see it happen, and you can stop it.'**
+  String welcomeAppsAbout(String name);
+
+  /// Button that opens the page with the steps to turn it on
+  ///
+  /// In en, this message translates to:
+  /// **'Show me how'**
+  String get welcomeAppsHow;
+
+  /// No description provided for @welcomeAppsLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get welcomeAppsLater;
 
   /// Row with the company whose models the agent uses
   ///
