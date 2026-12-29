@@ -45,7 +45,8 @@ void writeOldHome(Directory documents, {required String model}) {
           'allow_from': ['+15550101', '+15550102'],
         },
       },
-      'gateway': {'host': '127.0.0.1', 'auto_start': false},
+      // It ran all the time unless somebody turned that off.
+      'gateway': {'host': '127.0.0.1', 'auto_start': true},
       'onboarding_completed': true,
       'agent_profiles': [
         {
