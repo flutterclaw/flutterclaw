@@ -9,9 +9,10 @@ final class SandboxInstallTests: XCTestCase {
 
   /// What a system that works says to the script that looks at it.
   private func working(_ command: MachineCommand) -> FakeMachine.Answer {
-    switch command.arguments.first {
-    case "install": return .prints(["(1/2) Installing a\n(2/", "2) Installing b\n"], code: 0)
-    case "/bin/bash": return .prints(["\(Conformance.passed)\n"], code: 0)
+    switch command.arguments.last {
+    case _ where command.arguments.first == "install":
+      return .prints(["(1/2) Installing a\n(2/", "2) Installing b\n"], code: 0)
+    case Conformance.script: return .prints(["\(Conformance.passed)\n"], code: 0)
     default: return .prints([], code: 0)
     }
   }
@@ -123,13 +124,16 @@ final class SandboxInstallTests: XCTestCase {
     XCTAssertFalse(
       FileManager.default.fileExists(atPath: lab.files.disk("disk-1.img").path))
     XCTAssertFalse(FileManager.default.fileExists(atPath: lab.files.passing.path))
+    let check = lab.machine.commands.first { $0.arguments.last == Conformance.script }
+    XCTAssertEqual(
+      check?.arguments[2], "exec \"$@\" < /dev/null", "`rg` would search a pipe instead of the files")
   }
 
   func testAnUpdateThatFailsLeavesTheSystemBefore() async throws {
     let lab = try SandboxLab(version: "1", server: FakeServer(Self.whole))
     defer { lab.close() }
     lab.machine.answer = { command in
-      command.arguments.first == "/bin/bash"
+      command.arguments.last == Conformance.script
         ? .prints(["sandbox: failed at search\n"], code: 1) : .prints([], code: 0)
     }
     await assertFails("failed") { try await lab.sandbox.install() }

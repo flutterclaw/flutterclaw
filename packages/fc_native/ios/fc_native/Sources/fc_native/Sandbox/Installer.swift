@@ -96,7 +96,7 @@ struct Installer {
     let command = MachineCommand(
       owner: SandboxFiles.nameOf(owner: "install"),
       arguments: ["/bin/bash", "-lc", Conformance.script])
-    let exit = try await execute(.run(command), seconds: Self.checkSeconds)
+    let exit = try await execute(.run(command.withoutInput), seconds: Self.checkSeconds)
     guard let last = Self.lines(of: exit).last, last == Conformance.passed else {
       throw NativeError(
         code: "failed", message: "The new system does not work: \(Self.end(of: exit))", details: nil

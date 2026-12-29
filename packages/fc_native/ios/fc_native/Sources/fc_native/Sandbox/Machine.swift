@@ -61,6 +61,14 @@ struct MachineCommand: Sendable, Equatable {
   /// The home of the owner if nil.
   var workingDirectory: String?
   var mounts: [Mount] = []
+
+  /// The same for a command that gets no input. An empty pipe would do as well for most programs, but
+  /// `rg` and others search their input instead of the directory when it is a pipe.
+  var withoutInput: MachineCommand {
+    var command = self
+    command.arguments = ["/bin/sh", "-c", "exec \"$@\" < /dev/null", "sandbox"] + arguments
+    return command
+  }
 }
 
 enum MachineEvent: Sendable, Equatable {

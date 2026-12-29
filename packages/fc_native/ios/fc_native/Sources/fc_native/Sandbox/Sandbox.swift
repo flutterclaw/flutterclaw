@@ -218,12 +218,7 @@ final class Sandbox {
       line.arguments += (command.isLogin ? ["-l"] : []) + ["/run/command/command.sh"]
       passage = folder
     }
-    if command.stdin == nil, !command.keepsInputOpen {
-      // An empty pipe would do as well for most programs, but `rg` and others search their input instead
-      // of the directory when it is a pipe.
-      line.arguments =
-        ["/bin/sh", "-c", "exec \"$@\" < /dev/null", "sandbox"] + line.arguments
-    }
+    if command.stdin == nil, !command.keepsInputOpen { line = line.withoutInput }
     var order = MachineOrder(
       id: command.id, what: .run(line),
       limitSeconds: min(Self.mostSeconds, max(0.001, Double(command.timeoutMillis) / 1000)))
