@@ -109,7 +109,7 @@ void main() {
 
     final why = await phone.run().why;
     expect(why, closedAs(WaEnd.lost));
-    expect((why! as WaClosed).retryAfter, isNotNull);
+    expect(why.retryAfter, isNotNull);
 
     world.server
       ..revisionTrouble = null
