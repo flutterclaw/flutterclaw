@@ -58,6 +58,28 @@ void main() {
     expect(chatWith('999@lid')!.preview, 'Who?', reason: 'nobody knows it');
   });
 
+  test('nobody is taken for the user', () async {
+    phone.legacy
+      ..whatsAppLink(
+        _own,
+        lid: '777',
+        // Version 1 wrote these down when the user wrote from another device.
+        lidToPn: {
+          '777@lid': '$_ana@s.whatsapp.net',
+          '888@lid': '$_own@s.whatsapp.net',
+        },
+      )
+      ..transcript('whatsapp:777@lid', at: DateTime.utc(2026, 4)).user('Mine')
+      ..transcript('whatsapp:888@lid', at: DateTime.utc(2026, 5)).user('Hello');
+    settings({'enabled': true});
+    final runtime = await phone.update();
+    SessionRecord? chatWith(String id) =>
+        runtime.sessions.findByKey('agent:default:whatsapp:direct:$id');
+    expect(chatWith('$_own@s.whatsapp.net')!.preview, 'Mine');
+    expect(chatWith('888@lid')!.preview, 'Hello');
+    expect(chatWith('$_ana@s.whatsapp.net'), isNull);
+  });
+
   test('a number for the agent keeps who was let in, in any writing', () async {
     phone.legacy
       ..whatsAppLink(_own, lidToPn: {'888@lid': '34622222222@s.whatsapp.net'})
