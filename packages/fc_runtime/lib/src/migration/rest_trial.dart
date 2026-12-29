@@ -27,10 +27,12 @@ import 'whatsapp_import.dart';
 /// What this version makes of version 1, in a [home] of its own beside the one
 /// that 2.0.0 has made. Pieces of it are then taken over.
 ///
-/// Conversations, media, documents, memory and skills are not in it: 2.0.0
-/// brought them over in the same way.
+/// Conversations, media, documents, memory and skills are not in it. 2.0.0 had
+/// brought all of them over, only some differently: see `RestOfChats`,
+/// `RestOfDocuments` and `RestOfMemory`.
 final class RestTrial {
   RestTrial._({
+    required this.files,
     required this.config,
     required this.agents,
     required this.home,
@@ -57,7 +59,7 @@ final class RestTrial {
     required DateTime now,
   }) async {
     final config = _withLeftOutLast(HomeBuilder.readConfig(files, journal));
-    final agents = AgentImport.plan(config, files);
+    final agents = AgentImport.plan(config, files, as200: true);
     final numbers = numbersOfVersion1(whatsAppLink);
     final found = await LegacyChats.find(files, pace);
     final chats = _OldChats(files, found, lived, agents, numbers);
@@ -102,6 +104,7 @@ final class RestTrial {
       journal: journal,
     ).run(agents);
     return RestTrial._(
+      files: files,
       config: config,
       agents: agents,
       home: home,
@@ -118,7 +121,10 @@ final class RestTrial {
     );
   }
 
+  final LegacyFiles files;
   final LegacyConfig config;
+
+  /// With the ids that 2.0.0 gave them, and all else as it is now.
   final List<PlannedAgent> agents;
   final NewHome home;
   final SecretTransfer secrets;

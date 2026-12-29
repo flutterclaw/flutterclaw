@@ -7,13 +7,13 @@ import 'package:crypto/crypto.dart';
 /// say is not true of version 2.
 const Set<String> _templates = {
   // 1.0.0 to 1.0.9. Nothing changed them later, so many phones still have them.
-  ...laterTemplates,
+  ..._unknownIn200,
   '79d99d67955a5e754db641d1d814692c7bd6d3d0d5f23f9ba7d2ba7aa9dc8625',
   'eab93aee43f7290061b0b1f64a6188cc882d11988ef3def85c7657d941c93c3a',
 };
 
 /// Those that 2.0.0 took for something the user had written.
-const Set<String> laterTemplates = {
+const Set<String> _unknownIn200 = {
   '146cec3705c3ec419b7aca1adb8adc4c897ea985b483aa09786576b7044e7f96',
   '9fde8114a1d00a58beb42ab3f56abbd24433409dc9d9ba65163ca434a28da840',
 };
@@ -41,12 +41,20 @@ final RegExp _usualSoul = RegExp(
 
 /// Whether [text] is as version 1 made it.
 bool isUntouchedTemplate(String text) {
-  final plain = text.replaceAll('\r\n', '\n').trim();
+  final plain = _plain(text);
   return plain.isEmpty ||
       _placeholder.hasMatch(plain) ||
       _usualSoul.hasMatch(plain) ||
-      _templates.contains(sha256.convert(utf8.encode(plain)).toString());
+      _templates.contains(_digestOf(plain));
 }
+
+/// Whether [text] is as version 1 made it, and 2.0.0 did not know that.
+bool isTemplateUnknownIn200(String text) =>
+    _unknownIn200.contains(_digestOf(_plain(text)));
+
+String _plain(String text) => text.replaceAll('\r\n', '\n').trim();
+
+String _digestOf(String text) => sha256.convert(utf8.encode(text)).toString();
 
 /// Name and emoji from `IDENTITY.md`, which had the last word in version 1,
 /// and the rest of it. An agent or its user wrote the file, so a field can look
@@ -122,9 +130,11 @@ String? ownText(String? text) => text == null || isUntouchedTemplate(text)
 String? guideOf({required String? guide, required String? tools}) {
   final own = ownText(guide);
   final ownTools = ownText(tools);
-  if (ownTools == null) return own;
-  return [?own, '## Tools\n\n${withoutTitle(ownTools)}'].join('\n\n');
+  return ownTools == null ? own : [?own, toolsSection(ownTools)].join('\n\n');
 }
+
+/// What was in `TOOLS.md`, as a part of the standing instructions.
+String toolsSection(String text) => '## Tools\n\n${withoutTitle(text)}';
 
 /// [text] without the title that only repeats what the document is.
 String withoutTitle(String text) =>

@@ -70,7 +70,14 @@ final class AgentImport {
 
   /// Gives every agent an id. The active one comes first and becomes the default
   /// agent, because that is who answered in the channels.
-  static List<PlannedAgent> plan(LegacyConfig config, LegacyFiles files) {
+  ///
+  /// The id is made of the name. With [as200] it is the one that 2.0.0 gave the
+  /// agent, which sometimes had read another name.
+  static List<PlannedAgent> plan(
+    LegacyConfig config,
+    LegacyFiles files, {
+    bool as200 = false,
+  }) {
     final taken = {LocalAgents.firstId};
     return [
       for (final agent in [
@@ -78,26 +85,53 @@ final class AgentImport {
         ...config.agents.where((agent) => agent != config.activeAgent),
       ])
         () {
-          final text = files.readText('${agent.workspace}/IDENTITY.md') ?? '';
+          final text = _identityOf(agent, files);
           final identity = readIdentity(text);
-          final name = shorten(
-            oneLine(stripInvisible(identity.name ?? agent.name)),
-            _maxName,
-          );
+          final name = _plainName(identity.name ?? agent.name);
           final id = agent == config.activeAgent
               ? LocalAgents.firstId
-              : uniqueId(idFromName(name, fallback: 'agent'), taken.contains);
+              : uniqueId(
+                  idFromName(
+                    as200
+                        ? _plainName(identityIn200(text).name ?? agent.name)
+                        : name,
+                    fallback: 'agent',
+                  ),
+                  taken.contains,
+                );
           taken.add(id);
           return (
             legacy: agent,
             id: id,
-            name: name.isEmpty ? 'Assistant' : name,
-            emoji: shorten(oneLine(identity.emoji ?? agent.emoji), 16),
+            name: _shownName(name),
+            emoji: _shownEmoji(identity.emoji ?? agent.emoji),
             identity: identity.rest,
           );
         }(),
     ];
   }
+
+  /// The name and the emoji that 2.0.0 gave [agent].
+  static ({String name, String emoji}) lookIn200(
+    LegacyAgent agent,
+    LegacyFiles files,
+  ) {
+    final (:name, :emoji) = identityIn200(_identityOf(agent, files));
+    return (
+      name: _shownName(_plainName(name ?? agent.name)),
+      emoji: _shownEmoji(emoji ?? agent.emoji),
+    );
+  }
+
+  static String _identityOf(LegacyAgent agent, LegacyFiles files) =>
+      files.readText('${agent.workspace}/IDENTITY.md') ?? '';
+
+  static String _plainName(String name) =>
+      shorten(oneLine(stripInvisible(name)), _maxName);
+
+  static String _shownName(String name) => name.isEmpty ? 'Assistant' : name;
+
+  static String _shownEmoji(String emoji) => shorten(oneLine(emoji), 16);
 
   Future<void> run(
     PlannedAgent agent, {

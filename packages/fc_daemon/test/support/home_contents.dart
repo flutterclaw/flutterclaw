@@ -54,11 +54,15 @@ List<Row> queryHome(
   }
 }
 
-Future<LocalRuntime> openHome(String home, FakeHost host) => LocalRuntime.open(
+Future<LocalRuntime> openHome(
+  String home,
+  FakeHost host, {
+  ScriptedModel? model,
+}) => LocalRuntime.open(
   home: home,
   host: host,
   llm: ({required providers, required credentials, required environment}) =>
-      ScriptedModel(),
+      model ?? ScriptedModel(),
   version: '2.1.0',
   httpClient: MockClient((_) async => http.Response('', 503)),
   clock: ManualClock(today),

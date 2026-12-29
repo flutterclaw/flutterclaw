@@ -350,6 +350,9 @@ The importers run once more, into a home beside the real one, and only these pie
 | A model whose name or account 2.0.0 wrote down wrong, or whose account it did not know, also in single conversations | it still says so, and the account is there |
 | The default model, in every agent that had it | the agent and `model.default` still have that model. 2.0.0 had written it into each, so that another default changed nothing for them |
 | Temperature, longest answer and steps of an agent | the agent has none, or the number of 2.0.0 |
+| Name and emoji of an agent that `IDENTITY.md` has as `**Name**: Luna` | the agent still has those that 2.0.0 had found instead. It keeps its id |
+| `AGENTS.md` and `TOOLS.md` as the first releases of version 1 wrote them, and the line "Not yet defined" | they are still there word for word. 2.0.0 took them for the words of the user, so these go |
+| Entries and instructions that [look like orders](security.md#untrusted-text) | nobody has changed them. They are in the prompt again |
 | Accounts that 2.0.0 had turned off because of their address | it had said so, and they are still off and at the same one |
 | Accounts of Zhipu, Volcengine and Qwen, and those without an address, with their keys | the empty entry of 2.0.0 is still there. Where the account is there already, only their keys come, behind those that the user has changed |
 | The key of the account for a server that a model named | the server has none yet, and the account still has this one |
@@ -398,7 +401,7 @@ The app can end at any point:
 4. One transaction stores the routines in `state.db`, with a note (`migration.rest`) of what is left to do in the files. After an
    interruption before this it begins again. After a later one the next start goes on from the note, also without the old data
    and after the third attempt.
-5. Each value in `config.json` and `agent.json` is changed only if it is still the one that was expected there. The note has only a
+5. Each value in `config.json` and `agent.json`, and each document, is changed only if it is still the one that was expected there. The note has only a
    digest of that one, and `config.json.bak` becomes the same as `config.json`: 2.0.0 had left keys readable in the addresses of
    services.
 6. `migration.json` gets its `version`, and under `later` what has come, if there is anything to tell.
@@ -410,6 +413,7 @@ sees the news about the server above the chats, that card says it as well. The f
 
 `packages/fc_daemon/test/fixtures/moved-2.0.0.tar.gz` has two homes that the real 2.0.0 made of the same data of version 1, which is in it
 too: one as it was left, and one with which somebody has lived. `accounts-2.0.0.tar.gz`, `keys-2.0.0.tar.gz` and `picked-2.0.0.tar.gz`
-are other phones, with the accounts, keys, models and services that 2.0.0 turned off or got wrong. `rest_test.dart` and
-`rest_accounts_test.dart` compare what 2.0.0 left with what this version makes of that data. So they fail when the migration learns
-something new, until it is decided whether these homes get that as well.
+are other phones, with the accounts, keys, models and services that 2.0.0 turned off or got wrong, and `knowing-2.0.0.tar.gz` is one
+whose agents know a lot. `rest_test.dart`, `rest_accounts_test.dart` and `rest_documents_test.dart` compare what 2.0.0 left with what
+this version makes of that data. So they fail when the migration learns something new, until it is decided whether these homes get
+that as well.
