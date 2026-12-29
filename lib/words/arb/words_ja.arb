@@ -295,6 +295,8 @@
   "accountsVoiceNever": "文字起こししない",
   "accountsPicturesNever": "作成しない",
   "accountsVoiceTo": "エージェントが別のAIプロバイダを使っていても、録音はまず{company}に送られます。",
+  "accountsVoiceToServer": "録音はまず{server}に送られます。テキストに変換できないサーバーもあります。",
+  "accountsVoiceServer": "録音をテキストに変換できないサーバーもあります。",
   "accountsVoiceByPhone": "可能な場合は、このスマートフォンで文字起こしします。",
   "accountsPicturesBy": "最初に{company}に依頼します。",
   "accountsMediaNeeds": "別のアカウントが必要",

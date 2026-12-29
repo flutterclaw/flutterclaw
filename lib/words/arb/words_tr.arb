@@ -295,6 +295,8 @@
   "accountsVoiceNever": "Yazıya dökülmesin",
   "accountsPicturesNever": "Asla",
   "accountsVoiceTo": "Ajan başka bir yapay zekâ sağlayıcısı kullansa bile kayıtlar önce şuraya gider: {company}.",
+  "accountsVoiceToServer": "Kayıtlar önce şuraya gider: {server}. Her sunucu bunları metne dönüştüremez.",
+  "accountsVoiceServer": "Her sunucu kayıtları metne dönüştüremez.",
   "accountsVoiceByPhone": "Bu telefon, yapabiliyorsa onları yazıya döker.",
   "accountsPicturesBy": "Önce şuraya sorulur: {company}.",
   "accountsMediaNeeds": "Başka bir hesap gerekiyor",

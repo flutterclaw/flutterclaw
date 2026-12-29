@@ -2,6 +2,7 @@ import 'package:fc_llm/fc_llm.dart';
 
 import '../../api/catalog.dart';
 import '../../kernel/kernel.dart';
+import 'deaf_servers.dart';
 
 /// Leaves the work to the phone itself, a word of Hermes.
 const String onThisPhone = 'local';
@@ -14,13 +15,10 @@ List<MediaModel> mediaModelsFor(Kernel kernel, MediaTask task) {
     MediaTask.transcribe => 'stt',
     MediaTask.makeImages => 'image_gen',
   };
-  String? modelOf(String provider) {
-    final name = switch (task) {
-      MediaTask.transcribe => kernel.setting('$section.$provider.model', ''),
-      MediaTask.makeImages => kernel.setting('$section.model', ''),
-    }.trim();
-    return name.isEmpty ? null : name;
-  }
+  String? modelOf(String provider) => switch (task) {
+    MediaTask.transcribe => _earsOf(kernel, provider),
+    MediaTask.makeImages => _nameAt(kernel, '$section.model'),
+  };
 
   if (!kernel.setting('$section.enabled', true)) return const [];
   final chosen = kernel.setting('$section.provider', 'auto').trim();
@@ -46,15 +44,70 @@ List<MediaModel> mediaModelsFor(Kernel kernel, MediaTask task) {
           kernel,
           chosen,
           task,
-          // What most servers for speech call their model.
           name:
               modelOf(chosen) ??
               (task == MediaTask.transcribe && _isCustom(kernel, chosen)
-                  ? 'whisper-1'
+                  ? _usualEars
                   : null),
         ),
       ];
   }
+}
+
+/// What most servers for speech call their model.
+const String _usualEars = 'whisper-1';
+
+/// Models that may be able to write down recordings on servers the user added.
+/// Nobody knows, so they are tried after those of [mediaModelsFor], that on the
+/// server of [own], the model of the agent, first. One that has answered that it
+/// cannot is left out.
+List<MediaModel> guessedEars(Kernel kernel, {ModelRef? own}) {
+  final choice = kernel.setting('stt.provider', 'auto').trim();
+  if (!kernel.setting('stt.enabled', true) ||
+      choice.isNotEmpty && choice != 'auto') {
+    return const [];
+  }
+  return [
+    for (final server in _unprovenEars(kernel, own))
+      if (!kernel.deafServers.contains(server.id, server.baseUrl))
+        ?kernel.llm.mediaModel(
+          ModelRef(server.id, _usualEars),
+          MediaTask.transcribe,
+        ),
+  ];
+}
+
+/// Keeps in mind that the server of [model] cannot write down recordings, if
+/// [error] says so.
+void noteDeafServer(Kernel kernel, ModelRef model, LlmException error) {
+  if (!DeafServers.isMeantBy(error)) return;
+  final server = kernel.models.providers
+      .where((it) => it.id == model.provider)
+      .firstOrNull;
+  if (server != null) kernel.deafServers.add(server.id, server.baseUrl);
+}
+
+/// Ids of the servers the user added that may be able to do [task], in the order
+/// in which they are tried with the default model.
+List<String> serversToTry(Kernel kernel, MediaTask task) =>
+    task == MediaTask.transcribe
+    ? [
+        for (final server in _unprovenEars(kernel, kernel.models.defaultModel))
+          server.id,
+      ]
+    : const [];
+
+List<ProviderView> _unprovenEars(Kernel kernel, ModelRef? own) {
+  final able = providersAbleTo(kernel, MediaTask.transcribe).toSet();
+  final servers = [
+    for (final provider in kernel.models.providers)
+      if (provider.isCustom && _hasKey(provider) && !able.contains(provider.id))
+        provider,
+  ];
+  return [
+    ...servers.where((it) => it.id == own?.provider),
+    ...servers.where((it) => it.id != own?.provider),
+  ];
 }
 
 /// The model called [name] in the settings, when nobody has said whose it is: of
@@ -104,9 +157,22 @@ List<MediaModel> pictureModels(Kernel kernel) {
 List<String> providersAbleTo(Kernel kernel, MediaTask task) => [
   for (final provider in kernel.models.providers)
     if (_hasKey(provider) &&
-        kernel.llm.mediaModels(provider.id, task).isNotEmpty)
+        (kernel.llm.mediaModels(provider.id, task).isNotEmpty ||
+            // The user has said with which model.
+            provider.isCustom &&
+                task == MediaTask.transcribe &&
+                _earsOf(kernel, provider.id) != null))
       provider.id,
 ];
+
+/// The model for recordings that the settings name for [provider].
+String? _earsOf(Kernel kernel, String provider) =>
+    _nameAt(kernel, 'stt.$provider.model');
+
+String? _nameAt(Kernel kernel, String path) {
+  final name = kernel.setting(path, '').trim();
+  return name.isEmpty ? null : name;
+}
 
 bool _isCustom(Kernel kernel, String provider) =>
     kernel.models.providers.any((it) => it.id == provider && it.isCustom);

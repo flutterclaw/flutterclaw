@@ -253,6 +253,8 @@
   "accountsVoiceNever": "Nepřepisovat na text",
   "accountsPicturesNever": "Nikdy",
   "accountsVoiceTo": "Nahrávky jdou nejdřív k poskytovateli {company}, i když agent používá jiného poskytovatele AI.",
+  "accountsVoiceToServer": "Nahrávky jdou nejdřív na server {server}. Ne každý server je umí převést na text.",
+  "accountsVoiceServer": "Ne každý server umí převést nahrávky na text.",
   "accountsVoiceByPhone": "Na text je přepisuje tento telefon, pokud to umí.",
   "accountsPicturesBy": "Jako první se použije {company}.",
   "accountsMediaNeeds": "Vyžaduje jiný účet",

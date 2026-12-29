@@ -295,6 +295,8 @@
   "accountsVoiceNever": "ไม่ต้องถอดเป็นข้อความ",
   "accountsPicturesNever": "ไม่สร้าง",
   "accountsVoiceTo": "เสียงบันทึกจะส่งไปที่ {company} ก่อน แม้เอเจนต์จะใช้ผู้ให้บริการ AI รายอื่น",
+  "accountsVoiceToServer": "เสียงบันทึกจะส่งไปที่ {server} ก่อน ไม่ใช่ทุกเซิร์ฟเวอร์ที่แปลงเป็นข้อความได้",
+  "accountsVoiceServer": "ไม่ใช่ทุกเซิร์ฟเวอร์ที่แปลงเสียงบันทึกเป็นข้อความได้",
   "accountsVoiceByPhone": "โทรศัพท์เครื่องนี้จะถอดเป็นข้อความ ถ้าทำได้",
   "accountsPicturesBy": "จะใช้ {company} ก่อน",
   "accountsMediaNeeds": "ต้องมีบัญชีอื่น",

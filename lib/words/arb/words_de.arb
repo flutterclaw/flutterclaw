@@ -295,6 +295,8 @@
   "accountsVoiceNever": "Nicht transkribieren",
   "accountsPicturesNever": "Nie",
   "accountsVoiceTo": "Aufnahmen gehen zuerst an {company}, auch wenn der Agent einen anderen KI-Anbieter nutzt.",
+  "accountsVoiceToServer": "Aufnahmen gehen zuerst an {server}. Nicht jeder Server kann sie in Text umwandeln.",
+  "accountsVoiceServer": "Nicht jeder Server kann Aufnahmen in Text umwandeln.",
   "accountsVoiceByPhone": "Dieses Telefon transkribiert sie, wenn es kann.",
   "accountsPicturesBy": "{company} wird zuerst gefragt.",
   "accountsMediaNeeds": "Braucht ein weiteres Konto",

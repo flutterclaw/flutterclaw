@@ -295,6 +295,8 @@
   "accountsVoiceNever": "Ne pas les transcrire",
   "accountsPicturesNever": "Jamais",
   "accountsVoiceTo": "Les enregistrements vont d’abord à {company}, même si l’agent utilise un autre fournisseur d’IA.",
+  "accountsVoiceToServer": "Les enregistrements vont d’abord à {server}. Tous les serveurs ne savent pas les convertir en texte.",
+  "accountsVoiceServer": "Tous les serveurs ne savent pas convertir des enregistrements en texte.",
   "accountsVoiceByPhone": "Ce téléphone les transcrit, s’il le peut.",
   "accountsPicturesBy": "{company} est sollicité en premier.",
   "accountsMediaNeeds": "Nécessite un autre compte",

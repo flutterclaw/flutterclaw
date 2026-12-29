@@ -1152,6 +1152,15 @@ class WordsRu extends Words {
   }
 
   @override
+  String accountsVoiceToServer(String server) {
+    return 'Записи сначала отправляются на $server. Не каждый сервер может превратить их в текст.';
+  }
+
+  @override
+  String get accountsVoiceServer =>
+      'Не каждый сервер может превратить записи в текст.';
+
+  @override
   String get accountsVoiceByPhone =>
       'Этот телефон расшифровывает их, если может.';
 

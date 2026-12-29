@@ -12,6 +12,7 @@ import '../api/runtime.dart';
 import '../energy/local_energy.dart';
 import '../engine/call/local_calls.dart';
 import '../services/mail/local_mail.dart';
+import '../services/media/deaf_servers.dart';
 import '../services/memory/memory_editor.dart';
 import '../services/skills/skill_editor.dart';
 import '../store/state_store.dart';
@@ -54,6 +55,8 @@ final class Kernel {
 
   /// Null until the app attaches them.
   ChannelHub? channels;
+
+  final DeafServers deafServers = DeafServers();
 
   late final RunningCommands foreground = RunningCommands(this);
 

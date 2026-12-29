@@ -1136,6 +1136,19 @@
       }
     }
   },
+  "accountsVoiceToServer": "Recordings go to {server} first. Not every server can turn them into text.",
+  "@accountsVoiceToServer": {
+    "description": "Said of a server the user added, which may not be able to do it. server is the name the user gave it",
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsVoiceServer": "Not every server can turn recordings into text.",
+  "@accountsVoiceServer": {
+    "description": "Below the name of a server the user added, in the list of who turns voice notes into text"
+  },
   "accountsVoiceByPhone": "This phone turns them into text, if it can.",
   "accountsPicturesBy": "{company} is asked first.",
   "@accountsPicturesBy": {

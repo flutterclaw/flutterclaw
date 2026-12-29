@@ -1093,6 +1093,14 @@ class WordsKo extends Words {
   }
 
   @override
+  String accountsVoiceToServer(String server) {
+    return '녹음은 먼저 $server에 전송돼요. 모든 서버가 녹음을 텍스트로 바꿀 수 있는 것은 아니에요.';
+  }
+
+  @override
+  String get accountsVoiceServer => '모든 서버가 녹음을 텍스트로 바꿀 수 있는 것은 아니에요.';
+
+  @override
   String get accountsVoiceByPhone => '가능하면 이 휴대폰에서 텍스트로 변환해요.';
 
   @override

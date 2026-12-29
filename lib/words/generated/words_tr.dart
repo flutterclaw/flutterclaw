@@ -1142,6 +1142,14 @@ class WordsTr extends Words {
   }
 
   @override
+  String accountsVoiceToServer(String server) {
+    return 'Kayıtlar önce şuraya gider: $server. Her sunucu bunları metne dönüştüremez.';
+  }
+
+  @override
+  String get accountsVoiceServer => 'Her sunucu kayıtları metne dönüştüremez.';
+
+  @override
   String get accountsVoiceByPhone =>
       'Bu telefon, yapabiliyorsa onları yazıya döker.';
 

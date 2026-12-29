@@ -1128,6 +1128,15 @@ class WordsVi extends Words {
   }
 
   @override
+  String accountsVoiceToServer(String server) {
+    return 'Bản ghi âm được gửi đến $server trước. Không phải máy chủ nào cũng chuyển được chúng thành văn bản.';
+  }
+
+  @override
+  String get accountsVoiceServer =>
+      'Không phải máy chủ nào cũng chuyển được bản ghi âm thành văn bản.';
+
+  @override
   String get accountsVoiceByPhone =>
       'Điện thoại này chuyển thành văn bản, nếu làm được.';
 
