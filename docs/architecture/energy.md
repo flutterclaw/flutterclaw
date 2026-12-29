@@ -247,11 +247,13 @@ is sent while it simply plays.
 - **Android** keeps the process with a service of its own, `PlayingService` of the type `mediaPlayback`. It starts no Dart and is no
   sign that the agents can be reached. Android lets it start only while the app is in view, or when the user presses
   something in the notification. If an agent starts to play in the background, the sound goes on as long as the service of the agents
-  keeps the process, and the controls are there without a service. If the network is slow, the processor waits up to one
-  minute for it.
+  keeps the process, and the controls are there without a service; it starts as soon as the user opens the app. If the network
+  is slow, the processor waits up to one minute for it.
 - **iOS** plays on with the background mode `audio`, and suspends the app soon after a pause. A press on the lock screen wakes it.
 - The controls and the service go at the end, after *Stop*, when the user swipes them away, and after a pause of ten minutes.
   The music is still there then, and is shown again as soon as it goes on.
+- While the next sound loads, its name is there already and *Pause* or *Stop* gives it up. The controls, the service and the sound
+  of the phone are not given back in between.
 - While somebody speaks, or the user talks with an agent, the music waits and the place stands still.
 
 ## Server mode
