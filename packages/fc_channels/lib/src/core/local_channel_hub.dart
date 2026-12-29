@@ -311,6 +311,17 @@ final class LocalChannelHub implements ChannelHub {
   }
 
   @override
+  ({String id, String name})? chatMeant(String channel, String text) =>
+      switch (_channels[channel]?.kind) {
+        final NamesChats kind => kind.chatMeant(text),
+        _ => null,
+      };
+
+  @override
+  Future<List<ChannelGroup>> groupsOf(String channel) =>
+      _require(channel).groups();
+
+  @override
   JsonMap settingsOf(String channel) => {
     ...?_channels[channel]?.config.settings,
   };
@@ -320,9 +331,10 @@ final class LocalChannelHub implements ChannelHub {
     String channel, {
     JsonMap settings = const {},
     Map<String, String?> secrets = const {},
+    bool canWait = false,
   }) async {
     final managed = _require(channel);
-    await managed.configure(settings, secrets);
+    await managed.configure(settings, secrets, canWait: canWait);
     return managed.view;
   }
 

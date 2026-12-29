@@ -17,7 +17,7 @@ bool isUnattended(Kernel kernel, String sessionId) {
   var by = store.admissions.principalOf(next.id);
   var origin = sessionId;
   if (by.surface == Surface.subagent) {
-    final row = store.subagents.ofSession(sessionId);
+    final row = store.subagents.chainOf(sessionId).lastOrNull;
     if (row == null) return true;
     by = row.parentPrincipal;
     origin = row.parentSessionId;

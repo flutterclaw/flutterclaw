@@ -3,9 +3,12 @@ part of 'browser_tools.dart';
 final class BrowserActTool extends BrowserTool {
   const BrowserActTool._(super._pages) : super._();
 
+  static const List<String> _actions = ['act', 'sign_in', 'commit'];
+
   @override
   Map<String, ToolRisk> get _risks => const {
     'act': ToolRisk.outbound,
+    'sign_in': ToolRisk.outbound,
     'commit': ToolRisk.spend,
   };
 
@@ -19,23 +22,25 @@ final class BrowserActTool extends BrowserTool {
     schema(
       {
         'action': choice(
-          ['act', 'commit'],
-          'commit for anything about money or an account: pay, order, book, '
-          'subscribe, register, delete the account',
+          _actions,
+          'sign_in to sign in with an account the user has. commit for '
+          'anything about money or what becomes of an account: pay, order, '
+          'book, subscribe, register, change the password, delete the account',
         ),
         'site': string('Host of the page, such as shop.com'),
         'steps': array(
-          schema(
-            {
-              'ref': string(),
-              'name': string('Its name, as on the page'),
-              'text': string('Put this in, or choose this option'),
-              'enter': boolean('Press Enter afterwards'),
-              'file': string('Path in the workspace, for a file field'),
-            },
-            required: ['ref', 'name'],
-          ),
-          'In order. Without text, enter or file: tap',
+          schema({
+            'ref': string(),
+            'name': string('Its name, as on the page'),
+            'text': string('Put this in, or choose this option'),
+            'enter': boolean('Press Enter afterwards'),
+            'key': string(
+              'Only press this, such as Delete or Ctrl+A. Without ref and '
+              'name for the whole page',
+            ),
+            'file': string('Path in the workspace, for a file field'),
+          }),
+          'In order. Without text, enter, file or key: tap',
         ),
       },
       required: ['action', 'site', 'steps'],
@@ -50,31 +55,46 @@ final class BrowserActTool extends BrowserTool {
   @override
   Future<ToolActionSummary> describe(ToolRequest request) async {
     final args = request.arguments;
-    final action = args.choice('action', const ['act', 'commit']);
+    final action = args.choice('action', _actions);
     final site = plainHost(args.require('site', max: 300));
     final steps = _stepsOf(args);
-    final isCommit = action == 'commit';
     final say = request.say;
-    return card(
-      say,
-      isCommit
-          ? say('Order, pay or sign up on a web page')
-          : say('Use a web page'),
+    final lines = [
+      for (final (index, step) in steps.indexed)
+        '${index + 1}. ${step.inWords(say)}',
+    ];
+    if (action == 'commit') {
+      return card(
+        say,
+        say('Order, pay or sign up on a web page'),
+        operation: action,
+        explanation: say(
+          'This can cost money or commit you to something. It does exactly these '
+          'steps.',
+        ),
+        site: site,
+        lines: lines,
+        canBeUndone: false,
+      );
+    }
+    final isSignIn = action == 'sign_in';
+    return BrowserTool._atSite(
+      request,
+      isSignIn ? say('Sign in on a web page') : say('Use a web page'),
       operation: action,
-      explanation: isCommit
+      site: site,
+      explanation: isSignIn
           ? say(
-              'This can cost money or commit you to something. It does exactly these '
-              'steps.',
+              'It signs in as you and does exactly these steps. Passwords and '
+              'codes are left for you to type.',
             )
           : say('It does exactly these steps, and they can send something.'),
-      site: site,
-      lines: [
-        for (final (index, step) in steps.indexed)
-          '${index + 1}. ${step.inWords(say)}',
-      ],
-      canBeUndone: false,
-      always: isCommit || site.isEmpty || _isMessenger(site)
-          ? null
+      lines: lines,
+      always: isSignIn
+          ? (
+              scope: 'sign in $site',
+              label: say('signing in at {site}', {'site': site}),
+            )
           : (
               scope: 'act $site',
               label: say('using pages of {site}', {'site': site}),
@@ -82,26 +102,17 @@ final class BrowserActTool extends BrowserTool {
     );
   }
 
-  /// The web pages of the messengers through which the owner talks to agents.
-  /// An agent that may use them without being asked could send itself orders in
-  /// the name of the owner, and press "Allow" below its own questions.
-  static bool _isMessenger(String site) => const {
-    'whatsapp.com',
-    'wa.me',
-    'telegram.org',
-    'discord.com',
-    'slack.com',
-    'signal.org',
-  }.any((name) => site == name || site.endsWith('.$name'));
-
   static List<BrowserStep> _stepsOf(Arguments args) =>
       readSteps(args.list('steps', max: 30) ?? const [], refOf: _refOf);
 
   @override
   Future<ToolResult> run(ToolRequest request) async {
     final args = request.arguments;
-    final mayCommit =
-        args.choice('action', const ['act', 'commit']) == 'commit';
+    final most = switch (args.choice('action', _actions)) {
+      'act' => Deed.act,
+      'sign_in' => Deed.signIn,
+      _ => Deed.commit,
+    };
     final site = args.require('site', max: 300);
     final steps = _stepsOf(args);
     final page = _page(request);
@@ -110,10 +121,10 @@ final class BrowserActTool extends BrowserTool {
         page,
         workspace: request.workspace,
         site: site,
-        mayCommit: mayCommit,
+        most: most,
         cancel: request.cancel,
       ).run(steps);
-      return '$done\n${await page.changes()}';
+      return '$done\n${await _outcome(request, page)}';
     });
   }
 }

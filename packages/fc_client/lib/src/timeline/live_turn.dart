@@ -293,6 +293,7 @@ final class LiveTurn {
         standsInFor: event.standsInFor,
         effort: event.effort,
         footer: event.runtimeFooter,
+        pictures: event.pictures,
       );
     }
     if (failed || isEmpty || isStepLimit(event.failureReason)) {

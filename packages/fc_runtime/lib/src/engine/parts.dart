@@ -88,6 +88,7 @@ abstract interface class TurnHost implements PromptService {
   Future<MutationReceipt> compactNow(
     String sessionId,
     CompactSession change, {
+    required Principal by,
     void Function(MutationReceipt receipt)? onCommit,
   });
 
@@ -99,6 +100,10 @@ abstract interface class TurnHost implements PromptService {
     required Principal by,
     String? submissionId,
   });
+
+  /// Lets the running turn of a session end with what it has: no tool goes on,
+  /// and the model answers once more.
+  void endTime(String sessionId);
 
   /// Announces the queue and the state of a session.
   void announce(String sessionId);

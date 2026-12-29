@@ -288,6 +288,26 @@ void main() {
       expect(asked.text, mentions(['ignore all', '<untrusted_tool_result']));
     });
 
+    test('tells the model, the tokens and the cost of a chat', () async {
+      fixture.kernel.store.sessions.addUsage(
+        old,
+        const LlmUsage(input: 900, output: 100, calls: 3),
+        contextTokens: 700,
+        costUsd: 0.25,
+      );
+      final status = tryDecodeJsonObject(
+        (await call('session_search', {
+          'status': true,
+          'session_id': old,
+        })).text,
+      )!.object('conversation')!;
+      expect(status['tokens_read'], 900);
+      expect(status['tokens_written'], 100);
+      expect(status['requests'], 3);
+      expect(status['context_tokens'], 700);
+      expect(status['estimated_cost_usd'], 0.25);
+    });
+
     test('is not for other people', () async {
       final result = await fixture.call('session_search', {
         'query': 'fence',
@@ -456,14 +476,16 @@ void main() {
       expect(fixture.subagents.stopped, isEmpty);
     });
 
-    test('cannot be used by a subagent', () async {
+    test('can be used by a subagent that is not too deep down', () async {
       final child = fixture.subagentOf(here.sessionId!, by: owner);
-      final result = await fixture.call('delegate_task', {
+      Future<bool> wasExecuted() async => (await fixture.call('delegate_task', {
         'tasks': [
           {'goal': 'x'},
         ],
-      }, CallOptions(by: child.by, sessionId: child.sessionId));
-      expect(result.wasExecuted, isFalse);
+      }, CallOptions(by: child.by, sessionId: child.sessionId))).wasExecuted;
+      expect(await wasExecuted(), isTrue);
+      fixture.subagents.hasRoomBelow = false;
+      expect(await wasExecuted(), isFalse);
     });
   });
 

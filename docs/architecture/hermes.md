@@ -78,6 +78,11 @@ otherwise.
   messenger does not have says so in `display_metadata.delivery`, with `channel`, `status` (`waiting`,
   `failed`, `unknown`) and a `reason`, and `message.updated` tells of each change. All of this is ours.
   A server without `deliver_to` gets no `deliver`, and the app offers no choice there.
+- **Pictures from the web.** `display_metadata.pictures` of an answer, and `pictures` of its `message.complete`, are the
+  addresses in it that can be loaded [without asking](security.md#untrusted-text). They are ours. For the answers of
+  a server that does not send them the app asks.
+- **When a summary comes.** `context_summary_at` in `info` is the number of tokens at which older messages are summarized, or
+  null when that is turned off. It is ours. Without it the app measures how full a chat is by `context_length`.
 - **Several questions at once.** `clarify.lock` stores one answer of a request. It can be given anew until
   the last question has one: people go back to an earlier question. `remaining` lists what is still open.
 - **How an answer came to be.** `answered` in `message.complete`, and the same in the `display_metadata` of its row, when it was
@@ -217,7 +222,7 @@ The API server has two routes that Hermes does not have. Other clients never ask
 | Route | What it does |
 |---|---|
 | `POST /v1/hooks/{id}` | Tells a routine that something happened. The bearer is the key of that routine and opens nothing else; the key of a client does not work here. Any body up to 256 KB, `Idempotency-Key` as with `/v1/runs`. `202`, or `401`, `409` for a paused routine, `413`, `429` |
-| `POST /v1/tasks` | What version 1 had: `message` or `text`, and `session_key`. A run like that of `/v1/runs`, with the same rights. `202` with `ok`, `accepted`, `session_key`, and `run_id`, which is new |
+| `POST /v1/tasks` | What version 1 had: `message` or `text`, and `session_key`. A run like that of `/v1/runs`, with the same rights. Also on the port of OpenClaw clients, where version 1 had it. `202` with `ok`, `accepted`, `session_key`, and `run_id`, which is new |
 
 ## Conformance
 

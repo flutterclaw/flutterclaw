@@ -2163,6 +2163,36 @@ class WordsTh extends Words {
   String get agentsSkillsPopular => 'ยอดนิยม';
 
   @override
+  String get agentsHub => 'Your ClawHub account';
+
+  @override
+  String get agentsHubText =>
+      'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.';
+
+  @override
+  String get agentsHubGet => 'Get a token';
+
+  @override
+  String get agentsHubToken => 'Token';
+
+  @override
+  String get agentsHubTokenText =>
+      'It stays in this phone’s secure storage and is only sent to ClawHub.';
+
+  @override
+  String get agentsHubNotToken => 'A token has no spaces. Copy it again.';
+
+  @override
+  String get agentsHubUnknown =>
+      'ClawHub doesn’t know this token. Copy it again, or make a new one.';
+
+  @override
+  String get agentsHubSignedIn => 'Signed in';
+
+  @override
+  String get agentsHubSignOut => 'Sign out of ClawHub';
+
+  @override
   String agentsSkillsFindMore(String name) {
     return 'สร้างโดยคนอื่น ทุกทักษะจะถูกตรวจสอบก่อน $name นำไปใช้';
   }
@@ -3461,6 +3491,10 @@ class WordsTh extends Words {
       'คนใหม่จะได้รับคำทักทาย แล้วรอจนกว่าคุณจะให้เข้า';
 
   @override
+  String get channelsPolicyAskOwn =>
+      'Everybody who writes to you for the first time is told that you have to accept them, also friends and family';
+
+  @override
   String get channelsPolicyList => 'เฉพาะคนในรายการ';
 
   @override
@@ -3468,11 +3502,37 @@ class WordsTh extends Words {
       'คนอื่นจะไม่ได้รับคำตอบ และคุณจะไม่ได้รับแจ้ง';
 
   @override
+  String get channelsPolicyListOwn =>
+      'Nobody else gets an answer or notices anything, and your agent doesn’t see what they write';
+
+  @override
+  String get channelsPolicyOpen => 'Everybody';
+
+  @override
+  String get channelsPolicyOpenText =>
+      'Whoever writes gets an answer, also people you don’t know';
+
+  @override
+  String get channelsPolicyOpenTitle => 'Answer everybody?';
+
+  @override
+  String channelsPolicyOpenWarning(int count, int hours) {
+    return 'Every answer costs you what your AI provider charges, whoever wrote. People who are not on your list can chat with your agent and have it look things up on the web. They don’t get its memory, your files or anything else of this phone. After $count messages from one of them within an hour, your agent is silent in that chat for $hours hours.';
+  }
+
+  @override
+  String get channelsPolicyOpenNow => 'Answer everybody';
+
+  @override
   String get channelsPolicyOff => 'ไม่รับข้อความส่วนตัว';
 
   @override
   String get channelsPolicyOffText =>
       'ไม่มีใครได้รับคำตอบจากข้อความส่วนตัว แม้แต่คุณ แต่กลุ่มยังใช้ได้';
+
+  @override
+  String get channelsPolicyOffOwn =>
+      'Your agent answers only in your chat with yourself and in the groups below';
 
   @override
   String get channelsOwners => 'เจ้าของ';
@@ -3486,6 +3546,10 @@ class WordsTh extends Words {
   @override
   String get channelsGroupsText =>
       'ทุกคนในกลุ่มเหล่านี้ส่งข้อความถึงเอเจนต์ของคุณได้';
+
+  @override
+  String get channelsGroupsOther =>
+      'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.';
 
   @override
   String get channelsOnlyMentioned => 'ตอบเมื่อมีคนกล่าวถึง';
@@ -3635,6 +3699,10 @@ class WordsTh extends Words {
       'รายการว่าง จึงไม่มีใครได้รับคำตอบ เลือก “ถามฉันเมื่อมีคนใหม่” ไว้จนกว่าคุณจะได้ส่งข้อความถึงบอทเอง';
 
   @override
+  String get channelsNobodyOwn =>
+      'The list is empty, so your agent answers only in your chat with yourself.';
+
+  @override
   String get channelsAddOwner => 'เพิ่มตัวคุณเอง';
 
   @override
@@ -3706,10 +3774,6 @@ class WordsTh extends Words {
       'เซิร์ฟเวอร์ Signal ของคุณแสดงรายการกลุ่มที่ /v1/groups/ ตามด้วยหมายเลขของเซิร์ฟเวอร์ คัดลอก ID ที่ขึ้นต้นด้วย “group.”';
 
   @override
-  String get channelsFindWhatsappGroup =>
-      'WhatsApp ไม่แสดง ID ของกลุ่ม วิธีที่ง่ายกว่าคือเพิ่มหมายเลขนี้เข้ากลุ่มแล้วกล่าวถึงหมายเลขนี้ที่นั่น จากนั้นกลุ่มจะปรากฏที่นี่และในกล่องเข้า';
-
-  @override
   String get channelsNotTelegramPerson =>
       'ใช้ได้เฉพาะหมายเลข ไม่ใช่ชื่อหรือ @username';
 
@@ -3733,9 +3797,6 @@ class WordsTh extends Words {
 
   @override
   String get channelsNotSignalGroup => 'ID ของกลุ่มขึ้นต้นด้วย “group.”';
-
-  @override
-  String get channelsNotWhatsappGroup => 'ID ของกลุ่มลงท้ายด้วย “@g.us”';
 
   @override
   String get channelsNotId => 'ID ไม่มีช่องว่าง';
@@ -3782,6 +3843,33 @@ class WordsTh extends Words {
 
   @override
   String get channelsGroupGone => 'ไม่มีกลุ่มนี้แล้ว';
+
+  @override
+  String get channelsPeopleOwn =>
+      'When one of them writes to you, your agent answers in your chat with them. They can ask it for anything it is able to do. What needs your permission still waits for you, and only you can give it.';
+
+  @override
+  String get channelsGroupsOwn =>
+      'In a group you add, your agent answers when somebody mentions you. In all others it does nothing.';
+
+  @override
+  String channelsNoGroups(String messenger) {
+    return 'This account is in no other group on $messenger.';
+  }
+
+  @override
+  String channelsGroupSize(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get channelsSaveForLater => 'Save and connect later';
 
   @override
   String get channelsPeopleText =>
@@ -4246,6 +4334,20 @@ class WordsTh extends Words {
   String get chatLoadImage => 'โหลด';
 
   @override
+  String get chatLoadImages => 'Load all';
+
+  @override
+  String chatImagesFrom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pictures',
+      one: '1 picture',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get chatMissingImage => 'แสดงรูปภาพนี้ไม่ได้';
 
   @override
@@ -4425,6 +4527,13 @@ class WordsTh extends Words {
 
   @override
   String get chatCompacted => 'สรุปข้อความเก่าแล้ว';
+
+  @override
+  String get chatSummary => 'Summary';
+
+  @override
+  String get chatSummaryWhat =>
+      'This is what the agent remembers of the older messages. You can still read them above.';
 
   @override
   String get chatRewound => 'คุณย้อนกลับไปที่ข้อความก่อนหน้า';
@@ -4652,6 +4761,9 @@ class WordsTh extends Words {
 
   @override
   String get chatShare => 'แชร์แชท';
+
+  @override
+  String get chatShareWork => 'Share with all steps';
 
   @override
   String get chatFindOther => 'ค้นหาแชทอื่น';
@@ -4976,9 +5088,20 @@ class WordsTh extends Words {
   }
 
   @override
+  String chatMemoryUntil(String percent, String tokens) {
+    return '$percent used. Older messages are summarized at $tokens.';
+  }
+
+  @override
   String chatMemoryHigh(String percent) {
     return 'ใช้ไปแล้ว $percent ข้อความเก่าจะถูกสรุปในไม่ช้า';
   }
+
+  @override
+  String get chatRoomLong => 'This chat is getting long';
+
+  @override
+  String get chatRoomSoon => 'Older messages will be summarized soon';
 
   @override
   String get chatSummarizeNow => 'สรุปตอนนี้';
@@ -5053,6 +5176,21 @@ class WordsTh extends Words {
 
   @override
   String get chatCommandStop => 'หยุดคำสั่ง';
+
+  @override
+  String chatCommandRuns(String command) {
+    return 'Running $command';
+  }
+
+  @override
+  String get chatLinuxTitle => 'Linux isn’t ready';
+
+  @override
+  String get chatLinuxText =>
+      'Commands run in a small Linux system inside this app. Set it up once, then send the command again.';
+
+  @override
+  String get chatLinuxSetUp => 'Set up Linux';
 
   @override
   String get chatCommandAnswer => 'คำตอบของคุณ';
@@ -5565,6 +5703,39 @@ class WordsTh extends Words {
   @override
   String deedChangeAgentsAsk(String agent) {
     return '$agent ต้องการแก้ไขเอเจนต์ของคุณ';
+  }
+
+  @override
+  String get deedReadServicesNow => 'Looking at the services';
+
+  @override
+  String get deedReadServicesDone => 'Looked at the services';
+
+  @override
+  String deedReadServicesAsk(String agent) {
+    return '$agent wants to see your services';
+  }
+
+  @override
+  String get deedAddServiceNow => 'Connecting a service';
+
+  @override
+  String get deedAddServiceDone => 'Connected a service';
+
+  @override
+  String deedAddServiceAsk(String agent) {
+    return '$agent wants to connect a service';
+  }
+
+  @override
+  String get deedRemoveServiceNow => 'Removing a service';
+
+  @override
+  String get deedRemoveServiceDone => 'Removed a service';
+
+  @override
+  String deedRemoveServiceAsk(String agent) {
+    return '$agent wants to remove a service';
   }
 
   @override
@@ -11384,6 +11555,27 @@ class WordsTh extends Words {
       'คนอื่นจะอ่านแชทของคุณจากรายการแอปที่เปิดอยู่ไม่ได้';
 
   @override
+  String get settingsPrivacyPictures => 'Load pictures from the web';
+
+  @override
+  String get settingsPrivacyPicturesAlways => 'Always';
+
+  @override
+  String get settingsPrivacyPicturesAsk => 'Ask';
+
+  @override
+  String get settingsPrivacyPicturesAlwaysText =>
+      'You are only asked when an address could give away something private.';
+
+  @override
+  String get settingsPrivacyPicturesAskText =>
+      'One tap loads all pictures of an answer.';
+
+  @override
+  String get settingsPrivacyPicturesNote =>
+      'Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.';
+
+  @override
   String get settingsLockFace => 'ต้องใช้ Face ID';
 
   @override
@@ -12320,6 +12512,13 @@ class WordsTh extends Words {
   String get toolsetAgentsMore => 'สร้าง แก้ไข และลบเอเจนต์';
 
   @override
+  String get toolsetServices => 'Services';
+
+  @override
+  String get toolsetServicesMore =>
+      'Connect services that bring more tools, and remove them';
+
+  @override
   String get toolsetMessaging => 'ข้อความ';
 
   @override
@@ -13037,6 +13236,24 @@ class WordsTh extends Words {
   String get welcomeNoteAsksAbout => 'ก่อนหน้านี้ทุกคนเขียนถึงเอเจนต์ของคุณได้';
 
   @override
+  String welcomeNoteOpen(String channel) {
+    return 'Everybody can still write to your agent on $channel';
+  }
+
+  @override
+  String get welcomeNoteOpenAbout =>
+      'As you had chosen. People you haven’t added can now only chat and have it look things up on the web. They get nothing of your phone, your files or its memory.';
+
+  @override
+  String welcomeNoteListed(String channel) {
+    return 'On $channel, only people you add get an answer';
+  }
+
+  @override
+  String get welcomeNoteListedAbout =>
+      'Until now, others who wrote to you got a code or an answer. Now they notice nothing.';
+
+  @override
   String welcomeNoteGroups(String channel) {
     return 'กลุ่มบน $channel ปิดอยู่';
   }
@@ -13104,6 +13321,13 @@ class WordsTh extends Words {
       'อนุญาตได้ที่หน้า “เซิร์ฟเวอร์” ในหัวข้อ “แอปและคอมพิวเตอร์”';
 
   @override
+  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+
+  @override
+  String get welcomeNoteGatewayKeyAbout =>
+      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
+
+  @override
   String get welcomeNoteSearch => 'เอเจนต์ของคุณค้นหาบนเว็บด้วยบริการอื่น';
 
   @override
@@ -13136,20 +13360,6 @@ class WordsTh extends Words {
   @override
   String get welcomeNoteBrowserAbout =>
       'การลงชื่อเข้าใช้ในเบราว์เซอร์ของเอเจนต์ไม่ได้ถูกย้ายมา';
-
-  @override
-  String get welcomeNoteClawHub => 'คุณออกจากระบบ ClawHub แล้ว';
-
-  @override
-  String get welcomeNoteClawHubAbout =>
-      'เอเจนต์ของคุณใช้ได้เฉพาะสิ่งที่เปิดเป็นสาธารณะที่นั่น';
-
-  @override
-  String get welcomeNoteWebhook => 'โปรแกรมที่ส่งงานมาต้องใช้ที่อยู่ใหม่';
-
-  @override
-  String get welcomeNoteWebhookAbout =>
-      'ที่อยู่ลงท้ายด้วย :8642/v1/tasks ให้เอเจนต์อื่นเชื่อมต่อใน “โทรศัพท์เครื่องนี้” เพื่อเปิดใช้ คีย์ยังเป็นอันเดิม';
 
   @override
   String get welcomeNoteSignal => 'ข้อความ Signal ใหม่จะเริ่มแชทใหม่';

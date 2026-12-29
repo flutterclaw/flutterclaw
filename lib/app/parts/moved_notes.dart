@@ -83,7 +83,8 @@ Object? _groupOf(MigrationNotice notice) => switch (notice.kind) {
   MigrationNoticeKind.chatDamaged ||
   MigrationNoticeKind.chatsMissing ||
   MigrationNoticeKind.attachmentsDamaged ||
-  MigrationNoticeKind.gatewayNowLocal => null,
+  MigrationNoticeKind.gatewayStaysOpen ||
+  MigrationNoticeKind.gatewayKeyTooShort => null,
   MigrationNoticeKind.heartbeatIsRoutine => notice.values['isOn'] == true,
   MigrationNoticeKind.memoryOverLimit ||
   MigrationNoticeKind.documentCut => notice.values['agent'],
@@ -192,7 +193,19 @@ MovedNote? _noteOf(
       words.welcomeNoteAsksAbout,
       settings: [ChannelSpot(text('channel'))],
     ),
-    MigrationNoticeKind.channelGroupsOff => MovedNote(
+    MigrationNoticeKind.channelStaysOpen => MovedNote(
+      FcIcon.profile,
+      words.welcomeNoteOpen(channel()),
+      words.welcomeNoteOpenAbout,
+      settings: [ChannelSpot(text('channel'))],
+    ),
+    MigrationNoticeKind.channelNowListed => MovedNote(
+      FcIcon.profile,
+      words.welcomeNoteListed(channel()),
+      words.welcomeNoteListedAbout,
+      settings: [ChannelSpot(text('channel'))],
+    ),
+    MigrationNoticeKind.channelGroupsGoOn => MovedNote(
       FcIcon.message,
       words.welcomeNoteGroups(channel()),
       words.welcomeNoteGroupsAbout,
@@ -249,10 +262,16 @@ MovedNote? _noteOf(
           : words.welcomeNoteModelAll,
       words.welcomeNoteModelAbout,
     ),
-    MigrationNoticeKind.gatewayNowLocal => MovedNote(
+    MigrationNoticeKind.gatewayStaysOpen => MovedNote(
       FcIcon.connection,
       words.welcomeNoteReach,
       words.welcomeNoteReachAbout,
+      settings: const [ThisPhoneSpot()],
+    ),
+    MigrationNoticeKind.gatewayKeyTooShort => MovedNote(
+      FcIcon.key,
+      words.welcomeNoteGatewayKey,
+      words.welcomeNoteGatewayKeyAbout,
       settings: const [ThisPhoneSpot()],
     ),
     MigrationNoticeKind.searchServiceUnsupported => MovedNote(
@@ -276,16 +295,6 @@ MovedNote? _noteOf(
       FcIcon.web,
       words.welcomeNoteBrowser,
       words.welcomeNoteBrowserAbout,
-    ),
-    MigrationNoticeKind.clawHubSignInLeftOut => MovedNote(
-      FcIcon.key,
-      words.welcomeNoteClawHub,
-      words.welcomeNoteClawHubAbout,
-    ),
-    MigrationNoticeKind.webhookLeftOut => MovedNote(
-      FcIcon.connection,
-      words.welcomeNoteWebhook,
-      words.welcomeNoteWebhookAbout,
     ),
     MigrationNoticeKind.signalStartsAnew => MovedNote(
       FcIcon.message,

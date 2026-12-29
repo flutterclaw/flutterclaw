@@ -84,6 +84,7 @@ final class ChannelTraits {
     this.canSync = false,
     this.needsOpus = false,
     this.changes = const {},
+    this.listsGroups = false,
   });
 
   final PreviewSupport directPreview;
@@ -107,6 +108,9 @@ final class ChannelTraits {
   /// What can be done with a message that is in a chat already. An adapter that
   /// can do something of it is a [ChannelChanges].
   final Set<MessageAct> changes;
+
+  /// Whether an adapter is a [ListsGroups].
+  final bool listsGroups;
 }
 
 /// Something the owner fills in to connect a channel.
@@ -119,13 +123,15 @@ final class ChannelField {
     this.isSecret = false,
     this.isRequired = true,
     this.example,
-  }) : isSwitch = false;
+  }) : isSwitch = false,
+       isOnAtFirst = false;
 
-  /// Something to turn on or off, which is off without a value.
+  /// Something to turn on or off.
   const ChannelField.toggle({
     required this.key,
     required this.label,
     this.help = '',
+    this.isOnAtFirst = false,
   }) : isSwitch = true,
        isSecret = false,
        isRequired = false,
@@ -145,6 +151,21 @@ final class ChannelField {
 
   /// Whether the value is true or false. Read it with [ChannelSetup.isOn].
   final bool isSwitch;
+
+  /// Whether a switch is on without a value.
+  final bool isOnAtFirst;
+}
+
+/// What the owner has decided about somebody before they write.
+enum Standing {
+  /// They get answers.
+  letIn,
+
+  /// They get one answer, and the owner is asked.
+  asked,
+
+  /// Nothing of them is wanted, not even that they wrote.
+  ignored,
 }
 
 /// Everything an adapter works with.
@@ -156,6 +177,7 @@ final class ChannelSetup {
     this.clock = const SystemClock(),
     this.phrases = inEnglish,
     this.agentName = _nobody,
+    this.standingOf = _nothingWanted,
     Random? random,
   }) : random = random ?? Random();
 
@@ -173,15 +195,25 @@ final class ChannelSetup {
   /// The agent that answers in direct chats now, for a messenger in which it
   /// writes with the name of somebody else.
   final String Function() agentName;
+
+  /// How somebody stands in a chat now, or the chat as a whole without them. For
+  /// the account with which the owner writes to people: whatever arrives there of
+  /// somebody who is [Standing.ignored] ends in the adapter, without a trace.
+  final Standing Function(ChatRef chat, SenderRef? sender) standingOf;
   final Random random;
 
   static String _nobody() => '';
 
+  static Standing _nothingWanted(ChatRef chat, SenderRef? sender) =>
+      Standing.ignored;
+
   /// Whether the switch [key] is on, also when a form or a file wrote it as a
-  /// word.
-  bool isOn(String key) =>
+  /// word. Without a value it is [atFirst].
+  bool isOn(String key, {bool atFirst = false}) =>
       settings.boolean(key) ??
-      const {'yes', 'true', 'on'}.contains(field(key).toLowerCase());
+      (settings[key] == null
+          ? atFirst
+          : const {'yes', 'true', 'on'}.contains(field(key).toLowerCase()));
 
   /// A setting or secret as text; empty when it is missing.
   String field(String key) => (secrets[key] ?? settings.str(key) ?? '').trim();
@@ -344,6 +376,21 @@ abstract interface class ChannelChanges {
     OutgoingMessage message, {
     required CancelToken cancel,
   });
+}
+
+/// A kind of channel in which people are known by something that the owner can
+/// write in several ways, such as a phone number.
+abstract interface class NamesChats {
+  /// The id of the chat that [text] means and what to call it, or null when it is
+  /// something else, such as a name.
+  ({String id, String name})? chatMeant(String text);
+}
+
+/// A messenger that says in which groups the account is. Its kind has
+/// [ChannelTraits.listsGroups].
+abstract interface class ListsGroups {
+  /// Throws a [ChannelProblem] when they cannot be found out now.
+  Future<List<ChannelGroup>> groups({required CancelToken cancel});
 }
 
 /// A messenger whose messages can be marked with a reaction. An adapter that

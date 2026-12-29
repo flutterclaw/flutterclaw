@@ -115,7 +115,7 @@ void main() {
       expect(await asName(), 200);
     });
 
-    test('the API server is a port of its own, off by default', () async {
+    test('the API server is a port of its own', () async {
       await start();
       runtime.config
         ..set('peer_api_port', 0)

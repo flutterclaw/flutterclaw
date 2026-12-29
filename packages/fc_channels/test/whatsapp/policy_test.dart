@@ -1,26 +1,28 @@
 import 'package:fc_channels/src/adapter/channel_adapter.dart';
 import 'package:fc_channels/src/adapter/channel_event.dart';
-import 'package:fc_channels/src/adapter/service_client.dart';
-import 'package:fc_channels/src/core/local_channel_hub.dart';
-import 'package:fc_channels/src/whatsapp/whatsapp_channel.dart';
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
-import 'package:fc_runtime/testing.dart';
 import 'package:fc_whatsapp/fc_whatsapp.dart';
-import 'package:fc_whatsapp/testing.dart';
 import 'package:logging/logging.dart';
 import 'package:test/test.dart';
 
 import 'support.dart';
 
 /// Somebody who links their own number shares it with everybody they know. What
-/// those people write is none of the agent's business, and they must never
-/// notice that there is one.
+/// people write whom the owner has not added is none of the agent's business, and
+/// they must never notice that there is one.
 void main() {
   group('With the number of the owner, the adapter', () {
     late Connected own;
+    late JsonMap people;
 
-    setUp(() async => own = await Connected.open({'mode': 'self'}));
+    setUp(() async {
+      people = {'dm_policy': 'allowlist'};
+      own = await Connected.open({
+        'mode': 'self',
+        'read_receipts': true,
+      }, people: () => people);
+    });
 
     test('keeps what others write to itself, and says nothing', () async {
       final logged = <String>[];
@@ -51,6 +53,144 @@ void main() {
       expect(logged.join('\n'), isNot(contains('Secret')));
       expect(logged.join('\n'), isNot(contains(anaNumber)));
       expect(logged.join('\n'), isNot(contains('Ana')));
+    });
+
+    test('hands over what people write as soon as they are added', () async {
+      await own.client.receive('Hello?', from: anaNumber);
+      people = {
+        'dm_policy': 'allowlist',
+        'allow_from': [anaId],
+      };
+      await own.client.receive('Hello again', from: anaNumber, name: 'Ana');
+      await own.client.receive('Hi', from: '34622222222');
+
+      final event = own.link.events.single as MessageReceived;
+      expect(event.text, 'Hello again');
+      expect(event.chat.id, anaId);
+      expect(event.sender.name, 'Ana');
+      expect(own.client.connections, 1);
+    });
+
+    test('hands over what strangers write when the owner is asked', () async {
+      people = {'dm_policy': 'ask'};
+      await own.client.receive('Hello', from: anaNumber);
+      expect(own.link.events.single.chat.id, anaId);
+      expect(await own.send('Hi'), isA<SendRefused>());
+      expect(
+        await own.send('Your code', isApproved: true),
+        isA<SendSucceeded>(),
+      );
+    });
+
+    test('knows a group only after it was added', () async {
+      const group = WaChatId(familyId);
+      Future<void> mention() => own.client.receive(
+        'You, @111111111111111',
+        from: anaNumber,
+        group: group,
+        mentions: {const WaChatId(ownLid)},
+      );
+      people = {'dm_policy': 'open'};
+      await mention();
+      expect(own.link.events, isEmpty);
+      expect(await own.send('Hi', to: familyId), isA<SendRefused>());
+
+      people = {
+        'dm_policy': 'allowlist',
+        'groups': {
+          familyId: {'enabled': true},
+        },
+      };
+      await mention();
+      expect((own.link.events.single as MessageReceived).isForUs, isTrue);
+      expect(await own.send('Hi', to: familyId), isA<SendSucceeded>());
+    });
+
+    test('says that the owner has answered somebody by hand', () async {
+      people = {
+        'dm_policy': 'allowlist',
+        'allow_from': [anaId],
+      };
+      await own.client.ownerWrites('On my way', to: const WaChatId(anaId));
+      await own.client.ownerWrites(
+        'Hi',
+        to: const WaChatId('349@s.whatsapp.net'),
+      );
+      final event = own.link.events.single as AnsweredByOwner;
+      expect(event.chat.id, anaId);
+      expect(event.sender.name, isNull);
+      expect(own.client.log, isEmpty);
+    });
+
+    test('answers those who are let in, with its name above', () async {
+      people = {
+        'dm_policy': 'allowlist',
+        'allow_from': [anaId],
+      };
+      await own.client.receive('Hello', from: anaNumber, id: 'a1');
+      await own.adapter.showTyping(target(anaId), cancel: CancelToken.never);
+      await (own.adapter as ChannelReactions).markSeen(
+        target(anaId),
+        'a1:$anaId',
+        cancel: CancelToken.never,
+      );
+      expect(await own.send('Hi Ana'), isA<SendSucceeded>());
+      expect(own.sent.text, '*Claw*\nHi Ana');
+      expect(own.client.log, [
+        'read $anaId a1',
+        'typing $anaId',
+        'react $anaId a1: \u{1F440}',
+        'send $anaId: *Claw*\nHi Ana',
+      ]);
+    });
+
+    test('answers somebody whom the settings know by another id', () async {
+      people = {
+        'dm_policy': 'allowlist',
+        'allow_from': [anaLid],
+      };
+      expect(await own.send('Hi'), isA<SendRefused>());
+      await own.client.receive(
+        'Hello',
+        from: anaNumber,
+        aliases: {const WaChatId(anaLid)},
+      );
+      expect(await own.send('Hi'), isA<SendSucceeded>());
+    });
+
+    test('stops answering when somebody is taken from the list', () async {
+      people = {
+        'dm_policy': 'allowlist',
+        'allow_from': [anaId],
+      };
+      await own.client.receive('Hello', from: anaNumber);
+      people = {'dm_policy': 'allowlist'};
+      expect(await own.send('Hi Ana'), isA<SendRefused>());
+      expect(own.client.log, isEmpty);
+    });
+
+    test('marks what it takes from the owner, whatever is set', () async {
+      final quiet = await Connected.open({'mode': 'self'});
+      await quiet.client.ownerWrites('Hello', id: 'A1');
+      final event = quiet.link.events.single as MessageReceived;
+      await (quiet.adapter as ChannelReactions).markSeen(
+        target(event.chat.id),
+        event.messageId!,
+        cancel: CancelToken.never,
+      );
+      expect(quiet.client.log, ['react $ownId A1: \u{1F440}']);
+    });
+
+    test('says which groups it is in', () async {
+      own.client.knownGroups = const [
+        WaGroup(id: WaChatId(familyId), title: 'Family', size: 4),
+      ];
+      final groups = await (own.adapter as ListsGroups).groups(
+        cancel: CancelToken.never,
+      );
+      expect(groups.single.id, familyId);
+      expect(groups.single.title, 'Family');
+      expect(groups.single.members, 4);
     });
 
     test('keeps what the owner writes to others to itself', () async {
@@ -103,7 +243,7 @@ void main() {
       expect(own.link.events, isEmpty);
     });
 
-    test('writes to nobody else, whoever asks for it', () async {
+    test('writes to nobody else unless the owner agreed', () async {
       for (final chat in [anaId, anaNumber, anaLid, familyId, 'status', '']) {
         expect(await own.send('Hi', to: chat), isA<SendRefused>());
         await own.adapter.showTyping(target(chat), cancel: CancelToken.never);
@@ -116,67 +256,11 @@ void main() {
       expect(own.client.log, isEmpty);
       expect(await own.send('Hi', to: ownId), isA<SendSucceeded>());
       expect(own.client.sent.single.chat, const WaChatId(ownId));
-    });
-  });
-
-  group('With the number of the owner, the phone', () {
-    late TestRuntime phone;
-    late FakeWhatsApp client;
-    late LocalChannelHub hub;
-
-    setUp(() async {
-      phone = await TestRuntime.open(tearDown: addTearDown);
-      client = FakeWhatsApp();
-      final http = ServiceClient();
-      addTearDown(http.close);
-      hub = LocalChannelHub(
-        phone.runtime,
-        kinds: [WhatsAppChannel(() async => client)],
-        http: http,
-        partsWindow: const Duration(milliseconds: 5),
-      );
-      addTearDown(hub.close);
-      phone.runtime.attachChannels(hub);
-      await hub.start();
-      final linking = hub
-          .link('whatsapp', const LinkByCode(ownNumber))
-          .drain<void>();
-      await client.linkAsked;
-      client.finishLink();
-      await linking;
-      await phone.until(() => hub.canSend('whatsapp'));
-    });
-
-    test('never answers anybody else', () async {
-      await client.receive('Hello?', from: anaNumber, name: 'Ana');
-      await client.receive('/start', from: anaNumber);
-      await client.ownerWrites('For you', to: const WaChatId(anaId));
-      // The next word of the owner is answered, so the rest was dealt with.
-      phone.model.says('Here I am.');
-      await client.ownerWrites('Are you there?');
-      await phone.until(() => client.sent.isNotEmpty);
-
-      expect(client.sent.single.chat.value, ownId);
-      expect(client.sent.single.message.text, contains('Here I am.'));
-      expect(client.log, hasLength(1), reason: 'no receipt and no reaction');
-      expect(hub.requests, isEmpty);
-      expect(phone.model.requests, hasLength(1));
-    });
-
-    test('knows its owner at once, who may approve', () async {
-      phone.model.says('Yes');
-      await client.ownerWrites('Hello');
-      await phone.until(() => client.sent.isNotEmpty);
-      final settings = hub.settingsOf('whatsapp');
-      expect(settings['owners'], contains('self'));
-      expect(settings['dm_policy'], 'allowlist');
-      // Only somebody who may approve hears this.
-      await client.ownerWrites('/approve');
-      await phone.until(() => client.sent.length == 2);
       expect(
-        client.sent.last.message.text,
-        contains('Nothing waits for your permission.'),
+        await own.send('I am late', to: anaNumber, isApproved: true),
+        isA<SendSucceeded>(),
       );
+      expect(own.client.sent.last.chat, const WaChatId(anaId));
     });
   });
 

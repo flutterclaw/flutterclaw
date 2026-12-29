@@ -338,8 +338,8 @@ final class FakeMachine implements Machine {
   }
 
   @override
-  Future<ChatExport> export(ChatRef chat) async {
-    _check('export');
+  Future<ChatExport> export(ChatRef chat, {bool withWork = false}) async {
+    _check(withWork ? 'export with work' : 'export');
     return const ChatExport(fileName: 'chat.md', content: '# Chat\n');
   }
 }

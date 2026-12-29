@@ -3,6 +3,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 import 'package:logging/logging.dart';
 
 import '../adapter/channel_adapter.dart';
+import '../adapter/channel_linking.dart';
 import 'channel_rules.dart';
 import 'chat_origin.dart';
 
@@ -19,7 +20,16 @@ final class ChannelConfig {
   /// Without secrets, as written in the configuration.
   JsonMap get settings => settingsIn(_runtime.config.snapshot, kind.id);
 
-  ChannelRules get rules => ChannelRules.of(settings);
+  ChannelRules get rules {
+    final settings = this.settings;
+    return ChannelRules.of(
+      settings,
+      ownersId: switch (kind) {
+        final LinkedChannelKind kind => kind.ownersIdIn(settings),
+        _ => null,
+      },
+    );
+  }
 
   Map<String, String> get secrets => Map.unmodifiable(_secrets);
 

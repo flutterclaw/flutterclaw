@@ -14,6 +14,7 @@ import 'accounting.dart';
 import 'call/call_exchange.dart';
 import 'feed.dart';
 import 'lease_keeper.dart';
+import 'safe_pictures.dart';
 import 'system_prompt.dart';
 import 'texts.dart';
 
@@ -114,6 +115,19 @@ final class Turn {
   CancelToken? interruptibleCall;
   bool isRedirected = false;
 
+  /// Whether it has to come to its answer with what it has.
+  bool get isOutOfTime => _isOutOfTime;
+  bool _isOutOfTime = false;
+
+  /// The tools that run now.
+  CancelToken? toolRound;
+
+  /// Ends the tools and leaves the model one more answer.
+  void endTime() {
+    _isOutOfTime = true;
+    toolRound?.cancel(timeIsOver);
+  }
+
   /// True from the moment the end is stored. No note can be read after that.
   bool isOver = false;
 
@@ -157,8 +171,10 @@ final class Turn {
   /// Builds the system prompt again before the next call.
   void thaw() => _frozen = null;
 
-  int append(MessageDraft draft) =>
-      kernel.store.messages.append(sessionId, draft);
+  int append(MessageDraft draft) => kernel.store.messages.append(
+    sessionId,
+    withSafePictures(kernel, sessionId, draft),
+  );
 
   /// Stores a reminder for the model that people do not see.
   int appendNudge(String text) => append(
@@ -257,6 +273,7 @@ final class Turn {
   }) => feed.completed(
     status: status,
     text: text,
+    pictures: safePictures(kernel, sessionId, text),
     reasoning: reasoning,
     media: media,
     model: lastModel,

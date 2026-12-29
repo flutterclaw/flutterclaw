@@ -30,8 +30,8 @@ class MarkdownText extends StatefulWidget {
   final TextAlign align;
 
   /// Shows a picture or a large formula that was written inside of the text.
-  /// They stand below it.
-  final Widget Function(md.Element element)? blockBuilder;
+  /// They stand below it, pictures from the web that follow each other together.
+  final Widget Function(List<md.Element> elements)? blockBuilder;
 
   @override
   State<MarkdownText> createState() => _MarkdownTextState();
@@ -230,10 +230,25 @@ class _MarkdownTextState extends State<MarkdownText> {
       spacing: FcSpace.x2,
       children: [
         if (content.span.toPlainText().trim().isNotEmpty) text,
-        for (final block in content.blocks) builder(block),
+        for (final blocks in _together(content.blocks)) builder(blocks),
       ],
     );
   }
+}
+
+List<List<md.Element>> _together(List<md.Element> blocks) {
+  final result = <List<md.Element>>[];
+  for (final block in blocks) {
+    final before = result.lastOrNull;
+    if (before != null &&
+        webPictureAddress(before.last) != null &&
+        webPictureAddress(block) != null) {
+      before.add(block);
+    } else {
+      result.add([block]);
+    }
+  }
+  return result;
 }
 
 /// Paints rounded boxes behind [ranges] of the paragraph that is its child.

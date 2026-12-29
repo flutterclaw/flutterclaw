@@ -82,6 +82,7 @@ final class MessageCompleteEvent extends HermesEvent {
       outcome = json.text('outcome'),
       admissionId = json.text('admission_id'),
       reasoning = json.text('reasoning'),
+      pictures = json.strings('pictures'),
       usage = switch (json.object('usage')) {
         null => null,
         final usage => HermesUsage.fromJson(usage),
@@ -119,6 +120,9 @@ final class MessageCompleteEvent extends HermesEvent {
   final String? outcome;
   final String? admissionId;
   final String? reasoning;
+
+  /// Ours: the pictures from the web in [text] that can be loaded without asking.
+  final List<String> pictures;
   final HermesUsage? usage;
   final String? warning;
   final String? error;

@@ -5,6 +5,7 @@ import 'package:fc_llm/fc_llm.dart';
 import 'package:logging/logging.dart';
 
 import '../api/event.dart';
+import '../api/principal.dart';
 import '../api/session.dart';
 import '../kernel/kernel.dart';
 import '../store/message_store.dart';
@@ -14,6 +15,7 @@ import 'compaction_plan.dart';
 import 'history.dart';
 import 'lease_keeper.dart';
 import 'local_time.dart';
+import 'memory_flush.dart';
 import 'parts.dart';
 import 'side_call.dart';
 import 'summary_text.dart';
@@ -40,6 +42,7 @@ final class Compactor {
 
   bool get _isEnabled => _kernel.setting<bool>('compression.enabled', true);
 
+  /// Also with summaries turned off, for one that the user asks for.
   int _triggerOf(int window) => compactionTrigger(
     window,
     _kernel.setting<num>('compression.threshold', 0.5).toDouble(),
@@ -91,6 +94,17 @@ final class Compactor {
       turn.feed.clearWaiting();
       return saved > 0;
     }
+    await flushMemory(
+      _kernel,
+      sessionId: turn.sessionId,
+      replaced: plan.replaced,
+      models: turn.models,
+      window: window,
+      by: turn.by,
+      turnId: turn.turnId,
+      lease: turn.lease,
+      cancel: turn.cancel,
+    );
     final summary = await _summarise(
       sessionId: turn.sessionId,
       source: SummarySource(plan.replaced, today: today(_kernel)),
@@ -153,6 +167,7 @@ final class Compactor {
     SessionRecord session,
     CompactSession change, {
     required List<ModelRef> models,
+    required Principal by,
     required LeaseKeeper lease,
     required CancelToken cancel,
     void Function(MutationReceipt receipt)? onCommit,
@@ -181,6 +196,17 @@ final class Compactor {
       return receipt;
     }
     await lease.take(cancel);
+    await flushMemory(
+      _kernel,
+      sessionId: session.id,
+      replaced: plan.replaced,
+      models: models,
+      window: window,
+      by: by,
+      turnId: null,
+      lease: lease,
+      cancel: cancel,
+    );
     final summary = await _summarise(
       sessionId: session.id,
       source: SummarySource(

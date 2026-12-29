@@ -9,6 +9,7 @@ import '../../api/runtime.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
 import '../shared/text.dart';
+import 'answering_agent.dart';
 import 'conversation_commands.dart';
 import 'device_commands.dart';
 import 'info_commands.dart';
@@ -75,22 +76,11 @@ final class LocalCommands implements CommandService {
   bool _isAllowed(CommandInfo info, Principal by) =>
       info.surfaces.contains(by.surface) &&
       (!info.needsOwner ||
-          _kernel.interactions.mayAdminister(
-            info.isForMessengerOwner ? _asOwnerInMessenger(by) : by,
+          mayChangePhone(
+            _kernel,
+            by,
+            alsoInMessenger: info.isForMessengerOwner,
           ));
-
-  /// Whoever may approve in a direct chat is the owner. Asking with the right
-  /// to administer keeps the guard against an agent that operates the screen
-  /// and could type the command itself.
-  static Principal _asOwnerInMessenger(Principal by) =>
-      by.surface == Surface.directMessage && by.canApprove
-      ? Principal(
-          id: by.id,
-          surface: by.surface,
-          canApprove: true,
-          canAdminister: true,
-        )
-      : by;
 
   /// Built-in commands win over a skill of the same name.
   Iterable<CommandInfo> _skillCommands(String? agentId) {

@@ -121,20 +121,40 @@ final class NodeChannels implements Channels {
     String channelId, {
     Map<String, Object?> settings = const {},
     Map<String, String?> secrets = const {},
-  }) => _link.change((node) => _configure(node, channelId, settings, secrets));
+    bool canWait = false,
+  }) => _link.change(
+    (node) => _configure(node, channelId, settings, secrets, canWait: canWait),
+  );
 
   static Future<ChannelView> _configure(
     LocalNode node,
     String channelId,
     Map<String, Object?> settings,
-    Map<String, String?> secrets,
-  ) async {
+    Map<String, String?> secrets, {
+    required bool canWait,
+  }) async {
     try {
       return await node.channels.configure(
         channelId,
         settings: settings,
         secrets: secrets,
+        canWait: canWait,
       );
+    } on RuntimeRefusal catch (refusal) {
+      throw _saidByMessenger(refusal);
+    }
+  }
+
+  @override
+  Future<List<ChannelGroup>> groupsOf(String channelId) =>
+      _link.read((node) => _groupsOf(node, channelId));
+
+  static Future<List<ChannelGroup>> _groupsOf(
+    LocalNode node,
+    String channelId,
+  ) async {
+    try {
+      return await node.channels.groupsOf(channelId);
     } on RuntimeRefusal catch (refusal) {
       throw _saidByMessenger(refusal);
     }

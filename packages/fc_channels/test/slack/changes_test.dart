@@ -22,7 +22,7 @@ void main() {
       adapter,
       const DeliveryTarget(channel: 'slack', chatId: 'C1'),
       change,
-      text,
+      text: text,
     ),
   );
 

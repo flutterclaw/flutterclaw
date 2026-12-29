@@ -1,5 +1,6 @@
 import 'package:fc_core/fc_core.dart';
 
+import '../api/prompt.dart';
 import '../services/shared/text.dart';
 import 'legacy_config.dart';
 import 'legacy_files.dart';
@@ -13,7 +14,7 @@ import 'whatsapp_import.dart';
 ///
 /// Version 1 let everybody in when a list of senders was empty, even where the
 /// setting said that only listed senders may write. Here an empty list lets
-/// nobody in.
+/// nobody in. Where the user had chosen that everybody may write, they still may.
 final class ChannelImport {
   ChannelImport(
     this._config,
@@ -47,26 +48,25 @@ final class ChannelImport {
     'signal': [],
   };
 
-  /// [groups] are the channels that had conversations in groups.
-  Future<void> run({required Set<String> groups}) async {
+  /// [groups] are the ids of the groups with a conversation, by channel.
+  Future<void> run({required Map<String, Set<String>> groups}) async {
     final channels = _config.section('channels');
     for (final MapEntry(key: id, value: fields) in _fields.entries) {
       final channel = channels.object(id);
       if (channel == null) continue;
       await _journal.guard(
         'config.json',
-        () => _channel(id, channel, fields, hasGroups: groups.contains(id)),
+        () => _channel(id, channel, fields, groups[id] ?? const {}),
       );
     }
-    await _journal.guard(
-      'config.json',
-      () async => _whatsApp(channels, hasGroups: groups.contains('whatsapp')),
-    );
+    await _journal.guard('config.json', () async => _whatsApp(channels));
   }
 
   /// WhatsApp goes on with the link of version 1. Without one it has to be
   /// linked again, which the report says if it was on.
-  void _whatsApp(JsonMap channels, {required bool hasGroups}) {
+  ///
+  /// It has no groups to go on with: every answer of version 1 to one failed.
+  void _whatsApp(JsonMap channels) {
     final wasOn = channels.object('whatsapp')?.flag('enabled') ?? false;
     final found = whatsAppOfVersion1(
       _config,
@@ -81,22 +81,52 @@ final class ChannelImport {
     _keepNames('whatsapp', found.names);
     if (!wasOn) return;
     count++;
-    if (found.isOpen) _note(MigrationNoticeKind.channelNowAsks, 'whatsapp');
-    // With the own number the agent is in no group.
-    if (hasGroups && found.settings['mode'] == 'number') {
-      _note(MigrationNoticeKind.channelGroupsOff, 'whatsapp');
-    }
+    _noteChange(found.change, 'whatsapp');
   }
+
+  /// Where the results of routines go on arriving. Version 1 sent them into the
+  /// chats that were in use, whoever was there, and so this is only known when
+  /// there is a single one, with the only person who may write. Null otherwise,
+  /// and the results are in the app. Call it after [run].
+  DeliveryTarget? onlyChat(Map<String, Set<String>> directChats) {
+    final inUse = [
+      for (final MapEntry(key: id, value: chats) in directChats.entries)
+        if (settings.object(id) case final channel?
+            when channel.flag('enabled'))
+          for (final chat in chats) (id, chat, _readers(channel)),
+    ];
+    if (inUse case [(final id, final chat, [final person])]) {
+      // Discord did not say which chats were groups. In Slack a chat has another
+      // id than the person.
+      final isThem =
+          id == 'slack' || id != 'discord' && _digits(chat) == _digits(person);
+      if (isThem) return DeliveryTarget(channel: id, chatId: chat);
+    }
+    return null;
+  }
+
+  /// Who may be the user. With their own number it is only that number: the
+  /// others are people they let in, who must not get what the user asked for.
+  static List<String> _readers(JsonMap channel) => channel['mode'] == 'self'
+      ? ['${channel['account']}']
+      : channel.strings('allow_from');
+
+  static String _digits(String id) =>
+      id.split(RegExp('[:@]')).first.replaceAll(RegExp(r'\D'), '');
 
   void _note(MigrationNoticeKind kind, String channel) =>
       _journal.note(kind, {'channel': channel});
 
+  void _noteChange(AccessChange change, String channel) {
+    if (change.notice case final kind?) _note(kind, channel);
+  }
+
   Future<void> _channel(
     String id,
     JsonMap channel,
-    List<String> fields, {
-    required bool hasGroups,
-  }) async {
+    List<String> fields,
+    Set<String> groups,
+  ) async {
     final wasOn = channel.flag('enabled');
     var isComplete = true;
     for (final name in fields) {
@@ -131,25 +161,47 @@ final class ChannelImport {
     final approved = policy == 'pairing'
         ? _approved(id)
         : const <String, String>{};
-    final isOpen =
-        policy == 'open' ||
-        listed.contains('*') ||
-        policy == 'allowlist' && listed.isEmpty;
+    final (access, change) = accessOfVersion1(policy, listed);
     final allowed = {...listed, ...approved.keys}..remove('*');
     settings[id] = {
       'enabled': wasOn && isComplete,
-      'dm_policy': switch (policy) {
-        'disabled' => 'off',
-        'allowlist' when !isOpen => 'allowlist',
-        _ => 'ask',
-      },
+      'dm_policy': access,
       if (allowed.isNotEmpty) 'allow_from': allowed.toList()..sort(),
+      'groups': ?_groups(id, groups, listed: listed),
       ...signal,
     };
     _keepNames(id, approved);
     if (wasOn && isComplete) count++;
-    if (wasOn && isOpen) _note(MigrationNoticeKind.channelNowAsks, id);
-    if (wasOn && hasGroups) _note(MigrationNoticeKind.channelGroupsOff, id);
+    if (wasOn) _noteChange(change, id);
+    if (wasOn && groups.isNotEmpty) {
+      _note(MigrationNoticeKind.channelGroupsGoOn, id);
+    }
+  }
+
+  /// The groups version 1 answered in, each under its condition there. Whoever
+  /// was in one could write, and gets less from the agent now than then.
+  JsonMap? _groups(
+    String channel,
+    Set<String> groups, {
+    required Set<String> listed,
+  }) {
+    if (groups.isEmpty) return null;
+    final ids = groups.toList()..sort();
+    if (channel == 'discord') {
+      _home.meta.write('app.channels.discord.old_groups', canonicalJson(ids));
+      return null;
+    }
+    final people = {...listed}..remove('*');
+    return {
+      for (final id in ids)
+        id: {
+          'enabled': true,
+          // Telegram waited for the name of the bot, Slack for nothing.
+          'require_mention': channel == 'telegram',
+          if (channel == 'slack' && people.isNotEmpty)
+            'allow_from': people.toList()..sort(),
+        },
+    };
   }
 
   /// Where the user's own Signal server is, and the number it uses.

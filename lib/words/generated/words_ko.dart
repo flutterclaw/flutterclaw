@@ -2122,6 +2122,36 @@ class WordsKo extends Words {
   String get agentsSkillsPopular => '인기';
 
   @override
+  String get agentsHub => 'Your ClawHub account';
+
+  @override
+  String get agentsHubText =>
+      'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.';
+
+  @override
+  String get agentsHubGet => 'Get a token';
+
+  @override
+  String get agentsHubToken => 'Token';
+
+  @override
+  String get agentsHubTokenText =>
+      'It stays in this phone’s secure storage and is only sent to ClawHub.';
+
+  @override
+  String get agentsHubNotToken => 'A token has no spaces. Copy it again.';
+
+  @override
+  String get agentsHubUnknown =>
+      'ClawHub doesn’t know this token. Copy it again, or make a new one.';
+
+  @override
+  String get agentsHubSignedIn => 'Signed in';
+
+  @override
+  String get agentsHubSignOut => 'Sign out of ClawHub';
+
+  @override
   String agentsSkillsFindMore(String name) {
     return '다른 사람들이 만든 스킬이에요. $name 에이전트가 사용하기 전에 하나씩 검사해요.';
   }
@@ -3397,10 +3427,36 @@ class WordsKo extends Words {
   String get channelsPolicyAskText => '새로운 사람은 인사말을 받고, 내가 허용할 때까지 기다려요';
 
   @override
+  String get channelsPolicyAskOwn =>
+      'Everybody who writes to you for the first time is told that you have to accept them, also friends and family';
+
+  @override
   String get channelsPolicyList => '목록에 있는 사람만';
 
   @override
   String get channelsPolicyListText => '다른 사람은 답을 받지 못하고, 나에게도 알리지 않아요';
+
+  @override
+  String get channelsPolicyListOwn =>
+      'Nobody else gets an answer or notices anything, and your agent doesn’t see what they write';
+
+  @override
+  String get channelsPolicyOpen => 'Everybody';
+
+  @override
+  String get channelsPolicyOpenText =>
+      'Whoever writes gets an answer, also people you don’t know';
+
+  @override
+  String get channelsPolicyOpenTitle => 'Answer everybody?';
+
+  @override
+  String channelsPolicyOpenWarning(int count, int hours) {
+    return 'Every answer costs you what your AI provider charges, whoever wrote. People who are not on your list can chat with your agent and have it look things up on the web. They don’t get its memory, your files or anything else of this phone. After $count messages from one of them within an hour, your agent is silent in that chat for $hours hours.';
+  }
+
+  @override
+  String get channelsPolicyOpenNow => 'Answer everybody';
 
   @override
   String get channelsPolicyOff => '다이렉트 메시지 끄기';
@@ -3408,6 +3464,10 @@ class WordsKo extends Words {
   @override
   String get channelsPolicyOffText =>
       '나를 포함해 누구도 다이렉트 메시지에 답을 받지 못해요. 그룹에서는 계속 답해요';
+
+  @override
+  String get channelsPolicyOffOwn =>
+      'Your agent answers only in your chat with yourself and in the groups below';
 
   @override
   String get channelsOwners => '소유자';
@@ -3420,6 +3480,10 @@ class WordsKo extends Words {
 
   @override
   String get channelsGroupsText => '이 그룹의 모든 사람이 에이전트에게 메시지를 보낼 수 있어요.';
+
+  @override
+  String get channelsGroupsOther =>
+      'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.';
 
   @override
   String get channelsOnlyMentioned => '누군가 멘션하면 답함';
@@ -3566,6 +3630,10 @@ class WordsKo extends Words {
       '목록이 비어 있어 아무도 답을 받지 못해요. 직접 봇에게 메시지를 보낼 때까지는 “새로운 사람은 나에게 물어보기”를 선택하세요.';
 
   @override
+  String get channelsNobodyOwn =>
+      'The list is empty, so your agent answers only in your chat with yourself.';
+
+  @override
   String get channelsAddOwner => '본인 추가';
 
   @override
@@ -3637,10 +3705,6 @@ class WordsKo extends Words {
       'Signal 서버의 /v1/groups/ 경로에 번호를 붙이면 그룹 목록이 나와요. “group.”으로 시작하는 ID를 복사하세요.';
 
   @override
-  String get channelsFindWhatsappGroup =>
-      'WhatsApp은 그룹의 ID를 보여 주지 않아요. 번호를 그룹에 추가하고 거기서 멘션하는 편이 쉬워요. 그러면 그룹이 여기와 수신함에 표시돼요.';
-
-  @override
   String get channelsNotTelegramPerson =>
       '여기에는 이름이나 @username이 아니라 번호만 쓸 수 있어요.';
 
@@ -3662,9 +3726,6 @@ class WordsKo extends Words {
 
   @override
   String get channelsNotSignalGroup => '그룹 ID는 “group.”으로 시작해요';
-
-  @override
-  String get channelsNotWhatsappGroup => '그룹의 ID는 “@g.us”로 끝나요.';
 
   @override
   String get channelsNotId => 'ID에는 공백이 없어요.';
@@ -3710,6 +3771,33 @@ class WordsKo extends Words {
 
   @override
   String get channelsGroupGone => '더 이상 여기에 없는 그룹이에요';
+
+  @override
+  String get channelsPeopleOwn =>
+      'When one of them writes to you, your agent answers in your chat with them. They can ask it for anything it is able to do. What needs your permission still waits for you, and only you can give it.';
+
+  @override
+  String get channelsGroupsOwn =>
+      'In a group you add, your agent answers when somebody mentions you. In all others it does nothing.';
+
+  @override
+  String channelsNoGroups(String messenger) {
+    return 'This account is in no other group on $messenger.';
+  }
+
+  @override
+  String channelsGroupSize(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get channelsSaveForLater => 'Save and connect later';
 
   @override
   String get channelsPeopleText =>
@@ -4173,6 +4261,20 @@ class WordsKo extends Words {
   String get chatLoadImage => '불러오기';
 
   @override
+  String get chatLoadImages => 'Load all';
+
+  @override
+  String chatImagesFrom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pictures',
+      one: '1 picture',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get chatMissingImage => '이 이미지는 표시할 수 없어요';
 
   @override
@@ -4352,6 +4454,13 @@ class WordsKo extends Words {
 
   @override
   String get chatCompacted => '이전 메시지를 요약했어요';
+
+  @override
+  String get chatSummary => 'Summary';
+
+  @override
+  String get chatSummaryWhat =>
+      'This is what the agent remembers of the older messages. You can still read them above.';
 
   @override
   String get chatRewound => '이전 메시지로 돌아갔어요';
@@ -4574,6 +4683,9 @@ class WordsKo extends Words {
 
   @override
   String get chatShare => '채팅 공유';
+
+  @override
+  String get chatShareWork => 'Share with all steps';
 
   @override
   String get chatFindOther => '다른 채팅 찾기';
@@ -4894,9 +5006,20 @@ class WordsKo extends Words {
   }
 
   @override
+  String chatMemoryUntil(String percent, String tokens) {
+    return '$percent used. Older messages are summarized at $tokens.';
+  }
+
+  @override
   String chatMemoryHigh(String percent) {
     return '$percent 사용. 곧 이전 메시지를 요약해요.';
   }
+
+  @override
+  String get chatRoomLong => 'This chat is getting long';
+
+  @override
+  String get chatRoomSoon => 'Older messages will be summarized soon';
 
   @override
   String get chatSummarizeNow => '지금 요약';
@@ -4969,6 +5092,21 @@ class WordsKo extends Words {
 
   @override
   String get chatCommandStop => '명령 중지';
+
+  @override
+  String chatCommandRuns(String command) {
+    return 'Running $command';
+  }
+
+  @override
+  String get chatLinuxTitle => 'Linux isn’t ready';
+
+  @override
+  String get chatLinuxText =>
+      'Commands run in a small Linux system inside this app. Set it up once, then send the command again.';
+
+  @override
+  String get chatLinuxSetUp => 'Set up Linux';
 
   @override
   String get chatCommandAnswer => '내 답';
@@ -5475,6 +5613,39 @@ class WordsKo extends Words {
   @override
   String deedChangeAgentsAsk(String agent) {
     return '$agent의 요청: 내 에이전트 변경';
+  }
+
+  @override
+  String get deedReadServicesNow => 'Looking at the services';
+
+  @override
+  String get deedReadServicesDone => 'Looked at the services';
+
+  @override
+  String deedReadServicesAsk(String agent) {
+    return '$agent wants to see your services';
+  }
+
+  @override
+  String get deedAddServiceNow => 'Connecting a service';
+
+  @override
+  String get deedAddServiceDone => 'Connected a service';
+
+  @override
+  String deedAddServiceAsk(String agent) {
+    return '$agent wants to connect a service';
+  }
+
+  @override
+  String get deedRemoveServiceNow => 'Removing a service';
+
+  @override
+  String get deedRemoveServiceDone => 'Removed a service';
+
+  @override
+  String deedRemoveServiceAsk(String agent) {
+    return '$agent wants to remove a service';
   }
 
   @override
@@ -11181,6 +11352,27 @@ class WordsKo extends Words {
   String get settingsPrivacyHideNote => '다른 사람이 열린 앱 목록에서 채팅을 읽을 수 없어요.';
 
   @override
+  String get settingsPrivacyPictures => 'Load pictures from the web';
+
+  @override
+  String get settingsPrivacyPicturesAlways => 'Always';
+
+  @override
+  String get settingsPrivacyPicturesAsk => 'Ask';
+
+  @override
+  String get settingsPrivacyPicturesAlwaysText =>
+      'You are only asked when an address could give away something private.';
+
+  @override
+  String get settingsPrivacyPicturesAskText =>
+      'One tap loads all pictures of an answer.';
+
+  @override
+  String get settingsPrivacyPicturesNote =>
+      'Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.';
+
+  @override
   String get settingsLockFace => 'Face ID 요구';
 
   @override
@@ -12101,6 +12293,13 @@ class WordsKo extends Words {
   String get toolsetAgentsMore => '에이전트 만들기, 변경, 삭제';
 
   @override
+  String get toolsetServices => 'Services';
+
+  @override
+  String get toolsetServicesMore =>
+      'Connect services that bring more tools, and remove them';
+
+  @override
   String get toolsetMessaging => '메시지';
 
   @override
@@ -12796,6 +12995,24 @@ class WordsKo extends Words {
   String get welcomeNoteAsksAbout => '지금까지는 누구나 에이전트에게 메시지를 보낼 수 있었어요.';
 
   @override
+  String welcomeNoteOpen(String channel) {
+    return 'Everybody can still write to your agent on $channel';
+  }
+
+  @override
+  String get welcomeNoteOpenAbout =>
+      'As you had chosen. People you haven’t added can now only chat and have it look things up on the web. They get nothing of your phone, your files or its memory.';
+
+  @override
+  String welcomeNoteListed(String channel) {
+    return 'On $channel, only people you add get an answer';
+  }
+
+  @override
+  String get welcomeNoteListedAbout =>
+      'Until now, others who wrote to you got a code or an answer. Now they notice nothing.';
+
+  @override
   String welcomeNoteGroups(String channel) {
     return '$channel의 그룹이 꺼져 있어요';
   }
@@ -12858,6 +13075,13 @@ class WordsKo extends Words {
   String get welcomeNoteReachAbout => '“서버” 페이지의 “앱과 컴퓨터”에서 허용하세요.';
 
   @override
+  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+
+  @override
+  String get welcomeNoteGatewayKeyAbout =>
+      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
+
+  @override
   String get welcomeNoteSearch => '에이전트가 다른 서비스로 웹을 검색해요';
 
   @override
@@ -12890,19 +13114,6 @@ class WordsKo extends Words {
 
   @override
   String get welcomeNoteBrowserAbout => '에이전트의 브라우저에서 로그인해 둔 상태는 옮겨지지 않았어요.';
-
-  @override
-  String get welcomeNoteClawHub => 'ClawHub에서 로그아웃됐어요';
-
-  @override
-  String get welcomeNoteClawHubAbout => '에이전트는 그곳에 공개된 것만 사용할 수 있어요.';
-
-  @override
-  String get welcomeNoteWebhook => '작업을 보내는 프로그램에는 새 주소가 필요해요';
-
-  @override
-  String get welcomeNoteWebhookAbout =>
-      '주소는 :8642/v1/tasks로 끝나요. 켜려면 “이 휴대폰”에서 다른 에이전트의 연결을 허용하세요. 키는 그대로예요.';
 
   @override
   String get welcomeNoteSignal => '새 Signal 메시지는 새 채팅으로 시작돼요';

@@ -2180,6 +2180,36 @@ class WordsVi extends Words {
   String get agentsSkillsPopular => 'Phổ biến';
 
   @override
+  String get agentsHub => 'Your ClawHub account';
+
+  @override
+  String get agentsHubText =>
+      'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.';
+
+  @override
+  String get agentsHubGet => 'Get a token';
+
+  @override
+  String get agentsHubToken => 'Token';
+
+  @override
+  String get agentsHubTokenText =>
+      'It stays in this phone’s secure storage and is only sent to ClawHub.';
+
+  @override
+  String get agentsHubNotToken => 'A token has no spaces. Copy it again.';
+
+  @override
+  String get agentsHubUnknown =>
+      'ClawHub doesn’t know this token. Copy it again, or make a new one.';
+
+  @override
+  String get agentsHubSignedIn => 'Signed in';
+
+  @override
+  String get agentsHubSignOut => 'Sign out of ClawHub';
+
+  @override
   String agentsSkillsFindMore(String name) {
     return 'Do người khác tạo. Mỗi kỹ năng được kiểm tra trước khi $name dùng.';
   }
@@ -3485,6 +3515,10 @@ class WordsVi extends Words {
       'Người mới nhận một lời chào và chờ đến khi bạn cho phép';
 
   @override
+  String get channelsPolicyAskOwn =>
+      'Everybody who writes to you for the first time is told that you have to accept them, also friends and family';
+
+  @override
   String get channelsPolicyList => 'Chỉ người trong danh sách';
 
   @override
@@ -3492,11 +3526,37 @@ class WordsVi extends Words {
       'Người khác không được trả lời, và bạn cũng không được báo';
 
   @override
+  String get channelsPolicyListOwn =>
+      'Nobody else gets an answer or notices anything, and your agent doesn’t see what they write';
+
+  @override
+  String get channelsPolicyOpen => 'Everybody';
+
+  @override
+  String get channelsPolicyOpenText =>
+      'Whoever writes gets an answer, also people you don’t know';
+
+  @override
+  String get channelsPolicyOpenTitle => 'Answer everybody?';
+
+  @override
+  String channelsPolicyOpenWarning(int count, int hours) {
+    return 'Every answer costs you what your AI provider charges, whoever wrote. People who are not on your list can chat with your agent and have it look things up on the web. They don’t get its memory, your files or anything else of this phone. After $count messages from one of them within an hour, your agent is silent in that chat for $hours hours.';
+  }
+
+  @override
+  String get channelsPolicyOpenNow => 'Answer everybody';
+
+  @override
   String get channelsPolicyOff => 'Không nhắn trực tiếp';
 
   @override
   String get channelsPolicyOffText =>
       'Không ai được trả lời tin nhắn trực tiếp, kể cả bạn. Nhóm vẫn hoạt động';
+
+  @override
+  String get channelsPolicyOffOwn =>
+      'Your agent answers only in your chat with yourself and in the groups below';
 
   @override
   String get channelsOwners => 'Chủ sở hữu';
@@ -3510,6 +3570,10 @@ class WordsVi extends Words {
   @override
   String get channelsGroupsText =>
       'Mọi người trong các nhóm này đều nhắn được cho trợ lý của bạn.';
+
+  @override
+  String get channelsGroupsOther =>
+      'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.';
 
   @override
   String get channelsOnlyMentioned => 'Trả lời khi có người nhắc đến';
@@ -3660,6 +3724,10 @@ class WordsVi extends Words {
       'Danh sách trống nên không ai được trả lời. Hãy chọn “Hỏi tôi về người mới” cho đến khi bạn đã tự nhắn cho bot.';
 
   @override
+  String get channelsNobodyOwn =>
+      'The list is empty, so your agent answers only in your chat with yourself.';
+
+  @override
   String get channelsAddOwner => 'Thêm chính bạn';
 
   @override
@@ -3732,10 +3800,6 @@ class WordsVi extends Words {
       'Máy chủ Signal của bạn liệt kê các nhóm tại /v1/groups/ kèm số của máy chủ. Sao chép ID bắt đầu bằng “group.”.';
 
   @override
-  String get channelsFindWhatsappGroup =>
-      'WhatsApp không hiện ID của nhóm. Cách dễ hơn là thêm số này vào nhóm rồi nhắc đến nó ở đó: khi ấy nhóm sẽ hiện ở đây và trong hộp thư.';
-
-  @override
   String get channelsNotTelegramPerson =>
       'Ở đây chỉ dùng được số, không dùng tên hay @username.';
 
@@ -3761,9 +3825,6 @@ class WordsVi extends Words {
 
   @override
   String get channelsNotSignalGroup => 'ID của nhóm bắt đầu bằng “group.”';
-
-  @override
-  String get channelsNotWhatsappGroup => 'ID của nhóm kết thúc bằng “@g.us”.';
 
   @override
   String get channelsNotId => 'ID không có dấu cách.';
@@ -3811,6 +3872,33 @@ class WordsVi extends Words {
 
   @override
   String get channelsGroupGone => 'Nhóm này không còn ở đây';
+
+  @override
+  String get channelsPeopleOwn =>
+      'When one of them writes to you, your agent answers in your chat with them. They can ask it for anything it is able to do. What needs your permission still waits for you, and only you can give it.';
+
+  @override
+  String get channelsGroupsOwn =>
+      'In a group you add, your agent answers when somebody mentions you. In all others it does nothing.';
+
+  @override
+  String channelsNoGroups(String messenger) {
+    return 'This account is in no other group on $messenger.';
+  }
+
+  @override
+  String channelsGroupSize(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get channelsSaveForLater => 'Save and connect later';
 
   @override
   String get channelsPeopleText =>
@@ -4275,6 +4363,20 @@ class WordsVi extends Words {
   String get chatLoadImage => 'Tải';
 
   @override
+  String get chatLoadImages => 'Load all';
+
+  @override
+  String chatImagesFrom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pictures',
+      one: '1 picture',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get chatMissingImage => 'Không hiển thị được hình này';
 
   @override
@@ -4454,6 +4556,13 @@ class WordsVi extends Words {
 
   @override
   String get chatCompacted => 'Đã tóm tắt các tin nhắn cũ';
+
+  @override
+  String get chatSummary => 'Summary';
+
+  @override
+  String get chatSummaryWhat =>
+      'This is what the agent remembers of the older messages. You can still read them above.';
 
   @override
   String get chatRewound => 'Bạn đã quay lại một tin nhắn trước đó';
@@ -4685,6 +4794,9 @@ class WordsVi extends Words {
 
   @override
   String get chatShare => 'Chia sẻ đoạn chat';
+
+  @override
+  String get chatShareWork => 'Share with all steps';
 
   @override
   String get chatFindOther => 'Tìm đoạn chat khác';
@@ -5013,9 +5125,20 @@ class WordsVi extends Words {
   }
 
   @override
+  String chatMemoryUntil(String percent, String tokens) {
+    return '$percent used. Older messages are summarized at $tokens.';
+  }
+
+  @override
   String chatMemoryHigh(String percent) {
     return 'Đã dùng $percent. Tin nhắn cũ sắp được tóm tắt.';
   }
+
+  @override
+  String get chatRoomLong => 'This chat is getting long';
+
+  @override
+  String get chatRoomSoon => 'Older messages will be summarized soon';
 
   @override
   String get chatSummarizeNow => 'Tóm tắt ngay';
@@ -5091,6 +5214,21 @@ class WordsVi extends Words {
 
   @override
   String get chatCommandStop => 'Dừng lệnh';
+
+  @override
+  String chatCommandRuns(String command) {
+    return 'Running $command';
+  }
+
+  @override
+  String get chatLinuxTitle => 'Linux isn’t ready';
+
+  @override
+  String get chatLinuxText =>
+      'Commands run in a small Linux system inside this app. Set it up once, then send the command again.';
+
+  @override
+  String get chatLinuxSetUp => 'Set up Linux';
 
   @override
   String get chatCommandAnswer => 'Câu trả lời của bạn';
@@ -5605,6 +5743,39 @@ class WordsVi extends Words {
   @override
   String deedChangeAgentsAsk(String agent) {
     return '$agent muốn thay đổi các trợ lý của bạn';
+  }
+
+  @override
+  String get deedReadServicesNow => 'Looking at the services';
+
+  @override
+  String get deedReadServicesDone => 'Looked at the services';
+
+  @override
+  String deedReadServicesAsk(String agent) {
+    return '$agent wants to see your services';
+  }
+
+  @override
+  String get deedAddServiceNow => 'Connecting a service';
+
+  @override
+  String get deedAddServiceDone => 'Connected a service';
+
+  @override
+  String deedAddServiceAsk(String agent) {
+    return '$agent wants to connect a service';
+  }
+
+  @override
+  String get deedRemoveServiceNow => 'Removing a service';
+
+  @override
+  String get deedRemoveServiceDone => 'Removed a service';
+
+  @override
+  String deedRemoveServiceAsk(String agent) {
+    return '$agent wants to remove a service';
   }
 
   @override
@@ -11464,6 +11635,27 @@ class WordsVi extends Words {
       'Người khác không đọc được đoạn chat của bạn từ danh sách ứng dụng đang mở.';
 
   @override
+  String get settingsPrivacyPictures => 'Load pictures from the web';
+
+  @override
+  String get settingsPrivacyPicturesAlways => 'Always';
+
+  @override
+  String get settingsPrivacyPicturesAsk => 'Ask';
+
+  @override
+  String get settingsPrivacyPicturesAlwaysText =>
+      'You are only asked when an address could give away something private.';
+
+  @override
+  String get settingsPrivacyPicturesAskText =>
+      'One tap loads all pictures of an answer.';
+
+  @override
+  String get settingsPrivacyPicturesNote =>
+      'Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.';
+
+  @override
   String get settingsLockFace => 'Yêu cầu Face ID';
 
   @override
@@ -12407,6 +12599,13 @@ class WordsVi extends Words {
   String get toolsetAgentsMore => 'Tạo, thay đổi và xóa trợ lý';
 
   @override
+  String get toolsetServices => 'Services';
+
+  @override
+  String get toolsetServicesMore =>
+      'Connect services that bring more tools, and remove them';
+
+  @override
   String get toolsetMessaging => 'Tin nhắn';
 
   @override
@@ -13126,6 +13325,24 @@ class WordsVi extends Words {
       'Trước đây, ai cũng nhắn được cho trợ lý của bạn.';
 
   @override
+  String welcomeNoteOpen(String channel) {
+    return 'Everybody can still write to your agent on $channel';
+  }
+
+  @override
+  String get welcomeNoteOpenAbout =>
+      'As you had chosen. People you haven’t added can now only chat and have it look things up on the web. They get nothing of your phone, your files or its memory.';
+
+  @override
+  String welcomeNoteListed(String channel) {
+    return 'On $channel, only people you add get an answer';
+  }
+
+  @override
+  String get welcomeNoteListedAbout =>
+      'Until now, others who wrote to you got a code or an answer. Now they notice nothing.';
+
+  @override
   String welcomeNoteGroups(String channel) {
     return 'Đã tắt các nhóm trên $channel';
   }
@@ -13193,6 +13410,13 @@ class WordsVi extends Words {
       'Cho phép ở trang “Máy chủ”, mục “Ứng dụng và máy tính”.';
 
   @override
+  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+
+  @override
+  String get welcomeNoteGatewayKeyAbout =>
+      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
+
+  @override
   String get welcomeNoteSearch => 'Trợ lý tìm trên web bằng dịch vụ khác';
 
   @override
@@ -13225,20 +13449,6 @@ class WordsVi extends Words {
   @override
   String get welcomeNoteBrowserAbout =>
       'Những phiên đăng nhập trong trình duyệt của trợ lý không được chuyển sang.';
-
-  @override
-  String get welcomeNoteClawHub => 'Bạn đã đăng xuất khỏi ClawHub';
-
-  @override
-  String get welcomeNoteClawHubAbout =>
-      'Trợ lý chỉ dùng được những gì công khai ở đó.';
-
-  @override
-  String get welcomeNoteWebhook => 'Chương trình gửi tác vụ cần địa chỉ mới';
-
-  @override
-  String get welcomeNoteWebhookAbout =>
-      'Địa chỉ kết thúc bằng :8642/v1/tasks. Cho phép trợ lý khác kết nối trong “Điện thoại này” để bật lên. Khóa vẫn như cũ.';
 
   @override
   String get welcomeNoteSignal => 'Tin nhắn Signal mới sẽ mở đoạn chat mới';

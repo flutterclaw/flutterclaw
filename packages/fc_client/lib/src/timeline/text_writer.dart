@@ -160,6 +160,7 @@ abstract base class TextWriter {
     String? standsInFor,
     String? effort,
     String? footer,
+    List<String> pictures = const [],
   }) {
     final content = agentText(whole, anchor: '', file: file);
     final hasContent = content.text.isNotEmpty || content.files.isNotEmpty;
@@ -193,6 +194,7 @@ abstract base class TextWriter {
       standsInFor: standsInFor,
       effort: effort,
       footer: footer,
+      pictures: pictures,
     );
   }
 

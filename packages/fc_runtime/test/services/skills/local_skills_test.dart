@@ -586,5 +586,59 @@ Boil water.
       expect(found.single.reference, '@ann/tea');
       expect(found.single.description, 'Makes tea');
     });
+
+    group('an account at the hub', () {
+      const whoami = 'https://clawhub.ai/api/v1/whoami';
+      const search = 'https://clawhub.ai/api/v1/search?q=tea&limit=5';
+      String? tokenOf(int index) =>
+          f.web.requests[index].headers['authorization'];
+
+      test('is asked as the user, and only there', () async {
+        f.web.responses[whoami] = http.Response('{"user":{}}', 200);
+        expect(await f.skills.isSignedInToHub(), isFalse);
+        expect(await f.skills.signInToHub(' clh-test '), isTrue);
+        expect(await f.skills.isSignedInToHub(), isTrue);
+        f.web.responses[search] = http.Response('{"results":[]}', 200);
+        await f.skills.search('tea', limit: 5);
+        expect(
+          [tokenOf(0), tokenOf(1)],
+          ['Bearer clh-test', 'Bearer clh-test'],
+        );
+
+        await expectLater(
+          f.skills.install('default', 'github:ann/kit'),
+          throwsA(isA<RuntimeRefusal>()),
+        );
+        expect(f.web.requests.last.url.host, 'codeload.github.com');
+        expect(f.web.requests.last.headers, isNot(contains('authorization')));
+
+        await f.skills.signOutOfHub();
+        await f.skills.search('tea', limit: 5);
+        expect(f.web.requests.last.headers, isNot(contains('authorization')));
+      });
+
+      test('is not made of a token the hub does not know', () async {
+        f.web.responses[whoami] = http.Response('Unauthorized', 401);
+        expect(await f.skills.signInToHub('clh-test'), isFalse);
+        expect(await f.skills.isSignedInToHub(), isFalse);
+        f.web.responses[whoami] = http.Response('busy', 503);
+        await expectLater(
+          f.skills.signInToHub('clh-test'),
+          throwsA(isA<RuntimeRefusal>()),
+        );
+        expect(await f.skills.isSignedInToHub(), isFalse);
+      });
+
+      test('that was closed there keeps nobody from searching', () async {
+        await f.host.secrets.write('skills_hub_token', 'clh-test');
+        f.web.responses[search] = http.Response('Unauthorized', 401);
+        await expectLater(
+          f.skills.search('tea', limit: 5),
+          throwsA(isA<RuntimeRefusal>()),
+        );
+        expect([tokenOf(0), tokenOf(1)], ['Bearer clh-test', null]);
+        expect(f.web.requests, hasLength(2));
+      });
+    });
   });
 }

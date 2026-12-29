@@ -303,6 +303,7 @@ final class RowReader {
           id: id,
           at: row.timestamp,
           kind: NoticeKind.compacted,
+          text: _summaryIn(row.storedText),
         );
       case RowRole.wakeUp || RowRole.notice:
         final isModel = row.displayKind == 'model_switch';
@@ -318,6 +319,12 @@ final class RowReader {
         return null;
     }
   }
+
+  /// Without what a Hermes server writes around it for the model.
+  static String _summaryIn(String text) => text
+      .replaceFirst(RegExp(r'^\s*\[CONTEXT COMPACTION[^\n]*\n'), '')
+      .replaceFirst(RegExp(r'\n--- END OF CONTEXT SUMMARY[\s\S]*$'), '')
+      .trim();
 
   String _remarkIn(HermesMessage row) {
     final shown = row.metadata.text('display_text');

@@ -1,13 +1,18 @@
-import 'package:fc_native/fc_native.dart' show NativeScreen;
+import 'package:fc_native/fc_native.dart' show NativeIntents, NativeScreen;
 import 'package:fc_phone/fc_phone.dart';
 
 import '../permissions/guard.dart';
+import 'app_pages.dart';
 
 /// Apps the user can open. Those that agents may not use say so.
 final class PhoneApps implements Apps {
-  const PhoneApps(this._screen);
+  PhoneApps(this._screen, NativeIntents intents)
+    : pages = PhoneAppPages(intents);
 
   final NativeScreen _screen;
+
+  @override
+  final AppPages pages;
 
   @override
   Future<List<PhoneApp>> list({bool isAll = false}) =>

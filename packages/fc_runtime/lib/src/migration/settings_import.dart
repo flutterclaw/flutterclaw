@@ -4,6 +4,7 @@ import '../mcp/mcp_names.dart';
 import '../mcp/mcp_settings.dart';
 import '../services/models/provider_settings.dart';
 import '../services/shared/names.dart';
+import '../services/skills/skill_hub_account.dart';
 import '../tools/web/web_search_tool.dart';
 import 'legacy_config.dart';
 import 'legacy_tools.dart';
@@ -36,6 +37,9 @@ final class SettingsImport {
     await _journal.guard('config.json', _tools);
     await _journal.guard('config.json', _compression);
     await _journal.guard('config.json', _calls);
+    if (await _secrets.read('api_key_clawhub') case final token?) {
+      _secrets.keep(SkillHubAccount.secretName, token);
+    }
   }
 
   /// The model and the voice of calls. Version 1 always wrote a voice down, so
@@ -60,6 +64,9 @@ final class SettingsImport {
     settings['voice_call'] = {'model': ?model, if (hasVoice) 'voice': voice};
   }
 
+  /// The gateway takes no key with fewer characters: it could be guessed.
+  static const int _shortestToken = 16;
+
   Future<void> _gateway() async {
     final gateway = _config.section('gateway');
     final host = gateway.text('host') ?? '127.0.0.1';
@@ -68,20 +75,28 @@ final class SettingsImport {
       'enabled': gateway.boolean('auto_start') ?? true,
       if (port != null && port >= 1024 && port <= 65535 && port != 9120)
         'openclaw_port': port,
+      // The web address for tasks, which was on unless somebody wrote this.
+      if (gateway.boolean('webhook_enabled') == false) 'peer_api': false,
     };
     // Version 1 also ran in the background if it was to start by itself.
     if (gateway.boolean('auto_start') case final startsAlone?) {
       settings['energy'] = {'mode': startsAlone ? 'always' : 'open'};
-    }
-    if (!const {'127.0.0.1', 'localhost', '::1'}.contains(host)) {
-      _journal.note(MigrationNoticeKind.gatewayNowLocal);
     }
     final token = await _secrets.resolve(
       gateway.text('token'),
       kind: 'gateway',
       name: 'gateway',
     );
-    if (token != null) _secrets.keep(gatewayTokenName, token);
+    // Without a token version 1 did not open to the network either.
+    if (token == null) return;
+    _secrets.keep(gatewayTokenName, token);
+    if (token.length < _shortestToken) {
+      _journal.note(MigrationNoticeKind.gatewayKeyTooShort);
+    }
+    if (!const {'127.0.0.1', 'localhost', '::1'}.contains(host)) {
+      settings['gateway'] = {...?settings.object('gateway'), 'lan': true};
+      _journal.note(MigrationNoticeKind.gatewayStaysOpen);
+    }
   }
 
   Future<void> _servers() async {
@@ -110,14 +125,18 @@ final class SettingsImport {
       ));
       final headers = server.object('headers') ?? const {};
       final token = await _tokenOf(server, headers, name);
-      final others = headers.keys.where(
-        (header) => header.toLowerCase() != 'authorization',
-      );
+      final others = {
+        for (final MapEntry(:key, :value) in headers.entries)
+          if (value is String && _bearerIn(key, value) == null) key: value,
+      };
+      // Without encryption nobody outside the home network may get a key.
       final isSafe =
-          url.isScheme('https') || ProviderSettings.isHomeAddress(url);
+          url.isScheme('https') ||
+          ProviderSettings.isHomeAddress(url) ||
+          token == null && others.isEmpty;
       final isClean = !SecretTransfer.isIn('$url');
       final wasOn = server.boolean('enabled') ?? true;
-      final isOn = wasOn && isSafe && isClean && others.isEmpty;
+      final isOn = wasOn && isSafe && isClean;
       servers[name] = {
         'url': '${isClean ? url : url.replace(query: '')}'.replaceFirst(
           RegExp(r'\?$'),
@@ -126,15 +145,18 @@ final class SettingsImport {
         'enabled': isOn,
       };
       if (isOn) mcpServers++;
-      if (token != null) {
-        _secrets.keep('mcp_token_$name', token);
-        // Ties the token to the server, as the runtime does.
+      if (token != null) _secrets.keep('mcp_token_$name', token);
+      if (others.isNotEmpty) {
+        _secrets.keep('mcp_headers_$name', canonicalJson(others));
+      }
+      if (token != null || others.isNotEmpty) {
+        // Ties them to the server, as the runtime does.
         _home.meta.write('app.mcp.origin.$name', originOfServer(url));
       }
       if (wasOn && !isOn) {
         _journal.note(MigrationNoticeKind.mcpServerOff, {
           'server': name,
-          'reason': isSafe && isClean ? 'headers' : 'address',
+          'reason': 'address',
         });
       }
     }
@@ -154,18 +176,22 @@ final class SettingsImport {
     return isUsable ? url.removeFragment() : null;
   }
 
+  /// The token in a header, if that is what it is there for.
+  static String? _bearerIn(String header, Object? value) =>
+      header.toLowerCase() == 'authorization' && value is String
+      ? RegExp(
+          r'^\s*bearer\s+(\S.*)$',
+          caseSensitive: false,
+        ).firstMatch(value)?.group(1)
+      : null;
+
   Future<String?> _tokenOf(JsonMap server, JsonMap headers, String name) {
     final header = headers.entries
-        .where((entry) => entry.key.toLowerCase() == 'authorization')
-        .map((entry) => entry.value)
-        .whereType<String>()
+        .map((entry) => _bearerIn(entry.key, entry.value))
+        .nonNulls
         .firstOrNull;
     return _secrets.resolve(
-      server.text('bearer_token') ??
-          header?.replaceFirst(
-            RegExp(r'^\s*bearer\s+', caseSensitive: false),
-            '',
-          ),
+      server.text('bearer_token') ?? header,
       kind: 'mcp',
       name: name,
     );
@@ -175,9 +201,10 @@ final class SettingsImport {
     final tools = _config.section('tools');
     final rules = <String, String>{};
     for (final name in tools.strings('disabled')) {
-      final successors = name.startsWith('mcp_')
-          ? _ofServers(name)
-          : successorsOf(name);
+      final successors = switch (successorsOf(name)) {
+        [] => _ofServers(name),
+        final known => known,
+      };
       for (final tool in successors) {
         rules[tool] = 'deny';
       }
@@ -252,5 +279,8 @@ final class SettingsImport {
           : null,
     });
     if (values.isNotEmpty) settings['compression'] = values;
+    if (defaults.boolean('memory_flush_enabled') == false) {
+      settings['memory'] = {'flush_min_turns': 0};
+    }
   }
 }

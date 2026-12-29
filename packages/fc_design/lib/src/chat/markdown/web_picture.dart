@@ -1,130 +1,248 @@
 import 'dart:async';
-import 'dart:math' as math;
-import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
-import 'package:markdown/markdown.dart' as md;
 
 import '../../controls/button.dart';
+import '../../controls/feedback/spinner.dart';
 import '../../controls/feedback/surfaces.dart';
+import '../../controls/pressable.dart';
+import '../../foundation/direction.dart';
 import '../../foundation/icons.dart';
 import '../../foundation/large_text.dart';
 import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
+import '../attachments/attachment.dart';
+import '../attachments/viewer.dart';
 import '../quiet.dart';
 import '../strings.dart';
 import '../transcript/transcript.dart';
 import 'address.dart';
-import 'heal.dart';
+import 'image.dart';
 import 'links.dart';
-import 'text.dart';
 
-/// A picture that was written into the text.
-///
-/// One from the internet waits for a tap: loading it would tell its site who
-/// reads here, and when. A file of the agent is a link to it.
-class MarkdownImage extends StatelessWidget {
-  const MarkdownImage(this.element, {required this.style, super.key});
-
-  final md.Element element;
-  final TextStyle style;
-
-  @override
-  Widget build(BuildContext context) {
-    final written = element.attributes['src'] ?? '';
-    final address = written == pendingLink ? null : addressOf(written);
-    final described = _unescape(element.attributes['alt'] ?? '').trim();
-    final label = described.isEmpty ? context.chatStrings.image : described;
-    if (address == null) return MarkdownText([md.Text(label)], style: style);
-    if (address.isScheme('http') || address.isScheme('https')) {
-      return _WebPicture(address, label: label, key: ValueKey(address));
-    }
-    if (address.data case final data? when data.mimeType.startsWith('image/')) {
-      return _Shown(_bytesOf(data), label: label);
-    }
-    return MarkdownText([
-      md.Element.text('a', label, {'href': written}),
-    ], style: style);
-  }
-
-  static ImageProvider _bytesOf(UriData data) {
-    try {
-      return MemoryImage(data.contentAsBytes());
-    } on FormatException {
-      return MemoryImage(Uint8List(0));
-    }
-  }
-
-  /// The parser escapes this one attribute for HTML.
-  static String _unescape(String text) => text
-      .replaceAll('&quot;', '"')
-      .replaceAll('&lt;', '<')
-      .replaceAll('&gt;', '>')
-      .replaceAll('&amp;', '&');
-}
-
-enum _Step { waiting, loading, shown, failed }
-
-class _WebPicture extends StatefulWidget {
-  const _WebPicture(this.address, {required this.label, super.key});
+/// A picture from the web that may be loaded.
+@immutable
+final class WebPictureFile {
+  const WebPictureFile({
+    required this.address,
+    required this.label,
+    required this.image,
+  });
 
   final Uri address;
   final String label;
-
-  @override
-  State<_WebPicture> createState() => _WebPictureState();
+  final ImageProvider image;
 }
 
-class _WebPictureState extends State<_WebPicture> {
-  late var _step = FcTranscript.memoryOf(context)?[_key] == true
-      ? _Step.shown
-      : _Step.waiting;
+enum _Step { loading, shown, failed }
 
-  Object get _key => ('picture', widget.address);
-  ImageProvider get _image => NetworkImage('${widget.address}');
+/// Loads [picture] and shows it: by itself in its own shape, or in the height of
+/// a [row]. A tap shows it on the whole screen, with the others of its row.
+class WebPicture extends StatefulWidget {
+  const WebPicture(this.picture, {this.row, super.key});
 
-  Future<void> _load() async {
-    if (_step == _Step.loading) return;
-    setState(() => _step = _Step.loading);
-    var hasFailed = false;
-    await precacheImage(
-      _Shown.sized(context, _image),
+  final WebPictureFile picture;
+  final List<WebPictureFile>? row;
+
+  @override
+  State<WebPicture> createState() => _WebPictureState();
+}
+
+class _WebPictureState extends State<WebPicture> {
+  var _step = _Step.loading;
+  ImageStream? _stream;
+  late final _listener = ImageStreamListener(
+    _onImage,
+    onError: (_, _) => _become(_Step.failed),
+  );
+
+  /// Wide divided by high, once it is known.
+  double? _ratio;
+
+  Uri get _address => widget.picture.address;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_stream != null) return;
+    _stream = ShownPicture.sized(
       context,
-      onError: (_, _) => hasFailed = true,
-    );
-    if (!mounted) return;
-    FcTranscript.keepStill(context);
-    FcTranscript.memoryOf(context)?[_key] = !hasFailed;
-    setState(() => _step = hasFailed ? _Step.failed : _Step.shown);
+      widget.picture.image,
+    ).resolve(createLocalImageConfiguration(context))..addListener(_listener);
   }
 
   @override
-  Widget build(BuildContext context) {
-    if (_step == _Step.shown) {
-      return GestureDetector(
-        onLongPress: () => unawaited(showLinkMenu(context, widget.address)),
-        child: _Shown(_image, label: widget.label),
-      );
+  void dispose() {
+    _stream?.removeListener(_listener);
+    super.dispose();
+  }
+
+  void _onImage(ImageInfo info, bool wasThere) {
+    _ratio = info.image.width / info.image.height;
+    info.dispose();
+    if (wasThere) {
+      _step = _Step.shown;
+    } else {
+      _become(_Step.shown);
     }
-    final fc = context.fc;
+  }
+
+  void _become(_Step step) {
+    if (!mounted || _step == step) return;
+    // What is below moves down, not what somebody reads.
+    FcTranscript.keepStill(context);
+    setState(() => _step = step);
+  }
+
+  void _open() {
+    final row = widget.row ?? [widget.picture];
+    unawaited(
+      showFcPictures(
+        context,
+        pictures: [
+          for (final one in row)
+            FcAttachment(
+              id: '${one.address}',
+              name: one.label,
+              kind: FcAttachmentKind.image,
+              image: ShownPicture.sized(context, one.image),
+            ),
+        ],
+        initial: row.indexOf(widget.picture),
+      ),
+    );
+  }
+
+  void _showMenu() => unawaited(showLinkMenu(context, _address));
+
+  @override
+  Widget build(BuildContext context) =>
+      widget.row == null ? _alone(context) : _inRow(context);
+
+  Widget _alone(BuildContext context) {
     final words = context.chatStrings;
-    final quiet = fc.type.footnote.copyWith(color: fc.colors.textSecondary);
-    final button = _step == _Step.failed
-        ? FcIconButton(
-            icon: FcIcon.link,
-            label: words.openLink,
-            tint: quietTint(fc.colors),
-            onPressed: () =>
-                unawaited(openLink(context, widget.address, widget.label)),
-          )
-        : FcButton(
-            label: words.loadImage,
-            kind: FcButtonKind.plain,
-            size: FcButtonSize.small,
-            tint: AgentTint.of(context),
-            busy: _step == _Step.loading,
-            onPressed: _load,
-          );
+    final label = widget.picture.label;
+    return switch (_step) {
+      _Step.shown => _Tappable(
+        label: label,
+        onTap: _open,
+        onLongPress: _showMenu,
+        child: ShownPicture(widget.picture.image, label: ''),
+      ),
+      _Step.loading => PictureCard(
+        title: label,
+        detail: placeOf(_address),
+        action: const Padding(
+          padding: EdgeInsetsDirectional.only(end: FcSpace.x3),
+          child: FcSpinner(size: 16),
+        ),
+      ),
+      _Step.failed => PictureCard(
+        title: label,
+        detail: words.missingImage,
+        action: FcIconButton(
+          icon: FcIcon.link,
+          label: words.openLink,
+          tint: quietTint(context.colors),
+          onPressed: () => unawaited(openLink(context, _address, label)),
+        ),
+      ),
+    };
+  }
+
+  Widget _inRow(BuildContext context) {
+    final words = context.chatStrings;
+    final colors = context.colors;
+    final row = widget.row!;
+    final place = words.imageOf(row.indexOf(widget.picture) + 1, row.length);
+    final hasFailed = _step == _Step.failed;
+    return _Tappable(
+      label: [
+        widget.picture.label,
+        place,
+        if (hasFailed) words.missingImage,
+      ].join(', '),
+      onTap: hasFailed ? _showMenu : _open,
+      onLongPress: _showMenu,
+      child: AspectRatio(
+        // Very long and very wide ones are cut; the whole one is a tap away.
+        aspectRatio: (_ratio ?? 1).clamp(0.6, 1.8),
+        child: ClipPath(
+          clipper: ShapeBorderClipper(
+            shape: context.fc.shape.rounded(context.fc.shape.well),
+          ),
+          child: ColoredBox(
+            color: colors.well,
+            child: switch (_step) {
+              _Step.loading => const Center(child: FcSpinner()),
+              _Step.shown => Image(
+                image: ShownPicture.sized(context, widget.picture.image),
+                fit: BoxFit.cover,
+                gaplessPlayback: true,
+              ),
+              _Step.failed => Center(
+                child: FcIconView(FcIcon.image, color: colors.textTertiary),
+              ),
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Tappable extends StatelessWidget {
+  const _Tappable({
+    required this.label,
+    required this.onTap,
+    required this.onLongPress,
+    required this.child,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final VoidCallback onLongPress;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    image: true,
+    button: true,
+    label: label,
+    onTap: onTap,
+    onLongPress: onLongPress,
+    excludeSemantics: true,
+    child: Pressable(
+      onTap: onTap,
+      onLongPress: onLongPress,
+      builder: (context, state) => FocusRing(
+        visible: state.focused,
+        radius: context.fc.shape.well,
+        isOnPicture: true,
+        child: child,
+      ),
+    ),
+  );
+}
+
+/// Stands for pictures that are not there.
+class PictureCard extends StatelessWidget {
+  const PictureCard({
+    required this.title,
+    required this.detail,
+    this.action,
+    super.key,
+  });
+
+  final String title;
+  final String detail;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final fc = context.fc;
+    final action = this.action;
     // Large words need the whole width.
     final isBelow = hasLargeText(context);
     return ConstrainedBox(
@@ -133,7 +251,7 @@ class _WebPictureState extends State<_WebPicture> {
         padding: EdgeInsetsDirectional.fromSTEB(
           FcSpace.x3,
           2,
-          isBelow ? FcSpace.x3 : 2,
+          isBelow || action == null ? FcSpace.x3 : 2,
           2,
         ),
         child: Row(
@@ -150,70 +268,26 @@ class _WebPictureState extends State<_WebPicture> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      widget.label,
+                    NaturalText(
+                      title,
                       maxLines: linesFor(context, 2),
-                      overflow: TextOverflow.ellipsis,
                       style: fc.type.callout.copyWith(color: fc.colors.text),
                     ),
-                    Text(
-                      _step == _Step.failed
-                          ? words.missingImage
-                          : placeOf(widget.address),
-                      style: quiet,
+                    NaturalText(
+                      detail,
+                      style: fc.type.footnote.copyWith(
+                        color: fc.colors.textSecondary,
+                      ),
                     ),
-                    if (isBelow) FlushText(child: button),
+                    if (isBelow && action != null) FlushText(child: action),
                   ],
                 ),
               ),
             ),
-            if (!isBelow) button,
+            if (!isBelow) ?action,
           ],
         ),
       ),
     );
   }
-}
-
-/// A picture in its own shape, no larger than it is.
-class _Shown extends StatelessWidget {
-  const _Shown(this.image, {required this.label});
-
-  final ImageProvider image;
-  final String label;
-
-  static const _highest = 360.0;
-
-  /// Decoded no larger than the column.
-  static ImageProvider sized(BuildContext context, ImageProvider image) =>
-      ResizeImage(
-        image,
-        width: (FcSpace.column * MediaQuery.devicePixelRatioOf(context))
-            .round(),
-        policy: ResizeImagePolicy.fit,
-      );
-
-  @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: BoxConstraints(
-      maxHeight: math.min(_highest, MediaQuery.sizeOf(context).height * 0.6),
-    ),
-    child: ClipPath(
-      clipper: ShapeBorderClipper(
-        shape: context.fc.shape.rounded(context.fc.shape.well),
-      ),
-      child: Image(
-        image: sized(context, image),
-        semanticLabel: label,
-        fit: BoxFit.scaleDown,
-        gaplessPlayback: true,
-        errorBuilder: (context, _, _) => Text(
-          context.chatStrings.missingImage,
-          style: context.type.footnote.copyWith(
-            color: context.colors.textSecondary,
-          ),
-        ),
-      ),
-    ),
-  );
 }

@@ -78,6 +78,32 @@ final class MessageDraft {
   final String? externalId;
   final String? authorName;
   final String? turnId;
+
+  /// The same with [data] beside what is there.
+  MessageDraft withDisplayData(JsonMap data) => MessageDraft(
+    role: role,
+    at: at,
+    text: text,
+    apiText: apiText,
+    media: media,
+    toolCalls: toolCalls,
+    toolCallId: toolCallId,
+    toolName: toolName,
+    isError: isError,
+    effect: effect,
+    reasoning: reasoning,
+    replay: replay,
+    finish: finish,
+    model: model,
+    usage: usage,
+    displayKind: displayKind,
+    displayText: displayText,
+    displayData: {...displayData, ...data},
+    submissionId: submissionId,
+    externalId: externalId,
+    authorName: authorName,
+    turnId: turnId,
+  );
 }
 
 /// A stored message with what only the model needs.
@@ -117,6 +143,10 @@ final class MessageStore {
   /// In the display data of an answer that did not reach the messenger it was
   /// for, see [noteDelivery].
   static const String deliveryKey = 'delivery';
+
+  /// In the display data of an answer: the pictures from the web in it that can
+  /// be loaded without asking.
+  static const String picturesKey = 'pictures';
 
   final StateDb _db;
   final StoreCodec _codec;
@@ -340,6 +370,51 @@ INSERT INTO messages (
     "json_patch(COALESCE(display_metadata, '{}'), ?) WHERE id = ?",
     [jsonEncode(data), id],
   );
+
+  /// Whether [address] is in what one of [tools] found in this conversation, and
+  /// is not there only because the agent wrote it into a request before.
+  bool hasFound(
+    String sessionId,
+    String address, {
+    required Set<String> tools,
+  }) {
+    const seen = 'session_id = ? AND (active = 1 OR compacted = 1)';
+    final names = List.filled(tools.length, '?').join(', ');
+    // More letters behind it would make it another address.
+    final whole = RegExp(
+      '${RegExp.escape(address)}(?![.,;!]*[\\w%/?=&#~+:@-])',
+    );
+    final isThere = _db
+        .select(
+          "SELECT content FROM messages WHERE $seen AND role = 'tool' "
+          'AND is_error = 0 AND tool_name IN ($names) AND instr(content, ?) > 0',
+          [sessionId, ...tools, address],
+        )
+        .any((row) => whole.hasMatch(row.str('content')));
+    return isThere &&
+        !_db
+            .select(
+              'SELECT tool_calls FROM messages WHERE $seen '
+              'AND tool_calls IS NOT NULL',
+              [sessionId],
+            )
+            .expand((row) => decodeToolCalls(row.str('tool_calls')))
+            .any(
+              (call) => _says(
+                tryDecodeJsonObject(call.argumentsJson) ?? call.argumentsJson,
+                address,
+              ),
+            );
+  }
+
+  static bool _says(Object? value, String text) => switch (value) {
+    final String value => value.contains(text),
+    final List<Object?> list => list.any((item) => _says(item, text)),
+    final Map<Object?, Object?> map => map.values.any(
+      (item) => _says(item, text),
+    ),
+    _ => false,
+  };
 
   /// Every row a turn stored, oldest first.
   List<HistoryRow> ofTurn(String sessionId, String turnId) => [

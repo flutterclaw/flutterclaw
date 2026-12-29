@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:fc_client/fc_client.dart';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../words/words.dart';
+import 'command_output.dart';
 
 /// Something that nobody said: a quiet line, or a card for what a command
 /// answered.
@@ -24,6 +27,8 @@ class NoticeView extends StatelessWidget {
         icon: FcIcon.history,
         text: words.chatCompacted,
         time: time,
+        // Not every machine tells what it has written down.
+        onTap: text.isEmpty ? null : () => _showSummary(context, text),
       ),
       NoticeKind.rewound => FcReceipt(
         icon: FcIcon.undo,
@@ -35,11 +40,37 @@ class NoticeView extends StatelessWidget {
         text: words.chatModelNow(text),
         time: time,
       ),
-      NoticeKind.commandOutput => FcCard(child: FcMarkdown(text: text)),
+      NoticeKind.commandOutput => CommandOutput(text, id: notice.id),
       NoticeKind.message => _said(context, text, FcIcon.info, time),
       NoticeKind.warning => _said(context, text, FcIcon.warning, time),
     };
   }
+
+  static void _showSummary(BuildContext context, String text) => unawaited(
+    showFcSheet<void>(
+      context,
+      title: context.words.chatSummary,
+      builder: (context) => SingleChildScrollView(
+        padding: const EdgeInsets.all(FcSpace.x4),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: FcSpace.x4,
+            children: [
+              WholeWords(
+                context.words.chatSummaryWhat,
+                style: context.type.footnote.copyWith(
+                  color: context.colors.textSecondary,
+                ),
+              ),
+              FcMarkdown(text: text),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 
   /// Bold, code and links, as machines write them into what they tell.
   static final RegExp _marks = RegExp(r'\*\*|`|\]\(');

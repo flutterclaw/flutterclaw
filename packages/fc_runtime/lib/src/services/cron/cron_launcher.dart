@@ -7,6 +7,7 @@ import '../../api/refusal.dart';
 import '../../api/session.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
+import 'cron_notices.dart';
 import 'cron_prompt.dart';
 import 'cron_run_watch.dart';
 
@@ -114,6 +115,7 @@ final class CronLauncher {
           },
         ),
         deliver: job.deliver,
+        isDeliveryApproved: goesWhereOwnerChose(_kernel, job),
       ),
       by: Principal.system,
     );

@@ -53,6 +53,9 @@ final class AppPaths {
   /// What somebody shared with the app before it had an agent.
   Directory get shared => Directory(p.join(support, 'shared'));
 
+  /// Pictures from the web that answers show.
+  Directory get webPictures => Directory(p.join(cache, 'pictures'));
+
   String get oldVersion => p.join(documents, 'flutterclaw');
 
   PhoneFiles get phone => PhoneFiles(

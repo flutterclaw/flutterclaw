@@ -131,6 +131,8 @@ FcChatStrings chatStrings(Words words) => FcChatStrings(
   linkLeadsTo: words.chatLinkLeadsTo,
   copyLink: words.chatCopyLink,
   loadImage: words.chatLoadImage,
+  loadImages: words.chatLoadImages,
+  imagesFrom: words.chatImagesFrom,
   missingImage: words.chatMissingImage,
   formula: words.chatFormula,
   note: words.chatNote,

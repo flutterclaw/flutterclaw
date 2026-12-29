@@ -139,6 +139,7 @@ final class CronRuns {
     // The job may have been deleted meanwhile.
     if (!_isWatching || !isRunning(jobId) || isEnding) return;
     final running = _byJob.remove(jobId);
+    if (!result.isSuccess) _endHelpers(runId);
     try {
       _record(jobId, runId, result);
     } on Exception catch (error, stack) {
@@ -147,6 +148,23 @@ final class CronRuns {
     } finally {
       running?.end();
     }
+  }
+
+  /// Nobody reads what the helpers of a run find that has failed or was stopped.
+  void _endHelpers(String runId) {
+    final sessionId = _kernel.store.cron.findRun(runId)?.sessionId;
+    if (sessionId == null) return;
+    unawaited(
+      _kernel.subagents
+          .stopAll(sessionId)
+          .onError<Object>(
+            (error, stack) => _log.severe(
+              'The helpers of a run could not be stopped',
+              error.runtimeType,
+              stack,
+            ),
+          ),
+    );
   }
 
   /// The job is read again: the user may have edited it meanwhile.

@@ -468,6 +468,7 @@ final class TurnCompleted extends TurnEvent {
     this.model,
     this.notes,
     this.reasoning = '',
+    this.pictures = const [],
     this.media = const [],
     this.userMessageId,
     this.replyMessageId,
@@ -482,6 +483,10 @@ final class TurnCompleted extends TurnEvent {
   /// The final segment of the reply, or what had been streamed of it.
   final String text;
   final String reasoning;
+
+  /// The addresses of pictures from the web in [text] that can be loaded without
+  /// asking.
+  final List<String> pictures;
   final List<MediaPart> media;
   final ModelRef? model;
 

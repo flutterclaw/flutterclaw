@@ -36,6 +36,7 @@ bool isSameItem(TimelineItem a, TimelineItem b) {
           a.effort == b.effort &&
           a.footer == b.footer &&
           a.delivery == b.delivery &&
+          const ListEquality<String>().equals(a.pictures, b.pictures) &&
           a.rowId == b.rowId &&
           areSameFiles(a.files, b.files),
     (final Work a, final Work b) =>

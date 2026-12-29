@@ -2310,6 +2310,30 @@
   "@agentsSkillsPopular": {
     "description": "Header above skills many people use"
   },
+  "agentsHub": "Your ClawHub account",
+  "@agentsHub": {
+    "description": "Button and title of a sheet. ClawHub is a website with skills that others have made"
+  },
+  "agentsHubText": "Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.",
+  "@agentsHubText": {
+    "description": "Why somebody may want to sign in. ClawHub limits how often one internet address may ask"
+  },
+  "agentsHubGet": "Get a token",
+  "@agentsHubGet": {
+    "description": "Row that opens the page of ClawHub where one makes a token"
+  },
+  "agentsHubToken": "Token",
+  "@agentsHubToken": {
+    "description": "Label of a field: what ClawHub gives somebody who is signed in there, for use in programs"
+  },
+  "agentsHubTokenText": "It stays in this phone’s secure storage and is only sent to ClawHub.",
+  "agentsHubNotToken": "A token has no spaces. Copy it again.",
+  "agentsHubUnknown": "ClawHub doesn’t know this token. Copy it again, or make a new one.",
+  "agentsHubSignedIn": "Signed in",
+  "@agentsHubSignedIn": {
+    "description": "State: the phone has a token for ClawHub"
+  },
+  "agentsHubSignOut": "Sign out of ClawHub",
   "agentsSkillsFindMore": "Made by other people. Each one is checked before {name} uses it.",
   "@agentsSkillsFindMore": {
     "description": "name is an agent.",
@@ -3259,7 +3283,7 @@
   "@channelsWhatsappSelf": {
     "description": "A choice: the user links the number they use themselves"
   },
-  "channelsWhatsappSelfText": "You write to your agent in your chat with yourself. It doesn’t see your other chats, and nobody else gets an answer.",
+  "channelsWhatsappSelfText": "You write to your agent in your chat with yourself. Nobody else gets an answer or notices anything until you add them, and your agent doesn’t see your other chats.",
   "@channelsWhatsappSelfText": {
     "description": "Below “My own number”"
   },
@@ -3275,7 +3299,7 @@
   "@channelsWhatsappRisk": {
     "description": "Title of a step"
   },
-  "channelsWhatsappRiskText": "WhatsApp does not allow unofficial programs like this one, and it may block a number that uses one. Don’t link a number you can’t do without.",
+  "channelsWhatsappRiskText": "WhatsApp does not allow unofficial programs like this one, and it may block a number that uses one, above all one that writes to many strangers. Don’t link a number you can’t do without.",
   "@channelsWhatsappRiskText": {
     "description": "The honest warning before linking"
   },
@@ -3587,7 +3611,7 @@
   "@channelsAnswers": {
     "description": "Header above the agent that answers in this messenger"
   },
-  "channelsAnswersText": "Everybody who may write here talks to this agent, with its memory and its tools.",
+  "channelsAnswersText": "Everybody you let in talks to this agent, with its memory and its tools.",
   "channelsNoAgent": "Choose an agent",
   "channelsWho": "Who may write",
   "@channelsWho": {
@@ -3599,13 +3623,50 @@
     "description": "Choice: what happens when somebody new writes. channelsNobody quotes it"
   },
   "channelsPolicyAskText": "New people get a greeting and wait until you let them in",
+  "channelsPolicyAskOwn": "Everybody who writes to you for the first time is told that you have to accept them, also friends and family",
+  "@channelsPolicyAskOwn": {
+    "description": "Below “Ask me about new people”, when the user has linked the WhatsApp number they use themselves"
+  },
   "channelsPolicyList": "Only people on the list",
   "channelsPolicyListText": "Nobody else gets an answer, and you don’t hear about them",
+  "channelsPolicyListOwn": "Nobody else gets an answer or notices anything, and your agent doesn’t see what they write",
+  "@channelsPolicyListOwn": {
+    "description": "Below “Only people on the list”, when the user has linked the WhatsApp number they use themselves"
+  },
+  "channelsPolicyOpen": "Everybody",
+  "@channelsPolicyOpen": {
+    "description": "Choice: whoever writes gets an answer from the agent, also strangers"
+  },
+  "channelsPolicyOpenText": "Whoever writes gets an answer, also people you don’t know",
+  "channelsPolicyOpenTitle": "Answer everybody?",
+  "@channelsPolicyOpenTitle": {
+    "description": "Title of the question before “Everybody” is turned on"
+  },
+  "channelsPolicyOpenWarning": "Every answer costs you what your AI provider charges, whoever wrote. People who are not on your list can chat with your agent and have it look things up on the web. They don’t get its memory, your files or anything else of this phone. After {count} messages from one of them within an hour, your agent is silent in that chat for {hours} hours.",
+  "@channelsPolicyOpenWarning": {
+    "description": "Warning in the question before “Everybody” is turned on, and below the choices while it is on. {count} is about 60, {hours} about 6",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "channelsPolicyOpenNow": "Answer everybody",
+  "@channelsPolicyOpenNow": {
+    "description": "Button that confirms “Everybody”"
+  },
   "channelsPolicyOff": "No direct messages",
   "@channelsPolicyOff": {
     "description": "Choice: the agent answers only in groups"
   },
   "channelsPolicyOffText": "Nobody gets an answer to a direct message, not even you. Groups still work",
+  "channelsPolicyOffOwn": "Your agent answers only in your chat with yourself and in the groups below",
+  "@channelsPolicyOffOwn": {
+    "description": "Below “No direct messages”, when the user has linked the WhatsApp number they use themselves"
+  },
   "channelsOwners": "Owners",
   "@channelsOwners": {
     "description": "Header: accounts of the user, who may do everything. The same word as in “This account becomes an owner”"
@@ -3619,6 +3680,10 @@
     "description": "Header: groups in which the agent answers"
   },
   "channelsGroupsText": "Everybody in these groups can write to your agent.",
+  "channelsGroupsOther": "In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.",
+  "@channelsGroupsOther": {
+    "description": "Below the list of groups in which the agent answers. any other group: one that is not on the list"
+  },
   "channelsOnlyMentioned": "Answers when somebody mentions it",
   "channelsProgress": "Show what it is doing",
   "@channelsProgress": {
@@ -3629,15 +3694,15 @@
   "@channelsReadReceipts": {
     "description": "Option: people see that the agent has read their message"
   },
-  "channelsReadReceiptsText": "People see it on the messages your agent answers",
+  "channelsReadReceiptsText": "People see the blue ticks and that your agent is typing, on the messages it answers",
   "@channelsReadReceiptsText": {
     "description": "Below “Show what it has read”"
   },
   "channelsSigned": "Name above its answers",
   "@channelsSigned": {
-    "description": "Option for the chat with oneself"
+    "description": "Option for a number that the user also writes with: each answer begins with the name of the agent"
   },
-  "channelsSignedText": "Without it, answers look as if you wrote them yourself",
+  "channelsSignedText": "Without it, answers look as if you wrote them yourself, also to other people",
   "@channelsSignedText": {
     "description": "Below “Name above its answers”"
   },
@@ -3734,7 +3799,7 @@
   "@channelsFirstSelf": {
     "description": "Card after the user has linked their own WhatsApp. They write to it in the chat with themselves"
   },
-  "channelsFirstSelfText": "In WhatsApp, open the chat with yourself and write there. Your agent answers in it.",
+  "channelsFirstSelfText": "In WhatsApp, open the chat with yourself and write there. Your agent answers in it. If it should also answer other people, add them below.",
   "channelsFirstSelfOpen": "Open the chat with yourself",
   "@channelsFirstSelfOpen": {
     "description": "Button that opens WhatsApp"
@@ -3760,6 +3825,10 @@
   "channelsNobody": "The list is empty, so nobody gets an answer. Choose “Ask me about new people” until you have written to the bot yourself.",
   "@channelsNobody": {
     "description": "Quotes channelsPolicyAsk"
+  },
+  "channelsNobodyOwn": "The list is empty, so your agent answers only in your chat with yourself.",
+  "@channelsNobodyOwn": {
+    "description": "Below “Only people on the list”, when the user has linked the WhatsApp number they use themselves"
   },
   "channelsAddOwner": "Add yourself",
   "@channelsAddOwner": {
@@ -3839,10 +3908,6 @@
   "@channelsFindSignalGroup": {
     "description": "How to find what goes into the field. /v1/groups/ and “group.” stay as they are"
   },
-  "channelsFindWhatsappGroup": "WhatsApp does not show the ID of a group. It is easier to add the number to the group and to mention it there: the group then appears here and in the inbox.",
-  "@channelsFindWhatsappGroup": {
-    "description": "Where to find what identifies a group in WhatsApp"
-  },
   "channelsNotTelegramPerson": "Only the number works here, not a name or a @username.",
   "@channelsNotTelegramPerson": {
     "description": "Below a field, after something wrong was typed. So are the other keys with Not"
@@ -3855,10 +3920,6 @@
   "channelsNotSignalGroup": "The ID of a group begins with “group.”",
   "@channelsNotSignalGroup": {
     "description": "Below a field, after something wrong was typed. “group.” stays as it is"
-  },
-  "channelsNotWhatsappGroup": "The ID of a group ends with “@g.us”.",
-  "@channelsNotWhatsappGroup": {
-    "description": "A wrong ID of a group"
   },
   "channelsNotId": "An ID has no spaces.",
   "channelsGroupAnswer": "Answer in this group",
@@ -3903,6 +3964,36 @@
   "channelsGroupGone": "This group is not here any more",
   "@channelsGroupGone": {
     "description": "Title of an empty page: the group was removed in the meantime"
+  },
+  "channelsPeopleOwn": "When one of them writes to you, your agent answers in your chat with them. They can ask it for anything it is able to do. What needs your permission still waits for you, and only you can give it.",
+  "@channelsPeopleOwn": {
+    "description": "Below the people who may write, when the user has linked the WhatsApp number they use themselves"
+  },
+  "channelsGroupsOwn": "In a group you add, your agent answers when somebody mentions you. In all others it does nothing.",
+  "@channelsGroupsOwn": {
+    "description": "Below the groups, when the user has linked the WhatsApp number they use themselves"
+  },
+  "channelsNoGroups": "This account is in no other group on {messenger}.",
+  "@channelsNoGroups": {
+    "description": "Instead of the list of groups to choose from. {messenger} is WhatsApp",
+    "placeholders": {
+      "messenger": {
+        "type": "String"
+      }
+    }
+  },
+  "channelsGroupSize": "{count, plural, one{1 member} other{{count} members}}",
+  "@channelsGroupSize": {
+    "description": "How many people are in a group",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "channelsSaveForLater": "Save and connect later",
+  "@channelsSaveForLater": {
+    "description": "Button when the messenger can’t be reached now. The phone then goes on trying by itself"
   },
   "channelsPeopleText": "They can ask your agent for anything it is able to do. What needs your permission still waits for you.",
   "channelsEveryMessage": "Answers every message",
@@ -4464,6 +4555,19 @@
   "@chatLoadImage": {
     "description": "Button on a picture from the internet, which is only loaded when the user wants it"
   },
+  "chatLoadImages": "Load all",
+  "@chatLoadImages": {
+    "description": "Button: loads all pictures from the internet that an answer shows, not only the next one"
+  },
+  "chatImagesFrom": "{count, plural, one{1 picture} other{{count} pictures}}",
+  "@chatImagesFrom": {
+    "description": "Title of a card for pictures from the internet that are not loaded yet. Their sites stand below it",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "chatMissingImage": "This picture can’t be shown",
   "chatFormula": "Formula",
   "@chatFormula": {
@@ -4681,6 +4785,11 @@
   "chatOlderFailed": "Older messages could not be loaded.",
   "chatNoApp": "No app can open this.",
   "chatCompacted": "Older messages were summarized",
+  "chatSummary": "Summary",
+  "@chatSummary": {
+    "description": "Title of a sheet with what the agent keeps of the older messages of a chat"
+  },
+  "chatSummaryWhat": "This is what the agent remembers of the older messages. You can still read them above.",
   "chatRewound": "You went back to an earlier message",
   "@chatRewound": {
     "description": "Mark in the chat: what came after that message is gone"
@@ -4927,6 +5036,10 @@
   },
   "chatAboutChat": "Chat details",
   "chatShare": "Share chat",
+  "chatShareWork": "Share with all steps",
+  "@chatShareWork": {
+    "description": "Button below “Share chat”: the file also has the tools the agent used, the beginning of their results, and the model"
+  },
   "chatFindOther": "Find another chat",
   "chatSwitchOther": "All agents…",
   "chatReadOnly": "You can read this chat here. To answer, use {origin}.",
@@ -5310,6 +5423,18 @@
       }
     }
   },
+  "chatMemoryUntil": "{percent} used. Older messages are summarized at {tokens}.",
+  "@chatMemoryUntil": {
+    "description": "tokens is a number with its unit, such as “100K tokens”",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "tokens": {
+        "type": "String"
+      }
+    }
+  },
   "chatMemoryHigh": "{percent} used. Older messages will be summarized soon.",
   "@chatMemoryHigh": {
     "placeholders": {
@@ -5317,6 +5442,14 @@
         "type": "String"
       }
     }
+  },
+  "chatRoomLong": "This chat is getting long",
+  "@chatRoomLong": {
+    "description": "What a screen reader says for a ring at the message field that fills up. A tap shows how full the chat is"
+  },
+  "chatRoomSoon": "Older messages will be summarized soon",
+  "@chatRoomSoon": {
+    "description": "The same ring, when it is nearly full"
   },
   "chatSummarizeNow": "Summarize now",
   "chatSummarized": "Older messages were summarized.",
@@ -5402,6 +5535,21 @@
   "@chatCommandStop": {
     "description": "Button below a command that the agent runs: ends this command only, the answer goes on"
   },
+  "chatCommandRuns": "Running {command}",
+  "@chatCommandRuns": {
+    "description": "Line above the message field while a command runs that the user wrote after /sh. Next to it stands “Stop command”",
+    "placeholders": {
+      "command": {
+        "type": "String"
+      }
+    }
+  },
+  "chatLinuxTitle": "Linux isn’t ready",
+  "chatLinuxText": "Commands run in a small Linux system inside this app. Set it up once, then send the command again.",
+  "@chatLinuxText": {
+    "description": "Shown when the user writes a command after /sh and Linux is not installed"
+  },
+  "chatLinuxSetUp": "Set up Linux",
   "chatCommandAnswer": "Your answer",
   "@chatCommandAnswer": {
     "description": "Label of the field into which the user types what a running command asks for"
@@ -5934,6 +6082,36 @@
   "deedChangeAgentsDone": "Changed your agents",
   "deedChangeAgentsAsk": "{agent} wants to change your agents",
   "@deedChangeAgentsAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedReadServicesNow": "Looking at the services",
+  "deedReadServicesDone": "Looked at the services",
+  "deedReadServicesAsk": "{agent} wants to see your services",
+  "@deedReadServicesAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedAddServiceNow": "Connecting a service",
+  "deedAddServiceDone": "Connected a service",
+  "deedAddServiceAsk": "{agent} wants to connect a service",
+  "@deedAddServiceAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedRemoveServiceNow": "Removing a service",
+  "deedRemoveServiceDone": "Removed a service",
+  "deedRemoveServiceAsk": "{agent} wants to remove a service",
+  "@deedRemoveServiceAsk": {
     "placeholders": {
       "agent": {
         "type": "String"
@@ -11624,6 +11802,15 @@
   },
   "settingsPrivacyHideAndroid": "Hide in recent apps",
   "settingsPrivacyHideNote": "Others can’t read your chats from the list of open apps.",
+  "settingsPrivacyPictures": "Load pictures from the web",
+  "@settingsPrivacyPictures": {
+    "description": "Label of a setting about pictures in the answers of agents. Its values are the next two"
+  },
+  "settingsPrivacyPicturesAlways": "Always",
+  "settingsPrivacyPicturesAsk": "Ask",
+  "settingsPrivacyPicturesAlwaysText": "You are only asked when an address could give away something private.",
+  "settingsPrivacyPicturesAskText": "One tap loads all pictures of an answer.",
+  "settingsPrivacyPicturesNote": "Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.",
   "settingsLockFace": "Ask for Face ID",
   "@settingsLockFace": {
     "description": "Switch: the app asks for it before it opens. The next ones are of this kind"
@@ -12327,6 +12514,11 @@
   "toolsetAutomationMore": "Remind you, and work at set times",
   "toolsetAgents": "Agents",
   "toolsetAgentsMore": "Make, change and delete agents",
+  "toolsetServices": "Services",
+  "@toolsetServices": {
+    "description": "Services such as notes or a home server, whose tools the agent can use"
+  },
+  "toolsetServicesMore": "Connect services that bring more tools, and remove them",
   "toolsetMessaging": "Messages",
   "toolsetMessagingMore": "Write to you and others in your messengers",
   "toolsetMedia": "Pictures",
@@ -12858,7 +13050,7 @@
       }
     }
   },
-  "welcomeNoteRoutinesAbout": "{reason, select, schedule{The schedule could not be read.} dayAndWeekday{The schedule would now mean other days.} dormant{The agent was not in use, so they did not run before either.} missed{The date has passed.} task{The task was empty or too long.} tooMany{There are more than this version runs.} other{Check them before you turn them on.}}",
+  "welcomeNoteRoutinesAbout": "{reason, select, schedule{The schedule could not be read.} dayAndWeekday{The schedule would now mean other days.} dormant{The agent was not in use, so they did not run before either.} missed{The old version stopped while it was running, so it may be done already.} task{The task was empty or too long.} tooMany{There are more than this version runs.} other{Check them before you turn them on.}}",
   "@welcomeNoteRoutinesAbout": {
     "description": "Why one or several routines are paused",
     "placeholders": {
@@ -12936,7 +13128,30 @@
     }
   },
   "welcomeNoteAsksAbout": "Until now, everybody could write to your agent.",
-  "welcomeNoteGroups": "Groups on {channel} are off",
+  "welcomeNoteOpen": "Everybody can still write to your agent on {channel}",
+  "@welcomeNoteOpen": {
+    "description": "{channel} is a messenger, such as Telegram",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "welcomeNoteOpenAbout": "As you had chosen. People you haven’t added can now only chat and have it look things up on the web. They get nothing of your phone, your files or its memory.",
+  "@welcomeNoteOpenAbout": {
+    "description": "it and its: the agent"
+  },
+  "welcomeNoteListed": "On {channel}, only people you add get an answer",
+  "@welcomeNoteListed": {
+    "description": "{channel} is a messenger that is linked with the owner’s own number",
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "welcomeNoteListedAbout": "Until now, others who wrote to you got a code or an answer. Now they notice nothing.",
+  "welcomeNoteGroups": "Groups on {channel} go on",
   "@welcomeNoteGroups": {
     "placeholders": {
       "channel": {
@@ -12944,7 +13159,7 @@
       }
     }
   },
-  "welcomeNoteGroupsAbout": "Allow each group in which your agent may answer.",
+  "welcomeNoteGroupsAbout": "Your agent answers where it did before. In a group it now only talks, searches the web and reads pages. You can turn off each group on the page of the messenger.",
   "welcomeNoteChannel": "{channel} has to be linked again",
   "@welcomeNoteChannel": {
     "placeholders": {
@@ -12997,9 +13212,17 @@
   },
   "welcomeNoteModelAll": "The default model has changed",
   "welcomeNoteModelAbout": "The one from before is not available any more.",
-  "welcomeNoteReach": "Other devices can’t reach your agents for now",
-  "welcomeNoteReachAbout": "Allow it on the page “Server”, under “Apps and computers”.",
+  "welcomeNoteReach": "Your network can still reach this phone",
+  "welcomeNoteReachAbout": "It was open to other devices before, and still is for who has a key. You can change that on the page “Server”, under “Apps and computers”.",
   "@welcomeNoteReachAbout": {
+    "description": "Quotes appServer and serverConnections"
+  },
+  "welcomeNoteGatewayKey": "Programs need a new key for this phone",
+  "@welcomeNoteGatewayKey": {
+    "description": "The key that other programs used to reach the agents on this phone is not accepted any more"
+  },
+  "welcomeNoteGatewayKeyAbout": "The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.",
+  "@welcomeNoteGatewayKeyAbout": {
     "description": "Quotes appServer and serverConnections"
   },
   "welcomeNoteSearch": "Your agents search the web with another service",
@@ -13034,13 +13257,6 @@
   "welcomeNotePluginsAbout": "Skills and services do this now.",
   "welcomeNoteBrowser": "Sign in to websites again",
   "welcomeNoteBrowserAbout": "What the browser of your agents was signed in to was not moved.",
-  "welcomeNoteClawHub": "You are signed out of ClawHub",
-  "welcomeNoteClawHubAbout": "Your agents can only use what is public there.",
-  "welcomeNoteWebhook": "Programs that send tasks need a new address",
-  "welcomeNoteWebhookAbout": "It ends with :8642/v1/tasks. Let other agents connect under “This phone” to turn it on. The key stays the same.",
-  "@welcomeNoteWebhookAbout": {
-    "description": "Below welcomeNoteWebhook: other programs start an agent by calling an address (a webhook). Its beginning is the address of the phone, as before. Keep “:8642/v1/tasks”"
-  },
   "welcomeNoteSignal": "New Signal messages start new chats",
   "welcomeNoteSignalAbout": "The old chats are still there to read.",
   "welcomeNoteApple": "Linux is not in this version",

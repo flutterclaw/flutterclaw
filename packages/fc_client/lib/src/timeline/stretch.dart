@@ -438,6 +438,7 @@ final class Stretch {
     effort: text.effort,
     footer: text.footer,
     delivery: text.delivery,
+    pictures: text.pictures,
     rowId: text.rowId,
   );
 }
