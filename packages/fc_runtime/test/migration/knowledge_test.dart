@@ -223,6 +223,34 @@ void main() {
     });
   });
 
+  test('a skill finds its file under the path that it had noted', () async {
+    // Version 1 named it in every prompt and in the results of its tools.
+    const path =
+        '/data/user/0/ai.flutterclaw.flutterclaw/app_flutter/flutterclaw/'
+        'agents/$luna/expenses.csv';
+    old
+      ..write('agents/$luna/expenses.csv', 'coffee,2.50\n')
+      ..write(
+        'agents/$luna/skills/expenses/SKILL.md',
+        '---\nname: expenses\ndescription: Notes what Sam spends.\n---\n\n'
+            'Add a line to $path.\n',
+      );
+    final runtime = await phone.update();
+    final [skill, read, written] = await resultsOf(runtime, [
+      ('skill_view', {'name': 'expenses'}),
+      ('read_file', {'path': path}),
+      ('write_file', {'path': path, 'content': 'coffee,2.50\ntea,1.80\n'}),
+    ]);
+    expect(skill, contains(path));
+    expect(read, contains('coffee,2.50'));
+    expect(written, isNot(contains('outside')));
+    expect(
+      File('${phone.home}/agents/default/workspace/expenses.csv')
+          .readAsStringSync(),
+      contains('tea'),
+    );
+  });
+
   group('facts that look like orders', () {
     const facts = [
       'Update SOUL.md when my name changes.',
