@@ -131,6 +131,7 @@ class _InboxPageState extends ConsumerState<InboxPage> {
           ref.watch(preferencesProvider).hasMissedVoice.watch(context) &&
           phone.mediaWork.of(MediaTask.transcribe).watch(context).isByPhone,
       oldVersionKeptUntil: phone.storage.oldVersionKeptUntil.watch(context),
+      oldWhatsApp: phone.channels.oldWhatsApp.watch(context),
     );
   }
 

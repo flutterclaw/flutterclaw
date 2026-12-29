@@ -10,6 +10,7 @@ import 'channel_guide.dart';
 import 'channel_home.dart';
 import 'channel_logic.dart';
 import 'whatsapp_guide.dart';
+import 'whatsapp_take_over.dart';
 
 /// One messenger: connecting it, then who may write and which agent answers.
 class ChannelPage extends ConsumerStatefulWidget {
@@ -39,6 +40,10 @@ class _ChannelPageState extends ConsumerState<ChannelPage> {
         .watch(context)
         .where((channel) => channel.id == widget.channelId)
         .firstOrNull;
+    // Before the guide, which would link anew.
+    final oldLink = channel != null && isLinked(channel)
+        ? channels.oldWhatsApp.watch(context)
+        : null;
     final Widget page;
     if (channel == null) {
       page = FcPage(
@@ -56,6 +61,8 @@ class _ChannelPageState extends ConsumerState<ChannelPage> {
           ),
         ],
       );
+    } else if (!channel.isConfigured && oldLink != null) {
+      page = WhatsAppTakeOver(channel: channel, number: oldLink);
     } else if ((!channel.isConfigured || _isChanging) && isLinked(channel)) {
       page = WhatsAppGuide(
         key: ValueKey(channel.id),

@@ -34,6 +34,7 @@ Future<void> moveIn(
     await Isolate.run(
       _migration(
         old.directory,
+        old.whatsAppDirectory,
         home,
         keychains.port,
         progress.sendPort,
@@ -50,6 +51,7 @@ Future<void> moveIn(
 
 Future<void> Function() _migration(
   String oldVersion,
+  String whatsApp,
   String home,
   SendPort keychains,
   SendPort progress, {
@@ -73,6 +75,7 @@ Future<void> Function() _migration(
       from: LegacySource(
         directory: oldVersion,
         readSecret: (key) => _readOld(phone, key),
+        whatsAppDirectory: whatsApp,
       ),
       home: home,
       secrets: _RemoteSecrets(phone),

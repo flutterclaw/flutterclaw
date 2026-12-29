@@ -324,6 +324,45 @@ void main() {
     handle.dispose();
   });
 
+  group('a link that version 1 made', () {
+    TestApp offered() =>
+        channelsApp()..thisPhone.channels.oldWhatsApp.value = '34600000000';
+
+    testWidgets('is shown on the first page, and leads to the choice', (
+      tester,
+    ) async {
+      final app = offered();
+      await _open(tester, app, at: const Place(destination: Destination.inbox));
+      await _tap(tester, words.inboxOldWhatsapp);
+      expect(find.text(words.channelsWhatsappOldGoOn), findsOneWidget);
+    });
+
+    testWidgets('is offered before linking anew, and gone on with', (
+      tester,
+    ) async {
+      final app = offered();
+      await _open(tester, app);
+      expect(
+        find.text(words.channelsWhatsappOldText('+34600000000')),
+        findsOneWidget,
+      );
+      expect(find.text(words.channelsWhatsappGetCode), findsNothing);
+      await tester.shoot('channels/whatsapp_old');
+      await _tap(tester, words.channelsWhatsappOldGoOn);
+      expect(app.thisPhone.calls, ['take over the old WhatsApp']);
+    });
+
+    testWidgets('is left only after asking', (tester) async {
+      final app = offered();
+      await _open(tester, app);
+      await _tap(tester, words.channelsWhatsappOldAnew);
+      expect(app.thisPhone.calls, isEmpty);
+      await _tap(tester, words.channelsWhatsappOldLeave);
+      expect(app.thisPhone.calls, ['decline the old WhatsApp']);
+      expect(find.text(words.channelsWhatsappGetCode), findsOneWidget);
+    });
+  });
+
   test('the linked account does not count as somebody who may write', () {
     Access of(List<String> owners) => Access({
       'account': '34600000000',

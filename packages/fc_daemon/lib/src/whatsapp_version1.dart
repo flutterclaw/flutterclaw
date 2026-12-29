@@ -42,15 +42,24 @@ final class Version1WhatsApp {
   /// Sets the channel up with these settings.
   final Future<void> Function(JsonMap settings) _turnOn;
 
-  StreamSubscription<void>? _changes;
+  StreamSubscription<void>? _watching;
+  final StreamController<void> _changes = StreamController.broadcast();
+
+  /// Read once: nothing changes the files, and it is asked for often.
+  late final String? _number = Version1Link.read(_directory)?.number;
+
+  /// After [offer] may have become another one for a reason that no change of
+  /// the channels tells of.
+  Stream<void> get changes => _changes.stream;
 
   /// The number of the link that the owner can go on with. Null when there is
   /// none, when WhatsApp is set up here already, and after [decline].
   String? get offer =>
       _settings()?['account'] == null &&
+          _directory.existsSync() &&
           !_has(_takenMark) &&
           !_has(_declinedMark)
-      ? Version1Link.read(_directory)?.number
+      ? _number
       : null;
 
   /// Takes the keys over when the channel is set to their number, as the update
@@ -58,7 +67,7 @@ final class Version1WhatsApp {
   void bringOver(Uint8List key) {
     final account = _settings()?['account'];
     if (account == null || _has(_takenMark)) return;
-    if (Version1Link.read(_directory)?.number == account) _takeOver(key);
+    if (_number == account) _takeOver(key);
   }
 
   /// The owner wants to go on with the link of version 1.
@@ -79,7 +88,9 @@ final class Version1WhatsApp {
   /// The owner does not want it. Its keys stay until they are deleted with the
   /// data of version 1.
   void decline() {
-    if (_directory.existsSync()) _mark(_declinedMark);
+    if (!_directory.existsSync()) return;
+    _mark(_declinedMark);
+    _changes.add(null);
   }
 
   /// Deletes the directory once the link that was taken over is connected, which
@@ -92,17 +103,21 @@ final class Version1WhatsApp {
       if (isConnected && _has(_takenMark)) _discard();
     }
 
-    _changes = channels.changes.listen(look);
+    _watching = channels.changes.listen(look);
     look(null);
   }
 
-  Future<void> close() async => _changes?.cancel();
+  Future<void> close() async {
+    await _watching?.cancel();
+    await _changes.close();
+  }
 
   bool _takeOver(Uint8List key) {
     if (!takeOverVersion1(_directory, database: _database, key: key)) {
       return false;
     }
     _mark(_takenMark);
+    _changes.add(null);
     _log.info('The link of version 1 was taken over');
     return true;
   }

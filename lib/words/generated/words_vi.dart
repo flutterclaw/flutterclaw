@@ -2817,6 +2817,27 @@ class WordsVi extends Words {
       'Your agent answers from a linked device, like WhatsApp Web.';
 
   @override
+  String channelsWhatsappOldText(String number) {
+    return 'Version 1 linked this phone to $number. You can go on with that link instead of linking again.';
+  }
+
+  @override
+  String get channelsWhatsappOldGoOn => 'Go on with the old link';
+
+  @override
+  String get channelsWhatsappOldAnew => 'Link again instead';
+
+  @override
+  String get channelsWhatsappOldLeaveTitle => 'Leave the old link?';
+
+  @override
+  String get channelsWhatsappOldLeaveText =>
+      'It is not offered again. Its keys stay on this phone until you delete the data of version 1 in the storage settings.';
+
+  @override
+  String get channelsWhatsappOldLeave => 'Leave it';
+
+  @override
   String get channelsWhatsappWhose => 'Whose number is it?';
 
   @override
@@ -5901,6 +5922,14 @@ class WordsVi extends Words {
   @override
   String get inboxOldVersionText =>
       'Nếu không thiếu gì, bạn có thể xóa dữ liệu này để giải phóng dung lượng.';
+
+  @override
+  String get inboxOldWhatsapp => 'Go on with the WhatsApp of version 1';
+
+  @override
+  String inboxOldWhatsappText(String number) {
+    return 'The link to $number is still on this phone.';
+  }
 
   @override
   String get inboxVoiceNote => 'Một tin nhắn thoại chưa có văn bản';
@@ -10255,6 +10284,10 @@ class WordsVi extends Words {
   @override
   String get settingsStorageOldMoveText =>
       'Dữ liệu này sẽ thay thế trợ lý, đoạn chat, khóa và cài đặt đang có ở đây. Nếu muốn giữ chúng, hãy sao lưu trước.';
+
+  @override
+  String get settingsStorageOldWhatsApp =>
+      'The keys of your old WhatsApp link go with it. If WhatsApp does not work here yet, you will have to link it again.';
 
   @override
   String get settingsStorageOldLoseText =>

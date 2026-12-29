@@ -880,6 +880,21 @@ final class FakeChannels implements Channels {
   @override
   final LiveValue<List<SenderRequest>> requests = LiveValue(const []);
 
+  @override
+  final LiveValue<String?> oldWhatsApp = LiveValue(null);
+
+  @override
+  Future<void> takeOverOldWhatsApp() async {
+    await _calls.check('take over the old WhatsApp');
+    oldWhatsApp.value = null;
+  }
+
+  @override
+  Future<void> declineOldWhatsApp() async {
+    await _calls.check('decline the old WhatsApp');
+    oldWhatsApp.value = null;
+  }
+
   final Map<String, List<ChannelField>> fields = {
     'telegram': const [
       ChannelField(key: 'token', label: 'Bot token', isSecret: true),

@@ -18,8 +18,16 @@ final class NodeChannels implements Channels {
     const [],
     _requestsOf,
   );
+  late final Mirror<String?> _oldWhatsApp = Mirror(null, _offerOf);
 
-  List<Mirror<Object?>> get mirrors => [_all, _requests];
+  List<Mirror<Object?>> get mirrors => [_all, _requests, _oldWhatsApp];
+
+  static Stream<String?> _offerOf(LocalNode node) =>
+      mirrored(() => node.version1WhatsApp?.offer, [
+        node.channels.changes,
+        catalogChanges(node, const {Catalog.channels, Catalog.config}),
+        ?node.version1WhatsApp?.changes,
+      ]);
 
   /// The same as those of `LocalNode`. Their forms are needed before the agent
   /// has started.
@@ -74,6 +82,25 @@ final class NodeChannels implements Channels {
 
   @override
   Live<List<SenderRequest>> get requests => _requests.live;
+
+  @override
+  Live<String?> get oldWhatsApp => _oldWhatsApp.live;
+
+  @override
+  Future<void> takeOverOldWhatsApp() => _link.change(_takeOver);
+
+  static Future<void> _takeOver(LocalNode node) async {
+    try {
+      await node.version1WhatsApp?.accept();
+    } on RuntimeRefusal catch (refusal) {
+      throw _saidByMessenger(refusal);
+    }
+  }
+
+  @override
+  Future<void> declineOldWhatsApp() => _link.change(_decline);
+
+  static void _decline(LocalNode node) => node.version1WhatsApp?.decline();
 
   @override
   List<ChannelField> fieldsOf(String channelId) => _kindOf(channelId).fields;

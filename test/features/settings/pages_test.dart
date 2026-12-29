@@ -386,6 +386,28 @@ void main() {
     expect(find.textContaining('could not be moved is then lost'), findsOne);
   });
 
+  testWidgets('deleting the old data says that the old link of WhatsApp goes '
+      'with it', (tester) async {
+    await _open(
+      tester,
+      const StorageSpot(),
+      arrange: (app) => app.thisPhone.storage.sizes = const StorageFacts(
+        chats: 0,
+        files: 0,
+        media: 0,
+        linux: 0,
+        trash: 0,
+        oldVersion: 4 << 20,
+        hasOldWhatsAppLink: true,
+      ),
+    );
+    await _tap(tester, 'Delete old data');
+    expect(
+      find.textContaining(shownWords.settingsStorageOldWhatsApp),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('what could not be brought over gets another chance', (
     tester,
   ) async {

@@ -48,6 +48,7 @@ final class Starting {
         home: files.home,
         version: version,
         cacheDirectory: files.cache,
+        version1Documents: replacing.oldVersion.documents,
       ),
       host: HostWithSecrets(host, secrets: replacing.secrets),
       llm: _llm,

@@ -418,6 +418,10 @@
   },
   "settingsStorageOldMoveTitle": "Move the data of version 1?",
   "settingsStorageOldMoveText": "It replaces the agents, chats, keys and settings that are here now. If you want to keep those, make a backup first.",
+  "settingsStorageOldWhatsApp": "The keys of your old WhatsApp link go with it. If WhatsApp does not work here yet, you will have to link it again.",
+  "@settingsStorageOldWhatsApp": {
+    "description": "Second paragraph before the data of version 1 is deleted. it: that data"
+  },
   "settingsStorageOldLoseText": "Your agents and chats from version 1 have not been moved. After this, they are lost for good.",
   "settingsStorageOldText": "This frees {size}. What could not be moved is then lost for good, and the old version of the app can’t read your data any more.",
   "@settingsStorageOldText": {

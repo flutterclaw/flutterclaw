@@ -2705,6 +2705,27 @@ class WordsZh extends Words {
       'Your agent answers from a linked device, like WhatsApp Web.';
 
   @override
+  String channelsWhatsappOldText(String number) {
+    return 'Version 1 linked this phone to $number. You can go on with that link instead of linking again.';
+  }
+
+  @override
+  String get channelsWhatsappOldGoOn => 'Go on with the old link';
+
+  @override
+  String get channelsWhatsappOldAnew => 'Link again instead';
+
+  @override
+  String get channelsWhatsappOldLeaveTitle => 'Leave the old link?';
+
+  @override
+  String get channelsWhatsappOldLeaveText =>
+      'It is not offered again. Its keys stay on this phone until you delete the data of version 1 in the storage settings.';
+
+  @override
+  String get channelsWhatsappOldLeave => 'Leave it';
+
+  @override
   String get channelsWhatsappWhose => 'Whose number is it?';
 
   @override
@@ -5718,6 +5739,14 @@ class WordsZh extends Words {
 
   @override
   String get inboxOldVersionText => '确认没有遗漏后，可以删除这些数据以释放空间。';
+
+  @override
+  String get inboxOldWhatsapp => 'Go on with the WhatsApp of version 1';
+
+  @override
+  String inboxOldWhatsappText(String number) {
+    return 'The link to $number is still on this phone.';
+  }
 
   @override
   String get inboxVoiceNote => '有条语音消息未转成文字';
@@ -9863,6 +9892,10 @@ class WordsZh extends Words {
 
   @override
   String get settingsStorageOldMoveText => '它将替换当前的智能体、对话、密钥和设置。如需保留当前内容，请先备份。';
+
+  @override
+  String get settingsStorageOldWhatsApp =>
+      'The keys of your old WhatsApp link go with it. If WhatsApp does not work here yet, you will have to link it again.';
 
   @override
   String get settingsStorageOldLoseText => '版本 1 中的智能体和对话尚未迁移。删除后将永久丢失。';

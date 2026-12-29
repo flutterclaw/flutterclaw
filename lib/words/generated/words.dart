@@ -4618,6 +4618,42 @@ abstract class Words {
   /// **'Your agent answers from a linked device, like WhatsApp Web.'**
   String get channelsGuideWhatsapp;
 
+  /// number is a phone number, such as +34600000000
+  ///
+  /// In en, this message translates to:
+  /// **'Version 1 linked this phone to {number}. You can go on with that link instead of linking again.'**
+  String channelsWhatsappOldText(String number);
+
+  /// Button: keep the link to WhatsApp that version 1 made
+  ///
+  /// In en, this message translates to:
+  /// **'Go on with the old link'**
+  String get channelsWhatsappOldGoOn;
+
+  /// Button: not the old link, but a new one
+  ///
+  /// In en, this message translates to:
+  /// **'Link again instead'**
+  String get channelsWhatsappOldAnew;
+
+  /// Asked before the old link of version 1 is passed over
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the old link?'**
+  String get channelsWhatsappOldLeaveTitle;
+
+  /// it: the old link
+  ///
+  /// In en, this message translates to:
+  /// **'It is not offered again. Its keys stay on this phone until you delete the data of version 1 in the storage settings.'**
+  String get channelsWhatsappOldLeaveText;
+
+  /// Button. it: the old link
+  ///
+  /// In en, this message translates to:
+  /// **'Leave it'**
+  String get channelsWhatsappOldLeave;
+
   /// Title of a step: whether the WhatsApp number is the user’s own or one for the agent
   ///
   /// In en, this message translates to:
@@ -9591,6 +9627,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'If nothing is missing, you can delete it and free space.'**
   String get inboxOldVersionText;
+
+  /// This phone was linked to WhatsApp with version 1 of the app
+  ///
+  /// In en, this message translates to:
+  /// **'Go on with the WhatsApp of version 1'**
+  String get inboxOldWhatsapp;
+
+  /// number is a phone number, such as +34600000000
+  ///
+  /// In en, this message translates to:
+  /// **'The link to {number} is still on this phone.'**
+  String inboxOldWhatsappText(String number);
 
   /// The recognition of the phone lacks the language, or the permission
   ///
@@ -16461,6 +16509,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'It replaces the agents, chats, keys and settings that are here now. If you want to keep those, make a backup first.'**
   String get settingsStorageOldMoveText;
+
+  /// Second paragraph before the data of version 1 is deleted. it: that data
+  ///
+  /// In en, this message translates to:
+  /// **'The keys of your old WhatsApp link go with it. If WhatsApp does not work here yet, you will have to link it again.'**
+  String get settingsStorageOldWhatsApp;
 
   /// No description provided for @settingsStorageOldLoseText.
   ///

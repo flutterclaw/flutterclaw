@@ -2973,6 +2973,35 @@
   "@channelsGuideWhatsapp": {
     "description": "Above the steps to connect WhatsApp"
   },
+  "channelsWhatsappOldText": "Version 1 linked this phone to {number}. You can go on with that link instead of linking again.",
+  "@channelsWhatsappOldText": {
+    "description": "number is a phone number, such as +34600000000",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "channelsWhatsappOldGoOn": "Go on with the old link",
+  "@channelsWhatsappOldGoOn": {
+    "description": "Button: keep the link to WhatsApp that version 1 made"
+  },
+  "channelsWhatsappOldAnew": "Link again instead",
+  "@channelsWhatsappOldAnew": {
+    "description": "Button: not the old link, but a new one"
+  },
+  "channelsWhatsappOldLeaveTitle": "Leave the old link?",
+  "@channelsWhatsappOldLeaveTitle": {
+    "description": "Asked before the old link of version 1 is passed over"
+  },
+  "channelsWhatsappOldLeaveText": "It is not offered again. Its keys stay on this phone until you delete the data of version 1 in the storage settings.",
+  "@channelsWhatsappOldLeaveText": {
+    "description": "it: the old link"
+  },
+  "channelsWhatsappOldLeave": "Leave it",
+  "@channelsWhatsappOldLeave": {
+    "description": "Button. it: the old link"
+  },
   "channelsWhatsappWhose": "Whose number is it?",
   "@channelsWhatsappWhose": {
     "description": "Title of a step: whether the WhatsApp number is the user’s own or one for the agent"
@@ -6213,6 +6242,19 @@
   "inboxOldVersionText": "If nothing is missing, you can delete it and free space.",
   "@inboxOldVersionText": {
     "description": "Below inboxOldVersion. “It” is the data of the old version"
+  },
+  "inboxOldWhatsapp": "Go on with the WhatsApp of version 1",
+  "@inboxOldWhatsapp": {
+    "description": "This phone was linked to WhatsApp with version 1 of the app"
+  },
+  "inboxOldWhatsappText": "The link to {number} is still on this phone.",
+  "@inboxOldWhatsappText": {
+    "description": "number is a phone number, such as +34600000000",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
   },
   "inboxVoiceNote": "A voice note has no text",
   "@inboxVoiceNote": {
@@ -10296,6 +10338,10 @@
   },
   "settingsStorageOldMoveTitle": "Move the data of version 1?",
   "settingsStorageOldMoveText": "It replaces the agents, chats, keys and settings that are here now. If you want to keep those, make a backup first.",
+  "settingsStorageOldWhatsApp": "The keys of your old WhatsApp link go with it. If WhatsApp does not work here yet, you will have to link it again.",
+  "@settingsStorageOldWhatsApp": {
+    "description": "Second paragraph before the data of version 1 is deleted. it: that data"
+  },
   "settingsStorageOldLoseText": "Your agents and chats from version 1 have not been moved. After this, they are lost for good.",
   "settingsStorageOldText": "This frees {size}. What could not be moved is then lost for good, and the old version of the app can’t read your data any more.",
   "@settingsStorageOldText": {

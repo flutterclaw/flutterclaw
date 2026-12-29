@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_daemon/fc_daemon.dart'
+    show whatsAppDatabase, whatsAppKeyName;
 import 'package:fc_runtime/fc_runtime.dart' show readMigrationReport;
 import 'package:path/path.dart' as p;
 
@@ -42,6 +44,7 @@ final class Replacing {
   /// Deletes what version 1 has left behind.
   Future<void> deleteOldVersion() async {
     await _delete(oldVersion.directory);
+    await _delete(oldVersion.whatsAppDirectory);
     await oldVersion.deleteSecrets();
     await _delete(files.withoutOld);
   }
@@ -117,6 +120,11 @@ final class Replacing {
           await now.copy(p.join(files.restored, 'gateway.db$suffix'));
         }
       }
+      // So does the link of WhatsApp: its keys can only be used in one place.
+      final link = Directory(p.dirname(whatsAppDatabase(files.home)));
+      if (link.existsSync()) {
+        await link.rename(p.dirname(whatsAppDatabase(files.restored)));
+      }
       await _delete(files.replaced);
       await Directory(files.home).rename(files.replaced);
     }
@@ -124,15 +132,20 @@ final class Replacing {
   }
 
   /// A backup without secrets leaves those of the phone: they fit the accounts
-  /// if it was made here.
+  /// if it was made here. The key of the store of WhatsApp stays in any case,
+  /// with the store.
   Future<void> _takeSecrets() async {
     final waiting = tryDecodeJsonObject(await secrets.read(waitingSecrets));
     if (waiting == null) return;
     for (final MapEntry(key: name, :value) in waiting.entries) {
-      if (value is String) await secrets.write(name, value);
+      if (value is String && name != whatsAppKeyName) {
+        await secrets.write(name, value);
+      }
     }
     for (final name in await secrets.names) {
-      if (!waiting.containsKey(name) && name != waitingSecrets) {
+      if (!waiting.containsKey(name) &&
+          name != waitingSecrets &&
+          name != whatsAppKeyName) {
         await secrets.delete(name);
       }
     }

@@ -26,6 +26,17 @@ abstract interface class Channels {
   /// People and groups who wrote for the first time and wait for the owner.
   Live<List<SenderRequest>> get requests;
 
+  /// The number of the link of WhatsApp that version 1 made, while the owner can
+  /// still choose to go on with it. That is on a phone that had moved in before
+  /// the app could take it over; every other one does it by itself.
+  Live<String?> get oldWhatsApp;
+
+  /// Sets WhatsApp up with that link.
+  Future<void> takeOverOldWhatsApp();
+
+  /// It is not offered again.
+  Future<void> declineOldWhatsApp();
+
   /// What a messenger needs to be connected, in the order of the form.
   List<ChannelField> fieldsOf(String channelId);
 

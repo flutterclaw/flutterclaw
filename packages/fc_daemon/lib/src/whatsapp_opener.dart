@@ -65,13 +65,15 @@ WhatsAppOpener whatsAppOpener(
   );
 };
 
-const _keyName = 'channel_whatsapp_store_key';
+/// Under which the key of the store is in the keychain. It stays on this phone,
+/// like the store.
+const whatsAppKeyName = 'channel_whatsapp_store_key';
 
 /// The key of the database. A new one is made when there is none: without the
 /// old one nobody can read what is stored, and the phone has to be linked again.
 Future<Uint8List> whatsAppStoreKey(SecretStore secrets) async {
   try {
-    if (await secrets.read(_keyName) case final stored?) {
+    if (await secrets.read(whatsAppKeyName) case final stored?) {
       final key = _decoded(stored);
       if (key != null) return key;
       _log.warning('The key of the database is damaged');
@@ -80,7 +82,7 @@ Future<Uint8List> whatsAppStoreKey(SecretStore secrets) async {
     final key = Uint8List.fromList([
       for (var i = 0; i < 32; i++) random.nextInt(256),
     ]);
-    await secrets.write(_keyName, base64.encode(key));
+    await secrets.write(whatsAppKeyName, base64.encode(key));
     return key;
   } on Exception catch (error) {
     _log.warning('The keychain is closed: ${error.runtimeType}');
