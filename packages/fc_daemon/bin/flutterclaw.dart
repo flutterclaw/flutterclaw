@@ -74,6 +74,7 @@ Future<void> main(List<String> arguments) async {
   );
   final console = Console(node, print: stdout.writeln);
   await console.run('key Console');
+  if (options.flag('shell')) await console.allowPrograms();
   console
     ..status()
     ..say('ready', {'home': home.path, 'pid': pid});

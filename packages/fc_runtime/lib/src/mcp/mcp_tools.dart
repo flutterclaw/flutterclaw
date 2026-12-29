@@ -1,6 +1,6 @@
 import 'package:fc_core/fc_core.dart';
 
-import '../api/catalog.dart';
+import '../api/mcp_server.dart';
 import '../kernel/kernel.dart';
 import 'mcp_catalog.dart';
 import 'mcp_names.dart';
@@ -54,7 +54,7 @@ final class McpTools {
   }
 
   List<McpToolDefinition> _definitionsOf(McpServer server) =>
-      _catalog.of(server.name, server.url)?.tools ?? const [];
+      _catalog.of(server.name, _settings.identityOf(server))?.tools ?? const [];
 
   McpTool _toolOf(String server, McpToolDefinition definition, String name) {
     final kept = _kept[name];

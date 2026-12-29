@@ -1,0 +1,170 @@
+import 'package:meta/meta.dart';
+
+/// How a server is doing.
+enum McpConnectionState {
+  off,
+  connecting,
+
+  /// It answered last time. A program need not run now: it starts when one of
+  /// its tools is used.
+  ready,
+  needsLogin,
+
+  /// It is a program, and the owner has not said on this phone that it may run
+  /// as it stands in the configuration.
+  needsConsent,
+
+  /// It is a program, and there is no Linux here to run it in.
+  needsLinux,
+  failed,
+}
+
+/// What a server that is a program does before it can answer.
+enum McpStep {
+  /// What its command needs is being installed in Linux.
+  installing,
+
+  /// It was started. The first time, launchers such as `npx` download the
+  /// program itself.
+  starting,
+}
+
+/// A server that is started by a command in the Linux of the phone, and speaks
+/// over its input and output.
+@immutable
+final class McpProgram {
+  const McpProgram({
+    required this.command,
+    this.arguments = const [],
+    this.variables = const {},
+    this.workspaceOf,
+  });
+
+  /// A program, such as `npx`. Not a line for a shell.
+  final String command;
+
+  /// Each `${NAME}` with one of the [variables] stands for its value.
+  final List<String> arguments;
+
+  /// Names of the environment variables it gets. The values are in the keychain
+  /// and are not shown again.
+  final Set<String> variables;
+
+  /// The agent whose workspace it may read and change, at
+  /// `ShellExecutor.workspacePath`. Null for none.
+  final String? workspaceOf;
+
+  /// The command as somebody would type it.
+  String get line => [command, ...arguments].map(_quoted).join(' ');
+
+  /// Whether [other] is the same program with the same access.
+  bool isSame(McpProgram other) =>
+      command == other.command &&
+      arguments.length == other.arguments.length &&
+      arguments.indexed.every((item) => item.$2 == other.arguments[item.$1]) &&
+      variables.length == other.variables.length &&
+      variables.containsAll(other.variables) &&
+      workspaceOf == other.workspaceOf;
+
+  static String _quoted(String word) =>
+      RegExp(r'^[A-Za-z0-9_@%+=:,./${}~^-]+$').hasMatch(word)
+      ? word
+      : "'${word.replaceAll("'", r"'\''")}'";
+
+  McpProgram copyWith({
+    Set<String>? variables,
+    String? Function()? workspaceOf,
+  }) => McpProgram(
+    command: command,
+    arguments: arguments,
+    variables: variables ?? this.variables,
+    workspaceOf: workspaceOf == null ? this.workspaceOf : workspaceOf(),
+  );
+}
+
+/// An MCP server the user added: one with an address, or a [program].
+@immutable
+final class McpServer {
+  const McpServer({
+    required this.name,
+    required Uri this.url,
+    this.isEnabled = true,
+    this.agentIds,
+    this.hasCredential = false,
+    this.state = McpConnectionState.off,
+    this.toolCount = 0,
+    this.error,
+  }) : program = null,
+       step = null;
+
+  const McpServer.program({
+    required this.name,
+    required McpProgram this.program,
+    this.isEnabled = true,
+    this.agentIds,
+    this.hasCredential = false,
+    this.state = McpConnectionState.off,
+    this.toolCount = 0,
+    this.error,
+    this.step,
+  }) : url = null;
+
+  const McpServer._({
+    required this.name,
+    required this.url,
+    required this.program,
+    required this.isEnabled,
+    required this.agentIds,
+    required this.hasCredential,
+    required this.state,
+    required this.toolCount,
+    required this.error,
+    required this.step,
+  });
+
+  /// Lowercase identifier; part of the tool names.
+  final String name;
+
+  /// Null for a program.
+  final Uri? url;
+
+  /// Null for a server with an address.
+  final McpProgram? program;
+  final bool isEnabled;
+
+  /// Agents that may use it. Null means all, an empty set none.
+  final Set<String>? agentIds;
+
+  /// Whether something for it is in the keychain: a token, or the values of the
+  /// variables of a program.
+  final bool hasCredential;
+  final McpConnectionState state;
+  final int toolCount;
+  final String? error;
+
+  /// Where a program is on its way, while it is
+  /// [McpConnectionState.connecting].
+  final McpStep? step;
+
+  McpServer copyWith({
+    bool? isEnabled,
+    Set<String>? Function()? agentIds,
+    McpProgram? program,
+    bool? hasCredential,
+    McpConnectionState? state,
+    int? toolCount,
+    String? Function()? error,
+    McpStep? Function()? step,
+  }) => McpServer._(
+    name: name,
+    url: url,
+    program: program ?? this.program,
+    isEnabled: isEnabled ?? this.isEnabled,
+    agentIds: agentIds == null ? this.agentIds : agentIds(),
+    hasCredential: hasCredential ?? this.hasCredential,
+    state: state ?? this.state,
+    toolCount: toolCount ?? this.toolCount,
+    error: error == null ? this.error : error(),
+    step: step == null ? this.step : step(),
+  );
+}

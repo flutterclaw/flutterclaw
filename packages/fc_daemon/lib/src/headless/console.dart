@@ -46,6 +46,22 @@ quit                Ends the program.''';
   void say(String what, JsonMap details) =>
       _print(jsonEncode({'event': what, ...details}));
 
+  /// Allows the MCP servers of the configuration that are programs. On a phone
+  /// the owner agrees to each on its page. Here it is enough that commands are
+  /// allowed at all: whoever can write the configuration can also run one.
+  Future<void> allowPrograms() async {
+    final mcp = _node.runtime.mcp;
+    for (final server in mcp.servers) {
+      if (server.state != McpConnectionState.needsConsent) continue;
+      try {
+        await mcp.saveProgram(server);
+        say('mcp-program', {'name': server.name});
+      } on RuntimeRefusal catch (refusal) {
+        say('error', {'message': '${server.name}: ${refusal.detail}'});
+      }
+    }
+  }
+
   /// Returns whether to go on.
   Future<bool> run(String line) async {
     final [command, ...rest] = line.trim().split(RegExp(r'\s+'));

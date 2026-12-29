@@ -7,6 +7,7 @@ import 'agent.dart';
 import 'catalog.dart';
 import 'channel.dart';
 import 'cron.dart';
+import 'mcp_server.dart';
 import 'principal.dart';
 import 'prompt.dart';
 import 'tool.dart';
@@ -234,12 +235,32 @@ abstract interface class McpService {
   /// them. Empty until it was reached once; [reconnect] asks it again.
   List<ToolDescriptor> toolsFrom(String name);
 
-  /// Adds a server or replaces the one with the same name, and connects to it.
+  /// Adds a server with an address or replaces the one with the same name, and
+  /// connects to it. Of a program only `isEnabled` and `agentIds` are taken, and
+  /// a program that is not there already is refused: see [saveProgram].
   ///
   /// [credential] is a bearer token; it goes to the keychain. Without one, the
   /// stored token stays, unless the server moves to another address: a token
   /// belongs to the server it was given for. An empty one removes it.
   Future<McpServer> save(McpServer server, {String? credential});
+
+  /// Adds a server that is a program, or changes it, and allows it to run on this
+  /// phone. Called where the owner has just seen what will run, and nowhere
+  /// else: never for a client, an agent or a page.
+  ///
+  /// [values] are those of its variables. They go to the keychain. A variable
+  /// without one keeps the value it has, and an empty value removes it.
+  ///
+  /// Returns at once. What its command needs is installed in the background, and
+  /// then its tools are listed; see [McpServer.state].
+  Future<McpServer> saveProgram(
+    McpServer server, {
+    Map<String, String> values = const {},
+  });
+
+  /// The end of what the program of the server [name] wrote to its error output,
+  /// without its secrets. Text of strangers. Empty when there is none.
+  Future<String> programOutput(String name);
 
   /// Deletes the stored token and connects without it.
   Future<McpServer> removeCredential(String name);
@@ -261,7 +282,15 @@ abstract interface class ConfigService {
   /// Merges [patch] into the configuration; null removes a key. Refused with
   /// `revision_conflict` when [baseHash] is not the current hash, and with
   /// `invalid_params` when a value does not fit.
-  Future<ConfigSnapshot> patch(JsonMap patch, {String? baseHash});
+  ///
+  /// The programs under `mcp_servers` are refused as well, unless [byOwner]: they
+  /// run on the phone, so only the page on which the owner agrees to one may
+  /// write them.
+  Future<ConfigSnapshot> patch(
+    JsonMap patch, {
+    String? baseHash,
+    bool byOwner = false,
+  });
 
   /// JSON Schema of the configuration, with titles and descriptions.
   JsonMap get schema;

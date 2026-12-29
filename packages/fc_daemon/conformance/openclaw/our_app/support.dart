@@ -8,7 +8,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_phone/fc_phone.dart';
 import 'package:fc_phone/testing.dart';
 import 'package:fc_runtime/fc_runtime.dart'
-    show ShellCommand, ShellExecutor, ShellResult;
+    show ShellCommand, ShellExecutor, ShellOwner, ShellResult;
 
 /// An installation of the app without its screens: the real client and what
 /// it lends, on a phone that is made up.
@@ -119,6 +119,9 @@ final class _Keys implements KeyStore {
 final class HostShell implements ShellExecutor {
   @override
   bool get isReady => true;
+
+  @override
+  Future<void> forget(ShellOwner owner) async {}
 
   @override
   Future<ShellResult> run(

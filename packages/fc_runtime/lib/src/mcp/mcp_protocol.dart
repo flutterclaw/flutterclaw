@@ -88,6 +88,62 @@ final class StreamEra extends McpEra {
   const StreamEra() : super('2024-11-05');
 }
 
+/// What this app calls itself in front of servers.
+JsonMap clientInfoOf(String appVersion) => {
+  'name': 'FlutterClaw',
+  'version': appVersion,
+};
+
+/// The `_meta` of a request, or null when it needs none. Servers of the modern
+/// era want to know with every request who asks.
+JsonMap? requestMeta(McpEra? era, JsonMap clientInfo, {int? progressToken}) =>
+    era is! ModernEra && progressToken == null
+    ? null
+    : {
+        if (era is ModernEra) ...{
+          'io.modelcontextprotocol/protocolVersion': era.version,
+          'io.modelcontextprotocol/clientInfo': clientInfo,
+          'io.modelcontextprotocol/clientCapabilities':
+              const <String, Object?>{},
+        },
+        'progressToken': ?progressToken,
+      };
+
+/// The result in the answer [message]. An error in it is thrown.
+JsonMap resultOfAnswer(JsonMap message) {
+  final error = message.object('error');
+  if (error != null) {
+    throw McpServerError(
+      error.integer('code') ?? 0,
+      error.str('message') ?? 'unknown error',
+      data: error.object('data') ?? const {},
+    );
+  }
+  final result = message.object('result');
+  if (result == null) {
+    throw const McpTransportError('The server sent an invalid answer.');
+  }
+  if (result.str('resultType') == 'input_required') {
+    throw const McpTransportError(
+      'The server asks for more input in a way this app does not support.',
+      wasExecuted: false,
+    );
+  }
+  return result;
+}
+
+/// A version of the protocol that a server named and this app does not know.
+McpTransportError unknownVersion(String version) {
+  // Only a version is repeated: the model takes this sentence for ours.
+  final name = RegExp(r'^[0-9.-]{1,20}$').hasMatch(version)
+      ? 'version $version of the protocol'
+      : 'a version of the protocol';
+  return McpTransportError(
+    'The server speaks $name that this app does not know.',
+    wasExecuted: false,
+  );
+}
+
 /// Makes [value] fit into an HTTP header, encoding what would not survive.
 String encodeHeaderValue(String value) {
   final isPlain =

@@ -200,15 +200,15 @@ final class HostShell implements ShellExecutor {
   /// Until when deleting a home takes.
   Future<void>? patience;
 
-  LendableShell lentIn(Directory directory) => LendableShell(
-    executor: this,
-    forget: (owner) async {
-      await patience;
-      if (trouble case final trouble?) throw trouble;
-      forgotten.add(owner);
-    },
-    directory: directory.path,
-  );
+  LendableShell lentIn(Directory directory) =>
+      LendableShell(executor: this, forget: forget, directory: directory.path);
+
+  @override
+  Future<void> forget(ShellOwner owner) async {
+    await patience;
+    if (trouble case final trouble?) throw trouble;
+    forgotten.add(owner);
+  }
 
   @override
   Future<ShellResult> run(

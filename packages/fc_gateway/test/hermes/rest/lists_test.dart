@@ -221,7 +221,66 @@ void main() {
   });
 
   group('tool servers', () {
-    test('are added over HTTP only, and keep their token secret', () async {
+    test('that run a program are shown, and changed on the phone', () async {
+      final mcp = rest.phone.runtime.mcp;
+      await mcp.saveProgram(
+        const McpServer.program(
+          name: 'files',
+          program: McpProgram(
+            command: 'npx',
+            arguments: ['-y', 'some-server'],
+            variables: {'API_KEY'},
+          ),
+        ),
+        values: {'API_KEY': 'value-of-the-key'},
+      );
+      final list = await rest.ok('GET', '/api/mcp/servers');
+      final row = asJsonMap((list['servers']! as List<Object?>).single)!;
+      expect(row['transport'], 'stdio');
+      expect(row['url'], isNull);
+      expect(row['command'], 'npx');
+      expect(row['args'], ['-y', 'some-server']);
+      expect(row['env'], {'API_KEY': r'${API_KEY}'});
+      expect('$list', isNot(contains('value-of-the-key')));
+
+      Future<int> replace(JsonMap entry) async => (await rest.send(
+        'PUT',
+        '/api/mcp/servers',
+        body: {
+          'servers': {'files': entry},
+        },
+      )).status;
+      final same = {
+        for (final key in ['command', 'args', 'env']) key: row[key],
+      };
+      for (final change in <JsonMap>[
+        {'command': 'sh'},
+        {
+          'args': ['-y', 'other'],
+        },
+        {
+          'env': {'API_KEY': r'${API_KEY}', 'NODE_OPTIONS': '--require=/x'},
+        },
+        {
+          'env': {'API_KEY': 'mine'},
+        },
+      ]) {
+        expect(await replace({...same, ...change}), 400, reason: '$change');
+      }
+      expect(await replace({...same, 'enabled': false}), 200);
+      expect(mcp.servers.single.isEnabled, isFalse);
+      expect(mcp.servers.single.hasCredential, isTrue);
+      await rest.ok(
+        'PUT',
+        '/api/mcp/servers/files/enabled',
+        body: {'enabled': true},
+      );
+      expect(mcp.servers.single.isEnabled, isTrue);
+      await rest.ok('DELETE', '/api/mcp/servers/files');
+      expect(mcp.servers, isEmpty);
+    });
+
+    test('with an address are added, and keep their token secret', () async {
       final stdio = await rest.send(
         'POST',
         '/api/mcp/servers',

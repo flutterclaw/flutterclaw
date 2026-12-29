@@ -17,6 +17,9 @@ final class RealShell implements ShellExecutor {
       Directory('${root.path}/${owner.name}/tmp');
 
   @override
+  Future<void> forget(ShellOwner owner) async {}
+
+  @override
   bool get isReady => true;
 
   @override

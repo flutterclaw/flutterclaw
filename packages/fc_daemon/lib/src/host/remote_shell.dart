@@ -70,6 +70,10 @@ final class RemoteShell implements ShellExecutor {
     }
   }
 
+  @override
+  Future<void> forget(ShellOwner owner) =>
+      _host.run((host) async => host.shell?.forget(owner));
+
   static Stream<Object> Function(HostServices host) _execute(
     ShellCommand command,
     bool isTyped,

@@ -1,50 +1,99 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 import 'package:fc_core/fc_core.dart';
 
-import '../api/catalog.dart';
+import '../api/mcp_server.dart';
 import '../kernel/kernel.dart';
 import '../tools/net/address_guard.dart';
 
-/// The servers in the configuration, and their tokens in the keychain.
+/// The settings of a server that decide what runs on the phone.
+const List<String> programKeys = ['command', 'args', 'env', 'workspace'];
+
+/// The servers in the configuration, and their secrets in the keychain.
 ///
 /// A token belongs to one server. Its origin is stored next to it, so that a
 /// change of the address behind our back does not hand it to another server.
+///
+/// In the same way a program may only run as the owner has allowed it on this
+/// phone: the keychain has the fingerprint of what they saw together with the
+/// values of its variables. A configuration that came from elsewhere, such as a
+/// backup, therefore starts nothing by itself.
 final class McpSettings {
   const McpSettings(this._kernel);
 
   final Kernel _kernel;
 
+  JsonMap? _entryOf(String name) =>
+      asJsonMap(_kernel.config.value('mcp_servers'))?.object(name);
+
   /// All servers, by name.
   List<McpServer> get servers {
     final config = asJsonMap(_kernel.config.value('mcp_servers')) ?? const {};
-    final found = <McpServer>[];
-    for (final name in config.keys.toList()..sort()) {
-      final entry = config.object(name);
-      final url = Uri.tryParse(entry?.str('url') ?? '');
-      if (entry == null || url == null || url.host.isEmpty) continue;
-      found.add(
-        McpServer(
-          name: name,
-          url: url,
-          isEnabled: entry['enabled'] != false,
-          agentIds: entry['agents'] == null
-              ? null
-              : entry.strings('agents').toSet(),
-        ),
+    return [
+      for (final name in config.keys.toList()..sort())
+        if (config.object(name) case final entry?) ?_read(name, entry),
+    ];
+  }
+
+  static McpServer? _read(String name, JsonMap entry) {
+    final isEnabled = entry['enabled'] != false;
+    final agentIds = entry['agents'] == null
+        ? null
+        : entry.strings('agents').toSet();
+    final url = Uri.tryParse(entry.str('url') ?? '');
+    if (url != null && url.host.isNotEmpty) {
+      return McpServer(
+        name: name,
+        url: url,
+        isEnabled: isEnabled,
+        agentIds: agentIds,
       );
     }
-    return found;
+    final command = entry.text('command');
+    if (command == null) return null;
+    return McpServer.program(
+      name: name,
+      program: McpProgram(
+        command: command,
+        arguments: [for (final item in entry.list('args')) '$item'],
+        variables: (entry.object('env') ?? const {}).keys.toSet(),
+        workspaceOf: entry.text('workspace'),
+      ),
+      isEnabled: isEnabled,
+      agentIds: agentIds,
+    );
   }
 
   McpServer? find(String name) =>
       servers.where((server) => server.name == name).firstOrNull;
 
+  /// What tells [server] from another one with the same name: its address, or
+  /// what is started.
+  String identityOf(McpServer server) => switch (server.url) {
+    final url? => '$url',
+    null => _programIdentity(_entryOf(server.name) ?? const {}),
+  };
+
   static String _secretOf(String name) => 'mcp_token_$name';
+
+  /// The keychain entry with the consent for the program [name] and the values
+  /// of its variables.
+  static String programSecretOf(String name) => '$_programSecret$name';
 
   static String _originKeyOf(String name) => 'mcp.origin.$name';
 
-  bool hasCredential(McpServer server) =>
-      _kernel.storage.read(_originKeyOf(server.name)) ==
-      originOfServer(server.url);
+  // Tokens
+
+  bool hasCredential(McpServer server) => switch (server.url) {
+    final url? =>
+      _kernel.storage.read(_originKeyOf(server.name)) == originOfServer(url),
+    null =>
+      server.program!.variables.isNotEmpty &&
+          (isAllowed(server) ||
+              _kernel.storage.read(_originKeyOf(server.name)) ==
+                  '$_waiting${identityOf(server)}'),
+  };
 
   Future<String?> credentialFor(McpServer server) async => hasCredential(server)
       ? await _kernel.host.secrets.read(_secretOf(server.name))
@@ -53,6 +102,7 @@ final class McpSettings {
   Future<void> forgetCredential(String name) async {
     _kernel.storage.write(_originKeyOf(name), null);
     await _kernel.host.secrets.delete(_secretOf(name));
+    await _kernel.host.secrets.delete(programSecretOf(name));
   }
 
   Future<void> storeCredential(String name, Uri url, String token) async {
@@ -61,7 +111,131 @@ final class McpSettings {
     await _kernel.host.secrets.write(_secretOf(name), token);
     _kernel.storage.write(_originKeyOf(name), originOfServer(url));
   }
+
+  // Programs
+
+  /// Whether the owner has allowed the program as it is configured now.
+  bool isAllowed(McpServer server) =>
+      _kernel.storage.read(_originKeyOf(server.name)) == identityOf(server);
+
+  /// Writes the program of [server] into the configuration and allows it.
+  /// Variables without one of [values] keep what they had.
+  Future<void> storeProgram(
+    McpServer server,
+    Map<String, String> values,
+  ) async {
+    final name = server.name;
+    final program = server.program!;
+    final before = _entryOf(name) ?? const <String, Object?>{};
+    final oldNames = before.object('env') ?? const {};
+    final kept = await _valuesOf(name, before);
+    _kernel.storage.write(_originKeyOf(name), null);
+    await _kernel.config.patch(byOwner: true, {
+      'mcp_servers': {
+        name: {
+          'url': null,
+          'command': program.command,
+          'args': program.arguments,
+          'env': {
+            for (final old in oldNames.keys)
+              if (!program.variables.contains(old)) old: null,
+            for (final variable in program.variables) variable: '\${$variable}',
+          },
+          'workspace': program.workspaceOf,
+          'enabled': server.isEnabled,
+          'agents': server.agentIds?.toList(),
+        },
+      },
+    });
+    final all =
+        {
+          // What somebody wrote into the configuration by hand.
+          for (final MapEntry(:key, :value) in oldNames.entries)
+            if (!_reference.hasMatch('$value')) key: '$value',
+          ...?kept,
+          ...values,
+        }..removeWhere(
+          (name, value) => value.isEmpty || !program.variables.contains(name),
+        );
+    final identity = identityOf(server);
+    await _kernel.host.secrets.write(
+      programSecretOf(name),
+      jsonEncode({'program': identity, 'values': all}),
+    );
+    await _kernel.host.secrets.delete(_secretOf(name));
+    _kernel.storage.write(_originKeyOf(name), identity);
+  }
+
+  /// The environment of the program [server], or null when the owner has not
+  /// allowed it on this phone.
+  Future<Map<String, String>?> environmentOf(McpServer server) async {
+    final entry = _entryOf(server.name);
+    if (entry == null || !isAllowed(server)) return null;
+    final values = await _valuesOf(server.name, entry);
+    if (values == null) {
+      // The keychain did not come along to this phone, so ask again.
+      _kernel.storage.write(_originKeyOf(server.name), null);
+    }
+    return values;
+  }
+
+  /// The values for the variables of [entry]: those in the keychain, and what
+  /// somebody wrote into the configuration by hand. Null without consent for
+  /// exactly this program.
+  Future<Map<String, String>?> _valuesOf(String name, JsonMap entry) async {
+    final stored = tryDecodeJsonObject(
+      await _kernel.host.secrets.read(programSecretOf(name)) ?? '',
+    );
+    if (stored == null || stored.str('program') != _programIdentity(entry)) {
+      return null;
+    }
+    final secrets = stored.object('values') ?? const {};
+    final values = <String, String>{};
+    for (final MapEntry(:key, :value)
+        in (entry.object('env') ?? const {}).entries) {
+      if (!isVariableName(key)) continue;
+      var isKnown = true;
+      final text = '$value'.replaceAllMapped(_reference, (match) {
+        final secret = secrets[match[1]!];
+        if (secret == null) isKnown = false;
+        return '${secret ?? ''}';
+      });
+      if (isKnown) values[key] = text;
+    }
+    return values;
+  }
+
+  static final RegExp _reference = RegExp(r'\$\{([A-Za-z_][A-Za-z0-9_]*)\}');
 }
+
+const String _waiting = 'waiting:';
+const String _programSecret = 'mcp_program_';
+
+String _programIdentity(JsonMap entry) {
+  final parts = canonicalJson([for (final key in programKeys) entry[key]]);
+  return 'program:${sha256.convert(utf8.encode(parts))}';
+}
+
+/// What to store for a program that was brought over and that the owner still
+/// has to allow: the start of the name of its keychain entry and its value with
+/// [values], and what `mcp.origin` of the server says.
+({String key, String value, String origin}) waitingProgram(
+  JsonMap entry,
+  Map<String, String> values,
+) {
+  final identity = _programIdentity(entry);
+  return (
+    key: _programSecret,
+    value: jsonEncode({'program': identity, 'values': values}),
+    origin: '$_waiting$identity',
+  );
+}
+
+/// Whether a program may get a variable with this name. Those of the loader and
+/// of PRoot would change what runs the sandbox, and not only what is in it.
+bool isVariableName(String name) =>
+    RegExp(r'^[A-Za-z_][A-Za-z0-9_]{0,199}$').hasMatch(name) &&
+    !name.startsWith(RegExp('LD_|PROOT_'));
 
 String originOfServer(Uri url) => '${url.scheme}://${url.host}:${url.port}';
 

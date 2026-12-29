@@ -110,7 +110,9 @@ JsonMap mcpServerStatus(McpServer server) => {
   'name': server.name,
   'status': switch (server.state) {
     _ when !server.isEnabled => 'disabled',
-    McpConnectionState.off => 'configured',
+    McpConnectionState.off ||
+    McpConnectionState.needsConsent ||
+    McpConnectionState.needsLinux => 'configured',
     McpConnectionState.connecting => 'connecting',
     McpConnectionState.ready => 'connected',
     McpConnectionState.needsLogin => 'failed',

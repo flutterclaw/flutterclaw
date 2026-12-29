@@ -4,9 +4,7 @@ import 'dart:io';
 import 'package:fc_core/fc_core.dart';
 import 'package:logging/logging.dart';
 
-import '../api/catalog.dart';
-import '../api/event.dart';
-import '../api/host.dart';
+import '../api/mcp_server.dart';
 import '../api/runtime.dart';
 import '../api/tool.dart';
 import '../kernel/kernel.dart';
@@ -16,10 +14,15 @@ import '../tools/net/safe_http.dart';
 import 'mcp_catalog.dart';
 import 'mcp_connection.dart';
 import 'mcp_link.dart';
+import 'mcp_listing.dart';
+import 'mcp_process.dart';
 import 'mcp_protocol.dart';
+import 'mcp_sandbox.dart';
+import 'mcp_server_check.dart';
 import 'mcp_settings.dart';
 import 'mcp_tool.dart';
 import 'mcp_tools.dart';
+import 'mcp_watch.dart';
 
 final Logger _log = Logger('fc.mcp');
 
@@ -36,14 +39,12 @@ abstract interface class McpToolSource {
 /// The MCP servers the user added.
 ///
 /// The servers are read from the configuration whenever they are needed, and
-/// connections are made on first use, so a server nobody uses costs nothing.
+/// connections are made on first use, so a server nobody uses costs nothing. The
+/// same goes for those that are programs: they start on first use.
 final class LocalMcp implements McpService, McpToolSource {
   LocalMcp(this._kernel, {this._givenHttp});
 
   static const Duration _patience = Duration(seconds: 6);
-  static const Duration _defaultTtl = Duration(minutes: 15);
-  static const int _maxTools = 400;
-  static const int _maxPages = 40;
 
   final Kernel _kernel;
   final SafeHttp? _givenHttp;
@@ -52,43 +53,53 @@ final class LocalMcp implements McpService, McpToolSource {
       SafeHttp(userAgent: 'FlutterClaw/${_kernel.identity.version}');
   late final McpSettings _settings = McpSettings(_kernel);
   late final McpCatalog _catalog = McpCatalog(_kernel);
+  late final McpSandbox _sandbox = McpSandbox(_kernel, _settings);
   late final McpTools _tools = McpTools(_kernel, _settings, _catalog, _call);
 
   final Map<String, McpLink> _links = {};
   final CancelToken _life = CancelToken();
-  StreamSubscription<RuntimeEvent>? _events;
-  StreamSubscription<DeviceStatus>? _status;
-  bool _wasOnline = true;
+  late final McpWatch _watch = McpWatch(
+    _kernel,
+    hasLinux: () => _sandbox.isReady,
+    onConfig: _dropUnused,
+    onLinux: _onLinux,
+    onOnline: _forgive,
+    onRest: () => unawaited(_sandbox.rest()),
+  );
 
   /// Follows changes of the configuration and of the network. Everything else
   /// works without it.
-  void start() {
-    _wasOnline = _kernel.host.status.isOnline;
-    _status ??= _kernel.host.statusChanges.listen(_onStatus);
-    _events ??= _kernel.events.stream.listen((event) {
-      if (event case CatalogChanged(catalog: Catalog.config)) _dropUnused();
-    });
+  void start() => _watch.start();
+
+  void _onLinux(bool isReady) {
+    if (isReady) _forgive();
+    _kernel.toolsChanged();
+    if (isReady) _learnPrograms();
   }
 
-  /// What failed without a network says nothing about the servers.
-  void _onStatus(DeviceStatus status) {
-    if (status.isOnline && !_wasOnline) {
-      for (final link in _links.values) {
-        link.failures = 0;
+  /// What failed before says nothing about the servers any more.
+  void _forgive() {
+    for (final link in _links.values) {
+      link.failures = 0;
+      if (link.client case final McpProcess process) process.forgive();
+    }
+  }
+
+  /// Asks the programs that waited for Linux for their tools.
+  void _learnPrograms() {
+    for (final server in _settings.servers) {
+      if (server.program != null &&
+          server.isEnabled &&
+          _isWorthAsking(server, _kernel.now)) {
+        unawaited(_refreshQuietly(server.name));
       }
     }
-    _wasOnline = status.isOnline;
   }
 
   /// Ends all connections and stops requests that are under way.
   Future<void> stop() async {
-    await _status?.cancel();
-    _status = null;
-    await _events?.cancel();
-    _events = null;
-    await Future.wait([
-      for (final link in _links.values) link.connection.close(),
-    ]);
+    await _watch.stop();
+    await Future.wait([for (final link in _links.values) link.client.close()]);
     _links.clear();
     _life.cancel('The app is closing.');
     _http.close();
@@ -104,13 +115,10 @@ final class LocalMcp implements McpService, McpToolSource {
   @override
   Future<McpServer> save(McpServer server, {String? credential}) async {
     final name = server.name;
-    if (!RegExp(r'^[a-z0-9][a-z0-9_-]{0,63}$').hasMatch(name)) {
-      throw invalid(
-        'name',
-        'The name may only contain lowercase letters, digits, - and _.',
-      );
-    }
-    final problem = refusalOfUrl(server.url, isTrusted: true);
+    checkServerName(name);
+    final url = server.url;
+    if (url == null) return _saveChoices(server, credential);
+    final problem = refusalOfUrl(url, isTrusted: true);
     if (problem != null) throw invalid('url', problem);
     final token = credential?.trim();
     if (token != null && !RegExp(r'^[\x21-\x7e]*$').hasMatch(token)) {
@@ -122,10 +130,9 @@ final class LocalMcp implements McpService, McpToolSource {
     final willHaveToken =
         (token?.isNotEmpty ?? false) ||
         (keepsToken &&
-            originOfServer(before.url) == originOfServer(server.url));
-    if (willHaveToken &&
-        server.url.isScheme('http') &&
-        !isNearbyServer(server.url)) {
+            before.url != null &&
+            originOfServer(before.url!) == originOfServer(url));
+    if (willHaveToken && url.isScheme('http') && !isNearbyServer(url)) {
       throw invalid(
         'url',
         'A token may only be sent over https, or to a server in the local '
@@ -135,14 +142,15 @@ final class LocalMcp implements McpService, McpToolSource {
     await _kernel.config.patch({
       'mcp_servers': {
         name: {
-          'url': '${server.url}',
+          for (final key in programKeys) key: null,
+          'url': '$url',
           'enabled': server.isEnabled,
           'agents': server.agentIds?.toList(),
         },
       },
     });
     if (token != null && token.isNotEmpty) {
-      await _settings.storeCredential(name, server.url, token);
+      await _settings.storeCredential(name, url, token);
     } else if (token != null || !willHaveToken) {
       await _settings.forgetCredential(name);
     }
@@ -153,17 +161,90 @@ final class LocalMcp implements McpService, McpToolSource {
     } else {
       _kernel.toolsChanged();
     }
-    return _view(
-      _settings.find(name) ?? (throw notFound('name', 'No server "$name".')),
-    );
+    return _view(_required(name));
+  }
+
+  /// What anybody who may change settings can change about a program.
+  Future<McpServer> _saveChoices(McpServer server, String? credential) async {
+    final name = server.name;
+    if (credential != null) {
+      throw invalid(
+        'credential',
+        'The variables of a program are only changed in the app on the phone.',
+      );
+    }
+    final before = _settings.find(name);
+    if (before?.program == null || !before!.program!.isSame(server.program!)) {
+      throw invalid(
+        'command',
+        'A server that is started by a command is only added or changed in the '
+            'app on the phone.',
+      );
+    }
+    await _kernel.config.patch({
+      'mcp_servers': {
+        name: {
+          'enabled': server.isEnabled,
+          'agents': server.agentIds?.toList(),
+        },
+      },
+    });
+    if (!server.isEnabled) await _unlink(name);
+    _learn(name);
+    return _view(_required(name));
   }
 
   @override
-  Future<void> remove(String name) async {
-    if (_settings.find(name) == null) {
-      throw notFound('name', 'No server "$name".');
-    }
+  Future<McpServer> saveProgram(
+    McpServer server, {
+    Map<String, String> values = const {},
+  }) async {
+    final name = server.name;
+    checkServerName(name);
+    checkProgram(server.program!, values);
     await _unlink(name);
+    await _settings.storeProgram(server, values);
+    _learn(name);
+    return _view(_required(name));
+  }
+
+  /// Finds out in the background what a program offers, if that is not known.
+  void _learn(String name) {
+    final server = _required(name);
+    _kernel.toolsChanged();
+    if (server.isEnabled &&
+        _settings.isAllowed(server) &&
+        _sandbox.isReady &&
+        _known(server) == null) {
+      unawaited(_refreshQuietly(name));
+    }
+  }
+
+  @override
+  Future<String> programOutput(String name) async {
+    final server = _required(name);
+    if (server.program == null || !_settings.isAllowed(server)) return '';
+    var output = await _sandbox.outputOf(name);
+    final values = await _settings.environmentOf(server) ?? const {};
+    for (final value in values.values) {
+      if (value.length >= 4) output = output.replaceAll(value, '[redacted]');
+    }
+    return redactSecrets(output);
+  }
+
+  McpServer _required(String name) =>
+      _settings.find(name) ?? (throw notFound('name', 'No server "$name".'));
+
+  StoredTools? _known(McpServer server) =>
+      _catalog.of(server.name, _settings.identityOf(server));
+
+  @override
+  Future<void> remove(String name) async {
+    final server = _required(name);
+    await _unlink(name);
+    // First, because it can fail and be repeated: the next server with this name
+    // must not find the files of this one.
+    if (server.program != null) await _sandbox.forget(name);
     await _kernel.config.patch({
       'mcp_servers': {name: null},
     });
@@ -179,17 +260,20 @@ final class LocalMcp implements McpService, McpToolSource {
 
   @override
   Future<McpServer> removeCredential(String name) async {
-    final server = _settings.find(name);
-    if (server == null) throw notFound('name', 'No server "$name".');
-    return save(server, credential: '');
+    return save(_required(name), credential: '');
   }
 
   @override
   Future<McpServer> reconnect(String name) async {
-    final server = _settings.find(name);
-    if (server == null) throw notFound('name', 'No server "$name".');
+    final server = _required(name);
     await _unlink(name);
-    if (server.isEnabled) await _refreshQuietly(name);
+    if (server.program == null) {
+      if (server.isEnabled) await _refreshQuietly(name);
+    } else if (server.isEnabled && _isRunnable(server)) {
+      _linkOf(server, looksForNew: true);
+      // Nobody waits longer: a download can take minutes.
+      await _within(_refreshQuietly(name), _life);
+    }
     return _view(server);
   }
 
@@ -204,8 +288,7 @@ final class LocalMcp implements McpService, McpToolSource {
 
   @override
   List<ToolDescriptor> toolsFrom(String name) {
-    final server = _settings.find(name);
-    if (server == null) throw notFound('name', 'No server "$name".');
+    final server = _required(name);
     return [
       for (final tool in _tools.of([server])) tool.descriptor,
     ];
@@ -223,10 +306,15 @@ final class LocalMcp implements McpService, McpToolSource {
           _refreshQuietly(server.name),
     ];
     if (due.isEmpty) return;
+    await _within(Future.wait(due), cancel);
+  }
+
+  /// Waits for [work], but not longer than a person would.
+  static Future<void> _within(Future<void> work, CancelToken cancel) async {
     final deadline = Completer<void>();
     final timer = Timer(_patience, deadline.complete);
     try {
-      await cancel.race(Future.any([Future.wait(due), deadline.future]));
+      await cancel.race(Future.any([work, deadline.future]));
     } finally {
       timer.cancel();
     }
@@ -235,14 +323,22 @@ final class LocalMcp implements McpService, McpToolSource {
   /// A list that is merely old waits until the phone has energy to spare; one
   /// that turned out to be wrong does not. Without a network nothing is asked,
   /// except of a server on this phone.
+  ///
+  /// The list of a program is never old: starting it costs more than an answer
+  /// is worth, so it is asked again when it runs anyway.
   bool _isWorthAsking(McpServer server, DateTime now) {
-    if (!_kernel.host.status.isOnline && !_isOnThisPhone(server.url)) {
-      return false;
-    }
-    final known = _catalog.of(server.name, server.url);
+    final url = server.url;
+    if (url == null && !_isRunnable(server)) return false;
+    final known = _known(server);
+    final needsNetwork = url == null ? known == null : !_isOnThisPhone(url);
+    if (needsNetwork && !_kernel.host.status.isOnline) return false;
     if (known == null || known.isExpired) return true;
+    if (url == null) return false;
     return known.isStale(now) && _kernel.energy.state.limits.runsMaintenance;
   }
+
+  bool _isRunnable(McpServer server) =>
+      _sandbox.isReady && _settings.isAllowed(server);
 
   static bool _isOnThisPhone(Uri url) =>
       url.host == 'localhost' ||
@@ -264,7 +360,7 @@ final class LocalMcp implements McpService, McpToolSource {
     }
     final link = _linkOf(server);
     try {
-      final result = await link.connection.request(
+      final result = await link.client.request(
         'tools/call',
         {'name': definition.name, 'arguments': arguments},
         headers: {
@@ -277,6 +373,11 @@ final class LocalMcp implements McpService, McpToolSource {
         onProgress: onProgress,
       );
       _setState(link, McpConnectionState.ready);
+      // It runs now, so its list costs nothing.
+      if (server.program != null &&
+          (_known(server)?.isStale(_kernel.now) ?? true)) {
+        unawaited(_refreshQuietly(name));
+      }
       return result;
     } on McpServerError catch (error) {
       // The tool is gone or has other arguments by now.
@@ -305,7 +406,13 @@ final class LocalMcp implements McpService, McpToolSource {
   Future<void> _refresh(McpServer server, McpLink link) async {
     _setState(link, McpConnectionState.connecting);
     try {
-      final stored = await _list(server, link);
+      final stored = await listTools(
+        link.client,
+        identity: link.identity,
+        name: server.name,
+        now: _kernel.now,
+        cancel: _life,
+      );
       if (!identical(_links[server.name], link)) return;
       link.failures = 0;
       final isChanged = _catalog.save(server.name, stored);
@@ -324,74 +431,58 @@ final class LocalMcp implements McpService, McpToolSource {
     }
   }
 
-  Future<StoredTools> _list(McpServer server, McpLink link) async {
-    final tools = <McpToolDefinition>[];
-    final seen = <String>{};
-    var ttl = _defaultTtl;
-    String? cursor;
-    for (var page = 0; page < _maxPages; page++) {
-      final result = await link.connection.request('tools/list', {
-        'cursor': ?cursor,
-      }, cancel: _life);
-      for (final json in result.objects('tools')) {
-        final tool = McpToolDefinition(json);
-        if (!tool.isUsable ||
-            headerParameters(tool.schema) == null ||
-            !seen.add(tool.name)) {
-          _log.info('${server.name} offers a tool that cannot be used');
-          continue;
-        }
-        if (tools.length < _maxTools) tools.add(tool);
-      }
-      if (result.integer('ttlMs') case final milliseconds?) {
-        ttl = Duration(
-          milliseconds: milliseconds.clamp(
-            const Duration(minutes: 1).inMilliseconds,
-            const Duration(days: 1).inMilliseconds,
-          ),
-        );
-      }
-      final next = result.text('nextCursor');
-      if (next == null || next == cursor || tools.length >= _maxTools) break;
-      cursor = next;
-    }
-    return StoredTools(
-      url: '${server.url}',
-      tools: tools,
-      listedAt: _kernel.now,
-      ttl: ttl,
-    );
-  }
-
   // Connections
 
-  McpLink _linkOf(McpServer server) {
+  /// [looksForNew] is for a program that is started anew.
+  McpLink _linkOf(McpServer server, {bool looksForNew = false}) {
+    final identity = _settings.identityOf(server);
     final known = _links[server.name];
-    if (known != null && known.connection.url == server.url) return known;
-    if (known != null) unawaited(known.connection.close());
-    return _links[server.name] = McpLink(
-      McpConnection(
-        url: server.url,
+    if (known != null && known.identity == identity) return known;
+    if (known != null) unawaited(known.client.close());
+    void onToolsChanged() => _catalog.expire(server.name);
+    late final McpLink link;
+    link = McpLink(switch (server.url) {
+      final url? => McpConnection(
+        url: url,
         http: _http,
         credential: () => _settings.credentialFor(server),
         appVersion: _kernel.identity.version,
-        onToolsChanged: () => _catalog.expire(server.name),
+        onToolsChanged: onToolsChanged,
       ),
-    );
+      null => McpProcess(
+        server,
+        sandbox: _sandbox,
+        clock: _kernel.clock,
+        appVersion: _kernel.identity.version,
+        onToolsChanged: onToolsChanged,
+        onStep: (step) => _setStep(link, step),
+        looksForNew: looksForNew,
+      ),
+    }, identity);
+    return _links[server.name] = link;
+  }
+
+  /// Tells the page what a program does that nobody has used yet. Later starts
+  /// are short and are no news.
+  void _setStep(McpLink link, McpStep? step) {
+    link.step = step;
+    if (link.refresh != null && step != null && !_life.isCancelled) {
+      _kernel.toolsChanged();
+    }
   }
 
   Future<void> _unlink(String name) async {
     final link = _links.remove(name);
-    await link?.connection.close();
+    await link?.client.close();
   }
 
   void _dropUnused() {
     final wanted = {
       for (final server in _settings.servers)
-        if (server.isEnabled) server.name: server.url,
+        if (server.isEnabled) server.name: _settings.identityOf(server),
     };
     for (final MapEntry(:key, :value) in _links.entries.toList()) {
-      if (wanted[key] != value.connection.url) unawaited(_unlink(key));
+      if (wanted[key] != value.identity) unawaited(_unlink(key));
     }
   }
 
@@ -415,18 +506,28 @@ final class LocalMcp implements McpService, McpToolSource {
 
   McpServer _view(McpServer server) {
     final link = _links[server.name];
-    final tools = _catalog.of(server.name, server.url)?.tools;
-    return McpServer(
-      name: server.name,
-      url: server.url,
-      isEnabled: server.isEnabled,
-      agentIds: server.agentIds,
+    final tools = _known(server)?.tools;
+    final state = !server.isEnabled
+        ? McpConnectionState.off
+        : server.program == null
+        ? link?.state ?? McpConnectionState.off
+        : _stateOfProgram(server, link);
+    return server.copyWith(
       hasCredential: _settings.hasCredential(server),
-      state: server.isEnabled
-          ? link?.state ?? McpConnectionState.off
-          : McpConnectionState.off,
+      state: state,
       toolCount: tools?.length ?? 0,
-      error: link?.error,
+      error: () => link?.error,
+      step: () => state == McpConnectionState.connecting ? link?.step : null,
     );
+  }
+
+  McpConnectionState _stateOfProgram(McpServer server, McpLink? link) {
+    if (!_settings.isAllowed(server)) return McpConnectionState.needsConsent;
+    if (!_sandbox.isReady) return McpConnectionState.needsLinux;
+    return switch (link?.state) {
+      null || McpConnectionState.off when _known(server) != null =>
+        McpConnectionState.ready,
+      final state => state ?? McpConnectionState.off,
+    };
   }
 }

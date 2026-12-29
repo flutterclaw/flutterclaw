@@ -310,36 +310,6 @@ final class ApprovalRule {
   );
 }
 
-enum McpConnectionState { off, connecting, ready, needsLogin, failed }
-
-/// An MCP server the user added. Only HTTP servers are supported: a phone app
-/// cannot start other programs.
-@immutable
-final class McpServer {
-  const McpServer({
-    required this.name,
-    required this.url,
-    this.isEnabled = true,
-    this.agentIds,
-    this.hasCredential = false,
-    this.state = McpConnectionState.off,
-    this.toolCount = 0,
-    this.error,
-  });
-
-  /// Lowercase identifier; part of the tool names.
-  final String name;
-  final Uri url;
-  final bool isEnabled;
-
-  /// Agents that may use it. Null means all, an empty set none.
-  final Set<String>? agentIds;
-  final bool hasCredential;
-  final McpConnectionState state;
-  final int toolCount;
-  final String? error;
-}
-
 /// How an account at a model provider can be connected.
 enum ProviderAuth { none, apiKey, browser, deviceCode }
 
