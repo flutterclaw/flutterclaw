@@ -20,6 +20,12 @@ final class FakePlayer implements Player {
   final List<MediaKey> pressed = [];
   final List<Duration> sought = [];
 
+  /// What plays. Null for nothing, or another app.
+  SoundNow? current;
+
+  /// How long everything is that is played.
+  Duration? length = const Duration(minutes: 3);
+
   /// Null where the phone cannot tell.
   double? level = 0.5;
 
@@ -31,6 +37,7 @@ final class FakePlayer implements Player {
       of: PhoneAbility.media,
     );
     played.add((source: source, title: title, artist: artist));
+    current = SoundNow(isPlaying: true, title: title, length: length);
   }
 
   @override
@@ -56,6 +63,14 @@ final class FakePlayer implements Player {
       of: PhoneAbility.media,
     );
     pressed.add(key);
+    switch (key) {
+      case MediaKey.stop:
+        current = null;
+      case MediaKey.play || MediaKey.pause:
+        _become(isPlaying: key == MediaKey.play);
+      case _:
+        break;
+    }
   }
 
   @override
@@ -66,6 +81,24 @@ final class FakePlayer implements Player {
       of: PhoneAbility.media,
     );
     sought.add(place);
+    _become(place: place);
+  }
+
+  void _become({bool? isPlaying, Duration? place}) {
+    final now = current;
+    if (now == null) return;
+    current = SoundNow(
+      isPlaying: isPlaying ?? now.isPlaying,
+      title: now.title,
+      place: place ?? now.place,
+      length: now.length,
+    );
+  }
+
+  @override
+  Future<SoundNow?> now() async {
+    await _control.enter('player.now', of: PhoneAbility.media);
+    return current;
   }
 
   @override

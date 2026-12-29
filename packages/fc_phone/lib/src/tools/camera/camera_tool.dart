@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
 
@@ -16,6 +18,7 @@ final class CameraTool extends PhoneTool {
   const CameraTool();
 
   static const int _maxSize = 1600;
+  static const int _maxCodes = 20;
 
   /// In seconds. The camera of iOS takes no longer ones either.
   static const int _maxVideo = 600;
@@ -74,7 +77,7 @@ final class CameraTool extends PhoneTool {
             'Pictures; you see them and they are saved in the workspace. '
             'take: the user takes a photo. snap: the camera takes one by '
             'itself. scan: the user points at a QR code or barcode. read_code: '
-            'the code in a picture of the workspace. photos: the newest of '
+            'all codes in a picture of the workspace. photos: the newest of '
             'their library. pick: they choose. All but photos and read_code '
             'need the app on screen.',
         parameters: schema(
@@ -84,6 +87,10 @@ final class CameraTool extends PhoneTool {
             'video': boolean('take: a video instead'),
             'seconds': integer('take: the longest a video may be, to 600'),
             'limit': integer('photos, pick: 1 to 5, default 1'),
+            'original': boolean(
+              'pick: the files as they are, to upload or send in full size; '
+              'you do not see them',
+            ),
             'path': string('read_code: the picture'),
           },
           required: ['action'],
@@ -146,12 +153,21 @@ final class CameraTool extends PhoneTool {
           args.require('path', max: 1024),
         );
         final found = await request.wait(
-          request.phone.camera.readCode(picture),
+          request.phone.camera.readCodes(picture),
         );
-        if (found == null) {
+        if (found.isEmpty) {
           return const ToolResult(text: 'No code was found in this picture.');
         }
-        return answer({'text': cut(found.text, 4000), 'format': found.format});
+        return answer({
+          'codes': [
+            for (final code in found.take(_maxCodes))
+              withoutNulls({
+                'text': cut(code.text, 4000),
+                'format': code.format,
+              }),
+          ],
+          if (found.length > _maxCodes) 'more': found.length - _maxCodes,
+        });
       case 'photos':
         await request.need(PhoneAbility.photos);
         final latest = await request.wait(
@@ -169,8 +185,13 @@ final class CameraTool extends PhoneTool {
               : null,
         );
       default:
+        final original = args.flag('original') ?? false;
         final picked = await request.wait(
-          request.phone.photos.pick(limit: limit, maxSize: _maxSize),
+          request.phone.photos.pick(
+            limit: limit,
+            maxSize: _maxSize,
+            original: original,
+          ),
           discard: _discardAll,
         );
         return _pictures(
@@ -178,6 +199,11 @@ final class CameraTool extends PhoneTool {
           picked,
           stem: 'photo',
           none: 'The user closed the picker without choosing.',
+          isOriginal: original,
+          note: original
+              ? 'These are the original files, which can say where they were '
+                    'taken. You have not seen them.'
+              : null,
         );
     }
   }
@@ -200,6 +226,7 @@ final class CameraTool extends PhoneTool {
     required String stem,
     required String none,
     String? note,
+    bool isOriginal = false,
     int maxBytes = maxIncomingBytes,
   }) async {
     if (files.isEmpty) return ToolResult(text: none);
@@ -209,9 +236,23 @@ final class CameraTool extends PhoneTool {
       folder: _folder,
       stem: stem,
       maxBytes: maxBytes,
+      // They can be huge, and in a format that no model reads.
+      isLookedAt: !isOriginal,
     );
+    final isReduced =
+        !isOriginal &&
+        files.any((file) => max(file.width ?? 0, file.height ?? 0) == _maxSize);
+    final notes = [
+      ?note,
+      if (isReduced)
+        'Made smaller, to $_maxSize pixels. pick with original gives a photo '
+            'as it is.',
+    ];
     return ToolResult(
-      text: canonicalJson({'files': taken.files, 'note': ?note}),
+      text: canonicalJson({
+        'files': taken.files,
+        if (notes.isNotEmpty) 'note': notes.join(' '),
+      }),
       media: taken.media,
     );
   }
@@ -277,6 +318,21 @@ final class CameraTool extends PhoneTool {
         ),
         lines: [pictures],
         always: (scope: 'photos', label: say('looking at your newest photos')),
+      ),
+      // It says more about the photo than anybody sees in it.
+      _ when args.flag('original') ?? false => card(
+        say,
+        say('Ask you for original photos'),
+        operation: action,
+        explanation: say(
+          'You choose, or close the photos. It gets the files as they are, in '
+          'full size. They can say where and when a photo was taken.',
+        ),
+        lines: [pictures],
+        always: (
+          scope: 'pick original',
+          label: say('asking you for original photos'),
+        ),
       ),
       _ => card(
         say,

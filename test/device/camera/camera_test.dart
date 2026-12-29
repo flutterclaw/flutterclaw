@@ -2,15 +2,19 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_native/testing.dart';
 import 'package:fc_phone/fc_phone.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/device/camera/camera.dart';
 import 'package:flutterclaw/device/camera/camera_hardware.dart';
 import 'package:flutterclaw/device/camera/capture_show.dart';
+import 'package:flutterclaw/device/camera/photos.dart';
 import 'package:flutterclaw/device/camera/picker.dart';
 import 'package:flutterclaw/device/camera/picture_files.dart';
+import 'package:flutterclaw/device/camera/scan_formats.dart';
 import 'package:flutterclaw/device/camera/temp_files.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 
 final class _Session implements CameraSession {
   _Session(this.folder, this.log);
@@ -88,6 +92,8 @@ final class _Stage implements CameraStage {
 final class _Picker implements SystemPicker {
   Picked? photo;
   final List<Duration?> lengths = [];
+  List<Picked> chosen = [];
+  (int?, int?)? asked;
 
   @override
   Future<Picked?> takePhoto({
@@ -104,9 +110,12 @@ final class _Picker implements SystemPicker {
   @override
   Future<List<Picked>> choosePhotos({
     required int limit,
-    required int maxSize,
-    required int quality,
-  }) async => [];
+    int? maxSize,
+    int? quality,
+  }) async {
+    asked = (maxSize, quality);
+    return chosen;
+  }
 }
 
 void main() {
@@ -136,6 +145,50 @@ void main() {
     isOnScreen: () => isOnScreen,
     isMicrophoneInUse: () => isHearing,
   );
+
+  test('an original photo stays as it is, in any format', () async {
+    final photos = DevicePhotos(
+      device: FakeDevice(),
+      picker: picker,
+      files: PictureFiles(TemporaryFiles(base: () async => folder)),
+      abilities: {PhoneAbility.photos},
+      isOnScreen: () => isOnScreen,
+    );
+    final bytes = [0, 0, 0, 24, ...'ftypheic place'.codeUnits, 1, 2, 3];
+    Picked put(String name) {
+      final file = File('${folder.path}/$name')..writeAsBytesSync(bytes);
+      return Picked(file.path, name: name);
+    }
+
+    picker.chosen = [put('IMG_1.HEIC')];
+    final original = (await photos.pick(original: true)).single;
+    expect(picker.asked, (null, null));
+    expect((original.mimeType, original.name), ('image/heic', 'IMG_1.HEIC'));
+    expect(File(original.path).readAsBytesSync(), bytes);
+
+    // Where it was taken cannot be removed from this one.
+    picker.chosen = [put('IMG_2.HEIC')];
+    await expectLater(photos.pick(), throwsA(isA<PhoneFailed>()));
+    expect(picker.asked, (1600, 85));
+    expect(File('${folder.path}/IMG_2.HEIC').existsSync(), isFalse);
+  });
+
+  test('every code of a picture is read, each once', () {
+    final codes = scannedCodes(
+      const BarcodeCapture(
+        barcodes: [
+          Barcode(rawValue: 'one', format: BarcodeFormat.qrCode),
+          Barcode(format: BarcodeFormat.qrCode),
+          Barcode(rawValue: '4006', format: BarcodeFormat.ean13),
+          Barcode(rawValue: 'one', format: BarcodeFormat.qrCode),
+        ],
+      ),
+    );
+    expect(
+      [for (final code in codes) (code.text, code.format)],
+      [('one', 'qr'), ('4006', 'ean13')],
+    );
+  });
 
   Matcher unavailable(Obstacle obstacle) => throwsA(
     isA<PhoneUnavailable>().having((e) => e.obstacle, 'obstacle', obstacle),

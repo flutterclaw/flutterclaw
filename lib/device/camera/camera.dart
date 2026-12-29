@@ -40,7 +40,7 @@ final class DeviceCamera implements Camera {
   final Clock _clock;
 
   /// Finds the codes in a picture file.
-  final Future<ScannedCode?> Function(String path) _analyze;
+  final Future<List<ScannedCode>> Function(String path) _analyze;
 
   var _inUse = false;
 
@@ -173,8 +173,8 @@ final class DeviceCamera implements Camera {
   });
 
   @override
-  Future<ScannedCode?> readCode(String path) =>
-      _run('read a code', () => _analyze(path));
+  Future<List<ScannedCode>> readCodes(String path) =>
+      _run('read codes', () => _analyze(path));
 
   Future<ScannedCode?> _scan(CancelToken cancel) async {
     cancel.throwIfCancelled();

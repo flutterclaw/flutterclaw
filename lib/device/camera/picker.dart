@@ -22,11 +22,12 @@ abstract interface class SystemPicker {
   /// The camera ends by itself after [maxLength], where it can.
   Future<Picked?> takeVideo({Duration? maxLength});
 
-  /// Empty when the user closed it.
+  /// Empty when the user closed it. Without [maxSize] and [quality] they are the
+  /// files as they are.
   Future<List<Picked>> choosePhotos({
     required int limit,
-    required int maxSize,
-    required int quality,
+    int? maxSize,
+    int? quality,
   });
 }
 
@@ -81,13 +82,13 @@ final class SystemImagePicker implements SystemPicker {
   @override
   Future<List<Picked>> choosePhotos({
     required int limit,
-    required int maxSize,
-    required int quality,
+    int? maxSize,
+    int? quality,
   }) => _call(() async {
     final files = await unlessLost(
       _picker.pickMultiImage(
-        maxWidth: maxSize.toDouble(),
-        maxHeight: maxSize.toDouble(),
+        maxWidth: maxSize?.toDouble(),
+        maxHeight: maxSize?.toDouble(),
         imageQuality: quality,
         limit: limit,
         requestFullMetadata: false,

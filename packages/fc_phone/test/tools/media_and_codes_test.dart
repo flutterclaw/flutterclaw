@@ -29,6 +29,31 @@ void main() {
     expect(phone.player.sought, hasLength(1));
   });
 
+  test('media says where the sound is', () async {
+    const status = {'action': 'status'};
+    expect(await kit.ok('media', status), startsWith('Nothing that play'));
+    File('${kit.workspace.path}/song.mp3').writeAsBytesSync([1]);
+    const playing =
+        '{"duration_seconds":180,"position_seconds":0,"state":"playing",'
+        '"title":"Song"}';
+    expect(
+      await kit.ok('media', {
+        'action': 'play',
+        'path': 'song.mp3',
+        'title': 'Song',
+      }),
+      playing,
+    );
+    expect(await kit.ok('media', status), playing);
+    await kit.ok('media', {'action': 'seek', 'seconds': 90});
+    expect(
+      await kit.ok('media', {'action': 'pause'}),
+      '{"duration_seconds":180,"position_seconds":90,"state":"paused",'
+      '"title":"Song"}',
+    );
+    expect(await kit.ok('media', {'action': 'stop'}), 'Done.');
+  });
+
   test('on an iPhone media only speaks of what the app itself plays', () async {
     final apple = FakePhone(isAndroid: false);
     final tool = MediaTool().offer(apple)!.descriptor;
@@ -88,15 +113,35 @@ void main() {
       'path': 'poster.png',
     });
     expect(none, 'No code was found in this picture.');
-    phone.camera.inPictures['poster.png'] = const ScannedCode(
-      'https://example.org/tickets',
-      format: 'qr',
-    );
+    phone.camera.inPictures['poster.png'] = const [
+      ScannedCode('https://example.org/tickets', format: 'qr'),
+      ScannedCode('4006381333931', format: 'ean13'),
+    ];
     final found = await kit.ok('camera', {
       'action': 'read_code',
       'path': 'poster.png',
     });
-    expect(found, contains('https://example.org/tickets'));
+    expect(
+      found,
+      '{"codes":[{"format":"qr","text":"https://example.org/tickets"},'
+      '{"format":"ean13","text":"4006381333931"}]}',
+    );
+  });
+
+  test('camera gives a photo as it is when that is asked for', () async {
+    const call = {'action': 'pick', 'original': true};
+    final original = await kit.ok('camera', call);
+    expect(phone.calls.last.arguments['original'], isTrue);
+    expect(original, contains('original files'));
+    final card = await kit.card('camera', call);
+    expect(card.explanation, contains('where and when a photo was taken'));
+    final usual = await kit.card('camera', {'action': 'pick'});
+    // Whoever allows the one has not allowed the other.
+    expect(card.scope, isNot(usual.scope));
+
+    final smaller = await kit.ok('camera', {'action': 'pick'});
+    expect(phone.calls.last.arguments['original'], isFalse);
+    expect(smaller, contains('Made smaller, to 1600 pixels'));
   });
 
   test('camera reads no picture from outside the workspace', () async {
