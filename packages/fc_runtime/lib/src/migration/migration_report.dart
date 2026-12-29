@@ -101,10 +101,6 @@ enum MigrationNoticeKind {
 
   /// New messages on Signal do not continue the old conversations.
   signalStartsAnew,
-
-  /// The MCP server `server` was set to the old SSE transport, which version 2
-  /// does not speak.
-  mcpServerOldTransport,
 }
 
 /// Why a routine is paused.

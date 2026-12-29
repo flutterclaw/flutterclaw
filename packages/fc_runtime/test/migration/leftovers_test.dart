@@ -20,21 +20,12 @@ void main() {
     MigrationNoticeKind.clawHubSignInLeftOut,
     MigrationNoticeKind.webhookLeftOut,
     MigrationNoticeKind.signalStartsAnew,
-    MigrationNoticeKind.mcpServerOldTransport,
   };
 
   test('what stays behind is named to who had it', () async {
     final phone = UpdatedPhone();
     final legacy = phone.legacy;
-    legacy.config({
-      'mcp_servers': [
-        {
-          'name': 'Notes',
-          'transport_type': 'sse',
-          'base_url': 'https://notes.example.com/sse',
-        },
-      ],
-    });
+    legacy.config({});
     legacy.writeJson(items, [
       {
         'id': '2',
@@ -57,13 +48,6 @@ void main() {
     expect(
       noticesOf(report, MigrationNoticeKind.actionCenterKept).single.values,
       {'agent': 'default', 'count': 1, 'file': 'action-center.md'},
-    );
-    expect(
-      noticesOf(
-        report,
-        MigrationNoticeKind.mcpServerOldTransport,
-      ).single.values,
-      {'server': 'Notes'},
     );
     final kept = File(
       p.join(runtime.agents.defaultAgent.workspace, 'action-center.md'),

@@ -11337,16 +11337,6 @@
   },
   "welcomeNoteSignal": "New Signal messages start new chats",
   "welcomeNoteSignalAbout": "The old chats are still there to read.",
-  "welcomeNoteTransport": "{name} may not connect",
-  "@welcomeNoteTransport": {
-    "description": "{name} is a service that agents use",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "welcomeNoteTransportAbout": "It used an older kind of connection (SSE). If it fails, enter its HTTP address.",
   "welcomeNotePlay": "Some things are not in this version",
   "welcomeNotePlayAbout": "It can’t control other apps or run Linux commands.",
   "welcomeNoteApple": "Linux is not in this version",

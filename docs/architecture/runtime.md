@@ -308,6 +308,11 @@ schemas however many tools there are.
 A result longer than 100,000 characters, or 15 % of the context window, is saved
 to `spill/` and replaced by a preview that says how to read the rest.
 
+**MCP servers** are reached over Streamable HTTP, and a server from before it over its
+event stream (the HTTP with SSE transport of 2024-11-05). That stream is opened for one
+request and closed after it, so nothing stays open either way. The address the stream names
+for messages must be on the same server, or the token would leave it.
+
 **Helpers.** A task of `delegate_task` may name a model, or another agent of the
 phone. That helper is a session of the other agent, with its personality, memory
 and workspace, and the result comes back to the conversation that asked. What it

@@ -7,7 +7,6 @@ import '../api/session.dart';
 import '../services/shared/atomic_file.dart';
 import '../services/shared/text.dart';
 import 'agent_import.dart';
-import 'legacy_config.dart';
 import 'legacy_files.dart';
 import 'migration_journal.dart';
 import 'migration_report.dart';
@@ -38,7 +37,6 @@ final class LeftoverImport {
   /// from.
   Future<void> run(
     List<PlannedAgent> agents, {
-    required LegacyConfig config,
     required Set<String> chatSources,
   }) async {
     for (final agent in agents) {
@@ -66,12 +64,6 @@ final class LeftoverImport {
     // Version 1 knew people by their number, version 2 does by an id.
     if (chatSources.contains('signal')) {
       _journal.note(MigrationNoticeKind.signalStartsAnew);
-    }
-    for (final server in config.json.objects('mcp_servers')) {
-      if (server.str('transport_type') != 'sse') continue;
-      _journal.note(MigrationNoticeKind.mcpServerOldTransport, {
-        'server': server.text('name') ?? 'server',
-      });
     }
   }
 

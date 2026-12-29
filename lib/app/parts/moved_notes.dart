@@ -260,12 +260,6 @@ MovedNote? _noteOf(List<MigrationNotice> group, Words words, NameOf nameOf) {
       words.welcomeNoteSignal,
       words.welcomeNoteSignalAbout,
     ),
-    MigrationNoticeKind.mcpServerOldTransport => MovedNote(
-      FcIcon.connection,
-      words.welcomeNoteTransport(text('server')),
-      words.welcomeNoteTransportAbout,
-      settings: const [ServicesSpot()],
-    ),
   };
 }
 

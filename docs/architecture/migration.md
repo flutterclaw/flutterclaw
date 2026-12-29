@@ -61,7 +61,7 @@ copied. No more than one line of a transcript is in memory at a time.
 | `config.json`: `tools.disabled` | `approvals.tools` with `deny`. When several old tools are one now, turning off any of them turns off the new one |
 | `config.json`: `gateway` | `gateway.*`, reachable from this phone only. The old token goes to the keychain as `gateway_version1_token`, for the gateway to make an access key named "Version 1" of it |
 | `config.json`: `heartbeat` | A paused routine if `HEARTBEAT.md` says more than the template, else nothing |
-| `config.json`: `mcp_servers` | `mcp_servers.<name>` for HTTP servers. Servers started as a program are listed as not supported. One that was set to the old SSE transport is tried over HTTP. A server with headers of its own, or without HTTPS outside the home network, is turned off |
+| `config.json`: `mcp_servers` | `mcp_servers.<name>` for HTTP servers. Servers started as a program are listed as not supported. A server with headers of its own, or without HTTPS outside the home network, is turned off |
 | `workspace/sessions/*.jsonl` | Sessions and messages in `state.db`, chats without an index entry included |
 | `rewind` and `compaction` entries | Hidden and summarised rows, as in version 2. They are replayed in order: what was taken back stays away, and nothing else does. The numbers in them count what version 1 had in memory. After a restart or a summary that was not always the conversation, because it brought back messages that had been taken back and left out later ones, so the memory is replayed as well |
 | Conversations before a reset | Ended sessions that lead to the present one |
@@ -96,8 +96,6 @@ one from Google Play and on iOS, the app says there itself.
   `action-center-version-1.md` if a file of that name is there.
 - Plugins of a workspace. Their files are copied with the workspace and nothing runs them.
 - The web address that started a task (webhook). Its conversations stay readable.
-- The old SSE transport of MCP servers. Version 2 speaks Streamable HTTP, so a server that was
-  set to SSE only connects if it speaks that too at the same address.
 - A limit of 20 or 40 steps for each answer. Version 1 set these by itself, so the agent
   gets the limit of version 2.
 - The tool that wrote spreadsheets (CSV files, which `write_file` writes), and voice calls

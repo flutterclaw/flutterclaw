@@ -11841,15 +11841,6 @@ class WordsDe extends Words {
   String get welcomeNoteSignalAbout => 'The old chats are still there to read.';
 
   @override
-  String welcomeNoteTransport(String name) {
-    return '$name may not connect';
-  }
-
-  @override
-  String get welcomeNoteTransportAbout =>
-      'It used an older kind of connection (SSE). If it fails, enter its HTTP address.';
-
-  @override
   String get welcomeNotePlay => 'Some things are not in this version';
 
   @override

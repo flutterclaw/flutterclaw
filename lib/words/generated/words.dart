@@ -18682,18 +18682,6 @@ abstract class Words {
   /// **'The old chats are still there to read.'**
   String get welcomeNoteSignalAbout;
 
-  /// {name} is a service that agents use
-  ///
-  /// In en, this message translates to:
-  /// **'{name} may not connect'**
-  String welcomeNoteTransport(String name);
-
-  /// No description provided for @welcomeNoteTransportAbout.
-  ///
-  /// In en, this message translates to:
-  /// **'It used an older kind of connection (SSE). If it fails, enter its HTTP address.'**
-  String get welcomeNoteTransportAbout;
-
   /// No description provided for @welcomeNotePlay.
   ///
   /// In en, this message translates to:

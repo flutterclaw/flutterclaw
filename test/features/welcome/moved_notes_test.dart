@@ -112,14 +112,11 @@ void main() {
         'count': 2,
         'file': 'action-center.md',
       }),
-      _notice(MigrationNoticeKind.mcpServerOldTransport, {'server': 'Notes'}),
     ]);
     expect(
-      notes.first.text,
+      notes.single.text,
       '2 entries are in action-center.md, in the files of <default>.',
     );
-    expect(notes.last.title, 'Notes may not connect');
-    expect(notes.last.settings, isNotEmpty);
   });
 
   test('a version without Linux says so', () {
