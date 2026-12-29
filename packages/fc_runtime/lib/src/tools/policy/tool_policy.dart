@@ -72,7 +72,7 @@ final class ToolPolicy {
       return false;
     }
     final job = _routineOf(origin);
-    if (!_isNamed(tool, toolsets) && !_isAllowedIn(job, agent.id, tool)) {
+    if (!_isNamed(tool, toolsets) && !_isAllowedIn(job, tool)) {
       return false;
     }
     final rules = _rules;
@@ -103,7 +103,7 @@ final class ToolPolicy {
         return job != null && risk == ToolRisk.readPrivate ||
             rules.mayAllow(descriptor) ||
             _hasStoredRule(agent.id, tool.name) ||
-            _isAllowedIn(job, agent.id, tool) ||
+            _isAllowedIn(job, tool) ||
             (toolsets?.contains(descriptor.toolset) ?? false) ||
             _isNamedForRoutine(tool, origin);
       case PolicyAnswer.ask:
@@ -130,15 +130,22 @@ final class ToolPolicy {
         ? (tool as HasVariableRisk).lowestRisk
         : descriptor.risk;
     return (descriptor.surfaces?.contains(Surface.scheduled) ?? true) &&
-        policyOf(Surface.scheduled, risk) != PolicyAnswer.deny;
+        _answerFor(
+              const Origin(Surface.scheduled, isOwner: false),
+              tool,
+              risk,
+            ) !=
+            PolicyAnswer.deny;
   }
 
   /// The table, and what differs from it where the user allows things by name: a
-  /// routine may use what was named beforehand. The owner is asked about money in
-  /// their own chat as well as in the app, and nobody else can spend it.
+  /// routine may use what was named beforehand, or what a server does that the
+  /// user has added, also when that destroys something. The owner is asked about
+  /// money in their own chat as well as in the app, and nobody else can spend it.
   static PolicyAnswer _answerFor(Origin origin, Tool tool, ToolRisk risk) =>
       switch ((origin.surface, risk)) {
-        (Surface.scheduled, ToolRisk.control) when tool.namingAction != null =>
+        (Surface.scheduled, ToolRisk.control)
+            when tool.namingAction != null || tool is HasChangingDefinition =>
           PolicyAnswer.onlyIfAllowed,
         (Surface.directMessage, ToolRisk.spend) when origin.isOwner =>
           PolicyAnswer.ask,
@@ -146,15 +153,14 @@ final class ToolPolicy {
       };
 
   /// Whether the user has named anything [tool] may use in the routine [jobId].
-  bool _hasNames(Tool tool, String agentId, String? jobId) => _kernel
-      .store
-      .rules
-      .all(agentId: agentId)
-      .any(
+  bool _hasNames(Tool tool, String agentId, String? jobId) =>
+      _kernel.store.rules.all().any(
         (rule) =>
             rule.toolName == tool.name &&
             rule.scope.startsWith('${tool.namingAction} ') &&
-            (rule.routineId == null || rule.routineId == jobId),
+            (rule.routineId == null
+                ? rule.agentId == agentId
+                : rule.routineId == jobId),
       );
 
   /// [permission], which is about [tool], with what keeps it from having an effect.
@@ -341,7 +347,6 @@ final class ToolPolicy {
         !isByName &&
         switch (routineId) {
           final jobId? => _kernel.store.rules.allowsInRoutine(
-            agentId: agent.id,
             toolName: tool.name,
             jobId: jobId,
             scope: routineScopeOf(tool),
@@ -393,7 +398,13 @@ final class ToolPolicy {
     final writesStanding =
         isNamedStanding ||
         tool is WritesStandingText &&
-            (tool as WritesStandingText).writesStandingText(arguments, context);
+            (tool as WritesStandingText).writesStandingText(
+              arguments,
+              context,
+            ) &&
+            !(origin.surface == Surface.scheduled &&
+                tool is TicksOffTasks &&
+                (tool as TicksOffTasks).onlyTicksOff(arguments, context));
     final sendsData = findings.any(
       (finding) =>
           finding.onlyAfterUntrusted && finding != CommandFinding.newAddress,
@@ -460,6 +471,11 @@ final class ToolPolicy {
     if (freshReason == FreshReason.ownRequest &&
         !_kernel.interactions.canAsk(by)) {
       return CallRefused(OwnRequestRule.refusalOf(unasked));
+    }
+    if (freshReason == FreshReason.strangerWouldStay &&
+        origin.surface == Surface.scheduled &&
+        !_kernel.interactions.canAsk(by)) {
+      return const CallRefused(standingTextInRoutine);
     }
     if (freshReason == FreshReason.strangerInTurn &&
         obstacle != null &&
@@ -602,7 +618,7 @@ final class ToolPolicy {
     }
     for (final id in {?sessionId, ?origin.sessionId}) {
       if (!_isNamed(tool, toolsetsOf(_kernel, id)) &&
-          !_isAllowedIn(_routineOf(origin), agent.id, tool)) {
+          !_isAllowedIn(_routineOf(origin), tool)) {
         return 'This conversation was set up without ${tool.name}.';
       }
     }
@@ -665,17 +681,16 @@ final class ToolPolicy {
     _ => null,
   };
 
-  bool _isAllowedIn(String? jobId, String agentId, Tool tool) =>
+  /// Whether the user has let the routine [jobId] use [tool]. That holds for the
+  /// whole routine, so also for another agent that helps it.
+  bool _isAllowedIn(String? jobId, Tool tool) =>
       jobId != null &&
-      _kernel.store.rules
-          .all(agentId: agentId)
-          .any(
-            (rule) =>
-                rule.routineId == jobId &&
-                rule.toolName == tool.name &&
-                (tool.namingAction != null ||
-                    rule.scope == routineScopeOf(tool)),
-          );
+      _kernel.store.rules.all().any(
+        (rule) =>
+            rule.routineId == jobId &&
+            rule.toolName == tool.name &&
+            (tool.namingAction != null || rule.scope == routineScopeOf(tool)),
+      );
 
   /// What a permission for a routine covers: everything the tool does, as long
   /// as it stays the same tool.

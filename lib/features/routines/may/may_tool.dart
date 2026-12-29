@@ -31,7 +31,13 @@ enum MayLack {
 /// Something an agent on this phone may do in a routine only when the user has
 /// allowed it, because nobody is there to ask.
 final class MayTool {
-  const MayTool(this.name, {this.sends = false, this.lack, this.rule});
+  const MayTool(
+    this.name, {
+    this.sends = false,
+    this.destroys = false,
+    this.lack,
+    this.rule,
+  });
 
   /// What was allowed once and is not [among] the tools any more.
   factory MayTool.former(String name, AgentTools tools) {
@@ -60,6 +66,9 @@ final class MayTool {
           sends:
               tool.descriptor.risk != ToolRisk.readPrivate &&
               !_asksAtHome.contains(tool.descriptor.name),
+          destroys:
+              tool.descriptor.risk == ToolRisk.control &&
+              !_known.containsKey(tool.descriptor.name),
           lack: tool.isAvailable ? null : _lackOf(tool.descriptor.name),
           rule: tool.rule,
         ),
@@ -77,7 +86,11 @@ final class MayTool {
     if (_known.containsKey(tool.name)) return true;
     return !tool.needsForeground &&
         serviceOfToolset(tool.toolset) != null &&
-        (tool.risk == ToolRisk.readPrivate || tool.risk == ToolRisk.outbound);
+        const {
+          ToolRisk.readPrivate,
+          ToolRisk.outbound,
+          ToolRisk.control,
+        }.contains(tool.risk);
   }
 
   /// Whether a phone with [abilities] could ever have the tool [name]. Routines
@@ -117,6 +130,9 @@ final class MayTool {
 
   /// It can do more than look.
   final bool sends;
+
+  /// Its service says that it can delete things or change them for good.
+  final bool destroys;
 
   /// Null when it works.
   final MayLack? lack;
@@ -180,6 +196,7 @@ extension MayWords on Words {
     'send_message' => routinesMayMessages,
     'email' => routinesMayMail,
     'http_request' => routinesMayWebMore,
+    _ when tool.destroys => routinesMayDestroy,
     _ => tool.sends ? routinesMaySend : routinesMayRead,
   };
 }

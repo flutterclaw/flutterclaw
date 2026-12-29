@@ -80,7 +80,7 @@ void main() {
       })
       ..says('ok');
     await run();
-    expect(answers().single, contains('owner'));
+    expect(answers().single, contains('cannot change in this run'));
     expect(
       phone.runtime.agents.find('default'),
       isNotNull,
@@ -126,6 +126,6 @@ void main() {
       })
       ..says('Two');
     await run();
-    expect(answers().single, isNot(contains('owner')));
+    expect(answers().single, isNot(contains('cannot change in this run')));
   });
 }

@@ -40,6 +40,7 @@ final _tools = AgentTools(
     _tool('health', 'personal', ToolRisk.write, works: false),
     _tool('send_message', 'messaging', ToolRisk.outbound),
     _tool('mcp_notion_search', 'mcp-notion', ToolRisk.readPrivate),
+    _tool('mcp_notion_wipe', 'mcp-notion', ToolRisk.control),
     _tool('mcp_shop_pay', 'mcp-shop', ToolRisk.spend),
   ],
 );
@@ -83,8 +84,36 @@ void main() {
   test('only what would ask is offered', () {
     expect(
       [for (final tool in MayTool.among(_tools)) tool.name],
-      ['calendar', 'health', 'send_message', 'mcp_notion_search'],
+      [
+        'calendar',
+        'health',
+        'send_message',
+        'mcp_notion_search',
+        'mcp_notion_wipe',
+      ],
     );
+  });
+
+  testWidgets('a tool that destroys something says so at its switch', (
+    tester,
+  ) async {
+    final app = await showRoutines(
+      tester,
+      at: editorPlace('phone', 'briefing'),
+      prepare: (app) => app.thisPhone.agents
+        ..toolsOfAll = _tools
+        ..rules.value = const [],
+    );
+    await tapOn(tester, find.text('Choose what it may do'));
+    final row = mayRow('Notion: wipe');
+    expect(
+      tester.widget<FcSwitchRow>(row).subtitle,
+      'It can change or delete things there for good, without asking you.',
+    );
+    await tapOn(tester, row);
+    await tester.shoot('routines/may-destroy');
+    await tapOn(tester, buttonNamed('Save'));
+    expect(app.thisPhone.calls, contains('allow mcp_notion_wipe in briefing'));
   });
 
   test('reading pages is offered once a device at home was refused', () {

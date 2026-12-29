@@ -30,7 +30,7 @@ their direct chat, see [The owner in a group](#the-owner-in-a-group).
 | `write` | yes | yes | yes | no | ask the owner | yes |
 | `sandbox` | yes | yes | yes | no | no | yes |
 | `outbound` | ask | ask | ask the owner | no | no | only if allowed for the job |
-| `control` | ask | ask | ask the owner | no | no | no |
+| `control` | ask | ask | ask the owner | no | no | no; tools of MCP servers only if allowed for the job |
 | `spend` | ask | ask | ask the owner in their own chat | no | no | no |
 
 - "Ask" and "ask the owner" show a request with a deadline, on the phone and in every client
@@ -53,13 +53,20 @@ their direct chat, see [The owner in a group](#the-owner-in-a-group).
 - A tool whose permissions name one thing at a time (`HostTool.namingAction`), such as an
   app of the phone, is there for a routine that has been given a name, and only for what was
   named.
+- A tool of an MCP server that says that it destroys something is "only if allowed" in a
+  routine too. The user added the server, version 1 let every routine use such tools, and refusing them for good would take
+  that away. The switch on the page of the routine says that the tool can change or delete things for good. Tools of the app with
+  this risk stay out of routines.
+- `cronjob_manage remove` ends the routine that calls it: it is completed, its run goes on, and its last answer still arrives. That
+  is no more than pausing it. A routine cannot delete another one, and is told so.
 - `spend`, which is a button about money in an app or on a web page, asks in a chat with the owner too. In the
   chats of others the tools with such actions are not there, and nobody but the owner can answer.
 - A subagent has the limits of the turn that started it, and so have those it starts itself:
   for all of them the rights are looked up at the conversation or the routine at the top. The
   owner, and a routine, which only the owner sets up, can have it be another agent. It then
   works with that agent's memory and files, may use only what all agents above it have as well,
-  asks as often as the strictest of them, and an "Always" counts only if all have it.
+  asks as often as the strictest of them, and an "Always" counts only if all have it. What a
+  routine may do is allowed the routine and not an agent, so it holds for every agent that helps in it.
 - A subagent that is done goes on only for the conversation it worked for, or for a later one
   of the owner when it had worked for the owner. What somebody else had it do is among its
   instructions and never gets the rights of the owner.
@@ -612,7 +619,10 @@ write is a stranger here as well. A command of the sandbox that names one of the
 asked about; one that changes the file without naming it is undone. Two things are not
 covered: a command that goes on in the background and writes to the file later, and
 other files, which the agent reads as data. A routine that read text of strangers
-cannot change what stays, because nobody is there to ask. What started a routine, such as a
+cannot change what stays, because nobody is there to ask. It is told so, and to keep what the next run needs in another file, such as
+`notes/<name>.md`, which it reads as data. One change is left to it: taking lines out of `HEARTBEAT.md` or ticking them off
+(`[ ]` to `[x]`) with `write_file` or `patch`. Our code compares the old text with the new one (`isTickedOff`), and anything else in
+the same call has it refused, so no new words get in. A stranger can at most have a task taken off the list. What started a routine, such as a
 new page, a message or the body of a webhook, counts as such text from the first word. The mode "never ask" turns
 all of this off, except for the last sentence.
 
@@ -638,7 +648,7 @@ comes from that text (`NamesRecipients`, for tools of the phone `HostTool.recipi
 | `open`, `url` | addresses and links into apps that the user has given or allowed as above. No intents: they can hold anything for any app |
 | `run_shortcut` | shortcuts whose name is in its task |
 | `browser_act` | sites of which an address stands in its task, and never those of messengers |
-| A tool of an MCP server | the tool as it was allowed. For a toolset on the card, that is as the server described it then |
+| A tool of an MCP server | the tool as it was allowed, also one that destroys something. For a toolset on the card, that is as the server described it then |
 
 Everything else is refused as before, and so is [sending email](mail.md#the-tool). The answer tells the agent whom it may write to, and that the user can put the
 recipient into the task. What is sent can still have the words of the stranger in it: the user has chosen that by allowing it.

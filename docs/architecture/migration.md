@@ -148,7 +148,9 @@ the page of the routine.
 
 What a routine may do with a tool of an MCP server is for the tool as the server describes it, which is not known before the server was asked. So
 the migration leaves a note (`app.mcp.routines.<name>` in `state.db`) with the address of the server and the routines. The first
-list of tools makes permissions of it (`McpMovedRoutines`) and removes it. What the server changes later has to be allowed again.
+list of tools makes permissions of it (`McpMovedRoutines`) and removes it. What the server changes later has to be allowed again. Tools that
+say that they destroy something are among them, as in version 1, which did not look at that. Until that first contact the card on which
+an agent changes the task of such a routine names the service under "May use without asking".
 
 ### Where results of routines go
 
