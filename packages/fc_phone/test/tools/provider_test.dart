@@ -53,6 +53,11 @@ void main() {
     expect(_actions(iphone, 'open'), ['url', 'settings', 'map']);
   });
 
+  test('an agent on an iPhone knows that it cannot tap in other apps', () {
+    final note = Harness(isAndroid: false).tool('run_shortcut')!.note;
+    expect(note, allOf(contains('cannot tap'), contains('run_shortcut')));
+  });
+
   test('descriptors are valid and stay small', () {
     for (final h in [Harness(), Harness(isAndroid: false)]) {
       var eager = 0;

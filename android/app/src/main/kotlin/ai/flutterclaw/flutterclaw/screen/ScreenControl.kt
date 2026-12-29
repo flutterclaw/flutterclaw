@@ -68,6 +68,7 @@ class ScreenControl internal constructor(
         MainScope(),
         now,
         ::appInFront,
+        { lastAllowed },
         onAnswer = { answer ->
             if (answer.opensApp) openOurApp()
             outbox.send(ScreenQuestionAnswered(answer.question, answer.button, answer.text))
@@ -92,6 +93,10 @@ class ScreenControl internal constructor(
     @Volatile
     private var isInSettings = false
 
+    /** The app the agent has opened or looked at last. */
+    @Volatile
+    private var lastAllowed: String? = null
+
     /** How the last picture looked. */
     @Volatile
     private var look: IntArray? = null
@@ -115,6 +120,7 @@ class ScreenControl internal constructor(
         val front = service.activeWindow()
         val app = apps.nameOf(front.content())
         val isAllowed = app in allowed
+        if (isAllowed) lastAllowed = ProtectedApps.appOf(app)
         val pages = if (isAllowed) service.reachableWindows().mapNotNull { readable(it.root) } else emptyList()
         val (elements, isComplete) = reader.read(pages.map { it.first }, maxElements.coerceIn(1, MOST_ELEMENTS).toInt())
         val size = screenSize(service)
@@ -262,18 +268,27 @@ class ScreenControl internal constructor(
         intent: Intent,
         isLink: Boolean,
     ) = stillness.acting {
-        val wasThere = isLink && service.appInFront() == app
+        val before = service.appInFront()
+        val wasThere = isLink && before == app
         checkAgentsTurn()
         service.startActivity(intent)
         // Until something changes this is still the page before it, perhaps the chat with another one.
         if (wasThere) stillness.change(LINK_MILLIS)
-        // Android can drop the request without a word.
-        val end = now() + OPEN_MILLIS
-        while (now() < end) {
-            if (service.appInFront() == app) return@acting
+        val begun = now()
+        while (supervision.isOn) {
+            val front = service.appInFront()
+            if (front == app) {
+                lastAllowed = app
+                return@acting
+            }
+            val waited = now() - begun
+            // Something else came instead, such as a question of the system. The next look says what.
+            if (waited >= OPEN_MILLIS && front != null && front != before) return@acting
+            // Android can drop the request without a word, but a large app can also take this long.
+            if (waited >= SLOW_OPEN_MILLIS) throw NativeError("failed", "The app did not open")
             stillness.change(OPEN_PAUSE_MILLIS)
         }
-        throw NativeError("failed", "The app did not open")
+        throw stopped()
     }
 
     // endregion
@@ -313,6 +328,7 @@ class ScreenControl internal constructor(
         overApps.isOperated = false
         allowed = emptySet()
         isInSettings = false
+        lastAllowed = null
         look = null
     }
 
@@ -413,6 +429,7 @@ class ScreenControl internal constructor(
         const val CONNECT_LOOKS = 80
         const val CONNECT_PAUSE_MILLIS = 100L
         const val OPEN_MILLIS = 4_000L
+        const val SLOW_OPEN_MILLIS = 12_000L
         const val OPEN_PAUSE_MILLIS = 150L
         const val LINK_MILLIS = 1_500L
     }

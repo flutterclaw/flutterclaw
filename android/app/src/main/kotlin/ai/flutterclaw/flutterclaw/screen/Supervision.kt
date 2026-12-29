@@ -33,6 +33,8 @@ internal class Supervision(
     private val scope: CoroutineScope,
     private val now: () -> Long,
     private val appInFront: suspend () -> String?,
+    /** The app the agent has opened or looked at last, if any. */
+    private val appOfAgent: () -> String?,
     private val onAnswer: (BarAnswer) -> Unit,
     private val onEnded: (reason: String) -> Unit,
 ) {
@@ -53,8 +55,8 @@ internal class Supervision(
     /** The user has used the phone since the agent looked at this last. */
     private var wasUsed = false
 
-    /** Where the agent was when the user took the phone. */
-    private var appOfAgent: String? = null
+    /** Where the user has to be for the agent to go on by itself. */
+    private var placeToGoOn: String? = null
     private var quiet: Job? = null
 
     /** Until then a touch elsewhere is one of ours. */
@@ -154,7 +156,8 @@ internal class Supervision(
         if (waitsForAnswer) return
         if (!isPaused) {
             isPaused = true
-            appOfAgent = app
+            // A call can have come before the first touch, and the agent must not go on there.
+            placeToGoOn = appOfAgent() ?: app
             refresh()
         }
         quiet?.cancel()
@@ -162,7 +165,7 @@ internal class Supervision(
             delay(QUIET_MILLIS)
             // In another app the agent would disturb, and only the user knows when they are done.
             val current = appInFront()
-            if (current != null && current == appOfAgent) goOn()
+            if (current != null && current == placeToGoOn) goOn()
         }
     }
 

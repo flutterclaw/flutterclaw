@@ -73,6 +73,54 @@ void main() {
       expect(kit.deeds.where((it) => it.startsWith('tap')), isEmpty);
     });
 
+    test('in the notifications is asked about each time', () async {
+      List<ScreenElement> shade(String who) => [
+        words(1, 'Tue, Dec 29'),
+        words(2, who, y: 900),
+        field(3, 'Reply', text: 'Yes', y: 1000, isFocused: true),
+        button(4, 'Send', y: 1000, resource: 'remote_input_send'),
+      ];
+      ScreenView of(String who) =>
+          page(shade(who), appId: 'com.android.systemui', app: 'System UI');
+      kit.screen.view = of('Vera');
+      await kit.call('open_app', {'app': 'Notifications', 'task': 'Answer'});
+      final card = await ask('send', 'Send');
+      expect(card.action, contains('On the page: “Vera”'));
+      expect(card.grants, isEmpty);
+      expect((await press('send', 'Send')).isError, isFalse);
+      // What stands at the top is the same for the next one.
+      kit.screen.view = of('Bob');
+      final tapped = await kit.call('tap', {'find': 'Send'});
+      expect(tapped.text, contains('Use the action send'));
+      expect(kit.deeds.where((it) => it.startsWith('tap')), ['tap 4']);
+    });
+
+    test(
+      'from a page where people are chosen is asked about each time',
+      () async {
+        ScreenView to(String who) => page(
+          [
+            words(1, 'Forward to…'),
+            words(2, who, y: 2200),
+            button(3, null, x: 950, y: 2200, resource: 'send'),
+          ],
+          appId: 'com.whatsapp',
+          app: 'WhatsApp',
+        );
+        kit.phone.apps.installed.add(
+          const PhoneApp(id: 'com.whatsapp', name: 'WhatsApp'),
+        );
+        kit.screen.view = to('Vera');
+        await kit.call('open_app', {'app': 'WhatsApp', 'task': 'Forward'});
+        final card = await ask('send', 'send');
+        expect(card.action, contains('On the page: “Vera”'));
+        expect((await press('send', 'send')).isError, isFalse);
+        kit.screen.view = to('Bob');
+        final tapped = await kit.call('tap', {'find': 'send'});
+        expect(tapped.text, contains('Use the action send'));
+      },
+    );
+
     test('by Enter is the same', () async {
       await open(chat('Vera', 'Hi'));
       final entered = await kit.call('press', {'key': 'enter'});

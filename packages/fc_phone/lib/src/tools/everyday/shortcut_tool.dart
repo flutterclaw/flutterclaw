@@ -19,6 +19,14 @@ final class RunShortcutTool extends PhoneTool {
       isAvailable: refusal == null,
       unavailableReason: refusal,
       isOwnerOnly: true,
+      // Only an iPhone has this tool, and people ask there for what agents do on
+      // Android.
+      note:
+          'Apple lets no app see or touch what is in another one, so you '
+          'cannot tap, read or type there. When the user wants that, say so and '
+          'offer what works: a link into the app with open, your browser for '
+          'the web page of the service, or a shortcut that they make for it in '
+          'the app Shortcuts, which run_shortcut starts.',
       descriptor: ToolDescriptor(
         name: 'run_shortcut',
         toolset: 'phone',

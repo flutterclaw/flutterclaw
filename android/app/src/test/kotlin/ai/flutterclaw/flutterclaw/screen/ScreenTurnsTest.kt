@@ -93,6 +93,23 @@ class ScreenTurnsTest : ScreenTest() {
     }
 
     @Test
+    fun `it does not go on in a call that came before the user touched anything`() {
+        show(node(text = "Inbox"))
+        showBar()
+        run { snapshot(10, false) }
+        show(node("com.google.android.dialer", "Ana is calling"))
+        settle(1_000)
+        touchOutside()
+        settle(2 * Supervision.QUIET_MILLIS)
+        assertEquals("Paused", line())
+        // The call is over, and the user goes on in the app of the agent.
+        show(node(text = "Inbox"))
+        touchOutside()
+        settle(Supervision.QUIET_MILLIS)
+        assertEquals("Opens the mail", line())
+    }
+
+    @Test
     fun `reading along in our own app does not pause it`() {
         show(node(application.packageName, "Chat"))
         showBar()
