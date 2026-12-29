@@ -95,6 +95,18 @@ void main() {
       expect(changed()!.previous, isNull, reason: 'it was taken away');
     });
 
+    test('takes one back that still waits to go out', () async {
+      messenger.isOnline = false;
+      await call({'action': 'react', 'reaction': '👍'});
+      await call({'action': 'react', 'reaction': ''});
+      messenger.isOnline = true;
+      await pumpEventQueue();
+      expect(
+        messenger.sent.map((it) => (it.change!.sign, it.change!.previous)),
+        [('👍', null), ('', '👍')],
+      );
+    });
+
     test('corrects and deletes what the agent sent there', () async {
       final id = await send('See you at 7');
       await call({'action': 'edit', 'message_id': id, 'message': 'At 8'});

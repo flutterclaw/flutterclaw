@@ -107,12 +107,14 @@ final class ChatMessages {
       ..sort((a, b) => a.at.compareTo(b.at));
   }
 
-  /// The sign of ours that is at [message] now, as the messenger names it. Null
-  /// without one.
+  /// The sign of ours that is at [message] once everything that waits is done, as
+  /// the messenger names it. Null without one.
   String? signAt(NamedMessage message) {
-    for (final Delivery(message: sent, :externalIds, :createdAt) in _changesIn(
+    final changes = _kernel.store.deliveries.changesIn(
       message.chat.target,
-    )) {
+      alsoWaiting: true,
+    );
+    for (final Delivery(message: sent, :externalIds, :createdAt) in changes) {
       if (sent.change case final change?
           when change.act == MessageAct.react &&
               change.ids.single == message.externalIds.single &&
