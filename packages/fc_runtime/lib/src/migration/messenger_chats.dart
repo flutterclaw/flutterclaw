@@ -56,8 +56,8 @@ final class MessengerChats {
       if (where == channel) id,
   };
 
-  /// Those chats of all messengers that were in use. Version 1 sent the results
-  /// of routines to each of them.
+  /// Those chats of all messengers that were in use. Version 1 told the agent to
+  /// send the results of routines to such chats.
   List<DeliveryTarget> get privateInUse => [
     for (final chat in _inOrder)
       if (chat.isInUse && !chat.isGroup)

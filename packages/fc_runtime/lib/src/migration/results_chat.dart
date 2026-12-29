@@ -2,11 +2,12 @@ import 'package:fc_core/fc_core.dart';
 
 import '../api/prompt.dart';
 
-/// Where the results of routines go on arriving, of the [chats] that version 1
-/// sent them to, with the one used last first. Null while nobody can tell.
+/// Where the results of routines go on arriving, of the private [chats] that
+/// were in use in version 1, with the one used last first. Null while nobody can
+/// tell.
 ///
-/// Version 1 sent them into every private chat that was in use, whoever was in
-/// it. Here a routine has one place, and it must not be somebody else's. So it
+/// Version 1 told the agent to send them to the chats in use, whoever was in
+/// them. Here a routine has one place, and it must not be somebody else's. So it
 /// is the chat with an account that the user has called their own, or the only
 /// one with somebody who may still write, if the user has let them in. Where
 /// they have said who they are, no other chat counts.

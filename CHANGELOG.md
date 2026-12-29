@@ -159,11 +159,13 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 
 Agents, chats, memory, accounts, channels, skills and routines move the first time version 2 starts. An agent that had not
 finished getting to know you goes on with that. The link to WhatsApp
-goes on if WhatsApp still accepts it, and your conversation there where it was. The old data is not changed and can be deleted later. Routines go on by themselves
+goes on if WhatsApp still accepts it. Your conversations on WhatsApp, Telegram, Discord, Slack and Signal go on where they were. If
+everybody could write to your agent there and several people did, the app asks which of them is you, and everything goes on with that
+tap. The old data is not changed and can be deleted later. Routines go on by themselves
 wherever their schedule still says the same; a reminder that was due during the update comes late instead of never, and results
-go on arriving in your messenger if you are the only one who writes there. If an earlier build of version 2 has moved
+go on arriving in your messenger as soon as it is clear which chat there is yours. If an earlier build of version 2 has moved
 your data already, what it had to leave out arrives now, as long as the old data is still on the phone: rules, watchers, places, the
-heartbeat, more services, groups, stand-in models and email accounts. What you have changed or deleted since stays as it is. [migration.md](https://github.com/flutterclaw/flutterclaw/blob/master/docs/architecture/migration.md) lists what becomes what.
+heartbeat, results in your messengers, more services, groups, stand-in models and email accounts. What you have changed or deleted since stays as it is. [migration.md](https://github.com/flutterclaw/flutterclaw/blob/master/docs/architecture/migration.md) lists what becomes what.
 
 Shortcuts on iOS that open the `callbackUrl` of version 1 at the end go on working. New ones do not need that step.
 
