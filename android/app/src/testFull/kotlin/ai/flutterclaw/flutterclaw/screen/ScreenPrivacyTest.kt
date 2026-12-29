@@ -16,6 +16,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Test
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
 /** What an agent never sees and never touches, whatever it asks for. */
 class ScreenPrivacyTest : ScreenTest() {
@@ -112,6 +113,7 @@ class ScreenPrivacyTest : ScreenTest() {
     }
 
     @Test
+    @Config(sdk = [26, 36])
     fun `the settings are usable except for pages that give rights`() {
         showBar(SETTINGS)
         page("Töne", "Bedienungshilfen", "Klingelton")

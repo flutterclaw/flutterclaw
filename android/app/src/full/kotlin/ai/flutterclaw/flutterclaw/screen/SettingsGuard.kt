@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.content.res.Resources
+import android.os.Build
 import android.view.accessibility.AccessibilityNodeInfo
 
 /**
@@ -49,7 +50,8 @@ internal class SettingsGuard(
     /** What stands above a page. The rows of a list have a parent that can be clicked. */
     private fun isTitle(node: AccessibilityNodeInfo): Boolean {
         val id = node.viewIdResourceName.orEmpty().substringAfter('/')
-        if (node.isHeading || TITLES.any(id::contains)) return true
+        val isHeading = Build.VERSION.SDK_INT >= 28 && node.isHeading
+        if (isHeading || TITLES.any(id::contains)) return true
         return node.parent?.viewIdResourceName.orEmpty().substringAfter('/') in BARS
     }
 
