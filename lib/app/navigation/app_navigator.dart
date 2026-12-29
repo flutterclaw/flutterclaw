@@ -136,6 +136,8 @@ final class AppNavigator extends RouterDelegate<Object> with ChangeNotifier {
     child: Navigator(
       key: _navigator,
       onDidRemovePage: _onRemoved,
+      // The strip of a talk is outside of the pages, for a keyboard as well.
+      routeTraversalEdgeBehavior: TraversalEdgeBehavior.parentScope,
       pages: [
         fcPage(
           key: const ValueKey('home'),

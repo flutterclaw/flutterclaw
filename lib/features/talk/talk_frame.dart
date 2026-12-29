@@ -37,10 +37,11 @@ class _TalkFrameState extends ConsumerState<TalkFrame> {
   @override
   void initState() {
     super.initState();
+    _desk.appears();
     _news = [
       _desk.fallBacks.listen((_) {
-        final pages = widget.navigator.state?.context;
-        if (!mounted || pages == null || !pages.mounted) return;
+        final pages = widget.navigator.state?.overlay?.context;
+        if (!mounted || pages == null) return;
         showFcNotice(pages, context.words.talkPlain);
       }),
       // The page of the new chat goes along.
@@ -51,13 +52,12 @@ class _TalkFrameState extends ConsumerState<TalkFrame> {
     ];
   }
 
-  /// Without a window nobody could end it.
   @override
   void dispose() {
     for (final subscription in _news) {
       unawaited(subscription.cancel());
     }
-    _desk.end();
+    _desk.disappears();
     super.dispose();
   }
 
@@ -70,7 +70,7 @@ class _TalkFrameState extends ConsumerState<TalkFrame> {
         final isLarge = widget.navigator.place.covers.lastOrNull is TalkCover;
         final strip = isLarge ? null : ongoing;
         if (strip != null || ongoing == null) _wasSmall = strip;
-        return FcTopStrip(
+        final strips = FcTopStrip(
           height: _wasSmall == null ? 0 : FcCallStrip.heightOf(context),
           strip: strip == null
               ? null
@@ -81,6 +81,8 @@ class _TalkFrameState extends ConsumerState<TalkFrame> {
                 ),
           child: child!,
         );
+        // Where a keyboard goes after the last thing of a page.
+        return FocusScope(child: strips);
       },
       child: widget.child,
     );

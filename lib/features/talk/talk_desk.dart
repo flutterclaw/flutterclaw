@@ -207,6 +207,18 @@ final class TalkDesk {
     }
   }
 
+  int _windows = 0;
+
+  /// Something shows what goes on, until it says [disappears].
+  void appears() => _windows += 1;
+
+  /// Without a window nobody could end it. When the app is built anew, the new one
+  /// is there before the old one goes.
+  void disappears() {
+    _windows -= 1;
+    if (_windows == 0) end();
+  }
+
   /// Ends what goes on. What the agent does goes on.
   void end() {
     _life?.dispose();

@@ -108,6 +108,7 @@ void main() {
   testWidgets('a new chat becomes the one of the live call', (tester) async {
     final app = TestApp()..fillWithSamples();
     app.thisPhone.voiceCalls.canHold = true;
+    app.machine.addChat(chatId: 'called');
     const asked = ChatRef(
       machineId: 'phone',
       agentId: 'default',
@@ -116,8 +117,8 @@ void main() {
     await app.pump(
       tester,
       at: Place(
-        trails: {
-          Destination.chats: [const ChatSpot(asked)],
+        trails: const {
+          Destination.chats: [ChatSpot(asked)],
         },
       ),
       look: AppLooks.material,
@@ -227,7 +228,7 @@ void main() {
       await tester.tap(field);
       await _pass(tester);
       for (final choice in ['Camera', 'Photos']) {
-        await tester.tap(find.bySemanticsLabel('Add'));
+        await tester.tap(find.bySemanticsLabel('Add photos, files and more'));
         await _pass(tester);
         await tester.tap(find.text(choice));
         // The camera of Android lies over the app.

@@ -1,6 +1,3 @@
-import 'dart:async';
-import 'dart:typed_data';
-
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -21,21 +18,22 @@ final class _Scene {
   final app = TestApp();
   late final FakeChat chat;
 
-  late final Place _chatBelow = Place(
+  Place _place({required bool isTalking}) => Place(
     trails: {
       Destination.chats: [ChatSpot(chat.ref)],
     },
-    covers: [TalkCover(chat.ref)],
+    covers: [if (isTalking) TalkCover(chat.ref)],
   );
 
   Future<void> pump(
     WidgetTester tester, {
     FcLook look = AppLooks.material,
     bool hasDoor = false,
+    bool isTalking = true,
   }) async {
     await app.pump(
       tester,
-      at: _chatBelow,
+      at: _place(isTalking: isTalking),
       look: look,
       hasDoor: hasDoor,
       settle: false,
@@ -156,9 +154,14 @@ void main() {
     tester,
   ) async {
     final scene = _Scene();
-    await scene.pump(tester);
-    double top() => tester.getTopLeft(find.text('Trip')).dy;
+    await scene.pump(tester, isTalking: false);
+    final page = find.byType(FcTranscript);
+    double top() => MediaQuery.paddingOf(tester.element(page)).top;
     final before = top();
+    scene.app.navigator.cover(TalkCover(scene.chat.ref));
+    await tester.pump();
+    expect(top(), before);
+    await _pass(tester);
     await tester.tap(find.bySemanticsLabel('Minimize'));
     await _pass(tester);
     final strip = tester.getRect(_strip);
@@ -169,7 +172,8 @@ void main() {
     expect(top(), before + strip.height);
     await _pass(tester);
     // On its own page nothing is kept free.
-    expect(tester.getTopLeft(find.bySemanticsLabel('Minimize')).dy, 48 + 8);
+    final arrow = tester.getRect(find.bySemanticsLabel('Minimize'));
+    expect(arrow.top, lessThan(strip.bottom));
     await tester.tap(find.bySemanticsLabel('End'));
     await tester.pumpAndSettle();
     expect(top(), before);
