@@ -77,9 +77,9 @@ HttpReply landingPage({
   final said =
       text ??
       say(
-        'A FlutterClaw agent lives on this phone. To talk to it, add this '
-        'address as a machine in Hermes Desktop, or open Machines in '
-        'FlutterClaw to connect another app.',
+        'This phone is a FlutterClaw server, and its agents live here. To talk '
+        'to them, add this address as a machine in Hermes Desktop or in '
+        'FlutterClaw on another device.',
       );
   return _page(
     say: say,
