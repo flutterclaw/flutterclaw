@@ -99,8 +99,21 @@ final class ClawGateway {
     _apiServer = ApiServerModule(context);
   }
 
+  /// Before a port that could not be opened is tried again. An agent that has
+  /// ended without a word leaves its ports open until its memory is cleaned up,
+  /// and the one that follows it finds them taken.
+  static const List<Duration> _retries = [
+    Duration(seconds: 1),
+    Duration(seconds: 5),
+    Duration(seconds: 30),
+    Duration(minutes: 2),
+    Duration(minutes: 10),
+  ];
+
   final ClawRuntime _runtime;
   final NetworkView _network;
+  Timer? _retrying;
+  int _tries = 0;
 
   /// Clients, sign-in requests, setup codes and open connections, for the
   /// settings screens.
@@ -195,6 +208,7 @@ final class ClawGateway {
   Future<void> close() async {
     if (_closed) return;
     _closed = true;
+    _retrying?.cancel();
     for (final subscription in _subscriptions) {
       await subscription.cancel();
     }
@@ -221,6 +235,7 @@ final class ClawGateway {
     final wanted = GatewaySettings.of(_runtime.config);
     if (wanted == _settings) return;
     _settings = wanted;
+    _tries = 0;
     await Future.wait([
       for (final use in GatewayPort.values)
         if (_listeners[use]?.port != _portOf(use))
@@ -312,11 +327,22 @@ final class ClawGateway {
       networks: List.unmodifiable(networks),
     );
     if (!_changes.isClosed) _changes.add(_status);
+    _planRetry();
     if (reach == GatewayReach.network) return;
     await Future.wait([
       for (final listener in _listeners.values)
         listener.hangUp(onlyRemote: reach == GatewayReach.loopback),
     ]);
+  }
+
+  void _planRetry() {
+    _retrying?.cancel();
+    _retrying = null;
+    if (_status.ports.every((port) => port.problem == null)) {
+      _tries = 0;
+    } else if (!_closed && _tries < _retries.length) {
+      _retrying = Timer(_retries[_tries++], () => _changing.run(_listen));
+    }
   }
 
   String _explain(SocketException error) {
