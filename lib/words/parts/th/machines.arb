@@ -119,7 +119,7 @@
   "machinesFindClosedWhy": "ตอนแรก OpenClaw ปิดไม่ให้เข้าจากภายนอก Tailscale เปิดให้อุปกรณ์ในเครือข่ายส่วนตัวของคุณ",
   "machinesFindClosedServe": "พิมพ์คำสั่งนี้บนคอมพิวเตอร์",
   "machinesFindClosedRestart": "รีสตาร์ท OpenClaw แล้วสร้างรหัส",
-  "machinesFindPhoneOpen": "บนโทรศัพท์อีกเครื่อง เปิดการตั้งค่า ตามด้วย “โทรศัพท์เครื่องนี้” แล้ว “ใครใช้โทรศัพท์เครื่องนี้ได้”",
+  "machinesFindPhoneOpen": "บนโทรศัพท์อีกเครื่อง เปิด “เซิร์ฟเวอร์” แล้ว “ใครเข้าถึงได้”",
   "machinesFindPhoneReach": "เลือก “Wi-Fi เดียวกันหรือ VPN”",
   "machinesFindPhoneScan": "สแกนโค้ดที่แสดง หรือพิมพ์ที่อยู่",
   "machinesFindPasswordSet": "ตั้งรหัสผ่าน ชื่อที่ใช้ลงชื่อเข้าใช้คือ admin เว้นแต่คุณตั้งไว้เป็นอย่างอื่น"

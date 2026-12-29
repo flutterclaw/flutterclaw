@@ -119,7 +119,7 @@
   "machinesFindClosedWhy": "OpenClaw jest początkowo niedostępny z zewnątrz. Tailscale udostępnia go urządzeniom w Twojej sieci prywatnej.",
   "machinesFindClosedServe": "Wpisz to na komputerze.",
   "machinesFindClosedRestart": "Uruchom OpenClaw ponownie, a potem utwórz kod.",
-  "machinesFindPhoneOpen": "Na drugim telefonie otwórz ustawienia, potem „Ten telefon”, a potem „Kto może używać tego telefonu”.",
+  "machinesFindPhoneOpen": "Na drugim telefonie otwórz „Serwer”, a potem „Kto ma dostęp”.",
   "machinesFindPhoneReach": "Wybierz „Ta sama sieć Wi-Fi lub VPN”.",
   "machinesFindPhoneScan": "Zeskanuj pokazany kod albo wpisz adres.",
   "machinesFindPasswordSet": "Wybierz hasło. Nazwa użytkownika to admin, chyba że została ustawiona inna."

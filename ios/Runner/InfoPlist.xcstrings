@@ -1129,10 +1129,124 @@
     "NSLocationAlwaysAndWhenInUseUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبدأ روتينًا عندما تدخل مكانًا اخترته أو تغادره، حتى والتطبيق مغلق."
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spustí rutinu, když vstoupíte na místo, které jste vybrali, nebo ho opustíte, i když je aplikace zavřená."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Startet eine Routine, wenn du einen von dir gewählten Ort betrittst oder verlässt, auch während die App geschlossen ist."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Starts a routine when you enter or leave a place you chose, also while the app is closed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia una rutina cuando llegas a un lugar que elegiste o sales de él, también con la app cerrada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lance une routine quand vous entrez dans un lieu que vous avez choisi ou le quittez, aussi quand l’app est fermée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब आप अपनी चुनी हुई किसी जगह में पहुँचें या वहाँ से निकलें, तो रूटीन शुरू करता है, ऐप बंद होने पर भी।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memulai rutinitas saat Anda memasuki atau meninggalkan tempat yang Anda pilih, juga saat aplikasi ditutup."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avvia una routine quando arrivi in un luogo che hai scelto o lo lasci, anche con l’app chiusa."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指定した場所に入ったり出たりしたときに、アプリを閉じていてもルーティンを開始します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "선택한 장소에 들어가거나 벗어날 때, 앱이 닫혀 있어도 루틴을 시작해요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start een routine wanneer je een plek die je hebt gekozen binnenkomt of verlaat, ook als de app gesloten is."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uruchamia rutynę, gdy wchodzisz do wybranego przez Ciebie miejsca lub je opuszczasz, także przy zamkniętej aplikacji."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia uma rotina quando você chega a um lugar que escolheu ou sai dele, também com o app fechado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запускает сценарий, когда вы приходите в выбранное вами место или уходите из него, даже когда приложение закрыто."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "เริ่มกิจวัตรเมื่อคุณเข้าหรือออกจากสถานที่ที่คุณเลือกไว้ แม้ขณะปิดแอปอยู่"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seçtiğiniz bir yere girdiğinizde veya oradan ayrıldığınızda, uygulama kapalıyken de bir rutin başlatır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запускає сценарій, коли ви приходите у вибране вами місце або йдете з нього, навіть коли застосунок закритий."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chạy một việc tự động khi bạn đến hoặc rời một địa điểm bạn đã chọn, cả khi ứng dụng đã đóng."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当你进入或离开所选地点时启动定时任务，应用关闭时也一样。"
           }
         }
       }

@@ -1,7 +1,9 @@
 {
   "appChats": "Discussions",
+  "appServer": "Serveur",
   "appInbox": "Réception",
   "appInboxBadge": "{count, plural, one{{count} a besoin de vous} other{{count} ont besoin de vous}}",
+  "appServerBadge": "{count, plural, one{{count} problème} other{{count} problèmes}}",
   "appRoutines": "Routines",
   "appAgents": "Agents",
   "appSearch": "Recherche",
@@ -14,6 +16,7 @@
   "appListLast": "{first} et {last}",
   "appWorking": "{agent} travaille",
   "appNothingOpenChats": "Choisissez une discussion ou commencez-en une.",
+  "appNothingOpenServer": "Choisissez ce que vous voulez voir.",
   "appNothingOpenRoutines": "Choisissez une routine.",
   "appNothingOpenAgents": "Choisissez un agent.",
   "appNothingOpenSearch": "Choisissez un résultat.",

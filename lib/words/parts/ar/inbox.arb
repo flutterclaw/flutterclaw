@@ -28,6 +28,8 @@
   "inboxHelper": "يمكن لـ {device} المساعدة",
   "inboxOldVersion": "ما زالت بيانات الإصدار 1 هنا",
   "inboxOldVersionText": "إذا لم ينقص شيء، يمكنك حذفها وتوفير المساحة.",
+  "inboxOldWhatsapp": "الاستمرار بربط WhatsApp من الإصدار 1",
+  "inboxOldWhatsappText": "الربط بالرقم {number} ما زال على هذا الهاتف.",
   "inboxVoiceNote": "ملاحظة صوتية بلا نص",
   "inboxVoiceNoteText": "ربما لا يعرف هذا الهاتف اللغة. اختر حسابًا يحوّل الملاحظات الصوتية إلى نص.",
   "inboxSignIn": "يريد {browser} تسجيل الدخول",

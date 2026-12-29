@@ -19,6 +19,8 @@
   "talkNotSentHint": "탭하여 다시 시도",
   "talkNoAnswer": "답변이 없어요",
   "talkNoAnswerHint": "이유는 채팅에서 확인하세요.\n계속하려면 탭하세요.",
+  "talkDropped": "통화가 끊겼어요",
+  "talkPlain": "실시간 통화가 되지 않았어요. 에이전트가 이제 평소 방식으로 들어요.",
   "talkFailedAloud": "처리하지 못했어요. 이유는 채팅에서 확인하세요.",
   "talkNotSentAloud": "메시지를 보내지 못했어요.",
   "talkNotAllowed": "마이크가 꺼져 있어요",

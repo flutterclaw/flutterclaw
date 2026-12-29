@@ -26,5 +26,11 @@
   "askOn": "บน {machine}",
   "askQuestions": "{count, plural, other{{agent} มีคำถาม {count} ข้อ}}",
   "askYourAnswer": "คุณตอบแล้ว",
-  "askSkipped": "คุณข้ามคำถามนี้"
+  "askSkipped": "คุณข้ามคำถามนี้",
+  "askScreenGoOn": "ทำต่อ",
+  "askScreenPaused": "หยุดชั่วคราวขณะที่คุณใช้โทรศัพท์",
+  "askScreenWaits": "กำลังรอคำตอบจากคุณ",
+  "askScreenOpen": "เปิด FlutterClaw",
+  "askNeedsYou": "{agent} รอคุณอยู่ที่หน้าเว็บ",
+  "askOpenPage": "เปิดหน้าเว็บ"
 }

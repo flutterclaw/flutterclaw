@@ -119,7 +119,7 @@
   "machinesFindClosedWhy": "OpenClaw est d’abord fermé vers l’extérieur. Tailscale l’ouvre aux appareils de votre réseau privé.",
   "machinesFindClosedServe": "Saisissez ceci sur l’ordinateur.",
   "machinesFindClosedRestart": "Redémarrez OpenClaw, puis créez le code.",
-  "machinesFindPhoneOpen": "Sur l’autre téléphone, ouvrez les réglages, puis « Ce téléphone », puis « Qui peut utiliser ce téléphone ».",
+  "machinesFindPhoneOpen": "Sur l’autre téléphone, ouvrez « Serveur », puis « Qui a accès ».",
   "machinesFindPhoneReach": "Choisissez « Même Wi-Fi ou VPN ».",
   "machinesFindPhoneScan": "Scannez le code affiché, ou saisissez son adresse.",
   "machinesFindPasswordSet": "Choisissez un mot de passe. Le nom de connexion est admin, sauf si vous en avez défini un autre."

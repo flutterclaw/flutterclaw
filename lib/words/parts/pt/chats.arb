@@ -27,7 +27,7 @@
   "chatsEmpty": "O que você quer fazer?",
   "chatsEmptyText": "Faça uma pergunta a {agent} ou peça algo para fazer.",
   "chatsNoAgent": "Nenhum agente ainda",
-  "chatsNoAgentText": "Um agente pode viver neste celular ou em um computador que você já tem.",
+  "chatsNoAgentText": "Configure o agente deste celular. Ele responde aqui e nos seus apps de mensagens.",
   "chatsNoAgentAction": "Configurar um agente",
   "chatsNoAccount": "{agent} precisa de um modelo",
   "chatsNoAccountText": "Conecte uma conta para {agent} poder pensar. Você só precisa fazer isso uma vez.",
@@ -51,5 +51,11 @@
   "chatsDeleteText": "A conversa inteira será excluída de {machine}. Isso não pode ser desfeito.",
   "chatsDeleteTextHere": "A conversa inteira será excluída. Isso não pode ser desfeito.",
   "chatsArchiveEmpty": "Nada arquivado",
-  "chatsArchiveEmptyText": "Arquive uma conversa para guardá-la sem perder."
+  "chatsArchiveEmptyText": "Arquive uma conversa para guardá-la sem perder.",
+  "chatsNewsTitle": "Seu celular agora é um servidor",
+  "chatsNewsAlways": "Seus agentes respondem no WhatsApp e em outros apps de mensagens, também com o app fechado.",
+  "chatsNewsOpen": "Seus agentes respondem no WhatsApp e em outros apps de mensagens enquanto o app está aberto.",
+  "chatsNewsApps": "Eles também podem usar os outros apps do seu celular, se você permitir.",
+  "chatsNewsServer": "Abrir Servidor",
+  "chatsNewsWhatsapp": "Continuar com o WhatsApp"
 }

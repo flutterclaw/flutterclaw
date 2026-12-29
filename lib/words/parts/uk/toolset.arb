@@ -15,6 +15,8 @@
   "toolsetTerminalMore": "Запускати програми в Linux у цьому застосунку",
   "toolsetAutomation": "Сценарії",
   "toolsetAutomationMore": "Нагадувати вам і працювати в заданий час",
+  "toolsetAgents": "Агенти",
+  "toolsetAgentsMore": "Створювати, змінювати й видаляти агентів",
   "toolsetMessaging": "Повідомлення",
   "toolsetMessagingMore": "Писати вам та іншим у месенджерах",
   "toolsetMedia": "Зображення",

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="screen_label">Sterowanie ekranem FlutterClaw</string>
-    <string name="screen_description">Pozwala jednemu z Twoich agentów widzieć inne aplikacje i obsługiwać je dotykiem, gdy poprosisz go o zrobienie w nich czegoś. Pasek przy krawędzi ekranu pokazuje, który agent to robi, i ma przycisk, który go zatrzymuje. Dotknięcie ekranu też go zatrzymuje. Agenci nigdy nie widzą haseł i nie mogą korzystać z menedżerów haseł i aplikacji płatniczych ani odpowiadać na pytania systemu o uprawnienia.</string>
+    <string name="screen_description">Pozwala jednemu z Twoich agentów widzieć inne aplikacje i obsługiwać je dotykiem, gdy poprosisz go o zrobienie w nich czegoś. Pasek przy krawędzi ekranu pokazuje, który agent to robi, i ma przycisk, który go zatrzymuje, a dotknięcie ekranu go wstrzymuje. Agenci nigdy nie widzą haseł i nie mogą korzystać z menedżerów haseł i aplikacji płatniczych ani odpowiadać na pytania systemu o uprawnienia.</string>
     <string name="screen_summary">Agent może za Ciebie używać innych aplikacji</string>
 </resources>

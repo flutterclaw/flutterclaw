@@ -28,6 +28,8 @@
   "inboxHelper": "{device} giờ có thể giúp",
   "inboxOldVersion": "Dữ liệu từ phiên bản 1 vẫn còn đây",
   "inboxOldVersionText": "Nếu không thiếu gì, bạn có thể xóa dữ liệu này để giải phóng dung lượng.",
+  "inboxOldWhatsapp": "Tiếp tục dùng WhatsApp của phiên bản 1",
+  "inboxOldWhatsappText": "Liên kết với {number} vẫn còn trên điện thoại này.",
   "inboxVoiceNote": "Một tin nhắn thoại chưa có văn bản",
   "inboxVoiceNoteText": "Có thể điện thoại này không biết ngôn ngữ đó. Hãy chọn một tài khoản có thể chuyển thành văn bản.",
   "inboxSignIn": "{browser} muốn đăng nhập",

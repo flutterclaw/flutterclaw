@@ -119,7 +119,7 @@
   "machinesFindClosedWhy": "Awalnya OpenClaw tertutup dari luar. Tailscale membukanya untuk perangkat di jaringan privat Anda.",
   "machinesFindClosedServe": "Ketik ini di komputer.",
   "machinesFindClosedRestart": "Mulai ulang OpenClaw, lalu buat kodenya.",
-  "machinesFindPhoneOpen": "Di ponsel lain, buka pengaturan, lalu “Ponsel ini”, lalu “Siapa yang boleh memakai ponsel ini”.",
+  "machinesFindPhoneOpen": "Di ponsel lain, buka “Server”, lalu “Siapa yang punya akses”.",
   "machinesFindPhoneReach": "Pilih “Wi-Fi yang sama atau VPN”.",
   "machinesFindPhoneScan": "Pindai kode yang ditampilkan, atau ketik alamatnya.",
   "machinesFindPasswordSet": "Pilih kata sandi. Nama untuk masuk adalah admin, kecuali Anda sudah mengatur yang lain."

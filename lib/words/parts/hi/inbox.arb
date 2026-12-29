@@ -28,6 +28,8 @@
   "inboxHelper": "{device} अब मदद कर सकता है",
   "inboxOldVersion": "वर्शन 1 का डेटा अब भी यहाँ है",
   "inboxOldVersionText": "अगर कुछ छूटा नहीं है, तो आप इसे मिटाकर जगह खाली कर सकते हैं।",
+  "inboxOldWhatsapp": "संस्करण 1 वाले WhatsApp से जारी रखें",
+  "inboxOldWhatsappText": "{number} से लिंक अब भी इस फ़ोन पर है।",
   "inboxVoiceNote": "एक वॉइस नोट का टेक्स्ट नहीं है",
   "inboxVoiceNoteText": "शायद इस फ़ोन को वह भाषा नहीं आती। कोई ऐसा अकाउंट चुनें जो वॉइस नोट को टेक्स्ट में बदलता हो।",
   "inboxSignIn": "{browser} को साइन इन करना है",

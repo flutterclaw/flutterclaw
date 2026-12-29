@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="screen_label">Controle de tela do FlutterClaw</string>
-    <string name="screen_description">Permite que um dos seus agentes veja e toque em outros apps quando você pede que ele faça algo neles. Uma barra na borda da tela mostra qual agente está fazendo isso e tem um botão Parar. Tocar na tela também interrompe o agente. Os agentes nunca veem senhas e não podem usar gerenciadores de senhas, apps de pagamento nem as perguntas do sistema sobre permissões.</string>
+    <string name="screen_description">Permite que um dos seus agentes veja e toque em outros apps quando você pede que ele faça algo neles. Uma barra na borda da tela mostra qual agente está fazendo isso e tem um botão para pará-lo, e tocar na tela o coloca em pausa. Os agentes nunca veem senhas e não podem usar gerenciadores de senhas, apps de pagamento nem as perguntas do sistema sobre permissões.</string>
     <string name="screen_summary">Um agente pode usar outros apps para você</string>
 </resources>

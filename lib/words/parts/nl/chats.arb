@@ -27,7 +27,7 @@
   "chatsEmpty": "Wat wil je doen?",
   "chatsEmptyText": "Stel {agent} een vraag of geef een opdracht.",
   "chatsNoAgent": "Nog geen agent",
-  "chatsNoAgentText": "Een agent kan op deze telefoon wonen, of op een computer die je al hebt.",
+  "chatsNoAgentText": "Stel de agent van deze telefoon in. Die antwoordt hier en in je berichtenapps.",
   "chatsNoAgentAction": "Agent instellen",
   "chatsNoAccount": "{agent} heeft een model nodig",
   "chatsNoAccountText": "Koppel een account, dan kan {agent} ermee denken. Dit hoef je maar één keer te doen.",
@@ -51,5 +51,11 @@
   "chatsDeleteText": "De hele chat wordt van {machine} verwijderd. Dit kan niet ongedaan worden gemaakt.",
   "chatsDeleteTextHere": "De hele chat wordt verwijderd. Dit kan niet ongedaan worden gemaakt.",
   "chatsArchiveEmpty": "Niets gearchiveerd",
-  "chatsArchiveEmptyText": "Archiveer een chat om hem op te bergen zonder hem kwijt te raken."
+  "chatsArchiveEmptyText": "Archiveer een chat om hem op te bergen zonder hem kwijt te raken.",
+  "chatsNewsTitle": "Je telefoon is nu een server",
+  "chatsNewsAlways": "Je agents antwoorden in WhatsApp en andere berichtenapps, ook als de app gesloten is.",
+  "chatsNewsOpen": "Je agents antwoorden in WhatsApp en andere berichtenapps zolang de app open is.",
+  "chatsNewsApps": "Ze kunnen ook de andere apps op je telefoon gebruiken, als je dat toestaat.",
+  "chatsNewsServer": "Server openen",
+  "chatsNewsWhatsapp": "Doorgaan met WhatsApp"
 }

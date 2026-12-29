@@ -28,6 +28,8 @@
   "inboxHelper": "{device} teď může pomáhat",
   "inboxOldVersion": "Data z verze 1 jsou stále tady",
   "inboxOldVersionText": "Pokud nic nechybí, můžete je smazat a uvolnit místo.",
+  "inboxOldWhatsapp": "Pokračovat s WhatsApp z verze 1",
+  "inboxOldWhatsappText": "Propojení s číslem {number} je stále v tomto telefonu.",
   "inboxVoiceNote": "Hlasová zpráva nemá text",
   "inboxVoiceNoteText": "Tento telefon možná ten jazyk neumí. Vyberte účet, který přepisuje hlasové zprávy na text.",
   "inboxSignIn": "{browser} se chce přihlásit",

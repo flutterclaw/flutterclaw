@@ -1,7 +1,9 @@
 {
   "appChats": "Czaty",
+  "appServer": "Serwer",
   "appInbox": "Skrzynka",
   "appInboxBadge": "{count, plural, one{1 sprawa czeka na Ciebie} few{{count} sprawy czekają na Ciebie} many{{count} spraw czeka na Ciebie} other{{count} sprawy czeka na Ciebie}}",
+  "appServerBadge": "{count, plural, one{{count} problem} few{{count} problemy} many{{count} problemów} other{{count} problemu}}",
   "appRoutines": "Rutyny",
   "appAgents": "Agenci",
   "appSearch": "Szukaj",
@@ -14,6 +16,7 @@
   "appListLast": "{first} i {last}",
   "appWorking": "{agent} pracuje",
   "appNothingOpenChats": "Wybierz czat lub zacznij nowy.",
+  "appNothingOpenServer": "Wybierz, co chcesz zobaczyć.",
   "appNothingOpenRoutines": "Wybierz rutynę.",
   "appNothingOpenAgents": "Wybierz agenta.",
   "appNothingOpenSearch": "Wybierz wynik.",

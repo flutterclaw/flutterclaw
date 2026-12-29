@@ -2,7 +2,7 @@
   "phoneReady": "Sẵn sàng",
   "phoneStarting": "Đang khởi động…",
   "phoneMovingIn": "Đang chuyển dữ liệu",
-  "phoneMovingInWhy": "Đã xong {percent}. Hãy để ứng dụng mở. Trong lúc đó bạn có thể dùng máy khác.",
+  "phoneMovingInWhy": "Đã xong {percent}. Hãy để ứng dụng mở.",
   "phoneBroken": "Không khởi động được",
   "phoneBrokenWhy": "Các trợ lý trên điện thoại này không khởi động được. Đoạn chat và tệp của bạn vẫn nguyên vẹn.",
   "phoneFullWhy": "Điện thoại này đã hết dung lượng. Hãy giải phóng bớt rồi thử lại. Đoạn chat và tệp của bạn vẫn nguyên vẹn.",
@@ -204,9 +204,9 @@
   "phoneLinuxRemoveWhy": "Trợ lý không chạy được chương trình nữa. Những gì trợ lý đã cài và những gì chỉ lưu trong Linux sẽ bị xóa. Các tệp trên trang của trợ lý vẫn còn.",
   "phoneLinuxFilesStay": "Các tệp trên trang của trợ lý không nằm trong đó.",
   "phoneLinuxNotHere": "Không có trên iPhone và iPad",
-  "phoneLinuxNotHereWhy": "iOS không cho ứng dụng chạy chương trình khác. Hãy kết nối một máy tính có Hermes hoặc OpenClaw: trợ lý trên đó có đủ mọi thứ cần thiết.",
+  "phoneLinuxNotHereWhy": "iOS không cho ứng dụng chạy chương trình khác. Các trợ lý vẫn làm việc với tệp, web và mọi thứ khác mà không cần chúng.",
   "phoneLinuxCannot": "Không có trên điện thoại này",
-  "phoneLinuxCannotWhy": "Điện thoại này không chạy được Linux. Hãy kết nối một máy tính có Hermes hoặc OpenClaw: trợ lý trên đó có đủ mọi thứ cần thiết.",
+  "phoneLinuxCannotWhy": "Điện thoại này không chạy được Linux. Các trợ lý vẫn làm việc với tệp, web và mọi thứ khác mà không cần nó.",
   "phoneLinuxLeftOut": "Không có trong ứng dụng từ Google Play",
-  "phoneLinuxLeftOutWhy": "Google Play không cho ứng dụng chạy chương trình không đi kèm ứng dụng. Hãy kết nối một máy tính có Hermes hoặc OpenClaw: trợ lý trên đó có đủ mọi thứ cần thiết."
+  "phoneLinuxLeftOutWhy": "Google Play không cho ứng dụng chạy chương trình không đi kèm ứng dụng. Bản đầy đủ của FlutterClaw thì được. Bản đó nằm trên trang của dự án trên GitHub, không có trong cửa hàng."
 }

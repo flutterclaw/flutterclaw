@@ -28,6 +28,8 @@
   "inboxHelper": "{device} sekarang bisa membantu",
   "inboxOldVersion": "Data dari versi 1 masih ada di sini",
   "inboxOldVersionText": "Jika tidak ada yang hilang, Anda bisa menghapusnya untuk mengosongkan ruang.",
+  "inboxOldWhatsapp": "Lanjutkan WhatsApp dari versi 1",
+  "inboxOldWhatsappText": "Tautan ke {number} masih ada di ponsel ini.",
   "inboxVoiceNote": "Ada pesan suara tanpa teks",
   "inboxVoiceNoteText": "Mungkin ponsel ini tidak mengenal bahasanya. Pilih akun yang bisa mengubahnya jadi teks.",
   "inboxSignIn": "{browser} ingin masuk",

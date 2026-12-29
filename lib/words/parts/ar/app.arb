@@ -1,7 +1,9 @@
 {
   "appChats": "المحادثات",
+  "appServer": "الخادم",
   "appInbox": "الوارد",
   "appInboxBadge": "{count, plural, zero{لا شيء بحاجة إليك} one{أمر واحد بحاجة إليك} two{أمران بحاجة إليك} few{{count} أمور بحاجة إليك} many{{count} أمرًا بحاجة إليك} other{{count} أمر بحاجة إليك}}",
+  "appServerBadge": "{count, plural, zero{{count} مشكلة} one{مشكلة واحدة} two{مشكلتان اثنتان} few{{count} مشكلات} many{{count} مشكلة} other{{count} مشكلة}}",
   "appRoutines": "الروتينات",
   "appAgents": "الوكلاء",
   "appSearch": "بحث",
@@ -14,6 +16,7 @@
   "appListLast": "{first} و{last}",
   "appWorking": "يعمل {agent}",
   "appNothingOpenChats": "اختر محادثة أو ابدأ محادثة جديدة.",
+  "appNothingOpenServer": "اختر ما تريد رؤيته.",
   "appNothingOpenRoutines": "اختر روتينًا.",
   "appNothingOpenAgents": "اختر وكيلًا.",
   "appNothingOpenSearch": "اختر نتيجة.",

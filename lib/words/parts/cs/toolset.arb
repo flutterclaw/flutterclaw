@@ -15,6 +15,8 @@
   "toolsetTerminalMore": "Spouštět programy v Linuxu uvnitř této aplikace",
   "toolsetAutomation": "Rutiny",
   "toolsetAutomationMore": "Připomínat vám věci a pracovat v nastavený čas",
+  "toolsetAgents": "Agenti",
+  "toolsetAgentsMore": "Vytvářet, měnit a mazat agenty",
   "toolsetMessaging": "Zprávy",
   "toolsetMessagingMore": "Psát vám a ostatním v komunikačních aplikacích",
   "toolsetMedia": "Obrázky",

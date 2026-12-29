@@ -19,6 +19,8 @@
   "talkNotSentHint": "انقر لإعادة المحاولة",
   "talkNoAnswer": "لا توجد إجابة",
   "talkNoAnswerHint": "تُظهر المحادثة السبب.\nانقر للمتابعة.",
+  "talkDropped": "انقطعت المكالمة",
+  "talkPlain": "لم تنجح المكالمة الحية. وكيلك يستمع الآن بالطريقة المعتادة.",
   "talkFailedAloud": "لم ينجح ذلك. تُظهر المحادثة السبب.",
   "talkNotSentAloud": "لم تُرسل رسالتك.",
   "talkNotAllowed": "الميكروفون متوقف",

@@ -119,7 +119,7 @@
   "machinesFindClosedWhy": "Ban đầu, OpenClaw không nhận kết nối từ bên ngoài. Tailscale mở OpenClaw cho các thiết bị trong mạng riêng của bạn.",
   "machinesFindClosedServe": "Gõ lệnh này trên máy tính.",
   "machinesFindClosedRestart": "Khởi động lại OpenClaw, rồi tạo mã.",
-  "machinesFindPhoneOpen": "Trên điện thoại kia, mở cài đặt, rồi “Điện thoại này”, rồi “Ai được dùng điện thoại này”.",
+  "machinesFindPhoneOpen": "Trên điện thoại kia, mở “Máy chủ”, rồi “Ai có quyền truy cập”.",
   "machinesFindPhoneReach": "Chọn “Cùng Wi-Fi hoặc VPN”.",
   "machinesFindPhoneScan": "Quét mã hiện ra, hoặc nhập địa chỉ của máy đó.",
   "machinesFindPasswordSet": "Chọn mật khẩu. Tên đăng nhập là admin, trừ khi bạn đã đặt tên khác."

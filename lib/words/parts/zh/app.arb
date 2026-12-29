@@ -1,7 +1,9 @@
 {
   "appChats": "对话",
+  "appServer": "服务器",
   "appInbox": "收件箱",
   "appInboxBadge": "{count, plural, other{{count} 项等你回应}}",
+  "appServerBadge": "{count, plural, other{{count} 个问题}}",
   "appRoutines": "定时任务",
   "appAgents": "智能体",
   "appSearch": "搜索",
@@ -14,6 +16,7 @@
   "appListLast": "{first}和{last}",
   "appWorking": "{agent} 正在工作",
   "appNothingOpenChats": "选择一个对话，或开始新对话。",
+  "appNothingOpenServer": "请选择要查看的内容。",
   "appNothingOpenRoutines": "选择一个定时任务。",
   "appNothingOpenAgents": "选择一个智能体。",
   "appNothingOpenSearch": "选择一个结果。",

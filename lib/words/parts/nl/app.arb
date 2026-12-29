@@ -1,7 +1,9 @@
 {
   "appChats": "Chats",
+  "appServer": "Server",
   "appInbox": "Inbox",
   "appInboxBadge": "{count, plural, one{{count} heeft je nodig} other{{count} hebben je nodig}}",
+  "appServerBadge": "{count, plural, one{{count} probleem} other{{count} problemen}}",
   "appRoutines": "Routines",
   "appAgents": "Agents",
   "appSearch": "Zoeken",
@@ -14,6 +16,7 @@
   "appListLast": "{first} en {last}",
   "appWorking": "{agent} is bezig",
   "appNothingOpenChats": "Kies een chat of begin een nieuwe.",
+  "appNothingOpenServer": "Kies wat je wilt zien.",
   "appNothingOpenRoutines": "Kies een routine.",
   "appNothingOpenAgents": "Kies een agent.",
   "appNothingOpenSearch": "Kies een resultaat.",

@@ -1,7 +1,9 @@
 {
   "appChats": "Chat",
+  "appServer": "Server",
   "appInbox": "In arrivo",
   "appInboxBadge": "{count, plural, one{{count} ha bisogno di te} other{{count} hanno bisogno di te}}",
+  "appServerBadge": "{count, plural, one{{count} problema} other{{count} problemi}}",
   "appRoutines": "Routine",
   "appAgents": "Agenti",
   "appSearch": "Cerca",
@@ -14,6 +16,7 @@
   "appListLast": "{first} e {last}",
   "appWorking": "{agent} sta lavorando",
   "appNothingOpenChats": "Scegli una chat o iniziane una nuova.",
+  "appNothingOpenServer": "Scegli cosa vuoi vedere.",
   "appNothingOpenRoutines": "Scegli una routine.",
   "appNothingOpenAgents": "Scegli un agente.",
   "appNothingOpenSearch": "Scegli un risultato.",

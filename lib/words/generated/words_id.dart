@@ -490,7 +490,7 @@ class WordsId extends Words {
   String get accountsRegionLabel => 'Region';
 
   @override
-  String get accountsRegionWrong => 'A region looks like eu-central-1';
+  String get accountsRegionWrong => 'Region berbentuk seperti eu-central-1';
 
   @override
   String get accountsKeyLabel => 'Kunci API';
@@ -502,7 +502,7 @@ class WordsId extends Words {
 
   @override
   String get accountsRegionText =>
-      'Choose the region where your AWS account has the models.';
+      'Pilih region tempat akun AWS Anda memiliki modelnya.';
 
   @override
   String get accountsKeyAws =>
@@ -1576,53 +1576,53 @@ class WordsId extends Words {
   String get agentsEffortMaxMore => 'Selama yang dibutuhkan, paling mahal';
 
   @override
-  String get agentsVariety => 'How varied the answers are';
+  String get agentsVariety => 'Seberapa beragam jawabannya';
 
   @override
   String get agentsVarietyMore =>
-      'Some models decide this themselves and ignore it.';
+      'Beberapa model menentukan ini sendiri dan mengabaikannya.';
 
   @override
-  String get agentsVarietyModel => 'As the model likes';
+  String get agentsVarietyModel => 'Terserah model';
 
   @override
-  String get agentsVarietySteady => 'Steady';
+  String get agentsVarietySteady => 'Stabil';
 
   @override
-  String get agentsVarietySteadyMore => 'Good for facts and code';
+  String get agentsVarietySteadyMore => 'Cocok untuk fakta dan kode';
 
   @override
-  String get agentsVarietyBalanced => 'Balanced';
+  String get agentsVarietyBalanced => 'Seimbang';
 
   @override
-  String get agentsVarietyWide => 'Varied';
+  String get agentsVarietyWide => 'Beragam';
 
   @override
-  String get agentsVarietyWideMore => 'More ideas, less predictable';
+  String get agentsVarietyWideMore => 'Lebih banyak ide, lebih sulit ditebak';
 
   @override
   String agentsVarietyOwn(String value) {
-    return 'Set to $value';
+    return 'Disetel ke $value';
   }
 
   @override
-  String get agentsLength => 'Longest answer';
+  String get agentsLength => 'Jawaban terpanjang';
 
   @override
   String get agentsLengthMore =>
-      'An answer that gets longer is cut off. Thinking before the answer can count too.';
+      'Jawaban yang lebih panjang akan terpotong. Proses berpikir sebelum menjawab juga bisa ikut dihitung.';
 
   @override
-  String get agentsLengthModel => 'As long as the model allows';
+  String get agentsLengthModel => 'Sepanjang yang diizinkan model';
 
   @override
-  String get agentsLengthShort => 'Short, about 700 words';
+  String get agentsLengthShort => 'Pendek, sekitar 700 kata';
 
   @override
-  String get agentsLengthMedium => 'Medium, about 3,000 words';
+  String get agentsLengthMedium => 'Sedang, sekitar 3.000 kata';
 
   @override
-  String get agentsLengthLong => 'Long, about 12,000 words';
+  String get agentsLengthLong => 'Panjang, sekitar 12.000 kata';
 
   @override
   String agentsLengthOwn(int count) {
@@ -1630,7 +1630,7 @@ class WordsId extends Words {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return 'Up to $countString tokens';
+    return 'Maksimal $countString token';
   }
 
   @override
@@ -2321,8 +2321,7 @@ class WordsId extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count problems',
-      one: '1 problem',
+      other: '$count masalah',
     );
     return '$_temp0';
   }
@@ -2372,7 +2371,7 @@ class WordsId extends Words {
   String get appNothingOpenChats => 'Pilih chat, atau mulai yang baru.';
 
   @override
-  String get appNothingOpenServer => 'Choose what you want to see.';
+  String get appNothingOpenServer => 'Pilih yang ingin Anda lihat.';
 
   @override
   String get appNothingOpenRoutines => 'Pilih rutinitas.';
@@ -2498,184 +2497,184 @@ class WordsId extends Words {
   String get appOwnerRestore => 'Mengganti semuanya dengan isi cadangan.';
 
   @override
-  String get appsTitle => 'Use other apps';
+  String get appsTitle => 'Pakai aplikasi lain';
 
   @override
-  String get appsOnTitle => 'Agents can use other apps';
+  String get appsOnTitle => 'Agen bisa memakai aplikasi lain';
 
   @override
   String get appsOnText =>
-      'An agent asks before it uses an app for the first time. While it works, a bar shows which agent it is. Tap Stop on the bar to end it, or touch the screen to take over.';
+      'Agen bertanya sebelum memakai suatu aplikasi untuk pertama kalinya. Selagi agen bekerja, sebuah bilah menunjukkan agen yang mana. Ketuk “Hentikan” di bilah itu untuk mengakhirinya, atau sentuh layar untuk mengambil alih.';
 
   @override
-  String get appsOffTitle => 'Not turned on yet';
+  String get appsOffTitle => 'Belum diaktifkan';
 
   @override
   String get appsOffText =>
-      'Your agent can open an app, read it, tap and type, like you do with a finger. It needs a permission that only you can give.';
+      'Agen Anda bisa membuka aplikasi, membacanya, mengetuk, dan mengetik, seperti Anda dengan jari. Untuk itu diperlukan izin yang hanya bisa Anda berikan.';
 
   @override
-  String get appsBlockedTitle => 'Your phone doesn’t allow it';
+  String get appsBlockedTitle => 'Ponsel Anda tidak mengizinkannya';
 
   @override
   String get appsBlockedText =>
-      'Advanced Protection is on. To let agents use other apps, turn it off in the settings of the phone. It also protects you in other ways.';
+      'Perlindungan Lanjutan aktif. Agar agen bisa memakai aplikasi lain, nonaktifkan di setelan ponsel. Perlindungan Lanjutan juga melindungi Anda dengan cara lain.';
 
   @override
-  String get appsHow => 'How to turn it on';
+  String get appsHow => 'Cara mengaktifkannya';
 
   @override
   String get appsStepOpen =>
-      'Tap the button below. The settings for accessibility open.';
+      'Ketuk tombol di bawah. Setelan aksesibilitas akan terbuka.';
 
   @override
   String get appsStepFind =>
-      'Tap FlutterClaw. On some phones it is under “Installed apps” or “Downloaded apps”.';
+      'Ketuk FlutterClaw. Di sebagian ponsel, letaknya di “Aplikasi yang diinstal” atau “Aplikasi yang didownload”.';
 
   @override
-  String get appsStepSwitch => 'Turn it on and confirm. Then come back here.';
+  String get appsStepSwitch => 'Aktifkan dan konfirmasi. Lalu kembali ke sini.';
 
   @override
   String get appsStepRefused =>
-      'Tap FlutterClaw and turn it on. Your phone probably refuses, because the app is not from a store.';
+      'Ketuk FlutterClaw lalu aktifkan. Ponsel Anda mungkin menolak, karena aplikasi ini bukan dari toko aplikasi.';
 
   @override
   String get appsStepMenu =>
-      'Come back and tap the button again. Now the page of the app opens. In the menu at the top, choose “Allow restricted settings”.';
+      'Kembali dan ketuk tombolnya lagi. Kali ini halaman aplikasi terbuka. Di menu bagian atas, pilih “Izinkan setelan terbatas”.';
 
   @override
   String get appsStepAgain =>
-      'Come back, tap the button once more, and turn FlutterClaw on.';
+      'Kembali, ketuk tombolnya sekali lagi, lalu aktifkan FlutterClaw.';
 
   @override
-  String get appsOpenSettings => 'Open the settings';
+  String get appsOpenSettings => 'Buka setelan';
 
   @override
-  String get appsTry => 'Try it';
+  String get appsTry => 'Coba';
 
   @override
   String get appsTryMore =>
-      'A new chat begins, and your agent looks into the clock app.';
+      'Chat baru dimulai, dan agen Anda melihat aplikasi jam.';
 
   @override
   String get appsTryMessage =>
-      'Open the clock app on my phone and tell me which alarms are set. Don’t change anything.';
+      'Buka aplikasi jam di ponsel saya dan beri tahu saya alarm apa saja yang dipasang. Jangan ubah apa pun.';
 
   @override
-  String get appsCan => 'What agents can do';
+  String get appsCan => 'Yang bisa dilakukan agen';
 
   @override
-  String get appsCanRead => 'Read, tap and type';
+  String get appsCanRead => 'Membaca, mengetuk, dan mengetik';
 
   @override
   String get appsCanReadMore =>
-      'In every app you allow, also in the settings and in the notifications';
+      'Di setiap aplikasi yang Anda izinkan, juga di pengaturan dan di notifikasi';
 
   @override
-  String get appsCanAsk => 'Ask first';
+  String get appsCanAsk => 'Bertanya dulu';
 
   @override
   String get appsCanAskMore =>
-      'Before anything that costs money, and before a message to somebody new';
+      'Sebelum apa pun yang memakan biaya, dan sebelum mengirim pesan kepada orang baru';
 
   @override
-  String get appsCanNever => 'Never';
+  String get appsCanNever => 'Tidak pernah';
 
   @override
   String get appsCanNeverMore =>
-      'See passwords, use banks, wallets or stores, or change permissions and security';
+      'Melihat kata sandi, memakai bank, dompet, atau toko, atau mengubah izin dan keamanan';
 
   @override
-  String get appsAllowed => 'Allowed apps';
+  String get appsAllowed => 'Aplikasi yang diizinkan';
 
   @override
   String get appsAllowedMore =>
-      'Agents use these without asking again, also in routines.';
+      'Agen memakai aplikasi ini tanpa bertanya lagi, juga dalam rutinitas.';
 
   @override
-  String get appsAllowedNone => 'None yet';
+  String get appsAllowedNone => 'Belum ada';
 
   @override
   String get appsAllowedNoneMore =>
-      'When an agent asks, you can allow an app for good.';
+      'Saat agen bertanya, Anda bisa mengizinkan aplikasi itu untuk seterusnya.';
 
   @override
   String appsAllowedFor(String agent) {
-    return '$agent, always';
+    return '$agent, selalu';
   }
 
   @override
   String appsAllowedIn(String agent, String routine) {
-    return '$agent, in the routine “$routine”';
+    return '$agent, dalam rutinitas “$routine”';
   }
 
   @override
   String appsWrite(String person, String app) {
-    return 'Write to $person in $app';
+    return 'Mengirim pesan kepada $person di $app';
   }
 
   @override
   String appsWriteAnybody(String app) {
-    return 'Write in $app';
+    return 'Mengirim pesan di $app';
   }
 
   @override
-  String get appsRemove => 'Remove';
+  String get appsRemove => 'Hapus';
 
   @override
-  String get appsAway => 'When you are not there';
+  String get appsAway => 'Saat Anda tidak ada';
 
   @override
-  String get appsWake => 'Wake the screen';
+  String get appsWake => 'Nyalakan layar';
 
   @override
   String get appsWakeMore =>
-      'For routines and messages from you while the phone lies around. Agents use other apps then as if you had unlocked it.';
+      'Untuk rutinitas dan pesan dari Anda selagi ponsel tergeletak. Agen lalu memakai aplikasi lain seolah-olah Anda sudah membuka kunci ponsel.';
 
   @override
   String get appsWakeOffMore =>
-      'Only a phone that answers all the time can do this. You turn that on in “Server”.';
+      'Hanya ponsel yang menjawab terus-menerus yang bisa melakukan ini. Aktifkan itu di “Server”.';
 
   @override
   String get appsWakeLock =>
-      'A phone with a PIN, a pattern or a fingerprint stays locked, and agents can’t use other apps until you unlock it. A lock that opens with a swipe is no obstacle.';
+      'Ponsel dengan PIN, pola, atau sidik jari tetap terkunci, dan agen tidak bisa memakai aplikasi lain sampai Anda membuka kuncinya. Kunci yang terbuka dengan geser bukan halangan.';
 
   @override
-  String get appsStoreTitle => 'Not in this edition';
+  String get appsStoreTitle => 'Tidak ada di edisi ini';
 
   @override
   String get appsStoreText =>
-      'Google Play doesn’t allow apps like this one to tap and read in other apps. The edition from GitHub can do it.';
+      'Google Play tidak mengizinkan aplikasi seperti ini mengetuk dan membaca di aplikasi lain. Edisi dari GitHub bisa.';
 
   @override
-  String get appsStoreGet => 'See the edition on GitHub';
+  String get appsStoreGet => 'Lihat edisi di GitHub';
 
   @override
   String get appsStoreMove =>
-      'It takes the place of this app and keeps its data. If the phone refuses to install it, remove this app first. That deletes its data, so make a backup under Storage before.';
+      'Edisi itu menggantikan aplikasi ini dan menyimpan datanya. Jika ponsel menolak memasangnya, hapus dulu aplikasi ini. Menghapusnya akan menghapus datanya, jadi buat cadangan di “Penyimpanan” sebelumnya.';
 
   @override
-  String get appsStoreCan => 'What works here';
+  String get appsStoreCan => 'Yang berfungsi di sini';
 
   @override
-  String get appsStoreOpen => 'Open apps and links';
+  String get appsStoreOpen => 'Membuka aplikasi dan link';
 
   @override
   String get appsStoreOpenMore =>
-      'Your agent brings an app, a page or a place on the map to the screen.';
+      'Agen Anda menampilkan aplikasi, halaman, atau tempat di peta ke layar.';
 
   @override
-  String get appsStoreShare => 'Prepare and hand over';
+  String get appsStoreShare => 'Menyiapkan lalu menyerahkan';
 
   @override
   String get appsStoreShareMore =>
-      'A message, a mail or a file, which you send yourself';
+      'Pesan, email, atau file, yang Anda kirim sendiri';
 
   @override
-  String get appsStoreClock => 'Alarms, timers, calendar and music';
+  String get appsStoreClock => 'Alarm, timer, kalender, dan musik';
 
   @override
-  String get appsStoreClockMore => 'Without opening the other app';
+  String get appsStoreClockMore => 'Tanpa membuka aplikasi lain itu';
 
   @override
   String get askAllowed => 'Anda mengizinkannya';
@@ -2787,24 +2786,24 @@ class WordsId extends Words {
   String get askSkipped => 'Anda melewati pertanyaan ini';
 
   @override
-  String get askScreenGoOn => 'Continue';
+  String get askScreenGoOn => 'Lanjutkan';
 
   @override
-  String get askScreenPaused => 'Paused while you use the phone';
+  String get askScreenPaused => 'Dijeda selagi Anda memakai ponsel';
 
   @override
-  String get askScreenWaits => 'Waiting for your answer';
+  String get askScreenWaits => 'Menunggu jawaban Anda';
 
   @override
-  String get askScreenOpen => 'Open FlutterClaw';
+  String get askScreenOpen => 'Buka FlutterClaw';
 
   @override
   String askNeedsYou(String agent) {
-    return '$agent needs you on a web page';
+    return '$agent butuh Anda di halaman web';
   }
 
   @override
-  String get askOpenPage => 'Open the page';
+  String get askOpenPage => 'Buka halaman';
 
   @override
   String bootVoice(int number) {
@@ -2869,17 +2868,17 @@ class WordsId extends Words {
   String get bootPausedLater => 'Nanti saja';
 
   @override
-  String get bootStayOnTitle => 'Let your agents stay on';
+  String get bootStayOnTitle => 'Biarkan agen Anda tetap aktif';
 
   @override
   String get bootStayOnText =>
-      'So that your agents answer while the phone sleeps, Android must not hold FlutterClaw back to save battery. Allow it in the next step. The phone needs a little more battery then.';
+      'Agar agen Anda menjawab saat ponsel tidur, Android tidak boleh menahan FlutterClaw untuk menghemat baterai. Izinkan di langkah berikutnya. Ponsel akan memakai baterai sedikit lebih banyak.';
 
   @override
-  String get bootStayOnNext => 'Continue';
+  String get bootStayOnNext => 'Lanjutkan';
 
   @override
-  String get bootStayOnLater => 'Not now';
+  String get bootStayOnLater => 'Nanti saja';
 
   @override
   String get bootDamagedTitle => 'Chat Anda tidak bisa dibaca';
@@ -3008,13 +3007,13 @@ class WordsId extends Words {
 
   @override
   String get channelsBackgroundLate =>
-      'On battery, answers can be some minutes late while the screen is off.';
+      'Saat memakai baterai, jawaban bisa terlambat beberapa menit ketika layar mati.';
 
   @override
   String get channelsBackgroundSetUp => 'Periksa ponsel ini';
 
   @override
-  String get channelsBackgroundAllow => 'Allow';
+  String get channelsBackgroundAllow => 'Izinkan';
 
   @override
   String get channelsWaiting => 'Menunggu Anda';
@@ -3052,7 +3051,7 @@ class WordsId extends Words {
 
   @override
   String get channelsAboutWhatsapp =>
-      'Lewat mesin Hermes atau OpenClaw yang terhubung';
+      'Nomor Anda sendiri, atau nomor untuk agen Anda';
 
   @override
   String get channelsAboutOther =>
@@ -3121,141 +3120,140 @@ class WordsId extends Words {
 
   @override
   String get channelsGuideWhatsapp =>
-      'Your agent answers from a linked device, like WhatsApp Web.';
+      'Agen Anda menjawab dari perangkat tertaut, seperti WhatsApp Web.';
 
   @override
   String channelsWhatsappOldText(String number) {
-    return 'Version 1 linked this phone to $number. You can go on with that link instead of linking again.';
+    return 'Versi 1 menautkan ponsel ini ke $number. Anda bisa melanjutkan dengan tautan itu tanpa menautkan lagi.';
   }
 
   @override
-  String get channelsWhatsappOldGoOn => 'Go on with the old link';
+  String get channelsWhatsappOldGoOn => 'Lanjutkan tautan lama';
 
   @override
-  String get channelsWhatsappOldAnew => 'Link again instead';
+  String get channelsWhatsappOldAnew => 'Tautkan ulang saja';
 
   @override
-  String get channelsWhatsappOldLeaveTitle => 'Leave the old link?';
+  String get channelsWhatsappOldLeaveTitle => 'Tinggalkan tautan lama?';
 
   @override
   String get channelsWhatsappOldLeaveText =>
-      'It is not offered again. Its keys stay on this phone until you delete the data of version 1 in the storage settings.';
+      'Tautan lama tidak akan ditawarkan lagi. Kuncinya tetap ada di ponsel ini sampai Anda menghapus data versi 1 di pengaturan penyimpanan.';
 
   @override
-  String get channelsWhatsappOldLeave => 'Leave it';
+  String get channelsWhatsappOldLeave => 'Tinggalkan';
 
   @override
-  String get channelsWhatsappWhose => 'Whose number is it?';
+  String get channelsWhatsappWhose => 'Nomor siapa ini?';
 
   @override
-  String get channelsWhatsappSelf => 'My own number';
+  String get channelsWhatsappSelf => 'Nomor saya sendiri';
 
   @override
   String get channelsWhatsappSelfText =>
-      'You write to your agent in your chat with yourself. It doesn’t see your other chats, and nobody else gets an answer.';
+      'Anda mengirim pesan ke agen di chat dengan diri sendiri. Agen tidak melihat chat Anda yang lain, dan tidak ada orang lain yang mendapat jawaban.';
 
   @override
-  String get channelsWhatsappOther => 'A number for the agent';
+  String get channelsWhatsappOther => 'Nomor khusus untuk agen';
 
   @override
   String get channelsWhatsappOtherText =>
-      'For example from a second SIM card. People write to it, and you decide who gets an answer.';
+      'Misalnya dari kartu SIM kedua. Orang mengirim pesan ke nomor itu, dan Anda menentukan siapa yang dijawab.';
 
   @override
-  String get channelsWhatsappRisk => 'Know the risk';
+  String get channelsWhatsappRisk => 'Ketahui risikonya';
 
   @override
   String get channelsWhatsappRiskText =>
-      'WhatsApp does not allow unofficial programs like this one, and it may block a number that uses one. Don’t link a number you can’t do without.';
+      'WhatsApp tidak mengizinkan program tidak resmi seperti ini, dan bisa memblokir nomor yang memakainya. Jangan tautkan nomor yang sangat Anda perlukan.';
 
   @override
-  String get channelsWhatsappPhone => 'The number';
+  String get channelsWhatsappPhone => 'Nomornya';
 
   @override
   String get channelsWhatsappPhoneText =>
-      'With + and the country code. It must already be set up in WhatsApp on a phone.';
+      'Dengan + dan kode negara. Nomor itu harus sudah disiapkan di WhatsApp pada sebuah ponsel.';
 
   @override
-  String get channelsWhatsappGetCode => 'Get a code';
+  String get channelsWhatsappGetCode => 'Minta kode';
 
   @override
-  String get channelsWhatsappUseQr => 'WhatsApp is on another phone';
+  String get channelsWhatsappUseQr => 'WhatsApp ada di ponsel lain';
 
   @override
-  String get channelsWhatsappUseQrText => 'Scan a QR code with it instead';
+  String get channelsWhatsappUseQrText => 'Pindai kode QR dengan ponsel itu';
 
   @override
-  String get channelsWhatsappUseCode => 'WhatsApp is on this phone';
+  String get channelsWhatsappUseCode => 'WhatsApp ada di ponsel ini';
 
   @override
-  String get channelsWhatsappUseCodeText => 'Type a code there instead';
+  String get channelsWhatsappUseCodeText => 'Ketik kode di sana saja';
 
   @override
-  String get channelsWhatsappCode => 'Enter this code in WhatsApp';
+  String get channelsWhatsappCode => 'Masukkan kode ini di WhatsApp';
 
   @override
   String channelsWhatsappCodeLabel(String code) {
-    return 'The code: $code';
+    return 'Kodenya: $code';
   }
 
   @override
-  String get channelsWhatsappCopy => 'Copy the code and open WhatsApp';
+  String get channelsWhatsappCopy => 'Salin kode dan buka WhatsApp';
 
   @override
   String get channelsWhatsappMissing =>
-      'WhatsApp did not open. Open it yourself; the code is copied.';
+      'WhatsApp tidak terbuka. Buka sendiri; kodenya sudah disalin.';
 
   @override
-  String get channelsWhatsappScan => 'Scan this with WhatsApp';
+  String get channelsWhatsappScan => 'Pindai ini dengan WhatsApp';
 
   @override
-  String get channelsWhatsappScanLabel => 'QR code to link this phone';
+  String get channelsWhatsappScanLabel => 'Kode QR untuk menautkan ponsel ini';
 
   @override
-  String get channelsWhatsappScanText =>
-      'The picture changes by itself now and then.';
+  String get channelsWhatsappScanText => 'Gambarnya sesekali berubah sendiri.';
 
   @override
-  String get channelsWhatsappOpenDevices => 'Open “Linked devices”';
+  String get channelsWhatsappOpenDevices => 'Buka “Perangkat tertaut”';
 
   @override
   String get channelsWhatsappOpenDevicesText =>
-      'It is in the settings of WhatsApp, or in the menu with the three dots. WhatsApp may also send a notification that leads there.';
+      'Ada di setelan WhatsApp, atau di menu tiga titik. WhatsApp mungkin juga mengirim notifikasi yang membawa ke sana.';
 
   @override
   String get channelsWhatsappByNumber =>
-      'Choose “Link with phone number instead”';
+      'Pilih “Tautkan dengan nomor telepon saja”';
 
   @override
   String get channelsWhatsappByNumberText =>
-      'First tap “Link a device”. The other choice is below the camera.';
+      'Ketuk dulu “Tautkan perangkat”. Pilihan lain itu ada di bawah kamera.';
 
   @override
-  String get channelsWhatsappByCamera => 'Tap “Link a device”';
+  String get channelsWhatsappByCamera => 'Ketuk “Tautkan perangkat”';
 
   @override
   String get channelsWhatsappByCameraText =>
-      'Then point the camera at the picture above.';
+      'Lalu arahkan kamera ke gambar di atas.';
 
   @override
-  String get channelsWhatsappPaste => 'Enter the code';
+  String get channelsWhatsappPaste => 'Masukkan kode';
 
   @override
   String get channelsWhatsappPasteText =>
-      'Then come back here. It connects within a few seconds.';
+      'Lalu kembali ke sini. Akan terhubung dalam beberapa detik.';
 
   @override
-  String get channelsWhatsappAsking => 'Asking WhatsApp for a code…';
+  String get channelsWhatsappAsking => 'Meminta kode ke WhatsApp…';
 
   @override
-  String get channelsWhatsappWaiting => 'Waiting for WhatsApp…';
+  String get channelsWhatsappWaiting => 'Menunggu WhatsApp…';
 
   @override
   String get channelsWhatsappConfirming =>
-      'WhatsApp has confirmed. Connecting…';
+      'WhatsApp sudah mengonfirmasi. Menghubungkan…';
 
   @override
-  String get channelsWhatsappNewCode => 'Get a new code';
+  String get channelsWhatsappNewCode => 'Minta kode baru';
 
   @override
   String get channelsConnect => 'Hubungkan';
@@ -3444,20 +3442,20 @@ class WordsId extends Words {
       'Token dan daftar orang yang boleh mengirim pesan dihapus dari ponsel ini. Chat tetap ada.';
 
   @override
-  String get channelsLinkAgain => 'Link again';
+  String get channelsLinkAgain => 'Tautkan lagi';
 
   @override
-  String get channelsUnlink => 'Unlink this phone';
+  String get channelsUnlink => 'Putuskan tautan ponsel ini';
 
   @override
-  String get channelsUnlinkTitle => 'Unlink this phone?';
+  String get channelsUnlinkTitle => 'Putuskan tautan ponsel ini?';
 
   @override
   String get channelsUnlinkText =>
-      'WhatsApp forgets this phone, and this phone forgets who may write. Your agent no longer answers there. Chats stay.';
+      'WhatsApp akan melupakan ponsel ini, dan ponsel ini melupakan siapa yang boleh mengirim pesan. Agen Anda tidak lagi menjawab di sana. Chat tetap ada.';
 
   @override
-  String get channelsUnlinkNow => 'Unlink';
+  String get channelsUnlinkNow => 'Putuskan tautan';
 
   @override
   String get channelsMe => 'Ini saya';
@@ -3549,28 +3547,28 @@ class WordsId extends Words {
 
   @override
   String get channelsProgressText =>
-      'Saat agen bekerja, satu baris di chat menunjukkan apa yang sedang dikerjakannya';
+      'Yang ditulis agen selagi bekerja tampil di chat dan tetap ada di sana';
 
   @override
-  String get channelsReadReceipts => 'Show what it has read';
+  String get channelsReadReceipts => 'Perlihatkan yang sudah dibaca';
 
   @override
   String get channelsReadReceiptsText =>
-      'People see it on the messages your agent answers';
+      'Orang melihatnya pada pesan yang dijawab agen Anda';
 
   @override
-  String get channelsSigned => 'Name above its answers';
+  String get channelsSigned => 'Nama di atas jawaban';
 
   @override
   String get channelsSignedText =>
-      'Without it, answers look as if you wrote them yourself';
+      'Tanpa itu, jawaban tampak seperti Anda tulis sendiri';
 
   @override
-  String get channelsVoiceReplies => 'Answer voice notes aloud';
+  String get channelsVoiceReplies => 'Jawab pesan suara dengan suara';
 
   @override
   String get channelsVoiceRepliesText =>
-      'A voice note also gets a voice message back, in the voice of this phone';
+      'Pesan suara juga dibalas dengan pesan suara, dengan suara ponsel ini';
 
   @override
   String channelsDetails(String message) {
@@ -3658,7 +3656,7 @@ class WordsId extends Words {
 
   @override
   String get channelsFirstWhatsapp =>
-      'From your own phone, write any message to this number. It then appears here. Tap “This is me” next to it.';
+      'Dari ponsel Anda sendiri, kirim pesan apa saja ke nomor ini. Pesan itu lalu muncul di sini. Ketuk “Ini saya” di sebelahnya.';
 
   @override
   String channelsFirstOpen(String messenger) {
@@ -3666,14 +3664,14 @@ class WordsId extends Words {
   }
 
   @override
-  String get channelsFirstSelf => 'Write to your agent';
+  String get channelsFirstSelf => 'Kirim pesan ke agen Anda';
 
   @override
   String get channelsFirstSelfText =>
-      'In WhatsApp, open the chat with yourself and write there. Your agent answers in it.';
+      'Di WhatsApp, buka chat dengan diri sendiri dan tulis di sana. Agen Anda menjawab di chat itu.';
 
   @override
-  String get channelsFirstSelfOpen => 'Open the chat with yourself';
+  String get channelsFirstSelfOpen => 'Buka chat dengan diri sendiri';
 
   @override
   String channelsRemoved(String name) {
@@ -3742,7 +3740,7 @@ class WordsId extends Words {
       'Dengan + dan kode negara. Untuk orang yang menyembunyikan nomornya, cukup satu pesan: pengirimnya lalu muncul di sini.';
 
   @override
-  String get channelsFindWhatsapp => 'With + and the country code.';
+  String get channelsFindWhatsapp => 'Dengan + dan kode negara.';
 
   @override
   String get channelsFindTelegramGroup =>
@@ -3762,7 +3760,7 @@ class WordsId extends Words {
 
   @override
   String get channelsFindWhatsappGroup =>
-      'WhatsApp does not show the ID of a group. It is easier to add the number to the group and to mention it there: the group then appears here and in the inbox.';
+      'WhatsApp tidak menampilkan ID grup. Lebih mudah menambahkan nomor ini ke grup lalu menyebutnya di sana: grup itu kemudian muncul di sini dan di inbox.';
 
   @override
   String get channelsNotTelegramPerson =>
@@ -3791,7 +3789,7 @@ class WordsId extends Words {
   String get channelsNotSignalGroup => 'ID grup diawali “group.”';
 
   @override
-  String get channelsNotWhatsappGroup => 'The ID of a group ends with “@g.us”.';
+  String get channelsNotWhatsappGroup => 'ID grup berakhiran “@g.us”.';
 
   @override
   String get channelsNotId => 'ID tidak mengandung spasi.';
@@ -3924,26 +3922,26 @@ class WordsId extends Words {
 
   @override
   String channelsFaultLinkEnded(String messenger) {
-    return 'This phone is not linked to $messenger any more. Link it again, and your agent answers there as before.';
+    return 'Ponsel ini tidak lagi tertaut ke $messenger. Tautkan lagi, dan agen Anda menjawab di sana seperti sebelumnya.';
   }
 
   @override
   String channelsFaultLinkExpired(String messenger) {
-    return '$messenger did not confirm the link in time. Get a new code and try again.';
+    return '$messenger tidak mengonfirmasi tautan tepat waktu. Minta kode baru dan coba lagi.';
   }
 
   @override
   String channelsFaultBlocked(String messenger) {
-    return '$messenger has blocked this number. Open it on the phone with this number: it says why, and lets you ask for a review.';
+    return '$messenger telah memblokir nomor ini. Buka aplikasinya di ponsel dengan nomor ini: di sana dijelaskan alasannya, dan Anda bisa meminta peninjauan.';
   }
 
   @override
   String get channelsFaultLinkUsed =>
-      'Another program uses the link of this phone. Link this phone again.';
+      'Program lain memakai tautan ponsel ini. Tautkan ponsel ini lagi.';
 
   @override
   String channelsFaultNetwork(String messenger) {
-    return 'Something in this network answers in place of $messenger. Try another network.';
+    return 'Ada sesuatu di jaringan ini yang menjawab menggantikan $messenger. Coba jaringan lain.';
   }
 
   @override
@@ -4789,48 +4787,48 @@ class WordsId extends Words {
   String get chatEditing => 'Pesan setelah ini akan dihapus.';
 
   @override
-  String get chatAudience => 'Who gets the answer';
+  String get chatAudience => 'Siapa yang menerima jawaban';
 
   @override
-  String get chatOnlyHere => 'Answer only here';
+  String get chatOnlyHere => 'Jawab di sini saja';
 
   @override
   String chatOnlyHereText(String messenger) {
-    return '$messenger gets neither your message nor the answer.';
+    return '$messenger tidak menerima pesan Anda maupun jawabannya.';
   }
 
   @override
   String chatAlsoTo(String name, String messenger) {
-    return 'Answer also to $name on $messenger';
+    return 'Jawab juga ke $name di $messenger';
   }
 
   @override
   String chatAlsoToChat(String messenger) {
-    return 'Answer also to this chat on $messenger';
+    return 'Jawab juga ke chat ini di $messenger';
   }
 
   @override
   String get chatAlsoToText =>
-      'The answer is sent there. Your message stays here.';
+      'Jawabannya dikirim ke sana. Pesan Anda tetap di sini.';
 
   @override
   String chatNotDelivered(String messenger, String reason) {
-    return 'Not sent to $messenger: $reason';
+    return 'Tidak terkirim ke $messenger: $reason';
   }
 
   @override
   String chatNotDeliveredPlain(String messenger) {
-    return 'Not sent to $messenger.';
+    return 'Tidak terkirim ke $messenger.';
   }
 
   @override
   String chatMaybeDelivered(String messenger) {
-    return 'May not have arrived on $messenger. Look there before you send it again.';
+    return 'Mungkin tidak sampai di $messenger. Periksa di sana sebelum mengirim lagi.';
   }
 
   @override
   String chatDeliveryWaits(String messenger) {
-    return 'Not sent yet: $messenger is not connected. It is sent as soon as it is.';
+    return 'Belum dikirim: $messenger tidak terhubung. Akan dikirim begitu terhubung.';
   }
 
   @override
@@ -4907,16 +4905,16 @@ class WordsId extends Words {
   }
 
   @override
-  String get chatIdeaMeet => 'Get to know me';
+  String get chatIdeaMeet => 'Kenali saya';
 
   @override
   String chatIdeaMeetMore(String agent) {
-    return '$agent asks a few things and remembers them';
+    return '$agent menanyakan beberapa hal dan mengingatnya';
   }
 
   @override
   String get chatIdeaMeetSaid =>
-      'Get to know me. Ask me a few short questions, one at a time: what to call me, what I do, what I would like help with, and how you should talk to me. Save what I tell you about myself in your memory, and stop when I have had enough.';
+      'Kenali saya. Ajukan beberapa pertanyaan singkat, satu per satu: saya mau dipanggil apa, apa pekerjaan saya, saya ingin dibantu apa, dan bagaimana sebaiknya berbicara dengan saya. Simpan yang saya ceritakan tentang diri saya di memorimu, dan berhenti kalau saya sudah merasa cukup.';
 
   @override
   String get chatIdeaDay => 'Rencanakan hari saya';
@@ -5088,17 +5086,17 @@ class WordsId extends Words {
   }
 
   @override
-  String get chatCommandStop => 'Stop command';
+  String get chatCommandStop => 'Hentikan perintah';
 
   @override
-  String get chatCommandAnswer => 'Your answer';
+  String get chatCommandAnswer => 'Jawaban Anda';
 
   @override
   String get chatCommandHelp =>
-      'What you type goes to the command, not to the agent.';
+      'Yang Anda ketik dikirim ke perintah, bukan ke agen.';
 
   @override
-  String get chatCommandDone => 'Done typing';
+  String get chatCommandDone => 'Selesai mengetik';
 
   @override
   String get chatsPinned => 'Disematkan';
@@ -5199,7 +5197,7 @@ class WordsId extends Words {
 
   @override
   String get chatsNoAgentText =>
-      'Agen bisa berada di ponsel ini, atau di komputer yang sudah Anda punya.';
+      'Siapkan agen di ponsel ini. Agen menjawab di sini dan di aplikasi perpesanan Anda.';
 
   @override
   String get chatsNoAgentAction => 'Siapkan agen';
@@ -5286,25 +5284,25 @@ class WordsId extends Words {
       'Arsipkan chat untuk menyingkirkannya dari daftar tanpa menghapusnya.';
 
   @override
-  String get chatsNewsTitle => 'Your phone is a server now';
+  String get chatsNewsTitle => 'Ponsel Anda kini sebuah server';
 
   @override
   String get chatsNewsAlways =>
-      'Your agents answer in WhatsApp and other messengers, also while the app is closed.';
+      'Agen Anda menjawab di WhatsApp dan aplikasi perpesanan lain, juga saat aplikasi ditutup.';
 
   @override
   String get chatsNewsOpen =>
-      'Your agents answer in WhatsApp and other messengers while the app is open.';
+      'Agen Anda menjawab di WhatsApp dan aplikasi perpesanan lain selagi aplikasi terbuka.';
 
   @override
   String get chatsNewsApps =>
-      'They can also use the other apps on your phone, if you allow it.';
+      'Agen juga bisa memakai aplikasi lain di ponsel Anda, jika Anda izinkan.';
 
   @override
-  String get chatsNewsServer => 'Open Server';
+  String get chatsNewsServer => 'Buka “Server”';
 
   @override
-  String get chatsNewsWhatsapp => 'Go on with WhatsApp';
+  String get chatsNewsWhatsapp => 'Lanjutkan WhatsApp';
 
   @override
   String get deedReadFileNow => 'Membaca file';
@@ -5428,14 +5426,14 @@ class WordsId extends Words {
   }
 
   @override
-  String get deedDownloadFileNow => 'Downloading a file';
+  String get deedDownloadFileNow => 'Mendownload file';
 
   @override
-  String get deedDownloadFileDone => 'Downloaded a file';
+  String get deedDownloadFileDone => 'Telah mendownload file';
 
   @override
   String deedDownloadFileAsk(String agent) {
-    return '$agent wants to download a file';
+    return '$agent ingin mendownload file';
   }
 
   @override
@@ -5527,25 +5525,25 @@ class WordsId extends Words {
   }
 
   @override
-  String get deedFindSkillsNow => 'Looking for skills';
+  String get deedFindSkillsNow => 'Mencari keahlian';
 
   @override
-  String get deedFindSkillsDone => 'Looked for skills';
+  String get deedFindSkillsDone => 'Telah mencari keahlian';
 
   @override
   String deedFindSkillsAsk(String agent) {
-    return '$agent wants to look for skills';
+    return '$agent ingin mencari keahlian';
   }
 
   @override
-  String get deedInstallSkillNow => 'Installing a skill';
+  String get deedInstallSkillNow => 'Memasang keahlian';
 
   @override
-  String get deedInstallSkillDone => 'Installed a skill';
+  String get deedInstallSkillDone => 'Telah memasang keahlian';
 
   @override
   String deedInstallSkillAsk(String agent) {
-    return '$agent wants to install a skill';
+    return '$agent ingin memasang keahlian';
   }
 
   @override
@@ -5582,25 +5580,25 @@ class WordsId extends Words {
   }
 
   @override
-  String get deedReadAgentsNow => 'Looking at the agents';
+  String get deedReadAgentsNow => 'Melihat daftar agen';
 
   @override
-  String get deedReadAgentsDone => 'Looked at the agents';
+  String get deedReadAgentsDone => 'Telah melihat daftar agen';
 
   @override
   String deedReadAgentsAsk(String agent) {
-    return '$agent wants to see your agents';
+    return '$agent ingin melihat agen Anda';
   }
 
   @override
-  String get deedChangeAgentsNow => 'Changing your agents';
+  String get deedChangeAgentsNow => 'Mengubah agen Anda';
 
   @override
-  String get deedChangeAgentsDone => 'Changed your agents';
+  String get deedChangeAgentsDone => 'Telah mengubah agen Anda';
 
   @override
   String deedChangeAgentsAsk(String agent) {
-    return '$agent wants to change your agents';
+    return '$agent ingin mengubah agen Anda';
   }
 
   @override
@@ -6398,11 +6396,11 @@ class WordsId extends Words {
       'Jika tidak ada yang hilang, Anda bisa menghapusnya untuk mengosongkan ruang.';
 
   @override
-  String get inboxOldWhatsapp => 'Go on with the WhatsApp of version 1';
+  String get inboxOldWhatsapp => 'Lanjutkan WhatsApp dari versi 1';
 
   @override
   String inboxOldWhatsappText(String number) {
-    return 'The link to $number is still on this phone.';
+    return 'Tautan ke $number masih ada di ponsel ini.';
   }
 
   @override
@@ -6852,15 +6850,15 @@ class WordsId extends Words {
   String get lendingDeniedText => 'Ubah di pengaturan ponsel Anda.';
 
   @override
-  String get lendingSwitchOff => 'Off';
+  String get lendingSwitchOff => 'Nonaktif';
 
   @override
   String get lendingSwitchLocked =>
-      'Tap here, then turn FlutterClaw on. If your phone refuses because the app is not from a store, come back and tap here again: in the menu at the top, choose “Allow restricted settings”. Then turn FlutterClaw on.';
+      'Ketuk di sini, lalu aktifkan FlutterClaw. Jika ponsel menolak karena aplikasi ini bukan dari toko aplikasi, kembali dan ketuk di sini lagi: di menu bagian atas, pilih “Izinkan setelan terbatas”. Lalu aktifkan FlutterClaw.';
 
   @override
   String get lendingSwitchBlocked =>
-      'Advanced Protection of your phone doesn’t allow it.';
+      'Perlindungan Lanjutan di ponsel Anda tidak mengizinkannya.';
 
   @override
   String get lendingSystemSettings => 'Buka pengaturan ponsel';
@@ -7696,7 +7694,7 @@ class WordsId extends Words {
 
   @override
   String get machinesFindPhoneOpen =>
-      'Di ponsel lain, buka pengaturan, lalu “Ponsel ini”, lalu “Siapa yang boleh memakai ponsel ini”.';
+      'Di ponsel lain, buka “Server”, lalu “Siapa yang punya akses”.';
 
   @override
   String get machinesFindPhoneReach => 'Pilih “Wi-Fi yang sama atau VPN”.';
@@ -7829,11 +7827,11 @@ class WordsId extends Words {
   String get noticeServiceNoLinks => 'Tidak ada yang terhubung sekarang.';
 
   @override
-  String get noticeServicePaused => 'Your agents are paused';
+  String get noticeServicePaused => 'Agen Anda dijeda';
 
   @override
   String get noticeServicePausedText =>
-      'Something went wrong. FlutterClaw tries again by itself.';
+      'Ada masalah. FlutterClaw akan mencoba lagi sendiri.';
 
   @override
   String get noticeServiceWorking => 'Ada agen yang masih bekerja';
@@ -7857,56 +7855,56 @@ class WordsId extends Words {
 
   @override
   String get noticeStoppedRetryText =>
-      'Something went wrong on this phone. FlutterClaw tries again by itself. Open it to see more.';
+      'Ada masalah di ponsel ini. FlutterClaw akan mencoba lagi sendiri. Buka aplikasinya untuk melihat selengkapnya.';
 
   @override
-  String get noticeOutage => 'Your agents were off';
+  String get noticeOutage => 'Agen Anda sempat tidak aktif';
 
   @override
   String noticeOutagePhone(String from, String to) {
-    return 'From $from to $to, because the phone was off.';
+    return 'Dari $from sampai $to, karena ponsel mati.';
   }
 
   @override
   String noticeOutageUpdate(String from, String to) {
-    return 'From $from to $to, because the app was updated.';
+    return 'Dari $from sampai $to, karena aplikasi diperbarui.';
   }
 
   @override
   String noticeOutageMemory(String from, String to) {
-    return 'From $from to $to, because the phone needed the memory for other apps.';
+    return 'Dari $from sampai $to, karena ponsel memerlukan memorinya untuk aplikasi lain.';
   }
 
   @override
   String noticeOutageFailure(String from, String to) {
-    return 'From $from to $to, because the app stopped working.';
+    return 'Dari $from sampai $to, karena aplikasi berhenti bekerja.';
   }
 
   @override
   String noticeOutageSystem(String from, String to) {
-    return 'From $from to $to, because Android ended the app and gave no reason.';
+    return 'Dari $from sampai $to, karena Android menutup aplikasi tanpa memberi alasan.';
   }
 
   @override
   String noticeOutageUnknown(String from, String to) {
-    return 'From $from to $to. Android gave no reason.';
+    return 'Dari $from sampai $to. Android tidak memberi alasan.';
   }
 
   @override
   String noticeMessenger(String name) {
-    return '$name doesn’t work';
+    return '$name tidak berfungsi';
   }
 
   @override
   String get noticeMessengerText =>
-      'Nobody gets an answer there until you have looked at it. Open FlutterClaw to see what is wrong.';
+      'Tidak ada yang mendapat jawaban di sana sampai Anda memeriksanya. Buka FlutterClaw untuk melihat apa yang salah.';
 
   @override
   String get noticeUnreachable => 'Agen Anda tidak bisa dihubungi';
 
   @override
   String get noticeUnreachableText =>
-      'Saat ini Android tidak mengizinkan FlutterClaw berjalan sendiri. Buka aplikasi sekali, lalu agen Anda bisa dihubungi lagi.';
+      'Saat ini Android tidak mengizinkan FlutterClaw berjalan sendiri. Aplikasi akan mencoba lagi nanti. Jika Anda membuka aplikasi sekali, agen Anda bisa langsung dihubungi.';
 
   @override
   String get phoneReady => 'Siap';
@@ -7919,7 +7917,7 @@ class WordsId extends Words {
 
   @override
   String phoneMovingInWhy(String percent) {
-    return '$percent selesai. Biarkan aplikasi terbuka. Selama itu, Anda bisa memakai mesin lain.';
+    return '$percent selesai. Biarkan aplikasi terbuka.';
   }
 
   @override
@@ -8635,21 +8633,21 @@ class WordsId extends Words {
 
   @override
   String get phoneLinuxNotHereWhy =>
-      'iOS tidak mengizinkan aplikasi menjalankan program lain. Hubungkan komputer dengan Hermes atau OpenClaw: agen di sana punya semua yang dibutuhkan.';
+      'iOS tidak mengizinkan aplikasi menjalankan program lain. Agen Anda tetap bisa bekerja dengan file, web, dan semua hal lain tanpa program itu.';
 
   @override
   String get phoneLinuxCannot => 'Tidak bisa di ponsel ini';
 
   @override
   String get phoneLinuxCannotWhy =>
-      'Ponsel ini tidak bisa menjalankannya. Hubungkan komputer dengan Hermes atau OpenClaw: agen di sana punya semua yang dibutuhkan.';
+      'Ponsel ini tidak bisa menjalankannya. Agen Anda tetap bisa bekerja dengan file, web, dan semua hal lain tanpanya.';
 
   @override
   String get phoneLinuxLeftOut => 'Tidak ada di aplikasi dari Google Play';
 
   @override
   String get phoneLinuxLeftOutWhy =>
-      'Google Play tidak mengizinkan aplikasi menjalankan program yang bukan bawaannya. Hubungkan komputer dengan Hermes atau OpenClaw: agen di sana punya semua yang dibutuhkan.';
+      'Google Play tidak mengizinkan aplikasi menjalankan program yang bukan bawaannya. Edisi lengkap FlutterClaw bisa. Edisi itu ada di halaman proyek di GitHub, bukan di toko aplikasi.';
 
   @override
   String get pickModel => 'Model';
@@ -9410,7 +9408,7 @@ class WordsId extends Words {
 
   @override
   String get routinesLateElsewhere =>
-      'Jika sesuatu harus tepat waktu, serahkan ke agen di mesin yang selalu menyala.';
+      'Jika sesuatu harus tepat waktu, biarkan ponsel terpasang di pengisi daya dengan mode server terbuka.';
 
   @override
   String get routinesWaitBattery => 'Menunggu baterai';
@@ -9427,11 +9425,11 @@ class WordsId extends Words {
       'Ponsel terlalu panas. Rutinitas mulai sendiri setelah dingin.';
 
   @override
-  String get routinesWaitNetwork => 'Waits for the network';
+  String get routinesWaitNetwork => 'Menunggu jaringan';
 
   @override
   String get routinesWaitNetworkMore =>
-      'This phone has no network. The routine starts by itself when it has one again.';
+      'Ponsel ini tidak punya jaringan. Rutinitas akan mulai sendiri saat jaringan ada lagi.';
 
   @override
   String get routinesWaitBusy => 'Menunggu sampai agen sempat';
@@ -9494,55 +9492,55 @@ class WordsId extends Words {
       'Agen ini tidak punya alat yang perlu meminta izin.';
 
   @override
-  String get routinesApps => 'Other apps it may use';
+  String get routinesApps => 'Aplikasi lain yang boleh dipakai';
 
   @override
   String get routinesAppsMore =>
-      'It uses only the apps you choose here or always allow, and writes only to people you name. It never pays for anything. If the phone is locked with a PIN, it can’t use other apps.';
+      'Hanya memakai aplikasi yang Anda pilih di sini atau yang selalu Anda izinkan, dan hanya mengirim pesan kepada orang yang Anda sebutkan. Tidak pernah membayar apa pun. Jika ponsel terkunci dengan PIN, aplikasi lain tidak bisa dipakai.';
 
   @override
   String get routinesAppsUse =>
-      'It reads, taps and types there without asking you.';
+      'Membaca, mengetuk, dan mengetik di sana tanpa bertanya kepada Anda.';
 
   @override
   String routinesAppsWrite(String person, String app) {
-    return 'Write to $person in $app';
+    return 'Mengirim pesan kepada $person di $app';
   }
 
   @override
-  String get routinesAppsAdd => 'Choose an app';
+  String get routinesAppsAdd => 'Pilih aplikasi';
 
   @override
   String routinesAppsAddWhom(String app) {
-    return 'Let it write to somebody in $app';
+    return 'Izinkan mengirim pesan kepada seseorang di $app';
   }
 
   @override
   String routinesAppsWhom(String app) {
-    return 'Who may it write to in $app?';
+    return 'Siapa yang boleh dikirimi pesan di $app?';
   }
 
   @override
   String get routinesAppsWhomMore =>
-      'Enter the name of the chat exactly as the app shows it.';
+      'Masukkan nama chat persis seperti yang ditampilkan aplikasi.';
 
   @override
-  String get routinesAppsWhomDone => 'Allow';
+  String get routinesAppsWhomDone => 'Izinkan';
 
   @override
-  String get routinesAppsSearch => 'Search apps';
+  String get routinesAppsSearch => 'Cari aplikasi';
 
   @override
-  String get routinesAppsNothing => 'No app with this name';
+  String get routinesAppsNothing => 'Tidak ada aplikasi dengan nama ini';
 
   @override
   String routinesAppsUsing(String app) {
-    return 'using $app';
+    return 'memakai $app';
   }
 
   @override
   String routinesAppsWriting(String person, String app) {
-    return 'writing to $person in $app';
+    return 'mengirim pesan kepada $person di $app';
   }
 
   @override
@@ -9623,7 +9621,7 @@ class WordsId extends Words {
 
   @override
   String get routinesMayNoMessenger =>
-      'Belum ada aplikasi perpesanan yang terhubung. Hubungkan di pengaturan, di bagian “Ponsel ini”.';
+      'Belum ada aplikasi perpesanan yang terhubung. Hubungkan di halaman “Server”.';
 
   @override
   String get routinesMayNeeded => 'Contoh ini membutuhkannya';
@@ -9782,90 +9780,90 @@ class WordsId extends Words {
   String get routinesEndsNumber => 'Setelah beberapa kali…';
 
   @override
-  String get routinesKindEvent => 'When something happens';
+  String get routinesKindEvent => 'Saat sesuatu terjadi';
 
   @override
-  String get routinesWaitsFor => 'Waits for';
+  String get routinesWaitsFor => 'Menunggu';
 
   @override
-  String get routinesKindPage => 'A web page changes';
+  String get routinesKindPage => 'Halaman web berubah';
 
   @override
-  String get routinesKindFile => 'A file changes';
+  String get routinesKindFile => 'File berubah';
 
   @override
-  String get routinesKindMessage => 'A message comes';
+  String get routinesKindMessage => 'Ada pesan masuk';
 
   @override
-  String get routinesKindArrive => 'You arrive somewhere';
+  String get routinesKindArrive => 'Anda tiba di suatu tempat';
 
   @override
-  String get routinesKindLeave => 'You leave a place';
+  String get routinesKindLeave => 'Anda meninggalkan suatu tempat';
 
   @override
-  String get routinesKindWebhook => 'A program calls';
+  String get routinesKindWebhook => 'Program memanggil';
 
   @override
-  String get routinesPage => 'Page';
+  String get routinesPage => 'Halaman';
 
   @override
   String get routinesPageMissing =>
-      'Type the address of a page, such as example.com/news.';
+      'Ketik alamat halaman, misalnya example.com/news.';
 
   @override
   String get routinesFile => 'File';
 
   @override
   String get routinesFileMissing =>
-      'Type which file of the agent, such as notes/shopping.md.';
+      'Ketik file agen yang mana, misalnya notes/shopping.md.';
 
   @override
-  String get routinesOnlyWith => 'Only with';
+  String get routinesOnlyWith => 'Hanya dengan';
 
   @override
-  String get routinesOnlyWithHint => 'Any text';
+  String get routinesOnlyWithHint => 'Teks apa saja';
 
   @override
-  String get routinesLooks => 'Looks';
+  String get routinesLooks => 'Memeriksa';
 
   @override
-  String get routinesMessenger => 'Messenger';
+  String get routinesMessenger => 'Perpesanan';
 
   @override
-  String get routinesAnyMessenger => 'Any';
+  String get routinesAnyMessenger => 'Apa saja';
 
   @override
-  String get routinesOnlyChat => 'Only this chat';
+  String get routinesOnlyChat => 'Hanya chat ini';
 
   @override
-  String get routinesAnyChat => 'Any chat';
+  String get routinesAnyChat => 'Chat mana saja';
 
   @override
-  String get routinesPlaceName => 'Name of the place';
+  String get routinesPlaceName => 'Nama tempat';
 
   @override
-  String get routinesPlaceNameHint => 'Home';
+  String get routinesPlaceNameHint => 'Rumah';
 
   @override
-  String get routinesWhere => 'Latitude, longitude';
+  String get routinesWhere => 'Lintang, bujur';
 
   @override
   String get routinesWhereMissing =>
-      'Copy the two numbers from a map app, or use where the phone is now.';
+      'Salin kedua angka dari aplikasi peta, atau pakai lokasi ponsel saat ini.';
 
   @override
-  String get routinesWhereNow => 'Use where the phone is now';
+  String get routinesWhereNow => 'Pakai lokasi ponsel saat ini';
 
   @override
   String get routinesWhereNotAllowed =>
-      'FlutterClaw may not see where the phone is. Allow the location in the settings of the phone.';
+      'FlutterClaw tidak diizinkan melihat keberadaan ponsel. Izinkan lokasi di setelan ponsel.';
 
   @override
   String get routinesWhereUnknown =>
-      'The phone doesn’t know where it is. Try again near a window or outside.';
+      'Ponsel tidak tahu sedang berada di mana. Coba lagi dekat jendela atau di luar ruangan.';
 
   @override
-  String get routinesWithin => 'Within';
+  String get routinesWithin => 'Dalam jarak';
 
   @override
   String routinesMeters(String count) {
@@ -9879,139 +9877,139 @@ class WordsId extends Words {
 
   @override
   String get routinesCostLooks =>
-      'The phone looks by itself and asks the agent only when something new is there. Each look uses a little battery and data. While the app is closed, looks can come later.';
+      'Ponsel memeriksa sendiri dan baru bertanya ke agen kalau ada yang baru. Setiap pemeriksaan memakai sedikit baterai dan data. Saat aplikasi ditutup, pemeriksaan bisa tertunda.';
 
   @override
   String get routinesCostMessage =>
-      'Messages from people who may write to your agents count. The agent is asked each time one fits, so be precise in a busy chat.';
+      'Pesan dari orang yang boleh mengirim pesan ke agen Anda ikut dihitung. Agen ditanya setiap kali ada yang cocok, jadi buat syaratnya spesifik untuk chat yang ramai.';
 
   @override
   String get routinesCostPlace =>
-      'The phone itself notices the place, so this uses little battery, but it can take some minutes. It works only if FlutterClaw may always use the exact location. The phone asks when you save.';
+      'Ponsel sendiri yang mengenali tempatnya, jadi baterai yang dipakai sedikit, tetapi bisa perlu beberapa menit. Hanya berfungsi jika FlutterClaw boleh selalu memakai lokasi akurat. Ponsel akan bertanya saat Anda menyimpan.';
 
   @override
   String get routinesCostCharger =>
-      'This uses no battery. While the app is closed, it is noticed when FlutterClaw runs again.';
+      'Ini tidak memakai baterai. Saat aplikasi ditutup, hal ini baru dikenali ketika FlutterClaw berjalan lagi.';
 
   @override
   String get routinesCostWebhook =>
-      'You find the address and the key on the page of the routine after you save it. This uses no battery, but others reach the phone only while it is available.';
+      'Alamat dan kuncinya ada di halaman rutinitas setelah Anda menyimpannya. Ini tidak memakai baterai, tetapi orang lain hanya bisa menjangkau ponsel selagi ponsel tersedia.';
 
   @override
   String routinesOnChange(String what) {
-    return 'When $what changes';
+    return 'Saat $what berubah';
   }
 
   @override
   String routinesOnText(String text, String what) {
-    return 'When “$text” appears in $what';
+    return 'Saat “$text” muncul di $what';
   }
 
   @override
-  String get routinesOnMessage => 'When a message comes';
+  String get routinesOnMessage => 'Saat ada pesan masuk';
 
   @override
   String routinesOnMessageWith(String text) {
-    return 'When a message with “$text” comes';
+    return 'Saat ada pesan berisi “$text” masuk';
   }
 
   @override
   String routinesOnMessageIn(String messenger) {
-    return 'When a message comes in $messenger';
+    return 'Saat ada pesan masuk di $messenger';
   }
 
   @override
   String routinesOnMessageInWith(String messenger, String text) {
-    return 'When a message with “$text” comes in $messenger';
+    return 'Saat ada pesan berisi “$text” masuk di $messenger';
   }
 
   @override
   String routinesOnArrive(String place) {
-    return 'When you arrive: $place';
+    return 'Saat Anda tiba: $place';
   }
 
   @override
-  String get routinesOnArriveSomewhere => 'When you arrive at a place';
+  String get routinesOnArriveSomewhere => 'Saat Anda tiba di suatu tempat';
 
   @override
   String routinesOnLeave(String place) {
-    return 'When you leave: $place';
+    return 'Saat Anda pergi: $place';
   }
 
   @override
-  String get routinesOnLeaveSomewhere => 'When you leave a place';
+  String get routinesOnLeaveSomewhere => 'Saat Anda meninggalkan suatu tempat';
 
   @override
-  String get routinesOnCharger => 'When the phone starts charging';
+  String get routinesOnCharger => 'Saat ponsel mulai diisi daya';
 
   @override
-  String get routinesOnWebhook => 'When a program calls it';
+  String get routinesOnWebhook => 'Saat program memanggilnya';
 
   @override
-  String get routinesWatches => 'Waiting for it to happen';
+  String get routinesWatches => 'Menunggu hal itu terjadi';
 
   @override
-  String get routinesNoticesNothing => 'Can’t notice it right now';
+  String get routinesNoticesNothing => 'Saat ini tidak bisa mengenalinya';
 
   @override
-  String get routinesLookedAt => 'Last look';
+  String get routinesLookedAt => 'Pemeriksaan terakhir';
 
   @override
-  String get routinesHappenedAt => 'Last happened';
+  String get routinesHappenedAt => 'Terakhir terjadi';
 
   @override
   String get routinesPlaceDenied =>
-      'FlutterClaw may not always use the exact location, so it can’t notice this place.';
+      'FlutterClaw tidak diizinkan selalu memakai lokasi akurat, jadi tempat ini tidak bisa dikenali.';
 
   @override
-  String get routinesPlaceAllow => 'Allow';
+  String get routinesPlaceAllow => 'Izinkan';
 
   @override
-  String get routinesHookHeader => 'For the program';
+  String get routinesHookHeader => 'Untuk program';
 
   @override
-  String get routinesHookSwitch => 'Let programs reach your agents';
+  String get routinesHookSwitch => 'Izinkan program menjangkau agen Anda';
 
   @override
-  String get routinesHookAddress => 'Address';
+  String get routinesHookAddress => 'Alamat';
 
   @override
-  String get routinesHookOpen => 'Choose who can reach this phone';
+  String get routinesHookOpen => 'Pilih siapa yang bisa menjangkau ponsel ini';
 
   @override
   String get routinesHookClosed =>
-      'Programs can’t reach this phone yet. Turn this on, and let devices in your network connect.';
+      'Program belum bisa menjangkau ponsel ini. Aktifkan ini, dan izinkan perangkat di jaringan Anda terhubung.';
 
   @override
   String get routinesHookHow =>
-      'The program sends a POST to this address, with the key in the header “Authorization”. What it sends is shown to the agent as text from outside.';
+      'Program mengirim POST ke alamat ini, dengan kunci di header “Authorization”. Yang dikirimnya ditunjukkan kepada agen sebagai teks dari luar.';
 
   @override
-  String get routinesKeyMake => 'Make a key';
+  String get routinesKeyMake => 'Buat kunci';
 
   @override
-  String get routinesKeyNew => 'New key';
+  String get routinesKeyNew => 'Kunci baru';
 
   @override
-  String get routinesKeyAsk => 'Make a new key?';
+  String get routinesKeyAsk => 'Buat kunci baru?';
 
   @override
   String get routinesKeyWhy =>
-      'The key from before stops working. Give the new one to the program.';
+      'Kunci sebelumnya tidak akan berfungsi lagi. Berikan yang baru ke program.';
 
   @override
-  String get routinesKeyLine => 'Line for the program';
+  String get routinesKeyLine => 'Baris untuk program';
 
   @override
-  String get routinesExampleLook => 'Look around every 30 minutes';
+  String get routinesExampleLook => 'Periksa setiap 30 menit';
 
   @override
   String get routinesExampleLookPrompt =>
-      'Read HEARTBEAT.md in the workspace and do what it says, as far as it is time for it. If there is nothing to do or nothing I should know, reply with [SILENT].';
+      'Baca HEARTBEAT.md di ruang kerja dan lakukan yang tertulis di sana, sejauh sudah waktunya. Jika tidak ada yang perlu dilakukan atau tidak ada yang perlu saya ketahui, balas dengan [SILENT].';
 
   @override
   String get routinesExampleLookCost =>
-      'Looking around every 30 minutes asks the AI provider 48 times a day or more, also when there is nothing to do. A routine that waits for something asks only when it happens.';
+      'Memeriksa setiap 30 menit berarti bertanya ke penyedia AI 48 kali sehari atau lebih, juga saat tidak ada yang perlu dilakukan. Rutinitas yang menunggu sesuatu hanya bertanya saat hal itu terjadi.';
 
   @override
   String get searchHint => 'Chat, agen, pengaturan';
@@ -10139,7 +10137,7 @@ class WordsId extends Words {
 
   @override
   String get searchWordsApps =>
-      'accessibility, screen, tap, type, operate, control, automation, Google Play, wake, WhatsApp';
+      'aksesibilitas, layar, ketuk, ketik, operasikan, kendalikan, otomatisasi, Google Play, bangunkan, WhatsApp';
 
   @override
   String get searchWordsLendingHistory =>
@@ -10181,231 +10179,230 @@ class WordsId extends Words {
       'versi, lisensi, open source, sumber terbuka, kode sumber, penerbit, update, pembaruan';
 
   @override
-  String get serverOn => 'On';
+  String get serverOn => 'Aktif';
 
   @override
-  String get serverOff => 'Off';
+  String get serverOff => 'Nonaktif';
 
   @override
-  String get serverWaitsForCharger => 'Waits for the charger';
+  String get serverWaitsForCharger => 'Menunggu pengisi daya';
 
   @override
-  String get serverNotRunning => 'Not running';
+  String get serverNotRunning => 'Tidak berjalan';
 
   @override
-  String get serverStart => 'Start now';
+  String get serverStart => 'Mulai sekarang';
 
   @override
   String get serverStartWhy =>
-      'You or Android stopped it. Until you start it, your agents answer only while the app is open.';
+      'Anda atau Android menghentikannya. Sampai Anda memulainya, agen Anda hanya menjawab selagi aplikasi terbuka.';
 
   @override
-  String get serverWhileOpen => 'On while the app is open';
+  String get serverWhileOpen => 'Aktif selagi aplikasi terbuka';
 
   @override
-  String get serverSwitch => 'Answer all the time';
+  String get serverSwitch => 'Jawab terus-menerus';
 
   @override
   String get serverSwitchOn =>
-      'Your agents work also when the app is closed and the screen is off. Android shows a notification for that.';
+      'Agen Anda bekerja juga saat aplikasi ditutup dan layar mati. Android menampilkan notifikasi untuk itu.';
 
   @override
   String get serverSwitchOff =>
-      'Your agents answer only while the app is open.';
+      'Agen Anda hanya menjawab selagi aplikasi terbuka.';
 
   @override
-  String get serverCharging => 'Only while charging';
+  String get serverCharging => 'Hanya saat diisi daya';
 
   @override
   String get serverChargingWhy =>
-      'Without the charger, agents answer only while the app is open.';
+      'Tanpa pengisi daya, agen hanya menjawab selagi aplikasi terbuka.';
 
   @override
   String serverSince(String time) {
-    return 'On since $time';
+    return 'Aktif sejak $time';
   }
 
   @override
   String serverSinceBy(String time, String reason) {
-    return 'On since $time. $reason';
+    return 'Aktif sejak $time. $reason';
   }
 
   @override
-  String get serverStartedPhone => 'The phone was turned on then.';
+  String get serverStartedPhone => 'Saat itu ponsel dinyalakan.';
 
   @override
-  String get serverStartedUpdate => 'The app was updated then.';
+  String get serverStartedUpdate => 'Saat itu aplikasi diperbarui.';
 
   @override
-  String get serverStartedCharger => 'The charger was connected then.';
+  String get serverStartedCharger => 'Saat itu pengisi daya disambungkan.';
 
   @override
   String get serverStartedRecovery =>
-      'The app had stopped and came back by itself.';
+      'Aplikasi sempat berhenti lalu berjalan lagi sendiri.';
 
   @override
-  String get serverStartedSystem =>
-      'Android had ended it and started it again.';
+  String get serverStartedSystem => 'Android menutupnya lalu memulainya lagi.';
 
   @override
   String get serverApple =>
-      'iPhone lets no app work in the background for long. Agents here answer while the app is open. Messages that arrive in the meantime are answered when you open it.';
+      'iPhone tidak mengizinkan aplikasi apa pun bekerja lama di latar belakang. Agen di sini menjawab selagi aplikasi terbuka. Pesan yang masuk sementara itu dijawab saat Anda membukanya.';
 
   @override
-  String get serverMode => 'Server mode';
+  String get serverMode => 'Mode server';
 
   @override
   String get serverModeWhy =>
-      'Keeps the app open on a charger, so that your agents always answer.';
+      'Menjaga aplikasi tetap terbuka di pengisi daya, agar agen Anda selalu menjawab.';
 
   @override
-  String get serverModeOn => 'Your agents answer';
+  String get serverModeOn => 'Agen Anda menjawab';
 
   @override
-  String get serverModeWait => 'Your agents don’t answer now';
+  String get serverModeWait => 'Agen Anda sedang tidak menjawab';
 
   @override
-  String get serverModeNoLinks => 'No messenger is connected';
+  String get serverModeNoLinks =>
+      'Tidak ada aplikasi perpesanan yang terhubung';
 
   @override
   String get serverModeHow =>
-      'The screen dims by itself. Touch it to see it better.';
+      'Layar meredup sendiri. Sentuh untuk melihatnya lebih jelas.';
 
   @override
-  String get serverModeCharge => 'Not charging';
+  String get serverModeCharge => 'Tidak diisi daya';
 
   @override
-  String get serverModeEnd => 'End server mode';
+  String get serverModeEnd => 'Akhiri mode server';
 
   @override
   String get serverModeOffline =>
-      'No network. Your agents go on when it is back.';
+      'Tidak ada jaringan. Agen Anda melanjutkan saat jaringan kembali.';
 
   @override
   String get serverModeUnplugged =>
-      'The screen turns off as usual, and then your agents wait. Connect the charger.';
+      'Layar akan mati seperti biasa, lalu agen Anda menunggu. Sambungkan pengisi daya.';
 
   @override
   String get serverDimUnplugged =>
-      'The screen turns off as usual until the phone is on a charger.';
+      'Layar mati seperti biasa sampai ponsel tersambung ke pengisi daya.';
 
   @override
-  String get serverModeUseBattery => 'Stay on with the battery';
+  String get serverModeUseBattery => 'Tetap menyala dengan baterai';
 
   @override
-  String get serverModeUseCharger => 'Stay on only while charging';
+  String get serverModeUseCharger => 'Tetap menyala hanya saat diisi daya';
 
   @override
   String serverModeLast(String facts) {
-    return 'Last activity: $facts';
+    return 'Aktivitas terakhir: $facts';
   }
 
   @override
-  String get serverModeSetup => 'Before you leave it';
+  String get serverModeSetup => 'Sebelum ditinggalkan';
 
   @override
-  String get serverSetupCharger => 'Leave it on a charger';
+  String get serverSetupCharger => 'Biarkan tersambung ke pengisi daya';
 
   @override
   String get serverSetupChargerWhy =>
-      'In a cool place and without a case, so that it does not get hot.';
+      'Di tempat sejuk dan tanpa casing, agar tidak panas.';
 
   @override
-  String get serverSetupLock => 'Auto-Lock can stay as it is';
+  String get serverSetupLock => 'Kunci Otomatis boleh dibiarkan';
 
   @override
   String get serverSetupLockWhy =>
-      'While this page is open, the screen does not lock by itself.';
+      'Selagi halaman ini terbuka, layar tidak terkunci sendiri.';
 
   @override
-  String get serverSetupGuided => 'Use Guided Access';
+  String get serverSetupGuided => 'Pakai Akses Terpandu';
 
   @override
   String get serverSetupGuidedWhy =>
-      'It keeps this app in front, so that nobody leaves it by accident. Turn it on in Settings, under Accessibility. Then, on this page, press the button that locks the phone three times.';
+      'Akses Terpandu menjaga aplikasi ini tetap di depan, agar tidak ada yang keluar tanpa sengaja. Aktifkan di Pengaturan, di bagian Aksesibilitas. Lalu, di halaman ini, tekan tombol pengunci ponsel tiga kali.';
 
   @override
-  String get serverSetupGuidedLock => 'Keep Guided Access from locking';
+  String get serverSetupGuidedLock => 'Cegah Akses Terpandu mengunci layar';
 
   @override
   String get serverSetupGuidedLockWhy =>
-      'In the settings of Guided Access, set Display Auto-Lock to Never.';
+      'Di pengaturan Akses Terpandu, setel Kunci Otomatis Layar ke Jangan Pernah.';
 
   @override
-  String get serverSetupStay => 'Do not leave the app';
+  String get serverSetupStay => 'Jangan keluar dari aplikasi';
 
   @override
   String get serverSetupStayWhy =>
-      'If you open another app or lock the phone, your agents wait. An answer that is being written has about half a minute to finish.';
+      'Jika Anda membuka aplikasi lain atau mengunci ponsel, agen Anda menunggu. Jawaban yang sedang ditulis punya waktu sekitar setengah menit untuk selesai.';
 
   @override
-  String get serverSetupPin => 'Pin the app';
+  String get serverSetupPin => 'Sematkan aplikasi';
 
   @override
   String get serverSetupPinWhy =>
-      'Android can keep one app on the screen. Look for “App pinning” in the security settings.';
+      'Android bisa menahan satu aplikasi di layar. Cari “Sematkan aplikasi” di setelan keamanan.';
 
   @override
-  String get serverSetupAlone => 'Your agents do not need this page';
+  String get serverSetupAlone => 'Agen Anda tidak memerlukan halaman ini';
 
   @override
   String get serverSetupAloneWhy =>
-      'They work as the page “Server” says. This page only keeps the screen on and dark.';
+      'Agen bekerja seperti yang dikatakan halaman “Server”. Halaman ini hanya menjaga layar tetap menyala dan gelap.';
 
   @override
-  String get serverDim => 'Dim the screen';
+  String get serverDim => 'Redupkan layar';
 
   @override
   String get serverDimWhy =>
-      'For a phone that stands on a desk: the screen stays on, almost black, with the time and how your agents are.';
+      'Untuk ponsel yang diletakkan di meja: layar tetap menyala, hampir hitam, dengan jam dan keadaan agen Anda.';
 
   @override
-  String get serverNeedsYou => 'Needs you';
+  String get serverNeedsYou => 'Butuh Anda';
 
   @override
   String serverRequests(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count requests wait for you',
-      one: '1 request waits for you',
+      other: '$count permintaan menunggu Anda',
     );
     return '$_temp0';
   }
 
   @override
-  String get serverRequestsWhy => 'Answer them in the inbox';
+  String get serverRequestsWhy => 'Jawab di inbox';
 
   @override
-  String get serverBatteryHeld => 'Android slows this app down';
+  String get serverBatteryHeld => 'Android memperlambat aplikasi ini';
 
   @override
   String get serverBatteryHeldWhy =>
-      'Messages can arrive late. Allow the app to run in the background.';
+      'Pesan bisa terlambat sampai. Izinkan aplikasi berjalan di latar belakang.';
 
   @override
   String serverMessengerProblem(String name) {
-    return '$name needs attention';
+    return '$name perlu diperhatikan';
   }
 
   @override
-  String get serverMessengers => 'Messengers';
+  String get serverMessengers => 'Perpesanan';
 
   @override
   String get serverMessengersWhy =>
-      'Write to your agents from an app you use every day.';
+      'Kirim pesan ke agen Anda dari aplikasi yang Anda pakai setiap hari.';
 
   @override
-  String get serverConnect => 'Connect a messenger';
+  String get serverConnect => 'Hubungkan aplikasi perpesanan';
 
   @override
   String serverConnectWhy(String names) {
-    return '$names and others';
+    return '$names dan lainnya';
   }
 
   @override
   String serverConnectLast(String names) {
-    return 'Connect $names';
+    return 'Hubungkan $names';
   }
 
   @override
@@ -10414,223 +10411,222 @@ class WordsId extends Words {
   }
 
   @override
-  String get serverConnections => 'Apps and computers';
+  String get serverConnections => 'Aplikasi dan komputer';
 
   @override
-  String get serverLan => 'Reachable in your network';
+  String get serverLan => 'Bisa dijangkau di jaringan Anda';
 
   @override
   String get serverLanWhy =>
-      'Apps of Hermes and OpenClaw can sign in. You accept each one here.';
+      'Aplikasi Hermes dan OpenClaw bisa masuk. Anda menerima masing-masing di sini.';
 
   @override
-  String get serverAddress => 'Address';
+  String get serverAddress => 'Alamat';
 
   @override
-  String get serverAddressCopy => 'Copy the address';
+  String get serverAddressCopy => 'Salin alamat';
 
   @override
-  String get serverWho => 'Who has access';
+  String get serverWho => 'Siapa yang punya akses';
 
   @override
-  String get serverWhoNone => 'Nobody yet';
+  String get serverWhoNone => 'Belum ada';
 
   @override
   String serverWhoCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count have access',
-      one: '1 has access',
+      other: '$count punya akses',
     );
     return '$_temp0';
   }
 
   @override
   String serverWhoOnline(String access, int count) {
-    return '$access · $count connected now';
+    return '$access · $count sedang terhubung';
   }
 
   @override
-  String get serverActivity => 'Activity';
+  String get serverActivity => 'Aktivitas';
 
   @override
-  String get serverActivityNone => 'Nothing yet';
+  String get serverActivityNone => 'Belum ada';
 
   @override
   String get serverActivityNoneWhy =>
-      'What your agents do on this phone appears here.';
+      'Yang dilakukan agen Anda di ponsel ini muncul di sini.';
 
   @override
   String serverNext(String name) {
-    return 'Next: $name';
+    return 'Berikutnya: $name';
   }
 
   @override
-  String get serverToday => 'Used today';
+  String get serverToday => 'Terpakai hari ini';
 
   @override
-  String get serverTodayNone => 'Nothing yet today';
+  String get serverTodayNone => 'Hari ini belum ada';
 
   @override
-  String get serverPower => 'Power';
+  String get serverPower => 'Daya';
 
   @override
   String serverBatteryAt(String percent) {
-    return 'Battery at $percent';
+    return 'Baterai $percent';
   }
 
   @override
   String serverChargingAt(String percent) {
-    return 'Charging, $percent';
+    return 'Mengisi daya, $percent';
   }
 
   @override
-  String get serverBatteryFull => 'Full, on the charger';
+  String get serverBatteryFull => 'Penuh, tersambung ke pengisi daya';
 
   @override
-  String get serverChargerBest => 'A server is best left on a charger';
+  String get serverChargerBest =>
+      'Server sebaiknya tetap tersambung ke pengisi daya';
 
   @override
-  String get serverHot =>
-      'The phone is hot. Give it air, and take it out of its case.';
+  String get serverHot => 'Ponsel panas. Beri udara, dan lepaskan casingnya.';
 
   @override
-  String get serverReliability => 'When the screen is off';
+  String get serverReliability => 'Saat layar mati';
 
   @override
-  String get serverAdvice => 'A phone that stays plugged in';
+  String get serverAdvice => 'Ponsel yang selalu dicolok';
 
   @override
-  String get serverAdviceWhy => 'How the battery stays healthy';
+  String get serverAdviceWhy => 'Cara menjaga baterai tetap sehat';
 
   @override
-  String get serverAdviceLimit => 'Limit the charge';
+  String get serverAdviceLimit => 'Batasi pengisian';
 
   @override
   String get serverAdviceLimitWhy =>
-      'In the battery settings, choose to stop at 80 %. Many phones have this, under a name such as “Battery protection”.';
+      'Di setelan baterai, pilih berhenti pada 80%. Banyak ponsel memilikinya, dengan nama seperti “Perlindungan baterai”.';
 
   @override
-  String get serverAdviceAir => 'Keep it cool';
+  String get serverAdviceAir => 'Jaga tetap sejuk';
 
   @override
   String get serverAdviceAirWhy =>
-      'Without a case, not in the sun, and not under a pillow. A hot phone slows down, and your agents wait.';
+      'Tanpa casing, tidak terkena matahari, dan tidak di bawah bantal. Ponsel yang panas melambat, dan agen Anda harus menunggu.';
 
   @override
-  String get serverAdvicePlug => 'Use a good charger';
+  String get serverAdvicePlug => 'Pakai pengisi daya yang baik';
 
   @override
   String get serverAdvicePlugWhy =>
-      'The one that came with the phone, or a slow one. Fast charging makes it warm.';
+      'Yang bawaan ponsel, atau yang lambat. Pengisian cepat membuatnya hangat.';
 
   @override
-  String get serverAdviceUpdate => 'Look at it now and then';
+  String get serverAdviceUpdate => 'Tengok sesekali';
 
   @override
   String get serverAdviceUpdateWhy =>
-      'After a restart, some phones start no app before somebody has unlocked them once.';
+      'Setelah dimulai ulang, sebagian ponsel tidak menjalankan aplikasi apa pun sebelum ada yang membuka kuncinya sekali.';
 
   @override
-  String get serverTest => 'Test the server';
+  String get serverTest => 'Uji server';
 
   @override
   String get serverTestWhy =>
-      'Looks whether everything works, and helps where it does not';
+      'Memeriksa apakah semuanya berfungsi, dan membantu jika ada yang tidak';
 
   @override
-  String get serverTestAgain => 'Test again';
+  String get serverTestAgain => 'Uji lagi';
 
   @override
-  String get serverTestRunning => 'Looking…';
+  String get serverTestRunning => 'Memeriksa…';
 
   @override
-  String get serverTestFine => 'Everything works';
+  String get serverTestFine => 'Semuanya berfungsi';
 
   @override
   String serverTestProblems(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count things to mend',
-      one: '1 thing to mend',
+      other: '$count hal perlu diperbaiki',
     );
     return '$_temp0';
   }
 
   @override
-  String get serverTestFineWhy => 'Others can reach your agents on this phone.';
+  String get serverTestFineWhy =>
+      'Orang lain bisa menjangkau agen Anda di ponsel ini.';
 
   @override
-  String get serverTestProblemsWhy => 'Tap a line to mend it.';
+  String get serverTestProblemsWhy => 'Ketuk baris untuk memperbaikinya.';
 
   @override
-  String get serverCheckRunning => 'Runs in the background';
+  String get serverCheckRunning => 'Berjalan di latar belakang';
 
   @override
-  String get serverCheckAccount => 'AI account';
+  String get serverCheckAccount => 'Akun AI';
 
   @override
-  String get serverCheckMessengers => 'Messengers';
+  String get serverCheckMessengers => 'Perpesanan';
 
   @override
-  String get serverCheckGateway => 'Address in your network';
+  String get serverCheckGateway => 'Alamat di jaringan Anda';
 
   @override
-  String get serverCheckBattery => 'Battery use';
+  String get serverCheckBattery => 'Pemakaian baterai';
 
   @override
-  String get serverCheckNotices => 'Notifications';
+  String get serverCheckNotices => 'Notifikasi';
 
   @override
-  String get serverCheckPulse => 'Wakes up by itself';
+  String get serverCheckPulse => 'Bangun sendiri';
 
   @override
-  String get serverCheckSpace => 'Free space';
+  String get serverCheckSpace => 'Ruang kosong';
 
   @override
   String serverRunSince(String time) {
-    return 'Since $time';
+    return 'Sejak $time';
   }
 
   @override
-  String get serverRunCharger => 'Starts when the phone is on a charger';
+  String get serverRunCharger => 'Mulai saat ponsel tersambung ke pengisi daya';
 
   @override
   String get serverRunOff =>
-      'Turned off. Agents answer only while the app is open.';
+      'Dinonaktifkan. Agen hanya menjawab selagi aplikasi terbuka.';
 
   @override
   String get serverRunNot =>
-      'It should run and does not. You or Android stopped it. Tap here to start it.';
+      'Seharusnya berjalan tetapi tidak. Anda atau Android menghentikannya. Ketuk di sini untuk memulainya.';
 
   @override
   String get serverRunApple =>
-      'iPhone lets agents work only while the app is open. Server mode keeps it open.';
+      'iPhone hanya mengizinkan agen bekerja selagi aplikasi terbuka. Mode server menjaganya tetap terbuka.';
 
   @override
   String serverAccountFine(String names) {
-    return '$names answers';
+    return '$names menjawab';
   }
 
   @override
   String get serverAccountNone =>
-      'No account yet. Agents can’t answer without one.';
+      'Belum ada akun. Agen tidak bisa menjawab tanpa akun.';
 
   @override
   String serverAccountRefused(String name) {
-    return '$name does not accept the account';
+    return '$name tidak menerima akunnya';
   }
 
   @override
   String serverAccountGone(String name) {
-    return '$name can’t be reached now';
+    return '$name sedang tidak bisa dijangkau';
   }
 
   @override
   String serverLinksFine(String names) {
-    return '$names connected';
+    return '$names terhubung';
   }
 
   @override
@@ -10638,87 +10634,87 @@ class WordsId extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count times',
-      one: 'once',
+      other: '$count kali',
     );
-    return '$names connected. Lost and found again in the last day: $_temp0.';
+    return '$names terhubung. Terputus lalu tersambung lagi dalam sehari terakhir: $_temp0.';
   }
 
   @override
-  String get serverLinksNone => 'None connected yet';
+  String get serverLinksNone => 'Belum ada yang terhubung';
 
   @override
   String serverLinksLost(String name) {
-    return '$name is not connected now. The phone keeps trying.';
+    return '$name sedang tidak terhubung. Ponsel terus mencoba.';
   }
 
   @override
   String serverGatewayFine(String address) {
-    return 'Answers at $address';
+    return 'Menjawab di $address';
   }
 
   @override
-  String get serverGatewayHere => 'Answers, but only on this phone';
+  String get serverGatewayHere => 'Menjawab, tetapi hanya di ponsel ini';
 
   @override
-  String get serverGatewayOff => 'Turned off';
+  String get serverGatewayOff => 'Dinonaktifkan';
 
   @override
-  String get serverGatewayAlone => 'No Wi-Fi or VPN, so nobody can connect';
+  String get serverGatewayAlone =>
+      'Tidak ada Wi-Fi atau VPN, jadi tidak ada yang bisa terhubung';
 
   @override
   String serverGatewayPort(int port) {
-    return 'Another app uses port $port';
+    return 'Aplikasi lain memakai port $port';
   }
 
   @override
   String serverGatewayDead(String address) {
-    return 'Nothing answers at $address';
+    return 'Tidak ada yang menjawab di $address';
   }
 
   @override
-  String get serverBatteryFree => 'Android lets the app work';
+  String get serverBatteryFree => 'Android membiarkan aplikasi bekerja';
 
   @override
-  String get serverNoticesFine => 'Allowed';
+  String get serverNoticesFine => 'Diizinkan';
 
   @override
   String get serverNoticesOff =>
-      'Not allowed. You would not hear when an agent needs you.';
+      'Tidak diizinkan. Anda tidak akan tahu saat agen membutuhkan Anda.';
 
   @override
   String serverPulseFine(String time) {
-    return 'Last time: $time';
+    return 'Terakhir: $time';
   }
 
   @override
-  String get serverPulseYoung => 'Not due yet';
+  String get serverPulseYoung => 'Belum waktunya';
 
   @override
   String serverPulseLate(String time) {
-    return 'Android does not wake the app as it should. It has not since $time.';
+    return 'Android tidak membangunkan aplikasi sebagaimana mestinya. Sejak $time tidak pernah.';
   }
 
   @override
   String serverPulseNever(String time) {
-    return 'Android has not woken the app since $time.';
+    return 'Android belum membangunkan aplikasi sejak $time.';
   }
 
   @override
   String serverSpaceFine(String size) {
-    return '$size free';
+    return '$size kosong';
   }
 
   @override
   String serverSpaceLow(String size) {
-    return 'Only $size free';
+    return 'Hanya $size kosong';
   }
 
   @override
-  String get serverSpaceFull => 'No space left. Agents can’t work.';
+  String get serverSpaceFull => 'Ruang habis. Agen tidak bisa bekerja.';
 
   @override
-  String get serverSpaceUnknown => 'The phone does not tell';
+  String get serverSpaceUnknown => 'Ponsel tidak memberitahukan';
 
   @override
   String get servicesTitle => 'Layanan';
@@ -11111,7 +11107,7 @@ class WordsId extends Words {
   }
 
   @override
-  String get settingsOtherMachines => 'Other machines';
+  String get settingsOtherMachines => 'Mesin lain';
 
   @override
   String get settingsThisPhone => 'Ponsel ini';
@@ -11317,34 +11313,35 @@ class WordsId extends Words {
   String get settingsVoiceSameAsPhone => 'Sama dengan ponsel';
 
   @override
-  String get settingsCalls => 'Live calls';
+  String get settingsCalls => 'Panggilan langsung';
 
   @override
-  String get settingsCallsBy => 'Account for calls';
+  String get settingsCallsBy => 'Akun untuk panggilan';
 
   @override
-  String get settingsCallsVoice => 'Voice in calls';
+  String get settingsCallsVoice => 'Suara dalam panggilan';
 
   @override
-  String get settingsCallsAuto => 'Automatic';
+  String get settingsCallsAuto => 'Otomatis';
 
   @override
-  String get settingsCallsAutoText => 'With agents whose own account can do it';
+  String get settingsCallsAutoText =>
+      'Dengan agen yang akunnya sendiri bisa melakukannya';
 
   @override
-  String get settingsCallsOff => 'Off';
+  String get settingsCallsOff => 'Nonaktif';
 
   @override
   String get settingsCallsOffText =>
-      'The phone recognizes what you say and reads the answers aloud';
+      'Ponsel mengenali ucapan Anda dan membacakan jawabannya';
 
   @override
   String get settingsCallsText =>
-      'When you talk with an agent of this phone, the AI model hears your voice itself, and you can interrupt it. The company of the account receives the sound. This costs more than writing.';
+      'Saat Anda berbicara dengan agen di ponsel ini, model AI mendengar suara Anda secara langsung, dan Anda bisa menyelanya. Perusahaan pemilik akun menerima suaranya. Biayanya lebih besar daripada mengetik.';
 
   @override
   String get settingsCallsNone =>
-      'With a Google Gemini account, the AI model hears your voice itself when you talk with an agent of this phone, and you can interrupt it.';
+      'Dengan akun Google Gemini, model AI mendengar suara Anda secara langsung saat Anda berbicara dengan agen di ponsel ini, dan Anda bisa menyelanya.';
 
   @override
   String get settingsVoiceCannot => 'Ponsel ini tidak bisa membacakan.';
@@ -11636,7 +11633,7 @@ class WordsId extends Words {
 
   @override
   String get settingsStorageOldWhatsApp =>
-      'The keys of your old WhatsApp link go with it. If WhatsApp does not work here yet, you will have to link it again.';
+      'Kunci tautan WhatsApp lama Anda ikut terhapus. Jika WhatsApp belum berfungsi di sini, Anda harus menautkannya lagi.';
 
   @override
   String get settingsStorageOldLoseText =>
@@ -11842,7 +11839,7 @@ class WordsId extends Words {
 
   @override
   String get settingsHelpNoticeApple =>
-      'Notifikasi harus diizinkan untuk aplikasi. iPhone tidak mengizinkan aplikasi tetap terhubung di latar belakang, jadi agen di ponsel ini menjawab selagi aplikasi terbuka. Untuk agen yang berjalan terus-menerus, hubungkan komputer.';
+      'Notifikasi harus diizinkan untuk aplikasi. iPhone tidak mengizinkan aplikasi tetap terhubung di latar belakang, jadi agen di ponsel ini menjawab selagi aplikasi terbuka. Di pengisi daya, mode server membuat agen tetap terjaga.';
 
   @override
   String get settingsHelpNoticeDo => 'Periksa notifikasi';
@@ -12142,7 +12139,7 @@ class WordsId extends Words {
 
   @override
   String get settingsSetReachAuto =>
-      'Terus-menerus jika Anda memakai aplikasi perpesanan atau mengizinkan akses dari jaringan';
+      'Terus-menerus, setelah agen dan akun disiapkan';
 
   @override
   String get settingsSetReachOpen => 'Selagi aplikasi terbuka';
@@ -12157,33 +12154,33 @@ class WordsId extends Words {
   String get settingsSetReachAlwaysMore => 'Butuh lebih banyak baterai';
 
   @override
-  String get settingsSetReliability => 'How well agents can be reached';
+  String get settingsSetReliability => 'Seberapa mudah agen dijangkau';
 
   @override
   String get settingsSetReliabilityText =>
-      'This is about the time while the screen is off. It changes nothing if agents can be reached only while the app is open.';
+      'Ini tentang waktu saat layar mati. Tidak ada yang berubah jika agen hanya bisa dijangkau selagi aplikasi terbuka.';
 
   @override
   String get settingsSetReliabilityAuto =>
-      'The phone stays awake while it charges. On battery it sleeps where it can and looks at its connections every few minutes.';
+      'Ponsel tetap terjaga selagi diisi daya. Saat memakai baterai, ponsel tidur bila bisa dan memeriksa koneksinya setiap beberapa menit.';
 
   @override
   String get settingsSetReliabilityAutoFull =>
-      'The phone stays awake while it charges, and on battery while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes.';
+      'Ponsel tetap terjaga selagi diisi daya, dan saat memakai baterai selagi WhatsApp, Discord, Slack, atau Signal terhubung. Selain itu, ponsel memeriksa koneksinya setiap beberapa menit.';
 
   @override
-  String get settingsSetReliabilityMaximum => 'Always at once';
+  String get settingsSetReliabilityMaximum => 'Selalu langsung';
 
   @override
   String get settingsSetReliabilityMaximumMore =>
-      'The phone never sleeps. Best on a charger: it needs much more battery.';
+      'Ponsel tidak pernah tidur. Paling baik di pengisi daya: butuh baterai jauh lebih banyak.';
 
   @override
-  String get settingsSetReliabilitySaving => 'Save battery';
+  String get settingsSetReliabilitySaving => 'Hemat baterai';
 
   @override
   String get settingsSetReliabilitySavingMore =>
-      'Answers can be late by half an hour or more.';
+      'Jawaban bisa terlambat setengah jam atau lebih.';
 
   @override
   String get settingsSetSearchText =>
@@ -12292,11 +12289,11 @@ class WordsId extends Words {
       'Alasannya ada di chat.\nKetuk untuk melanjutkan.';
 
   @override
-  String get talkDropped => 'The call was cut off';
+  String get talkDropped => 'Panggilan terputus';
 
   @override
   String get talkPlain =>
-      'The live call did not work. Your agent listens the usual way now.';
+      'Panggilan langsung tidak berhasil. Agen Anda kini mendengarkan dengan cara biasa.';
 
   @override
   String get talkFailedAloud => 'Itu tidak berhasil. Alasannya ada di chat.';
@@ -12393,10 +12390,10 @@ class WordsId extends Words {
       'Mengingatkan Anda, dan bekerja pada waktu yang ditentukan';
 
   @override
-  String get toolsetAgents => 'Agents';
+  String get toolsetAgents => 'Agen';
 
   @override
-  String get toolsetAgentsMore => 'Make, change and delete agents';
+  String get toolsetAgentsMore => 'Membuat, mengubah, dan menghapus agen';
 
   @override
   String get toolsetMessaging => 'Pesan';
@@ -12657,20 +12654,20 @@ class WordsId extends Words {
   }
 
   @override
-  String get welcomeTitle => 'Di mana agen Anda tinggal?';
+  String get welcomeTitle => 'Agen AI yang tinggal di ponsel Anda';
 
   @override
   String get welcomeAbout =>
-      'Agen adalah asisten AI. Agen mengingat hal yang penting bagi Anda, memakai alat Anda, dan menyelesaikan pekerjaan.';
+      'Agen mengingat hal yang penting bagi Anda, memakai alat Anda, dan menyelesaikan pekerjaan. Ponsel ini adalah servernya, jadi Anda bisa mengirim pesan kepadanya di sini dan di aplikasi perpesanan Anda.';
 
   @override
-  String get welcomeSetUp => 'Set up this phone';
+  String get welcomeSetUp => 'Siapkan ponsel ini';
 
   @override
-  String get welcomeSetUpAbout => 'You need an AI account. Some are free.';
+  String get welcomeSetUpAbout => 'Anda perlu akun AI. Ada yang gratis.';
 
   @override
-  String get welcomeHaveServer => 'I have a Hermes or OpenClaw server';
+  String get welcomeHaveServer => 'Saya punya server Hermes atau OpenClaw';
 
   @override
   String get welcomeLookAround => 'Lihat-lihat dulu';
@@ -12743,61 +12740,61 @@ class WordsId extends Words {
       'Kamu suka bercanda dengan gaya datar dan menikmati pekerjaanmu. Satu celetukan ringan sudah cukup, tidak pernah dengan mengorbankan pengguna atau jawaban, dan tidak sama sekali jika urusannya serius.';
 
   @override
-  String get welcomeNext => 'Continue';
+  String get welcomeNext => 'Lanjutkan';
 
   @override
-  String get welcomeServer => 'Your phone is now a server';
+  String get welcomeServer => 'Ponsel Anda kini sebuah server';
 
   @override
   String get welcomeServerAbout =>
-      'Your agent lives here and answers also while the app is closed. Keep the phone online, and on a charger if you can: on battery, answers can be some minutes late.';
+      'Agen Anda tinggal di sini dan menjawab juga saat aplikasi ditutup. Jaga ponsel tetap online, dan di pengisi daya jika bisa: saat memakai baterai, jawaban bisa terlambat beberapa menit.';
 
   @override
   String get welcomeServerAboutApple =>
-      'Your agent lives here and answers while the app is open. Server mode keeps it open, on a phone that stays on a charger.';
+      'Agen Anda tinggal di sini dan menjawab selagi aplikasi terbuka. Mode server menjaganya tetap terbuka, di ponsel yang tetap tersambung ke pengisi daya.';
 
   @override
-  String get welcomeServerNotices => 'Notifications';
+  String get welcomeServerNotices => 'Notifikasi';
 
   @override
   String get welcomeServerNoticesWhy =>
-      'Your agent can ask you, and you hear when something is wrong. Tap to allow them.';
+      'Agen Anda bisa bertanya kepada Anda, dan Anda tahu saat ada yang salah. Ketuk untuk mengizinkan.';
 
   @override
-  String get welcomeServerBattery => 'Run in the background';
+  String get welcomeServerBattery => 'Berjalan di latar belakang';
 
   @override
   String get welcomeServerBatteryWhy =>
-      'Android would slow the app down to save battery. Tap to allow it.';
+      'Android akan memperlambat aplikasi untuk menghemat baterai. Ketuk untuk mengizinkan.';
 
   @override
-  String get welcomeServerAllowed => 'Allowed';
+  String get welcomeServerAllowed => 'Diizinkan';
 
   @override
-  String get welcomeWrite => 'Where do you want to write to it?';
+  String get welcomeWrite => 'Di mana Anda ingin mengirim pesan kepadanya?';
 
   @override
   String get welcomeWriteAbout =>
-      'Use a messenger you already have. You can connect more of them later, on the page “Server”.';
+      'Pakai aplikasi perpesanan yang sudah Anda punya. Anda bisa menghubungkan yang lain nanti, di halaman “Server”.';
 
   @override
-  String get welcomeWriteHere => 'Write in the app';
+  String get welcomeWriteHere => 'Tulis di aplikasi ini';
 
   @override
   String welcomeAppsTitle(String name) {
-    return 'May $name use your apps?';
+    return 'Bolehkah $name memakai aplikasi Anda?';
   }
 
   @override
   String welcomeAppsAbout(String name) {
-    return '$name can open other apps on this phone, read them, tap and type for you. You allow each app, you see it happen, and you can stop it.';
+    return '$name bisa membuka aplikasi lain di ponsel ini, membacanya, mengetuk, dan mengetik untuk Anda. Anda mengizinkan tiap aplikasi, Anda melihatnya berlangsung, dan Anda bisa menghentikannya.';
   }
 
   @override
-  String get welcomeAppsHow => 'Show me how';
+  String get welcomeAppsHow => 'Tunjukkan caranya';
 
   @override
-  String get welcomeAppsLater => 'Not now';
+  String get welcomeAppsLater => 'Nanti saja';
 
   @override
   String get welcomeAccount => 'Penyedia AI';
@@ -13056,11 +13053,11 @@ class WordsId extends Words {
 
   @override
   String get welcomeNoteRoutinesNoTask =>
-      'The old version only noted that something happened. Say what the agent should do then.';
+      'Versi lama hanya mencatat bahwa sesuatu terjadi. Katakan apa yang harus dilakukan agen saat itu.';
 
   @override
   String get welcomeNoteRoutinesNeverRan =>
-      'They waited for something that the old version never noticed.';
+      'Rutinitas itu menunggu sesuatu yang tidak pernah dikenali versi lama.';
 
   @override
   String get welcomeNoteHeartbeat => 'Heartbeat sekarang menjadi rutinitas';
@@ -13070,32 +13067,32 @@ class WordsId extends Words {
 
   @override
   String get welcomeNoteHeartbeatOn =>
-      'It goes on as before. You find it under “Routines”, where you can change how often it looks.';
+      'Tetap berjalan seperti sebelumnya. Ada di “Rutinitas”, tempat Anda bisa mengubah seberapa sering ia memeriksa.';
 
   @override
   String welcomeNotePlace(String routine) {
-    return '$routine needs to know where you are';
+    return '$routine perlu tahu di mana Anda berada';
   }
 
   @override
   String get welcomeNotePlaceAbout =>
-      'Open the routine and allow the location, also while the app is closed.';
+      'Buka rutinitasnya dan izinkan lokasi, juga saat aplikasi ditutup.';
 
   @override
   String get welcomeNotePlaceMissing =>
-      'This edition can’t notice places, so it does not run. The edition from GitHub can.';
+      'Edisi ini tidak bisa mengenali tempat, jadi rutinitas itu tidak berjalan. Edisi dari GitHub bisa.';
 
   @override
   String welcomeNoteLeftOut(String name) {
-    return '“$name” is not among your routines';
+    return '“$name” tidak ada di rutinitas Anda';
   }
 
   @override
   String welcomeNoteLeftOutAbout(String reason) {
     String _temp0 = intl.Intl.selectLogic(reason, {
-      'address': 'Its page has no address that this version may open.',
-      'outside': 'Its file is not one of the agent’s.',
-      'other': 'This version can’t do it the same way. You can make a routine for it.',
+      'address': 'Halamannya tidak punya alamat yang bisa dibuka versi ini.',
+      'outside': 'Filenya bukan milik agen.',
+      'other': 'Versi ini tidak bisa melakukannya dengan cara yang sama. Anda bisa membuat rutinitas untuk itu.',
     });
     return '$_temp0';
   }
@@ -13129,11 +13126,12 @@ class WordsId extends Words {
 
   @override
   String welcomeNoteChannel(String channel) {
-    return '$channel sudah tidak tersedia';
+    return '$channel harus ditautkan lagi';
   }
 
   @override
-  String get welcomeNoteChannelAbout => 'Chatnya masih bisa dibaca.';
+  String get welcomeNoteChannelAbout =>
+      'Ketuk di sini untuk langkahnya. Chat lama masih bisa dibaca.';
 
   @override
   String welcomeNoteService(String service) {
@@ -13182,7 +13180,7 @@ class WordsId extends Words {
 
   @override
   String get welcomeNoteReachAbout =>
-      'Izinkan di pengaturan, di bagian “Ponsel ini”.';
+      'Izinkan di halaman “Server”, di bagian “Aplikasi dan komputer”.';
 
   @override
   String get welcomeNoteSearch =>
@@ -13194,74 +13192,74 @@ class WordsId extends Words {
   }
 
   @override
-  String get welcomeNoteActions => 'The action center is a file now';
+  String get welcomeNoteActions => 'Pusat tindakan sekarang berupa file';
 
   @override
   String welcomeNoteActionsAbout(int count, String file, String agent) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count entries are in $file, in the files of $agent.',
-      one: '1 entry is in $file, in the files of $agent.',
+      other: '$count entri ada di $file, di file milik $agent.',
     );
     return '$_temp0';
   }
 
   @override
-  String get welcomeNotePlugins => 'Plugins don’t run any more';
+  String get welcomeNotePlugins => 'Plugin tidak berjalan lagi';
 
   @override
-  String get welcomeNotePluginsAbout => 'Skills and services do this now.';
+  String get welcomeNotePluginsAbout =>
+      'Keahlian dan layanan kini melakukan ini.';
 
   @override
-  String get welcomeNoteBrowser => 'Sign in to websites again';
+  String get welcomeNoteBrowser => 'Masuk lagi ke situs web';
 
   @override
   String get welcomeNoteBrowserAbout =>
-      'What the browser of your agents was signed in to was not moved.';
+      'Sesi masuk di browser agen Anda tidak dipindahkan.';
 
   @override
-  String get welcomeNoteClawHub => 'You are signed out of ClawHub';
+  String get welcomeNoteClawHub => 'Anda sudah keluar dari ClawHub';
 
   @override
   String get welcomeNoteClawHubAbout =>
-      'Your agents can only use what is public there.';
+      'Agen Anda hanya bisa memakai yang publik di sana.';
 
   @override
   String get welcomeNoteWebhook =>
-      'Programs that send tasks need a new address';
+      'Program yang mengirim tugas perlu alamat baru';
 
   @override
   String get welcomeNoteWebhookAbout =>
-      'It ends with :8642/v1/tasks. Let other agents connect under “This phone” to turn it on. The key stays the same.';
+      'Alamatnya berakhiran :8642/v1/tasks. Izinkan agen lain terhubung di “Ponsel ini” untuk mengaktifkannya. Kuncinya tetap sama.';
 
   @override
-  String get welcomeNoteSignal => 'New Signal messages start new chats';
+  String get welcomeNoteSignal => 'Pesan Signal baru memulai chat baru';
 
   @override
-  String get welcomeNoteSignalAbout => 'The old chats are still there to read.';
+  String get welcomeNoteSignalAbout => 'Chat lama masih ada untuk dibaca.';
 
   @override
-  String get welcomeNotePlay => 'Some things are not in this version';
+  String get welcomeNotePlay => 'Beberapa hal tidak ada di versi ini';
 
   @override
   String get welcomeNotePlayAbout =>
-      'It can’t control other apps, notice places or run Linux commands.';
+      'Versi ini tidak bisa mengendalikan aplikasi lain, mengenali tempat, atau menjalankan perintah Linux.';
 
   @override
   String get welcomeNoteAppleMessengers =>
-      'Messengers are answered while the app is open';
+      'Aplikasi perpesanan dijawab selagi aplikasi terbuka';
 
   @override
   String get welcomeNoteAppleMessengersAbout =>
-      'Server mode keeps it open on a charger. Tap here to try it.';
+      'Mode server menjaga aplikasi tetap terbuka di pengisi daya. Ketuk di sini untuk mencobanya.';
 
   @override
-  String get welcomeNoteApple => 'Linux is not in this version';
+  String get welcomeNoteApple => 'Linux tidak ada di versi ini';
 
   @override
   String get welcomeNoteAppleAbout =>
-      'Your agents can’t run commands on this device any more.';
+      'Agen Anda tidak bisa lagi menjalankan perintah di perangkat ini.';
 
   @override
   String get whenNow => 'baru saja';

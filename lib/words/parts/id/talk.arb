@@ -19,6 +19,8 @@
   "talkNotSentHint": "Ketuk untuk mencoba lagi",
   "talkNoAnswer": "Tidak ada jawaban",
   "talkNoAnswerHint": "Alasannya ada di chat.\nKetuk untuk melanjutkan.",
+  "talkDropped": "Panggilan terputus",
+  "talkPlain": "Panggilan langsung tidak berhasil. Agen Anda kini mendengarkan dengan cara biasa.",
   "talkFailedAloud": "Itu tidak berhasil. Alasannya ada di chat.",
   "talkNotSentAloud": "Pesan Anda tidak terkirim.",
   "talkNotAllowed": "Mikrofon nonaktif",

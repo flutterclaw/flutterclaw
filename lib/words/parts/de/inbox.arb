@@ -28,6 +28,8 @@
   "inboxHelper": "{device} kann jetzt helfen",
   "inboxOldVersion": "Daten aus Version 1 sind noch hier",
   "inboxOldVersionText": "Wenn nichts fehlt, kannst du sie löschen und Platz schaffen.",
+  "inboxOldWhatsapp": "Mit dem WhatsApp aus Version 1 weitermachen",
+  "inboxOldWhatsappText": "Die Verknüpfung mit {number} ist noch auf diesem Telefon.",
   "inboxVoiceNote": "Eine Sprachnachricht hat keinen Text",
   "inboxVoiceNoteText": "Vielleicht kennt dieses Telefon die Sprache nicht. Wähle ein Konto, das Sprachnachrichten transkribiert.",
   "inboxSignIn": "{browser} möchte sich anmelden",

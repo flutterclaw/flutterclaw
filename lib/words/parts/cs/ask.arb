@@ -26,5 +26,11 @@
   "askOn": "Na {machine}",
   "askQuestions": "{count, plural, one{{agent} má otázku} few{{agent} má {count} otázky} many{{agent} má {count} otázky} other{{agent} má {count} otázek}}",
   "askYourAnswer": "Vaše odpověď",
-  "askSkipped": "Otázka přeskočena"
+  "askSkipped": "Otázka přeskočena",
+  "askScreenGoOn": "Pokračovat",
+  "askScreenPaused": "Pozastaveno, dokud telefon používáte",
+  "askScreenWaits": "Čeká na vaši odpověď",
+  "askScreenOpen": "Otevřít FlutterClaw",
+  "askNeedsYou": "{agent} vás potřebuje na webové stránce",
+  "askOpenPage": "Otevřít stránku"
 }

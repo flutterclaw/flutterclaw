@@ -119,7 +119,7 @@
   "machinesFindClosedWhy": "OpenClaw is eerst gesloten voor de buitenwereld. Tailscale stelt het open voor de apparaten in je privénetwerk.",
   "machinesFindClosedServe": "Typ dit op de computer.",
   "machinesFindClosedRestart": "Herstart OpenClaw en maak dan de code.",
-  "machinesFindPhoneOpen": "Open op de andere telefoon de instellingen, dan ‘Deze telefoon’ en dan ‘Wie deze telefoon mag gebruiken’.",
+  "machinesFindPhoneOpen": "Open op de andere telefoon ‘Server’ en dan ‘Wie toegang heeft’.",
   "machinesFindPhoneReach": "Kies ‘Zelfde wifi of VPN’.",
   "machinesFindPhoneScan": "Scan de code die verschijnt, of typ het adres.",
   "machinesFindPasswordSet": "Kies een wachtwoord. De gebruikersnaam om mee in te loggen is admin, tenzij je een andere hebt ingesteld."

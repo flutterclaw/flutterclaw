@@ -27,7 +27,7 @@
   "chatsEmpty": "Que voulez-vous faire ?",
   "chatsEmptyText": "Posez une question à {agent}, ou confiez-lui une tâche.",
   "chatsNoAgent": "Pas encore d’agent",
-  "chatsNoAgentText": "Un agent peut vivre sur ce téléphone, ou sur un ordinateur que vous avez déjà.",
+  "chatsNoAgentText": "Configurez l’agent de ce téléphone. Il répond ici et dans vos messageries.",
   "chatsNoAgentAction": "Configurer un agent",
   "chatsNoAccount": "{agent} a besoin d’un modèle",
   "chatsNoAccountText": "Connectez un compte, et {agent} pourra s’en servir pour réfléchir. À faire une seule fois.",
@@ -51,5 +51,11 @@
   "chatsDeleteText": "Toute la discussion sera supprimée sur {machine}. Cette action est irréversible.",
   "chatsDeleteTextHere": "Toute la discussion sera supprimée. Cette action est irréversible.",
   "chatsArchiveEmpty": "Aucune archive",
-  "chatsArchiveEmptyText": "Archivez une discussion pour la ranger sans la perdre."
+  "chatsArchiveEmptyText": "Archivez une discussion pour la ranger sans la perdre.",
+  "chatsNewsTitle": "Votre téléphone est maintenant un serveur",
+  "chatsNewsAlways": "Vos agents répondent dans WhatsApp et d’autres messageries, aussi quand l’app est fermée.",
+  "chatsNewsOpen": "Vos agents répondent dans WhatsApp et d’autres messageries quand l’app est ouverte.",
+  "chatsNewsApps": "Ils peuvent aussi utiliser les autres apps de votre téléphone, si vous l’autorisez.",
+  "chatsNewsServer": "Ouvrir Serveur",
+  "chatsNewsWhatsapp": "Continuer avec WhatsApp"
 }

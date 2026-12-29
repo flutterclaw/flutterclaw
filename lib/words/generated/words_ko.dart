@@ -465,10 +465,10 @@ class WordsKo extends Words {
   String get accountsOrKey => '또는 키 사용';
 
   @override
-  String get accountsRegionLabel => 'Region';
+  String get accountsRegionLabel => '리전';
 
   @override
-  String get accountsRegionWrong => 'A region looks like eu-central-1';
+  String get accountsRegionWrong => '리전은 eu-central-1 같은 형식이에요';
 
   @override
   String get accountsKeyLabel => 'API 키';
@@ -479,8 +479,7 @@ class WordsKo extends Words {
   }
 
   @override
-  String get accountsRegionText =>
-      'Choose the region where your AWS account has the models.';
+  String get accountsRegionText => 'AWS 계정에서 모델을 사용할 수 있는 리전을 선택하세요.';
 
   @override
   String get accountsKeyAws => 'Bedrock API 키, 또는 ID:secret 형식의 액세스 키 ID와 시크릿.';
@@ -1528,53 +1527,51 @@ class WordsKo extends Words {
   String get agentsEffortMaxMore => '필요한 만큼 오래 생각, 비용이 가장 많이 듦';
 
   @override
-  String get agentsVariety => 'How varied the answers are';
+  String get agentsVariety => '답변의 다양성';
 
   @override
-  String get agentsVarietyMore =>
-      'Some models decide this themselves and ignore it.';
+  String get agentsVarietyMore => '일부 모델은 스스로 정하며 이 설정을 무시해요.';
 
   @override
-  String get agentsVarietyModel => 'As the model likes';
+  String get agentsVarietyModel => '모델에 맡기기';
 
   @override
-  String get agentsVarietySteady => 'Steady';
+  String get agentsVarietySteady => '일정함';
 
   @override
-  String get agentsVarietySteadyMore => 'Good for facts and code';
+  String get agentsVarietySteadyMore => '사실 확인과 코드에 좋아요';
 
   @override
-  String get agentsVarietyBalanced => 'Balanced';
+  String get agentsVarietyBalanced => '균형';
 
   @override
-  String get agentsVarietyWide => 'Varied';
+  String get agentsVarietyWide => '다양함';
 
   @override
-  String get agentsVarietyWideMore => 'More ideas, less predictable';
+  String get agentsVarietyWideMore => '아이디어가 많아지고 예측하기 어려워져요';
 
   @override
   String agentsVarietyOwn(String value) {
-    return 'Set to $value';
+    return '$value(으)로 설정';
   }
 
   @override
-  String get agentsLength => 'Longest answer';
+  String get agentsLength => '가장 긴 답변';
 
   @override
-  String get agentsLengthMore =>
-      'An answer that gets longer is cut off. Thinking before the answer can count too.';
+  String get agentsLengthMore => '이보다 길어지는 답변은 잘려요. 답하기 전에 생각하는 것도 포함될 수 있어요.';
 
   @override
-  String get agentsLengthModel => 'As long as the model allows';
+  String get agentsLengthModel => '모델이 허용하는 만큼';
 
   @override
-  String get agentsLengthShort => 'Short, about 700 words';
+  String get agentsLengthShort => '짧게, 약 700단어';
 
   @override
-  String get agentsLengthMedium => 'Medium, about 3,000 words';
+  String get agentsLengthMedium => '중간, 약 3,000단어';
 
   @override
-  String get agentsLengthLong => 'Long, about 12,000 words';
+  String get agentsLengthLong => '길게, 약 12,000단어';
 
   @override
   String agentsLengthOwn(int count) {
@@ -1582,7 +1579,7 @@ class WordsKo extends Words {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return 'Up to $countString tokens';
+    return '최대 $countString토큰';
   }
 
   @override
@@ -2234,7 +2231,7 @@ class WordsKo extends Words {
   String get appChats => '채팅';
 
   @override
-  String get appServer => 'Server';
+  String get appServer => '서버';
 
   @override
   String get appInbox => '수신함';
@@ -2254,8 +2251,7 @@ class WordsKo extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count problems',
-      one: '1 problem',
+      other: '문제 $count건',
     );
     return '$_temp0';
   }
@@ -2305,7 +2301,7 @@ class WordsKo extends Words {
   String get appNothingOpenChats => '채팅을 선택하거나 새로 시작하세요.';
 
   @override
-  String get appNothingOpenServer => 'Choose what you want to see.';
+  String get appNothingOpenServer => '보고 싶은 항목을 선택하세요.';
 
   @override
   String get appNothingOpenRoutines => '루틴을 선택하세요.';
@@ -2431,184 +2427,173 @@ class WordsKo extends Words {
   String get appOwnerRestore => '모든 데이터를 백업 내용으로 바꿔요.';
 
   @override
-  String get appsTitle => 'Use other apps';
+  String get appsTitle => '다른 앱 사용';
 
   @override
-  String get appsOnTitle => 'Agents can use other apps';
+  String get appsOnTitle => '에이전트가 다른 앱을 사용할 수 있어요';
 
   @override
   String get appsOnText =>
-      'An agent asks before it uses an app for the first time. While it works, a bar shows which agent it is. Tap Stop on the bar to end it, or touch the screen to take over.';
+      '에이전트는 앱을 처음 사용하기 전에 물어봐요. 작업하는 동안에는 어떤 에이전트인지 막대에 표시돼요. 끝내려면 막대의 “중지”를 탭하고, 직접 조작하려면 화면을 터치하세요.';
 
   @override
-  String get appsOffTitle => 'Not turned on yet';
+  String get appsOffTitle => '아직 켜지 않았어요';
 
   @override
   String get appsOffText =>
-      'Your agent can open an app, read it, tap and type, like you do with a finger. It needs a permission that only you can give.';
+      '에이전트는 손가락으로 하듯이 앱을 열고, 읽고, 탭하고, 입력할 수 있어요. 그러려면 나만 줄 수 있는 권한이 필요해요.';
 
   @override
-  String get appsBlockedTitle => 'Your phone doesn’t allow it';
+  String get appsBlockedTitle => '휴대폰에서 허용하지 않아요';
 
   @override
   String get appsBlockedText =>
-      'Advanced Protection is on. To let agents use other apps, turn it off in the settings of the phone. It also protects you in other ways.';
+      '고급 보호가 켜져 있어요. 에이전트가 다른 앱을 사용하게 하려면 휴대폰 설정에서 끄세요. 고급 보호는 다른 방식으로도 나를 보호해요.';
 
   @override
-  String get appsHow => 'How to turn it on';
+  String get appsHow => '켜는 방법';
 
   @override
-  String get appsStepOpen =>
-      'Tap the button below. The settings for accessibility open.';
+  String get appsStepOpen => '아래 버튼을 탭하세요. 접근성 설정이 열려요.';
 
   @override
   String get appsStepFind =>
-      'Tap FlutterClaw. On some phones it is under “Installed apps” or “Downloaded apps”.';
+      'FlutterClaw를 탭하세요. 일부 휴대폰에서는 “설치된 앱”이나 “다운로드한 앱” 아래에 있어요.';
 
   @override
-  String get appsStepSwitch => 'Turn it on and confirm. Then come back here.';
+  String get appsStepSwitch => '켜고 확인하세요. 그런 다음 여기로 돌아오세요.';
 
   @override
   String get appsStepRefused =>
-      'Tap FlutterClaw and turn it on. Your phone probably refuses, because the app is not from a store.';
+      'FlutterClaw를 탭하고 켜세요. 스토어에서 받은 앱이 아니어서 휴대폰이 거부할 가능성이 커요.';
 
   @override
   String get appsStepMenu =>
-      'Come back and tap the button again. Now the page of the app opens. In the menu at the top, choose “Allow restricted settings”.';
+      '돌아와서 버튼을 다시 탭하세요. 이번에는 앱 정보 페이지가 열려요. 상단 메뉴에서 “제한된 설정 허용”을 선택하세요.';
 
   @override
-  String get appsStepAgain =>
-      'Come back, tap the button once more, and turn FlutterClaw on.';
+  String get appsStepAgain => '돌아와서 버튼을 한 번 더 탭하고 FlutterClaw를 켜세요.';
 
   @override
-  String get appsOpenSettings => 'Open the settings';
+  String get appsOpenSettings => '설정 열기';
 
   @override
-  String get appsTry => 'Try it';
+  String get appsTry => '해 보기';
 
   @override
-  String get appsTryMore =>
-      'A new chat begins, and your agent looks into the clock app.';
+  String get appsTryMore => '새 채팅이 시작되고, 에이전트가 시계 앱을 들여다봐요.';
 
   @override
   String get appsTryMessage =>
-      'Open the clock app on my phone and tell me which alarms are set. Don’t change anything.';
+      '내 휴대폰의 시계 앱을 열어서 어떤 알람이 설정되어 있는지 알려 줘. 아무것도 바꾸지 마.';
 
   @override
-  String get appsCan => 'What agents can do';
+  String get appsCan => '에이전트가 할 수 있는 일';
 
   @override
-  String get appsCanRead => 'Read, tap and type';
+  String get appsCanRead => '읽기, 탭, 입력';
 
   @override
-  String get appsCanReadMore =>
-      'In every app you allow, also in the settings and in the notifications';
+  String get appsCanReadMore => '허용한 모든 앱에서, 설정과 알림에서도';
 
   @override
-  String get appsCanAsk => 'Ask first';
+  String get appsCanAsk => '먼저 물어보기';
 
   @override
-  String get appsCanAskMore =>
-      'Before anything that costs money, and before a message to somebody new';
+  String get appsCanAskMore => '돈이 드는 일을 하기 전과, 처음인 사람에게 메시지를 보내기 전';
 
   @override
-  String get appsCanNever => 'Never';
+  String get appsCanNever => '절대 하지 않는 일';
 
   @override
-  String get appsCanNeverMore =>
-      'See passwords, use banks, wallets or stores, or change permissions and security';
+  String get appsCanNeverMore => '비밀번호 보기, 은행·지갑·스토어 앱 사용, 권한이나 보안 변경';
 
   @override
-  String get appsAllowed => 'Allowed apps';
+  String get appsAllowed => '허용한 앱';
 
   @override
-  String get appsAllowedMore =>
-      'Agents use these without asking again, also in routines.';
+  String get appsAllowedMore => '에이전트는 루틴에서도 다시 묻지 않고 이 앱들을 사용해요.';
 
   @override
-  String get appsAllowedNone => 'None yet';
+  String get appsAllowedNone => '아직 없음';
 
   @override
-  String get appsAllowedNoneMore =>
-      'When an agent asks, you can allow an app for good.';
+  String get appsAllowedNoneMore => '에이전트가 물어볼 때 앱을 항상 허용할 수 있어요.';
 
   @override
   String appsAllowedFor(String agent) {
-    return '$agent, always';
+    return '$agent, 항상';
   }
 
   @override
   String appsAllowedIn(String agent, String routine) {
-    return '$agent, in the routine “$routine”';
+    return '$agent, “$routine” 루틴에서';
   }
 
   @override
   String appsWrite(String person, String app) {
-    return 'Write to $person in $app';
+    return '$app에서 $person에게 메시지 쓰기';
   }
 
   @override
   String appsWriteAnybody(String app) {
-    return 'Write in $app';
+    return '$app에서 메시지 쓰기';
   }
 
   @override
-  String get appsRemove => 'Remove';
+  String get appsRemove => '제거';
 
   @override
-  String get appsAway => 'When you are not there';
+  String get appsAway => '내가 자리에 없을 때';
 
   @override
-  String get appsWake => 'Wake the screen';
+  String get appsWake => '화면 켜기';
 
   @override
   String get appsWakeMore =>
-      'For routines and messages from you while the phone lies around. Agents use other apps then as if you had unlocked it.';
+      '휴대폰을 그냥 두었을 때 실행되는 루틴과 내가 보내는 메시지를 위한 거예요. 그러면 에이전트가 내가 잠금을 해제한 것처럼 다른 앱을 사용해요.';
 
   @override
-  String get appsWakeOffMore =>
-      'Only a phone that answers all the time can do this. You turn that on in “Server”.';
+  String get appsWakeOffMore => '항상 답하는 휴대폰만 할 수 있어요. “서버”에서 켤 수 있어요.';
 
   @override
   String get appsWakeLock =>
-      'A phone with a PIN, a pattern or a fingerprint stays locked, and agents can’t use other apps until you unlock it. A lock that opens with a swipe is no obstacle.';
+      'PIN, 패턴, 지문으로 잠그는 휴대폰은 잠긴 상태로 남고, 잠금을 해제하기 전까지 에이전트는 다른 앱을 사용할 수 없어요. 밀어서 여는 잠금은 문제없어요.';
 
   @override
-  String get appsStoreTitle => 'Not in this edition';
+  String get appsStoreTitle => '이 에디션에는 없어요';
 
   @override
   String get appsStoreText =>
-      'Google Play doesn’t allow apps like this one to tap and read in other apps. The edition from GitHub can do it.';
+      'Google Play는 이런 앱이 다른 앱에서 탭하고 읽는 것을 허용하지 않아요. GitHub 에디션은 할 수 있어요.';
 
   @override
-  String get appsStoreGet => 'See the edition on GitHub';
+  String get appsStoreGet => 'GitHub의 에디션 보기';
 
   @override
   String get appsStoreMove =>
-      'It takes the place of this app and keeps its data. If the phone refuses to install it, remove this app first. That deletes its data, so make a backup under Storage before.';
+      '이 앱을 대신하며 데이터는 유지돼요. 휴대폰이 설치를 거부하면 먼저 이 앱을 삭제하세요. 삭제하면 데이터도 지워지니, 그 전에 “저장 공간 및 백업”에서 백업을 만드세요.';
 
   @override
-  String get appsStoreCan => 'What works here';
+  String get appsStoreCan => '여기서 되는 것';
 
   @override
-  String get appsStoreOpen => 'Open apps and links';
+  String get appsStoreOpen => '앱과 링크 열기';
 
   @override
-  String get appsStoreOpenMore =>
-      'Your agent brings an app, a page or a place on the map to the screen.';
+  String get appsStoreOpenMore => '에이전트가 앱, 페이지, 지도 위 장소를 화면에 띄워 줘요.';
 
   @override
-  String get appsStoreShare => 'Prepare and hand over';
+  String get appsStoreShare => '준비해서 건네기';
 
   @override
-  String get appsStoreShareMore =>
-      'A message, a mail or a file, which you send yourself';
+  String get appsStoreShareMore => '메시지, 메일, 파일을 준비하면 내가 직접 보내요';
 
   @override
-  String get appsStoreClock => 'Alarms, timers, calendar and music';
+  String get appsStoreClock => '알람, 타이머, 캘린더, 음악';
 
   @override
-  String get appsStoreClockMore => 'Without opening the other app';
+  String get appsStoreClockMore => '다른 앱을 열지 않고';
 
   @override
   String get askAllowed => '허용함';
@@ -2719,24 +2704,24 @@ class WordsKo extends Words {
   String get askSkipped => '질문을 건너뜀';
 
   @override
-  String get askScreenGoOn => 'Continue';
+  String get askScreenGoOn => '계속';
 
   @override
-  String get askScreenPaused => 'Paused while you use the phone';
+  String get askScreenPaused => '휴대폰을 사용하는 동안 일시 정지';
 
   @override
-  String get askScreenWaits => 'Waiting for your answer';
+  String get askScreenWaits => '답을 기다리는 중';
 
   @override
-  String get askScreenOpen => 'Open FlutterClaw';
+  String get askScreenOpen => 'FlutterClaw 열기';
 
   @override
   String askNeedsYou(String agent) {
-    return '$agent needs you on a web page';
+    return '웹 페이지에서 $agent에게 내 도움이 필요해요';
   }
 
   @override
-  String get askOpenPage => 'Open the page';
+  String get askOpenPage => '페이지 열기';
 
   @override
   String bootVoice(int number) {
@@ -2798,17 +2783,17 @@ class WordsKo extends Words {
   String get bootPausedLater => '나중에';
 
   @override
-  String get bootStayOnTitle => 'Let your agents stay on';
+  String get bootStayOnTitle => '에이전트를 계속 켜 두기';
 
   @override
   String get bootStayOnText =>
-      'So that your agents answer while the phone sleeps, Android must not hold FlutterClaw back to save battery. Allow it in the next step. The phone needs a little more battery then.';
+      '휴대폰이 절전 상태일 때도 에이전트가 답하려면, Android가 배터리를 아끼려고 FlutterClaw를 제한하지 않아야 해요. 다음 단계에서 허용하세요. 그러면 배터리를 조금 더 써요.';
 
   @override
-  String get bootStayOnNext => 'Continue';
+  String get bootStayOnNext => '계속';
 
   @override
-  String get bootStayOnLater => 'Not now';
+  String get bootStayOnLater => '나중에';
 
   @override
   String get bootDamagedTitle => '채팅을 읽지 못했어요';
@@ -2932,13 +2917,13 @@ class WordsKo extends Words {
 
   @override
   String get channelsBackgroundLate =>
-      'On battery, answers can be some minutes late while the screen is off.';
+      '배터리로 사용 중이고 화면이 꺼져 있으면 답변이 몇 분 늦어질 수 있어요.';
 
   @override
   String get channelsBackgroundSetUp => '이 휴대폰 확인';
 
   @override
-  String get channelsBackgroundAllow => 'Allow';
+  String get channelsBackgroundAllow => '허용';
 
   @override
   String get channelsWaiting => '허용 대기 중';
@@ -2975,7 +2960,7 @@ class WordsKo extends Words {
   String get channelsAboutSignal => 'Signal 서버를 직접 운영하는 사람용';
 
   @override
-  String get channelsAboutWhatsapp => '연결된 Hermes 또는 OpenClaw 머신으로 작동';
+  String get channelsAboutWhatsapp => '내 번호 또는 에이전트용 번호';
 
   @override
   String get channelsAboutOther => '에이전트가 답할 수 있는 메신저';
@@ -3040,142 +3025,136 @@ class WordsKo extends Words {
       'Signal에는 봇이 없어요. 직접 운영하는 signal-cli-rest-api 서버를 통해 작동해요.';
 
   @override
-  String get channelsGuideWhatsapp =>
-      'Your agent answers from a linked device, like WhatsApp Web.';
+  String get channelsGuideWhatsapp => '에이전트는 WhatsApp Web처럼 연결된 기기에서 답해요.';
 
   @override
   String channelsWhatsappOldText(String number) {
-    return 'Version 1 linked this phone to $number. You can go on with that link instead of linking again.';
+    return '버전 1에서 이 휴대폰을 $number에 연결했어요. 다시 연결하지 않고 그 연결을 계속 쓸 수 있어요.';
   }
 
   @override
-  String get channelsWhatsappOldGoOn => 'Go on with the old link';
+  String get channelsWhatsappOldGoOn => '기존 연결 계속 쓰기';
 
   @override
-  String get channelsWhatsappOldAnew => 'Link again instead';
+  String get channelsWhatsappOldAnew => '대신 다시 연결';
 
   @override
-  String get channelsWhatsappOldLeaveTitle => 'Leave the old link?';
+  String get channelsWhatsappOldLeaveTitle => '기존 연결을 쓰지 않을까요?';
 
   @override
   String get channelsWhatsappOldLeaveText =>
-      'It is not offered again. Its keys stay on this phone until you delete the data of version 1 in the storage settings.';
+      '다시 제안하지 않아요. 저장 공간 설정에서 버전 1의 데이터를 삭제할 때까지 그 키는 이 휴대폰에 남아요.';
 
   @override
-  String get channelsWhatsappOldLeave => 'Leave it';
+  String get channelsWhatsappOldLeave => '쓰지 않기';
 
   @override
-  String get channelsWhatsappWhose => 'Whose number is it?';
+  String get channelsWhatsappWhose => '누구의 번호인가요?';
 
   @override
-  String get channelsWhatsappSelf => 'My own number';
+  String get channelsWhatsappSelf => '내 번호';
 
   @override
   String get channelsWhatsappSelfText =>
-      'You write to your agent in your chat with yourself. It doesn’t see your other chats, and nobody else gets an answer.';
+      '나와의 채팅에서 에이전트에게 메시지를 써요. 에이전트는 다른 채팅을 보지 않고, 다른 누구도 답을 받지 않아요.';
 
   @override
-  String get channelsWhatsappOther => 'A number for the agent';
+  String get channelsWhatsappOther => '에이전트용 번호';
 
   @override
   String get channelsWhatsappOtherText =>
-      'For example from a second SIM card. People write to it, and you decide who gets an answer.';
+      '예를 들면 두 번째 SIM 카드의 번호예요. 사람들이 그 번호로 메시지를 보내고, 누가 답을 받을지는 내가 정해요.';
 
   @override
-  String get channelsWhatsappRisk => 'Know the risk';
+  String get channelsWhatsappRisk => '위험 알아 두기';
 
   @override
   String get channelsWhatsappRiskText =>
-      'WhatsApp does not allow unofficial programs like this one, and it may block a number that uses one. Don’t link a number you can’t do without.';
+      'WhatsApp은 이런 비공식 프로그램을 허용하지 않으며, 이를 사용하는 번호를 차단할 수 있어요. 없으면 안 되는 번호는 연결하지 마세요.';
 
   @override
-  String get channelsWhatsappPhone => 'The number';
+  String get channelsWhatsappPhone => '번호';
 
   @override
   String get channelsWhatsappPhoneText =>
-      'With + and the country code. It must already be set up in WhatsApp on a phone.';
+      '“+”와 국가 번호를 붙여 입력하세요. 이미 휴대폰의 WhatsApp에 설정된 번호여야 해요.';
 
   @override
-  String get channelsWhatsappGetCode => 'Get a code';
+  String get channelsWhatsappGetCode => '코드 받기';
 
   @override
-  String get channelsWhatsappUseQr => 'WhatsApp is on another phone';
+  String get channelsWhatsappUseQr => 'WhatsApp이 다른 휴대폰에 있어요';
 
   @override
-  String get channelsWhatsappUseQrText => 'Scan a QR code with it instead';
+  String get channelsWhatsappUseQrText => '대신 그 휴대폰으로 QR 코드를 스캔해요';
 
   @override
-  String get channelsWhatsappUseCode => 'WhatsApp is on this phone';
+  String get channelsWhatsappUseCode => 'WhatsApp이 이 휴대폰에 있어요';
 
   @override
-  String get channelsWhatsappUseCodeText => 'Type a code there instead';
+  String get channelsWhatsappUseCodeText => '대신 WhatsApp에 코드를 입력해요';
 
   @override
-  String get channelsWhatsappCode => 'Enter this code in WhatsApp';
+  String get channelsWhatsappCode => 'WhatsApp에 이 코드를 입력하세요';
 
   @override
   String channelsWhatsappCodeLabel(String code) {
-    return 'The code: $code';
+    return '코드: $code';
   }
 
   @override
-  String get channelsWhatsappCopy => 'Copy the code and open WhatsApp';
+  String get channelsWhatsappCopy => '코드를 복사하고 WhatsApp 열기';
 
   @override
   String get channelsWhatsappMissing =>
-      'WhatsApp did not open. Open it yourself; the code is copied.';
+      'WhatsApp이 열리지 않았어요. 직접 여세요. 코드는 복사해 두었어요.';
 
   @override
-  String get channelsWhatsappScan => 'Scan this with WhatsApp';
+  String get channelsWhatsappScan => 'WhatsApp으로 이 코드를 스캔하세요';
 
   @override
-  String get channelsWhatsappScanLabel => 'QR code to link this phone';
+  String get channelsWhatsappScanLabel => '이 휴대폰을 연결하는 QR 코드';
 
   @override
-  String get channelsWhatsappScanText =>
-      'The picture changes by itself now and then.';
+  String get channelsWhatsappScanText => '그림은 가끔 저절로 바뀌어요.';
 
   @override
-  String get channelsWhatsappOpenDevices => 'Open “Linked devices”';
+  String get channelsWhatsappOpenDevices => '“연결된 기기” 열기';
 
   @override
   String get channelsWhatsappOpenDevicesText =>
-      'It is in the settings of WhatsApp, or in the menu with the three dots. WhatsApp may also send a notification that leads there.';
+      'WhatsApp 설정이나 점 세 개 메뉴에 있어요. WhatsApp이 그곳으로 안내하는 알림을 보낼 수도 있어요.';
 
   @override
-  String get channelsWhatsappByNumber =>
-      'Choose “Link with phone number instead”';
+  String get channelsWhatsappByNumber => '“대신 전화번호로 연결” 선택';
 
   @override
   String get channelsWhatsappByNumberText =>
-      'First tap “Link a device”. The other choice is below the camera.';
+      '먼저 “기기 연결”을 탭하세요. 다른 선택지는 카메라 아래에 있어요.';
 
   @override
-  String get channelsWhatsappByCamera => 'Tap “Link a device”';
+  String get channelsWhatsappByCamera => '“기기 연결” 탭';
 
   @override
-  String get channelsWhatsappByCameraText =>
-      'Then point the camera at the picture above.';
+  String get channelsWhatsappByCameraText => '그런 다음 카메라로 위의 그림을 비추세요.';
 
   @override
-  String get channelsWhatsappPaste => 'Enter the code';
+  String get channelsWhatsappPaste => '코드 입력';
 
   @override
-  String get channelsWhatsappPasteText =>
-      'Then come back here. It connects within a few seconds.';
+  String get channelsWhatsappPasteText => '그런 다음 여기로 돌아오세요. 몇 초 안에 연결돼요.';
 
   @override
-  String get channelsWhatsappAsking => 'Asking WhatsApp for a code…';
+  String get channelsWhatsappAsking => 'WhatsApp에 코드를 요청하는 중…';
 
   @override
-  String get channelsWhatsappWaiting => 'Waiting for WhatsApp…';
+  String get channelsWhatsappWaiting => 'WhatsApp을 기다리는 중…';
 
   @override
-  String get channelsWhatsappConfirming =>
-      'WhatsApp has confirmed. Connecting…';
+  String get channelsWhatsappConfirming => 'WhatsApp에서 확인했어요. 연결 중…';
 
   @override
-  String get channelsWhatsappNewCode => 'Get a new code';
+  String get channelsWhatsappNewCode => '새 코드 받기';
 
   @override
   String get channelsConnect => '연결';
@@ -3362,20 +3341,20 @@ class WordsKo extends Words {
       '토큰과 메시지를 보낼 수 있는 사람 목록이 이 휴대폰에서 삭제돼요. 채팅은 그대로 남아요.';
 
   @override
-  String get channelsLinkAgain => 'Link again';
+  String get channelsLinkAgain => '다시 연결';
 
   @override
-  String get channelsUnlink => 'Unlink this phone';
+  String get channelsUnlink => '이 휴대폰 연결 해제';
 
   @override
-  String get channelsUnlinkTitle => 'Unlink this phone?';
+  String get channelsUnlinkTitle => '이 휴대폰의 연결을 해제할까요?';
 
   @override
   String get channelsUnlinkText =>
-      'WhatsApp forgets this phone, and this phone forgets who may write. Your agent no longer answers there. Chats stay.';
+      'WhatsApp은 이 휴대폰을 잊고, 이 휴대폰은 누가 메시지를 보낼 수 있는지를 잊어요. 에이전트는 더 이상 그곳에서 답하지 않아요. 채팅은 남아요.';
 
   @override
-  String get channelsUnlinkNow => 'Unlink';
+  String get channelsUnlinkNow => '연결 해제';
 
   @override
   String get channelsMe => '나예요';
@@ -3462,28 +3441,26 @@ class WordsKo extends Words {
   String get channelsProgress => '작업 상황 표시';
 
   @override
-  String get channelsProgressText => '에이전트가 작업하는 동안 지금 무엇을 하는지 채팅에 한 줄로 표시돼요';
+  String get channelsProgressText => '에이전트가 작업하면서 쓰는 내용이 채팅에 표시되고 그대로 남아요';
 
   @override
-  String get channelsReadReceipts => 'Show what it has read';
+  String get channelsReadReceipts => '읽은 것 표시';
 
   @override
-  String get channelsReadReceiptsText =>
-      'People see it on the messages your agent answers';
+  String get channelsReadReceiptsText => '에이전트가 답하는 메시지에서 상대방에게 보여요';
 
   @override
-  String get channelsSigned => 'Name above its answers';
+  String get channelsSigned => '답변 위에 이름 표시';
 
   @override
-  String get channelsSignedText =>
-      'Without it, answers look as if you wrote them yourself';
+  String get channelsSignedText => '끄면 답변이 내가 직접 쓴 것처럼 보여요';
 
   @override
-  String get channelsVoiceReplies => 'Answer voice notes aloud';
+  String get channelsVoiceReplies => '음성 메시지에는 음성으로 답하기';
 
   @override
   String get channelsVoiceRepliesText =>
-      'A voice note also gets a voice message back, in the voice of this phone';
+      '음성 메시지를 받으면 이 휴대폰의 목소리로 만든 음성 메시지도 보내요';
 
   @override
   String channelsDetails(String message) {
@@ -3570,7 +3547,7 @@ class WordsKo extends Words {
 
   @override
   String get channelsFirstWhatsapp =>
-      'From your own phone, write any message to this number. It then appears here. Tap “This is me” next to it.';
+      '내 휴대폰에서 이 번호로 아무 메시지나 보내세요. 그러면 여기에 표시돼요. 옆의 “나예요”를 탭하세요.';
 
   @override
   String channelsFirstOpen(String messenger) {
@@ -3578,14 +3555,14 @@ class WordsKo extends Words {
   }
 
   @override
-  String get channelsFirstSelf => 'Write to your agent';
+  String get channelsFirstSelf => '에이전트에게 메시지 쓰기';
 
   @override
   String get channelsFirstSelfText =>
-      'In WhatsApp, open the chat with yourself and write there. Your agent answers in it.';
+      'WhatsApp에서 나와의 채팅을 열고 거기에 쓰세요. 에이전트가 그 채팅에서 답해요.';
 
   @override
-  String get channelsFirstSelfOpen => 'Open the chat with yourself';
+  String get channelsFirstSelfOpen => '나와의 채팅 열기';
 
   @override
   String channelsRemoved(String name) {
@@ -3654,7 +3631,7 @@ class WordsKo extends Words {
       '+ 기호와 국가 번호를 포함해 입력하세요. 번호를 숨긴 사람은 메시지를 하나 보내기만 하면 돼요. 그러면 보낸 사람이 여기에 표시돼요.';
 
   @override
-  String get channelsFindWhatsapp => 'With + and the country code.';
+  String get channelsFindWhatsapp => '“+”와 국가 번호를 붙여 입력하세요.';
 
   @override
   String get channelsFindTelegramGroup =>
@@ -3674,7 +3651,7 @@ class WordsKo extends Words {
 
   @override
   String get channelsFindWhatsappGroup =>
-      'WhatsApp does not show the ID of a group. It is easier to add the number to the group and to mention it there: the group then appears here and in the inbox.';
+      'WhatsApp은 그룹의 ID를 보여 주지 않아요. 번호를 그룹에 추가하고 거기서 멘션하는 편이 쉬워요. 그러면 그룹이 여기와 수신함에 표시돼요.';
 
   @override
   String get channelsNotTelegramPerson =>
@@ -3700,7 +3677,7 @@ class WordsKo extends Words {
   String get channelsNotSignalGroup => '그룹 ID는 “group.”으로 시작해요';
 
   @override
-  String get channelsNotWhatsappGroup => 'The ID of a group ends with “@g.us”.';
+  String get channelsNotWhatsappGroup => '그룹의 ID는 “@g.us”로 끝나요.';
 
   @override
   String get channelsNotId => 'ID에는 공백이 없어요.';
@@ -3831,26 +3808,26 @@ class WordsKo extends Words {
 
   @override
   String channelsFaultLinkEnded(String messenger) {
-    return 'This phone is not linked to $messenger any more. Link it again, and your agent answers there as before.';
+    return '이 휴대폰은 더 이상 $messenger에 연결되어 있지 않아요. 다시 연결하면 에이전트가 전처럼 그곳에서 답해요.';
   }
 
   @override
   String channelsFaultLinkExpired(String messenger) {
-    return '$messenger did not confirm the link in time. Get a new code and try again.';
+    return '$messenger에서 제시간에 연결을 확인하지 않았어요. 새 코드를 받아 다시 시도하세요.';
   }
 
   @override
   String channelsFaultBlocked(String messenger) {
-    return '$messenger has blocked this number. Open it on the phone with this number: it says why, and lets you ask for a review.';
+    return '$messenger에서 이 번호를 차단했어요. 이 번호를 쓰는 휴대폰에서 열면 이유를 알려 주고 검토를 요청할 수 있어요.';
   }
 
   @override
   String get channelsFaultLinkUsed =>
-      'Another program uses the link of this phone. Link this phone again.';
+      '다른 프로그램이 이 휴대폰의 연결을 사용하고 있어요. 이 휴대폰을 다시 연결하세요.';
 
   @override
   String channelsFaultNetwork(String messenger) {
-    return 'Something in this network answers in place of $messenger. Try another network.';
+    return '이 네트워크에서는 무언가가 $messenger 대신 응답하고 있어요. 다른 네트워크를 써 보세요.';
   }
 
   @override
@@ -4680,48 +4657,47 @@ class WordsKo extends Words {
   String get chatEditing => '이 메시지 이후의 내용은 삭제돼요.';
 
   @override
-  String get chatAudience => 'Who gets the answer';
+  String get chatAudience => '답변을 받는 곳';
 
   @override
-  String get chatOnlyHere => 'Answer only here';
+  String get chatOnlyHere => '여기에만 답하기';
 
   @override
   String chatOnlyHereText(String messenger) {
-    return '$messenger gets neither your message nor the answer.';
+    return '$messenger에는 내 메시지도 답변도 전달되지 않아요.';
   }
 
   @override
   String chatAlsoTo(String name, String messenger) {
-    return 'Answer also to $name on $messenger';
+    return '$messenger의 $name에게도 답하기';
   }
 
   @override
   String chatAlsoToChat(String messenger) {
-    return 'Answer also to this chat on $messenger';
+    return '$messenger의 이 채팅에도 답하기';
   }
 
   @override
-  String get chatAlsoToText =>
-      'The answer is sent there. Your message stays here.';
+  String get chatAlsoToText => '답변이 그곳으로 전송돼요. 내 메시지는 여기에만 남아요.';
 
   @override
   String chatNotDelivered(String messenger, String reason) {
-    return 'Not sent to $messenger: $reason';
+    return '$messenger에 전송되지 않음: $reason';
   }
 
   @override
   String chatNotDeliveredPlain(String messenger) {
-    return 'Not sent to $messenger.';
+    return '$messenger에 전송되지 않았어요.';
   }
 
   @override
   String chatMaybeDelivered(String messenger) {
-    return 'May not have arrived on $messenger. Look there before you send it again.';
+    return '$messenger에 도착하지 않았을 수 있어요. 다시 보내기 전에 거기서 확인하세요.';
   }
 
   @override
   String chatDeliveryWaits(String messenger) {
-    return 'Not sent yet: $messenger is not connected. It is sent as soon as it is.';
+    return '아직 전송 안 됨: $messenger에 연결되어 있지 않아요. 연결되는 즉시 전송돼요.';
   }
 
   @override
@@ -4795,16 +4771,16 @@ class WordsKo extends Words {
   }
 
   @override
-  String get chatIdeaMeet => 'Get to know me';
+  String get chatIdeaMeet => '나를 알아가기';
 
   @override
   String chatIdeaMeetMore(String agent) {
-    return '$agent asks a few things and remembers them';
+    return '$agent의 질문 몇 가지에 답하면 기억해 둬요';
   }
 
   @override
   String get chatIdeaMeetSaid =>
-      'Get to know me. Ask me a few short questions, one at a time: what to call me, what I do, what I would like help with, and how you should talk to me. Save what I tell you about myself in your memory, and stop when I have had enough.';
+      '나에 대해 알아 줘. 짧은 질문을 한 번에 하나씩 몇 가지 해 줘. 나를 뭐라고 부를지, 내가 무슨 일을 하는지, 어떤 도움을 원하는지, 나에게 어떻게 말하면 좋을지 말이야. 내가 나에 대해 말한 것은 메모리에 저장하고, 내가 이제 됐다고 하면 멈춰.';
 
   @override
   String get chatIdeaDay => '하루 계획하기';
@@ -4970,17 +4946,16 @@ class WordsKo extends Words {
   }
 
   @override
-  String get chatCommandStop => 'Stop command';
+  String get chatCommandStop => '명령 중지';
 
   @override
-  String get chatCommandAnswer => 'Your answer';
+  String get chatCommandAnswer => '내 답';
 
   @override
-  String get chatCommandHelp =>
-      'What you type goes to the command, not to the agent.';
+  String get chatCommandHelp => '여기에 입력한 내용은 에이전트가 아니라 명령어로 전달돼요.';
 
   @override
-  String get chatCommandDone => 'Done typing';
+  String get chatCommandDone => '입력 완료';
 
   @override
   String get chatsPinned => '고정됨';
@@ -5079,7 +5054,7 @@ class WordsKo extends Words {
   String get chatsNoAgent => '아직 에이전트가 없어요';
 
   @override
-  String get chatsNoAgentText => '에이전트는 이 휴대폰이나 이미 쓰고 있는 컴퓨터에 둘 수 있어요.';
+  String get chatsNoAgentText => '이 휴대폰의 에이전트를 설정하세요. 여기와 내 메신저에서 답해요.';
 
   @override
   String get chatsNoAgentAction => '에이전트 설정';
@@ -5162,25 +5137,22 @@ class WordsKo extends Words {
   String get chatsArchiveEmptyText => '채팅을 보관하면 삭제하지 않고 목록에서 치워 둘 수 있어요.';
 
   @override
-  String get chatsNewsTitle => 'Your phone is a server now';
+  String get chatsNewsTitle => '이제 내 휴대폰이 서버예요';
 
   @override
-  String get chatsNewsAlways =>
-      'Your agents answer in WhatsApp and other messengers, also while the app is closed.';
+  String get chatsNewsAlways => '앱이 닫혀 있어도 에이전트가 WhatsApp과 다른 메신저에서 답해요.';
 
   @override
-  String get chatsNewsOpen =>
-      'Your agents answer in WhatsApp and other messengers while the app is open.';
+  String get chatsNewsOpen => '앱이 열려 있는 동안 에이전트가 WhatsApp과 다른 메신저에서 답해요.';
 
   @override
-  String get chatsNewsApps =>
-      'They can also use the other apps on your phone, if you allow it.';
+  String get chatsNewsApps => '허용하면 휴대폰의 다른 앱도 사용할 수 있어요.';
 
   @override
-  String get chatsNewsServer => 'Open Server';
+  String get chatsNewsServer => '“서버” 열기';
 
   @override
-  String get chatsNewsWhatsapp => 'Go on with WhatsApp';
+  String get chatsNewsWhatsapp => 'WhatsApp 계속 쓰기';
 
   @override
   String get deedReadFileNow => '파일 읽는 중';
@@ -5304,14 +5276,14 @@ class WordsKo extends Words {
   }
 
   @override
-  String get deedDownloadFileNow => 'Downloading a file';
+  String get deedDownloadFileNow => '파일 다운로드 중';
 
   @override
-  String get deedDownloadFileDone => 'Downloaded a file';
+  String get deedDownloadFileDone => '파일을 다운로드함';
 
   @override
   String deedDownloadFileAsk(String agent) {
-    return '$agent wants to download a file';
+    return '$agent의 요청: 파일 다운로드';
   }
 
   @override
@@ -5403,25 +5375,25 @@ class WordsKo extends Words {
   }
 
   @override
-  String get deedFindSkillsNow => 'Looking for skills';
+  String get deedFindSkillsNow => '스킬 찾는 중';
 
   @override
-  String get deedFindSkillsDone => 'Looked for skills';
+  String get deedFindSkillsDone => '스킬을 찾아봄';
 
   @override
   String deedFindSkillsAsk(String agent) {
-    return '$agent wants to look for skills';
+    return '$agent의 요청: 스킬 찾기';
   }
 
   @override
-  String get deedInstallSkillNow => 'Installing a skill';
+  String get deedInstallSkillNow => '스킬 설치 중';
 
   @override
-  String get deedInstallSkillDone => 'Installed a skill';
+  String get deedInstallSkillDone => '스킬을 설치함';
 
   @override
   String deedInstallSkillAsk(String agent) {
-    return '$agent wants to install a skill';
+    return '$agent의 요청: 스킬 설치';
   }
 
   @override
@@ -5458,25 +5430,25 @@ class WordsKo extends Words {
   }
 
   @override
-  String get deedReadAgentsNow => 'Looking at the agents';
+  String get deedReadAgentsNow => '에이전트 살펴보는 중';
 
   @override
-  String get deedReadAgentsDone => 'Looked at the agents';
+  String get deedReadAgentsDone => '에이전트를 살펴봄';
 
   @override
   String deedReadAgentsAsk(String agent) {
-    return '$agent wants to see your agents';
+    return '$agent의 요청: 내 에이전트 보기';
   }
 
   @override
-  String get deedChangeAgentsNow => 'Changing your agents';
+  String get deedChangeAgentsNow => '에이전트 변경 중';
 
   @override
-  String get deedChangeAgentsDone => 'Changed your agents';
+  String get deedChangeAgentsDone => '에이전트를 변경함';
 
   @override
   String deedChangeAgentsAsk(String agent) {
-    return '$agent wants to change your agents';
+    return '$agent의 요청: 내 에이전트 변경';
   }
 
   @override
@@ -6269,11 +6241,11 @@ class WordsKo extends Words {
   String get inboxOldVersionText => '빠진 것이 없으면 삭제해서 공간을 확보할 수 있어요.';
 
   @override
-  String get inboxOldWhatsapp => 'Go on with the WhatsApp of version 1';
+  String get inboxOldWhatsapp => '버전 1의 WhatsApp 계속 쓰기';
 
   @override
   String inboxOldWhatsappText(String number) {
-    return 'The link to $number is still on this phone.';
+    return '$number에 대한 연결이 이 휴대폰에 남아 있어요.';
   }
 
   @override
@@ -6714,15 +6686,14 @@ class WordsKo extends Words {
   String get lendingDeniedText => '휴대폰 설정에서 바꾸세요.';
 
   @override
-  String get lendingSwitchOff => 'Off';
+  String get lendingSwitchOff => '꺼짐';
 
   @override
   String get lendingSwitchLocked =>
-      'Tap here, then turn FlutterClaw on. If your phone refuses because the app is not from a store, come back and tap here again: in the menu at the top, choose “Allow restricted settings”. Then turn FlutterClaw on.';
+      '여기를 탭한 다음 FlutterClaw를 켜세요. 스토어에서 받은 앱이 아니라는 이유로 휴대폰이 거부하면, 돌아와서 여기를 다시 탭하고 상단 메뉴에서 “제한된 설정 허용”을 선택하세요. 그런 다음 FlutterClaw를 켜세요.';
 
   @override
-  String get lendingSwitchBlocked =>
-      'Advanced Protection of your phone doesn’t allow it.';
+  String get lendingSwitchBlocked => '휴대폰의 고급 보호에서 허용하지 않아요.';
 
   @override
   String get lendingSystemSettings => '휴대폰 설정 열기';
@@ -7535,7 +7506,7 @@ class WordsKo extends Words {
 
   @override
   String get machinesFindPhoneOpen =>
-      '다른 휴대폰에서 설정을 열고 “이 휴대폰”, “이 휴대폰을 사용할 수 있는 사람” 순서로 들어가세요.';
+      '다른 휴대폰에서 “서버”를 연 다음 “접근 권한이 있는 대상”을 여세요.';
 
   @override
   String get machinesFindPhoneReach => '“같은 Wi-Fi 또는 VPN”을 선택하세요.';
@@ -7664,11 +7635,10 @@ class WordsKo extends Words {
   String get noticeServiceNoLinks => '지금 연결된 항목이 없어요.';
 
   @override
-  String get noticeServicePaused => 'Your agents are paused';
+  String get noticeServicePaused => '에이전트가 일시 정지됐어요';
 
   @override
-  String get noticeServicePausedText =>
-      'Something went wrong. FlutterClaw tries again by itself.';
+  String get noticeServicePausedText => '문제가 발생했어요. FlutterClaw가 스스로 다시 시도해요.';
 
   @override
   String get noticeServiceWorking => '에이전트가 아직 작업 중이에요';
@@ -7690,56 +7660,56 @@ class WordsKo extends Words {
 
   @override
   String get noticeStoppedRetryText =>
-      'Something went wrong on this phone. FlutterClaw tries again by itself. Open it to see more.';
+      '이 휴대폰에서 문제가 발생했어요. FlutterClaw가 스스로 다시 시도해요. 열면 자세한 내용을 볼 수 있어요.';
 
   @override
-  String get noticeOutage => 'Your agents were off';
+  String get noticeOutage => '에이전트가 꺼져 있었어요';
 
   @override
   String noticeOutagePhone(String from, String to) {
-    return 'From $from to $to, because the phone was off.';
+    return '$from부터 $to까지, 휴대폰이 꺼져 있었기 때문이에요.';
   }
 
   @override
   String noticeOutageUpdate(String from, String to) {
-    return 'From $from to $to, because the app was updated.';
+    return '$from부터 $to까지, 앱이 업데이트되었기 때문이에요.';
   }
 
   @override
   String noticeOutageMemory(String from, String to) {
-    return 'From $from to $to, because the phone needed the memory for other apps.';
+    return '$from부터 $to까지, 휴대폰이 다른 앱에 메모리를 써야 했기 때문이에요.';
   }
 
   @override
   String noticeOutageFailure(String from, String to) {
-    return 'From $from to $to, because the app stopped working.';
+    return '$from부터 $to까지, 앱이 작동을 멈췄기 때문이에요.';
   }
 
   @override
   String noticeOutageSystem(String from, String to) {
-    return 'From $from to $to, because Android ended the app and gave no reason.';
+    return '$from부터 $to까지, Android가 이유를 알리지 않고 앱을 종료했기 때문이에요.';
   }
 
   @override
   String noticeOutageUnknown(String from, String to) {
-    return 'From $from to $to. Android gave no reason.';
+    return '$from부터 $to까지. Android가 이유를 알리지 않았어요.';
   }
 
   @override
   String noticeMessenger(String name) {
-    return '$name doesn’t work';
+    return '$name: 작동 안 함';
   }
 
   @override
   String get noticeMessengerText =>
-      'Nobody gets an answer there until you have looked at it. Open FlutterClaw to see what is wrong.';
+      '내가 확인할 때까지 그곳에서는 아무도 답을 받지 못해요. FlutterClaw를 열어 무엇이 문제인지 확인하세요.';
 
   @override
   String get noticeUnreachable => '에이전트에 연결할 수 없어요';
 
   @override
   String get noticeUnreachableText =>
-      '지금은 Android에서 FlutterClaw의 자동 시작을 허용하지 않아요. 앱을 한 번 열면 다시 에이전트에 연결할 수 있어요.';
+      '지금은 Android에서 FlutterClaw의 자동 시작을 허용하지 않아요. 나중에 다시 시도해요. 앱을 한 번 열면 바로 에이전트에 연결할 수 있어요.';
 
   @override
   String get phoneReady => '준비됨';
@@ -7752,7 +7722,7 @@ class WordsKo extends Words {
 
   @override
   String phoneMovingInWhy(String percent) {
-    return '$percent 완료. 앱을 열어 두세요. 그동안 다른 머신은 사용할 수 있어요.';
+    return '$percent 완료. 앱을 열어 두세요.';
   }
 
   @override
@@ -8444,21 +8414,21 @@ class WordsKo extends Words {
 
   @override
   String get phoneLinuxNotHereWhy =>
-      'iOS는 앱이 다른 프로그램을 실행하는 것을 허용하지 않아요. Hermes나 OpenClaw를 실행하는 컴퓨터를 연결하세요. 그곳의 에이전트는 필요한 것을 모두 갖추고 있어요.';
+      'iOS는 앱이 다른 프로그램을 실행하는 것을 허용하지 않아요. 에이전트는 그런 프로그램 없이도 파일, 웹 등 모든 것을 다뤄요.';
 
   @override
   String get phoneLinuxCannot => '이 휴대폰에서는 사용할 수 없음';
 
   @override
   String get phoneLinuxCannotWhy =>
-      '이 휴대폰에서는 실행할 수 없어요. Hermes나 OpenClaw를 실행하는 컴퓨터를 연결하세요. 그곳의 에이전트는 필요한 것을 모두 갖추고 있어요.';
+      '이 휴대폰에서는 실행할 수 없어요. 에이전트는 이것 없이도 파일, 웹 등 모든 것을 다뤄요.';
 
   @override
   String get phoneLinuxLeftOut => 'Google Play에서 받은 앱에는 없음';
 
   @override
   String get phoneLinuxLeftOutWhy =>
-      'Google Play는 앱에 포함되지 않은 프로그램을 앱이 실행하는 것을 허용하지 않아요. Hermes나 OpenClaw를 실행하는 컴퓨터를 연결하세요. 그곳의 에이전트는 필요한 것을 모두 갖추고 있어요.';
+      'Google Play는 앱에 포함되지 않은 프로그램을 앱이 실행하는 것을 허용하지 않아요. FlutterClaw 전체 에디션은 할 수 있어요. 스토어가 아니라 GitHub의 프로젝트 페이지에 있어요.';
 
   @override
   String get pickModel => '모델';
@@ -9211,7 +9181,7 @@ class WordsKo extends Words {
 
   @override
   String get routinesLateElsewhere =>
-      '제시간에 꼭 해야 하는 일은 항상 켜져 있는 머신의 에이전트에게 맡기세요.';
+      '제시간에 꼭 해야 하는 일이 있으면, 서버 모드를 연 채로 휴대폰을 충전기에 꽂아 두세요.';
 
   @override
   String get routinesWaitBattery => '배터리 대기 중';
@@ -9226,11 +9196,11 @@ class WordsKo extends Words {
   String get routinesWaitHeatMore => '휴대폰이 너무 뜨거워요. 식으면 루틴이 자동으로 시작돼요.';
 
   @override
-  String get routinesWaitNetwork => 'Waits for the network';
+  String get routinesWaitNetwork => '네트워크를 기다리는 중';
 
   @override
   String get routinesWaitNetworkMore =>
-      'This phone has no network. The routine starts by itself when it has one again.';
+      '이 휴대폰에 네트워크가 없어요. 다시 연결되면 루틴이 스스로 시작해요.';
 
   @override
   String get routinesWaitBusy => '에이전트가 시간이 날 때까지 대기';
@@ -9291,55 +9261,53 @@ class WordsKo extends Words {
   String get routinesMayNothing => '이 에이전트에는 허락이 필요한 도구가 없어요.';
 
   @override
-  String get routinesApps => 'Other apps it may use';
+  String get routinesApps => '사용할 수 있는 다른 앱';
 
   @override
   String get routinesAppsMore =>
-      'It uses only the apps you choose here or always allow, and writes only to people you name. It never pays for anything. If the phone is locked with a PIN, it can’t use other apps.';
+      '여기에서 선택했거나 항상 허용한 앱만 사용하고, 내가 지정한 사람에게만 메시지를 써요. 어떤 것도 결제하지 않아요. 휴대폰이 PIN으로 잠겨 있으면 다른 앱을 사용할 수 없어요.';
 
   @override
-  String get routinesAppsUse =>
-      'It reads, taps and types there without asking you.';
+  String get routinesAppsUse => '묻지 않고 그곳에서 읽고, 탭하고, 입력해요.';
 
   @override
   String routinesAppsWrite(String person, String app) {
-    return 'Write to $person in $app';
+    return '$app에서 $person에게 메시지 쓰기';
   }
 
   @override
-  String get routinesAppsAdd => 'Choose an app';
+  String get routinesAppsAdd => '앱 선택';
 
   @override
   String routinesAppsAddWhom(String app) {
-    return 'Let it write to somebody in $app';
+    return '$app에서 누군가에게 메시지 쓰기 허용';
   }
 
   @override
   String routinesAppsWhom(String app) {
-    return 'Who may it write to in $app?';
+    return '$app에서 누구에게 메시지를 써도 되나요?';
   }
 
   @override
-  String get routinesAppsWhomMore =>
-      'Enter the name of the chat exactly as the app shows it.';
+  String get routinesAppsWhomMore => '앱에 표시된 그대로 채팅 이름을 입력하세요.';
 
   @override
-  String get routinesAppsWhomDone => 'Allow';
+  String get routinesAppsWhomDone => '허용';
 
   @override
-  String get routinesAppsSearch => 'Search apps';
+  String get routinesAppsSearch => '앱 검색';
 
   @override
-  String get routinesAppsNothing => 'No app with this name';
+  String get routinesAppsNothing => '이 이름의 앱이 없어요';
 
   @override
   String routinesAppsUsing(String app) {
-    return 'using $app';
+    return '$app 사용';
   }
 
   @override
   String routinesAppsWriting(String person, String app) {
-    return 'writing to $person in $app';
+    return '$app에서 $person에게 메시지 쓰기';
   }
 
   @override
@@ -9409,7 +9377,7 @@ class WordsKo extends Words {
       '이 휴대폰에서 FlutterClaw가 이 일을 하도록 허용되어 있지 않아요. 휴대폰 설정에서 허용하세요.';
 
   @override
-  String get routinesMayNoMessenger => '아직 연결된 메신저가 없어요. 설정의 “이 휴대폰”에서 연결하세요.';
+  String get routinesMayNoMessenger => '아직 연결된 메신저가 없어요. “서버” 페이지에서 연결하세요.';
 
   @override
   String get routinesMayNeeded => '이 예시에 필요해요';
@@ -9564,236 +9532,231 @@ class WordsKo extends Words {
   String get routinesEndsNumber => '지정한 횟수 후…';
 
   @override
-  String get routinesKindEvent => 'When something happens';
+  String get routinesKindEvent => '어떤 일이 생길 때';
 
   @override
-  String get routinesWaitsFor => 'Waits for';
+  String get routinesWaitsFor => '기다리는 것';
 
   @override
-  String get routinesKindPage => 'A web page changes';
+  String get routinesKindPage => '웹 페이지가 바뀜';
 
   @override
-  String get routinesKindFile => 'A file changes';
+  String get routinesKindFile => '파일이 바뀜';
 
   @override
-  String get routinesKindMessage => 'A message comes';
+  String get routinesKindMessage => '메시지가 옴';
 
   @override
-  String get routinesKindArrive => 'You arrive somewhere';
+  String get routinesKindArrive => '어딘가에 도착함';
 
   @override
-  String get routinesKindLeave => 'You leave a place';
+  String get routinesKindLeave => '장소를 떠남';
 
   @override
-  String get routinesKindWebhook => 'A program calls';
+  String get routinesKindWebhook => '프로그램이 호출함';
 
   @override
-  String get routinesPage => 'Page';
+  String get routinesPage => '페이지';
 
   @override
-  String get routinesPageMissing =>
-      'Type the address of a page, such as example.com/news.';
+  String get routinesPageMissing => 'example.com/news처럼 페이지 주소를 입력하세요.';
 
   @override
-  String get routinesFile => 'File';
+  String get routinesFile => '파일';
 
   @override
-  String get routinesFileMissing =>
-      'Type which file of the agent, such as notes/shopping.md.';
+  String get routinesFileMissing => 'notes/shopping.md처럼 에이전트의 어느 파일인지 입력하세요.';
 
   @override
-  String get routinesOnlyWith => 'Only with';
+  String get routinesOnlyWith => '포함할 때만';
 
   @override
-  String get routinesOnlyWithHint => 'Any text';
+  String get routinesOnlyWithHint => '아무 텍스트';
 
   @override
-  String get routinesLooks => 'Looks';
+  String get routinesLooks => '확인 주기';
 
   @override
-  String get routinesMessenger => 'Messenger';
+  String get routinesMessenger => '메신저';
 
   @override
-  String get routinesAnyMessenger => 'Any';
+  String get routinesAnyMessenger => '모두';
 
   @override
-  String get routinesOnlyChat => 'Only this chat';
+  String get routinesOnlyChat => '이 채팅만';
 
   @override
-  String get routinesAnyChat => 'Any chat';
+  String get routinesAnyChat => '모든 채팅';
 
   @override
-  String get routinesPlaceName => 'Name of the place';
+  String get routinesPlaceName => '장소 이름';
 
   @override
-  String get routinesPlaceNameHint => 'Home';
+  String get routinesPlaceNameHint => '집';
 
   @override
-  String get routinesWhere => 'Latitude, longitude';
+  String get routinesWhere => '위도, 경도';
 
   @override
-  String get routinesWhereMissing =>
-      'Copy the two numbers from a map app, or use where the phone is now.';
+  String get routinesWhereMissing => '지도 앱에서 두 숫자를 복사하거나, 휴대폰의 현재 위치를 사용하세요.';
 
   @override
-  String get routinesWhereNow => 'Use where the phone is now';
+  String get routinesWhereNow => '휴대폰의 현재 위치 사용';
 
   @override
   String get routinesWhereNotAllowed =>
-      'FlutterClaw may not see where the phone is. Allow the location in the settings of the phone.';
+      'FlutterClaw가 휴대폰의 위치를 볼 수 없어요. 휴대폰 설정에서 위치를 허용하세요.';
 
   @override
-  String get routinesWhereUnknown =>
-      'The phone doesn’t know where it is. Try again near a window or outside.';
+  String get routinesWhereUnknown => '휴대폰이 현재 위치를 알 수 없어요. 창가나 바깥에서 다시 시도하세요.';
 
   @override
-  String get routinesWithin => 'Within';
+  String get routinesWithin => '범위';
 
   @override
   String routinesMeters(String count) {
-    return '$count m';
+    return '${count}m';
   }
 
   @override
   String routinesKilometers(String count) {
-    return '$count km';
+    return '${count}km';
   }
 
   @override
   String get routinesCostLooks =>
-      'The phone looks by itself and asks the agent only when something new is there. Each look uses a little battery and data. While the app is closed, looks can come later.';
+      '휴대폰이 스스로 확인하고, 새로운 것이 있을 때만 에이전트에게 물어봐요. 확인할 때마다 배터리와 데이터를 조금 써요. 앱이 닫혀 있는 동안에는 확인이 늦어질 수 있어요.';
 
   @override
   String get routinesCostMessage =>
-      'Messages from people who may write to your agents count. The agent is asked each time one fits, so be precise in a busy chat.';
+      '에이전트에게 메시지를 보낼 수 있는 사람의 메시지만 해당돼요. 조건에 맞는 메시지가 올 때마다 에이전트에게 물어보니, 메시지가 많은 채팅에서는 조건을 구체적으로 정하세요.';
 
   @override
   String get routinesCostPlace =>
-      'The phone itself notices the place, so this uses little battery, but it can take some minutes. It works only if FlutterClaw may always use the exact location. The phone asks when you save.';
+      '장소는 휴대폰이 직접 알아차려서 배터리를 거의 쓰지 않지만, 몇 분 걸릴 수 있어요. FlutterClaw가 정확한 위치를 항상 사용할 수 있어야만 작동해요. 저장할 때 휴대폰이 물어봐요.';
 
   @override
   String get routinesCostCharger =>
-      'This uses no battery. While the app is closed, it is noticed when FlutterClaw runs again.';
+      '배터리를 쓰지 않아요. 앱이 닫혀 있는 동안의 일은 FlutterClaw가 다시 실행될 때 알아차려요.';
 
   @override
   String get routinesCostWebhook =>
-      'You find the address and the key on the page of the routine after you save it. This uses no battery, but others reach the phone only while it is available.';
+      '저장한 뒤 루틴 페이지에서 주소와 키를 확인할 수 있어요. 배터리를 쓰지 않지만, 휴대폰에 접속할 수 있는 동안에만 다른 곳에서 연결할 수 있어요.';
 
   @override
   String routinesOnChange(String what) {
-    return 'When $what changes';
+    return '$what: 바뀔 때';
   }
 
   @override
   String routinesOnText(String text, String what) {
-    return 'When “$text” appears in $what';
+    return '$what에 “$text”이(가) 나타날 때';
   }
 
   @override
-  String get routinesOnMessage => 'When a message comes';
+  String get routinesOnMessage => '메시지가 올 때';
 
   @override
   String routinesOnMessageWith(String text) {
-    return 'When a message with “$text” comes';
+    return '“$text”이(가) 포함된 메시지가 올 때';
   }
 
   @override
   String routinesOnMessageIn(String messenger) {
-    return 'When a message comes in $messenger';
+    return '$messenger에 메시지가 올 때';
   }
 
   @override
   String routinesOnMessageInWith(String messenger, String text) {
-    return 'When a message with “$text” comes in $messenger';
+    return '$messenger에 “$text”이(가) 포함된 메시지가 올 때';
   }
 
   @override
   String routinesOnArrive(String place) {
-    return 'When you arrive: $place';
+    return '도착할 때: $place';
   }
 
   @override
-  String get routinesOnArriveSomewhere => 'When you arrive at a place';
+  String get routinesOnArriveSomewhere => '어떤 장소에 도착할 때';
 
   @override
   String routinesOnLeave(String place) {
-    return 'When you leave: $place';
+    return '떠날 때: $place';
   }
 
   @override
-  String get routinesOnLeaveSomewhere => 'When you leave a place';
+  String get routinesOnLeaveSomewhere => '어떤 장소를 떠날 때';
 
   @override
-  String get routinesOnCharger => 'When the phone starts charging';
+  String get routinesOnCharger => '휴대폰 충전을 시작할 때';
 
   @override
-  String get routinesOnWebhook => 'When a program calls it';
+  String get routinesOnWebhook => '프로그램이 호출할 때';
 
   @override
-  String get routinesWatches => 'Waiting for it to happen';
+  String get routinesWatches => '일어나기를 기다리는 중';
 
   @override
-  String get routinesNoticesNothing => 'Can’t notice it right now';
+  String get routinesNoticesNothing => '지금은 알아차릴 수 없음';
 
   @override
-  String get routinesLookedAt => 'Last look';
+  String get routinesLookedAt => '마지막 확인';
 
   @override
-  String get routinesHappenedAt => 'Last happened';
+  String get routinesHappenedAt => '마지막 발생';
 
   @override
   String get routinesPlaceDenied =>
-      'FlutterClaw may not always use the exact location, so it can’t notice this place.';
+      'FlutterClaw가 정확한 위치를 항상 사용할 수 없어서 이 장소를 알아차릴 수 없어요.';
 
   @override
-  String get routinesPlaceAllow => 'Allow';
+  String get routinesPlaceAllow => '허용';
 
   @override
-  String get routinesHookHeader => 'For the program';
+  String get routinesHookHeader => '프로그램용';
 
   @override
-  String get routinesHookSwitch => 'Let programs reach your agents';
+  String get routinesHookSwitch => '프로그램이 에이전트에 연결하도록 허용';
 
   @override
-  String get routinesHookAddress => 'Address';
+  String get routinesHookAddress => '주소';
 
   @override
-  String get routinesHookOpen => 'Choose who can reach this phone';
+  String get routinesHookOpen => '이 휴대폰에 접속할 수 있는 대상 선택';
 
   @override
   String get routinesHookClosed =>
-      'Programs can’t reach this phone yet. Turn this on, and let devices in your network connect.';
+      '아직 프로그램이 이 휴대폰에 접속할 수 없어요. 이 설정을 켜고, 네트워크의 기기가 연결할 수 있게 하세요.';
 
   @override
   String get routinesHookHow =>
-      'The program sends a POST to this address, with the key in the header “Authorization”. What it sends is shown to the agent as text from outside.';
+      '프로그램은 “Authorization” 헤더에 키를 넣어 이 주소로 POST를 보내요. 보낸 내용은 외부에서 온 텍스트로 에이전트에게 전달돼요.';
 
   @override
-  String get routinesKeyMake => 'Make a key';
+  String get routinesKeyMake => '키 만들기';
 
   @override
-  String get routinesKeyNew => 'New key';
+  String get routinesKeyNew => '새 키';
 
   @override
-  String get routinesKeyAsk => 'Make a new key?';
+  String get routinesKeyAsk => '새 키를 만들까요?';
 
   @override
-  String get routinesKeyWhy =>
-      'The key from before stops working. Give the new one to the program.';
+  String get routinesKeyWhy => '이전 키는 더 이상 작동하지 않아요. 새 키를 프로그램에 알려 주세요.';
 
   @override
-  String get routinesKeyLine => 'Line for the program';
+  String get routinesKeyLine => '프로그램에 넣을 줄';
 
   @override
-  String get routinesExampleLook => 'Look around every 30 minutes';
+  String get routinesExampleLook => '30분마다 둘러보기';
 
   @override
   String get routinesExampleLookPrompt =>
-      'Read HEARTBEAT.md in the workspace and do what it says, as far as it is time for it. If there is nothing to do or nothing I should know, reply with [SILENT].';
+      '작업 공간의 HEARTBEAT.md를 읽고, 지금 할 때가 된 일을 적힌 대로 해 줘. 할 일도 없고 내가 알아야 할 것도 없으면 [SILENT]로 답해.';
 
   @override
   String get routinesExampleLookCost =>
-      'Looking around every 30 minutes asks the AI provider 48 times a day or more, also when there is nothing to do. A routine that waits for something asks only when it happens.';
+      '30분마다 둘러보면 할 일이 없어도 AI 제공업체에 하루 48번 이상 요청해요. 무언가를 기다리는 루틴은 그 일이 일어날 때만 요청해요.';
 
   @override
   String get searchHint => '채팅, 에이전트, 설정';
@@ -9916,7 +9879,7 @@ class WordsKo extends Words {
 
   @override
   String get searchWordsApps =>
-      'accessibility, screen, tap, type, operate, control, automation, Google Play, wake, WhatsApp';
+      '접근성, 화면, 탭, 입력, 조작, 제어, 자동화, Google Play, 화면 켜기, WhatsApp';
 
   @override
   String get searchWordsLendingHistory =>
@@ -9953,231 +9916,217 @@ class WordsKo extends Words {
   String get searchWordsAbout => '버전, 라이선스, 오픈 소스, 소스 코드, 법적 고지, 업데이트';
 
   @override
-  String get serverOn => 'On';
+  String get serverOn => '켜짐';
 
   @override
-  String get serverOff => 'Off';
+  String get serverOff => '꺼짐';
 
   @override
-  String get serverWaitsForCharger => 'Waits for the charger';
+  String get serverWaitsForCharger => '충전기 연결을 기다리는 중';
 
   @override
-  String get serverNotRunning => 'Not running';
+  String get serverNotRunning => '실행 중이 아님';
 
   @override
-  String get serverStart => 'Start now';
+  String get serverStart => '지금 시작';
 
   @override
   String get serverStartWhy =>
-      'You or Android stopped it. Until you start it, your agents answer only while the app is open.';
+      '내가 중지했거나 Android가 중지했어요. 시작하기 전까지 에이전트는 앱이 열려 있는 동안에만 답해요.';
 
   @override
-  String get serverWhileOpen => 'On while the app is open';
+  String get serverWhileOpen => '앱이 열려 있는 동안 켜짐';
 
   @override
-  String get serverSwitch => 'Answer all the time';
+  String get serverSwitch => '항상 답하기';
 
   @override
   String get serverSwitchOn =>
-      'Your agents work also when the app is closed and the screen is off. Android shows a notification for that.';
+      '앱이 닫혀 있고 화면이 꺼져 있어도 에이전트가 작동해요. 이를 위해 Android에 알림이 표시돼요.';
 
   @override
-  String get serverSwitchOff =>
-      'Your agents answer only while the app is open.';
+  String get serverSwitchOff => '에이전트는 앱이 열려 있는 동안에만 답해요.';
 
   @override
-  String get serverCharging => 'Only while charging';
+  String get serverCharging => '충전 중에만';
 
   @override
-  String get serverChargingWhy =>
-      'Without the charger, agents answer only while the app is open.';
+  String get serverChargingWhy => '충전기가 없으면 에이전트는 앱이 열려 있는 동안에만 답해요.';
 
   @override
   String serverSince(String time) {
-    return 'On since $time';
+    return '$time부터 켜짐';
   }
 
   @override
   String serverSinceBy(String time, String reason) {
-    return 'On since $time. $reason';
+    return '$time부터 켜짐. $reason';
   }
 
   @override
-  String get serverStartedPhone => 'The phone was turned on then.';
+  String get serverStartedPhone => '그때 휴대폰이 켜졌어요.';
 
   @override
-  String get serverStartedUpdate => 'The app was updated then.';
+  String get serverStartedUpdate => '그때 앱이 업데이트됐어요.';
 
   @override
-  String get serverStartedCharger => 'The charger was connected then.';
+  String get serverStartedCharger => '그때 충전기가 연결됐어요.';
 
   @override
-  String get serverStartedRecovery =>
-      'The app had stopped and came back by itself.';
+  String get serverStartedRecovery => '앱이 멈췄다가 스스로 다시 실행됐어요.';
 
   @override
-  String get serverStartedSystem =>
-      'Android had ended it and started it again.';
+  String get serverStartedSystem => 'Android가 앱을 종료했다가 다시 시작했어요.';
 
   @override
   String get serverApple =>
-      'iPhone lets no app work in the background for long. Agents here answer while the app is open. Messages that arrive in the meantime are answered when you open it.';
+      'iPhone은 어떤 앱도 백그라운드에서 오래 작동하지 못하게 해요. 여기의 에이전트는 앱이 열려 있는 동안 답해요. 그사이에 온 메시지는 앱을 열면 답해요.';
 
   @override
-  String get serverMode => 'Server mode';
+  String get serverMode => '서버 모드';
 
   @override
-  String get serverModeWhy =>
-      'Keeps the app open on a charger, so that your agents always answer.';
+  String get serverModeWhy => '충전기에 연결한 채 앱을 열어 두어 에이전트가 항상 답하게 해요.';
 
   @override
-  String get serverModeOn => 'Your agents answer';
+  String get serverModeOn => '에이전트가 답하고 있어요';
 
   @override
-  String get serverModeWait => 'Your agents don’t answer now';
+  String get serverModeWait => '에이전트가 지금은 답하지 않아요';
 
   @override
-  String get serverModeNoLinks => 'No messenger is connected';
+  String get serverModeNoLinks => '연결된 메신저가 없어요';
 
   @override
-  String get serverModeHow =>
-      'The screen dims by itself. Touch it to see it better.';
+  String get serverModeHow => '화면은 저절로 어두워져요. 터치하면 더 잘 보여요.';
 
   @override
-  String get serverModeCharge => 'Not charging';
+  String get serverModeCharge => '충전 중이 아님';
 
   @override
-  String get serverModeEnd => 'End server mode';
+  String get serverModeEnd => '서버 모드 끝내기';
 
   @override
-  String get serverModeOffline =>
-      'No network. Your agents go on when it is back.';
+  String get serverModeOffline => '네트워크가 없어요. 다시 연결되면 에이전트가 계속 작동해요.';
 
   @override
-  String get serverModeUnplugged =>
-      'The screen turns off as usual, and then your agents wait. Connect the charger.';
+  String get serverModeUnplugged => '화면이 평소처럼 꺼지고, 그러면 에이전트가 대기해요. 충전기를 연결하세요.';
 
   @override
-  String get serverDimUnplugged =>
-      'The screen turns off as usual until the phone is on a charger.';
+  String get serverDimUnplugged => '휴대폰을 충전기에 연결할 때까지 화면은 평소처럼 꺼져요.';
 
   @override
-  String get serverModeUseBattery => 'Stay on with the battery';
+  String get serverModeUseBattery => '배터리로도 켜 두기';
 
   @override
-  String get serverModeUseCharger => 'Stay on only while charging';
+  String get serverModeUseCharger => '충전 중에만 켜 두기';
 
   @override
   String serverModeLast(String facts) {
-    return 'Last activity: $facts';
+    return '마지막 활동: $facts';
   }
 
   @override
-  String get serverModeSetup => 'Before you leave it';
+  String get serverModeSetup => '두고 가기 전에';
 
   @override
-  String get serverSetupCharger => 'Leave it on a charger';
+  String get serverSetupCharger => '충전기에 꽂아 두기';
 
   @override
-  String get serverSetupChargerWhy =>
-      'In a cool place and without a case, so that it does not get hot.';
+  String get serverSetupChargerWhy => '뜨거워지지 않도록 서늘한 곳에 케이스를 벗겨 두세요.';
 
   @override
-  String get serverSetupLock => 'Auto-Lock can stay as it is';
+  String get serverSetupLock => '자동 잠금은 그대로 두어도 돼요';
 
   @override
-  String get serverSetupLockWhy =>
-      'While this page is open, the screen does not lock by itself.';
+  String get serverSetupLockWhy => '이 페이지가 열려 있는 동안에는 화면이 저절로 잠기지 않아요.';
 
   @override
-  String get serverSetupGuided => 'Use Guided Access';
+  String get serverSetupGuided => '사용법 유도 사용하기';
 
   @override
   String get serverSetupGuidedWhy =>
-      'It keeps this app in front, so that nobody leaves it by accident. Turn it on in Settings, under Accessibility. Then, on this page, press the button that locks the phone three times.';
+      '이 앱을 앞에 고정해 누군가 실수로 벗어나지 않게 해요. 설정의 손쉬운 사용에서 켜세요. 그런 다음 이 페이지에서 휴대폰을 잠그는 버튼을 세 번 누르세요.';
 
   @override
-  String get serverSetupGuidedLock => 'Keep Guided Access from locking';
+  String get serverSetupGuidedLock => '사용법 유도가 화면을 잠그지 않게 하기';
 
   @override
   String get serverSetupGuidedLockWhy =>
-      'In the settings of Guided Access, set Display Auto-Lock to Never.';
+      '사용법 유도 설정에서 “디스플레이 자동 잠금”을 “안 함”으로 설정하세요.';
 
   @override
-  String get serverSetupStay => 'Do not leave the app';
+  String get serverSetupStay => '앱에서 벗어나지 않기';
 
   @override
   String get serverSetupStayWhy =>
-      'If you open another app or lock the phone, your agents wait. An answer that is being written has about half a minute to finish.';
+      '다른 앱을 열거나 휴대폰을 잠그면 에이전트가 대기해요. 작성 중인 답변은 약 30초 안에 마쳐야 해요.';
 
   @override
-  String get serverSetupPin => 'Pin the app';
+  String get serverSetupPin => '앱 고정하기';
 
   @override
   String get serverSetupPinWhy =>
-      'Android can keep one app on the screen. Look for “App pinning” in the security settings.';
+      'Android는 앱 하나를 화면에 고정할 수 있어요. 보안 설정에서 “앱 고정”을 찾아보세요.';
 
   @override
-  String get serverSetupAlone => 'Your agents do not need this page';
+  String get serverSetupAlone => '에이전트에게는 이 페이지가 필요 없어요';
 
   @override
   String get serverSetupAloneWhy =>
-      'They work as the page “Server” says. This page only keeps the screen on and dark.';
+      '에이전트는 “서버” 페이지의 설정대로 작동해요. 이 페이지는 화면을 어둡게 켜 둘 뿐이에요.';
 
   @override
-  String get serverDim => 'Dim the screen';
+  String get serverDim => '화면 어둡게 하기';
 
   @override
   String get serverDimWhy =>
-      'For a phone that stands on a desk: the screen stays on, almost black, with the time and how your agents are.';
+      '책상에 세워 둔 휴대폰용이에요. 화면이 거의 검은색으로 켜진 채 시간과 에이전트 상태를 보여 줘요.';
 
   @override
-  String get serverNeedsYou => 'Needs you';
+  String get serverNeedsYou => '확인 필요';
 
   @override
   String serverRequests(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count requests wait for you',
-      one: '1 request waits for you',
+      other: '요청 $count건이 나를 기다려요',
     );
     return '$_temp0';
   }
 
   @override
-  String get serverRequestsWhy => 'Answer them in the inbox';
+  String get serverRequestsWhy => '수신함에서 답하세요';
 
   @override
-  String get serverBatteryHeld => 'Android slows this app down';
+  String get serverBatteryHeld => 'Android가 이 앱을 제한하고 있어요';
 
   @override
-  String get serverBatteryHeldWhy =>
-      'Messages can arrive late. Allow the app to run in the background.';
+  String get serverBatteryHeldWhy => '메시지가 늦게 올 수 있어요. 앱이 백그라운드에서 실행되도록 허용하세요.';
 
   @override
   String serverMessengerProblem(String name) {
-    return '$name needs attention';
+    return '$name: 점검 필요';
   }
 
   @override
-  String get serverMessengers => 'Messengers';
+  String get serverMessengers => '메신저';
 
   @override
-  String get serverMessengersWhy =>
-      'Write to your agents from an app you use every day.';
+  String get serverMessengersWhy => '매일 쓰는 앱에서 에이전트에게 메시지를 보내세요.';
 
   @override
-  String get serverConnect => 'Connect a messenger';
+  String get serverConnect => '메신저 연결';
 
   @override
   String serverConnectWhy(String names) {
-    return '$names and others';
+    return '$names 등';
   }
 
   @override
   String serverConnectLast(String names) {
-    return 'Connect $names';
+    return '$names 연결';
   }
 
   @override
@@ -10186,223 +10135,215 @@ class WordsKo extends Words {
   }
 
   @override
-  String get serverConnections => 'Apps and computers';
+  String get serverConnections => '앱과 컴퓨터';
 
   @override
-  String get serverLan => 'Reachable in your network';
+  String get serverLan => '내 네트워크에서 접속 가능';
 
   @override
-  String get serverLanWhy =>
-      'Apps of Hermes and OpenClaw can sign in. You accept each one here.';
+  String get serverLanWhy => 'Hermes와 OpenClaw의 앱이 로그인할 수 있어요. 하나하나 여기에서 수락해요.';
 
   @override
-  String get serverAddress => 'Address';
+  String get serverAddress => '주소';
 
   @override
-  String get serverAddressCopy => 'Copy the address';
+  String get serverAddressCopy => '주소 복사';
 
   @override
-  String get serverWho => 'Who has access';
+  String get serverWho => '접근 권한이 있는 대상';
 
   @override
-  String get serverWhoNone => 'Nobody yet';
+  String get serverWhoNone => '아직 없음';
 
   @override
   String serverWhoCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count have access',
-      one: '1 has access',
+      other: '$count개 접근 가능',
     );
     return '$_temp0';
   }
 
   @override
   String serverWhoOnline(String access, int count) {
-    return '$access · $count connected now';
+    return '$access · 지금 $count개 연결됨';
   }
 
   @override
-  String get serverActivity => 'Activity';
+  String get serverActivity => '활동';
 
   @override
-  String get serverActivityNone => 'Nothing yet';
+  String get serverActivityNone => '아직 없음';
 
   @override
-  String get serverActivityNoneWhy =>
-      'What your agents do on this phone appears here.';
+  String get serverActivityNoneWhy => '에이전트가 이 휴대폰에서 하는 일이 여기에 표시돼요.';
 
   @override
   String serverNext(String name) {
-    return 'Next: $name';
+    return '다음: $name';
   }
 
   @override
-  String get serverToday => 'Used today';
+  String get serverToday => '오늘 사용량';
 
   @override
-  String get serverTodayNone => 'Nothing yet today';
+  String get serverTodayNone => '오늘은 아직 없음';
 
   @override
-  String get serverPower => 'Power';
+  String get serverPower => '전원';
 
   @override
   String serverBatteryAt(String percent) {
-    return 'Battery at $percent';
+    return '배터리 $percent';
   }
 
   @override
   String serverChargingAt(String percent) {
-    return 'Charging, $percent';
+    return '충전 중, $percent';
   }
 
   @override
-  String get serverBatteryFull => 'Full, on the charger';
+  String get serverBatteryFull => '완충됨, 충전기에 연결됨';
 
   @override
-  String get serverChargerBest => 'A server is best left on a charger';
+  String get serverChargerBest => '서버는 충전기에 꽂아 두는 것이 가장 좋아요';
 
   @override
-  String get serverHot =>
-      'The phone is hot. Give it air, and take it out of its case.';
+  String get serverHot => '휴대폰이 뜨거워요. 바람이 통하게 하고 케이스를 벗기세요.';
 
   @override
-  String get serverReliability => 'When the screen is off';
+  String get serverReliability => '화면이 꺼져 있을 때';
 
   @override
-  String get serverAdvice => 'A phone that stays plugged in';
+  String get serverAdvice => '계속 꽂아 두는 휴대폰';
 
   @override
-  String get serverAdviceWhy => 'How the battery stays healthy';
+  String get serverAdviceWhy => '배터리를 건강하게 유지하는 방법';
 
   @override
-  String get serverAdviceLimit => 'Limit the charge';
+  String get serverAdviceLimit => '충전량 제한하기';
 
   @override
   String get serverAdviceLimitWhy =>
-      'In the battery settings, choose to stop at 80 %. Many phones have this, under a name such as “Battery protection”.';
+      '배터리 설정에서 80%에서 충전을 멈추도록 선택하세요. 많은 휴대폰에 “배터리 보호” 같은 이름으로 이 기능이 있어요.';
 
   @override
-  String get serverAdviceAir => 'Keep it cool';
+  String get serverAdviceAir => '시원하게 두기';
 
   @override
   String get serverAdviceAirWhy =>
-      'Without a case, not in the sun, and not under a pillow. A hot phone slows down, and your agents wait.';
+      '케이스를 벗기고, 햇볕을 피하고, 베개 밑에 두지 마세요. 뜨거워진 휴대폰은 느려지고 에이전트가 기다리게 돼요.';
 
   @override
-  String get serverAdvicePlug => 'Use a good charger';
+  String get serverAdvicePlug => '좋은 충전기 쓰기';
 
   @override
   String get serverAdvicePlugWhy =>
-      'The one that came with the phone, or a slow one. Fast charging makes it warm.';
+      '휴대폰에 함께 온 충전기나 저속 충전기를 쓰세요. 고속 충전은 휴대폰을 따뜻하게 해요.';
 
   @override
-  String get serverAdviceUpdate => 'Look at it now and then';
+  String get serverAdviceUpdate => '가끔 들여다보기';
 
   @override
   String get serverAdviceUpdateWhy =>
-      'After a restart, some phones start no app before somebody has unlocked them once.';
+      '일부 휴대폰은 다시 시작한 뒤 누군가 한 번 잠금을 해제하기 전에는 어떤 앱도 시작하지 않아요.';
 
   @override
-  String get serverTest => 'Test the server';
+  String get serverTest => '서버 테스트';
 
   @override
-  String get serverTestWhy =>
-      'Looks whether everything works, and helps where it does not';
+  String get serverTestWhy => '모든 것이 잘 작동하는지 살펴보고, 문제가 있으면 도와줘요';
 
   @override
-  String get serverTestAgain => 'Test again';
+  String get serverTestAgain => '다시 테스트';
 
   @override
-  String get serverTestRunning => 'Looking…';
+  String get serverTestRunning => '확인 중…';
 
   @override
-  String get serverTestFine => 'Everything works';
+  String get serverTestFine => '모두 잘 작동해요';
 
   @override
   String serverTestProblems(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count things to mend',
-      one: '1 thing to mend',
+      other: '고칠 것 $count개',
     );
     return '$_temp0';
   }
 
   @override
-  String get serverTestFineWhy => 'Others can reach your agents on this phone.';
+  String get serverTestFineWhy => '다른 사람과 앱이 이 휴대폰의 에이전트에 연결할 수 있어요.';
 
   @override
-  String get serverTestProblemsWhy => 'Tap a line to mend it.';
+  String get serverTestProblemsWhy => '항목을 탭해 고치세요.';
 
   @override
-  String get serverCheckRunning => 'Runs in the background';
+  String get serverCheckRunning => '백그라운드에서 실행';
 
   @override
-  String get serverCheckAccount => 'AI account';
+  String get serverCheckAccount => 'AI 계정';
 
   @override
-  String get serverCheckMessengers => 'Messengers';
+  String get serverCheckMessengers => '메신저';
 
   @override
-  String get serverCheckGateway => 'Address in your network';
+  String get serverCheckGateway => '내 네트워크의 주소';
 
   @override
-  String get serverCheckBattery => 'Battery use';
+  String get serverCheckBattery => '배터리 사용량';
 
   @override
-  String get serverCheckNotices => 'Notifications';
+  String get serverCheckNotices => '알림';
 
   @override
-  String get serverCheckPulse => 'Wakes up by itself';
+  String get serverCheckPulse => '스스로 깨어남';
 
   @override
-  String get serverCheckSpace => 'Free space';
+  String get serverCheckSpace => '남은 저장 공간';
 
   @override
   String serverRunSince(String time) {
-    return 'Since $time';
+    return '$time부터';
   }
 
   @override
-  String get serverRunCharger => 'Starts when the phone is on a charger';
+  String get serverRunCharger => '휴대폰을 충전기에 연결하면 시작해요';
 
   @override
-  String get serverRunOff =>
-      'Turned off. Agents answer only while the app is open.';
+  String get serverRunOff => '꺼짐. 에이전트는 앱이 열려 있는 동안에만 답해요.';
 
   @override
   String get serverRunNot =>
-      'It should run and does not. You or Android stopped it. Tap here to start it.';
+      '실행되어야 하는데 실행되고 있지 않아요. 내가 중지했거나 Android가 중지했어요. 여기를 탭해 시작하세요.';
 
   @override
   String get serverRunApple =>
-      'iPhone lets agents work only while the app is open. Server mode keeps it open.';
+      'iPhone은 앱이 열려 있는 동안에만 에이전트가 작동하게 해요. 서버 모드는 앱을 열어 둬요.';
 
   @override
   String serverAccountFine(String names) {
-    return '$names answers';
+    return '$names 응답 정상';
   }
 
   @override
-  String get serverAccountNone =>
-      'No account yet. Agents can’t answer without one.';
+  String get serverAccountNone => '아직 계정이 없어요. 계정이 없으면 에이전트가 답할 수 없어요.';
 
   @override
   String serverAccountRefused(String name) {
-    return '$name does not accept the account';
+    return '$name에서 계정을 받아들이지 않아요';
   }
 
   @override
   String serverAccountGone(String name) {
-    return '$name can’t be reached now';
+    return '지금은 $name에 연결할 수 없어요';
   }
 
   @override
   String serverLinksFine(String names) {
-    return '$names connected';
+    return '$names 연결됨';
   }
 
   @override
@@ -10410,87 +10351,85 @@ class WordsKo extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count times',
-      one: 'once',
+      other: '$count회',
     );
-    return '$names connected. Lost and found again in the last day: $_temp0.';
+    return '$names 연결됨. 지난 하루 동안 끊겼다가 다시 연결됨: $_temp0.';
   }
 
   @override
-  String get serverLinksNone => 'None connected yet';
+  String get serverLinksNone => '아직 연결된 것이 없어요';
 
   @override
   String serverLinksLost(String name) {
-    return '$name is not connected now. The phone keeps trying.';
+    return '지금 $name에 연결되어 있지 않아요. 휴대폰이 계속 시도해요.';
   }
 
   @override
   String serverGatewayFine(String address) {
-    return 'Answers at $address';
+    return '$address에서 응답해요';
   }
 
   @override
-  String get serverGatewayHere => 'Answers, but only on this phone';
+  String get serverGatewayHere => '응답하지만 이 휴대폰에서만 가능해요';
 
   @override
-  String get serverGatewayOff => 'Turned off';
+  String get serverGatewayOff => '꺼짐';
 
   @override
-  String get serverGatewayAlone => 'No Wi-Fi or VPN, so nobody can connect';
+  String get serverGatewayAlone => 'Wi-Fi나 VPN이 없어서 아무도 연결할 수 없어요';
 
   @override
   String serverGatewayPort(int port) {
-    return 'Another app uses port $port';
+    return '다른 앱이 포트 $port을(를) 사용 중이에요';
   }
 
   @override
   String serverGatewayDead(String address) {
-    return 'Nothing answers at $address';
+    return '$address에서 응답이 없어요';
   }
 
   @override
-  String get serverBatteryFree => 'Android lets the app work';
+  String get serverBatteryFree => 'Android에서 앱 실행을 허용해요';
 
   @override
-  String get serverNoticesFine => 'Allowed';
+  String get serverNoticesFine => '허용됨';
 
   @override
-  String get serverNoticesOff =>
-      'Not allowed. You would not hear when an agent needs you.';
+  String get serverNoticesOff => '허용 안 됨. 에이전트에게 내가 필요할 때 알 수 없어요.';
 
   @override
   String serverPulseFine(String time) {
-    return 'Last time: $time';
+    return '마지막: $time';
   }
 
   @override
-  String get serverPulseYoung => 'Not due yet';
+  String get serverPulseYoung => '아직 때가 안 됐어요';
 
   @override
   String serverPulseLate(String time) {
-    return 'Android does not wake the app as it should. It has not since $time.';
+    return 'Android가 앱을 제대로 깨우지 않아요. $time부터 깨우지 않았어요.';
   }
 
   @override
   String serverPulseNever(String time) {
-    return 'Android has not woken the app since $time.';
+    return 'Android가 $time부터 앱을 깨우지 않았어요.';
   }
 
   @override
   String serverSpaceFine(String size) {
-    return '$size free';
+    return '$size 남음';
   }
 
   @override
   String serverSpaceLow(String size) {
-    return 'Only $size free';
+    return '$size만 남았어요';
   }
 
   @override
-  String get serverSpaceFull => 'No space left. Agents can’t work.';
+  String get serverSpaceFull => '저장 공간이 없어요. 에이전트가 작업할 수 없어요.';
 
   @override
-  String get serverSpaceUnknown => 'The phone does not tell';
+  String get serverSpaceUnknown => '휴대폰에서 알려 주지 않아요';
 
   @override
   String get servicesTitle => '서비스';
@@ -10865,7 +10804,7 @@ class WordsKo extends Words {
   }
 
   @override
-  String get settingsOtherMachines => 'Other machines';
+  String get settingsOtherMachines => '다른 머신';
 
   @override
   String get settingsThisPhone => '이 휴대폰';
@@ -11063,34 +11002,33 @@ class WordsKo extends Words {
   String get settingsVoiceSameAsPhone => '휴대폰과 같음';
 
   @override
-  String get settingsCalls => 'Live calls';
+  String get settingsCalls => '실시간 통화';
 
   @override
-  String get settingsCallsBy => 'Account for calls';
+  String get settingsCallsBy => '통화에 쓸 계정';
 
   @override
-  String get settingsCallsVoice => 'Voice in calls';
+  String get settingsCallsVoice => '통화 음성';
 
   @override
-  String get settingsCallsAuto => 'Automatic';
+  String get settingsCallsAuto => '자동';
 
   @override
-  String get settingsCallsAutoText => 'With agents whose own account can do it';
+  String get settingsCallsAutoText => '자신의 계정으로 통화할 수 있는 에이전트의 경우';
 
   @override
-  String get settingsCallsOff => 'Off';
+  String get settingsCallsOff => '끔';
 
   @override
-  String get settingsCallsOffText =>
-      'The phone recognizes what you say and reads the answers aloud';
+  String get settingsCallsOffText => '휴대폰이 내 말을 인식하고 답변을 읽어 줘요';
 
   @override
   String get settingsCallsText =>
-      'When you talk with an agent of this phone, the AI model hears your voice itself, and you can interrupt it. The company of the account receives the sound. This costs more than writing.';
+      '이 휴대폰의 에이전트와 대화하면 AI 모델이 내 목소리를 직접 듣고, 말을 끊을 수도 있어요. 계정의 회사가 음성을 받아요. 글로 쓰는 것보다 비용이 더 들어요.';
 
   @override
   String get settingsCallsNone =>
-      'With a Google Gemini account, the AI model hears your voice itself when you talk with an agent of this phone, and you can interrupt it.';
+      'Google Gemini 계정이 있으면 이 휴대폰의 에이전트와 대화할 때 AI 모델이 내 목소리를 직접 듣고, 말을 끊을 수도 있어요.';
 
   @override
   String get settingsVoiceCannot => '이 휴대폰에서는 소리 내어 읽기를 사용할 수 없어요.';
@@ -11376,7 +11314,7 @@ class WordsKo extends Words {
 
   @override
   String get settingsStorageOldWhatsApp =>
-      'The keys of your old WhatsApp link go with it. If WhatsApp does not work here yet, you will have to link it again.';
+      '이전 WhatsApp 연결의 키도 함께 삭제돼요. 여기에서 WhatsApp이 아직 작동하지 않으면 다시 연결해야 해요.';
 
   @override
   String get settingsStorageOldLoseText =>
@@ -11576,7 +11514,7 @@ class WordsKo extends Words {
 
   @override
   String get settingsHelpNoticeApple =>
-      '앱의 알림을 허용해야 해요. iPhone은 앱이 백그라운드에서 연결을 유지하지 못하게 하므로, 이 휴대폰의 에이전트는 앱이 열려 있는 동안 답해요. 항상 실행되는 에이전트가 필요하면 컴퓨터를 연결하세요.';
+      '앱의 알림을 허용해야 해요. iPhone은 앱이 백그라운드에서 연결을 유지하지 못하게 하므로, 이 휴대폰의 에이전트는 앱이 열려 있는 동안 답해요. 충전기에 꽂아 두면 서버 모드가 에이전트를 깨어 있게 해요.';
 
   @override
   String get settingsHelpNoticeDo => '알림 확인';
@@ -11866,7 +11804,7 @@ class WordsKo extends Words {
   String get settingsSetReachText => '앱이 화면에 없을 때 메신저나 다른 기기에서 연결할 수 있는 시간이에요.';
 
   @override
-  String get settingsSetReachAuto => '메신저를 쓰거나 네트워크 접근을 허용하면 항상';
+  String get settingsSetReachAuto => '에이전트와 계정을 설정하면 항상';
 
   @override
   String get settingsSetReachOpen => '앱이 열려 있는 동안';
@@ -11881,33 +11819,32 @@ class WordsKo extends Words {
   String get settingsSetReachAlwaysMore => '배터리를 더 써요';
 
   @override
-  String get settingsSetReliability => 'How well agents can be reached';
+  String get settingsSetReliability => '에이전트에 얼마나 잘 연결되는지';
 
   @override
   String get settingsSetReliabilityText =>
-      'This is about the time while the screen is off. It changes nothing if agents can be reached only while the app is open.';
+      '화면이 꺼져 있는 동안에 관한 설정이에요. 앱이 열려 있는 동안에만 에이전트에 연결할 수 있는 경우에는 아무것도 달라지지 않아요.';
 
   @override
   String get settingsSetReliabilityAuto =>
-      'The phone stays awake while it charges. On battery it sleeps where it can and looks at its connections every few minutes.';
+      '충전 중에는 휴대폰이 깨어 있어요. 배터리로 사용할 때는 가능하면 절전하고 몇 분마다 연결을 확인해요.';
 
   @override
   String get settingsSetReliabilityAutoFull =>
-      'The phone stays awake while it charges, and on battery while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes.';
+      '충전 중에는 휴대폰이 깨어 있고, 배터리로 사용할 때는 WhatsApp, Discord, Slack 또는 Signal이 연결되어 있는 동안 깨어 있어요. 그 밖에는 몇 분마다 연결을 확인해요.';
 
   @override
-  String get settingsSetReliabilityMaximum => 'Always at once';
+  String get settingsSetReliabilityMaximum => '항상 바로 답하기';
 
   @override
   String get settingsSetReliabilityMaximumMore =>
-      'The phone never sleeps. Best on a charger: it needs much more battery.';
+      '휴대폰이 절대 절전하지 않아요. 배터리를 훨씬 더 쓰므로 충전기에 꽂아 두는 것이 가장 좋아요.';
 
   @override
-  String get settingsSetReliabilitySaving => 'Save battery';
+  String get settingsSetReliabilitySaving => '배터리 절약';
 
   @override
-  String get settingsSetReliabilitySavingMore =>
-      'Answers can be late by half an hour or more.';
+  String get settingsSetReliabilitySavingMore => '답변이 30분 이상 늦어질 수 있어요.';
 
   @override
   String get settingsSetSearchText => '에이전트를 위해 웹을 검색하는 서비스예요.';
@@ -12013,11 +11950,10 @@ class WordsKo extends Words {
   String get talkNoAnswerHint => '이유는 채팅에서 확인하세요.\n계속하려면 탭하세요.';
 
   @override
-  String get talkDropped => 'The call was cut off';
+  String get talkDropped => '통화가 끊겼어요';
 
   @override
-  String get talkPlain =>
-      'The live call did not work. Your agent listens the usual way now.';
+  String get talkPlain => '실시간 통화가 되지 않았어요. 에이전트가 이제 평소 방식으로 들어요.';
 
   @override
   String get talkFailedAloud => '처리하지 못했어요. 이유는 채팅에서 확인하세요.';
@@ -12106,10 +12042,10 @@ class WordsKo extends Words {
   String get toolsetAutomationMore => '미리 알려 주고 정해진 시간에 작업';
 
   @override
-  String get toolsetAgents => 'Agents';
+  String get toolsetAgents => '에이전트';
 
   @override
-  String get toolsetAgentsMore => 'Make, change and delete agents';
+  String get toolsetAgentsMore => '에이전트 만들기, 변경, 삭제';
 
   @override
   String get toolsetMessaging => '메시지';
@@ -12356,19 +12292,20 @@ class WordsKo extends Words {
   }
 
   @override
-  String get welcomeTitle => '에이전트는 어디에 있나요?';
+  String get welcomeTitle => '내 휴대폰에 사는 AI 에이전트';
 
   @override
-  String get welcomeAbout => '에이전트는 AI 비서예요. 중요한 것을 기억하고, 내 도구를 사용해 일을 해내요.';
+  String get welcomeAbout =>
+      '나에게 중요한 것을 기억하고, 내 도구를 사용해 일을 해내요. 이 휴대폰이 서버라서 여기에서도, 내 메신저에서도 메시지를 보낼 수 있어요.';
 
   @override
-  String get welcomeSetUp => 'Set up this phone';
+  String get welcomeSetUp => '이 휴대폰 설정하기';
 
   @override
-  String get welcomeSetUpAbout => 'You need an AI account. Some are free.';
+  String get welcomeSetUpAbout => 'AI 계정이 필요해요. 무료인 것도 있어요.';
 
   @override
-  String get welcomeHaveServer => 'I have a Hermes or OpenClaw server';
+  String get welcomeHaveServer => 'Hermes 또는 OpenClaw 서버가 있어요';
 
   @override
   String get welcomeLookAround => '먼저 둘러보기';
@@ -12440,61 +12377,61 @@ class WordsKo extends Words {
       '너는 무덤덤하게 농담을 던지는 유머 감각이 있고 일을 즐겨. 가벼운 한마디면 충분해. 사용자를 웃음거리로 삼거나 답을 흐리지 말고, 심각한 일에는 농담하지 마.';
 
   @override
-  String get welcomeNext => 'Continue';
+  String get welcomeNext => '계속';
 
   @override
-  String get welcomeServer => 'Your phone is now a server';
+  String get welcomeServer => '이제 내 휴대폰이 서버예요';
 
   @override
   String get welcomeServerAbout =>
-      'Your agent lives here and answers also while the app is closed. Keep the phone online, and on a charger if you can: on battery, answers can be some minutes late.';
+      '에이전트는 여기에 살며 앱이 닫혀 있어도 답해요. 휴대폰을 온라인 상태로 두고, 가능하면 충전기에 꽂아 두세요. 배터리로 사용할 때는 답변이 몇 분 늦어질 수 있어요.';
 
   @override
   String get welcomeServerAboutApple =>
-      'Your agent lives here and answers while the app is open. Server mode keeps it open, on a phone that stays on a charger.';
+      '에이전트는 여기에 살며 앱이 열려 있는 동안 답해요. 서버 모드는 충전기에 꽂아 둔 휴대폰에서 앱을 열어 둬요.';
 
   @override
-  String get welcomeServerNotices => 'Notifications';
+  String get welcomeServerNotices => '알림';
 
   @override
   String get welcomeServerNoticesWhy =>
-      'Your agent can ask you, and you hear when something is wrong. Tap to allow them.';
+      '에이전트가 나에게 물어볼 수 있고, 문제가 생기면 알 수 있어요. 탭해서 허용하세요.';
 
   @override
-  String get welcomeServerBattery => 'Run in the background';
+  String get welcomeServerBattery => '백그라운드에서 실행';
 
   @override
   String get welcomeServerBatteryWhy =>
-      'Android would slow the app down to save battery. Tap to allow it.';
+      'Android는 배터리를 아끼려고 앱을 느리게 해요. 탭해서 허용하세요.';
 
   @override
-  String get welcomeServerAllowed => 'Allowed';
+  String get welcomeServerAllowed => '허용됨';
 
   @override
-  String get welcomeWrite => 'Where do you want to write to it?';
+  String get welcomeWrite => '어디에서 에이전트에게 메시지를 쓸까요?';
 
   @override
   String get welcomeWriteAbout =>
-      'Use a messenger you already have. You can connect more of them later, on the page “Server”.';
+      '이미 쓰고 있는 메신저를 사용하세요. 나중에 “서버” 페이지에서 더 연결할 수 있어요.';
 
   @override
-  String get welcomeWriteHere => 'Write in the app';
+  String get welcomeWriteHere => '앱에서 쓰기';
 
   @override
   String welcomeAppsTitle(String name) {
-    return 'May $name use your apps?';
+    return '$name에게 내 앱 사용을 허용할까요?';
   }
 
   @override
   String welcomeAppsAbout(String name) {
-    return '$name can open other apps on this phone, read them, tap and type for you. You allow each app, you see it happen, and you can stop it.';
+    return '$name은(는) 이 휴대폰의 다른 앱을 열고, 읽고, 나 대신 탭하고 입력할 수 있어요. 앱마다 내가 허용하고, 작업 과정을 볼 수 있으며, 언제든 중지할 수 있어요.';
   }
 
   @override
-  String get welcomeAppsHow => 'Show me how';
+  String get welcomeAppsHow => '방법 보기';
 
   @override
-  String get welcomeAppsLater => 'Not now';
+  String get welcomeAppsLater => '나중에';
 
   @override
   String get welcomeAccount => 'AI 제공업체';
@@ -12746,11 +12683,11 @@ class WordsKo extends Words {
 
   @override
   String get welcomeNoteRoutinesNoTask =>
-      'The old version only noted that something happened. Say what the agent should do then.';
+      '이전 버전은 어떤 일이 일어났다는 것만 기록했어요. 그때 에이전트가 무엇을 해야 하는지 알려 주세요.';
 
   @override
   String get welcomeNoteRoutinesNeverRan =>
-      'They waited for something that the old version never noticed.';
+      '이전 버전이 한 번도 알아차리지 못한 일을 기다리고 있었어요.';
 
   @override
   String get welcomeNoteHeartbeat => 'Heartbeat 기능이 이제 루틴으로 바뀌었어요';
@@ -12760,32 +12697,31 @@ class WordsKo extends Words {
 
   @override
   String get welcomeNoteHeartbeatOn =>
-      'It goes on as before. You find it under “Routines”, where you can change how often it looks.';
+      '이전처럼 계속돼요. “루틴”에서 찾을 수 있고, 거기에서 확인 주기를 바꿀 수 있어요.';
 
   @override
   String welcomeNotePlace(String routine) {
-    return '$routine needs to know where you are';
+    return '$routine: 내 위치를 알아야 해요';
   }
 
   @override
-  String get welcomeNotePlaceAbout =>
-      'Open the routine and allow the location, also while the app is closed.';
+  String get welcomeNotePlaceAbout => '루틴을 열고, 앱이 닫혀 있을 때를 포함해 위치를 허용하세요.';
 
   @override
   String get welcomeNotePlaceMissing =>
-      'This edition can’t notice places, so it does not run. The edition from GitHub can.';
+      '이 에디션은 장소를 알아차릴 수 없어서 실행되지 않아요. GitHub 에디션은 할 수 있어요.';
 
   @override
   String welcomeNoteLeftOut(String name) {
-    return '“$name” is not among your routines';
+    return '“$name”은(는) 내 루틴에 없어요';
   }
 
   @override
   String welcomeNoteLeftOutAbout(String reason) {
     String _temp0 = intl.Intl.selectLogic(reason, {
-      'address': 'Its page has no address that this version may open.',
-      'outside': 'Its file is not one of the agent’s.',
-      'other': 'This version can’t do it the same way. You can make a routine for it.',
+      'address': '페이지에 이 버전이 열 수 있는 주소가 없어요.',
+      'outside': '파일이 에이전트의 것이 아니에요.',
+      'other': '이 버전에서는 같은 방식으로 할 수 없어요. 이를 위한 루틴을 만들 수 있어요.',
     });
     return '$_temp0';
   }
@@ -12816,11 +12752,11 @@ class WordsKo extends Words {
 
   @override
   String welcomeNoteChannel(String channel) {
-    return '$channel: 더 이상 사용할 수 없어요';
+    return '$channel: 다시 연결해야 해요';
   }
 
   @override
-  String get welcomeNoteChannelAbout => '채팅은 읽을 수 있어요.';
+  String get welcomeNoteChannelAbout => '여기를 탭하면 단계가 나와요. 이전 채팅은 읽을 수 있어요.';
 
   @override
   String welcomeNoteService(String service) {
@@ -12866,7 +12802,7 @@ class WordsKo extends Words {
   String get welcomeNoteReach => '당분간 다른 기기에서 에이전트에 접속할 수 없어요';
 
   @override
-  String get welcomeNoteReachAbout => '설정의 “이 휴대폰”에서 허용하세요.';
+  String get welcomeNoteReachAbout => '“서버” 페이지의 “앱과 컴퓨터”에서 허용하세요.';
 
   @override
   String get welcomeNoteSearch => '에이전트가 다른 서비스로 웹을 검색해요';
@@ -12877,74 +12813,69 @@ class WordsKo extends Words {
   }
 
   @override
-  String get welcomeNoteActions => 'The action center is a file now';
+  String get welcomeNoteActions => '액션 센터는 이제 파일이에요';
 
   @override
   String welcomeNoteActionsAbout(int count, String file, String agent) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count entries are in $file, in the files of $agent.',
-      one: '1 entry is in $file, in the files of $agent.',
+      other: '항목 $count개가 $agent의 파일 중 $file에 있어요.',
+      one: '항목 1개가 $agent의 파일 중 $file에 있어요.',
     );
     return '$_temp0';
   }
 
   @override
-  String get welcomeNotePlugins => 'Plugins don’t run any more';
+  String get welcomeNotePlugins => '플러그인은 더 이상 실행되지 않아요';
 
   @override
-  String get welcomeNotePluginsAbout => 'Skills and services do this now.';
+  String get welcomeNotePluginsAbout => '이제 스킬과 서비스가 그 일을 해요.';
 
   @override
-  String get welcomeNoteBrowser => 'Sign in to websites again';
+  String get welcomeNoteBrowser => '웹사이트에 다시 로그인하세요';
 
   @override
-  String get welcomeNoteBrowserAbout =>
-      'What the browser of your agents was signed in to was not moved.';
+  String get welcomeNoteBrowserAbout => '에이전트의 브라우저에서 로그인해 둔 상태는 옮겨지지 않았어요.';
 
   @override
-  String get welcomeNoteClawHub => 'You are signed out of ClawHub';
+  String get welcomeNoteClawHub => 'ClawHub에서 로그아웃됐어요';
 
   @override
-  String get welcomeNoteClawHubAbout =>
-      'Your agents can only use what is public there.';
+  String get welcomeNoteClawHubAbout => '에이전트는 그곳에 공개된 것만 사용할 수 있어요.';
 
   @override
-  String get welcomeNoteWebhook =>
-      'Programs that send tasks need a new address';
+  String get welcomeNoteWebhook => '작업을 보내는 프로그램에는 새 주소가 필요해요';
 
   @override
   String get welcomeNoteWebhookAbout =>
-      'It ends with :8642/v1/tasks. Let other agents connect under “This phone” to turn it on. The key stays the same.';
+      '주소는 :8642/v1/tasks로 끝나요. 켜려면 “이 휴대폰”에서 다른 에이전트의 연결을 허용하세요. 키는 그대로예요.';
 
   @override
-  String get welcomeNoteSignal => 'New Signal messages start new chats';
+  String get welcomeNoteSignal => '새 Signal 메시지는 새 채팅으로 시작돼요';
 
   @override
-  String get welcomeNoteSignalAbout => 'The old chats are still there to read.';
+  String get welcomeNoteSignalAbout => '이전 채팅은 계속 읽을 수 있어요.';
 
   @override
-  String get welcomeNotePlay => 'Some things are not in this version';
+  String get welcomeNotePlay => '이 버전에 없는 기능이 있어요';
 
   @override
   String get welcomeNotePlayAbout =>
-      'It can’t control other apps, notice places or run Linux commands.';
+      '다른 앱 제어, 장소 알아차리기, Linux 명령어 실행은 할 수 없어요.';
 
   @override
-  String get welcomeNoteAppleMessengers =>
-      'Messengers are answered while the app is open';
+  String get welcomeNoteAppleMessengers => '메신저에는 앱이 열려 있는 동안 답해요';
 
   @override
   String get welcomeNoteAppleMessengersAbout =>
-      'Server mode keeps it open on a charger. Tap here to try it.';
+      '서버 모드는 충전기에 연결한 채 앱을 열어 둬요. 여기를 탭해 써 보세요.';
 
   @override
-  String get welcomeNoteApple => 'Linux is not in this version';
+  String get welcomeNoteApple => '이 버전에는 Linux가 없어요';
 
   @override
-  String get welcomeNoteAppleAbout =>
-      'Your agents can’t run commands on this device any more.';
+  String get welcomeNoteAppleAbout => '에이전트는 더 이상 이 기기에서 명령어를 실행할 수 없어요.';
 
   @override
   String get whenNow => '방금';

@@ -19,6 +19,8 @@
   "talkNotSentHint": "Tocca per riprovare",
   "talkNoAnswer": "Nessuna risposta",
   "talkNoAnswerHint": "La chat spiega perché.\nTocca per continuare.",
+  "talkDropped": "La chiamata si è interrotta",
+  "talkPlain": "La chiamata dal vivo non ha funzionato. Ora il tuo agente ti ascolta nel modo consueto.",
   "talkFailedAloud": "Non ha funzionato. La chat spiega perché.",
   "talkNotSentAloud": "Il messaggio non è stato inviato.",
   "talkNotAllowed": "Il microfono è disattivato",

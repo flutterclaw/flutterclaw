@@ -119,7 +119,7 @@
   "machinesFindClosedWhy": "OpenClaw 默认不对外开放。Tailscale 可将它开放给你专用网络中的设备。",
   "machinesFindClosedServe": "在电脑上输入此命令。",
   "machinesFindClosedRestart": "重启 OpenClaw，然后生成代码。",
-  "machinesFindPhoneOpen": "在另一部手机上依次打开设置、“本机”、“谁可以使用本机”。",
+  "machinesFindPhoneOpen": "在另一部手机上打开“服务器”，再打开“谁有访问权限”。",
   "machinesFindPhoneReach": "选择“同一 Wi-Fi 或 VPN”。",
   "machinesFindPhoneScan": "扫描它显示的二维码，或输入它的地址。",
   "machinesFindPasswordSet": "设置一个密码。登录名为 admin，除非你另行设置过。"

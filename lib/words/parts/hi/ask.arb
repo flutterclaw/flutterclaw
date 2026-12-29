@@ -26,5 +26,11 @@
   "askOn": "{machine} पर",
   "askQuestions": "{count, plural, one{{agent} का {count} सवाल है} other{{agent} के {count} सवाल हैं}}",
   "askYourAnswer": "आपने जवाब दिया",
-  "askSkipped": "आपने सवाल छोड़ दिया"
+  "askSkipped": "आपने सवाल छोड़ दिया",
+  "askScreenGoOn": "जारी रखें",
+  "askScreenPaused": "आपके फ़ोन इस्तेमाल करने तक पॉज़ है",
+  "askScreenWaits": "आपके जवाब का इंतज़ार",
+  "askScreenOpen": "FlutterClaw खोलें",
+  "askNeedsYou": "{agent} को एक वेब पेज पर आपकी ज़रूरत है",
+  "askOpenPage": "पेज खोलें"
 }

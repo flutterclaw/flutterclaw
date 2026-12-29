@@ -28,6 +28,7 @@
   "searchWordsWebSearch": "インターネット, Google, Brave, Tavily, DuckDuckGo, SearXNG, 検索エンジン, APIキー",
   "searchWordsLinux": "ターミナル, シェル, コマンドライン, サンドボックス, パッケージ, Alpine",
   "searchWordsLending": "権限, 許可, プライバシー, カレンダー, リマインダー, 連絡先, 位置情報, ヘルスケア, 写真, カメラ, アラーム, 通知, 画面, クリップボード",
+  "searchWordsApps": "ユーザー補助, 画面, タップ, 入力, 操作, 制御, 自動化, Google Play, 画面をつける, WhatsApp",
   "searchWordsLendingHistory": "ログ, 履歴, 記録, エージェントの操作, カメラを使ったのは誰, 位置情報を使ったのは誰",
   "searchWordsNotifications": "通知, アラート, サウンド, バッジ, バナー, おやすみ, プッシュ",
   "searchWordsVoice": "会話, 音声, 読み上げ, 聞き取り, マイク, 音声入力, 声の言語",

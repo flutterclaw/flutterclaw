@@ -27,7 +27,7 @@
   "chatsEmpty": "想做点什么？",
   "chatsEmptyText": "向 {agent} 提个问题，或交给它一件事。",
   "chatsNoAgent": "还没有智能体",
-  "chatsNoAgentText": "智能体可以在本机上运行，也可以在你已有的电脑上运行。",
+  "chatsNoAgentText": "设置本机的智能体。它会在这里和你的通讯应用中回复。",
   "chatsNoAgentAction": "设置智能体",
   "chatsNoAccount": "{agent} 需要一个模型",
   "chatsNoAccountText": "连接一个账户，{agent} 就能用它来思考。只需设置一次。",
@@ -51,5 +51,11 @@
   "chatsDeleteText": "整个对话将从 {machine} 上删除。此操作无法撤销。",
   "chatsDeleteTextHere": "整个对话将被删除。此操作无法撤销。",
   "chatsArchiveEmpty": "没有已归档的对话",
-  "chatsArchiveEmptyText": "归档对话可以把它收起来，而不会丢失。"
+  "chatsArchiveEmptyText": "归档对话可以把它收起来，而不会丢失。",
+  "chatsNewsTitle": "你的手机现在是服务器了",
+  "chatsNewsAlways": "应用关闭时，你的智能体也会在 WhatsApp 和其他通讯应用中回复。",
+  "chatsNewsOpen": "应用打开时，你的智能体会在 WhatsApp 和其他通讯应用中回复。",
+  "chatsNewsApps": "如果你允许，它们还能使用你手机上的其他应用。",
+  "chatsNewsServer": "打开“服务器”",
+  "chatsNewsWhatsapp": "继续使用 WhatsApp"
 }

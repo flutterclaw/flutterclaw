@@ -1,7 +1,9 @@
 {
   "appChats": "Chat",
+  "appServer": "Server",
   "appInbox": "Inbox",
   "appInboxBadge": "{count, plural, other{{count} butuh Anda}}",
+  "appServerBadge": "{count, plural, other{{count} masalah}}",
   "appRoutines": "Rutinitas",
   "appAgents": "Agen",
   "appSearch": "Cari",
@@ -14,6 +16,7 @@
   "appListLast": "{first} dan {last}",
   "appWorking": "{agent} sedang bekerja",
   "appNothingOpenChats": "Pilih chat, atau mulai yang baru.",
+  "appNothingOpenServer": "Pilih yang ingin Anda lihat.",
   "appNothingOpenRoutines": "Pilih rutinitas.",
   "appNothingOpenAgents": "Pilih agen.",
   "appNothingOpenSearch": "Pilih hasil.",

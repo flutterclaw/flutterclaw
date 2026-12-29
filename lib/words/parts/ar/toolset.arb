@@ -15,6 +15,8 @@
   "toolsetTerminalMore": "تشغيل البرامج في Linux داخل هذا التطبيق",
   "toolsetAutomation": "الروتينات",
   "toolsetAutomationMore": "تذكيرك والعمل في أوقات محددة",
+  "toolsetAgents": "الوكلاء",
+  "toolsetAgentsMore": "إنشاء الوكلاء وتغييرهم وحذفهم",
   "toolsetMessaging": "الرسائل",
   "toolsetMessagingMore": "مراسلتك أنت وغيرك في تطبيقات المراسلة لديك",
   "toolsetMedia": "الصور",

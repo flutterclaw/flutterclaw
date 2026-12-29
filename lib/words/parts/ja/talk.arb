@@ -19,6 +19,8 @@
   "talkNotSentHint": "タップして再試行",
   "talkNoAnswer": "回答がありません",
   "talkNoAnswerHint": "理由はチャットに表示されています。\nタップすると続けられます。",
+  "talkDropped": "通話が切れました",
+  "talkPlain": "ライブ通話が使えませんでした。エージェントは通常の方法で聞き取ります。",
   "talkFailedAloud": "うまくいきませんでした。理由はチャットに表示されています。",
   "talkNotSentAloud": "メッセージは送信されませんでした。",
   "talkNotAllowed": "マイクがオフです",

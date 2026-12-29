@@ -26,5 +26,11 @@
   "askOn": "在{machine}上",
   "askQuestions": "{count, plural, other{{agent} 有 {count} 个问题}}",
   "askYourAnswer": "你已回答",
-  "askSkipped": "你跳过了问题"
+  "askSkipped": "你跳过了问题",
+  "askScreenGoOn": "继续",
+  "askScreenPaused": "你使用手机时暂停",
+  "askScreenWaits": "正在等你回答",
+  "askScreenOpen": "打开 FlutterClaw",
+  "askNeedsYou": "{agent} 需要你在网页上操作",
+  "askOpenPage": "打开网页"
 }

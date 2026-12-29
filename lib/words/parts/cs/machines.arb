@@ -119,7 +119,7 @@
   "machinesFindClosedWhy": "OpenClaw je zpočátku zvenku uzavřený. Tailscale ho otevře pro zařízení ve vaší privátní síti.",
   "machinesFindClosedServe": "Napište na počítači toto.",
   "machinesFindClosedRestart": "Restartujte OpenClaw a pak vytvořte kód.",
-  "machinesFindPhoneOpen": "Na druhém telefonu otevřete nastavení, pak „Tento telefon“ a pak „Kdo smí používat tento telefon“.",
+  "machinesFindPhoneOpen": "Na druhém telefonu otevřete „Server“ a pak „Kdo má přístup“.",
   "machinesFindPhoneReach": "Zvolte „Stejná Wi-Fi nebo VPN“.",
   "machinesFindPhoneScan": "Naskenujte kód, který ukáže, nebo napište jeho adresu.",
   "machinesFindPasswordSet": "Zvolte heslo. Přihlašovací jméno je admin, pokud nemáte nastavené jiné."

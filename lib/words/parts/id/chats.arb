@@ -27,7 +27,7 @@
   "chatsEmpty": "Apa yang ingin Anda lakukan?",
   "chatsEmptyText": "Ajukan pertanyaan kepada {agent}, atau beri sesuatu untuk dikerjakan.",
   "chatsNoAgent": "Belum ada agen",
-  "chatsNoAgentText": "Agen bisa berada di ponsel ini, atau di komputer yang sudah Anda punya.",
+  "chatsNoAgentText": "Siapkan agen di ponsel ini. Agen menjawab di sini dan di aplikasi perpesanan Anda.",
   "chatsNoAgentAction": "Siapkan agen",
   "chatsNoAccount": "{agent} butuh model",
   "chatsNoAccountText": "Hubungkan akun, dan {agent} bisa berpikir dengannya. Ini cukup dilakukan sekali.",
@@ -51,5 +51,11 @@
   "chatsDeleteText": "Seluruh chat akan dihapus dari {machine}. Ini tidak bisa diurungkan.",
   "chatsDeleteTextHere": "Seluruh chat akan dihapus. Ini tidak bisa diurungkan.",
   "chatsArchiveEmpty": "Tidak ada arsip",
-  "chatsArchiveEmptyText": "Arsipkan chat untuk menyingkirkannya dari daftar tanpa menghapusnya."
+  "chatsArchiveEmptyText": "Arsipkan chat untuk menyingkirkannya dari daftar tanpa menghapusnya.",
+  "chatsNewsTitle": "Ponsel Anda kini sebuah server",
+  "chatsNewsAlways": "Agen Anda menjawab di WhatsApp dan aplikasi perpesanan lain, juga saat aplikasi ditutup.",
+  "chatsNewsOpen": "Agen Anda menjawab di WhatsApp dan aplikasi perpesanan lain selagi aplikasi terbuka.",
+  "chatsNewsApps": "Agen juga bisa memakai aplikasi lain di ponsel Anda, jika Anda izinkan.",
+  "chatsNewsServer": "Buka “Server”",
+  "chatsNewsWhatsapp": "Lanjutkan WhatsApp"
 }

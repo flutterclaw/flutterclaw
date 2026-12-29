@@ -26,5 +26,11 @@
   "askOn": "Di {machine}",
   "askQuestions": "{count, plural, =1{{agent} punya pertanyaan} other{{agent} punya {count} pertanyaan}}",
   "askYourAnswer": "Anda menjawab",
-  "askSkipped": "Anda melewati pertanyaan ini"
+  "askSkipped": "Anda melewati pertanyaan ini",
+  "askScreenGoOn": "Lanjutkan",
+  "askScreenPaused": "Dijeda selagi Anda memakai ponsel",
+  "askScreenWaits": "Menunggu jawaban Anda",
+  "askScreenOpen": "Buka FlutterClaw",
+  "askNeedsYou": "{agent} butuh Anda di halaman web",
+  "askOpenPage": "Buka halaman"
 }

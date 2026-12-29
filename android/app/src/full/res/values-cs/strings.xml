@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="screen_label">Ovládání obrazovky FlutterClaw</string>
-    <string name="screen_description">Umožňuje některému z vašich agentů vidět jiné aplikace a dotýkat se jich, když ho požádáte, aby v nich něco udělal. Pruh na okraji obrazovky ukazuje, který agent to dělá, a má tlačítko k jeho zastavení. Zastaví ho i dotyk obrazovky. Agenti nikdy nevidí hesla a nemohou používat správce hesel, platební aplikace ani dotazy systému na oprávnění.</string>
+    <string name="screen_description">Umožňuje některému z vašich agentů vidět jiné aplikace a dotýkat se jich, když ho požádáte, aby v nich něco udělal. Pruh na okraji obrazovky ukazuje, který agent to dělá, a má tlačítko k jeho zastavení; dotyk obrazovky ho pozastaví. Agenti nikdy nevidí hesla a nemohou používat správce hesel, platební aplikace ani dotazy systému na oprávnění.</string>
     <string name="screen_summary">Agent může za vás používat jiné aplikace</string>
 </resources>

@@ -26,5 +26,11 @@
   "askOn": "Makine: {machine}",
   "askQuestions": "{count, plural, one{{agent} bir soru soruyor} other{{agent} {count} soru soruyor}}",
   "askYourAnswer": "Yanıtladınız",
-  "askSkipped": "Soruyu atladınız"
+  "askSkipped": "Soruyu atladınız",
+  "askScreenGoOn": "Devam et",
+  "askScreenPaused": "Siz telefonu kullanırken duraklatıldı",
+  "askScreenWaits": "Yanıtınız bekleniyor",
+  "askScreenOpen": "FlutterClaw’u aç",
+  "askNeedsYou": "{agent} için bir web sayfasında yardımınız gerekiyor",
+  "askOpenPage": "Sayfayı aç"
 }

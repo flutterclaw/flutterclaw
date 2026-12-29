@@ -26,5 +26,11 @@
   "askOn": "Op {machine}",
   "askQuestions": "{count, plural, one{{agent} heeft een vraag} other{{agent} heeft {count} vragen}}",
   "askYourAnswer": "Je hebt geantwoord",
-  "askSkipped": "Je hebt de vraag overgeslagen"
+  "askSkipped": "Je hebt de vraag overgeslagen",
+  "askScreenGoOn": "Doorgaan",
+  "askScreenPaused": "Gepauzeerd terwijl je de telefoon gebruikt",
+  "askScreenWaits": "Wacht op je antwoord",
+  "askScreenOpen": "FlutterClaw openen",
+  "askNeedsYou": "{agent} heeft je nodig op een webpagina",
+  "askOpenPage": "Pagina openen"
 }

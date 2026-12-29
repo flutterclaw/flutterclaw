@@ -119,7 +119,7 @@
   "machinesFindClosedWhy": "OpenClaw शुरू में बाहर के लिए बंद रहता है। Tailscale उसे आपके निजी नेटवर्क के डिवाइस के लिए खोलता है।",
   "machinesFindClosedServe": "कंप्यूटर पर यह टाइप करें।",
   "machinesFindClosedRestart": "OpenClaw रीस्टार्ट करें, फिर कोड बनाएँ।",
-  "machinesFindPhoneOpen": "दूसरे फ़ोन पर सेटिंग खोलें, फिर “यह फ़ोन”, फिर “इस फ़ोन का ऐक्सेस”।",
+  "machinesFindPhoneOpen": "दूसरे फ़ोन पर “सर्वर” खोलें, फिर “किसके पास ऐक्सेस है”।",
   "machinesFindPhoneReach": "“एक ही Wi-Fi या VPN” चुनें।",
   "machinesFindPhoneScan": "वहाँ दिख रहा कोड स्कैन करें, या उसका पता टाइप करें।",
   "machinesFindPasswordSet": "पासवर्ड चुनें। साइन इन का नाम admin है, जब तक आपने कोई और न रखा हो।"

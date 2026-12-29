@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="screen_label">FlutterClaw-schermbediening</string>
-    <string name="screen_description">Hiermee kan een van je agents andere apps zien en aanraken als je vraagt daar iets te doen. Een balk aan de rand van het scherm toont welke agent dat doet en heeft een knop om te stoppen, en het scherm aanraken stopt het ook. Agents zien nooit wachtwoorden en kunnen geen wachtwoordmanagers, betaalapps of vragen van het systeem over toestemmingen gebruiken.</string>
+    <string name="screen_description">Hiermee kan een van je agents andere apps zien en aanraken als je vraagt daar iets te doen. Een balk aan de rand van het scherm toont welke agent dat doet en heeft een knop om die te stoppen, en het scherm aanraken pauzeert die. Agents zien nooit wachtwoorden en kunnen geen wachtwoordmanagers, betaalapps of vragen van het systeem over toestemmingen gebruiken.</string>
     <string name="screen_summary">Een agent kan andere apps voor je gebruiken</string>
 </resources>

@@ -2,7 +2,7 @@
   "phoneReady": "就绪",
   "phoneStarting": "正在启动…",
   "phoneMovingIn": "正在迁移数据",
-  "phoneMovingInWhy": "已完成 {percent}。请保持应用打开。期间可以使用其他主机。",
+  "phoneMovingInWhy": "已完成 {percent}。请保持应用打开。",
   "phoneBroken": "无法启动",
   "phoneBrokenWhy": "本机上的智能体无法启动。你的对话和文件未受影响。",
   "phoneFullWhy": "本机没有剩余空间。请腾出一些空间后重试。你的对话和文件未受影响。",
@@ -204,9 +204,9 @@
   "phoneLinuxRemoveWhy": "智能体将无法再运行程序。它们安装的内容，以及只保存在 Linux 中的内容，都会被删除。它们页面上的文件会保留。",
   "phoneLinuxFilesStay": "智能体页面上的文件不属于其中。",
   "phoneLinuxNotHere": "iPhone 和 iPad 不支持",
-  "phoneLinuxNotHereWhy": "iOS 不允许应用运行其他程序。请连接装有 Hermes 或 OpenClaw 的电脑：那里的智能体拥有所需的一切。",
+  "phoneLinuxNotHereWhy": "iOS 不允许应用运行其他程序。没有它们，你的智能体照样能处理文件、网页和其他一切事情。",
   "phoneLinuxCannot": "本机不支持",
-  "phoneLinuxCannotWhy": "本机无法运行它。请连接装有 Hermes 或 OpenClaw 的电脑：那里的智能体拥有所需的一切。",
+  "phoneLinuxCannotWhy": "本机无法运行它。没有它，你的智能体照样能处理文件、网页和其他一切事情。",
   "phoneLinuxLeftOut": "Google Play 上的应用不包含此功能",
-  "phoneLinuxLeftOutWhy": "Google Play 不允许应用运行非自带的程序。请连接装有 Hermes 或 OpenClaw 的电脑：那里的智能体拥有所需的一切。"
+  "phoneLinuxLeftOutWhy": "Google Play 不允许应用运行非自带的程序。FlutterClaw 的完整版可以做到。它在 GitHub 的项目页面上，不在应用商店里。"
 }

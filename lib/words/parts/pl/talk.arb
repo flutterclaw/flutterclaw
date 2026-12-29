@@ -19,6 +19,8 @@
   "talkNotSentHint": "Stuknij, aby spróbować ponownie",
   "talkNoAnswer": "Brak odpowiedzi",
   "talkNoAnswerHint": "Czat pokazuje dlaczego.\nStuknij, aby kontynuować.",
+  "talkDropped": "Rozmowa została przerwana",
+  "talkPlain": "Rozmowa na żywo się nie udała. Agent słucha teraz w zwykły sposób.",
   "talkFailedAloud": "Nie udało się. Czat pokazuje dlaczego.",
   "talkNotSentAloud": "Twoja wiadomość nie została wysłana.",
   "talkNotAllowed": "Mikrofon jest wyłączony",

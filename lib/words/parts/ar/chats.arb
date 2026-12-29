@@ -27,7 +27,7 @@
   "chatsEmpty": "ماذا تريد أن تفعل؟",
   "chatsEmptyText": "اطرح على {agent} سؤالًا، أو كلّفه بشيء.",
   "chatsNoAgent": "لا يوجد وكيل بعد",
-  "chatsNoAgentText": "يمكن أن يعيش الوكيل على هذا الهاتف، أو على كمبيوتر لديك بالفعل.",
+  "chatsNoAgentText": "أعدّ وكيل هذا الهاتف. يرد هنا وفي تطبيقات المراسلة لديك.",
   "chatsNoAgentAction": "إعداد وكيل",
   "chatsNoAccount": "يحتاج {agent} إلى نموذج",
   "chatsNoAccountText": "اربط حسابًا ليتمكن {agent} من التفكير به. عليك فعل ذلك مرة واحدة فقط.",
@@ -51,5 +51,11 @@
   "chatsDeleteText": "تُحذف المحادثة كاملة من {machine}. لا يمكن التراجع عن هذا.",
   "chatsDeleteTextHere": "تُحذف المحادثة كاملة. لا يمكن التراجع عن هذا.",
   "chatsArchiveEmpty": "لا شيء في الأرشيف",
-  "chatsArchiveEmptyText": "أرشِف محادثة لإبعادها دون أن تفقدها."
+  "chatsArchiveEmptyText": "أرشِف محادثة لإبعادها دون أن تفقدها.",
+  "chatsNewsTitle": "أصبح هاتفك خادمًا الآن",
+  "chatsNewsAlways": "يرد وكلاؤك في WhatsApp وتطبيقات المراسلة الأخرى، حتى والتطبيق مغلق.",
+  "chatsNewsOpen": "يرد وكلاؤك في WhatsApp وتطبيقات المراسلة الأخرى ما دام التطبيق مفتوحًا.",
+  "chatsNewsApps": "ويمكنهم أيضًا استخدام التطبيقات الأخرى على هاتفك، إذا سمحت بذلك.",
+  "chatsNewsServer": "فتح «الخادم»",
+  "chatsNewsWhatsapp": "الاستمرار مع WhatsApp"
 }

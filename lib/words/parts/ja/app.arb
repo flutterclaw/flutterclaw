@@ -1,7 +1,9 @@
 {
   "appChats": "チャット",
+  "appServer": "サーバー",
   "appInbox": "受信箱",
   "appInboxBadge": "{count, plural, other{確認待ち{count}件}}",
+  "appServerBadge": "{count, plural, other{{count}件の問題}}",
   "appRoutines": "ルーティン",
   "appAgents": "エージェント",
   "appSearch": "検索",
@@ -14,6 +16,7 @@
   "appListLast": "{first}、{last}",
   "appWorking": "{agent}が作業中です",
   "appNothingOpenChats": "チャットを選ぶか、新しく始めてください。",
+  "appNothingOpenServer": "表示する項目を選んでください。",
   "appNothingOpenRoutines": "ルーティンを選んでください。",
   "appNothingOpenAgents": "エージェントを選んでください。",
   "appNothingOpenSearch": "検索結果を選んでください。",

@@ -1,7 +1,9 @@
 {
   "appChats": "चैट",
+  "appServer": "सर्वर",
   "appInbox": "इनबॉक्स",
   "appInboxBadge": "{count, plural, one{{count} को आपकी ज़रूरत है} other{{count} को आपकी ज़रूरत है}}",
+  "appServerBadge": "{count, plural, one{{count} समस्या} other{{count} समस्याएँ}}",
   "appRoutines": "रूटीन",
   "appAgents": "एजेंट",
   "appSearch": "खोज",
@@ -14,6 +16,7 @@
   "appListLast": "{first} और {last}",
   "appWorking": "{agent} का काम जारी है",
   "appNothingOpenChats": "कोई चैट चुनें या नई शुरू करें।",
+  "appNothingOpenServer": "चुनें कि आप क्या देखना चाहते हैं।",
   "appNothingOpenRoutines": "कोई रूटीन चुनें।",
   "appNothingOpenAgents": "कोई एजेंट चुनें।",
   "appNothingOpenSearch": "कोई नतीजा चुनें।",

@@ -27,7 +27,7 @@
   "chatsEmpty": "何をしましょうか？",
   "chatsEmptyText": "{agent}に質問したり、用事を頼んだりしてください。",
   "chatsNoAgent": "エージェントはまだいません",
-  "chatsNoAgentText": "エージェントは、このスマートフォンでも、お使いのコンピュータでも動かせます。",
+  "chatsNoAgentText": "このスマートフォンのエージェントを設定してください。ここと、お使いのメッセージアプリで応答します。",
   "chatsNoAgentAction": "エージェントを設定",
   "chatsNoAccount": "{agent}にはモデルが必要です",
   "chatsNoAccountText": "アカウントを接続すると、{agent}がそれを使って考えられるようになります。設定は一度だけです。",
@@ -51,5 +51,11 @@
   "chatsDeleteText": "チャット全体が{machine}から削除されます。この操作は取り消せません。",
   "chatsDeleteTextHere": "チャット全体が削除されます。この操作は取り消せません。",
   "chatsArchiveEmpty": "アーカイブはありません",
-  "chatsArchiveEmptyText": "チャットをアーカイブすると、削除せずに片づけられます。"
+  "chatsArchiveEmptyText": "チャットをアーカイブすると、削除せずに片づけられます。",
+  "chatsNewsTitle": "お使いのスマートフォンがサーバーになりました",
+  "chatsNewsAlways": "エージェントは、アプリを閉じている間も、WhatsAppなどのメッセージアプリで返信します。",
+  "chatsNewsOpen": "エージェントは、アプリを開いている間、WhatsAppなどのメッセージアプリで返信します。",
+  "chatsNewsApps": "許可すれば、スマートフォンのほかのアプリも使えます。",
+  "chatsNewsServer": "「サーバー」を開く",
+  "chatsNewsWhatsapp": "WhatsAppを引き続き使う"
 }

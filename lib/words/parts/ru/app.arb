@@ -1,7 +1,9 @@
 {
   "appChats": "Чаты",
+  "appServer": "Сервер",
   "appInbox": "Входящие",
   "appInboxBadge": "{count, plural, one{{count} ждёт вас} few{{count} ждут вас} many{{count} ждут вас} other{{count} ждут вас}}",
+  "appServerBadge": "{count, plural, one{{count} проблема} few{{count} проблемы} many{{count} проблем} other{{count} проблемы}}",
   "appRoutines": "Сценарии",
   "appAgents": "Агенты",
   "appSearch": "Поиск",
@@ -14,6 +16,7 @@
   "appListLast": "{first} и {last}",
   "appWorking": "{agent} работает",
   "appNothingOpenChats": "Выберите чат или начните новый.",
+  "appNothingOpenServer": "Выберите, что вы хотите увидеть.",
   "appNothingOpenRoutines": "Выберите сценарий.",
   "appNothingOpenAgents": "Выберите агента.",
   "appNothingOpenSearch": "Выберите результат.",

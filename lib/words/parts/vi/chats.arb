@@ -27,7 +27,7 @@
   "chatsEmpty": "Bạn muốn làm gì?",
   "chatsEmptyText": "Hỏi {agent} một câu, hoặc giao cho một việc.",
   "chatsNoAgent": "Chưa có trợ lý",
-  "chatsNoAgentText": "Trợ lý có thể ở trên điện thoại này, hoặc trên một máy tính bạn đã có.",
+  "chatsNoAgentText": "Thiết lập trợ lý của điện thoại này. Trợ lý trả lời ở đây và trong các ứng dụng nhắn tin của bạn.",
   "chatsNoAgentAction": "Thiết lập trợ lý",
   "chatsNoAccount": "{agent} cần một mô hình",
   "chatsNoAccountText": "Hãy kết nối một tài khoản để {agent} có mô hình suy nghĩ. Bạn chỉ cần làm một lần.",
@@ -51,5 +51,11 @@
   "chatsDeleteText": "Toàn bộ đoạn chat sẽ bị xóa khỏi {machine}. Không thể hoàn tác.",
   "chatsDeleteTextHere": "Toàn bộ đoạn chat sẽ bị xóa. Không thể hoàn tác.",
   "chatsArchiveEmpty": "Chưa lưu trữ gì",
-  "chatsArchiveEmptyText": "Lưu trữ đoạn chat để cất đi mà không mất."
+  "chatsArchiveEmptyText": "Lưu trữ đoạn chat để cất đi mà không mất.",
+  "chatsNewsTitle": "Điện thoại của bạn giờ là máy chủ",
+  "chatsNewsAlways": "Các trợ lý trả lời trong WhatsApp và các ứng dụng nhắn tin khác, cả khi ứng dụng đã đóng.",
+  "chatsNewsOpen": "Các trợ lý trả lời trong WhatsApp và các ứng dụng nhắn tin khác khi ứng dụng đang mở.",
+  "chatsNewsApps": "Trợ lý còn có thể dùng các ứng dụng khác trên điện thoại, nếu bạn cho phép.",
+  "chatsNewsServer": "Mở “Máy chủ”",
+  "chatsNewsWhatsapp": "Tiếp tục dùng WhatsApp"
 }

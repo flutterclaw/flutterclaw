@@ -26,5 +26,11 @@
   "askOn": "En {machine}",
   "askQuestions": "{count, plural, one{{agent} tiene una pregunta} other{{agent} tiene {count} preguntas}}",
   "askYourAnswer": "Tu respuesta",
-  "askSkipped": "Omitiste la pregunta"
+  "askSkipped": "Omitiste la pregunta",
+  "askScreenGoOn": "Continuar",
+  "askScreenPaused": "En pausa mientras usas el teléfono",
+  "askScreenWaits": "Esperando tu respuesta",
+  "askScreenOpen": "Abrir FlutterClaw",
+  "askNeedsYou": "{agent} te necesita en una página web",
+  "askOpenPage": "Abrir la página"
 }

@@ -2,7 +2,7 @@
   "phoneReady": "준비됨",
   "phoneStarting": "시작 중…",
   "phoneMovingIn": "데이터 옮기는 중",
-  "phoneMovingInWhy": "{percent} 완료. 앱을 열어 두세요. 그동안 다른 머신은 사용할 수 있어요.",
+  "phoneMovingInWhy": "{percent} 완료. 앱을 열어 두세요.",
   "phoneBroken": "시작할 수 없음",
   "phoneBrokenWhy": "이 휴대폰의 에이전트를 시작할 수 없어요. 채팅과 파일은 그대로예요.",
   "phoneFullWhy": "이 휴대폰에 저장 공간이 없어요. 공간을 비우고 다시 시도하세요. 채팅과 파일은 그대로예요.",
@@ -204,9 +204,9 @@
   "phoneLinuxRemoveWhy": "에이전트가 더 이상 프로그램을 실행할 수 없어요. 에이전트가 설치한 것과 Linux에만 보관한 것은 삭제돼요. 에이전트 페이지에 있는 파일은 그대로 남아요.",
   "phoneLinuxFilesStay": "에이전트 페이지에 있는 파일은 여기에 포함되지 않아요.",
   "phoneLinuxNotHere": "iPhone과 iPad에서는 사용할 수 없음",
-  "phoneLinuxNotHereWhy": "iOS는 앱이 다른 프로그램을 실행하는 것을 허용하지 않아요. Hermes나 OpenClaw를 실행하는 컴퓨터를 연결하세요. 그곳의 에이전트는 필요한 것을 모두 갖추고 있어요.",
+  "phoneLinuxNotHereWhy": "iOS는 앱이 다른 프로그램을 실행하는 것을 허용하지 않아요. 에이전트는 그런 프로그램 없이도 파일, 웹 등 모든 것을 다뤄요.",
   "phoneLinuxCannot": "이 휴대폰에서는 사용할 수 없음",
-  "phoneLinuxCannotWhy": "이 휴대폰에서는 실행할 수 없어요. Hermes나 OpenClaw를 실행하는 컴퓨터를 연결하세요. 그곳의 에이전트는 필요한 것을 모두 갖추고 있어요.",
+  "phoneLinuxCannotWhy": "이 휴대폰에서는 실행할 수 없어요. 에이전트는 이것 없이도 파일, 웹 등 모든 것을 다뤄요.",
   "phoneLinuxLeftOut": "Google Play에서 받은 앱에는 없음",
-  "phoneLinuxLeftOutWhy": "Google Play는 앱에 포함되지 않은 프로그램을 앱이 실행하는 것을 허용하지 않아요. Hermes나 OpenClaw를 실행하는 컴퓨터를 연결하세요. 그곳의 에이전트는 필요한 것을 모두 갖추고 있어요."
+  "phoneLinuxLeftOutWhy": "Google Play는 앱에 포함되지 않은 프로그램을 앱이 실행하는 것을 허용하지 않아요. FlutterClaw 전체 에디션은 할 수 있어요. 스토어가 아니라 GitHub의 프로젝트 페이지에 있어요."
 }

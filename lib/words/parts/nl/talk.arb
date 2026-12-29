@@ -19,6 +19,8 @@
   "talkNotSentHint": "Tik om opnieuw te proberen",
   "talkNoAnswer": "Er is geen antwoord",
   "talkNoAnswerHint": "De chat laat zien waarom.\nTik om verder te gaan.",
+  "talkDropped": "Het gesprek is afgebroken",
+  "talkPlain": "Het live-gesprek werkte niet. Je agent luistert nu op de gewone manier.",
   "talkFailedAloud": "Dat is niet gelukt. De chat laat zien waarom.",
   "talkNotSentAloud": "Je bericht is niet verstuurd.",
   "talkNotAllowed": "De microfoon staat uit",

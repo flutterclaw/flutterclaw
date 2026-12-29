@@ -28,6 +28,8 @@
   "inboxHelper": "{device} może już pomagać",
   "inboxOldVersion": "Dane z wersji 1 nadal tu są",
   "inboxOldVersionText": "Jeśli niczego nie brakuje, możesz je usunąć i zwolnić miejsce.",
+  "inboxOldWhatsapp": "Korzystaj dalej z WhatsApp z wersji 1",
+  "inboxOldWhatsappText": "Połączenie z numerem {number} nadal jest na tym telefonie.",
   "inboxVoiceNote": "Wiadomość głosowa nie ma tekstu",
   "inboxVoiceNoteText": "Być może ten telefon nie zna tego języka. Wybierz konto, które zamienia wiadomości głosowe na tekst.",
   "inboxSignIn": "{browser} chce się zalogować",

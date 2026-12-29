@@ -27,7 +27,7 @@
   "chatsEmpty": "Ne yapmak istersiniz?",
   "chatsEmptyText": "{agent} ile konuşun: bir soru sorun veya yapılacak bir iş verin.",
   "chatsNoAgent": "Henüz ajan yok",
-  "chatsNoAgentText": "Ajan bu telefonda veya elinizdeki bir bilgisayarda yaşayabilir.",
+  "chatsNoAgentText": "Bu telefonun ajanını kurun. Burada ve mesajlaşma uygulamalarınızda yanıt verir.",
   "chatsNoAgentAction": "Ajan kur",
   "chatsNoAccount": "{agent} için bir model gerekiyor",
   "chatsNoAccountText": "Bir hesap bağlayın, {agent} onunla düşünsün. Bunu yalnızca bir kez yapmanız gerekir.",
@@ -51,5 +51,11 @@
   "chatsDeleteText": "Sohbetin tamamı {machine} üzerinden silinir. Bu geri alınamaz.",
   "chatsDeleteTextHere": "Sohbetin tamamı silinir. Bu geri alınamaz.",
   "chatsArchiveEmpty": "Arşivde bir şey yok",
-  "chatsArchiveEmptyText": "Bir sohbeti kaybetmeden kenara koymak için arşivleyin."
+  "chatsArchiveEmptyText": "Bir sohbeti kaybetmeden kenara koymak için arşivleyin.",
+  "chatsNewsTitle": "Telefonunuz artık bir sunucu",
+  "chatsNewsAlways": "Ajanlarınız, uygulama kapalıyken de WhatsApp’ta ve diğer mesajlaşma uygulamalarında yanıt verir.",
+  "chatsNewsOpen": "Ajanlarınız, uygulama açıkken WhatsApp’ta ve diğer mesajlaşma uygulamalarında yanıt verir.",
+  "chatsNewsApps": "İzin verirseniz telefonunuzdaki diğer uygulamaları da kullanabilirler.",
+  "chatsNewsServer": "“Sunucu”yu aç",
+  "chatsNewsWhatsapp": "WhatsApp ile devam et"
 }

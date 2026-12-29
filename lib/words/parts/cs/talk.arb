@@ -19,6 +19,8 @@
   "talkNotSentHint": "Klepnutím to zkusíte znovu",
   "talkNoAnswer": "Žádná odpověď",
   "talkNoAnswerHint": "Důvod najdete v chatu.\nKlepnutím pokračujete.",
+  "talkDropped": "Hovor byl přerušen",
+  "talkPlain": "Živý hovor se nepodařil. Agent teď poslouchá obvyklým způsobem.",
   "talkFailedAloud": "Nepovedlo se to. Důvod najdete v chatu.",
   "talkNotSentAloud": "Vaše zpráva nebyla odeslána.",
   "talkNotAllowed": "Mikrofon je vypnutý",

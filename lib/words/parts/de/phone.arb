@@ -2,7 +2,7 @@
   "phoneReady": "Bereit",
   "phoneStarting": "Startet …",
   "phoneMovingIn": "Deine Daten werden übernommen",
-  "phoneMovingInWhy": "{percent} erledigt. Lass die App geöffnet. Andere Rechner kannst du solange nutzen.",
+  "phoneMovingInWhy": "{percent} erledigt. Lass die App geöffnet.",
   "phoneBroken": "Start nicht möglich",
   "phoneBrokenWhy": "Die Agenten auf diesem Telefon können nicht starten. Deine Chats und Dateien sind unberührt.",
   "phoneFullWhy": "Auf diesem Telefon ist kein Platz mehr. Schaffe Platz und versuch es erneut. Deine Chats und Dateien sind unberührt.",
@@ -204,9 +204,9 @@
   "phoneLinuxRemoveWhy": "Agenten können keine Programme mehr ausführen. Was sie installiert haben und was sie nur in Linux aufbewahren, wird gelöscht. Die Dateien auf ihren Seiten bleiben.",
   "phoneLinuxFilesStay": "Die Dateien auf den Seiten deiner Agenten gehören nicht dazu.",
   "phoneLinuxNotHere": "Nicht auf iPhone und iPad",
-  "phoneLinuxNotHereWhy": "iOS lässt Apps keine anderen Programme ausführen. Verbinde einen Computer mit Hermes oder OpenClaw: Die Agenten dort haben alles, was sie brauchen.",
+  "phoneLinuxNotHereWhy": "iOS lässt Apps keine anderen Programme ausführen. Deine Agenten arbeiten auch ohne sie mit Dateien, dem Web und allem anderen.",
   "phoneLinuxCannot": "Nicht auf diesem Telefon",
-  "phoneLinuxCannotWhy": "Dieses Telefon kann es nicht ausführen. Verbinde einen Computer mit Hermes oder OpenClaw: Die Agenten dort haben alles, was sie brauchen.",
+  "phoneLinuxCannotWhy": "Dieses Telefon kann es nicht ausführen. Deine Agenten arbeiten auch ohne es mit Dateien, dem Web und allem anderen.",
   "phoneLinuxLeftOut": "Nicht in der App von Google Play",
-  "phoneLinuxLeftOutWhy": "Google Play lässt eine App keine Programme ausführen, die nicht in ihr enthalten sind. Verbinde einen Computer mit Hermes oder OpenClaw: Die Agenten dort haben alles, was sie brauchen."
+  "phoneLinuxLeftOutWhy": "Google Play lässt eine App keine Programme ausführen, die nicht in ihr enthalten sind. Die vollständige Ausgabe von FlutterClaw kann das. Sie liegt auf der Seite des Projekts auf GitHub, nicht im Store."
 }

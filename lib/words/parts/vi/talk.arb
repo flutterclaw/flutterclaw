@@ -19,6 +19,8 @@
   "talkNotSentHint": "Chạm để thử lại",
   "talkNoAnswer": "Không có câu trả lời",
   "talkNoAnswerHint": "Đoạn chat cho biết lý do.\nChạm để tiếp tục.",
+  "talkDropped": "Cuộc gọi bị ngắt",
+  "talkPlain": "Cuộc gọi trực tiếp không thực hiện được. Trợ lý đang nghe theo cách thường.",
   "talkFailedAloud": "Chưa làm được. Đoạn chat cho biết lý do.",
   "talkNotSentAloud": "Tin nhắn của bạn chưa được gửi.",
   "talkNotAllowed": "Micrô đang tắt",

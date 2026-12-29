@@ -19,6 +19,8 @@
   "talkNotSentHint": "点按重试",
   "talkNoAnswer": "没有回答",
   "talkNoAnswerHint": "原因见对话。\n点按继续。",
+  "talkDropped": "通话中断了",
+  "talkPlain": "实时通话未能启动。你的智能体改用常规方式聆听。",
   "talkFailedAloud": "没有成功。原因见对话。",
   "talkNotSentAloud": "你的消息未发送。",
   "talkNotAllowed": "麦克风已关闭",

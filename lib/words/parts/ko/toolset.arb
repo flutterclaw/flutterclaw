@@ -15,6 +15,8 @@
   "toolsetTerminalMore": "이 앱의 Linux에서 프로그램 실행",
   "toolsetAutomation": "루틴",
   "toolsetAutomationMore": "미리 알려 주고 정해진 시간에 작업",
+  "toolsetAgents": "에이전트",
+  "toolsetAgentsMore": "에이전트 만들기, 변경, 삭제",
   "toolsetMessaging": "메시지",
   "toolsetMessagingMore": "메신저로 나와 다른 사람에게 메시지 보내기",
   "toolsetMedia": "이미지",

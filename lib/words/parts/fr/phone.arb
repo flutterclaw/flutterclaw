@@ -2,7 +2,7 @@
   "phoneReady": "Prêt",
   "phoneStarting": "Démarrage…",
   "phoneMovingIn": "Transfert de vos données",
-  "phoneMovingInWhy": "Transfert effectué à {percent}. Laissez l’app ouverte. Vous pouvez utiliser d’autres machines en attendant.",
+  "phoneMovingInWhy": "{percent} effectué. Laissez l’app ouverte.",
   "phoneBroken": "Démarrage impossible",
   "phoneBrokenWhy": "Les agents de ce téléphone ne peuvent pas démarrer. Vos discussions et fichiers sont intacts.",
   "phoneFullWhy": "Ce téléphone n’a plus d’espace. Libérez-en, puis réessayez. Vos discussions et fichiers sont intacts.",
@@ -204,9 +204,9 @@
   "phoneLinuxRemoveWhy": "Les agents ne pourront plus exécuter de programmes. Ce qu’ils ont installé et ce qu’ils gardent seulement dans Linux sera supprimé. Les fichiers de leurs pages restent.",
   "phoneLinuxFilesStay": "Les fichiers des pages de vos agents n’en font pas partie.",
   "phoneLinuxNotHere": "Pas sur iPhone et iPad",
-  "phoneLinuxNotHereWhy": "iOS ne laisse pas les apps exécuter d’autres programmes. Connectez un ordinateur avec Hermes ou OpenClaw : les agents y ont tout ce qu’il leur faut.",
+  "phoneLinuxNotHereWhy": "iOS ne laisse pas les apps exécuter d’autres programmes. Vos agents travaillent avec des fichiers, le web et tout le reste sans eux.",
   "phoneLinuxCannot": "Pas sur ce téléphone",
-  "phoneLinuxCannotWhy": "Ce téléphone ne peut pas l’exécuter. Connectez un ordinateur avec Hermes ou OpenClaw : les agents y ont tout ce qu’il leur faut.",
+  "phoneLinuxCannotWhy": "Ce téléphone ne peut pas l’exécuter. Vos agents travaillent avec des fichiers, le web et tout le reste sans lui.",
   "phoneLinuxLeftOut": "Pas dans l’app de Google Play",
-  "phoneLinuxLeftOutWhy": "Google Play ne laisse pas une app exécuter des programmes qui ne sont pas fournis avec elle. Connectez un ordinateur avec Hermes ou OpenClaw : les agents y ont tout ce qu’il leur faut."
+  "phoneLinuxLeftOutWhy": "Google Play ne laisse pas une app exécuter des programmes qui ne sont pas fournis avec elle. L’édition complète de FlutterClaw le peut. Elle se trouve sur la page du projet sur GitHub, pas dans la boutique."
 }

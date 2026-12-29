@@ -19,6 +19,8 @@
   "talkNotSentHint": "Yeniden denemek için dokunun",
   "talkNoAnswer": "Yanıt yok",
   "talkNoAnswerHint": "Nedeni sohbette yazıyor.\nDevam etmek için dokunun.",
+  "talkDropped": "Arama kesildi",
+  "talkPlain": "Canlı arama olmadı. Ajanınız şimdi her zamanki şekilde dinliyor.",
   "talkFailedAloud": "Olmadı. Nedeni sohbette yazıyor.",
   "talkNotSentAloud": "Mesajınız gönderilmedi.",
   "talkNotAllowed": "Mikrofon kapalı",

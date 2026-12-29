@@ -15,6 +15,8 @@
   "toolsetTerminalMore": "在本应用内的 Linux 中运行程序",
   "toolsetAutomation": "定时任务",
   "toolsetAutomationMore": "提醒你，并按设定的时间工作",
+  "toolsetAgents": "智能体",
+  "toolsetAgentsMore": "创建、更改和删除智能体",
   "toolsetMessaging": "消息",
   "toolsetMessagingMore": "通过你的通讯应用给你和他人发消息",
   "toolsetMedia": "图片",

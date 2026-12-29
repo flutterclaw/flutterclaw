@@ -2,7 +2,7 @@
   "phoneReady": "Listo",
   "phoneStarting": "Iniciando…",
   "phoneMovingIn": "Trayendo tus datos",
-  "phoneMovingInWhy": "{percent} completado. Mantén la app abierta. Mientras tanto puedes usar otros equipos.",
+  "phoneMovingInWhy": "{percent} completado. Mantén la app abierta.",
   "phoneBroken": "No puede iniciarse",
   "phoneBrokenWhy": "Los agentes de este teléfono no pueden iniciarse. Tus chats y archivos están intactos.",
   "phoneFullWhy": "A este teléfono no le queda espacio. Libera un poco e inténtalo de nuevo. Tus chats y archivos están intactos.",
@@ -204,9 +204,9 @@
   "phoneLinuxRemoveWhy": "Los agentes ya no podrán ejecutar programas. Se eliminará lo que instalaron y lo que guardan solo en Linux. Los archivos de sus páginas se conservan.",
   "phoneLinuxFilesStay": "Los archivos de las páginas de tus agentes no están incluidos.",
   "phoneLinuxNotHere": "No disponible en iPhone ni iPad",
-  "phoneLinuxNotHereWhy": "iOS no permite que las apps ejecuten otros programas. Conecta un equipo con Hermes u OpenClaw: sus agentes tienen todo lo necesario.",
+  "phoneLinuxNotHereWhy": "iOS no permite que las apps ejecuten otros programas. Tus agentes trabajan sin ellos con archivos, la web y todo lo demás.",
   "phoneLinuxCannot": "No disponible en este teléfono",
-  "phoneLinuxCannotWhy": "Este teléfono no puede ejecutarlo. Conecta un equipo con Hermes u OpenClaw: sus agentes tienen todo lo necesario.",
+  "phoneLinuxCannotWhy": "Este teléfono no puede ejecutarlo. Tus agentes trabajan sin él con archivos, la web y todo lo demás.",
   "phoneLinuxLeftOut": "No está en la app de Google Play",
-  "phoneLinuxLeftOutWhy": "Google Play no permite que una app ejecute programas que no vienen con ella. Conecta un equipo con Hermes u OpenClaw: sus agentes tienen todo lo necesario."
+  "phoneLinuxLeftOutWhy": "Google Play no permite que una app ejecute programas que no vienen con ella. La edición completa de FlutterClaw sí puede. Está en la página del proyecto en GitHub, no en la tienda."
 }

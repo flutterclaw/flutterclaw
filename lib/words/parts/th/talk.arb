@@ -19,6 +19,8 @@
   "talkNotSentHint": "แตะเพื่อลองอีกครั้ง",
   "talkNoAnswer": "ไม่มีคำตอบ",
   "talkNoAnswerHint": "ในแชทบอกสาเหตุไว้\nแตะเพื่อคุยต่อ",
+  "talkDropped": "สายหลุด",
+  "talkPlain": "การโทรสดใช้ไม่ได้ ตอนนี้เอเจนต์ของคุณฟังด้วยวิธีปกติ",
   "talkFailedAloud": "ทำไม่สำเร็จ ในแชทบอกสาเหตุไว้",
   "talkNotSentAloud": "ไม่ได้ส่งข้อความของคุณ",
   "talkNotAllowed": "ไมโครโฟนปิดอยู่",

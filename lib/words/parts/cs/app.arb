@@ -1,7 +1,9 @@
 {
   "appChats": "Chaty",
+  "appServer": "Server",
   "appInbox": "Doručené",
   "appInboxBadge": "{count, plural, one{{count} vás potřebuje} few{{count} vás potřebují} many{{count} vás potřebuje} other{{count} vás potřebuje}}",
+  "appServerBadge": "{count, plural, one{{count} problém} few{{count} problémy} many{{count} problému} other{{count} problémů}}",
   "appRoutines": "Rutiny",
   "appAgents": "Agenti",
   "appSearch": "Hledat",
@@ -14,6 +16,7 @@
   "appListLast": "{first} a {last}",
   "appWorking": "{agent} pracuje",
   "appNothingOpenChats": "Vyberte chat, nebo začněte nový.",
+  "appNothingOpenServer": "Vyberte, co chcete vidět.",
   "appNothingOpenRoutines": "Vyberte rutinu.",
   "appNothingOpenAgents": "Vyberte agenta.",
   "appNothingOpenSearch": "Vyberte výsledek.",

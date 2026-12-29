@@ -2,7 +2,7 @@
   "phoneReady": "Připraveno",
   "phoneStarting": "Spouštění…",
   "phoneMovingIn": "Přenášejí se vaše data",
-  "phoneMovingInWhy": "Hotovo: {percent}. Nechte aplikaci otevřenou. Mezitím můžete používat jiné počítače.",
+  "phoneMovingInWhy": "Hotovo: {percent}. Nechte aplikaci otevřenou.",
   "phoneBroken": "Nelze spustit",
   "phoneBrokenWhy": "Agenty v tomto telefonu nelze spustit. Vaše chaty a soubory zůstaly beze změny.",
   "phoneFullWhy": "V tomto telefonu není místo. Uvolněte nějaké a zkuste to znovu. Vaše chaty a soubory zůstaly beze změny.",
@@ -204,9 +204,9 @@
   "phoneLinuxRemoveWhy": "Agenti už nebudou moct spouštět programy. Co nainstalovali a co mají uložené jen v Linuxu, se smaže. Soubory na jejich stránkách zůstanou.",
   "phoneLinuxFilesStay": "Soubory na stránkách vašich agentů k němu nepatří.",
   "phoneLinuxNotHere": "Na iPhonu a iPadu není",
-  "phoneLinuxNotHereWhy": "iOS nedovoluje aplikacím spouštět jiné programy. Připojte počítač s Hermes nebo OpenClaw: tamní agenti mají všechno, co potřebují.",
+  "phoneLinuxNotHereWhy": "iOS nedovoluje aplikacím spouštět jiné programy. Vaši agenti pracují se soubory, webem a vším ostatním i bez nich.",
   "phoneLinuxCannot": "V tomto telefonu to nejde",
-  "phoneLinuxCannotWhy": "Tento telefon ho nezvládne spustit. Připojte počítač s Hermes nebo OpenClaw: tamní agenti mají všechno, co potřebují.",
+  "phoneLinuxCannotWhy": "Tento telefon ho nezvládne spustit. Vaši agenti pracují se soubory, webem a vším ostatním i bez něj.",
   "phoneLinuxLeftOut": "V aplikaci z Google Play není",
-  "phoneLinuxLeftOutWhy": "Google Play nedovoluje aplikacím spouštět programy, které nejsou jejich součástí. Připojte počítač s Hermes nebo OpenClaw: tamní agenti mají všechno, co potřebují."
+  "phoneLinuxLeftOutWhy": "Google Play nedovoluje aplikacím spouštět programy, které nejsou jejich součástí. Plná edice FlutterClaw to umí. Je na stránce projektu na GitHub, ne v obchodě."
 }

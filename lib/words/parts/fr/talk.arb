@@ -19,6 +19,8 @@
   "talkNotSentHint": "Touchez pour réessayer",
   "talkNoAnswer": "Pas de réponse",
   "talkNoAnswerHint": "La discussion indique pourquoi.\nTouchez pour continuer.",
+  "talkDropped": "L’appel a été coupé",
+  "talkPlain": "L’appel en direct n’a pas fonctionné. Votre agent écoute maintenant de la façon habituelle.",
   "talkFailedAloud": "Cela n’a pas fonctionné. La discussion indique pourquoi.",
   "talkNotSentAloud": "Votre message n’est pas parti.",
   "talkNotAllowed": "Le micro est désactivé",

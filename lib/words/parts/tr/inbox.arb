@@ -28,6 +28,8 @@
   "inboxHelper": "{device} artık yardım edebilir",
   "inboxOldVersion": "1. sürümün verileri hâlâ burada",
   "inboxOldVersionText": "Eksik bir şey yoksa bunları silip yer açabilirsiniz.",
+  "inboxOldWhatsapp": "Sürüm 1’in WhatsApp’ı ile devam et",
+  "inboxOldWhatsappText": "Şu numaraya olan bağlantı hâlâ bu telefonda: {number}.",
   "inboxVoiceNote": "Bir sesli notun metni yok",
   "inboxVoiceNoteText": "Bu telefon bu dili bilmiyor olabilir. Sesli notları yazıya döken bir hesap seçin.",
   "inboxSignIn": "{browser} oturum açmak istiyor",

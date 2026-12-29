@@ -2,7 +2,7 @@
   "phoneReady": "Gotowy",
   "phoneStarting": "Uruchamianie…",
   "phoneMovingIn": "Przenoszenie danych",
-  "phoneMovingInWhy": "Gotowe: {percent}. Nie zamykaj aplikacji. W tym czasie możesz korzystać z innych maszyn.",
+  "phoneMovingInWhy": "Gotowe: {percent}. Nie zamykaj aplikacji.",
   "phoneBroken": "Nie można uruchomić",
   "phoneBrokenWhy": "Agenci na tym telefonie nie mogą się uruchomić. Twoje czaty i pliki są nienaruszone.",
   "phoneFullWhy": "Na tym telefonie nie ma już miejsca. Zwolnij trochę i spróbuj ponownie. Twoje czaty i pliki są nienaruszone.",
@@ -204,9 +204,9 @@
   "phoneLinuxRemoveWhy": "Agenci nie będą już mogli uruchamiać programów. To, co zainstalowali i co przechowują tylko w Linuksie, zostanie usunięte. Pliki na ich stronach zostaną.",
   "phoneLinuxFilesStay": "Pliki na stronach Twoich agentów nie są jego częścią.",
   "phoneLinuxNotHere": "Niedostępny na iPhonie i iPadzie",
-  "phoneLinuxNotHereWhy": "iOS nie pozwala aplikacjom uruchamiać innych programów. Połącz się z komputerem, na którym działa Hermes lub OpenClaw: tamtejsi agenci mają wszystko, czego potrzebują.",
+  "phoneLinuxNotHereWhy": "iOS nie pozwala aplikacjom uruchamiać innych programów. Twoi agenci pracują z plikami, internetem i wszystkim innym bez nich.",
   "phoneLinuxCannot": "Niedostępny na tym telefonie",
-  "phoneLinuxCannotWhy": "Ten telefon nie może go uruchomić. Połącz się z komputerem, na którym działa Hermes lub OpenClaw: tamtejsi agenci mają wszystko, czego potrzebują.",
+  "phoneLinuxCannotWhy": "Ten telefon nie może go uruchomić. Twoi agenci pracują z plikami, internetem i wszystkim innym bez niego.",
   "phoneLinuxLeftOut": "Niedostępny w aplikacji z Google Play",
-  "phoneLinuxLeftOutWhy": "Google Play nie pozwala aplikacjom uruchamiać programów, które nie są do nich dołączone. Połącz się z komputerem, na którym działa Hermes lub OpenClaw: tamtejsi agenci mają wszystko, czego potrzebują."
+  "phoneLinuxLeftOutWhy": "Google Play nie pozwala aplikacjom uruchamiać programów, które nie są do nich dołączone. Pełna edycja FlutterClaw to potrafi. Jest na stronie projektu na GitHub, nie w sklepie."
 }

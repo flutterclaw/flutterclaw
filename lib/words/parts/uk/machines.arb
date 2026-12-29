@@ -119,7 +119,7 @@
   "machinesFindClosedWhy": "Спочатку OpenClaw закритий ззовні. Tailscale відкриває його для пристроїв вашої приватної мережі.",
   "machinesFindClosedServe": "Введіть це на комп’ютері.",
   "machinesFindClosedRestart": "Перезапустіть OpenClaw, а потім створіть код.",
-  "machinesFindPhoneOpen": "На іншому телефоні відкрийте налаштування, далі «Цей телефон», потім «Доступ до телефона».",
+  "machinesFindPhoneOpen": "На іншому телефоні відкрийте «Сервер», потім «Хто має доступ».",
   "machinesFindPhoneReach": "Виберіть «Та сама мережа Wi-Fi або VPN».",
   "machinesFindPhoneScan": "Відскануйте показаний код або введіть його адресу.",
   "machinesFindPasswordSet": "Виберіть пароль. Ім’я для входу — admin, якщо ви не задали інше."

@@ -2,7 +2,7 @@
   "phoneReady": "Klaar",
   "phoneStarting": "Starten…",
   "phoneMovingIn": "Gegevens overzetten",
-  "phoneMovingInWhy": "{percent} klaar. Houd de app open. Je kunt intussen andere machines gebruiken.",
+  "phoneMovingInWhy": "{percent} klaar. Houd de app open.",
   "phoneBroken": "Kan niet starten",
   "phoneBrokenWhy": "De agents op deze telefoon kunnen niet starten. Je chats en bestanden zijn onaangeroerd.",
   "phoneFullWhy": "Deze telefoon heeft geen ruimte meer. Maak wat vrij en probeer het opnieuw. Je chats en bestanden zijn onaangeroerd.",
@@ -204,9 +204,9 @@
   "phoneLinuxRemoveWhy": "Agents kunnen geen programma’s meer draaien. Wat ze hebben geïnstalleerd en wat ze alleen in Linux bewaren, wordt verwijderd. De bestanden op hun pagina’s blijven.",
   "phoneLinuxFilesStay": "De bestanden op de pagina’s van je agents horen er niet bij.",
   "phoneLinuxNotHere": "Niet op iPhone en iPad",
-  "phoneLinuxNotHereWhy": "iOS laat apps geen andere programma’s draaien. Koppel een computer met Hermes of OpenClaw: de agents daar hebben alles wat ze nodig hebben.",
+  "phoneLinuxNotHereWhy": "iOS laat apps geen andere programma’s draaien. Je agents werken ook zonder met bestanden, het web en al het andere.",
   "phoneLinuxCannot": "Niet op deze telefoon",
-  "phoneLinuxCannotWhy": "Deze telefoon kan het niet draaien. Koppel een computer met Hermes of OpenClaw: de agents daar hebben alles wat ze nodig hebben.",
+  "phoneLinuxCannotWhy": "Deze telefoon kan het niet draaien. Je agents werken ook zonder met bestanden, het web en al het andere.",
   "phoneLinuxLeftOut": "Niet in de app van Google Play",
-  "phoneLinuxLeftOutWhy": "Google Play laat een app geen programma’s draaien die er niet in zijn meegeleverd. Koppel een computer met Hermes of OpenClaw: de agents daar hebben alles wat ze nodig hebben."
+  "phoneLinuxLeftOutWhy": "Google Play laat een app geen programma’s draaien die niet zijn meegeleverd. De volledige editie van FlutterClaw kan dat wel. Die staat op de pagina van het project op GitHub, niet in de winkel."
 }

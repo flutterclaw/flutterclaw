@@ -15,6 +15,8 @@
   "toolsetTerminalMore": "Exécuter des programmes dans le Linux de cette app",
   "toolsetAutomation": "Routines",
   "toolsetAutomationMore": "Vous faire des rappels et travailler à heures fixes",
+  "toolsetAgents": "Agents",
+  "toolsetAgentsMore": "Créer, modifier et supprimer des agents",
   "toolsetMessaging": "Messages",
   "toolsetMessagingMore": "Vous écrire, à vous et à d’autres, par vos messageries",
   "toolsetMedia": "Images",

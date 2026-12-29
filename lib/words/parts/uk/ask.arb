@@ -26,5 +26,11 @@
   "askOn": "На {machine}",
   "askQuestions": "{count, plural, one{{agent} має {count} запитання} few{{agent} має {count} запитання} many{{agent} має {count} запитань} other{{agent} має {count} запитання}}",
   "askYourAnswer": "Ви відповіли",
-  "askSkipped": "Ви пропустили запитання"
+  "askSkipped": "Ви пропустили запитання",
+  "askScreenGoOn": "Продовжити",
+  "askScreenPaused": "Призупинено, поки ви користуєтеся телефоном",
+  "askScreenWaits": "Чекає на вашу відповідь",
+  "askScreenOpen": "Відкрити FlutterClaw",
+  "askNeedsYou": "{agent} чекає на вас на вебсторінці",
+  "askOpenPage": "Відкрити сторінку"
 }

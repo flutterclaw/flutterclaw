@@ -27,7 +27,7 @@
   "chatsEmpty": "무엇을 해 볼까요?",
   "chatsEmptyText": "{agent}에게 질문하거나 할 일을 맡기세요.",
   "chatsNoAgent": "아직 에이전트가 없어요",
-  "chatsNoAgentText": "에이전트는 이 휴대폰이나 이미 쓰고 있는 컴퓨터에 둘 수 있어요.",
+  "chatsNoAgentText": "이 휴대폰의 에이전트를 설정하세요. 여기와 내 메신저에서 답해요.",
   "chatsNoAgentAction": "에이전트 설정",
   "chatsNoAccount": "{agent} 에이전트에 모델이 필요해요",
   "chatsNoAccountText": "계정을 연결하면 {agent} 에이전트가 그 모델로 생각할 수 있어요. 한 번만 하면 돼요.",
@@ -51,5 +51,11 @@
   "chatsDeleteText": "{machine}에서 채팅 전체가 삭제돼요. 되돌릴 수 없어요.",
   "chatsDeleteTextHere": "채팅 전체가 삭제돼요. 되돌릴 수 없어요.",
   "chatsArchiveEmpty": "보관한 채팅 없음",
-  "chatsArchiveEmptyText": "채팅을 보관하면 삭제하지 않고 목록에서 치워 둘 수 있어요."
+  "chatsArchiveEmptyText": "채팅을 보관하면 삭제하지 않고 목록에서 치워 둘 수 있어요.",
+  "chatsNewsTitle": "이제 내 휴대폰이 서버예요",
+  "chatsNewsAlways": "앱이 닫혀 있어도 에이전트가 WhatsApp과 다른 메신저에서 답해요.",
+  "chatsNewsOpen": "앱이 열려 있는 동안 에이전트가 WhatsApp과 다른 메신저에서 답해요.",
+  "chatsNewsApps": "허용하면 휴대폰의 다른 앱도 사용할 수 있어요.",
+  "chatsNewsServer": "“서버” 열기",
+  "chatsNewsWhatsapp": "WhatsApp 계속 쓰기"
 }

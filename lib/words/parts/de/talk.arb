@@ -19,6 +19,8 @@
   "talkNotSentHint": "Tippe, um es erneut zu versuchen",
   "talkNoAnswer": "Es gibt keine Antwort",
   "talkNoAnswerHint": "Der Chat zeigt, warum.\nZum Fortfahren tippen.",
+  "talkDropped": "Der Anruf wurde unterbrochen",
+  "talkPlain": "Der Live-Anruf hat nicht geklappt. Dein Agent hört jetzt auf die gewohnte Weise zu.",
   "talkFailedAloud": "Das hat nicht geklappt. Der Chat zeigt, warum.",
   "talkNotSentAloud": "Deine Nachricht wurde nicht gesendet.",
   "talkNotAllowed": "Das Mikrofon ist aus",

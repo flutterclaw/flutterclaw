@@ -2,7 +2,7 @@
   "phoneReady": "Hazır",
   "phoneStarting": "Başlatılıyor…",
   "phoneMovingIn": "Verileriniz taşınıyor",
-  "phoneMovingInWhy": "{percent} tamamlandı. Uygulamayı açık tutun. Bu sırada diğer makineleri kullanabilirsiniz.",
+  "phoneMovingInWhy": "{percent} tamamlandı. Uygulamayı açık tutun.",
   "phoneBroken": "Başlatılamıyor",
   "phoneBrokenWhy": "Bu telefondaki ajanlar başlatılamıyor. Sohbetlerinize ve dosyalarınıza dokunulmadı.",
   "phoneFullWhy": "Bu telefonda yer kalmadı. Biraz yer açıp yeniden deneyin. Sohbetlerinize ve dosyalarınıza dokunulmadı.",
@@ -204,9 +204,9 @@
   "phoneLinuxRemoveWhy": "Ajanlar artık program çalıştıramaz. Kurdukları ve yalnızca Linux’ta tuttukları silinir. Sayfalarındaki dosyalar kalır.",
   "phoneLinuxFilesStay": "Ajanlarınızın sayfalarındaki dosyalar bunun parçası değil.",
   "phoneLinuxNotHere": "iPhone ve iPad’de yok",
-  "phoneLinuxNotHereWhy": "iOS, uygulamaların başka programlar çalıştırmasına izin vermez. Hermes veya OpenClaw yüklü bir bilgisayar bağlayın: oradaki ajanlar gereken her şeye sahiptir.",
+  "phoneLinuxNotHereWhy": "iOS, uygulamaların başka programlar çalıştırmasına izin vermez. Ajanlarınız onlar olmadan da dosyalarla, web ile ve diğer her şeyle çalışır.",
   "phoneLinuxCannot": "Bu telefonda yok",
-  "phoneLinuxCannotWhy": "Bu telefon onu çalıştıramıyor. Hermes veya OpenClaw yüklü bir bilgisayar bağlayın: oradaki ajanlar gereken her şeye sahiptir.",
+  "phoneLinuxCannotWhy": "Bu telefon onu çalıştıramıyor. Ajanlarınız o olmadan da dosyalarla, web ile ve diğer her şeyle çalışır.",
   "phoneLinuxLeftOut": "Google Play’deki uygulamada yok",
-  "phoneLinuxLeftOutWhy": "Google Play, bir uygulamanın kendisiyle gelmeyen programları çalıştırmasına izin vermez. Hermes veya OpenClaw yüklü bir bilgisayar bağlayın: oradaki ajanlar gereken her şeye sahiptir."
+  "phoneLinuxLeftOutWhy": "Google Play, bir uygulamanın kendisiyle gelmeyen programları çalıştırmasına izin vermez. FlutterClaw’un tam sürümü bunu yapabilir. O sürüm mağazada değil, projenin GitHub’daki sayfasındadır."
 }

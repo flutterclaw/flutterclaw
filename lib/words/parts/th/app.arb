@@ -1,7 +1,9 @@
 {
   "appChats": "แชท",
+  "appServer": "เซิร์ฟเวอร์",
   "appInbox": "กล่องเข้า",
   "appInboxBadge": "{count, plural, other{{count} รายการรอคุณอยู่}}",
+  "appServerBadge": "{count, plural, other{{count} ปัญหา}}",
   "appRoutines": "กิจวัตร",
   "appAgents": "เอเจนต์",
   "appSearch": "ค้นหา",
@@ -14,6 +16,7 @@
   "appListLast": "{first} และ {last}",
   "appWorking": "{agent} กำลังทำงาน",
   "appNothingOpenChats": "เลือกแชท หรือเริ่มแชทใหม่",
+  "appNothingOpenServer": "เลือกสิ่งที่คุณต้องการดู",
   "appNothingOpenRoutines": "เลือกกิจวัตร",
   "appNothingOpenAgents": "เลือกเอเจนต์",
   "appNothingOpenSearch": "เลือกผลการค้นหา",

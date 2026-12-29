@@ -1,7 +1,9 @@
 {
   "appChats": "Đoạn chat",
+  "appServer": "Máy chủ",
   "appInbox": "Hộp thư",
   "appInboxBadge": "{count, plural, other{{count} việc cần bạn}}",
+  "appServerBadge": "{count, plural, other{{count} sự cố}}",
   "appRoutines": "Tự động",
   "appAgents": "Trợ lý",
   "appSearch": "Tìm kiếm",
@@ -14,6 +16,7 @@
   "appListLast": "{first} và {last}",
   "appWorking": "{agent} đang làm việc",
   "appNothingOpenChats": "Chọn một đoạn chat hoặc bắt đầu đoạn chat mới.",
+  "appNothingOpenServer": "Chọn mục bạn muốn xem.",
   "appNothingOpenRoutines": "Chọn một việc tự động.",
   "appNothingOpenAgents": "Chọn một trợ lý.",
   "appNothingOpenSearch": "Chọn một kết quả.",

@@ -15,6 +15,8 @@
   "toolsetTerminalMore": "เรียกใช้โปรแกรมใน Linux ภายในแอปนี้",
   "toolsetAutomation": "กิจวัตร",
   "toolsetAutomationMore": "เตือนคุณ และทำงานตามเวลาที่กำหนด",
+  "toolsetAgents": "เอเจนต์",
+  "toolsetAgentsMore": "สร้าง แก้ไข และลบเอเจนต์",
   "toolsetMessaging": "ข้อความ",
   "toolsetMessagingMore": "ส่งข้อความถึงคุณและคนอื่นในแอปส่งข้อความของคุณ",
   "toolsetMedia": "รูปภาพ",

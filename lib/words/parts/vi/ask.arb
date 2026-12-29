@@ -26,5 +26,11 @@
   "askOn": "Trên {machine}",
   "askQuestions": "{count, plural, other{{agent} có {count} câu hỏi}}",
   "askYourAnswer": "Bạn đã trả lời",
-  "askSkipped": "Bạn đã bỏ qua câu hỏi"
+  "askSkipped": "Bạn đã bỏ qua câu hỏi",
+  "askScreenGoOn": "Tiếp tục",
+  "askScreenPaused": "Tạm dừng khi bạn đang dùng điện thoại",
+  "askScreenWaits": "Đang chờ bạn trả lời",
+  "askScreenOpen": "Mở FlutterClaw",
+  "askNeedsYou": "{agent} cần bạn trên một trang web",
+  "askOpenPage": "Mở trang"
 }

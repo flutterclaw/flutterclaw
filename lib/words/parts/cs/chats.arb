@@ -27,7 +27,7 @@
   "chatsEmpty": "Co chcete udělat?",
   "chatsEmptyText": "Zeptejte se agenta {agent}, nebo mu zadejte úkol.",
   "chatsNoAgent": "Zatím žádný agent",
-  "chatsNoAgentText": "Agent může žít v tomto telefonu, nebo na počítači, který už máte.",
+  "chatsNoAgentText": "Nastavte agenta v tomto telefonu. Odpovídá tady a ve vašich komunikačních aplikacích.",
   "chatsNoAgentAction": "Nastavit agenta",
   "chatsNoAccount": "{agent} potřebuje model",
   "chatsNoAccountText": "Připojte účet a {agent} bude moct přemýšlet. Stačí to udělat jednou.",
@@ -51,5 +51,11 @@
   "chatsDeleteText": "Celý chat se smaže z počítače {machine}. Tuto akci nelze vrátit zpět.",
   "chatsDeleteTextHere": "Celý chat se smaže. Tuto akci nelze vrátit zpět.",
   "chatsArchiveEmpty": "Nic v archivu",
-  "chatsArchiveEmptyText": "Archivací chat uklidíte a nepřijdete o něj."
+  "chatsArchiveEmptyText": "Archivací chat uklidíte a nepřijdete o něj.",
+  "chatsNewsTitle": "Váš telefon je teď server",
+  "chatsNewsAlways": "Vaši agenti odpovídají ve WhatsApp a dalších komunikačních aplikacích, i když je aplikace zavřená.",
+  "chatsNewsOpen": "Vaši agenti odpovídají ve WhatsApp a dalších komunikačních aplikacích, když je aplikace otevřená.",
+  "chatsNewsApps": "Mohou také používat další aplikace v telefonu, pokud to povolíte.",
+  "chatsNewsServer": "Otevřít „Server“",
+  "chatsNewsWhatsapp": "Pokračovat s WhatsApp"
 }

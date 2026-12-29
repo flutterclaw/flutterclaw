@@ -489,7 +489,7 @@ class WordsCs extends Words {
   String get accountsRegionLabel => 'Region';
 
   @override
-  String get accountsRegionWrong => 'A region looks like eu-central-1';
+  String get accountsRegionWrong => 'Region vypadá třeba takto: eu-central-1';
 
   @override
   String get accountsKeyLabel => 'Klíč API';
@@ -501,7 +501,7 @@ class WordsCs extends Words {
 
   @override
   String get accountsRegionText =>
-      'Choose the region where your AWS account has the models.';
+      'Vyberte region, ve kterém má váš účet AWS modely.';
 
   @override
   String get accountsKeyAws =>
@@ -1583,53 +1583,53 @@ class WordsCs extends Words {
   String get agentsEffortMaxMore => 'Tak dlouho, jak je třeba, stojí nejvíc';
 
   @override
-  String get agentsVariety => 'How varied the answers are';
+  String get agentsVariety => 'Jak moc se odpovědi liší';
 
   @override
   String get agentsVarietyMore =>
-      'Some models decide this themselves and ignore it.';
+      'Některé modely o tom rozhodují samy a tuto volbu ignorují.';
 
   @override
-  String get agentsVarietyModel => 'As the model likes';
+  String get agentsVarietyModel => 'Jak chce model';
 
   @override
-  String get agentsVarietySteady => 'Steady';
+  String get agentsVarietySteady => 'Stálé';
 
   @override
-  String get agentsVarietySteadyMore => 'Good for facts and code';
+  String get agentsVarietySteadyMore => 'Vhodné pro fakta a kód';
 
   @override
-  String get agentsVarietyBalanced => 'Balanced';
+  String get agentsVarietyBalanced => 'Vyvážené';
 
   @override
-  String get agentsVarietyWide => 'Varied';
+  String get agentsVarietyWide => 'Rozmanité';
 
   @override
-  String get agentsVarietyWideMore => 'More ideas, less predictable';
+  String get agentsVarietyWideMore => 'Víc nápadů, méně předvídatelné';
 
   @override
   String agentsVarietyOwn(String value) {
-    return 'Set to $value';
+    return 'Nastaveno na $value';
   }
 
   @override
-  String get agentsLength => 'Longest answer';
+  String get agentsLength => 'Nejdelší odpověď';
 
   @override
   String get agentsLengthMore =>
-      'An answer that gets longer is cut off. Thinking before the answer can count too.';
+      'Delší odpověď se uřízne. Může se do ní počítat i přemýšlení před odpovědí.';
 
   @override
-  String get agentsLengthModel => 'As long as the model allows';
+  String get agentsLengthModel => 'Tak dlouhá, jak model dovolí';
 
   @override
-  String get agentsLengthShort => 'Short, about 700 words';
+  String get agentsLengthShort => 'Krátká, asi 700 slov';
 
   @override
-  String get agentsLengthMedium => 'Medium, about 3,000 words';
+  String get agentsLengthMedium => 'Střední, asi 3 000 slov';
 
   @override
-  String get agentsLengthLong => 'Long, about 12,000 words';
+  String get agentsLengthLong => 'Dlouhá, asi 12 000 slov';
 
   @override
   String agentsLengthOwn(int count) {
@@ -1637,7 +1637,7 @@ class WordsCs extends Words {
         intl.NumberFormat.decimalPattern(localeName);
     final String countString = countNumberFormat.format(count);
 
-    return 'Up to $countString tokens';
+    return 'Nejvýše tokenů: $countString';
   }
 
   @override
@@ -2338,8 +2338,10 @@ class WordsCs extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count problems',
-      one: '1 problem',
+      other: '$count problémů',
+      many: '$count problému',
+      few: '$count problémy',
+      one: '$count problém',
     );
     return '$_temp0';
   }
@@ -2389,7 +2391,7 @@ class WordsCs extends Words {
   String get appNothingOpenChats => 'Vyberte chat, nebo začněte nový.';
 
   @override
-  String get appNothingOpenServer => 'Choose what you want to see.';
+  String get appNothingOpenServer => 'Vyberte, co chcete vidět.';
 
   @override
   String get appNothingOpenRoutines => 'Vyberte rutinu.';
@@ -2515,184 +2517,184 @@ class WordsCs extends Words {
   String get appOwnerRestore => 'Nahradí všechno zálohou.';
 
   @override
-  String get appsTitle => 'Use other apps';
+  String get appsTitle => 'Používat jiné aplikace';
 
   @override
-  String get appsOnTitle => 'Agents can use other apps';
+  String get appsOnTitle => 'Agenti mohou používat jiné aplikace';
 
   @override
   String get appsOnText =>
-      'An agent asks before it uses an app for the first time. While it works, a bar shows which agent it is. Tap Stop on the bar to end it, or touch the screen to take over.';
+      'Než agent nějakou aplikaci použije poprvé, zeptá se. Zatímco pracuje, lišta ukazuje, který agent to je. Klepnutím na „Zastavit“ na liště ho ukončíte, nebo se dotkněte obrazovky a převezměte řízení.';
 
   @override
-  String get appsOffTitle => 'Not turned on yet';
+  String get appsOffTitle => 'Zatím nezapnuto';
 
   @override
   String get appsOffText =>
-      'Your agent can open an app, read it, tap and type, like you do with a finger. It needs a permission that only you can give.';
+      'Váš agent může otevřít aplikaci, číst ji, klepat a psát, jako to děláte vy prstem. Potřebuje k tomu oprávnění, které můžete dát jen vy.';
 
   @override
-  String get appsBlockedTitle => 'Your phone doesn’t allow it';
+  String get appsBlockedTitle => 'Váš telefon to nedovoluje';
 
   @override
   String get appsBlockedText =>
-      'Advanced Protection is on. To let agents use other apps, turn it off in the settings of the phone. It also protects you in other ways.';
+      'Je zapnutá Pokročilá ochrana. Aby agenti mohli používat jiné aplikace, vypněte ji v nastavení telefonu. Chrání vás také jinými způsoby.';
 
   @override
-  String get appsHow => 'How to turn it on';
+  String get appsHow => 'Jak to zapnout';
 
   @override
   String get appsStepOpen =>
-      'Tap the button below. The settings for accessibility open.';
+      'Klepněte na tlačítko níže. Otevře se nastavení přístupnosti.';
 
   @override
   String get appsStepFind =>
-      'Tap FlutterClaw. On some phones it is under “Installed apps” or “Downloaded apps”.';
+      'Klepněte na FlutterClaw. Na některých telefonech je v části „Nainstalované aplikace“ nebo „Stažené aplikace“.';
 
   @override
-  String get appsStepSwitch => 'Turn it on and confirm. Then come back here.';
+  String get appsStepSwitch => 'Zapněte ji a potvrďte. Potom se vraťte sem.';
 
   @override
   String get appsStepRefused =>
-      'Tap FlutterClaw and turn it on. Your phone probably refuses, because the app is not from a store.';
+      'Klepněte na FlutterClaw a zapněte ji. Telefon to nejspíš odmítne, protože aplikace není z obchodu.';
 
   @override
   String get appsStepMenu =>
-      'Come back and tap the button again. Now the page of the app opens. In the menu at the top, choose “Allow restricted settings”.';
+      'Vraťte se a klepněte na tlačítko znovu. Teď se otevře stránka aplikace. V nabídce nahoře vyberte „Povolit omezená nastavení“.';
 
   @override
   String get appsStepAgain =>
-      'Come back, tap the button once more, and turn FlutterClaw on.';
+      'Vraťte se, klepněte na tlačítko ještě jednou a zapněte FlutterClaw.';
 
   @override
-  String get appsOpenSettings => 'Open the settings';
+  String get appsOpenSettings => 'Otevřít nastavení';
 
   @override
-  String get appsTry => 'Try it';
+  String get appsTry => 'Vyzkoušet';
 
   @override
   String get appsTryMore =>
-      'A new chat begins, and your agent looks into the clock app.';
+      'Začne nový chat a váš agent se podívá do aplikace hodin.';
 
   @override
   String get appsTryMessage =>
-      'Open the clock app on my phone and tell me which alarms are set. Don’t change anything.';
+      'Otevři na mém telefonu aplikaci hodin a řekni mi, jaké budíky jsou nastavené. Nic neměň.';
 
   @override
-  String get appsCan => 'What agents can do';
+  String get appsCan => 'Co agenti mohou dělat';
 
   @override
-  String get appsCanRead => 'Read, tap and type';
+  String get appsCanRead => 'Číst, klepat a psát';
 
   @override
   String get appsCanReadMore =>
-      'In every app you allow, also in the settings and in the notifications';
+      'V každé aplikaci, kterou povolíte, také v nastavení a v oznámeních';
 
   @override
-  String get appsCanAsk => 'Ask first';
+  String get appsCanAsk => 'Nejdřív se zeptat';
 
   @override
   String get appsCanAskMore =>
-      'Before anything that costs money, and before a message to somebody new';
+      'Před vším, co stojí peníze, a před zprávou někomu novému';
 
   @override
-  String get appsCanNever => 'Never';
+  String get appsCanNever => 'Nikdy';
 
   @override
   String get appsCanNeverMore =>
-      'See passwords, use banks, wallets or stores, or change permissions and security';
+      'Nevidí hesla, nepoužívají banky, peněženky ani obchody a nemění oprávnění ani zabezpečení';
 
   @override
-  String get appsAllowed => 'Allowed apps';
+  String get appsAllowed => 'Povolené aplikace';
 
   @override
   String get appsAllowedMore =>
-      'Agents use these without asking again, also in routines.';
+      'Agenti je používají bez dalšího ptaní, i v rutinách.';
 
   @override
-  String get appsAllowedNone => 'None yet';
+  String get appsAllowedNone => 'Zatím žádné';
 
   @override
   String get appsAllowedNoneMore =>
-      'When an agent asks, you can allow an app for good.';
+      'Až se agent zeptá, můžete aplikaci povolit natrvalo.';
 
   @override
   String appsAllowedFor(String agent) {
-    return '$agent, always';
+    return '$agent, vždy';
   }
 
   @override
   String appsAllowedIn(String agent, String routine) {
-    return '$agent, in the routine “$routine”';
+    return '$agent, v rutině „$routine“';
   }
 
   @override
   String appsWrite(String person, String app) {
-    return 'Write to $person in $app';
+    return 'Psát do chatu $person v aplikaci $app';
   }
 
   @override
   String appsWriteAnybody(String app) {
-    return 'Write in $app';
+    return 'Psát v aplikaci $app';
   }
 
   @override
-  String get appsRemove => 'Remove';
+  String get appsRemove => 'Odebrat';
 
   @override
-  String get appsAway => 'When you are not there';
+  String get appsAway => 'Když u toho nejste';
 
   @override
-  String get appsWake => 'Wake the screen';
+  String get appsWake => 'Probouzet obrazovku';
 
   @override
   String get appsWakeMore =>
-      'For routines and messages from you while the phone lies around. Agents use other apps then as if you had unlocked it.';
+      'Pro rutiny a zprávy od vás, když telefon jen tak leží. Agenti pak používají jiné aplikace, jako byste ho měli odemčený.';
 
   @override
   String get appsWakeOffMore =>
-      'Only a phone that answers all the time can do this. You turn that on in “Server”.';
+      'To zvládne jen telefon, který odpovídá pořád. Zapnete to v části „Server“.';
 
   @override
   String get appsWakeLock =>
-      'A phone with a PIN, a pattern or a fingerprint stays locked, and agents can’t use other apps until you unlock it. A lock that opens with a swipe is no obstacle.';
+      'Telefon s kódem PIN, gestem nebo otiskem prstu zůstane zamčený a agenti nemohou používat jiné aplikace, dokud ho neodemknete. Zámek, který se otevírá přejetím, nevadí.';
 
   @override
-  String get appsStoreTitle => 'Not in this edition';
+  String get appsStoreTitle => 'V této edici není';
 
   @override
   String get appsStoreText =>
-      'Google Play doesn’t allow apps like this one to tap and read in other apps. The edition from GitHub can do it.';
+      'Google Play nedovoluje, aby aplikace jako tato klepaly a četly v jiných aplikacích. Edice z GitHub to umí.';
 
   @override
-  String get appsStoreGet => 'See the edition on GitHub';
+  String get appsStoreGet => 'Zobrazit edici na GitHub';
 
   @override
   String get appsStoreMove =>
-      'It takes the place of this app and keeps its data. If the phone refuses to install it, remove this app first. That deletes its data, so make a backup under Storage before.';
+      'Nahradí tuto aplikaci a zachová její data. Pokud ji telefon odmítne nainstalovat, nejdřív tuto aplikaci odeberte. Tím se smažou její data, takže si předtím vytvořte zálohu v části „Úložiště a záloha“.';
 
   @override
-  String get appsStoreCan => 'What works here';
+  String get appsStoreCan => 'Co funguje zde';
 
   @override
-  String get appsStoreOpen => 'Open apps and links';
+  String get appsStoreOpen => 'Otevírat aplikace a odkazy';
 
   @override
   String get appsStoreOpenMore =>
-      'Your agent brings an app, a page or a place on the map to the screen.';
+      'Váš agent zobrazí na obrazovce aplikaci, stránku nebo místo na mapě.';
 
   @override
-  String get appsStoreShare => 'Prepare and hand over';
+  String get appsStoreShare => 'Připravit a předat';
 
   @override
   String get appsStoreShareMore =>
-      'A message, a mail or a file, which you send yourself';
+      'Zprávu, e-mail nebo soubor, které odešlete sami';
 
   @override
-  String get appsStoreClock => 'Alarms, timers, calendar and music';
+  String get appsStoreClock => 'Budíky, minutky, kalendář a hudba';
 
   @override
-  String get appsStoreClockMore => 'Without opening the other app';
+  String get appsStoreClockMore => 'Bez otevření jiné aplikace';
 
   @override
   String get askAllowed => 'Povoleno';
@@ -2806,24 +2808,24 @@ class WordsCs extends Words {
   String get askSkipped => 'Otázka přeskočena';
 
   @override
-  String get askScreenGoOn => 'Continue';
+  String get askScreenGoOn => 'Pokračovat';
 
   @override
-  String get askScreenPaused => 'Paused while you use the phone';
+  String get askScreenPaused => 'Pozastaveno, dokud telefon používáte';
 
   @override
-  String get askScreenWaits => 'Waiting for your answer';
+  String get askScreenWaits => 'Čeká na vaši odpověď';
 
   @override
-  String get askScreenOpen => 'Open FlutterClaw';
+  String get askScreenOpen => 'Otevřít FlutterClaw';
 
   @override
   String askNeedsYou(String agent) {
-    return '$agent needs you on a web page';
+    return '$agent vás potřebuje na webové stránce';
   }
 
   @override
-  String get askOpenPage => 'Open the page';
+  String get askOpenPage => 'Otevřít stránku';
 
   @override
   String bootVoice(int number) {
@@ -2887,17 +2889,17 @@ class WordsCs extends Words {
   String get bootPausedLater => 'Teď ne';
 
   @override
-  String get bootStayOnTitle => 'Let your agents stay on';
+  String get bootStayOnTitle => 'Nechte agenty zapnuté';
 
   @override
   String get bootStayOnText =>
-      'So that your agents answer while the phone sleeps, Android must not hold FlutterClaw back to save battery. Allow it in the next step. The phone needs a little more battery then.';
+      'Aby agenti odpovídali, když telefon spí, nesmí Android FlutterClaw omezovat kvůli úspoře baterie. Povolte to v dalším kroku. Telefon pak bude spotřebovávat o něco víc baterie.';
 
   @override
-  String get bootStayOnNext => 'Continue';
+  String get bootStayOnNext => 'Pokračovat';
 
   @override
-  String get bootStayOnLater => 'Not now';
+  String get bootStayOnLater => 'Teď ne';
 
   @override
   String get bootDamagedTitle => 'Vaše chaty nebylo možné přečíst';
@@ -3028,13 +3030,13 @@ class WordsCs extends Words {
 
   @override
   String get channelsBackgroundLate =>
-      'On battery, answers can be some minutes late while the screen is off.';
+      'Na baterii mohou při vypnuté obrazovce odpovědi přicházet o několik minut později.';
 
   @override
   String get channelsBackgroundSetUp => 'Zkontrolovat telefon';
 
   @override
-  String get channelsBackgroundAllow => 'Allow';
+  String get channelsBackgroundAllow => 'Povolit';
 
   @override
   String get channelsWaiting => 'Čekají na vás';
@@ -3072,7 +3074,7 @@ class WordsCs extends Words {
 
   @override
   String get channelsAboutWhatsapp =>
-      'Funguje přes připojený počítač s Hermes nebo OpenClaw';
+      'Vaše vlastní číslo, nebo číslo pro agenta';
 
   @override
   String get channelsAboutOther =>
@@ -3142,141 +3144,140 @@ class WordsCs extends Words {
 
   @override
   String get channelsGuideWhatsapp =>
-      'Your agent answers from a linked device, like WhatsApp Web.';
+      'Váš agent odpovídá z propojeného zařízení, podobně jako WhatsApp Web.';
 
   @override
   String channelsWhatsappOldText(String number) {
-    return 'Version 1 linked this phone to $number. You can go on with that link instead of linking again.';
+    return 'Verze 1 propojila tento telefon s číslem $number. Místo nového propojení můžete pokračovat s tímto.';
   }
 
   @override
-  String get channelsWhatsappOldGoOn => 'Go on with the old link';
+  String get channelsWhatsappOldGoOn => 'Pokračovat se starým propojením';
 
   @override
-  String get channelsWhatsappOldAnew => 'Link again instead';
+  String get channelsWhatsappOldAnew => 'Raději propojit znovu';
 
   @override
-  String get channelsWhatsappOldLeaveTitle => 'Leave the old link?';
+  String get channelsWhatsappOldLeaveTitle => 'Opustit staré propojení?';
 
   @override
   String get channelsWhatsappOldLeaveText =>
-      'It is not offered again. Its keys stay on this phone until you delete the data of version 1 in the storage settings.';
+      'Už se nebude nabízet. Jeho klíče zůstanou v tomto telefonu, dokud v nastavení úložiště nesmažete data verze 1.';
 
   @override
-  String get channelsWhatsappOldLeave => 'Leave it';
+  String get channelsWhatsappOldLeave => 'Opustit';
 
   @override
-  String get channelsWhatsappWhose => 'Whose number is it?';
+  String get channelsWhatsappWhose => 'Čí je to číslo?';
 
   @override
-  String get channelsWhatsappSelf => 'My own number';
+  String get channelsWhatsappSelf => 'Moje vlastní číslo';
 
   @override
   String get channelsWhatsappSelfText =>
-      'You write to your agent in your chat with yourself. It doesn’t see your other chats, and nobody else gets an answer.';
+      'Píšete agentovi v chatu sami se sebou. Vaše ostatní chaty nevidí a nikdo jiný odpověď nedostane.';
 
   @override
-  String get channelsWhatsappOther => 'A number for the agent';
+  String get channelsWhatsappOther => 'Číslo pro agenta';
 
   @override
   String get channelsWhatsappOtherText =>
-      'For example from a second SIM card. People write to it, and you decide who gets an answer.';
+      'Například z druhé SIM karty. Lidé na něj píšou a vy rozhodujete, kdo dostane odpověď.';
 
   @override
-  String get channelsWhatsappRisk => 'Know the risk';
+  String get channelsWhatsappRisk => 'Znejte riziko';
 
   @override
   String get channelsWhatsappRiskText =>
-      'WhatsApp does not allow unofficial programs like this one, and it may block a number that uses one. Don’t link a number you can’t do without.';
+      'WhatsApp nepovoluje neoficiální programy, jako je tento, a může zablokovat číslo, které takový používá. Nepropojujte číslo, bez kterého se neobejdete.';
 
   @override
-  String get channelsWhatsappPhone => 'The number';
+  String get channelsWhatsappPhone => 'Číslo';
 
   @override
   String get channelsWhatsappPhoneText =>
-      'With + and the country code. It must already be set up in WhatsApp on a phone.';
+      'Se znakem + a předvolbou země. Už musí být nastavené ve WhatsApp v nějakém telefonu.';
 
   @override
-  String get channelsWhatsappGetCode => 'Get a code';
+  String get channelsWhatsappGetCode => 'Získat kód';
 
   @override
-  String get channelsWhatsappUseQr => 'WhatsApp is on another phone';
+  String get channelsWhatsappUseQr => 'WhatsApp je v jiném telefonu';
 
   @override
-  String get channelsWhatsappUseQrText => 'Scan a QR code with it instead';
+  String get channelsWhatsappUseQrText => 'Raději jím naskenujte QR kód';
 
   @override
-  String get channelsWhatsappUseCode => 'WhatsApp is on this phone';
+  String get channelsWhatsappUseCode => 'WhatsApp je v tomto telefonu';
 
   @override
-  String get channelsWhatsappUseCodeText => 'Type a code there instead';
+  String get channelsWhatsappUseCodeText => 'Raději tam zadejte kód';
 
   @override
-  String get channelsWhatsappCode => 'Enter this code in WhatsApp';
+  String get channelsWhatsappCode => 'Zadejte tento kód ve WhatsApp';
 
   @override
   String channelsWhatsappCodeLabel(String code) {
-    return 'The code: $code';
+    return 'Kód: $code';
   }
 
   @override
-  String get channelsWhatsappCopy => 'Copy the code and open WhatsApp';
+  String get channelsWhatsappCopy => 'Zkopírovat kód a otevřít WhatsApp';
 
   @override
   String get channelsWhatsappMissing =>
-      'WhatsApp did not open. Open it yourself; the code is copied.';
+      'WhatsApp se neotevřel. Otevřete ho sami; kód je zkopírovaný.';
 
   @override
-  String get channelsWhatsappScan => 'Scan this with WhatsApp';
+  String get channelsWhatsappScan => 'Naskenujte toto ve WhatsApp';
 
   @override
-  String get channelsWhatsappScanLabel => 'QR code to link this phone';
+  String get channelsWhatsappScanLabel =>
+      'QR kód pro propojení tohoto telefonu';
 
   @override
-  String get channelsWhatsappScanText =>
-      'The picture changes by itself now and then.';
+  String get channelsWhatsappScanText => 'Obrázek se občas sám změní.';
 
   @override
-  String get channelsWhatsappOpenDevices => 'Open “Linked devices”';
+  String get channelsWhatsappOpenDevices => 'Otevřete „Propojená zařízení“';
 
   @override
   String get channelsWhatsappOpenDevicesText =>
-      'It is in the settings of WhatsApp, or in the menu with the three dots. WhatsApp may also send a notification that leads there.';
+      'Je to v nastavení WhatsApp nebo v nabídce se třemi tečkami. WhatsApp může také poslat oznámení, které tam vede.';
 
   @override
   String get channelsWhatsappByNumber =>
-      'Choose “Link with phone number instead”';
+      'Vyberte „Propojit pomocí telefonního čísla“';
 
   @override
   String get channelsWhatsappByNumberText =>
-      'First tap “Link a device”. The other choice is below the camera.';
+      'Nejdřív klepněte na „Propojit zařízení“. Tahle druhá možnost je pod obrazem z fotoaparátu.';
 
   @override
-  String get channelsWhatsappByCamera => 'Tap “Link a device”';
+  String get channelsWhatsappByCamera => 'Klepněte na „Propojit zařízení“';
 
   @override
   String get channelsWhatsappByCameraText =>
-      'Then point the camera at the picture above.';
+      'Potom namiřte fotoaparát na obrázek výše.';
 
   @override
-  String get channelsWhatsappPaste => 'Enter the code';
+  String get channelsWhatsappPaste => 'Zadejte kód';
 
   @override
   String get channelsWhatsappPasteText =>
-      'Then come back here. It connects within a few seconds.';
+      'Potom se vraťte sem. Připojí se během několika sekund.';
 
   @override
-  String get channelsWhatsappAsking => 'Asking WhatsApp for a code…';
+  String get channelsWhatsappAsking => 'Žádost o kód u WhatsApp…';
 
   @override
-  String get channelsWhatsappWaiting => 'Waiting for WhatsApp…';
+  String get channelsWhatsappWaiting => 'Čeká se na WhatsApp…';
 
   @override
-  String get channelsWhatsappConfirming =>
-      'WhatsApp has confirmed. Connecting…';
+  String get channelsWhatsappConfirming => 'WhatsApp potvrdil. Připojování…';
 
   @override
-  String get channelsWhatsappNewCode => 'Get a new code';
+  String get channelsWhatsappNewCode => 'Získat nový kód';
 
   @override
   String get channelsConnect => 'Připojit';
@@ -3465,20 +3466,20 @@ class WordsCs extends Words {
       'Token a seznam těch, kdo smějí psát, se smažou z tohoto telefonu. Chaty zůstanou.';
 
   @override
-  String get channelsLinkAgain => 'Link again';
+  String get channelsLinkAgain => 'Propojit znovu';
 
   @override
-  String get channelsUnlink => 'Unlink this phone';
+  String get channelsUnlink => 'Odpojit tento telefon';
 
   @override
-  String get channelsUnlinkTitle => 'Unlink this phone?';
+  String get channelsUnlinkTitle => 'Odpojit tento telefon?';
 
   @override
   String get channelsUnlinkText =>
-      'WhatsApp forgets this phone, and this phone forgets who may write. Your agent no longer answers there. Chats stay.';
+      'WhatsApp zapomene tento telefon a tento telefon zapomene, kdo smí psát. Váš agent tam přestane odpovídat. Chaty zůstanou.';
 
   @override
-  String get channelsUnlinkNow => 'Unlink';
+  String get channelsUnlinkNow => 'Odpojit';
 
   @override
   String get channelsMe => 'To jsem já';
@@ -3570,28 +3571,28 @@ class WordsCs extends Words {
 
   @override
   String get channelsProgressText =>
-      'Zatímco agent pracuje, řádek v chatu říká, co dělá';
+      'Co agent píše, zatímco pracuje, se zobrazuje v chatu a zůstává tam';
 
   @override
-  String get channelsReadReceipts => 'Show what it has read';
+  String get channelsReadReceipts => 'Ukazovat, co přečetl';
 
   @override
   String get channelsReadReceiptsText =>
-      'People see it on the messages your agent answers';
+      'Lidé to vidí u zpráv, na které váš agent odpovídá';
 
   @override
-  String get channelsSigned => 'Name above its answers';
+  String get channelsSigned => 'Jméno nad odpověďmi agenta';
 
   @override
   String get channelsSignedText =>
-      'Without it, answers look as if you wrote them yourself';
+      'Bez něj vypadají odpovědi, jako byste je psali sami';
 
   @override
-  String get channelsVoiceReplies => 'Answer voice notes aloud';
+  String get channelsVoiceReplies => 'Na hlasové zprávy odpovídat hlasem';
 
   @override
   String get channelsVoiceRepliesText =>
-      'A voice note also gets a voice message back, in the voice of this phone';
+      'Na hlasovou zprávu přijde zpět také hlasová zpráva, namluvená hlasem tohoto telefonu';
 
   @override
   String channelsDetails(String message) {
@@ -3679,7 +3680,7 @@ class WordsCs extends Words {
 
   @override
   String get channelsFirstWhatsapp =>
-      'From your own phone, write any message to this number. It then appears here. Tap “This is me” next to it.';
+      'Ze svého telefonu napište na toto číslo jakoukoli zprávu. Ta se pak objeví tady. Klepněte vedle ní na „To jsem já“.';
 
   @override
   String channelsFirstOpen(String messenger) {
@@ -3687,14 +3688,14 @@ class WordsCs extends Words {
   }
 
   @override
-  String get channelsFirstSelf => 'Write to your agent';
+  String get channelsFirstSelf => 'Napište agentovi';
 
   @override
   String get channelsFirstSelfText =>
-      'In WhatsApp, open the chat with yourself and write there. Your agent answers in it.';
+      'Ve WhatsApp otevřete chat sami se sebou a pište tam. Váš agent v něm odpovídá.';
 
   @override
-  String get channelsFirstSelfOpen => 'Open the chat with yourself';
+  String get channelsFirstSelfOpen => 'Otevřít chat se sebou';
 
   @override
   String channelsRemoved(String name) {
@@ -3763,7 +3764,7 @@ class WordsCs extends Words {
       'Se znakem + a kódem země. U někoho, kdo své číslo skrývá, stačí zpráva: kdo ji napsal, se pak objeví tady.';
 
   @override
-  String get channelsFindWhatsapp => 'With + and the country code.';
+  String get channelsFindWhatsapp => 'Se znakem + a předvolbou země.';
 
   @override
   String get channelsFindTelegramGroup =>
@@ -3783,7 +3784,7 @@ class WordsCs extends Words {
 
   @override
   String get channelsFindWhatsappGroup =>
-      'WhatsApp does not show the ID of a group. It is easier to add the number to the group and to mention it there: the group then appears here and in the inbox.';
+      'WhatsApp neukazuje ID skupiny. Snazší je přidat číslo do skupiny a tam ho zmínit: skupina se pak objeví tady a v doručených.';
 
   @override
   String get channelsNotTelegramPerson =>
@@ -3813,7 +3814,7 @@ class WordsCs extends Words {
   String get channelsNotSignalGroup => 'ID skupiny začíná na „group.“';
 
   @override
-  String get channelsNotWhatsappGroup => 'The ID of a group ends with “@g.us”.';
+  String get channelsNotWhatsappGroup => 'ID skupiny končí na „@g.us“.';
 
   @override
   String get channelsNotId => 'ID neobsahuje mezery.';
@@ -3945,26 +3946,26 @@ class WordsCs extends Words {
 
   @override
   String channelsFaultLinkEnded(String messenger) {
-    return 'This phone is not linked to $messenger any more. Link it again, and your agent answers there as before.';
+    return 'Tento telefon už není propojený s aplikací $messenger. Propojte ho znovu a váš agent tam bude odpovídat jako dřív.';
   }
 
   @override
   String channelsFaultLinkExpired(String messenger) {
-    return '$messenger did not confirm the link in time. Get a new code and try again.';
+    return '$messenger nepotvrdil propojení včas. Získejte nový kód a zkuste to znovu.';
   }
 
   @override
   String channelsFaultBlocked(String messenger) {
-    return '$messenger has blocked this number. Open it on the phone with this number: it says why, and lets you ask for a review.';
+    return '$messenger zablokoval toto číslo. Otevřete aplikaci v telefonu s tímto číslem: uvidíte tam důvod a můžete požádat o přezkoumání.';
   }
 
   @override
   String get channelsFaultLinkUsed =>
-      'Another program uses the link of this phone. Link this phone again.';
+      'Propojení tohoto telefonu používá jiný program. Propojte telefon znovu.';
 
   @override
   String channelsFaultNetwork(String messenger) {
-    return 'Something in this network answers in place of $messenger. Try another network.';
+    return 'Něco v této síti odpovídá místo aplikace $messenger. Zkuste jinou síť.';
   }
 
   @override
@@ -4838,48 +4839,48 @@ class WordsCs extends Words {
   String get chatEditing => 'Vše po této zprávě bude odebráno.';
 
   @override
-  String get chatAudience => 'Who gets the answer';
+  String get chatAudience => 'Kdo dostane odpověď';
 
   @override
-  String get chatOnlyHere => 'Answer only here';
+  String get chatOnlyHere => 'Odpovědět jen zde';
 
   @override
   String chatOnlyHereText(String messenger) {
-    return '$messenger gets neither your message nor the answer.';
+    return '$messenger nedostane ani vaši zprávu, ani odpověď.';
   }
 
   @override
   String chatAlsoTo(String name, String messenger) {
-    return 'Answer also to $name on $messenger';
+    return 'Odpovědět i do: $name ($messenger)';
   }
 
   @override
   String chatAlsoToChat(String messenger) {
-    return 'Answer also to this chat on $messenger';
+    return 'Odpovědět i do tohoto chatu v aplikaci $messenger';
   }
 
   @override
   String get chatAlsoToText =>
-      'The answer is sent there. Your message stays here.';
+      'Odpověď se odešle tam. Vaše zpráva zůstane zde.';
 
   @override
   String chatNotDelivered(String messenger, String reason) {
-    return 'Not sent to $messenger: $reason';
+    return 'Do aplikace $messenger neodesláno: $reason';
   }
 
   @override
   String chatNotDeliveredPlain(String messenger) {
-    return 'Not sent to $messenger.';
+    return 'Do aplikace $messenger neodesláno.';
   }
 
   @override
   String chatMaybeDelivered(String messenger) {
-    return 'May not have arrived on $messenger. Look there before you send it again.';
+    return 'Do aplikace $messenger možná nedorazila. Podívejte se tam, než ji pošlete znovu.';
   }
 
   @override
   String chatDeliveryWaits(String messenger) {
-    return 'Not sent yet: $messenger is not connected. It is sent as soon as it is.';
+    return 'Zatím neodesláno: $messenger není připojen. Odešle se, jakmile bude.';
   }
 
   @override
@@ -4961,16 +4962,16 @@ class WordsCs extends Words {
   }
 
   @override
-  String get chatIdeaMeet => 'Get to know me';
+  String get chatIdeaMeet => 'Poznej mě';
 
   @override
   String chatIdeaMeetMore(String agent) {
-    return '$agent asks a few things and remembers them';
+    return '$agent se na pár věcí zeptá a zapamatuje si je';
   }
 
   @override
   String get chatIdeaMeetSaid =>
-      'Get to know me. Ask me a few short questions, one at a time: what to call me, what I do, what I would like help with, and how you should talk to me. Save what I tell you about myself in your memory, and stop when I have had enough.';
+      'Poznej mě. Polož mi pár krátkých otázek, vždy jen jednu: jak mi máš říkat, co dělám, s čím chci pomoct a jak se mnou máš mluvit. Ulož si do paměti, co ti o sobě řeknu, a přestaň, až toho budu mít dost.';
 
   @override
   String get chatIdeaDay => 'Naplánovat den';
@@ -5142,17 +5143,16 @@ class WordsCs extends Words {
   }
 
   @override
-  String get chatCommandStop => 'Stop command';
+  String get chatCommandStop => 'Zastavit příkaz';
 
   @override
-  String get chatCommandAnswer => 'Your answer';
+  String get chatCommandAnswer => 'Vaše odpověď';
 
   @override
-  String get chatCommandHelp =>
-      'What you type goes to the command, not to the agent.';
+  String get chatCommandHelp => 'Co napíšete, jde do příkazu, ne agentovi.';
 
   @override
-  String get chatCommandDone => 'Done typing';
+  String get chatCommandDone => 'Dopsáno';
 
   @override
   String get chatsPinned => 'Připnuté';
@@ -5252,7 +5252,7 @@ class WordsCs extends Words {
 
   @override
   String get chatsNoAgentText =>
-      'Agent může žít v tomto telefonu, nebo na počítači, který už máte.';
+      'Nastavte agenta v tomto telefonu. Odpovídá tady a ve vašich komunikačních aplikacích.';
 
   @override
   String get chatsNoAgentAction => 'Nastavit agenta';
@@ -5338,25 +5338,25 @@ class WordsCs extends Words {
       'Archivací chat uklidíte a nepřijdete o něj.';
 
   @override
-  String get chatsNewsTitle => 'Your phone is a server now';
+  String get chatsNewsTitle => 'Váš telefon je teď server';
 
   @override
   String get chatsNewsAlways =>
-      'Your agents answer in WhatsApp and other messengers, also while the app is closed.';
+      'Vaši agenti odpovídají ve WhatsApp a dalších komunikačních aplikacích, i když je aplikace zavřená.';
 
   @override
   String get chatsNewsOpen =>
-      'Your agents answer in WhatsApp and other messengers while the app is open.';
+      'Vaši agenti odpovídají ve WhatsApp a dalších komunikačních aplikacích, když je aplikace otevřená.';
 
   @override
   String get chatsNewsApps =>
-      'They can also use the other apps on your phone, if you allow it.';
+      'Mohou také používat další aplikace v telefonu, pokud to povolíte.';
 
   @override
-  String get chatsNewsServer => 'Open Server';
+  String get chatsNewsServer => 'Otevřít „Server“';
 
   @override
-  String get chatsNewsWhatsapp => 'Go on with WhatsApp';
+  String get chatsNewsWhatsapp => 'Pokračovat s WhatsApp';
 
   @override
   String get deedReadFileNow => 'Čte soubor';
@@ -5480,14 +5480,14 @@ class WordsCs extends Words {
   }
 
   @override
-  String get deedDownloadFileNow => 'Downloading a file';
+  String get deedDownloadFileNow => 'Stahuje soubor';
 
   @override
-  String get deedDownloadFileDone => 'Downloaded a file';
+  String get deedDownloadFileDone => 'Soubor stažen';
 
   @override
   String deedDownloadFileAsk(String agent) {
-    return '$agent wants to download a file';
+    return '$agent chce stáhnout soubor';
   }
 
   @override
@@ -5579,25 +5579,25 @@ class WordsCs extends Words {
   }
 
   @override
-  String get deedFindSkillsNow => 'Looking for skills';
+  String get deedFindSkillsNow => 'Hledá dovednosti';
 
   @override
-  String get deedFindSkillsDone => 'Looked for skills';
+  String get deedFindSkillsDone => 'Dovednosti vyhledány';
 
   @override
   String deedFindSkillsAsk(String agent) {
-    return '$agent wants to look for skills';
+    return '$agent chce vyhledat dovednosti';
   }
 
   @override
-  String get deedInstallSkillNow => 'Installing a skill';
+  String get deedInstallSkillNow => 'Instaluje dovednost';
 
   @override
-  String get deedInstallSkillDone => 'Installed a skill';
+  String get deedInstallSkillDone => 'Dovednost nainstalována';
 
   @override
   String deedInstallSkillAsk(String agent) {
-    return '$agent wants to install a skill';
+    return '$agent chce nainstalovat dovednost';
   }
 
   @override
@@ -5634,25 +5634,25 @@ class WordsCs extends Words {
   }
 
   @override
-  String get deedReadAgentsNow => 'Looking at the agents';
+  String get deedReadAgentsNow => 'Prohlíží si agenty';
 
   @override
-  String get deedReadAgentsDone => 'Looked at the agents';
+  String get deedReadAgentsDone => 'Agenti prohlédnuti';
 
   @override
   String deedReadAgentsAsk(String agent) {
-    return '$agent wants to see your agents';
+    return '$agent chce vidět vaše agenty';
   }
 
   @override
-  String get deedChangeAgentsNow => 'Changing your agents';
+  String get deedChangeAgentsNow => 'Mění vaše agenty';
 
   @override
-  String get deedChangeAgentsDone => 'Changed your agents';
+  String get deedChangeAgentsDone => 'Vaši agenti změněni';
 
   @override
   String deedChangeAgentsAsk(String agent) {
-    return '$agent wants to change your agents';
+    return '$agent chce změnit vaše agenty';
   }
 
   @override
@@ -6451,11 +6451,11 @@ class WordsCs extends Words {
       'Pokud nic nechybí, můžete je smazat a uvolnit místo.';
 
   @override
-  String get inboxOldWhatsapp => 'Go on with the WhatsApp of version 1';
+  String get inboxOldWhatsapp => 'Pokračovat s WhatsApp z verze 1';
 
   @override
   String inboxOldWhatsappText(String number) {
-    return 'The link to $number is still on this phone.';
+    return 'Propojení s číslem $number je stále v tomto telefonu.';
   }
 
   @override
@@ -6901,15 +6901,15 @@ class WordsCs extends Words {
   String get lendingDeniedText => 'Změňte to v nastavení telefonu.';
 
   @override
-  String get lendingSwitchOff => 'Off';
+  String get lendingSwitchOff => 'Vyp.';
 
   @override
   String get lendingSwitchLocked =>
-      'Tap here, then turn FlutterClaw on. If your phone refuses because the app is not from a store, come back and tap here again: in the menu at the top, choose “Allow restricted settings”. Then turn FlutterClaw on.';
+      'Klepněte sem a potom zapněte FlutterClaw. Pokud to telefon odmítne, protože aplikace není z obchodu, vraťte se a klepněte sem znovu: v nabídce nahoře vyberte „Povolit omezená nastavení“. Potom zapněte FlutterClaw.';
 
   @override
   String get lendingSwitchBlocked =>
-      'Advanced Protection of your phone doesn’t allow it.';
+      'Pokročilá ochrana vašeho telefonu to nedovoluje.';
 
   @override
   String get lendingSystemSettings => 'Otevřít nastavení telefonu';
@@ -7758,7 +7758,7 @@ class WordsCs extends Words {
 
   @override
   String get machinesFindPhoneOpen =>
-      'Na druhém telefonu otevřete nastavení, pak „Tento telefon“ a pak „Kdo smí používat tento telefon“.';
+      'Na druhém telefonu otevřete „Server“ a pak „Kdo má přístup“.';
 
   @override
   String get machinesFindPhoneReach => 'Zvolte „Stejná Wi-Fi nebo VPN“.';
@@ -7895,11 +7895,11 @@ class WordsCs extends Words {
   String get noticeServiceNoLinks => 'Teď není nic připojeno.';
 
   @override
-  String get noticeServicePaused => 'Your agents are paused';
+  String get noticeServicePaused => 'Vaši agenti jsou pozastavení';
 
   @override
   String get noticeServicePausedText =>
-      'Something went wrong. FlutterClaw tries again by itself.';
+      'Něco se pokazilo. FlutterClaw to zkusí znovu sám.';
 
   @override
   String get noticeServiceWorking => 'Agent ještě pracuje';
@@ -7923,56 +7923,56 @@ class WordsCs extends Words {
 
   @override
   String get noticeStoppedRetryText =>
-      'Something went wrong on this phone. FlutterClaw tries again by itself. Open it to see more.';
+      'V tomto telefonu se něco pokazilo. FlutterClaw to zkusí znovu sám. Otevřete ho a uvidíte víc.';
 
   @override
-  String get noticeOutage => 'Your agents were off';
+  String get noticeOutage => 'Vaši agenti byli vypnutí';
 
   @override
   String noticeOutagePhone(String from, String to) {
-    return 'From $from to $to, because the phone was off.';
+    return 'Od $from do $to, protože byl telefon vypnutý.';
   }
 
   @override
   String noticeOutageUpdate(String from, String to) {
-    return 'From $from to $to, because the app was updated.';
+    return 'Od $from do $to, protože se aplikace aktualizovala.';
   }
 
   @override
   String noticeOutageMemory(String from, String to) {
-    return 'From $from to $to, because the phone needed the memory for other apps.';
+    return 'Od $from do $to, protože telefon potřeboval paměť pro jiné aplikace.';
   }
 
   @override
   String noticeOutageFailure(String from, String to) {
-    return 'From $from to $to, because the app stopped working.';
+    return 'Od $from do $to, protože aplikace přestala fungovat.';
   }
 
   @override
   String noticeOutageSystem(String from, String to) {
-    return 'From $from to $to, because Android ended the app and gave no reason.';
+    return 'Od $from do $to, protože Android aplikaci ukončil a neuvedl důvod.';
   }
 
   @override
   String noticeOutageUnknown(String from, String to) {
-    return 'From $from to $to. Android gave no reason.';
+    return 'Od $from do $to. Android neuvedl důvod.';
   }
 
   @override
   String noticeMessenger(String name) {
-    return '$name doesn’t work';
+    return '$name nefunguje';
   }
 
   @override
   String get noticeMessengerText =>
-      'Nobody gets an answer there until you have looked at it. Open FlutterClaw to see what is wrong.';
+      'Nikdo tam nedostane odpověď, dokud se na to nepodíváte. Otevřete FlutterClaw a zjistěte, co je špatně.';
 
   @override
   String get noticeUnreachable => 'Vaši agenti nejsou dostupní';
 
   @override
   String get noticeUnreachableText =>
-      'Android teď FlutterClaw nedovolí spustit se samotný. Otevřete aplikaci jednou a agenti budou zase dostupní.';
+      'Android teď FlutterClaw nedovolí spustit se samotný. Zkusí to později. Když aplikaci jednou otevřete, agenti budou hned dostupní.';
 
   @override
   String get phoneReady => 'Připraveno';
@@ -7985,7 +7985,7 @@ class WordsCs extends Words {
 
   @override
   String phoneMovingInWhy(String percent) {
-    return 'Hotovo: $percent. Nechte aplikaci otevřenou. Mezitím můžete používat jiné počítače.';
+    return 'Hotovo: $percent. Nechte aplikaci otevřenou.';
   }
 
   @override
@@ -8707,21 +8707,21 @@ class WordsCs extends Words {
 
   @override
   String get phoneLinuxNotHereWhy =>
-      'iOS nedovoluje aplikacím spouštět jiné programy. Připojte počítač s Hermes nebo OpenClaw: tamní agenti mají všechno, co potřebují.';
+      'iOS nedovoluje aplikacím spouštět jiné programy. Vaši agenti pracují se soubory, webem a vším ostatním i bez nich.';
 
   @override
   String get phoneLinuxCannot => 'V tomto telefonu to nejde';
 
   @override
   String get phoneLinuxCannotWhy =>
-      'Tento telefon ho nezvládne spustit. Připojte počítač s Hermes nebo OpenClaw: tamní agenti mají všechno, co potřebují.';
+      'Tento telefon ho nezvládne spustit. Vaši agenti pracují se soubory, webem a vším ostatním i bez něj.';
 
   @override
   String get phoneLinuxLeftOut => 'V aplikaci z Google Play není';
 
   @override
   String get phoneLinuxLeftOutWhy =>
-      'Google Play nedovoluje aplikacím spouštět programy, které nejsou jejich součástí. Připojte počítač s Hermes nebo OpenClaw: tamní agenti mají všechno, co potřebují.';
+      'Google Play nedovoluje aplikacím spouštět programy, které nejsou jejich součástí. Plná edice FlutterClaw to umí. Je na stránce projektu na GitHub, ne v obchodě.';
 
   @override
   String get pickModel => 'Model';
@@ -9513,7 +9513,7 @@ class WordsCs extends Words {
 
   @override
   String get routinesLateElsewhere =>
-      'Pokud musí být něco přesně načas, svěřte to agentovi na počítači, který je stále zapnutý.';
+      'Pokud musí být něco přesně načas, nechte telefon na nabíječce s otevřeným režimem serveru.';
 
   @override
   String get routinesWaitBattery => 'Čeká na baterii';
@@ -9530,11 +9530,11 @@ class WordsCs extends Words {
       'Telefon je příliš horký. Rutina se spustí sama, až vychladne.';
 
   @override
-  String get routinesWaitNetwork => 'Waits for the network';
+  String get routinesWaitNetwork => 'Čeká na síť';
 
   @override
   String get routinesWaitNetworkMore =>
-      'This phone has no network. The routine starts by itself when it has one again.';
+      'Tento telefon nemá síť. Rutina se spustí sama, až ji zase bude mít.';
 
   @override
   String get routinesWaitBusy => 'Čeká, až bude mít agent čas';
@@ -9598,55 +9598,54 @@ class WordsCs extends Words {
       'Tento agent nemá žádné nástroje, které by se musely ptát.';
 
   @override
-  String get routinesApps => 'Other apps it may use';
+  String get routinesApps => 'Jiné aplikace, které smí používat';
 
   @override
   String get routinesAppsMore =>
-      'It uses only the apps you choose here or always allow, and writes only to people you name. It never pays for anything. If the phone is locked with a PIN, it can’t use other apps.';
+      'Používá jen aplikace, které tady vyberete nebo které máte povolené vždy, a píše jen lidem, které uvedete. Nikdy za nic neplatí. Pokud je telefon zamčený kódem PIN, nemůže jiné aplikace používat.';
 
   @override
-  String get routinesAppsUse =>
-      'It reads, taps and types there without asking you.';
+  String get routinesAppsUse => 'Čte, klepá a píše tam bez ptaní.';
 
   @override
   String routinesAppsWrite(String person, String app) {
-    return 'Write to $person in $app';
+    return 'Psát do chatu $person v aplikaci $app';
   }
 
   @override
-  String get routinesAppsAdd => 'Choose an app';
+  String get routinesAppsAdd => 'Vybrat aplikaci';
 
   @override
   String routinesAppsAddWhom(String app) {
-    return 'Let it write to somebody in $app';
+    return 'Nechat ji někomu psát v aplikaci $app';
   }
 
   @override
   String routinesAppsWhom(String app) {
-    return 'Who may it write to in $app?';
+    return 'Komu smí psát v aplikaci $app?';
   }
 
   @override
   String get routinesAppsWhomMore =>
-      'Enter the name of the chat exactly as the app shows it.';
+      'Zadejte název chatu přesně tak, jak ho ukazuje aplikace.';
 
   @override
-  String get routinesAppsWhomDone => 'Allow';
+  String get routinesAppsWhomDone => 'Povolit';
 
   @override
-  String get routinesAppsSearch => 'Search apps';
+  String get routinesAppsSearch => 'Hledat aplikace';
 
   @override
-  String get routinesAppsNothing => 'No app with this name';
+  String get routinesAppsNothing => 'Žádná aplikace s tímto názvem';
 
   @override
   String routinesAppsUsing(String app) {
-    return 'using $app';
+    return 'používat aplikaci $app';
   }
 
   @override
   String routinesAppsWriting(String person, String app) {
-    return 'writing to $person in $app';
+    return 'psát do chatu $person v aplikaci $app';
   }
 
   @override
@@ -9726,7 +9725,7 @@ class WordsCs extends Words {
 
   @override
   String get routinesMayNoMessenger =>
-      'Zatím není připojena žádná komunikační aplikace. Připojte ji v nastavení, v části „Tento telefon“.';
+      'Zatím není připojena žádná komunikační aplikace. Připojte ji na stránce „Server“.';
 
   @override
   String get routinesMayNeeded => 'Tento příklad to potřebuje';
@@ -9894,90 +9893,90 @@ class WordsCs extends Words {
   String get routinesEndsNumber => 'Po určitém počtu spuštění…';
 
   @override
-  String get routinesKindEvent => 'When something happens';
+  String get routinesKindEvent => 'Když se něco stane';
 
   @override
-  String get routinesWaitsFor => 'Waits for';
+  String get routinesWaitsFor => 'Čeká na';
 
   @override
-  String get routinesKindPage => 'A web page changes';
+  String get routinesKindPage => 'Změna webové stránky';
 
   @override
-  String get routinesKindFile => 'A file changes';
+  String get routinesKindFile => 'Změna souboru';
 
   @override
-  String get routinesKindMessage => 'A message comes';
+  String get routinesKindMessage => 'Příchod zprávy';
 
   @override
-  String get routinesKindArrive => 'You arrive somewhere';
+  String get routinesKindArrive => 'Váš příchod na místo';
 
   @override
-  String get routinesKindLeave => 'You leave a place';
+  String get routinesKindLeave => 'Váš odchod z místa';
 
   @override
-  String get routinesKindWebhook => 'A program calls';
+  String get routinesKindWebhook => 'Zavolání programem';
 
   @override
-  String get routinesPage => 'Page';
+  String get routinesPage => 'Stránka';
 
   @override
   String get routinesPageMissing =>
-      'Type the address of a page, such as example.com/news.';
+      'Zadejte adresu stránky, například example.com/news.';
 
   @override
-  String get routinesFile => 'File';
+  String get routinesFile => 'Soubor';
 
   @override
   String get routinesFileMissing =>
-      'Type which file of the agent, such as notes/shopping.md.';
+      'Zadejte, který soubor agenta, například notes/shopping.md.';
 
   @override
-  String get routinesOnlyWith => 'Only with';
+  String get routinesOnlyWith => 'Jen s';
 
   @override
-  String get routinesOnlyWithHint => 'Any text';
+  String get routinesOnlyWithHint => 'Jakýkoli text';
 
   @override
-  String get routinesLooks => 'Looks';
+  String get routinesLooks => 'Kontroluje';
 
   @override
-  String get routinesMessenger => 'Messenger';
+  String get routinesMessenger => 'Komunikační aplikace';
 
   @override
-  String get routinesAnyMessenger => 'Any';
+  String get routinesAnyMessenger => 'Libovolná';
 
   @override
-  String get routinesOnlyChat => 'Only this chat';
+  String get routinesOnlyChat => 'Jen tento chat';
 
   @override
-  String get routinesAnyChat => 'Any chat';
+  String get routinesAnyChat => 'Libovolný chat';
 
   @override
-  String get routinesPlaceName => 'Name of the place';
+  String get routinesPlaceName => 'Název místa';
 
   @override
-  String get routinesPlaceNameHint => 'Home';
+  String get routinesPlaceNameHint => 'Domov';
 
   @override
-  String get routinesWhere => 'Latitude, longitude';
+  String get routinesWhere => 'Zeměpisná šířka, délka';
 
   @override
   String get routinesWhereMissing =>
-      'Copy the two numbers from a map app, or use where the phone is now.';
+      'Zkopírujte dvě čísla z mapové aplikace, nebo použijte aktuální polohu telefonu.';
 
   @override
-  String get routinesWhereNow => 'Use where the phone is now';
+  String get routinesWhereNow => 'Použít aktuální polohu telefonu';
 
   @override
   String get routinesWhereNotAllowed =>
-      'FlutterClaw may not see where the phone is. Allow the location in the settings of the phone.';
+      'FlutterClaw nesmí zjistit, kde telefon je. Povolte polohu v nastavení telefonu.';
 
   @override
   String get routinesWhereUnknown =>
-      'The phone doesn’t know where it is. Try again near a window or outside.';
+      'Telefon neví, kde je. Zkuste to znovu u okna nebo venku.';
 
   @override
-  String get routinesWithin => 'Within';
+  String get routinesWithin => 'V okruhu';
 
   @override
   String routinesMeters(String count) {
@@ -9991,139 +9990,140 @@ class WordsCs extends Words {
 
   @override
   String get routinesCostLooks =>
-      'The phone looks by itself and asks the agent only when something new is there. Each look uses a little battery and data. While the app is closed, looks can come later.';
+      'Telefon kontroluje sám a agenta se ptá, jen když je tam něco nového. Každá kontrola spotřebuje trochu baterie a dat. Když je aplikace zavřená, kontroly se mohou opozdit.';
 
   @override
   String get routinesCostMessage =>
-      'Messages from people who may write to your agents count. The agent is asked each time one fits, so be precise in a busy chat.';
+      'Počítají se zprávy od lidí, kteří smějí psát vašim agentům. Agent se ptá pokaždé, když některá vyhovuje, takže v rušném chatu buďte přesní.';
 
   @override
   String get routinesCostPlace =>
-      'The phone itself notices the place, so this uses little battery, but it can take some minutes. It works only if FlutterClaw may always use the exact location. The phone asks when you save.';
+      'Telefon si místa všimne sám, takže to spotřebuje málo baterie, ale může to trvat několik minut. Funguje to jen tehdy, když FlutterClaw smí vždy používat přesnou polohu. Telefon se zeptá při ukládání.';
 
   @override
   String get routinesCostCharger =>
-      'This uses no battery. While the app is closed, it is noticed when FlutterClaw runs again.';
+      'Nespotřebovává to baterii. Když je aplikace zavřená, všimne si toho, až FlutterClaw zase poběží.';
 
   @override
   String get routinesCostWebhook =>
-      'You find the address and the key on the page of the routine after you save it. This uses no battery, but others reach the phone only while it is available.';
+      'Adresu a klíč najdete po uložení na stránce rutiny. Nespotřebovává to baterii, ale ostatní se k telefonu dostanou, jen když je dostupný.';
 
   @override
   String routinesOnChange(String what) {
-    return 'When $what changes';
+    return 'Když se změní $what';
   }
 
   @override
   String routinesOnText(String text, String what) {
-    return 'When “$text” appears in $what';
+    return 'Když se v $what objeví „$text“';
   }
 
   @override
-  String get routinesOnMessage => 'When a message comes';
+  String get routinesOnMessage => 'Když přijde zpráva';
 
   @override
   String routinesOnMessageWith(String text) {
-    return 'When a message with “$text” comes';
+    return 'Když přijde zpráva s textem „$text“';
   }
 
   @override
   String routinesOnMessageIn(String messenger) {
-    return 'When a message comes in $messenger';
+    return 'Když přijde zpráva v aplikaci $messenger';
   }
 
   @override
   String routinesOnMessageInWith(String messenger, String text) {
-    return 'When a message with “$text” comes in $messenger';
+    return 'Když v aplikaci $messenger přijde zpráva s textem „$text“';
   }
 
   @override
   String routinesOnArrive(String place) {
-    return 'When you arrive: $place';
+    return 'Když dorazíte na místo: $place';
   }
 
   @override
-  String get routinesOnArriveSomewhere => 'When you arrive at a place';
+  String get routinesOnArriveSomewhere => 'Když dorazíte na určité místo';
 
   @override
   String routinesOnLeave(String place) {
-    return 'When you leave: $place';
+    return 'Když odejdete z místa: $place';
   }
 
   @override
-  String get routinesOnLeaveSomewhere => 'When you leave a place';
+  String get routinesOnLeaveSomewhere => 'Když odejdete z určitého místa';
 
   @override
-  String get routinesOnCharger => 'When the phone starts charging';
+  String get routinesOnCharger => 'Když se telefon začne nabíjet';
 
   @override
-  String get routinesOnWebhook => 'When a program calls it';
+  String get routinesOnWebhook => 'Když ji zavolá program';
 
   @override
-  String get routinesWatches => 'Waiting for it to happen';
+  String get routinesWatches => 'Čeká, až se to stane';
 
   @override
-  String get routinesNoticesNothing => 'Can’t notice it right now';
+  String get routinesNoticesNothing => 'Teď si toho nemůže všimnout';
 
   @override
-  String get routinesLookedAt => 'Last look';
+  String get routinesLookedAt => 'Poslední kontrola';
 
   @override
-  String get routinesHappenedAt => 'Last happened';
+  String get routinesHappenedAt => 'Naposledy se stalo';
 
   @override
   String get routinesPlaceDenied =>
-      'FlutterClaw may not always use the exact location, so it can’t notice this place.';
+      'FlutterClaw nesmí vždy používat přesnou polohu, takže si tohoto místa nemůže všimnout.';
 
   @override
-  String get routinesPlaceAllow => 'Allow';
+  String get routinesPlaceAllow => 'Povolit';
 
   @override
-  String get routinesHookHeader => 'For the program';
+  String get routinesHookHeader => 'Pro program';
 
   @override
-  String get routinesHookSwitch => 'Let programs reach your agents';
+  String get routinesHookSwitch => 'Povolit programům přístup k vašim agentům';
 
   @override
-  String get routinesHookAddress => 'Address';
+  String get routinesHookAddress => 'Adresa';
 
   @override
-  String get routinesHookOpen => 'Choose who can reach this phone';
+  String get routinesHookOpen =>
+      'Vyberte, kdo se může dostat k tomuto telefonu';
 
   @override
   String get routinesHookClosed =>
-      'Programs can’t reach this phone yet. Turn this on, and let devices in your network connect.';
+      'Programy se k tomuto telefonu zatím nedostanou. Zapněte to a povolte zařízením ve své síti, aby se připojila.';
 
   @override
   String get routinesHookHow =>
-      'The program sends a POST to this address, with the key in the header “Authorization”. What it sends is shown to the agent as text from outside.';
+      'Program posílá na tuto adresu požadavek POST s klíčem v hlavičce „Authorization“. To, co pošle, se agentovi ukáže jako text zvenčí.';
 
   @override
-  String get routinesKeyMake => 'Make a key';
+  String get routinesKeyMake => 'Vytvořit klíč';
 
   @override
-  String get routinesKeyNew => 'New key';
+  String get routinesKeyNew => 'Nový klíč';
 
   @override
-  String get routinesKeyAsk => 'Make a new key?';
+  String get routinesKeyAsk => 'Vytvořit nový klíč?';
 
   @override
   String get routinesKeyWhy =>
-      'The key from before stops working. Give the new one to the program.';
+      'Dřívější klíč přestane fungovat. Dejte programu nový.';
 
   @override
-  String get routinesKeyLine => 'Line for the program';
+  String get routinesKeyLine => 'Řádek pro program';
 
   @override
-  String get routinesExampleLook => 'Look around every 30 minutes';
+  String get routinesExampleLook => 'Rozhlédnout se každých 30 minut';
 
   @override
   String get routinesExampleLookPrompt =>
-      'Read HEARTBEAT.md in the workspace and do what it says, as far as it is time for it. If there is nothing to do or nothing I should know, reply with [SILENT].';
+      'Přečti HEARTBEAT.md v pracovním prostoru a udělej, co v něm stojí, pokud už na to přišel čas. Pokud není co dělat ani nic, o čem je potřeba mi dát vědět, odpověz [SILENT].';
 
   @override
   String get routinesExampleLookCost =>
-      'Looking around every 30 minutes asks the AI provider 48 times a day or more, also when there is nothing to do. A routine that waits for something asks only when it happens.';
+      'Rozhlížení každých 30 minut znamená nejméně 48 dotazů na poskytovatele AI denně, i když není co dělat. Rutina, která na něco čeká, se ptá, jen když se to stane.';
 
   @override
   String get searchHint => 'Chaty, agenti, nastavení';
@@ -10257,7 +10257,7 @@ class WordsCs extends Words {
 
   @override
   String get searchWordsApps =>
-      'accessibility, screen, tap, type, operate, control, automation, Google Play, wake, WhatsApp';
+      'přístupnost, obrazovka, klepání, psaní, obsluha, ovládání, automatizace, Google Play, probuzení, WhatsApp';
 
   @override
   String get searchWordsLendingHistory =>
@@ -10299,231 +10299,232 @@ class WordsCs extends Words {
       'verze, licence, open source, zdrojový kód, tiráž, aktualizace';
 
   @override
-  String get serverOn => 'On';
+  String get serverOn => 'Zapnuto';
 
   @override
-  String get serverOff => 'Off';
+  String get serverOff => 'Vypnuto';
 
   @override
-  String get serverWaitsForCharger => 'Waits for the charger';
+  String get serverWaitsForCharger => 'Čeká na nabíječku';
 
   @override
-  String get serverNotRunning => 'Not running';
+  String get serverNotRunning => 'Neběží';
 
   @override
-  String get serverStart => 'Start now';
+  String get serverStart => 'Spustit teď';
 
   @override
   String get serverStartWhy =>
-      'You or Android stopped it. Until you start it, your agents answer only while the app is open.';
+      'Byl zastaven vámi, nebo Androidem. Dokud ho nespustíte, agenti odpovídají, jen když je aplikace otevřená.';
 
   @override
-  String get serverWhileOpen => 'On while the app is open';
+  String get serverWhileOpen => 'Zapnuto, když je aplikace otevřená';
 
   @override
-  String get serverSwitch => 'Answer all the time';
+  String get serverSwitch => 'Odpovídat pořád';
 
   @override
   String get serverSwitchOn =>
-      'Your agents work also when the app is closed and the screen is off. Android shows a notification for that.';
+      'Agenti pracují, i když je aplikace zavřená a obrazovka vypnutá. Android k tomu zobrazuje oznámení.';
 
   @override
   String get serverSwitchOff =>
-      'Your agents answer only while the app is open.';
+      'Agenti odpovídají, jen když je aplikace otevřená.';
 
   @override
-  String get serverCharging => 'Only while charging';
+  String get serverCharging => 'Jen při nabíjení';
 
   @override
   String get serverChargingWhy =>
-      'Without the charger, agents answer only while the app is open.';
+      'Bez nabíječky agenti odpovídají, jen když je aplikace otevřená.';
 
   @override
   String serverSince(String time) {
-    return 'On since $time';
+    return 'Zapnuto od: $time';
   }
 
   @override
   String serverSinceBy(String time, String reason) {
-    return 'On since $time. $reason';
+    return 'Zapnuto od: $time. $reason';
   }
 
   @override
-  String get serverStartedPhone => 'The phone was turned on then.';
+  String get serverStartedPhone => 'Tehdy byl zapnut telefon.';
 
   @override
-  String get serverStartedUpdate => 'The app was updated then.';
+  String get serverStartedUpdate => 'Tehdy byla aplikace aktualizována.';
 
   @override
-  String get serverStartedCharger => 'The charger was connected then.';
+  String get serverStartedCharger => 'Tehdy byla připojena nabíječka.';
 
   @override
   String get serverStartedRecovery =>
-      'The app had stopped and came back by itself.';
+      'Aplikace se zastavila a sama se vrátila.';
 
   @override
-  String get serverStartedSystem =>
-      'Android had ended it and started it again.';
+  String get serverStartedSystem => 'Android ji ukončil a spustil znovu.';
 
   @override
   String get serverApple =>
-      'iPhone lets no app work in the background for long. Agents here answer while the app is open. Messages that arrive in the meantime are answered when you open it.';
+      'iPhone nedovolí žádné aplikaci dlouho pracovat na pozadí. Agenti zde odpovídají, když je aplikace otevřená. Na zprávy, které přijdou mezitím, odpoví, až ji otevřete.';
 
   @override
-  String get serverMode => 'Server mode';
+  String get serverMode => 'Režim serveru';
 
   @override
   String get serverModeWhy =>
-      'Keeps the app open on a charger, so that your agents always answer.';
+      'Nechává aplikaci otevřenou na nabíječce, aby agenti vždy odpovídali.';
 
   @override
-  String get serverModeOn => 'Your agents answer';
+  String get serverModeOn => 'Vaši agenti odpovídají';
 
   @override
-  String get serverModeWait => 'Your agents don’t answer now';
+  String get serverModeWait => 'Vaši agenti teď neodpovídají';
 
   @override
-  String get serverModeNoLinks => 'No messenger is connected';
+  String get serverModeNoLinks => 'Není připojena žádná komunikační aplikace';
 
   @override
   String get serverModeHow =>
-      'The screen dims by itself. Touch it to see it better.';
+      'Obrazovka se sama ztlumí. Dotkněte se jí, abyste lépe viděli.';
 
   @override
-  String get serverModeCharge => 'Not charging';
+  String get serverModeCharge => 'Nenabíjí se';
 
   @override
-  String get serverModeEnd => 'End server mode';
+  String get serverModeEnd => 'Ukončit režim serveru';
 
   @override
   String get serverModeOffline =>
-      'No network. Your agents go on when it is back.';
+      'Žádná síť. Agenti budou pokračovat, až se vrátí.';
 
   @override
   String get serverModeUnplugged =>
-      'The screen turns off as usual, and then your agents wait. Connect the charger.';
+      'Obrazovka se vypíná jako obvykle a agenti pak čekají. Připojte nabíječku.';
 
   @override
   String get serverDimUnplugged =>
-      'The screen turns off as usual until the phone is on a charger.';
+      'Dokud telefon není na nabíječce, obrazovka se vypíná jako obvykle.';
 
   @override
-  String get serverModeUseBattery => 'Stay on with the battery';
+  String get serverModeUseBattery => 'Zůstat zapnuto na baterii';
 
   @override
-  String get serverModeUseCharger => 'Stay on only while charging';
+  String get serverModeUseCharger => 'Zůstávat zapnuto jen při nabíjení';
 
   @override
   String serverModeLast(String facts) {
-    return 'Last activity: $facts';
+    return 'Poslední aktivita: $facts';
   }
 
   @override
-  String get serverModeSetup => 'Before you leave it';
+  String get serverModeSetup => 'Než ho necháte být';
 
   @override
-  String get serverSetupCharger => 'Leave it on a charger';
+  String get serverSetupCharger => 'Nechte ho na nabíječce';
 
   @override
   String get serverSetupChargerWhy =>
-      'In a cool place and without a case, so that it does not get hot.';
+      'Na chladném místě a bez pouzdra, aby se nezahříval.';
 
   @override
-  String get serverSetupLock => 'Auto-Lock can stay as it is';
+  String get serverSetupLock => 'Automatické zamykání může zůstat, jak je';
 
   @override
   String get serverSetupLockWhy =>
-      'While this page is open, the screen does not lock by itself.';
+      'Dokud je tato stránka otevřená, obrazovka se sama nezamkne.';
 
   @override
-  String get serverSetupGuided => 'Use Guided Access';
+  String get serverSetupGuided => 'Použijte Asistovaný přístup';
 
   @override
   String get serverSetupGuidedWhy =>
-      'It keeps this app in front, so that nobody leaves it by accident. Turn it on in Settings, under Accessibility. Then, on this page, press the button that locks the phone three times.';
+      'Drží tuto aplikaci v popředí, aby ji nikdo omylem neopustil. Zapněte ho v Nastavení v části Zpřístupnění. Potom na této stránce třikrát stiskněte tlačítko, které zamyká telefon.';
 
   @override
-  String get serverSetupGuidedLock => 'Keep Guided Access from locking';
+  String get serverSetupGuidedLock => 'Zabraňte Asistovanému přístupu zamykat';
 
   @override
   String get serverSetupGuidedLockWhy =>
-      'In the settings of Guided Access, set Display Auto-Lock to Never.';
+      'V nastavení Asistovaného přístupu nastavte Automatické zamykání displeje na Nikdy.';
 
   @override
-  String get serverSetupStay => 'Do not leave the app';
+  String get serverSetupStay => 'Neopouštějte aplikaci';
 
   @override
   String get serverSetupStayWhy =>
-      'If you open another app or lock the phone, your agents wait. An answer that is being written has about half a minute to finish.';
+      'Když otevřete jinou aplikaci nebo zamknete telefon, agenti čekají. Na dokončení rozepsané odpovědi zbývá asi půl minuty.';
 
   @override
-  String get serverSetupPin => 'Pin the app';
+  String get serverSetupPin => 'Připněte aplikaci';
 
   @override
   String get serverSetupPinWhy =>
-      'Android can keep one app on the screen. Look for “App pinning” in the security settings.';
+      'Android umí udržet jednu aplikaci na obrazovce. Hledejte „Připnutí aplikací“ v nastavení zabezpečení.';
 
   @override
-  String get serverSetupAlone => 'Your agents do not need this page';
+  String get serverSetupAlone => 'Vaši agenti tuto stránku nepotřebují';
 
   @override
   String get serverSetupAloneWhy =>
-      'They work as the page “Server” says. This page only keeps the screen on and dark.';
+      'Pracují podle toho, co je na stránce „Server“. Tato stránka jen udržuje obrazovku zapnutou a tmavou.';
 
   @override
-  String get serverDim => 'Dim the screen';
+  String get serverDim => 'Ztlumit obrazovku';
 
   @override
   String get serverDimWhy =>
-      'For a phone that stands on a desk: the screen stays on, almost black, with the time and how your agents are.';
+      'Pro telefon, který stojí na stole: obrazovka zůstane zapnutá, téměř černá, s časem a stavem agentů.';
 
   @override
-  String get serverNeedsYou => 'Needs you';
+  String get serverNeedsYou => 'Potřebuje vás';
 
   @override
   String serverRequests(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count requests wait for you',
-      one: '1 request waits for you',
+      other: '$count žádostí na vás čeká',
+      many: '$count žádosti na vás čeká',
+      few: '$count žádosti na vás čekají',
+      one: '$count žádost na vás čeká',
     );
     return '$_temp0';
   }
 
   @override
-  String get serverRequestsWhy => 'Answer them in the inbox';
+  String get serverRequestsWhy => 'Odpovězte na ně v doručených';
 
   @override
-  String get serverBatteryHeld => 'Android slows this app down';
+  String get serverBatteryHeld => 'Android tuto aplikaci zpomaluje';
 
   @override
   String get serverBatteryHeldWhy =>
-      'Messages can arrive late. Allow the app to run in the background.';
+      'Zprávy mohou přicházet se zpožděním. Povolte aplikaci běžet na pozadí.';
 
   @override
   String serverMessengerProblem(String name) {
-    return '$name needs attention';
+    return '$name vyžaduje pozornost';
   }
 
   @override
-  String get serverMessengers => 'Messengers';
+  String get serverMessengers => 'Komunikační aplikace';
 
   @override
   String get serverMessengersWhy =>
-      'Write to your agents from an app you use every day.';
+      'Pište agentům z aplikace, kterou používáte každý den.';
 
   @override
-  String get serverConnect => 'Connect a messenger';
+  String get serverConnect => 'Připojit komunikační aplikaci';
 
   @override
   String serverConnectWhy(String names) {
-    return '$names and others';
+    return '$names a další';
   }
 
   @override
   String serverConnectLast(String names) {
-    return 'Connect $names';
+    return 'Připojit: $names';
   }
 
   @override
@@ -10532,223 +10533,228 @@ class WordsCs extends Words {
   }
 
   @override
-  String get serverConnections => 'Apps and computers';
+  String get serverConnections => 'Aplikace a počítače';
 
   @override
-  String get serverLan => 'Reachable in your network';
+  String get serverLan => 'Dostupný ve vaší síti';
 
   @override
   String get serverLanWhy =>
-      'Apps of Hermes and OpenClaw can sign in. You accept each one here.';
+      'Aplikace Hermes a OpenClaw se mohou přihlásit. Každou tady přijímáte.';
 
   @override
-  String get serverAddress => 'Address';
+  String get serverAddress => 'Adresa';
 
   @override
-  String get serverAddressCopy => 'Copy the address';
+  String get serverAddressCopy => 'Zkopírovat adresu';
 
   @override
-  String get serverWho => 'Who has access';
+  String get serverWho => 'Kdo má přístup';
 
   @override
-  String get serverWhoNone => 'Nobody yet';
+  String get serverWhoNone => 'Zatím nikdo';
 
   @override
   String serverWhoCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count have access',
-      one: '1 has access',
+      other: '$count má přístup',
+      many: '$count má přístup',
+      few: '$count mají přístup',
+      one: '$count má přístup',
     );
     return '$_temp0';
   }
 
   @override
   String serverWhoOnline(String access, int count) {
-    return '$access · $count connected now';
+    return '$access · právě připojeno: $count';
   }
 
   @override
-  String get serverActivity => 'Activity';
+  String get serverActivity => 'Aktivita';
 
   @override
-  String get serverActivityNone => 'Nothing yet';
+  String get serverActivityNone => 'Zatím nic';
 
   @override
   String get serverActivityNoneWhy =>
-      'What your agents do on this phone appears here.';
+      'Tady se zobrazí, co agenti v tomto telefonu dělají.';
 
   @override
   String serverNext(String name) {
-    return 'Next: $name';
+    return 'Další: $name';
   }
 
   @override
-  String get serverToday => 'Used today';
+  String get serverToday => 'Dnes spotřebováno';
 
   @override
-  String get serverTodayNone => 'Nothing yet today';
+  String get serverTodayNone => 'Dnes zatím nic';
 
   @override
-  String get serverPower => 'Power';
+  String get serverPower => 'Napájení';
 
   @override
   String serverBatteryAt(String percent) {
-    return 'Battery at $percent';
+    return 'Baterie: $percent';
   }
 
   @override
   String serverChargingAt(String percent) {
-    return 'Charging, $percent';
+    return 'Nabíjí se, $percent';
   }
 
   @override
-  String get serverBatteryFull => 'Full, on the charger';
+  String get serverBatteryFull => 'Nabito, na nabíječce';
 
   @override
-  String get serverChargerBest => 'A server is best left on a charger';
+  String get serverChargerBest => 'Server je nejlepší nechat na nabíječce';
 
   @override
   String get serverHot =>
-      'The phone is hot. Give it air, and take it out of its case.';
+      'Telefon je horký. Dopřejte mu vzduch a vyndejte ho z pouzdra.';
 
   @override
-  String get serverReliability => 'When the screen is off';
+  String get serverReliability => 'Když je obrazovka vypnutá';
 
   @override
-  String get serverAdvice => 'A phone that stays plugged in';
+  String get serverAdvice => 'Telefon, který je stále zapojený';
 
   @override
-  String get serverAdviceWhy => 'How the battery stays healthy';
+  String get serverAdviceWhy => 'Jak udržet baterii zdravou';
 
   @override
-  String get serverAdviceLimit => 'Limit the charge';
+  String get serverAdviceLimit => 'Omezte nabíjení';
 
   @override
   String get serverAdviceLimitWhy =>
-      'In the battery settings, choose to stop at 80 %. Many phones have this, under a name such as “Battery protection”.';
+      'V nastavení baterie zvolte zastavení na 80 %. Má to mnoho telefonů, pod názvem jako „Ochrana baterie“.';
 
   @override
-  String get serverAdviceAir => 'Keep it cool';
+  String get serverAdviceAir => 'Držte ho v chladu';
 
   @override
   String get serverAdviceAirWhy =>
-      'Without a case, not in the sun, and not under a pillow. A hot phone slows down, and your agents wait.';
+      'Bez pouzdra, ne na slunci a ne pod polštářem. Horký telefon zpomaluje a agenti čekají.';
 
   @override
-  String get serverAdvicePlug => 'Use a good charger';
+  String get serverAdvicePlug => 'Používejte dobrou nabíječku';
 
   @override
   String get serverAdvicePlugWhy =>
-      'The one that came with the phone, or a slow one. Fast charging makes it warm.';
+      'Tu, která byla v balení telefonu, nebo pomalou. Rychlé nabíjení ho zahřívá.';
 
   @override
-  String get serverAdviceUpdate => 'Look at it now and then';
+  String get serverAdviceUpdate => 'Občas se na něj podívejte';
 
   @override
   String get serverAdviceUpdateWhy =>
-      'After a restart, some phones start no app before somebody has unlocked them once.';
+      'Po restartu některé telefony nespustí žádnou aplikaci, dokud je někdo jednou neodemkne.';
 
   @override
-  String get serverTest => 'Test the server';
+  String get serverTest => 'Otestovat server';
 
   @override
   String get serverTestWhy =>
-      'Looks whether everything works, and helps where it does not';
+      'Zkontroluje, jestli všechno funguje, a pomůže tam, kde ne';
 
   @override
-  String get serverTestAgain => 'Test again';
+  String get serverTestAgain => 'Otestovat znovu';
 
   @override
-  String get serverTestRunning => 'Looking…';
+  String get serverTestRunning => 'Kontrola…';
 
   @override
-  String get serverTestFine => 'Everything works';
+  String get serverTestFine => 'Všechno funguje';
 
   @override
   String serverTestProblems(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count things to mend',
-      one: '1 thing to mend',
+      other: '$count věcí k nápravě',
+      many: '$count věci k nápravě',
+      few: '$count věci k nápravě',
+      one: '$count věc k nápravě',
     );
     return '$_temp0';
   }
 
   @override
-  String get serverTestFineWhy => 'Others can reach your agents on this phone.';
+  String get serverTestFineWhy =>
+      'Ostatní se dostanou k vašim agentům v tomto telefonu.';
 
   @override
-  String get serverTestProblemsWhy => 'Tap a line to mend it.';
+  String get serverTestProblemsWhy => 'Klepnutím na řádek to napravíte.';
 
   @override
-  String get serverCheckRunning => 'Runs in the background';
+  String get serverCheckRunning => 'Běží na pozadí';
 
   @override
-  String get serverCheckAccount => 'AI account';
+  String get serverCheckAccount => 'Účet AI';
 
   @override
-  String get serverCheckMessengers => 'Messengers';
+  String get serverCheckMessengers => 'Komunikační aplikace';
 
   @override
-  String get serverCheckGateway => 'Address in your network';
+  String get serverCheckGateway => 'Adresa ve vaší síti';
 
   @override
-  String get serverCheckBattery => 'Battery use';
+  String get serverCheckBattery => 'Využití baterie';
 
   @override
-  String get serverCheckNotices => 'Notifications';
+  String get serverCheckNotices => 'Oznámení';
 
   @override
-  String get serverCheckPulse => 'Wakes up by itself';
+  String get serverCheckPulse => 'Sám se probouzí';
 
   @override
-  String get serverCheckSpace => 'Free space';
+  String get serverCheckSpace => 'Volné místo';
 
   @override
   String serverRunSince(String time) {
-    return 'Since $time';
+    return 'Od: $time';
   }
 
   @override
-  String get serverRunCharger => 'Starts when the phone is on a charger';
+  String get serverRunCharger => 'Spustí se, až bude telefon na nabíječce';
 
   @override
   String get serverRunOff =>
-      'Turned off. Agents answer only while the app is open.';
+      'Vypnuto. Agenti odpovídají, jen když je aplikace otevřená.';
 
   @override
   String get serverRunNot =>
-      'It should run and does not. You or Android stopped it. Tap here to start it.';
+      'Měl by běžet, a neběží. Byl zastaven vámi, nebo Androidem. Klepnutím sem ho spustíte.';
 
   @override
   String get serverRunApple =>
-      'iPhone lets agents work only while the app is open. Server mode keeps it open.';
+      'iPhone dovoluje agentům pracovat, jen když je aplikace otevřená. Režim serveru ji nechává otevřenou.';
 
   @override
   String serverAccountFine(String names) {
-    return '$names answers';
+    return '$names: odpovídá';
   }
 
   @override
   String get serverAccountNone =>
-      'No account yet. Agents can’t answer without one.';
+      'Zatím žádný účet. Bez něj agenti nemohou odpovídat.';
 
   @override
   String serverAccountRefused(String name) {
-    return '$name does not accept the account';
+    return '$name účet nepřijímá';
   }
 
   @override
   String serverAccountGone(String name) {
-    return '$name can’t be reached now';
+    return '$name: teď nedostupné';
   }
 
   @override
   String serverLinksFine(String names) {
-    return '$names connected';
+    return '$names: připojeno';
   }
 
   @override
@@ -10756,87 +10762,90 @@ class WordsCs extends Words {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count times',
-      one: 'once',
+      other: '${count}krát',
+      many: '${count}krát',
+      few: '${count}krát',
+      one: '${count}krát',
     );
-    return '$names connected. Lost and found again in the last day: $_temp0.';
+    return '$names: připojeno. Za poslední den se spojení ztratilo a obnovilo: $_temp0.';
   }
 
   @override
-  String get serverLinksNone => 'None connected yet';
+  String get serverLinksNone => 'Zatím nic připojeno';
 
   @override
   String serverLinksLost(String name) {
-    return '$name is not connected now. The phone keeps trying.';
+    return '$name: teď nepřipojeno. Telefon to zkouší dál.';
   }
 
   @override
   String serverGatewayFine(String address) {
-    return 'Answers at $address';
+    return 'Odpovídá na adrese $address';
   }
 
   @override
-  String get serverGatewayHere => 'Answers, but only on this phone';
+  String get serverGatewayHere => 'Odpovídá, ale jen v tomto telefonu';
 
   @override
-  String get serverGatewayOff => 'Turned off';
+  String get serverGatewayOff => 'Vypnuto';
 
   @override
-  String get serverGatewayAlone => 'No Wi-Fi or VPN, so nobody can connect';
+  String get serverGatewayAlone =>
+      'Žádná Wi-Fi ani VPN, takže se nikdo nepřipojí';
 
   @override
   String serverGatewayPort(int port) {
-    return 'Another app uses port $port';
+    return 'Port $port používá jiná aplikace';
   }
 
   @override
   String serverGatewayDead(String address) {
-    return 'Nothing answers at $address';
+    return 'Na adrese $address nic neodpovídá';
   }
 
   @override
-  String get serverBatteryFree => 'Android lets the app work';
+  String get serverBatteryFree => 'Android nechává aplikaci pracovat';
 
   @override
-  String get serverNoticesFine => 'Allowed';
+  String get serverNoticesFine => 'Povoleno';
 
   @override
   String get serverNoticesOff =>
-      'Not allowed. You would not hear when an agent needs you.';
+      'Nepovoleno. Neuslyšíte, když vás agent bude potřebovat.';
 
   @override
   String serverPulseFine(String time) {
-    return 'Last time: $time';
+    return 'Naposledy: $time';
   }
 
   @override
-  String get serverPulseYoung => 'Not due yet';
+  String get serverPulseYoung => 'Ještě není čas';
 
   @override
   String serverPulseLate(String time) {
-    return 'Android does not wake the app as it should. It has not since $time.';
+    return 'Android aplikaci neprobouzí, jak má. Naposledy: $time.';
   }
 
   @override
   String serverPulseNever(String time) {
-    return 'Android has not woken the app since $time.';
+    return 'Android aplikaci neprobudil od: $time.';
   }
 
   @override
   String serverSpaceFine(String size) {
-    return '$size free';
+    return 'Volno: $size';
   }
 
   @override
   String serverSpaceLow(String size) {
-    return 'Only $size free';
+    return 'Volno jen $size';
   }
 
   @override
-  String get serverSpaceFull => 'No space left. Agents can’t work.';
+  String get serverSpaceFull => 'Není místo. Agenti nemohou pracovat.';
 
   @override
-  String get serverSpaceUnknown => 'The phone does not tell';
+  String get serverSpaceUnknown => 'Telefon to neuvádí';
 
   @override
   String get servicesTitle => 'Služby';
@@ -11236,7 +11245,7 @@ class WordsCs extends Words {
   }
 
   @override
-  String get settingsOtherMachines => 'Other machines';
+  String get settingsOtherMachines => 'Jiné počítače';
 
   @override
   String get settingsThisPhone => 'Tento telefon';
@@ -11445,34 +11454,34 @@ class WordsCs extends Words {
   String get settingsVoiceSameAsPhone => 'Stejný jako v telefonu';
 
   @override
-  String get settingsCalls => 'Live calls';
+  String get settingsCalls => 'Živé hovory';
 
   @override
-  String get settingsCallsBy => 'Account for calls';
+  String get settingsCallsBy => 'Účet pro hovory';
 
   @override
-  String get settingsCallsVoice => 'Voice in calls';
+  String get settingsCallsVoice => 'Hlas v hovorech';
 
   @override
-  String get settingsCallsAuto => 'Automatic';
+  String get settingsCallsAuto => 'Automaticky';
 
   @override
-  String get settingsCallsAutoText => 'With agents whose own account can do it';
+  String get settingsCallsAutoText => 'S agenty, jejichž vlastní účet to umí';
 
   @override
-  String get settingsCallsOff => 'Off';
+  String get settingsCallsOff => 'Vyp.';
 
   @override
   String get settingsCallsOffText =>
-      'The phone recognizes what you say and reads the answers aloud';
+      'Telefon rozpozná, co říkáte, a odpovědi čte nahlas';
 
   @override
   String get settingsCallsText =>
-      'When you talk with an agent of this phone, the AI model hears your voice itself, and you can interrupt it. The company of the account receives the sound. This costs more than writing.';
+      'Když mluvíte s agentem v tomto telefonu, model AI slyší přímo váš hlas a můžete ho přerušit. Firma, které účet patří, dostává zvuk. Stojí to víc než psaní.';
 
   @override
   String get settingsCallsNone =>
-      'With a Google Gemini account, the AI model hears your voice itself when you talk with an agent of this phone, and you can interrupt it.';
+      'S účtem Google Gemini slyší model AI přímo váš hlas, když mluvíte s agentem v tomto telefonu, a můžete ho přerušit.';
 
   @override
   String get settingsVoiceCannot => 'Tento telefon neumí číst nahlas.';
@@ -11764,7 +11773,7 @@ class WordsCs extends Words {
 
   @override
   String get settingsStorageOldWhatsApp =>
-      'The keys of your old WhatsApp link go with it. If WhatsApp does not work here yet, you will have to link it again.';
+      'S těmito daty zmizí i klíče starého propojení s WhatsApp. Pokud tady WhatsApp ještě nefunguje, budete ho muset propojit znovu.';
 
   @override
   String get settingsStorageOldLoseText =>
@@ -11970,7 +11979,7 @@ class WordsCs extends Words {
 
   @override
   String get settingsHelpNoticeApple =>
-      'Aplikaci je potřeba oznámení povolit. iPhone nedovoluje aplikacím zůstat připojené na pozadí, takže agenti v tomto telefonu odpovídají, jen když je aplikace otevřená. Pro agenty, kteří běží pořád, připojte počítač.';
+      'Aplikaci je potřeba oznámení povolit. iPhone nedovoluje aplikacím zůstat připojené na pozadí, takže agenti v tomto telefonu odpovídají, když je aplikace otevřená. Na nabíječce je režim serveru udržuje vzhůru.';
 
   @override
   String get settingsHelpNoticeDo => 'Zkontrolovat oznámení';
@@ -12274,7 +12283,7 @@ class WordsCs extends Words {
 
   @override
   String get settingsSetReachAuto =>
-      'Pořád, pokud používáte komunikační aplikaci nebo povolíte přístup ze své sítě';
+      'Pořád, jakmile jsou nastaveny agent a účet';
 
   @override
   String get settingsSetReachOpen => 'Když je aplikace otevřená';
@@ -12289,33 +12298,33 @@ class WordsCs extends Words {
   String get settingsSetReachAlwaysMore => 'Potřebuje víc baterie';
 
   @override
-  String get settingsSetReliability => 'How well agents can be reached';
+  String get settingsSetReliability => 'Jak dobře jsou agenti dosažitelní';
 
   @override
   String get settingsSetReliabilityText =>
-      'This is about the time while the screen is off. It changes nothing if agents can be reached only while the app is open.';
+      'Jde o dobu, kdy je obrazovka vypnutá. Nic to nemění, pokud jsou agenti dosažitelní jen při otevřené aplikaci.';
 
   @override
   String get settingsSetReliabilityAuto =>
-      'The phone stays awake while it charges. On battery it sleeps where it can and looks at its connections every few minutes.';
+      'Telefon zůstává vzhůru, když se nabíjí. Na baterii spí, kde může, a každých pár minut kontroluje svá spojení.';
 
   @override
   String get settingsSetReliabilityAutoFull =>
-      'The phone stays awake while it charges, and on battery while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes.';
+      'Telefon zůstává vzhůru, když se nabíjí, a na baterii tehdy, když je připojený WhatsApp, Discord, Slack nebo Signal. Jinak každých pár minut kontroluje svá spojení.';
 
   @override
-  String get settingsSetReliabilityMaximum => 'Always at once';
+  String get settingsSetReliabilityMaximum => 'Vždy okamžitě';
 
   @override
   String get settingsSetReliabilityMaximumMore =>
-      'The phone never sleeps. Best on a charger: it needs much more battery.';
+      'Telefon nikdy nespí. Nejlepší na nabíječce: spotřebuje mnohem víc baterie.';
 
   @override
-  String get settingsSetReliabilitySaving => 'Save battery';
+  String get settingsSetReliabilitySaving => 'Šetřit baterii';
 
   @override
   String get settingsSetReliabilitySavingMore =>
-      'Answers can be late by half an hour or more.';
+      'Odpovědi se mohou opozdit o půl hodiny i víc.';
 
   @override
   String get settingsSetSearchText => 'Služba, která pro agenty hledá na webu.';
@@ -12429,11 +12438,11 @@ class WordsCs extends Words {
       'Důvod najdete v chatu.\nKlepnutím pokračujete.';
 
   @override
-  String get talkDropped => 'The call was cut off';
+  String get talkDropped => 'Hovor byl přerušen';
 
   @override
   String get talkPlain =>
-      'The live call did not work. Your agent listens the usual way now.';
+      'Živý hovor se nepodařil. Agent teď poslouchá obvyklým způsobem.';
 
   @override
   String get talkFailedAloud => 'Nepovedlo se to. Důvod najdete v chatu.';
@@ -12529,10 +12538,10 @@ class WordsCs extends Words {
       'Připomínat vám věci a pracovat v nastavený čas';
 
   @override
-  String get toolsetAgents => 'Agents';
+  String get toolsetAgents => 'Agenti';
 
   @override
-  String get toolsetAgentsMore => 'Make, change and delete agents';
+  String get toolsetAgentsMore => 'Vytvářet, měnit a mazat agenty';
 
   @override
   String get toolsetMessaging => 'Zprávy';
@@ -12789,20 +12798,20 @@ class WordsCs extends Words {
   }
 
   @override
-  String get welcomeTitle => 'Kde žije váš agent?';
+  String get welcomeTitle => 'Agent AI, který žije ve vašem telefonu';
 
   @override
   String get welcomeAbout =>
-      'Agent je asistent AI. Pamatuje si, na čem vám záleží, používá vaše nástroje a dotahuje věci do konce.';
+      'Pamatuje si, na čem vám záleží, používá vaše nástroje a dotahuje věci do konce. Tento telefon je jeho server, takže mu můžete psát tady i ve svých komunikačních aplikacích.';
 
   @override
-  String get welcomeSetUp => 'Set up this phone';
+  String get welcomeSetUp => 'Nastavit tento telefon';
 
   @override
-  String get welcomeSetUpAbout => 'You need an AI account. Some are free.';
+  String get welcomeSetUpAbout => 'Potřebujete účet AI. Některé jsou zdarma.';
 
   @override
-  String get welcomeHaveServer => 'I have a Hermes or OpenClaw server';
+  String get welcomeHaveServer => 'Mám server Hermes nebo OpenClaw';
 
   @override
   String get welcomeLookAround => 'Nejdřív se porozhlédnout';
@@ -12874,61 +12883,61 @@ class WordsCs extends Words {
       'Máš suchý smysl pro humor a svou práci si užíváš. Jedna lehká poznámka stačí, nikdy na úkor uživatele nebo odpovědi, a žádná, když jde o něco vážného.';
 
   @override
-  String get welcomeNext => 'Continue';
+  String get welcomeNext => 'Pokračovat';
 
   @override
-  String get welcomeServer => 'Your phone is now a server';
+  String get welcomeServer => 'Váš telefon je teď server';
 
   @override
   String get welcomeServerAbout =>
-      'Your agent lives here and answers also while the app is closed. Keep the phone online, and on a charger if you can: on battery, answers can be some minutes late.';
+      'Váš agent žije tady a odpovídá, i když je aplikace zavřená. Nechte telefon připojený k internetu a pokud možno na nabíječce: na baterii se odpovědi mohou o několik minut opozdit.';
 
   @override
   String get welcomeServerAboutApple =>
-      'Your agent lives here and answers while the app is open. Server mode keeps it open, on a phone that stays on a charger.';
+      'Váš agent žije tady a odpovídá, když je aplikace otevřená. Režim serveru ji nechává otevřenou na telefonu, který zůstává na nabíječce.';
 
   @override
-  String get welcomeServerNotices => 'Notifications';
+  String get welcomeServerNotices => 'Oznámení';
 
   @override
   String get welcomeServerNoticesWhy =>
-      'Your agent can ask you, and you hear when something is wrong. Tap to allow them.';
+      'Agent se vás může zeptat a dozvíte se, když je něco špatně. Klepnutím je povolíte.';
 
   @override
-  String get welcomeServerBattery => 'Run in the background';
+  String get welcomeServerBattery => 'Běh na pozadí';
 
   @override
   String get welcomeServerBatteryWhy =>
-      'Android would slow the app down to save battery. Tap to allow it.';
+      'Android by aplikaci zpomaloval kvůli úspoře baterie. Klepnutím to povolíte.';
 
   @override
-  String get welcomeServerAllowed => 'Allowed';
+  String get welcomeServerAllowed => 'Povoleno';
 
   @override
-  String get welcomeWrite => 'Where do you want to write to it?';
+  String get welcomeWrite => 'Kde mu chcete psát?';
 
   @override
   String get welcomeWriteAbout =>
-      'Use a messenger you already have. You can connect more of them later, on the page “Server”.';
+      'Použijte komunikační aplikaci, kterou už máte. Další můžete připojit později na stránce „Server“.';
 
   @override
-  String get welcomeWriteHere => 'Write in the app';
+  String get welcomeWriteHere => 'Psát v aplikaci';
 
   @override
   String welcomeAppsTitle(String name) {
-    return 'May $name use your apps?';
+    return 'Smí $name používat vaše aplikace?';
   }
 
   @override
   String welcomeAppsAbout(String name) {
-    return '$name can open other apps on this phone, read them, tap and type for you. You allow each app, you see it happen, and you can stop it.';
+    return '$name může v tomto telefonu otevírat jiné aplikace, číst je, klepat a psát za vás. Každou aplikaci povolujete zvlášť, vidíte, co se děje, a můžete to zastavit.';
   }
 
   @override
-  String get welcomeAppsHow => 'Show me how';
+  String get welcomeAppsHow => 'Ukázat jak';
 
   @override
-  String get welcomeAppsLater => 'Not now';
+  String get welcomeAppsLater => 'Teď ne';
 
   @override
   String get welcomeAccount => 'Poskytovatel AI';
@@ -13230,11 +13239,11 @@ class WordsCs extends Words {
 
   @override
   String get welcomeNoteRoutinesNoTask =>
-      'The old version only noted that something happened. Say what the agent should do then.';
+      'Stará verze jen zaznamenala, že se něco stalo. Napište, co má agent v tu chvíli udělat.';
 
   @override
   String get welcomeNoteRoutinesNeverRan =>
-      'They waited for something that the old version never noticed.';
+      'Čekaly na něco, čeho si stará verze nikdy nevšimla.';
 
   @override
   String get welcomeNoteHeartbeat => 'Z funkce Heartbeat je teď rutina';
@@ -13244,32 +13253,32 @@ class WordsCs extends Words {
 
   @override
   String get welcomeNoteHeartbeatOn =>
-      'It goes on as before. You find it under “Routines”, where you can change how often it looks.';
+      'Pokračuje jako dřív. Najdete ji v části „Rutiny“, kde můžete změnit, jak často se rozhlíží.';
 
   @override
   String welcomeNotePlace(String routine) {
-    return '$routine needs to know where you are';
+    return '$routine: tato rutina potřebuje vědět, kde jste';
   }
 
   @override
   String get welcomeNotePlaceAbout =>
-      'Open the routine and allow the location, also while the app is closed.';
+      'Otevřete rutinu a povolte polohu, i když je aplikace zavřená.';
 
   @override
   String get welcomeNotePlaceMissing =>
-      'This edition can’t notice places, so it does not run. The edition from GitHub can.';
+      'Tato edice si neumí všímat míst, takže rutina neběží. Edice z GitHub to umí.';
 
   @override
   String welcomeNoteLeftOut(String name) {
-    return '“$name” is not among your routines';
+    return '„$name“ není mezi vašimi rutinami';
   }
 
   @override
   String welcomeNoteLeftOutAbout(String reason) {
     String _temp0 = intl.Intl.selectLogic(reason, {
-      'address': 'Its page has no address that this version may open.',
-      'outside': 'Its file is not one of the agent’s.',
-      'other': 'This version can’t do it the same way. You can make a routine for it.',
+      'address': 'Její stránka nemá adresu, kterou tato verze smí otevřít.',
+      'outside': 'Její soubor nepatří agentovi.',
+      'other': 'Tato verze to neumí udělat stejným způsobem. Můžete si na to vytvořit rutinu.',
     });
     return '$_temp0';
   }
@@ -13302,12 +13311,12 @@ class WordsCs extends Words {
 
   @override
   String welcomeNoteChannel(String channel) {
-    return '$channel už není k dispozici';
+    return '$channel: je třeba propojit znovu';
   }
 
   @override
   String get welcomeNoteChannelAbout =>
-      'Chaty z této aplikace si můžete přečíst.';
+      'Klepnutím sem zobrazíte kroky. Staré chaty si tam můžete přečíst.';
 
   @override
   String welcomeNoteService(String service) {
@@ -13356,7 +13365,7 @@ class WordsCs extends Words {
 
   @override
   String get welcomeNoteReachAbout =>
-      'Povolte to v nastavení v části „Tento telefon“.';
+      'Povolte to na stránce „Server“ v části „Aplikace a počítače“.';
 
   @override
   String get welcomeNoteSearch =>
@@ -13368,74 +13377,76 @@ class WordsCs extends Words {
   }
 
   @override
-  String get welcomeNoteActions => 'The action center is a file now';
+  String get welcomeNoteActions => 'Centrum akcí je teď soubor';
 
   @override
   String welcomeNoteActionsAbout(int count, String file, String agent) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count entries are in $file, in the files of $agent.',
-      one: '1 entry is in $file, in the files of $agent.',
+      other: '$count záznamů je v souboru $file, mezi soubory agenta $agent.',
+      many: '$count záznamu je v souboru $file, mezi soubory agenta $agent.',
+      few: '$count záznamy jsou v souboru $file, mezi soubory agenta $agent.',
+      one: '$count záznam je v souboru $file, mezi soubory agenta $agent.',
     );
     return '$_temp0';
   }
 
   @override
-  String get welcomeNotePlugins => 'Plugins don’t run any more';
+  String get welcomeNotePlugins => 'Pluginy už nefungují';
 
   @override
-  String get welcomeNotePluginsAbout => 'Skills and services do this now.';
+  String get welcomeNotePluginsAbout => 'Nahrazují je dovednosti a služby.';
 
   @override
-  String get welcomeNoteBrowser => 'Sign in to websites again';
+  String get welcomeNoteBrowser => 'Přihlaste se na weby znovu';
 
   @override
   String get welcomeNoteBrowserAbout =>
-      'What the browser of your agents was signed in to was not moved.';
+      'Přihlášení z prohlížeče vašich agentů se nepřenesla.';
 
   @override
-  String get welcomeNoteClawHub => 'You are signed out of ClawHub';
+  String get welcomeNoteClawHub => 'Jste odhlášeni z ClawHub';
 
   @override
   String get welcomeNoteClawHubAbout =>
-      'Your agents can only use what is public there.';
+      'Vaši agenti tam mohou používat jen to, co je veřejné.';
 
   @override
   String get welcomeNoteWebhook =>
-      'Programs that send tasks need a new address';
+      'Programy, které posílají úkoly, potřebují novou adresu';
 
   @override
   String get welcomeNoteWebhookAbout =>
-      'It ends with :8642/v1/tasks. Let other agents connect under “This phone” to turn it on. The key stays the same.';
+      'Končí na :8642/v1/tasks. Zapnete ji tím, že v části „Tento telefon“ povolíte připojení jiných agentů. Klíč zůstává stejný.';
 
   @override
-  String get welcomeNoteSignal => 'New Signal messages start new chats';
+  String get welcomeNoteSignal => 'Nové zprávy ze Signal začínají nové chaty';
 
   @override
-  String get welcomeNoteSignalAbout => 'The old chats are still there to read.';
+  String get welcomeNoteSignalAbout => 'Staré chaty si stále můžete přečíst.';
 
   @override
-  String get welcomeNotePlay => 'Some things are not in this version';
+  String get welcomeNotePlay => 'Některé věci v této verzi nejsou';
 
   @override
   String get welcomeNotePlayAbout =>
-      'It can’t control other apps, notice places or run Linux commands.';
+      'Neumí ovládat jiné aplikace, všímat si míst ani spouštět příkazy Linuxu.';
 
   @override
   String get welcomeNoteAppleMessengers =>
-      'Messengers are answered while the app is open';
+      'Na zprávy z komunikačních aplikací se odpovídá, když je aplikace otevřená';
 
   @override
   String get welcomeNoteAppleMessengersAbout =>
-      'Server mode keeps it open on a charger. Tap here to try it.';
+      'Režim serveru ji nechává otevřenou na nabíječce. Klepnutím sem ho vyzkoušíte.';
 
   @override
-  String get welcomeNoteApple => 'Linux is not in this version';
+  String get welcomeNoteApple => 'Linux v této verzi není';
 
   @override
   String get welcomeNoteAppleAbout =>
-      'Your agents can’t run commands on this device any more.';
+      'Vaši agenti už v tomto zařízení nemohou spouštět příkazy.';
 
   @override
   String get whenNow => 'právě teď';

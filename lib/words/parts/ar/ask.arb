@@ -26,5 +26,11 @@
   "askOn": "على {machine}",
   "askQuestions": "{count, plural, zero{ليس لدى {agent} أسئلة} one{لدى {agent} سؤال} two{لدى {agent} سؤالان} few{لدى {agent} {count} أسئلة} many{لدى {agent} {count} سؤالًا} other{لدى {agent} {count} سؤال}}",
   "askYourAnswer": "أجبتَ",
-  "askSkipped": "تخطيتَ السؤال"
+  "askSkipped": "تخطيتَ السؤال",
+  "askScreenGoOn": "متابعة",
+  "askScreenPaused": "متوقف مؤقتًا بينما تستخدم الهاتف",
+  "askScreenWaits": "بانتظار ردك",
+  "askScreenOpen": "فتح FlutterClaw",
+  "askNeedsYou": "{agent} بحاجة إليك في صفحة ويب",
+  "askOpenPage": "فتح الصفحة"
 }

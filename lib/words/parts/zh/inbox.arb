@@ -28,6 +28,8 @@
   "inboxHelper": "{device} 现在可以协助了",
   "inboxOldVersion": "版本 1 的数据仍保留着",
   "inboxOldVersionText": "确认没有遗漏后，可以删除这些数据以释放空间。",
+  "inboxOldWhatsapp": "继续使用版本 1 的 WhatsApp",
+  "inboxOldWhatsappText": "与 {number} 的关联仍在本机上。",
   "inboxVoiceNote": "有条语音消息未转成文字",
   "inboxVoiceNoteText": "本机可能不支持这种语言。请选择一个可以将语音消息转为文字的账户。",
   "inboxSignIn": "{browser} 请求登录",

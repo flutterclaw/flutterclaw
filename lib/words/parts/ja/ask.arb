@@ -26,5 +26,11 @@
   "askOn": "{machine}で実行",
   "askQuestions": "{count, plural, other{{agent}からの質問が{count}件あります}}",
   "askYourAnswer": "回答しました",
-  "askSkipped": "質問をスキップしました"
+  "askSkipped": "質問をスキップしました",
+  "askScreenGoOn": "続ける",
+  "askScreenPaused": "スマートフォンの使用中は一時停止",
+  "askScreenWaits": "あなたの回答を待っています",
+  "askScreenOpen": "FlutterClawを開く",
+  "askNeedsYou": "{agent}がウェブページであなたの操作を待っています",
+  "askOpenPage": "ページを開く"
 }

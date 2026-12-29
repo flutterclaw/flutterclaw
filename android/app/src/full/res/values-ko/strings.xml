@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="screen_label">FlutterClaw 화면 제어</string>
-    <string name="screen_description">다른 앱에서 무언가를 해 달라고 요청하면 에이전트가 그 앱을 보고 터치할 수 있게 해요. 화면 가장자리의 막대에 어떤 에이전트가 작업 중인지 표시되고 중지하는 버튼이 있으며, 화면을 터치해도 중지돼요. 에이전트는 비밀번호를 절대 볼 수 없고, 비밀번호 관리자, 결제 앱, 권한을 묻는 시스템 창은 사용할 수 없어요.</string>
+    <string name="screen_description">다른 앱에서 무언가를 해 달라고 요청하면 에이전트가 그 앱을 보고 터치할 수 있게 해요. 화면 가장자리의 막대에 어떤 에이전트가 작업 중인지 표시되고 중지하는 버튼이 있으며, 화면을 터치하면 일시 정지돼요. 에이전트는 비밀번호를 절대 볼 수 없고, 비밀번호 관리자, 결제 앱, 권한을 묻는 시스템 창은 사용할 수 없어요.</string>
     <string name="screen_summary">에이전트가 대신 다른 앱을 사용할 수 있어요</string>
 </resources>
