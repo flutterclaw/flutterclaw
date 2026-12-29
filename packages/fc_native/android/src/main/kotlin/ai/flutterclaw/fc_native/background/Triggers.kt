@@ -41,10 +41,13 @@ internal class Triggers(
     /** Called when Dart has decided anew. */
     var onChanged: () -> Unit = {}
 
-    /** Dart did not decide yet, or decided against both. */
+    /**
+     * Until Dart has decided for the first time, what version 1 was told counts: its user expects
+     * answers after the update without opening the app.
+     */
     var current: NativeServiceTriggers
         get() = NativeServiceTriggers(
-            onBoot = settings.preferences.getBoolean(ON_BOOT, false),
+            onBoot = settings.preferences.getBoolean(ON_BOOT, OldService.wasMeantToRun(context)),
             whileCharging = settings.preferences.getBoolean(WHILE_CHARGING, false),
         )
         set(value) {

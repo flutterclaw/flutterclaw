@@ -6,9 +6,12 @@ import ai.flutterclaw.fc_native.PhoneTest
 import ai.flutterclaw.fc_native.service.FcService
 import android.app.job.JobParameters
 import android.app.job.JobScheduler
+import android.content.Context
 import android.content.Intent
+import androidx.core.content.edit
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.junit.Test
 import org.robolectric.Robolectric.buildService
@@ -126,5 +129,37 @@ class TriggersTest : PhoneTest() {
         }
         native.triggers.current = NativeServiceTriggers(onBoot = false, whileCharging = false)
         assertEquals(0, waiting)
+    }
+
+    /** What the plugin of version 1 left in its preferences. */
+    private fun toldVersion1(action: String) {
+        val plugin = "com.pravera.flutter_foreground_task"
+        application.getSharedPreferences("$plugin.prefs.FOREGROUND_SERVICE_STATUS", Context.MODE_PRIVATE)
+            .edit(commit = true) { putString("foregroundServiceAction", "$plugin.action.$action") }
+    }
+
+    @Test
+    fun `after the update from version 1 the service runs without a visit to the app`() {
+        for (action in listOf("api_start", "api_update", "reboot", "restart")) {
+            toldVersion1(action)
+            newProcess()
+            SystemReceiver().onReceive(application, Intent(Intent.ACTION_MY_PACKAGE_REPLACED))
+            assertEquals(FcService::class.java.name, shadow.nextStartedService?.component?.className, action)
+        }
+        // From here on the user of this version has said what they want.
+        native.triggers.current = NativeServiceTriggers(onBoot = false, whileCharging = false)
+        newProcess()
+        SystemReceiver().onReceive(application, Intent(Intent.ACTION_BOOT_COMPLETED))
+        assertNull(shadow.nextStartedService)
+    }
+
+    @Test
+    fun `what was stopped in version 1, or never ran, stays off after the update`() {
+        SystemReceiver().onReceive(application, Intent(Intent.ACTION_MY_PACKAGE_REPLACED))
+        assertNull(shadow.nextStartedService)
+        toldVersion1("api_stop")
+        newProcess()
+        SystemReceiver().onReceive(application, Intent(Intent.ACTION_MY_PACKAGE_REPLACED))
+        assertNull(shadow.nextStartedService)
     }
 }
