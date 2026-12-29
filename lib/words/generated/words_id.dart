@@ -5291,6 +5291,10 @@ class WordsId extends Words {
       'Agen Anda menjawab di WhatsApp dan aplikasi perpesanan lain, juga saat aplikasi ditutup.';
 
   @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
+
+  @override
   String get chatsNewsOpen =>
       'Agen Anda menjawab di WhatsApp dan aplikasi perpesanan lain selagi aplikasi terbuka.';
 
@@ -7918,6 +7922,10 @@ class WordsId extends Words {
       'Saat ini Android tidak mengizinkan FlutterClaw berjalan sendiri. Aplikasi akan mencoba lagi nanti. Jika Anda membuka aplikasi sekali, agen Anda bisa langsung dihubungi.';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => 'Siap';
 
   @override
@@ -10218,14 +10226,15 @@ class WordsId extends Words {
       'Anda atau Android menghentikannya. Sampai Anda memulainya, agen Anda hanya menjawab selagi aplikasi terbuka.';
 
   @override
-  String get serverWhileOpen => 'Aktif selagi aplikasi terbuka';
-
-  @override
   String get serverSwitch => 'Jawab terus-menerus';
 
   @override
   String get serverSwitchOn =>
       'Agen Anda bekerja juga saat aplikasi ditutup dan layar mati. Android menampilkan notifikasi untuk itu.';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff =>
@@ -10237,6 +10246,10 @@ class WordsId extends Words {
   @override
   String get serverChargingWhy =>
       'Tanpa pengisi daya, agen hanya menjawab selagi aplikasi terbuka.';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10620,10 +10633,6 @@ class WordsId extends Words {
   @override
   String get serverRunNot =>
       'Seharusnya berjalan tetapi tidak. Anda atau Android menghentikannya. Ketuk di sini untuk memulainya.';
-
-  @override
-  String get serverRunApple =>
-      'iPhone hanya mengizinkan agen bekerja selagi aplikasi terbuka. Mode server menjaganya tetap terbuka.';
 
   @override
   String serverAccountFine(String names) {
@@ -13265,14 +13274,6 @@ class WordsId extends Words {
   @override
   String get welcomeNotePlayAbout =>
       'Versi ini tidak bisa mengendalikan aplikasi lain, mengenali tempat, atau menjalankan perintah Linux.';
-
-  @override
-  String get welcomeNoteAppleMessengers =>
-      'Aplikasi perpesanan dijawab selagi aplikasi terbuka';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'Mode server menjaga aplikasi tetap terbuka di pengisi daya. Ketuk di sini untuk mencobanya.';
 
   @override
   String get welcomeNoteApple => 'Linux tidak ada di versi ini';

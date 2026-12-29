@@ -111,8 +111,8 @@ something is missing here.
   address with its code for a camera, the switch for the network, who has access and who is
   connected · the last turns, the next routine and the tokens of today · power, how hard the
   phone tries, and advice for one that is always plugged in · the test · what agents can use.
-  On iOS *Server mode* takes the place of the switch, and on Android *Dim the screen* is below
-  the power: a black page that keeps the screen on, with the time and how the agents are,
+  On an iPhone the page also says what ends it there. *Server mode* is below the switches on iOS, and *Dim the screen* below
+  the power on Android: a black page that keeps the screen on, with the time and how the agents are,
   everything at another place every minute, so that nothing burns in
   ([energy.md](energy.md#server-mode)). *This phone* in the settings opens the
   same page.
@@ -400,8 +400,8 @@ changes its address; its chats stay.
 3. Who the agent is. Everything has a good default.
 4. **"Your phone is now a server."** Two rows ask for what it needs: notifications, and on
    Android that the system does not slow the app down. Nothing has to be allowed to go on, and
-   nobody is asked for the same again right after it. An iPhone says that it answers while the
-   app is open, and shows server mode.
+   nobody is asked for the same again right after it. An iPhone says that it also answers behind
+   other apps, what to do when iOS has ended it, and shows server mode.
 5. **"Where do you want to write to it?"** The messengers, each with its page, or *Write in the
    app*: the first chat, with the composer focused.
 

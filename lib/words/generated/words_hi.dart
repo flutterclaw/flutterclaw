@@ -5295,6 +5295,10 @@ class WordsHi extends Words {
       'आपके एजेंट WhatsApp और दूसरे मैसेजिंग ऐप में जवाब देते हैं, ऐप बंद होने पर भी।';
 
   @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
+
+  @override
   String get chatsNewsOpen =>
       'ऐप खुला होने पर आपके एजेंट WhatsApp और दूसरे मैसेजिंग ऐप में जवाब देते हैं।';
 
@@ -7926,6 +7930,10 @@ class WordsHi extends Words {
       'Android अभी FlutterClaw को अपने आप शुरू होने नहीं देता। वह बाद में फिर कोशिश करेगा। अगर आप एक बार ऐप खोल दें, तो आपके एजेंटों तक तुरंत पहुँचा जा सकेगा।';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => 'तैयार';
 
   @override
@@ -10236,14 +10244,15 @@ class WordsHi extends Words {
       'इसे आपने या Android ने रोका था। जब तक आप इसे शुरू नहीं करते, आपके एजेंट सिर्फ़ ऐप खुला होने पर जवाब देते हैं।';
 
   @override
-  String get serverWhileOpen => 'ऐप खुला होने पर चालू';
-
-  @override
   String get serverSwitch => 'हर समय जवाब दें';
 
   @override
   String get serverSwitchOn =>
       'ऐप बंद और स्क्रीन बंद होने पर भी आपके एजेंट काम करते हैं। Android इसके लिए एक नोटिफ़िकेशन दिखाता है।';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff =>
@@ -10255,6 +10264,10 @@ class WordsHi extends Words {
   @override
   String get serverChargingWhy =>
       'चार्जर के बिना, एजेंट सिर्फ़ ऐप खुला होने पर जवाब देते हैं।';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10640,10 +10653,6 @@ class WordsHi extends Words {
   @override
   String get serverRunNot =>
       'इसे चलना चाहिए पर नहीं चल रहा। इसे आपने या Android ने रोका था। शुरू करने के लिए यहाँ टैप करें।';
-
-  @override
-  String get serverRunApple =>
-      'iPhone एजेंटों को सिर्फ़ ऐप खुला होने पर काम करने देता है। सर्वर मोड ऐप को खुला रखता है।';
 
   @override
   String serverAccountFine(String names) {
@@ -13299,14 +13308,6 @@ class WordsHi extends Words {
   @override
   String get welcomeNotePlayAbout =>
       'यह दूसरे ऐप कंट्रोल नहीं कर सकता, जगहों का पता नहीं लगा सकता और Linux कमांड नहीं चला सकता।';
-
-  @override
-  String get welcomeNoteAppleMessengers =>
-      'मैसेजिंग ऐप में जवाब ऐप खुला होने पर दिए जाते हैं';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'सर्वर मोड इसे चार्जर पर खुला रखता है। आज़माने के लिए यहाँ टैप करें।';
 
   @override
   String get welcomeNoteApple => 'इस संस्करण में Linux नहीं है';

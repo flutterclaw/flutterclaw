@@ -16,6 +16,13 @@ struct RunLook {
     case .working:
       symbol = "ellipsis"
       word = "Working"
+    case .answering where isStale:
+      symbol = "arrow.clockwise"
+      word = "Open to update"
+    case .answering:
+      symbol = "antenna.radiowaves.left.and.right"
+      // The app has said it in its own words, which are translated there.
+      word = LocalizedStringResource(stringLiteral: state.title)
     case .needsYou:
       symbol = "exclamationmark.bubble.fill"
       word = "Needs you"
@@ -35,23 +42,27 @@ struct RunStatus: View {
   let isStale: Bool
 
   var body: some View {
-    let look = RunLook(state, isStale: isStale)
-    Label {
-      Text(look.word)
-    } icon: {
-      Image(systemName: look.symbol)
+    // The title above says already that the agents answer.
+    if state.phase != .answering || isStale {
+      let look = RunLook(state, isStale: isStale)
+      Label {
+        Text(look.word)
+      } icon: {
+        Image(systemName: look.symbol)
+      }
+      .font(.subheadline.weight(.semibold))
+      .labelStyle(.titleAndIcon)
+      .tinted(state.tint)
+      .lineLimit(1)
     }
-    .font(.subheadline.weight(.semibold))
-    .labelStyle(.titleAndIcon)
-    .tinted(state.tint)
-    .lineLimit(1)
   }
 }
 
 extension ActivityContext {
   /// Opens the chat of the run.
   var link: URL {
-    OpenLink(.run(id: attributes.runId, payload: state.payload), agentId: attributes.agentId)
+    guard state.phase != .answering else { return OpenLink.server }
+    return OpenLink(.run(id: attributes.runId, payload: state.payload), agentId: attributes.agentId)
       .url(key: attributes.linkKey)
   }
 }

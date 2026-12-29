@@ -749,8 +749,9 @@ JsonMap configSchemaIn(Phrases say) => {
           'title': say('When agents can be reached'),
           'description': say(
             'open: while the app is open. charging: also while the phone '
-            'charges. always: all the time, on Android only. auto: always '
-            'once the phone has an agent and an account, otherwise open.',
+            'charges. always: all the time, on iOS until the system ends the '
+            'app. auto: always once the phone has an agent and an account, '
+            'otherwise open.',
           ),
           'default': 'auto',
         },

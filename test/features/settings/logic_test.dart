@@ -138,13 +138,13 @@ void main() {
       );
     });
 
-    test('that iOS does not obey are only there on Android', () {
+    test('that change nothing on iOS are only there on Android', () {
       Iterable<String> energy({required bool isAndroid}) =>
           settingFieldsFor(isAndroid: isAndroid)
               .map((field) => field.path)
               .where((path) => path.startsWith('energy.'));
       expect(energy(isAndroid: true), ['energy.mode', 'energy.reliability']);
-      expect(energy(isAndroid: false), isEmpty);
+      expect(energy(isAndroid: false), ['energy.mode']);
     });
 
     test('are found by their name and by the name Hermes uses', () {

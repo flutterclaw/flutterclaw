@@ -225,8 +225,10 @@ service, no access to notifications, no direct question about battery optimizati
 - Every permission in `ios/Runner/Info.plist` has a text that says why. Keep them true.
 - On the iPhone the app reads Health data and writes entries the user asks for. Say so in the privacy answers, and never use
   that data for advertising. On Android it only reads: the manifest asks Health Connect for no permission to write.
-- Background modes: `audio` for voice conversations, of which a live call goes on while the iPhone is locked, `fetch` and `processing` for routines. Explain them in the
-  review notes.
+- Background modes: `audio` for voice conversations, of which a live call goes on while the iPhone is locked, for what an agent plays, and for the
+  silent sound with which the agents go on answering ([energy.md](architecture/energy.md#an-iphone-behind-other-apps)), `fetch` and `processing` for
+  routines. Explain them in the review notes. If Apple ever asks about the silent sound, guideline 2.5.4 is the one to look at, and the
+  default to change is that of `energy.mode`, in `availabilityOf` (`lib/boot/life/reachability.dart`).
 - Location "always" is for routines that wait for a place. The notes for the reviewers say how to see it.
 - The app asks for the local network, to reach your computers and to be reached by them. Explain how a reviewer
   can try it, with an account of a model provider in the review notes.

@@ -30,8 +30,6 @@ class _State extends ConsumerWidget {
     final condition = server.condition.watch(context);
     final (state, tone) = !look.isReady || look.tone == FcTone.danger
         ? (look.label, look.tone)
-        : !facts.isAndroid
-        ? (words.serverWhileOpen, FcTone.success)
         : switch (PowerMode.of(phone.settings)) {
             PowerMode.off => (words.serverOff, FcTone.neutral),
             _ when isServed => (
@@ -76,8 +74,8 @@ String wordsOfRun(ServiceRun run, Words words, When when) {
       : words.serverSinceBy(since, reason);
 }
 
-/// Turns this phone into a server and back. An iPhone cannot be one all the
-/// time, and gets the page that comes closest.
+/// Turns this phone into a server and back. An iPhone also gets the page that
+/// keeps the screen on, which nothing but its owner ends.
 class ServerSwitch extends ConsumerStatefulWidget {
   const ServerSwitch(this.background, {super.key});
 
@@ -106,21 +104,7 @@ class _ServerSwitchState extends ConsumerState<ServerSwitch>
   @override
   Widget build(BuildContext context) {
     final words = context.words;
-    if (!ref.watch(factsProvider).isAndroid) {
-      return FcSection(
-        footer: words.serverApple,
-        children: [
-          _State(widget.background),
-          FcRow(
-            icon: FcIcon.battery,
-            iconTone: FcTone.info,
-            title: words.serverMode,
-            subtitle: words.serverModeWhy,
-            onTap: () => context.cover(const ServerModeCover()),
-          ),
-        ],
-      );
-    }
+    final isAndroid = ref.watch(factsProvider).isAndroid;
     final phone = ref.watch(thisPhoneProvider);
     phone.settings.all.watch(context);
     final mode = PowerMode.of(phone.settings);
@@ -132,6 +116,7 @@ class _ServerSwitchState extends ConsumerState<ServerSwitch>
         !server.isServed.watch(context) &&
         mode.isDue(server.condition.watch(context));
     return FcSection(
+      footer: isAndroid || !mode.isOn ? null : words.serverApple,
       children: [
         _State(widget.background),
         if (isStopped)
@@ -146,7 +131,11 @@ class _ServerSwitchState extends ConsumerState<ServerSwitch>
           icon: FcIcon.timer,
           iconTone: FcTone.neutral,
           title: words.serverSwitch,
-          subtitle: mode.isOn ? words.serverSwitchOn : words.serverSwitchOff,
+          subtitle: !mode.isOn
+              ? words.serverSwitchOff
+              : isAndroid
+              ? words.serverSwitchOn
+              : words.serverSwitchOnApple,
           value: mode.isOn,
           onChanged: isReady
               ? (isOn) => _set(isOn ? PowerMode.always : PowerMode.off)
@@ -157,12 +146,22 @@ class _ServerSwitchState extends ConsumerState<ServerSwitch>
             icon: FcIcon.battery,
             iconTone: FcTone.neutral,
             title: words.serverCharging,
-            subtitle: words.serverChargingWhy,
+            subtitle: isAndroid
+                ? words.serverChargingWhy
+                : words.serverChargingWhyApple,
             value: mode == PowerMode.whileCharging,
             onChanged: isReady
                 ? (isOnly) =>
                       _set(isOnly ? PowerMode.whileCharging : PowerMode.always)
                 : null,
+          ),
+        if (!isAndroid)
+          FcRow(
+            icon: FcIcon.server,
+            iconTone: FcTone.neutral,
+            title: words.serverMode,
+            subtitle: words.serverModeWhy,
+            onTap: () => context.cover(const ServerModeCover()),
           ),
       ],
     );
