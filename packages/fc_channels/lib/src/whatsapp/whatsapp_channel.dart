@@ -42,8 +42,11 @@ final class WhatsAppChannel implements LinkedChannelKind {
 
   // Editing a message for every second of an answer is what no person does.
   @override
-  ChannelTraits get traits =>
-      const ChannelTraits(typingInterval: Duration(seconds: 10), canSync: true);
+  ChannelTraits get traits => const ChannelTraits(
+    typingInterval: Duration(seconds: 10),
+    canSync: true,
+    needsOpus: true,
+  );
 
   @override
   List<ChannelField> get fields => const [

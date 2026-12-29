@@ -54,12 +54,25 @@ abstract interface class SpeechSynthesis {
   /// [text], as a model writes it, spoken: AAC in an MPEG-4 file. Code and the
   /// signs of formatting are left out. Null when there was nothing to say, the
   /// phone could not, or [cancel] fired.
+  ///
+  /// With [prefersOpus] it is Opus in an Ogg file where the phone can write one,
+  /// which some messengers need to show a voice message. [isOgg] tells which
+  /// it became.
   Future<List<int>?> synthesize(
     String text, {
     String? language,
+    bool prefersOpus = false,
     CancelToken? cancel,
   });
 }
+
+/// Whether [sound] is an Ogg file.
+bool isOgg(List<int> sound) =>
+    sound.length > 4 &&
+    sound[0] == 0x4f &&
+    sound[1] == 0x67 &&
+    sound[2] == 0x67 &&
+    sound[3] == 0x53;
 
 /// Keychain or Keystore.
 abstract interface class SecretStore {

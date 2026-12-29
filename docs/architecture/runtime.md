@@ -166,7 +166,9 @@ are booked on the chat like those of any call.
 `text_to_speech` and the spoken answers of a messenger (`voice_replies`) use the voice of
 the phone (`HostServices.speechSynthesis`), with the voice and speed the user chose for
 reading aloud. The words go nowhere else than where reading aloud sends them. The result
-is AAC in an MPEG-4 file. A phone without a voice, and a computer, offer neither.
+is AAC in an MPEG-4 file. A messenger whose voice messages have to be Opus (`needsOpus`, which is
+WhatsApp) gets Ogg Opus from Android 10 on, and the AAC file elsewhere. A phone without a voice, and
+a computer, offer neither.
 
 ### Stop, send next, steer, redirect
 
@@ -624,7 +626,7 @@ two connections of one device end each other. Removing the channel ends the link
 |---|---|---|
 | `account` | | The linked number, written by linking |
 | `mode` | `self` | `self` hears only the chat of the number with itself, `number` hears people by the rules above |
-| `read_receipts` | off | With `number`: people see that a message was read which the agent answers |
+| `read_receipts` | off | With `number`: people see that a message was read which the agent answers. Without it no message is marked with eyes either |
 | `sign_answers` | off | With `self`: the name of the agent stands above its answers |
 
 Linking turns the last two on. With `self` it makes the account itself an owner.

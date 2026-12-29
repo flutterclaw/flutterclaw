@@ -436,10 +436,11 @@ final class _Speech implements SpeechSynthesis {
   Future<List<int>?> synthesize(
     String text, {
     String? language,
+    bool prefersOpus = false,
     CancelToken? cancel,
   }) async {
     final said = await outcomeOf<_Said>(
-      _host.watch(_synthesize(text, language)),
+      _host.watch(_synthesize(text, language, prefersOpus: prefersOpus)),
       cancel: cancel,
     );
     return said.sound;
@@ -447,14 +448,16 @@ final class _Speech implements SpeechSynthesis {
 
   static Stream<Object> Function(HostServices host) _synthesize(
     String text,
-    String? language,
-  ) =>
+    String? language, {
+    required bool prefersOpus,
+  }) =>
       (host) => cancellable(
         (cancel, emit) async => emit(
           _Said(
             await host.speechSynthesis?.synthesize(
               text,
               language: language,
+              prefersOpus: prefersOpus,
               cancel: cancel,
             ),
           ),

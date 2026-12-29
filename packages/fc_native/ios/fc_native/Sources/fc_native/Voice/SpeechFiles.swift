@@ -7,9 +7,13 @@ final class SpeechFiles: @preconcurrency SpeechFileHostApi {
   /// The system says nothing about a voice that fails in the middle.
   private static let patience: UInt64 = 120_000_000_000
 
-  func write(text: String, path: String, voiceId: String?, language: String, speed: Double)
-    async throws
-  {
+  func write(
+    text: String, path: String, voiceId: String?, language: String, speed: Double, opus: Bool
+  ) async throws {
+    // The system knows Opus, but writes no Ogg files.
+    guard !opus else {
+      throw NativeError(code: "unsupported", message: "iOS writes no Ogg files", details: nil)
+    }
     guard
       let voice = voiceId.flatMap(AVSpeechSynthesisVoice.init(identifier:))
         ?? AVSpeechSynthesisVoice(language: language)

@@ -49,11 +49,13 @@ class SpeechFilesTest {
     private val path = File(createTempDirectory("speech").toFile(), "speech.m4a").path
     private var set: Engine.() -> Unit = {}
     private var engine: Engine? = null
+    private var writesOpus = true
     private val encoded = mutableListOf<String>()
 
     private fun TestScope.files() = SpeechFiles(
         StandardTestDispatcher(testScheduler),
         encode = { wav, into -> encoded += "${wav.readText()} ${into.name}" },
+        encodeOpus = if (writesOpus) { wav, into -> encoded += "${wav.readText()} ${into.name} opus" } else null,
     ) { listener -> Engine(listener).apply(set).also { engine = it } }
 
     private fun assertOver() {
@@ -63,16 +65,28 @@ class SpeechFilesTest {
 
     @Test
     fun `what the engine writes is encoded, and nothing is left behind`() = runTest {
-        files().write("Hello", path, null, "en-US", 1.0)
+        files().write("Hello", path, null, "en-US", 1.0, false)
         assertEquals("Hello", engine!!.written)
         assertEquals(listOf("wav speech.m4a"), encoded)
         assertOver()
     }
 
     @Test
+    fun `Opus where the system writes it, and nothing is said where it does not`() = runTest {
+        files().write("Hello", path, null, "en-US", 1.0, true)
+        assertEquals(listOf("wav speech.m4a opus"), encoded)
+        assertOver()
+        writesOpus = false
+        engine = null
+        val error = assertFailsWith<NativeError> { files().write("Hello", path, null, "en-US", 1.0, true) }
+        assertEquals("unsupported", error.code)
+        assertEquals(null, engine)
+    }
+
+    @Test
     fun `a language without a voice`() = runTest {
         set = { speaks = false }
-        val error = assertFailsWith<NativeError> { files().write("Hello", path, null, "xx", 1.0) }
+        val error = assertFailsWith<NativeError> { files().write("Hello", path, null, "xx", 1.0, false) }
         assertEquals("unsupported", error.code)
         assertOver()
     }
@@ -85,12 +99,12 @@ class SpeechFilesTest {
         )
         for (ending in endings) {
             set = { answers = ending }
-            val error = assertFailsWith<NativeError> { files().write("Hello", path, null, "en-US", 1.0) }
+            val error = assertFailsWith<NativeError> { files().write("Hello", path, null, "en-US", 1.0, false) }
             assertEquals("failed", error.code)
             assertOver()
         }
         set = {}
-        assertFailsWith<NativeError> { files().write("a".repeat(21), path, null, "en-US", 1.0) }
+        assertFailsWith<NativeError> { files().write("a".repeat(21), path, null, "en-US", 1.0, false) }
         assertTrue(encoded.isEmpty())
         assertOver()
     }

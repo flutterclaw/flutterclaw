@@ -53,11 +53,12 @@ private open class SpeechFilePigeonCodec : StandardMessageCodec() {
 interface SpeechFileHostApi {
   /**
    * Writes [text], spoken, into a new file at [path] as AAC in an MPEG-4 file,
-   * without playing anything. A voice and a speed as for reading aloud. Fails
-   * with `unsupported` where there is no voice for the language, and with
-   * `failed` where the voice does not write the file.
+   * or with [opus] as Opus in an Ogg file, without playing anything. A voice and
+   * a speed as for reading aloud. Fails with `unsupported` where there is no
+   * voice for the language or the system writes no Opus, and with `failed` where
+   * the voice does not write the file.
    */
-  suspend fun write(text: String, path: String, voiceId: String?, language: String, speed: Double)
+  suspend fun write(text: String, path: String, voiceId: String?, language: String, speed: Double, opus: Boolean)
 
   companion object {
     /** The codec used by SpeechFileHostApi. */
@@ -78,9 +79,10 @@ interface SpeechFileHostApi {
             val voiceIdArg = args[2] as String?
             val languageArg = args[3] as String
             val speedArg = args[4] as Double
+            val opusArg = args[5] as Boolean
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
-                api.write(textArg, pathArg, voiceIdArg, languageArg, speedArg)
+                api.write(textArg, pathArg, voiceIdArg, languageArg, speedArg, opusArg)
                 listOf(null)
               } catch (exception: Throwable) {
                 SpeechFilePigeonUtils.wrapError(exception)

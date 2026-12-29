@@ -84,6 +84,9 @@ is available, because the phone of the owner would stop to ring. It says once in
 that it is *unavailable*, together with the name of the owner: without that some people see no name
 next to what the agent writes. The name comes with the messages that the owner writes on the phone.
 Whether people hear that something was read depends on the privacy settings of the account as well.
+With a number of the agent, a message it takes on gets a reaction with eyes. The reaction says that
+the message was read, so it is left out where `read_receipts` is off. In the chat with oneself
+there is neither.
 
 The inbox and the messages that were sent are encrypted on the disk like the keys. What a reply
 quotes is only kept in memory, for the last 400 messages.
@@ -127,6 +130,8 @@ if they did not say. The hash and the MAC are only known at its end: whoever rea
 may use the file when the stream ends without an error, and not before.
 
 Files that are sent are encrypted before they leave the phone, with a key of their own.
+Ogg Opus goes as a voice message, and MP3 and AAC as a sound that plays in the chat. Spoken answers
+are Opus on Android 10 and later. Older ones and iOS cannot write such files, so there they are sounds.
 
 ## What is missing
 

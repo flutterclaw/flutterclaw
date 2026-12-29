@@ -82,6 +82,7 @@ final class ChannelTraits {
     this.typingInterval,
     this.hasButtons = false,
     this.canSync = false,
+    this.needsOpus = false,
   });
 
   final PreviewSupport directPreview;
@@ -97,6 +98,10 @@ final class ChannelTraits {
 
   /// Whether [ChannelAdapter.sync] works.
   final bool canSync;
+
+  /// Whether a recording is a voice message there only as Ogg Opus, and an
+  /// ordinary sound file as anything else.
+  final bool needsOpus;
 }
 
 /// Something the owner fills in to connect a channel.

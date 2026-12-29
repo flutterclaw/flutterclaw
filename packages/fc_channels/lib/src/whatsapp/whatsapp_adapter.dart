@@ -27,7 +27,8 @@ const Duration _stableAfter = Duration(minutes: 1);
 const Duration _visitPatience = Duration(seconds: 10);
 
 /// The connection of one linked account.
-final class WhatsAppAdapter implements ChannelAdapter, ChecksConnection {
+final class WhatsAppAdapter
+    implements ChannelAdapter, ChannelReactions, ChecksConnection {
   WhatsAppAdapter({
     required ChannelSetup setup,
     required this.mode,
@@ -269,6 +270,26 @@ final class WhatsAppAdapter implements ChannelAdapter, ChecksConnection {
       await client.markRead(read);
     } on Exception catch (error) {
       _log.fine('Reading was not told: ${error.runtimeType}');
+    }
+  }
+
+  /// A mark says that the message was read, so it goes only where that is told.
+  @override
+  Future<void> markSeen(
+    DeliveryTarget target,
+    String messageId, {
+    required CancelToken cancel,
+  }) async {
+    if (!_tellsRead || !_isReady) return;
+    final chat = chatIdOf(target.chatId);
+    final message = chat == null ? null : keyOfReply(messageId, chat);
+    if (chat == null || message == null) return;
+    try {
+      final (client, own) = await _linked();
+      if (own.contains(chat)) return;
+      await client.react(message, '\u{1F440}', cancel: cancel);
+    } on Exception catch (error) {
+      _log.fine('A message was not marked: ${error.runtimeType}');
     }
   }
 

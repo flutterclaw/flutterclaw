@@ -22,9 +22,10 @@ import 'package:pigeon/pigeon.dart';
 @HostApi()
 abstract class SpeechFileHostApi {
   /// Writes [text], spoken, into a new file at [path] as AAC in an MPEG-4 file,
-  /// without playing anything. A voice and a speed as for reading aloud. Fails
-  /// with `unsupported` where there is no voice for the language, and with
-  /// `failed` where the voice does not write the file.
+  /// or with [opus] as Opus in an Ogg file, without playing anything. A voice and
+  /// a speed as for reading aloud. Fails with `unsupported` where there is no
+  /// voice for the language or the system writes no Opus, and with `failed` where
+  /// the voice does not write the file.
   @async
   void write(
     String text,
@@ -32,5 +33,6 @@ abstract class SpeechFileHostApi {
     String? voiceId,
     String language,
     double speed,
+    bool opus,
   );
 }

@@ -5,8 +5,32 @@ import java.nio.ByteOrder
 
 /** Sound of 16 bits for each sample, as speech engines write it. */
 internal class Wav(val rate: Int, val channels: Int, val samples: ByteBuffer) {
+    /** The same sound with the next higher rate that Opus knows, or itself when it has one. */
+    fun forOpus(): Wav {
+        val wanted = OPUS_RATES.firstOrNull { it >= rate } ?: OPUS_RATES.last()
+        if (wanted == rate) return this
+        val from = samples.duplicate().order(ByteOrder.LITTLE_ENDIAN)
+        val frames = from.remaining() / (2 * channels)
+        val length = (frames.toLong() * wanted / rate).toInt()
+        val into = ByteBuffer.allocate(length * 2 * channels).order(ByteOrder.LITTLE_ENDIAN)
+        for (frame in 0 until length) {
+            // A line between the two samples around the place is enough for a voice.
+            val at = frame.toDouble() * rate / wanted
+            val before = at.toInt()
+            val after = minOf(before + 1, frames - 1)
+            for (channel in 0 until channels) {
+                val left = from.getShort(2 * (before * channels + channel)).toInt()
+                val right = from.getShort(2 * (after * channels + channel)).toInt()
+                into.putShort((left + (right - left) * (at - before)).toInt().toShort())
+            }
+        }
+        into.flip()
+        return Wav(wanted, channels, into)
+    }
+
     companion object {
         private const val PCM = 1
+        private val OPUS_RATES = listOf(8_000, 12_000, 16_000, 24_000, 48_000)
 
         /** Null when [bytes] are not such a file, or hold no sound. */
         fun of(bytes: ByteArray): Wav? {

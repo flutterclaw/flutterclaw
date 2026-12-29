@@ -81,10 +81,11 @@ class SpeechFilePigeonCodec: FlutterStandardMessageCodec, @unchecked Sendable {
 /// Generated protocol from Pigeon that represents a handler of messages from Flutter.
 protocol SpeechFileHostApi {
   /// Writes [text], spoken, into a new file at [path] as AAC in an MPEG-4 file,
-  /// without playing anything. A voice and a speed as for reading aloud. Fails
-  /// with `unsupported` where there is no voice for the language, and with
-  /// `failed` where the voice does not write the file.
-  func write(text: String, path: String, voiceId: String?, language: String, speed: Double) async throws
+  /// or with [opus] as Opus in an Ogg file, without playing anything. A voice and
+  /// a speed as for reading aloud. Fails with `unsupported` where there is no
+  /// voice for the language or the system writes no Opus, and with `failed` where
+  /// the voice does not write the file.
+  func write(text: String, path: String, voiceId: String?, language: String, speed: Double, opus: Bool) async throws
 }
 
 /// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
@@ -94,9 +95,10 @@ class SpeechFileHostApiSetup {
   static func setUp(binaryMessenger: FlutterBinaryMessenger, api: SpeechFileHostApi?, messageChannelSuffix: String = "") {
     let channelSuffix = messageChannelSuffix.count > 0 ? ".\(messageChannelSuffix)" : ""
     /// Writes [text], spoken, into a new file at [path] as AAC in an MPEG-4 file,
-    /// without playing anything. A voice and a speed as for reading aloud. Fails
-    /// with `unsupported` where there is no voice for the language, and with
-    /// `failed` where the voice does not write the file.
+    /// or with [opus] as Opus in an Ogg file, without playing anything. A voice and
+    /// a speed as for reading aloud. Fails with `unsupported` where there is no
+    /// voice for the language or the system writes no Opus, and with `failed` where
+    /// the voice does not write the file.
     let writeChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SpeechFileHostApi.write\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       writeChannel.setMessageHandler { message, reply in
@@ -106,9 +108,10 @@ class SpeechFileHostApiSetup {
         let voiceIdArg: String? = nilOrValue(args[2])
         let languageArg = args[3] as! String
         let speedArg = args[4] as! Double
+        let opusArg = args[5] as! Bool
         Task { @MainActor in
           do {
-            try await api.write(text: textArg, path: pathArg, voiceId: voiceIdArg, language: languageArg, speed: speedArg)
+            try await api.write(text: textArg, path: pathArg, voiceId: voiceIdArg, language: languageArg, speed: speedArg, opus: opusArg)
             reply(wrapResult(nil))
           } catch {
             reply(wrapError(error))

@@ -105,16 +105,31 @@ final class FakeSpeechSynthesis implements SpeechSynthesis {
   /// Set it to have nothing come out, as with a phone without a voice.
   bool isMute = false;
 
+  /// Whether it can write Opus, as newer phones with Android can.
+  bool writesOpus = false;
+
   @override
   Future<List<int>?> synthesize(
     String text, {
     String? language,
+    bool prefersOpus = false,
     CancelToken? cancel,
   }) async {
     said.add((text: text, language: language));
-    return isMute
-        ? null
-        : [0, 0, 0, 24, ...ascii.encode('ftypM4A '), ...utf8.encode(text)];
+    if (isMute) return null;
+    final isOpus = prefersOpus && writesOpus;
+    return [
+      if (isOpus)
+        ...ascii.encode('OggS')
+      else ...[
+        0,
+        0,
+        0,
+        24,
+        ...ascii.encode('ftypM4A '),
+      ],
+      ...utf8.encode(text),
+    ];
   }
 }
 

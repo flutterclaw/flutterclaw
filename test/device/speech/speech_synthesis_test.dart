@@ -38,6 +38,25 @@ void main() {
     expect(native.written.single.language, 'en-US');
   });
 
+  test(
+    'Opus where the phone writes it, and the usual file otherwise',
+    () async {
+      final opus = [...ascii.encode('OggS'), 1, 2];
+      native.opusFile = opus;
+      expect(await speech.synthesize('Hallo', prefersOpus: true), opus);
+      expect(native.written, isEmpty, reason: 'said once');
+
+      // An encoder of some maker that writes something else.
+      native.opusFile = [];
+      final usual = await speech.synthesize('Hallo', prefersOpus: true);
+      expect(utf8.decode(usual!), 'Hallo');
+
+      native.opusFile = null;
+      final older = await speech.synthesize('Hallo', prefersOpus: true);
+      expect(utf8.decode(older!), 'Hallo');
+    },
+  );
+
   test('nothing to say, and a phone that cannot', () async {
     expect(await speech.synthesize('```\nonly code\n```'), isNull);
     expect(native.written, isEmpty);

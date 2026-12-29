@@ -19,6 +19,7 @@ final class SpokenAnswers {
     this._runtime, {
     required this._origins,
     required this._isWanted,
+    required this._needsOpus,
     required this._guard,
   });
 
@@ -28,6 +29,7 @@ final class SpokenAnswers {
   final ClawRuntime _runtime;
   final ChatOrigins _origins;
   final bool Function(String channel) _isWanted;
+  final bool Function(String channel) _needsOpus;
   final WorkGuard _guard;
 
   void on(RuntimeEvent event) {
@@ -49,12 +51,16 @@ final class SpokenAnswers {
     final voice = _runtime.host.speechSynthesis;
     if (voice == null) return;
     try {
-      final sound = await voice.synthesize(text);
+      final sound = await voice.synthesize(
+        text,
+        prefersOpus: _needsOpus(origin.channel),
+      );
       if (sound == null) return;
+      final isOpus = isOgg(sound);
       final stored = await _runtime.media.import(
         Stream.value(sound),
-        name: 'voice.m4a',
-        mimeType: 'audio/mp4',
+        name: isOpus ? 'voice.ogg' : 'voice.m4a',
+        mimeType: isOpus ? 'audio/ogg' : 'audio/mp4',
       );
       await _runtime.deliveries.enqueue(
         OutgoingMessage(

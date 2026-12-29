@@ -4,6 +4,7 @@ import ai.flutterclaw.fc_native.SpeechFileHostApi
 import ai.flutterclaw.fc_native.VoiceFault
 import ai.flutterclaw.fc_native.core.Failures
 import ai.flutterclaw.fc_native.core.reporting
+import android.os.Build
 import java.io.File
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.CompletableDeferred
@@ -25,6 +26,9 @@ internal interface WritingVoice : VoiceMachine {
 internal class SpeechFiles(
     private val worker: CoroutineDispatcher = Dispatchers.IO,
     private val encode: (File, File) -> Unit = ::encodeAac,
+    /** Null where the system writes no Opus. */
+    private val encodeOpus: ((File, File) -> Unit)? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ::encodeOpus else null,
     private val open: suspend (VoiceMachine.Listener) -> VoiceMachine?,
 ) : SpeechFileHostApi {
     override suspend fun write(
@@ -33,7 +37,13 @@ internal class SpeechFiles(
         voiceId: String?,
         language: String,
         speed: Double,
+        opus: Boolean,
     ) = reporting {
+        val encode = if (opus) {
+            encodeOpus ?: throw Failures.unsupported("Android writes Opus from version 10 on")
+        } else {
+            encode
+        }
         val written = Written()
         val engine = open(written) ?: throw Failures.unsupported("This phone has no voice that answers")
         val wav = File("$path.wav")

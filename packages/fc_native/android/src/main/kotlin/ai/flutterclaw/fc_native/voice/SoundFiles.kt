@@ -5,9 +5,12 @@ import android.media.MediaCodec
 import android.media.MediaCodecInfo
 import android.media.MediaFormat
 import android.media.MediaMuxer
+import android.os.Build
+import androidx.annotation.RequiresApi
 import java.io.File
 
-private const val BIT_RATE = 64_000
+private const val AAC_BIT_RATE = 64_000
+private const val OPUS_BIT_RATE = 32_000
 private const val CHUNK = 16 * 1024
 private const val WAIT_MICROS = 10_000L
 
@@ -16,18 +19,34 @@ private const val PATIENCE_NANOS = 60_000_000_000L
 
 /** Writes the sound of [wav] to [into] as AAC in MPEG-4, which messengers play as a voice message. */
 internal fun encodeAac(wav: File, into: File) {
-    val sound = Wav.of(wav.readBytes()) ?: throw Failures.failed("The voice wrote no sound")
+    val sound = soundOf(wav)
     val format = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, sound.rate, sound.channels).apply {
         setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC)
-        setInteger(MediaFormat.KEY_BIT_RATE, BIT_RATE)
-        setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, CHUNK)
+        setInteger(MediaFormat.KEY_BIT_RATE, AAC_BIT_RATE)
     }
-    val codec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC)
+    encode(sound, format, into, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
+}
+
+/** Writes the sound of [wav] to [into] as Opus in Ogg, the only voice message that WhatsApp knows. */
+@RequiresApi(Build.VERSION_CODES.Q)
+internal fun encodeOpus(wav: File, into: File) {
+    val sound = soundOf(wav).forOpus()
+    val format = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_OPUS, sound.rate, sound.channels).apply {
+        setInteger(MediaFormat.KEY_BIT_RATE, OPUS_BIT_RATE)
+    }
+    encode(sound, format, into, MediaMuxer.OutputFormat.MUXER_OUTPUT_OGG)
+}
+
+private fun soundOf(wav: File) = Wav.of(wav.readBytes()) ?: throw Failures.failed("The voice wrote no sound")
+
+private fun encode(sound: Wav, format: MediaFormat, into: File, container: Int) {
+    format.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, CHUNK)
+    val codec = MediaCodec.createEncoderByType(format.getString(MediaFormat.KEY_MIME)!!)
     var muxer: MediaMuxer? = null
     try {
         codec.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
         codec.start()
-        val file = MediaMuxer(into.path, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4).also { muxer = it }
+        val file = MediaMuxer(into.path, container).also { muxer = it }
         val frame = 2 * sound.channels
         val total = sound.samples.remaining()
         val info = MediaCodec.BufferInfo()

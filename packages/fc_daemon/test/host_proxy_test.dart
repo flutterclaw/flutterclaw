@@ -86,6 +86,13 @@ void main() {
     );
     expect(String.fromCharCodes(sound!), endsWith('Good morning'));
     expect(speech.said, [(text: 'Good morning', language: 'en-GB')]);
+    speech.writesOpus = true;
+    final note = await proxy.speechSynthesis!.synthesize(
+      'Good morning',
+      prefersOpus: true,
+    );
+    expect(isOgg(note!), isTrue);
+    expect(isOgg(sound), isFalse);
     speech.isMute = true;
     expect(await proxy.speechSynthesis!.synthesize('Again'), isNull);
   });

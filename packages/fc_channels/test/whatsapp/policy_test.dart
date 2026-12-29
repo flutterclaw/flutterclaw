@@ -1,3 +1,4 @@
+import 'package:fc_channels/src/adapter/channel_adapter.dart';
 import 'package:fc_channels/src/adapter/channel_event.dart';
 import 'package:fc_channels/src/adapter/service_client.dart';
 import 'package:fc_channels/src/core/local_channel_hub.dart';
@@ -106,6 +107,11 @@ void main() {
       for (final chat in [anaId, anaNumber, anaLid, familyId, 'status', '']) {
         expect(await own.send('Hi', to: chat), isA<SendRefused>());
         await own.adapter.showTyping(target(chat), cancel: CancelToken.never);
+        await (own.adapter as ChannelReactions).markSeen(
+          target(chat),
+          'a1:$anaId',
+          cancel: CancelToken.never,
+        );
       }
       expect(own.client.log, isEmpty);
       expect(await own.send('Hi', to: ownId), isA<SendSucceeded>());
@@ -228,6 +234,35 @@ void main() {
         );
       }
       expect(agent.link.events, isEmpty);
+    });
+
+    test('marks what the agent has taken on', () async {
+      final reactions = agent.adapter as ChannelReactions;
+      await agent.client.receive('One', from: anaNumber, id: 'a1');
+      final event = agent.link.events.single as MessageReceived;
+      await reactions.markSeen(
+        target(event.chat.id),
+        event.messageId!,
+        cancel: CancelToken.never,
+      );
+      expect(agent.client.log, ['react $anaId a1: \u{1F440}']);
+      // There is no such message, and not even one that could be.
+      await reactions.markSeen(
+        target(anaId),
+        'unknown',
+        cancel: CancelToken.never,
+      );
+      expect(agent.client.log, hasLength(1));
+    });
+
+    test('marks nothing when nobody is told what was read', () async {
+      final quiet = await Connected.open({'mode': 'number'});
+      await (quiet.adapter as ChannelReactions).markSeen(
+        target(anaId),
+        'a1:$anaId',
+        cancel: CancelToken.never,
+      );
+      expect(quiet.client.log, isEmpty);
     });
 
     test('says that something was read only when the agent answers', () async {

@@ -44,6 +44,28 @@ class WavTest {
     }
 
     @Test
+    fun `Opus gets a rate it knows, and the sound keeps its length and shape`() {
+        fun samples(vararg values: Int) = values.fold(ByteArray(0)) { all, value -> all + number(value, 2) }
+        fun Wav.values() = List(samples.remaining() / 2) {
+            samples.duplicate().order(ByteOrder.LITTLE_ENDIAN).getShort(2 * it).toInt()
+        }
+        val data = part("data", samples(0, 100, -200, 300))
+        assertEquals(24_000, Wav.of(file(format(rate = 24_000), data))!!.forOpus().rate)
+
+        val doubled = Wav.of(file(format(rate = 6_000), data))!!.forOpus()
+        assertEquals(8_000, doubled.rate)
+        assertEquals(listOf(0, 75, -50, -75, 300), doubled.values())
+
+        // Two channels are never mixed up.
+        val both = Wav.of(file(format(rate = 6_000, channels = 2), data))!!.forOpus()
+        assertEquals(listOf(0, 100, -150, 250), both.values().take(4))
+
+        val second = Wav.of(file(format(rate = 22_050), part("data", ByteArray(44_100))))!!.forOpus()
+        assertEquals(24_000, second.rate)
+        assertEquals(48_000, second.samples.remaining())
+    }
+
+    @Test
     fun `what is no sound of 16 bits is refused`() {
         val data = part("data", ByteArray(4))
         assertNull(Wav.of(ByteArray(3)))

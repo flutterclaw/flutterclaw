@@ -73,15 +73,17 @@ class SpeechFileHostApi {
   final String pigeonVar_messageChannelSuffix;
 
   /// Writes [text], spoken, into a new file at [path] as AAC in an MPEG-4 file,
-  /// without playing anything. A voice and a speed as for reading aloud. Fails
-  /// with `unsupported` where there is no voice for the language, and with
-  /// `failed` where the voice does not write the file.
+  /// or with [opus] as Opus in an Ogg file, without playing anything. A voice and
+  /// a speed as for reading aloud. Fails with `unsupported` where there is no
+  /// voice for the language or the system writes no Opus, and with `failed` where
+  /// the voice does not write the file.
   Future<void> write(
     String text,
     String path,
     String? voiceId,
     String language,
     double speed,
+    bool opus,
   ) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.fc_native.SpeechFileHostApi.write$pigeonVar_messageChannelSuffix';
@@ -91,7 +93,7 @@ class SpeechFileHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[text, path, voiceId, language, speed],
+      <Object?>[text, path, voiceId, language, speed, opus],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(

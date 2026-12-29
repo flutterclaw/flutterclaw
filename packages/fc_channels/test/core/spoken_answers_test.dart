@@ -37,6 +37,22 @@ void main() {
     expect(spoken.media.single.name, 'voice.m4a');
   });
 
+  test('where only Opus is a voice message, it is asked for', () async {
+    final (bench, speech) = await _open();
+    speech.writesOpus = true;
+    bench.channel.traits = const ChannelTraits(needsOpus: true);
+    await bench.channel.receive('', files: [_voice]);
+    await bench.sent(2);
+    expect(bench.channel.sent.last.media.single.mimeType, 'audio/ogg');
+    expect(bench.channel.sent.last.media.single.name, 'voice.ogg');
+
+    // An older phone writes what it can, and that is played too.
+    speech.writesOpus = false;
+    await bench.channel.receive('', files: [_voice]);
+    await bench.sent(4);
+    expect(bench.channel.sent.last.media.single.mimeType, 'audio/mp4');
+  });
+
   test('only a voice note, only where it is turned on', () async {
     final (bench, speech) = await _open();
     await bench.channel.receive('What is the plan?');

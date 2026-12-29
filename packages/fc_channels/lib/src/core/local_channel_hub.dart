@@ -69,6 +69,7 @@ final class LocalChannelHub implements ChannelHub {
       origins: _origins,
       isWanted: (channel) =>
           _channels[channel]?.config.rules.answersAloud ?? false,
+      needsOpus: (channel) => _outlets.traitsOf(channel).needsOpus,
       guard: _guard,
     );
     for (final kind in kinds) {

@@ -24,6 +24,7 @@ final class PhoneSpeechSynthesis implements SpeechSynthesis {
   Future<List<int>?> synthesize(
     String text, {
     String? language,
+    bool prefersOpus = false,
     CancelToken? cancel,
   }) async {
     final spoken = spokenParts(text).join('\n');
@@ -32,17 +33,33 @@ final class PhoneSpeechSynthesis implements SpeechSynthesis {
     Directory? directory;
     try {
       directory = await Directory.systemTemp.createTemp('speech');
-      final file = File('${directory.path}/speech.m4a');
-      await _native.write(
-        spoken,
-        file.path,
-        // A voice of the user's language cannot read another one.
-        voiceId: language == null ? choice.voiceId : null,
-        language: language ?? choice.language,
-        speed: choice.speed,
-      );
-      if (cancel?.isCancelled ?? false) return null;
-      return await file.readAsBytes();
+      final folder = directory.path;
+      Future<List<int>> write(String name, {bool opus = false}) async {
+        final file = File('$folder/$name');
+        await _native.write(
+          spoken,
+          file.path,
+          // A voice of the user's language cannot read another one.
+          voiceId: language == null ? choice.voiceId : null,
+          language: language ?? choice.language,
+          speed: choice.speed,
+          opus: opus,
+        );
+        return await file.readAsBytes();
+      }
+
+      List<int>? sound;
+      if (prefersOpus) {
+        try {
+          sound = await write('speech.ogg', opus: true);
+          if (!isOgg(sound)) sound = null;
+        } on NativeException catch (error) {
+          _log.info('The phone writes no Opus: $error');
+        }
+        if (cancel?.isCancelled ?? false) return null;
+      }
+      sound ??= await write('speech.m4a');
+      return cancel?.isCancelled ?? false ? null : sound;
     } on NativeException catch (error) {
       _log.info('The phone did not say a text into a file: $error');
       return null;
