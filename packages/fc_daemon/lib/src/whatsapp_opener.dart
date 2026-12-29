@@ -36,9 +36,15 @@ final class WhatsAppPlace {
 /// Makes the client of one linked account.
 typedef WhatsAppFactory = Future<WhatsAppClient> Function(WhatsAppPlace place);
 
-/// The client that every node uses, or null while there is none: the phone then
-/// does not offer WhatsApp.
-const WhatsAppFactory? linkedWhatsApp = null;
+/// The client that every node uses. A node with null in its place does not offer
+/// WhatsApp.
+Future<WhatsAppClient> linkedWhatsApp(WhatsAppPlace place) async =>
+    LinkedWhatsApp.open(
+      place.database,
+      key: place.key,
+      clock: place.clock,
+      stayAwake: place.stayAwake,
+    );
 
 /// The database of WhatsApp, in a directory of its own, which the systems
 /// leave out of their backups as a whole.

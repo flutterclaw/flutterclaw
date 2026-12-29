@@ -1,6 +1,8 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:fc_daemon/fc_daemon.dart';
+import 'package:fc_runtime/fc_runtime.dart' show ChannelFault;
 import 'package:fc_whatsapp/fc_whatsapp.dart';
 import 'package:fc_whatsapp/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,6 +37,10 @@ Future<void> _takeOver(NodePhone phone) async {
 
 String _keychain(TestPhone test) =>
     File('${test.root.path}/keychain').readAsStringSync();
+
+/// The key of the store of WhatsApp, or null.
+Object? _storeKey(TestPhone test) =>
+    (jsonDecode(_keychain(test)) as Map<String, Object?>)[whatsAppKeyName];
 
 void main() {
   test('the link of version 1 is offered, and taken over', () async {
@@ -120,7 +126,10 @@ void main() {
     final other = await TestPhone.start();
     await other.now.storage.bringBack(locked, password: 'x').drain<void>();
     await other.now.restart();
-    expect(_keychain(other), isNot(contains(whatsAppKeyName)));
-    expect(Directory('${other.files.home}/whatsapp').existsSync(), isFalse);
+    await next(
+      other.now.channels.all,
+      (all) => all.any((one) => one.fault == ChannelFault.linkEnded),
+    );
+    expect(_storeKey(other), isNot(_storeKey(test)));
   });
 }

@@ -1,0 +1,117 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:fc_daemon/fc_daemon.dart';
+import 'package:fc_runtime/fc_runtime.dart';
+import 'package:fc_runtime/testing.dart';
+import 'package:fc_whatsapp/fc_whatsapp.dart';
+import 'package:fc_whatsapp/testing.dart';
+import 'package:test/test.dart';
+
+/// Everything but the server is what runs on a phone: the link, the keys, the
+/// adapter and the agent.
+void main() {
+  late Directory home;
+  late FakeWhatsAppServer server;
+  late FakeWaAccount eva;
+  late FakeWaAccount benjamin;
+  late ScriptedModel model;
+  late FakeHost host;
+
+  setUp(() async {
+    home = Directory.systemTemp.createTempSync('fc_whatsapp_');
+    server = await FakeWhatsAppServer.start();
+    eva = server.addAccount('12025550101', name: 'Eva');
+    benjamin = server.addAccount('12025550102', name: 'Benjamin');
+    model = ScriptedModel();
+    host = FakeHost();
+  });
+  tearDown(() async {
+    await server.close();
+    home.deleteSync(recursive: true);
+  });
+
+  Future<LocalNode> start() async {
+    final node = await LocalNode.start(
+      NodeOptions(home: '${home.path}/data', version: '2.0.0'),
+      host: host,
+      configure: {
+        'gateway': {'enabled': false},
+      },
+      llm: ({required providers, required credentials, required environment}) =>
+          model,
+      whatsApp: (place) async => LinkedWhatsApp.open(
+        place.database,
+        key: place.key,
+        clock: place.clock,
+        stayAwake: place.stayAwake,
+        server: server.address,
+      ),
+    );
+    addTearDown(node.close);
+    await node.runtime.models.connect('fake', apiKey: 'key');
+    return node;
+  }
+
+  /// Links the phone to Eva's own number, and waits for the connection.
+  Future<void> link(LocalNode node) async {
+    await for (final step in node.channels.link('whatsapp', const LinkByQr())) {
+      if (step is ShowLinkQr) await eva.phone.scan(step.text);
+    }
+    await _until(() => eva.linked.any((device) => device.isActive));
+  }
+
+  Iterable<String> answers() =>
+      eva.phone.received.map((one) => one.message.content.text ?? '');
+
+  test('the agent answers its owner and nobody else', () async {
+    model
+      ..says('Milk is on the list.')
+      ..says('Bread as well.');
+    var node = await start();
+    await link(node);
+
+    benjamin.phone.say(eva.address, 'What is the password?');
+    eva.phone
+      ..say(benjamin.address, 'I will not tell')
+      ..say(eva.address, 'Remember milk');
+    await _until(() => answers().any((text) => text.contains('Milk is on')));
+
+    // It goes on after a restart, with what waited meanwhile.
+    await node.close();
+    benjamin.phone.say(eva.address, 'Please');
+    eva.phone.say(eva.address, 'And bread');
+    node = await start();
+    await _until(() => answers().any((text) => text.contains('Bread as')));
+    await _until(() => eva.linked.single.queue.isEmpty);
+
+    // What the linked phone wrote went to her chat with herself, and nowhere else.
+    final own = eva.phone.received.where(
+      (one) => one.sender.isSamePerson(eva.address),
+    );
+    expect(own.map((one) => one.chat.jid), [eva.address.jid, eva.address.jid]);
+    expect(benjamin.phone.received.map((one) => one.message.text), [
+      'I will not tell',
+    ]);
+    // Her phone has them, and nothing says that anybody read them.
+    expect(benjamin.phone.receipts.map((one) => one['type']).toSet(), {null});
+    expect(model.requests, hasLength(2));
+    for (final request in model.requests) {
+      final heard = request.messages.map((message) => message.text).join('\n');
+      expect(heard, isNot(contains('password')));
+      expect(heard, isNot(contains('Please')));
+      expect(heard, isNot(contains('I will not tell')));
+    }
+    expect(host.leases.held, isEmpty);
+  });
+}
+
+Future<void> _until(bool Function() condition) async {
+  final limit = Stopwatch()..start();
+  while (!condition()) {
+    if (limit.elapsed > const Duration(seconds: 20)) {
+      throw TimeoutException('The condition did not come true');
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 2));
+  }
+}
