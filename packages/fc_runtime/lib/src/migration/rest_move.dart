@@ -158,7 +158,7 @@ final class _RestMove {
       final messengers = await keptMessengers(trial, _home, _readSecret);
       final all = RestPlan();
       for (final part in <FutureOr<void> Function(RestPlan plan)>[
-        (plan) => RestOfAgents(trial, _home, plan).run(),
+        (plan) => RestOfAgents(trial, _home, plan, _readSecret).run(),
         (plan) => RestOfSettings(trial, _home, plan, _readSecret).run(),
         (plan) => RestOfServices(trial, _home, plan, _readSecret).run(),
         (plan) => RestOfTools(trial, _home, plan).run(),

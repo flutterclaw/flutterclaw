@@ -143,15 +143,23 @@ Version 1 had a list of accounts and a list of models, and sent the key of an ac
 the one or the other. This version binds a key to one host. So an account at another address than the usual one of its
 company becomes a server of one's own, and everything that got a key keeps it (`provider_import.dart`):
 
+- **The account** of a model is that of its company. When there were several, version 1 stored which one the user had picked
+  for a model, and did not look at it. That one counts only if the company itself has no account any more, because then the
+  model did not answer.
 - **The address** is that of the model, then that of its account, then the usual one of the company. A company without
   one was OpenAI for version 1, so an account "Custom" without an address becomes one there. Models of Zhipu, Volcengine
   and Qwen, which could only be written into the file by hand, become servers of one's own at the address version 1 used.
 - **A model at another address** than its account got the key of the account all the same. That server gets it here too.
 - **Amazon Bedrock** answered in the region of the account, whatever region stood next to a model. Its models all go to
-  the account.
+  the account. A region that was written in capitals is the same region.
 - **The key of a model** went before that of its account. Here an account has several keys, which are tried in their
-  order, so the one of the model in use comes first: that of the agent that was active, then of the default model, then
-  of the other agents.
+  order, so the one that the model in use had comes first: its own, or else that of its account. In use is the model of the
+  agent that was active, then the default model, then those of the other agents.
+- **Further keys of a company** ("Key rotation") were stored in version 1 and never sent. They come after the others, if all
+  accounts of the company were at the same server. If not, nothing says to which one they belong, and they stay out.
+- **The name of a model** stays as it was, also when it begins with that of a company, as `groq/compound` does. Only the
+  company itself, apart from OpenRouter and Groq, knows none with its own name in front, so there it goes: `openai/…` at
+  OpenAI.
 - **Without encryption** a server goes on, also outside the home network, and the user is told which one it is
   (`addressNotEncrypted`), see [security.md](security.md#secrets).
 
@@ -205,7 +213,7 @@ settings must not change, because Android keeps the switch by the name.
 - `/unsafe` without a word, which allowed the next call that was refused: a card asks about each one now. `/unsafe on` and `off`
   are other names for `/yolo`, and some commands never run. `/sh`, `/doctor`, `/export` and `/agent` are for the owner now, and `/btw`
   and `/rewind` work as before.
-- Provider cookies.
+- Provider cookies, and further keys of a company that [belong to nobody](#accounts-and-their-keys).
 - What was installed in the Linux of an iPhone. Version 1 had one for another processor. The files of its machine are
   deleted at the first start, and Linux is installed again when the user wants it. Its home directory and the files it
   shared with the app then move to `flutterclaw-1` in the home of `default` (`OldSandbox.swift`).
@@ -250,12 +258,13 @@ The importers run once more, into a home beside the real one, and only these pie
 | The opening to the network | the gateway is on or off as 2.0.0 left it, and nobody has said how far it reaches |
 | The web address for tasks, if it was off | nobody has said anything about it |
 | Other models as stand-ins | the model they stand in for is still the one of version 1. Only those with an account that is still there |
-| A model whose name 2.0.0 wrote down wrong | it still says so |
+| A model whose name or account 2.0.0 wrote down wrong, or whose account it did not know, also in single conversations | it still says so, and the account is there |
 | Temperature, longest answer and steps of an agent | the agent has none, or the number of 2.0.0 |
 | Accounts that 2.0.0 had turned off because of their address | it had said so, and they are still off and at the same one |
-| Accounts of Zhipu, Volcengine and Qwen, and those without an address | the empty entry of 2.0.0 is still there |
-| The key of the account for a server that a model named | the server has none yet |
+| Accounts of Zhipu, Volcengine and Qwen, and those without an address, with their keys | the empty entry of 2.0.0 is still there. Where the account is there already, only their keys come, behind those that the user has changed |
+| The key of the account for a server that a model named | the server has none yet, and the account still has this one |
 | The order of the keys | nobody has added, renamed, moved or paused one |
+| Amazon Bedrock in a region that was written in capitals | account and key are as 2.0.0 left them, in the region that it took instead |
 | Models of Bedrock in another region than their account, of agents and of single conversations | they are as 2.0.0 wrote them. The servers that it had made of these regions go: they had no key and never answered |
 | Email accounts, model and voice of calls, `memory.flush_min_turns`, the token of ClawHub, the action center, names of tasks that programs start | nothing is in their place |
 
@@ -290,6 +299,7 @@ The inbox then says once that more from version 1 has arrived, with how much, an
 sees the news about the server above the chats, that card says it as well. The first steps do not come back.
 
 `packages/fc_daemon/test/fixtures/moved-2.0.0.tar.gz` has two homes that the real 2.0.0 made of the same data of version 1, which is in it
-too: one as it was left, and one with which somebody has lived. `accounts-2.0.0.tar.gz` has that of another phone, with the accounts
-and services that 2.0.0 turned off or got wrong. `rest_test.dart` and `rest_accounts_test.dart` compare what 2.0.0 left with what this version
-makes of that data. So they fail when the migration learns something new, until it is decided whether these homes get that as well.
+too: one as it was left, and one with which somebody has lived. `accounts-2.0.0.tar.gz`, `keys-2.0.0.tar.gz` and `picked-2.0.0.tar.gz`
+are other phones, with the accounts, keys, models and services that 2.0.0 turned off or got wrong. `rest_test.dart` and
+`rest_accounts_test.dart` compare what 2.0.0 left with what this version makes of that data. So they fail when the migration learns
+something new, until it is decided whether these homes get that as well.

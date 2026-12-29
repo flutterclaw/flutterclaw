@@ -7,6 +7,33 @@ import '../services/models/credential_vault.dart';
 import '../tools/net/host_kind.dart';
 import 'secret_transfer.dart';
 
+/// A key of version 1, and what 2.0.0 had done with it.
+final class ImportedKey {
+  const ImportedKey(
+    this.secret, {
+    required this.label,
+    this.isPair = false,
+    this.company,
+    this.formerPlace,
+  });
+
+  final String secret;
+  final String? label;
+
+  /// The two halves of a key for Amazon.
+  final bool isPair;
+
+  /// The company of its account, if 2.0.0 did not know where that is. It dropped
+  /// the key and left an empty entry for the company.
+  final String? company;
+
+  /// The provider that had it in 2.0.0, if that is another one than now.
+  final String? formerPlace;
+
+  /// Whether 2.0.0 took it over to where it is now.
+  bool get wasIn200 => company == null && formerPlace == null;
+}
+
 /// A provider while the accounts and models of version 1 are being gathered
 /// for it.
 final class ImportedProvider {
@@ -24,6 +51,10 @@ final class ImportedProvider {
   String? wire;
   String? region;
 
+  /// Where 2.0.0 looked for it, if it did not understand the region as the user
+  /// had written it.
+  String? regionIn200;
+
   /// Nothing can be sent to its address as it was written.
   bool isOff = false;
 
@@ -33,13 +64,33 @@ final class ImportedProvider {
   /// Version 1 had a key for it that is not in the keychain any more.
   bool isKeyLost = false;
 
+  /// In the order in which they were found.
+  final List<ImportedKey> keys = [];
+
+  /// The secret of the one to be tried before the others.
+  String? _first;
+
   /// In the order in which they are tried.
-  final List<Credential> credentials = [];
+  List<Credential> get credentials {
+    final all = [
+      for (final (index, key) in keys.indexed)
+        Credential(
+          // The same in every attempt.
+          id: 'key-v1-${index + 1}',
+          providerId: id,
+          host: host,
+          kind: key.isPair ? CredentialKind.awsKeys : CredentialKind.apiKey,
+          secret: key.secret,
+          label: key.label,
+        ),
+    ];
+    final index = all.indexWhere((key) => key.secret == _first);
+    return index > 0 ? [all.removeAt(index), ...all] : all;
+  }
 
   /// Whether it can answer. A server of one's own may ask for nothing.
   bool get isUsable =>
-      !isOff &&
-      (credentials.isNotEmpty || isNearby || _isOwnServer && !isKeyLost);
+      !isOff && (keys.isNotEmpty || isNearby || _isOwnServer && !isKeyLost);
 
   /// Whether what is sent to it can be read on the way.
   bool get isExposed => !isNearby && (_url?.isScheme('http') ?? false);
@@ -57,25 +108,61 @@ final class ImportedProvider {
 
   bool get _isOwnServer => wire != null && wire != 'bedrock';
 
-  void addKey(String key, {required String? label, bool isPair = false}) {
-    if (host.isEmpty || credentials.any((other) => other.secret == key)) return;
-    credentials.add(
-      Credential(
-        // The same in every attempt.
-        id: 'key-v1-${credentials.length + 1}',
-        providerId: id,
-        host: host,
-        kind: isPair ? CredentialKind.awsKeys : CredentialKind.apiKey,
-        secret: key,
-        label: safeLabel(label, key),
-      ),
+  /// Puts it into the [region] of Amazon Bedrock.
+  void moveTo(String region) {
+    host = bedrockEndpoint(region).host;
+    baseUrl = 'https://$host';
+    this.region = region;
+  }
+
+  /// Adds [secret] behind the others. See [ImportedKey] for the rest.
+  void addKey(
+    String secret, {
+    required String? label,
+    bool isPair = false,
+    String? company,
+    String? formerPlace,
+  }) {
+    if (host.isEmpty) return;
+    final key = ImportedKey(
+      secret,
+      label: safeLabel(label, secret),
+      isPair: isPair,
+      company: company,
+      formerPlace: formerPlace,
     );
+    final index = keys.indexWhere((other) => other.secret == secret);
+    if (index >= 0) {
+      // Two accounts have the same one. It is that of the first which 2.0.0 knew.
+      if (keys[index].wasIn200 || !key.wasIn200) return;
+      keys.removeAt(index);
+    }
+    keys.add(key);
   }
 
   /// Lets [key], if it is one of its own, be tried before the others.
-  void prefer(String key) {
-    final index = credentials.indexWhere((other) => other.secret == key);
-    if (index > 0) credentials.insert(0, credentials.removeAt(index));
+  void prefer(String key) => _first = key;
+
+  /// This one with [keys] and no others.
+  ImportedProvider withKeys(Iterable<ImportedKey> keys) =>
+      ImportedProvider(id, null)
+        ..host = host
+        ..name = name
+        ..baseUrl = baseUrl
+        ..wire = wire
+        ..region = region
+        ..isOff = isOff
+        ..isUnknown = isUnknown
+        ..isKeyLost = isKeyLost
+        ..keys.addAll(keys)
+        .._first = _first;
+
+  /// This one as 2.0.0 made it. It tried the keys in the order in which it had
+  /// found them.
+  ImportedProvider get in200 {
+    final before = withKeys(keys.where((key) => key.wasIn200)).._first = null;
+    if (regionIn200 case final region?) before.moveTo(region);
+    return before;
   }
 
   /// Its entry in the settings.

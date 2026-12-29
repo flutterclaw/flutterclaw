@@ -19,14 +19,16 @@ import 'version1_link.dart';
 ///
 /// Its home is the work of 2.0.0, which made it of the data of version 1 in `old`:
 /// `moved` was only opened once since then, and with `lived` somebody has lived.
-/// `accounts` is another phone that was opened once, with the accounts and servers
-/// that 2.0.0 turned off or got wrong. `outside.json` is what the keychains held.
+/// The others were opened once as well, and have what 2.0.0 turned off or got
+/// wrong: `accounts` has accounts and services, `keys` has the keys of accounts,
+/// and with `picked` somebody had picked one of several accounts for their models
+/// and had a key in reserve. `outside.json` is what the keychains held.
 final class MovedPhone {
   MovedPhone(this.kind) {
     addTearDown(() => folder.deleteSync(recursive: true));
     final unpacked = Process.runSync('tar', [
       '-xzf',
-      'test/fixtures/${kind == 'accounts' ? kind : 'moved'}-2.0.0.tar.gz',
+      'test/fixtures/${kind == 'lived' ? 'moved' : kind}-2.0.0.tar.gz',
       '-C',
       folder.path,
     ]);
@@ -50,6 +52,65 @@ final class MovedPhone {
 
   void changeAgent(String agent, JsonMap patch) =>
       _patch('$home/agents/$agent/agent.json', patch);
+
+  /// Runs [sql] in the home and returns the rows.
+  List<Row> inHome(String sql, [List<Object?> values = const []]) =>
+      _query(home, sql, values);
+
+  /// The keys for the account [provider], in the order in which they are tried.
+  List<String> keysAt(String provider) => [
+    for (final key in _storedAt(provider)) key.str('secret')!,
+  ];
+
+  /// What may be shown of them.
+  List<JsonMap> hintsAt(String provider) => [
+    for (final row in inHome('SELECT value FROM state_meta WHERE key = ?', [
+      'credentials.$provider',
+    ]))
+      ...?tryDecodeJsonObject(row['value'] as String?)?.objects('accounts'),
+  ];
+
+  /// Somebody types [key] for the account [provider], which is [at] this host. It
+  /// takes the place of the others, unless it [isReserve].
+  void typeKey(
+    String provider,
+    String key, {
+    required String at,
+    bool isReserve = false,
+  }) {
+    final keys = [
+      if (isReserve) ..._storedAt(provider),
+      {'id': 'typed', 'host': at, 'kind': 'apiKey', 'secret': key},
+    ];
+    final hints = [
+      if (isReserve) ...hintsAt(provider),
+      {'id': 'typed', 'host': at, 'label': 'Typed'},
+    ];
+    host.secrets.values['provider.$provider'] = jsonEncode({
+      'credentials': keys,
+    });
+    showKeys(provider, hints);
+  }
+
+  void showKeys(String provider, List<JsonMap> hints) =>
+      inHome('INSERT OR REPLACE INTO state_meta (key, value) VALUES (?, ?)', [
+        'credentials.$provider',
+        jsonEncode({'accounts': hints}),
+      ]);
+
+  /// Somebody removes the account [provider].
+  void disconnect(String provider) {
+    host.secrets.values.remove('provider.$provider');
+    inHome('DELETE FROM state_meta WHERE key = ?', ['credentials.$provider']);
+    change({
+      'providers': {provider: null},
+    });
+  }
+
+  List<JsonMap> _storedAt(String provider) =>
+      tryDecodeJsonObject(host.secrets.values['provider.$provider'])
+          ?.objects('credentials') ??
+      const [];
 
   /// Has it in version 1 from the beginning.
   void changeOld(JsonMap patch) => _patch('${old.path}/config.json', patch);
@@ -139,8 +200,9 @@ final class MovedPhone {
         id: FakeChannel(id: id),
     };
     final node = await _start(channelKinds: channels.values.toList());
-    // The other phones have a bot there.
-    if (kind != 'accounts') await channels['telegram']!.connected;
+    if (settings.object('channels')?['telegram'] != null) {
+      await channels['telegram']!.connected;
+    }
     return (node: node, channels: channels);
   }
 
@@ -202,14 +264,33 @@ final class OpenForAWhile implements SecretStore {
 /// What of version 1 is in a home, without the times and counts that depend on
 /// the way.
 final class Contents {
-  const Contents(this.settings, this.agents, this.routines, this.secrets);
+  const Contents(
+    this.settings,
+    this.agents,
+    this.routines,
+    this.models,
+    this.secrets,
+  );
 
   final JsonMap settings;
   final JsonMap agents;
   final Map<String, String> routines;
+
+  /// Of the conversations that have one of their own.
+  final Map<String, String> models;
   final Map<String, String> secrets;
 
-  List<Object> get all => [settings, agents, routines, secrets];
+  /// Whatever changes together, and then the keychain.
+  List<Object> get all => [settings, agents, routines, models, secrets];
+}
+
+List<Row> _query(String home, String sql, [List<Object?> values = const []]) {
+  final db = sqlite3.open('$home/state.db');
+  try {
+    return db.select(sql, values);
+  } finally {
+    db.close();
+  }
 }
 
 Future<LocalRuntime> _open(String home, FakeHost host) => LocalRuntime.open(
@@ -249,7 +330,11 @@ Future<Contents> _contentsOf(String home, FakeSecrets secrets) async {
       ].join(' | '),
   };
   await runtime.close(grace: Duration.zero);
-  return Contents(settings, agents, routines, all);
+  final models = {
+    for (final row in _query(home, 'SELECT id, model FROM sessions'))
+      if (row['model'] case final String model) '${row['id']}': model,
+  };
+  return Contents(settings, agents, routines, models, all);
 }
 
 void _patch(String path, JsonMap patch) =>

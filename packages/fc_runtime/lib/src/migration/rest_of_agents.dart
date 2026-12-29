@@ -18,15 +18,23 @@ import 'rest_trial.dart';
 /// The models of version 1 that stand in for others, those whose name or account
 /// 2.0.0 got wrong, and what it did not know of an agent.
 final class RestOfAgents {
-  RestOfAgents(this._trial, this._home, this._plan);
+  RestOfAgents(this._trial, this._home, this._plan, this._readSecret);
 
   final RestTrial _trial;
   final LivedHome _home;
   final RestPlan _plan;
-  late final RestOfAccounts _accounts = RestOfAccounts(_trial, _home, _plan);
 
-  void run() {
-    _accounts.run();
+  /// Reads the keychain of this version.
+  final Future<String?> Function(String name) _readSecret;
+  late final RestOfAccounts _accounts = RestOfAccounts(
+    _trial,
+    _home,
+    _plan,
+    _readSecret,
+  );
+
+  Future<void> run() async {
+    await _accounts.run();
     final name = HomeBuilder.defaultOf(_trial.config);
     final shared = name == null ? null : _trial.providers.refOf(name);
     if (name != null && shared != null) _defaultModel(name, shared);
@@ -40,7 +48,8 @@ final class RestOfAgents {
   }
 
   /// What 2.0.0 wrote for the model called [name].
-  String? _before(String name) => _trial.providers.refIn200(name)?.toString();
+  String? _before(String name) =>
+      _trial.providers.former.refOf(name)?.toString();
 
   bool _isThere(ModelRef ref) =>
       _accounts.added.contains(ref.provider) || _home.hasProvider(ref.provider);
@@ -114,20 +123,28 @@ final class RestOfAgents {
     change('revision', (there.integer('revision') ?? 1) + 1);
   }
 
-  /// Conversations can have a model of their own.
+  /// Conversations can have a model of their own. 2.0.0 said nothing about those
+  /// whose model it did not know.
   void _chats() {
-    final now = {
-      for (final LegacyModel(:name) in _trial.config.models)
-        if ((_before(name), _trial.providers.refOf(name))
-            case (final before?, final ref?)
-            when before != '$ref' && _isThere(ref))
-          before: '$ref',
+    String? nowOf(String name) => switch (_trial.providers.refOf(name)) {
+      final ref? when _isThere(ref) => '$ref',
+      _ => null,
     };
-    for (final row in _home.db.select(
-      'SELECT id, model FROM sessions WHERE model IS NOT NULL',
-    )) {
-      if (now[row.str('model')] case final model?) {
-        _plan.chats.add((id: row.str('id'), columns: {'model': model}));
+    // A name that no server knew can also be in conversations that began since.
+    // With an account that the user had picked, 2.0.0 may have been right.
+    final wrong = {
+      for (final LegacyModel(:name, :picked) in _trial.config.models)
+        if (picked == null) ?_before(name): ?nowOf(name),
+    };
+    for (final row in _home.db.select('SELECT id, model FROM sessions')) {
+      final id = row.str('id');
+      final there = row.strOrNull('model');
+      final name = _trial.modelsOfChats[id];
+      final model = name != null && there == _before(name)
+          ? nowOf(name)
+          : wrong[there];
+      if (model != null && model != there) {
+        _plan.chats.add((id: id, columns: {'model': model}));
       }
     }
   }

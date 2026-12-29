@@ -1,5 +1,8 @@
 import 'package:fc_llm/fc_llm.dart';
 
+/// The company of an account. The id of a second one goes on behind a colon.
+String companyOf(String account) => account.split(':').first.toLowerCase();
+
 /// Where version 1 sent what was for an account or a model.
 final class LegacyAddress {
   const LegacyAddress._(
@@ -62,6 +65,12 @@ final class LegacyAddress {
   /// Where it went for all others, such as `custom` when the field for the
   /// address was left empty.
   static final String _elsewhere = _usual['openai']!;
+
+  /// The host of [company] itself, if version 1 knew it.
+  static String? hostOf(String company) => switch (_usual[company]) {
+    final address? => Uri.parse(address).host,
+    null => null,
+  };
 
   static Uri? _clean(String text) {
     final url = Uri.tryParse(text.trim());

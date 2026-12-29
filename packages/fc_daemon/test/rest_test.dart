@@ -27,6 +27,7 @@ void main() {
     expect(now.settings, asNew.settings);
     expect(now.agents, asNew.agents);
     expect(now.routines, asNew.routines);
+    expect(now.models, asNew.models);
     expect(now.secrets, asNew.secrets);
 
     final (told, wouldBe) = (phone.report.whole, phone.reportAsNew);
@@ -211,8 +212,8 @@ void main() {
       ends.add(isDone);
       // What is in the keychain already stays there.
       expect(
-        (await phone.contents()).all.take(3),
-        (isDone ? done : before).all.take(3),
+        (await phone.contents()).all.take(4),
+        (isDone ? done : before).all.take(4),
         reason: 'at $limit',
       );
     }
@@ -241,7 +242,7 @@ void main() {
         await phone.moveRest(secrets: OpenForAWhile(phone.host.secrets, uses));
       } on MigrationPostponed catch (postponed) {
         expect(postponed.reason, MigrationObstacle.keychainUnavailable);
-        expect((await phone.contents()).all.take(3), before.all.take(3));
+        expect((await phone.contents()).all.take(4), before.all.take(4));
       }
     }
     expect(uses, greaterThan(8));

@@ -1,8 +1,4 @@
-import 'dart:convert';
-
-import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart';
-import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
 
 import 'support/moved_phone.dart';
@@ -13,29 +9,33 @@ void main() {
   late MovedPhone phone;
   setUp(() => phone = MovedPhone('accounts'));
 
-  /// Runs [sql] in the home, as 2.0.0 could have done it, and returns the rows.
-  List<Row> inHome(String sql, [List<Object?> values = const []]) {
-    final db = sqlite3.open('${phone.home}/state.db');
-    try {
-      return db.select(sql, values);
-    } finally {
-      db.close();
-    }
-  }
-
   List<Object?> modelsOfChats() => [
-    for (final row in inHome('SELECT model FROM sessions ORDER BY id'))
+    for (final row in phone.inHome('SELECT model FROM sessions ORDER BY id'))
       row['model'],
   ];
 
-  JsonMap hintsOf(String provider) => tryDecodeJsonObject(
-    inHome('SELECT value FROM state_meta WHERE key = ?', [
-          'credentials.$provider',
-        ]).single['value']!
-        as String,
-  )!;
+  for (final kind in ['accounts', 'keys', 'picked']) {
+    test('a home with $kind is as if this version had moved it in', () async {
+      phone = MovedPhone(kind);
+      await phone.moveRest();
+      final now = await phone.contents();
+      final asNew = await phone.movedInByThisVersion();
+      expect(asNew.settings.remove('energy'), {'mode': 'always'});
+      expect(now.settings, asNew.settings);
+      expect(now.agents, asNew.agents);
+      expect(now.models, asNew.models);
+      expect(now.secrets, asNew.secrets);
 
-  test('a home is then as if this version had moved it in', () async {
+      final (told, wouldBe) = (phone.report.whole, phone.reportAsNew);
+      expect(told.counts.toJson(), wouldBe.counts.toJson());
+      expect(
+        told.notices.map((notice) => '$notice'),
+        unorderedEquals(wouldBe.notices.map((notice) => '$notice')),
+      );
+    });
+  }
+
+  test('whatever 2.0.0 turned off answers again', () async {
     expect(modelsOfChats(), [
       null,
       'bedrock-runtime-eu-west-1-amazonaws-com/eu.example.claude-1',
@@ -43,27 +43,10 @@ void main() {
       '8-8-8-8/rented-1',
     ]);
     await phone.moveRest();
-    final now = await phone.contents();
-    final asNew = await phone.movedInByThisVersion();
-    expect(asNew.settings.remove('energy'), {'mode': 'always'});
-    expect(now.settings, asNew.settings);
-    expect(now.agents, asNew.agents);
-    expect(now.secrets, asNew.secrets);
-
-    final (told, wouldBe) = (phone.report.whole, phone.reportAsNew);
-    expect(told.counts.toJson(), wouldBe.counts.toJson());
-    expect(
-      told.notices.map((notice) => '$notice'),
-      unorderedEquals(wouldBe.notices.map((notice) => '$notice')),
-    );
-  });
-
-  test('whatever 2.0.0 turned off answers again', () async {
-    await phone.moveRest();
     expect(modelsOfChats(), [
       null,
       'bedrock/eu.example.claude-1',
-      null,
+      'openai/plain-1',
       '8-8-8-8/rented-1',
     ]);
     final (:node, channels: _) = await phone.start();
@@ -167,70 +150,5 @@ void main() {
     expect(phone.host.secrets.values, isNot(contains('provider.openai')));
     // The one at home, and the one that has the key of its account now.
     expect(phone.report.later!.counts.providers, 2);
-  });
-
-  group('the key of the model in use goes first', () {
-    List<String> keys() => [
-      for (final key in tryDecodeJsonObject(
-        phone.host.secrets.values['provider.groq'],
-      )!.objects('credentials'))
-        key.str('secret')!,
-    ];
-
-    test('when they are as 2.0.0 left them', () async {
-      expect(keys(), ['groq-key-0005', 'groq-key-of-fast']);
-      await phone.moveRest();
-      expect(keys(), ['groq-key-of-fast', 'groq-key-0005']);
-      expect(hintsOf('groq').objects('accounts').map((key) => key['id']), [
-        for (final key in tryDecodeJsonObject(
-          phone.host.secrets.values['provider.groq'],
-        )!.objects('credentials'))
-          key['id'],
-      ]);
-    });
-
-    test('unless the user has paused one', () async {
-      final [first, second] = hintsOf('groq').objects('accounts');
-      inHome('UPDATE state_meta SET value = ? WHERE key = ?', [
-        jsonEncode({
-          'accounts': [
-            first,
-            {...second, 'paused': true},
-          ],
-        }),
-        'credentials.groq',
-      ]);
-      await phone.moveRest();
-      expect(keys(), ['groq-key-0005', 'groq-key-of-fast']);
-    });
-  });
-
-  test('a server gets no other key than the one it had', () async {
-    // The user has typed one since, and a token for the service.
-    phone.host.secrets.values['provider.b-example-com'] = jsonEncode({
-      'credentials': [
-        {
-          'id': 'k1',
-          'host': 'b.example.com',
-          'kind': 'apiKey',
-          'secret': 'typed-key-1',
-        },
-      ],
-    });
-    inHome('INSERT INTO state_meta (key, value) VALUES (?, ?)', [
-      'credentials.b-example-com',
-      jsonEncode({
-        'accounts': [
-          {'id': 'k1', 'host': 'b.example.com', 'label': 'Mine'},
-        ],
-      }),
-    ]);
-    phone.host.secrets.values['mcp_token_rented'] = 'typed-token-1';
-    await phone.moveRest();
-    expect(
-      phone.host.secrets.values['provider.b-example-com'],
-      contains('typed-key-1'),
-    );
-    expect(phone.host.secrets.values['mcp_token_rented'], 'typed-token-1');
   });
 }

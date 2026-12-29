@@ -2,6 +2,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_llm/fc_llm.dart';
 
 import '../services/shared/names.dart';
+import 'former_places.dart';
 import 'imported_provider.dart';
 import 'legacy_address.dart';
 import 'legacy_config.dart';
@@ -25,17 +26,21 @@ final class ProviderImport {
 
   final Map<String, ImportedProvider> _providers = {};
 
-  /// Provider of each account by its old id.
+  /// Provider and key of each account by its old id.
   final Map<String, ImportedProvider> _byAccount = {};
+  final Map<String, String> _keyOf = {};
 
   /// The providers of accounts whose address was not stored and that 2.0.0 did
   /// not know. It wrote each down by the name of its company, which is the key
   /// here, without an address, without its key and turned off.
   final Map<String, ImportedProvider> foundSince200 = {};
 
-  /// Providers whose only key is that of an account at another address. 2.0.0
-  /// left them without one.
-  final Set<ImportedProvider> withLentKey = {};
+  /// What 2.0.0 did with the same data.
+  late final FormerPlaces former = FormerPlaces(
+    _config,
+    _providers,
+    _byAccount,
+  );
 
   static final Map<String, ProviderInfo> _known = {
     for (final info in knownProviderInfos) info.id: info,
@@ -65,16 +70,21 @@ final class ProviderImport {
           provider.region != null && _accountOf(model)?.isAwsBearer != true;
       if (isHalf) continue;
       if (await _resolve(model.apiKey, provider) case final key?) {
-        provider.addKey(key, label: null);
+        _add(
+          key,
+          provider,
+          account: model.picked ?? model.provider,
+          written: model.apiBase,
+        );
         own[model] = key;
       }
     }
     await _lendKeys();
     await _addProfiles(files);
 
-    // A model with a key of its own went with that, and not with the one of the
-    // account. Here all models of a provider share its keys, so the first one in
-    // use decides which of them is tried first.
+    // A model went with its own key, or else with that of its account. Here all
+    // models of a provider share its keys, so the first one in use decides which
+    // of them is tried first.
     final decided = <ImportedProvider>{};
     for (final name in {
       ?_config.activeAgent.model,
@@ -85,13 +95,16 @@ final class ProviderImport {
       if (model == null) continue;
       final provider = _providerOf(model);
       if (!decided.add(provider)) continue;
-      if (own[model] case final key?) provider.prefer(key);
+      if (own[model] ?? _keyOf[_accountOf(model)?.id] case final key?) {
+        provider.prefer(key);
+      }
     }
   }
 
   Future<void> _addAccount(LegacyCredential account) async {
-    final base = _baseIdOf(account.id);
-    final provider = _byAccount[account.id] = base == 'bedrock'
+    final base = companyOf(account.id);
+    final isBedrock = base == 'bedrock';
+    final provider = _byAccount[account.id] = isBedrock
         ? _placeBedrock(
             account.awsRegion ?? LegacyAddress.regionIn(account.apiBase),
           )
@@ -100,19 +113,48 @@ final class ProviderImport {
             account.apiBase,
             name: ImportedProvider.safeLabel(account.label, account.apiKey),
           );
-    final key = await _resolveOf(account, provider);
+    var key = await _resolveOf(account, provider);
     if (key == null) return;
-    if (base != 'bedrock' || account.isAwsBearer) {
-      return provider.addKey(key, label: account.label);
+    final isPair = isBedrock && !account.isAwsBearer;
+    if (isPair) {
+      final secret = await _resolve(account.awsSecret, provider);
+      if (secret == null) return;
+      key = '$key:$secret';
     }
-    final secret = await _resolve(account.awsSecret, provider);
-    if (secret == null) return;
-    provider.addKey('$key:$secret', label: account.label, isPair: true);
+    _keyOf[account.id] = key;
+    _add(
+      key,
+      provider,
+      account: account.id,
+      label: account.label,
+      isPair: isPair,
+    );
+  }
+
+  /// Adds [key] to [provider], for which 2.0.0 looked at [account], or at the
+  /// address that was [written] next to a model.
+  void _add(
+    String key,
+    ImportedProvider provider, {
+    required String account,
+    String? written,
+    String? label,
+    bool isPair = false,
+  }) {
+    final before = former.idOf(account, written);
+    provider.addKey(
+      key,
+      label: label,
+      isPair: isPair,
+      company: before == null ? companyOf(account) : null,
+      formerPlace: before == provider.id ? null : before,
+    );
   }
 
   /// Version 1 sent the key of an account wherever a model of it was, so a server
   /// without a key of its own gets it here too.
   Future<void> _lendKeys() async {
+    final haveOwn = all.where((it) => it.keys.isNotEmpty).toSet();
     final done = <(ImportedProvider, LegacyCredential)>{};
     for (final model in _config.models) {
       final account = _accountOf(model);
@@ -120,24 +162,25 @@ final class ProviderImport {
         continue;
       }
       final provider = _providerOf(model);
-      final hasOwn =
-          provider.credentials.isNotEmpty && !withLentKey.contains(provider);
+      final lender = _byAccount[account.id]!;
       // With half of a key for Amazon nobody else can do anything.
-      final isHalf = _baseIdOf(account.id) == 'bedrock' && !account.isAwsBearer;
-      if (hasOwn ||
+      final isHalf = companyOf(account.id) == 'bedrock' && !account.isAwsBearer;
+      if (haveOwn.contains(provider) ||
           isHalf ||
-          provider == _byAccount[account.id] ||
+          provider == lender ||
           !done.add((provider, account))) {
         continue;
       }
       if (await _resolveOf(account, provider) case final key?) {
-        provider.addKey(key, label: account.label);
-        withLentKey.add(provider);
+        provider.addKey(key, label: account.label, formerPlace: lender.id);
       }
     }
   }
 
-  /// A provider can have further accounts, which version 1 took turns with.
+  /// Version 1 let the user store further keys for a company, and never sent one
+  /// of them. Here they are its reserve. They do not say for which server they
+  /// are, so they are left out when accounts of the company were on several, or
+  /// none is there any more.
   Future<void> _addProfiles(LegacyFiles files) async {
     final profiles = files.readJson('auth_profiles.json').value;
     for (final json in objectsIn(profiles)) {
@@ -146,9 +189,18 @@ final class ProviderImport {
       if (id == null || owner == null || json.boolean('enabled') == false) {
         continue;
       }
-      final provider = _providerFor(owner, null);
+      final places = {
+        for (final MapEntry(:key, :value) in _byAccount.entries)
+          if (companyOf(key) == companyOf(owner)) value,
+      };
+      if (places.length != 1) continue;
       if (await _secrets.read('secret_profile_$id') case final key?) {
-        provider.addKey(key, label: json.text('displayName'));
+        _add(
+          key,
+          places.single,
+          account: owner,
+          label: json.text('displayName'),
+        );
       }
     }
   }
@@ -159,7 +211,7 @@ final class ProviderImport {
   ) => _resolve(
     account.apiKey,
     provider,
-    olderKey: 'api_key_${_baseIdOf(account.id)}',
+    olderKey: 'api_key_${companyOf(account.id)}',
   );
 
   /// The key behind [value], for [provider].
@@ -180,25 +232,22 @@ final class ProviderImport {
     return key;
   }
 
-  static String _baseIdOf(String id) => id.split(':').first.toLowerCase();
-
   LegacyCredential? _accountOf(LegacyModel model) =>
       _config.credential(model.provider) ??
-      _config.credential(_baseIdOf(model.provider));
+      _config.credential(companyOf(model.provider));
 
-  ImportedProvider _providerOf(LegacyModel model) =>
-      _providerFor(model.provider, model.apiBase);
-
-  /// Where requests for the account [id] went, with [address] next to the model.
-  ImportedProvider _providerFor(String id, String? address) {
-    final base = _baseIdOf(id);
+  /// Where requests for [model] went.
+  ImportedProvider _providerOf(LegacyModel model) {
+    final LegacyModel(apiBase: address, :provider) = model;
+    final account = _byAccount[_accountOf(model)?.id];
+    if (address == null && account != null) return account;
+    final base = companyOf(provider);
     final region = LegacyAddress.regionIn(address);
     if (base == 'bedrock' && (address == null || region != null)) {
       // Version 1 asked in the region of the account, whatever the model said.
-      return _byAccount[id] ?? _byAccount[base] ?? _placeBedrock(region);
+      return account ?? _placeBedrock(region);
     }
-    final account = address == null ? _byAccount[id] : null;
-    return account ?? _place(base, address);
+    return _place(base, address);
   }
 
   /// The model an entry of version 1 means, or null when its provider has no
@@ -208,53 +257,21 @@ final class ProviderImport {
     if (model == null) return null;
     final provider = _providerOf(model);
     if (provider.isUnknown) return null;
-    // Version 1 took the name of the company off before it asked. On a server of
-    // one's own `openai/…` can be part of the name.
-    final base = _baseIdOf(model.provider);
+    // Version 1 asked for the name as it was, and so does this: on any other
+    // server `openai/…` can be part of it. Only the company itself knows none
+    // with its own name in front, apart from OpenRouter and Groq.
+    final base = companyOf(model.provider);
     final prefix = switch (provider.id) {
       'gemini' when model.model.startsWith('models/') => 'models/',
-      'openrouter' || 'bedrock' => '',
-      final id when base == 'openai' && id != 'openai' => '',
-      _ => '$base/',
+      'openrouter' || 'bedrock' || 'groq' => '',
+      _ when provider.host == LegacyAddress.hostOf(base) => '$base/',
+      _ => '',
     };
-    return ModelRef(
-      provider.id,
-      model.model.startsWith(prefix)
-          ? model.model.substring(prefix.length)
-          : model.model,
-    );
+    return ModelRef(provider.id, _without(prefix, model.model));
   }
 
-  /// What 2.0.0 wrote for the model called [name], or null when it did not know
-  /// the address. It left the name of the company in front of the model, which
-  /// the company then did not know, and went by the address for Bedrock.
-  ModelRef? refIn200(String name) {
-    final ref = refOf(name);
-    if (ref == null) return null;
-    final LegacyModel(:provider, :apiBase, :model) = _config.model(name)!;
-    final base = _baseIdOf(provider);
-    if (base == 'bedrock') {
-      final id = switch (LegacyAddress.regionIn(apiBase)) {
-        final region? => _idOfRegionIn200(region),
-        null => ref.provider,
-      };
-      return ModelRef(id, model);
-    }
-    final written = apiBase ?? _config.credential(provider)?.apiBase;
-    if (LegacyAddress(base, written).isLate) return null;
-    return model.startsWith('models/') && ref.provider == 'gemini'
-        ? ref
-        : ModelRef(ref.provider, model);
-  }
-
-  /// A region without an account was a server of one's own for 2.0.0.
-  String _idOfRegionIn200(String region) {
-    final host = bedrockEndpoint(region).host;
-    return host == _known['bedrock']!.baseUrl.host
-        ? 'bedrock'
-        : _byAccount.values.where((it) => it.host == host).firstOrNull?.id ??
-              idFromName(host, fallback: 'custom');
-  }
+  static String _without(String prefix, String name) =>
+      name.startsWith(prefix) ? name.substring(prefix.length) : name;
 
   /// What answers when [model] does not: every other model, in the order of the
   /// list, as in version 1. Null when there is none, and then accounts that are
@@ -317,9 +334,13 @@ final class ProviderImport {
     return provider;
   }
 
+  static final RegExp _region = RegExp(r'^[a-z0-9-]{1,40}$');
+  static const String _usualRegion = 'us-east-1';
+
   ImportedProvider _placeBedrock(String? wanted) {
-    final region =
-        RegExp(r'^[a-z0-9-]{1,40}$').stringMatch(wanted ?? '') ?? 'us-east-1';
+    // It was part of the name of a host, where capitals mean nothing.
+    final text = (wanted ?? '').trim().toLowerCase();
+    final region = _region.hasMatch(text) ? text : _usualRegion;
     final host = bedrockEndpoint(region).host;
     for (final provider in all) {
       if (provider.host == host) return provider;
@@ -330,17 +351,16 @@ final class ProviderImport {
         : uniqueId('bedrock-$region', _providers.containsKey);
     return _providers[id] =
         ImportedProvider(id, isFirst ? _known['bedrock'] : null)
-          ..host = host
           ..name = isFirst ? null : 'Amazon Bedrock ($region)'
           ..wire = isFirst ? null : 'bedrock'
-          ..baseUrl = 'https://$host'
-          ..region = region;
+          ..regionIn200 = text == wanted ? null : _usualRegion
+          ..moveTo(region);
   }
 
   /// Hands the keys to the keychain, and to the store what may be shown.
   void store(NewHome home) {
     for (final provider in all) {
-      if (provider.credentials.isEmpty) continue;
+      if (provider.keys.isEmpty) continue;
       _secrets.keep('provider.${provider.id}', provider.secret);
       home.meta.write('credentials.${provider.id}', provider.hints);
     }
