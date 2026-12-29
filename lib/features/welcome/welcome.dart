@@ -220,21 +220,24 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
       _preferences.askedToStayOn.value ??=
           '${ref.read(nowProvider)().millisecondsSinceEpoch}';
     }
-    final canWrite = _phone.channels.all.value.any((c) => c.isConfigured);
-    if (canWrite || _phone.channels.all.value.isEmpty) return _endOnPhone();
-    setState(() => _after = const WriteWhere());
-  }
-
-  /// The other apps of a phone are what an agent there is good for, and nobody
-  /// finds the switch for it alone.
-  void _endOnPhone() {
+    // The other apps of a phone are what an agent there is good for, and nobody
+    // finds the switch for it alone. A messenger leads away from here, so it
+    // comes after them.
     final canOffer =
         ref.read(factsProvider).canControlScreen &&
         ref.read(phoneProvider).permission(PhoneAbility.screen) !=
             PermissionState.granted;
-    if (!canOffer) return _finishOnPhone();
+    if (!canOffer) return _askWhere();
     final name = (_agent ?? _usualAgent)?.name;
     setState(() => _after = OfferApps(nameOrUsual(name ?? '', context.words)));
+  }
+
+  void _askWhere() {
+    final channels = _phone.channels.all.value;
+    if (channels.isEmpty || channels.any((channel) => channel.isConfigured)) {
+      return _finishOnPhone();
+    }
+    setState(() => _after = const WriteWhere());
   }
 
   AgentProfile? get _usualAgent {
@@ -243,10 +246,10 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
         agents.firstOrNull;
   }
 
-  /// The chat opens below, so that it is there when the user comes back.
+  /// What comes next opens below, so that it is there when the user comes back.
   void _showApps() {
     final navigator = AppNavigator.of(context);
-    _finishOnPhone();
+    _askWhere();
     navigator.cover(const SettingsCover([OtherAppsSpot()]));
   }
 
@@ -346,10 +349,9 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
       case MeetAgent():
         FocusManager.instance.primaryFocus?.unfocus();
         setState(() => _wantsPhone = false);
-      case WriteWhere():
+      case OfferApps() || WriteWhere():
         setState(() => _after = const NowServer());
       case NowServer() when _preferences.isWelcomed.value:
-      case OfferApps():
         _finishOnPhone();
       default:
         unawaited(SystemNavigator.pop());
@@ -375,7 +377,7 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
     final isMeeting = step is MeetAgent;
     // The agent is there, in the color it got.
     final isTheirs = isMeeting || (_agent != null && _after != null);
-    final hasBack = isMeeting || step is WriteWhere;
+    final hasBack = isMeeting || step is OfferApps || step is WriteWhere;
     return PopScope(
       canPop: canLeave && !isMeeting && _after == null,
       onPopInvokedWithResult: (didPop, _) {
@@ -460,15 +462,12 @@ class _WelcomeState extends ConsumerState<Welcome> with Acting {
         words.welcomeNext,
         () => setState(() => _after = const NowServer()),
       ),
-      OfferApps() => OfferAppsActions(
-        onHow: _showApps,
-        onLater: _finishOnPhone,
-      ),
+      OfferApps() => OfferAppsActions(onHow: _showApps, onLater: _askWhere),
       NowServer() => _button(words.welcomeNext, _goOnFromServer),
       // Each of the messengers above is as good.
       WriteWhere() => _button(
         words.welcomeWriteHere,
-        _endOnPhone,
+        _finishOnPhone,
         kind: FcButtonKind.secondary,
       ),
       CannotStart(:final reason) => CannotStartActions(

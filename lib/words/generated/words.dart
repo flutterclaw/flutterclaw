@@ -20536,7 +20536,7 @@ abstract class Words {
   /// **'Write in the app'**
   String get welcomeWriteHere;
 
-  /// Last step of the first start. The name is that of the agent
+  /// One of the last steps of the first start. The name is that of the agent
   ///
   /// In en, this message translates to:
   /// **'May {name} use your apps?'**

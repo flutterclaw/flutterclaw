@@ -12511,7 +12511,7 @@
   },
   "welcomeAppsTitle": "May {name} use your apps?",
   "@welcomeAppsTitle": {
-    "description": "Last step of the first start. The name is that of the agent",
+    "description": "One of the last steps of the first start. The name is that of the agent",
     "placeholders": {
       "name": {
         "type": "String"

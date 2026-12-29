@@ -62,7 +62,7 @@
   "welcomeWriteHere": "Write in the app",
   "@welcomeWriteHere": {"description": "Button below the messengers: opens a chat with the agent in this app"},
   "welcomeAppsTitle": "May {name} use your apps?",
-  "@welcomeAppsTitle": {"description": "Last step of the first start. The name is that of the agent", "placeholders": {"name": {"type": "String"}}},
+  "@welcomeAppsTitle": {"description": "One of the last steps of the first start. The name is that of the agent", "placeholders": {"name": {"type": "String"}}},
   "welcomeAppsAbout": "{name} can open other apps on this phone, read them, tap and type for you. You allow each app, you see it happen, and you can stop it.",
   "@welcomeAppsAbout": {"placeholders": {"name": {"type": "String"}}},
   "welcomeAppsHow": "Show me how",

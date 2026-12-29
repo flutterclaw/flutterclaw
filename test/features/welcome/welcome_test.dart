@@ -116,32 +116,38 @@ void main() {
       expect(_openChat(app)?.isUnborn, isTrue);
     });
 
-    for (final (button, covers) in const [
-      ('Not now', <Cover>[]),
-      (
-        'Show me how',
-        <Cover>[
-          SettingsCover([OtherAppsSpot()]),
-        ],
-      ),
-    ]) {
-      testWidgets('other apps are offered before the first chat: $button', (
+    for (final button in ['Not now', 'Show me how']) {
+      testWidgets('other apps are offered before the messengers: $button', (
         tester,
       ) async {
         final app = _newApp(accounts: ['anthropic']);
         app.phone.setPermission(PhoneAbility.screen, PermissionState.notAsked);
         await app.pump(tester, at: _welcome);
-        await _toChat(tester);
+        await tester.tap(find.text('Continue'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Continue'));
+        await tester.pumpAndSettle();
         expect(find.text('May Molty use your apps?'), findsOneWidget);
         expect(app.navigator.place.covers, const [WelcomeCover()]);
         await tester.shoot('welcome/other apps');
 
         await tester.tap(find.text(button));
         await tester.pumpAndSettle();
-        expect(app.navigator.place.covers, covers);
-        if (covers.isNotEmpty) app.navigator.uncover();
+        if (button == 'Show me how') {
+          expect(app.navigator.place.covers, const [
+            WelcomeCover(),
+            SettingsCover([OtherAppsSpot()]),
+          ]);
+          app.navigator.uncover();
+          await tester.pumpAndSettle();
+        }
+        await tester.tap(find.text('WhatsApp'));
         await tester.pumpAndSettle();
-        expect(_openChat(app)?.isUnborn, isTrue);
+        expect(app.navigator.place.covers, isEmpty);
+        expect(app.navigator.place.trailOf(Destination.server), const [
+          ChannelsSpot(),
+          ChannelSpot('whatsapp'),
+        ]);
       });
     }
 
