@@ -642,7 +642,7 @@
   "{name} does not ask before risky actions (off).": "name is that of an agent. Keep off, it is a word of the command",
   "Context: {used}": "How much of what the model can read at once is used",
   "Context: {used} of {all} ({percent}%)": "How much of what the model can read at once is used",
-  "Linux is not installed yet. Install it in the app under Settings, This phone, Linux.": "",
+  "Linux is not installed yet. Install it in the app under Server, Linux.": "",
   "Commands are turned off for {name}.": "",
   "Write the command after /sh.": "",
   "Stopped.": "Answer to a command, or what a command does, in a messenger or a chat",
