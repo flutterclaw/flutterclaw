@@ -1,15 +1,10 @@
 import 'dart:async';
 
 import 'package:fc_core/fc_core.dart';
-import 'package:fc_runtime/fc_runtime.dart';
 
-import '../../phone/everyday.dart';
+import '../../phone/phone_error.dart';
 import '../../phone/screen_control.dart';
 import '../phone_tool.dart';
-import '../support/output.dart';
-import '../support/secrets.dart';
-import '../web/page_judge.dart' show isAboutMoney;
-import 'protected_apps.dart';
 import 'screen_picture.dart';
 
 /// The screen in the hands of one turn, from the first app the user allowed
@@ -22,7 +17,7 @@ final class ScreenSession {
     required this.agentId,
     required this.sessionId,
     required this._patience,
-    this._pace = 1,
+    required this._clock,
   });
 
   /// What an agent hears that goes on in a turn whose control has ended.
@@ -48,22 +43,37 @@ final class ScreenSession {
   final String agentId;
   final String? sessionId;
 
-  /// Multiplies the times to wait for the screen.
-  final double _pace;
-
   /// How long one call waits for the user to give the phone back.
   final Duration _patience;
+  final Clock _clock;
 
-  /// The apps the user allowed.
-  final Set<String> apps = {};
+  /// The apps the user allowed, with their names.
+  final Map<String, String> apps = {};
+
+  /// What the last look showed. Null while something else is in front.
   ScreenPicture? seen;
 
   /// What is in front instead of one of [apps].
   ScreenView? elsewhere;
 
-  /// The screen the last picture was taken of, and the pixels of the picture
-  /// for each of its own.
-  ({int width, int height, double scale})? _pictured;
+  /// Why not even that is known, such as a question of the system.
+  String? unseen;
+
+  /// What is in front while it is not for the agent, and null otherwise.
+  String? get stranger =>
+      seen != null ? null : elsewhere?.appId ?? unseen ?? 'nothing';
+
+  /// Whether [seen] is what became of the last touch.
+  bool isStill = false;
+
+  /// The last one of all, for the numbers of what is still there.
+  ScreenPicture? _latest;
+
+  /// What the agent knows of the screen.
+  ScreenPicture? told;
+
+  /// The page of the points it can name.
+  ({int window, int width, int height})? _page;
 
   /// Ends the session when it is not used.
   Timer? timer;
@@ -74,6 +84,13 @@ final class ScreenSession {
   /// screen shows.
   bool isDisturbed = false;
 
+  /// The user is being asked something.
+  bool isUserAsked = false;
+
+  /// Whether a call is under way. It lets go of the screen when the user is
+  /// asked, because the question waits for that. One that begins waits instead.
+  bool isUnderWay = false;
+
   /// Everything the control ends with.
   void stopped(ScreenStop why) {
     isOver = true;
@@ -81,12 +98,20 @@ final class ScreenSession {
     timer?.cancel();
   }
 
+  String get whyOver => wordsFor(_why);
+
   void checkNotStopped() {
-    if (isOver) throw PhoneToolError(wordsFor(_why));
+    if (isOver) throw PhoneToolError(whyOver);
+  }
+
+  Future<void> allow(Map<String, String> more) {
+    apps.addAll(more);
+    return screen.allow(apps.keys.toSet());
   }
 
   /// Waits until the user is done with the phone.
   Future<void> turnToAct(CancelToken cancel) async {
+    if (isUserAsked && isUnderWay) throw const ScreenRests();
     try {
       final wasUsed = await cancel.race(screen.awaitTurn().timeout(_patience));
       isDisturbed |= wasUsed;
@@ -112,265 +137,118 @@ final class ScreenSession {
     while (true) {
       await turnToAct(cancel);
       try {
-        return await work();
+        return await cancel.race(work());
       } on ScreenPaused {
-        isDisturbed = true;
+        isDisturbed |= !isUserAsked;
       }
     }
   }
 
-  Future<void> swipe(Arguments args) {
-    final (x, y) = _point(args, 'x', 'y');
-    final (toX, toY) = _point(args, 'to_x', 'to_y');
-    // Apps take a very short one for a tap.
-    final least = seen!.view.width ~/ 15;
-    if ((toX - x).abs() < least && (toY - y).abs() < least) {
-      throw const PhoneToolError('That is too short to be a swipe.');
-    }
-    return _swipe(x, y, toX, toY);
-  }
+  /// Sees what is there now.
+  Future<void> look(CancelToken cancel) => _look(cancel, isSettled: false);
 
-  Future<void> _swipe(int x, int y, int toX, int toY) {
-    // Some apps pay when a knob is pushed to the side.
-    if ((toX - x).abs() > (toY - y).abs()) {
-      seen!.atHeight(y).forEach(_refuseMoney);
-    }
-    return screen.swipe(fromX: x, fromY: y, toX: toX, toY: toY);
-  }
-
-  /// The element the model means, as it is now.
-  ScreenElement? _element(Arguments args, ScreenPicture? before) {
-    final number = args.integer('element', min: 1, max: 1 << 30);
-    if (number == null) return null;
-    final now = seen![number];
-    if (now != null) return now;
-    throw PhoneToolError(
-      before == null || before[number] != null
-          ? '[$number] is not on the screen any more. The action look shows '
-                'what is there.'
-          : 'There is no element [$number] on the screen.',
-    );
-  }
-
-  Future<void> tap(
-    Arguments args,
-    ScreenPicture? before, {
-    required bool isLong,
-  }) async {
-    final element = _element(args, before);
-    if (element == null) {
-      final (x, y) = _point(args, 'x', 'y');
-      seen!.atHeight(y).forEach(_refuseMoney);
-      _refuseWords(seen!.textsAround(x, y));
-      await screen.tap(x, y, isLong: isLong);
-      return;
-    }
-    _refuseMoney(element);
-    if (element.label.isEmpty) {
-      _refuseWords(seen!.textsAround(element.x, element.y));
-    }
-    await screen.tapElement(element.id, isLong: isLong);
-  }
-
-  static void _refuseMoney(ScreenElement element) {
-    final label = element.label;
-    // Rows of a list may have a price; only a button with one takes the money.
-    if (label.length > 80 || !isAboutMoney(label, orAmount: element.isButton)) {
-      return;
-    }
-    throw const PhoneToolError(_money);
-  }
-
-  /// Without the words of the app: this text counts as ours.
-  static const String _money =
-      'What is there is about money. The user does that themselves: tell them '
-      'that everything else is ready.';
-
-  /// Refuses because of [texts] that stand on something without a name.
-  static void _refuseWords(Iterable<String> texts) {
-    for (final text in texts) {
-      if (text.length <= 40 && isAboutMoney(text, orAmount: false)) {
-        throw const PhoneToolError(_money);
-      }
-    }
-  }
-
-  Future<void> type(Arguments args, ScreenPicture? before) async {
-    final text = args.text('text', max: 10000, mayBeEmpty: true);
-    if (text == null) throw const PhoneToolError('"text" is missing.');
-    final element =
-        _element(args, before) ??
-        (throw const PhoneToolError('"element" is missing.'));
-    if (element.isSecret || isCardNumber(text)) {
-      throw const PhoneToolError(
-        'The user types passwords, codes and card numbers themselves.',
-      );
-    }
-    if (!element.isEditable) {
-      throw const PhoneToolError('Nothing can be written there.');
-    }
-    await screen.type(element.id, text);
-  }
-
-  Future<void> scroll(Arguments args, ScreenPicture? before) async {
-    final direction = args.choice('direction', const [
-      'down',
-      'up',
-      'left',
-      'right',
-    ]);
-    final view = seen!.view;
-    final element = _element(args, before);
-    final x = element?.x ?? view.width ~/ 2;
-    final y = element?.y ?? view.height ~/ 2;
-    // Not from the edges, where the system has gestures of its own.
-    final top = view.height ~/ 4;
-    final bottom = view.height * 3 ~/ 4;
-    final left = view.width ~/ 6;
-    final right = view.width * 5 ~/ 6;
-    final (fromX, fromY, toX, toY) = switch (direction) {
-      'down' => (x, bottom, x, top),
-      'up' => (x, top, x, bottom),
-      'left' => (left, y, right, y),
-      _ => (right, y, left, y),
-    };
-    await _swipe(fromX, fromY, toX, toY);
-  }
-
-  /// Enter presses the button of what is being written, wherever that is.
-  Future<void> press(ScreenKey key) {
-    if (key == ScreenKey.enter) {
-      seen!.view.elements.where((it) => it.isButton).forEach(_refuseMoney);
-    }
-    return screen.press(key);
-  }
-
-  void pictured(ScreenView view, {required int? width}) => _pictured = (
-    width: view.width,
-    height: view.height,
-    scale: width == null ? 1 : width / view.width,
-  );
-
-  /// A point of the last picture, on the screen.
-  (int, int) _point(Arguments args, String x, String y) {
-    final ScreenView(:width, :height) = seen!.view;
-    final picture = _pictured;
-    if (picture != null &&
-        (picture.width != width || picture.height != height)) {
-      throw const PhoneToolError(
-        'The phone was turned after the last picture. Look again with picture.',
-      );
-    }
-    return (_at(args, x, width), _at(args, y, height));
-  }
-
-  int _at(Arguments args, String name, int end) {
-    final given = args.integer(name, min: 0, max: 100000);
-    if (given == null) throw PhoneToolError('"$name" is missing.');
-    final at = (given / (_pictured?.scale ?? 1)).round();
-    if (at < end) return at;
-    throw PhoneToolError('"$name" is outside of the screen.');
-  }
-
-  void take(ScreenView view) => seen = ScreenPicture.of(view, before: seen);
-
-  /// Waits until the app is in front, for a few seconds.
-  Future<void> arrive(CancelToken cancel, PhoneApp app) async {
-    for (final wait in const [300, 500, 800, 1200, 2000]) {
-      await cancel.delay(_paced(wait));
-      checkNotStopped();
-      final view = await screen.look();
-      if (view.appId != app.id) continue;
-      take(view);
-      await settle(cancel);
-      return;
-    }
-  }
-
-  /// Looks until the screen shows something else, for [seconds] at most.
-  Future<bool> change(CancelToken cancel, int seconds) async {
-    final before = _textOf(seen);
-    for (var i = 0; i < seconds * 2; i++) {
-      await cancel.delay(_paced(500));
-      checkNotStopped();
-      final view = await screen.look();
-      if (!apps.contains(view.appId)) {
-        seen = null;
-        elsewhere = view;
-        return true;
-      }
-      elsewhere = null;
-      take(view);
-      if (_textOf(seen) != before) return true;
-    }
-    return false;
-  }
-
-  static String? _textOf(ScreenPicture? picture) =>
-      picture?.outline.lines.join('\n');
-
-  /// Looks until two looks in a row show the same, for about two seconds.
+  /// Sees what became of the last touch.
   Future<void> settle(CancelToken cancel) async {
-    String? last;
-    for (final wait in const [150, 250, 400, 600, 800]) {
-      await cancel.delay(_paced(wait));
+    if (!isStill) await _look(cancel, isSettled: true);
+  }
+
+  Future<void> _look(CancelToken cancel, {required bool isSettled}) async {
+    seen = elsewhere = null;
+    final ScreenView view;
+    try {
+      view = await undisturbed(cancel, () => screen.look(isSettled: isSettled));
+    } on PhoneFailed catch (error) {
       checkNotStopped();
-      final view = await screen.look();
-      if (!apps.contains(view.appId)) {
-        seen = null;
-        elsewhere = view;
-        return;
-      }
-      elsewhere = null;
-      take(view);
-      final text = _textOf(seen);
-      if (text == last) return;
-      last = text;
+      isStill = true;
+      unseen = error.message;
+      return;
     }
-  }
-
-  Duration _paced(int milliseconds) =>
-      Duration(microseconds: (milliseconds * 1000 * _pace).round());
-
-  /// What the agent hears about the screen, after [note].
-  ToolResult show({ScreenPicture? before, String? note}) {
     checkNotStopped();
-    isDisturbed = false;
-    final said = _shown(before);
-    return note == null ? said : ToolResult(text: '$note\n${said.text}');
-  }
-
-  ToolResult _shown(ScreenPicture? before) {
-    final seen = this.seen;
-    if (seen == null) {
-      final view = elsewhere;
-      return ToolResult(
-        text: view == null
-            ? 'The app did not come to the front. Look again in a moment.'
-            : tellElsewhere(view),
-      );
+    isStill = true;
+    unseen = null;
+    if (view.isAllowed && apps.containsKey(view.appId)) {
+      elsewhere = null;
+      seen = _latest = ScreenPicture.of(view, before: _latest);
+    } else {
+      elsewhere = view;
+      seen = null;
     }
-    final changes = before == null || before.view.appId != seen.view.appId
+  }
+
+  /// Waits for an app that opens until it shows something. Pages of the web and
+  /// some apps say what is on them only after a while.
+  Future<void> arrive(CancelToken cancel, String appId) async {
+    isStill = false;
+    seen = elsewhere = null;
+    var left = const Duration(seconds: 3);
+    while (true) {
+      await settle(cancel);
+      final isThere =
+          seen?.view.elements.any((it) => it.isUsable || it.label.isNotEmpty) ??
+          false;
+      if (isThere || left <= Duration.zero) return;
+      left -= await _next(cancel, left);
+    }
+  }
+
+  /// Follows the screen until [isMet], for [most] at the longest. Returns
+  /// whether that came.
+  Future<bool> follow(
+    CancelToken cancel,
+    Duration most,
+    bool Function() isMet,
+  ) async {
+    var left = most;
+    while (!isMet()) {
+      if (left <= Duration.zero) return false;
+      left -= await _next(cancel, left);
+    }
+    // It was seen on its way, and the rest may still arrive.
+    isStill = false;
+    return true;
+  }
+
+  /// Not every app tells what it changes, so now and then one looks anyway.
+  static const Duration _slice = Duration(seconds: 3);
+
+  /// Waits for a change, looks, and returns how much time that took.
+  Future<Duration> _next(CancelToken cancel, Duration most) async {
+    final slice = most < _slice ? most : _slice;
+    final begun = _clock.elapsed();
+    final changed = await undisturbed(cancel, () => screen.awaitChange(slice));
+    await look(cancel);
+    final took = _clock.elapsed() - begun;
+    return changed || took > slice ? took : slice;
+  }
+
+  /// Whether another page is in front than the one the agent knows.
+  bool get isOnNewPage => _page?.window != seen?.view.window;
+
+  /// Whether the phone was turned since then.
+  bool get wasTurned => switch ((_page, seen?.view)) {
+    (final page?, final view?) =>
+      page.width != view.width || page.height != view.height,
+    _ => false,
+  };
+
+  /// The agent hears now what is on the screen, or with [isPart] a few lines of
+  /// it.
+  void tell({bool isPart = false}) {
+    isDisturbed = false;
+    final seen = this.seen;
+    if (!isPart || seen == null) told = seen;
+    _page = seen == null
         ? null
-        : seen.outline.changesSince(before.outline);
-    return ToolResult(
-      text: switch (changes) {
-        null => texts(seen.outline.part()),
-        '' => 'Nothing on the screen changed.',
-        _ => 'What changed on the screen:\n$changes',
-      },
-    );
+        : (
+            window: seen.view.window,
+            width: seen.view.width,
+            height: seen.view.height,
+          );
   }
+}
 
-  String texts(String lines) => 'In ${oneLineOf(seen!.view.app, 60)}:\n$lines';
-
-  static String tellElsewhere(ScreenView view) {
-    final name = oneLineOf(view.app, 60);
-    final reason = reasonToProtect(view.appId);
-    return reason == null
-        ? 'Now $name is in front, which the user has not allowed, so it is not '
-              'shown. Press back, or use open_app if you need it.'
-        : 'Now $name is in front. It is not for agents: $reason. Press back, or '
-              'let the user finish there.';
-  }
+/// The user has to answer something, and until then the screen is not for
+/// agents.
+final class ScreenRests implements Exception {
+  const ScreenRests();
 }

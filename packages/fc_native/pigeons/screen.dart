@@ -38,7 +38,8 @@ class ScreenElement {
     required this.top,
     required this.right,
     required this.bottom,
-    required this.depth,
+    required this.parent,
+    required this.window,
     required this.isClickable,
     required this.isEditable,
     required this.isScrollable,
@@ -60,7 +61,12 @@ class ScreenElement {
   int top;
   int right;
   int bottom;
-  int depth;
+
+  /// The nearest element of the snapshot around it.
+  int? parent;
+
+  /// Counts the windows from the top.
+  int window;
   bool isClickable;
   bool isEditable;
   bool isScrollable;
@@ -74,21 +80,127 @@ class ScreenSnapshot {
   ScreenSnapshot({
     required this.packageName,
     required this.appName,
+    required this.isAllowed,
+    required this.windowId,
+    required this.isDialog,
+    required this.isKeyboardOpen,
     required this.width,
     required this.height,
     required this.elements,
     required this.wasTruncated,
   });
 
+  /// The app in front.
   String packageName;
   String appName;
+
+  /// Whether the user allowed it. Otherwise there are no elements.
+  bool isAllowed;
+
+  /// The window in front. Another page of an app is mostly another one.
+  int windowId;
+
+  /// The window in front covers only a part of the screen.
+  bool isDialog;
+  bool isKeyboardOpen;
   int width;
   int height;
+
+  /// Of all windows of allowed apps that the user can reach, from top to bottom.
   List<ScreenElement> elements;
   bool wasTruncated;
 }
 
-enum ScreenKey { back, home, recents, notifications, quickSettings, enter }
+/// The way of a finger over the screen.
+class ScreenFinger {
+  ScreenFinger({
+    required this.fromX,
+    required this.fromY,
+    required this.toX,
+    required this.toY,
+    required this.startMillis,
+    required this.holdMillis,
+    required this.millis,
+  });
+
+  int fromX;
+  int fromY;
+  int toX;
+  int toY;
+
+  /// When it comes down.
+  int startMillis;
+
+  /// How long it rests before it moves, which picks things up. Only for one
+  /// finger alone.
+  int holdMillis;
+
+  /// How long it moves, or stays where it is.
+  int millis;
+}
+
+/// A box with a number on a picture.
+class ScreenMark {
+  ScreenMark({
+    required this.number,
+    required this.left,
+    required this.top,
+    required this.right,
+    required this.bottom,
+  });
+
+  int number;
+  int left;
+  int top;
+  int right;
+  int bottom;
+}
+
+class ScreenShot {
+  ScreenShot({
+    required this.jpeg,
+    required this.width,
+    required this.height,
+    required this.isSame,
+  });
+
+  Uint8List jpeg;
+  int width;
+  int height;
+
+  /// Whether it looks like the picture before it, without the marks.
+  bool isSame;
+}
+
+enum ScreenDirection { up, down, left, right }
+
+enum ScreenScroll {
+  moved,
+
+  /// There is nothing more in this direction.
+  atEnd,
+
+  /// The app does not offer it, so that only a finger can try.
+  impossible,
+}
+
+enum ScreenKey {
+  back,
+  home,
+  recents,
+  notifications,
+  quickSettings,
+  enter,
+  hideKeyboard,
+
+  // Keys of a keyboard, for the field that is selected. From Android 13 on.
+  delete,
+  tab,
+  up,
+  down,
+  left,
+  right,
+}
 
 class ScreenApp {
   ScreenApp({
@@ -178,33 +290,47 @@ abstract class ScreenHostApi {
 
   void openAccessSettings();
 
+  /// The apps the user allowed, instead of those before. Nothing of others is
+  /// read, touched or on a picture. Forgotten when the bar goes.
+  void allowApps(List<String> packageNames);
+
+  /// With [isSettled] it waits until the screen has stood still for a moment
+  /// after the last action, for one and a half seconds at most.
   @async
-  ScreenSnapshot snapshot(int maxElements);
+  ScreenSnapshot snapshot(int maxElements, bool isSettled);
+
+  /// Waits until something has changed since the last snapshot began. False
+  /// when nothing did in time.
+  @async
+  bool awaitChange(int mostMillis);
 
   /// A JPEG whose longer side has at most [maxSide] pixels.
   @async
-  Uint8List screenshot(int maxSide, int quality);
+  ScreenShot screenshot(int maxSide, int quality, List<ScreenMark> marks);
+
+  /// The element is looked for again when the app has moved it. Fails with
+  /// `notFound` when it says something else by now.
+  @async
+  void tapElement(int id, bool isLong, String expectedPackage);
 
   @async
-  void tapElement(int id, String expectedPackage);
+  void touch(List<ScreenFinger> fingers, String expectedPackage);
 
+  /// Writes into a field, in the ways the app may understand one after the
+  /// other. [isAdded] keeps what is there. Returns whether the field shows it.
   @async
-  void tap(int x, int y, int holdMillis, String expectedPackage);
+  bool setText(int id, String text, bool isAdded, String expectedPackage);
 
+  /// Scrolls the list that [id] is in, or the largest one.
   @async
-  void swipe(
-    int fromX,
-    int fromY,
-    int toX,
-    int toY,
-    int millis,
+  ScreenScroll scroll(
+    int? id,
+    ScreenDirection direction,
     String expectedPackage,
   );
 
-  @async
-  void setText(int id, String text, String expectedPackage);
-
-  /// Only `enter` needs [expectedPackage]. The others lead away from any app.
+  /// Null is fine for [expectedPackage] with the keys that lead away from any
+  /// app.
   @async
   void press(ScreenKey key, String? expectedPackage);
 
@@ -212,6 +338,11 @@ abstract class ScreenHostApi {
   /// Otherwise this app has to be there, or it fails with `background`.
   @async
   void openApp(String packageName);
+
+  /// Opens [link] in an allowed app and in no other. Fails with `notFound` when
+  /// the app does not open such links.
+  @async
+  void openLink(String packageName, String link);
 
   @async
   List<ScreenApp> apps();

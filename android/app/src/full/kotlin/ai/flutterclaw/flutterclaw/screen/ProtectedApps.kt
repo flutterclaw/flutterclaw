@@ -65,13 +65,13 @@ internal class ProtectedApps(private val context: Context) {
 
     private fun refusal(what: String) = NativeError("protected", "Agents cannot use $what")
 
-    private companion object {
+    companion object {
         const val SYSTEM_UI = "com.android.systemui"
 
         /** `PackageManager.ACTION_REQUEST_PERMISSIONS`, which is not public. */
-        const val ASK_FOR_PERMISSIONS = "android.content.pm.action.REQUEST_PERMISSIONS"
-        const val HOST_CARD = "android.nfc.cardemulation.action.HOST_APDU_SERVICE"
-        val PASSWORDS = listOf(
+        private const val ASK_FOR_PERMISSIONS = "android.content.pm.action.REQUEST_PERMISSIONS"
+        private const val HOST_CARD = "android.nfc.cardemulation.action.HOST_APDU_SERVICE"
+        private val PASSWORDS = listOf(
             "android.service.autofill.AutofillService",
             "android.service.credentials.CredentialProviderService",
         )
@@ -80,7 +80,7 @@ internal class ProtectedApps(private val context: Context) {
          * Parts of a package name that say enough. The settings and what phone makers add to them
          * give apps their rights, and their pages cannot be told apart from outside.
          */
-        val WORDS = setOf(
+        private val WORDS = setOf(
             "settings", "securitycenter", "safecenter", "systemmanager", "permissionmanager", "mobilemanager",
             "permissioncontroller", "packageinstaller", "credentialmanager", "wallet", "bank", "banking",
             "authenticator", "authenticator2",
@@ -90,7 +90,7 @@ internal class ProtectedApps(private val context: Context) {
          * What the rules above do not find. It has to name every app that `reasonToProtect` in
          * fc_phone names, which a test compares.
          */
-        val ALWAYS = setOf(
+        private val ALWAYS = setOf(
             "com.agilebits.onepassword",
             "com.amazon.venezia",
             "com.android.certinstaller",

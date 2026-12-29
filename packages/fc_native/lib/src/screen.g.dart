@@ -321,7 +321,33 @@ enum ScreenAccess {
   on,
 }
 
-enum ScreenKey { back, home, recents, notifications, quickSettings, enter }
+enum ScreenDirection { up, down, left, right }
+
+enum ScreenScroll {
+  moved,
+
+  /// There is nothing more in this direction.
+  atEnd,
+
+  /// The app does not offer it, so that only a finger can try.
+  impossible,
+}
+
+enum ScreenKey {
+  back,
+  home,
+  recents,
+  notifications,
+  quickSettings,
+  enter,
+  hideKeyboard,
+  delete,
+  tab,
+  up,
+  down,
+  left,
+  right,
+}
 
 class ScreenElement {
   ScreenElement({
@@ -334,7 +360,8 @@ class ScreenElement {
     required this.top,
     required this.right,
     required this.bottom,
-    required this.depth,
+    this.parent,
+    required this.window,
     required this.isClickable,
     required this.isEditable,
     required this.isScrollable,
@@ -364,7 +391,11 @@ class ScreenElement {
 
   int bottom;
 
-  int depth;
+  /// The nearest element of the snapshot around it.
+  int? parent;
+
+  /// Counts the windows from the top.
+  int window;
 
   bool isClickable;
 
@@ -391,7 +422,8 @@ class ScreenElement {
       top,
       right,
       bottom,
-      depth,
+      parent,
+      window,
       isClickable,
       isEditable,
       isScrollable,
@@ -418,14 +450,15 @@ class ScreenElement {
       top: result[6]! as int,
       right: result[7]! as int,
       bottom: result[8]! as int,
-      depth: result[9]! as int,
-      isClickable: result[10]! as bool,
-      isEditable: result[11]! as bool,
-      isScrollable: result[12]! as bool,
-      isChecked: result[13] as bool?,
-      isFocused: result[14]! as bool,
-      isEnabled: result[15]! as bool,
-      isPassword: result[16]! as bool,
+      parent: result[9] as int?,
+      window: result[10]! as int,
+      isClickable: result[11]! as bool,
+      isEditable: result[12]! as bool,
+      isScrollable: result[13]! as bool,
+      isChecked: result[14] as bool?,
+      isFocused: result[15]! as bool,
+      isEnabled: result[16]! as bool,
+      isPassword: result[17]! as bool,
     );
   }
 
@@ -447,7 +480,8 @@ class ScreenElement {
         _deepEquals(top, other.top) &&
         _deepEquals(right, other.right) &&
         _deepEquals(bottom, other.bottom) &&
-        _deepEquals(depth, other.depth) &&
+        _deepEquals(parent, other.parent) &&
+        _deepEquals(window, other.window) &&
         _deepEquals(isClickable, other.isClickable) &&
         _deepEquals(isEditable, other.isEditable) &&
         _deepEquals(isScrollable, other.isScrollable) &&
@@ -463,7 +497,7 @@ class ScreenElement {
 
   @override
   String toString() {
-    return 'ScreenElement(id: $id, role: $role, text: $text, hint: $hint, resourceName: $resourceName, left: $left, top: $top, right: $right, bottom: $bottom, depth: $depth, isClickable: $isClickable, isEditable: $isEditable, isScrollable: $isScrollable, isChecked: $isChecked, isFocused: $isFocused, isEnabled: $isEnabled, isPassword: $isPassword)';
+    return 'ScreenElement(id: $id, role: $role, text: $text, hint: $hint, resourceName: $resourceName, left: $left, top: $top, right: $right, bottom: $bottom, parent: $parent, window: $window, isClickable: $isClickable, isEditable: $isEditable, isScrollable: $isScrollable, isChecked: $isChecked, isFocused: $isFocused, isEnabled: $isEnabled, isPassword: $isPassword)';
   }
 }
 
@@ -471,20 +505,37 @@ class ScreenSnapshot {
   ScreenSnapshot({
     required this.packageName,
     required this.appName,
+    required this.isAllowed,
+    required this.windowId,
+    required this.isDialog,
+    required this.isKeyboardOpen,
     required this.width,
     required this.height,
     required this.elements,
     required this.wasTruncated,
   });
 
+  /// The app in front.
   String packageName;
 
   String appName;
+
+  /// Whether the user allowed it. Otherwise there are no elements.
+  bool isAllowed;
+
+  /// The window in front. Another page of an app is mostly another one.
+  int windowId;
+
+  /// The window in front covers only a part of the screen.
+  bool isDialog;
+
+  bool isKeyboardOpen;
 
   int width;
 
   int height;
 
+  /// Of all windows of allowed apps that the user can reach, from top to bottom.
   List<ScreenElement> elements;
 
   bool wasTruncated;
@@ -493,6 +544,10 @@ class ScreenSnapshot {
     return <Object?>[
       packageName,
       appName,
+      isAllowed,
+      windowId,
+      isDialog,
+      isKeyboardOpen,
       width,
       height,
       elements,
@@ -509,10 +564,14 @@ class ScreenSnapshot {
     return ScreenSnapshot(
       packageName: result[0]! as String,
       appName: result[1]! as String,
-      width: result[2]! as int,
-      height: result[3]! as int,
-      elements: (result[4]! as List<Object?>).cast<ScreenElement>(),
-      wasTruncated: result[5]! as bool,
+      isAllowed: result[2]! as bool,
+      windowId: result[3]! as int,
+      isDialog: result[4]! as bool,
+      isKeyboardOpen: result[5]! as bool,
+      width: result[6]! as int,
+      height: result[7]! as int,
+      elements: (result[8]! as List<Object?>).cast<ScreenElement>(),
+      wasTruncated: result[9]! as bool,
     );
   }
 
@@ -527,6 +586,10 @@ class ScreenSnapshot {
     }
     return _deepEquals(packageName, other.packageName) &&
         _deepEquals(appName, other.appName) &&
+        _deepEquals(isAllowed, other.isAllowed) &&
+        _deepEquals(windowId, other.windowId) &&
+        _deepEquals(isDialog, other.isDialog) &&
+        _deepEquals(isKeyboardOpen, other.isKeyboardOpen) &&
         _deepEquals(width, other.width) &&
         _deepEquals(height, other.height) &&
         _deepEquals(elements, other.elements) &&
@@ -539,7 +602,211 @@ class ScreenSnapshot {
 
   @override
   String toString() {
-    return 'ScreenSnapshot(packageName: $packageName, appName: $appName, width: $width, height: $height, elements: $elements, wasTruncated: $wasTruncated)';
+    return 'ScreenSnapshot(packageName: $packageName, appName: $appName, isAllowed: $isAllowed, windowId: $windowId, isDialog: $isDialog, isKeyboardOpen: $isKeyboardOpen, width: $width, height: $height, elements: $elements, wasTruncated: $wasTruncated)';
+  }
+}
+
+/// The way of a finger over the screen.
+class ScreenFinger {
+  ScreenFinger({
+    required this.fromX,
+    required this.fromY,
+    required this.toX,
+    required this.toY,
+    required this.startMillis,
+    required this.holdMillis,
+    required this.millis,
+  });
+
+  int fromX;
+
+  int fromY;
+
+  int toX;
+
+  int toY;
+
+  /// When it comes down.
+  int startMillis;
+
+  /// How long it rests before it moves, which picks things up. Only for one
+  /// finger alone.
+  int holdMillis;
+
+  /// How long it moves, or stays where it is.
+  int millis;
+
+  List<Object?> _toList() {
+    return <Object?>[fromX, fromY, toX, toY, startMillis, holdMillis, millis];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static ScreenFinger decode(Object result) {
+    result as List<Object?>;
+    return ScreenFinger(
+      fromX: result[0]! as int,
+      fromY: result[1]! as int,
+      toX: result[2]! as int,
+      toY: result[3]! as int,
+      startMillis: result[4]! as int,
+      holdMillis: result[5]! as int,
+      millis: result[6]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! ScreenFinger || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(fromX, other.fromX) &&
+        _deepEquals(fromY, other.fromY) &&
+        _deepEquals(toX, other.toX) &&
+        _deepEquals(toY, other.toY) &&
+        _deepEquals(startMillis, other.startMillis) &&
+        _deepEquals(holdMillis, other.holdMillis) &&
+        _deepEquals(millis, other.millis);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'ScreenFinger(fromX: $fromX, fromY: $fromY, toX: $toX, toY: $toY, startMillis: $startMillis, holdMillis: $holdMillis, millis: $millis)';
+  }
+}
+
+/// A box with a number on a picture.
+class ScreenMark {
+  ScreenMark({
+    required this.number,
+    required this.left,
+    required this.top,
+    required this.right,
+    required this.bottom,
+  });
+
+  int number;
+
+  int left;
+
+  int top;
+
+  int right;
+
+  int bottom;
+
+  List<Object?> _toList() {
+    return <Object?>[number, left, top, right, bottom];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static ScreenMark decode(Object result) {
+    result as List<Object?>;
+    return ScreenMark(
+      number: result[0]! as int,
+      left: result[1]! as int,
+      top: result[2]! as int,
+      right: result[3]! as int,
+      bottom: result[4]! as int,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! ScreenMark || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(number, other.number) &&
+        _deepEquals(left, other.left) &&
+        _deepEquals(top, other.top) &&
+        _deepEquals(right, other.right) &&
+        _deepEquals(bottom, other.bottom);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'ScreenMark(number: $number, left: $left, top: $top, right: $right, bottom: $bottom)';
+  }
+}
+
+class ScreenShot {
+  ScreenShot({
+    required this.jpeg,
+    required this.width,
+    required this.height,
+    required this.isSame,
+  });
+
+  Uint8List jpeg;
+
+  int width;
+
+  int height;
+
+  /// Whether it looks like the picture before it, without the marks.
+  bool isSame;
+
+  List<Object?> _toList() {
+    return <Object?>[jpeg, width, height, isSame];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static ScreenShot decode(Object result) {
+    result as List<Object?>;
+    return ScreenShot(
+      jpeg: result[0]! as Uint8List,
+      width: result[1]! as int,
+      height: result[2]! as int,
+      isSame: result[3]! as bool,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! ScreenShot || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(jpeg, other.jpeg) &&
+        _deepEquals(width, other.width) &&
+        _deepEquals(height, other.height) &&
+        _deepEquals(isSame, other.isSame);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'ScreenShot(jpeg: $jpeg, width: $width, height: $height, isSame: $isSame)';
   }
 }
 
@@ -927,35 +1194,50 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is ScreenAccess) {
       buffer.putUint8(129);
       writeValue(buffer, value.index);
-    } else if (value is ScreenKey) {
+    } else if (value is ScreenDirection) {
       buffer.putUint8(130);
       writeValue(buffer, value.index);
-    } else if (value is ScreenElement) {
+    } else if (value is ScreenScroll) {
       buffer.putUint8(131);
-      writeValue(buffer, value.encode());
-    } else if (value is ScreenSnapshot) {
+      writeValue(buffer, value.index);
+    } else if (value is ScreenKey) {
       buffer.putUint8(132);
-      writeValue(buffer, value.encode());
-    } else if (value is ScreenApp) {
+      writeValue(buffer, value.index);
+    } else if (value is ScreenElement) {
       buffer.putUint8(133);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenBarLabels) {
+    } else if (value is ScreenSnapshot) {
       buffer.putUint8(134);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenQuestion) {
+    } else if (value is ScreenFinger) {
       buffer.putUint8(135);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenQuestionButton) {
+    } else if (value is ScreenMark) {
       buffer.putUint8(136);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenAccessChanged) {
+    } else if (value is ScreenShot) {
       buffer.putUint8(137);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenControlEnded) {
+    } else if (value is ScreenApp) {
       buffer.putUint8(138);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenQuestionAnswered) {
+    } else if (value is ScreenBarLabels) {
       buffer.putUint8(139);
+      writeValue(buffer, value.encode());
+    } else if (value is ScreenQuestion) {
+      buffer.putUint8(140);
+      writeValue(buffer, value.encode());
+    } else if (value is ScreenQuestionButton) {
+      buffer.putUint8(141);
+      writeValue(buffer, value.encode());
+    } else if (value is ScreenAccessChanged) {
+      buffer.putUint8(142);
+      writeValue(buffer, value.encode());
+    } else if (value is ScreenControlEnded) {
+      buffer.putUint8(143);
+      writeValue(buffer, value.encode());
+    } else if (value is ScreenQuestionAnswered) {
+      buffer.putUint8(144);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -970,24 +1252,36 @@ class _PigeonCodec extends StandardMessageCodec {
         return value == null ? null : ScreenAccess.values[value];
       case 130:
         final value = readValue(buffer) as int?;
-        return value == null ? null : ScreenKey.values[value];
+        return value == null ? null : ScreenDirection.values[value];
       case 131:
-        return ScreenElement.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : ScreenScroll.values[value];
       case 132:
-        return ScreenSnapshot.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : ScreenKey.values[value];
       case 133:
-        return ScreenApp.decode(readValue(buffer)!);
+        return ScreenElement.decode(readValue(buffer)!);
       case 134:
-        return ScreenBarLabels.decode(readValue(buffer)!);
+        return ScreenSnapshot.decode(readValue(buffer)!);
       case 135:
-        return ScreenQuestion.decode(readValue(buffer)!);
+        return ScreenFinger.decode(readValue(buffer)!);
       case 136:
-        return ScreenQuestionButton.decode(readValue(buffer)!);
+        return ScreenMark.decode(readValue(buffer)!);
       case 137:
-        return ScreenAccessChanged.decode(readValue(buffer)!);
+        return ScreenShot.decode(readValue(buffer)!);
       case 138:
-        return ScreenControlEnded.decode(readValue(buffer)!);
+        return ScreenApp.decode(readValue(buffer)!);
       case 139:
+        return ScreenBarLabels.decode(readValue(buffer)!);
+      case 140:
+        return ScreenQuestion.decode(readValue(buffer)!);
+      case 141:
+        return ScreenQuestionButton.decode(readValue(buffer)!);
+      case 142:
+        return ScreenAccessChanged.decode(readValue(buffer)!);
+      case 143:
+        return ScreenControlEnded.decode(readValue(buffer)!);
+      case 144:
         return ScreenQuestionAnswered.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -1068,7 +1362,30 @@ class ScreenHostApi {
     );
   }
 
-  Future<ScreenSnapshot> snapshot(int maxElements) async {
+  /// The apps the user allowed, instead of those before. Nothing of others is
+  /// read, touched or on a picture. Forgotten when the bar goes.
+  Future<void> allowApps(List<String> packageNames) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.ScreenHostApi.allowApps$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[packageNames],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// With [isSettled] it waits until the screen has stood still for a moment
+  /// after the last action, for one and a half seconds at most.
+  Future<ScreenSnapshot> snapshot(int maxElements, bool isSettled) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.fc_native.ScreenHostApi.snapshot$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -1077,7 +1394,7 @@ class ScreenHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[maxElements],
+      <Object?>[maxElements, isSettled],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -1088,8 +1405,34 @@ class ScreenHostApi {
     return pigeonVar_replyValue! as ScreenSnapshot;
   }
 
+  /// Waits until something has changed since the last snapshot began. False
+  /// when nothing did in time.
+  Future<bool> awaitChange(int mostMillis) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.ScreenHostApi.awaitChange$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[mostMillis],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as bool;
+  }
+
   /// A JPEG whose longer side has at most [maxSide] pixels.
-  Future<Uint8List> screenshot(int maxSide, int quality) async {
+  Future<ScreenShot> screenshot(
+    int maxSide,
+    int quality,
+    List<ScreenMark> marks,
+  ) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.fc_native.ScreenHostApi.screenshot$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -1098,7 +1441,7 @@ class ScreenHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[maxSide, quality],
+      <Object?>[maxSide, quality, marks],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
@@ -1106,10 +1449,12 @@ class ScreenHostApi {
       pigeonVar_channelName,
       isNullValid: false,
     );
-    return pigeonVar_replyValue! as Uint8List;
+    return pigeonVar_replyValue! as ScreenShot;
   }
 
-  Future<void> tapElement(int id, String expectedPackage) async {
+  /// The element is looked for again when the app has moved it. Fails with
+  /// `notFound` when it says something else by now.
+  Future<void> tapElement(int id, bool isLong, String expectedPackage) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.fc_native.ScreenHostApi.tapElement$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -1118,7 +1463,7 @@ class ScreenHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[id, expectedPackage],
+      <Object?>[id, isLong, expectedPackage],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
@@ -1128,16 +1473,16 @@ class ScreenHostApi {
     );
   }
 
-  Future<void> tap(int x, int y, int holdMillis, String expectedPackage) async {
+  Future<void> touch(List<ScreenFinger> fingers, String expectedPackage) async {
     final pigeonVar_channelName =
-        'dev.flutter.pigeon.fc_native.ScreenHostApi.tap$pigeonVar_messageChannelSuffix';
+        'dev.flutter.pigeon.fc_native.ScreenHostApi.touch$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[x, y, holdMillis, expectedPackage],
+      <Object?>[fingers, expectedPackage],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
@@ -1147,33 +1492,14 @@ class ScreenHostApi {
     );
   }
 
-  Future<void> swipe(
-    int fromX,
-    int fromY,
-    int toX,
-    int toY,
-    int millis,
+  /// Writes into a field, in the ways the app may understand one after the
+  /// other. [isAdded] keeps what is there. Returns whether the field shows it.
+  Future<bool> setText(
+    int id,
+    String text,
+    bool isAdded,
     String expectedPackage,
   ) async {
-    final pigeonVar_channelName =
-        'dev.flutter.pigeon.fc_native.ScreenHostApi.swipe$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[fromX, fromY, toX, toY, millis, expectedPackage],
-    );
-    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
-    _extractReplyValueOrThrow(
-      pigeonVar_replyList,
-      pigeonVar_channelName,
-      isNullValid: true,
-    );
-  }
-
-  Future<void> setText(int id, String text, String expectedPackage) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.fc_native.ScreenHostApi.setText$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
@@ -1182,17 +1508,44 @@ class ScreenHostApi {
       binaryMessenger: pigeonVar_binaryMessenger,
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
-      <Object?>[id, text, expectedPackage],
+      <Object?>[id, text, isAdded, expectedPackage],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
-    _extractReplyValueOrThrow(
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
       pigeonVar_replyList,
       pigeonVar_channelName,
-      isNullValid: true,
+      isNullValid: false,
     );
+    return pigeonVar_replyValue! as bool;
   }
 
-  /// Only `enter` needs [expectedPackage]. The others lead away from any app.
+  /// Scrolls the list that [id] is in, or the largest one.
+  Future<ScreenScroll> scroll(
+    int? id,
+    ScreenDirection direction,
+    String expectedPackage,
+  ) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.ScreenHostApi.scroll$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[id, direction, expectedPackage],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as ScreenScroll;
+  }
+
+  /// Null is fine for [expectedPackage] with the keys that lead away from any
+  /// app.
   Future<void> press(ScreenKey key, String? expectedPackage) async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.fc_native.ScreenHostApi.press$pigeonVar_messageChannelSuffix';
@@ -1224,6 +1577,27 @@ class ScreenHostApi {
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
       <Object?>[packageName],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Opens [link] in an allowed app and in no other. Fails with `notFound` when
+  /// the app does not open such links.
+  Future<void> openLink(String packageName, String link) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.ScreenHostApi.openLink$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[packageName, link],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(

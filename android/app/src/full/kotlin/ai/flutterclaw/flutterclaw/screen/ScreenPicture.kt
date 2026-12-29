@@ -1,6 +1,8 @@
 package ai.flutterclaw.flutterclaw.screen
 
 import ai.flutterclaw.fc_native.NativeError
+import ai.flutterclaw.fc_native.ScreenMark
+import ai.flutterclaw.fc_native.ScreenShot
 import android.accessibilityservice.AccessibilityService
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -12,6 +14,7 @@ import android.view.Display
 import androidx.annotation.RequiresApi
 import androidx.core.graphics.scale
 import java.io.ByteArrayOutputStream
+import kotlin.math.abs
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 
@@ -51,8 +54,18 @@ internal object ScreenPicture {
         return result.await()
     }
 
-    /** A JPEG in which [hidden] is painted over. */
-    fun encode(screen: Bitmap, hidden: List<Rect>, maxSide: Int, quality: Int): ByteArray {
+    /**
+     * A JPEG in which [hidden] is painted over and [marks] are drawn. [before] are the brightnesses of
+     * the picture before it, as [Encoded.look] has them.
+     */
+    fun encode(
+        screen: Bitmap,
+        hidden: List<Rect>,
+        maxSide: Int,
+        quality: Int,
+        marks: List<ScreenMark> = emptyList(),
+        before: IntArray? = null,
+    ): Encoded {
         val factor = (maxSide.toFloat() / maxOf(screen.width, screen.height)).coerceAtMost(1f)
         // A picture in the memory of the GPU cannot be painted on.
         val soft = screen.copy(Bitmap.Config.ARGB_8888, true)
@@ -68,9 +81,45 @@ internal object ScreenPicture {
             soft.scale((soft.width * factor).toInt().coerceAtLeast(1), (soft.height * factor).toInt().coerceAtLeast(1))
                 .also { soft.recycle() }
         }
+        val look = lookOf(picture)
+        Marks.draw(Canvas(picture), marks, factor)
         val jpeg = ByteArrayOutputStream()
         picture.compress(Bitmap.CompressFormat.JPEG, quality.coerceIn(1, 100), jpeg)
+        val shot = ScreenShot(
+            jpeg = jpeg.toByteArray(),
+            width = picture.width.toLong(),
+            height = picture.height.toLong(),
+            isSame = before != null && isAlike(before, look),
+        )
         picture.recycle()
-        return jpeg.toByteArray()
+        return Encoded(shot, look)
     }
+
+    class Encoded(val shot: ScreenShot, val look: IntArray)
+
+    /** The brightness of small fields of [picture]. The clock at the top edge does not count. */
+    private fun lookOf(picture: Bitmap): IntArray {
+        var small = picture
+        // Half by half, so that every pixel has a part in it.
+        while (maxOf(small.width, small.height) > MOST_FIELDS) {
+            val next = small.scale((small.width / 2).coerceAtLeast(1), (small.height / 2).coerceAtLeast(1))
+            if (small !== picture) small.recycle()
+            small = next
+        }
+        val pixels = IntArray(small.width * small.height)
+        small.getPixels(pixels, 0, small.width, 0, 0, small.width, small.height)
+        val top = small.width * (small.height / 25)
+        if (small !== picture) small.recycle()
+        return IntArray(pixels.size - top) {
+            val pixel = pixels[it + top]
+            (Color.red(pixel) * 3 + Color.green(pixel) * 6 + Color.blue(pixel)) / 10
+        }
+    }
+
+    private fun isAlike(a: IntArray, b: IntArray) =
+        a.size == b.size && a.indices.all { abs(a[it] - b[it]) <= MOST_DIFFERENCE }
+
+    /** A field is about as large as a letter then. */
+    private const val MOST_FIELDS = 160
+    private const val MOST_DIFFERENCE = 6
 }

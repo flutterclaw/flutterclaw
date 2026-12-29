@@ -1,6 +1,8 @@
 import 'package:meta/meta.dart';
 
-import 'pictures.dart';
+import 'screen_view.dart';
+
+export 'screen_view.dart';
 
 /// Seeing and touching the screen in other apps. Only on Android, and only in
 /// the edition of the app that is not from Google Play.
@@ -33,7 +35,19 @@ abstract interface class ScreenControl {
 
   Future<void> end();
 
-  Future<ScreenView> look({int maxElements = 200, bool withPicture = false});
+  /// The apps the user allowed, instead of those before. Of any other only the
+  /// name is told, and nothing in it is touched.
+  Future<void> allow(Set<String> appIds);
+
+  /// With [isSettled] once everything stands still that the last touch set in
+  /// motion, or after a moment when it does not.
+  Future<ScreenView> look({int maxElements = 400, bool isSettled = false});
+
+  /// Waits for [most] until something has changed since the last [look].
+  Future<bool> awaitChange(Duration most);
+
+  /// Null where the app allows none.
+  Future<ScreenShot?> picture({List<ScreenMark> marks = const []});
 
   // Whatever touches or types fails when another app or a dialog of the system
   // is in front than in the last look: it could be the one for a permission.
@@ -41,19 +55,19 @@ abstract interface class ScreenControl {
   /// [element] is the id of a [ScreenElement] of the last [look].
   Future<void> tapElement(int element, {bool isLong = false});
 
-  Future<void> tap(int x, int y, {bool isLong = false});
+  Future<void> touch(List<ScreenFinger> fingers);
 
-  Future<void> swipe({
-    required int fromX,
-    required int fromY,
-    required int toX,
-    required int toY,
-    Duration duration = const Duration(milliseconds: 300),
-  });
+  /// Writes [text] instead of what is in the field, or with [isAdded] after it.
+  /// Returns whether the field shows it.
+  Future<bool> type(int element, String text, {bool isAdded = false});
 
-  Future<void> type(int element, String text);
+  /// Scrolls the list [element] is in, or the largest one.
+  Future<ScreenScroll> scroll(ScreenDirection direction, {int? element});
 
   Future<void> press(ScreenKey key);
+
+  /// Opens [link] in the app [appId], which must be one the user allowed.
+  Future<void> openLink(String appId, Uri link);
 }
 
 /// Why the control of the screen ended.
@@ -78,69 +92,28 @@ final class ScreenPaused implements Exception {
   String toString() => 'The user is using the phone.';
 }
 
-enum ScreenKey { back, home, recents, notifications, quickSettings, enter }
+enum ScreenDirection { up, down, left, right }
 
-@immutable
-final class ScreenView {
-  const ScreenView({
-    required this.appId,
-    required this.app,
-    required this.width,
-    required this.height,
-    required this.elements,
-    this.wasCut = false,
-    this.picture,
-  });
+enum ScreenScroll {
+  moved,
+  atEnd,
 
-  final String appId;
-  final String app;
-  final int width;
-  final int height;
-
-  /// In reading order.
-  final List<ScreenElement> elements;
-
-  /// There were more than asked for.
-  final bool wasCut;
-
-  /// Null where the app forbids it.
-  final PhoneFile? picture;
+  /// The app does not offer it. A finger can try.
+  impossible,
 }
 
-@immutable
-final class ScreenElement {
-  const ScreenElement({
-    required this.id,
-    required this.kind,
-    required this.x,
-    required this.y,
-    this.text,
-    this.description,
-    this.isEditable = false,
-    this.isClickable = false,
-    this.isChecked,
-    this.isPassword = false,
-  });
-
-  final int id;
-
-  /// Such as `button` or `text field`.
-  final String kind;
-
-  /// Its middle.
-  final int x;
-  final int y;
-
-  /// What is written on it or in it.
-  final String? text;
-
-  /// What it is called where that is not written on it, such as the hint or the
-  /// label of a field.
-  final String? description;
-  final bool isEditable;
-  final bool isClickable;
-
-  /// Null for what cannot be checked.
-  final bool? isChecked;
-  final bool isPassword;
+enum ScreenKey {
+  back,
+  home,
+  recents,
+  notifications,
+  quickSettings,
+  enter,
+  hideKeyboard,
+  delete,
+  tab,
+  up,
+  down,
+  left,
+  right,
 }

@@ -163,6 +163,9 @@ final class FakeApps implements Apps {
   ];
   final List<String> opened = [];
 
+  /// Shows an app that opens.
+  void Function(String id)? onOpen;
+
   @override
   bool opensAlone = true;
 
@@ -183,6 +186,7 @@ final class FakeApps implements Apps {
       throw const PhoneFailed('That app is not installed.');
     }
     opened.add(id);
+    onOpen?.call(id);
   }
 }
 

@@ -15,7 +15,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 
 /**
@@ -131,6 +135,10 @@ internal class Supervision(
         if (turn.first { it != Turn.USER } == Turn.NOBODY) return null
         return wasUsed.also { wasUsed = false }
     }
+
+    /** Does [work] while it is the agent's turn. Null when that ended first. */
+    suspend fun <T : Any> untilTheirs(work: suspend () -> T): T? =
+        merge<T?>(flow { emit(work()) }, turn.filter { it != Turn.AGENT }.map { null }).first()
 
     fun waitForUser(isWaiting: Boolean) {
         if (bar?.isShown != true) return

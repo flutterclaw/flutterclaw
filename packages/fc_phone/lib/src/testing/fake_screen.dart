@@ -6,12 +6,15 @@ import '../phone/screen_control.dart';
 import 'fake_control.dart';
 
 /// The screen of another app, as a test describes it in [view].
+///
+/// It stands still unless the test changes it. [onAct] lets it react like an
+/// app, and [onWait] like one that loads something.
 final class FakeScreen implements ScreenControl {
   FakeScreen(this._control);
 
   final FakeControl _control;
 
-  ScreenView view = const ScreenView(
+  ScreenView _view = const ScreenView(
     appId: 'com.example.app',
     app: 'Example',
     width: 1080,
@@ -36,6 +39,48 @@ final class FakeScreen implements ScreenControl {
     ],
   );
 
+  ScreenView get view => _view;
+
+  set view(ScreenView view) {
+    _view = view;
+    _hasChanged = true;
+    _letGo(true);
+  }
+
+  /// Hears of everything that touches, types, scrolls or opens a link.
+  void Function(PhoneCall call)? onAct;
+
+  /// Called instead of waiting for a change, which has come when it sets [view].
+  void Function()? onWait;
+
+  bool _hasChanged = false;
+  bool _isPictured = false;
+  Completer<bool>? _change;
+
+  /// Lets the time of [awaitChange] pass without a change.
+  void letTimePass() => _letGo(false);
+
+  void _letGo(bool hasChanged) {
+    _isPictured = _isPictured && !hasChanged;
+    _change?.complete(hasChanged);
+    _change = null;
+  }
+
+  /// The apps the user allowed.
+  Set<String> allowed = const {};
+
+  /// Whether the app lets itself be pictured.
+  bool isSecure = false;
+
+  /// The numbers on the last picture.
+  List<ScreenMark> marks = const [];
+
+  /// Whether a field shows what was written into it.
+  bool showsText = true;
+
+  /// What [scroll] answers.
+  ScreenScroll scrolls = ScreenScroll.impossible;
+
   /// The agent in control, or null.
   String? agent;
   final List<String> steps = [];
@@ -48,6 +93,7 @@ final class FakeScreen implements ScreenControl {
     _onStopped = null;
     stopped?.call(why);
     _free();
+    _letGo(false);
   }
 
   /// Whether the user has the phone in their hands.
@@ -59,7 +105,10 @@ final class FakeScreen implements ScreenControl {
   Completer<void>? _isFree;
 
   /// The user touches the screen.
-  void pauseByUser() => isPaused = _wasUsed = true;
+  void pauseByUser() {
+    isPaused = _wasUsed = true;
+    _letGo(false);
+  }
 
   /// The user gives the phone back.
   void resume() {
@@ -88,6 +137,7 @@ final class FakeScreen implements ScreenControl {
   Future<void> waitForUser({required bool isWaiting}) async {
     isUserAsked = isWaiting;
     _free();
+    if (isWaiting) _letGo(false);
   }
 
   @override
@@ -116,66 +166,104 @@ final class FakeScreen implements ScreenControl {
     await _control.enter('screen.end', of: PhoneAbility.screen);
     agent = null;
     _onStopped = null;
+    allowed = const {};
   }
 
   @override
+  Future<void> allow(Set<String> appIds) async => allowed = {...appIds};
+
+  @override
   Future<ScreenView> look({
-    int maxElements = 200,
-    bool withPicture = false,
+    int maxElements = 400,
+    bool isSettled = false,
   }) async {
-    await _act('screen.look', {
-      'maxElements': maxElements,
-      'withPicture': withPicture,
-    });
-    final elements = view.elements.take(maxElements).toList();
+    await _act('screen.look', {'isSettled': isSettled});
+    _hasChanged = false;
+    final isAllowed = allowed.contains(view.appId);
+    final elements = isAllowed
+        ? view.elements.take(maxElements).toList()
+        : const <ScreenElement>[];
     return ScreenView(
       appId: view.appId,
       app: view.app,
       width: view.width,
       height: view.height,
       elements: elements,
-      wasCut: view.wasCut || view.elements.length > elements.length,
-      picture: withPicture
-          ? _control.file(
-              const [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
-              name: 'screen.png',
-              mimeType: 'image/png',
-              width: view.width,
-              height: view.height,
-            )
-          : null,
+      wasCut: view.wasCut || isAllowed && view.elements.length > maxElements,
+      isAllowed: isAllowed,
+      window: view.window,
+      isDialog: view.isDialog,
+      isKeyboardOpen: view.isKeyboardOpen,
+    );
+  }
+
+  @override
+  Future<bool> awaitChange(Duration most) async {
+    await _act('screen.awaitChange', {'most': most});
+    if (_hasChanged) return true;
+    if (onWait case final act?) {
+      act();
+      return _hasChanged;
+    }
+    final changed = await (_change ??= Completer()).future;
+    await _act('screen.awaitChange', {'most': most});
+    return changed;
+  }
+
+  @override
+  Future<ScreenShot?> picture({List<ScreenMark> marks = const []}) async {
+    await _act('screen.picture', {'marks': marks.length});
+    if (isSecure) return null;
+    this.marks = marks;
+    final isSame = _isPictured;
+    _isPictured = true;
+    return ScreenShot(
+      _control.file(
+        const [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+        name: 'screen.png',
+        mimeType: 'image/png',
+        width: view.width,
+        height: view.height,
+      ),
+      isSame: isSame,
     );
   }
 
   @override
   Future<void> tapElement(int element, {bool isLong = false}) =>
-      _act('screen.tapElement', {'element': element, 'isLong': isLong});
+      _touch('screen.tapElement', {'element': element, 'isLong': isLong});
 
   @override
-  Future<void> tap(int x, int y, {bool isLong = false}) =>
-      _act('screen.tap', {'x': x, 'y': y, 'isLong': isLong});
+  Future<void> touch(List<ScreenFinger> fingers) =>
+      _touch('screen.touch', {'fingers': fingers});
 
   @override
-  Future<void> swipe({
-    required int fromX,
-    required int fromY,
-    required int toX,
-    required int toY,
-    Duration duration = const Duration(milliseconds: 300),
-  }) => _act('screen.swipe', {
-    'fromX': fromX,
-    'fromY': fromY,
-    'toX': toX,
-    'toY': toY,
-    'duration': duration,
-  });
+  Future<bool> type(int element, String text, {bool isAdded = false}) async {
+    await _touch('screen.type', {
+      'element': element,
+      'text': text,
+      'isAdded': isAdded,
+    });
+    return showsText;
+  }
 
   @override
-  Future<void> type(int element, String text) =>
-      _act('screen.type', {'element': element, 'text': text});
+  Future<ScreenScroll> scroll(ScreenDirection direction, {int? element}) async {
+    await _touch('screen.scroll', {'direction': direction, 'element': element});
+    return scrolls;
+  }
 
   @override
-  Future<void> press(ScreenKey key) => _act('screen.press', {'key': key});
+  Future<void> press(ScreenKey key) => _touch('screen.press', {'key': key});
+
+  @override
+  Future<void> openLink(String appId, Uri link) =>
+      _touch('screen.openLink', {'app': appId, 'link': '$link'});
+
+  Future<void> _touch(String name, Map<String, Object?> arguments) async {
+    await _act(name, arguments);
+    onAct?.call(PhoneCall(name, arguments));
+  }
 
   Future<void> _act(
     String name,

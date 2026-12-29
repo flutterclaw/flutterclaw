@@ -189,6 +189,30 @@ writes at an even speed:
 That is one hundredth of a core, and longer intervals save nothing that can be measured but
 bytes. So the interval stays, and other clients keep their smooth text.
 
+### An agent that operates other apps
+
+What takes time there is the model, which reads the whole conversation for each of its answers. The
+errand of `errand_test.dart` goes through two simulated apps: find a chat, read an address in it, ask
+a map how long the way takes, and answer. The same apps, once with one action for each call and once
+as it is, with several steps in a call:
+
+| | One action a call | As it is |
+|---|---|---|
+| Calls of the tool | 14 | 4 |
+| Requests to the model, with the last answer | 15 | 5 |
+| Characters the model writes | 586 | 639 |
+| Characters the screens take | 3,274 | 2,115 |
+| Characters it reads again, over all calls | 32,676 | 6,878 |
+| Characters that describe the tool, in each request | 1,597 | 3,538 |
+
+The calls are written by hand, for a model that plans ahead. One that takes each step by itself needs
+as many calls as before. The screens take less because a row of a list is one line, and because the
+steps in between are not told.
+
+Nothing waits for a fixed time. After a touch the agent goes on 200 ms after the last change, or
+after 350 ms when nothing changes, and after 1.5 seconds at the latest. How long that is in real apps,
+and what a picture costs, only a phone can tell.
+
 ## What clients get
 
 ```bash

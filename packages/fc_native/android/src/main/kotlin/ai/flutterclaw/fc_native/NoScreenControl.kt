@@ -13,26 +13,25 @@ internal object NoScreenControl : ScreenHostApi {
 
     override fun openAccessSettings() = refuse()
 
-    override suspend fun snapshot(maxElements: Long) = refuse()
+    override fun allowApps(packageNames: List<String>) = Unit
 
-    override suspend fun screenshot(maxSide: Long, quality: Long) = refuse()
+    override suspend fun snapshot(maxElements: Long, isSettled: Boolean) = refuse()
 
-    override suspend fun tapElement(id: Long, expectedPackage: String) = refuse()
+    override suspend fun awaitChange(mostMillis: Long) = refuse()
 
-    override suspend fun tap(x: Long, y: Long, holdMillis: Long, expectedPackage: String) = refuse()
+    override suspend fun screenshot(maxSide: Long, quality: Long, marks: List<ScreenMark>) = refuse()
 
-    override suspend fun swipe(
-        fromX: Long,
-        fromY: Long,
-        toX: Long,
-        toY: Long,
-        millis: Long,
-        expectedPackage: String,
-    ) = refuse()
+    override suspend fun tapElement(id: Long, isLong: Boolean, expectedPackage: String) = refuse()
 
-    override suspend fun setText(id: Long, text: String, expectedPackage: String) = refuse()
+    override suspend fun touch(fingers: List<ScreenFinger>, expectedPackage: String) = refuse()
+
+    override suspend fun setText(id: Long, text: String, isAdded: Boolean, expectedPackage: String) = refuse()
+
+    override suspend fun scroll(id: Long?, direction: ScreenDirection, expectedPackage: String) = refuse()
 
     override suspend fun press(key: ScreenKey, expectedPackage: String?) = refuse()
+
+    override suspend fun openLink(packageName: String, link: String) = refuse()
 
     override suspend fun openApp(packageName: String) = refuse()
 

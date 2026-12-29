@@ -34,14 +34,14 @@ class ScreenControlTest : ScreenTest() {
     @Test
     fun `nothing works before the user sees who controls the phone`() {
         show(node(text = "Inbox"))
-        assertEquals("stopped", failure { snapshot(10) })
+        assertEquals("stopped", failure { snapshot(10, false) })
         showBar()
         assertEquals("Lola", bar.findViewById<TextView>(R.id.control_agent).text)
-        assertEquals("Inbox", run { snapshot(10) }.elements.single().text)
+        assertEquals("Inbox", run { snapshot(10, false) }.elements.single().text)
         control.updateControlBar("Reads")
         assertEquals("Reads", bar.findViewById<TextView>(R.id.control_step).text)
         control.hideControlBar()
-        assertEquals("stopped", failure { tap(10, 10, 0, MAIL) })
+        assertEquals("stopped", failure { touch(at(10, 10), MAIL) })
         assertEquals(emptyList(), events.filterIsInstance<ScreenControlEnded>())
     }
 
@@ -62,10 +62,10 @@ class ScreenControlTest : ScreenTest() {
         shadowOf(button).setOnPerformActionListener { action, _ -> clicked.add(action) }
         show(node(children = arrayOf(button)))
         showBar()
-        val id = run { snapshot(10) }.elements.single { it.text == "Send" }.id
-        run { tapElement(id, MAIL) }
+        val id = run { snapshot(10, false) }.elements.single { it.text == "Send" }.id
+        run { tapElement(id, false, MAIL) }
         assertEquals(listOf(AccessibilityNodeInfo.ACTION_CLICK), clicked)
-        assertEquals("notFound", failure { tapElement(99, MAIL) })
+        assertEquals("notFound", failure { tapElement(99, false, MAIL) })
     }
 
     @Test
@@ -74,30 +74,31 @@ class ScreenControlTest : ScreenTest() {
         shadowOf(row).setRefreshReturnValue(false)
         show(node(children = arrayOf(row)))
         showBar()
-        val id = run { snapshot(10) }.elements.single().id
-        assertEquals("notFound", failure { tapElement(id, MAIL) })
+        val id = run { snapshot(10, false) }.elements.single().id
+        show(node(text = "Another page"))
+        assertEquals("notFound", failure { tapElement(id, false, MAIL) })
     }
 
     @Test
     fun `a long screen is cut, and says so`() {
         show(node(children = Array(20) { node(text = "Row $it") }))
         showBar()
-        val cut = run { snapshot(5) }
+        val cut = run { snapshot(5, false) }
         assertEquals(5, cut.elements.size)
         assertTrue(cut.wasTruncated)
-        assertFalse(run { snapshot(50) }.wasTruncated)
+        assertFalse(run { snapshot(50, false) }.wasTruncated)
     }
 
     @Test
     fun `a tap is done when the finger is up`() {
         show(node(text = "Inbox"))
         showBar()
-        val tap = begin { tap(50, 300, 0, MAIL) }
+        val tap = begin { touch(at(50, 300), MAIL) }
         assertFalse(tap.isCompleted)
         shadowOf(service).gesturesDispatched.single().let { it.callback().onCompleted(it.description()) }
         settle()
         assertTrue(tap.isCompleted && tap.getCompletionExceptionOrNull() == null)
-        assertEquals("failed", failure { tap(5_000, 10, 0, MAIL) })
+        assertEquals("failed", failure { touch(at(5_000, 10), MAIL) })
     }
 
     @Test
@@ -179,12 +180,12 @@ class ScreenControlTest : ScreenTest() {
     fun `nothing is touched when another app came to the front`() {
         show(node(text = "Send", change = { isClickable = true }))
         showBar()
-        val id = run { snapshot(10) }.elements.single().id
+        val id = run { snapshot(10, false) }.elements.single().id
         show(node("com.other", "Pay", change = { isClickable = true }))
-        assertEquals("notFound", failure { tapElement(id, MAIL) })
-        assertEquals("notFound", failure { tap(10, 10, 0, MAIL) })
-        assertEquals("notFound", failure { swipe(10, 10, 10, 50, 100, MAIL) })
-        assertEquals("notFound", failure { setText(id, "x", MAIL) })
+        assertEquals("notFound", failure { tapElement(id, false, MAIL) })
+        assertEquals("notFound", failure { touch(at(10, 10), MAIL) })
+        assertEquals("notFound", failure { touch(way(10, 10, 10, 50, 100), MAIL) })
+        assertEquals("notFound", failure { setText(id, "x", false, MAIL) })
         assertEquals("notFound", failure { press(ScreenKey.ENTER, MAIL) })
         assertTrue(shadowOf(service).gesturesDispatched.isEmpty())
         run { press(ScreenKey.BACK, null) }
@@ -214,7 +215,7 @@ class ScreenControlTest : ScreenTest() {
     fun `it works on older phones`() {
         show(node(text = "Inbox"))
         showBar()
-        assertEquals("Inbox", run { snapshot(10) }.elements.single().text)
+        assertEquals("Inbox", run { snapshot(10, false) }.elements.single().text)
         control.hideControlBar()
     }
 }

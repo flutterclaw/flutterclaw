@@ -1,24 +1,31 @@
+import 'package:collection/collection.dart';
 import 'package:fc_runtime/fc_runtime.dart' show ScreenReach;
 
 import '../../phone/ability.dart';
 import '../../phone/everyday.dart';
+import '../everyday/web_address.dart';
 import '../phone_tool.dart';
 import '../support/output.dart';
 import 'protected_apps.dart';
 import 'screen_reach.dart';
+import 'screen_session.dart';
 
 /// What a call of `open_app` is about.
 final class ScreenOpening {
-  const ScreenOpening._(this.names, this.found);
+  const ScreenOpening._(this.names, this.found, this.link);
 
-  /// Finds the apps that [request] names.
-  static Future<ScreenOpening> of(ToolRequest request) async {
-    final names = namesIn(request.arguments);
+  /// Finds the apps that [args] name.
+  static Future<ScreenOpening> of(ToolRequest request, Arguments args) async {
+    final names = namesIn(args);
+    final link = linkIn(args);
     final apps = await listed(request);
-    if (isCurrent(names)) return ScreenOpening._(names, const []);
+    if (isCurrent(names)) {
+      if (link != null) throw const PhoneToolError('Name the app for "url".');
+      return ScreenOpening._(names, const [], null);
+    }
     return ScreenOpening._(names, [
       for (final name in names) _find(apps, name),
-    ]);
+    ], link);
   }
 
   static const int _most = 8;
@@ -28,6 +35,39 @@ final class ScreenOpening {
 
   /// Empty for the app that is in front.
   final List<PhoneApp> found;
+
+  /// The page to open in the first of them.
+  final Uri? link;
+
+  /// Opens the first app, which the user must have allowed before, and waits
+  /// until it shows something.
+  Future<void> go(ScreenSession control, ToolRequest request) async {
+    final id = found.first.id;
+    await control.undisturbed(
+      request.cancel,
+      () => switch (link) {
+        null => request.phone.apps.open(id),
+        final link => control.screen.openLink(id, link),
+      },
+    );
+    await control.arrive(request.cancel, id);
+  }
+
+  static Uri? linkIn(Arguments args) {
+    final text = args.text('url', max: 2000);
+    if (text == null) return null;
+    final link = webAddress(text);
+    // Such as `upi://pay`, which opens what pays with everything filled in.
+    if (_paying.contains(link.scheme.toLowerCase())) {
+      throw const PhoneToolError('The user pays themselves.');
+    }
+    return link;
+  }
+
+  static const Set<String> _paying = {
+    'upi', 'bitcoin', 'ethereum', 'lightning', 'litecoin', 'paypal', //
+    'venmo', 'cashapp', 'pix', 'alipay', 'alipays', 'weixin',
+  };
 
   ScreenReach get reach => found
       .map(reachOf)
@@ -58,16 +98,15 @@ final class ScreenOpening {
 
   static PhoneApp _find(List<PhoneApp> apps, String name) {
     final wanted = name.toLowerCase();
-    final exact = appsNamed(apps, name);
-    if (exact.length == 1) {
-      refuseProtected(exact.single.id, exact.single.name, exact.single);
-      return exact.single;
+    if (appNamed(apps, name) case final app?) {
+      refuseProtected(app.id, app.name, app);
+      return app;
     }
+    final exact = appsNamed(apps, name);
     final near = [
       for (final app in exact.isNotEmpty ? exact : apps)
         if (!isProtected(app) && app.name.toLowerCase().contains(wanted)) app,
     ];
-    // The name of the app is what the user allowed, so nothing is guessed.
     throw PhoneToolError(
       near.isEmpty
           ? 'There is no app "${oneLineOf(name, 60)}" on this phone. The '
@@ -106,4 +145,20 @@ List<PhoneApp> appsNamed(List<PhoneApp> apps, String name) {
       if (app.id.toLowerCase() == wanted || app.name.toLowerCase() == wanted)
         app,
   ];
+}
+
+/// The app that is meant with [name]: the only one that is called so, or the
+/// only one with these words in its name. Null when it could be another one.
+///
+/// The card and the call both ask this, so that the user reads which app it is.
+PhoneApp? appNamed(List<PhoneApp> apps, String name) {
+  final exact = appsNamed(apps, name);
+  if (exact.isNotEmpty) return exact.singleOrNull;
+  final words = RegExp(
+    '(?<![\\p{L}\\p{N}])${RegExp.escape(name.toLowerCase())}(?![\\p{L}\\p{N}])',
+    unicode: true,
+  );
+  return apps
+      .where((app) => words.hasMatch(app.name.toLowerCase()))
+      .singleOrNull;
 }

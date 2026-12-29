@@ -13,12 +13,35 @@ final class FakeScreen implements NativeScreen {
   ScreenSnapshot view = ScreenSnapshot(
     packageName: 'com.example.mail',
     appName: 'Mail',
+    isAllowed: true,
+    windowId: 1,
+    isDialog: false,
+    isKeyboardOpen: false,
     width: 1080,
     height: 2400,
     elements: const [],
     wasTruncated: false,
   );
-  Uint8List picture = Uint8List(0);
+  ScreenShot picture = ScreenShot(
+    jpeg: Uint8List(0),
+    width: 576,
+    height: 1280,
+    isSame: false,
+  );
+
+  /// The marks of the last picture.
+  List<ScreenMark> marks = const [];
+
+  /// The apps the user allowed. Of others only the name is known.
+  Set<String> allowedApps = const {};
+
+  /// What [awaitChange] answers.
+  bool changes = true;
+
+  /// Whether a field shows what was written into it.
+  bool takesText = true;
+
+  ScreenScroll scrolls = ScreenScroll.moved;
   List<ScreenApp> installed = const [];
 
   /// Whether an app can be opened although no agent has control.
@@ -86,6 +109,7 @@ final class FakeScreen implements NativeScreen {
     isWaiting = false;
     _isPaused = false;
     _wasUsed = false;
+    allowedApps = const {};
     _review();
   }
 
@@ -128,51 +152,98 @@ final class FakeScreen implements NativeScreen {
   Future<void> openAccessSettings() async => visits++;
 
   @override
-  Future<ScreenSnapshot> snapshot({int maxElements = 200}) async {
+  Future<void> allowApps(Set<String> packageNames) async =>
+      allowedApps = packageNames;
+
+  /// How often it was waited for a still screen.
+  int settled = 0;
+
+  @override
+  Future<ScreenSnapshot> snapshot({
+    int maxElements = 400,
+    bool isSettled = false,
+  }) async {
     _check();
+    if (isSettled) settled++;
     return view;
   }
 
   @override
-  Future<Uint8List> screenshot({int maxSide = 1280, int quality = 80}) async {
+  Future<bool> awaitChange(Duration most) async {
     _check();
+    return changes;
+  }
+
+  @override
+  Future<ScreenShot> screenshot({
+    int maxSide = 1280,
+    int quality = 80,
+    List<ScreenMark> marks = const [],
+  }) async {
+    _check();
+    this.marks = marks;
     return picture;
   }
 
   @override
-  Future<void> tapElement(int id, {required String expectedPackage}) async =>
-      _act('tapElement $id', on: expectedPackage);
-
-  @override
-  Future<void> tap(
-    int x,
-    int y, {
+  Future<void> tapElement(
+    int id, {
     required String expectedPackage,
-    Duration hold = Duration.zero,
-  }) async => _act('tap $x $y ${hold.inMilliseconds}', on: expectedPackage);
+    bool isLong = false,
+  }) async =>
+      _act('${isLong ? 'hold' : 'tap'}Element $id', on: expectedPackage);
 
   @override
-  Future<void> swipe({
-    required int fromX,
-    required int fromY,
-    required int toX,
-    required int toY,
+  Future<void> touch(
+    List<ScreenFinger> fingers, {
     required String expectedPackage,
-    Duration duration = const Duration(milliseconds: 300),
-  }) async => _act('swipe $fromX $fromY $toX $toY', on: expectedPackage);
+  }) async => _act(
+    [
+      'touch',
+      for (final it in fingers)
+        '${it.fromX},${it.fromY}>${it.toX},${it.toY} '
+            '${it.startMillis}+${it.holdMillis}+${it.millis}',
+    ].join(' '),
+    on: expectedPackage,
+  );
 
   @override
-  Future<void> setText(
+  Future<bool> setText(
     int id,
     String text, {
     required String expectedPackage,
-  }) async => _act('setText $id $text', on: expectedPackage);
+    bool isAdded = false,
+  }) async {
+    _act('${isAdded ? 'addText' : 'setText'} $id $text', on: expectedPackage);
+    return takesText;
+  }
+
+  @override
+  Future<ScreenScroll> scroll(
+    ScreenDirection direction, {
+    required String expectedPackage,
+    int? id,
+  }) async {
+    _act('scroll ${direction.name} $id', on: expectedPackage);
+    return scrolls;
+  }
+
+  static const Set<ScreenKey> _leaving = {
+    ScreenKey.back, ScreenKey.home, ScreenKey.recents, //
+    ScreenKey.notifications, ScreenKey.quickSettings, ScreenKey.hideKeyboard,
+  };
 
   @override
   Future<void> press(ScreenKey key, {String? expectedPackage}) async => _act(
     'press ${key.name}',
-    on: key == ScreenKey.enter ? expectedPackage : view.packageName,
+    on: _leaving.contains(key) ? view.packageName : expectedPackage,
   );
+
+  @override
+  Future<void> openLink(String packageName, String link) async {
+    _check();
+    actions.add('openLink $packageName $link');
+  }
 
   @override
   Future<void> openApp(String packageName) async {

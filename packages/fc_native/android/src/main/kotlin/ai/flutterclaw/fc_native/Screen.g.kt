@@ -412,13 +412,51 @@ enum class ScreenAccess(val raw: Int) {
   }
 }
 
+enum class ScreenDirection(val raw: Int) {
+  UP(0),
+  DOWN(1),
+  LEFT(2),
+  RIGHT(3);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): ScreenDirection? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
+enum class ScreenScroll(val raw: Int) {
+  MOVED(0),
+  /** There is nothing more in this direction. */
+  AT_END(1),
+  /** The app does not offer it, so that only a finger can try. */
+  IMPOSSIBLE(2);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): ScreenScroll? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
 enum class ScreenKey(val raw: Int) {
   BACK(0),
   HOME(1),
   RECENTS(2),
   NOTIFICATIONS(3),
   QUICK_SETTINGS(4),
-  ENTER(5);
+  ENTER(5),
+  HIDE_KEYBOARD(6),
+  DELETE(7),
+  TAB(8),
+  UP(9),
+  DOWN(10),
+  LEFT(11),
+  RIGHT(12);
 
   companion object {
     private val pigeonValues = values()
@@ -442,7 +480,10 @@ data class ScreenElement (
   val top: Long,
   val right: Long,
   val bottom: Long,
-  val depth: Long,
+  /** The nearest element of the snapshot around it. */
+  val parent: Long? = null,
+  /** Counts the windows from the top. */
+  val window: Long,
   val isClickable: Boolean,
   val isEditable: Boolean,
   val isScrollable: Boolean,
@@ -463,15 +504,16 @@ data class ScreenElement (
       val top = pigeonVar_list[6] as Long
       val right = pigeonVar_list[7] as Long
       val bottom = pigeonVar_list[8] as Long
-      val depth = pigeonVar_list[9] as Long
-      val isClickable = pigeonVar_list[10] as Boolean
-      val isEditable = pigeonVar_list[11] as Boolean
-      val isScrollable = pigeonVar_list[12] as Boolean
-      val isChecked = pigeonVar_list[13] as Boolean?
-      val isFocused = pigeonVar_list[14] as Boolean
-      val isEnabled = pigeonVar_list[15] as Boolean
-      val isPassword = pigeonVar_list[16] as Boolean
-      return ScreenElement(id, role, text, hint, resourceName, left, top, right, bottom, depth, isClickable, isEditable, isScrollable, isChecked, isFocused, isEnabled, isPassword)
+      val parent = pigeonVar_list[9] as Long?
+      val window = pigeonVar_list[10] as Long
+      val isClickable = pigeonVar_list[11] as Boolean
+      val isEditable = pigeonVar_list[12] as Boolean
+      val isScrollable = pigeonVar_list[13] as Boolean
+      val isChecked = pigeonVar_list[14] as Boolean?
+      val isFocused = pigeonVar_list[15] as Boolean
+      val isEnabled = pigeonVar_list[16] as Boolean
+      val isPassword = pigeonVar_list[17] as Boolean
+      return ScreenElement(id, role, text, hint, resourceName, left, top, right, bottom, parent, window, isClickable, isEditable, isScrollable, isChecked, isFocused, isEnabled, isPassword)
     }
   }
   fun toList(): List<Any?> {
@@ -485,7 +527,8 @@ data class ScreenElement (
       top,
       right,
       bottom,
-      depth,
+      parent,
+      window,
       isClickable,
       isEditable,
       isScrollable,
@@ -503,7 +546,7 @@ data class ScreenElement (
       return true
     }
     val other = other as ScreenElement
-    return ScreenPigeonUtils.deepEquals(this.id, other.id) && ScreenPigeonUtils.deepEquals(this.role, other.role) && ScreenPigeonUtils.deepEquals(this.text, other.text) && ScreenPigeonUtils.deepEquals(this.hint, other.hint) && ScreenPigeonUtils.deepEquals(this.resourceName, other.resourceName) && ScreenPigeonUtils.deepEquals(this.left, other.left) && ScreenPigeonUtils.deepEquals(this.top, other.top) && ScreenPigeonUtils.deepEquals(this.right, other.right) && ScreenPigeonUtils.deepEquals(this.bottom, other.bottom) && ScreenPigeonUtils.deepEquals(this.depth, other.depth) && ScreenPigeonUtils.deepEquals(this.isClickable, other.isClickable) && ScreenPigeonUtils.deepEquals(this.isEditable, other.isEditable) && ScreenPigeonUtils.deepEquals(this.isScrollable, other.isScrollable) && ScreenPigeonUtils.deepEquals(this.isChecked, other.isChecked) && ScreenPigeonUtils.deepEquals(this.isFocused, other.isFocused) && ScreenPigeonUtils.deepEquals(this.isEnabled, other.isEnabled) && ScreenPigeonUtils.deepEquals(this.isPassword, other.isPassword)
+    return ScreenPigeonUtils.deepEquals(this.id, other.id) && ScreenPigeonUtils.deepEquals(this.role, other.role) && ScreenPigeonUtils.deepEquals(this.text, other.text) && ScreenPigeonUtils.deepEquals(this.hint, other.hint) && ScreenPigeonUtils.deepEquals(this.resourceName, other.resourceName) && ScreenPigeonUtils.deepEquals(this.left, other.left) && ScreenPigeonUtils.deepEquals(this.top, other.top) && ScreenPigeonUtils.deepEquals(this.right, other.right) && ScreenPigeonUtils.deepEquals(this.bottom, other.bottom) && ScreenPigeonUtils.deepEquals(this.parent, other.parent) && ScreenPigeonUtils.deepEquals(this.window, other.window) && ScreenPigeonUtils.deepEquals(this.isClickable, other.isClickable) && ScreenPigeonUtils.deepEquals(this.isEditable, other.isEditable) && ScreenPigeonUtils.deepEquals(this.isScrollable, other.isScrollable) && ScreenPigeonUtils.deepEquals(this.isChecked, other.isChecked) && ScreenPigeonUtils.deepEquals(this.isFocused, other.isFocused) && ScreenPigeonUtils.deepEquals(this.isEnabled, other.isEnabled) && ScreenPigeonUtils.deepEquals(this.isPassword, other.isPassword)
   }
 
   override fun hashCode(): Int {
@@ -517,7 +560,8 @@ data class ScreenElement (
     result = 31 * result + ScreenPigeonUtils.deepHash(this.top)
     result = 31 * result + ScreenPigeonUtils.deepHash(this.right)
     result = 31 * result + ScreenPigeonUtils.deepHash(this.bottom)
-    result = 31 * result + ScreenPigeonUtils.deepHash(this.depth)
+    result = 31 * result + ScreenPigeonUtils.deepHash(this.parent)
+    result = 31 * result + ScreenPigeonUtils.deepHash(this.window)
     result = 31 * result + ScreenPigeonUtils.deepHash(this.isClickable)
     result = 31 * result + ScreenPigeonUtils.deepHash(this.isEditable)
     result = 31 * result + ScreenPigeonUtils.deepHash(this.isScrollable)
@@ -528,16 +572,25 @@ data class ScreenElement (
     return result
   }
   override fun toString(): String {
-    return "ScreenElement(id=$id, role=$role, text=$text, hint=$hint, resourceName=$resourceName, left=$left, top=$top, right=$right, bottom=$bottom, depth=$depth, isClickable=$isClickable, isEditable=$isEditable, isScrollable=$isScrollable, isChecked=$isChecked, isFocused=$isFocused, isEnabled=$isEnabled, isPassword=$isPassword)"
+    return "ScreenElement(id=$id, role=$role, text=$text, hint=$hint, resourceName=$resourceName, left=$left, top=$top, right=$right, bottom=$bottom, parent=$parent, window=$window, isClickable=$isClickable, isEditable=$isEditable, isScrollable=$isScrollable, isChecked=$isChecked, isFocused=$isFocused, isEnabled=$isEnabled, isPassword=$isPassword)"
   }
 }
 
 /** Generated class from Pigeon that represents data sent in messages. */
 data class ScreenSnapshot (
+  /** The app in front. */
   val packageName: String,
   val appName: String,
+  /** Whether the user allowed it. Otherwise there are no elements. */
+  val isAllowed: Boolean,
+  /** The window in front. Another page of an app is mostly another one. */
+  val windowId: Long,
+  /** The window in front covers only a part of the screen. */
+  val isDialog: Boolean,
+  val isKeyboardOpen: Boolean,
   val width: Long,
   val height: Long,
+  /** Of all windows of allowed apps that the user can reach, from top to bottom. */
   val elements: List<ScreenElement>,
   val wasTruncated: Boolean
 )
@@ -546,17 +599,25 @@ data class ScreenSnapshot (
     fun fromList(pigeonVar_list: List<Any?>): ScreenSnapshot {
       val packageName = pigeonVar_list[0] as String
       val appName = pigeonVar_list[1] as String
-      val width = pigeonVar_list[2] as Long
-      val height = pigeonVar_list[3] as Long
-      val elements = pigeonVar_list[4] as List<ScreenElement>
-      val wasTruncated = pigeonVar_list[5] as Boolean
-      return ScreenSnapshot(packageName, appName, width, height, elements, wasTruncated)
+      val isAllowed = pigeonVar_list[2] as Boolean
+      val windowId = pigeonVar_list[3] as Long
+      val isDialog = pigeonVar_list[4] as Boolean
+      val isKeyboardOpen = pigeonVar_list[5] as Boolean
+      val width = pigeonVar_list[6] as Long
+      val height = pigeonVar_list[7] as Long
+      val elements = pigeonVar_list[8] as List<ScreenElement>
+      val wasTruncated = pigeonVar_list[9] as Boolean
+      return ScreenSnapshot(packageName, appName, isAllowed, windowId, isDialog, isKeyboardOpen, width, height, elements, wasTruncated)
     }
   }
   fun toList(): List<Any?> {
     return listOf(
       packageName,
       appName,
+      isAllowed,
+      windowId,
+      isDialog,
+      isKeyboardOpen,
       width,
       height,
       elements,
@@ -571,13 +632,17 @@ data class ScreenSnapshot (
       return true
     }
     val other = other as ScreenSnapshot
-    return ScreenPigeonUtils.deepEquals(this.packageName, other.packageName) && ScreenPigeonUtils.deepEquals(this.appName, other.appName) && ScreenPigeonUtils.deepEquals(this.width, other.width) && ScreenPigeonUtils.deepEquals(this.height, other.height) && ScreenPigeonUtils.deepEquals(this.elements, other.elements) && ScreenPigeonUtils.deepEquals(this.wasTruncated, other.wasTruncated)
+    return ScreenPigeonUtils.deepEquals(this.packageName, other.packageName) && ScreenPigeonUtils.deepEquals(this.appName, other.appName) && ScreenPigeonUtils.deepEquals(this.isAllowed, other.isAllowed) && ScreenPigeonUtils.deepEquals(this.windowId, other.windowId) && ScreenPigeonUtils.deepEquals(this.isDialog, other.isDialog) && ScreenPigeonUtils.deepEquals(this.isKeyboardOpen, other.isKeyboardOpen) && ScreenPigeonUtils.deepEquals(this.width, other.width) && ScreenPigeonUtils.deepEquals(this.height, other.height) && ScreenPigeonUtils.deepEquals(this.elements, other.elements) && ScreenPigeonUtils.deepEquals(this.wasTruncated, other.wasTruncated)
   }
 
   override fun hashCode(): Int {
     var result = javaClass.hashCode()
     result = 31 * result + ScreenPigeonUtils.deepHash(this.packageName)
     result = 31 * result + ScreenPigeonUtils.deepHash(this.appName)
+    result = 31 * result + ScreenPigeonUtils.deepHash(this.isAllowed)
+    result = 31 * result + ScreenPigeonUtils.deepHash(this.windowId)
+    result = 31 * result + ScreenPigeonUtils.deepHash(this.isDialog)
+    result = 31 * result + ScreenPigeonUtils.deepHash(this.isKeyboardOpen)
     result = 31 * result + ScreenPigeonUtils.deepHash(this.width)
     result = 31 * result + ScreenPigeonUtils.deepHash(this.height)
     result = 31 * result + ScreenPigeonUtils.deepHash(this.elements)
@@ -585,7 +650,185 @@ data class ScreenSnapshot (
     return result
   }
   override fun toString(): String {
-    return "ScreenSnapshot(packageName=$packageName, appName=$appName, width=$width, height=$height, elements=$elements, wasTruncated=$wasTruncated)"
+    return "ScreenSnapshot(packageName=$packageName, appName=$appName, isAllowed=$isAllowed, windowId=$windowId, isDialog=$isDialog, isKeyboardOpen=$isKeyboardOpen, width=$width, height=$height, elements=$elements, wasTruncated=$wasTruncated)"
+  }
+}
+
+/**
+ * The way of a finger over the screen.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class ScreenFinger (
+  val fromX: Long,
+  val fromY: Long,
+  val toX: Long,
+  val toY: Long,
+  /** When it comes down. */
+  val startMillis: Long,
+  /**
+   * How long it rests before it moves, which picks things up. Only for one
+   * finger alone.
+   */
+  val holdMillis: Long,
+  /** How long it moves, or stays where it is. */
+  val millis: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): ScreenFinger {
+      val fromX = pigeonVar_list[0] as Long
+      val fromY = pigeonVar_list[1] as Long
+      val toX = pigeonVar_list[2] as Long
+      val toY = pigeonVar_list[3] as Long
+      val startMillis = pigeonVar_list[4] as Long
+      val holdMillis = pigeonVar_list[5] as Long
+      val millis = pigeonVar_list[6] as Long
+      return ScreenFinger(fromX, fromY, toX, toY, startMillis, holdMillis, millis)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      fromX,
+      fromY,
+      toX,
+      toY,
+      startMillis,
+      holdMillis,
+      millis,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as ScreenFinger
+    return ScreenPigeonUtils.deepEquals(this.fromX, other.fromX) && ScreenPigeonUtils.deepEquals(this.fromY, other.fromY) && ScreenPigeonUtils.deepEquals(this.toX, other.toX) && ScreenPigeonUtils.deepEquals(this.toY, other.toY) && ScreenPigeonUtils.deepEquals(this.startMillis, other.startMillis) && ScreenPigeonUtils.deepEquals(this.holdMillis, other.holdMillis) && ScreenPigeonUtils.deepEquals(this.millis, other.millis)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + ScreenPigeonUtils.deepHash(this.fromX)
+    result = 31 * result + ScreenPigeonUtils.deepHash(this.fromY)
+    result = 31 * result + ScreenPigeonUtils.deepHash(this.toX)
+    result = 31 * result + ScreenPigeonUtils.deepHash(this.toY)
+    result = 31 * result + ScreenPigeonUtils.deepHash(this.startMillis)
+    result = 31 * result + ScreenPigeonUtils.deepHash(this.holdMillis)
+    result = 31 * result + ScreenPigeonUtils.deepHash(this.millis)
+    return result
+  }
+  override fun toString(): String {
+    return "ScreenFinger(fromX=$fromX, fromY=$fromY, toX=$toX, toY=$toY, startMillis=$startMillis, holdMillis=$holdMillis, millis=$millis)"
+  }
+}
+
+/**
+ * A box with a number on a picture.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class ScreenMark (
+  val number: Long,
+  val left: Long,
+  val top: Long,
+  val right: Long,
+  val bottom: Long
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): ScreenMark {
+      val number = pigeonVar_list[0] as Long
+      val left = pigeonVar_list[1] as Long
+      val top = pigeonVar_list[2] as Long
+      val right = pigeonVar_list[3] as Long
+      val bottom = pigeonVar_list[4] as Long
+      return ScreenMark(number, left, top, right, bottom)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      number,
+      left,
+      top,
+      right,
+      bottom,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as ScreenMark
+    return ScreenPigeonUtils.deepEquals(this.number, other.number) && ScreenPigeonUtils.deepEquals(this.left, other.left) && ScreenPigeonUtils.deepEquals(this.top, other.top) && ScreenPigeonUtils.deepEquals(this.right, other.right) && ScreenPigeonUtils.deepEquals(this.bottom, other.bottom)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + ScreenPigeonUtils.deepHash(this.number)
+    result = 31 * result + ScreenPigeonUtils.deepHash(this.left)
+    result = 31 * result + ScreenPigeonUtils.deepHash(this.top)
+    result = 31 * result + ScreenPigeonUtils.deepHash(this.right)
+    result = 31 * result + ScreenPigeonUtils.deepHash(this.bottom)
+    return result
+  }
+  override fun toString(): String {
+    return "ScreenMark(number=$number, left=$left, top=$top, right=$right, bottom=$bottom)"
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class ScreenShot (
+  val jpeg: ByteArray,
+  val width: Long,
+  val height: Long,
+  /** Whether it looks like the picture before it, without the marks. */
+  val isSame: Boolean
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): ScreenShot {
+      val jpeg = pigeonVar_list[0] as ByteArray
+      val width = pigeonVar_list[1] as Long
+      val height = pigeonVar_list[2] as Long
+      val isSame = pigeonVar_list[3] as Boolean
+      return ScreenShot(jpeg, width, height, isSame)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      jpeg,
+      width,
+      height,
+      isSame,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as ScreenShot
+    return ScreenPigeonUtils.deepEquals(this.jpeg, other.jpeg) && ScreenPigeonUtils.deepEquals(this.width, other.width) && ScreenPigeonUtils.deepEquals(this.height, other.height) && ScreenPigeonUtils.deepEquals(this.isSame, other.isSame)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + ScreenPigeonUtils.deepHash(this.jpeg)
+    result = 31 * result + ScreenPigeonUtils.deepHash(this.width)
+    result = 31 * result + ScreenPigeonUtils.deepHash(this.height)
+    result = 31 * result + ScreenPigeonUtils.deepHash(this.isSame)
+    return result
+  }
+  override fun toString(): String {
+    return "ScreenShot(jpeg=${jpeg.contentToString()}, width=$width, height=$height, isSame=$isSame)"
   }
 }
 
@@ -934,50 +1177,75 @@ private open class ScreenPigeonCodec : StandardMessageCodec() {
       }
       130.toByte() -> {
         (readValue(buffer) as Long?)?.let {
-          ScreenKey.ofRaw(it.toInt())
+          ScreenDirection.ofRaw(it.toInt())
         }
       }
       131.toByte() -> {
-        (readValue(buffer) as? List<Any?>)?.let {
-          ScreenElement.fromList(it)
+        (readValue(buffer) as Long?)?.let {
+          ScreenScroll.ofRaw(it.toInt())
         }
       }
       132.toByte() -> {
-        (readValue(buffer) as? List<Any?>)?.let {
-          ScreenSnapshot.fromList(it)
+        (readValue(buffer) as Long?)?.let {
+          ScreenKey.ofRaw(it.toInt())
         }
       }
       133.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          ScreenApp.fromList(it)
+          ScreenElement.fromList(it)
         }
       }
       134.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          ScreenBarLabels.fromList(it)
+          ScreenSnapshot.fromList(it)
         }
       }
       135.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          ScreenQuestion.fromList(it)
+          ScreenFinger.fromList(it)
         }
       }
       136.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          ScreenQuestionButton.fromList(it)
+          ScreenMark.fromList(it)
         }
       }
       137.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          ScreenAccessChanged.fromList(it)
+          ScreenShot.fromList(it)
         }
       }
       138.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          ScreenControlEnded.fromList(it)
+          ScreenApp.fromList(it)
         }
       }
       139.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          ScreenBarLabels.fromList(it)
+        }
+      }
+      140.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          ScreenQuestion.fromList(it)
+        }
+      }
+      141.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          ScreenQuestionButton.fromList(it)
+        }
+      }
+      142.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          ScreenAccessChanged.fromList(it)
+        }
+      }
+      143.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          ScreenControlEnded.fromList(it)
+        }
+      }
+      144.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           ScreenQuestionAnswered.fromList(it)
         }
@@ -991,44 +1259,64 @@ private open class ScreenPigeonCodec : StandardMessageCodec() {
         stream.write(129)
         writeValue(stream, value.raw.toLong())
       }
-      is ScreenKey -> {
+      is ScreenDirection -> {
         stream.write(130)
         writeValue(stream, value.raw.toLong())
       }
-      is ScreenElement -> {
+      is ScreenScroll -> {
         stream.write(131)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw.toLong())
       }
-      is ScreenSnapshot -> {
+      is ScreenKey -> {
         stream.write(132)
-        writeValue(stream, value.toList())
+        writeValue(stream, value.raw.toLong())
       }
-      is ScreenApp -> {
+      is ScreenElement -> {
         stream.write(133)
         writeValue(stream, value.toList())
       }
-      is ScreenBarLabels -> {
+      is ScreenSnapshot -> {
         stream.write(134)
         writeValue(stream, value.toList())
       }
-      is ScreenQuestion -> {
+      is ScreenFinger -> {
         stream.write(135)
         writeValue(stream, value.toList())
       }
-      is ScreenQuestionButton -> {
+      is ScreenMark -> {
         stream.write(136)
         writeValue(stream, value.toList())
       }
-      is ScreenAccessChanged -> {
+      is ScreenShot -> {
         stream.write(137)
         writeValue(stream, value.toList())
       }
-      is ScreenControlEnded -> {
+      is ScreenApp -> {
         stream.write(138)
         writeValue(stream, value.toList())
       }
-      is ScreenQuestionAnswered -> {
+      is ScreenBarLabels -> {
         stream.write(139)
+        writeValue(stream, value.toList())
+      }
+      is ScreenQuestion -> {
+        stream.write(140)
+        writeValue(stream, value.toList())
+      }
+      is ScreenQuestionButton -> {
+        stream.write(141)
+        writeValue(stream, value.toList())
+      }
+      is ScreenAccessChanged -> {
+        stream.write(142)
+        writeValue(stream, value.toList())
+      }
+      is ScreenControlEnded -> {
+        stream.write(143)
+        writeValue(stream, value.toList())
+      }
+      is ScreenQuestionAnswered -> {
+        stream.write(144)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -1054,20 +1342,51 @@ interface ScreenHostApi {
   fun events(): Flow<ScreenEvent>
   fun access(): ScreenAccess
   fun openAccessSettings()
-  suspend fun snapshot(maxElements: Long): ScreenSnapshot
+  /**
+   * The apps the user allowed, instead of those before. Nothing of others is
+   * read, touched or on a picture. Forgotten when the bar goes.
+   */
+  fun allowApps(packageNames: List<String>)
+  /**
+   * With [isSettled] it waits until the screen has stood still for a moment
+   * after the last action, for one and a half seconds at most.
+   */
+  suspend fun snapshot(maxElements: Long, isSettled: Boolean): ScreenSnapshot
+  /**
+   * Waits until something has changed since the last snapshot began. False
+   * when nothing did in time.
+   */
+  suspend fun awaitChange(mostMillis: Long): Boolean
   /** A JPEG whose longer side has at most [maxSide] pixels. */
-  suspend fun screenshot(maxSide: Long, quality: Long): ByteArray
-  suspend fun tapElement(id: Long, expectedPackage: String)
-  suspend fun tap(x: Long, y: Long, holdMillis: Long, expectedPackage: String)
-  suspend fun swipe(fromX: Long, fromY: Long, toX: Long, toY: Long, millis: Long, expectedPackage: String)
-  suspend fun setText(id: Long, text: String, expectedPackage: String)
-  /** Only `enter` needs [expectedPackage]. The others lead away from any app. */
+  suspend fun screenshot(maxSide: Long, quality: Long, marks: List<ScreenMark>): ScreenShot
+  /**
+   * The element is looked for again when the app has moved it. Fails with
+   * `notFound` when it says something else by now.
+   */
+  suspend fun tapElement(id: Long, isLong: Boolean, expectedPackage: String)
+  suspend fun touch(fingers: List<ScreenFinger>, expectedPackage: String)
+  /**
+   * Writes into a field, in the ways the app may understand one after the
+   * other. [isAdded] keeps what is there. Returns whether the field shows it.
+   */
+  suspend fun setText(id: Long, text: String, isAdded: Boolean, expectedPackage: String): Boolean
+  /** Scrolls the list that [id] is in, or the largest one. */
+  suspend fun scroll(id: Long?, direction: ScreenDirection, expectedPackage: String): ScreenScroll
+  /**
+   * Null is fine for [expectedPackage] with the keys that lead away from any
+   * app.
+   */
   suspend fun press(key: ScreenKey, expectedPackage: String?)
   /**
    * While the bar is shown, it completes when the app is on the screen.
    * Otherwise this app has to be there, or it fails with `background`.
    */
   suspend fun openApp(packageName: String)
+  /**
+   * Opens [link] in an allowed app and in no other. Fails with `notFound` when
+   * the app does not open such links.
+   */
+  suspend fun openLink(packageName: String, link: String)
   suspend fun apps(): List<ScreenApp>
   /**
    * Shows who controls the phone and a stop button above every app. Actions
@@ -1141,14 +1460,52 @@ interface ScreenHostApi {
         }
       }
       run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.ScreenHostApi.allowApps$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val packageNamesArg = args[0] as List<String>
+            val wrapped: List<Any?> = try {
+              api.allowApps(packageNamesArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              ScreenPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
         val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.ScreenHostApi.snapshot$separatedMessageChannelSuffix", codec)
         if (api != null) {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
             val maxElementsArg = args[0] as Long
+            val isSettledArg = args[1] as Boolean
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
-                listOf(api.snapshot(maxElementsArg))
+                listOf(api.snapshot(maxElementsArg, isSettledArg))
+              } catch (exception: Throwable) {
+                ScreenPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.ScreenHostApi.awaitChange$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val mostMillisArg = args[0] as Long
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.awaitChange(mostMillisArg))
               } catch (exception: Throwable) {
                 ScreenPigeonUtils.wrapError(exception)
               }
@@ -1166,9 +1523,10 @@ interface ScreenHostApi {
             val args = message as List<Any?>
             val maxSideArg = args[0] as Long
             val qualityArg = args[1] as Long
+            val marksArg = args[2] as List<ScreenMark>
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
-                listOf(api.screenshot(maxSideArg, qualityArg))
+                listOf(api.screenshot(maxSideArg, qualityArg, marksArg))
               } catch (exception: Throwable) {
                 ScreenPigeonUtils.wrapError(exception)
               }
@@ -1185,58 +1543,32 @@ interface ScreenHostApi {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
             val idArg = args[0] as Long
+            val isLongArg = args[1] as Boolean
+            val expectedPackageArg = args[2] as String
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.tapElement(idArg, isLongArg, expectedPackageArg)
+                listOf(null)
+              } catch (exception: Throwable) {
+                ScreenPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.ScreenHostApi.touch$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val fingersArg = args[0] as List<ScreenFinger>
             val expectedPackageArg = args[1] as String
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
-                api.tapElement(idArg, expectedPackageArg)
-                listOf(null)
-              } catch (exception: Throwable) {
-                ScreenPigeonUtils.wrapError(exception)
-              }
-              reply.reply(wrapped)
-            }
-          }
-        } else {
-          channel.setMessageHandler(null)
-        }
-      }
-      run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.ScreenHostApi.tap$separatedMessageChannelSuffix", codec)
-        if (api != null) {
-          channel.setMessageHandler { message, reply ->
-            val args = message as List<Any?>
-            val xArg = args[0] as Long
-            val yArg = args[1] as Long
-            val holdMillisArg = args[2] as Long
-            val expectedPackageArg = args[3] as String
-            CoroutineScope(Dispatchers.Main).launch {
-              val wrapped: List<Any?> = try {
-                api.tap(xArg, yArg, holdMillisArg, expectedPackageArg)
-                listOf(null)
-              } catch (exception: Throwable) {
-                ScreenPigeonUtils.wrapError(exception)
-              }
-              reply.reply(wrapped)
-            }
-          }
-        } else {
-          channel.setMessageHandler(null)
-        }
-      }
-      run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.ScreenHostApi.swipe$separatedMessageChannelSuffix", codec)
-        if (api != null) {
-          channel.setMessageHandler { message, reply ->
-            val args = message as List<Any?>
-            val fromXArg = args[0] as Long
-            val fromYArg = args[1] as Long
-            val toXArg = args[2] as Long
-            val toYArg = args[3] as Long
-            val millisArg = args[4] as Long
-            val expectedPackageArg = args[5] as String
-            CoroutineScope(Dispatchers.Main).launch {
-              val wrapped: List<Any?> = try {
-                api.swipe(fromXArg, fromYArg, toXArg, toYArg, millisArg, expectedPackageArg)
+                api.touch(fingersArg, expectedPackageArg)
                 listOf(null)
               } catch (exception: Throwable) {
                 ScreenPigeonUtils.wrapError(exception)
@@ -1255,11 +1587,32 @@ interface ScreenHostApi {
             val args = message as List<Any?>
             val idArg = args[0] as Long
             val textArg = args[1] as String
+            val isAddedArg = args[2] as Boolean
+            val expectedPackageArg = args[3] as String
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.setText(idArg, textArg, isAddedArg, expectedPackageArg))
+              } catch (exception: Throwable) {
+                ScreenPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.ScreenHostApi.scroll$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val idArg = args[0] as Long?
+            val directionArg = args[1] as ScreenDirection
             val expectedPackageArg = args[2] as String
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
-                api.setText(idArg, textArg, expectedPackageArg)
-                listOf(null)
+                listOf(api.scroll(idArg, directionArg, expectedPackageArg))
               } catch (exception: Throwable) {
                 ScreenPigeonUtils.wrapError(exception)
               }
@@ -1300,6 +1653,27 @@ interface ScreenHostApi {
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
                 api.openApp(packageNameArg)
+                listOf(null)
+              } catch (exception: Throwable) {
+                ScreenPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.ScreenHostApi.openLink$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val packageNameArg = args[0] as String
+            val linkArg = args[1] as String
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.openLink(packageNameArg, linkArg)
                 listOf(null)
               } catch (exception: Throwable) {
                 ScreenPigeonUtils.wrapError(exception)

@@ -12,7 +12,7 @@ import 'package:flutterclaw/device/screen/phone_screen_control.dart';
 
 native.ScreenElement _element(
   int id,
-  String text, {
+  String? text, {
   String role = 'Button',
   int left = 0,
   int top = 0,
@@ -20,6 +20,9 @@ native.ScreenElement _element(
   int height = 40,
   bool isEditable = false,
   bool isEnabled = true,
+  bool isClickable = true,
+  int? parent,
+  int window = 0,
 }) => native.ScreenElement(
   id: id,
   role: role,
@@ -30,8 +33,9 @@ native.ScreenElement _element(
   top: top,
   right: left + width,
   bottom: top + height,
-  depth: 1,
-  isClickable: true,
+  parent: parent,
+  window: window,
+  isClickable: isClickable,
   isEditable: isEditable,
   isScrollable: false,
   isChecked: null,
@@ -46,6 +50,10 @@ native.ScreenSnapshot _screen(
 }) => native.ScreenSnapshot(
   packageName: app,
   appName: 'Mail',
+  isAllowed: true,
+  windowId: 7,
+  isDialog: false,
+  isKeyboardOpen: true,
   width: 1080,
   height: 2400,
   elements: elements,
@@ -140,7 +148,10 @@ void main() {
         ..setAccess(native.ScreenAccess.off);
       await pumpEventQueue();
       expect(stops, [ScreenStop.user]);
-      await expectLater(control.tap(1, 1), _unavailable(Obstacle.dismissed));
+      await expectLater(
+        control.tapElement(1),
+        _unavailable(Obstacle.dismissed),
+      );
     });
 
     test('the answer is faster than the event', () async {
@@ -170,7 +181,7 @@ void main() {
       await control.look();
       phone.pause();
       await expectLater(control.look(), throwsA(isA<ScreenPaused>()));
-      await expectLater(control.tap(1, 1), throwsA(isA<ScreenPaused>()));
+      await expectLater(control.tapElement(1), throwsA(isA<ScreenPaused>()));
       final turn = control.awaitTurn();
       phone.goOn();
       expect(await turn, isTrue);
@@ -220,15 +231,89 @@ void main() {
         ],
       );
       expect(view.elements.last.isClickable, isFalse);
-      expect(view.picture, isNull);
+      expect((view.window, view.isKeyboardOpen), (7, true));
     });
 
-    test('with a picture, where the app allows it', () async {
-      phone.picture = _jpeg;
-      final view = await control.look(withPicture: true);
-      expect((view.picture!.width, view.picture!.height), (720, 1600));
-      expect(File(view.picture!.path).readAsBytesSync(), _jpeg);
+    test('window by window, and a row with what is written in it', () async {
+      native.ScreenElement text(int id, String text, int parent, int top) =>
+          _element(
+            id,
+            text,
+            role: 'TextView',
+            parent: parent,
+            top: top,
+            window: 1,
+            isClickable: false,
+          );
+      phone.view = _screen([
+        _element(0, 'Delete', top: 900),
+        _element(1, null, role: 'RecyclerView', window: 1, isClickable: false),
+        _element(2, null, role: 'LinearLayout', window: 1, parent: 1),
+        text(3, 'Vera', 2, 5),
+        text(4, '9:14', 2, 6),
+        _element(5, null, role: 'ImageView', window: 1, parent: 2),
+        _element(6, 'Ana, unread', role: 'View', window: 1, top: 100),
+        text(7, 'Ana', 6, 100),
+        _element(8, null, role: 'View', window: 1, top: 200),
+        for (var i = 9; i < 17; i++) text(i, 'Line $i', 8, 200 + i),
+      ]);
+      final elements = (await control.look()).elements;
+      expect(
+        [
+          for (final e in elements.take(5))
+            (e.id, e.layer, e.text, e.inside.join(' ')),
+        ],
+        [
+          (0, 0, 'Delete', ''),
+          (1, 1, null, ''),
+          (2, 1, null, 'Vera 9:14'),
+          (5, 1, null, ''),
+          (6, 1, 'Ana, unread', ''),
+        ],
+      );
+      // A page that can be touched as a whole stays a page.
+      expect(elements, hasLength(5 + 9));
+      expect((elements[2].width, elements[2].height), (100, 40));
     });
+
+    test(
+      'with a picture that has the numbers, where the app allows it',
+      () async {
+        phone.picture = native.ScreenShot(
+          jpeg: _jpeg,
+          width: 720,
+          height: 1600,
+          isSame: true,
+        );
+        final shot = await control.picture(
+          marks: const [
+            ScreenMark(
+              4,
+              ScreenElement(
+                id: 9,
+                kind: 'button',
+                x: 60,
+                y: 80,
+                width: 40,
+                height: 20,
+              ),
+            ),
+          ],
+        );
+        expect(
+          (shot!.file.width, shot.file.height, shot.isSame),
+          (720, 1600, true),
+        );
+        expect(File(shot.file.path).readAsBytesSync(), _jpeg);
+        final mark = phone.marks.single;
+        expect(
+          (mark.number, mark.left, mark.top, mark.right, mark.bottom),
+          (4, 40, 70, 80, 90),
+        );
+        phone.obstacle = const NativeException(NativeErrorCode.failed, '');
+        expect(await control.picture(), isNull);
+      },
+    );
 
     test('a picture of something else has no size', () {
       expect(jpegSize(Uint8List(0)), isNull);
@@ -248,34 +333,39 @@ void main() {
     });
 
     test('needs a look before', () async {
-      await expectLater(control.tap(5, 5), throwsA(isA<PhoneFailed>()));
+      await expectLater(
+        control.touch(const [ScreenFinger(5, 5)]),
+        throwsA(isA<PhoneFailed>()),
+      );
       expect(phone.actions, isEmpty);
     });
 
-    test('finds what was seen under its new number', () async {
-      await control.look();
-      phone.view = _screen([
-        _element(0, 'New mail'),
-        _element(1, 'Reply', top: 100),
-        _element(2, 'Reply', top: 600),
-        _element(3, 'Hi you', top: 1000, isEditable: true, role: 'EditText'),
-      ]);
+    test('in every way', () async {
+      await control.allow({'com.example.mail'});
+      expect(phone.allowedApps, {'com.example.mail'});
+      await control.look(isSettled: true);
+      expect(phone.settled, 1);
+      expect(await control.awaitChange(const Duration(seconds: 1)), isTrue);
       await control.tapElement(1);
-      await control.type(2, 'Yes');
       await control.tapElement(1, isLong: true);
-      expect(phone.actions, [
-        'tapElement 2',
-        'setText 3 Yes',
-        'tap 50 620 700',
+      phone.takesText = false;
+      expect(await control.type(2, 'Yes', isAdded: true), isFalse);
+      await control.touch(const [
+        ScreenFinger(1, 2, toX: 3, toY: 4, hold: Duration(milliseconds: 600)),
       ]);
-    });
-
-    test('leaves alone what is gone or says something else', () async {
-      await control.look();
-      phone.view = _screen([_element(0, 'Pay')]);
-      await expectLater(control.tapElement(0), throwsA(isA<PhoneFailed>()));
-      await expectLater(control.tapElement(99), throwsA(isA<PhoneFailed>()));
-      expect(phone.actions, isEmpty);
+      expect(
+        await control.scroll(ScreenDirection.down, element: 1),
+        ScreenScroll.moved,
+      );
+      await control.openLink('com.example.mail', Uri.parse('mail://1'));
+      expect(phone.actions, [
+        'tapElement 1',
+        'holdElement 1',
+        'addText 2 Yes',
+        'touch 1,2>3,4 0+600+60',
+        'scroll down 1',
+        'openLink com.example.mail mail://1',
+      ]);
     });
 
     test('touches nothing when another app has come to the front', () async {
@@ -286,9 +376,9 @@ void main() {
       ], app: 'com.google.android.permissioncontroller');
       for (final touch in [
         () => control.tapElement(0),
-        () => control.tap(5, 5),
+        () => control.touch(const [ScreenFinger(5, 5)]),
         () => control.type(2, 'x'),
-        () => control.swipe(fromX: 1, fromY: 1, toX: 2, toY: 2),
+        () => control.scroll(ScreenDirection.down),
         () => control.press(ScreenKey.enter),
       ]) {
         await expectLater(touch(), throwsA(isA<PhoneFailed>()));
@@ -301,7 +391,10 @@ void main() {
     test('is refused in protected apps', () async {
       await control.look();
       phone.obstacle = const NativeException(NativeErrorCode.protected, '');
-      await expectLater(control.tap(5, 5), throwsA(isA<PhoneFailed>()));
+      await expectLater(
+        control.touch(const [ScreenFinger(5, 5)]),
+        throwsA(isA<PhoneFailed>()),
+      );
       expect(stops, isEmpty);
     });
   });

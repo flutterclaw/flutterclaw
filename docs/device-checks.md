@@ -134,6 +134,10 @@ Repeat 28 and 29 with the oldest iPhone there is.
     chat. Ask for the same from Telegram: with the calculator in front the answer from there counts,
     with Telegram in front only its buttons, and with Chrome in front only the bar and the app.
     Install the app from a file and turn screen control on: it leads past "restricted setting".
+    Have it write in a chat app, a browser and a note, find something far down in a long list, move an
+    icon, zoom a map, and work in an app that draws everything itself, such as a game: it gets a
+    picture with numbers there. Watch that it does several steps in a row, and take the phone in
+    between. On a divided screen it sees only the app you allowed.
 45. Without the screen control ask an agent to open another app and the pages of the settings for Wi-Fi, sound and battery. They
     open. Ask for a bank app. It is refused.
 46. Ask for a picture of a page with a card number typed in. It shows dots. Copy an access key in the settings of the app: from

@@ -13,12 +13,50 @@ import android.view.accessibility.AccessibilityWindowInfo
 internal fun AccessibilityService.otherWindows(): List<AccessibilityWindowInfo> =
     windows.filter { it.type != AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY }
 
-/** The content of the window that the user would type into. */
-internal fun AccessibilityService.activeRoot(): AccessibilityNodeInfo =
-    activeRootOrNull() ?: throw NativeError("failed", "The app shows nothing that can be read")
+/** The window that the user would type into. */
+internal fun AccessibilityService.activeWindow(): AccessibilityWindowInfo =
+    otherWindows().firstOrNull { it.isActive } ?: throw NativeError("failed", "The app shows nothing that can be read")
 
-internal fun AccessibilityService.appInFront(): String? = activeRootOrNull()?.packageName?.toString()
+internal fun AccessibilityWindowInfo.content(): AccessibilityNodeInfo =
+    root ?: throw NativeError("failed", "The app shows nothing that can be read")
 
-private fun AccessibilityService.activeRootOrNull() = otherWindows().firstOrNull { it.isActive }?.root
+internal fun AccessibilityService.appInFront(): String? =
+    otherWindows().firstOrNull { it.isActive }?.root?.packageName?.toString()
+
+internal fun AccessibilityService.isKeyboardOpen() =
+    windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+
+/**
+ * The windows of apps that the user can reach, from top to bottom: the one in front, menus and
+ * lists that lie on it, and what stands beside it on a divided screen. A page behind a dialog is
+ * none of them, although the system still names it.
+ */
+internal fun AccessibilityService.reachableWindows(): List<AccessibilityWindowInfo> {
+    val all = otherWindows()
+    val front = all.indexOfFirst { it.isActive }
+    return all.filterIndexed { index, window ->
+        when {
+            index == front -> true
+            window.type != AccessibilityWindowInfo.TYPE_APPLICATION -> false
+            index < front -> true
+            else -> all.take(index).none {
+                it.type == AccessibilityWindowInfo.TYPE_APPLICATION && Rect.intersects(it.bounds(), window.bounds())
+            }
+        }
+    }
+}
 
 internal fun AccessibilityWindowInfo.bounds() = Rect().also(::getBoundsInScreen)
+
+/** What is left of this without [other]. */
+internal fun Rect.without(other: Rect): List<Rect> {
+    if (!Rect.intersects(this, other)) return listOf(this)
+    val upper = maxOf(top, other.top)
+    val lower = minOf(bottom, other.bottom)
+    return listOf(
+        Rect(left, top, right, upper),
+        Rect(left, lower, right, bottom),
+        Rect(left, upper, maxOf(left, other.left), lower),
+        Rect(minOf(right, other.right), upper, right, lower),
+    ).filter { it.width() > 0 && it.height() > 0 }
+}

@@ -102,6 +102,10 @@ after two minutes without a call, and with *Stop*. The user can always switch th
 ends it too. Nothing of this runs while no agent has the screen, and the bar has no timer but the
 one that gives the phone back 10 seconds after a touch.
 
+As long as the bar is there, and only then, the system tells the app what changes on the screen, at
+most every 50 ms. That is how an agent goes on as soon as an app is still, and waits for something
+without looking again and again.
+
 ## When the app leaves the screen of an iPhone
 
 Work that is under way holds a lease, and iOS gives all leases together some seconds, about

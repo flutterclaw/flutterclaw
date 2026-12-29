@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:fc_native/fc_native.dart' as native;
 import 'package:fc_native/fc_native.dart' show NativeErrorCode, NativeException;
@@ -8,7 +7,6 @@ import 'package:fc_phone/fc_phone.dart';
 import '../camera/temp_files.dart';
 import '../outside/handed_files.dart';
 import '../permissions/guard.dart';
-import 'jpeg_size.dart';
 import 'screen_elements.dart';
 
 /// Other apps in the hands of an agent, through the accessibility service.
@@ -22,9 +20,6 @@ final class PhoneScreenControl implements ScreenControl {
     required this._labels,
   });
 
-  static const int _pictureSide = 1600;
-  static const Duration _longPress = Duration(milliseconds: 700);
-
   final native.NativeScreen _screen;
   final TemporaryFiles _files;
 
@@ -37,9 +32,8 @@ final class PhoneScreenControl implements ScreenControl {
   /// Runs while the sign of the last one goes away.
   Future<void>? _ending;
 
-  /// What the agent saw last, and how much of it was asked for.
-  native.ScreenSnapshot? _seen;
-  int _most = 200;
+  /// The app that was in front when the agent looked last.
+  String? _seen;
 
   @override
   Future<void> begin({
@@ -155,121 +149,128 @@ final class PhoneScreenControl implements ScreenControl {
   }
 
   @override
-  Future<ScreenView> look({int maxElements = 200, bool withPicture = false}) =>
+  Future<void> allow(Set<String> appIds) =>
+      _act(() => _screen.allowApps(appIds));
+
+  @override
+  Future<ScreenView> look({int maxElements = 400, bool isSettled = false}) =>
       _act(() async {
-        final view = await _screen.snapshot(maxElements: maxElements);
-        _seen = view;
-        _most = maxElements;
+        final view = await _screen.snapshot(
+          maxElements: maxElements,
+          isSettled: isSettled,
+        );
+        _seen = view.packageName;
         return ScreenView(
           appId: view.packageName,
           app: view.appName,
           width: view.width,
           height: view.height,
-          elements: inReadingOrder(view.elements),
+          elements: elementsOf(view),
           wasCut: view.wasTruncated,
-          picture: withPicture ? await _picture() : null,
+          isAllowed: view.isAllowed,
+          window: view.windowId,
+          isDialog: view.isDialog,
+          isKeyboardOpen: view.isKeyboardOpen,
         );
       });
 
-  Future<PhoneFile?> _picture() async {
-    final Uint8List bytes;
-    try {
-      bytes = await _screen.screenshot(maxSide: _pictureSide);
-    } on NativeException catch (error) {
-      switch (error.code) {
-        // The app forbids it, or the system took none.
-        case NativeErrorCode.protected || NativeErrorCode.failed:
-          return null;
-        default:
-          rethrow;
-      }
-    }
-    final size = jpegSize(bytes);
-    return PhoneFile(
-      path: await _files.write(bytes, 'screen.jpg'),
-      mimeType: 'image/jpeg',
-      width: size?.width,
-      height: size?.height,
+  @override
+  Future<bool> awaitChange(Duration most) =>
+      _act(() => _screen.awaitChange(most));
+
+  @override
+  Future<ScreenShot?> picture({List<ScreenMark> marks = const []}) =>
+      _act(() async {
+        final native.ScreenShot shot;
+        try {
+          shot = await _screen.screenshot(marks: marks.map(_mark).toList());
+        } on NativeException catch (error) {
+          switch (error.code) {
+            // The app forbids it, or the system took none.
+            case NativeErrorCode.protected || NativeErrorCode.failed:
+              return null;
+            default:
+              rethrow;
+          }
+        }
+        return ScreenShot(
+          PhoneFile(
+            path: await _files.write(shot.jpeg, 'screen.jpg'),
+            mimeType: 'image/jpeg',
+            width: shot.width,
+            height: shot.height,
+          ),
+          isSame: shot.isSame,
+        );
+      });
+
+  static native.ScreenMark _mark(ScreenMark mark) {
+    final ScreenElement(:left, :top, :width, :height) = mark.element;
+    return native.ScreenMark(
+      number: mark.number,
+      left: left,
+      top: top,
+      right: left + width,
+      bottom: top + height,
     );
   }
 
   @override
-  Future<void> tapElement(int element, {bool isLong = false}) => _act(() async {
-    final now = await _find(element);
-    final app = _seenApp;
-    if (!isLong) return _screen.tapElement(now.id, expectedPackage: app);
-    await _screen.tap(
-      (now.left + now.right) ~/ 2,
-      (now.top + now.bottom) ~/ 2,
-      expectedPackage: app,
-      hold: _longPress,
-    );
-  });
-
-  @override
-  Future<void> tap(int x, int y, {bool isLong = false}) => _act(
-    () => _screen.tap(
-      x,
-      y,
-      expectedPackage: _seenApp,
-      hold: isLong ? _longPress : Duration.zero,
-    ),
+  Future<void> tapElement(int element, {bool isLong = false}) => _act(
+    () => _screen.tapElement(element, expectedPackage: _app, isLong: isLong),
   );
 
   @override
-  Future<void> swipe({
-    required int fromX,
-    required int fromY,
-    required int toX,
-    required int toY,
-    Duration duration = const Duration(milliseconds: 300),
-  }) => _act(
-    () => _screen.swipe(
-      fromX: fromX,
-      fromY: fromY,
-      toX: toX,
-      toY: toY,
-      expectedPackage: _seenApp,
-      duration: duration,
-    ),
+  Future<void> touch(List<ScreenFinger> fingers) => _act(
+    () => _screen.touch([
+      for (final it in fingers)
+        native.ScreenFinger(
+          fromX: it.fromX,
+          fromY: it.fromY,
+          toX: it.toX,
+          toY: it.toY,
+          startMillis: it.start.inMilliseconds,
+          holdMillis: it.hold.inMilliseconds,
+          millis: it.duration.inMilliseconds,
+        ),
+    ], expectedPackage: _app),
   );
 
   @override
-  Future<void> type(int element, String text) => _act(() async {
-    final now = await _find(element);
-    await _screen.setText(now.id, text, expectedPackage: _seenApp);
-  });
+  Future<bool> type(int element, String text, {bool isAdded = false}) => _act(
+    () =>
+        _screen.setText(element, text, expectedPackage: _app, isAdded: isAdded),
+  );
+
+  @override
+  Future<ScreenScroll> scroll(ScreenDirection direction, {int? element}) =>
+      _act(() async {
+        final done = await _screen.scroll(
+          native.ScreenDirection.values.byName(direction.name),
+          expectedPackage: _app,
+          id: element,
+        );
+        return ScreenScroll.values.byName(done.name);
+      });
 
   @override
   Future<void> press(ScreenKey key) => _act(
     () => _screen.press(
       native.ScreenKey.values.byName(key.name),
-      // The others lead away from wherever the user is.
-      expectedPackage: key == ScreenKey.enter ? _seenApp : null,
+      // Some lead away from wherever the user is.
+      expectedPackage: _seen,
     ),
   );
 
-  native.ScreenSnapshot get _look =>
-      _seen ??
-      (throw const PhoneFailed('Look at the screen before touching it.'));
+  @override
+  Future<void> openLink(String appId, Uri link) =>
+      _act(() => _screen.openLink(appId, '$link'));
 
   /// The native half touches nothing when another app has come to the front
   /// since the agent looked, such as the question for a permission.
-  String get _seenApp => _look.packageName;
-
-  /// Looks again, because the numbers change with every look.
-  Future<native.ScreenElement> _find(int id) async {
-    final then = _look;
-    final now = await _screen.snapshot(maxElements: _most);
-    if (now.packageName != then.packageName) throw _elsewhere;
-    final element = then.elements.where((element) => element.id == id);
-    if (element.isEmpty) throw const PhoneFailed('There is no such element.');
-    return sameElement(element.first, now.elements) ??
-        (throw const PhoneFailed(
-          'That is not on the screen any more. Nothing was touched. Look at '
-          'the screen again.',
-        ));
-  }
+  String get _app =>
+      _seen ??
+      (throw const PhoneFailed('Look at the screen before touching it.'));
 
   /// Runs [call] while the agent has the screen.
   Future<T> _act<T>(Future<T> Function() call) async {

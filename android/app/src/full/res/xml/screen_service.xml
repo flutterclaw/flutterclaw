@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- It asks for no events, because each would wake the app. It looks at the screen when it has to. -->
+<!-- It asks for no events here, because each wakes the app. ScreenService does while an agent works. -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:accessibilityFeedbackType="feedbackGeneric"

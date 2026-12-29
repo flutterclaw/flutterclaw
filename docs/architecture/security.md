@@ -132,9 +132,27 @@ allowed. The list of apps names these as not for agents.
 a touch if the same app is in front, and otherwise with *Continue*. A touch of the agent that met
 theirs is not repeated, and before it goes on it is shown the screen as it is now. *Stop* on the bar
 and the screen going off end it for the rest of the turn. The bar has to be visible for every look
-and every touch, and there is no control of a locked phone. A touch reaches only the app the agent
-has looked at last: when another one or a question of the system has come to the front, nothing is
-touched.
+and every touch, and there is no control of a locked phone.
+
+**Only the allowed apps.** The native half knows which ones the user allowed in this turn. Of any
+other it tells the name, nothing else, also when it stands beside an allowed one on a divided
+screen, where it is black in pictures and takes no touch. A touch reaches only the app the agent has
+looked at last: when another one or a question of the system has come to the front, nothing is
+touched. What an agent means by a number must still say what it said, or nothing is touched either.
+
+**Several steps in one call.** The agent can send up to 12 steps together. Each of them is checked
+like a single one, on the screen as it is at that moment, and what is about money ends the row. So do
+another app in front, a touch of the user, a question to them and *Stop*. Enter, typing and scrolling
+without naming a place do nothing in a dialog that came up on the way. The bar says each step.
+
+**Links.** An app can be opened with an address, which the card shows. Only a harmless link is taken
+([`web_address.dart`](../../packages/fc_phone/lib/src/tools/everyday/web_address.dart)), none that
+pays, and only the allowed app gets it, on a page it offers to every browser. In an app the user has
+allowed an agent can do this without another question, as it can type an address there.
+
+**The clipboard.** Where an app takes text in no other way, the text of the agent is pasted. It is
+marked as sensitive, and taken from the clipboard again. What was copied before comes back if the
+system lets us read it, which it mostly does not.
 
 What this does not cover: an app that shows web pages inside of itself counts as an app and not as a
 browser. An agent that may use an app can do there what its user could, such as writing to people,

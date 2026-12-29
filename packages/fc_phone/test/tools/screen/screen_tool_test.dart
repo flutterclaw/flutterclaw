@@ -65,7 +65,7 @@ void main() {
     Duration echo = Duration.zero,
     Duration patience = const Duration(minutes: 1),
   }) {
-    tool = ScreenTool(idle: idle, echo: echo, pace: 0.001, patience: patience);
+    tool = ScreenTool(idle: idle, echo: echo, patience: patience);
     kit = ToolKit([tool]);
     phone = kit.phone;
     phone.apps.installed
@@ -169,7 +169,7 @@ void main() {
     );
     // The number of the model stayed; the one of the system is another.
     final call = phone.calls.lastWhere((call) => call.name == 'screen.type');
-    expect(call.arguments, {'element': 21, 'text': 'Hi'});
+    expect(call.arguments, {'element': 21, 'text': 'Hi', 'isAdded': false});
     expect(
       await kit.ok('screen', {'action': 'tap', 'element': 2}),
       'Nothing on the screen changed.',
@@ -208,7 +208,7 @@ void main() {
       expect(text, startsWith('Now Mail is in front, which the user has not'));
       expect(text, isNot(contains('Private')));
     }
-    expect(count('screen.tapElement') + count('screen.swipe'), 0);
+    expect(count('screen.tapElement') + count('screen.touch'), 0);
     await kit.ok('screen', {'action': 'press', 'key': 'back'});
     expect(count('screen.press'), 1);
     await kit.ok('screen', {'action': 'press', 'key': 'enter'});
@@ -232,7 +232,7 @@ void main() {
       await kit.ok('screen', {'action': 'tap', 'x': 5, 'y': 5}),
       contains('It is not for agents: the settings decide'),
     );
-    expect(count('screen.tap'), 0);
+    expect(count('screen.touch'), 0);
   });
 
   test('takes the app in front when asked to', () async {
@@ -404,9 +404,10 @@ void main() {
     await kit.ok('screen', _open);
     for (final where in [
       {'element': 1},
-      {'x': 510, 'y': 1990},
+      {'find': 'pay €'},
+      {'x': 470, 'y': 829},
       // The far end of a button as wide as the screen.
-      {'x': 1000, 'y': 2010},
+      {'x': 1000, 'y': 838},
       {'element': 2},
     ]) {
       expect(
@@ -416,7 +417,7 @@ void main() {
     }
     await kit.ok('screen', {'action': 'tap', 'element': 3});
     expect(count('screen.tapElement'), 1);
-    expect(count('screen.tap'), 0);
+    expect(count('screen.touch'), 0);
   });
 
   test('a swipe is no way around that', () async {
@@ -441,20 +442,20 @@ void main() {
       'to_y': toY,
     };
     for (final (arguments, reason) in [
-      (swipe(500, 2000, 505, 2003), 'too short'),
-      (swipe(100, 2000, 1000, 2000), 'about money'),
+      (swipe(463, 833, 468, 834), 'too short'),
+      (swipe(90, 833, 930, 833), 'about money'),
       ({'action': 'scroll', 'direction': 'left', 'element': 1}, 'about money'),
       // The words are in a text that lies on a button without a name.
       ({'action': 'tap', 'element': 2}, 'about money'),
-      ({'action': 'tap', 'x': 500, 'y': 900}, 'about money'),
+      ({'action': 'tap', 'x': 463, 'y': 375}, 'about money'),
     ]) {
       expect(await kit.refused('screen', arguments), contains(reason));
     }
     expect(
-      phone.called.where((name) => name.contains(RegExp('swipe|tap'))),
+      phone.called.where((name) => name.contains(RegExp('touch|tap'))),
       isEmpty,
     );
-    await kit.ok('screen', swipe(500, 2000, 500, 800));
+    await kit.ok('screen', swipe(463, 833, 463, 333));
   });
 
   test('a call that is stopped does not end another conversation', () async {
@@ -722,18 +723,6 @@ void main() {
     });
   });
 
-  test('waits for a change', () async {
-    await kit.ok('screen', _open);
-    expect(
-      await kit.ok('screen', {'action': 'wait', 'seconds': 2}),
-      contains('Nothing on the screen changed within 2 seconds'),
-    );
-    final call = kit.ok('screen', {'action': 'wait', 'seconds': 60});
-    await pumpEventQueue();
-    phone.screen.view = _view(const [_title]);
-    expect(await call, startsWith('In Chat:'));
-  });
-
   test('ends after a while without a call', () async {
     prepare(idle: const Duration(milliseconds: 40));
     await kit.ok('screen', _open);
@@ -762,51 +751,6 @@ void main() {
     expect(other.text, contains('Another conversation'));
     final look = await kit.call('screen', {'action': 'look'}, session: 's2');
     expect(look.isError, isTrue);
-  });
-
-  test('gives a picture and takes points in it', () async {
-    await kit.ok('screen', _open);
-    final result = await kit.call('screen', {
-      'action': 'look',
-      'picture': true,
-    });
-    expect(result.media, hasLength(1));
-    await kit.ok('screen', {'action': 'tap', 'x': 300, 'y': 700});
-    final call = phone.calls.lastWhere((call) => call.name == 'screen.tap');
-    expect(call.arguments['x'], 300);
-    expect(
-      await kit.refused('screen', {'action': 'tap', 'x': 5000, 'y': 1}),
-      contains('outside of the screen'),
-    );
-  });
-
-  test('points of a picture are gone when the phone is turned', () async {
-    await kit.ok('screen', _open);
-    await kit.call('screen', {'action': 'look', 'picture': true});
-    phone.screen.view = ScreenView(
-      appId: 'com.chat',
-      app: 'Chat',
-      width: 2400,
-      height: 1080,
-      elements: phone.screen.view.elements,
-    );
-    for (final arguments in [
-      {'action': 'tap', 'x': 300, 'y': 700},
-      {'action': 'swipe', 'x': 300, 'y': 900, 'to_x': 300, 'to_y': 100},
-    ]) {
-      expect(await kit.refused('screen', arguments), contains('was turned'));
-    }
-    expect(count('screen.tap') + count('screen.swipe'), 0);
-    await kit.call('screen', {'action': 'look', 'picture': true});
-    await kit.ok('screen', {'action': 'tap', 'x': 300, 'y': 700});
-  });
-
-  test('scrolls away from the edges', () async {
-    await kit.ok('screen', _open);
-    await kit.ok('screen', {'action': 'scroll', 'direction': 'down'});
-    final call = phone.calls.lastWhere((call) => call.name == 'screen.swipe');
-    expect(call.arguments['fromY'], greaterThan(call.arguments['toY']! as int));
-    await kit.refused('screen', {'action': 'scroll', 'direction': 'around'});
   });
 
   test('says what the system says when it refuses', () async {

@@ -2,11 +2,13 @@ import 'package:fc_core/fc_core.dart' show Phrases;
 import 'package:fc_runtime/fc_runtime.dart' show ToolActionSummary;
 
 import '../../phone/ability.dart';
+import '../../phone/screen_control.dart';
 import '../phone_tool.dart';
 import '../support/card.dart';
 import '../support/output.dart';
 import 'screen_opening.dart';
 import 'screen_picture.dart';
+import 'screen_step.dart';
 
 /// The card for operating apps until the turn ends.
 ///
@@ -30,12 +32,11 @@ Future<ToolActionSummary> openingCard(ToolRequest request) async {
       lines: [say('The app that is open now'), reason],
     );
   }
+  final link = ScreenOpening.linkIn(args);
   final apps =
       await request.find(PhoneAbility.apps, request.phone.apps.list) ??
       const [];
-  final found = [
-    for (final name in names) (name, appsNamed(apps, name).singleOrNull),
-  ];
+  final found = [for (final name in names) (name, appNamed(apps, name))];
   final isKnown = found.every((entry) => entry.$2 != null);
   return card(
     say,
@@ -49,6 +50,8 @@ Future<ToolActionSummary> openingCard(ToolRequest request) async {
         quoted(app?.name ?? name),
         if (app != null) say('App {name}', {'name': oneLineOf(app.id, 200)}),
       ],
+      if (link != null)
+        say('Address: {address}', {'address': oneLineOf('$link', 300)}),
       reason,
     ],
     grants: {
@@ -84,35 +87,80 @@ ToolActionSummary screenCard(
     );
   }
   final args = request.arguments;
-  final number = args.integer('element', min: 1, max: 1 << 30);
-  final element = number == null ? null : seen?[number];
-  final text = args.text('text', max: 10000, mayBeEmpty: true);
+  final isRow = action == 'do';
   return card(
     say,
-    switch (action) {
-      'look' => say('Look at the screen'),
-      'wait' => say('Wait for the screen'),
-      'tap' => say('Tap on the screen'),
-      'long_press' => say('Press and hold on the screen'),
-      'type' => say('Type on the screen'),
-      'swipe' => say('Swipe on the screen'),
-      'scroll' => say('Scroll on the screen'),
-      _ => say('Press a key'),
-    },
+    isRow ? say('Do several things on the screen') : _deed(say, action),
     operation: action,
     explanation: say(
       'It does this in an app you have allowed for this answer.',
     ),
-    lines: [
-      if (element != null && !element.isSecret && element.label.isNotEmpty)
-        say('On {name}', {'name': quoted(element.label)}),
-      detail(
-        say,
-        args.text('key', max: 20),
-        (text) => say('Key: {text}', {'text': text}),
-      ),
-    ],
-    body: text,
+    lines: isRow
+        ? [
+            for (final step in ScreenStep.listIn(args)) ...[
+              _named(say, step.action, _nameIn(step.args, seen)),
+              ..._details(say, step.args),
+              detail(
+                say,
+                step.args.text('text', max: 10000, mayBeEmpty: true),
+                (text) => say('Text: {text}', {'text': text}),
+              ),
+            ],
+          ]
+        : [
+            if (_nameIn(args, seen) case final name?)
+              say('On {name}', {'name': quoted(name)}),
+            ..._details(say, args),
+          ],
+    body: isRow ? null : args.text('text', max: 10000, mayBeEmpty: true),
     always: (scope: 'act', label: say('using the apps you allowed')),
   );
 }
+
+/// What the agent is about to do to [element], for whoever watches.
+String deedOn(Phrases say, String action, ScreenElement? element) =>
+    _named(say, action, element?.name);
+
+String _named(Phrases say, String action, String? name) => name == null
+    ? _deed(say, action)
+    : say('{deed}: {details}', {
+        'deed': _deed(say, action),
+        'details': quoted(name, max: 60),
+      });
+
+/// The name of what [args] are about, or null.
+String? _nameIn(Arguments args, ScreenPicture? seen) {
+  if (args.text('find', max: 200) case final words?) return words;
+  final number = args.integer('element', min: 1, max: 1 << 30);
+  return number == null ? null : seen?[number]?.name;
+}
+
+List<String?> _details(Phrases say, Arguments args) => [
+  for (final app in {
+    ?args.text('app', max: 100),
+    ...?args.texts('apps', max: 8, maxLength: 100),
+  })
+    quoted(app),
+  if (args.text('url', max: 2000) case final link?)
+    say('Address: {address}', {'address': oneLineOf(link, 300)}),
+  detail(
+    say,
+    args.text('key', max: 20),
+    (text) => say('Key: {text}', {'text': text}),
+  ),
+];
+
+String _deed(Phrases say, String action) => switch (action) {
+  'open_app' => say('Open an app'),
+  'look' => say('Look at the screen'),
+  'wait' => say('Wait for the screen'),
+  'tap' => say('Tap on the screen'),
+  'double_tap' => say('Tap twice on the screen'),
+  'long_press' => say('Press and hold on the screen'),
+  'type' => say('Type on the screen'),
+  'swipe' => say('Swipe on the screen'),
+  'drag' => say('Drag something on the screen'),
+  'pinch' => say('Zoom on the screen'),
+  'scroll' => say('Scroll on the screen'),
+  _ => say('Press a key'),
+};

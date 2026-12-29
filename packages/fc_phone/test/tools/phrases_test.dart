@@ -217,7 +217,7 @@ void main() {
   test('and the browser, the screen and papers', () async {
     final kit = ToolKit([
       ...browserTools(),
-      ScreenTool(pace: 0.001),
+      ScreenTool(),
       const PdfTool(),
     ], phrases: markedPhrases);
     final long = 'Ωμέγα\n' * 60;

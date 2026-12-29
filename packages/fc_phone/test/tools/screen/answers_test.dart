@@ -15,9 +15,11 @@ void main() {
       app: app.name,
       width: 1080,
       height: 2400,
-      elements: const [],
+      elements: const [
+        ScreenElement(id: 1, kind: 'text', x: 9, y: 9, text: 'Hello'),
+      ],
     );
-    final tools = PhoneTools(phone, tools: [ScreenTool(pace: 0.001)]);
+    final tools = PhoneTools(phone, tools: [ScreenTool()]);
     final host = FakeHost(tools: tools.tools);
     host.tools
       ..handler = tools.run

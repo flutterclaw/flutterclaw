@@ -47,7 +47,7 @@ class ScreenTurnsTest : ScreenTest() {
         show(node(text = "Inbox"))
         showBar()
         assertFalse(run { awaitTurn() })
-        val swipe = begin { swipe(50, 300, 50, 200, 300, MAIL) }
+        val swipe = begin { touch(way(50, 300, 50, 200, 300), MAIL) }
         // The echo of our own touch does not count.
         touchOutside()
         assertEquals("Opens the mail", line())
@@ -58,14 +58,14 @@ class ScreenTurnsTest : ScreenTest() {
         assertTrue(isVisible(R.id.control_go_on))
 
         val turn = begin { awaitTurn() }
-        assertEquals("paused", (begin { snapshot(10) }.getCompletionExceptionOrNull() as NativeError).code)
+        assertEquals("paused", (begin { snapshot(10, false) }.getCompletionExceptionOrNull() as NativeError).code)
         assertFalse(turn.isCompleted)
         press(R.id.control_go_on)
         settle()
         assertTrue(turn.getCompleted())
         assertFalse(run { awaitTurn() })
         assertEquals("Opens the mail", line())
-        assertEquals(1, run { snapshot(10) }.elements.size)
+        assertEquals(1, run { snapshot(10, false) }.elements.size)
         assertEquals(emptyList(), events.filterIsInstance<ScreenControlEnded>())
     }
 
@@ -138,8 +138,8 @@ class ScreenTurnsTest : ScreenTest() {
         assertTrue(isVisible(R.id.control_question))
         assertEquals("To: Vera", bar.findViewById<TextView>(R.id.control_question_text).text.toString())
         assertEquals(listOf("Allow once", "Open"), answers().map { it.text.toString() })
-        assertEquals("paused", failure { snapshot(10) })
-        assertEquals("paused", failure { screenshot(500, 80) })
+        assertEquals("paused", failure { snapshot(10, false) })
+        assertEquals("paused", failure { screenshot(500, 80, emptyList()) })
         val once = answers().first()
         once.performClick()
         once.performClick()

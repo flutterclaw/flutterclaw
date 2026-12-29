@@ -6,22 +6,30 @@ import ai.flutterclaw.fc_native.ScreenAccessChanged
 import ai.flutterclaw.fc_native.ScreenApp
 import ai.flutterclaw.fc_native.ScreenBarLabels
 import ai.flutterclaw.fc_native.ScreenControlEnded
+import ai.flutterclaw.fc_native.ScreenDirection
 import ai.flutterclaw.fc_native.ScreenEvent
+import ai.flutterclaw.fc_native.ScreenFinger
 import ai.flutterclaw.fc_native.ScreenHostApi
 import ai.flutterclaw.fc_native.ScreenKey
+import ai.flutterclaw.fc_native.ScreenMark
 import ai.flutterclaw.fc_native.ScreenQuestion
 import ai.flutterclaw.fc_native.ScreenQuestionAnswered
+import ai.flutterclaw.fc_native.ScreenSnapshot
 import ai.flutterclaw.fc_native.core.EventOutbox
 import ai.flutterclaw.fc_native.core.reporting
 import android.accessibilityservice.AccessibilityService
 import android.app.ActivityManager
 import android.app.KeyguardManager
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.graphics.Point
+import android.content.pm.PackageManager
 import android.graphics.Rect
+import android.net.Uri
 import android.os.SystemClock
+import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
@@ -40,7 +48,7 @@ import kotlinx.coroutines.withContext
 class ScreenControl internal constructor(
     private val context: Context,
     private val worker: CoroutineDispatcher,
-    now: () -> Long = SystemClock::uptimeMillis,
+    private val now: () -> Long = SystemClock::uptimeMillis,
     private val isOnScreen: () -> Boolean = ::isAppOnScreen,
 ) : ScreenHostApi {
     constructor(context: Context) : this(context, Dispatchers.IO)
@@ -48,7 +56,8 @@ class ScreenControl internal constructor(
     private val outbox = EventOutbox<ScreenEvent>(keepsUnheard = false)
     private val accessState = AccessState(context)
     private val apps = ProtectedApps(context)
-    private val reader = ScreenReader(context.packageManager, apps)
+    private val reader = ScreenReader()
+    private val stillness = Stillness(now)
     private val supervision = Supervision(
         context,
         MainScope(),
@@ -70,35 +79,97 @@ class ScreenControl internal constructor(
     /** The bar can be hidden before the service is there to show it. */
     private var isBarWanted = false
 
+    @Volatile
+    private var allowed = emptySet<String>()
+
+    /** How the last picture looked. */
+    @Volatile
+    private var look: IntArray? = null
+
     override fun events() = outbox.events
 
     override fun access(): ScreenAccess = accessState.current()
 
     override fun openAccessSettings() = reporting { accessState.openSettings() }
 
-    // region Looking
-
-    override suspend fun snapshot(maxElements: Long) = act { service ->
-        service.refreshCopies()
-        reader.read(service.activeRoot(), screenSize(service), maxElements.coerceIn(1, MOST_ELEMENTS).toInt())
+    override fun allowApps(packageNames: List<String>) {
+        allowed = packageNames.toSet()
     }
 
-    override suspend fun screenshot(maxSide: Long, quality: Long) = act { service ->
-        val before = secrets(service)
+    // region Looking
+
+    override suspend fun snapshot(maxElements: Long, isSettled: Boolean) = act { service ->
+        if (isSettled) supervision.untilTheirs { stillness.settle() } ?: throw paused()
+        service.refreshCopies()
+        stillness.looking()
+        val front = service.activeWindow()
+        val root = front.content().also(apps::check)
+        val app = root.packageName.toString()
+        val isAllowed = app in allowed
+        val pages = if (isAllowed) service.reachableWindows().mapNotNull { readable(it.root) } else emptyList()
+        val (elements, isComplete) = reader.read(pages, maxElements.coerceIn(1, MOST_ELEMENTS).toInt())
+        val size = screenSize(service)
+        val bounds = front.bounds()
+        ScreenSnapshot(
+            packageName = app,
+            appName = nameOf(app),
+            isAllowed = isAllowed,
+            windowId = front.id.toLong(),
+            isDialog = bounds.width().toLong() * bounds.height() * 10 < size.x.toLong() * size.y * 8,
+            isKeyboardOpen = service.isKeyboardOpen(),
+            width = size.x.toLong(),
+            height = size.y.toLong(),
+            elements = elements,
+            wasTruncated = !isComplete,
+        )
+    }
+
+    /** Null for a window beside the one in front that is not for the agent. */
+    private fun readable(root: AccessibilityNodeInfo?): AccessibilityNodeInfo? =
+        root?.takeIf { it.packageName?.toString() in allowed && !apps.isProtected(it.packageName.toString()) }
+
+    private fun nameOf(app: String) = try {
+        context.packageManager.run { getApplicationLabel(getApplicationInfo(app, 0)).toString() }
+    } catch (_: PackageManager.NameNotFoundException) {
+        app
+    }
+
+    /** Not one at a time either: a question must be able to end it. */
+    override suspend fun awaitChange(mostMillis: Long): Boolean {
+        checkTurn()
+        return supervision.untilTheirs { stillness.next(mostMillis.coerceIn(0, MOST_WAIT_MILLIS)) }
+            ?: throw if (supervision.isOn) paused() else stopped()
+    }
+
+    override suspend fun screenshot(maxSide: Long, quality: Long, marks: List<ScreenMark>) = act { service ->
+        val before = hidden(service)
         val picture = ScreenPicture.take(service)
         // Meanwhile another app can have come to the front, or a page can have moved.
-        val hidden = before + secrets(service)
-        ScreenPicture.encode(picture, hidden, maxSide.coerceIn(64, 4096).toInt(), quality.toInt())
+        val hidden = before + hidden(service)
+        val side = maxSide.coerceIn(64, 4096).toInt()
+        ScreenPicture.encode(picture, hidden, side, quality.toInt(), marks, look).let {
+            look = it.look
+            it.shot
+        }
     }
 
     /** Where a picture must be black. Throws when a protected app is anywhere on the screen. */
-    private fun secrets(service: ScreenService): List<Rect> {
+    private fun hidden(service: ScreenService): List<Rect> {
         service.refreshCopies()
+        val above = ArrayList<Rect>()
         return service.otherWindows().flatMap { window ->
-            // An app that does not answer does not say what it shows either.
-            val root = window.root ?: return@flatMap listOf(window.bounds())
-            apps.check(root)
-            reader.passwords(root)
+            val bounds = window.bounds()
+            val root = window.root
+            root?.let(apps::check)
+            val isShown = root != null &&
+                (window.type != AccessibilityWindowInfo.TYPE_APPLICATION || root.packageName?.toString() in allowed)
+            if (isShown) {
+                above += bounds
+                reader.passwords(root)
+            } else {
+                // An app that does not answer does not say what it shows either.
+                above.fold(listOf(bounds)) { left, it -> left.flatMap { part -> part.without(it) } }
+            }
         }
     }
 
@@ -107,57 +178,26 @@ class ScreenControl internal constructor(
     // endregion
     // region Touching
 
-    override suspend fun tapElement(id: Long, expectedPackage: String) = act { service ->
-        val node = reader.element(id)
-        inFront(service, expectedPackage)
-        node.packageName?.toString()?.let(apps::check)
-        val middle = Hands.middle(ScreenReader.boundsOf(node))
-        onMain { TouchMark.show(service, middle) }
-        if (!Hands(service).click(node)) touch(service, middle, middle, TAP_MILLIS, expectedPackage)
+    override suspend fun tapElement(id: Long, isLong: Boolean, expectedPackage: String) =
+        operate { tap(id, isLong, expectedPackage) }
+
+    override suspend fun touch(fingers: List<ScreenFinger>, expectedPackage: String) =
+        operate { touch(fingers, expectedPackage) }
+
+    override suspend fun setText(id: Long, text: String, isAdded: Boolean, expectedPackage: String) =
+        operate { write(id, text, isAdded, expectedPackage) }
+
+    override suspend fun scroll(id: Long?, direction: ScreenDirection, expectedPackage: String) =
+        operate { scroll(id, direction, expectedPackage) }
+
+    override suspend fun press(key: ScreenKey, expectedPackage: String?) = operate { press(key, expectedPackage) }
+
+    private suspend fun <T> operate(action: suspend Operation.() -> T): T = act { service ->
+        stillness.acting { Operation(service, apps, reader, supervision, screenSize(service), allowed).action() }
     }
 
-    override suspend fun tap(x: Long, y: Long, holdMillis: Long, expectedPackage: String) = act { service ->
-        val at = Point(x.toInt(), y.toInt())
-        onMain { TouchMark.show(service, at) }
-        touch(service, at, at, maxOf(TAP_MILLIS, holdMillis), expectedPackage)
-    }
-
-    override suspend fun swipe(
-        fromX: Long,
-        fromY: Long,
-        toX: Long,
-        toY: Long,
-        millis: Long,
-        expectedPackage: String,
-    ) = act { service ->
-        val from = Point(fromX.toInt(), fromY.toInt())
-        touch(service, from, Point(toX.toInt(), toY.toInt()), millis, expectedPackage)
-    }
-
-    override suspend fun setText(id: Long, text: String, expectedPackage: String) = act { service ->
-        val node = reader.element(id)
-        inFront(service, expectedPackage)
-        if (ScreenReader.isPassword(node)) throw NativeError("protected", "Agents cannot fill in passwords")
-        Hands(service).write(node, text)
-    }
-
-    override suspend fun press(key: ScreenKey, expectedPackage: String?) = act { service ->
-        val hands = Hands(service)
-        when (key) {
-            // These lead out of a protected app as well, so nobody is stuck in one.
-            ScreenKey.BACK -> hands.press(AccessibilityService.GLOBAL_ACTION_BACK)
-            ScreenKey.HOME -> hands.press(AccessibilityService.GLOBAL_ACTION_HOME)
-            ScreenKey.RECENTS -> hands.press(AccessibilityService.GLOBAL_ACTION_RECENTS)
-            ScreenKey.NOTIFICATIONS -> hands.press(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)
-            ScreenKey.QUICK_SETTINGS -> hands.press(AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS)
-            ScreenKey.ENTER -> {
-                val root = inFront(service, expectedPackage)
-                val field = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
-                    ?: throw NativeError("failed", "No field is selected")
-                hands.enter(field)
-            }
-        }
-    }
+    // endregion
+    // region Opening
 
     override suspend fun openApp(packageName: String) {
         if (supervision.isOn) openAndWait(packageName) else openAlone(packageName)
@@ -180,42 +220,33 @@ class ScreenControl internal constructor(
     }
 
     private suspend fun openAndWait(packageName: String) = act { service ->
-        service.startActivity(launchOf(packageName))
+        openAndWait(service, packageName, launchOf(packageName))
+    }
+
+    override suspend fun openLink(packageName: String, link: String) = act { service ->
+        apps.check(packageName)
+        if (packageName !in allowed) throw NativeError("protected", "The user has not allowed this app")
+        // Only this app gets it, and there only a page that anybody may open with a link.
+        val view = Intent(Intent.ACTION_VIEW, Uri.parse(link))
+            .addCategory(Intent.CATEGORY_BROWSABLE)
+            .setPackage(packageName)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            openAndWait(service, packageName, view)
+        } catch (_: ActivityNotFoundException) {
+            throw NativeError("notFound", "The app does not open such links")
+        }
+    }
+
+    private suspend fun openAndWait(service: ScreenService, app: String, intent: Intent) = stillness.acting {
+        service.startActivity(intent)
         // Android can drop the request without a word.
-        repeat(OPEN_LOOKS) {
-            if (service.appInFront() == packageName) return@act
-            delay(OPEN_PAUSE_MILLIS)
+        val end = now() + OPEN_MILLIS
+        while (now() < end) {
+            if (service.appInFront() == app) return@acting
+            stillness.change(OPEN_PAUSE_MILLIS)
         }
         throw NativeError("failed", "The app did not open")
-    }
-
-    /**
-     * The page in front, when it is still that of the app the agent has looked at. Something can
-     * have come between, such as the question for a permission.
-     */
-    private fun inFront(service: ScreenService, expected: String?): AccessibilityNodeInfo {
-        val root = service.activeRoot().also(apps::checkTouch)
-        if (root.packageName?.toString() != expected) throw NativeError("notFound", "Another app is in front now")
-        return root
-    }
-
-    /** The point that is touched decides which app is asked for its protection. */
-    private suspend fun touch(service: ScreenService, from: Point, to: Point, millis: Long, expected: String) {
-        val size = screenSize(service)
-        if (listOf(from, to).any { it.x !in 0 until size.x || it.y !in 0 until size.y }) {
-            throw NativeError("failed", "The point is not on the screen")
-        }
-        onMain { supervision.makeRoomFor(from, to) }
-        val target = service.otherWindows().firstOrNull { it.bounds().contains(from.x, from.y) }
-            ?: throw NativeError("failed", "There is nothing at this point")
-        apps.checkTouch(target.root ?: throw NativeError("failed", "The app does not say what is there"))
-        inFront(service, expected)
-        // The user can have taken the phone while the bar made room.
-        if (!supervision.isAgentsTurn) throw paused()
-        if (supervision.duringOwnTouch { Hands(service).touch(from, to, millis) }) return
-        // Only a finger of the user interrupts ours.
-        onMain { supervision.pause(expected) }
-        throw paused()
     }
 
     // endregion
@@ -232,7 +263,7 @@ class ScreenControl internal constructor(
         val service = awaitService()
         try {
             if (isBarWanted) {
-                service.keepsCopies(true)
+                service.follow(true)
                 supervision.start(service, agentName, step, labels)
             }
         } finally {
@@ -248,7 +279,9 @@ class ScreenControl internal constructor(
         isBarWanted = false
         supervision.stop()
         reader.forget()
-        service?.keepsCopies(false)
+        service?.follow(false)
+        allowed = emptySet()
+        look = null
     }
 
     private suspend fun appInFront() = withContext(worker) { service?.appInFront() }
@@ -279,6 +312,8 @@ class ScreenControl internal constructor(
     // endregion
     // region Called by the service
 
+    internal fun heard(event: AccessibilityEvent) = stillness.hear(event, context.packageName)
+
     internal fun connected(connected: ScreenService) {
         service = connected
         outbox.send(ScreenAccessChanged(ScreenAccess.ON))
@@ -295,17 +330,20 @@ class ScreenControl internal constructor(
 
     /** [action] runs on [worker]. */
     private suspend fun <T> act(action: suspend (ScreenService) -> T): T = oneAtATime.withLock {
-        checkUnlocked()
-        val service = service ?: throw off()
-        if (!supervision.isOn) throw stopped()
-        if (!supervision.isAgentsTurn) throw paused()
+        val service = checkTurn()
         val outcome = runCatching { reporting { withContext(worker) { action(service) } } }
         // When the user ended it meanwhile, that is what the agent has to know, whatever came out.
         if (!supervision.isOn) throw stopped()
         outcome.getOrThrow()
     }
 
-    private suspend fun onMain(action: suspend () -> Unit) = withContext(Dispatchers.Main.immediate) { action() }
+    private fun checkTurn(): ScreenService {
+        checkUnlocked()
+        val service = service ?: throw off()
+        if (!supervision.isOn) throw stopped()
+        if (!supervision.isAgentsTurn) throw paused()
+        return service
+    }
 
     private fun checkUnlocked() {
         if (context.getSystemService(KeyguardManager::class.java).isKeyguardLocked) {
@@ -327,16 +365,14 @@ class ScreenControl internal constructor(
 
     private fun stopped() = NativeError("stopped", "The user did not allow it or has ended it")
 
-    private fun paused() = NativeError("paused", "The user has the phone")
-
     private fun screenSize(service: AccessibilityService) = accessState.screenSize(service)
 
     private companion object {
         const val MOST_ELEMENTS = 1_000L
-        const val TAP_MILLIS = 60L
+        const val MOST_WAIT_MILLIS = 60_000L
         const val CONNECT_LOOKS = 20
         const val CONNECT_PAUSE_MILLIS = 100L
-        const val OPEN_LOOKS = 20
+        const val OPEN_MILLIS = 4_000L
         const val OPEN_PAUSE_MILLIS = 150L
     }
 }

@@ -2,53 +2,98 @@ package ai.flutterclaw.flutterclaw.screen
 
 import ai.flutterclaw.fc_native.NativeError
 import ai.flutterclaw.fc_native.ScreenElement
-import ai.flutterclaw.fc_native.ScreenSnapshot
-import android.content.pm.PackageManager
-import android.graphics.Point
 import android.graphics.Rect
 import android.text.InputType
 import android.view.accessibility.AccessibilityNodeInfo
+import kotlin.math.abs
 
 /** Turns what is on the screen into words, and words back into something to touch. */
-internal class ScreenReader(private val packages: PackageManager, private val apps: ProtectedApps) {
-    /** What the ids of the last snapshot mean. */
+internal class ScreenReader {
+    /** An element as the agent knows it. */
+    private class Seen(val node: AccessibilityNodeInfo, val element: ScreenElement, val inside: Set<String>)
+
+    /** What the ids of the last look mean. */
     @Volatile
-    private var found = emptyList<AccessibilityNodeInfo>()
+    private var seen = emptyList<Seen>()
 
     fun forget() {
-        found = emptyList()
+        seen = emptyList()
     }
 
-    fun read(root: AccessibilityNodeInfo, size: Point, most: Int): ScreenSnapshot {
-        apps.check(root)
-        val nodes = ArrayList<AccessibilityNodeInfo>()
-        val elements = ArrayList<ScreenElement>()
-        val isComplete = root.walk { node, depth ->
-            if (!isWorthwhile(node)) return@walk true
-            if (elements.size >= most) return@walk false
-            elements += describe(node, elements.size, depth)
-            nodes += node
-            true
+    /** What is worth telling of [windows], which are in order from the top. */
+    fun read(windows: List<AccessibilityNodeInfo>, most: Int): Pair<List<ScreenElement>, Boolean> {
+        val found = ArrayList<Seen>()
+        var isComplete = true
+        for ((window, root) in windows.withIndex()) {
+            /** The elements around the current one, with their depth. */
+            val around = ArrayDeque<Pair<Int, Long>>()
+            isComplete = root.walk { node, depth ->
+                while (around.isNotEmpty() && around.last().first >= depth) around.removeLast()
+                if (!isWorthwhile(node)) return@walk true
+                if (found.size >= most) return@walk false
+                val element = describe(node, found.size, around.lastOrNull()?.second, window)
+                around.addLast(depth to element.id)
+                found += Seen(node, element, wordsIn(node, element))
+                true
+            } && isComplete
         }
-        found = nodes
-        val packageName = root.packageName.toString()
-        return ScreenSnapshot(
-            packageName = packageName,
-            appName = nameOf(packageName),
-            width = size.x.toLong(),
-            height = size.y.toLong(),
-            elements = elements,
-            wasTruncated = !isComplete,
-        )
+        seen = found
+        return found.map { it.element } to isComplete
     }
 
-    /** Fails when the screen changed so much that the element is gone. */
-    fun element(id: Long): AccessibilityNodeInfo {
-        val node = found.getOrNull(id.toInt())
-        if (node == null || !node.refresh() || !node.isVisibleToUser) {
-            throw NativeError("notFound", "The element is not on the screen any more")
+    /**
+     * What [id] stands for now. A list takes the row that left it for another one, and a page can
+     * have moved, so what the element says decides, and not only that it is there. [windows] are
+     * those it may be in.
+     */
+    fun element(id: Long, windows: () -> List<AccessibilityNodeInfo>): AccessibilityNodeInfo {
+        val then = seen.getOrNull(id.toInt()) ?: throw gone()
+        if (then.node.refresh() && then.node.isVisibleToUser && isSame(then, then.node)) return then.node
+        var best: AccessibilityNodeInfo? = null
+        var least = Long.MAX_VALUE
+        for (root in windows()) {
+            root.walk { node, _ ->
+                if (isSame(then, node)) {
+                    val bounds = boundsOf(node)
+                    val distance = abs(bounds.left - then.element.left) + abs(bounds.top - then.element.top)
+                    if (distance < least) {
+                        least = distance
+                        best = node
+                    }
+                }
+                true
+            }
         }
-        return node
+        return best ?: throw gone()
+    }
+
+    private fun gone() = NativeError("notFound", "The element is not on the screen any more")
+
+    private fun isSame(then: Seen, node: AccessibilityNodeInfo): Boolean {
+        val was = then.element
+        val now = describe(node, 0, null, 0)
+        if (now.role != was.role || now.resourceName != was.resourceName || now.hint != was.hint ||
+            now.isEditable != was.isEditable || now.isPassword != was.isPassword
+        ) {
+            return false
+        }
+        // The user or the agent writes into a field.
+        if (!was.isEditable && now.text != was.text) return false
+        if (then.inside.isEmpty()) return true
+        // A row can count its messages, but most of it stays.
+        return wordsIn(node, now).count { it in then.inside } * 2 >= then.inside.size
+    }
+
+    /** What is written in something that can be touched and has no words of its own, such as a row. */
+    private fun wordsIn(node: AccessibilityNodeInfo, element: ScreenElement): Set<String> {
+        if (element.text != null || element.isEditable || !element.isClickable) return emptySet()
+        var left = MOST_INSIDE
+        return buildSet {
+            node.walk { inner, _ ->
+                if (!isPassword(inner)) (inner.text ?: inner.contentDescription)?.let { add(it.toString().take(MOST_TEXT)) }
+                left-- > 0
+            }
+        }
     }
 
     /** Where passwords are, so that a picture can leave them out. */
@@ -65,21 +110,28 @@ internal class ScreenReader(private val packages: PackageManager, private val ap
         !node.contentDescription.isNullOrBlank() || node.isClickable || node.isEditable ||
         node.isScrollable || node.isCheckable
 
-    private fun describe(node: AccessibilityNodeInfo, id: Int, depth: Int): ScreenElement {
+    private fun describe(node: AccessibilityNodeInfo, id: Int, parent: Long?, window: Int): ScreenElement {
         val bounds = boundsOf(node)
         val isPassword = isPassword(node)
-        val text = if (isPassword) null else node.text ?: node.contentDescription
+        val label = node.contentDescription
+        val text = when {
+            isPassword || node.isShowingHintText -> null
+            // What a field is called is not what is in it.
+            node.isEditable -> node.text
+            else -> node.text ?: label
+        }
         return ScreenElement(
             id = id.toLong(),
             role = roleOf(node),
             text = text?.toString()?.take(MOST_TEXT)?.takeIf { it.isNotBlank() },
-            hint = node.hintText?.toString()?.take(MOST_TEXT),
+            hint = (node.hintText ?: label?.takeIf { node.isEditable })?.toString()?.take(MOST_TEXT),
             resourceName = node.viewIdResourceName?.substringAfter(":id/"),
             left = bounds.left.toLong(),
             top = bounds.top.toLong(),
             right = bounds.right.toLong(),
             bottom = bounds.bottom.toLong(),
-            depth = depth.toLong(),
+            parent = parent,
+            window = window.toLong(),
             isClickable = node.isClickable,
             isEditable = node.isEditable,
             isScrollable = node.isScrollable,
@@ -98,14 +150,9 @@ internal class ScreenReader(private val packages: PackageManager, private val ap
     private fun roleOf(node: AccessibilityNodeInfo) =
         node.className?.toString()?.substringAfterLast('.')?.ifEmpty { null } ?: "View"
 
-    private fun nameOf(packageName: String) = try {
-        packages.getApplicationLabel(packages.getApplicationInfo(packageName, 0)).toString()
-    } catch (_: PackageManager.NameNotFoundException) {
-        packageName
-    }
-
     companion object {
         private const val MOST_TEXT = 2_000
+        private const val MOST_INSIDE = 40
 
         fun boundsOf(node: AccessibilityNodeInfo) = Rect().also(node::getBoundsInScreen)
 

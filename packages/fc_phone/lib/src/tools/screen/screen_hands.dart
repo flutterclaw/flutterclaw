@@ -1,0 +1,299 @@
+import 'package:fc_core/fc_core.dart' show CancelToken;
+
+import '../../phone/screen_control.dart';
+import '../phone_tool.dart';
+import '../support/output.dart';
+import '../support/secrets.dart';
+import 'screen_card.dart';
+import 'screen_picture.dart';
+import 'screen_session.dart';
+import 'screen_step.dart';
+import 'screen_target.dart';
+
+/// Touches, types and scrolls. Each step sees the screen as it is.
+final class ScreenHands {
+  ScreenHands(this._control, this._request, ScreenPicture? known)
+    : _targets = ScreenTargets(_control, known);
+
+  final ScreenSession _control;
+  final ToolRequest _request;
+  final ScreenTargets _targets;
+
+  /// Where the last tap went, for the case that nothing came of it.
+  String? place;
+
+  /// Whether anything was touched, or may have been.
+  bool hasActed = false;
+
+  ScreenControl get _screen => _control.screen;
+  CancelToken get _cancel => _request.cancel;
+
+  /// Does [step] and returns what the agent has to know besides the screen.
+  Future<String?> act(ScreenStep step) async {
+    place = null;
+    return switch (step.action) {
+      'tap' => _tap(step),
+      'long_press' => _tap(step, isLong: true),
+      'double_tap' => _doubleTap(step),
+      'type' => _type(step),
+      'scroll' => _scroll(step),
+      'swipe' => _move(step, hold: 0, duration: 300),
+      'drag' => _move(step, hold: 600, duration: 800),
+      'pinch' => _pinch(step),
+      _ => _press(step.key, step),
+    };
+  }
+
+  /// Tells whoever watches what comes next.
+  Future<void> _touching(ScreenStep step, [ScreenElement? element]) async {
+    await _screen.show(deedOn(_request.say, step.action, element));
+    _cancel.throwIfCancelled();
+    _control
+      ..checkNotStopped()
+      ..isStill = false;
+    hasActed = true;
+  }
+
+  Future<String?> _tap(ScreenStep step, {bool isLong = false}) async {
+    final target = _targets.begin(step);
+    _targets.refuseMoney(target);
+    final (:element, :x, :y) = target;
+    await _touching(step, element);
+    if (element == null) {
+      await _screen.touch([
+        ScreenFinger(x, y, duration: Duration(milliseconds: isLong ? 700 : 60)),
+      ]);
+      return null;
+    }
+    if (element.width > 0) place = _control.seen!.placeOf(element);
+    await _screen.tapElement(element.id, isLong: isLong);
+    return null;
+  }
+
+  Future<String?> _doubleTap(ScreenStep step) async {
+    final target = _targets.begin(step);
+    _targets.refuseMoney(target);
+    await _touching(step, target.element);
+    await _screen.touch([
+      ScreenFinger(target.x, target.y),
+      ScreenFinger(
+        target.x,
+        target.y,
+        start: const Duration(milliseconds: 160),
+      ),
+    ]);
+    return null;
+  }
+
+  Future<String?> _type(ScreenStep step) async {
+    final args = step.args;
+    final text = args.text('text', max: 10000, mayBeEmpty: true);
+    if (text == null) throw const PhoneToolError('"text" is missing.');
+    final isAdded = args.flag('append') ?? false;
+    final field = _targets.element(step, isField: true) ?? _selected();
+    final whole = isAdded ? '${field.text ?? ''}$text' : text;
+    if (field.isSecret || isCardNumber(text) || isCardNumber(whole)) {
+      throw const PhoneToolError(
+        'The user types passwords, codes and card numbers themselves.',
+      );
+    }
+    if (!field.isEditable) {
+      throw const PhoneToolError('Nothing can be written there.');
+    }
+    await _touching(step, field);
+    final isShown = await _screen.type(field.id, text, isAdded: isAdded);
+    if (args.flag('enter') ?? false) {
+      // The button that Enter presses can be there only now.
+      await _control.settle(_cancel);
+      if (_control.seen == null || _control.isDisturbed) {
+        return 'Enter was not pressed, because something came between.';
+      }
+      await _press(ScreenKey.enter, step);
+    }
+    return isShown ? null : 'The field does not show the text as you wrote it.';
+  }
+
+  ScreenElement _selected() =>
+      _control.seen!.view.elements
+          .where((it) => it.isFocused && it.isEditable)
+          .firstOrNull ??
+      (throw const PhoneToolError(
+        'No field is selected. Say which one with element or find.',
+      ));
+
+  Future<String?> _press(ScreenKey key, ScreenStep step) async {
+    if (key == ScreenKey.enter && _control.seen != null) {
+      _targets.refuseMoneyOfEnter();
+    }
+    await _touching(step);
+    await _screen.press(key);
+    return null;
+  }
+
+  Future<String?> _move(
+    ScreenStep step, {
+    required int hold,
+    required int duration,
+  }) async {
+    final (:element, :x, :y) = _targets.begin(step);
+    final (toX, toY) = _targets.end(step);
+    // Apps take a very short one for a tap.
+    final least = _control.seen!.view.width ~/ 15;
+    if ((toX - x).abs() < least && (toY - y).abs() < least) {
+      throw const PhoneToolError('That is too short to be a swipe.');
+    }
+    if ((toX - x).abs() > (toY - y).abs()) {
+      _targets.refuseMoneyAlong(y, x, toX);
+    }
+    await _touching(step, element);
+    await _screen.touch([
+      ScreenFinger(
+        x,
+        y,
+        toX: toX,
+        toY: toY,
+        hold: Duration(milliseconds: hold),
+        duration: Duration(
+          milliseconds:
+              step.args.integer('duration', min: 50, max: 5000) ?? duration,
+        ),
+      ),
+    ]);
+    return null;
+  }
+
+  Future<String?> _pinch(ScreenStep step) async {
+    final isIn = step.args.choice('zoom', const ['in', 'out']) == 'in';
+    final ScreenView(:width, :height) = _control.seen!.view;
+    final target = step.hasTarget || step.hasPoint
+        ? _targets.begin(step)
+        : (element: null, x: width ~/ 2, y: height ~/ 2);
+    // As far as there is room on both sides, and never beyond the edge.
+    final far = [
+      width ~/ 3,
+      target.x - width ~/ 30,
+      width - width ~/ 30 - target.x,
+    ].reduce((a, b) => a < b ? a : b);
+    final near = width ~/ 20;
+    if (far <= near) {
+      throw const PhoneToolError('There is no room for two fingers there.');
+    }
+    _targets.refuseMoneyAlong(target.y, target.x - far, target.x + far);
+    await _touching(step, target.element);
+    final (from, to) = isIn ? (near, far) : (far, near);
+    await _screen.touch([
+      for (final side in const [-1, 1])
+        ScreenFinger(
+          target.x + side * from,
+          target.y,
+          toX: target.x + side * to,
+          toY: target.y,
+          duration: const Duration(milliseconds: 500),
+        ),
+    ]);
+    return null;
+  }
+
+  Future<String?> _scroll(ScreenStep step) async {
+    final args = step.args;
+    final direction = ScreenDirection.values.byName(
+      args.choice('direction', const ['down', 'up', 'left', 'right'], 'down'),
+    );
+    final until = args.text('until', max: 200);
+    final most =
+        args.integer('times', min: 1, max: 15) ?? (until == null ? 1 : 15);
+    bool isFound() => until != null && _control.seen!.shows(until);
+    if (isFound()) return '"${oneLineOf(until!, 60)}" was there already.';
+    for (var i = 1; i <= most; i++) {
+      final before = _control.seen!;
+      final hasMoved = await _scrollOnce(step, direction);
+      await _control.settle(_cancel);
+      if (_control.seen == null || _control.isDisturbed) return null;
+      if (isFound()) return null;
+      final isAtEnd =
+          !hasMoved ||
+          _control.seen!.outline.changesSince(before.outline) == '';
+      if (isAtEnd && (until != null || !hasMoved)) {
+        if (until == null) return 'The list ends here.';
+        throw PhoneToolError(
+          '"${oneLineOf(until, 60)}" is not there: the list ends here.',
+        );
+      }
+    }
+    if (until == null) return null;
+    throw PhoneToolError(
+      '"${oneLineOf(until, 60)}" did not come after $most times.',
+    );
+  }
+
+  /// Returns whether there was more to see.
+  Future<bool> _scrollOnce(ScreenStep step, ScreenDirection direction) async {
+    final ScreenView(:width, :height) = _control.seen!.view;
+    // After the first time it can be gone, and the list is still the same.
+    final element = step.hasTarget ? _elementOrNull(step) : null;
+    final x = element?.x ?? width ~/ 2;
+    final y = element?.y ?? height ~/ 2;
+    final isSideways =
+        direction == ScreenDirection.left || direction == ScreenDirection.right;
+    // Not from the edges, where the system has gestures of its own.
+    final (left, right) = (width ~/ 6, width * 5 ~/ 6);
+    final (top, bottom) = (height ~/ 4, height * 3 ~/ 4);
+    if (isSideways) _targets.refuseMoneyAlong(y, left, right);
+    await _touching(step);
+    switch (await _screen.scroll(direction, element: element?.id)) {
+      case ScreenScroll.moved:
+        return true;
+      case ScreenScroll.atEnd:
+        return false;
+      case ScreenScroll.impossible:
+    }
+    await _screen.touch([
+      switch (direction) {
+        ScreenDirection.down => ScreenFinger(
+          x,
+          bottom,
+          toX: x,
+          toY: top,
+          duration: _flick,
+        ),
+        ScreenDirection.up => ScreenFinger(
+          x,
+          top,
+          toX: x,
+          toY: bottom,
+          duration: _flick,
+        ),
+        ScreenDirection.left => ScreenFinger(
+          left,
+          y,
+          toX: right,
+          toY: y,
+          duration: _flick,
+        ),
+        ScreenDirection.right => ScreenFinger(
+          right,
+          y,
+          toX: left,
+          toY: y,
+          duration: _flick,
+        ),
+      },
+    ]);
+    return true;
+  }
+
+  static const Duration _flick = Duration(milliseconds: 300);
+
+  bool _hasScrolled = false;
+
+  ScreenElement? _elementOrNull(ScreenStep step) {
+    try {
+      return _targets.element(step);
+    } on PhoneToolError {
+      if (!_hasScrolled) rethrow;
+      return null;
+    } finally {
+      _hasScrolled = true;
+    }
+  }
+}

@@ -33,11 +33,11 @@ class ScreenPrivacyTest : ScreenTest() {
         }
         show(node(children = arrayOf(password, visible)))
         showBar()
-        val elements = run { snapshot(10) }.elements
+        val elements = run { snapshot(10, false) }.elements
         assertEquals(listOf(true, true), elements.map { it.isPassword })
         assertTrue(elements.none { it.text != null })
         assertEquals("Password", elements.first().hint)
-        assertEquals("protected", failure { setText(0, "x", MAIL) })
+        assertEquals("protected", failure { setText(0, "x", false, MAIL) })
     }
 
     @Test
@@ -54,9 +54,9 @@ class ScreenPrivacyTest : ScreenTest() {
         )
         for (app in apps) {
             show(node(app, "Allow", change = { isClickable = true }))
-            assertEquals("protected", failure { snapshot(10) }, app)
-            assertEquals("protected", failure { tap(10, 10, 0, app) }, app)
-            assertEquals("protected", failure { screenshot(500, 80) }, app)
+            assertEquals("protected", failure { snapshot(10, false) }, app)
+            assertEquals("protected", failure { touch(at(10, 10), app) }, app)
+            assertEquals("protected", failure { screenshot(500, 80, emptyList()) }, app)
             assertEquals("protected", failure { openApp(app) }, app)
         }
         assertTrue(shadowOf(service).gesturesDispatched.isEmpty())
@@ -70,8 +70,8 @@ class ScreenPrivacyTest : ScreenTest() {
         val notifications = application.getSystemService(NotificationManager::class.java)
         showBar()
         show(node(SYSTEM_UI, "Allow", change = { isClickable = true }), AccessibilityWindowInfo.TYPE_SYSTEM)
-        val allow = run { snapshot(10) }.elements.single().id
-        run { tapElement(allow, SYSTEM_UI) }
+        val allow = run { snapshot(10, false) }.elements.single().id
+        run { tapElement(allow, false, SYSTEM_UI) }
 
         val press = PendingIntent.getBroadcast(application, 0, Intent("press"), PendingIntent.FLAG_IMMUTABLE)
         val question = Notification.Builder(application, "fc.approvals")
@@ -80,16 +80,16 @@ class ScreenPrivacyTest : ScreenTest() {
             .addExtras(Bundle().apply { putBoolean("ai.flutterclaw.fc_native.asks", true) })
             .build()
         notifications.notify(1, question)
-        assertEquals("protected", failure { tapElement(allow, SYSTEM_UI) })
-        assertEquals("protected", failure { tap(10, 10, 0, SYSTEM_UI) })
-        assertEquals("protected", failure { swipe(10, 10, 10, 50, 100, SYSTEM_UI) })
-        assertEquals("protected", failure { setText(allow, "yes", SYSTEM_UI) })
+        assertEquals("protected", failure { tapElement(allow, false, SYSTEM_UI) })
+        assertEquals("protected", failure { touch(at(10, 10), SYSTEM_UI) })
+        assertEquals("protected", failure { touch(way(10, 10, 10, 50, 100), SYSTEM_UI) })
+        assertEquals("protected", failure { setText(allow, "yes", false, SYSTEM_UI) })
         assertEquals("protected", failure { press(ScreenKey.ENTER, SYSTEM_UI) })
         // Looking does no harm, and the status bar is on every picture.
-        assertEquals(1, run { snapshot(10) }.elements.size)
+        assertEquals(1, run { snapshot(10, false) }.elements.size)
 
         notifications.cancel(1)
-        run { tapElement(allow, SYSTEM_UI) }
+        run { tapElement(allow, false, SYSTEM_UI) }
     }
 
     @Test
@@ -97,11 +97,11 @@ class ScreenPrivacyTest : ScreenTest() {
         showBar()
         // Recording the screen is allowed in an activity of the system.
         show(node(SYSTEM_UI, "Start now"))
-        assertEquals("protected", failure { snapshot(10) })
+        assertEquals("protected", failure { snapshot(10, false) })
         for (app in listOf("com.android.settings", "com.miui.securitycenter", "com.oneplus.settings")) {
             show(node(app, children = arrayOf(node(app, "Display"))))
-            assertEquals("protected", failure { snapshot(10) }, app)
-            assertEquals("protected", failure { tap(10, 10, 0, app) }, app)
+            assertEquals("protected", failure { snapshot(10, false) }, app)
+            assertEquals("protected", failure { touch(at(10, 10), app) }, app)
         }
     }
 

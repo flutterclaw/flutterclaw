@@ -3,6 +3,7 @@ package ai.flutterclaw.flutterclaw.screen
 import ai.flutterclaw.fc_native.NativeError
 import ai.flutterclaw.fc_native.ScreenBarLabels
 import ai.flutterclaw.fc_native.ScreenEvent
+import ai.flutterclaw.fc_native.ScreenFinger
 import ai.flutterclaw.flutterclaw.FullApplication
 import ai.flutterclaw.flutterclaw.R
 import android.graphics.Rect
@@ -10,6 +11,7 @@ import android.os.Looper
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
+import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import android.widget.TextView
@@ -71,7 +73,31 @@ abstract class ScreenTest {
         return (assertNotNull(result.getCompletionExceptionOrNull()) as NativeError).code
     }
 
-    protected fun showBar() = run { showControlBar("Lola", "Opens the mail", LABELS) }
+    protected fun showBar(vararg apps: String = arrayOf(MAIL, "com.other", SYSTEM_UI)) = run {
+        showControlBar("Lola", "Opens the mail", LABELS)
+        allowApps(apps.toList())
+    }
+
+    protected fun at(x: Long, y: Long) = way(x, y, x, y, 60)
+
+    protected fun way(fromX: Long, fromY: Long, toX: Long, toY: Long, millis: Long, hold: Long = 0) =
+        listOf(ScreenFinger(fromX, fromY, toX, toY, 0, hold, millis))
+
+    /** Lets the last gesture come to its end. */
+    protected fun finish(count: Int = 1) = repeat(count) {
+        shadowOf(service).gesturesDispatched.last().let { it.callback().onCompleted(it.description()) }
+        settle()
+    }
+
+    /** The app tells the system that something changed. */
+    protected fun change(app: String = MAIL, by: String = "android.widget.TextView") {
+        @Suppress("DEPRECATION")
+        val event = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
+        event.packageName = app
+        event.className = by
+        // The service itself belongs to the control of the application.
+        control.heard(event)
+    }
 
     protected fun touchOutside() {
         val event = MotionEvent.obtain(0, 0, MotionEvent.ACTION_OUTSIDE, 0f, 0f, 0)
@@ -108,16 +134,27 @@ abstract class ScreenTest {
         children.forEach { shadowOf(this).addChild(it) }
     }
 
-    protected fun show(root: AccessibilityNodeInfo, type: Int = AccessibilityWindowInfo.TYPE_APPLICATION) {
+    protected fun show(root: AccessibilityNodeInfo, type: Int = AccessibilityWindowInfo.TYPE_APPLICATION) =
+        shadowOf(service).setWindows(listOf(window(root, type = type)))
+
+    private var windowIds = 0
+
+    protected fun window(
+        root: AccessibilityNodeInfo,
+        bounds: Rect = Rect(0, 0, 320, 470),
+        type: Int = AccessibilityWindowInfo.TYPE_APPLICATION,
+        isActive: Boolean = true,
+    ): AccessibilityWindowInfo {
         val window = Shadow.newInstanceOf(AccessibilityWindowInfo::class.java)
         shadowOf(window).apply {
             setRoot(root)
             setType(type)
-            setActive(true)
-            setBoundsInScreen(Rect(0, 0, 320, 470))
+            setActive(isActive)
+            setBoundsInScreen(bounds)
+            setId(++windowIds)
         }
         shadowOf(root).setAccessibilityWindowInfo(window)
-        shadowOf(service).setWindows(listOf(window))
+        return window
     }
 
     protected companion object {
