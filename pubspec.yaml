@@ -94,3 +94,5 @@ flutter:
         - full
   licenses:
     - assets/licenses/native.txt
+    # Next to what was taken from there.
+    - packages/fc_whatsapp/lib/src/wire/token_table.LICENSE.txt

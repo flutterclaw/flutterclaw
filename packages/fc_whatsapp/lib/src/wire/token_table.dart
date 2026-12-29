@@ -1,7 +1,8 @@
 /// The words that one byte stands for. The word at 0 is byte 1.
 ///
 /// Both tables are version 3 of the dictionary of WhatsApp Web, which the first
-/// bytes of a connection name.
+/// bytes of a connection name. They come from the project Baileys, whose license
+/// is in `token_table.LICENSE.txt`.
 final List<String> singleTokens = _single.split(' ');
 
 /// The words that two bytes stand for: the first byte names the list.
