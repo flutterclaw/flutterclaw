@@ -14169,6 +14169,14 @@ class WordsId extends Words {
       'Versi lama menjalankannya setiap hari. Periksa apakah jadwalnya sesuai keinginan Anda.';
 
   @override
+  String get welcomeNoteGoOn =>
+      'Rutinitas Anda tetap boleh melakukan yang dulu dilakukannya';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'Versi lama tidak pernah bertanya. Anda dapat mengubahnya di halaman setiap rutinitas. Di sana Anda juga dapat menentukan aplikasi yang boleh dijalankan rutinitas.';
+
+  @override
   String welcomeNoteAsks(String channel) {
     return 'Orang baru di $channel butuh izin Anda';
   }

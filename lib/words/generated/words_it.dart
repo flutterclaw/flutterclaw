@@ -14267,6 +14267,14 @@ class WordsIt extends Words {
       'La vecchia versione la eseguiva ogni giorno. Controlla che la pianificazione sia quella che vuoi.';
 
   @override
+  String get welcomeNoteGoOn =>
+      'Le tue routine possono continuare a fare quello che facevano';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'La vecchia versione non chiedeva mai. Puoi cambiarlo nella pagina di ogni routine. Lì puoi anche indicare le app che una routine può usare.';
+
+  @override
   String welcomeNoteAsks(String channel) {
     return 'Su $channel chi scrive per la prima volta ha bisogno del tuo permesso';
   }

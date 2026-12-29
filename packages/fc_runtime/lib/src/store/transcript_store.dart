@@ -153,6 +153,18 @@ ORDER BY $_place LIMIT ?5''',
       ) !=
       null;
 
+  /// What somebody has written in [sessionId], as in [isSaid].
+  List<String> allSaid(String sessionId) => [
+    for (final row in _db.select(
+      'SELECT content FROM messages WHERE session_id = ? AND $_counts '
+      "AND role = 'user' "
+      "AND COALESCE(display_kind, '') NOT IN ('hidden', 'compaction') "
+      "AND instr(COALESCE(api_content, ''), ?) = 0",
+      [sessionId, unsureAuthorOpening],
+    ))
+      ?row.strOrNull('content'),
+  ];
+
   /// The last message somebody has written in [sessionId] that has [words] in
   /// it, as in [isSaid].
   String? lastSaid(String sessionId, String words) => _db

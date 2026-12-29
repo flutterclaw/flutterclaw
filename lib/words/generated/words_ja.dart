@@ -13756,6 +13756,13 @@ class WordsJa extends Words {
   String get welcomeNoteDaysAbout => '旧バージョンでは毎日実行していました。このスケジュールでよいか確認してください。';
 
   @override
+  String get welcomeNoteGoOn => 'ルーティンはこれまでと同じことを続けられます';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      '旧バージョンは確認しませんでした。各ルーティンのページで変更できます。ルーティンが操作してよいアプリもそこで指定できます。';
+
+  @override
   String welcomeNoteAsks(String channel) {
     return '$channelで新しい人とやり取りするには、あなたの許可が必要です';
   }

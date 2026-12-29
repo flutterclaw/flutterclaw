@@ -14259,6 +14259,13 @@ class WordsNl extends Words {
       'De oude versie voerde de routine elke dag uit. Controleer of het schema klopt.';
 
   @override
+  String get welcomeNoteGoOn => 'Je routines mogen blijven doen wat ze deden';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'De oude versie vroeg nooit iets. Je kunt dit wijzigen op de pagina van elke routine. Daar kun je ook de apps noemen die een routine mag bedienen.';
+
+  @override
   String welcomeNoteAsks(String channel) {
     return 'Nieuwe mensen op $channel hebben je toestemming nodig';
   }

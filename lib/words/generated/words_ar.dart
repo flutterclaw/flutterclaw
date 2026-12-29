@@ -14446,6 +14446,13 @@ class WordsAr extends Words {
       'كان الإصدار القديم يشغّله كل يوم. تحقق من أن الجدول هو ما تريده.';
 
   @override
+  String get welcomeNoteGoOn => 'ما زال بإمكان روتيناتك أن تفعل ما كانت تفعله';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'لم يكن الإصدار القديم يسأل أبدًا. يمكنك تغيير ذلك في صفحة كل روتين. وهناك يمكنك أيضًا تحديد التطبيقات التي يجوز للروتين تشغيلها.';
+
+  @override
   String welcomeNoteAsks(String channel) {
     return 'الأشخاص الجدد على $channel يحتاجون إلى إذنك';
   }

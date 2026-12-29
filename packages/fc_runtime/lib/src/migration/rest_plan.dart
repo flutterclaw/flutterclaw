@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:fc_core/fc_core.dart';
 import 'package:path/path.dart' as p;
 
+import '../api/catalog.dart';
 import '../api/cron.dart';
 import '../services/config/config_schema.dart';
 import '../services/config/json_tree.dart';
@@ -21,6 +22,9 @@ typedef ValueChange = ({List<String> path, Object? was, Object? now});
 final class RestPlan {
   /// New ones, and those of 2.0.0 as they should be.
   final List<CronJob> routines = [];
+
+  /// What routines may do.
+  final List<ApprovalRule> rules = [];
 
   /// What is different about conversations, in this order.
   final List<({String id, Map<String, Object?> columns})> chats = [];
@@ -93,6 +97,7 @@ final class RestPlan {
   /// Takes over all of [part].
   void add(RestPlan part) {
     routines.addAll(part.routines);
+    rules.addAll(part.rules);
     chats.addAll(part.chats);
     meta.addAll(part.meta);
     secrets.addAll(part.secrets);

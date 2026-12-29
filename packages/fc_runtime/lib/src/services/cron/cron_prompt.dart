@@ -14,6 +14,7 @@ String cronContext({
   required List<String> missingSkills,
   ({DateTime at, String? status})? lastRun,
   EarlierRuns? earlier,
+  Map<String, String> oldNames = const {},
   List<CronEvent> events = const [],
   bool waitsForEvents = false,
   String? timeZone,
@@ -55,6 +56,9 @@ String cronContext({
     if (missingSkills.isNotEmpty)
       'These skills of the job do not exist any more: '
           '${missingSkills.join(', ')}. Mention it in one line.',
+    if (oldNames.isNotEmpty)
+      'Some tools have other names than in the task: '
+          '${oldNames.entries.map((it) => '${it.key} is now ${it.value}').join('; ')}.',
   ].join('\n');
   return [
     '$facts]',

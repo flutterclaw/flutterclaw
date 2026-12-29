@@ -3747,6 +3747,8 @@
   "welcomeNoteLeftOutAbout": "{reason, select, address{La sua pagina non ha un indirizzo che questa versione può aprire.} outside{Il suo file non è uno di quelli dell’agente.} other{Questa versione non può farlo allo stesso modo. Puoi creare una routine per questo.}}",
   "welcomeNoteDays": "Ora {routine} viene eseguita solo nei suoi giorni",
   "welcomeNoteDaysAbout": "La vecchia versione la eseguiva ogni giorno. Controlla che la pianificazione sia quella che vuoi.",
+  "welcomeNoteGoOn": "Le tue routine possono continuare a fare quello che facevano",
+  "welcomeNoteGoOnAbout": "La vecchia versione non chiedeva mai. Puoi cambiarlo nella pagina di ogni routine. Lì puoi anche indicare le app che una routine può usare.",
   "welcomeNoteAsks": "Su {channel} chi scrive per la prima volta ha bisogno del tuo permesso",
   "welcomeNoteAsksAbout": "Finora chiunque poteva scrivere al tuo agente.",
   "welcomeNoteOpen": "Tutti possono ancora scrivere al tuo agente su {channel}",

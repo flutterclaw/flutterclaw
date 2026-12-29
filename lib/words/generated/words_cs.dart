@@ -14353,6 +14353,13 @@ class WordsCs extends Words {
       'Stará verze ji spouštěla každý den. Zkontrolujte, jestli je plán takový, jaký chcete.';
 
   @override
+  String get welcomeNoteGoOn => 'Vaše rutiny smějí dál dělat, co dělaly';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'Stará verze se nikdy neptala. Změnit to můžete na stránce každé rutiny. Tam také můžete určit aplikace, které smí rutina ovládat.';
+
+  @override
   String welcomeNoteAsks(String channel) {
     return 'Noví lidé v aplikaci $channel potřebují vaše povolení';
   }

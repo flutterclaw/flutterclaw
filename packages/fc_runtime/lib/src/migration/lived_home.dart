@@ -9,6 +9,7 @@ import '../services/shared/atomic_file.dart';
 import '../store/codec.dart';
 import '../store/cron_store.dart';
 import '../store/ledger_store.dart';
+import '../store/rule_store.dart';
 import '../store/session_store.dart';
 import '../store/state_db.dart';
 import 'agent_import.dart';
@@ -20,6 +21,7 @@ final class LivedHome {
   LivedHome._(this.path, this.madeAt, this.config, this.db)
     : sessions = SessionStore(db, StoreCodec(path)),
       cron = CronStore(db),
+      rules = RuleStore(db),
       meta = MetaStore(db);
 
   /// [madeAt] is when 2.0.0 made [path] from version 1.
@@ -53,6 +55,7 @@ final class LivedHome {
   final StateDb db;
   final SessionStore sessions;
   final CronStore cron;
+  final RuleStore rules;
   final MetaStore meta;
 
   Object? valueAt(List<String> path) => valueIn(config, path);

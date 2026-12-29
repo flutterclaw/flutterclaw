@@ -51,6 +51,23 @@ final class RuleStore {
       ) >
       0;
 
+  /// Whether the user has allowed [toolName] for the routine [jobId]. [scope] is
+  /// `ToolPolicy.routineScopeOf` the tool. Remembers that it was used.
+  bool allowsInRoutine({
+    required String agentId,
+    required String toolName,
+    required String jobId,
+    required String scope,
+    required DateTime now,
+  }) =>
+      _db.run(
+        'UPDATE approval_rules SET last_used_at = ? '
+        'WHERE profile_name = ? AND tool_name = ? AND job_id = ? '
+        'AND scope = ?',
+        [now.epochSeconds, agentId, toolName, jobId, scope],
+      ) >
+      0;
+
   void add(ApprovalRule rule) => _db.run(
     'INSERT OR IGNORE INTO approval_rules '
     '(id, profile_name, job_id, tool_name, scope, label, created_at) '

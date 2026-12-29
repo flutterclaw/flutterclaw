@@ -13521,6 +13521,13 @@ class WordsZh extends Words {
   String get welcomeNoteDaysAbout => '旧版本每天都运行它。请检查时间安排是否符合你的需要。';
 
   @override
+  String get welcomeNoteGoOn => '你的定时任务可以继续做以前做的事';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      '旧版本从不询问。你可以在每个定时任务的页面上更改。也可以在那里指定定时任务可以操作的应用。';
+
+  @override
   String welcomeNoteAsks(String channel) {
     return '$channel 上的新用户需要你许可';
   }

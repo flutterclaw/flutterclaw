@@ -236,6 +236,14 @@ void main() {
       expect(await messageOf('r1'), contains('Water the plants.'));
     });
 
+    test('and what the tools in its task are called now', () async {
+      phone.legacy.writeJson('workspace/cron/jobs.json', [
+        job('Open https://news.test/ with web_fetch and tell me the news'),
+      ]);
+      await update();
+      expect(await messageOf('word'), contains('web_fetch is now web_extract'));
+    });
+
     test('and says when there was nothing to tell', () async {
       phone.legacy.writeJson('workspace/cron/jobs.json', [job(task)]);
       await update();

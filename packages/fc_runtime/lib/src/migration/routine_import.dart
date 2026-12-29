@@ -14,6 +14,7 @@ import 'legacy_schedule.dart';
 import 'migration_journal.dart';
 import 'migration_report.dart';
 import 'new_home.dart';
+import 'routine_permissions.dart';
 import 'routine_writer.dart';
 
 /// Brings over the routines. One that repeats does not run for a time that
@@ -21,7 +22,16 @@ import 'routine_writer.dart';
 /// runs at the first start, as version 1 did it, however late: a reminder the
 /// user waits for must not get lost.
 final class RoutineImport {
-  RoutineImport(this._files, this._home, this._journal, this._now);
+  RoutineImport(
+    this._files,
+    this._home,
+    this._journal,
+    this._now, {
+    required this.permissions,
+  });
+
+  /// What the routines of the active agent get.
+  final RoutinePermissions permissions;
 
   final LegacyFiles _files;
   final NewHome _home;
@@ -97,6 +107,13 @@ final class RoutineImport {
       );
     }
     withResults.addAll(automations.withResults);
+    permissions.store(_home, [
+      for (final job in _home.cron.jobs())
+        if (agents.isNotEmpty && job.agentId == agents.first.id) job,
+    ], now: _now);
+    if (permissions.routines.isNotEmpty) {
+      _journal.note(MigrationNoticeKind.routinesMayGoOn);
+    }
     // The runtime computes the next times again when it learns that the phone is
     // in another zone than this one, which does not exist.
     _home.meta.write('cron.time_zone', 'version-1');

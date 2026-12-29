@@ -14200,6 +14200,14 @@ class WordsHi extends Words {
       'पुराना वर्शन इसे हर दिन चलाता था। देख लें कि शेड्यूल वैसा ही है जैसा आप चाहते हैं।';
 
   @override
+  String get welcomeNoteGoOn =>
+      'आपके रूटीन वह सब करते रह सकते हैं जो वे करते थे';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'पुराना वर्शन कभी नहीं पूछता था। आप इसे हर रूटीन के पेज पर बदल सकते हैं। वहाँ आप यह भी बता सकते हैं कि रूटीन कौन से ऐप चला सकता है।';
+
+  @override
   String welcomeNoteAsks(String channel) {
     return '$channel पर नए लोगों को आपकी अनुमति चाहिए';
   }

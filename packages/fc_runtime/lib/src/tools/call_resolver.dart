@@ -5,6 +5,7 @@ import '../api/tool.dart';
 import '../kernel/ports.dart';
 import 'discovery/batch_tool.dart';
 import 'discovery/tool_index.dart';
+import 'old_tool_names.dart';
 import 'pipeline/arguments.dart';
 
 typedef ResolvedCall = ({ToolMatch? match, ToolMiss? miss, String message});
@@ -156,7 +157,10 @@ String _plain(String name) =>
 
 ResolvedCall _unknown(String name, List<ToolDescriptor> usable) {
   final shown = name.length > 80 ? '${name.substring(0, 80)}…' : name;
-  final similar = rankTools(usable, name.replaceAll('_', ' '), limit: 3);
+  final now = newNameOf(name, [for (final tool in usable) tool.name]);
+  final similar = now != null
+      ? const <ToolDescriptor>[]
+      : rankTools(usable, name.replaceAll('_', ' '), limit: 3);
   final eager = [
     for (final tool in usable)
       if (tool.isEager) tool.name,
@@ -167,6 +171,7 @@ ResolvedCall _unknown(String name, List<ToolDescriptor> usable) {
     miss: ToolMiss.unknownTool,
     message: [
       'There is no tool "$shown".',
+      if (now != null) 'It is called $now now.',
       if (similar.isNotEmpty)
         'Similar: ${similar.map((tool) => tool.name).join(', ')}.',
       if (eager.isNotEmpty) 'Your tools: ${eager.join(', ')}.',

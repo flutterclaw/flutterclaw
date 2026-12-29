@@ -7,6 +7,7 @@ import '../../api/refusal.dart';
 import '../../api/session.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
+import '../../tools/old_tool_names.dart';
 import 'cron_notices.dart';
 import 'cron_prompt.dart';
 import 'cron_run_watch.dart';
@@ -121,6 +122,13 @@ final class CronLauncher {
             final at? => (at: at, status: job.lastStatus),
             null => null,
           },
+          oldNames: oldNamesIn(
+            text,
+            () => [
+              for (final tool in _kernel.tools.toolsOf(job.agentId))
+                tool.descriptor.name,
+            ],
+          ),
           earlier: EarlierRuns.of(_kernel, job),
           events: events,
           waitsForEvents: job.schedule is RunWhen,

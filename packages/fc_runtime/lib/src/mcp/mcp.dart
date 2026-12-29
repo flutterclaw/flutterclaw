@@ -15,6 +15,7 @@ import 'mcp_catalog.dart';
 import 'mcp_connection.dart';
 import 'mcp_link.dart';
 import 'mcp_listing.dart';
+import 'mcp_moved_routines.dart';
 import 'mcp_peek.dart';
 import 'mcp_process.dart';
 import 'mcp_protocol.dart';
@@ -55,6 +56,7 @@ final class LocalMcp implements McpService, McpToolSource {
   late final McpSettings _settings = McpSettings(_kernel);
   late final McpCatalog _catalog = McpCatalog(_kernel);
   late final McpSandbox _sandbox = McpSandbox(_kernel, _settings);
+  late final McpMovedRoutines _movedRoutines = McpMovedRoutines(_kernel);
   late final McpTools _tools = McpTools(_kernel, _settings, _catalog, _call);
 
   final Map<String, McpLink> _links = {};
@@ -72,6 +74,12 @@ final class LocalMcp implements McpService, McpToolSource {
   /// works without it.
   void start() {
     _watch.start();
+    // 2.0.0 may have asked them before it knew of the routines.
+    for (final server in _settings.servers) {
+      if (_known(server) != null) {
+        _movedRoutines.allow(server, _tools.of([server]));
+      }
+    }
     _hiding = _hideKeys();
   }
 
@@ -249,6 +257,7 @@ final class LocalMcp implements McpService, McpToolSource {
   }
 
   void _forgetRules(String name, {bool andOfRoutines = true}) {
+    _movedRoutines.forget(name);
     for (final rule in _kernel.store.rules.all()) {
       if (rule.routineId != null && !andOfRoutines) continue;
       if (rule.scope.startsWith('mcp:$name:')) {
@@ -511,6 +520,7 @@ final class LocalMcp implements McpService, McpToolSource {
       if (!identical(_links[server.name], link)) return;
       link.failures = 0;
       final isChanged = _catalog.save(server.name, stored);
+      _movedRoutines.allow(server, _tools.of([server]));
       if (!_setState(link, McpConnectionState.ready) && isChanged) {
         _kernel.toolsChanged();
       }

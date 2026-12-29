@@ -14027,6 +14027,13 @@ class WordsTh extends Words {
       'เวอร์ชันเก่าเรียกใช้ทุกวัน ตรวจสอบว่ากำหนดเวลาตรงกับที่คุณต้องการ';
 
   @override
+  String get welcomeNoteGoOn => 'กิจวัตรของคุณยังทำสิ่งที่เคยทำได้';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'เวอร์ชันเก่าไม่เคยถาม คุณเปลี่ยนได้ในหน้าของแต่ละกิจวัตร และระบุแอปที่กิจวัตรใช้งานได้ที่นั่นด้วย';
+
+  @override
   String welcomeNoteAsks(String channel) {
     return 'คนใหม่บน $channel ต้องได้รับอนุญาตจากคุณ';
   }

@@ -28,6 +28,7 @@ final class SendMessageTool extends Tool
         ExplainsAbsence,
         NamesTargets,
         HasRiskByPlace,
+        NamesRecipients,
         HasVariableTrust {
   SendMessageTool(this._kernel);
 
@@ -155,6 +156,52 @@ final class SendMessageTool extends Tool
       ),
     ],
   };
+
+  @override
+  String? strangeRecipient(JsonMap arguments, ChosenRecipients chosen) {
+    final KnownChat chat;
+    final said = arguments.str('target')?.trim() ?? '';
+    if (MessageChanges.actOf(arguments) != null) {
+      final message = _changes.named(arguments);
+      if (message == null) return null;
+      chat = message.chat;
+    } else {
+      try {
+        chat = resolveTarget(_kernel, said);
+      } on ToolFailure {
+        // Nobody gets it. Running the tool explains what is wrong with it.
+        return null;
+      }
+    }
+    final KnownChat(:target, :name) = chat;
+    final results = chosen.resultsGoTo;
+    if (target.channel == results?.channel &&
+            target.chatId == results?.chatId ||
+        isLetIn(_kernel, target)) {
+      return null;
+    }
+    final colon = said.indexOf(':');
+    final names = {
+      target.chatId,
+      name,
+      if (colon > 0) said.substring(colon + 1).trim(),
+    };
+    final number = target.chatId.split('@').first;
+    if (names.any(chosen.names) ||
+        _withNumbers.contains(target.channel) &&
+            {
+              number,
+              ...names,
+            }.where(_isNumber.hasMatch).any(chosen.namesNumber)) {
+      return null;
+    }
+    return 'this routine can only write to the chat its results go to, to the '
+        'user, to people and groups that are let in, and to whoever its task '
+        'names. ${chat.label} is none of them. The user can name them in the '
+        'task, on the page of the routine.';
+  }
+
+  static final RegExp _isNumber = RegExp(r'^\+?[\d ()./-]+$');
 
   @override
   ToolActionSummary describe(JsonMap arguments, Phrases say) {

@@ -14411,6 +14411,13 @@ class WordsPl extends Words {
       'Stara wersja uruchamiała ją codziennie. Sprawdź, czy harmonogram jest taki, jak chcesz.';
 
   @override
+  String get welcomeNoteGoOn => 'Twoje rutyny mogą dalej robić to, co robiły';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'Stara wersja nigdy nie pytała. Możesz to zmienić na stronie każdej rutyny. Tam możesz też wskazać aplikacje, które rutyna może obsługiwać.';
+
+  @override
   String welcomeNoteAsks(String channel) {
     return 'Nowe osoby w aplikacji $channel wymagają Twojej zgody';
   }

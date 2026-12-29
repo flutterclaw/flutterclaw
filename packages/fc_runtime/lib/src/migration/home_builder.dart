@@ -28,6 +28,7 @@ import 'provider_import.dart';
 import 'results_chat.dart';
 import 'results_later.dart';
 import 'routine_import.dart';
+import 'routine_permissions.dart';
 import 'secret_transfer.dart';
 import 'settings_import.dart';
 import 'skill_import.dart';
@@ -165,7 +166,18 @@ final class HomeBuilder {
       whatsAppLink: _whatsAppLink,
     );
     await channels.run();
-    final routines = RoutineImport(_files, _home, _journal, _now);
+    final routines = RoutineImport(
+      _files,
+      _home,
+      _journal,
+      _now,
+      permissions: RoutinePermissions(
+        turnedOff: config.section('tools').strings('disabled').toSet(),
+        services: RoutinePermissions.servicesIn(
+          settings.settings.object('mcp_servers'),
+        ),
+      ),
+    );
     final results = chatForResults(
       channels.resultsWentTo,
       channels: channels.settings,

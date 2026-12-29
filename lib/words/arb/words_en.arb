@@ -14017,6 +14017,11 @@
     }
   },
   "welcomeNoteDaysAbout": "The old version ran it every day. Check whether the schedule is what you want.",
+  "welcomeNoteGoOn": "Your routines may do what they did before",
+  "@welcomeNoteGoOn": {
+    "description": "Title of a note after the update from the old version, which let routines use everything"
+  },
+  "welcomeNoteGoOnAbout": "The old version never asked. You can change it on the page of each routine. There you can also name the apps a routine may operate.",
   "welcomeNoteAsks": "New people on {channel} need your permission",
   "@welcomeNoteAsks": {
     "description": "{channel} is a messenger, such as Telegram",

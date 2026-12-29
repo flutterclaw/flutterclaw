@@ -14122,6 +14122,14 @@ class WordsVi extends Words {
       'Phiên bản cũ chạy việc này hằng ngày. Hãy kiểm tra xem lịch chạy có đúng ý bạn không.';
 
   @override
+  String get welcomeNoteGoOn =>
+      'Các việc tự động của bạn vẫn được làm những gì chúng từng làm';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'Phiên bản cũ không bao giờ hỏi. Bạn có thể thay đổi điều này trên trang của từng việc. Ở đó bạn cũng có thể chỉ định những ứng dụng mà việc đó được điều khiển.';
+
+  @override
   String welcomeNoteAsks(String channel) {
     return 'Người mới trên $channel cần bạn cho phép';
   }

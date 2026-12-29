@@ -22612,6 +22612,18 @@ abstract class Words {
   /// **'The old version ran it every day. Check whether the schedule is what you want.'**
   String get welcomeNoteDaysAbout;
 
+  /// Title of a note after the update from the old version, which let routines use everything
+  ///
+  /// In en, this message translates to:
+  /// **'Your routines may do what they did before'**
+  String get welcomeNoteGoOn;
+
+  /// No description provided for @welcomeNoteGoOnAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'The old version never asked. You can change it on the page of each routine. There you can also name the apps a routine may operate.'**
+  String get welcomeNoteGoOnAbout;
+
   /// {channel} is a messenger, such as Telegram
   ///
   /// In en, this message translates to:

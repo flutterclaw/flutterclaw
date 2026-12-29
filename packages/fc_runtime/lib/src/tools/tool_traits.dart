@@ -1,5 +1,6 @@
 import 'package:fc_core/fc_core.dart';
 
+import '../api/prompt.dart' show DeliveryTarget;
 import '../api/tool.dart';
 
 /// Optional facts about built-in tools that the pipeline asks for. They are
@@ -51,6 +52,32 @@ abstract interface class NeedsConsent {
 /// or for a routine, stands for them after that too, which the card says.
 abstract interface class KeepsAnswers {
   bool keepsAnswerAfterStrangers(JsonMap arguments);
+}
+
+/// A tool that sends something to whoever its calls name. What a routine may do
+/// with it holds after the routine has read what strangers wrote, as long as the
+/// user has chosen everybody who gets it.
+abstract interface class NamesRecipients {
+  /// Why the user cannot have chosen who gets what [arguments] send: whom that is
+  /// about, and what the user can do. Null when they have, and when nothing is
+  /// sent to anybody.
+  String? strangeRecipient(JsonMap arguments, ChosenRecipients chosen);
+}
+
+/// What the user has chosen for the routine that wants to send something.
+abstract interface class ChosenRecipients {
+  /// The chat its results go to.
+  DeliveryTarget? get resultsGoTo;
+
+  /// Whether the task has [words] in it, such as a name.
+  bool names(String words);
+
+  /// Whether the task has the phone number [digits] in it, however it is written.
+  bool namesNumber(String digits);
+
+  /// Whether [url] is in the task, or on a site that the user has allowed for
+  /// good.
+  bool gives(Uri url);
 }
 
 /// A tool with calls of which only a look at the phone shows whether the owner

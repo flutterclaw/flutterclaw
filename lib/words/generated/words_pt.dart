@@ -14328,6 +14328,14 @@ class WordsPt extends Words {
       'A versão antiga a executava todos os dias. Veja se a programação é a que você quer.';
 
   @override
+  String get welcomeNoteGoOn =>
+      'Suas rotinas podem continuar fazendo o que faziam';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'A versão antiga nunca perguntava. Você pode mudar isso na página de cada rotina. Lá você também pode indicar os apps que uma rotina pode operar.';
+
+  @override
   String welcomeNoteAsks(String channel) {
     return 'Pessoas novas em $channel precisam da sua permissão';
   }

@@ -14233,6 +14233,14 @@ class WordsTr extends Words {
       'Eski sürüm onu her gün çalıştırıyordu. Zamanlamanın istediğiniz gibi olup olmadığını kontrol edin.';
 
   @override
+  String get welcomeNoteGoOn =>
+      'Rutinleriniz eskiden yaptıklarını yapmaya devam edebilir';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'Eski sürüm hiç sormazdı. Bunu her rutinin sayfasında değiştirebilirsiniz. Bir rutinin kullanabileceği uygulamaları da orada belirtebilirsiniz.';
+
+  @override
   String welcomeNoteAsks(String channel) {
     return '$channel üzerindeki yeni kişiler için izniniz gerekiyor';
   }

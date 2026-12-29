@@ -90,6 +90,8 @@
   "welcomeNoteLeftOutAbout": "{reason, select, address{Trang của nó không có địa chỉ mà phiên bản này mở được.} outside{Tệp của nó không thuộc về trợ lý.} other{Phiên bản này không làm được theo cách đó. Bạn có thể tạo một việc tự động cho việc này.}}",
   "welcomeNoteDays": "{routine} giờ chỉ chạy vào những ngày đã đặt",
   "welcomeNoteDaysAbout": "Phiên bản cũ chạy việc này hằng ngày. Hãy kiểm tra xem lịch chạy có đúng ý bạn không.",
+  "welcomeNoteGoOn": "Các việc tự động của bạn vẫn được làm những gì chúng từng làm",
+  "welcomeNoteGoOnAbout": "Phiên bản cũ không bao giờ hỏi. Bạn có thể thay đổi điều này trên trang của từng việc. Ở đó bạn cũng có thể chỉ định những ứng dụng mà việc đó được điều khiển.",
   "welcomeNoteAsks": "Người mới trên {channel} cần bạn cho phép",
   "welcomeNoteAsksAbout": "Trước đây, ai cũng nhắn được cho trợ lý của bạn.",
   "welcomeNoteOpen": "Ai cũng vẫn nhắn được cho trợ lý của bạn trên {channel}",

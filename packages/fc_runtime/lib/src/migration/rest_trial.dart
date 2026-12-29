@@ -18,6 +18,7 @@ import 'migration_progress.dart';
 import 'new_home.dart';
 import 'provider_import.dart';
 import 'routine_import.dart';
+import 'routine_permissions.dart';
 import 'secret_transfer.dart';
 import 'settings_import.dart';
 import 'transcript_import.dart';
@@ -41,6 +42,7 @@ final class RestTrial {
     required this.routines,
     required this.webTasks,
     required this.numbers,
+    required this.now,
   });
 
   static Future<RestTrial> run({
@@ -74,7 +76,18 @@ final class RestTrial {
       whatsAppLink: whatsAppLink,
     );
     await channels.run();
-    final routines = RoutineImport(files, home, journal, now);
+    final routines = RoutineImport(
+      files,
+      home,
+      journal,
+      now,
+      permissions: RoutinePermissions(
+        turnedOff: config.section('tools').strings('disabled').toSet(),
+        services: RoutinePermissions.servicesIn(
+          settings.settings.object('mcp_servers'),
+        ),
+      ),
+    );
     // Where results go depends on what the user has done since.
     await routines.run(
       agents,
@@ -99,6 +112,7 @@ final class RestTrial {
       routines: routines,
       webTasks: chats.webTasks,
       numbers: numbers,
+      now: now,
     );
   }
 
@@ -118,6 +132,9 @@ final class RestTrial {
 
   /// See `numbersOfVersion1`.
   final Map<String, String> numbers;
+
+  /// When it was made.
+  final DateTime now;
 
   /// 2.0.0 left services that are programs out, so the others have the names
   /// they get without them.

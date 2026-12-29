@@ -63,6 +63,20 @@ final class GivenAddresses {
     return 0;
   }
 
+  /// Whether the user has given the agent [url]: in what they write here, in what
+  /// it reads at the beginning, or in a skill. Links on pages do not count.
+  bool isOfUser(String sessionId, Uri url) {
+    final address = WebAddress.of(url);
+    if (address == null) return false;
+    final id = _conversationOf(sessionId);
+    final site = _upToDate(id, address);
+    final end = _numbers.ofEnds(address).last;
+    return site.isOfPeople(end) ||
+        !address.text.contains('#') &&
+            _numbers.ofPages(address).any(site.isOfPeople) ||
+        _ofPrompt(id).contains(end);
+  }
+
   /// Whether the user has written [words] in this conversation, one after the
   /// other.
   bool isSaid(String sessionId, String words) =>
@@ -193,6 +207,8 @@ final class KnownSite {
       _recent.contains(number) ||
       _older.contains(number) ||
       _ofPeople.contains(number);
+
+  bool isOfPeople(int number) => _ofPeople.contains(number);
 
   void add(Iterable<int> numbers, {bool isOfPeople = false}) {
     if (isOfPeople && _ofPeople.length < _limit) {

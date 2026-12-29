@@ -14186,6 +14186,13 @@ class WordsEn extends Words {
       'The old version ran it every day. Check whether the schedule is what you want.';
 
   @override
+  String get welcomeNoteGoOn => 'Your routines may do what they did before';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'The old version never asked. You can change it on the page of each routine. There you can also name the apps a routine may operate.';
+
+  @override
   String welcomeNoteAsks(String channel) {
     return 'New people on $channel need your permission';
   }

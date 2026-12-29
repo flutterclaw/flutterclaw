@@ -8,7 +8,7 @@ Open **Routines** and tap **New routine**, or start with one of the examples. Or
 every Monday at 9 to send the report."
 
 1. Under **What should it do?**, write the task. A routine starts with an empty chat and does not see your other
-   chats, so write all it needs to know.
+   chats, so write all it needs to know. It does know what its last runs told you.
 2. Under **Repeat**, choose **Once**, **Every day**, **On certain days**, **Every month**, **At intervals**,
    **Cron expression**, **Only when I start it**, or on this phone [**When something happens**](#when-something-happens).
 3. Under **More options**, choose the agent, the model, the name and where the result goes: a chat of its own or a
@@ -60,9 +60,9 @@ remembers it. The page of the routine shows the last look, the last time it happ
 - **Limits.** What comes together makes one run. A routine runs at most 50 times a day for what happened
   (`cron.event_runs_per_day`), and routines that set each other off stop after five in a row.
 
-**The heartbeat of version 1** is a routine too. Take the example **Look around every 30 minutes**: the agent reads
-`HEARTBEAT.md` in its workspace and does what is due. It asks your AI provider 48 times a day, also when there is
-nothing to do. Choose longer intervals to pay less.
+**The heartbeat of version 1** is a routine too. Take the example **Look around every 30 minutes**: the agent does
+what is due in `HEARTBEAT.md` of its workspace, one task in each line. That asks your AI provider 48 times a day. Choose longer
+intervals to pay less. While there is no task in the file, nothing is asked.
 
 ## What "on time" means
 
@@ -92,6 +92,11 @@ Nobody is there to say yes, so a routine can do less than a chat.
   you always allow an agent in chats works in its routines too.
 - After it has read a page or a mail, it opens only addresses that you wrote into the task or that it found on a page or
   in a search. What it left out is on the page of the routine.
+- After that it also sends only to whom you chose: the chat its results go to, you, people and groups you let in, and
+  whoever you name in the task. Write the whole address of a web service into the task. So no page can have something
+  sent to somebody else. Email it does not send any more in that run.
+- Routines of version 1 may do what they did there, because that version never asked. You see it under **May do without
+  asking** and can turn it off.
 - On Android it can use other apps, only those you choose under **Other apps it may use**, and it
   writes there only to people you name. When an agent makes the routine for you, its card asks for these apps at the
   same time. For a bank, a password manager or a store you confirm what can happen there. A phone that is locked with a PIN has to be unlocked for this.
@@ -120,6 +125,7 @@ Cron expressions have five parts: minute, hour, day, month and weekday. `30 7 * 
 | It ran late | See above. On Android, set the battery use of FlutterClaw to unrestricted |
 | **Last run was skipped** | The phone could not run it in time, or the run before was still going |
 | The result says something was not allowed | Allow it under **May do without asking**, as above |
+| It was not allowed to write to somebody | Name them in the task, with the address or the number |
 | It does not know what you mean | Write the task again with all it needs to know |
 | It is paused | It failed five times. Open the history, fix the cause, choose **Resume** |
 | **Can't notice it right now** | Open the routine: its page says why, and for a place offers to allow the location |

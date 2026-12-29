@@ -3747,6 +3747,8 @@
   "welcomeNoteLeftOutAbout": "{reason, select, address{ページに、このバージョンで開けるアドレスがありません。} outside{ファイルがエージェントのものではありません。} other{このバージョンでは同じ方法で実行できません。代わりにルーティンを作成できます。}}",
   "welcomeNoteDays": "「{routine}」は指定の日にだけ実行されるようになりました",
   "welcomeNoteDaysAbout": "旧バージョンでは毎日実行していました。このスケジュールでよいか確認してください。",
+  "welcomeNoteGoOn": "ルーティンはこれまでと同じことを続けられます",
+  "welcomeNoteGoOnAbout": "旧バージョンは確認しませんでした。各ルーティンのページで変更できます。ルーティンが操作してよいアプリもそこで指定できます。",
   "welcomeNoteAsks": "{channel}で新しい人とやり取りするには、あなたの許可が必要です",
   "welcomeNoteAsksAbout": "これまでは、誰でもエージェントにメッセージを送れました。",
   "welcomeNoteOpen": "引き続き、誰でも{channel}であなたのエージェントに書けます",

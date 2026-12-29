@@ -14403,6 +14403,14 @@ class WordsRu extends Words {
       'Старая версия запускала его каждый день. Проверьте, то ли расписание вам нужно.';
 
   @override
+  String get welcomeNoteGoOn =>
+      'Ваши сценарии могут делать то же, что и раньше';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'Старая версия никогда не спрашивала. Это можно изменить на странице каждого сценария. Там же можно указать приложения, которыми сценарий может управлять.';
+
+  @override
   String welcomeNoteAsks(String channel) {
     return '$channel: новым людям нужно ваше разрешение';
   }

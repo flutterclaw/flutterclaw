@@ -40,17 +40,13 @@ SessionRecord? ownersChat(
       .list(SessionQuery(agentId: agentId, sources: {channel}, limit: 200))
       .sessions
       .where((session) => session.chatType == 'direct' && session.key != null)
-      .where((chat) => _isWith(kernel, chat, channel, owners))
+      .where((chat) => isChatWith(kernel, chat, owners))
       .firstOrNull;
 }
 
-bool _isWith(
-  Kernel kernel,
-  SessionRecord chat,
-  String channel,
-  Set<String> owners,
-) {
-  if (owners.contains(chat.chatId)) return true;
+/// Whether the direct chat [chat] is with one of the accounts [ids].
+bool isChatWith(Kernel kernel, SessionRecord chat, Set<String> ids) {
+  if (ids.contains(chat.chatId)) return true;
   // Slack and Discord number their direct chats apart from the accounts, so
   // there the sender of the latest prompt tells who it is.
   final latest = kernel.sessions
@@ -61,12 +57,12 @@ bool _isWith(
       .nonNulls
       .firstOrNull;
   return latest != null &&
-      owners.any(
-        (owner) =>
+      ids.any(
+        (id) =>
             kernel.store.admissions.findSubmission(
               sessionId: chat.id,
               submissionId: latest,
-              principalId: '$channel:$owner',
+              principalId: '${chat.source}:$id',
             ) !=
             null,
       );

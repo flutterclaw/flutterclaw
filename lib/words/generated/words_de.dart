@@ -14287,6 +14287,14 @@ class WordsDe extends Words {
       'Die alte Version hat sie jeden Tag ausgeführt. Prüfe, ob der Zeitplan so ist, wie du möchtest.';
 
   @override
+  String get welcomeNoteGoOn =>
+      'Deine Routinen dürfen weiter tun, was sie taten';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'Die alte Version hat nie gefragt. Du kannst das auf der Seite jeder Routine ändern. Dort kannst du auch die Apps nennen, die eine Routine bedienen darf.';
+
+  @override
   String welcomeNoteAsks(String channel) {
     return 'Neue Personen auf $channel brauchen deine Erlaubnis';
   }

@@ -13763,6 +13763,13 @@ class WordsKo extends Words {
   String get welcomeNoteDaysAbout => '이전 버전에서는 매일 실행했어요. 일정이 원하는 대로인지 확인하세요.';
 
   @override
+  String get welcomeNoteGoOn => '루틴은 하던 일을 계속할 수 있어요';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      '이전 버전은 묻지 않았어요. 각 루틴의 페이지에서 바꿀 수 있어요. 루틴이 조작해도 되는 앱도 거기에서 정할 수 있어요.';
+
+  @override
   String welcomeNoteAsks(String channel) {
     return '$channel의 새로운 사람은 내 허락이 필요해요';
   }

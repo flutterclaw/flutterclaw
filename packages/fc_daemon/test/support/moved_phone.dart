@@ -85,6 +85,15 @@ final class MovedPhone {
     [id],
   );
 
+  /// The tools that are allowed in the routine [id].
+  Set<String> permissionsOf(String id) => {
+    for (final row in _run(
+      'SELECT tool_name FROM approval_rules WHERE job_id = ?',
+      [id],
+    ))
+      row['tool_name']! as String,
+  };
+
   /// What is at [key] in `state.db`.
   String? stored(String key) =>
       _run('SELECT value FROM state_meta WHERE key = ?', [
@@ -293,14 +302,23 @@ final class OpenForAWhile implements SecretStore {
 /// What of version 1 is in a home, without the times and counts that depend on
 /// the way.
 final class Contents {
-  const Contents(this.settings, this.agents, this.routines, this.secrets);
+  const Contents(
+    this.settings,
+    this.agents,
+    this.routines,
+    this.secrets,
+    this.permissions,
+  );
 
   final JsonMap settings;
   final JsonMap agents;
   final Map<String, String> routines;
   final Map<String, String> secrets;
 
-  List<Object> get all => [settings, agents, routines, secrets];
+  /// The tools that each routine may use.
+  final Map<String, Set<String>> permissions;
+
+  List<Object> get all => [settings, agents, routines, secrets, permissions];
 }
 
 Future<Contents> _contentsOf(String home, FakeSecrets secrets) async {
@@ -326,6 +344,12 @@ Future<Contents> _contentsOf(String home, FakeSecrets secrets) async {
     httpClient: MockClient((_) async => http.Response('', 503)),
     clock: ManualClock(today),
   );
+  final permissions = <String, Set<String>>{};
+  for (final rule in runtime.tools.rules()) {
+    if (rule.routineId case final id?) {
+      (permissions[id] ??= {}).add(rule.toolName);
+    }
+  }
   final routines = {
     for (final job in runtime.cron.jobs())
       job.id: [
@@ -338,7 +362,7 @@ Future<Contents> _contentsOf(String home, FakeSecrets secrets) async {
       ].join(' | '),
   };
   await runtime.close(grace: Duration.zero);
-  return Contents(settings, agents, routines, all);
+  return Contents(settings, agents, routines, all, permissions);
 }
 
 void _patch(String path, JsonMap patch) =>

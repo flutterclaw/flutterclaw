@@ -46,6 +46,8 @@ Three things need the user, so "What moved in" does not only tell them:
   and a tap opens them.
 - A routine that waits for a place needs the location at all times, which version 1 did not ask for. It
   is named as well, and its page asks.
+- Routines keep what they were allowed: version 1 never asked about a tool, and nobody is there to ask while one runs. See
+  [What routines may go on to do](#what-routines-may-go-on-to-do). The user is told once, with where to change it.
 
 ## WhatsApp
 
@@ -133,6 +135,19 @@ has one of its own. There the chats wait (`app.channels.<id>.old_people` in `sta
 them, and before somebody is let in Discord is asked which of the others are private. Nobody is offered any more once the user has
 said who they are, or connects another account. Whoever they have turned down stays out.
 
+### What routines may go on to do
+
+Each routine of the agent that was active gets the permissions that the switches on its page stand for (`ApprovalRule` with a
+`routineId`), also the heartbeat and those that come of rules, watchers and places: `calendar`, `contacts`, `location`, `health`,
+`activity`, `clipboard`, `camera`, `email`, `http_request` and `send_message`. The user sees them there and can take each of them away. A tool gets
+none when all that did the same in version 1 was turned off, and where only a part was, the rule in `approvals.tools` still
+forbids that part. What the [table](security.md#what-each-surface-may-do) refuses in every routine stays refused, and apps to operate have to be named on
+the page of the routine.
+
+What a routine may do with a tool of an MCP server is for the tool as the server describes it, which is not known before the server was asked. So
+the migration leaves a note (`app.mcp.routines.<name>` in `state.db`) with the address of the server and the routines. The first
+list of tools makes permissions of it (`McpMovedRoutines`) and removes it. What the server changes later has to be allowed again.
+
 ### Where results of routines go
 
 Version 1 told the agent to send each result to the chats that were in use on the messengers, whoever was in them. Now a routine has one
@@ -170,7 +185,7 @@ copied. No more than one line of a transcript is in memory at a time.
 | The accessibility service, with which an agent could operate every app | The user allows each app by name. Every app can be allowed but FlutterClaw itself and the lock of the phone, see [security.md](security.md#the-screen-of-the-phone). A phone that answers all the time switches its screen on for this without being told |
 | `config.json`: `gateway` | `gateway.*` with the same port. It is open to the network (`lan`) if it was, which needed a token, and the user is told. `webhook_enabled: false` turns the API server off. `auto_start` also decides `energy.mode`: `always`, or `open` if it was off; the page "Your phone is now a server" has the switch for it. The old token goes to the keychain as `gateway_version1_token`, for the gateway to make an access key named "Version 1" of it. One with fewer than 16 characters is one the user made up: it goes on too, and they are told that others in the network might guess it |
 | The token of ClawHub in the keychain | `skills_hub_token` there |
-| `config.json`: `heartbeat` | A routine that reads `HEARTBEAT.md`, at the same interval, from 5 minutes to a day. It goes on if the heartbeat was on, and is paused if it was off. Nothing if `HEARTBEAT.md` says no more than the template. The user is told |
+| `config.json`: `heartbeat` | A routine that [does what is in `HEARTBEAT.md`](runtime.md#the-heartbeat), at the same interval, from 5 minutes to a day. It goes on if the heartbeat was on, and is paused if it was off. Nothing if `HEARTBEAT.md` says no more than the template. The user is told |
 | `config.json`: `mcp_servers` | `mcp_servers.<name>`. Tokens, headers, variables and addresses with a key in them go to the keychain. A name and a password in the address become the header that the requests had. Headers that every request has anyway are left out. A server started by a command waits until the user allows it on its page, and for Linux if that is missing. One without HTTPS outside the home network is turned off |
 | `config.json`: `email_accounts` | `email_accounts.<id>`, always encrypted, with the password from the keychain. Version 1 had no page for them, so only who wrote them into the file has any. Without a password, or without usable servers, the user is told |
 | `workspace/sessions/*.jsonl` | Sessions and messages in `state.db`, chats without an index entry included |
@@ -187,10 +202,10 @@ copied. No more than one line of a transcript is in memory at a time.
 | `memory/YYYY-MM-DD.md` | `memories/daily/` |
 | `AGENTS.md`, `TOOLS.md` | `workspace/AGENTS.md`, with the tools as a section |
 | Other files of the agent's workspace | `workspace/`, without the records version 1 kept there (`automation/rules.json` and the like, which become routines) and the copies of transcripts in `sessions/` |
-| `automation/rules.json`, `watcher/watchers.json`, `geofence/fences.json` | Routines that start [because something happened](runtime.md#what-starts-because-something-happened). A rule and the watcher or place that set it off become one, with the tasks of the rules it led to. What only noted that something happened is paused, because nobody said what to do then, and so is what waited for something that version 1 never told it. A watcher that looked more often than every 5 minutes looks every 5 minutes, one of a page in the home network goes on there, and of more than 20 places the rest are paused |
+| `automation/rules.json`, `watcher/watchers.json`, `geofence/fences.json` | Routines that start [because something happened](runtime.md#what-starts-because-something-happened). A rule and the watcher or place that set it off become one, with the tasks of the rules it led to. A rule that waited for a scheduled task starts [after that routine](runtime.md#what-starts-because-something-happened), and results go where those of scheduled tasks go. What version 1 had copied to another agent comes once. What only noted that something happened is paused, because nobody said what to do then, and so is what waited for something that version 1 never told it. A watcher that looked more often than every 5 minutes looks every 5 minutes, one of a page in the home network goes on there, and of more than 20 places the rest are paused |
 | Reminders that were planned (`schedule_reminder`) | [Reminders](runtime.md#reminders). On Android fc_native reads the list of the plugin that kept them, once; on iOS the system still has them |
 | `skills/<name>/` | `skills/<name>/`, unless a bundled skill replaces it |
-| `cron/jobs.json` | Routines. One that repeats goes on with its next time. A single date that has passed runs once at the first start, late, as version 1 did it, unless version 1 stopped in the middle of it. A day of the month together with a weekday still has to match both, which cron says as `*/31,1-7 * 1`. Results [go to a messenger](#where-results-of-routines-go) as soon as it is known which chat there is the user's; until then they are in the app. A weekday or a day of the month now counts: version 1 ran `0 9 * * 1` every day, because it took the other field for a match. The user is told about each. They are paused if their schedule cannot be read or cannot be said in cron (`13 * 5`, only a Friday the 13th), if they belong to an agent that was not active and so never ran, or if they may have run already |
+| `cron/jobs.json` | Routines. One that repeats goes on with its next time, and one with an interval keeps the minute at which it ran. A step larger than its field (`*/60`, `0 */24`) becomes the first value of the field, as version 1 read it, and weekdays that end before they begin (`5-1`) are written one by one. A single date that has passed runs once at the first start, late, as version 1 did it, unless version 1 stopped in the middle of it. A day of the month together with a weekday still has to match both, which cron says as `*/31,1-7 * 1`. Results [go to a messenger](#where-results-of-routines-go) as soon as it is known which chat there is the user's; until then they are in the app. A weekday or a day of the month now counts: version 1 ran `0 9 * * 1` every day, because it took the other field for a match. The user is told about each. They are paused if their schedule cannot be read or cannot be said in cron (`13 * 5`, only a Friday the 13th), if they belong to an agent that was not active and so never ran, or if they may have run already |
 
 ## Shortcuts of Apple
 
@@ -275,7 +290,8 @@ The importers run once more, into a home beside the real one, and only these pie
 | Piece | Comes over if |
 |---|---|
 | Rules, watchers, places | their agent is still there. They are paused when there are too many routines or places already |
-| The heartbeat, and routines with a day and a weekday | 2.0.0 had paused the routine, and nobody has changed it |
+| The heartbeat, and routines with a day and a weekday or a step larger than its field | 2.0.0 had paused the routine, and nobody has changed it |
+| [What routines may do](#what-routines-may-go-on-to-do) | nobody has changed the routine |
 | Conversations on WhatsApp under the number of the person | version 1 knew it |
 | Results of a routine to a messenger | nobody has changed the routine, and it is the same bot or number. [Which chat](#where-results-of-routines-go) depends on who may write now. For WhatsApp, which 2.0.0 did not have, they wait until it is set up, with the old link or a new one, and somebody can write there |
 | Who wrote [where everybody could](#where-everybody-could-write) | it is the same bot or number, there is no fixed list, and the user has not said who they are. The only one is let in if nobody else has been since, nobody was taken off the list, and they were not turned down |

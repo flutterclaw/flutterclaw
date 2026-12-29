@@ -14409,6 +14409,14 @@ class WordsUk extends Words {
       'Стара версія запускала його щодня. Перевірте, чи розклад такий, як вам потрібно.';
 
   @override
+  String get welcomeNoteGoOn =>
+      'Ваші сценарії можуть робити те саме, що й раніше';
+
+  @override
+  String get welcomeNoteGoOnAbout =>
+      'Стара версія ніколи не запитувала. Це можна змінити на сторінці кожного сценарію. Там також можна вказати застосунки, якими сценарій може керувати.';
+
+  @override
   String welcomeNoteAsks(String channel) {
     return 'Новим людям у $channel потрібен ваш дозвіл';
   }

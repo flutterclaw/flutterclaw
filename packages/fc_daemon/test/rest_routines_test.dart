@@ -1,4 +1,5 @@
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart';
 import 'package:test/test.dart';
 
 import 'support/moved_phone.dart';
@@ -45,6 +46,34 @@ void main() {
     expect(routines['hourly'], contains('active'));
     expect(about(phone, 'hourly'), isEmpty);
     expect(routines['theirs'], contains('paused'));
+  });
+
+  test('a routine may go on to do what it did, unless somebody has changed '
+      'it', () async {
+    final phone = MovedPhone('moved')
+      ..writeOld('cron/jobs.json', [
+        job('brief', '0 7 * * *'),
+        job('theirs', '0 8 * * *'),
+      ])
+      ..hadMoved('brief', task: 'Do brief')
+      ..hadMoved('theirs', task: 'Do theirs')
+      ..hasChanged('theirs');
+    await phone.moveRest();
+    Set<String> toolsOf(String id) => phone.permissionsOf(id);
+    expect(toolsOf('brief'), contains('http_request'));
+    expect(toolsOf('brief'), contains('contacts'));
+    // It comes of a rule, of which 2.0.0 knew nothing.
+    expect(toolsOf('read-news'), toolsOf('brief'));
+    expect(toolsOf('theirs'), isEmpty);
+    expect(
+      phone.report.whole.notices.where(
+        (notice) => notice.kind == MigrationNoticeKind.routinesMayGoOn,
+      ),
+      hasLength(1),
+    );
+    final note = phone.stored('app.mcp.routines.notes');
+    expect(note, contains('"brief"'));
+    expect(note, isNot(contains('"theirs"')));
   });
 
   group('results of rules', () {

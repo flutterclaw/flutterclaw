@@ -27,6 +27,8 @@ void main() {
     expect(now.settings, asNew.settings);
     expect(now.agents, asNew.agents);
     expect(now.routines, asNew.routines);
+    expect(now.permissions, asNew.permissions);
+    expect(now.permissions, contains('morning'));
     expect(now.secrets, asNew.secrets);
 
     final (told, wouldBe) = (phone.report.whole, phone.reportAsNew);
