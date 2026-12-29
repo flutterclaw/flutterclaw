@@ -12,7 +12,7 @@ final class LegacyAgent {
     required this.workspace,
     this.emoji = '',
     this.model,
-    this.maxTurns,
+    this.turns,
     this.temperature,
     this.maxOutputTokens,
     this.systemPrompt,
@@ -30,15 +30,25 @@ final class LegacyAgent {
   /// Name of an entry in the list of models.
   final String? model;
 
-  /// Null when it is what version 1 chose by itself.
-  final int? maxTurns;
+  /// How many steps it had before version 1 began again by itself. Null when that
+  /// is what version 1 had chosen.
+  final int? turns;
 
-  /// Null like [maxTurns] when the user did not choose it.
+  /// Null like [turns] when the user did not choose it.
   final double? temperature;
   final int? maxOutputTokens;
   final String? systemPrompt;
   final DateTime? createdAt;
   final bool isDefault;
+
+  /// Version 1 began again so many times in all.
+  static const int _rounds = 3;
+
+  /// The steps of all rounds.
+  int? get maxTurns => switch (turns) {
+    final turns? => (turns * _rounds).clamp(1, 500),
+    null => null,
+  };
 }
 
 /// An entry of the list of models.
@@ -125,10 +135,6 @@ final class LegacyConfig {
   /// the agent of a new installation, 20 for the ones added later.
   static const Set<int> _usualTurns = {20, 40};
 
-  /// Version 1 began again by itself when the steps were used up, so many times
-  /// in all.
-  static const int _rounds = 3;
-
   final JsonMap json;
 
   /// Never empty.
@@ -172,7 +178,7 @@ final class LegacyConfig {
     emoji: '🤖',
     workspace: 'workspace',
     model: model,
-    maxTurns: _turnsOf(defaults),
+    turns: _turnsOf(defaults),
     temperature: _temperatureOf(defaults),
     maxOutputTokens: _answerOf(defaults),
     isDefault: true,
@@ -187,7 +193,7 @@ final class LegacyConfig {
       emoji: json.text('emoji') ?? '',
       workspace: json.text('workspace_path') ?? 'agents/$id',
       model: json.text('model_name'),
-      maxTurns: _turnsOf(json),
+      turns: _turnsOf(json),
       temperature: _temperatureOf(json),
       maxOutputTokens: _answerOf(json),
       systemPrompt: json.text('system_prompt_override'),
@@ -200,7 +206,7 @@ final class LegacyConfig {
     final turns = json.integer('max_tool_iterations');
     return turns == null || _usualTurns.contains(turns) || turns < 1
         ? null
-        : (turns * _rounds).clamp(1, 500);
+        : turns.clamp(1, 500);
   }
 
   /// 0.7 and 8192 came with every agent of version 1.

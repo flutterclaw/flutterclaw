@@ -11,5 +11,7 @@ export 'migration_report.dart'
         MigrationNoticeKind,
         MigrationReport,
         RoutineIssue,
+        isRestMissing,
         readMigrationReport;
+export 'rest_move.dart' show moveRestIn;
 export 'whatsapp_import.dart' show version1WhatsAppSettings;

@@ -314,7 +314,7 @@ final class SettingsImport {
     final rules = <String, String>{};
     for (final name in tools.strings('disabled')) {
       final successors = switch (successorsOf(name)) {
-        [] => _ofServers(name),
+        [] => rulesOfServers(name),
         final known => known,
       };
       for (final tool in successors) {
@@ -330,10 +330,12 @@ final class SettingsImport {
   }
 
   /// Names of the tools of MCP servers contain that of the server, which can be
-  /// another one now.
-  List<String> _ofServers(String tool) => [
+  /// another one now. With [only], those of these servers.
+  List<String> rulesOfServers(String tool, {Set<String>? only}) => [
     for (final (:prefix, :server) in _toolPrefixes)
-      if (tool.startsWith(prefix) && tool.length > prefix.length)
+      if ((only?.contains(server) ?? true) &&
+          tool.startsWith(prefix) &&
+          tool.length > prefix.length)
         if (tool.substring(prefix.length) case final own)
           nameMcpTools({
             server: [own],
