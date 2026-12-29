@@ -282,6 +282,59 @@ void main() {
       expect(fixture.gate.requests, isEmpty);
     });
 
+    test('shows every header, and the cookies of the way there', () async {
+      server.routes['/login'] = (request, _) {
+        request.response
+          ..statusCode = 302
+          ..headers.set('location', '/home')
+          ..headers.add('set-cookie', 'session=${'s' * 900}; Path=/')
+          ..headers.add('set-cookie', 'theme=dark; Expires=Mon, 04 Jan 2027');
+      };
+      server.text(
+        '/home',
+        'in',
+        headers: {
+          'x-total-count': '42',
+          'allow': 'GET, POST',
+          'x-long': 'l' * 900,
+          'set-cookie': 'seen=1',
+        },
+      );
+      final result = await fixture.call('http_request', {
+        'url': '${server.url('/login?key=hidden')}',
+        'method': 'POST',
+        'body': 'a=1',
+      }, here);
+      final lines = result.text.split('\n');
+      const way = 'set-cookie from site.test/login, on the way here: ';
+      expect(
+        lines,
+        containsAllInOrder([
+          '${way}session=${'s' * 900}; Path=/',
+          '${way}theme=dark; Expires=Mon, 04 Jan 2027',
+          'set-cookie: seen=1',
+        ]),
+      );
+      expect(lines, containsAll(['x-total-count: 42', 'allow: GET, POST']));
+      expect(result.text, isNot(contains('l' * 300)));
+      expect(result.text, isNot(contains('hidden')));
+    });
+
+    test('names the headers that are too many to show', () async {
+      server.text(
+        '/many',
+        'ok',
+        headers: {for (var i = 0; i < 80; i++) 'x-number-$i': '$i'},
+      );
+      final result = await fixture.call('http_request', {
+        'url': '${server.url('/many')}',
+      }, here);
+      final shown = RegExp('^x-number-', multiLine: true);
+      expect(shown.allMatches(result.text).length, lessThanOrEqualTo(60));
+      expect(result.text, contains('\nNot shown: '));
+      expect(result.text, contains('x-number-79'));
+    });
+
     test('uploads a file of the workspace as a form, and asks', () async {
       server.text('/upload', 'ok');
       File('${fixture.workspace}/notes "a".txt').writeAsStringSync('tea\n');
