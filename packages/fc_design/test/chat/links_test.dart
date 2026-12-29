@@ -145,7 +145,20 @@ void main() {
       contains('Copy link: flutter.dev'),
     );
   });
-}
 
-/// Inside of the first word.
-const _inText = Offset(12, 10);
+  testWidgets('nothing in a text with links is without a name', (tester) async {
+    for (final text in [
+      '[The castle](https://a.example/b)',
+      'See [the castle](https://a.example/b) today.',
+      'See [the castle](https://a.example/b) and [the town](https://b.example/c).',
+    ]) {
+      await tester.pumpFcApp(
+        home: FcPage(
+          title: 'Page',
+          child: Center(child: FcMarkdown(text: text)),
+        ),
+      );
+      expect(tester.findObstacles(target: 0), isEmpty, reason: text);
+    }
+  });
+}

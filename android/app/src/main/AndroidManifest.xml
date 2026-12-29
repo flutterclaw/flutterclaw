@@ -200,10 +200,10 @@
             </intent-filter>
         </activity-alias>
 
-        <!-- Operates other apps. Off until the user asks for it in the app. -->
+        <!-- Operates other apps once the user has turned it on in the settings of the system.
+             Android 14 does not list a service there that appears after the installation. -->
         <service
             android:name=".screen.ScreenService"
-            android:enabled="false"
             android:exported="true"
             android:label="@string/screen_label"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
@@ -224,10 +224,9 @@
             android:taskAffinity=""
             android:theme="@style/ScreenWake" />
 
-        <!-- Reads notifications of other apps. Off until the user asks for it in the app. -->
+        <!-- Reads notifications of other apps once the user has turned it on there. -->
         <service
             android:name="ai.flutterclaw.fc_native.posted.PostedListener"
-            android:enabled="false"
             android:exported="true"
             android:label="@string/fc_posted_label"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">

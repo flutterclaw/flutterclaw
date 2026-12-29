@@ -9,6 +9,7 @@ import android.content.pm.PackageManager.MATCH_DISABLED_COMPONENTS
 import androidx.test.core.app.ApplicationProvider
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -39,6 +40,8 @@ class ManifestTest {
         )) {
             val found = packages.getServiceInfo(ComponentName(application, service), MATCH_DISABLED_COMPONENTS)
             assertEquals("android.permission.$permission", found.permission)
+            // One that is enabled later is missing on the page of Android 14.
+            assertTrue(found.enabled, service)
         }
     }
 
