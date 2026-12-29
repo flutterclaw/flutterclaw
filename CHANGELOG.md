@@ -66,6 +66,8 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   so are the temperature and the longest answer of each agent.
 - **Usage and cost** for each day, agent and model.
 - **Backups,** encrypted with a password if they hold keys.
+- **The right model for the moment.** “Think harder” or “don’t think” in a message holds for that answer, a cheaper model answers
+  on an almost empty battery while nobody waits in the app, and without internet a model of your own computer takes over. The answer says so.
 - **Accounts** for OpenRouter and ChatGPT by signing in with the browser, several keys per provider, and fallbacks.
 
 ### Changed

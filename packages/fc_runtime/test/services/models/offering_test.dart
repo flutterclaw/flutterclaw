@@ -45,8 +45,10 @@ void main() {
       moveToChina();
       expect(companies(), [
         'openrouter',
+        'nous',
         'deepseek',
         'groq',
+        'mistral',
         'ollama-cloud',
         'ollama',
       ]);
@@ -54,7 +56,7 @@ void main() {
 
     test('and cannot be connected', () async {
       moveToChina();
-      for (final id in ['anthropic', 'openai', 'gemini', 'mistral', 'nous']) {
+      for (final id in ['anthropic', 'openai', 'gemini', 'xai', 'bedrock']) {
         await expectLater(
           f.models.connect(id, apiKey: 'key'),
           refusedWith(RefusalReason.invalidParams),
@@ -135,7 +137,6 @@ void main() {
       '~openai/gpt-latest',
       'google/gemini-3.8-flash',
       'x-ai/grok-5',
-      'mistralai/devstral',
       'gpt-oss:20b',
       'gemma4:31b',
       'claude-sonnet-5-6',
@@ -153,6 +154,8 @@ void main() {
       'openrouter/auto',
       'openrouter/free',
       'novita/anything',
+      'mistralai/mistral-large-4-0',
+      'nousresearch/hermes-4-405b',
     ]) {
       expect(isModelNotOfferedInChina(id), isFalse, reason: id);
     }

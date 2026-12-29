@@ -25,7 +25,7 @@ final class TurnSound {
   /// Companies the user can be told to connect. Not all are offered in every
   /// country.
   String get _able => _turn.kernel.host.status.isInMainlandChina
-      ? 'Groq or OpenRouter'
+      ? 'Groq, Mistral or OpenRouter'
       : 'OpenAI, Groq, Mistral or Google Gemini';
 
   String get _nothingSetUp =>

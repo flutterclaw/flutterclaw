@@ -25,14 +25,28 @@ final class FakeAgents extends Fake implements AgentService {
 final class FakeModels extends Fake implements ModelService {
   FakeModels({this.catalog = const FakeCatalog()});
 
-  FakeCatalog catalog;
+  ModelCatalog catalog;
   ModelRef? model = fakeModel;
 
   @override
   List<ProviderView> providers = const [];
 
   @override
+  ModelRef? get defaultModel => model;
+
+  @override
   List<ModelRef> defaultFallbacks = [];
+
+  /// What the servers in the user's own network have. Others are out of reach.
+  final Map<String, List<ModelInfo>> reachable = {};
+
+  @override
+  Future<List<ModelInfo>> modelsOf(
+    String providerId, {
+    bool refresh = false,
+  }) async =>
+      reachable[providerId] ??
+      (throw const LlmException(LlmFailure.network, 'Out of reach.'));
 
   @override
   ModelRef? modelOf(AgentProfile agent) => agent.model ?? model;

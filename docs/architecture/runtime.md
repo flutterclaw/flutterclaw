@@ -130,6 +130,18 @@ One state machine runs every turn, for every surface:
 | 60 model calls (30 unattended) | Ask for a summary without tools |
 | Failure | A visible note with the reason and a "Continue" action; the error text never reaches the model |
 
+### Another model or effort for one turn
+
+- **Stand-ins** (`stand_in.dart`) go before the usual models of a turn, which stay as its fallbacks. Without a network it is a
+  model of the user's own server, asked for its models at that moment, so one out of reach is never chosen. On an almost
+  empty battery it is a cheaper one, among those the user has chosen and those recommended of the companies that read the
+  conversation anyway. It must use tools and read what the usual one can.
+- **Words of the owner** (`thinking/`) such as "think harder" set the effort of their turn, within what the model can and never
+  below what the user has set, except for "don't think". Only a request at the start or the end of a clause counts, and none
+  in quotes or code.
+
+Both are told with the answer (`AnswerNotes`).
+
 ### Files and recordings
 
 What came with a message is read once, as the first step of its turn, so that the

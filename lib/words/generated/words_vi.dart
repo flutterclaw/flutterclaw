@@ -1075,7 +1075,8 @@ class WordsVi extends Words {
       'Dùng được với OpenAI và xAI nếu bạn dùng khóa, và với Google và OpenRouter.';
 
   @override
-  String get accountsVoiceWhoInChina => 'Possible with Groq and OpenRouter.';
+  String get accountsVoiceWhoInChina =>
+      'Possible with Groq, Mistral and OpenRouter.';
 
   @override
   String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
@@ -4452,6 +4453,14 @@ class WordsVi extends Words {
   String chatAnsweredBy(String model) {
     return 'Trả lời bằng $model';
   }
+
+  @override
+  String get chatAnsweredBattery =>
+      'Cheaper, because the battery is almost empty';
+
+  @override
+  String get chatAnsweredOffline =>
+      'From your own network, because there is no internet';
 
   @override
   String chatAnsweredThinking(String effort) {
@@ -11308,6 +11317,12 @@ class WordsVi extends Words {
   String get settingsCallsBy => 'Tài khoản cho cuộc gọi';
 
   @override
+  String get settingsCallsModel => 'Model for calls';
+
+  @override
+  String get settingsCallsModelAutoText => 'The best one the account has';
+
+  @override
   String get settingsCallsVoice => 'Giọng nói trong cuộc gọi';
 
   @override
@@ -12138,6 +12153,13 @@ class WordsVi extends Words {
 
   @override
   String get settingsSetReachAlwaysMore => 'Tốn pin hơn';
+
+  @override
+  String get settingsSetCheaper => 'Cheaper model on an almost empty battery';
+
+  @override
+  String get settingsSetCheaperText =>
+      'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.';
 
   @override
   String get settingsSetReliability => 'Khả năng liên lạc với trợ lý';

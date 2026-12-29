@@ -144,6 +144,7 @@ void _mergeStep(Stretch into, Step stored, Step shown) {
       at: shown.text?.at ?? text.at,
       rowId: text.rowId,
       model: text.model ?? shown.text?.model,
+      standsInFor: text.standsInFor ?? shown.text?.standsInFor,
       effort: text.effort ?? shown.text?.effort,
       footer: text.footer ?? shown.text?.footer,
       // It can also be taken back.

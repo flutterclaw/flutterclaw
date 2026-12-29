@@ -76,9 +76,9 @@ final class ProviderInfo {
   /// Answers within limits before anybody pays.
   final bool isFreeToTry;
 
-  /// False for a company outside of China that offers its own models and has
-  /// no license there. Apple refused the app in that country over this
-  /// (guideline 5), so it is not offered to a phone there.
+  /// False for the companies without a license in China that made Apple refuse
+  /// the app there (guideline 5), so a phone there is not offered them. Others
+  /// were no reason for that and stay.
   final bool isOfferedInChina;
 }
 

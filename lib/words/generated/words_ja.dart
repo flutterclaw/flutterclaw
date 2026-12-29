@@ -1043,7 +1043,8 @@ class WordsJa extends Words {
       'OpenAIとxAI（キー使用時）、Google、OpenRouterで利用できます。';
 
   @override
-  String get accountsVoiceWhoInChina => 'Possible with Groq and OpenRouter.';
+  String get accountsVoiceWhoInChina =>
+      'Possible with Groq, Mistral and OpenRouter.';
 
   @override
   String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
@@ -4348,6 +4349,14 @@ class WordsJa extends Words {
   String chatAnsweredBy(String model) {
     return '$modelの回答';
   }
+
+  @override
+  String get chatAnsweredBattery =>
+      'Cheaper, because the battery is almost empty';
+
+  @override
+  String get chatAnsweredOffline =>
+      'From your own network, because there is no internet';
 
   @override
   String chatAnsweredThinking(String effort) {
@@ -11023,6 +11032,12 @@ class WordsJa extends Words {
   String get settingsCallsBy => '通話に使うアカウント';
 
   @override
+  String get settingsCallsModel => 'Model for calls';
+
+  @override
+  String get settingsCallsModelAutoText => 'The best one the account has';
+
+  @override
   String get settingsCallsVoice => '通話の声';
 
   @override
@@ -11830,6 +11845,13 @@ class WordsJa extends Words {
 
   @override
   String get settingsSetReachAlwaysMore => 'バッテリーをより多く使います';
+
+  @override
+  String get settingsSetCheaper => 'Cheaper model on an almost empty battery';
+
+  @override
+  String get settingsSetCheaperText =>
+      'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.';
 
   @override
   String get settingsSetReliability => 'エージェントへのつながりやすさ';

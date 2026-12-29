@@ -1831,7 +1831,7 @@ abstract class Words {
   /// Takes the place of accountsVoiceWho on a phone in mainland China. Must not name other companies
   ///
   /// In en, this message translates to:
-  /// **'Possible with Groq and OpenRouter.'**
+  /// **'Possible with Groq, Mistral and OpenRouter.'**
   String get accountsVoiceWhoInChina;
 
   /// Takes the place of accountsPicturesWho on a phone in mainland China. Must not name other companies
@@ -7257,6 +7257,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Answered by {model}'**
   String chatAnsweredBy(String model);
+
+  /// Below an answer, after chatAnsweredBy: why this model answered and not the usual one
+  ///
+  /// In en, this message translates to:
+  /// **'Cheaper, because the battery is almost empty'**
+  String get chatAnsweredBattery;
+
+  /// Below an answer, after chatAnsweredBy: why this model answered and not the usual one
+  ///
+  /// In en, this message translates to:
+  /// **'From your own network, because there is no internet'**
+  String get chatAnsweredOffline;
 
   /// Below an answer for which the message asked for more or less thought. effort is how much it thought, such as “High” or “Off”
   ///
@@ -18136,6 +18148,18 @@ abstract class Words {
   /// **'Account for calls'**
   String get settingsCallsBy;
 
+  /// Row and title. Which AI model of the account holds live calls
+  ///
+  /// In en, this message translates to:
+  /// **'Model for calls'**
+  String get settingsCallsModel;
+
+  /// No description provided for @settingsCallsModelAutoText.
+  ///
+  /// In en, this message translates to:
+  /// **'The best one the account has'**
+  String get settingsCallsModelAutoText;
+
   /// No description provided for @settingsCallsVoice.
   ///
   /// In en, this message translates to:
@@ -19557,6 +19581,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Needs more battery'**
   String get settingsSetReachAlwaysMore;
+
+  /// Setting that is on or off
+  ///
+  /// In en, this message translates to:
+  /// **'Cheaper model on an almost empty battery'**
+  String get settingsSetCheaper;
+
+  /// No description provided for @settingsSetCheaperText.
+  ///
+  /// In en, this message translates to:
+  /// **'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.'**
+  String get settingsSetCheaperText;
 
   /// Row and title. Whether the phone stays awake to answer at once, or saves battery
   ///

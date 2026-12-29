@@ -157,6 +157,7 @@ abstract base class TextWriter {
     DateTime? at,
     int? rowId,
     String? model,
+    String? standsInFor,
     String? effort,
     String? footer,
   }) {
@@ -189,6 +190,7 @@ abstract base class TextWriter {
       end: end,
       rowId: rowId,
       model: model,
+      standsInFor: standsInFor,
       effort: effort,
       footer: footer,
     );

@@ -111,6 +111,9 @@ such margin, because the system has smoothed them already.
 | Text of an answer goes to clients every | 60 ms | 60 ms | 100 ms |
 | Lists of MCP servers that are only old | refreshed | refreshed | kept |
 
+At 10 % and below, without a charger, a turn that nobody waits for in the app gets a cheaper model that can do the same
+(`engine/stand_in.dart`), unless `energy.cheaper_model` is off.
+
 The availability mode above (`energy.mode`) decides whether the phone can be
 reached, and nothing else. It does not change the level. Who wants the app to do
 less turns on the battery saver of the phone, which the app follows.

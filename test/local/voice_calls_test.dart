@@ -59,6 +59,8 @@ void main() {
     final setup = await next(calls.setup, (setup) => setup.voices.isNotEmpty);
     expect(setup.providers, ['fake']);
     expect(setup.voices, ['Kore', 'Puck']);
+    expect(setup.models, [(provider: 'fake', id: 'live', name: 'Live')]);
+    expect(setup.model, isNull);
     expect(setup.chosen, CallChoice.automatic);
     expect(setup.voice, isNull);
     expect(await calls.canCall(agentId: 'default'), isTrue);
@@ -81,6 +83,11 @@ void main() {
     await next(calls.setup, (setup) => setup.voice == 'Puck');
     expect(calls.setup.value.chosen, const CallChoice('fake'));
     expect(stored(), {'provider': 'fake', 'voice': 'Puck'});
+    await calls.chooseModel('live');
+    await next(calls.setup, (setup) => setup.model == 'live');
+    expect(await calls.canCall(agentId: 'default'), isTrue);
+    await calls.chooseModel(null);
+    await next(calls.setup, (setup) => setup.model == null);
     await calls.choose(CallChoice.automatic);
     await calls.chooseVoice(null);
     await next(calls.setup, (setup) => setup.voice == null);

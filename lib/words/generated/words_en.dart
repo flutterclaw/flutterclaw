@@ -1071,7 +1071,8 @@ class WordsEn extends Words {
       'Possible with OpenAI and xAI if you use a key, and with Google and OpenRouter.';
 
   @override
-  String get accountsVoiceWhoInChina => 'Possible with Groq and OpenRouter.';
+  String get accountsVoiceWhoInChina =>
+      'Possible with Groq, Mistral and OpenRouter.';
 
   @override
   String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
@@ -4464,6 +4465,14 @@ class WordsEn extends Words {
   String chatAnsweredBy(String model) {
     return 'Answered by $model';
   }
+
+  @override
+  String get chatAnsweredBattery =>
+      'Cheaper, because the battery is almost empty';
+
+  @override
+  String get chatAnsweredOffline =>
+      'From your own network, because there is no internet';
 
   @override
   String chatAnsweredThinking(String effort) {
@@ -11348,6 +11357,12 @@ class WordsEn extends Words {
   String get settingsCallsBy => 'Account for calls';
 
   @override
+  String get settingsCallsModel => 'Model for calls';
+
+  @override
+  String get settingsCallsModelAutoText => 'The best one the account has';
+
+  @override
   String get settingsCallsVoice => 'Voice in calls';
 
   @override
@@ -12182,6 +12197,13 @@ class WordsEn extends Words {
 
   @override
   String get settingsSetReachAlwaysMore => 'Needs more battery';
+
+  @override
+  String get settingsSetCheaper => 'Cheaper model on an almost empty battery';
+
+  @override
+  String get settingsSetCheaperText =>
+      'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.';
 
   @override
   String get settingsSetReliability => 'How well agents can be reached';

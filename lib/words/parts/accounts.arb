@@ -375,7 +375,7 @@
   "@accountsMediaGone": {"description": "State of the rows for voice notes and pictures. This: turning recordings into text, or making pictures. company is the AI provider the user has chosen for it", "placeholders": {"company": {"type": "String"}}},
   "accountsVoiceWho": "Possible with OpenAI if you use a key, and with Groq, Mistral, Google and OpenRouter.",
   "accountsPicturesWho": "Possible with OpenAI and xAI if you use a key, and with Google and OpenRouter.",
-  "accountsVoiceWhoInChina": "Possible with Groq and OpenRouter.",
+  "accountsVoiceWhoInChina": "Possible with Groq, Mistral and OpenRouter.",
   "@accountsVoiceWhoInChina": {"description": "Takes the place of accountsVoiceWho on a phone in mainland China. Must not name other companies"},
   "accountsPicturesWhoInChina": "Possible with OpenRouter.",
   "@accountsPicturesWhoInChina": {"description": "Takes the place of accountsPicturesWho on a phone in mainland China. Must not name other companies"}

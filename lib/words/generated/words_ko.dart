@@ -1041,7 +1041,8 @@ class WordsKo extends Words {
       '키를 사용하는 OpenAI와 xAI, 그리고 Google, OpenRouter에서 가능해요.';
 
   @override
-  String get accountsVoiceWhoInChina => 'Possible with Groq and OpenRouter.';
+  String get accountsVoiceWhoInChina =>
+      'Possible with Groq, Mistral and OpenRouter.';
 
   @override
   String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
@@ -4348,6 +4349,14 @@ class WordsKo extends Words {
   String chatAnsweredBy(String model) {
     return '$model의 답변';
   }
+
+  @override
+  String get chatAnsweredBattery =>
+      'Cheaper, because the battery is almost empty';
+
+  @override
+  String get chatAnsweredOffline =>
+      'From your own network, because there is no internet';
 
   @override
   String chatAnsweredThinking(String effort) {
@@ -11027,6 +11036,12 @@ class WordsKo extends Words {
   String get settingsCallsBy => '통화에 쓸 계정';
 
   @override
+  String get settingsCallsModel => 'Model for calls';
+
+  @override
+  String get settingsCallsModelAutoText => 'The best one the account has';
+
+  @override
   String get settingsCallsVoice => '통화 음성';
 
   @override
@@ -11836,6 +11851,13 @@ class WordsKo extends Words {
 
   @override
   String get settingsSetReachAlwaysMore => '배터리를 더 써요';
+
+  @override
+  String get settingsSetCheaper => 'Cheaper model on an almost empty battery';
+
+  @override
+  String get settingsSetCheaperText =>
+      'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.';
 
   @override
   String get settingsSetReliability => '에이전트에 얼마나 잘 연결되는지';

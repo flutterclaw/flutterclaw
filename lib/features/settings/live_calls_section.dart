@@ -52,6 +52,39 @@ class _LiveCallsSectionState extends ConsumerState<LiveCallsSection>
     await act(() => _calls.choose(picked.value));
   }
 
+  Future<void> _chooseModel() async {
+    final words = context.words;
+    final setup = _calls.setup.value;
+    final picked = await showChoiceSheet<String?>(
+      context,
+      title: words.settingsCallsModel,
+      chosen: setup.model,
+      choices: [
+        (
+          value: null,
+          title: words.settingsCallsAuto,
+          subtitle: words.settingsCallsModelAutoText,
+        ),
+        for (final (:id, :name) in _modelsOf(setup))
+          (value: id, title: name, subtitle: null),
+      ],
+    );
+    if (picked == null || !mounted) return;
+    await act(() => _calls.chooseModel(picked.value));
+  }
+
+  /// Several accounts can have the same model.
+  static Iterable<({String id, String name})> _modelsOf(CallSetup setup) => {
+    for (final (provider: _, :id, :name) in setup.models) (id: id, name: name),
+  };
+
+  /// One that was typed in or came from an older version may not be listed.
+  static String? _nameOf(CallSetup setup) => switch (setup.model) {
+    null => null,
+    final id =>
+      _modelsOf(setup).where((model) => model.id == id).firstOrNull?.name ?? id,
+  };
+
   Future<void> _chooseVoice() async {
     final words = context.words;
     final setup = _calls.setup.value;
@@ -117,6 +150,13 @@ class _LiveCallsSectionState extends ConsumerState<LiveCallsSection>
           busy: isBusy(),
           onTap: _choose,
         ),
+        if (setup.models.isNotEmpty && chosen != CallChoice.never)
+          FcRow(
+            icon: FcIcon.model,
+            title: words.settingsCallsModel,
+            value: _nameOf(setup) ?? words.settingsCallsAuto,
+            onTap: _chooseModel,
+          ),
         if (setup.voices.isNotEmpty && chosen != CallChoice.never)
           FcRow(
             icon: FcIcon.speaker,

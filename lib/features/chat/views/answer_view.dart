@@ -46,6 +46,11 @@ class AnswerView extends StatelessWidget {
   static String? _how(Words words, AgentReply reply) {
     final parts = [
       if (reply.model case final model?) words.chatAnsweredBy(model),
+      ...switch (reply.standsInFor) {
+        'battery' => [words.chatAnsweredBattery],
+        'offline' => [words.chatAnsweredOffline],
+        _ => const <String>[],
+      },
       if (reply.effort case final effort?)
         words.chatAnsweredThinking(words.effort(effort)),
     ];

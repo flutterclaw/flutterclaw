@@ -7,7 +7,7 @@ import 'matching.dart';
 /// Companies without a license in mainland China, in the other words of pages:
 /// a search does not show them there.
 final RegExp _notNamedInChina = RegExp(
-  'openai|anthropic|google|claude|chatgpt|gemini|grok|mistral|bedrock|谷歌',
+  'openai|anthropic|google|claude|chatgpt|gemini|grok|bedrock|谷歌',
   caseSensitive: false,
 );
 

@@ -5,7 +5,7 @@ import 'package:flutterclaw/app/parts/mark.dart';
 import 'accounts_world.dart';
 
 /// Companies without a license in mainland China.
-final _named = RegExp('OpenAI|Anthropic|Google|Gemini|Claude|Grok|Mistral');
+final _named = RegExp('OpenAI|Anthropic|Google|Gemini|Claude|Grok|xAI|Bedrock');
 
 const _empty = Place(
   covers: [

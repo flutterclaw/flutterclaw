@@ -82,6 +82,9 @@ final class Turn {
   /// turns out to answer nothing.
   final List<ModelRef> models;
 
+  /// The first of [models], when it is not the usual one.
+  ({ModelRef model, StandInReason reason})? standIn;
+
   /// Model calls this turn may make.
   final int maxCalls;
 
@@ -230,12 +233,16 @@ final class Turn {
 
   /// What an answer of [model] is shown with, when it did not come to be as
   /// usual.
-  AnswerNotes? notesFor(ModelRef? model) => model == null || askedEffort == null
-      ? null
-      : AnswerNotes(
-          model: kernel.models.info(model).name ?? model.model,
-          effort: askedEffort,
-        );
+  AnswerNotes? notesFor(ModelRef? model) {
+    if (model == null) return null;
+    final reason = standIn?.model == model ? standIn!.reason : null;
+    if (reason == null && askedEffort == null) return null;
+    return AnswerNotes(
+      model: kernel.models.info(model).name ?? model.model,
+      standsInFor: reason,
+      effort: askedEffort,
+    );
+  }
 
   /// Ends with the only [TurnCompleted] of the turn.
   void complete(

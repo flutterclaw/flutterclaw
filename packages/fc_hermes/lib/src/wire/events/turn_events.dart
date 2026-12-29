@@ -76,6 +76,7 @@ final class MessageCompleteEvent extends HermesEvent {
       ),
       runtimeFooter = json.text('runtime_footer'),
       model = json.object('answered')?.text('model'),
+      standsInFor = json.object('answered')?.text('stands_in_for'),
       effort = json.object('answered')?.text('effort'),
       status = _status(json),
       outcome = json.text('outcome'),
@@ -109,8 +110,10 @@ final class MessageCompleteEvent extends HermesEvent {
   /// server is set to add one. The stored row has it beside its text as well.
   final String? runtimeFooter;
 
-  /// Ours: who answered and how hard it thought, when that was not as usual.
+  /// Ours: who answered, why it was not the usual model and how hard it
+  /// thought, when that was not as usual.
   final String? model;
+  final String? standsInFor;
   final String? effort;
   final TurnStatus status;
   final String? outcome;

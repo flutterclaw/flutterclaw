@@ -119,6 +119,11 @@ final class SettingLook {
         ),
       ],
     ),
+    'energy.cheaper_model' => SettingLook(
+      place: SettingPlace.phone,
+      title: words.settingsSetCheaper,
+      description: words.settingsSetCheaperText,
+    ),
     Reliability.path => SettingLook(
       place: SettingPlace.phone,
       title: words.settingsSetReliability,

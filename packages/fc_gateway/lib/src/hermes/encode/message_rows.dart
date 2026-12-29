@@ -49,7 +49,7 @@ JsonMap? _displayMetadata(MessageRecord message, List<ProviderView> providers) {
   // that did not come to be as usual did.
   final data = {
     if (message.finish == 'interrupted') 'interrupted': true,
-    for (final key in const ['delivery', 'model', 'effort'])
+    for (final key in const ['delivery', 'model', 'stands_in_for', 'effort'])
       key: ?message.displayData[key],
   };
   return data.isEmpty ? null : data;

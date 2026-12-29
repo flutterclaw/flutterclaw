@@ -1019,7 +1019,8 @@ class WordsZh extends Words {
       '可使用 OpenAI 和 xAI（需用密钥），以及 Google 和 OpenRouter。';
 
   @override
-  String get accountsVoiceWhoInChina => 'Possible with Groq and OpenRouter.';
+  String get accountsVoiceWhoInChina =>
+      'Possible with Groq, Mistral and OpenRouter.';
 
   @override
   String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
@@ -4270,6 +4271,14 @@ class WordsZh extends Words {
   String chatAnsweredBy(String model) {
     return '由 $model 回答';
   }
+
+  @override
+  String get chatAnsweredBattery =>
+      'Cheaper, because the battery is almost empty';
+
+  @override
+  String get chatAnsweredOffline =>
+      'From your own network, because there is no internet';
 
   @override
   String chatAnsweredThinking(String effort) {
@@ -10851,6 +10860,12 @@ class WordsZh extends Words {
   String get settingsCallsBy => '通话使用的账户';
 
   @override
+  String get settingsCallsModel => 'Model for calls';
+
+  @override
+  String get settingsCallsModelAutoText => 'The best one the account has';
+
+  @override
   String get settingsCallsVoice => '通话中的声音';
 
   @override
@@ -11636,6 +11651,13 @@ class WordsZh extends Words {
 
   @override
   String get settingsSetReachAlwaysMore => '更耗电';
+
+  @override
+  String get settingsSetCheaper => 'Cheaper model on an almost empty battery';
+
+  @override
+  String get settingsSetCheaperText =>
+      'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.';
 
   @override
   String get settingsSetReliability => '智能体的可访问程度';

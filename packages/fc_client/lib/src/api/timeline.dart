@@ -158,6 +158,7 @@ final class AgentReply extends TimelineItem {
     this.files = const [],
     this.end = ReplyEnd.complete,
     this.model,
+    this.standsInFor,
     this.effort,
     this.footer,
     this.delivery,
@@ -176,6 +177,10 @@ final class AgentReply extends TimelineItem {
 
   /// What wrote it, if that is not the usual one of the chat.
   final String? model;
+
+  /// Why [model] took the place of the usual one: `battery` when that is almost
+  /// empty, `offline` without a network. A machine may name others.
+  final String? standsInFor;
 
   /// How hard it was asked to think, such as `high`, when the words of the
   /// message asked for it.

@@ -27,8 +27,6 @@ final List<ProviderInfo> knownProviderInfos = List.unmodifiable([
     keyUrl: Uri.parse('https://portal.nousresearch.com/'),
     billingUrl: Uri.parse('https://portal.nousresearch.com/billing'),
     defaultModel: 'z-ai/glm-5.3',
-    // An American lab that sells its own Hermes models.
-    isOfferedInChina: false,
   ),
   ProviderInfo(
     id: 'chatgpt',
@@ -136,8 +134,6 @@ final List<ProviderInfo> knownProviderInfos = List.unmodifiable([
     keyUrl: Uri.parse('https://console.mistral.ai/api-keys'),
     billingUrl: Uri.parse('https://admin.mistral.ai/organization/billing'),
     defaultModel: 'mistral-large-4',
-    // Mistral, a French company with models of its own.
-    isOfferedInChina: false,
   ),
   ProviderInfo(
     id: 'ollama-cloud',
@@ -181,10 +177,8 @@ final List<ProviderInfo> knownProviderInfos = List.unmodifiable([
 bool isModelNotOfferedInChina(String id) => _notInChina.hasMatch(id);
 
 final RegExp _notInChina = RegExp(
-  r'^~?(openai|anthropic|google|x-ai|xai|mistralai|mistral|nousresearch|'
-  r'nous|amazon)/|(^|[/.:~-])(gpt|chatgpt|claude|gemini|gemma|grok|mistral|'
-  r'mixtral|ministral|magistral|devstral|codestral|pixtral|voxtral|nous|nova)'
-  r'(?![a-z])',
+  r'^~?(openai|anthropic|google|x-ai|xai|amazon)/|'
+  r'(^|[/.:~-])(gpt|chatgpt|claude|gemini|gemma|grok|nova)(?![a-z])',
   caseSensitive: false,
 );
 

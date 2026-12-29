@@ -290,6 +290,7 @@ final class LiveTurn {
         at: now,
         rowId: event.assistantRowId,
         model: event.model,
+        standsInFor: event.standsInFor,
         effort: event.effort,
         footer: event.runtimeFooter,
       );
