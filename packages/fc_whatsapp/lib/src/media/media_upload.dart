@@ -34,7 +34,7 @@ Future<MediaMessage> uploadMedia(
   required DateTime now,
 }) async {
   final key = randomBytes(32);
-  final sealed = await _seal(upload, MediaKeys(key, upload.kind));
+  final sealed = await sealFile(upload, MediaKeys(key, upload.kind));
   cancel.throwIfCancelled();
   final (url, path) = await _bring(net, hosts, upload.kind, sealed, cancel);
   return MediaMessage(
@@ -63,9 +63,15 @@ Future<MediaMessage> uploadMedia(
   );
 }
 
-typedef _Sealed = ({Uint8List bytes, Uint8List hash, Uint8List encryptedHash});
+/// An encrypted file, with the MAC at its end.
+typedef SealedFile = ({
+  Uint8List bytes,
+  Uint8List hash,
+  Uint8List encryptedHash,
+});
 
-Future<_Sealed> _seal(WaUpload upload, MediaKeys keys) async {
+/// Encrypts the content of [upload].
+Future<SealedFile> sealFile(WaUpload upload, MediaKeys keys) async {
   final WaUpload(:content) = upload;
   final cipher = AesCbcEncrypter(keys.cipher, keys.iv);
   final mac = RunningHash.hmac(keys.mac)..add(keys.iv);
@@ -108,7 +114,7 @@ Future<(String?, String)> _bring(
   MediaNet net,
   MediaHosts hosts,
   WaFileKind kind,
-  _Sealed sealed,
+  SealedFile sealed,
   CancelToken cancel,
 ) async {
   final token = base64Url.encode(sealed.encryptedHash).replaceAll('=', '');

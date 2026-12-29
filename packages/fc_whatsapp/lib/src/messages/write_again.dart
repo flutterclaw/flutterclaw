@@ -29,27 +29,46 @@ final class WriteAgain {
   /// How often for one message and device.
   static const maxAttempts = 5;
 
+  /// How many messages one receipt can ask for.
+  static const _atOnce = 100;
+
   final GroupKeyCare _keyCare;
   final Latest<String, int> _attempts = Latest(1000);
 
   /// Answers [receipt], which has the type `retry`.
   Future<void> answer(WaLine line, KeyBundles bundles, WaNode receipt) async {
-    final id = receipt['id'];
     final device = receipt.address('participant') ?? receipt.address('from');
-    final sent = id == null ? null : line.db.sent.find(id);
-    if (sent == null || device == null || !_isRecipient(line, sent, device)) {
-      _log.info('Somebody asked for a message that was not for them');
-      return;
+    if (device == null) return;
+    final wanted = <(SentMessage, int)>[];
+    for (final id in _idsIn(receipt)) {
+      final sent = line.db.sent.find(id);
+      if (sent == null || !_isRecipient(line, sent, device)) {
+        _log.info('Somebody asked for a message that was not for them');
+        continue;
+      }
+      final name = '$id ${line.db.people.mainOf(device).jid}';
+      final attempt = (_attempts[name] ?? 0) + 1;
+      if (attempt > maxAttempts) continue;
+      _attempts[name] = attempt;
+      wanted.add((sent, attempt));
     }
-    final name = '$id ${line.db.people.mainOf(device).jid}';
-    final attempt = (_attempts[name] ?? 0) + 1;
-    if (attempt > maxAttempts) return;
-    _attempts[name] = attempt;
+    if (wanted.isEmpty) return;
     if (!await _hasSession(line, bundles, device, receipt)) return;
-    if (!line.connection.isOpen) return;
-    final count = receipt.child('retry')?.number('count') ?? attempt;
-    line.connection.send(_again(line, sent, device, count));
+    final count = receipt.child('retry')?.number('count');
+    for (final (sent, attempt) in wanted) {
+      if (!line.connection.isOpen) return;
+      line.connection.send(_again(line, sent, device, count ?? attempt));
+    }
   }
+
+  /// Like any receipt it can be for several messages.
+  static Set<String> _idsIn(WaNode receipt) => {
+    ?receipt['id'],
+    for (final item
+        in receipt.child('list')?.childrenNamed('item').take(_atOnce) ??
+            const <WaNode>[])
+      ?item['id'],
+  };
 
   static bool _isRecipient(WaLine line, SentMessage sent, WaAddress device) {
     final people = line.db.people;
@@ -90,13 +109,11 @@ final class WriteAgain {
     final sealed = line.db.transaction(() {
       final bytes = chat.isGroup
           ? _withGroupKey(line, chat, device, sent.message)
-          : isOurs
-          ? forOwnDevices(chat, message)
           : sent.message;
       return sealFor(
         line,
         [device],
-        (_) => bytes,
+        (_) => isOurs ? wrapped(chat, bytes, message.contextInfo) : bytes,
         attributes: {...encAttributes(message), 'count': '$count'},
       );
     });

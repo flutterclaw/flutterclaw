@@ -1,4 +1,6 @@
 import 'package:fc_whatsapp/src/api/closed.dart';
+import 'package:fc_whatsapp/src/proto/message.dart';
+import 'package:fc_whatsapp/src/proto/message_control.dart';
 import 'package:fc_whatsapp/src/wire/address.dart';
 import 'package:fc_whatsapp/src/wire/node.dart';
 import 'package:test/test.dart';
@@ -37,9 +39,43 @@ void main() {
         'recipient': world.benjamin.address.jid,
         'type': 'sender',
       });
-      expect(heard('presence'), isEmpty);
     },
   );
+
+  test(
+    'people see the name of the owner, and never that they are there',
+    () async {
+      await world.until(() => heard('presence').isNotEmpty);
+      expect(heard('presence').single.attributes, {'type': 'unavailable'});
+
+      world.eva.phone.say(world.benjamin.address, 'one');
+      await world.until(() => heard('presence').length == 2);
+      const named = {'type': 'unavailable', 'name': 'Eva'};
+      expect(heard('presence').last.attributes, named);
+
+      // Once is enough, and the next connection knows it from the beginning.
+      world.eva.phone.say(world.benjamin.address, 'two');
+      world.benjamin.phone.say(world.eva.address, 'three');
+      await eva.has(3);
+      expect(heard('presence'), hasLength(2));
+      await eva.stop();
+      await eva.phone.online();
+      await world.until(() => heard('presence').isNotEmpty);
+      expect(heard('presence').single.attributes, named);
+    },
+  );
+
+  test('the past of the account is confirmed twice', () async {
+    final id = world.eva.phone.write(
+      world.eva.address,
+      const Message(protocol: ProtocolPart(kind: ProtocolKind.historySync)),
+    );
+    await world.until(() => heard('receipt').length == 2);
+    expect(heard('receipt').map((one) => (one['id'], one['type'])), [
+      (id, 'sender'),
+      (id, 'hist_sync'),
+    ]);
+  });
 
   test('what was read is said in one receipt for each person', () async {
     world.server.writesWithLid = true;
@@ -113,7 +149,7 @@ void main() {
     await world.until(() => heard('chatstate').length == 2);
     final [writing, recording] = heard('chatstate');
     expect(writing['to'], world.benjamin.address.jid);
-    expect(writing['from'], world.eva.address.jid);
+    expect(writing['from'], world.eva.linked.single.address.jid);
     expect(writing.child('composing')!['media'], isNull);
     expect(recording.child('composing')!['media'], 'audio');
   });

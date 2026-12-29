@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:fc_whatsapp/src/proto/message.dart';
 import 'package:fc_whatsapp/src/wire/node.dart';
 import 'package:fc_whatsapp/testing.dart';
@@ -150,6 +152,103 @@ void main() {
     await ben.has(3);
     expect(ben.texts, ['one', 'two', 'three']);
     expect(ben.messages[1].key.chat, trip.id.chatId);
+  });
+
+  test('one receipt can ask for several messages', () async {
+    final eva = await world.talker();
+    final ben = world.benjamin.phone;
+    await eva.say(world.benjamin.address, 'one');
+    ben.say(world.eva.address, 'the session is settled');
+    await eva.has(1);
+    ben.forgetSessions();
+    for (final id in ['A', 'B', 'C']) {
+      await eva.say(world.benjamin.address, id, id: id);
+    }
+    expect(ben.unreadable, ['A', 'B', 'C']);
+    world.server.deliver(
+      world.eva.linked.single,
+      WaNode(
+        'receipt',
+        attributes: {
+          'id': 'A',
+          'from': world.benjamin.address.jid,
+          'type': 'retry',
+        },
+        children: const [
+          WaNode('retry', attributes: {'count': '2', 'id': 'A'}),
+          WaNode(
+            'list',
+            children: [
+              WaNode('item', attributes: {'id': 'B'}),
+              WaNode('item', attributes: {'id': 'C'}),
+              WaNode('item', attributes: {'id': 'unknown'}),
+              WaNode('item'),
+            ],
+          ),
+        ],
+      ),
+    );
+    await world.until(() => ben.received.length == 4);
+    expect(ben.received.skip(1).map((one) => one.id), ['A', 'B', 'C']);
+  });
+
+  test('the phone of the owner gets a message to a group again', () async {
+    final trip = world.server.addGroup('Trip', [world.eva, world.benjamin]);
+    final eva = await world.talker();
+    final phone = world.eva.phone;
+    await eva.say(trip.id, 'one');
+    phone.forgetSessions();
+    await eva.say(trip.id, 'two', id: 'SECOND');
+    expect(phone.unreadable, ['SECOND']);
+    world.server.deliver(
+      world.eva.linked.single,
+      WaNode(
+        'receipt',
+        attributes: {
+          'id': 'SECOND',
+          'from': trip.id.jid,
+          'participant': world.eva.lidAddress.jid,
+          'type': 'retry',
+        },
+        children: const [
+          WaNode('retry', attributes: {'count': '2', 'id': 'SECOND'}),
+        ],
+      ),
+    );
+    await world.until(() => phone.received.length == 2);
+    // It is told that a device of its owner wrote it, as for any other chat.
+    expect(phone.received.last.isWrapped, isTrue);
+    expect(phone.received.last.chat, trip.id);
+    await eva.say(trip.id, 'three');
+    expect(phone.received.last.message.content.text, 'three');
+  });
+
+  test('a receipt says only what is known', () async {
+    final eva = await world.talker();
+    // The encryption of a version that does not exist yet.
+    world.server.deliver(
+      world.eva.linked.single,
+      WaNode(
+        'message',
+        attributes: {
+          'id': 'FUTURE',
+          'from': world.benjamin.address.jid,
+          'type': 'text',
+          't': '${world.time.clock.now().millisecondsSinceEpoch ~/ 1000}',
+        },
+        children: [
+          WaNode.bytes(
+            'enc',
+            Uint8List(80)..[0] = 0x44,
+            attributes: const {'v': '2', 'type': 'msg'},
+          ),
+        ],
+      ),
+    );
+    await world.until(() => receipts('retry').isNotEmpty);
+    expect(eva.messages, isEmpty);
+    final retry = receipts('retry').single.child('retry')!;
+    expect(retry.attributes, isNot(contains('error')));
   });
 
   test('nobody gets a message that was for somebody else', () async {

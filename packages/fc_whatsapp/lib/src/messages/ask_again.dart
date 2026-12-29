@@ -56,9 +56,9 @@ final class AskAgain {
             attributes: {
               'count': '$attempt',
               'id': id,
-              't': stanza['t'] ?? '0',
+              't': ?stanza['t'],
               'v': '1',
-              'error': '${_reasonOf(trouble)}',
+              'error': ?_reasonOf(trouble)?.toString(),
             },
           ),
           WaNode.bytes('registration', _registration(line)),
@@ -119,12 +119,13 @@ final class AskAgain {
     );
   }
 
-  /// The numbers by which WhatsApp counts what went wrong.
-  static int _reasonOf(SignalTrouble trouble) => switch (trouble) {
+  /// The numbers by which WhatsApp counts what went wrong. Null for what it has
+  /// none for.
+  static int? _reasonOf(SignalTrouble trouble) => switch (trouble) {
     SignalTrouble.noSession || SignalTrouble.noGroupKey => 1,
     SignalTrouble.noPreKey => 3,
     SignalTrouble.tooFarAhead => 6,
     SignalTrouble.damaged => 7,
-    SignalTrouble.duplicate || SignalTrouble.unsupported => 0,
+    SignalTrouble.duplicate || SignalTrouble.unsupported => null,
   };
 }

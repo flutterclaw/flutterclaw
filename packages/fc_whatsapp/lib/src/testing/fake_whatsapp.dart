@@ -90,6 +90,9 @@ final class FakeWhatsAppServer {
   /// The next messages are refused with these numbers.
   final List<int> messageRefusals = [];
 
+  /// What it says about the devices of a chat in place of the truth.
+  String? hash;
+
   /// Whether messages get lost on their way to the server.
   bool losesMessages = false;
 

@@ -19,6 +19,7 @@ import '../wire/address.dart';
 import '../wire/node.dart';
 import 'fan_out.dart';
 import 'group_key_care.dart';
+import 'latest.dart';
 import 'not_sent.dart';
 import 'stanza_parts.dart';
 
@@ -55,6 +56,10 @@ final class MessageSender {
   final TrustTokens _tokens;
   final GroupKeyCare _keyCare;
 
+  /// What the server said about the devices of a chat when they were asked for
+  /// again. If it still says so, asking once more changes nothing.
+  final Latest<WaAddress, String> _doubts = Latest(1000);
+
   /// Sends [message] to [chat] and gives the time at which the server took it.
   ///
   /// Throws a [WaNotSent] once it may have left. Before that it throws whatever
@@ -79,15 +84,20 @@ final class MessageSender {
       }
       rethrow;
     }
-    return _taken(ack, ready);
+    return _taken(chat, ack, ready);
   }
 
-  DateTime _taken(WaNode ack, _Ready ready) {
+  DateTime _taken(WaAddress chat, WaNode ack, _Ready ready) {
     final code = ack.number('error');
     final theirs = ack['phash'];
-    if (code != null || theirs != null && theirs != ready.hash) {
-      // The server knows other devices, or the person is not there any more.
-      ready.lookAgain();
+    final isSame = theirs == null || theirs == ready.hash;
+    final isDoubted = !isSame && theirs != _doubts[chat];
+    // The server knows other devices, or the person is not there any more.
+    if (code != null || isDoubted) ready.lookAgain();
+    if (isSame) {
+      _doubts.remove(chat);
+    } else {
+      _doubts[chat] = theirs;
     }
     if (code != null) {
       _log.info('The server refused a message: $code');
@@ -182,7 +192,8 @@ final class MessageSender {
       if (others.isEmpty) throw const WaNotSent(WaRefusal.noRecipient);
       final keyless = _line.groupKeys.withoutKey(group, others);
       await _bundles.prepare(keyless, cancel: cancel);
-      final keys = await _keysFor(group, me, keyless, version);
+      final attributes = encAttributes(message);
+      final keys = await _keysFor(group, me, keyless, version, attributes);
       _mayLeave(cancel);
       // Somebody left while this was waiting, and would be able to read it.
       if (keys == null || version != _keyCare.versionOf(group)) continue;
@@ -207,7 +218,7 @@ final class MessageSender {
           children: [
             if (keys.parts.isNotEmpty)
               WaNode('participants', children: keys.nodes),
-            encOf('skmsg', forGroup, attributes: encAttributes(message)),
+            encOf('skmsg', forGroup, attributes: attributes),
             if (keys.needsIdentity) ?identityNode(_line),
           ],
         ),
@@ -227,13 +238,15 @@ final class MessageSender {
     throw const WaNotSent(WaRefusal.offline);
   }
 
-  /// The key of this device for each of [devices]. Null when it is not the key any
-  /// more before all have it.
+  /// The key of this device for each of [devices], with the [attributes] of the
+  /// message that it goes along with. Null when it is not the key any more before
+  /// all have it.
   Future<SealedParts?> _keysFor(
     WaAddress group,
     WaAddress me,
     List<WaAddress> devices,
     int version,
+    Map<String, String> attributes,
   ) async {
     if (version != _keyCare.versionOf(group)) return null;
     final parts = <WaAddress, WaNode>{};
@@ -246,7 +259,7 @@ final class MessageSender {
     ).toBytes();
     for (final some in slicesOf(devices, _atOnce)) {
       final sealed = _line.db.transaction(
-        () => sealFor(_line, some, (_) => key),
+        () => sealFor(_line, some, (_) => key, attributes: attributes),
       );
       parts.addAll(sealed.parts);
       needsIdentity |= sealed.needsIdentity;

@@ -169,7 +169,7 @@ final class Talk {
         WaNode(
           'chatstate',
           attributes: {
-            'from': _line.meIn(isLid: chat.isLid).bare.jid,
+            'from': _line.meIn(isLid: chat.isLid).jid,
             'to': chat.jid,
           },
           children: [

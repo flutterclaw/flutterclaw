@@ -14,6 +14,7 @@ import 'envelope.dart';
 import 'hand_over.dart';
 import 'message_reader.dart';
 import 'opened_message.dart';
+import 'owner_name.dart';
 import 'receipts.dart';
 import 'stanza_parts.dart';
 
@@ -40,6 +41,7 @@ final class Incoming {
   final HandOver _handOver;
   final Receipts _receipts;
   final AskAgain _askAgain;
+  late final OwnerName _ownerName = OwnerName(_line);
 
   /// Hands over what an earlier connection left. Messages that arrive meanwhile
   /// come behind it.
@@ -63,6 +65,7 @@ final class Incoming {
       return _line.connection.acknowledge(stanza);
     }
     final result = _line.db.transaction(() => _open(envelope));
+    var hasHistory = false;
     switch (result) {
       case _Unreadable(:final trouble):
         return _askAgain.ask(_line, envelope, trouble);
@@ -75,8 +78,8 @@ final class Incoming {
       case _Opened(:final message):
         // The server did not hear that it is here, or it is still on its way.
         if (!await _handOver.isTaken(message.toEntry())) return;
-      case _Silent(:final hasHistory):
-        if (hasHistory) _receipts.historyArrived(envelope);
+      case _Silent():
+        hasHistory = result.hasHistory;
       case _Repeated():
         final entry = OpenedMessage.from(
           envelope,
@@ -87,6 +90,8 @@ final class Incoming {
     }
     _askAgain.arrived(envelope);
     _receipts.arrived(envelope);
+    _ownerName.learnFrom(envelope);
+    if (hasHistory) _receipts.historyArrived(envelope);
   }
 
   Future<void> _give(OpenedMessage opened) => _handOver.add(

@@ -65,6 +65,31 @@ void main() {
     expect(asked.map((stanza) => stanza['xmlns']), ['w:g2', 'usync']);
   });
 
+  test('a server that always knows better is asked once', () async {
+    final eva = await world.talker();
+    int asked() => world.server.lastConnection.heard
+        .where((one) => one['xmlns'] == 'w:g2')
+        .length;
+    world.server.hash = '2:AAAAAAAA';
+    for (final text in ['one', 'two', 'three', 'four']) {
+      await eva.say(trip.id, text);
+    }
+    expect(asked(), 2);
+    // Something else changed.
+    world.server.hash = '2:BBBBBBBB';
+    await eva.say(trip.id, 'five');
+    await eva.say(trip.id, 'six');
+    await eva.say(trip.id, 'seven');
+    expect(asked(), 3);
+    // Both agreed in between, so it is news again.
+    world.server.hash = null;
+    await eva.say(trip.id, 'eight');
+    world.server.hash = '2:BBBBBBBB';
+    await eva.say(trip.id, 'nine');
+    await eva.say(trip.id, 'ten');
+    expect(asked(), 4);
+  });
+
   test('whoever left cannot read on', () async {
     final eva = await world.talker();
     await eva.say(trip.id, 'Clara is here');

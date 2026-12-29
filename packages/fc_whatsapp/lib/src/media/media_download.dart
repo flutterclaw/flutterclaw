@@ -39,7 +39,7 @@ Stream<Uint8List> downloadMedia(
   try {
     final response = await _fetch(net, client, file, hosts, cancel);
     // Not `yield*`, which would send errors past this.
-    await for (final part in _decrypted(file, response.timeout(_silence))) {
+    await for (final part in openFile(file, response.timeout(_silence))) {
       yield part;
     }
   } on Exception {
@@ -120,7 +120,9 @@ Future<HttpClientResponse> _get(
   }
 }
 
-Stream<Uint8List> _decrypted(WaFile file, Stream<List<int>> bytes) async* {
+/// The content of [file] from its encrypted [bytes]. See [downloadMedia] for when
+/// it can be used.
+Stream<Uint8List> openFile(WaFile file, Stream<List<int>> bytes) async* {
   final keys = MediaKeys(file.key, file.kind);
   final cipher = AesCbcDecrypter(keys.cipher, keys.iv);
   final mac = RunningHash.hmac(keys.mac)..add(keys.iv);

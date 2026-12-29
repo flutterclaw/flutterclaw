@@ -61,6 +61,20 @@ void main() {
     expect(world.server.connections, hasLength(before));
   });
 
+  test('the account has no linked devices any more', () async {
+    final world = await World.start();
+    final phone = await world.linkedPhone();
+    final running = await phone.online();
+    world.eva.linked.single.connection!.send(
+      const WaNode(
+        'ib',
+        attributes: {'from': 's.whatsapp.net'},
+        children: [WaNode('downgrade_webclient')],
+      ),
+    );
+    expect(await running.why, closedAs(WaEnd.signedOut, 411));
+  });
+
   test('another program with the same link takes over', () async {
     final world = await World.start();
     final phone = await world.linkedPhone();

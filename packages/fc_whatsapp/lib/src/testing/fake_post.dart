@@ -142,7 +142,7 @@ final class FakePost {
           'id': message['id']!,
           'from': message['to']!,
           't': _now(),
-          'phash': ?_hashFor(from, message, group),
+          'phash': ?_server.hash ?? _hashFor(from, message, group),
           if (!isKnown) 'error': '404' else 'error': ?refusal?.toString(),
         },
       ),

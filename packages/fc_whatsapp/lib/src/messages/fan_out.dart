@@ -5,6 +5,7 @@ import 'package:meta/meta.dart';
 
 import '../people/wa_line.dart';
 import '../proto/message.dart';
+import '../proto/message_context.dart';
 import '../proto/message_control.dart';
 import '../signal/signal_failure.dart';
 import '../wire/address.dart';
@@ -66,7 +67,15 @@ WaNode? identityNode(WaLine line) => switch (line.link.account) {
 
 /// [message] for the other devices of the account, which have to know in which
 /// [chat] it is.
-Uint8List forOwnDevices(WaAddress chat, Message message) => Message(
-  deviceSent: DeviceSentPart(chat: chat.jid, message: message.toBytes()),
-  contextInfo: message.contextInfo,
+Uint8List forOwnDevices(WaAddress chat, Message message) =>
+    wrapped(chat, message.toBytes(), message.contextInfo);
+
+/// The same for the bytes of a message, with its [info].
+Uint8List wrapped(
+  WaAddress chat,
+  Uint8List message,
+  MessageContextInfo? info,
+) => Message(
+  deviceSent: DeviceSentPart(chat: chat.jid, message: message),
+  contextInfo: info,
 ).toBytes();

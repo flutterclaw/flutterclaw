@@ -26,6 +26,7 @@ final class FakeReceived {
     required this.chat,
     required this.sender,
     required this.message,
+    required this.isWrapped,
   });
 
   final String id;
@@ -38,6 +39,9 @@ final class FakeReceived {
 
   /// Without the wrapper that says that another device of the owner sent it.
   final Message message;
+
+  /// Whether that wrapper was there.
+  final bool isWrapped;
 }
 
 /// The phone of a [FakeWaAccount]: its owner confirms links on it, and writes and
@@ -302,20 +306,22 @@ final class FakeWaPhone {
             isPreKey: type == 'pkmsg',
           ),
         });
-        if (message.groupKey case final key?) {
+        final own = message.deviceSent;
+        final inner = own == null ? message : Message.fromBytes(own.message!);
+        if (inner.groupKey case final key?) {
           _groups.receiveKey(from, sender, key.distribution!);
           final hasContent =
-              message.text != null ||
-              message.extendedText != null ||
-              message.media != null;
+              inner.text != null ||
+              inner.extendedText != null ||
+              inner.media != null;
           if (!hasContent) continue;
         }
-        final own = message.deviceSent;
         final one = FakeReceived(
           id: id,
           chat: own == null ? from.bare : WaAddress.parse(own.chat).bare,
           sender: sender,
-          message: own == null ? message : Message.fromBytes(own.message!),
+          message: inner,
+          isWrapped: own != null,
         );
         received.add(one);
         _arrivals.add(one);

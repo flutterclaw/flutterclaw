@@ -9,6 +9,15 @@ WaNode resultFor(WaNode query) => WaNode(
   attributes: {'to': waServer, 'type': 'result', 'id': ?query['id']},
 );
 
+/// Tells other people what the owner calls themselves, without which some see no
+/// name next to a message.
+///
+/// It never says that somebody is there: the phone of the owner would stop to ring.
+WaNode presenceOf(String? name) => WaNode(
+  'presence',
+  attributes: {'type': 'unavailable', 'name': ?name?.replaceAll('@', '')},
+);
+
 /// What tells the server that [stanza] is done and must not come again.
 ///
 /// [error] says why it could not be used. [me] is this device, and belongs into

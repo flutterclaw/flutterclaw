@@ -10,6 +10,7 @@ import '../store/link_store.dart';
 import '../store/whatsapp_db.dart';
 import '../wire/address.dart';
 import '../wire/node.dart';
+import 'close_reason.dart';
 import 'conversation.dart';
 import 'key_upload.dart';
 import 'offline_catch_up.dart';
@@ -137,6 +138,9 @@ final class Online {
         children: [WaNode('active')],
       ),
     );
+    if (connection.isOpen) {
+      connection.send(presenceOf(_db.link.read()?.name));
+    }
     unawaited(_keys.check());
     return connection;
   }
@@ -161,6 +165,9 @@ final class Online {
     if (_early case final early?) return early.add(stanza);
     _catchUp.note(stanza);
     switch (stanza.tag) {
+      case 'ib' when stanza.child('downgrade_webclient') != null:
+        // The account went back to a WhatsApp without linked devices.
+        connection.end(closedWith(411));
       case 'ib':
         _work.start('route', () async => _learnRoute(stanza));
       case 'ack' || 'iq':
