@@ -53,34 +53,85 @@ final class MovedPhone {
   /// Has it in version 1 from the beginning.
   void changeOld(JsonMap patch) => _patch('${old.path}/config.json', patch);
 
+  /// [id] was the only messenger, with [then] in the settings of version 1 and
+  /// [now] in what 2.0.0 made of them. Version 1 had up to three private [chats]
+  /// there, and 2.0.0 brought them over. The earliest comes first.
+  void hadOnly(
+    String id, {
+    JsonMap? then,
+    JsonMap? now,
+    required List<String> chats,
+  }) {
+    const none = {'telegram': null, 'discord': null, 'slack': null};
+    changeOld({
+      'channels': {...none, id: then},
+    });
+    change({
+      'channels': {...none, id: now},
+    });
+    const stands = [
+      ('session-2', 'telegram:100'),
+      ('session-6', 'discord:9001'),
+      ('session-7', 'discord:9002'),
+    ];
+    for (final (index, chat) in chats.indexed) {
+      final (file, key) = stands[index];
+      _nameChat(key.split(':').last, id, chat);
+      for (final name in ['$file.jsonl', 'sessions.json']) {
+        final it = File('${old.path}/workspace/sessions/$name');
+        it.writeAsStringSync(
+          it.readAsStringSync().replaceAll('"$key"', '"$id:$chat"'),
+        );
+      }
+    }
+  }
+
+  /// Since 2.0.0 there is a conversation in [chat] on [id] that version 1 did not
+  /// have. It begins with "Hello from discord:9002".
+  void hasBegun(String id, String chat) {
+    final was = _nameChat('9002', id, chat);
+    const session = '20261215_100000_0a1b2c3d';
+    _run('UPDATE sessions SET id = ? WHERE id = ?', [session, was]);
+    _run('UPDATE messages SET session_id = ? WHERE session_id = ?', [
+      session,
+      was,
+    ]);
+  }
+
+  /// Puts [value] where 2.0.0 had it in `state.db`.
+  void store(String key, String value) => _run(
+    'INSERT OR REPLACE INTO state_meta (key, value) VALUES (?, ?)',
+    [key, value],
+  );
+
+  /// The conversation in the chat [before] was in [chat] on [id]. Returns its id.
+  String _nameChat(String before, String id, String chat) {
+    final renamed = _run(
+      'UPDATE sessions SET source = ?1, chat_id = ?2, '
+      "session_key = 'agent:default:' || ?1 || ':direct:' || ?2 "
+      'WHERE chat_id = ?3 RETURNING id',
+      [id, chat, before],
+    );
+    return '${renamed.single['id']}';
+  }
+
+  ResultSet _run(String sql, List<Object?> values) {
+    final db = sqlite3.open('$home/state.db');
+    try {
+      return db.select(sql, values);
+    } finally {
+      db.close();
+    }
+  }
+
   /// The only chat with the user was the one they have with themselves on
   /// WhatsApp. 2.0.0 took its conversations over and could do nothing with them.
   ///
   /// [names] are what version 1 called it in each of up to three conversations,
   /// the earliest first.
   void hadOnlyWhatsApp(String number, {required List<String> names}) {
-    const others = {'telegram': null, 'discord': null, 'slack': null};
-    changeOld({
-      'channels': {
-        ...others,
-        'whatsapp': {'enabled': true},
-      },
-    });
-    change({'channels': others});
+    hadOnly('whatsapp', then: {'enabled': true}, chats: names);
     writeVersion1Link(whatsAppLink, number: number);
-    final db = sqlite3.open('$home/state.db');
-    for (final (index, name) in names.indexed) {
-      db.execute(
-        "UPDATE sessions SET source = 'whatsapp', chat_id = ?1, "
-        "session_key = 'agent:default:whatsapp:direct:' || ?1 "
-        'WHERE chat_id = ?2',
-        [
-          name,
-          const ['100', '9001', '9002'][index],
-        ],
-      );
-    }
-    db.close();
   }
 
   Directory get whatsAppLink =>
@@ -107,7 +158,7 @@ final class MovedPhone {
     from: _from,
     home: home,
     secrets: secrets ?? host.secrets,
-    clock: ManualClock(_today),
+    clock: ManualClock(today),
   );
 
   Future<Contents> contents() => _contentsOf(home, host.secrets);
@@ -130,10 +181,19 @@ final class MovedPhone {
       for (final id in ['telegram', 'discord', 'slack'])
         id: FakeChannel(id: id),
     };
-    final node = await _start(channelKinds: channels.values.toList());
-    await channels['telegram']!.connected;
+    final set = settings.object('channels') ?? const {};
+    final node = await startWith(channels.values.toList());
+    for (final id in ['telegram', 'discord']) {
+      if (set.object(id)?.flag('enabled') ?? false) {
+        await channels[id]!.connected;
+      }
+    }
     return (node: node, channels: channels);
   }
+
+  /// Starts it with [messengers] instead of those of the app.
+  Future<LocalNode> startWith(List<ChannelKind> messengers) =>
+      _start(channelKinds: messengers);
 
   /// Starts it with WhatsApp, for which [client] stands.
   Future<LocalNode> startWithWhatsApp(
@@ -157,7 +217,7 @@ final class MovedPhone {
       configure: {
         'gateway': {'enabled': false},
       },
-      clock: ShiftedClock()..offset = _today.difference(DateTime.now()),
+      clock: ShiftedClock()..offset = today.difference(DateTime.now()),
       llm: ({required providers, required credentials, required environment}) =>
           model ?? ScriptedModel(),
       whatsApp: whatsApp,
@@ -168,7 +228,8 @@ final class MovedPhone {
   }
 }
 
-final DateTime _today = DateTime.utc(2026, 12, 29, 12);
+/// When it has this version.
+final DateTime today = DateTime.utc(2026, 12, 29, 12);
 
 /// A keychain that is locked again after some uses.
 final class OpenForAWhile implements SecretStore {
@@ -224,7 +285,7 @@ Future<Contents> _contentsOf(String home, FakeSecrets secrets) async {
         ScriptedModel(),
     version: '2.1.0',
     httpClient: MockClient((_) async => http.Response('', 503)),
-    clock: ManualClock(_today),
+    clock: ManualClock(today),
   );
   final routines = {
     for (final job in runtime.cron.jobs())

@@ -158,7 +158,7 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
   ChannelView get view => ChannelView(
     id: kind.id,
     name: kind.name,
-    isConfigured: config.isComplete || _isLocked,
+    isConfigured: _isSetUp,
     isEnabled: config.rules.isEnabled,
     state: switch (supervisor.phase) {
       ConnectionPhase.off => 'off',
@@ -174,7 +174,7 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
     lastActivityAt: _latest(inbox.lastActivityAt, _lastSentAt),
     pendingPairings: strangers.requests.length,
     names: _names.known,
-    unclaimed: config.rules.saysOwners || !config.isComplete && !_isLocked
+    unclaimed: config.rules.saysOwners || !_isSetUp
         ? const []
         : [
             ...{...config.rules.allowFrom, ..._oldChats.people},
@@ -193,11 +193,14 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
   void noteSent() => _lastSentAt = _env.clock.now();
 
   Future<void> start() => _changes.run(() async {
+    await _readSecrets();
     // The settings can have changed while the app was closed.
     _settle();
-    await _readSecrets();
     await _apply(force: true);
   });
+
+  /// Whether the owner has set it up, as far as the keychain can tell now.
+  bool get _isSetUp => config.isComplete || _isLocked;
 
   Future<void> _readSecrets() async {
     try {
@@ -211,7 +214,8 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
 
   void _settle() {
     strangers.settle(config.rules);
-    if (config.rules.saysOwners) _oldChats.forgetPeople();
+    // WhatsApp would be on the number of the owner without any settings.
+    if (config.rules.saysOwners && _isSetUp) _oldChats.forgetPeople();
     // One of them may have been added.
     _names
       ..learnAll(_titles)
