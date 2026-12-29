@@ -127,6 +127,7 @@ final class _RestMove {
     final rest = plan.files(_first, now: _clock.now().toUtc());
     _home.db.durable(() {
       plan.routines.forEach(_home.cron.save);
+      plan.rules.forEach(_home.rules.add);
       for (final (:id, :columns) in plan.chats) {
         _home.sessions.update(id, columns);
       }
@@ -167,7 +168,8 @@ final class _RestMove {
         messengers.run,
         (plan) => RestOfGroups(trial, _home, plan, messengers.settings).run(),
         (plan) => RestOfChats(trial, _home, plan).run(),
-        (plan) => RestOfRoutines(trial, _home, plan, messengers.settings).run(),
+        (plan) =>
+            RestOfRoutines(trial, _home, plan, all, messengers.settings).run(),
       ]) {
         final plan = RestPlan();
         try {

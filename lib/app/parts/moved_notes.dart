@@ -191,6 +191,11 @@ MovedNote? _noteOf(
       words.welcomeNoteDaysAbout,
       routineId: text('job'),
     ),
+    MigrationNoticeKind.routinesMayGoOn => MovedNote(
+      FcIcon.unlock,
+      words.welcomeNoteGoOn,
+      words.welcomeNoteGoOnAbout,
+    ),
     MigrationNoticeKind.channelNowAsks => MovedNote(
       FcIcon.approval,
       words.welcomeNoteAsks(channel()),

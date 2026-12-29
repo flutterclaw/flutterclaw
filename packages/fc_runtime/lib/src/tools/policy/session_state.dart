@@ -62,6 +62,11 @@ final class ToolSessionState {
 bool showsUntrustedText(Kernel kernel, String sessionId) =>
     kernel.store.messages.showsText(sessionId, marker: untrustedOpening);
 
+/// Whether what [sessionId] was told of earlier runs of its routine can have the
+/// words of a stranger in it.
+bool showsSecondHandText(Kernel kernel, String sessionId) =>
+    kernel.store.messages.showsText(sessionId, marker: secondHandOpening);
+
 /// The states by session id. The least recently used ones are dropped, which
 /// makes the agent ask again and read files again.
 ///

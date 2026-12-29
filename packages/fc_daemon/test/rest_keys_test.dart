@@ -232,7 +232,9 @@ void main() {
       expect(modelOf('chef'), isNull);
       await phone.moveRest();
       expect(phone.settings.object('model')!['default'], agents['default']);
-      expect({for (final agent in agents.keys) agent: modelOf(agent)}, agents);
+      expect(modelOf('default'), isNull, reason: 'it follows the default');
+      expect(modelOf('chef'), agents['chef']);
+      expect(modelOf('nora'), agents['nora']);
       expect(modelsOfChats(), [null, ...agents.values]);
       expect(phone.report.notices, isEmpty);
     });

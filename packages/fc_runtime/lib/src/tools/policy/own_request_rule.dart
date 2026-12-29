@@ -6,6 +6,8 @@ import '../../kernel/kernel.dart';
 import '../addresses/command_requests.dart';
 import '../addresses/given_addresses.dart';
 import '../addresses/own_requests.dart';
+import '../addresses/web_address.dart';
+import '../tool_traits.dart' show WebRequest;
 import 'session_state.dart';
 import 'stranger_text.dart';
 import 'surface_resolver.dart';
@@ -53,6 +55,23 @@ final class OwnRequestRule {
       openSite: openSite,
       allows: (site) => _allows(site, context, origin),
     );
+  }
+
+  /// Whether the user has allowed the site of [url] for good, and nothing in it
+  /// leads on to another one.
+  bool isAllowedSite(Uri url, ToolContext context, Origin origin) {
+    final site = WebAddress.of(url)?.site;
+    final sessionId = context.sessionId;
+    bool allows(String site) => _allows(site, context, origin);
+    return site != null &&
+        sessionId != null &&
+        allows(site) &&
+        ownRequests(
+          [WebRequest(url)],
+          given: _given,
+          sessionId: sessionId,
+          allows: allows,
+        ).every((request) => request.isAllowed);
   }
 
   /// Whether the user has said that the agent may use [site] as it likes: by an

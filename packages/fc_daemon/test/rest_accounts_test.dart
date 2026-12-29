@@ -63,7 +63,10 @@ void main() {
     );
     expect('${runtime.models.defaultModel}', '8-8-8-8/rented-1');
     expect(
-      {for (final it in runtime.agents.all) it.name: '${it.model}'},
+      {
+        for (final it in runtime.agents.all)
+          it.name: '${runtime.models.modelOf(it)}',
+      },
       {
         'Luna': '8-8-8-8/rented-1',
         'Chef': 'bedrock/eu.example.claude-1',

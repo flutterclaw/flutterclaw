@@ -1046,6 +1046,22 @@ void main() {
     expect(app.preferences.isWelcomed.value, isTrue);
   });
 
+  testWidgets('what routines may go on to do is said', (tester) async {
+    final app = _newApp(
+      state: PhoneReady(
+        movedIn: MigrationReport(
+          finishedAt: DateTime(2026, 3, 18),
+          counts: const MigrationCounts(agents: 1, routines: 2),
+          notices: [MigrationNotice(MigrationNoticeKind.routinesMayGoOn)],
+        ),
+      ),
+    );
+    await app.pump(tester, at: _welcome);
+    expect(find.text(shownWords.welcomeNoteGoOn), findsOneWidget);
+    expect(find.text(shownWords.welcomeNoteGoOnAbout), findsOneWidget);
+    await tester.shoot('welcome/moved_permissions');
+  });
+
   group('broken', () {
     testWidgets('help is one tap away', (tester) async {
       final app = _newApp(state: const PhoneBroken('x'));

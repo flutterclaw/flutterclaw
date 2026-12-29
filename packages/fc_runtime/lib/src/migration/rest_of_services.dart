@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:fc_core/fc_core.dart';
 
 import '../mcp/mcp_address.dart';
+import '../mcp/mcp_moved_routines.dart';
 import '../mcp/mcp_settings.dart';
 import 'lived_home.dart';
 import 'migration_report.dart';
@@ -156,9 +157,11 @@ final class RestOfServices {
     }
     if (await _isTokenAHeader(name)) _dropToken(name);
     final note = RegExp('^app\\.mcp\\.[a-z_]+\\.$name\$');
+    // Which routines go on with it depends on what the user has done with them.
+    final ofRoutines = 'app.${McpMovedRoutines.keyOf(name)}';
     for (final MapEntry(:key, :value)
         in _trial.home.meta.readAll('app.mcp.').entries) {
-      if (note.hasMatch(key)) _plan.meta[key] = value;
+      if (key != ofRoutines && note.hasMatch(key)) _plan.meta[key] = value;
     }
   }
 

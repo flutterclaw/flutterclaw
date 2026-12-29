@@ -4,6 +4,7 @@ import 'package:meta/meta.dart';
 
 import '../api/agent.dart';
 import '../api/channel.dart';
+import '../api/cron.dart';
 import '../api/interaction.dart';
 import '../api/principal.dart';
 import '../api/runtime.dart';
@@ -71,6 +72,11 @@ abstract interface class ToolBox {
     ToolContext context, {
     void Function()? onStart,
   });
+
+  /// Notes for the routine [job] which tools of servers its toolsets name, as
+  /// they are now. What a server makes of them later was not meant. [before] are
+  /// the toolsets it had.
+  void keepNamedTools(CronJob job, {List<String>? before});
 
   /// Forgets what the tools remember of a session, such as "allowed for this
   /// session" and files already read.

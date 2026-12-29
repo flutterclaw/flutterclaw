@@ -42,6 +42,9 @@ enum MigrationNoticeKind {
   /// ran it every day.
   routineOnItsDays,
 
+  /// Routines may do what they did in version 1, which asked about nothing.
+  routinesMayGoOn,
+
   /// The heartbeat of `agent` became the routine `job`, and `isOn` tells
   /// whether it runs.
   heartbeatIsRoutine,

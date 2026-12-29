@@ -5,6 +5,7 @@ import '../services/agents/local_agents.dart';
 import 'agent_import.dart';
 import 'channel_import.dart';
 import 'chat_address.dart';
+import 'chats_import.dart';
 import 'home_builder.dart';
 import 'leftover_import.dart';
 import 'legacy_chats.dart';
@@ -17,6 +18,7 @@ import 'migration_progress.dart';
 import 'new_home.dart';
 import 'provider_import.dart';
 import 'routine_import.dart';
+import 'routine_permissions.dart';
 import 'secret_transfer.dart';
 import 'settings_import.dart';
 import 'transcript_import.dart';
@@ -41,6 +43,7 @@ final class RestTrial {
     required this.webTasks,
     required this.modelsOfChats,
     required this.numbers,
+    required this.now,
   });
 
   static Future<RestTrial> run({
@@ -74,12 +77,23 @@ final class RestTrial {
       whatsAppLink: whatsAppLink,
     );
     await channels.run();
-    final routines = RoutineImport(files, home, journal, now);
+    final routines = RoutineImport(
+      files,
+      home,
+      journal,
+      now,
+      permissions: RoutinePermissions(
+        turnedOff: config.section('tools').strings('disabled').toSet(),
+        services: RoutinePermissions.servicesIn(
+          settings.settings.object('mcp_servers'),
+        ),
+      ),
+    );
     // Where results go depends on what the user has done since.
     await routines.run(
       agents,
       heartbeat: config.section('heartbeat'),
-      sessionOfJob: const {},
+      sessionOfRoutine: chats.ofRoutines,
       deliver: null,
     );
     await LeftoverImport(
@@ -100,6 +114,7 @@ final class RestTrial {
       webTasks: chats.webTasks,
       modelsOfChats: chats.models,
       numbers: numbers,
+      now: now,
     );
   }
 
@@ -123,6 +138,9 @@ final class RestTrial {
 
   /// See `numbersOfVersion1`.
   final Map<String, String> numbers;
+
+  /// When it was made.
+  final DateTime now;
 
   /// Whether 2.0.0 left the MCP server [server] of version 1 out: it ran no
   /// programs, and refused an address with an @ anywhere in it.
@@ -186,6 +204,10 @@ final class _OldChats {
           usedAt: it.usedAt,
         );
       }
+      if (chat.entry?.key ?? chat.keyIn(files) case final key?
+          when ChatsImport.isOfRoutine(key)) {
+        ofRoutines[key] = it.id;
+      }
       // Version 1 went on with those that were still on its list.
       final key = chat.entry?.key;
       if (key != null &&
@@ -199,4 +221,7 @@ final class _OldChats {
   final MessengerChats messengers = MessengerChats();
   final Map<String, String> webTasks = {};
   final Map<String, String> models = {};
+
+  /// See [ChatsImport.sessionOfRoutine].
+  final Map<String, String> ofRoutines = {};
 }

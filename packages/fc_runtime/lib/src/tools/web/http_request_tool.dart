@@ -16,7 +16,12 @@ import 'web_page.dart';
 
 /// `http_request`: calls to web services.
 final class HttpRequestTool extends Tool
-    implements HasVariableRisk, NamesPaths, NamesTargets, OpensAddresses {
+    implements
+        HasVariableRisk,
+        NamesPaths,
+        NamesRecipients,
+        NamesTargets,
+        OpensAddresses {
   HttpRequestTool(this._http, this._home);
 
   static const int _maxBytes = 2 * 1024 * 1024;
@@ -182,6 +187,16 @@ final class HttpRequestTool extends Tool
           ],
         ),
   ];
+
+  @override
+  String? strangeRecipient(JsonMap arguments, ChosenRecipients chosen) {
+    final url = webUrlIn(_addressOf(arguments));
+    if (url == null || chosen.gives(url)) return null;
+    return 'this routine can only send something to addresses that stand in its '
+        'task, and to sites the user has allowed for good. ${url.host} got '
+        'neither. The user can write the whole address into the task, on the '
+        'page of the routine.';
+  }
 
   /// Only which kind of answer is wanted, in the words everybody uses. A header
   /// can hold anything else as well.

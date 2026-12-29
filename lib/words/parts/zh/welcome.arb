@@ -90,6 +90,8 @@
   "welcomeNoteLeftOutAbout": "{reason, select, address{它的网页没有此版本可以打开的地址。} outside{它的文件不属于该智能体。} other{此版本无法用同样的方式实现。你可以为此创建一个定时任务。}}",
   "welcomeNoteDays": "{routine} 现在只在指定日期运行",
   "welcomeNoteDaysAbout": "旧版本每天都运行它。请检查时间安排是否符合你的需要。",
+  "welcomeNoteGoOn": "你的定时任务可以继续做以前做的事",
+  "welcomeNoteGoOnAbout": "旧版本从不询问。你可以在每个定时任务的页面上更改。也可以在那里指定定时任务可以操作的应用。",
   "welcomeNoteAsks": "{channel} 上的新用户需要你许可",
   "welcomeNoteAsksAbout": "此前，任何人都可以给你的智能体发消息。",
   "welcomeNoteOpen": "所有人仍可以在 {channel} 上给你的智能体发消息",

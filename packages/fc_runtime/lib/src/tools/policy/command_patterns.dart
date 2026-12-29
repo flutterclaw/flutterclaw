@@ -286,7 +286,7 @@ Iterable<String> _chain(ShellCall call) sync* {
   }
 }
 
-/// Whether [program] may write to `AGENTS.md`. Every program that is given its
+/// Whether [program] may write to `AGENTS.md` or `HEARTBEAT.md`. Every program that is given its
 /// name counts, except those that can only read.
 bool _changesInstructions(ShellProgram program) {
   final ShellProgram(:name, :arguments, :call) = program;
@@ -298,7 +298,10 @@ bool _changesInstructions(ShellProgram program) {
           [...arguments, ?call.input].any(_instructionFile.hasMatch);
 }
 
-final RegExp _instructionFile = RegExp(r'\bagents\.md\b', caseSensitive: false);
+final RegExp _instructionFile = RegExp(
+  r'\b(?:agents|heartbeat)\.md\b',
+  caseSensitive: false,
+);
 
 const Set<String> _readers = {
   'cat', 'cd', 'cut', 'diff', 'echo', 'egrep', 'fgrep', 'file', 'grep', //

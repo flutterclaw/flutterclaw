@@ -539,7 +539,7 @@ covers another. The rule `web_address` for a site is shared by all tools that op
 addresses. `ToolService.allowInRoutine` stores a rule for one routine instead,
 which covers all a tool does there. With `apps` and `people` in `cronjob_manage` the card of the routine
 asks for the apps it uses on the screen, and the answer is kept for each of them. It ends with the routine and, for a tool of an
-MCP server, when the server describes it differently. When an agent changes the task
+MCP server, when the server describes it differently. It [holds after text of others](security.md#what-a-routine-sends-after-text-of-others) for whom the user has chosen. When an agent changes the task
 of such a routine, the user is asked again. Some actions have no "always" at all, such as deleting an event or
 answering a notification. Rules are listed on the page of the agent, under *When it asks*, and can be taken back
 there.
@@ -677,6 +677,20 @@ a row the job is paused and the user is told.
 A run that gives work to helpers goes on until the last of them has reported, and the
 answer to that report is its result; what the agent says in between is delivered nowhere. A run that
 ends in another way takes its helpers along.
+
+Each run has a conversation of its own, so its prompt says when the last one was and how it ended, and has what the last ten
+told: their answers, and what they sent with `notify` or `send_message`, the latest first and about 4,000 characters in all. A
+task such as "a word that you never sent before" needs it. It is [data and not a task](security.md#what-a-routine-sends-after-text-of-others). A routine of
+version 1 begins with the conversation it had there, which `meta` remembers (`cron.before.<id>`) until ten runs have followed.
+When the task names tools of version 1, the prompt says what they are called now, and so does the answer to a call of one.
+
+### The heartbeat
+
+The routine whose task is `HeartbeatRoutine.prompt` does what is in `HEARTBEAT.md` of the agent. The lines of that file, without headings and
+comments, go into the message of the run: they are a task of the user, with all addresses in them. When there is
+none, the run ends as silent without asking a model. So the file is guarded like `AGENTS.md`.
+
+### Runs and results
 
 A run can be stopped (`CronService.cancel`). A job says who changed it last, and its
 runs count as unread until somebody opens their session or calls `markRead`. A result

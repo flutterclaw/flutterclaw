@@ -35,6 +35,8 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   and those of version 1 are taken over.
 - **Routines that wait for something:** a page or a file that changes, also in your own network, an email, a message, a place, the
   charger, another routine, or a program that calls.
+  A routine knows what its last runs told you. After it has read a page or a mail it still sends to whom you have chosen: people
+  and addresses in its task, those you let in and yourself.
   The model is asked only when it happened. Rules, watchers, places and the heartbeat of version 1 become routines, and
   `POST /v1/tasks` takes tasks as before, at the same port and with the same key.
 - **Rules for messengers.** The same for WhatsApp, Telegram, Signal, Discord and Slack: somebody new has to be let in by you,
@@ -166,7 +168,7 @@ finished getting to know you goes on with that. The link to WhatsApp
 goes on if WhatsApp still accepts it. Your conversations on WhatsApp, Telegram, Discord, Slack and Signal go on where they were. If
 everybody could write to your agent there and several people did, the app asks which of them is you, and everything goes on with that
 tap. The old data is not changed and can be deleted later. Routines go on by themselves
-wherever their schedule still says the same; a reminder that was due during the update comes late instead of never, and results
+wherever their schedule still says the same, and may use what they used there, which the page of each shows; a reminder that was due during the update comes late instead of never, and results
 go on arriving in your messenger as soon as it is clear which chat there is yours. If an earlier build of version 2 has moved
 your data already, what it had to leave out arrives now, as long as the old data is still on the phone: rules, watchers, places, the
 heartbeat, results in your messengers, more services, groups, stand-in models and email accounts, and accounts and services that it had turned

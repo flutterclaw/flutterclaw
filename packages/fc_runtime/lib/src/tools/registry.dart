@@ -6,6 +6,7 @@ import 'package:logging/logging.dart';
 
 import '../api/agent.dart';
 import '../api/catalog.dart';
+import '../api/cron.dart';
 import '../api/event.dart';
 import '../api/host.dart';
 import '../api/principal.dart';
@@ -265,13 +266,11 @@ final class LocalTools implements ToolService, ToolBox {
         .firstOrNull;
     if (known() case final rule?) return rule;
     _kernel.store.rules.add(
-      ApprovalRule(
-        id: newUuidHex(),
-        agentId: agent.id,
-        routineId: job.id,
-        toolName: tool.name,
+      ApprovalRule.inRoutine(
+        job,
+        tool.name,
         scope: scope,
-        label: only?.label ?? '${tool.name} in the routine "${job.name}"',
+        label: only?.label,
         createdAt: _kernel.now,
       ),
     );
@@ -293,6 +292,36 @@ final class LocalTools implements ToolService, ToolBox {
   }
 
   // For the engine
+
+  @override
+  void keepNamedTools(CronJob job, {List<String>? before}) {
+    final rules = _kernel.store.rules;
+    final known = _toolsFor(job.agentId).values.toList();
+    bool isIn(List<String>? toolsets, Tool tool) =>
+        tool is HasChangingDefinition &&
+        (toolsets?.contains(tool.descriptor.toolset) ?? false);
+    final gone = {
+      for (final tool in known)
+        if (isIn(before, tool) && !isIn(job.toolsets, tool)) tool.name,
+    };
+    for (final rule in rules.all(agentId: job.agentId)) {
+      if (rule.routineId == job.id && gone.contains(rule.toolName)) {
+        rules.remove(rule.id);
+      }
+    }
+    for (final tool in known) {
+      if (isIn(job.toolsets, tool) && !isIn(before, tool)) {
+        rules.add(
+          ApprovalRule.inRoutine(
+            job,
+            tool.name,
+            scope: ToolPolicy.routineScopeOf(tool),
+            createdAt: _kernel.now,
+          ),
+        );
+      }
+    }
+  }
 
   @override
   List<ToolDescriptor> offer(

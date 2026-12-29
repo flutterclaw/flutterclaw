@@ -5,6 +5,7 @@ import 'package:crypto/crypto.dart';
 import 'package:fc_core/fc_core.dart';
 import 'package:path/path.dart' as p;
 
+import '../api/catalog.dart';
 import '../api/cron.dart';
 import '../services/config/config_schema.dart';
 import '../services/config/json_tree.dart';
@@ -28,6 +29,9 @@ String _digestOf(Object? value) =>
 final class RestPlan {
   /// New ones, and those of 2.0.0 as they should be.
   final List<CronJob> routines = [];
+
+  /// What routines may do.
+  final List<ApprovalRule> rules = [];
 
   /// What is different about conversations, in this order.
   final List<({String id, Map<String, Object?> columns})> chats = [];
@@ -68,6 +72,12 @@ final class RestPlan {
 
   bool changes(String file) => _values.containsKey(file);
 
+  /// The value at [path] in the settings of [home], with these changes.
+  Object? settingIn(LivedHome home, List<String> path) => LivedHome.valueIn(
+    _with(home.config, _values[LivedHome.configFile] ?? const []),
+    path,
+  );
+
   /// Takes the secret [name] over, if [trial] has one.
   void takeSecret(RestTrial trial, String name) {
     if (trial.secrets.collected[name] case final secret?) {
@@ -100,6 +110,7 @@ final class RestPlan {
   /// Takes over all of [part].
   void add(RestPlan part) {
     routines.addAll(part.routines);
+    rules.addAll(part.rules);
     chats.addAll(part.chats);
     meta.addAll(part.meta);
     secrets.addAll(part.secrets);

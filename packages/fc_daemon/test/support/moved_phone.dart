@@ -113,6 +113,57 @@ final class MovedPhone {
   /// Has it in version 1 from the beginning.
   void changeOld(JsonMap patch) => patchJson('${old.path}/config.json', patch);
 
+  /// Has [json] as the file [name] in the workspace of the first agent of
+  /// version 1, or of [agent].
+  void writeOld(String name, Object json, {int agent = 1}) {
+    final agents = readJson('${old.path}/config.json')
+        .objects('agent_profiles');
+    File('${old.path}/${agents[agent - 1].str('workspace_path')}/$name')
+      ..parent.createSync(recursive: true)
+      ..writeAsStringSync(json is String ? json : jsonEncode(json));
+  }
+
+  /// What 2.0.0 made of a scheduled task [id], which nobody has touched since.
+  void hadMoved(
+    String id, {
+    required String task,
+    String cron = '0 9 * * *',
+    bool isOn = true,
+  }) => inHome(
+    'INSERT INTO cron_jobs (id, profile_name, name, prompt, schedule, state, '
+    "created_at) VALUES (?, 'default', ?, ?, ?, ?, 1793491200)",
+    [
+      id,
+      id,
+      task,
+      jsonEncode({'kind': 'cron', 'expr': cron}),
+      isOn ? 'active' : 'paused',
+    ],
+  );
+
+  /// Somebody has changed the routine [id] with 2.0.0.
+  void hasChanged(String id) => inHome(
+    "UPDATE cron_jobs SET revision = 2, changed_by = 'owner', "
+    'changed_at = 1796896860 WHERE id = ?',
+    [id],
+  );
+
+  /// The tools that are allowed in the routine [id].
+  Set<String> permissionsOf(String id) => {
+    for (final row in inHome(
+      'SELECT tool_name FROM approval_rules WHERE job_id = ?',
+      [id],
+    ))
+      row['tool_name']! as String,
+  };
+
+  /// What is at [key] in `state.db`.
+  String? stored(String key) =>
+      inHome('SELECT value FROM state_meta WHERE key = ?', [
+            key,
+          ]).firstOrNull?['value']
+          as String?;
+
   /// [id] was the only messenger, with [then] in the settings of version 1 and
   /// [now] in what 2.0.0 made of them. Version 1 had up to three private [chats]
   /// there, and 2.0.0 brought them over. The earliest comes first.

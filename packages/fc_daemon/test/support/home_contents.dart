@@ -20,6 +20,7 @@ final class Contents {
     this.routines,
     this.models,
     this.secrets,
+    this.permissions,
   );
 
   final JsonMap settings;
@@ -30,8 +31,14 @@ final class Contents {
   final Map<String, String> models;
   final Map<String, String> secrets;
 
+  /// The tools that each routine may use.
+  final Map<String, Set<String>> permissions;
+
   /// Whatever changes together, and then the keychain.
-  List<Object> get all => [settings, agents, routines, models, secrets];
+  List<Object> get all => [
+    settings, agents, routines, models, permissions, //
+    secrets,
+  ];
 }
 
 List<Row> queryHome(
@@ -83,12 +90,18 @@ Future<Contents> contentsOf(String home, FakeSecrets secrets) async {
         job.deliver?.channel,
       ].join(' | '),
   };
+  final permissions = <String, Set<String>>{};
+  for (final rule in runtime.tools.rules()) {
+    if (rule.routineId case final id?) {
+      (permissions[id] ??= {}).add(rule.toolName);
+    }
+  }
   await runtime.close(grace: Duration.zero);
   final models = {
     for (final row in queryHome(home, 'SELECT id, model FROM sessions'))
       if (row['model'] case final String model) '${row['id']}': model,
   };
-  return Contents(settings, agents, routines, models, all);
+  return Contents(settings, agents, routines, models, all, permissions);
 }
 
 void patchJson(String path, JsonMap patch) =>
