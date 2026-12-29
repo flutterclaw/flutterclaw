@@ -83,6 +83,7 @@ final class ChannelTraits {
     this.hasButtons = false,
     this.canSync = false,
     this.needsOpus = false,
+    this.changes = const {},
   });
 
   final PreviewSupport directPreview;
@@ -102,6 +103,10 @@ final class ChannelTraits {
   /// Whether a recording is a voice message there only as Ogg Opus, and an
   /// ordinary sound file as anything else.
   final bool needsOpus;
+
+  /// What can be done with a message that is in a chat already. An adapter that
+  /// can do something of it is a [ChannelChanges].
+  final Set<MessageAct> changes;
 }
 
 /// Something the owner fills in to connect a channel.
@@ -325,6 +330,18 @@ abstract interface class ChannelAdapter {
     DeliveryTarget target,
     String messageId,
     String text, {
+    required CancelToken cancel,
+  });
+}
+
+/// A messenger in which something can happen to a message after it was sent.
+abstract interface class ChannelChanges {
+  /// Does the `change` of [message], which is one of [ChannelTraits.changes].
+  ///
+  /// Like `send` it does not throw and does not try again by itself. A message
+  /// that is gone already counts as deleted.
+  Future<SendOutcome> change(
+    OutgoingMessage message, {
     required CancelToken cancel,
   });
 }
