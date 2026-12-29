@@ -155,6 +155,34 @@ final class FakeWaPhone {
     return id;
   }
 
+  /// Sends [content] in place of a message to the linked devices of [person], as a
+  /// program could that means no good.
+  void writeBytes(WaAddress person, Uint8List content) {
+    _learnPeople();
+    final id = newWaMessageId();
+    for (final device in _account.server.accountOf(person)!.linked) {
+      _account.server.takeFrom(
+        _device,
+        WaNode(
+          'message',
+          attributes: {'id': id, 'to': person.jid, 'type': 'text'},
+          children: [
+            WaNode(
+              'participants',
+              children: [
+                WaNode(
+                  'to',
+                  attributes: {'jid': device.address.jid},
+                  children: [_sealed(device.address, _filled(content))],
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
+  }
+
   static Message _forOwner(String chat, Message message) => Message(
     deviceSent: DeviceSentPart(chat: chat, message: message.toBytes()),
   );
@@ -192,7 +220,10 @@ final class FakeWaPhone {
     ),
   );
 
-  WaNode _encrypted(WaAddress to, Message message) {
+  WaNode _encrypted(WaAddress to, Message message) =>
+      _sealed(to, _padded(message));
+
+  WaNode _sealed(WaAddress to, Uint8List content) {
     if (!_sessions.has(to)) {
       final keys = WaNode(
         'user',
@@ -200,7 +231,7 @@ final class FakeWaPhone {
       );
       _sessions.begin(to, _bundle(keys));
     }
-    final encrypted = _sessions.encrypt(to, _padded(message));
+    final encrypted = _sessions.encrypt(to, content);
     return _enc(encrypted.type, encrypted.bytes);
   }
 
@@ -351,10 +382,12 @@ final class FakeWaPhone {
   }
 
   /// One to sixteen bytes that all say how many they are.
-  static Uint8List _padded(Message message) {
+  static Uint8List _padded(Message message) => _filled(message.toBytes());
+
+  static Uint8List _filled(Uint8List content) {
     final length = (randomBytes(1).single & 15) + 1;
     return Uint8List.fromList([
-      ...message.toBytes(),
+      ...content,
       for (var i = 0; i < length; i++) length,
     ]);
   }
