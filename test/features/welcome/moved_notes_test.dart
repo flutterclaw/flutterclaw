@@ -104,4 +104,39 @@ void main() {
     expect(notes.map((note) => note.providerId), ['openai', null]);
     expect(notes.last.title, '<telegram> needs its key again');
   });
+
+  test('what stayed behind says where it is or what to do', () {
+    final notes = _notes([
+      _notice(MigrationNoticeKind.actionCenterKept, {
+        'agent': 'default',
+        'count': 2,
+        'file': 'action-center.md',
+      }),
+      _notice(MigrationNoticeKind.mcpServerOldTransport, {'server': 'Notes'}),
+    ]);
+    expect(
+      notes.first.text,
+      '2 entries are in action-center.md, in the files of <default>.',
+    );
+    expect(notes.last.title, 'Notes may not connect');
+    expect(notes.last.settings, isNotEmpty);
+  });
+
+  test('a version without Linux says so', () {
+    MovedNote? note({required bool isAndroid, required bool canControl}) =>
+        editionNote(
+          WordsEn(),
+          isAndroid: isAndroid,
+          canControlScreen: canControl,
+        );
+    expect(note(isAndroid: true, canControl: true), isNull);
+    expect(
+      note(isAndroid: true, canControl: false)?.text,
+      contains('control other apps'),
+    );
+    expect(
+      note(isAndroid: false, canControl: false)?.text,
+      contains('commands'),
+    );
+  });
 }

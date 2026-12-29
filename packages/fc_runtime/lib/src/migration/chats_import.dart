@@ -26,6 +26,9 @@ final class ChatsImport {
   /// Session of a routine by its old id, to link the routine to it.
   final Map<String, String> sessionOfJob = {};
 
+  /// Where the conversations are from, such as `telegram` or the API.
+  Set<String> get sources => {for (final chat in _done) chat.address.source};
+
   /// Channels with a conversation in a group. On Discord version 1 did not write
   /// down which ones were, so there every conversation may be one.
   Set<String> get channelsWithGroups => {

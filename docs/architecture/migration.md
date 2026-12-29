@@ -79,6 +79,10 @@ copied. No more than one line of a transcript is in memory at a time.
 
 ## What is not brought over
 
+Whoever had something of this is told after the update, by name where there is one
+(`leftover_import.dart`). What only the edition lacks, Linux and the control of other apps in the
+one from Google Play and on iOS, the app says there itself.
+
 - OAuth connections and e-mail accounts of version 1: they could not be created in
   the app and none of their code worked.
 - Automation rules, watchers and geofences: they could be created only by the agent
@@ -87,10 +91,17 @@ copied. No more than one line of a transcript is in memory at a time.
 - The connection of old Signal conversations to new messages: version 1 knew people by
   their number, Signal and version 2 by an id. The conversations stay readable.
 - Perplexity as a search service.
+- The action center, a list in which an agent put things aside for the user. What was not
+  dismissed is written to `action-center.md` in the workspace of the agent, or to
+  `action-center-version-1.md` if a file of that name is there.
+- Plugins of a workspace. Their files are copied with the workspace and nothing runs them.
+- The web address that started a task (webhook). Its conversations stay readable.
+- The old SSE transport of MCP servers. Version 2 speaks Streamable HTTP, so a server that was
+  set to SSE only connects if it speaks that too at the same address.
 - A limit of 20 or 40 steps for each answer. Version 1 set these by itself, so the agent
   gets the limit of version 2.
-- The tool that wrote spreadsheets, and voice calls with
-  Gemini Live. *Talk* is there for speaking, with every model.
+- The tool that wrote spreadsheets (CSV files, which `write_file` writes), and voice calls
+  with Gemini Live. *Talk* is there for speaking, with every model.
 - The command `/unsafe`. `/sh`, `/doctor`, `/export` and `/agent` are for the owner now, and `/btw`
   and `/rewind` work as before.
 - Small things agents could do: react to messages in a messenger as they like (version 2 only
@@ -100,4 +111,4 @@ copied. No more than one line of a transcript is in memory at a time.
 - The sign-in for ClawHub. Version 2 only uses what is public there.
 - Provider cookies and browser profiles.
 - Everything the iOS virtual machine contained. It was removed with version 2; see the
-  changelog.
+  changelog. There is no Linux on iOS.

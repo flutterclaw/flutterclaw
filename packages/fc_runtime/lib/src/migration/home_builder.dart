@@ -12,6 +12,7 @@ import 'channel_import.dart';
 import 'chat_address.dart';
 import 'chats_import.dart';
 import 'file_copy.dart';
+import 'leftover_import.dart';
 import 'legacy_chats.dart';
 import 'legacy_config.dart';
 import 'legacy_files.dart';
@@ -146,6 +147,12 @@ final class HomeBuilder {
     await _pace.breathe();
     providers.store(_home);
     _writeConfig(config, providers, settings, channels);
+    await LeftoverImport(
+      files: _files,
+      home: _home,
+      secrets: _secrets,
+      journal: _journal,
+    ).run(agents, config: config, chatSources: chats.sources);
 
     _pace.report(MigrationStep.checking, 0.93);
     final counts = MigrationCounts(

@@ -18610,6 +18610,114 @@ abstract class Words {
   /// **'{service} is not available any more.'**
   String welcomeNoteSearchAbout(String service);
 
+  /// Title of a note. The action center was a list in the old version in which agents put things aside for the user
+  ///
+  /// In en, this message translates to:
+  /// **'The action center is a file now'**
+  String get welcomeNoteActions;
+
+  /// Below welcomeNoteActions. {file} is the name of a file, {agent} that of an agent
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry is in {file}, in the files of {agent}.} other{{count} entries are in {file}, in the files of {agent}.}}'**
+  String welcomeNoteActionsAbout(int count, String file, String agent);
+
+  /// No description provided for @welcomeNotePlugins.
+  ///
+  /// In en, this message translates to:
+  /// **'Plugins don’t run any more'**
+  String get welcomeNotePlugins;
+
+  /// No description provided for @welcomeNotePluginsAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Skills and services do this now.'**
+  String get welcomeNotePluginsAbout;
+
+  /// No description provided for @welcomeNoteBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to websites again'**
+  String get welcomeNoteBrowser;
+
+  /// No description provided for @welcomeNoteBrowserAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'What the browser of your agents was signed in to was not moved.'**
+  String get welcomeNoteBrowserAbout;
+
+  /// No description provided for @welcomeNoteClawHub.
+  ///
+  /// In en, this message translates to:
+  /// **'You are signed out of ClawHub'**
+  String get welcomeNoteClawHub;
+
+  /// No description provided for @welcomeNoteClawHubAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents can only use what is public there.'**
+  String get welcomeNoteClawHubAbout;
+
+  /// No description provided for @welcomeNoteWebhook.
+  ///
+  /// In en, this message translates to:
+  /// **'The web address for tasks is gone'**
+  String get welcomeNoteWebhook;
+
+  /// Below welcomeNoteWebhook: other programs used to start an agent by calling an address (a webhook)
+  ///
+  /// In en, this message translates to:
+  /// **'Whatever sent tasks to your phone that way can’t any more.'**
+  String get welcomeNoteWebhookAbout;
+
+  /// No description provided for @welcomeNoteSignal.
+  ///
+  /// In en, this message translates to:
+  /// **'New Signal messages start new chats'**
+  String get welcomeNoteSignal;
+
+  /// No description provided for @welcomeNoteSignalAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'The old chats are still there to read.'**
+  String get welcomeNoteSignalAbout;
+
+  /// {name} is a service that agents use
+  ///
+  /// In en, this message translates to:
+  /// **'{name} may not connect'**
+  String welcomeNoteTransport(String name);
+
+  /// No description provided for @welcomeNoteTransportAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'It used an older kind of connection (SSE). If it fails, enter its HTTP address.'**
+  String get welcomeNoteTransportAbout;
+
+  /// No description provided for @welcomeNotePlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Some things are not in this version'**
+  String get welcomeNotePlay;
+
+  /// No description provided for @welcomeNotePlayAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'It can’t control other apps or run Linux commands.'**
+  String get welcomeNotePlayAbout;
+
+  /// No description provided for @welcomeNoteApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Linux is not in this version'**
+  String get welcomeNoteApple;
+
+  /// No description provided for @welcomeNoteAppleAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents can’t run commands on this device any more.'**
+  String get welcomeNoteAppleAbout;
+
   /// Less than a minute ago: the time stamp of something that has just happened, so “just now” is as good. Keep it short, it stands at the end of a row. Written as in the middle of a sentence; the app makes the first letter large where it stands alone
   ///
   /// In en, this message translates to:

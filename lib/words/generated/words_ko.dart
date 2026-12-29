@@ -11366,6 +11366,76 @@ class WordsKo extends Words {
   }
 
   @override
+  String get welcomeNoteActions => 'The action center is a file now';
+
+  @override
+  String welcomeNoteActionsAbout(int count, String file, String agent) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries are in $file, in the files of $agent.',
+      one: '1 entry is in $file, in the files of $agent.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get welcomeNotePlugins => 'Plugins don’t run any more';
+
+  @override
+  String get welcomeNotePluginsAbout => 'Skills and services do this now.';
+
+  @override
+  String get welcomeNoteBrowser => 'Sign in to websites again';
+
+  @override
+  String get welcomeNoteBrowserAbout =>
+      'What the browser of your agents was signed in to was not moved.';
+
+  @override
+  String get welcomeNoteClawHub => 'You are signed out of ClawHub';
+
+  @override
+  String get welcomeNoteClawHubAbout =>
+      'Your agents can only use what is public there.';
+
+  @override
+  String get welcomeNoteWebhook => 'The web address for tasks is gone';
+
+  @override
+  String get welcomeNoteWebhookAbout =>
+      'Whatever sent tasks to your phone that way can’t any more.';
+
+  @override
+  String get welcomeNoteSignal => 'New Signal messages start new chats';
+
+  @override
+  String get welcomeNoteSignalAbout => 'The old chats are still there to read.';
+
+  @override
+  String welcomeNoteTransport(String name) {
+    return '$name may not connect';
+  }
+
+  @override
+  String get welcomeNoteTransportAbout =>
+      'It used an older kind of connection (SSE). If it fails, enter its HTTP address.';
+
+  @override
+  String get welcomeNotePlay => 'Some things are not in this version';
+
+  @override
+  String get welcomeNotePlayAbout =>
+      'It can’t control other apps or run Linux commands.';
+
+  @override
+  String get welcomeNoteApple => 'Linux is not in this version';
+
+  @override
+  String get welcomeNoteAppleAbout =>
+      'Your agents can’t run commands on this device any more.';
+
+  @override
   String get whenNow => '방금';
 
   @override

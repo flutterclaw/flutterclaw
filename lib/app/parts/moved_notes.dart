@@ -230,5 +230,62 @@ MovedNote? _noteOf(List<MigrationNotice> group, Words words, NameOf nameOf) {
     ),
     // The tool is gone, so it stays off. Nobody has to do or know anything.
     MigrationNoticeKind.toolRuleDropped => null,
+    MigrationNoticeKind.actionCenterKept => MovedNote(
+      FcIcon.files,
+      words.welcomeNoteActions,
+      words.welcomeNoteActionsAbout(sum('count'), text('file'), agent()),
+    ),
+    MigrationNoticeKind.pluginsLeftOut => MovedNote(
+      FcIcon.skill,
+      words.welcomeNotePlugins,
+      words.welcomeNotePluginsAbout,
+    ),
+    MigrationNoticeKind.browserSignInsLeftOut => MovedNote(
+      FcIcon.web,
+      words.welcomeNoteBrowser,
+      words.welcomeNoteBrowserAbout,
+    ),
+    MigrationNoticeKind.clawHubSignInLeftOut => MovedNote(
+      FcIcon.key,
+      words.welcomeNoteClawHub,
+      words.welcomeNoteClawHubAbout,
+    ),
+    MigrationNoticeKind.webhookLeftOut => MovedNote(
+      FcIcon.connection,
+      words.welcomeNoteWebhook,
+      words.welcomeNoteWebhookAbout,
+    ),
+    MigrationNoticeKind.signalStartsAnew => MovedNote(
+      FcIcon.message,
+      words.welcomeNoteSignal,
+      words.welcomeNoteSignalAbout,
+    ),
+    MigrationNoticeKind.mcpServerOldTransport => MovedNote(
+      FcIcon.connection,
+      words.welcomeNoteTransport(text('server')),
+      words.welcomeNoteTransportAbout,
+      settings: const [ServicesSpot()],
+    ),
   };
 }
+
+/// What the app on this device cannot do, although version 1 could. The version
+/// from the Play Store and the one for iPhones have neither Linux nor the
+/// control of other apps.
+MovedNote? editionNote(
+  Words words, {
+  required bool isAndroid,
+  required bool canControlScreen,
+}) => switch ((isAndroid, canControlScreen)) {
+  (true, true) => null,
+  (true, false) => MovedNote(
+    FcIcon.phone,
+    words.welcomeNotePlay,
+    words.welcomeNotePlayAbout,
+  ),
+  (false, _) => MovedNote(
+    FcIcon.phone,
+    words.welcomeNoteApple,
+    words.welcomeNoteAppleAbout,
+  ),
+};

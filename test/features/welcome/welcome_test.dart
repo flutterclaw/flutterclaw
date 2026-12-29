@@ -22,7 +22,9 @@ TestApp _newApp({
   List<AgentProfile>? agents,
   bool isWelcomed = false,
   List<FakeMachine>? others,
+  bool isAndroid = true,
 }) => TestApp(
+  isAndroid: isAndroid,
   preferences: {'welcomed': isWelcomed},
   others: others,
   thisPhone: FakeThisPhone(
@@ -593,6 +595,20 @@ void main() {
         );
         expect(tester.findObstacles(target: 0), isEmpty, reason: language);
       }
+    });
+
+    testWidgets('on an iPhone it says that Linux is gone', (tester) async {
+      final report = MigrationReport(
+        finishedAt: DateTime(2026, 3, 18),
+        counts: const MigrationCounts(agents: 1, chats: 3),
+        notices: [MigrationNotice(MigrationNoticeKind.pluginsLeftOut)],
+      );
+      final app = _newApp(state: PhoneReady(movedIn: report), isAndroid: false);
+      await app.pump(tester, at: _welcome, look: AppLooks.glass, picture: true);
+      expect(find.text('Linux is not in this version'), findsOneWidget);
+      expect(find.text('Plugins don’t run any more'), findsOneWidget);
+      expect(find.text('Everything has arrived'), findsNothing);
+      await tester.shoot('welcome/moved in on an iPhone');
     });
 
     testWidgets('a missing key can be entered there', (tester) async {

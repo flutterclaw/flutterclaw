@@ -82,6 +82,29 @@ enum MigrationNoticeKind {
 
   /// Version 2 has no web search service `service`.
   searchServiceUnsupported,
+
+  /// The `count` items of the action center of `agent` that were not dismissed
+  /// are in `file` of its workspace. There is no action center any more.
+  actionCenterKept,
+
+  /// Plugins are not run any more.
+  pluginsLeftOut,
+
+  /// What the browser was signed in to was not brought over.
+  browserSignInsLeftOut,
+
+  /// The sign-in for ClawHub was not brought over.
+  clawHubSignInLeftOut,
+
+  /// Something sent tasks to the web address of version 1, which is gone.
+  webhookLeftOut,
+
+  /// New messages on Signal do not continue the old conversations.
+  signalStartsAnew,
+
+  /// The MCP server `server` was set to the old SSE transport, which version 2
+  /// does not speak.
+  mcpServerOldTransport,
 }
 
 /// Why a routine is paused.

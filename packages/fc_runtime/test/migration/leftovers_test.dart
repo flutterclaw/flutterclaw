@@ -1,0 +1,109 @@
+import 'dart:io';
+
+import 'package:fc_runtime/fc_runtime.dart';
+import 'package:path/path.dart' as p;
+import 'package:test/test.dart';
+
+import 'support.dart';
+
+void main() {
+  const items = 'workspace/action_center/items.json';
+
+  Set<MigrationNoticeKind> kindsOf(MigrationReport report) => {
+    for (final notice in report.notices) notice.kind,
+  };
+
+  const leftovers = {
+    MigrationNoticeKind.actionCenterKept,
+    MigrationNoticeKind.pluginsLeftOut,
+    MigrationNoticeKind.browserSignInsLeftOut,
+    MigrationNoticeKind.clawHubSignInLeftOut,
+    MigrationNoticeKind.webhookLeftOut,
+    MigrationNoticeKind.signalStartsAnew,
+    MigrationNoticeKind.mcpServerOldTransport,
+  };
+
+  test('what stays behind is named to who had it', () async {
+    final phone = UpdatedPhone();
+    final legacy = phone.legacy;
+    legacy.config({
+      'mcp_servers': [
+        {
+          'name': 'Notes',
+          'transport_type': 'sse',
+          'base_url': 'https://notes.example.com/sse',
+        },
+      ],
+    });
+    legacy.writeJson(items, [
+      {
+        'id': '2',
+        'title': 'Backup\n## failed',
+        'body': 'The disk is full.',
+        'status': 'unread',
+        'created_at': '2026-06-02T08:00:00',
+      },
+      {'id': '1', 'title': 'Old', 'status': 'dismissed'},
+    ]);
+    legacy.write('workspace/plugins/weather/plugin.json', '{}');
+    legacy.write('browser_profiles/default.json', '{}');
+    legacy.keychain['api_key_clawhub'] = 'clawhub-test-value';
+    legacy.transcript('webhook:default').user('From a script');
+    legacy.transcript('signal:+15550001111').user('Hi');
+
+    final runtime = await phone.update();
+    final report = readMigrationReport(phone.home)!;
+    expect(kindsOf(report), containsAll(leftovers));
+    expect(
+      noticesOf(report, MigrationNoticeKind.actionCenterKept).single.values,
+      {'agent': 'default', 'count': 1, 'file': 'action-center.md'},
+    );
+    expect(
+      noticesOf(
+        report,
+        MigrationNoticeKind.mcpServerOldTransport,
+      ).single.values,
+      {'server': 'Notes'},
+    );
+    final kept = File(
+      p.join(runtime.agents.defaultAgent.workspace, 'action-center.md'),
+    ).readAsStringSync();
+    expect(kept, contains('## Backup ## failed\n\n2026-06-02\n'));
+    expect(kept, contains('The disk is full.'));
+    expect(kept, isNot(contains('Old')));
+    expect(phone.newFiles, isNot(contains('clawhub-test-value')));
+  });
+
+  test('a file of the user is not written over', () async {
+    final phone = UpdatedPhone();
+    phone.legacy.config({});
+    phone.legacy.write('workspace/action-center.md', 'Mine');
+    phone.legacy.writeJson(items, [
+      {'title': 'New', 'status': 'read'},
+    ]);
+    final runtime = await phone.update();
+    final workspace = runtime.agents.defaultAgent.workspace;
+    expect(
+      File(p.join(workspace, 'action-center.md')).readAsStringSync(),
+      'Mine',
+    );
+    expect(
+      File(p.join(workspace, 'action-center-version-1.md')).readAsStringSync(),
+      contains('## New'),
+    );
+  });
+
+  test('who had none of it hears nothing', () async {
+    final phone = UpdatedPhone();
+    phone.legacy.config({});
+    phone.legacy.writeJson(items, [
+      {'title': 'Old', 'status': 'dismissed'},
+    ]);
+    phone.legacy.transcript('telegram:5').user('Hi');
+    await phone.update();
+    expect(
+      kindsOf(readMigrationReport(phone.home)!).intersection(leftovers),
+      isEmpty,
+    );
+  });
+}
