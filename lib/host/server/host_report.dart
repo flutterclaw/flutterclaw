@@ -68,7 +68,7 @@ Future<HostReport> makeHostReport({
     },
     isHeldBack: isFree == null ? null : !isFree,
     lastWokenAt: server.lastPulseAt,
-    power: [?_power(energy)],
+    power: [?_power(energy, isAndroid: isAndroid)],
     messengers: [
       for (final channel in phone.channels.all.value)
         if (channel.isConfigured)
@@ -115,16 +115,19 @@ Future<HostReport> makeHostReport({
   );
 }
 
-String? _power(PhoneEnergy energy) => switch (energy.reason) {
-  EnergyReason.usual || EnergyReason.charging => null,
-  EnergyReason.lowPowerMode => 'Battery saver is on: routines may wait.',
-  EnergyReason.lowBattery => 'The battery is low: routines may wait.',
-  EnergyReason.warm => 'The phone is warm and works more slowly.',
-  EnergyReason.emptyBattery =>
-    'The battery is almost empty: only new messages are answered.',
-  EnergyReason.overheated =>
-    'The phone is too hot: only new messages are answered.',
-};
+String? _power(PhoneEnergy energy, {required bool isAndroid}) =>
+    switch (energy.reason) {
+      EnergyReason.usual || EnergyReason.charging => null,
+      EnergyReason.lowPowerMode =>
+        '${isAndroid ? 'Battery saver' : 'Low Power Mode'} is on: routines may '
+            'wait.',
+      EnergyReason.lowBattery => 'The battery is low: routines may wait.',
+      EnergyReason.warm => 'The phone is warm and works more slowly.',
+      EnergyReason.emptyBattery =>
+        'The battery is almost empty: only new messages are answered.',
+      EnergyReason.overheated =>
+        'The phone is too hot: only new messages are answered.',
+    };
 
 /// "rateLimit" as "rate limit".
 String _spelled(String name) => name.replaceAllMapped(

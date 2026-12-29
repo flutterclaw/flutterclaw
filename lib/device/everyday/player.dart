@@ -189,7 +189,7 @@ final class PhonePlayer implements Player {
 
   Future<void> _press(MediaKey key) async {
     final music = _music;
-    if (music == null) return _device.pressMediaKey(_keyOf(key));
+    if (music == null) return _pressElsewhere(key);
     switch (key) {
       case MediaKey.play:
         await _resume(music);
@@ -201,6 +201,19 @@ final class PhonePlayer implements Player {
         await _end(music);
       case MediaKey.next || MediaKey.previous:
         throw _noOther;
+    }
+  }
+
+  Future<void> _pressElsewhere(MediaKey key) async {
+    try {
+      await _device.pressMediaKey(_keyOf(key));
+    } on native.NativeException catch (error) {
+      if (error.code != native.NativeErrorCode.unsupported) rethrow;
+      throw const PhoneUnavailable(
+        Obstacle.unsupported,
+        'Nothing that FlutterClaw started is playing, and this phone does not '
+        'let one app control the sound of another.',
+      );
     }
   }
 
