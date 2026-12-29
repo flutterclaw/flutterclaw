@@ -31,7 +31,7 @@ void main() {
     final it = kit.tools.tools.single.descriptor;
     expect(
       jsonEncode(it.parameters).length + it.description.length,
-      lessThan(4000),
+      lessThan(4350),
     );
   });
 }

@@ -365,7 +365,11 @@ void main() {
         [_element(1, 'Route'), _element(2, 'Send', window: 1)],
         windowApps: [
           native.ScreenWindowApp(packageName: 'com.maps', name: 'Maps'),
-          native.ScreenWindowApp(packageName: 'com.chat', name: 'Chat'),
+          native.ScreenWindowApp(
+            packageName: 'com.chat',
+            name: 'Chat',
+            care: native.ScreenCare.secrets,
+          ),
         ],
       );
       final view = await control.look();
@@ -373,6 +377,7 @@ void main() {
         [for (final it in view.elements) view.appOf(it).name],
         ['Maps', 'Chat'],
       );
+      expect(view.cares, {'com.chat': AppCare.secrets});
     });
 
     test('a picture of something else has no size', () {

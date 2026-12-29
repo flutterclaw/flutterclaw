@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:fc_design/fc_design.dart';
 import 'package:fc_phone/fc_phone.dart'
-    show PhoneApp, ScreenPermission, reasonToProtect;
+    show AppCare, PhoneApp, ScreenPermission, isProtected, questionsOfSystem;
 import 'package:flutter/widgets.dart';
 
 import '../../../app/parts/loaded.dart';
@@ -84,10 +84,32 @@ class _MayAppsState extends ConsumerState<MayApps> {
   Future<void> _choose(Map<String, PhoneApp> apps) async {
     final chosen = await chooseApp(context, [
       for (final app in apps.values)
-        if (reasonToProtect(app.id) == null) app,
+        // Nobody opens a question of the system.
+        if (!isProtected(app) && app.id != questionsOfSystem.id) app,
     ]);
     if (chosen == null || !mounted) return;
+    if (chosen.care case final care? when !await _isAllowed(chosen, care)) {
+      return;
+    }
+    if (!mounted) return;
     _set(ScreenPermission.use(chosen.id), may: true);
+  }
+
+  /// Asks about an app that is allowed only with what can happen there.
+  Future<bool> _isAllowed(PhoneApp app, AppCare care) {
+    final words = context.words;
+    return showFcConfirm(
+      context,
+      title: words.appsCareTitle(app.name),
+      message: switch (care) {
+        AppCare.rights => words.appsCareRights(app.name),
+        AppCare.installs => words.appsCareInstalls(app.name),
+        AppCare.secrets => words.appsCareSecrets(app.name),
+        AppCare.money => words.appsCareMoney(app.name),
+        AppCare.commands => words.appsCareCommands(app.name),
+      },
+      confirm: words.appsCareAllow,
+    );
   }
 
   Future<void> _name(String appId, String app) async {

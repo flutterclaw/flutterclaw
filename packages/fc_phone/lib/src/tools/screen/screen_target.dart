@@ -1,6 +1,7 @@
 import '../../phone/screen_control.dart';
 import '../phone_tool.dart';
 import '../support/output.dart';
+import 'screen_change.dart';
 import 'screen_deal.dart';
 import 'screen_picture.dart';
 import 'screen_session.dart';
@@ -111,16 +112,22 @@ final class ScreenTargets {
       if (element.label.isEmpty) _refuseWords(_seen.textsAround(x, y));
       return;
     }
+    if (hidesChanges(_seen.view)) throw const PhoneToolError(_unclear);
     // A text lies on the button that takes the tap.
     if (element != null) _refuseWords([element.label]);
     refuseDealAlong(y, x);
     _refuseWords(_seen.textsAround(x, y));
   }
 
-  /// Throws where [element] costs money.
-  void refuseCost(ScreenElement element) {
-    if (dealOn(element, _seen.view) == ScreenDealKind.pay) {
-      throw const PhoneToolError(_pays);
+  /// Throws where [element] costs money or does another thing that is asked
+  /// about each time.
+  void refuseMore(ScreenElement element, {required bool isConfirmed}) {
+    switch (dealOn(element, _seen.view)) {
+      case ScreenDealKind.pay:
+        throw const PhoneToolError(_pays);
+      case ScreenDealKind.confirm when !isConfirmed:
+        throw const PhoneToolError(_changes);
+      default:
     }
     if (element.isUsable && element.label.isNotEmpty) return;
     _refuseWords([element.label, ..._seen.textsAround(element.x, element.y)]);
@@ -142,6 +149,8 @@ final class ScreenTargets {
     final elements = _seen.view.elements;
     final field = elements.where((it) => it.isFocused).firstOrNull;
     if (field != null && isSearchField(field)) return;
+    // It also turns over the switch that was selected with the arrows.
+    if (hidesChanges(_seen.view)) throw const PhoneToolError(_unclear);
     for (final it in elements) {
       if (it.isButton || sends(it)) _refuse(it);
     }
@@ -153,6 +162,8 @@ final class ScreenTargets {
         return;
       case ScreenDealKind.pay:
         throw const PhoneToolError(_pays);
+      case ScreenDealKind.confirm:
+        throw const PhoneToolError(_changes);
       case ScreenDealKind.send:
         final target = ScreenDeal.of(
           ScreenDealKind.send,
@@ -169,6 +180,13 @@ final class ScreenTargets {
       'This is about money. Use the action pay for the button that costs '
       'something: the user is asked with what the page says. Prepare everything '
       'before.';
+  static const String _changes =
+      'This can install or remove something, give a right or show a secret. Use '
+      'the action confirm for it: the user is asked each time, with what the '
+      'page says.';
+  static const String _unclear =
+      'In this app the user has to know what is pressed. Name what you mean with '
+      'element or find instead of a point or Enter.';
   static const String _sends =
       'This sends something to somebody the user was not asked about in this '
       'turn. Use the action send for the button: they are asked with the text and '

@@ -3,7 +3,7 @@ import 'package:fc_runtime/fc_runtime.dart' show ScreenReach;
 
 import '../../phone/ability.dart';
 import '../../phone/everyday.dart';
-import '../../phone/screen_control.dart' show ScreenKey;
+import '../../phone/screen_control.dart' show ScreenKey, ScreenView;
 import '../everyday/web_address.dart';
 import '../phone_tool.dart';
 import '../support/output.dart';
@@ -98,7 +98,7 @@ final class ScreenOpening {
     ToolRequest request,
   ) => id == screenShade.id
       ? control.screen.press(ScreenKey.notifications)
-      : request.phone.apps.open(id);
+      : request.phone.apps.open(appOfPage(id));
 
   static Uri? linkIn(Arguments args) {
     final text = args.text('url', max: 2000);
@@ -145,14 +145,32 @@ final class ScreenOpening {
   }) async {
     if (!request.phone.abilities.contains(PhoneAbility.apps)) return const [];
     await request.need(PhoneAbility.apps);
-    return withShade(await request.wait(request.phone.apps.list(isAll: isAll)));
+    return withPages(await request.wait(request.phone.apps.list(isAll: isAll)));
   }
 
-  /// [apps] and what the system shows above them.
-  static List<PhoneApp> withShade(List<PhoneApp> apps) => [
-    ...apps.where((app) => app.id != screenShade.id),
-    screenShade,
-  ];
+  /// What [view] has in front, as far as [apps] know it.
+  static PhoneApp inFront(ScreenView view, List<PhoneApp> apps) {
+    final app = apps.where((app) => app.id == view.appId).firstOrNull;
+    final care = view.cares[view.appId] ?? app?.care;
+    return PhoneApp(
+      id: view.appId,
+      // The settings call their guarded pages like themselves.
+      name: view.appId.contains('#') ? app?.name ?? view.app : view.app,
+      isProtected: app?.isProtected ?? false,
+      isBrowser: app?.isBrowser ?? true,
+      isMessenger: app?.isMessenger ?? false,
+      care: care,
+    );
+  }
+
+  /// What has to be allowed on the phone for [apps].
+  static Map<String, String> allowing(Iterable<PhoneApp> apps) => {
+    for (final app in apps) ...{
+      // One gets to these pages only through the others.
+      if (app.id == settingsOfRights.id) appOfPage(app.id): app.name,
+      app.id: app.name,
+    },
+  };
 
   static PhoneApp _find(List<PhoneApp> apps, String name) {
     final wanted = name.toLowerCase();
@@ -173,24 +191,6 @@ final class ScreenOpening {
                 'Give the exact name or what is in brackets.',
       // Names are the words of whoever made the app.
       wasExecuted: near.isNotEmpty,
-    );
-  }
-
-  static bool isProtected(PhoneApp app) =>
-      app.isProtected || reasonToProtect(app.id) != null;
-
-  /// [app] is what the phone knows about it, if anything.
-  static void refuseProtected(String appId, String name, [PhoneApp? app]) {
-    final reason =
-        reasonToProtect(appId) ??
-        (app?.isProtected ?? false
-            ? 'it handles money, passwords or permissions'
-            : null);
-    if (reason == null) return;
-    throw PhoneToolError(
-      '${oneLineOf(name, 60)} is not for agents: $reason. Tell the user what '
-      'they can do there themselves.',
-      wasExecuted: true,
     );
   }
 }

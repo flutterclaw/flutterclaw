@@ -12,9 +12,10 @@ import '../phone_tool.dart';
 import '../support/output.dart';
 import 'agent_chats.dart';
 import 'app_notes.dart';
+import 'protected_apps.dart';
+import 'screen_asking.dart';
 import 'screen_card.dart';
 import 'screen_deal.dart';
-import 'screen_hands.dart';
 import 'screen_offer.dart';
 import 'screen_opening.dart';
 import 'screen_reach.dart';
@@ -22,7 +23,6 @@ import 'screen_report.dart';
 import 'screen_session.dart';
 import 'screen_step.dart';
 import 'screen_steps.dart';
-import 'screen_target.dart';
 
 final Logger _log = Logger('fc.phone.screen');
 
@@ -56,6 +56,7 @@ final class ScreenTool extends PhoneTool implements OperatesScreen {
   final Duration _notice;
 
   final Mutex _mutex = Mutex();
+  final NamedApps _named = NamedApps();
   ScreenSession? _control;
   bool _isUserAsked = false;
 
@@ -87,35 +88,25 @@ final class ScreenTool extends PhoneTool implements OperatesScreen {
   Future<ToolActionSummary> describe(ToolRequest request) async {
     final action = request.arguments.choice('action', screenActions.keys);
     return switch (action) {
-      'open_app' => openingCard(request, _agentChats),
-      'send' => _dealCard(request, ScreenDealKind.send),
-      'pay' => _dealCard(request, ScreenDealKind.pay),
+      'open_app' => openingCard(
+        request,
+        _agentChats,
+        _named,
+        inFront: _control?.elsewhere,
+      ),
+      'send' || 'pay' || 'confirm' => cardOfTouch(
+        request,
+        _begun(),
+        ScreenDealKind.values.byName(action),
+        _agentChats,
+      ),
+      'type_secret' => cardOfSecret(request, _begun()),
       _ => screenCard(request, action, _control?.seen),
     };
   }
 
-  /// Keeps what the card says, so that nothing else is done afterwards.
-  Future<ToolActionSummary> _dealCard(
-    ToolRequest request,
-    ScreenDealKind kind,
-  ) async {
-    final control = _control;
-    final callId = request.context.callId;
-    if (control == null || callId == null) {
-      throw const PhoneToolError('Begin with action open_app.');
-    }
-    control.deals[callId] = null;
-    final seen = control.seen;
-    if (seen == null) throw const PhoneToolError('Look at the screen first.');
-    final deal = ScreenHands.dealIn(
-      kind,
-      seen,
-      ScreenTargets(control, control.told),
-      ScreenStep(kind.name, request.arguments),
-    );
-    control.deals[callId] = deal;
-    return dealCard(request, deal, isWithAgent: _agentChats.isIn(deal));
-  }
+  ScreenSession _begun() =>
+      _control ?? (throw const PhoneToolError('Begin with action open_app.'));
 
   Future<ToolResult> _run(ToolRequest request, String action) async {
     request.cancel.throwIfCancelled();
@@ -203,7 +194,9 @@ final class ScreenTool extends PhoneTool implements OperatesScreen {
     return ToolResult(
       text: [
         for (final app in apps)
-          if (!ScreenOpening.isProtected(app)) oneLineOf(app.name, 60),
+          if (!isProtected(app))
+            '${oneLineOf(app.name, 60)}'
+                '${app.care == null ? '' : ' (the user decides about it on the phone)'}',
       ].join('\n'),
     );
   }
@@ -215,6 +208,8 @@ final class ScreenTool extends PhoneTool implements OperatesScreen {
     final cancel = request.cancel;
     final phone = request.phone;
     final opening = await ScreenOpening.of(request, request.arguments);
+    final callId = request.context.callId;
+    if (opening.found.isNotEmpty) _named.check(callId, opening.found);
     await request.need(PhoneAbility.screen);
     final isNew = _control?.turn != turn;
     final control = await _begin(request, turn);
@@ -229,7 +224,7 @@ final class ScreenTool extends PhoneTool implements OperatesScreen {
       // Before anything can be done there.
       _reachTo(opening.reach);
       control.people.addAll(opening.targetsWithout(_agentChats));
-      await control.allow({for (final app in opening.found) app.id: app.name});
+      await control.allow(ScreenOpening.allowing(opening.found));
       await control.turnToAct(cancel);
       control.isUnderWay = true;
       await opening.go(control, request);
@@ -238,11 +233,13 @@ final class ScreenTool extends PhoneTool implements OperatesScreen {
       if (control.unseen case final why?) throw PhoneToolError(why);
       // Null when it is one that was allowed before.
       if (control.elsewhere case final view?) {
-        final apps = await ScreenOpening.listed(request);
-        final app = apps.where((app) => app.id == view.appId).firstOrNull;
-        ScreenOpening.refuseProtected(view.appId, view.app, app);
+        final app = ScreenOpening.inFront(
+          view,
+          await ScreenOpening.listed(request),
+        );
+        _named.check(callId, [app]);
         _reachTo(reachOf(app));
-        await control.allow({view.appId: view.app});
+        await control.allow(ScreenOpening.allowing([app]));
         await control.look(cancel);
       }
     }

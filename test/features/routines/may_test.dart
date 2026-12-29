@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:fc_design/fc_design.dart';
 import 'package:fc_phone/fc_phone.dart'
-    show PermissionState, PhoneAbility, PhoneApp;
+    show AppCare, PermissionState, PhoneAbility, PhoneApp;
 import 'package:flutter/widgets.dart' show EditableText;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/features/routines/may/may_tool.dart';
@@ -237,7 +237,12 @@ void main() {
         app.phone.apps.installed.addAll(const [
           PhoneApp(id: 'com.chat', name: 'Chat'),
           PhoneApp(id: 'com.whatsapp', name: 'WhatsApp'),
-          PhoneApp(id: 'com.paypal.android.p2pmobile', name: 'PayPal'),
+          PhoneApp(
+            id: 'com.paypal.android.p2pmobile',
+            name: 'PayPal',
+            care: AppCare.money,
+          ),
+          PhoneApp(id: 'ai.flutterclaw.flutterclaw', name: 'FlutterClaw'),
         ]);
         app.thisPhone.agents
           ..toolsOfAll = AgentTools(
@@ -266,7 +271,18 @@ void main() {
     await tapOn(tester, mayRow('Chat'));
 
     await tapOn(tester, buttonNamed('Choose an app'));
-    expect(find.text('PayPal'), findsNothing);
+    expect(find.text('FlutterClaw'), findsNothing);
+    // Nothing is allowed before the user has read what can happen there.
+    await tapOn(tester, find.text('PayPal'));
+    expect(find.textContaining('PayPal is about your money'), findsOneWidget);
+    await tapOn(tester, buttonNamed('Cancel'));
+    expect(mayRow('PayPal'), findsNothing);
+    await tapOn(tester, buttonNamed('Choose an app'));
+    await tapOn(tester, find.text('PayPal'));
+    await tapOn(tester, buttonNamed('Allow'));
+    expect(isOn(tester, 'PayPal'), isTrue);
+    await tapOn(tester, mayRow('PayPal'));
+    await tapOn(tester, buttonNamed('Choose an app'));
     await tapOn(tester, find.text('WhatsApp'));
     expect(isOn(tester, 'WhatsApp'), isTrue);
     await tapOn(tester, buttonNamed('Let it write to somebody in WhatsApp'));

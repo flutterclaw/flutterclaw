@@ -55,6 +55,9 @@ final class ScreenSession {
   /// where the page could not say it.
   final Map<String, ScreenDeal?> deals = {};
 
+  /// Which password of the user a call types where, as they were asked.
+  final Map<String, ({ScreenElement field, String text})> secrets = {};
+
   /// The apps whose note the agent has.
   final Set<String> noted = {};
 

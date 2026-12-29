@@ -52,12 +52,14 @@ abstract interface class NativeScreen {
     required String expectedPackage,
   });
 
-  /// Returns whether the field shows the text now.
+  /// Returns whether the field shows the text now. One for a password takes only
+  /// text that [isSecret].
   Future<bool> setText(
     int id,
     String text, {
     required String expectedPackage,
     bool isAdded = false,
+    bool isSecret = false,
   });
 
   Future<ScreenScroll> scroll(
@@ -175,7 +177,9 @@ final class PlatformScreen implements NativeScreen {
     String text, {
     required String expectedPackage,
     bool isAdded = false,
-  }) => calling(() => _api.setText(id, text, isAdded, expectedPackage));
+    bool isSecret = false,
+  }) =>
+      calling(() => _api.setText(id, text, isAdded, isSecret, expectedPackage));
 
   @override
   Future<ScreenScroll> scroll(

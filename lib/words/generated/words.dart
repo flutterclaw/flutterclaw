@@ -4249,7 +4249,7 @@ abstract class Words {
   /// No description provided for @appsCanReadMore.
   ///
   /// In en, this message translates to:
-  /// **'In every app you allow, also in the settings and in the notifications'**
+  /// **'In every app you allow, also in the settings and in the notifications. Banks, password managers and stores you allow by name, on this phone.'**
   String get appsCanReadMore;
 
   /// What agents do before something that costs money
@@ -4261,7 +4261,7 @@ abstract class Words {
   /// No description provided for @appsCanAskMore.
   ///
   /// In en, this message translates to:
-  /// **'Before anything that costs money, and before a message to somebody new'**
+  /// **'Each time before something costs money, is installed or removed, gets a right or shows a secret, and before a message to somebody new'**
   String get appsCanAskMore;
 
   /// Above the list of what agents never do in other apps
@@ -4273,7 +4273,7 @@ abstract class Words {
   /// No description provided for @appsCanNeverMore.
   ///
   /// In en, this message translates to:
-  /// **'See passwords, use banks, wallets or stores, or change permissions and security'**
+  /// **'Answer its own requests, change what FlutterClaw may do, or touch the lock of your phone'**
   String get appsCanNeverMore;
 
   /// No description provided for @appsAllowed.
@@ -4342,6 +4342,48 @@ abstract class Words {
   /// **'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.'**
   String get appsAboveMore;
 
+  /// Title of a question before a routine may use an app about money, passwords or rights. The message says what can happen
+  ///
+  /// In en, this message translates to:
+  /// **'Allow {app}?'**
+  String appsCareTitle(String app);
+
+  /// No description provided for @appsCareRights.
+  ///
+  /// In en, this message translates to:
+  /// **'{app} decides what apps may do and how your phone is protected. The routine can read what is there. It can’t change anything there, because it has nobody to ask.'**
+  String appsCareRights(String app);
+
+  /// No description provided for @appsCareInstalls.
+  ///
+  /// In en, this message translates to:
+  /// **'{app} installs and removes apps. The routine can look around there. It can’t install or remove anything, because it has nobody to ask.'**
+  String appsCareInstalls(String app);
+
+  /// No description provided for @appsCareSecrets.
+  ///
+  /// In en, this message translates to:
+  /// **'{app} holds passwords or codes. The agent, and the model it uses, can read those that are on the screen.'**
+  String appsCareSecrets(String app);
+
+  /// No description provided for @appsCareMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'{app} is about your money. The routine can read what is there. It can’t pay or confirm anything, because it has nobody to ask.'**
+  String appsCareMoney(String app);
+
+  /// No description provided for @appsCareCommands.
+  ///
+  /// In en, this message translates to:
+  /// **'{app} runs commands on your phone. The routine can run any command there without asking you.'**
+  String appsCareCommands(String app);
+
+  /// Button under appsCareTitle
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get appsCareAllow;
+
   /// No description provided for @appsAway.
   ///
   /// In en, this message translates to:
@@ -4363,7 +4405,7 @@ abstract class Words {
   /// No description provided for @appsWakeOffMore.
   ///
   /// In en, this message translates to:
-  /// **'Only a phone that answers all the time can do this. You turn that on in “Server”.'**
+  /// **'Only a phone that answers all the time does this. You turn that on in “Server”.'**
   String get appsWakeOffMore;
 
   /// No description provided for @appsWakeLock.

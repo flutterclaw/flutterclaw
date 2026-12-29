@@ -72,8 +72,8 @@ final class ToolKit {
     ),
   );
 
-  Future<String> ok(String name, JsonMap arguments) async {
-    final result = await call(name, arguments);
+  Future<String> ok(String name, JsonMap arguments, {String? id}) async {
+    final result = await call(name, arguments, id: id);
     expect(result.isError, isFalse, reason: result.text);
     return result.text;
   }

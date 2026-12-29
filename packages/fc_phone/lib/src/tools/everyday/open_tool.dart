@@ -4,6 +4,7 @@ import '../../phone/ability.dart';
 import '../../phone/everyday.dart';
 import '../../phone/phone.dart';
 import '../phone_tool.dart';
+import '../screen/protected_apps.dart';
 import '../support/card.dart';
 import '../support/output.dart';
 import '../support/schema.dart';
@@ -11,7 +12,7 @@ import 'web_address.dart';
 
 /// Opens a web page, an app, a page of the settings or a place on the map.
 final class OpenTool extends PhoneTool {
-  const OpenTool();
+  final NamedApps _named = NamedApps();
 
   static List<String> _actions(Phone phone) => [
     'url',
@@ -33,6 +34,7 @@ final class OpenTool extends PhoneTool {
         'map': ToolRisk.write,
       },
       isOwnerOnly: true,
+      mayBeDecidedOnPhone: const {'app'},
       addressArgument: 'target',
       descriptor: ToolDescriptor(
         name: 'open',
@@ -101,15 +103,11 @@ final class OpenTool extends PhoneTool {
     final apps = await request.wait(request.phone.apps.list());
     final found = _matching([
       for (final app in apps)
-        if (!app.isProtected) app,
+        if (!isProtected(app)) app,
     ], target);
     if (found.isEmpty) {
       if (_matching(apps, target).firstOrNull case final app?) {
-        throw PhoneToolError(
-          '${oneLineOf(app.name, 60)} is not for agents, because it handles '
-          'money, passwords or permissions. The user can open it themselves.',
-          wasExecuted: true,
-        );
+        refuseProtected(app.id, app.name, app);
       }
       throw PhoneToolError('No app named "$target" is installed.');
     }
@@ -121,6 +119,7 @@ final class OpenTool extends PhoneTool {
         'Give the full name.',
       );
     }
+    _named.check(request.context.callId, [found.first]);
     await request.wait(request.phone.apps.open(found.first.id));
     return answer({'opened': found.first.name});
   }
@@ -162,7 +161,11 @@ final class OpenTool extends PhoneTool {
           PhoneAbility.apps,
           request.phone.apps.list,
         );
-        final app = _matching(apps ?? const [], target).firstOrNull;
+        final app = _matching([
+          for (final app in apps ?? const <PhoneApp>[])
+            if (!isProtected(app)) app,
+        ], target).firstOrNull;
+        _named.show(request.context.callId, [?app]);
         return card(
           say,
           say('Open an app'),
@@ -174,7 +177,9 @@ final class OpenTool extends PhoneTool {
             quoted(app?.name ?? target),
             if (app != null)
               say('App {name}', {'name': oneLineOf(app.id, 200)}),
+            if (app?.care case final care?) explainCare(say, app!.name, care),
           ],
+          isDecidedOnPhone: app?.care != null,
           canBeUndone: true,
           always: app == null
               ? null

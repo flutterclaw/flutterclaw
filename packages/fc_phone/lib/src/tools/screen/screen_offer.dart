@@ -23,6 +23,9 @@ const Map<String, ToolRisk> screenActions = {
   'press': ToolRisk.write,
   'send': ToolRisk.outbound,
   'pay': ToolRisk.spend,
+  // Gives a right, installs, removes or uncovers something.
+  'confirm': ToolRisk.control,
+  'type_secret': ToolRisk.control,
   'apps': ToolRisk.readPrivate,
 };
 
@@ -37,6 +40,14 @@ HostTool? offerScreen(Phone phone) {
     actionRisks: screenActions,
     isOwnerOnly: true,
     namingAction: 'open_app',
+    askedEachTime: const {'confirm', 'type_secret'},
+    mayBeDecidedOnPhone: const {'open_app'},
+    wordsOfUser: (
+      action: 'type_secret',
+      after: 'after',
+      before: 'before',
+      into: 'secret',
+    ),
     note: isOn
         ? _noteWhenOn(phone.facts)
         : 'Your tool screen can use the other apps of this phone, but the '

@@ -73,6 +73,7 @@ ScreenView page(
   int height = 2400,
   bool isDialog = false,
   List<({String id, String name})> windowApps = const [],
+  AppCare? care,
 }) => ScreenView(
   appId: appId,
   app: app,
@@ -82,6 +83,7 @@ ScreenView page(
   window: window,
   isDialog: isDialog,
   windowApps: windowApps,
+  cares: {appId: ?care},
 );
 
 /// The tool on a phone with a chat that the user has allowed.

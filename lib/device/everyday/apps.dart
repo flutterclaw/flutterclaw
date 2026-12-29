@@ -1,9 +1,13 @@
-import 'package:fc_native/fc_native.dart' show NativeScreen;
+import 'package:fc_native/fc_native.dart' show NativeScreen, ScreenCare;
 import 'package:fc_phone/fc_phone.dart';
 
 import '../permissions/guard.dart';
 
-/// Apps the user can open. Those that agents may not use say so.
+AppCare? careIn(ScreenCare? care) =>
+    care == null ? null : AppCare.values.byName(care.name);
+
+/// Apps the user can open. Those that agents may not use say so, and those that
+/// the user decides about by name.
 final class PhoneApps implements Apps {
   const PhoneApps(this._screen);
 
@@ -23,6 +27,7 @@ final class PhoneApps implements Apps {
               isMessenger: app.isMessenger,
               isSystem: app.isSystem,
               hasIcon: app.hasIcon,
+              care: careIn(app.care),
             ),
         ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
       });

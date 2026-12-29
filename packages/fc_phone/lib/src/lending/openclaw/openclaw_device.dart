@@ -115,7 +115,9 @@ final class OpenClawDevice {
           for (final app in await _phone.apps.list(
             isAll: query.includeNonLaunchable,
           ))
+            // Nobody elsewhere needs to know which bank somebody has.
             if (!app.isProtected &&
+                app.care == null &&
                 (query.includeSystem || !app.isSystem) &&
                 (app.name.toLowerCase().contains(text) ||
                     app.id.toLowerCase().contains(text)))

@@ -55,7 +55,7 @@ internal class Operation(
         if (fingers.all { it.from == it.to }) onMain { TouchMark.show(service, fingers.first().from) }
         if (supervision.duringOwnTouch { hands.touch(fingers) }) return
         // Only a finger of the user interrupts ours.
-        onMain { supervision.pause(expected) }
+        onMain { supervision.pause(ProtectedApps.appOf(expected)) }
         throw paused()
     }
 
@@ -64,17 +64,23 @@ internal class Operation(
         val target = service.otherWindows().firstOrNull { it.bounds().contains(at.x, at.y) }
             ?: throw NativeError("failed", "There is nothing at this point")
         val root = target.root ?: throw NativeError("failed", "The app does not say what is there")
-        guarded.checkTouch(root)
-        if (target.type != AccessibilityWindowInfo.TYPE_INPUT_METHOD) return checkAllowed(root)
+        val name = guarded.nameToTouch(root)
+        if (target.type != AccessibilityWindowInfo.TYPE_INPUT_METHOD) return checkAllowed(name)
         // The keys of the keyboard are another way to fill in a password.
         if (selectedField()?.let(ScreenReader::isPassword) == true) throw forbidden()
     }
 
-    suspend fun write(id: Long, text: String, isAdded: Boolean, expected: String): Boolean {
+    /** With [isSecret] the user has allowed [text] for this field, also when it hides what is in it. */
+    suspend fun write(id: Long, text: String, isAdded: Boolean, isSecret: Boolean, expected: String): Boolean {
         inFront(expected)
         val field = known(id)
-        if (ScreenReader.isPassword(field)) throw forbidden()
-        return Typist(service, ::checkTurn).write(field, text, isAdded)
+        val typist = Typist(service, ::checkTurn)
+        if (!isSecret) {
+            if (ScreenReader.isPassword(field)) throw forbidden()
+            return typist.write(field, text, isAdded)
+        }
+        typist.writeHidden(field, text)
+        return true
     }
 
     fun scroll(id: Long?, direction: ScreenDirection, expected: String): ScreenScroll {
@@ -84,7 +90,7 @@ internal class Operation(
 
     fun press(key: ScreenKey, expected: String?) {
         when (key) {
-            // These lead out of a protected app as well, so nobody is stuck in one.
+            // These lead out of an app that is not for agents as well, so nobody is stuck in one.
             ScreenKey.BACK -> hands.press(AccessibilityService.GLOBAL_ACTION_BACK)
             ScreenKey.HOME -> hands.press(AccessibilityService.GLOBAL_ACTION_HOME)
             ScreenKey.RECENTS -> hands.press(AccessibilityService.GLOBAL_ACTION_RECENTS)
@@ -117,24 +123,26 @@ internal class Operation(
 
     private fun known(id: Long): AccessibilityNodeInfo {
         service.refreshCopies()
-        val windows = service.reachableWindows().mapNotNull { it.root }.filter { it.packageName?.toString() in allowed }
+        val windows = service.reachableWindows().mapNotNull { it.root }.filter { guarded.nameOrNull(it) in allowed }
         val (node, root) = reader.element(id, windows)
         // On a divided screen this need not be the window in front.
-        guarded.checkTouch(root)
-        node.packageName?.toString()?.let(guarded::check)
-        checkAllowed(node)
+        checkAllowed(guarded.nameToTouch(root))
+        // A window can hold a part of another app.
+        val app = node.packageName?.toString()
+        if (app != root.packageName?.toString()) checkAllowed(app.orEmpty().also(guarded::check))
         return node
     }
 
-    private fun checkAllowed(node: AccessibilityNodeInfo) {
-        if (node.packageName?.toString() !in allowed) throw NativeError("notFound", "Another app is there")
+    private fun checkAllowed(name: String) {
+        if (name !in allowed) throw NativeError("notFound", "Another app is there")
     }
 
     /** The page in front, when it is still that of the app the agent has looked at. */
     private fun inFront(expected: String?): AccessibilityNodeInfo {
-        val root = service.activeWindow().content().also(guarded::checkTouch)
-        if (root.packageName?.toString() != expected) throw NativeError("notFound", "Another app is in front now")
-        checkAllowed(root)
+        val root = service.activeWindow().content()
+        val name = guarded.nameToTouch(root)
+        if (name != expected) throw NativeError("notFound", "Another app is in front now")
+        checkAllowed(name)
         return root
     }
 

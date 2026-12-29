@@ -12,8 +12,9 @@ const String screenDescription =
     'on or for a picture. Put what you can plan into one "do" with several '
     'steps, using find for things you do not see yet. The button that sends to '
     'somebody new needs the action send, one that costs money pay: the user is '
-    'asked then. "Notifications" and "Settings" can be opened like apps. '
-    'Passwords, permissions and installing apps are up to the user.';
+    'asked then. One that installs, removes, gives a right or shows a secret '
+    'needs confirm. "Notifications" and "Settings" can be opened like apps. The '
+    'user types passwords; type_secret types one from their message.';
 
 /// The fields of a step, without a word for those in a list of steps: the same
 /// ones stand beside them with an explanation.
@@ -73,6 +74,8 @@ JsonMap screenParameters(Iterable<String> actions) => schema(
     'picture': boolean(
       'Comes by itself where words say too little; true or false decides it',
     ),
+    'after': string('type_secret: the user’s words right before it'),
+    'before': string('type_secret: those right behind it, if it has blanks'),
     'offset': integer('look: from line'),
     'all': boolean('apps: hidden too'),
   },

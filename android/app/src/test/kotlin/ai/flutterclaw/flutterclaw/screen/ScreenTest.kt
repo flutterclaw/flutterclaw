@@ -48,6 +48,7 @@ abstract class ScreenTest {
         "accessibility_settings" to "Bedienungshilfen",
         "development_settings_title" to "Entwickleroptionen",
         "special_access" to "Spezieller App-Zugriff",
+        "lock_settings_title" to "Displaysperre",
     )
     protected val control =
         ScreenControl(

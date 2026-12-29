@@ -5,6 +5,7 @@ import 'package:fc_native/fc_native.dart' show NativeErrorCode, NativeException;
 import 'package:fc_phone/fc_phone.dart';
 
 import '../camera/temp_files.dart';
+import '../everyday/apps.dart' show careIn;
 import '../outside/handed_files.dart';
 import '../permissions/guard.dart';
 import 'screen_elements.dart';
@@ -182,6 +183,10 @@ final class PhoneScreenControl implements ScreenControl {
             for (final it in view.windowApps)
               (id: it.packageName, name: it.name),
           ],
+          cares: {
+            view.packageName: ?careIn(view.care),
+            for (final it in view.windowApps) it.packageName: ?careIn(it.care),
+          },
         );
       });
 
@@ -248,9 +253,19 @@ final class PhoneScreenControl implements ScreenControl {
   );
 
   @override
-  Future<bool> type(int element, String text, {bool isAdded = false}) => _act(
-    () =>
-        _screen.setText(element, text, expectedPackage: _app, isAdded: isAdded),
+  Future<bool> type(
+    int element,
+    String text, {
+    bool isAdded = false,
+    bool isSecret = false,
+  }) => _act(
+    () => _screen.setText(
+      element,
+      text,
+      expectedPackage: _app,
+      isAdded: isAdded,
+      isSecret: isSecret,
+    ),
   );
 
   @override
@@ -312,15 +327,16 @@ final class PhoneScreenControl implements ScreenControl {
         NativeErrorCode.locked => const PhoneUnavailable(
           Obstacle.needsScreen,
           'The phone is locked. Nothing can be done in other apps until the '
-          'user unlocks it. For errands while nobody is there, the user has '
-          'to turn on "Wake the screen" on the page "Use other apps" of '
-          'FlutterClaw, and the phone must have no lock, or one that is '
-          'only a swipe.',
+          'user unlocks it. Tell them so. While nobody is there it works only '
+          'on a phone that answers all the time and has no lock, or one that '
+          'is only a swipe, with "Wake the screen" on the page "Use other '
+          'apps" of FlutterClaw.',
         ),
         NativeErrorCode.protected => const PhoneFailed(
-          'Agents cannot see or touch this app or this field. When the '
-          'user has just answered in FlutterClaw, it is in front now: open '
-          'your app again.',
+          'Agents cannot see or touch this: FlutterClaw and pages where its '
+          'rights are, the lock of the phone, or a password that is not typed '
+          'with type_secret. When the user has just answered in FlutterClaw, '
+          'it is in front now: open your app again.',
         ),
         NativeErrorCode.stopped => _stopped,
         // Off for the native half also means that Android does not connect it.

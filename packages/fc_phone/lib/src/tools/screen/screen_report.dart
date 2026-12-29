@@ -79,7 +79,8 @@ final class ScreenReport {
     final reason = reasonToProtect(view.appId);
     return reason == null
         ? 'Now $name is in front, which the user has not allowed, so it is not '
-              'shown. Press back, or use open_app if you need it.'
+              'shown. Press back, or use open_app with "current" if you need it: '
+              'the user decides about it.'
         : 'Now $name is in front. It is not for agents: $reason. Press back, or '
               'let the user finish there.';
   }

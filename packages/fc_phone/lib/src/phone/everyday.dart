@@ -157,6 +157,25 @@ abstract interface class Apps {
   Future<void> open(String id);
 }
 
+/// What an app does that its user has to know before an agent may use it. Such
+/// an app is allowed only by name and only on the phone.
+enum AppCare {
+  /// It decides what apps may do, or how the phone is protected.
+  rights,
+
+  /// It installs and removes apps.
+  installs,
+
+  /// It holds passwords or codes.
+  secrets,
+
+  /// It pays or holds money.
+  money,
+
+  /// It runs commands on the phone, outside of the sandbox.
+  commands,
+}
+
 @immutable
 final class PhoneApp {
   const PhoneApp({
@@ -168,6 +187,7 @@ final class PhoneApp {
     this.isBrowser = false,
     this.isMessenger = false,
     this.hasIcon = true,
+    this.care,
   });
 
   final String id;
@@ -177,9 +197,13 @@ final class PhoneApp {
   /// Whether it came with the system.
   final bool isSystem;
 
-  /// Whether agents can neither open nor operate it: it handles money, passwords
-  /// or permissions.
+  /// Whether agents can neither open nor operate it, whatever the user allows:
+  /// this app itself, and the lock of the phone.
   final bool isProtected;
+
+  /// Why the user decides about it by name, as the phone says it. Null for an app
+  /// like any other.
+  final AppCare? care;
 
   /// Whether it opens any web page, as far as the phone knows.
   final bool isBrowser;

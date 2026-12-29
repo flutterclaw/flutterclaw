@@ -37,12 +37,12 @@ final class ScreenStep {
     'scroll', 'swipe', 'drag', 'pinch', 'press',
   ];
 
-  /// The list of the last apps is left out: it shows pictures of all of them.
   static const Map<String, ScreenKey> keys = {
     'back': ScreenKey.back,
     'home': ScreenKey.home,
     'notifications': ScreenKey.notifications,
     'quick_settings': ScreenKey.quickSettings,
+    'recents': ScreenKey.recents,
     'enter': ScreenKey.enter,
     'hide_keyboard': ScreenKey.hideKeyboard,
     'delete': ScreenKey.delete,
@@ -67,10 +67,12 @@ final class ScreenStep {
             ScreenKey.home,
             ScreenKey.notifications,
             ScreenKey.quickSettings,
+            ScreenKey.recents,
           }.contains(key);
 
   /// Whether the user was asked about this one touch.
-  bool get isDeal => action == 'send' || action == 'pay';
+  bool get isDeal =>
+      const {'send', 'pay', 'confirm', 'type_secret'}.contains(action);
 
   bool get hasPoint =>
       args.has('x') || args.has('y') || args.has('to_x') || args.has('to_y');

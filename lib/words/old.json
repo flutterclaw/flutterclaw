@@ -1,5 +1,9 @@
 {
   "ar": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsBackgroundIos",
     "phoneReachNoteIos",
     "routinesLateIos",
@@ -19,6 +23,10 @@
     "welcomeServerAboutApple"
   ],
   "cs": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsBackgroundIos",
     "phoneReachNoteIos",
     "routinesLateIos",
@@ -38,6 +46,10 @@
     "welcomeServerAboutApple"
   ],
   "de": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsBackgroundIos",
     "phoneReachNoteIos",
     "routinesLateIos",
@@ -57,6 +69,10 @@
     "welcomeServerAboutApple"
   ],
   "es": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsBackgroundIos",
     "phoneReachNoteIos",
     "routinesLateIos",
@@ -76,6 +92,10 @@
     "welcomeServerAboutApple"
   ],
   "fr": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsBackgroundIos",
     "phoneReachNoteIos",
     "routinesLateIos",
@@ -95,6 +115,10 @@
     "welcomeServerAboutApple"
   ],
   "hi": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsBackgroundIos",
     "phoneReachNoteIos",
     "routinesLateIos",
@@ -114,6 +138,10 @@
     "welcomeServerAboutApple"
   ],
   "id": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsBackgroundIos",
     "phoneReachNoteIos",
     "routinesLateIos",
@@ -133,6 +161,10 @@
     "welcomeServerAboutApple"
   ],
   "it": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsBackgroundIos",
     "phoneReachNoteIos",
     "routinesLateIos",
@@ -152,6 +184,10 @@
     "welcomeServerAboutApple"
   ],
   "ja": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsBackgroundIos",
     "phoneReachNoteIos",
     "routinesLateIos",
@@ -171,6 +207,10 @@
     "welcomeServerAboutApple"
   ],
   "ko": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsBackgroundIos",
     "phoneReachNoteIos",
     "routinesLateIos",
@@ -190,6 +230,10 @@
     "welcomeServerAboutApple"
   ],
   "nl": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsBackgroundIos",
     "phoneReachNoteIos",
     "routinesLateIos",
@@ -209,6 +253,10 @@
     "welcomeServerAboutApple"
   ],
   "pl": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsBackgroundIos",
     "phoneReachNoteIos",
     "routinesLateIos",
@@ -228,6 +276,10 @@
     "welcomeServerAboutApple"
   ],
   "pt": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsBackgroundIos",
     "phoneReachNoteIos",
     "routinesLateIos",
@@ -247,6 +299,10 @@
     "welcomeServerAboutApple"
   ],
   "ru": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsBackgroundIos",
     "phoneReachNoteIos",
     "routinesLateIos",
@@ -266,6 +322,10 @@
     "welcomeServerAboutApple"
   ],
   "th": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsBackgroundIos",
     "phoneReachNoteIos",
     "routinesLateIos",
@@ -285,6 +345,10 @@
     "welcomeServerAboutApple"
   ],
   "tr": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsBackgroundIos",
     "phoneReachNoteIos",
     "routinesLateIos",
@@ -304,6 +368,10 @@
     "welcomeServerAboutApple"
   ],
   "uk": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsBackgroundIos",
     "phoneReachNoteIos",
     "routinesLateIos",
@@ -323,6 +391,10 @@
     "welcomeServerAboutApple"
   ],
   "vi": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsBackgroundIos",
     "phoneReachNoteIos",
     "routinesLateIos",
@@ -342,6 +414,10 @@
     "welcomeServerAboutApple"
   ],
   "zh": [
+    "appsCanAskMore",
+    "appsCanNeverMore",
+    "appsCanReadMore",
+    "appsWakeOffMore",
     "channelsBackgroundIos",
     "phoneReachNoteIos",
     "routinesLateIos",

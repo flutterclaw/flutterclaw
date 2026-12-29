@@ -1,7 +1,9 @@
 import 'package:meta/meta.dart';
 
+import '../../phone/everyday.dart' show AppCare;
 import '../../phone/screen_control.dart';
 import '../web/page_judge.dart' show asRead, isAboutMoney, namesSum;
+import 'screen_change.dart';
 import 'screen_picture.dart';
 
 /// Which button is asked about before it is pressed.
@@ -11,6 +13,9 @@ enum ScreenDealKind {
 
   /// It costs money, or may.
   pay,
+
+  /// It installs, removes or gives something, or uncovers a secret.
+  confirm,
 }
 
 /// What pressing one button would do, as the page says it: this is what the user
@@ -27,6 +32,8 @@ final class ScreenDeal {
     this.person,
     this.text,
     this.sums = const [],
+    this.words = const [],
+    this.isOn,
   });
 
   /// What [element] of [screen] would do as a [kind].
@@ -55,6 +62,8 @@ final class ScreenDeal {
       place: _isLetter(page) ? '' : _placeOf(view, page),
       text: kind == ScreenDealKind.send ? _written(page) : null,
       sums: kind == ScreenDealKind.pay ? _sums(page) : const [],
+      words: kind == ScreenDealKind.confirm ? _wordsOf(view, page) : const [],
+      isOn: element.isChecked ?? switchIn(element, view)?.isChecked,
     );
   }
 
@@ -82,6 +91,12 @@ final class ScreenDeal {
   /// What the page says about money.
   final List<String> sums;
 
+  /// The texts of the page, for the user to see what they say yes to.
+  final List<String> words;
+
+  /// For a switch: whether it is on before it is pressed.
+  final bool? isOn;
+
   /// Tells apart to whom something is sent. Whoever has said yes to a chat once
   /// does not have to do so for each message in the same turn. Null where the
   /// page does not say whom it is with.
@@ -100,7 +115,13 @@ final class ScreenDeal {
       other.target == target &&
       other.button == button &&
       other.text == text &&
+      other.isOn == isOn &&
+      _still(other.words) == _still(words) &&
       other.sums.join('\n') == sums.join('\n');
+
+  /// Codes count down while the user reads.
+  static String _still(List<String> words) =>
+      words.join('\n').replaceAll(RegExp(r'\d+'), '0');
 
   static String _placeOf(ScreenView view, List<ScreenElement> page) {
     for (final it in page) {
@@ -135,6 +156,12 @@ final class ScreenDeal {
           if (words.length <= 120 && _hasSum(words)) words.trim(),
   }.take(6).toList();
 
+  static List<String> _wordsOf(ScreenView view, List<ScreenElement> page) => {
+    for (final it in page)
+      if (!it.isUsable && it.top >= view.height ~/ 6 || view.isDialog)
+        if (!it.isEditable) ?it.name,
+  }.take(8).toList();
+
   static bool _hasSum(String words) =>
       isAboutMoney(words) && RegExp(r'\d').hasMatch(words);
 }
@@ -154,16 +181,19 @@ ScreenDealKind? dealOn(ScreenElement element, ScreenView view) {
       _agreesToSum(element, view)) {
     return ScreenDealKind.pay;
   }
+  // Whoever sends in an app about money sends money.
+  if (view.careOf(element) == AppCare.money &&
+      (sends(element) || isYes(element))) {
+    return ScreenDealKind.pay;
+  }
+  if (changesOn(element, view)) return ScreenDealKind.confirm;
   return sends(element) ? ScreenDealKind.send : null;
 }
 
 /// Whether [element] says no more than yes, on a page that names a sum: a ride
 /// is ordered with "Confirm". Nobody pays with the cookies of a shop.
 bool _agreesToSum(ScreenElement element, ScreenView view) {
-  if (!element.isUsable || element.isEditable || element.isChecked != null) {
-    return false;
-  }
-  if (element.label.length > 40 || !element._says(_yesWords)) return false;
+  if (!isYes(element)) return false;
   final page = [
     for (final it in _around(view, element))
       if (!it.isSecret) it.label,
@@ -171,6 +201,14 @@ bool _agreesToSum(ScreenElement element, ScreenView view) {
   return page.any(namesSum) &&
       !page.any((words) => words.toLowerCase().contains('cookie'));
 }
+
+/// Whether [element] says no more than yes.
+bool isYes(ScreenElement element) =>
+    element.isUsable &&
+    !element.isEditable &&
+    element.isChecked == null &&
+    element.label.length <= 40 &&
+    element._says(_yesWords);
 
 extension on ScreenElement {
   /// Whether anything it says begins with one of [words].

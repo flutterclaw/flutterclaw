@@ -103,10 +103,10 @@ internal class ScreenReader {
         }
     }
 
-    /** Where passwords are, so that a picture can leave them out. */
-    fun passwords(root: AccessibilityNodeInfo): List<Rect> = buildList {
+    /** Where passwords are, and the pictures of the last apps, so that a picture can leave them out. */
+    fun hidden(root: AccessibilityNodeInfo): List<Rect> = buildList {
         val isComplete = root.walk { node, _ ->
-            if (isPassword(node)) add(boundsOf(node))
+            if (isPassword(node) || isOtherApp(node)) add(boundsOf(node))
             true
         }
         // Nobody knows what is in the rest.
@@ -160,6 +160,13 @@ internal class ScreenReader {
     companion object {
         private const val MOST_TEXT = 2_000
         private const val MOST_INSIDE = 40
+
+        /** What the launchers of Android and of phone makers call the list of the last apps. */
+        private val LAST_APPS = setOf("overview_panel", "recents_view", "recents_container")
+
+        /** The list of the last apps shows what is in each, also in those the user has not allowed. */
+        private fun isOtherApp(node: AccessibilityNodeInfo) =
+            node.isVisibleToUser && node.viewIdResourceName?.substringAfter(":id/") in LAST_APPS
 
         fun boundsOf(node: AccessibilityNodeInfo) = Rect().also(node::getBoundsInScreen)
 

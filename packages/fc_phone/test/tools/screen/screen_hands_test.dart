@@ -212,7 +212,7 @@ void main() {
       for (final key in ['hide_keyboard', 'delete', 'tab', 'down']) {
         expect((await kit.call('press', {'key': key})).isError, isFalse);
       }
-      for (final key in ['notifications', 'recents', 'quick_settings']) {
+      for (final key in ['notifications', 'quick_settings']) {
         expect((await kit.call('press', {'key': key})).isError, isTrue);
       }
       expect(kit.deeds, hasLength(5));

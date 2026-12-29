@@ -2667,6 +2667,39 @@ class WordsIt extends Words {
       'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
 
   @override
+  String appsCareTitle(String app) {
+    return 'Allow $app?';
+  }
+
+  @override
+  String appsCareRights(String app) {
+    return '$app decides what apps may do and how your phone is protected. The routine can read what is there. It can’t change anything there, because it has nobody to ask.';
+  }
+
+  @override
+  String appsCareInstalls(String app) {
+    return '$app installs and removes apps. The routine can look around there. It can’t install or remove anything, because it has nobody to ask.';
+  }
+
+  @override
+  String appsCareSecrets(String app) {
+    return '$app holds passwords or codes. The agent, and the model it uses, can read those that are on the screen.';
+  }
+
+  @override
+  String appsCareMoney(String app) {
+    return '$app is about your money. The routine can read what is there. It can’t pay or confirm anything, because it has nobody to ask.';
+  }
+
+  @override
+  String appsCareCommands(String app) {
+    return '$app runs commands on your phone. The routine can run any command there without asking you.';
+  }
+
+  @override
+  String get appsCareAllow => 'Allow';
+
+  @override
   String get appsAway => 'Quando non ci sei';
 
   @override

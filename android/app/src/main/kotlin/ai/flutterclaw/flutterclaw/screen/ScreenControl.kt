@@ -58,7 +58,7 @@ class ScreenControl internal constructor(
     private val outbox = EventOutbox<ScreenEvent>(keepsUnheard = false)
     private val accessState = AccessState(context)
     private val apps = ProtectedApps(context, settings)
-    private val installed = InstalledApps(context, isOnScreen, isOperating = { service != null }, apps::isProtected)
+    private val installed = InstalledApps(context, isOnScreen, isOperating = { service != null }, apps::isProtected, apps::careOf)
     private val reader = ScreenReader()
     private val stillness = Stillness(now)
     private val supervision = Supervision(
@@ -86,6 +86,10 @@ class ScreenControl internal constructor(
     @Volatile
     private var allowed = emptySet<String>()
 
+    /** The settings keep their page while an agent is at it, and begin anew for the next one. */
+    @Volatile
+    private var isInSettings = false
+
     /** How the last picture looked. */
     @Volatile
     private var look: IntArray? = null
@@ -107,11 +111,10 @@ class ScreenControl internal constructor(
         service.refreshCopies()
         stillness.looking()
         val front = service.activeWindow()
-        val root = front.content().also(apps::check)
-        val app = root.packageName.toString()
+        val app = apps.nameOf(front.content())
         val isAllowed = app in allowed
         val pages = if (isAllowed) service.reachableWindows().mapNotNull { readable(it.root) } else emptyList()
-        val (elements, isComplete) = reader.read(pages, maxElements.coerceIn(1, MOST_ELEMENTS).toInt())
+        val (elements, isComplete) = reader.read(pages.map { it.first }, maxElements.coerceIn(1, MOST_ELEMENTS).toInt())
         val size = screenSize(service)
         val bounds = front.bounds()
         ScreenSnapshot(
@@ -124,19 +127,18 @@ class ScreenControl internal constructor(
             width = size.x.toLong(),
             height = size.y.toLong(),
             elements = elements,
-            windowApps = pages.map { page ->
-                page.packageName.toString().let { ScreenWindowApp(it, nameOf(it)) }
-            },
+            windowApps = pages.map { (_, name) -> ScreenWindowApp(name, nameOf(name), apps.careOf(name)) },
             wasTruncated = !isComplete,
+            care = apps.careOf(app),
         )
     }
 
     /** Null for a window beside the one in front that is not for the agent. */
-    private fun readable(root: AccessibilityNodeInfo?): AccessibilityNodeInfo? =
-        root?.takeIf { it.packageName?.toString() in allowed && !apps.isProtected(it) }
+    private fun readable(root: AccessibilityNodeInfo?): Pair<AccessibilityNodeInfo, String>? =
+        root?.let { apps.nameOrNull(it) }?.takeIf { it in allowed }?.let { root to it }
 
     private fun nameOf(app: String) = try {
-        context.packageManager.run { getApplicationLabel(getApplicationInfo(app, 0)).toString() }
+        context.packageManager.run { getApplicationLabel(getApplicationInfo(ProtectedApps.appOf(app), 0)).toString() }
     } catch (_: PackageManager.NameNotFoundException) {
         app
     }
@@ -160,7 +162,7 @@ class ScreenControl internal constructor(
         }
     }
 
-    /** Where a picture must be black. Throws when a protected app is anywhere on the screen. */
+    /** Where a picture must be black. Throws when something that is for no agent is anywhere on the screen. */
     internal fun hidden(service: ScreenService): List<Rect> {
         service.refreshCopies()
         val size = screenSize(service)
@@ -168,11 +170,11 @@ class ScreenControl internal constructor(
         return service.otherWindows().flatMap { window ->
             val bounds = window.bounds()
             val root = window.root
-            root?.let(apps::check)
+            val name = root?.let(apps::nameOf)
             // Keyboards offer codes that came in a message, and other apps lie above with what they want.
-            if (root != null && (root.packageName?.toString() in allowed || isSystemBar(root, bounds, size))) {
+            if (root != null && (name in allowed || isSystemBar(root, bounds, size))) {
                 above += bounds
-                reader.passwords(root)
+                reader.hidden(root)
             } else {
                 // An app that does not answer does not say what it shows either.
                 above.fold(listOf(bounds)) { left, it -> left.flatMap { part -> part.without(it) } }
@@ -191,8 +193,13 @@ class ScreenControl internal constructor(
     override suspend fun touch(fingers: List<ScreenFinger>, expectedPackage: String) =
         operate { touch(fingers, expectedPackage) }
 
-    override suspend fun setText(id: Long, text: String, isAdded: Boolean, expectedPackage: String) =
-        operate { write(id, text, isAdded, expectedPackage) }
+    override suspend fun setText(
+        id: Long,
+        text: String,
+        isAdded: Boolean,
+        isSecret: Boolean,
+        expectedPackage: String,
+    ) = operate { write(id, text, isAdded, isSecret, expectedPackage) }
 
     override suspend fun scroll(id: Long?, direction: ScreenDirection, expectedPackage: String) =
         operate { scroll(id, direction, expectedPackage) }
@@ -222,12 +229,14 @@ class ScreenControl internal constructor(
     private fun launchOf(packageName: String): Intent {
         apps.check(packageName)
         // The settings would come back with the page where the user was last.
-        val more = if (packageName == ProtectedApps.SETTINGS) Intent.FLAG_ACTIVITY_CLEAR_TASK else 0
+        val isAnew = packageName == ProtectedApps.SETTINGS && !(supervision.isOn && isInSettings)
+        val more = if (isAnew) Intent.FLAG_ACTIVITY_CLEAR_TASK else 0
         return installed.launchOf(packageName).addFlags(more)
     }
 
     private suspend fun openAndWait(packageName: String) = act { service ->
         openAndWait(service, packageName, launchOf(packageName), isLink = false)
+        if (packageName == ProtectedApps.SETTINGS) isInSettings = true
     }
 
     override suspend fun openLink(packageName: String, link: String) = act { service ->
@@ -299,6 +308,7 @@ class ScreenControl internal constructor(
         reader.forget()
         service?.follow(false)
         allowed = emptySet()
+        isInSettings = false
         look = null
     }
 

@@ -1,5 +1,6 @@
 import 'package:meta/meta.dart';
 
+import 'everyday.dart' show AppCare;
 import 'pictures.dart';
 
 /// What can be seen in the apps the user allowed.
@@ -17,6 +18,7 @@ final class ScreenView {
     this.isDialog = false,
     this.isKeyboardOpen = false,
     this.windowApps = const [],
+    this.cares = const {},
   });
 
   /// The app in front.
@@ -43,6 +45,12 @@ final class ScreenView {
   /// Whose the windows of [elements] are, counted from the top as their layers
   /// are. On a divided screen they can be of several apps.
   final List<({String id, String name})> windowApps;
+
+  /// Those apps on the screen that the user decides about by name, with why.
+  final Map<String, AppCare> cares;
+
+  /// Why the user decides about the app that [element] is in, or null.
+  AppCare? careOf(ScreenElement element) => cares[appOf(element).id];
 
   /// The app that [element] is in.
   ({String id, String name}) appOf(ScreenElement element) =>

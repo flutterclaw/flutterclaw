@@ -20,7 +20,7 @@ import org.robolectric.shadows.ShadowSettings
 class InstalledAppsTest : PhoneTest() {
     private var isOnScreen = true
     private var isOperating = false
-    private val apps = InstalledApps(application, { isOnScreen }, { isOperating }) { it == "com.safe" }
+    private val apps = InstalledApps(application, { isOnScreen }, { isOperating }, isProtected = { it == "com.safe" })
 
     private fun install(name: String, action: String, isSystem: Boolean = false, more: IntentFilter.() -> Unit) {
         val packages = shadowOf(application.packageManager)
