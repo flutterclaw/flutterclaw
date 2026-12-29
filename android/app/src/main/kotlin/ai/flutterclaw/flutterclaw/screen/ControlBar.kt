@@ -6,6 +6,8 @@ import ai.flutterclaw.fc_native.ScreenQuestion
 import ai.flutterclaw.flutterclaw.R
 import android.accessibilityservice.AccessibilityService
 import android.annotation.SuppressLint
+import android.content.ComponentCallbacks
+import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.graphics.Point
 import android.graphics.Rect
@@ -48,6 +50,9 @@ internal class ControlBar(
         fun answered(answer: BarAnswer)
 
         fun touchedElsewhere(event: MotionEvent)
+
+        /** The app below gets the keys of the keyboard again. */
+        fun wroteAnswer()
     }
 
     /** What the second line says. */
@@ -69,6 +74,16 @@ internal class ControlBar(
         gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
         y = service.resources.getDimensionPixelSize(R.dimen.control_bar_margin)
         title = "FlutterClaw"
+    }
+
+    /** The user turned the phone or unfolded it, and perhaps the question no longer fits. */
+    private val turns = object : ComponentCallbacks {
+        override fun onConfigurationChanged(newConfig: Configuration) {
+            question?.fit()
+        }
+
+        @Deprecated("The system no longer calls it")
+        override fun onLowMemory() = Unit
     }
 
     val isShown get() = view != null
@@ -94,6 +109,7 @@ internal class ControlBar(
             throw NativeError("failed", error.message ?: "The bar cannot be shown")
         }
         view = bar
+        service.registerComponentCallbacks(turns)
         question = BarQuestion(bar, BarReply(bar, ::write), listener::answered)
         update(step)
         if (withTimeoutOrNull(SHOW_MILLIS) { appeared.await() } == null) {
@@ -158,7 +174,9 @@ internal class ControlBar(
         } else {
             place.flags = place.flags or FLAG_NOT_FOCUSABLE
         }
+        question?.fit()
         windows.updateViewLayout(bar, place)
+        if (!isWriting) listener.wroteAnswer()
     }
 
     private fun liesOn(points: List<Point>): Boolean {
@@ -196,7 +214,10 @@ internal class ControlBar(
     }
 
     fun hide() {
-        view?.let(windows::removeViewImmediate)
+        view?.let {
+            service.unregisterComponentCallbacks(turns)
+            windows.removeViewImmediate(it)
+        }
         view = null
         question = null
         appeared.complete(false)

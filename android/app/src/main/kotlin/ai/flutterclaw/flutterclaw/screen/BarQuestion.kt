@@ -31,25 +31,43 @@ internal class BarQuestion(
 
     fun show(question: ScreenQuestion) {
         shown = question.id
-        val screen = bar.resources.displayMetrics
-        val margin = bar.resources.getDimensionPixelSize(R.dimen.control_bar_margin)
-        val most = bar.resources.getDimensionPixelSize(R.dimen.control_question_width)
-        block.layoutParams = block.layoutParams.apply { width = minOf(screen.widthPixels - 2 * margin, most) }
         bar.findViewById<TextView>(R.id.control_question_title).text = question.title
         bar.findViewById<TextView>(R.id.control_question_text).apply {
             text = question.text
             visibility = if (question.text.isBlank()) View.GONE else View.VISIBLE
-            // All of it has to be readable, and the buttons have to stay on the screen.
-            maxHeight = screen.heightPixels * MOST_PERCENT / 100
             movementMethod = ScrollingMovementMethod()
             scrollTo(0, 0)
         }
         buttons.removeAllViews()
         reply.show(question.reply) { button, text -> answer(BarAnswer(question.id, button, opensApp = false, text)) }
         question.buttons.forEach { add(question.id, it) }
+        fit()
         block.visibility = View.VISIBLE
         // A finger that was on its way to something else is no answer.
         bar.postDelayed({ if (shown == question.id) setEnabled(true) }, PAUSE_MILLIS)
+    }
+
+    /**
+     * Makes room for everything that is needed now, on the screen as it is held. All of the
+     * question has to be readable, and the buttons have to stay on the screen, above a keyboard
+     * while the user writes.
+     */
+    fun fit() {
+        if (shown == null) return
+        val screen = bar.resources.displayMetrics
+        val margin = bar.resources.getDimensionPixelSize(R.dimen.control_bar_margin)
+        val most = bar.resources.getDimensionPixelSize(R.dimen.control_question_width)
+        block.layoutParams = block.layoutParams.apply { width = minOf(screen.widthPixels - 2 * margin, most) }
+        val isLow = screen.heightPixels < screen.widthPixels
+        val percent = when {
+            !reply.isWriting -> MOST_PERCENT
+            isLow -> LOW_WRITING_PERCENT
+            else -> WRITING_PERCENT
+        }
+        bar.findViewById<TextView>(R.id.control_question_text).maxHeight = screen.heightPixels * percent / 100
+        reply.lieDown(isLow)
+        // The other answers are there again without the keyboard.
+        buttons.visibility = if (reply.isWriting) View.GONE else View.VISIBLE
     }
 
     private fun add(question: String, button: ScreenQuestionButton) {
@@ -82,6 +100,8 @@ internal class BarQuestion(
 
     companion object {
         private const val MOST_PERCENT = 35
+        private const val WRITING_PERCENT = 15
+        private const val LOW_WRITING_PERCENT = 6
         const val PAUSE_MILLIS = 600L
     }
 }

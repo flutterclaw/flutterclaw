@@ -96,6 +96,10 @@ class Walker(private val companion: String?) {
             "read" -> answer = find(argument).said
             "gone" -> waitFor("“$argument” is still there") { look(argument) == null }
             "write" -> write(argument)
+            "type" -> type(argument)
+            "keyboard" ->
+                if (argument == "up") awaitKeyboard()
+                else waitFor("The keyboard is still there") { keyboardTop() == null }
             "back" -> device.pressBack()
             "drag" -> {
                 val words = argument.split(" ", limit = 2)
@@ -282,6 +286,31 @@ class Walker(private val companion: String?) {
             SystemClock.sleep(700)
             isDone && field.refresh() && field.holds(text)
         }
+    }
+
+    /** Waits until the field that has the focus and the keyboard are there, one above the other. */
+    private fun awaitKeyboard() {
+        var top: Int? = null
+        waitFor("There is no keyboard") { keyboardTop().also { top = it } != null }
+        waitFor("No field has the focus") { focused() != null }
+        waitFor("The keyboard at $top covers the field") {
+            val field = focused()?.let { node -> Rect().also(node::getBoundsInScreen) }
+            field != null && field.bottom <= (keyboardTop() ?: 0)
+        }
+    }
+
+    /** Also in a window that belongs to no app, where [UiAutomation.findFocus] does not always look. */
+    private fun focused(): AccessibilityNodeInfo? {
+        var found: AccessibilityNodeInfo? = null
+        everything { node, _ -> if (node.isEditable && node.isFocused) found = node }
+        return found
+    }
+
+    /** The keys go where the system sends them, and not to the field that a screen reader finds. */
+    private fun type(text: String) {
+        awaitKeyboard()
+        shell("input text ${text.replace(" ", "%s")}")
+        waitFor("“$text” did not arrive, but “${focused()?.text}”") { focused()?.holds(text) == true }
     }
 
     /** An empty field answers with its hint, and a secret only with dots. */

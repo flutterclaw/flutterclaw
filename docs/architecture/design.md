@@ -460,6 +460,7 @@ switch *Show work above other apps*, which is on, and below it the way to the pe
 The bar of an agent that operates other apps asks what the user has to decide, with the buttons of the notification. Where an answer has to be
 written there is a field. The keyboard comes with a touch on the field, and only until the answer is sent, the keyboard is put away or
 the question is gone does the bar have the keys. An answer that did not arrive stands in the field again. Secrets are asked for only in the app.
+While the user writes, the other buttons make room, and the agent waits until the app below has the keys again.
 
 The permanent notification says what is connected. Opened up it also has the address in the network and since when the phone
 answers, with the date, so that no line has to be corrected later. The lock screen shows it without these.

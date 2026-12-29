@@ -43,8 +43,13 @@ final class Companion {
   final HermesGuest hermes;
   final OpenClawGuest openClaw;
 
-  /// The second half of an answer waits for this.
-  Completer<void> _half = Completer();
+  final _pause = _Pause();
+
+  /// What the model does when it hears again what the clock shows.
+  Turn? _inClock;
+
+  /// What the owner answered when the model asked.
+  final List<String> _answers = [];
 
   void _teach() {
     model.titles.addAll({
@@ -58,7 +63,7 @@ final class Companion {
           reply.say('Hello, I am Molty. What may I call you?'),
       'capital of France': (reply) async {
         await reply.say('It is **Par');
-        await _half.future;
+        await _pause.wait();
         await reply.say('is**, on the Seine.');
       },
       // Long enough to be stopped, or for the app to be ended in the middle.
@@ -79,7 +84,31 @@ final class Companion {
         'apps': ['Clock'],
         'task': 'Read the alarms',
       }),
-      'In Clock:': (reply) => reply.say('The clock is open.'),
+      'In Clock:': _lookAtClock,
+      'What changed on the screen': _lookAtClock,
+      'Time my tea': (reply) {
+        _answers.clear();
+        _inClock = (reply) async {
+          await _pause.wait();
+          await _ask(reply, 'How long does your tea take?');
+        };
+        return reply.call('screen', {
+          'action': 'open_app',
+          'apps': ['Clock'],
+          'task': 'Time the tea',
+        });
+      },
+      'user_response': _hearAnswer,
+      'Look after the roses': (reply) => reply.call('todo_list', {
+        'todos': [
+          {'id': '1', 'content': 'Compare the roses', 'status': 'in_progress'},
+          {'id': '2', 'content': 'Order the best', 'status': 'pending'},
+        ],
+      }),
+      'Compare the roses': (reply) async {
+        await _pause.wait();
+        await reply.say('The roses are on their way.');
+      },
       'Remind me in': (reply) => reply.call('cronjob_manage', {
         'action': 'create',
         'name': 'Cat',
@@ -98,6 +127,38 @@ final class Companion {
     });
   }
 
+  Future<void> _lookAtClock(ModelReply reply) {
+    final next = _inClock;
+    _inClock = null;
+    return next == null ? reply.say('The clock is open.') : next(reply);
+  }
+
+  Future<void> _ask(
+    ModelReply reply,
+    String question, {
+    List<String> choices = const [],
+  }) => reply.call('clarify', {
+    'questions': [
+      {'question': question, if (choices.isNotEmpty) 'choices': choices},
+    ],
+  });
+
+  /// Goes on in the clock with the first answer, and ends with the second one.
+  Future<void> _hearAnswer(ModelReply reply) {
+    _answers.add(
+      RegExp('"user_response":"([^"]*)"').firstMatch(reply.asked)?[1] ??
+          'nothing',
+    );
+    if (_answers case [final first, final second]) {
+      return reply.say('You wrote “$first” and chose “$second”.');
+    }
+    _inClock = (reply) async {
+      await _pause.wait();
+      await _ask(reply, 'Which tea is it?', choices: ['Green', 'Black']);
+    };
+    return reply.call('screen', {'action': 'tap', 'find': 'Stopwatch'});
+  }
+
   Future<void> answer(HttpRequest request) async {
     final response = request.response;
     try {
@@ -114,8 +175,10 @@ final class Companion {
   Future<String> take(String what) async {
     switch (what) {
       case 'go-on':
-        _half.complete();
-        _half = Completer();
+        _pause.end();
+        return 'ok';
+      case 'pause':
+        await _pause.begun;
         return 'ok';
       case 'questions':
         return '${model.asked.length}';
@@ -158,5 +221,25 @@ final class Companion {
     ]);
     if (result.exitCode != 0) throw StateError('${result.stderr}');
     return 'ok';
+  }
+}
+
+/// Where the model waits in the middle of its work, so that nothing is over
+/// before the journey has looked at it.
+final class _Pause {
+  Completer<void> _begun = Completer();
+  Completer<void> _over = Completer();
+
+  Future<void> get begun => _begun.future;
+
+  Future<void> wait() {
+    if (!_begun.isCompleted) _begun.complete();
+    return _over.future;
+  }
+
+  void end() {
+    _over.complete();
+    _over = Completer();
+    _begun = Completer();
   }
 }

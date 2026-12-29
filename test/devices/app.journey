@@ -210,6 +210,70 @@ android: return
 android: see The clock is open
 android: shot other-apps-done
 
+# The agent asks while it is at work in the clock, on its bar above it. Companion: it works, waits
+# until it may go on, asks for words, taps in the clock, waits again, and asks for a choice.
+chapter asked in another app
+android: open
+android: link flutterclaw://chats
+android: see Filter
+android: tap Ask Molty anything
+android: write Time my tea
+android: tap Send
+android: tap Allow once
+android: see Alarm
+android: ask pause
+android: ask go-on
+android: see How long does your tea take?
+android: shot bar-question
+android: tap Your answer
+android: keyboard up
+android: see Alarm
+android: shot bar-keyboard
+# Back is for the keyboard, and not for the clock.
+android: back
+android: keyboard down
+android: see Alarm
+android: tap Your answer
+android: type Four minutes, not five
+android: shot bar-written
+android: tap Send answer
+android: ask pause
+android: see Stopwatch
+android: shot bar-answered
+android: ask go-on
+android: see Which tea is it?
+android: shot bar-choices
+android: tap Green
+android: return
+android: see You wrote “Four minutes, not five” and chose “Green”.
+android: shot bar-done
+
+# The pill needs no right of its own while agents may use other apps.
+chapter at work above other apps
+android: open
+android: link flutterclaw://chats
+android: see Filter
+android: tap Ask Molty anything
+android: write Look after the roses
+android: tap Send
+android: ask pause
+android: leave
+android: shell am start -a android.settings.SETTINGS
+android: see Molty: Compare the roses
+android: shot pill-working
+android: tap Molty: Compare the roses
+android: gone Molty: Compare the roses
+android: see Look after the roses
+android: shot pill-tapped
+android: leave
+android: shell am start -a android.settings.SETTINGS
+android: see Molty: Compare the roses
+android: ask go-on
+android: see Molty: Done
+android: shot pill-done
+android: return
+android: see The roses are on their way
+
 chapter always available
 android: open
 android: link flutterclaw://chats

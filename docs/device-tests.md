@@ -39,7 +39,9 @@ beginning, or a part of it.
 | `tap <name>`, `hold <name>` | Touches something, and moves it into view first |
 | `see <name>`, `gone <name>` | Waits until something is there, or not there any more |
 | `await <name>` | Like `see`, for five minutes |
-| `write <text>` | Types into the field that has the focus |
+| `write <text>` | Puts it into the field that has the focus |
+| `keyboard up`, `keyboard down` | Android: waits for the keyboard, which must not cover the field, or until it is gone |
+| `type <text>` | Android: waits for the keyboard, and presses its keys, which go to whatever window has them |
 | `back` | Goes back the way of the system |
 | `drag up [name]`, `drag down [name]` | Moves the finger, beginning in the lower half, above the keyboard, or at something |
 | `turn landscape`, `turn portrait` | Turns the device |
