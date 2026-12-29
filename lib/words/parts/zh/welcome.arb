@@ -71,7 +71,7 @@
   "welcomeNoteAttachments": "{count, plural, other{{count} 个图片和文件已损坏}}",
   "welcomeNoteAttachmentsAbout": "它们所在的对话仍在。",
   "welcomeNoteMemory": "{agent} 知道的内容超出了记忆容量",
-  "welcomeNoteMemoryAbout": "{count, plural, other{{count} 条记忆已移到它的笔记中，需要时可以查阅。}}",
+  "welcomeNoteMemoryAbout": "{count, plural, other{{count} 条记忆已移到它的文件中的“memory”文件夹，需要时可以查阅。}}",
   "welcomeNoteCut": "{agent} 的性格描述已缩短",
   "welcomeNoteCutAbout": "原文太长，智能体读不完。",
   "welcomeNoteSkill": "缺少技能 {skill}",

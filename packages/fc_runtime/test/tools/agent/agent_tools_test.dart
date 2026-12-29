@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:fc_runtime/src/store/message_store.dart' show MessageDraft;
 
@@ -306,6 +307,68 @@ void main() {
       expect(status['requests'], 3);
       expect(status['context_tokens'], 700);
       expect(status['estimated_cost_usd'], 0.25);
+    });
+
+    group('with older notes', () {
+      void note(String name, String text, {String agent = 'default'}) =>
+          File('${fixture.kernel.agents.find(agent)!.workspace}/memory/$name')
+            ..parent.createSync(recursive: true)
+            ..writeAsStringSync(text);
+
+      test('shows them after the conversations', () async {
+        note('2026-05-01.md', '## 09:00\nThe fence of the garden is new.');
+        note('2026-05-02.md', '## 09:00\nThe gate has no paint.');
+        final both = await call('session_search', {'query': 'garden fence'});
+        expect(
+          both.text,
+          mentions([
+            old,
+            '- memory/2026-05-01.md (your notes)',
+            'The fence of the garden is new.',
+            'session_id',
+            'read_file',
+          ]),
+        );
+        expect(
+          both.text.indexOf('memory/'),
+          greaterThan(both.text.indexOf(old)),
+        );
+        expect(both.text, isNot(contains('<untrusted_tool_result')));
+        // Only some of the words do not count next to a conversation.
+        final one = await call('session_search', {'query': 'fence decide'});
+        expect(one.text, isNot(contains('memory/')));
+      });
+
+      test('shows them alone', () async {
+        note('2026-05-01.md', 'The gate is old.');
+        note('2026-05-02.md', 'The gate has no paint.');
+        note('people.md', 'Ana painted the gate.');
+        Future<List<String>> files(JsonMap arguments) async => [
+          for (final match in RegExp(
+            r'- memory/(\S+)',
+          ).allMatches((await call('session_search', arguments)).text))
+            match[1]!,
+        ];
+        expect(await files({'query': 'gate', 'limit': 2}), hasLength(2));
+        expect(await files({'query': 'gate', 'sort': 'oldest'}), [
+          'people.md',
+          '2026-05-01.md',
+          '2026-05-02.md',
+        ]);
+        expect(await files({'query': 'gate', 'sort': 'newest', 'limit': 1}), [
+          '2026-05-02.md',
+        ]);
+        expect(await files({'query': 'gate', 'after': '2026-05-02'}), [
+          '2026-05-02.md',
+          'people.md',
+        ]);
+        expect(await files({'query': 'colour of the gate paint'}), [
+          '2026-05-02.md',
+          'people.md',
+          '2026-05-01.md',
+        ]);
+        expect(await files({'query': 'gate', 'role_filter': 'user'}), isEmpty);
+      });
     });
 
     test('is not for other people', () async {

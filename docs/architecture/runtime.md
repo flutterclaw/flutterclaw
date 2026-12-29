@@ -19,10 +19,10 @@ contracts themselves are documented in `packages/fc_runtime/lib/src/api`.
     SOUL.md                   personality, written by the user
     memories/MEMORY.md        notes of the agent, entries separated by §
     memories/USER.md          what it knows about the user, same format
-    memories/daily/           journal; not part of the prompt
     skills/<category>/<name>/SKILL.md
     workspace/                the only place file tools can reach
       AGENTS.md               standing instructions
+      memory/                 older notes, such as those of version 1 for each day
       attachments/            copies of files that came with messages
       .trash/                 deleted files, for 30 days
 ```
@@ -586,7 +586,8 @@ in a new chat creates its session first, and a call without a word leaves none b
 ## Memory and skills
 
 Memory is small on purpose: 2,200 characters of notes and 1,375 about the user,
-the limits of Hermes. The agent keeps it tidy instead of appending for ever; full
+the limits of Hermes. Only who brings more from version 1 [has higher ones](migration.md#what-becomes-what).
+The agent keeps it tidy instead of appending for ever; full
 conversations are found with `session_search`. The prompt of a group conversation never
 has it, whoever writes there. A group has two prompts, one for its owner and one for everybody else
 (`Principal.isOwnerInGroup`), and a turn gets the one of the person it answers.
@@ -602,6 +603,18 @@ single app, such as where its search is, the tool adds itself when the app is op
 
 Who replaces a whole text or all memories gives the version they have read as `base`. If the
 agent has written in between, the call is refused with `revision_conflict`.
+
+### Older notes
+
+An agent can have more notes as files in the folder `memory` of its workspace. Version 1 wrote one there for each day, and
+what was too long for a prompt is there after the update. The prompt does not hold them. After the memory, and for whoever
+gets that, one line says how many there are, from when to when, and with which tools the agent finds them. Of their names it
+quotes only one that the app itself gives, because any other can come from a web page.
+
+`session_search` finds them as well (`searchNotes`), after the conversations: for each file the paragraph that says the
+most, without regard to capitals and accents. Notes with only some of the words are shown when nothing else was found. An
+agent that looks into the conversations of another one does not see its notes. A folder or a file that is a link counts as
+absent.
 
 ### Before a summary
 

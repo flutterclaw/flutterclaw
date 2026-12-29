@@ -71,7 +71,7 @@
   "welcomeNoteAttachments": "{count, plural, one{{count} immagine o file era danneggiato} other{{count} immagini e file erano danneggiati}}",
   "welcomeNoteAttachmentsAbout": "Le chat a cui appartengono ci sono.",
   "welcomeNoteMemory": "{agent} sapeva più di quanto la sua memoria possa contenere",
-  "welcomeNoteMemoryAbout": "{count, plural, one{{count} ricordo ora è nelle sue note, dove può consultarlo.} other{{count} ricordi ora sono nelle sue note, dove può consultarli.}}",
+  "welcomeNoteMemoryAbout": "{count, plural, one{{count} ricordo ora è nella cartella “memory” tra i suoi file, dove può consultarlo.} other{{count} ricordi ora sono nella cartella “memory” tra i suoi file, dove può consultarli.}}",
   "welcomeNoteCut": "La personalità di {agent} è stata accorciata",
   "welcomeNoteCutAbout": "Era più lunga di quanto un agente possa leggere.",
   "welcomeNoteSkill": "Manca l’abilità {skill}",

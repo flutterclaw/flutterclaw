@@ -33,6 +33,10 @@ final class RestOfAgents {
     _readSecret,
   );
 
+  /// Whether the default model is the one of version 1, at the latest with this
+  /// plan. Otherwise the user has chosen another one.
+  bool _isDefaultAsBefore = false;
+
   Future<void> run() async {
     await _accounts.run();
     final name = HomeBuilder.defaultOf(_trial.config);
@@ -62,6 +66,7 @@ final class RestOfAgents {
         ..changeConfig(['model', 'default'], was: there, now: '$model')
         ..settle(MigrationNoticeKind.modelUnknown, 'agent', null);
     }
+    _isDefaultAsBefore = true;
     final others = _othersThan(model);
     if (others != null && _home.valueAt(['model', 'fallbacks']) == null) {
       _plan.changeConfig(['model', 'fallbacks'], now: others);
@@ -97,16 +102,19 @@ final class RestOfAgents {
           there['model'] != '$wanted' &&
           there['model'] == _before(model) &&
           _isThere(wanted);
-      if (isWrong) {
-        change('model', '$wanted');
-        _plan.settle(MigrationNoticeKind.modelUnknown, 'agent', agent.id);
-      }
-      if ((isWrong || there['model'] == '$wanted') && wanted != shared) {
+      if (isWrong || there['model'] == '$wanted') {
+        // Without one of its own it follows the default. 2.0.0 had written that
+        // into every agent.
+        final own = wanted == shared && _isDefaultAsBefore ? null : '$wanted';
+        if (there['model'] != own) change('model', own);
         final isOpen =
             there['fallbacks'] != noFallbacks &&
             fallbacksInFile(there['fallbacks']) == null;
-        final others = _othersThan(wanted);
+        final others = wanted == shared ? null : _othersThan(wanted);
         if (isOpen && others != null) change('fallbacks', others);
+      }
+      if (isWrong) {
+        _plan.settle(MigrationNoticeKind.modelUnknown, 'agent', agent.id);
       }
     }
     if (temperature != null && there['temperature'] == null) {

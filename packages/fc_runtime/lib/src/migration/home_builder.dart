@@ -116,7 +116,9 @@ final class HomeBuilder {
       await importer.run(
         agent,
         hue: index,
-        model: model,
+        // Version 1 wrote one into every agent, and changed it in all of them
+        // together. An agent that has none follows the default.
+        model: model == shared ? null : model,
         // The list for everybody has all but the default model.
         fallbacks: model == null || model == shared
             ? null
@@ -185,7 +187,7 @@ final class HomeBuilder {
     }
     await _pace.breathe();
     providers.store(_home);
-    _writeConfig(config, providers, settings, channels);
+    _writeConfig(config, providers, settings, channels, memory);
     await LeftoverImport(
       files: _files,
       home: _home,
@@ -237,6 +239,7 @@ final class HomeBuilder {
     ProviderImport providers,
     SettingsImport settings,
     ChannelImport channels,
+    MemoryImport memory,
   ) {
     final name = defaultOf(legacy);
     final model = name == null ? null : providers.refOf(name);
@@ -252,6 +255,8 @@ final class HomeBuilder {
         },
       'providers': providers.settings,
       ...settings.settings,
+      if (memory.limits case final limits when limits.isNotEmpty)
+        'memory': {...?settings.settings.object('memory'), ...limits},
       if (channels.settings.isNotEmpty) 'channels': channels.settings,
     };
     for (final issue in checkSchema(configSchema, config)) {

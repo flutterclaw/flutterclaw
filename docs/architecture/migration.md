@@ -160,7 +160,7 @@ copied. No more than one line of a transcript is in memory at a time.
 
 | Version 1 | Version 2 |
 |---|---|
-| `config.json`: `agent_profiles` | `agents/<id>/agent.json`. The agent that was active becomes `default`, because it answered in the channels. The others get an id made from their name. Temperature and longest answer come with them when they are not the 0.7 and 8192 that version 1 set by itself |
+| `config.json`: `agent_profiles` | `agents/<id>/agent.json`. The agent that was active becomes `default`, because it answered in the channels. The others get an id made from their name. Temperature and longest answer come with them when they are not the 0.7 and 8192 that version 1 set by itself. Version 1 wrote a model into each of them and changed it in all together, so one with the default model gets none: it follows the default |
 | `config.json`: `model_list`, `provider_credentials` | `providers.<id>` and the keychain, [as version 1 used them](#accounts-and-their-keys). Keys found in plain text move to the keychain. The other models of the list become `model.fallbacks`, in their order, because version 1 tried them by itself; with only one model the setting stays unwritten |
 | `config.json`: `channels` | `channels.<id>`, with the people who were let in and their names. `dm_policy: open` stays, with few tools for people who are not on the list. An empty list of people, which let everybody in, becomes "ask me", and with the user's own WhatsApp number nobody is asked. [Who wrote](#where-everybody-could-write) can be let in all the same. A group with a conversation goes on for every message that reaches the bot, on Slack only for the people of the list if it had some. The user is told |
 | `config.json`: `channels.signal.api_url` | `channels.signal.url`. A name and a password in it, for a proxy in front of the server, go to the keychain as its sign-in (`channel_signal_login`), written as they were: version 1 sent them like that |
@@ -182,9 +182,9 @@ copied. No more than one line of a transcript is in memory at a time.
 | The home directory in Linux | The home of `default` there, when Linux is installed again; on an iPhone its directory `flutterclaw-1`. All agents had one in version 1 |
 | `SOUL.md`, `IDENTITY.md` | `SOUL.md`; name and emoji go to `agent.json` |
 | `BOOTSTRAP.md` | Not copied. If it says something, the first conversation was not finished, and the agent [goes on with it](runtime.md#the-first-conversation) in the next empty chat. Version 1 had told it to empty the file at the end |
-| `USER.md`, `memory/MEMORY.md` | `memories/USER.md`, `memories/MEMORY.md`, split into entries |
-| Entries beyond the size limit | `memories/daily/imported-<date>.md`, and the user is told how many |
-| `memory/YYYY-MM-DD.md` | `memories/daily/` |
+| `USER.md`, `memory/MEMORY.md` | `memories/USER.md`, `memories/MEMORY.md`, split into entries. Version 1 put up to 20,000 characters of each into every prompt. So when one is longer than the usual limit, `memory.memory_char_limit` or `memory.user_char_limit` is raised, to what the agent with the longest needs and as much again as a new agent has, up to 20,000 |
+| Entries beyond 20,000 characters | `workspace/memory/imported-<date>.md`, and the user is told how many |
+| `memory/YYYY-MM-DD.md` and all else there | `workspace/memory/`, where the agent finds [older notes](runtime.md#older-notes) |
 | `AGENTS.md`, `TOOLS.md` | `workspace/AGENTS.md`, with the tools as a section |
 | Other files of the agent's workspace | `workspace/`, without the records version 1 kept there (`automation/rules.json` and the like, which become routines) and the copies of transcripts in `sessions/` |
 | `automation/rules.json`, `watcher/watchers.json`, `geofence/fences.json` | Routines that start [because something happened](runtime.md#what-starts-because-something-happened). A rule and the watcher or place that set it off become one, with the tasks of the rules it led to. What only noted that something happened is paused, because nobody said what to do then, and so is what waited for something that version 1 never told it. A watcher that looked more often than every 5 minutes looks every 5 minutes, one of a page in the home network goes on there, and of more than 20 places the rest are paused |
@@ -329,6 +329,7 @@ The importers run once more, into a home beside the real one, and only these pie
 | The web address for tasks, if it was off | nobody has said anything about it |
 | Other models as stand-ins | the model they stand in for is still the one of version 1. Only those with an account that is still there |
 | A model whose name or account 2.0.0 wrote down wrong, or whose account it did not know, also in single conversations | it still says so, and the account is there |
+| The default model, in every agent that had it | the agent and `model.default` still have that model. 2.0.0 had written it into each, so that another default changed nothing for them |
 | Temperature, longest answer and steps of an agent | the agent has none, or the number of 2.0.0 |
 | Accounts that 2.0.0 had turned off because of their address | it had said so, and they are still off and at the same one |
 | Accounts of Zhipu, Volcengine and Qwen, and those without an address, with their keys | the empty entry of 2.0.0 is still there. Where the account is there already, only their keys come, behind those that the user has changed |

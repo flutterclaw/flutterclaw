@@ -247,6 +247,14 @@ abstract interface class PromptSources {
   /// conversation never sees what the agent knows about its owner.
   String memoryOf(AgentProfile agent, Principal by);
 
+  /// One line that says which older notes there are as files, and how they are
+  /// found with [toolNames]. Empty without any, and for whom [memoryOf] is.
+  String notesOf(
+    AgentProfile agent,
+    Principal by, {
+    required Set<String> toolNames,
+  });
+
   /// Rendered index of the skills this agent can use with [toolNames].
   String skillsOf(AgentProfile agent, {required Set<String> toolNames});
 

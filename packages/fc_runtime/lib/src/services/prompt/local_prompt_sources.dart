@@ -7,6 +7,7 @@ import '../../kernel/kernel.dart';
 import '../../kernel/ports.dart';
 import '../agents/local_agents.dart';
 import '../memory/memory_text.dart';
+import '../memory/older_notes.dart';
 import '../shared/atomic_file.dart';
 import '../shared/text.dart';
 import '../shared/threat_scan.dart';
@@ -69,6 +70,51 @@ final class LocalPromptSources implements PromptSources {
         ),
     ].where((block) => block.isNotEmpty).join('\n\n');
   }
+
+  @override
+  String notesOf(
+    AgentProfile agent,
+    Principal by, {
+    required Set<String> toolNames,
+  }) {
+    if (!_mayKnowOwner(by) || !_kernel.setting('memory.memory_enabled', true)) {
+      return '';
+    }
+    final files = OlderNotes(agent.workspace).files;
+    if (files.isEmpty) return '';
+    const folder = OlderNotes.folder;
+    final example = files
+        .where((file) => _plainName.hasMatch(file.name))
+        .lastOrNull;
+    final ways = [
+      if (toolNames.contains('search_files'))
+        'search_files with path "$folder" finds words in them, as they are '
+            'spelled there',
+      if (toolNames.contains('read_file'))
+        example == null
+            ? 'read_file opens one'
+            : 'read_file opens one, such as "$folder/${example.name}"',
+    ];
+    if (ways.isEmpty) return '';
+    final days = [for (final file in files) ?file.day];
+    final when = switch (days) {
+      [] => '',
+      [final only] => ', the last of ${_day(only)}',
+      [final first, ..., final last] =>
+        ', from ${_day(first)} to ${_day(last)}',
+    };
+    return 'Older notes of yours are in the folder "$folder" of your '
+        'workspace, in ${files.length == 1 ? '1 file' : '${files.length} files'}'
+        '$when. They are not shown here. Before you say that you do not know '
+        'or remember something, look there: ${ways.join(', and ')}.';
+  }
+
+  /// The names that the app gives. Any other one can come from a web page.
+  static final RegExp _plainName = RegExp(
+    r'^(?:imported-)?\d{4}-\d{2}-\d{2}\.md$',
+  );
+
+  static String _day(DateTime day) => day.toIso8601String().substring(0, 10);
 
   /// A group has members the owner never chose, and a peer is another agent.
   static bool _mayKnowOwner(Principal by) => switch (by.surface) {
