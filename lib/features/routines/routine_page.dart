@@ -124,9 +124,7 @@ class _RoutinePageState extends ConsumerState<RoutinePage>
       isAndroid: ref.watch(factsProvider).isAndroid,
     );
     final hasFailed =
-        routine.lastResult == RoutineResult.failed &&
-        routine.isEnabled &&
-        !routine.isDone;
+        routine.lastResult == RoutineResult.failed && !routine.isDone;
     return FcPage(
       title: routine.name,
       subtitle: linkSubtitle(context, ref, machine),

@@ -13,6 +13,7 @@ void main() {
     RoutineResult result = RoutineResult.ok,
     String? error,
     bool isAndroid = true,
+    bool isEnabled = true,
   }) => showRoutines(
     tester,
     at: pagePlace('phone', 'briefing'),
@@ -29,6 +30,7 @@ void main() {
           lastRunAt: DateTime(2026, 3, 18, 7, 30),
           lastResult: result,
           lastError: error,
+          isEnabled: isEnabled,
         ),
       ];
       book.history['briefing'] = [
@@ -75,6 +77,20 @@ void main() {
     await tester.pumpAndSettle();
     await tapOn(tester, find.text('Details').last);
     expect(find.text(raw), findsOneWidget);
+  });
+
+  testWidgets('a routine that was paused because it failed says why', (
+    tester,
+  ) async {
+    await page(
+      tester,
+      const [ChatFailure(id: 'f', kind: FailureKind.accountRefused)],
+      result: RoutineResult.failed,
+      isEnabled: false,
+    );
+    expect(find.text('The last run failed'), findsOneWidget);
+    expect(buttonNamed('Open accounts'), findsOneWidget);
+    expect(buttonNamed('Resume'), findsOneWidget);
   });
 
   testWidgets('the last answer can be read, with its time and its chat', (

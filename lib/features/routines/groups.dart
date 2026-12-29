@@ -29,13 +29,17 @@ final class RoutineGroups {
     final finished = <RoutineEntry>[];
     for (final entry in entries) {
       final routine = entry.routine;
+      final hasFailed = routine.lastResult == RoutineResult.failed;
       if (routine.isDone) {
         finished.add(entry);
       } else if (routine.timing is RunByHand) {
         byHand.add(entry);
       } else if (!routine.isEnabled) {
-        paused.add(entry);
-      } else if (routine.lastResult == RoutineResult.failed) {
+        // It may have been paused because it failed again and again. Once the
+        // user has seen that, it is one of those that are turned off.
+        final isNews = hasFailed && routine.unreadCount > 0;
+        (isNews ? attention : paused).add(entry);
+      } else if (hasFailed) {
         attention.add(entry);
       } else {
         scheduled.add(entry);
@@ -49,7 +53,7 @@ final class RoutineGroups {
     return RoutineGroups._(attention, scheduled, byHand, paused, finished);
   }
 
-  /// Switched on, and the last run failed.
+  /// The last run failed, and it is switched on or nobody has seen that yet.
   final List<RoutineEntry> attention;
 
   /// The next one first.
