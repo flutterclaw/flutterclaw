@@ -16,7 +16,7 @@
   "appsStepOpen": "Tap the button below. The settings for accessibility open.",
   "appsStepFind": "Tap FlutterClaw. On some phones it is under “Installed apps” or “Downloaded apps”.",
   "appsStepSwitch": "Turn it on and confirm. Then come back here.",
-  "appsStepRefused": "Tap FlutterClaw once. Your phone refuses, because the app is not from a store.",
+  "appsStepRefused": "Tap FlutterClaw and turn it on. Your phone probably refuses, because the app is not from a store.",
   "appsStepMenu": "Come back and tap the button again. Now the page of the app opens. In the menu at the top, choose “Allow restricted settings”.",
   "@appsStepMenu": {
     "description": "The name in quotes is what Android calls it in this language"

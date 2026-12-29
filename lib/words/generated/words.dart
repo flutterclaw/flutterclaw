@@ -4141,7 +4141,7 @@ abstract class Words {
   /// No description provided for @appsStepRefused.
   ///
   /// In en, this message translates to:
-  /// **'Tap FlutterClaw once. Your phone refuses, because the app is not from a store.'**
+  /// **'Tap FlutterClaw and turn it on. Your phone probably refuses, because the app is not from a store.'**
   String get appsStepRefused;
 
   /// The name in quotes is what Android calls it in this language
@@ -11128,10 +11128,10 @@ abstract class Words {
   /// **'Off'**
   String get lendingSwitchOff;
 
-  /// Steps for a switch that Android has locked for apps that do not come from a store. “Allow restricted settings” is the entry in the menu of the page of the app in the settings of Android: use the words Android has in this language
+  /// Steps for a switch that Android probably has locked for apps that do not come from a store. “Allow restricted settings” is the entry in the menu of the page of the app in the settings of Android: use the words Android has in this language
   ///
   /// In en, this message translates to:
-  /// **'Tap here, then tap FlutterClaw. Your phone refuses, because the app is not from a store. Come back and tap here again: in the menu at the top, choose “Allow restricted settings”. Then switch FlutterClaw on.'**
+  /// **'Tap here, then turn FlutterClaw on. If your phone refuses because the app is not from a store, come back and tap here again: in the menu at the top, choose “Allow restricted settings”. Then turn FlutterClaw on.'**
   String get lendingSwitchLocked;
 
   /// Advanced Protection is a setting of Android; use the name Android has in this language

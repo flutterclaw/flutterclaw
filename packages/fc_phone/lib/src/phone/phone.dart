@@ -230,12 +230,12 @@ extension PhoneAccess on Phone {
         'The access to $what is switched off. The user has to switch '
             'FlutterClaw on in the settings of the phone, $where.',
       SwitchState.locked =>
-        'Android does not let the user switch on the access to $what yet, '
-            'because FlutterClaw did not come from a store. They have to tap '
-            'FlutterClaw in the settings of the phone, $where, where Android '
-            'refuses. Then the page of the app FlutterClaw in the settings has '
-            '"Allow restricted settings" in the menu at the top. After that the '
-            'switch works.',
+        'The access to $what is switched off. The user has to switch '
+            'FlutterClaw on in the settings of the phone, $where. Android '
+            'probably refuses at first, because FlutterClaw did not come from '
+            'a store. Then the page of the app FlutterClaw in the settings has '
+            '"Allow restricted settings" in the menu at the top, and after '
+            'that the switch works.',
       SwitchState.blocked =>
         'Advanced Protection of the phone does not allow the access to $what. '
             'Only the user can turn it off, for the whole phone.',

@@ -2684,7 +2684,7 @@
   "appsStepOpen": "Tap the button below. The settings for accessibility open.",
   "appsStepFind": "Tap FlutterClaw. On some phones it is under “Installed apps” or “Downloaded apps”.",
   "appsStepSwitch": "Turn it on and confirm. Then come back here.",
-  "appsStepRefused": "Tap FlutterClaw once. Your phone refuses, because the app is not from a store.",
+  "appsStepRefused": "Tap FlutterClaw and turn it on. Your phone probably refuses, because the app is not from a store.",
   "appsStepMenu": "Come back and tap the button again. Now the page of the app opens. In the menu at the top, choose “Allow restricted settings”.",
   "@appsStepMenu": {
     "description": "The name in quotes is what Android calls it in this language"
@@ -7156,9 +7156,9 @@
   "@lendingSwitchOff": {
     "description": "State of a permission that is a switch in the settings of Android, such as the access to the screen. Short: it stands at the end of a row"
   },
-  "lendingSwitchLocked": "Tap here, then tap FlutterClaw. Your phone refuses, because the app is not from a store. Come back and tap here again: in the menu at the top, choose “Allow restricted settings”. Then switch FlutterClaw on.",
+  "lendingSwitchLocked": "Tap here, then turn FlutterClaw on. If your phone refuses because the app is not from a store, come back and tap here again: in the menu at the top, choose “Allow restricted settings”. Then turn FlutterClaw on.",
   "@lendingSwitchLocked": {
-    "description": "Steps for a switch that Android has locked for apps that do not come from a store. “Allow restricted settings” is the entry in the menu of the page of the app in the settings of Android: use the words Android has in this language"
+    "description": "Steps for a switch that Android probably has locked for apps that do not come from a store. “Allow restricted settings” is the entry in the menu of the page of the app in the settings of Android: use the words Android has in this language"
   },
   "lendingSwitchBlocked": "Advanced Protection of your phone doesn’t allow it.",
   "@lendingSwitchBlocked": {

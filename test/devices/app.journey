@@ -126,6 +126,9 @@ tap Same Wi-Fi or VPN
 see Address of this phone
 shot reach
 ask hermes/status
+# Every tab keeps the page that is open in it.
+back
+see Test the server
 
 chapter guest from a computer
 open
@@ -144,8 +147,6 @@ open
 link flutterclaw://chats
 see Filter
 tap Server
-# The page of an earlier chapter is still open there. Once more leaves it.
-tap Server
 tap Who has access
 tap OpenClaw app
 see Setup code
@@ -155,6 +156,7 @@ ask openclaw/connect/$answer
 see Kitchen tablet
 shot guest
 ask openclaw/say
+back
 
 chapter link
 link flutterclaw://routines

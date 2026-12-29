@@ -26,8 +26,8 @@ abstract interface class Outside {
   /// its page otherwise. Throws `TroubleKind.unsupported` on iOS.
   Future<void> askForBackground();
 
-  /// Whether the system leaves this app alone in the background. False when it
-  /// holds it back to save battery, and null when nobody can tell.
+  /// Whether Android leaves this app alone in the background. False when it holds
+  /// it back to save battery. Null on iOS, and when nobody can tell.
   Future<bool?> isFreeInBackground();
 
   /// When the phone last ended the agents while they worked in the background,

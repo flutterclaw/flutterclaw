@@ -2549,7 +2549,7 @@ class WordsTr extends Words {
 
   @override
   String get appsStepRefused =>
-      'Tap FlutterClaw once. Your phone refuses, because the app is not from a store.';
+      'Tap FlutterClaw and turn it on. Your phone probably refuses, because the app is not from a store.';
 
   @override
   String get appsStepMenu =>
@@ -6877,7 +6877,7 @@ class WordsTr extends Words {
 
   @override
   String get lendingSwitchLocked =>
-      'Tap here, then tap FlutterClaw. Your phone refuses, because the app is not from a store. Come back and tap here again: in the menu at the top, choose “Allow restricted settings”. Then switch FlutterClaw on.';
+      'Tap here, then turn FlutterClaw on. If your phone refuses because the app is not from a store, come back and tap here again: in the menu at the top, choose “Allow restricted settings”. Then turn FlutterClaw on.';
 
   @override
   String get lendingSwitchBlocked =>

@@ -182,7 +182,8 @@ PhoneMaker realPhone({
       files: files,
       sheet: sheet,
       openSettings: () => native.system.openSettings(NativeSettingsPage.app),
-      limits: native.system.backgroundLimits,
+      // An iPhone holds every app back alike, so there is nothing to free it from.
+      limits: isAndroid ? native.system.backgroundLimits : null,
       askForBackground: native.system.askForBatteryExemption,
       lastExit: native.system.lastExit,
       serviceRun: native.system.serviceRun,
