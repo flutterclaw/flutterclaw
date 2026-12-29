@@ -362,6 +362,7 @@
   "On the page: {words}": "ページの表示：{words}",
   "Send something in {app}": "{app}で何かを送信する",
   "An agent of this phone answers here and takes this for your words, so you are asked about each message.": "このスマートフォンのエージェントがここで応答し、これをあなたの言葉として受け取ります。そのため、メッセージごとに確認します。",
+  "It is sent to the person or company on this page, in your name. Until its answer is complete, the agent can write there again.": "このページの相手に、あなたの名前で送られます。回答が完了するまで、エージェントはそこに再び書き込めます。",
   "The page does not say to whom.": "ページには宛先が示されていません。",
   "Press a button about money in {app}": "{app}でお金に関するボタンを押す",
   "This can cost money. The agent presses it once, and only if the page still says the same.": "料金がかかる可能性があります。エージェントは1回だけ押し、ページの表示が変わっていない場合に限ります。",

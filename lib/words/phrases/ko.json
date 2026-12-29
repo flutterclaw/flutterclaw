@@ -362,6 +362,7 @@
   "On the page: {words}": "페이지 내용: {words}",
   "Send something in {app}": "{app}에서 무언가 보내기",
   "An agent of this phone answers here and takes this for your words, so you are asked about each message.": "이 휴대폰의 에이전트가 여기에서 답하며 이것을 내 말로 받아들여요. 그래서 메시지마다 물어봐요.",
+  "It is sent to the person or company on this page, in your name. Until its answer is complete, the agent can write there again.": "이 페이지의 대화 상대에게 내 이름으로 전송돼요. 답변이 끝날 때까지 에이전트가 거기에 다시 쓸 수 있어요.",
   "The page does not say to whom.": "페이지에 받는 사람이 표시되어 있지 않아요.",
   "Press a button about money in {app}": "{app}에서 돈과 관련된 버튼 누르기",
   "This can cost money. The agent presses it once, and only if the page still says the same.": "돈이 들 수 있어요. 에이전트는 한 번만 누르며, 페이지 내용이 그대로일 때만 눌러요.",

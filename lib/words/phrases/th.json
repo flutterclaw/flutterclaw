@@ -362,6 +362,7 @@
   "On the page: {words}": "บนหน้า: {words}",
   "Send something in {app}": "ส่งบางอย่างใน {app}",
   "An agent of this phone answers here and takes this for your words, so you are asked about each message.": "มีเอเจนต์ของโทรศัพท์เครื่องนี้ตอบอยู่ที่นี่และถือว่าข้อความนี้เป็นคำพูดของคุณ จึงต้องถามคุณทุกข้อความ",
+  "It is sent to the person or company on this page, in your name. Until its answer is complete, the agent can write there again.": "จะส่งไปถึงคนที่หน้านี้คุยอยู่ด้วย ในชื่อของคุณ จนกว่าคำตอบจะเสร็จ เอเจนต์เขียนที่นั่นได้อีก",
   "The page does not say to whom.": "หน้านี้ไม่ได้บอกว่าส่งถึงใคร",
   "Press a button about money in {app}": "กดปุ่มเกี่ยวกับเงินใน {app}",
   "This can cost money. The agent presses it once, and only if the page still says the same.": "อาจมีค่าใช้จ่าย เอเจนต์จะกดครั้งเดียว และกดเฉพาะเมื่อหน้านี้ยังแสดงเหมือนเดิม",

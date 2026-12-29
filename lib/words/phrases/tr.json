@@ -362,6 +362,7 @@
   "On the page: {words}": "Sayfada: {words}",
   "Send something in {app}": "{app} uygulamasında bir şey gönder",
   "An agent of this phone answers here and takes this for your words, so you are asked about each message.": "Bu telefondaki bir ajan burada yanıt veriyor ve bunu sizin sözünüz sayıyor; bu yüzden her mesaj için size sorulur.",
+  "It is sent to the person or company on this page, in your name. Until its answer is complete, the agent can write there again.": "Bu sayfada kiminle yazışılıyorsa ona, sizin adınıza gider. Yanıtı tamamlanana kadar ajan oraya yeniden yazabilir.",
   "The page does not say to whom.": "Sayfada kime gideceği yazmıyor.",
   "Press a button about money in {app}": "{app} uygulamasında parayla ilgili bir düğmeye bas",
   "This can cost money. The agent presses it once, and only if the page still says the same.": "Bu, paraya mal olabilir. Ajan düğmeye bir kez ve yalnızca sayfada hâlâ aynı şey yazıyorsa basar.",

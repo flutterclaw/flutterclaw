@@ -370,6 +370,7 @@
   "On the page: {words}": "En la página: {words}",
   "Send something in {app}": "Enviar algo en {app}",
   "An agent of this phone answers here and takes this for your words, so you are asked about each message.": "Aquí responde un agente de este teléfono y toma esto por palabras tuyas, así que se te pregunta por cada mensaje.",
+  "It is sent to the person or company on this page, in your name. Until its answer is complete, the agent can write there again.": "Se envía a la persona o empresa de esta página, en tu nombre. Hasta que su respuesta esté completa, el agente puede volver a escribir ahí.",
   "The page does not say to whom.": "La página no dice a quién.",
   "Press a button about money in {app}": "Presionar un botón relacionado con dinero en {app}",
   "This can cost money. The agent presses it once, and only if the page still says the same.": "Esto puede costar dinero. El agente lo presiona una sola vez, y solo si la página sigue diciendo lo mismo.",

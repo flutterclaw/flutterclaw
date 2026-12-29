@@ -362,6 +362,7 @@
   "On the page: {words}": "Trên trang: {words}",
   "Send something in {app}": "Gửi gì đó trong {app}",
   "An agent of this phone answers here and takes this for your words, so you are asked about each message.": "Một trợ lý của điện thoại này trả lời ở đây và coi tin này là lời của bạn, nên bạn được hỏi về từng tin nhắn.",
+  "It is sent to the person or company on this page, in your name. Until its answer is complete, the agent can write there again.": "Tin được gửi đến người mà trang này đang trò chuyện cùng, dưới tên bạn. Cho đến khi trả lời xong, trợ lý có thể viết ở đó lần nữa.",
   "The page does not say to whom.": "Trang không cho biết gửi cho ai.",
   "Press a button about money in {app}": "Bấm một nút liên quan đến tiền trong {app}",
   "This can cost money. The agent presses it once, and only if the page still says the same.": "Việc này có thể tốn tiền. Trợ lý chỉ bấm một lần, và chỉ khi trang vẫn ghi như vậy.",
