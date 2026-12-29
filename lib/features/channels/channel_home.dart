@@ -24,6 +24,7 @@ class ChannelHome extends ConsumerStatefulWidget {
     required this.onChange,
     required this.onRemoved,
     this.invite,
+    this.isNew = false,
     super.key,
   });
 
@@ -33,6 +34,9 @@ class ChannelHome extends ConsumerStatefulWidget {
 
   /// Adds a Discord bot to a server, right after it was connected.
   final Uri? invite;
+
+  /// It was connected a moment ago. What it needs of the phone comes first then.
+  final bool isNew;
 
   @override
   ConsumerState<ChannelHome> createState() => _ChannelHomeState();
@@ -152,6 +156,7 @@ class _ChannelHomeState extends ConsumerState<ChannelHome>
               ),
             ),
           ),
+        if (widget.isNew) const SliverToBoxAdapter(child: BackgroundNote()),
         if (invite != null)
           SliverToBoxAdapter(
             child: FcSection(
@@ -225,7 +230,7 @@ class _ChannelHomeState extends ConsumerState<ChannelHome>
             ],
           ),
         ),
-        const SliverToBoxAdapter(child: BackgroundNote()),
+        if (!widget.isNew) const SliverToBoxAdapter(child: BackgroundNote()),
         SliverPadding(
           padding: EdgeInsets.only(bottom: FcWidth.of(context).margin),
         ),

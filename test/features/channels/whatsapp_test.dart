@@ -131,6 +131,42 @@ void main() {
       await _step(tester, app, _linked);
       await tester.pumpAndSettle();
       expect(find.text(words.channelsUnlink), findsOneWidget);
+      // An iPhone answers only while the app is open, so this comes first.
+      final note = find.text(words.channelsBackgroundIos);
+      expect(
+        tester.getTopLeft(note).dy,
+        lessThan(tester.getTopLeft(find.text(words.channelsAnswer)).dy),
+      );
+      await tester.shoot('channels/whatsapp_linked_ios');
+      await _tap(tester, words.serverMode);
+      await tester.pumpAndSettle();
+      expect(app.navigator.place.covers.last, const ServerModeCover());
+    });
+
+    testWidgets('ends with what Android has to allow, until it does', (
+      tester,
+    ) async {
+      final app = channelsApp(isAndroid: true)..outside.isFree = false;
+      await _open(tester, app, language: DesignLanguage.material);
+      await _askForCode(tester);
+      await _step(tester, app, _linked);
+      await tester.pumpAndSettle();
+      final held = find.text(words.serverBatteryHeldWhy);
+      expect(
+        tester.getTopLeft(held).dy,
+        lessThan(tester.getTopLeft(find.text(words.channelsAnswer)).dy),
+      );
+      await tester.shoot('channels/whatsapp_linked_android');
+      await _tap(tester, words.channelsBackgroundAllow);
+      expect(app.outside.calls, contains('background'));
+
+      app.outside.isFree = true;
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(held, findsNothing);
+      expect(find.text(words.channelsBackgroundAndroid), findsOneWidget);
     });
 
     testWidgets('says when WhatsApp cannot be opened', (tester) async {

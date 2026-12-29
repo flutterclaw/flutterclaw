@@ -26,6 +26,9 @@ class _ChannelPageState extends ConsumerState<ChannelPage> {
   /// The settings are being changed with the guide.
   bool _isChanging = false;
 
+  /// It was connected while this page is open.
+  bool _isNew = false;
+
   /// Invites the Discord bot that was just connected to a server.
   Uri? _invite;
 
@@ -68,7 +71,10 @@ class _ChannelPageState extends ConsumerState<ChannelPage> {
         key: ValueKey(channel.id),
         channel: channel,
         onCancel: _isChanging ? _keep : null,
-        onLinked: () => setState(() => _isChanging = false),
+        onLinked: () => setState(() {
+          _isChanging = false;
+          _isNew = true;
+        }),
       );
     } else if (!channel.isConfigured || _isChanging) {
       page = ChannelGuide(
@@ -77,6 +83,7 @@ class _ChannelPageState extends ConsumerState<ChannelPage> {
         onCancel: _isChanging ? _keep : null,
         onConnected: (invite) => setState(() {
           _isChanging = false;
+          _isNew = true;
           _invite = invite;
         }),
       );
@@ -85,6 +92,7 @@ class _ChannelPageState extends ConsumerState<ChannelPage> {
         key: ValueKey(channel.id),
         channel: channel,
         invite: _invite,
+        isNew: _isNew,
         onChange: () => setState(() => _isChanging = true),
         // From here, because this context outlives the removed messenger.
         onRemoved: () {

@@ -75,6 +75,15 @@ void main() {
         const ThisPhoneSpot(),
       );
     });
+
+    testWidgets('says so when this phone is no server', (tester) async {
+      final app = channelsApp(isAndroid: true);
+      app.thisPhone.settings['energy.mode'] = 'open';
+      app.outside.isFree = false;
+      await _open(tester, app, channelsList);
+      expect(find.text(words.serverSwitchOff), findsOneWidget);
+      expect(find.text(words.serverBatteryHeldWhy), findsNothing);
+    });
   });
 
   group('connecting', () {
