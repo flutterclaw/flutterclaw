@@ -70,6 +70,7 @@ final class FakeSystem implements NativeSystem {
   List<NativeRoutineEntry> routines = const [];
   ({String type, String name, int port, Map<String, String> txt})? announcement;
   bool isKeptAwake = false;
+  bool isDimmed = false;
   bool isPrivate = false;
 
   void emit(SystemEvent event) => _events.add(event);
@@ -204,6 +205,9 @@ final class FakeSystem implements NativeSystem {
 
   @override
   Future<void> setKeepAwake(bool on) async => isKeptAwake = on;
+
+  @override
+  Future<void> setScreenDimmed(bool on) async => isDimmed = on;
 
   @override
   Future<void> setPrivateScreen(bool on) async => isPrivate = on;

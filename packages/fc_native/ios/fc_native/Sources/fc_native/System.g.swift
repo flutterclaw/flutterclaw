@@ -2494,6 +2494,10 @@ protocol SystemHostApi {
   func copyText(text: String, isSecret: Bool) throws
   /// Keeps the screen on during a voice conversation or while a code is shown.
   func setKeepAwake(on: Bool) throws
+  /// Turns the light of the screen down, for a page that stays on for hours. The
+  /// brightness the user had is back after `false`, and while the app is not in
+  /// front.
+  func setScreenDimmed(on: Bool) throws
   /// Hides the window from screenshots and from the list of recent apps while
   /// it shows a secret. iOS only covers the picture in the app switcher.
   func setPrivateScreen(on: Bool) throws
@@ -2919,6 +2923,24 @@ class SystemHostApiSetup {
       }
     } else {
       setKeepAwakeChannel.setMessageHandler(nil)
+    }
+    /// Turns the light of the screen down, for a page that stays on for hours. The
+    /// brightness the user had is back after `false`, and while the app is not in
+    /// front.
+    let setScreenDimmedChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.setScreenDimmed\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      setScreenDimmedChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let onArg = args[0] as! Bool
+        do {
+          try api.setScreenDimmed(on: onArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      setScreenDimmedChannel.setMessageHandler(nil)
     }
     /// Hides the window from screenshots and from the list of recent apps while
     /// it shows a secret. iOS only covers the picture in the app switcher.

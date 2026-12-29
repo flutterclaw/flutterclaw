@@ -2664,6 +2664,12 @@ interface SystemHostApi {
   /** Keeps the screen on during a voice conversation or while a code is shown. */
   fun setKeepAwake(on: Boolean)
   /**
+   * Turns the light of the screen down, for a page that stays on for hours. The
+   * brightness the user had is back after `false`, and while the app is not in
+   * front.
+   */
+  fun setScreenDimmed(on: Boolean)
+  /**
    * Hides the window from screenshots and from the list of recent apps while
    * it shows a secret. iOS only covers the picture in the app switcher.
    */
@@ -3118,6 +3124,24 @@ interface SystemHostApi {
             val onArg = args[0] as Boolean
             val wrapped: List<Any?> = try {
               api.setKeepAwake(onArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              SystemPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.SystemHostApi.setScreenDimmed$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val onArg = args[0] as Boolean
+            val wrapped: List<Any?> = try {
+              api.setScreenDimmed(onArg)
               listOf(null)
             } catch (exception: Throwable) {
               SystemPigeonUtils.wrapError(exception)

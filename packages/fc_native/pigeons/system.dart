@@ -588,6 +588,11 @@ abstract class SystemHostApi {
   /// Keeps the screen on during a voice conversation or while a code is shown.
   void setKeepAwake(bool on);
 
+  /// Turns the light of the screen down, for a page that stays on for hours. The
+  /// brightness the user had is back after `false`, and while the app is not in
+  /// front.
+  void setScreenDimmed(bool on);
+
   /// Hides the window from screenshots and from the list of recent apps while
   /// it shows a secret. iOS only covers the picture in the app switcher.
   void setPrivateScreen(bool on);

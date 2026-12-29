@@ -80,6 +80,10 @@ internal class SystemApi(
         native.windowFlags.keepsAwake = on
     }
 
+    override fun setScreenDimmed(on: Boolean) {
+        native.windowFlags.isDimmed = on
+    }
+
     override fun setPrivateScreen(on: Boolean) {
         native.windowFlags.isPrivate = on
     }

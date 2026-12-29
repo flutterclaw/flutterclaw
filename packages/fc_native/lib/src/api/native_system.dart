@@ -94,6 +94,11 @@ abstract interface class NativeSystem {
 
   Future<void> setKeepAwake(bool on);
 
+  /// Turns the light of the screen down, for a page that stays on for hours. The
+  /// brightness the user had is back with `false`, and while the app is not in
+  /// front.
+  Future<void> setScreenDimmed(bool on);
+
   Future<void> setPrivateScreen(bool on);
 
   Future<void> setShortcuts(List<NativeShortcut> shortcuts);
@@ -229,6 +234,10 @@ final class PlatformSystem implements NativeSystem {
 
   @override
   Future<void> setKeepAwake(bool on) => wishing(() => _api.setKeepAwake(on));
+
+  @override
+  Future<void> setScreenDimmed(bool on) =>
+      wishing(() => _api.setScreenDimmed(on));
 
   @override
   Future<void> setPrivateScreen(bool on) =>

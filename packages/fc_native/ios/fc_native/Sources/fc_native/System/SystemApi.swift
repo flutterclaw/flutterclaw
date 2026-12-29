@@ -99,6 +99,8 @@ final class SystemApi: @preconcurrency SystemHostApi {
 
   func setKeepAwake(on: Bool) { UIApplication.shared.isIdleTimerDisabled = on }
 
+  func setScreenDimmed(on: Bool) { native.screenDimmer.set(on) }
+
   func setPrivateScreen(on: Bool) { native.privacyCover.set(on) }
 
   // MARK: Outside of the app

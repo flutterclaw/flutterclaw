@@ -2950,6 +2950,28 @@ class SystemHostApi {
     );
   }
 
+  /// Turns the light of the screen down, for a page that stays on for hours. The
+  /// brightness the user had is back after `false`, and while the app is not in
+  /// front.
+  Future<void> setScreenDimmed(bool on) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.fc_native.SystemHostApi.setScreenDimmed$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[on],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
   /// Hides the window from screenshots and from the list of recent apps while
   /// it shows a secret. iOS only covers the picture in the app switcher.
   Future<void> setPrivateScreen(bool on) async {
