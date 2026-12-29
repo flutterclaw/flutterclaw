@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fc_core/fc_core.dart';
 import 'package:meta/meta.dart';
 
 import '../server/guards.dart';
@@ -38,7 +39,9 @@ final class BadCredential extends AuthResult {
 /// Finds and checks the credentials of requests, in every place where Hermes
 /// clients put them.
 final class Authenticator {
-  Authenticator(this._clients, this.tickets, this._attempts);
+  Authenticator(this._clients, this.tickets, Clock clock)
+    : _attempts = AttemptLimiter(clock),
+      _guesses = GuessLimiter(clock);
 
   /// Base WebSocket protocol of a Hermes gateway.
   static const String hermesProtocol = 'hermes-gateway-v1';
@@ -53,6 +56,7 @@ final class Authenticator {
   final ClientStore _clients;
   final TicketOffice tickets;
   final AttemptLimiter _attempts;
+  final GuessLimiter _guesses;
 
   /// Checks an HTTP request: `Authorization: Bearer`, then
   /// `X-Hermes-Session-Token`.
@@ -153,12 +157,15 @@ final class Authenticator {
   }
 
   AuthResult _check(String token, Peer peer, {bool allowPeers = false}) {
+    final isShort = GuessLimiter.isGuessable(token);
+    if (isShort && !_guesses.allows(peer.address)) return const BadCredential();
     final verified = _clients.verify(
       token,
       purposes: _clientTokens,
       address: peer.address,
     );
     if (verified == null || (verified.client.isPeer && !allowPeers)) {
+      if (isShort) _guesses.failed(peer.address);
       return const BadCredential();
     }
     _attempts.succeeded(peer.address);

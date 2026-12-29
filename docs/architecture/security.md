@@ -467,10 +467,14 @@ so an answer that got lost does not sign anybody out. A minute after that, seein
 it again means that somebody copied it, and the whole sign-in ends.
 
 Hashes are plain SHA-256: the tokens are 256 random bits, so there is nothing to
-guess. The exception is a key that somebody made up for version 1, which goes on as it is, and the user is told if it is short. After eight wrong
-keys in a minute an address waits up to three seconds for each answer. Every client is listed with its last use and can be signed out, which closes
-its connections at once. Whether a client may approve actions or change settings
-can be changed at any time and applies to its next request.
+guess. The exception is a key that somebody made up for version 1, which goes on as it is, and the user is told if it is short.
+Of keys with fewer than 16 characters only eight wrong ones in a minute are looked up for an address, and thirty for all of them.
+After that every short key is refused as a wrong one until the minute is over, also the right one and wherever it is used, so
+trying them all takes hours even for four digits.
+
+After eight wrong keys of any length in a minute an address waits up to three seconds for each refusal, so that it does not keep the
+phone busy. Every client is listed with its last use and can be signed out, which closes its connections at once. Whether a client
+may approve actions or change settings can be changed at any time and applies to its next request.
 
 **The key of a webhook** belongs to one routine and does one thing: it tells that routine that something happened. It
 reads nothing, starts nothing else, and is no key of a client. It is shown once and stored as a hash. A wrong one is
