@@ -25,7 +25,8 @@ import org.robolectric.Shadows.shadowOf
 /** Pages of other apps, started with data. */
 class AppIntentsTest : PhoneTest() {
     private var isOnScreen = true
-    private val intents = AppIntents(application, { isOnScreen }, Dispatchers.Unconfined)
+    private var isAllowedAnywhere = false
+    private val intents = AppIntents(application, { isOnScreen }, Dispatchers.Unconfined, { isAllowedAnywhere })
     private val packages get() = shadowOf(application.packageManager)
 
     private fun wanted(
@@ -142,6 +143,15 @@ class AppIntentsTest : PhoneTest() {
         shadowOf(application.getSystemService(KeyguardManager::class.java)).setKeyguardLocked(true)
         assertEquals("locked", code { start(wanted(), "com.trails") })
         assertNull(shadowOf(application).nextStartedActivity)
+    }
+
+    @Test
+    fun `starts one from behind where Android allows that, as during an errand in other apps`() = runBlocking {
+        val page = install("com.trails")
+        isOnScreen = false
+        isAllowedAnywhere = true
+        intents.start(wanted(), "com.trails")
+        assertEquals(page, shadowOf(application).nextStartedActivity.component)
     }
 
     @Test

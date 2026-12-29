@@ -764,7 +764,8 @@ in the meantime.
   numbers with `*` or `#`, which change the settings of a line.
 - No right to read anything of ours goes along. Extras are texts, numbers, yes or no, and lists of
   texts.
-- It works only while FlutterClaw is on the screen and the phone is unlocked.
+- It works while the phone is unlocked and FlutterClaw is on the screen, or where Android lets it open something from
+  behind (the row *Open apps at any time*), as while an agent operates the phone.
 
 What the other app does with the data is up to it. Some act at once, which is why every start has a card.
 

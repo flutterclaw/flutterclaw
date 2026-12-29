@@ -218,8 +218,12 @@ internal class FcNative private constructor(private val context: Context) {
         SandboxHostApi.setUp(messenger, sandbox.api)
         ScreenHostApi.setUp(messenger, screen)
         PillHostApi.setUp(messenger, pill)
-        IntentsHostApi.setUp(messenger, AppIntents(context))
+        IntentsHostApi.setUp(messenger, AppIntents(context, opensFromAnywhere = ::opensFromAnywhere))
     }
+
+    /** Android lets an app do this that operates others, or that may show itself above them. */
+    private fun opensFromAnywhere() =
+        overApps.service != null || android.provider.Settings.canDrawOverlays(context)
 
     fun detach(messenger: BinaryMessenger) {
         SystemHostApi.setUp(messenger, null)

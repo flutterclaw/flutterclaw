@@ -23,11 +23,14 @@ import kotlinx.coroutines.withContext
 /**
  * Starts pages of other apps. It says first which app that will be, and then starts that one and no
  * other. This app is never one of them: its pages would act as if the user had opened them.
+ *
+ * [opensFromAnywhere] tells whether Android lets this app do so while the user is in another one.
  */
 class AppIntents(
     private val context: Context,
     private val isOnScreen: () -> Boolean = ::isAppOnScreen,
     private val worker: CoroutineDispatcher = Dispatchers.IO,
+    private val opensFromAnywhere: () -> Boolean = { false },
 ) : IntentsHostApi {
     private val packages = context.packageManager
 
@@ -53,7 +56,7 @@ class AppIntents(
                 wanted.setComponent(ComponentName(expectedPackage, found.activityInfo.name))
             }
         }
-        if (!isOnScreen()) throw Failures.background("The app is not on screen")
+        if (!isOnScreen() && !opensFromAnywhere()) throw Failures.background("The app is not on screen")
         reporting {
             try {
                 context.startActivity(ready.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
