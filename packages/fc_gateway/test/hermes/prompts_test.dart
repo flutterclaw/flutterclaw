@@ -40,6 +40,26 @@ void main() {
       wordsOf(message.parts),
   ].join('\n');
 
+  test(
+    'a chat in which the agent speaks first is a turn that nobody typed',
+    () async {
+      lab.model.says('Hello. What may I call you?');
+      final prompts = lab.phone.runtime.prompts;
+      final beginning = (await prompts.beginFirstConversation('default'))!;
+      await lab.phone.endOf(beginning);
+      final chat = beginning.sessionId;
+      final page = await client.call('session.resume', {'session_id': chat});
+      final rows = [
+        for (final row in (page['messages']! as List).cast<JsonMap>())
+          (row['role'], row['display_kind']),
+      ];
+      expect(rows, [('user', 'hidden'), ('assistant', null)]);
+      lab.model.says('Nice to meet you, Ana.');
+      final answer = await client.submit(chat, 'I am Ana', id: 'p1');
+      expect((await client.endOf(answer)).payload['text'], 'Nice to meet you, Ana.');
+    },
+  );
+
   group('prompt.submit', () {
     test('runs a prompt once, however often it is sent', () async {
       lab.model.says('Hello.');

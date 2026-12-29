@@ -254,6 +254,19 @@ void main() {
     });
   });
 
+  test('a chat in which the agent spoke first has no message before', () async {
+    model.says('Hello. What may I call you?');
+    final prompts = lab.phone.runtime.prompts;
+    final beginning = (await prompts.beginFirstConversation('default'))!;
+    await lab.phone.endOf(beginning);
+    final page = await wire.call('chat.history', {
+      'sessionKey': 'agent:default:app:${beginning.sessionId}',
+    });
+    expect(messagesOf(page).map(textOf), ['Hello. What may I call you?']);
+    expect(messagesOf(page).single['role'], 'assistant');
+    expect(jsonEncode(page), isNot(contains('you speak first')));
+  });
+
   group('chat.history', () {
     setUp(() async {
       for (var i = 1; i <= 3; i++) {
