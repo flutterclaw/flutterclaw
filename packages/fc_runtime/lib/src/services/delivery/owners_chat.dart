@@ -16,58 +16,49 @@ DeliveryTarget? chatOf(SessionRecord session) => session.chatId == null
 /// The latest direct chat on [channel] that is with the owner, of any agent or
 /// of [agentId]. Contacts the owner accepted have direct chats too, and must
 /// never receive something this way, so a chat counts only when it is known to
-/// be the owner's. [among] are the ids of one of the accounts of the owner, when
-/// it must be the chat with that one.
+/// be the owner's. [among] are ids of one of the accounts of the owner, when it
+/// must be the chat with that one.
 SessionRecord? ownersChat(
   Kernel kernel,
   String channel, {
   String? agentId,
   Set<String>? among,
 }) {
+  final ids =
+      kernel.channels?.idsOf(channel, people: among) ??
+      among ??
+      _ownersIn(kernel, channel);
+  if (ids.isEmpty) return null;
+  return kernel.sessions
+      .list(SessionQuery(agentId: agentId, sources: {channel}, limit: 200))
+      .sessions
+      .where((session) => session.chatType == 'direct' && session.key != null)
+      .where((chat) => _isWith(kernel, chat, ids))
+      .firstOrNull;
+}
+
+/// What the settings say, while the messengers are not there.
+Set<String> _ownersIn(Kernel kernel, String channel) {
   final settings = kernel.config.snapshot.values
       .object('channels')
       ?.object(channel);
   final listed = settings?['owners'];
   // A file written by hand can hold numbers for ids.
-  final owners =
-      among ??
-      {
-        if (listed is List<Object?>)
-          for (final id in listed) '$id'.trim(),
-      };
-  if (owners.isEmpty) return null;
-  return kernel.sessions
-      .list(SessionQuery(agentId: agentId, sources: {channel}, limit: 200))
-      .sessions
-      .where((session) => session.chatType == 'direct' && session.key != null)
-      .where((chat) => _isWith(kernel, chat, channel, owners))
-      .firstOrNull;
+  return {
+    if (listed is List<Object?>)
+      for (final id in listed) '$id'.trim(),
+  };
 }
 
-bool _isWith(
-  Kernel kernel,
-  SessionRecord chat,
-  String channel,
-  Set<String> owners,
-) {
-  if (owners.contains(chat.chatId)) return true;
-  // Slack and Discord number their direct chats apart from the accounts, so
-  // there the sender of the latest prompt tells who it is.
-  final latest = kernel.sessions
-      .messages(chat.id, const MessageQuery(limit: 20))
-      .messages
-      .reversed
-      .map((message) => message.submissionId)
-      .nonNulls
-      .firstOrNull;
-  return latest != null &&
-      owners.any(
-        (owner) =>
-            kernel.store.admissions.findSubmission(
-              sessionId: chat.id,
-              submissionId: latest,
-              principalId: '$channel:$owner',
-            ) !=
-            null,
-      );
+bool _isWith(Kernel kernel, SessionRecord chat, Set<String> ids) {
+  if (ids.contains(chat.chatId)) return true;
+  // On Slack and Discord a direct chat has another id than the person. Whoever
+  // wrote there last tells who it is, also before their next message says it.
+  final prefix = '${chat.source}:';
+  final person = kernel.store.admissions
+      .speakersOf(chat.id)
+      .map((by) => by.id)
+      .where((id) => id.startsWith(prefix))
+      .lastOrNull;
+  return person != null && ids.contains(person.substring(prefix.length));
 }
