@@ -30,7 +30,7 @@ final class ToolSearchTool extends Tool {
         'Find more tools. Only the most common ones are in your list; many '
         'others are loaded on demand: running shell commands in a Linux '
         'sandbox, HTTP requests, past conversations, routines, subagents, '
-        'todo lists, sending messages, looking at images, managing '
+        'todo lists, sending messages, email, looking at images, managing '
         'skills, the functions of this phone such as calendar, contacts, '
         'location, camera and notifications, operating other apps on its '
         'screen where that is possible, and servers the user connected. '
@@ -41,8 +41,8 @@ final class ToolSearchTool extends Tool {
       {
         'queries': list(
           text(),
-          'One query per capability: action and object, plus the app or server '
-          'name if you know it. An empty list shows all tools by name.',
+          'In English, one per capability: action and object, plus the app or '
+          'server if you know it. An empty list shows all tools by name.',
         ),
         'limit': integer('Most matches per query (default 5).'),
       },
@@ -78,7 +78,11 @@ final class ToolSearchTool extends Tool {
       if (out.isNotEmpty) out.writeln();
       out.writeln('Matches for "${oneLine(query, 100)}":');
       final found = rankTools(tools, query, limit: limit);
-      if (found.isEmpty) out.writeln('(none; try other words)');
+      if (found.isEmpty) {
+        out.writeln(
+          '(none; try other words in English, or an empty list of queries)',
+        );
+      }
       for (final tool in found) {
         out.writeln('- ${tool.name}: ${oneLine(tool.description, 300)}');
       }
