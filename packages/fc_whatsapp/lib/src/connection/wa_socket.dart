@@ -146,6 +146,13 @@ final class WaSocket {
     }
   }
 
+  /// Ends the connection without waiting for anybody.
+  Future<void> drop() {
+    _finish(const WaClosed(WaEnd.lost));
+    _line.cut();
+    return Future.value();
+  }
+
   static const _farewell = Duration(seconds: 2);
 
   void _receive(Object? data) {

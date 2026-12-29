@@ -147,6 +147,15 @@ final class LinkedWhatsApp implements WhatsAppClient {
       _alone(cancel, (cancel) => _connect(listener, cancel));
 
   @override
+  Future<void> checkConnection() async {
+    final online = _online;
+    if (online == null) return;
+    await online.check();
+    // Whoever waits for this connects again, and has to find nothing of it.
+    if (!online.goesOn) await _busy?.$2;
+  }
+
+  @override
   Future<void> fetch(WaListener listener, CancelToken cancel) =>
       _alone(cancel, (cancel) => _connect(listener, cancel, onlyFetches: true));
 

@@ -20,7 +20,8 @@ final Logger _log = Logger('fc.whatsapp.connection');
 /// One connection from its start to its end: questions with answers, the
 /// heartbeat, and why it ended.
 final class WaConnection {
-  WaConnection._(this._me, this._onStanza);
+  WaConnection._(this._me, this._clock, this._onStanza)
+    : _beganAt = _clock.elapsed();
 
   /// Connects as the device with [link], as [payload] says.
   ///
@@ -35,7 +36,7 @@ final class WaConnection {
     required void Function(WaConnection connection, WaNode stanza) onStanza,
     required CancelToken cancel,
   }) async {
-    final self = WaConnection._(link.me, onStanza);
+    final self = WaConnection._(link.me, clock, onStanza);
     final socket = await WaSocket.open(
       server,
       noiseKey: link.noise,
@@ -44,7 +45,7 @@ final class WaConnection {
       onStanza: self._receive,
       cancel: cancel,
     );
-    self._begin(socket, clock, cancel);
+    self._begin(socket, cancel);
     return self;
   }
 
@@ -52,8 +53,10 @@ final class WaConnection {
   static const signInPatience = Duration(seconds: 30);
 
   final WaAddress? _me;
+  final Clock _clock;
+  final Duration _beganAt;
   final void Function(WaConnection connection, WaNode stanza) _onStanza;
-  late final Queries _queries = Queries(send);
+  late final Queries _queries = Queries(_clock, send);
   final Completer<WaNode> _signedIn = Completer()..future.ignore();
   final Completer<WaClosed> _done = Completer();
   late final WaSocket _socket;
@@ -61,13 +64,9 @@ final class WaConnection {
   late final void Function() _forgetCancel;
   Future<void>? _closing;
 
-  void _begin(WaSocket socket, Clock clock, CancelToken cancel) {
+  void _begin(WaSocket socket, CancelToken cancel) {
     _socket = socket;
-    _heartbeat = Heartbeat(
-      clock,
-      ping: _ping,
-      lost: () => end(const WaClosed(WaEnd.lost, code: 408)),
-    );
+    _heartbeat = Heartbeat(_clock, ping: _ping, lost: _giveUp);
     _forgetCancel = cancel.onCancel((_) => end(const WaClosed(WaEnd.lost)));
     // By way of [end], so that everything here is over before anybody hears it.
     unawaited(socket.done.then(end));
@@ -101,6 +100,21 @@ final class WaConnection {
     CancelToken? cancel,
   }) => _queries.ask(stanza, limit: limit, cancel: cancel);
 
+  /// Does what timers would have done while the phone slept: ends a connection
+  /// whose server is gone, and questions that are overdue. Completes when it is
+  /// known which it is, within some seconds.
+  Future<void> check() async {
+    if (!isOpen) return;
+    if (!_signedIn.isCompleted) {
+      if (_clock.elapsed() - _beganAt >= signInPatience) _giveUp();
+      return;
+    }
+    // The answer comes behind everything that arrived before it.
+    if (await _heartbeat.check()) _queries.giveUpOverdue();
+  }
+
+  void _giveUp() => end(const WaClosed(WaEnd.lost, code: 408), isDead: true);
+
   /// Tells the server that [stanza] is done, if there is still a connection. If
   /// not, it comes again with the next one.
   void acknowledge(WaNode stanza, {int? error}) =>
@@ -109,15 +123,16 @@ final class WaConnection {
   /// Answers a query of the server with an empty result.
   void confirm(WaNode query) => _sendIfOpen(resultFor(query));
 
-  /// Ends the connection because of [why]. Later calls change nothing.
-  void end(WaClosed why) {
+  /// Ends the connection because of [why]. Later calls change nothing. Nobody says
+  /// goodbye to a server that [isDead].
+  void end(WaClosed why, {bool isDead = false}) {
     if (_done.isCompleted) return;
     _heartbeat.stop();
     _forgetCancel();
     _done.complete(why);
     if (!_signedIn.isCompleted) _signedIn.completeError(why);
     _queries.fail(why);
-    _closing = _socket.close();
+    _closing = isDead ? _socket.drop() : _socket.close();
   }
 
   /// Ends the connection and waits until nothing of it is left.

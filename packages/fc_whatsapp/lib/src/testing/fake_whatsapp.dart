@@ -74,6 +74,9 @@ final class FakeWhatsAppServer {
   /// Whether new connections get no stanza at all, not even an answer.
   bool isMute = false;
 
+  /// Set it to keep new connections waiting before they are opened.
+  Completer<void>? door;
+
   /// What the HTTP server says in place of opening a WebSocket.
   int? httpStatus;
 
@@ -216,6 +219,7 @@ final class FakeWhatsAppServer {
       request.response.statusCode = status;
       return request.response.close().ignore();
     }
+    await door?.future;
     // The connection closes it.
     // ignore: close_sinks
     final socket = await WebSocketTransformer.upgrade(request);

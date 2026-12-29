@@ -20,7 +20,7 @@ void main() {
   setUp(() {
     time = FakeTime();
     sent = [];
-    queries = Queries(sent.add);
+    queries = Queries(time.clock, sent.add);
   });
 
   test('brings answers to their questions in any order', () async {
@@ -92,6 +92,24 @@ void main() {
     await time.elapse(const Duration(seconds: 1));
     expect(failure, isA<TimeoutException>());
     expect(queries.take(_result(sent.single['id']!)), isFalse);
+  });
+
+  test('what ran out while the phone slept is given up', () async {
+    final failures = <Object>[];
+    void ask(Duration limit) => time.run(
+      () => unawaited(
+        queries
+            .ask(_question, limit: limit)
+            .then((_) {}, onError: failures.add),
+      ),
+    );
+    ask(const Duration(minutes: 1));
+    ask(const Duration(minutes: 20));
+    time.clock.advance(const Duration(minutes: 10));
+    queries.giveUpOverdue();
+    await time.settle();
+    expect(failures.single, isA<TimeoutException>());
+    expect(time.running, hasLength(1));
   });
 
   test('leaves no timer when it is cancelled', () async {

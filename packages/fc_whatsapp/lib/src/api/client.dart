@@ -25,6 +25,14 @@ abstract interface class WhatsAppClient {
   /// or [cancel] fires. Then nothing is left behind: no socket and no timer.
   Future<void> run(WaListener listener, CancelToken cancel);
 
+  /// Finds out whether the connection of [run] is still there, and ends it when it
+  /// is not. For a phone that has slept: meanwhile no timer advanced, and a
+  /// connection can die without a word.
+  ///
+  /// Completes within some seconds, without an error, and at once when there is no
+  /// connection.
+  Future<void> checkConnection();
+
   /// Connects, takes what waited at the server and returns, for the few seconds
   /// that a system grants an app in the background.
   Future<void> fetch(WaListener listener, CancelToken cancel);

@@ -14,8 +14,14 @@ final Logger _log = Logger('fc.whatsapp.offline');
 /// keep a thousand messages in its memory.
 final class OfflineCatchUp {
   /// [ask] sends a stanza, and [handled] completes when everything that arrived is
-  /// dealt with. [stop] has to be called with the end of the connection.
-  OfflineCatchUp({required this._ask, required this._handled});
+  /// dealt with. [stayAwakeUntil] keeps the phone awake for a pause, in which it
+  /// would fall asleep before asking for the rest. [stop] has to be called with the
+  /// end of the connection.
+  OfflineCatchUp({
+    required this._ask,
+    required this._handled,
+    required this._stayAwakeUntil,
+  });
 
   static const batch = 100;
 
@@ -24,11 +30,13 @@ final class OfflineCatchUp {
 
   final void Function(WaNode stanza) _ask;
   final Future<void> Function() _handled;
+  final void Function(Future<void> end) _stayAwakeUntil;
   final Completer<void> _done = Completer();
   bool _isRunning = false;
   int _arrived = 0;
   Timer? _timer;
   Timer? _limit;
+  Completer<void>? _pausing;
 
   /// Completes when nothing waits at the server any more, or the connection ended.
   /// A server that says nothing for [patience] has nothing.
@@ -54,12 +62,15 @@ final class OfflineCatchUp {
     _arrived++;
     _timer?.cancel();
     _timer = Timer(pause, _goOn);
+    if (_pausing != null) return;
+    _stayAwakeUntil((_pausing = Completer()).future);
   }
 
   void stop() {
     _isRunning = false;
     _timer?.cancel();
     _limit?.cancel();
+    _pauseIsOver();
     if (!_done.isCompleted) _done.complete();
   }
 
@@ -73,7 +84,13 @@ final class OfflineCatchUp {
     _log.info('Fetched what waited: ${end.number('count') ?? 0} stanzas');
   }
 
+  void _pauseIsOver() {
+    _pausing?.complete();
+    _pausing = null;
+  }
+
   Future<void> _goOn() async {
+    _pauseIsOver();
     final arrived = _arrived;
     await _handled();
     // More of the same batch came meanwhile, and has a timer of its own.

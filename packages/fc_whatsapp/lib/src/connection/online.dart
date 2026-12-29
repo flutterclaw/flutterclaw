@@ -20,6 +20,7 @@ import 'stanza_work.dart';
 import 'stanzas.dart';
 import 'wa_connection.dart';
 import 'wa_server.dart';
+import 'wa_socket.dart';
 
 final Logger _log = Logger('fc.whatsapp.online');
 
@@ -55,6 +56,10 @@ final class Online {
   WaConnection? _connection;
   bool _hasBegun = false;
 
+  /// Ends an attempt to connect of which there is no [WaConnection] yet.
+  CancelToken? _opening;
+  Duration _openedAt = Duration.zero;
+
   /// Stays connected until the connection ends, which throws a [WaClosed], or
   /// [cancel] fires, which throws a [CancelledException]. With [onlyFetches] it
   /// returns once everything that waited at the server was dealt with.
@@ -82,7 +87,9 @@ final class Online {
       final closed = switch (error) {
         final WaClosed closed => closed,
         WaRefused(:final code) => WaClosed(WaEnd.lost, code: code),
-        TimeoutException() => const WaClosed(WaEnd.lost, code: 408),
+        // It was [check] that gave up, and not whoever called this.
+        TimeoutException() ||
+        CancelledException() => const WaClosed(WaEnd.lost, code: 408),
         _ => null,
       };
       if (closed == null) rethrow;
@@ -95,21 +102,39 @@ final class Online {
   /// The connection, once the server has accepted this device.
   WaConnection? get connection => _hasBegun ? _connection : null;
 
+  /// Does what timers would have done while the phone slept. See
+  /// [WaConnection.check].
+  Future<void> check() async {
+    if (_connection case final connection?) return connection.check();
+    if (_clock.elapsed() - _openedAt >= WaSocket.patience) {
+      _opening?.cancel('overdue');
+    }
+  }
+
+  /// Whether it is connected, or still about to be.
+  bool get goesOn => _connection?.isOpen ?? !(_opening?.isCancelled ?? false);
+
   Future<WaConnection> _signIn(
     DeviceLink link,
     WaListener listener,
     CancelToken cancel,
   ) async {
+    _openedAt = _clock.elapsed();
+    final opening = _opening = cancel.child();
     final connection = _connection = await WaConnection.open(
       _server,
       link: link,
       payload: signInPayload(link, _version),
       clock: _clock,
       onStanza: _receive,
-      cancel: cancel,
+      cancel: opening,
     );
     _keys = KeyUpload(_db, link, connection, _clock);
-    _catchUp = OfflineCatchUp(ask: connection.send, handled: () => _work.idle);
+    _catchUp = OfflineCatchUp(
+      ask: connection.send,
+      handled: () => _work.idle,
+      stayAwakeUntil: (end) => _work.start('pause', () => end),
+    );
     unawaited(connection.done.then((_) => _catchUp.stop()));
     final success = await connection.signedIn;
     final linked = _learn(link, success);
@@ -192,6 +217,7 @@ final class Online {
   }
 
   Future<void> _leave() async {
+    _opening?.dispose();
     final connection = _connection;
     if (connection == null) return;
     connection.end(const WaClosed(WaEnd.lost));

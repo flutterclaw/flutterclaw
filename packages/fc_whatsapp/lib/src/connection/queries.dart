@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:fc_core/fc_core.dart' show CancelToken, CancelledException;
+import 'package:fc_core/fc_core.dart'
+    show CancelToken, CancelledException, Clock;
 
 import '../api/closed.dart';
 import '../crypto/primitives.dart';
@@ -20,10 +21,11 @@ final class WaRefused implements Exception {
 
 /// Brings questions to the server and its answers together, by their ids.
 final class Queries {
-  Queries(this._send);
+  Queries(this._clock, this._send);
 
   static const patience = Duration(seconds: 60);
 
+  final Clock _clock;
   final void Function(WaNode stanza) _send;
   final Map<String, _Query> _waiting = {};
   final String _prefix = _newPrefix();
@@ -46,12 +48,13 @@ final class Queries {
     cancel?.throwIfCancelled();
     final id = stanza['id'] ?? nextId();
     if (_waiting.containsKey(id)) throw StateError('Two questions, one id');
-    final query = _waiting[id] = _Query(stanza.tag);
+    final query = _waiting[id] = _Query(
+      stanza.tag,
+      limit,
+      overdueAt: _clock.elapsed() + limit,
+    );
     // Not `timeout`, whose timer would go on when nobody waits any more.
-    final timer = Timer(limit, () {
-      if (query.answer.isCompleted) return;
-      query.answer.completeError(TimeoutException('No answer', limit));
-    });
+    final timer = Timer(limit, query.giveUp);
     try {
       _send(stanza['id'] == null ? _withId(stanza, id) : stanza);
       final answer = query.answer.future;
@@ -87,6 +90,15 @@ final class Queries {
     return true;
   }
 
+  /// Ends the questions whose time ran out while the phone slept. Call it when
+  /// everything that had arrived was read, or an answer could be among it.
+  void giveUpOverdue() {
+    final now = _clock.elapsed();
+    for (final query in _waiting.values.toList()) {
+      if (now >= query.overdueAt) query.giveUp();
+    }
+  }
+
   /// Ends all questions: no answer will come any more.
   void fail(WaClosed closed) {
     for (final query in _waiting.values.toList()) {
@@ -116,12 +128,21 @@ final class Queries {
 }
 
 final class _Query {
-  _Query(this.tag) {
+  _Query(this.tag, this._limit, {required this.overdueAt}) {
     // The question may have been given up when the connection ends.
     answer.future.ignore();
   }
 
   /// The tag of the question.
   final String tag;
+  final Duration _limit;
+
+  /// In the time of [Clock.elapsed].
+  final Duration overdueAt;
   final Completer<WaNode> answer = Completer();
+
+  void giveUp() {
+    if (answer.isCompleted) return;
+    answer.completeError(TimeoutException('No answer', _limit));
+  }
 }

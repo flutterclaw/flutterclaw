@@ -55,6 +55,12 @@ final class FakeWhatsApp implements WhatsAppClient {
   List<WaGroup> knownGroups = const [];
 
   int connections = 0;
+
+  /// How often somebody asked whether the connection is there.
+  int checks = 0;
+
+  /// Set it to have the connection die without a word: the next check finds out.
+  bool isDead = false;
   int unlinks = 0;
   bool isClosed = false;
   int _ids = 0;
@@ -144,6 +150,14 @@ final class FakeWhatsApp implements WhatsAppClient {
   void drop(WaClosed closed) {
     if (closed.end == WaEnd.signedOut) account = null;
     _run?.end.completeError(closed);
+  }
+
+  @override
+  Future<void> checkConnection() async {
+    checks++;
+    if (!isDead) return;
+    isDead = false;
+    drop(const WaClosed(WaEnd.lost, code: 408));
   }
 
   @override
@@ -242,6 +256,7 @@ final class FakeWhatsApp implements WhatsAppClient {
     required CancelToken cancel,
   }) async {
     _requireRun();
+    if (isDead) throw const WaNotSent(WaRefusal.unknown);
     await onSend?.call(chat, message);
     cancel.throwIfCancelled();
     sent.add((chat: chat, message: message));
