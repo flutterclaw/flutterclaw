@@ -5712,6 +5712,39 @@ class WordsId extends Words {
   }
 
   @override
+  String get deedSaveSignInsNow => 'Menyimpan sesi masuk';
+
+  @override
+  String get deedSaveSignInsDone => 'Sudah menyimpan sesi masuk';
+
+  @override
+  String deedSaveSignInsAsk(String agent) {
+    return '$agent ingin menyimpan sesi masuk Anda';
+  }
+
+  @override
+  String get deedLoadSignInsNow => 'Memuat sesi masuk tersimpan';
+
+  @override
+  String get deedLoadSignInsDone => 'Sudah memuat sesi masuk tersimpan';
+
+  @override
+  String deedLoadSignInsAsk(String agent) {
+    return '$agent ingin memakai sesi masuk tersimpan';
+  }
+
+  @override
+  String get deedDeleteSignInsNow => 'Menghapus sesi masuk tersimpan';
+
+  @override
+  String get deedDeleteSignInsDone => 'Sudah menghapus sesi masuk tersimpan';
+
+  @override
+  String deedDeleteSignInsAsk(String agent) {
+    return '$agent ingin menghapus sesi masuk tersimpan';
+  }
+
+  @override
   String get deedCallServiceNow => 'Mengirim permintaan web';
 
   @override
@@ -12443,7 +12476,7 @@ class WordsId extends Words {
 
   @override
   String get settingsPrivacySitesNote =>
-      'Agen Anda memakai satu browser bersama. Ini menghapus sesi masuknya dan semua hal lain yang disimpan situs web di sana.';
+      'Agen Anda memakai satu browser bersama. Ini menghapus sesi masuknya, termasuk yang tersimpan, dan semua hal lain yang disimpan situs web di sana.';
 
   @override
   String get settingsLockFace => 'Minta Face ID';
@@ -13671,7 +13704,7 @@ class WordsId extends Words {
 
   @override
   String webShared(String agent) {
-    return '$agent melihat apa yang Anda lakukan di sini, dan tetap masuk di situs tempat Anda masuk';
+    return '$agent melihat apa yang Anda lakukan di sini. Di situs tempat Anda masuk, semua agen di ponsel ini tetap masuk.';
   }
 
   @override
@@ -14281,14 +14314,6 @@ class WordsId extends Words {
   @override
   String get welcomeNotePluginsAbout =>
       'Keahlian dan layanan kini melakukan ini.';
-
-  @override
-  String get welcomeNoteBrowser =>
-      'Profil browser yang disimpan tidak dipindahkan';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'Agen Anda tetap masuk di situs tempat browser terakhir kali masuk.';
 
   @override
   String get welcomeNoteSignal => 'Pesan Signal baru memulai chat baru';

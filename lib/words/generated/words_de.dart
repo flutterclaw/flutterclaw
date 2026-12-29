@@ -5751,6 +5751,39 @@ class WordsDe extends Words {
   }
 
   @override
+  String get deedSaveSignInsNow => 'Speichert Anmeldungen';
+
+  @override
+  String get deedSaveSignInsDone => 'Anmeldungen gespeichert';
+
+  @override
+  String deedSaveSignInsAsk(String agent) {
+    return '$agent möchte speichern, wo du angemeldet bist';
+  }
+
+  @override
+  String get deedLoadSignInsNow => 'Lädt gespeicherte Anmeldungen';
+
+  @override
+  String get deedLoadSignInsDone => 'Gespeicherte Anmeldungen geladen';
+
+  @override
+  String deedLoadSignInsAsk(String agent) {
+    return '$agent möchte gespeicherte Anmeldungen nutzen';
+  }
+
+  @override
+  String get deedDeleteSignInsNow => 'Löscht gespeicherte Anmeldungen';
+
+  @override
+  String get deedDeleteSignInsDone => 'Gespeicherte Anmeldungen gelöscht';
+
+  @override
+  String deedDeleteSignInsAsk(String agent) {
+    return '$agent möchte gespeicherte Anmeldungen löschen';
+  }
+
+  @override
   String get deedCallServiceNow => 'Sendet eine Web-Anfrage';
 
   @override
@@ -12538,7 +12571,7 @@ class WordsDe extends Words {
 
   @override
   String get settingsPrivacySitesNote =>
-      'Deine Agenten teilen sich einen Browser. Das löscht seine Anmeldungen und alles andere, was Websites dort gespeichert haben.';
+      'Deine Agenten teilen sich einen Browser. Das löscht seine Anmeldungen, auch die gespeicherten, und alles andere, was Websites dort abgelegt haben.';
 
   @override
   String get settingsLockFace => 'Face ID verlangen';
@@ -13771,7 +13804,7 @@ class WordsDe extends Words {
 
   @override
   String webShared(String agent) {
-    return '$agent sieht, was du hier tust, und bleibt angemeldet, wo du dich anmeldest';
+    return '$agent sieht, was du hier tust. Wo du dich anmeldest, bleiben alle Agenten auf diesem Telefon angemeldet.';
   }
 
   @override
@@ -14400,14 +14433,6 @@ class WordsDe extends Words {
   @override
   String get welcomeNotePluginsAbout =>
       'Das übernehmen jetzt Fähigkeiten und Dienste.';
-
-  @override
-  String get welcomeNoteBrowser =>
-      'Gespeicherte Browserprofile wurden nicht übernommen';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'Deine Agenten bleiben dort angemeldet, wo der Browser zuletzt angemeldet war.';
 
   @override
   String get welcomeNoteSignal => 'Neue Signal-Nachrichten beginnen neue Chats';

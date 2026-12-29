@@ -5723,6 +5723,39 @@ class WordsEs extends Words {
   }
 
   @override
+  String get deedSaveSignInsNow => 'Guardando sesiones';
+
+  @override
+  String get deedSaveSignInsDone => 'Guardó sesiones';
+
+  @override
+  String deedSaveSignInsAsk(String agent) {
+    return '$agent quiere guardar tus sesiones iniciadas';
+  }
+
+  @override
+  String get deedLoadSignInsNow => 'Cargando sesiones guardadas';
+
+  @override
+  String get deedLoadSignInsDone => 'Cargó sesiones guardadas';
+
+  @override
+  String deedLoadSignInsAsk(String agent) {
+    return '$agent quiere usar sesiones guardadas';
+  }
+
+  @override
+  String get deedDeleteSignInsNow => 'Eliminando sesiones guardadas';
+
+  @override
+  String get deedDeleteSignInsDone => 'Eliminó sesiones guardadas';
+
+  @override
+  String deedDeleteSignInsAsk(String agent) {
+    return '$agent quiere eliminar sesiones guardadas';
+  }
+
+  @override
   String get deedCallServiceNow => 'Enviando una solicitud web';
 
   @override
@@ -12493,7 +12526,7 @@ class WordsEs extends Words {
 
   @override
   String get settingsPrivacySitesNote =>
-      'Tus agentes comparten un navegador. Esto elimina sus sesiones iniciadas y todo lo demás que los sitios web guardaron ahí.';
+      'Tus agentes comparten un navegador. Esto elimina sus sesiones iniciadas, también las guardadas, y todo lo demás que los sitios web dejaron ahí.';
 
   @override
   String get settingsLockFace => 'Pedir Face ID';
@@ -13725,7 +13758,7 @@ class WordsEs extends Words {
 
   @override
   String webShared(String agent) {
-    return '$agent ve lo que haces aquí y conserva las sesiones que inicies';
+    return '$agent ve lo que haces aquí. Donde inicies sesión, todos los agentes de este teléfono la conservan.';
   }
 
   @override
@@ -14353,14 +14386,6 @@ class WordsEs extends Words {
   @override
   String get welcomeNotePluginsAbout =>
       'Ahora lo hacen las habilidades y los servicios.';
-
-  @override
-  String get welcomeNoteBrowser =>
-      'No se trajeron los perfiles guardados del navegador';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'Tus agentes siguen con la sesión iniciada donde el navegador la tenía por última vez.';
 
   @override
   String get welcomeNoteSignal =>

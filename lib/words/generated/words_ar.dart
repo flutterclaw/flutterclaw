@@ -5784,6 +5784,39 @@ class WordsAr extends Words {
   }
 
   @override
+  String get deedSaveSignInsNow => 'يحفظ تسجيلات الدخول';
+
+  @override
+  String get deedSaveSignInsDone => 'حفظ تسجيلات الدخول';
+
+  @override
+  String deedSaveSignInsAsk(String agent) {
+    return 'يريد $agent حفظ المواقع التي سجّلت الدخول إليها';
+  }
+
+  @override
+  String get deedLoadSignInsNow => 'يستعيد تسجيلات دخول محفوظة';
+
+  @override
+  String get deedLoadSignInsDone => 'استعاد تسجيلات دخول محفوظة';
+
+  @override
+  String deedLoadSignInsAsk(String agent) {
+    return 'يريد $agent استخدام تسجيلات دخول محفوظة';
+  }
+
+  @override
+  String get deedDeleteSignInsNow => 'يحذف تسجيلات دخول محفوظة';
+
+  @override
+  String get deedDeleteSignInsDone => 'حذف تسجيلات دخول محفوظة';
+
+  @override
+  String deedDeleteSignInsAsk(String agent) {
+    return 'يريد $agent حذف تسجيلات دخول محفوظة';
+  }
+
+  @override
   String get deedCallServiceNow => 'يرسل طلب ويب';
 
   @override
@@ -12633,7 +12666,7 @@ class WordsAr extends Words {
 
   @override
   String get settingsPrivacySitesNote =>
-      'يتشارك وكلاؤك متصفحًا واحدًا. يحذف هذا عمليات تسجيل الدخول فيه وكل ما حفظته المواقع هناك.';
+      'يتشارك وكلاؤك متصفحًا واحدًا. يحذف هذا عمليات تسجيل الدخول فيه، حتى المحفوظة منها، وكل ما حفظته المواقع هناك.';
 
   @override
   String get settingsLockFace => 'طلب Face ID';
@@ -13880,7 +13913,7 @@ class WordsAr extends Words {
 
   @override
   String webShared(String agent) {
-    return 'يرى $agent ما تفعله هنا ويبقى مسجَّل الدخول حيث تسجّل دخولك';
+    return 'يرى $agent ما تفعله هنا. حيث تسجّل دخولك، يبقى كل الوكلاء على هذا الهاتف مسجَّلي الدخول.';
   }
 
   @override
@@ -14558,13 +14591,6 @@ class WordsAr extends Words {
 
   @override
   String get welcomeNotePluginsAbout => 'تقوم المهارات والخدمات بذلك الآن.';
-
-  @override
-  String get welcomeNoteBrowser => 'لم تُنقل ملفات تعريف المتصفح المحفوظة';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'يبقى وكلاؤك مسجّلي الدخول حيث كان المتصفح مسجّلًا آخر مرة.';
 
   @override
   String get welcomeNoteSignal => 'رسائل Signal الجديدة تبدأ محادثات جديدة';

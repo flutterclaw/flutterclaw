@@ -5789,6 +5789,39 @@ class WordsRu extends Words {
   }
 
   @override
+  String get deedSaveSignInsNow => 'Сохранение входов';
+
+  @override
+  String get deedSaveSignInsDone => 'Входы сохранены';
+
+  @override
+  String deedSaveSignInsAsk(String agent) {
+    return '$agent хочет сохранить ваши входы на сайты';
+  }
+
+  @override
+  String get deedLoadSignInsNow => 'Загрузка сохранённых входов';
+
+  @override
+  String get deedLoadSignInsDone => 'Сохранённые входы загружены';
+
+  @override
+  String deedLoadSignInsAsk(String agent) {
+    return '$agent хочет использовать сохранённые входы';
+  }
+
+  @override
+  String get deedDeleteSignInsNow => 'Удаление сохранённых входов';
+
+  @override
+  String get deedDeleteSignInsDone => 'Сохранённые входы удалены';
+
+  @override
+  String deedDeleteSignInsAsk(String agent) {
+    return '$agent хочет удалить сохранённые входы';
+  }
+
+  @override
   String get deedCallServiceNow => 'Отправка веб-запроса';
 
   @override
@@ -12625,7 +12658,7 @@ class WordsRu extends Words {
 
   @override
   String get settingsPrivacySitesNote =>
-      'У ваших агентов один общий браузер. Его входы на сайты и всё остальное, что сайты в нём сохранили, будет удалено.';
+      'У ваших агентов один общий браузер. Его входы на сайты, в том числе сохранённые, и всё остальное, что сайты в нём оставили, будет удалено.';
 
   @override
   String get settingsLockFace => 'Запрашивать Face ID';
@@ -13859,7 +13892,7 @@ class WordsRu extends Words {
 
   @override
   String webShared(String agent) {
-    return '$agent видит, что вы здесь делаете, и остаётся в аккаунтах, в которые вы входите';
+    return '$agent видит, что вы здесь делаете. Там, где вы войдёте, останутся в аккаунте все агенты на этом телефоне.';
   }
 
   @override
@@ -14517,13 +14550,6 @@ class WordsRu extends Words {
 
   @override
   String get welcomeNotePluginsAbout => 'Теперь это делают навыки и сервисы.';
-
-  @override
-  String get welcomeNoteBrowser => 'Сохранённые профили браузера не перенесены';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'Последние входы на сайты в браузере ваших агентов сохранились.';
 
   @override
   String get welcomeNoteSignal => 'Новые сообщения Signal начинают новые чаты';

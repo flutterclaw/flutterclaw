@@ -5767,6 +5767,39 @@ class WordsCs extends Words {
   }
 
   @override
+  String get deedSaveSignInsNow => 'Ukládá přihlášení';
+
+  @override
+  String get deedSaveSignInsDone => 'Přihlášení uložena';
+
+  @override
+  String deedSaveSignInsAsk(String agent) {
+    return '$agent chce uložit, kde jste přihlášeni';
+  }
+
+  @override
+  String get deedLoadSignInsNow => 'Načítá uložená přihlášení';
+
+  @override
+  String get deedLoadSignInsDone => 'Uložená přihlášení načtena';
+
+  @override
+  String deedLoadSignInsAsk(String agent) {
+    return '$agent chce použít uložená přihlášení';
+  }
+
+  @override
+  String get deedDeleteSignInsNow => 'Maže uložená přihlášení';
+
+  @override
+  String get deedDeleteSignInsDone => 'Uložená přihlášení smazána';
+
+  @override
+  String deedDeleteSignInsAsk(String agent) {
+    return '$agent chce smazat uložená přihlášení';
+  }
+
+  @override
   String get deedCallServiceNow => 'Odesílá webový požadavek';
 
   @override
@@ -12582,7 +12615,7 @@ class WordsCs extends Words {
 
   @override
   String get settingsPrivacySitesNote =>
-      'Vaši agenti sdílejí jeden prohlížeč. Smažou se jeho přihlášení a vše ostatní, co v něm weby uložily.';
+      'Vaši agenti sdílejí jeden prohlížeč. Smažou se jeho přihlášení, i ta uložená, a vše ostatní, co v něm weby uložily.';
 
   @override
   String get settingsLockFace => 'Vyžadovat Face ID';
@@ -13813,7 +13846,7 @@ class WordsCs extends Words {
 
   @override
   String webShared(String agent) {
-    return '$agent vidí, co tu děláte. Kde se přihlásíte, tam přihlášení zůstane i pro agenta';
+    return '$agent vidí, co tu děláte. Kde se přihlásíte, tam zůstanou přihlášeni všichni agenti v tomto telefonu.';
   }
 
   @override
@@ -14464,13 +14497,6 @@ class WordsCs extends Words {
 
   @override
   String get welcomeNotePluginsAbout => 'Nahrazují je dovednosti a služby.';
-
-  @override
-  String get welcomeNoteBrowser => 'Uložené profily prohlížeče se nepřenesly';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'Vaši agenti zůstávají přihlášeni tam, kde byl prohlížeč přihlášený naposledy.';
 
   @override
   String get welcomeNoteSignal => 'Nové zprávy ze Signal začínají nové chaty';

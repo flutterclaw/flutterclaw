@@ -5733,6 +5733,39 @@ class WordsIt extends Words {
   }
 
   @override
+  String get deedSaveSignInsNow => 'Sta salvando gli accessi';
+
+  @override
+  String get deedSaveSignInsDone => 'Ha salvato gli accessi';
+
+  @override
+  String deedSaveSignInsAsk(String agent) {
+    return '$agent vuole salvare gli accessi che hai effettuato';
+  }
+
+  @override
+  String get deedLoadSignInsNow => 'Sta caricando accessi salvati';
+
+  @override
+  String get deedLoadSignInsDone => 'Ha caricato accessi salvati';
+
+  @override
+  String deedLoadSignInsAsk(String agent) {
+    return '$agent vuole usare accessi salvati';
+  }
+
+  @override
+  String get deedDeleteSignInsNow => 'Sta eliminando accessi salvati';
+
+  @override
+  String get deedDeleteSignInsDone => 'Ha eliminato accessi salvati';
+
+  @override
+  String deedDeleteSignInsAsk(String agent) {
+    return '$agent vuole eliminare accessi salvati';
+  }
+
+  @override
   String get deedCallServiceNow => 'Sta inviando una richiesta web';
 
   @override
@@ -12511,7 +12544,7 @@ class WordsIt extends Words {
 
   @override
   String get settingsPrivacySitesNote =>
-      'I tuoi agenti condividono un unico browser. Questo elimina gli accessi effettuati e tutto ciò che i siti web vi hanno salvato.';
+      'I tuoi agenti condividono un unico browser. Questo elimina gli accessi effettuati, anche quelli salvati, e tutto ciò che i siti web vi hanno memorizzato.';
 
   @override
   String get settingsLockFace => 'Richiedi Face ID';
@@ -13751,7 +13784,7 @@ class WordsIt extends Words {
 
   @override
   String webShared(String agent) {
-    return '$agent vede ciò che fai qui e mantiene l’accesso dove accedi';
+    return '$agent vede ciò che fai qui. Dove accedi, tutti gli agenti di questo telefono mantengono l’accesso.';
   }
 
   @override
@@ -14378,14 +14411,6 @@ class WordsIt extends Words {
 
   @override
   String get welcomeNotePluginsAbout => 'Ora lo fanno le abilità e i servizi.';
-
-  @override
-  String get welcomeNoteBrowser =>
-      'I profili salvati del browser non sono stati trasferiti';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'I tuoi agenti restano connessi dove il browser lo era l’ultima volta.';
 
   @override
   String get welcomeNoteSignal =>

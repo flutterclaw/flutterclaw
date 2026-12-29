@@ -5693,6 +5693,39 @@ class WordsVi extends Words {
   }
 
   @override
+  String get deedSaveSignInsNow => 'Đang lưu phiên đăng nhập';
+
+  @override
+  String get deedSaveSignInsDone => 'Đã lưu phiên đăng nhập';
+
+  @override
+  String deedSaveSignInsAsk(String agent) {
+    return '$agent muốn lưu các phiên đăng nhập của bạn';
+  }
+
+  @override
+  String get deedLoadSignInsNow => 'Đang tải phiên đăng nhập đã lưu';
+
+  @override
+  String get deedLoadSignInsDone => 'Đã tải phiên đăng nhập đã lưu';
+
+  @override
+  String deedLoadSignInsAsk(String agent) {
+    return '$agent muốn dùng phiên đăng nhập đã lưu';
+  }
+
+  @override
+  String get deedDeleteSignInsNow => 'Đang xóa phiên đăng nhập đã lưu';
+
+  @override
+  String get deedDeleteSignInsDone => 'Đã xóa phiên đăng nhập đã lưu';
+
+  @override
+  String deedDeleteSignInsAsk(String agent) {
+    return '$agent muốn xóa phiên đăng nhập đã lưu';
+  }
+
+  @override
   String get deedCallServiceNow => 'Đang gửi yêu cầu web';
 
   @override
@@ -12406,7 +12439,7 @@ class WordsVi extends Words {
 
   @override
   String get settingsPrivacySitesNote =>
-      'Các trợ lý của bạn dùng chung một trình duyệt. Thao tác này xóa các phiên đăng nhập và mọi thứ khác mà trang web đã lưu ở đó.';
+      'Các trợ lý của bạn dùng chung một trình duyệt. Thao tác này xóa các phiên đăng nhập, kể cả phiên đã lưu, và mọi thứ khác mà trang web đã lưu ở đó.';
 
   @override
   String get settingsLockFace => 'Yêu cầu Face ID';
@@ -13622,7 +13655,7 @@ class WordsVi extends Words {
 
   @override
   String webShared(String agent) {
-    return '$agent thấy những gì bạn làm ở đây và vẫn giữ đăng nhập ở những nơi bạn đăng nhập';
+    return '$agent thấy những gì bạn làm ở đây. Bạn đăng nhập ở đâu, mọi trợ lý trên điện thoại này vẫn giữ đăng nhập ở đó.';
   }
 
   @override
@@ -14231,14 +14264,6 @@ class WordsVi extends Words {
 
   @override
   String get welcomeNotePluginsAbout => 'Giờ kỹ năng và dịch vụ làm việc này.';
-
-  @override
-  String get welcomeNoteBrowser =>
-      'Hồ sơ trình duyệt đã lưu không được chuyển sang';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'Các trợ lý của bạn vẫn đăng nhập ở những trang mà trình duyệt đăng nhập lần cuối.';
 
   @override
   String get welcomeNoteSignal => 'Tin nhắn Signal mới sẽ mở đoạn chat mới';
