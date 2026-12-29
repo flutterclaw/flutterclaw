@@ -1,30 +1,22 @@
 import 'package:fc_core/fc_core.dart';
-import 'package:fc_runtime/fc_runtime.dart';
 
 import 'api_call.dart';
 import 'api_error.dart';
 import 'api_routes.dart';
-import 'conversations.dart';
 import 'idempotency.dart';
 import 'run_book.dart';
-import 'session_routes.dart';
 import 'task_door.dart' show taskPath;
-import 'turn_desk.dart';
+import 'task_starter.dart';
 
 /// `POST /v1/tasks`: starts a task and does not wait for its answer, as version
 /// 1 of the app did. Programs written for it work with their old key; new ones
 /// use `/v1/runs`, which can do more.
 final class TaskRoutes {
-  TaskRoutes({
-    required this._desk,
-    required this._conversations,
-    required this._idempotency,
-  });
+  TaskRoutes(this._tasks, this._idempotency);
 
   static const String _defaultSession = 'webhook:default';
 
-  final TurnDesk _desk;
-  final Conversations _conversations;
+  final TaskStarter _tasks;
   final Idempotency _idempotency;
 
   void register(ApiRoutes routes) => routes.post(taskPath, _start);
@@ -37,24 +29,15 @@ final class TaskRoutes {
     }
     final name = _text(body, 'session_key')?.trim() ?? '';
     final session = name.isEmpty ? _defaultSession : name;
-    requireSessionName(session);
     final key = Idempotency.keyOf(call.request.headers);
-    _desk.requireReady();
     final claim = _idempotency.claim(call.by, 'tasks', key, body);
     try {
-      if (!claim.isReplay) _desk.requireRoom();
-      final turn = await _desk.start(
-        PromptSubmission(
-          sessionId: (await _conversations.named(
-            session,
-            past: const [],
-            by: call.by,
-            agentId: call.agent.id,
-          )).id,
-          submissionId: 'api-task-${claim.nonce}',
-          text: text,
-        ),
+      final turn = await _tasks.start(
+        text,
+        name: session,
+        nonce: claim.nonce,
         by: call.by,
+        agentId: call.agent.id,
       );
       return HttpReply.json({
         'ok': true,
