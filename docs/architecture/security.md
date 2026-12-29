@@ -46,7 +46,10 @@ came through, and two permissions, *may approve* and *may administer*.
 - The browser of an agent asks before every click and entry on the pages of Telegram,
   Discord, Slack and Signal. "Always" is not offered there, because the agent could
   answer its own question in the chat of its owner.
-- A subagent has the limits of the turn that started it and cannot start others.
+- A subagent has the limits of the turn that started it and cannot start others. The
+  owner can have it be another agent. It then works with that agent's memory and files,
+  may use only what both agents have, asks as often as the stricter of the two, and an
+  "Always" counts only if both have it.
 - `agent_manage` makes, changes and deletes agents for the owner, not in routines. It
   reaches name, emoji, description, personality and model, never what an agent may do or
   when it asks. Deleting an agent asks, and so does replacing its personality, which only

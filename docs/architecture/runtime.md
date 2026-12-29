@@ -295,6 +295,11 @@ schemas however many tools there are.
 A result longer than 100,000 characters, or 15 % of the context window, is saved
 to `spill/` and replaced by a preview that says how to read the rest.
 
+**Helpers.** A task of `delegate_task` may name a model, or another agent of the
+phone. That helper is a session of the other agent, with its personality, memory
+and workspace, and the result comes back to the conversation that asked. What it
+may do is in [security.md](security.md).
+
 **Files from the web.** `web_download` saves a file into the workspace, under
 `downloads/` when no path is given: at most 50 MB, 10 MB over mobile data, and it
 never replaces a file or writes the instructions of the agent. A tool of the

@@ -125,6 +125,8 @@ final class SubagentTask {
     this.images = const [],
     this.toolsets,
     this.maxTurns = 30,
+    this.agentId,
+    this.model,
   });
 
   final String goal;
@@ -132,6 +134,12 @@ final class SubagentTask {
   final List<MediaPart> images;
   final Set<String>? toolsets;
   final int maxTurns;
+
+  /// Another agent to do it; null for the one that asks.
+  final String? agentId;
+
+  /// Null for the model the helper would have by itself.
+  final ModelRef? model;
 }
 
 @immutable
