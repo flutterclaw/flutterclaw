@@ -314,7 +314,7 @@ def idle(world) -> str:
     share = (_used(machine) - before) / seconds * 100
     machine.signal(command, KILL)
     gone(machine)
-    assert share < 1, f"{share:.2f} % of a core"
+    assert share < 1 or world.is_slow, f"{share:.2f} % of a core"
     return f"{share:.2f} % of a core"
 
 

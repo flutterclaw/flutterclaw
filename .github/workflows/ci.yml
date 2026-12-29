@@ -172,7 +172,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang lld zlib1g-dev
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang libclang-rt-18-dev lld zlib1g-dev
       - name: A hostile guest finds no way out of its directories
         run: tool/iphone_linux/attack/run.sh
       - name: Commands, files, network, time and memory
