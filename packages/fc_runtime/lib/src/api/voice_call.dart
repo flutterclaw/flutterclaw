@@ -41,18 +41,22 @@ final class CallHushed extends CallEvent {
   const CallHushed();
 }
 
-/// All that was heard of what the person says now. A shorter text than before
-/// begins a new sentence.
+/// All that was heard so far of the question with this number. More of it can come
+/// after the answer has begun.
 final class CallHeard extends CallEvent {
-  const CallHeard(this.text);
+  const CallHeard(this.question, this.text);
 
+  /// Counts up from 1.
+  final int question;
   final String text;
 }
 
-/// All that the agent says in this answer. The words can be ahead of the sound.
+/// All that the agent has said so far to the question with this number. The words
+/// can be ahead of the sound.
 final class CallSaid extends CallEvent {
-  const CallSaid(this.text);
+  const CallSaid(this.question, this.text);
 
+  final int question;
   final String text;
 }
 
@@ -81,6 +85,9 @@ enum CallPhase {
 /// A call that runs. What is said in it becomes messages of its session, and
 /// what the agent does goes through turns like any other.
 abstract interface class VoiceCall {
+  /// Different for every call.
+  String get id;
+
   /// The model that answers.
   ModelRef get model;
 
@@ -105,12 +112,19 @@ abstract interface class VoiceCall {
 /// Talking with agents over an open connection, in which a model itself hears
 /// and speaks.
 abstract interface class VoiceCallService {
-  /// How a call in this session would be made. Null when no account can, or
-  /// when the user does not want any.
-  CallOffer? offerFor(String sessionId);
+  /// How a call would be made in the session [sessionId], or in a new one of
+  /// the agent [agentId]. Null when no account can, or when the user does not
+  /// want any.
+  CallOffer? offerFor({String? sessionId, String? agentId});
+
+  /// The call with this [id], while it runs.
+  VoiceCall? find(String id);
 
   /// Ids of the connected providers that can hold calls.
   List<String> get providers;
+
+  /// Names for the setting `voice_call.voice`.
+  List<String> get voices;
 
   /// Completes once the agent listens. There is one call at a time: another one
   /// ends. [language] is what is mostly spoken, such as `de-DE`.

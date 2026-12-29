@@ -27,7 +27,7 @@ final class LocalCall implements VoiceCall {
   LocalCall(
     this._kernel,
     this._live, {
-    required this._id,
+    required this.id,
     required this._sessionId,
     required this._by,
     required this._onEnd,
@@ -42,7 +42,8 @@ final class LocalCall implements VoiceCall {
 
   final Kernel _kernel;
   final LiveSession _live;
-  final String _id;
+  @override
+  final String id;
   final String _sessionId;
   final Principal _by;
   final void Function() _onEnd;
@@ -58,6 +59,8 @@ final class LocalCall implements VoiceCall {
   /// By the id of their prompt, until their turn is over.
   final Map<String, CallExchange> _submitted = {};
   final Map<String, CallExchange> _running = {};
+
+  /// Questions so far.
   int _count = 0;
 
   /// What was heard since the last answer began.
@@ -120,7 +123,7 @@ final class LocalCall implements VoiceCall {
       case LiveSaid(:final text):
         if (_isHushed) return;
         final exchange = _answering()..speak(text);
-        _tell(CallSaid(exchange.said));
+        _tell(CallSaid(exchange.number, exchange.allSaid));
       case LiveCalls(:final calls, :final usage, :final costUsd):
         _book(usage, costUsd);
         _isHushed = false;
@@ -153,13 +156,13 @@ final class LocalCall implements VoiceCall {
     final exchange = _open.firstOrNull;
     if (exchange == null || !exchange.isSpoken) {
       _heard += text;
-      _tell(CallHeard(_heard.trim()));
+      _tell(CallHeard(_count + 1, _heard.trim()));
       return;
     }
     // The words of a question come in while it is answered already.
     exchange.heard += text;
     _revise(exchange);
-    _tell(CallHeard(exchange.heard.trim()));
+    _tell(CallHeard(exchange.number, exchange.heard.trim()));
   }
 
   /// The question that is being answered. What was heard becomes one.
@@ -169,6 +172,7 @@ final class LocalCall implements VoiceCall {
       return exchange;
     }
     final exchange = CallExchange(
+      ++_count,
       call: _live,
       inWriting: _kernel.llm.generate,
       silenceLimit: _kernel.turns.timings.callSilence,
@@ -240,14 +244,14 @@ final class LocalCall implements VoiceCall {
   void _submit(CallExchange exchange) {
     if (exchange.isSubmitted || !exchange.isSpoken) return;
     exchange.isSubmitted = true;
-    final id = 'call:$_id:${++_count}';
-    _submitted[id] = exchange;
+    final prompt = 'call:$id:${exchange.number}';
+    _submitted[prompt] = exchange;
     unawaited(
       _kernel.prompts
           .submit(
             PromptSubmission(
               sessionId: _sessionId,
-              submissionId: id,
+              submissionId: prompt,
               text: _records.questionOf(exchange.heard),
             ),
             by: _by,
@@ -275,6 +279,7 @@ final class LocalCall implements VoiceCall {
       final isTrusted = turn.by.isOwner || turn.by.surface == Surface.client;
       if (!isTrusted || prompt.attachments.isNotEmpty) return null;
       exchange = CallExchange(
+        ++_count,
         call: _live,
         inWriting: _kernel.llm.generate,
         silenceLimit: _kernel.turns.timings.callSilence,

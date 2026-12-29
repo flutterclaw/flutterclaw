@@ -45,9 +45,14 @@ void main() {
   group('A call is offered', () {
     test('when the account of the agent can hold one', () async {
       final id = (await phone.newSession()).id;
-      expect(phone.runtime.calls.offerFor(id)?.model, _voice.ref);
+      expect(phone.runtime.calls.offerFor(sessionId: id)?.model, _voice.ref);
+      expect(
+        phone.runtime.calls.offerFor(agentId: 'default')?.model,
+        _voice.ref,
+        reason: 'A chat that does not exist yet.',
+      );
       phone.model.live = [];
-      expect(phone.runtime.calls.offerFor(id), isNull);
+      expect(phone.runtime.calls.offerFor(sessionId: id), isNull);
     });
 
     test('with another account only when it was chosen', () async {
@@ -55,12 +60,12 @@ void main() {
       phone.model.live = [
         const LiveModel(ref: ModelRef('other', 'ears'), name: 'Ears'),
       ];
-      expect(phone.runtime.calls.offerFor(id), isNull);
+      expect(phone.runtime.calls.offerFor(sessionId: id), isNull);
       await phone.runtime.config.patch({
         'voice_call': {'provider': 'other'},
       });
       expect(
-        phone.runtime.calls.offerFor(id),
+        phone.runtime.calls.offerFor(sessionId: id),
         isNull,
         reason: 'It is not connected.',
       );
@@ -71,7 +76,7 @@ void main() {
       await phone.runtime.config.patch({
         'voice_call': {'provider': 'off'},
       });
-      expect(phone.runtime.calls.offerFor(id), isNull);
+      expect(phone.runtime.calls.offerFor(sessionId: id), isNull);
       await expectLater(
         phone.runtime.calls.start(id, by: Principal.owner),
         throwsA(isA<LlmException>()),

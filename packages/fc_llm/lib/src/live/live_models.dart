@@ -70,12 +70,51 @@ const Map<String, LiveTraits> _gemini = {
   ),
 };
 
+/// All of these models have them. The newer ones have thousands more, which
+/// are found by trying and not from a list.
+const List<String> _voices = [
+  'Achernar',
+  'Achird',
+  'Algenib',
+  'Algieba',
+  'Alnilam',
+  'Aoede',
+  'Autonoe',
+  'Callirrhoe',
+  'Charon',
+  'Despina',
+  'Enceladus',
+  'Erinome',
+  'Fenrir',
+  'Gacrux',
+  'Iapetus',
+  'Kore',
+  'Laomedeia',
+  'Leda',
+  'Orus',
+  'Puck',
+  'Pulcherrima',
+  'Rasalgethi',
+  'Sadachbia',
+  'Sadaltager',
+  'Schedar',
+  'Sulafat',
+  'Umbriel',
+  'Vindemiatrix',
+  'Zephyr',
+  'Zubenelgenubi',
+];
+
 bool _hasCalls(ProviderConfig provider) => profileOf(provider).id == 'gemini';
 
 List<LiveModel> knownLiveModels(ProviderConfig provider) => [
   if (_hasCalls(provider))
     for (final MapEntry(key: id, value: traits) in _gemini.entries)
-      LiveModel(ref: ModelRef(provider.id, id), name: traits.name),
+      LiveModel(
+        ref: ModelRef(provider.id, id),
+        name: traits.name,
+        voices: _voices,
+      ),
 ];
 
 /// Null when [ref] cannot be talked with. A model nobody listed is taken for one

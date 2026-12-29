@@ -13,13 +13,17 @@ import '../turn.dart';
 /// does with an answer is the same in a call: tools, permissions, cards, what is
 /// stored when, and what happens after a crash.
 final class CallExchange {
-  CallExchange({
+  CallExchange(
+    this.number, {
     required this._call,
     required this._inWriting,
     required this._silenceLimit,
     this.heard = '',
     this._written,
   }) : isSpoken = _written == null;
+
+  /// Counts the questions of a call.
+  final int number;
 
   /// Whether the question was heard. Otherwise it came in writing.
   final bool isSpoken;
@@ -45,6 +49,7 @@ final class CallExchange {
   Turn? turn;
 
   final StringBuffer _said = StringBuffer();
+  final StringBuffer _allSaid = StringBuffer();
   final Queue<LlmEvent> _events = Queue();
   Completer<void>? _news;
 
@@ -55,8 +60,11 @@ final class CallExchange {
   bool _isAnswered = false;
   bool _isWritten = false;
 
-  /// Words of the current answer.
+  /// Words since the last call of a tool.
   String get said => '$_said';
+
+  /// Everything that was said to this question.
+  String get allSaid => '$_allSaid';
 
   /// Whether the model has nothing more to add.
   bool get isAnswered => _isAnswered;
@@ -81,7 +89,9 @@ final class CallExchange {
     if (_isAnswered) return;
     final text = _said.isEmpty ? words.trimLeft() : words;
     if (text.isEmpty) return;
+    if (_said.isEmpty && _allSaid.isNotEmpty) _allSaid.write(' ');
     _said.write(text);
+    _allSaid.write(text);
     _add(TextDelta(text));
   }
 

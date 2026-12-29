@@ -59,6 +59,7 @@ copied. No more than one line of a transcript is in memory at a time.
 | `config.json`: `model_list`, `provider_credentials` | `providers.<id>` and the keychain. Keys found in plain text move to the keychain |
 | `config.json`: `channels` | `channels.<id>`, with the people who were let in and their names. `dm_policy: open` becomes "ask me", and so does an empty list of people, which let everybody in. Groups start turned off. The user is told about each |
 | `config.json`: `tools.disabled` | `approvals.tools` with `deny`. When several old tools are one now, turning off any of them turns off the new one |
+| `config.json`: `live_voice_name` | `voice_call.voice`, when another voice than the usual one was chosen for calls |
 | `config.json`: `gateway` | `gateway.*`, reachable from this phone only. The old token goes to the keychain as `gateway_version1_token`, for the gateway to make an access key named "Version 1" of it |
 | `config.json`: `heartbeat` | A paused routine if `HEARTBEAT.md` says more than the template, else nothing |
 | `config.json`: `mcp_servers` | `mcp_servers.<name>` for HTTP servers. Servers started as a program are listed as not supported. One that was set to the old SSE transport is tried over HTTP. A server with headers of its own, or without HTTPS outside the home network, is turned off |
@@ -91,8 +92,8 @@ copied. No more than one line of a transcript is in memory at a time.
   gets the limit of version 2.
 - Temperature and longest answer of an agent. Version 2 has no such settings.
 - A spoken answer to a voice note in a messenger. The agent writes back.
-- The search for pictures on the web, the tool that wrote spreadsheets, and voice calls with
-  Gemini Live. *Talk* is there for speaking, with every model.
+- The search for pictures on the web, and the tool that wrote spreadsheets.
+- The model that was chosen for voice calls. The best one the account has is taken now.
 - Creating and switching agents by asking in a chat.
 - Commands of the chat: `/export`, which is *Share chat* in the menu of a chat; `/sh`, because
   agents have a tool for commands in the edition `full`; `/doctor`, because each page says itself

@@ -35,6 +35,19 @@ final class SettingsImport {
     await _journal.guard('config.json', _servers);
     await _journal.guard('config.json', _tools);
     await _journal.guard('config.json', _compression);
+    await _journal.guard('config.json', _calls);
+  }
+
+  /// The voice of calls. Version 1 always wrote one down, so only a name that is
+  /// not the usual one was chosen, and it offered one that no model has.
+  Future<void> _calls() async {
+    final voice = _config.json
+        .object('agents')
+        ?.object('defaults')
+        ?.text('live_voice_name');
+    if (voice == null || const {'Puck', 'Shimmer'}.contains(voice)) return;
+    if (!RegExp(r'^[A-Z][a-z]{2,20}$').hasMatch(voice)) return;
+    settings['voice_call'] = {'voice': voice};
   }
 
   Future<void> _gateway() async {

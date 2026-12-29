@@ -17,10 +17,17 @@ const int liveOutputRate = 24000;
 /// A model that hears and speaks while the connection stays open.
 @immutable
 final class LiveModel {
-  const LiveModel({required this.ref, required this.name});
+  const LiveModel({
+    required this.ref,
+    required this.name,
+    this.voices = const [],
+  });
 
   final ModelRef ref;
   final String name;
+
+  /// Names of the voices to choose from, for [LiveRequest.voice].
+  final List<String> voices;
 }
 
 /// How a call begins.

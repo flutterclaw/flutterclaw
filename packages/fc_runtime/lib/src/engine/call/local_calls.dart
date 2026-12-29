@@ -28,12 +28,30 @@ final class LocalCalls implements VoiceCallService {
   List<String> get providers => callProviders(_kernel);
 
   @override
-  CallOffer? offerFor(String sessionId) {
+  List<String> get voices => {
+    for (final provider in providers)
+      for (final model in _kernel.llm.liveModels(provider)) ...model.voices,
+  }.toList();
+
+  @override
+  VoiceCall? find(String id) => switch (_current) {
+    final call? when call.id == id => call,
+    _ => null,
+  };
+
+  @override
+  CallOffer? offerFor({String? sessionId, String? agentId}) {
     final sessions = _kernel.store.sessions;
-    final session = sessions.find(sessions.resolve(sessionId));
-    final agent = session == null ? null : _kernel.agents.find(session.agentId);
-    if (session == null || agent == null) return null;
-    final model = callModelsFor(_kernel, session, agent).firstOrNull;
+    final session = sessionId == null
+        ? null
+        : sessions.find(sessions.resolve(sessionId));
+    final id = session?.agentId ?? agentId;
+    final agent = id == null ? null : _kernel.agents.find(id);
+    if (agent == null) return null;
+    final own = session == null
+        ? _kernel.models.modelOf(agent)
+        : modelsFor(_kernel, session, agent).firstOrNull;
+    final model = callModelsFor(_kernel, own).firstOrNull;
     if (model == null) return null;
     final provider = model.ref.provider;
     return CallOffer(
@@ -62,7 +80,8 @@ final class LocalCalls implements VoiceCallService {
     final sessions = _kernel.store.sessions;
     final session = sessions.require(sessions.resolve(sessionId));
     final agent = requireAgent(_kernel, session.agentId);
-    final models = callModelsFor(_kernel, session, agent);
+    final own = modelsFor(_kernel, session, agent).firstOrNull;
+    final models = callModelsFor(_kernel, own);
     if (models.isEmpty) {
       throw const LlmException(
         LlmFailure.notConfigured,
@@ -75,7 +94,7 @@ final class LocalCalls implements VoiceCallService {
       session: session,
       agent: agent,
       by: by,
-      model: modelsFor(_kernel, session, agent).firstOrNull ?? models.first.ref,
+      model: own ?? models.first.ref,
     );
     final voice = _kernel.setting('voice_call.voice', '').trim();
     final live = await _kernel.llm.openLive(

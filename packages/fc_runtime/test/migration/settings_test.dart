@@ -161,6 +161,24 @@ void main() {
     expect(runtime.agents.all.map((agent) => agent.maxTurns), [60, 60, 7]);
   });
 
+  for (final (old, voice) in [
+    ('Kore', 'Kore'),
+    ('Puck', null), // Came with the installation.
+    ('Shimmer', null),
+    ('../x', null),
+  ]) {
+    test('the voice of calls: $old', () async {
+      final phone = UpdatedPhone();
+      phone.legacy.config({
+        'agents': {
+          'defaults': {'live_voice_name': old},
+        },
+      });
+      final runtime = await phone.update();
+      expect(runtime.config.value('voice_call.voice'), voice);
+    });
+  }
+
   test('of two agents with the same id the first one has the chats', () async {
     final phone = UpdatedPhone();
     phone.legacy
