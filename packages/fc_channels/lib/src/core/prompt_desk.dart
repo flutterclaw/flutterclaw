@@ -85,6 +85,7 @@ final class PromptDesk {
     String? displayText,
     List<Attachment> attachments = const [],
     List<String> missingFiles = const [],
+    bool isWrittenToOwner = false,
   }) async {
     final last = messages.last;
     final isGroup = last.chat.kind == ChatKind.group;
@@ -136,6 +137,7 @@ final class PromptDesk {
             forwarded: forwarded,
             overheard: [for (final message in heard) quoteOf(message)],
             missingFiles: missingFiles,
+            isWrittenToOwner: isWrittenToOwner,
           ),
           externalId: last.messageId ?? last.id,
           authorName: isGroup ? shortLabel(last.sender) : null,

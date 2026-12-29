@@ -955,8 +955,11 @@ final class FakeChannels implements Channels {
     String channelId, {
     Map<String, Object?> settings = const {},
     Map<String, String?> secrets = const {},
+    bool canWait = false,
   }) async {
-    await _calls.check('save $channelId ${settings.keys.join(' ')}');
+    if (!canWait) {
+      await _calls.check('save $channelId ${settings.keys.join(' ')}');
+    }
     this.settings[channelId] = {...?this.settings[channelId], ...settings};
     put(
       ChannelView(
@@ -964,7 +967,7 @@ final class FakeChannels implements Channels {
         name: _of(channelId).name,
         isConfigured: true,
         isEnabled: true,
-        state: 'connected',
+        state: canWait ? 'connecting' : 'connected',
         accountName: '@molty_bot',
         names: _of(channelId).names,
         unclaimed: [
@@ -976,6 +979,15 @@ final class FakeChannels implements Channels {
       ),
     );
     return _of(channelId);
+  }
+
+  /// The groups that every messenger is in.
+  List<ChannelGroup> groups = const [];
+
+  @override
+  Future<List<ChannelGroup>> groupsOf(String channelId) async {
+    await _calls.check('groups of $channelId');
+    return groups;
   }
 
   /// What was asked for last in [link], and the steps a test sends into it.

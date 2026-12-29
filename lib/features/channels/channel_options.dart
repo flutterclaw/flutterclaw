@@ -1,6 +1,7 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../local/this_phone.dart';
 import '../../words/words.dart';
 import 'access_desk.dart';
 import 'channel_logic.dart';
@@ -16,8 +17,8 @@ class ChannelOptions extends StatelessWidget {
 
   final Map<String, Object?> settings;
 
-  /// The keys of the switches this messenger has besides the usual ones.
-  final List<String> fields;
+  /// The switches this messenger has besides the usual ones.
+  final List<ChannelField> fields;
   final ValueChanged<AccessChange> onChange;
 
   @override
@@ -39,8 +40,8 @@ class ChannelOptions extends StatelessWidget {
           onChanged: (value) =>
               onChange((_) => {'voice_replies': value ? true : null}),
         ),
-        for (final key in fields)
-          if (switch (key) {
+        for (final field in fields)
+          if (switch (field.key) {
                 'link_previews' => (
                   words.channelsLinkPreviews,
                   words.channelsLinkPreviewsText,
@@ -59,8 +60,10 @@ class ChannelOptions extends StatelessWidget {
             FcSwitchRow(
               title: title,
               subtitle: text,
-              value: isOn(settings[key]),
-              onChanged: (value) => onChange((_) => {key: value ? true : null}),
+              value: isOn(settings[field.key], atFirst: field.isOnAtFirst),
+              onChanged: (value) => onChange(
+                (_) => {field.key: value == field.isOnAtFirst ? null : value},
+              ),
             ),
       ],
     );

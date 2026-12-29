@@ -26,6 +26,11 @@ abstract interface class LinkedChannelKind implements ChannelKind {
     required JsonMap wanted,
   });
 
+  /// Who writes in the chat of the account with itself, when [settings] say that
+  /// the owner uses this account to write to people. Null for an account of the
+  /// agent.
+  String? ownersIdIn(JsonMap settings);
+
   /// Signs out at the service, if it can be reached before [cancel] fires, and
   /// forgets the keys in any case.
   Future<void> unlink(ChannelSetup setup, CancelToken cancel);

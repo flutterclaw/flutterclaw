@@ -244,14 +244,15 @@ void main() {
     expect(phone.model.requests, isEmpty);
   });
 
-  test('nobody gets in who was not let in', () {
+  test('who could write still can, and nobody else', () {
     final channels = asJsonMap(runtime.config.value('channels'))!;
     expect(channels.object('telegram'), {
       'enabled': true,
       'dm_policy': 'ask',
       'allow_from': ['100', '200', '300'],
     });
-    expect(channels.object('discord'), {'enabled': true, 'dm_policy': 'ask'});
+    // There the user had chosen that everybody can write.
+    expect(channels.object('discord'), {'enabled': true, 'dm_policy': 'open'});
     expect(channels.object('slack'), {'enabled': true, 'dm_policy': 'ask'});
     expect(channels.object('signal'), {
       'enabled': false,
@@ -260,7 +261,7 @@ void main() {
       'url': 'http://192.168.1.5:8080',
       'number': '+15550100',
     });
-    // With the own number, the chat with oneself is all there is to answer.
+    // With the own number nobody else is told anything.
     expect(channels.object('whatsapp'), {
       'enabled': true,
       'account': '34600000000',
@@ -276,7 +277,9 @@ void main() {
     List<Object?> named(MigrationNoticeKind kind) => [
       for (final notice in noticesOf(report, kind)) notice.values['channel'],
     ];
-    expect(named(MigrationNoticeKind.channelNowAsks), ['discord', 'slack']);
+    expect(named(MigrationNoticeKind.channelNowAsks), ['slack']);
+    expect(named(MigrationNoticeKind.channelStaysOpen), ['discord']);
+    expect(named(MigrationNoticeKind.channelNowListed), ['whatsapp']);
     expect(named(MigrationNoticeKind.channelGroupsOff), ['telegram', 'slack']);
     expect(named(MigrationNoticeKind.channelUnsupported), isEmpty);
     expect(runtime.config.value('gateway.lan'), isFalse);

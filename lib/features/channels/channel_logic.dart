@@ -28,11 +28,12 @@ bool isLinkedAccount(Map<String, Object?> settings, String id) {
       (id == ownAccount || id == account || id == '$account@s.whatsapp.net');
 }
 
-/// Whether a stored value turns a [ChannelField.isSwitch] on. A file may say it as
-/// a word.
-bool isOn(Object? value) =>
-    value == true ||
-    const {'yes', 'true', 'on'}.contains('$value'.toLowerCase());
+/// Whether a stored value turns a [ChannelField.isSwitch] on, which is [atFirst]
+/// while nothing is stored. A file may say it as a word.
+bool isOn(Object? value, {bool atFirst = false}) => value == null
+    ? atFirst
+    : value == true ||
+          const {'yes', 'true', 'on'}.contains('$value'.toLowerCase());
 
 /// Why a typed value cannot be right.
 enum FieldProblem {
@@ -158,6 +159,7 @@ final class Access {
     : policy = switch (settings['dm_policy']) {
         null || 'ask' => 'ask',
         'allowlist' => 'allowlist',
+        'open' => 'open',
         _ => 'off',
       },
       owners = _ids(settings['owners']),
@@ -182,7 +184,7 @@ final class Access {
   /// Owners that are the linked account itself.
   final Set<String> _linked;
 
-  /// `ask`, `allowlist` or `off`.
+  /// `ask`, `allowlist`, `open` or `off`.
   final String policy;
   final List<String> owners;
 
@@ -202,6 +204,13 @@ final class Access {
   /// Nobody is let in, and nobody can ask either.
   bool get isClosed =>
       policy == 'allowlist' && owners.isEmpty && people.isEmpty;
+
+  /// Whether anybody but the user can get an answer, or a word.
+  bool get hasOthers =>
+      policy == 'ask' ||
+      policy == 'open' ||
+      groups.isNotEmpty ||
+      policy == 'allowlist' && allowFrom.isNotEmpty;
 
   /// Nobody has said yet which account is the user's own.
   bool get isWaitingForUser =>

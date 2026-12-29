@@ -1,22 +1,24 @@
 # Messengers
 
-At the end, you write to your agent from WhatsApp, Telegram, Signal, Discord or Slack. Only people you accept get an answer.
+At the end, you write to your agent from WhatsApp, Telegram, Signal, Discord or Slack. Only people you accept get an answer,
+unless you choose otherwise.
 
 Open **Server**, **Messengers**, choose one, follow its steps and tap **Connect**. Tokens stay in
-the keychain.
+the keychain. If the messenger cannot be reached at that moment, **Save and connect later** keeps what you typed, and the
+phone goes on trying by itself.
 
 ## WhatsApp
 
 The phone becomes a linked device of a WhatsApp number, like WhatsApp Web.
 
-**WhatsApp does not allow unofficial programs like this one, and it may block a number that uses one.** Don’t link a
-number you can’t do without.
+**WhatsApp does not allow unofficial programs like this one, and it may block a number that uses one**, above all one
+that writes to many strangers. Don’t link a number you can’t do without.
 
 1. Choose whose number it is.
 
    | Choice | Who gets an answer |
    |---|---|
-   | **My own number** | Only you, in your chat with yourself. What other people write never reaches the agent, and they notice nothing |
+   | **My own number** | You, in your chat with yourself, and the people and groups you add. What others write never reaches the agent, and they notice nothing |
    | **A number for the agent** | People who write to that number, after you let them. Take a second SIM card for example |
 
 2. Enter the number with `+` and the country code, and tap **Get a code**.
@@ -25,8 +27,25 @@ number you can’t do without.
 
 If WhatsApp is on another phone, choose that below the number and scan the QR code with it instead.
 
-With your own number, the name of the agent stands above its answers, because WhatsApp shows them as yours. You can
-turn that off. With a number for the agent, you are not known at first: write to it from your own phone and tap **This
+### With your own number
+
+Your chat with yourself always works, and only there can you allow what the agent asks for. To have the agent answer others
+as well, tap **Add a person** on the page of WhatsApp and enter the phone number with `+` and the country code. When that
+person writes to you, the agent answers in your chat with them. **Add a group** shows the groups you are in. There the
+agent answers when somebody mentions you or replies to you, and in all other groups it does nothing.
+
+- What you write to people yourself is never a task. If you answer somebody while the agent still works on it, its answer
+  is not sent.
+- The name of the agent stands above its answers, because WhatsApp shows them as yours. You can turn that off.
+- Your agent can also write to anybody for you: “Write to Ana that I am late”. It looks for the number in the contacts of the
+  phone, and a card shows you the person and the text before anything is sent. If the number is not on WhatsApp, the
+  agent hears it.
+- **Ask me about new people** tells everybody who writes to you for the first time that you have to accept them, also
+  friends and family. So the page begins with **Only people on the list**.
+
+### Linking
+
+With your own number you are known at once. With a number for the agent, you are not known at first: write to it from your own phone and tap **This
 is me**.
 
 **Unlink this phone** ends the connection, and so does removing the device in WhatsApp. A backup or a new phone does
@@ -95,7 +114,14 @@ On the page of the messenger, under **Who may write**, choose what happens to ne
 |---|---|
 | **Ask me about new people** | They wait until you let them write |
 | **Only people on the list** | They get no answer |
-| **No direct messages** | Nobody is answered in direct chats, not even you |
+| **Everybody** | They get an answer |
+| **No direct messages** | Nobody is answered in direct chats, not even you. Your chat with yourself on WhatsApp still works |
+
+With **Everybody**, whoever writes costs you what your AI provider charges. People you have not added can chat with the agent
+and have it look things up on the web. They get none of its memory, your files or your phone, they cannot approve
+anything, and their messages start no routine. What you write in the personality and the instructions of the agent holds for
+them too, so keep private things out of there. After 60 messages from one of them within an hour, which is more than a person
+writes, the agent is silent in that chat for 6 hours, and a notification tells you.
 
 **Who answers** chooses the agent. Whoever may write can give it tasks, so accept only people you trust with it.
 
@@ -107,19 +133,18 @@ to find it:
 | Telegram | The number of the account, not the @username | The link of a message in a private group, or the number that begins with a minus |
 | Discord | The user ID | The link or the ID of the channel |
 | Slack | The member ID, such as `U012AB3CD` | The link or the ID of the channel |
-| WhatsApp | The phone number with `+` and the country code | The id that ends with `@g.us`. It is easier to mention the number in the group and to allow it in **Inbox** |
+| WhatsApp | The phone number with `+` and the country code | Nothing: you choose it from the groups the number is in |
 | Signal | The phone number with `+` and the country code | The id that begins with `group.`, from your server |
 
 If you come from version 1, the people you had let in may still write. The app asks once which of them is you.
 
 ## Groups
 
-With your own WhatsApp number there are none: the agent answers only in your chat with yourself.
-
 In a group your agent only talks, searches the web and reads pages, also for you. For anything else write to it directly.
 
 Add the bot to a group and mention it. In **Inbox**, choose **Let the group write**, or use **Add a group** on the page
-of the messenger. Everybody in the group may then write, and the agent answers when somebody mentions it.
+of the messenger. Everybody in the group may then write, and the agent answers when somebody mentions it. With your own
+WhatsApp number only **Add a group** counts, because a mention of you is usually meant for you.
 
 Tap the group on the page of the messenger to change that: turn it off and on, let it answer every message, choose
 another agent for this group, or let only some people write.
@@ -145,7 +170,7 @@ What you write while your agent answers is kept. It answers all of that together
 
 Your message gets an 👀 as soon as the agent has taken it on. What the agent writes before it uses a tool stays in the
 chat, without a sound, so that a long task can be followed. **Show what it is doing** on the page of the messenger turns
-both off. On WhatsApp only people who write to a number of the agent get the 👀, and only with **Show what it has read**.
+both off. On WhatsApp other people get the 👀 only with **Show what it has read**.
 
 When you write to your agent directly, it can also react to a message with another emoji, correct what it sent and delete it for everybody.
 Ask it to, or tell it when it should. From other chats it asks you first, as for a message. For other people and in groups it does none of this. It can never correct or delete what
@@ -191,6 +216,7 @@ notification. Open the app and tap **Open the page**. That works for five minute
 
 | What you see | What to do |
 |---|---|
+| The agent did not write to somebody from your WhatsApp number | It may write to people you have added. For all others it needs your **Allow** on the card, each time or for good |
 | **Needs attention** on a messenger | Open it. It shows what the service said. Usually the token is wrong or revoked |
 | WhatsApp says that this phone is not linked any more | Tap **Link again**. Somebody removed the device, or WhatsApp did. A notification tells you once |
 | WhatsApp has blocked the number | Open WhatsApp on the phone with that number and ask for a review |

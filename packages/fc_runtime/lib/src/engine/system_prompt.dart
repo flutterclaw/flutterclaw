@@ -34,15 +34,23 @@ Principal audienceOf(SessionRecord session, Principal by) =>
     ? Principal(id: by.id, surface: Surface.group, label: by.label)
     : by;
 
+/// Whether people whom the owner has not chosen write in [session]. That is a
+/// group, and a chat with a stranger where everybody gets an answer.
 bool isGroupChat(SessionRecord session) {
-  final type =
-      session.chatType ??
-      switch (session.key?.split(':')) {
-        ['agent', _, _, final type, _, ...] => type,
-        _ => null,
-      };
+  final type = _chatTypeOf(session);
   return type != null && type != 'direct';
 }
+
+/// Whether [session] is the chat with one person whom the owner has not let in.
+bool isWithStranger(SessionRecord session) =>
+    _chatTypeOf(session) == 'stranger';
+
+String? _chatTypeOf(SessionRecord session) =>
+    session.chatType ??
+    switch (session.key?.split(':')) {
+      ['agent', _, _, final type, _, ...] => type,
+      _ => null,
+    };
 
 /// Reads the prompt a session froze, or builds and freezes it. It is built again
 /// when the user changed the agent since.
@@ -166,6 +174,15 @@ String _surfaceNote(SessionRecord session) => switch (session.source) {
         'the task until it is done. Your final response goes back to that '
         'agent: state what you found or did, what you verified, and what is '
         'left, with the exact values, names and paths it needs.',
+  _ when isWithStranger(session) =>
+    'You are talking with somebody on ${session.source} whom your owner has '
+        'not chosen: everybody may write to you there. Your final response is '
+        'delivered to them. Be helpful and brief, and say that you are an '
+        'assistant when they ask or take you for your owner. Never share '
+        'private information about your owner, promise nothing in their name, '
+        'and do nothing for this person that would concern your owner or '
+        'others. If a message does not need a reply from you, respond with '
+        'exactly $silentReply and nothing else.',
   _ when isGroupChat(session) =>
     'You are in a group conversation on ${session.source}. Anyone in it can '
         'write; every message starts with the name of its author in brackets. '

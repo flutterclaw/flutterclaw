@@ -15,8 +15,11 @@ const int _overheardLength = 500;
 ///
 /// What others than the sender wrote goes into the block the runtime uses for
 /// text of strangers, which makes the agent ask before it acts on it. In a group
-/// that is everything, because anybody can write there. The name of the sender
-/// of a direct message is worth as much as the message itself.
+/// and in the chat with a stranger that is everything. The name of a sender whom
+/// the owner has let in is worth as much as the message itself.
+///
+/// [isWrittenToOwner] says that somebody else wrote to the account that the owner
+/// uses themselves.
 String promptFacts({
   required String channelName,
   required MessageReceived message,
@@ -24,9 +27,11 @@ String promptFacts({
   List<ForwardedMessage> forwarded = const [],
   List<OverheardMessage> overheard = const [],
   List<String> missingFiles = const [],
+  bool isWrittenToOwner = false,
 }) {
   final MessageReceived(:chat, :sender) = message;
   final isGroup = chat.kind == ChatKind.group;
+  final isByOthers = chat.kind != ChatKind.direct;
   final quotedText = quoted?.text.trim() ?? '';
   final quote = quoted == null
       ? null
@@ -75,11 +80,14 @@ String promptFacts({
           '  ${_line(author)}: ${shorten(oneLine(text), _overheardLength)}',
       ].join('\n'),
   ];
-  final untrusted = [if (isGroup) ...bySender, ...byOthers];
+  final untrusted = [if (isByOthers) ...bySender, ...byOthers];
   return [
     'This message came through $channelName, from '
         '${isGroup ? 'a group' : 'a direct chat'}. Your answer is sent there.',
-    if (!isGroup) ...bySender,
+    if (isWrittenToOwner)
+      'It came to the own account of your owner, so whoever wrote it may expect '
+          'them. You answer as their assistant, never as if you were them.',
+    if (!isByOthers) ...bySender,
     // Last, so that nothing in it can pass for a line of ours.
     if (untrusted.isNotEmpty)
       wrapUntrusted(untrusted.join('\n'), source: channelName),

@@ -3523,6 +3523,10 @@ class WordsIt extends Words {
       'Chi scrive per la prima volta riceve un saluto e aspetta il tuo consenso';
 
   @override
+  String get channelsPolicyAskOwn =>
+      'Everybody who writes to you for the first time is told that you have to accept them, also friends and family';
+
+  @override
   String get channelsPolicyList => 'Solo persone in elenco';
 
   @override
@@ -3530,11 +3534,37 @@ class WordsIt extends Words {
       'Nessun altro riceve risposta e tu non ne vieni a sapere nulla';
 
   @override
+  String get channelsPolicyListOwn =>
+      'Nobody else gets an answer or notices anything, and your agent doesn’t see what they write';
+
+  @override
+  String get channelsPolicyOpen => 'Everybody';
+
+  @override
+  String get channelsPolicyOpenText =>
+      'Whoever writes gets an answer, also people you don’t know';
+
+  @override
+  String get channelsPolicyOpenTitle => 'Answer everybody?';
+
+  @override
+  String channelsPolicyOpenWarning(int count, int hours) {
+    return 'Every answer costs you what your AI provider charges, whoever wrote. People who are not on your list can chat with your agent and have it look things up on the web. They don’t get its memory, your files or anything else of this phone. After $count messages from one of them within an hour, your agent is silent in that chat for $hours hours.';
+  }
+
+  @override
+  String get channelsPolicyOpenNow => 'Answer everybody';
+
+  @override
   String get channelsPolicyOff => 'Nessun messaggio diretto';
 
   @override
   String get channelsPolicyOffText =>
       'Nessuno riceve risposta a un messaggio diretto, nemmeno tu. I gruppi funzionano comunque';
+
+  @override
+  String get channelsPolicyOffOwn =>
+      'Your agent answers only in your chat with yourself and in the groups below';
 
   @override
   String get channelsOwners => 'Proprietari';
@@ -3697,6 +3727,10 @@ class WordsIt extends Words {
       'L’elenco è vuoto, quindi nessuno riceve risposta. Scegli “Chiedimi se scrive qualcuno di nuovo” finché non avrai scritto tu al bot.';
 
   @override
+  String get channelsNobodyOwn =>
+      'The list is empty, so your agent answers only in your chat with yourself.';
+
+  @override
   String get channelsAddOwner => 'Aggiungiti';
 
   @override
@@ -3769,10 +3803,6 @@ class WordsIt extends Words {
       'Il tuo server Signal elenca i suoi gruppi sotto /v1/groups/ e il suo numero. Copia l’ID che inizia con “group.”.';
 
   @override
-  String get channelsFindWhatsappGroup =>
-      'WhatsApp non mostra l’ID di un gruppo. È più facile aggiungere il numero al gruppo e menzionarlo lì: il gruppo compare allora qui e in “In arrivo”.';
-
-  @override
   String get channelsNotTelegramPerson =>
       'Qui funziona solo il numero, non un nome o un @nomeutente.';
 
@@ -3798,10 +3828,6 @@ class WordsIt extends Words {
 
   @override
   String get channelsNotSignalGroup => 'L’ID di un gruppo inizia con “group.”';
-
-  @override
-  String get channelsNotWhatsappGroup =>
-      'L’ID di un gruppo finisce con “@g.us”.';
 
   @override
   String get channelsNotId => 'Un ID non contiene spazi.';
@@ -3849,6 +3875,33 @@ class WordsIt extends Words {
 
   @override
   String get channelsGroupGone => 'Questo gruppo non c’è più';
+
+  @override
+  String get channelsPeopleOwn =>
+      'When one of them writes to you, your agent answers in your chat with them. They can ask it for anything it is able to do. What needs your permission still waits for you, and only you can give it.';
+
+  @override
+  String get channelsGroupsOwn =>
+      'In a group you add, your agent answers when somebody mentions you. In all others it does nothing.';
+
+  @override
+  String channelsNoGroups(String messenger) {
+    return 'This account is in no other group on $messenger.';
+  }
+
+  @override
+  String channelsGroupSize(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get channelsSaveForLater => 'Save and connect later';
 
   @override
   String get channelsPeopleText =>
@@ -13232,6 +13285,24 @@ class WordsIt extends Words {
   @override
   String get welcomeNoteAsksAbout =>
       'Finora chiunque poteva scrivere al tuo agente.';
+
+  @override
+  String welcomeNoteOpen(String channel) {
+    return 'Everybody can still write to your agent on $channel';
+  }
+
+  @override
+  String get welcomeNoteOpenAbout =>
+      'As you had chosen. People you haven’t added can now only chat and have it look things up on the web. They get nothing of your phone, your files or its memory.';
+
+  @override
+  String welcomeNoteListed(String channel) {
+    return 'On $channel, only people you add get an answer';
+  }
+
+  @override
+  String get welcomeNoteListedAbout =>
+      'Until now, others who wrote to you got a code or an answer. Now they notice nothing.';
 
   @override
   String welcomeNoteGroups(String channel) {

@@ -250,6 +250,14 @@ where the owner turned the group on, and by default only when the bot is
 addressed. The check is in one place, used by every channel, and an unknown
 setting counts as closed.
 
+The owner can also let everybody write (`dm_policy: open`). It is never the default, and the app says what it means before it
+is turned on. Whoever is not in `allow_from` or `owners` is then a stranger still: a conversation of its own kind
+(`ChatKind.stranger`) with the rights of a group (`Surface.group`), which are the few tools of `groupTools`, no memory,
+no files and no approval. The personality and the instructions of the agent (`SOUL.md` and `AGENTS.md`) apply there as in a
+group, so nothing private belongs in them. All that a stranger writes is marked as text from elsewhere. Their messages start no
+routine. When the owner adds the person, a new conversation begins with the rights of a contact. `StrangerBrake` takes at most 60
+messages in an hour from one of them. Then that chat gets nothing for six hours, and the owner is told, once in 30 days for each chat.
+
 Letting somebody write is a big permission. They talk to the same agent as the owner: its
 memory and what it knows about the owner are in its prompt, and it can read and change
 its workspace and run commands in the sandbox for them without a question. What it knows
@@ -267,11 +275,18 @@ forward or quote reaches the model marked as text from elsewhere, and what the a
 wants to do in such a turn is judged as after reading a web page.
 
 A device that is linked to WhatsApp receives everything the number receives. With the number of
-the user (`mode` `self`, the default) the adapter drops whatever is not the chat of the account
-with itself, before the inbox, the runtime or a log sees it. In that mode it also refuses to send anywhere
-else, and it marks nothing as read, and reacts, corrects and deletes nowhere else, so no mistake above it can write to a contact in the
-name of the user. Whoever writes in that chat holds the phone of the user, so linking makes the
-account an owner. With `number`, WhatsApp is a messenger like the others.
+the user (`mode` `self`, the default) everybody they know writes there. `WhatsAppGate` drops what somebody writes who is not
+let in, before the inbox, the runtime or a log sees it: nothing of it is stored, loaded, shown or marked as read. The same gate is
+the last guard before the network. It lets an answer go to somebody who is let in, and otherwise only what the owner has agreed
+to: a message from `send_message` after its card or a rule of the user, a change of a message that is there, the reply that
+somebody has to be accepted, and what a routine sends to the chat that the owner chose. So no mistake above it can write to a contact in
+the name of the user.
+
+Whoever writes in the chat of the number with itself holds the phone of the user, so that chat is the owner, and it is the only
+one: `owners` in the settings does not count in that mode. People who are let in have the rights of a contact and approve
+nothing. A group that the owner has not added is ignored, also when it mentions the number, because that is meant for the
+person. What the user writes to others by hand is no task. It only ends an answer of the agent to that person that is not finished yet.
+With `number`, WhatsApp is a messenger like the others.
 
 Which devices an account has is what the servers of WhatsApp say, as for WhatsApp Web. Whoever
 controls them could add a device and speak to the agent as the user. This is not noticed here.

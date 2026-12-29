@@ -1,3 +1,4 @@
+import 'package:fc_channels/src/adapter/channel_adapter.dart';
 import 'package:fc_channels/src/adapter/channel_event.dart';
 import 'package:fc_channels/src/core/access_policy.dart';
 import 'package:fc_channels/src/core/channel_rules.dart';
@@ -81,11 +82,17 @@ void main() {
         Access.drop,
       ),
       (
-        'the policy of version 1 is unknown',
+        'an unknown policy, such as one of version 1',
         {
-          'dm_policy': 'open',
+          'dm_policy': 'pairing',
           'allow_from': ['ana'],
         },
+        Access.drop,
+      ),
+      ('open lets everybody in', {'dm_policy': 'open'}, Access.run),
+      (
+        'open while the channel is off',
+        {'enabled': false, 'dm_policy': 'open'},
         Access.drop,
       ),
       (
@@ -140,6 +147,73 @@ void main() {
       expect(_decide(_message(aliases: {'lid:7'}), settings), Access.run);
       expect(_decide(_message(aliases: {'lid:8'}), settings), Access.drop);
     });
+  });
+
+  group('with an account that the owner uses themselves', () {
+    Access decide(MessageReceived event, JsonMap settings) => decideAccess(
+      event,
+      ChannelRules.of({'enabled': true, ...settings}, ownersId: 'self'),
+      ownId: 'bot',
+      now: _now,
+    );
+
+    test('the owner is answered whatever the policy says', () {
+      for (final policy in ['ask', 'allowlist', 'open', 'off', 'nonsense']) {
+        expect(decide(_message(from: 'self'), {'dm_policy': policy}), Access.run);
+      }
+      expect(decide(_message(from: 'self'), {'enabled': false}), Access.drop);
+    });
+
+    test('nobody else is an owner, whatever the settings say', () {
+      final settings = {
+        'dm_policy': 'allowlist',
+        'owners': ['self', 'ana'],
+      };
+      expect(decide(_message(), settings), Access.drop);
+      final rules = ChannelRules.of(settings, ownersId: 'self');
+      expect(rules.isOwner(const SenderRef(id: 'ana')), isFalse);
+      expect(rules.isOwner(const SenderRef(id: 'self')), isTrue);
+    });
+
+    test('a group that was not added is no question', () {
+      expect(decide(_message(group: 'g'), {'dm_policy': 'open'}), Access.drop);
+      expect(
+        decide(_message(group: 'g', from: 'self'), const {}),
+        Access.drop,
+      );
+      expect(
+        decide(_message(group: 'g'), {
+          'groups': {
+            'g': {'enabled': true},
+          },
+        }),
+        Access.run,
+      );
+    });
+  });
+
+  test('says who may be written to', () {
+    const direct = ChatRef(id: 'ana', kind: ChatKind.direct);
+    const group = ChatRef(id: 'g', kind: ChatKind.group);
+    Standing standing(ChatRef chat, JsonMap settings) =>
+        standingOf(chat, null, ChannelRules.of({'enabled': true, ...settings}));
+    expect(standing(direct, {}), Standing.asked);
+    expect(standing(direct, {'dm_policy': 'allowlist'}), Standing.ignored);
+    expect(standing(direct, {'dm_policy': 'open'}), Standing.letIn);
+    expect(standing(direct, {'allow_from': ['ana']}), Standing.letIn);
+    expect(
+      standing(direct, {'enabled': false, 'dm_policy': 'open'}),
+      Standing.ignored,
+    );
+    expect(standing(group, {}), Standing.asked);
+    expect(
+      standing(group, {
+        'groups': {
+          'g': {'enabled': true},
+        },
+      }),
+      Standing.letIn,
+    );
   });
 
   group('groups', () {

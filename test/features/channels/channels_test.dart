@@ -160,6 +160,7 @@ void main() {
       );
       app.thisPhone.nextTrouble = const Trouble(
         TroubleKind.notReady,
+        reason: 'unreachable',
         detail: 'Telegram is unreachable',
       );
       await _tap(tester, _connect);
@@ -168,6 +169,13 @@ void main() {
         tester.widget<EditableText>(find.byType(EditableText)).controller.text,
         _telegram,
       );
+      // What was typed can be right all the same.
+      await _tap(tester, find.text(words.channelsSaveForLater));
+      final channel = app.thisPhone.channels.all.value.firstWhere(
+        (channel) => channel.id == 'telegram',
+      );
+      expect(channel.isConfigured, isTrue);
+      expect(find.text(words.channelsAnswer), findsOneWidget);
     });
 
     testWidgets('Discord: the invite link appears with the token', (

@@ -16,6 +16,7 @@ import 'outlets.dart';
 import 'prompt_desk.dart';
 import 'questions.dart';
 import 'sender_desk.dart';
+import 'stranger_brake.dart';
 import 'work_guard.dart';
 
 final Logger _log = Logger('fc.channels.inbox');
@@ -30,6 +31,7 @@ final class Inbox {
     this._runtime, {
     required this._desk,
     required this._strangers,
+    required this._brake,
     required this._questions,
     required this._outlets,
     required this._guard,
@@ -44,6 +46,7 @@ final class Inbox {
   final ClawRuntime _runtime;
   final PromptDesk _desk;
   final SenderDesk _strangers;
+  final StrangerBrake _brake;
   final Questions _questions;
   final Outlets _outlets;
   final WorkGuard _guard;
@@ -126,9 +129,25 @@ final class Inbox {
         _desk.overheard.add(message);
       case Access.run:
         _lastActivityAt = _clock.now();
-        await _accept(event, rules);
+        final isStranger =
+            event.chat.kind == ChatKind.direct && !rules.mayWrite(event.sender);
+        await _accept(
+          // In a conversation of its own, so that nothing that a friend was told
+          // comes up once they are not let in any more.
+          isStranger
+              ? event.inChat(event.chat.withKind(ChatKind.stranger))
+              : event,
+          rules,
+        );
     }
   }
+
+  /// Whether a message of a stranger is one too many. The parts of one count
+  /// once.
+  bool _isTooMuch(MessageReceived message) =>
+      message.chat.kind == ChatKind.stranger &&
+      !_batcher.isContinuedBy(message) &&
+      !_brake.take(message.chat.id, name: shortLabel(message.sender));
 
   void _knock(MessageReceived message) {
     final reply = _strangers.knock(message);
@@ -140,7 +159,12 @@ final class Inbox {
       await _outlets.run(
         target,
         (adapter, cancel) => adapter.send(
-          OutgoingMessage(target: target, text: reply),
+          OutgoingMessage(
+            target: target,
+            text: reply,
+            // Whoever wants to be asked about new people wants them to know.
+            isApproved: true,
+          ),
           cancel: cancel,
         ),
       );
@@ -166,6 +190,16 @@ final class Inbox {
           'A button did nothing',
           () => _questions.press(event, channel: _channel),
         );
+      case AnsweredByOwner():
+        _desk.markHandled(event);
+        _inOrder(
+          event.chat,
+          'An answer that is too late was not stopped',
+          () => _commands.drop(event.chat, agent: agent),
+          stopsDownloads: true,
+        );
+      case MessageReceived() when _isTooMuch(event):
+        _desk.markHandled(event);
       case MessageReceived() when ChatCommands.isCommand(event):
         await _command(event, agent: agent, by: by);
       case MessageReceived():
@@ -182,8 +216,10 @@ final class Inbox {
   }
 
   /// A routine may wait for [message]. It hears only of people who may write
-  /// here, and of nothing that was meant for the app, like a command.
+  /// here because the owner let them in, and of nothing that was meant for the
+  /// app, like a command.
   void _tellRoutines(MessageReceived message) {
+    if (message.chat.kind == ChatKind.stranger) return;
     if (message.shownText.isEmpty) return;
     _runtime.cron.triggers.messageCame(
       ChatMessage(
@@ -294,6 +330,7 @@ final class Inbox {
             ].join('\n'),
             attachments: fetched.attachments,
             missingFiles: fetched.missing,
+            isWrittenToOwner: rules.isOwnersAccount && !rules.isOwner(sender),
           );
         } on CancelledException {
           connection.throwIfCancelled();

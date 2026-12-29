@@ -3350,16 +3350,46 @@ class WordsZh extends Words {
   String get channelsPolicyAskText => '新用户会收到问候语，并等你同意后才能对话';
 
   @override
+  String get channelsPolicyAskOwn =>
+      'Everybody who writes to you for the first time is told that you have to accept them, also friends and family';
+
+  @override
   String get channelsPolicyList => '仅名单中的人';
 
   @override
   String get channelsPolicyListText => '其他人得不到回复，你也不会收到通知';
 
   @override
+  String get channelsPolicyListOwn =>
+      'Nobody else gets an answer or notices anything, and your agent doesn’t see what they write';
+
+  @override
+  String get channelsPolicyOpen => 'Everybody';
+
+  @override
+  String get channelsPolicyOpenText =>
+      'Whoever writes gets an answer, also people you don’t know';
+
+  @override
+  String get channelsPolicyOpenTitle => 'Answer everybody?';
+
+  @override
+  String channelsPolicyOpenWarning(int count, int hours) {
+    return 'Every answer costs you what your AI provider charges, whoever wrote. People who are not on your list can chat with your agent and have it look things up on the web. They don’t get its memory, your files or anything else of this phone. After $count messages from one of them within an hour, your agent is silent in that chat for $hours hours.';
+  }
+
+  @override
+  String get channelsPolicyOpenNow => 'Answer everybody';
+
+  @override
   String get channelsPolicyOff => '不接收私信';
 
   @override
   String get channelsPolicyOffText => '任何私信都不回复，包括你的。群组仍然可用';
+
+  @override
+  String get channelsPolicyOffOwn =>
+      'Your agent answers only in your chat with yourself and in the groups below';
 
   @override
   String get channelsOwners => '所有者';
@@ -3512,6 +3542,10 @@ class WordsZh extends Words {
   String get channelsNobody => '名单为空，因此无人能得到回复。在你本人给机器人发过消息之前，请选择“有新用户时问我”。';
 
   @override
+  String get channelsNobodyOwn =>
+      'The list is empty, so your agent answers only in your chat with yourself.';
+
+  @override
   String get channelsAddOwner => '添加你自己';
 
   @override
@@ -3581,10 +3615,6 @@ class WordsZh extends Words {
       '你的 Signal 服务器会在 /v1/groups/ 加上它的号码这个地址列出它的群组。复制以“group.”开头的 ID。';
 
   @override
-  String get channelsFindWhatsappGroup =>
-      'WhatsApp 不显示群组的 ID。更简单的做法是把该号码拉进群组，并在群里提及它：群组随后会显示在这里和收件箱中。';
-
-  @override
   String get channelsNotTelegramPerson => '此处只能填数字 ID，不能用名称或 @username。';
 
   @override
@@ -3604,9 +3634,6 @@ class WordsZh extends Words {
 
   @override
   String get channelsNotSignalGroup => '群组 ID 以“group.”开头';
-
-  @override
-  String get channelsNotWhatsappGroup => '群组的 ID 以“@g.us”结尾。';
 
   @override
   String get channelsNotId => 'ID 不含空格。';
@@ -3649,6 +3676,33 @@ class WordsZh extends Words {
 
   @override
   String get channelsGroupGone => '此群组已不在这里';
+
+  @override
+  String get channelsPeopleOwn =>
+      'When one of them writes to you, your agent answers in your chat with them. They can ask it for anything it is able to do. What needs your permission still waits for you, and only you can give it.';
+
+  @override
+  String get channelsGroupsOwn =>
+      'In a group you add, your agent answers when somebody mentions you. In all others it does nothing.';
+
+  @override
+  String channelsNoGroups(String messenger) {
+    return 'This account is in no other group on $messenger.';
+  }
+
+  @override
+  String channelsGroupSize(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get channelsSaveForLater => 'Save and connect later';
 
   @override
   String get channelsPeopleText => '他们可以让你的智能体做它能做的任何事。需要你许可的操作仍会等你决定。';
@@ -12542,6 +12596,24 @@ class WordsZh extends Words {
 
   @override
   String get welcomeNoteAsksAbout => '此前，任何人都可以给你的智能体发消息。';
+
+  @override
+  String welcomeNoteOpen(String channel) {
+    return 'Everybody can still write to your agent on $channel';
+  }
+
+  @override
+  String get welcomeNoteOpenAbout =>
+      'As you had chosen. People you haven’t added can now only chat and have it look things up on the web. They get nothing of your phone, your files or its memory.';
+
+  @override
+  String welcomeNoteListed(String channel) {
+    return 'On $channel, only people you add get an answer';
+  }
+
+  @override
+  String get welcomeNoteListedAbout =>
+      'Until now, others who wrote to you got a code or an answer. Now they notice nothing.';
 
   @override
   String welcomeNoteGroups(String channel) {

@@ -13,7 +13,7 @@ import 'whatsapp_import.dart';
 ///
 /// Version 1 let everybody in when a list of senders was empty, even where the
 /// setting said that only listed senders may write. Here an empty list lets
-/// nobody in.
+/// nobody in. Where the user had chosen that everybody may write, they still may.
 final class ChannelImport {
   ChannelImport(
     this._config,
@@ -81,7 +81,7 @@ final class ChannelImport {
     _keepNames('whatsapp', found.names);
     if (!wasOn) return;
     count++;
-    if (found.isOpen) _note(MigrationNoticeKind.channelNowAsks, 'whatsapp');
+    _noteChange(found.change, 'whatsapp');
     // With the own number the agent is in no group.
     if (hasGroups && found.settings['mode'] == 'number') {
       _note(MigrationNoticeKind.channelGroupsOff, 'whatsapp');
@@ -90,6 +90,10 @@ final class ChannelImport {
 
   void _note(MigrationNoticeKind kind, String channel) =>
       _journal.note(kind, {'channel': channel});
+
+  void _noteChange(AccessChange change, String channel) {
+    if (change.notice case final kind?) _note(kind, channel);
+  }
 
   Future<void> _channel(
     String id,
@@ -131,24 +135,17 @@ final class ChannelImport {
     final approved = policy == 'pairing'
         ? _approved(id)
         : const <String, String>{};
-    final isOpen =
-        policy == 'open' ||
-        listed.contains('*') ||
-        policy == 'allowlist' && listed.isEmpty;
+    final (access, change) = accessOfVersion1(policy, listed);
     final allowed = {...listed, ...approved.keys}..remove('*');
     settings[id] = {
       'enabled': wasOn && isComplete,
-      'dm_policy': switch (policy) {
-        'disabled' => 'off',
-        'allowlist' when !isOpen => 'allowlist',
-        _ => 'ask',
-      },
+      'dm_policy': access,
       if (allowed.isNotEmpty) 'allow_from': allowed.toList()..sort(),
       ...signal,
     };
     _keepNames(id, approved);
     if (wasOn && isComplete) count++;
-    if (wasOn && isOpen) _note(MigrationNoticeKind.channelNowAsks, id);
+    if (wasOn) _noteChange(change, id);
     if (wasOn && hasGroups) _note(MigrationNoticeKind.channelGroupsOff, id);
   }
 

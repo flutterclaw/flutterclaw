@@ -2,6 +2,7 @@ import 'package:fc_core/fc_core.dart';
 
 import 'legacy_config.dart';
 import 'legacy_files.dart';
+import 'migration_report.dart';
 
 /// What version 1 said about WhatsApp, in the settings of version 2.
 ///
@@ -12,7 +13,7 @@ final class WhatsAppFromVersion1 {
   const WhatsAppFromVersion1({
     required this.settings,
     required this.names,
-    required this.isOpen,
+    required this.change,
   });
 
   /// `channels.whatsapp`. Whether it is on is up to the caller.
@@ -21,9 +22,49 @@ final class WhatsAppFromVersion1 {
   /// What people called themselves, by their id.
   final Map<String, String> names;
 
-  /// Anybody could write to the number of the agent, and now it asks.
-  final bool isOpen;
+  /// What is different now about who gets an answer.
+  final AccessChange change;
 }
+
+/// What the user has to know about who can write to an agent now.
+enum AccessChange {
+  /// Nothing is different.
+  none(null),
+
+  /// They had chosen that everybody gets an answer, and everybody still does.
+  staysOpen(MigrationNoticeKind.channelStaysOpen),
+
+  /// An empty list let everybody in, which nobody had asked for.
+  nowAsks(MigrationNoticeKind.channelNowAsks),
+
+  /// To the owner's own number everybody writes. Those who are not on the list
+  /// got a code or an answer.
+  nowListed(MigrationNoticeKind.channelNowListed);
+
+  const AccessChange(this.notice);
+
+  final MigrationNoticeKind? notice;
+}
+
+/// `dm_policy` for what version 1 called [policy], and what that changes.
+/// [listed] is `allow_from` as it was there. An empty one let everybody in, and
+/// `*` nobody, whatever its author had in mind.
+(String, AccessChange) accessOfVersion1(
+  String policy,
+  Set<String> listed, {
+  bool isOwnNumber = false,
+}) => switch (policy) {
+  'disabled' => ('off', AccessChange.none),
+  'open' => ('open', AccessChange.staysOpen),
+  'allowlist' when listed.isNotEmpty && !listed.contains('*') => (
+    'allowlist',
+    AccessChange.none,
+  ),
+  // Whoever knows the owner would be told that they have to be accepted.
+  _ when isOwnNumber => ('allowlist', AccessChange.nowListed),
+  'allowlist' => ('ask', AccessChange.nowAsks),
+  _ => ('ask', AccessChange.none),
+};
 
 /// Null when [link], which is `whatsapp-auth`, has no account to go on with.
 /// [approved] are those the owner let in one by one, with their names.
@@ -51,10 +92,7 @@ WhatsAppFromVersion1? whatsAppOfVersion1(
         if ('$sender'.trim().isNotEmpty) '$sender'.trim(),
   };
   final policy = channel.str('dm_policy') ?? 'pairing';
-  final isOpen =
-      policy == 'open' ||
-      listed.contains('*') ||
-      policy == 'allowlist' && listed.isEmpty;
+  final (access, change) = accessOfVersion1(policy, listed, isOwnNumber: isOwn);
   final names = {
     if (policy == 'pairing')
       for (final MapEntry(:key, :value) in approved.entries)
@@ -69,18 +107,12 @@ WhatsAppFromVersion1? whatsAppOfVersion1(
     settings: {
       'account': number,
       'mode': isOwn ? 'self' : 'number',
-      'dm_policy': switch (policy) {
-        'disabled' => 'off',
-        // With the own number only the chat with oneself counts.
-        _ when isOwn => 'allowlist',
-        'allowlist' when !isOpen => 'allowlist',
-        _ => 'ask',
-      },
+      'dm_policy': access,
       if (isOwn) 'owners': ['self', '$number@$_server'],
       if (allowed.isNotEmpty) 'allow_from': allowed,
     },
     names: names,
-    isOpen: isOpen && !isOwn && policy != 'disabled',
+    change: change,
   );
 }
 

@@ -10,7 +10,9 @@ import '../shared/send_trouble.dart';
 import 'whatsapp_changes.dart';
 import 'whatsapp_events.dart';
 import 'whatsapp_format.dart';
+import 'whatsapp_gate.dart';
 import 'whatsapp_ids.dart';
+import 'whatsapp_listener.dart';
 import 'whatsapp_memory.dart';
 import 'whatsapp_outbound.dart';
 import 'whatsapp_problems.dart';
@@ -33,16 +35,18 @@ final class WhatsAppAdapter
         ChannelAdapter,
         ChannelReactions,
         ChannelChanges,
+        ListsGroups,
         ChecksConnection {
   WhatsAppAdapter({
     required ChannelSetup setup,
-    required this.mode,
+    required WhatsAppMode mode,
     required this._open,
   }) : _number = setup.field('account'),
        _phrases = setup.phrases,
        _clock = setup.clock,
-       _tellsRead = mode == WhatsAppMode.number && setup.isOn('read_receipts') {
-    final isSigned = setup.isOn('sign_answers');
+       _gate = WhatsAppGate(mode, setup.standingOf),
+       _tellsRead = setup.isOn('read_receipts') {
+    final isSigned = setup.isOn('sign_answers', atFirst: true);
     final pace = SendingPace(setup.clock);
     _outbound = WhatsAppOutbound(
       memory: _memory,
@@ -59,7 +63,7 @@ final class WhatsAppAdapter
     );
   }
 
-  final WhatsAppMode mode;
+  final WhatsAppGate _gate;
   final Future<WhatsAppClient> Function() _open;
   final String _number;
   final PhrasesNow _phrases;
@@ -82,6 +86,22 @@ final class WhatsAppAdapter
       _connected?.checkConnection() ?? Future.value();
 
   String _why(SendTrouble trouble) => trouble.words(_phrases());
+
+  WhatsAppListener _listenerFor(
+    WhatsAppClient client,
+    OwnIds own,
+    ChannelLink link,
+    CancelToken cancel,
+  ) => WhatsAppListener(
+    client,
+    own,
+    link,
+    gate: _gate,
+    memory: _memory,
+    tellsRead: _tellsRead,
+    onReady: () => _isReady = true,
+    cancel: cancel.child(),
+  );
 
   /// The client, if it is linked with the account of the settings.
   Future<(WhatsAppClient, OwnIds)> _linked() async {
@@ -108,7 +128,7 @@ final class WhatsAppAdapter
     for (var restarts = 0; ; restarts++) {
       final (client, own) = await _linked();
       _connected = client;
-      final listener = _Listener(this, client, own, link, cancel.child());
+      final listener = _listenerFor(client, own, link, cancel);
       final began = _clock.elapsed();
       try {
         await client.run(listener, listener.cancel);
@@ -139,7 +159,7 @@ final class WhatsAppAdapter
     if (_isRunning) return;
     await _connecting.run(() async {
       final (client, own) = await _linked();
-      final listener = _Listener(this, client, own, link, cancel.child());
+      final listener = _listenerFor(client, own, link, cancel);
       try {
         await client.fetch(listener, listener.cancel);
         listener.throwIfFailed();
@@ -171,7 +191,7 @@ final class WhatsAppAdapter
     }
     return _connecting.run(() async {
       if (_isRunning) return body();
-      final visit = _Visit(cancel.child());
+      final visit = WhatsAppVisit(cancel.child());
       final connection = client.run(visit, visit.cancel);
       connection.then((_) => visit.over(), onError: visit.over).ignore();
       try {
@@ -192,14 +212,9 @@ final class WhatsAppAdapter
     OutgoingMessage message, {
     String? preview,
     required CancelToken cancel,
-  }) => _write(message.target, cancel, (client, chat, isToOneself) async {
+  }) => _write(message, cancel, (client, chat, isSigned) async {
     await _tellRead(client, chat, message.target.replyTo);
-    return _outbound.send(
-      chat,
-      message,
-      isToOneself: isToOneself,
-      cancel: cancel,
-    );
+    return _outbound.send(chat, message, isSigned: isSigned, cancel: cancel);
   });
 
   @override
@@ -207,25 +222,27 @@ final class WhatsAppAdapter
     OutgoingMessage message, {
     required CancelToken cancel,
   }) => _write(
-    message.target,
+    message,
     cancel,
-    (client, chat, isToOneself) => _changes.change(
+    (client, chat, isSigned) => _changes.change(
       client,
       chat,
       message,
-      isToOneself: isToOneself,
+      isToOneself: isSigned,
       cancel: cancel,
     ),
   );
 
-  /// Runs [body] for the chat [target] names, if the agent may write there.
+  /// Runs [body] for the chat that [message] goes to, if the agent may write
+  /// there. An answer is signed where the agent writes with the name of the
+  /// owner.
   Future<SendOutcome> _write(
-    DeliveryTarget target,
+    OutgoingMessage message,
     CancelToken cancel,
     Future<SendOutcome> Function(
       WhatsAppClient client,
       WaChatId chat,
-      bool isToOneself,
+      bool isSigned,
     )
     body,
   ) async {
@@ -236,17 +253,21 @@ final class WhatsAppAdapter
       return SendDeferred(_why(SendTrouble.signInRefused));
     }
     final (client, own) = linked;
-    final chat = chatIdOf(target.chatId);
-    if (!_mayWriteTo(chat, own)) {
-      return SendRefused(_why(SendTrouble.onlyToOwner));
-    }
+    final chat = chatIdOf(message.target.chatId);
     if (chat == null) return SendRefused(_why(SendTrouble.notOnWhatsApp));
     final isToOneself = own.contains(chat);
+    if (!isToOneself && !_mayGoTo(chat, message)) {
+      return SendRefused(_why(SendTrouble.notAdded));
+    }
     try {
       return await _whileConnected(
         client,
         cancel,
-        () => body(client, isToOneself ? own.chat : chat, isToOneself),
+        () => body(
+          client,
+          isToOneself ? own.chat : chat,
+          isToOneself || _gate.isOwnersNumber,
+        ),
       );
     } on WaClosed catch (closed) {
       return SendDeferred(
@@ -258,10 +279,12 @@ final class WhatsAppAdapter
     }
   }
 
-  /// The last guard before the network: whatever a routine, a tool or a mistake
-  /// asks for, the number of the owner writes to nobody else.
-  bool _mayWriteTo(WaChatId? chat, OwnIds own) =>
-      mode == WhatsAppMode.number || (chat != null && own.contains(chat));
+  /// The last guard before the network. Whatever a tool or a mistake asks for,
+  /// the number of the owner writes only to people who get answers, or what the
+  /// owner has agreed to. A change is always the latter: only the tool that asks
+  /// for permission makes one, and only of a message that is there.
+  bool _mayGoTo(WaChatId chat, OutgoingMessage message) =>
+      message.isApproved || message.change != null || _gate.answersIn(chat);
 
   Future<SendOutcome?> _sendOne(
     WaChatId chat,
@@ -293,7 +316,7 @@ final class WhatsAppAdapter
     if (!_isReady) return;
     final (client, own) = await _linked();
     final chat = chatIdOf(target.chatId);
-    if (chat == null || !_mayWriteTo(chat, own) || own.contains(chat)) return;
+    if (chat == null || own.contains(chat) || !_gate.answersIn(chat)) return;
     await _tellRead(client, chat, target.replyTo);
     try {
       await client.showTyping(chat);
@@ -308,7 +331,7 @@ final class WhatsAppAdapter
     WaChatId chat,
     String? replyTo,
   ) async {
-    if (!_tellsRead) return;
+    if (!_tellsRead || !_gate.answersIn(chat)) return;
     final read = _memory.takeRead(chat, replyTo: replyTo);
     if (read.isEmpty) return;
     try {
@@ -319,22 +342,41 @@ final class WhatsAppAdapter
   }
 
   /// A mark says that the message was read, so it goes only where that is told.
+  /// In the chat with oneself it tells nobody else.
   @override
   Future<void> markSeen(
     DeliveryTarget target,
     String messageId, {
     required CancelToken cancel,
   }) async {
-    if (!_tellsRead || !_isReady) return;
+    if (!_isReady) return;
     final chat = chatIdOf(target.chatId);
     final message = chat == null ? null : keyOfReply(messageId, chat);
     if (chat == null || message == null) return;
     try {
       final (client, own) = await _linked();
-      if (own.contains(chat)) return;
+      final isToOneself = own.contains(chat);
+      if (!isToOneself && !(_tellsRead && _gate.answersIn(chat))) return;
       await client.react(message, '\u{1F440}', cancel: cancel);
     } on Exception catch (error) {
       _log.fine('A message was not marked: ${error.runtimeType}');
+    }
+  }
+
+  @override
+  Future<List<ChannelGroup>> groups({required CancelToken cancel}) async {
+    final (client, _) = await _linked();
+    try {
+      return [
+        for (final group in await client.groups(cancel))
+          ChannelGroup(
+            id: group.id.value,
+            title: group.title,
+            members: group.size,
+          ),
+      ];
+    } on WaClosed catch (closed) {
+      throw problemOf(closed);
     }
   }
 
@@ -368,91 +410,4 @@ final class WhatsAppAdapter
     String text, {
     required CancelToken cancel,
   }) => throw UnsupportedError('WhatsApp has no buttons');
-}
-
-/// Hands what one connection brings to the core.
-final class _Listener implements WaListener {
-  _Listener(this._adapter, this._client, this._own, this._link, this.cancel);
-
-  final WhatsAppAdapter _adapter;
-  final WhatsAppClient _client;
-  OwnIds _own;
-  final ChannelLink _link;
-
-  /// Ends this connection only.
-  final CancelToken cancel;
-  bool wasReady = false;
-  (Object, StackTrace)? _failure;
-
-  void throwIfFailed() {
-    if (_failure case (final error, final stack)?) {
-      Error.throwWithStackTrace(error, stack);
-    }
-  }
-
-  @override
-  void onReady(WaAccount account) {
-    if (account.number != _own.number) {
-      _failure = (notLinked, StackTrace.current);
-      return cancel.cancel('another account');
-    }
-    _own = OwnIds(account);
-    wasReady = _adapter._isReady = true;
-    _link
-      ..limited(null)
-      ..connected(
-        ChannelAccount(id: account.number, name: '+${account.number}'),
-      );
-  }
-
-  @override
-  Future<void> onMessage(WaMessage message) async {
-    final event = eventOf(
-      message,
-      mode: _adapter.mode,
-      own: _own,
-      client: _client,
-    );
-    if (event == null) return;
-    // Before the core has it: the answer can be quicker than this returns.
-    _adapter._memory.note(
-      message,
-      WaChatId(event.chat.id),
-      isUnread: _adapter._tellsRead && !message.key.isOurs,
-    );
-    try {
-      await _link.receive(event);
-    } on Object catch (error, stack) {
-      // It was not stored. The same connection would bring the next one before
-      // it, so everything starts again from here.
-      _failure ??= (error, stack);
-      cancel.cancel('an event was not stored');
-      rethrow;
-    }
-  }
-}
-
-/// Waits for a connection that is made to send something.
-final class _Visit implements WaListener {
-  _Visit(this.cancel);
-
-  final CancelToken cancel;
-  final Completer<void> _ready = Completer();
-
-  Future<void> get ready => _ready.future;
-
-  @override
-  void onReady(WaAccount account) {
-    if (!_ready.isCompleted) _ready.complete();
-  }
-
-  void over([Object? error]) {
-    if (_ready.isCompleted) return;
-    _ready.completeError(error ?? const WaClosed(WaEnd.lost));
-  }
-
-  /// An error keeps the message for the next connection.
-  @override
-  Future<void> onMessage(WaMessage message) =>
-      Future.error(const CancelledException('only sending'));
 }
