@@ -362,7 +362,6 @@
   "On the page: {words}": "Na stránce: {words}",
   "Send something in {app}": "Odeslat něco v aplikaci {app}",
   "An agent of this phone answers here and takes this for your words, so you are asked about each message.": "Odpovídá tu agent z tohoto telefonu a bere to jako vaše slova, takže se vás ptá na každou zprávu.",
-  "It goes to whoever this page is with, in your name. Until its answer is complete, the agent can write there again.": "Dostane to vaším jménem ten, s kým tato stránka je. Dokud agent nedokončí odpověď, může tam psát znovu.",
   "The page does not say to whom.": "Stránka neříká komu.",
   "Press a button about money in {app}": "Stisknout v aplikaci {app} tlačítko, které se týká peněz",
   "This can cost money. The agent presses it once, and only if the page still says the same.": "Může to stát peníze. Agent ho stiskne jednou, a jen pokud na stránce bude stále totéž.",

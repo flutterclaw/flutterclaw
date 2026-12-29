@@ -45,6 +45,12 @@ void main() {
       expect(card.action, startsWith('Send something in “Chat”'));
       expect(card.action, contains('“Vera”'));
       expect(card.action, contains('I am late'));
+      expect(
+        card.explanation,
+        startsWith(
+          'It is sent to the person or company on this page, in your name.',
+        ),
+      );
       expect(card.grants, {
         'send com.chat Vera': 'writing to “Vera” in “Chat”',
       });

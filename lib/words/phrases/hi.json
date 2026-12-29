@@ -362,7 +362,6 @@
   "On the page: {words}": "पेज पर: {words}",
   "Send something in {app}": "{app} में कुछ भेजना",
   "An agent of this phone answers here and takes this for your words, so you are asked about each message.": "इस फ़ोन का कोई एजेंट यहाँ जवाब देता है और इसे आपकी बात मानता है, इसलिए हर मैसेज के बारे में आपसे पूछा जाता है।",
-  "It goes to whoever this page is with, in your name. Until its answer is complete, the agent can write there again.": "यह आपके नाम से उसे जाता है जिसके साथ यह पेज है, वह जो भी हो। जवाब पूरा होने तक एजेंट वहाँ दोबारा लिख सकता है।",
   "The page does not say to whom.": "पेज यह नहीं बताता कि किसे।",
   "Press a button about money in {app}": "{app} में पैसे से जुड़ा बटन दबाना",
   "This can cost money. The agent presses it once, and only if the page still says the same.": "इसमें पैसे खर्च हो सकते हैं। एजेंट इसे एक बार दबाता है, और सिर्फ़ तब जब पेज पर अब भी वही लिखा हो।",

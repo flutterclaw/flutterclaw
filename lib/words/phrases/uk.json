@@ -362,7 +362,6 @@
   "On the page: {words}": "На сторінці: {words}",
   "Send something in {app}": "Надіслати щось у застосунку {app}",
   "An agent of this phone answers here and takes this for your words, so you are asked about each message.": "Тут відповідає агент цього телефона й сприймає це як ваші слова, тому вас запитують про кожне повідомлення.",
-  "It goes to whoever this page is with, in your name. Until its answer is complete, the agent can write there again.": "Це отримає той, з ким відкрита ця сторінка, від вашого імені. Доки агент не завершить відповідь, він може писати туди знову.",
   "The page does not say to whom.": "На сторінці не сказано, кому.",
   "Press a button about money in {app}": "Натиснути кнопку, пов’язану з грошима, в застосунку {app}",
   "This can cost money. The agent presses it once, and only if the page still says the same.": "Це може коштувати грошей. Агент натисне її один раз і лише якщо на сторінці досі написано те саме.",

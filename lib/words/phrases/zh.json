@@ -362,7 +362,6 @@
   "On the page: {words}": "页面上写着：{words}",
   "Send something in {app}": "在 {app} 中发送内容",
   "An agent of this phone answers here and takes this for your words, so you are asked about each message.": "本机的一个智能体在这里回复，并会把这当作你说的话，因此每条消息都会问你。",
-  "It goes to whoever this page is with, in your name. Until its answer is complete, the agent can write there again.": "它会以你的名义发给此页面的对话对象。在回答完成之前，智能体可以再次在那里发送。",
   "The page does not say to whom.": "页面没有说明发给谁。",
   "Press a button about money in {app}": "在 {app} 中按下与钱有关的按钮",
   "This can cost money. The agent presses it once, and only if the page still says the same.": "这可能会花钱。智能体只按一次，且仅当页面内容仍然相同时才按。",

@@ -362,7 +362,6 @@
   "On the page: {words}": "على الصفحة: {words}",
   "Send something in {app}": "إرسال شيء في {app}",
   "An agent of this phone answers here and takes this for your words, so you are asked about each message.": "هناك وكيل على هذا الهاتف يرد هنا ويعدّ هذا كلامك أنت، لذا يُطلب إذنك لكل رسالة.",
-  "It goes to whoever this page is with, in your name. Until its answer is complete, the agent can write there again.": "تُرسل إلى من تفتح معه هذه الصفحة، أيًّا كان، وباسمك. وإلى أن يكتمل رده، يمكن للوكيل الكتابة هناك مرة أخرى.",
   "The page does not say to whom.": "الصفحة لا تذكر إلى من.",
   "Press a button about money in {app}": "الضغط على زر يتعلق بالمال في {app}",
   "This can cost money. The agent presses it once, and only if the page still says the same.": "قد يكلّف هذا مالًا. يضغط الوكيل عليه مرة واحدة، وفقط إذا كانت الصفحة ما تزال تقول الشيء نفسه.",
