@@ -54,11 +54,12 @@ void main() {
   }
 
   /// Links the phone to Eva's own number, and waits for the connection.
-  Future<void> link(LocalNode node) async {
+  Future<void> link(LocalNode node, {FakeWaAccount? to}) async {
+    final account = to ?? eva;
     await for (final step in node.channels.link('whatsapp', const LinkByQr())) {
-      if (step is ShowLinkQr) await eva.phone.scan(step.text);
+      if (step is ShowLinkQr) await account.phone.scan(step.text);
     }
-    await _until(() => eva.linked.any((device) => device.isActive));
+    await _until(() => account.linked.any((device) => device.isActive));
   }
 
   Iterable<String> answers() =>
@@ -103,6 +104,30 @@ void main() {
       expect(heard, isNot(contains('I will not tell')));
     }
     expect(host.leases.held, isEmpty);
+  });
+
+  test('a second number takes the place of the first one', () async {
+    model.says('Hello Benjamin.');
+    final node = await start();
+    await link(node);
+    // Somebody looks at the code and goes away again.
+    await for (final step in node.channels.link('whatsapp', const LinkByQr())) {
+      if (step is ShowLinkQr) break;
+    }
+    await _until(() => eva.linked.single.isActive);
+
+    await link(node, to: benjamin);
+    expect(eva.linked, isEmpty);
+    eva.phone.say(eva.address, 'Is anybody there?');
+    eva.phone.say(benjamin.address, 'And there?');
+    benjamin.phone.say(benjamin.address, 'Hello');
+    await _until(() => benjamin.phone.received.length == 2);
+    expect(eva.phone.received, isEmpty);
+    expect(model.requests, hasLength(1));
+    expect(
+      node.runtime.config.value('channels.whatsapp.account'),
+      benjamin.number,
+    );
   });
 }
 
