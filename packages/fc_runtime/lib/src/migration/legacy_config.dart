@@ -161,6 +161,9 @@ final class LegacyConfig {
         others.firstOrNull;
   }
 
+  LegacyCredential? credential(String id) =>
+      credentials.where((account) => account.id == id).firstOrNull;
+
   /// Copies the settings with [agents] found on the disk.
   LegacyConfig withAgents(List<LegacyAgent> agents) => LegacyConfig(
     json: json,

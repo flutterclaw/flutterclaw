@@ -19,13 +19,14 @@ import 'version1_link.dart';
 ///
 /// Its home is the work of 2.0.0, which made it of the data of version 1 in `old`:
 /// `moved` was only opened once since then, and with `lived` somebody has lived.
-/// `outside.json` is what the keychains held.
+/// `accounts` is another phone that was opened once, with the accounts and servers
+/// that 2.0.0 turned off or got wrong. `outside.json` is what the keychains held.
 final class MovedPhone {
   MovedPhone(this.kind) {
     addTearDown(() => folder.deleteSync(recursive: true));
     final unpacked = Process.runSync('tar', [
       '-xzf',
-      'test/fixtures/moved-2.0.0.tar.gz',
+      'test/fixtures/${kind == 'accounts' ? kind : 'moved'}-2.0.0.tar.gz',
       '-C',
       folder.path,
     ]);
@@ -131,7 +132,8 @@ final class MovedPhone {
         id: FakeChannel(id: id),
     };
     final node = await _start(channelKinds: channels.values.toList());
-    await channels['telegram']!.connected;
+    // The other phones have a bot there.
+    if (kind != 'accounts') await channels['telegram']!.connected;
     return (node: node, channels: channels);
   }
 

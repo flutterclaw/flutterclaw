@@ -484,9 +484,12 @@ void main() {
       await expectLater(
         accounts.connectOwn(
           name: 'Shop',
-          address: Uri.parse('http://example.com'),
+          address: Uri.parse('https://ana:secret@example.com'),
         ),
-        throwsTrouble(TroubleKind.refusedByMachine, detail: contains('https')),
+        throwsTrouble(
+          TroubleKind.refusedByMachine,
+          detail: contains('password'),
+        ),
       );
       expect(accounts.all.value.where((view) => view.isCustom), isEmpty);
     });

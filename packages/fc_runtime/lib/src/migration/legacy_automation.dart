@@ -3,7 +3,7 @@ import 'package:fc_core/fc_core.dart';
 import '../api/cron.dart';
 import '../api/refusal.dart';
 import '../services/cron/trigger_rules.dart';
-import '../tools/net/address_guard.dart';
+import '../tools/net/host_kind.dart';
 
 /// A watcher or a place of version 1: what noted that something happened.
 final class LegacySourceOfEvents {

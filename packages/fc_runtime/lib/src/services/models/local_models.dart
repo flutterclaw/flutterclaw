@@ -290,7 +290,12 @@ final class LocalModels
       name: name?.trim().isEmpty ?? true ? null : name!.trim(),
     );
     if (config == null) {
-      throw invalid('base_url', 'A provider of your own needs an address.');
+      throw invalid(
+        'base_url',
+        address == null
+            ? 'A provider of your own needs an address.'
+            : 'This company only answers at https://.',
+      );
     }
     final info = _settings.known(providerId);
     final key = apiKey?.trim() ?? '';

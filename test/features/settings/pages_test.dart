@@ -451,6 +451,44 @@ void main() {
     expect(app.navigator.place.covers.last, const AddAccountCover('openai'));
   });
 
+  testWidgets('a server that may ask for no key still misses a lost one', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      const StorageSpot(),
+      arrange: (app) {
+        app.thisPhone.accounts.all.value = [
+          for (final (name, keyEnd) in [('Mac', null), ('Studio', '3fA9')])
+            accountNamed(
+              name.toLowerCase(),
+              name,
+              isConnected: true,
+              isCustom: true,
+              auth: const {ProviderAuth.none, ProviderAuth.apiKey},
+              keyEnd: keyEnd,
+            ),
+        ];
+        app.thisPhone.state.value = PhoneReady(
+          movedIn: MigrationReport(
+            finishedAt: DateTime(2026, 3, 18),
+            counts: const MigrationCounts(agents: 2),
+            notices: [
+              for (final name in ['mac', 'studio'])
+                MigrationNotice(MigrationNoticeKind.secretMissing, {
+                  'kind': 'provider',
+                  'name': name,
+                }),
+            ],
+          ),
+        );
+      },
+    );
+    await _tap(tester, 'Moved from version 1');
+    expect(find.text('Mac needs its key again'), findsOneWidget);
+    expect(find.text('Studio needs its key again'), findsNothing);
+  });
+
   testWidgets('the old data says until when it is better kept', (tester) async {
     final app = await _open(
       tester,

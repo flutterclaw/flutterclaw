@@ -252,11 +252,34 @@ void main() {
         '+34 600 000 000',
       );
       await tester.pumpAndSettle();
+      expect(find.text(words.channelsNotPrivate), findsNothing);
       await _tap(tester, _connect);
       expect(app.thisPhone.channels.settings['signal'], {
         'url': 'http://192.168.1.10:8080',
         'number': '+34600000000',
       });
+    });
+
+    testWidgets('Signal: a server without encryption works, and that is said', (
+      tester,
+    ) async {
+      final app = channelsApp();
+      await _open(tester, app, at('signal'));
+      await tester.enterText(
+        find.byType(EditableText).at(0),
+        'http://signal.example.com:8080',
+      );
+      await tester.enterText(find.byType(EditableText).at(1), '+34600000000');
+      await tester.pumpAndSettle();
+      expect(find.text(words.channelsNotPrivate), findsOneWidget);
+      final fields = tester.widgetList<FcFieldRow>(find.byType(FcFieldRow));
+      expect(fields.map((field) => field.error), everyElement(isNull));
+      await tester.shoot('channels/not encrypted');
+      await _tap(tester, _connect);
+      expect(
+        app.thisPhone.channels.settings['signal']!['url'],
+        'http://signal.example.com:8080',
+      );
     });
 
     testWidgets('a messenger nobody wrote help for still works', (

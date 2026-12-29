@@ -60,7 +60,7 @@ Future<void> moveRestIn({
     if (!canBegin && (tries == 1 || tries > 2 * _maxTries)) {
       return writeMigrationReport(home, report);
     }
-    final lived = LivedHome.open(home, madeAt: report.finishedAt);
+    final lived = LivedHome.open(home, first: report);
     try {
       final move = _RestMove(from, lived, secrets, report, clock);
       await move.run(canBegin ? files : null);

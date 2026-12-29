@@ -54,8 +54,9 @@ The computer must listen to your network, not only to itself.
 - Ollama: start it with `OLLAMA_HOST=0.0.0.0`. It uses port 11434.
 - LM Studio: turn on serving on the local network. It uses port 1234.
 
-Plain `http` works only for addresses of your home network and of private networks such as Tailscale. Away from
-home, use [Tailscale](connect.md#from-outside-your-home) and enter the Tailscale address of the computer.
+Plain `http` is fine in your home network and in a private one such as Tailscale. Away from home, use
+[Tailscale](connect.md#from-outside-your-home) and enter the Tailscale address of the computer. A server that you rent works
+without `https` too, but others could then read your messages and the key on the way, and the app says so below the address.
 
 The app recognizes Ollama, LM Studio and llama.cpp and asks them how much a model reads at a time and whether it can
 see pictures. Where a server does not say, the app assumes 32,768 tokens. If yours loads a smaller window, long chats

@@ -9,9 +9,9 @@ import '../mcp/mcp_server_check.dart';
 import '../mcp/mcp_settings.dart';
 import '../mcp/mcp_words.dart';
 import '../services/mail/mail_settings.dart';
-import '../services/models/provider_settings.dart';
 import '../services/shared/names.dart';
 import '../services/skills/skill_hub_account.dart';
+import '../tools/net/host_kind.dart';
 import '../tools/web/web_search_tool.dart';
 import 'legacy_config.dart';
 import 'legacy_tools.dart';
@@ -133,14 +133,9 @@ final class SettingsImport {
       final canSend = others.entries.every(
         (header) => isHeader(header.key, header.value),
       );
-      // Without encryption nobody outside the home network may get a key.
-      final isSafe =
-          url.isScheme('https') ||
-          ProviderSettings.isHomeAddress(url) ||
-          token == null && others.isEmpty;
       final isClean = !SecretTransfer.isIn('$url');
       final wasOn = server.boolean('enabled') ?? true;
-      final isOn = wasOn && isSafe && isClean && canSend;
+      final isOn = wasOn && isClean && canSend;
       servers[name] = {
         'url': '${isClean ? url : url.replace(query: '')}'.replaceFirst(
           RegExp(r'\?$'),
@@ -161,10 +156,16 @@ final class SettingsImport {
           McpSettings.headersNote(url, others.keys),
         );
       }
+      if (isOn && url.isScheme('http') && !isAtHome(url)) {
+        _journal.note(MigrationNoticeKind.addressNotEncrypted, {
+          'kind': 'mcp',
+          'name': name,
+        });
+      }
       if (wasOn && !isOn) {
         _journal.note(MigrationNoticeKind.mcpServerOff, {
           'server': name,
-          'reason': isSafe && isClean ? 'headers' : 'address',
+          'reason': isClean ? 'headers' : 'address',
         });
       }
     }

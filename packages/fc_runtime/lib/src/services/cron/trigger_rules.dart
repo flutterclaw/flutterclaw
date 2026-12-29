@@ -1,6 +1,7 @@
 import '../../api/cron.dart';
 import '../../kernel/refuse.dart';
 import '../../tools/net/address_guard.dart';
+import '../../tools/net/host_kind.dart';
 
 /// Refuses a trigger that is malformed or would cost too much.
 void checkTrigger(CronTrigger trigger) {

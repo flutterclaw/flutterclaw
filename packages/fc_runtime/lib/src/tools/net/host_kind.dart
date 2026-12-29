@@ -77,9 +77,16 @@ HostKind kindOfHost(String host, {HostPlace place = HostPlace.certain}) {
   // The rest of `arpa` holds the records about addresses, and no machines.
   final isHome = labels.last == 'arpa'
       ? name.endsWith('.home.arpa')
-      : localEndings.contains(labels.last) || _endingsAtHome.any(name.endsWith);
+      : localEndings.contains(labels.last) ||
+            name == _router ||
+            _endingsAtHome.any(name.endsWith);
   return isHome ? HostKind.home : HostKind.public;
 }
+
+/// Whether [url] is in the network of the user, as far as its spelling tells:
+/// on this phone, at home or in the VPN. Certificates are rare there, and what
+/// is sent does not go over the internet.
+bool isAtHome(Uri url) => kindOfHost(url.host) != HostKind.public;
 
 /// [host] for a person: with the usual form of an address behind an unusual one.
 String shownHost(String host) {
@@ -169,5 +176,8 @@ const Set<String> _otherNamesOfLoopback = {
 
 /// More names that always mean a machine at home or in the VPN.
 const List<String> _endingsAtHome = [
-  '.home', '.localdomain', '.fritz.box', '.ts.net', //
+  '.home', '.localdomain', '.$_router', '.ts.net', //
 ];
+
+/// What the routers of one maker call themselves, and the network behind them.
+const String _router = 'fritz.box';

@@ -331,8 +331,8 @@ void main() {
   ) async {
     final app = _app();
     await app.pump(tester, at: _add('ollama'), look: tall);
-    await _type(tester, 'http://example.com/v1');
-    expect(find.text(words.accountsAddressNotPrivate), findsOneWidget);
+    await _type(tester, 'https://ana:secret@example.com/v1');
+    expect(find.text(words.accountsAddressPassword), findsOneWidget);
     expect(_canConnect(tester), isFalse);
     await _type(tester, 'localhost:11434/v1');
     expect(find.text(words.accountsAddressLoopback), findsOneWidget);
@@ -348,6 +348,21 @@ void main() {
     // It was taken by its whole address, but it listed nothing to choose.
     expect(find.text(words.accountsNoModels), findsOneWidget);
     expect(find.text(words.accountsReady), findsNothing);
+  });
+
+  testWidgets('a rented server works without encryption, and that is said', (
+    tester,
+  ) async {
+    final app = _app();
+    await app.pump(tester, at: _add('ollama'), look: tall);
+    await _type(tester, 'http://8.8.8.8:8000/v1');
+    expect(find.text(words.accountsAddressNotPrivate), findsOneWidget);
+    // Advice, and not a mistake.
+    final field = find.widgetWithText(FcFieldRow, words.accountsAddressLabel);
+    expect(tester.widget<FcFieldRow>(field).error, isNull);
+    await tester.shoot('accounts/not encrypted');
+    await _tap(tester, _connect);
+    expect(app.thisPhone.calls, contains('connect http://8.8.8.8:8000/v1'));
   });
 
   testWidgets('does not say a server lists no model while it is asked', (
@@ -569,6 +584,14 @@ void main() {
       await _type(tester, 'http://192.168.1.30:11434/v1');
       expect(find.text(words.accountsServerMoved), findsOneWidget);
       expect(find.text(words.accountsServerKeyAgain), findsOneWidget);
+      await _type(tester, 'http://8.8.8.8:11434/v1');
+      expect(
+        find.text(
+          '${words.accountsServerMoved}\n${words.accountsAddressNotPrivate}',
+        ),
+        findsOneWidget,
+      );
+      await _type(tester, 'http://192.168.1.30:11434/v1');
       await _type(tester, 'Studio', field: 1);
       await _tap(tester, find.text(words.appSave));
       expect(

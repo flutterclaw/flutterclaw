@@ -99,7 +99,6 @@ void main() {
     await _tap(tester, find.text(words.servicesSearchOwn));
     final save = find.widgetWithText(FcButton, words.appSave);
     for (final (typed, problem) in [
-      ('http://search.example.com', words.servicesNotPrivate),
       ('https://a:b@search.example.com', words.servicesPassword),
       ('https://search.example.com?q=x', words.servicesSearchOnlyServer),
     ]) {
@@ -108,8 +107,18 @@ void main() {
       expect(find.text(problem), findsOneWidget, reason: typed);
       expect(tester.widget<FcButton>(save).onPressed, isNull, reason: typed);
     }
+    // This one works, and what it means is below the field.
+    await tester.enterText(
+      find.byType(EditableText),
+      'http://search.example.com',
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining(words.servicesNotPrivate), findsOneWidget);
+    expect(tester.widget<FcFieldRow>(find.byType(FcFieldRow)).error, isNull);
+    expect(tester.widget<FcButton>(save).onPressed, isNotNull);
     await tester.enterText(find.byType(EditableText), '192.168.1.10:8888');
     await tester.pumpAndSettle();
+    expect(find.textContaining(words.servicesNotPrivate), findsNothing);
     await _tap(tester, save);
     expect(app.thisPhone.calls.first, 'search server http://192.168.1.10:8888');
     expect(find.text('192.168.1.10'), findsOneWidget);
