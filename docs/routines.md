@@ -61,8 +61,8 @@ remembers it. The page of the routine shows the last look, the last time it happ
   (`cron.event_runs_per_day`), and routines that set each other off stop after five in a row.
 
 **The heartbeat of version 1** is a routine too. Take the example **Look around every 30 minutes**: the agent does
-what is due in `HEARTBEAT.md` of its workspace, one task in each line. That asks your AI provider 48 times a day. Choose longer
-intervals to pay less. While there is no task in the file, nothing is asked.
+what is due in `HEARTBEAT.md` of its workspace, one task in each line. That asks your AI provider 48 times a day, also when there is
+nothing to do. Choose longer intervals to pay less. One that came from version 1 asks nothing while there is no task in the file.
 
 ## What "on time" means
 
@@ -93,8 +93,9 @@ Nobody is there to say yes, so a routine can do less than a chat.
 - After it has read a page or a mail, it opens only addresses that you wrote into the task or that it found on a page or
   in a search. What it left out is on the page of the routine.
 - After that it also sends only to whom you chose: the chat its results go to, you, people and groups you let in, and
-  whoever you name in the task. Write the whole address of a web service into the task. So no page can have something
-  sent to somebody else. Email it does not send any more in that run.
+  whoever you name in the task. Write the number or the messenger with the name, such as `telegram:Ana`, and the whole address
+  of a web service, a link or a site on which it fills in something. So no page can have something sent to somebody else.
+  Email it does not send any more in that run.
 - Routines of version 1 may do what they did there, because that version never asked. You see it under **May do without
   asking** and can turn it off.
 - On Android it can use other apps, only those you choose under **Other apps it may use**, and it
@@ -125,7 +126,7 @@ Cron expressions have five parts: minute, hour, day, month and weekday. `30 7 * 
 | It ran late | See above. On Android, set the battery use of FlutterClaw to unrestricted |
 | **Last run was skipped** | The phone could not run it in time, or the run before was still going |
 | The result says something was not allowed | Allow it under **May do without asking**, as above |
-| It was not allowed to write to somebody | Name them in the task, with the address or the number |
+| It was not allowed to write to somebody | Name them in the task, with the number, the address or `telegram:Ana` |
 | It does not know what you mean | Write the task again with all it needs to know |
 | It is paused | It failed five times. Open the history, fix the cause, choose **Resume** |
 | **Can't notice it right now** | Open the routine: its page says why, and for a place offers to allow the location |

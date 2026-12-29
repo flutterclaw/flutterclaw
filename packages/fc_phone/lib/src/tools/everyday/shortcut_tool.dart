@@ -19,6 +19,7 @@ final class RunShortcutTool extends PhoneTool {
       isAvailable: refusal == null,
       unavailableReason: refusal,
       isOwnerOnly: true,
+      recipients: const {'': HostRecipient.name('name')},
       // Only an iPhone has this tool, and people ask there for what agents do on
       // Android.
       note:

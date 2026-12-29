@@ -79,10 +79,13 @@ class _MaySectionState extends ConsumerState<MaySection> {
       wanted: {...refused, ...widget.needed, ..._first, ...widget.may},
     );
     final names = {for (final tool in tools) tool.name};
+    final abilities = ref.watch(phoneProvider).abilities;
     // Allowed once, and no longer among the tools: it can still be taken back.
     final gone = [
       for (final name in {..._first, ...widget.may})
-        if (!names.contains(name) && appIn(name) == null)
+        if (!names.contains(name) &&
+            appIn(name) == null &&
+            MayTool.isPossible(name, abilities))
           MayTool.former(name, all),
     ];
     bool isAllowed(MayTool tool) =>

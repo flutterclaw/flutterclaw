@@ -615,12 +615,16 @@ all of this off, except for the last sentence.
 "Search the news and send them to Ana" and "read the page, then post it to my address" are what routines are for, and nobody
 is there to ask. So a permission of a routine holds after it has read text of others, whether it comes from a
 switch on its page, from the toolsets on its card or [from version 1](migration.md#what-routines-may-go-on-to-do). But who gets something never
-comes from that text (`NamesRecipients`, `RoutineRecipients`):
+comes from that text (`NamesRecipients`, for tools of the phone `HostTool.recipients`, and `RoutineRecipients`):
 
 | Tool | Goes on for |
 |---|---|
-| `send_message` | the chat its results go to, the chats with the user, people and groups that are let in (`allow_from`, `groups`), and whoever its task names: by name, by id or by phone number |
+| `send_message` | the chat its results go to, the chats with the user, people and groups that are let in (`allow_from`, `groups`), and whoever its task names: by id, by phone number, or by name together with the messenger (`telegram:Ana`). A name alone is not enough, because the others choose theirs and could be called "News" |
 | `http_request`, to send | addresses that the user has given: in the task, in what the agent reads at the beginning or in a skill, and sites that are allowed for good. A link on a page does not count here, although it may be opened |
+| `media`, `play_url` | addresses that anybody has written in this run, also a page: it only loads them, as reading a page does |
+| `open`, `url` | addresses and links into apps that the user has given or allowed as above. No intents: they can hold anything for any app |
+| `run_shortcut` | shortcuts whose name is in its task |
+| `browser_act` | sites of which an address stands in its task, and never those of messengers |
 | A tool of an MCP server | the tool as it was allowed. For a toolset on the card, that is as the server described it then |
 
 Everything else is refused as before, and so is [sending email](mail.md#the-tool). The answer tells the agent whom it may write to, and that the user can put the
@@ -763,7 +767,8 @@ a summary change nothing.
 
 No question is needed for a page above a given one, up to the start page of its site, for
 an address that differs from a given one in one number of up to three digits, and for a
-site that the user has allowed. Another subdomain is another site. `https` and `http`, a
+site that the user has allowed. A link into an app that names no site, such as `spotify:playlist:…`, needs none if the user has
+written exactly that. Another subdomain is another site. `https` and `http`, a
 `www.` and the way characters are written make no difference.
 
 | What | Asks about |
@@ -863,7 +868,7 @@ shortened by us, so other clients get all of it too. More than 20,000 characters
 (`ToolActionSummary.standsAfterStrangers`): every page is such text, so it would never count
 otherwise. The card says so. It means that a page of that site can talk the agent into another
 script there, with what the user can do on that site. In routines only what has been allowed in this
-way happens. On the pages of WhatsApp, Telegram, Discord, Slack and Signal there is no "Always".
+way happens, and for `browser_act` [what its page allows](#what-a-routine-sends-after-text-of-others). On the pages of WhatsApp, Telegram, Discord, Slack and Signal there is no "Always".
 
 **The agent reads and sets cookies for the open page only**, which includes those hidden from scripts. Keys and
 tokens of ours are never in a page.

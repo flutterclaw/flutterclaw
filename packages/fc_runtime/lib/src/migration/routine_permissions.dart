@@ -1,4 +1,5 @@
 import 'package:fc_core/fc_core.dart';
+import 'package:meta/meta.dart';
 
 import '../api/catalog.dart';
 import '../api/cron.dart';
@@ -9,14 +10,17 @@ import 'new_home.dart';
 /// and here nobody is there to ask while they run. So they get what the switches
 /// on their page stand for, where the user sees it and can take it away.
 ///
-/// What a rule of `approvals.tools` forbids stays so. Operating the apps of the
-/// phone is not in it: here the user names each app.
+/// What a rule of `approvals.tools` forbids stays so. Not in it are the operation
+/// of other apps, where the user names each app here, scripts on web pages, which
+/// could send anything anywhere, and what no routine may do, such as installing
+/// skills. `version1_routines_test.dart` in fc_phone compares it with all tools.
 final class RoutinePermissions {
   RoutinePermissions({required this._turnedOff, required this._services});
 
   /// Tools that others notice or that show something private, with those of
   /// version 1 that did the same.
-  static const Map<String, List<String>> _before = {
+  @visibleForTesting
+  static const Map<String, List<String>> before = {
     'calendar': ['calendar_list_events', 'calendar_create_event'],
     'contacts': ['contacts_search', 'contacts_create', 'contacts_update'],
     'location': ['get_location'],
@@ -30,6 +34,13 @@ final class RoutinePermissions {
     'email': ['email_read', 'email_send', 'email_folders'],
     'http_request': ['http_request'],
     'send_message': ['message', 'sessions_send'],
+    'media': ['media_play'],
+    'open': [
+      'open_external_uri', 'ui_launch_app', 'ui_launch_intent', //
+      'ui_app_intents',
+    ],
+    'run_shortcut': ['run_shortcut'],
+    'browser_act': ['web_browse'],
   };
 
   /// The tools of version 1 that were turned off.
@@ -44,7 +55,8 @@ final class RoutinePermissions {
 
   /// For [routine], which ran in version 1 or could have been turned on there.
   List<ApprovalRule> forRoutine(CronJob routine, {required DateTime now}) => [
-    for (final MapEntry(key: tool, value: before) in _before.entries)
+    for (final MapEntry(key: tool, value: before)
+        in RoutinePermissions.before.entries)
       if (!before.every(_turnedOff.contains))
         ApprovalRule.inRoutine(routine, tool, createdAt: now),
   ];

@@ -72,6 +72,8 @@ sealed class BrowserTool extends PhoneTool {
   String? get _addressArgument => null;
   String? get _textArgument => null;
 
+  Map<String, HostRecipient> get _recipients => const {};
+
   @override
   HostTool? offer(Phone phone) => phone.webViews == null
       ? null
@@ -80,6 +82,7 @@ sealed class BrowserTool extends PhoneTool {
           actionRisks: _risks,
           addressArgument: _addressArgument,
           pageTextArgument: _textArgument,
+          recipients: _recipients,
           // The pages know the accounts the owner signed in to.
           isOwnerOnly: true,
         );
