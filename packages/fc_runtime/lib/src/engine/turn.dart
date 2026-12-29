@@ -112,6 +112,19 @@ final class Turn {
   CancelToken? interruptibleCall;
   bool isRedirected = false;
 
+  /// Whether it has to come to its answer with what it has.
+  bool get isOutOfTime => _isOutOfTime;
+  bool _isOutOfTime = false;
+
+  /// The tools that run now.
+  CancelToken? toolRound;
+
+  /// Ends the tools and leaves the model one more answer.
+  void endTime() {
+    _isOutOfTime = true;
+    toolRound?.cancel(timeIsOver);
+  }
+
   /// True from the moment the end is stored. No note can be read after that.
   bool isOver = false;
 

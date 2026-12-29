@@ -70,6 +70,24 @@ void main() {
     expect(agents.all.value.single.name, 'One');
   });
 
+  test('whom the user asked for in a chat is told when it is over', () async {
+    final test = await TestPhone.start();
+    final agents = test.now.agents;
+    await test.now.accounts.connect('fake', key: 'key');
+    final ada = await agents.create(const AgentDraft(name: 'Ada'));
+    final wanted = agents.wanted.first;
+    final call = jsonEncode({
+      'calls': [
+        {
+          'name': 'agent_manage',
+          'arguments': {'action': 'switch', 'agent': 'Ada'},
+        },
+      ],
+    });
+    expect(await test.now.say('tool_call $call'), 'ok');
+    expect((await wanted).agentId, ada.id);
+  });
+
   test('two agents with one name are two agents', () async {
     final test = await TestPhone.start();
     final agents = test.now.agents;

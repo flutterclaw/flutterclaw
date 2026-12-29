@@ -224,6 +224,16 @@ final class FakeSubagents implements SubagentRunner {
   List<SubagentHandle> of(String sessionId) => handles[sessionId] ?? const [];
 
   @override
+  List<SubagentHandle> earlier(ToolContext context, {int limit = 10}) =>
+      const [];
+
+  /// Whether a helper may start others.
+  bool hasRoomBelow = true;
+
+  @override
+  bool mayStart(String sessionId) => hasRoomBelow;
+
+  @override
   Future<bool> steer(String id, String text, ToolContext context) async {
     steered.add('$id: $text');
     return true;

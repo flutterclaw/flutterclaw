@@ -386,6 +386,26 @@ phone. That helper is a session of the other agent, with its personality, memory
 and workspace, and the result comes back to the conversation that asked. What it
 may do is in [security.md](security.md).
 
+A helper starts others in the same way, three levels deep (`delegation.max_depth`).
+It never waits in its turn: the turn ends, results come as prompts, and the helper is
+done when its last one has reported. So it holds no place while it waits, all levels
+share `delegation.max_concurrent_children`, and none can block another. Whoever is
+stopped takes everybody below along.
+
+A task can have a time limit. When it is over, running tools end, the model gets one
+more call without tools to say what there is, and a minute later the turn is
+interrupted. The parent reads what was said and that the time was over. A helper that
+is done can go on with another task in the same session (`continue`), also in a later
+conversation of the owner; `action: list` shows the last ones.
+
+**Changing over.** `agent_manage` with `switch` does what `/agent` does, for the same
+people. In a messenger the setting of the channel changes. In the app the result of the
+tool names the agent (`answersNext`), and the app opens a new chat with it when the
+turn is complete and the user still looks at the chat (`PhoneAgents.wanted`).
+`call_voice` lists the voices of the account that holds [voice calls](#voice-calls) and
+writes `voice_call.voice`, which counts from the next call on. `session_search` with
+`status` tells the model, the tokens and the cost of a conversation.
+
 **Files from the web.** `web_download` saves a file into the workspace, under
 `downloads/` when no path is given: at most 50 MB, 10 MB over mobile data, and it
 never replaces a file or writes the instructions of the agent. A tool of the
@@ -544,6 +564,10 @@ current one starts, so a crash can lose a run but never repeats one. Runs missed
 while the phone was off or almost empty become a single one. After five failures in
 a row the job is paused and the user is told.
 
+A run that gives work to helpers goes on until the last of them has reported, and the
+answer to that report is its result; what the agent says in between is delivered nowhere. A run that
+ends in another way takes its helpers along.
+
 A run can be stopped (`CronService.cancel`). A job says who changed it last, and its
 runs count as unread until somebody opens their session or calls `markRead`. A result
 that goes to a messenger is read there.
@@ -622,7 +646,8 @@ advice to give what must be on time to an agent on a machine that is always on.
 | `memory.memory_enabled`, `memory.user_profile_enabled` | true | |
 | `memory.flush_min_turns` | 6 | Messages of the user in the replaced part from which on the memory is updated before a summary; 0 for never |
 | `memory.memory_char_limit`, `memory.user_char_limit` | 2200, 1375 | |
-| `delegation.max_concurrent_children` | 2 | |
+| `delegation.max_concurrent_children` | 2 | Of all levels together |
+| `delegation.max_depth` | 3 | 1 to 3; with 1, helpers start no others |
 | `web.search_backend` | `auto` | |
 | `web.searxng_url` | none | Address of a SearXNG server |
 | `web.local_hosts` | `[]` | Hosts of the home network, with or without a port, that the browser and downloads of the agents may reach. All other private addresses are refused |

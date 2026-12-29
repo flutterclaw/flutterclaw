@@ -163,7 +163,7 @@ descriptions are the ones the agent reads.
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
 | `clarify` | Ask the user when you need a decision. | runs | never |  |
-| `delegate_task` | Give parts of the work to subagents. | runs | never |  |
+| `delegate_task` | Give parts of the work to subagents. | runs | runs |  |
 | `todo_list` | Keep a list of tasks for work with three or more steps. | runs | runs |  |
 
 ### Routines

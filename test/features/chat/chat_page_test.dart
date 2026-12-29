@@ -462,4 +462,36 @@ void main() {
     await app.pump(tester, at: chatAt(newChat()), look: AppLooks.material);
     expect(find.text('Get to know me'), findsNothing);
   });
+
+  group('the user asks for another agent', () {
+    testWidgets('and a new chat with it opens', (tester) async {
+      final chat = app.chatNamed('Trip to Lisbon');
+      await app.pump(tester, at: chatAt(chat.ref), look: AppLooks.material);
+      final other = app.machine.agents.all.value.firstWhere(
+        (agent) => agent.id != chat.ref.agentId,
+      );
+      app.thisPhone.agents.wishes.add((
+        chatId: chat.ref.chatId,
+        agentId: other.id,
+      ));
+      await tester.play(const Duration(seconds: 1));
+      final spot =
+          app.navigator.place.trailOf(Destination.chats).last as ChatSpot;
+      expect(spot.chat.isUnborn, isTrue);
+      expect(spot.chat.agentId, other.id);
+    });
+
+    testWidgets('in another chat, and this one stays', (tester) async {
+      final chat = app.chatNamed('Trip to Lisbon');
+      await app.pump(tester, at: chatAt(chat.ref), look: AppLooks.material);
+      app.thisPhone.agents.wishes.add((
+        chatId: 'elsewhere',
+        agentId: app.machine.agents.all.value.last.id,
+      ));
+      await tester.play(const Duration(seconds: 1));
+      expect(app.navigator.place.trailOf(Destination.chats), [
+        ChatSpot(chat.ref),
+      ]);
+    });
+  });
 }

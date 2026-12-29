@@ -11,6 +11,7 @@ import '../../api/session.dart';
 import '../../tools/agent/agent_reference.dart';
 import '../../tools/terminal/shell_access.dart';
 import '../shared/text.dart';
+import 'answering_agent.dart';
 import 'model_commands.dart';
 import 'sandbox_command.dart';
 import 'slash_command.dart';
@@ -81,15 +82,8 @@ Future<CommandOutcome> chooseAgent(CommandCall call, {String? name}) async {
       call.say('{name} already answers here.', {'name': agent.name}),
     );
   }
-  final channel = kernel.channels?.channels
-      .where((channel) => channel.id == session.source)
-      .firstOrNull;
-  if (channel != null && session.chatId != null) {
-    await kernel.config.patch({
-      'channels': {
-        channel.id: {'agent': agent.isDefault ? null : agent.id},
-      },
-    });
+  if (messengerOf(kernel, session) case final channel?) {
+    await letAnswerIn(kernel, channel, agent);
     return CommandReply(
       call.say(
         '{name} now answers on {channel}. Write your next message to it.',

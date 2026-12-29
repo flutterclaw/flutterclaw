@@ -20,9 +20,9 @@ final class Origin {
 Origin originOf(Kernel kernel, Principal by, String? sessionId) {
   var principal = by;
   var session = sessionId;
-  // Subagents cannot start others, so the parent is one step away. The limit
-  // only guards against a damaged database.
-  for (var step = 0; step < 4; step++) {
+  // Subagents start others, a few levels deep. The limit only guards against a
+  // damaged database.
+  for (var step = 0; step < 8; step++) {
     if (principal.surface != Surface.subagent) {
       return Origin(
         principal.surface,
