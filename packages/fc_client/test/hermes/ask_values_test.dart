@@ -27,6 +27,7 @@ void main() {
       'tool_content': 'Hi',
       'can_be_undone': true,
       'covers': 'preparing text messages to +49 30 1',
+      'goes_on_in_app': true,
       'why': '"Session" and "always" would cover: preparing text messages',
       'effect': {
         'action': 'draft',
@@ -41,6 +42,7 @@ void main() {
     expect(ask.recipients, ['+49 30 1 (Vera)']);
     expect(ask.canBeUndone, isTrue);
     expect(ask.alwaysCovers, 'preparing text messages to +49 30 1');
+    expect(ask.goesOnInApp, isTrue);
     // It would say the same again.
     expect(ask.reason, isNull);
   });
@@ -57,6 +59,7 @@ void main() {
       },
     });
     expect(ask.subject, ApprovalSubject.message);
+    expect(ask.goesOnInApp, isFalse);
     expect(ask.content, isNull);
     expect(ask.reason, 'Sending mail needs your OK');
     expect(ask.canBeUndone, isFalse);

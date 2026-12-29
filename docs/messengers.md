@@ -146,6 +146,9 @@ both off.
 A Slack app that was created earlier may not add reactions yet. Add the `reactions:write` scope under **OAuth &
 Permissions** and install the app again.
 
+When your agent needs you on a web page, to sign in for example, it says so in the chat, and your phone shows a
+notification. Open the app and tap **Open the page**. That works for five minutes, and not from the chat.
+
 ## Voice notes, files and pictures
 
 - **Voice notes** are written down, and your agent answers what you said. An

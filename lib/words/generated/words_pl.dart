@@ -2820,6 +2820,14 @@ class WordsPl extends Words {
   String get askScreenOpen => 'Open FlutterClaw';
 
   @override
+  String askNeedsYou(String agent) {
+    return '$agent needs you on a web page';
+  }
+
+  @override
+  String get askOpenPage => 'Open the page';
+
+  @override
   String bootVoice(int number) {
     return 'Głos $number';
   }

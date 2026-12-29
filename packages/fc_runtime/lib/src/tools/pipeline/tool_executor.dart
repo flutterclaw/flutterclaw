@@ -77,8 +77,12 @@ final class ToolExecutor {
         '${reason == null ? '' : ' $reason'}',
       );
     }
-    if (tool.needsForegroundFor(arguments) &&
-        !_kernel.host.status.isForeground) {
+    final needsApp = tool.needsForegroundFor(arguments);
+    final mayWait =
+        needsApp &&
+        descriptor.waitsForUser &&
+        _kernel.interactions.canAsk(context.principal);
+    if (needsApp && !mayWait && !_isInApp) {
       return _refused(
         '${tool.name} only works while the app is open on the screen of the '
         'phone. Ask the user to open it.',
@@ -119,7 +123,17 @@ final class ToolExecutor {
       CallRefused() || CallNeedsLookUp() => descriptor.risk,
     };
     if (decision is CallNeedsApproval) {
-      final refusal = await _approver.settle(decision, tool, context, _policy);
+      final refusal = await _approver.settle(
+        decision,
+        tool,
+        context,
+        _policy,
+        goesOnInApp: mayWait,
+      );
+      if (refusal != null) return refusal;
+      context.cancel.throwIfCancelled();
+    } else if (mayWait && !_isInApp) {
+      final refusal = await _approver.invite(tool, arguments, context, risk);
       if (refusal != null) return refusal;
       context.cancel.throwIfCancelled();
     }
@@ -186,6 +200,8 @@ final class ToolExecutor {
       isRepetition: isRepetition,
     );
   }
+
+  bool get _isInApp => _kernel.host.status.isForeground;
 
   Future<ToolResult> _runGuarded(
     Tool tool,

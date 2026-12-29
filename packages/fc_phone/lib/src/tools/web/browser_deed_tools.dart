@@ -126,13 +126,15 @@ final class BrowserAskUserTool extends BrowserTool {
     'browser_ask_user',
     'Shows the page to the user on the phone, who does what only they may do: '
         'sign in, type a password or a card number, solve a captcha. Returns '
-        'the page after that. Tell them first what you need.',
+        'the page after that. When they are not in the app they are told, and the '
+        'call waits for them.',
     schema(
       {'reason': string('What they should do, in one sentence')},
       required: ['reason'],
     ),
     risk: ToolRisk.write,
     needsForeground: true,
+    waitsForUser: true,
     timeout: const Duration(minutes: 15),
   );
 

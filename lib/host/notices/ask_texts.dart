@@ -36,7 +36,9 @@ final class AskTexts {
   /// What an agent wants, shortened when it is too long.
   ({String title, String body}) textOf(Ask ask, String agent) => switch (ask) {
     final ApprovalAsk ask => (
-      title: _words.wants(agent, deedOfAsk(ask), tool: ask.toolName),
+      title: ask.goesOnInApp
+          ? _words.askNeedsYou(agent)
+          : _words.wants(agent, deedOfAsk(ask), tool: ask.toolName),
       body: shortened(_whole(ask)),
     ),
     QuestionAsk(:final questions) => (
@@ -55,7 +57,9 @@ final class AskTexts {
     required bool isLocked,
   }) => switch (ask) {
     final ApprovalAsk ask => [
+      // What goes on in the app is allowed there, where a tap leads.
       if (ask.choices.contains(ApprovalChoice.once) &&
+          !ask.goesOnInApp &&
           showsContent &&
           _isAllThere(ask))
         noticeButton(

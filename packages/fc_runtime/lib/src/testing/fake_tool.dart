@@ -15,6 +15,8 @@ final class FakeTool extends Tool {
     String toolset = 'files',
     JsonMap parameters = const {'type': 'object', 'properties': {}},
     Duration timeout = const Duration(minutes: 2),
+    bool needsForeground = false,
+    bool waitsForUser = false,
     this.scope,
     Future<ToolResult> Function(JsonMap arguments, ToolContext context)?
     handler,
@@ -29,6 +31,8 @@ final class FakeTool extends Tool {
          isParallelSafe: isParallelSafe,
          hasUntrustedOutput: hasUntrustedOutput,
          timeout: timeout,
+         needsForeground: needsForeground,
+         waitsForUser: waitsForUser,
        );
 
   @override

@@ -242,7 +242,7 @@ Future<CommandOutcome> _answer(CommandCall call, ApprovalChoice choice) async {
   }
   if (choice != ApprovalChoice.deny &&
       call.by.surface == Surface.directMessage &&
-      open.single.typedCode != null) {
+      (open.single.typedCode != null || open.single.goesOnInApp)) {
     return commandError(call.say('This can only be allowed in the app.'));
   }
   for (final prompt in open) {

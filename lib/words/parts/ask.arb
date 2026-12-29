@@ -133,5 +133,18 @@
   "askScreenOpen": "Open FlutterClaw",
   "@askScreenOpen": {
     "description": "Button above other apps, under a question of an agent. The app shows all of the question and has more answers"
+  },
+  "askNeedsYou": "{agent} needs you on a web page",
+  "@askNeedsYou": {
+    "description": "Title of a card and of a notification. The agent cannot go on by itself: the user has to sign in on a page, for example, which opens in the app",
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "askOpenPage": "Open the page",
+  "@askOpenPage": {
+    "description": "Button of askNeedsYou. The page opens right away, and the user does there what the agent has asked for"
   }
 }

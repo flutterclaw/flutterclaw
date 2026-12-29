@@ -92,13 +92,15 @@ final class ApprovalDecision {
 /// the open prompts.
 abstract interface class PromptGate {
   /// Opens an approval prompt and waits for the answer. Denied at once when
-  /// nobody can answer, and at the deadline.
+  /// nobody can answer, and at the deadline. With [goesOnInApp] it can only be
+  /// allowed while the app is on the screen, as in [ApprovalPrompt].
   Future<ApprovalDecision> askApproval(
     ToolContext context, {
     required ToolDescriptor tool,
     required ToolActionSummary action,
     required ToolRisk risk,
     required List<ApprovalChoice> choices,
+    bool goesOnInApp = false,
   });
 
   /// Opens a question and waits. Null when it was not answered in time or

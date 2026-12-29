@@ -162,6 +162,33 @@ void main() {
     expect(mac.calls, ['decide once']);
   });
 
+  testWidgets('a page only the user can go on with opens from the card', (
+    tester,
+  ) async {
+    const ask = ApprovalAsk(
+      id: 'p1',
+      chat: _chat,
+      subject: ApprovalSubject.webRequest,
+      toolName: 'browser_ask_user',
+      action: 'Show you a web page\nSite: shop.example\nReason: Sign in',
+      content: 'Reason: Sign in',
+      site: 'shop.example',
+      explanation:
+          'The page opens on your screen. There you do what only you may do.',
+      goesOnInApp: true,
+    );
+    final mac = _mac()..addAsk(ask);
+    final app = TestApp(others: [mac]);
+    await app.pump(tester, home: _page([const AskCard(ask)]), picture: true);
+    expect(find.text('Vera needs you on a web page'), findsOneWidget);
+    expect(find.textContaining('shop.example'), findsOneWidget);
+    expect(find.text('Allow once'), findsNothing);
+    await tester.shoot('cards/page');
+    await tester.tap(find.text('Open the page'));
+    await tester.pumpAndSettle();
+    expect(mac.calls, ['decide once']);
+  });
+
   testWidgets('says what is allowed for good before it is', (tester) async {
     final mac = _mac()..addAsk(_asks.first);
     final app = TestApp(others: [mac]);

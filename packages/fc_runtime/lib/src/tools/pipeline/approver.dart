@@ -5,8 +5,10 @@ import 'package:logging/logging.dart';
 import '../../api/interaction.dart';
 import '../../api/tool.dart';
 import '../../kernel/kernel.dart';
+import '../../kernel/ports.dart';
 import '../policy/call_decision.dart';
 import '../policy/tool_policy.dart';
+import '../tool_traits.dart';
 import 'small_model.dart';
 import 'untrusted.dart';
 
@@ -24,9 +26,11 @@ final class Approver {
     CallNeedsApproval request,
     Tool tool,
     ToolContext context,
-    ToolPolicy policy,
-  ) async {
+    ToolPolicy policy, {
+    bool goesOnInApp = false,
+  }) async {
     if (request.mayBeReviewed &&
+        !goesOnInApp &&
         request.plainAction.length <= _maxReviewed &&
         await _isHarmless(request, tool, context)) {
       return null;
@@ -37,6 +41,7 @@ final class Approver {
       action: request.action,
       risk: request.risk,
       choices: request.choices,
+      goesOnInApp: goesOnInApp,
     );
     if (decision.isAllowed) {
       policy.remember(
@@ -49,23 +54,47 @@ final class Approver {
       );
       return null;
     }
-    return ToolResult.error(switch (decision.settledBy) {
-      PromptSettledBy.answer =>
-        'The user did not allow this action, so it was not done. Do not try '
-            'it again, and do not try to reach the same goal in another way. '
-            'Go on without it or ask the user what they want.',
-      PromptSettledBy.timeout =>
-        'Nobody answered the request for approval in time, so the action was '
-            'not done. Do not try it again in this turn. Tell the user what '
-            'is waiting for them.',
-      PromptSettledBy.stop =>
-        'The turn was stopped before the action was approved, so it was not '
-            'done.',
-      PromptSettledBy.policy =>
-        'This action needs the approval of the owner, who cannot be asked '
-            'from here, so it was not done. Do not try it again.',
-    }, wasExecuted: false);
+    return _notAllowed(decision);
   }
+
+  /// Asks the user to come to the app, where a call that needs no permission
+  /// goes on. Returns null when they are there.
+  Future<ToolResult?> invite(
+    Tool tool,
+    JsonMap arguments,
+    ToolContext context,
+    ToolRisk risk,
+  ) async {
+    final decision = await _kernel.gate.askApproval(
+      context,
+      tool: tool.descriptor,
+      action: tool is LooksUpCalls
+          ? await (tool as LooksUpCalls).lookUp(arguments, context)
+          : tool.describe(arguments, context.say),
+      risk: risk,
+      choices: const [],
+      goesOnInApp: true,
+    );
+    return decision.isAllowed ? null : _notAllowed(decision);
+  }
+
+  static ToolResult _notAllowed(ApprovalDecision decision) =>
+      ToolResult.error(switch (decision.settledBy) {
+        PromptSettledBy.answer =>
+          'The user did not allow this action, so it was not done. Do not try '
+              'it again, and do not try to reach the same goal in another way. '
+              'Go on without it or ask the user what they want.',
+        PromptSettledBy.timeout =>
+          'Nobody answered the request for approval in time, so the action was '
+              'not done. Do not try it again in this turn. Tell the user what '
+              'is waiting for them.',
+        PromptSettledBy.stop =>
+          'The turn was stopped before the action was approved, so it was not '
+              'done.',
+        PromptSettledBy.policy =>
+          'This action needs the approval of the owner, who cannot be asked '
+              'from here, so it was not done. Do not try it again.',
+      }, wasExecuted: false);
 
   /// Whether a second model is sure that the user would not mind. Any doubt or
   /// failure means that the user is asked.

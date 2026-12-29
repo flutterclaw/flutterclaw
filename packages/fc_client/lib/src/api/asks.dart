@@ -68,6 +68,7 @@ final class ApprovalAsk extends Ask {
     this.choices = const [ApprovalChoice.once, ApprovalChoice.deny],
     this.alwaysCovers,
     this.items = const [],
+    this.goesOnInApp = false,
   });
 
   final ApprovalSubject subject;
@@ -120,6 +121,11 @@ final class ApprovalAsk extends Ask {
 
   /// Several things that are asked together. Empty for a single one.
   final List<ApprovalItem> items;
+
+  /// Whether what is allowed appears in the app on the phone where the agent
+  /// runs, where the user does the rest. The phone takes a yes only while the
+  /// app is on its screen.
+  final bool goesOnInApp;
 }
 
 @immutable

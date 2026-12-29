@@ -150,7 +150,10 @@ final class Questions {
     switch (asked.shown!.buttons[event.value]) {
       case final ApprovalChoice choice:
         if (await _approve(asked, choice) == _Reply.onlyForApp) {
-          await _tell(asked.origin.target, onlyForApp(_runtime.say));
+          await _tell(
+            asked.origin.target,
+            whyNotHere(asked.prompt as ApprovalPrompt, _runtime.say),
+          );
         }
       case final String answer:
         await _answer(asked, answer);
@@ -262,7 +265,7 @@ final class Questions {
       case _Reply.tooLate:
         return _runtime.say('It is too late for that.');
       case _Reply.onlyForApp:
-        return onlyForApp(_runtime.say);
+        return whyNotHere(prompt, _runtime.say);
       case _Reply.taken:
         break;
     }
@@ -282,6 +285,9 @@ final class Questions {
     ApprovalChoice choice,
     String? code,
   ) {
+    if (choice != ApprovalChoice.deny && prompt.goesOnInApp) {
+      return goesOnInApp(_runtime.say);
+    }
     final needed = prompt.typedCode;
     if (needed == null ||
         prompt.isOnlyForApp ||

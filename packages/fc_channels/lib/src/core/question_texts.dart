@@ -19,16 +19,17 @@ String approvalText(
   );
   final fence = _fenceFor(action);
   final offersAlways =
-      !prompt.isOnlyForApp && prompt.choices.contains(ApprovalChoice.always);
+      prompt.canBeAllowedInChats &&
+      prompt.choices.contains(ApprovalChoice.always);
   return [
-    say('May I do this?'),
+    prompt.goesOnInApp ? say('I need you for this:') : say('May I do this?'),
     '$fence\n$action\n$fence',
     if (prompt.explanation.trim().isNotEmpty) prompt.explanation.trim(),
     if (prompt.scopeLabel case final label?
         when offersAlways && label.isNotEmpty)
       say('“Always” also allows: {label}', {'label': label}),
-    if (prompt.isOnlyForApp) ...[
-      onlyForApp(say),
+    if (!prompt.canBeAllowedInChats) ...[
+      whyNotHere(prompt, say),
       if (!hasButtons) say('To refuse, answer with /deny.'),
     ] else if (!hasButtons)
       switch (prompt.typedCode) {
@@ -46,6 +47,15 @@ String approvalText(
       },
   ].join('\n\n');
 }
+
+/// Why nobody can allow [prompt] in a chat.
+String whyNotHere(ApprovalPrompt prompt, Phrases say) =>
+    prompt.goesOnInApp ? goesOnInApp(say) : onlyForApp(say);
+
+String goesOnInApp(Phrases say) => say(
+  'Open FlutterClaw on the phone where I run. It waits for you there, and it '
+  'cannot be done in this chat.',
+);
 
 /// Why a chat cannot allow anything while an agent could be the one who taps
 /// there.

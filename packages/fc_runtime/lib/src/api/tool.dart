@@ -56,6 +56,7 @@ final class ToolDescriptor {
     this.isParallelSafe = false,
     this.hasUntrustedOutput = false,
     this.needsForeground = false,
+    this.waitsForUser = false,
     this.timeout = const Duration(minutes: 2),
     this.surfaces,
     this.pathArguments = const [],
@@ -72,6 +73,7 @@ final class ToolDescriptor {
     isParallelSafe: json.flag('parallel'),
     hasUntrustedOutput: json.flag('untrusted'),
     needsForeground: json.flag('foreground'),
+    waitsForUser: json.flag('waits'),
     timeout: Duration(milliseconds: json.integer('timeout_ms') ?? 120000),
     surfaces: json['surfaces'] == null
         ? null
@@ -108,6 +110,10 @@ final class ToolDescriptor {
 
   /// Whether the app must be on screen.
   final bool needsForeground;
+
+  /// Whether a call that [needsForeground] asks the user to come when the app is
+  /// not on screen, instead of being refused.
+  final bool waitsForUser;
   final Duration timeout;
 
   /// Surfaces that may use the tool. Null leaves it to the policy.
@@ -130,6 +136,7 @@ final class ToolDescriptor {
     'parallel': isParallelSafe,
     'untrusted': hasUntrustedOutput,
     'foreground': needsForeground,
+    'waits': waitsForUser,
     'timeout_ms': timeout.inMilliseconds,
     'surfaces': surfaces == null ? null : [for (final s in surfaces!) s.name],
     'paths': pathArguments,

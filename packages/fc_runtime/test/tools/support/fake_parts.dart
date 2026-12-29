@@ -151,8 +151,11 @@ final class FakeGate implements PromptGate {
     required ToolActionSummary action,
     required ToolRisk risk,
     required List<ApprovalChoice> choices,
+    bool goesOnInApp = false,
   }) async {
-    requests.add(ApprovalRequest(tool, action, risk, choices));
+    requests.add(
+      ApprovalRequest(tool, action, risk, choices, goesOnInApp: goesOnInApp),
+    );
     return await onAsk?.call() ?? decision;
   }
 
@@ -176,12 +179,19 @@ final class FakeGate implements PromptGate {
 }
 
 final class ApprovalRequest {
-  const ApprovalRequest(this.tool, this.action, this.risk, this.choices);
+  const ApprovalRequest(
+    this.tool,
+    this.action,
+    this.risk,
+    this.choices, {
+    this.goesOnInApp = false,
+  });
 
   final ToolDescriptor tool;
   final ToolActionSummary action;
   final ToolRisk risk;
   final List<ApprovalChoice> choices;
+  final bool goesOnInApp;
 }
 
 final class FakeSubagents implements SubagentRunner {

@@ -35,6 +35,8 @@ came through, and two permissions, *may approve* and *may administer*.
   give it. Other senders, groups, peers and clients without that permission cannot. Every
   client that has signed in is told who answered: the name of a client, or what the owner is
   called in a messenger. A peer is not.
+- What goes on in the app, such as a page on which the user signs in, can only be allowed while
+  the app is on the screen of the phone, see [runtime.md](runtime.md#approvals-and-questions).
 - While a turn operates other apps on the phone, who may answer depends on what the
   agent could reach there, see [The screen of the phone](#the-screen-of-the-phone).
 - The browser of an agent asks before every click and entry on the pages of WhatsApp,

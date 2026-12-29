@@ -7,6 +7,15 @@ import '../support/hermes_schemas.dart';
 import '../support/prompt_cards.dart';
 
 void main() {
+  test('what goes on in the app says so, and nothing else does', () {
+    JsonMap row({required bool goesOnInApp}) => approvalRow(
+      cardOf('browser_ask_user', goesOnInApp: goesOnInApp),
+      const Phrases(),
+    );
+    expect(row(goesOnInApp: true), containsPair('goes_on_in_app', true));
+    expect(row(goesOnInApp: false), isNot(contains('goes_on_in_app')));
+  });
+
   test('a message names its recipients in the fields of Hermes', () {
     final row = approvalRow(
       cardOf(

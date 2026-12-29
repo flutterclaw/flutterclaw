@@ -78,6 +78,7 @@ void main() {
     expect(opening.facts.site, 'example.org');
     expect(opening.facts.content, 'Address: https://example.org/a?b=c');
     expect(asking.facts.content, 'Reason: Sign in');
+    expect(asking.facts.operation, isNull);
     expect(kit.phone.called, isEmpty);
   });
 }

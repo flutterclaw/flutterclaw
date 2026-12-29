@@ -58,6 +58,7 @@ final class ApprovalPrompt extends OpenPrompt {
     this.scopeLabel,
     this.facts = const ActionFacts(),
     this.isOnlyForApp = false,
+    this.goesOnInApp = false,
     this.typedCode,
   });
 
@@ -87,11 +88,18 @@ final class ApprovalPrompt extends OpenPrompt {
   /// Everybody who may approve can still refuse.
   final bool isOnlyForApp;
 
+  /// Whether what is allowed appears in the app on this phone, where the user has
+  /// to do the rest. So nobody can allow it while the app is not on the screen.
+  final bool goesOnInApp;
+
   /// What somebody has to write in a chat with the permission. An agent operates
   /// the messengers of this phone, and could have left a message there that is
   /// sent later. The code stands only in the question, which no agent sees
   /// before it is over. Null when there is no need for it.
   final String? typedCode;
+
+  /// Whether a button or a word in a messenger is enough. Refusing it always is.
+  bool get canBeAllowedInChats => !isOnlyForApp && !goesOnInApp;
 }
 
 @immutable

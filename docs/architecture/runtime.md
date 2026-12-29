@@ -360,6 +360,15 @@ wrote. It has three seconds for that and never asks for a permission. When it
 fails or takes longer, the request shows the bare arguments and can only be allowed
 once.
 
+Some work only the user can finish, in the app: sign in on a page, or solve a captcha
+(`browser_ask_user`). A tool says so with `ToolDescriptor.waitsForUser`. When the app is not on the
+screen, such a call waits like every other question, with a notification, a card in the
+chat and in the inbox, and a message in the messenger the task came from. `goesOnInApp` marks
+the request: it can be refused from everywhere and allowed only while the app is on the
+screen of this phone, where the page then opens. It ends with the same deadline. Like every
+question it does not survive the process: the old one is closed, and the turn asks again when it goes on. A routine has nobody to wait for, so it is
+refused there, and so are all other tools that need the screen of the app.
+
 `action` is the complete text, for clients that show nothing else. Its parts are in
 `facts` as well: operation, recipients, file and change, site, place, whether it can
 be undone, and the content without the rest. Texts have a limit and say how much is
@@ -376,6 +385,7 @@ missing. Characters that hide something are written out.
 | site | `host` | |
 | place | `runs_on` | `host` |
 | can be undone | `can_be_undone`*, `effect.reversible` | |
+| goes on in the app | `goes_on_in_app`* | |
 | what "always" covers | `covers`*, `why` | `warningText` |
 
 Fields with * are our own; clients of Hermes ignore them.

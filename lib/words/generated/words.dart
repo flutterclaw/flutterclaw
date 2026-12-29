@@ -4558,6 +4558,18 @@ abstract class Words {
   /// **'Open FlutterClaw'**
   String get askScreenOpen;
 
+  /// Title of a card and of a notification. The agent cannot go on by itself: the user has to sign in on a page, for example, which opens in the app
+  ///
+  /// In en, this message translates to:
+  /// **'{agent} needs you on a web page'**
+  String askNeedsYou(String agent);
+
+  /// Button of askNeedsYou. The page opens right away, and the user does there what the agent has asked for
+  ///
+  /// In en, this message translates to:
+  /// **'Open the page'**
+  String get askOpenPage;
+
   /// Names a voice of the phone that has no name of its own for people, in the list to choose from. Voices are counted for each language
   ///
   /// In en, this message translates to:

@@ -79,15 +79,15 @@ final class AskedPrompt {
     }
 
     switch (prompt) {
-      case ApprovalPrompt(:final choices, :final isOnlyForApp):
+      case ApprovalPrompt(:final choices, :final canBeAllowedInChats):
         return [
-          if (!isOnlyForApp)
+          if (canBeAllowedInChats)
             button(
               say('Allow once'),
               ApprovalChoice.once,
               ButtonStyle.positive,
             ),
-          if (!isOnlyForApp && choices.contains(ApprovalChoice.always))
+          if (canBeAllowedInChats && choices.contains(ApprovalChoice.always))
             button(say('Always'), ApprovalChoice.always),
           button(
             say('Don’t allow'),

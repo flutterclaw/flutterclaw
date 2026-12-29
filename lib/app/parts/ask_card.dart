@@ -101,7 +101,9 @@ class _AskCardState extends ConsumerState<AskCard> {
   ) {
     final words = context.words;
     final deed = deedOfAsk(ask);
-    final title = words.wants(agent, deed, tool: ask.toolName);
+    final title = ask.goesOnInApp
+        ? words.askNeedsYou(agent)
+        : words.wants(agent, deed, tool: ask.toolName);
     if (widget.state case AskAnswered(:final choice, :final by, :final at)) {
       return FcReceipt(
         text: '${_settled(choice, by)} · ${_commandOf(ask) ?? title}',
@@ -133,6 +135,7 @@ class _AskCardState extends ConsumerState<AskCard> {
       count: widget.count,
       emoji: emoji,
       onReconnect: machine.retry,
+      allowLabel: ask.goesOnInApp ? words.askOpenPage : null,
       onAllow: () => decide(ApprovalChoice.once),
       onDeny: () => decide(ApprovalChoice.deny),
       options: [
@@ -203,7 +206,9 @@ class _AskCardState extends ConsumerState<AskCard> {
   FcPreview _preview(ApprovalAsk ask, Deed? deed) {
     final words = context.words;
     // Without the title to say the rest, only the whole text is complete.
-    final details = deed?.saysAll ?? false ? ask.content : null;
+    final details = ask.goesOnInApp || (deed?.saysAll ?? false)
+        ? ask.content
+        : null;
     final whole = words.revealed(ask.action);
     final path = switch (ask.path) {
       final path? when path != ask.action => words.revealed(path),
@@ -231,12 +236,14 @@ class _AskCardState extends ConsumerState<AskCard> {
     }
     // The words of our own tools are written for people. What an unknown tool
     // is given is shown as it is.
-    final isInWords = switch (ask.subject) {
-      ApprovalSubject.phone ||
-      ApprovalSubject.message ||
-      ApprovalSubject.other => deed != null,
-      _ => false,
-    };
+    final isInWords =
+        ask.goesOnInApp ||
+        switch (ask.subject) {
+          ApprovalSubject.phone ||
+          ApprovalSubject.message ||
+          ApprovalSubject.other => deed != null,
+          _ => false,
+        };
     if (isInWords) {
       return switch (details) {
         final details? when details.trim().isNotEmpty => FcTextPreview(

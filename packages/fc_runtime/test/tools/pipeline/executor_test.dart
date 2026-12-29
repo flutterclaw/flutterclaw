@@ -72,6 +72,62 @@ void main() {
       expect(fake.calls, isEmpty);
     });
 
+    group('that only the user can finish in the app', () {
+      late FakeTool page;
+
+      void isInApp(bool value) =>
+          fixture.host.status = DeviceStatus(isForeground: value);
+
+      setUp(() {
+        page = FakeTool(
+          'page',
+          risk: ToolRisk.write,
+          needsForeground: true,
+          waitsForUser: true,
+        );
+        fixture.tools.register(page);
+        isInApp(false);
+      });
+
+      test('waits for them when the app is not on the screen', () async {
+        final result = await fixture.call('page', {'n': 1}, here);
+        final asked = fixture.gate.requests.single;
+        expect(asked.goesOnInApp, isTrue);
+        expect(asked.choices, isEmpty);
+        expect(asked.action.action, contains('page'));
+        expect(result.isError, isFalse);
+        expect(page.calls, hasLength(1));
+      });
+
+      test('says so when they do not come', () async {
+        fixture.gate.decision = const ApprovalDecision(
+          ApprovalChoice.deny,
+          PromptSettledBy.timeout,
+        );
+        final result = await fixture.call('page', {'n': 1}, here);
+        expect(result.isError, isTrue);
+        expect(result.wasExecuted, isFalse);
+        expect(result.text, contains('Nobody answered'));
+        expect(page.calls, isEmpty);
+      });
+
+      test('asks nothing when they are there', () async {
+        isInApp(true);
+        await fixture.call('page', {'n': 1}, here);
+        expect(fixture.gate.requests, isEmpty);
+        expect(page.calls, hasLength(1));
+      });
+
+      test('is refused in a routine, where nobody is', () async {
+        final result = await fixture.call('page', {
+          'n': 1,
+        }, CallOptions(by: routine, sessionId: here.sessionId));
+        expect(fixture.gate.requests, isEmpty);
+        expect(result.text, contains('while the app is open'));
+        expect(page.calls, isEmpty);
+      });
+    });
+
     test('reports its start after the approval', () async {
       final order = <String>[];
       tool('send', (_, _) async {

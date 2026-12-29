@@ -6,6 +6,7 @@ ApprovalPrompt cardOf(
   String action = 'Do it',
   ActionFacts facts = const ActionFacts(),
   String? scopeLabel,
+  bool goesOnInApp = false,
 }) => ApprovalPrompt(
   id: 'a1',
   sessionId: 's1',
@@ -23,4 +24,5 @@ ApprovalPrompt cardOf(
   ],
   scopeLabel: scopeLabel,
   facts: facts,
+  goesOnInApp: goesOnInApp,
 );

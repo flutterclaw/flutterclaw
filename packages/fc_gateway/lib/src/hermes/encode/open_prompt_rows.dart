@@ -37,8 +37,8 @@ JsonMap pendingApprovalRow(ApprovalPrompt prompt, Phrases say) => {
 /// What is known about the action by itself. `command` says all of it again,
 /// for the clients that show nothing else.
 ///
-/// `tool_action`, `tool_content`, `can_be_undone` and `covers` are not known to
-/// Hermes. There is no `kind` besides a command: the others mean a sandbox that
+/// `tool_action`, `tool_content`, `can_be_undone`, `covers` and `goes_on_in_app`
+/// are not known to Hermes. There is no `kind` besides a command: the others mean a sandbox that
 /// asks for a folder or a site, and only on their cards is a `risk` shown.
 JsonMap _facts(ApprovalPrompt prompt, Phrases say) {
   final facts = prompt.facts;
@@ -50,6 +50,7 @@ JsonMap _facts(ApprovalPrompt prompt, Phrases say) {
     'host': ?facts.site,
     'runs_on': ?facts.runsOn,
     'can_be_undone': ?facts.canBeUndone,
+    if (prompt.goesOnInApp) 'goes_on_in_app': true,
     'effect': ?_effectOf(prompt),
     if (facts.diff case final diff?)
       'file_diff': {

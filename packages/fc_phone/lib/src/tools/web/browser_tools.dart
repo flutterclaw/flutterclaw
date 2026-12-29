@@ -94,6 +94,7 @@ sealed class BrowserTool extends PhoneTool {
     JsonMap parameters, {
     ToolRisk risk = ToolRisk.read,
     bool needsForeground = false,
+    bool waitsForUser = false,
     Duration timeout = const Duration(seconds: 90),
   }) => ToolDescriptor(
     name: name,
@@ -103,6 +104,7 @@ sealed class BrowserTool extends PhoneTool {
     risk: risk,
     hasUntrustedOutput: true,
     needsForeground: needsForeground,
+    waitsForUser: waitsForUser,
     timeout: timeout,
   );
 

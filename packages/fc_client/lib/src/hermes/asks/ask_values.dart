@@ -57,6 +57,7 @@ ApprovalAsk approvalAskOf(hermes.ApprovalPrompt prompt, ChatRef chat) {
       for (final job in prompt.jobs)
         ApprovalItem(name: job.name, summary: job.summary),
     ],
+    goesOnInApp: raw.flag('goes_on_in_app'),
   );
 }
 

@@ -121,6 +121,7 @@ ApprovalAsk approval(
   String? diff,
   String? site,
   DateTime? expiresAt,
+  bool goesOnInApp = false,
   List<ApprovalChoice> choices = const [
     ApprovalChoice.once,
     ApprovalChoice.always,
@@ -135,6 +136,7 @@ ApprovalAsk approval(
   site: site,
   expiresAt: expiresAt,
   choices: choices,
+  goesOnInApp: goesOnInApp,
 );
 
 QuestionAsk question(FakeMachine machine, Question question) => QuestionAsk(
@@ -314,6 +316,18 @@ void main() {
         expect(buttons(office.shown.values.single), ['deny']);
       }
     });
+
+    test(
+      'that goes on in the app leads there instead of being allowed',
+      () async {
+        office.attach();
+        office.here.asks.value = [approval(office.here, goesOnInApp: true)];
+        await pumpEventQueue();
+        final notice = office.shown.values.single;
+        expect(buttons(notice), ['deny']);
+        expect(notice.title, 'Molty needs you on a web page');
+      },
+    );
 
     test('says nothing on a phone that must not', () async {
       office.preferences.flag('settings.lockScreenContent', or: true).value =
