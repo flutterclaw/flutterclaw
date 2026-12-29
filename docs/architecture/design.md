@@ -139,9 +139,9 @@ something is missing here.
   The pages of memory and skills say when the tools for them are turned off, and lead there.
   In lists of what an agent may do, here and in routines, a tool has a name that tells of
   no time (`nameOfTool`: "Search the web"); "Searching the web" is said only while it does.
-- **Settings**: This phone · Models and accounts · Usage · Notifications · Voice · Appearance ·
-  Privacy · Storage and backup · Help · Advanced · About, and as the last group *Other machines*:
-  Machines · What agents can use.
+- **Settings**: This phone · Models and accounts · What agents can use · Usage · Notifications ·
+  Voice · Appearance · Privacy · Storage and backup · Help · Advanced · About, and as the last group
+  *Other machines*: Machines.
 - Search is the trailing tab on iOS and the bar on top of each destination on Android. Before
   anything is typed iOS shows the agents there, like the apps that Spotlight proposes.
 - A page about an agent, a machine, a device, an account, a service or a messenger begins with

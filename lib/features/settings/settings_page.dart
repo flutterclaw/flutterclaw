@@ -77,6 +77,14 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       for (final account in accounts)
         if (account.isConfigured) account,
     ];
+    final book = ref.watch(lendingProvider).book;
+    final lentTo = ref
+        .watch(fleetProvider)
+        .machines
+        .watch(context)
+        .where((machine) => machine.kind != MachineKind.phone)
+        .where((machine) => book.isLent(machine.id))
+        .length;
     return FcSection(
       children: [
         _SettingsRow(
@@ -86,6 +94,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           value: connected.length == 1
               ? connected.single.name
               : words.settingsAccountsCount(connected.length),
+        ),
+        _SettingsRow(
+          spot: const LendingSpot(),
+          icon: FcIcon.approval,
+          title: words.settingsLending,
+          value: lentTo == 0 ? null : words.settingsLendingCount(lentTo),
         ),
         FutureBuilder(
           future: _cost,
@@ -110,11 +124,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   Widget _others(BuildContext context) {
     final words = context.words;
     final machines = ref.watch(fleetProvider).machines.watch(context);
-    final book = ref.watch(lendingProvider).book;
-    final lentTo = machines
-        .where((machine) => machine.kind != MachineKind.phone)
-        .where((machine) => book.isLent(machine.id))
-        .length;
     return FcSection(
       header: words.settingsOtherMachines,
       children: [
@@ -125,12 +134,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           value: machines.length > 1
               ? words.settingsMachinesCount(machines.length)
               : words.appThisPhone,
-        ),
-        _SettingsRow(
-          spot: const LendingSpot(),
-          icon: FcIcon.approval,
-          title: words.settingsLending,
-          value: lentTo == 0 ? null : words.settingsLendingCount(lentTo),
         ),
       ],
     );
