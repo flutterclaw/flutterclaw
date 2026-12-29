@@ -45,6 +45,9 @@ final class MovedPhone {
   /// Has it in version 1 from the beginning.
   void changeOld(JsonMap patch) => _patch('${old.path}/config.json', patch);
 
+  /// The app has died so often while it looked for the rest.
+  void hasTried(int tries) => _patch('$home/migration.json', {'tries': tries});
+
   JsonMap settingsOf(String agent) =>
       readJson('$home/agents/$agent/agent.json');
   MigrationReport get report => readMigrationReport(home)!;

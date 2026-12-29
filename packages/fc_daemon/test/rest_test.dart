@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:fc_core/fc_core.dart';
@@ -164,8 +163,14 @@ void main() {
     }
   });
 
-  test('if the old data goes meanwhile, it is all or nothing', () async {
-    final reference = MovedPhone('moved');
+  /// Lets the app die at each operation of the try after [tries] others, and
+  /// start again after [meanwhile]. Returns for each whether everything came.
+  Future<List<bool>> endsOf({
+    int tries = 0,
+    void Function(MovedPhone phone)? meanwhile,
+  }) async {
+    MovedPhone make() => MovedPhone('moved')..hasTried(tries);
+    final reference = make();
     final before = await reference.contents();
     final counter = DyingDisk(reference.folder.path, 1 << 30);
     await IOOverrides.runWithIOOverrides(reference.moveRest, counter);
@@ -173,7 +178,7 @@ void main() {
 
     final ends = <bool>[];
     for (var limit = 0; limit < counter.operations; limit++) {
-      final phone = MovedPhone('moved');
+      final phone = make();
       await expectLater(
         IOOverrides.runWithIOOverrides(
           phone.moveRest,
@@ -181,7 +186,7 @@ void main() {
         ),
         throwsA(isA<MigrationPostponed>()),
       );
-      phone.old.deleteSync(recursive: true);
+      meanwhile?.call(phone);
       await phone.moveRest();
       expect(isRestMissing(phone.home), isFalse);
       final isDone = phone.report.later != null;
@@ -193,8 +198,19 @@ void main() {
         reason: 'at $limit',
       );
     }
+    return ends;
+  }
+
+  test('if the old data goes meanwhile, it is all or nothing', () async {
+    final ends = await endsOf(
+      meanwhile: (phone) => phone.old.deleteSync(recursive: true),
+    );
     expect(ends, contains(true));
     expect(ends.skipWhile((isDone) => !isDone), everyElement(isTrue));
+  });
+
+  test('what the last try has begun is finished', () async {
+    expect(await endsOf(tries: 2), containsAll([true, false]));
   });
 
   test('a keychain that is locked postpones it, however often', () async {
@@ -215,12 +231,8 @@ void main() {
   });
 
   test('what ended the app three times is not tried again', () async {
-    final phone = MovedPhone('moved');
+    final phone = MovedPhone('moved')..hasTried(3);
     final before = await phone.contents();
-    final report = File('${phone.home}/migration.json');
-    report.writeAsStringSync(
-      jsonEncode({...readJson(report.path), 'tries': 3}),
-    );
     await phone.moveRest();
     expect(isRestMissing(phone.home), isFalse);
     expect(phone.report.later, isNull);

@@ -52,15 +52,17 @@ Future<void> moveRestIn({
     files?.requireAccess();
     final tries = countTryForRest(home);
     isCounted = true;
-    // Without the old data only something begun can be left to do. And whatever
-    // has ended the app every time would do it again.
-    if (tries > _maxTries || files == null && tries == 1) {
+    // Whatever has ended the app every time would do it again.
+    final canBegin = files != null && tries <= _maxTries;
+    // Something begun is finished in any case. It is little, and has as many
+    // tries of its own.
+    if (!canBegin && (tries == 1 || tries > 2 * _maxTries)) {
       return writeMigrationReport(home, report);
     }
     final lived = LivedHome.open(home, madeAt: report.finishedAt);
     try {
       final move = _RestMove(from, lived, secrets, report, clock);
-      await move.run(files);
+      await move.run(canBegin ? files : null);
     } finally {
       lived.close();
     }
@@ -102,6 +104,7 @@ final class _RestMove {
   final Clock _clock;
   final MigrationJournal _journal = MigrationJournal();
 
+  /// Goes on with what was begun, or begins with [files] if there are any.
   Future<void> run(LegacyFiles? files) async {
     var rest = RestOfFiles.tryParse(_home.meta.read(_pending));
     if (rest == null && files != null) rest = await _begin(files);
