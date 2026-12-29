@@ -17,6 +17,7 @@ dependencies:
   sqlite3: ^3.9.4
 
 dev_dependencies:
+  fc_runtime:
   lints: ^6.0.0
   path: ^1.9.1
   test: ^1.31.0

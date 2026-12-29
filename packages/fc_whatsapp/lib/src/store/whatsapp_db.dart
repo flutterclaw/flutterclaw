@@ -157,13 +157,15 @@ final class WhatsAppDb {
     }
   }
 
-  /// Forgets the link and everything that belongs to it.
-  void forgetEverything() {
+  /// Forgets the link and everything that belongs to it. What [then] writes takes
+  /// its place in the same moment.
+  void forgetEverything({void Function()? then}) {
     transaction(() {
       for (final table in whatsAppTables) {
         _db.execute('DELETE FROM $table');
       }
       _writeProof();
+      then?.call();
     });
     // The old pages would stay in the log until it is written over.
     _db.execute('PRAGMA wal_checkpoint(TRUNCATE)');

@@ -61,12 +61,15 @@ final class PreKeyStore {
   /// [count] keys to send to the server, oldest first: those it does not have yet,
   /// and new ones. They are stored before this returns. Call [markUploaded] when
   /// the server took them.
-  List<PreKey> toUpload(int count) => _db.transaction(() {
+  ///
+  /// To make many in several steps, give the id of the last one [after] which to go
+  /// on.
+  List<PreKey> toUpload(int count, {int after = 0}) => _db.transaction(() {
     final keys = [
       for (final row in _db.select(
-        'SELECT id, sealed FROM prekeys WHERE is_uploaded = 0 '
+        'SELECT id, sealed FROM prekeys WHERE is_uploaded = 0 AND id > ? '
         'ORDER BY id LIMIT ?',
-        [count],
+        [after, count],
       ))
         PreKey(row['id'] as int, _pair('prekeys', row['id'], row['sealed'])),
     ];

@@ -159,7 +159,7 @@ count every timer that fires.
 | The gateway with OpenClaw clients | 60 | The protocol wants a `tick`. One timer serves all clients, at the longest interval that is safe for them |
 | Slack | 0 | Slack sends its own pings |
 | Discord | 87 | The heartbeat, every 41 s as Discord demands |
-| WhatsApp | 0 from the channel | The connection adds a ping when nothing was sent or received for 30 s, at most 120 an hour. While the processor sleeps they wait, and a message that arrives wakes it |
+| WhatsApp | 0 from the channel | The connection asks whether the server is there when nothing arrived for 30 s, at most 120 times an hour. While the processor sleeps they wait, and a message that arrives wakes it |
 | Telegram | 72 | A request is held for 50 s, the longest Telegram allows |
 | Signal over a socket | 0 | |
 | Signal with a server in the mode `normal` | 120 | It has to be asked, and holds a request for 30 s |
