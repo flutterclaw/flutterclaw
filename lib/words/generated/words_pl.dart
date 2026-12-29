@@ -1974,6 +1974,11 @@ class WordsPl extends Words {
   String get agentsRuleNever => 'Nigdy';
 
   @override
+  String agentsRulePart(String what, String part) {
+    return '$what, only “$part”';
+  }
+
+  @override
   String agentsRuleAllowTitle(String what) {
     return 'Zezwolić wszystkim agentom na „$what”?';
   }

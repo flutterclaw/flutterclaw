@@ -375,6 +375,8 @@
   "@agentsRuleAsk": {"description": "Choice for a tool: the agents ask every time before they use it"},
   "agentsRuleNever": "Never",
   "@agentsRuleNever": {"description": "Choice for a tool: no agent may use it"},
+  "agentsRulePart": "{what}, only “{part}”",
+  "@agentsRulePart": {"placeholders": {"what": {"type": "String"}, "part": {"type": "String"}}, "description": "What a rule is about that counts for one thing a tool does, such as “Camera, only “video””. part is an English word for it, such as video, create or type"},
   "agentsRuleAllowTitle": "Allow “{what}” for all agents?",
   "@agentsRuleAllowTitle": {"placeholders": {"what": {"type": "String"}}, "description": "what is the name of a group of tools, such as Files or Calendar and personal data"},
   "agentsRuleAllowWarning": "They then use it without asking you, also in routines. They still ask before they buy something.",

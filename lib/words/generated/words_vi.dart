@@ -1944,6 +1944,11 @@ class WordsVi extends Words {
   String get agentsRuleNever => 'Không bao giờ';
 
   @override
+  String agentsRulePart(String what, String part) {
+    return '$what, only “$part”';
+  }
+
+  @override
   String agentsRuleAllowTitle(String what) {
     return 'Cho phép mọi trợ lý dùng “$what”?';
   }

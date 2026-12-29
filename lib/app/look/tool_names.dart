@@ -28,6 +28,8 @@ extension ToolNames on Words {
   /// "Calendar", "Search the web", or "Notion: search" for the tool of a service.
   /// Also takes the name of a set of tools.
   String nameOfTool(String tool) {
+    // For people that part is a page of its own.
+    if (tool == 'screen') return toolset(tool);
     if (_isAllAbout(tool) case final part?) return ability(part);
     if (aboutToolset(tool) != null) return toolset(tool);
     // What the runtime calls a permission for one address, whatever opens it.

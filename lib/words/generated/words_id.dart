@@ -1952,6 +1952,11 @@ class WordsId extends Words {
   String get agentsRuleNever => 'Tidak pernah';
 
   @override
+  String agentsRulePart(String what, String part) {
+    return '$what, only “$part”';
+  }
+
+  @override
   String agentsRuleAllowTitle(String what) {
     return 'Izinkan “$what” untuk semua agen?';
   }

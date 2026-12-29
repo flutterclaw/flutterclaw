@@ -1862,6 +1862,11 @@ class WordsZh extends Words {
   String get agentsRuleNever => '禁止';
 
   @override
+  String agentsRulePart(String what, String part) {
+    return '$what, only “$part”';
+  }
+
+  @override
   String agentsRuleAllowTitle(String what) {
     return '允许所有智能体使用“$what”？';
   }

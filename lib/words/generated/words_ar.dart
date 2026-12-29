@@ -1960,6 +1960,11 @@ class WordsAr extends Words {
   String get agentsRuleNever => 'أبدًا';
 
   @override
+  String agentsRulePart(String what, String part) {
+    return '$what, only “$part”';
+  }
+
+  @override
   String agentsRuleAllowTitle(String what) {
     return 'السماح بـ «$what» لكل الوكلاء؟';
   }
