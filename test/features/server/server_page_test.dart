@@ -65,6 +65,38 @@ void main() {
     expect(mode(), 'always');
   });
 
+  group('stopped in its notification', () {
+    testWidgets('is started again on the page', (tester) async {
+      app.serverWatch.isServed.value = false;
+      app.outside.service = null;
+      await show(tester);
+      expect(find.text('Not running'), findsOneWidget);
+      await tester.tap(find.text('Start now'));
+      await tester.pumpAndSettle();
+      expect(app.serverWatch.isServed.value, isTrue);
+      expect(find.text('Start now'), findsNothing);
+      expect(find.text('Not running'), findsNothing);
+      expect(mode(), 'always');
+    });
+
+    testWidgets('but not when it waits for the charger', (tester) async {
+      app.thisPhone.settings['energy.mode'] = 'charging';
+      app.serverWatch
+        ..isServed.value = false
+        ..now(isCharging: false);
+      await show(tester);
+      expect(find.text('Waits for the charger'), findsOneWidget);
+      expect(find.text('Start now'), findsNothing);
+      app.serverWatch.now(isCharging: true);
+      await tester.pumpAndSettle();
+      expect(find.text('Not running'), findsOneWidget);
+      await tester.tap(find.text('Start now'));
+      await tester.pumpAndSettle();
+      expect(app.serverWatch.isServed.value, isTrue);
+      expect(mode(), 'charging');
+    });
+  });
+
   testWidgets('says since when it runs and what started it', (tester) async {
     app.outside.service = ServiceRun(
       since: app.now.subtract(const Duration(days: 1)),
@@ -169,6 +201,29 @@ void main() {
       app.thisPhone.settings['energy.mode'] = 'open';
       await show(tester);
       expect(find.text('Android slows this app down'), findsNothing);
+    });
+
+    testWidgets('when WhatsApp ended the link, and leads to a new one', (
+      tester,
+    ) async {
+      app.thisPhone.channels.put(
+        const ChannelView(
+          id: 'whatsapp',
+          name: 'WhatsApp',
+          isConfigured: true,
+          isEnabled: true,
+          state: 'needs_attention',
+          fault: ChannelFault.linkEnded,
+        ),
+      );
+      await show(tester);
+      await tester.tap(
+        await to(tester, shownWords.channelsFaultLinkEnded('WhatsApp')),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(shownWords.channelsLinkAgain).first);
+      await tester.pumpAndSettle();
+      expect(find.text(shownWords.channelsWhatsappGetCode), findsOneWidget);
     });
 
     testWidgets('when a messenger does', (tester) async {

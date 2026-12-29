@@ -46,9 +46,11 @@ void main() {
   late LiveValue<NativeStatus?> system;
   late StreamController<void> pulses;
   late PhoneServerWatch watch;
+  late int starts;
 
   setUp(() {
     now = DateTime(2026, 3, 18, 1);
+    starts = 0;
     channels = LiveValue([_signal('connecting')]);
     pulses = StreamController.broadcast(sync: true);
     system = LiveValue(null);
@@ -57,6 +59,7 @@ void main() {
       system: system,
       channels: channels,
       pulses: pulses.stream,
+      start: () => starts++,
       now: () => now,
     );
   });
@@ -70,6 +73,11 @@ void main() {
     channels.value = [_signal(state, isEnabled: isEnabled)];
     return pumpEventQueue();
   }
+
+  test('hands on that the owner wants it back', () {
+    watch.start();
+    expect(starts, 1);
+  });
 
   test('follows network, charger and heat as the system tells', () async {
     expect(watch.condition.value, (

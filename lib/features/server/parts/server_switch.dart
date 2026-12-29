@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
@@ -23,7 +25,9 @@ class _State extends ConsumerWidget {
     final facts = ref.watch(factsProvider);
     final phone = ref.watch(thisPhoneProvider);
     final look = PhoneLook.watch(context, ref);
-    final isServed = ref.watch(serverWatchProvider).isServed.watch(context);
+    final server = ref.watch(serverWatchProvider);
+    final isServed = server.isServed.watch(context);
+    final condition = server.condition.watch(context);
     final (state, tone) = !look.isReady || look.tone == FcTone.danger
         ? (look.label, look.tone)
         : !facts.isAndroid
@@ -37,16 +41,13 @@ class _State extends ConsumerWidget {
               },
               FcTone.success,
             ),
-            PowerMode.whileCharging => (
+            final mode when !mode.isDue(condition) => (
               words.serverWaitsForCharger,
               FcTone.neutral,
             ),
             // It starts a moment after the agents.
-            PowerMode.always when !background.isKnown => (
-              words.phoneStarting,
-              FcTone.neutral,
-            ),
-            PowerMode.always => (words.serverNotRunning, FcTone.neutral),
+            _ when !background.isKnown => (words.phoneStarting, FcTone.neutral),
+            _ => (words.serverNotRunning, FcTone.neutral),
           };
     return FcRow(
       icon: FcIcon.server,
@@ -94,6 +95,14 @@ class _ServerSwitchState extends ConsumerState<ServerSwitch>
         ref.read(thisPhoneProvider).settings.set(PowerMode.path, mode.setting),
   );
 
+  Future<void> _start() => act(
+    key: 'start',
+    () => PowerMode.start(
+      ref.read(thisPhoneProvider).settings,
+      ref.read(serverWatchProvider),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final words = context.words;
@@ -116,9 +125,23 @@ class _ServerSwitchState extends ConsumerState<ServerSwitch>
     phone.settings.all.watch(context);
     final mode = PowerMode.of(phone.settings);
     final isReady = PhoneLook.watch(context, ref).isReady;
+    final server = ref.watch(serverWatchProvider);
+    final isStopped =
+        isReady &&
+        widget.background.isKnown &&
+        !server.isServed.watch(context) &&
+        mode.isDue(server.condition.watch(context));
     return FcSection(
       children: [
         _State(widget.background),
+        if (isStopped)
+          FcButtonRow(
+            icon: FcIcon.play,
+            label: words.serverStart,
+            subtitle: words.serverStartWhy,
+            busy: isBusy('start'),
+            onPressed: () => unawaited(_start()),
+          ),
         FcSwitchRow(
           icon: FcIcon.timer,
           iconTone: FcTone.neutral,

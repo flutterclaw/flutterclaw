@@ -2741,6 +2741,9 @@ class WordsTr extends Words {
   String get channelsBackgroundSetUp => 'Bu telefonu kontrol et';
 
   @override
+  String get channelsBackgroundAllow => 'Allow';
+
+  @override
   String get channelsWaiting => 'Sizi bekliyor';
 
   @override
@@ -9531,6 +9534,13 @@ class WordsTr extends Words {
   String get serverNotRunning => 'Not running';
 
   @override
+  String get serverStart => 'Start now';
+
+  @override
+  String get serverStartWhy =>
+      'You or Android stopped it. Until you start it, your agents answer only while the app is open.';
+
+  @override
   String get serverWhileOpen => 'On while the app is open';
 
   @override
@@ -9718,10 +9728,6 @@ class WordsTr extends Words {
   String serverMessengerProblem(String name) {
     return '$name needs attention';
   }
-
-  @override
-  String get serverMessengerProblemWhy =>
-      'Something there does not work. See what to do.';
 
   @override
   String get serverMessengers => 'Messengers';
@@ -9938,7 +9944,7 @@ class WordsTr extends Words {
 
   @override
   String get serverRunNot =>
-      'It should run and does not. You or Android stopped it. Leave the app and open it again to start it.';
+      'It should run and does not. You or Android stopped it. Tap here to start it.';
 
   @override
   String get serverRunApple =>
@@ -9985,11 +9991,6 @@ class WordsTr extends Words {
   @override
   String serverLinksLost(String name) {
     return '$name is not connected now. The phone keeps trying.';
-  }
-
-  @override
-  String serverLinksBroken(String name) {
-    return '$name needs attention';
   }
 
   @override

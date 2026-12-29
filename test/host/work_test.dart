@@ -367,6 +367,18 @@ void main() {
       expect(system.service, isNotNull);
     });
 
+    test('the user starts it again without leaving the app', () async {
+      service.mode = Availability.always;
+      await pumpEventQueue();
+      system.stopServiceAs(NativeServiceStop.user);
+      await pumpEventQueue();
+      expect(service.isRunning, isFalse);
+      service.start();
+      await pumpEventQueue();
+      expect(system.service, isNotNull);
+      expect(running.last, isTrue);
+    });
+
     test('stop is not undone by the next charger', () async {
       service.mode = Availability.whileCharging;
       isForeground = false;

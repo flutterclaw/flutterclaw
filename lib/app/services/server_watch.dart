@@ -9,6 +9,10 @@ abstract interface class ServerWatch {
   /// on iOS.
   Live<bool> get isServed;
 
+  /// Has Android keep them running again, after the owner pressed *Stop* in the
+  /// notification or Android ended it. [isServed] tells what came of it.
+  void start();
+
   /// What the page that stays on follows while it is shown.
   Live<PhoneCondition> get condition;
 

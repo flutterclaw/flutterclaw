@@ -16,6 +16,7 @@ final class PhoneServerWatch implements ServerWatch {
     required Live<NativeStatus?> system,
     required Live<List<ChannelView>> channels,
     required Stream<void> pulses,
+    required this._start,
     required this._now,
   }) : _condition = LiveValue(_conditionOf(system.value)) {
     _gaps.take(channels.value, _now());
@@ -30,6 +31,11 @@ final class PhoneServerWatch implements ServerWatch {
 
   @override
   final Live<bool> isServed;
+
+  final void Function() _start;
+
+  @override
+  void start() => _start();
 
   @override
   Live<PhoneCondition> get condition => _condition;

@@ -291,6 +291,7 @@ final class AppCore {
       system: host.system,
       channels: phone.channels.all,
       pulses: host.pulses,
+      start: host.startService,
       now: _around.now,
     );
     _closers.add(_server.close);

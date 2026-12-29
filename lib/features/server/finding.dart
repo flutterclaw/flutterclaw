@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart' show immutable;
 
+import '../../local/this_phone.dart' show ChannelView;
 import '../../words/words.dart';
+import '../channels/channel_refusal.dart';
 
 /// What the test looks at.
 enum CheckLine {
@@ -36,6 +38,7 @@ enum CheckMark {
 /// Where a problem is mended.
 enum Fix {
   turnOn,
+  start,
   serverMode,
   systemSettings,
   addAccount,
@@ -92,7 +95,8 @@ final class Finding {
     this.at,
   }) : mark = CheckMark.good,
        fix = null,
-       about = null;
+       about = null,
+       messenger = null;
 
   const Finding.note(
     this.what, {
@@ -101,7 +105,8 @@ final class Finding {
     this.count = 0,
     this.at,
     this.about,
-  }) : mark = CheckMark.note;
+  }) : mark = CheckMark.note,
+       messenger = null;
 
   const Finding.bad(
     this.what, {
@@ -110,6 +115,7 @@ final class Finding {
     this.count = 0,
     this.at,
     this.about,
+    this.messenger,
   }) : mark = CheckMark.bad;
 
   final CheckMark mark;
@@ -127,6 +133,9 @@ final class Finding {
 
   /// The id of what has to be mended.
   final String? about;
+
+  /// The one that needs its owner, which knows why.
+  final ChannelView? messenger;
 
   String textIn(Words words, When when) {
     String time() => when.within.full(at!);
@@ -149,7 +158,7 @@ final class Finding {
         words.row(names),
       ),
       WhatIsFound.messengerLost => words.serverLinksLost(names.first),
-      WhatIsFound.messengerBroken => words.serverLinksBroken(names.first),
+      WhatIsFound.messengerBroken => words.channelAttention(messenger!),
       WhatIsFound.gatewayOff => words.serverGatewayOff,
       WhatIsFound.gatewayAlone => words.serverGatewayAlone,
       WhatIsFound.gatewayHere => words.serverGatewayHere,

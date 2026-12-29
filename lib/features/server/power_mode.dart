@@ -1,3 +1,4 @@
+import '../../app/services/server_watch.dart';
 import '../../local/this_phone.dart' show PhoneSettings;
 
 /// When the agents of this phone answer, as the page of the server asks for it.
@@ -22,4 +23,19 @@ enum PowerMode {
   static const String path = 'energy.mode';
 
   bool get isOn => this != off;
+
+  /// Whether the agents are to run now also without the app.
+  bool isDue(PhoneCondition condition) => switch (this) {
+    off => false,
+    always => true,
+    whileCharging => condition.isCharging,
+  };
+
+  /// Starts the server that somebody or Android has stopped.
+  static Future<void> start(PhoneSettings settings, ServerWatch server) async {
+    final mode = PowerMode.of(settings);
+    // Without a choice, a phone that is not set up yet would not be one.
+    if (settings[path] != mode.setting) await settings.set(path, mode.setting);
+    server.start();
+  }
 }

@@ -319,6 +319,9 @@ final class PhoneHost implements HostServices {
   /// What keeps the connections alive while they can be reached.
   set upkeep(NativeServiceUpkeep value) => _service.upkeep = value;
 
+  /// Starts the service again, after the user or Android has ended it.
+  void startService() => _service.start();
+
   /// The agents do not work now. The service goes on, so that they can come
   /// back without the user.
   set isPaused(bool value) {

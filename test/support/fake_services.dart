@@ -240,6 +240,9 @@ final class FakeServerWatch implements ServerWatch {
   final LiveValue<bool> isServed = LiveValue(true);
 
   @override
+  void start() => isServed.value = true;
+
+  @override
   final LiveValue<PhoneCondition> condition = LiveValue((
     isOnline: true,
     isCharging: true,

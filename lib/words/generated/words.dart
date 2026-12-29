@@ -4450,6 +4450,12 @@ abstract class Words {
   /// **'Check this phone'**
   String get channelsBackgroundSetUp;
 
+  /// Button next to “Messages can arrive late. Allow the app to run in the background.” Android asks the user then
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get channelsBackgroundAllow;
+
   /// Header above people and groups that wait until the user lets them write to an agent
   ///
   /// In en, this message translates to:
@@ -15142,6 +15148,18 @@ abstract class Words {
   /// **'Not running'**
   String get serverNotRunning;
 
+  /// Button below “Not running” that lets this phone answer all the time again
+  ///
+  /// In en, this message translates to:
+  /// **'Start now'**
+  String get serverStart;
+
+  /// No description provided for @serverStartWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'You or Android stopped it. Until you start it, your agents answer only while the app is open.'**
+  String get serverStartWhy;
+
   /// State of an iPhone as a server
   ///
   /// In en, this message translates to:
@@ -15447,12 +15465,6 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'{name} needs attention'**
   String serverMessengerProblem(String name);
-
-  /// No description provided for @serverMessengerProblemWhy.
-  ///
-  /// In en, this message translates to:
-  /// **'Something there does not work. See what to do.'**
-  String get serverMessengerProblemWhy;
 
   /// No description provided for @serverMessengers.
   ///
@@ -15799,7 +15811,7 @@ abstract class Words {
   /// No description provided for @serverRunNot.
   ///
   /// In en, this message translates to:
-  /// **'It should run and does not. You or Android stopped it. Leave the app and open it again to start it.'**
+  /// **'It should run and does not. You or Android stopped it. Tap here to start it.'**
   String get serverRunNot;
 
   /// No description provided for @serverRunApple.
@@ -15855,12 +15867,6 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'{name} is not connected now. The phone keeps trying.'**
   String serverLinksLost(String name);
-
-  /// No description provided for @serverLinksBroken.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} needs attention'**
-  String serverLinksBroken(String name);
 
   /// No description provided for @serverGatewayFine.
   ///

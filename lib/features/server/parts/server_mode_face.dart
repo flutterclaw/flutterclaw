@@ -12,6 +12,7 @@ import '../../../local/this_phone.dart';
 import '../../../words/words.dart';
 import '../../channels/channel_words.dart';
 import 'activity_section.dart' show recentChats;
+import 'messengers_section.dart' show offeredFirst;
 
 /// What the almost black page shows: the time, whether the agents answer, what
 /// is wrong, the messengers and the last thing an agent did. Names only, because
@@ -147,8 +148,9 @@ class ServerModeFace extends ConsumerWidget {
   ) {
     final words = context.words;
     final used = [
-      for (final channel
-          in ref.watch(thisPhoneProvider).channels.all.watch(context))
+      for (final channel in offeredFirst(
+        ref.watch(thisPhoneProvider).channels.all.watch(context),
+      ))
         if (channel.isConfigured && channel.isEnabled) channel,
     ];
     if (used.isEmpty) {

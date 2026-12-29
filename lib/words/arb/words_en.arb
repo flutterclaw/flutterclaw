@@ -2898,6 +2898,10 @@
   "channelsBackgroundIos": "iPhones don’t keep apps connected in the background. Messages get an answer while FlutterClaw is open.",
   "channelsBackgroundAndroid": "Messages come in while FlutterClaw can run in the background.",
   "channelsBackgroundSetUp": "Check this phone",
+  "channelsBackgroundAllow": "Allow",
+  "@channelsBackgroundAllow": {
+    "description": "Button next to “Messages can arrive late. Allow the app to run in the background.” Android asks the user then"
+  },
   "channelsWaiting": "Waiting for you",
   "@channelsWaiting": {
     "description": "Header above people and groups that wait until the user lets them write to an agent"
@@ -9812,6 +9816,11 @@
   "@serverNotRunning": {
     "description": "State of this phone as a server: it should run and does not"
   },
+  "serverStart": "Start now",
+  "@serverStart": {
+    "description": "Button below “Not running” that lets this phone answer all the time again"
+  },
+  "serverStartWhy": "You or Android stopped it. Until you start it, your agents answer only while the app is open.",
   "serverWhileOpen": "On while the app is open",
   "@serverWhileOpen": {
     "description": "State of an iPhone as a server"
@@ -9962,7 +9971,6 @@
       }
     }
   },
-  "serverMessengerProblemWhy": "Something there does not work. See what to do.",
   "serverMessengers": "Messengers",
   "serverMessengersWhy": "Write to your agents from an app you use every day.",
   "serverConnect": "Connect a messenger",
@@ -10148,7 +10156,7 @@
   },
   "serverRunCharger": "Starts when the phone is on a charger",
   "serverRunOff": "Turned off. Agents answer only while the app is open.",
-  "serverRunNot": "It should run and does not. You or Android stopped it. Leave the app and open it again to start it.",
+  "serverRunNot": "It should run and does not. You or Android stopped it. Tap here to start it.",
   "serverRunApple": "iPhone lets agents work only while the app is open. Server mode keeps it open.",
   "serverAccountFine": "{names} answers",
   "@serverAccountFine": {
@@ -10201,14 +10209,6 @@
   "serverLinksNone": "None connected yet",
   "serverLinksLost": "{name} is not connected now. The phone keeps trying.",
   "@serverLinksLost": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "serverLinksBroken": "{name} needs attention",
-  "@serverLinksBroken": {
     "placeholders": {
       "name": {
         "type": "String"

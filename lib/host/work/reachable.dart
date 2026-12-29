@@ -174,6 +174,14 @@ final class ReachableService {
     review();
   }
 
+  /// The user wants it back after a *Stop*, without leaving the app first.
+  void start() {
+    _waitsForUser = false;
+    _waitsForWake = false;
+    _hasRefused.value = false;
+    review();
+  }
+
   /// The user came or went.
   void foregroundChanged() {
     if (_isForeground()) {

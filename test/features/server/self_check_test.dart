@@ -5,6 +5,7 @@ import 'package:flutterclaw/app/services/notices.dart' show NoticePermission;
 import 'package:flutterclaw/app/services/outside.dart';
 import 'package:flutterclaw/features/server/self_check.dart';
 import 'package:flutterclaw/local/this_phone.dart';
+import 'package:flutterclaw/words/words.dart' show When;
 
 import '../../support/app_harness.dart';
 import '../this_phone/worlds.dart';
@@ -62,11 +63,33 @@ void main() {
     expect(app.serverWatch.asked.single.host, wifi.address.address);
   });
 
+  test('says what is wrong with a messenger, and what to do', () async {
+    app.thisPhone.channels.all.value = [
+      const ChannelView(
+        id: 'whatsapp',
+        name: 'WhatsApp',
+        isConfigured: true,
+        isEnabled: true,
+        state: 'needs_attention',
+        fault: ChannelFault.linkEnded,
+      ),
+    ];
+    final finding = await look(CheckLine.messengers);
+    expect((finding.fix, finding.about), (Fix.messenger, 'whatsapp'));
+    expect(
+      finding.textIn(shownWords, When(shownWords, now, is24Hours: true)),
+      shownWords.channelsFaultLinkEnded('WhatsApp'),
+    );
+  });
+
   test('every problem has its way out', () async {
     final channels = app.thisPhone.channels;
     app.outside.service = null;
-    await expects(CheckLine.running, WhatIsFound.runsNot, Fix.systemSettings);
+    await expects(CheckLine.running, WhatIsFound.runsNot, Fix.start);
     app.thisPhone.settings['energy.mode'] = 'charging';
+    // On the charger it should run as well.
+    await expects(CheckLine.running, WhatIsFound.runsNot, Fix.start);
+    app.serverWatch.now(isCharging: false);
     await expects(CheckLine.running, WhatIsFound.waitsForCharger);
     app.thisPhone.settings['energy.mode'] = 'open';
     await expects(CheckLine.running, WhatIsFound.turnedOff, Fix.turnOn);

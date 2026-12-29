@@ -12,8 +12,7 @@ import '../../channels/channel_words.dart';
 /// Most people have the first ones already.
 const List<String> _wellKnown = ['whatsapp', 'telegram', 'signal'];
 
-/// [channels] as they are offered to somebody who has none, the best known
-/// first.
+/// [channels], the best known first.
 List<ChannelView> offeredFirst(List<ChannelView> channels) => [
   for (final id in _wellKnown) ...channels.where((channel) => channel.id == id),
   ...channels.where((channel) => !_wellKnown.contains(channel.id)),
@@ -27,13 +26,15 @@ class ServerMessengers extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final words = context.words;
-    final all = ref.watch(thisPhoneProvider).channels.all.watch(context);
+    final all = offeredFirst(
+      ref.watch(thisPhoneProvider).channels.all.watch(context),
+    );
     final connected = [
       for (final channel in all)
         if (channel.isConfigured) channel,
     ];
     final others = [
-      for (final channel in offeredFirst(all))
+      for (final channel in all)
         if (!channel.isConfigured) channel,
     ];
     return FcSection(

@@ -72,10 +72,10 @@ final class SelfCheck {
     final run = await _outside.serviceRun();
     return switch (run) {
       final run? => Finding.good(WhatIsFound.runsSince, at: run.since),
-      null when mode == PowerMode.whileCharging => const Finding.good(
+      null when !mode.isDue(_server.condition.value) => const Finding.good(
         WhatIsFound.waitsForCharger,
       ),
-      null => const Finding.bad(WhatIsFound.runsNot, fix: Fix.systemSettings),
+      null => const Finding.bad(WhatIsFound.runsNot, fix: Fix.start),
     };
   }
 
@@ -136,7 +136,7 @@ final class SelfCheck {
       if (channel.needsOwner) {
         return Finding.bad(
           WhatIsFound.messengerBroken,
-          names: [channel.name],
+          messenger: channel,
           fix: Fix.messenger,
           about: channel.id,
         );

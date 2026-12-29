@@ -5,6 +5,10 @@
   "channelsBackgroundIos": "iPhones don’t keep apps connected in the background. Messages get an answer while FlutterClaw is open.",
   "channelsBackgroundAndroid": "Messages come in while FlutterClaw can run in the background.",
   "channelsBackgroundSetUp": "Check this phone",
+  "channelsBackgroundAllow": "Allow",
+  "@channelsBackgroundAllow": {
+    "description": "Button next to “Messages can arrive late. Allow the app to run in the background.” Android asks the user then"
+  },
   "channelsWaiting": "Waiting for you",
   "@channelsWaiting": {"description": "Header above people and groups that wait until the user lets them write to an agent"},
   "channelsPersonWaits": "{name} wants to write",

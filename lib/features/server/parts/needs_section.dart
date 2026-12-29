@@ -8,8 +8,8 @@ import '../../../app/needs_you.dart';
 import '../../../app/parts/attempt.dart';
 import '../../../app/services/app_services.dart';
 import '../../../app/state/live_watch.dart';
-import '../../../local/this_phone.dart';
 import '../../../words/words.dart';
+import '../../channels/channel_refusal.dart';
 import '../../settings/attention.dart';
 import '../../settings/attention_section.dart';
 import '../background.dart';
@@ -52,14 +52,14 @@ class ServerNeeds extends ConsumerWidget {
           onTap: () => context.open(const InboxSpot()),
         ),
       for (final item in attention) attentionRow(context, item),
-      for (final ChannelView(:id, :name) in broken)
+      for (final channel in broken)
         FcRow(
           icon: FcIcon.message,
           iconTone: FcTone.danger,
-          title: words.serverMessengerProblem(name),
-          subtitle: words.serverMessengerProblemWhy,
-          selected: context.showsBeside(ChannelSpot(id)),
-          onTap: () => context.open(ChannelSpot(id)),
+          title: words.serverMessengerProblem(channel.name),
+          subtitle: words.channelAttention(channel),
+          selected: context.showsBeside(ChannelSpot(channel.id)),
+          onTap: () => context.open(ChannelSpot(channel.id)),
         ),
       if (background.isFree == false && PowerMode.of(phone.settings).isOn)
         FcRow(

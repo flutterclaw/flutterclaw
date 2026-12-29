@@ -2,6 +2,7 @@ import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/services/outside.dart';
+import 'package:flutterclaw/local/this_phone.dart';
 
 import '../../support/app_harness.dart';
 import '../this_phone/worlds.dart';
@@ -80,6 +81,74 @@ void main() {
       app.outside.isFree = app.facts.isAndroid ? false : null;
     },
   );
+  // WhatsApp comes first, whether it works or not.
+  void allFive(TestApp app, {ChannelFault? whatsApp}) =>
+      app.thisPhone.channels.all.value = [
+        for (final (id, name) in const [
+          ('discord', 'Discord'),
+          ('signal', 'Signal'),
+          ('slack', 'Slack'),
+          ('telegram', 'Telegram'),
+          ('whatsapp', 'WhatsApp'),
+        ])
+          ChannelView(
+            id: id,
+            name: name,
+            isConfigured: true,
+            isEnabled: true,
+            state: id == 'whatsapp' && whatsApp != null
+                ? 'needs_attention'
+                : 'connected',
+            fault: id == 'whatsapp' ? whatsApp : null,
+            lastActivityAt: app.now.subtract(const Duration(minutes: 7)),
+          ),
+      ];
+  void inOrder(WidgetTester tester) {
+    double top(String name) => tester
+        .getTopLeft(find.widgetWithText(FcRow, name, skipOffstage: false).last)
+        .dy;
+    final tops = [
+      for (final name in const [
+        'WhatsApp',
+        'Telegram',
+        'Signal',
+        'Discord',
+        'Slack',
+      ])
+        top(name),
+    ];
+    expect(tops, [...tops]..sort());
+  }
+
+  picture(
+    'five messengers',
+    const [AppLooks.glass, AppLooks.materialDark],
+    _server,
+    prepare: allFive,
+    then: (tester) async {
+      await down(tester, 260);
+      inOrder(tester);
+    },
+  );
+  picture(
+    'link ended',
+    const [AppLooks.glass, AppLooks.material, AppLooks.materialLargeText],
+    _server,
+    prepare: (app) => allFive(app, whatsApp: ChannelFault.linkEnded),
+  );
+  picture(
+    'stopped',
+    const [
+      AppLooks.material,
+      AppLooks.materialDark,
+      AppLooks.materialLargeText,
+    ],
+    _server,
+    prepare: (app) {
+      app.serverWatch.isServed.value = false;
+      app.outside.service = null;
+    },
+  );
   picture(
     'off',
     const [AppLooks.material],
@@ -107,6 +176,12 @@ void main() {
     },
   );
   const mode = Place(covers: [ServerModeCover()]);
+  picture(
+    'mode five messengers',
+    const [AppLooks.glass],
+    mode,
+    prepare: (app) => allFive(app, whatsApp: ChannelFault.linkEnded),
+  );
   picture('mode', const [
     AppLooks.glass,
     AppLooks.glassLargeText,

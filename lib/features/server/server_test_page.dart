@@ -45,6 +45,8 @@ class _TestState extends ConsumerState<_Test> {
     onResume: _lookAgain,
   );
 
+  late final StreamSubscription<bool> _served;
+
   /// Null for a line that is being looked at.
   Map<CheckLine, Finding?> _found = const {};
   int _run = 0;
@@ -54,6 +56,11 @@ class _TestState extends ConsumerState<_Test> {
   void initState() {
     super.initState();
     _life;
+    _served = ref
+        .read(serverWatchProvider)
+        .isServed
+        .changes
+        .listen((_) => _lookAgain());
   }
 
   @override
@@ -70,6 +77,7 @@ class _TestState extends ConsumerState<_Test> {
   @override
   void dispose() {
     _life.dispose();
+    unawaited(_served.cancel());
     super.dispose();
   }
 
@@ -109,6 +117,14 @@ class _TestState extends ConsumerState<_Test> {
           () => settings.set(PowerMode.path, PowerMode.always.setting),
         );
         _lookAgain();
+      case Fix.start:
+        await attempt(
+          context,
+          () => PowerMode.start(
+            ref.read(thisPhoneProvider).settings,
+            ref.read(serverWatchProvider),
+          ),
+        );
       case Fix.battery:
         await attempt(context, outside.askForBackground);
       case Fix.systemSettings:
