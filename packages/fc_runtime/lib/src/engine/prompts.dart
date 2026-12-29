@@ -11,6 +11,7 @@ import '../kernel/kernel.dart';
 import '../kernel/refuse.dart';
 import '../store/admission_store.dart';
 import '../tools/pipeline/untrusted.dart';
+import 'first_conversation.dart';
 import 'interactions.dart';
 import 'parts.dart';
 import 'recovery.dart';
@@ -116,6 +117,9 @@ final class LocalPrompts implements PromptService, TurnHost {
       return admission;
     });
     if (admission.wasDuplicate) return admission;
+    if (FirstConversation.isFromUser(prompt, by)) {
+      FirstConversation.hasMet(_kernel, session.agentId);
+    }
     _scheduler
       ..unstick(session.id)
       ..announce(session.id);
@@ -156,6 +160,12 @@ final class LocalPrompts implements PromptService, TurnHost {
     deliver: prompt.deliver,
     displayText: prompt.displayText,
   );
+
+  @override
+  Future<Admission?> beginFirstConversation(
+    String agentId, {
+    String? sessionId,
+  }) => FirstConversation(_kernel).begin(agentId, sessionId: sessionId);
 
   @override
   Admission? find(String admissionId) =>

@@ -221,6 +221,18 @@ abstract interface class PromptService {
   /// were admitted.
   Future<Admission> submit(PromptSubmission prompt, {required Principal by});
 
+  /// Lets an agent that [AgentProfile.isNew] speak first, in the session
+  /// [sessionId] or in one of its own. The first words are an ordinary turn that
+  /// answers a hidden prompt.
+  ///
+  /// Null, and nothing happens, when the agent and its user have met, for which
+  /// a message of the user is enough, or when no account can answer. Calling it
+  /// again never gives a second beginning.
+  Future<Admission?> beginFirstConversation(
+    String agentId, {
+    String? sessionId,
+  });
+
   Admission? find(String admissionId);
 
   /// What [by] sent to a session under [submissionId]. A prompt that moved on
