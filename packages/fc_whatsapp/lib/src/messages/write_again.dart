@@ -122,6 +122,7 @@ final class WriteAgain {
       attributes: {
         'id': id,
         'type': kindOf(message),
+        'edit': ?changeOf(message),
         'to': (chat.isGroup ? chat : device).jid,
         if (chat.isGroup) 'participant': device.jid,
         if (!chat.isGroup && isOurs) 'recipient': chat.jid,
