@@ -17,7 +17,7 @@ import 'discord_session.dart';
 import 'discord_writes.dart';
 
 /// The connection to one Discord bot.
-final class DiscordAdapter implements ChannelAdapter {
+final class DiscordAdapter implements ChannelAdapter, ChannelReactions {
   factory DiscordAdapter(
     ChannelSetup setup, {
     required String apiUrl,
@@ -208,6 +208,13 @@ final class DiscordAdapter implements ChannelAdapter {
     DeliveryTarget target, {
     required CancelToken cancel,
   }) => _live.showTyping(target, cancel: cancel);
+
+  @override
+  Future<void> markSeen(
+    DeliveryTarget target,
+    String messageId, {
+    required CancelToken cancel,
+  }) => _live.markSeen(target, messageId, cancel: cancel);
 
   @override
   Future<String> ask(

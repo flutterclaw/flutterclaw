@@ -18,6 +18,7 @@ final class PromptDesk {
     required this._origins,
     required this._watch,
     required this.overheard,
+    required this._onAccepted,
   });
 
   final ClawRuntime _runtime;
@@ -27,6 +28,9 @@ final class PromptDesk {
   final ChatOrigins _origins;
   final TurnWatch _watch;
   final Overheard overheard;
+
+  /// Hears of each message whose prompt is on disk.
+  final void Function(DeliveryTarget target, String messageId) _onAccepted;
 
   /// Where an answer to [message] goes. In a group it quotes the message, so
   /// that everybody sees who is being answered.
@@ -136,6 +140,7 @@ final class PromptDesk {
       );
     });
     overheard.forget(last.chat, heard);
+    if (last.messageId case final id?) _onAccepted(target, id);
   }
 
   /// Whether the prompt that [event] belongs to exists, or the event was

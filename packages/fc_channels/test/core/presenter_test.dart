@@ -359,10 +359,28 @@ void main() {
       rules: {'show_progress': false},
     );
     bench.phone.model.says('One two three four.', chunk: 3, pause: _pause);
-    await bench.channel.receive('Count');
+    await bench.channel.deliver(
+      bench.channel.message('Count', messageId: 'm1'),
+    );
     await bench.sent(1);
     expect(bench.channel.log, ['send ana: One two three four.']);
     expect(bench.channel.typingCount, 0);
+    expect(bench.channel.seen, isEmpty);
+  });
+
+  test('a message the agent takes on is marked as seen', () async {
+    final bench = await Bench.open(channel: _channel());
+    bench.phone.model.hangs();
+    await bench.channel.deliver(bench.channel.message('Go', messageId: 'm1'));
+    await bench.until(() => bench.channel.seen.isNotEmpty);
+    expect(bench.channel.seen, ['m1']);
+
+    // A command is answered at once and needs no mark.
+    await bench.channel.deliver(
+      bench.channel.message('/stop', messageId: 'm2'),
+    );
+    await bench.sent(1);
+    expect(bench.channel.seen, ['m1']);
   });
 
   test('what the owner writes in the app is not shown in the chat', () async {

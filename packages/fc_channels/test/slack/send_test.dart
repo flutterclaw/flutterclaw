@@ -353,4 +353,16 @@ void main() {
 
     expect(slack.requests.map((it) => '$it'), ['POST /api/chat.delete']);
   });
+
+  test('marks a message as seen, also without the permission', () async {
+    final reactions = adapter as ChannelReactions;
+    await reactions.markSeen(target, '9.0', cancel: CancelToken());
+    slack.rest = (_) => fail('missing_scope');
+    await reactions.markSeen(target, '9.1', cancel: CancelToken());
+
+    expect(slack.requests.map((it) => '$it'), [
+      'POST /api/reactions.add',
+      'POST /api/reactions.add',
+    ]);
+  });
 }

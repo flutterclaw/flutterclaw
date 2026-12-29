@@ -14,6 +14,9 @@ const slackBotScopes = [
 
 /// The whole Slack app, for "Create New App > From a manifest": scopes, events,
 /// Socket Mode, buttons, direct messages and the `/claw` command.
+///
+/// It also asks for `reactions:write`, which only marks messages as seen. An
+/// app without it works, so it is not among [slackBotScopes].
 const slackAppManifest = '''
 {
   "display_information": {
@@ -51,6 +54,7 @@ const slackAppManifest = '''
         "groups:history",
         "im:history",
         "mpim:history",
+        "reactions:write",
         "users:read"
       ]
     }

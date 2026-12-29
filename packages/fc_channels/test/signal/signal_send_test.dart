@@ -221,6 +221,26 @@ void main() {
       await adapter.showTyping(chat, cancel: CancelToken());
     });
 
+    test('a message is marked as seen, by its time and author', () async {
+      server.mode = 'json-rpc';
+      final adapter = open();
+      await adapter.sync(FakeLink(), CancelToken());
+      await adapter.markSeen(
+        chat,
+        '1700000000000:$friendUuid',
+        cancel: CancelToken(),
+      );
+      await adapter.markSeen(chat, 'unknown', cancel: CancelToken());
+      final sent = server.of('/v1/reactions').single;
+      expect(sent.method, 'POST');
+      expect(sent.json, {
+        'recipient': friendUuid,
+        'reaction': '\u{1F440}',
+        'target_author': friendUuid,
+        'timestamp': 1700000000000,
+      });
+    });
+
     test('typing holds no answer back when commands wait in line', () async {
       final adapter = open();
       await adapter.sync(FakeLink(), CancelToken());

@@ -723,7 +723,7 @@
   "Ids of people in this group. Without this setting everybody in the group may write, with an empty list only you.": "Explains a setting in the advanced settings. Words in small letters such as auto, ask or off are typed as they are: keep them. So are names of files and addresses",
   "Id of the agent for this group. Without one, the agent of the messenger answers.": "Explains a setting in the advanced settings. Words in small letters such as auto, ask or off are typed as they are: keep them. So are names of files and addresses",
   "Show progress": "Title in the advanced settings",
-  "Shows in the chat what the agent writes while it works, and keeps it there. On unless you turn it off.": "",
+  "Shows in the chat what the agent writes while it works, keeps it there, and marks your message when the agent takes it on. On unless you turn it off.": "",
   "Gateway": "Title in the advanced settings",
   "Clients that connect to this phone.": "Explains a setting in the advanced settings. Words in small letters such as auto, ask or off are typed as they are: keep them. So are names of files and addresses",
   "Accept clients": "Title in the advanced settings",

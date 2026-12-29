@@ -59,6 +59,9 @@ final class FakeChannel implements ChannelKind {
   final List<String> log = [];
   final List<OutgoingMessage> sent = [];
 
+  /// The messages marked as seen.
+  final List<String> seen = [];
+
   /// The preview each message of [sent] completed.
   final List<String?> sentPreviews = [];
   final List<({String id, DeliveryTarget target, String text})> previews = [];
@@ -176,8 +179,10 @@ final class FakeChannel implements ChannelKind {
     List<IncomingFile> files = const [],
     QuotedMessage? quoted,
     List<ForwardedMessage> forwarded = const [],
+    String? messageId,
   }) => MessageReceived(
     id: id ?? nextId(),
+    messageId: messageId,
     chat: chat(from: from, group: group, thread: thread),
     sender: SenderRef(id: from, name: 'Name of $from', isBot: isBot),
     at: at ?? DateTime.now().toUtc(),
@@ -244,7 +249,7 @@ final class _FakeRun {
   final Completer<void> end = Completer();
 }
 
-final class _FakeAdapter implements ChannelAdapter {
+final class _FakeAdapter implements ChannelAdapter, ChannelReactions {
   _FakeAdapter(this._channel) : _life = _channel._life;
 
   final FakeChannel _channel;
@@ -343,6 +348,15 @@ final class _FakeAdapter implements ChannelAdapter {
   }) => _request(target.chatId, cancel, () async {
     await _channel.onTyping?.call();
     _channel.typingCount++;
+  });
+
+  @override
+  Future<void> markSeen(
+    DeliveryTarget target,
+    String messageId, {
+    required CancelToken cancel,
+  }) => _request(target.chatId, cancel, () async {
+    _channel.seen.add(messageId);
   });
 
   @override

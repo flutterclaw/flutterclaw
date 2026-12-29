@@ -571,8 +571,9 @@ JsonMap configSchemaIn(Phrases say) => {
             'type': 'boolean',
             'title': say('Show progress'),
             'description': say(
-              'Shows in the chat what the agent writes while it works, and '
-              'keeps it there. On unless you turn it off.',
+              'Shows in the chat what the agent writes while it works, keeps it '
+              'there, and marks your message when the agent takes it on. On '
+              'unless you turn it off.',
             ),
           },
         },

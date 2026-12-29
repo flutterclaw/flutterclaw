@@ -14,7 +14,7 @@ import 'slack_socket.dart';
 import 'slack_writes.dart';
 
 /// The connection to one Slack app in one workspace.
-final class SlackAdapter implements ChannelAdapter {
+final class SlackAdapter implements ChannelAdapter, ChannelReactions {
   factory SlackAdapter(ChannelSetup setup, {required String apiUrl}) {
     final api = SlackApi(setup, baseUrl: apiUrl);
     final replies = SlackReplies(setup.clock);
@@ -115,6 +115,13 @@ final class SlackAdapter implements ChannelAdapter {
     DeliveryTarget target, {
     required CancelToken cancel,
   }) async {}
+
+  @override
+  Future<void> markSeen(
+    DeliveryTarget target,
+    String messageId, {
+    required CancelToken cancel,
+  }) => _live.markSeen(target, messageId, cancel: cancel);
 
   @override
   Future<String> ask(

@@ -94,7 +94,8 @@ copied. No more than one line of a transcript is in memory at a time.
   Gemini Live. *Talk* is there for speaking, with every model.
 - The command `/unsafe`. `/sh`, `/doctor`, `/export` and `/agent` are for the owner now, and `/btw`
   and `/rewind` work as before.
-- Small things agents could do: react to messages in a messenger or change sent ones, start other
+- Small things agents could do: react to messages in a messenger as they like (version 2 only
+  marks the ones it takes on) or change sent ones, start other
   apps of Android with any action and extras, open several tabs in the browser, and pretend
   to be another browser.
 - The sign-in for ClawHub. Version 2 only uses what is public there.

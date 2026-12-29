@@ -301,3 +301,16 @@ abstract interface class ChannelAdapter {
     required CancelToken cancel,
   });
 }
+
+/// A messenger whose messages can be marked with a reaction. An adapter that
+/// can do it implements this as well.
+abstract interface class ChannelReactions {
+  /// Marks a message of the other side as seen: the agent has it. Nothing
+  /// depends on the mark, so it is not tried again and no problem is thrown
+  /// for it.
+  Future<void> markSeen(
+    DeliveryTarget target,
+    String messageId, {
+    required CancelToken cancel,
+  });
+}

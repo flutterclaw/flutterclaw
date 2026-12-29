@@ -73,6 +73,11 @@ final class ManagedChannel implements SupervisorListener {
       origins: _env.origins,
       watch: _env.watch,
       overheard: _overheard,
+      onAccepted: (target, messageId) {
+        if (config.rules.showsProgress) {
+          unawaited(_env.outlets.markSeen(target, messageId));
+        }
+      },
     ),
     strangers: strangers,
     questions: _env.questions,

@@ -144,6 +144,21 @@ final class SlackWrites {
     }
   }
 
+  Future<void> react(
+    String channel,
+    String ts,
+    String name, {
+    required CancelToken cancel,
+  }) => run(
+    () => _api.call(
+      'reactions.add',
+      arguments: {'channel': channel, 'timestamp': ts, 'name': name},
+      maxWait: Duration.zero,
+      cancel: cancel,
+    ),
+    cancel: cancel,
+  );
+
   /// Runs a request and turns its failures into outcomes.
   ///
   /// Slack has no idempotency key, so a request that [mayDuplicate] and whose

@@ -105,6 +105,15 @@ another agent for this group, or let only some people write.
 In a direct chat, `/help` lists the commands. `/new` starts a new conversation and `/stop` stops an answer. In a
 group there is `/stop`.
 
+## While the agent works
+
+Your message gets an 👀 as soon as the agent has taken it on. What the agent writes before it uses a tool stays in the
+chat, without a sound, so that a long task can be followed. **Show what it is doing** on the page of the messenger turns
+both off.
+
+A Slack app that was created earlier may not add reactions yet. Add the `reactions:write` scope under **OAuth &
+Permissions** and install the app again.
+
 ## Voice notes, files and pictures
 
 - **Voice notes** are written down, and your agent answers what you said. An
