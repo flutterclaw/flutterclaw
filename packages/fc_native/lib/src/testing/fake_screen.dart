@@ -68,8 +68,11 @@ final class FakeScreen implements NativeScreen {
   @override
   Future<ScreenAccess> access() async => allowed;
 
+  /// How often the page with the switch was opened.
+  int visits = 0;
+
   @override
-  Future<void> openAccessSettings() async {}
+  Future<void> openAccessSettings() async => visits++;
 
   @override
   Future<ScreenSnapshot> snapshot({int maxElements = 200}) async {

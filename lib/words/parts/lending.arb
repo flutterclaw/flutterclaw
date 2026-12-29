@@ -28,6 +28,18 @@
     "description": "Permission of the system that the user was never asked for"
   },
   "lendingDeniedText": "Change it in the settings of your phone.",
+  "lendingSwitchOff": "Off",
+  "@lendingSwitchOff": {
+    "description": "State of a permission that is a switch in the settings of Android, such as the access to the screen. Short: it stands at the end of a row"
+  },
+  "lendingSwitchLocked": "Tap here, then tap FlutterClaw. Your phone refuses, because the app is not from a store. Come back and tap here again: in the menu at the top, choose “Allow restricted settings”. Then switch FlutterClaw on.",
+  "@lendingSwitchLocked": {
+    "description": "Steps for a switch that Android has locked for apps that do not come from a store. “Allow restricted settings” is the entry in the menu of the page of the app in the settings of Android: use the words Android has in this language"
+  },
+  "lendingSwitchBlocked": "Advanced Protection of your phone doesn’t allow it.",
+  "@lendingSwitchBlocked": {
+    "description": "Advanced Protection is a setting of Android; use the name Android has in this language"
+  },
   "lendingSystemSettings": "Open the settings of the phone",
   "lendingLend": "Lend this phone",
   "@lendingLend": {

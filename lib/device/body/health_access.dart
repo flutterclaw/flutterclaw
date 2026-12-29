@@ -96,6 +96,9 @@ final class HealthAccess implements PermissionSource {
   }
 
   @override
+  SwitchState? get switchState => null;
+
+  @override
   Future<PermissionState> check() async {
     if (_asked case final known?) return known;
     final status = await _store.connectStatus();

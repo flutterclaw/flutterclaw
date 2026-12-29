@@ -33,8 +33,14 @@ abstract interface class Phone {
   /// Latest known. Nothing is shown to the user.
   PermissionState permission(PhoneAbility ability);
 
+  /// Where the permission for [ability] is a switch in the settings of the
+  /// system: why it is off, as far as known. Null when it is on, and for all
+  /// abilities the system asks about.
+  SwitchState? switchOf(PhoneAbility ability);
+
   /// Shows the question of the system if there is one left, and returns what is
-  /// the case afterwards.
+  /// the case afterwards. Where there is a switch instead, it opens the page that
+  /// helps now, and does not wait for the user.
   Future<PermissionState> request(PhoneAbility ability);
 
   /// Emits when [isOnScreen] or a [permission] changed. Broadcast.
@@ -163,6 +169,9 @@ extension PhoneAccess on Phone {
     }
     var state = permission(ability);
     if (state == PermissionState.notAsked) {
+      if (switchOf(ability) case final reason?) {
+        return _ensureSwitch(ability, reason);
+      }
       if (!isOnScreen) {
         throw PhoneUnavailable(
           Obstacle.needsScreen,
@@ -182,12 +191,55 @@ extension PhoneAccess on Phone {
           'and got no answer. Ask them before you try again.',
         );
       case PermissionState.denied:
-        throw PhoneUnavailable(
-          Obstacle.notAllowed,
-          'The user does not allow the app to use ${ability.words}. They can '
-          'change that in the settings of the phone, under FlutterClaw.',
-        );
+        throw PhoneUnavailable(Obstacle.notAllowed, refusal(ability));
     }
+  }
+
+  Future<void> _ensureSwitch(PhoneAbility ability, SwitchState reason) async {
+    final steps = _stepsTo(ability, reason);
+    if (!isOnScreen) {
+      throw PhoneUnavailable(
+        Obstacle.needsScreen,
+        '$steps FlutterClaw opens the right page when they tap '
+        '${ability.words} under "What agents can use".',
+      );
+    }
+    if (await request(ability) == PermissionState.granted) return;
+    throw PhoneUnavailable(
+      Obstacle.switchedOff,
+      '$steps The page is open on the phone now. Tell them, and try again when '
+      'they say that it is on.',
+    );
+  }
+
+  /// Why [ability] is refused, for a model that tells the user.
+  String refusal(PhoneAbility ability) => switch (switchOf(ability)) {
+    final reason? => _stepsTo(ability, reason),
+    null =>
+      'The user does not allow the app to use ${ability.words}. They can '
+          'change that in the settings of the phone, under FlutterClaw.',
+  };
+
+  static String _stepsTo(PhoneAbility ability, SwitchState reason) {
+    final where = ability == PhoneAbility.screen
+        ? 'under Accessibility'
+        : 'under the access to notifications';
+    final what = ability.words;
+    return switch (reason) {
+      SwitchState.off =>
+        'The access to $what is switched off. The user has to switch '
+            'FlutterClaw on in the settings of the phone, $where.',
+      SwitchState.locked =>
+        'Android does not let the user switch on the access to $what yet, '
+            'because FlutterClaw did not come from a store. They have to tap '
+            'FlutterClaw in the settings of the phone, $where, where Android '
+            'refuses. Then the page of the app FlutterClaw in the settings has '
+            '"Allow restricted settings" in the menu at the top. After that the '
+            'switch works.',
+      SwitchState.blocked =>
+        'Advanced Protection of the phone does not allow the access to $what. '
+            'Only the user can turn it off, for the whole phone.',
+    };
   }
 }
 

@@ -155,12 +155,21 @@ final class FakePhone implements Phone {
     _changes.add(null);
   }
 
+  /// Abilities behind a switch in the settings that is off, and why.
+  final Map<PhoneAbility, SwitchState> switches = {};
+
+  @override
+  SwitchState? switchOf(PhoneAbility ability) => switches[ability];
+
   @override
   Future<PermissionState> request(PhoneAbility ability) async {
     requested.add(ability);
     await _control.enter('request', arguments: {'ability': ability});
     final current = permission(ability);
-    if (current != PermissionState.notAsked) return current;
+    // A page that opens is no answer.
+    if (current != PermissionState.notAsked || switches.containsKey(ability)) {
+      return current;
+    }
     final answer = userAnswers[ability] ?? PermissionState.granted;
     setPermission(ability, answer);
     return answer;

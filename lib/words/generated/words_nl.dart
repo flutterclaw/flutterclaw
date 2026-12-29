@@ -6208,6 +6208,17 @@ class WordsNl extends Words {
       'Wijzig dit in de instellingen van je telefoon.';
 
   @override
+  String get lendingSwitchOff => 'Off';
+
+  @override
+  String get lendingSwitchLocked =>
+      'Tap here, then tap FlutterClaw. Your phone refuses, because the app is not from a store. Come back and tap here again: in the menu at the top, choose “Allow restricted settings”. Then switch FlutterClaw on.';
+
+  @override
+  String get lendingSwitchBlocked =>
+      'Advanced Protection of your phone doesn’t allow it.';
+
+  @override
   String get lendingSystemSettings => 'Telefooninstellingen openen';
 
   @override

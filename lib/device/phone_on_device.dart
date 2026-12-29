@@ -159,6 +159,14 @@ final class PhoneOnDevice implements Phone {
       onChange: changed,
     );
 
+    // The owner can switch it on while nobody looks at the app, and an agent
+    // that waits for it is told at once.
+    final screenAccess = abilities.contains(PhoneAbility.screen)
+        ? system.screen.events.listen((event) {
+            if (event is ScreenAccessChanged) unawaited(permissions.refresh());
+          })
+        : null;
+
     final pictures = PictureFiles(files);
     final stage = StageController();
     final picker = SystemImagePicker();
@@ -275,7 +283,7 @@ final class PhoneOnDevice implements Phone {
       presence: presence,
       changes: changes,
       stage: stage,
-      closers: [webViews.close, player.close],
+      closers: [webViews.close, player.close, ?screenAccess?.cancel],
     );
   }
 
@@ -340,6 +348,9 @@ final class PhoneOnDevice implements Phone {
 
   @override
   PermissionState permission(PhoneAbility ability) => _permissions.of(ability);
+
+  @override
+  SwitchState? switchOf(PhoneAbility ability) => _permissions.switchOf(ability);
 
   @override
   Future<PermissionState> request(PhoneAbility ability) =>

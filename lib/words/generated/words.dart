@@ -10036,6 +10036,24 @@ abstract class Words {
   /// **'Change it in the settings of your phone.'**
   String get lendingDeniedText;
 
+  /// State of a permission that is a switch in the settings of Android, such as the access to the screen. Short: it stands at the end of a row
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get lendingSwitchOff;
+
+  /// Steps for a switch that Android has locked for apps that do not come from a store. “Allow restricted settings” is the entry in the menu of the page of the app in the settings of Android: use the words Android has in this language
+  ///
+  /// In en, this message translates to:
+  /// **'Tap here, then tap FlutterClaw. Your phone refuses, because the app is not from a store. Come back and tap here again: in the menu at the top, choose “Allow restricted settings”. Then switch FlutterClaw on.'**
+  String get lendingSwitchLocked;
+
+  /// Advanced Protection is a setting of Android; use the name Android has in this language
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced Protection of your phone doesn’t allow it.'**
+  String get lendingSwitchBlocked;
+
   /// No description provided for @lendingSystemSettings.
   ///
   /// In en, this message translates to:

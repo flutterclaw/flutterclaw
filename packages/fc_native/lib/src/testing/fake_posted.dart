@@ -29,8 +29,11 @@ final class FakePosted implements NativePosted {
   @override
   Future<PostedAccess> access() async => allowed;
 
+  /// How often the page with the switch was opened.
+  int visits = 0;
+
   @override
-  Future<void> openAccessSettings() async {}
+  Future<void> openAccessSettings() async => visits++;
 
   @override
   Future<List<PostedNotice>> list() async {

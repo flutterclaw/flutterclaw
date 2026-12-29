@@ -54,6 +54,23 @@ void main() {
     expect(app.outside.calls, ['system settings']);
   });
 
+  testWidgets('a locked switch says the steps and opens the page', (
+    tester,
+  ) async {
+    final app = await _open(
+      tester,
+      const LendingSpot(),
+      arrange: (app) => app.phone
+        ..switches[PhoneAbility.screen] = SwitchState.locked
+        ..setPermission(PhoneAbility.screen, PermissionState.notAsked),
+    );
+    expect(find.textContaining('Allow restricted settings'), findsOneWidget);
+    expect(find.text('Off'), findsOneWidget);
+    await _tap(tester, 'Off');
+    expect(app.phone.requested, [PhoneAbility.screen]);
+    expect(app.outside.calls, isEmpty);
+  });
+
   testWidgets('what nobody was asked for can be asked for here', (
     tester,
   ) async {

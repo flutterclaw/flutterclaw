@@ -8,6 +8,7 @@ import ai.flutterclaw.fc_native.PostedEvent
 import ai.flutterclaw.fc_native.PostedHostApi
 import ai.flutterclaw.fc_native.PostedNotice
 import ai.flutterclaw.fc_native.PostedRemoved
+import ai.flutterclaw.fc_native.core.AccessSwitch
 import ai.flutterclaw.fc_native.core.EventOutbox
 import ai.flutterclaw.fc_native.core.Failures
 import ai.flutterclaw.fc_native.core.RestrictedSettings
@@ -41,6 +42,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 internal class Posted(private val context: Context, private val main: Handler) : PostedHostApi {
     private val outbox: EventOutbox<PostedEvent> = EventOutbox(keepsUnheard = false, onListening = ::listening)
     private val component = ComponentName(context, PostedListener::class.java)
+    private val switch = AccessSwitch(context, component)
     private var connected: PostedListener? = null
     private var connecting: CompletableDeferred<PostedListener>? = null
 
@@ -68,8 +70,6 @@ internal class Posted(private val context: Context, private val main: Handler) :
 
     override fun openAccessSettings() {
         if (!isIncluded) throw Failures.unsupported("This edition cannot read notifications of other apps")
-        // The page only lists services that are enabled.
-        enable()
         val list = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
         val details = if (Build.VERSION.SDK_INT < 30) list else {
             Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(
@@ -77,7 +77,7 @@ internal class Posted(private val context: Context, private val main: Handler) :
                 component.flattenToString(),
             )
         }
-        for (intent in listOf(details, list)) {
+        for (intent in listOf(switch.next(details), list)) {
             try {
                 context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 return

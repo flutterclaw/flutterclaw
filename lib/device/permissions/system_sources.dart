@@ -71,39 +71,23 @@ Map<PhoneAbility, PermissionSource> systemSources({
       request: () async =>
           noticeState(await native.notices.requestPermission()),
     ),
-    // The two accesses below are switches in the settings, not questions. A
-    // request opens their page and answers that it is off; the check after the
-    // return tells whether the user switched it on.
-    PhoneAbility.notifications: CallbackPermissionSource(
-      check: () async => switch (await native.posted.access()) {
-        PostedAccess.on => PermissionState.granted,
-        PostedAccess.off => PermissionState.notAsked,
-        PostedAccess.restricted ||
-        PostedAccess.unsupported => PermissionState.denied,
+    PhoneAbility.notifications: SwitchPermissionSource(
+      read: () async => switch (await native.posted.access()) {
+        PostedAccess.on => null,
+        PostedAccess.off => SwitchState.off,
+        PostedAccess.restricted => SwitchState.locked,
+        PostedAccess.unsupported => SwitchState.blocked,
       },
-      request: () async {
-        if (await native.posted.access() == PostedAccess.on) {
-          return PermissionState.granted;
-        }
-        await native.posted.openAccessSettings();
-        return PermissionState.denied;
-      },
+      open: native.posted.openAccessSettings,
     ),
-    PhoneAbility.screen: CallbackPermissionSource(
-      check: () async => switch (await native.screen.access()) {
-        ScreenAccess.on => PermissionState.granted,
-        ScreenAccess.off => PermissionState.notAsked,
-        ScreenAccess.restricted ||
-        ScreenAccess.blocked ||
-        ScreenAccess.unsupported => PermissionState.denied,
+    PhoneAbility.screen: SwitchPermissionSource(
+      read: () async => switch (await native.screen.access()) {
+        ScreenAccess.on => null,
+        ScreenAccess.off => SwitchState.off,
+        ScreenAccess.restricted => SwitchState.locked,
+        ScreenAccess.blocked || ScreenAccess.unsupported => SwitchState.blocked,
       },
-      request: () async {
-        if (await native.screen.access() == ScreenAccess.on) {
-          return PermissionState.granted;
-        }
-        await native.screen.openAccessSettings();
-        return PermissionState.denied;
-      },
+      open: native.screen.openAccessSettings,
     ),
   };
   return {

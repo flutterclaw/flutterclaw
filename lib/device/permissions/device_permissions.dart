@@ -31,6 +31,7 @@ final class DevicePermissions {
   final Duration _checkLimit;
 
   final _known = <PhoneAbility, PermissionState>{};
+  final _knownSwitches = <PhoneAbility, SwitchState?>{};
 
   /// Refusals that this run heard of. Some systems answer a later check as if
   /// nobody had been asked.
@@ -49,6 +50,8 @@ final class DevicePermissions {
   PermissionState of(PhoneAbility ability) => _sources.containsKey(ability)
       ? _known[ability] ?? PermissionState.notAsked
       : PermissionState.granted;
+
+  SwitchState? switchOf(PhoneAbility ability) => _knownSwitches[ability];
 
   /// Reads every permission again. Calls that arrive while it runs make it run
   /// once more, and end with it.
@@ -104,7 +107,8 @@ final class DevicePermissions {
       var isAnswered = true;
       try {
         final state = await source.request().timeout(_answerLimit);
-        if (state == PermissionState.denied) {
+        // A switch is read as it is, however often the user was there before.
+        if (state == PermissionState.denied && source.switchState == null) {
           _refused.add(ability);
         } else {
           _refused.remove(ability);
@@ -127,8 +131,9 @@ final class DevicePermissions {
   }
 
   void _set(PhoneAbility ability, PermissionState state) {
-    final before = of(ability);
+    final before = (of(ability), _knownSwitches[ability]);
     _known[ability] = state;
-    if (state != before) _onChange();
+    _knownSwitches[ability] = _sources[ability]!.switchState;
+    if ((state, _knownSwitches[ability]) != before) _onChange();
   }
 }

@@ -1,12 +1,12 @@
 package ai.flutterclaw.flutterclaw.screen
 
 import ai.flutterclaw.fc_native.ScreenAccess
+import ai.flutterclaw.fc_native.core.AccessSwitch
 import ai.flutterclaw.fc_native.core.RestrictedSettings
 import android.accessibilityservice.AccessibilityService
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.Point
 import android.os.Build
 import android.provider.Settings
@@ -16,6 +16,7 @@ import android.view.WindowManager
 /** Whether the user, and the system, let us operate other apps. */
 internal class AccessState(private val context: Context) {
     private val component = ComponentName(context, ScreenService::class.java)
+    private val switch = AccessSwitch(context, component)
 
     fun current(): ScreenAccess {
         val enabled = Settings.Secure.getString(
@@ -37,18 +38,10 @@ internal class AccessState(private val context: Context) {
     }
 
     fun openSettings() {
-        // The page lists only services that are enabled. Whoever never comes here has none.
-        context.packageManager.setComponentEnabledSetting(
-            component,
-            PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-            PackageManager.DONT_KILL_APP,
-        )
-        context.startActivity(
-            Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                // Not documented, but the settings of most phones mark the entry that it names.
-                .putExtra(":settings:fragment_args_key", component.flattenToString()),
-        )
+        val list = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+            // Not documented, but the settings of most phones mark the entry that it names.
+            .putExtra(":settings:fragment_args_key", component.flattenToString())
+        context.startActivity(switch.next(list).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     /** The whole screen, in the coordinates of gestures. */

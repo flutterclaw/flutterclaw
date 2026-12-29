@@ -139,6 +139,5 @@ final class ToolRequest {
 /// after asking the user.
 String? refusalOf(Phone phone, PhoneAbility ability) =>
     phone.permission(ability) == PermissionState.denied
-    ? 'The user does not allow the app to use ${ability.words}. They can '
-          'change that in the settings of the phone, under FlutterClaw.'
+    ? phone.refusal(ability)
     : null;

@@ -53,3 +53,16 @@ enum PermissionState {
   /// Only the user can change it, in the settings of the system.
   denied,
 }
+
+/// Why a switch in the settings of the system is off that stands for a permission
+/// nobody can be asked for.
+enum SwitchState {
+  off,
+
+  /// The switch is grey for an app that does not come from a store, until the
+  /// user has allowed "restricted settings" on the page of the app.
+  locked,
+
+  /// The phone does not allow it as it is set up now.
+  blocked,
+}

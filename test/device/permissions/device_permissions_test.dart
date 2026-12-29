@@ -15,6 +15,9 @@ final class _Source implements PermissionSource {
   var requests = 0;
 
   @override
+  SwitchState? switchState;
+
+  @override
   Future<PermissionState> check() async {
     final state = current;
     await held?.future;
@@ -158,6 +161,65 @@ void main() {
       await permissions.request(PhoneAbility.camera),
       PermissionState.granted,
     );
+  });
+
+  group('a switch in the settings', () {
+    late SwitchState? position;
+    late int visits;
+    late DevicePermissions switches;
+
+    setUp(() {
+      position = SwitchState.off;
+      visits = 0;
+      switches = DevicePermissions(
+        sources: {
+          PhoneAbility.screen: SwitchPermissionSource(
+            read: () async => position,
+            open: () async => visits++,
+          ),
+        },
+        isOnScreen: () => true,
+        onChange: () => changes++,
+      );
+    });
+
+    test('that was only shown is not refused', () async {
+      for (final state in [SwitchState.off, SwitchState.locked]) {
+        position = state;
+        expect(
+          await switches.request(PhoneAbility.screen),
+          PermissionState.notAsked,
+        );
+        await switches.refresh();
+        expect(switches.of(PhoneAbility.screen), PermissionState.notAsked);
+        expect(switches.switchOf(PhoneAbility.screen), state);
+      }
+      expect(visits, 2);
+      position = null;
+      await switches.refresh();
+      expect(switches.of(PhoneAbility.screen), PermissionState.granted);
+      expect(switches.switchOf(PhoneAbility.screen), isNull);
+    });
+
+    test('tells when only the reason changes', () async {
+      await switches.refresh();
+      changes = 0;
+      position = SwitchState.locked;
+      await switches.refresh();
+      expect(changes, 1);
+    });
+
+    test('that the phone blocks is read again', () async {
+      position = SwitchState.blocked;
+      expect(
+        await switches.request(PhoneAbility.screen),
+        PermissionState.denied,
+      );
+      expect(visits, 0);
+      position = SwitchState.off;
+      await switches.refresh();
+      expect(switches.of(PhoneAbility.screen), PermissionState.notAsked);
+    });
   });
 
   test('an unavailable thing is told to the caller', () async {

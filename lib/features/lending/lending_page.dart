@@ -95,18 +95,26 @@ class _LendingPageState extends ConsumerState<LendingPage> {
         itemBuilder: (context, index) {
           final ability = abilities[index];
           final state = phone.permission(ability);
-          final denied = state == PermissionState.denied;
+          final gate = state == PermissionState.granted
+              ? null
+              : phone.switchOf(ability);
           return FcRow(
             icon: ability.icon,
             title: words.ability(ability),
-            subtitle: denied
-                ? words.lendingDeniedText
-                : words.aboutAbility(ability),
+            subtitle: switch (gate) {
+              SwitchState.locked => words.lendingSwitchLocked,
+              SwitchState.blocked => words.lendingSwitchBlocked,
+              SwitchState.off || null =>
+                state == PermissionState.denied
+                    ? words.lendingDeniedText
+                    : words.aboutAbility(ability),
+            },
             value: switch (state) {
               PermissionState.granted => words.lendingAllowed,
               PermissionState.limited => words.lendingLimited,
               PermissionState.denied => words.lendingDenied,
-              PermissionState.notAsked => words.lendingNotAsked,
+              PermissionState.notAsked =>
+                gate == null ? words.lendingNotAsked : words.lendingSwitchOff,
             },
             onTap: switch (state) {
               PermissionState.granted => null,
