@@ -21,7 +21,7 @@
   "searchWordsAccounts": "aanbieder, provider, API-sleutel, token, model, taalmodel, abonnement, inloggen, Anthropic, OpenAI, Google, Claude, ChatGPT, Gemini, Ollama, OpenRouter, spraakberichten, transcriptie, uitschrijven, afbeeldingen maken, tegoed",
   "searchWordsUsage": "kosten, prijs, geld, budget, uitgaven, tokens, limiet, statistieken, verbruik",
   "searchWordsMachines": "server, computer, Hermes, OpenClaw, gateway, verbinding, verbinden, koppelen, adres, pairing, QR-code",
-  "searchWordsPhone": "gateway, poort, netwerk, agents op deze telefoon",
+  "searchWordsPhone": "gateway, poort, netwerk, agents op deze telefoon, achtergrond, altijd aan, batterij, berichtenapps",
   "searchWordsConnections": "apparaten, toegang, toegangssleutel, koppelen, pairing, browser, op afstand, wifi, VPN, Tailscale, poort, bereik",
   "searchWordsChannels": "kanalen, bot, Telegram, WhatsApp, Discord, Slack, Signal, chatapps, berichtenapps, afzenders",
   "searchWordsEmail": "e-mail, mail, Gmail, iCloud, Yahoo, GMX, Outlook, IMAP, SMTP, inbox, account, wachtwoord",

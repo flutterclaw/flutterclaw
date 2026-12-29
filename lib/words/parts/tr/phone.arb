@@ -12,7 +12,7 @@
   "phoneWithoutOldText": "1. sürümden kalan ajanlarınız ve sohbetleriniz bu telefonda kalır. Onları daha sonra ayarlarda “Depolama ve yedek” bölümünden yeniden taşımayı deneyebilirsiniz.",
   "phoneWithoutOldGo": "Başla",
   "phoneAppVersion": "FlutterClaw {version} ({build})",
-  "phoneWho": "Bu telefonu kim kullanabilir",
+  "phoneWho": "Kimin erişimi var",
   "phoneWaiting": "{count, plural, one{1 istek bekliyor} other{{count} istek bekliyor}}",
   "phoneForAgents": "Ajanlarınız için",
   "phoneCanUse": "Ajanlar neleri kullanabilir",

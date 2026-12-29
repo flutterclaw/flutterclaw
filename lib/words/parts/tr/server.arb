@@ -133,7 +133,7 @@
   "serverNoticesOff": "İzin yok. Bir ajan yanıtınızı beklediğinde haberiniz olmaz.",
   "serverPulseFine": "Son sefer: {time}",
   "serverPulseYoung": "Henüz zamanı gelmedi",
-  "serverPulseLate": "Android uygulamayı çok seyrek uyandırıyor. Son sefer: {time}",
+  "serverPulseLate": "Android uygulamayı fazla seyrek uyandırıyor. Son sefer: {time}",
   "serverPulseNever": "Android, uygulamayı şu zamandan beri bir kez bile uyandırmadı: {time}.",
   "serverSpaceFine": "{size} boş",
   "serverSpaceLow": "Yalnızca {size} boş",

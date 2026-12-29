@@ -98,7 +98,7 @@
   "welcomeNoteListed": "Su {channel} ricevono risposta solo le persone che aggiungi",
   "welcomeNoteListedAbout": "Finora gli altri che ti scrivevano ricevevano un codice o una risposta. Ora non si accorgono di nulla.",
   "welcomeNoteGroups": "I gruppi su {channel} continuano",
-  "welcomeNoteGroupsAbout": "Il tuo agente risponde dove rispondeva prima. In un gruppo ora può solo parlare, cercare sul web e leggere pagine. Puoi disattivare ogni gruppo nella pagina dell’app di messaggistica.",
+  "welcomeNoteGroupsAbout": "Il tuo agente risponde dove rispondeva prima. Per le altre persone di un gruppo ora può solo parlare, cercare sul web e leggere pagine. Puoi disattivare ogni gruppo nella pagina dell’app di messaggistica.",
   "welcomeNoteChannel": "Bisogna collegare di nuovo {channel}",
   "welcomeNoteChannelAbout": "Tocca qui per i passaggi. Le vecchie chat si possono ancora leggere.",
   "welcomeNoteService": "Il servizio {service} ti aspetta",

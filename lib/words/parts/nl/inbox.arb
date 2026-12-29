@@ -71,7 +71,7 @@
   "inboxHelperAsks": "‘{device}’ wil je agents helpen",
   "inboxHelperAsksMore": "‘{device}’ biedt je agents meer aan",
   "inboxHelperOffers": "Biedt aan",
-  "inboxHelperWho": "Alle agents op deze telefoon mogen dit gebruiken tot je het intrekt onder ‘Wie deze telefoon mag gebruiken’.",
+  "inboxHelperWho": "Alle agents op deze telefoon mogen dit gebruiken tot je het intrekt onder ‘Wie toegang heeft’.",
   "inboxHelperCommands": "Via de opdrachtregel ervan kunnen de agents alles doen op dat apparaat.",
   "inboxHelperDone": "Je agents kunnen ‘{device}’ nu gebruiken",
   "inboxCanCommands": "Opdrachtregel",

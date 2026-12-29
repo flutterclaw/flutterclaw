@@ -21,7 +21,7 @@
   "searchWordsAccounts": "poskytovatel, klíč API, token, model, jazykový model, předplatné, přihlásit se, přihlášení, účet, Anthropic, OpenAI, Google, Claude, ChatGPT, Gemini, Ollama, OpenRouter, hlasové zprávy, přepis, vytváření obrázků",
   "searchWordsUsage": "cena, náklady, peníze, rozpočet, útrata, tokeny, limit, statistiky, spotřeba",
   "searchWordsMachines": "server, počítač, stroj, Hermes, OpenClaw, gateway, brána, spojení, připojit, adresa, párování, QR kód",
-  "searchWordsPhone": "gateway, brána, port, síť, agenti v tomto telefonu",
+  "searchWordsPhone": "gateway, brána, port, síť, agenti v tomto telefonu, pozadí, vždy zapnuto, baterie, komunikační aplikace",
   "searchWordsConnections": "zařízení, přístup, přístupový klíč, párovat, párování, prohlížeč, vzdálený přístup, Wi-Fi, VPN, Tailscale, port, dostupnost",
   "searchWordsChannels": "kanály, bot, Telegram, WhatsApp, Discord, Slack, Signal, chatovací aplikace, messenger, odesílatelé",
   "searchWordsEmail": "pošta, mail, e-mail, Gmail, iCloud, Yahoo, GMX, Outlook, IMAP, SMTP, doručená pošta, schránka, účet, heslo",

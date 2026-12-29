@@ -12,7 +12,7 @@
   "phoneWithoutOldText": "Twoi agenci i czaty z wersji 1 zostaną na tym telefonie. Później możesz spróbować przenieść je ponownie, w ustawieniach, w sekcji „Dane i kopia zapasowa”.",
   "phoneWithoutOldGo": "Zacznij",
   "phoneAppVersion": "FlutterClaw {version} ({build})",
-  "phoneWho": "Kto może używać tego telefonu",
+  "phoneWho": "Kto ma dostęp",
   "phoneWaiting": "{count, plural, one{1 prośba czeka} few{{count} prośby czekają} many{{count} próśb czeka} other{{count} prośby czeka}}",
   "phoneForAgents": "Dla Twoich agentów",
   "phoneCanUse": "Czego mogą używać agenci",

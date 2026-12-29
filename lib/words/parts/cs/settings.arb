@@ -6,7 +6,7 @@
   "settingsMachines": "Počítače",
   "settingsMachinesCount": "{count, plural, one{{count} počítač} few{{count} počítače} many{{count} počítače} other{{count} počítačů}}",
   "settingsOtherMachines": "Jiné počítače",
-  "settingsThisPhone": "Tento telefon",
+  "settingsThisPhone": "Server",
   "settingsLending": "Co smějí agenti používat",
   "settingsLendingCount": "{count, plural, one{{count} další počítač} few{{count} další počítače} many{{count} dalšího počítače} other{{count} dalších počítačů}}",
   "settingsNotifications": "Oznámení",

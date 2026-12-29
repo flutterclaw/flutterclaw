@@ -21,7 +21,7 @@
   "searchWordsAccounts": "提供商, API 密钥, token, 模型, 语言模型, 大模型, 订阅, 登录, 账号, 充值, 余额, Anthropic, OpenAI, Google, Claude, ChatGPT, Gemini, Ollama, OpenRouter, 语音消息, 转写, 生成图片",
   "searchWordsUsage": "费用, 价格, 钱, 预算, 开销, 消费, token, 限额, 统计",
   "searchWordsMachines": "服务器, 电脑, Hermes, OpenClaw, 网关, 连接, 地址, 配对, 二维码",
-  "searchWordsPhone": "网关, 端口, 网络, 手机, 本机上的智能体",
+  "searchWordsPhone": "网关, 端口, 网络, 本机上的智能体, 后台, 始终回复, 电池, 通讯应用",
   "searchWordsConnections": "设备, 访问, 访问密钥, 配对, 浏览器, 远程, Wi-Fi, 无线, VPN, Tailscale, 端口, 访问范围",
   "searchWordsChannels": "渠道, 频道, 机器人, Telegram, WhatsApp, Discord, Slack, Signal, 聊天软件, 聊天应用, 发件人",
   "searchWordsEmail": "邮件, 电子邮件, mail, Gmail, iCloud, Yahoo, GMX, Outlook, IMAP, SMTP, 收件箱, 账户, 密码",

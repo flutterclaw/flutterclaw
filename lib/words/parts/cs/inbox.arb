@@ -71,7 +71,7 @@
   "inboxHelperAsks": "Zařízení „{device}“ chce pomáhat vašim agentům",
   "inboxHelperAsksMore": "Zařízení „{device}“ nabízí vašim agentům další věci",
   "inboxHelperOffers": "Nabízí",
-  "inboxHelperWho": "Všichni agenti v tomto telefonu ho smějí používat, dokud to nezrušíte v části „Kdo smí používat tento telefon“.",
+  "inboxHelperWho": "Všichni agenti v tomto telefonu to smějí používat, dokud to nezrušíte v části „Kdo má přístup“.",
   "inboxHelperCommands": "Díky jeho příkazovému řádku mohou na tom zařízení dělat cokoli.",
   "inboxHelperDone": "Vaši agenti teď mohou používat „{device}“",
   "inboxCanCommands": "Příkazový řádek",

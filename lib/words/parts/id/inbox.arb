@@ -71,7 +71,7 @@
   "inboxHelperAsks": "“{device}” ingin membantu agen Anda",
   "inboxHelperAsksMore": "“{device}” menawarkan lebih banyak kepada agen Anda",
   "inboxHelperOffers": "Yang ditawarkan",
-  "inboxHelperWho": "Semua agen di ponsel ini boleh memakainya sampai Anda mencabutnya di “Siapa yang boleh memakai ponsel ini”.",
+  "inboxHelperWho": "Semua agen di ponsel ini boleh memakainya sampai Anda mencabutnya di “Siapa yang punya akses”.",
   "inboxHelperCommands": "Baris perintahnya memungkinkan agen melakukan apa saja di perangkat itu.",
   "inboxHelperDone": "Agen Anda sekarang bisa memakai “{device}”",
   "inboxCanCommands": "Baris perintah",

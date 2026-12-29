@@ -220,7 +220,7 @@
   "accountsKeyResume": "Volver a usar",
   "accountsKeyRestsRefused": "No aceptada. Se prueba de nuevo a las {time}",
   "accountsKeyRestsLimit": "Llegó a su límite. Se prueba de nuevo a las {time}",
-  "accountsKeyRestsCredit": "Sin crédito. Se prueba de nuevo a las {time}",
+  "accountsKeyRestsCredit": "Sin saldo. Se prueba de nuevo a las {time}",
   "accountsKeyRestsOther": "No funcionó. Se prueba de nuevo a las {time}",
   "accountsKeyName": "Nombre",
   "accountsKeyNameHint": "Por ejemplo, “Trabajo”. Opcional",

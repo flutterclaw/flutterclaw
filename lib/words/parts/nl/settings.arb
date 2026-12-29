@@ -6,7 +6,7 @@
   "settingsMachines": "Machines",
   "settingsMachinesCount": "{count, plural, one{{count} machine} other{{count} machines}}",
   "settingsOtherMachines": "Andere machines",
-  "settingsThisPhone": "Deze telefoon",
+  "settingsThisPhone": "Server",
   "settingsLending": "Wat agents mogen gebruiken",
   "settingsLendingCount": "{count, plural, one{{count} andere machine} other{{count} andere machines}}",
   "settingsNotifications": "Meldingen",

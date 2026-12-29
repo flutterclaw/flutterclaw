@@ -6,7 +6,7 @@
   "settingsMachines": "Rechner",
   "settingsMachinesCount": "{count, plural, one{{count} Rechner} other{{count} Rechner}}",
   "settingsOtherMachines": "Andere Rechner",
-  "settingsThisPhone": "Dieses Telefon",
+  "settingsThisPhone": "Server",
   "settingsLending": "Was Agenten nutzen dürfen",
   "settingsLendingCount": "{count, plural, one{{count} anderer Rechner} other{{count} andere Rechner}}",
   "settingsNotifications": "Mitteilungen",

@@ -12,7 +12,7 @@
   "phoneWithoutOldText": "Je agents en chats van versie 1 blijven op deze telefoon staan. Je kunt later opnieuw proberen ze over te zetten, in de instellingen onder ‘Opslag en back-up’.",
   "phoneWithoutOldGo": "Beginnen",
   "phoneAppVersion": "FlutterClaw {version} ({build})",
-  "phoneWho": "Wie deze telefoon mag gebruiken",
+  "phoneWho": "Wie toegang heeft",
   "phoneWaiting": "{count, plural, one{{count} verzoek wacht} other{{count} verzoeken wachten}}",
   "phoneForAgents": "Voor je agents",
   "phoneCanUse": "Wat agents mogen gebruiken",

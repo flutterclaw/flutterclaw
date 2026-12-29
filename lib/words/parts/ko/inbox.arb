@@ -71,7 +71,7 @@
   "inboxHelperAsks": "“{device}”에서 에이전트를 도우려고 해요",
   "inboxHelperAsksMore": "“{device}”에서 에이전트에게 더 많은 기능을 제공해요",
   "inboxHelperOffers": "제공 항목",
-  "inboxHelperWho": "“이 휴대폰을 사용할 수 있는 사람”에서 취소하기 전까지 이 휴대폰의 모든 에이전트가 사용할 수 있어요.",
+  "inboxHelperWho": "“접근 권한이 있는 대상”에서 취소하기 전까지 이 휴대폰의 모든 에이전트가 사용할 수 있어요.",
   "inboxHelperCommands": "이 기기의 명령줄을 통해 에이전트가 그 기기에서 무엇이든 할 수 있어요.",
   "inboxHelperDone": "이제 에이전트가 “{device}” 기기를 사용할 수 있어요",
   "inboxCanCommands": "명령줄",

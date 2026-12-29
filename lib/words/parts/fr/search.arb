@@ -21,7 +21,7 @@
   "searchWordsAccounts": "fournisseur, clé d’API, clé, jeton, modèle, modèle de langage, abonnement, connexion, se connecter, Anthropic, OpenAI, Google, Claude, ChatGPT, Gemini, Ollama, OpenRouter, messages vocaux, transcription, création d’images, générer des images, compte",
   "searchWordsUsage": "coût, prix, argent, budget, dépenses, jetons, limite, statistiques, facture",
   "searchWordsMachines": "serveur, ordinateur, Hermes, OpenClaw, gateway, passerelle, connexion, connecter, adresse, associer, appairage, code QR",
-  "searchWordsPhone": "gateway, passerelle, port, réseau, agents de ce téléphone",
+  "searchWordsPhone": "gateway, passerelle, port, réseau, agents de ce téléphone, arrière-plan, toujours actif, batterie, messageries",
   "searchWordsConnections": "appareils, accès, clé d’accès, associer, appairage, navigateur, à distance, Wi-Fi, VPN, Tailscale, port, joindre",
   "searchWordsChannels": "canaux, bot, Telegram, WhatsApp, Discord, Slack, Signal, messagerie, apps de discussion, expéditeurs",
   "searchWordsEmail": "e-mail, mail, courrier, Gmail, iCloud, Yahoo, GMX, Outlook, IMAP, SMTP, boîte de réception, compte, mot de passe",

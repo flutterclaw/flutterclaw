@@ -12,7 +12,7 @@
   "phoneWithoutOldText": "يبقى وكلاؤك ومحادثاتك من الإصدار 1 على هذا الهاتف. يمكنك محاولة نقلهم لاحقًا من الإعدادات ضمن «التخزين والنسخ الاحتياطي».",
   "phoneWithoutOldGo": "البدء",
   "phoneAppVersion": "FlutterClaw {version} ({build})",
-  "phoneWho": "من يمكنه استخدام هذا الهاتف",
+  "phoneWho": "من لديه إذن الوصول",
   "phoneWaiting": "{count, plural, zero{لا طلبات منتظرة} one{طلب واحد ينتظر} two{طلبان ينتظران} few{{count} طلبات تنتظر} many{{count} طلبًا ينتظر} other{{count} طلب ينتظر}}",
   "phoneForAgents": "لوكلائك",
   "phoneCanUse": "ما يمكن للوكلاء استخدامه",

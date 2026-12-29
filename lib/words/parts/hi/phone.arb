@@ -12,7 +12,7 @@
   "phoneWithoutOldText": "वर्शन 1 के आपके एजेंट और चैट इस फ़ोन पर बने रहते हैं। आप उन्हें बाद में सेटिंग में “स्टोरेज और बैकअप” से लाने की फिर कोशिश कर सकते हैं।",
   "phoneWithoutOldGo": "शुरू करें",
   "phoneAppVersion": "FlutterClaw {version} ({build})",
-  "phoneWho": "इस फ़ोन का ऐक्सेस",
+  "phoneWho": "किसके पास ऐक्सेस है",
   "phoneWaiting": "{count, plural, one{{count} अनुरोध इंतज़ार में है} other{{count} अनुरोध इंतज़ार में हैं}}",
   "phoneForAgents": "आपके एजेंटों के लिए",
   "phoneCanUse": "एजेंट क्या इस्तेमाल कर सकते हैं",

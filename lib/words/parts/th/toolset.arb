@@ -45,6 +45,7 @@
   "toolsetDoRunCode": "รันโค้ด",
   "toolsetDoSearchWeb": "ค้นหาบนเว็บ",
   "toolsetDoReadPages": "อ่านหน้าเว็บ",
+  "toolsetDoDownload": "ดาวน์โหลดไฟล์",
   "toolsetDoLookAtPictures": "ดูรูปภาพ",
   "toolsetDoMakePictures": "สร้างรูปภาพ",
   "toolsetDoMakeVideos": "สร้างวิดีโอ",

@@ -948,46 +948,46 @@ class WordsJa extends Words {
   String get accountsKeyReserve => '必要なときに切り替え';
 
   @override
-  String get accountsKeyPaused => 'Paused';
+  String get accountsKeyPaused => '一時停止中';
 
   @override
-  String get accountsKeyPause => 'Pause';
+  String get accountsKeyPause => '一時停止';
 
   @override
-  String get accountsKeyResume => 'Use again';
+  String get accountsKeyResume => 'もう一度使う';
 
   @override
   String accountsKeyRestsRefused(String time) {
-    return 'Refused. Tried again at $time';
+    return '拒否されました。$timeにもう一度試します';
   }
 
   @override
   String accountsKeyRestsLimit(String time) {
-    return 'Reached its limit. Tried again at $time';
+    return '上限に達しました。$timeにもう一度試します';
   }
 
   @override
   String accountsKeyRestsCredit(String time) {
-    return 'No credit left. Tried again at $time';
+    return 'クレジット残高なし。$timeにもう一度試します';
   }
 
   @override
   String accountsKeyRestsOther(String time) {
-    return 'It did not work. Tried again at $time';
+    return 'うまくいきませんでした。$timeにもう一度試します';
   }
 
   @override
-  String get accountsKeyName => 'Name';
+  String get accountsKeyName => '名前';
 
   @override
-  String get accountsKeyNameHint => 'Such as “Work”. Optional';
+  String get accountsKeyNameHint => '例：「仕事用」。任意';
 
   @override
-  String get accountsKeyNameWhy => 'Only you see this name.';
+  String get accountsKeyNameWhy => 'この名前はあなただけに表示されます。';
 
   @override
   String accountsKeyMore(String key) {
-    return 'Options for $key';
+    return '$keyのオプション';
   }
 
   @override
@@ -1846,21 +1846,19 @@ class WordsJa extends Words {
       'ルールは、このスマートフォンのすべてのエージェントに適用されます。個々のエージェントでオフにしたものは、オフのままです。複数のルールが当てはまる場合は、最も厳しいものが適用されます。ルーティンでは誰にも確認できないため、「毎回確認」は「許可しない」と同じ意味になります。';
 
   @override
-  String get agentsRulesDiffer => 'Differs';
+  String get agentsRulesDiffer => 'まちまち';
 
   @override
-  String get agentsRulesWhole => 'All of these';
+  String get agentsRulesWhole => 'これらすべて';
 
   @override
-  String get agentsRulesWholeMore =>
-      'A choice for all takes the place of those below.';
+  String get agentsRulesWholeMore => 'すべてに対する選択は、下の個別の選択の代わりになります。';
 
   @override
   String get agentsRulesOther => 'その他のルール';
 
   @override
-  String get agentsRulesOtherMore =>
-      '1つのツール、または複数のツールをまとめて対象にするルールです。詳細設定で作成します。';
+  String get agentsRulesOtherMore => 'これらは詳細設定で作成されたものです。';
 
   @override
   String get agentsRuleUsual => 'ルールなし';
@@ -2145,40 +2143,40 @@ class WordsJa extends Words {
   }
 
   @override
-  String get agentsSkillAdapt => 'Adapt it to this phone';
+  String get agentsSkillAdapt => 'このスマートフォン向けに調整';
 
   @override
   String agentsSkillAdaptMore(String name) {
-    return '$name rewrites the instructions so that they work without it. You see the changes first.';
+    return 'それがなくても使えるように、$nameが指示を書き直します。変更内容は先に確認できます。';
   }
 
   @override
   String agentsSkillAdapting(String name) {
-    return '$name is rewriting the instructions. This can take a few minutes.';
+    return '$nameが指示を書き直しています。数分かかることがあります。';
   }
 
   @override
   String agentsSkillAdaptLook(String name) {
-    return 'This is what $name would change. The original stays in the trash for 30 days.';
+    return '$nameが加えようとしている変更です。元のものは30日間ゴミ箱に残ります。';
   }
 
   @override
-  String get agentsSkillAdaptStill => 'This one also needs something first:';
+  String get agentsSkillAdaptStill => 'こちらも準備が必要です：';
 
   @override
-  String get agentsSkillAdaptUse => 'Use the new one';
+  String get agentsSkillAdaptUse => '新しいものを使う';
 
   @override
-  String get agentsSkillAdaptKeep => 'Keep the original';
+  String get agentsSkillAdaptKeep => '元のままにする';
 
   @override
-  String get agentsSkillAdapted => 'The skill is adapted to this phone';
+  String get agentsSkillAdapted => 'スキルをこのスマートフォン向けに調整しました';
 
   @override
-  String get agentsSkillAdaptNot => 'It can’t be adapted';
+  String get agentsSkillAdaptNot => '調整できません';
 
   @override
-  String get agentsSkillAdaptSame => 'No change would help here.';
+  String get agentsSkillAdaptSame => 'ここで役立つ変更はありません。';
 
   @override
   String get agentsSkillFound => 'チェックで見つかった点';
@@ -2627,20 +2625,22 @@ class WordsJa extends Words {
   String get appsCanRead => '読む・タップする・入力する';
 
   @override
-  String get appsCanReadMore => '許可したすべてのアプリと、設定や通知でも';
+  String get appsCanReadMore =>
+      'あなたが許可したすべてのアプリと、設定や通知でも行います。銀行、パスワードマネージャー、ストアのアプリは、このスマートフォンであなたがアプリ名を指定して許可します。';
 
   @override
   String get appsCanAsk => '先に確認する';
 
   @override
-  String get appsCanAskMore => 'お金がかかる操作の前と、初めての相手にメッセージを送る前';
+  String get appsCanAskMore =>
+      'お金がかかる操作、インストールや削除、権限の付与、秘密情報の表示の前には毎回、また初めての相手にメッセージを送る前にも確認します';
 
   @override
   String get appsCanNever => '決してしないこと';
 
   @override
   String get appsCanNeverMore =>
-      'パスワードを見ること、銀行・ウォレット・ストアのアプリを使うこと、権限やセキュリティを変更すること';
+      '自分が出した確認に自分で答えること、FlutterClawに許される操作を変えること、スマートフォンのロックに手を付けること';
 
   @override
   String get appsAllowed => '許可したアプリ';
@@ -2686,36 +2686,36 @@ class WordsJa extends Words {
 
   @override
   String appsCareTitle(String app) {
-    return 'Allow $app?';
+    return '$appを許可しますか？';
   }
 
   @override
   String appsCareRights(String app) {
-    return '$app decides what apps may do and how your phone is protected. The routine can read what is there. It can’t change anything there, because it has nobody to ask.';
+    return '$appは、アプリに許される操作やスマートフォンの保護方法を決めるアプリです。ルーティンはそこにある内容を読めます。誰にも確認できないため、そこでは何も変更できません。';
   }
 
   @override
   String appsCareInstalls(String app) {
-    return '$app installs and removes apps. The routine can look around there. It can’t install or remove anything, because it has nobody to ask.';
+    return '$appはアプリをインストールしたり削除したりします。ルーティンはその中を見て回れます。誰にも確認できないため、インストールも削除もできません。';
   }
 
   @override
   String appsCareSecrets(String app) {
-    return '$app holds passwords or codes. The agent, and the model it uses, can read those that are on the screen.';
+    return '$appにはパスワードやコードが保存されています。画面に表示されているものは、エージェントと、エージェントが使うモデルが読めます。';
   }
 
   @override
   String appsCareMoney(String app) {
-    return '$app is about your money. The routine can read what is there. It can’t pay or confirm anything, because it has nobody to ask.';
+    return '$appはあなたのお金に関わるアプリです。ルーティンはそこにある内容を読めます。誰にも確認できないため、支払いや確定は一切できません。';
   }
 
   @override
   String appsCareCommands(String app) {
-    return '$app runs commands on your phone. The routine can run any command there without asking you.';
+    return '$appはスマートフォンでコマンドを実行します。ルーティンは、あなたに確認せずに、そこでどんなコマンドでも実行できます。';
   }
 
   @override
-  String get appsCareAllow => 'Allow';
+  String get appsCareAllow => '許可';
 
   @override
   String get appsAway => 'あなたがいないとき';
@@ -3051,7 +3051,7 @@ class WordsJa extends Words {
 
   @override
   String get channelsBackgroundIos =>
-      'ほかのアプリを使っている間やスマートフォンがロックされている間も、メッセージに返答します。iOSがアプリを終了した場合は、アプリを一度開いてください。';
+      'ほかのアプリを使っている間やスマートフォンがロックされている間も、メッセージに返答します。iOSがアプリを終了した場合は、一度開いてください。';
 
   @override
   String get channelsBackgroundAndroid =>
@@ -3609,7 +3609,7 @@ class WordsJa extends Words {
       'それ以外のグループでは、エージェントにメッセージを送れる人がエージェントをメンションすると返信します。それ以外の人については、あなたに確認します。';
 
   @override
-  String get channelsOnlyMentioned => 'メンションされたときに返答';
+  String get channelsOnlyMentioned => '誰かがメンションするか名前を呼ぶと返答します';
 
   @override
   String get channelsProgress => '実行中の内容を表示';
@@ -3622,13 +3622,13 @@ class WordsJa extends Words {
 
   @override
   String get channelsReadReceiptsText =>
-      'エージェントが返信するメッセージで、相手に青いチェックマークと入力中の表示が見えます';
+      'エージェントが返答するメッセージで、相手に青いチェックマークと入力中の表示が見えます';
 
   @override
   String get channelsSigned => '返信の上に名前を付ける';
 
   @override
-  String get channelsSignedText => 'オフにすると、ほかの人にも、返信はあなたが書いたように見えます';
+  String get channelsSignedText => 'オフにすると、返信はほかの人にも、あなたが自分で書いたように見えます';
 
   @override
   String get channelsVoiceReplies => 'ボイスメッセージには音声で返信';
@@ -3734,7 +3734,7 @@ class WordsJa extends Words {
 
   @override
   String get channelsFirstSelfText =>
-      'WhatsAppで自分自身とのチャットを開き、そこに書いてください。エージェントはそのチャットで返信します。ほかの人にも返信させたい場合は、下で追加してください。';
+      'WhatsAppで自分自身とのチャットを開き、そこに書いてください。エージェントはそのチャットで返信します。ほかの人にも返答させたい場合は、下で追加してください。';
 
   @override
   String get channelsFirstSelfOpen => '自分自身とのチャットを開く';
@@ -3859,7 +3859,8 @@ class WordsJa extends Words {
   String get channelsGroupMention => 'メンションされたときのみ';
 
   @override
-  String get channelsGroupMentionText => 'オフの場合は、すべてのメッセージに返答します。';
+  String get channelsGroupMentionText =>
+      'メンション、返信、または名前で呼ばれたときに返答します。オフの場合は、すべてのメッセージに返答します。';
 
   @override
   String get channelsGroupSameAgent =>
@@ -3900,7 +3901,7 @@ class WordsJa extends Words {
 
   @override
   String get channelsGroupsOwn =>
-      '追加したグループでは、誰かがあなたをメンションするとエージェントが返信します。ほかのグループでは何もしません。';
+      '追加したグループでは、誰かがあなたをメンションするかエージェントに返信すると、エージェントが返答します。ほかのグループでは何もしません。';
 
   @override
   String channelsNoGroups(String messenger) {
@@ -6968,8 +6969,7 @@ class WordsJa extends Words {
   String get inboxHelperOffers => '提供するもの';
 
   @override
-  String get inboxHelperWho =>
-      'このスマートフォンのすべてのエージェントが、「このスマートフォンを使える相手」で取り消すまで使えます。';
+  String get inboxHelperWho => '「アクセスできる相手」で取り消すまで、このスマートフォンのすべてのエージェントが使えます。';
 
   @override
   String get inboxHelperCommands => 'コマンドラインを使うと、エージェントはそのデバイスで何でもできます。';
@@ -8338,7 +8338,7 @@ class WordsJa extends Words {
   }
 
   @override
-  String get phoneWho => 'このスマートフォンを使える相手';
+  String get phoneWho => 'アクセスできる相手';
 
   @override
   String phoneWaiting(int count) {
@@ -8410,7 +8410,7 @@ class WordsJa extends Words {
 
   @override
   String get phoneReachNoteIos =>
-      'Wi-Fiネットワークでは接続が暗号化されません。全員を信頼できる場所でのみ使うか、TailscaleなどのVPNを使ってください。エージェントが常に応答する設定の間は、ほかのアプリを使っていても接続は続きます。';
+      'Wi-Fiネットワークでは接続が暗号化されません。全員を信頼できる場所でのみ使うか、TailscaleなどのVPNを使ってください。エージェントが常に応答する設定の間は、ほかのアプリの裏でも接続が続きます。';
 
   @override
   String get phoneAddress => 'このスマートフォンのアドレス';
@@ -9804,7 +9804,7 @@ class WordsJa extends Words {
 
   @override
   String get routinesLateAndroid =>
-      '開始は最大10分、スマートフォンを誰も使っていない間は最大1時間遅れることがあります。';
+      'スマートフォンを誰も使っていない間も、時間どおりに始まります。そのときにスマートフォンの電源が切れているか、ネットワークがない場合は、後で始まります。';
 
   @override
   String get routinesLateElsewhere =>
@@ -10573,7 +10573,8 @@ class WordsJa extends Words {
       'サーバー, コンピュータ, パソコン, Hermes, OpenClaw, ゲートウェイ, 接続, アドレス, ペアリング, QRコード';
 
   @override
-  String get searchWordsPhone => 'ゲートウェイ, ポート, ネットワーク, このスマートフォンのエージェント, スマホ';
+  String get searchWordsPhone =>
+      'ゲートウェイ, ポート, ネットワーク, このスマートフォンのエージェント, バックグラウンド, 常に応答, バッテリー, メッセージアプリ';
 
   @override
   String get searchWordsConnections =>
@@ -10708,7 +10709,7 @@ class WordsJa extends Words {
 
   @override
   String get serverApple =>
-      'ほかのアプリがメモリを必要とすると、iOSはアプリを終了することがあります。再起動したり、アプリをスワイプして閉じたりしても終了します。一度開くと、エージェントが再び応答します。';
+      'ほかのアプリがメモリを必要とすると、iOSはアプリを終了することがあります。再起動や、アプリをスワイプして閉じることでも終了します。一度開くと、エージェントが再び応答します。';
 
   @override
   String get serverMode => 'サーバーモード';
@@ -11687,7 +11688,7 @@ class WordsJa extends Words {
   String get settingsOtherMachines => 'ほかのマシン';
 
   @override
-  String get settingsThisPhone => 'このスマートフォン';
+  String get settingsThisPhone => 'サーバー';
 
   @override
   String get settingsLending => 'エージェントが使えるもの';
@@ -12449,7 +12450,7 @@ class WordsJa extends Words {
 
   @override
   String get settingsHelpNoticeApple =>
-      'アプリの通知が許可されている必要があります。このスマートフォンのエージェントは、ほかのアプリを使っている間やスマートフォンがロックされている間も動作します。再起動の後や、iOSかあなたがアプリを終了した場合は、一度開いてください。';
+      'アプリの通知が許可されている必要があります。このスマートフォンのエージェントは、ほかのアプリを使っている間やスマートフォンがロックされている間も動作します。再起動の後や、iOSかあなたがアプリを終了した後は、一度開いてください。';
 
   @override
   String get settingsHelpNoticeDo => '通知を確認';
@@ -12768,7 +12769,7 @@ class WordsJa extends Words {
 
   @override
   String get settingsSetReliabilityAuto =>
-      '充電中と、WhatsApp、Discord、Slack、Signalのいずれかが接続されている間のバッテリー使用中は、スマートフォンが起きたままになります。それ以外は数分ごとに接続を確認します。';
+      'スマートフォンは、充電中は起きたままになります。バッテリー使用中は、WhatsApp、Discord、Slack、Signalのいずれかが接続されている間、起きたままになります。それ以外は数分ごとに接続を確認します。';
 
   @override
   String get settingsSetReliabilityMaximum => '常にすぐ応答';
@@ -13073,7 +13074,7 @@ class WordsJa extends Words {
   String get toolsetDoReadPages => 'ウェブページの閲覧';
 
   @override
-  String get toolsetDoDownload => 'Download files';
+  String get toolsetDoDownload => 'ファイルをダウンロード';
 
   @override
   String get toolsetDoLookAtPictures => '画像の確認';
@@ -13723,7 +13724,7 @@ class WordsJa extends Words {
 
   @override
   String get welcomeNoteGroupsAbout =>
-      'エージェントはこれまで返信していた場所で返信します。グループでは、今後は会話、ウェブ検索、ページの閲覧だけを行います。各グループはメッセージアプリのページでオフにできます。';
+      'エージェントはこれまで返信していた場所で返信します。グループのほかの人に対しては、今後は会話、ウェブ検索、ページの閲覧だけを行います。各グループはメッセージアプリのページでオフにできます。';
 
   @override
   String welcomeNoteChannel(String channel) {

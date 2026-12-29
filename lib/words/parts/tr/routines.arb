@@ -170,7 +170,7 @@
   "routinesThere": "{machine} saatiyle {time}",
   "routinesInPlace": "{place}: {time}",
   "routinesLateIos": "FlutterClaw açıkken veya her zaman yanıt verirken rutin zamanında çalışır. iOS uygulamayı kapattığında rutin saatlerce geç başlayabilir veya hiç başlamayabilir.",
-  "routinesLateAndroid": "10 dakikaya kadar, telefonu kimse kullanmıyorsa bir saate kadar geç başlayabilir.",
+  "routinesLateAndroid": "Telefonu kimse kullanmazken de zamanında başlar. O sırada telefon kapalıysa veya ağ yoksa sonrasında başlar.",
   "routinesLateElsewhere": "Bir şeyin tam zamanında olması gerekiyorsa telefonu sunucu modu açık şekilde şarjda bırakın.",
   "routinesWaitBattery": "Pili bekliyor",
   "routinesWaitBatteryMore": "Pil neredeyse bitti. Telefon şarj olurken rutin kendiliğinden başlar.",

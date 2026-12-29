@@ -71,7 +71,7 @@
   "inboxHelperAsks": "“{device}” ajanlarınıza yardım etmek istiyor",
   "inboxHelperAsksMore": "“{device}” ajanlarınıza daha fazlasını sunuyor",
   "inboxHelperOffers": "Sundukları",
-  "inboxHelperWho": "Siz “Bu telefonu kim kullanabilir” bölümünden geri alana kadar bu telefondaki tüm ajanlar bunu kullanabilir.",
+  "inboxHelperWho": "Siz “Kimin erişimi var” bölümünden geri alana kadar bu telefondaki tüm ajanlar bunu kullanabilir.",
   "inboxHelperCommands": "Komut satırı, ajanların o cihazda her şeyi yapmasına olanak verir.",
   "inboxHelperDone": "Ajanlarınız artık “{device}” cihazını kullanabilir",
   "inboxCanCommands": "Komut satırı",

@@ -71,7 +71,7 @@
   "inboxHelperAsks": "“{device}”想协助你的智能体",
   "inboxHelperAsksMore": "“{device}”向你的智能体提供更多功能",
   "inboxHelperOffers": "它提供",
-  "inboxHelperWho": "本机上的所有智能体都可以使用它，直到你在“谁可以使用本机”中收回。",
+  "inboxHelperWho": "本机上的所有智能体都可以使用它，直到你在“谁有访问权限”中收回。",
   "inboxHelperCommands": "它的命令行让智能体可以在那台设备上做任何事。",
   "inboxHelperDone": "你的智能体现在可以使用“{device}”了",
   "inboxCanCommands": "命令行",

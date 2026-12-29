@@ -21,7 +21,7 @@
   "serverStartedSystem": "Android đã đóng ứng dụng rồi khởi động lại.",
   "serverApple": "iOS có thể đóng ứng dụng khi ứng dụng khác cần bộ nhớ. Khởi động lại máy cũng đóng ứng dụng, vuốt bỏ nó cũng vậy. Hãy mở một lần, các trợ lý sẽ trả lời lại.",
   "serverMode": "Chế độ máy chủ",
-  "serverModeWhy": "Giữ ứng dụng mở khi cắm sạc, để iOS không can thiệp vào nó.",
+  "serverModeWhy": "Giữ ứng dụng mở khi cắm sạc, để iOS không đóng nó.",
   "serverModeOn": "Các trợ lý đang trả lời",
   "serverModeWait": "Hiện các trợ lý không trả lời",
   "serverModeNoLinks": "Chưa kết nối ứng dụng nhắn tin nào",

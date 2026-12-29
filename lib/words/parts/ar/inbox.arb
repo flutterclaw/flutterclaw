@@ -71,7 +71,7 @@
   "inboxHelperAsks": "«{device}» يريد مساعدة وكلائك",
   "inboxHelperAsksMore": "«{device}» يعرض المزيد على وكلائك",
   "inboxHelperOffers": "ما يعرضه",
-  "inboxHelperWho": "يمكن لكل الوكلاء على هذا الهاتف استخدامه إلى أن تسحب الإذن ضمن «من يمكنه استخدام هذا الهاتف».",
+  "inboxHelperWho": "يمكن لكل الوكلاء على هذا الهاتف استخدامه إلى أن تسحب الإذن ضمن «من لديه إذن الوصول».",
   "inboxHelperCommands": "يتيح سطر الأوامر فيه للوكلاء فعل أي شيء على ذلك الجهاز.",
   "inboxHelperDone": "يمكن لوكلائك استخدام «{device}» الآن",
   "inboxCanCommands": "سطر الأوامر",

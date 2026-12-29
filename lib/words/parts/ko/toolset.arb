@@ -45,6 +45,7 @@
   "toolsetDoRunCode": "코드 실행",
   "toolsetDoSearchWeb": "웹 검색",
   "toolsetDoReadPages": "웹페이지 읽기",
+  "toolsetDoDownload": "파일 다운로드",
   "toolsetDoLookAtPictures": "이미지 보기",
   "toolsetDoMakePictures": "이미지 만들기",
   "toolsetDoMakeVideos": "동영상 만들기",

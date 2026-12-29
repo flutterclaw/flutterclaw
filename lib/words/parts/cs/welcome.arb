@@ -98,7 +98,7 @@
   "welcomeNoteListed": "V aplikaci {channel} dostanou odpověď jen lidé, které přidáte",
   "welcomeNoteListedAbout": "Dosud ostatní, kdo vám psali, dostali kód nebo odpověď. Teď si ničeho nevšimnou.",
   "welcomeNoteGroups": "Skupiny v aplikaci {channel} fungují dál",
-  "welcomeNoteGroupsAbout": "Váš agent odpovídá tam, kde dřív. Ve skupině teď jen mluví, hledá na webu a čte stránky. Každou skupinu můžete vypnout na stránce komunikační aplikace.",
+  "welcomeNoteGroupsAbout": "Váš agent odpovídá tam, kde dřív. S ostatními ve skupině teď jen mluví, hledá na webu a čte stránky. Každou skupinu můžete vypnout na stránce komunikační aplikace.",
   "welcomeNoteChannel": "{channel}: je třeba propojit znovu",
   "welcomeNoteChannelAbout": "Klepnutím sem zobrazíte kroky. Staré chaty si tam můžete přečíst.",
   "welcomeNoteService": "Služba {service} čeká na vás",

@@ -71,7 +71,7 @@
   "inboxHelperAsks": "“{device}” muốn giúp các trợ lý của bạn",
   "inboxHelperAsksMore": "“{device}” muốn cho trợ lý của bạn dùng thêm",
   "inboxHelperOffers": "Thiết bị cho dùng",
-  "inboxHelperWho": "Mọi trợ lý trên điện thoại này được dùng cho đến khi bạn thu hồi trong “Ai được dùng điện thoại này”.",
+  "inboxHelperWho": "Mọi trợ lý trên điện thoại này được dùng cho đến khi bạn thu hồi trong “Ai có quyền truy cập”.",
   "inboxHelperCommands": "Dòng lệnh của thiết bị cho phép trợ lý làm bất cứ điều gì trên thiết bị đó.",
   "inboxHelperDone": "Trợ lý của bạn giờ dùng được “{device}”",
   "inboxCanCommands": "Dòng lệnh",

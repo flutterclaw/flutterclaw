@@ -982,46 +982,46 @@ class WordsAr extends Words {
   String get accountsKeyReserve => 'يتولى المهمة عند الحاجة';
 
   @override
-  String get accountsKeyPaused => 'Paused';
+  String get accountsKeyPaused => 'متوقف مؤقتًا';
 
   @override
-  String get accountsKeyPause => 'Pause';
+  String get accountsKeyPause => 'إيقاف مؤقت';
 
   @override
-  String get accountsKeyResume => 'Use again';
+  String get accountsKeyResume => 'استخدامه مجددًا';
 
   @override
   String accountsKeyRestsRefused(String time) {
-    return 'Refused. Tried again at $time';
+    return 'رُفض. تُعاد المحاولة في $time';
   }
 
   @override
   String accountsKeyRestsLimit(String time) {
-    return 'Reached its limit. Tried again at $time';
+    return 'بلغ حدّه. تُعاد المحاولة في $time';
   }
 
   @override
   String accountsKeyRestsCredit(String time) {
-    return 'No credit left. Tried again at $time';
+    return 'نفد الرصيد. تُعاد المحاولة في $time';
   }
 
   @override
   String accountsKeyRestsOther(String time) {
-    return 'It did not work. Tried again at $time';
+    return 'لم ينجح الأمر. تُعاد المحاولة في $time';
   }
 
   @override
-  String get accountsKeyName => 'Name';
+  String get accountsKeyName => 'الاسم';
 
   @override
-  String get accountsKeyNameHint => 'Such as “Work”. Optional';
+  String get accountsKeyNameHint => 'مثل «العمل». اختياري';
 
   @override
-  String get accountsKeyNameWhy => 'Only you see this name.';
+  String get accountsKeyNameWhy => 'لا يرى هذا الاسم غيرك.';
 
   @override
   String accountsKeyMore(String key) {
-    return 'Options for $key';
+    return 'خيارات $key';
   }
 
   @override
@@ -1913,21 +1913,21 @@ class WordsAr extends Words {
       'تسري القاعدة على كل وكيل على هذا الهاتف. ما هو متوقف لأحد الوكلاء يبقى متوقفًا. إذا انطبقت عدة قواعد، يسري أكثرها صرامة. في الروتينات لا يمكن سؤال أحد، لذا تعني «يسأل» هناك عدم السماح.';
 
   @override
-  String get agentsRulesDiffer => 'Differs';
+  String get agentsRulesDiffer => 'متباينة';
 
   @override
-  String get agentsRulesWhole => 'All of these';
+  String get agentsRulesWhole => 'كل ما يلي';
 
   @override
   String get agentsRulesWholeMore =>
-      'A choice for all takes the place of those below.';
+      'الاختيار الذي يسري على الكل يحل محل الاختيارات أدناه.';
 
   @override
   String get agentsRulesOther => 'قواعد أخرى';
 
   @override
   String get agentsRulesOtherMore =>
-      'تُنشئها في الإعدادات المتقدمة، لأداة واحدة أو لعدة أدوات معًا.';
+      'أُنشئت هذه القواعد في الإعدادات المتقدمة.';
 
   @override
   String get agentsRuleUsual => 'بلا قاعدة';
@@ -2221,40 +2221,40 @@ class WordsAr extends Words {
   }
 
   @override
-  String get agentsSkillAdapt => 'Adapt it to this phone';
+  String get agentsSkillAdapt => 'تكييفها مع هذا الهاتف';
 
   @override
   String agentsSkillAdaptMore(String name) {
-    return '$name rewrites the instructions so that they work without it. You see the changes first.';
+    return 'يعيد $name كتابة التعليمات كي تعمل من دونه. وترى التغييرات أولًا.';
   }
 
   @override
   String agentsSkillAdapting(String name) {
-    return '$name is rewriting the instructions. This can take a few minutes.';
+    return 'يعيد $name كتابة التعليمات. قد يستغرق هذا بضع دقائق.';
   }
 
   @override
   String agentsSkillAdaptLook(String name) {
-    return 'This is what $name would change. The original stays in the trash for 30 days.';
+    return 'هذا ما سيغيّره $name. تبقى النسخة الأصلية في سلة المهملات 30 يومًا.';
   }
 
   @override
-  String get agentsSkillAdaptStill => 'This one also needs something first:';
+  String get agentsSkillAdaptStill => 'هذه النسخة أيضًا يلزمها شيء أولًا:';
 
   @override
-  String get agentsSkillAdaptUse => 'Use the new one';
+  String get agentsSkillAdaptUse => 'استخدام الجديدة';
 
   @override
-  String get agentsSkillAdaptKeep => 'Keep the original';
+  String get agentsSkillAdaptKeep => 'إبقاء الأصلية';
 
   @override
-  String get agentsSkillAdapted => 'The skill is adapted to this phone';
+  String get agentsSkillAdapted => 'تم تكييف المهارة مع هذا الهاتف';
 
   @override
-  String get agentsSkillAdaptNot => 'It can’t be adapted';
+  String get agentsSkillAdaptNot => 'لا يمكن تكييفها';
 
   @override
-  String get agentsSkillAdaptSame => 'No change would help here.';
+  String get agentsSkillAdaptSame => 'لا يفيد أي تغيير هنا.';
 
   @override
   String get agentsSkillFound => 'ما وجده الفحص';
@@ -2723,21 +2723,21 @@ class WordsAr extends Words {
 
   @override
   String get appsCanReadMore =>
-      'في كل تطبيق تسمح به، وكذلك في الإعدادات وفي الإشعارات';
+      'في كل تطبيق تسمح به، وكذلك في الإعدادات وفي الإشعارات. أما البنوك ومديرو كلمات المرور والمتاجر فتسمح بها بالاسم، على هذا الهاتف.';
 
   @override
   String get appsCanAsk => 'السؤال أولًا';
 
   @override
   String get appsCanAskMore =>
-      'قبل أي شيء يكلّف مالًا، وقبل إرسال رسالة إلى شخص جديد';
+      'في كل مرة قبل أن يكلّف شيء مالًا، أو يُثبَّت أو يُزال، أو يحصل على صلاحية، أو يُظهر سرًّا، وقبل إرسال رسالة إلى شخص جديد';
 
   @override
   String get appsCanNever => 'أبدًا';
 
   @override
   String get appsCanNeverMore =>
-      'رؤية كلمات المرور، أو استخدام البنوك أو المحافظ أو المتاجر، أو تغيير الأذونات والأمان';
+      'الرد على طلباته بنفسه، أو تغيير ما يمكن لـ FlutterClaw فعله، أو المساس بقفل هاتفك';
 
   @override
   String get appsAllowed => 'التطبيقات المسموح بها';
@@ -2785,36 +2785,36 @@ class WordsAr extends Words {
 
   @override
   String appsCareTitle(String app) {
-    return 'Allow $app?';
+    return 'السماح بتطبيق $app؟';
   }
 
   @override
   String appsCareRights(String app) {
-    return '$app decides what apps may do and how your phone is protected. The routine can read what is there. It can’t change anything there, because it has nobody to ask.';
+    return 'يحدد $app ما يمكن للتطبيقات فعله وكيفية حماية هاتفك. يمكن للروتين قراءة ما فيه. ولا يمكنه تغيير أي شيء فيه، لأنه لا يجد من يسأله.';
   }
 
   @override
   String appsCareInstalls(String app) {
-    return '$app installs and removes apps. The routine can look around there. It can’t install or remove anything, because it has nobody to ask.';
+    return 'يثبّت $app التطبيقات ويزيلها. يمكن للروتين الاطلاع على ما فيه. ولا يمكنه تثبيت أي شيء أو إزالته، لأنه لا يجد من يسأله.';
   }
 
   @override
   String appsCareSecrets(String app) {
-    return '$app holds passwords or codes. The agent, and the model it uses, can read those that are on the screen.';
+    return 'يحفظ $app كلمات مرور أو رموزًا. يمكن للوكيل، وللنموذج الذي يستخدمه، قراءة ما يظهر منها على الشاشة.';
   }
 
   @override
   String appsCareMoney(String app) {
-    return '$app is about your money. The routine can read what is there. It can’t pay or confirm anything, because it has nobody to ask.';
+    return 'يتعلق $app بأموالك. يمكن للروتين قراءة ما فيه. ولا يمكنه دفع أي شيء أو تأكيده، لأنه لا يجد من يسأله.';
   }
 
   @override
   String appsCareCommands(String app) {
-    return '$app runs commands on your phone. The routine can run any command there without asking you.';
+    return 'ينفّذ $app أوامر على هاتفك. يمكن للروتين تنفيذ أي أمر فيه دون أن يسألك.';
   }
 
   @override
-  String get appsCareAllow => 'Allow';
+  String get appsCareAllow => 'السماح';
 
   @override
   String get appsAway => 'عندما لا تكون موجودًا';
@@ -2828,7 +2828,7 @@ class WordsAr extends Words {
 
   @override
   String get appsWakeOffMore =>
-      'لا يستطيع ذلك إلا هاتف يرد طوال الوقت. يمكنك تفعيل ذلك من «الخادم».';
+      'لا يفعل هذا إلا هاتف يرد طوال الوقت. يمكنك تفعيل ذلك من «الخادم».';
 
   @override
   String get appsWakeLock =>
@@ -3163,7 +3163,7 @@ class WordsAr extends Words {
 
   @override
   String get channelsBackgroundIos =>
-      'يُرد على الرسائل أيضًا أثناء استخدامك تطبيقات أخرى أو عندما يكون الهاتف مقفلًا. إذا أنهى iOS التطبيق، فافتحه مرة واحدة.';
+      'يُرد على الرسائل أيضًا أثناء استخدامك تطبيقات أخرى أو عندما يكون الهاتف مقفلًا. إذا كان iOS قد أنهى التطبيق، فافتحه مرة واحدة.';
 
   @override
   String get channelsBackgroundAndroid =>
@@ -3733,7 +3733,7 @@ class WordsAr extends Words {
       'في أي مجموعة أخرى، يتلقى الأشخاص المسموح لهم بمراسلة وكيلك ردًا عندما يذكرونه. ويُطلب رأيك في كل شخص غيرهم.';
 
   @override
-  String get channelsOnlyMentioned => 'يرد عندما يذكره أحد';
+  String get channelsOnlyMentioned => 'يرد عندما يذكره أحد أو يقول اسمه';
 
   @override
   String get channelsProgress => 'إظهار ما يفعله';
@@ -3861,7 +3861,7 @@ class WordsAr extends Words {
 
   @override
   String get channelsFirstSelfText =>
-      'في WhatsApp، افتح المحادثة مع نفسك واكتب فيها. يرد وكيلك فيها. إذا أردت أن يرد على أشخاص آخرين أيضًا، فأضفهم أدناه.';
+      'في WhatsApp، افتح المحادثة مع نفسك واكتب فيها. يرد وكيلك فيها. إذا كان عليه أن يرد على أشخاص آخرين أيضًا، فأضفهم أدناه.';
 
   @override
   String get channelsFirstSelfOpen => 'فتح المحادثة مع نفسك';
@@ -3991,7 +3991,8 @@ class WordsAr extends Words {
   String get channelsGroupMention => 'عند ذكره فقط';
 
   @override
-  String get channelsGroupMentionText => 'وإلا فإنه يرد على كل رسالة.';
+  String get channelsGroupMentionText =>
+      'بذكره أو الرد عليه أو قول اسمه. وإلا فإنه يرد على كل رسالة.';
 
   @override
   String get channelsGroupSameAgent =>
@@ -4033,7 +4034,7 @@ class WordsAr extends Words {
 
   @override
   String get channelsGroupsOwn =>
-      'في المجموعة التي تضيفها، يرد وكيلك عندما يذكرك أحد. ولا يفعل شيئًا في كل المجموعات الأخرى.';
+      'في المجموعة التي تضيفها، يرد وكيلك عندما يذكرك أحد أو يرد على وكيلك. ولا يفعل شيئًا في كل المجموعات الأخرى.';
 
   @override
   String channelsNoGroups(String messenger) {
@@ -7208,7 +7209,7 @@ class WordsAr extends Words {
 
   @override
   String get inboxHelperWho =>
-      'يمكن لكل الوكلاء على هذا الهاتف استخدامه إلى أن تسحب الإذن ضمن «من يمكنه استخدام هذا الهاتف».';
+      'يمكن لكل الوكلاء على هذا الهاتف استخدامه إلى أن تسحب الإذن ضمن «من لديه إذن الوصول».';
 
   @override
   String get inboxHelperCommands =>
@@ -8640,7 +8641,7 @@ class WordsAr extends Words {
   }
 
   @override
-  String get phoneWho => 'من يمكنه استخدام هذا الهاتف';
+  String get phoneWho => 'من لديه إذن الوصول';
 
   @override
   String phoneWaiting(int count) {
@@ -10196,11 +10197,11 @@ class WordsAr extends Words {
 
   @override
   String get routinesLateIos =>
-      'يعمل الروتين في موعده ما دام FlutterClaw مفتوحًا أو يرد طوال الوقت. عندما يغلق iOS التطبيق، قد يبدأ الروتين متأخرًا ساعات، أو لا يبدأ أبدًا.';
+      'يعمل الروتين في موعده ما دام FlutterClaw مفتوحًا أو يرد طوال الوقت. عندما يكون iOS قد أغلق التطبيق، قد يبدأ الروتين متأخرًا ساعات، أو لا يبدأ أبدًا.';
 
   @override
   String get routinesLateAndroid =>
-      'قد يبدأ متأخرًا حتى 10 دقائق، وحتى ساعة إذا لم يكن أحد يستخدم الهاتف.';
+      'يبدأ في موعده، حتى عندما لا يستخدم أحد الهاتف. وإذا كان الهاتف مطفأً أو بلا شبكة حينها، فإنه يبدأ بعد ذلك.';
 
   @override
   String get routinesLateElsewhere =>
@@ -11017,7 +11018,7 @@ class WordsAr extends Words {
 
   @override
   String get searchWordsPhone =>
-      'gateway, البوابة, منفذ, شبكة, وكلاء على هذا الهاتف';
+      'gateway, البوابة, منفذ, شبكة, وكلاء على هذا الهاتف, الخلفية, يعمل دائمًا, البطارية, المراسلة';
 
   @override
   String get searchWordsConnections =>
@@ -11613,7 +11614,7 @@ class WordsAr extends Words {
 
   @override
   String serverPulseLate(String time) {
-    return 'لا يوقظ Android التطبيق إلا نادرًا. آخر مرة: $time';
+    return 'لا يوقظ Android التطبيق إلا نادرًا جدًا. آخر مرة: $time';
   }
 
   @override
@@ -12209,7 +12210,7 @@ class WordsAr extends Words {
   String get settingsOtherMachines => 'أجهزة أخرى';
 
   @override
-  String get settingsThisPhone => 'هذا الهاتف';
+  String get settingsThisPhone => 'الخادم';
 
   @override
   String get settingsLending => 'ما يمكن للوكلاء استخدامه';
@@ -13015,7 +13016,7 @@ class WordsAr extends Words {
 
   @override
   String get settingsHelpNoticeApple =>
-      'يجب السماح بالإشعارات للتطبيق. يعمل الوكلاء على هذا الهاتف أيضًا أثناء استخدامك تطبيقات أخرى أو عندما يكون الهاتف مقفلًا. بعد إعادة التشغيل، أو عندما تنهي أنت أو iOS التطبيق، افتحه مرة واحدة.';
+      'يجب السماح بالإشعارات للتطبيق. يعمل الوكلاء على هذا الهاتف أيضًا أثناء استخدامك تطبيقات أخرى أو عندما يكون الهاتف مقفلًا. بعد إعادة التشغيل، أو عندما تكون أنت أو iOS قد أنهيتما التطبيق، افتحه مرة واحدة.';
 
   @override
   String get settingsHelpNoticeDo => 'فحص الإشعارات';
@@ -13674,7 +13675,7 @@ class WordsAr extends Words {
   String get toolsetDoReadPages => 'قراءة صفحات الويب';
 
   @override
-  String get toolsetDoDownload => 'Download files';
+  String get toolsetDoDownload => 'تنزيل الملفات';
 
   @override
   String get toolsetDoLookAtPictures => 'النظر إلى الصور';
@@ -14308,7 +14309,7 @@ class WordsAr extends Words {
       'schedule': 'تعذّرت قراءة الجدول.',
       'dayAndWeekday': 'صار الجدول يعني أيامًا أخرى.',
       'dormant': 'لم يكن الوكيل قيد الاستخدام، لذا لم تكن تعمل من قبل أيضًا.',
-      'missed': 'توقف الإصدار القديم أثناء عمله، فربما يكون قد أُنجز بالفعل.',
+      'missed': 'توقف الإصدار القديم أثناء تشغيله، فربما يكون قد أُنجز بالفعل.',
       'task': 'كانت المهمة فارغة أو طويلة جدًا.',
       'tooMany': 'عددها أكبر مما يشغّله هذا الإصدار.',
       'other': 'تحقق منها قبل تشغيلها.',
@@ -14409,7 +14410,7 @@ class WordsAr extends Words {
 
   @override
   String get welcomeNoteGroupsAbout =>
-      'يرد وكيلك حيث كان يرد من قبل. وفي المجموعة صار لا يفعل إلا التحدث والبحث في الويب وقراءة الصفحات. يمكنك إيقاف كل مجموعة في صفحة تطبيق المراسلة.';
+      'يرد وكيلك حيث كان يرد من قبل. أما للآخرين في المجموعة فصار لا يفعل إلا التحدث والبحث في الويب وقراءة الصفحات. يمكنك إيقاف كل مجموعة في صفحة تطبيق المراسلة.';
 
   @override
   String welcomeNoteChannel(String channel) {

@@ -12,7 +12,7 @@
   "phoneWithoutOldText": "Агенты и чаты из версии 1 останутся на этом телефоне. Перенести их можно попробовать позже: в настройках, в разделе «Хранилище и копии».",
   "phoneWithoutOldGo": "Начать",
   "phoneAppVersion": "FlutterClaw {version} ({build})",
-  "phoneWho": "Доступ к телефону",
+  "phoneWho": "У кого есть доступ",
   "phoneWaiting": "{count, plural, one{{count} запрос ждёт} few{{count} запроса ждут} many{{count} запросов ждут} other{{count} запроса ждут}}",
   "phoneForAgents": "Для ваших агентов",
   "phoneCanUse": "Что доступно агентам",

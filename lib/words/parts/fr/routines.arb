@@ -170,7 +170,7 @@
   "routinesThere": "Sur {machine} : {time}",
   "routinesInPlace": "{place} : {time}",
   "routinesLateIos": "Une routine est à l’heure tant que FlutterClaw est ouvert ou répond tout le temps. Quand iOS a fermé l’app, elle peut démarrer avec des heures de retard, ou pas du tout.",
-  "routinesLateAndroid": "Elle peut démarrer avec jusqu’à 10 minutes de retard, et jusqu’à une heure quand personne n’utilise le téléphone.",
+  "routinesLateAndroid": "Elle démarre à l’heure, même quand personne n’utilise le téléphone. Si à ce moment-là le téléphone est éteint ou n’a pas de réseau, elle démarre ensuite.",
   "routinesLateElsewhere": "Si quelque chose doit être à l’heure, laissez le téléphone sur un chargeur avec le mode serveur ouvert.",
   "routinesWaitBattery": "Attend la batterie",
   "routinesWaitBatteryMore": "La batterie est presque vide. La routine démarrera d’elle-même quand le téléphone sera en charge.",

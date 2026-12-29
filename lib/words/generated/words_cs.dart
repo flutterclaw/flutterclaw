@@ -988,46 +988,46 @@ class WordsCs extends Words {
   String get accountsKeyReserve => 'Nastupuje v případě potřeby';
 
   @override
-  String get accountsKeyPaused => 'Paused';
+  String get accountsKeyPaused => 'Pozastaveno';
 
   @override
-  String get accountsKeyPause => 'Pause';
+  String get accountsKeyPause => 'Pozastavit';
 
   @override
-  String get accountsKeyResume => 'Use again';
+  String get accountsKeyResume => 'Znovu používat';
 
   @override
   String accountsKeyRestsRefused(String time) {
-    return 'Refused. Tried again at $time';
+    return 'Odmítnut. Další pokus v $time';
   }
 
   @override
   String accountsKeyRestsLimit(String time) {
-    return 'Reached its limit. Tried again at $time';
+    return 'Dosáhl limitu. Další pokus v $time';
   }
 
   @override
   String accountsKeyRestsCredit(String time) {
-    return 'No credit left. Tried again at $time';
+    return 'Kredit vyčerpán. Další pokus v $time';
   }
 
   @override
   String accountsKeyRestsOther(String time) {
-    return 'It did not work. Tried again at $time';
+    return 'Nefungoval. Další pokus v $time';
   }
 
   @override
-  String get accountsKeyName => 'Name';
+  String get accountsKeyName => 'Název';
 
   @override
-  String get accountsKeyNameHint => 'Such as “Work”. Optional';
+  String get accountsKeyNameHint => 'Například „Práce“. Nepovinné';
 
   @override
-  String get accountsKeyNameWhy => 'Only you see this name.';
+  String get accountsKeyNameWhy => 'Tento název vidíte jen vy.';
 
   @override
   String accountsKeyMore(String key) {
-    return 'Options for $key';
+    return 'Volby: $key';
   }
 
   @override
@@ -1915,21 +1915,19 @@ class WordsCs extends Words {
       'Pravidlo platí pro všechny agenty v tomto telefonu. Co má některý z nich vypnuté, zůstane vypnuté. Pokud se dá použít víc pravidel, platí to nejpřísnější. V rutinách se není koho zeptat, takže „Ptát se“ tam znamená ne.';
 
   @override
-  String get agentsRulesDiffer => 'Differs';
+  String get agentsRulesDiffer => 'Různé';
 
   @override
-  String get agentsRulesWhole => 'All of these';
+  String get agentsRulesWhole => 'Vše níže';
 
   @override
-  String get agentsRulesWholeMore =>
-      'A choice for all takes the place of those below.';
+  String get agentsRulesWholeMore => 'Volba pro vše nahradí volby níže.';
 
   @override
   String get agentsRulesOther => 'Další pravidla';
 
   @override
-  String get agentsRulesOtherMore =>
-      'Vytvářejí se v pokročilém nastavení, pro jeden nástroj nebo pro několik najednou.';
+  String get agentsRulesOtherMore => 'Byla vytvořena v pokročilém nastavení.';
 
   @override
   String get agentsRuleUsual => 'Bez pravidla';
@@ -2225,40 +2223,40 @@ class WordsCs extends Words {
   }
 
   @override
-  String get agentsSkillAdapt => 'Adapt it to this phone';
+  String get agentsSkillAdapt => 'Přizpůsobit tomuto telefonu';
 
   @override
   String agentsSkillAdaptMore(String name) {
-    return '$name rewrites the instructions so that they work without it. You see the changes first.';
+    return 'Agent $name přepíše pokyny tak, aby fungovaly i bez toho. Změny nejdřív uvidíte.';
   }
 
   @override
   String agentsSkillAdapting(String name) {
-    return '$name is rewriting the instructions. This can take a few minutes.';
+    return 'Agent $name přepisuje pokyny. Může to trvat několik minut.';
   }
 
   @override
   String agentsSkillAdaptLook(String name) {
-    return 'This is what $name would change. The original stays in the trash for 30 days.';
+    return 'Tohle by agent $name změnil. Originál zůstane 30 dní v koši.';
   }
 
   @override
-  String get agentsSkillAdaptStill => 'This one also needs something first:';
+  String get agentsSkillAdaptStill => 'Tato verze také nejdřív něco potřebuje:';
 
   @override
-  String get agentsSkillAdaptUse => 'Use the new one';
+  String get agentsSkillAdaptUse => 'Použít novou';
 
   @override
-  String get agentsSkillAdaptKeep => 'Keep the original';
+  String get agentsSkillAdaptKeep => 'Ponechat originál';
 
   @override
-  String get agentsSkillAdapted => 'The skill is adapted to this phone';
+  String get agentsSkillAdapted => 'Dovednost je přizpůsobená tomuto telefonu';
 
   @override
-  String get agentsSkillAdaptNot => 'It can’t be adapted';
+  String get agentsSkillAdaptNot => 'Nejde ji přizpůsobit';
 
   @override
-  String get agentsSkillAdaptSame => 'No change would help here.';
+  String get agentsSkillAdaptSame => 'Žádná změna by tu nepomohla.';
 
   @override
   String get agentsSkillFound => 'Co našla kontrola';
@@ -2724,21 +2722,21 @@ class WordsCs extends Words {
 
   @override
   String get appsCanReadMore =>
-      'V každé aplikaci, kterou povolíte, také v nastavení a v oznámeních';
+      'V každé aplikaci, kterou povolíte, také v nastavení a v oznámeních. Banky, správce hesel a obchody povolujete jmenovitě, na tomto telefonu.';
 
   @override
   String get appsCanAsk => 'Nejdřív se zeptat';
 
   @override
   String get appsCanAskMore =>
-      'Před vším, co stojí peníze, a před zprávou někomu novému';
+      'Pokaždé, než něco bude stát peníze, nainstaluje se nebo odebere, dostane oprávnění nebo ukáže tajný údaj, a také před zprávou někomu novému';
 
   @override
   String get appsCanNever => 'Nikdy';
 
   @override
   String get appsCanNeverMore =>
-      'Nevidí hesla, nepoužívají banky, peněženky ani obchody a nemění oprávnění ani zabezpečení';
+      'Neodpovídají na vlastní žádosti o povolení, nemění, co smí FlutterClaw, a nesahají na zámek vašeho telefonu';
 
   @override
   String get appsAllowed => 'Povolené aplikace';
@@ -2786,36 +2784,36 @@ class WordsCs extends Words {
 
   @override
   String appsCareTitle(String app) {
-    return 'Allow $app?';
+    return 'Povolit aplikaci $app?';
   }
 
   @override
   String appsCareRights(String app) {
-    return '$app decides what apps may do and how your phone is protected. The routine can read what is there. It can’t change anything there, because it has nobody to ask.';
+    return '$app rozhoduje o tom, co smějí aplikace a jak je váš telefon chráněný. Rutina může číst, co tam je. Nemůže tam nic změnit, protože se nemá koho zeptat.';
   }
 
   @override
   String appsCareInstalls(String app) {
-    return '$app installs and removes apps. The routine can look around there. It can’t install or remove anything, because it has nobody to ask.';
+    return '$app instaluje a odebírá aplikace. Rutina se tam může rozhlédnout. Nemůže nic nainstalovat ani odebrat, protože se nemá koho zeptat.';
   }
 
   @override
   String appsCareSecrets(String app) {
-    return '$app holds passwords or codes. The agent, and the model it uses, can read those that are on the screen.';
+    return '$app uchovává hesla nebo kódy. Agent a model, který používá, mohou přečíst ty, které jsou na obrazovce.';
   }
 
   @override
   String appsCareMoney(String app) {
-    return '$app is about your money. The routine can read what is there. It can’t pay or confirm anything, because it has nobody to ask.';
+    return '$app se týká vašich peněz. Rutina může číst, co tam je. Nemůže nic zaplatit ani potvrdit, protože se nemá koho zeptat.';
   }
 
   @override
   String appsCareCommands(String app) {
-    return '$app runs commands on your phone. The routine can run any command there without asking you.';
+    return '$app spouští na vašem telefonu příkazy. Rutina tam může spustit jakýkoli příkaz, aniž by se vás ptala.';
   }
 
   @override
-  String get appsCareAllow => 'Allow';
+  String get appsCareAllow => 'Povolit';
 
   @override
   String get appsAway => 'Když u toho nejste';
@@ -2829,7 +2827,7 @@ class WordsCs extends Words {
 
   @override
   String get appsWakeOffMore =>
-      'To zvládne jen telefon, který odpovídá pořád. Zapnete to v části „Server“.';
+      'To dělá jen telefon, který odpovídá pořád. Zapnete to v části „Server“.';
 
   @override
   String get appsWakeLock =>
@@ -3740,7 +3738,8 @@ class WordsCs extends Words {
       'V každé jiné skupině dostanou lidé, kteří smějí vašemu agentovi psát, odpověď, když ho zmíní. Na všechny ostatní se vás zeptá.';
 
   @override
-  String get channelsOnlyMentioned => 'Odpovídá, když ho někdo zmíní';
+  String get channelsOnlyMentioned =>
+      'Odpovídá, když ho někdo zmíní nebo řekne jeho jméno';
 
   @override
   String get channelsProgress => 'Ukazovat, co dělá';
@@ -3999,7 +3998,8 @@ class WordsCs extends Words {
   String get channelsGroupMention => 'Jen při zmínce';
 
   @override
-  String get channelsGroupMentionText => 'Jinak odpovídá na každou zprávu.';
+  String get channelsGroupMentionText =>
+      'Zmínkou, odpovědí na jeho zprávu nebo jeho jménem. Jinak odpovídá na každou zprávu.';
 
   @override
   String get channelsGroupSameAgent =>
@@ -4041,7 +4041,7 @@ class WordsCs extends Words {
 
   @override
   String get channelsGroupsOwn =>
-      'Ve skupině, kterou přidáte, váš agent odpovídá, když vás někdo zmíní. Ve všech ostatních nedělá nic.';
+      'Ve skupině, kterou přidáte, váš agent odpovídá, když vás někdo zmíní nebo odpoví na jeho zprávu. Ve všech ostatních nedělá nic.';
 
   @override
   String channelsNoGroups(String messenger) {
@@ -7194,7 +7194,7 @@ class WordsCs extends Words {
 
   @override
   String get inboxHelperWho =>
-      'Všichni agenti v tomto telefonu ho smějí používat, dokud to nezrušíte v části „Kdo smí používat tento telefon“.';
+      'Všichni agenti v tomto telefonu to smějí používat, dokud to nezrušíte v části „Kdo má přístup“.';
 
   @override
   String get inboxHelperCommands =>
@@ -8619,7 +8619,7 @@ class WordsCs extends Words {
   }
 
   @override
-  String get phoneWho => 'Kdo smí používat tento telefon';
+  String get phoneWho => 'Kdo má přístup';
 
   @override
   String phoneWaiting(int count) {
@@ -10155,7 +10155,7 @@ class WordsCs extends Words {
 
   @override
   String get routinesLateAndroid =>
-      'Může se spustit až o 10 minut později, a když telefon nikdo nepoužívá, až o hodinu později.';
+      'Spouští se včas, i když telefon nikdo nepoužívá. Pokud je v tu chvíli telefon vypnutý nebo nemá síť, spustí se potom.';
 
   @override
   String get routinesLateElsewhere =>
@@ -10971,7 +10971,7 @@ class WordsCs extends Words {
 
   @override
   String get searchWordsPhone =>
-      'gateway, brána, port, síť, agenti v tomto telefonu';
+      'gateway, brána, port, síť, agenti v tomto telefonu, pozadí, vždy zapnuto, baterie, komunikační aplikace';
 
   @override
   String get searchWordsConnections =>
@@ -12160,7 +12160,7 @@ class WordsCs extends Words {
   String get settingsOtherMachines => 'Jiné počítače';
 
   @override
-  String get settingsThisPhone => 'Tento telefon';
+  String get settingsThisPhone => 'Server';
 
   @override
   String get settingsLending => 'Co smějí agenti používat';
@@ -13606,7 +13606,7 @@ class WordsCs extends Words {
   String get toolsetDoReadPages => 'Číst webové stránky';
 
   @override
-  String get toolsetDoDownload => 'Download files';
+  String get toolsetDoDownload => 'Stahovat soubory';
 
   @override
   String get toolsetDoLookAtPictures => 'Prohlížet obrázky';
@@ -14318,7 +14318,7 @@ class WordsCs extends Words {
 
   @override
   String get welcomeNoteGroupsAbout =>
-      'Váš agent odpovídá tam, kde dřív. Ve skupině teď jen mluví, hledá na webu a čte stránky. Každou skupinu můžete vypnout na stránce komunikační aplikace.';
+      'Váš agent odpovídá tam, kde dřív. S ostatními ve skupině teď jen mluví, hledá na webu a čte stránky. Každou skupinu můžete vypnout na stránce komunikační aplikace.';
 
   @override
   String welcomeNoteChannel(String channel) {

@@ -1002,7 +1002,7 @@ class WordsEs extends Words {
 
   @override
   String accountsKeyRestsCredit(String time) {
-    return 'Sin crédito. Se prueba de nuevo a las $time';
+    return 'Sin saldo. Se prueba de nuevo a las $time';
   }
 
   @override
@@ -3717,7 +3717,8 @@ class WordsEs extends Words {
       'En cualquier otro grupo, las personas que pueden escribir a tu agente reciben respuesta cuando lo mencionan. Sobre todas las demás se te pregunta.';
 
   @override
-  String get channelsOnlyMentioned => 'Responde cuando alguien lo menciona';
+  String get channelsOnlyMentioned =>
+      'Responde cuando alguien lo menciona o dice su nombre';
 
   @override
   String get channelsProgress => 'Mostrar lo que hace';
@@ -3978,7 +3979,7 @@ class WordsEs extends Words {
 
   @override
   String get channelsGroupMentionText =>
-      'Si no, responde a todos los mensajes.';
+      'Con una mención, una respuesta o su nombre. Si no, responde a todos los mensajes.';
 
   @override
   String get channelsGroupSameAgent =>
@@ -4021,7 +4022,7 @@ class WordsEs extends Words {
 
   @override
   String get channelsGroupsOwn =>
-      'En un grupo que agregas, tu agente responde cuando alguien te menciona. En todos los demás no hace nada.';
+      'En un grupo que agregas, tu agente responde cuando alguien te menciona o le responde a él. En todos los demás no hace nada.';
 
   @override
   String channelsNoGroups(String messenger) {
@@ -10075,7 +10076,7 @@ class WordsEs extends Words {
 
   @override
   String get routinesLateAndroid =>
-      'Puede empezar hasta 10 minutos tarde, y hasta una hora tarde mientras nadie usa el teléfono.';
+      'Empieza puntual, también mientras nadie usa el teléfono. Si en ese momento el teléfono está apagado o no tiene red, empieza después.';
 
   @override
   String get routinesLateElsewhere =>
@@ -10882,7 +10883,7 @@ class WordsEs extends Words {
 
   @override
   String get searchWordsPhone =>
-      'gateway, puerta de enlace, puerto, red, celular, móvil, agentes de este teléfono';
+      'gateway, puerta de enlace, puerto, red, celular, móvil, agentes de este teléfono, segundo plano, siempre activo, batería, mensajería';
 
   @override
   String get searchWordsConnections =>
@@ -12065,7 +12066,7 @@ class WordsEs extends Words {
   String get settingsOtherMachines => 'Otros equipos';
 
   @override
-  String get settingsThisPhone => 'Este teléfono';
+  String get settingsThisPhone => 'Servidor';
 
   @override
   String get settingsLending => 'Acceso de los agentes';
@@ -14204,7 +14205,7 @@ class WordsEs extends Words {
 
   @override
   String get welcomeNoteGroupsAbout =>
-      'Tu agente responde donde lo hacía antes. En un grupo ahora solo habla, busca en la web y lee páginas. Puedes desactivar cada grupo en la página de la app de mensajería.';
+      'Tu agente responde donde lo hacía antes. Para las demás personas de un grupo ahora solo habla, busca en la web y lee páginas. Puedes desactivar cada grupo en la página de la app de mensajería.';
 
   @override
   String welcomeNoteChannel(String channel) {

@@ -6,7 +6,7 @@
   "settingsMachines": "Makineler",
   "settingsMachinesCount": "{count, plural, one{{count} makine} other{{count} makine}}",
   "settingsOtherMachines": "Diğer makineler",
-  "settingsThisPhone": "Bu telefon",
+  "settingsThisPhone": "Sunucu",
   "settingsLending": "Ajanlar neleri kullanabilir",
   "settingsLendingCount": "{count, plural, one{1 başka makine} other{{count} başka makine}}",
   "settingsNotifications": "Bildirimler",

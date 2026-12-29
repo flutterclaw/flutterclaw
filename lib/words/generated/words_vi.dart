@@ -978,46 +978,46 @@ class WordsVi extends Words {
   String get accountsKeyReserve => 'Dùng thay khi cần';
 
   @override
-  String get accountsKeyPaused => 'Paused';
+  String get accountsKeyPaused => 'Đã tạm dừng';
 
   @override
-  String get accountsKeyPause => 'Pause';
+  String get accountsKeyPause => 'Tạm dừng';
 
   @override
-  String get accountsKeyResume => 'Use again';
+  String get accountsKeyResume => 'Dùng lại';
 
   @override
   String accountsKeyRestsRefused(String time) {
-    return 'Refused. Tried again at $time';
+    return 'Bị từ chối. Sẽ thử lại lúc $time';
   }
 
   @override
   String accountsKeyRestsLimit(String time) {
-    return 'Reached its limit. Tried again at $time';
+    return 'Đã đạt giới hạn. Sẽ thử lại lúc $time';
   }
 
   @override
   String accountsKeyRestsCredit(String time) {
-    return 'No credit left. Tried again at $time';
+    return 'Hết số dư. Sẽ thử lại lúc $time';
   }
 
   @override
   String accountsKeyRestsOther(String time) {
-    return 'It did not work. Tried again at $time';
+    return 'Không thành công. Sẽ thử lại lúc $time';
   }
 
   @override
-  String get accountsKeyName => 'Name';
+  String get accountsKeyName => 'Tên';
 
   @override
-  String get accountsKeyNameHint => 'Such as “Work”. Optional';
+  String get accountsKeyNameHint => 'Ví dụ “Công việc”. Không bắt buộc';
 
   @override
-  String get accountsKeyNameWhy => 'Only you see this name.';
+  String get accountsKeyNameWhy => 'Chỉ bạn thấy tên này.';
 
   @override
   String accountsKeyMore(String key) {
-    return 'Options for $key';
+    return 'Tùy chọn cho $key';
   }
 
   @override
@@ -1897,21 +1897,21 @@ class WordsVi extends Words {
       'Quy tắc áp dụng cho mọi trợ lý trên điện thoại này. Những gì đã tắt cho một trợ lý thì vẫn tắt. Nếu có nhiều quy tắc phù hợp, quy tắc chặt nhất được áp dụng. Khi việc tự động đang chạy, không có ai để hỏi, nên ở đó “Hỏi” nghĩa là không được phép.';
 
   @override
-  String get agentsRulesDiffer => 'Differs';
+  String get agentsRulesDiffer => 'Khác nhau';
 
   @override
-  String get agentsRulesWhole => 'All of these';
+  String get agentsRulesWhole => 'Tất cả mục này';
 
   @override
   String get agentsRulesWholeMore =>
-      'A choice for all takes the place of those below.';
+      'Lựa chọn cho tất cả sẽ thay thế các lựa chọn bên dưới.';
 
   @override
   String get agentsRulesOther => 'Quy tắc khác';
 
   @override
   String get agentsRulesOtherMore =>
-      'Bạn tạo các quy tắc này trong cài đặt nâng cao, cho một công cụ hoặc cho nhiều công cụ cùng lúc.';
+      'Các quy tắc này được tạo trong cài đặt nâng cao.';
 
   @override
   String get agentsRuleUsual => 'Chưa đặt';
@@ -2206,40 +2206,42 @@ class WordsVi extends Words {
   }
 
   @override
-  String get agentsSkillAdapt => 'Adapt it to this phone';
+  String get agentsSkillAdapt => 'Điều chỉnh cho điện thoại này';
 
   @override
   String agentsSkillAdaptMore(String name) {
-    return '$name rewrites the instructions so that they work without it. You see the changes first.';
+    return '$name viết lại hướng dẫn để chúng dùng được mà không cần đến thứ đó. Bạn xem các thay đổi trước.';
   }
 
   @override
   String agentsSkillAdapting(String name) {
-    return '$name is rewriting the instructions. This can take a few minutes.';
+    return '$name đang viết lại hướng dẫn. Việc này có thể mất vài phút.';
   }
 
   @override
   String agentsSkillAdaptLook(String name) {
-    return 'This is what $name would change. The original stays in the trash for 30 days.';
+    return 'Đây là những gì $name sẽ thay đổi. Bản gốc được giữ trong thùng rác 30 ngày.';
   }
 
   @override
-  String get agentsSkillAdaptStill => 'This one also needs something first:';
+  String get agentsSkillAdaptStill => 'Bản này còn cần thêm một thứ trước:';
 
   @override
-  String get agentsSkillAdaptUse => 'Use the new one';
+  String get agentsSkillAdaptUse => 'Dùng bản mới';
 
   @override
-  String get agentsSkillAdaptKeep => 'Keep the original';
+  String get agentsSkillAdaptKeep => 'Giữ bản gốc';
 
   @override
-  String get agentsSkillAdapted => 'The skill is adapted to this phone';
+  String get agentsSkillAdapted =>
+      'Kỹ năng đã được điều chỉnh cho điện thoại này';
 
   @override
-  String get agentsSkillAdaptNot => 'It can’t be adapted';
+  String get agentsSkillAdaptNot => 'Không điều chỉnh được';
 
   @override
-  String get agentsSkillAdaptSame => 'No change would help here.';
+  String get agentsSkillAdaptSame =>
+      'Trường hợp này thay đổi gì cũng không giúp được.';
 
   @override
   String get agentsSkillFound => 'Kết quả kiểm tra';
@@ -2696,21 +2698,21 @@ class WordsVi extends Words {
 
   @override
   String get appsCanReadMore =>
-      'Trong mọi ứng dụng bạn cho phép, kể cả trong phần cài đặt và thông báo';
+      'Trong mọi ứng dụng bạn cho phép, kể cả trong phần cài đặt và thông báo. Ngân hàng, trình quản lý mật khẩu và cửa hàng thì bạn cho phép đích danh, trên điện thoại này.';
 
   @override
   String get appsCanAsk => 'Hỏi trước';
 
   @override
   String get appsCanAskMore =>
-      'Trước bất cứ việc gì tốn tiền, và trước khi nhắn cho người mới';
+      'Mỗi lần, trước khi có việc gì tốn tiền, được cài đặt hoặc gỡ bỏ, được cấp một quyền hoặc làm lộ một bí mật, và trước khi nhắn cho người mới';
 
   @override
   String get appsCanNever => 'Không bao giờ';
 
   @override
   String get appsCanNeverMore =>
-      'Xem mật khẩu, dùng ngân hàng, ví hay cửa hàng, hoặc thay đổi quyền và bảo mật';
+      'Trả lời các yêu cầu của chính nó, thay đổi những gì FlutterClaw được làm, hoặc đụng đến khóa màn hình điện thoại của bạn';
 
   @override
   String get appsAllowed => 'Ứng dụng được phép';
@@ -2758,36 +2760,36 @@ class WordsVi extends Words {
 
   @override
   String appsCareTitle(String app) {
-    return 'Allow $app?';
+    return 'Cho phép $app?';
   }
 
   @override
   String appsCareRights(String app) {
-    return '$app decides what apps may do and how your phone is protected. The routine can read what is there. It can’t change anything there, because it has nobody to ask.';
+    return '$app quyết định các ứng dụng được làm gì và điện thoại của bạn được bảo vệ ra sao. Việc tự động có thể đọc những gì có ở đó. Nó không thể thay đổi bất cứ điều gì ở đó, vì không có ai để hỏi.';
   }
 
   @override
   String appsCareInstalls(String app) {
-    return '$app installs and removes apps. The routine can look around there. It can’t install or remove anything, because it has nobody to ask.';
+    return '$app cài đặt và gỡ ứng dụng. Việc tự động có thể xem qua ở đó. Nó không thể cài đặt hay gỡ bất cứ thứ gì, vì không có ai để hỏi.';
   }
 
   @override
   String appsCareSecrets(String app) {
-    return '$app holds passwords or codes. The agent, and the model it uses, can read those that are on the screen.';
+    return '$app lưu mật khẩu hoặc mã. Trợ lý, và mô hình mà trợ lý dùng, có thể đọc những mật khẩu hoặc mã đang hiện trên màn hình.';
   }
 
   @override
   String appsCareMoney(String app) {
-    return '$app is about your money. The routine can read what is there. It can’t pay or confirm anything, because it has nobody to ask.';
+    return '$app liên quan đến tiền của bạn. Việc tự động có thể đọc những gì có ở đó. Nó không thể trả tiền hay xác nhận bất cứ điều gì, vì không có ai để hỏi.';
   }
 
   @override
   String appsCareCommands(String app) {
-    return '$app runs commands on your phone. The routine can run any command there without asking you.';
+    return '$app chạy lệnh trên điện thoại của bạn. Việc tự động có thể chạy bất kỳ lệnh nào ở đó mà không hỏi bạn.';
   }
 
   @override
-  String get appsCareAllow => 'Allow';
+  String get appsCareAllow => 'Cho phép';
 
   @override
   String get appsAway => 'Khi bạn không ở đó';
@@ -3703,7 +3705,8 @@ class WordsVi extends Words {
       'Ở bất kỳ nhóm nào khác, người được phép nhắn cho trợ lý sẽ được trả lời khi họ nhắc đến trợ lý. Với những người còn lại, bạn sẽ được hỏi.';
 
   @override
-  String get channelsOnlyMentioned => 'Trả lời khi có người nhắc đến';
+  String get channelsOnlyMentioned =>
+      'Trả lời khi có người nhắc đến hoặc gọi tên trợ lý';
 
   @override
   String get channelsProgress => 'Hiện việc đang làm';
@@ -3964,7 +3967,7 @@ class WordsVi extends Words {
 
   @override
   String get channelsGroupMentionText =>
-      'Nếu không thì trợ lý trả lời mọi tin nhắn.';
+      'Khi được nhắc đến, được trả lời tin nhắn hoặc được gọi tên. Nếu không thì trợ lý trả lời mọi tin nhắn.';
 
   @override
   String get channelsGroupSameAgent =>
@@ -4006,7 +4009,7 @@ class WordsVi extends Words {
 
   @override
   String get channelsGroupsOwn =>
-      'Trong nhóm bạn thêm, trợ lý trả lời khi có người nhắc đến bạn. Trong mọi nhóm khác, trợ lý không làm gì.';
+      'Trong nhóm bạn thêm, trợ lý trả lời khi có người nhắc đến bạn hoặc trả lời tin nhắn của trợ lý. Trong mọi nhóm khác, trợ lý không làm gì.';
 
   @override
   String channelsNoGroups(String messenger) {
@@ -7118,7 +7121,7 @@ class WordsVi extends Words {
 
   @override
   String get inboxHelperWho =>
-      'Mọi trợ lý trên điện thoại này được dùng cho đến khi bạn thu hồi trong “Ai được dùng điện thoại này”.';
+      'Mọi trợ lý trên điện thoại này được dùng cho đến khi bạn thu hồi trong “Ai có quyền truy cập”.';
 
   @override
   String get inboxHelperCommands =>
@@ -8522,7 +8525,7 @@ class WordsVi extends Words {
   }
 
   @override
-  String get phoneWho => 'Ai được dùng điện thoại này';
+  String get phoneWho => 'Ai có quyền truy cập';
 
   @override
   String phoneWaiting(int count) {
@@ -8595,7 +8598,7 @@ class WordsVi extends Words {
 
   @override
   String get phoneReachNoteIos =>
-      'Trong mạng Wi-Fi, kết nối không được mã hóa. Chỉ dùng ở nơi bạn tin tất cả mọi người, hoặc dùng VPN như Tailscale. Kết nối vẫn tiếp tục khi bạn dùng ứng dụng khác, trong lúc các trợ lý trả lời mọi lúc.';
+      'Trong mạng Wi-Fi, kết nối không được mã hóa. Chỉ dùng ở nơi bạn tin tất cả mọi người, hoặc dùng VPN như Tailscale. Kết nối vẫn tiếp tục khi ứng dụng khác đang ở phía trước, trong lúc các trợ lý trả lời mọi lúc.';
 
   @override
   String get phoneAddress => 'Địa chỉ của điện thoại này';
@@ -10018,7 +10021,7 @@ class WordsVi extends Words {
 
   @override
   String get routinesLateAndroid =>
-      'Việc tự động có thể bắt đầu trễ tới 10 phút, và trễ tới một giờ khi không ai dùng điện thoại.';
+      'Việc này bắt đầu đúng giờ, kể cả khi không ai dùng điện thoại. Nếu lúc đó điện thoại tắt hoặc không có mạng, nó sẽ bắt đầu sau.';
 
   @override
   String get routinesLateElsewhere =>
@@ -10818,7 +10821,7 @@ class WordsVi extends Words {
 
   @override
   String get searchWordsPhone =>
-      'gateway, cổng, port, mạng, trợ lý trên điện thoại này';
+      'gateway, cổng, port, mạng, trợ lý trên điện thoại này, chạy nền, luôn bật, pin, ứng dụng nhắn tin';
 
   @override
   String get searchWordsConnections =>
@@ -10970,7 +10973,7 @@ class WordsVi extends Words {
 
   @override
   String get serverModeWhy =>
-      'Giữ ứng dụng mở khi cắm sạc, để iOS không can thiệp vào nó.';
+      'Giữ ứng dụng mở khi cắm sạc, để iOS không đóng nó.';
 
   @override
   String get serverModeOn => 'Các trợ lý đang trả lời';
@@ -11494,7 +11497,7 @@ class WordsVi extends Words {
 
   @override
   String get servicesAddressHelp =>
-      'Địa chỉ máy chủ MCP của dịch vụ, lệnh để khởi động nó, hoặc đoạn JSON trên trang của dịch vụ. Bạn có thể tìm trong phần trợ giúp của dịch vụ.';
+      'Địa chỉ máy chủ MCP của dịch vụ, lệnh để khởi động máy chủ đó, hoặc đoạn JSON trên trang của dịch vụ. Bạn có thể tìm trong phần trợ giúp của dịch vụ.';
 
   @override
   String get servicesPlain =>
@@ -11981,7 +11984,7 @@ class WordsVi extends Words {
   String get settingsOtherMachines => 'Máy khác';
 
   @override
-  String get settingsThisPhone => 'Điện thoại này';
+  String get settingsThisPhone => 'Máy chủ';
 
   @override
   String get settingsLending => 'Trợ lý được dùng gì';
@@ -13095,7 +13098,7 @@ class WordsVi extends Words {
 
   @override
   String get settingsSetReliabilityAuto =>
-      'Điện thoại thức khi đang sạc, và khi dùng pin thì thức trong lúc đang kết nối WhatsApp, Discord, Slack hoặc Signal. Nếu không, máy kiểm tra các kết nối vài phút một lần.';
+      'Điện thoại thức khi đang sạc, và khi dùng pin thì thức trong lúc WhatsApp, Discord, Slack hoặc Signal đang được kết nối. Nếu không, máy kiểm tra các kết nối vài phút một lần.';
 
   @override
   String get settingsSetReliabilityMaximum => 'Luôn trả lời ngay';
@@ -13409,7 +13412,7 @@ class WordsVi extends Words {
   String get toolsetDoReadPages => 'Đọc trang web';
 
   @override
-  String get toolsetDoDownload => 'Download files';
+  String get toolsetDoDownload => 'Tải tệp xuống';
 
   @override
   String get toolsetDoLookAtPictures => 'Xem hình ảnh';
@@ -13980,7 +13983,8 @@ class WordsVi extends Words {
     String _temp0 = intl.Intl.selectLogic(reason, {
       'schedule': 'Không đọc được lịch chạy.',
       'dayAndWeekday': 'Lịch chạy giờ sẽ rơi vào những ngày khác.',
-      'dormant': 'Trợ lý không được dùng, nên trước đây cũng không chạy.',
+      'dormant':
+          'Trợ lý không được dùng, nên trước đây các việc này cũng không chạy.',
       'missed': 'Phiên bản cũ đã dừng khi việc này đang chạy, nên có thể nó đã xong rồi.',
       'task': 'Nội dung công việc bị trống hoặc quá dài.',
       'tooMany': 'Số lượng nhiều hơn mức phiên bản này chạy được.',
@@ -14083,7 +14087,7 @@ class WordsVi extends Words {
 
   @override
   String get welcomeNoteGroupsAbout =>
-      'Trợ lý trả lời ở những nơi trước đây đã trả lời. Trong nhóm, giờ trợ lý chỉ trò chuyện, tìm trên web và đọc trang web. Bạn có thể tắt từng nhóm ở trang của ứng dụng nhắn tin.';
+      'Trợ lý trả lời ở những nơi trước đây đã trả lời. Đối với người khác trong nhóm, giờ trợ lý chỉ trò chuyện, tìm trên web và đọc trang web. Bạn có thể tắt từng nhóm ở trang của ứng dụng nhắn tin.';
 
   @override
   String welcomeNoteChannel(String channel) {

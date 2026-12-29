@@ -21,7 +21,7 @@
   "searchWordsAccounts": "proveedor, clave de API, API key, token, modelo, modelo de lenguaje, IA, inteligencia artificial, suscripción, iniciar sesión, contraseña, saldo, crédito, Anthropic, OpenAI, Google, Claude, ChatGPT, Gemini, Ollama, OpenRouter, notas de voz, transcripción, crear imágenes",
   "searchWordsUsage": "costo, coste, precio, dinero, presupuesto, gasto, uso, consumo, tokens, límite, estadísticas",
   "searchWordsMachines": "servidor, computadora, ordenador, computador, PC, Mac, máquina, Hermes, OpenClaw, gateway, puerta de enlace, conexión, conectar, dirección, vincular, emparejar, código QR",
-  "searchWordsPhone": "gateway, puerta de enlace, puerto, red, celular, móvil, agentes de este teléfono",
+  "searchWordsPhone": "gateway, puerta de enlace, puerto, red, celular, móvil, agentes de este teléfono, segundo plano, siempre activo, batería, mensajería",
   "searchWordsConnections": "dispositivos, acceso, clave de acceso, vincular, vinculación, emparejar, navegador, remoto, Wi-Fi, wifi, VPN, Tailscale, puerto, acceder",
   "searchWordsChannels": "canales, mensajeros, bot, Telegram, WhatsApp, Discord, Slack, Signal, apps de chat, mensajes, remitentes",
   "searchWordsEmail": "correo, correo electrónico, email, mail, Gmail, iCloud, Yahoo, GMX, Outlook, IMAP, SMTP, bandeja de entrada, cuenta, contraseña",

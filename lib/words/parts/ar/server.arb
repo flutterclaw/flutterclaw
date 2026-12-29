@@ -133,7 +133,7 @@
   "serverNoticesOff": "غير مسموح. لن تعلم عندما يكون وكيل بحاجة إليك.",
   "serverPulseFine": "آخر مرة: {time}",
   "serverPulseYoung": "لم يحن موعده بعد",
-  "serverPulseLate": "لا يوقظ Android التطبيق إلا نادرًا. آخر مرة: {time}",
+  "serverPulseLate": "لا يوقظ Android التطبيق إلا نادرًا جدًا. آخر مرة: {time}",
   "serverPulseNever": "لم يوقظ Android التطبيق ولو مرة واحدة منذ {time}.",
   "serverSpaceFine": "المساحة الفارغة: {size}",
   "serverSpaceLow": "المساحة الفارغة المتبقية: {size} فقط",

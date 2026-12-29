@@ -133,7 +133,7 @@
   "serverNoticesOff": "अनुमति नहीं है। एजेंट को आपकी ज़रूरत होने पर आपको पता नहीं चलेगा।",
   "serverPulseFine": "पिछली बार: {time}",
   "serverPulseYoung": "अभी समय नहीं हुआ",
-  "serverPulseLate": "Android ऐप को बहुत कम बार जगाता है। पिछली बार: {time}",
+  "serverPulseLate": "Android ऐप को बहुत ही कम बार जगाता है। पिछली बार: {time}",
   "serverPulseNever": "{time} से Android ने ऐप को एक बार भी नहीं जगाया है।",
   "serverSpaceFine": "{size} खाली",
   "serverSpaceLow": "सिर्फ़ {size} खाली",

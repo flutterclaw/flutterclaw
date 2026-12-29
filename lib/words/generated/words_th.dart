@@ -968,46 +968,46 @@ class WordsTh extends Words {
   String get accountsKeyReserve => 'รับช่วงเมื่อจำเป็น';
 
   @override
-  String get accountsKeyPaused => 'Paused';
+  String get accountsKeyPaused => 'หยุดชั่วคราว';
 
   @override
-  String get accountsKeyPause => 'Pause';
+  String get accountsKeyPause => 'หยุดชั่วคราว';
 
   @override
-  String get accountsKeyResume => 'Use again';
+  String get accountsKeyResume => 'ใช้อีกครั้ง';
 
   @override
   String accountsKeyRestsRefused(String time) {
-    return 'Refused. Tried again at $time';
+    return 'ถูกปฏิเสธ จะลองอีกครั้งเวลา $time';
   }
 
   @override
   String accountsKeyRestsLimit(String time) {
-    return 'Reached its limit. Tried again at $time';
+    return 'ถึงขีดจำกัดแล้ว จะลองอีกครั้งเวลา $time';
   }
 
   @override
   String accountsKeyRestsCredit(String time) {
-    return 'No credit left. Tried again at $time';
+    return 'เครดิตหมด จะลองอีกครั้งเวลา $time';
   }
 
   @override
   String accountsKeyRestsOther(String time) {
-    return 'It did not work. Tried again at $time';
+    return 'ใช้ไม่สำเร็จ จะลองอีกครั้งเวลา $time';
   }
 
   @override
-  String get accountsKeyName => 'Name';
+  String get accountsKeyName => 'ชื่อ';
 
   @override
-  String get accountsKeyNameHint => 'Such as “Work”. Optional';
+  String get accountsKeyNameHint => 'เช่น “งาน” ไม่บังคับ';
 
   @override
-  String get accountsKeyNameWhy => 'Only you see this name.';
+  String get accountsKeyNameWhy => 'มีแค่คุณที่เห็นชื่อนี้';
 
   @override
   String accountsKeyMore(String key) {
-    return 'Options for $key';
+    return 'ตัวเลือกสำหรับ $key';
   }
 
   @override
@@ -1880,21 +1880,20 @@ class WordsTh extends Words {
       'กฎมีผลกับเอเจนต์ทุกตัวบนโทรศัพท์เครื่องนี้ สิ่งที่ปิดไว้สำหรับเอเจนต์ตัวใดจะยังปิดอยู่ ถ้ามีหลายกฎที่ตรงกัน จะใช้กฎที่เข้มงวดที่สุด ในกิจวัตรไม่มีใครให้ถาม “ถามก่อน” จึงหมายถึงไม่อนุญาต';
 
   @override
-  String get agentsRulesDiffer => 'Differs';
+  String get agentsRulesDiffer => 'ต่างกัน';
 
   @override
-  String get agentsRulesWhole => 'All of these';
+  String get agentsRulesWhole => 'ทั้งหมดนี้';
 
   @override
   String get agentsRulesWholeMore =>
-      'A choice for all takes the place of those below.';
+      'ตัวเลือกที่ใช้กับทั้งหมดจะแทนที่ตัวเลือกด้านล่าง';
 
   @override
   String get agentsRulesOther => 'กฎอื่น';
 
   @override
-  String get agentsRulesOtherMore =>
-      'คุณสร้างกฎเหล่านี้ในการตั้งค่าขั้นสูง สำหรับเครื่องมือเดียวหรือหลายเครื่องมือพร้อมกัน';
+  String get agentsRulesOtherMore => 'กฎเหล่านี้สร้างไว้ในการตั้งค่าขั้นสูง';
 
   @override
   String get agentsRuleUsual => 'ไม่มีกฎ';
@@ -2188,40 +2187,40 @@ class WordsTh extends Words {
   }
 
   @override
-  String get agentsSkillAdapt => 'Adapt it to this phone';
+  String get agentsSkillAdapt => 'ปรับให้ใช้กับโทรศัพท์เครื่องนี้';
 
   @override
   String agentsSkillAdaptMore(String name) {
-    return '$name rewrites the instructions so that they work without it. You see the changes first.';
+    return '$name จะเขียนคำแนะนำใหม่ให้ใช้ได้โดยไม่ต้องมีสิ่งนั้น คุณจะได้เห็นการเปลี่ยนแปลงก่อน';
   }
 
   @override
   String agentsSkillAdapting(String name) {
-    return '$name is rewriting the instructions. This can take a few minutes.';
+    return '$name กำลังเขียนคำแนะนำใหม่ อาจใช้เวลาสองสามนาที';
   }
 
   @override
   String agentsSkillAdaptLook(String name) {
-    return 'This is what $name would change. The original stays in the trash for 30 days.';
+    return 'นี่คือสิ่งที่ $name จะเปลี่ยน ต้นฉบับจะอยู่ในถังขยะ 30 วัน';
   }
 
   @override
-  String get agentsSkillAdaptStill => 'This one also needs something first:';
+  String get agentsSkillAdaptStill => 'ฉบับนี้ยังต้องมีสิ่งนี้ก่อนด้วย:';
 
   @override
-  String get agentsSkillAdaptUse => 'Use the new one';
+  String get agentsSkillAdaptUse => 'ใช้ฉบับใหม่';
 
   @override
-  String get agentsSkillAdaptKeep => 'Keep the original';
+  String get agentsSkillAdaptKeep => 'เก็บต้นฉบับไว้';
 
   @override
-  String get agentsSkillAdapted => 'The skill is adapted to this phone';
+  String get agentsSkillAdapted => 'ปรับทักษะให้ใช้กับโทรศัพท์เครื่องนี้แล้ว';
 
   @override
-  String get agentsSkillAdaptNot => 'It can’t be adapted';
+  String get agentsSkillAdaptNot => 'ปรับทักษะนี้ไม่ได้';
 
   @override
-  String get agentsSkillAdaptSame => 'No change would help here.';
+  String get agentsSkillAdaptSame => 'การเปลี่ยนแปลงใด ๆ ก็ไม่ช่วยในกรณีนี้';
 
   @override
   String get agentsSkillFound => 'สิ่งที่ตรวจพบ';
@@ -2675,21 +2674,21 @@ class WordsTh extends Words {
 
   @override
   String get appsCanReadMore =>
-      'ในทุกแอปที่คุณอนุญาต รวมถึงในการตั้งค่าและในการแจ้งเตือน';
+      'ในทุกแอปที่คุณอนุญาต รวมถึงในการตั้งค่าและในการแจ้งเตือน ส่วนธนาคาร โปรแกรมจัดการรหัสผ่าน และร้านค้า คุณต้องอนุญาตโดยระบุชื่อบนโทรศัพท์เครื่องนี้';
 
   @override
   String get appsCanAsk => 'ถามก่อน';
 
   @override
   String get appsCanAskMore =>
-      'ก่อนทำสิ่งใดที่มีค่าใช้จ่าย และก่อนส่งข้อความถึงคนใหม่';
+      'ทุกครั้งก่อนที่จะมีสิ่งใดเสียเงิน ถูกติดตั้งหรือถูกลบ ได้รับสิทธิ์ หรือแสดงข้อมูลลับ และก่อนส่งข้อความถึงคนใหม่';
 
   @override
   String get appsCanNever => 'ไม่ทำเด็ดขาด';
 
   @override
   String get appsCanNeverMore =>
-      'ดูรหัสผ่าน ใช้ธนาคาร กระเป๋าเงิน หรือร้านค้า หรือแก้ไขสิทธิ์และความปลอดภัย';
+      'ตอบคำขอของตัวเอง เปลี่ยนสิ่งที่ FlutterClaw ได้รับอนุญาตให้ทำ หรือแตะต้องการล็อกโทรศัพท์ของคุณ';
 
   @override
   String get appsAllowed => 'แอปที่อนุญาต';
@@ -2737,36 +2736,36 @@ class WordsTh extends Words {
 
   @override
   String appsCareTitle(String app) {
-    return 'Allow $app?';
+    return 'อนุญาต $app ไหม';
   }
 
   @override
   String appsCareRights(String app) {
-    return '$app decides what apps may do and how your phone is protected. The routine can read what is there. It can’t change anything there, because it has nobody to ask.';
+    return '$app เป็นตัวกำหนดว่าแอปต่าง ๆ ทำอะไรได้ และโทรศัพท์ของคุณได้รับการปกป้องอย่างไร กิจวัตรอ่านสิ่งที่อยู่ในนั้นได้ แต่เปลี่ยนสิ่งใดในนั้นไม่ได้ เพราะไม่มีใครให้ถาม';
   }
 
   @override
   String appsCareInstalls(String app) {
-    return '$app installs and removes apps. The routine can look around there. It can’t install or remove anything, because it has nobody to ask.';
+    return '$app ติดตั้งและลบแอป กิจวัตรดูข้อมูลในนั้นได้ แต่ติดตั้งหรือลบสิ่งใดไม่ได้ เพราะไม่มีใครให้ถาม';
   }
 
   @override
   String appsCareSecrets(String app) {
-    return '$app holds passwords or codes. The agent, and the model it uses, can read those that are on the screen.';
+    return '$app เก็บรหัสผ่านหรือรหัสต่าง ๆ เอเจนต์และโมเดลที่เอเจนต์ใช้อ่านรหัสที่แสดงอยู่บนหน้าจอได้';
   }
 
   @override
   String appsCareMoney(String app) {
-    return '$app is about your money. The routine can read what is there. It can’t pay or confirm anything, because it has nobody to ask.';
+    return '$app เกี่ยวข้องกับเงินของคุณ กิจวัตรอ่านสิ่งที่อยู่ในนั้นได้ แต่จ่ายเงินหรือยืนยันสิ่งใดไม่ได้ เพราะไม่มีใครให้ถาม';
   }
 
   @override
   String appsCareCommands(String app) {
-    return '$app runs commands on your phone. The routine can run any command there without asking you.';
+    return '$app เรียกใช้คำสั่งบนโทรศัพท์ของคุณ กิจวัตรเรียกใช้คำสั่งใดก็ได้ในนั้นโดยไม่ถามคุณ';
   }
 
   @override
-  String get appsCareAllow => 'Allow';
+  String get appsCareAllow => 'อนุญาต';
 
   @override
   String get appsAway => 'เมื่อคุณไม่อยู่';
@@ -3678,7 +3677,8 @@ class WordsTh extends Words {
       'ในกลุ่มอื่น คนที่ส่งข้อความถึงเอเจนต์ของคุณได้จะได้รับคำตอบเมื่อเขาเอ่ยถึงเอเจนต์ ส่วนคนอื่นทั้งหมดจะมีการถามคุณก่อน';
 
   @override
-  String get channelsOnlyMentioned => 'ตอบเมื่อมีคนกล่าวถึง';
+  String get channelsOnlyMentioned =>
+      'ตอบเมื่อมีคนกล่าวถึงหรือเรียกชื่อเอเจนต์';
 
   @override
   String get channelsProgress => 'แสดงสิ่งที่กำลังทำ';
@@ -3935,7 +3935,8 @@ class WordsTh extends Words {
   String get channelsGroupMention => 'เฉพาะเมื่อถูกกล่าวถึง';
 
   @override
-  String get channelsGroupMentionText => 'ไม่เช่นนั้นจะตอบทุกข้อความ';
+  String get channelsGroupMentionText =>
+      'เมื่อมีการกล่าวถึง ตอบกลับ หรือเรียกชื่อเอเจนต์ ไม่เช่นนั้นเอเจนต์จะตอบทุกข้อความ';
 
   @override
   String get channelsGroupSameAgent =>
@@ -3977,7 +3978,7 @@ class WordsTh extends Words {
 
   @override
   String get channelsGroupsOwn =>
-      'ในกลุ่มที่คุณเพิ่ม เอเจนต์ของคุณจะตอบเมื่อมีคนเอ่ยถึงคุณ ส่วนกลุ่มอื่นทั้งหมด เอเจนต์จะไม่ทำอะไรเลย';
+      'ในกลุ่มที่คุณเพิ่ม เอเจนต์ของคุณจะตอบเมื่อมีคนกล่าวถึงคุณหรือตอบกลับเอเจนต์ ส่วนกลุ่มอื่นทั้งหมด เอเจนต์จะไม่ทำอะไรเลย';
 
   @override
   String channelsNoGroups(String messenger) {
@@ -7074,7 +7075,7 @@ class WordsTh extends Words {
 
   @override
   String get inboxHelperWho =>
-      'เอเจนต์ทุกตัวบนโทรศัพท์เครื่องนี้ใช้ได้จนกว่าคุณจะยกเลิกใน “ใครใช้โทรศัพท์เครื่องนี้ได้”';
+      'เอเจนต์ทุกตัวบนโทรศัพท์เครื่องนี้ใช้ได้จนกว่าคุณจะยกเลิกใน “ใครเข้าถึงได้”';
 
   @override
   String get inboxHelperCommands =>
@@ -8468,7 +8469,7 @@ class WordsTh extends Words {
   }
 
   @override
-  String get phoneWho => 'ใครใช้โทรศัพท์เครื่องนี้ได้';
+  String get phoneWho => 'ใครเข้าถึงได้';
 
   @override
   String phoneWaiting(int count) {
@@ -8540,7 +8541,7 @@ class WordsTh extends Words {
 
   @override
   String get phoneReachNoteIos =>
-      'ในเครือข่าย Wi-Fi การเชื่อมต่อไม่ได้เข้ารหัส ใช้เฉพาะที่ที่คุณไว้ใจทุกคน หรือใช้ VPN เช่น Tailscale การเชื่อมต่อจะยังอยู่แม้ใช้แอปอื่น ขณะที่เอเจนต์ของคุณตอบตลอดเวลา';
+      'ในเครือข่าย Wi-Fi การเชื่อมต่อไม่ได้เข้ารหัส ใช้เฉพาะที่ที่คุณไว้ใจทุกคน หรือใช้ VPN เช่น Tailscale การเชื่อมต่อจะยังอยู่แม้มีแอปอื่นอยู่ด้านหน้า ขณะที่เอเจนต์ของคุณตอบตลอดเวลา';
 
   @override
   String get phoneAddress => 'ที่อยู่ของโทรศัพท์เครื่องนี้';
@@ -9953,7 +9954,7 @@ class WordsTh extends Words {
 
   @override
   String get routinesLateAndroid =>
-      'อาจเริ่มช้าได้ถึง 10 นาที และช้าได้ถึงหนึ่งชั่วโมงขณะที่ไม่มีใครใช้โทรศัพท์';
+      'เริ่มตรงเวลา แม้ขณะที่ไม่มีใครใช้โทรศัพท์ ถ้าตอนนั้นโทรศัพท์ปิดอยู่หรือไม่มีเครือข่าย จะเริ่มในภายหลัง';
 
   @override
   String get routinesLateElsewhere =>
@@ -10745,7 +10746,7 @@ class WordsTh extends Words {
 
   @override
   String get searchWordsPhone =>
-      'เกตเวย์, พอร์ต, เครือข่าย, เอเจนต์บนโทรศัพท์เครื่องนี้';
+      'เกตเวย์, พอร์ต, เครือข่าย, เอเจนต์บนโทรศัพท์เครื่องนี้, เบื้องหลัง, เปิดตลอดเวลา, แบตเตอรี่, แอปส่งข้อความ';
 
   @override
   String get searchWordsConnections =>
@@ -10896,7 +10897,7 @@ class WordsTh extends Words {
 
   @override
   String get serverModeWhy =>
-      'เปิดแอปค้างไว้ขณะเสียบที่ชาร์จ เพื่อไม่ให้ iOS ไปยุ่งกับแอป';
+      'เปิดแอปค้างไว้ขณะเสียบที่ชาร์จ เพื่อไม่ให้ iOS ปิดแอป';
 
   @override
   String get serverModeOn => 'เอเจนต์ของคุณตอบได้';
@@ -11417,7 +11418,7 @@ class WordsTh extends Words {
 
   @override
   String get servicesAddressHelp =>
-      'ที่อยู่ของเซิร์ฟเวอร์ MCP ของบริการ คำสั่งที่ใช้เริ่มบริการ หรือ JSON จากหน้าของบริการ ดูได้ในส่วนช่วยเหลือของบริการนั้น';
+      'ที่อยู่ของเซิร์ฟเวอร์ MCP ของบริการ คำสั่งที่ใช้เริ่มเซิร์ฟเวอร์ หรือ JSON จากหน้าของบริการ ดูได้ในส่วนช่วยเหลือของบริการนั้น';
 
   @override
   String get servicesPlain => 'ไม่ได้เข้ารหัส ใช้ได้ในเครือข่ายที่คุณไว้ใจ';
@@ -11901,7 +11902,7 @@ class WordsTh extends Words {
   String get settingsOtherMachines => 'เครื่องอื่น';
 
   @override
-  String get settingsThisPhone => 'โทรศัพท์เครื่องนี้';
+  String get settingsThisPhone => 'เซิร์ฟเวอร์';
 
   @override
   String get settingsLending => 'สิ่งที่เอเจนต์ใช้ได้';
@@ -13009,7 +13010,7 @@ class WordsTh extends Words {
 
   @override
   String get settingsSetReliabilityAuto =>
-      'โทรศัพท์จะตื่นอยู่ขณะชาร์จ และเมื่อใช้แบตเตอรี่จะตื่นอยู่ขณะเชื่อมต่อ WhatsApp, Discord, Slack หรือ Signal ไม่เช่นนั้นจะตรวจการเชื่อมต่อทุกสองสามนาที';
+      'โทรศัพท์จะตื่นอยู่ขณะชาร์จ และเมื่อใช้แบตเตอรี่จะตื่นอยู่ขณะเชื่อมต่อ WhatsApp, Discord, Slack หรือ Signal อยู่ ไม่เช่นนั้นจะตรวจการเชื่อมต่อทุกสองสามนาที';
 
   @override
   String get settingsSetReliabilityMaximum => 'ตอบทันทีเสมอ';
@@ -13320,7 +13321,7 @@ class WordsTh extends Words {
   String get toolsetDoReadPages => 'อ่านหน้าเว็บ';
 
   @override
-  String get toolsetDoDownload => 'Download files';
+  String get toolsetDoDownload => 'ดาวน์โหลดไฟล์';
 
   @override
   String get toolsetDoLookAtPictures => 'ดูรูปภาพ';
@@ -13894,7 +13895,7 @@ class WordsTh extends Words {
       'missed': 'เวอร์ชันเก่าหยุดไปขณะที่กิจวัตรกำลังทำงาน จึงอาจทำเสร็จไปแล้ว',
       'task': 'งานว่างเปล่าหรือยาวเกินไป',
       'tooMany': 'มีมากกว่าที่เวอร์ชันนี้เรียกใช้ได้',
-      'other': 'ตรวจดูก่อนเปิด',
+      'other': 'ตรวจดูก่อนเปิดใช้',
     });
     return '$_temp0';
   }
@@ -13991,7 +13992,7 @@ class WordsTh extends Words {
 
   @override
   String get welcomeNoteGroupsAbout =>
-      'เอเจนต์ของคุณตอบในที่ที่เคยตอบ ตอนนี้ในกลุ่มเอเจนต์จะทำได้แค่คุย ค้นเว็บ และอ่านหน้าเว็บ คุณปิดแต่ละกลุ่มได้ที่หน้าของแอปส่งข้อความ';
+      'เอเจนต์ของคุณตอบในที่ที่เคยตอบ สำหรับคนอื่นในกลุ่ม ตอนนี้เอเจนต์จะทำได้แค่คุย ค้นเว็บ และอ่านหน้าเว็บ คุณปิดแต่ละกลุ่มได้ที่หน้าของแอปส่งข้อความ';
 
   @override
   String welcomeNoteChannel(String channel) {

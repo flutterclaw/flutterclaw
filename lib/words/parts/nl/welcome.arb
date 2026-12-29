@@ -98,7 +98,7 @@
   "welcomeNoteListed": "Op {channel} krijgen alleen mensen die je toevoegt antwoord",
   "welcomeNoteListedAbout": "Tot nu toe kregen anderen die je schreven een code of een antwoord. Nu merken ze niets.",
   "welcomeNoteGroups": "Groepen op {channel} gaan door",
-  "welcomeNoteGroupsAbout": "Je agent antwoordt waar de agent dat eerder deed. In een groep praat de agent nu alleen nog, zoekt op het web en leest pagina’s. Je kunt elke groep uitzetten op de pagina van de berichtenapp.",
+  "welcomeNoteGroupsAbout": "Je agent antwoordt waar de agent dat eerder deed. Voor anderen in een groep praat de agent nu alleen nog, zoekt op het web en leest pagina’s. Je kunt elke groep uitzetten op de pagina van de berichtenapp.",
   "welcomeNoteChannel": "{channel} moet opnieuw worden gekoppeld",
   "welcomeNoteChannelAbout": "Tik hier voor de stappen. De oude chats kun je nog lezen.",
   "welcomeNoteService": "De dienst {service} wacht op je",

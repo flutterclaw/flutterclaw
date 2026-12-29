@@ -6,7 +6,7 @@
   "settingsMachines": "Maszyny",
   "settingsMachinesCount": "{count, plural, one{{count} maszyna} few{{count} maszyny} many{{count} maszyn} other{{count} maszyny}}",
   "settingsOtherMachines": "Inne maszyny",
-  "settingsThisPhone": "Ten telefon",
+  "settingsThisPhone": "Serwer",
   "settingsLending": "Czego mogą używać agenci",
   "settingsLendingCount": "{count, plural, one{1 inna maszyna} few{{count} inne maszyny} many{{count} innych maszyn} other{{count} innej maszyny}}",
   "settingsNotifications": "Powiadomienia",

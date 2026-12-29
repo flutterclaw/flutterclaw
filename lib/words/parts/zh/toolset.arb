@@ -45,6 +45,7 @@
   "toolsetDoRunCode": "运行代码",
   "toolsetDoSearchWeb": "联网搜索",
   "toolsetDoReadPages": "阅读网页",
+  "toolsetDoDownload": "下载文件",
   "toolsetDoLookAtPictures": "查看图片",
   "toolsetDoMakePictures": "生成图片",
   "toolsetDoMakeVideos": "生成视频",

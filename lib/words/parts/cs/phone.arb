@@ -12,7 +12,7 @@
   "phoneWithoutOldText": "Vaši agenti a chaty z verze 1 zůstanou v tomto telefonu. Přenést je můžete zkusit později v nastavení v části „Úložiště a záloha“.",
   "phoneWithoutOldGo": "Začít",
   "phoneAppVersion": "FlutterClaw {version} ({build})",
-  "phoneWho": "Kdo smí používat tento telefon",
+  "phoneWho": "Kdo má přístup",
   "phoneWaiting": "{count, plural, one{{count} žádost čeká} few{{count} žádosti čekají} many{{count} žádosti čeká} other{{count} žádostí čeká}}",
   "phoneForAgents": "Pro vaše agenty",
   "phoneCanUse": "Co smějí agenti používat",

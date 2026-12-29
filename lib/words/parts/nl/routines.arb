@@ -170,7 +170,7 @@
   "routinesThere": "{time} op de klok van {machine}",
   "routinesInPlace": "{time} in {place}",
   "routinesLateIos": "Een routine is op tijd zolang FlutterClaw open is of altijd antwoordt. Heeft iOS de app gesloten, dan kan de routine uren later starten, of helemaal niet.",
-  "routinesLateAndroid": "De routine kan tot 10 minuten later starten, en tot een uur later als niemand de telefoon gebruikt.",
+  "routinesLateAndroid": "De routine start op tijd, ook als niemand de telefoon gebruikt. Staat de telefoon dan uit of is er geen netwerk, dan start ze daarna.",
   "routinesLateElsewhere": "Moet iets op tijd gebeuren, laat de telefoon dan aan een oplader liggen met de servermodus open.",
   "routinesWaitBattery": "Wacht op de batterij",
   "routinesWaitBatteryMore": "De batterij is bijna helemaal leeg. De routine start vanzelf als de telefoon oplaadt.",

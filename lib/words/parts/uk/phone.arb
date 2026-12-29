@@ -12,7 +12,7 @@
   "phoneWithoutOldText": "Ваші агенти й чати з версії 1 лишаються на телефоні. Перенести їх можна спробувати пізніше в налаштуваннях, у розділі «Сховище й резервна копія».",
   "phoneWithoutOldGo": "Почати",
   "phoneAppVersion": "FlutterClaw {version} ({build})",
-  "phoneWho": "Доступ до телефона",
+  "phoneWho": "Хто має доступ",
   "phoneWaiting": "{count, plural, one{{count} запит чекає} few{{count} запити чекають} many{{count} запитів чекають} other{{count} запиту чекає}}",
   "phoneForAgents": "Для ваших агентів",
   "phoneCanUse": "Що доступно агентам",

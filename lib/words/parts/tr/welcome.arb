@@ -98,7 +98,7 @@
   "welcomeNoteListed": "{channel} üzerinde yalnızca eklediğiniz kişiler yanıt alıyor",
   "welcomeNoteListedAbout": "Şimdiye kadar size yazan diğer kişiler bir kod veya yanıt alıyordu. Artık hiçbir şey fark etmiyorlar.",
   "welcomeNoteGroups": "{channel} grupları devam ediyor",
-  "welcomeNoteGroupsAbout": "Ajanınız daha önce yanıt verdiği yerlerde yanıt verir. Grupta artık yalnızca konuşur, web’de arama yapar ve sayfa okur. Her grubu mesajlaşma uygulamasının sayfasından kapatabilirsiniz.",
+  "welcomeNoteGroupsAbout": "Ajanınız daha önce yanıt verdiği yerlerde yanıt verir. Gruptaki diğer kişiler için artık yalnızca konuşur, web’de arama yapar ve sayfa okur. Her grubu mesajlaşma uygulamasının sayfasından kapatabilirsiniz.",
   "welcomeNoteChannel": "{channel} yeniden bağlanmalı",
   "welcomeNoteChannelAbout": "Adımlar için buraya dokunun. Eski sohbetler okunmak üzere duruyor.",
   "welcomeNoteService": "{service} hizmeti sizi bekliyor",

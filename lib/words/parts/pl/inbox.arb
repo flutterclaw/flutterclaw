@@ -71,7 +71,7 @@
   "inboxHelperAsks": "„{device}” chce pomagać Twoim agentom",
   "inboxHelperAsksMore": "„{device}” oferuje Twoim agentom więcej",
   "inboxHelperOffers": "Oferuje",
-  "inboxHelperWho": "Wszyscy agenci na tym telefonie mogą tego używać, dopóki nie cofniesz tego w sekcji „Kto może używać tego telefonu”.",
+  "inboxHelperWho": "Wszyscy agenci na tym telefonie mogą tego używać, dopóki nie cofniesz tego w sekcji „Kto ma dostęp”.",
   "inboxHelperCommands": "Jego wiersz poleceń pozwala agentom robić na tym urządzeniu wszystko.",
   "inboxHelperDone": "Twoi agenci mogą teraz używać urządzenia „{device}”",
   "inboxCanCommands": "Wiersz poleceń",

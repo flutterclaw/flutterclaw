@@ -170,7 +170,7 @@
   "routinesThere": "{time} según el reloj de {machine}",
   "routinesInPlace": "{time} en {place}",
   "routinesLateIos": "Una rutina es puntual mientras FlutterClaw está abierta o responde siempre. Si iOS cerró la app, puede empezar horas más tarde, o nunca.",
-  "routinesLateAndroid": "Puede empezar hasta 10 minutos tarde, y hasta una hora tarde mientras nadie usa el teléfono.",
+  "routinesLateAndroid": "Empieza puntual, también mientras nadie usa el teléfono. Si en ese momento el teléfono está apagado o no tiene red, empieza después.",
   "routinesLateElsewhere": "Si algo debe ser puntual, deja el teléfono en un cargador con el modo servidor abierto.",
   "routinesWaitBattery": "Espera a que haya batería",
   "routinesWaitBatteryMore": "La batería está casi agotada. La rutina se iniciará sola cuando el teléfono se esté cargando.",

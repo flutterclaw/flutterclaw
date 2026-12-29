@@ -12,7 +12,7 @@
   "phoneWithoutOldText": "Vos agents et discussions de la version 1 restent sur ce téléphone. Vous pourrez réessayer de les transférer plus tard, dans les réglages sous « Stockage et sauvegarde ».",
   "phoneWithoutOldGo": "Démarrer",
   "phoneAppVersion": "FlutterClaw {version} ({build})",
-  "phoneWho": "Qui peut utiliser ce téléphone",
+  "phoneWho": "Qui a accès",
   "phoneWaiting": "{count, plural, one{{count} demande en attente} other{{count} demandes en attente}}",
   "phoneForAgents": "Pour vos agents",
   "phoneCanUse": "Ce que les agents peuvent utiliser",

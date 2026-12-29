@@ -18,7 +18,7 @@
   "servicesRemoveText": "Agen Anda kehilangan alatnya.",
   "servicesRemoveKeyText": "Kuncinya dihapus dari ponsel ini, dan agen Anda kehilangan alatnya.",
   "servicesAddress": "Alamat atau perintah",
-  "servicesAddressHelp": "Alamat server MCP layanan, perintah untuk memulainya, atau JSON dari halamannya. Bisa ditemukan di bantuan layanan.",
+  "servicesAddressHelp": "Alamat server MCP-nya, perintah yang memulainya, atau JSON dari halamannya. Anda bisa menemukannya di bantuan layanan tersebut.",
   "servicesPlain": "Tidak terenkripsi. Tidak masalah di jaringan yang Anda percayai.",
   "servicesNotPrivate": "Di luar jaringan Anda sendiri, gunakan https. Tanpa itu, orang lain bisa membaca apa yang Anda kirim.",
   "servicesPassword": "Jangan cantumkan kata sandi di alamat. Masukkan kunci di kolomnya sendiri.",

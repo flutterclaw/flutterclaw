@@ -98,7 +98,7 @@
   "welcomeNoteListed": "{channel}では、追加した人だけが返信を受け取ります",
   "welcomeNoteListedAbout": "これまでは、ほかの人があなたに書くと、コードか返信が届きました。今後は何も起こらず、相手は何にも気づきません。",
   "welcomeNoteGroups": "{channel}のグループは引き続き使えます",
-  "welcomeNoteGroupsAbout": "エージェントはこれまで返信していた場所で返信します。グループでは、今後は会話、ウェブ検索、ページの閲覧だけを行います。各グループはメッセージアプリのページでオフにできます。",
+  "welcomeNoteGroupsAbout": "エージェントはこれまで返信していた場所で返信します。グループのほかの人に対しては、今後は会話、ウェブ検索、ページの閲覧だけを行います。各グループはメッセージアプリのページでオフにできます。",
   "welcomeNoteChannel": "{channel}はもう一度リンクする必要があります",
   "welcomeNoteChannelAbout": "ここをタップすると手順が表示されます。以前のチャットは読むことができます。",
   "welcomeNoteService": "サービス「{service}」があなたを待っています",

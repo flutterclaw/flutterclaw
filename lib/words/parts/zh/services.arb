@@ -18,7 +18,7 @@
   "servicesRemoveText": "你的智能体将无法再使用它的工具。",
   "servicesRemoveKeyText": "它的密钥将从本机删除，你的智能体将无法再使用它的工具。",
   "servicesAddress": "地址或命令",
-  "servicesAddressHelp": "它的 MCP 服务器地址、启动它的命令，或其页面上的 JSON。可在该服务的帮助中找到。",
+  "servicesAddressHelp": "它的 MCP 服务器地址、启动它的命令，或它页面上的 JSON。你可以在该服务的帮助中找到。",
   "servicesPlain": "未加密。在你信任的网络中可以使用。",
   "servicesNotPrivate": "在你自己的网络之外，请使用 https。否则别人可能读到你发送的内容。",
   "servicesPassword": "地址中不要包含密码。密钥请填入单独的字段。",

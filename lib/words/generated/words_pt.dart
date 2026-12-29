@@ -986,46 +986,46 @@ class WordsPt extends Words {
   String get accountsKeyReserve => 'Assume quando necessário';
 
   @override
-  String get accountsKeyPaused => 'Paused';
+  String get accountsKeyPaused => 'Pausada';
 
   @override
-  String get accountsKeyPause => 'Pause';
+  String get accountsKeyPause => 'Pausar';
 
   @override
-  String get accountsKeyResume => 'Use again';
+  String get accountsKeyResume => 'Usar de novo';
 
   @override
   String accountsKeyRestsRefused(String time) {
-    return 'Refused. Tried again at $time';
+    return 'Recusada. Nova tentativa: $time';
   }
 
   @override
   String accountsKeyRestsLimit(String time) {
-    return 'Reached its limit. Tried again at $time';
+    return 'Atingiu o limite. Nova tentativa: $time';
   }
 
   @override
   String accountsKeyRestsCredit(String time) {
-    return 'No credit left. Tried again at $time';
+    return 'Sem créditos. Nova tentativa: $time';
   }
 
   @override
   String accountsKeyRestsOther(String time) {
-    return 'It did not work. Tried again at $time';
+    return 'Não funcionou. Nova tentativa: $time';
   }
 
   @override
-  String get accountsKeyName => 'Name';
+  String get accountsKeyName => 'Nome';
 
   @override
-  String get accountsKeyNameHint => 'Such as “Work”. Optional';
+  String get accountsKeyNameHint => 'Por exemplo, “Trabalho”. Opcional';
 
   @override
-  String get accountsKeyNameWhy => 'Only you see this name.';
+  String get accountsKeyNameWhy => 'Só você vê este nome.';
 
   @override
   String accountsKeyMore(String key) {
-    return 'Options for $key';
+    return 'Opções de $key';
   }
 
   @override
@@ -1914,21 +1914,21 @@ class WordsPt extends Words {
       'Uma regra vale para todos os agentes deste celular. O que está desativado em um deles continua desativado. Se várias regras se aplicarem, vale a mais rigorosa. Nas rotinas não há a quem perguntar, então lá “Perguntar” significa não.';
 
   @override
-  String get agentsRulesDiffer => 'Differs';
+  String get agentsRulesDiffer => 'Varia';
 
   @override
-  String get agentsRulesWhole => 'All of these';
+  String get agentsRulesWhole => 'Tudo isto';
 
   @override
   String get agentsRulesWholeMore =>
-      'A choice for all takes the place of those below.';
+      'Uma escolha para tudo substitui as que estão abaixo.';
 
   @override
   String get agentsRulesOther => 'Outras regras';
 
   @override
   String get agentsRulesOtherMore =>
-      'Você as cria nas configurações avançadas, para uma ferramenta ou para várias de uma vez.';
+      'Estas foram criadas nas configurações avançadas.';
 
   @override
   String get agentsRuleUsual => 'Sem regra';
@@ -2225,40 +2225,40 @@ class WordsPt extends Words {
   }
 
   @override
-  String get agentsSkillAdapt => 'Adapt it to this phone';
+  String get agentsSkillAdapt => 'Adaptar a este celular';
 
   @override
   String agentsSkillAdaptMore(String name) {
-    return '$name rewrites the instructions so that they work without it. You see the changes first.';
+    return '$name reescreve as instruções para que funcionem sem isso. Você vê as mudanças antes.';
   }
 
   @override
   String agentsSkillAdapting(String name) {
-    return '$name is rewriting the instructions. This can take a few minutes.';
+    return '$name está reescrevendo as instruções. Isso pode levar alguns minutos.';
   }
 
   @override
   String agentsSkillAdaptLook(String name) {
-    return 'This is what $name would change. The original stays in the trash for 30 days.';
+    return 'Isto é o que $name mudaria. A original fica na lixeira por 30 dias.';
   }
 
   @override
-  String get agentsSkillAdaptStill => 'This one also needs something first:';
+  String get agentsSkillAdaptStill => 'Esta também precisa de algo antes:';
 
   @override
-  String get agentsSkillAdaptUse => 'Use the new one';
+  String get agentsSkillAdaptUse => 'Usar a nova';
 
   @override
-  String get agentsSkillAdaptKeep => 'Keep the original';
+  String get agentsSkillAdaptKeep => 'Manter a original';
 
   @override
-  String get agentsSkillAdapted => 'The skill is adapted to this phone';
+  String get agentsSkillAdapted => 'A habilidade está adaptada a este celular';
 
   @override
-  String get agentsSkillAdaptNot => 'It can’t be adapted';
+  String get agentsSkillAdaptNot => 'Não é possível adaptar';
 
   @override
-  String get agentsSkillAdaptSame => 'No change would help here.';
+  String get agentsSkillAdaptSame => 'Nenhuma mudança ajudaria aqui.';
 
   @override
   String get agentsSkillFound => 'O que a verificação encontrou';
@@ -2720,21 +2720,21 @@ class WordsPt extends Words {
 
   @override
   String get appsCanReadMore =>
-      'Em todos os apps que você permitir, também nas configurações e nas notificações';
+      'Em todos os apps que você permitir, também nas configurações e nas notificações. Bancos, gerenciadores de senhas e lojas, você permite pelo nome, neste celular.';
 
   @override
   String get appsCanAsk => 'Perguntar antes';
 
   @override
   String get appsCanAskMore =>
-      'Antes de tudo o que custa dinheiro e antes de uma mensagem para alguém novo';
+      'Toda vez, antes que algo custe dinheiro, seja instalado ou removido, receba uma permissão ou mostre um segredo, e antes de uma mensagem para alguém novo';
 
   @override
   String get appsCanNever => 'Nunca';
 
   @override
   String get appsCanNeverMore =>
-      'Ver senhas, usar bancos, carteiras ou lojas de apps, nem mudar permissões ou a segurança';
+      'Responder aos próprios pedidos, mudar o que o FlutterClaw pode fazer ou mexer no bloqueio do seu celular';
 
   @override
   String get appsAllowed => 'Apps permitidos';
@@ -2782,36 +2782,36 @@ class WordsPt extends Words {
 
   @override
   String appsCareTitle(String app) {
-    return 'Allow $app?';
+    return 'Permitir $app?';
   }
 
   @override
   String appsCareRights(String app) {
-    return '$app decides what apps may do and how your phone is protected. The routine can read what is there. It can’t change anything there, because it has nobody to ask.';
+    return '$app decide o que os apps podem fazer e como seu celular é protegido. A rotina pode ler o que está lá. Ela não pode mudar nada lá, porque não tem a quem perguntar.';
   }
 
   @override
   String appsCareInstalls(String app) {
-    return '$app installs and removes apps. The routine can look around there. It can’t install or remove anything, because it has nobody to ask.';
+    return '$app instala e remove apps. A rotina pode dar uma olhada lá. Ela não pode instalar nem remover nada, porque não tem a quem perguntar.';
   }
 
   @override
   String appsCareSecrets(String app) {
-    return '$app holds passwords or codes. The agent, and the model it uses, can read those that are on the screen.';
+    return '$app guarda senhas ou códigos. O agente, e o modelo que ele usa, podem ler os que estiverem na tela.';
   }
 
   @override
   String appsCareMoney(String app) {
-    return '$app is about your money. The routine can read what is there. It can’t pay or confirm anything, because it has nobody to ask.';
+    return '$app envolve seu dinheiro. A rotina pode ler o que está lá. Ela não pode pagar nem confirmar nada, porque não tem a quem perguntar.';
   }
 
   @override
   String appsCareCommands(String app) {
-    return '$app runs commands on your phone. The routine can run any command there without asking you.';
+    return '$app executa comandos no seu celular. A rotina pode executar qualquer comando lá sem perguntar a você.';
   }
 
   @override
-  String get appsCareAllow => 'Allow';
+  String get appsCareAllow => 'Permitir';
 
   @override
   String get appsAway => 'Quando você não está';
@@ -2825,7 +2825,7 @@ class WordsPt extends Words {
 
   @override
   String get appsWakeOffMore =>
-      'Só um celular que responde o tempo todo consegue fazer isso. Você ativa essa opção em “Servidor”.';
+      'Só um celular que responde o tempo todo faz isso. Você ativa essa opção em “Servidor”.';
 
   @override
   String get appsWakeLock =>
@@ -3734,7 +3734,8 @@ class WordsPt extends Words {
       'Em qualquer outro grupo, as pessoas que podem escrever para seu agente recebem resposta quando o mencionam. Sobre todas as outras, você recebe uma pergunta.';
 
   @override
-  String get channelsOnlyMentioned => 'Responde quando alguém o menciona';
+  String get channelsOnlyMentioned =>
+      'Responde quando alguém o menciona ou diz o nome dele';
 
   @override
   String get channelsProgress => 'Mostrar o que está fazendo';
@@ -3995,7 +3996,7 @@ class WordsPt extends Words {
 
   @override
   String get channelsGroupMentionText =>
-      'Sem isso, responde a todas as mensagens.';
+      'Com uma menção, uma resposta ou o nome dele. Sem isso, responde a todas as mensagens.';
 
   @override
   String get channelsGroupSameAgent =>
@@ -4037,7 +4038,7 @@ class WordsPt extends Words {
 
   @override
   String get channelsGroupsOwn =>
-      'Em um grupo que você adiciona, seu agente responde quando alguém menciona você. Em todos os outros, ele não faz nada.';
+      'Em um grupo que você adiciona, seu agente responde quando alguém menciona você ou responde a ele. Em todos os outros, ele não faz nada.';
 
   @override
   String channelsNoGroups(String messenger) {
@@ -7182,7 +7183,7 @@ class WordsPt extends Words {
 
   @override
   String get inboxHelperWho =>
-      'Todos os agentes deste celular podem usar isso até você revogar em “Quem pode usar este celular”.';
+      'Todos os agentes deste celular podem usar isso até você revogar a permissão em “Quem tem acesso”.';
 
   @override
   String get inboxHelperCommands =>
@@ -8606,7 +8607,7 @@ class WordsPt extends Words {
   }
 
   @override
-  String get phoneWho => 'Quem pode usar este celular';
+  String get phoneWho => 'Quem tem acesso';
 
   @override
   String phoneWaiting(int count) {
@@ -10134,7 +10135,7 @@ class WordsPt extends Words {
 
   @override
   String get routinesLateAndroid =>
-      'Pode começar com até 10 minutos de atraso, e até uma hora de atraso enquanto ninguém usa o celular.';
+      'Começa na hora certa, também enquanto ninguém usa o celular. Se o celular estiver desligado ou sem rede nesse momento, começa depois.';
 
   @override
   String get routinesLateElsewhere =>
@@ -10947,7 +10948,8 @@ class WordsPt extends Words {
       'servidor, computador, Hermes, OpenClaw, gateway, conexão, conectar, endereço, parear, emparelhar, código QR, QR code';
 
   @override
-  String get searchWordsPhone => 'gateway, porta, rede, agentes deste celular';
+  String get searchWordsPhone =>
+      'gateway, porta, rede, agentes deste celular, segundo plano, sempre ativo, bateria, apps de mensagens';
 
   @override
   String get searchWordsConnections =>
@@ -12136,7 +12138,7 @@ class WordsPt extends Words {
   String get settingsOtherMachines => 'Outras máquinas';
 
   @override
-  String get settingsThisPhone => 'Este celular';
+  String get settingsThisPhone => 'Servidor';
 
   @override
   String get settingsLending => 'O que os agentes podem usar';
@@ -13587,7 +13589,7 @@ class WordsPt extends Words {
   String get toolsetDoReadPages => 'Ler páginas da web';
 
   @override
-  String get toolsetDoDownload => 'Download files';
+  String get toolsetDoDownload => 'Baixar arquivos';
 
   @override
   String get toolsetDoLookAtPictures => 'Ver imagens';
@@ -14291,7 +14293,7 @@ class WordsPt extends Words {
 
   @override
   String get welcomeNoteGroupsAbout =>
-      'Seu agente responde onde respondia antes. Em um grupo, ele agora só conversa, pesquisa na web e lê páginas. Você pode desativar cada grupo na página do app de mensagens.';
+      'Seu agente responde onde respondia antes. Para as outras pessoas de um grupo, ele agora só conversa, pesquisa na web e lê páginas. Você pode desativar cada grupo na página do app de mensagens.';
 
   @override
   String welcomeNoteChannel(String channel) {

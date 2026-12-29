@@ -991,46 +991,46 @@ class WordsTr extends Words {
   String get accountsKeyReserve => 'Gerektiğinde devralır';
 
   @override
-  String get accountsKeyPaused => 'Paused';
+  String get accountsKeyPaused => 'Duraklatıldı';
 
   @override
-  String get accountsKeyPause => 'Pause';
+  String get accountsKeyPause => 'Duraklat';
 
   @override
-  String get accountsKeyResume => 'Use again';
+  String get accountsKeyResume => 'Yeniden kullan';
 
   @override
   String accountsKeyRestsRefused(String time) {
-    return 'Refused. Tried again at $time';
+    return 'Reddedildi. Yeniden deneme saati: $time';
   }
 
   @override
   String accountsKeyRestsLimit(String time) {
-    return 'Reached its limit. Tried again at $time';
+    return 'Sınırına ulaştı. Yeniden deneme saati: $time';
   }
 
   @override
   String accountsKeyRestsCredit(String time) {
-    return 'No credit left. Tried again at $time';
+    return 'Kredi kalmadı. Yeniden deneme saati: $time';
   }
 
   @override
   String accountsKeyRestsOther(String time) {
-    return 'It did not work. Tried again at $time';
+    return 'İşe yaramadı. Yeniden deneme saati: $time';
   }
 
   @override
-  String get accountsKeyName => 'Name';
+  String get accountsKeyName => 'Ad';
 
   @override
-  String get accountsKeyNameHint => 'Such as “Work”. Optional';
+  String get accountsKeyNameHint => 'Örneğin “İş”. İsteğe bağlı';
 
   @override
-  String get accountsKeyNameWhy => 'Only you see this name.';
+  String get accountsKeyNameWhy => 'Bu adı yalnızca siz görürsünüz.';
 
   @override
   String accountsKeyMore(String key) {
-    return 'Options for $key';
+    return '$key için seçenekler';
   }
 
   @override
@@ -1914,21 +1914,20 @@ class WordsTr extends Words {
       'Her kural bu telefondaki tüm ajanlar için geçerlidir. Bir ajan için kapatılmış olan kapalı kalır. Birden fazla kural uyuyorsa en katısı geçerli olur. Rutinlerde kimseye sorulamaz, bu yüzden orada “Sorsun” izin yok demektir.';
 
   @override
-  String get agentsRulesDiffer => 'Differs';
+  String get agentsRulesDiffer => 'Farklı';
 
   @override
-  String get agentsRulesWhole => 'All of these';
+  String get agentsRulesWhole => 'Bunların hepsi';
 
   @override
   String get agentsRulesWholeMore =>
-      'A choice for all takes the place of those below.';
+      'Hepsi için yapılan seçim, aşağıdakilerin yerine geçer.';
 
   @override
   String get agentsRulesOther => 'Diğer kurallar';
 
   @override
-  String get agentsRulesOtherMore =>
-      'Bunları gelişmiş ayarlarda, tek bir araç veya aynı anda birkaç araç için oluşturursunuz.';
+  String get agentsRulesOtherMore => 'Bunlar gelişmiş ayarlarda oluşturuldu.';
 
   @override
   String get agentsRuleUsual => 'Kural yok';
@@ -2223,40 +2222,40 @@ class WordsTr extends Words {
   }
 
   @override
-  String get agentsSkillAdapt => 'Adapt it to this phone';
+  String get agentsSkillAdapt => 'Bu telefona uyarla';
 
   @override
   String agentsSkillAdaptMore(String name) {
-    return '$name rewrites the instructions so that they work without it. You see the changes first.';
+    return '$name, talimatları o olmadan çalışacak şekilde yeniden yazar. Değişiklikleri önce siz görürsünüz.';
   }
 
   @override
   String agentsSkillAdapting(String name) {
-    return '$name is rewriting the instructions. This can take a few minutes.';
+    return '$name talimatları yeniden yazıyor. Bu birkaç dakika sürebilir.';
   }
 
   @override
   String agentsSkillAdaptLook(String name) {
-    return 'This is what $name would change. The original stays in the trash for 30 days.';
+    return '$name şunu değiştirmek istiyor. Özgün hâli 30 gün boyunca çöp kutusunda kalır.';
   }
 
   @override
-  String get agentsSkillAdaptStill => 'This one also needs something first:';
+  String get agentsSkillAdaptStill => 'Bu da önce bir şey gerektiriyor:';
 
   @override
-  String get agentsSkillAdaptUse => 'Use the new one';
+  String get agentsSkillAdaptUse => 'Yenisini kullan';
 
   @override
-  String get agentsSkillAdaptKeep => 'Keep the original';
+  String get agentsSkillAdaptKeep => 'Özgününü tut';
 
   @override
-  String get agentsSkillAdapted => 'The skill is adapted to this phone';
+  String get agentsSkillAdapted => 'Beceri bu telefona uyarlandı';
 
   @override
-  String get agentsSkillAdaptNot => 'It can’t be adapted';
+  String get agentsSkillAdaptNot => 'Uyarlanamıyor';
 
   @override
-  String get agentsSkillAdaptSame => 'No change would help here.';
+  String get agentsSkillAdaptSame => 'Burada hiçbir değişikliğin yararı olmaz.';
 
   @override
   String get agentsSkillFound => 'Denetimde bulunanlar';
@@ -2717,21 +2716,21 @@ class WordsTr extends Words {
 
   @override
   String get appsCanReadMore =>
-      'İzin verdiğiniz her uygulamada, ayarlarda ve bildirimlerde de';
+      'İzin verdiğiniz her uygulamada, ayarlarda ve bildirimlerde de. Bankalara, parola yöneticilerine ve mağazalara bu telefonda adlarıyla izin verirsiniz.';
 
   @override
   String get appsCanAsk => 'Önce sorar';
 
   @override
   String get appsCanAskMore =>
-      'Para harcatan her şeyden önce ve yeni birine mesaj göndermeden önce';
+      'Bir şey paraya mal olmadan, yüklenmeden veya kaldırılmadan, bir yetki almadan ya da bir sırrı göstermeden önce her seferinde; ayrıca yeni birine mesaj göndermeden önce';
 
   @override
   String get appsCanNever => 'Asla';
 
   @override
   String get appsCanNeverMore =>
-      'Parolaları görmek, banka, cüzdan veya mağaza kullanmak ya da izinleri ve güvenliği değiştirmek';
+      'Kendi isteklerini yanıtlamak, FlutterClaw’un neler yapabileceğini değiştirmek veya telefonunuzun kilidine dokunmak';
 
   @override
   String get appsAllowed => 'İzin verilen uygulamalar';
@@ -2779,36 +2778,36 @@ class WordsTr extends Words {
 
   @override
   String appsCareTitle(String app) {
-    return 'Allow $app?';
+    return '$app uygulamasına izin verilsin mi?';
   }
 
   @override
   String appsCareRights(String app) {
-    return '$app decides what apps may do and how your phone is protected. The routine can read what is there. It can’t change anything there, because it has nobody to ask.';
+    return '$app uygulaması, uygulamaların neler yapabileceğini ve telefonunuzun nasıl korunacağını belirler. Rutin oradakileri okuyabilir. Orada hiçbir şeyi değiştiremez, çünkü soracak kimsesi yoktur.';
   }
 
   @override
   String appsCareInstalls(String app) {
-    return '$app installs and removes apps. The routine can look around there. It can’t install or remove anything, because it has nobody to ask.';
+    return '$app uygulaması, uygulama yükler ve kaldırır. Rutin orada gezinip bakabilir. Hiçbir şey yükleyemez veya kaldıramaz, çünkü soracak kimsesi yoktur.';
   }
 
   @override
   String appsCareSecrets(String app) {
-    return '$app holds passwords or codes. The agent, and the model it uses, can read those that are on the screen.';
+    return '$app uygulamasında parolalar veya kodlar bulunur. Ajan ve kullandığı model, ekranda görünenleri okuyabilir.';
   }
 
   @override
   String appsCareMoney(String app) {
-    return '$app is about your money. The routine can read what is there. It can’t pay or confirm anything, because it has nobody to ask.';
+    return '$app uygulaması paranızla ilgilidir. Rutin oradakileri okuyabilir. Hiçbir şeyi ödeyemez veya onaylayamaz, çünkü soracak kimsesi yoktur.';
   }
 
   @override
   String appsCareCommands(String app) {
-    return '$app runs commands on your phone. The routine can run any command there without asking you.';
+    return '$app uygulaması telefonunuzda komut çalıştırır. Rutin orada size sormadan her komutu çalıştırabilir.';
   }
 
   @override
-  String get appsCareAllow => 'Allow';
+  String get appsCareAllow => 'İzin ver';
 
   @override
   String get appsAway => 'Siz başında değilken';
@@ -2822,7 +2821,7 @@ class WordsTr extends Words {
 
   @override
   String get appsWakeOffMore =>
-      'Bunu yalnızca her zaman yanıt veren bir telefon yapabilir. “Sunucu” bölümünden açarsınız.';
+      'Bunu yalnızca her zaman yanıt veren bir telefon yapar. “Sunucu” bölümünden açarsınız.';
 
   @override
   String get appsWakeLock =>
@@ -3729,7 +3728,8 @@ class WordsTr extends Words {
       'Diğer tüm gruplarda, ajanınıza yazmasına izin verilen kişiler ondan bahsettiklerinde yanıt alır. Geri kalan herkes için size sorulur.';
 
   @override
-  String get channelsOnlyMentioned => 'Biri ondan bahsettiğinde yanıtlar';
+  String get channelsOnlyMentioned =>
+      'Biri ondan bahsettiğinde veya adını söylediğinde yanıtlar';
 
   @override
   String get channelsProgress => 'Ne yaptığını göster';
@@ -3857,7 +3857,7 @@ class WordsTr extends Words {
 
   @override
   String get channelsFirstSelfText =>
-      'WhatsApp’ta kendinizle olan sohbeti açın ve oraya yazın. Ajanınız orada yanıt verir. Başkalarına da yanıt vermesini istiyorsanız onları aşağıya ekleyin.';
+      'WhatsApp’ta kendinizle olan sohbeti açın ve oraya yazın. Ajanınız orada yanıt verir. Başkalarına da yanıt vermesi gerekiyorsa onları aşağıya ekleyin.';
 
   @override
   String get channelsFirstSelfOpen => 'Kendinizle olan sohbeti aç';
@@ -3989,7 +3989,8 @@ class WordsTr extends Words {
   String get channelsGroupMention => 'Yalnızca bahsedildiğinde';
 
   @override
-  String get channelsGroupMentionText => 'Kapalıyken her mesajı yanıtlar.';
+  String get channelsGroupMentionText =>
+      'Ondan bahsedildiğinde, ona yanıt verildiğinde veya adı söylendiğinde. Aksi hâlde her mesajı yanıtlar.';
 
   @override
   String get channelsGroupSameAgent =>
@@ -4031,7 +4032,7 @@ class WordsTr extends Words {
 
   @override
   String get channelsGroupsOwn =>
-      'Eklediğiniz bir grupta ajanınız, biri sizden bahsettiğinde yanıt verir. Diğer tüm gruplarda hiçbir şey yapmaz.';
+      'Eklediğiniz bir grupta ajanınız, biri sizden bahsettiğinde veya ona yanıt verdiğinde yanıt verir. Diğer tüm gruplarda hiçbir şey yapmaz.';
 
   @override
   String channelsNoGroups(String messenger) {
@@ -7159,7 +7160,7 @@ class WordsTr extends Words {
 
   @override
   String get inboxHelperWho =>
-      'Siz “Bu telefonu kim kullanabilir” bölümünden geri alana kadar bu telefondaki tüm ajanlar bunu kullanabilir.';
+      'Siz “Kimin erişimi var” bölümünden geri alana kadar bu telefondaki tüm ajanlar bunu kullanabilir.';
 
   @override
   String get inboxHelperCommands =>
@@ -8571,7 +8572,7 @@ class WordsTr extends Words {
   }
 
   @override
-  String get phoneWho => 'Bu telefonu kim kullanabilir';
+  String get phoneWho => 'Kimin erişimi var';
 
   @override
   String phoneWaiting(int count) {
@@ -10079,7 +10080,7 @@ class WordsTr extends Words {
 
   @override
   String get routinesLateAndroid =>
-      '10 dakikaya kadar, telefonu kimse kullanmıyorsa bir saate kadar geç başlayabilir.';
+      'Telefonu kimse kullanmazken de zamanında başlar. O sırada telefon kapalıysa veya ağ yoksa sonrasında başlar.';
 
   @override
   String get routinesLateElsewhere =>
@@ -10883,7 +10884,8 @@ class WordsTr extends Words {
       'sunucu, bilgisayar, Hermes, OpenClaw, gateway, bağlantı, bağlan, adres, eşleştirme, QR kod, karekod';
 
   @override
-  String get searchWordsPhone => 'gateway, port, ağ, bu telefondaki ajanlar';
+  String get searchWordsPhone =>
+      'gateway, port, ağ, bu telefondaki ajanlar, arka plan, her zaman açık, pil, mesajlaşma';
 
   @override
   String get searchWordsConnections =>
@@ -11472,7 +11474,7 @@ class WordsTr extends Words {
 
   @override
   String serverPulseLate(String time) {
-    return 'Android uygulamayı çok seyrek uyandırıyor. Son sefer: $time';
+    return 'Android uygulamayı fazla seyrek uyandırıyor. Son sefer: $time';
   }
 
   @override
@@ -12061,7 +12063,7 @@ class WordsTr extends Words {
   String get settingsOtherMachines => 'Diğer makineler';
 
   @override
-  String get settingsThisPhone => 'Bu telefon';
+  String get settingsThisPhone => 'Sunucu';
 
   @override
   String get settingsLending => 'Ajanlar neleri kullanabilir';
@@ -13509,7 +13511,7 @@ class WordsTr extends Words {
   String get toolsetDoReadPages => 'Web sayfalarını okumak';
 
   @override
-  String get toolsetDoDownload => 'Download files';
+  String get toolsetDoDownload => 'Dosya indirmek';
 
   @override
   String get toolsetDoLookAtPictures => 'Görsellere bakmak';
@@ -14196,7 +14198,7 @@ class WordsTr extends Words {
 
   @override
   String get welcomeNoteGroupsAbout =>
-      'Ajanınız daha önce yanıt verdiği yerlerde yanıt verir. Grupta artık yalnızca konuşur, web’de arama yapar ve sayfa okur. Her grubu mesajlaşma uygulamasının sayfasından kapatabilirsiniz.';
+      'Ajanınız daha önce yanıt verdiği yerlerde yanıt verir. Gruptaki diğer kişiler için artık yalnızca konuşur, web’de arama yapar ve sayfa okur. Her grubu mesajlaşma uygulamasının sayfasından kapatabilirsiniz.';
 
   @override
   String welcomeNoteChannel(String channel) {

@@ -170,7 +170,7 @@
   "routinesThere": "{time} nach der Uhr auf {machine}",
   "routinesInPlace": "{time} in {place}",
   "routinesLateIos": "Eine Routine ist pünktlich, solange FlutterClaw geöffnet ist oder immer antwortet. Wenn iOS die App geschlossen hat, kann sie Stunden später starten oder gar nicht.",
-  "routinesLateAndroid": "Sie kann bis zu 10 Minuten später starten, und bis zu eine Stunde später, solange niemand das Telefon benutzt.",
+  "routinesLateAndroid": "Sie startet pünktlich, auch während niemand das Telefon benutzt. Ist das Telefon dann aus oder ohne Netzwerk, startet sie danach.",
   "routinesLateElsewhere": "Wenn etwas pünktlich sein muss, lass das Telefon am Ladegerät und den Servermodus geöffnet.",
   "routinesWaitBattery": "Wartet auf den Akku",
   "routinesWaitBatteryMore": "Der Akku ist fast leer. Die Routine startet von selbst, wenn das Telefon lädt.",

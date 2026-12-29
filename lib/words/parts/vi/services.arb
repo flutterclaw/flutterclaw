@@ -18,7 +18,7 @@
   "servicesRemoveText": "Trợ lý sẽ không còn công cụ của dịch vụ này.",
   "servicesRemoveKeyText": "Khóa của dịch vụ sẽ bị xóa khỏi điện thoại này, và trợ lý sẽ không còn công cụ của dịch vụ.",
   "servicesAddress": "Địa chỉ hoặc lệnh",
-  "servicesAddressHelp": "Địa chỉ máy chủ MCP của dịch vụ, lệnh để khởi động nó, hoặc đoạn JSON trên trang của dịch vụ. Bạn có thể tìm trong phần trợ giúp của dịch vụ.",
+  "servicesAddressHelp": "Địa chỉ máy chủ MCP của dịch vụ, lệnh để khởi động máy chủ đó, hoặc đoạn JSON trên trang của dịch vụ. Bạn có thể tìm trong phần trợ giúp của dịch vụ.",
   "servicesPlain": "Không được mã hóa. Dùng được trong mạng bạn tin cậy.",
   "servicesNotPrivate": "Ngoài mạng của riêng bạn, hãy dùng https. Nếu không, người khác có thể đọc những gì bạn gửi.",
   "servicesPassword": "Đừng ghi mật khẩu trong địa chỉ. Hãy nhập khóa vào ô riêng.",

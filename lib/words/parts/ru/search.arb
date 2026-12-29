@@ -21,7 +21,7 @@
   "searchWordsAccounts": "провайдер, ключ API, токен, модель, языковая модель, нейросеть, подписка, вход, войти, учётная запись, аккаунт, Anthropic, OpenAI, Google, Claude, ChatGPT, Gemini, Ollama, OpenRouter, голосовые сообщения, расшифровка, транскрипция, создание изображений, генерация картинок",
   "searchWordsUsage": "стоимость, цена, деньги, бюджет, расходы, траты, токены, лимит, статистика",
   "searchWordsMachines": "устройства, машина, сервер, компьютер, Hermes, OpenClaw, шлюз, соединение, подключить, адрес, сопряжение, QR-код",
-  "searchWordsPhone": "шлюз, gateway, порт, сеть, агенты на этом телефоне",
+  "searchWordsPhone": "шлюз, gateway, порт, сеть, агенты на этом телефоне, фоновый режим, всегда включён, аккумулятор, батарея, мессенджеры",
   "searchWordsConnections": "устройства, доступ, ключ доступа, сопряжение, связать, браузер, удалённый, Wi-Fi, вайфай, VPN, впн, Tailscale, порт, доступность",
   "searchWordsChannels": "каналы, бот, Telegram, телеграм, WhatsApp, ватсап, Discord, Slack, Signal, чаты, отправители",
   "searchWordsEmail": "почта, письмо, Gmail, iCloud, Yahoo, GMX, Outlook, IMAP, SMTP, входящие, аккаунт, пароль",

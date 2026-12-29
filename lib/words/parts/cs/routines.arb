@@ -170,7 +170,7 @@
   "routinesThere": "{time} podle hodin na {machine}",
   "routinesInPlace": "{place}: {time}",
   "routinesLateIos": "Rutina se spouští včas, když je FlutterClaw otevřený nebo odpovídá pořád. Když iOS aplikaci ukončil, může se spustit o hodiny později, nebo vůbec.",
-  "routinesLateAndroid": "Může se spustit až o 10 minut později, a když telefon nikdo nepoužívá, až o hodinu později.",
+  "routinesLateAndroid": "Spouští se včas, i když telefon nikdo nepoužívá. Pokud je v tu chvíli telefon vypnutý nebo nemá síť, spustí se potom.",
   "routinesLateElsewhere": "Pokud musí být něco přesně načas, nechte telefon na nabíječce s otevřeným režimem serveru.",
   "routinesWaitBattery": "Čeká na baterii",
   "routinesWaitBatteryMore": "Baterie je skoro prázdná. Rutina se spustí sama, až se bude telefon nabíjet.",

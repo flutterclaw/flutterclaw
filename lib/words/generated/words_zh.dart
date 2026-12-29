@@ -928,46 +928,46 @@ class WordsZh extends Words {
   String get accountsKeyReserve => '需要时接替';
 
   @override
-  String get accountsKeyPaused => 'Paused';
+  String get accountsKeyPaused => '已暂停';
 
   @override
-  String get accountsKeyPause => 'Pause';
+  String get accountsKeyPause => '暂停';
 
   @override
-  String get accountsKeyResume => 'Use again';
+  String get accountsKeyResume => '重新使用';
 
   @override
   String accountsKeyRestsRefused(String time) {
-    return 'Refused. Tried again at $time';
+    return '已被拒绝。将在 $time 再试';
   }
 
   @override
   String accountsKeyRestsLimit(String time) {
-    return 'Reached its limit. Tried again at $time';
+    return '已达到上限。将在 $time 再试';
   }
 
   @override
   String accountsKeyRestsCredit(String time) {
-    return 'No credit left. Tried again at $time';
+    return '余额已用完。将在 $time 再试';
   }
 
   @override
   String accountsKeyRestsOther(String time) {
-    return 'It did not work. Tried again at $time';
+    return '没有成功。将在 $time 再试';
   }
 
   @override
-  String get accountsKeyName => 'Name';
+  String get accountsKeyName => '名称';
 
   @override
-  String get accountsKeyNameHint => 'Such as “Work”. Optional';
+  String get accountsKeyNameHint => '例如“工作”。可选';
 
   @override
-  String get accountsKeyNameWhy => 'Only you see this name.';
+  String get accountsKeyNameWhy => '这个名称只有你能看到。';
 
   @override
   String accountsKeyMore(String key) {
-    return 'Options for $key';
+    return '$key的选项';
   }
 
   @override
@@ -1816,20 +1816,19 @@ class WordsZh extends Words {
       '规则适用于本机上的每个智能体。已对某个智能体关闭的功能仍保持关闭。多条规则同时适用时，以最严格的为准。定时任务运行时无人可问，因此“询问”在那里等于不允许。';
 
   @override
-  String get agentsRulesDiffer => 'Differs';
+  String get agentsRulesDiffer => '不一致';
 
   @override
-  String get agentsRulesWhole => 'All of these';
+  String get agentsRulesWhole => '以上全部';
 
   @override
-  String get agentsRulesWholeMore =>
-      'A choice for all takes the place of those below.';
+  String get agentsRulesWholeMore => '对全部所做的选择会取代下面的各项选择。';
 
   @override
   String get agentsRulesOther => '其他规则';
 
   @override
-  String get agentsRulesOtherMore => '这些规则在高级设置中创建，可针对一个或同时针对多个工具。';
+  String get agentsRulesOtherMore => '这些是在高级设置中创建的。';
 
   @override
   String get agentsRuleUsual => '无规则';
@@ -2112,40 +2111,40 @@ class WordsZh extends Words {
   }
 
   @override
-  String get agentsSkillAdapt => 'Adapt it to this phone';
+  String get agentsSkillAdapt => '适配到本机';
 
   @override
   String agentsSkillAdaptMore(String name) {
-    return '$name rewrites the instructions so that they work without it. You see the changes first.';
+    return '$name会改写说明，使其不需要它也能运行。你可以先查看改动。';
   }
 
   @override
   String agentsSkillAdapting(String name) {
-    return '$name is rewriting the instructions. This can take a few minutes.';
+    return '$name正在改写说明。这可能需要几分钟。';
   }
 
   @override
   String agentsSkillAdaptLook(String name) {
-    return 'This is what $name would change. The original stays in the trash for 30 days.';
+    return '这是$name打算做的改动。原版会在回收站中保留 30 天。';
   }
 
   @override
-  String get agentsSkillAdaptStill => 'This one also needs something first:';
+  String get agentsSkillAdaptStill => '这个版本也需要先设置：';
 
   @override
-  String get agentsSkillAdaptUse => 'Use the new one';
+  String get agentsSkillAdaptUse => '使用新版';
 
   @override
-  String get agentsSkillAdaptKeep => 'Keep the original';
+  String get agentsSkillAdaptKeep => '保留原版';
 
   @override
-  String get agentsSkillAdapted => 'The skill is adapted to this phone';
+  String get agentsSkillAdapted => '技能已适配到本机';
 
   @override
-  String get agentsSkillAdaptNot => 'It can’t be adapted';
+  String get agentsSkillAdaptNot => '无法适配';
 
   @override
-  String get agentsSkillAdaptSame => 'No change would help here.';
+  String get agentsSkillAdaptSame => '这里没有能起作用的改动。';
 
   @override
   String get agentsSkillFound => '检查发现的问题';
@@ -2586,19 +2585,20 @@ class WordsZh extends Words {
   String get appsCanRead => '读取、点按和输入';
 
   @override
-  String get appsCanReadMore => '在你允许的每个应用中，也包括设置和通知';
+  String get appsCanReadMore =>
+      '在你允许的每个应用中，也包括设置和通知。银行、密码管理器和商店类应用，需要你在本机上按名称逐个允许。';
 
   @override
   String get appsCanAsk => '先询问';
 
   @override
-  String get appsCanAskMore => '在任何花钱的操作之前，以及给新联系人发消息之前';
+  String get appsCanAskMore => '每次在花钱、安装或删除、授予权限或显示机密内容之前，以及给新联系人发消息之前';
 
   @override
   String get appsCanNever => '绝不';
 
   @override
-  String get appsCanNeverMore => '查看密码，使用银行、钱包或商店类应用，或更改权限和安全设置';
+  String get appsCanNeverMore => '回应它自己发出的请求，更改 FlutterClaw 可以做的事，或改动手机的锁屏设置';
 
   @override
   String get appsAllowed => '已允许的应用';
@@ -2644,36 +2644,36 @@ class WordsZh extends Words {
 
   @override
   String appsCareTitle(String app) {
-    return 'Allow $app?';
+    return '允许 $app 吗？';
   }
 
   @override
   String appsCareRights(String app) {
-    return '$app decides what apps may do and how your phone is protected. The routine can read what is there. It can’t change anything there, because it has nobody to ask.';
+    return '$app 决定应用可以做什么，以及手机如何受到保护。定时任务可以读取其中的内容。它在那里不能做任何更改，因为没有人可以询问。';
   }
 
   @override
   String appsCareInstalls(String app) {
-    return '$app installs and removes apps. The routine can look around there. It can’t install or remove anything, because it has nobody to ask.';
+    return '$app 会安装和删除应用。定时任务可以在其中查看。它不能安装或删除任何东西，因为没有人可以询问。';
   }
 
   @override
   String appsCareSecrets(String app) {
-    return '$app holds passwords or codes. The agent, and the model it uses, can read those that are on the screen.';
+    return '$app 存有密码或验证码。屏幕上显示的那些，智能体和它使用的模型都能读到。';
   }
 
   @override
   String appsCareMoney(String app) {
-    return '$app is about your money. The routine can read what is there. It can’t pay or confirm anything, because it has nobody to ask.';
+    return '$app 与你的钱有关。定时任务可以读取其中的内容。它不能付款或确认任何操作，因为没有人可以询问。';
   }
 
   @override
   String appsCareCommands(String app) {
-    return '$app runs commands on your phone. The routine can run any command there without asking you.';
+    return '$app 会在你的手机上运行命令。定时任务可以在其中运行任何命令，而且不会询问你。';
   }
 
   @override
-  String get appsCareAllow => 'Allow';
+  String get appsCareAllow => '允许';
 
   @override
   String get appsAway => '当你不在时';
@@ -3003,7 +3003,7 @@ class WordsZh extends Words {
 
   @override
   String get channelsBackgroundIos =>
-      '在你使用其他应用或手机锁定时，消息同样会得到回复。如果 iOS 结束了本应用，请打开它一次。';
+      '当你使用其他应用或手机锁定时，消息也会得到回复。如果 iOS 结束了本应用，请打开一次。';
 
   @override
   String get channelsBackgroundAndroid => '只要 FlutterClaw 能在后台运行，就能收到消息。';
@@ -3147,7 +3147,7 @@ class WordsZh extends Words {
 
   @override
   String get channelsWhatsappSelfText =>
-      '你在与自己的对话中给智能体发消息。在你添加其他人之前，别人不会收到任何回复，也不会察觉任何事，你的智能体也看不到你的其他对话。';
+      '你在与自己的对话中给智能体发消息。在你添加其他人之前，他们不会收到任何回复，也不会察觉任何事，你的智能体也看不到你的其他对话。';
 
   @override
   String get channelsWhatsappOther => '给智能体用的号码';
@@ -3160,7 +3160,7 @@ class WordsZh extends Words {
 
   @override
   String get channelsWhatsappRiskText =>
-      'WhatsApp 不允许这类非官方程序，可能会封禁使用它的号码，尤其是向许多陌生人发消息的号码。不要关联你离不开的号码。';
+      'WhatsApp 不允许这类非官方程序，并可能封禁使用它的号码，尤其是给很多陌生人发消息的号码。不要关联你离不开的号码。';
 
   @override
   String get channelsWhatsappPhone => '号码';
@@ -3545,7 +3545,7 @@ class WordsZh extends Words {
   String get channelsGroupsOther => '在其他任何群组中，可以给你的智能体发消息的人提及它时会得到回复。其他人则会先问你。';
 
   @override
-  String get channelsOnlyMentioned => '被提及时回复';
+  String get channelsOnlyMentioned => '有人提及它或说出它的名字时回复';
 
   @override
   String get channelsProgress => '显示它正在做什么';
@@ -3557,13 +3557,13 @@ class WordsZh extends Words {
   String get channelsReadReceipts => '显示它已读的内容';
 
   @override
-  String get channelsReadReceiptsText => '在它回复的消息上，对方会看到蓝色对勾和“正在输入”';
+  String get channelsReadReceiptsText => '对它回复的消息，对方会看到蓝色对勾，以及你的智能体正在输入';
 
   @override
   String get channelsSigned => '在回复上方显示名称';
 
   @override
-  String get channelsSignedText => '不开启的话，回复看起来就像是你自己写的，在别人看来也是如此';
+  String get channelsSignedText => '关闭后，回复看起来就像是你亲自写的，对其他人也是如此';
 
   @override
   String get channelsVoiceReplies => '用语音回复语音消息';
@@ -3664,7 +3664,7 @@ class WordsZh extends Words {
 
   @override
   String get channelsFirstSelfText =>
-      '在 WhatsApp 中打开与自己的对话，在那里发消息。你的智能体会在其中回复。如果它也应该回复其他人，请在下面添加。';
+      '在 WhatsApp 中打开与自己的对话，在那里发消息。你的智能体会在其中回复。如果它还应该回复其他人，请在下面添加他们。';
 
   @override
   String get channelsFirstSelfOpen => '打开与自己的对话';
@@ -3785,7 +3785,7 @@ class WordsZh extends Words {
   String get channelsGroupMention => '仅在被提及时';
 
   @override
-  String get channelsGroupMentionText => '否则它会回复每一条消息。';
+  String get channelsGroupMentionText => '通过提及、回复或它的名字触发。否则它会回复每一条消息。';
 
   @override
   String get channelsGroupSameAgent => '与私信中是同一个智能体。可以为此群组另选一个。';
@@ -3822,7 +3822,8 @@ class WordsZh extends Words {
       '当其中某人给你发消息时，你的智能体会在你与此人的对话中回复。他们可以让它做它能做的任何事。需要你许可的事仍会等你决定，并且只有你能给予许可。';
 
   @override
-  String get channelsGroupsOwn => '在你添加的群组中，有人提及你时你的智能体会回复。在其他所有群组中它什么都不做。';
+  String get channelsGroupsOwn =>
+      '在你添加的群组中，有人提及你或回复它时，你的智能体会回复。在其他所有群组中它什么都不做。';
 
   @override
   String channelsNoGroups(String messenger) {
@@ -6867,7 +6868,7 @@ class WordsZh extends Words {
   String get inboxHelperOffers => '它提供';
 
   @override
-  String get inboxHelperWho => '本机上的所有智能体都可以使用它，直到你在“谁可以使用本机”中收回。';
+  String get inboxHelperWho => '本机上的所有智能体都可以使用它，直到你在“谁有访问权限”中收回。';
 
   @override
   String get inboxHelperCommands => '它的命令行让智能体可以在那台设备上做任何事。';
@@ -8215,7 +8216,7 @@ class WordsZh extends Words {
   }
 
   @override
-  String get phoneWho => '谁可以使用本机';
+  String get phoneWho => '谁有访问权限';
 
   @override
   String phoneWaiting(int count) {
@@ -8285,7 +8286,7 @@ class WordsZh extends Words {
 
   @override
   String get phoneReachNoteIos =>
-      'Wi-Fi 网络中的连接未加密。请只在你信任所有人的网络中使用，或使用 Tailscale 等 VPN。当智能体始终回复时，即使应用在其他应用后面，连接也会保持。';
+      '在 Wi-Fi 网络中，连接未加密。只在你信任所有人的网络中使用，或使用 Tailscale 之类的 VPN。当智能体始终回复时，连接在其他应用后面也会保持。';
 
   @override
   String get phoneAddress => '本机地址';
@@ -9661,10 +9662,10 @@ class WordsZh extends Words {
 
   @override
   String get routinesLateIos =>
-      '当 FlutterClaw 打开或始终回复时，定时任务会准时运行。如果 iOS 已关闭应用，它可能晚几个小时才开始，或者根本不运行。';
+      '当 FlutterClaw 打开或始终回复时，定时任务会准时运行。如果 iOS 已关闭本应用，它可能晚几个小时才开始，或者根本不开始。';
 
   @override
-  String get routinesLateAndroid => '启动可能最多延迟 10 分钟；长时间无人使用手机时，最多延迟一小时。';
+  String get routinesLateAndroid => '即使没有人在用手机，它也会准时开始。如果那时手机关机或没有网络，它会在之后开始。';
 
   @override
   String get routinesLateElsewhere => '如果某件事必须准时，请让手机插着充电器，并保持服务器模式打开。';
@@ -10410,7 +10411,7 @@ class WordsZh extends Words {
       '服务器, 电脑, Hermes, OpenClaw, 网关, 连接, 地址, 配对, 二维码';
 
   @override
-  String get searchWordsPhone => '网关, 端口, 网络, 手机, 本机上的智能体';
+  String get searchWordsPhone => '网关, 端口, 网络, 本机上的智能体, 后台, 始终回复, 电池, 通讯应用';
 
   @override
   String get searchWordsConnections =>
@@ -10488,7 +10489,7 @@ class WordsZh extends Words {
   String get serverStart => '立即启动';
 
   @override
-  String get serverStartWhy => '被你或手机停止了。在你启动之前，智能体只在应用打开时回复。';
+  String get serverStartWhy => '它被你或手机停止了。在你启动之前，智能体只在应用打开时回复。';
 
   @override
   String get serverSwitch => '始终回复';
@@ -10538,13 +10539,13 @@ class WordsZh extends Words {
 
   @override
   String get serverApple =>
-      '当其他应用需要内存时，iOS 可能会结束本应用。重启手机或在多任务界面划掉它也会结束它。打开一次，你的智能体就会重新回复。';
+      '当其他应用需要内存时，iOS 可能会结束本应用。重启手机也会结束它，上滑关掉它也一样。打开一次，你的智能体就会重新回复。';
 
   @override
   String get serverMode => '服务器模式';
 
   @override
-  String get serverModeWhy => '在充电时让应用保持打开，使 iOS 不去打扰它。';
+  String get serverModeWhy => '在充电时让应用保持打开，这样 iOS 就不会结束它。';
 
   @override
   String get serverModeOn => '你的智能体可以回复';
@@ -10616,7 +10617,7 @@ class WordsZh extends Words {
   String get serverSetupStay => '不要离开应用';
 
   @override
-  String get serverSetupStayWhy => 'iOS 可能会结束不在屏幕上的应用，例如当其他应用需要内存时。';
+  String get serverSetupStayWhy => 'iOS 可能会结束不在屏幕上的应用，例如当另一个应用需要内存时。';
 
   @override
   String get serverSetupPin => '固定应用';
@@ -10797,7 +10798,7 @@ class WordsZh extends Words {
   String get serverTest => '测试服务器';
 
   @override
-  String get serverTestWhy => '检查一切是否正常，并在出问题处提供帮助';
+  String get serverTestWhy => '检查一切是否正常，并在有问题的地方帮你解决';
 
   @override
   String get serverTestAgain => '重新测试';
@@ -10860,7 +10861,7 @@ class WordsZh extends Words {
   String get serverRunOff => '已关闭。智能体只在应用打开时回复。';
 
   @override
-  String get serverRunNot => '本应运行，却没有运行。被你或手机停止了。点按此处启动。';
+  String get serverRunNot => '它本应在运行，但没有。它被你或手机停止了。点按这里启动。';
 
   @override
   String serverAccountFine(String names) {
@@ -10946,12 +10947,12 @@ class WordsZh extends Words {
 
   @override
   String serverPulseLate(String time) {
-    return 'Android 唤醒应用的次数太少。上次时间：$time';
+    return 'Android 唤醒本应用的次数太少。上一次：$time';
   }
 
   @override
   String serverPulseNever(String time) {
-    return '自 $time 起，Android 一次也没有唤醒过应用。';
+    return '自 $time 以来，Android 一次也没有唤醒过本应用。';
   }
 
   @override
@@ -11039,7 +11040,7 @@ class WordsZh extends Words {
 
   @override
   String get servicesAddressHelp =>
-      '它的 MCP 服务器地址、启动它的命令，或其页面上的 JSON。可在该服务的帮助中找到。';
+      '它的 MCP 服务器地址、启动它的命令，或它页面上的 JSON。你可以在该服务的帮助中找到。';
 
   @override
   String get servicesPlain => '未加密。在你信任的网络中可以使用。';
@@ -11496,7 +11497,7 @@ class WordsZh extends Words {
   String get settingsOtherMachines => '其他主机';
 
   @override
-  String get settingsThisPhone => '本机';
+  String get settingsThisPhone => '服务器';
 
   @override
   String get settingsLending => '智能体权限';
@@ -12238,7 +12239,7 @@ class WordsZh extends Words {
 
   @override
   String get settingsHelpNoticeApple =>
-      '需要允许应用发送通知。即使你在使用其他应用或手机锁定时，本机上的智能体也会工作。重启后，或在 iOS 或你结束应用后，请打开它一次。';
+      '必须允许本应用发送通知。本机上的智能体在你使用其他应用或手机锁定时也会工作。手机重启后，或者 iOS 或你结束了本应用后，请打开一次。';
 
   @override
   String get settingsHelpNoticeDo => '检查通知';
@@ -12851,7 +12852,7 @@ class WordsZh extends Words {
   String get toolsetDoReadPages => '阅读网页';
 
   @override
-  String get toolsetDoDownload => 'Download files';
+  String get toolsetDoDownload => '下载文件';
 
   @override
   String get toolsetDoLookAtPictures => '查看图片';
@@ -13114,7 +13115,7 @@ class WordsZh extends Words {
 
   @override
   String get welcomeServerAboutApple =>
-      '你的智能体住在这里，即使你在使用其他应用或手机锁定时也会回复。如果 iOS 结束了应用，请打开它一次。请让手机保持联网，并尽量接着充电器。';
+      '你的智能体住在这里，当你使用其他应用或手机锁定时也会回复。如果 iOS 结束了本应用，请打开一次。让手机保持联网，尽可能接上充电器。';
 
   @override
   String get welcomeServerNotices => '通知';
@@ -13429,7 +13430,7 @@ class WordsZh extends Words {
   String get welcomeNotePlaceAbout => '打开该定时任务并允许访问位置，应用关闭时也要允许。';
 
   @override
-  String get welcomeNotePlaceMissing => '本机无法察觉地点，因此它不会运行。';
+  String get welcomeNotePlaceMissing => '本机无法感知地点，因此它不会运行。';
 
   @override
   String welcomeNoteLeftOut(String name) {
@@ -13486,7 +13487,7 @@ class WordsZh extends Words {
 
   @override
   String get welcomeNoteGroupsAbout =>
-      '你的智能体在原来回复的地方照常回复。在群组中它现在只会聊天、搜索网络和阅读网页。你可以在该通讯应用的页面上关闭任一群组。';
+      '你的智能体在原来回复的地方照常回复。对群组中的其他人，它现在只会聊天、搜索网络和阅读网页。你可以在该通讯应用的页面上关闭任一群组。';
 
   @override
   String welcomeNoteChannel(String channel) {
@@ -13498,11 +13499,11 @@ class WordsZh extends Words {
 
   @override
   String welcomeNoteService(String service) {
-    return '服务 $service 在等你处理';
+    return '服务 $service 在等你';
   }
 
   @override
-  String get welcomeNoteServiceAbout => '它是一个程序。打开它，查看将要运行的内容，然后允许它。';
+  String get welcomeNoteServiceAbout => '它是一个程序。打开它，查看将运行什么，然后允许它。';
 
   @override
   String welcomeNoteOff(String name) {
@@ -13550,7 +13551,7 @@ class WordsZh extends Words {
   String get welcomeNoteModelAbout => '之前的模型已不再可用。';
 
   @override
-  String get welcomeNoteReach => '你的网络仍可访问本机';
+  String get welcomeNoteReach => '你的网络仍然可以访问本机';
 
   @override
   String get welcomeNoteReachAbout =>

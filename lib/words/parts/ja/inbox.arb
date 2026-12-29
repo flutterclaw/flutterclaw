@@ -71,7 +71,7 @@
   "inboxHelperAsks": "「{device}」がエージェントの手伝いを申し出ています",
   "inboxHelperAsksMore": "「{device}」がエージェントにさらに多くの機能を提供します",
   "inboxHelperOffers": "提供するもの",
-  "inboxHelperWho": "このスマートフォンのすべてのエージェントが、「このスマートフォンを使える相手」で取り消すまで使えます。",
+  "inboxHelperWho": "「アクセスできる相手」で取り消すまで、このスマートフォンのすべてのエージェントが使えます。",
   "inboxHelperCommands": "コマンドラインを使うと、エージェントはそのデバイスで何でもできます。",
   "inboxHelperDone": "エージェントが「{device}」を使えるようになりました",
   "inboxCanCommands": "コマンドライン",

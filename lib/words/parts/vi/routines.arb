@@ -170,7 +170,7 @@
   "routinesThere": "{time} theo đồng hồ trên {machine}",
   "routinesInPlace": "{time} ở {place}",
   "routinesLateIos": "Việc tự động chạy đúng giờ khi FlutterClaw đang mở hoặc trả lời mọi lúc. Khi iOS đã đóng ứng dụng, việc đó có thể bắt đầu muộn nhiều giờ, hoặc không chạy.",
-  "routinesLateAndroid": "Việc tự động có thể bắt đầu trễ tới 10 phút, và trễ tới một giờ khi không ai dùng điện thoại.",
+  "routinesLateAndroid": "Việc này bắt đầu đúng giờ, kể cả khi không ai dùng điện thoại. Nếu lúc đó điện thoại tắt hoặc không có mạng, nó sẽ bắt đầu sau.",
   "routinesLateElsewhere": "Nếu việc gì phải đúng giờ, hãy để điện thoại cắm sạc và bật chế độ máy chủ.",
   "routinesWaitBattery": "Đang chờ sạc pin",
   "routinesWaitBatteryMore": "Pin gần cạn. Việc tự động sẽ tự chạy khi điện thoại đang sạc.",

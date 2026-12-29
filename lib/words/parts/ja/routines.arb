@@ -170,7 +170,7 @@
   "routinesThere": "{machine}の時計では{time}",
   "routinesInPlace": "{place}では{time}",
   "routinesLateIos": "ルーティンは、FlutterClawが開いているか常に応答する設定の間は、時間どおりに実行されます。iOSがアプリを終了した場合、数時間遅れて始まるか、実行されないことがあります。",
-  "routinesLateAndroid": "開始は最大10分、スマートフォンを誰も使っていない間は最大1時間遅れることがあります。",
+  "routinesLateAndroid": "スマートフォンを誰も使っていない間も、時間どおりに始まります。そのときにスマートフォンの電源が切れているか、ネットワークがない場合は、後で始まります。",
   "routinesLateElsewhere": "時間どおりに実行する必要がある場合は、スマートフォンを充電器につなぎ、サーバーモードを開いたままにしてください。",
   "routinesWaitBattery": "バッテリー待ち",
   "routinesWaitBatteryMore": "バッテリー残量がほとんどありません。充電中になると、ルーティンは自動的に始まります。",
