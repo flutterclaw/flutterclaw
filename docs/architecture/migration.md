@@ -162,6 +162,9 @@ its last message, `chatForResults` takes
    Who is in a chat of Discord is known with its next message, and on Slack too, if there is more than one chat or person. Somebody
    who links WhatsApp anew with a number for the agent lets people in after the update, so there it must be a single person.
 
+The settings can name somebody by another id than version 1 had, such as the one of Signal without a number. A message of theirs
+tells that it is the same person (`ChannelHub.idsOf`). Two chats with one person count as one, the one used last.
+
 While nobody can tell, the results are in the app and the chats wait (`migration.results` in `state.db`). `ResultsLater` looks again
 after each change of a messenger and each message in one of these chats. A routine that somebody has changed since is left as it is.
 

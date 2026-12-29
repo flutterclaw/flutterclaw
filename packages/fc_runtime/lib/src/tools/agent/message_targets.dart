@@ -79,16 +79,11 @@ bool isLetIn(Kernel kernel, DeliveryTarget target) {
   if (settings == null) return false;
   final group = settings.object('groups')?.object(chatId);
   if (group != null) return group.flag('enabled');
-  // A file written by hand can hold numbers for ids.
-  final people = {
-    for (final key in const ['owners', 'allow_from'])
-      if (settings[key] case final List<Object?> ids)
-        for (final id in ids) '$id'.trim(),
+  final ids = {
+    ...idsOn(kernel, channel),
+    ...idsOn(kernel, channel, people: listedOn(kernel, channel, 'allow_from')),
   };
-  return people.contains(chatId) ||
-      people.any(
-        (id) => kernel.channels?.chatMeant(channel, id)?.id == chatId,
-      ) ||
+  return ids.contains(chatId) ||
       kernel.sessions
           .list(SessionQuery(sources: {channel}, archived: null, limit: 200))
           .sessions
@@ -96,7 +91,7 @@ bool isLetIn(Kernel kernel, DeliveryTarget target) {
             (chat) =>
                 chat.chatId == chatId &&
                 chat.chatType == 'direct' &&
-                isChatWith(kernel, chat, people),
+                isChatWith(kernel, chat, ids),
           );
 }
 

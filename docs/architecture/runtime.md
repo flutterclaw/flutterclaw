@@ -838,7 +838,8 @@ private chat has an id of its own. The settings may name them by any id that com
 typed. A channel learns from the messages what belongs together, and keeps it for whoever is in its settings (`KnownPeople`).
 `ChannelHub.idsOf` tells the runtime. So the chat with the user is known (`ownersChat`) before they write again, also after a
 restart: for `send_message` to the bare name of a messenger, `/handoff`, questions about something in a group, the results of
-routines and the home of Hermes clients. Which ids count is in [security.md](security.md#channels).
+routines and the home of Hermes clients. A routine knows in the same way whom it may write to because they are let in. Which ids
+count is in [security.md](security.md#channels).
 
 A messenger without a token is linked: its own app confirms this phone as another device.
 `ChannelHub.link` makes such a link and tells each step, first a `ShowLinkCode` or one
