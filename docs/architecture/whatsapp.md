@@ -91,7 +91,7 @@ there is neither.
 An agent can put a reaction of its own on a message, and correct and delete what it sent. These
 are messages of the protocol that name another one, written by `edit`, `revoke` and `react` of
 `WhatsAppClient`. The apps ignore a correction after 15 minutes and a deletion after two days
-without a word, so the adapter refuses them then. With the number of the owner all of this goes
+without a word, so the adapter refuses them then, and so it does with a reaction that is not one emoji. With the number of the owner all of this goes
 only to the chat with oneself, like everything else.
 
 The inbox and the messages that were sent are encrypted on the disk like the keys. What a reply

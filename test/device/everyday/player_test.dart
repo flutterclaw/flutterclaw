@@ -433,6 +433,52 @@ void main() {
       expect(lockScreen.now!.speed, 1);
     });
 
+    group('while the next one loads,', () {
+      final silent = Uri.parse('https://silent.example/a.mp3');
+
+      test('its name is there, and pausing gives it up', () async {
+        for (final control in [
+          native.PlayingControl.pause,
+          native.PlayingControl.toggle,
+          native.PlayingControl.stop,
+        ]) {
+          await player.play(song, title: 'The first');
+          final next = expectLater(
+            player.play(silent, title: 'The next'),
+            throwsA(isA<PhoneFailed>()),
+          );
+          await pumpEventQueue();
+          final now = lockScreen.now!;
+          expect((now.title, now.isPlaying, now.speed), ('The next', true, 0));
+          // Another app does not begin for the moment in between.
+          expect(session.calls.last, 'music');
+          lockScreen.press(control);
+          await next;
+          await pumpEventQueue();
+          expect(lockScreen.now, isNull);
+          expect(session.calls.last, 'back');
+        }
+      });
+
+      test('playing changes nothing, for other apps neither', () async {
+        await player.play(song);
+        final next = expectLater(
+          player.play(silent),
+          throwsA(isA<PhoneFailed>()),
+        );
+        await pumpEventQueue();
+        lockScreen.press(native.PlayingControl.play);
+        await pumpEventQueue();
+        final last = player.play(song, title: 'The last');
+        await next;
+        expect(lockScreen.now, isNotNull);
+        await last;
+        expect(lockScreen.hidden, 0);
+        expect(lockScreen.now!.title, 'The last');
+        expect(device.pressedKeys, isEmpty);
+      });
+    });
+
     test('is nothing that could not begin', () async {
       session.allows = false;
       await expectLater(player.play(song), _obstacle(Obstacle.busy));

@@ -788,7 +788,6 @@
   "Names of OpenClaw. They are refused on every device.": "OpenClaw의 명령어 이름이에요. 모든 기기에서 거부돼요.",
   "Energy": "에너지",
   "When agents can be reached": "에이전트에 연결 가능한 시간",
-  "open: while the app is open. charging: also while the phone charges. always: all the time, on Android only. auto: always once the phone has an agent and an account, otherwise open.": "open: 앱이 열려 있는 동안. charging: 휴대폰을 충전하는 동안에도. always: 항상, Android에서만. auto: 휴대폰에 에이전트와 계정이 있으면 항상, 그렇지 않으면 open.",
   "How well agents can be reached": "에이전트에 얼마나 잘 연결되는지",
   "While they can be reached all the time, on Android only. auto: the phone stays awake while it charges and, in the edition from GitHub, while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes. maximum: it always stays awake, which needs much more battery. saving: it never stays awake for this, and answers can be late.": "항상 연결할 수 있게 한 경우의 설정이며 Android에서만 해당돼요. auto: 충전 중에는 휴대폰이 깨어 있고, GitHub 에디션에서는 WhatsApp, Discord, Slack 또는 Signal이 연결되어 있는 동안에도 깨어 있어요. 그 밖에는 몇 분마다 연결을 확인해요. maximum: 항상 깨어 있으며 배터리를 훨씬 더 써요. saving: 이를 위해 깨어 있지 않으며 답변이 늦어질 수 있어요.",
   "The run could not be started. Details: {details}": "실행을 시작하지 못했어요. 세부 정보: {details}",

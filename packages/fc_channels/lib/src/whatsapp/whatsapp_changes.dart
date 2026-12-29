@@ -25,7 +25,7 @@ final class WhatsAppChanges {
   final WhatsAppOutbound _outbound;
   final SendingPace _pace;
   final Clock _clock;
-  final String Function(SendTrouble trouble) _why;
+  final String Function(SendTrouble trouble, [String details]) _why;
 
   Future<SendOutcome> change(
     WhatsAppClient client,
@@ -44,9 +44,12 @@ final class WhatsAppChanges {
       case MessageAct.react:
         final key = keyOfReply(ids.single, chat);
         if (key == null) return SendRefused(_why(SendTrouble.notThere));
-        final sign = plainSign(change.sign);
-        ids = [if (sign.isNotEmpty) change.sign.trim()];
-        steps = [() => client.react(key, change.sign.trim(), cancel: cancel)];
+        final sign = change.sign.trim();
+        if (sign.isNotEmpty && !isEmoji(sign)) {
+          return SendRefused(_why(SendTrouble.otherSigns, someEmoji));
+        }
+        ids = [if (sign.isNotEmpty) sign];
+        steps = [() => client.react(key, sign, cancel: cancel)];
       case MessageAct.edit:
         if (age >= _editWindow) return SendRefused(_why(SendTrouble.tooLate));
         final texts = _outbound.textsOf(message.text, isSigned: isToOneself);

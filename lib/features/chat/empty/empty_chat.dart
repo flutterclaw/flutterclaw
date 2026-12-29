@@ -5,6 +5,7 @@ import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../app/look/machines.dart';
+import '../../../app/navigation/app_navigator.dart';
 import '../../../app/parts/attempt.dart';
 import '../../../app/services/app_services.dart';
 import '../../../app/state/live_watch.dart';
@@ -12,13 +13,17 @@ import '../../../local/this_phone.dart' show AgentDocument;
 import '../../../words/words.dart';
 import '../chat_acts.dart';
 import '../composer/strips.dart' show modelNameOf, modelOf;
+import 'first_words.dart';
 import 'ideas.dart';
 
 /// A chat before its first message: who will answer, and what could be asked.
 class EmptyChat extends ConsumerStatefulWidget {
-  const EmptyChat({required this.acts, super.key});
+  const EmptyChat({required this.acts, required this.onBegun, super.key});
 
   final ChatActs acts;
+
+  /// The agent has the first word, and says it in the chat with this id.
+  final ValueChanged<String> onBegun;
 
   @override
   ConsumerState<EmptyChat> createState() => _EmptyChatState();
@@ -33,10 +38,25 @@ class _EmptyChatState extends ConsumerState<EmptyChat> {
   bool _knowsUser = true;
   late var _isReady = widget.acts.machine.kind != MachineKind.phone;
 
+  late final FirstWords _first;
+
   @override
   void initState() {
     super.initState();
+    final phone = ref.read(thisPhoneProvider);
+    _first = FirstWords(
+      agents: phone.agents,
+      calls: phone.voiceCalls,
+      acts: widget.acts,
+      onBegun: (chatId) => widget.onBegun(chatId),
+    );
     if (!_isReady) unawaited(_askForTools());
+  }
+
+  @override
+  void dispose() {
+    _first.close();
+    super.dispose();
   }
 
   Future<void> _askForTools() async {
@@ -154,6 +174,27 @@ class _EmptyChatState extends ConsumerState<EmptyChat> {
     };
   }
 
+  /// How the first conversation with [agent] goes, when it can be a call.
+  Widget _choice(Words words, AgentSummary agent) => FcChatEmpty(
+    emoji: agent.emoji,
+    greeting: words.chatFirstAsk,
+    detail: words.chatFirstAskMore(agent.name),
+    suggestions: [
+      FcSuggestion(
+        label: words.chatFirstWrite,
+        detail: words.chatFirstWriteMore(agent.name),
+        icon: FcIcon.edit,
+        onTap: () => unawaited(_first.begin()),
+      ),
+      FcSuggestion(
+        label: words.chatFirstTalk,
+        detail: words.chatFirstTalkMore,
+        icon: FcIcon.talk,
+        onTap: () => context.cover(TalkCover(widget.acts.chat)),
+      ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) => AnimatedOpacity(
     // It may be ready only after the page has come.
@@ -170,6 +211,9 @@ class _EmptyChatState extends ConsumerState<EmptyChat> {
     final menu = machine.models.menu.watch(context);
     final model = modelOf(menu, details);
     final modelName = modelNameOf(menu, details);
+    final first = _first.step.watch(context);
+
+    if (first == FirstStep.choosing) return _choice(words, agent);
 
     return FcChatEmpty(
       emoji: agent.emoji,
@@ -188,14 +232,16 @@ class _EmptyChatState extends ConsumerState<EmptyChat> {
               machine.info.watch(context).can(Ability.chooseModel)
           ? widget.acts.chooseModel
           : null,
+      state: first == FirstStep.beginning ? OrbState.working : OrbState.idle,
       suggestions: [
-        for (final idea in ideasFor(
-          info: machine.info.watch(context),
-          tools: _tools,
-          seesImages: model?.seesImages,
-          knowsUser: _knowsUser,
-        ))
-          _suggestion(words, idea, agent.name),
+        if (first == FirstStep.none)
+          for (final idea in ideasFor(
+            info: machine.info.watch(context),
+            tools: _tools,
+            seesImages: model?.seesImages,
+            knowsUser: _knowsUser,
+          ))
+            _suggestion(words, idea, agent.name),
       ],
     );
   }

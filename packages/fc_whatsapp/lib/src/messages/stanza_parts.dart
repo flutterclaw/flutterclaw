@@ -35,11 +35,16 @@ String kindOf(Message message) {
 
 /// What [message] does to one that this device sent before, as the server wants to
 /// know it. Null for a message that stands by itself.
-String? changeOf(Message message) => switch (message.content.protocol?.kind) {
-  ProtocolKind.edit => '1',
-  ProtocolKind.revoke => '7',
-  _ => null,
-};
+String? changeOf(Message message) {
+  final content = message.content;
+  return switch (content.protocol?.kind) {
+    ProtocolKind.edit => '1',
+    ProtocolKind.revoke => '7',
+    // A reaction without a sign takes the one before back.
+    _ when content.reaction?.emoji?.isEmpty ?? false => '7',
+    _ => null,
+  };
+}
 
 /// The attributes of the encrypted parts of [message].
 Map<String, String> encAttributes(Message message) {
@@ -53,8 +58,10 @@ Map<String, String> encAttributes(Message message) {
   };
   return {
     'mediatype': ?media,
-    // Nobody has to know about a reaction that cannot be read.
-    if (content.reaction != null) 'decrypt-fail': 'hide',
+    // Nobody has to know about a change that cannot be read. The apps would show
+    // that they wait for a message.
+    if (content.reaction != null || changeOf(message) != null)
+      'decrypt-fail': 'hide',
   };
 }
 

@@ -41,7 +41,6 @@ enum CheckMark {
 enum Fix {
   turnOn,
   start,
-  serverMode,
   systemSettings,
   addAccount,
   account,
@@ -54,7 +53,6 @@ enum Fix {
 }
 
 enum WhatIsFound {
-  runsWhileOpen,
   turnedOff,
   runsSince,
   waitsForCharger,
@@ -148,7 +146,6 @@ final class Finding {
   String textIn(Words words, When when) {
     String time() => when.within.full(at!);
     return switch (what) {
-      WhatIsFound.runsWhileOpen => words.serverRunApple,
       WhatIsFound.turnedOff => words.serverRunOff,
       WhatIsFound.runsSince => words.serverRunSince(time()),
       WhatIsFound.waitsForCharger => words.serverRunCharger,

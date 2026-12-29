@@ -36,6 +36,7 @@ final class AgentProfile {
     this.approvalMode = ApprovalMode.manual,
     this.disabledToolsets = const {},
     this.maxTurns = 120,
+    this.isNew = false,
     this.revision = 1,
   });
 
@@ -85,6 +86,11 @@ final class AgentProfile {
   /// Directory file tools work in.
   final String workspace;
   final DateTime createdAt;
+
+  /// Whether it has not met its user yet: it begins the first conversation, see
+  /// `PromptService.beginFirstConversation`. Only the runtime changes it, and
+  /// [revision] stays the same.
+  final bool isNew;
   final int revision;
 
   static const Object _keep = Object();
@@ -129,6 +135,7 @@ final class AgentProfile {
     approvalMode: approvalMode ?? this.approvalMode,
     disabledToolsets: disabledToolsets ?? this.disabledToolsets,
     maxTurns: maxTurns ?? this.maxTurns,
+    isNew: isNew,
     revision: revision ?? this.revision,
   );
 }
@@ -150,7 +157,8 @@ List<ModelRef>? fallbacksInFile(Object? value) {
   return models.isEmpty ? null : models;
 }
 
-/// A new agent as the user described it.
+/// A new agent as the user described it. One without a [description] and a [soul]
+/// asks its user who it should be, see [AgentProfile.isNew].
 @immutable
 final class AgentDraft {
   const AgentDraft({

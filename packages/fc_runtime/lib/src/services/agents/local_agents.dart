@@ -26,7 +26,10 @@ final class LocalAgents implements AgentService {
   LocalAgents(this._kernel) {
     _load();
     if (_agents.isEmpty) {
-      _write(firstId, AgentFile(name: 'FlutterClaw', createdAt: _kernel.now));
+      _write(
+        firstId,
+        AgentFile(name: 'FlutterClaw', createdAt: _kernel.now, isNew: true),
+      );
     }
   }
 
@@ -116,6 +119,8 @@ final class LocalAgents implements AgentService {
         approvalMode: base?.approvalMode,
         disabledToolsets: base?.disabledToolsets ?? const {},
         maxTurns: base?.maxTurns,
+        // Whoever was described knows who it is.
+        isNew: draft.description.trim().isEmpty && (soul?.trim() ?? '').isEmpty,
       ),
     );
     _kernel.changed(Catalog.agents, agentId: id);
@@ -173,6 +178,7 @@ final class LocalAgents implements AgentService {
           own: current.maxTurns,
           fallback: _defaultMaxTurns,
         ),
+        isNew: current.isNew,
         revision: current.revision + 1,
         unknown: current.unknown,
       ),
@@ -184,6 +190,15 @@ final class LocalAgents implements AgentService {
     }
     _kernel.changed(Catalog.agents, agentId: agent.id);
     return _profile(agent.id);
+  }
+
+  /// The agent and its user have met, so it does not begin a conversation any
+  /// more. Nothing that its prompt is made of changes with that.
+  void markMet(String id) {
+    final file = _agents[id];
+    if (file == null || !file.isNew) return;
+    _write(id, file.met);
+    _kernel.changed(Catalog.agents, agentId: id);
   }
 
   @override
@@ -328,6 +343,7 @@ final class LocalAgents implements AgentService {
       approvalMode: file.approvalMode ?? _defaultApprovalMode,
       disabledToolsets: file.disabledToolsets,
       maxTurns: file.maxTurns ?? _defaultMaxTurns,
+      isNew: file.isNew,
       revision: file.revision,
     );
   }

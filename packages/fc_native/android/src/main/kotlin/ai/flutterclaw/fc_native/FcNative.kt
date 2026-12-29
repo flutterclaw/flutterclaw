@@ -181,6 +181,7 @@ internal class FcNative private constructor(private val context: Context) {
                 override fun onAttached(isAttached: Boolean) = events.send(UiAttached(isAttached))
 
                 override fun onForeground(isForeground: Boolean) {
+                    if (isForeground) playing.userIsBack()
                     if (!isForeground || !serviceLog.wasStoppedByUser) return
                     serviceLog.userIsBack()
                     pulse.arm()

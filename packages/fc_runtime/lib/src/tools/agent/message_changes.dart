@@ -21,7 +21,9 @@ final class MessageChanges {
 
   /// How long the agent waits to hear whether it worked.
   static const Duration _patience = Duration(seconds: 20);
-  static const int _maxSign = 40;
+
+  /// Longer than the name of any emoji of a workspace.
+  static const int _maxSign = 100;
 
   final Kernel _kernel;
   final ChatMessages _messages;
@@ -47,7 +49,8 @@ final class MessageChanges {
     final message = named(arguments);
     final name = message?.chat.label;
     final old = message == null
-        ? arguments.text('message_id') ?? ''
+        ? arguments.text('message_id') ??
+              say('the message that is being answered')
         : oneLine(message.text, 500);
     final sign = _signIn(arguments);
     final text = arguments.str('message') ?? '';
@@ -98,6 +101,10 @@ final class MessageChanges {
     ToolContext context,
   ) async {
     final message = _find(act, arguments, context);
+    // The card shows no more of it, so no more of it goes out.
+    if (act == MessageAct.react && _signIn(arguments).length > _maxSign) {
+      throw const ToolFailure('A reaction is a single emoji.');
+    }
     final chat = message.chat;
     final channel = _channelOf(chat.target.channel);
     if (!channel.changes.contains(act)) {

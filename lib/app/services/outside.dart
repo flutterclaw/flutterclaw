@@ -34,8 +34,8 @@ abstract interface class Outside {
   /// if that was in the last days. Null otherwise, and when nobody can tell.
   Future<UnwantedStop?> lastUnwantedStop();
 
-  /// Since when Android keeps the agents running and why, and whether they were
-  /// gone before that. Null while its service does not run, and on iOS.
+  /// Since when the system keeps the agents running and why, and whether they were
+  /// gone before that, which only Android tells. Null while it does not.
   Future<ServiceRun?> serviceRun();
 
   /// Keeps the screen from turning off by itself, for as long as the app is open.
