@@ -176,6 +176,35 @@ class WordsHi extends Words {
   String get accountsDefaultSaved => 'डिफ़ॉल्ट मॉडल बदल दिया गया';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'हर वह एजेंट इसे इस्तेमाल करता है जिसका अपना कोई मॉडल नहीं है। $count एजेंटों का अपना मॉडल है।',
+      one:
+          'हर वह एजेंट इसे इस्तेमाल करता है जिसका अपना कोई मॉडल नहीं है। $count एजेंट का अपना मॉडल है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return 'क्या सभी एजेंटों के लिए $model इस्तेमाल करें?';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return 'जिनका अपना मॉडल है: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'सभी के लिए इस्तेमाल करें';
+
+  @override
+  String get accountsForAllNo => 'सिर्फ़ डिफ़ॉल्ट';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'डिफ़ॉल्ट मॉडल $company का है, जो अब कनेक्ट नहीं है।';
   }
@@ -12696,6 +12725,14 @@ class WordsHi extends Words {
       'वर्शन 1 के आपके एजेंट और चैट लाए नहीं गए हैं। इसके बाद वे हमेशा के लिए खो जाएँगे।';
 
   @override
+  String get settingsStorageOldSignInsTitle =>
+      'सेव किए गए साइन-इन अभी यहीं हैं';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      'आपके एजेंटों ने वर्शन 1 के ब्राउज़र में जो साइन-इन सेव किए थे, वे अभी लाए नहीं जा सके, इसलिए उन्हें मिटाया नहीं गया। बाकी सब मिट गया है। अपना फ़ोन रीस्टार्ट करें और फिर कोशिश करें।';
+
+  @override
   String settingsStorageOldText(String size) {
     return 'इससे $size जगह खाली होगी। जो लाया नहीं जा सका, वह हमेशा के लिए खो जाएगा और ऐप का पुराना वर्शन आपका डेटा नहीं पढ़ सकेगा।';
   }
@@ -12986,6 +13023,9 @@ class WordsHi extends Words {
   @override
   String get settingsAboutLine =>
       'आपके एजेंट, इस फ़ोन पर और जहाँ भी वे रहते हैं।';
+
+  @override
+  String get settingsAboutWebsite => 'वेबसाइट';
 
   @override
   String get settingsAboutSource => 'सोर्स कोड';
@@ -14342,13 +14382,6 @@ class WordsHi extends Words {
 
   @override
   String get welcomeNotePluginsAbout => 'यह काम अब स्किल और सेवाएँ करती हैं।';
-
-  @override
-  String get welcomeNoteSignal => 'नए Signal मैसेज से नई चैट शुरू होती हैं';
-
-  @override
-  String get welcomeNoteSignalAbout =>
-      'पुरानी चैट पढ़ने के लिए अब भी मौजूद हैं।';
 
   @override
   String get welcomeNoteAppleLinux => 'Linux फिर से इंस्टॉल करना होगा';

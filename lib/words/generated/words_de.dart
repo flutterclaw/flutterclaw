@@ -178,6 +178,35 @@ class WordsDe extends Words {
   String get accountsDefaultSaved => 'Standardmodell geändert';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Wird von jedem Agenten ohne eigenes Modell verwendet. $count Agenten haben ein eigenes.',
+      one:
+          'Wird von jedem Agenten ohne eigenes Modell verwendet. $count Agent hat ein eigenes.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return '$model für alle Agenten verwenden?';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return 'Mit eigenem Modell: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'Für alle verwenden';
+
+  @override
+  String get accountsForAllNo => 'Nur den Standard ändern';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'Das Standardmodell stammt von $company. Dort ist kein Konto mehr verbunden.';
   }
@@ -12768,6 +12797,14 @@ class WordsDe extends Words {
       'Deine Agenten und Chats aus Version 1 wurden nicht übernommen. Nach dem Löschen sind sie endgültig verloren.';
 
   @override
+  String get settingsStorageOldSignInsTitle =>
+      'Gespeicherte Anmeldungen sind noch da';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      'Die Anmeldungen, die deine Agenten im Browser von Version 1 gespeichert hatten, konnten noch nicht übernommen werden und wurden deshalb nicht gelöscht. Alles andere ist weg. Starte dein Telefon neu und versuche es noch einmal.';
+
+  @override
   String settingsStorageOldText(String size) {
     return 'Dadurch werden $size frei. Was nicht übernommen werden konnte, ist dann endgültig verloren, und die alte Version der App kann deine Daten nicht mehr lesen.';
   }
@@ -13059,6 +13096,9 @@ class WordsDe extends Words {
   @override
   String get settingsAboutLine =>
       'Deine Agenten, auf diesem Telefon und wo immer sie leben.';
+
+  @override
+  String get settingsAboutWebsite => 'Website';
 
   @override
   String get settingsAboutSource => 'Quellcode';
@@ -14433,13 +14473,6 @@ class WordsDe extends Words {
   @override
   String get welcomeNotePluginsAbout =>
       'Das übernehmen jetzt Fähigkeiten und Dienste.';
-
-  @override
-  String get welcomeNoteSignal => 'Neue Signal-Nachrichten beginnen neue Chats';
-
-  @override
-  String get welcomeNoteSignalAbout =>
-      'Die alten Chats kannst du weiter lesen.';
 
   @override
   String get welcomeNoteAppleLinux => 'Linux muss erneut installiert werden';

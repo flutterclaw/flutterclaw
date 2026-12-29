@@ -126,8 +126,6 @@
   "welcomeNoteActionsAbout": "{count, plural, one{{count} entrée se trouve dans {file}, parmi les fichiers de {agent}.} other{{count} entrées se trouvent dans {file}, parmi les fichiers de {agent}.}}",
   "welcomeNotePlugins": "Les plugins ne fonctionnent plus",
   "welcomeNotePluginsAbout": "Les compétences et les services s’en chargent désormais.",
-  "welcomeNoteSignal": "Les nouveaux messages Signal ouvrent de nouvelles discussions",
-  "welcomeNoteSignalAbout": "Les anciennes discussions restent lisibles.",
   "welcomeNoteAppleLinux": "Linux doit être réinstallé",
   "welcomeNoteAppleLinuxAbout": "L’ancien n’a pas pu être transféré. Installez le nouveau quand vos agents devront exécuter des programmes. Les fichiers de l’ancien y sont transférés."
 }

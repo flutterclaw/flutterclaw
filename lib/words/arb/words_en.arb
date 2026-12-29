@@ -101,6 +101,41 @@
     "description": "What a tap on the card of the default model does, for screen readers"
   },
   "accountsDefaultSaved": "Default model changed",
+  "accountsDefaultOthers": "{count, plural, one{Used by every agent that has no model of its own. {count} agent has one.} other{Used by every agent that has no model of its own. {count} agents have one.}}",
+  "@accountsDefaultOthers": {
+    "description": "Below “Default model”, when some agents have another model. count is how many agents have a model of their own",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountsForAll": "Use {model} for all agents?",
+  "@accountsForAll": {
+    "description": "Question after the default model was changed, when some agents have another model of their own",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsForAllText": "With a model of their own: {agents}",
+  "@accountsForAllText": {
+    "description": "Below “Use some-model for all agents?”. agents is a list of the names of one or more agents",
+    "placeholders": {
+      "agents": {
+        "type": "String"
+      }
+    }
+  },
+  "accountsForAllYes": "Use for all",
+  "@accountsForAllYes": {
+    "description": "Button: the agents with a model of their own use the default model from now on"
+  },
+  "accountsForAllNo": "Only the default",
+  "@accountsForAllNo": {
+    "description": "Button: only the default model is changed, and the agents with a model of their own keep it"
+  },
   "accountsDefaultGone": "The default model is from {company}, which is not connected any more.",
   "@accountsDefaultGone": {
     "description": "company is, here and in all texts of this file, the name of an AI provider such as OpenAI, or of a server that the user named",
@@ -12853,6 +12888,11 @@
     "description": "Second paragraph before the data of version 1 is deleted. it: that data"
   },
   "settingsStorageOldLoseText": "Your agents and chats from version 1 have not been moved. After this, they are lost for good.",
+  "settingsStorageOldSignInsTitle": "Saved sign-ins are still here",
+  "settingsStorageOldSignIns": "The sign-ins that your agents had saved in the browser of version 1 could not be moved yet, so they were not deleted. Everything else is gone. Restart your phone and try again.",
+  "@settingsStorageOldSignIns": {
+    "description": "After settingsStorageOldDelete. The sign-ins are those to websites, in the browser of the agents"
+  },
   "settingsStorageOldText": "This frees {size}. What could not be moved is then lost for good, and the old version of the app can’t read your data any more.",
   "@settingsStorageOldText": {
     "description": "size such as 42 MB",
@@ -13071,6 +13111,10 @@
     }
   },
   "settingsAboutLine": "Your agents, on this phone and wherever they live.",
+  "settingsAboutWebsite": "Website",
+  "@settingsAboutWebsite": {
+    "description": "Row that opens the website of the app"
+  },
   "settingsAboutSource": "Source code",
   "settingsAboutLicenses": "Licenses",
   "settingsAboutThanks": "With thanks to",
@@ -14172,11 +14216,9 @@
   },
   "welcomeNotePlugins": "Plugins don’t run any more",
   "welcomeNotePluginsAbout": "Skills and services do this now.",
-  "welcomeNoteSignal": "New Signal messages start new chats",
-  "welcomeNoteSignalAbout": "The old chats are still there to read.",
   "welcomeNoteAppleLinux": "Linux has to be installed again",
   "@welcomeNoteAppleLinux": {
-    "description": "Title of a note on an iPhone whose old version had Linux"
+    "description": "Title of a note on a phone whose old version had Linux"
   },
   "welcomeNoteAppleLinuxAbout": "The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.",
   "@welcomeNoteAppleLinuxAbout": {

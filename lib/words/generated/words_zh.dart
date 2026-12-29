@@ -169,6 +169,32 @@ class WordsZh extends Words {
   String get accountsDefaultSaved => '默认模型已更改';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '所有没有专属模型的智能体都使用它。有 $count 个智能体有专属模型。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return '让所有智能体都使用 $model？';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return '有专属模型：$agents';
+  }
+
+  @override
+  String get accountsForAllYes => '全部使用';
+
+  @override
+  String get accountsForAllNo => '仅默认';
+
+  @override
   String accountsDefaultGone(String company) {
     return '默认模型来自 $company，但该账户已断开连接。';
   }
@@ -12110,6 +12136,13 @@ class WordsZh extends Words {
   String get settingsStorageOldLoseText => '版本 1 中的智能体和对话尚未迁移。删除后将永久丢失。';
 
   @override
+  String get settingsStorageOldSignInsTitle => '已保存的登录状态仍在这里';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      '智能体在版本 1 的浏览器中保存的登录状态暂时无法迁移，因此没有删除。其他内容均已删除。请重启手机后重试。';
+
+  @override
   String settingsStorageOldText(String size) {
     return '可释放 $size。未能迁移的内容将永久丢失，旧版应用也无法再读取你的数据。';
   }
@@ -12386,6 +12419,9 @@ class WordsZh extends Words {
 
   @override
   String get settingsAboutLine => '你的智能体，在本机上，也在它们所在的任何地方。';
+
+  @override
+  String get settingsAboutWebsite => '网站';
 
   @override
   String get settingsAboutSource => '源代码';
@@ -13656,12 +13692,6 @@ class WordsZh extends Words {
 
   @override
   String get welcomeNotePluginsAbout => '现在由技能和服务来完成这些事。';
-
-  @override
-  String get welcomeNoteSignal => '新的 Signal 消息会开启新对话';
-
-  @override
-  String get welcomeNoteSignalAbout => '旧对话仍然可以阅读。';
 
   @override
   String get welcomeNoteAppleLinux => '需要重新安装 Linux';

@@ -38,6 +38,10 @@ final class RoutineImport {
 
   int get count => _writer.count;
 
+  /// The routines whose results version 1 sent into chats, by their new ids with
+  /// their revisions.
+  final Map<String, int> withResults = {};
+
   /// [agents] begins with the active one, whose routines were the only ones that
   /// ran. [sessionOfJob] has the conversation of a routine by its old id. Results
   /// go to [deliver].
@@ -127,6 +131,7 @@ final class RoutineImport {
       lastStatus: lastRun == null ? null : status,
       lastSessionId: sessionOfJob[legacyId],
     );
+    withResults[job.id] = job.revision;
     if (wasOn && issue != null) {
       _journal.note(MigrationNoticeKind.routinePaused, {
         'job': job.id,

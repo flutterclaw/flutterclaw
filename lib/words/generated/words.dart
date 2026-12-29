@@ -448,6 +448,36 @@ abstract class Words {
   /// **'Default model changed'**
   String get accountsDefaultSaved;
 
+  /// Below “Default model”, when some agents have another model. count is how many agents have a model of their own
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Used by every agent that has no model of its own. {count} agent has one.} other{Used by every agent that has no model of its own. {count} agents have one.}}'**
+  String accountsDefaultOthers(int count);
+
+  /// Question after the default model was changed, when some agents have another model of their own
+  ///
+  /// In en, this message translates to:
+  /// **'Use {model} for all agents?'**
+  String accountsForAll(String model);
+
+  /// Below “Use some-model for all agents?”. agents is a list of the names of one or more agents
+  ///
+  /// In en, this message translates to:
+  /// **'With a model of their own: {agents}'**
+  String accountsForAllText(String agents);
+
+  /// Button: the agents with a model of their own use the default model from now on
+  ///
+  /// In en, this message translates to:
+  /// **'Use for all'**
+  String get accountsForAllYes;
+
+  /// Button: only the default model is changed, and the agents with a model of their own keep it
+  ///
+  /// In en, this message translates to:
+  /// **'Only the default'**
+  String get accountsForAllNo;
+
   /// company is, here and in all texts of this file, the name of an AI provider such as OpenAI, or of a server that the user named
   ///
   /// In en, this message translates to:
@@ -20308,6 +20338,18 @@ abstract class Words {
   /// **'Your agents and chats from version 1 have not been moved. After this, they are lost for good.'**
   String get settingsStorageOldLoseText;
 
+  /// No description provided for @settingsStorageOldSignInsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved sign-ins are still here'**
+  String get settingsStorageOldSignInsTitle;
+
+  /// After settingsStorageOldDelete. The sign-ins are those to websites, in the browser of the agents
+  ///
+  /// In en, this message translates to:
+  /// **'The sign-ins that your agents had saved in the browser of version 1 could not be moved yet, so they were not deleted. Everything else is gone. Restart your phone and try again.'**
+  String get settingsStorageOldSignIns;
+
   /// size such as 42 MB
   ///
   /// In en, this message translates to:
@@ -20811,6 +20853,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Your agents, on this phone and wherever they live.'**
   String get settingsAboutLine;
+
+  /// Row that opens the website of the app
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get settingsAboutWebsite;
 
   /// No description provided for @settingsAboutSource.
   ///
@@ -22816,19 +22864,7 @@ abstract class Words {
   /// **'Skills and services do this now.'**
   String get welcomeNotePluginsAbout;
 
-  /// No description provided for @welcomeNoteSignal.
-  ///
-  /// In en, this message translates to:
-  /// **'New Signal messages start new chats'**
-  String get welcomeNoteSignal;
-
-  /// No description provided for @welcomeNoteSignalAbout.
-  ///
-  /// In en, this message translates to:
-  /// **'The old chats are still there to read.'**
-  String get welcomeNoteSignalAbout;
-
-  /// Title of a note on an iPhone whose old version had Linux
+  /// Title of a note on a phone whose old version had Linux
   ///
   /// In en, this message translates to:
   /// **'Linux has to be installed again'**

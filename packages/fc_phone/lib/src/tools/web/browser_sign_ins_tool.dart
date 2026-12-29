@@ -24,7 +24,8 @@ final class BrowserSignInsTool extends BrowserTool {
     'Keeps where the user is signed in under a name, and brings it back. save '
         'when they have signed in and the site forgets it, or before they use '
         'a second account there; it takes the sites opened in this chat, so do '
-        'it while the page is open. load puts it in place of the current '
+        'it while the page is open, and keeps other sites the name has already. '
+        'load puts it in place of the current '
         'sign-in; open the page again after that.',
     schema(
       {
@@ -104,7 +105,7 @@ final class BrowserSignInsTool extends BrowserTool {
             'with browser_navigate first.',
           );
         }
-        final (:sites, :silent) = await request.wait(
+        final (:sites, :silent, :others) = await request.wait(
           keeper.save(name, memory: memory, pages: pages),
         );
         if (sites.isEmpty) {
@@ -117,18 +118,16 @@ final class BrowserSignInsTool extends BrowserTool {
           text: [
             'Saved as "$name": ${_named(sites)}.',
             if (silent.isNotEmpty)
-              'Only the cookies of ${_named(silent)}, whose page did not '
-                  'answer.',
+              'Only the cookies of ${_named(silent)}: no page of it is open, or '
+                  'it did not answer. If the site keeps more, open it in a new '
+                  'tab and save again.',
+            if (others.isNotEmpty)
+              'Saved there before and kept: ${_named(others)}.',
           ].join(' '),
         );
       case 'load':
         final loaded = await request.wait(
-          keeper.load(
-            name,
-            memory: memory,
-            pages: pages,
-            now: request.clock.now(),
-          ),
+          keeper.load(name, memory: memory, now: request.clock.now()),
         );
         if (loaded == null) throw _unknown(name);
         return ToolResult(
@@ -154,12 +153,15 @@ final class BrowserSignInsTool extends BrowserTool {
     LoadedSignIns loaded, {
     required bool hasPages,
   }) {
-    final (:sites, :ended, :refused) = loaded;
+    final (:sites, :ended, :silent, :refused) = loaded;
     return [
       if (sites.isNotEmpty) '"$name" is loaded: ${_named(sites)}.',
       if (ended.isNotEmpty)
         'What was saved has ended, so the user has to sign in again: '
             '${_named(ended)}.',
+      if (silent.isNotEmpty)
+        'Only cookies were saved for ${_named(silent)}. What the page itself '
+            'keeps there was not changed and may belong to another account.',
       if (refused > 0)
         'The browser did not take $refused of the cookies, so the user may have '
             'to sign in again.',

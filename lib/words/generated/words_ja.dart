@@ -170,6 +170,32 @@ class WordsJa extends Words {
   String get accountsDefaultSaved => 'デフォルトのモデルを変更しました';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '独自のモデルがないすべてのエージェントが使います。独自のモデルを持つエージェントは$count個です。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return '$modelをすべてのエージェントで使いますか？';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return '独自のモデルを使用中: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'すべてで使う';
+
+  @override
+  String get accountsForAllNo => 'デフォルトのみ';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'デフォルトのモデルの提供元である$companyは、もう接続されていません。';
   }
@@ -12318,6 +12344,13 @@ class WordsJa extends Words {
       'バージョン1のエージェントとチャットは引き継がれていません。この操作の後は完全に失われます。';
 
   @override
+  String get settingsStorageOldSignInsTitle => '保存したサインイン状態は残っています';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      'エージェントがバージョン1のブラウザで保存したサインイン状態は、まだ引き継げていないため削除していません。それ以外はすべて削除しました。スマートフォンを再起動して、もう一度お試しください。';
+
+  @override
   String settingsStorageOldText(String size) {
     return '$sizeの空きができます。引き継げなかったものは完全に失われ、旧バージョンのアプリでもデータを読めなくなります。';
   }
@@ -12598,6 +12631,9 @@ class WordsJa extends Words {
 
   @override
   String get settingsAboutLine => 'このスマートフォンのエージェントも、ほかの場所にいるエージェントも。';
+
+  @override
+  String get settingsAboutWebsite => 'ウェブサイト';
 
   @override
   String get settingsAboutSource => 'ソースコード';
@@ -13892,12 +13928,6 @@ class WordsJa extends Words {
 
   @override
   String get welcomeNotePluginsAbout => '今後はスキルとサービスがその役割を担います。';
-
-  @override
-  String get welcomeNoteSignal => 'Signalの新しいメッセージは新しいチャットになります';
-
-  @override
-  String get welcomeNoteSignalAbout => '以前のチャットは引き続き読むことができます。';
 
   @override
   String get welcomeNoteAppleLinux => 'Linuxをもう一度インストールする必要があります';

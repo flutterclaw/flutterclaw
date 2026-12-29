@@ -28,18 +28,19 @@ String errorOutline(Object error) {
 String _keepPrefix(Match m) => '${m[1]}[redacted]';
 
 final List<(RegExp, String Function(Match))> _rules = [
-  // URLs with credentials in the query string. Stars are one that is hidden.
+  // URLs with credentials in the query string. Three stars are one that the app
+  // has hidden.
   (
     RegExp(
       r'([?&](?:token|ticket|key|api_key|apikey|access_token|refresh_token|'
       r'client_secret|secret|password|signature|sig|code)=)'
-      r'(?!\*+(?:[&\s"#]|$))[^&\s"#]+',
+      r'(?!\*{3}(?:[&\s"#]|$))[^&\s"#]+',
       caseSensitive: false,
     ),
     _keepPrefix,
   ),
   // user:password@host
-  (RegExp(r'(://[^/\s:@]+:)(?!\*+@)[^@\s/]+(?=@)'), _keepPrefix),
+  (RegExp(r'(://[^/\s:@]+:)(?!\*{3}@)[^@\s/]+(?=@)'), _keepPrefix),
   (
     RegExp(
       r'(\b(?:bearer|basic)\s+)[A-Za-z0-9._~+/=-]{8,}',
@@ -47,9 +48,10 @@ final List<(RegExp, String Function(Match))> _rules = [
     ),
     _keepPrefix,
   ),
+  // Only in an address do & and # end the value, and so the stars.
   (
     RegExp(
-      r'''(["']?(?:authorization|x-api-key|api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|bot[_-]?token)["']?\s*[:=]\s*["']?)(?!\[redacted\]|\*+(?:[&\s"'#,}]|$)|bearer\b|basic\b)[^\s"',}]{6,}''',
+      r'''(["']?(?:authorization|x-api-key|api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret|password|bot[_-]?token)["']?\s*[:=]\s*["']?)(?!\[redacted\]|\*{3}(?:[\s"',}]|$|(?<=[?&][^\s=&?#]*=\*{3})[&#])|bearer\b|basic\b)[^\s"',}]{6,}''',
       caseSensitive: false,
     ),
     _keepPrefix,

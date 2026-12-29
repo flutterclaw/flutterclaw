@@ -15,8 +15,13 @@ import 'site_memory.dart';
 
 final Logger _log = Logger('fc.phone.web');
 
-/// What was saved: the hosts, and those whose page did not tell what it keeps.
-typedef KeptSignIns = ({List<String> sites, List<String> silent});
+/// What was saved: the hosts, those of them of which there are only cookies, and
+/// what the name had before and still has.
+typedef KeptSignIns = ({
+  List<String> sites,
+  List<String> silent,
+  List<String> others,
+});
 
 /// What became of saved sign-ins that were loaded.
 typedef LoadedSignIns = ({
@@ -25,8 +30,19 @@ typedef LoadedSignIns = ({
   /// Of these all is over.
   List<String> ended,
 
+  /// Of these only cookies were saved.
+  List<String> silent,
+
   /// How many cookies the system did not take.
   int refused,
+});
+
+/// What `localStorage` of a site gets from the first document of the site, whose
+/// [script] asks the [question].
+typedef _Waiting = ({
+  String question,
+  String script,
+  Map<String, String> items,
 });
 
 /// Puts what sites know the user by aside, and back.
@@ -37,10 +53,7 @@ final class SignInKeeper {
   SignInKeeper(this._views) {
     _endings = _views.endings.listen((_) {
       _round++;
-      for (final memory in _waitingIn) {
-        memory.waiting.clear();
-      }
-      _waitingIn.clear();
+      _waiting.clear();
     });
   }
 
@@ -51,16 +64,63 @@ final class SignInKeeper {
   /// Changes when the user signs out of all websites. What was begun before
   /// must not bring anything back.
   int _round = 0;
-  final Set<SiteMemory> _waitingIn = {};
+
+  /// By site, for all conversations.
+  final Map<String, _Waiting> _waiting = {};
+
+  /// Those that are open, whichever conversation they belong to.
+  final Set<BrowserPage> _pages = {};
+
+  /// How our questions begin. No page can know it: a script of ours has asked
+  /// before those of the page run.
+  final String _sign = _random();
+  int _next = 0;
 
   static const PhoneToolError _isOver = PhoneToolError(
     'The user has signed out of all websites meanwhile.',
     wasExecuted: true,
   );
 
+  /// From now on [page] can get what waits for sites.
+  Future<void> join(BrowserPage page) {
+    _pages.add(page);
+    return page.awaitSites(_scripts);
+  }
+
+  void leave(BrowserPage page) => _pages.remove(page);
+
+  List<String> _scripts() => [for (final it in _waiting.values) it.script];
+
+  /// What a page of the phone gets to hear when it asks [question]. Null for one
+  /// that is not ours.
+  ///
+  /// Only the first document of a site may go ahead, wherever it is. The others
+  /// may still have the script, but what the user or the site has written since
+  /// must stay.
+  String? answer(String question) {
+    if (!question.startsWith(_sign)) return null;
+    for (final MapEntry(key: site, :value) in _waiting.entries) {
+      if (value.question != question) continue;
+      _waiting.remove(site);
+      unawaited(_tellPages());
+      return goAhead;
+    }
+    return '';
+  }
+
+  /// Gives every page what waits now, and takes away what does not any more.
+  Future<void> _tellPages() => Future.wait([
+    for (final page in _pages.toList())
+      if (!page.isGone)
+        page.awaitSites(_scripts).onError<Exception>((error, _) {
+          // It was closed meanwhile.
+          _log.info('A page does not wait for sites: ${error.runtimeType}');
+        }),
+  ]);
+
   /// Saves what the sites of [memory] keep under [name], and says which ones
-  /// had something. [pages] are those that are open. Saves nothing when there is
-  /// nothing.
+  /// had something. What the name has of other sites stays. [pages] are those
+  /// that are open. Saves nothing when there is nothing.
   Future<KeptSignIns> save(
     String name, {
     required SiteMemory memory,
@@ -68,7 +128,6 @@ final class SignInKeeper {
   }) async {
     final round = _round;
     final storage = <String, Map<String, String>>{};
-    final silent = <String>{};
     for (final page in pages) {
       await page.alone(() async {
         final site = originOf(page.address);
@@ -78,7 +137,6 @@ final class SignInKeeper {
           if (kept != null) storage[kept.origin] = kept.items;
         } on Exception catch (error) {
           _log.info('The storage of a page was not read: ${error.runtimeType}');
-          silent.add(site);
         }
       });
     }
@@ -88,22 +146,43 @@ final class SignInKeeper {
           SiteSignIn(
             site,
             cookies: await _cookiesOf(memory.addressesOf(site)),
-            storage: storage[site],
+            // The cookies are there already, and this belongs to them. What an
+            // open page still has is older.
+            storage: _waiting[site]?.items ?? storage[site],
           ),
-      ].where((it) => it.cookies.isNotEmpty || (it.storage ?? {}).isNotEmpty);
+      ]..removeWhere((it) => it.cookies.isEmpty && (it.storage ?? {}).isEmpty);
       if (sites.isEmpty) {
-        return (sites: const <String>[], silent: const <String>[]);
+        return (
+          sites: const <String>[],
+          silent: const <String>[],
+          others: const <String>[],
+        );
       }
+      final replaced = {for (final site in sites) site.origin};
+      final others = [
+        for (final site in await _savedAs(name))
+          if (!replaced.contains(site.origin)) site,
+      ];
       if (round != _round) throw _isOver;
-      await _views.signIns.save(name, SignIns([...sites]));
+      await _views.signIns.save(name, SignIns([...sites, ...others]));
       return (
         sites: [for (final site in sites) site.host],
         silent: [
           for (final site in sites)
-            if (silent.contains(site.origin) && site.storage == null) site.host,
+            if (site.storage == null) site.host,
         ],
+        others: [for (final site in others) site.host],
       );
     });
+  }
+
+  /// Nothing for a name that is new or cannot be read any more. When it merely
+  /// cannot be read now, that is thrown: it must not be written over.
+  Future<List<SiteSignIn>> _savedAs(String name) async {
+    final all = await _views.signIns.all();
+    return all.any((it) => it.name == name && it.isReadable)
+        ? (await _views.signIns.read(name))?.sites ?? const []
+        : const [];
   }
 
   Future<List<WebCookie>> _cookiesOf(Set<Uri> addresses) async {
@@ -118,12 +197,11 @@ final class SignInKeeper {
   }
 
   /// Puts back what is saved under [name], in place of what these sites know
-  /// now. What goes into `localStorage` waits in [memory] and in [pages] until
-  /// the site is opened. Null when nothing has this name.
+  /// now. What goes into `localStorage` waits until a page of the phone opens
+  /// the site. Null when nothing has this name.
   Future<LoadedSignIns?> load(
     String name, {
     required SiteMemory memory,
-    required Iterable<BrowserPage> pages,
     required DateTime now,
   }) async {
     final round = _round;
@@ -137,28 +215,12 @@ final class SignInKeeper {
         isValid: isValid,
         isOver: () => round != _round,
       );
+      if (round != _round) throw _isOver;
+      _await(saved);
       return (saved: saved, refused: refused);
     });
     if (saved == null) return null;
-    if (round != _round) throw _isOver;
-    for (final site in saved.sites) {
-      final items = site.storage;
-      if (items == null) {
-        memory.waiting.remove(site.origin);
-      } else {
-        final mark = _newMark();
-        memory.waiting[site.origin] = (
-          mark: mark,
-          script: puttingBack(site.origin, items, mark: mark),
-        );
-      }
-    }
-    _waitingIn
-      ..removeWhere((it) => it.waiting.isEmpty)
-      ..add(memory);
-    for (final page in pages) {
-      await page.alone(() => _await(page, memory));
-    }
+    await _tellPages();
     final ended = {
       for (final site in saved.sites)
         if (!site.cookies.any(isValid) && (site.storage ?? {}).isEmpty)
@@ -170,8 +232,27 @@ final class SignInKeeper {
           if (!ended.contains(site.host)) site.host,
       ],
       ended: [...ended],
+      silent: [
+        for (final site in saved.sites)
+          if (site.storage == null && !ended.contains(site.host)) site.host,
+      ],
       refused: refused,
     );
+  }
+
+  /// Takes the place of what waited for the same sites.
+  void _await(SignIns saved) {
+    for (final site in saved.sites) {
+      _waiting.remove(site.origin);
+      if (site.storage case final items?) {
+        final question = '$_sign${_next++}';
+        _waiting[site.origin] = (
+          question: question,
+          script: puttingBack(site.origin, items, question: question),
+          items: items,
+        );
+      }
+    }
   }
 
   /// Returns how many the system did not take.
@@ -211,44 +292,10 @@ final class SignInKeeper {
     return refused;
   }
 
-  /// Looks whether the site of [page] has got what waited for it, and lets it
-  /// wait nowhere any more: what the site has written since must stay. To be
-  /// called by whoever has the [page] alone; [pages] are all of the conversation.
-  static Future<void> arrived(
-    BrowserPage page, {
-    required SiteMemory memory,
-    required Iterable<BrowserPage> pages,
-  }) async {
-    final site = originOf(page.address);
-    final waiting = memory.waiting[site];
-    if (site == null || waiting == null || page.isGone) return;
-    try {
-      if (!await page.hasMark(waiting.mark)) return;
-      memory.waiting.remove(site);
-      for (final other in pages) {
-        await _await(other, memory);
-      }
-      await page.dropMark(waiting.mark);
-    } on Exception catch (error) {
-      _log.info('A site was not looked at: ${error.runtimeType}');
-    }
+  static String _random() {
+    final random = Random.secure();
+    return base64UrlEncode([for (var i = 0; i < 12; i++) random.nextInt(256)]);
   }
-
-  static Future<void> _await(BrowserPage page, SiteMemory memory) async {
-    if (page.isGone) return;
-    try {
-      await page.awaitSites(memory.waiting);
-    } on PhoneFailed {
-      // It was closed meanwhile.
-      _log.info('A page does not wait for its site');
-    }
-  }
-
-  static final Random _random = Random.secure();
-
-  /// Sites can see it, so it does not say what it is.
-  static String _newMark() =>
-      base64UrlEncode([for (var i = 0; i < 12; i++) _random.nextInt(256)]);
 
   Future<void> close() => _endings.cancel();
 }

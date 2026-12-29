@@ -2,18 +2,17 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart' show KeyValueStore;
 
 import '../adapter/channel_event.dart';
-import 'channel_rules.dart';
 import 'text.dart';
 
 /// What the people and groups in the settings of a channel call themselves.
 ///
 /// The settings know only ids, which tell the owner nothing. Names are learned
-/// from what arrives, and kept for ids that the settings name.
+/// from what arrives, and kept for ids that the owner sees.
 final class ChannelNames {
   ChannelNames(
     this._storage,
     String channel, {
-    required this._rules,
+    required this._ids,
     required this._onChanged,
   }) : _key = 'channels.$channel.names' {
     final stored = tryDecodeJsonObject(_storage.read(_key)) ?? const {};
@@ -29,15 +28,17 @@ final class ChannelNames {
   static const int _maxUnused = 100;
 
   final KeyValueStore _storage;
-  final ChannelRules Function() _rules;
+
+  /// Those of the people and groups the owner sees.
+  final Set<String> Function() _ids;
   final void Function() _onChanged;
   final String _key;
   final Map<String, String> _names = {};
 
-  /// By id, of those in the settings.
+  /// By id, of those the owner sees.
   Map<String, String> get known {
     if (_names.isEmpty) return const {};
-    final ids = _rules().ids;
+    final ids = _ids();
     return Map.unmodifiable({
       for (final MapEntry(:key, :value) in _names.entries)
         if (ids.contains(key)) key: value,
@@ -55,7 +56,7 @@ final class ChannelNames {
   }
 
   void learnAll(Map<String, String?> names) {
-    final ids = _rules().ids;
+    final ids = _ids();
     var isNew = false;
     for (final MapEntry(key: id, value: said) in names.entries) {
       final name = label(said ?? '', _nameLength);
@@ -72,10 +73,10 @@ final class ChannelNames {
     _save();
   }
 
-  /// Forgets everything once the settings name nobody, as after the owner
-  /// removed the channel.
+  /// Forgets everything once there is nobody to name, as after the owner removed
+  /// the channel.
   void settle() {
-    if (_names.isNotEmpty && _rules().ids.isEmpty) clear();
+    if (_names.isNotEmpty && _ids().isEmpty) clear();
   }
 
   void clear() {

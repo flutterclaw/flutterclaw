@@ -181,6 +181,35 @@ class WordsTr extends Words {
   String get accountsDefaultSaved => 'Varsayılan model değiştirildi';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Kendi modeli olmayan her ajan bunu kullanır. $count ajanın kendi modeli var.',
+      one:
+          'Kendi modeli olmayan her ajan bunu kullanır. $count ajanın kendi modeli var.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return 'Tüm ajanlar için $model kullanılsın mı?';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return 'Kendi modeli olanlar: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'Hepsi için kullan';
+
+  @override
+  String get accountsForAllNo => 'Yalnızca varsayılan';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'Varsayılan modelin sağlayıcısı artık bağlı değil: $company.';
   }
@@ -12718,6 +12747,13 @@ class WordsTr extends Words {
       '1. sürümdeki ajanlarınız ve sohbetleriniz taşınmadı. Bunun ardından kalıcı olarak kaybolurlar.';
 
   @override
+  String get settingsStorageOldSignInsTitle => 'Kayıtlı oturumlar hâlâ burada';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      'Ajanlarınızın 1. sürümün tarayıcısında kaydettiği oturumlar henüz taşınamadı, bu yüzden silinmedi. Geri kalan her şey silindi. Telefonunuzu yeniden başlatıp tekrar deneyin.';
+
+  @override
   String settingsStorageOldText(String size) {
     return 'Bu, $size yer açar. Taşınamayanlar kalıcı olarak kaybolur ve uygulamanın eski sürümü verilerinizi artık okuyamaz.';
   }
@@ -13008,6 +13044,9 @@ class WordsTr extends Words {
   @override
   String get settingsAboutLine =>
       'Ajanlarınız, bu telefonda ve yaşadıkları her yerde.';
+
+  @override
+  String get settingsAboutWebsite => 'Web sitesi';
 
   @override
   String get settingsAboutSource => 'Kaynak kodu';
@@ -14379,13 +14418,6 @@ class WordsTr extends Words {
   @override
   String get welcomeNotePluginsAbout =>
       'Bunu artık beceriler ve hizmetler yapıyor.';
-
-  @override
-  String get welcomeNoteSignal => 'Yeni Signal mesajları yeni sohbet başlatır';
-
-  @override
-  String get welcomeNoteSignalAbout =>
-      'Eski sohbetler okunmak üzere hâlâ duruyor.';
 
   @override
   String get welcomeNoteAppleLinux => 'Linux’un yeniden yüklenmesi gerekiyor';

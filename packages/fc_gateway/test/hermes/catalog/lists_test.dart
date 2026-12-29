@@ -237,9 +237,16 @@ void main() {
   test('tool servers are added without telling their token', () async {
     final added = await catalog.call('mcp.servers.add', {
       'name': 'notes',
-      'config': {'url': 'https://notes.invalid/mcp', 'enabled': false},
+      'config': {
+        'url': 'https://notes.invalid/mcp',
+        'enabled': false,
+        'headers': {'X-API-Key': 'header-secret'},
+      },
       'bearer_token': 'secret-token',
     });
+    final stored = catalog.phone.runtime.mcp.servers.single;
+    expect(stored.headers, {'x-api-key'});
+    expect('$added', isNot(contains('header-secret')));
     final list = await catalog.call('mcp.servers.list');
     final status = await catalog.call('mcp.servers.status');
     final tested = await catalog.call('mcp.servers.test', {'name': 'notes'});

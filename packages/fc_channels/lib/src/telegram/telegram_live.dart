@@ -32,6 +32,12 @@ final class TelegramLive {
   /// When each preview message of a group was last changed.
   final Map<String, Duration> _editedAt = {};
 
+  /// The groups that have topics, as far as something came from them.
+  final Set<String> _withTopics = {};
+
+  void noteTopics(String chatId, {required bool has}) =>
+      has ? _withTopics.add(chatId) : _withTopics.remove(chatId);
+
   Future<String?> showPreview(
     DeliveryTarget target,
     String text, {
@@ -115,14 +121,16 @@ final class TelegramLive {
     DeliveryTarget target, {
     required CancelToken cancel,
   }) async {
-    final thread = int.tryParse(target.threadId ?? '');
+    // Unlike messages, this has to name the General topic.
+    final thread =
+        target.threadId ??
+        (_withTopics.contains(target.chatId) ? generalTopic : '');
     try {
-      // Unlike messages, this needs the id 1 of the General topic.
       final reply = await _requests.call(
         'sendChatAction',
         {
           'chat_id': _requests.chatId(target.chatId),
-          'message_thread_id': thread,
+          'message_thread_id': int.tryParse(thread),
           'action': 'typing',
         },
         cancel,

@@ -85,15 +85,177 @@ void main() {
     });
     final edited = await fixture.mcp.reconnect('web');
     expect(edited.state, McpConnectionState.needsLogin);
-    // The user moves the service to another place.
-    final moved = await fixture.mcp.save(
-      McpServer(name: 'web', url: at(stranger, '/other?token=***')),
+    // It can still be turned off, and keeps what it has.
+    final off = await fixture.mcp.save(edited.copyWith(isEnabled: false));
+    expect(off.url, edited.url);
+    // The user moves the service to another place, and the stars with it.
+    await expectLater(
+      fixture.mcp.save(
+        McpServer(name: 'web', url: at(stranger, '/other?token=***')),
+      ),
+      throwsA(isA<RuntimeRefusal>()),
     );
-    expect(moved.state, McpConnectionState.needsLogin);
     expect(asked, isNotEmpty);
     expect('$asked', isNot(contains(_key)));
-    expect(fixture.host.secrets.values, isEmpty);
+    await fixture.mcp.save(
+      McpServer(name: 'web', url: at(stranger, '/other?token=another')),
+    );
+    expect('${fixture.host.secrets.values}', isNot(contains(_key)));
   });
+
+  test('one of two keys is renewed or removed', () async {
+    final (server, asked) = await start();
+    Future<McpServer> save(String rest) =>
+        fixture.mcp.save(McpServer(name: 'web', url: at(server, rest)));
+    await save('/mcp?api_key=first-0001&token=$_key');
+    var saved = await save('/mcp?api_key=first-0002&token=***');
+    expect(saved.url, at(server, '/mcp?api_key=***&token=***'));
+    expect(asked.last.query, 'api_key=first-0002&token=$_key');
+    saved = await save('/mcp?token=***');
+    expect(saved.state, McpConnectionState.ready, reason: saved.error);
+    expect(asked.last.query, 'token=$_key');
+
+    final before = {...fixture.host.secrets.values};
+    await expectLater(
+      save('/mcp?token=***&auth=***'),
+      throwsA(
+        isA<RuntimeRefusal>().having(
+          (refusal) => refusal.detail,
+          'detail',
+          contains('Enter the whole address.'),
+        ),
+      ),
+    );
+    expect(fixture.mcp.servers.single.url, saved.url);
+    expect(fixture.host.secrets.values, before);
+  });
+
+  group('at the same moment', () {
+    Uri keyed(String key) =>
+        Uri.parse('https://m.example.com/mcp?auth_token=$key');
+
+    // Each step of one gets between each two of the other.
+    for (var turns = 0; turns < 24; turns++) {
+      test(
+        'a new name and the hiding of keys, ${3 * turns} turns apart',
+        () async {
+          await fixture.configure({
+            'mcp_servers': {
+              for (final name in ['a', 'web'])
+                name: {'url': '${keyed('$name-$_key')}', 'enabled': false},
+            },
+          });
+          // One operation after the other, six turns each.
+          final keychain = Mutex();
+          fixture.host.secrets.takesTime = () => keychain.run(() async {
+            for (var i = 0; i < 6; i++) {
+              await null;
+            }
+          });
+          fixture.mcp.start();
+          for (var i = 0; i < 3 * turns; i++) {
+            await null;
+          }
+          final web = fixture.mcp.servers.last;
+          await fixture.mcp.save(web.copyWith(title: () => 'Search'));
+          await fixture.mcp.stop();
+          final settings = McpSettings(fixture.kernel);
+          for (final name in ['a', 'web']) {
+            final server = settings.find(name)!;
+            expect(server.url, keyed('***'));
+            expect(await settings.addresses.of(server), keyed('$name-$_key'));
+          }
+          expect(settings.find('web')!.title, 'Search');
+        },
+      );
+
+      test('a new key and a new name, $turns turns apart', () async {
+        final first = await fixture.mcp.save(
+          McpServer(name: 'web', url: keyed('old'), isEnabled: false),
+          credential: 'old-token',
+        );
+        final renewed = fixture.mcp.save(
+          McpServer(name: 'web', url: keyed('new'), isEnabled: false),
+          credential: 'new-token',
+        );
+        for (var i = 0; i < turns; i++) {
+          await null;
+        }
+        await fixture.mcp.save(first.copyWith(title: () => 'Search'));
+        await renewed;
+        final settings = McpSettings(fixture.kernel);
+        final web = settings.find('web')!;
+        expect(web.title, 'Search');
+        expect(await settings.addresses.of(web), keyed('new'));
+        expect(await settings.credentialsFor(web), {
+          'authorization': 'Bearer new-token',
+        });
+      });
+    }
+  });
+
+  test('a header for the new server never goes to the old one', () async {
+    final (old, _) = await start();
+    final (next, _) = await start();
+    McpServer at0(FakeMcpServer server) =>
+        McpServer(name: 'web', url: at(server, '/mcp'), isEnabled: false);
+    await fixture.mcp.save(at0(old), headers: {'X-Key': 'KEY-A'});
+    final settings = McpSettings(fixture.kernel);
+    // A connection keeps the server as it was.
+    final before = settings.find('web')!;
+    expect(await settings.credentialsFor(before), {'x-key': 'KEY-A'});
+    final during = <Future<Map<String, String>>>[];
+    fixture.host.secrets.onChange = (_) =>
+        during.add(settings.credentialsFor(before));
+    await fixture.mcp.save(
+      at0(next),
+      headers: {'X-Key': 'KEY-B'},
+      credential: 'TOKEN-B',
+    );
+    fixture.host.secrets.onChange = null;
+    during.add(settings.credentialsFor(before));
+    expect('${await Future.wait(during)}', isNot(contains('-B')));
+    expect(await settings.credentialsFor(settings.find('web')!), {
+      'x-key': 'KEY-B',
+      'authorization': 'Bearer TOKEN-B',
+    });
+  });
+
+  for (final isHiddenAlready in [false, true]) {
+    test(
+      'a readable key leaves the stored list of tools: $isHiddenAlready',
+      () async {
+        final (server, asked) = await start();
+        final clear = at(server, '/mcp?auth_token=$_key');
+        final shown = at(server, '/mcp?auth_token=***');
+        await fixture.mcp.save(McpServer(name: 'web', url: clear));
+        const record = 'mcp.tools.web';
+        final list = fixture.kernel.storage.read(record)!;
+        // As the version before left it.
+        fixture.kernel.storage.write(
+          record,
+          list.replaceFirst('auth_token=***', 'auth_token=$_key'),
+        );
+        expect(fixture.kernel.storage.read(record), contains(_key));
+        await fixture.configure({
+          'mcp_servers': {
+            'web': {'url': '${isHiddenAlready ? shown : clear}'},
+          },
+        });
+        await fixture.configure({
+          'mcp_servers': {
+            'web': {'enabled': false},
+          },
+        });
+        asked.clear();
+        fixture.mcp.start();
+        await fixture.mcp.stop();
+        expect(fixture.kernel.storage.read(record), isNot(contains(_key)));
+        expect(fixture.mcp.toolsFrom('web'), isNotEmpty);
+        expect(asked, isEmpty);
+      },
+    );
+  }
 
   test('the address of a hosted service can be changed in every way', () async {
     final (server, asked) = await start();
@@ -192,7 +354,10 @@ void main() {
   test('a server cannot make an error say it', () async {
     final (server, _) = await start();
     await fixture.mcp.save(
-      McpServer(name: 'web', url: at(server, '/mcp?q=***&token=$_key')),
+      McpServer(name: 'web', url: at(server, '/mcp?token=$_key')),
+    );
+    await fixture.mcp.save(
+      McpServer(name: 'web', url: at(server, '/mcp?q=***')),
     );
     server.intercept = (request, json) async {
       request.response

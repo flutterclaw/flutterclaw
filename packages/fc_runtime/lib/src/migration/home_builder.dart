@@ -25,6 +25,8 @@ import 'migration_progress.dart';
 import 'migration_report.dart';
 import 'new_home.dart';
 import 'provider_import.dart';
+import 'results_chat.dart';
+import 'results_later.dart';
 import 'routine_import.dart';
 import 'secret_transfer.dart';
 import 'settings_import.dart';
@@ -159,16 +161,28 @@ final class HomeBuilder {
       _secrets,
       _journal,
       _home,
+      chats: chats.messengers,
       whatsAppLink: _whatsAppLink,
     );
-    await channels.run(groups: chats.groups);
+    await channels.run();
     final routines = RoutineImport(_files, _home, _journal, _now);
+    final results = chatForResults(
+      channels.resultsWentTo,
+      channels: channels.settings,
+      isWith: (_, _) => false,
+    );
     await routines.run(
       agents,
       heartbeat: config.section('heartbeat'),
       sessionOfJob: chats.sessionOfJob,
-      deliver: channels.onlyChat(chats.directChats),
+      deliver: results,
     );
+    if (results == null) {
+      _home.meta.write(
+        ResultsLater.key,
+        ResultsLater.textOf(channels.resultsWentTo, routines.withResults),
+      );
+    }
     await _pace.breathe();
     providers.store(_home);
     _writeConfig(config, providers, settings, channels);
@@ -176,7 +190,7 @@ final class HomeBuilder {
       files: _files,
       home: _home,
       journal: _journal,
-    ).run(agents, chatSources: chats.sources);
+    ).run(agents);
 
     _pace.report(MigrationStep.checking, 0.93);
     final counts = MigrationCounts(

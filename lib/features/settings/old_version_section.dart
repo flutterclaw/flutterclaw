@@ -72,10 +72,17 @@ class _OldVersionSectionState extends ConsumerState<OldVersionSection>
       destructive: true,
     );
     if (!sure || !mounted) return;
+    var isAll = true;
     await act(() async {
-      await _storage.deleteOldVersion();
+      isAll = await _storage.deleteOldVersion();
       await widget.onChanged();
     });
+    if (isAll || !mounted) return;
+    await showFcAlert(
+      context,
+      title: words.settingsStorageOldSignInsTitle,
+      message: words.settingsStorageOldSignIns,
+    );
   }
 
   @override

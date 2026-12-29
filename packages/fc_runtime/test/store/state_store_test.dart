@@ -20,6 +20,24 @@ void main() {
   setUp(() => store = StateStore.memory());
   tearDown(() => store.close());
 
+  test('what is erased is not in the file or in a copy of it', () async {
+    final home = Directory.systemTemp.createTempSync('fc_erase_');
+    addTearDown(() => home.deleteSync(recursive: true));
+    final file = StateStore.open(home.path);
+    // Long enough for pages of its own.
+    String record(String key) => '{"url":"$key","tools":"${'x' * 9000}"}';
+    file.meta.write('list', record('secret-0001'));
+    file.erasing(() => file.meta.write('list', record('stars')));
+    final copy = '${home.path}/copy.db';
+    await file.copyTo(copy).drain<void>();
+    file.close();
+    for (final path in ['${home.path}/state.db', copy]) {
+      final text = latin1.decode(File(path).readAsBytesSync());
+      expect(text, contains('stars'));
+      expect(text, isNot(contains('secret-0001')));
+    }
+  });
+
   SessionRecord newSession(
     String id, {
     String? requestId,

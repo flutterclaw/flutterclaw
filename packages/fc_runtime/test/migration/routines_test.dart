@@ -122,15 +122,21 @@ void main() {
       },
     };
 
+    /// Where the results go of a routine of version 1, which had [chats] in use
+    /// and before that [older] ones.
     Future<DeliveryTarget?> delivered(
       List<String> chats, {
       JsonMap channels = telegram,
+      List<String> older = const [],
     }) async {
       final entries = <JsonMap>[];
       for (final chat in chats) {
         final transcript = phone.legacy.transcript(chat)
           ..message('user', 'Hello');
         entries.add(transcript.entry(chat));
+      }
+      for (final chat in older) {
+        phone.legacy.transcript(chat).message('user', 'Hello');
       }
       phone.legacy.index(entries);
       final runtime = await update([
@@ -139,16 +145,71 @@ void main() {
       return runtime.cron.jobs().single.deliver;
     }
 
+    JsonMap telegramWith(JsonMap settings) => {
+      'telegram': {...telegram['telegram']!, ...settings},
+    };
+
     test('in the only chat with the only person who may write', () async {
       final target = await delivered(['telegram:123456789']);
       expect((target?.channel, target?.chatId), ('telegram', '123456789'));
     });
 
-    test('in the app when somebody else has a chat as well', () async {
-      expect(
-        await delivered(['telegram:123456789', 'telegram:987654321']),
-        isNull,
+    test('there also when others wrote who may not any more', () async {
+      final target = await delivered([
+        'telegram:987654321',
+        'telegram:123456789',
+        'telegram:-1001234567890',
+      ]);
+      expect(target?.chatId, '123456789');
+    });
+
+    test('there also when others may write who have not for long', () async {
+      final target = await delivered(
+        ['telegram:123456789'],
+        older: ['telegram:987654321'],
+        channels: telegramWith({
+          'allow_from': ['123456789', '987654321'],
+        }),
       );
+      expect(target?.chatId, '123456789');
+    });
+
+    test('with the only one who wrote where everybody could', () async {
+      final target = await delivered(
+        ['telegram:123456789'],
+        channels: telegramWith({'dm_policy': 'open', 'allow_from': <String>[]}),
+      );
+      expect(target?.chatId, '123456789');
+    });
+
+    test('in the app while nobody can tell which one is the user', () async {
+      final both = ['123456789', '987654321'];
+      for (final settings in [
+        {'allow_from': both},
+        {'dm_policy': 'open', 'allow_from': <String>[]},
+        // Everybody still may write, and one of them is on the list.
+        {
+          'dm_policy': 'open',
+          'allow_from': ['123456789'],
+        },
+      ]) {
+        phone = UpdatedPhone();
+        final target = await delivered([
+          for (final id in both) 'telegram:$id',
+        ], channels: telegramWith(settings));
+        expect(target, isNull, reason: '$settings');
+      }
+    });
+
+    test('in the app while Discord has not said who is in a chat', () async {
+      const channels = {
+        'discord': {
+          'enabled': true,
+          'token': 'discord-token-of-a-test',
+          'allow_from': ['7'],
+        },
+      };
+      expect(await delivered(['discord:42'], channels: channels), isNull);
     });
 
     test('in the app when the chat is not with that person', () async {

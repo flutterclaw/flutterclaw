@@ -173,6 +173,33 @@ class WordsTh extends Words {
   String get accountsDefaultSaved => 'เปลี่ยนโมเดลเริ่มต้นแล้ว';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'ใช้กับเอเจนต์ทุกตัวที่ไม่มีโมเดลของตัวเอง มี $count เอเจนต์ที่มีโมเดลของตัวเอง',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return 'ใช้ $model กับเอเจนต์ทุกตัวไหม';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return 'มีโมเดลของตัวเอง: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'ใช้กับทุกตัว';
+
+  @override
+  String get accountsForAllNo => 'เฉพาะค่าเริ่มต้น';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'โมเดลเริ่มต้นเป็นของ $company ซึ่งไม่ได้เชื่อมต่อแล้ว';
   }
@@ -12550,6 +12577,14 @@ class WordsTh extends Words {
       'เอเจนต์และแชทจากเวอร์ชัน 1 ยังไม่ได้ย้าย หากลบตอนนี้ ข้อมูลเหล่านี้จะหายไปถาวร';
 
   @override
+  String get settingsStorageOldSignInsTitle =>
+      'การลงชื่อเข้าใช้ที่บันทึกไว้ยังอยู่ที่นี่';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      'ยังย้ายการลงชื่อเข้าใช้ที่เอเจนต์ของคุณบันทึกไว้ในเบราว์เซอร์ของเวอร์ชัน 1 ไม่ได้ จึงยังไม่ได้ลบ ข้อมูลอื่นทั้งหมดถูกลบแล้ว รีสตาร์ทโทรศัพท์แล้วลองอีกครั้ง';
+
+  @override
   String settingsStorageOldText(String size) {
     return 'คุณจะได้พื้นที่ว่างเพิ่ม $size แต่สิ่งที่ย้ายไม่ได้จะหายไปถาวร และแอปเวอร์ชันเก่าจะอ่านข้อมูลของคุณไม่ได้อีก';
   }
@@ -12835,6 +12870,9 @@ class WordsTh extends Words {
   @override
   String get settingsAboutLine =>
       'เอเจนต์ของคุณ บนโทรศัพท์เครื่องนี้และทุกที่ที่เอเจนต์อยู่';
+
+  @override
+  String get settingsAboutWebsite => 'เว็บไซต์';
 
   @override
   String get settingsAboutSource => 'ซอร์สโค้ด';
@@ -14168,12 +14206,6 @@ class WordsTh extends Words {
 
   @override
   String get welcomeNotePluginsAbout => 'ตอนนี้ทักษะและบริการทำหน้าที่นี้แทน';
-
-  @override
-  String get welcomeNoteSignal => 'ข้อความ Signal ใหม่จะเริ่มแชทใหม่';
-
-  @override
-  String get welcomeNoteSignalAbout => 'แชทเก่ายังเปิดอ่านได้';
 
   @override
   String get welcomeNoteAppleLinux => 'ต้องติดตั้ง Linux ใหม่';

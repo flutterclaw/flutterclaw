@@ -146,10 +146,17 @@ unless you had changed it, and with the same key, listed as **Version 1**. If ve
 too. The address is also at the port from [above](#get-ready). The answer is `202`, and has a `run_id` besides, for
 `/v1/runs/<run_id>`.
 
+Every task is taken. Those with the same `session_key` are answered one after another, in the order they came. Those with different
+ones run side by side, up to three at once and two while the phone saves energy, and the rest waits. A `session_key` may be any name of up to 256
+characters, also one with a slash.
+
 ```sh
 curl "$PHONE/v1/tasks" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
   -d '{"message":"Order 4711 was paid"}'
 ```
+
+Programs that used the WebSocket at that port go on too, with `connect` and `chat.send`. Their other methods are gone: use the
+API server for them. Through a tunnel, the WebSocket needs the name of the tunnel in `gateway.allowed_hosts`.
 
 For something new, use `/v1/runs` or a routine. The old key counts as a program of yours. If strangers write what is sent,
 such as a web form, make a key for an agent instead, or a routine that waits for a program.
@@ -173,7 +180,7 @@ curl "http://192.168.1.20:9120/api/profiles" -H "Authorization: Bearer $KEY"
 
 | Limit | Value |
 |---|---|
-| Requests an agent works on at once | 2. More get `429`, so try again |
+| Requests an agent works on at once | 2. More get `429`, so try again. Calls of `/v1/tasks` wait instead |
 | Size of a request | 10 MB |
 | Files | Images only, as `data:image/...;base64` URLs, up to 20 |
 | Encryption | None in a Wi-Fi network. Use Tailscale |

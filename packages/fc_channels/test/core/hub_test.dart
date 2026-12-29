@@ -393,6 +393,24 @@ void main() {
     );
   });
 
+  test('nobody waits who was let in while the app was closed', () async {
+    final bench = await Bench.open();
+    for (final sender in ['eve', 'joe']) {
+      await bench.channel.receive('Let me in', from: sender);
+    }
+    expect(bench.hub.requests, hasLength(2));
+    await bench.crash(
+      meanwhile: () => bench.phone.runtime.config.patch({
+        'channels': {
+          bench.channel.id: {
+            'allow_from': ['ana', 'eve'],
+          },
+        },
+      }),
+    );
+    expect(bench.hub.requests.map((request) => request.senderId), ['joe']);
+  });
+
   test('the app sleeps, looks for messages when woken, and wakes up', () async {
     final bench = await Bench.open();
     final Bench(:hub, :channel, :phone) = bench;

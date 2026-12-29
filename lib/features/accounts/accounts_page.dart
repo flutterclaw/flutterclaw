@@ -136,7 +136,11 @@ class _Default extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final words = context.words;
-    final accounts = ref.watch(thisPhoneProvider).accounts;
+    final phone = ref.watch(thisPhoneProvider);
+    final apart = [
+      for (final agent in phone.agents.all.watch(context))
+        if (agent.model != null) agent,
+    ].length;
     void choose() => unawaited(
       chooseModel(
         context,
@@ -145,7 +149,7 @@ class _Default extends ConsumerWidget {
         onChosen: (model) => unawaited(
           saveModels(
             context,
-            accounts,
+            phone,
             (now) => now.using(model),
             done: words.accountsDefaultSaved,
           ),
@@ -154,7 +158,9 @@ class _Default extends ConsumerWidget {
     );
     return FcSection(
       header: words.accountsDefault,
-      footer: words.accountsDefaultText,
+      footer: apart == 0
+          ? words.accountsDefaultText
+          : words.accountsDefaultOthers(apart),
       children: [
         if (models.model case final model?)
           ModelCard(model: model, onTap: choose)
@@ -180,12 +186,12 @@ class _Fallbacks extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final words = context.words;
-    final accounts = ref.watch(thisPhoneProvider).accounts;
+    final phone = ref.watch(thisPhoneProvider);
     final fallbacks = models.fallbacks ?? const <ModelRef>[];
     void decide(List<ModelRef>? chosen) => unawaited(
       saveModels(
         context,
-        accounts,
+        phone,
         (now) => now.fallingBack(chosen),
         done: words.accountsFallbacksSaved,
       ),
@@ -212,13 +218,13 @@ class _Fallbacks extends ConsumerWidget {
           ref,
           chosen: null,
           onChosen: (model) {
-            final now = accounts.models.value;
+            final now = phone.accounts.models.value;
             if (identical(now.withFallback(model), now)) {
               showFcNotice(context, words.accountsFallbackThere);
               return;
             }
             unawaited(
-              saveModels(context, accounts, (now) => now.withFallback(model)),
+              saveModels(context, phone, (now) => now.withFallback(model)),
             );
           },
         ),
@@ -244,9 +250,9 @@ class _FallbackRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final words = context.words;
-    final accounts = ref.watch(thisPhoneProvider).accounts;
+    final phone = ref.watch(thisPhoneProvider);
     final company = companyName(context, ref, model.provider);
-    final account = accounts.all
+    final account = phone.accounts.all
         .watch(context)
         .where((view) => view.id == model.provider)
         .firstOrNull;
@@ -255,7 +261,7 @@ class _FallbackRow extends ConsumerWidget {
         : healthOf(account);
     final isBroken = health != AccountHealth.connected;
     void save(DefaultModels Function(DefaultModels) change, [String? done]) =>
-        unawaited(saveModels(context, accounts, change, done: done));
+        unawaited(saveModels(context, phone, change, done: done));
     final remove = FcAction(
       label: words.appRemove,
       icon: FcIcon.delete,

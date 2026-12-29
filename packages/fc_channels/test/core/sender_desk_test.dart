@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:fc_channels/fc_channels.dart';
+import 'package:fc_channels/src/core/channel_rules.dart';
 import 'package:fc_channels/src/core/sender_desk.dart';
 import 'package:fc_channels/testing.dart';
 import 'package:fc_core/fc_core.dart';
@@ -136,6 +137,32 @@ void main() {
       expect(desk.requests, isEmpty);
       expect(knock('eve'), isNotNull);
     }
+  });
+
+  test('nobody waits any more whom the owner adds by another id', () async {
+    void knockByNumber() => desk.knock(
+      MessageReceived(
+        id: 'one',
+        chat: FakeChannel.chat(from: 'account'),
+        sender: const SenderRef(id: 'account', aliases: {'+34600000001'}),
+        at: clock.now(),
+        text: 'Hello',
+      ),
+    );
+    ChannelRules rules(String person) => ChannelRules.of({
+      'allow_from': [person],
+    });
+    knockByNumber();
+    // They are known by both after a restart too.
+    desk = open()..settle(rules('+34600000002'));
+    expect(desk.requests.single.senderId, 'account');
+    desk.settle(rules('+34600000001'));
+    expect(desk.requests, isEmpty);
+    expect(phone.host.notifier.visible, isEmpty);
+
+    knockByNumber();
+    final ids = await desk.decide(desk.requests.single.id, allow: false);
+    expect(ids, {'account', '+34600000001'});
   });
 
   test('allowing keeps everybody who was allowed before', () async {

@@ -182,6 +182,33 @@ class WordsId extends Words {
   String get accountsDefaultSaved => 'Model bawaan diubah';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Dipakai oleh setiap agen yang tidak punya model sendiri. $count agen punya model sendiri.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return 'Pakai $model untuk semua agen?';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return 'Dengan model sendiri: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'Pakai untuk semua';
+
+  @override
+  String get accountsForAllNo => 'Hanya bawaan';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'Model bawaan berasal dari $company, yang sudah tidak terhubung.';
   }
@@ -12672,6 +12699,13 @@ class WordsId extends Words {
       'Agen dan chat dari versi 1 belum dipindahkan. Setelah ini, semuanya hilang selamanya.';
 
   @override
+  String get settingsStorageOldSignInsTitle => 'Sesi masuk tersimpan masih ada';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      'Sesi masuk yang disimpan agen Anda di browser versi 1 belum bisa dipindahkan, jadi tidak dihapus. Semua yang lain sudah terhapus. Mulai ulang ponsel Anda, lalu coba lagi.';
+
+  @override
   String settingsStorageOldText(String size) {
     return 'Ini mengosongkan $size. Yang tidak bisa dipindahkan akan hilang selamanya, dan versi lama aplikasi tidak bisa membaca data Anda lagi.';
   }
@@ -12960,6 +12994,9 @@ class WordsId extends Words {
   @override
   String get settingsAboutLine =>
       'Agen Anda, di ponsel ini dan di mana pun mereka berada.';
+
+  @override
+  String get settingsAboutWebsite => 'Situs web';
 
   @override
   String get settingsAboutSource => 'Kode sumber';
@@ -14314,12 +14351,6 @@ class WordsId extends Words {
   @override
   String get welcomeNotePluginsAbout =>
       'Keahlian dan layanan kini melakukan ini.';
-
-  @override
-  String get welcomeNoteSignal => 'Pesan Signal baru memulai chat baru';
-
-  @override
-  String get welcomeNoteSignalAbout => 'Chat lama masih ada untuk dibaca.';
 
   @override
   String get welcomeNoteAppleLinux => 'Linux harus dipasang lagi';

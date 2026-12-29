@@ -154,6 +154,38 @@ void main() {
     expect(event.chat.id, '42');
     expect(event.chat.threadId, '43');
     expect(event.chat.title, 'plans');
+    // Version 1 took everything for a private chat.
+    final before = event.chat.formerly.single;
+    expect(
+      (before.id, before.kind, before.threadId),
+      ('43', ChatKind.direct, null),
+    );
+  });
+
+  test('says which chats are private, and only what Discord knows', () async {
+    joinGuild();
+    await receive(discordMessage());
+    var isDown = false;
+    discord.rest = (request) => switch (request.path) {
+      _ when isDown => const Answer({'message': 'Try later'}, status: 503),
+      '/api/channels/9001' => const Answer({'type': 1}),
+      '/api/channels/9002' => const Answer({'type': 3}),
+      '/api/channels/77' => const Answer({'type': 11, 'parent_id': '42'}),
+      _ => const Answer({'message': 'Unknown Channel'}, status: 404),
+    };
+    Future<bool> isPrivate(String id) =>
+        (adapter as KnowsChats).isPrivate(id, cancel: CancelToken());
+    expect(
+      [
+        for (final id in ['9001', '9002', '77', '43', 'gone'])
+          await isPrivate(id),
+      ],
+      [true, true, false, false, false],
+    );
+    expect(discord.calls('GET', '/api/channels/43'), isEmpty);
+    isDown = true;
+    await expectLater(isPrivate('9003'), throwsA(isA<ChannelProblem>()));
+    expect(await isPrivate('9001'), isTrue);
   });
 
   test('asks about a thread no event described, once', () async {

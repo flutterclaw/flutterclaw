@@ -66,6 +66,20 @@ void main() {
       );
     });
 
+    test('a question of ours is answered before the user sees it', () {
+      final page = answers();
+      heard
+        ..isShown = true
+        ..answers['ours'] = 'yes';
+      final ours = page.onPrompt(controller, JsPromptRequest(message: 'ours'));
+      expect(ours.handledByClient, isTrue);
+      expect(ours.action, JsPromptResponseAction.CONFIRM);
+      expect(ours.value, 'yes');
+      final other = page.onPrompt(controller, JsPromptRequest(message: 'Hm?'));
+      expect(other.handledByClient, isFalse);
+      expect(other.value, isNull);
+    });
+
     test('leaves out what is blocked, without a word', () async {
       final it = answers();
       final picture = _request('https://a.test/1.png');

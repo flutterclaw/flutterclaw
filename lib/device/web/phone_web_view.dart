@@ -31,6 +31,7 @@ final class PhoneWebView implements WebView, PageListener {
     required this._isOnScreen,
     required this._onClosed,
     required this._begin,
+    this._answers,
     this._patience = const Duration(seconds: 20),
   });
 
@@ -43,6 +44,7 @@ final class PhoneWebView implements WebView, PageListener {
   /// Opens an empty page that is heard by [PageListener].
   final Future<EnginePage> Function(PageListener listener, PageDress dress)
   _begin;
+  final String? Function(String question)? _answers;
   final Duration _patience;
 
   final PageLoad _load = PageLoad();
@@ -358,6 +360,9 @@ final class PhoneWebView implements WebView, PageListener {
     _news.tell(WebNewsKind.dialog, text);
     return false;
   }
+
+  @override
+  String? answerTo(String question) => _answers?.call(question);
 
   @override
   bool onFileChooser() => _isShown;

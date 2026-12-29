@@ -47,9 +47,17 @@ final class McpAddresses {
         : await _wholeAddressOf(name, old);
     // Nothing is known about it that could change.
     if (url == old && url == shown && known == null) return shown;
-    final whole = known == null || !hasStars(url)
-        ? url
+    final filled = known == null || !hasStars(url)
+        ? null
         : withoutStars(url, shown: old!, whole: known);
+    if (filled == null && url != old && hasStars(url)) {
+      throw invalid(
+        'url',
+        'Nobody can say what the stars in this address stand for. Enter the '
+            'whole address.',
+      );
+    }
+    final whole = filled ?? url;
     if (whole == shown) {
       change.delete(key);
       return shown;
@@ -87,33 +95,41 @@ final class McpAddresses {
   /// Moves keys that are readable in the configuration to the keychain. They are
   /// from a version that did not recognize them. Returns whether all went well.
   Future<bool> hideKeys() async {
+    final names = [
+      for (final server in _settings.servers)
+        if (_isReadable(server)) server.name,
+    ];
+    if (names.isEmpty) return true;
     var isDone = true;
-    for (final server in _settings.servers) {
-      final url = server.url;
-      if (url == null || shownAddress(url) == url) continue;
+    for (final name in names) {
       try {
-        await _hideKeyOf(server.name, url);
+        await _settings.lock.run(() => _hideKeyOf(name));
       } on Object {
         // The next start tries again. Until then it works as it did.
         isDone = false;
       }
     }
+    if (isDone) forgetPreviousConfig(_kernel.home);
     return isDone;
   }
 
-  Future<void> _hideKeyOf(String name, Uri url) async {
+  static bool _isReadable(McpServer server) => switch (server.url) {
+    final url? => shownAddress(url) != url,
+    null => false,
+  };
+
+  Future<void> _hideKeyOf(String name) async {
+    // Somebody may have changed it since.
+    final server = _settings.find(name);
+    if (server == null || !_isReadable(server)) return;
     final secrets = McpChange(_kernel);
-    final shown = await change(secrets, name, url, _settings.find(name));
-    await secrets.around(() async {
-      if (_settings.find(name)?.url != url) {
-        throw StateError('Somebody has just changed the address.');
-      }
-      await _kernel.config.patch({
+    final shown = await change(secrets, name, server.url!, server);
+    await secrets.around(
+      () => _kernel.config.patch({
         'mcp_servers': {
           name: {'url': '$shown'},
         },
-      });
-    });
-    forgetPreviousConfig(_kernel.home);
+      }),
+    );
   }
 }

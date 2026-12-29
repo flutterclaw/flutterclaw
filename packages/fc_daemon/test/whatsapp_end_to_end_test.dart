@@ -118,7 +118,7 @@ void main() {
     // The connection has just begun, and everything about it was said.
     await _until(() => host.leases.held.isEmpty);
     await Future<void>.delayed(const Duration(milliseconds: 100));
-    server.lastConnection.isSilent = true;
+    await server.lastConnection.fallSilent();
     clock.offset += duration;
   }
 
@@ -160,7 +160,7 @@ void main() {
     eva.phone.say(eva.address, 'Will it rain?');
     await thinking.reached;
     await _until(() => eva.linked.single.queue.isEmpty);
-    server.lastConnection.isSilent = true;
+    await server.lastConnection.fallSilent();
     clock.offset += const Duration(seconds: 40);
     thinking.open();
 

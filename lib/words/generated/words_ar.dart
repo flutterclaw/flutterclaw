@@ -173,6 +173,39 @@ class WordsAr extends Words {
   String get accountsDefaultSaved => 'تم تغيير النموذج الافتراضي';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يستخدمه كل وكيل ليس له نموذج خاص به. لدى $count وكيل نموذج خاص.',
+      many: 'يستخدمه كل وكيل ليس له نموذج خاص به. لدى $count وكيلًا نموذج خاص.',
+      few: 'يستخدمه كل وكيل ليس له نموذج خاص به. لدى $count وكلاء نموذج خاص.',
+      two:
+          'يستخدمه كل وكيل ليس له نموذج خاص به. لدى وكيلين ($count) نموذج خاص.',
+      one:
+          'يستخدمه كل وكيل ليس له نموذج خاص به. لدى وكيل واحد ($count) نموذج خاص.',
+      zero: 'يستخدمه كل وكيل ليس له نموذج خاص به. لدى $count وكيل نموذج خاص.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return 'هل تريد استخدام $model لكل الوكلاء؟';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return 'لديهم نموذج خاص: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'استخدامه للكل';
+
+  @override
+  String get accountsForAllNo => 'الافتراضي فقط';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'النموذج الافتراضي من $company الذي لم يعد مرتبطًا.';
   }
@@ -12862,6 +12895,14 @@ class WordsAr extends Words {
       'لم يُنقل وكلاؤك ومحادثاتك من الإصدار 1. بعد هذا ستضيع نهائيًا.';
 
   @override
+  String get settingsStorageOldSignInsTitle =>
+      'ما زالت تسجيلات الدخول المحفوظة هنا';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      'لم يمكن بعد نقل تسجيلات الدخول التي حفظها وكلاؤك في متصفح الإصدار 1، لذلك لم تُحذف. حُذف كل ما عداها. أعد تشغيل هاتفك وحاول مرة أخرى.';
+
+  @override
   String settingsStorageOldText(String size) {
     return 'يحرّر هذا $size. ما تعذّر نقله سيضيع عندئذٍ نهائيًا، ولن يتمكن الإصدار القديم من التطبيق من قراءة بياناتك بعد ذلك.';
   }
@@ -13167,6 +13208,9 @@ class WordsAr extends Words {
 
   @override
   String get settingsAboutLine => 'وكلاؤك، على هذا الهاتف وأينما كانوا.';
+
+  @override
+  String get settingsAboutWebsite => 'الموقع الإلكتروني';
 
   @override
   String get settingsAboutSource => 'الشيفرة المصدرية';
@@ -14591,13 +14635,6 @@ class WordsAr extends Words {
 
   @override
   String get welcomeNotePluginsAbout => 'تقوم المهارات والخدمات بذلك الآن.';
-
-  @override
-  String get welcomeNoteSignal => 'رسائل Signal الجديدة تبدأ محادثات جديدة';
-
-  @override
-  String get welcomeNoteSignalAbout =>
-      'المحادثات القديمة ما زالت موجودة للقراءة.';
 
   @override
   String get welcomeNoteAppleLinux => 'يجب تثبيت Linux من جديد';

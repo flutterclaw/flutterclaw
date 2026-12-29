@@ -94,6 +94,34 @@ void main() {
       await _show(tester, app, _accounts, look, 'broken');
     });
 
+    testWidgets('a default for all, ${look.name}', (tester) async {
+      final app = accountsApp();
+      app.thisPhone.agents.all.value = [
+        agentNamed('Molty'),
+        for (final (name, model) in [
+          ('Nova', const ModelRef('anthropic', 'claude-opus-5-5')),
+          ('Otto', const ModelRef('openai', 'gpt-6.2-sol')),
+        ])
+          agentNamed(
+            name,
+            id: name.toLowerCase(),
+            isDefault: false,
+            model: model,
+          ),
+      ];
+      await _show(tester, app, _accounts, look, 'list others');
+      await tester.tap(find.byType(ModelCard));
+      await tester.pumpAndSettle();
+      final other = find.text('Claude Haiku 5.5');
+      await tester.ensureVisible(other);
+      await tester.pumpAndSettle();
+      await tester.tap(other);
+      await tester.pumpAndSettle();
+      expect(find.text(words.accountsForAllYes), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.shoot('accounts/for_all ${look.name}');
+    });
+
     testWidgets('refused key, ${look.name}', (tester) async {
       final app = accountsApp();
       putAccount(

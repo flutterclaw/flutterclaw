@@ -338,20 +338,15 @@ MovedNote? _noteOf(
       words.welcomeNotePlugins,
       words.welcomeNotePluginsAbout,
     ),
-    MigrationNoticeKind.signalStartsAnew => MovedNote(
-      FcIcon.message,
-      words.welcomeNoteSignal,
-      words.welcomeNoteSignalAbout,
-    ),
   };
 }
 
-/// The Linux of version 1 on an iPhone was another one, which could not move.
+/// The Linux of version 1 cannot be used, and only its files move.
 MovedNote? linuxNote(
   Words words, {
-  required bool isAndroid,
+  required bool isOldThere,
   required LinuxState linux,
-}) => isAndroid || linux is! LinuxMissing
+}) => !isOldThere || linux is! LinuxMissing
     ? null
     : MovedNote(
         FcIcon.terminal,

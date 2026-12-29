@@ -139,7 +139,9 @@ to find it:
 | WhatsApp | The phone number with `+` and the country code | Nothing: you choose it from the groups the number is in |
 | Signal | The phone number with `+` and the country code | The id that begins with `group.`, from your server |
 
-If you come from version 1, the people you had let in may still write. The app asks once which of them is you.
+If you come from version 1, the people you had let in may still write. The app asks once which of them is you. If everybody could
+write to your agent there, it names those who did: tap yourself, and your conversation goes on. If it was only you, it does so by
+itself. On Discord and Slack it first needs a message from you.
 
 ## Groups
 

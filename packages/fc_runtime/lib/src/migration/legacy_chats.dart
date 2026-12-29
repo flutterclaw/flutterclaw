@@ -44,6 +44,12 @@ final class LegacyChat {
 
   /// The first versions had one JSON file for each chat.
   bool get isSingleDocument => path.endsWith('.json');
+
+  /// What version 1 called the chat, which is also at the beginning of its file
+  /// in [files]. Null when it cannot be found there without reading all of it.
+  String? keyIn(LegacyFiles files) =>
+      entry?.key ??
+      tryDecodeJsonObject(files.readFirstLine(path))?.text('sessionKey');
 }
 
 /// Finds the conversations of version 1.
@@ -55,6 +61,7 @@ final class LegacyChats {
   const LegacyChats({
     required this.all,
     required this.missing,
+    required this.hasList,
     required this.isListDamaged,
   });
 
@@ -65,13 +72,16 @@ final class LegacyChats {
 
   /// Chats on the list whose files are gone.
   final int missing;
+
+  /// Whether the list says which chats were in use.
+  final bool hasList;
   final bool isListDamaged;
 
   static Future<LegacyChats> find(LegacyFiles files, Pace pace) async {
     final index = files.readJson('$directory/$_list');
     final entries = <String, LegacyChatEntry>{};
-    final listed = asJsonMap(index.value) ?? const {};
-    for (final MapEntry(key: key, :value) in listed.entries) {
+    final listed = asJsonMap(index.value);
+    for (final MapEntry(key: key, :value) in (listed ?? const {}).entries) {
       final json = asJsonMap(value);
       final id = json?.text('sessionId');
       if (json == null || id == null) continue;
@@ -106,6 +116,7 @@ final class LegacyChats {
     return LegacyChats(
       all: chats,
       missing: entries.keys.where((id) => !found.contains(id)).length,
+      hasList: listed != null,
       isListDamaged: index.isDamaged && index.value == null,
     );
   }

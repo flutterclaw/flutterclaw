@@ -108,15 +108,6 @@ final class BrowserPages {
 
   SignInKeeper keeperFor(WebViews views) => _keeper ??= SignInKeeper(views);
 
-  /// Tells where the pages of [conversation] have arrived. [page] is the one
-  /// that somebody has just worked with.
-  Future<void> arrived(String conversation, BrowserPage page) async {
-    final memory = _memories[conversation];
-    if (memory == null || memory.waiting.isEmpty) return;
-    final pages = pagesOf(conversation);
-    await SignInKeeper.arrived(page, memory: memory, pages: pages);
-  }
-
   /// The current page of [conversation], a new one if it has none or if
   /// [isNew].
   Future<BrowserPage> openFor(
@@ -189,11 +180,13 @@ final class BrowserPages {
   }) async {
     final gate = _gate ??= await WebGate.open(_addresses);
     _warnings ??= views.memoryWarnings.listen((_) => _saveMemory());
+    final keeper = keeperFor(views);
     final page = BrowserPage(
       await views.open(
         allows: _addresses.allows,
         proxy: gate.address,
         homeHosts: _addresses.allowedHosts,
+        answers: keeper.answer,
       ),
       _addresses,
       refs,
@@ -203,7 +196,7 @@ final class BrowserPages {
       if (like != null && like.worn != const PageDress()) {
         await page.dressLike(like);
       }
-      await page.awaitSites(memory.waiting);
+      await keeper.join(page);
       return page;
     } on Object {
       await _end(page);
@@ -274,7 +267,8 @@ final class BrowserPages {
     await _rest();
   }
 
-  static Future<void> _end(BrowserPage page) async {
+  Future<void> _end(BrowserPage page) async {
+    _keeper?.leave(page);
     try {
       await page.close();
     } on Exception catch (error) {

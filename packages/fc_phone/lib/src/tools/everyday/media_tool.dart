@@ -40,6 +40,7 @@ final class MediaTool extends PhoneTool {
     'previous',
     'stop',
     'seek',
+    'status',
     'volume',
   ];
 
@@ -48,9 +49,11 @@ final class MediaTool extends PhoneTool {
   static const Set<String> _onlyAndroid = {'next', 'previous'};
   static const String _onAndroid =
       'pause, resume, next, previous and stop act on whatever app is playing; '
-      'seek jumps in what play or play_url started; volume reads or sets it.';
+      'seek jumps in what play or play_url started, and status tells '
+      'where that is; volume reads or sets it.';
   static const String _onApple =
-      'pause, resume, stop and seek act on what play or play_url started; '
+      'pause, resume, stop and seek act on what play or play_url started, and '
+      'status tells where that is; '
       'volume reads or sets how loud that is. iOS lets no app control the '
       'sound of others or the volume of the phone.';
 
@@ -61,7 +64,11 @@ final class MediaTool extends PhoneTool {
     return HostTool(
       actionRisks: {
         for (final name in _actions)
-          name: name == 'play_url' ? ToolRisk.outbound : ToolRisk.write,
+          name: switch (name) {
+            'play_url' => ToolRisk.outbound,
+            'status' => ToolRisk.read,
+            _ => ToolRisk.write,
+          },
       },
       isOwnerOnly: true,
       addressArgument: 'url',
@@ -104,14 +111,22 @@ final class MediaTool extends PhoneTool {
     if (_keys[action] case final key?) {
       await request.need(PhoneAbility.media);
       await request.wait(player.press(key));
-      return const ToolResult(text: 'Done.');
+      return _now(request, otherwise: 'Done.');
     }
     switch (action) {
       case 'seek':
         final place = _place(args);
         await request.need(PhoneAbility.media);
         await request.wait(player.seek(place));
-        return const ToolResult(text: 'Done.');
+        return _now(request, otherwise: 'Done.');
+      case 'status':
+        await request.need(PhoneAbility.media);
+        return _now(
+          request,
+          otherwise:
+              'Nothing that play or play_url started is playing. What other '
+              'apps play cannot be seen.',
+        );
       case 'volume':
         final level = args.integer('level', min: 0, max: 100);
         await request.need(PhoneAbility.media);
@@ -148,8 +163,28 @@ final class MediaTool extends PhoneTool {
         }
         await request.need(PhoneAbility.media);
         await request.wait(player.play(source, title: title, artist: artist));
-        return const ToolResult(text: 'Playing.');
+        return _now(request, otherwise: 'Playing.');
     }
+  }
+
+  /// Where the sound of the app is, or [otherwise] when there is none, as after
+  /// a key that went to another app.
+  static Future<ToolResult> _now(
+    ToolRequest request, {
+    required String otherwise,
+  }) async {
+    final now = await request.wait(request.phone.player.now());
+    if (now == null) return ToolResult(text: otherwise);
+    return answer({
+      'state': now.isLoading
+          ? 'loading'
+          : now.isPlaying
+          ? 'playing'
+          : 'paused',
+      'title': cut(now.title, 200),
+      'position_seconds': now.place.inSeconds,
+      'duration_seconds': now.length?.inSeconds,
+    });
   }
 
   @override
@@ -200,6 +235,15 @@ final class MediaTool extends PhoneTool {
               'count': _place(args).inSeconds,
             }),
           ],
+          canBeUndone: true,
+          always: playing,
+        );
+      case 'status':
+        return card(
+          say,
+          say('See what plays'),
+          operation: action,
+          explanation: say('This is for what FlutterClaw itself plays.'),
           canBeUndone: true,
           always: playing,
         );

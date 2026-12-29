@@ -88,6 +88,9 @@ final class FakeChannel implements ChannelKind {
   /// Runs when the question is visible already.
   Future<void> Function()? onAsk;
 
+  /// Says whether the chat with an id is private. All are without it.
+  Future<bool> Function(String chatId)? isPrivate;
+
   /// Set it to have the next connections fail right away.
   ChannelProblem? connectProblem;
 
@@ -263,7 +266,8 @@ final class _FakeAdapter
         ChannelAdapter,
         ChannelReactions,
         ChannelChanges,
-        ChecksConnection {
+        ChecksConnection,
+        KnowsChats {
   _FakeAdapter(this._channel) : _life = _channel._life;
 
   final FakeChannel _channel;
@@ -279,6 +283,10 @@ final class _FakeAdapter
 
   @override
   Future<void> checkConnection() async => _channel.checks++;
+
+  @override
+  Future<bool> isPrivate(String chatId, {required CancelToken cancel}) =>
+      _channel.isPrivate?.call(chatId) ?? Future.value(true);
 
   @override
   Future<void> run(ChannelLink link, CancelToken cancel) async {

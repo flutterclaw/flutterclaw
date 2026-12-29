@@ -179,6 +179,39 @@ class WordsCs extends Words {
   String get accountsDefaultSaved => 'Výchozí model změněn';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Používá ho každý agent, který nemá vlastní model. Vlastní má $count agentů.',
+      many:
+          'Používá ho každý agent, který nemá vlastní model. Vlastní má $count agenta.',
+      few:
+          'Používá ho každý agent, který nemá vlastní model. Vlastní mají $count agenti.',
+      one:
+          'Používá ho každý agent, který nemá vlastní model. Vlastní má $count agent.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return 'Používat $model pro všechny agenty?';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return 'Vlastní model mají: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'Použít pro všechny';
+
+  @override
+  String get accountsForAllNo => 'Jen výchozí';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'Výchozí model je od poskytovatele $company, který už není připojený.';
   }
@@ -12811,6 +12844,14 @@ class WordsCs extends Words {
       'Vaši agenti a chaty z verze 1 nebyli přeneseni. Po tomto kroku budou nenávratně ztraceni.';
 
   @override
+  String get settingsStorageOldSignInsTitle =>
+      'Uložená přihlášení tu ještě jsou';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      'Přihlášení, která si vaši agenti uložili v prohlížeči verze 1, se zatím nepodařilo přenést, proto nebyla smazána. Vše ostatní je pryč. Restartujte telefon a zkuste to znovu.';
+
+  @override
   String settingsStorageOldText(String size) {
     return 'Uvolní se $size. Co se nepodařilo přenést, bude pak nenávratně ztraceno a stará verze aplikace už vaše data nepřečte.';
   }
@@ -13098,6 +13139,9 @@ class WordsCs extends Words {
   @override
   String get settingsAboutLine =>
       'Vaši agenti, v tomto telefonu i kdekoli jinde.';
+
+  @override
+  String get settingsAboutWebsite => 'Webové stránky';
 
   @override
   String get settingsAboutSource => 'Zdrojový kód';
@@ -14497,12 +14541,6 @@ class WordsCs extends Words {
 
   @override
   String get welcomeNotePluginsAbout => 'Nahrazují je dovednosti a služby.';
-
-  @override
-  String get welcomeNoteSignal => 'Nové zprávy ze Signal začínají nové chaty';
-
-  @override
-  String get welcomeNoteSignalAbout => 'Staré chaty si stále můžete přečíst.';
 
   @override
   String get welcomeNoteAppleLinux => 'Linux je třeba nainstalovat znovu';

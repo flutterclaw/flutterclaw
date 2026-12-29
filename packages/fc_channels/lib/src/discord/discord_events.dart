@@ -177,13 +177,15 @@ final class DiscordEvents {
     guildId == null ? null : await _directory.channel(channelId, cancel),
   );
 
-  /// A thread is a conversation of its own inside its parent channel.
+  /// A thread is a conversation of its own inside its parent channel. Version 1
+  /// knew neither servers nor threads.
   static ChatRef _chatOf(
     String channelId,
     String? guildId,
     DiscordChannelInfo? info,
   ) {
-    if (guildId == null) return ChatRef(id: channelId, kind: ChatKind.direct);
+    final asPrivate = ChatRef(id: channelId, kind: ChatKind.direct);
+    if (guildId == null) return asPrivate;
     final parent = info?.parentId;
     if (info != null && info.isThread && parent != null) {
       return ChatRef(
@@ -191,6 +193,7 @@ final class DiscordEvents {
         threadId: channelId,
         kind: ChatKind.group,
         title: info.name,
+        formerly: [asPrivate],
       );
     }
     final name = info?.name;
@@ -198,6 +201,7 @@ final class DiscordEvents {
       id: channelId,
       kind: ChatKind.group,
       title: name == null ? null : '#$name',
+      formerly: [asPrivate],
     );
   }
 

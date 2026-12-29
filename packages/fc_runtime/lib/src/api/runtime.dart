@@ -212,6 +212,14 @@ abstract interface class SessionService {
   /// Stores messages of a conversation that happened elsewhere, such as an
   /// import or a voice call. They do not start a turn.
   Future<List<int>> append(String id, List<MessageRecord> messages);
+
+  /// Lets the conversation of a chat go on in [to], where the messages of that
+  /// chat turn out to belong, instead of in [from], for the same agent.
+  ///
+  /// When there is one in both, the one that was used last goes on. The other
+  /// one stays readable behind it, as after a reset. Does nothing when there is
+  /// none in [from], so it can be called again.
+  Future<void> moveChat(ChatRoute from, {required ChatRoute to});
 }
 
 abstract interface class PromptService {

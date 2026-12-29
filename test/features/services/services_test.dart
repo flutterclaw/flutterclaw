@@ -233,7 +233,8 @@ void main() {
     await app.pump(tester, at: _one('web'), look: tall);
     expect(find.text(words.servicesAddressKey), findsOneWidget);
     expect(find.text(words.servicesAddressKeyText), findsOneWidget);
-    expect(find.text(words.servicesEnterKey), findsNothing);
+    // The service does not say which key it wants.
+    expect(button(words.servicesEnterKey), findsOneWidget);
     await tester.shoot('services/key_in_address');
     await _tap(tester, button(words.servicesAddressChange));
     await _type(tester, '$start?api_key=new-key&profile=home', 0);

@@ -18,6 +18,7 @@ final class ChatRef {
     required this.kind,
     this.threadId,
     this.title,
+    this.formerly = const [],
   });
 
   /// What the channel needs to send something there. Opaque to everybody else.
@@ -28,6 +29,11 @@ final class ChatRef {
   final String? threadId;
   final String? title;
 
+  /// Where the same conversation could have been before: version 1 knew less about
+  /// a chat than this adapter does. If there is one, it goes on here.
+  final List<ChatRef> formerly;
+
+  /// Nothing goes on with that: it is another conversation of the same person.
   ChatRef withKind(ChatKind kind) =>
       ChatRef(id: id, kind: kind, threadId: threadId, title: title);
 }

@@ -96,6 +96,10 @@ final class EmailTool extends Tool
             "For send. For an answer 'Re: ' and the subject of the email.",
           ),
           'body': text('For send: plain text, as the user would write it.'),
+          'html': flag(
+            'For send: the body is HTML. Only what its reader sees is sent, with '
+            'styles in the elements themselves.',
+          ),
           'attachments': list(
             text(),
             'For send: files of the workspace.',

@@ -5,6 +5,7 @@ import 'package:fc_core/fc_core.dart';
 import '../context.dart';
 import '../server/module.dart';
 import '../server/request.dart';
+import '../version_one/version_one_client.dart';
 import 'encode/hello.dart';
 import 'http.dart';
 import 'media_route.dart';
@@ -14,9 +15,13 @@ import 'wire/hub.dart';
 /// Makes the phone an OpenClaw gateway: protocol 4 over a WebSocket on its own
 /// port, for the OpenClaw CLI, TUI, Control UI, mobile apps and nodes.
 final class OpenClawModule implements GatewayModule {
-  OpenClawModule(GatewayContext context) : hub = OpenClawHub(context);
+  OpenClawModule(GatewayContext context, {this.oldPrograms})
+    : hub = OpenClawHub(context);
 
   final OpenClawHub hub;
+
+  /// Takes the connections of programs made for version 1 of the app.
+  final VersionOneDoor? oldPrograms;
 
   @override
   FutureOr<HttpReply?> handle(GatewayRequest request) =>
@@ -34,6 +39,7 @@ final class OpenClawModule implements GatewayModule {
         hub,
         socket,
         origin: origin == null || origin.isEmpty ? null : origin,
+        oldPrograms: oldPrograms,
       ),
       maxMessageBytes: WireLimits.message,
       quotaBytes: WireLimits.beforeSignIn,
@@ -41,5 +47,8 @@ final class OpenClawModule implements GatewayModule {
   }
 
   @override
-  Future<void> close() => hub.close();
+  Future<void> close() async {
+    await oldPrograms?.close();
+    await hub.close();
+  }
 }

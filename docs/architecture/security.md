@@ -333,7 +333,12 @@ is turned on. Whoever is not in `allow_from` or `owners` is then a stranger stil
 (`ChatKind.stranger`) with the rights of a group (`Surface.group`), which are the few tools of `groupTools`, no memory,
 no files and no approval. The personality and the instructions of the agent (`SOUL.md` and `AGENTS.md`) apply there as in a
 group, so nothing private belongs in them. All that a stranger writes is marked as text from elsewhere. Their messages start no
-routine. When the owner adds the person, a new conversation begins with the rights of a contact.
+routine. When the owner adds the person, a new conversation begins with the rights of a contact, or the one goes on that they had
+in version 1.
+
+Only the owner lets somebody in, with one exception: where version 1 answered everybody and only one person ever wrote in private,
+the update takes them for the user and [lets them in](migration.md#where-everybody-could-write). That gives the rights of a contact,
+which they had before, and not those of an owner.
 
 Another machine can be the one who writes, also in the name of somebody whom the owner let in. `StrangerBrake` takes at most 60
 messages in an hour from one person who is not the owner, and 120 from one person in a group. Then that chat gets nothing for
@@ -349,7 +354,8 @@ run their commands in one Linux, see [The sandbox](#the-sandbox).
 Who somebody is, the id decides that the messenger gives. A name can be chosen by anybody, and
 so can the name of a group. An owner is made only in the app, or by a client that may
 administer: neither a message nor a member of a group can do it. When the app asks which of
-these is you, compare the id, or the code of the request with the one in your own chat.
+these is you, compare the id, or the code of the request with the one in your own chat. After the
+update from version 1 that question can name people who are not let in, because everybody could write to it.
 
 A person who may write to the agent can still pass on the words of others. What they
 forward or quote reaches the model marked as text from elsewhere, and what the agent
@@ -434,6 +440,10 @@ pairing at all.
 Every request has to name the phone as it is known, so that a web page whose own name is turned to the phone
 gets nothing. `POST /v1/tasks` and `POST /v1/hooks/…` are answered under any name, because a tunnel
 brings one of its own: both need a key, which such a page does not have, and say only that they took the task.
+Tasks are not limited to two at once like other requests. Each is stored, and the runtime runs as many conversations as the phone can bear.
+
+The port of OpenClaw also understands `connect` and `chat.send` of version 1 of the app. Only the key that came from version 1 opens
+that, with the same rights and the same brake on guessing as elsewhere, and nothing can be read or changed there.
 
 The gateway binds each address by name, never all of them at once. Interfaces of
 the mobile network are left out whatever the settings say: some operators let
@@ -680,15 +690,18 @@ Many services give each user an address with a key in it. All of such an address
 the configuration has stars in place of the key (`mcp?api_key=***`), so that is what pages, cards,
 clients, logs, errors and the answers to agents have. Somebody who changes another part of it leaves the
 stars there. Wherever they put them, the key stays stars and goes to the server it came with, and to no
-other. What a server repeats of it in an error is replaced as well. A key is known by the name of its
+other. With several keys in one address, stars mean the key of the same parameter or the same place in the
+path, or what is left when they were moved. An address with stars that stand for nothing is refused. What a
+server repeats of a key in an error is replaced as well. A key is known by the name of its
 parameter (such as `key`, `auth` or whatever ends in `token`), by its shape, or because it is long and
 random. One that is none of that, such as a short word in the path, cannot be told from the address and is
 shown and stored like it. Addresses that an earlier version stored with a readable key are changed at the
-next start.
+next start, also in the stored list of its tools, and the old text is erased from `state.db` with it.
 
 An address, a token and headers are replaced together with the configuration. While that is under way the
 keychain has the old and the new values, each with what it belongs to (`mcp_change.dart`), so a service
-goes on when the settings cannot be written or the app ends in between.
+goes on when the settings cannot be written or the app ends in between. One change waits for the other. A
+connection to the server of before gets none of the new secrets, also while it still has an answer to fetch.
 
 The token and other headers for a server with an address belong to its host. When a service is
 changed to another host or another program, its values and files are deleted, and what was
@@ -790,8 +803,15 @@ share it.
 - `KeptSignIns` keeps a file for each name in `sign_ins`, outside the workspaces, in AES-GCM with a new nonce each time. The key
   is in the keychain. A file that was changed, renamed or made with another key does not open; it can only be deleted.
 - No backup has them, neither that of the phone nor that of the app, which does not know the name of the key.
-- What goes into `localStorage` is put there once, before the scripts of the page run, only in a page of exactly this site and
-  not in a frame. After that nothing overwrites what the site stores.
+- What goes into `localStorage` is put there once for the whole phone, by the first document of exactly this site that any page
+  of any chat opens after the load, before its own scripts run, and not in a frame. The script in the page asks first, with a
+  `prompt` that `SignInKeeper.answer` hears and nobody else sees. It says yes to one document, also to one that is only passed
+  through or that the user opens. After that nothing overwrites what the user or the site stores. The question has a random
+  number, so a page cannot ask it, and nothing is left in the page. A new load takes the place of what still waits for its sites.
+- Where only cookies are known, because no page of the site was open, the answers to saving and loading name the site.
+  Loading leaves its `localStorage` alone.
+- Saving under a name that exists replaces the sites of this chat and keeps the others. One that cannot be read right now is
+  not written over.
 - **Sign out of all websites** and **Delete everything** delete the files, those of version 1 and both keys. A load that is under way
   then ends and puts nothing back.
 

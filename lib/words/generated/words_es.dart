@@ -175,6 +175,35 @@ class WordsEs extends Words {
   String get accountsDefaultSaved => 'Se cambió el modelo predeterminado';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Lo usan todos los agentes que no tienen un modelo propio. $count agentes tienen uno.',
+      one:
+          'Lo usan todos los agentes que no tienen un modelo propio. $count agente tiene uno.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return '¿Usar $model para todos los agentes?';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return 'Con un modelo propio: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'Usar para todos';
+
+  @override
+  String get accountsForAllNo => 'Solo el predeterminado';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'El modelo predeterminado es de $company, y esa cuenta ya no está conectada.';
   }
@@ -12722,6 +12751,14 @@ class WordsEs extends Words {
       'Tus agentes y chats de la versión 1 no se han traído. Después de esto se pierden para siempre.';
 
   @override
+  String get settingsStorageOldSignInsTitle =>
+      'Las sesiones guardadas siguen aquí';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      'Las sesiones que tus agentes habían guardado en el navegador de la versión 1 aún no se han podido traer, así que no se han eliminado. Todo lo demás ya no está. Reinicia el teléfono e inténtalo de nuevo.';
+
+  @override
   String settingsStorageOldText(String size) {
     return 'Se liberan $size. Lo que no se pudo traer se pierde para siempre, y la versión anterior de la app ya no podrá leer tus datos.';
   }
@@ -13014,6 +13051,9 @@ class WordsEs extends Words {
   @override
   String get settingsAboutLine =>
       'Tus agentes, en este teléfono y dondequiera que vivan.';
+
+  @override
+  String get settingsAboutWebsite => 'Sitio web';
 
   @override
   String get settingsAboutSource => 'Código fuente';
@@ -14386,14 +14426,6 @@ class WordsEs extends Words {
   @override
   String get welcomeNotePluginsAbout =>
       'Ahora lo hacen las habilidades y los servicios.';
-
-  @override
-  String get welcomeNoteSignal =>
-      'Los mensajes nuevos de Signal empiezan chats nuevos';
-
-  @override
-  String get welcomeNoteSignalAbout =>
-      'Los chats anteriores siguen ahí para leerlos.';
 
   @override
   String get welcomeNoteAppleLinux => 'Hay que instalar Linux de nuevo';

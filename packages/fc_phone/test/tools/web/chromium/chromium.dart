@@ -83,6 +83,17 @@ final class Chromium implements WebViews {
         _ready.complete();
       case 'allows':
         unawaited(_allow(message));
+      case 'asks':
+        final page = pages[message.requireInt('page')];
+        final answer = page._answers?.call(message.requireStr('text'));
+        if (answer == null) {
+          page._news.add(
+            WebNews(WebNewsKind.dialog, message.requireStr('text')),
+          );
+        }
+        _process.stdin.writeln(
+          jsonEncode({'op': 'answer', 'ask': message['ask'], 'value': answer}),
+        );
       case 'at':
         final page = pages[message.requireInt('page')];
         final address = page._address = Uri.parse(
@@ -136,8 +147,9 @@ final class Chromium implements WebViews {
     required Future<bool> Function(Uri address) allows,
     required Uri proxy,
     Set<String> homeHosts = const {},
+    String? Function(String question)? answers,
   }) async {
-    final page = ChromiumPage._(this, pages.length, allows);
+    final page = ChromiumPage._(this, pages.length, allows, answers);
     pages.add(page);
     await page._send('open', {
       'isolated': isIsolated,
@@ -258,11 +270,12 @@ final class ChromiumCookies implements WebCookies {
 }
 
 final class ChromiumPage implements WebView {
-  ChromiumPage._(this._chromium, this._id, this._allows);
+  ChromiumPage._(this._chromium, this._id, this._allows, this._answers);
 
   final Chromium _chromium;
   final int _id;
   final Future<bool> Function(Uri address) _allows;
+  final String? Function(String question)? _answers;
   final StreamController<WebNews> _news = StreamController.broadcast(
     sync: true,
   );

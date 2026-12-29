@@ -393,6 +393,14 @@ abstract interface class ListsGroups {
   Future<List<ChannelGroup>> groups({required CancelToken cancel});
 }
 
+/// A messenger that can say what is behind the id of a chat before anything has
+/// come from there.
+abstract interface class KnowsChats {
+  /// Whether [chatId] is a chat with one person, which this account still has.
+  /// Throws a [ChannelProblem] when it cannot be found out now.
+  Future<bool> isPrivate(String chatId, {required CancelToken cancel});
+}
+
 /// A messenger whose messages can be marked with a reaction. An adapter that
 /// can do it implements this as well.
 abstract interface class ChannelReactions {

@@ -55,6 +55,10 @@ final class SenderDesk {
       if (!_isExpired(stranger)) stranger.request(channel),
   ];
 
+  /// Whether the owner has turned down the person or group [id] not long ago.
+  bool isDenied(String id) =>
+      (_deniedUntil[id] ?? 0) > _clock.now().millisecondsSinceEpoch;
+
   bool _isExpired(_Stranger stranger) =>
       _clock.now().difference(stranger.createdAt) >= SenderRequest.keptFor;
 
@@ -79,6 +83,7 @@ final class SenderDesk {
       stranger = _Stranger(
         id: newUuidHex(),
         senderId: isGroup ? event.chat.id : event.sender.id,
+        aliases: isGroup ? const {} : event.sender.aliases,
         name: switch (isGroup
             ? event.chat.title
             : event.sender.name ?? event.sender.handle) {
@@ -157,10 +162,11 @@ final class SenderDesk {
       .firstOrNull;
 
   /// Lets them write from now on and says so, or keeps them silent for 30 days.
-  /// Nothing is removed when the configuration cannot be written.
-  Future<void> decide(String requestId, {required bool allow}) async {
+  /// Nothing is removed when the configuration cannot be written. Returns all ids
+  /// of whoever it was about.
+  Future<Set<String>> decide(String requestId, {required bool allow}) async {
     final stranger = _find(requestId);
-    if (stranger == null) return;
+    if (stranger == null) return const {};
     if (allow) {
       await _runtime.config.patch({
         'channels': {channel: _permissionFor(stranger)},
@@ -176,7 +182,7 @@ final class SenderDesk {
     }
     _removeWhere((waiting) => waiting == stranger);
     _save();
-    if (!allow) return;
+    if (!allow) return stranger.ids;
     await _runtime.deliveries.enqueue(
       OutgoingMessage(
         target: DeliveryTarget(
@@ -191,6 +197,7 @@ final class SenderDesk {
             : _runtime.say('You can write to me now.'),
       ),
     );
+    return stranger.ids;
   }
 
   JsonMap _permissionFor(_Stranger stranger) {
@@ -218,7 +225,9 @@ final class SenderDesk {
     _removeWhere(
       (stranger) => stranger.isGroup
           ? rules.groups.containsKey(stranger.senderId)
-          : rules.mayWrite(SenderRef(id: stranger.senderId)),
+          : rules.mayWrite(
+              SenderRef(id: stranger.senderId, aliases: stranger.aliases),
+            ),
     );
     if (_waiting.length != before) _save();
   }
@@ -249,6 +258,7 @@ final class _Stranger {
   _Stranger({
     required this.id,
     required this.senderId,
+    required this.aliases,
     required this.name,
     required this.code,
     required this.isGroup,
@@ -265,6 +275,7 @@ final class _Stranger {
       return _Stranger(
         id: json.requireStr('id'),
         senderId: json.requireStr('sender'),
+        aliases: {...json.strings('aliases')},
         name: json.str('name'),
         code: json.requireStr('code'),
         isGroup: json.flag('group'),
@@ -287,6 +298,9 @@ final class _Stranger {
 
   /// The sender, or the chat of a group.
   final String senderId;
+
+  /// Other ids of the sender, which the owner may know them by.
+  final Set<String> aliases;
   final String? name;
   final String code;
   final bool isGroup;
@@ -295,6 +309,8 @@ final class _Stranger {
   final String chatId;
   final String? threadId;
   DateTime? repliedAt;
+
+  Set<String> get ids => {senderId, ...aliases};
 
   SenderRequest request(String channel) => SenderRequest(
     id: id,
@@ -310,6 +326,7 @@ final class _Stranger {
   JsonMap toJson() => withoutNulls({
     'id': id,
     'sender': senderId,
+    'aliases': aliases.isEmpty ? null : [...aliases],
     'name': name,
     'code': code,
     'group': isGroup,

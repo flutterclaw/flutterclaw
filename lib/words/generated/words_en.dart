@@ -175,6 +175,35 @@ class WordsEn extends Words {
   String get accountsDefaultSaved => 'Default model changed';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Used by every agent that has no model of its own. $count agents have one.',
+      one:
+          'Used by every agent that has no model of its own. $count agent has one.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return 'Use $model for all agents?';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return 'With a model of their own: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'Use for all';
+
+  @override
+  String get accountsForAllNo => 'Only the default';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'The default model is from $company, which is not connected any more.';
   }
@@ -12681,6 +12710,13 @@ class WordsEn extends Words {
       'Your agents and chats from version 1 have not been moved. After this, they are lost for good.';
 
   @override
+  String get settingsStorageOldSignInsTitle => 'Saved sign-ins are still here';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      'The sign-ins that your agents had saved in the browser of version 1 could not be moved yet, so they were not deleted. Everything else is gone. Restart your phone and try again.';
+
+  @override
   String settingsStorageOldText(String size) {
     return 'This frees $size. What could not be moved is then lost for good, and the old version of the app can’t read your data any more.';
   }
@@ -12970,6 +13006,9 @@ class WordsEn extends Words {
   @override
   String get settingsAboutLine =>
       'Your agents, on this phone and wherever they live.';
+
+  @override
+  String get settingsAboutWebsite => 'Website';
 
   @override
   String get settingsAboutSource => 'Source code';
@@ -14330,12 +14369,6 @@ class WordsEn extends Words {
 
   @override
   String get welcomeNotePluginsAbout => 'Skills and services do this now.';
-
-  @override
-  String get welcomeNoteSignal => 'New Signal messages start new chats';
-
-  @override
-  String get welcomeNoteSignalAbout => 'The old chats are still there to read.';
 
   @override
   String get welcomeNoteAppleLinux => 'Linux has to be installed again';

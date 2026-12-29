@@ -144,6 +144,25 @@ final class LegacyFiles {
     }
   }
 
+  /// The first line of a file, or null when it cannot be read or is longer than
+  /// what is at the beginning of a conversation.
+  String? readFirstLine(String path) {
+    if (!isFile(path)) return null;
+    try {
+      final file = _open(_resolve(path)!);
+      try {
+        final start = utf8.decode(file.readSync(4096), allowMalformed: true);
+        final end = start.indexOf('\n');
+        return end < 0 ? null : start.substring(0, end);
+      } finally {
+        file.closeSync();
+      }
+    } on FileSystemException catch (error) {
+      _unreadable(path, error);
+      return null;
+    }
+  }
+
   /// The JSON object or list in [path]. Version 1 replaced such files by way of
   /// a copy named `.bak`, which stands in for a file that is damaged or missing.
   ({Object? value, bool isDamaged}) readJson(String path) {

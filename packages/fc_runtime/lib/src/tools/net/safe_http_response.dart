@@ -21,7 +21,12 @@ final class SafeHttpException implements Exception {
 
 /// The answer to a request of `SafeHttp`.
 final class SafeHttpResponse {
-  SafeHttpResponse(this.url, this._response, this._cancel);
+  SafeHttpResponse(
+    this.url,
+    this._response,
+    this._cancel, {
+    this.cookiesOnTheWay = const [],
+  });
 
   /// Where the answer came from, after redirects.
   final Uri url;
@@ -46,6 +51,15 @@ final class SafeHttpResponse {
 
   /// The value of a header, or null. Several values are joined by commas.
   String? header(String name) => _response.headers[name]?.join(', ');
+
+  /// The `Set-Cookie` headers of the redirects before this answer, in the order
+  /// they came. Many sign-ins set their cookie there and nowhere else.
+  final List<({Uri from, String value})> cookiesOnTheWay;
+
+  /// The `Set-Cookie` headers of this answer, one for each cookie: their values
+  /// have commas of their own.
+  List<String> get cookies =>
+      _response.headers[HttpHeaders.setCookieHeader] ?? const [];
 
   /// Header names in lowercase with their values.
   Map<String, String> get headers {

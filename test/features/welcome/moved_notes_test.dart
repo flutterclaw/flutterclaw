@@ -262,13 +262,13 @@ void main() {
     expect(note(canWatchPlaces: false).text, contains('can’t notice places'));
   });
 
-  test('an iPhone says that Linux is there again, until it is installed', () {
-    MovedNote? note(LinuxState linux, {bool isAndroid = false}) =>
-        linuxNote(WordsEn(), isAndroid: isAndroid, linux: linux);
+  test('who had Linux reads that it is gone, until it is installed', () {
+    MovedNote? note(LinuxState linux, {bool isOldThere = true}) =>
+        linuxNote(WordsEn(), isOldThere: isOldThere, linux: linux);
     const missing = LinuxMissing(downloadBytes: 9);
     expect(note(missing)?.title, 'Linux has to be installed again');
     expect(note(missing)?.settings, [const LinuxSpot()]);
-    expect(note(missing, isAndroid: true), isNull);
+    expect(note(missing, isOldThere: false), isNull);
     expect(note(const LinuxReady(version: 'Alpine 3')), isNull);
     expect(note(const LinuxUnsupported()), isNull);
   });

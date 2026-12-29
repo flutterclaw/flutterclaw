@@ -17,6 +17,7 @@ import 'new_home.dart';
 import 'rest_of_agents.dart';
 import 'rest_of_chats.dart';
 import 'rest_of_groups.dart';
+import 'rest_of_messengers.dart';
 import 'rest_of_routines.dart';
 import 'rest_of_services.dart';
 import 'rest_of_settings.dart';
@@ -155,16 +156,18 @@ final class _RestMove {
         pace: Pace(_clock, null),
         now: _clock.now().toUtc(),
       );
-      final messengers = await keptMessengers(trial, _home, _readSecret);
+      final messengers = RestOfMessengers(trial, _home, _readSecret);
+      await messengers.find();
       final all = RestPlan();
       for (final part in <FutureOr<void> Function(RestPlan plan)>[
         (plan) => RestOfAgents(trial, _home, plan, _readSecret).run(),
         (plan) => RestOfSettings(trial, _home, plan, _readSecret).run(),
         (plan) => RestOfServices(trial, _home, plan, _readSecret).run(),
         (plan) => RestOfTools(trial, _home, plan).run(),
-        (plan) => RestOfGroups(trial, _home, plan, messengers).run(),
+        messengers.run,
+        (plan) => RestOfGroups(trial, _home, plan, messengers.settings).run(),
         (plan) => RestOfChats(trial, _home, plan).run(),
-        (plan) => RestOfRoutines(trial, _home, plan, messengers).run(),
+        (plan) => RestOfRoutines(trial, _home, plan, messengers.settings).run(),
       ]) {
         final plan = RestPlan();
         try {

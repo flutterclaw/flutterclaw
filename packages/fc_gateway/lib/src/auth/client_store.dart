@@ -11,6 +11,9 @@ import 'token_store.dart';
 
 export 'token_store.dart' show TokenPurpose;
 
+/// Begins every access key that is made here, and none that came from elsewhere.
+const String keyPrefix = 'fcgw_';
+
 /// Tokens of a sign-in. They exist only in this object and at the client.
 @immutable
 final class IssuedLogin {
@@ -125,7 +128,7 @@ final class ClientStore {
     );
     return (
       client: client,
-      token: _tokens.issue(client.id, TokenPurpose.key, prefix: 'fcgw_'),
+      token: _tokens.issue(client.id, TokenPurpose.key, prefix: keyPrefix),
     );
   });
 
@@ -158,7 +161,7 @@ final class ClientStore {
     }
     final token = _db.transaction(() {
       _tokens.remove(clientId);
-      return _tokens.issue(client.id, TokenPurpose.key, prefix: 'fcgw_');
+      return _tokens.issue(client.id, TokenPurpose.key, prefix: keyPrefix);
     });
     _revoked.add((client: client, reason: RevokeReason.owner));
     return token;

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_phone/fc_phone.dart';
 import 'package:fc_phone/testing.dart';
+import 'package:fc_runtime/fc_runtime.dart' show ToolResult;
 import 'package:logging/logging.dart';
 import 'package:test/test.dart';
 
@@ -70,6 +71,10 @@ ManualClock _time(ToolKit kit) => kit.phone.time as ManualClock;
 Set<String> _names(ToolKit kit) => {
   for (final it in kit.phone.webViews!.cookies.all) it.name,
 };
+
+/// What the script of ours asks in [view] when the shop is opened there.
+String _questionIn(FakeWebView view) =>
+    RegExp(r'prompt\("([^"]+)"\)').firstMatch(view.startScripts.single)![1]!;
 
 const JsonMap _save = {'action': 'save', 'name': 'work'};
 const JsonMap _load = {'action': 'load', 'name': 'work'};
@@ -163,23 +168,113 @@ void main() {
     expect(back.value == before.value, isTrue);
     expect(back.isHttpOnly && back.isSecure, isTrue);
 
-    expect(views.opened.single.startScripts, hasLength(1));
-    await kit.ok('browser_navigate', {'url': 'shop.test'});
-    expect(views.opened.single.startScripts, isEmpty);
+    // One document of all gets it, and no page has the script after that.
+    final page = views.opened.single;
+    final question = _questionIn(page);
+    expect(page.ask('Your name?'), isNull);
+    expect([page.ask(question), page.ask(question)], ['yes', '']);
+    await pumpEventQueue();
+    expect(page.startScripts, isEmpty);
   });
 
-  test('a new tab waits for the site as well', () async {
+  test('every page of the phone waits for the site', () async {
     final kit = _kit();
     final views = kit.phone.webViews!;
     await kit.ok('browser_navigate', {'url': 'shop.test'});
     await kit.ok(_tool, _save);
     await kit.ok(_tool, _load);
     await kit.ok('browser_navigate', {'url': 'plain.test', 'new_tab': true});
-    expect(views.opened.last.startScripts, hasLength(1));
-    await kit.ok('browser_navigate', {'url': 'shop.test', 'new_tab': true});
+    final elsewhere = {'url': 'plain.test'};
+    await kit.call('browser_navigate', elsewhere, session: 's2');
+    expect(views.opened, hasLength(3));
+    final last = views.opened.last;
+    expect(last.ask(_questionIn(last)), 'yes');
+    await pumpEventQueue();
     for (final view in views.opened) {
       expect(view.startScripts, isEmpty);
     }
+  });
+
+  test('a page that is made new has what waits', () async {
+    final kit = _kit();
+    final views = kit.phone.webViews!;
+    await kit.ok('browser_navigate', {'url': 'shop.test'});
+    await kit.ok(_tool, _save);
+    final dressing = kit.phone.hold('webView.dress');
+    final asked = kit.call('browser_tabs', {
+      'action': 'view',
+      'as': 'desktop',
+    }, session: 's1');
+    await pumpEventQueue();
+    final loading = kit.call(_tool, _load, session: 's2');
+    await pumpEventQueue();
+    expect(views.opened.single.startScripts, isEmpty);
+    dressing.complete();
+    await (asked, loading).wait;
+    expect(views.opened.single.startScripts, hasLength(1));
+  });
+
+  test('what waits is what the browser has', () async {
+    final kit = _kit();
+    final views = kit.phone.webViews!;
+    await kit.ok('browser_navigate', {'url': 'shop.test'});
+    await views.signIns.save(
+      'ben',
+      const SignIns([
+        SiteSignIn('https://shop.test', storage: {'who': 'ben'}),
+      ]),
+    );
+    await kit.ok(_tool, {'action': 'load', 'name': 'ben'});
+    // The page is still the one of before.
+    await kit.ok(_tool, _save);
+    final saved = (await views.signIns.read('work'))!;
+    expect(saved.sites.single.storage, {'who': 'ben'});
+  });
+
+  test('says of which sites there are only cookies', () async {
+    final kit = _kit();
+    await kit.ok('browser_navigate', {'url': 'shop.test'});
+    await _put(kit, 'https://shop.test/', 'member');
+    await kit.ok('browser_navigate', {'url': 'plain.test'});
+    await _put(kit, 'https://plain.test/', 'plain');
+    final saved = await kit.ok(_tool, _save);
+    expect(saved, contains('Saved as "work"'));
+    expect(saved, contains('Only the cookies of shop.test:'));
+    final loaded = await kit.ok(_tool, _load);
+    expect(loaded, contains('Only cookies were saved for shop.test.'));
+    expect(loaded, contains('another account'));
+  });
+
+  test('a name keeps the sites that another chat saved there', () async {
+    final kit = _kit();
+    final views = kit.phone.webViews!;
+    await kit.ok('browser_navigate', {'url': 'shop.test'});
+    await _put(kit, 'https://shop.test/', 'member');
+    expect(await kit.ok(_tool, _save), isNot(contains('before')));
+    final before = views.signIns.saved['work']!;
+
+    Future<ToolResult> elsewhere(String tool, JsonMap arguments) =>
+        kit.call(tool, arguments, session: 's2');
+    await elsewhere('browser_navigate', {'url': 'plain.test'});
+    await _put(kit, 'https://plain.test/', 'plain');
+    final answer = (await elsewhere(_tool, _save)).text;
+    expect(answer, contains('Saved as "work": plain.test.'));
+    expect(answer, contains('Saved there before and kept: shop.test.'));
+    final sites = (await views.signIns.read('work'))!.sites;
+    expect([for (final it in sites) it.host], ['plain.test', 'shop.test']);
+    expect(sites.last.storage, {'basket': '$_secret-kept'});
+    expect(sites.last.cookies.single.name, 'member');
+
+    // What cannot be read now is not written over.
+    views.signIns.saved['work'] = before;
+    kit.phone.fail('signIns.read', const PhoneFailed('Locked.'));
+    expect((await elsewhere(_tool, _save)).isError, isTrue);
+    expect(views.signIns.saved['work'], before);
+    kit.phone.heal('signIns.read');
+    // What never can be read again is.
+    views.signIns.unreadable.add('work');
+    expect((await elsewhere(_tool, _save)).isError, isFalse);
+    expect((await views.signIns.read('work'))!.sites, hasLength(1));
   });
 
   test('says when nothing of a sign-in is left', () async {

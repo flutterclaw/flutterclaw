@@ -12,7 +12,7 @@ import 'chat_commands.dart';
 import 'chat_origin.dart';
 import 'file_intake.dart';
 import 'keyed_mutex.dart';
-import 'old_groups.dart';
+import 'old_chats.dart';
 import 'outlets.dart';
 import 'prompt_desk.dart';
 import 'questions.dart';
@@ -33,7 +33,7 @@ final class Inbox {
     required this._desk,
     required this._strangers,
     required this._brake,
-    required this._oldGroups,
+    required this._oldChats,
     required this._questions,
     required this._outlets,
     required this._guard,
@@ -49,7 +49,7 @@ final class Inbox {
   final PromptDesk _desk;
   final SenderDesk _strangers;
   final StrangerBrake _brake;
-  final OldGroups _oldGroups;
+  final OldChats _oldChats;
   final Questions _questions;
   final Outlets _outlets;
   final WorkGuard _guard;
@@ -111,7 +111,7 @@ final class Inbox {
 
   Future<void> _sort(ChannelEvent event) async {
     if (_desk.isHandled(event)) return;
-    await _oldGroups.settle(event, _rules());
+    await _oldChats.settle(event);
     final rules = _rules();
     final access = decideAccess(
       event,

@@ -95,7 +95,7 @@ void main() {
       final first = await h.ok('camera', {'action': 'photos'});
       h.phone.setPermission(PhoneAbility.photos, PermissionState.limited);
       final again = await h.ok('camera', {'action': 'photos'});
-      expect(first['note'], isNull);
+      expect(first['note'], isNot(contains('only some photos')));
       expect(again['note'], contains('only some photos'));
 
       expect(objects(again['files']).single['path'], 'photos/beach-2.jpg');

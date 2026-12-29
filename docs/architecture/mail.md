@@ -64,6 +64,9 @@ password, and only for the owner: in the app, from a connected client, in their 
 - **Sending** is `outbound`. The card shows the account, everybody who gets it, hidden copies too, the subject, the files and the text.
   "Always" counts for exactly these people. After the agent has read text of others it asks again, whatever was allowed, so a routine
   that has read mail sends nothing in that run.
+- **HTML** (`html` of `send`) is reduced to what its reader sees before it is shown or sent: scripts, style sheets, comments,
+  hidden parts and attributes without a use are left out. The card shows the rest as text, with the addresses of links and
+  pictures, and the same text goes along for programs that show no HTML.
 - **Sorting** (`mark`, `move`, `trash`) is `outbound` too, with the senders and subjects on the card, which are looked
   up if the agent has not seen them. An answer for longer counts for the account and stands after reading, because nobody
   can sort mail without reading it; the card says so. `trash` moves to the trash of the service. Nothing deletes for good.

@@ -126,8 +126,6 @@
   "welcomeNoteActionsAbout": "{count, plural, one{{count} voce è in {file}, tra i file di {agent}.} other{{count} voci sono in {file}, tra i file di {agent}.}}",
   "welcomeNotePlugins": "I plugin non funzionano più",
   "welcomeNotePluginsAbout": "Ora lo fanno le abilità e i servizi.",
-  "welcomeNoteSignal": "I nuovi messaggi di Signal iniziano nuove chat",
-  "welcomeNoteSignalAbout": "Le vecchie chat si possono ancora leggere.",
   "welcomeNoteAppleLinux": "Linux deve essere installato di nuovo",
   "welcomeNoteAppleLinuxAbout": "Quello vecchio non si è potuto trasferire. Installa quello nuovo quando i tuoi agenti devono eseguire programmi. I file di quello vecchio passano in quello nuovo."
 }

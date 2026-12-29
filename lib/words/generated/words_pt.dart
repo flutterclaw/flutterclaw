@@ -177,6 +177,34 @@ class WordsPt extends Words {
   String get accountsDefaultSaved => 'Modelo padrão alterado';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Usado por todo agente sem modelo próprio. $count agentes têm o seu.',
+      one: 'Usado por todo agente sem modelo próprio. $count agente tem o seu.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return 'Usar $model para todos os agentes?';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return 'Com modelo próprio: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'Usar para todos';
+
+  @override
+  String get accountsForAllNo => 'Só o padrão';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'O modelo padrão é de $company, mas essa conta não está mais conectada.';
   }
@@ -12793,6 +12821,14 @@ class WordsPt extends Words {
       'Seus agentes e conversas da versão 1 não foram trazidos. Depois disso, eles se perdem para sempre.';
 
   @override
+  String get settingsStorageOldSignInsTitle =>
+      'Os logins salvos ainda estão aqui';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      'Os logins que seus agentes tinham salvado no navegador da versão 1 ainda não puderam ser trazidos, por isso não foram excluídos. Todo o resto foi excluído. Reinicie o celular e tente de novo.';
+
+  @override
   String settingsStorageOldText(String size) {
     return 'Isso libera $size. O que não pôde ser trazido se perde para sempre, e a versão antiga do app não consegue mais ler seus dados.';
   }
@@ -13082,6 +13118,9 @@ class WordsPt extends Words {
   @override
   String get settingsAboutLine =>
       'Seus agentes, neste celular e onde quer que vivam.';
+
+  @override
+  String get settingsAboutWebsite => 'Site';
 
   @override
   String get settingsAboutSource => 'Código-fonte';
@@ -14472,14 +14511,6 @@ class WordsPt extends Words {
   @override
   String get welcomeNotePluginsAbout =>
       'Agora as habilidades e os serviços fazem isso.';
-
-  @override
-  String get welcomeNoteSignal =>
-      'Novas mensagens do Signal começam novas conversas';
-
-  @override
-  String get welcomeNoteSignalAbout =>
-      'As conversas antigas continuam disponíveis para leitura.';
 
   @override
   String get welcomeNoteAppleLinux => 'O Linux precisa ser instalado de novo';

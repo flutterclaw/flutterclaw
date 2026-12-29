@@ -179,6 +179,35 @@ class WordsNl extends Words {
   String get accountsDefaultSaved => 'Standaardmodel gewijzigd';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Wordt gebruikt door elke agent zonder eigen model. $count agents hebben een eigen model.',
+      one:
+          'Wordt gebruikt door elke agent zonder eigen model. $count agent heeft een eigen model.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return '$model voor alle agents gebruiken?';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return 'Met een eigen model: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'Voor alle gebruiken';
+
+  @override
+  String get accountsForAllNo => 'Alleen de standaard';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'Het standaardmodel is van $company, en die is niet meer gekoppeld.';
   }
@@ -12741,6 +12770,14 @@ class WordsNl extends Words {
       'Je agents en chats van versie 1 zijn niet overgezet. Hierna zijn ze voorgoed verloren.';
 
   @override
+  String get settingsStorageOldSignInsTitle =>
+      'Bewaarde aanmeldingen zijn er nog';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      'De aanmeldingen die je agents in de browser van versie 1 hadden bewaard, konden nog niet worden overgezet en zijn daarom niet verwijderd. Al het andere is weg. Start je telefoon opnieuw op en probeer het nog eens.';
+
+  @override
   String settingsStorageOldText(String size) {
     return 'Dit maakt $size vrij. Wat niet kon worden overgezet, is dan voorgoed verloren, en de oude versie van de app kan je gegevens niet meer lezen.';
   }
@@ -13033,6 +13070,9 @@ class WordsNl extends Words {
   @override
   String get settingsAboutLine =>
       'Je agents, op deze telefoon en waar ze ook wonen.';
+
+  @override
+  String get settingsAboutWebsite => 'Website';
 
   @override
   String get settingsAboutSource => 'Broncode';
@@ -14403,13 +14443,6 @@ class WordsNl extends Words {
 
   @override
   String get welcomeNotePluginsAbout => 'Vaardigheden en diensten doen dit nu.';
-
-  @override
-  String get welcomeNoteSignal =>
-      'Nieuwe Signal-berichten beginnen nieuwe chats';
-
-  @override
-  String get welcomeNoteSignalAbout => 'De oude chats kun je nog lezen.';
 
   @override
   String get welcomeNoteAppleLinux => 'Linux moet opnieuw worden geïnstalleerd';

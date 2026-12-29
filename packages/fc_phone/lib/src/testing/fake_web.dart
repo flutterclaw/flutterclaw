@@ -48,9 +48,17 @@ final class FakeWebViews implements WebViews {
     required Future<bool> Function(Uri address) allows,
     required Uri proxy,
     Set<String> homeHosts = const {},
+    String? Function(String question)? answers,
   }) async {
     await _control.enter('webViews.open');
-    final view = FakeWebView._(this, _control, allows, proxy, homeHosts);
+    final view = FakeWebView._(
+      this,
+      _control,
+      allows,
+      proxy,
+      homeHosts,
+      answers,
+    );
     opened.add(view);
     return view;
   }
@@ -92,6 +100,7 @@ final class FakeWebView implements WebView {
     this._allows,
     this.proxy,
     this.homeHosts,
+    this._answers,
   );
 
   final FakeWebViews _views;
@@ -103,6 +112,7 @@ final class FakeWebView implements WebView {
   /// Which hosts at home it was told to let through.
   final Set<String> homeHosts;
   final Future<bool> Function(Uri address) _allows;
+  final String? Function(String question)? _answers;
   final List<Uri> history = [];
   final List<Uri> _ahead = [];
   PageDress worn = const PageDress();
@@ -134,6 +144,10 @@ final class FakeWebView implements WebView {
     history.add(address);
     _visits.add(address);
   }
+
+  /// What a script of the page hears that asks the user [question]. Null when
+  /// it is not one of ours.
+  String? ask(String question) => _answers?.call(question);
 
   /// What the page does by itself: a dialog, a download, a crash.
   void report(WebNews news) => _news.add(news);

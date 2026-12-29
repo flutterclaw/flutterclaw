@@ -23,28 +23,62 @@ List<String>? behindStars(Uri shown, String whole) {
 }
 
 /// [typed] with what its stars stood for in the address [whole], of which people
-/// saw [shown]. The key for one server is not for another.
-Uri withoutStars(Uri typed, {required Uri shown, required String whole}) {
+/// saw [shown]. The key for one server is not for another. Null when a star
+/// stands for nothing, or nobody can say for what.
+///
+/// A star keeps its meaning with the name of its parameter, or its place in the
+/// path. Those that were moved mean what is left, in its order.
+Uri? withoutStars(Uri typed, {required Uri shown, required String whole}) {
   final hidden = behindStars(shown, whole);
+  if (hidden == null || typed.origin != shown.origin) return null;
   final parts = '$typed'.split(_stars);
-  if (hidden == null ||
-      typed.origin != shown.origin ||
-      parts.length != hidden.length + 1) {
-    return typed;
+  final places = _placesIn('$typed');
+  final known = _placesIn('$shown');
+  final inPath = places.where((place) => place.name == null).length;
+  final isPathWhole =
+      inPath == known.where((place) => place.name == null).length;
+  final free = [for (var i = 0; i < known.length; i++) i];
+  final found = [
+    for (final place in places)
+      switch (free
+          .where(
+            (i) => place.name == null && isPathWhole
+                ? known[i].name == null
+                : known[i] == place,
+          )
+          .firstOrNull) {
+        final i? when free.remove(i) => hidden[i],
+        _ => null,
+      },
+  ];
+  final left = found.where((value) => value == null).length;
+  if (left > 0 && left != free.length) return null;
+  final rest = free.iterator;
+  final text = StringBuffer(parts.first);
+  for (final (index, value) in found.indexed) {
+    text
+      ..write(value ?? hidden[(rest..moveNext()).current])
+      ..write(parts[index + 1]);
   }
-  final filled = Uri.tryParse(
-    [
-      for (final (index, part) in parts.indexed) ...[
-        if (index > 0) hidden[index - 1],
-        part,
-      ],
-    ].join(),
-  );
+  final filled = Uri.tryParse('$text');
   // Stars can also stand for a part of the host.
   return filled != null && filled.origin == Uri.parse(whole).origin
       ? filled
-      : typed;
+      : null;
 }
+
+/// Where the stars in [address] are: in the parameter [name], or after so many
+/// [parts] of the path.
+List<({String? name, int parts})> _placesIn(String address) => [
+  for (final star in _stars.allMatches(address))
+    switch (address.substring(0, star.start)) {
+      final before when before.contains('?') => (
+        name: before.split(RegExp('[?&]')).last.split('=').first,
+        parts: 0,
+      ),
+      final before => (name: null, parts: '/'.allMatches(before).length),
+    },
+];
 
 const String _stars = '***';
 

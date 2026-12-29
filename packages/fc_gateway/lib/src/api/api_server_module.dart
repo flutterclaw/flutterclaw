@@ -26,6 +26,7 @@ import 'session_history_routes.dart';
 import 'session_routes.dart';
 import 'sse_body.dart';
 import 'task_routes.dart';
+import 'task_starter.dart';
 import 'turn_desk.dart';
 
 final Logger _log = Logger('fc.gateway.api');
@@ -48,11 +49,8 @@ final class ApiServerModule implements GatewayModule {
     SessionRoutes(runtime, access).register(_routes);
     JobRoutes(runtime, _context.clock).register(_routes);
     HookRoutes(_context).register(_routes);
-    TaskRoutes(
-      desk: _desk,
-      conversations: conversations,
-      idempotency: idempotency,
-    ).register(_routes);
+    tasks = TaskStarter(_desk, conversations);
+    TaskRoutes(tasks, idempotency).register(_routes);
     SessionHistoryRoutes(runtime, access).register(_routes);
     SessionChatRoutes(
       _context,
@@ -95,6 +93,9 @@ final class ApiServerModule implements GatewayModule {
   late final McpEndpoint _mcp;
   late final SessionAccess _access;
   late final ResponseRoutes _responses;
+
+  /// Also for programs of version 1 that use its WebSocket.
+  late final TaskStarter tasks;
 
   /// Every route as `METHOD /pattern`.
   List<String> get routes => _routes.patterns;

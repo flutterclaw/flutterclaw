@@ -51,6 +51,17 @@ void main() {
     expect(old.existsSync(), isFalse);
   });
 
+  test('Linux of version 1 is noticed where it was', () async {
+    final without = AppPhone(llm: obedientModel);
+    await without.open();
+    expect(without.core.services.facts.hasOldLinux, isFalse);
+    final phone = AppPhone(llm: obedientModel);
+    Directory('${phone.paths.support}/sandbox/rootfs')
+        .createSync(recursive: true);
+    await phone.open();
+    expect(phone.core.services.facts.hasOldLinux, isTrue);
+  });
+
   test('the agents have the tools of the phone', () async {
     final phone = AppPhone(llm: obedientModel);
     await phone.open();
@@ -208,6 +219,50 @@ void main() {
     );
   }
 
+  test('deleting the old data waits for the saved sign-ins', () async {
+    final phone = AppPhone(llm: obedientModel);
+    final old = Directory(phone.paths.oldVersion);
+    phone.vault.values[OldSignIns.keyName] = oldProfileKey;
+    final profile = await writeOldProfile(
+      Directory('${old.path}/${OldSignIns.folder}'),
+      'work',
+    );
+    File('${old.path}/config.json').writeAsStringSync('{}');
+    // Nothing can be written there, as when the storage is full.
+    final folder = phone.paths.signIns;
+    folder.parent.createSync(recursive: true);
+    File(folder.path).writeAsStringSync('');
+    await phone.open();
+    final storage = phone.core.phone.storage;
+
+    expect(await storage.deleteOldVersion(), isFalse);
+    // The rest has made room. These and their key wait for the next try.
+    expect(old.listSync().single.path, profile.parent.path);
+    expect(profile.existsSync(), isTrue);
+    expect(phone.vault.values, contains(OldSignIns.keyName));
+    expect((await storage.facts()).isOldVersionWaiting, isFalse);
+
+    File(folder.path).deleteSync();
+    expect(await storage.deleteOldVersion(), isTrue);
+    expect(old.existsSync(), isFalse);
+    expect(phone.vault.values, isNot(contains(OldSignIns.keyName)));
+    expect((await phone.signIns.all()).single.name, 'work');
+  });
+
+  test('deleting everything does not wait for them', () async {
+    final phone = AppPhone(llm: obedientModel);
+    await phone.open();
+    await writeOldProfile(
+      Directory('${phone.paths.oldVersion}/${OldSignIns.folder}'),
+      'work',
+    );
+    phone.vault.values[OldSignIns.keyName] = oldProfileKey;
+    phone.vault.isLocked = false;
+    await phone.core.phone.storage.eraseEverything();
+    expect(Directory(phone.paths.oldVersion).existsSync(), isFalse);
+    expect(await phone.signIns.all(), isEmpty);
+  });
+
   test('of the keychain only what version 1 wrote is deleted', () async {
     FlutterSecureStorage.setMockInitialValues({
       'api_key_openai': 'x',
@@ -217,5 +272,10 @@ void main() {
     });
     await emptyOldKeychain();
     expect(await const FlutterSecureStorage().readAll(), {'fc.vault': 'x'});
+
+    const key = OldSignIns.keyName;
+    FlutterSecureStorage.setMockInitialValues({'api_key_x': 'x', key: 'x'});
+    await emptyOldKeychain(keepsSignIns: true);
+    expect(await const FlutterSecureStorage().readAll(), {key: 'x'});
   });
 }

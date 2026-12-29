@@ -72,6 +72,7 @@ final class TestApp {
          deviceName: isAndroid ? 'Pixel 9' : "Ana's iPhone",
          systemVersion: isAndroid ? '16' : '26.1',
          canControlScreen: isAndroid,
+         hasOldLinux: !isAndroid,
        ) {
     owner.way = isAndroid ? NativeLockKind.touch : NativeLockKind.face;
     fleet = FakeFleet([this.machine, ...?others]);

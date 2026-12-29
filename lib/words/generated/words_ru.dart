@@ -183,6 +183,39 @@ class WordsRu extends Words {
   String get accountsDefaultSaved => 'Модель по умолчанию изменена';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Её использует каждый агент, у которого нет своей модели. Своя есть у $count агента.',
+      many:
+          'Её использует каждый агент, у которого нет своей модели. Своя есть у $count агентов.',
+      few:
+          'Её использует каждый агент, у которого нет своей модели. Своя есть у $count агентов.',
+      one:
+          'Её использует каждый агент, у которого нет своей модели. Своя есть у $count агента.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return 'Использовать $model для всех агентов?';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return 'Со своей моделью: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'Использовать для всех';
+
+  @override
+  String get accountsForAllNo => 'Только по умолчанию';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'Модель по умолчанию предоставляет $company, а этот провайдер больше не подключён.';
   }
@@ -12854,6 +12887,13 @@ class WordsRu extends Words {
       'Агенты и чаты из версии 1 не перенесены. После этого они будут потеряны навсегда.';
 
   @override
+  String get settingsStorageOldSignInsTitle => 'Сохранённые входы ещё здесь';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      'Входы на сайты, которые ваши агенты сохранили в браузере версии 1, пока не удалось перенести, поэтому они не удалены. Всё остальное удалено. Перезагрузите телефон и попробуйте ещё раз.';
+
+  @override
   String settingsStorageOldText(String size) {
     return 'Освободится $size. То, что не удалось перенести, будет потеряно навсегда, а старая версия приложения больше не сможет читать ваши данные.';
   }
@@ -13141,6 +13181,9 @@ class WordsRu extends Words {
   @override
   String get settingsAboutLine =>
       'Ваши агенты — на этом телефоне и там, где они живут.';
+
+  @override
+  String get settingsAboutWebsite => 'Сайт';
 
   @override
   String get settingsAboutSource => 'Исходный код';
@@ -14550,12 +14593,6 @@ class WordsRu extends Words {
 
   @override
   String get welcomeNotePluginsAbout => 'Теперь это делают навыки и сервисы.';
-
-  @override
-  String get welcomeNoteSignal => 'Новые сообщения Signal начинают новые чаты';
-
-  @override
-  String get welcomeNoteSignalAbout => 'Старые чаты по-прежнему можно читать.';
 
   @override
   String get welcomeNoteAppleLinux => 'Linux нужно установить заново';

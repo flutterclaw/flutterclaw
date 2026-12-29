@@ -25,6 +25,7 @@ final class PhoneStarter {
     required String version,
     required this._guard,
     required this._forgetRest,
+    required Future<bool> Function() takeSignIns,
   }) {
     final files = _around.paths.phone;
     replacing = Replacing(
@@ -35,6 +36,7 @@ final class PhoneStarter {
         readSecret: _around.secrets.read,
         deleteSecrets: _around.deleteOldSecrets,
         readFreeSpace: _readFreeSpace,
+        takeSignIns: takeSignIns,
       ),
       forgetRest: _forget,
     );

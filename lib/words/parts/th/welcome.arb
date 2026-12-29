@@ -126,8 +126,6 @@
   "welcomeNoteActionsAbout": "{count, plural, other{มี {count} รายการอยู่ใน {file} ในไฟล์ของ {agent}}}",
   "welcomeNotePlugins": "ปลั๊กอินใช้ไม่ได้อีกแล้ว",
   "welcomeNotePluginsAbout": "ตอนนี้ทักษะและบริการทำหน้าที่นี้แทน",
-  "welcomeNoteSignal": "ข้อความ Signal ใหม่จะเริ่มแชทใหม่",
-  "welcomeNoteSignalAbout": "แชทเก่ายังเปิดอ่านได้",
   "welcomeNoteAppleLinux": "ต้องติดตั้ง Linux ใหม่",
   "welcomeNoteAppleLinuxAbout": "ตัวเก่าย้ายมาไม่ได้ ติดตั้งตัวใหม่เมื่อคุณต้องการให้เอเจนต์รันโปรแกรม ไฟล์จากตัวเก่าจะย้ายเข้าไปในตัวใหม่"
 }

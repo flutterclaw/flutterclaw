@@ -40,7 +40,8 @@ Three things need the user, so "What moved in" does not only tell them:
 - Version 1 did not know which account of a messenger is the user's own. The people who
   were let in come over as people who may write, and `owners` stays unset. For each such
   messenger the app asks which of them is the user, and the page of the messenger asks as
-  well until there is an answer, even if that is "none of these".
+  well until there is an answer, even if that is "none of these". Where version 1 answered
+  everybody, [those who wrote](#where-everybody-could-write) are in that question too.
 - Routines that ran every day and now run only on the days in their schedule are named,
   and a tap opens them.
 - A routine that waits for a place needs the location at all times, which version 1 did not ask for. It
@@ -63,6 +64,8 @@ answered others from the number of the user.
 | `allowlist` with an empty list, which let everybody in | Only people the user adds | "Ask me" |
 | `open` | Everybody, with few tools for strangers | The same |
 | `disabled` | Only the chat with oneself | Nobody |
+
+Where everybody could write to a number of the agent, the user is found [as on the other messengers](#where-everybody-could-write).
 
 The keys are not moved by the migration, because their store needs a key from the keychain.
 The agent does it at its next start, before it opens WhatsApp, in one transaction:
@@ -94,6 +97,57 @@ The files of version 1 have private keys in the clear. They are deleted once the
 with its new store. Until then they count as data of version 1 on the page about storage,
 which says before deleting them that WhatsApp may have to be linked again.
 
+## Telegram, Discord, Slack and Signal
+
+Version 1 called a chat by the id that came with a message, whatever that was. The adapters of this version know more, and say
+with each message where the same conversation could have been before (`ChatRef.formerly`). Before anything is decided about the
+message, `OldChats` in `fc_channels` lets it go on at its new place (`SessionService.moveChat`):
+
+| | In version 1 | Now |
+|---|---|---|
+| Telegram | A group was one chat, with topics or without | *General* is the group itself, so the conversation goes on there. That is also so when a group gets its topics later. The other topics begin anew: nobody wrote down what was said in which |
+| Discord | A private chat, a channel of a server and a thread looked the same | A private chat has the same place. A channel or a thread goes on as a group, a thread inside its channel |
+| Slack | A channel was one chat | It has the same place. Answers never went into a thread, and one begins anew |
+| Signal | People had their number, where it was known | They have the id that Signal gives them. A message names both |
+
+If there is a conversation at the new place already, as on a phone that had 2.0.0 in between, the one that was used last goes on, and
+the other one stays readable behind it, as after a reset. The app can end at any point: the next message does what is left.
+
+Version 1 answered every message in every channel of Discord it could read. So a chat of version 1 that proves to be a group with
+its next message is turned on in the settings (`groups`), for every message as it was, unless the user has said something about it
+since. A thread turns on the channel it is in, because the rules know only that.
+
+### Where everybody could write
+
+Version 1 answered whoever wrote when its list of people was empty, or when it was told to (`dm_policy: open`). Now somebody who is
+not let in gets a code or is [a stranger](security.md#channels), and the user would be one like anybody else: without their
+conversation, with few tools and without the results of their routines. So it counts who ever had a private chat on that messenger,
+however long ago (`OpenAccess`):
+
+- **Only one, and nobody was on a list:** they are let in (`allow_from`).
+- **Several:** nobody can tell which one is the user, so nobody is let in without a word. All of them are in the question which of
+  these is you, with the names that version 1 knew. One tap makes that one the owner, and everything goes on for them.
+
+On Telegram and Signal, and on WhatsApp with a number of the agent, a private chat has the id of the person. On Discord and Slack it
+has one of its own. There the chats wait (`app.channels.<id>.old_people` in `state.db`) for their next message, which says who is in
+them, and before somebody is let in Discord is asked which of the others are private. Nobody is offered any more once the user has
+said who they are, or connects another account. Whoever they have turned down stays out.
+
+### Where results of routines go
+
+Version 1 told the agent to send each result to the chats that were in use on the messengers, whoever was in them. Now a routine has one
+place, which must not be somebody else's. Of the private chats that version 1 still had on its list, where one stayed for 30 days after
+its last message, `chatForResults` takes
+
+1. the one with an account that the user has called their own, or with their own number on WhatsApp. Then no other one on that
+   messenger counts;
+2. otherwise the only one with somebody who still may write. Where everybody may, a chat with a stranger could be the user's as well.
+   Who is in a chat of Discord is known with its next message, and on Slack too, if there is more than one chat or person. Somebody
+   who links WhatsApp anew with a number for the agent lets people in after the update, so there it must be a single person.
+
+While nobody can tell, the results are in the app and the chats wait (`migration.results` in `state.db`). `ResultsLater` looks again
+after each change of a messenger and each message in one of these chats. A routine that somebody has changed since is left as it is.
+
 ## Time and space
 
 Every message is indexed for searching, by words and by groups of three letters. So
@@ -108,7 +162,8 @@ copied. No more than one line of a transcript is in memory at a time.
 |---|---|
 | `config.json`: `agent_profiles` | `agents/<id>/agent.json`. The agent that was active becomes `default`, because it answered in the channels. The others get an id made from their name. Temperature and longest answer come with them when they are not the 0.7 and 8192 that version 1 set by itself |
 | `config.json`: `model_list`, `provider_credentials` | `providers.<id>` and the keychain, [as version 1 used them](#accounts-and-their-keys). Keys found in plain text move to the keychain. The other models of the list become `model.fallbacks`, in their order, because version 1 tried them by itself; with only one model the setting stays unwritten |
-| `config.json`: `channels` | `channels.<id>`, with the people who were let in and their names. `dm_policy: open` stays, with few tools for people who are not on the list. An empty list of people, which let everybody in, becomes "ask me", and with the user's own WhatsApp number nobody is asked. A group with a conversation goes on for every message that reaches the bot, on Slack only for the people of the list if it had some. The user is told |
+| `config.json`: `channels` | `channels.<id>`, with the people who were let in and their names. `dm_policy: open` stays, with few tools for people who are not on the list. An empty list of people, which let everybody in, becomes "ask me", and with the user's own WhatsApp number nobody is asked. [Who wrote](#where-everybody-could-write) can be let in all the same. A group with a conversation goes on for every message that reaches the bot, on Slack only for the people of the list if it had some. The user is told |
+| `config.json`: `channels.signal.api_url` | `channels.signal.url`. A name and a password in it, for a proxy in front of the server, go to the keychain as its sign-in (`channel_signal_login`), written as they were: version 1 sent them like that |
 | `config.json`: `tools.disabled` | `approvals.tools` with `deny`. When several old tools are one now, only the actions that do the same are turned off, such as `camera(video=true)` for the video recording. Where a rule cannot name them all, as for the screenshot, the whole new tool is |
 | `config.json`: `live_voice_name`, `live_voice_model_id` | `voice_call.voice`, when another voice than the usual one was chosen for calls, and `voice_call.model`, when one was chosen |
 | Dictation sent what was said after three seconds of silence | It still does. *Send what I dictate* on the page *Voice* turns that off |
@@ -120,9 +175,9 @@ copied. No more than one line of a transcript is in memory at a time.
 | `config.json`: `email_accounts` | `email_accounts.<id>`, always encrypted, with the password from the keychain. Version 1 had no page for them, so only who wrote them into the file has any. Without a password, or without usable servers, the user is told |
 | `workspace/sessions/*.jsonl` | Sessions and messages in `state.db`, chats without an index entry included |
 | `rewind` and `compaction` entries | Hidden and summarised rows, as in version 2. They are replayed in order: what was taken back stays away, and nothing else does. The numbers in them count what version 1 had in memory. After a restart or a summary that was not always the conversation, because it brought back messages that had been taken back and left out later ones, so the memory is replayed as well |
-| Web address `POST /v1/tasks` | The same address, port and key. A program goes on in the conversation it names. Any name of the phone is taken there, as a tunnel needs it |
+| Web address `POST /v1/tasks` | The same address, port and key. A program goes on in the conversation it names, and none is refused because others run. Any name of the phone is taken there, as a tunnel needs it |
 | Conversations before a reset | Ended sessions that lead to the present one |
-| Session key `telegram:123` | `agent:default:telegram:direct:123`, or `group` when the chat id is one. On WhatsApp a person has [their number](#whatsapp) there. The ids of Discord do not say, so its old chats count as direct ones. Their ids are kept, and one that proves to be a channel of a server with its first message is turned on for every message there, as it was |
+| Session key `telegram:123` | `agent:default:telegram:direct:123`, or `group` when the chat id is one. On WhatsApp a person has [their number](#whatsapp) there. Where version 1 knew less about a chat than this version, its conversation goes on [with the next message](#telegram-discord-slack-and-signal) |
 | Images and documents inside messages | `media/` |
 | The home directory in Linux | The home of `default` there, when Linux is installed again; on an iPhone its directory `flutterclaw-1`. All agents had one in version 1 |
 | `SOUL.md`, `IDENTITY.md` | `SOUL.md`; name and emoji go to `agent.json` |
@@ -135,7 +190,7 @@ copied. No more than one line of a transcript is in memory at a time.
 | `automation/rules.json`, `watcher/watchers.json`, `geofence/fences.json` | Routines that start [because something happened](runtime.md#what-starts-because-something-happened). A rule and the watcher or place that set it off become one, with the tasks of the rules it led to. What only noted that something happened is paused, because nobody said what to do then, and so is what waited for something that version 1 never told it. A watcher that looked more often than every 5 minutes looks every 5 minutes, one of a page in the home network goes on there, and of more than 20 places the rest are paused |
 | Reminders that were planned (`schedule_reminder`) | [Reminders](runtime.md#reminders). On Android fc_native reads the list of the plugin that kept them, once; on iOS the system still has them |
 | `skills/<name>/` | `skills/<name>/`, unless a bundled skill replaces it |
-| `cron/jobs.json` | Routines. One that repeats goes on with its next time. A single date that has passed runs once at the first start, late, as version 1 did it, unless version 1 stopped in the middle of it. A day of the month together with a weekday still has to match both, which cron says as `*/31,1-7 * 1`. Results go to the messenger, where version 1 sent them, when exactly one chat is in use there and it is with the only person who may write; otherwise they are in the app. A weekday or a day of the month now counts: version 1 ran `0 9 * * 1` every day, because it took the other field for a match. The user is told about each. They are paused if their schedule cannot be read or cannot be said in cron (`13 * 5`, only a Friday the 13th), if they belong to an agent that was not active and so never ran, or if they may have run already |
+| `cron/jobs.json` | Routines. One that repeats goes on with its next time. A single date that has passed runs once at the first start, late, as version 1 did it, unless version 1 stopped in the middle of it. A day of the month together with a weekday still has to match both, which cron says as `*/31,1-7 * 1`. Results [go to a messenger](#where-results-of-routines-go) as soon as it is known which chat there is the user's; until then they are in the app. A weekday or a day of the month now counts: version 1 ran `0 9 * * 1` every day, because it took the other field for a match. The user is told about each. They are paused if their schedule cannot be read or cannot be said in cron (`13 * 5`, only a Friday the 13th), if they belong to an agent that was not active and so never ran, or if they may have run already |
 
 ## Accounts and their keys
 
@@ -180,27 +235,37 @@ What the browser of the agents was signed in to last stays: it is the same store
 The browser profiles that an agent had saved under a name with `save_profile` (`browser_profiles/*.enc`) become saved sign-ins of the
 same name, which `browser_sign_ins` loads. The app does this itself (`OldSignIns`), after the agents have started, because the files and
 their key belong to the phone and not to an agent. It happens once, also on a phone that has gone through 2.0.0, as long as
-the files are there. A name that exists already wins. One that cannot be read is left out. When the app ends in between, it begins
-again and leaves alone what is there. The old files stay as they are until the data of version 1 is deleted. Version 1 knew the
-`localStorage` only of the page that was open; that of the others stays as it is when the profile is loaded.
+the files are there. A name that exists already wins. One that cannot be read, such as a cut file, is left out and stops no other.
+When the app ends in between, the storage is full or the keychain is locked, it is not done: the next use and the next start try
+again and leave alone what is there. The old files stay as they are until the data of version 1 is deleted; only a name that an agent
+deletes before all are taken over goes there too, or it would come back. Version 1 knew the `localStorage` only of the page
+that was open; that of the others stays as it is when the profile is loaded, and the answer says so.
+
+When the user deletes the data of version 1, the profiles are taken over first (`Replacing.deleteOldVersion`). If that fails, the
+rest is deleted to make room and it is tried once more. If it still fails, their folder and their key stay, the user is told, and
+can delete again later. **Delete everything** and **Sign out of all websites** do not wait for that.
 
 ## What is not brought over
 
 What a user made or set up and will miss is told after the update, by name where there is one
-(`leftover_import.dart`): rules, watchers and places without a successor, the action center, plugins,
-old Signal chats and the search service. Whoever comes from an iPhone or iPad also reads that
-Linux has to be installed once more, until it is. The rest is only listed here.
+(`leftover_import.dart`): rules, watchers and places without a successor, the action center, plugins
+and the search service. Whoever comes from an iPhone or iPad, or had Linux
+on Android, also reads that Linux has to be installed once more, until it is. The rest is only listed here.
 
 The app for Android has the id and the key of version 1, so it is installed over it and over every version
 2, and the rights that the user gave stay. The names of the services that the user switches on in the
-settings must not change, because Android keeps the switch by the name.
+settings must not change, because Android keeps the switch by the name. So the accessibility service has the name of
+version 1, `ai.flutterclaw.flutterclaw.FlutterClawAccessibilityService`. Version 2.0.0 called it `.screen.ScreenService`, and that
+one stays for whoever switched it on there. Only one of the two works and is listed; the app switches the other one off at its
+first start (`AccessState.kt`). Nothing else that version 1 had is remembered by its name.
+
+At the first start the Live Activities of version 1 are ended on an iPhone, because nothing draws them any more, and Android forgets
+its channels for notifications.
 
 - OAuth connections of version 1: they could not be created in the app and none of their
   code worked.
 - Rules, watchers and places that nothing here corresponds to: a page without an address that may be opened, a file
   outside the workspace, a rule with a condition that no trigger has. "What moved in" names each with its reason.
-- The connection of old Signal conversations to new messages: version 1 knew people by
-  their number, Signal and version 2 by an id. The conversations stay readable.
 - The action center, a list in which an agent put things aside for the user. What was not
   dismissed is written to `action-center.md` in the workspace of the agent, or to
   `action-center-version-1.md` if a file of that name is there.
@@ -214,6 +279,9 @@ settings must not change, because Android keeps the switch by the name.
   are other names for `/yolo`, and some commands never run. `/sh`, `/doctor`, `/export` and `/agent` are for the owner now, and `/btw`
   and `/rewind` work as before.
 - Provider cookies, and further keys of a company that [belong to nobody](#accounts-and-their-keys).
+- What was installed in the Linux of an Android phone, for example with `apk` or `pip`. The home directory moves when Linux is
+  installed again, and the old system is deleted then.
+- The WebSocket of version 1, but for `connect` and `chat.send`, which [go on](openclaw.md#programs-made-for-version-1).
 - What was installed in the Linux of an iPhone. Version 1 had one for another processor. The files of its machine are
   deleted at the first start, and Linux is installed again when the user wants it. Its home directory and the files it
   shared with the app then move to `flutterclaw-1` in the home of `default` (`OldSandbox.swift`).
@@ -247,7 +315,9 @@ The importers run once more, into a home beside the real one, and only these pie
 | Rules, watchers, places | their agent is still there. They are paused when there are too many routines or places already |
 | The heartbeat, and routines with a day and a weekday | 2.0.0 had paused the routine, and nobody has changed it |
 | Conversations on WhatsApp under the number of the person | version 1 knew it |
-| Results of a routine to a messenger | nobody has changed the routine, and still only the user can write there. For WhatsApp, which 2.0.0 did not have, they wait (`migration.results` in `state.db`) until it is set up, with the old link or a new one, and somebody can write there. Then the same holds |
+| Results of a routine to a messenger | nobody has changed the routine, and it is the same bot or number. [Which chat](#where-results-of-routines-go) depends on who may write now. For WhatsApp, which 2.0.0 did not have, they wait until it is set up, with the old link or a new one, and somebody can write there |
+| Who wrote [where everybody could](#where-everybody-could-write) | it is the same bot or number, there is no fixed list, and the user has not said who they are. The only one is let in if nobody else has been since, nobody was taken off the list, and they were not turned down |
+| The address of a Signal server with a name and a password | 2.0.0 had left it out, and nobody has entered another one or another number since. Signal is turned on again if it was on |
 | Services that are programs | no service has their name. They wait for consent |
 | Services that 2.0.0 had turned off: with headers, with a key in the address, without encryption | it had said so, and they are still off and at the same address, whatever stood behind its question mark. They become what the migration above makes of them, with everything that belongs to their name. A token that the user has entered since stays |
 | Services that 2.0.0 had left out because of an `@` in the address | it had said so, no service has their name, and none that has ever answered is at the same address |
@@ -272,13 +342,21 @@ What the user has done with 2.0.0 counts more. Nothing that they changed or dele
 nothing, nor does a messenger that was removed or has another bot. What acts by itself comes neither freer nor stricter than with
 the migration above.
 
+Conversations on Telegram, Discord, Slack and Signal need nothing of this. They go on [with the next message](#telegram-discord-slack-and-signal),
+whichever version brought them over. But what happened with 2.0.0 stays:
+
+- A conversation that began with it, because the old one was not found, does not become one with the old one. The newer one goes on.
+- Results that were in the app instead of a messenger are not sent there afterwards.
+- What somebody wrote where 2.0.0 did not answer, such as in a channel of Discord, was not kept and gets no answer.
+- Whoever was turned down when it asked about them stays out, also if it was the user. The page of the messenger can add them.
+
 Four things of the migration above do not come:
 
 - A single date that was over when 2.0.0 came stays paused. It is too long ago now.
 - `energy.mode` stays as it is. The usual value already means all the time once there is an agent and an account, and
   "only while the app is open" would take it away from messengers that 2.0.0 kept connected.
 - A messenger that was open to everybody goes on asking about new people. Nothing opens to strangers without a word.
-- Plugins and the new chats of Signal are not mentioned: the user knows by now.
+- Plugins are not mentioned: the user knows by now.
 
 The app can end at any point:
 

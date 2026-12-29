@@ -179,6 +179,33 @@ class WordsVi extends Words {
   String get accountsDefaultSaved => 'Đã đổi mô hình mặc định';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Dùng cho mọi trợ lý không có mô hình riêng. $count trợ lý có mô hình riêng.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return 'Dùng $model cho mọi trợ lý?';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return 'Có mô hình riêng: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'Dùng cho tất cả';
+
+  @override
+  String get accountsForAllNo => 'Chỉ mặc định';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'Mô hình mặc định là của $company, hiện không còn được kết nối.';
   }
@@ -12635,6 +12662,14 @@ class WordsVi extends Words {
       'Trợ lý và đoạn chat từ phiên bản 1 chưa được chuyển. Sau bước này, tất cả sẽ mất vĩnh viễn.';
 
   @override
+  String get settingsStorageOldSignInsTitle =>
+      'Phiên đăng nhập đã lưu vẫn còn ở đây';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      'Chưa chuyển được các phiên đăng nhập mà trợ lý của bạn đã lưu trong trình duyệt của phiên bản 1, nên chúng chưa bị xóa. Mọi thứ khác đã được xóa. Hãy khởi động lại điện thoại rồi thử lại.';
+
+  @override
   String settingsStorageOldText(String size) {
     return 'Việc này giải phóng $size. Những gì chưa chuyển được sẽ mất vĩnh viễn, và phiên bản cũ của ứng dụng không đọc được dữ liệu của bạn nữa.';
   }
@@ -12923,6 +12958,9 @@ class WordsVi extends Words {
   @override
   String get settingsAboutLine =>
       'Trợ lý của bạn, trên điện thoại này và ở bất cứ nơi nào khác.';
+
+  @override
+  String get settingsAboutWebsite => 'Trang web';
 
   @override
   String get settingsAboutSource => 'Mã nguồn';
@@ -14264,12 +14302,6 @@ class WordsVi extends Words {
 
   @override
   String get welcomeNotePluginsAbout => 'Giờ kỹ năng và dịch vụ làm việc này.';
-
-  @override
-  String get welcomeNoteSignal => 'Tin nhắn Signal mới sẽ mở đoạn chat mới';
-
-  @override
-  String get welcomeNoteSignalAbout => 'Các đoạn chat cũ vẫn còn để đọc.';
 
   @override
   String get welcomeNoteAppleLinux => 'Phải cài lại Linux';

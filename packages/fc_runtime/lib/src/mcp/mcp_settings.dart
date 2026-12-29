@@ -28,6 +28,10 @@ final class McpSettings {
   final Kernel _kernel;
   late final McpAddresses addresses = McpAddresses(_kernel, this);
 
+  /// Around everything that reads a server and then changes it. A change that
+  /// is undone would take the secrets of another one with it.
+  final Mutex lock = Mutex();
+
   JsonMap? _entryOf(String name) =>
       asJsonMap(_kernel.config.value('mcp_servers'))?.object(name);
 
@@ -119,12 +123,12 @@ final class McpSettings {
                   .contains('$_waiting${identityOf(server)}')),
   };
 
-  Future<String?> _tokenFor(McpServer server) async => hasCredential(server)
-      ? heldFor(
-          await _kernel.host.secrets.read(_secretOf(server.name)),
-          originOf(server),
-        )
-      : null;
+  Future<String?> _tokenFor(McpServer server) async {
+    if (!hasCredential(server)) return null;
+    final entry = await _kernel.host.secrets.read(_secretOf(server.name));
+    // It may be the one of another server by now. The note changes first.
+    return hasCredential(server) ? heldFor(entry, originOf(server)) : null;
+  }
 
   /// The headers with secrets for a request to [server].
   Future<Map<String, String>> credentialsFor(McpServer server) async {
@@ -214,8 +218,11 @@ final class McpSettings {
 
   /// The headers the owner gave for [server], with names in lower case.
   Future<Map<String, String>> headersFor(McpServer server) async {
-    if (server.url == null || server.headers.isEmpty) return const {};
-    final entry = await _kernel.host.secrets.read(headersSecretOf(server.name));
+    final McpServer(:name, :url) = server;
+    // Not `server.headers`: a connection may know the server as it was.
+    if (url == null || _headersOf(name, url).isEmpty) return const {};
+    final entry = await _kernel.host.secrets.read(headersSecretOf(name));
+    if (_headersOf(name, url).isEmpty) return const {};
     final json = tryDecodeJsonObject(heldFor(entry, originOf(server)) ?? '');
     return {
       for (final MapEntry(:key, :value) in (json ?? const {}).entries)

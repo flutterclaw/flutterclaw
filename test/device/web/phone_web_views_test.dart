@@ -57,6 +57,22 @@ void main() {
     proxy: _proxy,
   );
 
+  test('questions of our scripts are answered at once, shown or not', () async {
+    final view = await create().open(
+      allows: (_) async => true,
+      proxy: _proxy,
+      answers: (question) => question == 'ours' ? 'yes' : null,
+    );
+    final listener = engine.pages.single.listener;
+    expect(listener.answerTo('ours'), 'yes');
+    expect(listener.answerTo('Your name?'), isNull);
+    show = (_, _) async => listener.answerTo('ours') == 'yes';
+    expect(
+      await view.letUserContinue(askedBy: 'Kay', reason: 'Sign in'),
+      isTrue,
+    );
+  });
+
   group('Going somewhere', () {
     test('asks first', () async {
       final view = await open(create());

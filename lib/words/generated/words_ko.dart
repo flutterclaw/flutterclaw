@@ -170,6 +170,32 @@ class WordsKo extends Words {
   String get accountsDefaultSaved => '기본 모델을 변경했어요';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '전용 모델이 없는 모든 에이전트가 사용해요. 에이전트 $count개는 전용 모델이 있어요.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return '모든 에이전트에 $model 모델을 사용할까요?';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return '전용 모델이 있는 에이전트: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => '모두에 사용';
+
+  @override
+  String get accountsForAllNo => '기본 모델만';
+
+  @override
   String accountsDefaultGone(String company) {
     return '기본 모델을 제공하는 $company에 더 이상 연결되어 있지 않아요.';
   }
@@ -12323,6 +12349,13 @@ class WordsKo extends Words {
       '버전 1의 에이전트와 채팅을 아직 옮기지 않았어요. 삭제하면 완전히 사라져요.';
 
   @override
+  String get settingsStorageOldSignInsTitle => '저장한 로그인이 아직 남아 있어요';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      '에이전트들이 버전 1의 브라우저에 저장한 로그인을 아직 옮기지 못해서 삭제하지 않았어요. 나머지는 모두 삭제했어요. 휴대폰을 다시 시작한 뒤 다시 시도해 주세요.';
+
+  @override
   String settingsStorageOldText(String size) {
     return '저장 공간 $size가 확보돼요. 옮기지 못한 것은 완전히 사라지고, 이전 버전의 앱은 내 데이터를 더 이상 읽을 수 없어요.';
   }
@@ -12603,6 +12636,9 @@ class WordsKo extends Words {
 
   @override
   String get settingsAboutLine => '이 휴대폰에 있든 다른 곳에 있든, 나의 에이전트.';
+
+  @override
+  String get settingsAboutWebsite => '웹사이트';
 
   @override
   String get settingsAboutSource => '소스 코드';
@@ -13900,12 +13936,6 @@ class WordsKo extends Words {
 
   @override
   String get welcomeNotePluginsAbout => '이제 스킬과 서비스가 그 일을 해요.';
-
-  @override
-  String get welcomeNoteSignal => '새 Signal 메시지는 새 채팅으로 시작돼요';
-
-  @override
-  String get welcomeNoteSignalAbout => '이전 채팅은 계속 읽을 수 있어요.';
 
   @override
   String get welcomeNoteAppleLinux => 'Linux를 다시 설치해야 해요';

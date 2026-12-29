@@ -483,6 +483,11 @@
     "description": "Second paragraph before the data of version 1 is deleted. it: that data"
   },
   "settingsStorageOldLoseText": "Your agents and chats from version 1 have not been moved. After this, they are lost for good.",
+  "settingsStorageOldSignInsTitle": "Saved sign-ins are still here",
+  "settingsStorageOldSignIns": "The sign-ins that your agents had saved in the browser of version 1 could not be moved yet, so they were not deleted. Everything else is gone. Restart your phone and try again.",
+  "@settingsStorageOldSignIns": {
+    "description": "After settingsStorageOldDelete. The sign-ins are those to websites, in the browser of the agents"
+  },
   "settingsStorageOldText": "This frees {size}. What could not be moved is then lost for good, and the old version of the app can’t read your data any more.",
   "@settingsStorageOldText": {
     "description": "size such as 42 MB",
@@ -694,6 +699,8 @@
     }
   },
   "settingsAboutLine": "Your agents, on this phone and wherever they live.",
+  "settingsAboutWebsite": "Website",
+  "@settingsAboutWebsite": {"description": "Row that opens the website of the app"},
   "settingsAboutSource": "Source code",
   "settingsAboutLicenses": "Licenses",
   "settingsAboutThanks": "With thanks to",
