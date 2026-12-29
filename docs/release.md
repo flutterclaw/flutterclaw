@@ -227,7 +227,7 @@ Texts to paste. Each says what the app really does; change them with the app.
 **Accessibility service**
 
 ```text
-FlutterClaw is an AI assistant that runs on the phone. With the accessibility service, an assistant does in other apps what its user asks for, such as opening an app, reading what is there, tapping and typing. The user turns the service on in the settings, after a page that explains it, and allows each app by name. A bar shows which assistant works, with a button to stop it, and touching the screen pauses it. Paying, and writing to somebody new, is asked each time. Passwords, password managers, payment apps and the permission dialogs of the system are off limits. Texts and pictures of the screen go only to the AI provider that the user has chosen, while a task runs. The app is not made only for people with disabilities, and says so (isAccessibilityTool is false).
+FlutterClaw is an AI assistant that runs on the phone. With the accessibility service, an assistant does in other apps what its user asks for, such as opening an app, reading what is there, tapping and typing. The user turns the service on in the settings, after a page that explains it, and allows each app by name. A bar shows which assistant works, with a button to stop it, and touching the screen pauses it. Paying, and writing to somebody new, is asked each time. Apps about money, passwords, permissions and installing are allowed by name on the phone itself, and each step there that pays, installs, removes, gives a permission or shows a secret is asked each time. The assistant cannot use this app itself or the lock of the phone. Texts and pictures of the screen go only to the AI provider that the user has chosen, while a task runs. The app is not made only for people with disabilities, and says so (isAccessibilityTool is false).
 ```
 
 Video: **Settings → What agents can use → Use other apps**, the switch in the settings, *Try it*, the card, the bar and *Stop*.
@@ -235,7 +235,7 @@ Video: **Settings → What agents can use → Use other apps**, the switch in th
 **All apps (QUERY_ALL_PACKAGES)**
 
 ```text
-The assistant opens and operates the apps that its user names, whichever they are, so it has to find any app on the phone by its name. The app also refuses to operate password managers, payment and banking apps, and has to recognize them. The list is read when an assistant needs it. It is not used for advertising or analytics and not sold.
+The assistant opens and operates the apps that its user names, whichever they are, so it has to find any app on the phone by its name. For password managers, payment and banking apps the user gets a warning of its own before they allow one, so the app has to recognize them. The list is read when an assistant needs it. It is not used for advertising or analytics and not sold.
 ```
 
 **Location in the background**

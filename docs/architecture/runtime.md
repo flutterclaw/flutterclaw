@@ -298,7 +298,10 @@ or that it can run next to other calls. The platform is told when a turn that us
 its tools has ended, so that it can close what it opened. It is also told while the user is asked
 anything, and says whom an agent on its screen could reach (`ScreenReach`): both decide who may answer, see
 *The screen of the phone* in [security.md](security.md). A request can cover several things of the same kind, such as apps, and the
-answer is kept for each of them (`ToolActionSummary.grants`).
+answer is kept for each of them (`ToolActionSummary.grants`). An action can be asked about each time
+(`HostTool.askedEachTime`), and a card can say that only the user at this phone decides
+(`ToolActionSummary.isDecidedOnPhone`); then nothing else stands in for them. An action that needs a password
+the user wrote gets it from the runtime (`HostTool.wordsOfUser`), so that no call holds it.
 
 A tool that opens web addresses says which ones are in its arguments (`OpensAddresses`; for
 a tool of the platform `addressArgument` and `pageTextArgument`). Without that, nobody is
@@ -439,7 +442,8 @@ Fields with * are our own; clients of Hermes ignore them.
 Telegram". The tool says how far it reaches, and one recipient, site or app never
 covers another. The rule `web_address` for a site is shared by all tools that open web
 addresses. `ToolService.allowInRoutine` stores a rule for one routine instead,
-which covers all a tool does there. It ends with the routine and, for a tool of an
+which covers all a tool does there. With `apps` and `people` in `cronjob_manage` the card of the routine
+asks for the apps it uses on the screen, and the answer is kept for each of them. It ends with the routine and, for a tool of an
 MCP server, when the server describes it differently. When an agent changes the task
 of such a routine, the user is asked again. Some actions have no "always" at all, such as deleting an event or
 answering a notification. Rules are listed on the page of the agent, under *When it asks*, and can be taken back

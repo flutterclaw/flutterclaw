@@ -39,7 +39,10 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - **Other apps on your phone** (Android). One card allows a task the apps it needs. An agent opens them, reads, taps,
   types, scrolls and drags, takes up to 12 steps at once, and works from a picture where an app says nothing about itself. You
   watch, it stops when you touch the screen, and a bar asks you what only you can answer. It also works when you write from a
-  messenger, and in routines for the apps you name.
+  messenger, and in routines for the apps you name. Banks, password managers, stores, permissions and terminals are up to you:
+  you allow each by name on the phone, and are still asked each time before something is paid, installed, removed, given a right
+  or uncovered. Only FlutterClaw itself and the lock of the phone are for no agent. A password that you write in a
+  message can be typed without appearing anywhere else. A phone that answers all the time switches its screen on for this.
 - **Memory and skills** that can be read, changed and turned off one by one. Before a long chat is summarized, the agent keeps
   what matters later. Skills from ClawHub and GitHub are checked before
   they are installed. Deleted agents, skills and files stay in the trash for 30 days.
