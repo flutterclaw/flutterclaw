@@ -61,6 +61,19 @@ final class _FullSystem implements NativeSystem {
   Object? noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
+/// Its switch is on, and the service is not there.
+final class _Unconnected implements NativePosted {
+  @override
+  Future<PostedAccess> access() async => PostedAccess.on;
+
+  @override
+  Future<List<native.PostedNotice>> list() async =>
+      throw const NativeException(NativeErrorCode.off, '');
+
+  @override
+  Object? noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
 void main() {
   final messenger =
       TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
@@ -95,6 +108,20 @@ void main() {
     final [first, second] = await PhonePostedNotices(fake.posted).list();
     expect((first.key, first.app), ('b', 'com.example.mail'));
     expect((second.app, second.postedAt.millisecondsSinceEpoch), ('Mail', 1));
+  });
+
+  test('Android has not connected what the user switched on', () async {
+    final notices = PhonePostedNotices(_Unconnected());
+    await expectLater(
+      notices.list(),
+      throwsA(
+        isA<PhoneUnavailable>().having(
+          (it) => it.message,
+          'message',
+          contains('off and on again'),
+        ),
+      ),
+    );
   });
 
   group('Messages', () {

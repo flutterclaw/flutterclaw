@@ -135,12 +135,14 @@ internal class FcNative private constructor(private val context: Context) {
     private val conversations = Conversations(shortcuts)
     val notices = Notices(context, channels, conversations, openIntents)
     val runs = Runs(context, main, channels, conversations, openIntents, serviceNotice)
-    val posted = Posted(context, main)
 
     val places = Places(settings, permissions, calls, SystemFences(context))
 
     private val sandbox = Sandbox(context, network)
     private val screen = (context as? ScreenProvider)?.screen
+
+    /** Android also lets an app open others whose accessibility service is on. */
+    val posted = Posted(context, main) { ui.isForeground || screen?.access() == ScreenAccess.ON }
     private val info = PhoneInfo(
         context,
         hasSandbox = sandbox.isIncluded,

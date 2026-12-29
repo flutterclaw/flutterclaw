@@ -41,7 +41,12 @@ internal object TouchMark {
             x = at.x - side / 2
             y = at.y - side / 2
         }
-        windows.addView(mark, place)
+        try {
+            windows.addView(mark, place)
+        } catch (_: WindowManager.BadTokenException) {
+            // The service is about to end. The touch itself is done and must not count as failed.
+            return
+        }
         mark.animate().scaleX(1f).scaleY(1f).alpha(0f).setDuration(MILLIS)
             .withEndAction { windows.removeViewImmediate(mark) }
     }
