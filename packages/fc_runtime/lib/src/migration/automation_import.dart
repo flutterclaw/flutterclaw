@@ -1,6 +1,7 @@
 import 'package:fc_core/fc_core.dart';
 
 import '../api/cron.dart';
+import '../services/cron/local_cron_triggers.dart';
 import 'agent_import.dart';
 import 'legacy_automation.dart';
 import 'legacy_files.dart';
@@ -19,6 +20,9 @@ final class AutomationImport {
   final LegacyFiles _files;
   final RoutineWriter _writer;
   final MigrationJournal _journal;
+
+  /// How many places the phone will watch.
+  int _places = 0;
 
   /// Only the rules of the active agent ran, so the others are [isDormant].
   Future<void> run(PlannedAgent agent, {required bool isDormant}) async {
@@ -131,10 +135,12 @@ final class AutomationImport {
     var problem = issue;
     if (prompt.isEmpty || prompt.length > RoutineWriter.maxPrompt) {
       problem = RoutineIssue.task;
-    } else if (_writer.isFull) {
+    } else if (_writer.isFull ||
+        trigger is PlaceCrossed && _places >= LocalCronTriggers.maxPlaces) {
       problem = RoutineIssue.tooMany;
     }
     final isActive = wasOn && problem == null;
+    if (isActive && trigger is PlaceCrossed) _places++;
     final job = _writer.save(
       legacyId: legacyId,
       agentId: agent.id,

@@ -133,6 +133,34 @@ void main() {
     expect(notices(MigrationNoticeKind.placeNeedsPermission), hasLength(3));
   });
 
+  test('no more places wait than the phone can watch', () async {
+    write('a1', 'geofence/fences.json', [
+      for (var i = 0; i < 11; i++)
+        {
+          'id': 'f${10 + i}',
+          'name': 'Place $i',
+          'latitude': 50 + i,
+          'longitude': 13.4,
+          'radius_meters': 200,
+          'enabled': true,
+        },
+    ]);
+    write('a1', 'automation/rules.json', [
+      for (var i = 0; i < 11; i++)
+        rule('r$i', 'Note it', type: 'geofence', source: 'f${10 + i}'),
+    ]);
+    final jobs = await update();
+    expect(jobs, hasLength(22));
+    expect(
+      jobs.values.where((job) => job.state == CronJobState.active),
+      hasLength(20),
+    );
+    expect(notices(MigrationNoticeKind.routinePaused), [
+      {'job': 'r10', 'agent': jobs['r10']!.agentId, 'reason': 'tooMany'},
+      {'job': 'r10-2', 'agent': jobs['r10']!.agentId, 'reason': 'tooMany'},
+    ]);
+  });
+
   test('what only noted things is paused, and the user is told', () async {
     write('a1', 'watcher/watchers.json', [
       watcher('w1', 'https://example.com/'),
