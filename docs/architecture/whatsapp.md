@@ -61,8 +61,10 @@ They are encrypted with the text, so the server cannot see it. Programs that are
 such mark.
 
 The receipt says that a message arrived on an inactive device. This device never says that it
-is available, because the phone of the owner would stop to ring. Whether people hear that
-something was read depends on the privacy settings of the account as well.
+is available, because the phone of the owner would stop to ring. It says once in each connection
+that it is *unavailable*, together with the name of the owner: without that some people see no name
+next to what the agent writes. The name comes with the messages that the owner writes on the phone.
+Whether people hear that something was read depends on the privacy settings of the account as well.
 
 The inbox and the messages that were sent are encrypted on the disk like the keys. What a reply
 quotes is only kept in memory, for the last 400 messages.
@@ -79,8 +81,9 @@ number when it is known, and the other name as an alias.
 Each device of the other side and each other device of the owner gets its own copy, in groups
 only the key of the group. The hash of all devices that the server has comes with its answer. If it is
 another one, the list of devices or members is forgotten and asked for again with the next
-message. Otherwise a list of devices is good for an hour and a group for a day, and a
-notification ends both at once.
+message. If the server still says the same after that, it is not asked for once more, or each
+message would cost these questions. Otherwise a list of devices is good for an hour and a group
+for a day, and a notification ends both at once.
 
 When somebody leaves a group, its key is made anew before the next message.
 
@@ -93,7 +96,7 @@ has to write to that person once with WhatsApp itself.
 | | Limit |
 |---|---|
 | We ask for a message again | 5 times, and not after 14 days. From the second time on, or without a session, with new keys |
-| Somebody asks us | 5 times for each message and device, and only a device of somebody the message was for |
+| Somebody asks us | 5 times for each message and device, at most 100 messages at once, and only a device of somebody the message was for |
 
 Anything else that somebody asks for is not answered, and changes no session.
 
@@ -111,13 +114,41 @@ Files that are sent are encrypted before they leave the phone, with a key of the
 - Edited and deleted messages are not followed, and none are edited or deleted.
 - A file that WhatsApp has deleted is gone. The phone of the sender is not asked for it.
 - The *reporting token*, with which people can prove to WhatsApp what they report, is not
-  sent.
+  sent. The sources disagree about how it is made, and Baileys leaves it out of most messages
+  because it makes it of the padded bytes. Messages without one arrive.
+- What an official client sends besides messages: questions about experiments and blocked people,
+  numbers for statistics, and the index that lets a video start before it is complete.
 - Calls, status updates, channels and communities.
 
 ## Tests
 
 `FakeWhatsAppServer` in `testing.dart` speaks the protocol, with phones that link and
 encrypt. Several real clients can talk to each other through it, and
-`fc_daemon/test/whatsapp_end_to_end_test.dart` runs a whole agent behind one. The fake was
-written from the same knowledge as the client, so it cannot notice where both are wrong: that
-takes a real number, see [device-checks.md](../device-checks.md).
+`fc_daemon/test/whatsapp_end_to_end_test.dart` runs a whole agent behind one.
+
+The fake was written from the same knowledge as the client, so it cannot notice where both are
+wrong. Three things look past it:
+
+- `test/vectors` and `test/conformance/functions.json` hold bytes that Baileys made from fixed
+  input: stanzas, messages, link codes, sign in, files.
+- `test/conformance/exchange.json` holds what Baileys itself sends in some twenty situations, from linking
+  to a lost key of a group. `exchange_test.dart` puts our client into the same situations and
+  compares the stanzas. Each difference that is meant has its reason there.
+- `dart run tool/reach.dart` goes to the real server with new keys, checks who it is, and waits for
+  the first picture to scan. It needs no account and links nothing. Run it rarely.
+
+What only a real number can show is in [device-checks.md](../device-checks.md).
+
+For a new version of Baileys, make both files again. Install it with `npm install --ignore-scripts` in a
+directory of its own, and keep it off the network while it runs, for example with `unshare -n`
+and the loopback device switched on. `UPSTREAM` is the `file://` address of its `lib` directory, with
+a slash at the end:
+
+```bash
+cd packages/fc_whatsapp
+node test/conformance/upstream/functions.mjs test/conformance/functions.json
+dart run test/conformance/upstream/record.dart test/conformance/exchange.json
+```
+
+`record.dart` lets Baileys, our client and the phones of the fake talk to each other, and fails if one
+of them does not understand another.
