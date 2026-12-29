@@ -110,7 +110,8 @@ class Walker(private val companion: String?) {
                 else device.setOrientationPortrait()
             "leave" -> leave()
             "return" -> shell("am start -n $APP/.MainActivity")
-            "kill" -> shell("run-as $APP kill -9 ${shell("pidof $APP").trim()}")
+            // The images of the emulator have this. `run-as` is for debug builds only.
+            "kill" -> shell("su 0 kill -9 ${shell("pidof $APP").trim()}")
             "link" -> shell("am start -a android.intent.action.VIEW -d $argument")
             "allow" -> tap(argument)
             "allow-if-asked" -> if (look(argument) != null) tap(argument)

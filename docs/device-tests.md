@@ -12,7 +12,8 @@ There are four journeys in `test/devices`:
   large text and in a large window. Look at its pictures after a change of the design. The iPad shows a sheet beside the
   sidebar in light (`ios-ipad`) and in dark (`ios-ipad-dark`): the system dims the one half and Flutter the other.
 - **`app.journey`** uses the app as it is, from the first start on: account, chat, permission, a kill in the middle of an
-  answer, an agent that uses another app, and clients of Hermes and OpenClaw that connect to the phone. `companion.dart` plays the model and the other computers.
+  answer, an agent that uses another app, and clients of Hermes and OpenClaw that connect to the phone. `companion.dart` plays the
+  model and the other computers. On the newer of the two versions of Android it is the app as people get it, a release build.
 - **`moving.journey`** starts it for the first time on a phone with the data of version 1, which `old_home.dart` writes: what has
   arrived, which account is the user's own, and an old chat that goes on.
 - **`whatsapp.journey`** links the app as people get it to the real WhatsApp, until its servers have sent the code that somebody

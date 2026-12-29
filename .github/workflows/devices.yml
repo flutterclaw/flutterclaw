@@ -116,13 +116,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # An older one as well: it has bugs and pages of the settings of its own.
-        api: [36, 34]
+        include:
+          # The app as people get it.
+          - api: 36
+            mode: release
+          # An older one as well: it has bugs and pages of the settings of its own. A debug build says in the log of
+          # the system what nobody has caught.
+          - api: 34
+            mode: debug
     concurrency:
       group: devices-android-app-${{ matrix.api }}-${{ github.ref }}
       cancel-in-progress: false
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
+    env:
+      MODE: ${{ matrix.mode }}
+      ORG_GRADLE_PROJECT_allowDebugSigning: "true"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6

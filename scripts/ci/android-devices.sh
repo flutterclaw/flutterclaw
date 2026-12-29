@@ -215,13 +215,22 @@ real() {
   return $failed
 }
 
-# The data of version 1, where version 1 kept it.
+# The data of version 1, where version 1 kept it. Only root can put it there: `run-as` is for debug builds.
 bring_old_home() {
+  local data=/data/data/$app owner label
   rm -rf build/old-home
   dart run test/devices/old_home.dart build/old-home http://10.0.2.2:8811/v1
-  adb shell run-as "$app" mkdir -p app_flutter
-  tar -C build/old-home -c flutterclaw | adb exec-in run-as "$app" tar -x -C app_flutter
-  adb shell run-as "$app" ls app_flutter/flutterclaw/config.json
+  adb root
+  adb wait-for-device
+  owner=$(adb shell stat -c %u "$data" | tr -d '\r')
+  label=$(adb shell stat -c %C "$data" | tr -d '\r')
+  adb shell mkdir -p "$data/app_flutter"
+  tar -C build/old-home -c flutterclaw | adb exec-in tar -x -C "$data/app_flutter"
+  adb shell chown -R "$owner:$owner" "$data/app_flutter"
+  adb shell chcon -R "$label" "$data/app_flutter"
+  adb shell ls "$data/app_flutter/flutterclaw/config.json"
+  adb unroot
+  adb wait-for-device
 }
 
 "$@"
