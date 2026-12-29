@@ -448,6 +448,36 @@ abstract class Words {
   /// **'Default model changed'**
   String get accountsDefaultSaved;
 
+  /// Below “Default model”, when some agents have another model. count is how many agents have a model of their own
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Used by every agent that has no model of its own. {count} agent has one.} other{Used by every agent that has no model of its own. {count} agents have one.}}'**
+  String accountsDefaultOthers(int count);
+
+  /// Question after the default model was changed, when some agents have another model of their own
+  ///
+  /// In en, this message translates to:
+  /// **'Use {model} for all agents?'**
+  String accountsForAll(String model);
+
+  /// Below “Use some-model for all agents?”. agents is a list of the names of one or more agents
+  ///
+  /// In en, this message translates to:
+  /// **'With a model of their own: {agents}'**
+  String accountsForAllText(String agents);
+
+  /// Button: the agents with a model of their own use the default model from now on
+  ///
+  /// In en, this message translates to:
+  /// **'Use for all'**
+  String get accountsForAllYes;
+
+  /// Button: only the default model is changed, and the agents with a model of their own keep it
+  ///
+  /// In en, this message translates to:
+  /// **'Only the default'**
+  String get accountsForAllNo;
+
   /// company is, here and in all texts of this file, the name of an AI provider such as OpenAI, or of a server that the user named
   ///
   /// In en, this message translates to:
@@ -20823,6 +20853,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Your agents, on this phone and wherever they live.'**
   String get settingsAboutLine;
+
+  /// Row that opens the website of the app
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get settingsAboutWebsite;
 
   /// No description provided for @settingsAboutSource.
   ///

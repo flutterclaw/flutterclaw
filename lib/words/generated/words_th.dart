@@ -173,6 +173,33 @@ class WordsTh extends Words {
   String get accountsDefaultSaved => 'เปลี่ยนโมเดลเริ่มต้นแล้ว';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'ใช้กับเอเจนต์ทุกตัวที่ไม่มีโมเดลของตัวเอง มี $count เอเจนต์ที่มีโมเดลของตัวเอง',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return 'ใช้ $model กับเอเจนต์ทุกตัวไหม';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return 'มีโมเดลของตัวเอง: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'ใช้กับทุกตัว';
+
+  @override
+  String get accountsForAllNo => 'เฉพาะค่าเริ่มต้น';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'โมเดลเริ่มต้นเป็นของ $company ซึ่งไม่ได้เชื่อมต่อแล้ว';
   }
@@ -12843,6 +12870,9 @@ class WordsTh extends Words {
   @override
   String get settingsAboutLine =>
       'เอเจนต์ของคุณ บนโทรศัพท์เครื่องนี้และทุกที่ที่เอเจนต์อยู่';
+
+  @override
+  String get settingsAboutWebsite => 'เว็บไซต์';
 
   @override
   String get settingsAboutSource => 'ซอร์สโค้ด';

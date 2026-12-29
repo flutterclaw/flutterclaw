@@ -269,6 +269,7 @@
   "settingsLogError": "Chyba",
   "settingsAboutVersion": "Verze {version} ({build})",
   "settingsAboutLine": "Vaši agenti, v tomto telefonu i kdekoli jinde.",
+  "settingsAboutWebsite": "Webové stránky",
   "settingsAboutSource": "Zdrojový kód",
   "settingsAboutLicenses": "Licence",
   "settingsAboutThanks": "Poděkování",

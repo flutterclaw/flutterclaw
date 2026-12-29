@@ -44,7 +44,8 @@ class ConnectedPage extends ConsumerWidget {
 
   Widget _page(BuildContext context, WidgetRef ref, List<ModelInfo> offered) {
     final words = context.words;
-    final accounts = ref.watch(thisPhoneProvider).accounts;
+    final phone = ref.watch(thisPhoneProvider);
+    final accounts = phone.accounts;
     final models = accounts.models.watch(context);
     final company = companyName(context, ref, providerId);
     final model = models.model;
@@ -66,7 +67,7 @@ class ConnectedPage extends ConsumerWidget {
         ref,
         chosen: model,
         onChosen: (next) =>
-            unawaited(saveModels(context, accounts, (now) => now.using(next))),
+            unawaited(saveModels(context, phone, (now) => now.using(next))),
       ),
     );
     return FcPage(
@@ -162,7 +163,7 @@ class ConnectedPage extends ConsumerWidget {
                   onTap: () => unawaited(
                     saveModels(
                       context,
-                      accounts,
+                      phone,
                       (now) => now.using(free.ref),
                       done: words.accountsDefaultSaved,
                     ),

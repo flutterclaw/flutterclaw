@@ -170,6 +170,32 @@ class WordsKo extends Words {
   String get accountsDefaultSaved => '기본 모델을 변경했어요';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '전용 모델이 없는 모든 에이전트가 사용해요. 에이전트 $count개는 전용 모델이 있어요.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return '모든 에이전트에 $model 모델을 사용할까요?';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return '전용 모델이 있는 에이전트: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => '모두에 사용';
+
+  @override
+  String get accountsForAllNo => '기본 모델만';
+
+  @override
   String accountsDefaultGone(String company) {
     return '기본 모델을 제공하는 $company에 더 이상 연결되어 있지 않아요.';
   }
@@ -12610,6 +12636,9 @@ class WordsKo extends Words {
 
   @override
   String get settingsAboutLine => '이 휴대폰에 있든 다른 곳에 있든, 나의 에이전트.';
+
+  @override
+  String get settingsAboutWebsite => '웹사이트';
 
   @override
   String get settingsAboutSource => '소스 코드';

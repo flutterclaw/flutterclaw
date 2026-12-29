@@ -269,6 +269,7 @@
   "settingsLogError": "Hata",
   "settingsAboutVersion": "Sürüm {version} ({build})",
   "settingsAboutLine": "Ajanlarınız, bu telefonda ve yaşadıkları her yerde.",
+  "settingsAboutWebsite": "Web sitesi",
   "settingsAboutSource": "Kaynak kodu",
   "settingsAboutLicenses": "Lisanslar",
   "settingsAboutThanks": "Teşekkürler",

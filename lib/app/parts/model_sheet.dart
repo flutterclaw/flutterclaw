@@ -150,30 +150,13 @@ class _ModelSheetState extends State<_ModelSheet> {
               ],
             ),
           ),
-        if (found.isEmpty) ...[
+        if (found.isEmpty)
           SliverToBoxAdapter(
             child: FcEmpty(
               icon: FcIcon.search,
               title: words.pickModelNone(_query.text.trim()),
             ),
           ),
-          if (typed.isNotEmpty)
-            SliverToBoxAdapter(
-              child: FcSection(
-                children: [
-                  for (final model in typed)
-                    TypedModelRow(
-                      name: model.name,
-                      company: model.providerName ?? model.provider,
-                      onTap: () {
-                        widget.onModel(model);
-                        Navigator.pop(context);
-                      },
-                    ),
-                ],
-              ),
-            ),
-        ],
         for (final MapEntry(key: provider, value: models) in providers.entries)
           FcSliverSection(
             header: provider,
@@ -189,15 +172,31 @@ class _ModelSheetState extends State<_ModelSheet> {
               },
             ),
           ),
+        if (typed.isNotEmpty)
+          SliverToBoxAdapter(
+            child: FcSection(
+              children: [
+                for (final model in typed)
+                  TypedModelRow(
+                    name: model.name,
+                    company: model.providerName ?? model.provider,
+                    onTap: () {
+                      widget.onModel(model);
+                      Navigator.pop(context);
+                    },
+                  ),
+              ],
+            ),
+          ),
         const SliverSafeArea(top: false, sliver: SliverToBoxAdapter()),
       ],
     );
   }
 }
 
-/// The model [text] names at each company of [menu], for one that a company
-/// does not list, or not yet. With the company in front, as in
-/// `openai/some-model`, only there.
+/// The model [text] names at each company of [menu], unless one of them lists
+/// it: they have models that they do not list, or not yet. With the company in
+/// front, as in `openai/some-model`, only there.
 List<ModelOption> typedModels(ModelMenu menu, String text) {
   final typed = text.trim();
   if (typed.isEmpty || typed.contains(RegExp(r'\s'))) return const [];
@@ -210,6 +209,16 @@ List<ModelOption> typedModels(ModelMenu menu, String text) {
   final named = slash < 0 ? null : companies[typed.substring(0, slash)];
   final model = named == null ? typed : typed.substring(slash + 1);
   if (model.isEmpty) return const [];
+  final wanted = model.toLowerCase();
+  final isListed = menu.options.any(
+    (option) =>
+        (named == null || option.provider == named.provider) &&
+        {
+          option.name.toLowerCase(),
+          option.id.toLowerCase(),
+        }.any((name) => name == wanted || name == '${option.provider}/$wanted'),
+  );
+  if (isListed) return const [];
   return [
     for (final like in named == null ? companies.values : [named])
       ModelOption(

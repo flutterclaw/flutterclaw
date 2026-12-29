@@ -181,6 +181,35 @@ class WordsTr extends Words {
   String get accountsDefaultSaved => 'Varsayılan model değiştirildi';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Kendi modeli olmayan her ajan bunu kullanır. $count ajanın kendi modeli var.',
+      one:
+          'Kendi modeli olmayan her ajan bunu kullanır. $count ajanın kendi modeli var.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return 'Tüm ajanlar için $model kullanılsın mı?';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return 'Kendi modeli olanlar: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'Hepsi için kullan';
+
+  @override
+  String get accountsForAllNo => 'Yalnızca varsayılan';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'Varsayılan modelin sağlayıcısı artık bağlı değil: $company.';
   }
@@ -13015,6 +13044,9 @@ class WordsTr extends Words {
   @override
   String get settingsAboutLine =>
       'Ajanlarınız, bu telefonda ve yaşadıkları her yerde.';
+
+  @override
+  String get settingsAboutWebsite => 'Web sitesi';
 
   @override
   String get settingsAboutSource => 'Kaynak kodu';

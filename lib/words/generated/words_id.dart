@@ -182,6 +182,33 @@ class WordsId extends Words {
   String get accountsDefaultSaved => 'Model bawaan diubah';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Dipakai oleh setiap agen yang tidak punya model sendiri. $count agen punya model sendiri.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return 'Pakai $model untuk semua agen?';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return 'Dengan model sendiri: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'Pakai untuk semua';
+
+  @override
+  String get accountsForAllNo => 'Hanya bawaan';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'Model bawaan berasal dari $company, yang sudah tidak terhubung.';
   }
@@ -12967,6 +12994,9 @@ class WordsId extends Words {
   @override
   String get settingsAboutLine =>
       'Agen Anda, di ponsel ini dan di mana pun mereka berada.';
+
+  @override
+  String get settingsAboutWebsite => 'Situs web';
 
   @override
   String get settingsAboutSource => 'Kode sumber';

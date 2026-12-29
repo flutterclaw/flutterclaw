@@ -45,21 +45,27 @@ class _AccountModelsState extends ConsumerState<AccountModels> {
     ];
   }
 
-  /// Companies have models that they do not list, or not yet.
+  /// The model with the name that was [typed], unless the list has it. Companies
+  /// have models that they do not list, or not yet.
   ModelRef? _typedModel(String typed) {
     final id = widget.account.id;
     final name = typed.startsWith('$id/')
         ? typed.substring(id.length + 1)
         : typed;
-    return name.isEmpty || name.contains(RegExp(r'\s'))
-        ? null
-        : ModelRef(id, name);
+    if (name.isEmpty || name.contains(RegExp(r'\s'))) return null;
+    final isListed = widget.models.any(
+      (info) => {
+        info.ref.model,
+        info.name,
+      }.any((listed) => listed?.toLowerCase() == name.toLowerCase()),
+    );
+    return isListed ? null : ModelRef(id, name);
   }
 
   void _use(ModelRef model) => unawaited(
     saveModels(
       context,
-      ref.read(thisPhoneProvider).accounts,
+      ref.read(thisPhoneProvider),
       (now) => now.using(model),
       done: context.words.accountsDefaultSaved,
     ),
@@ -72,6 +78,7 @@ class _AccountModelsState extends ConsumerState<AccountModels> {
     final chosen = accounts.models.watch(context);
     final found = _found();
     final typed = widget.query.text.trim();
+    final typedModel = _typedModel(typed);
     final ask = FcIconButton(
       icon: FcIcon.retry,
       label: words.accountsLookForModels,
@@ -97,26 +104,14 @@ class _AccountModelsState extends ConsumerState<AccountModels> {
             ),
           ),
         ),
-        if (found.isEmpty && typed.isNotEmpty) ...[
+        if (found.isEmpty && typed.isNotEmpty)
           SliverToBoxAdapter(
             child: FcEmpty(
               icon: FcIcon.search,
               title: words.pickModelNone(typed),
             ),
-          ),
-          if (_typedModel(typed) case final model?)
-            SliverToBoxAdapter(
-              child: FcSection(
-                children: [
-                  TypedModelRow(
-                    name: model.model,
-                    company: widget.account.name,
-                    onTap: () => _use(model),
-                  ),
-                ],
-              ),
-            ),
-        ] else if (found.isEmpty)
+          )
+        else if (found.isEmpty)
           SliverToBoxAdapter(
             child: FcSection(
               header: words.accountsModels,
@@ -147,6 +142,18 @@ class _AccountModelsState extends ConsumerState<AccountModels> {
                 onTap: () => _use(model.ref),
               );
             },
+          ),
+        if (typedModel != null)
+          SliverToBoxAdapter(
+            child: FcSection(
+              children: [
+                TypedModelRow(
+                  name: typedModel.model,
+                  company: widget.account.name,
+                  onTap: () => _use(typedModel),
+                ),
+              ],
+            ),
           ),
       ],
     );

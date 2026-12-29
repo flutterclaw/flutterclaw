@@ -176,6 +176,35 @@ class WordsHi extends Words {
   String get accountsDefaultSaved => 'डिफ़ॉल्ट मॉडल बदल दिया गया';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'हर वह एजेंट इसे इस्तेमाल करता है जिसका अपना कोई मॉडल नहीं है। $count एजेंटों का अपना मॉडल है।',
+      one:
+          'हर वह एजेंट इसे इस्तेमाल करता है जिसका अपना कोई मॉडल नहीं है। $count एजेंट का अपना मॉडल है।',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return 'क्या सभी एजेंटों के लिए $model इस्तेमाल करें?';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return 'जिनका अपना मॉडल है: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'सभी के लिए इस्तेमाल करें';
+
+  @override
+  String get accountsForAllNo => 'सिर्फ़ डिफ़ॉल्ट';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'डिफ़ॉल्ट मॉडल $company का है, जो अब कनेक्ट नहीं है।';
   }
@@ -12994,6 +13023,9 @@ class WordsHi extends Words {
   @override
   String get settingsAboutLine =>
       'आपके एजेंट, इस फ़ोन पर और जहाँ भी वे रहते हैं।';
+
+  @override
+  String get settingsAboutWebsite => 'वेबसाइट';
 
   @override
   String get settingsAboutSource => 'सोर्स कोड';

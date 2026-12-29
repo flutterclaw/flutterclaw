@@ -269,6 +269,7 @@
   "settingsLogError": "خطأ",
   "settingsAboutVersion": "الإصدار {version} ({build})",
   "settingsAboutLine": "وكلاؤك، على هذا الهاتف وأينما كانوا.",
+  "settingsAboutWebsite": "الموقع الإلكتروني",
   "settingsAboutSource": "الشيفرة المصدرية",
   "settingsAboutLicenses": "التراخيص",
   "settingsAboutThanks": "مع الشكر إلى",

@@ -183,6 +183,39 @@ class WordsRu extends Words {
   String get accountsDefaultSaved => 'Модель по умолчанию изменена';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Её использует каждый агент, у которого нет своей модели. Своя есть у $count агента.',
+      many:
+          'Её использует каждый агент, у которого нет своей модели. Своя есть у $count агентов.',
+      few:
+          'Её использует каждый агент, у которого нет своей модели. Своя есть у $count агентов.',
+      one:
+          'Её использует каждый агент, у которого нет своей модели. Своя есть у $count агента.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return 'Использовать $model для всех агентов?';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return 'Со своей моделью: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'Использовать для всех';
+
+  @override
+  String get accountsForAllNo => 'Только по умолчанию';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'Модель по умолчанию предоставляет $company, а этот провайдер больше не подключён.';
   }
@@ -13148,6 +13181,9 @@ class WordsRu extends Words {
   @override
   String get settingsAboutLine =>
       'Ваши агенты — на этом телефоне и там, где они живут.';
+
+  @override
+  String get settingsAboutWebsite => 'Сайт';
 
   @override
   String get settingsAboutSource => 'Исходный код';

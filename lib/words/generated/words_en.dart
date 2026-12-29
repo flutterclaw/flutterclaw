@@ -175,6 +175,35 @@ class WordsEn extends Words {
   String get accountsDefaultSaved => 'Default model changed';
 
   @override
+  String accountsDefaultOthers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Used by every agent that has no model of its own. $count agents have one.',
+      one:
+          'Used by every agent that has no model of its own. $count agent has one.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String accountsForAll(String model) {
+    return 'Use $model for all agents?';
+  }
+
+  @override
+  String accountsForAllText(String agents) {
+    return 'With a model of their own: $agents';
+  }
+
+  @override
+  String get accountsForAllYes => 'Use for all';
+
+  @override
+  String get accountsForAllNo => 'Only the default';
+
+  @override
   String accountsDefaultGone(String company) {
     return 'The default model is from $company, which is not connected any more.';
   }
@@ -12977,6 +13006,9 @@ class WordsEn extends Words {
   @override
   String get settingsAboutLine =>
       'Your agents, on this phone and wherever they live.';
+
+  @override
+  String get settingsAboutWebsite => 'Website';
 
   @override
   String get settingsAboutSource => 'Source code';
