@@ -54,6 +54,8 @@ void main() {
               'DELETE',
               'HEAD',
               'OPTIONS',
+              // The id of a service whose name has no Latin letters.
+              'service',
             ],
           );
         }

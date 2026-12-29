@@ -20,9 +20,9 @@ final Logger _log = Logger('fc.engine.memory');
 /// leave the conversation.
 ///
 /// It happens with the tool the agent has in this chat anyway and under its
-/// rules, so only for the owner. A conversation with text of strangers is left out: what gets into
-/// the memory is followed in every later chat, and nobody is asked here. When
-/// it does not work the messages are summarized all the same.
+/// rules, so only for the owner. A conversation with text of strangers is left
+/// out: what gets into the memory is followed in every later chat, and nobody is
+/// asked here. When it does not work the messages are summarized all the same.
 Future<void> flushMemory(
   Kernel kernel, {
   required String sessionId,

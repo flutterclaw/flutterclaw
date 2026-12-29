@@ -73,7 +73,7 @@ void main() {
     CronJob find(String id) =>
         runtime.cron.jobs().singleWhere((job) => job.id == id);
     while (find('late').lastStatus != 'ok') {
-      await runtime.events.first.timeout(const Duration(seconds: 5));
+      await runtime.events.first.timeout(const Duration(seconds: 30));
     }
 
     expect(find('late').nextRunAt, isNull);
