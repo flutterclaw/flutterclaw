@@ -25,6 +25,7 @@ final class HostToolAdapter extends Tool
         LooksUpCalls,
         MayBeDecidedOnPhone,
         MayBeOwnerOnly,
+        NamesRecipients,
         NeedsConsent,
         OpensAddresses,
         UsesNamedThings {
@@ -149,6 +150,66 @@ final class HostToolAdapter extends Tool
     if (webUrlIn(_downloadOf(arguments)) case final address?)
       WebRequest(address),
   ];
+
+  @override
+  String? strangeRecipient(JsonMap arguments, ChosenRecipients chosen) {
+    final recipient = tool.recipients[arguments.str('action') ?? ''];
+    if (recipient == null) {
+      return '$name does this no more in this run: nobody can look at what it '
+          'would do.';
+    }
+    final said = arguments.str(recipient.argument)?.trim() ?? '';
+    // Running the tool explains what is wrong with it.
+    if (said.isEmpty) return null;
+    final address = _addressIn(said);
+    final shown = oneLine(said, 200);
+    const where = 'on the page of the routine.';
+    switch (recipient.kind) {
+      case HostRecipientKind.address:
+        if (address == null ? chosen.names(said) : chosen.gives(address)) {
+          return null;
+        }
+        return '$name can only use addresses that stand in the task of this '
+            'routine, and sites the user has allowed for good. $shown is none '
+            'of them. The user can write the whole address into the task, '
+            '$where';
+      case HostRecipientKind.source:
+        if (address != null && chosen.isWritten(address)) return null;
+        return '$name can only use addresses that stand in the task of this '
+            'routine, on a page or in a search result of this run. $shown does '
+            'not. The user can write the whole address into the task, $where';
+      case HostRecipientKind.site:
+        final host = (address?.host ?? '').toLowerCase().replaceFirst(
+          RegExp(r'\.$'),
+          '',
+        );
+        final isNever = recipient.never.any(
+          (name) => host == name || host.endsWith('.$name'),
+        );
+        if (address != null &&
+            !isNever &&
+            chosen.gives(
+              Uri(
+                scheme: 'https',
+                host: host,
+                port: address.hasPort ? address.port : null,
+                path: '/',
+              ),
+            )) {
+          return null;
+        }
+        return isNever
+            ? '$name does nothing on $shown in a routine.'
+            : '$name can only use sites of which an address stands in the task '
+                  'of this routine, and sites the user has allowed for good. '
+                  '$shown is none of them. The user can write its address into '
+                  'the task, $where';
+      case HostRecipientKind.name:
+        if (chosen.names(said)) return null;
+        return '$name can only use what the task of this routine names. $shown '
+            'is not in it. The user can write the name into the task, $where';
+    }
+  }
 
   /// With all that a page can read of its address, also behind the `#`.
   static Uri? _addressIn(String text) {

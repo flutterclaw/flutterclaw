@@ -10655,7 +10655,7 @@
       }
     }
   },
-  "routinesMaySends": "After it has read web pages or messages from others, it sends nothing in that run, even if that is turned on here.",
+  "routinesMaySends": "After it has read web pages or messages from others, it sends only to you, to people you have let in, and to people and addresses in its task.",
   "routinesMayWasRefused": "Refused in a recent run",
   "@routinesMayWasRefused": {
     "description": "Below something that a routine may not do: it tried, and was not allowed"
@@ -10758,6 +10758,10 @@
   },
   "routinesProblemNoMonths": "Choose at least one month.",
   "routinesMayMedia": "It plays things from the internet on this phone.",
+  "routinesMayClipboard": "It reads what you have copied last.",
+  "routinesMayOpen": "It opens web pages, links and apps on your screen.",
+  "routinesMayShortcut": "It runs the shortcuts you have made.",
+  "routinesMayPages": "It fills in forms and taps buttons, as you, on the websites whose addresses are in its task.",
   "routinesMayRefused": "This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.",
   "@routinesMayRefused": {
     "description": "Below something a routine may do, for which the user has refused the permission of the system"

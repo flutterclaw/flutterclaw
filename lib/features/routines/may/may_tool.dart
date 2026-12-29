@@ -80,6 +80,14 @@ final class MayTool {
         (tool.risk == ToolRisk.readPrivate || tool.risk == ToolRisk.outbound);
   }
 
+  /// Whether a phone with [abilities] could ever have the tool [name]. Routines
+  /// that come from version 1 may use some that only the other system has.
+  static bool isPossible(String name, Set<PhoneAbility> abilities) =>
+      switch (_known[name]) {
+        final ability? => abilities.contains(ability),
+        null => true,
+      };
+
   /// These ask only for a device at home, which few routines read. So they are
   /// not offered before one needs it.
   static const Set<String> _asksAtHome = {'web_extract', 'web_download'};
@@ -96,6 +104,10 @@ final class MayTool {
     'camera': PhoneAbility.photos,
     'notifications': PhoneAbility.notifications,
     'media': PhoneAbility.media,
+    'clipboard': PhoneAbility.clipboard,
+    'run_shortcut': PhoneAbility.shortcuts,
+    'open': null,
+    'browser_act': null,
     'send_message': null,
     'email': null,
     'http_request': null,
@@ -161,6 +173,10 @@ extension MayWords on Words {
     'camera' => routinesMayPhotos,
     'notifications' => routinesMayNotifications,
     'media' => routinesMayMedia,
+    'clipboard' => routinesMayClipboard,
+    'open' => routinesMayOpen,
+    'run_shortcut' => routinesMayShortcut,
+    'browser_act' => routinesMayPages,
     'send_message' => routinesMayMessages,
     'email' => routinesMayMail,
     'http_request' => routinesMayWebMore,

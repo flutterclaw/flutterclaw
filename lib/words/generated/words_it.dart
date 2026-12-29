@@ -10210,7 +10210,7 @@ class WordsIt extends Words {
 
   @override
   String get routinesMaySends =>
-      'Dopo aver letto pagine web o messaggi di altri, in quell’esecuzione non invia nulla, anche se qui è attivato.';
+      'Dopo aver letto pagine web o messaggi di altri, invia solo a te, alle persone che hai autorizzato e alle persone e agli indirizzi indicati nel suo compito.';
 
   @override
   String get routinesMayWasRefused => 'Negato in un’esecuzione recente';
@@ -10348,6 +10348,19 @@ class WordsIt extends Words {
   @override
   String get routinesMayMedia =>
       'Riproduce contenuti da internet su questo telefono.';
+
+  @override
+  String get routinesMayClipboard => 'Legge l’ultima cosa che hai copiato.';
+
+  @override
+  String get routinesMayOpen => 'Apre pagine web, link e app sul tuo schermo.';
+
+  @override
+  String get routinesMayShortcut => 'Esegue i comandi rapidi che hai creato.';
+
+  @override
+  String get routinesMayPages =>
+      'Compila moduli e tocca pulsanti a tuo nome, sui siti web i cui indirizzi sono nel suo compito.';
 
   @override
   String get routinesMayRefused =>

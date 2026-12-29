@@ -78,6 +78,9 @@ abstract interface class ChosenRecipients {
   /// Whether [url] is in the task, or on a site that the user has allowed for
   /// good.
   bool gives(Uri url);
+
+  /// Whether anybody has written [url] here, also a page the routine has read.
+  bool isWritten(Uri url);
 }
 
 /// A tool with calls of which only a look at the phone shows whether the owner

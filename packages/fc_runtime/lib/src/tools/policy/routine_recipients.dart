@@ -57,6 +57,9 @@ final class RoutineRecipients implements ChosenRecipients {
       _given.isOfUser(_sessionId, url) ||
       _ownRequests.isAllowedSite(url, _context, _origin);
 
+  @override
+  bool isWritten(Uri url) => gives(url) || _given.isGiven(_sessionId, url);
+
   /// Shorter ones are times, prices and dates.
   static const int _shortestNumber = 7;
   static final RegExp _number = RegExp(r'\+?\d[\d ()./\u00a0-]{5,}\d');
@@ -66,8 +69,7 @@ final class RoutineRecipients implements ChosenRecipients {
 }
 
 /// Whether [task] has [words] as words of their own: "Ana" is not in "Canada".
-/// Some languages write the next word
-/// without a space.
+/// Some languages write the next word without a space.
 bool namesInTask(String words, String task) {
   if (words.isEmpty) return false;
   final before = _isJoined.hasMatch(words[0]) ? '' : r'(?<![\p{L}\p{N}])';

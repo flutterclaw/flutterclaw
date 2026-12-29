@@ -139,7 +139,9 @@ said who they are, or connects another account. Whoever they have turned down st
 
 Each routine of the agent that was active gets the permissions that the switches on its page stand for (`ApprovalRule` with a
 `routineId`), also the heartbeat and those that come of rules, watchers and places: `calendar`, `contacts`, `location`, `health`,
-`activity`, `clipboard`, `camera`, `email`, `http_request` and `send_message`. The user sees them there and can take each of them away. A tool gets
+`activity`, `clipboard`, `camera`, `media`, `open`, `run_shortcut`, `browser_act`, `email`, `http_request` and `send_message`. The user sees them there and can take each of them away.
+`version1_routines_test.dart` in `fc_phone` compares this list (`RoutinePermissions.before`) with every tool there is: what did in version 1 what needs a permission in
+a routine now is in it, or has its reason there. `browser_script` is not in it, because a script can send anything anywhere. A tool gets
 none when all that did the same in version 1 was turned off, and where only a part was, the rule in `approvals.tools` still
 forbids that part. What the [table](security.md#what-each-surface-may-do) refuses in every routine stays refused, and apps to operate have to be named on
 the page of the routine.

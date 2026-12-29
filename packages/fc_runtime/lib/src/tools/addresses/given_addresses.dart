@@ -63,6 +63,12 @@ final class GivenAddresses {
     return 0;
   }
 
+  /// Whether somebody has written all of [url].
+  bool isGiven(String sessionId, Uri url) => switch (WebAddress.of(url)) {
+    final address? => givenLength(sessionId, address) == address.text.length,
+    null => false,
+  };
+
   /// Whether the user has given the agent [url]: in what they write here, in what
   /// it reads at the beginning, or in a skill. Links on pages do not count.
   bool isOfUser(String sessionId, Uri url) {

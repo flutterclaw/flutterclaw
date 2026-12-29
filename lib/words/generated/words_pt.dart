@@ -10250,7 +10250,7 @@ class WordsPt extends Words {
 
   @override
   String get routinesMaySends =>
-      'Depois de ler páginas da web ou mensagens de outras pessoas, ela não envia nada nessa execução, mesmo que isso esteja ativado aqui.';
+      'Depois de ler páginas da web ou mensagens de outras pessoas, ela só envia algo a você, às pessoas que você permitiu e às pessoas e endereços que estão na tarefa dela.';
 
   @override
   String get routinesMayWasRefused => 'Recusado em execução recente';
@@ -10388,6 +10388,20 @@ class WordsPt extends Words {
 
   @override
   String get routinesMayMedia => 'Reproduz conteúdo da internet neste celular.';
+
+  @override
+  String get routinesMayClipboard => 'Lê o que você copiou por último.';
+
+  @override
+  String get routinesMayOpen =>
+      'Abre páginas da web, links e apps na sua tela.';
+
+  @override
+  String get routinesMayShortcut => 'Executa os atalhos que você criou.';
+
+  @override
+  String get routinesMayPages =>
+      'Preenche formulários e toca em botões em seu nome, nos sites cujos endereços estão na tarefa dela.';
 
   @override
   String get routinesMayRefused =>

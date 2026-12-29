@@ -16255,7 +16255,7 @@ abstract class Words {
   /// No description provided for @routinesMaySends.
   ///
   /// In en, this message translates to:
-  /// **'After it has read web pages or messages from others, it sends nothing in that run, even if that is turned on here.'**
+  /// **'After it has read web pages or messages from others, it sends only to you, to people you have let in, and to people and addresses in its task.'**
   String get routinesMaySends;
 
   /// Below something that a routine may not do: it tried, and was not allowed
@@ -16473,6 +16473,30 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'It plays things from the internet on this phone.'**
   String get routinesMayMedia;
+
+  /// No description provided for @routinesMayClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'It reads what you have copied last.'**
+  String get routinesMayClipboard;
+
+  /// No description provided for @routinesMayOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'It opens web pages, links and apps on your screen.'**
+  String get routinesMayOpen;
+
+  /// No description provided for @routinesMayShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'It runs the shortcuts you have made.'**
+  String get routinesMayShortcut;
+
+  /// No description provided for @routinesMayPages.
+  ///
+  /// In en, this message translates to:
+  /// **'It fills in forms and taps buttons, as you, on the websites whose addresses are in its task.'**
+  String get routinesMayPages;
 
   /// Below something a routine may do, for which the user has refused the permission of the system
   ///

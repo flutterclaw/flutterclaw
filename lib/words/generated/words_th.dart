@@ -10068,7 +10068,7 @@ class WordsTh extends Words {
 
   @override
   String get routinesMaySends =>
-      'หลังจากอ่านหน้าเว็บหรือข้อความจากคนอื่นแล้ว กิจวัตรจะไม่ส่งอะไรในรอบนั้น แม้จะเปิดไว้ที่นี่';
+      'หลังจากอ่านหน้าเว็บหรือข้อความจากคนอื่นแล้ว กิจวัตรจะส่งถึงคุณ คนที่คุณอนุญาต รวมถึงคนและที่อยู่ที่ระบุไว้ในงานเท่านั้น';
 
   @override
   String get routinesMayWasRefused => 'ถูกปฏิเสธในรอบล่าสุด';
@@ -10202,6 +10202,19 @@ class WordsTh extends Words {
 
   @override
   String get routinesMayMedia => 'เล่นสื่อจากอินเทอร์เน็ตบนโทรศัพท์เครื่องนี้';
+
+  @override
+  String get routinesMayClipboard => 'อ่านสิ่งที่คุณคัดลอกล่าสุด';
+
+  @override
+  String get routinesMayOpen => 'เปิดหน้าเว็บ ลิงก์ และแอปบนหน้าจอของคุณ';
+
+  @override
+  String get routinesMayShortcut => 'เรียกใช้คำสั่งลัดที่คุณสร้างไว้';
+
+  @override
+  String get routinesMayPages =>
+      'กรอกแบบฟอร์มและแตะปุ่มในนามของคุณ บนเว็บไซต์ที่มีที่อยู่ระบุไว้ในงาน';
 
   @override
   String get routinesMayRefused =>

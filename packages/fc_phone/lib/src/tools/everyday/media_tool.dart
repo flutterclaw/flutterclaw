@@ -65,6 +65,7 @@ final class MediaTool extends PhoneTool {
       },
       isOwnerOnly: true,
       addressArgument: 'url',
+      recipients: const {'play_url': HostRecipient.source('url')},
       descriptor: ToolDescriptor(
         name: 'media',
         toolset: 'phone',

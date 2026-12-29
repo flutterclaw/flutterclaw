@@ -96,7 +96,8 @@ void main() {
     for (final id in ['brief', 'off', heartbeat]) {
       expect(toolsOf(id), {
         'calendar', 'contacts', 'location', 'health', 'activity', //
-        'clipboard', 'camera', 'http_request', 'send_message',
+        'clipboard', 'camera', 'http_request', 'send_message', 'media', //
+        'open', 'run_shortcut', 'browser_act',
       }, reason: id);
     }
     expect(toolsOf('never'), isEmpty);

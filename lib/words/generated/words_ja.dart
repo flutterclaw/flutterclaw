@@ -9916,7 +9916,7 @@ class WordsJa extends Words {
 
   @override
   String get routinesMaySends =>
-      'ウェブページやほかの人からのメッセージを読んだ後は、ここでオンにしていても、その実行中は何も送信しません。';
+      'ウェブページやほかの人からのメッセージを読んだ後は、あなた、あなたが許可した人、タスクに書かれた相手とアドレスにだけ送信します。';
 
   @override
   String get routinesMayWasRefused => '最近の実行で拒否されました';
@@ -10042,6 +10042,19 @@ class WordsJa extends Words {
 
   @override
   String get routinesMayMedia => 'インターネット上のコンテンツをこのスマートフォンで再生します。';
+
+  @override
+  String get routinesMayClipboard => '最後にコピーした内容を読み取ります。';
+
+  @override
+  String get routinesMayOpen => 'ウェブページ、リンク、アプリを画面に開きます。';
+
+  @override
+  String get routinesMayShortcut => 'あなたが作ったショートカットを実行します。';
+
+  @override
+  String get routinesMayPages =>
+      'タスクにアドレスが書かれたウェブサイトで、あなたとしてフォームに入力し、ボタンをタップします。';
 
   @override
   String get routinesMayRefused =>

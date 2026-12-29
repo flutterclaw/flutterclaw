@@ -10316,7 +10316,7 @@ class WordsAr extends Words {
 
   @override
   String get routinesMaySends =>
-      'بعد قراءته صفحات ويب أو رسائل من الآخرين، لا يرسل أي شيء في ذلك التشغيل، حتى لو كان ذلك مفعّلًا هنا.';
+      'بعد قراءته صفحات ويب أو رسائل من الآخرين، لا يرسل إلا إليك وإلى من سمحت لهم وإلى الأشخاص والعناوين المذكورين في مهمته.';
 
   @override
   String get routinesMayWasRefused => 'رُفض مؤخرًا أثناء التشغيل';
@@ -10448,6 +10448,19 @@ class WordsAr extends Words {
 
   @override
   String get routinesMayMedia => 'يشغّل أشياء من الإنترنت على هذا الهاتف.';
+
+  @override
+  String get routinesMayClipboard => 'يقرأ آخر ما نسخته.';
+
+  @override
+  String get routinesMayOpen => 'يفتح صفحات ويب وروابط وتطبيقات على شاشتك.';
+
+  @override
+  String get routinesMayShortcut => 'يشغّل الاختصارات التي أنشأتها.';
+
+  @override
+  String get routinesMayPages =>
+      'يملأ النماذج وينقر الأزرار باسمك على المواقع التي ترد عناوينها في مهمته.';
 
   @override
   String get routinesMayRefused =>

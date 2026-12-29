@@ -9771,7 +9771,7 @@ class WordsZh extends Words {
   }
 
   @override
-  String get routinesMaySends => '在读取网页或他人消息之后，该次运行中它不会发送任何内容，即使这里已开启。';
+  String get routinesMaySends => '在读取网页或他人消息之后，它只会发送给你、你允许的人，以及任务中写明的人和地址。';
 
   @override
   String get routinesMayWasRefused => '最近一次运行中被拒绝';
@@ -9896,6 +9896,18 @@ class WordsZh extends Words {
 
   @override
   String get routinesMayMedia => '它会在本机上播放来自互联网的内容。';
+
+  @override
+  String get routinesMayClipboard => '它会读取你最近复制的内容。';
+
+  @override
+  String get routinesMayOpen => '它会在你的屏幕上打开网页、链接和应用。';
+
+  @override
+  String get routinesMayShortcut => '它会运行你创建的快捷指令。';
+
+  @override
+  String get routinesMayPages => '它会以你的身份在任务中写有地址的网站上填写表单并点按按钮。';
 
   @override
   String get routinesMayRefused => '本机不允许 FlutterClaw 这样做。请在手机的设置中允许。';

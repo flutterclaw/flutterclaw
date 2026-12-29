@@ -10301,7 +10301,7 @@ class WordsRu extends Words {
 
   @override
   String get routinesMaySends =>
-      'Прочитав веб-страницы или чужие сообщения, он в этом запуске ничего не отправляет, даже если это здесь включено.';
+      'Прочитав веб-страницы или чужие сообщения, он отправляет что-либо только вам, тем, кому вы разрешили писать, а также людям и на адреса из его задания.';
 
   @override
   String get routinesMayWasRefused => 'Недавно в этом было отказано';
@@ -10441,6 +10441,21 @@ class WordsRu extends Words {
   @override
   String get routinesMayMedia =>
       'Воспроизводит на этом телефоне материалы из интернета.';
+
+  @override
+  String get routinesMayClipboard => 'Читает то, что вы скопировали последним.';
+
+  @override
+  String get routinesMayOpen =>
+      'Открывает на вашем экране веб-страницы, ссылки и приложения.';
+
+  @override
+  String get routinesMayShortcut =>
+      'Запускает быстрые команды, которые вы создали.';
+
+  @override
+  String get routinesMayPages =>
+      'От вашего имени заполняет формы и нажимает кнопки на сайтах, адреса которых есть в его задании.';
 
   @override
   String get routinesMayRefused =>

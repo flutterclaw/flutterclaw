@@ -10270,7 +10270,7 @@ class WordsCs extends Words {
 
   @override
   String get routinesMaySends =>
-      'Po přečtení webových stránek nebo zpráv od ostatních už v tomto spuštění nic neodešle, ani když je to tady zapnuté.';
+      'Po přečtení webových stránek nebo zpráv od ostatních posílá jen vám, lidem, které jste povolili, a lidem a na adresy uvedené v zadání.';
 
   @override
   String get routinesMayWasRefused =>
@@ -10408,6 +10408,20 @@ class WordsCs extends Words {
 
   @override
   String get routinesMayMedia => 'Přehrává v tomto telefonu věci z internetu.';
+
+  @override
+  String get routinesMayClipboard => 'Čte, co jste naposledy zkopírovali.';
+
+  @override
+  String get routinesMayOpen =>
+      'Otevírá na vaší obrazovce webové stránky, odkazy a aplikace.';
+
+  @override
+  String get routinesMayShortcut => 'Spouští zkratky, které jste vytvořili.';
+
+  @override
+  String get routinesMayPages =>
+      'Vaším jménem vyplňuje formuláře a klepe na tlačítka na webech, jejichž adresy jsou v zadání.';
 
   @override
   String get routinesMayRefused =>

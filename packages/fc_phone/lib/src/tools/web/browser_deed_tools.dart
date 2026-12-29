@@ -13,6 +13,12 @@ final class BrowserActTool extends BrowserTool {
   };
 
   @override
+  Map<String, HostRecipient> get _recipients => const {
+    'act': HostRecipient.site('site', never: messengerSites),
+    'sign_in': HostRecipient.site('site', never: messengerSites),
+  };
+
+  @override
   ToolDescriptor get _descriptor => BrowserTool._describe(
     'browser_act',
     'Fills in fields and taps buttons that send or change something, after '

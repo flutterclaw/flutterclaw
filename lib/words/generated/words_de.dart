@@ -10229,7 +10229,7 @@ class WordsDe extends Words {
 
   @override
   String get routinesMaySends =>
-      'Nachdem sie Webseiten oder Nachrichten von anderen gelesen hat, sendet sie in dieser Ausführung nichts mehr, auch wenn das hier aktiviert ist.';
+      'Nachdem sie Webseiten oder Nachrichten von anderen gelesen hat, sendet sie nur noch an dich, an Personen, die du zugelassen hast, und an Personen und Adressen, die in ihrer Aufgabe stehen.';
 
   @override
   String get routinesMayWasRefused =>
@@ -10371,6 +10371,21 @@ class WordsDe extends Words {
   @override
   String get routinesMayMedia =>
       'Sie spielt Inhalte aus dem Internet auf diesem Telefon ab.';
+
+  @override
+  String get routinesMayClipboard => 'Sie liest, was du zuletzt kopiert hast.';
+
+  @override
+  String get routinesMayOpen =>
+      'Sie öffnet Webseiten, Links und Apps auf deinem Bildschirm.';
+
+  @override
+  String get routinesMayShortcut =>
+      'Sie führt die Kurzbefehle aus, die du erstellt hast.';
+
+  @override
+  String get routinesMayPages =>
+      'Sie füllt in deinem Namen Formulare aus und tippt auf Tasten, auf den Websites, deren Adressen in ihrer Aufgabe stehen.';
 
   @override
   String get routinesMayRefused =>

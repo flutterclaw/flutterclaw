@@ -9920,7 +9920,7 @@ class WordsKo extends Words {
 
   @override
   String get routinesMaySends =>
-      '웹페이지나 다른 사람의 메시지를 읽은 뒤에는, 여기에서 켜져 있어도 그 실행에서는 아무것도 보내지 않아요.';
+      '웹페이지나 다른 사람의 메시지를 읽은 뒤에는 나와 내가 허용한 사람, 그리고 작업에 적힌 사람과 주소로만 보내요.';
 
   @override
   String get routinesMayWasRefused => '최근 실행에서 거절됨';
@@ -10046,6 +10046,18 @@ class WordsKo extends Words {
 
   @override
   String get routinesMayMedia => '인터넷의 콘텐츠를 이 휴대폰에서 재생해요.';
+
+  @override
+  String get routinesMayClipboard => '마지막으로 복사한 내용을 읽어요.';
+
+  @override
+  String get routinesMayOpen => '내 화면에 웹페이지, 링크, 앱을 열어요.';
+
+  @override
+  String get routinesMayShortcut => '내가 만든 단축어를 실행해요.';
+
+  @override
+  String get routinesMayPages => '작업에 주소가 적힌 웹사이트에서 내 이름으로 양식을 채우고 버튼을 탭해요.';
 
   @override
   String get routinesMayRefused =>

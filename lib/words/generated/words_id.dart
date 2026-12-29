@@ -10163,7 +10163,7 @@ class WordsId extends Words {
 
   @override
   String get routinesMaySends =>
-      'Setelah membaca halaman web atau pesan dari orang lain, rutinitas tidak mengirim apa pun lagi sampai selesai, meskipun itu diaktifkan di sini.';
+      'Setelah membaca halaman web atau pesan dari orang lain, rutinitas hanya mengirim kepada Anda, orang yang Anda izinkan, serta orang dan alamat yang ada dalam tugasnya.';
 
   @override
   String get routinesMayWasRefused => 'Baru-baru ini ditolak';
@@ -10302,6 +10302,20 @@ class WordsId extends Words {
 
   @override
   String get routinesMayMedia => 'Memutar sesuatu dari internet di ponsel ini.';
+
+  @override
+  String get routinesMayClipboard => 'Membaca apa yang terakhir Anda salin.';
+
+  @override
+  String get routinesMayOpen =>
+      'Membuka halaman web, tautan, dan aplikasi di layar Anda.';
+
+  @override
+  String get routinesMayShortcut => 'Menjalankan pintasan yang Anda buat.';
+
+  @override
+  String get routinesMayPages =>
+      'Mengisi formulir dan mengetuk tombol atas nama Anda di situs web yang alamatnya ada dalam tugasnya.';
 
   @override
   String get routinesMayRefused =>

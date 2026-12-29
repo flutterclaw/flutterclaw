@@ -10177,7 +10177,7 @@ class WordsHi extends Words {
 
   @override
   String get routinesMaySends =>
-      'वेब पेज या दूसरों के मैसेज पढ़ने के बाद यह उस बार कुछ नहीं भेजता, भले ही यह यहाँ चालू हो।';
+      'वेब पेज या दूसरों के मैसेज पढ़ने के बाद यह सिर्फ़ आपको, उन लोगों को जिन्हें आपने अनुमति दी है, और अपने काम में लिखे लोगों और पतों को भेजता है।';
 
   @override
   String get routinesMayWasRefused => 'हाल ही में एक बार मना हुआ';
@@ -10315,6 +10315,21 @@ class WordsHi extends Words {
 
   @override
   String get routinesMayMedia => 'यह इस फ़ोन पर इंटरनेट से चीज़ें चलाता है।';
+
+  @override
+  String get routinesMayClipboard =>
+      'यह वह पढ़ता है जो आपने आख़िर में कॉपी किया।';
+
+  @override
+  String get routinesMayOpen =>
+      'यह आपकी स्क्रीन पर वेब पेज, लिंक और ऐप खोलता है।';
+
+  @override
+  String get routinesMayShortcut => 'यह आपके बनाए शॉर्टकट चलाता है।';
+
+  @override
+  String get routinesMayPages =>
+      'यह आपकी ओर से उन वेबसाइटों पर फ़ॉर्म भरता और बटन टैप करता है जिनके पते इसके काम में लिखे हैं।';
 
   @override
   String get routinesMayRefused =>
