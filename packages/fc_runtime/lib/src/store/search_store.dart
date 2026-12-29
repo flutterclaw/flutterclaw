@@ -130,13 +130,21 @@ ORDER BY bm25(sessions_fts), s.last_activity_at DESC LIMIT ?''',
       ];
 
   /// Full-text search over what was said, best match first and at most one hit
-  /// per session unless [sessionId] narrows it to one.
+  /// per session unless [sessionId] narrows it to one; [exceptSessionId] is left
+  /// out. It was said [after] one time, or at it, and [before] another one, by
+  /// one of [roles]. With [isReplaced] only what a summary has taken the place
+  /// of.
   List<SearchHit> messages(
     String text, {
     String? agentId,
     String? sessionId,
+    String? exceptSessionId,
     Set<String>? sources,
     Set<String> excludeSources = const {},
+    Set<String>? roles,
+    DateTime? after,
+    DateTime? before,
+    bool isReplaced = false,
     int limit = 20,
     int offset = 0,
   }) {
@@ -147,18 +155,23 @@ ORDER BY bm25(sessions_fts), s.last_activity_at DESC LIMIT ?''',
     final match = table == 'messages_fts'
         ? _matchExpression(text)
         : '"${text.trim().replaceAll('"', '""')}"';
-    final filters = [
-      '$table MATCH ?',
-      '(m.active = 1 OR m.compacted = 1)',
-      's.hidden = 0',
-      if (agentId != null) 's.profile_name = ?',
-      if (sessionId != null) 'm.session_id = ?',
-      if (sources != null)
-        's.source IN (${List.filled(sources.length, '?').join(', ')})',
+    final filters = <(String, Iterable<Object?>)>[
+      ('$table MATCH ?', [match]),
+      if (isReplaced)
+        ('m.active = 0 AND m.compacted = 1', const [])
+      else
+        ('(m.active = 1 OR m.compacted = 1)', const []),
+      ('s.hidden = 0', const []),
+      if (agentId != null) ('s.profile_name = ?', [agentId]),
+      if (sessionId != null) ('m.session_id = ?', [sessionId]),
+      if (exceptSessionId != null) ('m.session_id <> ?', [exceptSessionId]),
+      if (sources != null) ('s.source IN (${_marks(sources.length)})', sources),
       if (excludeSources.isNotEmpty)
-        's.source NOT IN '
-            '(${List.filled(excludeSources.length, '?').join(', ')})',
-    ].join(' AND ');
+        ('s.source NOT IN (${_marks(excludeSources.length)})', excludeSources),
+      if (roles != null) ('m.role IN (${_marks(roles.length)})', roles),
+      if (after != null) ('m.timestamp >= ?', [after.epochSeconds]),
+      if (before != null) ('m.timestamp < ?', [before.epochSeconds]),
+    ];
     // Ranking looks at every match of a common word, so it must not build
     // snippets and read whole rows for them.
     final ranked = _db.select(
@@ -167,9 +180,9 @@ SELECT m.id AS message_id, m.session_id AS session_id
 FROM $table
 JOIN messages m ON m.id = $table.rowid
 JOIN sessions s ON s.id = m.session_id
-WHERE $filters
+WHERE ${[for (final (rule, _) in filters) rule].join(' AND ')}
 ORDER BY bm25($table), m.id DESC LIMIT 300''',
-      [match, ?agentId, ?sessionId, ...?sources, ...excludeSources],
+      [for (final (_, values) in filters) ...values],
     );
     final seen = <String>{};
     final ids = [
@@ -187,6 +200,7 @@ ORDER BY bm25($table), m.id DESC LIMIT 300''',
     final rows = _db.select(
       '''
 SELECT m.id AS message_id, m.role AS message_role, m.timestamp AS message_at,
+  m.display_kind AS message_kind,
   snippet($table, 0, '>>>', '<<<', '…', 24) AS snippet, s.*
 FROM $table
 JOIN messages m ON m.id = $table.rowid
@@ -202,6 +216,7 @@ WHERE $table MATCH ? AND +$table.rowid IN (${List.filled(ids.length, '?').join('
           messageId: row.integer('message_id'),
           role: row.str('message_role'),
           at: row.time('message_at'),
+          isSummary: row.strOrNull('message_kind') == 'compaction',
         ),
     };
   }

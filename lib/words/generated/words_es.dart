@@ -1134,6 +1134,15 @@ class WordsEs extends Words {
   }
 
   @override
+  String accountsVoiceToServer(String server) {
+    return 'Las grabaciones van primero a $server. No todos los servidores pueden convertirlas en texto.';
+  }
+
+  @override
+  String get accountsVoiceServer =>
+      'No todos los servidores pueden convertir grabaciones en texto.';
+
+  @override
   String get accountsVoiceByPhone => 'Las transcribe este teléfono, si puede.';
 
   @override

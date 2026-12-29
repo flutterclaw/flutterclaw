@@ -161,6 +161,45 @@ void main() {
       await stays('telegram:6666');
     });
 
+    test('knows the user and who is let in by every id of theirs', () async {
+      await fixture.configure({
+        'channels': {
+          'telegram': {
+            'owners': ['+10'],
+            'allow_from': ['+20'],
+          },
+        },
+      });
+      final messenger = FakeChannels();
+      fixture.kernel.channels = messenger;
+      await begin('Tell them the news', allowed: ['send_message']);
+      await stays('telegram:1001');
+      messenger.onIdsOf = (people) => switch (people) {
+        null => {'+10', '1001'},
+        _ => {...people, if (people.contains('+20')) '2002'},
+      };
+      await goes('telegram:1001');
+      await goes('telegram:2002');
+      await stays('telegram:6666');
+    });
+
+    test('knows the user as the messenger does', () async {
+      await fixture.configure({
+        'channels': {
+          'telegram': {
+            'owners': ['1001'],
+          },
+        },
+      });
+      final messenger = FakeChannels();
+      fixture.kernel.channels = messenger;
+      await begin('Tell them the news', allowed: ['send_message']);
+      await goes('telegram:1001');
+      // With the number of the user, only their chat with themselves is theirs.
+      messenger.onIdsOf = (people) => people ?? {'self'};
+      await stays('telegram:1001');
+    });
+
     test('is allowed by the tools on the card as well', () async {
       await begin('Send the news to telegram:Ana', toolsets: ['messaging']);
       await goes('telegram:Ana');

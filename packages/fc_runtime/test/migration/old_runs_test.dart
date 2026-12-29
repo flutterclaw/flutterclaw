@@ -17,7 +17,9 @@ void main() {
   Future<void> update() async {
     runtime = await phone.update();
     await runtime.models.connect('fake', apiKey: 'test-key');
-    runtime.tools.register(FakeTool('read_page', hasUntrustedOutput: true));
+    runtime.tools
+      ..register(FakeTool('read_page', hasUntrustedOutput: true))
+      ..register(FakeTool('notify'));
   }
 
   Future<CronRun> run(String id) async {
@@ -242,6 +244,48 @@ void main() {
       ]);
       await update();
       expect(await messageOf('word'), contains('web_fetch is now web_extract'));
+    });
+
+    // Version 1 told its agent to end every scheduled task like this.
+    group('and that its result is the notification of its task', () {
+      const task =
+          'Open https://news.test/ with web_fetch, then call send_notification '
+          'with the result';
+      const once = 'do not call notify or send_notification for the result.';
+
+      test('when it goes nowhere else', () async {
+        phone.legacy.writeJson('workspace/cron/jobs.json', [job(task)]);
+        await update();
+        final text = await messageOf('word');
+        expect(text, contains('reaches the user as a notification'));
+        expect(text, contains(once));
+        expect(text, contains('web_fetch is now web_extract'));
+        expect(text, isNot(contains('is now notify')));
+      });
+
+      test('but not when it goes to a messenger, as in version 1', () async {
+        phone.legacy
+          ..config({
+            'channels': {
+              'telegram': {
+                'enabled': true,
+                'token': 'token-of-a-test',
+                'allow_from': ['777'],
+              },
+            },
+          })
+          ..index([
+            (phone.legacy.transcript(
+              'telegram:777',
+            )..user('Hi')).entry('telegram:777'),
+          ])
+          ..writeJson('workspace/cron/jobs.json', [job(task)]);
+        await update();
+        final text = await messageOf('word');
+        expect(text, contains('sent to the user as a message'));
+        expect(text, contains('send_notification is now notify'));
+        expect(text, isNot(contains(once)));
+      });
     });
 
     test('and says when there was nothing to tell', () async {

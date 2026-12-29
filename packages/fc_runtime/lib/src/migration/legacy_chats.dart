@@ -1,4 +1,8 @@
+import 'dart:convert';
+import 'dart:math' as math;
+
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_llm/fc_llm.dart' show LlmUsage, ReasoningEffort;
 import 'package:path/path.dart' as p;
 
 import 'legacy_files.dart';
@@ -9,20 +13,30 @@ final class LegacyChatEntry {
   const LegacyChatEntry({
     required this.key,
     required this.id,
+    this.channelType,
     this.title,
     this.model,
-    this.thinking,
+    this.effort,
     this.lastActivity,
+    this.usage = LlmUsage.zero,
+    this.costUsd = 0,
   });
 
   final String key;
 
   /// Name of the transcript, without its extension.
   final String id;
+
+  /// By which way its messages came, such as `webhook` for those of a program.
+  final String? channelType;
   final String? title;
   final String? model;
-  final String? thinking;
+  final ReasoningEffort? effort;
   final DateTime? lastActivity;
+
+  /// What the models have read and written since it began, and what that cost.
+  final LlmUsage usage;
+  final double costUsd;
 }
 
 /// A file with a conversation.
@@ -50,6 +64,12 @@ final class LegacyChat {
   String? keyIn(LegacyFiles files) =>
       entry?.key ??
       tryDecodeJsonObject(files.readFirstLine(path))?.text('sessionKey');
+
+  /// Whether nobody has written in it: its file has only the beginning.
+  bool isEmptyIn(LegacyFiles files) => switch (files.readFirstLine(path)) {
+    final line? => size <= utf8.encode(line).length + 1,
+    null => false,
+  };
 }
 
 /// Finds the conversations of version 1.
@@ -77,6 +97,16 @@ final class LegacyChats {
   final bool hasList;
   final bool isListDamaged;
 
+  static LlmUsage _usageIn(JsonMap json) {
+    int count(String name) => math.max(0, json.integer(name) ?? 0);
+    return LlmUsage(
+      input: count('inputTokens'),
+      output: count('outputTokens'),
+      cacheRead: count('cacheReadTokens'),
+      cacheWrite: count('cacheWriteTokens'),
+    );
+  }
+
   static Future<LegacyChats> find(LegacyFiles files, Pace pace) async {
     final index = files.readJson('$directory/$_list');
     final entries = <String, LegacyChatEntry>{};
@@ -88,10 +118,19 @@ final class LegacyChats {
       entries[id] = LegacyChatEntry(
         key: json.text('key') ?? key,
         id: id,
+        channelType: json.text('channelType'),
         title: json.text('displayName'),
         model: json.text('modelOverride'),
-        thinking: json.text('thinkingLevel'),
+        effort: switch (json.text('thinkingLevel')) {
+          'off' => ReasoningEffort.none,
+          'low' => ReasoningEffort.low,
+          'medium' => ReasoningEffort.medium,
+          'high' => ReasoningEffort.high,
+          _ => null,
+        },
         lastActivity: legacyTime(json['lastActivity']),
+        usage: _usageIn(json),
+        costUsd: math.max(0, json.number('totalCostUsd') ?? 0),
       );
     }
     final chats = <LegacyChat>[];

@@ -193,7 +193,9 @@ file is text of others and is marked as such, because the user may only have pas
 on. A messenger says what is a voice note; one that was forwarded does not count.
 
 Recordings are written down by the first connected account that can (`stt.*`), then
-by the recognition of the phone (`HostServices.transcribe`; iOS, Android 13 and later, and
+by the servers the user added, that of the agent's model first. Nobody knows whether those can, so they are
+tried with `whisper-1` (`guessedEars`), and one that says no is remembered in `DeafServers` until its key or
+address changes or the app starts again. The last is the recognition of the phone (`HostServices.transcribe`; iOS, Android 13 and later, and
 never over the network), which needs to know the language: `stt.language`, or the one the
 user speaks with the app. When neither can, the agent is told that it cannot
 hear, and once in a chat what the user can do about it. The inbox of the app says so
@@ -588,7 +590,9 @@ in a new chat creates its session first, and a call without a word leaves none b
 Memory is small on purpose: 2,200 characters of notes and 1,375 about the user,
 the limits of Hermes. Only who brings more from version 1 [has higher ones](migration.md#what-becomes-what).
 The agent keeps it tidy instead of appending for ever; full
-conversations are found with `session_search`. The prompt of a group conversation never
+conversations are found with `session_search`, by when something was said and not by when its
+conversation began. Of the conversation it is called in it shows what a summary has replaced, which
+the model does not see any more. The prompt of a group conversation never
 has it, whoever writes there. A group has two prompts, one for its owner and one for everybody else
 (`Principal.isOwnerInGroup`), and a turn gets the one of the person it answers.
 
@@ -683,6 +687,11 @@ told: their answers, and what they sent with `notify` or `send_message`, the lat
 task such as "a word that you never sent before" needs it. It is [data and not a task](security.md#what-a-routine-sends-after-text-of-others). A routine of
 version 1 begins with the conversation it had there, which `meta` remembers (`cron.before.<id>`) until ten runs have followed.
 When the task names tools of version 1, the prompt says what they are called now, and so does the answer to a call of one.
+
+A result that goes to no chat reaches the user as a notification. The prompt says that this is the notification the task may ask
+for, and that `notify` is not to be called for the result. Version 1 told its agent to end every scheduled task with a call of
+`send_notification`, and there would be two notifications for each run. So that name is not among the new ones then. Where the result
+goes to a messenger it is, because version 1 sent both there too.
 
 ### The heartbeat
 
@@ -832,6 +841,14 @@ own:
 | `groups.<chat id>` | people who may write are answered when they mention the agent, the owner is asked about others | `enabled`, `require_mention` (true), `allow_from` (everybody), `agent` |
 | `show_progress` | on | Show in the chat what the agent writes while it works. What it says before it uses a tool stays as a message without sound. A message it takes on is marked with eyes, where the messenger has reactions |
 | `voice_replies` | on | A voice note is also answered with a voice message, spoken by the voice of the phone. Answers over 3000 characters, or with sound of their own, are only written |
+
+Somebody can have several ids, such as a number and one without it on Signal and WhatsApp, and on Discord and Slack a
+private chat has an id of its own. The settings may name them by any id that comes with their messages, and stay as they were
+typed. A channel learns from the messages what belongs together, and keeps it for whoever is in its settings (`KnownPeople`).
+`ChannelHub.idsOf` tells the runtime. So the chat with the user is known (`ownersChat`) before they write again, also after a
+restart: for `send_message` to the bare name of a messenger, `/handoff`, questions about something in a group, the results of
+routines and the home of Hermes clients. A routine knows in the same way whom it may write to because they are let in. Which ids
+count is in [security.md](security.md#channels).
 
 A messenger without a token is linked: its own app confirms this phone as another device.
 `ChannelHub.link` makes such a link and tells each step, first a `ShowLinkCode` or one

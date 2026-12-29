@@ -295,6 +295,8 @@
   "accountsVoiceNever": "Jangan ubah jadi teks",
   "accountsPicturesNever": "Tidak pernah",
   "accountsVoiceTo": "Rekaman dikirim ke {company} lebih dulu, meskipun agen memakai penyedia AI lain.",
+  "accountsVoiceToServer": "Rekaman dikirim ke {server} lebih dulu. Tidak semua server bisa mengubahnya menjadi teks.",
+  "accountsVoiceServer": "Tidak semua server bisa mengubah rekaman menjadi teks.",
   "accountsVoiceByPhone": "Ponsel ini mengubahnya jadi teks, jika bisa.",
   "accountsPicturesBy": "{company} diminta lebih dulu.",
   "accountsMediaNeeds": "Butuh akun lain",

@@ -576,6 +576,24 @@ void main() {
       await reply('/handoff telegram');
       expect(f.deliveries.open.single.message.target.chatId, 'D99');
     });
+
+    test('knows the owner by every id of theirs', () async {
+      final hub = f.kernel.channels = _Hub();
+      await f.config.patch({
+        'channels': {
+          'telegram': {
+            'owners': ['+34611111111'],
+          },
+        },
+      });
+      await directChat('7');
+      f.clock.advance(const Duration(minutes: 1));
+      await directChat('8');
+      expect(await error('/handoff telegram'), contains('no direct chat'));
+      hub.owner = {'+34611111111', '7'};
+      await reply('/handoff telegram');
+      expect(f.deliveries.open.single.message.target.chatId, '7');
+    });
   });
 
   test('information', () async {
@@ -615,6 +633,13 @@ final class _Hub implements ChannelHub {
 
   @override
   List<ChannelView> get channels => const [];
+
+  /// What it knows about the owner, other than the settings.
+  Set<String>? owner;
+
+  @override
+  Set<String>? idsOf(String channel, {Set<String>? people}) =>
+      people == null ? owner : null;
 
   @override
   Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

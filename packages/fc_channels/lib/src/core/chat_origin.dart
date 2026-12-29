@@ -70,13 +70,20 @@ String sessionKeyOf(String agentId, String channel, ChatRef chat) =>
 /// after a restart the chat is read from the session, which leaves out only
 /// which message is being answered.
 final class ChatOrigins {
-  ChatOrigins(this._runtime, {required this._isChannel});
+  ChatOrigins(
+    this._runtime, {
+    required this._isChannel,
+    required this._aliasesOf,
+  });
 
   /// Prompts taken out of the queue never report an end.
   static const int _limit = 200;
 
   final ClawRuntime _runtime;
   final bool Function(String source) _isChannel;
+
+  /// The other ids of a sender. The settings may name them by one of those.
+  final Set<String> Function(String channel, String sender) _aliasesOf;
 
   /// By principal and submission id.
   final Map<(String, String), ChatOrigin> _known = {};
@@ -105,6 +112,7 @@ final class ChatOrigins {
     if (session == null || !isChat(session)) return null;
     final prefix = '${session.source}:';
     if (!admission.principalId.startsWith(prefix)) return null;
+    final sender = admission.principalId.substring(prefix.length);
     return ChatOrigin(
       target: DeliveryTarget(
         channel: session.source,
@@ -113,8 +121,9 @@ final class ChatOrigins {
       ),
       kind: ChatKind.values.asNameMap()[session.chatType] ?? ChatKind.group,
       sender: SenderRef(
-        id: admission.principalId.substring(prefix.length),
+        id: sender,
         name: session.contactName,
+        aliases: _aliasesOf(session.source, sender),
       ),
     );
   }

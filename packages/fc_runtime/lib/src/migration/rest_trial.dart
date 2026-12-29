@@ -44,6 +44,7 @@ final class RestTrial {
     required this.routines,
     required this.webTasks,
     required this.modelsOfChats,
+    required this.wrongSources,
     required this.numbers,
     required this.now,
   });
@@ -116,6 +117,7 @@ final class RestTrial {
       routines: routines,
       webTasks: chats.webTasks,
       modelsOfChats: chats.models,
+      wrongSources: chats.wrongSources,
       numbers: numbers,
       now: now,
     );
@@ -141,6 +143,10 @@ final class RestTrial {
   /// What version 1 called the model of each conversation that had one of its own,
   /// by its id in `state.db`.
   final Map<String, String> modelsOfChats;
+
+  /// What the conversations of helpers and programs are that 2.0.0 took for some
+  /// of the user, by their id in `state.db`.
+  final Map<String, String> wrongSources;
 
   /// See `numbersOfVersion1`.
   final Map<String, String> numbers;
@@ -189,19 +195,23 @@ final class _OldChats {
     );
     for (final chat in found.all) {
       final it = kept[TranscriptImport.endOfId(chat.id)];
+      final key = chat.keyIn(files);
+      final address = key == null
+          ? null
+          : book.find(key, channelType: chat.entry?.channelType);
       if (it == null) {
-        // The user has deleted it since, or there was never anything in it.
-        final address = switch (chat.keyIn(files)) {
-          final key? => book.find(key),
-          null => null,
-        };
-        if (address?.chatId case final id? when address!.chatType == 'direct') {
-          messengers.addGone(channel: address.source, chatId: id);
-        }
+        if (address != null) _addMissing(chat, address, files);
         continue;
       }
       if (chat.entry?.model case final model?) models[it.id] = model;
-      if (numbers[it.chatId] ?? it.chatId case final id?) {
+      final source = address?.source;
+      final isHelper = source == SessionSource.subagent;
+      if (source != null &&
+          it.source != source &&
+          (isHelper || source == SessionSource.api)) {
+        wrongSources[it.id] = source;
+      }
+      if (numbers[it.chatId] ?? it.chatId case final id? when !isHelper) {
         messengers.add(
           channel: it.source,
           chatId: id,
@@ -210,23 +220,39 @@ final class _OldChats {
           usedAt: it.usedAt,
         );
       }
-      if (chat.entry?.key ?? chat.keyIn(files) case final key?
-          when ChatsImport.isOfRoutine(key)) {
-        ofRoutines[key] = it.id;
-      }
+      if (key != null && ChatsImport.isOfRoutine(key)) ofRoutines[key] = it.id;
       // Version 1 went on with those that were still on its list.
-      final key = chat.entry?.key;
-      if (key != null &&
-          it.source == SessionSource.api &&
-          book.find(key).source == SessionSource.api) {
+      if (chat.entry != null && source == SessionSource.api) {
         webTasks['app.api.alias.\n${it.agentId}\n$key'] = it.id;
       }
+    }
+  }
+
+  /// The user has deleted it since, or there was never anything in it.
+  void _addMissing(LegacyChat chat, ChatAddress address, LegacyFiles files) {
+    final ChatAddress(source: channel, :chatId, :chatType) = address;
+    if (chatId == null || chatType != 'direct') return;
+    final entry = chat.entry;
+    if (entry != null && chat.isEmptyIn(files)) {
+      // `/new` was the last thing there, so the chat was in use.
+      messengers.add(
+        channel: channel,
+        chatId: chatId,
+        isGroup: false,
+        isInUse: true,
+        usedAt: entry.lastActivity ?? DateTime.utc(1970),
+      );
+    } else {
+      messengers.addGone(channel: channel, chatId: chatId);
     }
   }
 
   final MessengerChats messengers = MessengerChats();
   final Map<String, String> webTasks = {};
   final Map<String, String> models = {};
+
+  /// See [RestTrial.wrongSources].
+  final Map<String, String> wrongSources = {};
 
   /// See [ChatsImport.sessionOfRoutine].
   final Map<String, String> ofRoutines = {};

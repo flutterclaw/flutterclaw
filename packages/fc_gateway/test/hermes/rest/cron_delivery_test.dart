@@ -8,10 +8,11 @@ import 'rest_routes.dart';
 
 void main() {
   late Rest rest;
+  late FakeChannels messenger;
 
   setUp(() async {
     rest = await Rest.open();
-    rest.phone.runtime.attachChannels(FakeChannels());
+    rest.phone.runtime.attachChannels(messenger = FakeChannels());
   });
 
   /// A private chat of somebody on Telegram.
@@ -63,6 +64,22 @@ void main() {
     final saved = rest.phone.runtime.cron.jobs().single;
     expect(saved.deliver?.chatId, '7');
     expect(saved.deliver?.threadId, isNull);
+  });
+
+  test('also when the owner writes there under another id', () async {
+    await rest.phone.runtime.config.patch({
+      'channels': {
+        'telegram': {
+          'owners': ['+34611111111'],
+        },
+      },
+    });
+    await writes('7');
+    expect((await targets()).last['home_target_set'], isFalse);
+    messenger.onIdsOf = (_) => {'+34611111111', '7'};
+    expect((await targets()).last['home_target_set'], isTrue);
+    expect((await make('telegram'))['deliver'], 'telegram');
+    expect(rest.phone.runtime.cron.jobs().single.deliver?.chatId, '7');
   });
 
   test('an address and the phone itself still work', () async {

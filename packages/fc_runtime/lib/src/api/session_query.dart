@@ -113,6 +113,7 @@ final class SearchHit {
     this.messageId,
     this.role,
     this.at,
+    this.isSummary = false,
   });
 
   final SessionRecord session;
@@ -122,4 +123,8 @@ final class SearchHit {
   final int? messageId;
   final String? role;
   final DateTime? at;
+
+  /// Whether this is in the summary of what was said, which has the role of the
+  /// user.
+  final bool isSummary;
 }

@@ -77,7 +77,8 @@ final class TurnSound {
     }
     final language = kernel.setting('stt.language', '').trim().toLowerCase();
     final models = mediaModelsFor(kernel, MediaTask.transcribe);
-    for (final model in models) {
+    final guessed = guessedEars(kernel, own: _turn.models.firstOrNull);
+    for (final model in [...models, ...guessed]) {
       if (!model.reads(file)) continue;
       try {
         final done = await kernel.llm.transcribe(
@@ -100,6 +101,7 @@ final class TurnSound {
         return done.text;
       } on LlmException catch (error) {
         if (_turn.cancel.isCancelled) throw const CancelledException();
+        if (guessed.contains(model)) noteDeafServer(kernel, model.ref, error);
         // The next account may do better.
         _log.info('A recording was not written down: $error');
       }
@@ -113,6 +115,7 @@ final class TurnSound {
       ),
     );
     if (onPhone == null) {
+      // A server that was only tried counts for nothing.
       if (models.isEmpty) {
         hint ??= _nothingSetUp;
       } else if (!models.any((model) => model.reads(file))) {

@@ -1505,6 +1505,7 @@ final class FakeMediaWork implements MediaWork {
     of(task).value = MediaSetup(
       chosen: choice,
       providers: now.providers,
+      servers: now.servers,
       hasPhone: now.hasPhone,
     );
   }

@@ -270,6 +270,9 @@ final class SilentChannels implements ChannelHub {
   ({String id, String name})? chatMeant(String channel, String text) => null;
 
   @override
+  Set<String>? idsOf(String channel, {Set<String>? people}) => null;
+
+  @override
   Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 

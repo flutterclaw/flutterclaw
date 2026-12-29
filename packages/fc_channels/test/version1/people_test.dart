@@ -192,11 +192,39 @@ void main() {
   });
 
   group('Signal', () {
+    const other = '+15557654321';
+    const otherUuid = '33333333-3333-3333-3333-333333333333';
     late signal.FakeSignal server;
+    late int now;
     setUp(() async {
+      now = updateTime.millisecondsSinceEpoch;
       server = await signal.FakeSignal.start();
       addTearDown(server.close);
     });
+
+    void write(String text, {required String number, required String uuid}) =>
+        server.push(
+          signal.envelope(
+            source: number,
+            uuid: uuid,
+            timestamp: ++now,
+            data: {'timestamp': now, 'message': text},
+          ),
+        );
+
+    /// Two people have written, and version 1 answered everybody.
+    Future<void> updateWithTwo() async {
+      phone
+        ..hadMessenger('signal', {
+          'api_url': server.url,
+          'account': signal.ownNumber,
+        })
+        ..hadRoutine()
+        ..hadChat('signal:${signal.friend}')
+        ..hadChat('signal:$other');
+      await phone.update(const SignalChannel());
+      expect(phone.view.unclaimed, [other, signal.friend]);
+    }
 
     test('the only one who wrote goes on, and gets the results', () async {
       phone
@@ -225,29 +253,7 @@ void main() {
     });
 
     test('of several the user says who they are by their number', () async {
-      const other = '+15557654321';
-      const otherUuid = '33333333-3333-3333-3333-333333333333';
-      phone
-        ..hadMessenger('signal', {
-          'api_url': server.url,
-          'account': signal.ownNumber,
-        })
-        ..hadRoutine()
-        ..hadChat('signal:${signal.friend}')
-        ..hadChat('signal:$other');
-      await phone.update(const SignalChannel());
-      expect(phone.view.unclaimed, [other, signal.friend]);
-
-      var now = updateTime.millisecondsSinceEpoch;
-      void write(String text, {required String number, required String uuid}) =>
-          server.push(
-            signal.envelope(
-              source: number,
-              uuid: uuid,
-              timestamp: ++now,
-              data: {'timestamp': now, 'message': text},
-            ),
-          );
+      await updateWithTwo();
 
       // Signal knows both of them by another id. Whoever the user turns down is
       // not in the question any more.
@@ -279,6 +285,29 @@ void main() {
         ),
         goesOnWith('What is it called?'),
       );
+    });
+
+    test('or with their request, which has another id', () async {
+      await updateWithTwo();
+      write('Hello?', number: signal.friend, uuid: signal.friendUuid);
+      await until(() => phone.hub.requests.isNotEmpty);
+      final request = phone.hub.requests.single;
+      expect(request.senderId, signal.friendUuid);
+      await phone.hub.decide(request.id, allow: true);
+      await phone.hub.configure(
+        'signal',
+        settings: {
+          'owners': [signal.friendUuid],
+        },
+      );
+      await until(() => phone.resultsGoTo == signal.friend);
+      await phone.run('The weather is fine');
+      await until(
+        () => server
+            .of('/v2/send')
+            .any((sent) => '${sent.json['message']}'.contains('The weather')),
+      );
+      expect(server.of('/v2/send').last.json['recipients'], [signal.friend]);
     });
 
     test('a server behind a proxy that wants a password goes on', () async {

@@ -52,6 +52,10 @@ abstract interface class ModelService {
   /// while the settings leave the choice to the agent.
   List<String> providersFor(MediaTask task);
 
+  /// Ids of the user's own servers that are tried after those of [providersFor],
+  /// although nobody knows whether they can do [task].
+  List<String> serversFor(MediaTask task);
+
   /// Checks a key against the provider and stores it in the keychain. Throws an
   /// `LlmException` when the provider rejects it. Without [apiKey], what is
   /// stored for the same server is checked and stays.

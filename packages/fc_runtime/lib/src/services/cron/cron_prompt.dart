@@ -22,6 +22,10 @@ String cronContext({
   final zone = zoneOrUtc(timeZone);
   String shown(DateTime at) =>
       '${wallClock(at, zone).toIso8601String().substring(0, 16).replaceFirst('T', ' ')} ${zone.name}';
+  // What version 1 told its agent to end every scheduled task with.
+  const oldNotify = 'send_notification';
+  final others = {...oldNames};
+  if (!isDelivered) others.remove(oldNotify);
   final isLate = now.difference(scheduledFor) > const Duration(minutes: 30);
   final facts = [
     '[This is a run of the scheduled job "$jobName". Nobody is watching, so do '
@@ -30,7 +34,10 @@ String cronContext({
       'Your final reply is sent to the user as a message. Do not use '
           'send_message for it.'
     else
-      'Your final reply is shown to the user in the app.',
+      'Your final reply reaches the user as a notification of the app. That is '
+          'the notification the task may ask for, so do not call notify'
+          '${oldNames.containsKey(oldNotify) ? ' or $oldNotify' : ''} for the '
+          'result.',
     'If there is nothing worth telling, reply with exactly [SILENT] and '
         'nothing else. If the task failed, start the reply with '
         '[CRON_FAILURE] and say why.',
@@ -56,9 +63,9 @@ String cronContext({
     if (missingSkills.isNotEmpty)
       'These skills of the job do not exist any more: '
           '${missingSkills.join(', ')}. Mention it in one line.',
-    if (oldNames.isNotEmpty)
+    if (others.isNotEmpty)
       'Some tools have other names than in the task: '
-          '${oldNames.entries.map((it) => '${it.key} is now ${it.value}').join('; ')}.',
+          '${others.entries.map((it) => '${it.key} is now ${it.value}').join('; ')}.',
   ].join('\n');
   return [
     '$facts]',

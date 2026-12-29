@@ -253,6 +253,8 @@
   "accountsVoiceNever": "Não transcrever",
   "accountsPicturesNever": "Nunca",
   "accountsVoiceTo": "As gravações vão primeiro para {company}, mesmo que o agente use outro provedor de IA.",
+  "accountsVoiceToServer": "As gravações vão primeiro para {server}. Nem todo servidor consegue transformá-las em texto.",
+  "accountsVoiceServer": "Nem todo servidor consegue transformar gravações em texto.",
   "accountsVoiceByPhone": "Este celular as transcreve, se conseguir.",
   "accountsPicturesBy": "O pedido vai primeiro para {company}.",
   "accountsMediaNeeds": "Precisa de outra conta",

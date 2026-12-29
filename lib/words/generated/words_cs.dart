@@ -1143,6 +1143,15 @@ class WordsCs extends Words {
   }
 
   @override
+  String accountsVoiceToServer(String server) {
+    return 'Nahrávky jdou nejdřív na server $server. Ne každý server je umí převést na text.';
+  }
+
+  @override
+  String get accountsVoiceServer =>
+      'Ne každý server umí převést nahrávky na text.';
+
+  @override
   String get accountsVoiceByPhone =>
       'Na text je přepisuje tento telefon, pokud to umí.';
 

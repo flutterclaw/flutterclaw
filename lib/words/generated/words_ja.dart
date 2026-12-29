@@ -1095,6 +1095,14 @@ class WordsJa extends Words {
   }
 
   @override
+  String accountsVoiceToServer(String server) {
+    return '録音はまず$serverに送られます。テキストに変換できないサーバーもあります。';
+  }
+
+  @override
+  String get accountsVoiceServer => '録音をテキストに変換できないサーバーもあります。';
+
+  @override
   String get accountsVoiceByPhone => '可能な場合は、このスマートフォンで文字起こしします。';
 
   @override

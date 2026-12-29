@@ -253,6 +253,8 @@
   "accountsVoiceNever": "Không chuyển thành văn bản",
   "accountsPicturesNever": "Không bao giờ",
   "accountsVoiceTo": "Bản ghi âm được gửi đến {company} trước, kể cả khi trợ lý dùng nhà cung cấp AI khác.",
+  "accountsVoiceToServer": "Bản ghi âm được gửi đến {server} trước. Không phải máy chủ nào cũng chuyển được chúng thành văn bản.",
+  "accountsVoiceServer": "Không phải máy chủ nào cũng chuyển được bản ghi âm thành văn bản.",
   "accountsVoiceByPhone": "Điện thoại này chuyển thành văn bản, nếu làm được.",
   "accountsPicturesBy": "Hỏi {company} trước.",
   "accountsMediaNeeds": "Cần tài khoản khác",

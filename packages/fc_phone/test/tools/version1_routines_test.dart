@@ -178,10 +178,11 @@ void main() {
       play('https://pods.test/7.mp3'),
       play('https://evil.test/x?calendar=secret'),
     ]);
-    expect(first[0], 'Playing.');
-    expect(first[1], 'Playing.');
+    final isPlaying = contains('"state":"playing"');
+    expect(first[0], isPlaying);
+    expect(first[1], isPlaying);
     expect(first[2], contains('write the whole address into the task'));
-    expect(second[0], 'Playing.');
+    expect(second[0], isPlaying);
     // Nobody has written it in this run.
     expect(second[1], contains('write the whole address into the task'));
   });
