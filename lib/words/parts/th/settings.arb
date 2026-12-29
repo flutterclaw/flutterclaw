@@ -125,7 +125,7 @@
   "settingsPrivacySites": "ออกจากระบบทุกเว็บไซต์",
   "settingsPrivacySitesTitle": "ออกจากระบบทุกเว็บไซต์ใช่ไหม",
   "settingsPrivacySitesDone": "ออกจากระบบทุกเว็บไซต์แล้ว",
-  "settingsPrivacySitesNote": "เอเจนต์ของคุณใช้เบราว์เซอร์ร่วมกัน การดำเนินการนี้จะลบการลงชื่อเข้าใช้และทุกอย่างที่เว็บไซต์เก็บไว้ในนั้น",
+  "settingsPrivacySitesNote": "เอเจนต์ของคุณใช้เบราว์เซอร์ร่วมกัน การดำเนินการนี้จะลบการลงชื่อเข้าใช้ รวมถึงที่บันทึกไว้ และทุกอย่างที่เว็บไซต์เก็บไว้ในนั้น",
   "settingsLockFace": "ต้องใช้ Face ID",
   "settingsLockTouch": "ต้องใช้ Touch ID",
   "settingsLockOptic": "ต้องใช้ Optic ID",

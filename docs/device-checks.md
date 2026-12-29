@@ -46,8 +46,9 @@ last, and both phones do them at the same time.
     text, also if there are pictures in it. The menu offers *Paste* once, and nothing asks or tells before you press it. Then iOS
     asks, but not for the text from the menu. Say no once: the app says that it can’t be pasted, and *Paste* works the next time.
     Then copy three pictures together and say no: iOS asks once, not three times.
-12. Let an agent open a page and hand it to you. Sign in and close it. Another agent is not signed in there. Then connect a model
-    provider in the browser tab and take three minutes for it. The app is still there and takes the answer.
+12. Let an agent open a page and hand it to you. Sign in and close it. Another agent is signed in there too, and the page has said
+    so. Then connect a model provider in the browser tab and take three minutes for it. The app is still there and takes the
+    answer.
 13. Show the code of an OpenClaw computer as a picture and scan it with the camera app of the phone, with FlutterClaw closed and
     once with it open. The page that connects a machine opens, filled in, and connects nothing by itself.
 14. *Server*, *Who has access*, *Same Wi-Fi or VPN*, with mobile data on and Wi-Fi off. No address of the mobile
@@ -128,8 +129,10 @@ Repeat 28 and 29 with the oldest iPhone there is.
 43. Have an agent click on a link that opens a window, and on a button that opens one with a script. Both open as a tab. Let
     it close the first tab and go on in the second.
 44. Sign in on a site through `browser_ask_user`. Close the app and open it again: every agent of the phone is still signed in
-    there. Let one read the cookies of the site: the card names it, and the answer has those hidden from scripts too. Delete
-    them, open the page again: you are signed out. Sign in once more and choose *Sign out of all websites* under *Privacy*.
+    there. Let one save the sign-in under a name, then read the cookies of the site: the card names it, and the answer has those
+    hidden from scripts too. Delete them, open the page again: you are signed out. Load the name and open the page again: you are
+    signed in, also on a site that keeps its sign-in in `localStorage`. Do it on Android and on an iPhone. Choose *Sign out of all
+    websites* under *Privacy*: you are signed out, and the name is gone.
 45. Run a script on a page, and one on each page that opens. Both cards show the whole script. After *Always* neither is asked
     about on this site, and on another one it is.
 46. Turn off pictures for a tab and open a page with many: none appears, and the text does. Tell a map a place: it shows it, and

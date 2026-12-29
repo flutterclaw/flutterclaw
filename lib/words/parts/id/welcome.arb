@@ -126,8 +126,6 @@
   "welcomeNoteActionsAbout": "{count, plural, other{{count} entri ada di {file}, di file milik {agent}.}}",
   "welcomeNotePlugins": "Plugin tidak berjalan lagi",
   "welcomeNotePluginsAbout": "Keahlian dan layanan kini melakukan ini.",
-  "welcomeNoteBrowser": "Profil browser yang disimpan tidak dipindahkan",
-  "welcomeNoteBrowserAbout": "Agen Anda tetap masuk di situs tempat browser terakhir kali masuk.",
   "welcomeNoteAppleLinux": "Linux harus dipasang lagi",
   "welcomeNoteAppleLinuxAbout": "Yang lama tidak bisa dipindahkan. Pasang yang baru saat agen Anda perlu menjalankan program. File dari yang lama dipindahkan ke dalamnya."
 }

@@ -6108,6 +6108,39 @@
       }
     }
   },
+  "deedSaveSignInsNow": "Saving sign-ins",
+  "@deedSaveSignInsNow": {
+    "description": "The sign-ins to websites of the browser of the agents are kept under a name, which follows"
+  },
+  "deedSaveSignInsDone": "Saved sign-ins",
+  "deedSaveSignInsAsk": "{agent} wants to save where you are signed in",
+  "@deedSaveSignInsAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedLoadSignInsNow": "Loading saved sign-ins",
+  "deedLoadSignInsDone": "Loaded saved sign-ins",
+  "deedLoadSignInsAsk": "{agent} wants to use saved sign-ins",
+  "@deedLoadSignInsAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "deedDeleteSignInsNow": "Deleting saved sign-ins",
+  "deedDeleteSignInsDone": "Deleted saved sign-ins",
+  "deedDeleteSignInsAsk": "{agent} wants to delete saved sign-ins",
+  "@deedDeleteSignInsAsk": {
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
   "deedCallServiceNow": "Sending a web request",
   "@deedCallServiceNow": {
     "description": "A request to an address on the internet, without a browser"
@@ -11961,6 +11994,18 @@
   "servicesWantsKey": "This service needs a key",
   "servicesUnreachable": "The service can’t be reached",
   "servicesEnterKey": "Enter a key",
+  "servicesAddressKey": "The key in the address is missing or not accepted",
+  "@servicesAddressKey": {
+    "description": "Title of a card on the page of a service whose address has the key in it"
+  },
+  "servicesAddressKeyText": "Put the key where the stars are, or paste the whole address again.",
+  "@servicesAddressKeyText": {
+    "description": "Below servicesAddressKey. The stars are ***, which the app shows in place of the key"
+  },
+  "servicesAddressChange": "Change address",
+  "@servicesAddressChange": {
+    "description": "Button: a verb"
+  },
   "servicesTools": "Tools",
   "servicesToolsText": "Names and descriptions come from the service.",
   "servicesDetails": "Details: {message}",
@@ -12648,7 +12693,7 @@
   },
   "settingsPrivacySitesTitle": "Sign out of all websites?",
   "settingsPrivacySitesDone": "Signed out of all websites",
-  "settingsPrivacySitesNote": "Your agents share one browser. This deletes its sign-ins and everything else that websites have stored there.",
+  "settingsPrivacySitesNote": "Your agents share one browser. This deletes its sign-ins, also the saved ones, and everything else that websites have stored there.",
   "@settingsPrivacySitesNote": {
     "description": "Below the button settingsPrivacySites, and in the question before it is done"
   },
@@ -13529,7 +13574,7 @@
   "@webNowhere": {
     "description": "In place of the address, while no web page is open"
   },
-  "webShared": "{agent} sees what you do here and stays signed in where you sign in",
+  "webShared": "{agent} sees what you do here. All agents on this phone stay signed in where you sign in.",
   "@webShared": {
     "description": "Below a web page that an agent has handed to the user",
     "placeholders": {
@@ -14127,8 +14172,6 @@
   },
   "welcomeNotePlugins": "Plugins don’t run any more",
   "welcomeNotePluginsAbout": "Skills and services do this now.",
-  "welcomeNoteBrowser": "Saved browser profiles were not moved",
-  "welcomeNoteBrowserAbout": "Your agents stay signed in where their browser was signed in last.",
   "welcomeNoteAppleLinux": "Linux has to be installed again",
   "@welcomeNoteAppleLinux": {
     "description": "Title of a note on an iPhone whose old version had Linux"

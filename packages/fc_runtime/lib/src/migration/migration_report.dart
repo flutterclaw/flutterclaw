@@ -118,9 +118,6 @@ enum MigrationNoticeKind {
 
   /// Plugins are not run any more.
   pluginsLeftOut,
-
-  /// What the browser was signed in to was not brought over.
-  browserSignInsLeftOut,
 }
 
 /// Why a routine is paused.

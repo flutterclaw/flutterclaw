@@ -3,13 +3,13 @@ import 'dart:async';
 import 'support/engine.dart';
 
 /// A chat of version 1 on Discord that turns out to be a thread on a server.
-const _before = ChatPlace(
+const _before = ChatRoute(
   agentId: 'default',
   channel: 'discord',
   type: 'direct',
   chatId: '77',
 );
-const _after = ChatPlace(
+const _after = ChatRoute(
   agentId: 'default',
   channel: 'discord',
   type: 'group',
@@ -23,7 +23,7 @@ void main() {
   late TestEngine engine;
   setUp(() => engine = TestEngine());
 
-  Future<SessionRecord> begin(ChatPlace place, {String? key}) =>
+  Future<SessionRecord> begin(ChatRoute place, {String? key}) =>
       engine.newSession(
         source: place.channel,
         key: key ?? place.key,
@@ -162,7 +162,7 @@ void main() {
       chatType: 'direct',
     );
     final other = await begin(
-      const ChatPlace(
+      const ChatRoute(
         agentId: 'default',
         channel: 'discord',
         type: 'direct',

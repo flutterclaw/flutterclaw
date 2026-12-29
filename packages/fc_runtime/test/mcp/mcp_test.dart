@@ -407,7 +407,10 @@ void main() {
           final answer = jsonEncode({
             'jsonrpc': '2.0',
             'id': id,
-            'result': {'from': request.headers.value('last-event-id')},
+            'result': {
+              'from': request.headers.value('last-event-id'),
+              'query': request.uri.query,
+            },
           });
           response
             ..headers.set('content-type', 'text/event-stream')
@@ -418,7 +421,8 @@ void main() {
         return false;
       };
       final connection = McpConnection(
-        url: server.url,
+        url: server.url.replace(query: 'token=***'),
+        address: () async => server.url.replace(query: 'token=secret-0001'),
         http: testHttp(),
         credentials: () async => const {},
         appVersion: '2.0.0',
@@ -431,6 +435,7 @@ void main() {
         cancel: CancelToken.never,
       );
       expect(result['from'], 'event-7');
+      expect(result['query'], 'token=secret-0001');
       expect(server.of('tools/list'), hasLength(1));
       await connection.close();
     });

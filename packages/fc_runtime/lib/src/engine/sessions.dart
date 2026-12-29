@@ -243,7 +243,7 @@ final class LocalSessions implements SessionService {
   }
 
   @override
-  Future<void> moveChat(ChatPlace from, {required ChatPlace to}) async =>
+  Future<void> moveChat(ChatRoute from, {required ChatRoute to}) async =>
       ChatMoves(_kernel).move(from, to);
 
   int? _existing(String sessionId, MessageRecord message) =>

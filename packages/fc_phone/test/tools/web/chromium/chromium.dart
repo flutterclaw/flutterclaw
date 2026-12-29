@@ -4,7 +4,8 @@ import 'dart:io';
 
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_phone/fc_phone.dart';
-import 'package:fc_phone/testing.dart' show FakeWebView;
+import 'package:fc_phone/testing.dart'
+    show FakePhone, FakeSignInShelf, FakeWebView;
 import 'package:test/test.dart';
 
 /// Whether Node and Playwright are installed. Without them the tests against a
@@ -28,18 +29,28 @@ const String skipReason = 'needs Node with Playwright and Chromium';
 /// All pages come from [server], whatever their host is called; it finds the
 /// host in the header `x-host`.
 final class Chromium implements WebViews {
-  Chromium._(this._process, this.server, {required this.isIsolated});
+  Chromium._(
+    this._process,
+    this.server, {
+    required this.isIsolated,
+    required this.isShared,
+  });
 
   static Future<Chromium> start({
     bool isIsolated = true,
+    bool isShared = false,
     bool asksForAddresses = false,
   }) async {
     final server = await TestSite.start();
     final process = await Process.start('node', [
       'test/tools/web/chromium/browser.cjs',
     ]);
-    final chromium = Chromium._(process, server, isIsolated: isIsolated)
-      .._asksForAddresses = asksForAddresses;
+    final chromium = Chromium._(
+      process,
+      server,
+      isIsolated: isIsolated,
+      isShared: isShared,
+    ).._asksForAddresses = asksForAddresses;
     process.stderr
         .transform(utf8.decoder)
         .listen((text) => stderr.write('[chromium] $text'));
@@ -54,6 +65,10 @@ final class Chromium implements WebViews {
   final Process _process;
   final TestSite server;
   final bool isIsolated;
+
+  /// Whether all pages have the same cookies and storage, as on a phone.
+  /// Otherwise the pages of one test know nothing of those of another.
+  final bool isShared;
   bool _asksForAddresses = false;
   final Completer<void> _ready = Completer();
   final Map<int, Completer<Object?>> _waiting = {};
@@ -69,9 +84,11 @@ final class Chromium implements WebViews {
       case 'allows':
         unawaited(_allow(message));
       case 'at':
-        pages[message.requireInt('page')]._address = Uri.parse(
+        final page = pages[message.requireInt('page')];
+        final address = page._address = Uri.parse(
           message.requireStr('address'),
         );
+        if (!page.isClosed) page._visits.add(address);
       case 'news':
         final page = pages[message.requireInt('page')];
         final address = message.text('address');
@@ -124,6 +141,7 @@ final class Chromium implements WebViews {
     pages.add(page);
     await page._send('open', {
       'isolated': isIsolated,
+      'shared': isShared,
       'origin': server.origin,
       'checks': _asksForAddresses,
     });
@@ -140,7 +158,19 @@ final class Chromium implements WebViews {
   void warnAboutMemory() => _memory.add(null);
 
   @override
+  late final ChromiumCookies cookies = ChromiumCookies(this);
+
+  @override
+  final FakeSignInShelf signIns = FakePhone().webViews!.signIns;
+
+  @override
+  Stream<void> get endings => const Stream.empty();
+
+  @override
   Future<void> forget() async {}
+
+  /// Leaves nothing of cookies and storage. The pages must be closed.
+  Future<void> loseAll() => send('loseAll', const {});
 
   Future<void> stop() async {
     unawaited(_memory.close());
@@ -156,6 +186,77 @@ final class Chromium implements WebViews {
   }
 }
 
+/// Those of the pages that share them.
+final class ChromiumCookies implements WebCookies {
+  ChromiumCookies(this._chromium);
+
+  final Chromium _chromium;
+
+  @override
+  Future<List<WebCookie>> of(Uri page) async => [
+    for (final it
+        in (await _chromium.send('cookiesOf', {'address': '$page'}))!
+            as List<Object?>)
+      if (it case final JsonMap it)
+        WebCookie(
+          name: it.requireStr('name'),
+          value: it.str('value') ?? '',
+          domain: switch (it.requireStr('domain')) {
+            final domain when domain.startsWith('.') => domain.substring(1),
+            _ => null,
+          },
+          path: it.str('path') ?? '/',
+          expires: switch (it.number('expires')) {
+            final time? when time > 0 => DateTime.fromMillisecondsSinceEpoch(
+              (time * 1000).round(),
+              isUtc: true,
+            ),
+            _ => null,
+          },
+          isSecure: it.flag('secure'),
+          isHttpOnly: it.flag('httpOnly'),
+          sameSite: SameSite.values
+              .asNameMap()[it.str('sameSite')?.toLowerCase()],
+        ),
+  ];
+
+  static String _domainOf(Uri page, WebCookie cookie) =>
+      cookie.domain == null ? page.host : '.${cookie.domain}';
+
+  @override
+  Future<bool> set(Uri page, WebCookie cookie) async {
+    await _chromium.send('putCookie', {
+      'cookie': {
+        'name': cookie.name,
+        'value': cookie.value,
+        'domain': _domainOf(page, cookie),
+        'path': cookie.path,
+        'expires': switch (cookie.expires) {
+          final time? => time.millisecondsSinceEpoch / 1000,
+          null => -1,
+        },
+        'secure': cookie.isSecure,
+        'httpOnly': cookie.isHttpOnly,
+        'sameSite': ?switch (cookie.sameSite) {
+          SameSite.none => 'None',
+          SameSite.lax => 'Lax',
+          SameSite.strict => 'Strict',
+          null => null,
+        },
+      },
+    });
+    return true;
+  }
+
+  @override
+  Future<void> delete(Uri page, WebCookie cookie) =>
+      _chromium.send('dropCookie', {
+        'name': cookie.name,
+        'domain': _domainOf(page, cookie),
+        'path': cookie.path,
+      });
+}
+
 final class ChromiumPage implements WebView {
   ChromiumPage._(this._chromium, this._id, this._allows);
 
@@ -165,6 +266,7 @@ final class ChromiumPage implements WebView {
   final StreamController<WebNews> _news = StreamController.broadcast(
     sync: true,
   );
+  final StreamController<Uri> _visits = StreamController.broadcast(sync: true);
   Uri? _address;
   String _title = '';
   bool isClosed = false;
@@ -192,6 +294,9 @@ final class ChromiumPage implements WebView {
 
   @override
   Stream<WebNews> get news => _news.stream;
+
+  @override
+  Stream<Uri> get visits => _visits.stream;
 
   @override
   Future<void> go(
@@ -371,6 +476,7 @@ hit.click();''',
     await _send('close');
     isClosed = true;
     unawaited(_news.close());
+    unawaited(_visits.close());
   }
 }
 
@@ -393,6 +499,12 @@ final class TestSite {
   /// Where a path leads, by path.
   final Map<String, String> redirects = {};
 
+  /// HTML by host and path, for the cookies that came along.
+  final Map<String, String Function(String cookies)> members = {};
+
+  /// What a page sets, by host and path.
+  final Map<String, List<String>> cookies = {};
+
   /// Paths that are sent as a file.
   final Set<String> downloads = {};
 
@@ -410,7 +522,13 @@ final class TestSite {
     );
     final response = request.response;
     final redirect = redirects[path];
-    final page = pages['$host$path'] ?? pages[path];
+    final page =
+        members['$host$path']?.call(request.headers.value('cookie') ?? '') ??
+        pages['$host$path'] ??
+        pages[path];
+    for (final cookie in cookies['$host$path'] ?? const <String>[]) {
+      response.headers.add('set-cookie', cookie);
+    }
     if (redirect != null) {
       response
         ..statusCode = 302

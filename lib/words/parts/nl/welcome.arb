@@ -126,8 +126,6 @@
   "welcomeNoteActionsAbout": "{count, plural, one{{count} item staat in {file}, bij de bestanden van {agent}.} other{{count} items staan in {file}, bij de bestanden van {agent}.}}",
   "welcomeNotePlugins": "Plug-ins draaien niet meer",
   "welcomeNotePluginsAbout": "Vaardigheden en diensten doen dit nu.",
-  "welcomeNoteBrowser": "Bewaarde browserprofielen zijn niet overgezet",
-  "welcomeNoteBrowserAbout": "Je agents blijven ingelogd waar de browser het laatst was ingelogd.",
   "welcomeNoteAppleLinux": "Linux moet opnieuw worden geïnstalleerd",
   "welcomeNoteAppleLinuxAbout": "De oude kon niet worden overgezet. Installeer de nieuwe wanneer je agents programma’s moeten uitvoeren. De bestanden uit de oude gaan erin mee."
 }

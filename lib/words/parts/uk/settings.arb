@@ -125,7 +125,7 @@
   "settingsPrivacySites": "Вийти з усіх сайтів",
   "settingsPrivacySitesTitle": "Вийти з усіх сайтів?",
   "settingsPrivacySitesDone": "Вихід з усіх сайтів виконано",
-  "settingsPrivacySitesNote": "Ваші агенти мають один спільний браузер. Його входи на сайти та все інше, що сайти в ньому зберегли, буде видалено.",
+  "settingsPrivacySitesNote": "Ваші агенти мають один спільний браузер. Його входи на сайти, зокрема збережені, та все інше, що сайти в ньому залишили, буде видалено.",
   "settingsLockFace": "Запитувати Face ID",
   "settingsLockTouch": "Запитувати Touch ID",
   "settingsLockOptic": "Запитувати Optic ID",

@@ -1564,6 +1564,11 @@ return right - left < 1 || bottom - top < 1 ? { isHidden: true } :
 }
 function storage() {
 const held = args.where === 'session' ? window.sessionStorage : window.localStorage;
+if (args.isAll) {
+const items = [];
+for (let i = 0; i < held.length; i++) items.push([held.key(i), held.getItem(held.key(i))]);
+return { origin: location.origin, items: items };
+}
 if (args.name && args.value !== undefined) {
 held.setItem(args.name, args.value);
 return { count: 1 };

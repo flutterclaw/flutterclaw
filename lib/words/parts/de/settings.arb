@@ -125,7 +125,7 @@
   "settingsPrivacySites": "Von allen Websites abmelden",
   "settingsPrivacySitesTitle": "Von allen Websites abmelden?",
   "settingsPrivacySitesDone": "Von allen Websites abgemeldet",
-  "settingsPrivacySitesNote": "Deine Agenten teilen sich einen Browser. Das löscht seine Anmeldungen und alles andere, was Websites dort gespeichert haben.",
+  "settingsPrivacySitesNote": "Deine Agenten teilen sich einen Browser. Das löscht seine Anmeldungen, auch die gespeicherten, und alles andere, was Websites dort abgelegt haben.",
   "settingsLockFace": "Face ID verlangen",
   "settingsLockTouch": "Touch ID verlangen",
   "settingsLockOptic": "Optic ID verlangen",

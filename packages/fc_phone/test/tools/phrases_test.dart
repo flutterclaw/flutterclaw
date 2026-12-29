@@ -295,6 +295,8 @@ void main() {
         },
       ),
       ('browser_ask_user', {'reason': 'Ωμέγα'}),
+      for (final action in ['list', 'save', 'load', 'delete'])
+        ('browser_sign_ins', {'action': action, 'name': '2'}),
       for (final action in ['act', 'commit'])
         for (final presses in [true, false])
           (

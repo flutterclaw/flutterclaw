@@ -2,6 +2,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:meta/meta.dart';
 
 import 'pictures.dart';
+import 'sign_ins.dart';
 
 /// Web pages without a window.
 abstract interface class WebViews {
@@ -42,14 +43,40 @@ abstract interface class WebViews {
   /// Emits when the system is short of memory. Broadcast.
   Stream<void> get memoryWarnings;
 
-  /// Closes all pages and forgets cookies and everything else that sites have
-  /// stored.
+  /// The cookies all pages share. For what the user knows of: a site is asked
+  /// about only when it was open in the conversation.
+  WebCookies get cookies;
+
+  SignInShelf get signIns;
+
+  /// Closes all pages and forgets cookies, everything else that sites have
+  /// stored, and [signIns].
   Future<void> forget();
+
+  /// Emits when [forget] begins, for whoever still holds something. Broadcast.
+  Stream<void> get endings;
+}
+
+/// What sites leave in the browser, for the address of a page.
+abstract interface class WebCookies {
+  /// Everything that is sent to [page], also what scripts cannot read. Android
+  /// leaves out what is for other paths.
+  Future<List<WebCookie>> of(Uri page);
+
+  /// False when the system does not take it.
+  Future<bool> set(Uri page, WebCookie cookie);
+
+  /// A cookie is only found with the domain and the path it was set with.
+  Future<void> delete(Uri page, WebCookie cookie);
 }
 
 abstract interface class WebView {
   Uri? get address;
   String get title;
+
+  /// Every address the page comes to, also on the way to another one and while
+  /// the user has it. Broadcast.
+  Stream<Uri> get visits;
 
   /// Completes when the page and what it loads at first are there, or after
   /// [timeout] with what there is.
@@ -192,6 +219,7 @@ final class WebCookie {
     this.expires,
     this.isSecure = false,
     this.isHttpOnly = false,
+    this.sameSite,
   });
 
   final String name;
@@ -207,7 +235,13 @@ final class WebCookie {
 
   /// Whether it is hidden from the scripts of the page.
   final bool isHttpOnly;
+
+  /// Null when the system does not say, as on Android.
+  final SameSite? sameSite;
 }
+
+/// When a cookie goes along with what pages of other sites load.
+enum SameSite { none, lax, strict }
 
 enum WebNewsKind { dialog, download, window, refused, crashed }
 

@@ -30,6 +30,7 @@ export 'src/phone/pictures.dart';
 export 'src/phone/place.dart';
 export 'src/phone/planned_notices.dart';
 export 'src/phone/screen_control.dart';
+export 'src/phone/sign_ins.dart';
 export 'src/phone/web_view.dart';
 export 'src/tools/device/host_status_tool.dart';
 export 'src/tools/device_tools.dart';

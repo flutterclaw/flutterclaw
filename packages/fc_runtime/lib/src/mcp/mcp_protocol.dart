@@ -22,6 +22,28 @@ sealed class McpException implements Exception {
   /// False when the server cannot have done anything.
   final bool wasExecuted;
 
+  /// The same without the [secrets] that a server may have repeated.
+  McpException without(List<String> secrets) {
+    var text = message;
+    for (final secret in secrets) {
+      for (final spelling in {secret, _plain(secret)}) {
+        // Something shorter is a part of ordinary words.
+        if (spelling.length >= 4) text = text.replaceAll(spelling, '***');
+      }
+    }
+    return text == message ? this : _saying(text);
+  }
+
+  McpException _saying(String text);
+
+  static String _plain(String encoded) {
+    try {
+      return Uri.decodeComponent(encoded);
+    } on ArgumentError {
+      return encoded;
+    }
+  }
+
   @override
   String toString() => 'McpException: $message';
 }
@@ -33,6 +55,11 @@ sealed class McpException implements Exception {
 final class McpServerError extends McpException {
   McpServerError(this.code, String message, {this.data = const {}})
     : super('The server refused the request: $message ($code)');
+
+  McpServerError._(this.code, super.message, this.data);
+
+  @override
+  McpException _saying(String text) => McpServerError._(code, text, data);
 
   final int code;
   final JsonMap data;
@@ -49,6 +76,9 @@ final class McpLoginRequired extends McpException {
         'the settings.',
         wasExecuted: false,
       );
+
+  @override
+  McpException _saying(String text) => this;
 }
 
 /// The server does not speak the protocol, or broke off.
@@ -57,12 +87,19 @@ final class McpTransportError extends McpException {
 
   /// The HTTP status that caused it.
   final int? status;
+
+  @override
+  McpException _saying(String text) =>
+      McpTransportError(text, status: status, wasExecuted: wasExecuted);
 }
 
 /// The server no longer knows the session. The request was not handled.
 final class McpSessionExpired extends McpException {
   const McpSessionExpired()
     : super('The session has expired.', wasExecuted: false);
+
+  @override
+  McpException _saying(String text) => this;
 }
 
 /// What was agreed on with a server.

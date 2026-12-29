@@ -6,5 +6,5 @@
   "webSecure": "Connexion sécurisée",
   "webInsecure": "Non sécurisé",
   "webNowhere": "Aucune page",
-  "webShared": "{agent} voit ce que vous faites ici et garde ouvertes les sessions où vous vous connectez"
+  "webShared": "{agent} voit ce que vous faites ici. Là où vous vous connectez, tous les agents de ce téléphone restent connectés."
 }

@@ -10,6 +10,7 @@ import 'package:flutterclaw/device/web/phone_web_views.dart';
 import 'package:flutterclaw/device/web/web_engine.dart';
 
 import 'fake_engine.dart';
+import 'fake_keys.dart';
 
 final Uri _shop = Uri.parse('https://shop.example/');
 
@@ -32,6 +33,7 @@ void main() {
           files: TemporaryFiles(base: () async => directory),
           isOnScreen: () => true,
           memoryWarnings: warnings.stream,
+          signIns: signInsIn(directory),
         ).open(
           allows: (_) async => true,
           proxy: Uri.parse('http://127.0.0.1:4711'),

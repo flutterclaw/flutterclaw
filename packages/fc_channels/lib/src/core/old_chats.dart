@@ -147,10 +147,10 @@ final class OldChats {
   Future<void> _goOnIn(ChatRef chat) async {
     if (chat.formerly.isEmpty) return;
     final agentId = _rules().agentOf(chat) ?? _runtime.agents.defaultAgent.id;
-    final here = placeOf(agentId, _channel, chat);
+    final here = chatRouteOf(agentId, _channel, chat);
     for (final before in chat.formerly) {
       await _runtime.sessions.moveChat(
-        placeOf(agentId, _channel, before),
+        chatRouteOf(agentId, _channel, before),
         to: here,
       );
     }

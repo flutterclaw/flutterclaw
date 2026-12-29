@@ -1,4 +1,5 @@
 import 'package:fc_design/fc_design.dart';
+import 'package:fc_runtime/fc_runtime.dart' show hasStars;
 import 'package:flutter/widgets.dart';
 
 import '../../app/parts/said.dart';
@@ -11,6 +12,7 @@ class ServiceProblem extends StatelessWidget {
     required this.service,
     required this.isBusy,
     required this.onKey,
+    required this.onAddress,
     required this.onAgain,
     super.key,
   });
@@ -18,13 +20,27 @@ class ServiceProblem extends StatelessWidget {
   final McpServer service;
   final bool isBusy;
   final VoidCallback onKey;
+
+  /// Asks for the address, when the key belongs in there.
+  final VoidCallback onAddress;
   final VoidCallback onAgain;
 
   @override
   Widget build(BuildContext context) {
     final words = context.words;
     final needsKey = service.state == McpConnectionState.needsLogin;
+    final isInAddress =
+        needsKey &&
+        switch (service.url) {
+          final url? => hasStars(url),
+          null => false,
+        };
     final details = said(service.error);
+    final text = isInAddress
+        ? words.servicesAddressKeyText
+        : details == null
+        ? null
+        : words.servicesDetails(details);
     final margin = FcWidth.of(context).margin;
     return Padding(
       padding: EdgeInsets.fromLTRB(margin, FcSpace.x4, margin, 0),
@@ -39,7 +55,9 @@ class ServiceProblem extends StatelessWidget {
                 Semantics(
                   header: true,
                   child: WholeWords(
-                    needsKey
+                    isInAddress
+                        ? words.servicesAddressKey
+                        : needsKey
                         ? service.hasCredential
                               ? words.servicesRefused
                               : words.servicesWantsKey
@@ -49,22 +67,25 @@ class ServiceProblem extends StatelessWidget {
                     style: context.type.headline,
                   ),
                 ),
-                if (details != null) ...[
+                if (text != null) ...[
                   const SizedBox(height: FcSpace.x1),
-                  WholeWords(
-                    words.servicesDetails(details),
-                    style: context.type.callout,
-                  ),
+                  WholeWords(text, style: context.type.callout),
                 ],
                 const SizedBox(height: FcSpace.x3),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: FcButton(
-                    label: needsKey
+                    label: isInAddress
+                        ? words.servicesAddressChange
+                        : needsKey
                         ? words.servicesEnterKey
                         : words.appTryAgain,
                     busy: isBusy,
-                    onPressed: needsKey ? onKey : onAgain,
+                    onPressed: isInAddress
+                        ? onAddress
+                        : needsKey
+                        ? onKey
+                        : onAgain,
                   ),
                 ),
               ],

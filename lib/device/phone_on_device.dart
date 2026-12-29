@@ -54,6 +54,7 @@ import 'screen/phone_screen_control.dart';
 import 'speech/phone_speech.dart';
 import 'speech/sound.dart';
 import 'web/inapp_engine.dart';
+import 'web/kept_sign_ins.dart';
 import 'web/phone_web_views.dart';
 import 'web/web_page.dart';
 
@@ -101,6 +102,7 @@ final class PhoneOnDevice implements Phone {
   /// The rest are its words and settings.
   static Future<PhoneOnDevice> create({
     required Directory directory,
+    required KeptSignIns signIns,
     required NavigatorState? Function() navigator,
     required bool Function() isLocked,
     required PhoneSpeech speech,
@@ -219,6 +221,7 @@ final class PhoneOnDevice implements Phone {
       files: files,
       isOnScreen: isOnScreen,
       memoryWarnings: presence.memoryWarnings,
+      signIns: signIns,
     );
 
     unawaited(permissions.refresh());

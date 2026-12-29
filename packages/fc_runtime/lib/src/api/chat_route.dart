@@ -2,8 +2,8 @@ import 'package:meta/meta.dart';
 
 /// Where a conversation in a messenger takes place, for the agent that has it.
 @immutable
-final class ChatPlace {
-  const ChatPlace({
+final class ChatRoute {
+  const ChatRoute({
     required this.agentId,
     required this.channel,
     required this.type,

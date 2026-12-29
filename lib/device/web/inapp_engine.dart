@@ -57,6 +57,9 @@ final class InAppEngine implements WebEngine {
     }
   }
 
+  @override
+  late final PageCookies cookies = PageCookies(isAndroid: isAndroid);
+
   String? _normalAgent;
 
   /// What Chrome or Safari of this phone says.
@@ -87,7 +90,7 @@ final class InAppEngine implements WebEngine {
       homeHosts: homeHosts,
       dress: dress,
       userAgent: await _agentOf(dress),
-      cookies: PageCookies(isAndroid: isAndroid),
+      cookies: cookies,
       pixelRatio: _pixelRatio,
     );
     try {

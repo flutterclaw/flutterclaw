@@ -125,7 +125,7 @@
   "settingsPrivacySites": "Odhlásit se ze všech webů",
   "settingsPrivacySitesTitle": "Odhlásit se ze všech webů?",
   "settingsPrivacySitesDone": "Odhlášeno ze všech webů",
-  "settingsPrivacySitesNote": "Vaši agenti sdílejí jeden prohlížeč. Smažou se jeho přihlášení a vše ostatní, co v něm weby uložily.",
+  "settingsPrivacySitesNote": "Vaši agenti sdílejí jeden prohlížeč. Smažou se jeho přihlášení, i ta uložená, a vše ostatní, co v něm weby uložily.",
   "settingsLockFace": "Vyžadovat Face ID",
   "settingsLockTouch": "Vyžadovat Touch ID",
   "settingsLockOptic": "Vyžadovat Optic ID",

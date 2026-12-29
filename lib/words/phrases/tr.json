@@ -1477,5 +1477,13 @@
   "Run {command} on a connected device": "Bağlı bir cihazda {command} çalıştırmak",
   "Run {command} on {device}": "{device} üzerinde {command} çalıştırmak",
   "Asks another device to run a command.": "Başka bir cihazdan komut çalıştırmasını ister.",
-  "{command} on {device}": "{device} üzerinde {command}"
+  "{command} on {device}": "{device} üzerinde {command}",
+  "Look at the saved sign-ins": "Kayıtlı oturumlara bakmak",
+  "Save where you are signed in": "Açık oturumlarınızı kaydetmek",
+  "It stays encrypted on this phone. The agent does not see it.": "Bu telefonda şifreli olarak kalır. Ajan bunu görmez.",
+  "Use saved sign-ins": "Kayıtlı oturumları kullanmak",
+  "All agents of this phone are then signed in to these sites with the saved accounts.": "Bundan sonra bu telefondaki tüm ajanların bu sitelerdeki oturumu kayıtlı hesaplarla açık olur.",
+  "Delete saved sign-ins": "Kayıtlı oturumları silmek",
+  "The browser stays signed in where it is now.": "Tarayıcının şu anda açık olan oturumları açık kalır.",
+  "saving and using sign-ins": "oturumları kaydetme ve kullanma"
 }

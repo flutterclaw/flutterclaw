@@ -48,9 +48,6 @@ final class LeftoverImport {
     )) {
       _journal.note(MigrationNoticeKind.pluginsLeftOut);
     }
-    if (_files.list('browser_profiles').isNotEmpty) {
-      _journal.note(MigrationNoticeKind.browserSignInsLeftOut);
-    }
   }
 
   /// What the agent had put aside for the user and was not dismissed goes into

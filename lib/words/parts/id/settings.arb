@@ -125,7 +125,7 @@
   "settingsPrivacySites": "Keluar dari semua situs web",
   "settingsPrivacySitesTitle": "Keluar dari semua situs web?",
   "settingsPrivacySitesDone": "Sudah keluar dari semua situs web",
-  "settingsPrivacySitesNote": "Agen Anda memakai satu browser bersama. Ini menghapus sesi masuknya dan semua hal lain yang disimpan situs web di sana.",
+  "settingsPrivacySitesNote": "Agen Anda memakai satu browser bersama. Ini menghapus sesi masuknya, termasuk yang tersimpan, dan semua hal lain yang disimpan situs web di sana.",
   "settingsLockFace": "Minta Face ID",
   "settingsLockTouch": "Minta Touch ID",
   "settingsLockOptic": "Minta Optic ID",

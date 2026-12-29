@@ -125,7 +125,7 @@
   "settingsPrivacySites": "Esci da tutti i siti web",
   "settingsPrivacySitesTitle": "Uscire da tutti i siti web?",
   "settingsPrivacySitesDone": "Uscita da tutti i siti web effettuata",
-  "settingsPrivacySitesNote": "I tuoi agenti condividono un unico browser. Questo elimina gli accessi effettuati e tutto ciò che i siti web vi hanno salvato.",
+  "settingsPrivacySitesNote": "I tuoi agenti condividono un unico browser. Questo elimina gli accessi effettuati, anche quelli salvati, e tutto ciò che i siti web vi hanno memorizzato.",
   "settingsLockFace": "Richiedi Face ID",
   "settingsLockTouch": "Richiedi Touch ID",
   "settingsLockOptic": "Richiedi Optic ID",

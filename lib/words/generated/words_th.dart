@@ -5651,6 +5651,39 @@ class WordsTh extends Words {
   }
 
   @override
+  String get deedSaveSignInsNow => 'กำลังบันทึกการลงชื่อเข้าใช้';
+
+  @override
+  String get deedSaveSignInsDone => 'บันทึกการลงชื่อเข้าใช้แล้ว';
+
+  @override
+  String deedSaveSignInsAsk(String agent) {
+    return '$agent ต้องการบันทึกการลงชื่อเข้าใช้ของคุณ';
+  }
+
+  @override
+  String get deedLoadSignInsNow => 'กำลังโหลดการลงชื่อเข้าใช้ที่บันทึกไว้';
+
+  @override
+  String get deedLoadSignInsDone => 'โหลดการลงชื่อเข้าใช้ที่บันทึกไว้แล้ว';
+
+  @override
+  String deedLoadSignInsAsk(String agent) {
+    return '$agent ต้องการใช้การลงชื่อเข้าใช้ที่บันทึกไว้';
+  }
+
+  @override
+  String get deedDeleteSignInsNow => 'กำลังลบการลงชื่อเข้าใช้ที่บันทึกไว้';
+
+  @override
+  String get deedDeleteSignInsDone => 'ลบการลงชื่อเข้าใช้ที่บันทึกไว้แล้ว';
+
+  @override
+  String deedDeleteSignInsAsk(String agent) {
+    return '$agent ต้องการลบการลงชื่อเข้าใช้ที่บันทึกไว้';
+  }
+
+  @override
   String get deedCallServiceNow => 'กำลังส่งคำขอไปยังเว็บ';
 
   @override
@@ -11495,6 +11528,16 @@ class WordsTh extends Words {
   String get servicesEnterKey => 'ป้อนคีย์';
 
   @override
+  String get servicesAddressKey => 'คีย์ในที่อยู่หายไปหรือไม่ได้รับการยอมรับ';
+
+  @override
+  String get servicesAddressKeyText =>
+      'ใส่คีย์แทนที่ดอกจัน หรือวางที่อยู่ทั้งหมดอีกครั้ง';
+
+  @override
+  String get servicesAddressChange => 'แก้ไขที่อยู่';
+
+  @override
   String get servicesTools => 'เครื่องมือ';
 
   @override
@@ -12310,7 +12353,7 @@ class WordsTh extends Words {
 
   @override
   String get settingsPrivacySitesNote =>
-      'เอเจนต์ของคุณใช้เบราว์เซอร์ร่วมกัน การดำเนินการนี้จะลบการลงชื่อเข้าใช้และทุกอย่างที่เว็บไซต์เก็บไว้ในนั้น';
+      'เอเจนต์ของคุณใช้เบราว์เซอร์ร่วมกัน การดำเนินการนี้จะลบการลงชื่อเข้าใช้ รวมถึงที่บันทึกไว้ และทุกอย่างที่เว็บไซต์เก็บไว้ในนั้น';
 
   @override
   String get settingsLockFace => 'ต้องใช้ Face ID';
@@ -13518,7 +13561,7 @@ class WordsTh extends Words {
 
   @override
   String webShared(String agent) {
-    return '$agent เห็นสิ่งที่คุณทำที่นี่ และจะยังลงชื่อเข้าใช้อยู่ในทุกที่ที่คุณลงชื่อเข้าใช้';
+    return '$agent เห็นสิ่งที่คุณทำที่นี่ เอเจนต์ทุกตัวบนโทรศัพท์เครื่องนี้จะยังลงชื่อเข้าใช้อยู่ในเว็บไซต์ที่คุณลงชื่อเข้าใช้';
   }
 
   @override
@@ -14125,14 +14168,6 @@ class WordsTh extends Words {
 
   @override
   String get welcomeNotePluginsAbout => 'ตอนนี้ทักษะและบริการทำหน้าที่นี้แทน';
-
-  @override
-  String get welcomeNoteBrowser =>
-      'โปรไฟล์เบราว์เซอร์ที่บันทึกไว้ไม่ได้ถูกย้ายมา';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'เอเจนต์ของคุณยังลงชื่อเข้าใช้อยู่ในเว็บไซต์ที่เบราว์เซอร์ลงชื่อเข้าใช้ไว้ล่าสุด';
 
   @override
   String get welcomeNoteAppleLinux => 'ต้องติดตั้ง Linux ใหม่';

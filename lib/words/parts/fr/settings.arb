@@ -125,7 +125,7 @@
   "settingsPrivacySites": "Se déconnecter de tous les sites web",
   "settingsPrivacySitesTitle": "Se déconnecter de tous les sites web ?",
   "settingsPrivacySitesDone": "Déconnexion de tous les sites web effectuée",
-  "settingsPrivacySitesNote": "Vos agents partagent un même navigateur. Cela supprime ses sessions ouvertes et tout ce que les sites web y ont enregistré.",
+  "settingsPrivacySitesNote": "Vos agents partagent un même navigateur. Cela supprime ses sessions ouvertes, même celles qui sont enregistrées, et tout ce que les sites web y ont stocké.",
   "settingsLockFace": "Exiger Face ID",
   "settingsLockTouch": "Exiger Touch ID",
   "settingsLockOptic": "Exiger Optic ID",

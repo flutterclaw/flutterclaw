@@ -126,8 +126,6 @@
   "welcomeNoteActionsAbout": "{count, plural, one{{count} запись — в {file}, среди файлов агента {agent}.} few{{count} записи — в {file}, среди файлов агента {agent}.} many{{count} записей — в {file}, среди файлов агента {agent}.} other{{count} записи — в {file}, среди файлов агента {agent}.}}",
   "welcomeNotePlugins": "Плагины больше не работают",
   "welcomeNotePluginsAbout": "Теперь это делают навыки и сервисы.",
-  "welcomeNoteBrowser": "Сохранённые профили браузера не перенесены",
-  "welcomeNoteBrowserAbout": "Последние входы на сайты в браузере ваших агентов сохранились.",
   "welcomeNoteAppleLinux": "Linux нужно установить заново",
   "welcomeNoteAppleLinuxAbout": "Старую систему перенести не удалось. Установите новую, когда агентам понадобится запускать программы. Файлы из старой переедут в неё."
 }

@@ -200,6 +200,32 @@ void main() {
     expect(find.text('Error: no token'), findsOneWidget);
   });
 
+  testWidgets('a key that belongs in the address is asked for there', (
+    tester,
+  ) async {
+    const start = 'https://server.example.com/@owner/server/mcp';
+    final app = _app();
+    app.thisPhone.services.all.value = [
+      McpServer(
+        name: 'web',
+        url: Uri.parse('$start?api_key=***&profile=home'),
+        state: McpConnectionState.needsLogin,
+        error: 'The server wants a login.',
+      ),
+    ];
+    await app.pump(tester, at: _one('web'), look: tall);
+    expect(find.text(words.servicesAddressKey), findsOneWidget);
+    expect(find.text(words.servicesAddressKeyText), findsOneWidget);
+    expect(find.text(words.servicesEnterKey), findsNothing);
+    await tester.shoot('services/key_in_address');
+    await _tap(tester, button(words.servicesAddressChange));
+    await _type(tester, '$start?api_key=new-key&profile=home', 0);
+    await _tap(tester, button(words.appSave));
+    expect(app.thisPhone.calls, ['save web']);
+    expect(_server(app, 'web').url!.queryParameters['api_key'], 'new-key');
+    expect(find.text(words.servicesAddressKey), findsNothing);
+  });
+
   testWidgets('its name is changed and nothing else', (tester) async {
     final app = _app();
     await app.pump(tester, at: _one('notion'), look: tall);

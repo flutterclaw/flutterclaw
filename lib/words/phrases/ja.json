@@ -1477,5 +1477,13 @@
   "Run {command} on a connected device": "接続されているデバイスで{command}を実行する",
   "Run {command} on {device}": "{device}で{command}を実行する",
   "Asks another device to run a command.": "別のデバイスにコマンドの実行を依頼します。",
-  "{command} on {device}": "{device}の{command}"
+  "{command} on {device}": "{device}の{command}",
+  "Look at the saved sign-ins": "保存したサインイン状態を確認する",
+  "Save where you are signed in": "あなたのサインイン状態を保存する",
+  "It stays encrypted on this phone. The agent does not see it.": "このスマートフォンに暗号化して保存されます。エージェントには見えません。",
+  "Use saved sign-ins": "保存したサインイン状態を使う",
+  "All agents of this phone are then signed in to these sites with the saved accounts.": "その後、このスマートフォンのすべてのエージェントが、保存したアカウントでこれらのサイトにサインインした状態になります。",
+  "Delete saved sign-ins": "保存したサインイン状態を削除する",
+  "The browser stays signed in where it is now.": "ブラウザは、今サインインしているサイトにサインインしたままです。",
+  "saving and using sign-ins": "サインイン状態を保存して使うこと"
 }

@@ -8,6 +8,7 @@
     <exclude domain="sharedpref" path="ai.flutterclaw.fc_native.xml" />
     <exclude domain="file" path="flutterclaw/media" />
     <exclude domain="file" path="flutterclaw/whatsapp/" />
+    <exclude domain="file" path="sign_ins/" />
     <exclude domain="file" path="flutterclaw/spill" />
     <exclude domain="file" path="flutterclaw/cache" />
     <exclude domain="file" path="sandbox" />

@@ -68,7 +68,7 @@ final class ChatAddressBook {
         source: kind,
         key: isFork
             ? null
-            : ChatPlace(
+            : ChatRoute(
                 agentId: activeAgent,
                 channel: kind,
                 type: type,

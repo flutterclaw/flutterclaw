@@ -37,7 +37,7 @@
   "@webNowhere": {
     "description": "In place of the address, while no web page is open"
   },
-  "webShared": "{agent} sees what you do here and stays signed in where you sign in",
+  "webShared": "{agent} sees what you do here. All agents on this phone stay signed in where you sign in.",
   "@webShared": {
     "description": "Below a web page that an agent has handed to the user",
     "placeholders": {

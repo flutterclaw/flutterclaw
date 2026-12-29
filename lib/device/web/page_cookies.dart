@@ -1,10 +1,8 @@
-import 'package:fc_phone/fc_phone.dart' show WebCookie;
+import 'package:fc_phone/fc_phone.dart' show SameSite, WebCookie, WebCookies;
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
-import 'web_engine.dart';
-
 /// The cookies that all pages share, as the plugin has them.
-final class PageCookies implements EngineCookies {
+final class PageCookies implements WebCookies {
   PageCookies({required this.isAndroid});
 
   final bool isAndroid;
@@ -33,6 +31,7 @@ final class PageCookies implements EngineCookies {
           },
           isSecure: cookie.isSecure ?? false,
           isHttpOnly: cookie.isHttpOnly ?? false,
+          sameSite: _sameSite[cookie.sameSite],
         ),
   ];
 
@@ -63,7 +62,17 @@ final class PageCookies implements EngineCookies {
         expiresDate: cookie.expires?.millisecondsSinceEpoch,
         isSecure: cookie.isSecure,
         isHttpOnly: cookie.isHttpOnly,
+        sameSite: _sameSite.entries
+            .where((it) => it.value == cookie.sameSite)
+            .firstOrNull
+            ?.key,
       );
+
+  static final Map<HTTPCookieSameSitePolicy, SameSite> _sameSite = {
+    HTTPCookieSameSitePolicy.NONE: SameSite.none,
+    HTTPCookieSameSitePolicy.LAX: SameSite.lax,
+    HTTPCookieSameSitePolicy.STRICT: SameSite.strict,
+  };
 
   @override
   Future<void> delete(Uri page, WebCookie cookie) async {

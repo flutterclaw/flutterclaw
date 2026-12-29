@@ -677,9 +677,18 @@ An MCP server that is started by a command is a program of a stranger on the pho
   a secret in a pasted command becomes a variable.
 
 Many services give each user an address with a key in it. All of such an address is in the keychain, and
-the configuration has stars in place of the key (`mcp?api_key=***`), so that is what pages, agents,
-clients, logs and errors have. Somebody who changes another part of it leaves the stars there. The key
-goes to the address it came with, and to no other server.
+the configuration has stars in place of the key (`mcp?api_key=***`), so that is what pages, cards,
+clients, logs, errors and the answers to agents have. Somebody who changes another part of it leaves the
+stars there. Wherever they put them, the key stays stars and goes to the server it came with, and to no
+other. What a server repeats of it in an error is replaced as well. A key is known by the name of its
+parameter (such as `key`, `auth` or whatever ends in `token`), by its shape, or because it is long and
+random. One that is none of that, such as a short word in the path, cannot be told from the address and is
+shown and stored like it. Addresses that an earlier version stored with a readable key are changed at the
+next start.
+
+An address, a token and headers are replaced together with the configuration. While that is under way the
+keychain has the old and the new values, each with what it belongs to (`mcp_change.dart`), so a service
+goes on when the settings cannot be written or the app ends in between.
 
 The token and other headers for a server with an address belong to its host. When a service is
 changed to another host or another program, its values and files are deleted, and what was
@@ -763,9 +772,28 @@ leads there. Everything a page, a script or a cookie returns is text from outsid
 
 **Where the user has signed in stays signed in**, for every agent of the phone, until the site ends it or the user
 chooses **Sign out of all websites** under **Privacy**. The system keeps one store for all web views of an app, so agents
-with stores of their own would have to sign in again at each change. The other side of it: whoever may write to one of the
-agents, such as a contact on a messenger or an agent of a machine that is let in, can have it look at pages with these
-sign-ins. What acts there has a card for the owner. Groups and strangers have no browser.
+with stores of their own would have to sign in again at each change. The page on which the user signs in says so.
+
+**Only the owner has this browser**: in the app, from their own account on a messenger, with a client that may approve, and in
+their routines. The tools are for the owner alone (`HostTool.isOwnerOnly`), so a contact on a messenger, a group, an agent that
+writes over the API server and a helper that works for one of them do not get them, not even to look. Agents of other machines
+that borrow the phone cannot borrow the browser either.
+
+**Sign-ins can be saved under a name** (`browser_sign_ins`), for a second account on a site and for sites that forget the user.
+That takes the cookies of the sites that were open in this chat, also those hidden from scripts, and the `localStorage` of
+the pages that are open now. Loading puts them in place of what the browser knows of these sites, for all agents, because they
+share it.
+
+- The agent gives the name and hears which sites it stands for. No value is in an answer, a card, an error or a log.
+- Saving, loading and deleting have the risk `write`: they run without a card in the app, in the chats of the owner and in
+  routines. They send nothing, and an agent gets only what the user had signed in to in this browser before.
+- `KeptSignIns` keeps a file for each name in `sign_ins`, outside the workspaces, in AES-GCM with a new nonce each time. The key
+  is in the keychain. A file that was changed, renamed or made with another key does not open; it can only be deleted.
+- No backup has them, neither that of the phone nor that of the app, which does not know the name of the key.
+- What goes into `localStorage` is put there once, before the scripts of the page run, only in a page of exactly this site and
+  not in a frame. After that nothing overwrites what the site stores.
+- **Sign out of all websites** and **Delete everything** delete the files, those of version 1 and both keys. A load that is under way
+  then ends and puts nothing back.
 
 **What only looks needs no card.** That is the outline, tabs, forward and back, waiting, hovering,
 the code of a page, what it loaded, a picture, another size, and the page for a computer.
@@ -796,7 +824,7 @@ otherwise. The card says so. It means that a page of that site can talk the agen
 script there, with what the user can do on that site. In routines only what has been allowed in this
 way happens. On the pages of WhatsApp, Telegram, Discord, Slack and Signal there is no "Always".
 
-**Cookies are read and set for the open page only**, which includes those hidden from scripts. Keys and
+**The agent reads and sets cookies for the open page only**, which includes those hidden from scripts. Keys and
 tokens of ours are never in a page.
 
 **It says that it is the usual browser of the phone**, Chrome on Android and Safari on an iPhone, not a
@@ -1011,8 +1039,8 @@ settings.
 
 - They are stored in the Keychain or Keystore, never in the configuration, the
   database or logs. What somebody writes into a chat is in the database, also when it is
-  a password. A key in the path of a server's address is not recognized as one and stays
-  in the configuration.
+  a password. In the address of an MCP server only what looks like a key is recognized as
+  one, as described above. The rest of the address stays in the configuration.
 - The log is in memory only, for a report that the user reads and sends. It has nothing of
   what somebody has said: errors that repeat the text they are about are cut, and what
   looks like a key is removed. Of what the phone or a plugin refuses it has the type and the
@@ -1031,7 +1059,7 @@ settings.
 |---|---|
 | Backup of the app without a password | Chats, memory, files and settings, for everybody who gets the file. No keys |
 | Backup of the app with a password | The same and the keys, encrypted (Argon2id, ChaCha20-Poly1305). A short password can be guessed |
-| Backup of the phone | Chats, memory, files and settings, no keys. Android makes it only where it is encrypted with the lock of the phone. On iOS the settings for iCloud and the computer decide |
+| Backup of the phone | Chats, memory, files and settings, no keys and no saved sign-ins of the browser. Android makes it only where it is encrypted with the lock of the phone. On iOS the settings for iCloud and the computer decide |
 | Copy of a damaged database | All chats, readable. The app says so before it shares it |
 | Notices | The text of the agent, unless *Settings, Notifications* says otherwise or the system hides it on the locked screen |
 | App switcher | The page that was open, unless the lock or the private screen is on |

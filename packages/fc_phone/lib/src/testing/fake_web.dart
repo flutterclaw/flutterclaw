@@ -6,6 +6,7 @@ import '../phone/phone_error.dart';
 import '../phone/pictures.dart';
 import '../phone/web_view.dart';
 import 'fake_control.dart';
+import 'fake_sign_ins.dart';
 
 /// What a test says is at an address.
 final class FakePage {
@@ -37,6 +38,12 @@ final class FakeWebViews implements WebViews {
   int forgotten = 0;
 
   @override
+  late final FakeWebCookies cookies = FakeWebCookies(_control);
+
+  @override
+  late final FakeSignInShelf signIns = FakeSignInShelf(_control);
+
+  @override
   Future<WebView> open({
     required Future<bool> Function(Uri address) allows,
     required Uri proxy,
@@ -60,9 +67,22 @@ final class FakeWebViews implements WebViews {
 
   @override
   Future<void> forget() async {
+    _endings.add(null);
     await _control.enter('webViews.forget');
     forgotten++;
+    for (final view in opened.where((view) => !view.isClosed).toList()) {
+      view.report(const WebNews(WebNewsKind.crashed, ''));
+      await view.close();
+    }
+    cookies.clear();
+    signIns.clear();
   }
+
+  @override
+  Stream<void> get endings => _endings.stream;
+  final StreamController<void> _endings = StreamController.broadcast(
+    sync: true,
+  );
 }
 
 final class FakeWebView implements WebView {
@@ -88,12 +108,11 @@ final class FakeWebView implements WebView {
   PageDress worn = const PageDress();
   List<String> startScripts = const [];
 
-  /// What the site has set.
-  final List<WebCookie> jar = [];
   final List<({double x, double y})> taps = [];
   final StreamController<WebNews> _news = StreamController.broadcast(
     sync: true,
   );
+  final StreamController<Uri> _visits = StreamController.broadcast(sync: true);
   bool isClosed = false;
 
   FakePage get _page => _views.pages['$address'] ?? const FakePage();
@@ -106,6 +125,15 @@ final class FakeWebView implements WebView {
 
   @override
   Stream<WebNews> get news => _news.stream;
+
+  @override
+  Stream<Uri> get visits => _visits.stream;
+
+  /// The page goes somewhere by itself, or with the user.
+  void move(Uri address) {
+    history.add(address);
+    _visits.add(address);
+  }
 
   /// What the page does by itself: a dialog, a download, a crash.
   void report(WebNews news) => _news.add(news);
@@ -132,8 +160,8 @@ final class FakeWebView implements WebView {
       if (redirect == null) break;
       next = redirect;
     }
-    history.add(next);
     _ahead.clear();
+    move(next);
   }
 
   @override
@@ -192,24 +220,21 @@ final class FakeWebView implements WebView {
   Future<List<WebCookie>> cookies() async {
     await _control.enter('webView.cookies');
     _checkOpen();
-    return [...jar];
+    return address == null ? const [] : _views.cookies.of(address!);
   }
 
   @override
   Future<bool> setCookie(WebCookie cookie) async {
     await _control.enter('webView.setCookie');
     _checkOpen();
-    jar
-      ..removeWhere((it) => it.name == cookie.name)
-      ..add(cookie);
-    return true;
+    return address != null && await _views.cookies.set(address!, cookie);
   }
 
   @override
   Future<void> deleteCookie(WebCookie cookie) async {
     await _control.enter('webView.deleteCookie');
     _checkOpen();
-    jar.removeWhere((it) => it.name == cookie.name);
+    if (address != null) await _views.cookies.delete(address!, cookie);
   }
 
   @override
@@ -282,6 +307,7 @@ final class FakeWebView implements WebView {
     await _control.enter('webView.close');
     isClosed = true;
     unawaited(_news.close());
+    unawaited(_visits.close());
   }
 
   void _checkOpen() {

@@ -79,6 +79,29 @@ void main() {
     ]) {
       expect(redactSecrets(harmless), harmless);
     }
+    for (final name in [
+      ...[
+        'token',
+        'key',
+        'secret',
+        'api_key',
+        'apikey',
+        'api-key',
+        'exaApiKey',
+      ],
+      ...['access_token', 'refresh_token', 'client_secret', 'password'],
+      ...['bot_token', 'x-api-key', 'authorization', 'signature'],
+    ]) {
+      for (final rest in ['', '&profile=home', '#part']) {
+        final shown = 'https://mcp.example.com/@a/b/mcp?$name=***$rest';
+        expect(redactSecrets(shown), shown);
+      }
+      expect(
+        redactSecrets('/mcp?$name=***&password=hunter2-long'),
+        '/mcp?$name=***&password=[redacted]',
+      );
+    }
+    expect(redactSecrets('api_key=***abcdef'), 'api_key=[redacted]');
     expect(redactSecrets('/mcp?token=***a'), '/mcp?token=[redacted]');
   });
 

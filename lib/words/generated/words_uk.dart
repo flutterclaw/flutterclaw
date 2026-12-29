@@ -5788,6 +5788,39 @@ class WordsUk extends Words {
   }
 
   @override
+  String get deedSaveSignInsNow => 'Збереження входів';
+
+  @override
+  String get deedSaveSignInsDone => 'Збережено входи';
+
+  @override
+  String deedSaveSignInsAsk(String agent) {
+    return '$agent хоче зберегти ваші входи на сайти';
+  }
+
+  @override
+  String get deedLoadSignInsNow => 'Завантаження збережених входів';
+
+  @override
+  String get deedLoadSignInsDone => 'Завантажено збережені входи';
+
+  @override
+  String deedLoadSignInsAsk(String agent) {
+    return '$agent хоче використати збережені входи';
+  }
+
+  @override
+  String get deedDeleteSignInsNow => 'Видалення збережених входів';
+
+  @override
+  String get deedDeleteSignInsDone => 'Видалено збережені входи';
+
+  @override
+  String deedDeleteSignInsAsk(String agent) {
+    return '$agent хоче видалити збережені входи';
+  }
+
+  @override
   String get deedCallServiceNow => 'Надсилання вебзапиту';
 
   @override
@@ -11778,6 +11811,16 @@ class WordsUk extends Words {
   String get servicesEnterKey => 'Ввести ключ';
 
   @override
+  String get servicesAddressKey => 'Ключ в адресі відсутній або не прийнятий';
+
+  @override
+  String get servicesAddressKeyText =>
+      'Вставте ключ на місце зірочок або вставте всю адресу ще раз.';
+
+  @override
+  String get servicesAddressChange => 'Змінити адресу';
+
+  @override
   String get servicesTools => 'Інструменти';
 
   @override
@@ -12615,7 +12658,7 @@ class WordsUk extends Words {
 
   @override
   String get settingsPrivacySitesNote =>
-      'Ваші агенти мають один спільний браузер. Його входи на сайти та все інше, що сайти в ньому зберегли, буде видалено.';
+      'Ваші агенти мають один спільний браузер. Його входи на сайти, зокрема збережені, та все інше, що сайти в ньому залишили, буде видалено.';
 
   @override
   String get settingsLockFace => 'Запитувати Face ID';
@@ -13855,7 +13898,7 @@ class WordsUk extends Words {
 
   @override
   String webShared(String agent) {
-    return '$agent бачить, що ви тут робите, і лишається в обліковому записі там, де ви входите';
+    return '$agent бачить, що ви тут робите. Там, де ви ввійдете, лишаться в обліковому записі всі агенти на цьому телефоні.';
   }
 
   @override
@@ -14513,13 +14556,6 @@ class WordsUk extends Words {
 
   @override
   String get welcomeNotePluginsAbout => 'Тепер це роблять навички й сервіси.';
-
-  @override
-  String get welcomeNoteBrowser => 'Збережені профілі браузера не перенесено';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'Останні входи на сайти в браузері ваших агентів збереглися.';
 
   @override
   String get welcomeNoteAppleLinux => 'Linux треба встановити заново';

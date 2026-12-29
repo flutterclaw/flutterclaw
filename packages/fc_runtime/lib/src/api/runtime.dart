@@ -219,7 +219,7 @@ abstract interface class SessionService {
   /// When there is one in both, the one that was used last goes on. The other
   /// one stays readable behind it, as after a reset. Does nothing when there is
   /// none in [from], so it can be called again.
-  Future<void> moveChat(ChatPlace from, {required ChatPlace to});
+  Future<void> moveChat(ChatRoute from, {required ChatRoute to});
 }
 
 abstract interface class PromptService {

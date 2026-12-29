@@ -5736,6 +5736,39 @@ class WordsNl extends Words {
   }
 
   @override
+  String get deedSaveSignInsNow => 'Bewaart aanmeldingen';
+
+  @override
+  String get deedSaveSignInsDone => 'Aanmeldingen bewaard';
+
+  @override
+  String deedSaveSignInsAsk(String agent) {
+    return '$agent wil bewaren waar je bent ingelogd';
+  }
+
+  @override
+  String get deedLoadSignInsNow => 'Laadt bewaarde aanmeldingen';
+
+  @override
+  String get deedLoadSignInsDone => 'Bewaarde aanmeldingen geladen';
+
+  @override
+  String deedLoadSignInsAsk(String agent) {
+    return '$agent wil bewaarde aanmeldingen gebruiken';
+  }
+
+  @override
+  String get deedDeleteSignInsNow => 'Verwijdert bewaarde aanmeldingen';
+
+  @override
+  String get deedDeleteSignInsDone => 'Bewaarde aanmeldingen verwijderd';
+
+  @override
+  String deedDeleteSignInsAsk(String agent) {
+    return '$agent wil bewaarde aanmeldingen verwijderen';
+  }
+
+  @override
   String get deedCallServiceNow => 'Verstuurt een webverzoek';
 
   @override
@@ -11665,6 +11698,17 @@ class WordsNl extends Words {
   String get servicesEnterKey => 'Sleutel invoeren';
 
   @override
+  String get servicesAddressKey =>
+      'De sleutel in het adres ontbreekt of wordt niet geaccepteerd';
+
+  @override
+  String get servicesAddressKeyText =>
+      'Zet de sleutel op de plek van de sterretjes of plak het hele adres opnieuw.';
+
+  @override
+  String get servicesAddressChange => 'Adres wijzigen';
+
+  @override
   String get servicesTools => 'Tools';
 
   @override
@@ -12498,7 +12542,7 @@ class WordsNl extends Words {
 
   @override
   String get settingsPrivacySitesNote =>
-      'Je agents delen één browser. Dit verwijdert waar die is ingelogd en al het andere dat websites daar hebben bewaard.';
+      'Je agents delen één browser. Dit verwijdert waar die is ingelogd, ook de bewaarde aanmeldingen, en al het andere dat websites daar hebben bewaard.';
 
   @override
   String get settingsLockFace => 'Om Face ID vragen';
@@ -13731,7 +13775,7 @@ class WordsNl extends Words {
 
   @override
   String webShared(String agent) {
-    return '$agent ziet wat je hier doet en blijft ingelogd waar jij inlogt';
+    return '$agent ziet wat je hier doet. Waar je inlogt, blijven alle agents op deze telefoon ingelogd.';
   }
 
   @override
@@ -14359,14 +14403,6 @@ class WordsNl extends Words {
 
   @override
   String get welcomeNotePluginsAbout => 'Vaardigheden en diensten doen dit nu.';
-
-  @override
-  String get welcomeNoteBrowser =>
-      'Bewaarde browserprofielen zijn niet overgezet';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'Je agents blijven ingelogd waar de browser het laatst was ingelogd.';
 
   @override
   String get welcomeNoteAppleLinux => 'Linux moet opnieuw worden geïnstalleerd';

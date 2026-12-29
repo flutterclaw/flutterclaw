@@ -411,7 +411,7 @@ FROM sessions WHERE id = ?''',
 
   /// Files the conversations at [from] under [to], also those that ended and
   /// copies, which have no key. What was frozen for them was for other eyes.
-  void moveChat(ChatPlace from, ChatPlace to) => _db.run(
+  void moveChat(ChatRoute from, ChatRoute to) => _db.run(
     '''
 UPDATE sessions SET chat_type = ?, chat_id = ?, thread_id = ?,
   session_key = CASE WHEN session_key IS NOT NULL THEN ? END,

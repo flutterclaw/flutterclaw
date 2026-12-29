@@ -126,8 +126,6 @@
   "welcomeNoteActionsAbout": "{count, plural, one{{count} voce è in {file}, tra i file di {agent}.} other{{count} voci sono in {file}, tra i file di {agent}.}}",
   "welcomeNotePlugins": "I plugin non funzionano più",
   "welcomeNotePluginsAbout": "Ora lo fanno le abilità e i servizi.",
-  "welcomeNoteBrowser": "I profili salvati del browser non sono stati trasferiti",
-  "welcomeNoteBrowserAbout": "I tuoi agenti restano connessi dove il browser lo era l’ultima volta.",
   "welcomeNoteAppleLinux": "Linux deve essere installato di nuovo",
   "welcomeNoteAppleLinuxAbout": "Quello vecchio non si è potuto trasferire. Installa quello nuovo quando i tuoi agenti devono eseguire programmi. I file di quello vecchio passano in quello nuovo."
 }

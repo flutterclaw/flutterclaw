@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:fc_phone/fc_phone.dart' show PageDress, WebCookie;
+import 'package:fc_phone/fc_phone.dart' show PageDress, WebCookie, WebCookies;
 import 'package:flutter/widgets.dart';
 import 'package:flutterclaw/device/web/web_engine.dart';
 
@@ -10,6 +10,9 @@ final class FakeEngine implements WebEngine {
   /// What was asked of it, in order.
   final List<String> calls = [];
   final List<FakePage> pages = [];
+
+  @override
+  final FakeCookies cookies = FakeCookies();
 
   /// Holds up [open].
   Completer<void>? opening;
@@ -36,7 +39,7 @@ final class FakeEngine implements WebEngine {
   ) async {
     _call(['open', ...homeHosts].join(' '));
     await opening?.future;
-    final page = FakePage(listener, dress);
+    final page = FakePage(listener, dress, cookies);
     pages.add(page);
     return page;
   }
@@ -46,13 +49,13 @@ final class FakeEngine implements WebEngine {
 }
 
 final class FakePage implements EnginePage {
-  FakePage(this.listener, this.dress);
+  FakePage(this.listener, this.dress, this.cookies);
 
   final PageListener listener;
   final PageDress dress;
   List<String> starts = const [];
   @override
-  final FakeCookies cookies = FakeCookies();
+  final FakeCookies cookies;
 
   @override
   String get userAgent => dress.userAgent ?? 'Normal/1';
@@ -147,7 +150,7 @@ final class FakePage implements EnginePage {
   }
 }
 
-final class FakeCookies implements EngineCookies {
+final class FakeCookies implements WebCookies {
   final Map<Uri, List<WebCookie>> jar = {};
 
   @override

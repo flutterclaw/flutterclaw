@@ -5787,6 +5787,39 @@ class WordsPl extends Words {
   }
 
   @override
+  String get deedSaveSignInsNow => 'Zapisywanie logowań';
+
+  @override
+  String get deedSaveSignInsDone => 'Zapisano logowania';
+
+  @override
+  String deedSaveSignInsAsk(String agent) {
+    return '$agent chce zapisać Twoje logowania';
+  }
+
+  @override
+  String get deedLoadSignInsNow => 'Wczytywanie zapisanych logowań';
+
+  @override
+  String get deedLoadSignInsDone => 'Wczytano zapisane logowania';
+
+  @override
+  String deedLoadSignInsAsk(String agent) {
+    return '$agent chce użyć zapisanych logowań';
+  }
+
+  @override
+  String get deedDeleteSignInsNow => 'Usuwanie zapisanych logowań';
+
+  @override
+  String get deedDeleteSignInsDone => 'Usunięto zapisane logowania';
+
+  @override
+  String deedDeleteSignInsAsk(String agent) {
+    return '$agent chce usunąć zapisane logowania';
+  }
+
+  @override
   String get deedCallServiceNow => 'Wysyłanie żądania sieciowego';
 
   @override
@@ -11782,6 +11815,17 @@ class WordsPl extends Words {
   String get servicesEnterKey => 'Wpisz klucz';
 
   @override
+  String get servicesAddressKey =>
+      'Brakuje klucza w adresie lub nie został przyjęty';
+
+  @override
+  String get servicesAddressKeyText =>
+      'Wpisz klucz w miejsce gwiazdek albo wklej ponownie cały adres.';
+
+  @override
+  String get servicesAddressChange => 'Zmień adres';
+
+  @override
   String get servicesTools => 'Narzędzia';
 
   @override
@@ -12619,7 +12663,7 @@ class WordsPl extends Words {
 
   @override
   String get settingsPrivacySitesNote =>
-      'Twoi agenci korzystają z jednej przeglądarki. Spowoduje to usunięcie jej logowań i wszystkiego, co zapisały w niej strony.';
+      'Twoi agenci korzystają z jednej przeglądarki. Spowoduje to usunięcie jej logowań, także zapisanych, i wszystkiego, co przechowują w niej strony.';
 
   @override
   String get settingsLockFace => 'Pytaj o Face ID';
@@ -13859,7 +13903,7 @@ class WordsPl extends Words {
 
   @override
   String webShared(String agent) {
-    return '$agent widzi, co tu robisz, i zachowuje dostęp tam, gdzie się zalogujesz';
+    return '$agent widzi, co tu robisz. Tam, gdzie się zalogujesz, wszyscy agenci na tym telefonie pozostaną zalogowani.';
   }
 
   @override
@@ -14513,14 +14557,6 @@ class WordsPl extends Words {
 
   @override
   String get welcomeNotePluginsAbout => 'Robią to teraz umiejętności i usługi.';
-
-  @override
-  String get welcomeNoteBrowser =>
-      'Zapisane profile przeglądarki nie zostały przeniesione';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'Twoi agenci pozostają zalogowani tam, gdzie przeglądarka była zalogowana ostatnio.';
 
   @override
   String get welcomeNoteAppleLinux => 'Linux trzeba zainstalować ponownie';

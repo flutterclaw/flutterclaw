@@ -70,7 +70,18 @@ final class LocalMcp implements McpService, McpToolSource {
 
   /// Follows changes of the configuration and of the network. Everything else
   /// works without it.
-  void start() => _watch.start();
+  void start() {
+    _watch.start();
+    _hiding = _hideKeys();
+  }
+
+  Future<void>? _hiding;
+
+  Future<void> _hideKeys() async {
+    if (!await _settings.addresses.hideKeys()) {
+      _log.warning('A key in an address stays in the settings');
+    }
+  }
 
   void _onLinux(bool isReady) {
     if (isReady) _forgive();
@@ -100,6 +111,7 @@ final class LocalMcp implements McpService, McpToolSource {
   /// Ends all connections and stops requests that are under way.
   Future<void> stop() async {
     await _watch.stop();
+    await _hiding;
     await Future.wait([for (final link in _links.values) link.client.close()]);
     _links.clear();
     _life.cancel('The app is closing.');
@@ -149,27 +161,26 @@ final class LocalMcp implements McpService, McpToolSource {
             'network.',
       );
     }
-    // First: with the old address, a new key would fit nothing.
-    final shown = await _settings.storeAddress(name, url, before);
-    await _kernel.config.patch({
-      'mcp_servers': {
-        name: {
-          for (final key in programKeys) key: null,
-          'url': '$shown',
-          'title': server.title,
-          'enabled': server.isEnabled,
-          'agents': server.agentIds?.toList(),
+    final (:change, :shown) = await _settings.changeTo(
+      server,
+      before,
+      token: token,
+      keepsToken: willHaveToken,
+      headers: headers.isNotEmpty || !isSame ? allHeaders : null,
+    );
+    await change.around(
+      () => _kernel.config.patch({
+        'mcp_servers': {
+          name: {
+            for (final key in programKeys) key: null,
+            'url': '$shown',
+            'title': server.title,
+            'enabled': server.isEnabled,
+            'agents': server.agentIds?.toList(),
+          },
         },
-      },
-    });
-    if (token != null && token.isNotEmpty) {
-      await _settings.storeCredential(name, url, token);
-    } else if (token != null || !willHaveToken) {
-      await _settings.forgetCredential(name);
-    }
-    if (headers.isNotEmpty || !isSame) {
-      await _settings.storeHeaders(name, url, allHeaders);
-    }
+      }),
+    );
     await _unlink(name);
     if (!isSame) await _forgetOther(name, before);
     // Connecting announces the new state itself.
@@ -489,7 +500,7 @@ final class LocalMcp implements McpService, McpToolSource {
       final url? => McpConnection(
         url: url,
         http: _http,
-        address: () => _settings.addressOf(server),
+        address: () => _settings.addresses.of(server),
         credentials: () => _settings.credentialsFor(server),
         appVersion: _kernel.identity.version,
         onToolsChanged: onToolsChanged,

@@ -5554,6 +5554,39 @@ class WordsJa extends Words {
   }
 
   @override
+  String get deedSaveSignInsNow => 'サインイン状態を保存しています';
+
+  @override
+  String get deedSaveSignInsDone => 'サインイン状態を保存しました';
+
+  @override
+  String deedSaveSignInsAsk(String agent) {
+    return '$agentがあなたのサインイン状態を保存しようとしています';
+  }
+
+  @override
+  String get deedLoadSignInsNow => '保存したサインイン状態を読み込んでいます';
+
+  @override
+  String get deedLoadSignInsDone => '保存したサインイン状態を読み込みました';
+
+  @override
+  String deedLoadSignInsAsk(String agent) {
+    return '$agentが保存したサインイン状態を使おうとしています';
+  }
+
+  @override
+  String get deedDeleteSignInsNow => '保存したサインイン状態を削除しています';
+
+  @override
+  String get deedDeleteSignInsDone => '保存したサインイン状態を削除しました';
+
+  @override
+  String deedDeleteSignInsAsk(String agent) {
+    return '$agentが保存したサインイン状態を削除しようとしています';
+  }
+
+  @override
   String get deedCallServiceNow => 'ウェブリクエストを送信中';
 
   @override
@@ -11294,6 +11327,15 @@ class WordsJa extends Words {
   String get servicesEnterKey => 'キーを入力';
 
   @override
+  String get servicesAddressKey => 'アドレス内のキーがないか、受け付けられませんでした';
+
+  @override
+  String get servicesAddressKeyText => '星印の部分をキーに置き換えるか、アドレス全体をもう一度貼り付けてください。';
+
+  @override
+  String get servicesAddressChange => 'アドレスを変更';
+
+  @override
   String get servicesTools => 'ツール';
 
   @override
@@ -12082,7 +12124,7 @@ class WordsJa extends Words {
 
   @override
   String get settingsPrivacySitesNote =>
-      'エージェントは1つのブラウザを共有しています。そのサインイン状態と、ウェブサイトがそこに保存したものをすべて削除します。';
+      'エージェントは1つのブラウザを共有しています。そのサインイン状態（保存したものも含む）と、ウェブサイトがそこに保存したものをすべて削除します。';
 
   @override
   String get settingsLockFace => 'Face IDを必要にする';
@@ -13263,7 +13305,7 @@ class WordsJa extends Words {
 
   @override
   String webShared(String agent) {
-    return 'ここでの操作は$agentに見えます。サインインしたサイトには、$agentもサインインしたままになります';
+    return 'ここでの操作は$agentに見えます。サインインしたサイトには、このスマートフォンのすべてのエージェントがサインインしたままになります。';
   }
 
   @override
@@ -13850,12 +13892,6 @@ class WordsJa extends Words {
 
   @override
   String get welcomeNotePluginsAbout => '今後はスキルとサービスがその役割を担います。';
-
-  @override
-  String get welcomeNoteBrowser => '保存したブラウザのプロファイルは引き継がれませんでした';
-
-  @override
-  String get welcomeNoteBrowserAbout => 'ブラウザで最後にサインインしていたサイトには、サインインしたままです。';
 
   @override
   String get welcomeNoteAppleLinux => 'Linuxをもう一度インストールする必要があります';

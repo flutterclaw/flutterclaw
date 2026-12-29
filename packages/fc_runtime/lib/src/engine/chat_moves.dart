@@ -17,7 +17,7 @@ final class ChatMoves {
   StateStore get _store => _kernel.store;
 
   /// See `SessionService.moveChat`.
-  void move(ChatPlace from, ChatPlace to) {
+  void move(ChatRoute from, ChatRoute to) {
     final old = _store.sessions.findByKey(from.key);
     if (old == null || from.key == to.key) return;
     final there = _store.sessions.findByKey(to.key);

@@ -1477,5 +1477,13 @@
   "Run {command} on a connected device": "Wykonanie {command} na połączonym urządzeniu",
   "Run {command} on {device}": "Wykonanie {command} na urządzeniu {device}",
   "Asks another device to run a command.": "Prosi inne urządzenie o wykonanie polecenia.",
-  "{command} on {device}": "{command} na urządzeniu {device}"
+  "{command} on {device}": "{command} na urządzeniu {device}",
+  "Look at the saved sign-ins": "Przejrzenie zapisanych logowań",
+  "Save where you are signed in": "Zapisanie Twoich logowań",
+  "It stays encrypted on this phone. The agent does not see it.": "Pozostają zaszyfrowane na tym telefonie. Agent ich nie widzi.",
+  "Use saved sign-ins": "Użycie zapisanych logowań",
+  "All agents of this phone are then signed in to these sites with the saved accounts.": "Wszyscy agenci na tym telefonie będą wtedy zalogowani w tych witrynach na zapisane konta.",
+  "Delete saved sign-ins": "Usunięcie zapisanych logowań",
+  "The browser stays signed in where it is now.": "Przeglądarka pozostaje zalogowana tam, gdzie jest teraz.",
+  "saving and using sign-ins": "zapisywanie i używanie logowań"
 }
