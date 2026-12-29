@@ -69,6 +69,7 @@ class SandboxCommand {
     required this.isLogin,
     required this.maxOutputBytes,
     required this.streamsOutput,
+    required this.keepsInputOpen,
   });
 
   String id;
