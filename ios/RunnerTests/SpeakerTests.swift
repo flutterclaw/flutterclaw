@@ -17,6 +17,9 @@ final class SpeakerTests: XCTestCase {
     }
   }
 
+  /// iOS 26 can end the app when a synthesizer goes away.
+  @MainActor private static var kept: [AVSpeechSynthesizer] = []
+
   func testRateSoundsAsFastAsTheNumberSays() {
     XCTAssertEqual(SpeechRate.of(speed: 1), AVSpeechUtteranceDefaultSpeechRate)
     XCTAssertEqual(SpeechRate.of(speed: 0.5), 0.25, accuracy: 0.001)
@@ -91,6 +94,7 @@ final class SpeakerTests: XCTestCase {
     // A new simulator may not have fetched its voices yet.
     try XCTSkipIf(AVSpeechSynthesisVoice(language: "en-US") == nil, "No voice for English")
     let system = Silent()
+    Self.kept.append(system)
     let speaker = Speaker { system }
     for id in ids { try speaker.speak(sentence(id)) }
     return (speaker, system)
@@ -99,6 +103,27 @@ final class SpeakerTests: XCTestCase {
 
 /// The file that speech is written into, with sound made here.
 final class SoundFileTests: XCTestCase {
+  /// It writes what a test gives to it.
+  private final class Writer: AVSpeechSynthesizer {
+    private(set) var given: [(text: String, take: AVSpeechSynthesizer.BufferCallback)] = []
+    private(set) var stops = 0
+
+    override func write(
+      _ utterance: AVSpeechUtterance,
+      toBufferCallback bufferCallback: @escaping AVSpeechSynthesizer.BufferCallback
+    ) {
+      given.append((utterance.speechString, bufferCallback))
+    }
+
+    override func stopSpeaking(at boundary: AVSpeechBoundary) -> Bool {
+      stops += 1
+      return true
+    }
+  }
+
+  /// iOS 26 can end the app when a synthesizer goes away.
+  @MainActor private static let writer = Writer()
+
   private let url = FileManager.default.temporaryDirectory
     .appendingPathComponent("\(UUID().uuidString).m4a")
 
@@ -129,6 +154,49 @@ final class SoundFileTests: XCTestCase {
     XCTAssertEqual(written.fileFormat.streamDescription.pointee.mFormatID, kAudioFormatMPEG4AAC)
     // The encoder adds a little silence.
     XCTAssertGreaterThanOrEqual(written.length, 33075)
+  }
+
+  @MainActor
+  func testOneSynthesizerWritesOneFileAfterTheOther() async throws {
+    try XCTSkipIf(AVSpeechSynthesisVoice(language: "en-US") == nil, "No voice for English")
+    let writer = Self.writer
+    var made = 0
+    let files = SpeechFiles {
+      made += 1
+      return writer
+    }
+    let path = url.path
+    func write(_ text: String) -> Task<Void, any Error> {
+      Task {
+        try await files.write(
+          text: text, path: path, voiceId: nil, language: "en-US", speed: 1, opus: false)
+      }
+    }
+
+    let first = write("One.")
+    await until("the first is written") { writer.given.count == 1 }
+    let second = write("Two.")
+    for _ in 0..<20 { await Task.yield() }
+    XCTAssertEqual(writer.given.map { $0.text }, ["One."])
+
+    let end = try sound(frames: 0)
+    writer.given[0].take(try sound(frames: 22050))
+    writer.given[0].take(end)
+    try await first.value
+    await until("the second is written") { writer.given.count == 2 }
+    XCTAssertEqual(writer.stops, 0)
+
+    // One that fails is taken out of the way of the next.
+    let third = write("Three.")
+    writer.given[1].take(end)
+    let failed = await second.result
+    XCTAssertThrowsError(try failed.get())
+    await until("the third is written") { writer.given.count == 3 }
+    XCTAssertEqual(writer.stops, 1)
+    writer.given[2].take(try sound(frames: 22050))
+    writer.given[2].take(end)
+    try await third.value
+    XCTAssertEqual(made, 1)
   }
 
   func testAnEndWithoutSoundIsAFailure() async throws {

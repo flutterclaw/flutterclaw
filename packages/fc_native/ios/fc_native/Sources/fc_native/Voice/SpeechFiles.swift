@@ -1,11 +1,21 @@
 import AVFAudio
 
-/// Writes what is said into a sound file: AAC in an MPEG-4 file. Each file has a synthesizer of
-/// its own, because the one that reads aloud may be reading at this moment.
+/// Writes what is said into a sound file: AAC in an MPEG-4 file. One file after the other.
 @MainActor
 final class SpeechFiles: @preconcurrency SpeechFileHostApi {
   /// The system says nothing about a voice that fails in the middle.
   private static let patience: UInt64 = 120_000_000_000
+
+  /// Made for the first file, and kept: iOS 26 can end the app when a synthesizer goes away. The
+  /// one that reads aloud is another, because it may be reading at this moment.
+  private lazy var synthesizer: AVSpeechSynthesizer = makeSynthesizer()
+
+  private let makeSynthesizer: () -> AVSpeechSynthesizer
+  private var last: Task<Void, any Error>?
+
+  init(makeSynthesizer: @escaping () -> AVSpeechSynthesizer = AVSpeechSynthesizer.init) {
+    self.makeSynthesizer = makeSynthesizer
+  }
 
   func write(
     text: String, path: String, voiceId: String?, language: String, speed: Double, opus: Bool
@@ -25,20 +35,31 @@ final class SpeechFiles: @preconcurrency SpeechFileHostApi {
     utterance.voice = voice
     utterance.rate = SpeechRate.of(speed: speed)
     utterance.prefersAssistiveTechnologySettings = false
-    let synthesizer = AVSpeechSynthesizer()
-    var giveUp: Task<Void, Never>?
-    defer {
-      giveUp?.cancel()
-      // Kept until here: one that goes away takes the rest of the sentence with it.
-      synthesizer.stopSpeaking(at: .immediate)
+    let before = last
+    let file = Task {
+      _ = await before?.result
+      try await write(utterance, to: URL(fileURLWithPath: path))
     }
-    try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, any Error>) in
-      let file = SoundFile(URL(fileURLWithPath: path), done: done)
-      giveUp = Task {
-        try? await Task.sleep(nanoseconds: Self.patience)
-        if !Task.isCancelled { file.fail("The voice did not write the file") }
+    last = file
+    try await file.value
+  }
+
+  private func write(_ utterance: AVSpeechUtterance, to url: URL) async throws {
+    var giveUp: Task<Void, Never>?
+    defer { giveUp?.cancel() }
+    do {
+      try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, any Error>) in
+        let file = SoundFile(url, done: done)
+        giveUp = Task {
+          try? await Task.sleep(nanoseconds: Self.patience)
+          if !Task.isCancelled { file.fail("The voice did not write the file") }
+        }
+        synthesizer.write(utterance) { file.take($0) }
       }
-      synthesizer.write(utterance) { file.take($0) }
+    } catch {
+      // What is left of it must not get in the way of the next one.
+      synthesizer.stopSpeaking(at: .immediate)
+      throw error
     }
   }
 }
