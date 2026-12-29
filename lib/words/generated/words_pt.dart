@@ -2183,6 +2183,36 @@ class WordsPt extends Words {
   String get agentsSkillsPopular => 'Populares';
 
   @override
+  String get agentsHub => 'Your ClawHub account';
+
+  @override
+  String get agentsHubText =>
+      'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.';
+
+  @override
+  String get agentsHubGet => 'Get a token';
+
+  @override
+  String get agentsHubToken => 'Token';
+
+  @override
+  String get agentsHubTokenText =>
+      'It stays in this phone’s secure storage and is only sent to ClawHub.';
+
+  @override
+  String get agentsHubNotToken => 'A token has no spaces. Copy it again.';
+
+  @override
+  String get agentsHubUnknown =>
+      'ClawHub doesn’t know this token. Copy it again, or make a new one.';
+
+  @override
+  String get agentsHubSignedIn => 'Signed in';
+
+  @override
+  String get agentsHubSignOut => 'Sign out of ClawHub';
+
+  @override
   String agentsSkillsFindMore(String name) {
     return 'Feitas por outras pessoas. Cada uma é verificada antes de $name usar.';
   }
@@ -3525,6 +3555,10 @@ class WordsPt extends Words {
   @override
   String get channelsGroupsText =>
       'Todo mundo nestes grupos pode escrever para seu agente.';
+
+  @override
+  String get channelsGroupsOther =>
+      'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.';
 
   @override
   String get channelsOnlyMentioned => 'Responde quando alguém o menciona';
@@ -5636,6 +5670,39 @@ class WordsPt extends Words {
   @override
   String deedChangeAgentsAsk(String agent) {
     return '$agent quer alterar seus agentes';
+  }
+
+  @override
+  String get deedReadServicesNow => 'Looking at the services';
+
+  @override
+  String get deedReadServicesDone => 'Looked at the services';
+
+  @override
+  String deedReadServicesAsk(String agent) {
+    return '$agent wants to see your services';
+  }
+
+  @override
+  String get deedAddServiceNow => 'Connecting a service';
+
+  @override
+  String get deedAddServiceDone => 'Connected a service';
+
+  @override
+  String deedAddServiceAsk(String agent) {
+    return '$agent wants to connect a service';
+  }
+
+  @override
+  String get deedRemoveServiceNow => 'Removing a service';
+
+  @override
+  String get deedRemoveServiceDone => 'Removed a service';
+
+  @override
+  String deedRemoveServiceAsk(String agent) {
+    return '$agent wants to remove a service';
   }
 
   @override
@@ -12617,6 +12684,13 @@ class WordsPt extends Words {
   String get toolsetAgentsMore => 'Criar, alterar e excluir agentes';
 
   @override
+  String get toolsetServices => 'Services';
+
+  @override
+  String get toolsetServicesMore =>
+      'Connect services that bring more tools, and remove them';
+
+  @override
   String get toolsetMessaging => 'Mensagens';
 
   @override
@@ -13437,6 +13511,13 @@ class WordsPt extends Words {
       'Permita na página “Servidor”, em “Apps e computadores”.';
 
   @override
+  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+
+  @override
+  String get welcomeNoteGatewayKeyAbout =>
+      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
+
+  @override
   String get welcomeNoteSearch =>
       'Seus agentes pesquisam na web com outro serviço';
 
@@ -13473,21 +13554,6 @@ class WordsPt extends Words {
   @override
   String get welcomeNoteBrowserAbout =>
       'Os logins do navegador dos seus agentes não foram trazidos.';
-
-  @override
-  String get welcomeNoteClawHub => 'Sua sessão no ClawHub está encerrada';
-
-  @override
-  String get welcomeNoteClawHubAbout =>
-      'Seus agentes só podem usar o que é público lá.';
-
-  @override
-  String get welcomeNoteWebhook =>
-      'Programas que enviam tarefas precisam de um novo endereço';
-
-  @override
-  String get welcomeNoteWebhookAbout =>
-      'Ele termina em :8642/v1/tasks. Para ativá-lo, deixe outros agentes se conectarem em “Este celular”. A chave continua a mesma.';
 
   @override
   String get welcomeNoteSignal =>

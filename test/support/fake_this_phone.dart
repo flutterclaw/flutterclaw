@@ -537,6 +537,27 @@ final class FakePhoneAgents implements PhoneAgents {
     ];
   }
 
+  /// The token of ClawHub that was entered. The hub knows only [goodHubToken].
+  String? hubToken;
+  static const String goodHubToken = 'clh-good-token';
+
+  @override
+  Future<bool> isSignedInToHub() async => hubToken != null;
+
+  @override
+  Future<bool> signInToHub(String token) async {
+    await _calls.check('sign in to the hub');
+    if (token != goodHubToken) return false;
+    hubToken = token;
+    return true;
+  }
+
+  @override
+  Future<void> signOutOfHub() async {
+    await _calls.check('sign out of the hub');
+    hubToken = null;
+  }
+
   /// What downloaded skills call themselves, by reference, where that is another
   /// name than the one they were found by.
   final Map<String, String> namesOfSkills = {};

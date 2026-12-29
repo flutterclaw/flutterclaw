@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:fc_core/fc_core.dart';
 
 import '../phone/ability.dart';
+import '../phone/app_pages.dart';
 import '../phone/everyday.dart';
 import '../phone/phone_error.dart';
 import '../phone/pictures.dart';
@@ -190,6 +191,9 @@ final class FakeApps implements Apps {
   bool opensAlone = true;
 
   @override
+  late final FakeAppPages? pages = FakeAppPages(_control);
+
+  @override
   Future<List<PhoneApp>> list({bool isAll = false}) async {
     await _control.enter('apps.list', of: PhoneAbility.apps);
     return [
@@ -210,6 +214,47 @@ final class FakeApps implements Apps {
     }
     opened.add(id);
     onOpen?.call(id);
+  }
+}
+
+final class FakeAppPages implements AppPages {
+  FakeAppPages(this._control);
+
+  final FakeControl _control;
+
+  /// The app that opens for every intent. None does without it.
+  AppTarget? target = const AppTarget(id: 'com.example.maps', name: 'Maps');
+  final Map<String, List<AppPage>> declared = {};
+  final List<AppIntent> started = [];
+
+  @override
+  Future<AppTarget?> targetOf(AppIntent intent) async {
+    await _control.enter(
+      'apps.targetOf',
+      arguments: {'intent': intent},
+      of: PhoneAbility.apps,
+    );
+    return target;
+  }
+
+  @override
+  Future<void> start(AppIntent intent, {required AppTarget target}) async {
+    await _control.enter(
+      'apps.start',
+      arguments: {'intent': intent, 'target': target},
+      of: PhoneAbility.apps,
+    );
+    started.add(intent);
+  }
+
+  @override
+  Future<List<AppPage>?> of(String appId) async {
+    await _control.enter(
+      'apps.pagesOf',
+      arguments: {'appId': appId},
+      of: PhoneAbility.apps,
+    );
+    return declared[appId];
   }
 }
 

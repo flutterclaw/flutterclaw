@@ -2071,6 +2071,36 @@ class WordsZh extends Words {
   String get agentsSkillsPopular => '热门';
 
   @override
+  String get agentsHub => 'Your ClawHub account';
+
+  @override
+  String get agentsHubText =>
+      'Finding and installing skills works without an account. With one, ClawHub makes you wait less often when many people share your connection.';
+
+  @override
+  String get agentsHubGet => 'Get a token';
+
+  @override
+  String get agentsHubToken => 'Token';
+
+  @override
+  String get agentsHubTokenText =>
+      'It stays in this phone’s secure storage and is only sent to ClawHub.';
+
+  @override
+  String get agentsHubNotToken => 'A token has no spaces. Copy it again.';
+
+  @override
+  String get agentsHubUnknown =>
+      'ClawHub doesn’t know this token. Copy it again, or make a new one.';
+
+  @override
+  String get agentsHubSignedIn => 'Signed in';
+
+  @override
+  String get agentsHubSignOut => 'Sign out of ClawHub';
+
+  @override
   String agentsSkillsFindMore(String name) {
     return '由他人编写。$name 使用前会逐一检查。';
   }
@@ -3345,6 +3375,10 @@ class WordsZh extends Words {
 
   @override
   String get channelsGroupsText => '这些群组中的所有人都可以给你的智能体发消息。';
+
+  @override
+  String get channelsGroupsOther =>
+      'In any other group, people who may write to your agent get an answer when they mention it. You are asked about everybody else.';
 
   @override
   String get channelsOnlyMentioned => '被提及时回复';
@@ -5366,6 +5400,39 @@ class WordsZh extends Words {
   @override
   String deedChangeAgentsAsk(String agent) {
     return '$agent 想更改你的智能体';
+  }
+
+  @override
+  String get deedReadServicesNow => 'Looking at the services';
+
+  @override
+  String get deedReadServicesDone => 'Looked at the services';
+
+  @override
+  String deedReadServicesAsk(String agent) {
+    return '$agent wants to see your services';
+  }
+
+  @override
+  String get deedAddServiceNow => 'Connecting a service';
+
+  @override
+  String get deedAddServiceDone => 'Connected a service';
+
+  @override
+  String deedAddServiceAsk(String agent) {
+    return '$agent wants to connect a service';
+  }
+
+  @override
+  String get deedRemoveServiceNow => 'Removing a service';
+
+  @override
+  String get deedRemoveServiceDone => 'Removed a service';
+
+  @override
+  String deedRemoveServiceAsk(String agent) {
+    return '$agent wants to remove a service';
   }
 
   @override
@@ -11942,6 +12009,13 @@ class WordsZh extends Words {
   String get toolsetAgentsMore => '创建、更改和删除智能体';
 
   @override
+  String get toolsetServices => 'Services';
+
+  @override
+  String get toolsetServicesMore =>
+      'Connect services that bring more tools, and remove them';
+
+  @override
   String get toolsetMessaging => '消息';
 
   @override
@@ -12687,6 +12761,13 @@ class WordsZh extends Words {
   String get welcomeNoteReachAbout => '请在“服务器”页面的“应用和电脑”下允许。';
 
   @override
+  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+
+  @override
+  String get welcomeNoteGatewayKeyAbout =>
+      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
+
+  @override
   String get welcomeNoteSearch => '你的智能体改用另一项服务联网搜索';
 
   @override
@@ -12719,19 +12800,6 @@ class WordsZh extends Words {
 
   @override
   String get welcomeNoteBrowserAbout => '智能体浏览器中的登录状态没有迁移过来。';
-
-  @override
-  String get welcomeNoteClawHub => '你已从 ClawHub 退出登录';
-
-  @override
-  String get welcomeNoteClawHubAbout => '你的智能体只能使用那里公开的内容。';
-
-  @override
-  String get welcomeNoteWebhook => '发送任务的程序需要新地址';
-
-  @override
-  String get welcomeNoteWebhookAbout =>
-      '地址以 :8642/v1/tasks 结尾。要启用它，请在“本机”中允许其他智能体连接。密钥保持不变。';
 
   @override
   String get welcomeNoteSignal => '新的 Signal 消息会开启新对话';

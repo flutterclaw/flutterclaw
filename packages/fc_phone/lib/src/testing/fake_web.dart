@@ -9,12 +9,15 @@ import 'fake_control.dart';
 
 /// What a test says is at an address.
 final class FakePage {
-  const FakePage({this.title = '', this.run, this.redirect});
+  const FakePage({this.title = '', this.run, this.runInPage, this.redirect});
 
   final String title;
 
   /// Answers [WebView.run].
   final Object? Function(String body, Map<String, Object?> arguments)? run;
+
+  /// Answers [WebView.runInPage].
+  final Object? Function(String body)? runInPage;
 
   /// Where the page sends the visitor on.
   final Uri? redirect;
@@ -89,6 +92,12 @@ final class FakeWebView implements WebView {
   final Set<String> homeHosts;
   final Future<bool> Function(Uri address) _allows;
   final List<Uri> history = [];
+  final List<Uri> _ahead = [];
+  PageDress worn = const PageDress();
+  List<String> startScripts = const [];
+
+  /// What the site has set.
+  final List<WebCookie> jar = [];
   final List<({double x, double y})> taps = [];
   final StreamController<WebNews> _news = StreamController.broadcast(
     sync: true,
@@ -132,6 +141,7 @@ final class FakeWebView implements WebView {
       next = redirect;
     }
     history.add(next);
+    _ahead.clear();
   }
 
   @override
@@ -139,8 +149,75 @@ final class FakeWebView implements WebView {
     await _control.enter('webView.back');
     _checkOpen();
     if (history.length < 2) return false;
-    history.removeLast();
+    _ahead.add(history.removeLast());
     return true;
+  }
+
+  @override
+  Future<bool> forward() async {
+    await _control.enter('webView.forward');
+    _checkOpen();
+    if (_ahead.isEmpty) return false;
+    history.add(_ahead.removeLast());
+    return true;
+  }
+
+  @override
+  String get userAgent => worn.userAgent ?? normalAgent;
+
+  /// That of the normal browser of the phone.
+  static const String normalAgent =
+      'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 '
+      '(KHTML, like Gecko) Chrome/145.0.0.0 Mobile Safari/537.36';
+
+  @override
+  Future<void> dress(PageDress dress) async {
+    await _control.enter('webView.dress');
+    _checkOpen();
+    history.clear();
+    _ahead.clear();
+    worn = dress;
+  }
+
+  @override
+  Future<Object?> runInPage(
+    String body, {
+    Duration timeout = const Duration(seconds: 30),
+  }) async {
+    await _control.enter('webView.runInPage', arguments: {'body': body});
+    _checkOpen();
+    return _page.runInPage?.call(body);
+  }
+
+  @override
+  Future<void> startWith(List<String> scripts) async {
+    await _control.enter('webView.startWith', arguments: {'scripts': scripts});
+    _checkOpen();
+    startScripts = scripts;
+  }
+
+  @override
+  Future<List<WebCookie>> cookies() async {
+    await _control.enter('webView.cookies');
+    _checkOpen();
+    return [...jar];
+  }
+
+  @override
+  Future<bool> setCookie(WebCookie cookie) async {
+    await _control.enter('webView.setCookie');
+    _checkOpen();
+    jar
+      ..removeWhere((it) => it.name == cookie.name)
+      ..add(cookie);
+    return true;
+  }
+
+  @override
+  Future<void> deleteCookie(WebCookie cookie) async {
+    await _control.enter('webView.deleteCookie');
+    _checkOpen();
+    jar.removeWhere((it) => it.name == cookie.name);
   }
 
   @override
@@ -174,10 +251,11 @@ final class FakeWebView implements WebView {
   Future<PhoneFile> picture({
     bool isWholePage = false,
     int maxSize = 1600,
+    PagePart? part,
   }) async {
     await _control.enter(
       'webView.picture',
-      arguments: {'isWholePage': isWholePage},
+      arguments: {'isWholePage': isWholePage, 'part': part},
     );
     _checkOpen();
     return _control.file(

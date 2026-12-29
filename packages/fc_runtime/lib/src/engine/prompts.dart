@@ -421,8 +421,9 @@ final class LocalPrompts implements PromptService, TurnHost {
   Future<MutationReceipt> compactNow(
     String sessionId,
     CompactSession change, {
+    required Principal by,
     void Function(MutationReceipt receipt)? onCommit,
-  }) => _scheduler.compactNow(sessionId, change, onCommit: onCommit);
+  }) => _scheduler.compactNow(sessionId, change, by: by, onCommit: onCommit);
 
   @override
   bool addNote(

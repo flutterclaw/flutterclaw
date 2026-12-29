@@ -246,9 +246,11 @@ too late for an answer to somebody else is answered in the app and not there.
 A channel starts closed. An unknown sender gets one short answer with a code, and
 the owner sees a request with the name and the first words, as a notification of its
 own kind that no answer to an agent is mixed up with. Nothing they write
-reaches the model until the owner accepts them. Group messages are read only
-where the owner turned the group on, and by default only when the bot is
-addressed. The check is in one place, used by every channel, and an unknown
+reaches the model until the owner accepts them. In a group that is not in the
+settings only the people who may write are answered, and only when they address the bot;
+if somebody else does, the owner is asked about the group. A group that is turned on is
+read, and by default answered only when the bot is addressed. What an agent can do in a group is the
+same little in both cases. The check is in one place, used by every channel, and an unknown
 setting counts as closed.
 
 Letting somebody write is a big permission. They talk to the same agent as the owner: its
@@ -313,8 +315,8 @@ not see the output.
 | Listener | Port | Default |
 |---|---|---|
 | Hermes (`/api/ws`, `/api/*`) | 9120 | loopback only |
-| OpenClaw (WebSocket) | 18789 | loopback only |
-| Hermes API server for peers (`/v1/*`) | 8642 | off |
+| OpenClaw (WebSocket), and `POST /v1/tasks` | 18789 | loopback only |
+| Hermes API server for programs and peers (`/v1/*`) | 8642 | loopback only |
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -323,7 +325,7 @@ not see the output.
 | `gateway.port`, `gateway.openclaw_port` | 9120, 18789 | |
 | `gateway.allowed_hosts` | `[]` | Names under which the phone is reached, besides its addresses, `*.local` and `*.ts.net` |
 | `gateway.allowed_origins` | `[]` | Web pages from elsewhere that may connect |
-| `gateway.peer_api`, `gateway.peer_api_port` | false, 8642 | |
+| `gateway.peer_api`, `gateway.peer_api_port` | true, 8642 | The API server. Without it nothing takes tasks from programs |
 
 Sign-in is required everywhere, also on loopback, because any app on the phone can
 reach that. There is no setting to turn it off. The user interface of the app is
@@ -332,6 +334,10 @@ the one exception: it is connected in memory and needs no port at all. No header
 a program that has a valid access key and sends no `Origin` is paired without a second
 question, unless it says that it is a phone app, and the command line client needs no
 pairing at all.
+
+Every request has to name the phone as it is known, so that a web page whose own name is turned to the phone
+gets nothing. `POST /v1/tasks` and `POST /v1/hooks/…` are answered under any name, because a tunnel
+brings one of its own: both need a key, which such a page does not have, and say only that they took the task.
 
 The gateway binds each address by name, never all of them at once. Interfaces of
 the mobile network are left out whatever the settings say: some operators let
@@ -531,6 +537,15 @@ A tool of an MCP server is asked about again when the server changes its descrip
 unless it says that it only reads. Everything the server sends, also its errors, is
 marked as text of others.
 
+An agent can ask to add such a server, and list and remove them (`mcp_manage`, for the
+owner, not in routines). A server gets what the agents send to its tools, so each one is
+agreed to by itself, and as for a skill no mode, rule or earlier answer stands in for the
+user. The card shows the whole address and the names of the tools the server lists to
+anybody. The server is asked for them only if the address was given by somebody or no text
+of strangers is in the chat, and never in the home network; otherwise the card says that
+they are not known yet. A token goes to the server and into the keychain after the yes, and is on no
+card. One that is there already is never replaced.
+
 A skill is text that the agent follows, so installing one is trusting its author. An
 agent can search for skills and ask to install one (`skill_hub`, for the owner, not in
 routines). The card says where it comes from, what the check found and what its author
@@ -573,7 +588,7 @@ site that the user has allowed. Another subdomain is another site. `https` and `
 | `web_extract`, `web_download`, `pdf`, `browser_navigate`, `media`, `open` | the address |
 | `http_request`, when it only reads | the address and the headers |
 | `vision_analyze`, `image_generate`, `delegate_task` | the addresses of pictures |
-| `browser_type`, which searches in a page | words that the user has not written |
+| `browser_type`, when it searches in a page | words that the user has not written |
 | a tool of an MCP server | every address in what it is given |
 | the sandbox | the addresses in a command, code in it that talks to the network, and programs that send data, such as `ssh`, `scp`, `nc`, `rsync` or `git push` |
 
@@ -599,6 +614,64 @@ This is what gets through:
 - A script that was written to a file first. Only the command is looked into.
 - Everything, with the mode "never ask", and what a rule in `approvals.tools` allows that
   names the address, such as `web_extract(urls=https://example.com/*)`.
+
+## The browser of the agents
+
+Each agent has a browser of its own, with its own cookies. It is the web view of the system and
+opens only what `WebGate` allows: no addresses of the home network, whatever name or redirect
+leads there. Everything a page, a script or a cookie returns is text from outside and marked as such.
+
+**What only looks needs no card.** That is the outline, tabs, forward and back, waiting, hovering,
+the code of a page, what it loaded, a picture, another size, and the page for a computer.
+
+**What acts has one.** A click that sends or buys, an entry, a sign-in and a file, as far as our
+script in the page can tell what a button does. These always have one, and it shows all of it:
+
+| What | The card shows | "Always" holds for |
+|---|---|---|
+| A script of the agent, now or on each page that opens in the tab | the whole script and the site | scripts on this site |
+| Reading cookies or storage | the site, and the name if it is only one | reading on this site |
+| Setting or deleting them | the site, the name and the value | changing them on this site |
+| Telling a site a place | the site and the place | telling this site one |
+
+A site is known by its host. The page is looked at again before it happens, so a script that was
+allowed for one site does not run on another that has taken its place. More than 1,800 characters in
+one script are refused, because a card would leave out the middle.
+
+"Always" for a site also counts after the agent has read text of strangers, unlike elsewhere
+(`ToolActionSummary.standsAfterStrangers`): every page is such text, so it would never count
+otherwise. The card says so. It means that a page of that site can talk the agent into another
+script there, with what the user can do on that site. In routines only what has been allowed in this
+way happens. On the pages of WhatsApp, Telegram, Discord, Slack and Signal there is no "Always".
+
+**Cookies are read and set for the open page only**, which includes those hidden from scripts. Keys and
+tokens of ours are never in a page.
+
+**It says that it is the usual browser of the phone**, Chrome on Android and Safari on an iPhone, not a
+web view. Many sites refuse those at the sign-in. The agent can say another name. Nothing here solves or
+goes around a captcha: the user gets the page for that, and for passwords and codes.
+
+**A window that a page opens is a tab.** Its address goes through the same gate. It has no way back to
+the page that opened it (`window.opener`), so a sign-in in a window that reports back there does not work;
+the user can do it on the page that `browser_ask_user` shows.
+
+## Starting other apps
+
+On Android `open` starts a page of another app with an intent. The phone looks up which app that is
+before it asks. The card shows its name and package, the page, what it is to do, the address, the kind of
+data and every extra with its value. If the user has to choose the app, the card says that instead of a name. "Always" holds
+for exactly the same data. Then that app is started and no other, even if another one has been installed
+in the meantime.
+
+- FlutterClaw itself is never started, neither by its name nor by an intent that leads to it.
+- Apps that are only for the user are refused as in [The screen of the phone](#the-screen-of-the-phone).
+- An address of ours, a file, a script or another intent inside of the address is refused, and so are
+  numbers with `*` or `#`, which change the settings of a line.
+- No right to read anything of ours goes along. Extras are texts, numbers, yes or no, and lists of
+  texts.
+- It works only while FlutterClaw is on the screen and the phone is unlocked.
+
+What the other app does with the data is up to it. Some act at once, which is why every start has a card.
 
 ## The sandbox
 
@@ -782,7 +855,7 @@ settings.
   provider does not send it elsewhere.
 - Tools never return secrets to the model, and the environment of the sandbox does
   not contain them.
-- The model cannot add MCP servers, change permissions, approve its own requests
+- The model cannot add an MCP server without a yes, change permissions, approve its own requests
   or read the settings of the gateway. The two ways around, a client and a chat on the same
   phone, are closed as described above.
 

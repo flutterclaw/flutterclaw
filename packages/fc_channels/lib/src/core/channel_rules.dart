@@ -52,7 +52,7 @@ final class ChannelRules {
         key: GroupRules._of(asJsonMap(value) ?? const {}),
     },
     showsProgress: settings.flag('show_progress', orElse: true),
-    answersAloud: settings.flag('voice_replies'),
+    answersAloud: settings.flag('voice_replies', orElse: true),
   );
 
   /// Settings that concern the core. The adapter does not have to connect again

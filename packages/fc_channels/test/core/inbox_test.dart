@@ -331,7 +331,7 @@ void main() {
       'an unknown group asks the owner once and is told when it is let in',
       () async {
         final bench = await Bench.open();
-        await bench.channel.receive('Hi bot', group: 'new');
+        await bench.channel.receive('Hi bot', group: 'new', from: 'dan');
         await bench.channel.receive('Hello?', group: 'new', from: 'eve');
         final request = bench.hub.requests.single;
         expect(request.isGroup, isTrue);
@@ -349,6 +349,51 @@ void main() {
         expect(bench.phone.model.requests, hasLength(1));
       },
     );
+
+    test('people who may write are answered in a new group', () async {
+      final bench = await Bench.open();
+      await bench.channel.receive('talk', group: 'new', isForUs: false);
+      await Future.wait([
+        bench.channel.receive('Hi bot', group: 'new'),
+        bench.channel.receive('and more', group: 'new', isForUs: false),
+      ]);
+      await bench.sent(1);
+      final heard = bench.phone.model.requests.single.messages.last.text;
+      expect(heard, endsWith('Hi bot\nand more'));
+      expect(heard, isNot(contains('talk')));
+      expect(bench.hub.requests, isEmpty);
+    });
+
+    test('a chat of version 1 goes on when it proves to be a group', () async {
+      final phone = await TestRuntime.open(tearDown: addTearDown);
+      phone.runtime.storage.write(
+        'channels.telegram.old_groups',
+        '["g","direct"]',
+      );
+      final bench = await Bench.open(phone: phone);
+      // As there: everybody, and without a mention.
+      await bench.channel.receive(
+        'Hi',
+        group: 'g',
+        from: 'eve',
+        isForUs: false,
+      );
+      await bench.sent(1);
+      expect(bench.settings.object('groups'), {
+        'g': {'enabled': true, 'require_mention': false},
+      });
+      expect(
+        phone.runtime.storage.read('channels.telegram.old_groups'),
+        '["direct"]',
+      );
+      await bench.channel.receive(
+        'Hi',
+        group: 'other',
+        from: 'eve',
+        isForUs: false,
+      );
+      expect(bench.hub.requests, isEmpty);
+    });
 
     test('/stop works there although no other command does', () async {
       final bench = await Bench.open(rules: rules);

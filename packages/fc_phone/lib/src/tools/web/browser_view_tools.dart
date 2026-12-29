@@ -3,17 +3,25 @@ part of 'browser_tools.dart';
 final class BrowserSnapshotTool extends BrowserTool {
   const BrowserSnapshotTool._(super._pages) : super._();
 
-  static const List<String> _views = ['outline', 'text', 'picture'];
+  static const List<String> _views = [
+    'outline',
+    'text',
+    'picture',
+    'html',
+    'requests',
+  ];
 
   @override
   ToolDescriptor get _descriptor => BrowserTool._describe(
     'browser_snapshot',
     'The open page again: its outline with references, its main text for '
-        'reading, or a picture of the visible part.',
+        'reading, a picture of the visible part, its code, or the list of '
+        'what it has loaded.',
     schema({
       'view': choice(_views, 'Default outline'),
-      'ref': string('Only this part, with lists in full'),
+      'ref': string('Only this part, with lists in full. Not for requests'),
       'offset': integer('Line to go on from'),
+      'filter': string('Only requests with this in their line'),
     }),
   );
 
@@ -28,18 +36,35 @@ final class BrowserSnapshotTool extends BrowserTool {
     final offset = args.integer('offset', min: 0, max: 1000000) ?? 0;
     final ref = args.text('ref', max: 40);
     final page = _page(request);
-    if (view == 'picture') return _picture(request, page);
-    return _on(request, page, () {
-      final part = ref == null ? null : _refOf(ref);
-      return view == 'text'
-          ? page.article(ref: part, offset: offset)
-          : page.outline(ref: part, offset: offset);
-    });
+    final part = ref == null ? null : _refOf(ref);
+    if (view == 'picture') {
+      try {
+        return await _picture(request, page, part);
+      } on StaleReference {
+        // Answered by the page as it is now, like everywhere.
+        return _on(request, page, () => throw StaleReference(part!));
+      }
+    }
+    final filter = args.text('filter', max: 200);
+    return _on(
+      request,
+      page,
+      () => switch (view) {
+        'text' => page.article(ref: part, offset: offset),
+        'html' => page.html(ref: part, offset: offset),
+        'requests' => page.requests(filter: filter, offset: offset),
+        _ => page.outline(ref: part, offset: offset),
+      },
+    );
   }
 
-  Future<ToolResult> _picture(ToolRequest request, BrowserPage page) async {
+  Future<ToolResult> _picture(
+    ToolRequest request,
+    BrowserPage page,
+    String? ref,
+  ) async {
     final file = await request.wait(
-      page.alone(page.picture),
+      page.alone(() => page.picture(ref: ref)),
       discard: WorkspaceFolder.discard,
     );
     var isKept = false;
@@ -51,7 +76,9 @@ final class BrowserSnapshotTool extends BrowserTool {
       );
       isKept = part.blob.path == file.path;
       return ToolResult(
-        text: 'The visible part of ${page.host}.',
+        text: ref == null
+            ? 'The visible part of ${page.host}.'
+            : 'What can be seen of $ref on ${page.host}.',
         media: [part],
       );
     } finally {
@@ -106,23 +133,37 @@ final class BrowserScrollTool extends BrowserTool {
 final class BrowserBackTool extends BrowserTool {
   const BrowserBackTool._(super._pages) : super._();
 
+  static const List<String> _directions = ['back', 'forward'];
+
   @override
   ToolDescriptor get _descriptor => BrowserTool._describe(
     'browser_back',
-    'Goes back to the page before.',
-    schema(const {}),
+    'Goes back to the page before, or forward again.',
+    schema({'direction': choice(_directions, 'Default back')}),
   );
 
   @override
-  Future<ToolActionSummary> describe(ToolRequest request) async =>
-      _looking(request, request.say('Go back to the previous page'));
+  Future<ToolActionSummary> describe(ToolRequest request) async => _looking(
+    request,
+    _goesForward(request)
+        ? request.say('Go forward to the next page')
+        : request.say('Go back to the previous page'),
+  );
+
+  static bool _goesForward(ToolRequest request) =>
+      request.arguments.choice('direction', _directions, 'back') == 'forward';
 
   @override
   Future<ToolResult> run(ToolRequest request) async {
+    final goesForward = _goesForward(request);
     final page = _page(request);
     return _on(request, page, () async {
-      if (!await page.back()) {
-        throw const PhoneToolError('There is no page before this one.');
+      if (!await (goesForward ? page.forward() : page.back())) {
+        throw PhoneToolError(
+          goesForward
+              ? 'There is no page after this one.'
+              : 'There is no page before this one.',
+        );
       }
       return page.changes();
     });

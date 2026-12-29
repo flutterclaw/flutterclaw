@@ -1,0 +1,241 @@
+part of 'browser_page.dart';
+
+const int _linesPerRead = 3000;
+
+/// The page as text for a model.
+extension PageReading on BrowserPage {
+  Future<({JsonMap answer, PageOutline outline})> _read(JsonMap args) async {
+    final answer = args.str('ref') == null
+        ? await _ask('snapshot', args)
+        : await _askAbout(args.requireStr('ref'), 'snapshot', args);
+    final text = withoutCardNumbers(answer.str('text') ?? '');
+    return (
+      answer: answer,
+      outline: PageOutline(
+        text.length > 2000000 ? text.substring(0, 2000000) : text,
+        goesOn: answer.flag('isCut'),
+      ),
+    );
+  }
+
+  /// Title and address, for a list of pages.
+  String get named {
+    final title = oneLineOf(_view.title, 100);
+    return [
+      if (title.isNotEmpty) '"$title"',
+      if (address case final address?) shownAddress(address) else '(empty)',
+    ].join(' ');
+  }
+
+  String _head(JsonMap answer) {
+    final title = oneLineOf(answer.str('title') ?? '', 200);
+    final names = [
+      if (title.isNotEmpty) '"$title"',
+      if (address case final address?) shownAddress(address),
+    ];
+    final lines = [
+      'Page: ${names.join(' ')}',
+      if (answer.flag('isLoading')) 'It is still loading.',
+      if (answer.flag('isModal'))
+        'A dialog is open. The rest of the page is behind it.',
+    ];
+    return lines.join('\n');
+  }
+
+  /// The page as an outline.
+  Future<String> outline({String? ref, int offset = 0}) async {
+    final (:answer, :outline) = await _read({
+      'ref': ?ref,
+      'most': offset + _linesPerRead,
+    });
+    if (ref == null) _seen = (address: address, outline: outline);
+    final more = ref == null ? '' : 'ref $ref and ';
+    return [
+      _head(answer),
+      ...takeTidings(),
+      outline.part(offset: offset, more: more),
+    ].join('\n');
+  }
+
+  /// What changed since the model looked last, or the page when that is shorter
+  /// or when it is another one.
+  Future<String> changes() async {
+    final before = _seen;
+    final (:answer, :outline) = await _read({'most': _linesPerRead});
+    _seen = (address: address, outline: outline);
+    final tidings = takeTidings();
+    final isSamePage =
+        before?.address?.removeFragment() == address?.removeFragment();
+    final changes = isSamePage ? outline.changesSince(before!.outline) : null;
+    return [
+      if (changes == null) _head(answer),
+      ...tidings,
+      if (changes == null)
+        outline.part()
+      else if (changes.isEmpty)
+        'Nothing on the page changed so far. Look again in a moment. Some '
+            'pages only react to the user: browser_ask_user.'
+      else ...[
+        'What changed on the page:',
+        changes,
+      ],
+    ].join('\n');
+  }
+
+  /// What is in the visible part.
+  Future<String> visible() async {
+    final (answer: _, :outline) = await _read({
+      'most': _linesPerRead,
+      'inView': true,
+    });
+    return [...takeTidings(), outline.part()].join('\n');
+  }
+
+  /// The text of the page for reading.
+  Future<String> article({String? ref, int offset = 0}) async {
+    final answer = ref == null
+        ? await _ask('article')
+        : await _askAbout(ref, 'article');
+    final more = 'view text and ${ref == null ? '' : 'ref $ref and '}';
+    return [
+      _head(answer),
+      '',
+      PageOutline(withoutCardNumbers(answer.str('text') ?? ''))
+          .part(offset: offset, more: more),
+    ].join('\n');
+  }
+
+  /// The code of the page, broken into lines at its tags.
+  Future<String> html({String? ref, int offset = 0}) async {
+    final answer = ref == null
+        ? await _ask('html')
+        : await _askAbout(ref, 'html');
+    final code = redactSecrets(withoutCardNumbers(answer.str('text') ?? ''));
+    return _paged(
+      answer,
+      [for (final line in code.split('\n')) ..._broken(line)],
+      ref: ref,
+      view: 'html',
+      offset: offset,
+    );
+  }
+
+  static Iterable<String> _broken(String line) sync* {
+    const most = 240;
+    var from = 0;
+    while (line.length - from > most) {
+      final at = line.lastIndexOf('><', from + most);
+      final end = at < from ? from + most : at + 1;
+      yield line.substring(from, end);
+      from = end;
+    }
+    if (line.trim().isNotEmpty) yield line.substring(from);
+  }
+
+  /// What the page and its frames have loaded.
+  Future<String> requests({String? filter, int offset = 0}) async {
+    final answer = await _ask('requests');
+    final wanted = filter?.toLowerCase();
+    final lines = [
+      for (final line in (answer.str('text') ?? '').split('\n'))
+        if (line.isNotEmpty &&
+            (wanted == null || line.toLowerCase().contains(wanted)))
+          cut(redactSecrets(line), 600)!,
+    ];
+    return lines.isEmpty
+        ? '${_head(answer)}\n(No request${wanted == null ? '' : ' like that'}.)'
+        : _paged(answer, lines, view: 'requests', offset: offset);
+  }
+
+  String _paged(
+    JsonMap answer,
+    List<String> lines, {
+    required String view,
+    required int offset,
+    String? ref,
+  }) => [
+    _head(answer),
+    '',
+    PageOutline(lines.join('\n')).part(
+      offset: offset,
+      more: 'view $view and ${ref == null ? '' : 'ref $ref and '}',
+    ),
+  ].join('\n');
+
+  /// Waits until [text] stands on the page or [ref] is on it, or with [isGone]
+  /// until it is not. Returns false when that did not come within [seconds].
+  Future<bool> waitFor({
+    required String? text,
+    required String? ref,
+    required bool isGone,
+    required int seconds,
+    required CancelToken cancel,
+  }) async {
+    final wanted = text == null ? null : _plain(text);
+    var left = seconds * 1000;
+    var pause = 0;
+    while (true) {
+      cancel.throwIfCancelled();
+      try {
+        final now = await _ask('words', {'pause': pause, 'held': ?ref});
+        final isThere = wanted == null
+            ? now.flag('isThere')
+            : _plain(now.str('text') ?? '').contains(wanted);
+        if (isThere != isGone) {
+          await _view.settled();
+          return true;
+        }
+      } on PhoneFailed {
+        // Another page came in between.
+        if (_isGone) rethrow;
+        await _view.settled();
+      }
+      if (left <= 0) return false;
+      pause = min(left, 250);
+      left -= pause;
+    }
+  }
+
+  static String _plain(String text) =>
+      text.replaceAll(RegExp(r'\s+'), ' ').trim().toLowerCase();
+
+  /// The address of a window that the page has asked for since. The news about
+  /// it counts as told.
+  Uri? takeWindow() {
+    final at = _heard.indexWhere(
+      (news) => news.kind == WebNewsKind.window && news.address != null,
+    );
+    return at < 0 ? null : _heard.removeAt(at).address;
+  }
+
+  /// What happened besides, in our words. Texts of the page are in quotes.
+  List<String> takeTidings() {
+    final heard = _heard.toList();
+    _heard.clear();
+    final refused = {
+      for (final news in heard)
+        if (news.kind == WebNewsKind.refused) ?news.address?.host,
+    };
+    return [
+      for (final news in heard)
+        ...switch (news.kind) {
+          WebNewsKind.dialog => [
+            'The page asked "${oneLineOf(news.text, 300)}" and was answered '
+                'with Cancel.',
+          ],
+          WebNewsKind.download => [
+            'The page wanted to download "${oneLineOf(news.text, 100)}". '
+                'Files are not downloaded here.',
+          ],
+          WebNewsKind.window => [
+            'The page wanted to open a new window'
+                '${news.address == null ? '' : ' with ${shownAddress(news.address!)}'}. '
+                'Open it with browser_navigate and new_tab if it is needed.',
+          ],
+          WebNewsKind.refused || WebNewsKind.crashed => const <String>[],
+        },
+      if (refused.isNotEmpty)
+        'Parts of the page from ${refused.take(5).join(', ')} were not loaded.',
+    ];
+  }
+}
