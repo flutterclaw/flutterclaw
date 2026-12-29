@@ -112,6 +112,10 @@ answers aloud. You can speak at any time, also to interrupt it. It has the tools
 said is in the chat afterwards. When it needs your permission, a card appears, and only a finger answers it: a spoken yes does not
 count. The call goes on while you use another app or the phone is locked.
 
+The arrow at the top makes the page of the call small, and so does going back. A strip at the top of the app then shows who speaks
+and has the buttons to mute and to end the call. Meanwhile you can read the chat, open others, and write or add a
+picture, which the agent answers in the same call. The same goes for talking without a live call.
+
 **Settings**, **Voice**, **Live calls** has the choices:
 
 - **Account for calls**: by itself only agents that use the account anyway hold live calls. Choose the account to have

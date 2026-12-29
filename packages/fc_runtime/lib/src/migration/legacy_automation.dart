@@ -3,6 +3,7 @@ import 'package:fc_core/fc_core.dart';
 import '../api/cron.dart';
 import '../api/refusal.dart';
 import '../services/cron/trigger_rules.dart';
+import '../tools/net/address_guard.dart';
 
 /// A watcher or a place of version 1: what noted that something happened.
 final class LegacySourceOfEvents {
@@ -31,7 +32,13 @@ final class LegacySourceOfEvents {
       final url = Uri.tryParse(target);
       trigger = url == null
           ? null
-          : _checkedTrigger(PageChanged(url.removeFragment(), every: every));
+          : _checkedTrigger(
+              PageChanged(
+                url.removeFragment(),
+                every: every,
+                isHome: isAtHome(url),
+              ),
+            );
     }
     return LegacySourceOfEvents._(
       json,
@@ -66,6 +73,7 @@ final class LegacySourceOfEvents {
                   CronTrigger.smallestRadius,
                   CronTrigger.largestRadius,
                 ),
+                move: PlaceMove.both,
               ),
             ),
       payload: {'fence_id': json.text('id') ?? '', 'fence_name': name},
@@ -80,7 +88,7 @@ final class LegacySourceOfEvents {
   final bool isFile;
   final bool isOn;
 
-  /// Null when version 2 cannot wait for it. That of a place is for coming.
+  /// Null when version 2 cannot wait for it. That of a place is for both ways.
   final CronTrigger? trigger;
 
   /// What its events said, without what was different each time.
@@ -168,16 +176,21 @@ final class LegacyRule {
     if (trigger is! PlaceCrossed) {
       return [if (_isTrueFor(source.payload)) trigger];
     }
+    final arrives = _isTrueFor({...source.payload, 'transition': 'enter'});
+    final leaves = _isTrueFor({...source.payload, 'transition': 'exit'});
+    if (!arrives && !leaves) return const [];
     return [
-      if (_isTrueFor({...source.payload, 'transition': 'enter'})) trigger,
-      if (_isTrueFor({...source.payload, 'transition': 'exit'}))
-        PlaceCrossed(
-          name: trigger.name,
-          latitude: trigger.latitude,
-          longitude: trigger.longitude,
-          radius: trigger.radius,
-          isLeaving: true,
-        ),
+      PlaceCrossed(
+        name: trigger.name,
+        latitude: trigger.latitude,
+        longitude: trigger.longitude,
+        radius: trigger.radius,
+        move: arrives && leaves
+            ? PlaceMove.both
+            : arrives
+            ? PlaceMove.arrive
+            : PlaceMove.leave,
+      ),
     ];
   }
 

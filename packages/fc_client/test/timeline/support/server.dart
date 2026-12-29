@@ -197,10 +197,10 @@ final class Server {
 
   /// A summary, which stands before the last row, or before the row [before],
   /// although it is newer. Our gateway marks it in another way than Hermes does.
-  void summaryRow({int? before}) {
+  void summaryRow({int? before, String text = 'What was said'}) {
     _store({
       'role': 'user',
-      'content': 'What was said',
+      'content': text,
       if (isPhone) ...{
         'display_kind': 'hidden',
         'row_kind': 'compaction',

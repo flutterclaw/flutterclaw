@@ -117,7 +117,5 @@
   "welcomeNoteBrowser": "Přihlaste se na weby znovu",
   "welcomeNoteBrowserAbout": "Přihlášení z prohlížeče vašich agentů se nepřenesla.",
   "welcomeNoteSignal": "Nové zprávy ze Signal začínají nové chaty",
-  "welcomeNoteSignalAbout": "Staré chaty si stále můžete přečíst.",
-  "welcomeNoteApple": "Linux v této verzi není",
-  "welcomeNoteAppleAbout": "Vaši agenti už v tomto zařízení nemohou spouštět příkazy."
+  "welcomeNoteSignalAbout": "Staré chaty si stále můžete přečíst."
 }

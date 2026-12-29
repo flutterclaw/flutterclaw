@@ -54,6 +54,16 @@ final class SaidLine extends ChatLine {
   List<Object?> get _facts => [message, showsAuthor];
 }
 
+/// What the user says at the moment, before it is a message.
+final class HearingLine extends ChatLine {
+  const HearingLine(super.id, this.text);
+
+  final String text;
+
+  @override
+  List<Object?> get _facts => [text];
+}
+
 final class ReplyLine extends ChatLine {
   const ReplyLine(super.id, this.reply, {this.isLast = false});
 

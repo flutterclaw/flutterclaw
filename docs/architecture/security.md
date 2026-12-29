@@ -50,14 +50,22 @@ came through, and two permissions, *may approve* and *may administer*.
 - A tool whose permissions name one thing at a time (`HostTool.namingAction`), such as an
   app of the phone, is there for a routine that has been given a name, and only for what was
   named. `spend` asks in a chat with the owner too, because its card says what is paid.
-- A subagent has the limits of the turn that started it and cannot start others. The
-  owner can have it be another agent. It then works with that agent's memory and files,
-  may use only what both agents have, asks as often as the stricter of the two, and an
-  "Always" counts only if both have it.
+- A subagent has the limits of the turn that started it, and so have those it starts itself:
+  for all of them the rights are looked up at the conversation or the routine at the top. The
+  owner, and a routine, which only the owner sets up, can have it be another agent. It then
+  works with that agent's memory and files, may use only what all agents above it have as well,
+  asks as often as the strictest of them, and an "Always" counts only if all have it.
+- A subagent that is done goes on only for the conversation it worked for, or for a later one
+  of the owner when it had worked for the owner. What somebody else had it do is among its
+  instructions and never gets the rights of the owner.
 - `agent_manage` makes, changes and deletes agents for the owner, not in routines. It
   reaches name, emoji, description, personality and model, never what an agent may do or
   when it asks. Deleting an agent asks, and so does replacing its personality, which only
-  the user wrote. No agent deletes itself.
+  the user wrote. No agent deletes itself. Who answers in a chat (`switch`) changes only for
+  those who may use `/agent`: the owner in the app and in the direct chat of a messenger, and
+  not while an agent operates the screen.
+- `session_search` reads the conversations of the agent that asks. Those of another agent can
+  be read only when the owner asks in the app, as `readPrivate`, with a card that names the agent.
 - A group gets `web_search`, `web_extract` and `clarify`. It never sees memory,
   the user profile or files. This holds for the chat, also when its owner writes in
   it from the app: a call of another tool is refused, offered or not.
@@ -320,13 +328,13 @@ either, and Android never did.
 A command says who sent it. Those that change settings, routines, memory or permissions
 need the right to administer, which a messenger never has. Four are about the phone and
 are also the owner's in their own direct chat, where they may approve what an agent does:
-`/agent`, `/doctor`, `/export` and `/sh`. They are refused there while an agent operates
+`/agent` (and `/agents` with a name, which is the same), `/doctor`, `/export` and `/sh`. They are refused there while an agent operates
 the screen, because it could type them.
 
 `/sh` runs what the owner wrote, without a card: they wrote the command themselves. It runs
 in the sandbox only, never where the agent's tools for commands are turned off, never a
 command from the list of those that never run or from `approvals.deny`, and the agent does
-not see the output.
+not see the output. It may take 3 minutes, and 10 when it installs or fetches something. `/stop` and a line at the composer end it.
 
 ## The gateway
 
@@ -534,6 +542,14 @@ are not refused. iOS before 17 cannot send its web
 pages through that client. There the rules for content of WebKit refuse the same addresses,
 with the same exceptions.
 
+**Pictures in answers.** Loading a picture tells its site whatever is in the address, and a page or a message can have told the
+agent to write something private into it. So the runtime decides for each answer which pictures may appear by
+themselves (`engine/safe_pictures.dart`): all of them as long as the conversation has nothing from outside in it, and after that only
+those whose exact address stands in what a search or a page showed the agent. The others wait behind a card
+with the names of their sites, and one tap loads all of that answer. *Settings, Privacy, Load pictures from the web* makes all of
+them wait. The app fetches them with the client for tools: no cookies, no address in the home network, at most 12 MB. They are kept in
+the cache of the app, up to 120 MB, under names that say nothing, and go when everything is deleted.
+
 The player of the phone loads sounds by itself. Before it gets an address, the same client
 follows its redirects and looks at the addresses in a playlist. The player asks for the
 name again, so a server that gives another answer the second time, or a playlist inside a
@@ -623,6 +639,11 @@ one of another site. Then the card names that site too. In a routine and in a gr
 can answer. The agent is told to search or to follow a link instead, and the page of the
 routine names the site.
 
+**A page in the home network that a routine watches** (`home` in `when`), such as that of a router, is no public address, and
+all other private addresses stay closed to routines. The owner agrees to exactly that address for that routine: with a switch
+below it in the app, or on a card when an agent makes, changes or resumes the routine. Nobody else can, and no other routine
+gets it. A redirect to another private address is not followed, and the addresses where clouds keep secrets are refused all the same.
+
 This is what gets through:
 
 - One number of up to three digits and the choice between given links, for each request.
@@ -693,8 +714,9 @@ What the other app does with the data is up to it. Some act at once, which is wh
 
 ## The sandbox
 
-Commands run in a small Linux on Android. It has its own files, sees of the phone only the
-workspace, and gets no secrets.
+Commands run in a small Linux. It has its own files, sees of the phone only the
+workspace, and gets no secrets. On Android its programs are processes of the app. On an iPhone or
+iPad they run in an emulated machine inside the app, with a kernel of its own.
 
 Every agent has a home, a `/tmp` and a `/dev/shm` there that the others do not see, and so has
 every machine that borrows the phone, for all of its agents together. So nobody comes across
@@ -712,15 +734,21 @@ agent should turn the tools for commands off for that agent.
 The sandbox keeps mistakes away from the phone. `kill -9 -1`, which means every process, cannot
 end the app: signals to it and to everybody are refused.
 
-It is no wall against a program that was written to break out. PRoot, which makes the
+On Android it is no wall against a program that was written to break out. PRoot, which makes the
 Linux, needs no special rights and gives no protection of that kind: the programs in it
-run as the app itself. What protects the user is in front of it: the commands that never
+run as the app itself. The machine of an iPhone is such a wall, as good as the code of the
+machine is: a program there sees no files, processes and memory of the app, and gets out only through
+the directories that a command was given and through the network. The app gives it only directories at least two
+levels below its own places for files, never the folder in which the machine itself lives, and
+never a path that leads over a link (`SharedDirectories`). In both cases
+what protects the user is in front of it: the commands that never
 run, the question before a dangerous one and before anything that leaves the phone, and
 asking again after text of strangers. A script that was written to a file first and run
 afterwards is not looked into.
 
-It has no network of its own either. Its programs use the network of the phone, so they
-reach the home network, a VPN and, at 127.0.0.1, the phone itself. A command that names a
+The programs use the network of the phone, so they
+reach the home network, a VPN and, on Android at 127.0.0.1, the phone itself. On an iPhone the machine
+makes their connections those of the app and refuses the ones to the phone; 127.0.0.1 is the machine there. A command that names a
 device in one of those networks is asked about like other dangerous ones, and refused where
 nobody can answer: an address of a private range in any spelling, a name that exists only
 at home, such as `printer.local`, and a host without a dot where a program such as `curl`,

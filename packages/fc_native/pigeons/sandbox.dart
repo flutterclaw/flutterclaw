@@ -1,4 +1,4 @@
-// The Linux sandbox. Android only. Generate with tool/gen_pigeon.sh.
+// The Linux sandbox. Generate with tool/gen_pigeon.sh.
 import 'package:pigeon/pigeon.dart';
 
 @ConfigurePigeon(
@@ -8,6 +8,11 @@ import 'package:pigeon/pigeon.dart';
     kotlinOut: 'android/src/main/kotlin/ai/flutterclaw/fc_native/Sandbox.g.kt',
     kotlinOptions: KotlinOptions(
       package: 'ai.flutterclaw.fc_native',
+      errorClassName: 'NativeError',
+      includeErrorClass: false,
+    ),
+    swiftOut: 'ios/fc_native/Sources/fc_native/Sandbox.g.swift',
+    swiftOptions: SwiftOptions(
       errorClassName: 'NativeError',
       includeErrorClass: false,
     ),

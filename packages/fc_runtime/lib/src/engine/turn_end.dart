@@ -12,6 +12,7 @@ import '../store/message_store.dart';
 import '../store/stored_replay.dart';
 import 'model_step.dart';
 import 'parts.dart';
+import 'safe_pictures.dart';
 import 'texts.dart';
 import 'turn.dart';
 
@@ -24,6 +25,7 @@ String describeStop(StopReason reason) => switch (reason) {
   StopReason.shutdown => 'The app was closed.',
   StopReason.thermal => 'The phone was too hot.',
   StopReason.sessionDeleted => 'The conversation was deleted.',
+  StopReason.timeLimit => timeIsOver,
 };
 
 /// The row that tells the user why a turn has no answer, with what the app needs
@@ -83,15 +85,19 @@ int? storePartial(
   }
   return messages.append(
     sessionId,
-    MessageDraft(
-      role: 'assistant',
-      at: kernel.now,
-      text: text,
-      apiText: shown.isEmpty ? null : partial,
-      reasoning: reasoning.isEmpty ? null : reasoning,
-      finish: finish,
-      model: model,
-      turnId: turnId,
+    withSafePictures(
+      kernel,
+      sessionId,
+      MessageDraft(
+        role: 'assistant',
+        at: kernel.now,
+        text: text,
+        apiText: shown.isEmpty ? null : partial,
+        reasoning: reasoning.isEmpty ? null : reasoning,
+        finish: finish,
+        model: model,
+        turnId: turnId,
+      ),
     ),
   );
 }
@@ -178,7 +184,7 @@ final class TurnEnd {
       if (answer != null) turn.book(answer);
       _returnNotes();
       _settle(AdmissionOutcome.completed);
-      if (!isSilent) _deliver(whole, media);
+      if (!isSilent) _deliver(_isInterim ? '' : whole, media);
       // Which model it was and why is nobody's business but the owner's.
       if (standIn != null &&
           standIn.isNews &&
@@ -329,6 +335,12 @@ final class TurnEnd {
       admissionId: _turn.admissionId,
     );
   }
+
+  /// Whether a routine still waits for its helpers. What it says meanwhile is
+  /// not its result, and a routine reports once.
+  bool get _isInterim =>
+      _turn.by.surface == Surface.scheduled &&
+      _kernel.subagents.isAwaited(_turn.sessionId);
 
   /// Notes that came too late to be read become the next prompts.
   void _returnNotes() {

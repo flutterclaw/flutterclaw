@@ -1,6 +1,10 @@
 import 'package:fc_llm/fc_llm.dart';
 import 'package:meta/meta.dart';
 
+/// In the data of a tool result: the id of the agent that the user asked to have
+/// instead, for the program that shows the chat.
+const String answersNext = 'answers_next';
+
 /// Who decides about actions that need approval.
 enum ApprovalMode {
   /// Always ask the user.

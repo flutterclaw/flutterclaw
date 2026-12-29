@@ -63,6 +63,9 @@ final class Desk {
     home: (_) => const SizedBox(),
     buildCover: (_, _, _) => const SizedBox(),
   );
+
+  /// Where a talk goes on in small.
+  ChatRef? talking;
   late final desk = LaunchDesk(
     navigator: navigator,
     fleet: fleet,
@@ -71,6 +74,9 @@ final class Desk {
     files: TemporaryFiles(base: () async => root),
     kept: kept,
     unlocked: () => door.future,
+    chatToTalk: (agent) =>
+        talking ??
+        ChatRef.unborn(machineId: agent.machineId, agentId: agent.id),
     tell: told.add,
   );
 
@@ -357,6 +363,15 @@ void main() {
     expect(test.place.covers, [talk]);
     await test.open(launch(NativeLaunchKind.talk, agentId: 'phone/default'));
     expect((test.place.covers.single as TalkCover).chat.machineId, 'phone');
+    // Also when its page was made small.
+    test.navigator.uncover();
+    test.talking = const ChatRef(
+      machineId: 'phone',
+      agentId: 'default',
+      chatId: 'goes on',
+    );
+    await test.open(launch(NativeLaunchKind.talk, agentId: 'phone/default'));
+    expect(test.place.covers, [TalkCover(test.talking!)]);
     await test.open(launch(NativeLaunchKind.routine, targetId: 'studio/r1'));
     expect(test.place.covers, isEmpty);
     expect(test.place.trailOf(Destination.routines), [

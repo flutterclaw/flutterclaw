@@ -38,7 +38,7 @@ your screen lock, and leaves out pictures and recordings.
 ```
 
 Next to this folder the app keeps its own preferences, what you lend to machines, and what it has read from them.
-The Linux of Android is in the storage of the app too.
+Linux is in the storage of the app too.
 
 Keys and tokens are never in these files. They are in the Keychain of iOS or the Keystore of Android and do not
 move to a new phone, so sign in there again.
@@ -87,6 +87,7 @@ reachable once it has an agent and an account, a messenger, or is open to your n
 | `memory.memory_char_limit` | `2200` | At most this many characters. They are sent with every message, so more of them cost more. 200 to 20000. |
 | `memory.user_char_limit` | `1375` | At most this many characters. They are sent with every message, so more of them cost more. 200 to 20000. |
 | `delegation.max_concurrent_children` | `2` | Helpers an agent starts for parts of a task. Further ones wait for their turn. 1 to 8. |
+| `delegation.max_depth` | `3` | How many levels of helpers there can be. With 1, helpers start no others. All levels count as helpers at the same time. |
 | `web.search_backend` | `auto` | auto, searxng, brave, tavily or duckduckgo. auto takes the first of them that is set up. Brave and Tavily need a key. |
 | `web.searxng_url` |  | Your own search server, if you have one. |
 | `web.local_hosts` | empty | Names or addresses in your own network, such as nas.local or 192.168.1.20:8080. The browser of the agents opens pages there and downloads files from there. All others in your network stay closed to it. |

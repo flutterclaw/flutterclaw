@@ -73,7 +73,7 @@ routes to it is its *key*, `agent:<agent>:<channel>:<chat type>:<chat id>`, whic
 matches OpenClaw's. Chats of the app and of Hermes clients have no key.
 
 - **Compaction** keeps the id. The replaced rows stay readable and searchable,
-  and a summary takes their place for the model.
+  and a summary takes their place for the model. A tap on its notice in the chat shows it.
   Before that, the agent writes down what other conversations should know; see
   [memory](#before-a-summary).
 - **Rewind** hides rows. Rewinding to before a summary brings the original rows
@@ -422,6 +422,26 @@ phone. That helper is a session of the other agent, with its personality, memory
 and workspace, and the result comes back to the conversation that asked. What it
 may do is in [security.md](security.md).
 
+A helper starts others in the same way, three levels deep (`delegation.max_depth`).
+It never waits in its turn: the turn ends, results come as prompts, and the helper is
+done when its last one has reported. So it holds no place while it waits, all levels
+share `delegation.max_concurrent_children`, and none can block another. Whoever is
+stopped takes everybody below along.
+
+A task can have a time limit. When it is over, running tools end, the model gets one
+more call without tools to say what there is, and a minute later the turn is
+interrupted. The parent reads what was said and that the time was over. A helper that
+is done can go on with another task in the same session (`continue`), also in a later
+conversation of the owner; `action: list` shows the last ones.
+
+**Changing over.** `agent_manage` with `switch` does what `/agent` does, for the same
+people. In a messenger the setting of the channel changes. In the app the result of the
+tool names the agent (`answersNext`), and the app opens a new chat with it when the
+turn is complete and the user still looks at the chat (`PhoneAgents.wanted`).
+`call_voice` lists the voices of the account that holds [voice calls](#voice-calls) and
+writes `voice_call.voice`, which counts from the next call on. `session_search` with
+`status` tells the model, the tokens and the cost of a conversation.
+
 **Files from the web.** `web_download` saves a file into the workspace, under
 `downloads/` when no path is given: at most 50 MB, 10 MB over mobile data, and it
 never replaces a file or writes the instructions of the agent. A tool of the
@@ -516,7 +536,8 @@ call gets only a part of it. For the same reason nothing is summarized during a 
 servers hear the voice of the user is not for the app to choose. `off` leaves the recognition and the voices of the
 phone.
 
-In the app, `LiveTalk` (`lib/features/talk`) holds the call with the page of *Talk*, and `Talk` takes over when there is none. The
+In the app, `TalkDesk` (`lib/features/talk`) holds the one conversation by voice, whatever page is open: a `LiveTalk`, which has the call, or
+a `Talk`, which takes over when there is none. What the owner writes in the chat of a call becomes a part of it. The
 sound goes from `NativeLine` of `fc_native`, which takes the echo out, through the isolate of the app to the runtime and back. A call
 in a new chat creates its session first, and a call without a word leaves none behind.
 
@@ -597,6 +618,10 @@ current one starts, so a crash can lose a run but never repeats one. Runs missed
 while the phone was off or almost empty become a single one. After five failures in
 a row the job is paused and the user is told.
 
+A run that gives work to helpers goes on until the last of them has reported, and the
+answer to that report is its result; what the agent says in between is delivered nowhere. A run that
+ends in another way takes its helpers along.
+
 A run can be stopped (`CronService.cancel`). A job says who changed it last, and its
 runs count as unread until somebody opens their session or calls `markRead`. A result
 that goes to a messenger is read there.
@@ -615,10 +640,11 @@ about such a job is special: runs, limits, permissions, delivery and `[SILENT]` 
 
 | Trigger | How it is noticed |
 |---|---|
-| `PageChanged`, `FileChanged` | A look of our own code at the pace of the job, one hour if nothing else is said and never below 15 minutes. A page is asked with `ETag` and `Last-Modified`; its text is compared, not its code. The first look only remembers |
+| `PageChanged`, `FileChanged` | A look of our own code at the pace of the job, one hour if nothing else is said and never below 5 minutes, or 15 while the phone [saves energy](energy.md#what-it-costs-to-wait-for-something). A page is asked with `ETag` and `Last-Modified`; its text is compared, not its code. The first look only remembers |
 | `MessageCame` | A messenger reports a message after it is stored and its sender was let in |
 | `WebhookCame` | `POST /v1/hooks/{id}` of the API server, with the key of this job |
-| `PlaceCrossed` | The system, through `HostServices.places` |
+| `PlaceCrossed` | The system, through `HostServices.places`: arriving, leaving or both, 50 m around the place at least |
+| `RoutineEnded` | Another routine of the same agent has a result. It is told in the transaction that ends its run |
 | `ChargerConnected` | `DeviceStatus` turns from not charging to charging |
 
 - **On disk first.** What happened is a row with a key of its own, so the same thing told twice counts once. Then the
@@ -630,14 +656,36 @@ about such a job is special: runs, limits, permissions, delivery and `[SILENT]` 
 - **What it means is data.** The prompt of the run says in our words what happened. What was found, sent or written is
   put into the fence for [text from outside](security.md#untrusted-text).
 - **Routines cannot start each other for ever.** An event has the depth of the run that caused it, plus one. A file that a
-  job changed itself does not wake it, and after five in a row the next one is left out and says so. 50 runs a day
+  job changed itself does not wake it, and after five in a row the next one is left out and says so. Routines that wait for
+  one another are checked when they are saved: a circle is refused, and so is a chain of more than five. 50 runs a day
   (`cron.event_runs_per_day`) are the end for each job; what happens then waits, at most 100 things.
+- **One after the other.** What a routine gets from the one before is its result, as data. One that had nothing to say
+  (`[SILENT]`) has a result too, and the next one is told so. A run that failed starts nothing. When the one before is
+  deleted or paused, the page of the next says so.
+- **Pages at home.** An address in the home network is opened only for a routine whose owner agreed to exactly that address
+  (`isHome`), see [security.md](security.md#addresses-the-agent-puts-together).
 - **At the border of a place** a phone seems to come and go, and on a wireless charger it can lose the current again and
   again. What repeats within ten minutes counts once.
 - **No more is kept than is read.** What waits for one run has 24,000 characters together, whatever was sent. The rest is
   cut off, and the agent is told so.
 
-The tool `cronjob_manage` has one parameter for all of them, `when`, next to `schedule`.
+The tool `cronjob_manage` has one parameter for all of them, `when`, next to `schedule`. Its action `look` looks at once at
+the page or the file of a job and says whether something is new, without running the job.
+
+### Reminders
+
+"Remind me at 9 to call Ana" is no routine. The tool `notify` with a time (`at`, or `time` and `weekdays`) hands a finished
+notification to the phone, which keeps it and shows it by itself: no model, no network, no running app. `list` and `cancel`
+are actions of the same tool. The phone is the only place where reminders are, so nothing has to be kept in step:
+
+| | Kept by | Comes |
+|---|---|---|
+| Android | `Reminders` in fc_native, with one exact alarm for the next one. It is set again after a restart, an update and a change of the clock or the time zone. What came due while the phone was off is shown right after | To the minute. Where the user took the permission for exact alarms back (Android 12), as late as a [routine](energy.md#how-late-a-routine-may-be) |
+| iOS | `UNCalendarNotificationTrigger` | To the minute. iOS keeps 64 for an app |
+
+One that comes once is a moment, wherever the phone is then. One that repeats is a time on the clock of the phone. The app
+allows 50. The page of the routines lists them, also those that were set from a messenger, and a tap opens the chat they
+came from.
 
 ### Zones and exact times
 
@@ -648,7 +696,7 @@ newer of the two is used, so an old phone does not fall behind and a new rule do
 have to wait for a release. The package is updated before each release, see
 [release.md](../release.md).
 
-Neither system lets an app run at an exact minute whenever it likes. The app says
+Neither system lets an agent work at an exact minute whenever it likes; only a [reminder](#reminders) comes to the minute. The app says
 so where a time is chosen: on Android up to ten minutes late, and up to an hour while
 nobody uses the phone; on iOS on time while the app is open or held in the background, else hours late or not at all, with the
 advice to give what must be on time to an agent on a machine that is always on.
@@ -675,7 +723,8 @@ advice to give what must be on time to an agent on a machine that is always on.
 | `memory.memory_enabled`, `memory.user_profile_enabled` | true | |
 | `memory.flush_min_turns` | 6 | Messages of the user in the replaced part from which on the agent looks for what to remember before a summary; 0 for never |
 | `memory.memory_char_limit`, `memory.user_char_limit` | 2200, 1375 | |
-| `delegation.max_concurrent_children` | 2 | |
+| `delegation.max_concurrent_children` | 2 | Of all levels together |
+| `delegation.max_depth` | 3 | 1 to 3; with 1, helpers start no others |
 | `web.search_backend` | `auto` | |
 | `web.searxng_url` | none | Address of a SearXNG server |
 | `web.local_hosts` | `[]` | Hosts of the home network, with or without a port, that the browser and downloads of the agents may reach. All other private addresses are refused |

@@ -13,13 +13,16 @@ import '../../../app/services/app_services.dart';
 import '../../../app/state/link_mood.dart';
 import '../../../app/state/live_watch.dart';
 import '../../../words/words.dart';
+import '../../talk/talk_desk.dart';
 import '../chat_acts.dart';
 import '../lines/pending.dart';
 import '../views/file_look.dart';
 import 'audience.dart';
 import 'command_book.dart';
 import 'dictating.dart';
+import 'fullness.dart';
 import 'offering_notices.dart';
+import 'own_commands.dart';
 import 'strips.dart';
 
 /// Where the user writes to the agent, with everything above it that belongs to
@@ -43,9 +46,14 @@ class ChatComposer extends ConsumerStatefulWidget {
 }
 
 class ChatComposerState extends ConsumerState<ChatComposer>
-    with Dictating<ChatComposer>, OfferingNotices<ChatComposer> {
+    with
+        Dictating<ChatComposer>,
+        OfferingNotices<ChatComposer>,
+        OwnCommands<ChatComposer> {
   late final _commands = CommandBook(widget.acts.handle.commands);
 
+  @override
+  ChatActs get acts => widget.acts;
   ChatActs get _acts => widget.acts;
 
   /// Whether a picture waits to be sent.
@@ -62,6 +70,20 @@ class ChatComposerState extends ConsumerState<ChatComposer>
 
   @override
   void keepSaid(String text) => _acts.giveBack(ChatMessage(text: text));
+
+  @override
+  void sendWritten() {
+    final draft = composer.draft;
+    final cannot = draft.attachments.any((file) => file.failure != null);
+    if (_acts.desk.editing.value != null || cannot) return;
+    final details = _acts.handle.details.value;
+    final canSteer = _acts.can(Ability.steer) && details.messenger == null;
+    composer.clear();
+    _send(
+      draft,
+      details.isRunning && !canSteer ? FcSendMode.queue : FcSendMode.now,
+    );
+  }
 
   @override
   void initState() {
@@ -289,6 +311,8 @@ class ChatComposerState extends ConsumerState<ChatComposer>
     final pill = _pill(details, info);
     final canAttach = info.can(Ability.attachments);
     onWorking(isWorking: details.isRunning);
+    followOwnCommands();
+    final isTalking = ref.watch(talkDeskProvider).now.watch(context) != null;
     // A step of the agent changes the conversation and nothing here.
     return LiveBuilder(
       live: handle.timeline,
@@ -307,10 +331,12 @@ class ChatComposerState extends ConsumerState<ChatComposer>
           canQueue: info.can(Ability.queue),
           onStop: _acts.stop,
           onTalk: () => context.cover(TalkCover(details.ref ?? widget.chat)),
-          onDictate: startDictating,
+          // The microphone belongs to the talk.
+          onDictate: isTalking ? null : startDictating,
           dictation: dictation,
           add: _addMenu(info),
           pill: pill,
+          gauge: fullnessOf(context, _acts, details),
           complete: info.can(Ability.commands)
               ? (query) => query.kind == FcCompletionKind.command
                     ? _commands.find(query.text, words)
@@ -369,6 +395,12 @@ class ChatComposerState extends ConsumerState<ChatComposer>
           text: words.chatNoImages(model!.name),
           action: words.chatChooseModel,
           onAction: _acts.chooseModel,
+        ),
+      for (final command in ownCommands)
+        OwnCommandStrip(
+          command,
+          onStop: () => stopOwnCommand(command.id),
+          key: ValueKey(command.id),
         ),
       if (isEditing)
         FcConnectionStrip(

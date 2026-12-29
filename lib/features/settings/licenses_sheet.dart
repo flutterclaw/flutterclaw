@@ -12,7 +12,12 @@ import '../../words/words.dart';
 /// A package and the licenses it comes with.
 typedef PackageLicenses = ({String name, List<LicenseEntry> entries});
 
-const _sandbox = 'assets/licenses/sandbox.txt';
+/// Of what brings Linux to Android and to iOS. An app has only those of the
+/// programs that are in it.
+const _linux = [
+  'assets/licenses/sandbox.txt',
+  'assets/licenses/iphone-linux.txt',
+];
 
 /// All licenses of what the app is built from, by package.
 Future<List<PackageLicenses>> readLicenses([AssetBundle? bundle]) async {
@@ -26,21 +31,24 @@ Future<List<PackageLicenses>> readLicenses([AssetBundle? bundle]) async {
   await for (final entry in LicenseRegistry.licenses) {
     add(entry);
   }
-  (await _sandboxLicenses(bundle ?? rootBundle)).forEach(add);
+  (await _linuxLicenses(bundle ?? rootBundle)).forEach(add);
   final names = byPackage.keys.toList()
     ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
   return [for (final name in names) (name: name, entries: byPackage[name]!)];
 }
 
-/// Of PRoot and what is in it. Only Android has them, and the file.
-Future<List<LicenseEntry>> _sandboxLicenses(AssetBundle bundle) async {
+Future<List<LicenseEntry>> _linuxLicenses(AssetBundle bundle) async {
   final manifest = await AssetManifest.loadFromAssetBundle(bundle);
-  if (!manifest.listAssets().contains(_sandbox)) return const [];
-  final text = await bundle.loadString(_sandbox, cache: false);
+  final assets = manifest.listAssets();
   return [
-    for (final part in text.split('\n${'-' * 80}\n'))
-      if (part.split('\n\n') case [final name, ...final paragraphs])
-        LicenseEntryWithLineBreaks([name], paragraphs.join('\n\n')),
+    for (final file in _linux)
+      if (assets.contains(file))
+        for (final part in (await bundle.loadString(
+          file,
+          cache: false,
+        )).split('\n${'-' * 80}\n'))
+          if (part.split('\n\n') case [final name, ...final paragraphs])
+            LicenseEntryWithLineBreaks([name], paragraphs.join('\n\n')),
   ];
 }
 

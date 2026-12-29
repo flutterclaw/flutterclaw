@@ -153,6 +153,8 @@ JsonMap completePayload(
     'text': text,
     'content': text,
     if (turn.reasoning.isNotEmpty) 'reasoning': turn.reasoning,
+    // Ours: what else is shown needs the user's word.
+    if (turn.pictures.isNotEmpty) 'pictures': turn.pictures,
     // Clients leave the text where they show it already.
     if (turn.repeatsSegment && text.isNotEmpty) ...{
       'response_previewed': true,

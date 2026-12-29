@@ -4,6 +4,7 @@ import '../../api/cron.dart';
 import '../../api/host.dart';
 import '../../kernel/kernel.dart';
 import '../shared/text.dart';
+import 'cron_chain.dart';
 import 'cron_notices.dart';
 import 'cron_outcome.dart';
 import 'cron_run_watch.dart';
@@ -22,7 +23,8 @@ CronJob planWaiting(Kernel kernel, CronJob job) {
   final at = kernel.now.add(switch (job.schedule) {
     // Nothing more follows, and iOS gives half a minute to an app that it woke
     // for a place.
-    RunWhen(trigger: PlaceCrossed() || ChargerConnected()) => Duration.zero,
+    RunWhen(trigger: PlaceCrossed() || ChargerConnected() || RoutineEnded()) =>
+      Duration.zero,
     _ => cronGathering,
   });
   final planned = job.nextRunAt;
@@ -66,6 +68,7 @@ CronJob planWaiting(Kernel kernel, CronJob job) {
       )
       ..setFailureStreak(job.id, settled.streak);
     if (settled.isRetry) kernel.store.cronEvents.giveBack(run.id);
+    if (result.isSuccess) tellFollowers(kernel, job, run, result.text);
     return cron.save(
       settled.isRetry ? settled.job : planWaiting(kernel, settled.job),
     );

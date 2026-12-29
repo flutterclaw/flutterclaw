@@ -117,7 +117,5 @@
   "welcomeNoteBrowser": "Accedi di nuovo ai siti web",
   "welcomeNoteBrowserAbout": "Gli accessi effettuati nel browser dei tuoi agenti non sono stati trasferiti.",
   "welcomeNoteSignal": "I nuovi messaggi di Signal iniziano nuove chat",
-  "welcomeNoteSignalAbout": "Le vecchie chat si possono ancora leggere.",
-  "welcomeNoteApple": "Linux non è in questa versione",
-  "welcomeNoteAppleAbout": "I tuoi agenti non possono più eseguire comandi su questo dispositivo."
+  "welcomeNoteSignalAbout": "Le vecchie chat si possono ancora leggere."
 }

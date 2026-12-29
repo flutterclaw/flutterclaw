@@ -15,7 +15,7 @@ final class SystemApi: @preconcurrency SystemHostApi {
 
   func events() -> AsyncThrowingStream<any SystemEvent, any Error> { native.systemEvents.stream() }
 
-  func info() -> NativeInfo { .current() }
+  func info() -> NativeInfo { .current(hasSandbox: native.sandbox.isIncluded) }
 
   /// The country of the account of the App Store, which is what Apple goes by.
   /// Nil until the store knows it, and for a build that did not come from it.

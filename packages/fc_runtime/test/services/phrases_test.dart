@@ -97,7 +97,7 @@ void main() {
         expectSaid(
           info.arguments,
           where: info.name,
-          values: ['manual', 'smart', 'off', 'always', 'session'],
+          values: ['manual', 'smart', 'off', 'always', 'session', 'full'],
         );
       }
     });

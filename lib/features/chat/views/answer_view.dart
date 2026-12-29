@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../../app/look/origins.dart';
 import '../../../app/parts/model_sheet.dart';
+import '../../../app/state/preferences.dart' show PictureLoading;
 import '../../../words/words.dart';
 import '../lines/chat_line.dart';
 import 'chat_scope.dart';
@@ -99,6 +100,12 @@ class AnswerView extends StatelessWidget {
       noteAction: canContinue ? words.chatContinue : null,
       onNoteAction: canContinue ? acts.askToContinue : null,
       footer: reply.footer,
+      pictures: switch (ChatScope.of(context).pictures) {
+        PictureLoading.always => {
+          for (final address in reply.pictures) ?Uri.tryParse(address),
+        },
+        PictureLoading.ask => const {},
+      },
       actions: [
         if (reply.text.isNotEmpty)
           FcAction(

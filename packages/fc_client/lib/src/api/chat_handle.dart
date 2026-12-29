@@ -21,6 +21,7 @@ final class ChatDetails {
     this.effort,
     this.contextUsed,
     this.contextLimit,
+    this.contextSummaryAt,
     this.isRunning = false,
     this.runningSince,
     this.isReadOnly = false,
@@ -41,6 +42,19 @@ final class ChatDetails {
   /// Tokens. Null when unknown.
   final int? contextUsed;
   final int? contextLimit;
+
+  /// Where the machine summarizes the older messages by itself, when it says so.
+  final int? contextSummaryAt;
+
+  /// How near that is, or the end of what the model can take in, from 0 to 1.
+  /// Null when unknown.
+  double? get fullness => switch ((
+    contextUsed,
+    contextSummaryAt ?? contextLimit,
+  )) {
+    (final int used, final int most) when most > 0 => (used / most).clamp(0, 1),
+    _ => null,
+  };
 
   /// The agent works at this moment.
   final bool isRunning;
@@ -71,6 +85,7 @@ final class ChatDetails {
     effort: effort,
     contextUsed: contextUsed,
     contextLimit: contextLimit,
+    contextSummaryAt: contextSummaryAt,
     isRunning: isRunning,
     runningSince: runningSince,
     isReadOnly: isReadOnly,

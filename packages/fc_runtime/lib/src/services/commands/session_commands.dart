@@ -237,8 +237,18 @@ Future<CommandOutcome> _stop(CommandCall call) async {
     call.session.id,
     messageLimit: 0,
   );
+  final foreground = call.kernel.foreground;
+  final own = [
+    for (final command in foreground.inSession(call.session.id))
+      if (command.isOfUser) command,
+  ];
+  for (final command in own) {
+    foreground.stop(command.id);
+  }
   if (!call.session.isRunning && snapshot.live == null) {
-    return CommandReply(call.say('Nothing is running.'));
+    return CommandReply(
+      own.isEmpty ? call.say('Nothing is running.') : call.say('Stopped.'),
+    );
   }
   await call.kernel.prompts.interrupt(call.session.id);
   final waiting = snapshot.pending

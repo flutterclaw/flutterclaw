@@ -45,6 +45,7 @@ final class RunningCommands implements ForegroundCommands {
     required String command,
     required CancelToken stop,
     required bool takesInput,
+    bool isOfUser = false,
   }) {
     final run = ForegroundRun._(
       this,
@@ -53,6 +54,7 @@ final class RunningCommands implements ForegroundCommands {
       command: command,
       stop: stop,
       input: takesInput ? StreamController() : null,
+      isOfUser: isOfUser,
     );
     _running[run.id] = run;
     _changed();
@@ -73,6 +75,7 @@ final class ForegroundRun {
     required this.command,
     required this._stop,
     required this._input,
+    required this.isOfUser,
   });
 
   /// Enough to see what is asked.
@@ -82,6 +85,7 @@ final class ForegroundRun {
   final String id;
   final String sessionId;
   final String command;
+  final bool isOfUser;
   final CancelToken _stop;
   final StreamController<List<int>>? _input;
   String _output = '';
@@ -99,6 +103,7 @@ final class ForegroundRun {
     command: command,
     takesInput: _takesInput,
     output: _takesInput ? _output : '',
+    isOfUser: isOfUser,
   );
 
   /// The command has printed [text].

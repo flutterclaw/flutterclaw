@@ -89,11 +89,85 @@ final class SubagentStore {
     return row == null ? null : _fromRow(row);
   }
 
+  /// Gives a helper that is done another task, for whoever asks now.
+  void restart(SubagentRow row) => _db.run(
+    'UPDATE subagents SET parent_session_id = ?, parent_turn_id = ?, '
+    'parent_principal = ?, deliver = ?, goal = ?, status = ?, created_at = ?, '
+    "result = '', reported = 0 WHERE id = ?",
+    [
+      row.parentSessionId,
+      row.parentTurnId,
+      canonicalJson(principalToJson(row.parentPrincipal)),
+      switch (row.deliver) {
+        final target? => canonicalJson(target.toJson()),
+        null => null,
+      },
+      row.goal,
+      row.status,
+      row.createdAt.epochSeconds,
+      row.id,
+    ],
+  );
+
+  /// The subagent that works in [sessionId], the one that started it, and so on
+  /// up to the one a conversation started. Empty for any other session.
+  List<SubagentRow> chainOf(String sessionId) {
+    final chain = <SubagentRow>[];
+    final seen = <String>{};
+    for (String? id = sessionId; id != null && seen.add(id);) {
+      final row = ofSession(id);
+      if (row != null) chain.add(row);
+      id = row?.parentSessionId;
+    }
+    return chain;
+  }
+
+  /// The conversation [sessionId] works for in the end; itself when nobody
+  /// started it.
+  String rootOf(String sessionId) =>
+      chainOf(sessionId).lastOrNull?.parentSessionId ?? sessionId;
+
+  /// Every subagent below a session, also those that others of them started.
+  List<SubagentRow> below(String sessionId) {
+    final found = <SubagentRow>[];
+    final sessions = [sessionId];
+    for (var i = 0; i < sessions.length; i++) {
+      for (final row in of(sessions[i])) {
+        if (sessions.contains(row.sessionId)) continue;
+        found.add(row);
+        sessions.add(row.sessionId);
+      }
+    }
+    return found;
+  }
+
+  /// Whether a session has subagents that are at work, or whose results it was
+  /// not given yet.
+  bool isAwaited(String parentSessionId) =>
+      _db.selectOne(
+        'SELECT 1 FROM subagents WHERE parent_session_id = ? '
+        "AND (status IN ('queued', 'running') OR reported = 0) LIMIT 1",
+        [parentSessionId],
+      ) !=
+      null;
+
+  /// The latest subagents that conversations of an agent have started.
+  List<SubagentRow> latestOf(String agentId, {required int limit}) => [
+    for (final row in _db.select(
+      'SELECT a.* FROM subagents a '
+      'JOIN sessions s ON s.id = a.parent_session_id '
+      'WHERE s.profile_name = ? ORDER BY a.created_at DESC, a.rowid DESC '
+      'LIMIT ?',
+      [agentId, limit],
+    ))
+      _fromRow(row),
+  ];
+
   /// Newest first.
   List<SubagentRow> of(String parentSessionId) => [
     for (final row in _db.select(
       'SELECT * FROM subagents WHERE parent_session_id = ? '
-      'ORDER BY rowid DESC',
+      'ORDER BY created_at DESC, rowid DESC',
       [parentSessionId],
     ))
       _fromRow(row),

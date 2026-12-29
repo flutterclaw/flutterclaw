@@ -11,6 +11,7 @@ import 'package:flutterclaw/app/services/log_book.dart';
 import 'package:flutterclaw/app/services/notices.dart';
 import 'package:flutterclaw/app/services/speech.dart';
 import 'package:flutterclaw/app/state/preferences.dart' show LockAfter;
+import 'package:flutterclaw/features/settings/voice_preferences.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 import 'package:flutterclaw/words/words.dart' show MeasureWords;
 import 'package:logging/logging.dart' show Level;
@@ -80,6 +81,15 @@ void main() {
     final app = await _open(tester, const VoiceSpot());
     await _tap(tester, 'Play a sample');
     expect(app.speech.said.single, startsWith('Hello.'));
+  });
+
+  testWidgets('what is dictated is sent when the user says so', (tester) async {
+    final app = await _open(tester, const VoiceSpot());
+    final sends = VoicePreferences(app.preferences)
+        .sendsDictated(isFromBefore: false);
+    expect(sends.value, isFalse);
+    await _tap(tester, 'Send what I dictate');
+    expect(sends.value, isTrue);
   });
 
   testWidgets('notifications are asked for when the user wants them', (

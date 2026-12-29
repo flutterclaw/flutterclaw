@@ -117,7 +117,5 @@
   "welcomeNoteBrowser": "Log opnieuw in op websites",
   "welcomeNoteBrowserAbout": "Waar de browser van je agents was ingelogd, is niet overgezet.",
   "welcomeNoteSignal": "Nieuwe Signal-berichten beginnen nieuwe chats",
-  "welcomeNoteSignalAbout": "De oude chats kun je nog lezen.",
-  "welcomeNoteApple": "Linux zit niet in deze versie",
-  "welcomeNoteAppleAbout": "Je agents kunnen op dit apparaat geen commando’s meer uitvoeren."
+  "welcomeNoteSignalAbout": "De oude chats kun je nog lezen."
 }

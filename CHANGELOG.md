@@ -26,7 +26,11 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - **Routines** with a history of their runs, a pause after repeated failures, and delivery to a chat or a messenger.
 - **WhatsApp** as a linked device: with your own number the agent answers you in your chat with yourself, and the people and groups
   you add. Nobody else notices anything. It writes to anybody for you after you have seen the message. With a number of its own you decide who gets an answer.
-- **Routines that wait for something:** a page or a file that changes, a message, a place, the charger, or a program that calls.
+- **Reminders to the minute.** "Remind me at 9 to call Ana", in the app or in a messenger: the phone does it by itself, without a
+  model, without a network and while the app is closed, once or on days of the week. They are listed next to the routines,
+  and those of version 1 are taken over.
+- **Routines that wait for something:** a page or a file that changes, also in your own network, a message, a place, the
+  charger, another routine, or a program that calls.
   The model is asked only when it happened. Rules, watchers, places and the heartbeat of version 1 become routines, and
   `POST /v1/tasks` takes tasks as before, at the same port and with the same key.
 - **Rules for messengers.** The same for WhatsApp, Telegram, Signal, Discord and Slack: somebody new has to be let in by you,
@@ -62,7 +66,9 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   widgets, Control Center, or a quick settings tile on Android. Answer and approve from the notification.
 - **Talk** works with every model, on the speech recognition and the voices of the phone. With a Google Gemini account it is a live
   call: the model hears and speaks by itself, and you can interrupt it. It uses the tools of the agent, asks for permission on a
-  card, writes what was said into the chat, and goes on while the phone is locked.
+  card, writes what was said into the chat, and goes on while the phone is locked. A talk can be made small: a strip at the top shows
+  who speaks and has *Mute* and *End*, while you scroll, open other chats, add pictures or write to the agent, who answers
+  aloud. What both say appears in the chat at once.
 - **Pictures, files and voice notes** with every model: attach them, or paste a picture or a file that you copied in another
   app. What a model cannot hear is written down first, by one of your accounts or on the phone. Agents read PDF and Office
   files, and make pictures with OpenAI, Gemini, OpenRouter or xAI.
@@ -71,7 +77,10 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   watch, on Android now too, and go on when you leave the app.
 - **More of the phone.** Alarms and timers, the torch, steps and activity, changing and deleting events, reminders on iOS, and
   health data that works on Android.
-- **A home for each agent in Linux** (Android). Agents, and machines that borrow the phone, do not see what others keep in
+- **A new Linux on iPhone and iPad.** Agents install programs and run them there, as on Android. It is a small machine inside the
+  app that sleeps when nobody needs it. Install it once under **Server**, **Linux**; what your agents kept in the old one
+  moves in.
+- **A home for each agent in Linux.** Agents, and machines that borrow the phone, do not see what others keep in
   their home folder and their temporary files.
 - **Back from version 1.** Agents send notifications, download files, read a PDF or a QR code in a picture, search for
   pictures, write what they say into a sound file, create other agents, find skills, connect services (MCP), hand a task to another agent or model, and
@@ -80,6 +89,16 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - **Agents that go on.** When a model does not answer, one of your other accounts takes over by itself, and the chat says which
   one and why. An agent works for up to 120 steps, and stops earlier only when it gets nowhere.
 - **Any model by its name,** also one that its company does not list yet.
+- **Pictures from the web** in an answer appear by themselves, side by side when there are several. One whose address could give away
+  something private asks first, and a setting makes all of them ask.
+- **How full a chat is.** A small ring at the message field appears when a summary comes near, `/context` shows what fills the chat, and
+  the notice of a summary opens it.
+- **Commands with more in them.** `/sh` gives installs 10 minutes, can be stopped, shows a long output on request and offers to set up Linux.
+  `/export full`, or *Share with all steps*, adds what the tools did.
+- **Agents that work together.** An agent, and also a routine, gives parts of its work to helpers or to another agent. Helpers can
+  have helpers of their own, can have a time limit, and go on later with what they know. Say "switch to" and the name of an agent
+  and that one answers, in the app or in a messenger. An agent tells you what a chat has cost, looks into the chats of another
+  agent when you allow it, and changes the voice of live calls.
 - **An agent that introduces itself.** After the setup the agent has the first word: it says hello in its own character, tells
   you what it can do on your phone, and asks what to call you. It remembers what you tell it and becomes who you want it to
   be. With a Google Gemini account this can be a call. Further agents do the same if you did not describe them, and what you ask for
@@ -100,16 +119,17 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 - Agents work without keeping the phone awake for nothing: no timers while nothing is due, one connection per service, and
   limits for low battery. An Android phone does stay awake on battery while WhatsApp, Discord, Slack or Signal is connected,
   so that they answer at once. You can change that under **Server**. [energy.md](https://github.com/flutterclaw/flutterclaw/blob/master/docs/architecture/energy.md) has the details.
+- What you dictate waits in the message field, where you can correct it. If you come from version 1 it is sent after three
+  seconds of silence, as before: **Settings**, **Voice**, **Send what I dictate** has the choice.
 - No analytics and no crash reports are sent anywhere. Firebase is gone.
 - In mainland China, companies without a license there are still not offered. Now the country of the App Store account
   counts as well as the region of the phone.
 
 ### Removed
 
-- The Linux virtual machine on iOS. It was slow, used a lot of energy and memory, and Apple does not allow what made it useful.
 - E-mail accounts.
 - Services (MCP) that are started by a command. Services with an HTTP address work, also over the old SSE transport.
-- The tool that wrote spreadsheets. On Android an agent can use Python for it.
+- The tool that wrote spreadsheets. With Linux an agent can use Python for it.
 
 ### Coming from version 1
 

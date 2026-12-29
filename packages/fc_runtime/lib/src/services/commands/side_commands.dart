@@ -6,7 +6,10 @@ import 'package:fc_llm/fc_llm.dart';
 import '../../api/catalog.dart';
 import '../../api/session.dart';
 import '../../tools/pipeline/small_model.dart';
+import '../../tools/text_window.dart' show safeHead;
 import '../shared/text.dart';
+import 'model_commands.dart';
+import 'sandbox_command.dart';
 import 'slash_command.dart';
 
 /// Commands that take something out of a conversation without adding to it.
@@ -24,7 +27,10 @@ List<SlashCommand> sideCommands(Phrases say) => [
   SlashCommand(
     CommandInfo(
       name: 'export',
-      description: say('Save this chat as a file'),
+      description: say(
+        'Save this chat as a file, or with full also what the tools did',
+      ),
+      arguments: '[full]',
       needsOwner: true,
       isForMessengerOwner: true,
     ),
@@ -41,7 +47,10 @@ const int _exportMessages = 5000;
 List<MessageRecord> _said(CommandCall call, int limit) => [
   for (final message
       in call.kernel.sessions
-          .messages(call.session.id, MessageQuery(limit: limit))
+          .messages(
+            call.session.id,
+            MessageQuery(limit: limit, includeCompacted: true),
+          )
           .messages)
     if ((message.role == 'user' || message.role == 'assistant') &&
         const {null, 'steer'}.contains(message.displayKind) &&
@@ -49,6 +58,51 @@ List<MessageRecord> _said(CommandCall call, int limit) => [
             message.media.isNotEmpty))
       message,
 ];
+
+/// What was said, and what the agent did in between.
+List<MessageRecord> _done(CommandCall call) => [
+  for (final message
+      in call.kernel.sessions
+          .messages(
+            call.session.id,
+            const MessageQuery(limit: _exportMessages, includeCompacted: true),
+          )
+          .messages)
+    if (message.role == 'tool' ||
+        message.toolCalls.isNotEmpty ||
+        ((message.role == 'user' || message.role == 'assistant') &&
+            const {null, 'steer'}.contains(message.displayKind) &&
+            ((message.displayText ?? message.text).trim().isNotEmpty ||
+                message.media.isNotEmpty)))
+      message,
+];
+
+String _messageText(
+  CommandCall call,
+  MessageRecord message, {
+  required bool withCalls,
+}) => [
+  '## ${message.role == 'user' ? call.say('You') : call.agent.name}',
+  (message.displayText ?? message.text).trim(),
+  for (final file in message.media)
+    '- ${call.say('File: {name}', {'name': file.name ?? file.mimeType})}',
+  if (withCalls)
+    for (final tool in message.toolCalls) ...[
+      '### ${call.say('Tool: {name}', {'name': tool.name})}',
+      fenced(_beginning(call, tool.argumentsJson, 300)),
+    ],
+].where((part) => part.isNotEmpty).join('\n\n');
+
+String _resultText(CommandCall call, MessageRecord message) => [
+  '### ${call.say('Result of {name}', {'name': message.toolName ?? 'tool'})}',
+  fenced(_beginning(call, message.text.trim(), 600)),
+].join('\n\n');
+
+/// A whole result can be a whole web page.
+String _beginning(CommandCall call, String text, int most) =>
+    text.length <= most
+    ? text
+    : '${safeHead(text, most)}\n[… ${call.say('{count} characters left out', {'count': text.length - most})} …]';
 
 Future<CommandOutcome> _btw(CommandCall call) async {
   if (call.arguments.isEmpty) {
@@ -86,7 +140,11 @@ Future<CommandOutcome> _btw(CommandCall call) async {
 }
 
 Future<CommandOutcome> _export(CommandCall call) async {
-  final messages = _said(call, _exportMessages);
+  final isFull = call.verb == 'full';
+  if (call.arguments.isNotEmpty && (!isFull || call.rest.isNotEmpty)) {
+    return commandError(call.say('Use /export or /export full.'));
+  }
+  final messages = isFull ? _done(call) : _said(call, _exportMessages);
   if (messages.isEmpty) {
     return commandError(call.say('There is nothing in this chat yet.'));
   }
@@ -99,13 +157,12 @@ Future<CommandOutcome> _export(CommandCall call) async {
     [
       '# $title',
       '$day, ${call.agent.name}',
+      if (isFull) modelLine(call, modelOf(call)),
       for (final message in messages)
-        [
-          '## ${message.role == 'user' ? call.say('You') : call.agent.name}',
-          (message.displayText ?? message.text).trim(),
-          for (final file in message.media)
-            '- ${call.say('File: {name}', {'name': file.name ?? file.mimeType})}',
-        ].where((part) => part.isNotEmpty).join('\n\n'),
+        if (message.role == 'tool')
+          _resultText(call, message)
+        else
+          _messageText(call, message, withCalls: isFull),
     ].join('\n\n'),
   );
   final path = 'exports/$name';

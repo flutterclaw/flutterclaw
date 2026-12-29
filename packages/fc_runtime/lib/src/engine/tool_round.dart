@@ -37,11 +37,12 @@ final class ToolRound {
     final plans = [for (final call in calls) _plan(call)];
     final waiting = [...plans];
     final running = <_Plan, Future<void>>{};
-    final token = turn.cancel.child();
+    final token = turn.toolRound = turn.cancel.child();
+    if (turn.isOutOfTime) turn.endTime();
     try {
       while (waiting.isNotEmpty || running.isNotEmpty) {
         while (waiting.isNotEmpty &&
-            !turn.cancel.isCancelled &&
+            !token.isCancelled &&
             _canStart(waiting.first, running.keys)) {
           final plan = waiting.removeAt(0);
           running[plan] = _run(plan, token).whenComplete(() {
@@ -62,9 +63,10 @@ final class ToolRound {
       ]);
       rethrow;
     } finally {
+      turn.toolRound = null;
       token.dispose();
     }
-    if (waiting.isNotEmpty) _skip(waiting);
+    if (waiting.isNotEmpty) _skip(waiting, token.reason ?? '');
     turn.cancel.throwIfCancelled();
 
     _progress.round([
@@ -92,10 +94,10 @@ final class ToolRound {
   static void _logLateFailure(Object error, StackTrace stack) =>
       _log.warning('Another result could not be stored', error, stack);
 
-  /// Reports the calls that did not get their turn because of Stop.
-  void _skip(List<_Plan> plans) {
+  /// Reports the calls that did not get their turn because of Stop, or because
+  /// the time was over.
+  void _skip(List<_Plan> plans, String why) {
     final turn = _turn;
-    final why = turn.cancel.reason ?? '';
     final skipped = <(_Plan, ToolResult, int)>[];
     turn.kernel.store.transaction(() {
       for (final plan in plans) {

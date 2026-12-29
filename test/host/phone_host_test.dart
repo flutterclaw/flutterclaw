@@ -371,6 +371,18 @@ void main() {
     });
   });
 
+  test('an iPhone has a Linux like an Android phone', () async {
+    final host = await start(isAndroid: false);
+    await pumpEventQueue();
+    expect(host.linux.state.value, isA<LinuxReady>());
+    final result = await host.shell!.run(
+      const ShellCommand(owner: ShellOwner.agent('main'), command: 'ls'),
+      cancel: CancelToken(),
+    );
+    expect(result.exitCode, 0);
+    await host.close();
+  });
+
   test('an iPhone goes on behind other apps', () async {
     phone.system.phone = phone.system.phone..hasSandbox = false;
     final host = await start(isAndroid: false);

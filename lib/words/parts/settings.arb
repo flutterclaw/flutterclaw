@@ -77,7 +77,7 @@
   "settingsNoAccountTitle": "Connect an AI account",
   "settingsNoAccountText": "Agents on this phone can’t answer without one.",
   "settingsBrokenTitle": "Agents on this phone aren’t working",
-  "settingsBrokenText": "Open “This phone” to see what happened.",
+  "settingsBrokenText": "Open “Server” to see what happened.",
   "@settingsBrokenText": {
     "description": "Quotes settingsThisPhone"
   },
@@ -139,6 +139,11 @@
     "description": "Kind of notification"
   },
   "settingsNotifyRoutinesText": "The result of a routine",
+  "settingsNotifyReminders": "Reminders",
+  "@settingsNotifyReminders": {
+    "description": "Kind of notification, only in the settings of Android"
+  },
+  "settingsNotifyRemindersText": "What you wanted to be reminded of",
   "settingsNotifyProblems": "Problems",
   "@settingsNotifyProblems": {
     "description": "Kind of notification"
@@ -192,6 +197,14 @@
     "description": "Heading: how the app understands speech"
   },
   "settingsVoiceLanguage": "Language you speak",
+  "settingsVoiceSendDictated": "Send what I dictate",
+  "@settingsVoiceSendDictated": {
+    "description": "Switch on the page about voice"
+  },
+  "settingsVoiceSendDictatedNote": "After three seconds of silence. Otherwise it waits in the message field, where you can correct it.",
+  "@settingsVoiceSendDictatedNote": {
+    "description": "Below the switch “Send what I dictate”"
+  },
   "settingsVoiceSameAsPhone": "Same as the phone",
   "settingsCalls": "Live calls",
   "@settingsCalls": {
@@ -278,6 +291,15 @@
   },
   "settingsPrivacyHideAndroid": "Hide in recent apps",
   "settingsPrivacyHideNote": "Others can’t read your chats from the list of open apps.",
+  "settingsPrivacyPictures": "Load pictures from the web",
+  "@settingsPrivacyPictures": {
+    "description": "Label of a setting about pictures in the answers of agents. Its values are the next two"
+  },
+  "settingsPrivacyPicturesAlways": "Always",
+  "settingsPrivacyPicturesAsk": "Ask",
+  "settingsPrivacyPicturesAlwaysText": "You are only asked when an address could give away something private.",
+  "settingsPrivacyPicturesAskText": "One tap loads all pictures of an answer.",
+  "settingsPrivacyPicturesNote": "Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.",
   "settingsLockFace": "Ask for Face ID",
   "@settingsLockFace": {
     "description": "Switch: the app asks for it before it opens. The next ones are of this kind"

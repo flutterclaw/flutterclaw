@@ -331,6 +331,12 @@ final class FakePhoneAgents implements PhoneAgents {
   @override
   Stream<String> get changed => changes.stream;
 
+  /// Chats in which the user asked for another agent.
+  final StreamController<AgentWanted> wishes = StreamController.broadcast();
+
+  @override
+  Stream<AgentWanted> get wanted => wishes.stream;
+
   /// The chat in which a new agent speaks first. Null while none can.
   String? Function(String agentId)? onFirstConversation;
 

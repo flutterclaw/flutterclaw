@@ -62,6 +62,7 @@ done
 # Android 10 and later only run programs that the installer unpacked.
 has 'extractNativeLibs.*=true' || fail "the libraries would not be unpacked"
 
+has USE_EXACT_ALARM || fail "reminders would not come to the minute"
 # An ability without its line in the manifest is switched off without a word.
 has BIND_ACCESSIBILITY_SERVICE || fail "the service that operates other apps is missing"
 has BIND_NOTIFICATION_LISTENER_SERVICE || fail "the service that reads notifications is missing"

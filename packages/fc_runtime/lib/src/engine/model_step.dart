@@ -92,11 +92,17 @@ final class ModelStep {
       );
     }
     final isLimit = turn.modelCalls >= turn.maxCalls;
-    if ((isLimit || turn.isStuck) && !_isLastCall) {
+    if ((isLimit || turn.isOutOfTime || turn.isStuck) && !_isLastCall) {
       _isLastCall = true;
       // The tools stay in the request: without them the prompt cache would be
       // lost, and some providers refuse a history with calls but no tools.
-      turn.appendNudge(isLimit ? Nudge.callLimit : Nudge.goingInCircles);
+      turn.appendNudge(
+        turn.isOutOfTime
+            ? Nudge.timeLimit
+            : isLimit
+            ? Nudge.callLimit
+            : Nudge.goingInCircles,
+      );
     }
     final kernel = turn.kernel;
     final info = kernel.models.info(turn.models.first);

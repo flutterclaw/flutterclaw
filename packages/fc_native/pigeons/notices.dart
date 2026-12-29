@@ -30,6 +30,9 @@ enum NoticeTopic {
 
   /// Something failed or ended, such as a routine or a sign-in.
   problems,
+
+  /// What the user wanted to be reminded of.
+  reminders,
 }
 
 /// The words Android shows for a topic in its settings.
@@ -132,6 +135,65 @@ class NoticeSpec {
   int? expiresInSeconds;
 }
 
+/// A notice that the phone keeps and shows at its time, without Dart and without a
+/// network, also after a restart. A later one with the same id replaces it.
+class ReminderSpec {
+  ReminderSpec({
+    required this.notice,
+    required this.atMillis,
+    required this.hour,
+    required this.minute,
+    required this.weekdays,
+    required this.details,
+  });
+
+  /// Only its texts, its payload and whether it is silent count.
+  NoticeSpec notice;
+
+  /// The moment of one that comes once. The phone works out those of the others.
+  int atMillis;
+
+  /// The time on the clock of the phone, wherever it is then. Null for one that comes
+  /// once.
+  int? hour;
+  int? minute;
+
+  /// Monday is 1. Every day has all seven. Empty for one that comes once.
+  List<int> weekdays;
+
+  /// Comes back with [KeptReminder.details]. The phone does not look at it.
+  String details;
+}
+
+/// A reminder that is still to come.
+class KeptReminder {
+  KeptReminder({
+    required this.id,
+    required this.title,
+    required this.body,
+    required this.atMillis,
+    required this.hour,
+    required this.minute,
+    required this.weekdays,
+    required this.details,
+  });
+
+  String id;
+
+  /// As the notice shows them.
+  String title;
+  String body;
+
+  /// When it comes the next time.
+  int atMillis;
+  int? hour;
+  int? minute;
+  List<int> weekdays;
+
+  /// Empty for one that version 1 of the app left.
+  String details;
+}
+
 enum NoticePermission { granted, denied, notDetermined }
 
 enum RunPhase { working, needsYou, done, failed }
@@ -216,6 +278,19 @@ abstract class NoticesHostApi {
   void dismissThread(String threadId);
 
   void setBadge(int count);
+
+  @async
+  void remind(ReminderSpec reminder);
+
+  /// In no order.
+  @async
+  List<KeptReminder> reminders();
+
+  @async
+  void forgetReminder(String id);
+
+  /// Whether reminders come to the minute. Otherwise the system may be late.
+  bool areRemindersExact();
 
   /// Shows or updates a run. False when the system or the user does not allow
   /// it; the run then goes on without it.

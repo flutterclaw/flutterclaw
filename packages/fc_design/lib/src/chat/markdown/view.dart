@@ -5,15 +5,17 @@ import '../../foundation/metrics.dart';
 import '../../foundation/theme.dart';
 import '../output/code_block.dart';
 import '../output/table.dart';
+import 'address.dart';
 import 'blocks.dart';
 import 'direction.dart';
+import 'image.dart';
 import 'list_item.dart';
 import 'math.dart';
 import 'parser.dart';
 import 'quote.dart';
 import 'scope.dart';
 import 'text.dart';
-import 'web_picture.dart';
+import 'web_pictures.dart';
 
 /// Shows one block. Built once for a block that is closed.
 class MarkdownBlockView extends StatelessWidget {
@@ -194,15 +196,20 @@ class MarkdownNodes extends StatelessWidget {
   ) => MarkdownText(
     nodes,
     style: style,
-    blockBuilder: (element) => element.tag == MarkdownTag.mathBlock
-        ? Center(
-            child: MarkdownFormula(
-              element.textContent,
-              display: true,
-              style: style,
-            ),
-          )
-        : MarkdownImage(element, style: style),
+    blockBuilder: (elements) => switch (elements.first) {
+      final element when element.tag == MarkdownTag.mathBlock => Center(
+        child: MarkdownFormula(
+          element.textContent,
+          display: true,
+          style: style,
+        ),
+      ),
+      final element when webPictureAddress(element) != null => WebPictures(
+        elements,
+        style: style,
+      ),
+      final element => MarkdownImage(element, style: style),
+    },
   );
 
   Widget _list(md.Element list) {

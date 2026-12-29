@@ -51,11 +51,11 @@ enum NoticeContent {
     return content
   }
 
-  /// Only what an agent waits for may break through a Focus.
+  /// Only what an agent waits for, or the user, may break through a Focus.
   static func level(of notice: NoticeSpec) -> UNNotificationInterruptionLevel {
     if notice.isSilent { return .passive }
     switch notice.topic {
-    case .approvals, .questions: return .timeSensitive
+    case .approvals, .questions, .reminders: return .timeSensitive
     case .replies, .routines, .problems: return .active
     case .status: return .passive
     }
@@ -65,7 +65,7 @@ enum NoticeContent {
   private static func relevance(of topic: NoticeTopic) -> Double {
     switch topic {
     case .approvals: return 1
-    case .questions: return 0.9
+    case .questions, .reminders: return 0.9
     case .replies: return 0.6
     case .problems: return 0.5
     case .routines: return 0.4

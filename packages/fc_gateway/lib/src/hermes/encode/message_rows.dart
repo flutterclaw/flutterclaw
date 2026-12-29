@@ -49,11 +49,18 @@ JsonMap? _displayMetadata(
   if (submission != null) {
     return {'submission_id': submission, 'presentation': 'user'};
   }
-  // Ours: the messenger the answer is for does not have it, and how an answer
-  // that did not come to be as usual did.
+  // Ours: the messenger the answer is for does not have it, the pictures from the
+  // web that can be loaded without asking, and how an answer that did not come to
+  // be as usual did.
   final data = {
     if (message.finish == 'interrupted') 'interrupted': true,
-    for (final key in const ['delivery', 'model', 'stands_in_for', 'effort'])
+    for (final key in const [
+      'delivery',
+      'pictures',
+      'model',
+      'stands_in_for',
+      'effort',
+    ])
       key: ?message.displayData[key],
     'runtime_footer': ?standInLine(StandIn.of(message), say),
   };

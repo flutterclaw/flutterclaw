@@ -163,7 +163,7 @@ void main() {
       look: AppLooks.material,
       settle: false,
     );
-    scene.app.navigator.uncover();
+    await tester.tap(find.bySemanticsLabel('End'));
     await tester.pumpAndSettle();
     expect(scene.app.line.isOpen, isFalse);
     expect(scene.calls.held.every((call) => call.isOver), isTrue);
@@ -221,8 +221,8 @@ void main() {
     final scene = _Scene(chatId: 'new:1');
     await scene.pump(tester);
     await tester.tap(find.bySemanticsLabel('Keyboard'));
-    await tester.pumpAndSettle();
-    expect(scene.call.isOver, isTrue);
+    await _pass(tester);
+    expect(scene.call.isOver, isFalse);
     final spot = scene.app.navigator.place.trailOf(Destination.chats).single;
     expect((spot as ChatSpot).chat.chatId, 'called');
   });

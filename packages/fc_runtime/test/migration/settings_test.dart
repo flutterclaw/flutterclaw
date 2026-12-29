@@ -523,7 +523,7 @@ void main() {
       'open_external_uri': ['open'],
       'ui_launch_app': ['open', 'screen'],
       'ui_tap': ['screen'],
-      'schedule_reminder': ['cronjob_manage', 'reminders', 'alarm'],
+      'schedule_reminder': ['notify', 'reminders', 'alarm'],
       'pdf': ['pdf'],
       'mcp_a__b_read.all': ['mcp_a_b_read_all'],
       'mcp_server_add': ['mcp_manage'],

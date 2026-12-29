@@ -4367,6 +4367,9 @@ class WordsNl extends Words {
   String get chatKeyboard => 'Toetsenbord';
 
   @override
+  String get chatMinimize => 'Minimize';
+
+  @override
   String get chatEnd => 'Beëindigen';
 
   @override
@@ -4385,6 +4388,20 @@ class WordsNl extends Words {
 
   @override
   String get chatLoadImage => 'Laden';
+
+  @override
+  String get chatLoadImages => 'Load all';
+
+  @override
+  String chatImagesFrom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pictures',
+      one: '1 picture',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get chatMissingImage => 'Deze afbeelding kan niet worden getoond';
@@ -4571,6 +4588,13 @@ class WordsNl extends Words {
 
   @override
   String get chatCompacted => 'Oudere berichten zijn samengevat';
+
+  @override
+  String get chatSummary => 'Summary';
+
+  @override
+  String get chatSummaryWhat =>
+      'This is what the agent remembers of the older messages. You can still read them above.';
 
   @override
   String get chatRewound => 'Je bent teruggegaan naar een eerder bericht';
@@ -4802,6 +4826,9 @@ class WordsNl extends Words {
 
   @override
   String get chatShare => 'Chat delen';
+
+  @override
+  String get chatShareWork => 'Share with all steps';
 
   @override
   String get chatFindOther => 'Andere chat zoeken';
@@ -5132,9 +5159,20 @@ class WordsNl extends Words {
   }
 
   @override
+  String chatMemoryUntil(String percent, String tokens) {
+    return '$percent used. Older messages are summarized at $tokens.';
+  }
+
+  @override
   String chatMemoryHigh(String percent) {
     return '$percent gebruikt. Oudere berichten worden binnenkort samengevat.';
   }
+
+  @override
+  String get chatRoomLong => 'This chat is getting long';
+
+  @override
+  String get chatRoomSoon => 'Older messages will be summarized soon';
 
   @override
   String get chatSummarizeNow => 'Nu samenvatten';
@@ -5211,6 +5249,21 @@ class WordsNl extends Words {
 
   @override
   String get chatCommandStop => 'Commando stoppen';
+
+  @override
+  String chatCommandRuns(String command) {
+    return 'Running $command';
+  }
+
+  @override
+  String get chatLinuxTitle => 'Linux isn’t ready';
+
+  @override
+  String get chatLinuxText =>
+      'Commands run in a small Linux system inside this app. Set it up once, then send the command again.';
+
+  @override
+  String get chatLinuxSetUp => 'Set up Linux';
 
   @override
   String get chatCommandAnswer => 'Jouw antwoord';
@@ -8813,13 +8866,6 @@ class WordsNl extends Words {
       'De bestanden op de pagina’s van je agents horen er niet bij.';
 
   @override
-  String get phoneLinuxNotHere => 'Niet op iPhone en iPad';
-
-  @override
-  String get phoneLinuxNotHereWhy =>
-      'iOS laat apps geen andere programma’s draaien. Je agents werken ook zonder met bestanden, het web en al het andere.';
-
-  @override
   String get phoneLinuxCannot => 'Niet op deze telefoon';
 
   @override
@@ -9021,6 +9067,29 @@ class WordsNl extends Words {
 
   @override
   String get routinesRunning => 'Bezig';
+
+  @override
+  String get routinesReminders => 'Reminders';
+
+  @override
+  String get routinesRemindersWhy =>
+      'The phone shows these by itself, without an agent or a network. To get one, ask an agent, such as “Remind me at 9 to call Ana”.';
+
+  @override
+  String get routinesRemindersLate => 'They may come late';
+
+  @override
+  String get routinesRemindersLateText =>
+      'Allow “Alarms & reminders” for FlutterClaw, and they come to the minute';
+
+  @override
+  String routinesReminderDelete(String title) {
+    return 'Delete “$title”?';
+  }
+
+  @override
+  String get routinesReminderDeleteText =>
+      'This reminder will not come any more.';
 
   @override
   String routinesFacts(String first, String second) {
@@ -10038,6 +10107,12 @@ class WordsNl extends Words {
   String get routinesKindLeave => 'Je vertrekt van een plek';
 
   @override
+  String get routinesKindBoth => 'You arrive or leave';
+
+  @override
+  String get routinesKindAfter => 'Another routine is done';
+
+  @override
   String get routinesKindWebhook => 'Een programma roept aan';
 
   @override
@@ -10046,6 +10121,30 @@ class WordsNl extends Words {
   @override
   String get routinesPageMissing =>
       'Typ het adres van een pagina, zoals example.com/news.';
+
+  @override
+  String get routinesHomeSwitch => 'May open this address';
+
+  @override
+  String get routinesHomeWhy =>
+      'It is in your own network. This routine then opens it again and again, and no other address there.';
+
+  @override
+  String get routinesHomeMissing =>
+      'This address is in your own network. Turn this on, or type another address.';
+
+  @override
+  String get routinesAfterWhich => 'Runs after';
+
+  @override
+  String get routinesAfterChoose => 'Choose one';
+
+  @override
+  String get routinesAfterMissing =>
+      'Choose the routine that runs before this one.';
+
+  @override
+  String get routinesAfterNone => 'This agent has no other routine yet.';
 
   @override
   String get routinesFile => 'Bestand';
@@ -10125,6 +10224,14 @@ class WordsNl extends Words {
       'De telefoon merkt de plek zelf op, dus dit kost weinig batterij, maar het kan enkele minuten duren. Het werkt alleen als FlutterClaw altijd de exacte locatie mag gebruiken. De telefoon vraagt dat als je opslaat.';
 
   @override
+  String get routinesCostSmallPlace =>
+      'Within 50 m, the phone often notices it late.';
+
+  @override
+  String get routinesCostAfter =>
+      'It runs when the other one ends well, and gets its answer. Up to 5 routines can follow one another.';
+
+  @override
   String get routinesCostCharger =>
       'Dit kost geen batterij. Terwijl de app gesloten is, wordt het opgemerkt zodra FlutterClaw weer draait.';
 
@@ -10175,6 +10282,23 @@ class WordsNl extends Words {
 
   @override
   String get routinesOnLeaveSomewhere => 'Als je van een plek vertrekt';
+
+  @override
+  String routinesOnBoth(String place) {
+    return 'When you arrive or leave: $place';
+  }
+
+  @override
+  String get routinesOnBothSomewhere =>
+      'When you arrive at a place or leave it';
+
+  @override
+  String routinesOnAfter(String routine) {
+    return 'After “$routine”';
+  }
+
+  @override
+  String get routinesOnAfterAnother => 'After another routine';
 
   @override
   String get routinesOnCharger => 'Als de telefoon begint op te laden';
@@ -11503,6 +11627,12 @@ class WordsNl extends Words {
   String get settingsNotifyRoutinesText => 'Het resultaat van een routine';
 
   @override
+  String get settingsNotifyReminders => 'Reminders';
+
+  @override
+  String get settingsNotifyRemindersText => 'What you wanted to be reminded of';
+
+  @override
   String get settingsNotifyProblems => 'Problemen';
 
   @override
@@ -11562,6 +11692,13 @@ class WordsNl extends Words {
 
   @override
   String get settingsVoiceLanguage => 'Taal die je spreekt';
+
+  @override
+  String get settingsVoiceSendDictated => 'Send what I dictate';
+
+  @override
+  String get settingsVoiceSendDictatedNote =>
+      'After three seconds of silence. Otherwise it waits in the message field, where you can correct it.';
 
   @override
   String get settingsVoiceSameAsPhone => 'Taal van de telefoon';
@@ -11705,6 +11842,27 @@ class WordsNl extends Words {
   @override
   String get settingsPrivacyHideNote =>
       'Anderen kunnen je chats niet lezen in het overzicht van open apps.';
+
+  @override
+  String get settingsPrivacyPictures => 'Load pictures from the web';
+
+  @override
+  String get settingsPrivacyPicturesAlways => 'Always';
+
+  @override
+  String get settingsPrivacyPicturesAsk => 'Ask';
+
+  @override
+  String get settingsPrivacyPicturesAlwaysText =>
+      'You are only asked when an address could give away something private.';
+
+  @override
+  String get settingsPrivacyPicturesAskText =>
+      'One tap loads all pictures of an answer.';
+
+  @override
+  String get settingsPrivacyPicturesNote =>
+      'Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.';
 
   @override
   String get settingsLockFace => 'Om Face ID vragen';
@@ -12490,6 +12648,11 @@ class WordsNl extends Words {
 
   @override
   String get talkWaits => 'Heeft je nodig';
+
+  @override
+  String talkOngoing(String agent) {
+    return 'Talking with $agent';
+  }
 
   @override
   String talkFiles(int count) {
@@ -13353,6 +13516,10 @@ class WordsNl extends Words {
       'Ze wachtten op iets wat de oude versie nooit opmerkte.';
 
   @override
+  String get welcomeNoteRoutinesHomePage =>
+      'They look at a device in your own network. Turn them on if they may open its address.';
+
+  @override
   String get welcomeNoteHeartbeat => 'De heartbeat is nu een routine';
 
   @override
@@ -13545,11 +13712,11 @@ class WordsNl extends Words {
   String get welcomeNoteSignalAbout => 'De oude chats kun je nog lezen.';
 
   @override
-  String get welcomeNoteApple => 'Linux zit niet in deze versie';
+  String get welcomeNoteAppleLinux => 'Linux has to be installed again';
 
   @override
-  String get welcomeNoteAppleAbout =>
-      'Je agents kunnen op dit apparaat geen commando’s meer uitvoeren.';
+  String get welcomeNoteAppleLinuxAbout =>
+      'The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.';
 
   @override
   String get whenNow => 'nu';
