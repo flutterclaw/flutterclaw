@@ -158,4 +158,126 @@ void main() {
     expect(phone.runtime.agents.find('gardener'), isNull);
     expect(resultOf(1), contains('provider/model'));
   });
+
+  group('switch', () {
+    late AgentProfile gardener;
+    setUp(() async {
+      gardener = await phone.runtime.agents.create(
+        const AgentDraft(name: 'Gardener'),
+      );
+      manage({'action': 'switch', 'agent': 'Gardener'});
+    });
+
+    test('in the app tells it whose chat comes next', () async {
+      await phone.ask('Let me talk to the gardener');
+      final done = phone.events.whereType<ToolCompleted>().last;
+      expect(done.result.data[answersNext], gardener.id);
+      expect(done.result.isError, isFalse);
+    });
+
+    test('in a messenger lets it answer there from now on', () async {
+      phone.runtime.attachChannels(FakeChannels());
+      const owner = Principal(
+        id: 'telegram:7',
+        surface: Surface.directMessage,
+        canApprove: true,
+      );
+      final session = await _telegram(phone, owner);
+      await phone.ask('Switch', sessionId: session.id, by: owner);
+      expect(
+        phone.runtime.config.value('channels.telegram.agent'),
+        gardener.id,
+      );
+      expect(resultOf(1), contains('answers on Telegram'));
+    });
+
+    test('is not for others, and not for a routine', () async {
+      phone.runtime.attachChannels(FakeChannels());
+      const friend = Principal(
+        id: 'telegram:2',
+        surface: Surface.directMessage,
+      );
+      final session = await _telegram(phone, friend);
+      await phone.ask('Switch', sessionId: session.id, by: friend);
+      expect(phone.runtime.config.value('channels.telegram.agent'), isNull);
+
+      manage({'action': 'switch', 'agent': 'Gardener'});
+      final routine = await phone.newSession(source: SessionSource.cron);
+      const by = Principal(id: 'cron:1', surface: Surface.scheduled);
+      await phone.ask('Switch', sessionId: routine.id, by: by);
+      expect(
+        phone.events.whereType<ToolCompleted>().where(
+          (event) => event.result.data.containsKey(answersNext),
+        ),
+        isEmpty,
+      );
+    });
+
+    test('is not for an agent that operates the screen', () async {
+      const typed = Principal(
+        id: 'owner',
+        surface: Surface.app,
+        canApprove: true,
+      );
+      await phone.ask('Switch', by: typed);
+      expect(resultOf(1), contains('Only the owner'));
+    });
+  });
+
+  group('call_voice', () {
+    setUp(() {
+      phone.model.live = const [
+        LiveModel(
+          ref: ModelRef('fake', 'ears'),
+          name: 'Ears',
+          voices: ['Kore', 'Puck'],
+        ),
+      ];
+    });
+
+    Object? voice() => phone.runtime.config.value('voice_call.voice');
+
+    test('lists the voices and sets one of them', () async {
+      manage({'action': 'call_voice'});
+      await phone.ask('Which voices are there?');
+      expect(
+        resultOf(1),
+        allOf(contains('"Kore","Puck"'), contains('default')),
+      );
+
+      manage({'action': 'call_voice', 'voice': 'puck'});
+      await phone.ask('Take Puck');
+      expect(voice(), 'Puck');
+
+      manage({'action': 'call_voice', 'voice': 'default'});
+      await phone.ask('The usual one again');
+      expect(voice(), anyOf(isNull, ''));
+    });
+
+    test('takes no name that is not a voice', () async {
+      manage({'action': 'call_voice', 'voice': 'Elvis'});
+      await phone.ask('Sound like Elvis');
+      expect(resultOf(1), contains('Kore, Puck'));
+      expect(voice(), anyOf(isNull, ''));
+    });
+
+    test('says so when there are no voice calls', () async {
+      phone.model.live = const [];
+      manage({'action': 'call_voice'});
+      await phone.ask('Which voices are there?');
+      expect(resultOf(1), contains('No connected account'));
+    });
+  });
 }
+
+Future<SessionRecord> _telegram(TestRuntime phone, Principal by) =>
+    phone.runtime.sessions.create(
+      NewSession(
+        requestId: 'chat-${by.id}',
+        source: 'telegram',
+        title: 'Chat',
+        chatId: by.id.split(':').last,
+        chatType: 'dm',
+      ),
+      by: by,
+    );

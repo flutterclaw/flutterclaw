@@ -50,14 +50,22 @@ came through, and two permissions, *may approve* and *may administer*.
 - A tool whose permissions name one thing at a time (`HostTool.namingAction`), such as an
   app of the phone, is there for a routine that has been given a name, and only for what was
   named. `spend` asks in a chat with the owner too, because its card says what is paid.
-- A subagent has the limits of the turn that started it and cannot start others. The
-  owner can have it be another agent. It then works with that agent's memory and files,
-  may use only what both agents have, asks as often as the stricter of the two, and an
-  "Always" counts only if both have it.
+- A subagent has the limits of the turn that started it, and so have those it starts itself:
+  for all of them the rights are looked up at the conversation or the routine at the top. The
+  owner, and a routine, which only the owner sets up, can have it be another agent. It then
+  works with that agent's memory and files, may use only what all agents above it have as well,
+  asks as often as the strictest of them, and an "Always" counts only if all have it.
+- A subagent that is done goes on only for the conversation it worked for, or for a later one
+  of the owner when it had worked for the owner. What somebody else had it do is among its
+  instructions and never gets the rights of the owner.
 - `agent_manage` makes, changes and deletes agents for the owner, not in routines. It
   reaches name, emoji, description, personality and model, never what an agent may do or
   when it asks. Deleting an agent asks, and so does replacing its personality, which only
-  the user wrote. No agent deletes itself.
+  the user wrote. No agent deletes itself. Who answers in a chat (`switch`) changes only for
+  those who may use `/agent`: the owner in the app and in the direct chat of a messenger, and
+  not while an agent operates the screen.
+- `session_search` reads the conversations of the agent that asks. Those of another agent can
+  be read only when the owner asks in the app, as `readPrivate`, with a card that names the agent.
 - A group gets `web_search`, `web_extract` and `clarify`. It never sees memory,
   the user profile or files. This holds for the chat, also when its owner writes in
   it from the app: a call of another tool is refused, offered or not.

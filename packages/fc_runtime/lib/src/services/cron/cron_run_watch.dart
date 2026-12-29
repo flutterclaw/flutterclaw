@@ -9,6 +9,7 @@ import '../../api/model_trouble.dart';
 import '../../api/principal.dart';
 import '../../api/prompt.dart';
 import '../../api/session.dart';
+import '../../engine/subagent_tasks.dart';
 import '../../kernel/kernel.dart';
 
 /// How a run ended.
@@ -79,7 +80,8 @@ final class CronResult {
   bool get isSuccess => status == ok || status == silent;
 }
 
-/// Waits for the turn of one run.
+/// Waits for the end of one run: of its turn or, when that gave work to helpers,
+/// of the turn that reads the last of their results.
 ///
 /// Listening starts with the constructor, before the prompt is submitted: a
 /// short turn may be over before `submit` returns.
@@ -98,6 +100,9 @@ final class CronRunWatch {
   late final StreamSubscription<RuntimeEvent> _subscription;
   bool _isAdmitted = false;
 
+  /// Whether a turn has ended whose helpers still work.
+  bool _isWaiting = false;
+
   /// Never completes when [close] is called first.
   Future<CronResult> get result => _result.future;
 
@@ -110,8 +115,12 @@ final class CronRunWatch {
   void _onEvent(RuntimeEvent event) {
     if (event.sessionId != sessionId) return;
     switch (event) {
-      case TurnCompleted(:final submissionId) when submissionId == runId:
-        _complete(CronResult.ofTurn(event, _kernel.say));
+      case TurnCompleted(:final submissionId)
+          when submissionId == runId ||
+              submissionId.startsWith(SubagentTasks.reportPrefix):
+        final result = CronResult.ofTurn(event, _kernel.say);
+        _isWaiting = result.isSuccess && _kernel.subagents.isAwaited(sessionId);
+        if (!_isWaiting) _complete(result);
       case SessionMutated(session: null):
         _complete(
           CronResult(
@@ -119,7 +128,7 @@ final class CronRunWatch {
             error: _kernel.say('The chat was deleted.'),
           ),
         );
-      case SessionStateChanged() when _isAdmitted:
+      case SessionStateChanged() || SubagentChanged() when _isAdmitted:
         _check();
       default:
         break;
@@ -127,12 +136,19 @@ final class CronRunWatch {
   }
 
   /// Notices prompts that ended without a turn, because somebody took them out
-  /// of the queue.
+  /// of the queue, and helpers that were stopped, which report nothing.
   void _check() {
     if (_result.isCompleted) return;
+    if (_isWaiting) {
+      if (!_kernel.subagents.isAwaited(sessionId)) stopped();
+      return;
+    }
     final settled = settledResult(_kernel, sessionId: sessionId, runId: runId);
     if (settled != null) _complete(settled);
   }
+
+  /// Ends the wait for a run that somebody stopped.
+  void stopped() => _complete(CronResult.stopped(_kernel.say));
 
   void _complete(CronResult result) {
     if (_result.isCompleted) return;
@@ -162,18 +178,32 @@ final class CronRunWatch {
         CronResult.interrupted,
         error: kernel.say('The app was closed while a tool was working.'),
       ),
-      Admission(outcome: AdmissionOutcome.completed) => _stored(
+      Admission(outcome: AdmissionOutcome.completed)
+          when kernel.subagents.isAwaited(sessionId) =>
+        null,
+      // The last turn may be a later one, about what a helper reported.
+      Admission(outcome: AdmissionOutcome.completed) => _ended(
         kernel,
         sessionId,
+        kernel.store.admissions.lastOutcomeOf(sessionId),
       ),
-      Admission(outcome: AdmissionOutcome.failed) => CronResult(
-        CronResult.failed,
-        error: kernel.say('The run failed.'),
-        canRetry: true,
-      ),
-      _ => CronResult.stopped(kernel.say),
+      Admission(:final outcome) => _ended(kernel, sessionId, outcome),
     };
   }
+
+  static CronResult _ended(
+    Kernel kernel,
+    String sessionId,
+    AdmissionOutcome? outcome,
+  ) => switch (outcome) {
+    AdmissionOutcome.completed => _stored(kernel, sessionId),
+    AdmissionOutcome.failed => CronResult(
+      CronResult.failed,
+      error: kernel.say('The run failed.'),
+      canRetry: true,
+    ),
+    _ => CronResult.stopped(kernel.say),
+  };
 
   static CronResult _stored(Kernel kernel, String sessionId) {
     final messages = kernel.sessions

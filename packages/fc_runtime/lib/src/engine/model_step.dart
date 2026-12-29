@@ -90,11 +90,12 @@ final class ModelStep {
         LlmException(LlmFailure.notConfigured, 'No model is set up yet.'),
       );
     }
-    if (turn.modelCalls >= turn.maxCalls && !_isLastCall) {
+    if ((turn.isOutOfTime || turn.modelCalls >= turn.maxCalls) &&
+        !_isLastCall) {
       _isLastCall = true;
       // The tools stay in the request: without them the prompt cache would be
       // lost, and some providers refuse a history with calls but no tools.
-      turn.appendNudge(Nudge.callLimit);
+      turn.appendNudge(turn.isOutOfTime ? Nudge.timeLimit : Nudge.callLimit);
     }
     final kernel = turn.kernel;
     final info = kernel.models.info(turn.models.first);

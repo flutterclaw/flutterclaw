@@ -86,7 +86,7 @@ and wrote them in Dart. None of its code is in the app.
 | **Device access and device bridge** | The phone lends its data, and on Android its Linux, to a Hermes server. See [hermes.md](hermes.md#hermes-has-no-nodes) |
 
 Where Hermes is made for a computer we differ: 60 model calls for a turn instead of no limit, three tools at a time, two
-helpers, no background reviews, and no clock that looks every minute.
+helpers at work, no background reviews, and no clock that looks every minute.
 
 ## Security defects of version 1
 

@@ -215,4 +215,13 @@ final class SteerReceipt {
 
 /// Why a turn was stopped. The model reads it in the results of the tools that
 /// were cut short.
-enum StopReason { user, newMessage, shutdown, thermal, sessionDeleted }
+enum StopReason {
+  user,
+  newMessage,
+  shutdown,
+  thermal,
+  sessionDeleted,
+
+  /// A helper did not come to an end after its time was over.
+  timeLimit,
+}

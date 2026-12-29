@@ -67,6 +67,10 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   pictures, write what they say into a sound file, create other agents, find skills, hand a task to another agent or model, and
   send forms and files to a web address. The commands `/sh`, `/doctor`, `/agent`, `/export` and `/rewind` are there again, and
   so are the temperature and the longest answer of each agent.
+- **Agents that work together.** An agent, and also a routine, gives parts of its work to helpers or to another agent. Helpers can
+  have helpers of their own, can have a time limit, and go on later with what they know. Say "switch to" and the name of an agent
+  and that one answers, in the app or in a messenger. An agent tells you what a chat has cost, looks into the chats of another
+  agent when you allow it, and changes the voice of live calls.
 - **Usage and cost** for each day, agent and model.
 - **Backups,** encrypted with a password if they hold keys.
 - **Accounts** for OpenRouter and ChatGPT by signing in with the browser, several keys per provider, and fallbacks.

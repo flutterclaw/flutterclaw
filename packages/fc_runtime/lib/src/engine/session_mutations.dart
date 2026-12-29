@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 
 import '../api/event.dart';
 import '../api/principal.dart';
+import '../api/prompt.dart';
 import '../api/refusal.dart';
 import '../api/session.dart';
 import '../kernel/kernel.dart';
@@ -278,7 +279,7 @@ final class SessionMutations {
     if (_kernel.subagents case final LocalSubagents subagents) {
       await _kernel.turns.holding(
         sessionId,
-        () => subagents.stopAllIn(sessionId),
+        () => subagents.stopAll(sessionId, reason: StopReason.sessionDeleted),
       );
     }
   }

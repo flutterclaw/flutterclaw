@@ -329,6 +329,12 @@ final class FakePhoneAgents implements PhoneAgents {
   @override
   Stream<String> get changed => changes.stream;
 
+  /// Chats in which the user asked for another agent.
+  final StreamController<AgentWanted> wishes = StreamController.broadcast();
+
+  @override
+  Stream<AgentWanted> get wanted => wishes.stream;
+
   AgentProfile _of(String id) => all.value.firstWhere((a) => a.id == id);
 
   @override

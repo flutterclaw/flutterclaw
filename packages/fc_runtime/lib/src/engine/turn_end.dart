@@ -23,6 +23,7 @@ String describeStop(StopReason reason) => switch (reason) {
   StopReason.shutdown => 'The app was closed.',
   StopReason.thermal => 'The phone was too hot.',
   StopReason.sessionDeleted => 'The conversation was deleted.',
+  StopReason.timeLimit => timeIsOver,
 };
 
 /// The row that tells the user why a turn has no answer, with what the app needs
@@ -167,7 +168,7 @@ final class TurnEnd {
       if (answer != null) turn.book(answer);
       _returnNotes();
       _settle(AdmissionOutcome.completed);
-      if (!isSilent) _deliver(whole, media);
+      if (!isSilent) _deliver(_isInterim ? '' : whole, media);
     });
     turn.isOver = true;
     if (answer != null) turn.announceUsage(answer, isStored: true);
@@ -305,6 +306,12 @@ final class TurnEnd {
       admissionId: _turn.admissionId,
     );
   }
+
+  /// Whether a routine still waits for its helpers. What it says meanwhile is
+  /// not its result, and a routine reports once.
+  bool get _isInterim =>
+      _turn.by.surface == Surface.scheduled &&
+      _kernel.subagents.isAwaited(_turn.sessionId);
 
   /// Notes that came too late to be read become the next prompts.
   void _returnNotes() {

@@ -34,6 +34,9 @@ export 'package:fc_runtime/fc_runtime.dart'
         Toolset,
         memorySize;
 
+/// The user asked in the chat [chatId] to go on with the agent [agentId].
+typedef AgentWanted = ({String chatId, String agentId});
+
 /// The agents of this phone, with everything that belongs to them.
 abstract interface class PhoneAgents {
   /// The default one first.
@@ -77,6 +80,9 @@ abstract interface class PhoneAgents {
 
   /// Emits when an agent has changed its own documents or skills.
   Stream<String> get changed;
+
+  /// Emits when an answer is over in which the user asked for another agent.
+  Stream<AgentWanted> get wanted;
 
   // Skills.
 
