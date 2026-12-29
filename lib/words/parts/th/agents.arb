@@ -4,8 +4,6 @@
   "agentsFirstMore": "อยู่บนโทรศัพท์เครื่องนี้และทำงานให้คุณ",
   "agentsNone": "ไม่มีเอเจนต์ที่นี่",
   "agentsUnknown": "ยังไม่มีข้อมูล",
-  "agentsConnect": "เชื่อมต่อคอมพิวเตอร์หรือเซิร์ฟเวอร์",
-  "agentsConnectMore": "เอเจนต์ของ Hermes และ OpenClaw จะแสดงที่นี่ ร่วมกับเอเจนต์บนโทรศัพท์เครื่องนี้",
   "agentsPhoneOffline": "โทรศัพท์เครื่องนี้ออฟไลน์อยู่",
   "agentsWaiting": "รอคุณอยู่",
   "agentsWaitingIn": "รอคุณอยู่ใน “{chat}”",

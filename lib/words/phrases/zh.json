@@ -1092,7 +1092,6 @@
   "Is this you?": "这是你吗？",
   "This request has expired. Start again from your app.": "此请求已过期。请从你的应用重新开始。",
   "This is {device}": "这是 {device}",
-  "A FlutterClaw agent lives on this phone. To talk to it, add this address as a machine in Hermes Desktop, or open Machines in FlutterClaw to connect another app.": "本机上运行着一个 FlutterClaw 智能体。要与它对话，请在 Hermes Desktop 中将此地址添加为主机，或在 FlutterClaw 中打开“主机”以连接另一个应用。",
   "{browser} on {system}": "{system} 上的 {browser}",
   "Answer": "回答",
   "A FlutterClaw agent lives on this phone and speaks the OpenClaw protocol. To use it, add this address to your OpenClaw app and accept the device on the phone.": "本机上运行着一个使用 OpenClaw 协议的 FlutterClaw 智能体。要使用它，请在你的 OpenClaw 应用中添加此地址，并在手机上接受该设备。",

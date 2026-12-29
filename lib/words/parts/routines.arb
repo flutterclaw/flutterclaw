@@ -840,7 +840,7 @@
   },
   "routinesLateIos": "iOS decides when a routine runs while FlutterClaw is closed. That can be hours late, or not at all.",
   "routinesLateAndroid": "It can start up to 10 minutes late, and up to an hour late while nobody uses the phone.",
-  "routinesLateElsewhere": "If something must be on time, give it to an agent on a machine that is always on.",
+  "routinesLateElsewhere": "If something must be on time, leave the phone on a charger with server mode open.",
   "routinesWaitBattery": "Waits for the battery",
   "@routinesWaitBattery": {
     "description": "It is due, but the battery is almost empty"
@@ -931,9 +931,9 @@
   "@routinesMayRefused": {
     "description": "Below something a routine may do, for which the user has refused the permission of the system"
   },
-  "routinesMayNoMessenger": "No messenger is connected yet. Connect one in the settings, under “This phone”.",
+  "routinesMayNoMessenger": "No messenger is connected yet. Connect one on the page “Server”.",
   "@routinesMayNoMessenger": {
-    "description": "Below “Messages”, something a routine may do. Quotes settingsThisPhone"
+    "description": "Below “Messages”, something a routine may do. Quotes appServer"
   },
   "routinesMayNeeded": "This example needs it",
   "@routinesMayNeeded": {

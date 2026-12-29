@@ -1092,7 +1092,6 @@
   "Is this you?": "ご本人ですか？",
   "This request has expired. Start again from your app.": "このリクエストは期限切れです。お使いのアプリで最初からやり直してください。",
   "This is {device}": "このスマートフォンは{device}です",
-  "A FlutterClaw agent lives on this phone. To talk to it, add this address as a machine in Hermes Desktop, or open Machines in FlutterClaw to connect another app.": "このスマートフォンにはFlutterClawのエージェントがいます。話すには、Hermes Desktopでこのアドレスをマシンとして追加するか、別のアプリを接続する場合はFlutterClawの「マシン」を開いてください。",
   "{browser} on {system}": "{system}の{browser}",
   "Answer": "回答",
   "A FlutterClaw agent lives on this phone and speaks the OpenClaw protocol. To use it, add this address to your OpenClaw app and accept the device on the phone.": "このスマートフォンにはOpenClawプロトコルを使うFlutterClawのエージェントがいます。使うには、このアドレスをOpenClawアプリに追加し、スマートフォンでそのデバイスを受け入れてください。",

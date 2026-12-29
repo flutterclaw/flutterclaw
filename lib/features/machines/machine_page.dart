@@ -13,7 +13,7 @@ import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
 import '../../words/words.dart';
 import '../lending/machine_lending.dart';
-import '../this_phone/this_phone_page.dart';
+import '../server/server_page.dart';
 import 'flow/examination.dart';
 import 'notify.dart';
 import 'parts/checkup_view.dart';
@@ -54,7 +54,7 @@ class MachinePage extends ConsumerWidget {
       );
     }
     return machine.kind == MachineKind.phone
-        ? const ThisPhonePage()
+        ? const ServerPage(isDestination: false)
         : _MachineView(
             machine,
             // Another object takes its place when the address changes.

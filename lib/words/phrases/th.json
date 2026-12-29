@@ -1092,7 +1092,6 @@
   "Is this you?": "นี่คือคุณใช่ไหม",
   "This request has expired. Start again from your app.": "คำขอนี้หมดอายุแล้ว เริ่มใหม่จากแอปของคุณ",
   "This is {device}": "นี่คือ {device}",
-  "A FlutterClaw agent lives on this phone. To talk to it, add this address as a machine in Hermes Desktop, or open Machines in FlutterClaw to connect another app.": "บนโทรศัพท์เครื่องนี้มีเอเจนต์ FlutterClaw หากต้องการคุยด้วย ให้เพิ่มที่อยู่นี้เป็นเครื่องใน Hermes Desktop หรือเปิดหน้า “เครื่อง” ใน FlutterClaw เพื่อเชื่อมต่อแอปอื่น",
   "{browser} on {system}": "{browser} บน {system}",
   "Answer": "คำตอบ",
   "A FlutterClaw agent lives on this phone and speaks the OpenClaw protocol. To use it, add this address to your OpenClaw app and accept the device on the phone.": "บนโทรศัพท์เครื่องนี้มีเอเจนต์ FlutterClaw ซึ่งใช้โปรโตคอล OpenClaw หากต้องการใช้ ให้เพิ่มที่อยู่นี้ในแอป OpenClaw และยอมรับอุปกรณ์บนโทรศัพท์",

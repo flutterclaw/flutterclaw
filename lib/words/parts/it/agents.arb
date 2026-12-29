@@ -4,8 +4,6 @@
   "agentsFirstMore": "Vive su questo telefono e lavora per te",
   "agentsNone": "Nessun agente qui",
   "agentsUnknown": "Ancora nessuna informazione",
-  "agentsConnect": "Collega un computer o un server",
-  "agentsConnectMore": "Gli agenti di Hermes e OpenClaw compaiono qui, accanto a quelli di questo telefono.",
   "agentsPhoneOffline": "Questo telefono è offline.",
   "agentsWaiting": "Ha bisogno di te",
   "agentsWaitingIn": "Ha bisogno di te in “{chat}”",

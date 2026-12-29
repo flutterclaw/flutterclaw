@@ -14,7 +14,6 @@
   "appListLast": "{first}、{last}",
   "appWorking": "{agent}が作業中です",
   "appNothingOpenChats": "チャットを選ぶか、新しく始めてください。",
-  "appNothingOpenInbox": "項目を選ぶと、関連するチャットが表示されます。",
   "appNothingOpenRoutines": "ルーティンを選んでください。",
   "appNothingOpenAgents": "エージェントを選んでください。",
   "appNothingOpenSearch": "検索結果を選んでください。",

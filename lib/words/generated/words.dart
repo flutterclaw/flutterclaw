@@ -1828,18 +1828,6 @@ abstract class Words {
   /// **'Nothing known yet'**
   String get agentsUnknown;
 
-  /// No description provided for @agentsConnect.
-  ///
-  /// In en, this message translates to:
-  /// **'Connect a computer or server'**
-  String get agentsConnect;
-
-  /// Hermes and OpenClaw are programs. “those” are the agents
-  ///
-  /// In en, this message translates to:
-  /// **'Agents of Hermes and OpenClaw appear here, next to those of this phone.'**
-  String get agentsConnectMore;
-
   /// No description provided for @agentsPhoneOffline.
   ///
   /// In en, this message translates to:
@@ -3622,13 +3610,19 @@ abstract class Words {
   /// **'Chats'**
   String get appChats;
 
-  /// Destination in the tab bar: requests that wait for the user, and results
+  /// Destination in the tab bar: this phone, which runs the agents and lets others reach them
+  ///
+  /// In en, this message translates to:
+  /// **'Server'**
+  String get appServer;
+
+  /// Page: requests that wait for the user, and results
   ///
   /// In en, this message translates to:
   /// **'Inbox'**
   String get appInbox;
 
-  /// What the badge of the inbox counts, for screen readers. Requests and questions of agents wait for the user
+  /// What the badge of the chats counts, for screen readers. Requests and questions of agents wait for the user
   ///
   /// In en, this message translates to:
   /// **'{count, plural, one{1 needs you} other{{count} need you}}'**
@@ -3706,11 +3700,11 @@ abstract class Words {
   /// **'Choose a chat, or start a new one.'**
   String get appNothingOpenChats;
 
-  /// No description provided for @appNothingOpenInbox.
+  /// No description provided for @appNothingOpenServer.
   ///
   /// In en, this message translates to:
-  /// **'Choose something to see the chat it belongs to.'**
-  String get appNothingOpenInbox;
+  /// **'Choose what you want to see.'**
+  String get appNothingOpenServer;
 
   /// No description provided for @appNothingOpenRoutines.
   ///
@@ -7501,7 +7495,7 @@ abstract class Words {
   /// No description provided for @chatsNoAgentText.
   ///
   /// In en, this message translates to:
-  /// **'An agent can live on this phone, or on a computer you already have.'**
+  /// **'Set up the agent of this phone. It answers here and in your messengers.'**
   String get chatsNoAgentText;
 
   /// No description provided for @chatsNoAgentAction.
@@ -10102,12 +10096,6 @@ abstract class Words {
   /// **'All its agents'**
   String get lendingEveryAgent;
 
-  /// No description provided for @lendingNobodyText.
-  ///
-  /// In en, this message translates to:
-  /// **'Connect a Hermes or OpenClaw machine, and decide here what its agents may use on this phone.'**
-  String get lendingNobodyText;
-
   /// No description provided for @lendingAddMachine.
   ///
   /// In en, this message translates to:
@@ -11320,10 +11308,10 @@ abstract class Words {
   /// **'Restart OpenClaw, then make the code.'**
   String get machinesFindClosedRestart;
 
-  /// Quotes settingsThisPhone and phoneWho
+  /// Quotes appServer and serverWho
   ///
   /// In en, this message translates to:
-  /// **'On the other phone, open the settings, then “This phone”, then “Who can use this phone”.'**
+  /// **'On the other phone, open “Server”, then “Who has access”.'**
   String get machinesFindPhoneOpen;
 
   /// Quotes phoneReachNetwork
@@ -11647,7 +11635,7 @@ abstract class Words {
   /// No description provided for @phoneMovingInWhy.
   ///
   /// In en, this message translates to:
-  /// **'{percent} done. Keep the app open. You can use other machines in the meantime.'**
+  /// **'{percent} done. Keep the app open.'**
   String phoneMovingInWhy(String percent);
 
   /// State of the agents of this phone
@@ -11698,29 +11686,11 @@ abstract class Words {
   /// **'Start'**
   String get phoneWithoutOldGo;
 
-  /// No description provided for @phoneAndroid.
-  ///
-  /// In en, this message translates to:
-  /// **'Android {version}'**
-  String phoneAndroid(String version);
-
-  /// No description provided for @phoneIos.
-  ///
-  /// In en, this message translates to:
-  /// **'iOS {version}'**
-  String phoneIos(String version);
-
   /// build is a number
   ///
   /// In en, this message translates to:
   /// **'FlutterClaw {version} ({build})'**
   String phoneAppVersion(String version, String build);
-
-  /// Header above who can use the agents of this phone from elsewhere
-  ///
-  /// In en, this message translates to:
-  /// **'From outside'**
-  String get phoneOutside;
 
   /// Title of the page with apps and computers that may connect to this phone
   ///
@@ -11728,47 +11698,11 @@ abstract class Words {
   /// **'Who can use this phone'**
   String get phoneWho;
 
-  /// No description provided for @phoneWhoHere.
-  ///
-  /// In en, this message translates to:
-  /// **'Only this phone'**
-  String get phoneWhoHere;
-
-  /// No description provided for @phoneWhoNetwork.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{Same network · nobody yet} one{Same network · 1 has access} other{Same network · {count} have access}}'**
-  String phoneWhoNetwork(int count);
-
   /// For screen readers: the number next to a row
   ///
   /// In en, this message translates to:
   /// **'{count, plural, one{1 request waits} other{{count} requests wait}}'**
   String phoneWaiting(int count);
-
-  /// Telegram, Signal and so on, through which people write to the agents
-  ///
-  /// In en, this message translates to:
-  /// **'Messengers'**
-  String get phoneChannels;
-
-  /// No description provided for @phoneChannelsNone.
-  ///
-  /// In en, this message translates to:
-  /// **'Reach your agents through Telegram, Signal and others'**
-  String get phoneChannelsNone;
-
-  /// How many messengers are connected
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one{1 connected} other{{count} connected}}'**
-  String phoneChannelsOn(int count);
-
-  /// No description provided for @phoneChannelsProblem.
-  ///
-  /// In en, this message translates to:
-  /// **'One of them needs attention'**
-  String get phoneChannelsProblem;
 
   /// Header above what the agents of this phone can use
   ///
@@ -12682,12 +12616,6 @@ abstract class Words {
   /// **'Linux'**
   String get phoneLinux;
 
-  /// Header of a section on the page of this phone
-  ///
-  /// In en, this message translates to:
-  /// **'In the background'**
-  String get phoneBackground;
-
   /// Row that opens the settings of Android
   ///
   /// In en, this message translates to:
@@ -12729,12 +12657,6 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'{when}. Android ended the app and gave no reason.'**
   String phoneStoppedSystem(String when);
-
-  /// Below the row for battery use
-  ///
-  /// In en, this message translates to:
-  /// **'Tap it and allow FlutterClaw to go on. If a page of the settings opens instead, choose Unrestricted there. Some phones name it differently.'**
-  String get phoneBackgroundHow;
 
   /// Row on the page of this phone while the battery is low, the battery saver is on, or the phone is warm
   ///
@@ -12925,7 +12847,7 @@ abstract class Words {
   /// No description provided for @phoneLinuxNotHereWhy.
   ///
   /// In en, this message translates to:
-  /// **'iOS does not let apps run other programs. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.'**
+  /// **'iOS does not let apps run other programs. Your agents work with files, the web and everything else without them.'**
   String get phoneLinuxNotHereWhy;
 
   /// An Android phone that cannot run Linux
@@ -12937,7 +12859,7 @@ abstract class Words {
   /// No description provided for @phoneLinuxCannotWhy.
   ///
   /// In en, this message translates to:
-  /// **'This phone can’t run it. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.'**
+  /// **'This phone can’t run it. Your agents work with files, the web and everything else without it.'**
   String get phoneLinuxCannotWhy;
 
   /// The app from Google Play comes without Linux, although the phone could run it
@@ -12949,7 +12871,7 @@ abstract class Words {
   /// No description provided for @phoneLinuxLeftOutWhy.
   ///
   /// In en, this message translates to:
-  /// **'Google Play doesn’t let an app run programs that don’t come with it. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.'**
+  /// **'Google Play doesn’t let an app run programs that don’t come with it. The full edition of FlutterClaw can. It is on the page of the project on GitHub, not in the store.'**
   String get phoneLinuxLeftOutWhy;
 
   /// Title of the sheet on which a model is chosen
@@ -14065,7 +13987,7 @@ abstract class Words {
   /// No description provided for @routinesLateElsewhere.
   ///
   /// In en, this message translates to:
-  /// **'If something must be on time, give it to an agent on a machine that is always on.'**
+  /// **'If something must be on time, leave the phone on a charger with server mode open.'**
   String get routinesLateElsewhere;
 
   /// It is due, but the battery is almost empty
@@ -14314,10 +14236,10 @@ abstract class Words {
   /// **'This phone doesn’t let FlutterClaw do this. Allow it in the settings of the phone.'**
   String get routinesMayRefused;
 
-  /// Below “Messages”, something a routine may do. Quotes settingsThisPhone
+  /// Below “Messages”, something a routine may do. Quotes appServer
   ///
   /// In en, this message translates to:
-  /// **'No messenger is connected yet. Connect one in the settings, under “This phone”.'**
+  /// **'No messenger is connected yet. Connect one on the page “Server”.'**
   String get routinesMayNoMessenger;
 
   /// Below something a routine may do: the example that the user has chosen needs it
@@ -14775,6 +14697,720 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'version, licenses, open source, source code, imprint, update'**
   String get searchWordsAbout;
+
+  /// State of this phone as a server: its agents answer also while the app is closed
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get serverOn;
+
+  /// State of this phone as a server
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get serverOff;
+
+  /// State of this phone as a server: it was set to run only while it charges
+  ///
+  /// In en, this message translates to:
+  /// **'Waits for the charger'**
+  String get serverWaitsForCharger;
+
+  /// State of this phone as a server: it should run and does not
+  ///
+  /// In en, this message translates to:
+  /// **'Not running'**
+  String get serverNotRunning;
+
+  /// State of an iPhone as a server
+  ///
+  /// In en, this message translates to:
+  /// **'On while the app is open'**
+  String get serverWhileOpen;
+
+  /// Title of the big switch that makes this phone a server
+  ///
+  /// In en, this message translates to:
+  /// **'Answer all the time'**
+  String get serverSwitch;
+
+  /// No description provided for @serverSwitchOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents work also when the app is closed and the screen is off. Android shows a notification for that.'**
+  String get serverSwitchOn;
+
+  /// No description provided for @serverSwitchOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents answer only while the app is open.'**
+  String get serverSwitchOff;
+
+  /// Switch below “Answer all the time”
+  ///
+  /// In en, this message translates to:
+  /// **'Only while charging'**
+  String get serverCharging;
+
+  /// No description provided for @serverChargingWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Without the charger, agents answer only while the app is open.'**
+  String get serverChargingWhy;
+
+  /// Below the name of the phone while its agents answer all the time. {time} is a day and a time, inside a sentence: “yesterday, 23:10”
+  ///
+  /// In en, this message translates to:
+  /// **'On since {time}'**
+  String serverSince(String time);
+
+  /// {time} as in serverSince, {reason} is one of the sentences serverStartedPhone and others
+  ///
+  /// In en, this message translates to:
+  /// **'On since {time}. {reason}'**
+  String serverSinceBy(String time, String reason);
+
+  /// No description provided for @serverStartedPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone was turned on then.'**
+  String get serverStartedPhone;
+
+  /// No description provided for @serverStartedUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'The app was updated then.'**
+  String get serverStartedUpdate;
+
+  /// No description provided for @serverStartedCharger.
+  ///
+  /// In en, this message translates to:
+  /// **'The charger was connected then.'**
+  String get serverStartedCharger;
+
+  /// No description provided for @serverStartedRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'The app had stopped and came back by itself.'**
+  String get serverStartedRecovery;
+
+  /// No description provided for @serverStartedSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Android had ended it and started it again.'**
+  String get serverStartedSystem;
+
+  /// No description provided for @serverApple.
+  ///
+  /// In en, this message translates to:
+  /// **'iPhone lets no app work in the background for long. Agents here answer while the app is open. Messages that arrive in the meantime are answered when you open it.'**
+  String get serverApple;
+
+  /// A page for an iPhone on a charger: it keeps the screen on, so that the agents always answer
+  ///
+  /// In en, this message translates to:
+  /// **'Server mode'**
+  String get serverMode;
+
+  /// No description provided for @serverModeWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Keeps the app open on a charger, so that your agents always answer.'**
+  String get serverModeWhy;
+
+  /// On a black page that stays on, below the time
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents answer'**
+  String get serverModeOn;
+
+  /// On a black page that stays on, below the time
+  ///
+  /// In en, this message translates to:
+  /// **'Your agents don’t answer now'**
+  String get serverModeWait;
+
+  /// {names} are messengers, such as “Telegram and Signal”
+  ///
+  /// In en, this message translates to:
+  /// **'Connected: {names}'**
+  String serverModeLinks(String names);
+
+  /// No description provided for @serverModeNoLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'No messenger is connected'**
+  String get serverModeNoLinks;
+
+  /// No description provided for @serverModeHow.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave the phone on a charger, with this page open. Turn the brightness down: a dark screen needs little power.'**
+  String get serverModeHow;
+
+  /// On a black page that stays on: the phone is not on a charger
+  ///
+  /// In en, this message translates to:
+  /// **'Not charging'**
+  String get serverModeCharge;
+
+  /// No description provided for @serverModeEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End server mode'**
+  String get serverModeEnd;
+
+  /// Header of the list of things that keep this phone from being a good server
+  ///
+  /// In en, this message translates to:
+  /// **'Needs you'**
+  String get serverNeedsYou;
+
+  /// No description provided for @serverRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 request waits for you} other{{count} requests wait for you}}'**
+  String serverRequests(int count);
+
+  /// No description provided for @serverRequestsWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer them in the inbox'**
+  String get serverRequestsWhy;
+
+  /// A row that leads to the setting for battery use
+  ///
+  /// In en, this message translates to:
+  /// **'Android slows this app down'**
+  String get serverBatteryHeld;
+
+  /// No description provided for @serverBatteryHeldWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages can arrive late. Allow the app to run in the background.'**
+  String get serverBatteryHeldWhy;
+
+  /// {name} is a messenger
+  ///
+  /// In en, this message translates to:
+  /// **'{name} needs attention'**
+  String serverMessengerProblem(String name);
+
+  /// No description provided for @serverMessengerProblemWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Something there does not work. See what to do.'**
+  String get serverMessengerProblemWhy;
+
+  /// No description provided for @serverMessengers.
+  ///
+  /// In en, this message translates to:
+  /// **'Messengers'**
+  String get serverMessengers;
+
+  /// No description provided for @serverMessengersWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Write to your agents from an app you use every day.'**
+  String get serverMessengersWhy;
+
+  /// No description provided for @serverConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect a messenger'**
+  String get serverConnect;
+
+  /// {names} are one or two messengers, such as “WhatsApp and Signal”
+  ///
+  /// In en, this message translates to:
+  /// **'{names} and others'**
+  String serverConnectWhy(String names);
+
+  /// {names} are one or more messengers
+  ///
+  /// In en, this message translates to:
+  /// **'Connect {names}'**
+  String serverConnectLast(String names);
+
+  /// Two facts about one thing, such as how a messenger is and when the last message came: “Connected · 14:02”. Only the sign in between needs translation
+  ///
+  /// In en, this message translates to:
+  /// **'{first} · {second}'**
+  String serverFacts(String first, String second);
+
+  /// Header: the connections of apps of other devices with this phone
+  ///
+  /// In en, this message translates to:
+  /// **'Apps and computers'**
+  String get serverConnections;
+
+  /// Switch: other devices in the same Wi-Fi or VPN can connect
+  ///
+  /// In en, this message translates to:
+  /// **'Reachable in your network'**
+  String get serverLan;
+
+  /// No description provided for @serverLanWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps of Hermes and OpenClaw can sign in. You accept each one here.'**
+  String get serverLanWhy;
+
+  /// No description provided for @serverAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get serverAddress;
+
+  /// No description provided for @serverAddressCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the address'**
+  String get serverAddressCopy;
+
+  /// No description provided for @serverWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Who has access'**
+  String get serverWho;
+
+  /// No description provided for @serverWhoNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody yet'**
+  String get serverWhoNone;
+
+  /// How many apps and people may connect
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 has access} other{{count} have access}}'**
+  String serverWhoCount(int count);
+
+  /// {access} is serverWhoCount
+  ///
+  /// In en, this message translates to:
+  /// **'{access} · {count} connected now'**
+  String serverWhoOnline(String access, int count);
+
+  /// No description provided for @serverActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity'**
+  String get serverActivity;
+
+  /// No description provided for @serverActivityNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing yet'**
+  String get serverActivityNone;
+
+  /// No description provided for @serverActivityNoneWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'What your agents do on this phone appears here.'**
+  String get serverActivityNoneWhy;
+
+  /// {name} is a routine
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {name}'**
+  String serverNext(String name);
+
+  /// How much the agents have used of the AI models
+  ///
+  /// In en, this message translates to:
+  /// **'Used today'**
+  String get serverToday;
+
+  /// No description provided for @serverTodayNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing yet today'**
+  String get serverTodayNone;
+
+  /// No description provided for @serverPower.
+  ///
+  /// In en, this message translates to:
+  /// **'Power'**
+  String get serverPower;
+
+  /// No description provided for @serverBatteryAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery at {percent}'**
+  String serverBatteryAt(String percent);
+
+  /// No description provided for @serverChargingAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Charging, {percent}'**
+  String serverChargingAt(String percent);
+
+  /// No description provided for @serverBatteryFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full, on the charger'**
+  String get serverBatteryFull;
+
+  /// No description provided for @serverChargerBest.
+  ///
+  /// In en, this message translates to:
+  /// **'A server is best left on a charger'**
+  String get serverChargerBest;
+
+  /// No description provided for @serverHot.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone is hot. Give it air, and take it out of its case.'**
+  String get serverHot;
+
+  /// Row that leads to the choice between answers at once and a battery that lasts
+  ///
+  /// In en, this message translates to:
+  /// **'When the screen is off'**
+  String get serverReliability;
+
+  /// Row that opens advice for a phone that is always on a charger
+  ///
+  /// In en, this message translates to:
+  /// **'A phone that stays plugged in'**
+  String get serverAdvice;
+
+  /// No description provided for @serverAdviceWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'How the battery stays healthy'**
+  String get serverAdviceWhy;
+
+  /// No description provided for @serverAdviceLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit the charge'**
+  String get serverAdviceLimit;
+
+  /// “80 %” is part of a setting of the phone. Write it as your language does
+  ///
+  /// In en, this message translates to:
+  /// **'In the battery settings, choose to stop at 80 %. Many phones have this, under a name such as “Battery protection”.'**
+  String get serverAdviceLimitWhy;
+
+  /// No description provided for @serverAdviceAir.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it cool'**
+  String get serverAdviceAir;
+
+  /// No description provided for @serverAdviceAirWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a case, not in the sun, and not under a pillow. A hot phone slows down, and your agents wait.'**
+  String get serverAdviceAirWhy;
+
+  /// No description provided for @serverAdvicePlug.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a good charger'**
+  String get serverAdvicePlug;
+
+  /// No description provided for @serverAdvicePlugWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'The one that came with the phone, or a slow one. Fast charging makes it warm.'**
+  String get serverAdvicePlugWhy;
+
+  /// No description provided for @serverAdviceUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at it now and then'**
+  String get serverAdviceUpdate;
+
+  /// No description provided for @serverAdviceUpdateWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'After a restart, some phones start no app before somebody has unlocked them once.'**
+  String get serverAdviceUpdateWhy;
+
+  /// No description provided for @serverTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test the server'**
+  String get serverTest;
+
+  /// No description provided for @serverTestWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Looks whether everything works, and helps where it does not'**
+  String get serverTestWhy;
+
+  /// No description provided for @serverTestAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Test again'**
+  String get serverTestAgain;
+
+  /// While a test runs
+  ///
+  /// In en, this message translates to:
+  /// **'Looking…'**
+  String get serverTestRunning;
+
+  /// No description provided for @serverTestFine.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything works'**
+  String get serverTestFine;
+
+  /// Result of the test: what does not work
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 thing to mend} other{{count} things to mend}}'**
+  String serverTestProblems(int count);
+
+  /// No description provided for @serverTestFineWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Others can reach your agents on this phone.'**
+  String get serverTestFineWhy;
+
+  /// No description provided for @serverTestProblemsWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a line to mend it.'**
+  String get serverTestProblemsWhy;
+
+  /// Line of the test
+  ///
+  /// In en, this message translates to:
+  /// **'Runs in the background'**
+  String get serverCheckRunning;
+
+  /// Line of the test
+  ///
+  /// In en, this message translates to:
+  /// **'AI account'**
+  String get serverCheckAccount;
+
+  /// Line of the test
+  ///
+  /// In en, this message translates to:
+  /// **'Messengers'**
+  String get serverCheckMessengers;
+
+  /// Line of the test
+  ///
+  /// In en, this message translates to:
+  /// **'Address in your network'**
+  String get serverCheckGateway;
+
+  /// Line of the test: whether Android holds the app back
+  ///
+  /// In en, this message translates to:
+  /// **'Battery use'**
+  String get serverCheckBattery;
+
+  /// Line of the test
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get serverCheckNotices;
+
+  /// Line of the test: whether the phone looks after its connections while it sleeps
+  ///
+  /// In en, this message translates to:
+  /// **'Wakes up by itself'**
+  String get serverCheckPulse;
+
+  /// Line of the test
+  ///
+  /// In en, this message translates to:
+  /// **'Free space'**
+  String get serverCheckSpace;
+
+  /// No description provided for @serverRunSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Since {time}'**
+  String serverRunSince(String time);
+
+  /// No description provided for @serverRunCharger.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts when the phone is on a charger'**
+  String get serverRunCharger;
+
+  /// No description provided for @serverRunOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned off. Agents answer only while the app is open.'**
+  String get serverRunOff;
+
+  /// No description provided for @serverRunNot.
+  ///
+  /// In en, this message translates to:
+  /// **'It should run and does not. Android may have stopped it.'**
+  String get serverRunNot;
+
+  /// No description provided for @serverRunApple.
+  ///
+  /// In en, this message translates to:
+  /// **'iPhone lets agents work only while the app is open. Server mode keeps it open.'**
+  String get serverRunApple;
+
+  /// {names} is one company with AI models, or several: “OpenAI and Anthropic”
+  ///
+  /// In en, this message translates to:
+  /// **'{names} answers'**
+  String serverAccountFine(String names);
+
+  /// No description provided for @serverAccountNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No account yet. Agents can’t answer without one.'**
+  String get serverAccountNone;
+
+  /// {name} is a company with AI models
+  ///
+  /// In en, this message translates to:
+  /// **'{name} does not accept the account'**
+  String serverAccountRefused(String name);
+
+  /// No description provided for @serverAccountGone.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} can’t be reached now'**
+  String serverAccountGone(String name);
+
+  /// {names} are messengers
+  ///
+  /// In en, this message translates to:
+  /// **'{names} connected'**
+  String serverLinksFine(String names);
+
+  /// {names} are messengers
+  ///
+  /// In en, this message translates to:
+  /// **'{names} connected. Lost and found again in the last day: {count, plural, one{once} other{{count} times}}.'**
+  String serverLinksGaps(String names, int count);
+
+  /// No description provided for @serverLinksNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None connected yet'**
+  String get serverLinksNone;
+
+  /// No description provided for @serverLinksLost.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is not connected now. The phone keeps trying.'**
+  String serverLinksLost(String name);
+
+  /// No description provided for @serverLinksBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} needs attention'**
+  String serverLinksBroken(String name);
+
+  /// No description provided for @serverGatewayFine.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers at {address}'**
+  String serverGatewayFine(String address);
+
+  /// No description provided for @serverGatewayHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers, but only on this phone'**
+  String get serverGatewayHere;
+
+  /// No description provided for @serverGatewayOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turned off'**
+  String get serverGatewayOff;
+
+  /// No description provided for @serverGatewayAlone.
+  ///
+  /// In en, this message translates to:
+  /// **'No Wi-Fi or VPN, so nobody can connect'**
+  String get serverGatewayAlone;
+
+  /// No description provided for @serverGatewayPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Another app uses port {port}'**
+  String serverGatewayPort(int port);
+
+  /// No description provided for @serverGatewayDead.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing answers at {address}'**
+  String serverGatewayDead(String address);
+
+  /// No description provided for @serverBatteryFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Android lets the app work'**
+  String get serverBatteryFree;
+
+  /// No description provided for @serverNoticesFine.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get serverNoticesFine;
+
+  /// No description provided for @serverNoticesOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Not allowed. You would not hear when an agent needs you.'**
+  String get serverNoticesOff;
+
+  /// When the phone last looked after its connections
+  ///
+  /// In en, this message translates to:
+  /// **'Last time: {time}'**
+  String serverPulseFine(String time);
+
+  /// No description provided for @serverPulseYoung.
+  ///
+  /// In en, this message translates to:
+  /// **'Not due yet'**
+  String get serverPulseYoung;
+
+  /// No description provided for @serverPulseLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Android does not wake the app as it should. It has not since {time}.'**
+  String serverPulseLate(String time);
+
+  /// No description provided for @serverPulseNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Android has not woken the app since {time}.'**
+  String serverPulseNever(String time);
+
+  /// No description provided for @serverSpaceFine.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} free'**
+  String serverSpaceFine(String size);
+
+  /// No description provided for @serverSpaceLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {size} free'**
+  String serverSpaceLow(String size);
+
+  /// No description provided for @serverSpaceFull.
+  ///
+  /// In en, this message translates to:
+  /// **'No space left. Agents can’t work.'**
+  String get serverSpaceFull;
+
+  /// No description provided for @serverSpaceUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone does not tell'**
+  String get serverSpaceUnknown;
 
   /// No description provided for @servicesTitle.
   ///
@@ -15381,6 +16017,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'{count, plural, one{{count} machine} other{{count} machines}}'**
   String settingsMachinesCount(int count);
+
+  /// Header of the last group of the settings: computers and servers whose agents this app can use too, and what they may use on this phone
+  ///
+  /// In en, this message translates to:
+  /// **'Other machines'**
+  String get settingsOtherMachines;
 
   /// No description provided for @settingsThisPhone.
   ///
@@ -16609,7 +17251,7 @@ abstract class Words {
   /// No description provided for @settingsHelpNoticeApple.
   ///
   /// In en, this message translates to:
-  /// **'Notifications have to be allowed for the app. iPhone doesn’t let apps stay connected in the background, so agents on this phone answer while the app is open. For agents that run all the time, connect a computer.'**
+  /// **'Notifications have to be allowed for the app. iPhone doesn’t let apps stay connected in the background, so agents on this phone answer while the app is open. On a charger, server mode keeps them awake.'**
   String get settingsHelpNoticeApple;
 
   /// No description provided for @settingsHelpNoticeDo.
@@ -17950,41 +18592,35 @@ abstract class Words {
   /// **'{agent} sees what you do here and stays signed in where you sign in'**
   String webShared(String agent);
 
-  /// The first sentence of the app. Three buttons below it answer the question
+  /// The first sentence of the app
   ///
   /// In en, this message translates to:
-  /// **'Where does your agent live?'**
+  /// **'An AI agent that lives on your phone'**
   String get welcomeTitle;
 
-  /// Below the question where the agent lives. Says to somebody who has never heard of agents what one is
+  /// Below welcomeTitle. “It” is the agent. Says to somebody who has never heard of agents what one is
   ///
   /// In en, this message translates to:
-  /// **'An agent is an AI assistant. It remembers what matters to you, uses your tools and gets things done.'**
+  /// **'It remembers what matters to you, uses your tools and gets things done. This phone is its server, so you can write to it here and in your messengers.'**
   String get welcomeAbout;
 
-  /// No description provided for @welcomeOnPhone.
+  /// The main button of the first page
   ///
   /// In en, this message translates to:
-  /// **'On this phone'**
-  String get welcomeOnPhone;
+  /// **'Set up this phone'**
+  String get welcomeSetUp;
 
-  /// No description provided for @welcomeOnPhoneAbout.
+  /// Small line below the button welcomeSetUp
   ///
   /// In en, this message translates to:
-  /// **'With an AI account. Some are free.'**
-  String get welcomeOnPhoneAbout;
+  /// **'You need an AI account. Some are free.'**
+  String get welcomeSetUpAbout;
 
-  /// No description provided for @welcomeOnComputer.
+  /// Small button on the first page, for people whose agents already run on another machine. Hermes and OpenClaw are programs
   ///
   /// In en, this message translates to:
-  /// **'On my computer or server'**
-  String get welcomeOnComputer;
-
-  /// No description provided for @welcomeOnComputerAbout.
-  ///
-  /// In en, this message translates to:
-  /// **'With Hermes Agent or OpenClaw.'**
-  String get welcomeOnComputerAbout;
+  /// **'I have a Hermes or OpenClaw server'**
+  String get welcomeHaveServer;
 
   /// No description provided for @welcomeLookAround.
   ///
@@ -18094,11 +18730,77 @@ abstract class Words {
   /// **'You have a dry sense of humor and enjoy your work. One light remark is enough, never at the cost of the user or of the answer, and none at all when something is serious.'**
   String get welcomeSoulWitty;
 
-  /// No description provided for @welcomeStart.
+  /// Button that leads to the next page of the first start
   ///
   /// In en, this message translates to:
-  /// **'Start chatting'**
-  String get welcomeStart;
+  /// **'Continue'**
+  String get welcomeNext;
+
+  /// Title of a page of the first start, after the agent got its name
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone is now a server'**
+  String get welcomeServer;
+
+  /// Below welcomeServer, on Android
+  ///
+  /// In en, this message translates to:
+  /// **'Your agent lives here and answers at any time, also while the app is closed. Keep the phone online, and on a charger if you can.'**
+  String get welcomeServerAbout;
+
+  /// Below welcomeServer, on an iPhone. Quotes serverMode
+  ///
+  /// In en, this message translates to:
+  /// **'Your agent lives here and answers while the app is open. Server mode keeps it open, on a phone that stays on a charger.'**
+  String get welcomeServerAboutApple;
+
+  /// No description provided for @welcomeServerNotices.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get welcomeServerNotices;
+
+  /// No description provided for @welcomeServerNoticesWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Your agent can ask you, and you hear when something is wrong. Tap to allow them.'**
+  String get welcomeServerNoticesWhy;
+
+  /// No description provided for @welcomeServerBattery.
+  ///
+  /// In en, this message translates to:
+  /// **'Run in the background'**
+  String get welcomeServerBattery;
+
+  /// No description provided for @welcomeServerBatteryWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Android would slow the app down to save battery. Tap to allow it.'**
+  String get welcomeServerBatteryWhy;
+
+  /// Below welcomeServerNotices or welcomeServerBattery, when nothing is left to do
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed'**
+  String get welcomeServerAllowed;
+
+  /// Title of the last page of the first start, above a list of messengers. “It” is the agent
+  ///
+  /// In en, this message translates to:
+  /// **'Where do you want to write to it?'**
+  String get welcomeWrite;
+
+  /// Quotes appServer
+  ///
+  /// In en, this message translates to:
+  /// **'Use a messenger you already have. You can connect more of them later, on the page “Server”.'**
+  String get welcomeWriteAbout;
+
+  /// Button below the messengers: opens a chat with the agent in this app
+  ///
+  /// In en, this message translates to:
+  /// **'Write in the app'**
+  String get welcomeWriteHere;
 
   /// Row with the company whose models the agent uses
   ///
@@ -18196,12 +18898,6 @@ abstract class Words {
   /// **'The data of the old version is still on this phone. You can delete it in the settings, under “Storage and backup”.'**
   String get welcomeMovedOld;
 
-  /// No description provided for @welcomeMovedGo.
-  ///
-  /// In en, this message translates to:
-  /// **'Go to your chats'**
-  String get welcomeMovedGo;
-
   /// No description provided for @welcomeBroken.
   ///
   /// In en, this message translates to:
@@ -18231,12 +18927,6 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Get help'**
   String get welcomeBrokenHelp;
-
-  /// No description provided for @welcomeBrokenOther.
-  ///
-  /// In en, this message translates to:
-  /// **'Use an agent on another machine'**
-  String get welcomeBrokenOther;
 
   /// One of several notes after the old data was moved: a title, and below it the key with About, Copy or Lost. All keys with Note are of this kind
   ///
@@ -18478,10 +19168,10 @@ abstract class Words {
   /// **'Other devices can’t reach your agents for now'**
   String get welcomeNoteReach;
 
-  /// Quotes settingsThisPhone
+  /// Quotes appServer and serverConnections
   ///
   /// In en, this message translates to:
-  /// **'Allow it in the settings, under “This phone”.'**
+  /// **'Allow it on the page “Server”, under “Apps and computers”.'**
   String get welcomeNoteReachAbout;
 
   /// No description provided for @welcomeNoteSearch.

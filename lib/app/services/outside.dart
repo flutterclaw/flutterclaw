@@ -38,6 +38,9 @@ abstract interface class Outside {
   /// gone before that. Null while its service does not run, and on iOS.
   Future<ServiceRun?> serviceRun();
 
+  /// Keeps the screen from turning off by itself, for as long as the app is open.
+  Future<void> keepScreenOn({required bool isOn});
+
   /// Pictures and videos from the library. Empty when the user chooses none.
   ///
   /// If the system ends the app in the meantime, [lostPictures] has them for

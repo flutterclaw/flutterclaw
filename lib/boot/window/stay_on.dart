@@ -4,7 +4,7 @@ import 'package:fc_client/fc_client.dart' show Trouble;
 import 'package:fc_design/fc_design.dart' show showFcConfirm;
 import 'package:logging/logging.dart';
 
-import '../../app/state/preferences.dart' show Preference, Preferences;
+import '../../app/state/preferences.dart' show Preferences;
 import '../../host/phone_host.dart' show Availability;
 import '../../local/this_phone.dart' show PhoneReady;
 import '../core/app_core.dart';
@@ -22,14 +22,9 @@ final class StayOn {
 
   static const Duration pause = Duration(days: 14);
 
-  /// When the user was asked, in milliseconds. Null when they were not, or may
-  /// be asked again.
-  static Preference<String?> askedIn(Preferences preferences) =>
-      preferences.text('boot.askedToStayOn');
-
   /// The agents were gone because Android wanted it so.
   static void wasEnded(Preferences preferences, DateTime now) {
-    final asked = askedIn(preferences);
+    final asked = preferences.askedToStayOn;
     final at = int.tryParse(asked.value ?? '');
     if (at == null) return;
     final since = now.difference(DateTime.fromMillisecondsSinceEpoch(at));
@@ -56,7 +51,7 @@ final class StayOn {
 
   bool get _isRightMoment {
     final preferences = _core.preferences;
-    return askedIn(preferences).value == null &&
+    return preferences.askedToStayOn.value == null &&
         preferences.isWelcomed.value &&
         _core.works.isVisible.value &&
         _core.lock.isOpen &&
@@ -81,7 +76,8 @@ final class StayOn {
       if (isFree != false || _isClosed || !_isRightMoment) return;
       final context = _core.navigator.state?.context;
       if (context == null || !context.mounted) return;
-      askedIn(_core.preferences).value = '${_now().millisecondsSinceEpoch}';
+      _core.preferences.askedToStayOn.value =
+          '${_now().millisecondsSinceEpoch}';
       final words = _core.host.words;
       final wants = await showFcConfirm(
         context,

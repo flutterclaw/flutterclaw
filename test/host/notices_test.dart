@@ -975,7 +975,7 @@ void main() {
   test('a load from another version opens the inbox', () {
     for (final text in ['', '{', '[]', '{"to":7}', '{"chat":["a"]}']) {
       final load = NoticeLoad.decode(text);
-      expect(load.place.destination, Destination.inbox);
+      expect(load.place, Place.inbox);
       expect(load.chat, isNull);
     }
   });
@@ -1130,7 +1130,7 @@ void main() {
     office.phone.shown['a'] = _tap(NoticeLoad.inbox);
     office.phone.open('a');
     await pumpEventQueue();
-    expect((await office.center.opened.first).destination, Destination.inbox);
+    expect(await office.center.opened.first, Place.inbox);
     expect(NoticeOpened(id: '', payload: ''), isNotNull);
   });
 }

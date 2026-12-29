@@ -1092,7 +1092,6 @@
   "Is this you?": "Bist du das?",
   "This request has expired. Start again from your app.": "Diese Anfrage ist abgelaufen. Beginne erneut in deiner App.",
   "This is {device}": "Das ist {device}",
-  "A FlutterClaw agent lives on this phone. To talk to it, add this address as a machine in Hermes Desktop, or open Machines in FlutterClaw to connect another app.": "Auf diesem Telefon lebt ein FlutterClaw-Agent. Um mit ihm zu sprechen, füge diese Adresse in Hermes Desktop als Machine hinzu oder öffne „Rechner“ in FlutterClaw, um eine andere App zu verbinden.",
   "{browser} on {system}": "{browser} unter {system}",
   "Answer": "Antwort",
   "A FlutterClaw agent lives on this phone and speaks the OpenClaw protocol. To use it, add this address to your OpenClaw app and accept the device on the phone.": "Auf diesem Telefon lebt ein FlutterClaw-Agent, der das OpenClaw-Protokoll spricht. Um ihn zu nutzen, füge diese Adresse deiner OpenClaw-App hinzu und bestätige das Gerät auf dem Telefon.",

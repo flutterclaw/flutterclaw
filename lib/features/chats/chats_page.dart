@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../app/agent_look.dart';
 import '../../app/navigation/app_navigator.dart';
+import '../../app/needs_you.dart';
 import '../../app/parts/agent_sheet.dart';
 import '../../app/parts/home_bar.dart';
 import '../../app/parts/link_line.dart';
@@ -36,6 +37,7 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
   Widget build(BuildContext context) {
     final words = context.words;
     final machines = MachineSwitch.watch(context, ref);
+    final waiting = ref.watch(needsProvider).watch(context).length;
     final agents = [
       for (final machine in machines.machines)
         ...machine.agents.all.watch(context),
@@ -66,6 +68,13 @@ class _ChatsPageState extends ConsumerState<ChatsPage> {
                 icon: FcIcon.newChat,
                 onPressed: () => startChat(context, ref, agent: choice.agent),
               ),
+            FcBarItem(
+              id: 'inbox',
+              label: words.appInbox,
+              icon: FcIcon.inbox,
+              badge: waiting,
+              onPressed: () => context.open(const InboxSpot()),
+            ),
             FcBarItem(
               id: 'filter',
               label: words.chatsFilter,

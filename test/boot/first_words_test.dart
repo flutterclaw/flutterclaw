@@ -64,7 +64,7 @@ void main() {
 
   test('who said no is asked again only when Android has ended the agents', () {
     final preferences = Preferences.inMemory();
-    final asked = StayOn.askedIn(preferences);
+    final asked = preferences.askedToStayOn;
     final now = DateTime(2027, 1, 4);
     asked.value = '${now.millisecondsSinceEpoch}';
     StayOn.wasEnded(preferences, now.add(const Duration(days: 13)));

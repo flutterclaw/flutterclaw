@@ -114,6 +114,24 @@ tap Inbox
 see wants to sign in
 shot inbox
 
+chapter server
+open
+tap Server
+see Messengers
+shot server
+phone: drag up
+# In a wide window the page stands on the left.
+ios: tablet: drag up Server mode
+android: tablet: drag up Only while charging
+tablet: drag up Connect a messenger
+shot server-more
+tablet: drag up Reachable in your network
+tablet: drag up Activity
+tablet: drag up Used today
+tap Test the server
+see Test again
+shot server-test
+
 chapter routines
 open
 tap Routines
@@ -135,14 +153,17 @@ shot agent
 chapter machines
 open
 tap Settings
-see Machines
+see Models and accounts
 shot settings
-drag up
+phone: drag up
+tablet: drag up Privacy
+see Machines
 shot settings-end
 
 chapter machine
 open
 tap Settings
+tablet: drag up Privacy
 tap Machines
 see Home server
 shot machines
@@ -166,8 +187,8 @@ ios: shot search
 
 chapter welcome
 open welcome
-see Where does your agent live?
+see Set up this phone
 shot welcome
-tap On this phone
+tap Set up this phone
 see Connect an account
 shot welcome-account

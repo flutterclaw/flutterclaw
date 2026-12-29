@@ -58,7 +58,6 @@
   "@lendingEveryAgent": {
     "description": "A row that stands for every agent of an OpenClaw machine"
   },
-  "lendingNobodyText": "Connect a Hermes or OpenClaw machine, and decide here what its agents may use on this phone.",
   "lendingAddMachine": "Connect a machine",
   "lendingHistory": "History",
   "@lendingHistory": {

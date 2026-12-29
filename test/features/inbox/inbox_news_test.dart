@@ -76,11 +76,11 @@ void main() {
     testWidgets('is not told while nobody looks', (tester) async {
       app().machine.asks.value = [ask('one'), ask('two')];
       await open(tester);
-      app().navigator.select(Destination.chats);
+      app().navigator.select(Destination.agents);
       await tester.rest();
       app().machine.asks.value = [ask('two')];
       await tester.rest();
-      app().navigator.select(Destination.inbox);
+      app().navigator.select(Destination.chats);
       await tester.rest();
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       app().machine.asks.value = const [];
@@ -187,7 +187,8 @@ void main() {
       expect(find.text('Berlin trip'), findsOne);
       await tester.tap(find.text('Berlin trip'));
       await tester.rest();
-      expect(app().navigator.place.trails[Destination.inbox], [
+      expect(app().navigator.place.trails[Destination.chats], [
+        const InboxSpot(),
         ChatSpot(chat.ref),
       ]);
     });
@@ -224,10 +225,10 @@ void main() {
       await tester.rest();
       expect(heard(), ['Molty wants to run a command']);
       // Away and back: nothing came while the user was here.
-      app().navigator.select(Destination.chats);
+      app().navigator.select(Destination.agents);
       await tester.rest();
       app().machine.asks.value = [ask('one'), ask('two'), ask('three')];
-      app().navigator.select(Destination.inbox);
+      app().navigator.select(Destination.chats);
       await tester.rest();
       expect(heard(), isEmpty);
     });
@@ -271,7 +272,7 @@ void main() {
   group('updates', () {
     testWidgets('are not followed while nobody looks', (tester) async {
       await open(tester);
-      app().navigator.select(Destination.chats);
+      app().navigator.select(Destination.agents);
       await tester.pumpAndSettle();
       final routines = app().machine.routines!;
       routines.all.value = [
@@ -288,7 +289,7 @@ void main() {
       ];
       await tester.pump(Duration.zero);
       expect(tester.binding.hasScheduledFrame, isFalse);
-      app().navigator.select(Destination.inbox);
+      app().navigator.select(Destination.chats);
       await tester.rest();
       expect(find.text('Renamed'), findsWidgets);
     });
@@ -405,7 +406,7 @@ void main() {
   });
 }
 
-const _inbox = Place(destination: Destination.inbox);
+const _inbox = Place.inbox;
 
 /// High enough for everything.
 const _tall = FcLook(DesignLanguage.material, size: Size(412, 2400));

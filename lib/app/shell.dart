@@ -53,13 +53,13 @@ class _AppShellState extends ConsumerState<AppShell> {
               id: destination.name,
               label: words.appChats,
               icon: FcIcon.chats,
-            ),
-            Destination.inbox => FcDestination(
-              id: destination.name,
-              label: words.appInbox,
-              icon: FcIcon.inbox,
               badge: waiting,
               badgeLabel: words.appInboxBadge(waiting),
+            ),
+            Destination.server => FcDestination(
+              id: destination.name,
+              label: words.appServer,
+              icon: FcIcon.server,
             ),
             Destination.routines => FcDestination(
               id: destination.name,
@@ -182,8 +182,11 @@ class _Beside extends ConsumerWidget {
     final agent = watchUsualAgent(context, ref);
     // The same ground as the list next to it.
     final grouped = switch (destination) {
-      Destination.chats || Destination.inbox => false,
-      Destination.routines || Destination.agents || Destination.search => true,
+      Destination.chats => false,
+      Destination.server ||
+      Destination.routines ||
+      Destination.agents ||
+      Destination.search => true,
     };
     return StandIn(
       from: Standing.inDestination(destination, 0),
@@ -195,20 +198,21 @@ class _Beside extends ConsumerWidget {
           agent.machineId,
           agent.id,
         ),
+        (Destination.server, _) => ConnectionsSpot.new,
         _ => null,
       },
       grouped: grouped,
       nothing: _NothingOpen(
         switch (destination) {
           Destination.chats => words.appNothingOpenChats,
-          Destination.inbox => words.appNothingOpenInbox,
+          Destination.server => words.appNothingOpenServer,
           Destination.routines => words.appNothingOpenRoutines,
           Destination.agents => words.appNothingOpenAgents,
           Destination.search => words.appNothingOpenSearch,
         },
         switch (destination) {
           Destination.chats => FcIcon.chats,
-          Destination.inbox => FcIcon.inbox,
+          Destination.server => FcIcon.server,
           Destination.routines => FcIcon.routines,
           Destination.agents => FcIcon.agents,
           Destination.search => FcIcon.search,

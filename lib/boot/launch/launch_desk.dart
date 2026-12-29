@@ -121,7 +121,7 @@ final class LaunchDesk {
           await _startChat(launch.agentId);
         }
       case NativeLaunchKind.inbox:
-        _navigator.go(Destination.inbox);
+        _navigator.go(Destination.chats, const [InboxSpot()]);
       case NativeLaunchKind.routine:
         _navigator.go(Destination.routines, [
           if (_split(launch.targetId, 2) case [final machine, final id])

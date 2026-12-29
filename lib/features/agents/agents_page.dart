@@ -76,18 +76,6 @@ class _AgentsPageState extends ConsumerState<AgentsPage> {
             chats: _chats,
             isAlone: isAlone,
           ),
-        SliverToBoxAdapter(
-          child: FcSection(
-            footer: isAlone ? words.agentsConnectMore : null,
-            children: [
-              FcRow(
-                icon: FcIcon.computer,
-                title: words.agentsConnect,
-                onTap: () => context.cover(const AddMachineCover()),
-              ),
-            ],
-          ),
-        ),
       ],
     );
   }

@@ -1075,13 +1075,6 @@ class WordsEs extends Words {
   String get agentsUnknown => 'Aún no se sabe nada';
 
   @override
-  String get agentsConnect => 'Conectar un equipo o servidor';
-
-  @override
-  String get agentsConnectMore =>
-      'Los agentes de Hermes y OpenClaw aparecen aquí, junto a los de este teléfono.';
-
-  @override
   String get agentsPhoneOffline => 'Este teléfono no tiene conexión.';
 
   @override
@@ -2238,6 +2231,9 @@ class WordsEs extends Words {
   String get appChats => 'Chats';
 
   @override
+  String get appServer => 'Server';
+
+  @override
   String get appInbox => 'Bandeja';
 
   @override
@@ -2296,8 +2292,7 @@ class WordsEs extends Words {
   String get appNothingOpenChats => 'Elige un chat o empieza uno nuevo.';
 
   @override
-  String get appNothingOpenInbox =>
-      'Elige algo para ver el chat al que pertenece.';
+  String get appNothingOpenServer => 'Choose what you want to see.';
 
   @override
   String get appNothingOpenRoutines => 'Elige una rutina.';
@@ -6238,10 +6233,6 @@ class WordsEs extends Words {
   String get lendingEveryAgent => 'Todos sus agentes';
 
   @override
-  String get lendingNobodyText =>
-      'Conecta un equipo con Hermes u OpenClaw y decide aquí qué pueden usar sus agentes en este teléfono.';
-
-  @override
   String get lendingAddMachine => 'Conectar un equipo';
 
   @override
@@ -7312,40 +7303,12 @@ class WordsEs extends Words {
   String get phoneWithoutOldGo => 'Empezar';
 
   @override
-  String phoneAndroid(String version) {
-    return 'Android $version';
-  }
-
-  @override
-  String phoneIos(String version) {
-    return 'iOS $version';
-  }
-
-  @override
   String phoneAppVersion(String version, String build) {
     return 'FlutterClaw $version ($build)';
   }
 
   @override
-  String get phoneOutside => 'Desde fuera';
-
-  @override
   String get phoneWho => 'Quién tiene acceso';
-
-  @override
-  String get phoneWhoHere => 'Solo este teléfono';
-
-  @override
-  String phoneWhoNetwork(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Misma red · $count con acceso',
-      one: 'Misma red · 1 con acceso',
-      zero: 'Misma red · nadie aún',
-    );
-    return '$_temp0';
-  }
 
   @override
   String phoneWaiting(int count) {
@@ -7357,27 +7320,6 @@ class WordsEs extends Words {
     );
     return '$_temp0';
   }
-
-  @override
-  String get phoneChannels => 'Mensajería';
-
-  @override
-  String get phoneChannelsNone =>
-      'Habla con tus agentes por Telegram, Signal y otras apps';
-
-  @override
-  String phoneChannelsOn(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count conectadas',
-      one: '1 conectada',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get phoneChannelsProblem => 'Una app requiere atención';
 
   @override
   String get phoneForAgents => 'Para tus agentes';
@@ -7913,9 +7855,6 @@ class WordsEs extends Words {
   String get phoneLinux => 'Linux';
 
   @override
-  String get phoneBackground => 'En segundo plano';
-
-  @override
   String get phoneBattery => 'Uso de batería';
 
   @override
@@ -7942,10 +7881,6 @@ class WordsEs extends Words {
   String phoneStoppedSystem(String when) {
     return '$when. Android cerró la app sin dar una razón.';
   }
-
-  @override
-  String get phoneBackgroundHow =>
-      'Abre la configuración de la app, elige Batería y luego Sin restricciones. En algunos teléfonos tiene otro nombre.';
 
   @override
   String get phoneSaving => 'Los agentes ahorran batería';
@@ -9322,6 +9257,471 @@ class WordsEs extends Words {
       'versión, licencias, código abierto, código fuente, aviso legal, actualización';
 
   @override
+  String get serverOn => 'On';
+
+  @override
+  String get serverOff => 'Off';
+
+  @override
+  String get serverWaitsForCharger => 'Waits for the charger';
+
+  @override
+  String get serverNotRunning => 'Not running';
+
+  @override
+  String get serverWhileOpen => 'On while the app is open';
+
+  @override
+  String get serverSwitch => 'Answer all the time';
+
+  @override
+  String get serverSwitchOn =>
+      'Your agents work also when the app is closed and the screen is off. Android shows a notification for that.';
+
+  @override
+  String get serverSwitchOff =>
+      'Your agents answer only while the app is open.';
+
+  @override
+  String get serverCharging => 'Only while charging';
+
+  @override
+  String get serverChargingWhy =>
+      'Without the charger, agents answer only while the app is open.';
+
+  @override
+  String serverSince(String time) {
+    return 'On since $time';
+  }
+
+  @override
+  String serverSinceBy(String time, String reason) {
+    return 'On since $time. $reason';
+  }
+
+  @override
+  String get serverStartedPhone => 'The phone was turned on then.';
+
+  @override
+  String get serverStartedUpdate => 'The app was updated then.';
+
+  @override
+  String get serverStartedCharger => 'The charger was connected then.';
+
+  @override
+  String get serverStartedRecovery =>
+      'The app had stopped and came back by itself.';
+
+  @override
+  String get serverStartedSystem =>
+      'Android had ended it and started it again.';
+
+  @override
+  String get serverApple =>
+      'iPhone lets no app work in the background for long. Agents here answer while the app is open. Messages that arrive in the meantime are answered when you open it.';
+
+  @override
+  String get serverMode => 'Server mode';
+
+  @override
+  String get serverModeWhy =>
+      'Keeps the app open on a charger, so that your agents always answer.';
+
+  @override
+  String get serverModeOn => 'Your agents answer';
+
+  @override
+  String get serverModeWait => 'Your agents don’t answer now';
+
+  @override
+  String serverModeLinks(String names) {
+    return 'Connected: $names';
+  }
+
+  @override
+  String get serverModeNoLinks => 'No messenger is connected';
+
+  @override
+  String get serverModeHow =>
+      'Leave the phone on a charger, with this page open. Turn the brightness down: a dark screen needs little power.';
+
+  @override
+  String get serverModeCharge => 'Not charging';
+
+  @override
+  String get serverModeEnd => 'End server mode';
+
+  @override
+  String get serverNeedsYou => 'Needs you';
+
+  @override
+  String serverRequests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count requests wait for you',
+      one: '1 request waits for you',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get serverRequestsWhy => 'Answer them in the inbox';
+
+  @override
+  String get serverBatteryHeld => 'Android slows this app down';
+
+  @override
+  String get serverBatteryHeldWhy =>
+      'Messages can arrive late. Allow the app to run in the background.';
+
+  @override
+  String serverMessengerProblem(String name) {
+    return '$name needs attention';
+  }
+
+  @override
+  String get serverMessengerProblemWhy =>
+      'Something there does not work. See what to do.';
+
+  @override
+  String get serverMessengers => 'Messengers';
+
+  @override
+  String get serverMessengersWhy =>
+      'Write to your agents from an app you use every day.';
+
+  @override
+  String get serverConnect => 'Connect a messenger';
+
+  @override
+  String serverConnectWhy(String names) {
+    return '$names and others';
+  }
+
+  @override
+  String serverConnectLast(String names) {
+    return 'Connect $names';
+  }
+
+  @override
+  String serverFacts(String first, String second) {
+    return '$first · $second';
+  }
+
+  @override
+  String get serverConnections => 'Apps and computers';
+
+  @override
+  String get serverLan => 'Reachable in your network';
+
+  @override
+  String get serverLanWhy =>
+      'Apps of Hermes and OpenClaw can sign in. You accept each one here.';
+
+  @override
+  String get serverAddress => 'Address';
+
+  @override
+  String get serverAddressCopy => 'Copy the address';
+
+  @override
+  String get serverWho => 'Who has access';
+
+  @override
+  String get serverWhoNone => 'Nobody yet';
+
+  @override
+  String serverWhoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count have access',
+      one: '1 has access',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String serverWhoOnline(String access, int count) {
+    return '$access · $count connected now';
+  }
+
+  @override
+  String get serverActivity => 'Activity';
+
+  @override
+  String get serverActivityNone => 'Nothing yet';
+
+  @override
+  String get serverActivityNoneWhy =>
+      'What your agents do on this phone appears here.';
+
+  @override
+  String serverNext(String name) {
+    return 'Next: $name';
+  }
+
+  @override
+  String get serverToday => 'Used today';
+
+  @override
+  String get serverTodayNone => 'Nothing yet today';
+
+  @override
+  String get serverPower => 'Power';
+
+  @override
+  String serverBatteryAt(String percent) {
+    return 'Battery at $percent';
+  }
+
+  @override
+  String serverChargingAt(String percent) {
+    return 'Charging, $percent';
+  }
+
+  @override
+  String get serverBatteryFull => 'Full, on the charger';
+
+  @override
+  String get serverChargerBest => 'A server is best left on a charger';
+
+  @override
+  String get serverHot =>
+      'The phone is hot. Give it air, and take it out of its case.';
+
+  @override
+  String get serverReliability => 'When the screen is off';
+
+  @override
+  String get serverAdvice => 'A phone that stays plugged in';
+
+  @override
+  String get serverAdviceWhy => 'How the battery stays healthy';
+
+  @override
+  String get serverAdviceLimit => 'Limit the charge';
+
+  @override
+  String get serverAdviceLimitWhy =>
+      'In the battery settings, choose to stop at 80 %. Many phones have this, under a name such as “Battery protection”.';
+
+  @override
+  String get serverAdviceAir => 'Keep it cool';
+
+  @override
+  String get serverAdviceAirWhy =>
+      'Without a case, not in the sun, and not under a pillow. A hot phone slows down, and your agents wait.';
+
+  @override
+  String get serverAdvicePlug => 'Use a good charger';
+
+  @override
+  String get serverAdvicePlugWhy =>
+      'The one that came with the phone, or a slow one. Fast charging makes it warm.';
+
+  @override
+  String get serverAdviceUpdate => 'Look at it now and then';
+
+  @override
+  String get serverAdviceUpdateWhy =>
+      'After a restart, some phones start no app before somebody has unlocked them once.';
+
+  @override
+  String get serverTest => 'Test the server';
+
+  @override
+  String get serverTestWhy =>
+      'Looks whether everything works, and helps where it does not';
+
+  @override
+  String get serverTestAgain => 'Test again';
+
+  @override
+  String get serverTestRunning => 'Looking…';
+
+  @override
+  String get serverTestFine => 'Everything works';
+
+  @override
+  String serverTestProblems(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count things to mend',
+      one: '1 thing to mend',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get serverTestFineWhy => 'Others can reach your agents on this phone.';
+
+  @override
+  String get serverTestProblemsWhy => 'Tap a line to mend it.';
+
+  @override
+  String get serverCheckRunning => 'Runs in the background';
+
+  @override
+  String get serverCheckAccount => 'AI account';
+
+  @override
+  String get serverCheckMessengers => 'Messengers';
+
+  @override
+  String get serverCheckGateway => 'Address in your network';
+
+  @override
+  String get serverCheckBattery => 'Battery use';
+
+  @override
+  String get serverCheckNotices => 'Notifications';
+
+  @override
+  String get serverCheckPulse => 'Wakes up by itself';
+
+  @override
+  String get serverCheckSpace => 'Free space';
+
+  @override
+  String serverRunSince(String time) {
+    return 'Since $time';
+  }
+
+  @override
+  String get serverRunCharger => 'Starts when the phone is on a charger';
+
+  @override
+  String get serverRunOff =>
+      'Turned off. Agents answer only while the app is open.';
+
+  @override
+  String get serverRunNot =>
+      'It should run and does not. Android may have stopped it.';
+
+  @override
+  String get serverRunApple =>
+      'iPhone lets agents work only while the app is open. Server mode keeps it open.';
+
+  @override
+  String serverAccountFine(String names) {
+    return '$names answers';
+  }
+
+  @override
+  String get serverAccountNone =>
+      'No account yet. Agents can’t answer without one.';
+
+  @override
+  String serverAccountRefused(String name) {
+    return '$name does not accept the account';
+  }
+
+  @override
+  String serverAccountGone(String name) {
+    return '$name can’t be reached now';
+  }
+
+  @override
+  String serverLinksFine(String names) {
+    return '$names connected';
+  }
+
+  @override
+  String serverLinksGaps(String names, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count times',
+      one: 'once',
+    );
+    return '$names connected. Lost and found again in the last day: $_temp0.';
+  }
+
+  @override
+  String get serverLinksNone => 'None connected yet';
+
+  @override
+  String serverLinksLost(String name) {
+    return '$name is not connected now. The phone keeps trying.';
+  }
+
+  @override
+  String serverLinksBroken(String name) {
+    return '$name needs attention';
+  }
+
+  @override
+  String serverGatewayFine(String address) {
+    return 'Answers at $address';
+  }
+
+  @override
+  String get serverGatewayHere => 'Answers, but only on this phone';
+
+  @override
+  String get serverGatewayOff => 'Turned off';
+
+  @override
+  String get serverGatewayAlone => 'No Wi-Fi or VPN, so nobody can connect';
+
+  @override
+  String serverGatewayPort(int port) {
+    return 'Another app uses port $port';
+  }
+
+  @override
+  String serverGatewayDead(String address) {
+    return 'Nothing answers at $address';
+  }
+
+  @override
+  String get serverBatteryFree => 'Android lets the app work';
+
+  @override
+  String get serverNoticesFine => 'Allowed';
+
+  @override
+  String get serverNoticesOff =>
+      'Not allowed. You would not hear when an agent needs you.';
+
+  @override
+  String serverPulseFine(String time) {
+    return 'Last time: $time';
+  }
+
+  @override
+  String get serverPulseYoung => 'Not due yet';
+
+  @override
+  String serverPulseLate(String time) {
+    return 'Android does not wake the app as it should. It has not since $time.';
+  }
+
+  @override
+  String serverPulseNever(String time) {
+    return 'Android has not woken the app since $time.';
+  }
+
+  @override
+  String serverSpaceFine(String size) {
+    return '$size free';
+  }
+
+  @override
+  String serverSpaceLow(String size) {
+    return 'Only $size free';
+  }
+
+  @override
+  String get serverSpaceFull => 'No space left. Agents can’t work.';
+
+  @override
+  String get serverSpaceUnknown => 'The phone does not tell';
+
+  @override
   String get servicesTitle => 'Servicios';
 
   @override
@@ -9714,6 +10114,9 @@ class WordsEs extends Words {
     );
     return '$_temp0';
   }
+
+  @override
+  String get settingsOtherMachines => 'Other machines';
 
   @override
   String get settingsThisPhone => 'Este teléfono';
@@ -11231,16 +11634,13 @@ class WordsEs extends Words {
       'Un agente es un asistente de IA. Recuerda lo que te importa, usa tus herramientas y resuelve cosas.';
 
   @override
-  String get welcomeOnPhone => 'En este teléfono';
+  String get welcomeSetUp => 'Set up this phone';
 
   @override
-  String get welcomeOnPhoneAbout => 'Con una cuenta de IA. Algunas son gratis.';
+  String get welcomeSetUpAbout => 'You need an AI account. Some are free.';
 
   @override
-  String get welcomeOnComputer => 'En mi equipo o servidor';
-
-  @override
-  String get welcomeOnComputerAbout => 'Con Hermes Agent u OpenClaw.';
+  String get welcomeHaveServer => 'I have a Hermes or OpenClaw server';
 
   @override
   String get welcomeLookAround => 'Explorar primero';
@@ -11312,7 +11712,45 @@ class WordsEs extends Words {
       'Tienes un humor seco y disfrutas de tu trabajo. Basta un comentario ligero, nunca a costa de la persona ni de la respuesta, y ninguno cuando algo es serio.';
 
   @override
-  String get welcomeStart => 'Empezar a chatear';
+  String get welcomeNext => 'Continue';
+
+  @override
+  String get welcomeServer => 'Your phone is now a server';
+
+  @override
+  String get welcomeServerAbout =>
+      'Your agent lives here and answers at any time, also while the app is closed. Keep the phone online, and on a charger if you can.';
+
+  @override
+  String get welcomeServerAboutApple =>
+      'Your agent lives here and answers while the app is open. Server mode keeps it open, on a phone that stays on a charger.';
+
+  @override
+  String get welcomeServerNotices => 'Notifications';
+
+  @override
+  String get welcomeServerNoticesWhy =>
+      'Your agent can ask you, and you hear when something is wrong. Tap to allow them.';
+
+  @override
+  String get welcomeServerBattery => 'Run in the background';
+
+  @override
+  String get welcomeServerBatteryWhy =>
+      'Android would slow the app down to save battery. Tap to allow it.';
+
+  @override
+  String get welcomeServerAllowed => 'Allowed';
+
+  @override
+  String get welcomeWrite => 'Where do you want to write to it?';
+
+  @override
+  String get welcomeWriteAbout =>
+      'Use a messenger you already have. You can connect more of them later, on the page “Server”.';
+
+  @override
+  String get welcomeWriteHere => 'Write in the app';
 
   @override
   String get welcomeAccount => 'Proveedor de IA';
@@ -11438,9 +11876,6 @@ class WordsEs extends Words {
       'Los datos de la versión anterior siguen en este teléfono. Puedes eliminarlos en la configuración, en “Almacenamiento y copias”.';
 
   @override
-  String get welcomeMovedGo => 'Ir a tus chats';
-
-  @override
   String get welcomeBroken => 'Tus agentes no pueden iniciarse';
 
   @override
@@ -11458,9 +11893,6 @@ class WordsEs extends Words {
 
   @override
   String get welcomeBrokenHelp => 'Obtener ayuda';
-
-  @override
-  String get welcomeBrokenOther => 'Usar un agente de otro equipo';
 
   @override
   String get welcomeNoteSettings => 'No se pudieron leer algunos ajustes';

@@ -47,7 +47,7 @@ class NeedsYouLine extends ConsumerWidget {
           FcSpace.x3,
         ),
         semanticLabel: words.appInboxBadge(needs.length),
-        onTap: () => AppNavigator.of(context).select(Destination.inbox),
+        onTap: () => context.open(const InboxSpot()),
         child: Row(
           children: [
             if (faces.isEmpty)

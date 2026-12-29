@@ -7,9 +7,9 @@
 
 chapter first start
 open
-see Where does your agent live?
+see Set up this phone
 shot first-start
-tap On this phone
+tap Set up this phone
 tap Your own server
 tap Address
 ios: write http://127.0.0.1:8811/v1
@@ -21,9 +21,15 @@ write test-key
 shot account
 tap Connect
 tap Continue
-see Start chatting
+see I’m Molty
 shot agent
-tap Start chatting
+tap Continue
+see Your phone is now a server
+shot now-a-server
+tap Continue
+see Where do you want to write to it?
+shot where-to-write
+tap Write in the app
 
 chapter answer
 tap Ask Molty anything
@@ -110,10 +116,9 @@ chapter gateway
 open
 link flutterclaw://chats
 see Filter
-tap Settings
-tap This phone
-shot this-phone
-tap Who can use this phone
+tap Server
+shot server
+tap Who has access
 tap Same Wi-Fi or VPN
 see Address of this phone
 shot reach
@@ -135,9 +140,8 @@ chapter guest with another phone
 open
 link flutterclaw://chats
 see Filter
-tap Settings
-tap This phone
-tap Who can use this phone
+tap Server
+tap Who has access
 tap OpenClaw app
 see Setup code
 shot setup-code
@@ -156,8 +160,7 @@ chapter linux
 full: open
 full: link flutterclaw://chats
 full: see Filter
-full: tap Settings
-full: tap This phone
+full: tap Server
 full: tap Linux
 full: shot linux
 full: tap Install

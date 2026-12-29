@@ -4,8 +4,6 @@
   "agentsFirstMore": "यह इस फ़ोन पर रहता है और आपके लिए काम करता है",
   "agentsNone": "यहाँ कोई एजेंट नहीं",
   "agentsUnknown": "अभी कुछ पता नहीं",
-  "agentsConnect": "कंप्यूटर या सर्वर कनेक्ट करें",
-  "agentsConnectMore": "Hermes और OpenClaw के एजेंट, इस फ़ोन के एजेंटों के साथ यहाँ दिखते हैं।",
   "agentsPhoneOffline": "यह फ़ोन ऑफ़लाइन है।",
   "agentsWaiting": "आपकी ज़रूरत है",
   "agentsWaitingIn": "आपकी ज़रूरत: “{chat}”",

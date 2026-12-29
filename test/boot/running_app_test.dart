@@ -177,9 +177,7 @@ void main() {
     final app = await phone.open();
     expect(app.navigator.place.covers, [const WelcomeCover()]);
     app.preferences.isWelcomed.value = true;
-    await eventually(
-      () => app.navigator.place.destination == Destination.inbox,
-    );
+    await eventually(() => app.navigator.place == Place.inbox);
   });
 
   test('a server that nobody looks at gets its agents back', () async {

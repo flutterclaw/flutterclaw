@@ -11,7 +11,7 @@
   "@phoneMovingIn": {
     "description": "State of this phone while the agents and chats of the old version are moved to the new one"
   },
-  "phoneMovingInWhy": "{percent} done. Keep the app open. You can use other machines in the meantime.",
+  "phoneMovingInWhy": "{percent} done. Keep the app open.",
   "@phoneMovingInWhy": {
     "placeholders": {
       "percent": {
@@ -48,22 +48,6 @@
   "@phoneWithoutOldGo": {
     "description": "Button: starts with new agents"
   },
-  "phoneAndroid": "Android {version}",
-  "@phoneAndroid": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "phoneIos": "iOS {version}",
-  "@phoneIos": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
   "phoneAppVersion": "FlutterClaw {version} ({build})",
   "@phoneAppVersion": {
     "description": "build is a number",
@@ -76,22 +60,9 @@
       }
     }
   },
-  "phoneOutside": "From outside",
-  "@phoneOutside": {
-    "description": "Header above who can use the agents of this phone from elsewhere"
-  },
   "phoneWho": "Who can use this phone",
   "@phoneWho": {
     "description": "Title of the page with apps and computers that may connect to this phone"
-  },
-  "phoneWhoHere": "Only this phone",
-  "phoneWhoNetwork": "{count, plural, =0{Same network · nobody yet} one{Same network · 1 has access} other{Same network · {count} have access}}",
-  "@phoneWhoNetwork": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
   },
   "phoneWaiting": "{count, plural, one{1 request waits} other{{count} requests wait}}",
   "@phoneWaiting": {
@@ -102,21 +73,6 @@
       }
     }
   },
-  "phoneChannels": "Messengers",
-  "@phoneChannels": {
-    "description": "Telegram, Signal and so on, through which people write to the agents"
-  },
-  "phoneChannelsNone": "Reach your agents through Telegram, Signal and others",
-  "phoneChannelsOn": "{count, plural, one{1 connected} other{{count} connected}}",
-  "@phoneChannelsOn": {
-    "description": "How many messengers are connected",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "phoneChannelsProblem": "One of them needs attention",
   "phoneForAgents": "For your agents",
   "@phoneForAgents": {
     "description": "Header above what the agents of this phone can use"
@@ -537,10 +493,6 @@
     "description": "Label of a fact, with a date: when the app was last connected"
   },
   "phoneLinux": "Linux",
-  "phoneBackground": "In the background",
-  "@phoneBackground": {
-    "description": "Header of a section on the page of this phone"
-  },
   "phoneBattery": "Battery use",
   "@phoneBattery": {
     "description": "Row that opens the settings of Android"
@@ -571,10 +523,6 @@
   "@phoneStoppedSystem": {
     "description": "Why agents were stopped. Below phoneStopped",
     "placeholders": {"when": {"type": "String", "example": "Today, 14:02"}}
-  },
-  "phoneBackgroundHow": "Tap it and allow FlutterClaw to go on. If a page of the settings opens instead, choose Unrestricted there. Some phones name it differently.",
-  "@phoneBackgroundHow": {
-    "description": "Below the row for battery use"
   },
   "phoneSaving": "The agents save battery",
   "@phoneSaving": {
@@ -675,15 +623,15 @@
   },
   "phoneLinuxFilesStay": "The files on the pages of your agents are not part of it.",
   "phoneLinuxNotHere": "Not on iPhone and iPad",
-  "phoneLinuxNotHereWhy": "iOS does not let apps run other programs. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.",
+  "phoneLinuxNotHereWhy": "iOS does not let apps run other programs. Your agents work with files, the web and everything else without them.",
   "phoneLinuxCannot": "Not on this phone",
   "@phoneLinuxCannot": {
     "description": "An Android phone that cannot run Linux"
   },
-  "phoneLinuxCannotWhy": "This phone can’t run it. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.",
+  "phoneLinuxCannotWhy": "This phone can’t run it. Your agents work with files, the web and everything else without it.",
   "phoneLinuxLeftOut": "Not in the app from Google Play",
   "@phoneLinuxLeftOut": {
     "description": "The app from Google Play comes without Linux, although the phone could run it"
   },
-  "phoneLinuxLeftOutWhy": "Google Play doesn’t let an app run programs that don’t come with it. Connect a computer with Hermes or OpenClaw: the agents there have everything they need."
+  "phoneLinuxLeftOutWhy": "Google Play doesn’t let an app run programs that don’t come with it. The full edition of FlutterClaw can. It is on the page of the project on GitHub, not in the store."
 }

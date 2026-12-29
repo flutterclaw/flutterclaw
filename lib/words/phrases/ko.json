@@ -1092,7 +1092,6 @@
   "Is this you?": "본인인가요?",
   "This request has expired. Start again from your app.": "이 요청은 만료됐어요. 앱에서 다시 시작하세요.",
   "This is {device}": "이 기기: {device}",
-  "A FlutterClaw agent lives on this phone. To talk to it, add this address as a machine in Hermes Desktop, or open Machines in FlutterClaw to connect another app.": "이 휴대폰에는 FlutterClaw 에이전트가 있어요. 대화하려면 Hermes Desktop에서 이 주소를 머신으로 추가하거나, FlutterClaw의 머신을 열어 다른 앱을 연결하세요.",
   "{browser} on {system}": "{system}의 {browser}",
   "Answer": "답변",
   "A FlutterClaw agent lives on this phone and speaks the OpenClaw protocol. To use it, add this address to your OpenClaw app and accept the device on the phone.": "이 휴대폰에는 OpenClaw 프로토콜을 사용하는 FlutterClaw 에이전트가 있어요. 사용하려면 OpenClaw 앱에 이 주소를 추가하고 휴대폰에서 기기를 수락하세요.",

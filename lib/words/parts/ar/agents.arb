@@ -4,8 +4,6 @@
   "agentsFirstMore": "يعيش على هذا الهاتف ويعمل من أجلك",
   "agentsNone": "لا يوجد وكلاء هنا",
   "agentsUnknown": "لا شيء معروف بعد",
-  "agentsConnect": "ربط كمبيوتر أو خادم",
-  "agentsConnectMore": "يظهر وكلاء Hermes وOpenClaw هنا إلى جانب وكلاء هذا الهاتف.",
   "agentsPhoneOffline": "هذا الهاتف غير متصل بالإنترنت.",
   "agentsWaiting": "بحاجة إليك",
   "agentsWaitingIn": "بحاجة إليك في «{chat}»",

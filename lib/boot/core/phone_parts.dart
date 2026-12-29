@@ -164,6 +164,7 @@ PhoneMaker realPhone({
       canPaste: native.system.hasClipboardFiles,
       pasted: native.system.clipboardFiles,
       copySecret: (text) => native.system.copyText(text, isSecret: true),
+      keepAwake: ({required isOn}) => native.system.setKeepAwake(isOn),
       browser: PluginBrowserSheet(),
       pickers: pickers,
       note: isAndroid ? PictureNote(setting.preferences) : null,

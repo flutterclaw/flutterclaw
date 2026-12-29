@@ -275,7 +275,7 @@ Deed? _deedOf(String tool, Map<String, Object?> arguments) {
     },
     'clipboard' => onlyReads ? Deed.readClipboard : Deed.writeClipboard,
     'media' => action == 'speak' ? Deed.speakAloud : Deed.controlMedia,
-    'phone_status' => Deed.checkPhone,
+    'phone_status' || 'host_status' => Deed.checkPhone,
     'signal' => Deed.getAttention,
     'open' => switch (action) {
       'url' => Deed.openPage,

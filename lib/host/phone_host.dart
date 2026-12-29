@@ -13,6 +13,7 @@ import 'package:fc_native/fc_native.dart'
         NativeServiceNotice,
         NativeServiceUpkeep,
         NativeStatus,
+        NativeWakeReason,
         ServiceStopped,
         StatusChanged,
         SystemEvent,
@@ -328,6 +329,10 @@ final class PhoneHost implements HostServices {
   Stream<void> get woken => _woken.stream;
   final StreamController<void> _woken = StreamController.broadcast();
 
+  /// The same, when it only was to look after the connections.
+  Stream<void> get pulses => _pulses.stream;
+  final StreamController<void> _pulses = StreamController.broadcast();
+
   /// Whether the user and an agent talk, with the microphone.
   set isTalking(bool value) => _service.isTalking = value;
 
@@ -414,6 +419,7 @@ final class PhoneHost implements HostServices {
         wakes.ring(reason);
         _service.woken();
         _woken.add(null);
+        if (reason == NativeWakeReason.pulse) _pulses.add(null);
       case ServiceStopped(:final by):
         _service.stopped(by);
       default:
@@ -494,6 +500,7 @@ final class PhoneHost implements HostServices {
     _service.close();
     _others.close();
     await _woken.close();
+    await _pulses.close();
     _status.close();
     _system.close();
     _isServed.close();

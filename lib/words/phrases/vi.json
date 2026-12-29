@@ -1092,7 +1092,6 @@
   "Is this you?": "Đây có phải là bạn?",
   "This request has expired. Start again from your app.": "Yêu cầu này đã hết hạn. Hãy bắt đầu lại từ ứng dụng.",
   "This is {device}": "Đây là {device}",
-  "A FlutterClaw agent lives on this phone. To talk to it, add this address as a machine in Hermes Desktop, or open Machines in FlutterClaw to connect another app.": "Trên điện thoại này có một trợ lý FlutterClaw. Để trò chuyện với trợ lý, hãy thêm địa chỉ này làm một máy trong Hermes Desktop, hoặc mở mục Máy trong FlutterClaw để kết nối ứng dụng khác.",
   "{browser} on {system}": "{browser} trên {system}",
   "Answer": "Trả lời",
   "A FlutterClaw agent lives on this phone and speaks the OpenClaw protocol. To use it, add this address to your OpenClaw app and accept the device on the phone.": "Trên điện thoại này có một trợ lý FlutterClaw dùng giao thức OpenClaw. Để dùng trợ lý, hãy thêm địa chỉ này vào ứng dụng OpenClaw và chấp nhận thiết bị trên điện thoại.",

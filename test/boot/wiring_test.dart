@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fc_core/fc_core.dart' show CancelToken;
+import 'package:fc_native/fc_native.dart' show NativeWakeReason, Woken;
 import 'package:fc_phone/fc_phone.dart' show LendingStore, PhoneApp;
 import 'package:fc_runtime/fc_runtime.dart'
     show HostToolCall, Principal, ToolContext, ToolResult;
@@ -60,6 +61,33 @@ void main() {
       tools,
       containsAll(['calendar', 'compose', 'browser_act', 'screen', 'pdf']),
     );
+  });
+
+  test('an agent can say how the phone does as its server', () async {
+    final phone = AppPhone(llm: obedientModel);
+    await phone.open();
+    final agent = phone.core.phone.agents.all.value.first;
+    Future<Map<String, Object?>> ask() async {
+      final result = await phone.core.host.tools.run(
+        HostToolCall(
+          name: 'host_status',
+          arguments: const {},
+          context: ToolContext(
+            agentId: agent.id,
+            principal: Principal.owner,
+            workspace: agent.workspace,
+            cancel: CancelToken(),
+          ),
+        ),
+      );
+      expect(result.isError, isFalse, reason: result.text);
+      return jsonDecode(result.text) as Map<String, Object?>;
+    }
+
+    expect(await ask(), isNot(contains('last_looked_after_connections')));
+    phone.native.system.emit(Woken(reason: NativeWakeReason.pulse));
+    await pumpEventQueue();
+    expect(await ask(), contains('last_looked_after_connections'));
   });
 
   test('a picture of a tool outlives the temporary files', () async {

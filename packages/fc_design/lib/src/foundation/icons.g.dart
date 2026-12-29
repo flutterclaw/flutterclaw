@@ -847,7 +847,12 @@ enum FcIcon {
   key(_Symbols.key, _Symbols.key, 'key'),
   phone(_Symbols.phone, CupertinoIcons.device_phone_portrait, 'iphone'),
   computer(_Symbols.computer, CupertinoIcons.device_laptop, 'laptopcomputer'),
-  server(_Symbols.server, CupertinoIcons.square_stack_3d_up, 'server.rack'),
+  server(
+    _Symbols.server,
+    CupertinoIcons.square_stack_3d_up,
+    'server.rack',
+    CupertinoIcons.square_stack_3d_up_fill,
+  ),
   cloud(_Symbols.cloud, CupertinoIcons.cloud, 'cloud'),
   link(_Symbols.link, CupertinoIcons.link, 'link'),
   scan(_Symbols.scan, CupertinoIcons.qrcode_viewfinder, 'qrcode.viewfinder'),

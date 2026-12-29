@@ -7,6 +7,7 @@ import 'package:flutterclaw/app/services/nearby_machines.dart';
 import 'package:flutterclaw/app/services/notices.dart';
 import 'package:flutterclaw/app/services/outside.dart';
 import 'package:flutterclaw/app/services/recordings.dart';
+import 'package:flutterclaw/app/services/server_watch.dart';
 import 'package:flutterclaw/app/services/speech.dart';
 
 final class FakeNotices implements Notices {
@@ -234,6 +235,29 @@ final class FakeRecordings implements Recordings {
   }
 }
 
+final class FakeServerWatch implements ServerWatch {
+  @override
+  final LiveValue<bool> isServed = LiveValue(true);
+
+  @override
+  DateTime? lastPulseAt;
+
+  final Map<String, List<LinkGap>> gaps = {};
+
+  @override
+  List<LinkGap> gapsOf(String channelId) => gaps[channelId] ?? const [];
+
+  /// The addresses that were asked.
+  final List<Uri> asked = [];
+  bool answers = true;
+
+  @override
+  Future<bool> answersAt(Uri address) async {
+    asked.add(address);
+    return answers;
+  }
+}
+
 final class FakeOutside implements Outside {
   /// What the screens asked for, in words.
   final List<String> calls = [];
@@ -286,6 +310,12 @@ final class FakeOutside implements Outside {
 
   @override
   Future<void> askForBackground() => _check('background');
+
+  bool isScreenKeptOn = false;
+
+  @override
+  Future<void> keepScreenOn({required bool isOn}) async =>
+      isScreenKeptOn = isOn;
 
   ServiceRun? service;
 

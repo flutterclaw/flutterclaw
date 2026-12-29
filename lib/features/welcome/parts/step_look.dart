@@ -10,12 +10,12 @@ extension StepLook on WelcomeStep {
     ChooseHome() => 0.38,
     MovingIn() => 0.46,
     CannotStart() => 0.36,
-    MeetAgent() || MovedIn() => 0.26,
+    MeetAgent() || MovedIn() || NowServer() || WriteWhere() => 0.26,
   };
 
   /// [own] is the color the user has chosen for the agent.
   AgentHue lightWith(AgentHue own) => switch (this) {
-    MeetAgent() => own,
+    MeetAgent() || NowServer() || WriteWhere() => own,
     CannotStart() => AgentHue.graphite,
     _ => AgentHue.wing,
   };

@@ -1,0 +1,443 @@
+{
+  "serverOn": "On",
+  "@serverOn": {
+    "description": "State of this phone as a server: its agents answer also while the app is closed"
+  },
+  "serverOff": "Off",
+  "@serverOff": {
+    "description": "State of this phone as a server"
+  },
+  "serverWaitsForCharger": "Waits for the charger",
+  "@serverWaitsForCharger": {
+    "description": "State of this phone as a server: it was set to run only while it charges"
+  },
+  "serverNotRunning": "Not running",
+  "@serverNotRunning": {
+    "description": "State of this phone as a server: it should run and does not"
+  },
+  "serverWhileOpen": "On while the app is open",
+  "@serverWhileOpen": {
+    "description": "State of an iPhone as a server"
+  },
+  "serverSwitch": "Answer all the time",
+  "@serverSwitch": {
+    "description": "Title of the big switch that makes this phone a server"
+  },
+  "serverSwitchOn": "Your agents work also when the app is closed and the screen is off. Android shows a notification for that.",
+  "serverSwitchOff": "Your agents answer only while the app is open.",
+  "serverCharging": "Only while charging",
+  "@serverCharging": {
+    "description": "Switch below “Answer all the time”"
+  },
+  "serverChargingWhy": "Without the charger, agents answer only while the app is open.",
+  "serverSince": "On since {time}",
+  "@serverSince": {
+    "description": "Below the name of the phone while its agents answer all the time. {time} is a day and a time, inside a sentence: “yesterday, 23:10”",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "serverSinceBy": "On since {time}. {reason}",
+  "@serverSinceBy": {
+    "description": "{time} as in serverSince, {reason} is one of the sentences serverStartedPhone and others",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "serverStartedPhone": "The phone was turned on then.",
+  "serverStartedUpdate": "The app was updated then.",
+  "serverStartedCharger": "The charger was connected then.",
+  "serverStartedRecovery": "The app had stopped and came back by itself.",
+  "serverStartedSystem": "Android had ended it and started it again.",
+  "serverApple": "iPhone lets no app work in the background for long. Agents here answer while the app is open. Messages that arrive in the meantime are answered when you open it.",
+  "serverMode": "Server mode",
+  "@serverMode": {
+    "description": "A page for an iPhone on a charger: it keeps the screen on, so that the agents always answer"
+  },
+  "serverModeWhy": "Keeps the app open on a charger, so that your agents always answer.",
+  "serverModeOn": "Your agents answer",
+  "@serverModeOn": {
+    "description": "On a black page that stays on, below the time"
+  },
+  "serverModeWait": "Your agents don’t answer now",
+  "@serverModeWait": {
+    "description": "On a black page that stays on, below the time"
+  },
+  "serverModeLinks": "Connected: {names}",
+  "@serverModeLinks": {
+    "description": "{names} are messengers, such as “Telegram and Signal”",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "serverModeNoLinks": "No messenger is connected",
+  "serverModeHow": "Leave the phone on a charger, with this page open. Turn the brightness down: a dark screen needs little power.",
+  "serverModeCharge": "Not charging",
+  "@serverModeCharge": {
+    "description": "On a black page that stays on: the phone is not on a charger"
+  },
+  "serverModeEnd": "End server mode",
+  "serverNeedsYou": "Needs you",
+  "@serverNeedsYou": {
+    "description": "Header of the list of things that keep this phone from being a good server"
+  },
+  "serverRequests": "{count, plural, one{1 request waits for you} other{{count} requests wait for you}}",
+  "@serverRequests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "serverRequestsWhy": "Answer them in the inbox",
+  "serverBatteryHeld": "Android slows this app down",
+  "@serverBatteryHeld": {
+    "description": "A row that leads to the setting for battery use"
+  },
+  "serverBatteryHeldWhy": "Messages can arrive late. Allow the app to run in the background.",
+  "serverMessengerProblem": "{name} needs attention",
+  "@serverMessengerProblem": {
+    "description": "{name} is a messenger",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serverMessengerProblemWhy": "Something there does not work. See what to do.",
+  "serverMessengers": "Messengers",
+  "serverMessengersWhy": "Write to your agents from an app you use every day.",
+  "serverConnect": "Connect a messenger",
+  "serverConnectWhy": "{names} and others",
+  "@serverConnectWhy": {
+    "description": "{names} are one or two messengers, such as “WhatsApp and Signal”",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "serverConnectLast": "Connect {names}",
+  "@serverConnectLast": {
+    "description": "{names} are one or more messengers",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "serverFacts": "{first} · {second}",
+  "@serverFacts": {
+    "description": "Two facts about one thing, such as how a messenger is and when the last message came: “Connected · 14:02”. Only the sign in between needs translation",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "serverConnections": "Apps and computers",
+  "@serverConnections": {
+    "description": "Header: the connections of apps of other devices with this phone"
+  },
+  "serverLan": "Reachable in your network",
+  "@serverLan": {
+    "description": "Switch: other devices in the same Wi-Fi or VPN can connect"
+  },
+  "serverLanWhy": "Apps of Hermes and OpenClaw can sign in. You accept each one here.",
+  "serverAddress": "Address",
+  "serverAddressCopy": "Copy the address",
+  "serverWho": "Who has access",
+  "serverWhoNone": "Nobody yet",
+  "serverWhoCount": "{count, plural, one{1 has access} other{{count} have access}}",
+  "@serverWhoCount": {
+    "description": "How many apps and people may connect",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "serverWhoOnline": "{access} · {count} connected now",
+  "@serverWhoOnline": {
+    "description": "{access} is serverWhoCount",
+    "placeholders": {
+      "access": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "serverActivity": "Activity",
+  "serverActivityNone": "Nothing yet",
+  "serverActivityNoneWhy": "What your agents do on this phone appears here.",
+  "serverNext": "Next: {name}",
+  "@serverNext": {
+    "description": "{name} is a routine",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serverToday": "Used today",
+  "@serverToday": {
+    "description": "How much the agents have used of the AI models"
+  },
+  "serverTodayNone": "Nothing yet today",
+  "serverPower": "Power",
+  "serverBatteryAt": "Battery at {percent}",
+  "@serverBatteryAt": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "serverChargingAt": "Charging, {percent}",
+  "@serverChargingAt": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "serverBatteryFull": "Full, on the charger",
+  "serverChargerBest": "A server is best left on a charger",
+  "serverHot": "The phone is hot. Give it air, and take it out of its case.",
+  "serverReliability": "When the screen is off",
+  "@serverReliability": {
+    "description": "Row that leads to the choice between answers at once and a battery that lasts"
+  },
+  "serverAdvice": "A phone that stays plugged in",
+  "@serverAdvice": {
+    "description": "Row that opens advice for a phone that is always on a charger"
+  },
+  "serverAdviceWhy": "How the battery stays healthy",
+  "serverAdviceLimit": "Limit the charge",
+  "serverAdviceLimitWhy": "In the battery settings, choose to stop at 80 %. Many phones have this, under a name such as “Battery protection”.",
+  "@serverAdviceLimitWhy": {
+    "description": "“80 %” is part of a setting of the phone. Write it as your language does"
+  },
+  "serverAdviceAir": "Keep it cool",
+  "serverAdviceAirWhy": "Without a case, not in the sun, and not under a pillow. A hot phone slows down, and your agents wait.",
+  "serverAdvicePlug": "Use a good charger",
+  "serverAdvicePlugWhy": "The one that came with the phone, or a slow one. Fast charging makes it warm.",
+  "serverAdviceUpdate": "Look at it now and then",
+  "serverAdviceUpdateWhy": "After a restart, some phones start no app before somebody has unlocked them once.",
+  "serverTest": "Test the server",
+  "serverTestWhy": "Looks whether everything works, and helps where it does not",
+  "serverTestAgain": "Test again",
+  "serverTestRunning": "Looking…",
+  "@serverTestRunning": {
+    "description": "While a test runs"
+  },
+  "serverTestFine": "Everything works",
+  "serverTestProblems": "{count, plural, one{1 thing to mend} other{{count} things to mend}}",
+  "@serverTestProblems": {
+    "description": "Result of the test: what does not work",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "serverTestFineWhy": "Others can reach your agents on this phone.",
+  "serverTestProblemsWhy": "Tap a line to mend it.",
+  "serverCheckRunning": "Runs in the background",
+  "@serverCheckRunning": {
+    "description": "Line of the test"
+  },
+  "serverCheckAccount": "AI account",
+  "@serverCheckAccount": {
+    "description": "Line of the test"
+  },
+  "serverCheckMessengers": "Messengers",
+  "@serverCheckMessengers": {
+    "description": "Line of the test"
+  },
+  "serverCheckGateway": "Address in your network",
+  "@serverCheckGateway": {
+    "description": "Line of the test"
+  },
+  "serverCheckBattery": "Battery use",
+  "@serverCheckBattery": {
+    "description": "Line of the test: whether Android holds the app back"
+  },
+  "serverCheckNotices": "Notifications",
+  "@serverCheckNotices": {
+    "description": "Line of the test"
+  },
+  "serverCheckPulse": "Wakes up by itself",
+  "@serverCheckPulse": {
+    "description": "Line of the test: whether the phone looks after its connections while it sleeps"
+  },
+  "serverCheckSpace": "Free space",
+  "@serverCheckSpace": {
+    "description": "Line of the test"
+  },
+  "serverRunSince": "Since {time}",
+  "@serverRunSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "serverRunCharger": "Starts when the phone is on a charger",
+  "serverRunOff": "Turned off. Agents answer only while the app is open.",
+  "serverRunNot": "It should run and does not. Android may have stopped it.",
+  "serverRunApple": "iPhone lets agents work only while the app is open. Server mode keeps it open.",
+  "serverAccountFine": "{names} answers",
+  "@serverAccountFine": {
+    "description": "{names} is one company with AI models, or several: “OpenAI and Anthropic”",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "serverAccountNone": "No account yet. Agents can’t answer without one.",
+  "serverAccountRefused": "{name} does not accept the account",
+  "@serverAccountRefused": {
+    "description": "{name} is a company with AI models",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serverAccountGone": "{name} can’t be reached now",
+  "@serverAccountGone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serverLinksFine": "{names} connected",
+  "@serverLinksFine": {
+    "description": "{names} are messengers",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "serverLinksGaps": "{names} connected. Lost and found again in the last day: {count, plural, one{once} other{{count} times}}.",
+  "@serverLinksGaps": {
+    "description": "{names} are messengers",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "serverLinksNone": "None connected yet",
+  "serverLinksLost": "{name} is not connected now. The phone keeps trying.",
+  "@serverLinksLost": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serverLinksBroken": "{name} needs attention",
+  "@serverLinksBroken": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serverGatewayFine": "Answers at {address}",
+  "@serverGatewayFine": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "serverGatewayHere": "Answers, but only on this phone",
+  "serverGatewayOff": "Turned off",
+  "serverGatewayAlone": "No Wi-Fi or VPN, so nobody can connect",
+  "serverGatewayPort": "Another app uses port {port}",
+  "@serverGatewayPort": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "serverGatewayDead": "Nothing answers at {address}",
+  "@serverGatewayDead": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "serverBatteryFree": "Android lets the app work",
+  "serverNoticesFine": "Allowed",
+  "serverNoticesOff": "Not allowed. You would not hear when an agent needs you.",
+  "serverPulseFine": "Last time: {time}",
+  "@serverPulseFine": {
+    "description": "When the phone last looked after its connections",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "serverPulseYoung": "Not due yet",
+  "serverPulseLate": "Android does not wake the app as it should. It has not since {time}.",
+  "@serverPulseLate": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "serverPulseNever": "Android has not woken the app since {time}.",
+  "@serverPulseNever": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "serverSpaceFine": "{size} free",
+  "@serverSpaceFine": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "serverSpaceLow": "Only {size} free",
+  "@serverSpaceLow": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "serverSpaceFull": "No space left. Agents can’t work.",
+  "serverSpaceUnknown": "The phone does not tell"
+}

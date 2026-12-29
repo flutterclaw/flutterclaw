@@ -17,7 +17,6 @@
   "lendingLentNote": "Ses agents vous demandent à chaque fois, sauf pour afficher une notification ou voir batterie, réseau et stockage. Vous pouvez le changer pour chaque élément.",
   "lendingLentNoteHermes": "Ses agents vous demandent à chaque fois. Vous pouvez le changer pour chaque élément.",
   "lendingEveryAgent": "Tous ses agents",
-  "lendingNobodyText": "Connectez une machine Hermes ou OpenClaw, et décidez ici ce que ses agents peuvent utiliser sur ce téléphone.",
   "lendingAddMachine": "Connecter une machine",
   "lendingHistory": "Historique",
   "lendingSummaryNothing": "Rien",

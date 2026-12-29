@@ -153,7 +153,6 @@ class CannotStartActions extends StatelessWidget {
   const CannotStartActions({
     required this.isBusy,
     required this.onRetry,
-    required this.onOther,
     required this.onHelp,
     this.onWithoutOld,
     super.key,
@@ -161,7 +160,6 @@ class CannotStartActions extends StatelessWidget {
 
   final bool isBusy;
   final VoidCallback onRetry;
-  final VoidCallback onOther;
   final VoidCallback onHelp;
 
   /// When only the data of version 1 is in the way.
@@ -187,11 +185,6 @@ class CannotStartActions extends StatelessWidget {
             kind: FcButtonKind.plain,
             onPressed: isBusy ? null : onWithoutOld,
           ),
-        FcButton(
-          label: words.welcomeBrokenOther,
-          kind: FcButtonKind.plain,
-          onPressed: onOther,
-        ),
         FcButton(
           label: words.welcomeBrokenHelp,
           kind: FcButtonKind.plain,
