@@ -139,6 +139,8 @@ group there is `/stop`.
 
 ## While the agent works
 
+What you write while your agent answers is kept. It answers all of that together afterwards.
+
 Your message gets an 👀 as soon as the agent has taken it on. What the agent writes before it uses a tool stays in the
 chat, without a sound, so that a long task can be followed. **Show what it is doing** on the page of the messenger turns
 both off. On WhatsApp only people who write to a number of the agent get the 👀, and only with **Show what it has read**.

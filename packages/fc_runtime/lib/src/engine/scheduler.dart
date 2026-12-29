@@ -13,6 +13,7 @@ import '../kernel/kernel.dart';
 import '../kernel/refuse.dart';
 import 'compactor.dart';
 import 'feed.dart';
+import 'joined_prompts.dart';
 import 'lease_keeper.dart';
 import 'notices.dart';
 import 'parts.dart';
@@ -230,13 +231,14 @@ final class Scheduler {
   ) {
     final store = _kernel.store;
     return store.transaction(() {
-      final claim = store.admissions.claimNext(
+      final claimed = store.admissions.claimNext(
         slot.sessionId,
         epoch: _kernel.identity.authorityEpoch,
         turnId: _kernel.randomId(),
         now: _kernel.now,
       );
-      if (claim == null) return null;
+      if (claimed == null) return null;
+      final claim = withWhatFollows(_kernel, claimed);
       final session = store.sessions.require(slot.sessionId);
       // Another agent has other rights and other memories.
       final agent = requireAgent(_kernel, session.agentId);
