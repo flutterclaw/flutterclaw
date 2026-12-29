@@ -301,6 +301,7 @@ Deed? _deedOf(String tool, Map<String, Object?> arguments) {
     'open' => switch (action) {
       'url' => Deed.openPage,
       'app' => Deed.openApp,
+      'pages' => Deed.readApps,
       _ => Deed.openSomething,
     },
     'share' => Deed.shareSomething,

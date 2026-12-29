@@ -40,6 +40,12 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   types, scrolls and drags, takes up to 12 steps at once, and works from a picture where an app says nothing about itself. You
   watch, it stops when you touch the screen, and a bar asks you what only you can answer. It also works when you write from a
   messenger, and in routines for the apps you name.
+- **A browser that can do what a browser does.** Agents work in several tabs, go back and forward, wait for a text, press any
+  key, hover, look at the code of a page, at what it loaded or at a picture of one part, and see it as a computer would. They
+  run scripts, read and set cookies, and tell a site a place, after a card that shows all of it; the answer can count for one
+  site for good. Sites see the usual browser of the phone, so more sign-ins work. Windows that a page opens become tabs.
+- **Starting other apps with data** (Android). An agent looks up what an app offers and starts it with an address, a text or
+  other data. The card shows the app and everything it gets.
 - **Memory and skills** that can be read, changed and turned off one by one. Before a long chat is summarized, the agent keeps
   what matters later. Skills from ClawHub and GitHub are checked before
   they are installed. Deleted agents, skills and files stay in the trash for 30 days.

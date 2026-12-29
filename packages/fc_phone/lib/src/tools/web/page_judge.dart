@@ -8,7 +8,10 @@ enum Deed {
   /// Changes something at the site or sends something to it.
   act,
 
-  /// Is about money or an account.
+  /// Signs in with an account the user has.
+  signIn,
+
+  /// Is about money or what becomes of an account.
   commit,
 
   /// Never done by an agent.
@@ -35,6 +38,9 @@ Judgement judgeTap(PageFacts it) {
   }
   if (_account.hasMatch(label)) {
     return (deed: Deed.commit, reason: 'It is about an account.');
+  }
+  if (_signIn.hasMatch(label)) {
+    return (deed: Deed.signIn, reason: 'It signs in.');
   }
   if (it.isAboutCookies && it.isInOverlay) {
     return (deed: Deed.look, reason: 'It answers a question about cookies.');
@@ -91,6 +97,9 @@ Judgement judgeEnter(PageFacts it) {
   }
   if (_account.hasMatch(button)) {
     return (deed: Deed.commit, reason: 'Enter is about an account there.');
+  }
+  if (_signIn.hasMatch(button)) {
+    return (deed: Deed.signIn, reason: 'Enter signs in there.');
   }
   if (it.hasSecrets) {
     return (
@@ -152,15 +161,24 @@ final RegExp _money = _stems(
       '구매|결제|주문|구독|송금|شراء|ادفع|اشتر|खरीद|भुगतान',
 );
 
+final RegExp _signIn = _stems(
+  r'sign\s?in|log\s?(?:in|on)|continue with (?:google|apple|facebook|microsoft|github)|'
+      r'anmeld|einlogg|weiter mit (?:google|apple|facebook|microsoft|github)|'
+      r'inici(?:ar|a) sesi|entrar|se connecter|connexion|accedi|inlogg|zaloguj|giriş yap',
+  'войти|ログイン|登录|登入|로그인|تسجيل الدخول|लॉग इन',
+);
+
+/// What becomes of an account, and who may use it.
 final RegExp _account = _stems(
-  r'sign\s?(?:in|up|out)|log\s?(?:in|on|out|off)|register|create\W.*account|(?:delete|close|deactivate)\W.*account|'
-      r'change\W.*password|reset\W.*password|verify|authori[sz]e|allow access|continue with (?:google|apple|facebook|microsoft|github)|'
-      r'anmeld|einlogg|registrier|konto|abmeld|passwort|'
-      r'inici(?:ar|a) sesi|regístr|registr|crear cuenta|eliminar cuenta|cerrar sesi|contrase|entrar|criar conta|excluir conta|cadastr|sair\b|senha|'
-      r'se connecter|connexion|s.inscrire|inscription|créer un compte|supprimer le compte|mot de passe|déconn|'
-      r'accedi|crea account|elimina account|esci\b|aanmeld|inlogg|uitlogg|wachtwoord|'
-      r'zaloguj|zarejestruj|utwórz konto|wyloguj|hasło|giriş yap|kayıt ol|üye ol|çıkış',
-  'войти|регистр|аккаунт|выйти|парол|ログイン|登録|アカウント|登录|登入|注册|註冊|账号|帳號|로그인|가입|계정|تسجيل|حساب|लॉग इन|खाता',
+  r'sign\s?(?:up|out)|log\s?(?:out|off)|register|create\W.*account|(?:delete|close|deactivate)\W.*account|'
+      r'change\W.*password|reset\W.*password|verify|authori[sz]e|allow access|'
+      r'registrier|konto|abmeld|passwort|'
+      r'regístr|registr|crear cuenta|eliminar cuenta|cerrar sesi|contrase|criar conta|excluir conta|cadastr|sair\b|senha|'
+      r's.inscrire|inscription|créer un compte|supprimer le compte|mot de passe|déconn|'
+      r'crea account|elimina account|esci\b|aanmeld|uitlogg|wachtwoord|'
+      r'zarejestruj|utwórz konto|wyloguj|hasło|kayıt ol|üye ol|çıkış',
+  'регистр|аккаунт|выйти|парол|登録|アカウント|注册|註冊|账号|帳號|가입|계정|'
+      'تسجيل(?! الدخول)|حساب|खाता',
 );
 
 const Set<String> _closing = {

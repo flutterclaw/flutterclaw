@@ -42,11 +42,42 @@ const Map<String, String> _elsewhere = {
   'settings': 'the settings action',
 };
 
+/// Schemes that an app must not get from an agent in an intent either.
+const Set<String> _neverSent = {
+  'about', 'android-app', 'blob', 'data', 'file', 'flutterclaw', //
+  'intent', 'jar', 'javascript', 'oc-pair', 'vbscript',
+};
+
+/// The address of an intent, which can also name an entry or a number. Throws a
+/// [PhoneToolError] when it cannot be sent.
+Uri intentAddress(String target) {
+  final address = Uri.tryParse(target);
+  if (address == null || !address.hasScheme || target.contains(_unseen)) {
+    throw const PhoneToolError(
+      '"target" must be an address such as https://example.org, geo:0,0?q=cafe '
+      'or tel:123, without spaces.',
+    );
+  }
+  final scheme = address.scheme.toLowerCase();
+  if (_neverSent.contains(scheme)) {
+    throw PhoneToolError('Addresses that start with $scheme: are not sent.');
+  }
+  if (scheme == 'tel' && Uri.decodeComponent(target).contains(RegExp('[*#]'))) {
+    throw const PhoneToolError(
+      'Codes with * or # are not dialed: they change the settings of a line.',
+    );
+  }
+  return address;
+}
+
+final RegExp _unseen = RegExp(
+  r'[\u0000-\u0020\u007f\u200b-\u200f\u202a-\u202e\ufeff]',
+);
+
 /// The address [target] stands for, if it is safe to open. Throws a
 /// [PhoneToolError] otherwise.
 Uri webAddress(String target) {
-  if (RegExp(r'[\u0000-\u0020\u007f\u200b-\u200f\u202a-\u202e\ufeff]')
-      .hasMatch(target)) {
+  if (target.contains(_unseen)) {
     throw const PhoneToolError(
       'An address cannot contain spaces or control characters.',
     );

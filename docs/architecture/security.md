@@ -588,7 +588,7 @@ site that the user has allowed. Another subdomain is another site. `https` and `
 | `web_extract`, `web_download`, `pdf`, `browser_navigate`, `media`, `open` | the address |
 | `http_request`, when it only reads | the address and the headers |
 | `vision_analyze`, `image_generate`, `delegate_task` | the addresses of pictures |
-| `browser_type`, which searches in a page | words that the user has not written |
+| `browser_type`, when it searches in a page | words that the user has not written |
 | a tool of an MCP server | every address in what it is given |
 | the sandbox | the addresses in a command, code in it that talks to the network, and programs that send data, such as `ssh`, `scp`, `nc`, `rsync` or `git push` |
 
@@ -609,6 +609,64 @@ This is what gets through:
 - A script that was written to a file first. Only the command is looked into.
 - Everything, with the mode "never ask", and what a rule in `approvals.tools` allows that
   names the address, such as `web_extract(urls=https://example.com/*)`.
+
+## The browser of the agents
+
+Each agent has a browser of its own, with its own cookies. It is the web view of the system and
+opens only what `WebGate` allows: no addresses of the home network, whatever name or redirect
+leads there. Everything a page, a script or a cookie returns is text from outside and marked as such.
+
+**What only looks needs no card.** That is the outline, tabs, forward and back, waiting, hovering,
+the code of a page, what it loaded, a picture, another size, and the page for a computer.
+
+**What acts has one.** A click that sends or buys, an entry, a sign-in and a file, as far as our
+script in the page can tell what a button does. These always have one, and it shows all of it:
+
+| What | The card shows | "Always" holds for |
+|---|---|---|
+| A script of the agent, now or on each page that opens in the tab | the whole script and the site | scripts on this site |
+| Reading cookies or storage | the site, and the name if it is only one | reading on this site |
+| Setting or deleting them | the site, the name and the value | changing them on this site |
+| Telling a site a place | the site and the place | telling this site one |
+
+A site is known by its host. The page is looked at again before it happens, so a script that was
+allowed for one site does not run on another that has taken its place. More than 1,800 characters in
+one script are refused, because a card would leave out the middle.
+
+"Always" for a site also counts after the agent has read text of strangers, unlike elsewhere
+(`ToolActionSummary.standsAfterStrangers`): every page is such text, so it would never count
+otherwise. The card says so. It means that a page of that site can talk the agent into another
+script there, with what the user can do on that site. In routines only what has been allowed in this
+way happens. On the pages of WhatsApp, Telegram, Discord, Slack and Signal there is no "Always".
+
+**Cookies are read and set for the open page only**, which includes those hidden from scripts. Keys and
+tokens of ours are never in a page.
+
+**It says that it is the usual browser of the phone**, Chrome on Android and Safari on an iPhone, not a
+web view. Many sites refuse those at the sign-in. The agent can say another name. Nothing here solves or
+goes around a captcha: the user gets the page for that, and for passwords and codes.
+
+**A window that a page opens is a tab.** Its address goes through the same gate. It has no way back to
+the page that opened it (`window.opener`), so a sign-in in a window that reports back there does not work;
+the user can do it on the page that `browser_ask_user` shows.
+
+## Starting other apps
+
+On Android `open` starts a page of another app with an intent. The phone looks up which app that is
+before it asks. The card shows its name and package, the page, what it is to do, the address, the kind of
+data and every extra with its value. If the user has to choose the app, the card says that instead of a name. "Always" holds
+for exactly the same data. Then that app is started and no other, even if another one has been installed
+in the meantime.
+
+- FlutterClaw itself is never started, neither by its name nor by an intent that leads to it.
+- Apps that are only for the user are refused as in [The screen of the phone](#the-screen-of-the-phone).
+- An address of ours, a file, a script or another intent inside of the address is refused, and so are
+  numbers with `*` or `#`, which change the settings of a line.
+- No right to read anything of ours goes along. Extras are texts, numbers, yes or no, and lists of
+  texts.
+- It works only while FlutterClaw is on the screen and the phone is unlocked.
+
+What the other app does with the data is up to it. Some act at once, which is why every start has a card.
 
 ## The sandbox
 
