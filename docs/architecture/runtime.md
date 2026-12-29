@@ -100,7 +100,8 @@ lets a messaging channel acknowledge a message only once it cannot be lost.
 Prompts of one session run in order. In the direct chat of a messenger, what the same person wrote
 while a turn ran is answered together: the next turn takes all of it as one message, in the
 transaction that claims it (`joined_prompts.dart`). A voice note is not put together with writing, and
-a command or a skill is answered alone. Up to three sessions run at the same time, two
+a command or a skill is answered alone. When such a turn goes on after a crash, the message that is
+stored in the conversation is what was asked, because the prompt has only the first part. Up to three sessions run at the same time, two
 when the phone has to save energy. When its battery is almost empty or it is too hot,
 routines wait and people do not; see [energy.md](energy.md).
 
