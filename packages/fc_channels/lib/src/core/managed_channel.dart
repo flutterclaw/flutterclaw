@@ -475,8 +475,8 @@ final class ManagedChannel implements SupervisorListener, LinkOwner {
         .where((request) => request.id == requestId)
         .firstOrNull;
     if (request == null) return false;
-    await strangers.decide(requestId, allow: allow);
-    if (!allow) _oldChats.forget(request.senderId);
+    // Whoever may write now is among those who could be the owner anyway.
+    _oldChats.forget(await strangers.decide(requestId, allow: allow));
     _names.learnAll({request.senderId: request.senderName});
     return true;
   }
