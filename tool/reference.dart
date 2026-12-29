@@ -141,6 +141,8 @@ String _tools(LocalRuntime runtime) {
         ...browserTools(),
         ScreenTool(),
         const PdfTool(),
+        // It only asks when it is called.
+        HostStatusTool(() => throw UnimplementedError()),
       ],
     );
     for (final tool in phone.tools) {
