@@ -83,11 +83,12 @@ and without the keys of the device there is no link to take.
 
 WhatsApp has two ids for everybody, the number and one that ends in `@lid`. Version 1 called a chat by the one that the
 last message had come with, mostly the latter, and this version calls it by the number. So the conversations get the number
-where `creds.json` knows it. Two of the same person become one that goes on and one that leads to it, as after a reset.
+where `creds.json` knows it, in either of its two lists: writing from another device overwrote a pair in one of them. Two of
+the same person become one that goes on, the one that was used last, and one that leads to it, as after a reset.
 
 A phone that moved in before this version could take the link over is not changed
 without asking: weeks have passed. The inbox and the page of WhatsApp offer to go on with
-the old link, or to leave it.
+the old link, or to leave it. The offer stands until the settings have the link, also when the app ends in between.
 
 The files of version 1 have private keys in the clear. They are deleted once the link works
 with its new store. Until then they count as data of version 1 on the page about storage,
@@ -207,7 +208,7 @@ The importers run once more, into a home beside the real one, and only these pie
 | Rules, watchers, places | their agent is still there. They are paused when there are too many routines or places already |
 | The heartbeat, and routines with a day and a weekday | 2.0.0 had paused the routine, and nobody has changed it |
 | Conversations on WhatsApp under the number of the person | version 1 knew it |
-| Results of a routine to a messenger | nobody has changed the routine, and still only the user can write there. For WhatsApp, which 2.0.0 did not have, they wait (`migration.results` in `state.db`) until it is set up, with the old link or a new one, and then the same holds |
+| Results of a routine to a messenger | nobody has changed the routine, and still only the user can write there. For WhatsApp, which 2.0.0 did not have, they wait (`migration.results` in `state.db`) until it is set up, with the old link or a new one, and somebody can write there. Then the same holds |
 | Services that are programs | no service has their name. They wait for consent |
 | Services with headers, or without encryption and without a key | their address is the same. They are turned on again if 2.0.0 had turned them off |
 | Groups without a mention | it is the same bot or number, and the user has not said yes or no to the group. Of the people who may write there, those who still are let in |

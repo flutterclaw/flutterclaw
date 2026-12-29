@@ -116,6 +116,10 @@ final class ChannelImport {
         _ => false,
       };
 
+  /// Whether somebody can read what is sent with [channel] as the settings of a
+  /// messenger.
+  static bool hasReaders(JsonMap channel) => _readers(channel).isNotEmpty;
+
   /// Who may be the user. With their own number it is only that number: the
   /// others are people they let in, who must not get what the user asked for.
   static List<String> _readers(JsonMap channel) => channel['mode'] == 'self'

@@ -67,7 +67,7 @@ final class Version1WhatsApp {
   void bringOver(Uint8List key) {
     final account = _settings()?['account'];
     if (account == null || _has(_takenMark)) return;
-    if (_number == account) _takeOver(key);
+    if (_number == account && _takeOver(key)) _mark(_takenMark);
   }
 
   /// The owner wants to go on with the link of version 1.
@@ -82,7 +82,12 @@ final class Version1WhatsApp {
         detail: 'There is no link of version 1 to go on with.',
       );
     }
+    // Until the settings are there it stays an offer, also if the app ends here.
     await _turnOn(settings);
+    if (_changes.isClosed) return;
+    if (_directory.existsSync()) _mark(_takenMark);
+    // It may be connected by now.
+    _changes.add(null);
   }
 
   /// To call after somebody else has deleted the directory.
@@ -107,6 +112,7 @@ final class Version1WhatsApp {
     }
 
     _watching = channels.changes.listen(look);
+    changes.listen(look);
     look(null);
   }
 
@@ -119,8 +125,6 @@ final class Version1WhatsApp {
     if (!takeOverVersion1(_directory, database: _database, key: key)) {
       return false;
     }
-    _mark(_takenMark);
-    _changes.add(null);
     _log.info('The link of version 1 was taken over');
     return true;
   }

@@ -51,6 +51,8 @@ final class ResultsLater {
       _kernel.config.value('channels.${_target.channel}'),
     );
     if (channel == null || !channel.flag('enabled')) return;
+    // The agent has a number of its own, and nobody was let in yet.
+    if (!ChannelImport.hasReaders(channel)) return;
     _isDone = true;
     if (ChannelImport.isOnlyForTheUser(_target, channel)) {
       for (final MapEntry(key: id, value: revision) in _revisions.entries) {

@@ -129,6 +129,21 @@ void main() {
     expect(db.sessions.identity(oursAsLid), phone.accountKey.publicKey);
   });
 
+  test('a pair that was overwritten is found the other way round', () {
+    phone.writeCredentials(
+      lidToPn: {'$_friendLid@lid': '${Version1Phone.number}@s.whatsapp.net'},
+      changes: {
+        'pnToLid': {
+          '$_friend@s.whatsapp.net': '$_friendLid@lid',
+          '${Version1Phone.number}@s.whatsapp.net': '$_friendLid@lid',
+        },
+      },
+    );
+    taken();
+    expect(db.people.lidOf(_theirs)?.user, _friendLid);
+    expect(db.people.lidOf(_ours), isNull);
+  });
+
   group('a conversation that version 1 had', () {
     late WhatsAppDb friendDb;
     late SignalSessions friend;
