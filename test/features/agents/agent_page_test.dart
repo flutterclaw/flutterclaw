@@ -311,10 +311,10 @@ void main() {
         'web': 'ask',
       });
       await tester.pumpAndSettle();
-      expect(find.text('8 of 9'), findsOneWidget);
+      expect(find.text('9 of 10'), findsOneWidget);
       app.linux.state.value = const LinuxUnsupported();
       await tester.pumpAndSettle();
-      expect(find.text('7 of 8'), findsOneWidget);
+      expect(find.text('8 of 9'), findsOneWidget);
     });
 
     testWidgets('its routines begin with what failed and what comes next', (
