@@ -40,27 +40,36 @@ typedef WhatsAppFactory = Future<WhatsAppClient> Function(WhatsAppPlace place);
 /// does not offer WhatsApp.
 const WhatsAppFactory? linkedWhatsApp = null;
 
-/// Opens WhatsApp with what [host] keeps for it, under [home].
+/// The database of WhatsApp, in a directory of its own, which the systems
+/// leave out of their backups as a whole.
+String whatsAppDatabase(String home) => '$home/whatsapp/whatsapp.db';
+
+/// Opens WhatsApp with what [host] keeps for it, under [home]. [beforeOpening]
+/// may put something into the store that is not open yet.
 WhatsAppOpener whatsAppOpener(
   WhatsAppFactory create, {
   required String home,
   required HostServices host,
   required Clock clock,
-}) =>
-    () async => create(
-      WhatsAppPlace(
-        database: '$home/whatsapp.db',
-        key: await _storeKey(host.secrets),
-        clock: clock,
-        stayAwake: (atMost) => _stayAwake(host.leases, atMost),
-      ),
-    );
+  void Function(Uint8List key)? beforeOpening,
+}) => () async {
+  final key = await whatsAppStoreKey(host.secrets);
+  beforeOpening?.call(key);
+  return create(
+    WhatsAppPlace(
+      database: whatsAppDatabase(home),
+      key: key,
+      clock: clock,
+      stayAwake: (atMost) => _stayAwake(host.leases, atMost),
+    ),
+  );
+};
 
 const _keyName = 'channel_whatsapp_store_key';
 
 /// The key of the database. A new one is made when there is none: without the
 /// old one nobody can read what is stored, and the phone has to be linked again.
-Future<Uint8List> _storeKey(SecretStore secrets) async {
+Future<Uint8List> whatsAppStoreKey(SecretStore secrets) async {
   try {
     if (await secrets.read(_keyName) case final stored?) {
       final key = _decoded(stored);

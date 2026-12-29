@@ -300,7 +300,9 @@ void main() {
 
     setUp(() {
       database = p.join(folder.path, 'whatsapp', 'whatsapp.db');
-      phone.writeCredentials();
+      phone
+        ..writeCredentials()
+        ..writePreKey(5, CurveKeyPair.generate());
     });
 
     test('once, and with nothing in the clear', () {
@@ -317,11 +319,18 @@ void main() {
       final bytes = File(database).readAsBytesSync();
       expect(_contains(bytes, phone.identity.privateKey), isFalse);
       expect(_contains(bytes, phone.noise.privateKey), isFalse);
+      // Asked again, after an app that ended too soon: it is there, and the
+      // keys that came since stay.
+      final used = WhatsAppDb.open(database, key: key);
+      used.preKeys.remove(5);
+      used.close();
       expect(
         takeOverVersion1(phone.directory, database: database, key: key),
-        isFalse,
-        reason: 'linked already',
+        isTrue,
       );
+      final again = WhatsAppDb.open(database, key: key);
+      expect(again.preKeys.find(5), isNull);
+      again.close();
     });
 
     test('never over another link', () {

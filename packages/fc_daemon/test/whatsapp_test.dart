@@ -64,7 +64,7 @@ void main() {
     await client.ownerWrites('Hello');
     await _until(() => client.sent.isNotEmpty);
     expect(client.sent.single.message.text, contains('Hello Eva.'));
-    expect(places.single.database, '${home.path}/data/whatsapp.db');
+    expect(places.single.database, '${home.path}/data/whatsapp/whatsapp.db');
   });
 
   test('its key stays in the keychain', () async {

@@ -11,6 +11,7 @@ import 'package:http/io_client.dart';
 import 'package:meta/meta.dart';
 
 import 'whatsapp_opener.dart';
+import 'whatsapp_version1.dart';
 
 /// Where a node keeps its data and what it calls itself.
 @immutable
@@ -19,6 +20,7 @@ final class NodeOptions {
     required this.home,
     required this.version,
     this.cacheDirectory,
+    this.version1Documents,
   });
 
   /// Data directory. Created if needed.
@@ -29,6 +31,10 @@ final class NodeOptions {
 
   /// For things that can be downloaded again. Null keeps them in [home].
   final String? cacheDirectory;
+
+  /// The documents directory, in which version 1 kept its data. Null where
+  /// there was no version 1.
+  final String? version1Documents;
 }
 
 /// Everything that makes a phone an agent others can talk to, in one isolate.
@@ -39,6 +45,7 @@ final class LocalNode {
     required this.channels,
     required this._http,
     required this._services,
+    required this.version1WhatsApp,
   });
 
   /// Opens the data in [NodeOptions.home] and starts to work.
@@ -66,6 +73,7 @@ final class LocalNode {
     LocalRuntime? runtime;
     ClawGateway? gateway;
     LocalChannelHub? channels;
+    Version1WhatsApp? version1;
     try {
       runtime = await LocalRuntime.open(
         home: options.home,
@@ -89,6 +97,18 @@ final class LocalNode {
             ),
       );
       if (configure.isNotEmpty) await runtime.config.patch(configure);
+      if (options.version1Documents case final documents?
+          when whatsApp != null) {
+        final config = runtime.config;
+        version1 = Version1WhatsApp(
+          documents: documents,
+          database: whatsAppDatabase(options.home),
+          key: () => whatsAppStoreKey(host.secrets),
+          settings: () => asJsonMap(config.value('channels.whatsapp')),
+          turnOn: (settings) =>
+              channels!.configure('whatsapp', settings: settings),
+        );
+      }
       gateway = ClawGateway(
         runtime: runtime,
         clients: ClientStore(
@@ -109,6 +129,7 @@ final class LocalNode {
                     home: options.home,
                     host: host,
                     clock: clock,
+                    beforeOpening: version1?.bringOver,
                   ),
                 ),
               const TelegramChannel(),
@@ -122,14 +143,17 @@ final class LocalNode {
       runtime.attachChannels(channels);
       await gateway.start();
       await channels.start();
+      version1?.follow(channels);
       return LocalNode._(
         runtime: runtime,
         gateway: gateway,
         channels: channels,
         http: client,
         services: services,
+        version1WhatsApp: version1,
       );
     } on Object {
+      await version1?.close();
       await channels?.close();
       await gateway?.close();
       await runtime?.close(grace: Duration.zero);
@@ -142,6 +166,9 @@ final class LocalNode {
   final LocalRuntime runtime;
   final ClawGateway gateway;
   final LocalChannelHub channels;
+
+  /// Null without WhatsApp, and where there was no version 1.
+  final Version1WhatsApp? version1WhatsApp;
   final http.Client _http;
   final ServiceClient _services;
   Future<void>? _closing;
@@ -165,6 +192,7 @@ final class LocalNode {
   Future<void> _close(Duration grace) async {
     // From the outside in, so that nobody asks a runtime that is gone.
     await gateway.close();
+    await version1WhatsApp?.close();
     await channels.close();
     await runtime.close(grace: grace);
     _services.close();

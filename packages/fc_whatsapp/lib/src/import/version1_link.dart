@@ -112,8 +112,8 @@ final class Version1Link {
 }
 
 /// Takes over the link of [directory] into the database at [database], which is
-/// encrypted with [key]. False when there is nothing to take over, or the
-/// database is linked already.
+/// encrypted with [key]. Whether the database holds this link afterwards: not
+/// when there is none to take over, or it is linked to something else.
 bool takeOverVersion1(
   Directory directory, {
   required String database,
@@ -123,7 +123,14 @@ bool takeOverVersion1(
   if (link == null) return false;
   final db = WhatsAppDb.open(database, key: key);
   try {
-    if (db.link.read()?.isLinked ?? false) return false;
+    final stored = db.link.read();
+    if (stored != null && stored.isLinked) {
+      // An earlier call may have ended before anybody heard of it.
+      return constantTimeEquals(
+        stored.identity.privateKey,
+        link._link.identity.privateKey,
+      );
+    }
     link.writeTo(db);
     return true;
   } finally {
