@@ -139,8 +139,8 @@ stays as it is; version 1 never sent one.
 
 What a user made or set up and will miss is told after the update, by name where there is one
 (`leftover_import.dart`): rules, watchers and places without a successor, the action center, plugins,
-browser sign-ins, old Signal chats and the search service. The rest is only listed here. That there is no Linux on
-iOS, the app says there itself.
+browser sign-ins, old Signal chats and the search service. The rest is only listed here. That there is
+no Linux on iOS, the app says there itself.
 
 The app for Android has the id and the key of version 1, so it is installed over it and over every version
 2, and the rights that the user gave stay. The names of the services that the user switches on in the
@@ -156,6 +156,8 @@ settings must not change, because Android keeps the switch by the name.
 - The action center, a list in which an agent put things aside for the user. What was not
   dismissed is written to `action-center.md` in the workspace of the agent, or to
   `action-center-version-1.md` if a file of that name is there.
+- Another default conversation for `POST /v1/tasks` (`webhook_default_session_key`), which only the file could set. A task
+  without a `session_key` goes to `webhook:default`.
 - Plugins of a workspace. Their files are copied with the workspace and nothing runs them.
 - A limit of 20 or 40 steps for each answer. Version 1 set these by itself, so the agent
   gets the limit of version 2.
