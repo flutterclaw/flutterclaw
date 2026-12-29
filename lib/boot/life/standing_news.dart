@@ -6,10 +6,12 @@ import '../../local/this_phone.dart'
     show ChannelFault, ChannelView, Live, ProviderView;
 
 /// What does not work until the user does something about it, and what does.
-/// Of everything in neither, such as what tries again, nobody knows yet.
+/// Of everything in neither, such as what tries again, nobody knows yet. What is
+/// not even among [all] was removed.
 typedef Standing<T extends Object> = ({
   Map<String, T> broken,
   Set<String> fine,
+  Set<String> all,
 });
 
 /// Tells the user once of each thing that cannot go on without them. On a phone
@@ -49,13 +51,15 @@ final class StandingNews<T extends Object> {
 
   void _review() {
     final known = {...?_known.value?.split(' ')};
-    final (:broken, :fine) = _read(_all.value);
+    final (:broken, :fine, :all) = _read(_all.value);
     if (!_isVisible.value) {
       for (final MapEntry(key: id, value: thing) in broken.entries) {
         if (known.add(id)) _tell(thing);
       }
     }
-    for (final id in fine) {
+    // Until the agents have started, there is nothing at all.
+    final gone = all.isEmpty ? const <String>{} : known.difference(all);
+    for (final id in {...fine, ...gone}) {
       if (known.remove(id)) _takeBack(id);
     }
     _known.value = known.isEmpty ? null : known.join(' ');
@@ -86,6 +90,7 @@ Standing<ChannelView> standingOfMessengers(List<ChannelView> channels) {
             needsUser(channel) && toldByAgents.contains(channel.fault))
           channel.id,
     },
+    all: {for (final channel in channels) channel.id},
   );
 }
 
@@ -99,4 +104,5 @@ Standing<ProviderView> standingOfAccounts(List<ProviderView> accounts) => (
     for (final account in accounts)
       if (account.problem == null || !account.isConfigured) account.id,
   },
+  all: {for (final account in accounts) account.id},
 );

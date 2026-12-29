@@ -306,6 +306,26 @@ void main() {
     expect(news, ['tell openai']);
     await become(null);
     expect(news.last, 'take back openai');
+
+    // One that was removed can no longer be repaired. While the agents start
+    // there is none, which says nothing.
+    await become(LlmFailure.billing);
+    news.clear();
+    final broken = accounts.value.single;
+    accounts.value = const [];
+    await pumpEventQueue();
+    expect(news, isEmpty);
+    accounts.value = [
+      ProviderView(
+        id: 'other',
+        isConfigured: false,
+        name: 'Other',
+        baseUrl: broken.baseUrl,
+        auth: broken.auth,
+      ),
+    ];
+    await pumpEventQueue();
+    expect(news, ['take back openai']);
     await watch.close();
   });
 

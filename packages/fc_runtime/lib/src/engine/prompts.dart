@@ -83,7 +83,11 @@ final class LocalPrompts implements PromptService, TurnHost {
         detail: 'The agent "${session.agentId}" of this session is gone.',
       );
     }
-    final isUnsure = _mayBeAgent(by);
+    // A repeated one has to be the same as before to be recognized, whatever the
+    // screen is used for by now.
+    final isUnsure = known == null
+        ? _mayBeAgent(by)
+        : hasUnsureAuthor(store.admissions.promptOf(known.id).context ?? '');
     // Whoever sent it is told that it is here, and does not send it again.
     final admission = store.durable(() {
       final admission = store.admissions.admit(
