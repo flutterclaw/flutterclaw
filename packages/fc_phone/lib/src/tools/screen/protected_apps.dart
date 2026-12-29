@@ -3,6 +3,9 @@
 /// The words complete "… is not for agents: ". The list holds apps with which
 /// somebody could take over the phone or lift the limits of agents. It cannot
 /// name every bank; for those, as for every other app, the user is asked.
+///
+/// The settings of the phone and its notifications are not among them. There the
+/// native half refuses single pages, because only it can tell them apart.
 String? reasonToProtect(String appId) {
   final id = appId.toLowerCase();
   if (id.startsWith('ai.flutterclaw')) {
@@ -18,10 +21,8 @@ String? reasonToProtect(String appId) {
 }
 
 const Map<String, Set<String>> _protected = {
-  // Its pages cannot be told apart from outside, and one of them gives apps
-  // their permissions.
+  // What makers add to the settings. Its pages have no names that are known.
   'the settings decide what apps may do': {
-    'com.android.settings',
     'com.android.settings.intelligence',
     'com.google.android.settings.intelligence',
     'com.miui.securitycenter',
@@ -57,10 +58,7 @@ const Map<String, Set<String>> _protected = {
     'org.fdroid.fdroid',
     'com.aurora.store',
   },
-  'the lock and the notifications are only for the user': {
-    'com.android.systemui',
-    'com.android.keyguard',
-  },
+  'the lock is only for the user': {'com.android.keyguard'},
   'it holds passwords or codes': {
     'com.google.android.apps.authenticator2',
     'com.azure.authenticator',
@@ -108,6 +106,9 @@ final List<(RegExp, String)> _protectedNames = [
     RegExp(r'\.(?:packageinstaller|permissioncontroller)$'),
     'only the user installs apps and gives permissions',
   ),
-  (RegExp(r'\.settings(?:\.|$)'), 'the settings decide what apps may do'),
+  (
+    RegExp(r'(?<!^com\.android)\.settings(?:\.|$)'),
+    'the settings decide what apps may do',
+  ),
   (RegExp(r'\bkeepass|authenticator'), 'it holds passwords or codes'),
 ];

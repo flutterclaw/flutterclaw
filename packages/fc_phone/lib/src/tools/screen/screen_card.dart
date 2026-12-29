@@ -6,7 +6,9 @@ import '../../phone/screen_control.dart';
 import '../phone_tool.dart';
 import '../support/card.dart';
 import '../support/output.dart';
+import 'screen_deal.dart';
 import 'screen_opening.dart';
+import 'screen_permission.dart';
 import 'screen_picture.dart';
 import 'screen_step.dart';
 
@@ -33,6 +35,7 @@ Future<ToolActionSummary> openingCard(ToolRequest request) async {
     );
   }
   final link = ScreenOpening.linkIn(args);
+  final people = ScreenOpening.peopleIn(args);
   final apps =
       await request.find(PhoneAbility.apps, request.phone.apps.list) ??
       const [];
@@ -45,6 +48,7 @@ Future<ToolActionSummary> openingCard(ToolRequest request) async {
         : say('Use {count} apps on the screen', {'count': names.length}),
     operation: 'open_app',
     explanation: isKnown ? _explained(say) : unknownToPhone(say),
+    recipients: [for (final who in people) quoted(who)],
     lines: [
       for (final (name, app) in found) ...[
         quoted(app?.name ?? name),
@@ -57,9 +61,20 @@ Future<ToolActionSummary> openingCard(ToolRequest request) async {
     grants: {
       if (isKnown)
         for (final (_, app) in found)
-          'open_app ${app!.id}': say('using {app} on the screen', {
-            'app': quoted(app.name),
-          }),
+          ScreenPermission.use(app!.id).scope: say(
+            'using {app} on the screen',
+            {'app': quoted(app.name)},
+          ),
+      if (isKnown)
+        for (final app in ScreenOpening.toWriteIn([
+          for (final (_, app) in found) app!,
+        ]))
+          for (final who in people)
+            ScreenPermission.send(app.id, person: who).scope: _writing(
+              say,
+              who,
+              app.name,
+            ),
     },
   );
 }
@@ -68,6 +83,68 @@ String _explained(Phrases say) => say(
   'It sees and uses this until its answer is complete, also after it has read '
   'there what others wrote. You can watch, pause and stop it.',
 );
+
+String _writing(Phrases say, String who, String app) =>
+    say('writing to {who} in {app}', {'who': quoted(who), 'app': quoted(app)});
+
+/// The card for the one touch that sends something or costs money, with what the
+/// page says about it.
+ToolActionSummary dealCard(ToolRequest request, ScreenDeal deal) {
+  final say = request.say;
+  final app = quoted(deal.app);
+  final person = deal.person;
+  final heading = say.list([
+    for (final it in deal.heading) quoted(it, max: 80),
+  ]);
+  final button = say('Button: {name}', {'name': quoted(deal.button, max: 80)});
+  switch (deal.kind) {
+    case ScreenDealKind.send:
+      return card(
+        say,
+        say('Send something in {app}', {'app': app}),
+        operation: 'send',
+        explanation: say(
+          'It goes to whoever this page is with, in your name. Until its answer '
+          'is complete, the agent can write there again.',
+        ),
+        recipients: [if (person != null) quoted(person)],
+        lines: [
+          if (person == null)
+            heading.isEmpty
+                ? say('The page does not say to whom.')
+                : say('At the top of the page: {words}', {'words': heading}),
+          button,
+        ],
+        body: deal.text,
+        // Only where the app itself marks the name as that of the chat.
+        grants: {
+          if (person != null)
+            ScreenPermission.send(deal.appId, person: person).scope: _writing(
+              say,
+              person,
+              deal.app,
+            ),
+        },
+      );
+    case ScreenDealKind.pay:
+      return card(
+        say,
+        say('Press a button about money in {app}', {'app': app}),
+        operation: 'pay',
+        explanation: say(
+          'This can cost money. The agent presses it once, and only if the page '
+          'still says the same.',
+        ),
+        lines: [
+          button,
+          if (heading.isNotEmpty)
+            say('At the top of the page: {words}', {'words': heading}),
+          for (final sum in deal.sums)
+            say('On the page: {words}', {'words': quoted(sum, max: 120)}),
+        ],
+      );
+  }
+}
 
 /// The card for everything else. [seen] is the screen the model knows, for the
 /// names behind its numbers.

@@ -277,9 +277,11 @@ class ScreenQuestionButton {
 /// the call fails with `notFound`, when another one is in front by now, such as a
 /// question for a permission.
 ///
+/// Only [apps] and [openApp] without the bar work in every build for Android.
+///
 /// Every action fails with `locked` while the phone is locked, with `protected`
 /// on screens we never touch (password managers, payment, system permission
-/// dialogs, our own approvals), and with `stopped` after the user pressed Stop.
+/// dialogs, pages of the settings that give rights, our own approvals), and with `stopped` after the user pressed Stop.
 /// While the user has the phone or is asked something, it fails with `paused`. A
 /// touch that the user interrupted fails with it too, and may have arrived.
 @HostApi()
@@ -349,8 +351,16 @@ abstract class ScreenHostApi {
 
   /// Shows who controls the phone and a stop button above every app. Actions
   /// are refused while it is not visible. The screen stays on until it goes.
+  ///
+  /// With [mayWake] a phone that sleeps is woken first, if its lock is only a
+  /// swipe. One that wants a code or a finger stays locked.
   @async
-  void showControlBar(String agentName, String step, ScreenBarLabels labels);
+  void showControlBar(
+    String agentName,
+    String step,
+    ScreenBarLabels labels,
+    bool mayWake,
+  );
 
   void updateControlBar(String step);
 

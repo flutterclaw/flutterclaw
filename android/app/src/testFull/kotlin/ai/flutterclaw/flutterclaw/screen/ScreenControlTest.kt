@@ -10,6 +10,7 @@ import android.content.ComponentName
 import android.content.Intent
 import android.content.IntentFilter
 import android.provider.Settings
+import android.os.PowerManager
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.TextView
@@ -108,7 +109,33 @@ class ScreenControlTest : ScreenTest() {
         settle()
         assertEquals("lock", events.filterIsInstance<ScreenControlEnded>().single().reason)
         shadowOf(application.getSystemService(KeyguardManager::class.java)).setKeyguardLocked(true)
-        assertEquals("locked", failure { showControlBar("Lola", "", LABELS) })
+        assertEquals("locked", failure { showControlBar("Lola", "", LABELS, false) })
+    }
+
+    @Test
+    fun `a phone that sleeps wakes up when it may and its lock is only a swipe`() {
+        val keyguard = shadowOf(application.getSystemService(KeyguardManager::class.java))
+        val power = shadowOf(application.getSystemService(PowerManager::class.java))
+        power.turnScreenOn(false)
+        keyguard.setKeyguardLocked(true)
+        assertEquals("locked", failure { showControlBar("Lola", "", LABELS, false) })
+        // A code stays with the user, also when the agent may wake the phone.
+        keyguard.setIsDeviceLocked(true)
+        assertEquals("locked", failure { showControlBar("Lola", "", LABELS, true) })
+        assertNull(shadowOf(application).nextStartedActivity)
+
+        keyguard.setIsDeviceLocked(false)
+        val shown = begin { showControlBar("Lola", "", LABELS, true) }
+        assertEquals(WakeActivity::class.java.name, shadowOf(application).nextStartedActivity.component?.className)
+        assertFalse(shown.isCompleted)
+        power.turnScreenOn(true)
+        keyguard.setKeyguardLocked(false)
+        settle(1_000)
+        assertTrue(shown.isCompleted && shown.getCompletionExceptionOrNull() == null)
+
+        control.hideControlBar()
+        keyguard.setKeyguardLocked(true)
+        assertEquals("locked", failure { showControlBar("Lola", "", LABELS, true) })
     }
 
     @Test
@@ -117,7 +144,7 @@ class ScreenControlTest : ScreenTest() {
         switchOnInSettings()
         assertEquals(ScreenAccess.ON, control.access())
         control.disconnected(service)
-        assertEquals("off", failure { showControlBar("Lola", "", LABELS) })
+        assertEquals("off", failure { showControlBar("Lola", "", LABELS, false) })
         assertNull(shadowOf(application).nextStartedActivity)
         control.openAccessSettings()
         assertEquals(Settings.ACTION_ACCESSIBILITY_SETTINGS, shadowOf(application).nextStartedActivity.action)
@@ -127,7 +154,7 @@ class ScreenControlTest : ScreenTest() {
     fun `it waits for a service that is on but not there yet`() {
         control.disconnected(service)
         switchOnInSettings()
-        val shown = begin { showControlBar("Lola", "", LABELS) }
+        val shown = begin { showControlBar("Lola", "", LABELS, false) }
         settle(500)
         assertFalse(shown.isCompleted)
         control.connected(service)
@@ -135,7 +162,7 @@ class ScreenControlTest : ScreenTest() {
         assertTrue(shown.isCompleted && shown.getCompletionExceptionOrNull() == null)
 
         control.disconnected(service)
-        val unwanted = begin { showControlBar("Lola", "", LABELS) }
+        val unwanted = begin { showControlBar("Lola", "", LABELS, false) }
         control.hideControlBar()
         control.connected(service)
         settle(500)
@@ -146,8 +173,8 @@ class ScreenControlTest : ScreenTest() {
     @Test
     fun `there is one bar at a time`() {
         showBar()
-        begin { showControlBar("Max", "", LABELS) }
-        begin { showControlBar("Ana", "", LABELS) }
+        begin { showControlBar("Max", "", LABELS, false) }
+        begin { showControlBar("Ana", "", LABELS, false) }
         settle(5_000)
         assertEquals(listOf("Ana"), bars.map { it.findViewById<TextView>(R.id.control_agent).text })
         control.hideControlBar()

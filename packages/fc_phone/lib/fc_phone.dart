@@ -35,6 +35,7 @@ export 'src/tools/paper/pdf_tool.dart' show PdfTool;
 export 'src/tools/phone_tool.dart';
 export 'src/tools/phone_tools.dart';
 export 'src/tools/screen/protected_apps.dart';
+export 'src/tools/screen/screen_permission.dart';
 export 'src/tools/screen/screen_tool.dart';
 export 'src/tools/web/browser_tools.dart' show browserTools;
 export 'src/tools/web/sound_sources.dart' show SoundFinder;

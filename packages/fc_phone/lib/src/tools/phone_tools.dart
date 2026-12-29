@@ -82,7 +82,8 @@ final class PhoneTools implements HostToolProvider {
   static List<String> _signature(List<(PhoneTool, HostTool)> offered) => [
     for (final (_, offer) in offered)
       '${offer.descriptor.name}|${offer.isAvailable}|'
-          '${offer.unavailableReason}|${offer.descriptor.description}|'
+          '${offer.unavailableReason}|${offer.note}|'
+          '${offer.descriptor.isEager}|${offer.descriptor.description}|'
           '${canonicalJson(offer.descriptor.parameters)}',
   ];
 

@@ -24,13 +24,13 @@ void main() {
   group('finding by words', () {
     test('prefers the exact name, and what can be used', () async {
       await kit.open([
-        words(1, 'Send'),
-        button(2, 'Send later', y: 300),
-        button(3, 'Send', y: 400),
+        words(1, 'Save'),
+        button(2, 'Save later', y: 300),
+        button(3, 'Save', y: 400),
         button(4, null, y: 500, resource: 'attach_button'),
         words(5, 'Terms', y: 600),
       ]);
-      await kit.call('tap', {'find': 'SEND'});
+      await kit.call('tap', {'find': 'SAVE'});
       await kit.call('tap', {'find': 'later'});
       await kit.call('long_press', {'find': 'attach'});
       // A text can lie on something that takes the tap.

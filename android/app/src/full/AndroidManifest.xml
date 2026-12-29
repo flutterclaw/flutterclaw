@@ -12,11 +12,6 @@
     <uses-permission android:name="android.permission.QUERY_ADVANCED_PROTECTION_MODE" />
 
     <queries>
-        <!-- The apps an agent can open. -->
-        <intent>
-            <action android:name="android.intent.action.MAIN" />
-            <category android:name="android.intent.category.LAUNCHER" />
-        </intent>
         <!-- What asks for permissions, wallets and password managers, which no agent may operate. -->
         <intent>
             <action android:name="android.content.pm.action.REQUEST_PERMISSIONS" />
@@ -29,27 +24,6 @@
         </intent>
         <intent>
             <action android:name="android.service.credentials.CredentialProviderService" />
-        </intent>
-        <!-- Messengers. While an agent operates one of these, a written "yes" from there needs more. -->
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="tg" />
-        </intent>
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="sgnl" />
-        </intent>
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="whatsapp" />
-        </intent>
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="discord" />
-        </intent>
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="slack" />
         </intent>
     </queries>
 
@@ -74,6 +48,15 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/screen_service" />
         </service>
+
+        <!-- Wakes a phone that the user has set up to be used while it lies around. -->
+        <activity
+            android:name=".screen.WakeActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/ScreenWake" />
 
         <!-- Reads notifications of other apps. Off until the user asks for it in the app. -->
         <service

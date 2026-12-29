@@ -200,10 +200,10 @@ as it is, with several steps in a call:
 |---|---|---|
 | Calls of the tool | 14 | 4 |
 | Requests to the model, with the last answer | 15 | 5 |
-| Characters the model writes | 586 | 639 |
-| Characters the screens take | 3,274 | 2,115 |
-| Characters it reads again, over all calls | 32,676 | 6,878 |
-| Characters that describe the tool, in each request | 1,597 | 3,538 |
+| Characters the model writes | 586 | 657 |
+| Characters the screens take | 3,274 | 2,388 |
+| Characters it reads again, over all calls | 32,676 | 8,042 |
+| Characters that describe the tool, in each request | 1,597 | 3,953 |
 
 The calls are written by hand, for a model that plans ahead. One that takes each step by itself needs
 as many calls as before. The screens take less because a row of a list is one line, and because the

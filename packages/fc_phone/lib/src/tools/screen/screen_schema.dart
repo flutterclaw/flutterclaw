@@ -10,8 +10,10 @@ const String screenDescription =
     'without asking until the task is done. Every action returns what the '
     'screen shows, with numbers such as [5] for element, so look only to read '
     'on or for a picture. Put what you can plan into one "do" with several '
-    'steps, using find for things you do not see yet. Not for passwords, '
-    'payments, settings or installing apps: the user does that.';
+    'steps, using find for things you do not see yet. The button that sends to '
+    'somebody new needs the action send, one that costs money pay: the user is '
+    'asked then. "Notifications" and "Settings" can be opened like apps. '
+    'Passwords, permissions and installing apps are up to the user.';
 
 /// The fields of a step, without a word for those in a list of steps: the same
 /// ones stand beside them with an explanation.
@@ -53,6 +55,11 @@ JsonMap screenParameters(Iterable<String> actions) => schema(
     'apps': array(
       string(),
       'open_app: all apps the task needs, the one to open first',
+    ),
+    'people': array(
+      string(),
+      'open_app: to whom you are going to write there, as the app calls them, '
+      'so that the user is not asked again for that',
     ),
     'task': string('open_app: what for, in a few words for the user'),
     'steps': array(

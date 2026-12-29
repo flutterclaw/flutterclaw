@@ -98,11 +98,48 @@ class ScreenPrivacyTest : ScreenTest() {
         // Recording the screen is allowed in an activity of the system.
         show(node(SYSTEM_UI, "Start now"))
         assertEquals("protected", failure { snapshot(10, false) })
-        for (app in listOf("com.android.settings", "com.miui.securitycenter", "com.oneplus.settings")) {
+        for (app in listOf("com.miui.securitycenter", "com.oneplus.settings")) {
             show(node(app, children = arrayOf(node(app, "Display"))))
             assertEquals("protected", failure { snapshot(10, false) }, app)
             assertEquals("protected", failure { touch(at(10, 10), app) }, app)
         }
+    }
+
+    private fun page(title: String?, vararg rows: String) {
+        val bar = node(SETTINGS, title) { viewIdResourceName = "$SETTINGS:id/collapsing_toolbar" }
+        val list = rows.map { node(SETTINGS, it) { viewIdResourceName = "android:id/title" } }
+        show(node(SETTINGS, children = arrayOf(bar, *list.toTypedArray())))
+    }
+
+    @Test
+    fun `the settings are usable except for pages that give rights`() {
+        showBar(SETTINGS)
+        page("Töne", "Bedienungshilfen", "Klingelton")
+        assertEquals(3, run { snapshot(10, false) }.elements.size)
+        begin { touch(at(50, 300), SETTINGS) }
+        assertEquals(1, shadowOf(service).gesturesDispatched.size)
+        finish()
+
+        val guarded = listOf("Bedienungshilfen", "Spezieller  App-Zugriff", "Developer options", "VPN", null)
+        for (title in guarded) {
+            page(title, "Ein")
+            assertEquals("protected", failure { snapshot(10, false) }, title)
+            assertEquals("protected", failure { touch(at(50, 300), SETTINGS) }, title)
+            assertEquals("protected", failure { screenshot(500, 80, emptyList()) }, title)
+        }
+        // Wherever this app stands, its own rights can be changed.
+        page("Apps", "Uhr", application.applicationInfo.loadLabel(application.packageManager).toString())
+        assertEquals("protected", failure { snapshot(10, false) })
+        assertEquals("protected", failure { touch(at(50, 300), SETTINGS) })
+    }
+
+    @Test
+    fun `settings whose pages have no names that are known are protected`() {
+        titles = mapOf("accessibility_settings" to "Accessibility")
+        showBar(SETTINGS)
+        page("Sound", "Volume")
+        assertEquals("protected", failure { snapshot(10, false) })
+        assertEquals("protected", failure { openApp(SETTINGS) })
     }
 
     @Test

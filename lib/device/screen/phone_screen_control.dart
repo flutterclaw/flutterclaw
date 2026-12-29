@@ -18,6 +18,7 @@ final class PhoneScreenControl implements ScreenControl {
     this._screen, {
     required this._files,
     required this._labels,
+    this._mayWake = _never,
   });
 
   final native.NativeScreen _screen;
@@ -25,6 +26,11 @@ final class PhoneScreenControl implements ScreenControl {
 
   /// What the bar says, in the language of the user.
   final native.ScreenBarLabels Function() _labels;
+
+  /// Whether a phone that sleeps may be woken for it.
+  final bool Function() _mayWake;
+
+  static bool _never() => false;
 
   StreamSubscription<native.ScreenEvent>? _events;
   void Function(ScreenStop why)? _onStopped;
@@ -58,6 +64,7 @@ final class PhoneScreenControl implements ScreenControl {
           agentName: agent,
           step: '',
           labels: _labels(),
+          mayWake: _mayWake(),
         ),
       );
     } on Object {
@@ -291,28 +298,33 @@ final class PhoneScreenControl implements ScreenControl {
     return result;
   }
 
-  static Future<T> _guarded<T>(Future<T> Function() call) =>
-      guard('control the screen', () async {
-        try {
-          return await call();
-        } on NativeException catch (error) {
-          throw switch (error.code) {
-            NativeErrorCode.locked => const PhoneUnavailable(
-              Obstacle.needsScreen,
-              'The phone is locked. Nothing can be done on it until the user '
-              'unlocks it.',
-            ),
-            NativeErrorCode.protected => const PhoneFailed(
-              'Agents cannot see or touch this app or this field. When the '
-              'user has just answered in FlutterClaw, it is in front now: open '
-              'your app again.',
-            ),
-            NativeErrorCode.stopped => _stopped,
-            NativeErrorCode.notFound => _elsewhere,
-            _ => error,
-          };
-        }
-      });
+  static Future<T> _guarded<T>(Future<T> Function() call) => guard(
+    'control the screen',
+    () async {
+      try {
+        return await call();
+      } on NativeException catch (error) {
+        throw switch (error.code) {
+          NativeErrorCode.locked => const PhoneUnavailable(
+            Obstacle.needsScreen,
+            'The phone is locked. Nothing can be done in other apps until the '
+            'user unlocks it. For errands while nobody is there, the phone '
+            'has to be always available in the settings of FlutterClaw and '
+            'have no lock, or one that is only a swipe; the page "Use other '
+            'apps" says more.',
+          ),
+          NativeErrorCode.protected => const PhoneFailed(
+            'Agents cannot see or touch this app or this field. When the '
+            'user has just answered in FlutterClaw, it is in front now: open '
+            'your app again.',
+          ),
+          NativeErrorCode.stopped => _stopped,
+          NativeErrorCode.notFound => _elsewhere,
+          _ => error,
+        };
+      }
+    },
+  );
 
   static const PhoneFailed _elsewhere = PhoneFailed(
     'The screen has changed: another app or a question of the system is in '

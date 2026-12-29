@@ -165,7 +165,7 @@ descriptions are the ones the agent reads.
 
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
-| `screen` | Operates other apps on the screen of this phone, for what no other tool can do. | runs / asks | never | Android `full` |
+| `screen` | Operates other apps on the screen of this phone, for what no other tool can do. | runs / asks | runs / if allowed / never | Android `full` |
 
 ### Skills
 

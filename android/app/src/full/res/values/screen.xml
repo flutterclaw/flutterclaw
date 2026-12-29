@@ -30,4 +30,10 @@
         <item name="android:background">@drawable/control_answer</item>
         <item name="android:textColor">@color/control_bar_text</item>
     </style>
+
+    <!-- Nothing of it is seen: it only wakes the screen. -->
+    <style name="ScreenWake" parent="@android:style/Theme.Translucent.NoTitleBar">
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowDisablePreview">true</item>
+    </style>
 </resources>

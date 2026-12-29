@@ -5,6 +5,7 @@ import 'package:fc_core/fc_core.dart';
 import '../../phone/phone_error.dart';
 import '../../phone/screen_control.dart';
 import '../phone_tool.dart';
+import 'screen_deal.dart';
 import 'screen_picture.dart';
 
 /// The screen in the hands of one turn, from the first app the user allowed
@@ -47,6 +48,16 @@ final class ScreenSession {
   final Duration _patience;
   final Clock _clock;
 
+  /// What the user has read about calls that are asked about, by their id. Null
+  /// where the page could not say it.
+  final Map<String, ScreenDeal?> deals = {};
+
+  /// The apps whose note the agent has.
+  final Set<String> noted = {};
+
+  /// To whom something may be sent until the turn ends.
+  final Set<String> people = {};
+
   /// The apps the user allowed, with their names.
   final Map<String, String> apps = {};
 
@@ -85,17 +96,48 @@ final class ScreenSession {
   bool isDisturbed = false;
 
   /// The user is being asked something.
-  bool isUserAsked = false;
+  bool get isUserAsked => _isUserAsked;
+  bool _isUserAsked = false;
+
+  set isUserAsked(bool isAsked) {
+    _isUserAsked = isAsked;
+    if (isAsked) mayHaveLeft = true;
+  }
+
+  /// Whether the user has answered something since the agent was in its app. When
+  /// they did that in our own app, it is still in front.
+  bool mayHaveLeft = false;
+
+  /// The app the agent has seen last.
+  String? get lastApp => _latest?.view.appId;
 
   /// Whether a call is under way. It lets go of the screen when the user is
   /// asked, because the question waits for that. One that begins waits instead.
   bool isUnderWay = false;
+
+  /// Lets [time] pass, or less when the user stops it.
+  Future<void> standBy(Duration time) async {
+    final wait = _standBy = Completer<void>();
+    final timer = Timer(time, () => _letGo(wait));
+    try {
+      await wait.future;
+    } finally {
+      timer.cancel();
+    }
+  }
+
+  Completer<void>? _standBy;
+
+  static void _letGo(Completer<void>? wait) {
+    if (wait != null && !wait.isCompleted) wait.complete();
+  }
 
   /// Everything the control ends with.
   void stopped(ScreenStop why) {
     isOver = true;
     _why = why;
     timer?.cancel();
+    _letGo(_standBy);
   }
 
   String get whyOver => wordsFor(_why);

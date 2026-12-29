@@ -1,7 +1,7 @@
 import '../../phone/screen_control.dart';
 import '../phone_tool.dart';
 import '../support/output.dart';
-import '../web/page_judge.dart' show isAboutMoney;
+import 'screen_deal.dart';
 import 'screen_picture.dart';
 import 'screen_session.dart';
 import 'screen_step.dart';
@@ -10,7 +10,7 @@ import 'screen_step.dart';
 typedef ScreenTarget = ({ScreenElement? element, int x, int y});
 
 /// Finds what a step means on the screen as it is now, and refuses what the
-/// user does themselves.
+/// user is asked about first.
 final class ScreenTargets {
   const ScreenTargets(this._control, this._known);
 
@@ -102,8 +102,9 @@ final class ScreenTargets {
     return (given * size ~/ 1000).clamp(0, size - 1);
   }
 
-  /// Throws where a touch of [target] would be about money.
-  void refuseMoney(ScreenTarget target) {
+  /// Throws where a touch of [target] costs money or sends something to somebody
+  /// the user was not asked about.
+  void refuseDeal(ScreenTarget target) {
     final (:element, :x, :y) = target;
     if (element != null && element.isUsable) {
       _refuse(element);
@@ -112,39 +113,54 @@ final class ScreenTargets {
     }
     // A text lies on the button that takes the tap.
     if (element != null) _refuseWords([element.label]);
-    refuseMoneyAlong(y, x);
+    refuseDealAlong(y, x);
     _refuseWords(_seen.textsAround(x, y));
   }
 
   /// Some apps pay when a knob is pushed to the side.
-  void refuseMoneyAlong(int y, int x, [int? toX]) =>
+  void refuseDealAlong(int y, int x, [int? toX]) =>
       _seen.along(y, x, toX).forEach(_refuse);
 
-  /// Enter presses the button of what is being written, wherever that is.
-  void refuseMoneyOfEnter() =>
-      _seen.view.elements.where((it) => it.isButton).forEach(_refuse);
-
-  static void _refuse(ScreenElement element) {
-    _refuseWords(element.inside);
-    final label = element.label;
-    // Rows of a list may have a price; only a button with one takes the money.
-    if (label.length > 80 || !isAboutMoney(label, orAmount: element.isButton)) {
-      return;
+  /// Enter presses the button of what is being written, wherever that is. In a
+  /// field for searching it only searches.
+  void refuseDealOfEnter() {
+    final elements = _seen.view.elements;
+    final field = elements.where((it) => it.isFocused).firstOrNull;
+    if (field != null && isSearchField(field)) return;
+    for (final it in elements) {
+      if (it.isButton || sends(it)) _refuse(it);
     }
-    throw const PhoneToolError(_money);
   }
 
-  /// Without the words of the app: this text counts as ours.
-  static const String _money =
-      'What is there is about money. The user does that themselves: tell them '
-      'that everything else is ready.';
+  void _refuse(ScreenElement element) {
+    switch (dealOn(element)) {
+      case null:
+        return;
+      case ScreenDealKind.pay:
+        throw const PhoneToolError(_pays);
+      case ScreenDealKind.send:
+        final target = ScreenDeal.of(
+          ScreenDealKind.send,
+          _seen,
+          element,
+        ).target;
+        if (target != null && _control.people.contains(target)) return;
+        throw const PhoneToolError(_sends);
+    }
+  }
+
+  // Without the words of the app: this text counts as ours.
+  static const String _pays =
+      'This is about money. Use the action pay for the button that costs '
+      'something: the user is asked with what the page says. Prepare everything '
+      'before.';
+  static const String _sends =
+      'This sends something to somebody the user was not asked about in this '
+      'turn. Use the action send for the button: they are asked with the text and '
+      'to whom it goes. After that you can tap it there.';
 
   /// Refuses because of [texts] that stand on something without a name.
   static void _refuseWords(Iterable<String> texts) {
-    for (final text in texts) {
-      if (text.length <= 40 && isAboutMoney(text, orAmount: false)) {
-        throw const PhoneToolError(_money);
-      }
-    }
+    if (texts.any(isDealText)) throw const PhoneToolError(_pays);
   }
 }

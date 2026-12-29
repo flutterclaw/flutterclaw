@@ -10,14 +10,18 @@ import '../../phone/phone_error.dart';
 import '../../phone/screen_control.dart';
 import '../phone_tool.dart';
 import '../support/output.dart';
+import 'app_notes.dart';
 import 'screen_card.dart';
+import 'screen_deal.dart';
+import 'screen_hands.dart';
+import 'screen_offer.dart';
 import 'screen_opening.dart';
 import 'screen_reach.dart';
 import 'screen_report.dart';
-import 'screen_schema.dart';
 import 'screen_session.dart';
 import 'screen_step.dart';
 import 'screen_steps.dart';
+import 'screen_target.dart';
 
 final Logger _log = Logger('fc.phone.screen');
 
@@ -32,6 +36,7 @@ final class ScreenTool extends PhoneTool implements OperatesScreen {
     this._idle = const Duration(minutes: 2),
     this._echo = const Duration(seconds: 20),
     this._patience = const Duration(minutes: 4),
+    this._notice = const Duration(seconds: 5),
   });
 
   final Duration _idle;
@@ -41,6 +46,10 @@ final class ScreenTool extends PhoneTool implements OperatesScreen {
 
   /// How long one call waits for the user to give the phone back.
   final Duration _patience;
+
+  /// How long the bar is there before a routine does anything. Somebody can have
+  /// the phone in their hands, and nobody has expected it.
+  final Duration _notice;
 
   final Mutex _mutex = Mutex();
   ScreenSession? _control;
@@ -55,56 +64,12 @@ final class ScreenTool extends PhoneTool implements OperatesScreen {
     sync: true,
   );
 
-  static const Map<String, ToolRisk> _actions = {
-    'open_app': ToolRisk.control,
-    // Only possible in an app the user has just allowed.
-    'look': ToolRisk.write,
-    'do': ToolRisk.write,
-    'wait': ToolRisk.write,
-    'tap': ToolRisk.write,
-    'double_tap': ToolRisk.write,
-    'long_press': ToolRisk.write,
-    'type': ToolRisk.write,
-    'scroll': ToolRisk.write,
-    'swipe': ToolRisk.write,
-    'drag': ToolRisk.write,
-    'pinch': ToolRisk.write,
-    'press': ToolRisk.write,
-    'apps': ToolRisk.readPrivate,
-  };
-
   @override
-  HostTool? offer(Phone phone) {
-    if (!phone.abilities.contains(PhoneAbility.screen)) return null;
-    final refusal = refusalOf(phone, PhoneAbility.screen);
-    return HostTool(
-      isAvailable: refusal == null,
-      unavailableReason: refusal,
-      actionRisks: _actions,
-      isOwnerOnly: true,
-      descriptor: ToolDescriptor(
-        name: 'screen',
-        toolset: screenToolset,
-        risk: ToolRisk.control,
-        hasUntrustedOutput: true,
-        // The user may have the phone for a while.
-        timeout: const Duration(minutes: 6),
-        // Nobody watches a routine, so none is told about it.
-        surfaces: const {
-          Surface.app,
-          Surface.client,
-          Surface.directMessage,
-          Surface.subagent,
-        },
-        description: screenDescription,
-        parameters: screenParameters(_actions.keys),
-      ),
-    );
-  }
+  HostTool? offer(Phone phone) => offerScreen(phone);
 
   @override
   Future<ToolResult> run(ToolRequest request) async {
-    final action = request.arguments.choice('action', _actions.keys);
+    final action = request.arguments.choice('action', screenActions.keys);
     try {
       return await request.wait(_mutex.run(() => _run(request, action)));
     } on CancelledException {
@@ -116,10 +81,36 @@ final class ScreenTool extends PhoneTool implements OperatesScreen {
 
   @override
   Future<ToolActionSummary> describe(ToolRequest request) async {
-    final action = request.arguments.choice('action', _actions.keys);
-    return action == 'open_app'
-        ? openingCard(request)
-        : screenCard(request, action, _control?.seen);
+    final action = request.arguments.choice('action', screenActions.keys);
+    return switch (action) {
+      'open_app' => openingCard(request),
+      'send' => _dealCard(request, ScreenDealKind.send),
+      'pay' => _dealCard(request, ScreenDealKind.pay),
+      _ => screenCard(request, action, _control?.seen),
+    };
+  }
+
+  /// Keeps what the card says, so that nothing else is done afterwards.
+  Future<ToolActionSummary> _dealCard(
+    ToolRequest request,
+    ScreenDealKind kind,
+  ) async {
+    final control = _control;
+    final callId = request.context.callId;
+    if (control == null || callId == null) {
+      throw const PhoneToolError('Begin with action open_app.');
+    }
+    control.deals[callId] = null;
+    final seen = control.seen;
+    if (seen == null) throw const PhoneToolError('Look at the screen first.');
+    final deal = ScreenHands.dealIn(
+      kind,
+      seen,
+      ScreenTargets(control, control.told),
+      ScreenStep(kind.name, request.arguments),
+    );
+    control.deals[callId] = deal;
+    return dealCard(request, deal);
   }
 
   Future<ToolResult> _run(ToolRequest request, String action) async {
@@ -212,13 +203,19 @@ final class ScreenTool extends PhoneTool implements OperatesScreen {
     final phone = request.phone;
     final opening = await ScreenOpening.of(request, request.arguments);
     await request.need(PhoneAbility.screen);
+    final isNew = _control?.turn != turn;
     final control = await _begin(request, turn);
     control.checkNotStopped();
     cancel.throwIfCancelled();
     await phone.screen.show(task);
+    if (isNew && request.context.principal.surface == Surface.scheduled) {
+      await cancel.race(control.standBy(_notice));
+      control.checkNotStopped();
+    }
     if (opening.found.isNotEmpty) {
       // Before anything can be done there.
       _reachTo(opening.reach);
+      control.people.addAll(opening.targets);
       await control.allow({for (final app in opening.found) app.id: app.name});
       await control.turnToAct(cancel);
       control.isUnderWay = true;
@@ -237,7 +234,13 @@ final class ScreenTool extends PhoneTool implements OperatesScreen {
       }
     }
     control.told = null;
-    return ScreenReport(control, request).all();
+    final shown = await ScreenReport(control, request).all();
+    return shown.withNotes([
+      for (final app in opening.found)
+        if (control.noted.add(app.id))
+          if (noteOf(app.id) case final note?)
+            'About ${oneLineOf(app.name, 60)}: $note',
+    ]);
   }
 
   /// The control that [turn] has, or a new one.

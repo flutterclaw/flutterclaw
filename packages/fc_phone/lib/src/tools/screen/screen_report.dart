@@ -157,3 +157,15 @@ final class ScreenReport {
     }
   }
 }
+
+extension NotedResult on ToolResult {
+  /// With [notes] of ours before what the screen says.
+  ToolResult withNotes(List<String> notes) => notes.isEmpty
+      ? this
+      : ToolResult(
+          text: [...notes, text].join('\n'),
+          isError: isError,
+          media: media,
+          wasExecuted: wasExecuted,
+        );
+}

@@ -23,11 +23,8 @@ Set<PhoneAbility> abilitiesOf(NativeInfo info, {required bool isAndroid}) => {
   PhoneAbility.media,
   PhoneAbility.status,
   if (!isAndroid) PhoneAbility.shortcuts,
-  // fc_native lists apps for whoever operates them.
-  if (isAndroid && info.hasScreenControl) ...[
-    PhoneAbility.apps,
-    PhoneAbility.screen,
-  ],
+  if (isAndroid) PhoneAbility.apps,
+  if (isAndroid && info.hasScreenControl) PhoneAbility.screen,
   if (info.hasSandbox) PhoneAbility.shell,
 };
 

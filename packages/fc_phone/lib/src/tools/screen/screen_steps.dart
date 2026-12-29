@@ -39,10 +39,11 @@ final class ScreenSteps {
       'answered. The next call waits for that.';
 
   Future<ToolResult> look() async {
+    await _control.look(_request.cancel);
+    await _comeBack();
     final args = _request.arguments;
     final offset = args.integer('offset', min: 0, max: 10000) ?? 0;
     final words = args.text('find', max: 200);
-    await _control.look(_request.cancel);
     return words == null ? _report.all(offset: offset) : _report.only(words);
   }
 
@@ -186,11 +187,13 @@ final class ScreenSteps {
     } else {
       await _control.settle(cancel);
     }
+    await _comeBack();
     cancel.throwIfCancelled();
     ({String? note, bool isRefused, bool isTimeUp}) refused(String note) =>
         (note: note, isRefused: true, isTimeUp: false);
     // Its numbers and points are those of a screen the user has left since.
-    if (_control.isDisturbed) {
+    // What the user was asked about is compared with the page instead.
+    if (_control.isDisturbed && !step.isDeal) {
       _control.told = null;
       return refused(_usedMeanwhile);
     }
@@ -210,6 +213,19 @@ final class ScreenSteps {
         ..told = null;
       return refused(_cameBetween);
     }
+  }
+
+  /// Whoever has answered in our own app is still there.
+  Future<void> _comeBack() async {
+    if (!_control.mayHaveLeft) return;
+    _control.mayHaveLeft = false;
+    final app = _control.lastApp;
+    if (_control.unseen == null || !_control.apps.containsKey(app)) return;
+    await _control.undisturbed(
+      _request.cancel,
+      () => ScreenOpening.openAgain(app!, _control, _request),
+    );
+    await _control.arrive(_request.cancel, app!);
   }
 
   Future<String?> _open(ScreenStep step) async {

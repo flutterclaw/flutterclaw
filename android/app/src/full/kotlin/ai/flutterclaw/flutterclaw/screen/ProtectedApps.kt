@@ -13,7 +13,10 @@ import java.util.concurrent.ConcurrentHashMap
  * What no agent may see or touch, whatever it was told to do: our own app, where the user approves
  * what agents want, questions of the system about permissions, password managers, and money.
  */
-internal class ProtectedApps(private val context: Context) {
+internal class ProtectedApps(
+    private val context: Context,
+    private val settings: SettingsGuard = SettingsGuard(context),
+) {
     private val packages = context.packageManager
 
     /** Asking the system takes some milliseconds, and a screen has the same app for a while. */
@@ -23,6 +26,7 @@ internal class ProtectedApps(private val context: Context) {
     fun check(root: AccessibilityNodeInfo) {
         val app = root.packageName?.toString() ?: throw NativeError("failed", "The screen does not say whose it is")
         check(app)
+        if (app == SETTINGS && settings.isGuarded(root)) throw refusal("this page of the settings")
         if (app == SYSTEM_UI) {
             // Recording the screen, debugging and paying are asked in activities. The bars and the
             // notifications are no activities.
@@ -42,10 +46,18 @@ internal class ProtectedApps(private val context: Context) {
         if (isProtected(packageName)) throw refusal(packageName)
     }
 
+    /** The same without a reason, for what stands beside the app in front. */
+    fun isProtected(root: AccessibilityNodeInfo): Boolean = try {
+        check(root)
+        false
+    } catch (_: NativeError) {
+        true
+    }
+
     fun isProtected(packageName: String): Boolean = known.getOrPut(packageName) {
         packageName == context.packageName ||
             packageName in ALWAYS ||
-            packageName.split('.').any { it in WORDS } ||
+            (if (packageName == SETTINGS) !settings.areKnown else packageName.split('.').any { it in WORDS }) ||
             shows(packageName, Intent(ASK_FOR_PERMISSIONS)) ||
             offers(packageName, HOST_CARD) ||
             // Browsers fill in passwords too, and are more than that.
@@ -68,6 +80,9 @@ internal class ProtectedApps(private val context: Context) {
     companion object {
         const val SYSTEM_UI = "com.android.systemui"
 
+        /** Usable except for some of its pages. See [SettingsGuard]. */
+        const val SETTINGS = "com.android.settings"
+
         /** `PackageManager.ACTION_REQUEST_PERMISSIONS`, which is not public. */
         private const val ASK_FOR_PERMISSIONS = "android.content.pm.action.REQUEST_PERMISSIONS"
         private const val HOST_CARD = "android.nfc.cardemulation.action.HOST_APDU_SERVICE"
@@ -77,8 +92,8 @@ internal class ProtectedApps(private val context: Context) {
         )
 
         /**
-         * Parts of a package name that say enough. The settings and what phone makers add to them
-         * give apps their rights, and their pages cannot be told apart from outside.
+         * Parts of a package name that say enough. What phone makers add to the settings gives apps
+         * their rights too, and nothing tells its pages apart.
          */
         private val WORDS = setOf(
             "settings", "securitycenter", "safecenter", "systemmanager", "permissionmanager", "mobilemanager",

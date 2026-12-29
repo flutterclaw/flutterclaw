@@ -26,12 +26,12 @@ void main() {
     expect(Errand.calls, hasLength(4));
     printOnFailure('$written written, $told told, $read read');
     expect(told, lessThan(2400));
-    expect(read, lessThan(7600));
+    expect(read, lessThan(8200));
     // This goes along with every request.
     final it = kit.tools.tools.single.descriptor;
     expect(
       jsonEncode(it.parameters).length + it.description.length,
-      lessThan(3700),
+      lessThan(4000),
     );
   });
 }

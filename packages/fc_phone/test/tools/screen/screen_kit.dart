@@ -101,7 +101,11 @@ final class ScreenKit {
   /// Opens the chat, which shows [elements].
   Future<ToolResult> open(List<ScreenElement> elements) {
     screen.view = page(elements);
-    return call('open_app', {'app': 'Chat', 'task': 'Answer Vera'});
+    return call('open_app', {
+      'app': 'Chat',
+      'people': ['Vera'],
+      'task': 'Answer Vera',
+    });
   }
 
   Future<ToolResult> call(String action, [JsonMap more = const {}]) =>

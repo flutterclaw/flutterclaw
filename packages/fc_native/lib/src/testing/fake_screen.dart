@@ -47,6 +47,10 @@ final class FakeScreen implements NativeScreen {
   /// Whether an app can be opened although no agent has control.
   bool isAppOnScreen = true;
 
+  /// Whether the screen is off, and whether only the user can open its lock.
+  bool isAsleep = false;
+  bool hasCode = false;
+
   /// Thrown by everything that needs the screen, such as an app that agents
   /// must not see.
   NativeException? obstacle;
@@ -264,9 +268,16 @@ final class FakeScreen implements NativeScreen {
     required String agentName,
     required String step,
     required ScreenBarLabels labels,
+    bool mayWake = false,
   }) async {
     if (allowed != ScreenAccess.on) {
       throw const NativeException(NativeErrorCode.off, 'No access');
+    }
+    if (isAsleep) {
+      if (!mayWake || hasCode) {
+        throw const NativeException(NativeErrorCode.locked, 'Locked');
+      }
+      isAsleep = false;
     }
     bar = (agentName: agentName, step: step, labels: labels);
   }

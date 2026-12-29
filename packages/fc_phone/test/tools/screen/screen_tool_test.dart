@@ -52,6 +52,14 @@ ScreenView _view(
 const Map<String, Object?> _open = {
   'action': 'open_app',
   'app': 'Chat',
+  'people': ['Vera'],
+  'task': 'Answer Vera',
+};
+
+/// The app that is in front.
+const Map<String, Object?> _current = {
+  'action': 'open_app',
+  'app': 'current',
   'task': 'Answer Vera',
 };
 
@@ -81,11 +89,12 @@ void main() {
 
   setUp(prepare);
 
-  test('is for conversations, because nobody watches a routine', () {
+  test('is for conversations, and for routines that name the apps', () {
     final surfaces = tool.offer(phone)!.descriptor.surfaces!;
     expect(surfaces, contains(Surface.app));
     expect(surfaces, contains(Surface.subagent));
-    expect(surfaces, isNot(contains(Surface.scheduled)));
+    expect(surfaces, contains(Surface.scheduled));
+    expect(tool.offer(phone)!.namingAction, 'open_app');
   });
 
   int count(String call) => phone.called.where((name) => name == call).length;
@@ -141,9 +150,10 @@ void main() {
       for (var i = 0; i < 10; i++)
         ScreenElement(id: 50 + i, kind: 'text', x: 1, y: i, text: 'Message $i'),
     ];
-    phone.screen.view = _view([...history, _field, _send]);
+    phone.screen.view = _view([_title, ...history, _field, _send]);
     await kit.ok('screen', _open);
     phone.screen.view = _view([
+      _title,
       ...history,
       const ScreenElement(
         id: 21,
@@ -216,30 +226,30 @@ void main() {
   });
 
   test('never opens or touches protected apps', () async {
-    for (final app in ['Settings', 'com.android.settings', 'FlutterClaw']) {
+    phone.apps.installed.add(
+      const PhoneApp(id: 'com.miui.securitycenter', name: 'Security'),
+    );
+    for (final app in ['Security', 'FlutterClaw']) {
       expect(
         await kit.refused('screen', {..._open, 'app': app}),
         contains('is not for agents'),
       );
     }
     expect(phone.called, isNot(contains('screen.begin')));
-    phone.screen.view = _view(const [], appId: 'com.android.settings');
+    phone.screen.view = _view(const [], appId: 'com.miui.securitycenter');
     expect(
-      await kit.refused('screen', {..._open, 'app': 'current'}),
+      await kit.refused('screen', _current),
       contains('is not for agents'),
     );
     expect(
       await kit.ok('screen', {'action': 'tap', 'x': 5, 'y': 5}),
-      contains('It is not for agents: the settings decide'),
+      contains('It is not for agents: '),
     );
     expect(count('screen.touch'), 0);
   });
 
   test('takes the app in front when asked to', () async {
-    expect(
-      await kit.ok('screen', {..._open, 'app': 'current'}),
-      startsWith('In Chat:'),
-    );
+    expect(await kit.ok('screen', _current), startsWith('In Chat:'));
     expect(phone.called, isNot(contains('apps.open')));
   });
 
@@ -253,7 +263,10 @@ void main() {
   });
 
   test('lists the apps without the protected ones', () async {
-    expect(await kit.ok('screen', {'action': 'apps'}), 'Chat\nChat Beta');
+    expect(
+      await kit.ok('screen', {'action': 'apps'}),
+      'Chat\nChat Beta\nSettings\nNotifications',
+    );
   });
 
   test('never types into a password field', () async {
@@ -373,7 +386,7 @@ void main() {
     expect(count('screen.press'), 1);
   });
 
-  test('leaves the button that pays to the user', () async {
+  test('presses the button that pays only with pay', () async {
     phone.screen.view = _view(const [
       ScreenElement(
         id: 1,
@@ -522,13 +535,13 @@ void main() {
     final unknown = await kit.card('screen', {..._open, 'app': 'Bank'});
 
     expect(opening.facts.content, '“Chat”\nApp com.chat\nReason: Answer Vera');
-    expect(opening.grants, {'open_app com.chat': 'using “Chat” on the screen'});
+    expect(opening.grants, {
+      'open_app com.chat': 'using “Chat” on the screen',
+      'send com.chat Vera': 'writing to “Vera” in “Chat”',
+    });
     expect(opening.explanation, contains('what others wrote'));
     expect(unknown.grants, isEmpty);
-    expect(
-      (await kit.card('screen', {..._open, 'app': 'current'})).grants,
-      isEmpty,
-    );
+    expect((await kit.card('screen', _current)).grants, isEmpty);
     expect(tapping.facts.content, 'On “Send”');
     expect(tapping.scopeLabel, 'using the apps you allowed');
     expect(unknown.explanation, startsWith('The phone could not look this up'));
@@ -641,8 +654,11 @@ void main() {
     });
 
     test('are allowed together, and the first opens', () async {
+      final text = await kit.ok('screen', both);
+      expect(text, startsWith('About Maps: url https://www.google.com/maps/'));
+      expect(text, contains('\nIn Chat:'));
       expect(await kit.ok('screen', both), startsWith('In Chat:'));
-      expect(count('apps.open'), 1);
+      expect(count('apps.open'), 2);
       phone.screen.view = _view(
         const [_title],
         appId: 'com.google.android.apps.maps',
@@ -772,12 +788,12 @@ void main() {
 
   test('protects what could free an agent from its limits', () {
     const reasons = {
-      'com.android.settings': 'the settings decide',
+      'com.android.settings.intelligence': 'the settings decide',
       'com.google.android.permissioncontroller': 'permissions',
       'com.google.android.packageinstaller': 'installs',
       'com.maker.packageinstaller': 'installs',
       'com.android.vending': 'installs',
-      'com.android.systemui': 'the lock',
+      'com.android.keyguard': 'the lock',
       'ai.flutterclaw.flutterclaw': 'its limits',
       'ai.flutterclaw.flutterclaw.debug': 'its limits',
       'com.x8bit.bitwarden': 'passwords',
@@ -785,11 +801,14 @@ void main() {
       'com.google.android.apps.walletnfcrel': 'pays',
       'com.termux': 'sandbox',
       'com.maker.settings': 'the settings decide',
-      'COM.ANDROID.SETTINGS': 'the settings decide',
+      'COM.MAKER.SETTINGS': 'the settings decide',
     };
     reasons.forEach((id, reason) {
       expect(reasonToProtect(id), contains(reason), reason: id);
     });
+    // Of these the phone itself keeps single pages back.
+    expect(reasonToProtect('com.android.settings'), isNull);
+    expect(reasonToProtect('com.android.systemui'), isNull);
     expect(reasonToProtect('com.whatsapp'), isNull);
     expect(reasonToProtect('com.android.settingsong'), isNull);
   });

@@ -3,16 +3,19 @@ import 'package:fc_runtime/fc_runtime.dart' show ScreenReach;
 
 import '../../phone/ability.dart';
 import '../../phone/everyday.dart';
+import '../../phone/screen_control.dart' show ScreenKey;
 import '../everyday/web_address.dart';
 import '../phone_tool.dart';
 import '../support/output.dart';
 import 'protected_apps.dart';
+import 'screen_deal.dart';
 import 'screen_reach.dart';
 import 'screen_session.dart';
+import 'screen_shade.dart';
 
 /// What a call of `open_app` is about.
 final class ScreenOpening {
-  const ScreenOpening._(this.names, this.found, this.link);
+  const ScreenOpening._(this.names, this.found, this.link, this.people);
 
   /// Finds the apps that [args] name.
   static Future<ScreenOpening> of(ToolRequest request, Arguments args) async {
@@ -21,11 +24,17 @@ final class ScreenOpening {
     final apps = await listed(request);
     if (isCurrent(names)) {
       if (link != null) throw const PhoneToolError('Name the app for "url".');
-      return ScreenOpening._(names, const [], null);
+      if (peopleIn(args).isNotEmpty) {
+        throw const PhoneToolError('Name the app for "people".');
+      }
+      return ScreenOpening._(names, const [], null, const []);
     }
-    return ScreenOpening._(names, [
-      for (final name in names) _find(apps, name),
-    ], link);
+    return ScreenOpening._(
+      names,
+      [for (final name in names) _find(apps, name)],
+      link,
+      peopleIn(args),
+    );
   }
 
   static const int _most = 8;
@@ -39,6 +48,30 @@ final class ScreenOpening {
   /// The page to open in the first of them.
   final Uri? link;
 
+  /// To whom the agent wants to write in them.
+  final List<String> people;
+
+  /// The chats where it can do so without another question.
+  Iterable<String> get targets => [
+    for (final app in toWriteIn(found))
+      for (final who in people) ScreenDeal.targetOf(app.id, who),
+  ];
+
+  static List<String> peopleIn(Arguments args) => {
+    for (final who
+        in args.texts('people', max: 5, maxLength: 100) ?? const <String>[])
+      if (who.trim().isNotEmpty) oneLineOf(who, 100),
+  }.toList();
+
+  /// Those of [apps] in which somebody can be written to, as far as known.
+  static List<PhoneApp> toWriteIn(List<PhoneApp> apps) {
+    final chats = [
+      for (final app in apps)
+        if (reachOf(app) == ScreenReach.chats) app,
+    ];
+    return chats.isEmpty ? apps : chats;
+  }
+
   /// Opens the first app, which the user must have allowed before, and waits
   /// until it shows something.
   Future<void> go(ScreenSession control, ToolRequest request) async {
@@ -46,12 +79,24 @@ final class ScreenOpening {
     await control.undisturbed(
       request.cancel,
       () => switch (link) {
-        null => request.phone.apps.open(id),
+        null when isQuickSettings(names.first) => control.screen.press(
+          ScreenKey.quickSettings,
+        ),
+        null => openAgain(id, control, request),
         final link => control.screen.openLink(id, link),
       },
     );
     await control.arrive(request.cancel, id);
   }
+
+  /// Brings the app [id] to the front, where it was left.
+  static Future<void> openAgain(
+    String id,
+    ScreenSession control,
+    ToolRequest request,
+  ) => id == screenShade.id
+      ? control.screen.press(ScreenKey.notifications)
+      : request.phone.apps.open(id);
 
   static Uri? linkIn(Arguments args) {
     final text = args.text('url', max: 2000);
@@ -93,8 +138,14 @@ final class ScreenOpening {
   static Future<List<PhoneApp>> listed(ToolRequest request) async {
     if (!request.phone.abilities.contains(PhoneAbility.apps)) return const [];
     await request.need(PhoneAbility.apps);
-    return request.wait(request.phone.apps.list());
+    return withShade(await request.wait(request.phone.apps.list()));
   }
+
+  /// [apps] and what the system shows above them.
+  static List<PhoneApp> withShade(List<PhoneApp> apps) => [
+    ...apps.where((app) => app.id != screenShade.id),
+    screenShade,
+  ];
 
   static PhoneApp _find(List<PhoneApp> apps, String name) {
     final wanted = name.toLowerCase();
@@ -154,6 +205,7 @@ List<PhoneApp> appsNamed(List<PhoneApp> apps, String name) {
 PhoneApp? appNamed(List<PhoneApp> apps, String name) {
   final exact = appsNamed(apps, name);
   if (exact.isNotEmpty) return exact.singleOrNull;
+  if (isShade(name)) return screenShade;
   final words = RegExp(
     '(?<![\\p{L}\\p{N}])${RegExp.escape(name.toLowerCase())}(?![\\p{L}\\p{N}])',
     unicode: true,

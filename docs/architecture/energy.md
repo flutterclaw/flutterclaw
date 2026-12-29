@@ -102,6 +102,9 @@ after two minutes without a call, and with *Stop*. The user can always switch th
 ends it too. Nothing of this runs while no agent has the screen, and the bar has no timer but the
 one that gives the phone back 10 seconds after a touch.
 
+A phone that sleeps is woken for this only with `energy.mode` `always`, see
+[security.md](security.md#the-screen-of-the-phone).
+
 As long as the bar is there, and only then, the system tells the app what changes on the screen, at
 most every 50 ms. That is how an agent goes on as soon as an app is still, and waits for something
 without looking again and again.

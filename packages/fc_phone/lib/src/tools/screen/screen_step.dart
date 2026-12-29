@@ -37,10 +37,12 @@ final class ScreenStep {
     'scroll', 'swipe', 'drag', 'pinch', 'press',
   ];
 
-  /// Those that are left out open what agents never touch.
+  /// The list of the last apps is left out: it shows pictures of all of them.
   static const Map<String, ScreenKey> keys = {
     'back': ScreenKey.back,
     'home': ScreenKey.home,
+    'notifications': ScreenKey.notifications,
+    'quick_settings': ScreenKey.quickSettings,
     'enter': ScreenKey.enter,
     'hide_keyboard': ScreenKey.hideKeyboard,
     'delete': ScreenKey.delete,
@@ -59,7 +61,16 @@ final class ScreenStep {
   /// Whether it leads away from wherever the user is.
   bool get leaves =>
       action == 'open_app' ||
-      action == 'press' && const {ScreenKey.back, ScreenKey.home}.contains(key);
+      action == 'press' &&
+          const {
+            ScreenKey.back,
+            ScreenKey.home,
+            ScreenKey.notifications,
+            ScreenKey.quickSettings,
+          }.contains(key);
+
+  /// Whether the user was asked about this one touch.
+  bool get isDeal => action == 'send' || action == 'pay';
 
   bool get hasPoint =>
       args.has('x') || args.has('y') || args.has('to_x') || args.has('to_y');

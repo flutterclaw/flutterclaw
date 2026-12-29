@@ -5,8 +5,10 @@ import '../phone_tool.dart';
 import '../support/output.dart';
 import '../support/secrets.dart';
 import 'screen_card.dart';
+import 'screen_deal.dart';
 import 'screen_picture.dart';
 import 'screen_session.dart';
+import 'screen_shade.dart';
 import 'screen_step.dart';
 import 'screen_target.dart';
 
@@ -40,6 +42,8 @@ final class ScreenHands {
       'swipe' => _move(step, hold: 0, duration: 300),
       'drag' => _move(step, hold: 600, duration: 800),
       'pinch' => _pinch(step),
+      'send' => _close(step, ScreenDealKind.send),
+      'pay' => _close(step, ScreenDealKind.pay),
       _ => _press(step.key, step),
     };
   }
@@ -56,7 +60,7 @@ final class ScreenHands {
 
   Future<String?> _tap(ScreenStep step, {bool isLong = false}) async {
     final target = _targets.begin(step);
-    _targets.refuseMoney(target);
+    _targets.refuseDeal(target);
     final (:element, :x, :y) = target;
     await _touching(step, element);
     if (element == null) {
@@ -70,9 +74,47 @@ final class ScreenHands {
     return null;
   }
 
+  /// Presses the button the user was asked about, if the page still says what
+  /// they have read.
+  Future<String?> _close(ScreenStep step, ScreenDealKind kind) async {
+    final callId = _request.context.callId;
+    final wasAsked = _control.deals.containsKey(callId);
+    final read = _control.deals.remove(callId);
+    final deal = dealIn(kind, _control.seen!, _targets, step);
+    // Without a question the user has allowed this for good.
+    if (wasAsked && (read == null || !read.isSame(deal))) {
+      throw const PhoneToolError(
+        'The page says something else than when the user was asked, so nothing '
+        'was pressed. See what is there now, and ask again if it is still right.',
+      );
+    }
+    final element = _targets.element(step)!;
+    await _touching(step, element);
+    if (element.width > 0) place = _control.seen!.placeOf(element);
+    await _screen.tapElement(element.id);
+    if (kind == ScreenDealKind.send) {
+      if (deal.target case final target?) _control.people.add(target);
+    }
+    return null;
+  }
+
+  /// What the button that [step] names would do.
+  static ScreenDeal dealIn(
+    ScreenDealKind kind,
+    ScreenPicture seen,
+    ScreenTargets targets,
+    ScreenStep step,
+  ) {
+    final element = targets.element(step);
+    if (element == null) {
+      throw const PhoneToolError('Say which button, with element or find.');
+    }
+    return ScreenDeal.of(kind, seen, element);
+  }
+
   Future<String?> _doubleTap(ScreenStep step) async {
     final target = _targets.begin(step);
-    _targets.refuseMoney(target);
+    _targets.refuseDeal(target);
     await _touching(step, target.element);
     await _screen.touch([
       ScreenFinger(target.x, target.y),
@@ -122,8 +164,14 @@ final class ScreenHands {
       ));
 
   Future<String?> _press(ScreenKey key, ScreenStep step) async {
+    if (key.isOfShade && !_control.apps.containsKey(screenShade.id)) {
+      throw const PhoneToolError(
+        'Use open_app with the app "Notifications" first, so that the user can '
+        'allow it.',
+      );
+    }
     if (key == ScreenKey.enter && _control.seen != null) {
-      _targets.refuseMoneyOfEnter();
+      _targets.refuseDealOfEnter();
     }
     await _touching(step);
     await _screen.press(key);
@@ -143,7 +191,7 @@ final class ScreenHands {
       throw const PhoneToolError('That is too short to be a swipe.');
     }
     if ((toX - x).abs() > (toY - y).abs()) {
-      _targets.refuseMoneyAlong(y, x, toX);
+      _targets.refuseDealAlong(y, x, toX);
     }
     await _touching(step, element);
     await _screen.touch([
@@ -178,7 +226,7 @@ final class ScreenHands {
     if (far <= near) {
       throw const PhoneToolError('There is no room for two fingers there.');
     }
-    _targets.refuseMoneyAlong(target.y, target.x - far, target.x + far);
+    _targets.refuseDealAlong(target.y, target.x - far, target.x + far);
     await _touching(step, target.element);
     final (from, to) = isIn ? (near, far) : (far, near);
     await _screen.touch([
@@ -238,7 +286,7 @@ final class ScreenHands {
     // Not from the edges, where the system has gestures of its own.
     final (left, right) = (width ~/ 6, width * 5 ~/ 6);
     final (top, bottom) = (height ~/ 4, height * 3 ~/ 4);
-    if (isSideways) _targets.refuseMoneyAlong(y, left, right);
+    if (isSideways) _targets.refuseDealAlong(y, left, right);
     await _touching(step);
     switch (await _screen.scroll(direction, element: element?.id)) {
       case ScreenScroll.moved:

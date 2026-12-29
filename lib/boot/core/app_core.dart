@@ -26,6 +26,7 @@ import '../../app/services/app_services.dart';
 import '../../app/services/lending_desk.dart';
 import '../../app/services/log_book.dart';
 import '../../app/state/preferences.dart';
+import '../../app/state/screen_waking.dart';
 import '../../features/settings/voice_preferences.dart';
 import '../../host/notices/agent_faces.dart';
 import '../../host/notices/notice_center.dart' show NoticeCenter;
@@ -165,6 +166,7 @@ final class AppCore {
         showsContent: () => showsContent.value,
         agentOf: _agentCalled,
         words: () => host.words,
+        mayWakeScreen: () => ScreenWaking.isOn(phone, preferences),
       ),
     );
     _closers.add(parts.close);

@@ -223,9 +223,13 @@ they are rebuilt only after a compaction or when the user changes the agent.
 
 | Tier | Content |
 |---|---|
-| Stable, same for every session | `SOUL.md`, how to work, tool guidance, platform notes |
+| Stable, same for every session | `SOUL.md`, how to work, tool guidance, notes of the platform and its tools |
 | Context, fixed per session | `AGENTS.md`, skills index, memory, agent and date line (day precision) |
 | Per turn, in the user message | Time, battery, channel, quoted message, link previews |
+
+A tool of the platform can have a sentence there (`HostTool.note`), also while it cannot be used: so an
+agent knows that it could use other apps, and tells its user how to turn that on. A session that began
+before finds the tool with `tool_search` once it is on.
 
 A change of memory in the middle of a session is announced once in a message; the
 prompt itself is not touched.
@@ -278,7 +282,8 @@ What other surfaces may do is in [security.md](security.md).
 
 Twelve tools are offered from the start: `read_file`, `write_file`, `patch`,
 `search_files`, `web_search`, `web_extract`, `memory`, `skill_view`, `clarify`,
-`tool_search`, `tool_describe` and `tool_call`. Their names and schemas are those
+`tool_search`, `tool_describe` and `tool_call`. With the permission to use other apps, `screen` is one
+more (`isEager`), because it is the usual way to do something on the phone. Their names and schemas are those
 of Hermes, so prompts and skills written for Hermes work here. Everything else is
 found through `tool_search`, which keeps the prompt below 3,500 tokens of
 schemas however many tools there are.
@@ -357,6 +362,10 @@ lists their names and one line each; the text is read when a task calls for it. 
 a skill lacks is told as `SkillInfo.need` (another system, Linux, or tools by name), so
 an app can lead there; `unavailableReason` says the same as a sentence.
 
+The skill `use-the-phone` is bundled where the platform has the tool `screen`. What is special about a
+single app, such as where its search is, the tool adds itself when the app is opened
+(`app_notes.dart`), so it costs nothing before.
+
 Who replaces a whole text or all memories gives the version they have read as `base`. If the
 agent has written in between, the call is refused with `revision_conflict`.
 
@@ -408,6 +417,9 @@ that goes to a messenger is read there.
 `RunByHand` is the schedule of a job that never starts by itself. It is on, has no next
 run and is never over. In the protocols it is described in
 [hermes.md](hermes.md#routines) and [openclaw.md](openclaw.md#routines).
+
+`ToolCatalog.allowInRoutine` lets a job use a tool. For a tool that is allowed by names, `only` says
+which name.
 
 Offsets of the phone's own zone and of all others come from the IANA database. The app
 brings one with the `timezone` package. The systems have one too: Android 10 and later

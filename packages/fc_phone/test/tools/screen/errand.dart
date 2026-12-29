@@ -31,6 +31,7 @@ final class Errand {
     {
       'action': 'open_app',
       'apps': ['Chat', 'Google Maps'],
+      'people': ['Vera'],
       'task': 'Tell Vera when you arrive',
     },
     {

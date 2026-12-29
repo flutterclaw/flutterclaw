@@ -2,7 +2,8 @@ import '../screen.g.dart';
 import 'native_exception.dart';
 import 'shared_events.dart';
 
-/// Seeing and touching other apps. Only the `full` build for Android has it.
+/// Seeing and touching other apps. Only the `full` build for Android has it;
+/// the other one has [apps] and [openApp].
 ///
 /// Nothing but [access], [openAccessSettings], [apps] and [openApp] works before
 /// [showControlBar], and nothing after the user ended it. While the user has the
@@ -81,11 +82,13 @@ abstract interface class NativeScreen {
   Future<List<ScreenApp>> apps();
 
   /// Completes when the user can see it. The screen stays on as long as it is
-  /// there.
+  /// there. [mayWake] lets it wake a phone that sleeps and has no code, pattern
+  /// or finger as its lock; others fail with [NativeErrorCode.locked].
   Future<void> showControlBar({
     required String agentName,
     required String step,
     required ScreenBarLabels labels,
+    bool mayWake = false,
   });
 
   Future<void> updateControlBar(String step);
@@ -193,7 +196,8 @@ final class PlatformScreen implements NativeScreen {
     required String agentName,
     required String step,
     required ScreenBarLabels labels,
-  }) => calling(() => _api.showControlBar(agentName, step, labels));
+    bool mayWake = false,
+  }) => calling(() => _api.showControlBar(agentName, step, labels, mayWake));
 
   @override
   Future<void> updateControlBar(String step) =>

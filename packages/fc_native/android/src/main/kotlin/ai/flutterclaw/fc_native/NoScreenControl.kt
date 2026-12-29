@@ -1,12 +1,22 @@
 package ai.flutterclaw.fc_native
 
+import ai.flutterclaw.fc_native.apps.InstalledApps
 import ai.flutterclaw.fc_native.core.Failures
+import android.app.KeyguardManager
+import android.content.Context
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.withContext
 
-/** For the build that must not operate other apps. See [ScreenProvider]. */
-internal object NoScreenControl : ScreenHostApi {
+/** For the build that must not operate other apps, and can only open them. See [ScreenProvider]. */
+internal class NoScreenControl(
+    private val context: Context,
+    private val installed: InstalledApps = InstalledApps(context),
+    private val worker: CoroutineDispatcher = Dispatchers.IO,
+) : ScreenHostApi {
     override fun events(): Flow<ScreenEvent> = flow { awaitCancellation() }
 
     override fun access() = ScreenAccess.UNSUPPORTED
@@ -33,11 +43,17 @@ internal object NoScreenControl : ScreenHostApi {
 
     override suspend fun openLink(packageName: String, link: String) = refuse()
 
-    override suspend fun openApp(packageName: String) = refuse()
+    override suspend fun openApp(packageName: String) {
+        if (context.getSystemService(KeyguardManager::class.java).isKeyguardLocked) {
+            throw NativeError("locked", "The phone is locked")
+        }
+        installed.open(withContext(worker) { installed.launchOf(packageName) })
+    }
 
-    override suspend fun apps() = refuse()
+    override suspend fun apps(): List<ScreenApp> = withContext(worker) { installed.all() }
 
-    override suspend fun showControlBar(agentName: String, step: String, labels: ScreenBarLabels) = refuse()
+    override suspend fun showControlBar(agentName: String, step: String, labels: ScreenBarLabels, mayWake: Boolean) =
+        refuse()
 
     override fun updateControlBar(step: String) = Unit
 

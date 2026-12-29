@@ -109,6 +109,7 @@ final class PhoneOnDevice implements Phone {
     required NoticeAgent? Function(String name) agentOf,
     required String Function(String agent) hiddenText,
     required ScreenBarLabels Function() screenLabels,
+    required bool Function() mayWakeScreen,
     Native? native,
     Clock clock = const SystemClock(),
   }) async {
@@ -272,6 +273,7 @@ final class PhoneOnDevice implements Phone {
         system.screen,
         files: files,
         labels: screenLabels,
+        mayWake: mayWakeScreen,
       ),
       webViews: webViews,
       readings: () => readPhone(

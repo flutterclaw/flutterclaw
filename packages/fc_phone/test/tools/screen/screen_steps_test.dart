@@ -16,7 +16,7 @@ void main() {
   });
 
   final search = button(1, 'Search', y: 200);
-  final send = button(3, 'Send', x: 950, y: 2200);
+  final send = button(3, 'Next', x: 950, y: 2200);
 
   /// A search that finds Vera, and a chat with her.
   void react(PhoneCall call) {
@@ -133,7 +133,7 @@ void main() {
       ]);
       expect(
         done.text,
-        contains('Step 2 (tap) was not done: What is there is'),
+        contains('Step 2 (tap) was not done: This is about money'),
       );
       expect(kit.deeds, hasLength(2));
     });
@@ -204,7 +204,7 @@ void main() {
       };
       final done = await kit.row([
         {'action': 'tap', 'find': 'Search'},
-        {'action': 'tap', 'find': 'Send'},
+        {'action': 'tap', 'find': 'Next'},
       ]);
       expect(
         done.text,
@@ -218,7 +218,7 @@ void main() {
       final held = kit.phone.hold('screen.show');
       final call = kit.row([
         {'action': 'tap', 'find': 'Search'},
-        {'action': 'tap', 'find': 'Send'},
+        {'action': 'tap', 'find': 'Next'},
       ]);
       await pumpEventQueue();
       screen.onAct = (_) => screen.stopByUser();
@@ -236,7 +236,7 @@ void main() {
       final call = kit.row([
         {'action': 'tap', 'find': 'Search'},
         {'action': 'wait', 'until': 'Nobody', 'seconds': 30},
-        {'action': 'tap', 'find': 'Send'},
+        {'action': 'tap', 'find': 'Next'},
       ]);
       await pumpEventQueue();
       await kit.kit.tools.userAsked(isWaiting: true);
@@ -245,7 +245,7 @@ void main() {
       expect(done.text, contains('Done: step 1.'));
       expect(done.text, contains('Not done: steps 2 to 3.'));
       // The next one waits for the answer.
-      final next = kit.call('tap', {'find': 'Send'});
+      final next = kit.call('tap', {'find': 'Next'});
       await pumpEventQueue();
       expect(kit.deeds, hasLength(2));
       await kit.kit.tools.userAsked(isWaiting: false);
@@ -267,7 +267,7 @@ void main() {
         {'action': 'open_app', 'app': 'Settings'},
       ]);
       expect(done.text, contains('Done: steps 1 to 2.'));
-      expect(done.text, contains('is not for agents'));
+      expect(done.text, contains('has not allowed Settings yet'));
       expect(done.text, contains('In Maps:'));
     });
   });
@@ -337,7 +337,7 @@ void main() {
     final changed = await kit.call('tap', {'element': 1});
     expect(changed.isError, isTrue);
     expect(changed.text, startsWith('[1] is not on the screen any more.\nIn'));
-    expect(changed.text, contains('[2] button "Send"'));
+    expect(changed.text, contains('[2] button "Next"'));
     // Its words are those of others.
     expect(changed.wasExecuted, isTrue);
   });

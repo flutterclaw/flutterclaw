@@ -15,10 +15,11 @@ import ai.flutterclaw.fc_native.ScreenMark
 import ai.flutterclaw.fc_native.ScreenQuestion
 import ai.flutterclaw.fc_native.ScreenQuestionAnswered
 import ai.flutterclaw.fc_native.ScreenSnapshot
+import ai.flutterclaw.fc_native.apps.InstalledApps
+import ai.flutterclaw.fc_native.apps.isAppOnScreen
 import ai.flutterclaw.fc_native.core.EventOutbox
 import ai.flutterclaw.fc_native.core.reporting
 import android.accessibilityservice.AccessibilityService
-import android.app.ActivityManager
 import android.app.KeyguardManager
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -49,13 +50,15 @@ class ScreenControl internal constructor(
     private val context: Context,
     private val worker: CoroutineDispatcher,
     private val now: () -> Long = SystemClock::uptimeMillis,
-    private val isOnScreen: () -> Boolean = ::isAppOnScreen,
+    isOnScreen: () -> Boolean = ::isAppOnScreen,
+    settings: SettingsGuard = SettingsGuard(context),
 ) : ScreenHostApi {
     constructor(context: Context) : this(context, Dispatchers.IO)
 
     private val outbox = EventOutbox<ScreenEvent>(keepsUnheard = false)
     private val accessState = AccessState(context)
-    private val apps = ProtectedApps(context)
+    private val apps = ProtectedApps(context, settings)
+    private val installed = InstalledApps(context, isOnScreen, apps::isProtected)
     private val reader = ScreenReader()
     private val stillness = Stillness(now)
     private val supervision = Supervision(
@@ -72,6 +75,7 @@ class ScreenControl internal constructor(
             hideControlBar()
         },
     )
+    private val waking = Waking(context)
     private val oneAtATime = Mutex()
 
     private var service: ScreenService? = null
@@ -126,7 +130,7 @@ class ScreenControl internal constructor(
 
     /** Null for a window beside the one in front that is not for the agent. */
     private fun readable(root: AccessibilityNodeInfo?): AccessibilityNodeInfo? =
-        root?.takeIf { it.packageName?.toString() in allowed && !apps.isProtected(it.packageName.toString()) }
+        root?.takeIf { it.packageName?.toString() in allowed && !apps.isProtected(it) }
 
     private fun nameOf(app: String) = try {
         context.packageManager.run { getApplicationLabel(getApplicationInfo(app, 0)).toString() }
@@ -173,7 +177,7 @@ class ScreenControl internal constructor(
         }
     }
 
-    override suspend fun apps(): List<ScreenApp> = withContext(worker) { InstalledApps(context, apps).all() }
+    override suspend fun apps(): List<ScreenApp> = withContext(worker) { installed.all() }
 
     // endregion
     // region Touching
@@ -203,20 +207,17 @@ class ScreenControl internal constructor(
         if (supervision.isOn) openAndWait(packageName) else openAlone(packageName)
     }
 
-    /** What the user could do as well: from this app to another one, where nothing is touched. */
     private suspend fun openAlone(packageName: String) {
         checkUnlocked()
         val launch = reporting { withContext(worker) { launchOf(packageName) } }
-        // Android drops the request of an app that is not there, without a word.
-        if (!isOnScreen()) throw NativeError("background", "The app is not on screen")
-        context.startActivity(launch)
+        installed.open(launch)
     }
 
     private fun launchOf(packageName: String): Intent {
         apps.check(packageName)
-        val launch = context.packageManager.getLaunchIntentForPackage(packageName)
-            ?: throw NativeError("notFound", "There is no such app")
-        return launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        // The settings would come back with the page where the user was last.
+        val more = if (packageName == ProtectedApps.SETTINGS) Intent.FLAG_ACTIVITY_CLEAR_TASK else 0
+        return installed.launchOf(packageName).addFlags(more)
     }
 
     private suspend fun openAndWait(packageName: String) = act { service ->
@@ -256,12 +257,14 @@ class ScreenControl internal constructor(
         agentName: String,
         step: String,
         labels: ScreenBarLabels,
+        mayWake: Boolean,
     ) = oneAtATime.withLock {
-        checkUnlocked()
+        waking.check(mayWake)
         hideControlBar()
         isBarWanted = true
         val service = awaitService()
         try {
+            if (isBarWanted) waking.wake(service)
             if (isBarWanted) {
                 service.follow(true)
                 supervision.start(service, agentName, step, labels)
@@ -375,11 +378,4 @@ class ScreenControl internal constructor(
         const val OPEN_MILLIS = 4_000L
         const val OPEN_PAUSE_MILLIS = 150L
     }
-}
-
-/** True only for what the user sees: a service that runs has another importance. */
-private fun isAppOnScreen(): Boolean {
-    val process = ActivityManager.RunningAppProcessInfo()
-    ActivityManager.getMyMemoryState(process)
-    return process.importance == ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
 }

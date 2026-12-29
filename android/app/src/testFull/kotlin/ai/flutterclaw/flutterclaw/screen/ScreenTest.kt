@@ -41,8 +41,20 @@ import org.robolectric.shadows.ShadowWindowManagerImpl
 abstract class ScreenTest {
     protected val application: FullApplication = ApplicationProvider.getApplicationContext()
     protected var isOnScreen = true
+
+    /** How the settings of the phone call some of their pages. */
+    protected var titles = mapOf(
+        "accessibility_settings" to "Bedienungshilfen",
+        "development_settings_title" to "Entwickleroptionen",
+        "special_access" to "Spezieller App-Zugriff",
+    )
     protected val control =
-        ScreenControl(application, worker = Dispatchers.Main.immediate, isOnScreen = { isOnScreen })
+        ScreenControl(
+            application,
+            worker = Dispatchers.Main.immediate,
+            isOnScreen = { isOnScreen },
+            settings = SettingsGuard(application) { titles },
+        )
     private val scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
     protected val events = mutableListOf<ScreenEvent>()
     protected lateinit var service: ScreenService
@@ -74,7 +86,7 @@ abstract class ScreenTest {
     }
 
     protected fun showBar(vararg apps: String = arrayOf(MAIL, "com.other", SYSTEM_UI)) = run {
-        showControlBar("Lola", "Opens the mail", LABELS)
+        showControlBar("Lola", "Opens the mail", LABELS, false)
         allowApps(apps.toList())
     }
 
@@ -160,6 +172,7 @@ abstract class ScreenTest {
     protected companion object {
         val LABELS = ScreenBarLabels(stop = "Stop", goOn = "Continue", paused = "Paused", asking = "Waiting for you")
         const val MAIL = "com.mail"
+        const val SETTINGS = "com.android.settings"
         const val SYSTEM_UI = "com.android.systemui"
     }
 }

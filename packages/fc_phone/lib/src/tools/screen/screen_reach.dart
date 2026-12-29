@@ -17,9 +17,10 @@ ScreenReach reachOf(PhoneApp? app) {
       : ScreenReach.nobody;
 }
 
-/// The messengers in which the user can talk to agents.
+/// The messengers in which the user can talk to agents, and the notifications,
+/// where one can answer to them.
 final RegExp _chats = RegExp(
-  r'telegram|whatsapp|securesms|\bsignal\b|\bmolly|discord|slack',
+  r'com\.android\.systemui|telegram|whatsapp|securesms|\bsignal\b|\bmolly|discord|slack',
 );
 
 /// Browsers, clients of agents, and what carries out more than one touch at a

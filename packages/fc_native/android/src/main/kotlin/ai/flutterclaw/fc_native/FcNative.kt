@@ -154,7 +154,7 @@ internal class FcNative private constructor(private val context: Context) {
         HearingHostApi.setUp(messenger, hearing)
         VoiceHostApi.setUp(messenger, speaker)
         SandboxHostApi.setUp(messenger, sandbox.api)
-        ScreenHostApi.setUp(messenger, screen ?: NoScreenControl)
+        ScreenHostApi.setUp(messenger, screen ?: NoScreenControl(context))
     }
 
     fun detach(messenger: BinaryMessenger) {

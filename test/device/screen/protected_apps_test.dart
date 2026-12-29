@@ -36,9 +36,7 @@ void main() {
     final missing = named.where(
       (app) => !always.contains(app) && !app.split('.').any(words.contains),
     );
-    // The service allows the bars and the notifications of the system, and
-    // refuses its questions.
-    expect(missing, ['com.android.systemui']);
+    expect(missing, isEmpty);
   });
 
   test('the tool knows why for every app that the service names', () {

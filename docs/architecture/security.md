@@ -40,6 +40,9 @@ came through, and two permissions, *may approve* and *may administer*.
 - The browser of an agent asks before every click and entry on the pages of Telegram,
   Discord, Slack and Signal. "Always" is not offered there, because the agent could
   answer its own question in the chat of its owner.
+- A tool whose permissions name one thing at a time (`HostTool.namingAction`), such as an
+  app of the phone, is there for a routine that has been given a name, and only for what was
+  named. `spend` asks in a chat with the owner too, because its card says what is paid.
 - A subagent has the limits of the turn that started it and cannot start others.
 - A group gets `web_search`, `web_extract` and `clarify`. It never sees memory,
   the user profile or files. This holds for the chat, also when its owner writes in
@@ -91,14 +94,39 @@ card names the apps, one or several, and what the agent wants there. "Once" hold
 ends, "in this chat" and "Always" are kept for each app by itself. This permission stands also after
 the agent has read text of strangers, because every screen is one, and asking again at each app
 would teach people to press *Allow* without reading. What limits the damage is that the permission
-names the app, that what is bought or paid is asked each time, and the rules below, which no
-permission changes.
+names the app, that paying and writing to somebody new are asked by themselves, and the rules below,
+which no permission changes.
 
-**Never.** An agent neither sees nor touches our own app, the settings of the phone and the pages
-where apps get their rights, are installed or removed, password managers, apps for codes, wallets
+**Never.** An agent neither sees nor touches our own app, the pages where apps get their rights, are
+installed or removed, password managers, apps for codes, wallets
 and payment. A field for a password has no content for it, takes none from it, and is black in its
 pictures. The native half enforces this for every look and every touch, whatever the agent was
 allowed. The list of apps names these as not for agents.
+
+**Settings and notifications.** Both can be allowed like an app. In the settings the native half
+refuses the pages that give rights or take protection away, such as accessibility, special access,
+device administrators, VPN, developer options, security, accounts and reset, and every page on which
+our app stands. It knows a page by its title, in the words the settings app itself has for it in the
+language of the phone. A page without a title is refused, and so is the whole app when it has no words
+for the most dangerous pages, as with some makers. The app always opens at its first page.
+
+**Paying and writing to somebody.** A touch that would send something or cost money is not done. The
+agent is told to use the action `send` or `pay` for this one button, and that asks. The card is made
+from what the page says at that moment: the app, the button, the name of the chat, the text or the
+amounts. When any of it is different as the button is pressed, nothing is pressed. "Always" for
+sending is kept for this person in this app, and only where the app itself marks the name as that of
+the chat. With `people` in `open_app` the agent asks for the app and the people on one card. Paying is
+asked every time, and no rule, answer or mode replaces that.
+
+**Routines and subagents.** A routine uses only the apps, and writes only to the people, that the user
+has named for it in its form or has always allowed the agent. Everything else is refused, because
+nobody is there to ask, and it never pays. The bar is there for five seconds before its first touch,
+for whoever has the phone in their hands. A subagent has the apps of the turn that started it.
+
+**A phone that sleeps.** An agent can switch the screen on only if the user has set the phone to be
+reachable all the time (`energy.mode` is `always`) and has not turned that off under **Use other
+apps**. Then only a lock without a secret goes away, one that opens with a swipe. A phone with a PIN, a
+pattern, a password or a finger stays locked, nothing tries to get past it, and the agent says so.
 
 **The agent cannot answer for its user.** Three things keep them apart:
 
@@ -155,8 +183,15 @@ marked as sensitive, and taken from the clipboard again. What was copied before 
 system lets us read it, which it mostly does not.
 
 What this does not cover: an app that shows web pages inside of itself counts as an app and not as a
-browser. An agent that may use an app can do there what its user could, such as writing to people,
-without another question.
+browser. What sends and what costs money is known by the names of buttons in the languages of the app
+and by how apps name their parts. A button that says neither, such as an icon without a name or one in
+a game, is pressed without a question. So is everything else that its user could do in an allowed app,
+such as deleting. The name on a card is the one the app shows, and somebody can call themselves like
+another person. A maker of phones can give a page of the settings a title that nobody knows. Whoever
+leaves a phone without a secure lock, so that agents can wake it, leaves it open for everybody near it.
+
+The edition of Google Play has none of this: its build fails if the permission for it is there. Its
+agents open apps and links, and hand over what the user sends.
 
 ## Channels
 

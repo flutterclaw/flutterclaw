@@ -105,7 +105,9 @@ void main() {
     );
     expect(old, isNot(contains(PhoneAbility.health)));
     expect(old, isNot(contains(PhoneAbility.notifications)));
-    expect(old, isNot(contains(PhoneAbility.apps)));
+    // Opening an app is no more than what the user could do as well.
+    expect(old, contains(PhoneAbility.apps));
+    expect(old, isNot(contains(PhoneAbility.screen)));
   });
 
   test(

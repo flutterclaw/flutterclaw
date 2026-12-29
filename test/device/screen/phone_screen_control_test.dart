@@ -138,6 +138,34 @@ void main() {
       await begin();
     });
 
+    test(
+      'a phone that sleeps wakes only when it may and has no code',
+      () async {
+        var mayWake = false;
+        control = PhoneScreenControl(
+          phone,
+          files: TemporaryFiles(base: () async => directory),
+          labels: () => native.ScreenBarLabels(
+            stop: '',
+            goOn: '',
+            paused: '',
+            asking: '',
+          ),
+          mayWake: () => mayWake,
+        );
+        phone
+          ..isAsleep = true
+          ..hasCode = true;
+        await expectLater(begin(), _unavailable(Obstacle.needsScreen));
+        mayWake = true;
+        await expectLater(begin(), _unavailable(Obstacle.needsScreen));
+        expect(phone.bar, isNull);
+        phone.hasCode = false;
+        await begin();
+        expect(phone.isAsleep, isFalse);
+      },
+    );
+
     test('the user stops it, and it is said once', () async {
       await begin();
       await control.look();

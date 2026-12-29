@@ -37,17 +37,26 @@ final class ToolKit {
     JsonMap arguments, {
     String session = 's1',
     String? turn = 't1',
+    String? id,
+    Principal by = Principal.owner,
     CancelToken? cancel,
-  }) => tools.run(_callOf(name, arguments, session, turn, cancel));
+  }) => tools.run(_callOf(name, arguments, session, turn, id, by, cancel));
 
-  Future<ToolActionSummary> card(String name, JsonMap arguments) =>
-      tools.describe(_callOf(name, arguments, 's1', 't1', null));
+  Future<ToolActionSummary> card(
+    String name,
+    JsonMap arguments, {
+    String? id,
+  }) => tools.describe(
+    _callOf(name, arguments, 's1', 't1', id, Principal.owner, null),
+  );
 
   HostToolCall _callOf(
     String name,
     JsonMap arguments,
     String session,
     String? turn,
+    String? id,
+    Principal by,
     CancelToken? cancel,
   ) => HostToolCall(
     name: name,
@@ -56,7 +65,8 @@ final class ToolKit {
       agentId: 'main',
       sessionId: session,
       turnId: turn,
-      principal: Principal.owner,
+      callId: id,
+      principal: by,
       workspace: workspace.path,
       cancel: cancel ?? CancelToken(),
     ),
