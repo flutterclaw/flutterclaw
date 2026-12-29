@@ -139,6 +139,7 @@ Future<JsonMap> _add(HermesCall call) async {
   final saved = await call.runtime.mcp.save(
     input.server,
     credential: input.token,
+    headers: input.headers,
   );
   return {'ok': true, 'name': saved.name, 'server': _summary(saved)};
 }

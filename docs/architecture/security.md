@@ -680,15 +680,18 @@ Many services give each user an address with a key in it. All of such an address
 the configuration has stars in place of the key (`mcp?api_key=***`), so that is what pages, cards,
 clients, logs, errors and the answers to agents have. Somebody who changes another part of it leaves the
 stars there. Wherever they put them, the key stays stars and goes to the server it came with, and to no
-other. What a server repeats of it in an error is replaced as well. A key is known by the name of its
+other. With several keys in one address, stars mean the key of the same parameter or the same place in the
+path, or what is left when they were moved. An address with stars that stand for nothing is refused. What a
+server repeats of a key in an error is replaced as well. A key is known by the name of its
 parameter (such as `key`, `auth` or whatever ends in `token`), by its shape, or because it is long and
 random. One that is none of that, such as a short word in the path, cannot be told from the address and is
 shown and stored like it. Addresses that an earlier version stored with a readable key are changed at the
-next start.
+next start, also in the stored list of its tools, and the old text is erased from `state.db` with it.
 
 An address, a token and headers are replaced together with the configuration. While that is under way the
 keychain has the old and the new values, each with what it belongs to (`mcp_change.dart`), so a service
-goes on when the settings cannot be written or the app ends in between.
+goes on when the settings cannot be written or the app ends in between. One change waits for the other. A
+connection to the server of before gets none of the new secrets, also while it still has an answer to fetch.
 
 The token and other headers for a server with an address belong to its host. When a service is
 changed to another host or another program, its values and files are deleted, and what was
