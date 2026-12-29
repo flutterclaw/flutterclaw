@@ -4,6 +4,7 @@ import '../../api/agent.dart';
 import '../../api/principal.dart';
 import '../../api/session.dart';
 import '../../api/tool.dart';
+import '../../engine/texts.dart' show DisplayKind;
 import '../../kernel/kernel.dart';
 import '../../services/cron/schedule_text.dart' show parseDuration;
 import '../policy/session_state.dart';
@@ -31,7 +32,8 @@ final class SessionSearchTool extends Tool
     name: 'session_search',
     description:
         'Search or read past conversations. query finds conversations that '
-        'mention something, and your older notes in the folder memory; query '
+        'mention something, also what a summary has replaced in this one, and '
+        'your older notes in the folder memory; query '
         'with session_id searches inside one; '
         'session_id with around_message_id shows the messages around a match; '
         'session_id alone reads the conversation; without arguments you get '
@@ -48,8 +50,8 @@ final class SessionSearchTool extends Tool
         'newest',
         'oldest',
       ], 'Order of the matches; the best ones first if left out.'),
-      'after': text('Started on or after: a date, or an age such as 7d.'),
-      'before': text('Started before: a date, or an age such as 7d.'),
+      'after': text('Said on or after: a date, or an age such as 7d.'),
+      'before': text('Said before: a date, or an age such as 7d.'),
       'exclude_session_ids': list(text(), 'Conversations to leave out.'),
       'role_filter': text(
         'Roles to include, by default "user,assistant". Add "tool" for the '
@@ -79,17 +81,19 @@ final class SessionSearchTool extends Tool
   /// Says in the result that other people wrote in a conversation it shows.
   static const String _hasOthers = 'has_text_of_others';
 
-  JsonMap _dataOf(Iterable<SessionRecord> sessions) => {
-    if (sessions.any(_isWithOthers)) _hasOthers: true,
+  JsonMap _dataOf(Iterable<SessionRecord> sessions, ToolContext context) => {
+    if (sessions.any((session) => _isWithOthers(session, context)))
+      _hasOthers: true,
   };
 
   /// Whether words of somebody besides the owner may be in [session]: it is a
   /// chat of a messaging channel, not one of the ways the owner has, or a
   /// conversation in which the agent read text of strangers and may have
-  /// repeated it.
-  bool _isWithOthers(SessionRecord session) =>
-      session.chatId != null ||
-      !_ownSources.contains(session.source) ||
+  /// repeated it. The present one is with the owner alone, as this tool is not
+  /// for groups.
+  bool _isWithOthers(SessionRecord session, ToolContext context) =>
+      session.id != context.sessionId &&
+          (session.chatId != null || !_ownSources.contains(session.source)) ||
       showsUntrustedText(_kernel, session.id);
 
   static const Set<String> _ownSources = {
@@ -190,13 +194,13 @@ final class SessionSearchTool extends Tool
       if (messages.isEmpty) {
         throw const ToolFailure('There is no such message.');
       }
-      return _shown(session, messages);
+      return _shown(session, messages, context);
     }
     if (query != null) {
       final hits = _kernel.store.search.messages(
         query,
-        agentId: agentId,
         sessionId: session.id,
+        roles: roles,
         limit: 20,
       );
       return ToolResult(
@@ -205,11 +209,11 @@ final class SessionSearchTool extends Tool
             : [
                 _heading(session),
                 for (final hit in hits)
-                  if (hit.role == null || roles.contains(hit.role))
-                    '#${hit.messageId} ${hit.role}: ${oneLine(hit.snippet, 400)}',
+                  '#${hit.messageId} ${_speakerOf(hit)}: '
+                      '${oneLine(hit.snippet, 400)}',
                 '\nRead on with around_message_id.',
               ].join('\n'),
-        data: _dataOf([session]),
+        data: _dataOf([session], context),
       );
     }
     final page = _kernel.sessions.messages(
@@ -222,6 +226,7 @@ final class SessionSearchTool extends Tool
         for (final message in page.messages)
           if (roles.contains(message.role)) message,
       ],
+      context,
       note: page.hasMore
           ? '[Earlier messages are left out. Use query to find something in '
                 'them.]'
@@ -293,7 +298,7 @@ final class SessionSearchTool extends Tool
                 )
                 .join('\n'),
       summary: context.say('Recent chats'),
-      data: _dataOf(sessions),
+      data: _dataOf(sessions, context),
     );
   }
 
@@ -304,35 +309,30 @@ final class SessionSearchTool extends Tool
     Set<String> roles,
     String agentId,
   ) {
-    final excluded = {
-      ...arguments.strings('exclude_session_ids'),
-      ?context.sessionId,
-    };
+    final hereId = agentId == context.agentId ? context.sessionId : null;
+    final excluded = arguments.strings('exclude_session_ids').toSet();
     final after = _timeOf(arguments, 'after');
     final before = _timeOf(arguments, 'before');
     final hits = [
-      for (final hit in _kernel.sessions.search(
+      for (final hit in _matches(
         query,
-        agentId: agentId,
-        limit: 100,
+        agentId,
+        roles,
+        hereId: hereId,
+        after: after,
+        before: before,
       ))
-        if (!excluded.contains(hit.session.id) &&
-            (after == null || !hit.session.startedAt.isBefore(after)) &&
-            (before == null || hit.session.startedAt.isBefore(before)))
-          ?_withRole(hit, query, roles),
+        if (!excluded.contains(hit.session.id)) hit,
     ];
+    DateTime timeOf(SearchHit hit) => hit.at ?? hit.session.lastActivityAt;
     switch (arguments.str('sort')) {
       case 'newest':
-        hits.sort((a, b) => b.session.startedAt.compareTo(a.session.startedAt));
+        hits.sort((a, b) => timeOf(b).compareTo(timeOf(a)));
       case 'oldest':
-        hits.sort((a, b) => a.session.startedAt.compareTo(b.session.startedAt));
+        hits.sort((a, b) => timeOf(a).compareTo(timeOf(b)));
     }
     final limit = (arguments.integer('limit') ?? 3).clamp(1, 10);
-    final seen = <String>{};
-    final shown = [
-      for (final hit in hits)
-        if (seen.add(hit.session.id)) hit,
-    ].take(limit).toList();
+    final shown = hits.take(limit).toList();
     // Those of another agent are not among its chats, which the user allows.
     final self = agentId == context.agentId
         ? _kernel.agents.find(agentId)
@@ -350,16 +350,27 @@ final class SessionSearchTool extends Tool
           );
     if (shown.isEmpty && notes.isEmpty) {
       return ToolResult(
-        text: 'No earlier conversation mentions "${oneLine(query, 200)}".',
+        text: [
+          'No earlier conversation mentions "${oneLine(query, 200)}"'
+              '${after == null && before == null ? '.' : ' at that time. Try it without after and before.'}',
+          if (query.contains(' '))
+            'A message has to have every word, so try fewer or other ones.',
+        ].join(' '),
         summary: context.say('Nothing found'),
       );
     }
     final out = <String>[];
     for (final (index, hit) in shown.indexed) {
-      out.add(_heading(hit.session));
       out.add(
-        '   match #${hit.messageId ?? '-'}: ${oneLine(hit.snippet, 400)}',
+        '${_heading(hit.session)}'
+        '${hit.session.id == hereId ? ' (this one, before its summary)' : ''}',
       );
+      out.add(switch (hit) {
+        SearchHit(:final messageId?, :final at?) =>
+          '   match #$messageId (${_minuteOf(at)}, ${_speakerOf(hit)}): '
+              '${oneLine(hit.snippet, 400)}',
+        _ => '   match in its name: ${oneLine(hit.snippet, 400)}',
+      });
       // Only the best match is shown with what was said around it.
       if (index == 0 && hit.messageId != null) {
         out.addAll([
@@ -384,24 +395,56 @@ final class SessionSearchTool extends Tool
       summary: context.say('Found: {count}', {
         'count': shown.length + notes.length,
       }),
-      data: _dataOf(shown.map((hit) => hit.session)),
+      data: _dataOf(shown.map((hit) => hit.session), context),
     );
   }
 
-  /// The search returns the best match of each conversation. When that is the
-  /// output of a tool, somebody may still have said the same.
-  SearchHit? _withRole(SearchHit hit, String query, Set<String> roles) =>
-      hit.role == null || roles.contains(hit.role)
-      ? hit
-      : _kernel.store.search
-            .messages(
-              query,
-              agentId: hit.session.agentId,
-              sessionId: hit.session.id,
-              limit: 50,
-            )
-            .where((other) => roles.contains(other.role))
-            .firstOrNull;
+  /// The best match of each conversation, those whose name fits first. The model
+  /// sees what is in the present one, [hereId], but not what a summary has
+  /// replaced there.
+  Iterable<SearchHit> _matches(
+    String query,
+    String agentId,
+    Set<String> roles, {
+    required String? hereId,
+    required DateTime? after,
+    required DateTime? before,
+  }) sync* {
+    final search = _kernel.store.search;
+    if (hereId != null) {
+      yield* search.messages(
+        query,
+        sessionId: hereId,
+        roles: roles,
+        after: after,
+        before: before,
+        isReplaced: true,
+        limit: 1,
+      );
+    }
+    final said = {
+      for (final hit in search.messages(
+        query,
+        agentId: agentId,
+        exceptSessionId: hereId,
+        roles: roles,
+        after: after,
+        before: before,
+        limit: 100,
+      ))
+        hit.session.id: hit,
+    };
+    for (final session in search.titles(query, agentId: agentId, limit: 100)) {
+      if (session.id == hereId) continue;
+      if (said.remove(session.id) case final hit?) {
+        yield hit;
+      } else if ((after == null || !session.lastActivityAt.isBefore(after)) &&
+          (before == null || session.startedAt.isBefore(before))) {
+        yield SearchHit(session: session, snippet: session.title ?? '');
+      }
+    }
+    yield* said.values;
+  }
 
   List<MessageRecord> _window(
     String sessionId,
@@ -442,7 +485,8 @@ final class SessionSearchTool extends Tool
 
   ToolResult _shown(
     SessionRecord session,
-    List<MessageRecord> messages, {
+    List<MessageRecord> messages,
+    ToolContext context, {
     String? note,
   }) => ToolResult(
     text: [
@@ -451,16 +495,23 @@ final class SessionSearchTool extends Tool
       for (final message in messages) _line(message),
     ].join('\n'),
     summary: session.title ?? session.id,
-    data: _dataOf([session]),
+    data: _dataOf([session], context),
   );
 
   static String _line(MessageRecord message) =>
-      '#${message.id} ${message.role}: '
+      '#${message.id} '
+      '${message.displayKind == DisplayKind.compaction ? 'summary' : message.role}: '
       '${middleCut(message.text.trim(), _maxMessageChars)}';
 
+  static String _speakerOf(SearchHit hit) =>
+      hit.isSummary ? 'summary' : hit.role ?? 'unknown';
+
   static String _heading(SessionRecord session) =>
-      '- ${session.id} (${session.startedAt.toIso8601String().substring(0, 16)}, '
+      '- ${session.id} (${_minuteOf(session.startedAt)}, '
       '${session.source}) ${oneLine(session.title ?? 'Untitled', 100)}';
+
+  static String _minuteOf(DateTime time) =>
+      time.toUtc().toIso8601String().substring(0, 16);
 
   DateTime? _timeOf(JsonMap arguments, String key) {
     final text = arguments.text(key)?.trim();
