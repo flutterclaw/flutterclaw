@@ -49,6 +49,10 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   key, hover, look at the code of a page, at what it loaded or at a picture of one part, and see it as a computer would. They
   run scripts, read and set cookies, and tell a site a place, after a card that shows all of it; the answer can count for one
   site for good. Sites see the usual browser of the phone, so more sign-ins work. Windows that a page opens become tabs.
+- **Work above other apps** (Android). When you go to another app, a small pill at the edge of the screen says what your agent
+  does and did before, and shows a tick when it is done. Tap it to open the chat, drag it where you like, or swipe it away. A question of an
+  agent that uses your apps can be answered right there, also with a text. The permanent notification has the address of the
+  phone and since when it answers.
 - **Starting other apps with data** (Android). An agent looks up what an app offers and starts it with an address, a text or
   other data. The card shows the app and everything it gets.
 - **Memory and skills** that can be read, changed and turned off one by one. Before a long chat is summarized, the agent keeps

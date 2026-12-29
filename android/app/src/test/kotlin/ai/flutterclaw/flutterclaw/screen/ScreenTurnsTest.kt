@@ -6,6 +6,7 @@ import ai.flutterclaw.fc_native.ScreenKey
 import ai.flutterclaw.fc_native.ScreenQuestion
 import ai.flutterclaw.fc_native.ScreenQuestionAnswered
 import ai.flutterclaw.fc_native.ScreenQuestionButton
+import ai.flutterclaw.fc_native.ScreenReply
 import ai.flutterclaw.flutterclaw.R
 import android.content.ComponentName
 import android.content.Intent
@@ -14,6 +15,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.Button
+import android.widget.EditText
 import android.widget.TextView
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -144,7 +146,7 @@ class ScreenTurnsTest : ScreenTest() {
         once.performClick()
         once.performClick()
         settle()
-        assertEquals(listOf(ScreenQuestionAnswered("q1", "once")), events.filterIsInstance<ScreenQuestionAnswered>())
+        assertEquals(listOf(ScreenQuestionAnswered("q1", "once", null)), events.filterIsInstance<ScreenQuestionAnswered>())
         assertFalse(isVisible(R.id.control_question))
         assertFalse(run { awaitTurn() })
     }
@@ -186,9 +188,69 @@ class ScreenTurnsTest : ScreenTest() {
     @Test
     fun `the screen stays on as long as the bar is there`() {
         showBar()
+        // Nothing else of ours lies above the app meanwhile.
+        assertTrue(overApps.isOperated)
         val place = bar.layoutParams as WindowManager.LayoutParams
         assertTrue(place.flags and WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON != 0)
         control.hideControlBar()
+        assertFalse(overApps.isOperated)
         assertEquals(emptyList(), bars)
+    }
+
+    private val field get() = bar.findViewById<EditText>(R.id.control_reply_text)
+    private val send get() = bar.findViewById<Button>(R.id.control_reply_send)
+    private val hasKeys
+        get() = (bar.layoutParams as WindowManager.LayoutParams).flags and
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE == 0
+
+    private fun asked(id: String = "q2", draft: String = "") =
+        question.copy(id = id, reply = ScreenReply("reply", "Your answer", "Send", draft))
+
+    @Test
+    fun `an answer is written on the bar, which has the keys only for that long`() {
+        showBar()
+        run { showQuestion(asked()) }
+        assertTrue(isVisible(R.id.control_reply))
+        assertEquals("Your answer", field.hint.toString())
+        assertFalse(send.isEnabled)
+        assertFalse(hasKeys)
+        field.performClick()
+        assertTrue(hasKeys)
+        field.setText("  At eight ")
+        send.performClick()
+        settle()
+        assertEquals(
+            listOf(ScreenQuestionAnswered("q2", "reply", "At eight")),
+            events.filterIsInstance<ScreenQuestionAnswered>(),
+        )
+        assertFalse(hasKeys)
+        assertFalse(isVisible(R.id.control_question))
+        // The keyboard may have moved what the agent has seen.
+        assertTrue(run { awaitTurn() })
+    }
+
+    @Test
+    fun `what was written belongs to one question`() {
+        showBar()
+        run { showQuestion(asked()) }
+        field.performClick()
+        field.setText("At eight")
+        control.hideQuestion("q2")
+        assertFalse(hasKeys)
+        run { showQuestion(asked("q3")) }
+        assertEquals("", field.text.toString())
+        run { showQuestion(asked("q3", draft = "At nine")) }
+        assertEquals("At nine", field.text.toString())
+        run { showQuestion(question) }
+        assertFalse(isVisible(R.id.control_reply))
+    }
+
+    @Test
+    fun `an answer is not sent before the question could be read`() {
+        showBar()
+        begin { showQuestion(asked(draft = "Yes")) }
+        assertFalse(send.isEnabled)
+        settle(BarQuestion.PAUSE_MILLIS)
+        assertTrue(send.isEnabled)
     }
 }

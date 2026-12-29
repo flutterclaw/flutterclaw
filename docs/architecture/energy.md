@@ -216,6 +216,12 @@ As long as the bar is there, and only then, the system tells the app what change
 most every 50 ms. That is how an agent goes on as soon as an app is still, and waits for something
 without looking again and again.
 
+The pill that shows other work above the apps costs less: it does not keep the screen on, has no animation, and changes
+when the agent does something else, at most once a second. The app hears of the screen going on and off only as long as there is
+something to show. With the screen off there is no window. Its only timers are the four seconds before it comes and the moment in
+which it shows the end. The details of the permanent notification change when something connects, when the address is
+another one and when the service starts, and nothing wakes the phone for them.
+
 ## What it costs to wait for something
 
 | A routine waits for | Costs | Noticed |

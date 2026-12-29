@@ -270,12 +270,36 @@ class ScreenQuestion {
     required this.title,
     required this.text,
     required this.buttons,
+    this.reply,
   });
 
   String id;
   String title;
   String text;
   List<ScreenQuestionButton> buttons;
+
+  /// A field for an answer in the words of the user. Without it nothing can be
+  /// written.
+  ScreenReply? reply;
+}
+
+class ScreenReply {
+  ScreenReply({
+    required this.id,
+    required this.hint,
+    required this.send,
+    required this.draft,
+  });
+
+  /// Comes back as the button that was pressed.
+  String id;
+
+  /// Says what the field is for while it is empty.
+  String hint;
+  String send;
+
+  /// What stands in it already, because it did not arrive the first time.
+  String draft;
 }
 
 class ScreenQuestionButton {
@@ -430,8 +454,11 @@ class ScreenControlEnded extends ScreenEvent {
 
 /// The user pressed a button of a question on the bar, which is gone then.
 class ScreenQuestionAnswered extends ScreenEvent {
-  ScreenQuestionAnswered(this.id, this.button);
+  ScreenQuestionAnswered(this.id, this.button, this.text);
 
   String id;
   String button;
+
+  /// What the user wrote in the field, when they sent that.
+  String? text;
 }

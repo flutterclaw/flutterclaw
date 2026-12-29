@@ -2,4 +2,7 @@
 <resources>
     <dimen name="fc_widget_radius">24dp</dimen>
     <dimen name="fc_widget_inner_radius">16dp</dimen>
+    <dimen name="fc_pill_margin">8dp</dimen>
+    <dimen name="fc_pill_orb">28dp</dimen>
+    <dimen name="fc_pill_text">200dp</dimen>
 </resources>

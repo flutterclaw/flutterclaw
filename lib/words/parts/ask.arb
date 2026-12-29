@@ -134,6 +134,10 @@
   "@askScreenOpen": {
     "description": "Button above other apps, under a question of an agent. The app shows all of the question and has more answers"
   },
+  "askScreenAnswer": "Your answer",
+  "@askScreenAnswer": {
+    "description": "In the empty field for an answer above other apps, under a question of an agent"
+  },
   "askNeedsYou": "{agent} needs you on a web page",
   "@askNeedsYou": {
     "description": "Title of a card and of a notification. The agent cannot go on by itself: the user has to sign in on a page, for example, which opens in the app",

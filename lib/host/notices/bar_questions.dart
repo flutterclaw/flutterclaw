@@ -8,7 +8,8 @@ import 'package:fc_native/fc_native.dart'
         NativeScreen,
         ScreenQuestion,
         ScreenQuestionAnswered,
-        ScreenQuestionButton;
+        ScreenQuestionButton,
+        ScreenReply;
 import 'package:logging/logging.dart';
 
 import '../../app/navigation/place.dart';
@@ -22,8 +23,9 @@ final Logger _log = Logger('host.bar');
 /// them, so that whoever holds the phone need not leave what the agent does
 /// there. Only fingers reach the bar: agents neither see nor touch it.
 ///
-/// It says and offers the same as the notification, which appears as well, and
-/// always leads to the app for everything else.
+/// It says and offers the same as the notification, which appears as well: what
+/// has to be written is written there too. It always leads to the app for
+/// everything else.
 final class BarQuestions {
   BarQuestions(
     this._screen,
@@ -56,6 +58,10 @@ final class BarQuestions {
 
   /// The user has pressed a button, and the answer is on its way.
   String? _answered;
+
+  /// What the user wrote to [_asked], and did not arrive.
+  String _draft = '';
+  String? _draftOf;
 
   /// One after the other: a question must not appear after it was taken back.
   Future<void> _last = Future.value();
@@ -92,6 +98,7 @@ final class BarQuestions {
     final before = _asked;
     if (next?.id == before?.id) return;
     _asked = next;
+    if (next?.id != _draftOf) _draft = '';
     if (before != null) _then(() => _screen.hideQuestion(before.id));
     if (next != null) _then(() => _screen.showQuestion(_questionOf(next)));
   }
@@ -118,13 +125,15 @@ final class BarQuestions {
       showsContent: showsContent,
       isLocked: _isLocked(),
     );
+    final reply = buttons
+        .where((button) => !button.opensApp && button.replyHint != null)
+        .firstOrNull;
     return ScreenQuestion(
       id: ask.id,
       title: showsContent ? text.title : words.noticeWaits(agent),
       text: showsContent ? text.body : '',
       buttons: [
         for (final button in buttons)
-          // Nothing can be written there.
           if (!button.opensApp && button.replyHint == null)
             ScreenQuestionButton(
               id: button.id,
@@ -137,6 +146,14 @@ final class BarQuestions {
           opensApp: true,
         ),
       ],
+      reply: reply == null
+          ? null
+          : ScreenReply(
+              id: reply.id,
+              hint: words.askScreenAnswer,
+              send: words.chatSendAnswer,
+              draft: _draft,
+            ),
     );
   }
 
@@ -146,7 +163,7 @@ final class BarQuestions {
     if (event.button == _open) return _lead(_maker.loadOfAsk(ask).place);
     // The lock can have been turned on since it was asked.
     if (_isLocked() && !NoticeButtons.isHarmless(event.button)) {
-      return _again(ask);
+      return _again(ask, event.text);
     }
     _answered = ask.id;
     review();
@@ -158,7 +175,7 @@ final class BarQuestions {
         case (final ApprovalAsk ask, NoticeButtons.deny):
           await machine?.decide(ask, ApprovalChoice.deny);
         case (final QuestionAsk ask, final button):
-          if (answersOf(ask, button) case final answers?) {
+          if (answersOf(ask, button, event.text) case final answers?) {
             await machine?.answer(ask, answers);
           }
         case (ApprovalAsk(), _):
@@ -166,12 +183,14 @@ final class BarQuestions {
       }
     } on Trouble catch (trouble) {
       _log.info('An answer did not arrive: ${trouble.kind.name}');
-      _again(ask);
+      _again(ask, event.text);
     }
   }
 
-  /// Nothing came of the answer, so it is asked again.
-  void _again(Ask ask) {
+  /// Nothing came of the answer, so it is asked again, with what the user wrote.
+  void _again(Ask ask, String? text) {
+    _draft = text ?? '';
+    _draftOf = ask.id;
     _answered = null;
     _asked = null;
     review();

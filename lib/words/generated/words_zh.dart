@@ -2685,6 +2685,9 @@ class WordsZh extends Words {
   String get askScreenOpen => '打开 FlutterClaw';
 
   @override
+  String get askScreenAnswer => 'Your answer';
+
+  @override
   String askNeedsYou(String agent) {
     return '$agent 需要你在网页上操作';
   }
@@ -7728,6 +7731,17 @@ class WordsZh extends Words {
   String get noticeServiceNoLinks => '目前没有任何连接。';
 
   @override
+  String noticeServiceAddress(String address) {
+    return 'In your network: $address';
+  }
+
+  @override
+  String get noticePillHide => 'Hide for this task';
+
+  @override
+  String get noticePillMove => 'Move to the other side';
+
+  @override
   String get noticeServicePaused => '你的智能体已暂停';
 
   @override
@@ -11271,6 +11285,23 @@ class WordsZh extends Words {
 
   @override
   String get settingsNotifyStatusText => '工作进度，以及智能体是否在线';
+
+  @override
+  String get settingsNotifyElsewhere => 'While you use other apps';
+
+  @override
+  String get settingsNotifyAbove => 'Show work above other apps';
+
+  @override
+  String get settingsNotifyAboveNote =>
+      'When an agent works for more than a few seconds, a small pill at the edge of the screen says what it does. Tap it to open the chat, or swipe it away.';
+
+  @override
+  String get settingsNotifyAboveAllow => 'Allow it in Android';
+
+  @override
+  String get settingsNotifyAboveAllowText =>
+      'Turn on “Display over other apps” for FlutterClaw.';
 
   @override
   String get settingsNotifyContent => '通知显示内容';

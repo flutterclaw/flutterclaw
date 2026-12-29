@@ -954,6 +954,9 @@ struct NativeServiceNotice: Hashable, CustomStringConvertible {
   var title: String
   var text: String
   var stopLabel: String
+  /// What it says in the place of [text] when the user opens it up. Not on the
+  /// lock screen, and only on Android.
+  var details: String? = nil
   /// Only during a voice conversation, and only started from the foreground.
   var usesMicrophone: Bool
 
@@ -963,12 +966,14 @@ struct NativeServiceNotice: Hashable, CustomStringConvertible {
     let title = pigeonVar_list[0] as! String
     let text = pigeonVar_list[1] as! String
     let stopLabel = pigeonVar_list[2] as! String
-    let usesMicrophone = pigeonVar_list[3] as! Bool
+    let details: String? = nilOrValue(pigeonVar_list[3])
+    let usesMicrophone = pigeonVar_list[4] as! Bool
 
     return NativeServiceNotice(
       title: title,
       text: text,
       stopLabel: stopLabel,
+      details: details,
       usesMicrophone: usesMicrophone
     )
   }
@@ -977,6 +982,7 @@ struct NativeServiceNotice: Hashable, CustomStringConvertible {
       title,
       text,
       stopLabel,
+      details,
       usesMicrophone,
     ]
   }
@@ -984,7 +990,7 @@ struct NativeServiceNotice: Hashable, CustomStringConvertible {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return SystemPigeonInternal.deepEquals(lhs.title, rhs.title) && SystemPigeonInternal.deepEquals(lhs.text, rhs.text) && SystemPigeonInternal.deepEquals(lhs.stopLabel, rhs.stopLabel) && SystemPigeonInternal.deepEquals(lhs.usesMicrophone, rhs.usesMicrophone)
+    return SystemPigeonInternal.deepEquals(lhs.title, rhs.title) && SystemPigeonInternal.deepEquals(lhs.text, rhs.text) && SystemPigeonInternal.deepEquals(lhs.stopLabel, rhs.stopLabel) && SystemPigeonInternal.deepEquals(lhs.details, rhs.details) && SystemPigeonInternal.deepEquals(lhs.usesMicrophone, rhs.usesMicrophone)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -992,11 +998,12 @@ struct NativeServiceNotice: Hashable, CustomStringConvertible {
     SystemPigeonInternal.deepHash(value: title, hasher: &hasher)
     SystemPigeonInternal.deepHash(value: text, hasher: &hasher)
     SystemPigeonInternal.deepHash(value: stopLabel, hasher: &hasher)
+    SystemPigeonInternal.deepHash(value: details, hasher: &hasher)
     SystemPigeonInternal.deepHash(value: usesMicrophone, hasher: &hasher)
   }
 
   public var description: String {
-    return "NativeServiceNotice(title: \(String(describing: title)), text: \(String(describing: text)), stopLabel: \(String(describing: stopLabel)), usesMicrophone: \(String(describing: usesMicrophone)))"
+    return "NativeServiceNotice(title: \(String(describing: title)), text: \(String(describing: text)), stopLabel: \(String(describing: stopLabel)), details: \(String(describing: details)), usesMicrophone: \(String(describing: usesMicrophone)))"
   }
 }
 

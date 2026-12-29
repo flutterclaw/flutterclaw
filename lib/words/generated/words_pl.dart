@@ -2841,6 +2841,9 @@ class WordsPl extends Words {
   String get askScreenOpen => 'Otwórz FlutterClaw';
 
   @override
+  String get askScreenAnswer => 'Your answer';
+
+  @override
   String askNeedsYou(String agent) {
     return '$agent potrzebuje Cię na stronie internetowej';
   }
@@ -8122,6 +8125,17 @@ class WordsPl extends Words {
   String get noticeServiceNoLinks => 'Nic nie jest teraz połączone.';
 
   @override
+  String noticeServiceAddress(String address) {
+    return 'In your network: $address';
+  }
+
+  @override
+  String get noticePillHide => 'Hide for this task';
+
+  @override
+  String get noticePillMove => 'Move to the other side';
+
+  @override
   String get noticeServicePaused => 'Twoi agenci są wstrzymani';
 
   @override
@@ -11930,6 +11944,23 @@ class WordsPl extends Words {
   @override
   String get settingsNotifyStatusText =>
       'Postęp ich pracy i informacja, że są dostępni';
+
+  @override
+  String get settingsNotifyElsewhere => 'While you use other apps';
+
+  @override
+  String get settingsNotifyAbove => 'Show work above other apps';
+
+  @override
+  String get settingsNotifyAboveNote =>
+      'When an agent works for more than a few seconds, a small pill at the edge of the screen says what it does. Tap it to open the chat, or swipe it away.';
+
+  @override
+  String get settingsNotifyAboveAllow => 'Allow it in Android';
+
+  @override
+  String get settingsNotifyAboveAllowText =>
+      'Turn on “Display over other apps” for FlutterClaw.';
 
   @override
   String get settingsNotifyContent => 'Co pokazują';

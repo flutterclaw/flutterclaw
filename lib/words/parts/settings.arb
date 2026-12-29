@@ -154,6 +154,23 @@
     "description": "Kind of notification, only in the settings of Android: the permanent notice that the agents can be reached, and the progress of their work"
   },
   "settingsNotifyStatusText": "The progress of their work, and that they can be reached",
+  "settingsNotifyElsewhere": "While you use other apps",
+  "@settingsNotifyElsewhere": {
+    "description": "Header above the switch “Show work above other apps”"
+  },
+  "settingsNotifyAbove": "Show work above other apps",
+  "settingsNotifyAboveNote": "When an agent works for more than a few seconds, a small pill at the edge of the screen says what it does. Tap it to open the chat, or swipe it away.",
+  "@settingsNotifyAboveNote": {
+    "description": "Below the switch “Show work above other apps”, only on Android"
+  },
+  "settingsNotifyAboveAllow": "Allow it in Android",
+  "@settingsNotifyAboveAllow": {
+    "description": "Row that opens a page in the settings of Android, below the switch “Show work above other apps”"
+  },
+  "settingsNotifyAboveAllowText": "Turn on “Display over other apps” for FlutterClaw.",
+  "@settingsNotifyAboveAllowText": {
+    "description": "Below settingsNotifyAboveAllow. The quoted words are the name of the page in the settings of Android, in the language of the user"
+  },
   "settingsNotifyContent": "What they show",
   "@settingsNotifyContent": {
     "description": "Header above the switch “Show what agents say”"

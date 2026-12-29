@@ -113,6 +113,7 @@ final class PhoneHost implements HostServices {
     notifier = NoticeCenter(
       _native.notices,
       screen: _isAndroid ? _native.screen : null,
+      pill: _isAndroid ? _native.pill : null,
       isAndroid: _isAndroid,
       preferences: _preferences,
       words: () => words,
@@ -374,13 +375,15 @@ final class PhoneHost implements HostServices {
 
   /// What the permanent notification of Android and the Live Activity of iOS say
   /// while the agents can be reached: what is connected.
-  set reachableText(String value) {
+  ///
+  /// The details stand there when the user opens the notification up.
+  set reachableText(({String text, String? details}) value) {
     if (value == _reachableText) return;
     _reachableText = value;
     _service.wordsChanged();
   }
 
-  String? _reachableText;
+  ({String text, String? details})? _reachableText;
 
   void _start({required (Future<NativeInfo>?, Future<NativeStatus>?) late}) {
     _touch.start();
@@ -514,13 +517,14 @@ final class PhoneHost implements HostServices {
       ),
       _ => (
         words.noticeServiceReachable,
-        _reachableText ?? words.noticeServiceReachableText,
+        _reachableText?.text ?? words.noticeServiceReachableText,
       ),
     };
     return NativeServiceNotice(
       title: title,
       text: text,
       stopLabel: words.chatStop,
+      details: text == _reachableText?.text ? _reachableText?.details : null,
       usesMicrophone: usesMicrophone,
     );
   }

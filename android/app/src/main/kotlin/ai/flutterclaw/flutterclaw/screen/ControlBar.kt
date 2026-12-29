@@ -3,7 +3,6 @@ package ai.flutterclaw.flutterclaw.screen
 import ai.flutterclaw.fc_native.NativeError
 import ai.flutterclaw.fc_native.ScreenBarLabels
 import ai.flutterclaw.fc_native.ScreenQuestion
-import ai.flutterclaw.fc_native.ScreenQuestionButton
 import ai.flutterclaw.flutterclaw.R
 import android.accessibilityservice.AccessibilityService
 import android.annotation.SuppressLint
@@ -46,7 +45,7 @@ internal class ControlBar(
 
         fun goOnPressed()
 
-        fun answered(question: String, button: ScreenQuestionButton)
+        fun answered(answer: BarAnswer)
 
         fun touchedElsewhere(event: MotionEvent)
     }
@@ -95,7 +94,7 @@ internal class ControlBar(
             throw NativeError("failed", error.message ?: "The bar cannot be shown")
         }
         view = bar
-        question = BarQuestion(bar, listener::answered)
+        question = BarQuestion(bar, BarReply(bar, ::write), listener::answered)
         update(step)
         if (withTimeoutOrNull(SHOW_MILLIS) { appeared.await() } == null) {
             hide()
@@ -145,6 +144,21 @@ internal class ControlBar(
 
     fun hideQuestion(id: String) {
         question?.hide(id)
+    }
+
+    /**
+     * While the user writes, the bar has the keys of the keyboard, which the app below has at any
+     * other time. At the top edge no keyboard covers it.
+     */
+    private fun write(isWriting: Boolean) {
+        val bar = view ?: return
+        if (isWriting) {
+            place.flags = place.flags and FLAG_NOT_FOCUSABLE.inv()
+            place.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+        } else {
+            place.flags = place.flags or FLAG_NOT_FOCUSABLE
+        }
+        windows.updateViewLayout(bar, place)
     }
 
     private fun liesOn(points: List<Point>): Boolean {

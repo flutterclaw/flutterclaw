@@ -13,6 +13,13 @@ abstract interface class Notices {
   /// Whether the user has switched off [topic] in the settings of the system.
   Future<bool> isOff(NoticeSubject topic);
   void openSystemSettings();
+
+  /// Whether the system lets the app show work above other apps. Null where no
+  /// app can.
+  Future<bool?> mayShowAbove();
+
+  /// Where the user allows it.
+  void openAboveSettings();
 }
 
 enum NoticePermission { notAsked, granted, denied }

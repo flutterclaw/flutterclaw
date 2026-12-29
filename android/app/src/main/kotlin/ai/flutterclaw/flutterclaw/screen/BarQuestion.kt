@@ -10,13 +10,17 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
 
+/** What the user pressed, and [text] when they wrote something. */
+internal class BarAnswer(val question: String, val button: String, val opensApp: Boolean, val text: String? = null)
+
 /**
  * The part of the bar that asks the user something. It lies in a window of the service, which no
  * agent reads or touches.
  */
 internal class BarQuestion(
     private val bar: View,
-    private val onAnswer: (id: String, button: ScreenQuestionButton) -> Unit,
+    private val reply: BarReply,
+    private val onAnswer: (BarAnswer) -> Unit,
 ) {
     private val block = bar.findViewById<View>(R.id.control_question)
     private val buttons = bar.findViewById<ViewGroup>(R.id.control_answers)
@@ -41,6 +45,7 @@ internal class BarQuestion(
             scrollTo(0, 0)
         }
         buttons.removeAllViews()
+        reply.show(question.reply) { button, text -> answer(BarAnswer(question.id, button, opensApp = false, text)) }
         question.buttons.forEach { add(question.id, it) }
         block.visibility = View.VISIBLE
         // A finger that was on its way to something else is no answer.
@@ -52,22 +57,26 @@ internal class BarQuestion(
         view.text = button.label
         view.isEnabled = false
         view.filterTouchesWhenObscured = true
-        view.setOnClickListener {
-            if (shown != question) return@setOnClickListener
-            hide(question)
-            onAnswer(question, button)
-        }
+        view.setOnClickListener { answer(BarAnswer(question, button.id, button.opensApp)) }
         buttons.addView(view)
+    }
+
+    private fun answer(answer: BarAnswer) {
+        if (shown != answer.question) return
+        hide(answer.question)
+        onAnswer(answer)
     }
 
     private fun setEnabled(isEnabled: Boolean) {
         for (index in 0 until buttons.childCount) buttons.getChildAt(index).isEnabled = isEnabled
+        reply.isReady = isEnabled
     }
 
     fun hide(id: String) {
         if (shown != id) return
         shown = null
         block.visibility = View.GONE
+        reply.hide()
         buttons.removeAllViews()
     }
 

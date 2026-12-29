@@ -4,6 +4,7 @@ import ai.flutterclaw.fc_native.NativeError
 import ai.flutterclaw.fc_native.ScreenBarLabels
 import ai.flutterclaw.fc_native.ScreenEvent
 import ai.flutterclaw.fc_native.ScreenFinger
+import ai.flutterclaw.fc_native.pill.OverApps
 import ai.flutterclaw.flutterclaw.FlutterClawApplication
 import ai.flutterclaw.flutterclaw.R
 import android.graphics.Rect
@@ -49,12 +50,14 @@ abstract class ScreenTest {
         "development_settings_title" to "Entwickleroptionen",
         "special_access" to "Spezieller App-Zugriff",
     )
+    protected val overApps = OverApps()
     protected val control =
         ScreenControl(
             application,
             worker = Dispatchers.Main.immediate,
             isOnScreen = { isOnScreen },
             settings = SettingsGuard(application) { titles },
+            overApps = overApps,
         )
     private val scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
     protected val events = mutableListOf<ScreenEvent>()

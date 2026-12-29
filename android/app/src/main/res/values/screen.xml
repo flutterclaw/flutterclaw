@@ -7,6 +7,7 @@
     <!-- Darker than what lies below in light mode and lighter in dark mode, so that it stands out. -->
     <color name="control_bar">#FF2A2830</color>
     <color name="control_bar_text">#FFF4F0FA</color>
+    <color name="control_bar_hint">#FFC9C3D3</color>
     <color name="control_stop">#FFC6BFFF</color>
     <color name="control_stop_text">#FF211A4D</color>
     <color name="control_stop_pressed">#33000000</color>

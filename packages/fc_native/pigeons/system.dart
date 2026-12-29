@@ -203,11 +203,16 @@ class NativeServiceNotice {
     required this.text,
     required this.stopLabel,
     required this.usesMicrophone,
+    this.details,
   });
 
   String title;
   String text;
   String stopLabel;
+
+  /// What it says in the place of [text] when the user opens it up. Not on the
+  /// lock screen, and only on Android.
+  String? details;
 
   /// Only during a voice conversation, and only started from the foreground.
   bool usesMicrophone;

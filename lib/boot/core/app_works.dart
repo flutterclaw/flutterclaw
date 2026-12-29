@@ -103,7 +103,9 @@ final class AppWorks {
     language: _core.preferences.language,
     setAvailability: (availability) => _core.host.availability = availability,
     setUpkeep: (upkeep) => _core.host.upkeep = upkeep,
-    setText: (text) => _core.host.reachableText = text,
+    served: _core.host.isServed,
+    setText: (text, details) =>
+        _core.host.reachableText = (text: text, details: details),
     setPaused: (isPaused) => _core.host.isPaused = isPaused,
   );
 

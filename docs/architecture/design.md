@@ -437,6 +437,34 @@ another phone) are listed.
 Whoever closed the app in the middle goes on at the same step. Who looked around first is offered
 notifications when the first answer takes longer than twenty seconds.
 
+## Work above other apps
+
+On Android the work of an agent is still to be seen when the user goes to another app: in a notification, which is a
+Live Update from Android 16 on, and in a small pill at the edge of the screen (`PillWindow` of `fc_native`, told what to say by
+`PillDisplay` in `lib/host/notices`). The pill has the orb of the agent, the present step, the two steps before it, and at
+the end a tick for three and a half seconds. It comes when the work has taken four seconds, and shows one piece of work at a
+time; the next follows.
+
+- **It is not in the way.** It takes only the touches on itself and no key. A finger drags it along the edge or to the other
+  side, where it stays for the next time. At first it is where a line of text ends, so on the left for right-to-left languages.
+- **A tap opens the chat, a swipe over the edge takes it away** for this work, also when the user was in the app meanwhile. The
+  notification stays. A screen reader has both as actions, *Hide for this task* and *Move to the other side*, and the steps
+  are not read out by themselves.
+- **It is not there** above the lock screen, above our own app, and while an agent operates the phone: that has the bar.
+- When the agent waits for the user, the orb gets the amber ring. With *Show what agents say* off, the pill says only that the
+  agent works.
+- With large letters it shows one step before instead of two. Its colors are those of the widget, light and dark.
+
+It needs the accessibility service or the permission of Android to show itself above other apps. Settings, *Notifications* has the
+switch *Show work above other apps*, which is on, and below it the way to the permission while that is missing.
+
+The bar of an agent that operates other apps asks what the user has to decide, with the buttons of the notification. Where an answer has to be
+written there is a field. The keyboard comes with a touch on the field, and only until the answer is sent, the keyboard is put away or
+the question is gone does the bar have the keys. An answer that did not arrive stands in the field again. Secrets are asked for only in the app.
+
+The permanent notification says what is connected. Opened up it also has the address in the network and since when the phone
+answers, with the date, so that no line has to be corrected later. The lock screen shows it without these.
+
 ## Lending the phone
 
 The first time an agent of another machine wants something, a card looks like that of an

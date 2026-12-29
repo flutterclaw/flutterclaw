@@ -32,6 +32,7 @@ final class Office {
     center = NoticeCenter(
       phone,
       screen: screen,
+      pill: isAndroid ? pill : null,
       isAndroid: isAndroid,
       preferences: this.preferences,
       words: () => words,
@@ -50,6 +51,7 @@ final class Office {
   final Preferences preferences;
   final phone = FakeNotices();
   final screen = FakeScreen();
+  final pill = FakePill();
   final system = FakeSystem();
   late final pool = LeasePool(
     system,

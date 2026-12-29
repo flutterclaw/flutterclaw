@@ -36,6 +36,8 @@ import ai.flutterclaw.fc_native.notices.OldReminders
 import ai.flutterclaw.fc_native.notices.Reminders
 import ai.flutterclaw.fc_native.notices.Runs
 import ai.flutterclaw.fc_native.papers.Papers
+import ai.flutterclaw.fc_native.pill.OverApps
+import ai.flutterclaw.fc_native.pill.Pill
 import ai.flutterclaw.fc_native.places.Places
 import ai.flutterclaw.fc_native.places.SystemFences
 import ai.flutterclaw.fc_native.playing.Playing
@@ -77,6 +79,7 @@ import kotlinx.coroutines.SupervisorJob
  */
 interface ScreenProvider {
     val screen: ScreenHostApi
+    val overApps: OverApps
 }
 
 /**
@@ -155,6 +158,8 @@ internal class FcNative private constructor(private val context: Context) {
 
     private val sandbox = Sandbox(context, network)
     private val screen = (context as? ScreenProvider)?.screen
+    val overApps = (context as? ScreenProvider)?.overApps ?: OverApps()
+    val pill = Pill(context, main, settings, ui, openIntents, overApps)
 
     /** Android also lets an app open others whose accessibility service is on. */
     val posted = Posted(context, main) { ui.isForeground || screen?.access() == ScreenAccess.ON }
@@ -212,6 +217,7 @@ internal class FcNative private constructor(private val context: Context) {
         SpeechFileHostApi.setUp(messenger, speechFiles)
         SandboxHostApi.setUp(messenger, sandbox.api)
         ScreenHostApi.setUp(messenger, screen)
+        PillHostApi.setUp(messenger, pill)
         IntentsHostApi.setUp(messenger, AppIntents(context))
     }
 
@@ -234,6 +240,8 @@ internal class FcNative private constructor(private val context: Context) {
         playing.hide()
         SandboxHostApi.setUp(messenger, null)
         ScreenHostApi.setUp(messenger, null)
+        PillHostApi.setUp(messenger, null)
+        pill.hide()
         IntentsHostApi.setUp(messenger, null)
     }
 

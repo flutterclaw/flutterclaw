@@ -95,6 +95,42 @@
             android:textSize="14sp" />
 
         <LinearLayout
+            android:id="@+id/control_reply"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <EditText
+                android:id="@+id/control_reply_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/control_field"
+                android:filterTouchesWhenObscured="true"
+                android:imeOptions="actionSend"
+                android:importantForAutofill="no"
+                android:inputType="textCapSentences|textAutoCorrect"
+                android:maxLength="4000"
+                android:minHeight="48dp"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="12dp"
+                android:textColor="@color/control_bar_text"
+                android:textColorHint="@color/control_bar_hint"
+                android:textCursorDrawable="@null"
+                android:textSize="16sp" />
+
+            <Button
+                android:id="@+id/control_reply_send"
+                style="@style/ControlBar.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:filterTouchesWhenObscured="true"
+                android:minHeight="48dp" />
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/control_answers"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

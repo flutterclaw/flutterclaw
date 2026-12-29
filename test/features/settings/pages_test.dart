@@ -107,6 +107,29 @@ void main() {
     expect(app.notices.calls, ['ask']);
   });
 
+  testWidgets('work is shown above other apps, once Android allows it', (
+    tester,
+  ) async {
+    final app = await _open(
+      tester,
+      const NotificationsSpot(),
+      isAndroid: true,
+      arrange: (app) => app.notices.isAboveAllowed = false,
+    );
+    await _tap(tester, 'Allow it in Android');
+    expect(app.notices.calls, ['above settings']);
+    await _tap(tester, 'Show work above other apps');
+    expect(app.preferences.flag('settings.workAbove', or: true).value, isFalse);
+    expect(find.text('Allow it in Android'), findsNothing);
+  });
+
+  testWidgets('where no app can show itself above others, nothing is said', (
+    tester,
+  ) async {
+    await _open(tester, const NotificationsSpot());
+    expect(find.text('Show work above other apps'), findsNothing);
+  });
+
   testWidgets('dark is chosen for good', (tester) async {
     final app = await _open(tester, const AppearanceSpot());
     await _tap(tester, 'Dark');

@@ -2726,6 +2726,9 @@ class WordsKo extends Words {
   String get askScreenOpen => 'FlutterClaw 열기';
 
   @override
+  String get askScreenAnswer => 'Your answer';
+
+  @override
   String askNeedsYou(String agent) {
     return '웹 페이지에서 $agent에게 내 도움이 필요해요';
   }
@@ -7839,6 +7842,17 @@ class WordsKo extends Words {
   String get noticeServiceNoLinks => '지금 연결된 항목이 없어요.';
 
   @override
+  String noticeServiceAddress(String address) {
+    return 'In your network: $address';
+  }
+
+  @override
+  String get noticePillHide => 'Hide for this task';
+
+  @override
+  String get noticePillMove => 'Move to the other side';
+
+  @override
   String get noticeServicePaused => '에이전트가 일시 정지됐어요';
 
   @override
@@ -11442,6 +11456,23 @@ class WordsKo extends Words {
 
   @override
   String get settingsNotifyStatusText => '작업 진행 상황과 에이전트에 연결할 수 있다는 표시';
+
+  @override
+  String get settingsNotifyElsewhere => 'While you use other apps';
+
+  @override
+  String get settingsNotifyAbove => 'Show work above other apps';
+
+  @override
+  String get settingsNotifyAboveNote =>
+      'When an agent works for more than a few seconds, a small pill at the edge of the screen says what it does. Tap it to open the chat, or swipe it away.';
+
+  @override
+  String get settingsNotifyAboveAllow => 'Allow it in Android';
+
+  @override
+  String get settingsNotifyAboveAllowText =>
+      'Turn on “Display over other apps” for FlutterClaw.';
 
   @override
   String get settingsNotifyContent => '알림에 표시할 내용';

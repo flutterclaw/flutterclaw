@@ -20,6 +20,9 @@ class NotificationsPage extends ConsumerStatefulWidget {
 class _NotificationsPageState extends ConsumerState<NotificationsPage> {
   /// The kinds of notices the user has switched off in the system.
   Set<NoticeSubject> _off = const {};
+
+  /// Null where no app can show anything above others.
+  bool? _mayShowAbove;
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -42,7 +45,12 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
       for (final subject in NoticeSubject.values)
         if (await notices.isOff(subject)) subject,
     };
-    if (mounted) setState(() => _off = off);
+    final mayShowAbove = await notices.mayShowAbove();
+    if (!mounted) return;
+    setState(() {
+      _off = off;
+      _mayShowAbove = mayShowAbove;
+    });
   }
 
   Future<void> _ask() async {
@@ -100,6 +108,8 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
             ],
           ),
         ),
+        if (_mayShowAbove case final mayShow?)
+          SliverToBoxAdapter(child: _Elsewhere(isAllowed: mayShow)),
         SliverToBoxAdapter(
           child: FcSection(
             header: words.settingsNotifyContent,
@@ -155,6 +165,41 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
       subtitle: text,
       value: switches && _off.contains(subject) ? words.settingsOff : null,
       onTap: switches ? ref.read(noticesProvider).openSystemSettings : null,
+    );
+  }
+}
+
+/// What appears above other apps.
+class _Elsewhere extends ConsumerWidget {
+  const _Elsewhere({required this.isAllowed});
+
+  /// By Android. The switch is on without it, so that nobody has to find both.
+  final bool isAllowed;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final words = context.words;
+    final wish = ref
+        .watch(preferencesProvider)
+        .flag('settings.workAbove', or: true);
+    final isWanted = wish.watch(context);
+    return FcSection(
+      header: words.settingsNotifyElsewhere,
+      footer: words.settingsNotifyAboveNote,
+      children: [
+        FcSwitchRow(
+          title: words.settingsNotifyAbove,
+          value: isWanted,
+          onChanged: (value) => wish.value = value,
+        ),
+        if (isWanted && !isAllowed)
+          FcRow(
+            icon: FcIcon.settings,
+            title: words.settingsNotifyAboveAllow,
+            subtitle: words.settingsNotifyAboveAllowText,
+            onTap: ref.read(noticesProvider).openAboveSettings,
+          ),
+      ],
     );
   }
 }

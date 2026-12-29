@@ -225,6 +225,7 @@ void main() {
         _fill(app);
         if (name == 'notifications') {
           app.notices.permission.value = NoticePermission.notAsked;
+          app.notices.isAboveAllowed = false;
         }
         await app.pump(tester, at: _at(spot), look: look, picture: true);
         expect(tester.takeException(), isNull);
