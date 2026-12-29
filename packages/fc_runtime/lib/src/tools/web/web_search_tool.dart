@@ -31,11 +31,17 @@ final class WebSearchTool extends Tool {
     description:
         'Search the web. Returns titles, addresses and short excerpts; read '
         'pages with web_extract. Operators such as site:example.com, -word or '
-        '"exact words" usually work.',
+        '"exact words" usually work. With kind images it finds pictures: show '
+        'one as ![title](address), or save it with web_download to send it.',
     parameters: schema(
       {
         'query': text('What to search for.'),
         'limit': integer('Most results.', min: 1, max: 20, fallback: 5),
+        'kind': oneOf(
+          const ['pages', 'images'],
+          'What to find.',
+          fallback: 'pages',
+        ),
       },
       required: ['query'],
     ),
@@ -53,6 +59,51 @@ final class WebSearchTool extends Tool {
         explanation: say('Searches the web.'),
       );
 
+  Future<ToolResult> _images(
+    SearchBackend backend,
+    String query,
+    int limit,
+    ToolContext context,
+  ) async {
+    bool isWeb(String url) =>
+        url.startsWith('https://') || url.startsWith('http://');
+    final found = await backend.images(
+      query,
+      limit: limit,
+      http: _http,
+      cancel: context.cancel,
+    );
+    final hits = [
+      for (final hit in found)
+        if (isWeb(hit.image)) hit,
+    ].take(limit).toList();
+    if (hits.isEmpty) {
+      return ToolResult(
+        text: 'No pictures for "$query" from ${backend.name}.',
+        summary: context.say('Nothing found'),
+      );
+    }
+    return ToolResult(
+      text: [
+        for (final (index, hit) in hits.indexed)
+          [
+            '${index + 1}. ${oneLine(hit.title, 200)}',
+            '   picture: ${hit.image}',
+            if (isWeb(hit.page)) '   page: ${hit.page}',
+            if ((hit.width, hit.height) case (final width?, final height?))
+              '   size: $width x $height',
+          ].join('\n'),
+      ].join('\n\n'),
+      summary: context.say('Pictures found: {count}', {'count': hits.length}),
+      data: {
+        'results': [
+          for (final hit in hits)
+            {'title': hit.title, 'url': hit.image, 'page': hit.page},
+        ],
+      },
+    );
+  }
+
   @override
   Future<ToolResult> run(JsonMap arguments, ToolContext context) async {
     final query = arguments.requireStr('query').trim();
@@ -62,6 +113,9 @@ final class WebSearchTool extends Tool {
     final backend = this.backend ?? await _configuredBackend();
     final List<WebHit> found;
     try {
+      if (arguments.str('kind')?.trim() == 'images') {
+        return await _images(backend, query, limit, context);
+      }
       found = await backend.search(
         query,
         limit: limit,

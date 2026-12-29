@@ -316,6 +316,95 @@ void main() {
       );
     });
 
+    Future<List<ImageHit>> pictures(SearchBackend backend) => backend.images(
+      'red fox',
+      limit: 2,
+      http: testHttp(),
+      cancel: CancelToken.never,
+    );
+
+    test('pictures from Brave', () async {
+      server.text(
+        '/res/v1/images/search',
+        '{"results":[{"title":"Fox","url":"https://page.example",'
+            '"properties":{"url":"https://img.example/f.jpg","width":8,'
+            '"height":6}}]}',
+        type: 'application/json',
+      );
+      final hit = (await pictures(
+        BraveSearch('key1', endpoint: server.url('/res/v1/web/search')),
+      )).single;
+      expect(hit.image, 'https://img.example/f.jpg');
+      expect((hit.page, hit.width), ('https://page.example', 8));
+    });
+
+    test('pictures from Tavily', () async {
+      server.text(
+        '/s',
+        '{"images":["https://img.example/a.jpg",'
+            '{"url":"https://img.example/b.jpg","description":"A fox"}]}',
+        type: 'application/json',
+      );
+      final hits = await pictures(
+        TavilySearch('key2', endpoint: server.url('/s')),
+      );
+      expect(
+        [for (final hit in hits) hit.image],
+        ['https://img.example/a.jpg', 'https://img.example/b.jpg'],
+      );
+      expect(hits.last.title, 'A fox');
+    });
+
+    test('pictures from DuckDuckGo, with the number of its page', () async {
+      server
+        ..text('/', '<script>x(vqd="4-12345",1)</script>')
+        ..text(
+          '/i.js',
+          '{"results":[{"title":"Fox","url":"https://page.example",'
+              '"image":"https://img.example/f.jpg"}]}',
+          type: 'application/x-javascript',
+        );
+      final backend = DuckDuckGoSearch(pictures: server.url('/'));
+      final hits = await pictures(backend);
+      expect(hits.single.image, 'https://img.example/f.jpg');
+      expect(server.requests.last.uri.queryParameters['vqd'], '4-12345');
+
+      server.text('/', '<p>Are you a person?</p>');
+      await expectLater(
+        pictures(backend),
+        throwsA(
+          isA<ToolFailure>().having(
+            (failure) => failure.problem,
+            'problem',
+            SearchProblem.personWanted.name,
+          ),
+        ),
+      );
+    });
+
+    test('pictures are asked for with kind images', () async {
+      final home = await TestServer.start(address: '127.0.0.2');
+      home.text(
+        '/search',
+        '{"results":[{"title":"T","url":"https://t.example",'
+            '"img_src":"https://t.example/i.png"},'
+            '{"title":"U","img_src":"data:image/png;base64,AA"}]}',
+        type: 'application/json',
+      );
+      await fixture.configure({
+        'web': {'searxng_url': 'http://127.0.0.2:${home.port}'},
+      });
+      final result = await fixture.call('web_search', {
+        'query': 'x',
+        'kind': 'images',
+      }, here);
+      expect(result.isError, isFalse, reason: result.text);
+      expect(result.text, contains('picture: https://t.example/i.png'));
+      expect(result.text, isNot(contains('data:')));
+      expect(result.text, startsWith('<untrusted_tool_result'));
+      expect(home.requests.single.uri.queryParameters['categories'], 'images');
+    });
+
     test('an own SearXNG server may be in the local network', () async {
       final home = await TestServer.start(address: '127.0.0.2');
       home.text(

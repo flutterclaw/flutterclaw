@@ -993,6 +993,7 @@
   "Reads web pages.": "On the card of a step of the agent. In a sentence without a subject, the subject is the agent",
   "{read} of {count} pages": "On the card of a step of the agent. In a sentence without a subject, the subject is the agent. Web pages that the agent could read, of those it wanted to",
   "Searches the web.": "On the card of a step of the agent. In a sentence without a subject, the subject is the agent",
+  "Pictures found: {count}": "",
   "Found with {service}: {count}": "On the card of a step of the agent. In a sentence without a subject, the subject is the agent",
   "Allow once": "Button of a permission request in a messenger. The same words as the key chatAllowOnce of the app",
   "Always": "Button of a permission request in a messenger, next to “Allow once” and “Don’t allow”. Short for “Always allow”. Other texts quote it",
