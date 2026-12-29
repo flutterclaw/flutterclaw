@@ -146,6 +146,9 @@ Repeat 28 and 29 with the oldest iPhone there is.
 51. WhatsApp, Telegram, Signal, Discord and Slack, each with an account of its own: connect it by its guide, let in a second person, chat,
     send a picture both ways, answer a question for a permission there, and turn the network off for a minute while somebody
     writes. Every message is answered once.
+    With WhatsApp, use a number that you can lose, and also: write from a second linked device, write in a group of ten or more,
+    send and get a voice note, a picture and a document, and let the app rest over night while people write. The tests know its
+    protocol only from the same sources as the app, so this is the only check against the real one.
 52. Search the web with Brave and with Tavily. Have pictures made by OpenAI, Gemini, OpenRouter and xAI, by xAI also from two
     pictures of yours. Have a voice note written down by each account that can.
 53. Connect Hermes Desktop and a client of OpenClaw to the phone, chat, answer a question for a permission and stop an answer. Then

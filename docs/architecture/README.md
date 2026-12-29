@@ -20,6 +20,7 @@ sets up on this phone goes [another way](#processes-and-isolates).
 | [runtime.md](runtime.md) | Sessions, turns, tools, approvals, memory, cron, configuration and recovery |
 | [hermes.md](hermes.md) | What we implement of the Hermes protocols, in both directions, and how it is tested |
 | [openclaw.md](openclaw.md) | The same for OpenClaw's protocol v4 and its node role |
+| [whatsapp.md](whatsapp.md) | How the phone is a linked device of a WhatsApp number |
 | [security.md](security.md) | Who may do what, sign-in, network exposure, secrets, untrusted text |
 | [energy.md](energy.md) | Staying available without draining the battery |
 | [performance.md](performance.md) | How fast it is, and how to measure that again |

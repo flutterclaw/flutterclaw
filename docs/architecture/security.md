@@ -131,6 +131,11 @@ directory, and iOS marks it as not to be backed up. They are deleted when the us
 the phone, also when WhatsApp cannot be reached. While the phone is locked and the keychain
 is closed the channel waits.
 
+The arithmetic of these keys is written in Dart. Agreeing on a secret takes the same steps
+for every key, but signing uses `BigInt` and AES looks bytes up in tables, so their time
+depends on the numbers. Measuring that takes a program on the same phone.
+[whatsapp.md](whatsapp.md) says how keys and files are handled.
+
 Version 1 kept the keys of the same link in the clear, in `<documents>/whatsapp-auth`. That
 directory is deleted once the link works from the new store, or with the data of version 1,
 after a question ([migration.md](migration.md#whatsapp)). Until then iOS does not back it up
