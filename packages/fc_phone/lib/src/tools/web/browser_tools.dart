@@ -113,6 +113,7 @@ sealed class BrowserTool extends PhoneTool {
     required Always always,
     List<String?> lines = const [],
     String? body,
+    bool isWhole = false,
   }) => card(
     request.say,
     deed,
@@ -124,6 +125,7 @@ sealed class BrowserTool extends PhoneTool {
     canBeUndone: false,
     always: site.isEmpty || isMessenger(site) ? null : always,
     standsAfterStrangers: true,
+    isWhole: isWhole,
   );
 
   static ToolDescriptor _describe(

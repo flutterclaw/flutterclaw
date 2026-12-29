@@ -14,9 +14,9 @@ final class BrowserScriptTool extends BrowserTool {
   ];
   static const List<String> _places = ['cookies', 'storage', 'session'];
 
-  /// Clients of other programs leave out the middle of a longer card, and
-  /// nothing of a script may be missing there.
-  static const int _mostScript = 1800;
+  /// The card shows the beginning and opens the rest, so this is what somebody
+  /// can still look through.
+  static const int _mostScript = 20000;
 
   @override
   Map<String, ToolRisk> get _risks => const {
@@ -79,6 +79,7 @@ final class BrowserScriptTool extends BrowserTool {
                 'until the tab is closed.',
               ),
         body: _scriptIn(args),
+        isWhole: true,
         always: (
           scope: 'script $site',
           label: say('running scripts on {site}', {'site': site}),
@@ -118,6 +119,7 @@ final class BrowserScriptTool extends BrowserTool {
             : say('Name: {name}', {'name': quoted(name)}),
         if (action == 'set') ..._valueLines(args, say, isCookie: isCookie),
       ],
+      isWhole: true,
       always: action == 'read'
           ? (
               scope: 'read $site',
@@ -155,7 +157,7 @@ final class BrowserScriptTool extends BrowserTool {
     final script = args.require('script', max: 100000);
     if (script.length > _mostScript) {
       throw const PhoneToolError(
-        'The user cannot see all of this script at once: at most $_mostScript '
+        'The user could not look through this script: at most $_mostScript '
         'characters. Split it into several calls. What one leaves in window is '
         'there for the next.',
       );
@@ -168,7 +170,7 @@ final class BrowserScriptTool extends BrowserTool {
     if (value == null) throw const PhoneToolError('"value" is missing.');
     if (value.length > _mostScript) {
       throw const PhoneToolError(
-        'The user cannot see all of this value at once: at most $_mostScript '
+        'The user could not look through this value: at most $_mostScript '
         'characters.',
       );
     }

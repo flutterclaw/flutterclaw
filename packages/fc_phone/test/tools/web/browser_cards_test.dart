@@ -109,9 +109,22 @@ void main() {
     expect(card.grants, isEmpty);
   });
 
-  test('nothing of a script is missing on the card', () async {
+  test('nothing of a long script or value is missing on the card', () async {
+    final long = '${'a' * 9000}(middle)${'b' * 9000}';
+    final running = await kit.card(
+      'browser_script',
+      script('run', {'script': long}),
+    );
+    final setting = await kit.card(
+      'browser_script',
+      script('set', {'where': 'storage', 'name': 'cart', 'value': long}),
+    );
+
+    expect(running.facts.content, long);
+    expect(running.action, contains(long));
+    expect(setting.action, contains(long));
     await expectLater(
-      kit.card('browser_script', script('run', {'script': 'a' * 1801})),
+      kit.card('browser_script', script('run', {'script': 'a' * 20001})),
       throwsA(anything),
     );
   });

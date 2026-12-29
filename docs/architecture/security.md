@@ -648,8 +648,9 @@ script in the page can tell what a button does. These always have one, and it sh
 | Telling a site a place | the site and the place | telling this site one |
 
 A site is known by its host. The page is looked at again before it happens, so a script that was
-allowed for one site does not run on another that has taken its place. More than 1,800 characters in
-one script are refused, because a card would leave out the middle.
+allowed for one site does not run on another that has taken its place. A long
+script or value is shown from its beginning, and **Show all** opens the rest. The action of such a request is never
+shortened by us, so other clients get all of it too. More than 20,000 characters are refused: nobody can look through that.
 
 "Always" for a site also counts after the agent has read text of strangers, unlike elsewhere
 (`ToolActionSummary.standsAfterStrangers`): every page is such text, so it would never count
