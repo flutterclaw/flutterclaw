@@ -20,6 +20,7 @@ import ai.flutterclaw.fc_native.apps.InstalledApps
 import ai.flutterclaw.fc_native.apps.isAppOnScreen
 import ai.flutterclaw.fc_native.core.EventOutbox
 import ai.flutterclaw.fc_native.core.reporting
+import ai.flutterclaw.fc_native.pill.OverApps
 import android.accessibilityservice.AccessibilityService
 import android.app.KeyguardManager
 import android.content.ActivityNotFoundException
@@ -52,8 +53,9 @@ class ScreenControl internal constructor(
     private val now: () -> Long = SystemClock::uptimeMillis,
     isOnScreen: () -> Boolean = ::isAppOnScreen,
     settings: SettingsGuard = SettingsGuard(context),
+    private val overApps: OverApps = OverApps(),
 ) : ScreenHostApi {
-    constructor(context: Context) : this(context, Dispatchers.IO)
+    constructor(context: Context, overApps: OverApps) : this(context, Dispatchers.IO, overApps = overApps)
 
     private val outbox = EventOutbox<ScreenEvent>(keepsUnheard = false)
     private val accessState = AccessState(context)
@@ -66,9 +68,9 @@ class ScreenControl internal constructor(
         MainScope(),
         now,
         ::appInFront,
-        onAnswer = { question, button ->
-            if (button.opensApp) openOurApp()
-            outbox.send(ScreenQuestionAnswered(question, button.id))
+        onAnswer = { answer ->
+            if (answer.opensApp) openOurApp()
+            outbox.send(ScreenQuestionAnswered(answer.question, answer.button, answer.text))
         },
         onEnded = { reason ->
             outbox.send(ScreenControlEnded(reason))
@@ -282,6 +284,7 @@ class ScreenControl internal constructor(
             if (isBarWanted) waking.wake(service)
             if (isBarWanted) {
                 service.follow(true)
+                overApps.isOperated = true
                 supervision.start(service, agentName, step, labels)
             }
         } finally {
@@ -298,6 +301,7 @@ class ScreenControl internal constructor(
         supervision.stop()
         reader.forget()
         service?.follow(false)
+        overApps.isOperated = false
         allowed = emptySet()
         look = null
     }
@@ -334,6 +338,7 @@ class ScreenControl internal constructor(
 
     internal fun connected(connected: ScreenService) {
         service = connected
+        overApps.service = connected
         outbox.send(ScreenAccessChanged(ScreenAccess.ON))
     }
 
@@ -341,6 +346,7 @@ class ScreenControl internal constructor(
         if (service !== disconnected) return
         hideControlBar()
         service = null
+        overApps.service = null
         outbox.send(ScreenAccessChanged(access()))
     }
 

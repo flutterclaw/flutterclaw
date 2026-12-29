@@ -8,6 +8,7 @@ import 'native_line.dart';
 import 'native_lock.dart';
 import 'native_notices.dart';
 import 'native_papers.dart';
+import 'native_pill.dart';
 import 'native_places.dart';
 import 'native_playing.dart';
 import 'native_posted.dart';
@@ -40,6 +41,7 @@ final class Native {
     required this.speechFile,
     required this.sandbox,
     required this.screen,
+    required this.pill,
     required this.intents,
   });
 
@@ -58,6 +60,7 @@ final class Native {
     speechFile: PlatformSpeechFile(),
     sandbox: PlatformSandbox(),
     screen: PlatformScreen(),
+    pill: PlatformPill(),
     intents: PlatformIntents(),
   );
 
@@ -75,5 +78,6 @@ final class Native {
   final NativeSpeechFile speechFile;
   final NativeSandbox sandbox;
   final NativeScreen screen;
+  final NativePill pill;
   final NativeIntents intents;
 }

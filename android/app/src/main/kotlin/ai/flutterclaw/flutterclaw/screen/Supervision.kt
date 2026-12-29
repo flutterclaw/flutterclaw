@@ -2,7 +2,6 @@ package ai.flutterclaw.flutterclaw.screen
 
 import ai.flutterclaw.fc_native.ScreenBarLabels
 import ai.flutterclaw.fc_native.ScreenQuestion
-import ai.flutterclaw.fc_native.ScreenQuestionButton
 import android.accessibilityservice.AccessibilityService
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -34,7 +33,7 @@ internal class Supervision(
     private val scope: CoroutineScope,
     private val now: () -> Long,
     private val appInFront: suspend () -> String?,
-    private val onAnswer: (question: String, button: ScreenQuestionButton) -> Unit,
+    private val onAnswer: (BarAnswer) -> Unit,
     private val onEnded: (reason: String) -> Unit,
 ) {
     private enum class Turn { AGENT, USER, NOBODY }
@@ -71,10 +70,11 @@ internal class Supervision(
 
         override fun goOnPressed() = goOn()
 
-        override fun answered(question: String, button: ScreenQuestionButton) {
-            if (button.opensApp) wasUsed = true
+        override fun answered(answer: BarAnswer) {
+            // A keyboard was above the app, which may have made room for it.
+            if (answer.opensApp || answer.text != null) wasUsed = true
             refresh()
-            onAnswer(question, button)
+            onAnswer(answer)
         }
 
         override fun touchedElsewhere(event: MotionEvent) = this@Supervision.touchedElsewhere(event)

@@ -15,7 +15,8 @@ import androidx.core.content.edit
 
 /**
  * The permanent notification of the service. Its words are stored, because after a boot it must
- * be visible within seconds and Dart needs longer than that.
+ * be visible within seconds and Dart needs longer than that. The details are not: an address or a
+ * time of the last process would be wrong.
  *
  * While an agent works, it shows the work instead of a second notification that would say so.
  */
@@ -60,8 +61,18 @@ internal class ServiceNotice(
 
     fun build(): Notification = work ?: quiet()
 
-    /** What it says while nothing happens. */
+    /** What it says while nothing happens. Opened up, it says more to whoever has unlocked the phone. */
     fun quiet(): Notification {
+        val builder = base()
+        val details = current.details ?: return builder.build()
+        return builder
+            .setStyle(NotificationCompat.BigTextStyle().bigText(details))
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setPublicVersion(base().build())
+            .build()
+    }
+
+    private fun base(): NotificationCompat.Builder {
         val stop = PendingIntent.getService(
             context,
             0,
@@ -81,7 +92,6 @@ internal class ServiceNotice(
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-            .build()
     }
 
     fun refresh() {

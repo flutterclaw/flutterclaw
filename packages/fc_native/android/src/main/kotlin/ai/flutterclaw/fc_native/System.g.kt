@@ -980,6 +980,11 @@ data class NativeServiceNotice (
   val title: String,
   val text: String,
   val stopLabel: String,
+  /**
+   * What it says in the place of [text] when the user opens it up. Not on the
+   * lock screen, and only on Android.
+   */
+  val details: String? = null,
   /** Only during a voice conversation, and only started from the foreground. */
   val usesMicrophone: Boolean
 )
@@ -989,8 +994,9 @@ data class NativeServiceNotice (
       val title = pigeonVar_list[0] as String
       val text = pigeonVar_list[1] as String
       val stopLabel = pigeonVar_list[2] as String
-      val usesMicrophone = pigeonVar_list[3] as Boolean
-      return NativeServiceNotice(title, text, stopLabel, usesMicrophone)
+      val details = pigeonVar_list[3] as String?
+      val usesMicrophone = pigeonVar_list[4] as Boolean
+      return NativeServiceNotice(title, text, stopLabel, details, usesMicrophone)
     }
   }
   fun toList(): List<Any?> {
@@ -998,6 +1004,7 @@ data class NativeServiceNotice (
       title,
       text,
       stopLabel,
+      details,
       usesMicrophone,
     )
   }
@@ -1009,7 +1016,7 @@ data class NativeServiceNotice (
       return true
     }
     val other = other as NativeServiceNotice
-    return SystemPigeonUtils.deepEquals(this.title, other.title) && SystemPigeonUtils.deepEquals(this.text, other.text) && SystemPigeonUtils.deepEquals(this.stopLabel, other.stopLabel) && SystemPigeonUtils.deepEquals(this.usesMicrophone, other.usesMicrophone)
+    return SystemPigeonUtils.deepEquals(this.title, other.title) && SystemPigeonUtils.deepEquals(this.text, other.text) && SystemPigeonUtils.deepEquals(this.stopLabel, other.stopLabel) && SystemPigeonUtils.deepEquals(this.details, other.details) && SystemPigeonUtils.deepEquals(this.usesMicrophone, other.usesMicrophone)
   }
 
   override fun hashCode(): Int {
@@ -1017,11 +1024,12 @@ data class NativeServiceNotice (
     result = 31 * result + SystemPigeonUtils.deepHash(this.title)
     result = 31 * result + SystemPigeonUtils.deepHash(this.text)
     result = 31 * result + SystemPigeonUtils.deepHash(this.stopLabel)
+    result = 31 * result + SystemPigeonUtils.deepHash(this.details)
     result = 31 * result + SystemPigeonUtils.deepHash(this.usesMicrophone)
     return result
   }
   override fun toString(): String {
-    return "NativeServiceNotice(title=$title, text=$text, stopLabel=$stopLabel, usesMicrophone=$usesMicrophone)"
+    return "NativeServiceNotice(title=$title, text=$text, stopLabel=$stopLabel, details=$details, usesMicrophone=$usesMicrophone)"
   }
 }
 

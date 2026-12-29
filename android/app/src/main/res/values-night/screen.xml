@@ -2,6 +2,7 @@
 <resources>
     <color name="control_bar">#FFE6E1EC</color>
     <color name="control_bar_text">#FF1C1B22</color>
+    <color name="control_bar_hint">#FF4B4854</color>
     <color name="control_stop">#FF4A3BA8</color>
     <color name="control_stop_text">#FFFFFFFF</color>
 </resources>

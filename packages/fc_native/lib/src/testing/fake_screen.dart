@@ -93,12 +93,12 @@ final class FakeScreen implements NativeScreen {
     _review();
   }
 
-  /// They press a button of the [question].
-  void answer(String button) {
+  /// They press a button of the [question], or send the [text] of its field.
+  void answer(String button, {String? text}) {
     final asked = question!;
     question = null;
     _review();
-    _events.add(ScreenQuestionAnswered(id: asked.id, button: button));
+    _events.add(ScreenQuestionAnswered(id: asked.id, button: button, text: text));
   }
 
   bool get _isUsersTurn => _isPaused || isWaiting || question != null;

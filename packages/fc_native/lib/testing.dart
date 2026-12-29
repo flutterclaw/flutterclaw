@@ -10,6 +10,7 @@ import 'src/testing/fake_line.dart';
 import 'src/testing/fake_lock.dart';
 import 'src/testing/fake_notices.dart';
 import 'src/testing/fake_papers.dart';
+import 'src/testing/fake_pill.dart';
 import 'src/testing/fake_places.dart';
 import 'src/testing/fake_playing.dart';
 import 'src/testing/fake_posted.dart';
@@ -26,6 +27,7 @@ export 'src/testing/fake_line.dart';
 export 'src/testing/fake_lock.dart';
 export 'src/testing/fake_notices.dart';
 export 'src/testing/fake_papers.dart';
+export 'src/testing/fake_pill.dart';
 export 'src/testing/fake_places.dart';
 export 'src/testing/fake_playing.dart';
 export 'src/testing/fake_posted.dart';
@@ -51,6 +53,7 @@ final class FakeNative {
   final speechFile = FakeSpeechFile();
   final sandbox = FakeSandbox();
   final screen = FakeScreen();
+  final pill = FakePill();
   final intents = FakeIntents();
 
   late final native = Native(
@@ -68,6 +71,7 @@ final class FakeNative {
     speechFile: speechFile,
     sandbox: sandbox,
     screen: screen,
+    pill: pill,
     intents: intents,
   );
 }

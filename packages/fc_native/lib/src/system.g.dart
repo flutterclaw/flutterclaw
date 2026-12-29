@@ -822,6 +822,7 @@ class NativeServiceNotice {
     required this.title,
     required this.text,
     required this.stopLabel,
+    this.details,
     required this.usesMicrophone,
   });
 
@@ -831,11 +832,15 @@ class NativeServiceNotice {
 
   String stopLabel;
 
+  /// What it says in the place of [text] when the user opens it up. Not on the
+  /// lock screen, and only on Android.
+  String? details;
+
   /// Only during a voice conversation, and only started from the foreground.
   bool usesMicrophone;
 
   List<Object?> _toList() {
-    return <Object?>[title, text, stopLabel, usesMicrophone];
+    return <Object?>[title, text, stopLabel, details, usesMicrophone];
   }
 
   Object encode() {
@@ -848,7 +853,8 @@ class NativeServiceNotice {
       title: result[0]! as String,
       text: result[1]! as String,
       stopLabel: result[2]! as String,
-      usesMicrophone: result[3]! as bool,
+      details: result[3] as String?,
+      usesMicrophone: result[4]! as bool,
     );
   }
 
@@ -864,6 +870,7 @@ class NativeServiceNotice {
     return _deepEquals(title, other.title) &&
         _deepEquals(text, other.text) &&
         _deepEquals(stopLabel, other.stopLabel) &&
+        _deepEquals(details, other.details) &&
         _deepEquals(usesMicrophone, other.usesMicrophone);
   }
 
@@ -873,7 +880,7 @@ class NativeServiceNotice {
 
   @override
   String toString() {
-    return 'NativeServiceNotice(title: $title, text: $text, stopLabel: $stopLabel, usesMicrophone: $usesMicrophone)';
+    return 'NativeServiceNotice(title: $title, text: $text, stopLabel: $stopLabel, details: $details, usesMicrophone: $usesMicrophone)';
   }
 }
 

@@ -73,6 +73,19 @@ class ServiceTest : PhoneTest() {
     }
 
     @Test
+    fun `opened up it says more, but not on the lock screen and not after a restart`() {
+        val shown = assertNotNull(start(words.copy(details = "On since 5 Oct")).shown)
+        assertEquals("Is there for you", shown.extras.getString(Notification.EXTRA_TEXT))
+        assertEquals("On since 5 Oct", shown.extras.getString(Notification.EXTRA_BIG_TEXT))
+        assertEquals(Notification.VISIBILITY_PRIVATE, shown.visibility)
+        assertNull(shown.publicVersion.extras.getString(Notification.EXTRA_BIG_TEXT))
+        assertEquals("Lola", shown.publicVersion.extras.getString(Notification.EXTRA_TITLE))
+        newProcess()
+        val service = buildService(FcService::class.java, null).create().startCommand(0, 1).get()
+        assertNull(service.shown?.extras?.getString(Notification.EXTRA_BIG_TEXT))
+    }
+
+    @Test
     fun `the user stops it from the notification`() {
         val events = listen(native.events.events)
         val service = start()

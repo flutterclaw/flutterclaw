@@ -1019,6 +1019,7 @@ class ScreenQuestion {
     required this.title,
     required this.text,
     required this.buttons,
+    this.reply,
   });
 
   String id;
@@ -1029,8 +1030,12 @@ class ScreenQuestion {
 
   List<ScreenQuestionButton> buttons;
 
+  /// A field for an answer in the words of the user. Without it nothing can be
+  /// written.
+  ScreenReply? reply;
+
   List<Object?> _toList() {
-    return <Object?>[id, title, text, buttons];
+    return <Object?>[id, title, text, buttons, reply];
   }
 
   Object encode() {
@@ -1044,6 +1049,7 @@ class ScreenQuestion {
       title: result[1]! as String,
       text: result[2]! as String,
       buttons: (result[3]! as List<Object?>).cast<ScreenQuestionButton>(),
+      reply: result[4] as ScreenReply?,
     );
   }
 
@@ -1059,7 +1065,8 @@ class ScreenQuestion {
     return _deepEquals(id, other.id) &&
         _deepEquals(title, other.title) &&
         _deepEquals(text, other.text) &&
-        _deepEquals(buttons, other.buttons);
+        _deepEquals(buttons, other.buttons) &&
+        _deepEquals(reply, other.reply);
   }
 
   @override
@@ -1068,7 +1075,69 @@ class ScreenQuestion {
 
   @override
   String toString() {
-    return 'ScreenQuestion(id: $id, title: $title, text: $text, buttons: $buttons)';
+    return 'ScreenQuestion(id: $id, title: $title, text: $text, buttons: $buttons, reply: $reply)';
+  }
+}
+
+class ScreenReply {
+  ScreenReply({
+    required this.id,
+    required this.hint,
+    required this.send,
+    required this.draft,
+  });
+
+  /// Comes back as the button that was pressed.
+  String id;
+
+  /// Says what the field is for while it is empty.
+  String hint;
+
+  String send;
+
+  /// What stands in it already, because it did not arrive the first time.
+  String draft;
+
+  List<Object?> _toList() {
+    return <Object?>[id, hint, send, draft];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static ScreenReply decode(Object result) {
+    result as List<Object?>;
+    return ScreenReply(
+      id: result[0]! as String,
+      hint: result[1]! as String,
+      send: result[2]! as String,
+      draft: result[3]! as String,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! ScreenReply || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(id, other.id) &&
+        _deepEquals(hint, other.hint) &&
+        _deepEquals(send, other.send) &&
+        _deepEquals(draft, other.draft);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'ScreenReply(id: $id, hint: $hint, send: $send, draft: $draft)';
   }
 }
 
@@ -1213,14 +1282,17 @@ class ScreenControlEnded extends ScreenEvent {
 
 /// The user pressed a button of a question on the bar, which is gone then.
 class ScreenQuestionAnswered extends ScreenEvent {
-  ScreenQuestionAnswered({required this.id, required this.button});
+  ScreenQuestionAnswered({required this.id, required this.button, this.text});
 
   String id;
 
   String button;
 
+  /// What the user wrote in the field, when they sent that.
+  String? text;
+
   List<Object?> _toList() {
-    return <Object?>[id, button];
+    return <Object?>[id, button, text];
   }
 
   Object encode() {
@@ -1232,6 +1304,7 @@ class ScreenQuestionAnswered extends ScreenEvent {
     return ScreenQuestionAnswered(
       id: result[0]! as String,
       button: result[1]! as String,
+      text: result[2] as String?,
     );
   }
 
@@ -1244,7 +1317,9 @@ class ScreenQuestionAnswered extends ScreenEvent {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(id, other.id) && _deepEquals(button, other.button);
+    return _deepEquals(id, other.id) &&
+        _deepEquals(button, other.button) &&
+        _deepEquals(text, other.text);
   }
 
   @override
@@ -1253,7 +1328,7 @@ class ScreenQuestionAnswered extends ScreenEvent {
 
   @override
   String toString() {
-    return 'ScreenQuestionAnswered(id: $id, button: $button)';
+    return 'ScreenQuestionAnswered(id: $id, button: $button, text: $text)';
   }
 }
 
@@ -1303,17 +1378,20 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is ScreenQuestion) {
       buffer.putUint8(141);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenQuestionButton) {
+    } else if (value is ScreenReply) {
       buffer.putUint8(142);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenAccessChanged) {
+    } else if (value is ScreenQuestionButton) {
       buffer.putUint8(143);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenControlEnded) {
+    } else if (value is ScreenAccessChanged) {
       buffer.putUint8(144);
       writeValue(buffer, value.encode());
-    } else if (value is ScreenQuestionAnswered) {
+    } else if (value is ScreenControlEnded) {
       buffer.putUint8(145);
+      writeValue(buffer, value.encode());
+    } else if (value is ScreenQuestionAnswered) {
+      buffer.putUint8(146);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -1354,12 +1432,14 @@ class _PigeonCodec extends StandardMessageCodec {
       case 141:
         return ScreenQuestion.decode(readValue(buffer)!);
       case 142:
-        return ScreenQuestionButton.decode(readValue(buffer)!);
+        return ScreenReply.decode(readValue(buffer)!);
       case 143:
-        return ScreenAccessChanged.decode(readValue(buffer)!);
+        return ScreenQuestionButton.decode(readValue(buffer)!);
       case 144:
-        return ScreenControlEnded.decode(readValue(buffer)!);
+        return ScreenAccessChanged.decode(readValue(buffer)!);
       case 145:
+        return ScreenControlEnded.decode(readValue(buffer)!);
+      case 146:
         return ScreenQuestionAnswered.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);

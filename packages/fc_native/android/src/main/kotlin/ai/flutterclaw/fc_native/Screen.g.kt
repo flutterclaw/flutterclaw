@@ -1005,7 +1005,12 @@ data class ScreenQuestion (
   val id: String,
   val title: String,
   val text: String,
-  val buttons: List<ScreenQuestionButton>
+  val buttons: List<ScreenQuestionButton>,
+  /**
+   * A field for an answer in the words of the user. Without it nothing can be
+   * written.
+   */
+  val reply: ScreenReply? = null
 )
  {
   companion object {
@@ -1014,7 +1019,8 @@ data class ScreenQuestion (
       val title = pigeonVar_list[1] as String
       val text = pigeonVar_list[2] as String
       val buttons = pigeonVar_list[3] as List<ScreenQuestionButton>
-      return ScreenQuestion(id, title, text, buttons)
+      val reply = pigeonVar_list[4] as ScreenReply?
+      return ScreenQuestion(id, title, text, buttons, reply)
     }
   }
   fun toList(): List<Any?> {
@@ -1023,6 +1029,7 @@ data class ScreenQuestion (
       title,
       text,
       buttons,
+      reply,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -1033,7 +1040,7 @@ data class ScreenQuestion (
       return true
     }
     val other = other as ScreenQuestion
-    return ScreenPigeonUtils.deepEquals(this.id, other.id) && ScreenPigeonUtils.deepEquals(this.title, other.title) && ScreenPigeonUtils.deepEquals(this.text, other.text) && ScreenPigeonUtils.deepEquals(this.buttons, other.buttons)
+    return ScreenPigeonUtils.deepEquals(this.id, other.id) && ScreenPigeonUtils.deepEquals(this.title, other.title) && ScreenPigeonUtils.deepEquals(this.text, other.text) && ScreenPigeonUtils.deepEquals(this.buttons, other.buttons) && ScreenPigeonUtils.deepEquals(this.reply, other.reply)
   }
 
   override fun hashCode(): Int {
@@ -1042,10 +1049,63 @@ data class ScreenQuestion (
     result = 31 * result + ScreenPigeonUtils.deepHash(this.title)
     result = 31 * result + ScreenPigeonUtils.deepHash(this.text)
     result = 31 * result + ScreenPigeonUtils.deepHash(this.buttons)
+    result = 31 * result + ScreenPigeonUtils.deepHash(this.reply)
     return result
   }
   override fun toString(): String {
-    return "ScreenQuestion(id=$id, title=$title, text=$text, buttons=$buttons)"
+    return "ScreenQuestion(id=$id, title=$title, text=$text, buttons=$buttons, reply=$reply)"
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class ScreenReply (
+  /** Comes back as the button that was pressed. */
+  val id: String,
+  /** Says what the field is for while it is empty. */
+  val hint: String,
+  val send: String,
+  /** What stands in it already, because it did not arrive the first time. */
+  val draft: String
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): ScreenReply {
+      val id = pigeonVar_list[0] as String
+      val hint = pigeonVar_list[1] as String
+      val send = pigeonVar_list[2] as String
+      val draft = pigeonVar_list[3] as String
+      return ScreenReply(id, hint, send, draft)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      id,
+      hint,
+      send,
+      draft,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as ScreenReply
+    return ScreenPigeonUtils.deepEquals(this.id, other.id) && ScreenPigeonUtils.deepEquals(this.hint, other.hint) && ScreenPigeonUtils.deepEquals(this.send, other.send) && ScreenPigeonUtils.deepEquals(this.draft, other.draft)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + ScreenPigeonUtils.deepHash(this.id)
+    result = 31 * result + ScreenPigeonUtils.deepHash(this.hint)
+    result = 31 * result + ScreenPigeonUtils.deepHash(this.send)
+    result = 31 * result + ScreenPigeonUtils.deepHash(this.draft)
+    return result
+  }
+  override fun toString(): String {
+    return "ScreenReply(id=$id, hint=$hint, send=$send, draft=$draft)"
   }
 }
 
@@ -1186,20 +1246,24 @@ data class ScreenControlEnded (
  */
 data class ScreenQuestionAnswered (
   val id: String,
-  val button: String
+  val button: String,
+  /** What the user wrote in the field, when they sent that. */
+  val text: String? = null
 ) : ScreenEvent()
  {
   companion object {
     fun fromList(pigeonVar_list: List<Any?>): ScreenQuestionAnswered {
       val id = pigeonVar_list[0] as String
       val button = pigeonVar_list[1] as String
-      return ScreenQuestionAnswered(id, button)
+      val text = pigeonVar_list[2] as String?
+      return ScreenQuestionAnswered(id, button, text)
     }
   }
   fun toList(): List<Any?> {
     return listOf(
       id,
       button,
+      text,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -1210,17 +1274,18 @@ data class ScreenQuestionAnswered (
       return true
     }
     val other = other as ScreenQuestionAnswered
-    return ScreenPigeonUtils.deepEquals(this.id, other.id) && ScreenPigeonUtils.deepEquals(this.button, other.button)
+    return ScreenPigeonUtils.deepEquals(this.id, other.id) && ScreenPigeonUtils.deepEquals(this.button, other.button) && ScreenPigeonUtils.deepEquals(this.text, other.text)
   }
 
   override fun hashCode(): Int {
     var result = javaClass.hashCode()
     result = 31 * result + ScreenPigeonUtils.deepHash(this.id)
     result = 31 * result + ScreenPigeonUtils.deepHash(this.button)
+    result = 31 * result + ScreenPigeonUtils.deepHash(this.text)
     return result
   }
   override fun toString(): String {
-    return "ScreenQuestionAnswered(id=$id, button=$button)"
+    return "ScreenQuestionAnswered(id=$id, button=$button, text=$text)"
   }
 }
 private open class ScreenPigeonCodec : StandardMessageCodec() {
@@ -1293,20 +1358,25 @@ private open class ScreenPigeonCodec : StandardMessageCodec() {
       }
       142.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          ScreenQuestionButton.fromList(it)
+          ScreenReply.fromList(it)
         }
       }
       143.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          ScreenAccessChanged.fromList(it)
+          ScreenQuestionButton.fromList(it)
         }
       }
       144.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          ScreenControlEnded.fromList(it)
+          ScreenAccessChanged.fromList(it)
         }
       }
       145.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          ScreenControlEnded.fromList(it)
+        }
+      }
+      146.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           ScreenQuestionAnswered.fromList(it)
         }
@@ -1368,20 +1438,24 @@ private open class ScreenPigeonCodec : StandardMessageCodec() {
         stream.write(141)
         writeValue(stream, value.toList())
       }
-      is ScreenQuestionButton -> {
+      is ScreenReply -> {
         stream.write(142)
         writeValue(stream, value.toList())
       }
-      is ScreenAccessChanged -> {
+      is ScreenQuestionButton -> {
         stream.write(143)
         writeValue(stream, value.toList())
       }
-      is ScreenControlEnded -> {
+      is ScreenAccessChanged -> {
         stream.write(144)
         writeValue(stream, value.toList())
       }
-      is ScreenQuestionAnswered -> {
+      is ScreenControlEnded -> {
         stream.write(145)
+        writeValue(stream, value.toList())
+      }
+      is ScreenQuestionAnswered -> {
+        stream.write(146)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
