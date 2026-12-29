@@ -4314,6 +4314,9 @@ class WordsTh extends Words {
   String get chatKeyboard => 'แป้นพิมพ์';
 
   @override
+  String get chatMinimize => 'Minimize';
+
+  @override
   String get chatEnd => 'จบ';
 
   @override
@@ -11490,6 +11493,13 @@ class WordsTh extends Words {
   String get settingsVoiceLanguage => 'ภาษาที่คุณพูด';
 
   @override
+  String get settingsVoiceSendDictated => 'Send what I dictate';
+
+  @override
+  String get settingsVoiceSendDictatedNote =>
+      'After three seconds of silence. Otherwise it waits in the message field, where you can correct it.';
+
+  @override
   String get settingsVoiceSameAsPhone => 'เหมือนโทรศัพท์';
 
   @override
@@ -12421,6 +12431,11 @@ class WordsTh extends Words {
 
   @override
   String get talkWaits => 'รอคุณอยู่';
+
+  @override
+  String talkOngoing(String agent) {
+    return 'Talking with $agent';
+  }
 
   @override
   String talkFiles(int count) {

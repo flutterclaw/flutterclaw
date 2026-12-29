@@ -1,5 +1,6 @@
 import 'package:fc_design/fc_design.dart';
 import 'package:fc_design/src/chat/markdown/address.dart';
+import 'package:fc_design/testing.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -152,13 +153,11 @@ void main() {
       'See [the castle](https://a.example/b) today.',
       'See [the castle](https://a.example/b) and [the town](https://b.example/c).',
     ]) {
-      await tester.pumpFcApp(
-        home: FcPage(
-          title: 'Page',
-          child: Center(child: FcMarkdown(text: text)),
-        ),
-      );
+      await show(tester, text);
       expect(tester.findObstacles(target: 0), isEmpty, reason: text);
     }
   });
 }
+
+/// Inside of the first word.
+const _inText = Offset(12, 10);

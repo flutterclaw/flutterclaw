@@ -14,6 +14,7 @@ import '../../app/state/joined_drafts.dart';
 import '../../words/words.dart';
 import '../chats/chat_deeds.dart' show ExportedChat;
 import '../settings/links.dart' show Links;
+import '../talk/talk_desk.dart';
 import 'change_model.dart';
 import 'chat_sounds.dart';
 import 'composer/draft_desk.dart';
@@ -146,8 +147,10 @@ final class ChatActs {
   void _sendAll(List<ChatMessage> messages, SendMode mode) {
     if (_isClosed) return _comeBack((chat) => _sendIn(chat, messages, mode));
     desk.onSending();
+    final talk = _ref.read(talkDeskProvider);
     for (final message in messages) {
-      handle.send(message, mode: mode);
+      final id = handle.send(message, mode: mode);
+      talk.wrote(chat, id, message.text);
     }
     desk.onSent();
   }
@@ -296,6 +299,9 @@ final class ChatActs {
     final speech = _ref.read(speechProvider);
     _speech = speech;
     final isReading = reading.value == itemId;
+    if (_ref.read(talkDeskProvider).now.value != null) {
+      return showFcNotice(_page, _words.chatSoundBusy);
+    }
     if (reading.value != null) await speech.hush();
     if (_isClosed) return;
     reading.value = isReading ? null : itemId;

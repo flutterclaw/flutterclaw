@@ -197,6 +197,14 @@
     "description": "Heading: how the app understands speech"
   },
   "settingsVoiceLanguage": "Language you speak",
+  "settingsVoiceSendDictated": "Send what I dictate",
+  "@settingsVoiceSendDictated": {
+    "description": "Switch on the page about voice"
+  },
+  "settingsVoiceSendDictatedNote": "After three seconds of silence. Otherwise it waits in the message field, where you can correct it.",
+  "@settingsVoiceSendDictatedNote": {
+    "description": "Below the switch “Send what I dictate”"
+  },
   "settingsVoiceSameAsPhone": "Same as the phone",
   "settingsCalls": "Live calls",
   "@settingsCalls": {

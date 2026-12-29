@@ -4241,6 +4241,9 @@ class WordsJa extends Words {
   String get chatKeyboard => 'キーボード';
 
   @override
+  String get chatMinimize => 'Minimize';
+
+  @override
   String get chatEnd => '終了';
 
   @override
@@ -11287,6 +11290,13 @@ class WordsJa extends Words {
   String get settingsVoiceLanguage => '話す言語';
 
   @override
+  String get settingsVoiceSendDictated => 'Send what I dictate';
+
+  @override
+  String get settingsVoiceSendDictatedNote =>
+      'After three seconds of silence. Otherwise it waits in the message field, where you can correct it.';
+
+  @override
   String get settingsVoiceSameAsPhone => 'スマートフォンと同じ';
 
   @override
@@ -12198,6 +12208,11 @@ class WordsJa extends Words {
 
   @override
   String get talkWaits => '確認待ち';
+
+  @override
+  String talkOngoing(String agent) {
+    return 'Talking with $agent';
+  }
 
   @override
   String talkFiles(int count) {

@@ -47,7 +47,8 @@ the people you add, and writes to others when you tell it to.
 allows; [energy.md](docs/architecture/energy.md) says what that means on each platform.
 
 **Talk.** A conversation with your voice, on the phone's own speech recognition and voices with every model. With a Google Gemini
-account it is a live call: the model hears you and speaks by itself, you can interrupt it, and it uses the agent's tools.
+account it is a live call: the model hears you and speaks by itself, you can interrupt it, and it uses the agent's tools. It goes
+on in a strip at the top while you read, write and look at other pages, and what is said appears in the chat.
 
 **Pictures, files and voice notes,** in the app and in messengers. If your model cannot hear, one of your accounts or the phone itself
 writes the recording down. Agents can make pictures too.

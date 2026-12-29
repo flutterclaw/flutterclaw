@@ -4164,6 +4164,9 @@ class WordsZh extends Words {
   String get chatKeyboard => '键盘';
 
   @override
+  String get chatMinimize => 'Minimize';
+
+  @override
   String get chatEnd => '结束';
 
   @override
@@ -11117,6 +11120,13 @@ class WordsZh extends Words {
   String get settingsVoiceLanguage => '你说的语言';
 
   @override
+  String get settingsVoiceSendDictated => 'Send what I dictate';
+
+  @override
+  String get settingsVoiceSendDictatedNote =>
+      'After three seconds of silence. Otherwise it waits in the message field, where you can correct it.';
+
+  @override
   String get settingsVoiceSameAsPhone => '跟随手机';
 
   @override
@@ -12004,6 +12014,11 @@ class WordsZh extends Words {
 
   @override
   String get talkWaits => '等你回应';
+
+  @override
+  String talkOngoing(String agent) {
+    return 'Talking with $agent';
+  }
 
   @override
   String talkFiles(int count) {

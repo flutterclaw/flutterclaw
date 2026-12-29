@@ -4530,7 +4530,11 @@
   },
   "chatKeyboard": "Keyboard",
   "@chatKeyboard": {
-    "description": "Button: leaves the spoken conversation and types instead"
+    "description": "Button: makes the page of a spoken conversation small and shows the chat, to write there. The conversation goes on"
+  },
+  "chatMinimize": "Minimize",
+  "@chatMinimize": {
+    "description": "Button: makes the page of a spoken conversation small. It goes on in a strip above the other pages"
   },
   "chatEnd": "End",
   "@chatEnd": {
@@ -11787,6 +11791,14 @@
     "description": "Heading: how the app understands speech"
   },
   "settingsVoiceLanguage": "Language you speak",
+  "settingsVoiceSendDictated": "Send what I dictate",
+  "@settingsVoiceSendDictated": {
+    "description": "Switch on the page about voice"
+  },
+  "settingsVoiceSendDictatedNote": "After three seconds of silence. Otherwise it waits in the message field, where you can correct it.",
+  "@settingsVoiceSendDictatedNote": {
+    "description": "Below the switch “Send what I dictate”"
+  },
   "settingsVoiceSameAsPhone": "Same as the phone",
   "settingsCalls": "Live calls",
   "@settingsCalls": {
@@ -12461,6 +12473,15 @@
   "talkWaits": "Needs you",
   "@talkWaits": {
     "description": "Below the picture of an agent that waits for a permission or an answer"
+  },
+  "talkOngoing": "Talking with {agent}",
+  "@talkOngoing": {
+    "description": "Read by a screen reader. Names the strip at the top of the app while a talk goes on and the user looks at another page; a tap opens the talk",
+    "placeholders": {
+      "agent": {
+        "type": "String"
+      }
+    }
   },
   "talkFiles": "{count, plural, one{The file is in the chat.} other{The {count} files are in the chat.}}",
   "@talkFiles": {

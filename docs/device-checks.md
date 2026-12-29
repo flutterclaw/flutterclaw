@@ -307,3 +307,11 @@ Nobody has tried these on an iPhone yet. Set up an account and Telegram or Whats
     two pause the call and a tap goes on; the others do not end it. After *End* the light of the microphone is off and the
     notice of the service is gone.
 80. Talk for longer than fifteen minutes. The call goes on without repeating anything.
+81. Make a call small with the arrow and with the back gesture, on an iPhone with a Dynamic Island, on an iPad and on Android with two
+    columns. The strip covers neither the island nor a button, stays while pages, sheets and the keyboard come and go, and does not
+    jump when the bars of iOS 26 change. Speak: the words grow in the chat and are there once. Write a flight number: the
+    agent takes it up. Take a photo and choose one from the composer: the call goes on. With a screen reader the
+    strip is read first and does not talk into the conversation.
+82. The same without a live call, by dictation and reading aloud: what you write is answered aloud.
+83. *Voice*, *Send what I dictate*: dictate with pauses of two and of four seconds, on both platforms. Only the second one sends. On a
+    phone that comes from version 1 the switch is on.

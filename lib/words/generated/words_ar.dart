@@ -4403,6 +4403,9 @@ class WordsAr extends Words {
   String get chatKeyboard => 'لوحة المفاتيح';
 
   @override
+  String get chatMinimize => 'Minimize';
+
+  @override
   String get chatEnd => 'إنهاء';
 
   @override
@@ -11789,6 +11792,13 @@ class WordsAr extends Words {
   String get settingsVoiceLanguage => 'اللغة التي تتحدثها';
 
   @override
+  String get settingsVoiceSendDictated => 'Send what I dictate';
+
+  @override
+  String get settingsVoiceSendDictatedNote =>
+      'After three seconds of silence. Otherwise it waits in the message field, where you can correct it.';
+
+  @override
   String get settingsVoiceSameAsPhone => 'لغة الهاتف نفسها';
 
   @override
@@ -12751,6 +12761,11 @@ class WordsAr extends Words {
 
   @override
   String get talkWaits => 'بحاجة إليك';
+
+  @override
+  String talkOngoing(String agent) {
+    return 'Talking with $agent';
+  }
 
   @override
   String talkFiles(int count) {

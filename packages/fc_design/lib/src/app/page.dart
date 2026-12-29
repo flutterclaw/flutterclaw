@@ -27,6 +27,7 @@ import 'native/title_art.dart';
 import 'page_scroll.dart';
 import 'shell_scope.dart';
 import 'strings.dart';
+import 'top_strip.dart';
 
 /// The search field of a page.
 @immutable
@@ -512,6 +513,7 @@ class _FcPageState extends State<FcPage> with WidgetsBindingObserver {
           MediaQuery.of(context),
           active: _active,
           direction: Directionality.of(context),
+          room: TopRoom.of(context),
         ),
         child: result,
       );

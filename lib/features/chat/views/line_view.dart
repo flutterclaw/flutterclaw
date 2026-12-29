@@ -26,6 +26,7 @@ class LineView extends StatelessWidget {
   Widget build(BuildContext context) => switch (line) {
     TimeLine(:final at) => FcTimeMark(When.of(context).full(at)),
     final SaidLine line => SaidView(line),
+    HearingLine(:final text) => HearingView(text),
     final ReplyLine line => AnswerView(line),
     StartLine(:final since) => StartView(since: since),
     WorkLine(:final work) => WorkView(work),
