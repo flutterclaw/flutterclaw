@@ -107,6 +107,7 @@ final class ModelStep {
             kernel,
             turn.feed,
             isContinuation: turn.shown.isNotEmpty,
+            generate: turn.exchange?.generate,
           ).run(
             LlmRequest(
               models: [...turn.models],

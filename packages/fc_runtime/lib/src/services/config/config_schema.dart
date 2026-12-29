@@ -401,6 +401,42 @@ JsonMap configSchemaIn(Phrases say) => {
         },
       },
     },
+    'voice_call': {
+      'type': 'object',
+      'title': say('Voice calls'),
+      'description': say(
+        'Talking with an agent over an open connection, in which the AI '
+        'provider itself hears and speaks.',
+      ),
+      'properties': {
+        'provider': {
+          'type': 'string',
+          'title': say('Who holds them'),
+          'description': say(
+            'Id of an AI provider, such as gemini. auto uses the account of '
+            'the agent, if it can hold calls. off never does: then the phone '
+            'turns speech into text and reads answers aloud.',
+          ),
+          'default': 'auto',
+        },
+        'model': {
+          'type': 'string',
+          'title': say('Model'),
+          'description': say(
+            'Which model of this AI provider holds the calls. Without it, a '
+            'good one is chosen.',
+          ),
+        },
+        'voice': {
+          'type': 'string',
+          'title': say('Voice'),
+          'description': say(
+            'Name of the voice, such as Kore. Without it, the AI provider '
+            'chooses.',
+          ),
+        },
+      },
+    },
     'skills': {
       'type': 'object',
       'title': say('Skills'),

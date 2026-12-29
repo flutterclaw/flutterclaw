@@ -10,6 +10,7 @@ import '../api/event.dart';
 import '../api/host.dart';
 import '../api/runtime.dart';
 import '../energy/local_energy.dart';
+import '../engine/call/local_calls.dart';
 import '../services/memory/memory_editor.dart';
 import '../services/skills/skill_editor.dart';
 import '../store/state_store.dart';
@@ -55,6 +56,7 @@ final class Kernel {
   late final AgentService agents;
   late final SessionService sessions;
   late final PromptService prompts;
+  late final LocalCalls calls;
   late final InteractionService interactions;
   late final ModelService models;
   late final CommandService commands;

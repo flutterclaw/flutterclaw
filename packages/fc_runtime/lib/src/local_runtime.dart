@@ -14,6 +14,7 @@ import 'api/energy.dart';
 import 'api/event.dart';
 import 'api/host.dart';
 import 'api/runtime.dart';
+import 'api/voice_call.dart';
 import 'kernel/kernel.dart';
 import 'runtime/home_claim.dart';
 import 'runtime/runtime_parts.dart';
@@ -193,6 +194,8 @@ final class LocalRuntime implements ClawRuntime {
   @override
   PromptService get prompts => _kernel.prompts;
 
+  @override
+  VoiceCallService get calls => _kernel.calls;
   @override
   InteractionService get interactions => _kernel.interactions;
 

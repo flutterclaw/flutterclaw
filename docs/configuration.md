@@ -92,6 +92,9 @@ reachable once a messenger is connected or it is open to your network. `always` 
 | `stt.<id>.model` |  | Which model of this AI provider turns recordings into text. Without it, a good one is chosen. |
 | `image_gen.provider` | `auto` | Id of an AI provider: openai, gemini, openrouter or xai. auto takes the first connected account that can. off never makes pictures. |
 | `image_gen.model` |  | Which model of this AI provider makes pictures. Without it, a good one is chosen. |
+| `voice_call.provider` | `auto` | Id of an AI provider, such as gemini. auto uses the account of the agent, if it can hold calls. off never does: then the phone turns speech into text and reads answers aloud. |
+| `voice_call.model` |  | Which model of this AI provider holds the calls. Without it, a good one is chosen. |
+| `voice_call.voice` |  | Name of the voice, such as Kore. Without it, the AI provider chooses. |
 | `skills.hub_url` | `https://clawhub.ai` | Where skills are searched for and installed from. |
 | `cron.enabled` | `true` | When this is off no routine starts by itself. You can still start one by hand. |
 | `mcp_servers.<id>.url` |  | Where the server is, starting with https://. |

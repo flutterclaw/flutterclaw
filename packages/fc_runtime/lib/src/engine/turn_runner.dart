@@ -67,7 +67,8 @@ final class TurnRunner {
       turn.cancel.throwIfCancelled();
       await turn.lease.take(turn.cancel);
       turn.readNotes();
-      await _compactor.beforeCall(turn);
+      // The model of a call is not sent the history again and again.
+      if (!(turn.exchange?.isLive ?? false)) await _compactor.beforeCall(turn);
       turn.readNotes(); // Making room can take a while.
       switch (await _model.run()) {
         case StepAgain():

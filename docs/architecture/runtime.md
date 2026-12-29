@@ -337,6 +337,40 @@ of such a routine, the user is asked again. Some actions have no "always" at all
 answering a notification. Rules are listed on the page of the agent, under *When it asks*, and can be taken back
 there.
 
+## Voice calls
+
+Some models hear and speak by themselves over an open connection. `ClawRuntime.calls` holds one call at a
+time with such a model, in an ordinary session. `fc_llm` keeps the connection (`LiveClient`); today that is
+the Live API of Gemini.
+
+A call is not a second kind of agent. The model gets the frozen prompt of the session, the same tools, the last
+words of the conversation and a note on how to speak. What it answers goes through turns:
+
+1. Once it begins to answer, the words that were heard are admitted as a prompt of the owner. The sound
+   does not wait for that.
+2. The turn of that prompt asks for its answers as always, and `CallExchange` gives it what the call says. So calls
+   of tools meet the same policy, the same cards, the same limits and the same bookkeeping as in writing, and none
+   runs before the question is stored.
+3. The results go back into the call. What was said is stored as the answer.
+
+| What happens | What the call does |
+|---|---|
+| Words are understood after the answer has begun | The message is written anew (`MessageRevised`) |
+| The user interrupts | The answer ends with what was said so far. Tools that run are stopped, and the model learns what became of them |
+| A tool needs the owner | The card opens, and nothing the microphone hears is sent until it is answered. A spoken yes is no approval, and would only cut the work short |
+| A message comes in writing | It is told to the model and answered aloud, if it is the owner's and has no files. Others are answered in writing, and the model is told |
+| The connection is lost | It is made again with the same conversation. Tools go on. An unanswered question is asked again |
+| The model says nothing for 45 seconds | The models of the agent write the answer |
+| The call ends while tools run | They go on, and the models of the agent write the answer |
+| Nobody says anything for ten minutes | The call ends |
+
+The tokens of a call are booked with their price, but do not count as the length of the conversation: the model of the
+call gets only a part of it. For the same reason nothing is summarized during a call.
+
+`voice_call.provider` decides who holds calls. `auto` takes the account the agent uses anyway, and only that: whose
+servers hear the voice of the user is not for the app to choose. `off` leaves the recognition and the voices of the
+phone.
+
 ## Memory and skills
 
 Memory is small on purpose: 2,200 characters of notes and 1,375 about the user,

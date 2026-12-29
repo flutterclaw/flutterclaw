@@ -11,6 +11,7 @@ import '../kernel/kernel.dart';
 import '../store/admission_store.dart';
 import '../store/message_store.dart';
 import 'accounting.dart';
+import 'call/call_exchange.dart';
 import 'feed.dart';
 import 'lease_keeper.dart';
 import 'system_prompt.dart';
@@ -116,6 +117,9 @@ final class Turn {
   /// Media that tools made to be handed to the user.
   final List<MediaPart> deliverables = [];
 
+  /// Its part in a voice call, whose model then gives the answers.
+  CallExchange? exchange;
+
   FrozenPrompt? _frozen;
 
   String get sessionId => claim.admission.sessionId;
@@ -166,8 +170,12 @@ final class Turn {
     sessionId: sessionId,
     model: answer.model,
     usage: answer.usage,
-    contextTokens: answer.usage.contextTokens,
+    contextTokens: _contextAfter(answer),
   );
+
+  /// Null when [answer] says nothing about how long the conversation is.
+  static int? _contextAfter(LlmCompleted answer) =>
+      answer.usage.contextTokens > 0 ? answer.usage.contextTokens : null;
 
   /// Tells the clients about a finished call, after the transaction.
   void announceUsage(LlmCompleted answer, {required bool isStored}) {
@@ -177,7 +185,9 @@ final class Turn {
     feed.usage(
       model: answer.model,
       turnUsage: usage,
-      contextTokens: answer.usage.contextTokens,
+      contextTokens:
+          _contextAfter(answer) ??
+          kernel.store.sessions.require(sessionId).contextTokens,
       contextWindow: kernel.models.info(answer.model).contextWindow,
       isStored: isStored,
     );

@@ -478,6 +478,22 @@ ORDER BY $_order''',
     _recount(row.str('session_id'));
   });
 
+  /// Replaces what people see and find of a message, and what the model reads.
+  /// For words that were spoken and are understood better by now.
+  void setText(int id, {required String text, required String apiText}) =>
+      _db.transaction(() {
+        final row = _db.selectOne(
+          'SELECT session_id FROM messages WHERE id = ?',
+          [id],
+        );
+        if (row == null) return;
+        _db.run(
+          'UPDATE messages SET content = ?, api_content = ? WHERE id = ?',
+          [text, apiText, id],
+        );
+        _recount(row.str('session_id'));
+      });
+
   /// Stops sending the state of its provider with an answer.
   void forgetReplay(int id) =>
       _db.run('UPDATE messages SET replay = NULL WHERE id = ?', [id]);
