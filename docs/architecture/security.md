@@ -372,7 +372,8 @@ the screen, because it could type them.
 `/sh` runs what the owner wrote, without a card: they wrote the command themselves. It runs
 in the sandbox only, never where the agent's tools for commands are turned off, never a
 command from the list of those that never run or from `approvals.deny`, and the agent does
-not see the output. It may take 3 minutes, and 10 when it installs or fetches something. `/stop` and a line at the composer end it.
+not see the output. It may take 3 minutes, and 10 when it installs or fetches something or was written in the app, where its
+user can answer what it asks. `/stop` and a card at the composer end it.
 
 ## The gateway
 

@@ -65,24 +65,31 @@ class _CommandControlsState extends ConsumerState<CommandControls> {
         if (command.takesInput || _isLong)
           Padding(
             padding: const EdgeInsets.only(top: FcSpace.x2),
-            child: _Command(command, key: ValueKey(command.id)),
+            child: CommandCard(command, key: ValueKey(command.id)),
           ),
     ],
   );
 }
 
-class _Command extends ConsumerStatefulWidget {
-  const _Command(this.command, {super.key});
+/// One command with the end of what it printed, a field for its input if it takes
+/// some, and a button that ends it.
+class CommandCard extends ConsumerStatefulWidget {
+  const CommandCard(this.command, {this.lines = 8, super.key});
 
   final RunningCommand command;
 
+  /// How much of the output is shown. What a command asks is at its end.
+  final int lines;
+
   @override
-  ConsumerState<_Command> createState() => _CommandState();
+  ConsumerState<CommandCard> createState() => _CommandCardState();
 }
 
-class _CommandState extends ConsumerState<_Command> {
-  /// What a command asks is at the end of what it printed.
-  static const int _lines = 8;
+class _CommandCardState extends ConsumerState<CommandCard> {
+  static final RegExp _secret = RegExp(
+    r'(?:password|passphrase|passcode)[^\n]*:\s*$',
+    caseSensitive: false,
+  );
 
   final _answer = TextEditingController();
 
@@ -104,7 +111,9 @@ class _CommandState extends ConsumerState<_Command> {
   String get _shown {
     final command = widget.command;
     final printed = command.output.trimRight().split('\n');
-    final from = printed.length > _lines ? printed.length - _lines : 0;
+    final from = printed.length > widget.lines
+        ? printed.length - widget.lines
+        : 0;
     return [
       '\$ ${command.command}',
       if (command.output.isNotEmpty) ...printed.sublist(from),
@@ -126,14 +135,16 @@ class _CommandState extends ConsumerState<_Command> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          FcCodeBlock(code: _shown, language: 'sh'),
+          FcOutput(text: _shown, preview: null, hasHead: false),
           const SizedBox(height: FcSpace.x3),
           if (command.takesInput) ...[
             FcTextField(
               controller: _answer,
               label: words.chatCommandAnswer,
-              help: words.chatCommandHelp,
+              // Whoever wrote the command knows.
+              help: command.isOfUser ? null : words.chatCommandHelp,
               autocorrect: false,
+              secret: _secret.hasMatch(command.output),
               textInputAction: TextInputAction.send,
               onSubmitted: (_) => _send(),
             ),

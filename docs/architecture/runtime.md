@@ -365,7 +365,8 @@ when the user asked in the app, the only place with a field for it. The input is
 no terminal: a program that insists on one, such as `ssh` asking for a password, does not
 work, and what is typed is not echoed, stored or logged. `ForegroundCommands` of the runtime
 lists the commands a conversation waits for; stopping one of them ends it alone, and the
-model is told that the user did.
+model is told that the user did. The last lines of the output are kept for the screen, which hears of changes at
+most every 150 ms and only while it looks. A command that ended with a question and had no input says so to the model.
 
 With `background` it is the agent who answers such a command: the actions `submit`, `write` and `close` of the tool
 `process`, named as in Hermes, reach its input, a named pipe in `/tmp`. What is typed into a shell is judged like a command of

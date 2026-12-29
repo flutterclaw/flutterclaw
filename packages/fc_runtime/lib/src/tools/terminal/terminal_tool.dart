@@ -262,6 +262,9 @@ final class TerminalTool extends Tool
     final notes = [
       if (result.wasTruncated) '[Only the end of the output was kept.]',
       if (path != null) '[Full output: $path. Read it with read_file.]',
+      if (!canType && _asksAtEnd(output))
+        '[It asked something and had no input. Use a flag that answers it, or '
+            'interactive.]',
       if (running?.hasTyped ?? false) '[The user typed into the command.]',
       if (isAsked && !canType)
         '[Nobody could type into it: the user did not ask in the app.]',
@@ -291,6 +294,15 @@ final class TerminalTool extends Tool
       data: {'exit_code': code},
     );
   }
+
+  static final RegExp _question = RegExp(
+    r'(?:[\[(](?:y|yes)(?:/(?:n|no))?[\])]|(?:password|passphrase)[^\n]*:)'
+    r'[?:]?\s*$',
+    caseSensitive: false,
+  );
+
+  /// Whether the last line asks for a yes or a password, and nobody answered.
+  static bool _asksAtEnd(String output) => _question.hasMatch(output);
 
   /// Programs that answer a question with exit code 1.
   static bool _isJustNo(String command, int code) {

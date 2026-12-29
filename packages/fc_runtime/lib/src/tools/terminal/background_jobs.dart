@@ -279,9 +279,9 @@ final class BackgroundJobs {
         owner: job.owner,
         command:
             '[ -p $input ] && kill -0 "\$(cat ${_pidOf(job)})" 2>/dev/null '
-            '|| exit 3\n'
+            '|| { cat > /dev/null; exit 3; }\n'
             '${bytes == null ? '${_endInput(job)}; exit 0' : 'cat > $input'}',
-        stdin: bytes,
+        stdin: bytes ?? const [],
         timeout: const Duration(seconds: 10),
       ),
       cancel: cancel,

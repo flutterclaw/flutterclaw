@@ -102,6 +102,8 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   something private asks first, and a setting makes all of them ask.
 - **How full a chat is.** A small ring at the message field appears when a summary comes near, `/context` shows what fills the chat, and
   the notice of a summary opens it.
+- **Commands you can watch and answer.** While a command runs, the chat shows what it prints. You can stop it by itself, and answer
+  what it asks. A password you type there stays out of the chat.
 - **Commands with more in them.** `/sh` gives installs 10 minutes, can be stopped, shows a long output on request and offers to set up Linux.
   An agent can also answer a program that asks something while it runs in the background.
   `/export full`, or *Share with all steps*, adds what the tools did.

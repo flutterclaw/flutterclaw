@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import '../../../local/this_phone.dart' show RunningCommand;
 import '../../../words/words.dart';
 import '../chat_acts.dart';
+import '../views/command_controls.dart';
 
 /// Messages that wait until the agent has finished.
 class QueuedStrip extends StatelessWidget {
@@ -62,7 +63,8 @@ class HelpersStrip extends StatelessWidget {
   );
 }
 
-/// A command that the user runs with `/sh`.
+/// A command that the user runs with `/sh`: one line, or what it prints with a
+/// field where it takes an input.
 class OwnCommandStrip extends StatelessWidget {
   const OwnCommandStrip(this.command, {required this.onStop, super.key});
 
@@ -71,8 +73,12 @@ class OwnCommandStrip extends StatelessWidget {
 
   static const int _most = 60;
 
+  /// The chat stays in sight above it.
+  static const int _lines = 4;
+
   @override
   Widget build(BuildContext context) {
+    if (command.takesInput) return CommandCard(command, lines: _lines);
     final words = context.words;
     final line = command.command.trim().split('\n').first.characters;
     return FcConnectionStrip(

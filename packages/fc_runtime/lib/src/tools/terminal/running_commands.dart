@@ -62,7 +62,26 @@ final class RunningCommands implements ForegroundCommands {
   }
 
   void _changed() {
+    _isBehind = false;
     if (!_changes.isClosed) _changes.add(null);
+  }
+
+  /// Some programs print a line a thousand times a second.
+  static const Duration _pace = Duration(milliseconds: 150);
+  Timer? _resting;
+  bool _isBehind = false;
+
+  void _wrote() {
+    if (!_changes.hasListener) return;
+    if (_resting != null) {
+      _isBehind = true;
+      return;
+    }
+    _changed();
+    _resting = Timer(_pace, () {
+      _resting = null;
+      if (_isBehind) _wrote();
+    });
   }
 }
 
@@ -102,16 +121,14 @@ final class ForegroundRun {
     id: id,
     command: command,
     takesInput: _takesInput,
-    output: _takesInput ? _output : '',
+    output: _output,
     isOfUser: isOfUser,
   );
 
   /// The command has printed [text].
   void wrote(String text) {
-    if (!_takesInput) return;
-    final whole = _output + text;
-    _output = safeTail(whole, _kept);
-    _commands._changed();
+    _output = safeTail(_output + text, _kept);
+    _commands._wrote();
   }
 
   bool _type(String text) {

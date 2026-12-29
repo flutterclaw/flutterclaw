@@ -17,7 +17,7 @@ final class RunningCommand {
   /// Whether what the user types reaches it.
   final bool takesInput;
 
-  /// The end of what it has printed, kept only while it [takesInput].
+  /// The end of what it has printed.
   final String output;
 
   /// Written after `/sh`. It belongs to no answer of the agent.

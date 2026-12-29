@@ -53,6 +53,18 @@ bool _isInstall(String command) {
   }
 }
 
+/// Whether [command] searches its input instead of the directory as soon as it has
+/// one, and so would wait for somebody to type.
+bool _searchesItsInput(String command) {
+  try {
+    return programsOf(
+      command,
+    ).any((program) => const {'rg', 'ag', 'ack', 'fzf'}.contains(program.name));
+  } on ShellSyntaxException {
+    return true;
+  }
+}
+
 /// `/sh`. The owner wrote the command, so nobody is asked again. What the user
 /// has forbidden, and what no mode allows, stays refused.
 Future<CommandOutcome> runInSandbox(CommandCall call) async {
@@ -79,14 +91,16 @@ Future<CommandOutcome> runInSandbox(CommandCall call) async {
   if (commandRefusal(kernel, command) case final refusal?) {
     return commandError(refusal);
   }
-  final time = timeFor(command);
+  // The app has a field for what the command asks.
+  final canType = call.by.surface == Surface.app && !_searchesItsInput(command);
+  final time = canType ? _installTime : timeFor(command);
   final lease = await kernel.host.leases.acquire(WorkKind.toolProcess);
   final stop = CancelToken();
   final running = kernel.foreground.begin(
     sessionId: call.session.id,
     command: command,
     stop: stop,
-    takesInput: false,
+    takesInput: canType,
     isOfUser: true,
   );
   unawaited(lease.expired.then((_) => stop.cancel()));
@@ -97,10 +111,12 @@ Future<CommandOutcome> runInSandbox(CommandCall call) async {
         command: command,
         workspace: call.session.workspace ?? call.agent.workspace,
         environment: quietEnvironment,
+        typed: running.typed,
         timeout: time,
         maxOutputBytes: _mostOutput,
       ),
       cancel: stop,
+      onOutput: (chunk) => running.wrote(plainOutput(chunk)),
     );
     return await _replyOf(
       call,

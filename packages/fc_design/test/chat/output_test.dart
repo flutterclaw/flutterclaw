@@ -89,6 +89,13 @@ void main() {
     expect(copied, [code]);
   });
 
+  testWidgets('a command that is more than a word is shown', (tester) async {
+    const code = 'git@example.org:me/site.git\nana@desk\'s "place"';
+    await tester.pumpChat(const FcCodeBlock(code: code, language: 'sh'));
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining(code, findRichText: true), findsOneWidget);
+  });
+
   testWidgets('every paragraph is read in its own direction', (tester) async {
     await tester.pumpChat(
       const FcMarkdown(text: 'In Arabic it is:\n\nمرحبا بك\n\n- نعم'),

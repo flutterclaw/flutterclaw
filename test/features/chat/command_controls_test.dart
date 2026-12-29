@@ -13,6 +13,14 @@ const _asking = RunningCommand(
   output: '(1/2) Purging git\nDo you want to continue [Y/n]? ',
 );
 
+const _ofUser = RunningCommand(
+  id: 'run-4',
+  command: 'python3 -i',
+  takesInput: true,
+  isOfUser: true,
+  output: 'Python 3.12.13 on linux\n>>> 2 + 2\n4\n>>> ',
+);
+
 void main() {
   late TestApp app;
   setUp(() => app = TestApp()..fillWithSamples());
@@ -71,13 +79,67 @@ void main() {
   testWidgets('a command that asks nothing can be stopped after a while', (
     tester,
   ) async {
-    await open(tester, const RunningCommand(id: 'run-2', command: 'sleep 600'));
+    await open(
+      tester,
+      const RunningCommand(
+        id: 'run-2',
+        command: 'npm install',
+        output: 'added 12 packages\n',
+      ),
+    );
     expect(find.text('Stop command'), findsNothing);
     await tester.play(const Duration(seconds: 3));
+    expect(
+      find.textContaining('added 12 packages', findRichText: true),
+      findsOneWidget,
+    );
     expect(find.byType(FcTextField), findsNothing);
     await press(tester, 'Stop command');
     expect(app.thisPhone.calls, contains('stop run-2'));
   });
+
+  testWidgets('a password is hidden while it is typed', (tester) async {
+    await open(
+      tester,
+      const RunningCommand(
+        id: 'run-3',
+        command: 'ssh desk',
+        takesInput: true,
+        output: "ana@desk's password: ",
+      ),
+    );
+    final field = tester.widget<EditableText>(find.byType(EditableText).first);
+    expect(field.obscureText, isTrue);
+  });
+
+  testWidgets('a command of the user has a field as well', (tester) async {
+    final chat = app.chatNamed('Trip to Lisbon');
+    app.thisPhone.shellCommands.set(chat.ref.chatId, const [_ofUser]);
+    await app.pump(tester, at: chatAt(chat.ref), settle: false);
+    await tester.play(const Duration(seconds: 2));
+    await tester.enterText(find.byType(EditableText).first, '6 * 7');
+    // The one of the message field is a picture.
+    await press(tester, 'Send');
+    expect(app.thisPhone.calls, contains('type run-4 6 * 7\n'));
+  });
+
+  for (final look in [...smallLooks, AppLooks.smallest]) {
+    final size = look == AppLooks.smallest ? ' smallest' : '';
+    testWidgets('a command of the user, ${look.name}$size', (tester) async {
+      final chat = app.chatNamed('Trip to Lisbon');
+      app.thisPhone.shellCommands.set(chat.ref.chatId, const [_ofUser]);
+      await app.pump(
+        tester,
+        at: chatAt(chat.ref),
+        look: look,
+        settle: false,
+        picture: true,
+      );
+      await tester.play(const Duration(seconds: 2));
+      expect(tester.takeException(), isNull);
+      await tester.shoot('chat/command of user ${look.name}$size');
+    });
+  }
 
   testWidgets('what is over is gone', (tester) async {
     final chat = await open(tester, _asking);

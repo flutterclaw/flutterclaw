@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:fc_runtime/src/tools/terminal/running_commands.dart';
@@ -10,6 +11,9 @@ final class _Asking implements ShellExecutor {
   Future<void> forget(ShellOwner owner) async {}
 
   ShellCommand? command;
+
+  /// What it does instead.
+  Future<void> Function(void Function(String text) say)? onRun;
   final List<String> answers = [];
 
   @override
@@ -28,6 +32,10 @@ final class _Asking implements ShellExecutor {
       onOutput?.call(utf8.encode(text));
     }
 
+    if (onRun case final run?) {
+      await run(say);
+      return ShellResult(output: output, exitCode: 0);
+    }
     say('Continue? [y/N] ');
     final typed = command.typed;
     if (typed != null) {
@@ -78,8 +86,27 @@ void main() {
     final result = await terminal({});
     expect(shell.command!.typed, isNull);
     expect(shell.command!.timeout, const Duration(seconds: 180));
-    expect(result.text, 'Continue? [y/N]');
+    expect(result.text, startsWith('Continue? [y/N]\n[It asked something'));
     expect(commands().inSession(session), isEmpty);
+  });
+
+  test('what a command prints is seen, and not at any pace', () async {
+    final end = Completer<void>();
+    shell.onRun = (say) async {
+      for (var line = 0; line < 500; line++) {
+        say('line $line\n');
+      }
+      await end.future;
+    };
+    var changes = 0;
+    final following = commands().changes.listen((_) => changes++);
+    final result = terminal({});
+    final last = await running((run) => run.output.endsWith('line 499\n'));
+    expect(last.takesInput, isFalse);
+    expect(changes, lessThan(10));
+    end.complete();
+    expect((await result).text, contains('line 499'));
+    await following.cancel();
   });
 
   test('the user answers what a command asks', () async {
