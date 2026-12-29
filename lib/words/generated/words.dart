@@ -18514,7 +18514,7 @@ abstract class Words {
   /// **'{count, plural, one{{count} machine} other{{count} machines}}'**
   String settingsMachinesCount(int count);
 
-  /// Header of the last group of the settings: computers and servers whose agents this app can use too, and what they may use on this phone
+  /// Header of the last group of the settings: computers and servers whose agents this app can use too
   ///
   /// In en, this message translates to:
   /// **'Other machines'**

@@ -11851,7 +11851,7 @@
   },
   "settingsOtherMachines": "Other machines",
   "@settingsOtherMachines": {
-    "description": "Header of the last group of the settings: computers and servers whose agents this app can use too, and what they may use on this phone"
+    "description": "Header of the last group of the settings: computers and servers whose agents this app can use too"
   },
   "settingsThisPhone": "This phone",
   "settingsLending": "What agents can use",

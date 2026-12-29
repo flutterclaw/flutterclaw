@@ -112,11 +112,13 @@ void main() {
   });
 
   test('settings', () {
-    expectSaid(configSchemaView(say));
+    // What stands for a value in the command of an MCP server.
+    const variable = 'NAME';
+    expectSaid(configSchemaView(say), values: [variable]);
     expectSaid(
       configViewSchema(configSchemaIn(say), say),
       // The title of the whole file.
-      values: ['FlutterClaw'],
+      values: ['FlutterClaw', variable],
     );
     for (final values in <JsonMap>[
       {'command': 'npx'},
