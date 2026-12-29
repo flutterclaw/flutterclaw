@@ -68,6 +68,7 @@ class ScreenControl internal constructor(
         MainScope(),
         now,
         ::appInFront,
+        { lastAllowed },
         onAnswer = { answer ->
             if (answer.opensApp) openOurApp()
             outbox.send(ScreenQuestionAnswered(answer.question, answer.button, answer.text))
@@ -92,6 +93,10 @@ class ScreenControl internal constructor(
     @Volatile
     private var isInSettings = false
 
+    /** The app the agent has opened or looked at last. */
+    @Volatile
+    private var lastAllowed: String? = null
+
     /** How the last picture looked. */
     @Volatile
     private var look: IntArray? = null
@@ -115,6 +120,7 @@ class ScreenControl internal constructor(
         val front = service.activeWindow()
         val app = apps.nameOf(front.content())
         val isAllowed = app in allowed
+        if (isAllowed) lastAllowed = ProtectedApps.appOf(app)
         val pages = if (isAllowed) service.reachableWindows().mapNotNull { readable(it.root) } else emptyList()
         val (elements, isComplete) = reader.read(pages.map { it.first }, maxElements.coerceIn(1, MOST_ELEMENTS).toInt())
         val size = screenSize(service)
@@ -271,7 +277,10 @@ class ScreenControl internal constructor(
         val begun = now()
         while (supervision.isOn) {
             val front = service.appInFront()
-            if (front == app) return@acting
+            if (front == app) {
+                lastAllowed = app
+                return@acting
+            }
             val waited = now() - begun
             // Something else came instead, such as a question of the system. The next look says what.
             if (waited >= OPEN_MILLIS && front != null && front != before) return@acting
@@ -319,6 +328,7 @@ class ScreenControl internal constructor(
         overApps.isOperated = false
         allowed = emptySet()
         isInSettings = false
+        lastAllowed = null
         look = null
     }
 
