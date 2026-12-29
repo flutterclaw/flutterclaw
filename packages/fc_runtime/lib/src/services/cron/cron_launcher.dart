@@ -10,6 +10,8 @@ import '../../kernel/refuse.dart';
 import 'cron_notices.dart';
 import 'cron_prompt.dart';
 import 'cron_run_watch.dart';
+import 'earlier_runs.dart';
+import 'heartbeat_routine.dart';
 
 final Logger _log = Logger('fc.cron');
 
@@ -32,6 +34,8 @@ final class CronLauncher {
   }) async {
     CronRunWatch? watch;
     try {
+      final text = _textFor(job, extraPrompt);
+      if (text == null) return const CronResult(CronResult.silent);
       final session = await _createSession(job, run);
       watch = CronRunWatch(_kernel, sessionId: session.id, runId: run.id);
       if (!onWatch(watch)) {
@@ -39,7 +43,7 @@ final class CronLauncher {
         return null;
       }
       _kernel.store.cron.setRunSession(run.id, session.id);
-      await _submit(job, run, session, extraPrompt: extraPrompt);
+      await _submit(job, run, session, text);
       watch.admitted();
       await onAdmitted();
       return await watch.result;
@@ -80,27 +84,44 @@ final class CronLauncher {
         by: Principal.system,
       );
 
+  /// What the agent is asked to do, or null when there is nothing. The tasks of
+  /// the heartbeat stand in it, so that they are those of the user with all
+  /// addresses in them, and no model is asked for an empty document.
+  String? _textFor(CronJob job, String? extraPrompt) {
+    final extra = extraPrompt?.trim() ?? '';
+    final isHeartbeat = job.prompt == HeartbeatRoutine.prompt;
+    final tasks = isHeartbeat
+        ? HeartbeatRoutine.tasksIn(requireAgent(_kernel, job.agentId).workspace)
+        : null;
+    if (isHeartbeat && tasks == null && extra.isEmpty) return null;
+    return [job.prompt, ?tasks, if (extra.isNotEmpty) extra].join('\n\n');
+  }
+
   Future<void> _submit(
     CronJob job,
     CronRun run,
-    SessionRecord session, {
-    String? extraPrompt,
-  }) async {
+    SessionRecord session,
+    String text,
+  ) async {
     final known = {
       for (final skill in _kernel.skills.installed(job.agentId)) skill.name,
     };
-    final extra = extraPrompt?.trim() ?? '';
     final events = _kernel.store.cronEvents.ofRun(run.id);
     await _kernel.prompts.submit(
       PromptSubmission(
         sessionId: session.id,
         submissionId: run.id,
-        text: extra.isEmpty ? job.prompt : '${job.prompt}\n\n$extra',
+        text: text,
         context: cronContext(
           jobName: job.name,
           now: _kernel.now,
           // What happened tells when it did.
           scheduledFor: events.isEmpty ? run.scheduledFor : _kernel.now,
+          lastRun: switch (job.lastRunAt) {
+            final at? => (at: at, status: job.lastStatus),
+            null => null,
+          },
+          earlier: EarlierRuns.of(_kernel, job),
           events: events,
           waitsForEvents: job.schedule is RunWhen,
           isDelivered: job.deliver != null,

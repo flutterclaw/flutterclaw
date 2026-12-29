@@ -20,20 +20,31 @@ final class StrangerText {
       origin.surface == Surface.group ||
       origin.isOwnerInGroup ||
       _states.isUntrusted(context.sessionId, context.turnId) ||
+      _isSecondHand(context, origin) ||
       _isNextTo(context, origin);
 
   /// Whether text of a stranger is in what the model sees at all, also from an
-  /// earlier turn.
+  /// earlier turn or from what earlier runs of this routine have told.
   bool isSeen(ToolContext context) => switch (context.sessionId) {
-    final id? => _states.sawUntrustedText(id),
+    final id? =>
+      _states.sawUntrustedText(id) || showsSecondHandText(_kernel, id),
     null => false,
   };
 
   /// Whether what others wrote is in this conversation, in the one it works
   /// for, or in one of its subagents. What the people in a group write
-  /// themselves does not count.
+  /// themselves does not count, and neither does what earlier runs have told: a
+  /// routine could not open the addresses in its own files any more.
   bool wasRead(ToolContext context, Origin origin) =>
-      isSeen(context) || _isNextTo(context, origin);
+      switch (context.sessionId) {
+        final id? => _states.sawUntrustedText(id) || _isNextTo(context, origin),
+        null => false,
+      };
+
+  bool _isSecondHand(ToolContext context, Origin origin) => {
+    ?context.sessionId,
+    ?origin.sessionId,
+  }.any((id) => showsSecondHandText(_kernel, id));
 
   bool _isNextTo(ToolContext context, Origin origin) {
     final sessionId = context.sessionId;

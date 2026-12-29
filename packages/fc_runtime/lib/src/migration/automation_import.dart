@@ -1,6 +1,7 @@
 import 'package:fc_core/fc_core.dart';
 
 import '../api/cron.dart';
+import '../api/prompt.dart';
 import '../services/cron/local_cron_triggers.dart';
 import 'agent_import.dart';
 import 'legacy_automation.dart';
@@ -21,33 +22,80 @@ final class AutomationImport {
   final RoutineWriter _writer;
   final MigrationJournal _journal;
 
+  /// The rules, watchers and places of the agents before, by kind and id.
+  /// Version 1 wrote those of the agent it had started with into the workspace of
+  /// whichever was active, so the same ones can be found again.
+  final Set<String> _seen = {};
+
   /// How many places the phone will watch.
   int _places = 0;
 
-  /// Only the rules of the active agent ran, so the others are [isDormant].
-  Future<void> run(PlannedAgent agent, {required bool isDormant}) async {
+  /// The routines made of rules, whose results version 1 sent into chats, by
+  /// their ids with their revisions.
+  final Map<String, int> withResults = {};
+
+  /// Only the rules of the active agent ran, so the others are [isDormant], and
+  /// come later. [jobs] are the routines of [agent] that rules could wait for.
+  /// [sessionOfRoutine] has the conversations of rules. Their results go to
+  /// [deliver].
+  Future<void> run(
+    PlannedAgent agent, {
+    required bool isDormant,
+    List<LegacyJob> jobs = const [],
+    Map<String, String> sessionOfRoutine = const {},
+    DeliveryTarget? deliver,
+  }) async {
     final workspace = agent.legacy.workspace;
-    final sources = <LegacySourceOfEvents>[];
-    for (final json in _read('$workspace/watcher/watchers.json')) {
-      final watcher = LegacySourceOfEvents.watcher(json, workspace);
-      watcher.trigger == null ? _watcherLeftOut(watcher) : sources.add(watcher);
-    }
-    for (final json in _read('$workspace/geofence/fences.json')) {
-      final fence = LegacySourceOfEvents.fence(json);
-      fence.trigger == null ? _leftOut(fence, 'condition') : sources.add(fence);
-    }
+    final all = [
+      for (final json in _read('$workspace/watcher/watchers.json'))
+        LegacySourceOfEvents.watcher(json, workspace),
+      for (final json in _read('$workspace/geofence/fences.json'))
+        LegacySourceOfEvents.fence(json),
+    ];
     final rules = [
       for (final json in _read('$workspace/automation/rules.json'))
         LegacyRule(json),
     ];
+    final seen = {..._seen};
+    _seen.addAll([
+      for (final source in all) source.key,
+      for (final rule in rules) rule.key,
+    ]);
+    // A copy can still be what a rule waits for that only this agent has.
+    final sources = <LegacySourceOfEvents>[];
+    for (final source in all) {
+      if (source.trigger != null) {
+        sources.add(source);
+      } else if (!seen.contains(source.key)) {
+        _leftOut(source);
+      }
+    }
     final used = <LegacySourceOfEvents>{};
     for (final rule in rules) {
+      if (seen.contains(rule.key)) continue;
       await _journal.guard('$workspace/automation/rules.json', () {
-        used.addAll(_rule(rule, rules, sources, agent, isDormant: isDormant));
+        used.addAll(
+          _rule(
+            rule,
+            rules,
+            [
+              for (final source in sources)
+                for (final trigger in rule.triggersFrom(source))
+                  (source: source, trigger: trigger, isOn: source.isOn),
+              for (final job in jobs)
+                if (rule.isSetOffBy(job))
+                  (source: null, trigger: RoutineEnded(job.now.id), isOn: true),
+            ],
+            agent,
+            isDormant: isDormant,
+            deliver: deliver,
+            lastSessionId: sessionOfRoutine['automation:${rule.id}'],
+          ),
+        );
       });
     }
     for (final source in sources) {
-      if (used.contains(source)) continue;
+      if (used.contains(source) || seen.contains(source.key)) continue;
       _save(
         agent,
         legacyId: source.id,
@@ -66,42 +114,45 @@ final class AutomationImport {
     return objectsIn(file.value);
   }
 
-  void _watcherLeftOut(LegacySourceOfEvents watcher) =>
-      _leftOut(watcher, watcher.isFile ? 'outside' : 'address');
-
-  void _leftOut(LegacySourceOfEvents source, String reason) =>
+  void _leftOut(LegacySourceOfEvents source) =>
       _journal.note(MigrationNoticeKind.automationLeftOut, {
         'name': source.name,
         'what': source.kind == 'watcher' ? 'watcher' : 'fence',
-        'reason': reason,
+        'reason': source.kind != 'watcher'
+            ? 'condition'
+            : source.isFile
+            ? 'outside'
+            : 'address',
       });
 
-  /// One routine for everything that set off [rule]. Returns what that was.
+  /// One routine for everything in [fitting], which is what set off [rule].
+  /// Returns the watchers and places in it.
   Iterable<LegacySourceOfEvents> _rule(
     LegacyRule rule,
     List<LegacyRule> rules,
-    List<LegacySourceOfEvents> sources,
+    List<({LegacySourceOfEvents? source, CronTrigger trigger, bool isOn})>
+    fitting,
     PlannedAgent agent, {
     required bool isDormant,
+    required DeliveryTarget? deliver,
+    required String? lastSessionId,
   }) {
     final task = rule.taskWithChain(rules);
-    final fitting = [
-      if (!rule.isForMessages)
-        for (final source in sources)
-          for (final trigger in rule.triggersFrom(source)) (source, trigger),
-    ];
-    for (final (index, (source, trigger)) in fitting.indexed) {
+    for (final (index, (source: _, :trigger, :isOn)) in fitting.indexed) {
       _save(
         agent,
         legacyId: index == 0 ? rule.id : '${rule.id}-${index + 1}',
         name: rule.name,
         prompt: task,
         trigger: trigger,
-        wasOn: rule.isOn && source.isOn,
+        wasOn: rule.isOn && isOn,
         issue: isDormant ? RoutineIssue.dormant : null,
+        deliver: deliver,
+        lastSessionId: lastSessionId,
+        isRule: true,
       );
     }
-    if (fitting.isNotEmpty) return fitting.map((entry) => entry.$1);
+    if (fitting.isNotEmpty) return [for (final it in fitting) ?it.source];
     final waited = rule.neverToldTrigger;
     if (waited != null) {
       _save(
@@ -112,6 +163,9 @@ final class AutomationImport {
         trigger: waited,
         wasOn: rule.isOn,
         issue: isDormant ? RoutineIssue.dormant : RoutineIssue.neverRan,
+        deliver: deliver,
+        lastSessionId: lastSessionId,
+        isRule: true,
       );
     } else if (!rules.any((other) => other.isOn && other.leadsTo(rule))) {
       _journal.note(MigrationNoticeKind.automationLeftOut, {
@@ -131,6 +185,9 @@ final class AutomationImport {
     required CronTrigger trigger,
     required bool wasOn,
     required RoutineIssue? issue,
+    DeliveryTarget? deliver,
+    String? lastSessionId,
+    bool isRule = false,
   }) {
     var problem = issue;
     if (prompt.isEmpty || prompt.length > RoutineWriter.maxPrompt) {
@@ -148,7 +205,10 @@ final class AutomationImport {
       prompt: RoutineWriter.promptOf(prompt),
       schedule: RunWhen(trigger),
       isActive: isActive,
+      deliver: deliver,
+      lastSessionId: lastSessionId,
     );
+    if (isRule) withResults[job.id] = job.revision;
     if (wasOn && problem != null) {
       _journal.note(MigrationNoticeKind.routinePaused, {
         'job': job.id,

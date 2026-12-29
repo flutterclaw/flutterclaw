@@ -43,6 +43,8 @@ void main() {
       {'patch': '*** Begin Patch\n*** Add File: AGENTS.md\n+x\n*** End Patch'},
     ),
     ('terminal', {'command': 'echo x >> AGENTS.md'}),
+    ('write_file', {'path': 'HEARTBEAT.md', 'content': '- x'}),
+    ('terminal', {'command': 'echo x >> HEARTBEAT.md'}),
     ('terminal', {'command': 'sed -i s/a/b/ ./agents.md'}),
   ];
 

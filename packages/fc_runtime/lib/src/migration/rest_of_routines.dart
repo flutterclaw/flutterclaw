@@ -81,6 +81,10 @@ final class RestOfRoutines {
   void _add(CronJob job) {
     final same = _home.cron.find(job.id);
     if (same?.schedule is RunWhen) return;
+    if (job.schedule case RunWhen(trigger: RoutineEnded(:final jobId))
+        when _home.cron.find(jobId)?.agentId != job.agentId) {
+      return;
+    }
     final id = uniqueId(job.id, _ids.contains);
     final hasRoom =
         _ids.length < LocalCron.maxJobs &&
@@ -88,6 +92,8 @@ final class RestOfRoutines {
     final isOn = job.state == CronJobState.active && hasRoom;
     _ids.add(id);
     if (isOn && _isPlace(job)) _places++;
+    final sentResults = _trial.routines.withResults.containsKey(job.id);
+    if (sentResults && _chat == null) _waiting[id] = job.revision;
     _plan
       ..routines.add(
         CronJob(
@@ -97,6 +103,8 @@ final class RestOfRoutines {
           prompt: job.prompt,
           schedule: job.schedule,
           createdAt: job.createdAt,
+          lastSessionId: job.lastSessionId,
+          deliver: sentResults ? _chat : null,
           state: isOn ? job.state : CronJobState.paused,
           nextRunAt: isOn ? job.nextRunAt : null,
         ),
@@ -126,6 +134,7 @@ final class RestOfRoutines {
         schedule: job.schedule,
         state: job.state,
         nextRunAt: job.nextRunAt,
+        lastSessionId: old.lastSessionId ?? job.lastSessionId,
       );
       if (next.state == CronJobState.active) {
         _plan

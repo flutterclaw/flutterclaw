@@ -23,6 +23,7 @@ import 'cron_run_watch.dart';
 import 'cron_runs.dart';
 import 'cron_trigger_host.dart';
 import 'cron_zone.dart';
+import 'earlier_runs.dart';
 import 'local_cron_triggers.dart';
 import 'schedule_times.dart';
 
@@ -182,6 +183,7 @@ final class LocalCron implements CronService, CronTriggerHost {
   Future<void> delete(String id) async {
     final job = _require(id);
     _kernel.store.cron.delete(id);
+    _kernel.store.meta.write(EarlierRuns.keyOf(id), null);
     triggers.edited(job, startsOver: true);
     changed(job);
     _arm();

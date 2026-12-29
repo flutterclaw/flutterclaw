@@ -1,6 +1,8 @@
 import '../../kernel/zones.dart';
 import '../../store/cron_event_store.dart';
 import '../../tools/pipeline/untrusted.dart';
+import 'cron_run_watch.dart';
+import 'earlier_runs.dart';
 
 /// Facts for the model that go with the prompt of a run.
 String cronContext({
@@ -10,6 +12,8 @@ String cronContext({
   required bool isDelivered,
   required bool isManual,
   required List<String> missingSkills,
+  ({DateTime at, String? status})? lastRun,
+  EarlierRuns? earlier,
   List<CronEvent> events = const [],
   bool waitsForEvents = false,
   String? timeZone,
@@ -32,6 +36,13 @@ String cronContext({
     'Words like "every day" in the task describe this job. Do not create or '
         'change jobs because of them.',
     'Time of this run: ${shown(now)}.',
+    if (lastRun case (:final at, :final status))
+      'It last ran at ${shown(at)}${switch (status) {
+        CronResult.silent => ' and had nothing to tell',
+        CronResult.failed => ' and failed',
+        CronResult.interrupted => ' and was interrupted, so part of it may be done',
+        _ => '',
+      }}.',
     if (isLate && !isManual)
       'It was due at ${shown(scheduledFor)} and is late, because the phone was '
           'off, asleep or almost empty. Runs in between were left out. Take care that the '
@@ -47,6 +58,7 @@ String cronContext({
   ].join('\n');
   return [
     '$facts]',
+    ?earlier?.text(shown),
     if (events.isNotEmpty) _eventText(events, shown),
   ].join('\n\n');
 }

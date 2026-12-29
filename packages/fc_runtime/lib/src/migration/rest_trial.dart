@@ -5,6 +5,7 @@ import '../services/agents/local_agents.dart';
 import 'agent_import.dart';
 import 'channel_import.dart';
 import 'chat_address.dart';
+import 'chats_import.dart';
 import 'home_builder.dart';
 import 'leftover_import.dart';
 import 'legacy_chats.dart';
@@ -78,7 +79,7 @@ final class RestTrial {
     await routines.run(
       agents,
       heartbeat: config.section('heartbeat'),
-      sessionOfJob: const {},
+      sessionOfRoutine: chats.ofRoutines,
       deliver: null,
     );
     await LeftoverImport(
@@ -173,6 +174,10 @@ final class _OldChats {
           usedAt: it.usedAt,
         );
       }
+      if (chat.entry?.key ?? chat.keyIn(files) case final key?
+          when ChatsImport.isOfRoutine(key)) {
+        ofRoutines[key] = it.id;
+      }
       // Version 1 went on with those that were still on its list.
       final key = chat.entry?.key;
       if (key != null &&
@@ -185,4 +190,7 @@ final class _OldChats {
 
   final MessengerChats messengers = MessengerChats();
   final Map<String, String> webTasks = {};
+
+  /// See [ChatsImport.sessionOfRoutine].
+  final Map<String, String> ofRoutines = {};
 }

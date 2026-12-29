@@ -125,6 +125,21 @@ ORDER BY $_place LIMIT ?5''',
         null => null,
       };
 
+  /// The calls of [tools] in [sessionId] that did something, oldest first.
+  List<ToolCallPart> doneCalls(String sessionId, Set<String> tools) => [
+    for (final row in _db.select(
+      'SELECT $_place AS place, tool_calls FROM messages '
+      "WHERE session_id = ? AND $_counts AND role = 'assistant' "
+      'AND tool_calls IS NOT NULL ORDER BY $_place',
+      [sessionId],
+    ))
+      for (final call in decodeToolCalls(row.strOrNull('tool_calls')))
+        if (tools.contains(call.name) &&
+            (wasExecuted(sessionId, call.id, row.realOrNull('place')!) ??
+                false))
+          call,
+  ];
+
   /// Whether [words] stand in a message somebody has written in [sessionId],
   /// one after the other. Capital letters do not count.
   bool isSaid(String sessionId, String words) =>

@@ -1,0 +1,122 @@
+import 'package:fc_core/fc_core.dart';
+import 'package:test/test.dart';
+
+import 'support/moved_phone.dart';
+
+/// Routines of version 1 on a phone where 2.0.0 has been in between.
+void main() {
+  JsonMap job(String id, String cron) => {
+    'id': id,
+    'name': id,
+    'task': 'Do $id',
+    'cron_expression': cron,
+    'repeat': true,
+    'enabled': true,
+    'created_at': '2026-11-01T00:00:00.000',
+    'last_status': 'success',
+  };
+
+  JsonMap rule(String id, JsonMap condition) => {
+    'id': id,
+    'name': 'Rule $id',
+    'condition': {'operator': 'contains', ...condition},
+    'task': 'Do it',
+    'enabled': true,
+  };
+
+  Iterable<Object?> about(MovedPhone phone, String job) => [
+    for (final notice in phone.report.whole.notices)
+      if (notice.values['job'] == job) notice.kind.name,
+  ];
+
+  test('a step larger than its field runs again', () async {
+    final phone = MovedPhone('moved')
+      ..writeOld('cron/jobs.json', [
+        job('hourly', '*/60 * * * *'),
+        job('theirs', '0 */24 * * *'),
+      ])
+      // What 2.0.0 put in the place of a schedule that it could not read.
+      ..hadMoved('hourly', task: 'Do hourly', isOn: false)
+      ..hadMoved('theirs', task: 'Do theirs', isOn: false)
+      ..hasChanged('theirs');
+    await phone.moveRest();
+    final routines = (await phone.contents()).routines;
+    expect(routines['hourly'], contains('"0 * * * *"'));
+    expect(routines['hourly'], contains('active'));
+    expect(about(phone, 'hourly'), isEmpty);
+    expect(routines['theirs'], contains('paused'));
+  });
+
+  group('results of rules', () {
+    const others = {'discord': null, 'slack': null};
+    MovedPhone phoneWith(JsonMap telegram) => MovedPhone('moved')
+      ..changeOld({'channels': others})
+      ..change({
+        'channels': {...others, 'telegram': telegram},
+      });
+
+    test('go where version 1 sent them', () async {
+      final phone = phoneWith({});
+      await phone.moveRest();
+      final routines = (await phone.contents()).routines;
+      expect(routines['read-news'], endsWith('| telegram'));
+      expect(routines['quiet'], endsWith('| null'), reason: 'no rule');
+    });
+
+    test('stay in the app when the chat is not theirs any more', () async {
+      final phone = phoneWith({
+        'allow_from': ['200'],
+      });
+      await phone.moveRest();
+      final routines = (await phone.contents()).routines;
+      expect(routines['read-news'], endsWith('| null'));
+    });
+
+    test('wait until the messenger is there', () async {
+      final phone = MovedPhone('moved')
+        ..hadOnlyWhatsApp('34600000000', names: ['34600000000@s.whatsapp.net']);
+      await phone.moveRest();
+      expect(phone.stored('migration.results'), contains('"read-news":1'));
+    });
+  });
+
+  test('a rule waits for the scheduled task that is still there', () async {
+    final phone = MovedPhone('moved')
+      ..writeOld('automation/rules.json', [
+        rule('follows', {'event_type': 'cron', 'source_pattern': 'morning'}),
+        rule('alone', {'event_type': 'cron', 'source_pattern': 'deleted'}),
+      ])
+      ..writeOld('cron/jobs.json', [
+        job('morning', '0 8 * * *'),
+        job('deleted-since', '0 8 * * *'),
+      ]);
+    await phone.moveRest();
+    final routines = (await phone.contents()).routines;
+    expect(routines['follows'], contains('"job_id":"morning"'));
+    expect(routines['follows'], contains('active'));
+    expect(routines, isNot(contains('alone')));
+  });
+
+  test('what version 1 copied to another agent comes once', () async {
+    final rules = [
+      rule('read-news', {'event_type': 'watcher', 'source_pattern': 'news'}),
+    ];
+    final phone = MovedPhone('moved')
+      ..writeOld('automation/rules.json', rules)
+      ..writeOld('automation/rules.json', rules, agent: 2)
+      ..writeOld('watcher/watchers.json', [
+        {
+          'id': 'news',
+          'type': 'url',
+          'target': 'https://example.com/news',
+          'interval_minutes': 60,
+          'enabled': true,
+        },
+      ], agent: 2);
+    await phone.moveRest();
+    final routines = (await phone.contents()).routines;
+    expect(routines, contains('read-news'));
+    expect(routines, isNot(contains('read-news-2')));
+    expect(routines, isNot(contains('news')));
+  });
+}

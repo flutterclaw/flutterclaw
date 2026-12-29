@@ -174,7 +174,7 @@ final class HomeBuilder {
     await routines.run(
       agents,
       heartbeat: config.section('heartbeat'),
-      sessionOfJob: chats.sessionOfJob,
+      sessionOfRoutine: chats.sessionOfRoutine,
       deliver: results,
     );
     if (results == null) {
