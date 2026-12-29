@@ -270,6 +270,13 @@ void main() {
     expect(reload(job).nextRunAt, start.add(pace * 3));
     await look(job, pace);
     expect(reload(job).nextRunAt, start.add(pace * 6));
+
+    // The phone wakes for something else, which is no reason to look earlier.
+    await pass(const Duration(minutes: 1));
+    expect(reload(job).nextRunAt, start.add(pace * 6));
+    f.host.status = const DeviceStatus();
+    await f.settle();
+    expect(reload(job).nextRunAt, start.add(pace * 4));
   });
 
   group('looking now', () {

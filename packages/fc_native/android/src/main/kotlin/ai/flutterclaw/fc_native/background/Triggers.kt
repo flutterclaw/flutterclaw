@@ -183,8 +183,12 @@ internal class SystemReceiver : BroadcastReceiver() {
                 native.reminders.clockChanged()
                 if (native.alarm.isPending) native.wake(NativeWakeReason.ALARM, goAsync())
             }
-            // The system has kept the alarm that is not exact.
-            AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED -> native.reminders.arm()
+            // The system has kept the alarms that are not exact.
+            AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED -> {
+                native.reminders.arm()
+                native.alarm.arm()
+                native.pulse.arm()
+            }
         }
     }
 

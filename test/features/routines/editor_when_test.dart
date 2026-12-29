@@ -299,7 +299,7 @@ void main() {
 
     testWidgets('Android can be a little late', (tester) async {
       await editor(tester);
-      expect(find.textContaining('up to 10 minutes late'), findsOneWidget);
+      expect(find.textContaining('It starts on time'), findsOneWidget);
     });
   });
 }

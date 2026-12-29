@@ -279,7 +279,7 @@ The assistant can look at the newest photos when its user asks for it in a chat 
 **Exact alarms (USE_EXACT_ALARM)**
 
 ```text
-The user asks an assistant to remind them at a time, for example "Remind me at 9 to call Ana". The phone keeps the reminder and shows it at that minute, also while the app is closed and without a network. The user sees all reminders in a list in the app and can delete them. Exact alarms are used for nothing else.
+The user asks an assistant to remind them at a time, for example "Remind me at 9 to call Ana". The phone keeps the reminder and shows it at that minute, also while the app is closed and without a network. The user sees all reminders in a list in the app and can delete them. The same goes for tasks that the user has planned for a time, such as "Every day at 8, tell me what is in my calendar". The app also uses one to start its service again after the system has ended it.
 ```
 
 **Foreground service: connectedDevice** ([help](https://support.google.com/googleplay/android-developer/answer/13392821))

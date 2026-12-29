@@ -4,6 +4,7 @@ import ai.flutterclaw.fc_native.FcNative
 import ai.flutterclaw.fc_native.KeptReminder
 import ai.flutterclaw.fc_native.NativeError
 import ai.flutterclaw.fc_native.ReminderSpec
+import ai.flutterclaw.fc_native.background.mayBeExact
 import ai.flutterclaw.fc_native.core.Failures
 import ai.flutterclaw.fc_native.core.Settings
 import android.annotation.SuppressLint
@@ -12,7 +13,6 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.util.Log
 import androidx.core.content.edit
 import org.json.JSONArray
@@ -22,8 +22,8 @@ import org.json.JSONException
  * Notices for later. They are on disk, and one alarm of the system rings for the next one, so they
  * come while the app is closed, without Dart, a model or a network.
  *
- * Somebody who wants to be reminded at nine means nine, so this alarm is an exact one, unlike that
- * for routines. Where the user has taken that away, it comes as early as Android lets it.
+ * Somebody who wants to be reminded at nine means nine, so this alarm is an exact one. Where the user
+ * has taken that away, it comes as early as Android lets it.
  */
 internal class Reminders(
     private val context: Context,
@@ -34,7 +34,7 @@ internal class Reminders(
 ) {
     private val alarms = context.getSystemService(AlarmManager::class.java)
 
-    val areExact get() = Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()
+    val areExact get() = alarms.mayBeExact
 
     val all: List<KeptReminder> get() = read().map(Reminder::kept)
 

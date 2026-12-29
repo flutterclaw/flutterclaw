@@ -25,6 +25,7 @@ import org.junit.Test
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowActivityManager
+import org.robolectric.shadows.ShadowAlarmManager
 import org.robolectric.shadows.ShadowPowerManager
 
 class BackgroundTest : PhoneTest() {
@@ -88,6 +89,33 @@ class BackgroundTest : PhoneTest() {
         SystemReceiver().onReceive(application, Intent(Intent.ACTION_BOOT_COMPLETED))
         assertEquals(at, next?.triggerAtMs)
 
+        native.alarm.schedule(null)
+        assertNull(next)
+    }
+
+    @Test
+    fun `a routine comes to the minute, also on a phone that sleeps`() {
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
+        val at = System.currentTimeMillis() + 3_600_000
+        native.alarm.schedule(at)
+        val alarm = shadowOf(alarms).scheduledAlarms.single()
+        assertEquals(at, alarm.triggerAtMs)
+        assertTrue(alarm.isAllowWhileIdle)
+        assertEquals(0, alarm.windowLengthMs)
+        ring()
+        assertEquals(1, startedEngines)
+    }
+
+    @Test
+    fun `the permission for exact alarms comes and goes`() {
+        native.alarm.schedule(System.currentTimeMillis() + 3_600_000)
+        assertEquals(2, shadowOf(alarms).scheduledAlarms.size)
+        ShadowAlarmManager.setCanScheduleExactAlarms(true)
+        SystemReceiver().onReceive(
+            application,
+            Intent(AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED),
+        )
+        assertEquals(1, shadowOf(alarms).scheduledAlarms.size)
         native.alarm.schedule(null)
         assertNull(next)
     }

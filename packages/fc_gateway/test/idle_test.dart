@@ -95,6 +95,43 @@ void main() {
     expect(time.running, isEmpty);
   });
 
+  test('a port that was taken is opened when it is free, and is not asked for '
+      'ever', () async {
+    final taken = await ServerSocket.bind('127.0.0.1', 0);
+    await gateway.close();
+    await time.run(() async {
+      final phone = await TestRuntime.open(
+        tearDown: addTearDown,
+        clock: time.clock,
+        config: {
+          'gateway': {'port': taken.port, 'openclaw_port': openClawPort},
+        },
+      );
+      gateway = ClawGateway(
+        runtime: phone.runtime,
+        clients: ClientStore(GatewayDb.memory(), clock: time.clock),
+        clock: time.clock,
+      );
+      addTearDown(gateway.close);
+      await gateway.start();
+    });
+    PortStatus hermes() => gateway.status.ports.firstWhere(
+      (port) => port.use == GatewayPort.hermes,
+    );
+    expect(hermes().isListening, isFalse);
+    await time.elapse(const Duration(seconds: 2));
+    expect(hermes().isListening, isFalse);
+
+    // Such as when the memory of the agent that has ended is cleaned up.
+    await taken.close();
+    await time.elapse(const Duration(seconds: 6));
+    expect(hermes().problem, isNull);
+    expect(hermes().isListening, isTrue);
+    await calm();
+    await time.elapse(_hour);
+    expect(time.wakes, isEmpty);
+  });
+
   test('a Hermes client is connected: nothing', () async {
     final client = await desktop();
     final id = await client.create();

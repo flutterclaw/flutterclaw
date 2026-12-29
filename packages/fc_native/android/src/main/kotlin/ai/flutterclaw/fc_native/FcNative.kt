@@ -134,9 +134,12 @@ internal class FcNative private constructor(private val context: Context) {
     val wakeWindow = WakeWindow(context, main, leases) { service.isRunning || ui.isForeground }
     val alarm = WakeAlarm(context, settings)
     val triggers = Triggers(context, settings, service, serviceLog, main) { events.isListening }
-    val pulse = Pulse(context, settings) {
-        !serviceLog.wasStoppedByUser && (triggers.current.onBoot || service.isRunning)
-    }
+    val pulse = Pulse(
+        context,
+        settings,
+        isWanted = { !serviceLog.wasStoppedByUser && (triggers.current.onBoot || service.isRunning) },
+        isServiceRunning = { service.isRunning },
+    )
     private val background = BackgroundReport(context)
 
     private val network = NetworkState(context)
@@ -175,6 +178,11 @@ internal class FcNative private constructor(private val context: Context) {
         service.onRunning = { isRunning ->
             serviceHold.isServiceRunning = isRunning
             if (isRunning) pulse.wasRefused = false
+            pulse.arm()
+        }
+        service.onRefused = { isRestart ->
+            // After a restart by the system the pulse may still do it. Later than that it is hopeless.
+            if (!isRestart) pulse.wasRefused = true
             pulse.arm()
         }
         triggers.onChanged = {
