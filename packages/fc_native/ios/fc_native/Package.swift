@@ -16,13 +16,30 @@ let package = Package(
     .target(
       name: "fc_native",
       dependencies: [
-        .product(name: "FlutterFramework", package: "FlutterFramework")
+        "FcVm",
+        .product(name: "FlutterFramework", package: "FlutterFramework"),
       ],
       resources: [
         .process("PrivacyInfo.xcprivacy"),
         // As it is: the files have no extensions, and Xcode must not touch them.
         .copy("Machine"),
       ]
-    )
-  ]
+    ),
+    // The machine for Linux, see tool/iphone_linux/README.md.
+    .target(
+      name: "FcVm",
+      exclude: ["tinyemu/LICENSE"],
+      cSettings: [
+        // No mistake in the engine shall end the app.
+        .define("NDEBUG"),
+        // An interpreter that is compiled without optimization is of no use, not even for finding errors in the rest.
+        .unsafeFlags(["-O3"]),
+      ],
+      linkerSettings: [
+        .linkedLibrary("z"),
+        .linkedLibrary("resolv"),
+      ]
+    ),
+  ],
+  cLanguageStandard: .gnu11
 )
