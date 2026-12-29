@@ -127,7 +127,13 @@ final class PhoneOnDevice implements Phone {
       abi: Abi.current(),
     );
     final abilities = Set<PhoneAbility>.unmodifiable(
-      abilitiesOf(info, isAndroid: isAndroid),
+      abilitiesOf(info, isAndroid: isAndroid).difference(
+        await lackingHere(
+          isAndroid: isAndroid,
+          device: system.device,
+          hasHealth: hasHealthKit,
+        ),
+      ),
     );
 
     final changes = StreamController<void>.broadcast();

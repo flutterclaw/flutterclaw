@@ -1,5 +1,6 @@
 import AudioToolbox
 import Foundation
+import UIKit
 
 /// What an agent can use on the phone and no plugin covers.
 @MainActor
@@ -105,7 +106,13 @@ final class DeviceApi: @preconcurrency DeviceHostApi {
   /// iOS shows an app the volume only while it plays, and keeps changing it to the user.
   func volume(level: Double?) -> Double? { nil }
 
-  func vibrate() { AudioServicesPlaySystemSound(kSystemSoundID_Vibrate) }
+  /// The system plays nothing on an iPad, which has no motor, and does not say so.
+  func vibrate() throws {
+    guard UIDevice.current.userInterfaceIdiom == .phone else {
+      throw NativeError(code: "unsupported", message: "This device cannot vibrate", details: nil)
+    }
+    AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
+  }
 
   func composeMessage(recipients: [String], text: String) throws {
     try composer.message(to: recipients, text: text)

@@ -160,6 +160,20 @@ void main() {
     expect(log.where((entry) => entry.startsWith('seek')), hasLength(1));
   });
 
+  test('an iPhone says why it cannot stop another app', () async {
+    device.hasMediaKeys = false;
+    await expectLater(
+      player.press(MediaKey.pause),
+      throwsA(
+        isA<PhoneUnavailable>()
+            .having((e) => e.obstacle, 'obstacle', Obstacle.unsupported)
+            .having((e) => e.message, 'why', contains('sound of another')),
+      ),
+    );
+    await player.play(song);
+    await player.press(MediaKey.pause);
+  });
+
   test('one takes the place of the other', () async {
     await player.play(song);
     await player.play(Uri.file('/tmp/b.mp3'));
