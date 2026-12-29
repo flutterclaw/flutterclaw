@@ -534,8 +534,9 @@ void main() {
             await kit.text('browser_click', {
               'ref': refIn(page, 'button "Win"'),
             }),
-            contains('open a new window with https://shop.test/w.'),
+            allOf(contains('opened in tab 2'), contains('https://shop.test/w')),
           );
+          await kit.text('browser_tabs', {'action': 'close', 'tab': 2});
           final get = await kit.call('browser_click', {
             'ref': refIn(page, 'link "Get"'),
           });

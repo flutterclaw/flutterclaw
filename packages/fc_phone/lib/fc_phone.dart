@@ -41,4 +41,5 @@ export 'src/tools/screen/screen_permission.dart';
 export 'src/tools/screen/screen_tool.dart';
 export 'src/tools/web/browser_tools.dart' show browserTools;
 export 'src/tools/web/sound_sources.dart' show SoundFinder;
+export 'src/tools/web/user_agents.dart';
 export 'src/tools/web/web_addresses.dart' show HostLookup, WebAddresses;

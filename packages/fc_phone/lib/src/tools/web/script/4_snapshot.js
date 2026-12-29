@@ -357,7 +357,13 @@ function buildFrame(el, into, below, how) {
     if (!made.kids.length) return;
   } else {
     const host = hostOf(attribute(el, 'src'));
-    made.state = ' from ' + (host || 'another site') + ', cannot be read; use view "picture"';
+    made.state = ' from ' + (host || 'another site');
+    if (frameAddress(el)) {
+      made.ref = refOf(el);
+      made.state += ', not readable here; browser_click opens it in a tab';
+    } else {
+      made.state += ', cannot be read; use view "picture"';
+    }
   }
   push(into.kids, made);
 }

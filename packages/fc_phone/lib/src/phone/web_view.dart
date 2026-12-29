@@ -29,6 +29,8 @@ abstract interface class WebViews {
   /// `RTCPeerConnection` away. A page that asks for the camera, the microphone,
   /// the place or the clipboard is refused, and it can load no files and no
   /// content providers of this phone.
+  ///
+  /// To the sites the page is the normal browser of the phone.
   Future<WebView> open({
     required String profile,
     required Future<bool> Function(Uri address) allows,
@@ -58,6 +60,15 @@ abstract interface class WebView {
   /// Returns false when there is nothing to go back to.
   Future<bool> back();
 
+  /// Returns false when there is nothing to go forward to.
+  Future<bool> forward();
+
+  /// What the page says to sites that it is.
+  String get userAgent;
+
+  /// Counts for what is loaded from now on.
+  Future<void> dress(PageDress dress);
+
   /// Runs the body of an async function with [arguments] as its parameters, out
   /// of reach of the scripts of the page. Returns JSON. Its global object stays
   /// the same for as long as the document does.
@@ -66,6 +77,29 @@ abstract interface class WebView {
     Map<String, Object?> arguments = const {},
     Duration timeout = const Duration(seconds: 15),
   });
+
+  /// Runs [body] as [run] does, but as a script of the page itself. For what
+  /// the user has allowed to run there.
+  ///
+  /// Throws a [PhoneFailed] when it cannot be started.
+  Future<Object?> runInPage(
+    String body, {
+    Duration timeout = const Duration(seconds: 30),
+  });
+
+  /// Scripts that run in every document that is opened from now on, before its
+  /// own and in place of those that were set before.
+  Future<void> startWith(List<String> scripts);
+
+  /// Everything that is sent to the page that is open, also what its scripts
+  /// cannot read.
+  Future<List<WebCookie>> cookies();
+
+  /// Returns false when the system does not take it.
+  Future<bool> setCookie(WebCookie cookie);
+
+  /// A cookie is only found with the domain and the path it was set with.
+  Future<void> deleteCookie(WebCookie cookie);
 
   /// Touches the page like a finger, at a point of the visible part in CSS
   /// pixels.
@@ -83,7 +117,13 @@ abstract interface class WebView {
   ///
   /// It shows what a [run] has changed right before, also while nobody sees the
   /// page: that is how passwords and card numbers are covered.
-  Future<PhoneFile> picture({bool isWholePage = false, int maxSize = 1600});
+  ///
+  /// [part] is a part of what is visible, in CSS pixels.
+  Future<PhoneFile> picture({
+    bool isWholePage = false,
+    int maxSize = 1600,
+    PagePart? part,
+  });
 
   /// Shows the page to the user, who does something only a person may do, such
   /// as signing in, and completes when they say that they are done. Returns
@@ -98,13 +138,72 @@ abstract interface class WebView {
   });
 
   /// Questions a page asks with a dialog, downloads, new windows and refused
-  /// addresses. None of them does anything by itself.
+  /// addresses. None of them does anything by itself. A window that was asked
+  /// for has been heard of when [settled] completes.
   ///
   /// A good page can have a hundred refused parts, where the network blocks
   /// advertisements.
   Stream<WebNews> get news;
 
   Future<void> close();
+}
+
+typedef PagePart = ({double left, double top, double width, double height});
+
+/// What a page can load besides itself.
+enum PageLoads { images, fonts, styles, media, scripts }
+
+/// How a page looks to the site, and the site to the agent.
+@immutable
+final class PageDress {
+  const PageDress({
+    this.userAgent,
+    this.width = 412,
+    this.height = 860,
+    this.blocked = const {},
+  });
+
+  /// Null for that of the normal browser of the phone.
+  final String? userAgent;
+
+  /// In CSS pixels. Without effect after the user has seen the page: then it is
+  /// as large as it was for them.
+  final int width;
+  final int height;
+
+  /// What is not loaded, as far as the system can tell what something is.
+  final Set<PageLoads> blocked;
+
+  /// The same with the user agent of the normal browser.
+  PageDress get asNormal =>
+      PageDress(width: width, height: height, blocked: blocked);
+}
+
+@immutable
+final class WebCookie {
+  const WebCookie({
+    required this.name,
+    this.value = '',
+    this.domain,
+    this.path = '/',
+    this.expires,
+    this.isSecure = false,
+    this.isHttpOnly = false,
+  });
+
+  final String name;
+  final String value;
+
+  /// Null for the host of the page alone.
+  final String? domain;
+  final String path;
+
+  /// Null when it goes with the browser, or when the system does not say.
+  final DateTime? expires;
+  final bool isSecure;
+
+  /// Whether it is hidden from the scripts of the page.
+  final bool isHttpOnly;
 }
 
 enum WebNewsKind { dialog, download, window, refused, crashed }

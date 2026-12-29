@@ -228,6 +228,51 @@ void main() {
       ('browser_snapshot', {}),
       ('browser_scroll', {'direction': 'down'}),
       ('browser_back', {}),
+      ('browser_back', {'direction': 'forward'}),
+      ('browser_type', {'ref': 'e1', 'key': 'Tab'}),
+      ('browser_wait', {'text': 'Ωμέγα'}),
+      ('browser_tabs', {'action': 'list'}),
+      ('browser_tabs', {'action': 'view', 'user_agent': 'Special/1'}),
+      (
+        'browser_tabs',
+        {
+          'action': 'place',
+          'site': 'example.org',
+          'latitude': 1.5,
+          'longitude': 2.5,
+        },
+      ),
+      for (final action in ['run', 'on_open'])
+        (
+          'browser_script',
+          {'action': action, 'site': 'example.org', 'script': long},
+        ),
+      for (final action in ['read', 'set', 'delete'])
+        for (final where in ['cookies', 'storage'])
+          (
+            'browser_script',
+            {
+              'action': action,
+              'site': 'example.org',
+              'where': where,
+              'name': 'Ωμέγα',
+              'value': 'Ω',
+              'domain': 'example.org',
+              'days': 3,
+            },
+          ),
+      ('browser_script', {'action': 'read', 'site': 'example.org'}),
+      (
+        'browser_act',
+        {
+          'action': 'sign_in',
+          'site': 'example.org',
+          'steps': [
+            {'ref': 'e1', 'name': 'Ωμέγα', 'key': 'Tab'},
+            {'key': 'Tab'},
+          ],
+        },
+      ),
       ('browser_ask_user', {'reason': 'Ωμέγα'}),
       for (final action in ['act', 'commit'])
         for (final presses in [true, false])
