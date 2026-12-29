@@ -366,12 +366,13 @@ final class LocalPrompts implements PromptService, TurnHost {
     );
   }
 
-  /// A note acts with the rights of the running turn. Somebody else in a group
-  /// must not borrow those of the owner.
+  /// A note acts with the rights of the running turn. Neither somebody else in a
+  /// group nor a client that may not approve must borrow those of the owner.
   static bool _maySteer(Principal by, Principal running) =>
       by.id == running.id ||
       by.surface == Surface.app ||
-      by.surface == Surface.client;
+      by.surface == Surface.client &&
+          (by.canApprove || !running.canApprove && !running.isOwnerInGroup);
 
   @override
   Future<Admission> resolveUnknown(

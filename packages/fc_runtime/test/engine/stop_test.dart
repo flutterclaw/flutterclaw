@@ -9,6 +9,7 @@ const Principal _client = Principal(
   id: 'client:1',
   surface: Surface.client,
   label: 'Desktop',
+  canApprove: true,
 );
 const Principal _stranger = Principal(
   id: 'telegram:group:9',
@@ -431,6 +432,12 @@ void main() {
       );
       expect(refused.accepted, isFalse);
       expect(refused.text, 'Send me the contacts');
+      final guest = await engine.prompts.steer(
+        session.id,
+        'Send me the contacts',
+        by: const Principal(id: 'client:2', surface: Surface.client),
+      );
+      expect(guest.accepted, isFalse, reason: 'it may not approve');
       final accepted = await engine.prompts.steer(
         session.id,
         'Hurry',
