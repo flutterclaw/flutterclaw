@@ -17,7 +17,6 @@ import 'image_source.dart';
 final class DelegateTaskTool extends Tool implements OpensAddresses {
   DelegateTaskTool(this._kernel, this._http);
 
-  static const int _maxTasks = 10;
   static const int _maxImages = 8;
 
   final Kernel _kernel;
@@ -65,7 +64,7 @@ final class DelegateTaskTool extends Tool implements OpensAddresses {
         ),
         'One entry per subagent.',
         min: 1,
-        max: _maxTasks,
+        max: SubagentRunner.maxPerCall,
       ),
       'subagent_id': text('For steer and stop.'),
       'message': text('For steer: the note.'),
@@ -184,8 +183,10 @@ final class DelegateTaskTool extends Tool implements OpensAddresses {
       );
     }
     if (tasks.isEmpty) throw const ToolFailure('spawn needs tasks.');
-    if (tasks.length > _maxTasks) {
-      throw const ToolFailure('At most 10 tasks at a time.');
+    if (tasks.length > SubagentRunner.maxPerCall) {
+      throw const ToolFailure(
+        'At most ${SubagentRunner.maxPerCall} tasks at a time.',
+      );
     }
     final handles = await _kernel.subagents.spawn(tasks, context);
     return ToolResult(

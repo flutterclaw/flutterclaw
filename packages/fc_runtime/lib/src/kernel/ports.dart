@@ -168,6 +168,9 @@ final class SubagentHandle {
 /// A subagent works in the background; its result comes back to the parent
 /// session as a hidden prompt, which starts a new turn there.
 abstract interface class SubagentRunner {
+  /// Most tasks that one call may start.
+  static const int maxPerCall = 8;
+
   /// Starts [tasks]. Those beyond the limit of parallel subagents wait.
   Future<List<SubagentHandle>> spawn(
     List<SubagentTask> tasks,

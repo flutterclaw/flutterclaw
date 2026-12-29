@@ -28,7 +28,6 @@ final Logger _log = Logger('fc.engine.subagents');
 final class LocalSubagents implements SubagentRunner {
   LocalSubagents(this._kernel);
 
-  static const int _maxTasks = 8;
   static const int _maxReport = 30000;
 
   final Kernel _kernel;
@@ -65,8 +64,11 @@ final class LocalSubagents implements SubagentRunner {
     if (parentId == null) {
       throw invalid('session_id', 'Subagents need a conversation.');
     }
-    if (tasks.isEmpty || tasks.length > _maxTasks) {
-      throw invalid('tasks', 'Give between 1 and $_maxTasks tasks.');
+    if (tasks.isEmpty || tasks.length > SubagentRunner.maxPerCall) {
+      throw invalid(
+        'tasks',
+        'Give between 1 and $SubagentRunner.maxPerCall tasks.',
+      );
     }
     if (tasks.any((task) => task.goal.trim().isEmpty)) {
       throw invalid('goal', 'A task needs a goal.');

@@ -430,6 +430,17 @@ void main() {
       expect(fixture.subagents.stopped, [id]);
     });
 
+    test('offers no more tasks than can be started', () async {
+      final result = await call('delegate_task', {
+        'tasks': [
+          for (var i = 0; i < 9; i++) {'goal': 'Task $i'},
+        ],
+      });
+      expect(result.isError, isTrue);
+      expect(result.text, contains('At most 8 tasks'));
+      expect(fixture.subagents.spawned, isEmpty);
+    });
+
     test('cannot touch the subagents of another conversation', () async {
       final started = await call('delegate_task', {
         'tasks': [

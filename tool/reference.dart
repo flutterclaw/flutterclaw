@@ -30,6 +30,7 @@ const _onlyFull = {'notifications', 'process', 'screen', 'terminal'};
 /// Phone tools say it.
 const _otherCalls = {
   'agent_manage': [ToolRisk.read, ToolRisk.control],
+  'cronjob_manage': [ToolRisk.read, ToolRisk.outbound, ToolRisk.control],
   'http_request': [ToolRisk.read],
   'nodes': [ToolRisk.read, ToolRisk.outbound],
   'send_message': [ToolRisk.read],
