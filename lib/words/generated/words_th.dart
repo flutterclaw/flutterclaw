@@ -7398,9 +7398,6 @@ class WordsTh extends Words {
   String get lendingEveryAgent => 'เอเจนต์ทั้งหมดของเครื่องนั้น';
 
   @override
-  String get lendingAddMachine => 'เชื่อมต่อเครื่อง';
-
-  @override
   String get lendingHistory => 'ประวัติ';
 
   @override
@@ -11039,11 +11036,6 @@ class WordsTh extends Words {
   }
 
   @override
-  String serverConnectLast(String names) {
-    return 'เชื่อมต่อ $names';
-  }
-
-  @override
   String serverFacts(String first, String second) {
     return '$first · $second';
   }
@@ -13285,9 +13277,6 @@ class WordsTh extends Words {
 
   @override
   String get toolsetPhoneMore => 'นาฬิกาปลุก การแจ้งเตือน เพลง และการเปิดแอป';
-
-  @override
-  String get toolsetScreen => 'หน้าจอ';
 
   @override
   String get toolsetScreenMore => 'ดูแอปอื่นและแตะในแอปนั้นแทนคุณ';

@@ -29,6 +29,7 @@ final class PhoneSpeech implements Speech {
     required this._languages,
     required this._offline,
     required this._keepAwake,
+    this._play,
     VoicePulse? pulse,
     this._timers = Timer.new,
     this._clock = const SystemClock(),
@@ -56,6 +57,9 @@ final class PhoneSpeech implements Speech {
   /// Those it recognizes without a network. Null when it does not say.
   final Future<List<String>?> Function() _offline;
   final Future<void> Function({required bool isOn}) _keepAwake;
+
+  /// Completes when the tone was heard.
+  final Future<void> Function(CallTone tone)? _play;
   final Timer Function(Duration, void Function()) _timers;
   final Clock _clock;
 
@@ -68,6 +72,9 @@ final class PhoneSpeech implements Speech {
   Hearing? _hearing;
   Timer? _givingBack;
   bool _isInTalk = false;
+
+  /// While the last tone of a talk needs the sound of it.
+  bool _isClosingCall = false;
 
   /// While the microphone goes from one [Hearing] to the next.
   bool _isTurning = false;
@@ -88,7 +95,10 @@ final class PhoneSpeech implements Speech {
   bool get isHearing => _box.isHeld;
 
   @override
-  Future<Listening> listen({Duration? endsAfterPause}) => _ear.run(() async {
+  Future<Listening> listen({
+    Duration? endsAfterPause,
+    bool opensCall = false,
+  }) => _ear.run(() async {
     _isTurning = _box.isHeld = true;
     try {
       await _finish();
@@ -97,6 +107,7 @@ final class PhoneSpeech implements Speech {
       if (await _sound.isInCall()) {
         throw const SpeechUnavailable(SpeechObstacle.busy);
       }
+      if (opensCall) await _ring(CallTone.begun);
       await _sound.take(SoundUse.hearing);
       final hearing = Hearing(
         _recognizer,
@@ -120,6 +131,25 @@ final class PhoneSpeech implements Speech {
       if (_hearing == null) _box.isHeld = false;
     }
   });
+
+  @override
+  Future<void> closeCall() {
+    _isClosingCall = true;
+    return _ear.run(() async {
+      try {
+        await _finish();
+        if (await _sound.isInCall()) return;
+        if (await _sound.take(SoundUse.talk)) await _ring(CallTone.ended);
+      } finally {
+        _isClosingCall = false;
+        if (!_isInTalk) await _sound.release(SoundUse.talk);
+      }
+    });
+  }
+
+  Future<void> _ring(CallTone tone) async {
+    if (!await _sound.isSilent()) await _play?.call(tone);
+  }
 
   /// The words of a dictation are not lost because something else begins.
   Future<void> _finish() async {
@@ -202,9 +232,11 @@ final class PhoneSpeech implements Speech {
   set isInTalk(bool value) {
     if (_isInTalk == value) return;
     _isInTalk = value;
-    unawaited(
-      value ? _sound.take(SoundUse.talk) : _sound.release(SoundUse.talk),
-    );
+    if (value) {
+      unawaited(_sound.take(SoundUse.talk));
+    } else if (!_isClosingCall) {
+      unawaited(_sound.release(SoundUse.talk));
+    }
     unawaited(_setAwake(isOn: value));
   }
 
@@ -231,8 +263,9 @@ final class PhoneSpeech implements Speech {
     }
   }
 
-  Future<bool> _beforeSpeaking() {
+  Future<bool> _beforeSpeaking() async {
     _givingBack?.cancel();
+    await _sound.endingCall;
     return _sound.take(SoundUse.voice);
   }
 

@@ -92,7 +92,7 @@ their direct chat, see [The owner in a group](#the-owner-in-a-group).
 - A rule for an argument, such as `read_file(path=secret/*)`, looks at what a call means and
   not only at how the model wrote it: a path without links and relative to the workspace, an
   address in full, a chat by its address and by its name, each program of a command. To forbid
-  or to ask, one matching spelling is enough. To allow, what is really meant has to match, and
+  or to ask, one matching spelling is enough, and blanks around a word do not count. To allow, what is really meant has to match, and
   each item of a list.
 - A standing permission that has no effect says why on the page of its agent: such a rule is stricter, the tools are off
   for this agent, or the server has changed the tool, for which the permission was. One for a tool that no routine may

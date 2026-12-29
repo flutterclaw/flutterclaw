@@ -61,7 +61,6 @@
   "serverMessengersWhy": "Пишіть своїм агентам із застосунку, яким користуєтеся щодня.",
   "serverConnect": "Підключити месенджер",
   "serverConnectWhy": "{names} та інші",
-  "serverConnectLast": "Підключити {names}",
   "serverFacts": "{first} · {second}",
   "serverConnections": "Застосунки й комп’ютери",
   "serverLan": "Доступ із вашої мережі",

@@ -58,13 +58,15 @@ class _On extends ConsumerWidget {
   /// One harmless errand, which goes the whole way: the question, the bar, the
   /// app and the answer.
   void _try(BuildContext context, WidgetRef ref) {
-    final agent = ref
-        .read(fleetProvider)
-        .machines
-        .value
-        .where((machine) => machine.kind == MachineKind.phone)
-        .expand((machine) => machine.agents.all.value)
-        .firstOrNull;
+    // The usual one can be of another machine, which does not have these apps.
+    final phones = [
+      for (final machine in ref.read(fleetProvider).machines.value)
+        if (machine.kind == MachineKind.phone) machine,
+    ];
+    final usual = usualAgent(ref);
+    final agent = phones.any((phone) => phone.id == usual?.machineId)
+        ? usual
+        : phones.expand((phone) => phone.agents.all.value).firstOrNull;
     startChat(
       context,
       ref,

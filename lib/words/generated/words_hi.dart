@@ -7465,9 +7465,6 @@ class WordsHi extends Words {
   String get lendingEveryAgent => 'इसके सभी एजेंट';
 
   @override
-  String get lendingAddMachine => 'मशीन कनेक्ट करें';
-
-  @override
   String get lendingHistory => 'इतिहास';
 
   @override
@@ -11163,11 +11160,6 @@ class WordsHi extends Words {
   }
 
   @override
-  String serverConnectLast(String names) {
-    return '$names कनेक्ट करें';
-  }
-
-  @override
   String serverFacts(String first, String second) {
     return '$first · $second';
   }
@@ -13444,9 +13436,6 @@ class WordsHi extends Words {
 
   @override
   String get toolsetPhoneMore => 'अलार्म, नोटिफ़िकेशन, संगीत और ऐप खोलना';
-
-  @override
-  String get toolsetScreen => 'स्क्रीन';
 
   @override
   String get toolsetScreenMore => 'दूसरे ऐप देखना और आपकी जगह उनमें टैप करना';

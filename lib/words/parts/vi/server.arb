@@ -61,7 +61,6 @@
   "serverMessengersWhy": "Nhắn cho trợ lý từ ứng dụng bạn dùng hằng ngày.",
   "serverConnect": "Kết nối ứng dụng nhắn tin",
   "serverConnectWhy": "{names} và ứng dụng khác",
-  "serverConnectLast": "Kết nối {names}",
   "serverFacts": "{first} · {second}",
   "serverConnections": "Ứng dụng và máy tính",
   "serverLan": "Truy cập được trong mạng của bạn",

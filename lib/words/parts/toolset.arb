@@ -39,8 +39,6 @@
   "toolsetCameraMore": "Take photos while the app is open",
   "toolsetPhone": "This phone",
   "toolsetPhoneMore": "Alarms, notifications, music, and opening apps",
-  "toolsetScreen": "Screen",
-  "@toolsetScreen": {"description": "What an agent can use: the screen of the phone"},
   "toolsetScreenMore": "See other apps and tap in them for you",
   "toolsetNodes": "Other devices",
   "@toolsetNodes": {"description": "Other phones, tablets and computers of the user"},

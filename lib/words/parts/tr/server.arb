@@ -61,7 +61,6 @@
   "serverMessengersWhy": "Ajanlarınıza her gün kullandığınız bir uygulamadan yazın.",
   "serverConnect": "Mesajlaşma uygulaması bağla",
   "serverConnectWhy": "{names} ve diğerleri",
-  "serverConnectLast": "{names} bağla",
   "serverFacts": "{first} · {second}",
   "serverConnections": "Uygulamalar ve bilgisayarlar",
   "serverLan": "Ağınızdan ulaşılabilir",

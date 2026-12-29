@@ -7539,9 +7539,6 @@ class WordsUk extends Words {
   String get lendingEveryAgent => 'Усі агенти звідти';
 
   @override
-  String get lendingAddMachine => 'Підключити пристрій';
-
-  @override
   String get lendingHistory => 'Історія';
 
   @override
@@ -11306,11 +11303,6 @@ class WordsUk extends Words {
   }
 
   @override
-  String serverConnectLast(String names) {
-    return 'Підключити $names';
-  }
-
-  @override
   String serverFacts(String first, String second) {
     return '$first · $second';
   }
@@ -13619,9 +13611,6 @@ class WordsUk extends Words {
   @override
   String get toolsetPhoneMore =>
       'Будильники, сповіщення, музика та відкриття застосунків';
-
-  @override
-  String get toolsetScreen => 'Екран';
 
   @override
   String get toolsetScreenMore =>

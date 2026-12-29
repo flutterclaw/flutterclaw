@@ -192,15 +192,6 @@
       }
     }
   },
-  "serverConnectLast": "Connect {names}",
-  "@serverConnectLast": {
-    "description": "{names} are one or more messengers",
-    "placeholders": {
-      "names": {
-        "type": "String"
-      }
-    }
-  },
   "serverFacts": "{first} · {second}",
   "@serverFacts": {
     "description": "Two facts about one thing, such as how a messenger is and when the last message came: “Connected · 14:02”. Only the sign in between needs translation",

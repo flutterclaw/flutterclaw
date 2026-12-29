@@ -95,6 +95,15 @@ void main() {
     expect(find.textContaining('Open the clock app'), findsWidgets);
   });
 
+  testWidgets('tries it with the agent the user talks to', (tester) async {
+    final app = TestApp()..fillWithSamples();
+    final nova = app.machine.agents.all.value.last;
+    app.preferences.lastAgent.value = '${nova.machineId}/${nova.id}';
+    await app.pump(tester, at: _page, look: _tall);
+    await _tap(tester, 'Try it');
+    expect(app.preferences.lastAgent.value, '${nova.machineId}/${nova.id}');
+  });
+
   testWidgets(
     'wakes the screen of a phone that is always there, until told not to',
     (tester) async {

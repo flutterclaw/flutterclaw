@@ -352,6 +352,10 @@ chat of the talk goes into a live call. Without one it is the next turn, which i
 user is in the middle of goes on. Dictating, voice messages and *Listen* wait until the talk is over. There is one talk at
 a time: beginning another one ends it, and what was said and not sent becomes the draft.
 
+Two rising tones say that the microphone is on, and a falling one that the talk is over, for somebody with the phone at the ear. They
+are made in code (`call_tones.dart`) and played through the sound the talk holds: once each, not while media are
+silent, and the microphone is off or not listened to meanwhile.
+
 **Dictation** puts the words into the field and sends them after three seconds of silence, or with *Done*, together with what the
 field has already. Not when the user cancels, goes elsewhere or changes an earlier message, nor when something cut the sentence
 short: then the words stay in the field. With *Send what I dictate* off on the page *Voice* they always stay there to be corrected.

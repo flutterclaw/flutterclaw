@@ -46,6 +46,7 @@ void setUpSpeech() {
       languages: () async => recognized,
       offline: () async => offline,
       keepAwake: ({required isOn}) async => events.add('awake $isOn'),
+      play: (tone) async => events.add('tone ${tone.name}'),
       timers: timers.call,
       clock: timers.clock,
     );

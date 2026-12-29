@@ -20,7 +20,6 @@
   "lendingLentNote": "除了显示通知和查看电池、网络、存储空间外，它的智能体每次都会问你。可以逐项更改。",
   "lendingLentNoteHermes": "它的智能体每次都会问你。可以逐项更改。",
   "lendingEveryAgent": "它的所有智能体",
-  "lendingAddMachine": "连接主机",
   "lendingHistory": "历史记录",
   "lendingSummaryNothing": "无",
   "lendingSummaryAsks": "每次先问你",

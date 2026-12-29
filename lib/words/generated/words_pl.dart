@@ -7539,9 +7539,6 @@ class WordsPl extends Words {
   String get lendingEveryAgent => 'Wszyscy jej agenci';
 
   @override
-  String get lendingAddMachine => 'Połącz maszynę';
-
-  @override
   String get lendingHistory => 'Historia';
 
   @override
@@ -11310,11 +11307,6 @@ class WordsPl extends Words {
   }
 
   @override
-  String serverConnectLast(String names) {
-    return 'Połącz: $names';
-  }
-
-  @override
   String serverFacts(String first, String second) {
     return '$first · $second';
   }
@@ -13626,9 +13618,6 @@ class WordsPl extends Words {
   @override
   String get toolsetPhoneMore =>
       'Alarmy, powiadomienia, muzyka i otwieranie aplikacji';
-
-  @override
-  String get toolsetScreen => 'Ekran';
 
   @override
   String get toolsetScreenMore =>

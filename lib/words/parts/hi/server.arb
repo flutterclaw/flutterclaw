@@ -61,7 +61,6 @@
   "serverMessengersWhy": "रोज़ इस्तेमाल होने वाले किसी ऐप से अपने एजेंटों को लिखें।",
   "serverConnect": "मैसेजिंग ऐप कनेक्ट करें",
   "serverConnectWhy": "{names} और दूसरे",
-  "serverConnectLast": "{names} कनेक्ट करें",
   "serverFacts": "{first} · {second}",
   "serverConnections": "ऐप और कंप्यूटर",
   "serverLan": "आपके नेटवर्क में पहुँच योग्य",

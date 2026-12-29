@@ -61,7 +61,6 @@
   "serverMessengersWhy": "Écrivez à vos agents depuis une app que vous utilisez tous les jours.",
   "serverConnect": "Connecter une messagerie",
   "serverConnectWhy": "{names} et d’autres",
-  "serverConnectLast": "Connecter {names}",
   "serverFacts": "{first} · {second}",
   "serverConnections": "Apps et ordinateurs",
   "serverLan": "Joignable sur votre réseau",

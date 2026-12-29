@@ -7442,9 +7442,6 @@ class WordsVi extends Words {
   String get lendingEveryAgent => 'Mọi trợ lý trên máy này';
 
   @override
-  String get lendingAddMachine => 'Kết nối máy';
-
-  @override
   String get lendingHistory => 'Lịch sử';
 
   @override
@@ -11115,11 +11112,6 @@ class WordsVi extends Words {
   }
 
   @override
-  String serverConnectLast(String names) {
-    return 'Kết nối $names';
-  }
-
-  @override
   String serverFacts(String first, String second) {
     return '$first · $second';
   }
@@ -13374,9 +13366,6 @@ class WordsVi extends Words {
 
   @override
   String get toolsetPhoneMore => 'Báo thức, thông báo, nhạc và mở ứng dụng';
-
-  @override
-  String get toolsetScreen => 'Màn hình';
 
   @override
   String get toolsetScreenMore => 'Xem ứng dụng khác và chạm vào đó thay bạn';

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_mail/fc_mail.dart' hide MailSettings;
 
@@ -20,13 +22,19 @@ final class LocalMail implements MailService {
     this._kernel, {
     this._network = const MailNetwork(),
     this._givenLoad,
+    this._timers = Timer.new,
   });
 
   static const int _maxAccounts = 20;
 
+  /// The user looks on. Every single answer has a limit of its own, but a server
+  /// that says a little now and then would never reach it.
+  static const Duration _patience = Duration(minutes: 1);
+
   final Kernel _kernel;
   final MailNetwork _network;
   final Future<String?> Function(Uri url)? _givenLoad;
+  final Timer Function(Duration, void Function()) _timers;
   late final SafeHttp _http = SafeHttp();
   late final MailSettings _settings = MailSettings(_kernel);
   final CancelToken _life = CancelToken();
@@ -66,7 +74,25 @@ final class LocalMail implements MailService {
       _settings.find(id) ?? (throw notFound('id', 'No email account "$id".'));
 
   @override
-  Future<MailAccount> connect(MailSignUp entered) async {
+  Future<MailAccount> connect(MailSignUp entered) =>
+      _limited((limit) => _connect(entered, limit));
+
+  /// Runs [work] until it takes too long.
+  Future<T> _limited<T>(Future<T> Function(CancelToken limit) work) async {
+    final limit = _life.child();
+    final timer = _timers(_patience, limit.cancel);
+    try {
+      return await work(limit);
+    } on CancelledException {
+      if (_life.isCancelled) rethrow;
+      throw _refusalOf(const MailFault(MailProblem.noAnswer));
+    } finally {
+      timer.cancel();
+      limit.dispose();
+    }
+  }
+
+  Future<MailAccount> _connect(MailSignUp entered, CancelToken limit) async {
     final address = entered.address.trim();
     if (!MailAddress.isUsable(address)) {
       throw invalid('address', 'This is not an email address.');
@@ -77,7 +103,7 @@ final class LocalMail implements MailService {
     if (known == null && _settings.accounts.length >= _maxAccounts) {
       throw invalid('address', 'At most $_maxAccounts email accounts.');
     }
-    final found = await _serversOf(entered, address, known);
+    final found = await _serversOf(entered, address, known, limit);
     final id =
         known?.id ??
         uniqueId(
@@ -98,7 +124,7 @@ final class LocalMail implements MailService {
       known,
       accountWith(found.imapUsers.first),
     );
-    final account = accountWith(await _tryAll(found, password));
+    final account = accountWith(await _tryAll(found, password, limit));
     // First the password: an account without one would look like it needs help.
     await _settings.store(account, password);
     try {
@@ -120,6 +146,7 @@ final class LocalMail implements MailService {
     MailSignUp entered,
     String address,
     MailAccount? known,
+    CancelToken limit,
   ) async {
     final MailSignUp(:imap, :smtp, :user) = entered;
     final hosts = [?imap?.host, ?smtp?.host];
@@ -154,8 +181,9 @@ final class LocalMail implements MailService {
     _throwWhenOffline(null);
     final found = await findServers(
       address,
-      _givenLoad ?? (url) => loadSettings(url, _http, _life),
+      _givenLoad ?? (url) => loadSettings(url, _http, limit),
     );
+    limit.throwIfCancelled();
     if (found == null) throw _refusalOf(const MailFault(MailProblem.notFound));
     return user == null
         ? found
@@ -198,7 +226,11 @@ final class LocalMail implements MailService {
   }
 
   /// Signs in for reading and for sending. Returns the name that let it read.
-  Future<String> _tryAll(FoundServers found, String password) async {
+  Future<String> _tryAll(
+    FoundServers found,
+    String password,
+    CancelToken limit,
+  ) async {
     _throwWhenOffline(found.imap.host);
     String? user;
     for (final (index, name) in found.imapUsers.indexed) {
@@ -207,7 +239,7 @@ final class LocalMail implements MailService {
           found.imap,
           user: name,
           password: password,
-          cancel: _life,
+          cancel: limit,
           network: _network,
         );
         try {
@@ -228,7 +260,7 @@ final class LocalMail implements MailService {
         found.smtp,
         user: found.smtpUser,
         password: password,
-        cancel: _life,
+        cancel: limit,
         network: _network,
       );
       await session.close();
@@ -281,7 +313,9 @@ final class LocalMail implements MailService {
       throw invalid('password', 'The password is missing.');
     }
     try {
-      await _tryAll(_serversOfAccount(account), password);
+      await _limited(
+        (limit) => _tryAll(_serversOfAccount(account), password, limit),
+      );
       _note(id, null);
     } on RuntimeRefusal catch (refusal) {
       _note(id, MailFault.of(refusal));

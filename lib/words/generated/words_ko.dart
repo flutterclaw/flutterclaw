@@ -7286,9 +7286,6 @@ class WordsKo extends Words {
   String get lendingEveryAgent => '모든 에이전트';
 
   @override
-  String get lendingAddMachine => '머신 연결';
-
-  @override
   String get lendingHistory => '기록';
 
   @override
@@ -10852,11 +10849,6 @@ class WordsKo extends Words {
   }
 
   @override
-  String serverConnectLast(String names) {
-    return '$names 연결';
-  }
-
-  @override
   String serverFacts(String first, String second) {
     return '$first · $second';
   }
@@ -13043,9 +13035,6 @@ class WordsKo extends Words {
 
   @override
   String get toolsetPhoneMore => '알람, 알림, 음악, 앱 열기';
-
-  @override
-  String get toolsetScreen => '화면';
 
   @override
   String get toolsetScreenMore => '다른 앱의 화면을 보고 대신 탭하기';

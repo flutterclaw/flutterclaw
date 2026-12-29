@@ -111,6 +111,7 @@ final class ToolRules {
             ? meant.isNotEmpty &&
                   meant.every((item) => item.any(condition.pattern.matches))
             : written
+                  .followedBy(_itemsOf(_trimmed(arguments[condition.argument])))
                   .followedBy(meant.expand((item) => item))
                   .any(condition.pattern.matches);
         if (!matches) continue;
@@ -126,6 +127,17 @@ final class ToolRules {
     for (final item in value is List<Object?> ? value : [value])
       item is String ? item : canonicalJson(item),
   ];
+
+  /// Tools take no notice of blanks around a word, so none may hide what is
+  /// forbidden.
+  static Object? _trimmed(Object? value) => switch (value) {
+    final String text => text.trim(),
+    final List<Object?> list => [for (final item in list) _trimmed(item)],
+    final Map<Object?, Object?> map => {
+      for (final MapEntry(:key, :value) in map.entries) '$key': _trimmed(value),
+    },
+    _ => value,
+  };
 
   /// Whether some call of [tool] may be allowed by a rule.
   bool mayAllow(ToolDescriptor tool) => _rules.any(

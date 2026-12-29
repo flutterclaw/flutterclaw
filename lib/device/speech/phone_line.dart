@@ -9,6 +9,7 @@ import 'package:logging/logging.dart';
 import '../../app/services/call_line.dart';
 import '../../app/services/speech.dart';
 import '../error_kind.dart';
+import 'call_tones.dart';
 import 'sound.dart';
 import 'sound_level.dart';
 
@@ -22,6 +23,7 @@ final class PhoneLine implements CallLine {
     required this._silence,
     required this._keepAwake,
     this._clock = const SystemClock(),
+    this._timers = Timer.new,
     this._repeat = Timer.periodic,
   });
 
@@ -32,6 +34,7 @@ final class PhoneLine implements CallLine {
   final Future<void> Function() _silence;
   final Future<void> Function({required bool isOn}) _keepAwake;
   final Clock _clock;
+  final Timer Function(Duration, void Function()) _timers;
   final Timer Function(Duration, void Function(Timer)) _repeat;
   final Mutex _mutex = Mutex();
   _OpenLine? _open;
@@ -93,6 +96,12 @@ final class _OpenLine implements OpenLine {
   bool _isMuted = false;
   bool _isOver = false;
 
+  /// While a tone is heard, which the model would take for the user.
+  Future<void>? _ringing;
+
+  /// So late the last of a tone is heard, on slow phones and in headphones.
+  static const Duration _late = Duration(milliseconds: 250);
+
   @override
   Stream<Uint8List> get heard => _heard.stream;
 
@@ -116,7 +125,7 @@ final class _OpenLine implements OpenLine {
     if (_isOver) return;
     switch (event) {
       case LineHeard(:final pcm):
-        if (_isMuted) return;
+        if (_isMuted || _ringing != null) return;
         heardLevel.value = loudnessOf(pcm);
         _heard.add(pcm);
       case LineQuiet():
@@ -149,6 +158,25 @@ final class _OpenLine implements OpenLine {
   }
 
   @override
+  void ring(CallTone tone) {
+    if (_isOver) return;
+    hush();
+    heardLevel.value = 0;
+    late final Future<void> mine;
+    mine = _ringing = _ring(tone).whenComplete(() {
+      if (identical(_ringing, mine)) _ringing = null;
+    });
+  }
+
+  Future<void> _ring(CallTone tone) async {
+    if (await _phone._sound.isSilent()) return;
+    final end = Completer<void>();
+    _phone._timers(lengthOf(tone) + _late, end.complete);
+    await PhoneLine._wish(() => _phone._native.play(samplesOf(tone)));
+    await end.future;
+  }
+
+  @override
   void hush() {
     if (_isOver) return;
     isPlaying.value = false;
@@ -168,11 +196,10 @@ final class _OpenLine implements OpenLine {
   Future<void> close() => _end();
 
   Future<void>? _ending;
-  Future<void> _end() => _ending ??= _close();
+  Future<void> _end() => _ending ??= _phone._sound.endingCall = _close();
 
   Future<void> _close() async {
     _isOver = true;
-    if (identical(_phone._open, this)) _phone._open = null;
     for (final subscription in _subscriptions) {
       unawaited(subscription.cancel());
     }
@@ -180,9 +207,12 @@ final class _OpenLine implements OpenLine {
     heardLevel.value = 0;
     playedLevel.clear();
     unawaited(_heard.close());
+    // Nobody hears the last tone when something else has the sound.
+    if (!_broken.isCompleted) await _ringing;
     _phone._sound.isCalling = false;
     await PhoneLine._wish(_phone._native.stop);
     await _phone._setAwake(isOn: false);
     await _phone._sound.release(SoundUse.call);
+    if (identical(_phone._open, this)) _phone._open = null;
   }
 }

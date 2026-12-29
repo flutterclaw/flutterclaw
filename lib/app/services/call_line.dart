@@ -23,7 +23,11 @@ abstract interface class OpenLine {
   /// Plays [pcm], of 24000 samples per second, after everything given before.
   void play(Uint8List pcm);
 
-  /// Whether something of it is still to be heard.
+  /// Plays [tone] in place of what was not played yet. The microphone hears
+  /// nothing meanwhile, and [close] waits for the end of it.
+  void ring(CallTone tone);
+
+  /// Whether something of what [play] was given is still to be heard.
   Live<bool> get isPlaying;
 
   /// Loudness of what is played, from 0 to 1.

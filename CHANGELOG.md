@@ -80,7 +80,7 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   call: the model hears and speaks by itself, and you can interrupt it. It uses the tools of the agent, asks for permission on a
   card, writes what was said into the chat, and goes on while the phone is locked. A talk can be made small: a strip at the top shows
   who speaks and has *Mute* and *End*, while you scroll, open other chats, add pictures or write to the agent, who answers
-  aloud. What both say appears in the chat at once.
+  aloud. What both say appears in the chat at once. A tone tells you when a talk begins and when it ends.
 - **Pictures, files and voice notes** with every model: attach them, or paste a picture or a file that you copied in another
   app. What a model cannot hear is written down first, by one of your accounts or on the phone. Agents read PDF and Office
   files, up to ten PDF files at once, and make pictures with OpenAI, Gemini, OpenRouter, xAI or a server with the interface of OpenAI.

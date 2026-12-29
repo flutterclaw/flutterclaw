@@ -61,7 +61,6 @@
   "serverMessengersWhy": "ส่งข้อความถึงเอเจนต์ของคุณจากแอปที่คุณใช้ทุกวัน",
   "serverConnect": "เชื่อมต่อแอปส่งข้อความ",
   "serverConnectWhy": "{names} และอื่น ๆ",
-  "serverConnectLast": "เชื่อมต่อ {names}",
   "serverFacts": "{first} · {second}",
   "serverConnections": "แอปและคอมพิวเตอร์",
   "serverLan": "เข้าถึงได้ในเครือข่ายของคุณ",

@@ -20,7 +20,6 @@
   "lendingLentNote": "इसके एजेंट हर बार आपसे पूछते हैं, सिवाय नोटिफ़िकेशन दिखाने या बैटरी, नेटवर्क और स्टोरेज देखने के। आप हर चीज़ के लिए इसे बदल सकते हैं।",
   "lendingLentNoteHermes": "इसके एजेंट हर बार आपसे पूछते हैं। आप हर चीज़ के लिए इसे बदल सकते हैं।",
   "lendingEveryAgent": "इसके सभी एजेंट",
-  "lendingAddMachine": "मशीन कनेक्ट करें",
   "lendingHistory": "इतिहास",
   "lendingSummaryNothing": "कुछ नहीं",
   "lendingSummaryAsks": "सिर्फ़ आपसे पूछकर",

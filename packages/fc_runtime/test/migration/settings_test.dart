@@ -508,20 +508,13 @@ void main() {
       'edit_file': ['patch'],
       'write_file': ['patch', 'write_file'],
       'web_browse': ['web_extract', 'browser_navigate', 'browser_act'],
-      'camera_take_photo': ['camera'],
-      'scan_qr': ['camera'],
-      'pick_image_to_workspace': ['camera', 'files_from_user'],
+      'pick_image_to_workspace': ['files_from_user'],
       'get_location': ['location'],
-      'get_health_data': ['health', 'activity'],
-      'contacts_search': ['contacts'],
-      'calendar_create_event': ['calendar'],
-      'clipboard_read': ['clipboard'],
+      'health_status': ['health', 'activity'],
+      'ui_screenshot': ['screen'],
       'send_notification': ['notify'],
       'http_request': ['http_request', 'web_download'],
-      'skill_install': ['skill_hub'],
-      'web_image_search': ['web_search'],
       'share_content': ['share', 'compose'],
-      'media_play': ['media'],
       'run_shortcut': ['run_shortcut'],
       'device_status': ['phone_status'],
       'open_external_uri': ['open'],
@@ -530,7 +523,6 @@ void main() {
       'schedule_reminder': ['notify', 'reminders', 'alarm'],
       'pdf': ['pdf'],
       'mcp_a__b_read.all': ['mcp_a_b_read_all'],
-      'mcp_server_add': ['mcp_manage'],
     };
     for (final MapEntry(key: old, value: names) in successors.entries) {
       final phone = UpdatedPhone()
@@ -561,6 +553,131 @@ void main() {
       }
     }
   });
+
+  test(
+    'one small tool that was turned off takes no whole tool along',
+    () async {
+      JsonMap steps(String action) => {
+        'action': 'do',
+        'steps': [
+          {'action': 'tap', 'element': 1},
+          {'action': action, 'text': 'x'},
+        ],
+      };
+      final all = <String, (String, List<JsonMap> off, List<JsonMap> on)>{
+        'camera_record_video': (
+          'camera',
+          [
+            {'action': 'take', 'video': true},
+            {'action': 'take', 'video': 'true'},
+          ],
+          [
+            {'action': 'take'},
+            {'action': 'scan'},
+          ],
+        ),
+        'camera_take_photo': (
+          'camera',
+          [
+            {'action': 'take'},
+            {'action': ' snap'},
+          ],
+          [
+            {'action': 'pick'},
+          ],
+        ),
+        'calendar_create_event': (
+          'calendar',
+          [
+            {'action': 'create'},
+            {'action': 'update'},
+          ],
+          [
+            {'action': 'events'},
+          ],
+        ),
+        'clipboard_read': (
+          'clipboard',
+          [
+            {'action': 'read'},
+          ],
+          [
+            {'action': 'write', 'text': 'read'},
+          ],
+        ),
+        'skill_remove': (
+          'skill_manage',
+          [
+            {
+              'operations': [
+                {'name': 'a', 'action': 'delete'},
+              ],
+            },
+          ],
+          [
+            {
+              'operations': [
+                {'name': 'delete', 'action': 'create'},
+              ],
+            },
+          ],
+        ),
+        'ui_type_text': (
+          'screen',
+          [
+            {'action': 'type', 'text': 'x'},
+            steps('type'),
+            steps(' type '),
+          ],
+          [
+            {'action': 'tap', 'element': 1},
+            {'action': 'look', 'picture': true},
+            steps('swipe'),
+          ],
+        ),
+        'ui_batch_actions': (
+          'screen',
+          [steps('wait')],
+          [
+            {'action': 'type', 'text': 'x'},
+          ],
+        ),
+        'media_control': (
+          'media',
+          [
+            {'action': 'volume'},
+          ],
+          [
+            {'action': 'play', 'path': 'a.mp3'},
+          ],
+        ),
+      };
+      for (final MapEntry(key: old, value: (name, off, on)) in all.entries) {
+        final phone = UpdatedPhone()
+          ..legacy.config({
+            'tools': {
+              'disabled': [old],
+            },
+          });
+        await phone.migrate();
+        final runtime = await phone.open();
+        final rules = ToolRules.parse(runtime.config.value('approvals.tools'));
+        final tool = ToolDescriptor(
+          name: name,
+          description: '',
+          parameters: const {},
+          toolset: name,
+        );
+        expect(rules.effectOn(tool), isNull, reason: old);
+        for (final call in off) {
+          expect(rules.effectOn(tool, call), RuleEffect.deny, reason: '$call');
+        }
+        for (final call in on) {
+          expect(rules.effectOn(tool, call), isNull, reason: '$old: $call');
+        }
+      }
+    },
+  );
 
   test('email accounts keep their servers and passwords', () async {
     final phone = UpdatedPhone();
@@ -606,6 +723,9 @@ void main() {
       noticesOf(report, MigrationNoticeKind.mailAccountUnusable).single.values,
       {'account': 'odd@example.com'},
     );
-    expect(runtime.config.value('approvals.tools'), {'email': 'deny'});
+    expect(runtime.config.value('approvals.tools'), {
+      'email(action=read)': 'deny',
+      'email(action=search)': 'deny',
+    });
   });
 }

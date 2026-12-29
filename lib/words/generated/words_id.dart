@@ -7461,9 +7461,6 @@ class WordsId extends Words {
   String get lendingEveryAgent => 'Semua agennya';
 
   @override
-  String get lendingAddMachine => 'Hubungkan mesin';
-
-  @override
   String get lendingHistory => 'Riwayat';
 
   @override
@@ -11146,11 +11143,6 @@ class WordsId extends Words {
   }
 
   @override
-  String serverConnectLast(String names) {
-    return 'Hubungkan $names';
-  }
-
-  @override
   String serverFacts(String first, String second) {
     return '$first · $second';
   }
@@ -13421,9 +13413,6 @@ class WordsId extends Words {
   @override
   String get toolsetPhoneMore =>
       'Alarm, notifikasi, musik, dan membuka aplikasi';
-
-  @override
-  String get toolsetScreen => 'Layar';
 
   @override
   String get toolsetScreenMore =>

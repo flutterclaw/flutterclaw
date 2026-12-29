@@ -72,6 +72,7 @@ final class FakeSpeech implements Speech {
   SpeechObstacle? obstacle;
   FakeListening? listening;
   final List<String> said = [];
+  final List<CallTone> tones = [];
 
   /// Completes what is being read. Null reads in no time.
   Completer<void>? reading;
@@ -109,12 +110,19 @@ final class FakeSpeech implements Speech {
   final ValueNotifier<double> voiceLevel = ValueNotifier(0);
 
   @override
-  Future<Listening> listen({Duration? endsAfterPause}) async {
+  Future<Listening> listen({
+    Duration? endsAfterPause,
+    bool opensCall = false,
+  }) async {
     if (starting case final starting?) await starting.future;
     if (obstacle case final obstacle?) throw SpeechUnavailable(obstacle);
+    if (opensCall) tones.add(CallTone.begun);
     listenings++;
     return listening = FakeListening();
   }
+
+  @override
+  Future<void> closeCall() async => tones.add(CallTone.ended);
 
   @override
   Future<void> say(String text) async {

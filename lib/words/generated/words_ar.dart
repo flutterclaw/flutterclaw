@@ -7532,9 +7532,6 @@ class WordsAr extends Words {
   String get lendingEveryAgent => 'كل وكلائه';
 
   @override
-  String get lendingAddMachine => 'ربط جهاز';
-
-  @override
   String get lendingHistory => 'السجل';
 
   @override
@@ -11316,11 +11313,6 @@ class WordsAr extends Words {
   }
 
   @override
-  String serverConnectLast(String names) {
-    return 'ربط $names';
-  }
-
-  @override
   String serverFacts(String first, String second) {
     return '$first · $second';
   }
@@ -13638,9 +13630,6 @@ class WordsAr extends Words {
 
   @override
   String get toolsetPhoneMore => 'المنبهات والإشعارات والموسيقى وفتح التطبيقات';
-
-  @override
-  String get toolsetScreen => 'الشاشة';
 
   @override
   String get toolsetScreenMore =>

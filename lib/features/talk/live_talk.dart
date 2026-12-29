@@ -135,6 +135,7 @@ final class LiveTalk implements Talking {
   void _onBegun(PhoneCall call, OpenLine line) {
     _call = call;
     _step = CallPhase.talking;
+    if (!_isAway) line.ring(CallTone.begun);
     if (call.chatId != _chatId) _moveTo(call.chatId);
     _ofCall
       ..add(
@@ -220,6 +221,7 @@ final class LiveTalk implements Talking {
       unawaited(subscription.cancel());
     }
     _ofCall.clear();
+    if (_call != null && !_isAway) _sound?.ring(CallTone.ended);
     unawaited(_call?.end());
     unawaited(_sound?.close());
     _call = _sound = null;

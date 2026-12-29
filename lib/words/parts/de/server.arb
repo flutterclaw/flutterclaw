@@ -61,7 +61,6 @@
   "serverMessengersWhy": "Schreibe deinen Agenten aus einer App, die du jeden Tag nutzt.",
   "serverConnect": "Messenger verbinden",
   "serverConnectWhy": "{names} und andere",
-  "serverConnectLast": "{names} verbinden",
   "serverFacts": "{first} · {second}",
   "serverConnections": "Apps und Computer",
   "serverLan": "In deinem Netzwerk erreichbar",

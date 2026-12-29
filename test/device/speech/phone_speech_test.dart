@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fc_core/fc_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/services/speech.dart';
@@ -30,6 +32,40 @@ void main() {
     expect(await speech.writesDown(), isTrue);
     offline = const [];
     expect(await speech.writesDown(), isFalse);
+  });
+
+  group('The tones of a talk', () {
+    test('before the microphone is on, and after it is off', () async {
+      speech.isInTalk = true;
+      final listening = await speech.listen(opensCall: true);
+      expect(events, ['awake true', 'tone begun']);
+      unawaited(listening.cancel());
+      unawaited(speech.closeCall());
+      speech.isInTalk = false;
+      await timers.elapse(const Duration(seconds: 1));
+      expect(events.last, 'tone ended');
+      expect(session.calls.last, 'back');
+      expect(session.calls.where((call) => call == 'back'), hasLength(1));
+    });
+
+    test('not when media are silent or the user is on the phone', () async {
+      session.isQuiet = true;
+      await (await speech.listen(opensCall: true)).cancel();
+      session
+        ..isQuiet = false
+        ..hasCall = true;
+      await speech.closeCall();
+      expect(events, isEmpty);
+    });
+
+    test('not without a microphone', () async {
+      recognizer.obstacle = SpeechObstacle.notAllowed;
+      await expectLater(
+        speech.listen(opensCall: true),
+        unavailable(SpeechObstacle.notAllowed),
+      );
+      expect(events, isEmpty);
+    });
   });
 
   group('Reading aloud', () {
