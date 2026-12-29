@@ -104,6 +104,10 @@ abstract interface class PageListener {
   /// system may show the question; otherwise the answer is Cancel.
   bool onDialog(String text);
 
+  /// The answer to a `prompt` that is one of our scripts and not of the page. Null
+  /// for all others, which are for [onDialog].
+  String? answerTo(String question);
+
   /// Whether the user may choose files for the page now.
   bool onFileChooser();
 

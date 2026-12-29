@@ -33,11 +33,17 @@ abstract interface class WebViews {
   /// the place or the clipboard is refused, and it can load no files and no
   /// content providers of this phone.
   ///
+  /// Every `prompt` of the page goes to [answers] before anybody else hears of
+  /// it, and the page waits for that. What it returns is the answer. Null leaves
+  /// it a question of the page. This is how scripts of ours can ask something
+  /// that only one page of all may do.
+  ///
   /// To the sites the page is the normal browser of the phone.
   Future<WebView> open({
     required Future<bool> Function(Uri address) allows,
     required Uri proxy,
     Set<String> homeHosts = const {},
+    String? Function(String question)? answers,
   });
 
   /// Emits when the system is short of memory. Broadcast.

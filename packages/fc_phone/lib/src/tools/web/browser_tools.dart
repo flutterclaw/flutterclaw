@@ -190,10 +190,7 @@ sealed class BrowserTool extends PhoneTool {
     BrowserPage? made;
     try {
       final tab = made = await _open(request, isNew: true);
-      await tab.alone(() async {
-        await tab.go(address, request.cancel);
-        await _pages.arrived(conversation, tab);
-      });
+      await tab.alone(() => tab.go(address, request.cancel));
       final now = _pages.tabsOf(conversation).current.number;
       return [
         ...page.takeTidings(),
@@ -239,8 +236,6 @@ sealed class BrowserTool extends PhoneTool {
       } on PhoneToolError catch (error) {
         // It may quote the page as well.
         return ToolResult.error(error.message);
-      } finally {
-        await _pages.arrived(_conversation(request), page);
       }
     }),
   );

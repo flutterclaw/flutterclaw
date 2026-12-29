@@ -111,7 +111,7 @@ final class TestPhone {
       oldVersion: OldVersion(
         directory: '${root.path}/old',
         readSecret: readOldSecret ?? (_) async => null,
-        deleteSecrets: () async => deletedOldSecrets++,
+        deleteSecrets: ({keepsSignIns = false}) async => deletedOldSecrets++,
       ),
     );
     final starting = Starting(

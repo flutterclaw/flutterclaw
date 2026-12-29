@@ -12742,6 +12742,14 @@ class WordsIt extends Words {
       'Gli agenti e le chat della versione 1 non sono stati trasferiti. Dopo questa operazione sono persi per sempre.';
 
   @override
+  String get settingsStorageOldSignInsTitle =>
+      'Gli accessi salvati sono ancora qui';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      'Gli accessi che i tuoi agenti avevano salvato nel browser della versione 1 non si sono ancora potuti trasferire, quindi non sono stati eliminati. Tutto il resto è stato eliminato. Riavvia il telefono e riprova.';
+
+  @override
   String settingsStorageOldText(String size) {
     return 'Si liberano $size. Ciò che non è stato possibile trasferire è perso per sempre e la vecchia versione dell’app non potrà più leggere i tuoi dati.';
   }

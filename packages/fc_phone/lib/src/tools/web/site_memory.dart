@@ -1,11 +1,7 @@
 import '../../phone/sign_ins.dart';
 
-/// What `localStorage` of a site gets when it is opened next. The [script] does
-/// it, and leaves [mark] in the session of the tab.
-typedef WaitingStorage = ({String mark, String script});
-
-/// The sites a conversation has had open, and what waits for them there. It
-/// outlasts the pages, which are closed after a while without use.
+/// The sites a conversation has had open. It outlasts the pages, which are
+/// closed after a while without use.
 final class SiteMemory {
   /// A task goes to a few sites, and a site has a few paths with cookies of
   /// their own.
@@ -14,7 +10,6 @@ final class SiteMemory {
 
   /// Paths by site, the least recently visited first.
   final Map<String, Set<String>> _visited = {};
-  final Map<String, WaitingStorage> waiting = {};
 
   List<String> get sites => [..._visited.keys];
 

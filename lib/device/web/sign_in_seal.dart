@@ -55,7 +55,10 @@ final int startLength = _mark.length + 4;
 /// without a seal. With another key it is mostly not even text.
 Future<JsonMap> openOldSignIns(List<int> key, String file) async {
   final bytes = base64Decode(file.trim());
-  if (bytes.length < 32) throw const FormatException('Too short');
+  // The cipher has blocks of 16 bytes, and calls anything else our mistake.
+  if (bytes.length < 32 || bytes.length % 16 != 0) {
+    throw const FormatException('Too short');
+  }
   return _jsonIn(
     await AesCbc.with256bits(macAlgorithm: MacAlgorithm.empty).decrypt(
       SecretBox(

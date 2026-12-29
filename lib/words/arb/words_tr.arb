@@ -3363,6 +3363,8 @@
   "settingsStorageOldMoveText": "Şu anda burada olan ajanların, sohbetlerin, anahtarların ve ayarların yerini alır. Onları korumak istiyorsanız önce yedek alın.",
   "settingsStorageOldWhatsApp": "Eski WhatsApp bağlantınızın anahtarları da onunla birlikte silinir. WhatsApp burada henüz çalışmıyorsa yeniden bağlamanız gerekir.",
   "settingsStorageOldLoseText": "1. sürümdeki ajanlarınız ve sohbetleriniz taşınmadı. Bunun ardından kalıcı olarak kaybolurlar.",
+  "settingsStorageOldSignInsTitle": "Kayıtlı oturumlar hâlâ burada",
+  "settingsStorageOldSignIns": "Ajanlarınızın 1. sürümün tarayıcısında kaydettiği oturumlar henüz taşınamadı, bu yüzden silinmedi. Geri kalan her şey silindi. Telefonunuzu yeniden başlatıp tekrar deneyin.",
   "settingsStorageOldText": "Bu, {size} yer açar. Taşınamayanlar kalıcı olarak kaybolur ve uygulamanın eski sürümü verilerinizi artık okuyamaz.",
   "settingsStorageDamaged": "Hasarlı sohbetler",
   "settingsStorageDamagedText": "Sohbetlerinizin ve rutinlerinizin dosyası okunamadı, bu yüzden ajanlarınız boş bir dosyayla başladı. Yedeğiniz varsa geri yükleyin. Yoksa veritabanlarından anlayan biri bu dosyadan sohbetleri çıkarabilir. Artık gerekmediğinde silin.",

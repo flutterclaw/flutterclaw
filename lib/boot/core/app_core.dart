@@ -277,6 +277,7 @@ final class AppCore {
       version: version,
       guard: _guard,
       forgetRest: _forgetEverything,
+      takeSignIns: parts.settle,
     );
     phone = NodePhone(
       start: start.call,

@@ -10,8 +10,9 @@ final Logger _log = Logger('app.secrets');
 /// dot in them, or begin in another way.
 const List<String> oldPrefixes = ['api_key_', 'secret_'];
 
-/// Deletes the secrets of version 1, whose names nobody has written down.
-Future<void> emptyOldKeychain() async {
+/// Deletes the secrets of version 1, whose names nobody has written down. The
+/// key of its browser profiles stays while [keepsSignIns].
+Future<void> emptyOldKeychain({bool keepsSignIns = false}) async {
   const storage = FlutterSecureStorage(
     // Deleting nothing that merely cannot be read now.
     aOptions: AndroidOptions(resetOnError: false),
@@ -19,7 +20,8 @@ Future<void> emptyOldKeychain() async {
   try {
     final all = await storage.readAll();
     for (final name in all.keys.toList()) {
-      if (oldPrefixes.any(name.startsWith) || name == OldSignIns.keyName) {
+      if (oldPrefixes.any(name.startsWith) ||
+          name == OldSignIns.keyName && !keepsSignIns) {
         await storage.delete(key: name);
       }
     }

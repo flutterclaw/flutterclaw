@@ -12793,6 +12793,14 @@ class WordsPt extends Words {
       'Seus agentes e conversas da versão 1 não foram trazidos. Depois disso, eles se perdem para sempre.';
 
   @override
+  String get settingsStorageOldSignInsTitle =>
+      'Os logins salvos ainda estão aqui';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      'Os logins que seus agentes tinham salvado no navegador da versão 1 ainda não puderam ser trazidos, por isso não foram excluídos. Todo o resto foi excluído. Reinicie o celular e tente de novo.';
+
+  @override
   String settingsStorageOldText(String size) {
     return 'Isso libera $size. O que não pôde ser trazido se perde para sempre, e a versão antiga do app não consegue mais ler seus dados.';
   }

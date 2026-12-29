@@ -69,7 +69,15 @@ async function open({ page: id, isolated, origin, checks, shared }) {
   page.on('framenavigated', (frame) => {
     if (frame === page.mainFrame()) say({ event: 'at', page: id, address: frame.url() });
   });
-  page.on('dialog', (dialog) => {
+  page.on('dialog', async (dialog) => {
+    if (dialog.type() === 'prompt') {
+      const ask = ++asks;
+      const answer = await new Promise((done) => {
+        answers.set(ask, done);
+        say({ event: 'asks', page: id, ask, text: dialog.message() });
+      });
+      return (answer === null ? dialog.dismiss() : dialog.accept(answer)).catch(() => {});
+    }
     event('dialog', dialog.message());
     dialog.dismiss().catch(() => {});
   });

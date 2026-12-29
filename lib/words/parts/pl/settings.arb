@@ -183,6 +183,8 @@
   "settingsStorageOldMoveText": "Zastąpią one agentów, czaty, klucze i ustawienia, które są tu teraz. Jeśli chcesz je zachować, najpierw utwórz kopię zapasową.",
   "settingsStorageOldWhatsApp": "Razem z tymi danymi znikną klucze starego połączenia z WhatsApp. Jeśli WhatsApp jeszcze tutaj nie działa, trzeba będzie połączyć go ponownie.",
   "settingsStorageOldLoseText": "Twoi agenci i czaty z wersji 1 nie zostali przeniesieni. Po tej operacji przepadną na zawsze.",
+  "settingsStorageOldSignInsTitle": "Zapisane logowania nadal tu są",
+  "settingsStorageOldSignIns": "Logowań, które Twoi agenci zapisali w przeglądarce wersji 1, nie udało się jeszcze przenieść, więc nie zostały usunięte. Cała reszta została usunięta. Uruchom telefon ponownie i spróbuj jeszcze raz.",
   "settingsStorageOldText": "Zwolni to {size}. To, czego nie udało się przenieść, przepadnie wtedy na zawsze, a stara wersja aplikacji nie będzie już mogła czytać Twoich danych.",
   "settingsStorageDamaged": "Uszkodzone czaty",
   "settingsStorageDamagedText": "Nie udało się odczytać pliku z czatami i rutynami, więc agenci zaczęli od pustego. Jeśli masz kopię zapasową, przywróć ją. W przeciwnym razie ktoś, kto zna się na bazach danych, może wydobyć czaty z tego pliku. Usuń go, gdy nie będzie już potrzebny.",

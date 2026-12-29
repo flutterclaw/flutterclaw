@@ -20308,6 +20308,18 @@ abstract class Words {
   /// **'Your agents and chats from version 1 have not been moved. After this, they are lost for good.'**
   String get settingsStorageOldLoseText;
 
+  /// No description provided for @settingsStorageOldSignInsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved sign-ins are still here'**
+  String get settingsStorageOldSignInsTitle;
+
+  /// After settingsStorageOldDelete. The sign-ins are those to websites, in the browser of the agents
+  ///
+  /// In en, this message translates to:
+  /// **'The sign-ins that your agents had saved in the browser of version 1 could not be moved yet, so they were not deleted. Everything else is gone. Restart your phone and try again.'**
+  String get settingsStorageOldSignIns;
+
   /// size such as 42 MB
   ///
   /// In en, this message translates to:

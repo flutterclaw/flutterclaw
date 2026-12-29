@@ -12722,6 +12722,14 @@ class WordsEs extends Words {
       'Tus agentes y chats de la versión 1 no se han traído. Después de esto se pierden para siempre.';
 
   @override
+  String get settingsStorageOldSignInsTitle =>
+      'Las sesiones guardadas siguen aquí';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      'Las sesiones que tus agentes habían guardado en el navegador de la versión 1 aún no se han podido traer, así que no se han eliminado. Todo lo demás ya no está. Reinicia el teléfono e inténtalo de nuevo.';
+
+  @override
   String settingsStorageOldText(String size) {
     return 'Se liberan $size. Lo que no se pudo traer se pierde para siempre, y la versión anterior de la app ya no podrá leer tus datos.';
   }

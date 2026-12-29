@@ -530,6 +530,31 @@ void main() {
     );
   });
 
+  testWidgets('says when the saved sign-ins of the browser are left', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      const StorageSpot(),
+      arrange: (app) => app.thisPhone.storage
+        ..canTakeSignIns = false
+        ..sizes = const StorageFacts(
+          chats: 0,
+          files: 0,
+          media: 0,
+          linux: 0,
+          trash: 0,
+          oldVersion: 4 << 20,
+        ),
+    );
+    await _tap(tester, 'Delete old data');
+    await tester.tap(find.text('Delete old data').last);
+    await tester.pumpAndSettle();
+    expect(find.text(shownWords.settingsStorageOldSignInsTitle), findsOne);
+    expect(find.textContaining('were not deleted'), findsOne);
+    await tester.shoot('settings/old_sign_ins');
+  });
+
   testWidgets('what could not be brought over gets another chance', (
     tester,
   ) async {

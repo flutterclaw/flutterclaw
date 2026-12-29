@@ -3363,6 +3363,8 @@
   "settingsStorageOldMoveText": "它将替换当前的智能体、对话、密钥和设置。如需保留当前内容，请先备份。",
   "settingsStorageOldWhatsApp": "你旧的 WhatsApp 关联的密钥会一并删除。如果 WhatsApp 在这里还不能用，你将需要重新关联。",
   "settingsStorageOldLoseText": "版本 1 中的智能体和对话尚未迁移。删除后将永久丢失。",
+  "settingsStorageOldSignInsTitle": "已保存的登录状态仍在这里",
+  "settingsStorageOldSignIns": "智能体在版本 1 的浏览器中保存的登录状态暂时无法迁移，因此没有删除。其他内容均已删除。请重启手机后重试。",
   "settingsStorageOldText": "可释放 {size}。未能迁移的内容将永久丢失，旧版应用也无法再读取你的数据。",
   "settingsStorageDamaged": "损坏的对话",
   "settingsStorageDamagedText": "保存对话和定时任务的文件无法读取，因此智能体从一个空文件开始。如有备份，请恢复。否则，懂数据库的人也许能从此文件中找回对话。不再需要时可删除。",

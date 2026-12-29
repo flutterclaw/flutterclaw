@@ -12110,6 +12110,13 @@ class WordsZh extends Words {
   String get settingsStorageOldLoseText => '版本 1 中的智能体和对话尚未迁移。删除后将永久丢失。';
 
   @override
+  String get settingsStorageOldSignInsTitle => '已保存的登录状态仍在这里';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      '智能体在版本 1 的浏览器中保存的登录状态暂时无法迁移，因此没有删除。其他内容均已删除。请重启手机后重试。';
+
+  @override
   String settingsStorageOldText(String size) {
     return '可释放 $size。未能迁移的内容将永久丢失，旧版应用也无法再读取你的数据。';
   }

@@ -26,6 +26,12 @@ final class HeardPage implements PageListener {
   @override
   bool onDialog(String text) => isShown;
 
+  /// Our own questions, with their answers.
+  final Map<String, String> answers = {};
+
+  @override
+  String? answerTo(String question) => answers[question];
+
   @override
   bool onFileChooser() => isShown;
 

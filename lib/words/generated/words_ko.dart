@@ -12323,6 +12323,13 @@ class WordsKo extends Words {
       '버전 1의 에이전트와 채팅을 아직 옮기지 않았어요. 삭제하면 완전히 사라져요.';
 
   @override
+  String get settingsStorageOldSignInsTitle => '저장한 로그인이 아직 남아 있어요';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      '에이전트들이 버전 1의 브라우저에 저장한 로그인을 아직 옮기지 못해서 삭제하지 않았어요. 나머지는 모두 삭제했어요. 휴대폰을 다시 시작한 뒤 다시 시도해 주세요.';
+
+  @override
   String settingsStorageOldText(String size) {
     return '저장 공간 $size가 확보돼요. 옮기지 못한 것은 완전히 사라지고, 이전 버전의 앱은 내 데이터를 더 이상 읽을 수 없어요.';
   }

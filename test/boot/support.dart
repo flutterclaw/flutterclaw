@@ -18,6 +18,7 @@ import 'package:flutterclaw/boot/core/surroundings.dart';
 import 'package:flutterclaw/boot/running_app.dart';
 import 'package:flutterclaw/device/camera/temp_files.dart';
 import 'package:flutterclaw/device/web/kept_sign_ins.dart';
+import 'package:flutterclaw/device/web/old_sign_ins.dart';
 import 'package:flutterclaw/host/secrets/phone_secrets.dart';
 import 'package:flutterclaw/host/secrets/secret_vault.dart';
 import 'package:flutterclaw/local/this_phone.dart';
@@ -119,7 +120,10 @@ final class AppPhone {
         isAndroid: isAndroid,
         clock: clock,
         secrets: PhoneSecrets(vault, pause: (_) async {}),
-        deleteOldSecrets: () async => deletedOldSecrets++,
+        deleteOldSecrets: ({keepsSignIns = false}) async {
+          deletedOldSecrets++;
+          if (!keepsSignIns) vault.values.remove(OldSignIns.keyName);
+        },
         makePhone: _makePhone,
         llm: llm,
         whatsApp: whatsApp,

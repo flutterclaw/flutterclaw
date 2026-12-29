@@ -41,8 +41,39 @@ final class Replacing {
     await File(files.erasing).create(recursive: true);
   }
 
-  /// Deletes what version 1 has left behind.
-  Future<void> deleteOldVersion() async {
+  /// Deletes what version 1 has left behind, for a user who wants to keep what
+  /// they use. The sign-ins of the browser stay when they cannot be taken over,
+  /// and then this returns false.
+  Future<bool> deleteOldVersion() async {
+    if (!await _areSignInsTaken()) {
+      // It can make the room that was missing.
+      await _deleteAllButSignIns();
+      if (!await _areSignInsTaken()) {
+        await oldVersion.deleteSecrets(keepsSignIns: true);
+        await _delete(files.withoutOld);
+        return false;
+      }
+    }
+    await _deleteOldVersion();
+    return true;
+  }
+
+  Future<bool> _areSignInsTaken() async =>
+      !Directory(oldVersion.signInsDirectory).existsSync() ||
+      (await oldVersion.takeSignIns?.call() ?? true);
+
+  Future<void> _deleteAllButSignIns() async {
+    await for (final entity in Directory(
+      oldVersion.directory,
+    ).list(followLinks: false)) {
+      if (!p.equals(entity.path, oldVersion.signInsDirectory)) {
+        await _delete(entity.path);
+      }
+    }
+    await _delete(oldVersion.whatsAppDirectory);
+  }
+
+  Future<void> _deleteOldVersion() async {
     await _delete(oldVersion.directory);
     await _delete(oldVersion.whatsAppDirectory);
     await oldVersion.deleteSecrets();
@@ -90,7 +121,7 @@ final class Replacing {
     for (final name in await secrets.names) {
       await secrets.delete(name);
     }
-    await deleteOldVersion();
+    await _deleteOldVersion();
     await _forgetRest?.call();
     for (final path in [
       files.restored,

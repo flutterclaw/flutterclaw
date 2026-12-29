@@ -12696,6 +12696,14 @@ class WordsHi extends Words {
       'वर्शन 1 के आपके एजेंट और चैट लाए नहीं गए हैं। इसके बाद वे हमेशा के लिए खो जाएँगे।';
 
   @override
+  String get settingsStorageOldSignInsTitle =>
+      'सेव किए गए साइन-इन अभी यहीं हैं';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      'आपके एजेंटों ने वर्शन 1 के ब्राउज़र में जो साइन-इन सेव किए थे, वे अभी लाए नहीं जा सके, इसलिए उन्हें मिटाया नहीं गया। बाकी सब मिट गया है। अपना फ़ोन रीस्टार्ट करें और फिर कोशिश करें।';
+
+  @override
   String settingsStorageOldText(String size) {
     return 'इससे $size जगह खाली होगी। जो लाया नहीं जा सका, वह हमेशा के लिए खो जाएगा और ऐप का पुराना वर्शन आपका डेटा नहीं पढ़ सकेगा।';
   }

@@ -12672,6 +12672,13 @@ class WordsId extends Words {
       'Agen dan chat dari versi 1 belum dipindahkan. Setelah ini, semuanya hilang selamanya.';
 
   @override
+  String get settingsStorageOldSignInsTitle => 'Sesi masuk tersimpan masih ada';
+
+  @override
+  String get settingsStorageOldSignIns =>
+      'Sesi masuk yang disimpan agen Anda di browser versi 1 belum bisa dipindahkan, jadi tidak dihapus. Semua yang lain sudah terhapus. Mulai ulang ponsel Anda, lalu coba lagi.';
+
+  @override
   String settingsStorageOldText(String size) {
     return 'Ini mengosongkan $size. Yang tidak bisa dipindahkan akan hilang selamanya, dan versi lama aplikasi tidak bisa membaca data Anda lagi.';
   }

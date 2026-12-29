@@ -1900,8 +1900,14 @@ final class FakeStorage implements Storage {
     yield const StorageProgress(1);
   }
 
+  /// Whether the saved sign-ins of version 1 can be taken over.
+  bool canTakeSignIns = true;
+
   @override
-  Future<void> deleteOldVersion() => _calls.check('delete old version');
+  Future<bool> deleteOldVersion() async {
+    await _calls.check('delete old version');
+    return canTakeSignIns;
+  }
 
   @override
   Future<void> eraseEverything() => _calls.check('erase everything');

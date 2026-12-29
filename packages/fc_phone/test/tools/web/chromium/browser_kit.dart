@@ -59,8 +59,12 @@ final class BrowserKit {
   );
 
   /// The text of a call that must work.
-  Future<String> text(String name, [JsonMap arguments = const {}]) async {
-    final result = await call(name, arguments);
+  Future<String> text(
+    String name, [
+    JsonMap arguments = const {},
+    String session = 's1',
+  ]) async {
+    final result = await call(name, arguments, session);
     if (result.isError) throw StateError('$name: ${result.text}');
     return result.text;
   }
