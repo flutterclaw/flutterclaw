@@ -34,6 +34,13 @@ final class SendMessageTool extends Tool
   static const int _maxFiles = 10;
   static const int _maxFileBytes = 50 * 1024 * 1024;
 
+  /// How long the agent waits to hear what became of a message. That somebody
+  /// is not there is known within a moment.
+  static const Duration _patience = Duration(seconds: 15);
+
+  /// Messengers in which a person is a phone number.
+  static const Set<String> _withNumbers = {'whatsapp', 'signal'};
+
   final Kernel _kernel;
   late final MessageChanges _changes = MessageChanges(_kernel);
 
@@ -49,12 +56,18 @@ final class SendMessageTool extends Tool
       return known.descriptor;
     }
     final example = inUse.firstOrNull?.id ?? 'telegram';
+    final withNumbers = [
+      for (final channel in inUse)
+        if (_withNumbers.contains(channel.id)) channel,
+    ];
     final descriptor = ToolDescriptor(
       name: 'send_message',
       description:
           'Send a message to somebody on a connected messenger'
           '${messengers.isEmpty ? '' : ' ($messengers)'}. Do not use it to '
-          "answer in the current conversation. 'list' shows the messengers and "
+          'answer in the current conversation. '
+          '${withNumbers.isEmpty ? '' : _numberHelp(withNumbers)}'
+          "'list' shows the messengers and "
           'chats, and with a target the latest messages there with their ids. '
           "'react' puts an emoji on a message of somebody else, by default the "
           "one you are answering. 'edit' and 'delete' change a message that you "
@@ -92,6 +105,14 @@ final class SendMessageTool extends Tool
     _described = (messengers: messengers, descriptor: descriptor);
     return descriptor;
   }
+
+  static String _numberHelp(List<ChannelView> messengers) =>
+      'You can also write to somebody new on '
+      '${messengers.map((channel) => channel.name).join(' and ')}: the target '
+      'is their phone number with the country code, such as '
+      "'${messengers.first.id}:+34600000000'. When you know only a name, look "
+      'for the number in the contacts of the phone, and ask if several people '
+      'fit. The answer says when a number is not there. ';
 
   List<ChannelView> get _inUse => [
     for (final channel in _kernel.channels?.channels ?? const <ChannelView>[])
@@ -204,16 +225,34 @@ final class SendMessageTool extends Tool
     ];
     context.cancel.throwIfCancelled();
     final delivery = await _kernel.deliveries.enqueue(
-      OutgoingMessage(target: chat.target, text: message, media: media),
+      // Whatever asks for permission has done so before this runs.
+      OutgoingMessage(
+        target: chat.target,
+        text: message,
+        media: media,
+        isApproved: true,
+      ),
       sessionId: context.sessionId,
     );
+    final outcome = await context.cancel.race(
+      _kernel.deliveries.outcomeOf(delivery.id, within: _patience),
+    );
+    if (outcome == null) {
+      return const ToolResult.error('The user stopped this. Do not repeat it.');
+    }
     final isWaiting =
         !(_kernel.channels?.canSend(chat.target.channel) ?? false);
     return ToolResult(
-      text: switch (delivery.status) {
-        DeliveryStatus.failed || DeliveryStatus.unknown =>
-          'The message to ${chat.name} was not confirmed: '
-              '${delivery.error ?? 'unknown error'}.',
+      text: switch (outcome.status) {
+        DeliveryStatus.failed =>
+          'The message to ${chat.name} was not sent: '
+              '${outcome.error ?? 'unknown error'}',
+        DeliveryStatus.unknown =>
+          'The message to ${chat.name} was not confirmed and may have arrived: '
+              '${outcome.error ?? 'unknown error'} Do not send it again.',
+        DeliveryStatus.sent =>
+          'The message to ${chat.name} was sent. '
+              'Its id for edit and delete: ${ChatMessages.idOf(outcome)}.',
         _ when isWaiting =>
           'The message to ${chat.name} is stored and goes out as soon as '
               '${chat.target.channel} is connected. Do not send it again.',
@@ -221,7 +260,7 @@ final class SendMessageTool extends Tool
           'The message to ${chat.name} is on its way. Do not send it again. '
               'Its id for edit and delete: ${ChatMessages.idOf(delivery)}.',
       },
-      isError: delivery.status == DeliveryStatus.failed,
+      isError: outcome.status == DeliveryStatus.failed,
       summary: context.say('Message to {name}', {'name': chat.name}),
       data: {'delivery_id': delivery.id, 'target': chat.address},
     );

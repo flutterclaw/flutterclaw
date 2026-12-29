@@ -15,6 +15,9 @@ import 'answering_agent.dart';
 import 'channel_logic.dart';
 import 'channel_options.dart';
 import 'member_ids.dart';
+import 'person_row.dart';
+import 'pick_group.dart';
+import 'who_may_write.dart';
 
 /// Who may write, who answers and how.
 class ChannelAccess extends ConsumerWidget {
@@ -45,12 +48,7 @@ class ChannelAccess extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final words = context.words;
     final access = Access(settings);
-    final owners = [
-      for (final id in access.owners)
-        if (!isLinkedAccount(settings, id)) id,
-    ];
-    // With the number of the user nobody else ever gets an answer.
-    final isAlone = isLinked(channel) && isOwnNumber(settings);
+    final isOwn = isLinked(channel) && isOwnNumber(settings);
     return FcSliverGroup(
       slivers: [
         if (isLinked(channel))
@@ -59,9 +57,9 @@ class ChannelAccess extends ConsumerWidget {
               header: words.channelsWhatsappWhose,
               children: whoseNumber(
                 words,
-                isOwn: isAlone,
+                isOwn: isOwn,
                 // As after linking: others may ask to write to a number of the
-                // agent, and never to that of the user.
+                // agent. To that of the user everybody writes who knows them.
                 onChange: (isOwn) => onChange(
                   (_) => {
                     'mode': isOwn ? 'self' : 'number',
@@ -78,14 +76,25 @@ class ChannelAccess extends ConsumerWidget {
             onTap: () => unawaited(chooseWhoAnswers(context, ref, onChange)),
           ),
         ),
-        if (!isAlone) ..._who(context, ref, access, owners),
+        SliverToBoxAdapter(
+          child: WhoMayWrite(
+            access: access,
+            isOwnNumber: isOwn,
+            onChange: onChange,
+          ),
+        ),
+        ..._who(context, ref, access, isOwn: isOwn),
         SliverToBoxAdapter(
           child: ChannelOptions(
             settings: settings,
             fields: [
               for (final field in fields)
-                if (field.key != 'sign_answers' || isAlone)
-                  if (field.key != 'read_receipts' || !isAlone) field.key,
+                if (switch (field.key) {
+                  'sign_answers' => isOwn,
+                  'read_receipts' => !isOwn || access.hasOthers,
+                  _ => true,
+                })
+                  field,
             ],
             onChange: onChange,
           ),
@@ -94,59 +103,52 @@ class ChannelAccess extends ConsumerWidget {
     );
   }
 
-  /// Everything about the people and groups that may write.
+  /// The people and groups that may write. With their own number the user alone is
+  /// the owner, in the chat with themselves, so there is nobody to add as one.
   List<Widget> _who(
     BuildContext context,
     WidgetRef ref,
-    Access access,
-    List<String> owners,
-  ) {
+    Access access, {
+    required bool isOwn,
+  }) {
     final words = context.words;
+    final owners = [
+      for (final id in access.owners)
+        if (!isLinkedAccount(settings, id)) id,
+    ];
+    final people = [
+      for (final id in access.people)
+        if (!isOwn || !isLinkedAccount(settings, id)) id,
+    ];
     return [
-      SliverToBoxAdapter(
-        child: FcSection(
-          header: words.channelsWho,
-          footer: access.isClosed ? words.channelsNobody : null,
-          children: [
-            for (final (policy, title, text) in [
-              ('ask', words.channelsPolicyAsk, words.channelsPolicyAskText),
-              (
-                'allowlist',
-                words.channelsPolicyList,
-                words.channelsPolicyListText,
+      if (!isOwn)
+        SliverToBoxAdapter(
+          child: FcSection(
+            header: words.channelsOwners,
+            footer: words.channelsOwnerHelp,
+            children: [
+              for (final id in owners)
+                _person(context, access, id, isOwner: true),
+              FcButtonRow(
+                label: words.channelsAddOwner,
+                icon: FcIcon.add,
+                onPressed: () => unawaited(_addOwner(context, access)),
               ),
-              ('off', words.channelsPolicyOff, words.channelsPolicyOffText),
-            ])
-              FcCheckRow.single(
-                title: title,
-                subtitle: text,
-                selected: access.policy == policy,
-                onTap: () => onChange((_) => {'dm_policy': policy}),
-              ),
-          ],
+            ],
+          ),
         ),
-      ),
-      SliverToBoxAdapter(
-        child: FcSection(
-          header: words.channelsOwners,
-          footer: words.channelsOwnerHelp,
-          children: [
-            for (final id in owners)
-              _person(context, access, id, isOwner: true),
-            FcButtonRow(
-              label: words.channelsAddOwner,
-              icon: FcIcon.add,
-              onPressed: () => unawaited(_addOwner(context, access)),
-            ),
-          ],
-        ),
-      ),
       FcSliverSection(
         header: words.channelsPeople,
-        footer: words.channelsPeopleText,
-        itemCount: access.people.length + 1,
-        itemBuilder: (context, index) => index < access.people.length
-            ? _person(context, access, access.people[index], isOwner: false)
+        footer: isOwn ? words.channelsPeopleOwn : words.channelsPeopleText,
+        itemCount: people.length + 1,
+        itemBuilder: (context, index) => index < people.length
+            ? _person(
+                context,
+                access,
+                people[index],
+                isOwner: false,
+                canBeMe: !isOwn,
+              )
             : FcButtonRow(
                 label: words.channelsAddPerson,
                 icon: FcIcon.add,
@@ -156,7 +158,7 @@ class ChannelAccess extends ConsumerWidget {
       SliverToBoxAdapter(
         child: FcSection(
           header: words.channelsGroups,
-          footer: _groupsText(words, access),
+          footer: _groupsText(words, access, isOwn: isOwn),
           children: [
             for (final MapEntry(key: id, value: rules) in access.groups.entries)
               _group(context, id, rules),
@@ -201,13 +203,22 @@ class ChannelAccess extends ConsumerWidget {
   }
 
   Future<void> _addGroup(BuildContext context, Access access) async {
-    final id = await showAddMember(
-      context,
-      messenger: channel.id,
-      member: Member.group,
-      title: context.words.channelsAddGroup,
-      known: access.groups.keys,
-    );
+    final title = context.words.channelsAddGroup;
+    final known = access.groups.keys;
+    final id = channel.listsGroups
+        ? await showPickGroup(
+            context,
+            channel: channel,
+            title: title,
+            known: known,
+          )
+        : await showAddMember(
+            context,
+            messenger: channel.id,
+            member: Member.group,
+            title: title,
+            known: known,
+          );
     if (id == null) return;
     // The same as after the owner has allowed it in the inbox.
     onChange(
@@ -216,11 +227,11 @@ class ChannelAccess extends ConsumerWidget {
   }
 
   /// Telegram itself keeps messages without a mention from a bot at first.
-  String _groupsText(Words words, Access access) => [
+  String _groupsText(Words words, Access access, {required bool isOwn}) => [
     if (access.groups.isNotEmpty &&
         access.groups.values.every((rules) => rules['allow_from'] == null))
       words.channelsGroupsText,
-    words.channelsGroupsOther,
+    if (isOwn) words.channelsGroupsOwn else words.channelsGroupsOther,
     if (channel.id == 'telegram' &&
         access.groups.values.any((rules) => rules['require_mention'] == false))
       words.channelsTelegramPrivacy,
@@ -231,6 +242,7 @@ class ChannelAccess extends ConsumerWidget {
     Access access,
     String id, {
     required bool isOwner,
+    bool canBeMe = true,
   }) {
     final words = context.words;
     final isAllowed = access.allowFrom.contains(id);
@@ -250,7 +262,7 @@ class ChannelAccess extends ConsumerWidget {
       channel: channel,
       id: id,
       actions: [
-        if (!isOwner)
+        if (!isOwner && canBeMe)
           FcAction(
             label: words.channelsMe,
             icon: FcIcon.key,
@@ -309,42 +321,4 @@ Future<void> chooseWhoAnswers(
   final picked = await pickAnsweringAgent(context);
   if (picked == null) return;
   onChange((_) => {'agent': picked == usualAgentId(ref) ? null : picked});
-}
-
-/// Somebody with what can be done, behind a button, a swipe and a long press.
-/// The last action removes.
-class PersonRow extends StatelessWidget {
-  const PersonRow({
-    required this.channel,
-    required this.id,
-    required this.actions,
-    super.key,
-  });
-
-  final ChannelView channel;
-  final String id;
-  final List<FcAction> actions;
-
-  @override
-  Widget build(BuildContext context) {
-    final words = context.words;
-    final called = channel.names[id];
-    final name = words.channelName(called, id);
-    return FcSwipe(
-      trailing: [actions.last],
-      child: FcRow(
-        icon: FcIcon.profile,
-        title: name ?? words.channelId(id),
-        subtitle: name == null ? null : words.channelId(id),
-        menu: actions,
-        trailing: FcIconButton(
-          icon: FcIcon.more,
-          quiet: true,
-          label: words.channelsMoreOf(words.channelPerson(called, id)),
-          menu: actions,
-          onPressed: null,
-        ),
-      ),
-    );
-  }
 }

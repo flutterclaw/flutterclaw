@@ -1,3 +1,4 @@
+import '../adapter/channel_adapter.dart';
 import '../adapter/channel_event.dart';
 import 'channel_rules.dart';
 
@@ -12,6 +13,32 @@ enum Access {
   /// Nobody knows the sender or the group yet: the owner decides.
   askOwner,
   drop,
+}
+
+/// How [sender] stands in [chat], or without a sender whether the agent takes
+/// part in [chat] at all.
+Standing standingOf(ChatRef chat, SenderRef? sender, ChannelRules rules) {
+  if (!rules.isEnabled) return Standing.ignored;
+  if (chat.kind == ChatKind.group) {
+    final group = rules.groups[chat.id];
+    if (group == null) {
+      // People mention an account of the owner because they mean the owner.
+      return rules.isOwnersAccount ? Standing.ignored : Standing.asked;
+    }
+    final mayWrite =
+        sender == null || rules.isOwner(sender) || group.mayWrite(sender);
+    return group.isEnabled && mayWrite ? Standing.letIn : Standing.ignored;
+  }
+  final person = sender ?? SenderRef(id: chat.id);
+  // Nothing keeps the owner out of their own chat with themselves.
+  if (rules.isOwnersAccount && rules.isOwner(person)) return Standing.letIn;
+  return switch (rules.directPolicy) {
+    DirectPolicy.off => Standing.ignored,
+    DirectPolicy.open => Standing.letIn,
+    _ when rules.mayWrite(person) => Standing.letIn,
+    DirectPolicy.ask => Standing.asked,
+    DirectPolicy.allowlist => Standing.ignored,
+  };
 }
 
 /// Messages that waited longer than this for the phone are not answered: the
@@ -43,17 +70,16 @@ Access decideAccess(
 }
 
 Access _inDirectChat(ChannelEvent event, ChannelRules rules) =>
-    switch (rules.directPolicy) {
-      DirectPolicy.off => Access.drop,
-      _ when rules.mayWrite(event.sender) => Access.run,
-      DirectPolicy.ask when event is MessageReceived => Access.askOwner,
-      DirectPolicy.ask || DirectPolicy.allowlist => Access.drop,
+    switch (standingOf(event.chat, event.sender, rules)) {
+      Standing.letIn => Access.run,
+      Standing.asked when event is MessageReceived => Access.askOwner,
+      Standing.asked || Standing.ignored => Access.drop,
     };
 
 Access _inGroup(ChannelEvent event, ChannelRules rules, GroupRules? group) {
   final isForUs = event is! MessageReceived || event.isForUs;
   if (group == null) {
-    if (!isForUs) return Access.drop;
+    if (rules.isOwnersAccount || !isForUs) return Access.drop;
     // Whoever may write to the agent may do so here, with what a group gets.
     if (rules.mayWrite(event.sender)) return Access.run;
     return event is MessageReceived ? Access.askOwner : Access.drop;

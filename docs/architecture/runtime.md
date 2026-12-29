@@ -706,7 +706,7 @@ own:
 |---|---|---|
 | `enabled` | | Turning it off keeps the settings |
 | `agent` | the default agent | Who answers |
-| `dm_policy` | `ask` | `ask` about new senders, `allowlist` or `off` |
+| `dm_policy` | `ask` | `ask` about new senders, `allowlist`, `open` for everybody, or `off`. See [security.md](security.md#channels) for what a stranger gets with `open` |
 | `allow_from` | nobody | Ids of senders who may write |
 | `owners` | nobody | Ids of senders that are the user; only they approve from a chat |
 | `groups.<chat id>` | people who may write are answered when they mention the agent, the owner is asked about others | `enabled`, `require_mention` (true), `allow_from` (everybody), `agent` |
@@ -723,11 +723,19 @@ two connections of one device end each other. Removing the channel ends the link
 | Key of `channels.whatsapp` | Without it | Meaning |
 |---|---|---|
 | `account` | | The linked number, written by linking |
-| `mode` | `self` | `self` hears only the chat of the number with itself, `number` hears people by the rules above |
-| `read_receipts` | off | With `number`: people see that a message was read which the agent answers. Without it no message is marked with eyes either |
-| `sign_answers` | off | With `self`: the name of the agent stands above its answers |
+| `mode` | `self` | `self` is the number the user writes with, `number` one of the agent. Both follow the rules above |
+| `read_receipts` | off | People see that a message was read which the agent answers, and that it is typing. Without it only the chat of the user with themselves is marked with eyes |
+| `sign_answers` | on | With `self`: the name of the agent stands above its answers |
 
-Linking turns the last two on. With `self` it makes the account itself an owner.
+Linking turns `read_receipts` on. With `self` it sets `dm_policy` to `allowlist` with an empty list, with `number` to `ask`.
+
+With `self` three things are different. The only owner is the account itself, whatever `owners` says, and its chat with
+itself is answered whatever `dm_policy` says. A group that is not in `groups` is ignored, without a question. And
+`WhatsAppGate` asks the rules about each message before the core sees it, so that whoever is not let in leaves no trace, and
+whoever is added is there at once, without connecting again. Before the network it asks them once more: an
+`OutgoingMessage` goes to somebody who is let in, or it is `isApproved`. That says that the owner has agreed to it: `send_message`
+sets it, whose policy asked for permission, and the runtime for the chat that the owner chose for a routine. What a client sends with
+OpenClaw's `send` does not have it.
 
 When a messenger ends a channel for good, by ending the link or by blocking the account, the
 owner gets one notice about it. Everything else that needs attention stands on the page of the

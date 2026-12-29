@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:fc_phone/src/tools/web/page_code.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/device/web/page_scripts.dart';
 
@@ -15,6 +16,12 @@ final bool _hasChromium = () {
     return false;
   }
 }();
+
+final String _place = const PagePlace(
+  latitude: 52.5,
+  longitude: 13.25,
+  accuracy: 10,
+).script;
 
 Future<List<Object?>> _steps(List<Map<String, Object?>> steps) async {
   final process = await Process.start('node', ['test/device/web/scripts.cjs']);
@@ -129,6 +136,21 @@ clearInterval(timer);
 return performance.now() - start;''',
         'args': {'quiet': 100, 'most': 300},
       },
+      {
+        // As in a window of its own, which has everything anew as well.
+        'evaluate': 'typeof open("about:blank").RTCPeerConnection',
+      },
+      {'evaluate': '(() => {$_place})()'},
+      {
+        'evaluate': '''
+new Promise((done) => navigator.geolocation.getCurrentPosition(
+  (it) => done([it.coords.latitude, it.coords.longitude]), () => done('no')))''',
+      },
+    ]);
+    expect(results.sublist(18), [
+      'undefined',
+      null,
+      [52.5, 13.25],
     ]);
     expect(results.take(5), [
       ['undefined', 'undefined', 'undefined'],

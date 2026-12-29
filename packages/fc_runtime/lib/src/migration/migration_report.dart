@@ -59,6 +59,14 @@ enum MigrationNoticeKind {
   /// Everybody could write to `channel`. Now the user is asked about new people.
   channelNowAsks,
 
+  /// The user had chosen that everybody can write to `channel`. That is still so,
+  /// with fewer tools for people they have not added.
+  channelStaysOpen,
+
+  /// `channel` uses the user's own number, where unknown people got a code or an
+  /// answer. Now only people they add get one.
+  channelNowListed,
+
   /// `channel` answered in groups and goes on there, with fewer tools. On Discord
   /// version 1 did not say which of its chats were groups, so maybe in none.
   channelGroupsGoOn,

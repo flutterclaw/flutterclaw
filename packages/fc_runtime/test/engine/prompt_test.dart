@@ -137,11 +137,15 @@ void main() {
 
   test('the agent knows what the place of the conversation can show', () async {
     final engine = TestEngine();
-    Future<String> contextOf(String source, {String? chatId}) async {
+    Future<String> contextOf(
+      String source, {
+      String? chatId,
+      String type = 'direct',
+    }) async {
       final session = await engine.newSession(
         source: source,
         chatId: chatId,
-        chatType: chatId == null ? null : 'direct',
+        chatType: chatId == null ? null : type,
       );
       await engine.ask(session.id, 'Hi');
       return engine.llm.requests.last.system.context;
@@ -159,6 +163,10 @@ void main() {
 
     final discord = await contextOf('discord', chatId: '7');
     expect(discord, contains('headings, code blocks with their language'));
+
+    final stranger = await contextOf('whatsapp', chatId: '8', type: 'stranger');
+    expect(stranger, contains('whom your owner has not chosen'));
+    expect(stranger, contains('no tables'));
 
     for (final source in [SessionSource.cron, SessionSource.api]) {
       expect(await contextOf(source), isNot(contains('Markdown')));

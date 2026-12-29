@@ -292,7 +292,7 @@ final class PhoneOnDevice implements Phone {
         agentOf: agentOf,
         hiddenText: hiddenText,
       ),
-      apps: PhoneApps(system.screen),
+      apps: PhoneApps(system.screen, system.intents),
       shortcuts: PhoneShortcuts(system.system, isOnScreen: isOnScreen),
       papers: PhonePapers(NativePaperReader(system.papers), files: files),
       screen: PhoneScreenControl(

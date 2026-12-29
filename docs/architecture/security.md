@@ -253,6 +253,17 @@ read, and by default answered only when the bot is addressed. What an agent can 
 same little in both cases. The check is in one place, used by every channel, and an unknown
 setting counts as closed.
 
+The owner can also let everybody write (`dm_policy: open`). It is never the default, and the app says what it means before it
+is turned on. Whoever is not in `allow_from` or `owners` is then a stranger still: a conversation of its own kind
+(`ChatKind.stranger`) with the rights of a group (`Surface.group`), which are the few tools of `groupTools`, no memory,
+no files and no approval. The personality and the instructions of the agent (`SOUL.md` and `AGENTS.md`) apply there as in a
+group, so nothing private belongs in them. All that a stranger writes is marked as text from elsewhere. Their messages start no
+routine. When the owner adds the person, a new conversation begins with the rights of a contact.
+
+Another machine can be the one who writes, also in the name of somebody whom the owner let in. `StrangerBrake` takes at most 60
+messages in an hour from one person who is not the owner. Then that chat gets nothing for six hours, and the owner is told, once
+in 30 days for each chat.
+
 Letting somebody write is a big permission. They talk to the same agent as the owner: its
 memory and what it knows about the owner are in its prompt, and it can read and change
 its workspace and run commands in the sandbox for them without a question. What it knows
@@ -270,11 +281,18 @@ forward or quote reaches the model marked as text from elsewhere, and what the a
 wants to do in such a turn is judged as after reading a web page.
 
 A device that is linked to WhatsApp receives everything the number receives. With the number of
-the user (`mode` `self`, the default) the adapter drops whatever is not the chat of the account
-with itself, before the inbox, the runtime or a log sees it. In that mode it also refuses to send anywhere
-else, and it marks nothing as read, and reacts, corrects and deletes nowhere else, so no mistake above it can write to a contact in the
-name of the user. Whoever writes in that chat holds the phone of the user, so linking makes the
-account an owner. With `number`, WhatsApp is a messenger like the others.
+the user (`mode` `self`, the default) everybody they know writes there. `WhatsAppGate` drops what somebody writes who is not
+let in, before the inbox, the runtime or a log sees it: nothing of it is stored, loaded, shown or marked as read. The same gate is
+the last guard before the network. It lets an answer go to somebody who is let in, and otherwise only what the owner has agreed
+to: a message from `send_message` after its card or a rule of the user, a change of a message in the same way, the reply that
+somebody has to be accepted, and what a routine sends to the chat that the owner chose. So no mistake above it can write to a contact in
+the name of the user.
+
+Whoever writes in the chat of the number with itself holds the phone of the user, so that chat is the owner, and it is the only
+one: `owners` in the settings does not count in that mode. People who are let in have the rights of a contact and approve
+nothing. A group that the owner has not added is ignored, also when it mentions the number, because that is meant for the
+person. What the user writes to others by hand is no task. It only ends an answer of the agent to that person that is not finished yet.
+With `number`, WhatsApp is a messenger like the others.
 
 Which devices an account has is what the servers of WhatsApp say, as for WhatsApp Web. Whoever
 controls them could add a device and speak to the agent as the user. This is not noticed here.
@@ -593,7 +611,7 @@ site that the user has allowed. Another subdomain is another site. `https` and `
 | `web_extract`, `web_download`, `pdf`, `browser_navigate`, `media`, `open` | the address |
 | `http_request`, when it only reads | the address and the headers |
 | `vision_analyze`, `image_generate`, `delegate_task` | the addresses of pictures |
-| `browser_type`, which searches in a page | words that the user has not written |
+| `browser_type`, when it searches in a page | words that the user has not written |
 | a tool of an MCP server | every address in what it is given |
 | the sandbox | the addresses in a command, code in it that talks to the network, and programs that send data, such as `ssh`, `scp`, `nc`, `rsync` or `git push` |
 
@@ -614,6 +632,64 @@ This is what gets through:
 - A script that was written to a file first. Only the command is looked into.
 - Everything, with the mode "never ask", and what a rule in `approvals.tools` allows that
   names the address, such as `web_extract(urls=https://example.com/*)`.
+
+## The browser of the agents
+
+Each agent has a browser of its own, with its own cookies. It is the web view of the system and
+opens only what `WebGate` allows: no addresses of the home network, whatever name or redirect
+leads there. Everything a page, a script or a cookie returns is text from outside and marked as such.
+
+**What only looks needs no card.** That is the outline, tabs, forward and back, waiting, hovering,
+the code of a page, what it loaded, a picture, another size, and the page for a computer.
+
+**What acts has one.** A click that sends or buys, an entry, a sign-in and a file, as far as our
+script in the page can tell what a button does. These always have one, and it shows all of it:
+
+| What | The card shows | "Always" holds for |
+|---|---|---|
+| A script of the agent, now or on each page that opens in the tab | the whole script and the site | scripts on this site |
+| Reading cookies or storage | the site, and the name if it is only one | reading on this site |
+| Setting or deleting them | the site, the name and the value | changing them on this site |
+| Telling a site a place | the site and the place | telling this site one |
+
+A site is known by its host. The page is looked at again before it happens, so a script that was
+allowed for one site does not run on another that has taken its place. More than 1,800 characters in
+one script are refused, because a card would leave out the middle.
+
+"Always" for a site also counts after the agent has read text of strangers, unlike elsewhere
+(`ToolActionSummary.standsAfterStrangers`): every page is such text, so it would never count
+otherwise. The card says so. It means that a page of that site can talk the agent into another
+script there, with what the user can do on that site. In routines only what has been allowed in this
+way happens. On the pages of WhatsApp, Telegram, Discord, Slack and Signal there is no "Always".
+
+**Cookies are read and set for the open page only**, which includes those hidden from scripts. Keys and
+tokens of ours are never in a page.
+
+**It says that it is the usual browser of the phone**, Chrome on Android and Safari on an iPhone, not a
+web view. Many sites refuse those at the sign-in. The agent can say another name. Nothing here solves or
+goes around a captcha: the user gets the page for that, and for passwords and codes.
+
+**A window that a page opens is a tab.** Its address goes through the same gate. It has no way back to
+the page that opened it (`window.opener`), so a sign-in in a window that reports back there does not work;
+the user can do it on the page that `browser_ask_user` shows.
+
+## Starting other apps
+
+On Android `open` starts a page of another app with an intent. The phone looks up which app that is
+before it asks. The card shows its name and package, the page, what it is to do, the address, the kind of
+data and every extra with its value. If the user has to choose the app, the card says that instead of a name. "Always" holds
+for exactly the same data. Then that app is started and no other, even if another one has been installed
+in the meantime.
+
+- FlutterClaw itself is never started, neither by its name nor by an intent that leads to it.
+- Apps that are only for the user are refused as in [The screen of the phone](#the-screen-of-the-phone).
+- An address of ours, a file, a script or another intent inside of the address is refused, and so are
+  numbers with `*` or `#`, which change the settings of a line.
+- No right to read anything of ours goes along. Extras are texts, numbers, yes or no, and lists of
+  texts.
+- It works only while FlutterClaw is on the screen and the phone is unlocked.
+
+What the other app does with the data is up to it. Some act at once, which is why every start has a card.
 
 ## The sandbox
 

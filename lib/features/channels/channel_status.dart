@@ -227,7 +227,9 @@ class ChannelRequest extends StatelessWidget {
 
   final SenderRequest request;
   final bool isBusy;
-  final VoidCallback onMe;
+
+  /// Null where it cannot be the user.
+  final VoidCallback? onMe;
 
   @override
   Widget build(BuildContext context) => Inset(
@@ -239,7 +241,7 @@ class ChannelRequest extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             NeedCard(SenderNeed(request)),
-            if (!request.isGroup)
+            if (!request.isGroup && onMe != null)
               FcButton(
                 label: context.words.channelsMe,
                 kind: FcButtonKind.plain,

@@ -560,10 +560,11 @@ JsonMap configSchemaIn(Phrases say) => {
             'title': say('Direct messages'),
             'description': say(
               'ask lets you decide about each new sender and is the default. '
-              'allowlist answers only the people listed here. off answers '
-              'nobody, not even you.',
+              'allowlist answers only the people listed here. open answers '
+              'everybody, strangers with few tools and no memory. off answers '
+              'nobody, not even you, except in your chat with yourself.',
             ),
-            'enum': ['ask', 'allowlist', 'off'],
+            'enum': ['ask', 'allowlist', 'open', 'off'],
           },
           'allow_from': {
             ..._senders,

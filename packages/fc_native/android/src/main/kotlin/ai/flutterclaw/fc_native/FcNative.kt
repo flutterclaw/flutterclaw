@@ -1,5 +1,6 @@
 package ai.flutterclaw.fc_native
 
+import ai.flutterclaw.fc_native.apps.AppIntents
 import ai.flutterclaw.fc_native.background.BackgroundReport
 import ai.flutterclaw.fc_native.background.Leases
 import ai.flutterclaw.fc_native.background.Pulse
@@ -207,6 +208,7 @@ internal class FcNative private constructor(private val context: Context) {
         SpeechFileHostApi.setUp(messenger, speechFiles)
         SandboxHostApi.setUp(messenger, sandbox.api)
         ScreenHostApi.setUp(messenger, screen)
+        IntentsHostApi.setUp(messenger, AppIntents(context))
     }
 
     fun detach(messenger: BinaryMessenger) {
@@ -228,6 +230,7 @@ internal class FcNative private constructor(private val context: Context) {
         playing.hide()
         SandboxHostApi.setUp(messenger, null)
         ScreenHostApi.setUp(messenger, null)
+        IntentsHostApi.setUp(messenger, null)
     }
 
     private val systemApi by lazy {

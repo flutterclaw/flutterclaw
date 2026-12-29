@@ -36,15 +36,23 @@ Principal audienceOf(SessionRecord session, Principal by) =>
     ? Principal(id: by.id, surface: Surface.group, label: by.label)
     : by;
 
+/// Whether people whom the owner has not chosen write in [session]. That is a
+/// group, and a chat with a stranger where everybody gets an answer.
 bool isGroupChat(SessionRecord session) {
-  final type =
-      session.chatType ??
-      switch (session.key?.split(':')) {
-        ['agent', _, _, final type, _, ...] => type,
-        _ => null,
-      };
+  final type = _chatTypeOf(session);
   return type != null && type != 'direct';
 }
+
+/// Whether [session] is the chat with one person whom the owner has not let in.
+bool isWithStranger(SessionRecord session) =>
+    _chatTypeOf(session) == 'stranger';
+
+String? _chatTypeOf(SessionRecord session) =>
+    session.chatType ??
+    switch (session.key?.split(':')) {
+      ['agent', _, _, final type, _, ...] => type,
+      _ => null,
+    };
 
 /// Reads the prompt a session froze, or builds and freezes it. It is built again
 /// when the user changed the agent since.
@@ -142,7 +150,11 @@ String _context(
   required String memory,
   required List<String> skills,
 }) => [
-  surfaceNote(session, isGroup: isGroupChat(session)),
+  surfaceNote(
+    session,
+    isGroup: isGroupChat(session),
+    isStranger: isWithStranger(session),
+  ),
   kernel.promptSources.contextOf(agent, maxChars: _maxContextChars).trim(),
   for (final name in skills)
     if (kernel.promptSources.skillText(agent, name) case final text?)

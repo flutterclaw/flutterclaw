@@ -318,7 +318,8 @@ final class ToolPolicy {
         kept.every(isKept);
     // The user has allowed what the agent uses, with all that others write there.
     final standsAfterStrangers =
-        action.grants.isNotEmpty && risk != ToolRisk.spend;
+        (action.grants.isNotEmpty || action.standsAfterStrangers) &&
+        risk != ToolRisk.spend;
     final isAllowedInRoutine =
         risk != ToolRisk.spend &&
         rule != RuleEffect.ask &&

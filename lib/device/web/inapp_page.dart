@@ -1,14 +1,16 @@
 import 'dart:async';
 import 'dart:collection';
 
+import 'package:fc_phone/fc_phone.dart' show PageDress;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 import 'inapp_settings.dart';
-import 'page_picture.dart';
+import 'page_answers.dart';
+import 'page_cookies.dart';
+import 'page_window.dart';
 import 'page_world_runner.dart';
-import 'quiet_failure.dart';
 import 'shown_view.dart';
 import 'web_engine.dart';
 
@@ -20,6 +22,9 @@ final class InAppPage implements EnginePage {
     required this.isAndroid,
     required this._isRouted,
     required this._homeHosts,
+    required this._dress,
+    required this.userAgent,
+    required this.cookies,
     required this._pixelRatio,
   });
 
@@ -27,66 +32,74 @@ final class InAppPage implements EnginePage {
   final bool isAndroid;
   final bool _isRouted;
   final Set<String> _homeHosts;
+  final PageDress _dress;
+
+  @override
+  final String userAgent;
+
+  @override
+  final PageCookies cookies;
   final double Function() _pixelRatio;
 
   final InAppWebViewKeepAlive _keptAlive = InAppWebViewKeepAlive();
-  final Completer<void> _ready = Completer();
   late final HeadlessInAppWebView _headless = _makeHeadless();
   late final PageWorldRunner _runner = PageWorldRunner(
     (source) async => await _controller?.evaluateJavascript(source: source),
   );
-  late final QuietFailure _quietFailure = QuietFailure(
-    isLoading: () async => await _controller?.isLoading() ?? true,
-    onStopped: () => _listener.onFailed('The connection failed.'),
+  late final PageAnswers _answers = PageAnswers(
+    listener: _listener,
+    isAndroid: isAndroid,
+    blocked: _dress.blocked,
+    controller: () => _controller,
+    load: load,
+    whereTo: (windowId) => whereWindowGoes(windowId, _settings, _scripts),
   );
   InAppWebViewController? _controller;
 
   /// Whether a widget has taken it over at least once.
   bool _wasShown = false;
-  bool _isClosed = false;
-
-  /// iOS loads the address of a refused window in the page that asked for it.
-  String? _refusedWindow;
 
   Future<void> start() async {
     await _headless.run();
     _controller = _headless.webViewController;
     // The rules of iOS are compiled before anything is loaded, and nothing is
     // loaded when that fails.
-    await _ready.future.timeout(const Duration(seconds: 10));
+    await _answers.isReady.future.timeout(const Duration(seconds: 10));
   }
 
   late final InAppWebViewSettings _settings = pageSettings(
     isAndroid: isAndroid,
     isRouted: _isRouted,
     homeHosts: _homeHosts,
+    userAgent: userAgent,
+    blocked: _dress.blocked,
   );
   late final UnmodifiableListView<UserScript> _scripts = pageUserScripts(
     isAndroid: isAndroid,
   );
 
   HeadlessInAppWebView _makeHeadless() => HeadlessInAppWebView(
-    initialSize: pageSize,
+    initialSize: Size(_dress.width.toDouble(), _dress.height.toDouble()),
     initialUrlRequest: URLRequest(url: WebUri('about:blank')),
     initialSettings: _settings,
     initialUserScripts: _scripts,
-    onLoadStart: _onLoadStart,
-    onPageCommitVisible: _onCommit,
-    onLoadStop: _onLoadStop,
-    onUpdateVisitedHistory: _onHistory,
-    onReceivedError: _onError,
-    onTitleChanged: _onTitle,
-    shouldOverrideUrlLoading: _onNavigation,
-    shouldInterceptRequest: isAndroid ? _onRequest : null,
-    onCreateWindow: _onWindow,
-    onDownloadStarting: _onDownload,
-    onJsAlert: _onAlert,
-    onJsConfirm: _onConfirm,
-    onJsPrompt: _onPrompt,
-    onJsBeforeUnload: _onBeforeUnload,
-    onPermissionRequest: _onPermission,
-    onGeolocationPermissionsShowPrompt: _onPlace,
-    onShowFileChooser: _onFileChooser,
+    onLoadStart: _answers.onLoadStart,
+    onPageCommitVisible: _answers.onCommit,
+    onLoadStop: _answers.onLoadStop,
+    onUpdateVisitedHistory: _answers.onHistory,
+    onReceivedError: _answers.onError,
+    onTitleChanged: _answers.onTitle,
+    shouldOverrideUrlLoading: _answers.onNavigation,
+    shouldInterceptRequest: isAndroid ? _answers.onRequest : null,
+    onCreateWindow: _answers.onWindow,
+    onDownloadStarting: _answers.onDownload,
+    onJsAlert: _answers.onAlert,
+    onJsConfirm: _answers.onConfirm,
+    onJsPrompt: _answers.onPrompt,
+    onJsBeforeUnload: _answers.onBeforeUnload,
+    onPermissionRequest: _answers.onPermission,
+    onGeolocationPermissionsShowPrompt: _answers.onPlace,
+    onShowFileChooser: _answers.onFileChooser,
     onRenderProcessGone: (_, _) => _listener.onCrashed(),
     onWebContentProcessDidTerminate: (_) => _listener.onCrashed(),
   );
@@ -96,7 +109,9 @@ final class InAppPage implements EnginePage {
     onGone: () {
       // The controller of the widget is of no use any more, but the view of the
       // system lives on under the same name.
-      _controller = _isClosed ? null : _controllerFor(_headless.platform.id);
+      _controller = _answers.isClosed
+          ? null
+          : _controllerFor(_headless.platform.id);
       onGone();
     },
     child: InAppWebView(
@@ -108,23 +123,23 @@ final class InAppPage implements EnginePage {
         _wasShown = true;
         _controller = controller;
       },
-      onLoadStart: _onLoadStart,
-      onPageCommitVisible: _onCommit,
-      onLoadStop: _onLoadStop,
-      onUpdateVisitedHistory: _onHistory,
-      onReceivedError: _onError,
-      onTitleChanged: _onTitle,
-      shouldOverrideUrlLoading: _onNavigation,
-      shouldInterceptRequest: isAndroid ? _onRequest : null,
-      onCreateWindow: _onWindow,
-      onDownloadStarting: _onDownload,
-      onJsAlert: _onAlert,
-      onJsConfirm: _onConfirm,
-      onJsPrompt: _onPrompt,
-      onJsBeforeUnload: _onBeforeUnload,
-      onPermissionRequest: _onPermission,
-      onGeolocationPermissionsShowPrompt: _onPlace,
-      onShowFileChooser: _onFileChooser,
+      onLoadStart: _answers.onLoadStart,
+      onPageCommitVisible: _answers.onCommit,
+      onLoadStop: _answers.onLoadStop,
+      onUpdateVisitedHistory: _answers.onHistory,
+      onReceivedError: _answers.onError,
+      onTitleChanged: _answers.onTitle,
+      shouldOverrideUrlLoading: _answers.onNavigation,
+      shouldInterceptRequest: isAndroid ? _answers.onRequest : null,
+      onCreateWindow: _answers.onWindow,
+      onDownloadStarting: _answers.onDownload,
+      onJsAlert: _answers.onAlert,
+      onJsConfirm: _answers.onConfirm,
+      onJsPrompt: _answers.onPrompt,
+      onJsBeforeUnload: _answers.onBeforeUnload,
+      onPermissionRequest: _answers.onPermission,
+      onGeolocationPermissionsShowPrompt: _answers.onPlace,
+      onShowFileChooser: _answers.onFileChooser,
       onRenderProcessGone: (_, _) => _listener.onCrashed(),
       onWebContentProcessDidTerminate: (_) => _listener.onCrashed(),
     ),
@@ -138,187 +153,6 @@ final class InAppPage implements EnginePage {
         ),
       );
 
-  // Answers to the page.
-
-  void _onLoadStart(InAppWebViewController _, WebUri? _) {
-    _listener.onStarted();
-    if (isAndroid) {
-      // There it says that the document has changed, on iOS that it will.
-      unawaited(_locate());
-    } else {
-      _quietFailure.watch();
-    }
-  }
-
-  void _onCommit(InAppWebViewController _, WebUri? _) => unawaited(_locate());
-
-  void _onHistory(InAppWebViewController _, WebUri? _, bool? _) =>
-      unawaited(_locate());
-
-  Future<void> _onLoadStop(InAppWebViewController _, WebUri? _) async {
-    _quietFailure.stop();
-    if (!_ready.isCompleted) return _ready.complete();
-    await _locate();
-    _listener.onFinished();
-  }
-
-  /// Asks the document itself. No page can take over `location`.
-  Future<void> _locate() async {
-    try {
-      final href = await _controller
-          ?.evaluateJavascript(
-            source: 'location.href',
-            contentWorld: isAndroid ? null : ourWorld,
-          )
-          .timeout(const Duration(seconds: 3));
-      if (_isClosed || href is! String) return;
-      if (Uri.tryParse(href) case final address?) _listener.onMoved(address);
-    } on Exception {
-      // The document is gone or hangs. The next one tells.
-    }
-  }
-
-  void _onError(
-    InAppWebViewController _,
-    WebResourceRequest request,
-    WebResourceError error,
-  ) {
-    // iOS only reports the page itself, and does not say so.
-    if (!(request.isForMainFrame ?? !isAndroid)) return;
-    // Given up for another address.
-    if (error.type == WebResourceErrorType.CANCELLED) return;
-    _quietFailure.stop();
-    _listener.onFailed(error.description);
-  }
-
-  void _onTitle(InAppWebViewController _, String? title) =>
-      _listener.onTitle(title ?? '');
-
-  Future<NavigationActionPolicy> _onNavigation(
-    InAppWebViewController _,
-    NavigationAction action,
-  ) async {
-    final address = action.request.url;
-    if (address == null) return NavigationActionPolicy.CANCEL;
-    if (action.isForMainFrame && _refusedWindow == address.rawValue) {
-      _refusedWindow = null;
-      return NavigationActionPolicy.CANCEL;
-    }
-    if (!isAndroid) {
-      if (action.shouldPerformDownload ?? false) {
-        _listener.onDownload(address.uriValue, _nameOf(address));
-        return NavigationActionPolicy.CANCEL;
-      }
-      if (!action.isForMainFrame && action.targetFrame == null) {
-        // A link to a new window. Refused here, the window is never made.
-        if (_listener.onWindow(address.uriValue)) await load(address.uriValue);
-        return NavigationActionPolicy.CANCEL;
-      }
-    }
-    return await _listener.mayOpen(
-          address.uriValue,
-          isMainFrame: action.isForMainFrame,
-        )
-        ? NavigationActionPolicy.ALLOW
-        : NavigationActionPolicy.CANCEL;
-  }
-
-  Future<WebResourceResponse?> _onRequest(
-    InAppWebViewController _,
-    WebResourceRequest request,
-  ) async {
-    final isAllowed = await _listener.mayLoad(
-      request.url.uriValue,
-      isMainFrame: request.isForMainFrame ?? false,
-    );
-    return isAllowed
-        ? null
-        : WebResourceResponse(
-            contentType: 'text/plain',
-            statusCode: 403,
-            reasonPhrase: 'Refused',
-            data: Uint8List(0),
-          );
-  }
-
-  bool _onWindow(InAppWebViewController _, CreateWindowAction action) {
-    final address = action.request.url;
-    // On Android the address is that of the link under the finger, if any.
-    final opensHere = _listener.onWindow(address?.uriValue);
-    if (isAndroid) {
-      if (opensHere && address != null) unawaited(load(address.uriValue));
-    } else if (!opensHere) {
-      _refusedWindow = address?.rawValue;
-    }
-    return false;
-  }
-
-  DownloadStartResponse _onDownload(
-    InAppWebViewController _,
-    DownloadStartRequest request,
-  ) {
-    _quietFailure.stop();
-    _listener.onDownload(
-      request.url.uriValue,
-      request.suggestedFilename ?? _nameOf(request.url),
-    );
-    return DownloadStartResponse(handled: true);
-  }
-
-  static String _nameOf(WebUri address) {
-    final parts = address.uriValue.pathSegments;
-    return parts.isEmpty ? '' : parts.last;
-  }
-
-  JsAlertResponse _onAlert(InAppWebViewController _, JsAlertRequest request) =>
-      JsAlertResponse(
-        handledByClient: !_listener.onDialog(request.message ?? ''),
-      );
-
-  JsConfirmResponse _onConfirm(
-    InAppWebViewController _,
-    JsConfirmRequest request,
-  ) => JsConfirmResponse(
-    handledByClient: !_listener.onDialog(request.message ?? ''),
-    action: JsConfirmResponseAction.CANCEL,
-  );
-
-  JsPromptResponse _onPrompt(
-    InAppWebViewController _,
-    JsPromptRequest request,
-  ) => JsPromptResponse(
-    handledByClient: !_listener.onDialog(request.message ?? ''),
-    action: JsPromptResponseAction.CANCEL,
-  );
-
-  /// "Leave this page?" is always answered with yes: a page could keep the agent
-  /// from ever leaving it.
-  JsBeforeUnloadResponse _onBeforeUnload(
-    InAppWebViewController _,
-    JsBeforeUnloadRequest _,
-  ) => JsBeforeUnloadResponse(
-    handledByClient: true,
-    action: JsBeforeUnloadResponseAction.CONFIRM,
-  );
-
-  PermissionResponse _onPermission(
-    InAppWebViewController _,
-    PermissionRequest request,
-  ) => PermissionResponse(
-    resources: request.resources,
-    action: PermissionResponseAction.DENY,
-  );
-
-  GeolocationPermissionShowPromptResponse _onPlace(
-    InAppWebViewController _,
-    String origin,
-  ) => GeolocationPermissionShowPromptResponse(origin: origin, allow: false);
-
-  ShowFileChooserResponse _onFileChooser(
-    InAppWebViewController _,
-    ShowFileChooserRequest _,
-  ) => ShowFileChooserResponse(handledByClient: !_listener.onFileChooser());
-
   // Orders of the agent.
 
   @override
@@ -328,7 +162,7 @@ final class InAppPage implements EnginePage {
 
   @override
   Future<void> stop() async {
-    _quietFailure.stop();
+    _answers.quietFailure.stop();
     await _controller?.stopLoading();
   }
 
@@ -343,18 +177,53 @@ final class InAppPage implements EnginePage {
   }
 
   @override
-  Future<Object?> run(String body, Map<String, Object?> arguments) async {
+  Future<bool> forward() async {
+    if (!(await _controller?.canGoForward() ?? false)) return false;
+    await _controller?.goForward();
+    return true;
+  }
+
+  @override
+  Future<Object?> run(
+    String body,
+    Map<String, Object?> arguments, {
+    bool isOfPage = false,
+    bool Function()? isWanted,
+  }) async {
     if (isAndroid) {
-      return _runner.run(body, arguments, isWanted: () => !_isClosed);
+      return _runner.run(
+        body,
+        arguments,
+        isWanted: () => !_answers.isClosed && (isWanted?.call() ?? true),
+      );
     }
     final result = await _controller?.callAsyncJavaScript(
       functionBody: body,
       arguments: arguments,
-      contentWorld: ourWorld,
+      contentWorld: isOfPage ? ContentWorld.PAGE : ourWorld,
     );
     if (result == null) throw const ScriptFailed('There is no page.');
     if (result.error case final error?) throw ScriptFailed(error);
     return result.value;
+  }
+
+  static const String _starting = 'start';
+
+  @override
+  Future<void> startWith(List<String> scripts) async {
+    final controller = _controller;
+    await controller?.removeUserScriptsByGroupName(groupName: _starting);
+    for (final script in scripts) {
+      await controller?.addUserScript(
+        userScript: UserScript(
+          groupName: _starting,
+          source: script,
+          injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
+          forMainFrameOnly: false,
+          contentWorld: ContentWorld.PAGE,
+        ),
+      );
+    }
   }
 
   @override
@@ -385,9 +254,9 @@ final class InAppPage implements EnginePage {
 
   @override
   Future<void> close() async {
-    if (_isClosed) return;
-    _isClosed = true;
-    _quietFailure.stop();
+    if (_answers.isClosed) return;
+    _answers.isClosed = true;
+    _answers.quietFailure.stop();
     final controller = _controller;
     _controller = null;
     if (_wasShown) {

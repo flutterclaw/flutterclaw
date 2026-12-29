@@ -149,7 +149,7 @@ void main() {
 r.innerHTML='<slot name=s></slot><button>Deep</button>';
 r.querySelector('button').onclick=(e)=>e.target.textContent='Done'</script>''');
         expect(text, contains('Slotted'));
-        expect(text, contains('from other.test, cannot be read'));
+        expect(text, contains('from other.test, not readable here'));
         expect((await tap(refIn(text, 'button "Deep"')))['hit'], 'yes');
         expect(await outline(), contains('button "Done"'));
         expect((await tap(refIn(text, 'button "In frame"')))['x'], isNotNull);

@@ -110,6 +110,14 @@ KnownChat resolveTarget(Kernel kernel, String text, {String? agentId}) {
   for (final chat in chats) {
     if (chat.address == '$channel:$rest') return chat;
   }
+  // A phone number in any form is one person. What the user allows for them once
+  // has to count for all forms.
+  final meant = kernel.channels?.chatMeant(channel, rest);
+  for (final chat in chats) {
+    if (chat.target.chatId == meant?.id && chat.target.threadId == null) {
+      return chat;
+    }
+  }
   final named = [
     for (final chat in chats)
       if (chat.name.toLowerCase() == rest.toLowerCase()) chat,
@@ -119,6 +127,12 @@ KnownChat resolveTarget(Kernel kernel, String text, {String? agentId}) {
     throw ToolFailure(
       'Several chats are called "$rest": '
       '${named.map((chat) => chat.address).join(', ')}.',
+    );
+  }
+  if (meant != null) {
+    return KnownChat(
+      DeliveryTarget(channel: channel, chatId: meant.id),
+      meant.name,
     );
   }
   // An id looks like one; a name that nobody has is a mistake, not an address.

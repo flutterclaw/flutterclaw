@@ -5173,7 +5173,7 @@ abstract class Words {
   /// Below “My own number”
   ///
   /// In en, this message translates to:
-  /// **'You write to your agent in your chat with yourself. It doesn’t see your other chats, and nobody else gets an answer.'**
+  /// **'You write to your agent in your chat with yourself. Nobody else gets an answer or notices anything until you add them, and your agent doesn’t see your other chats.'**
   String get channelsWhatsappSelfText;
 
   /// A choice: the user links another number, which people write to
@@ -5197,7 +5197,7 @@ abstract class Words {
   /// The honest warning before linking
   ///
   /// In en, this message translates to:
-  /// **'WhatsApp does not allow unofficial programs like this one, and it may block a number that uses one. Don’t link a number you can’t do without.'**
+  /// **'WhatsApp does not allow unofficial programs like this one, and it may block a number that uses one, above all one that writes to many strangers. Don’t link a number you can’t do without.'**
   String get channelsWhatsappRiskText;
 
   /// Title of a step: typing the phone number of the WhatsApp account
@@ -5767,7 +5767,7 @@ abstract class Words {
   /// No description provided for @channelsAnswersText.
   ///
   /// In en, this message translates to:
-  /// **'Everybody who may write here talks to this agent, with its memory and its tools.'**
+  /// **'Everybody you let in talks to this agent, with its memory and its tools.'**
   String get channelsAnswersText;
 
   /// No description provided for @channelsNoAgent.
@@ -5800,6 +5800,12 @@ abstract class Words {
   /// **'New people get a greeting and wait until you let them in'**
   String get channelsPolicyAskText;
 
+  /// Below “Ask me about new people”, when the user has linked the WhatsApp number they use themselves
+  ///
+  /// In en, this message translates to:
+  /// **'Everybody who writes to you for the first time is told that you have to accept them, also friends and family'**
+  String get channelsPolicyAskOwn;
+
   /// No description provided for @channelsPolicyList.
   ///
   /// In en, this message translates to:
@@ -5812,6 +5818,42 @@ abstract class Words {
   /// **'Nobody else gets an answer, and you don’t hear about them'**
   String get channelsPolicyListText;
 
+  /// Below “Only people on the list”, when the user has linked the WhatsApp number they use themselves
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody else gets an answer or notices anything, and your agent doesn’t see what they write'**
+  String get channelsPolicyListOwn;
+
+  /// Choice: whoever writes gets an answer from the agent, also strangers
+  ///
+  /// In en, this message translates to:
+  /// **'Everybody'**
+  String get channelsPolicyOpen;
+
+  /// No description provided for @channelsPolicyOpenText.
+  ///
+  /// In en, this message translates to:
+  /// **'Whoever writes gets an answer, also people you don’t know'**
+  String get channelsPolicyOpenText;
+
+  /// Title of the question before “Everybody” is turned on
+  ///
+  /// In en, this message translates to:
+  /// **'Answer everybody?'**
+  String get channelsPolicyOpenTitle;
+
+  /// Warning in the question before “Everybody” is turned on, and below the choices while it is on. {count} is about 60, {hours} about 6
+  ///
+  /// In en, this message translates to:
+  /// **'Every answer costs you what your AI provider charges, whoever wrote. People who are not on your list can chat with your agent and have it look things up on the web. They don’t get its memory, your files or anything else of this phone. After {count} messages from one of them within an hour, your agent is silent in that chat for {hours} hours.'**
+  String channelsPolicyOpenWarning(int count, int hours);
+
+  /// Button that confirms “Everybody”
+  ///
+  /// In en, this message translates to:
+  /// **'Answer everybody'**
+  String get channelsPolicyOpenNow;
+
   /// Choice: the agent answers only in groups
   ///
   /// In en, this message translates to:
@@ -5823,6 +5865,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Nobody gets an answer to a direct message, not even you. Groups still work'**
   String get channelsPolicyOffText;
+
+  /// Below “No direct messages”, when the user has linked the WhatsApp number they use themselves
+  ///
+  /// In en, this message translates to:
+  /// **'Your agent answers only in your chat with yourself and in the groups below'**
+  String get channelsPolicyOffOwn;
 
   /// Header: accounts of the user, who may do everything. The same word as in “This account becomes an owner”
   ///
@@ -5881,10 +5929,10 @@ abstract class Words {
   /// Below “Show what it has read”
   ///
   /// In en, this message translates to:
-  /// **'People see it on the messages your agent answers'**
+  /// **'People see the blue ticks and that your agent is typing, on the messages it answers'**
   String get channelsReadReceiptsText;
 
-  /// Option for the chat with oneself
+  /// Option for a number that the user also writes with: each answer begins with the name of the agent
   ///
   /// In en, this message translates to:
   /// **'Name above its answers'**
@@ -5893,7 +5941,7 @@ abstract class Words {
   /// Below “Name above its answers”
   ///
   /// In en, this message translates to:
-  /// **'Without it, answers look as if you wrote them yourself'**
+  /// **'Without it, answers look as if you wrote them yourself, also to other people'**
   String get channelsSignedText;
 
   /// Switch: a voice note in this messenger also gets a spoken answer
@@ -6049,7 +6097,7 @@ abstract class Words {
   /// No description provided for @channelsFirstSelfText.
   ///
   /// In en, this message translates to:
-  /// **'In WhatsApp, open the chat with yourself and write there. Your agent answers in it.'**
+  /// **'In WhatsApp, open the chat with yourself and write there. Your agent answers in it. If it should also answer other people, add them below.'**
   String get channelsFirstSelfText;
 
   /// Button that opens WhatsApp
@@ -6075,6 +6123,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'The list is empty, so nobody gets an answer. Choose “Ask me about new people” until you have written to the bot yourself.'**
   String get channelsNobody;
+
+  /// Below “Only people on the list”, when the user has linked the WhatsApp number they use themselves
+  ///
+  /// In en, this message translates to:
+  /// **'The list is empty, so your agent answers only in your chat with yourself.'**
+  String get channelsNobodyOwn;
 
   /// Button below the accounts of the user, and title of the sheet it opens
   ///
@@ -6202,12 +6256,6 @@ abstract class Words {
   /// **'Your Signal server lists its groups under /v1/groups/ and its number. Copy the ID that begins with “group.”.'**
   String get channelsFindSignalGroup;
 
-  /// Where to find what identifies a group in WhatsApp
-  ///
-  /// In en, this message translates to:
-  /// **'WhatsApp does not show the ID of a group. It is easier to add the number to the group and to mention it there: the group then appears here and in the inbox.'**
-  String get channelsFindWhatsappGroup;
-
   /// Below a field, after something wrong was typed. So are the other keys with Not
   ///
   /// In en, this message translates to:
@@ -6249,12 +6297,6 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'The ID of a group begins with “group.”'**
   String get channelsNotSignalGroup;
-
-  /// A wrong ID of a group
-  ///
-  /// In en, this message translates to:
-  /// **'The ID of a group ends with “@g.us”.'**
-  String get channelsNotWhatsappGroup;
 
   /// No description provided for @channelsNotId.
   ///
@@ -6339,6 +6381,36 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'This group is not here any more'**
   String get channelsGroupGone;
+
+  /// Below the people who may write, when the user has linked the WhatsApp number they use themselves
+  ///
+  /// In en, this message translates to:
+  /// **'When one of them writes to you, your agent answers in your chat with them. They can ask it for anything it is able to do. What needs your permission still waits for you, and only you can give it.'**
+  String get channelsPeopleOwn;
+
+  /// Below the groups, when the user has linked the WhatsApp number they use themselves
+  ///
+  /// In en, this message translates to:
+  /// **'In a group you add, your agent answers when somebody mentions you. In all others it does nothing.'**
+  String get channelsGroupsOwn;
+
+  /// Instead of the list of groups to choose from. {messenger} is WhatsApp
+  ///
+  /// In en, this message translates to:
+  /// **'This account is in no other group on {messenger}.'**
+  String channelsNoGroups(String messenger);
+
+  /// How many people are in a group
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 member} other{{count} members}}'**
+  String channelsGroupSize(int count);
+
+  /// Button when the messenger can’t be reached now. The phone then goes on trying by itself
+  ///
+  /// In en, this message translates to:
+  /// **'Save and connect later'**
+  String get channelsSaveForLater;
 
   /// No description provided for @channelsPeopleText.
   ///
@@ -21189,6 +21261,30 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Until now, everybody could write to your agent.'**
   String get welcomeNoteAsksAbout;
+
+  /// {channel} is a messenger, such as Telegram
+  ///
+  /// In en, this message translates to:
+  /// **'Everybody can still write to your agent on {channel}'**
+  String welcomeNoteOpen(String channel);
+
+  /// it and its: the agent
+  ///
+  /// In en, this message translates to:
+  /// **'As you had chosen. People you haven’t added can now only chat and have it look things up on the web. They get nothing of your phone, your files or its memory.'**
+  String get welcomeNoteOpenAbout;
+
+  /// {channel} is a messenger that is linked with the owner’s own number
+  ///
+  /// In en, this message translates to:
+  /// **'On {channel}, only people you add get an answer'**
+  String welcomeNoteListed(String channel);
+
+  /// No description provided for @welcomeNoteListedAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'Until now, others who wrote to you got a code or an answer. Now they notice nothing.'**
+  String get welcomeNoteListedAbout;
 
   /// No description provided for @welcomeNoteGroups.
   ///

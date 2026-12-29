@@ -512,9 +512,10 @@ final class ChannelView {
     this.names = const {},
     this.unclaimed = const [],
     this.changes = const {},
+    this.listsGroups = false,
   });
 
-  /// `telegram`, `discord`, `slack` or `signal`.
+  /// `telegram`, `discord`, `slack`, `signal` or `whatsapp`.
   final String id;
   final String name;
   final bool isConfigured;
@@ -549,6 +550,9 @@ final class ChannelView {
 
   /// What can be done there with a message after it was sent.
   final Set<MessageAct> changes;
+
+  /// Whether `ChannelHub.groupsOf` works for it.
+  final bool listsGroups;
 
   /// Whether something does not work until the owner does something about it. A
   /// messenger can be connected all the same, and only a part of it is missing.

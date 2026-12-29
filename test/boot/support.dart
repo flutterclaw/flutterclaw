@@ -167,6 +167,7 @@ final class AppPhone {
     ];
     hermesPort = sockets.first.port;
     openClawPort = sockets[1].port;
+    final apiPort = sockets.last.port;
     for (final socket in sockets) {
       await socket.close();
     }
@@ -178,7 +179,7 @@ final class AppPhone {
             'enabled': false,
             'port': hermesPort,
             'openclaw_port': openClawPort,
-            'peer_api_port': sockets.last.port,
+            'peer_api_port': apiPort,
           },
           ...config,
         }),

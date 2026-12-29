@@ -21,7 +21,7 @@ async function open({ page: id, isolated, origin, checks }) {
   const cdp = await context.newCDPSession(page);
   await cdp.send('Page.enable');
   await cdp.send('Accessibility.enable');
-  const held = { context, page, cdp, isolated, loading: 0 };
+  const held = { context, page, cdp, isolated, loading: 0, blocked: {} };
   pages.set(id, held);
   const event = (kind, text, address) => say({ event: 'news', page: id, kind, text, address });
   // Every address goes to the test server; the test decides what is allowed.
@@ -35,6 +35,7 @@ async function open({ page: id, isolated, origin, checks }) {
       });
       if (!isAllowed) return route.abort('blockedbyclient');
     }
+    if (held.blocked[request.resourceType()]) return route.abort('blockedbyclient');
     const url = new URL(request.url());
     held.loading++;
     try {
@@ -64,8 +65,10 @@ async function open({ page: id, isolated, origin, checks }) {
   });
   context.on('page', (other) => {
     if (other === page) return;
+    held.loading++;
     other.waitForLoadState('commit').catch(() => {}).then(() => {
       event('window', '', other.url());
+      held.loading--;
       return other.close();
     }).catch(() => {});
   });
@@ -75,12 +78,12 @@ async function open({ page: id, isolated, origin, checks }) {
   });
 }
 
-async function run({ page: id, body, args }) {
+async function run({ page: id, body, args, inPage }) {
   const { cdp, isolated, page } = pages.get(id);
   await page.waitForLoadState('domcontentloaded').catch(() => {});
   const { frameTree } = await cdp.send('Page.getFrameTree');
   let target;
-  if (isolated) {
+  if (isolated && !inPage) {
     const world = await cdp.send('Page.createIsolatedWorld', { frameId: frameTree.frame.id, worldName: 'fc' });
     target = { executionContextId: world.executionContextId };
   } else {
@@ -116,6 +119,42 @@ const operations = {
     if (currentIndex < 2) return false;
     await page.goBack({ waitUntil: 'load' });
     return true;
+  },
+  async forward({ page: id }) {
+    const { page, cdp } = pages.get(id);
+    const { currentIndex, entries } = await cdp.send('Page.getNavigationHistory');
+    if (currentIndex + 1 >= entries.length) return false;
+    await page.goForward({ waitUntil: 'load' });
+    return true;
+  },
+  async dress({ page: id, agent, width, height, blocked }) {
+    const { page, cdp } = pages.get(id);
+    await page.goto('about:blank');
+    await cdp.send('Emulation.setUserAgentOverride', { userAgent: agent });
+    await page.setViewportSize({ width, height });
+    const types = { images: 'image', fonts: 'font', styles: 'stylesheet', media: 'media', scripts: 'script' };
+    pages.get(id).blocked = Object.fromEntries(blocked.map((name) => [types[name], true]));
+  },
+  async startWith({ page: id, scripts }) {
+    const held = pages.get(id);
+    for (const identifier of held.started || []) {
+      await held.cdp.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+    }
+    held.started = [];
+    for (const source of scripts) {
+      const { identifier } = await held.cdp.send('Page.addScriptToEvaluateOnNewDocument', { source });
+      held.started.push(identifier);
+    }
+  },
+  async cookies({ page: id }) {
+    const { page, context } = pages.get(id);
+    return context.cookies(page.url());
+  },
+  async setCookie({ page: id, ...cookie }) {
+    await pages.get(id).context.addCookies([cookie]);
+  },
+  async deleteCookie({ page: id, name }) {
+    await pages.get(id).context.clearCookies({ name });
   },
   async tap({ page: id, x, y }) {
     await pages.get(id).page.touchscreen.tap(x, y);
@@ -153,8 +192,8 @@ const operations = {
       role: node.role?.value ?? '', name: node.name?.value ?? '',
     }));
   },
-  async picture({ page: id, whole, path }) {
-    await pages.get(id).page.screenshot({ path, fullPage: whole, type: 'png' });
+  async picture({ page: id, whole, path, clip }) {
+    await pages.get(id).page.screenshot({ path, fullPage: whole, type: 'png', clip });
   },
   async close({ page: id }) {
     await pages.get(id)?.context.close();
