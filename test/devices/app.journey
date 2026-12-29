@@ -27,12 +27,12 @@ tap Continue
 see Your phone is now a server
 shot now-a-server
 tap Continue
-see Where do you want to write to it?
-shot where-to-write
-tap Write in the app
 full: see May Molty use your apps?
 full: shot offers-apps
 full: tap Not now
+see Where do you want to write to it?
+shot where-to-write
+tap Write in the app
 
 chapter answer
 tap Ask Molty anything
@@ -128,7 +128,7 @@ shot reach
 ask hermes/status
 # Every tab keeps the page that is open in it.
 back
-see Test the server
+see Who has access
 
 chapter guest from a computer
 open
