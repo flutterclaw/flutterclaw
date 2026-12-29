@@ -14543,13 +14543,6 @@ class WordsRu extends Words {
   String get welcomeNotePluginsAbout => 'Теперь это делают навыки и сервисы.';
 
   @override
-  String get welcomeNoteBrowser => 'Сохранённые профили браузера не перенесены';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'Последние входы на сайты в браузере ваших агентов сохранились.';
-
-  @override
   String get welcomeNoteSignal => 'Новые сообщения Signal начинают новые чаты';
 
   @override

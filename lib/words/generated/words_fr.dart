@@ -14455,14 +14455,6 @@ class WordsFr extends Words {
       'Les compétences et les services s’en chargent désormais.';
 
   @override
-  String get welcomeNoteBrowser =>
-      'Les profils de navigateur enregistrés n’ont pas été transférés';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'Vos agents restent connectés là où le navigateur l’était en dernier.';
-
-  @override
   String get welcomeNoteSignal =>
       'Les nouveaux messages Signal ouvrent de nouvelles discussions';
 

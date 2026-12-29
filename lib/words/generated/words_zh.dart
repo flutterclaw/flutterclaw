@@ -13649,12 +13649,6 @@ class WordsZh extends Words {
   String get welcomeNotePluginsAbout => '现在由技能和服务来完成这些事。';
 
   @override
-  String get welcomeNoteBrowser => '已保存的浏览器配置没有迁移过来';
-
-  @override
-  String get welcomeNoteBrowserAbout => '浏览器上次登录的网站仍保持登录。';
-
-  @override
   String get welcomeNoteSignal => '新的 Signal 消息会开启新对话';
 
   @override

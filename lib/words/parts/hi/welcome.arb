@@ -126,8 +126,6 @@
   "welcomeNoteActionsAbout": "{count, plural, one{{count} प्रविष्टि {agent} की फ़ाइलों में {file} में है।} other{{count} प्रविष्टियाँ {agent} की फ़ाइलों में {file} में हैं।}}",
   "welcomeNotePlugins": "प्लगइन अब नहीं चलते",
   "welcomeNotePluginsAbout": "यह काम अब स्किल और सेवाएँ करती हैं।",
-  "welcomeNoteBrowser": "सहेजी गई ब्राउज़र प्रोफ़ाइलें यहाँ नहीं लाई गईं",
-  "welcomeNoteBrowserAbout": "ब्राउज़र पिछली बार जहाँ साइन इन था, आपके एजेंट वहाँ साइन इन रहते हैं।",
   "welcomeNoteSignal": "नए Signal मैसेज से नई चैट शुरू होती हैं",
   "welcomeNoteSignalAbout": "पुरानी चैट पढ़ने के लिए अब भी मौजूद हैं।",
   "welcomeNoteAppleLinux": "Linux फिर से इंस्टॉल करना होगा",

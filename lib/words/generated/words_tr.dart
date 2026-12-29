@@ -14371,13 +14371,6 @@ class WordsTr extends Words {
       'Bunu artık beceriler ve hizmetler yapıyor.';
 
   @override
-  String get welcomeNoteBrowser => 'Kayıtlı tarayıcı profilleri taşınmadı';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'Ajanlarınızın tarayıcısında en son açık olan oturumlar duruyor.';
-
-  @override
   String get welcomeNoteSignal => 'Yeni Signal mesajları yeni sohbet başlatır';
 
   @override

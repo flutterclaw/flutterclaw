@@ -14549,13 +14549,6 @@ class WordsUk extends Words {
   String get welcomeNotePluginsAbout => 'Тепер це роблять навички й сервіси.';
 
   @override
-  String get welcomeNoteBrowser => 'Збережені профілі браузера не перенесено';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'Останні входи на сайти в браузері ваших агентів збереглися.';
-
-  @override
   String get welcomeNoteSignal =>
       'Нові повідомлення Signal починають нові чати';
 

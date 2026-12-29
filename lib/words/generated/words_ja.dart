@@ -13885,12 +13885,6 @@ class WordsJa extends Words {
   String get welcomeNotePluginsAbout => '今後はスキルとサービスがその役割を担います。';
 
   @override
-  String get welcomeNoteBrowser => '保存したブラウザのプロファイルは引き継がれませんでした';
-
-  @override
-  String get welcomeNoteBrowserAbout => 'ブラウザで最後にサインインしていたサイトには、サインインしたままです。';
-
-  @override
   String get welcomeNoteSignal => 'Signalの新しいメッセージは新しいチャットになります';
 
   @override

@@ -14583,13 +14583,6 @@ class WordsAr extends Words {
   String get welcomeNotePluginsAbout => 'تقوم المهارات والخدمات بذلك الآن.';
 
   @override
-  String get welcomeNoteBrowser => 'لم تُنقل ملفات تعريف المتصفح المحفوظة';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'يبقى وكلاؤك مسجّلي الدخول حيث كان المتصفح مسجّلًا آخر مرة.';
-
-  @override
   String get welcomeNoteSignal => 'رسائل Signal الجديدة تبدأ محادثات جديدة';
 
   @override

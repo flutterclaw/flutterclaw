@@ -14490,13 +14490,6 @@ class WordsCs extends Words {
   String get welcomeNotePluginsAbout => 'Nahrazují je dovednosti a služby.';
 
   @override
-  String get welcomeNoteBrowser => 'Uložené profily prohlížeče se nepřenesly';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'Vaši agenti zůstávají přihlášeni tam, kde byl prohlížeč přihlášený naposledy.';
-
-  @override
   String get welcomeNoteSignal => 'Nové zprávy ze Signal začínají nové chaty';
 
   @override

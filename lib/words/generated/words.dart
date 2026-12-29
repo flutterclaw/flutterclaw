@@ -22798,18 +22798,6 @@ abstract class Words {
   /// **'Skills and services do this now.'**
   String get welcomeNotePluginsAbout;
 
-  /// No description provided for @welcomeNoteBrowser.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved browser profiles were not moved'**
-  String get welcomeNoteBrowser;
-
-  /// No description provided for @welcomeNoteBrowserAbout.
-  ///
-  /// In en, this message translates to:
-  /// **'Your agents stay signed in where their browser was signed in last.'**
-  String get welcomeNoteBrowserAbout;
-
   /// No description provided for @welcomeNoteSignal.
   ///
   /// In en, this message translates to:

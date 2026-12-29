@@ -14424,14 +14424,6 @@ class WordsDe extends Words {
       'Das übernehmen jetzt Fähigkeiten und Dienste.';
 
   @override
-  String get welcomeNoteBrowser =>
-      'Gespeicherte Browserprofile wurden nicht übernommen';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'Deine Agenten bleiben dort angemeldet, wo der Browser zuletzt angemeldet war.';
-
-  @override
   String get welcomeNoteSignal => 'Neue Signal-Nachrichten beginnen neue Chats';
 
   @override

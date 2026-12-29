@@ -14403,14 +14403,6 @@ class WordsIt extends Words {
   String get welcomeNotePluginsAbout => 'Ora lo fanno le abilità e i servizi.';
 
   @override
-  String get welcomeNoteBrowser =>
-      'I profili salvati del browser non sono stati trasferiti';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'I tuoi agenti restano connessi dove il browser lo era l’ultima volta.';
-
-  @override
   String get welcomeNoteSignal =>
       'I nuovi messaggi di Signal iniziano nuove chat';
 

@@ -14464,14 +14464,6 @@ class WordsPt extends Words {
       'Agora as habilidades e os serviços fazem isso.';
 
   @override
-  String get welcomeNoteBrowser =>
-      'Os perfis salvos do navegador não foram trazidos';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'Seus agentes continuam conectados onde o navegador estava conectado por último.';
-
-  @override
   String get welcomeNoteSignal =>
       'Novas mensagens do Signal começam novas conversas';
 

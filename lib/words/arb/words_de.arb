@@ -3778,8 +3778,6 @@
   "welcomeNoteActionsAbout": "{count, plural, one{{count} Eintrag steht in {file}, bei den Dateien von {agent}.} other{{count} Einträge stehen in {file}, bei den Dateien von {agent}.}}",
   "welcomeNotePlugins": "Plugins laufen nicht mehr",
   "welcomeNotePluginsAbout": "Das übernehmen jetzt Fähigkeiten und Dienste.",
-  "welcomeNoteBrowser": "Gespeicherte Browserprofile wurden nicht übernommen",
-  "welcomeNoteBrowserAbout": "Deine Agenten bleiben dort angemeldet, wo der Browser zuletzt angemeldet war.",
   "welcomeNoteSignal": "Neue Signal-Nachrichten beginnen neue Chats",
   "welcomeNoteSignalAbout": "Die alten Chats kannst du weiter lesen.",
   "welcomeNoteAppleLinux": "Linux muss erneut installiert werden",

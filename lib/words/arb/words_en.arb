@@ -14160,8 +14160,6 @@
   },
   "welcomeNotePlugins": "Plugins don’t run any more",
   "welcomeNotePluginsAbout": "Skills and services do this now.",
-  "welcomeNoteBrowser": "Saved browser profiles were not moved",
-  "welcomeNoteBrowserAbout": "Your agents stay signed in where their browser was signed in last.",
   "welcomeNoteSignal": "New Signal messages start new chats",
   "welcomeNoteSignalAbout": "The old chats are still there to read.",
   "welcomeNoteAppleLinux": "Linux has to be installed again",

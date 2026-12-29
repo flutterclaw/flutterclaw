@@ -126,8 +126,6 @@
   "welcomeNoteActionsAbout": "{count, plural, one{{count} запис — у {file}, серед файлів агента {agent}.} few{{count} записи — у {file}, серед файлів агента {agent}.} many{{count} записів — у {file}, серед файлів агента {agent}.} other{{count} запису — у {file}, серед файлів агента {agent}.}}",
   "welcomeNotePlugins": "Плагіни більше не працюють",
   "welcomeNotePluginsAbout": "Тепер це роблять навички й сервіси.",
-  "welcomeNoteBrowser": "Збережені профілі браузера не перенесено",
-  "welcomeNoteBrowserAbout": "Останні входи на сайти в браузері ваших агентів збереглися.",
   "welcomeNoteSignal": "Нові повідомлення Signal починають нові чати",
   "welcomeNoteSignalAbout": "Старі чати й далі можна читати.",
   "welcomeNoteAppleLinux": "Linux треба встановити заново",

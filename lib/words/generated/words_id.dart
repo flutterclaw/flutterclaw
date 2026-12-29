@@ -14306,14 +14306,6 @@ class WordsId extends Words {
       'Keahlian dan layanan kini melakukan ini.';
 
   @override
-  String get welcomeNoteBrowser =>
-      'Profil browser yang disimpan tidak dipindahkan';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'Agen Anda tetap masuk di situs tempat browser terakhir kali masuk.';
-
-  @override
   String get welcomeNoteSignal => 'Pesan Signal baru memulai chat baru';
 
   @override

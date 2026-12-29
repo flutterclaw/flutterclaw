@@ -14256,14 +14256,6 @@ class WordsVi extends Words {
   String get welcomeNotePluginsAbout => 'Giờ kỹ năng và dịch vụ làm việc này.';
 
   @override
-  String get welcomeNoteBrowser =>
-      'Hồ sơ trình duyệt đã lưu không được chuyển sang';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'Các trợ lý của bạn vẫn đăng nhập ở những trang mà trình duyệt đăng nhập lần cuối.';
-
-  @override
   String get welcomeNoteSignal => 'Tin nhắn Signal mới sẽ mở đoạn chat mới';
 
   @override

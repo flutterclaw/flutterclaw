@@ -119,9 +119,6 @@ enum MigrationNoticeKind {
   /// Plugins are not run any more.
   pluginsLeftOut,
 
-  /// What the browser was signed in to was not brought over.
-  browserSignInsLeftOut,
-
   /// New messages on Signal do not continue the old conversations.
   signalStartsAnew,
 }

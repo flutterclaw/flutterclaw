@@ -14334,14 +14334,6 @@ class WordsHi extends Words {
   String get welcomeNotePluginsAbout => 'यह काम अब स्किल और सेवाएँ करती हैं।';
 
   @override
-  String get welcomeNoteBrowser =>
-      'सहेजी गई ब्राउज़र प्रोफ़ाइलें यहाँ नहीं लाई गईं';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'ब्राउज़र पिछली बार जहाँ साइन इन था, आपके एजेंट वहाँ साइन इन रहते हैं।';
-
-  @override
   String get welcomeNoteSignal => 'नए Signal मैसेज से नई चैट शुरू होती हैं';
 
   @override

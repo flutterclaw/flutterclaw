@@ -3778,8 +3778,6 @@
   "welcomeNoteActionsAbout": "{count, plural, zero{يوجد {count} مُدخل في {file}، ضمن ملفات {agent}.} one{يوجد مُدخل واحد ({count}) في {file}، ضمن ملفات {agent}.} two{يوجد مُدخلان ({count}) في {file}، ضمن ملفات {agent}.} few{توجد {count} مُدخلات في {file}، ضمن ملفات {agent}.} many{يوجد {count} مُدخلًا في {file}، ضمن ملفات {agent}.} other{يوجد {count} مُدخل في {file}، ضمن ملفات {agent}.}}",
   "welcomeNotePlugins": "لم تعد الإضافات تعمل",
   "welcomeNotePluginsAbout": "تقوم المهارات والخدمات بذلك الآن.",
-  "welcomeNoteBrowser": "لم تُنقل ملفات تعريف المتصفح المحفوظة",
-  "welcomeNoteBrowserAbout": "يبقى وكلاؤك مسجّلي الدخول حيث كان المتصفح مسجّلًا آخر مرة.",
   "welcomeNoteSignal": "رسائل Signal الجديدة تبدأ محادثات جديدة",
   "welcomeNoteSignalAbout": "المحادثات القديمة ما زالت موجودة للقراءة.",
   "welcomeNoteAppleLinux": "يجب تثبيت Linux من جديد",

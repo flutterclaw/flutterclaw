@@ -3778,8 +3778,6 @@
   "welcomeNoteActionsAbout": "{count, plural, =1{1件の項目が、{agent}のファイルの{file}にあります。} other{{count}件の項目が、{agent}のファイルの{file}にあります。}}",
   "welcomeNotePlugins": "プラグインは動作しなくなりました",
   "welcomeNotePluginsAbout": "今後はスキルとサービスがその役割を担います。",
-  "welcomeNoteBrowser": "保存したブラウザのプロファイルは引き継がれませんでした",
-  "welcomeNoteBrowserAbout": "ブラウザで最後にサインインしていたサイトには、サインインしたままです。",
   "welcomeNoteSignal": "Signalの新しいメッセージは新しいチャットになります",
   "welcomeNoteSignalAbout": "以前のチャットは引き続き読むことができます。",
   "welcomeNoteAppleLinux": "Linuxをもう一度インストールする必要があります",

@@ -14161,14 +14161,6 @@ class WordsTh extends Words {
   String get welcomeNotePluginsAbout => 'ตอนนี้ทักษะและบริการทำหน้าที่นี้แทน';
 
   @override
-  String get welcomeNoteBrowser =>
-      'โปรไฟล์เบราว์เซอร์ที่บันทึกไว้ไม่ได้ถูกย้ายมา';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'เอเจนต์ของคุณยังลงชื่อเข้าใช้อยู่ในเว็บไซต์ที่เบราว์เซอร์ลงชื่อเข้าใช้ไว้ล่าสุด';
-
-  @override
   String get welcomeNoteSignal => 'ข้อความ Signal ใหม่จะเริ่มแชทใหม่';
 
   @override

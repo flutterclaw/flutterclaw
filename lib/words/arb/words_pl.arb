@@ -3778,8 +3778,6 @@
   "welcomeNoteActionsAbout": "{count, plural, one{{count} wpis jest w pliku {file}, wśród plików agenta {agent}.} few{{count} wpisy są w pliku {file}, wśród plików agenta {agent}.} many{{count} wpisów jest w pliku {file}, wśród plików agenta {agent}.} other{{count} wpisu jest w pliku {file}, wśród plików agenta {agent}.}}",
   "welcomeNotePlugins": "Wtyczki już nie działają",
   "welcomeNotePluginsAbout": "Robią to teraz umiejętności i usługi.",
-  "welcomeNoteBrowser": "Zapisane profile przeglądarki nie zostały przeniesione",
-  "welcomeNoteBrowserAbout": "Twoi agenci pozostają zalogowani tam, gdzie przeglądarka była zalogowana ostatnio.",
   "welcomeNoteSignal": "Nowe wiadomości Signal zaczynają nowe czaty",
   "welcomeNoteSignalAbout": "Stare czaty nadal można czytać.",
   "welcomeNoteAppleLinux": "Linux trzeba zainstalować ponownie",

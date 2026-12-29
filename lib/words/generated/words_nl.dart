@@ -14395,14 +14395,6 @@ class WordsNl extends Words {
   String get welcomeNotePluginsAbout => 'Vaardigheden en diensten doen dit nu.';
 
   @override
-  String get welcomeNoteBrowser =>
-      'Bewaarde browserprofielen zijn niet overgezet';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'Je agents blijven ingelogd waar de browser het laatst was ingelogd.';
-
-  @override
   String get welcomeNoteSignal =>
       'Nieuwe Signal-berichten beginnen nieuwe chats';
 

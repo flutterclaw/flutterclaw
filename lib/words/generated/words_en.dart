@@ -14321,13 +14321,6 @@ class WordsEn extends Words {
   String get welcomeNotePluginsAbout => 'Skills and services do this now.';
 
   @override
-  String get welcomeNoteBrowser => 'Saved browser profiles were not moved';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'Your agents stay signed in where their browser was signed in last.';
-
-  @override
   String get welcomeNoteSignal => 'New Signal messages start new chats';
 
   @override

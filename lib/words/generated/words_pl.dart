@@ -14549,14 +14549,6 @@ class WordsPl extends Words {
   String get welcomeNotePluginsAbout => 'Robią to teraz umiejętności i usługi.';
 
   @override
-  String get welcomeNoteBrowser =>
-      'Zapisane profile przeglądarki nie zostały przeniesione';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'Twoi agenci pozostają zalogowani tam, gdzie przeglądarka była zalogowana ostatnio.';
-
-  @override
   String get welcomeNoteSignal => 'Nowe wiadomości Signal zaczynają nowe czaty';
 
   @override

@@ -13893,12 +13893,6 @@ class WordsKo extends Words {
   String get welcomeNotePluginsAbout => '이제 스킬과 서비스가 그 일을 해요.';
 
   @override
-  String get welcomeNoteBrowser => '저장해 둔 브라우저 프로필은 옮겨지지 않았어요';
-
-  @override
-  String get welcomeNoteBrowserAbout => '브라우저가 마지막으로 로그인해 둔 곳에는 그대로 로그인되어 있어요.';
-
-  @override
   String get welcomeNoteSignal => '새 Signal 메시지는 새 채팅으로 시작돼요';
 
   @override

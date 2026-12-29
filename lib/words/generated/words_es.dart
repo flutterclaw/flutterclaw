@@ -14378,14 +14378,6 @@ class WordsEs extends Words {
       'Ahora lo hacen las habilidades y los servicios.';
 
   @override
-  String get welcomeNoteBrowser =>
-      'No se trajeron los perfiles guardados del navegador';
-
-  @override
-  String get welcomeNoteBrowserAbout =>
-      'Tus agentes siguen con la sesión iniciada donde el navegador la tenía por última vez.';
-
-  @override
   String get welcomeNoteSignal =>
       'Los mensajes nuevos de Signal empiezan chats nuevos';
 
