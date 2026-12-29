@@ -215,7 +215,7 @@
   "welcomeNotePlugins": "Plugins don’t run any more",
   "welcomeNotePluginsAbout": "Skills and services do this now.",
   "welcomeNoteAppleLinux": "Linux has to be installed again",
-  "@welcomeNoteAppleLinux": {"description": "Title of a note on an iPhone whose old version had Linux"},
+  "@welcomeNoteAppleLinux": {"description": "Title of a note on a phone whose old version had Linux"},
   "welcomeNoteAppleLinuxAbout": "The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.",
   "@welcomeNoteAppleLinuxAbout": {"description": "“One” is the Linux system in this app"}
 }
