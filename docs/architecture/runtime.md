@@ -73,7 +73,7 @@ routes to it is its *key*, `agent:<agent>:<channel>:<chat type>:<chat id>`, whic
 matches OpenClaw's. Chats of the app and of Hermes clients have no key.
 
 - **Compaction** keeps the id. The replaced rows stay readable and searchable,
-  and a summary takes their place for the model.
+  and a summary takes their place for the model. A tap on its notice in the chat shows it.
 - **Rewind** hides rows. Rewinding to before a summary brings the original rows
   back.
 - **Reset** ends the session and starts another one under the same key.

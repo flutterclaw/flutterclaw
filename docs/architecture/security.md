@@ -299,13 +299,13 @@ either, and Android never did.
 A command says who sent it. Those that change settings, routines, memory or permissions
 need the right to administer, which a messenger never has. Four are about the phone and
 are also the owner's in their own direct chat, where they may approve what an agent does:
-`/agent`, `/doctor`, `/export` and `/sh`. They are refused there while an agent operates
+`/agent` (and `/agents` with a name, which is the same), `/doctor`, `/export` and `/sh`. They are refused there while an agent operates
 the screen, because it could type them.
 
 `/sh` runs what the owner wrote, without a card: they wrote the command themselves. It runs
 in the sandbox only, never where the agent's tools for commands are turned off, never a
 command from the list of those that never run or from `approvals.deny`, and the agent does
-not see the output.
+not see the output. It may take 3 minutes, and 10 when it installs or fetches something. `/stop` and a line at the composer end it.
 
 ## The gateway
 
@@ -503,6 +503,14 @@ setting `web.local_hosts`. Public IPv6 addresses of devices at home look like al
 are not refused. iOS before 17 cannot send its web
 pages through that client. There the rules for content of WebKit refuse the same addresses,
 with the same exceptions.
+
+**Pictures in answers.** Loading a picture tells its site whatever is in the address, and a page or a message can have told the
+agent to write something private into it. So the runtime decides for each answer which pictures may appear by
+themselves (`engine/safe_pictures.dart`): all of them as long as the conversation has nothing from outside in it, and after that only
+those whose exact address stands in what a search or a page showed the agent. The others wait behind a card
+with the names of their sites, and one tap loads all of that answer. *Settings, Privacy, Load pictures from the web* makes all of
+them wait. The app fetches them with the client for tools: no cookies, no address in the home network, at most 12 MB. They are kept in
+the cache of the app, up to 120 MB, under names that say nothing, and go when everything is deleted.
 
 The player of the phone loads sounds by itself. Before it gets an address, the same client
 follows its redirects and looks at the addresses in a playlist. The player asks for the

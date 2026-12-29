@@ -67,6 +67,12 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   pictures, write what they say into a sound file, create other agents, find skills, hand a task to another agent or model, and
   send forms and files to a web address. The commands `/sh`, `/doctor`, `/agent`, `/export` and `/rewind` are there again, and
   so are the temperature and the longest answer of each agent.
+- **Pictures from the web** in an answer appear by themselves, side by side when there are several. One whose address could give away
+  something private asks first, and a setting makes all of them ask.
+- **How full a chat is.** A small ring at the message field appears when a summary comes near, `/context` shows what fills the chat, and
+  the notice of a summary opens it.
+- **Commands with more in them.** `/sh` gives installs 10 minutes, can be stopped, shows a long output on request and offers to set up Linux.
+  `/export full`, or *Share with all steps*, adds what the tools did.
 - **Usage and cost** for each day, agent and model.
 - **Backups,** encrypted with a password if they hold keys.
 - **Accounts** for OpenRouter and ChatGPT by signing in with the browser, several keys per provider, and fallbacks.

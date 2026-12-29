@@ -307,7 +307,8 @@ on its side, everything is in one row and the pill and the lines above it wait. 
 shows the pill before anybody has touched the text, unless it is low. Large letters
 must not cover the page: without the keyboard the capsule of iOS stays one row, and the hint
 and the pill shrink to their usual size before they are cut (`FcOneLine`). Drafts are kept
-per chat. A picture gets into its chat also when Android ended the app while the camera was
+per chat. From 60 % of the way to the next summary on, a small ring stands next to the round button, from 80 % on a heavier one
+in amber. A tap shows how much is used and offers to summarize now. Below 60 % nothing is there. A picture gets into its chat also when Android ended the app while the camera was
 open. What another app shares while there is no agent waits on the phone until there is one.
 
 **Who gets the answer.** In the chat of the agent with somebody in a messenger, a line directly above
