@@ -477,13 +477,15 @@ CREATE TABLE cron_watches (
 )''',
 ];
 
-/// An agent that named a toolset for a routine got these eight beside it, and
-/// the routine nothing else, though nobody had said so. "all" gives such a
-/// routine its ordinary tools back. A client that named others meant just those.
+/// Routines for which an agent has named a toolset. Its tool wrote the ordinary
+/// ones next to it, all eight, and nobody else does. That took away the web and
+/// the phone, which `all` leaves to a routine.
 const List<String> _v6 = [
-  r'''
-UPDATE cron_jobs SET toolsets = json_insert(toolsets, '$[#]', 'all')
-WHERE toolsets LIKE '["files","memory","skills","planning","terminal",'
-  || '"media","automation","discovery"%'
-''',
+  '''
+UPDATE cron_jobs SET toolsets = json_insert(toolsets, '\$[#]', 'all')
+  WHERE json_valid(toolsets) AND 8 = (
+    SELECT COUNT(DISTINCT value) FROM json_each(toolsets)
+    WHERE value IN ('files', 'memory', 'skills', 'planning', 'terminal',
+      'media', 'automation', 'discovery'))
+  AND NOT EXISTS (SELECT 1 FROM json_each(toolsets) WHERE value = 'all')''',
 ];
