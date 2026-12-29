@@ -102,10 +102,10 @@ copied. No more than one line of a transcript is in memory at a time.
 | Version 1 | Version 2 |
 |---|---|
 | `config.json`: `agent_profiles` | `agents/<id>/agent.json`. The agent that was active becomes `default`, because it answered in the channels. The others get an id made from their name. Temperature and longest answer come with them when they are not the 0.7 and 8192 that version 1 set by itself |
-| `config.json`: `model_list`, `provider_credentials` | `providers.<id>` and the keychain. Keys found in plain text move to the keychain |
+| `config.json`: `model_list`, `provider_credentials` | `providers.<id>` and the keychain. Keys found in plain text move to the keychain. Models of Zhipu, Volcengine and Qwen, which could only be written into the file by hand, become servers of one's own at the address version 1 used |
 | `config.json`: `channels` | `channels.<id>`, with the people who were let in and their names. `dm_policy: open` stays, with few tools for people who are not on the list. An empty list of people, which let everybody in, becomes "ask me", and with the user's own WhatsApp number nobody is asked. A group with a conversation goes on: when the bot is mentioned on Telegram, for every message on Slack, there only for the people of the list if it had some. The user is told |
 | `config.json`: `tools.disabled` | `approvals.tools` with `deny`. When several old tools are one now, turning off any of them turns off the new one |
-| `config.json`: `live_voice_name` | `voice_call.voice`, when another voice than the usual one was chosen for calls |
+| `config.json`: `live_voice_name`, `live_voice_model_id` | `voice_call.voice`, when another voice than the usual one was chosen for calls, and `voice_call.model`, when one was chosen |
 | `config.json`: `gateway` | `gateway.*` with the same port. It is open to the network (`lan`) if it was, which needed a token, and the user is told. `webhook_enabled: false` turns the API server off. `auto_start` also decides `energy.mode`: `always`, or `open` if it was off; the page "Your phone is now a server" has the switch for it. The old token goes to the keychain as `gateway_version1_token`, for the gateway to make an access key named "Version 1" of it. One with fewer than 16 characters is not taken, and the user is told |
 | The token of ClawHub in the keychain | `skills_hub_token` there |
 | `config.json`: `heartbeat` | A routine that reads `HEARTBEAT.md`, at the same interval, from 5 minutes to a day. It goes on if the heartbeat was on, and is paused if it was off. Nothing if `HEARTBEAT.md` says no more than the template. The user is told |
@@ -153,7 +153,6 @@ settings must not change, because Android keeps the switch by the name.
   outside the workspace, a rule with a condition that no trigger has. "What moved in" names each with its reason.
 - The connection of old Signal conversations to new messages: version 1 knew people by
   their number, Signal and version 2 by an id. The conversations stay readable.
-- Perplexity as a search service.
 - The action center, a list in which an agent put things aside for the user. What was not
   dismissed is written to `action-center.md` in the workspace of the agent, or to
   `action-center-version-1.md` if a file of that name is there.
@@ -163,10 +162,12 @@ settings must not change, because Android keeps the switch by the name.
 - A limit of 20 or 40 steps for each answer. Version 1 set these by itself, so the agent
   gets the limit of version 2.
 - The tool that wrote spreadsheets (CSV files, which `write_file` writes, and adds lines to with `append`).
-- The model that was chosen for voice calls. The best one the account has is taken now.
 - The command `/unsafe`. `/sh`, `/doctor`, `/export` and `/agent` are for the owner now, and `/btw`
   and `/rewind` work as before.
 - Provider cookies, and the browser profiles of version 1: every agent has one of its own now, and the user signs in
   there once more.
 - Everything the iOS virtual machine contained. It was removed with version 2; see the
   changelog. There is no Linux on iOS.
+
+Version 1 listed Perplexity as a search service, but its code only answered that it was not yet implemented, so nothing
+is lost with it. Whoever had turned it on is told that the agents search with another service.

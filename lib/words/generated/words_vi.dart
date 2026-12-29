@@ -455,6 +455,10 @@ class WordsVi extends Words {
       'LM Studio, hoặc máy chủ bất kỳ hoạt động như OpenAI hay Anthropic';
 
   @override
+  String get accountsOwnServerTextInChina =>
+      'LM Studio, or any other server of your own that runs models';
+
+  @override
   String get accountsConnectedState => 'Đã kết nối';
 
   @override
@@ -671,6 +675,10 @@ class WordsVi extends Words {
   @override
   String get accountsNoneFound =>
       'Không có nhà cung cấp AI nào tên như vậy. Nếu máy chủ hoạt động như OpenAI hay Anthropic, hãy kết nối bằng mục “Máy chủ của riêng bạn”.';
+
+  @override
+  String get accountsNoneFoundInChina =>
+      'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.';
 
   @override
   String accountsGetKey(String company) {
@@ -1065,6 +1073,13 @@ class WordsVi extends Words {
   @override
   String get accountsPicturesWho =>
       'Dùng được với OpenAI và xAI nếu bạn dùng khóa, và với Google và OpenRouter.';
+
+  @override
+  String get accountsVoiceWhoInChina =>
+      'Possible with Groq, Mistral and OpenRouter.';
+
+  @override
+  String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
 
   @override
   String get agentsNew => 'Trợ lý mới';
@@ -4509,6 +4524,19 @@ class WordsVi extends Words {
   @override
   String chatAnsweredBy(String model) {
     return 'Trả lời bằng $model';
+  }
+
+  @override
+  String get chatAnsweredBattery =>
+      'Cheaper, because the battery is almost empty';
+
+  @override
+  String get chatAnsweredOffline =>
+      'From your own network, because there is no internet';
+
+  @override
+  String chatAnsweredThinking(String effort) {
+    return 'Thinking: $effort';
   }
 
   @override
@@ -11558,6 +11586,12 @@ class WordsVi extends Words {
   String get settingsCallsBy => 'Tài khoản cho cuộc gọi';
 
   @override
+  String get settingsCallsModel => 'Model for calls';
+
+  @override
+  String get settingsCallsModelAutoText => 'The best one the account has';
+
+  @override
   String get settingsCallsVoice => 'Giọng nói trong cuộc gọi';
 
   @override
@@ -12409,6 +12443,13 @@ class WordsVi extends Words {
 
   @override
   String get settingsSetReachAlwaysMore => 'Tốn pin hơn';
+
+  @override
+  String get settingsSetCheaper => 'Cheaper model on an almost empty battery';
+
+  @override
+  String get settingsSetCheaperText =>
+      'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.';
 
   @override
   String get settingsSetReliability => 'Khả năng liên lạc với trợ lý';

@@ -167,6 +167,8 @@ JsonMap completePayload(
       TurnStatus.error => 'failed',
     },
     'status': turn.status.name,
+    // Ours: the answer did not come to be as usual.
+    'answered': ?turn.notes?.toJson(),
     if (failure != null) ...{
       'error': trouble,
       'error_surface': errorSurface(

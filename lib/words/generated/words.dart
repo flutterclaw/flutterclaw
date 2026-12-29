@@ -898,6 +898,12 @@ abstract class Words {
   /// **'LM Studio, or any server that works like OpenAI or Anthropic'**
   String get accountsOwnServerText;
 
+  /// Takes the place of accountsOwnServerText on a phone in mainland China. Must not name a company
+  ///
+  /// In en, this message translates to:
+  /// **'LM Studio, or any other server of your own that runs models'**
+  String get accountsOwnServerTextInChina;
+
   /// State of an account
   ///
   /// In en, this message translates to:
@@ -1233,6 +1239,12 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'No AI provider with that name. If its server works like OpenAI or Anthropic, connect it as “Your own server”.'**
   String get accountsNoneFound;
+
+  /// Takes the place of accountsNoneFound on a phone in mainland China. Quotes accountsOwnServer. Must not name a company
+  ///
+  /// In en, this message translates to:
+  /// **'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.'**
+  String get accountsNoneFoundInChina;
 
   /// company is an AI provider, such as “OpenAI”, or a server the user named
   ///
@@ -1815,6 +1827,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Possible with OpenAI and xAI if you use a key, and with Google and OpenRouter.'**
   String get accountsPicturesWho;
+
+  /// Takes the place of accountsVoiceWho on a phone in mainland China. Must not name other companies
+  ///
+  /// In en, this message translates to:
+  /// **'Possible with Groq, Mistral and OpenRouter.'**
+  String get accountsVoiceWhoInChina;
+
+  /// Takes the place of accountsPicturesWho on a phone in mainland China. Must not name other companies
+  ///
+  /// In en, this message translates to:
+  /// **'Possible with OpenRouter.'**
+  String get accountsPicturesWhoInChina;
 
   /// No description provided for @agentsNew.
   ///
@@ -7323,6 +7347,24 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Answered by {model}'**
   String chatAnsweredBy(String model);
+
+  /// Below an answer, after chatAnsweredBy: why this model answered and not the usual one
+  ///
+  /// In en, this message translates to:
+  /// **'Cheaper, because the battery is almost empty'**
+  String get chatAnsweredBattery;
+
+  /// Below an answer, after chatAnsweredBy: why this model answered and not the usual one
+  ///
+  /// In en, this message translates to:
+  /// **'From your own network, because there is no internet'**
+  String get chatAnsweredOffline;
+
+  /// Below an answer for which the message asked for more or less thought. effort is how much it thought, such as “High” or “Off”
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking: {effort}'**
+  String chatAnsweredThinking(String effort);
 
   /// Below a message that the user sent while the agent was busy
   ///
@@ -18520,6 +18562,18 @@ abstract class Words {
   /// **'Account for calls'**
   String get settingsCallsBy;
 
+  /// Row and title. Which AI model of the account holds live calls
+  ///
+  /// In en, this message translates to:
+  /// **'Model for calls'**
+  String get settingsCallsModel;
+
+  /// No description provided for @settingsCallsModelAutoText.
+  ///
+  /// In en, this message translates to:
+  /// **'The best one the account has'**
+  String get settingsCallsModelAutoText;
+
   /// No description provided for @settingsCallsVoice.
   ///
   /// In en, this message translates to:
@@ -19977,6 +20031,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Needs more battery'**
   String get settingsSetReachAlwaysMore;
+
+  /// Setting that is on or off
+  ///
+  /// In en, this message translates to:
+  /// **'Cheaper model on an almost empty battery'**
+  String get settingsSetCheaper;
+
+  /// No description provided for @settingsSetCheaperText.
+  ///
+  /// In en, this message translates to:
+  /// **'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.'**
+  String get settingsSetCheaperText;
 
   /// Row and title. Whether the phone stays awake to answer at once, or saves battery
   ///

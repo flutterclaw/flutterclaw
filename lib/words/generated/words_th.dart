@@ -446,6 +446,10 @@ class WordsTh extends Words {
       'LM Studio หรือเซิร์ฟเวอร์ใดก็ได้ที่ทำงานแบบ OpenAI หรือ Anthropic';
 
   @override
+  String get accountsOwnServerTextInChina =>
+      'LM Studio, or any other server of your own that runs models';
+
+  @override
   String get accountsConnectedState => 'เชื่อมต่อแล้ว';
 
   @override
@@ -660,6 +664,10 @@ class WordsTh extends Words {
   @override
   String get accountsNoneFound =>
       'ไม่มีผู้ให้บริการ AI ชื่อนั้น ถ้าเซิร์ฟเวอร์ของผู้ให้บริการทำงานแบบ OpenAI หรือ Anthropic ให้เชื่อมต่อเป็น “เซิร์ฟเวอร์ของคุณเอง”';
+
+  @override
+  String get accountsNoneFoundInChina =>
+      'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.';
 
   @override
   String accountsGetKey(String company) {
@@ -1054,6 +1062,13 @@ class WordsTh extends Words {
   @override
   String get accountsPicturesWho =>
       'ทำได้กับ OpenAI และ xAI ถ้าคุณใช้คีย์ และกับ Google และ OpenRouter';
+
+  @override
+  String get accountsVoiceWhoInChina =>
+      'Possible with Groq, Mistral and OpenRouter.';
+
+  @override
+  String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
 
   @override
   String get agentsNew => 'เอเจนต์ใหม่';
@@ -4480,6 +4495,19 @@ class WordsTh extends Words {
   @override
   String chatAnsweredBy(String model) {
     return 'ตอบโดย $model';
+  }
+
+  @override
+  String get chatAnsweredBattery =>
+      'Cheaper, because the battery is almost empty';
+
+  @override
+  String get chatAnsweredOffline =>
+      'From your own network, because there is no internet';
+
+  @override
+  String chatAnsweredThinking(String effort) {
+    return 'Thinking: $effort';
   }
 
   @override
@@ -11478,6 +11506,12 @@ class WordsTh extends Words {
   String get settingsCallsBy => 'บัญชีสำหรับการโทร';
 
   @override
+  String get settingsCallsModel => 'Model for calls';
+
+  @override
+  String get settingsCallsModelAutoText => 'The best one the account has';
+
+  @override
   String get settingsCallsVoice => 'เสียงในการโทร';
 
   @override
@@ -12326,6 +12360,13 @@ class WordsTh extends Words {
 
   @override
   String get settingsSetReachAlwaysMore => 'ใช้แบตเตอรี่มากขึ้น';
+
+  @override
+  String get settingsSetCheaper => 'Cheaper model on an almost empty battery';
+
+  @override
+  String get settingsSetCheaperText =>
+      'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.';
 
   @override
   String get settingsSetReliability => 'การเข้าถึงเอเจนต์ได้ดีแค่ไหน';

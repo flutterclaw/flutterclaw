@@ -82,13 +82,16 @@ final class ImageGenerateTool extends Tool
   bool isAvailable(Principal principal) => absenceReason == null;
 
   @override
-  String? get absenceReason =>
-      mediaModelsFor(_kernel, MediaTask.makeImages).isEmpty
-      ? _kernel.say(
-          'Needs an account that makes pictures: OpenAI, Google Gemini, '
-          'OpenRouter or xAI.',
-        )
-      : null;
+  String? get absenceReason {
+    if (mediaModelsFor(_kernel, MediaTask.makeImages).isNotEmpty) return null;
+    // Not all of them are offered in every country.
+    return _kernel.host.status.isInMainlandChina
+        ? _kernel.say('Needs an account that makes pictures: OpenRouter.')
+        : _kernel.say(
+            'Needs an account that makes pictures: OpenAI, Google Gemini, '
+            'OpenRouter or xAI.',
+          );
+  }
 
   @override
   List<WebRequest> requestsOf(JsonMap arguments) => imageRequests([

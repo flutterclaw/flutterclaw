@@ -438,6 +438,10 @@ class WordsKo extends Words {
       'LM Studio 또는 OpenAI나 Anthropic처럼 작동하는 서버';
 
   @override
+  String get accountsOwnServerTextInChina =>
+      'LM Studio, or any other server of your own that runs models';
+
+  @override
   String get accountsConnectedState => '연결됨';
 
   @override
@@ -647,6 +651,10 @@ class WordsKo extends Words {
   @override
   String get accountsNoneFound =>
       '이 이름의 AI 제공업체가 없어요. 서버가 OpenAI나 Anthropic처럼 작동하면 “내 서버”로 연결하세요.';
+
+  @override
+  String get accountsNoneFoundInChina =>
+      'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.';
 
   @override
   String accountsGetKey(String company) {
@@ -1031,6 +1039,13 @@ class WordsKo extends Words {
   @override
   String get accountsPicturesWho =>
       '키를 사용하는 OpenAI와 xAI, 그리고 Google, OpenRouter에서 가능해요.';
+
+  @override
+  String get accountsVoiceWhoInChina =>
+      'Possible with Groq, Mistral and OpenRouter.';
+
+  @override
+  String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
 
   @override
   String get agentsNew => '새 에이전트';
@@ -4407,6 +4422,19 @@ class WordsKo extends Words {
   @override
   String chatAnsweredBy(String model) {
     return '$model의 답변';
+  }
+
+  @override
+  String get chatAnsweredBattery =>
+      'Cheaper, because the battery is almost empty';
+
+  @override
+  String get chatAnsweredOffline =>
+      'From your own network, because there is no internet';
+
+  @override
+  String chatAnsweredThinking(String effort) {
+    return 'Thinking: $effort';
   }
 
   @override
@@ -11279,6 +11307,12 @@ class WordsKo extends Words {
   String get settingsCallsBy => '통화에 쓸 계정';
 
   @override
+  String get settingsCallsModel => 'Model for calls';
+
+  @override
+  String get settingsCallsModelAutoText => 'The best one the account has';
+
+  @override
   String get settingsCallsVoice => '통화 음성';
 
   @override
@@ -12109,6 +12143,13 @@ class WordsKo extends Words {
 
   @override
   String get settingsSetReachAlwaysMore => '배터리를 더 써요';
+
+  @override
+  String get settingsSetCheaper => 'Cheaper model on an almost empty battery';
+
+  @override
+  String get settingsSetCheaperText =>
+      'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.';
 
   @override
   String get settingsSetReliability => '에이전트에 얼마나 잘 연결되는지';

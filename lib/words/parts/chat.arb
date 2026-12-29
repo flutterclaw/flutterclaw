@@ -596,6 +596,23 @@
       }
     }
   },
+  "chatAnsweredBattery": "Cheaper, because the battery is almost empty",
+  "@chatAnsweredBattery": {
+    "description": "Below an answer, after chatAnsweredBy: why this model answered and not the usual one"
+  },
+  "chatAnsweredOffline": "From your own network, because there is no internet",
+  "@chatAnsweredOffline": {
+    "description": "Below an answer, after chatAnsweredBy: why this model answered and not the usual one"
+  },
+  "chatAnsweredThinking": "Thinking: {effort}",
+  "@chatAnsweredThinking": {
+    "description": "Below an answer for which the message asked for more or less thought. effort is how much it thought, such as “High” or “Off”",
+    "placeholders": {
+      "effort": {
+        "type": "String"
+      }
+    }
+  },
   "chatSteered": "Sent while it worked",
   "@chatSteered": {
     "description": "Below a message that the user sent while the agent was busy"

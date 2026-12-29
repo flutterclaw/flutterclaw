@@ -364,6 +364,13 @@ INSERT INTO messages (
       ) !=
       null;
 
+  /// Adds [data] to what the row [id] is shown with.
+  void addDisplayData(int id, JsonMap data) => _db.run(
+    'UPDATE messages SET display_metadata = '
+    "json_patch(COALESCE(display_metadata, '{}'), ?) WHERE id = ?",
+    [jsonEncode(data), id],
+  );
+
   /// Whether [address] is in what one of [tools] found in this conversation, and
   /// is not there only because the agent wrote it into a request before.
   bool hasFound(

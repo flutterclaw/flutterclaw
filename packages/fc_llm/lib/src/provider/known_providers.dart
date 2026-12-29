@@ -37,6 +37,8 @@ final List<ProviderInfo> knownProviderInfos = List.unmodifiable([
     auth: const [AuthMethod.browser],
     billingUrl: Uri.parse('https://chatgpt.com/settings/usage'),
     defaultModel: 'gpt-6.2-sol',
+    // OpenAI: the plan is signed in to at their servers.
+    isOfferedInChina: false,
   ),
   ProviderInfo(
     id: 'anthropic',
@@ -49,6 +51,8 @@ final List<ProviderInfo> knownProviderInfos = List.unmodifiable([
     billingUrl: Uri.parse('https://platform.claude.com/spending/billing'),
     keyHint: 'sk-ant-…',
     defaultModel: 'claude-sonnet-5-6',
+    // Anthropic, an American company with models of its own.
+    isOfferedInChina: false,
   ),
   ProviderInfo(
     id: 'openai',
@@ -63,6 +67,8 @@ final List<ProviderInfo> knownProviderInfos = List.unmodifiable([
     ),
     keyHint: 'sk-…',
     defaultModel: 'gpt-6.2-sol',
+    // OpenAI, an American company with models of its own.
+    isOfferedInChina: false,
   ),
   ProviderInfo(
     id: 'gemini',
@@ -76,6 +82,8 @@ final List<ProviderInfo> knownProviderInfos = List.unmodifiable([
     keyHint: 'AIza…',
     isFreeToTry: true,
     defaultModel: 'gemini-3.8-flash',
+    // Google, an American company with models of its own.
+    isOfferedInChina: false,
   ),
   ProviderInfo(
     id: 'xai',
@@ -88,6 +96,8 @@ final List<ProviderInfo> knownProviderInfos = List.unmodifiable([
     billingUrl: Uri.parse('https://console.x.ai/team/default/billing'),
     keyHint: 'xai-…',
     defaultModel: 'grok-4.7',
+    // xAI, an American company with models of its own.
+    isOfferedInChina: false,
   ),
   ProviderInfo(
     id: 'deepseek',
@@ -146,6 +156,8 @@ final List<ProviderInfo> knownProviderInfos = List.unmodifiable([
     keyUrl: Uri.parse('https://console.aws.amazon.com/bedrock/'),
     billingUrl: Uri.parse('https://console.aws.amazon.com/billing/'),
     defaultModel: 'global.anthropic.claude-sonnet-5-6',
+    // Amazon, which sells above all the models of Anthropic.
+    isOfferedInChina: false,
   ),
   ProviderInfo(
     id: 'ollama',
@@ -157,6 +169,18 @@ final List<ProviderInfo> knownProviderInfos = List.unmodifiable([
     isLocal: true,
   ),
 ]);
+
+/// Whether the model [id], as somebody who sells the models of others names it,
+/// comes from a company that is not offered in mainland China, see
+/// [ProviderInfo.isOfferedInChina]. OpenRouter calls such a model
+/// `anthropic/…`, and Ollama and Groq call open ones `gemma…` or `gpt-oss…`.
+bool isModelNotOfferedInChina(String id) => _notInChina.hasMatch(id);
+
+final RegExp _notInChina = RegExp(
+  r'^~?(openai|anthropic|google|x-ai|xai|amazon)/|'
+  r'(^|[/.:~-])(gpt|chatgpt|claude|gemini|gemma|grok|nova)(?![a-z])',
+  caseSensitive: false,
+);
 
 /// Where Amazon Bedrock answers in [region], such as `eu-central-1`.
 Uri bedrockEndpoint(String region) =>

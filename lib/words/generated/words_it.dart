@@ -458,6 +458,10 @@ class WordsIt extends Words {
       'LM Studio o qualsiasi server che funziona come OpenAI o Anthropic';
 
   @override
+  String get accountsOwnServerTextInChina =>
+      'LM Studio, or any other server of your own that runs models';
+
+  @override
   String get accountsConnectedState => 'Collegato';
 
   @override
@@ -677,6 +681,10 @@ class WordsIt extends Words {
   @override
   String get accountsNoneFound =>
       'Nessun fornitore di IA con questo nome. Se il suo server funziona come OpenAI o Anthropic, collegalo come “Il tuo server”.';
+
+  @override
+  String get accountsNoneFoundInChina =>
+      'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.';
 
   @override
   String accountsGetKey(String company) {
@@ -1073,6 +1081,13 @@ class WordsIt extends Words {
   @override
   String get accountsPicturesWho =>
       'Possibile con OpenAI e xAI se usi una chiave, e con Google e OpenRouter.';
+
+  @override
+  String get accountsVoiceWhoInChina =>
+      'Possible with Groq, Mistral and OpenRouter.';
+
+  @override
+  String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
 
   @override
   String get agentsNew => 'Nuovo agente';
@@ -4542,6 +4557,19 @@ class WordsIt extends Words {
   @override
   String chatAnsweredBy(String model) {
     return 'Risposta di $model';
+  }
+
+  @override
+  String get chatAnsweredBattery =>
+      'Cheaper, because the battery is almost empty';
+
+  @override
+  String get chatAnsweredOffline =>
+      'From your own network, because there is no internet';
+
+  @override
+  String chatAnsweredThinking(String effort) {
+    return 'Thinking: $effort';
   }
 
   @override
@@ -11655,6 +11683,12 @@ class WordsIt extends Words {
   String get settingsCallsBy => 'Account per le chiamate';
 
   @override
+  String get settingsCallsModel => 'Model for calls';
+
+  @override
+  String get settingsCallsModelAutoText => 'The best one the account has';
+
+  @override
   String get settingsCallsVoice => 'Voce nelle chiamate';
 
   @override
@@ -12519,6 +12553,13 @@ class WordsIt extends Words {
 
   @override
   String get settingsSetReachAlwaysMore => 'Richiede più batteria';
+
+  @override
+  String get settingsSetCheaper => 'Cheaper model on an almost empty battery';
+
+  @override
+  String get settingsSetCheaperText =>
+      'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.';
 
   @override
   String get settingsSetReliability => 'Quanto sono raggiungibili gli agenti';

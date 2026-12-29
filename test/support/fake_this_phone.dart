@@ -750,6 +750,9 @@ final class FakeAccounts implements Accounts {
   @override
   final LiveValue<DefaultModels> models;
 
+  @override
+  final LiveValue<bool> isInMainlandChina = LiveValue(false);
+
   final Map<String, List<ModelInfo>> modelsBy = {};
 
   /// What a sign-in shows before it succeeds.

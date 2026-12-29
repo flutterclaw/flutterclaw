@@ -454,6 +454,10 @@ class WordsHi extends Words {
       'LM Studio, या OpenAI या Anthropic की तरह काम करने वाला कोई भी सर्वर';
 
   @override
+  String get accountsOwnServerTextInChina =>
+      'LM Studio, or any other server of your own that runs models';
+
+  @override
   String get accountsConnectedState => 'कनेक्टेड';
 
   @override
@@ -672,6 +676,10 @@ class WordsHi extends Words {
   @override
   String get accountsNoneFound =>
       'इस नाम का कोई AI प्रोवाइडर नहीं। अगर उसका सर्वर OpenAI या Anthropic की तरह काम करता है, तो उसे “आपका अपना सर्वर” के रूप में कनेक्ट करें।';
+
+  @override
+  String get accountsNoneFoundInChina =>
+      'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.';
 
   @override
   String accountsGetKey(String company) {
@@ -1069,6 +1077,13 @@ class WordsHi extends Words {
   @override
   String get accountsPicturesWho =>
       'Google और OpenRouter से मुमकिन है, और कुंजी इस्तेमाल करने पर OpenAI और xAI से भी।';
+
+  @override
+  String get accountsVoiceWhoInChina =>
+      'Possible with Groq, Mistral and OpenRouter.';
+
+  @override
+  String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
 
   @override
   String get agentsNew => 'नया एजेंट';
@@ -4530,6 +4545,19 @@ class WordsHi extends Words {
   @override
   String chatAnsweredBy(String model) {
     return 'जवाब देने वाला मॉडल: $model';
+  }
+
+  @override
+  String get chatAnsweredBattery =>
+      'Cheaper, because the battery is almost empty';
+
+  @override
+  String get chatAnsweredOffline =>
+      'From your own network, because there is no internet';
+
+  @override
+  String chatAnsweredThinking(String effort) {
+    return 'Thinking: $effort';
   }
 
   @override
@@ -11613,6 +11641,12 @@ class WordsHi extends Words {
   String get settingsCallsBy => 'कॉल के लिए अकाउंट';
 
   @override
+  String get settingsCallsModel => 'Model for calls';
+
+  @override
+  String get settingsCallsModelAutoText => 'The best one the account has';
+
+  @override
   String get settingsCallsVoice => 'कॉल में आवाज़';
 
   @override
@@ -12471,6 +12505,13 @@ class WordsHi extends Words {
 
   @override
   String get settingsSetReachAlwaysMore => 'ज़्यादा बैटरी लगती है';
+
+  @override
+  String get settingsSetCheaper => 'Cheaper model on an almost empty battery';
+
+  @override
+  String get settingsSetCheaperText =>
+      'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.';
 
   @override
   String get settingsSetReliability =>

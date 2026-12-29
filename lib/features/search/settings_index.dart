@@ -4,6 +4,13 @@ import '../../app/navigation/spot.dart';
 import '../../words/words.dart';
 import 'matching.dart';
 
+/// Companies without a license in mainland China, in the other words of pages:
+/// a search does not show them there.
+final RegExp _notNamedInChina = RegExp(
+  'openai|anthropic|google|claude|chatgpt|gemini|grok|bedrock|谷歌',
+  caseSensitive: false,
+);
+
 /// A page of the settings that can be found by its name, and by the words people
 /// use who do not know its name.
 final class SettingsEntry {
@@ -34,7 +41,11 @@ final class SettingsHit {
 }
 
 /// All pages below the settings that do not belong to one thing alone.
-List<SettingsEntry> settingsIndex(Words words, {required bool isAndroid}) {
+List<SettingsEntry> settingsIndex(
+  Words words, {
+  required bool isAndroid,
+  bool isInMainlandChina = false,
+}) {
   SettingsEntry entry(
     Spot spot,
     FcIcon icon,
@@ -43,7 +54,9 @@ List<SettingsEntry> settingsIndex(Words words, {required bool isAndroid}) {
     String? within,
   }) => SettingsEntry(spot, icon, title, [
     for (final word in others.split(_comma))
-      if (word.trim().isNotEmpty) word.trim(),
+      if (word.trim().isNotEmpty &&
+          !(isInMainlandChina && _notNamedInChina.hasMatch(word)))
+        word.trim(),
   ], within: within);
   return [
     entry(

@@ -460,6 +460,10 @@ class WordsTr extends Words {
       'LM Studio veya OpenAI ya da Anthropic gibi çalışan herhangi bir sunucu';
 
   @override
+  String get accountsOwnServerTextInChina =>
+      'LM Studio, or any other server of your own that runs models';
+
+  @override
   String get accountsConnectedState => 'Bağlı';
 
   @override
@@ -679,6 +683,10 @@ class WordsTr extends Words {
   @override
   String get accountsNoneFound =>
       'Bu adda bir yapay zekâ sağlayıcısı yok. Sunucusu OpenAI veya Anthropic gibi çalışıyorsa “Kendi sunucunuz” olarak bağlayın.';
+
+  @override
+  String get accountsNoneFoundInChina =>
+      'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.';
 
   @override
   String accountsGetKey(String company) {
@@ -1077,6 +1085,13 @@ class WordsTr extends Words {
   @override
   String get accountsPicturesWho =>
       'Anahtar kullanıyorsanız OpenAI ve xAI ile, ayrıca Google ve OpenRouter ile mümkün.';
+
+  @override
+  String get accountsVoiceWhoInChina =>
+      'Possible with Groq, Mistral and OpenRouter.';
+
+  @override
+  String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
 
   @override
   String get agentsNew => 'Yeni ajan';
@@ -4545,6 +4560,19 @@ class WordsTr extends Words {
   @override
   String chatAnsweredBy(String model) {
     return 'Yanıtlayan: $model';
+  }
+
+  @override
+  String get chatAnsweredBattery =>
+      'Cheaper, because the battery is almost empty';
+
+  @override
+  String get chatAnsweredOffline =>
+      'From your own network, because there is no internet';
+
+  @override
+  String chatAnsweredThinking(String effort) {
+    return 'Thinking: $effort';
   }
 
   @override
@@ -11634,6 +11662,12 @@ class WordsTr extends Words {
   String get settingsCallsBy => 'Aramalar için hesap';
 
   @override
+  String get settingsCallsModel => 'Model for calls';
+
+  @override
+  String get settingsCallsModelAutoText => 'The best one the account has';
+
+  @override
   String get settingsCallsVoice => 'Aramalardaki ses';
 
   @override
@@ -12492,6 +12526,13 @@ class WordsTr extends Words {
 
   @override
   String get settingsSetReachAlwaysMore => 'Daha fazla pil harcar';
+
+  @override
+  String get settingsSetCheaper => 'Cheaper model on an almost empty battery';
+
+  @override
+  String get settingsSetCheaperText =>
+      'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.';
 
   @override
   String get settingsSetReliability => 'Ajanlara ne kadar iyi ulaşılabileceği';

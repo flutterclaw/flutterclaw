@@ -6,6 +6,7 @@ import '../api/model_trouble.dart';
 import '../kernel/refuse.dart';
 import 'compactor.dart';
 import 'model_step.dart';
+import 'stand_in.dart';
 import 'tool_round.dart';
 import 'turn.dart';
 import 'turn_end.dart';
@@ -61,6 +62,8 @@ final class TurnRunner {
 
   Future<StepFinal> _loop(List<ToolCallPart> openCalls) async {
     final turn = _turn;
+    // What a file becomes depends on the model that reads it.
+    if (chooseStandIn(turn) case final looking?) await looking;
     await readFiles(turn);
     if (openCalls.isNotEmpty) await _tools.run(openCalls);
     while (true) {

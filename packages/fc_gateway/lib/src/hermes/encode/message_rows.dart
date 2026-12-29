@@ -45,18 +45,21 @@ JsonMap? _displayMetadata(MessageRecord message, List<ProviderView> providers) {
   if (submission != null) {
     return {'submission_id': submission, 'presentation': 'user'};
   }
-  // Ours: the messenger the answer is for does not have it.
-  final delivery = message.displayData.object('delivery');
-  final wasInterrupted = message.finish == 'interrupted';
-  // Ours: the pictures from the web that can be loaded without asking.
-  final pictures = message.displayData['pictures'];
-  return delivery == null && pictures == null && !wasInterrupted
-      ? null
-      : {
-          if (wasInterrupted) 'interrupted': true,
-          'delivery': ?delivery,
-          'pictures': ?pictures,
-        };
+  // Ours: the messenger the answer is for does not have it, the pictures from the
+  // web that can be loaded without asking, and how an answer that did not come to
+  // be as usual did.
+  final data = {
+    if (message.finish == 'interrupted') 'interrupted': true,
+    for (final key in const [
+      'delivery',
+      'pictures',
+      'model',
+      'stands_in_for',
+      'effort',
+    ])
+      key: ?message.displayData[key],
+  };
+  return data.isEmpty ? null : data;
 }
 
 /// How an answer ended, in the words of the OpenAI API, which Hermes stores.

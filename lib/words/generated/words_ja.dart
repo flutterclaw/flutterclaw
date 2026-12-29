@@ -438,6 +438,10 @@ class WordsJa extends Words {
       'LM Studio、またはOpenAIやAnthropicと同じように動作するサーバー';
 
   @override
+  String get accountsOwnServerTextInChina =>
+      'LM Studio, or any other server of your own that runs models';
+
+  @override
   String get accountsConnectedState => '接続済み';
 
   @override
@@ -649,6 +653,10 @@ class WordsJa extends Words {
   @override
   String get accountsNoneFound =>
       'その名前のAIプロバイダはありません。サーバーがOpenAIやAnthropicと同じように動作する場合は、「自分のサーバー」として接続してください。';
+
+  @override
+  String get accountsNoneFoundInChina =>
+      'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.';
 
   @override
   String accountsGetKey(String company) {
@@ -1033,6 +1041,13 @@ class WordsJa extends Words {
   @override
   String get accountsPicturesWho =>
       'OpenAIとxAI（キー使用時）、Google、OpenRouterで利用できます。';
+
+  @override
+  String get accountsVoiceWhoInChina =>
+      'Possible with Groq, Mistral and OpenRouter.';
+
+  @override
+  String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
 
   @override
   String get agentsNew => '新規エージェント';
@@ -4407,6 +4422,19 @@ class WordsJa extends Words {
   @override
   String chatAnsweredBy(String model) {
     return '$modelの回答';
+  }
+
+  @override
+  String get chatAnsweredBattery =>
+      'Cheaper, because the battery is almost empty';
+
+  @override
+  String get chatAnsweredOffline =>
+      'From your own network, because there is no internet';
+
+  @override
+  String chatAnsweredThinking(String effort) {
+    return 'Thinking: $effort';
   }
 
   @override
@@ -11275,6 +11303,12 @@ class WordsJa extends Words {
   String get settingsCallsBy => '通話に使うアカウント';
 
   @override
+  String get settingsCallsModel => 'Model for calls';
+
+  @override
+  String get settingsCallsModelAutoText => 'The best one the account has';
+
+  @override
   String get settingsCallsVoice => '通話の声';
 
   @override
@@ -12103,6 +12137,13 @@ class WordsJa extends Words {
 
   @override
   String get settingsSetReachAlwaysMore => 'バッテリーをより多く使います';
+
+  @override
+  String get settingsSetCheaper => 'Cheaper model on an almost empty battery';
+
+  @override
+  String get settingsSetCheaperText =>
+      'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.';
 
   @override
   String get settingsSetReliability => 'エージェントへのつながりやすさ';
