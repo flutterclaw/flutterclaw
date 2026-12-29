@@ -76,7 +76,7 @@ void main() {
       'http_request', 'session_search', 'skills_list', 'skill_manage', //
       'todo_list', 'delegate_task', 'terminal', 'process', 'cronjob_manage',
       'send_message', 'vision_analyze', 'image_generate', 'web_download',
-      'agent_manage', 'mcp_manage', 'skill_hub', 'text_to_speech',
+      'agent_manage', 'mcp_manage', 'skill_hub', 'text_to_speech', 'email',
     });
     for (final view in fixture.tools.toolsOf('default')) {
       expect(view.descriptor.parameters['type'], 'object');
