@@ -13581,11 +13581,11 @@ class WordsZh extends Words {
       '它在版本 1 中向其他设备开放，现在再次对持有密钥者开放。你可以在“服务器”页面的“应用和电脑”下更改。';
 
   @override
-  String get welcomeNoteGatewayKey => '程序需要本机的新密钥';
+  String get welcomeNoteGatewayKey => '本机的密钥很短';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      '旧密钥太短，别人可能猜得出来。请在“服务器”页面的“应用和电脑”下生成新密钥。';
+      '程序会继续使用它。你网络中的其他人可能猜得出来，最好在“服务器”页面的“应用和电脑”下生成新密钥。';
 
   @override
   String get welcomeNoteSearch => '你的智能体改用另一项服务联网搜索';

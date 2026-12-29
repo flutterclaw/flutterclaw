@@ -22696,16 +22696,16 @@ abstract class Words {
   /// **'It was open to other devices in version 1, and now is again for who has a key. You can change that on the page “Server”, under “Apps and computers”.'**
   String get welcomeNoteReachAgainAbout;
 
-  /// The key that other programs used to reach the agents on this phone is not accepted any more
+  /// The key with which other programs reach the agents on this phone. The user had made it up
   ///
   /// In en, this message translates to:
-  /// **'Programs need a new key for this phone'**
+  /// **'The key for this phone is short'**
   String get welcomeNoteGatewayKey;
 
   /// Quotes appServer and serverConnections
   ///
   /// In en, this message translates to:
-  /// **'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.'**
+  /// **'Programs go on with it. Others in your network could guess it, so better make a new one on the page “Server”, under “Apps and computers”.'**
   String get welcomeNoteGatewayKeyAbout;
 
   /// No description provided for @welcomeNoteSearch.

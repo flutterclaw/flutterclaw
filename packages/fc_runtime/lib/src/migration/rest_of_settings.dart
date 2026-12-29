@@ -6,6 +6,7 @@ import 'lived_home.dart';
 import 'migration_report.dart';
 import 'rest_plan.dart';
 import 'rest_trial.dart';
+import 'settings_import.dart';
 
 /// Settings of version 1 for which 2.0.0 had no place. One that is there by now
 /// is the user's.
@@ -49,7 +50,12 @@ final class RestOfSettings {
         MigrationNotice(MigrationNoticeKind.gatewayStaysOpen, {'again': true}),
       );
     }
-    _plan.addNotices(_trial, MigrationNoticeKind.gatewayKeyTooShort);
+    const kind = MigrationNoticeKind.gatewayKeyIsShort;
+    if (_trial.journal.notices.any((notice) => notice.kind == kind)) {
+      // 2.0.0 did not take it.
+      _plan.takeSecret(_trial, SettingsImport.gatewayTokenName);
+      _plan.addNotices(_trial, kind);
+    }
   }
 
   bool _fill(List<String> path) {

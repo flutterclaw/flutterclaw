@@ -14236,12 +14236,11 @@ class WordsId extends Words {
       'Di versi 1 ponsel ini terbuka untuk perangkat lain, dan kini terbuka lagi bagi yang punya kunci. Anda bisa mengubahnya di halaman “Server”, di bagian “Aplikasi dan komputer”.';
 
   @override
-  String get welcomeNoteGatewayKey =>
-      'Program butuh kunci baru untuk ponsel ini';
+  String get welcomeNoteGatewayKey => 'Kunci untuk ponsel ini pendek';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'Kunci lama begitu pendek sehingga orang lain bisa menebaknya. Buat yang baru di halaman “Server”, di bagian “Aplikasi dan komputer”.';
+      'Program tetap memakainya. Orang lain di jaringan Anda bisa menebaknya, jadi sebaiknya buat yang baru di halaman “Server”, di bagian “Aplikasi dan komputer”.';
 
   @override
   String get welcomeNoteSearch =>

@@ -14418,12 +14418,11 @@ class WordsCs extends Words {
       'Ve verzi 1 byl otevřený jiným zařízením a pro ta, která mají klíč, teď znovu je. Změnit to můžete na stránce „Server“ v části „Aplikace a počítače“.';
 
   @override
-  String get welcomeNoteGatewayKey =>
-      'Programy potřebují k tomuto telefonu nový klíč';
+  String get welcomeNoteGatewayKey => 'Klíč k tomuto telefonu je krátký';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'Starý byl tak krátký, že ho ostatní mohli uhodnout. Vytvořte nový na stránce „Server“ v části „Aplikace a počítače“.';
+      'Programy ho používají dál. Ostatní ve vaší síti by ho mohli uhodnout, proto raději vytvořte nový na stránce „Server“ v části „Aplikace a počítače“.';
 
   @override
   String get welcomeNoteSearch =>

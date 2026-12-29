@@ -14252,11 +14252,11 @@ class WordsEn extends Words {
       'It was open to other devices in version 1, and now is again for who has a key. You can change that on the page “Server”, under “Apps and computers”.';
 
   @override
-  String get welcomeNoteGatewayKey => 'Programs need a new key for this phone';
+  String get welcomeNoteGatewayKey => 'The key for this phone is short';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'The old one was so short that others could guess it. Make a new one on the page “Server”, under “Apps and computers”.';
+      'Programs go on with it. Others in your network could guess it, so better make a new one on the page “Server”, under “Apps and computers”.';
 
   @override
   String get welcomeNoteSearch =>

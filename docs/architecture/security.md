@@ -467,7 +467,8 @@ so an answer that got lost does not sign anybody out. A minute after that, seein
 it again means that somebody copied it, and the whole sign-in ends.
 
 Hashes are plain SHA-256: the tokens are 256 random bits, so there is nothing to
-guess. Every client is listed with its last use and can be signed out, which closes
+guess. The exception is a key that somebody made up for version 1, which goes on as it is, and the user is told if it is short. After eight wrong
+keys in a minute an address waits up to three seconds for each answer. Every client is listed with its last use and can be signed out, which closes
 its connections at once. Whether a client may approve actions or change settings
 can be changed at any time and applies to its next request.
 

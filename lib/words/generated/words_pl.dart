@@ -14477,12 +14477,11 @@ class WordsPl extends Words {
       'W wersji 1 był otwarty dla innych urządzeń, a teraz znów jest dla tych, które mają klucz. Możesz to zmienić na stronie „Serwer”, w sekcji „Aplikacje i komputery”.';
 
   @override
-  String get welcomeNoteGatewayKey =>
-      'Programy potrzebują nowego klucza do tego telefonu';
+  String get welcomeNoteGatewayKey => 'Klucz do tego telefonu jest krótki';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'Stary był tak krótki, że inni mogli go odgadnąć. Utwórz nowy na stronie „Serwer”, w sekcji „Aplikacje i komputery”.';
+      'Programy nadal go używają. Inni w Twojej sieci mogliby go odgadnąć, więc lepiej utwórz nowy na stronie „Serwer”, w sekcji „Aplikacje i komputery”.';
 
   @override
   String get welcomeNoteSearch =>

@@ -44,9 +44,16 @@ void main() {
       expect(client.canAdminister, isFalse);
       expect(store.importKey(label: 'Again', token: token)?.id, client.id);
       expect(store.clients, hasLength(1));
-      expect(store.importKey(label: 'Short', token: 'fifteen letters'), isNull);
+      expect(store.importKey(label: 'None', token: ''), isNull);
       expect(store.importKey(label: 'Long', token: 'x' * 513), isNull);
       expect(store.clients, hasLength(1));
+    });
+
+    test('of another gateway can be as short as its owner wanted', () {
+      final client = store.importKey(label: 'Version 1', token: '1234')!;
+      expect(owner('1234'), client.id);
+      expect(owner('123'), isNull);
+      expect(owner(''), isNull);
     });
 
     test('work until they are deleted', () async {

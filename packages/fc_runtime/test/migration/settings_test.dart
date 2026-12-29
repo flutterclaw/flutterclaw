@@ -451,11 +451,11 @@ void main() {
       expect(off.config.value('gateway.peer_api'), isFalse);
     });
 
-    test('says that a key is too short to go on with', () async {
+    test('says that a key is short', () async {
       final (_, short) = await update({'token': 'fifteen-letters'});
-      expect(short, contains(MigrationNoticeKind.gatewayKeyTooShort));
+      expect(short, contains(MigrationNoticeKind.gatewayKeyIsShort));
       final (_, long) = await update({'token': 'sixteen-letters.'});
-      expect(long, isNot(contains(MigrationNoticeKind.gatewayKeyTooShort)));
+      expect(long, isNot(contains(MigrationNoticeKind.gatewayKeyIsShort)));
     });
   });
 

@@ -14325,12 +14325,11 @@ class WordsNl extends Words {
       'In versie 1 stond de telefoon open voor andere apparaten, en nu weer voor wie een sleutel heeft. Je kunt dat wijzigen op de pagina ‘Server’, onder ‘Apps en computers’.';
 
   @override
-  String get welcomeNoteGatewayKey =>
-      'Programma’s hebben een nieuwe sleutel voor deze telefoon nodig';
+  String get welcomeNoteGatewayKey => 'De sleutel voor deze telefoon is kort';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'De oude was zo kort dat anderen hem konden raden. Maak een nieuwe op de pagina ‘Server’, onder ‘Apps en computers’.';
+      'Programma’s gebruiken hem nog steeds. Anderen in je netwerk zouden hem kunnen raden. Maak liever een nieuwe op de pagina ‘Server’, onder ‘Apps en computers’.';
 
   @override
   String get welcomeNoteSearch =>

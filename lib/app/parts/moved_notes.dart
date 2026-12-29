@@ -85,7 +85,7 @@ Object? _groupOf(MigrationNotice notice) => switch (notice.kind) {
   MigrationNoticeKind.chatsMissing ||
   MigrationNoticeKind.attachmentsDamaged ||
   MigrationNoticeKind.gatewayStaysOpen ||
-  MigrationNoticeKind.gatewayKeyTooShort => null,
+  MigrationNoticeKind.gatewayKeyIsShort => null,
   MigrationNoticeKind.heartbeatIsRoutine => notice.values['isOn'] == true,
   MigrationNoticeKind.memoryOverLimit ||
   MigrationNoticeKind.documentCut => notice.values['agent'],
@@ -292,7 +292,7 @@ MovedNote? _noteOf(
           : words.welcomeNoteReachAbout,
       settings: const [ThisPhoneSpot()],
     ),
-    MigrationNoticeKind.gatewayKeyTooShort => MovedNote(
+    MigrationNoticeKind.gatewayKeyIsShort => MovedNote(
       FcIcon.key,
       words.welcomeNoteGatewayKey,
       words.welcomeNoteGatewayKeyAbout,

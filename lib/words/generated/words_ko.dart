@@ -13825,11 +13825,11 @@ class WordsKo extends Words {
       '버전 1에서 다른 기기에 열려 있었고, 이제 키가 있는 사람에게 다시 열려 있어요. “서버” 페이지의 “앱과 컴퓨터”에서 바꿀 수 있어요.';
 
   @override
-  String get welcomeNoteGatewayKey => '프로그램에 이 휴대폰의 새 키가 필요해요';
+  String get welcomeNoteGatewayKey => '이 휴대폰의 키가 짧아요';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      '이전 키는 너무 짧아서 다른 사람이 추측할 수 있었어요. “서버” 페이지의 “앱과 컴퓨터”에서 새 키를 만드세요.';
+      '프로그램은 이 키를 계속 사용해요. 네트워크의 다른 사람이 추측할 수 있으니 “서버” 페이지의 “앱과 컴퓨터”에서 새 키를 만드는 편이 좋아요.';
 
   @override
   String get welcomeNoteSearch => '에이전트가 다른 서비스로 웹을 검색해요';

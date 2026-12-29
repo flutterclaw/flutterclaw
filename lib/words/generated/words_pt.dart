@@ -14392,12 +14392,11 @@ class WordsPt extends Words {
       'Na versão 1 ele estava aberto a outros dispositivos, e agora está de novo para quem tem uma chave. Você pode mudar isso na página “Servidor”, em “Apps e computadores”.';
 
   @override
-  String get welcomeNoteGatewayKey =>
-      'Os programas precisam de uma nova chave para este celular';
+  String get welcomeNoteGatewayKey => 'A chave deste celular é curta';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'A antiga era tão curta que outras pessoas poderiam adivinhá-la. Crie uma nova na página “Servidor”, em “Apps e computadores”.';
+      'Os programas continuam a usá-la. Outras pessoas na sua rede poderiam adivinhá-la, então é melhor criar uma nova na página “Servidor”, em “Apps e computadores”.';
 
   @override
   String get welcomeNoteSearch =>

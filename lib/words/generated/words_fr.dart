@@ -14382,12 +14382,11 @@ class WordsFr extends Words {
       'Il était ouvert aux autres appareils dans la version 1, et l’est de nouveau pour qui possède une clé. Vous pouvez changer cela sur la page « Serveur », sous « Apps et ordinateurs ».';
 
   @override
-  String get welcomeNoteGatewayKey =>
-      'Les programmes ont besoin d’une nouvelle clé pour ce téléphone';
+  String get welcomeNoteGatewayKey => 'La clé de ce téléphone est courte';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'L’ancienne était si courte que d’autres pouvaient la deviner. Créez-en une nouvelle sur la page « Serveur », sous « Apps et ordinateurs ».';
+      'Les programmes continuent de l’utiliser. D’autres personnes sur votre réseau pourraient la deviner. Mieux vaut en créer une nouvelle sur la page « Serveur », sous « Apps et ordinateurs ».';
 
   @override
   String get welcomeNoteSearch =>

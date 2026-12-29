@@ -14298,12 +14298,11 @@ class WordsTr extends Words {
       '1. sürümde diğer cihazlara açıktı ve şimdi anahtarı olanlar için yeniden açık. Bunu “Sunucu” sayfasında, “Uygulamalar ve bilgisayarlar” altından değiştirebilirsiniz.';
 
   @override
-  String get welcomeNoteGatewayKey =>
-      'Programların bu telefon için yeni bir anahtara ihtiyacı var';
+  String get welcomeNoteGatewayKey => 'Bu telefonun anahtarı kısa';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'Eskisi o kadar kısaydı ki başkaları tahmin edebilirdi. “Sunucu” sayfasında, “Uygulamalar ve bilgisayarlar” altından yenisini oluşturun.';
+      'Programlar onu kullanmaya devam ediyor. Ağınızdaki başkaları onu tahmin edebilir. “Sunucu” sayfasında, “Uygulamalar ve bilgisayarlar” altından yenisini oluşturmanız daha iyi olur.';
 
   @override
   String get welcomeNoteSearch =>

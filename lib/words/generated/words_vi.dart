@@ -14188,12 +14188,11 @@ class WordsVi extends Words {
       'Ở phiên bản 1, điện thoại này mở cho thiết bị khác, và giờ lại mở cho người có khóa. Bạn có thể đổi ở trang “Máy chủ”, mục “Ứng dụng và máy tính”.';
 
   @override
-  String get welcomeNoteGatewayKey =>
-      'Các chương trình cần khóa mới cho điện thoại này';
+  String get welcomeNoteGatewayKey => 'Khóa của điện thoại này ngắn';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'Khóa cũ ngắn đến mức người khác có thể đoán được. Hãy tạo khóa mới ở trang “Máy chủ”, mục “Ứng dụng và máy tính”.';
+      'Các chương trình vẫn dùng khóa này. Người khác trong mạng của bạn có thể đoán được, nên tốt hơn hãy tạo khóa mới ở trang “Máy chủ”, mục “Ứng dụng và máy tính”.';
 
   @override
   String get welcomeNoteSearch => 'Trợ lý tìm trên web bằng dịch vụ khác';

@@ -73,7 +73,8 @@ final class SettingsImport {
     settings['voice_call'] = {'model': ?model, if (hasVoice) 'voice': voice};
   }
 
-  /// The gateway takes no key with fewer characters: it could be guessed.
+  /// Version 1 made long keys. A shorter one was chosen by the user, and somebody
+  /// in the same network might guess it.
   static const int _shortestToken = 16;
 
   Future<void> _gateway() async {
@@ -100,7 +101,7 @@ final class SettingsImport {
     if (token == null) return;
     _secrets.keep(gatewayTokenName, token);
     if (token.length < _shortestToken) {
-      _journal.note(MigrationNoticeKind.gatewayKeyTooShort);
+      _journal.note(MigrationNoticeKind.gatewayKeyIsShort);
     }
     if (!const {'127.0.0.1', 'localhost', '::1'}.contains(host)) {
       settings['gateway'] = {...?settings.object('gateway'), 'lan': true};

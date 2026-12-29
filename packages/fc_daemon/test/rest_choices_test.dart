@@ -1,4 +1,5 @@
 import 'package:fc_core/fc_core.dart';
+import 'package:fc_runtime/fc_runtime.dart';
 import 'package:test/test.dart';
 
 import 'support/moved_phone.dart';
@@ -77,6 +78,23 @@ void main() {
       'openclaw_port': 18800,
       'peer_api': false,
     });
+  });
+
+  test('a short key that 2.0.0 did not take is there again', () async {
+    final phone = MovedPhone('moved')
+      ..changeOld({
+        'gateway': {'token': '1234'},
+      });
+    await phone.moveRest();
+    expect(phone.host.secrets.values['gateway_version1_token'], '1234');
+    const kind = MigrationNoticeKind.gatewayKeyIsShort;
+    expect(phone.report.whole.notices.map((it) => it.kind), contains(kind));
+
+    // A long one it had taken, and the user may have deleted it since then.
+    final other = MovedPhone('moved');
+    await other.moveRest();
+    final names = other.host.secrets.values.keys;
+    expect(names, isNot(contains('gateway_version1_token')));
   });
 
   test('a messenger does not open to strangers without a word', () async {

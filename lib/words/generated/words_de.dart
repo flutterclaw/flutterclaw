@@ -14354,11 +14354,11 @@ class WordsDe extends Words {
 
   @override
   String get welcomeNoteGatewayKey =>
-      'Programme brauchen einen neuen Schlüssel für dieses Telefon';
+      'Der Schlüssel für dieses Telefon ist kurz';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'Der alte war so kurz, dass andere ihn erraten konnten. Erstelle einen neuen auf der Seite „Server“ unter „Apps und Computer“.';
+      'Programme benutzen ihn weiter. Andere in deinem Netz könnten ihn erraten. Erstelle besser einen neuen auf der Seite „Server“ unter „Apps und Computer“.';
 
   @override
   String get welcomeNoteSearch =>

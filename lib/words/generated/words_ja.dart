@@ -13817,11 +13817,11 @@ class WordsJa extends Words {
       'バージョン1ではほかのデバイスに開放されていました。今は再び、キーを持つ相手に開放されています。「サーバー」ページの「アプリとコンピュータ」で変更できます。';
 
   @override
-  String get welcomeNoteGatewayKey => 'プログラムには、このスマートフォンの新しいキーが必要です';
+  String get welcomeNoteGatewayKey => 'このスマートフォンのキーは短いです';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      '古いキーは短すぎて、ほかの人に推測されるおそれがありました。「サーバー」ページの「アプリとコンピュータ」で新しいキーを作成してください。';
+      'プログラムは引き続きこのキーを使います。同じネットワークのほかの人に推測されるおそれがあるので、「サーバー」ページの「アプリとコンピュータ」で新しいキーを作成することをおすすめします。';
 
   @override
   String get welcomeNoteSearch => 'エージェントは別のサービスでウェブを検索します';

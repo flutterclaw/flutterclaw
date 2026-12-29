@@ -14333,12 +14333,11 @@ class WordsIt extends Words {
       'Nella versione 1 era aperto ad altri dispositivi, e ora lo è di nuovo per chi ha una chiave. Puoi cambiarlo nella pagina “Server”, in “App e computer”.';
 
   @override
-  String get welcomeNoteGatewayKey =>
-      'Ai programmi serve una nuova chiave per questo telefono';
+  String get welcomeNoteGatewayKey => 'La chiave di questo telefono è corta';
 
   @override
   String get welcomeNoteGatewayKeyAbout =>
-      'Quella vecchia era così corta che altri potevano indovinarla. Creane una nuova nella pagina “Server”, in “App e computer”.';
+      'I programmi continuano a usarla. Altri nella tua rete potrebbero indovinarla: meglio crearne una nuova nella pagina “Server”, in “App e computer”.';
 
   @override
   String get welcomeNoteSearch =>
