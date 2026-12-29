@@ -71,13 +71,14 @@ A phone runs a routine when its system lets it.
 **Android.** A routine usually starts within ten minutes, and up to an hour late when the phone sleeps deeply. It
 survives a restart of the phone. After you force stop the app, nothing runs until you open it.
 
-**iOS.** A routine is on time only while FlutterClaw is open. Otherwise iOS decides when the app may run: maybe
+**iOS.** A routine is on time while FlutterClaw is open, and also behind other apps with **Answer all the time**, which is on
+once the phone is set up. When iOS or you have ended the app, iOS decides when the app may run: maybe
 hours later, and not at all if Background App Refresh is off. A long task may not finish.
 
 A missed routine runs once when it can, not once for every time missed. Below 5 percent battery, or when the
 phone is too hot, routines wait. The routine and the page **Server** say so.
 
-If it must be on time on an iPhone, leave it on a charger with **Server**, **Server mode** open.
+If it must be on time on an iPhone, open the app after each restart, or leave it on a charger with **Server**, **Server mode** open.
 
 ## What a routine may do
 

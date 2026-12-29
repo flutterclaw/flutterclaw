@@ -443,7 +443,7 @@ void main() {
       ('page', _all[1]),
       ('place', _home),
       ('webhook', const WebhookCalls()),
-      ('device at home', _all[12]),
+      ('device at home', _all[10]),
       ('routine', const RoutineEnds('news', name: 'News')),
     ]) {
       testWidgets('waits for a $name, ${look.name}', (tester) async {

@@ -10348,7 +10348,7 @@ class WordsNl extends Words {
       'Jij of Android heeft het gestopt. Tot je het start, antwoorden je agents alleen zolang de app open is.';
 
   @override
-  String get serverWhileOpen => 'Aan zolang de app open is';
+  String get serverWhileOpen => 'On while the app is open';
 
   @override
   String get serverSwitch => 'Altijd antwoorden';
@@ -10758,7 +10758,7 @@ class WordsNl extends Words {
 
   @override
   String get serverRunApple =>
-      'De iPhone laat agents alleen werken zolang de app open is. De servermodus houdt de app open.';
+      'iPhone lets agents work only while the app is open. Server mode keeps it open.';
 
   @override
   String serverAccountFine(String names) {
@@ -13448,11 +13448,11 @@ class WordsNl extends Words {
 
   @override
   String get welcomeNoteAppleMessengers =>
-      'Berichtenapps worden beantwoord zolang de app open is';
+      'Messengers are answered while the app is open';
 
   @override
   String get welcomeNoteAppleMessengersAbout =>
-      'De servermodus houdt de app open aan een oplader. Tik hier om het uit te proberen.';
+      'Server mode keeps it open on a charger. Tap here to try it.';
 
   @override
   String get welcomeNoteApple => 'Linux zit niet in deze versie';

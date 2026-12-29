@@ -129,8 +129,6 @@ class _TestState extends ConsumerState<_Test> {
         await attempt(context, outside.askForBackground);
       case Fix.systemSettings:
         await attempt(context, outside.openSystemSettings);
-      case Fix.serverMode:
-        context.cover(const ServerModeCover());
       case Fix.addAccount:
         context.cover(const AddAccountCover());
       case Fix.account:

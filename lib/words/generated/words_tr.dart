@@ -10333,7 +10333,7 @@ class WordsTr extends Words {
       'Siz veya Android durdurdu. Siz başlatana kadar ajanlarınız yalnızca uygulama açıkken yanıt verir.';
 
   @override
-  String get serverWhileOpen => 'Uygulama açıkken açık';
+  String get serverWhileOpen => 'On while the app is open';
 
   @override
   String get serverSwitch => 'Her zaman yanıt ver';
@@ -10742,7 +10742,7 @@ class WordsTr extends Words {
 
   @override
   String get serverRunApple =>
-      'iPhone, ajanların yalnızca uygulama açıkken çalışmasına izin verir. Sunucu modu uygulamayı açık tutar.';
+      'iPhone lets agents work only while the app is open. Server mode keeps it open.';
 
   @override
   String serverAccountFine(String names) {
@@ -13425,11 +13425,11 @@ class WordsTr extends Words {
 
   @override
   String get welcomeNoteAppleMessengers =>
-      'Mesajlaşma uygulamaları, uygulama açıkken yanıtlanır';
+      'Messengers are answered while the app is open';
 
   @override
   String get welcomeNoteAppleMessengersAbout =>
-      'Sunucu modu uygulamayı şarjdayken açık tutar. Denemek için buraya dokunun.';
+      'Server mode keeps it open on a charger. Tap here to try it.';
 
   @override
   String get welcomeNoteApple => 'Bu sürümde Linux yok';

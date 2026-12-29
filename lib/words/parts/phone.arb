@@ -118,7 +118,7 @@
     "description": "The app applies a setting"
   },
   "phoneReachNote": "In a Wi-Fi network the connection is not encrypted. Use it only where you trust everybody, or use a VPN such as Tailscale. While apps are connected, this phone uses a little more battery.",
-  "phoneReachNoteIos": "In a Wi-Fi network the connection is not encrypted. Use it only where you trust everybody, or use a VPN such as Tailscale. iOS closes the connection when you leave the app.",
+  "phoneReachNoteIos": "In a Wi-Fi network the connection is not encrypted. Use it only where you trust everybody, or use a VPN such as Tailscale. Connections go on behind other apps while your agents answer all the time.",
   "phoneAddress": "Address of this phone",
   "@phoneAddress": {
     "description": "Header above the address"

@@ -142,6 +142,15 @@ final class NodeVoiceCalls implements VoiceCalls {
         language: language,
       );
       yield _Began(call.id, session);
+      if (known == null) {
+        // An agent that is new to the user speaks first, and that stays.
+        hasWords =
+            await node.runtime.prompts.beginFirstConversation(
+              sessions.find(session)!.agentId,
+              sessionId: session,
+            ) !=
+            null;
+      }
       yield* call.events.map((event) {
         hasWords |= event is CallHeard;
         return event;

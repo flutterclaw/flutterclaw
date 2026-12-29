@@ -10030,7 +10030,7 @@ class WordsJa extends Words {
       'あなたかAndroidが停止しました。開始するまで、エージェントはアプリを開いている間だけ応答します。';
 
   @override
-  String get serverWhileOpen => 'アプリを開いている間はオン';
+  String get serverWhileOpen => 'On while the app is open';
 
   @override
   String get serverSwitch => '常に応答する';
@@ -10415,7 +10415,7 @@ class WordsJa extends Words {
 
   @override
   String get serverRunApple =>
-      'iPhoneでは、アプリを開いている間だけエージェントが動作できます。サーバーモードはアプリを開いたままにします。';
+      'iPhone lets agents work only while the app is open. Server mode keeps it open.';
 
   @override
   String serverAccountFine(String names) {
@@ -12964,11 +12964,12 @@ class WordsJa extends Words {
   String get welcomeNotePlayAbout => 'ほかのアプリの操作、場所の検知、Linuxコマンドの実行はできません。';
 
   @override
-  String get welcomeNoteAppleMessengers => 'メッセージアプリには、アプリを開いている間に返信します';
+  String get welcomeNoteAppleMessengers =>
+      'Messengers are answered while the app is open';
 
   @override
   String get welcomeNoteAppleMessengersAbout =>
-      'サーバーモードは、充電器につないだ状態でアプリを開いたままにします。ここをタップして試せます。';
+      'Server mode keeps it open on a charger. Tap here to try it.';
 
   @override
   String get welcomeNoteApple => 'このバージョンにはLinuxがありません';

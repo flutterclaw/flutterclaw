@@ -10270,7 +10270,7 @@ class WordsVi extends Words {
       'Bạn hoặc Android đã dừng nó. Cho đến khi bạn khởi động, các trợ lý chỉ trả lời khi ứng dụng đang mở.';
 
   @override
-  String get serverWhileOpen => 'Bật khi ứng dụng đang mở';
+  String get serverWhileOpen => 'On while the app is open';
 
   @override
   String get serverSwitch => 'Trả lời mọi lúc';
@@ -10671,7 +10671,7 @@ class WordsVi extends Words {
 
   @override
   String get serverRunApple =>
-      'iPhone chỉ cho trợ lý làm việc khi ứng dụng đang mở. Chế độ máy chủ giữ ứng dụng luôn mở.';
+      'iPhone lets agents work only while the app is open. Server mode keeps it open.';
 
   @override
   String serverAccountFine(String names) {
@@ -13312,11 +13312,11 @@ class WordsVi extends Words {
 
   @override
   String get welcomeNoteAppleMessengers =>
-      'Ứng dụng nhắn tin được trả lời khi ứng dụng đang mở';
+      'Messengers are answered while the app is open';
 
   @override
   String get welcomeNoteAppleMessengersAbout =>
-      'Chế độ máy chủ giữ ứng dụng mở khi cắm sạc. Chạm vào đây để thử.';
+      'Server mode keeps it open on a charger. Tap here to try it.';
 
   @override
   String get welcomeNoteApple => 'Phiên bản này không có Linux';

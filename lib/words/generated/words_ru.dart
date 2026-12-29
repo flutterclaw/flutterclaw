@@ -10446,7 +10446,7 @@ class WordsRu extends Words {
       'Вы или Android остановили сервер. Пока вы не запустите сервер, агенты отвечают, только пока приложение открыто.';
 
   @override
-  String get serverWhileOpen => 'Включено, пока приложение открыто';
+  String get serverWhileOpen => 'On while the app is open';
 
   @override
   String get serverSwitch => 'Отвечать всегда';
@@ -10861,7 +10861,7 @@ class WordsRu extends Words {
 
   @override
   String get serverRunApple =>
-      'iPhone позволяет агентам работать, только пока приложение открыто. Режим сервера держит приложение открытым.';
+      'iPhone lets agents work only while the app is open. Server mode keeps it open.';
 
   @override
   String serverAccountFine(String names) {
@@ -13584,11 +13584,11 @@ class WordsRu extends Words {
 
   @override
   String get welcomeNoteAppleMessengers =>
-      'В мессенджерах ответы приходят, пока приложение открыто';
+      'Messengers are answered while the app is open';
 
   @override
   String get welcomeNoteAppleMessengersAbout =>
-      'Режим сервера держит приложение открытым на зарядке. Нажмите здесь, чтобы попробовать.';
+      'Server mode keeps it open on a charger. Tap here to try it.';
 
   @override
   String get welcomeNoteApple => 'В этой версии нет Linux';

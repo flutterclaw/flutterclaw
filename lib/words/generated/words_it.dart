@@ -10349,7 +10349,7 @@ class WordsIt extends Words {
       'L’hai fermato tu o l’ha fermato Android. Finché non lo avvii, i tuoi agenti rispondono solo mentre l’app è aperta.';
 
   @override
-  String get serverWhileOpen => 'Attivo mentre l’app è aperta';
+  String get serverWhileOpen => 'On while the app is open';
 
   @override
   String get serverSwitch => 'Rispondi sempre';
@@ -10760,7 +10760,7 @@ class WordsIt extends Words {
 
   @override
   String get serverRunApple =>
-      'iPhone lascia lavorare gli agenti solo mentre l’app è aperta. La modalità server la tiene aperta.';
+      'iPhone lets agents work only while the app is open. Server mode keeps it open.';
 
   @override
   String serverAccountFine(String names) {
@@ -13456,11 +13456,11 @@ class WordsIt extends Words {
 
   @override
   String get welcomeNoteAppleMessengers =>
-      'I messaggi ricevono risposta mentre l’app è aperta';
+      'Messengers are answered while the app is open';
 
   @override
   String get welcomeNoteAppleMessengersAbout =>
-      'La modalità server la tiene aperta in carica. Tocca qui per provarla.';
+      'Server mode keeps it open on a charger. Tap here to try it.';
 
   @override
   String get welcomeNoteApple => 'Linux non è in questa versione';

@@ -10199,7 +10199,7 @@ class WordsTh extends Words {
       'คุณหรือ Android หยุดการทำงานไว้ จนกว่าคุณจะเริ่ม เอเจนต์ของคุณจะตอบเฉพาะขณะเปิดแอปอยู่';
 
   @override
-  String get serverWhileOpen => 'เปิดอยู่ขณะเปิดแอป';
+  String get serverWhileOpen => 'On while the app is open';
 
   @override
   String get serverSwitch => 'ตอบตลอดเวลา';
@@ -10597,7 +10597,7 @@ class WordsTh extends Words {
 
   @override
   String get serverRunApple =>
-      'iPhone ให้เอเจนต์ทำงานเฉพาะขณะเปิดแอป โหมดเซิร์ฟเวอร์จะเปิดแอปค้างไว้';
+      'iPhone lets agents work only while the app is open. Server mode keeps it open.';
 
   @override
   String serverAccountFine(String names) {
@@ -13221,11 +13221,12 @@ class WordsTh extends Words {
       'ควบคุมแอปอื่น รับรู้สถานที่ หรือรันคำสั่ง Linux ไม่ได้';
 
   @override
-  String get welcomeNoteAppleMessengers => 'ตอบแอปส่งข้อความขณะเปิดแอปอยู่';
+  String get welcomeNoteAppleMessengers =>
+      'Messengers are answered while the app is open';
 
   @override
   String get welcomeNoteAppleMessengersAbout =>
-      'โหมดเซิร์ฟเวอร์จะเปิดแอปค้างไว้ขณะเสียบที่ชาร์จ แตะที่นี่เพื่อลอง';
+      'Server mode keeps it open on a charger. Tap here to try it.';
 
   @override
   String get welcomeNoteApple => 'เวอร์ชันนี้ไม่มี Linux';

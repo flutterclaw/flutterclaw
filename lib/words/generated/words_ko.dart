@@ -10033,7 +10033,7 @@ class WordsKo extends Words {
       '내가 중지했거나 Android가 중지했어요. 시작하기 전까지 에이전트는 앱이 열려 있는 동안에만 답해요.';
 
   @override
-  String get serverWhileOpen => '앱이 열려 있는 동안 켜짐';
+  String get serverWhileOpen => 'On while the app is open';
 
   @override
   String get serverSwitch => '항상 답하기';
@@ -10419,7 +10419,7 @@ class WordsKo extends Words {
 
   @override
   String get serverRunApple =>
-      'iPhone은 앱이 열려 있는 동안에만 에이전트가 작동하게 해요. 서버 모드는 앱을 열어 둬요.';
+      'iPhone lets agents work only while the app is open. Server mode keeps it open.';
 
   @override
   String serverAccountFine(String names) {
@@ -12973,11 +12973,12 @@ class WordsKo extends Words {
       '다른 앱 제어, 장소 알아차리기, Linux 명령어 실행은 할 수 없어요.';
 
   @override
-  String get welcomeNoteAppleMessengers => '메신저에는 앱이 열려 있는 동안 답해요';
+  String get welcomeNoteAppleMessengers =>
+      'Messengers are answered while the app is open';
 
   @override
   String get welcomeNoteAppleMessengersAbout =>
-      '서버 모드는 충전기에 연결한 채 앱을 열어 둬요. 여기를 탭해 써 보세요.';
+      'Server mode keeps it open on a charger. Tap here to try it.';
 
   @override
   String get welcomeNoteApple => '이 버전에는 Linux가 없어요';

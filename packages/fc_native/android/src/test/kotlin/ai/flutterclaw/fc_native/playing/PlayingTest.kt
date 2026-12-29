@@ -86,6 +86,25 @@ class PlayingTest : PhoneTest() {
     }
 
     @Test
+    fun `the service begins when the user comes, if Android refused it before`() {
+        native.playing.show(now)
+        // What happens after a refusal: the service has ended, and the sound goes on.
+        assertNotNull(shadow.nextStartedService)
+        assertNull(shadow.nextStartedService)
+        open()
+        assertEquals(PlayingService::class.java.name, shadow.nextStartedService?.component?.className)
+    }
+
+    @Test
+    fun `what a process left behind goes away with the next one`() {
+        native.playing.show(now)
+        assertNotNull(notice)
+        newProcess()
+        assertNotNull(native.playing)
+        assertNull(notice)
+    }
+
+    @Test
     fun `a pause does not start the service`() {
         native.playing.show(now.copy(isPlaying = false, speed = 0.0))
         assertNull(shadow.nextStartedService)

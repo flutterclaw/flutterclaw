@@ -10416,7 +10416,7 @@ class WordsCs extends Words {
       'Byl zastaven vámi, nebo Androidem. Dokud ho nespustíte, agenti odpovídají, jen když je aplikace otevřená.';
 
   @override
-  String get serverWhileOpen => 'Zapnuto, když je aplikace otevřená';
+  String get serverWhileOpen => 'On while the app is open';
 
   @override
   String get serverSwitch => 'Odpovídat pořád';
@@ -10829,7 +10829,7 @@ class WordsCs extends Words {
 
   @override
   String get serverRunApple =>
-      'iPhone dovoluje agentům pracovat, jen když je aplikace otevřená. Režim serveru ji nechává otevřenou.';
+      'iPhone lets agents work only while the app is open. Server mode keeps it open.';
 
   @override
   String serverAccountFine(String names) {
@@ -13543,11 +13543,11 @@ class WordsCs extends Words {
 
   @override
   String get welcomeNoteAppleMessengers =>
-      'Na zprávy z komunikačních aplikací se odpovídá, když je aplikace otevřená';
+      'Messengers are answered while the app is open';
 
   @override
   String get welcomeNoteAppleMessengersAbout =>
-      'Režim serveru ji nechává otevřenou na nabíječce. Klepnutím sem ho vyzkoušíte.';
+      'Server mode keeps it open on a charger. Tap here to try it.';
 
   @override
   String get welcomeNoteApple => 'Linux v této verzi není';

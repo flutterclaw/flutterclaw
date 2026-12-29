@@ -10296,7 +10296,7 @@ class WordsId extends Words {
       'Anda atau Android menghentikannya. Sampai Anda memulainya, agen Anda hanya menjawab selagi aplikasi terbuka.';
 
   @override
-  String get serverWhileOpen => 'Aktif selagi aplikasi terbuka';
+  String get serverWhileOpen => 'On while the app is open';
 
   @override
   String get serverSwitch => 'Jawab terus-menerus';
@@ -10701,7 +10701,7 @@ class WordsId extends Words {
 
   @override
   String get serverRunApple =>
-      'iPhone hanya mengizinkan agen bekerja selagi aplikasi terbuka. Mode server menjaganya tetap terbuka.';
+      'iPhone lets agents work only while the app is open. Server mode keeps it open.';
 
   @override
   String serverAccountFine(String names) {
@@ -13356,11 +13356,11 @@ class WordsId extends Words {
 
   @override
   String get welcomeNoteAppleMessengers =>
-      'Aplikasi perpesanan dijawab selagi aplikasi terbuka';
+      'Messengers are answered while the app is open';
 
   @override
   String get welcomeNoteAppleMessengersAbout =>
-      'Mode server menjaga aplikasi tetap terbuka di pengisi daya. Ketuk di sini untuk mencobanya.';
+      'Server mode keeps it open on a charger. Tap here to try it.';
 
   @override
   String get welcomeNoteApple => 'Linux tidak ada di versi ini';

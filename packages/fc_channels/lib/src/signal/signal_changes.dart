@@ -52,7 +52,13 @@ final class SignalChanges {
           return _refused(SendTrouble.notThere);
         }
         final sign = change.sign.trim();
+        if (sign.isNotEmpty && !isEmoji(sign)) {
+          return SendRefused(
+            SendTrouble.otherSigns.words(_phrases(), details: someEmoji),
+          );
+        }
         final failure = await _request(
+          chat,
           sign.isEmpty ? 'DELETE' : 'POST',
           ['v1', 'reactions', _api.number],
           {
@@ -77,6 +83,7 @@ final class SignalChanges {
           );
         }
         final failure = await _request(
+          chat,
           'POST',
           ['v2', 'send'],
           {
@@ -94,6 +101,7 @@ final class SignalChanges {
           final timestamp = int.tryParse(id);
           if (timestamp == null) return _refused(SendTrouble.notThere);
           final failure = await _request(
+            chat,
             'DELETE',
             ['v1', 'remote-delete', _api.number],
             {'recipient': chat, 'timestamp': timestamp},
@@ -107,6 +115,7 @@ final class SignalChanges {
 
   /// Null when it worked.
   Future<SendOutcome?> _request(
+    String chat,
     String method,
     List<String> path,
     JsonMap body,
@@ -122,7 +131,9 @@ final class SignalChanges {
         timeout: const Duration(minutes: 3),
         cancel: cancel,
       );
-      return reply.isOk ? null : _outbound.refusal(reply);
+      return reply.isOk
+          ? _outbound.undelivered(resultsOf(reply), chat)
+          : _outbound.refusal(reply);
     } on ServiceUnreachable {
       return _deferred(SendTrouble.unreachable);
     } on CancelledException {

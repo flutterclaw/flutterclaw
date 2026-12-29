@@ -9878,7 +9878,7 @@ class WordsZh extends Words {
   String get serverStartWhy => '被你或 Android 停止了。在你启动之前，智能体只在应用打开时回复。';
 
   @override
-  String get serverWhileOpen => '应用打开时开启';
+  String get serverWhileOpen => 'On while the app is open';
 
   @override
   String get serverSwitch => '始终回复';
@@ -10252,7 +10252,8 @@ class WordsZh extends Words {
   String get serverRunNot => '本应运行，却没有运行。被你或 Android 停止了。点按此处启动。';
 
   @override
-  String get serverRunApple => 'iPhone 只允许智能体在应用打开时工作。服务器模式让应用保持打开。';
+  String get serverRunApple =>
+      'iPhone lets agents work only while the app is open. Server mode keeps it open.';
 
   @override
   String serverAccountFine(String names) {
@@ -12751,10 +12752,12 @@ class WordsZh extends Words {
   String get welcomeNotePlayAbout => '它无法控制其他应用、察觉地点或运行 Linux 命令。';
 
   @override
-  String get welcomeNoteAppleMessengers => '应用打开时才回复通讯应用';
+  String get welcomeNoteAppleMessengers =>
+      'Messengers are answered while the app is open';
 
   @override
-  String get welcomeNoteAppleMessengersAbout => '服务器模式可让应用在充电时保持打开。点按此处试一试。';
+  String get welcomeNoteAppleMessengersAbout =>
+      'Server mode keeps it open on a charger. Tap here to try it.';
 
   @override
   String get welcomeNoteApple => '此版本没有 Linux';

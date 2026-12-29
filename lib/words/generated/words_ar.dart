@@ -10456,7 +10456,7 @@ class WordsAr extends Words {
       'أوقفته أنت أو Android. إلى أن تبدأه، لن يرد وكلاؤك إلا ما دام التطبيق مفتوحًا.';
 
   @override
-  String get serverWhileOpen => 'يعمل ما دام التطبيق مفتوحًا';
+  String get serverWhileOpen => 'On while the app is open';
 
   @override
   String get serverSwitch => 'الرد طوال الوقت';
@@ -10869,7 +10869,7 @@ class WordsAr extends Words {
 
   @override
   String get serverRunApple =>
-      'لا يسمح iPhone للوكلاء بالعمل إلا ما دام التطبيق مفتوحًا. وضع الخادم يُبقيه مفتوحًا.';
+      'iPhone lets agents work only while the app is open. Server mode keeps it open.';
 
   @override
   String serverAccountFine(String names) {
@@ -13633,11 +13633,11 @@ class WordsAr extends Words {
 
   @override
   String get welcomeNoteAppleMessengers =>
-      'يُرد على تطبيقات المراسلة ما دام التطبيق مفتوحًا';
+      'Messengers are answered while the app is open';
 
   @override
   String get welcomeNoteAppleMessengersAbout =>
-      'وضع الخادم يُبقيه مفتوحًا على الشاحن. اضغط هنا لتجربته.';
+      'Server mode keeps it open on a charger. Tap here to try it.';
 
   @override
   String get welcomeNoteApple => 'Linux غير متوفر في هذا الإصدار';

@@ -861,7 +861,7 @@
       }
     }
   },
-  "routinesLateIos": "iOS decides when a routine runs while FlutterClaw is closed. That can be hours late, or not at all.",
+  "routinesLateIos": "A routine is on time while FlutterClaw is open or answers all the time. When iOS has closed the app, it can start hours late, or not at all.",
   "routinesLateAndroid": "It can start up to 10 minutes late, and up to an hour late while nobody uses the phone.",
   "routinesLateElsewhere": "If something must be on time, leave the phone on a charger with server mode open.",
   "routinesWaitBattery": "Waits for the battery",

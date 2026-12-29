@@ -81,7 +81,7 @@ agents uses typed calls (`node.run`, `node.watch`). The runtime reaches the phon
   going to happen, in words made by our code and never by a model. Text from outside is data and is marked as such.
 - **Secrets** live in the keychain. They never appear in logs, errors, prompts, URLs or tests with real values.
 - **Energy.** Nothing polls and nothing keeps a timer while idle, except the pulse of the Android service while the phone is a
-  server. Whatever keeps the phone awake is a lease.
+  server. Whatever keeps the phone awake is a lease, and on an iPhone the silent sound of `BackgroundHold` while it is a server.
 - **No telemetry**, no server of ours.
 
 ## Style
