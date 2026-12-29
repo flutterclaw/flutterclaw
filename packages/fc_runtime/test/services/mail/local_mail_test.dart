@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:fc_mail/testing.dart';
+import 'package:fc_runtime/src/services/mail/local_mail.dart';
 import 'package:fc_runtime/src/services/mail/mail_settings.dart';
 
 import '../../tools/support/tool_fixture.dart';
@@ -230,6 +233,43 @@ void main() {
     expect(mail().accounts.single.fault?.problem, MailProblem.signInRefused);
     server.password = 'test-password';
     expect((await mail().check(account.id)).fault, isNull);
+  });
+
+  test('a server that never gets to the point does not answer', () async {
+    void Function()? runOut;
+    final mail = LocalMail(
+      fixture.kernel,
+      network: server.network,
+      timers: (after, onFire) {
+        expect(after, const Duration(minutes: 1));
+        runOut = onFire;
+        return Timer(Duration.zero, () {});
+      },
+    );
+    addTearDown(mail.stop);
+    Future<void> runsOut() async {
+      while (!server.commands.any((line) => line.startsWith('LIST'))) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      runOut!();
+    }
+
+    final account = await mail.connect(byHand());
+    server
+      ..commands.clear()
+      ..neverEndsAt = 'LIST';
+    unawaited(runsOut());
+    await expectLater(
+      mail.check(account.id),
+      refusedWith(MailProblem.noAnswer),
+    );
+    expect(mail.accounts.single.fault?.problem, MailProblem.noAnswer);
+    server.commands.clear();
+    unawaited(runsOut());
+    await expectLater(
+      mail.connect(byHand()),
+      refusedWith(MailProblem.noAnswer),
+    );
   });
 
   test('a removed account leaves nothing behind', () async {
