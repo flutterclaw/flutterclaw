@@ -5,6 +5,7 @@ import 'package:fc_client/fc_client.dart';
 import 'package:fc_native/fc_native.dart';
 import 'package:fc_phone/fc_phone.dart'
     show
+        HostStatusTool,
         LendableShell,
         LendingStore,
         PdfTool,
@@ -30,6 +31,8 @@ import '../../features/settings/voice_preferences.dart';
 import '../../host/notices/agent_faces.dart';
 import '../../host/notices/notice_center.dart' show NoticeCenter;
 import '../../host/phone_host.dart';
+import '../../host/server/host_report.dart';
+import '../../host/server/phone_server_watch.dart';
 import '../../local/node/node_media.dart';
 import '../../local/node/node_phone.dart';
 import '../errors/start_guard.dart';
@@ -106,6 +109,7 @@ final class AppCore {
   late final NodePhone phone;
   late final LocalFleet fleet;
   late final AppServices services;
+  late final PhoneServerWatch _server;
 
   /// Servers in the local network, for the pages.
   late final Nearby nearby = Nearby(
@@ -194,6 +198,15 @@ final class AppCore {
         ...browserTools(addresses: addresses),
         ScreenTool(),
         const PdfTool(),
+        HostStatusTool(
+          () => makeHostReport(
+            phone: phone,
+            outside: parts.outside,
+            server: _server,
+            notices: host.notices,
+            isAndroid: _around.isAndroid,
+          ),
+        ),
       ],
       clock: _around.clock,
       // The temporary files of the phone do not last as long as a chat.
@@ -234,6 +247,7 @@ final class AppCore {
       browse: (page) => lock.signIn(() => parts.outside.browse(page)),
       isOnline: () => host.system.value?.isOnline ?? true,
       readLinuxBytes: start.readLinuxBytes,
+      clock: _around.clock,
     );
     _closers.add(phone.close);
   }
@@ -272,6 +286,14 @@ final class AppCore {
     faces.attach(fleet, phone.agents.all);
     _closers.add(FreshAgents(fleet, phone.agents).close);
     _closers.add(() async => nearby.close());
+    _server = PhoneServerWatch(
+      isServed: host.isServed,
+      system: host.system,
+      channels: phone.channels.all,
+      pulses: host.pulses,
+      now: _around.now,
+    );
+    _closers.add(_server.close);
     services = AppServices(
       facts: AppFacts(
         version: facts.appVersion,
@@ -293,6 +315,7 @@ final class AppCore {
       speech: parts.speech,
       recordings: parts.recordings,
       outside: parts.outside,
+      server: _server,
       log: _log,
       now: _around.now,
     );

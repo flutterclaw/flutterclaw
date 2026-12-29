@@ -332,7 +332,7 @@ void main() {
       tester,
     ) async {
       final app = offered();
-      await _open(tester, app, at: const Place(destination: Destination.inbox));
+      await _open(tester, app, at: Place.inbox);
       await _tap(tester, words.inboxOldWhatsapp);
       expect(find.text(words.channelsWhatsappOldGoOn), findsOneWidget);
     });

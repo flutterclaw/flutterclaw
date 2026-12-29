@@ -31,7 +31,7 @@ void main() {
     await tester.show(phone);
 
     // An account.
-    await tester.touch(find.text(englishWords.welcomeOnPhone));
+    await tester.touch(find.text(englishWords.welcomeSetUp));
     await tester.write('zzz');
     await tester.touch(find.text(englishWords.accountsOwnServer));
     await tester.write(model.address);
@@ -44,7 +44,11 @@ void main() {
     await tester.touch(find.text(englishWords.accountsContinue));
 
     // The first chat, with an answer that arrives in two halves.
-    await tester.touch(find.text(englishWords.welcomeStart));
+    await tester.touch(find.text(englishWords.welcomeNext));
+    // The phone is a server, and the app one of the places to write to it.
+    await tester.see(find.text(englishWords.welcomeServer));
+    await tester.touch(find.text(englishWords.welcomeNext));
+    await tester.touch(find.text(englishWords.welcomeWriteHere));
     // It goes by its new name and face at once.
     await tester.see(findText('Ask Molty anything'));
     final agents = await until(
@@ -127,7 +131,7 @@ void main() {
     final browser = _Browser();
     final signingIn = remote.signIn(openBrowser: browser.open);
     final number = await browser.number.future;
-    phone.app!.navigator.go(Destination.inbox);
+    phone.app!.navigator.show(Place.inbox);
     await tester.touch(find.text(number));
     await signingIn;
     remote.connection.start();

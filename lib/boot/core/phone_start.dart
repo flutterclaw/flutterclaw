@@ -55,7 +55,8 @@ final class PhoneStarter {
   late final Replacing replacing;
   late final Starting _starting;
 
-  /// The first start is made by the app, and every other one by the user.
+  /// The first start is made with the app. Every other one is asked for by the
+  /// user, or by `Recovery` when it is time.
   bool _hasRefused = false;
 
   Future<NodeIsolate> call(void Function(PhoneState state) tell) async {

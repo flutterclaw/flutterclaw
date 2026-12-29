@@ -66,6 +66,9 @@ final class DiscordConnection {
   final bool _isResuming;
 
   final Completer<void> _end = Completer();
+
+  /// Completed when nothing of [run] is left.
+  final Completer<void> _over = Completer();
   final CancelToken _scope = CancelToken();
   final Set<Future<void>> _requests = {};
   Future<void> _queue = Future.value();
@@ -73,6 +76,9 @@ final class DiscordConnection {
   Timer? _step;
   Timer? _heartbeat;
   Duration _interval = Duration.zero;
+
+  /// When the next heartbeat is due, by the clock that counts sleep.
+  Duration _beatAt = Duration.zero;
   Duration? _identifiedAt;
   bool _isAwaitingAck = false;
   String _botId = '';
@@ -109,6 +115,7 @@ final class DiscordConnection {
       await _socket?.close(4000);
       await _queue;
       await Future.wait([..._requests]);
+      _over.complete();
     }
   }
 
@@ -187,7 +194,7 @@ final class DiscordConnection {
     _awaitStep('Discord did not start the session');
     _interval = Duration(milliseconds: milliseconds);
     // Spreads out clients that reconnect at the same moment.
-    _heartbeat = Timer(_interval * _context.setup.random.nextDouble(), _beat);
+    _beatIn(_interval * _context.setup.random.nextDouble());
     if (_isResuming) {
       _session.failedResumes++;
       _send(6, {
@@ -218,7 +225,26 @@ final class DiscordConnection {
     }
     _isAwaitingAck = true;
     _send(1, _session.sequence);
-    _heartbeat = Timer(_interval, _beat);
+    _beatIn(_interval);
+  }
+
+  void _beatIn(Duration wait) {
+    _heartbeat?.cancel();
+    _beatAt = _clock.elapsed() + wait;
+    _heartbeat = Timer(wait, _beat);
+  }
+
+  /// Sends a heartbeat the phone has slept through. Discord drops whoever
+  /// misses more than one, without a word that could reach a sleeping phone.
+  Future<void> check() async {
+    if (_heartbeat == null || _end.isCompleted) return;
+    final late = _clock.elapsed() - _beatAt;
+    if (late > _interval) {
+      _fail('The phone slept too long for Discord');
+      await _over.future;
+    } else if (late > Duration.zero) {
+      _beat();
+    }
   }
 
   void _proven() {

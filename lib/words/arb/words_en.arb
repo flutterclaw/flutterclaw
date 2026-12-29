@@ -1029,11 +1029,6 @@
   "@agentsUnknown": {
     "description": "Below the name of a machine that has never been connected, in place of its agents"
   },
-  "agentsConnect": "Connect a computer or server",
-  "agentsConnectMore": "Agents of Hermes and OpenClaw appear here, next to those of this phone.",
-  "@agentsConnectMore": {
-    "description": "Hermes and OpenClaw are programs. “those” are the agents"
-  },
   "agentsPhoneOffline": "This phone is offline.",
   "agentsWaiting": "Needs you",
   "@agentsWaiting": {
@@ -2416,13 +2411,17 @@
   "@appChats": {
     "description": "Destination in the tab bar: the list of chats"
   },
+  "appServer": "Server",
+  "@appServer": {
+    "description": "Destination in the tab bar: this phone, which runs the agents and lets others reach them"
+  },
   "appInbox": "Inbox",
   "@appInbox": {
-    "description": "Destination in the tab bar: requests that wait for the user, and results"
+    "description": "Page: requests that wait for the user, and results"
   },
   "appInboxBadge": "{count, plural, one{1 needs you} other{{count} need you}}",
   "@appInboxBadge": {
-    "description": "What the badge of the inbox counts, for screen readers. Requests and questions of agents wait for the user",
+    "description": "What the badge of the chats counts, for screen readers. Requests and questions of agents wait for the user",
     "placeholders": {
       "count": {
         "type": "int"
@@ -2500,7 +2499,7 @@
   "@appNothingOpenChats": {
     "description": "Right side of a tablet while no chat is open"
   },
-  "appNothingOpenInbox": "Choose something to see the chat it belongs to.",
+  "appNothingOpenServer": "Choose what you want to see.",
   "appNothingOpenRoutines": "Choose a routine.",
   "appNothingOpenAgents": "Choose an agent.",
   "appNothingOpenSearch": "Choose a result.",
@@ -2759,6 +2758,19 @@
     "description": "Button. Them: the agents"
   },
   "bootPausedLater": "Not now",
+  "bootStayOnTitle": "Let your agents stay on",
+  "@bootStayOnTitle": {
+    "description": "Title of a question, before Android asks whether the app may ignore battery optimization"
+  },
+  "bootStayOnText": "So that your agents answer while the phone sleeps, Android must not hold FlutterClaw back to save battery. Allow it in the next step. The phone needs a little more battery then.",
+  "bootStayOnNext": "Continue",
+  "@bootStayOnNext": {
+    "description": "Button. Android asks next"
+  },
+  "bootStayOnLater": "Not now",
+  "@bootStayOnLater": {
+    "description": "Button that closes bootStayOnTitle and changes nothing"
+  },
   "bootDamagedTitle": "Your chats couldn’t be read",
   "bootDamagedText": "The file with the chats on this phone was damaged. FlutterClaw has begun a new one and kept the old one. You can share it with somebody who may be able to save what is in it.",
   "bootDamagedShare": "Share the old file",
@@ -5214,7 +5226,7 @@
     }
   },
   "chatsNoAgent": "No agent yet",
-  "chatsNoAgentText": "An agent can live on this phone, or on a computer you already have.",
+  "chatsNoAgentText": "Set up the agent of this phone. It answers here and in your messengers.",
   "chatsNoAgentAction": "Set up an agent",
   "chatsNoAccount": "{agent} needs a model",
   "@chatsNoAccount": {
@@ -6833,7 +6845,6 @@
   "@lendingEveryAgent": {
     "description": "A row that stands for every agent of an OpenClaw machine"
   },
-  "lendingNobodyText": "Connect a Hermes or OpenClaw machine, and decide here what its agents may use on this phone.",
   "lendingAddMachine": "Connect a machine",
   "lendingHistory": "History",
   "@lendingHistory": {
@@ -7572,9 +7583,9 @@
   "machinesFindClosedWhy": "OpenClaw is closed to the outside at first. Tailscale opens it for the devices in your private network.",
   "machinesFindClosedServe": "Type this on the computer.",
   "machinesFindClosedRestart": "Restart OpenClaw, then make the code.",
-  "machinesFindPhoneOpen": "On the other phone, open the settings, then “This phone”, then “Who can use this phone”.",
+  "machinesFindPhoneOpen": "On the other phone, open “Server”, then “Who has access”.",
   "@machinesFindPhoneOpen": {
-    "description": "Quotes settingsThisPhone and phoneWho"
+    "description": "Quotes appServer and serverWho"
   },
   "machinesFindPhoneReach": "Choose “Same Wi-Fi or VPN”.",
   "@machinesFindPhoneReach": {
@@ -7728,6 +7739,11 @@
     }
   },
   "noticeServiceNoLinks": "Nothing is connected right now.",
+  "noticeServicePaused": "Your agents are paused",
+  "@noticeServicePaused": {
+    "description": "Title of the permanent notification while the agents of this phone cannot work"
+  },
+  "noticeServicePausedText": "Something went wrong. FlutterClaw tries again by itself.",
   "noticeServiceWorking": "An agent is still working",
   "noticeServiceWorkingText": "This goes away when the work is done.",
   "noticeServiceTalking": "You are talking to an agent",
@@ -7737,11 +7753,114 @@
     "description": "The agents of this phone cannot work until the user opens the app"
   },
   "noticeStoppedText": "Something went wrong on this phone. Open the app to start them again.",
+  "noticeStoppedRetryText": "Something went wrong on this phone. FlutterClaw tries again by itself. Open it to see more.",
+  "@noticeStoppedRetryText": {
+    "description": "Below noticeStopped, on Android"
+  },
+  "noticeOutage": "Your agents were off",
+  "@noticeOutage": {
+    "description": "Title. They could not be reached for a while and work again"
+  },
+  "noticeOutagePhone": "From {from} to {to}, because the phone was off.",
+  "@noticeOutagePhone": {
+    "description": "Why agents could not be reached. Below noticeOutage. The times can be in the middle of a sentence",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "yesterday, 23:10"
+      },
+      "to": {
+        "type": "String",
+        "example": "today, 7:02"
+      }
+    }
+  },
+  "noticeOutageUpdate": "From {from} to {to}, because the app was updated.",
+  "@noticeOutageUpdate": {
+    "description": "Why agents could not be reached. Below noticeOutage. The times can be in the middle of a sentence",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "yesterday, 23:10"
+      },
+      "to": {
+        "type": "String",
+        "example": "today, 7:02"
+      }
+    }
+  },
+  "noticeOutageMemory": "From {from} to {to}, because the phone needed the memory for other apps.",
+  "@noticeOutageMemory": {
+    "description": "Why agents could not be reached. Below noticeOutage. The times can be in the middle of a sentence",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "yesterday, 23:10"
+      },
+      "to": {
+        "type": "String",
+        "example": "today, 7:02"
+      }
+    }
+  },
+  "noticeOutageFailure": "From {from} to {to}, because the app stopped working.",
+  "@noticeOutageFailure": {
+    "description": "Why agents could not be reached. Below noticeOutage. The times can be in the middle of a sentence",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "yesterday, 23:10"
+      },
+      "to": {
+        "type": "String",
+        "example": "today, 7:02"
+      }
+    }
+  },
+  "noticeOutageSystem": "From {from} to {to}, because Android ended the app and gave no reason.",
+  "@noticeOutageSystem": {
+    "description": "Why agents could not be reached. Below noticeOutage. The times can be in the middle of a sentence",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "yesterday, 23:10"
+      },
+      "to": {
+        "type": "String",
+        "example": "today, 7:02"
+      }
+    }
+  },
+  "noticeOutageUnknown": "From {from} to {to}. Android gave no reason.",
+  "@noticeOutageUnknown": {
+    "description": "When agents could not be reached. Below noticeOutage. The times can be in the middle of a sentence",
+    "placeholders": {
+      "from": {
+        "type": "String",
+        "example": "yesterday, 23:10"
+      },
+      "to": {
+        "type": "String",
+        "example": "today, 7:02"
+      }
+    }
+  },
+  "noticeMessenger": "{name} doesn’t work",
+  "@noticeMessenger": {
+    "description": "Title. A messenger cannot go on without the user, such as when its key is not valid any more",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Telegram"
+      }
+    }
+  },
+  "noticeMessengerText": "Nobody gets an answer there until you have looked at it. Open FlutterClaw to see what is wrong.",
   "noticeUnreachable": "Your agents can’t be reached",
   "@noticeUnreachable": {
     "description": "Android refused to start the app by itself"
   },
-  "noticeUnreachableText": "Android doesn’t let FlutterClaw start by itself right now. Open the app once, then your agents can be reached again.",
+  "noticeUnreachableText": "Android doesn’t let FlutterClaw start by itself right now. It tries again later. If you open the app once, your agents can be reached at once.",
   "phoneReady": "Ready",
   "@phoneReady": {
     "description": "State of this phone as a machine: its agents can be used"
@@ -7754,7 +7873,7 @@
   "@phoneMovingIn": {
     "description": "State of this phone while the agents and chats of the old version are moved to the new one"
   },
-  "phoneMovingInWhy": "{percent} done. Keep the app open. You can use other machines in the meantime.",
+  "phoneMovingInWhy": "{percent} done. Keep the app open.",
   "@phoneMovingInWhy": {
     "placeholders": {
       "percent": {
@@ -7791,22 +7910,6 @@
   "@phoneWithoutOldGo": {
     "description": "Button: starts with new agents"
   },
-  "phoneAndroid": "Android {version}",
-  "@phoneAndroid": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "phoneIos": "iOS {version}",
-  "@phoneIos": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
   "phoneAppVersion": "FlutterClaw {version} ({build})",
   "@phoneAppVersion": {
     "description": "build is a number",
@@ -7819,22 +7922,9 @@
       }
     }
   },
-  "phoneOutside": "From outside",
-  "@phoneOutside": {
-    "description": "Header above who can use the agents of this phone from elsewhere"
-  },
   "phoneWho": "Who can use this phone",
   "@phoneWho": {
     "description": "Title of the page with apps and computers that may connect to this phone"
-  },
-  "phoneWhoHere": "Only this phone",
-  "phoneWhoNetwork": "{count, plural, =0{Same network · nobody yet} one{Same network · 1 has access} other{Same network · {count} have access}}",
-  "@phoneWhoNetwork": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
   },
   "phoneWaiting": "{count, plural, one{1 request waits} other{{count} requests wait}}",
   "@phoneWaiting": {
@@ -7845,21 +7935,6 @@
       }
     }
   },
-  "phoneChannels": "Messengers",
-  "@phoneChannels": {
-    "description": "Telegram, Signal and so on, through which people write to the agents"
-  },
-  "phoneChannelsNone": "Reach your agents through Telegram, Signal and others",
-  "phoneChannelsOn": "{count, plural, one{1 connected} other{{count} connected}}",
-  "@phoneChannelsOn": {
-    "description": "How many messengers are connected",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "phoneChannelsProblem": "One of them needs attention",
   "phoneForAgents": "For your agents",
   "@phoneForAgents": {
     "description": "Header above what the agents of this phone can use"
@@ -8286,10 +8361,6 @@
     "description": "Label of a fact, with a date: when the app was last connected"
   },
   "phoneLinux": "Linux",
-  "phoneBackground": "In the background",
-  "@phoneBackground": {
-    "description": "Header of a section on the page of this phone"
-  },
   "phoneBattery": "Battery use",
   "@phoneBattery": {
     "description": "Row that opens the settings of Android"
@@ -8335,10 +8406,6 @@
         "example": "Today, 14:02"
       }
     }
-  },
-  "phoneBackgroundHow": "Open the settings of the app, choose Battery, then Unrestricted. Some phones name it differently.",
-  "@phoneBackgroundHow": {
-    "description": "Below the row for battery use"
   },
   "phoneSaving": "The agents save battery",
   "@phoneSaving": {
@@ -8439,17 +8506,17 @@
   },
   "phoneLinuxFilesStay": "The files on the pages of your agents are not part of it.",
   "phoneLinuxNotHere": "Not on iPhone and iPad",
-  "phoneLinuxNotHereWhy": "iOS does not let apps run other programs. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.",
+  "phoneLinuxNotHereWhy": "iOS does not let apps run other programs. Your agents work with files, the web and everything else without them.",
   "phoneLinuxCannot": "Not on this phone",
   "@phoneLinuxCannot": {
     "description": "An Android phone that cannot run Linux"
   },
-  "phoneLinuxCannotWhy": "This phone can’t run it. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.",
+  "phoneLinuxCannotWhy": "This phone can’t run it. Your agents work with files, the web and everything else without it.",
   "phoneLinuxLeftOut": "Not in the app from Google Play",
   "@phoneLinuxLeftOut": {
     "description": "The app from Google Play comes without Linux, although the phone could run it"
   },
-  "phoneLinuxLeftOutWhy": "Google Play doesn’t let an app run programs that don’t come with it. Connect a computer with Hermes or OpenClaw: the agents there have everything they need.",
+  "phoneLinuxLeftOutWhy": "Google Play doesn’t let an app run programs that don’t come with it. The full edition of FlutterClaw can. It is on the page of the project on GitHub, not in the store.",
   "pickModel": "Model",
   "@pickModel": {
     "description": "Title of the sheet on which a model is chosen"
@@ -9364,7 +9431,7 @@
   },
   "routinesLateIos": "iOS decides when a routine runs while FlutterClaw is closed. That can be hours late, or not at all.",
   "routinesLateAndroid": "It can start up to 10 minutes late, and up to an hour late while nobody uses the phone.",
-  "routinesLateElsewhere": "If something must be on time, give it to an agent on a machine that is always on.",
+  "routinesLateElsewhere": "If something must be on time, leave the phone on a charger with server mode open.",
   "routinesWaitBattery": "Waits for the battery",
   "@routinesWaitBattery": {
     "description": "It is due, but the battery is almost empty"
@@ -9455,9 +9522,9 @@
   "@routinesMayRefused": {
     "description": "Below something a routine may do, for which the user has refused the permission of the system"
   },
-  "routinesMayNoMessenger": "No messenger is connected yet. Connect one in the settings, under “This phone”.",
+  "routinesMayNoMessenger": "No messenger is connected yet. Connect one on the page “Server”.",
   "@routinesMayNoMessenger": {
-    "description": "Below “Messages”, something a routine may do. Quotes settingsThisPhone"
+    "description": "Below “Messages”, something a routine may do. Quotes appServer"
   },
   "routinesMayNeeded": "This example needs it",
   "@routinesMayNeeded": {
@@ -9729,6 +9796,499 @@
   "searchWordsAdvanced": "expert, developer, configuration, JSON, reasoning, compaction, context",
   "searchWordsLog": "logs, errors, debug, diagnosis",
   "searchWordsAbout": "version, licenses, open source, source code, imprint, update",
+  "serverOn": "On",
+  "@serverOn": {
+    "description": "State of this phone as a server: its agents answer also while the app is closed"
+  },
+  "serverOff": "Off",
+  "@serverOff": {
+    "description": "State of this phone as a server"
+  },
+  "serverWaitsForCharger": "Waits for the charger",
+  "@serverWaitsForCharger": {
+    "description": "State of this phone as a server: it was set to run only while it charges"
+  },
+  "serverNotRunning": "Not running",
+  "@serverNotRunning": {
+    "description": "State of this phone as a server: it should run and does not"
+  },
+  "serverWhileOpen": "On while the app is open",
+  "@serverWhileOpen": {
+    "description": "State of an iPhone as a server"
+  },
+  "serverSwitch": "Answer all the time",
+  "@serverSwitch": {
+    "description": "Title of the big switch that makes this phone a server"
+  },
+  "serverSwitchOn": "Your agents work also when the app is closed and the screen is off. Android shows a notification for that.",
+  "serverSwitchOff": "Your agents answer only while the app is open.",
+  "serverCharging": "Only while charging",
+  "@serverCharging": {
+    "description": "Switch below “Answer all the time”"
+  },
+  "serverChargingWhy": "Without the charger, agents answer only while the app is open.",
+  "serverSince": "On since {time}",
+  "@serverSince": {
+    "description": "Below the name of the phone while its agents answer all the time. {time} is a day and a time, inside a sentence: “yesterday, 23:10”",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "serverSinceBy": "On since {time}. {reason}",
+  "@serverSinceBy": {
+    "description": "{time} as in serverSince, {reason} is one of the sentences serverStartedPhone and others",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "serverStartedPhone": "The phone was turned on then.",
+  "serverStartedUpdate": "The app was updated then.",
+  "serverStartedCharger": "The charger was connected then.",
+  "serverStartedRecovery": "The app had stopped and came back by itself.",
+  "serverStartedSystem": "Android had ended it and started it again.",
+  "serverApple": "iPhone lets no app work in the background for long. Agents here answer while the app is open. Messages that arrive in the meantime are answered when you open it.",
+  "serverMode": "Server mode",
+  "@serverMode": {
+    "description": "A page for an iPhone on a charger: it keeps the screen on, so that the agents always answer"
+  },
+  "serverModeWhy": "Keeps the app open on a charger, so that your agents always answer.",
+  "serverModeOn": "Your agents answer",
+  "@serverModeOn": {
+    "description": "On a black page that stays on, below the time"
+  },
+  "serverModeWait": "Your agents don’t answer now",
+  "@serverModeWait": {
+    "description": "On a black page that stays on, below the time"
+  },
+  "serverModeNoLinks": "No messenger is connected",
+  "serverModeHow": "The screen dims by itself. Touch it to see it better.",
+  "serverModeCharge": "Not charging",
+  "@serverModeCharge": {
+    "description": "On a black page that stays on: the phone is not on a charger"
+  },
+  "serverModeEnd": "End server mode",
+  "serverModeOffline": "No network. Your agents go on when it is back.",
+  "@serverModeOffline": {
+    "description": "On a black page that stays on, below the time"
+  },
+  "serverModeUnplugged": "The screen turns off as usual, and then your agents wait. Connect the charger.",
+  "serverDimUnplugged": "The screen turns off as usual until the phone is on a charger.",
+  "serverModeUseBattery": "Stay on with the battery",
+  "@serverModeUseBattery": {
+    "description": "Button: keep the screen on although the phone is not on a charger"
+  },
+  "serverModeUseCharger": "Stay on only while charging",
+  "@serverModeUseCharger": {
+    "description": "Button, the opposite of serverModeUseBattery"
+  },
+  "serverModeLast": "Last activity: {facts}",
+  "@serverModeLast": {
+    "description": "On a black page that stays on. {facts} is serverFacts with the name of an agent and a time: “Molty · 14:02”",
+    "placeholders": {
+      "facts": {
+        "type": "String"
+      }
+    }
+  },
+  "serverModeSetup": "Before you leave it",
+  "@serverModeSetup": {
+    "description": "Button and title of a sheet with advice for a phone that is left alone with server mode"
+  },
+  "serverSetupCharger": "Leave it on a charger",
+  "serverSetupChargerWhy": "In a cool place and without a case, so that it does not get hot.",
+  "serverSetupLock": "Auto-Lock can stay as it is",
+  "@serverSetupLock": {
+    "description": "Auto-Lock is the setting of iOS; use the name of your language"
+  },
+  "serverSetupLockWhy": "While this page is open, the screen does not lock by itself.",
+  "serverSetupGuided": "Use Guided Access",
+  "@serverSetupGuided": {
+    "description": "Guided Access is a function of iOS; use the name of your language"
+  },
+  "serverSetupGuidedWhy": "It keeps this app in front, so that nobody leaves it by accident. Turn it on in Settings, under Accessibility. Then, on this page, press the button that locks the phone three times.",
+  "@serverSetupGuidedWhy": {
+    "description": "Settings, Accessibility and Guided Access are names in iOS; use those of your language"
+  },
+  "serverSetupGuidedLock": "Keep Guided Access from locking",
+  "serverSetupGuidedLockWhy": "In the settings of Guided Access, set Display Auto-Lock to Never.",
+  "@serverSetupGuidedLockWhy": {
+    "description": "Display Auto-Lock and Never are names in the settings of iOS; use those of your language"
+  },
+  "serverSetupStay": "Do not leave the app",
+  "serverSetupStayWhy": "If you open another app or lock the phone, your agents wait. An answer that is being written has about half a minute to finish.",
+  "serverSetupPin": "Pin the app",
+  "serverSetupPinWhy": "Android can keep one app on the screen. Look for “App pinning” in the security settings.",
+  "@serverSetupPinWhy": {
+    "description": "“App pinning” is the name of a setting of Android; use that of your language"
+  },
+  "serverSetupAlone": "Your agents do not need this page",
+  "serverSetupAloneWhy": "They work as the page “Server” says. This page only keeps the screen on and dark.",
+  "serverDim": "Dim the screen",
+  "@serverDim": {
+    "description": "Row that opens a page which stays on, almost black"
+  },
+  "serverDimWhy": "For a phone that stands on a desk: the screen stays on, almost black, with the time and how your agents are.",
+  "serverNeedsYou": "Needs you",
+  "@serverNeedsYou": {
+    "description": "Header of the list of things that keep this phone from being a good server"
+  },
+  "serverRequests": "{count, plural, one{1 request waits for you} other{{count} requests wait for you}}",
+  "@serverRequests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "serverRequestsWhy": "Answer them in the inbox",
+  "serverBatteryHeld": "Android slows this app down",
+  "@serverBatteryHeld": {
+    "description": "A row that leads to the setting for battery use"
+  },
+  "serverBatteryHeldWhy": "Messages can arrive late. Allow the app to run in the background.",
+  "serverMessengerProblem": "{name} needs attention",
+  "@serverMessengerProblem": {
+    "description": "{name} is a messenger",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serverMessengerProblemWhy": "Something there does not work. See what to do.",
+  "serverMessengers": "Messengers",
+  "serverMessengersWhy": "Write to your agents from an app you use every day.",
+  "serverConnect": "Connect a messenger",
+  "serverConnectWhy": "{names} and others",
+  "@serverConnectWhy": {
+    "description": "{names} are one or two messengers, such as “WhatsApp and Signal”",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "serverConnectLast": "Connect {names}",
+  "@serverConnectLast": {
+    "description": "{names} are one or more messengers",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "serverFacts": "{first} · {second}",
+  "@serverFacts": {
+    "description": "Two facts about one thing, such as how a messenger is and when the last message came: “Connected · 14:02”. Only the sign in between needs translation",
+    "placeholders": {
+      "first": {
+        "type": "String"
+      },
+      "second": {
+        "type": "String"
+      }
+    }
+  },
+  "serverConnections": "Apps and computers",
+  "@serverConnections": {
+    "description": "Header: the connections of apps of other devices with this phone"
+  },
+  "serverLan": "Reachable in your network",
+  "@serverLan": {
+    "description": "Switch: other devices in the same Wi-Fi or VPN can connect"
+  },
+  "serverLanWhy": "Apps of Hermes and OpenClaw can sign in. You accept each one here.",
+  "serverAddress": "Address",
+  "serverAddressCopy": "Copy the address",
+  "serverWho": "Who has access",
+  "serverWhoNone": "Nobody yet",
+  "serverWhoCount": "{count, plural, one{1 has access} other{{count} have access}}",
+  "@serverWhoCount": {
+    "description": "How many apps and people may connect",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "serverWhoOnline": "{access} · {count} connected now",
+  "@serverWhoOnline": {
+    "description": "{access} is serverWhoCount",
+    "placeholders": {
+      "access": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "serverActivity": "Activity",
+  "serverActivityNone": "Nothing yet",
+  "serverActivityNoneWhy": "What your agents do on this phone appears here.",
+  "serverNext": "Next: {name}",
+  "@serverNext": {
+    "description": "{name} is a routine",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serverToday": "Used today",
+  "@serverToday": {
+    "description": "How much the agents have used of the AI models"
+  },
+  "serverTodayNone": "Nothing yet today",
+  "serverPower": "Power",
+  "serverBatteryAt": "Battery at {percent}",
+  "@serverBatteryAt": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "serverChargingAt": "Charging, {percent}",
+  "@serverChargingAt": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "serverBatteryFull": "Full, on the charger",
+  "serverChargerBest": "A server is best left on a charger",
+  "serverHot": "The phone is hot. Give it air, and take it out of its case.",
+  "serverReliability": "When the screen is off",
+  "@serverReliability": {
+    "description": "Row that leads to the choice between answers at once and a battery that lasts"
+  },
+  "serverAdvice": "A phone that stays plugged in",
+  "@serverAdvice": {
+    "description": "Row that opens advice for a phone that is always on a charger"
+  },
+  "serverAdviceWhy": "How the battery stays healthy",
+  "serverAdviceLimit": "Limit the charge",
+  "serverAdviceLimitWhy": "In the battery settings, choose to stop at 80 %. Many phones have this, under a name such as “Battery protection”.",
+  "@serverAdviceLimitWhy": {
+    "description": "“80 %” is part of a setting of the phone. Write it as your language does"
+  },
+  "serverAdviceAir": "Keep it cool",
+  "serverAdviceAirWhy": "Without a case, not in the sun, and not under a pillow. A hot phone slows down, and your agents wait.",
+  "serverAdvicePlug": "Use a good charger",
+  "serverAdvicePlugWhy": "The one that came with the phone, or a slow one. Fast charging makes it warm.",
+  "serverAdviceUpdate": "Look at it now and then",
+  "serverAdviceUpdateWhy": "After a restart, some phones start no app before somebody has unlocked them once.",
+  "serverTest": "Test the server",
+  "serverTestWhy": "Looks whether everything works, and helps where it does not",
+  "serverTestAgain": "Test again",
+  "serverTestRunning": "Looking…",
+  "@serverTestRunning": {
+    "description": "While a test runs"
+  },
+  "serverTestFine": "Everything works",
+  "serverTestProblems": "{count, plural, one{1 thing to mend} other{{count} things to mend}}",
+  "@serverTestProblems": {
+    "description": "Result of the test: what does not work",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "serverTestFineWhy": "Others can reach your agents on this phone.",
+  "serverTestProblemsWhy": "Tap a line to mend it.",
+  "serverCheckRunning": "Runs in the background",
+  "@serverCheckRunning": {
+    "description": "Line of the test"
+  },
+  "serverCheckAccount": "AI account",
+  "@serverCheckAccount": {
+    "description": "Line of the test"
+  },
+  "serverCheckMessengers": "Messengers",
+  "@serverCheckMessengers": {
+    "description": "Line of the test"
+  },
+  "serverCheckGateway": "Address in your network",
+  "@serverCheckGateway": {
+    "description": "Line of the test"
+  },
+  "serverCheckBattery": "Battery use",
+  "@serverCheckBattery": {
+    "description": "Line of the test: whether Android holds the app back"
+  },
+  "serverCheckNotices": "Notifications",
+  "@serverCheckNotices": {
+    "description": "Line of the test"
+  },
+  "serverCheckPulse": "Wakes up by itself",
+  "@serverCheckPulse": {
+    "description": "Line of the test: whether the phone looks after its connections while it sleeps"
+  },
+  "serverCheckSpace": "Free space",
+  "@serverCheckSpace": {
+    "description": "Line of the test"
+  },
+  "serverRunSince": "Since {time}",
+  "@serverRunSince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "serverRunCharger": "Starts when the phone is on a charger",
+  "serverRunOff": "Turned off. Agents answer only while the app is open.",
+  "serverRunNot": "It should run and does not. You or Android stopped it. Leave the app and open it again to start it.",
+  "serverRunApple": "iPhone lets agents work only while the app is open. Server mode keeps it open.",
+  "serverAccountFine": "{names} answers",
+  "@serverAccountFine": {
+    "description": "{names} is one company with AI models, or several: “OpenAI and Anthropic”",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "serverAccountNone": "No account yet. Agents can’t answer without one.",
+  "serverAccountRefused": "{name} does not accept the account",
+  "@serverAccountRefused": {
+    "description": "{name} is a company with AI models",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serverAccountGone": "{name} can’t be reached now",
+  "@serverAccountGone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serverLinksFine": "{names} connected",
+  "@serverLinksFine": {
+    "description": "{names} are messengers",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "serverLinksGaps": "{names} connected. Lost and found again in the last day: {count, plural, one{once} other{{count} times}}.",
+  "@serverLinksGaps": {
+    "description": "{names} are messengers",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "serverLinksNone": "None connected yet",
+  "serverLinksLost": "{name} is not connected now. The phone keeps trying.",
+  "@serverLinksLost": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serverLinksBroken": "{name} needs attention",
+  "@serverLinksBroken": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "serverGatewayFine": "Answers at {address}",
+  "@serverGatewayFine": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "serverGatewayHere": "Answers, but only on this phone",
+  "serverGatewayOff": "Turned off",
+  "serverGatewayAlone": "No Wi-Fi or VPN, so nobody can connect",
+  "serverGatewayPort": "Another app uses port {port}",
+  "@serverGatewayPort": {
+    "placeholders": {
+      "port": {
+        "type": "int"
+      }
+    }
+  },
+  "serverGatewayDead": "Nothing answers at {address}",
+  "@serverGatewayDead": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "serverBatteryFree": "Android lets the app work",
+  "serverNoticesFine": "Allowed",
+  "serverNoticesOff": "Not allowed. You would not hear when an agent needs you.",
+  "serverPulseFine": "Last time: {time}",
+  "@serverPulseFine": {
+    "description": "When the phone last looked after its connections",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "serverPulseYoung": "Not due yet",
+  "serverPulseLate": "Android does not wake the app as it should. It has not since {time}.",
+  "@serverPulseLate": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "serverPulseNever": "Android has not woken the app since {time}.",
+  "@serverPulseNever": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "serverSpaceFine": "{size} free",
+  "@serverSpaceFine": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "serverSpaceLow": "Only {size} free",
+  "@serverSpaceLow": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "serverSpaceFull": "No space left. Agents can’t work.",
+  "serverSpaceUnknown": "The phone does not tell",
   "servicesTitle": "Services",
   "servicesSubtitle": "MCP servers",
   "@servicesSubtitle": {
@@ -10043,6 +10603,10 @@
         "type": "int"
       }
     }
+  },
+  "settingsOtherMachines": "Other machines",
+  "@settingsOtherMachines": {
+    "description": "Header of the last group of the settings: computers and servers whose agents this app can use too, and what they may use on this phone"
   },
   "settingsThisPhone": "This phone",
   "settingsLending": "What agents can use",
@@ -10583,7 +11147,7 @@
   "settingsHelpComputerDo": "Set up a computer",
   "settingsHelpNoticeQ": "Why don’t I get notifications?",
   "settingsHelpNoticeAndroid": "Notifications have to be allowed for the app, and each kind has its own switch in the settings of your phone. Battery saving can delay them. Agents that answer messages need the app to stay available.",
-  "settingsHelpNoticeApple": "Notifications have to be allowed for the app. iPhone doesn’t let apps stay connected in the background, so agents on this phone answer while the app is open. For agents that run all the time, connect a computer.",
+  "settingsHelpNoticeApple": "Notifications have to be allowed for the app. iPhone doesn’t let apps stay connected in the background, so agents on this phone answer while the app is open. On a charger, server mode keeps them awake.",
   "settingsHelpNoticeDo": "Check notifications",
   "settingsHelpSeeQ": "What can agents see on this phone?",
   "settingsHelpSeeA": "Only what you allow. Agents on this phone ask before they read your calendar or contacts, and the system asks for its own permission too. Agents on other machines get nothing until you lend them this phone.",
@@ -10812,11 +11376,21 @@
     "description": "Row and title. Reached by messengers and by other devices"
   },
   "settingsSetReachText": "From messengers and from your other devices, while the app is not on the screen.",
-  "settingsSetReachAuto": "All the time if you use a messenger or allow access from your network",
+  "settingsSetReachAuto": "All the time, once an agent and an account are set up",
   "settingsSetReachOpen": "While the app is open",
   "settingsSetReachCharging": "While the phone charges",
   "settingsSetReachAlways": "All the time",
   "settingsSetReachAlwaysMore": "Needs more battery",
+  "settingsSetReliability": "How well agents can be reached",
+  "@settingsSetReliability": {
+    "description": "Row and title. Whether the phone stays awake to answer at once, or saves battery"
+  },
+  "settingsSetReliabilityText": "This is about the time while the screen is off. It changes nothing if agents can be reached only while the app is open.",
+  "settingsSetReliabilityAuto": "The phone stays awake while it charges. On battery it sleeps where it can and looks at its connections every few minutes.",
+  "settingsSetReliabilityMaximum": "Always at once",
+  "settingsSetReliabilityMaximumMore": "The phone never sleeps. Best on a charger: it needs much more battery.",
+  "settingsSetReliabilitySaving": "Save battery",
+  "settingsSetReliabilitySavingMore": "Answers can be late by half an hour or more.",
   "settingsSetSearchText": "The service that searches the web for your agents.",
   "settingsSetSearxng": "Address of SearXNG",
   "settingsSetSearxngText": "A search server of your own.",
@@ -11129,18 +11703,26 @@
       }
     }
   },
-  "welcomeTitle": "Where does your agent live?",
+  "welcomeTitle": "An AI agent that lives on your phone",
   "@welcomeTitle": {
-    "description": "The first sentence of the app. Three buttons below it answer the question"
+    "description": "The first sentence of the app"
   },
-  "welcomeAbout": "An agent is an AI assistant. It remembers what matters to you, uses your tools and gets things done.",
+  "welcomeAbout": "It remembers what matters to you, uses your tools and gets things done. This phone is its server, so you can write to it here and in your messengers.",
   "@welcomeAbout": {
-    "description": "Below the question where the agent lives. Says to somebody who has never heard of agents what one is"
+    "description": "Below welcomeTitle. “It” is the agent. Says to somebody who has never heard of agents what one is"
   },
-  "welcomeOnPhone": "On this phone",
-  "welcomeOnPhoneAbout": "With an AI account. Some are free.",
-  "welcomeOnComputer": "On my computer or server",
-  "welcomeOnComputerAbout": "With Hermes Agent or OpenClaw.",
+  "welcomeSetUp": "Set up this phone",
+  "@welcomeSetUp": {
+    "description": "The main button of the first page"
+  },
+  "welcomeSetUpAbout": "You need an AI account. Some are free.",
+  "@welcomeSetUpAbout": {
+    "description": "Small line below the button welcomeSetUp"
+  },
+  "welcomeHaveServer": "I have a Hermes or OpenClaw server",
+  "@welcomeHaveServer": {
+    "description": "Small button on the first page, for people whose agents already run on another machine. Hermes and OpenClaw are programs"
+  },
   "welcomeLookAround": "Look around first",
   "welcomePrivacy": "Chats stay on your devices and with your AI provider. {privacy}",
   "@welcomePrivacy": {
@@ -11233,7 +11815,42 @@
   "@welcomeSoulWitty": {
     "description": "Instructions for the language model"
   },
-  "welcomeStart": "Start chatting",
+  "welcomeNext": "Continue",
+  "@welcomeNext": {
+    "description": "Button that leads to the next page of the first start"
+  },
+  "welcomeServer": "Your phone is now a server",
+  "@welcomeServer": {
+    "description": "Title of a page of the first start, after the agent got its name"
+  },
+  "welcomeServerAbout": "Your agent lives here and answers at any time, also while the app is closed. Keep the phone online, and on a charger if you can.",
+  "@welcomeServerAbout": {
+    "description": "Below welcomeServer, on Android"
+  },
+  "welcomeServerAboutApple": "Your agent lives here and answers while the app is open. Server mode keeps it open, on a phone that stays on a charger.",
+  "@welcomeServerAboutApple": {
+    "description": "Below welcomeServer, on an iPhone. Quotes serverMode"
+  },
+  "welcomeServerNotices": "Notifications",
+  "welcomeServerNoticesWhy": "Your agent can ask you, and you hear when something is wrong. Tap to allow them.",
+  "welcomeServerBattery": "Run in the background",
+  "welcomeServerBatteryWhy": "Android would slow the app down to save battery. Tap to allow it.",
+  "welcomeServerAllowed": "Allowed",
+  "@welcomeServerAllowed": {
+    "description": "Below welcomeServerNotices or welcomeServerBattery, when nothing is left to do"
+  },
+  "welcomeWrite": "Where do you want to write to it?",
+  "@welcomeWrite": {
+    "description": "Title of the last page of the first start, above a list of messengers. “It” is the agent"
+  },
+  "welcomeWriteAbout": "Use a messenger you already have. You can connect more of them later, on the page “Server”.",
+  "@welcomeWriteAbout": {
+    "description": "Quotes appServer"
+  },
+  "welcomeWriteHere": "Write in the app",
+  "@welcomeWriteHere": {
+    "description": "Button below the messengers: opens a chat with the agent in this app"
+  },
   "welcomeAccount": "AI provider",
   "@welcomeAccount": {
     "description": "Row with the company whose models the agent uses"
@@ -11324,7 +11941,6 @@
   "@welcomeMovedOld": {
     "description": "Quotes settingsStorage"
   },
-  "welcomeMovedGo": "Go to your chats",
   "welcomeBroken": "Your agents can’t start",
   "welcomeBrokenAbout": "They ran into a problem on this phone. Nothing was deleted.",
   "welcomeBrokenFull": "This phone is full. Free some space, for example by deleting videos or apps you don’t need, and try again. Nothing was deleted.",
@@ -11342,7 +11958,6 @@
   "@welcomeBrokenHelp": {
     "description": "Button that opens the help, where a report can be sent"
   },
-  "welcomeBrokenOther": "Use an agent on another machine",
   "welcomeNoteSettings": "Some settings could not be read",
   "@welcomeNoteSettings": {
     "description": "One of several notes after the old data was moved: a title, and below it the key with About, Copy or Lost. All keys with Note are of this kind"
@@ -11523,9 +12138,9 @@
   "welcomeNoteModelAll": "The default model has changed",
   "welcomeNoteModelAbout": "The one from before is not available any more.",
   "welcomeNoteReach": "Other devices can’t reach your agents for now",
-  "welcomeNoteReachAbout": "Allow it in the settings, under “This phone”.",
+  "welcomeNoteReachAbout": "Allow it on the page “Server”, under “Apps and computers”.",
   "@welcomeNoteReachAbout": {
-    "description": "Quotes settingsThisPhone"
+    "description": "Quotes appServer and serverConnections"
   },
   "welcomeNoteSearch": "Your agents search the web with another service",
   "welcomeNoteSearchAbout": "{service} is not available any more.",

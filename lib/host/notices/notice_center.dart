@@ -35,8 +35,14 @@ enum AppNews {
   /// They do not work any more, or could not start.
   stopped,
 
-  /// Android does not let them be reached before the app was opened.
+  /// Android does not let them be reached now.
   unreachable,
+
+  /// They work again after they could not be reached for a while.
+  outage,
+
+  /// A messenger cannot go on without the user.
+  messenger,
 }
 
 /// Every notification of the app comes from here: those of the agents of this
@@ -132,7 +138,7 @@ final class NoticeCenter implements HostNotifier {
 
   /// What the user has not seen in the app yet. An earlier process may have
   /// left any of them.
-  final Set<AppNews> _told = {...AppNews.values};
+  final Set<String> _told = {for (final news in AppNews.values) news.name};
 
   /// For the settings and the first start.
   late final PhoneNotices permission;
@@ -195,12 +201,29 @@ final class NoticeCenter implements HostNotifier {
   void clear() => _board.clear();
 
   /// The app itself has something to say. Nothing appears while the user is
-  /// looking at the app.
-  void tell(AppNews news, {required String title, required String text}) {
+  /// looking at the app. News of the same kind replace each other, unless they
+  /// are [about] different things.
+  void tell(
+    AppNews news, {
+    required String title,
+    required String text,
+    String? about,
+  }) {
     if (_isForeground()) return;
-    _told.add(news);
-    _board.show(_maker.ofApp(news.name, title, text));
+    final id = _nameOf(news, about);
+    _told.add(id);
+    _board.show(_maker.ofApp(id, title, text));
   }
+
+  /// That is not so any more.
+  void takeBack(AppNews news, {String? about}) {
+    final id = _nameOf(news, about);
+    _told.remove(id);
+    _board.dismiss(NoticeMaker.idOfApp(id));
+  }
+
+  static String _nameOf(AppNews news, String? about) =>
+      about == null ? news.name : '${news.name}:$about';
 
   @override
   void dismiss(String id) => id.startsWith('prompt:') || _isOfSender(id)
@@ -213,8 +236,8 @@ final class NoticeCenter implements HostNotifier {
   void foregroundChanged() {
     if (_isForeground()) {
       _answers.userCame();
-      for (final news in _told) {
-        _board.dismiss(NoticeMaker.idOfApp(news.name));
+      for (final id in _told) {
+        _board.dismiss(NoticeMaker.idOfApp(id));
       }
       _told.clear();
       unawaited(permission.refresh());

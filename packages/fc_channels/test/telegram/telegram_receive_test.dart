@@ -213,6 +213,26 @@ void main() {
       expect(link.accounts.single.name, '@claw_bot');
     });
 
+    test('a request that is overdue after a sleep is asked again', () async {
+      final clock = ManualClock();
+      final adapter = adapterFor(server, clock: clock);
+      final cancel = CancelToken();
+      final done = adapter.run(link, cancel);
+      await until(() => server.of('getUpdates').length == 2);
+      final checks = adapter as ChecksConnection;
+      await checks.checkConnection();
+      expect(server.of('getUpdates'), hasLength(2));
+
+      clock.advance(const Duration(minutes: 12));
+      await checks.checkConnection();
+
+      // One that is answered at once, and then the long one.
+      await until(() => server.of('getUpdates').length == 4);
+      expect(link.accounts, hasLength(1), reason: 'nothing connects anew');
+      cancel.cancel();
+      await done;
+    });
+
     for (final (answer, needsOwner, words, fault) in [
       (
         Answer.error(401, 'Unauthorized'),

@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/app_harness.dart';
 import 'outside_samples.dart';
 
-const _inbox = Place(destination: Destination.inbox);
+const _inbox = Place.inbox;
 
 void main() {
   // Made inside of each test: what is made in setUp lives outside of its time,
@@ -176,7 +176,8 @@ void main() {
       await tester.ensureVisible(find.text('Open chat'));
       await tester.tap(find.text('Open chat'));
       await tester.rest();
-      expect(app().navigator.place.trails[Destination.inbox], [
+      expect(app().navigator.place.trails[Destination.chats], [
+        const InboxSpot(),
         ChatSpot(ask.chat),
       ]);
     });
@@ -191,7 +192,7 @@ void main() {
       expect(find.text('All 214 files are there.'), findsOne);
       await tester.tap(find.text('Check the backup'));
       await tester.rest();
-      expect(app().navigator.place.trails[Destination.inbox], hasLength(1));
+      expect(app().navigator.place.trails[Destination.chats], hasLength(2));
     });
 
     testWidgets('a machine that signed the user out leads to the sign-in', (
@@ -240,9 +241,9 @@ void main() {
       final semantics = tester.ensureSemantics();
       await open(tester);
       expect(find.bySemanticsLabel(RegExp('New')), findsWidgets);
-      app().navigator.select(Destination.chats);
+      app().navigator.select(Destination.agents);
       await tester.rest();
-      app().navigator.select(Destination.inbox);
+      app().navigator.select(Destination.chats);
       await tester.rest();
       expect(find.bySemanticsLabel(RegExp(r'\bNew\b(?! chat)')), findsNothing);
       semantics.dispose();

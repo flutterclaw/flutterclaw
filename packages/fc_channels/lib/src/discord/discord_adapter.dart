@@ -17,7 +17,7 @@ import 'discord_session.dart';
 import 'discord_writes.dart';
 
 /// The connection to one Discord bot.
-final class DiscordAdapter implements ChannelAdapter {
+final class DiscordAdapter implements ChannelAdapter, ChecksConnection {
   factory DiscordAdapter(
     ChannelSetup setup, {
     required String apiUrl,
@@ -72,6 +72,10 @@ final class DiscordAdapter implements ChannelAdapter {
 
   DiscordSession _session = DiscordSession();
   Duration? _lastIdentify;
+  DiscordConnection? _connection;
+
+  @override
+  Future<void> checkConnection() => _connection?.check() ?? Future.value();
 
   @override
   Future<void> run(ChannelLink link, CancelToken cancel) async {
@@ -93,7 +97,7 @@ final class DiscordAdapter implements ChannelAdapter {
         url = await _newSessionUrl(cancel);
         _session = DiscordSession();
       }
-      final connection = DiscordConnection(
+      final connection = _connection = DiscordConnection(
         _context,
         _session,
         link,
@@ -105,6 +109,7 @@ final class DiscordAdapter implements ChannelAdapter {
           cancel,
         );
       } finally {
+        _connection = null;
         if (!isResuming) _lastIdentify = _context.setup.clock.elapsed();
       }
     } on CancelledException {

@@ -46,7 +46,7 @@ final class NoticeLoad {
     return const NoticeLoad(place: inbox);
   }
 
-  static const Place inbox = Place(destination: Destination.inbox);
+  static const Place inbox = Place.inbox;
 
   static Place placeOfChat(ChatRef chat) => Place(
     trails: {

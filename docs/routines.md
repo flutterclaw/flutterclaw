@@ -31,10 +31,9 @@ survives a restart of the phone. After you force stop the app, nothing runs unti
 hours later, and not at all if Background App Refresh is off. A long task may not finish.
 
 A missed routine runs once when it can, not once for every time missed. Below 5 percent battery, or when the
-phone is too hot, routines wait. The routine and the page **This phone** say so.
+phone is too hot, routines wait. The routine and the page **Server** say so.
 
-If it must be on time, put the routine on a [machine](connect.md#the-phone-to-your-machines) that is always on.
-The **Routines** page shows its routines next to those of your phone.
+If it must be on time on an iPhone, leave it on a charger with **Server**, **Server mode** open.
 
 ## What a routine may do
 

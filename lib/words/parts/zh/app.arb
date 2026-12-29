@@ -14,7 +14,6 @@
   "appListLast": "{first}和{last}",
   "appWorking": "{agent} 正在工作",
   "appNothingOpenChats": "选择一个对话，或开始新对话。",
-  "appNothingOpenInbox": "选择一项，查看它所在的对话。",
   "appNothingOpenRoutines": "选择一个定时任务。",
   "appNothingOpenAgents": "选择一个智能体。",
   "appNothingOpenSearch": "选择一个结果。",

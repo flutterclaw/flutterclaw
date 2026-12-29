@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
 
+import 'package:crypto/crypto.dart';
 import 'package:fc_core/fc_core.dart';
 import 'package:test/test.dart';
 
@@ -179,6 +180,48 @@ void main() {
       unawaited(accepted.close());
     });
 
+    group('asked whether the other side is still there', () {
+      const patience = Duration(milliseconds: 40);
+
+      test('stays open when it is', () async {
+        final polite = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        addTearDown(() => polite.close(force: true));
+        polite.listen((request) async {
+          // The client side closes it.
+          // ignore: close_sinks
+          final socket = await WebSocketTransformer.upgrade(request);
+          socket.listen(null);
+        });
+        final client = await IoMessageSocket.connect(
+          Uri.parse('ws://127.0.0.1:${polite.port}/'),
+        );
+        expect(await client.probe(patience: patience), isTrue);
+        await client.close();
+      });
+
+      test('closes when nobody answers', () async {
+        final mute = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        addTearDown(() => mute.close(force: true));
+        mute.listen((request) async {
+          final key = request.headers.value('Sec-WebSocket-Key')!;
+          request.response
+            ..statusCode = HttpStatus.switchingProtocols
+            ..headers.set('Connection', 'Upgrade')
+            ..headers.set('Upgrade', 'websocket')
+            ..headers.set('Sec-WebSocket-Accept', _acceptOf(key));
+          // Reads nothing and says nothing, like a connection a router forgot.
+          final socket = await request.response.detachSocket();
+          addTearDown(socket.destroy);
+        });
+        final client = await IoMessageSocket.connect(
+          Uri.parse('ws://127.0.0.1:${mute.port}/'),
+        );
+        client.messages.listen(null);
+        expect(await client.probe(patience: patience), isFalse);
+        await client.done.timeout(const Duration(seconds: 5));
+      });
+    });
+
     test(
       'negotiates a subprotocol, reads binary JSON and reports the close',
       () async {
@@ -313,3 +356,7 @@ void _echoIsolate(SendPort port) {
     socket.messages.listen((text) => socket.send('${socket.name}:$text'));
   });
 }
+
+String _acceptOf(String key) => base64.encode(
+  sha1.convert(utf8.encode('${key}258EAFA5-E914-47DA-95CA-C5AB0DC85B11')).bytes,
+);

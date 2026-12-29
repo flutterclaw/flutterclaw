@@ -92,6 +92,9 @@ final class FakeChannel implements ChannelKind {
   Future<void> Function()? onStop;
 
   int connections = 0;
+
+  /// How often the core asked whether the connection is alive.
+  int checks = 0;
   int _ids = 0;
   _FakeRun? _run;
   Completer<void> _connected = Completer();
@@ -244,7 +247,7 @@ final class _FakeRun {
   final Completer<void> end = Completer();
 }
 
-final class _FakeAdapter implements ChannelAdapter {
+final class _FakeAdapter implements ChannelAdapter, ChecksConnection {
   _FakeAdapter(this._channel) : _life = _channel._life;
 
   final FakeChannel _channel;
@@ -257,6 +260,9 @@ final class _FakeAdapter implements ChannelAdapter {
   ) => _life == _channel._life
       ? _channel._request(chatId, body)
       : cancel.race(Completer<T>().future);
+
+  @override
+  Future<void> checkConnection() async => _channel.checks++;
 
   @override
   Future<void> run(ChannelLink link, CancelToken cancel) async {

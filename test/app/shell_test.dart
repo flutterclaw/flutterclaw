@@ -9,9 +9,9 @@ import 'package:flutterclaw/features/agents/agent_page.dart';
 import 'package:flutterclaw/features/agents/agents_page.dart';
 import 'package:flutterclaw/features/chats/chats_page.dart';
 import 'package:flutterclaw/features/chats/new_chat_bar.dart';
+import 'package:flutterclaw/features/server/server_page.dart';
 import 'package:flutterclaw/features/settings/about_page.dart';
 import 'package:flutterclaw/features/settings/settings_page.dart';
-import 'package:flutterclaw/features/this_phone/this_phone_page.dart';
 
 import '../support/app_harness.dart';
 
@@ -36,7 +36,7 @@ void main() {
     expect(find.byType(ChatsPage, skipOffstage: false), findsOneWidget);
   });
 
-  testWidgets('the inbox counts what waits', (tester) async {
+  testWidgets('the chats count what waits', (tester) async {
     final app = TestApp();
     await app.pump(tester, look: AppLooks.material);
     app.machine.addAsk(
@@ -51,8 +51,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('1'), findsOneWidget);
-    expect(find.semantics.byLabel('Inbox, 1 needs you'), findsOne);
+    // On the tab, and on the button of the inbox.
+    expect(find.text('1'), findsNWidgets(2));
+    expect(find.semantics.byLabel('Chats, 1 needs you'), findsOne);
   });
 
   testWidgets('settings cover everything and have pages', (tester) async {
@@ -132,7 +133,7 @@ void main() {
     FakeChat chat(String id) => app.fleet.machines.value
         .expand((machine) => machine.allChats)
         .firstWhere((chat) => chat.ref.chatId == id);
-    app.navigator.go(Destination.inbox, [ChatSpot(chat('dinner').ref)]);
+    app.navigator.go(Destination.chats, [ChatSpot(chat('dinner').ref)]);
     await tester.pumpAndSettle();
     [
       AppLifecycleState.hidden,
@@ -148,10 +149,12 @@ void main() {
       ..allChats.remove(gone)
       ..chatChanged(gone);
     await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    // Which machines, filter, inbox, search, settings.
+    for (var i = 0; i < 5; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    }
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    // The inbox loses the focus and is covered in the same frame.
+    // The list loses the focus and is covered in the same frame.
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(app.navigator.place.covers, [const SettingsCover()]);
@@ -391,7 +394,7 @@ void main() {
 
         app.navigator.cover(const SettingsCover());
         await tester.pumpAndSettle();
-        expect(find.byType(ThisPhonePage), findsOneWidget);
+        expect(find.byType(ServerPage), findsOneWidget);
         // Back leaves the settings, and not the page nobody has opened.
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
@@ -406,20 +409,20 @@ void main() {
         look: AppLooks.iPad,
         at: const Place(covers: [SettingsCover()]),
       );
-      expect(find.byType(ThisPhonePage), findsOneWidget);
+      expect(find.byType(ServerPage), findsOneWidget);
       tester.view.physicalSize = Size(
         400 * tester.view.devicePixelRatio,
         834 * tester.view.devicePixelRatio,
       );
       await tester.pumpAndSettle();
-      expect(find.byType(ThisPhonePage), findsNothing);
+      expect(find.byType(ServerPage), findsNothing);
       expect(find.byType(SettingsPage), findsOneWidget);
       expect(app.navigator.place.covers, [const SettingsCover()]);
 
       // There it opens like any other page.
       await tester.tap(find.text('This phone').first);
       await tester.pumpAndSettle();
-      expect(find.byType(ThisPhonePage), findsOneWidget);
+      expect(find.byType(ServerPage), findsOneWidget);
     });
 
     for (final (name, text) in [

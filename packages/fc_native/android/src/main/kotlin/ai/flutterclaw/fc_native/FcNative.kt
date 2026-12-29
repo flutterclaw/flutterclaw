@@ -2,6 +2,7 @@ package ai.flutterclaw.fc_native
 
 import ai.flutterclaw.fc_native.background.BackgroundReport
 import ai.flutterclaw.fc_native.background.Leases
+import ai.flutterclaw.fc_native.background.Pulse
 import ai.flutterclaw.fc_native.background.Triggers
 import ai.flutterclaw.fc_native.background.WakeAlarm
 import ai.flutterclaw.fc_native.background.WakeWindow
@@ -33,6 +34,8 @@ import ai.flutterclaw.fc_native.papers.Papers
 import ai.flutterclaw.fc_native.posted.Posted
 import ai.flutterclaw.fc_native.sandbox.Sandbox
 import ai.flutterclaw.fc_native.service.ServiceController
+import ai.flutterclaw.fc_native.service.ServiceHold
+import ai.flutterclaw.fc_native.service.ServiceLog
 import ai.flutterclaw.fc_native.service.ServiceNotice
 import ai.flutterclaw.fc_native.status.MemoryWatch
 import ai.flutterclaw.fc_native.status.NetworkState
@@ -42,6 +45,7 @@ import ai.flutterclaw.fc_native.surfaces.HomeWidget
 import ai.flutterclaw.fc_native.surfaces.Shortcuts
 import ai.flutterclaw.fc_native.voice.Speaker
 import ai.flutterclaw.fc_native.voice.SystemVoiceMachine
+import android.Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
 import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -94,17 +98,23 @@ internal class FcNative private constructor(private val context: Context) {
 
     private val channels = Channels(context)
     private val serviceNotice = ServiceNotice(context, settings, openIntents, channels)
+    val serviceLog: ServiceLog = ServiceLog(settings, isMeantToStay = { triggers.current.onBoot })
     val service = ServiceController(
         context,
         serviceNotice,
         engine,
         ui,
         events,
+        serviceLog,
     )
+    val serviceHold = ServiceHold(context, settings, main, onShutdown = { serviceLog.seen(isLast = true) })
     val leases = Leases(context.getSystemService(PowerManager::class.java), main, events)
     val wakeWindow = WakeWindow(context, main, leases) { service.isRunning || ui.isForeground }
     val alarm = WakeAlarm(context, settings)
-    val triggers = Triggers(context, settings, service, main)
+    val triggers = Triggers(context, settings, service, serviceLog, main)
+    val pulse = Pulse(context, settings) {
+        !serviceLog.wasStoppedByUser && (triggers.current.onBoot || service.isRunning)
+    }
     private val background = BackgroundReport(context)
 
     private val network = NetworkState(context)
@@ -131,6 +141,15 @@ internal class FcNative private constructor(private val context: Context) {
     init {
         launches.onNoticeOpened = { id, payload -> noticeEvents.opened(id, payload) }
         leases.onIdleChanged = wakeWindow::leasesChanged
+        service.onRunning = { isRunning ->
+            serviceHold.isServiceRunning = isRunning
+            if (isRunning) pulse.wasRefused = false
+            pulse.arm()
+        }
+        triggers.onChanged = {
+            if (triggers.current.onBoot) serviceLog.seen() else serviceLog.forget()
+            pulse.arm()
+        }
         ui.listen(calls)
         ui.listen(windowFlags)
         ui.listen(absences)
@@ -139,6 +158,12 @@ internal class FcNative private constructor(private val context: Context) {
         ui.listen(
             object : UiState.Listener {
                 override fun onAttached(isAttached: Boolean) = events.send(UiAttached(isAttached))
+
+                override fun onForeground(isForeground: Boolean) {
+                    if (!isForeground || !serviceLog.wasStoppedByUser) return
+                    serviceLog.userIsBack()
+                    pulse.arm()
+                }
             },
         )
     }
@@ -178,7 +203,7 @@ internal class FcNative private constructor(private val context: Context) {
             info,
             status,
             background,
-            SettingsPages(context),
+            SettingsPages(context, mayAskForExemption = permissions.isDeclared(REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)),
             Clipboard(context, ui),
             shortcuts,
             widget,
@@ -198,6 +223,28 @@ internal class FcNative private constructor(private val context: Context) {
     fun wake(reason: NativeWakeReason, pending: BroadcastReceiver.PendingResult?) {
         events.send(Woken(reason))
         runDart(pending)
+    }
+
+    /**
+     * Looks after the service, and lets Dart look after its connections. [pending] is finished here
+     * or by [wake].
+     */
+    fun pulsed(pending: BroadcastReceiver.PendingResult?) {
+        // Somebody has changed their mind since it was set, or the service that ran while the phone
+        // charges has ended with its process. Then the job for the charger brings it back.
+        if (!pulse.goesOn) {
+            triggers.arm()
+            pending?.finish()
+            return
+        }
+        serviceLog.seen()
+        serviceHold.review()
+        val isRefused = !service.startFromBackground(NativeServiceStartReason.PULSE)
+        // Once, so that it can tell the user. After that it would only cost energy.
+        val isNews = isRefused && !pulse.wasRefused
+        pulse.wasRefused = isRefused
+        pulse.arm()
+        if (isNews || !isRefused) wake(NativeWakeReason.PULSE, pending) else pending?.finish()
     }
 
     /**

@@ -12,7 +12,7 @@ import 'signal_outbound.dart';
 import 'signal_receiver.dart';
 
 /// The connection to one number of a signal-cli-rest-api server.
-final class SignalAdapter implements ChannelAdapter {
+final class SignalAdapter implements ChannelAdapter, ChecksConnection {
   SignalAdapter({
     required this._api,
     required this._http,
@@ -37,6 +37,7 @@ final class SignalAdapter implements ChannelAdapter {
   /// Two receivers would share the messages between them.
   final Mutex _receiving = Mutex();
   bool _running = false;
+  SignalReceiver? _receiver;
 
   /// Whether the server was last seen in a json-rpc mode.
   bool _isLive = false;
@@ -64,6 +65,9 @@ final class SignalAdapter implements ChannelAdapter {
   }
 
   @override
+  Future<void> checkConnection() => _receiver?.check() ?? Future.value();
+
+  @override
   Future<void> sync(ChannelLink link, CancelToken cancel) async {
     if (_running) return;
     await _receiving.run(
@@ -88,7 +92,7 @@ final class SignalAdapter implements ChannelAdapter {
       _memory.uuid ??= link.recall(key);
       try {
         await body(
-          SignalReceiver(
+          _receiver = SignalReceiver(
             api: _api,
             envelopes: SignalEnvelopes(
               api: _api,
@@ -102,6 +106,7 @@ final class SignalAdapter implements ChannelAdapter {
           ),
         );
       } finally {
+        _receiver = null;
         final uuid = _memory.uuid;
         if (uuid != null && uuid != link.recall(key)) link.remember(key, uuid);
       }

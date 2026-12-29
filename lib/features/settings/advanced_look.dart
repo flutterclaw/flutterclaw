@@ -116,6 +116,28 @@ final class SettingLook {
         ),
       ],
     ),
+    'energy.reliability' => SettingLook(
+      place: SettingPlace.phone,
+      title: words.settingsSetReliability,
+      description: words.settingsSetReliabilityText,
+      options: [
+        (
+          value: 'auto',
+          title: words.settingsSystemDefault,
+          subtitle: words.settingsSetReliabilityAuto,
+        ),
+        (
+          value: 'maximum',
+          title: words.settingsSetReliabilityMaximum,
+          subtitle: words.settingsSetReliabilityMaximumMore,
+        ),
+        (
+          value: 'saving',
+          title: words.settingsSetReliabilitySaving,
+          subtitle: words.settingsSetReliabilitySavingMore,
+        ),
+      ],
+    ),
     // Both belong to a page that also has the keys of the services.
     'web.search_backend' => SettingLook(
       place: SettingPlace.phone,

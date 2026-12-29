@@ -133,7 +133,7 @@ steps:
 ```text
 FlutterClaw has no accounts of its own. People bring an account of an AI provider.
 
-1. Tap the way to begin on this phone, choose OpenRouter, and paste the key from these notes. The page says what is sent to the provider before you connect.
+1. Tap “Set up this phone”, choose OpenRouter, and paste the key from these notes. The page says what is sent to the provider before you connect. Continue to “Write in the app”.
 2. Write “What is on my calendar today?”. The agent asks for permission in the app, then the system asks for the calendar.
 3. An answer can be reported in its menu: Report this answer.
 

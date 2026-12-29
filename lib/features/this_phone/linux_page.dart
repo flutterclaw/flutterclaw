@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/attempt.dart';
 import '../../app/parts/page_head.dart';
 import '../../app/services/app_services.dart';
@@ -76,13 +75,7 @@ class _LinuxPageState extends ConsumerState<LinuxPage> with Acting<LinuxPage> {
         slivers: [
           SliverFillRemaining(
             hasScrollBody: false,
-            child: FcEmpty(
-              icon: FcIcon.terminal,
-              title: title,
-              text: text,
-              action: words.linkAddMachine,
-              onAction: () => context.cover(const AddMachineCover()),
-            ),
+            child: FcEmpty(icon: FcIcon.terminal, title: title, text: text),
           ),
         ],
       );

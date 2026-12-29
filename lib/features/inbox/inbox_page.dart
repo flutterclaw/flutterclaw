@@ -7,7 +7,6 @@ import 'package:flutter/widgets.dart';
 
 import '../../app/needs_you.dart';
 import '../../app/parts/attempt.dart';
-import '../../app/parts/home_bar.dart';
 import '../../app/parts/link_line.dart';
 import '../../app/parts/plain_list.dart';
 import '../../app/parts/timely.dart';
@@ -196,12 +195,9 @@ class _InboxPageState extends ConsumerState<InboxPage> {
     final updates = _memory.shown(all);
     _see(updates);
     final isQuiet = needs.isEmpty && updates.isEmpty;
-    final bar = HomeBar.of(context);
     return FcPage(
       title: words.appInbox,
-      largeTitle: true,
-      leading: bar.leading,
-      items: bar.items,
+      maxWidth: FcSpace.column,
       onRefresh: _refresh,
       slivers: [
         SliverToBoxAdapter(

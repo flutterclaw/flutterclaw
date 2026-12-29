@@ -33,6 +33,8 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
   agent while it works.
 - **A question on the side.** `/btw` asks something while an agent works, without stopping it and without adding to the chat.
   `/background` gives a task a chat of its own.
+- **Server mode.** An iPhone or iPad on a charger stays awake with an almost black screen that shows the time and how your
+  agents are, so that they answer all the time. An Android phone that stands on a desk can show the same.
 - **Outside the app.** Share text and files to an agent from any app. Ask, talk or run a routine with Siri and Shortcuts, from
   widgets, Control Center, or a quick settings tile on Android. Answer and approve from the notification.
 - **Pictures, files and voice notes** with every model: attach them, or paste a picture or a file that you copied in another

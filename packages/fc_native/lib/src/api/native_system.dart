@@ -51,9 +51,24 @@ abstract interface class NativeSystem {
 
   Future<bool> isServiceRunning();
 
+  /// Whether the user has pressed *Stop*, maybe in an earlier process, and has
+  /// not opened the app since.
+  Future<bool> wasServiceStoppedByUser();
+
   Future<void> setServiceTriggers(NativeServiceTriggers triggers);
 
+  /// How the service stays awake, until this is called again.
+  Future<void> setServiceUpkeep(NativeServiceUpkeep upkeep);
+
+  /// Since when and why the service runs. Null when it does not.
+  Future<NativeServiceRun?> serviceRun();
+
   Future<NativeBackgroundLimits> backgroundLimits();
+
+  /// Asks the user to leave the app out of the battery optimization, with a
+  /// question of the system or with the page that has the switch. Nobody tells
+  /// what the user chose: [backgroundLimits] knows it afterwards.
+  Future<void> askForBatteryExemption();
 
   /// How the process before this one ended. Null where the system does not tell:
   /// on iOS, and before Android 11.
@@ -78,6 +93,11 @@ abstract interface class NativeSystem {
   Future<void> copyText(String text, {bool isSecret = false});
 
   Future<void> setKeepAwake(bool on);
+
+  /// Turns the light of the screen down, for a page that stays on for hours. The
+  /// brightness the user had is back with `false`, and while the app is not in
+  /// front.
+  Future<void> setScreenDimmed(bool on);
 
   Future<void> setPrivateScreen(bool on);
 
@@ -171,12 +191,27 @@ final class PlatformSystem implements NativeSystem {
       calling(_api.isServiceRunning, absent: () => false);
 
   @override
+  Future<bool> wasServiceStoppedByUser() =>
+      calling(_api.wasServiceStoppedByUser, absent: () => false);
+
+  @override
   Future<void> setServiceTriggers(NativeServiceTriggers triggers) =>
       wishing(() => _api.setServiceTriggers(triggers));
 
   @override
+  Future<void> setServiceUpkeep(NativeServiceUpkeep upkeep) =>
+      wishing(() => _api.setServiceUpkeep(upkeep));
+
+  @override
+  Future<NativeServiceRun?> serviceRun() =>
+      calling(_api.serviceRun, absent: () => null);
+
+  @override
   Future<NativeBackgroundLimits> backgroundLimits() =>
       calling(_api.backgroundLimits);
+
+  @override
+  Future<void> askForBatteryExemption() => calling(_api.askForBatteryExemption);
 
   @override
   Future<NativeExit?> lastExit() => calling(_api.lastExit, absent: () => null);
@@ -199,6 +234,10 @@ final class PlatformSystem implements NativeSystem {
 
   @override
   Future<void> setKeepAwake(bool on) => wishing(() => _api.setKeepAwake(on));
+
+  @override
+  Future<void> setScreenDimmed(bool on) =>
+      wishing(() => _api.setScreenDimmed(on));
 
   @override
   Future<void> setPrivateScreen(bool on) =>

@@ -43,6 +43,7 @@ public final class FcNative {
   let discovery = Discovery()
   let announcer = Announcer()
   let privacyCover = PrivacyCover()
+  let screenDimmer = ScreenDimmer()
   let windowCover = WindowCover()
   let absences = Absences()
   let papers = PaperShelf()

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fc_client/fc_client.dart' show LiveValue;
+import 'package:fc_core/fc_core.dart' show Clock, SystemClock;
 import 'package:fc_daemon/fc_daemon.dart';
 import 'package:fc_runtime/fc_runtime.dart' show MigrationPostponed, WorkLeases;
 import 'package:logging/logging.dart';
@@ -40,6 +41,7 @@ final class NodePhone implements ThisPhone {
     required Future<void> Function(Uri page) browse,
     bool Function()? isOnline,
     Future<int?> Function()? readLinuxBytes,
+    this._clock = const SystemClock(),
   }) {
     final link = NodeLink(node: _ready, isOnline: isOnline ?? () => true);
     agents = NodeAgents(link);
@@ -61,6 +63,7 @@ final class NodePhone implements ThisPhone {
   }
 
   final PhoneStart _start;
+  final Clock _clock;
   final Replacing _replacing;
 
   @override
@@ -86,11 +89,12 @@ final class NodePhone implements ThisPhone {
   final LiveValue<NodeIsolate?> _node = LiveValue(null);
   Future<void>? _starting;
 
-  /// An agent that ends by itself twice within this time waits for the user.
+  /// An agent that ends by itself twice within this time is not started again
+  /// at once.
   static const Duration trust = Duration(minutes: 10);
 
-  /// Since the agent was started again without being asked for.
-  Stopwatch? _revived;
+  /// When the agent was started again without being asked for.
+  Duration? _revived;
 
   /// Completed when the attempt to start that is under way has ended. A failure
   /// is a value here: an error would not reach somebody who waits in another
@@ -237,11 +241,12 @@ final class NodePhone implements ThisPhone {
     if (!identical(_node.value, node)) return;
     _log.severe('The agent has ended');
     _node.value = null;
-    if (_revived?.elapsed case final since? when since < trust) {
+    final now = _clock.elapsed();
+    if (_revived case final before? when now - before < trust) {
       unawaited(_stopFollowing());
       return _break(const PhoneBroken('The agent has ended.'));
     }
-    _revived = Stopwatch()..start();
+    _revived = now;
     unawaited(restart());
   }
 

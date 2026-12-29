@@ -144,6 +144,18 @@ void main() {
     );
   });
 
+  test('whoever kept it from starting by itself is left in peace', () async {
+    for (final (startsAlone, mode) in [(false, 'open'), (null, 'auto')]) {
+      final phone = UpdatedPhone();
+      phone.legacy.config({
+        'gateway': {'auto_start': ?startsAlone},
+      });
+      final runtime = await phone.update();
+      expect(runtime.config.value('energy.mode'), mode);
+      expect(runtime.config.value('energy.reliability'), 'auto');
+    }
+  });
+
   test('only a limit that the user chose stays one', () async {
     final phone = UpdatedPhone();
     // 40 came with the installation, 20 with every agent added later.

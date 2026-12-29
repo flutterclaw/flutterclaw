@@ -292,6 +292,14 @@ schemas however many tools there are.
 | `nodes` | `nodes`, from the gateway: devices that help, which joined as nodes of OpenClaw |
 | `mcp-<server>` | Whatever the server offers |
 
+`host_status` answers "why did you not answer last night?", which an agent cannot know: it slept
+too. The app puts the report together when it is asked (`lib/host/server/host_report.dart`): since
+when the phone runs and what started it, when it was off and why, how often each messenger lost its
+connection in the last day, which account has a problem, and whether the system holds the app back.
+It names no address, no number and no text of an account, is offered to the owner alone
+(`HostTool.isOwnerOnly`) and is not among what is lent to other machines. Interruptions are kept in
+memory only (`LinkGaps`), so they are gone after a new start.
+
 A result longer than 100,000 characters, or 15 % of the context window, is saved
 to `spill/` and replaced by a preview that says how to read the rest.
 
@@ -451,7 +459,8 @@ advice to give what must be on time to an agent on a machine that is always on.
 | `channels.<id>` | | See below |
 | `gateway.allowed_hosts`, `gateway.allowed_origins` | `[]` | More names of the phone, and web pages that may connect |
 | `gateway.*` | | See [security.md](security.md) |
-| `energy.mode` | `auto` | See [energy.md](energy.md) |
+| `energy.mode` | `auto` | When the agents can be reached: `open`, `charging`, `always`. See [energy.md](energy.md) |
+| `energy.reliability` | `auto` | How much battery that may cost: `maximum`, `saving`. See [energy.md](energy.md) |
 
 An agent can have its own model, approval mode and turn limit; the values here
 apply to agents that have none.

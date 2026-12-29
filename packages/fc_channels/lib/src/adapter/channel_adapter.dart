@@ -240,6 +240,21 @@ final class ChannelButton {
 
 enum ButtonStyle { plain, positive, destructive }
 
+/// An adapter that can find out whether its connection is still alive.
+///
+/// While the phone sleeps no timer advances: a heartbeat is not sent, and a
+/// timeout does not run out. The system wakes the phone from time to time, and
+/// then the core asks.
+abstract interface class ChecksConnection {
+  /// Does now what should have happened while the phone was asleep, by
+  /// [Clock.elapsed], and ends [ChannelAdapter.run] or renews the request when
+  /// the connection turns out to be dead. Does nothing without a connection.
+  ///
+  /// Completes when it is known how things stand, and never with an error. The
+  /// phone stays awake until then, for some seconds at most.
+  Future<void> checkConnection();
+}
+
 /// The connection to one account of a service.
 ///
 /// An adapter translates and nothing else. It does not decide who may write to

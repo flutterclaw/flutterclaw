@@ -4,8 +4,6 @@
   "agentsFirstMore": "Bu telefonda yaşar ve sizin için çalışır",
   "agentsNone": "Burada ajan yok",
   "agentsUnknown": "Henüz bir şey bilinmiyor",
-  "agentsConnect": "Bilgisayar veya sunucu bağla",
-  "agentsConnectMore": "Hermes ve OpenClaw ajanları burada, bu telefondakilerin yanında görünür.",
   "agentsPhoneOffline": "Bu telefon çevrimdışı.",
   "agentsWaiting": "Yanıtınız gerekiyor",
   "agentsWaitingIn": "“{chat}” sohbetinde yanıtınız gerekiyor",

@@ -17,7 +17,6 @@
   "lendingLentNote": "Os agentes dessa máquina perguntam toda vez, exceto para mostrar uma notificação ou ver bateria, rede e armazenamento. Você pode mudar isso item por item.",
   "lendingLentNoteHermes": "Os agentes dessa máquina perguntam toda vez. Você pode mudar isso item por item.",
   "lendingEveryAgent": "Todos os agentes dela",
-  "lendingNobodyText": "Conecte uma máquina Hermes ou OpenClaw e decida aqui o que os agentes dela podem usar neste celular.",
   "lendingAddMachine": "Conectar uma máquina",
   "lendingHistory": "Histórico",
   "lendingSummaryNothing": "Nada",

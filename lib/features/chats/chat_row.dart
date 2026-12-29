@@ -119,6 +119,7 @@ class ChatFace extends ConsumerWidget {
     this.chat, {
     required this.agent,
     this.isSelected = false,
+    this.ground,
     super.key,
   });
 
@@ -127,6 +128,9 @@ class ChatFace extends ConsumerWidget {
   final ChatSummary chat;
   final AgentSummary agent;
   final bool isSelected;
+
+  /// What it stands on, where that is not the page.
+  final Color? ground;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -166,7 +170,9 @@ class ChatFace extends ConsumerWidget {
           bottom: -_edge * 2,
           child: DecoratedBox(
             decoration: ShapeDecoration(
-              color: isSelected ? colors.accentContainer : colors.page,
+              color: isSelected
+                  ? colors.accentContainer
+                  : ground ?? colors.page,
               shape: context.fc.shape.rounded(_sign * 0.28 + _edge),
             ),
             child: Padding(padding: const EdgeInsets.all(_edge), child: sign),

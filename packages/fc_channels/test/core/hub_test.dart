@@ -382,6 +382,20 @@ void main() {
     expect(looks(), 2);
   });
 
+  test('a phone that wakes looks at the connections it keeps', () async {
+    final bench = await Bench.open();
+    final Bench(:hub, :channel, :phone) = bench;
+    expect(channel.checks, 0);
+    phone.host.wakes.wake();
+    await bench.until(() => channel.checks == 1);
+    await bench.until(() => phone.host.leases.held.isEmpty);
+
+    await hub.suspend();
+    phone.host.wakes.wake();
+    await pumpEventQueue();
+    expect(channel.checks, 1, reason: 'there is no connection to look at');
+  });
+
   test('nothing new goes out once the app is about to sleep', () async {
     final bench = await Bench.open();
     final gate = Completer<SendOutcome>();

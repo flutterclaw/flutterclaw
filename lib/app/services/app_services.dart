@@ -13,6 +13,7 @@ import 'nearby_machines.dart';
 import 'notices.dart';
 import 'outside.dart';
 import 'recordings.dart';
+import 'server_watch.dart';
 import 'speech.dart';
 
 export 'package:flutter_riverpod/flutter_riverpod.dart'
@@ -35,6 +36,7 @@ final class AppServices {
     required this.speech,
     required this.recordings,
     required this.outside,
+    required this.server,
     required this.log,
     this.now = DateTime.now,
   });
@@ -52,6 +54,7 @@ final class AppServices {
   final Speech speech;
   final Recordings recordings;
   final Outside outside;
+  final ServerWatch server;
   final LogBook log;
 
   /// The time, which stands still in pictures.
@@ -71,6 +74,7 @@ final class AppServices {
     speechProvider.overrideWithValue(speech),
     recordingsProvider.overrideWithValue(recordings),
     outsideProvider.overrideWithValue(outside),
+    serverWatchProvider.overrideWithValue(server),
     logProvider.overrideWithValue(log),
     nowProvider.overrideWithValue(now),
   ];
@@ -125,5 +129,8 @@ final recordingsProvider = _given<Recordings>();
 
 /// Browser, other apps, camera, pictures and files.
 final outsideProvider = _given<Outside>();
+
+/// This phone as a server.
+final serverWatchProvider = _given<ServerWatch>();
 final logProvider = _given<LogBook>();
 final nowProvider = _given<DateTime Function()>();

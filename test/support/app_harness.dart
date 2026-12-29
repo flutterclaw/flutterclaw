@@ -112,6 +112,7 @@ final class TestApp {
   final FakeSpeech speech = FakeSpeech();
   final FakeRecordings recordings = FakeRecordings();
   final FakeOutside outside = FakeOutside();
+  final FakeServerWatch serverWatch = FakeServerWatch();
   final LogBook log = LogBook();
 
   /// Wednesday, March 18, 2026, 9:41.
@@ -133,6 +134,7 @@ final class TestApp {
     speech: speech,
     recordings: recordings,
     outside: outside,
+    server: serverWatch,
     log: log,
     now: () => now,
   );

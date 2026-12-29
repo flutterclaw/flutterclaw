@@ -26,6 +26,7 @@ void main() {
 
     test('wishes are ignored', () async {
       await native.system.setKeepAwake(true);
+      await native.system.setScreenDimmed(true);
       await native.system.releaseLease('turn');
       await native.system.scheduleWake(null);
       await native.notices.setBadge(3);

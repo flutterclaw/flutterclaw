@@ -1,3 +1,5 @@
+import 'boot_time.dart';
+
 /// Source of time, injected so that schedulers, leases and backoff can be
 /// tested without waiting.
 abstract interface class Clock {
@@ -5,7 +7,8 @@ abstract interface class Clock {
   DateTime now();
 
   /// Time since an arbitrary origin. It never goes backwards: use it to
-  /// measure durations.
+  /// measure durations. It also counts the time the phone was asleep, in which
+  /// no `Timer` advances: look at it to find out what is overdue.
   Duration elapsed();
 }
 
@@ -13,13 +16,11 @@ abstract interface class Clock {
 final class SystemClock implements Clock {
   const SystemClock();
 
-  static final Stopwatch _stopwatch = Stopwatch()..start();
-
   @override
   DateTime now() => DateTime.now().toUtc();
 
   @override
-  Duration elapsed() => _stopwatch.elapsed;
+  Duration elapsed() => BootTime.now();
 }
 
 /// [Clock] moved by hand, for tests.

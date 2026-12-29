@@ -11,6 +11,11 @@
     <!-- Whether Advanced Protection forbids operating other apps. -->
     <uses-permission android:name="android.permission.QUERY_ADVANCED_PROTECTION_MODE" />
 
+    <!-- Asks directly whether the app may run without the limits of the battery optimization. -->
+    <uses-permission
+        android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
+        tools:ignore="BatteryLife" />
+
     <queries>
         <!-- The apps an agent can open. -->
         <intent>

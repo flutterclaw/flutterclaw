@@ -287,7 +287,7 @@ void main() {
     testWidgets('the line about requests leads to the inbox', (tester) async {
       await open(tester);
       await tapIt(tester, find.text('5 need you'));
-      expect(app().navigator.place.destination, Destination.inbox);
+      expect(trail(), [const InboxSpot()]);
     });
 
     testWidgets('a machine that signed the user out leads to the sign-in', (

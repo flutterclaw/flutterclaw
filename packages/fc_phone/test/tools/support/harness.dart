@@ -15,6 +15,7 @@ final class Harness {
     DateTime? now,
     PhrasesNow phrases = inEnglish,
     Uri Function(Uri address)? findSound,
+    List<PhoneTool> more = const [],
   }) : clock = ManualClock(now ?? DateTime.utc(2027, 1, 4, 9)),
        zone = zone ?? RuleZone.centralEurope() {
     phone = FakePhone(isAndroid: isAndroid, time: clock);
@@ -28,14 +29,17 @@ final class Harness {
     );
     tools = PhoneTools(
       phone,
-      tools: deviceTools(
-        addresses: addresses,
-        findSound: (address, cancel) async {
-          final refusal = await addresses.refusalOf(address);
-          if (refusal != null) throw PhoneToolError(refusal);
-          return findSound?.call(address) ?? address;
-        },
-      ),
+      tools: [
+        ...deviceTools(
+          addresses: addresses,
+          findSound: (address, cancel) async {
+            final refusal = await addresses.refusalOf(address);
+            if (refusal != null) throw PhoneToolError(refusal);
+            return findSound?.call(address) ?? address;
+          },
+        ),
+        ...more,
+      ],
       clock: clock,
       zone: this.zone,
       agentName: (id) => 'Ada',

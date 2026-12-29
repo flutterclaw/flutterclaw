@@ -935,6 +935,22 @@ void main() {
       },
     );
 
+    test('of the app itself about two things are two', () async {
+      for (final name in ['telegram', 'slack']) {
+        office.center.tell(
+          AppNews.messenger,
+          about: name,
+          title: name,
+          text: '',
+        );
+      }
+      await pumpEventQueue();
+      expect(office.shown, hasLength(2));
+      office.center.takeBack(AppNews.messenger, about: 'slack');
+      await pumpEventQueue();
+      expect(office.shown.values.single.title, 'telegram');
+    });
+
     test('of another machine comes when the user was waiting', () async {
       final waited = office.studio.addChat(chatId: 'a')
         ..update(isRunning: true);
@@ -978,7 +994,7 @@ void main() {
   test('a load from another version opens the inbox', () {
     for (final text in ['', '{', '[]', '{"to":7}', '{"chat":["a"]}']) {
       final load = NoticeLoad.decode(text);
-      expect(load.place.destination, Destination.inbox);
+      expect(load.place, Place.inbox);
       expect(load.chat, isNull);
     }
   });
@@ -1133,7 +1149,7 @@ void main() {
     office.phone.shown['a'] = _tap(NoticeLoad.inbox);
     office.phone.open('a');
     await pumpEventQueue();
-    expect((await office.center.opened.first).destination, Destination.inbox);
+    expect(await office.center.opened.first, Place.inbox);
     expect(NoticeOpened(id: '', payload: ''), isNotNull);
   });
 }

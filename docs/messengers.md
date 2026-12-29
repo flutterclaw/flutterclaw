@@ -2,7 +2,7 @@
 
 At the end, you write to your agent from WhatsApp, Telegram, Signal, Discord or Slack. Only people you accept get an answer.
 
-Open **Settings**, **This phone**, **Messengers**, choose one, follow its steps and tap **Connect**. Tokens stay in
+Open **Server**, **Messengers**, choose one, follow its steps and tap **Connect**. Tokens stay in
 the keychain.
 
 ## WhatsApp
@@ -79,7 +79,7 @@ Signal has no bots. You need a computer that runs
 
 ## Who may write
 
-A stranger gets a short reply with a code, and your phone shows a request under **Inbox**.
+A stranger gets a short reply with a code, and your phone shows a request in the **Inbox**, a button on the page **Chats**.
 
 - **Let them write** accepts the person. Ask for the code if you are not sure who it is.
 - **Not this person** turns them down. Strangers are not answered again for 30 days.
@@ -148,7 +148,8 @@ group there is `/stop`.
 
 - **Android**: with a messenger connected, the app stays connected in the background and shows a notification. If
   messages arrive late, set the battery use of FlutterClaw to unrestricted in the settings of your phone.
-- **iOS**: iOS does not keep apps connected. Messages get an answer while FlutterClaw is open.
+- **iOS**: iOS does not keep apps connected. Messages get an answer while FlutterClaw is open. **Server mode**, on the page
+  **Server**, keeps it open on an iPhone or iPad that stays on a charger.
 
 ## What goes wrong
 
