@@ -24,6 +24,9 @@ internal class SystemApi(
 
     override fun info(): NativeInfo = info.info()
 
+    /** Play tells an app nothing about the country of the account. */
+    override suspend fun storeCountry(): String? = null
+
     override fun status(): NativeStatus = status.read()
 
     override fun resources(): NativeResources = reporting { info.resources() }

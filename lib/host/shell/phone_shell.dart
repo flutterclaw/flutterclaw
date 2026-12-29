@@ -92,8 +92,7 @@ final class PhoneShell implements ShellExecutor {
     }
   }
 
-  /// Ends everything that [owner] runs, also in the background, and deletes its
-  /// home and its temporary files. Can be repeated when it failed.
+  @override
   Future<void> forget(ShellOwner owner) => _sandbox.forget(owner.name);
 
   Future<ShellResult> _execute(

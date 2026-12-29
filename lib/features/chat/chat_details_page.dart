@@ -107,8 +107,7 @@ class _ChatDetailsPageState extends ConsumerState<ChatDetailsPage>
               _agent(machine, handle, details, info),
               if (details.contextUsed != null)
                 Room(
-                  used: details.contextUsed!,
-                  limit: details.contextLimit,
+                  details,
                   isBusy: isBusy('compact'),
                   onSummarize: info.can(Ability.compact) && !details.isReadOnly
                       ? () => act(
@@ -266,6 +265,13 @@ class _ChatDetailsPageState extends ConsumerState<ChatDetailsPage>
           busy: isBusy('share'),
           onPressed: () => act(_share, key: 'share'),
         ),
+      if (info.can(Ability.export))
+        FcButtonRow(
+          label: words.chatShareWork,
+          icon: FcIcon.document,
+          busy: isBusy('share work'),
+          onPressed: () => act(() => _share(withWork: true), key: 'share work'),
+        ),
       if (info.can(Ability.archiveChat))
         FcButtonRow(
           label: summary.isArchived ? words.chatsUnarchive : words.chatsArchive,
@@ -284,12 +290,12 @@ class _ChatDetailsPageState extends ConsumerState<ChatDetailsPage>
     return rows.isEmpty ? const SizedBox.shrink() : FcSection(children: rows);
   }
 
-  Future<void> _share() async {
+  Future<void> _share({bool withWork = false}) async {
     final outside = ref.read(outsideProvider);
     final export = await ref
         .read(fleetProvider)
         .find(_chat.machineId)
-        ?.export(_chat);
+        ?.export(_chat, withWork: withWork);
     if (export == null || !mounted) return;
     await outside.share(files: [ExportedChat(_chat, export)], from: context);
   }

@@ -1,6 +1,6 @@
 import 'package:fc_core/fc_core.dart';
 
-import '../../api/catalog.dart';
+import '../../api/mcp_server.dart';
 import '../../api/principal.dart';
 import '../../api/refusal.dart';
 import '../../api/tool.dart';
@@ -37,7 +37,8 @@ final class McpManageTool extends Tool
         'project service. list shows them with their tools; add connects one '
         'over HTTP; remove forgets one with its token. Each new one is shown '
         'to the user first. Its tools are there from the next step on, under '
-        'mcp_<name>_<tool>.',
+        'mcp_<name>_<tool>. Only the user can add one that is started by a '
+        'command, such as npx or uvx: in the app, under Services.',
     parameters: schema(
       {
         'action': oneOf(const ['list', 'add', 'remove'], 'What to do.'),
@@ -224,7 +225,14 @@ final class McpManageTool extends Tool
 
   JsonMap _row(McpServer server) => withoutNulls({
     'name': server.name,
-    'url': redactSecrets('${server.url}'),
+    'url': switch (server.url) {
+      final url? => redactSecrets('$url'),
+      null => null,
+    },
+    'command': switch (server.program) {
+      final program? => redactSecrets(program.line),
+      null => null,
+    },
     'state': server.isEnabled ? server.state.name : 'off',
     'error': server.error,
     'tools': [for (final tool in _kernel.mcp.toolsFrom(server.name)) tool.name],

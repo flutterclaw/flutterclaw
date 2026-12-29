@@ -27,11 +27,13 @@ final class HermesSchemas {
     r'(?:tool_name|tool_action|tool_content|path|host|runs_on|can_be_undone'
     r'|covers|effect|file_diff)'
     r'|event message\.start\.user_row_id'
+    r'|event message\.complete\.(?:answered|pictures)'
     r'|event status\.update\.(?:waits_for|retry_at)'
     r'|event (?:approval|clarify)\.settled\.(?:reason|choice|answered_by)'
     r'|.*messages\[\]\.(?:turn_id|is_error|row_kind)'
     r'|result session\.resume\.turn_id'
-    r'|(?:result .*\.info|event session\.info)\.deliver_to'
+    r'|(?:result .*\.info|event session\.info)\.'
+    r'(?:deliver_to|context_summary_at)'
     r')$',
   );
 

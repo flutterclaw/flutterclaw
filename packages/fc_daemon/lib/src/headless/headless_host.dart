@@ -14,7 +14,11 @@ final class HeadlessHost implements HostServices {
     required String version,
     bool hasShell = false,
   }) : secrets = FileSecrets(secretsFile),
-       shell = hasShell ? const ProcessShell() : null,
+       shell = hasShell
+           ? ProcessShell(
+               servicesHome: '${File(secretsFile).parent.path}/services',
+             )
+           : null,
        status = DeviceStatus(
          deviceName: Platform.localHostname,
          platform: Platform.operatingSystem,
@@ -117,10 +121,21 @@ final class FileSecrets implements SecretStore {
       });
 }
 
-/// Runs commands on this computer, without a sandbox. All owners have the home of
+/// Runs commands on this computer, without a sandbox. Agents have the home of
 /// whoever started the program.
 final class ProcessShell implements ShellExecutor {
-  const ProcessShell();
+  const ProcessShell({this._servicesHome});
+
+  /// Has a home for each MCP server that is a program, so that these do not
+  /// share the settings and the downloads of the person at this computer.
+  final String? _servicesHome;
+
+  Directory? _homeOf(ShellOwner owner) {
+    final service = RegExp(r'^service:([a-z0-9][a-z0-9_-]*)$')
+        .firstMatch(owner.name)?[1];
+    final home = _servicesHome;
+    return service == null || home == null ? null : Directory('$home/$service');
+  }
 
   @override
   bool get isReady => true;
@@ -135,6 +150,7 @@ final class ProcessShell implements ShellExecutor {
     final script = workspace == null
         ? command.command
         : command.command.replaceAll(ShellExecutor.workspacePath, workspace);
+    final home = await _homeOf(command.owner)?.create(recursive: true);
     // In a session of its own, so that everything it starts can be ended.
     final process = await Process.start(
       'setsid',
@@ -144,18 +160,36 @@ final class ProcessShell implements ShellExecutor {
             ShellExecutor.workspacePath,
             workspace ?? '',
           ) ??
-          workspace,
-      environment: command.environment,
+          workspace ??
+          home?.path,
+      environment: {'HOME': ?home?.path, ...command.environment},
     );
     final output = BytesBuilder(copy: false);
+    var wasCut = false;
+    // Keeps the end only: a server can run for days.
+    Uint8List cut() {
+      final bytes = output.takeBytes();
+      final excess = bytes.length - command.maxOutputBytes;
+      if (excess <= 0) return bytes;
+      wasCut = true;
+      return bytes.sublist(excess);
+    }
+
     void add(List<int> chunk) {
       output.add(chunk);
+      if (output.length > 2 * command.maxOutputBytes + 65536) output.add(cut());
       onOutput?.call(chunk);
     }
 
     final streams = [process.stdout.listen(add), process.stderr.listen(add)];
     if (command.stdin case final input?) process.stdin.add(input);
-    unawaited(process.stdin.close().catchError((_) {}));
+    // A program that has ended does not take any more.
+    process.stdin.done.ignore();
+    final typing = command.typed?.listen(
+      process.stdin.add,
+      onDone: () => process.stdin.close().ignore(),
+    );
+    if (typing == null) process.stdin.close().ignore();
 
     int? endedAs;
     void end(int code) {
@@ -168,19 +202,25 @@ final class ProcessShell implements ShellExecutor {
     final code = await process.exitCode;
     timer.cancel();
     detach();
+    unawaited(typing?.cancel());
     // What a background process still holds open is not waited for.
     await [for (final stream in streams) stream.asFuture<void>()].wait
         .timeout(const Duration(milliseconds: 200), onTimeout: () => const []);
     for (final stream in streams) {
       await stream.cancel();
     }
-    final bytes = output.takeBytes();
-    final excess = bytes.length - command.maxOutputBytes;
     return ShellResult(
-      output: excess > 0 ? bytes.sublist(excess) : bytes,
+      output: cut(),
       exitCode: endedAs ?? code,
-      wasTruncated: excess > 0,
+      wasTruncated: wasCut,
     );
+  }
+
+  /// The home of an agent belongs to whoever started the program, so it stays.
+  @override
+  Future<void> forget(ShellOwner owner) async {
+    final home = _homeOf(owner);
+    if (home != null && home.existsSync()) await home.delete(recursive: true);
   }
 }
 

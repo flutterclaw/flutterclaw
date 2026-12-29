@@ -93,7 +93,7 @@ descriptions are the ones the agent reads.
 | `contacts` | The contacts of this phone. | runs / asks | runs / if allowed |  |
 | `health` | Health data of this phone. | runs / asks | runs / if allowed |  |
 | `location` | Where this phone is: latitude, longitude and accuracy. | asks | if allowed |  |
-| `reminders` | The reminders of this phone. | runs / asks | runs / if allowed / never | iOS |
+| `reminders` | The Reminders app of the user: their lists, and what they want to find there. | runs / asks | runs / if allowed / never | iOS |
 
 ### Camera
 
@@ -105,8 +105,8 @@ descriptions are the ones the agent reads.
 
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
-| `process` | Watch or stop commands started with terminal in the background. | runs | runs | Android |
-| `terminal` | Run a shell command in the Linux sandbox of the phone (Alpine). | runs | runs | Android |
+| `process` | Watch or stop commands started with terminal in the background. | runs | runs |  |
+| `terminal` | Run a shell command in the Linux sandbox of the phone (Alpine). | runs | runs |  |
 
 ### Discovery
 
@@ -163,14 +163,14 @@ descriptions are the ones the agent reads.
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
 | `clarify` | Ask the user when you need a decision. | runs | never |  |
-| `delegate_task` | Give parts of the work to subagents. | runs | never |  |
+| `delegate_task` | Give parts of the work to subagents. | runs | runs |  |
 | `todo_list` | Keep a list of tasks for work with three or more steps. | runs | runs |  |
 
 ### Routines
 
 | Tool | What it does | In a chat | In a routine | Only on |
 |---|---|---|---|---|
-| `cronjob_manage` | Schedule reminders, follow-ups and checks: once, a few times, again and again, or when something happens. | runs / asks | runs / if allowed / never |  |
+| `cronjob_manage` | Schedule tasks for later: once, a few times, again and again, or when something happens. | runs / asks | runs / if allowed / never |  |
 
 ### Screen
 
@@ -204,7 +204,7 @@ descriptions are the ones the agent reads.
 | `host_status` | How the phone you run on does as your server: since when it runs, when and why it was off, whether messengers were connected, problems with AI accounts and battery saving. | runs | runs |  |
 | `media` | Sound on this phone. | runs / asks | runs / if allowed |  |
 | `notifications` | Notifications of other apps, such as new messages. | runs / asks | runs / if allowed / never | Android |
-| `notify` | Show a notification on the phone of the user, when they should hear of something now: a result they wait for, or something they must not miss. | runs | runs |  |
+| `notify` | Notifications and reminders on the phone of the user. | runs | runs |  |
 | `open` | Show something to the user on the phone: url opens a web address or an app link, app an app by name, settings a page of the settings, map an address or place in the map. | runs / asks | runs / if allowed |  |
 | `phone_status` | Battery, network, free storage and memory, model, system, language and local time of this phone. | runs | runs |  |
 | `run_shortcut` | Run a shortcut of the user in Apple's Shortcuts app by its exact name, and get what it returns. | asks | if allowed | iOS |
@@ -227,7 +227,14 @@ descriptions are the ones the agent reads.
 Open **Server**, **Services**, **Connect a service**, and enter the address of an MCP server, with a
 key if it wants one. The address must be `https`, or a server in your own network. Its tools appear to your agents
 as `mcp_<server>_<tool>`. You can also ask an agent to connect one: a card shows you the address and what the server
-offers before anything is connected. Whatever such a tool returns is treated as text from strangers.
+offers before anything is connected.
+
+Many servers are started by a command instead. Paste it into the same field, for example
+`npx -y @modelcontextprotocol/server-memory`, or the JSON that the page of the server shows (`{"mcpServers": {…}}`). The app says what
+will run and where it comes from, and asks for the keys. The program runs in the Linux of the phone, which the same page
+installs, and sees none of your files unless you allow that. Containers (`docker`) cannot run on a phone.
+
+Whatever such a tool returns is treated as text from strangers.
 
 ## Devices that help
 

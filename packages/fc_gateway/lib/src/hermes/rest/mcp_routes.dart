@@ -32,7 +32,7 @@ void addMcpRoutes(RestContext rest) {
       final body = await RestBody.read(request);
       final enabled = body.requireBoolean('enabled');
       final server = _server(rest, args);
-      await mcp().save(serverWith(server, enabled: enabled));
+      await mcp().save(server.copyWith(isEnabled: enabled));
       return HttpReply.json({
         'ok': true,
         'name': server.name,
@@ -57,8 +57,9 @@ Future<HttpReply> _add(RestContext rest, GatewayRequest request) async {
   }
   final wanted = McpInput.read(name, body.json, rest.runtime.say);
   final saved = await rest.runtime.mcp.save(
-    McpServer(name: name, url: wanted.url, isEnabled: wanted.enabled ?? true),
+    wanted.server,
     credential: wanted.token,
+    headers: wanted.headers,
   );
   return HttpReply.json(mcpServerRow(saved));
 }
@@ -67,6 +68,7 @@ Future<HttpReply> _add(RestContext rest, GatewayRequest request) async {
 Future<HttpReply> _replace(RestContext rest, GatewayRequest request) async {
   final body = await RestBody.read(request);
   final mcp = rest.runtime.mcp;
+  final existing = {for (final server in mcp.servers) server.name: server};
   final wanted = [
     for (final MapEntry(:key, :value) in body.requireMap('servers').entries)
       McpInput.read(
@@ -74,19 +76,15 @@ Future<HttpReply> _replace(RestContext rest, GatewayRequest request) async {
         asJsonMap(value) ??
             (throw RestError.badRequest("Server '$key' must be an object.")),
         rest.runtime.say,
+        known: existing[key],
       ),
   ];
-  final existing = {for (final server in mcp.servers) server.name: server};
   for (final entry in wanted) {
-    final old = existing.remove(entry.name);
+    existing.remove(entry.server.name);
     await mcp.save(
-      McpServer(
-        name: entry.name,
-        url: entry.url,
-        isEnabled: entry.enabled ?? true,
-        agentIds: old?.agentIds,
-      ),
+      entry.server,
       credential: entry.token,
+      headers: entry.headers,
     );
   }
   for (final name in existing.keys) {

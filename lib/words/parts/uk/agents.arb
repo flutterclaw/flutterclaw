@@ -119,8 +119,6 @@
   "agentsModelOwnMore": "Виберіть модель лише для цього агента",
   "agentsModelNoAccount": "{name}: потрібен обліковий запис у постачальника ШІ.",
   "agentsFallbacks": "Якщо вона не відповідає",
-  "agentsFallbacksNone": "Без іншої моделі {name} зупиниться й повідомить вам.",
-  "agentsFallbacksMore": "Пробуються в такому порядку. Можуть коштувати більше або менше, ніж перша.",
   "agentsFallbackAdd": "Додати модель",
   "agentsFallbackSame": "Ця модель уже використовується.",
   "agentsFallbackRemoved": "Модель прибрано",

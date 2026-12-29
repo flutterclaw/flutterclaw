@@ -36,7 +36,18 @@ final class NodeAccounts implements Accounts {
     _defaultsOf,
   );
 
-  List<Mirror<Object?>> get mirrors => [_all, _models];
+  late final Mirror<bool> _china = Mirror(
+    false,
+    _isInChina,
+    isWorthTelling: (before, after) => before != after,
+  );
+
+  List<Mirror<Object?>> get mirrors => [_all, _models, _china];
+
+  static Stream<bool> _isInChina(LocalNode node) => mirrored(
+    () => node.runtime.host.status.isInMainlandChina,
+    [node.runtime.host.statusChanges],
+  );
 
   /// A call that failed can be the first sign that a key does not work any
   /// more, and nothing announces that.
@@ -49,7 +60,10 @@ final class NodeAccounts implements Accounts {
   static Stream<DefaultModels> _defaultsOf(LocalNode node) => mirrored(
     () => DefaultModels(
       model: node.runtime.models.defaultModel,
-      fallbacks: List.unmodifiable(node.runtime.models.defaultFallbacks),
+      fallbacks: switch (node.runtime.models.defaultFallbacks) {
+        final chosen? => List.unmodifiable(chosen),
+        null => null,
+      },
     ),
     [
       catalogChanges(node, const {Catalog.models, Catalog.config}),
@@ -87,10 +101,17 @@ final class NodeAccounts implements Accounts {
   Live<DefaultModels> get models => _models.live;
 
   @override
+  Live<bool> get isInMainlandChina => _china.live;
+
+  @override
   Future<void> setDefault(ModelRef model, {List<ModelRef>? fallbacks}) =>
       _link.change(
         (node) => node.runtime.models.setDefault(model, fallbacks: fallbacks),
       );
+
+  @override
+  Future<void> setFallbacks(List<ModelRef>? fallbacks) =>
+      _link.change((node) => node.runtime.models.setFallbacks(fallbacks));
 
   @override
   Future<List<ModelInfo>> modelsOf(String providerId, {bool refresh = false}) =>

@@ -75,9 +75,9 @@ enum MigrationNoticeKind {
   /// Its chats are there.
   channelUnsupported,
 
-  /// The MCP server `server` is started as a program, which is not possible any
-  /// more.
-  mcpServerUnsupported,
+  /// The MCP server `server` is a program. It waits until the user allows it to
+  /// run in Linux.
+  mcpServerAsks,
 
   /// The MCP server `server` is turned off, because its key would go over the
   /// internet without encryption or stands in the address. `reason` is `address`.
@@ -148,6 +148,9 @@ enum RoutineIssue {
 
   /// There are more routines than allowed.
   tooMany,
+
+  /// It watches a page in the network of the user, who has not agreed to it.
+  homePage,
 }
 
 @immutable

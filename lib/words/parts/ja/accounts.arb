@@ -17,8 +17,6 @@
   "accountsDefaultFailing": "デフォルトのモデルがある{company}から、前回エラーが返されました。",
   "accountsFix": "解決する",
   "accountsFallbacks": "応答がない場合",
-  "accountsFallbacksNone": "2つ目のモデルを追加しましょう。別のAIプロバイダのものがおすすめです。1つ目が応答できないときに代わりに答えます。",
-  "accountsFallbacksText": "上から順に試します。",
   "accountsFallbackAdd": "代替モデルを追加",
   "accountsFallbackThere": "そのモデルはすでにここで使われています。",
   "accountsFallbackRemoved": "代替モデルをリストから削除しました",

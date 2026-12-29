@@ -2642,6 +2642,11 @@ interface SystemHostApi {
   /** Events that happen before Dart listens are kept and delivered first. */
   fun events(): Flow<SystemEvent>
   fun info(): NativeInfo
+  /**
+   * The country of the account of the app store, as three letters such as
+   * `CHN`. Null where the store does not say, and on Android.
+   */
+  suspend fun storeCountry(): String?
   fun status(): NativeStatus
   fun resources(): NativeResources
   /**
@@ -2784,6 +2789,23 @@ interface SystemHostApi {
               SystemPigeonUtils.wrapError(exception)
             }
             reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.SystemHostApi.storeCountry$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.storeCountry())
+              } catch (exception: Throwable) {
+                SystemPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
           }
         } else {
           channel.setMessageHandler(null)

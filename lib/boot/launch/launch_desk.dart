@@ -40,6 +40,7 @@ final class LaunchDesk {
     required this._files,
     required this._kept,
     required this._unlocked,
+    required this._chatToTalk,
     required this._tell,
   });
 
@@ -60,6 +61,9 @@ final class LaunchDesk {
   void start() {
     if (!_kept.isEmpty) unawaited(_bringLater());
   }
+
+  /// Where the user talks with an agent already, or a new chat for that.
+  final ChatRef Function(AgentSummary agent) _chatToTalk;
 
   /// One after the other, so that the last wish decides what is on the screen.
   Future<void> _last = Future.value();
@@ -262,9 +266,7 @@ final class LaunchDesk {
         when chat.machineId == agent.machineId && chat.agentId == agent.id) {
       return;
     }
-    _navigator.cover(
-      TalkCover(ChatRef.unborn(machineId: agent.machineId, agentId: agent.id)),
-    );
+    _navigator.cover(TalkCover(_chatToTalk(agent)));
   }
 
   Future<AgentSummary?> _find(String? name) async {

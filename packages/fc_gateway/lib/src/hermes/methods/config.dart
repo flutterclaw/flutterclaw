@@ -110,7 +110,11 @@ JsonMap _revisionTokens(ClawRuntime runtime) {
     ).toDouble(),
     'mcp_rev': digest([
       for (final server in runtime.mcp.servers)
-        [server.name, '${server.url}', server.isEnabled],
+        [
+          server.name,
+          '${server.url ?? server.program?.line}',
+          server.isEnabled,
+        ],
     ]),
   };
 }

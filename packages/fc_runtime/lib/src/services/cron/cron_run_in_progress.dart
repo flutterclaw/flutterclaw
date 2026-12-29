@@ -52,6 +52,11 @@ final class CronRunInProgress {
       admission?.sessionId ?? watch.sessionId,
       holdQueue: false,
     );
+    // Its turn is over, and it only waits for its helpers.
+    if (_kernel.subagents.isAwaited(watch.sessionId)) {
+      await _kernel.subagents.stopAll(watch.sessionId);
+      watch.stopped();
+    }
   }
 
   /// Follows the run no longer.

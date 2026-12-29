@@ -49,8 +49,10 @@ final class McpToolDefinition {
 
   /// Changes whenever the server describes the tool differently, so that an old
   /// permission does not cover what the tool has become.
-  String get fingerprint => sha256
-      .convert(utf8.encode(canonicalJson(json)))
+  ///
+  /// The same goes for [origin], which says whose tool it is.
+  String fingerprintAt(String origin) => sha256
+      .convert(utf8.encode(canonicalJson([origin, json])))
       .toString()
       .substring(0, 12);
 }
@@ -61,16 +63,24 @@ final class McpTool extends Tool
   McpTool({
     required String name,
     required this.server,
+    required this.title,
+    required this.origin,
     required this.definition,
     required this._kernel,
     required this._call,
-  }) : descriptor = _describeTool(name, server, definition);
+  }) : descriptor = _describeTool(name, server, title, definition);
 
   static const Duration _timeout = Duration(minutes: 5);
   static const int _maxDescription = 2000;
   static const int _maxMediaBytes = 15 * 1024 * 1024;
 
   final String server;
+
+  /// `McpServer.title` of the server.
+  final String? title;
+
+  /// `McpSettings.originOf` the server.
+  final String origin;
   final McpToolDefinition definition;
   final Kernel _kernel;
   final McpCall _call;
@@ -80,7 +90,7 @@ final class McpTool extends Tool
 
   @override
   late final String definitionScope =
-      'mcp:$server:${definition.name}:${definition.fingerprint}';
+      'mcp:$server:${definition.name}:${definition.fingerprintAt(origin)}';
 
   /// What the server does with an address nobody but the server knows, so each
   /// one may be opened.
@@ -90,6 +100,7 @@ final class McpTool extends Tool
   static ToolDescriptor _describeTool(
     String name,
     String server,
+    String? serverTitle,
     McpToolDefinition definition,
   ) {
     final hints = definition.json.object('annotations') ?? const {};
@@ -101,6 +112,8 @@ final class McpTool extends Tool
       name: name,
       description: safeHead(
         [
+          // The agent hears of the server by this name too.
+          ?serverTitle,
           if (title != null) neutralizeMarkers(oneLine(title, 100)),
           description.isEmpty ? 'A tool of the server $server.' : description,
         ].join(': '),
@@ -152,13 +165,18 @@ final class McpTool extends Tool
     action:
         '${definition.name}\n'
         '${middleCut(const JsonEncoder.withIndent('  ').convert(arguments), 6000, say: say)}',
-    explanation: say('Uses a tool of the server {name}.', {'name': server}),
+    explanation: say('Uses a tool of the server {name}.', {
+      'name': title ?? server,
+    }),
     scope: definitionScope,
     scopeLabel: say('{tool} on {server}', {
       'tool': definition.name,
-      'server': server,
+      'server': title ?? server,
     }),
-    facts: ActionFacts(operation: arguments.str('action'), runsOn: server),
+    facts: ActionFacts(
+      operation: arguments.str('action'),
+      runsOn: title ?? server,
+    ),
   );
 
   @override

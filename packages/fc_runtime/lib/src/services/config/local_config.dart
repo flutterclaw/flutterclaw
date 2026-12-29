@@ -12,6 +12,7 @@ import '../../api/refusal.dart';
 import '../../api/runtime.dart';
 import '../../kernel/kernel.dart';
 import '../../kernel/refuse.dart';
+import '../../mcp/mcp_settings.dart' show programKeys;
 import '../shared/atomic_file.dart';
 import 'config_schema.dart';
 import 'json_tree.dart';
@@ -51,7 +52,11 @@ final class LocalConfig implements ConfigService {
   Object? value(String path) => valueAt(_effective, path);
 
   @override
-  Future<ConfigSnapshot> patch(JsonMap patch, {String? baseHash}) async {
+  Future<ConfigSnapshot> patch(
+    JsonMap patch, {
+    String? baseHash,
+    bool byOwner = false,
+  }) async {
     if (baseHash != null && baseHash != _snapshot.hash) {
       throw RuntimeRefusal(
         RefusalReason.revisionConflict,
@@ -77,6 +82,7 @@ final class LocalConfig implements ConfigService {
         ].join(' '),
       );
     }
+    if (!byOwner) _refusePrograms(next);
     if (_hash(next) == _snapshot.hash) return _snapshot;
 
     try {
@@ -152,6 +158,27 @@ final class LocalConfig implements ConfigService {
   static String _hash(JsonMap values) =>
       sha256.convert(utf8.encode(canonicalJson(values))).toString();
 
+  /// Refuses [next] when it would start another program than the owner has
+  /// agreed to. Taking one away is fine.
+  void _refusePrograms(JsonMap next) {
+    JsonMap serversOf(JsonMap values) =>
+        values.object('mcp_servers') ?? const {};
+    final now = serversOf(_snapshot.values);
+    for (final MapEntry(:key, :value) in serversOf(next).entries) {
+      final entry = asJsonMap(value) ?? const <String, Object?>{};
+      if (programKeys.every((part) => entry[part] == null)) continue;
+      final before = now.object(key) ?? const <String, Object?>{};
+      for (final part in programKeys) {
+        if (canonicalJson(entry[part]) == canonicalJson(before[part])) continue;
+        throw invalid(
+          'mcp_servers.$key.$part',
+          'A server that is started by a command is only added or changed in '
+              'the app on the phone.',
+        );
+      }
+    }
+  }
+
   /// Whether the merge patch [patch] says something about [path].
   static bool _touches(JsonMap patch, List<String> path) {
     Object? node = patch;
@@ -170,6 +197,9 @@ final class LocalConfig implements ConfigService {
     r'authorization)$',
     caseSensitive: false,
   );
+
+  /// The place of a secret, as the variables of programs have it.
+  static final RegExp _reference = RegExp(r'^\$\{[A-Za-z_][A-Za-z0-9_]*\}$');
 
   /// Whether the last name of [path] says that its value is a secret. The
   /// names below `approvals.tools` are those of tools, such as `get_token`.
@@ -191,6 +221,7 @@ final class LocalConfig implements ConfigService {
         }
       case final String text
           when text.isNotEmpty &&
+              !_reference.hasMatch(text) &&
               (_namesSecret(path) || redactSecrets(text) != text):
         throw invalid(
           path.join('.'),

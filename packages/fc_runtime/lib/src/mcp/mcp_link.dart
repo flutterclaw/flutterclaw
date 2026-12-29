@@ -1,13 +1,19 @@
-import '../api/catalog.dart';
-import 'mcp_connection.dart';
+import '../api/mcp_server.dart';
+import 'mcp_client.dart';
 
 /// The connection to one server and what is known about it.
 final class McpLink {
-  McpLink(this.connection);
+  McpLink(this.client, this.identity);
 
-  final McpConnection connection;
+  final McpClient client;
+
+  /// `McpSettings.identityOf` the server the connection was made for.
+  final String identity;
   McpConnectionState state = McpConnectionState.off;
   String? error;
+
+  /// What a program is doing before it can answer.
+  McpStep? step;
 
   /// What clients were told last.
   (McpConnectionState, String?) shown = (McpConnectionState.off, null);

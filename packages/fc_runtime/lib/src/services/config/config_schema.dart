@@ -26,15 +26,15 @@ JsonMap configSchemaIn(Phrases say) => {
           'type': 'array',
           'title': say('Fallback models'),
           'description': say(
-            'Tried in this order when the default model fails. Empty means '
-            'that the agent never switches models.',
+            'Tried in this order when a model does not answer. Without a list, '
+            'your other accounts take over. An empty list means that no other '
+            'model ever answers.',
           ),
           'items': {
             'type': 'string',
             'pattern': _modelPattern,
             'patternDescription': _modelHint,
           },
-          'default': const <Object?>[],
         },
       },
     },
@@ -132,11 +132,12 @@ JsonMap configSchemaIn(Phrases say) => {
           'type': 'integer',
           'title': say('Model calls per turn'),
           'description': say(
-            'After this many calls the agent stops and says how far it got.',
+            'After this many calls the agent stops and says how far it got. It '
+            'stops earlier when it only repeats itself.',
           ),
           'minimum': 1,
           'maximum': 500,
-          'default': 60,
+          'default': 120,
         },
         'unattended_max_turns': {
           'type': 'integer',
@@ -146,7 +147,7 @@ JsonMap configSchemaIn(Phrases say) => {
           ),
           'minimum': 1,
           'maximum': 500,
-          'default': 30,
+          'default': 120,
         },
       },
     },
@@ -298,6 +299,17 @@ JsonMap configSchemaIn(Phrases say) => {
           'minimum': 1,
           'maximum': 8,
           'default': 2,
+        },
+        'max_depth': {
+          'type': 'integer',
+          'title': say('Helpers of helpers'),
+          'description': say(
+            'How many levels of helpers there can be. With 1, helpers start no '
+            'others. All levels count as helpers at the same time.',
+          ),
+          'minimum': 1,
+          'maximum': 3,
+          'default': 3,
         },
       },
     },
@@ -507,6 +519,49 @@ JsonMap configSchemaIn(Phrases say) => {
             'pattern': r'^https?://[^\s@]+$',
             'patternDescription':
                 'must be an http or https address without a password',
+          },
+          'command': {
+            'type': 'string',
+            'title': say('Command'),
+            'description': say(
+              'Instead of an address: the program that is the server, such as '
+              'npx. It runs in the Linux of the phone. Only the app on the phone '
+              'adds or changes one.',
+            ),
+          },
+          'args': {
+            'type': 'array',
+            'title': say('Arguments of the command'),
+            'description': say(
+              r'What follows the command. ${NAME} stands for one of its '
+              'variables.',
+            ),
+            'items': {'type': 'string'},
+          },
+          'env': {
+            'type': 'object',
+            'title': say('Variables of the command'),
+            'description': say(
+              r'Environment variables. ${NAME} stands for the value in the '
+              'secure storage of the phone.',
+            ),
+            'additionalProperties': {'type': 'string'},
+          },
+          'workspace': {
+            'type': 'string',
+            'title': say('Agent whose files the command may use'),
+            'description': say(
+              'Id of an agent. Without this setting the command sees no files of '
+              'the agents.',
+            ),
+          },
+          'title': {
+            'type': 'string',
+            'title': say('Name for people'),
+            'description': say(
+              'What the app and the agents call it. Without this setting it is '
+              'the name of the entry.',
+            ),
           },
           'enabled': {
             'type': 'boolean',
@@ -781,6 +836,16 @@ JsonMap configSchemaIn(Phrases say) => {
             'saving: it never stays awake for this, and answers can be late.',
           ),
           'default': 'auto',
+        },
+        'cheaper_model': {
+          'type': 'boolean',
+          'title': say('Cheaper model on an almost empty battery'),
+          'description': say(
+            'At 10 % and below, without a charger, a cheaper model of a '
+            'connected account answers when nobody waits in the app, if it '
+            'can do the same.',
+          ),
+          'default': true,
         },
       },
     },

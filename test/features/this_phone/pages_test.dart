@@ -45,12 +45,12 @@ void main() {
       expect(find.byType(FcButton), findsNothing);
     });
 
-    testWidgets('has no install button on an iPhone', (tester) async {
+    testWidgets('is installed on an iPhone as well', (tester) async {
       app = TestApp(isAndroid: false)..fillWithSamples();
       app.linux.state.value = const LinuxMissing(downloadBytes: 9);
       await show(tester, page);
-      expect(find.text('Install'), findsNothing);
-      expect(find.text('Not on iPhone and iPad'), findsOneWidget);
+      await tapOn(tester, find.text('Install'));
+      expect(app.linux.calls, ['install']);
     });
 
     testWidgets('does not say zero bytes before the size is known', (

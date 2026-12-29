@@ -28,8 +28,29 @@ final class NodeServices implements Services {
       _link.read((node) => node.runtime.mcp.toolsFrom(name));
 
   @override
-  Future<McpServer> save(McpServer service, {String? credential}) => _link
-      .change((node) => node.runtime.mcp.save(service, credential: credential));
+  Future<McpServer> save(
+    McpServer service, {
+    String? credential,
+    Map<String, String> headers = const {},
+  }) => _link.change(
+    (node) => node.runtime.mcp.save(
+      service,
+      credential: credential,
+      headers: headers,
+    ),
+  );
+
+  @override
+  Future<McpServer> saveProgram(
+    McpServer service, {
+    Map<String, String> values = const {},
+  }) => _link.change(
+    (node) => node.runtime.mcp.saveProgram(service, values: values),
+  );
+
+  @override
+  Future<String> outputOf(String name) =>
+      _link.read((node) => node.runtime.mcp.programOutput(name));
 
   @override
   Future<McpServer> removeCredential(String name) =>

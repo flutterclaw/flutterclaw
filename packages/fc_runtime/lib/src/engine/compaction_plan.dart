@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:fc_llm/fc_llm.dart';
 
+import '../api/services.dart';
 import '../store/message_store.dart';
 import 'texts.dart';
 import 'tokens.dart';
@@ -34,6 +35,16 @@ int compactionTrigger(int window, double threshold) {
   final share = window < 512000 ? max(threshold, 0.75) : threshold;
   return (window * share.clamp(0.1, 0.95)).floor();
 }
+
+/// The tokens at which the older messages of a chat are summarized in a context
+/// window of [window] tokens. Null when the user turned that off.
+int? summaryPoint(ConfigService config, int window) =>
+    config.value('compression.enabled') == false
+    ? null
+    : compactionTrigger(window, switch (config.value('compression.threshold')) {
+        final num share => share.toDouble(),
+        _ => 0.5,
+      });
 
 /// Whether a row only keeps a turn going: a reminder, or a piece of an answer
 /// that is stored as a whole after it.

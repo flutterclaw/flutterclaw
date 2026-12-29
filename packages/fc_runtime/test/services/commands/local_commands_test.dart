@@ -143,6 +143,18 @@ void main() {
       expect(f.sessions.changes, isEmpty);
     });
 
+    test('a name that no list has needs another word', () async {
+      final refused = await error('/model fake/brand-new');
+      expect(refused, contains('/model fake/brand-new --exact'));
+      final told = await reply('/model fake/brand-new --exact');
+      expect(told, contains('Fake does not list it.'));
+      ModelRef? last() => (f.sessions.changes.last as ChangeModel).model;
+      expect(last(), const ModelRef('fake', 'brand-new'));
+      // Without a company it is the one that is used now.
+      await reply('/model group/brand-new --exact');
+      expect(last(), const ModelRef('fake', 'group/brand-new'));
+    });
+
     test('--global sets the default', () async {
       await f.config.patch({
         'model': {'default': null},

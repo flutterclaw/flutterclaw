@@ -17,6 +17,9 @@ final class RealShell implements ShellExecutor {
       Directory('${root.path}/${owner.name}/tmp');
 
   @override
+  Future<void> forget(ShellOwner owner) async {}
+
+  @override
   bool get isReady => true;
 
   @override
@@ -52,6 +55,22 @@ void main() {
     shell = FakeShell();
     fixture = ToolFixture.create(host: FakeHost(shell: shell));
     here = CallOptions(sessionId: fixture.session());
+  });
+
+  test('an agent on an iPhone knows that programs are slow there', () {
+    String told(String platform) =>
+        ToolFixture.create(
+              host: FakeHost(
+                shell: FakeShell(),
+                status: DeviceStatus(platform: platform),
+              ),
+            ).tools
+            .toolsOf('default')
+            .map((tool) => tool.descriptor)
+            .singleWhere((tool) => tool.name == 'terminal')
+            .description;
+    expect(told('ios'), contains('longer timeout'));
+    expect(told('android'), isNot(contains('longer timeout')));
   });
 
   void answer(String output, {int code = 0}) =>

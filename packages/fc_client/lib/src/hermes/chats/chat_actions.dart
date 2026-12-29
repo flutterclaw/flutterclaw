@@ -2,9 +2,11 @@ import 'package:fc_core/fc_core.dart';
 import 'package:fc_hermes/fc_hermes.dart';
 
 import '../../api/chat.dart';
+import '../../api/chat_document.dart';
 import '../../api/trouble.dart';
 import '../../ports/memory.dart';
 import '../../ports/outbox.dart';
+import '../../timeline/row_facts.dart';
 import '../line.dart';
 import 'chat_store.dart';
 
@@ -107,17 +109,57 @@ final class ChatActions {
     _memory.forgetChat(chat);
   }
 
-  Future<ChatExport> export(ChatRef chat) async {
+  Future<ChatExport> export(ChatRef chat, {bool withWork = false}) async {
     final lease = _line.leases.hold(chat.chatId, profile: chat.agentId);
     try {
       return await _line.attempt(() async {
         await lease.snapshot;
-        final file = await _line.gateway.sessions.export(chat.chatId);
-        return ChatExport(fileName: file.filename, content: file.content);
+        final file = await _line.gateway.sessions.export(
+          chat.chatId,
+          format: 'json',
+        );
+        return _readable(file.content, withWork: withWork) ??
+            ChatExport(fileName: file.filename, content: file.content);
       });
     } finally {
       lease.release();
     }
+  }
+
+  /// Null for a file of another kind.
+  static ChatExport? _readable(String json, {required bool withWork}) {
+    final session = tryDecodeJsonObject(json);
+    if (session == null || session['messages'] is! List) return null;
+    final title = session.text('title') ?? 'Chat';
+    final document = ChatDocument(
+      title,
+      withWork: withWork,
+      model: session.text('model'),
+    );
+    final tools = <String, String>{};
+    for (final row in session.objects('messages')) {
+      final message = HermesMessage.fromJson(row);
+      switch (message.part) {
+        case RowRole.user || RowRole.steering:
+          document.said('You', message.storedText);
+        case RowRole.agent:
+          document.said('Agent', message.storedText);
+          for (final call in message.toolCalls) {
+            tools[call.id] = call.name;
+            document.used(call.name, call.arguments);
+          }
+        case RowRole.toolResult:
+          document.answered(
+            message.toolName ?? tools[message.toolCallId],
+            message.text,
+          );
+        default:
+      }
+    }
+    return ChatExport(
+      fileName: ChatExport.nameFor(title),
+      content: document.toString(),
+    );
   }
 
   static bool _isUnborn(ChatRef chat) => chat.chatId.startsWith(unbornPrefix);

@@ -1,6 +1,6 @@
 import 'package:fc_core/fc_core.dart';
 
-import '../api/catalog.dart';
+import '../api/mcp_server.dart';
 import '../kernel/kernel.dart';
 import 'mcp_catalog.dart';
 import 'mcp_names.dart';
@@ -45,31 +45,32 @@ final class McpTools {
     return [
       for (final server in servers)
         for (final definition in known[server.name]!)
-          _toolOf(
-            server.name,
-            definition,
-            names[server.name]![definition.name]!,
-          ),
+          _toolOf(server, definition, names[server.name]![definition.name]!),
     ];
   }
 
   List<McpToolDefinition> _definitionsOf(McpServer server) =>
-      _catalog.of(server.name, server.url)?.tools ?? const [];
+      _catalog.of(server.name, _settings.identityOf(server))?.tools ?? const [];
 
-  McpTool _toolOf(String server, McpToolDefinition definition, String name) {
+  McpTool _toolOf(McpServer server, McpToolDefinition definition, String name) {
+    final origin = McpSettings.originOf(server);
     final kept = _kept[name];
     if (kept != null &&
-        kept.server == server &&
+        kept.server == server.name &&
+        kept.title == server.title &&
+        kept.origin == origin &&
         identical(kept.definition, definition)) {
       return kept;
     }
     return _kept[name] = McpTool(
       name: name,
-      server: server,
+      server: server.name,
+      title: server.title,
+      origin: origin,
       definition: definition,
       kernel: _kernel,
       call: (arguments, {required cancel, onProgress}) => _call(
-        server,
+        server.name,
         definition,
         arguments,
         cancel: cancel,

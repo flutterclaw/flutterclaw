@@ -196,11 +196,7 @@ class WordsJa extends Words {
   String get accountsFallbacks => '応答がない場合';
 
   @override
-  String get accountsFallbacksNone =>
-      '2つ目のモデルを追加しましょう。別のAIプロバイダのものがおすすめです。1つ目が応答できないときに代わりに答えます。';
-
-  @override
-  String get accountsFallbacksText => '上から順に試します。';
+  String get accountsFallbacksSaved => 'Saved for all agents';
 
   @override
   String get accountsFallbackAdd => '代替モデルを追加';
@@ -438,6 +434,10 @@ class WordsJa extends Words {
       'LM Studio、またはOpenAIやAnthropicと同じように動作するサーバー';
 
   @override
+  String get accountsOwnServerTextInChina =>
+      'LM Studio, or any other server of your own that runs models';
+
+  @override
   String get accountsConnectedState => '接続済み';
 
   @override
@@ -649,6 +649,10 @@ class WordsJa extends Words {
   @override
   String get accountsNoneFound =>
       'その名前のAIプロバイダはありません。サーバーがOpenAIやAnthropicと同じように動作する場合は、「自分のサーバー」として接続してください。';
+
+  @override
+  String get accountsNoneFoundInChina =>
+      'No AI provider with that name. If you run a server of your own, connect it as “Your own server”.';
 
   @override
   String accountsGetKey(String company) {
@@ -1033,6 +1037,13 @@ class WordsJa extends Words {
   @override
   String get accountsPicturesWho =>
       'OpenAIとxAI（キー使用時）、Google、OpenRouterで利用できます。';
+
+  @override
+  String get accountsVoiceWhoInChina =>
+      'Possible with Groq, Mistral and OpenRouter.';
+
+  @override
+  String get accountsPicturesWhoInChina => 'Possible with OpenRouter.';
 
   @override
   String get agentsNew => '新規エージェント';
@@ -1478,12 +1489,10 @@ class WordsJa extends Words {
   String get agentsFallbacks => '応答がない場合';
 
   @override
-  String agentsFallbacksNone(String name) {
-    return 'ほかのモデルがないと、$nameは停止してお知らせします。';
-  }
+  String get agentsFallbacksShared => 'As for all agents';
 
   @override
-  String get agentsFallbacksMore => 'この順に試します。費用は1つ目より高いことも安いこともあります。';
+  String get agentsFallbacksSharedNever => 'No other model takes over';
 
   @override
   String get agentsFallbackAdd => 'モデルを追加';
@@ -4229,6 +4238,9 @@ class WordsJa extends Words {
   String get chatKeyboard => 'キーボード';
 
   @override
+  String get chatMinimize => 'Minimize';
+
+  @override
   String get chatEnd => '終了';
 
   @override
@@ -4247,6 +4259,20 @@ class WordsJa extends Words {
 
   @override
   String get chatLoadImage => '読み込む';
+
+  @override
+  String get chatLoadImages => 'Load all';
+
+  @override
+  String chatImagesFrom(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pictures',
+      one: '1 picture',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get chatMissingImage => 'この画像は表示できません';
@@ -4399,6 +4425,19 @@ class WordsJa extends Words {
   }
 
   @override
+  String get chatAnsweredBattery =>
+      'Cheaper, because the battery is almost empty';
+
+  @override
+  String get chatAnsweredOffline =>
+      'From your own network, because there is no internet';
+
+  @override
+  String chatAnsweredThinking(String effort) {
+    return 'Thinking: $effort';
+  }
+
+  @override
   String get chatSteered => '作業中に送信';
 
   @override
@@ -4415,6 +4454,13 @@ class WordsJa extends Words {
 
   @override
   String get chatCompacted => '古いメッセージを要約しました';
+
+  @override
+  String get chatSummary => 'Summary';
+
+  @override
+  String get chatSummaryWhat =>
+      'This is what the agent remembers of the older messages. You can still read them above.';
 
   @override
   String get chatRewound => '以前のメッセージに戻りました';
@@ -4635,6 +4681,9 @@ class WordsJa extends Words {
 
   @override
   String get chatShare => 'チャットを共有';
+
+  @override
+  String get chatShareWork => 'Share with all steps';
 
   @override
   String get chatFindOther => '別のチャットを探す';
@@ -4955,9 +5004,20 @@ class WordsJa extends Words {
   }
 
   @override
+  String chatMemoryUntil(String percent, String tokens) {
+    return '$percent used. Older messages are summarized at $tokens.';
+  }
+
+  @override
   String chatMemoryHigh(String percent) {
     return '$percent使用中。まもなく古いメッセージが要約されます。';
   }
+
+  @override
+  String get chatRoomLong => 'This chat is getting long';
+
+  @override
+  String get chatRoomSoon => 'Older messages will be summarized soon';
 
   @override
   String get chatSummarizeNow => '今すぐ要約';
@@ -5030,6 +5090,21 @@ class WordsJa extends Words {
 
   @override
   String get chatCommandStop => 'コマンドを中止';
+
+  @override
+  String chatCommandRuns(String command) {
+    return 'Running $command';
+  }
+
+  @override
+  String get chatLinuxTitle => 'Linux isn’t ready';
+
+  @override
+  String get chatLinuxText =>
+      'Commands run in a small Linux system inside this app. Set it up once, then send the command again.';
+
+  @override
+  String get chatLinuxSetUp => 'Set up Linux';
 
   @override
   String get chatCommandAnswer => 'あなたの回答';
@@ -8557,13 +8632,6 @@ class WordsJa extends Words {
   String get phoneLinuxFilesStay => 'エージェントのページにあるファイルは含まれません。';
 
   @override
-  String get phoneLinuxNotHere => 'iPhoneとiPadでは利用不可';
-
-  @override
-  String get phoneLinuxNotHereWhy =>
-      'iOSでは、アプリがほかのプログラムを実行することはできません。エージェントは、それがなくてもファイル、ウェブ、そのほかすべてを扱えます。';
-
-  @override
   String get phoneLinuxCannot => 'このスマートフォンでは利用不可';
 
   @override
@@ -8591,6 +8659,16 @@ class WordsJa extends Words {
   }
 
   @override
+  String pickModelTyped(String model, String company) {
+    return 'Use $model with $company';
+  }
+
+  @override
+  String pickModelTypedMore(String company) {
+    return '$company does not list it. With a mistake in the name, it can’t answer.';
+  }
+
+  @override
   String get pickModelEmpty => 'モデルはまだありません。';
 
   @override
@@ -8606,6 +8684,29 @@ class WordsJa extends Words {
 
   @override
   String get pickModelNoImages => '画像を認識できません';
+
+  @override
+  String get pickStandInAuto => 'Automatic';
+
+  @override
+  String get pickStandInAutoMore =>
+      'Your other accounts take over, the most similar model first';
+
+  @override
+  String get pickStandInNever => 'Never';
+
+  @override
+  String get pickStandInNeverMore => 'The agent stops and tells you';
+
+  @override
+  String get pickStandInList => 'Models you choose';
+
+  @override
+  String get pickStandInListHint => 'Tap to add the first one';
+
+  @override
+  String get pickStandInListMore =>
+      'They are tried in this order. They may cost more or less than the first one.';
 
   @override
   String get pickEffort => '思考';
@@ -8730,6 +8831,29 @@ class WordsJa extends Words {
 
   @override
   String get routinesRunning => '実行中';
+
+  @override
+  String get routinesReminders => 'Reminders';
+
+  @override
+  String get routinesRemindersWhy =>
+      'The phone shows these by itself, without an agent or a network. To get one, ask an agent, such as “Remind me at 9 to call Ana”.';
+
+  @override
+  String get routinesRemindersLate => 'They may come late';
+
+  @override
+  String get routinesRemindersLateText =>
+      'Allow “Alarms & reminders” for FlutterClaw, and they come to the minute';
+
+  @override
+  String routinesReminderDelete(String title) {
+    return 'Delete “$title”?';
+  }
+
+  @override
+  String get routinesReminderDeleteText =>
+      'This reminder will not come any more.';
 
   @override
   String routinesFacts(String first, String second) {
@@ -9699,6 +9823,12 @@ class WordsJa extends Words {
   String get routinesKindLeave => '場所を離れる';
 
   @override
+  String get routinesKindBoth => 'You arrive or leave';
+
+  @override
+  String get routinesKindAfter => 'Another routine is done';
+
+  @override
   String get routinesKindWebhook => 'プログラムが呼び出す';
 
   @override
@@ -9706,6 +9836,30 @@ class WordsJa extends Words {
 
   @override
   String get routinesPageMissing => 'example.com/news のように、ページのアドレスを入力してください。';
+
+  @override
+  String get routinesHomeSwitch => 'May open this address';
+
+  @override
+  String get routinesHomeWhy =>
+      'It is in your own network. This routine then opens it again and again, and no other address there.';
+
+  @override
+  String get routinesHomeMissing =>
+      'This address is in your own network. Turn this on, or type another address.';
+
+  @override
+  String get routinesAfterWhich => 'Runs after';
+
+  @override
+  String get routinesAfterChoose => 'Choose one';
+
+  @override
+  String get routinesAfterMissing =>
+      'Choose the routine that runs before this one.';
+
+  @override
+  String get routinesAfterNone => 'This agent has no other routine yet.';
 
   @override
   String get routinesFile => 'ファイル';
@@ -9784,6 +9938,14 @@ class WordsJa extends Words {
       '場所はスマートフォン自体が検知するため、バッテリーはあまり使いませんが、数分かかることがあります。FlutterClawが常に正確な位置情報を使える場合にのみ機能します。保存するときにスマートフォンが確認します。';
 
   @override
+  String get routinesCostSmallPlace =>
+      'Within 50 m, the phone often notices it late.';
+
+  @override
+  String get routinesCostAfter =>
+      'It runs when the other one ends well, and gets its answer. Up to 5 routines can follow one another.';
+
+  @override
   String get routinesCostCharger =>
       'バッテリーは使いません。アプリを閉じている間は、FlutterClawが次に動作したときに検知されます。';
 
@@ -9834,6 +9996,23 @@ class WordsJa extends Words {
 
   @override
   String get routinesOnLeaveSomewhere => 'ある場所を離れたとき';
+
+  @override
+  String routinesOnBoth(String place) {
+    return 'When you arrive or leave: $place';
+  }
+
+  @override
+  String get routinesOnBothSomewhere =>
+      'When you arrive at a place or leave it';
+
+  @override
+  String routinesOnAfter(String routine) {
+    return 'After “$routine”';
+  }
+
+  @override
+  String get routinesOnAfterAnother => 'After another routine';
 
   @override
   String get routinesOnCharger => 'スマートフォンの充電が始まったとき';
@@ -10760,6 +10939,175 @@ class WordsJa extends Words {
       'このスマートフォンから削除されます。キーがないと、サービスがエージェントを拒否することがあります。';
 
   @override
+  String get servicesUnreadable =>
+      'This can’t be read. Copy the whole part again, with all its braces.';
+
+  @override
+  String get servicesNoServer => 'There is no service in this text.';
+
+  @override
+  String get servicesOneCommand =>
+      'Only one command can be started, without signs such as | and &&.';
+
+  @override
+  String get servicesContainer =>
+      'This needs Docker, which a phone can’t run. Look in the help of the service for a command with npx or uvx.';
+
+  @override
+  String get servicesHeaders => 'Headers';
+
+  @override
+  String get servicesHeadersText =>
+      'What the service asks for besides a key. It stays in this phone’s secure storage, and only this service gets it.';
+
+  @override
+  String get servicesHeaderAdd => 'Add a header';
+
+  @override
+  String get servicesVariableAdd => 'Add a key or setting';
+
+  @override
+  String get servicesValueName =>
+      'Its name, exactly as the help of the service writes it.';
+
+  @override
+  String get servicesValueBadName =>
+      'This name can’t be used. Check how the help of the service writes it.';
+
+  @override
+  String servicesValueRemove(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get servicesEdit => 'Change service';
+
+  @override
+  String get servicesOther =>
+      'This is another service. The keys of the old one are deleted, and your agents ask again before they use the new tools.';
+
+  @override
+  String get servicesOnlyOne =>
+      'There are several services in this text. Paste only one here.';
+
+  @override
+  String get servicesInclude => 'Connect this service';
+
+  @override
+  String servicesAllConnect(int count) {
+    return 'Connect $count';
+  }
+
+  @override
+  String get servicesRun => 'What will run';
+
+  @override
+  String get servicesRunHere => 'A program on this phone';
+
+  @override
+  String servicesRunFrom(String registry) {
+    return 'It is downloaded from $registry';
+  }
+
+  @override
+  String servicesRunFromText(String package) {
+    return '$package. Anybody can publish there, so go on only if you trust it.';
+  }
+
+  @override
+  String servicesRunNeeds(String programs) {
+    return 'It needs $programs';
+  }
+
+  @override
+  String get servicesRunNeedsText => 'Installed in Linux if missing.';
+
+  @override
+  String get servicesRunCan => 'It can use the internet';
+
+  @override
+  String get servicesRunCannot =>
+      'It can’t see your apps, the files of your agents or other services.';
+
+  @override
+  String servicesRunFiles(String agent) {
+    return 'It can use the internet and the files of $agent';
+  }
+
+  @override
+  String get servicesAllow => 'Allow and start';
+
+  @override
+  String get servicesVariables => 'Keys and settings';
+
+  @override
+  String get servicesVariablesText =>
+      'What the program asks for. It stays in this phone’s secure storage, and only this program gets it.';
+
+  @override
+  String get servicesVariableMissing => 'No value yet';
+
+  @override
+  String get servicesNeedsConsent => 'Waits for you';
+
+  @override
+  String get servicesNeedsLinux => 'Needs Linux';
+
+  @override
+  String get servicesInstalling => 'Installing what it needs…';
+
+  @override
+  String get servicesStarting =>
+      'Starting. The first time can take some minutes.';
+
+  @override
+  String get servicesConsent => 'May this program run?';
+
+  @override
+  String get servicesConsentText =>
+      'It was brought over from elsewhere, or its command has changed. Nothing runs until you allow it.';
+
+  @override
+  String get servicesLinux => 'It needs Linux';
+
+  @override
+  String get servicesLinuxText =>
+      'The program runs in a small Linux system inside this app. Install it once for all services and agents.';
+
+  @override
+  String get servicesLinuxBroken =>
+      'Linux can’t start. Installing it again repairs it.';
+
+  @override
+  String get servicesLinuxCannot =>
+      'This phone can’t run Linux, so it can’t run this service. Services with a web address work.';
+
+  @override
+  String get servicesProgramFailed => 'The program doesn’t work';
+
+  @override
+  String get servicesFiles => 'Files it can use';
+
+  @override
+  String get servicesFilesNone => 'Only its own';
+
+  @override
+  String servicesFilesOf(String agent) {
+    return 'Those of $agent too';
+  }
+
+  @override
+  String servicesFilesText(String folder) {
+    return 'It can read, change and delete the files of this agent. It finds them in $folder.';
+  }
+
+  @override
+  String get servicesOutput => 'What the program wrote';
+
+  @override
+  String get servicesOutputEmpty => 'It has not written anything yet.';
+
+  @override
   String get servicesSearch => 'ウェブ検索';
 
   @override
@@ -11089,6 +11437,12 @@ class WordsJa extends Words {
   String get settingsNotifyRoutinesText => 'ルーティンの結果';
 
   @override
+  String get settingsNotifyReminders => 'Reminders';
+
+  @override
+  String get settingsNotifyRemindersText => 'What you wanted to be reminded of';
+
+  @override
   String get settingsNotifyProblems => '問題';
 
   @override
@@ -11163,6 +11517,13 @@ class WordsJa extends Words {
   String get settingsVoiceLanguage => '話す言語';
 
   @override
+  String get settingsVoiceSendDictated => 'Send what I dictate';
+
+  @override
+  String get settingsVoiceSendDictatedNote =>
+      'After three seconds of silence. Otherwise it waits in the message field, where you can correct it.';
+
+  @override
   String get settingsVoiceSameAsPhone => 'スマートフォンと同じ';
 
   @override
@@ -11170,6 +11531,12 @@ class WordsJa extends Words {
 
   @override
   String get settingsCallsBy => '通話に使うアカウント';
+
+  @override
+  String get settingsCallsModel => 'Model for calls';
+
+  @override
+  String get settingsCallsModelAutoText => 'The best one the account has';
 
   @override
   String get settingsCallsVoice => '通話の声';
@@ -11291,6 +11658,27 @@ class WordsJa extends Words {
 
   @override
   String get settingsPrivacyHideNote => '開いているアプリの一覧から、ほかの人にチャットを読まれなくなります。';
+
+  @override
+  String get settingsPrivacyPictures => 'Load pictures from the web';
+
+  @override
+  String get settingsPrivacyPicturesAlways => 'Always';
+
+  @override
+  String get settingsPrivacyPicturesAsk => 'Ask';
+
+  @override
+  String get settingsPrivacyPicturesAlwaysText =>
+      'You are only asked when an address could give away something private.';
+
+  @override
+  String get settingsPrivacyPicturesAskText =>
+      'One tap loads all pictures of an answer.';
+
+  @override
+  String get settingsPrivacyPicturesNote =>
+      'Agents can show pictures in their answers. The site a picture comes from learns that it was loaded.';
 
   @override
   String get settingsLockFace => 'Face IDを必要にする';
@@ -11981,6 +12369,13 @@ class WordsJa extends Words {
   String get settingsSetReachAlwaysMore => 'バッテリーをより多く使います';
 
   @override
+  String get settingsSetCheaper => 'Cheaper model on an almost empty battery';
+
+  @override
+  String get settingsSetCheaperText =>
+      'At 10 % and below, without a charger, a cheaper model answers messages and routines while nobody waits in the app. It has to be able to do the same.';
+
+  @override
   String get settingsSetReliability => 'エージェントへのつながりやすさ';
 
   @override
@@ -12040,6 +12435,11 @@ class WordsJa extends Words {
 
   @override
   String get talkWaits => '確認待ち';
+
+  @override
+  String talkOngoing(String agent) {
+    return 'Talking with $agent';
+  }
 
   @override
   String talkFiles(int count) {
@@ -12855,6 +13255,10 @@ class WordsJa extends Words {
   String get welcomeNoteRoutinesNeverRan => '旧バージョンでは一度も検知されなかったことを待っていました。';
 
   @override
+  String get welcomeNoteRoutinesHomePage =>
+      'They look at a device in your own network. Turn them on if they may open its address.';
+
+  @override
   String get welcomeNoteHeartbeat => 'ハートビートはルーティンになりました';
 
   @override
@@ -13033,10 +13437,11 @@ class WordsJa extends Words {
   String get welcomeNoteSignalAbout => '以前のチャットは引き続き読むことができます。';
 
   @override
-  String get welcomeNoteApple => 'このバージョンにはLinuxがありません';
+  String get welcomeNoteAppleLinux => 'Linux has to be installed again';
 
   @override
-  String get welcomeNoteAppleAbout => 'このデバイスでは、エージェントはコマンドを実行できなくなりました。';
+  String get welcomeNoteAppleLinuxAbout =>
+      'The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.';
 
   @override
   String get whenNow => 'たった今';

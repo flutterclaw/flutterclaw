@@ -17,8 +17,6 @@
   "accountsDefaultFailing": "{company}, tempat model bawaan Anda, terakhir kali menjawab dengan error.",
   "accountsFix": "Perbaiki",
   "accountsFallbacks": "Jika model tidak menjawab",
-  "accountsFallbacksNone": "Tambahkan model kedua, sebaiknya dari penyedia AI lain. Model itu menjawab saat yang pertama tidak bisa.",
-  "accountsFallbacksText": "Dicoba dari atas ke bawah.",
   "accountsFallbackAdd": "Tambah model pengganti",
   "accountsFallbackThere": "Model itu sudah dipakai di sini.",
   "accountsFallbackRemoved": "Model pengganti dihapus",

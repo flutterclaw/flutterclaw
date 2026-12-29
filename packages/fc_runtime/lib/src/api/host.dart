@@ -250,6 +250,9 @@ final class ShellOwner {
   /// Another machine that borrows this phone, with all of its agents.
   const ShellOwner.machine(String id) : name = 'machine:$id';
 
+  /// An MCP server that is a program of this phone.
+  const ShellOwner.service(String id) : name = 'service:$id';
+
   /// Different for an agent and a machine with the same id.
   final String name;
 
@@ -352,6 +355,11 @@ abstract interface class ShellExecutor {
     required CancelToken cancel,
     void Function(List<int> chunk)? onOutput,
   });
+
+  /// Ends everything that [owner] runs, also in the background, and deletes its
+  /// home and its temporary files. Can be repeated when it failed. A shell
+  /// where owners have no home of their own deletes nothing.
+  Future<void> forget(ShellOwner owner);
 }
 
 /// Reasons to keep the processor awake.
@@ -533,6 +541,7 @@ final class DeviceStatus {
     this.isMetered = false,
     this.isForeground = true,
     this.placeAccess = PlaceAccess.unsupported,
+    this.isInMainlandChina = false,
   });
 
   final String deviceName;
@@ -560,4 +569,8 @@ final class DeviceStatus {
 
   /// Whether [HostServices.places] can tell anything.
   final PlaceAccess placeAccess;
+
+  /// Whether the region of the phone, or of the account of its app store, is
+  /// mainland China. Companies without a license there are then not offered.
+  final bool isInMainlandChina;
 }

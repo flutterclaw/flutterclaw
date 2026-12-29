@@ -2,7 +2,7 @@ import 'package:fc_core/fc_core.dart';
 import 'package:logging/logging.dart';
 
 import 'mcp_catalog.dart';
-import 'mcp_connection.dart';
+import 'mcp_client.dart';
 import 'mcp_protocol.dart';
 import 'mcp_tool.dart';
 
@@ -14,7 +14,7 @@ const int _maxPages = 40;
 
 /// Asks a server for its tools, page by page.
 Future<StoredTools> listTools(
-  McpConnection client, {
+  McpClient client, {
   required String identity,
   required String name,
   required DateTime now,
@@ -50,5 +50,5 @@ Future<StoredTools> listTools(
     if (next == null || next == cursor || tools.length >= _maxTools) break;
     cursor = next;
   }
-  return StoredTools(url: identity, tools: tools, listedAt: now, ttl: ttl);
+  return StoredTools(identity: identity, tools: tools, listedAt: now, ttl: ttl);
 }

@@ -17,8 +17,6 @@
   "accountsDefaultFailing": "{company} ซึ่งให้บริการโมเดลเริ่มต้นของคุณ ตอบกลับครั้งล่าสุดด้วยข้อผิดพลาด",
   "accountsFix": "แก้ไข",
   "accountsFallbacks": "ถ้าโมเดลไม่ตอบ",
-  "accountsFallbacksNone": "เพิ่มโมเดลที่สอง ควรเป็นของผู้ให้บริการ AI รายอื่น โมเดลนั้นจะตอบเมื่อโมเดลแรกตอบไม่ได้",
-  "accountsFallbacksText": "ลองตามลำดับจากบนลงล่าง",
   "accountsFallbackAdd": "เพิ่มโมเดลทดแทน",
   "accountsFallbackThere": "ใช้โมเดลนั้นที่นี่อยู่แล้ว",
   "accountsFallbackRemoved": "เอาโมเดลทดแทนออกแล้ว",

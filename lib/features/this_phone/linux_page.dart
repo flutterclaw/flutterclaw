@@ -56,22 +56,18 @@ class _LinuxPageState extends ConsumerState<LinuxPage> with Acting<LinuxPage> {
   Widget build(BuildContext context) {
     final words = context.words;
     final state = ref.watch(linuxProvider).state.watch(context);
-    final isAndroid = ref.watch(factsProvider).isAndroid;
-    if (state is LinuxUnsupported || !isAndroid) {
-      final (title, text) = switch (state) {
-        _ when !isAndroid => (
-          words.phoneLinuxNotHere,
-          words.phoneLinuxNotHereWhy,
-        ),
-        _ => (words.phoneLinuxCannot, words.phoneLinuxCannotWhy),
-      };
+    if (state is LinuxUnsupported) {
       return FcPage(
         title: words.phoneLinux,
         grouped: true,
         slivers: [
           SliverFillRemaining(
             hasScrollBody: false,
-            child: FcEmpty(icon: FcIcon.terminal, title: title, text: text),
+            child: FcEmpty(
+              icon: FcIcon.terminal,
+              title: words.phoneLinuxCannot,
+              text: words.phoneLinuxCannotWhy,
+            ),
           ),
         ],
       );

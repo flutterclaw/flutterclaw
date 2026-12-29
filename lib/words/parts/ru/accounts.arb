@@ -17,8 +17,6 @@
   "accountsDefaultFailing": "{company}: последним ответом была ошибка. Это провайдер вашей модели по умолчанию.",
   "accountsFix": "Исправить",
   "accountsFallbacks": "Если она не отвечает",
-  "accountsFallbacksNone": "Добавьте вторую модель, лучше от другого провайдера ИИ. Она ответит, когда первая не сможет.",
-  "accountsFallbacksText": "Модели пробуются сверху вниз.",
   "accountsFallbackAdd": "Добавить запасную модель",
   "accountsFallbackThere": "Эта модель здесь уже используется.",
   "accountsFallbackRemoved": "Запасная модель убрана",

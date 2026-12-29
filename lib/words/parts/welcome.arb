@@ -138,6 +138,8 @@
   "@welcomeNoteRoutinesNoTask": {"description": "Why one or several routines are paused"},
   "welcomeNoteRoutinesNeverRan": "They waited for something that the old version never noticed.",
   "@welcomeNoteRoutinesNeverRan": {"description": "Why one or several routines are paused"},
+  "welcomeNoteRoutinesHomePage": "They look at a device in your own network. Turn them on if they may open its address.",
+  "@welcomeNoteRoutinesHomePage": {"description": "Why one or several routines are paused"},
   "welcomeNoteHeartbeat": "The heartbeat is a routine now",
   "@welcomeNoteHeartbeat": {"description": "The old version had a function called Heartbeat, with which the agent did something every now and then"},
   "welcomeNoteHeartbeatAbout": "It is paused until you turn it on.",
@@ -171,9 +173,9 @@
   "welcomeNoteChannel": "{channel} has to be linked again",
   "@welcomeNoteChannel": {"placeholders": {"channel": {"type": "String"}}},
   "welcomeNoteChannelAbout": "Tap here for the steps. The old chats are there to read.",
-  "welcomeNoteService": "The service {service} can’t be used any more",
+  "welcomeNoteService": "The service {service} waits for you",
   "@welcomeNoteService": {"placeholders": {"service": {"type": "String"}}},
-  "welcomeNoteServiceAbout": "It is a program, and this app can’t run it. Services with a web address work.",
+  "welcomeNoteServiceAbout": "It is a program. Open it, see what will run, and allow it.",
   "@welcomeNoteServiceAbout": {
     "description": "Below welcomeNoteService. “It” is the service"
   },
@@ -208,6 +210,8 @@
   "welcomeNoteBrowserAbout": "What the browser of your agents was signed in to was not moved.",
   "welcomeNoteSignal": "New Signal messages start new chats",
   "welcomeNoteSignalAbout": "The old chats are still there to read.",
-  "welcomeNoteApple": "Linux is not in this version",
-  "welcomeNoteAppleAbout": "Your agents can’t run commands on this device any more."
+  "welcomeNoteAppleLinux": "Linux has to be installed again",
+  "@welcomeNoteAppleLinux": {"description": "Title of a note on an iPhone whose old version had Linux"},
+  "welcomeNoteAppleLinuxAbout": "The old one could not move. Install the new one when your agents should run programs. The files from the old one move into it.",
+  "@welcomeNoteAppleLinuxAbout": {"description": "“One” is the Linux system in this app"}
 }

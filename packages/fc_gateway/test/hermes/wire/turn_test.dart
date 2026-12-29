@@ -28,6 +28,7 @@ const Map<String, Set<String>> _unknownHere = {
 const Map<String, Set<String>> _added = {
   'session.info:settings': {
     'context_length',
+    'context_summary_at',
     'execution_generation',
     'revision',
   },

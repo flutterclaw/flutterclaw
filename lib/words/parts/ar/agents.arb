@@ -119,8 +119,6 @@
   "agentsModelOwnMore": "اختر نموذجًا لهذا الوكيل وحده",
   "agentsModelNoAccount": "يحتاج {name} إلى حساب لدى مزوّد ذكاء اصطناعي.",
   "agentsFallbacks": "إذا لم يرد",
-  "agentsFallbacksNone": "بلا نموذج آخر، يتوقف {name} ويخبرك.",
-  "agentsFallbacksMore": "تُجرَّب بهذا الترتيب. قد تكون أغلى من الأول أو أرخص.",
   "agentsFallbackAdd": "إضافة نموذج",
   "agentsFallbackSame": "يستخدم هذا النموذج بالفعل.",
   "agentsFallbackRemoved": "تمت إزالة النموذج",

@@ -33,8 +33,6 @@ bool _runsWithoutNetwork(Kernel kernel, CronJob job) {
   };
   return [
     model,
-    ...agent.fallbacks,
-    if (agent.model == null && agent.fallbacks.isEmpty)
-      ...models.defaultFallbacks,
+    ...models.standInsOf(agent, model),
   ].any((model) => near.contains(model.provider));
 }

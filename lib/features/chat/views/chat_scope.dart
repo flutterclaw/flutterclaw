@@ -1,6 +1,7 @@
 import 'package:fc_client/fc_client.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../../app/state/preferences.dart' show PictureLoading;
 import '../chat_acts.dart';
 import '../lines/live_texts.dart';
 import '../lines/work_teller.dart';
@@ -14,6 +15,7 @@ class ChatScope extends InheritedWidget {
     required this.modelName,
     required this.teller,
     required this.texts,
+    required this.pictures,
     required super.child,
     super.key,
   });
@@ -25,6 +27,9 @@ class ChatScope extends InheritedWidget {
   final WorkTeller teller;
   final LiveTexts texts;
 
+  /// Those from the web that need nobody's word.
+  final PictureLoading pictures;
+
   static ChatScope of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ChatScope>()!;
 
@@ -34,5 +39,6 @@ class ChatScope extends InheritedWidget {
       oldWidget.agent != agent ||
       oldWidget.info != info ||
       oldWidget.modelName != modelName ||
+      oldWidget.pictures != pictures ||
       oldWidget.teller != teller;
 }

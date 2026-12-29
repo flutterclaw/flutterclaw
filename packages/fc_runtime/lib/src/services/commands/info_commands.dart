@@ -7,6 +7,8 @@ import '../../api/principal.dart';
 import '../../api/session.dart';
 import '../../kernel/ports.dart';
 import '../shared/text.dart';
+import 'context_command.dart';
+import 'device_commands.dart';
 import 'model_commands.dart';
 import 'slash_command.dart';
 
@@ -37,15 +39,19 @@ List<SlashCommand> infoCommands(Phrases say) => [
       category: 'Info',
       aliases: ['ctx'],
     ),
-    (call) async => CommandReply(contextLine(call)),
+    (call) async => CommandReply(contextParts(call)),
   ),
   SlashCommand(
     CommandInfo(
       name: 'agents',
-      description: say('Show which chats and helpers are at work'),
+      description: say(
+        'Show which chats and helpers are at work, or change the agent',
+      ),
+      arguments: say('[name]'),
       category: 'Info',
       aliases: ['tasks'],
       needsOwner: true,
+      isForMessengerOwner: true,
     ),
     _agents,
   ),
@@ -177,6 +183,13 @@ String? _cost(double? usd, Phrases say) => usd == null
       });
 
 Future<CommandOutcome> _agents(CommandCall call) async {
+  if (call.arguments.isNotEmpty) {
+    // Also `/agents switch Maria`.
+    return chooseAgent(
+      call,
+      name: call.verb == 'switch' && call.rest.isNotEmpty ? call.rest : null,
+    );
+  }
   final kernel = call.kernel;
   final lines = <String>[
     for (final session in kernel.sessions.active)

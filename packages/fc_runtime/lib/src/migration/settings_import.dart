@@ -1,7 +1,11 @@
+import 'dart:convert';
+
 import 'package:fc_core/fc_core.dart';
 
 import '../mcp/mcp_names.dart';
+import '../mcp/mcp_server_check.dart';
 import '../mcp/mcp_settings.dart';
+import '../mcp/mcp_words.dart';
 import '../services/models/provider_settings.dart';
 import '../services/shared/names.dart';
 import '../services/skills/skill_hub_account.dart';
@@ -42,16 +46,26 @@ final class SettingsImport {
     }
   }
 
-  /// The voice of calls. Version 1 always wrote one down, so only a name that is
-  /// not the usual one was chosen, and it offered one that no model has.
+  /// The model and the voice of calls. Version 1 always wrote a voice down, so
+  /// only a name that is not the usual one was chosen, and it offered one that no
+  /// model has.
   Future<void> _calls() async {
-    final voice = _config.json
-        .object('agents')
-        ?.object('defaults')
-        ?.text('live_voice_name');
-    if (voice == null || const {'Puck', 'Shimmer'}.contains(voice)) return;
-    if (!RegExp(r'^[A-Z][a-z]{2,20}$').hasMatch(voice)) return;
-    settings['voice_call'] = {'voice': voice};
+    final old = _config.json.object('agents')?.object('defaults');
+    final voice = old?.text('live_voice_name');
+    final hasVoice =
+        voice != null &&
+        !const {'Puck', 'Shimmer'}.contains(voice) &&
+        RegExp(r'^[A-Z][a-z]{2,20}$').hasMatch(voice);
+    // The models version 1 offered. It wrote one down only when it was chosen.
+    final model = switch (old?.text('live_voice_model_id')?.split('/').last) {
+      final id? when id == 'gemini-3.1-flash-live-preview' => id,
+      // Google renamed it.
+      'gemini-2.5-flash-preview-native-audio-dialog' =>
+        'gemini-2.5-flash-native-audio-preview-12-2025',
+      _ => null,
+    };
+    if (!hasVoice && model == null) return;
+    settings['voice_call'] = {'model': ?model, if (hasVoice) 'voice': voice};
   }
 
   /// The gateway takes no key with fewer characters: it could be guessed.
@@ -92,33 +106,29 @@ final class SettingsImport {
   Future<void> _servers() async {
     final servers = <String, Object?>{};
     for (final server in _config.json.objects('mcp_servers')) {
-      final url = _addressOf(server);
-      final given = server.text('name') ?? url?.host ?? 'server';
-      final transport = server.str('transport_type') ?? 'http';
-      if (transport == 'stdio' || url == null) {
-        _journal.note(
-          transport == 'stdio'
-              ? MigrationNoticeKind.mcpServerUnsupported
-              : MigrationNoticeKind.mcpServerOff,
-          {'server': given, if (transport != 'stdio') 'reason': 'address'},
-        );
+      if (server.str('transport_type') == 'stdio') {
+        _program(server, servers);
         continue;
       }
-      final name = uniqueId(
-        idFromName(given, fallback: 'server'),
-        servers.containsKey,
-      );
-      _toolPrefixes.add((
-        prefix:
-            'mcp_${given.toLowerCase().replaceAll(RegExp('[^a-z0-9]'), '_')}_',
-        server: name,
-      ));
+      final url = _addressOf(server);
+      final given = server.text('name') ?? url?.host ?? 'server';
+      if (url == null) {
+        _journal.note(MigrationNoticeKind.mcpServerOff, {
+          'server': given,
+          'reason': 'address',
+        });
+        continue;
+      }
+      final name = _nameOf(given, servers);
       final headers = server.object('headers') ?? const {};
       final token = await _tokenOf(server, headers, name);
       final others = {
         for (final MapEntry(:key, :value) in headers.entries)
-          if (value is String && _bearerIn(key, value) == null) key: value,
+          if (_bearerIn(key, value) == null) key.toLowerCase(): '$value',
       };
+      final canSend = others.entries.every(
+        (header) => isHeader(header.key, header.value),
+      );
       // Without encryption nobody outside the home network may get a key.
       final isSafe =
           url.isScheme('https') ||
@@ -126,7 +136,7 @@ final class SettingsImport {
           token == null && others.isEmpty;
       final isClean = !SecretTransfer.isIn('$url');
       final wasOn = server.boolean('enabled') ?? true;
-      final isOn = wasOn && isSafe && isClean;
+      final isOn = wasOn && isSafe && isClean && canSend;
       servers[name] = {
         'url': '${isClean ? url : url.replace(query: '')}'.replaceFirst(
           RegExp(r'\?$'),
@@ -135,13 +145,17 @@ final class SettingsImport {
         'enabled': isOn,
       };
       if (isOn) mcpServers++;
-      if (token != null) _secrets.keep('mcp_token_$name', token);
-      if (others.isNotEmpty) {
-        _secrets.keep('mcp_headers_$name', canonicalJson(others));
-      }
-      if (token != null || others.isNotEmpty) {
-        // Ties them to the server, as the runtime does.
+      if (token != null) {
+        _secrets.keep('mcp_token_$name', token);
+        // Ties it to the server, as the runtime does.
         _home.meta.write('app.mcp.origin.$name', originOfServer(url));
+      }
+      if (others.isNotEmpty && canSend) {
+        _secrets.keep(McpSettings.headersSecretOf(name), jsonEncode(others));
+        _home.meta.write(
+          'app.${McpSettings.headersKeyOf(name)}',
+          McpSettings.headersNote(url, others.keys),
+        );
       }
       if (wasOn && !isOn) {
         _journal.note(MigrationNoticeKind.mcpServerOff, {
@@ -151,6 +165,53 @@ final class SettingsImport {
       }
     }
     if (servers.isNotEmpty) settings['mcp_servers'] = servers;
+  }
+
+  String _nameOf(String given, Map<String, Object?> taken) {
+    final name = uniqueId(
+      idFromName(given, fallback: 'server'),
+      taken.containsKey,
+    );
+    _toolPrefixes.add((
+      prefix:
+          'mcp_${given.toLowerCase().replaceAll(RegExp('[^a-z0-9]'), '_')}_',
+      server: name,
+    ));
+    return name;
+  }
+
+  /// A server that is a program. Version 1 could not run one, and let agents add
+  /// them as well, so the user has not agreed to it yet: it waits for that.
+  void _program(JsonMap server, Map<String, Object?> servers) {
+    final command = server.text('command');
+    // One without a command never was anything.
+    if (command == null) return;
+    final given = server.text('name') ?? command.split('/').last;
+    final name = _nameOf(given, servers);
+    final (:arguments, :values) = withoutSecrets(
+      [for (final argument in server.list('args')) '$argument'],
+      {
+        for (final MapEntry(:key, :value)
+            in (server.object('env') ?? const {}).entries)
+          if (isVariableName(key)) key: '$value',
+      },
+    );
+    final isOn = server.boolean('enabled') ?? true;
+    final program = {
+      'command': command,
+      'args': arguments,
+      'env': {
+        for (final MapEntry(:key, :value) in values.entries)
+          key: value.isEmpty ? '' : '\${$key}',
+      },
+    };
+    servers[name] = {...program, 'enabled': isOn};
+    final (:key, :value, :origin) = waitingProgram(program, values);
+    _secrets.keep('$key$name', value);
+    _home.meta.write('app.mcp.origin.$name', origin);
+    if (!isOn) return;
+    mcpServers++;
+    _journal.note(MigrationNoticeKind.mcpServerAsks, {'server': name});
   }
 
   static Uri? _addressOf(JsonMap server) {

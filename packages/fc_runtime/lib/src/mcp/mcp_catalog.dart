@@ -11,13 +11,14 @@ import 'mcp_tool.dart';
 /// restart without waiting for the network.
 final class StoredTools {
   const StoredTools({
-    required this.url,
+    required this.identity,
     required this.tools,
     required this.listedAt,
     required this.ttl,
   });
 
-  final String url;
+  /// `McpSettings.identityOf` the server that has them.
+  final String identity;
   final List<McpToolDefinition> tools;
   final DateTime listedAt;
 
@@ -39,23 +40,23 @@ final class McpCatalog {
   final Kernel _kernel;
   final Map<String, StoredTools> _cache = {};
 
-  /// The known tools of [server] at [url]; null when they were never listed.
-  /// Those of another address are not used.
-  StoredTools? of(String server, Uri url) {
+  /// The known tools of [server]; null when they were never listed. Those of
+  /// another address or program are not used.
+  StoredTools? of(String server, String identity) {
     final known = _cache[server] ?? _read(server);
-    if (known == null || known.url != '$url') return null;
+    if (known == null || known.identity != identity) return null;
     return _cache[server] = known;
   }
 
   /// Returns whether the list differs from the one before.
   bool save(String server, StoredTools tools) {
-    final before = of(server, Uri.parse(tools.url));
+    final before = of(server, tools.identity);
     _cache[server] = tools;
     final definitions = [for (final tool in tools.tools) tool.json];
     _kernel.storage.write(
       '$_prefix$server',
       jsonEncode({
-        'url': tools.url,
+        'url': tools.identity,
         'listed_at': tools.listedAt.toIso8601String(),
         'ttl_ms': tools.ttl.inMilliseconds,
         'tools': definitions,
@@ -71,7 +72,7 @@ final class McpCatalog {
     final known = _cache[server];
     if (known == null) return;
     _cache[server] = StoredTools(
-      url: known.url,
+      identity: known.identity,
       tools: known.tools,
       listedAt: known.listedAt,
       ttl: const Duration(microseconds: -1),
@@ -90,7 +91,7 @@ final class McpCatalog {
     final listedAt = DateTime.tryParse(json?.str('listed_at') ?? '');
     if (json == null || listedAt == null) return null;
     return StoredTools(
-      url: json.str('url') ?? '',
+      identity: json.str('url') ?? '',
       tools: [
         for (final tool in json.objects('tools')) McpToolDefinition(tool),
       ],

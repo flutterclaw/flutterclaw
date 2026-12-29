@@ -119,8 +119,6 @@
   "agentsModelOwnMore": "Выбрать модель только для этого агента",
   "agentsModelNoAccount": "{name}: нужен аккаунт у провайдера ИИ.",
   "agentsFallbacks": "Если она не отвечает",
-  "agentsFallbacksNone": "Если другой модели нет, {name} прекращает работу и сообщает вам.",
-  "agentsFallbacksMore": "Модели пробуются в этом порядке. Они могут стоить дороже или дешевле первой.",
   "agentsFallbackAdd": "Добавить модель",
   "agentsFallbackSame": "Эта модель уже используется.",
   "agentsFallbackRemoved": "Модель убрана",

@@ -5,6 +5,7 @@ import '../../foundation/icons.dart';
 import '../../foundation/large_text.dart';
 import '../../foundation/palette.dart';
 import '../../foundation/theme.dart';
+import '../button.dart';
 import '../fields/code_field.dart';
 import '../fields/field_core.dart';
 import '../fields/text_field_apple.dart';
@@ -191,6 +192,7 @@ class FcFieldRow extends StatelessWidget {
     this.autofocus = false,
     this.enabled = true,
     this.pasteButton = false,
+    this.trailing,
     this.inputFormatters,
     this.textCapitalization = TextCapitalization.none,
     this.isValue = false,
@@ -220,6 +222,9 @@ class FcFieldRow extends StatelessWidget {
   /// Offers to paste while the field is empty.
   final bool pasteButton;
 
+  /// Something to do with the whole row, such as taking it away.
+  final FcIconButton? trailing;
+
   final List<TextInputFormatter>? inputFormatters;
   final TextCapitalization textCapitalization;
 
@@ -241,6 +246,7 @@ class FcFieldRow extends StatelessWidget {
     secret: secret,
     enabled: enabled,
     pasteButton: pasteButton,
+    trailing: trailing,
     isOneLine: secret || (maxLines ?? lines) == 1,
     onChanged: onChanged,
     formatters: inputFormatters,

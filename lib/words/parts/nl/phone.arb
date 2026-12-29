@@ -203,8 +203,6 @@
   "phoneLinuxRemoveAsk": "Linux verwijderen?",
   "phoneLinuxRemoveWhy": "Agents kunnen geen programma’s meer draaien. Wat ze hebben geïnstalleerd en wat ze alleen in Linux bewaren, wordt verwijderd. De bestanden op hun pagina’s blijven.",
   "phoneLinuxFilesStay": "De bestanden op de pagina’s van je agents horen er niet bij.",
-  "phoneLinuxNotHere": "Niet op iPhone en iPad",
-  "phoneLinuxNotHereWhy": "iOS laat apps geen andere programma’s draaien. Je agents werken ook zonder met bestanden, het web en al het andere.",
   "phoneLinuxCannot": "Niet op deze telefoon",
   "phoneLinuxCannotWhy": "Deze telefoon kan het niet draaien. Je agents werken ook zonder met bestanden, het web en al het andere."
 }

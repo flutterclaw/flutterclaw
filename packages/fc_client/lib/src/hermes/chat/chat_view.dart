@@ -100,6 +100,7 @@ final class ChatView {
       effort: chosen?.effort ?? facts.effort,
       contextUsed: facts.contextUsed,
       contextLimit: facts.contextLimit,
+      contextSummaryAt: facts.contextSummaryAt,
       isRunning: facts.isRunning,
       runningSince: facts.runningSince,
       isReadOnly: originOf(facts.source) == ChatOrigin.helper,
@@ -117,6 +118,7 @@ final class ChatView {
       a.effort == b.effort &&
       a.contextUsed == b.contextUsed &&
       a.contextLimit == b.contextLimit &&
+      a.contextSummaryAt == b.contextSummaryAt &&
       a.isRunning == b.isRunning &&
       a.runningSince == b.runningSince &&
       a.isReadOnly == b.isReadOnly &&

@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import '../../app/navigation/app_navigator.dart';
 import '../../app/parts/mark.dart';
 import '../../app/parts/phone_gate.dart';
+import '../../app/parts/stand_ins.dart';
 import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
 import '../../local/this_phone.dart';
@@ -180,13 +181,22 @@ class _Fallbacks extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final words = context.words;
     final accounts = ref.watch(thisPhoneProvider).accounts;
-    final fallbacks = models.fallbacks;
-    return FcSection(
+    final fallbacks = models.fallbacks ?? const <ModelRef>[];
+    void decide(List<ModelRef>? chosen) => unawaited(
+      saveModels(
+        context,
+        accounts,
+        (now) => now.fallingBack(chosen),
+        done: words.accountsFallbacksSaved,
+      ),
+    );
+    return StandInSection(
       header: words.accountsFallbacks,
-      footer: fallbacks.isEmpty
-          ? words.accountsFallbacksNone
-          : words.accountsFallbacksText,
-      children: [
+      models: models.fallbacks,
+      addLabel: words.accountsFallbackAdd,
+      onAuto: () => decide(null),
+      onNever: () => decide(const []),
+      rows: [
         for (final (index, model) in fallbacks.indexed)
           _FallbackRow(
             key: ValueKey(model),
@@ -195,32 +205,24 @@ class _Fallbacks extends ConsumerWidget {
             isFirst: index == 0,
             isLast: index == fallbacks.length - 1,
           ),
-        FcButtonRow(
-          label: words.accountsFallbackAdd,
-          icon: FcIcon.add,
-          onPressed: () => unawaited(
-            chooseModel(
-              context,
-              ref,
-              chosen: null,
-              onChosen: (model) {
-                final now = accounts.models.value;
-                if (identical(now.withFallback(model), now)) {
-                  showFcNotice(context, words.accountsFallbackThere);
-                  return;
-                }
-                unawaited(
-                  saveModels(
-                    context,
-                    accounts,
-                    (now) => now.withFallback(model),
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
       ],
+      onAdd: () => unawaited(
+        chooseModel(
+          context,
+          ref,
+          chosen: null,
+          onChosen: (model) {
+            final now = accounts.models.value;
+            if (identical(now.withFallback(model), now)) {
+              showFcNotice(context, words.accountsFallbackThere);
+              return;
+            }
+            unawaited(
+              saveModels(context, accounts, (now) => now.withFallback(model)),
+            );
+          },
+        ),
+      ),
     );
   }
 }
@@ -332,22 +334,37 @@ class _AccountRow extends ConsumerWidget {
 }
 
 /// A few well-known marks, for a page that has nothing else to show yet.
-class _Companies extends StatelessWidget {
+class _Companies extends ConsumerWidget {
   const _Companies();
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: Wrap(
-      spacing: FcSpace.x3,
-      children: [
-        for (final (id, name) in const [
-          ('openrouter', 'OpenRouter'),
-          ('anthropic', 'Anthropic'),
-          ('openai', 'OpenAI'),
-          ('gemini', 'Google'),
-        ])
-          Mark.provider(id, name: name, size: FcSpace.x12),
-      ],
-    ),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isInChina = ref
+        .watch(thisPhoneProvider)
+        .accounts
+        .isInMainlandChina
+        .watch(context);
+    return ExcludeSemantics(
+      child: Wrap(
+        spacing: FcSpace.x3,
+        children: [
+          for (final (id, name)
+              in isInChina
+                  ? const [
+                      ('openrouter', 'OpenRouter'),
+                      ('deepseek', 'DeepSeek'),
+                      ('groq', 'Groq'),
+                      ('ollama', 'Ollama'),
+                    ]
+                  : const [
+                      ('openrouter', 'OpenRouter'),
+                      ('anthropic', 'Anthropic'),
+                      ('openai', 'OpenAI'),
+                      ('gemini', 'Google'),
+                    ])
+            Mark.provider(id, name: name, size: FcSpace.x12),
+        ],
+      ),
+    );
+  }
 }

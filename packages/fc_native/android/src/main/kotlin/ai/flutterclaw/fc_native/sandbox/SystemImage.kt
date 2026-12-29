@@ -8,7 +8,10 @@ internal class SystemImage(
     /** Changes with the archive and with [PACKAGES]. */
     val version: String,
     val archive: RemoteFile,
-    /** What the packages add to the size of [archive], measured when the version was chosen. */
+    /**
+     * What the packages add to the size of [archive], with those that `apk` adds by itself such as
+     * `python3-pycache-pyc0`. Measured when the version was chosen.
+     */
     private val packagesSize: Long,
 ) {
     val downloadSize get() = archive.size + packagesSize
@@ -37,19 +40,19 @@ internal class SystemImage(
                     "aarch64",
                     4_048_131,
                     "ec3045bc27d4fdb0a6f4405f7f8a71058477832225c03f853f062e949d442964",
-                    22_466_320,
+                    27_131_055,
                 )
                 "armeabi-v7a" -> image(
                     "armv7",
                     3_198_979,
                     "8613f913a130001b88e2477f6c032da5c170eb7854aff9a5f3e25c6225235469",
-                    20_653_698,
+                    25_318_389,
                 )
                 "x86_64" -> image(
                     "x86_64",
                     3_722_961,
                     "b1382140c8e6c1b83d2aa7a1e2f1ea96d049110e9e75f79ea64af63ec0fa5a53",
-                    22_520_801,
+                    27_185_674,
                 )
                 else -> null
             }

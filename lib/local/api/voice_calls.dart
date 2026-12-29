@@ -20,6 +20,9 @@ abstract interface class VoiceCalls {
 
   Future<void> choose(CallChoice choice);
 
+  /// The [CallModel.id] of one of [CallSetup.models]. Null for the best one.
+  Future<void> chooseModel(String? id);
+
   /// Null leaves it to the company.
   Future<void> chooseVoice(String? name);
 
@@ -63,10 +66,15 @@ extension type const CallChoice(String id) {
   static const CallChoice never = CallChoice('off');
 }
 
+/// A model that can hold calls, at the account [provider].
+typedef CallModel = ({String provider, String id, String name});
+
 final class CallSetup {
   const CallSetup({
     this.chosen = CallChoice.automatic,
     this.providers = const [],
+    this.models = const [],
+    this.model,
     this.voices = const [],
     this.voice,
   });
@@ -75,6 +83,13 @@ final class CallSetup {
 
   /// Ids of the connected accounts that can hold calls.
   final List<String> providers;
+
+  /// What there is to choose from with [chosen], best first.
+  final List<CallModel> models;
+
+  /// The [CallModel.id] of the chosen one, which need not be one of [models].
+  /// Null for the best one.
+  final String? model;
 
   /// Names of the voices to choose from.
   final List<String> voices;
@@ -87,10 +102,18 @@ final class CallSetup {
       other is CallSetup &&
       other.chosen == chosen &&
       other.providers.join(' ') == providers.join(' ') &&
+      other.models.join(' ') == models.join(' ') &&
+      other.model == model &&
       other.voices.join(' ') == voices.join(' ') &&
       other.voice == voice;
 
   @override
-  int get hashCode =>
-      Object.hash(chosen, providers.join(' '), voices.join(' '), voice);
+  int get hashCode => Object.hash(
+    chosen,
+    providers.join(' '),
+    models.join(' '),
+    model,
+    voices.join(' '),
+    voice,
+  );
 }

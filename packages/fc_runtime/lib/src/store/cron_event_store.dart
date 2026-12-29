@@ -127,6 +127,15 @@ VALUES (?, ?, ?, ?, ?, ?, ?)''',
       ) >
       0;
 
+  /// When [headline] happened last for [jobId].
+  DateTime? lastTime(String jobId, String headline) => _db
+      .selectOne(
+        'SELECT MAX(happened_at) AS at FROM cron_events '
+        'WHERE job_id = ? AND headline = ?',
+        [jobId, headline],
+      )
+      ?.timeOrNull('at');
+
   int waitingCount(String jobId) => _db
       .selectOne(
         'SELECT COUNT(*) AS count FROM cron_events '

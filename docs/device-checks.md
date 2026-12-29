@@ -134,6 +134,19 @@ Repeat 28 and 29 with the oldest iPhone there is.
 46. Turn off pictures for a tab and open a page with many: none appears, and the text does. Tell a map a place: it shows it, and
     the phone asks for no permission.
 
+These are about Linux on an iPhone, with the oldest one there is and with a new one:
+
+- Install it under *Server*, *Linux*, once with the app in front and once leaving the app as soon as the first percents show. The
+  second time it goes on behind other apps, or when the app is opened again, and ends with *Alpine* and its version.
+- Let an agent write a Python script and run it, install a program with `apk add`, and work with a file of its workspace. The
+  files page shows what the command wrote.
+- Let an agent start `sleep 600` in the background and go to the home screen for ten minutes. The app is not ended by iOS, and the
+  next command works.
+- Open a camera and a large game while a command runs. The app may be ended, but Linux still starts afterwards.
+- Update from version 1 with something in its Linux. "What moved in" says that Linux has to be installed again. After that
+  `ls ~/flutterclaw-1` shows the old files.
+- Look at *Battery* in the settings after a day on which nobody used Linux. Nothing of it shows.
+
 ## Only Android
 
 47. Open the camera, the photo picker, the file chooser and the share sheet, each from an agent and from the chat, with "Don't keep
@@ -294,18 +307,26 @@ Nobody has tried these on an iPhone yet. Set up an account and Telegram or Whats
     two pause the call and a tap goes on; the others do not end it. After *End* the light of the microphone is off and the
     notice of the service is gone.
 80. Talk for longer than fifteen minutes. The call goes on without repeating anything.
+81. Make a call small with the arrow and with the back gesture, on an iPhone with a Dynamic Island, on an iPad and on Android with two
+    columns. The strip covers neither the island nor a button, stays while pages, sheets and the keyboard come and go, and does not
+    jump when the bars of iOS 26 change. Speak: the words grow in the chat and are there once. Write a flight number: the
+    agent takes it up. Take a photo and choose one from the composer: the call goes on. With a screen reader the
+    strip is read first and does not talk into the conversation.
+82. The same without a live call, by dictation and reading aloud: what you write is answered aloud.
+83. *Voice*, *Send what I dictate*: dictate with pauses of two and of four seconds, on both platforms. Only the second one sends. On a
+    phone that comes from version 1 the switch is on.
 
 ## Work above other apps
 
-81. Android, with *Display over other apps* allowed and the accessibility service off: give an agent a task of some minutes and go to
+84. Android, with *Display over other apps* allowed and the accessibility service off: give an agent a task of some minutes and go to
     another app. After four seconds the pill is at the edge, its steps change, and what lies beside it can be touched and typed
     into. Drag it down and to the other side, tap it (the chat opens), go back, swipe it away. The next task has one again, where it
     was dragged to. At the end there is a tick.
-82. The same with only the accessibility service on. Lock the phone meanwhile, with a code and with a swipe: nothing is above the
+85. The same with only the accessibility service on. Lock the phone meanwhile, with a code and with a swipe: nothing is above the
     lock screen, and the pill is back after unlocking. Take a call, turn the phone, unfold it, change to dark and to the largest letters.
-83. Let an agent use another app: the pill is gone while the bar is there. Let it ask something that has to be written. Touch the
+86. Let an agent use another app: the pill is gone while the bar is there. Let it ask something that has to be written. Touch the
     field: the keyboard comes and does not cover it, also when the bar was at the bottom. Send the answer; the agent goes on and
     the app has the keyboard again. Once more, and put the keyboard away with *Back* instead.
-84. TalkBack: the pill is one element with the step, a double tap opens the chat, and its menu has *Hide for this task* and *Move to
+87. TalkBack: the pill is one element with the step, a double tap opens the chat, and its menu has *Hide for this task* and *Move to
     the other side*.
-85. Open the permanent notification up: address, connections and since when. On the lock screen it has only the first line.
+88. Open the permanent notification up: address, connections and since when. On the lock screen it has only the first line.

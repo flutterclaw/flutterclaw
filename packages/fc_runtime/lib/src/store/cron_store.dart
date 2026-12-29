@@ -246,6 +246,13 @@ VALUES (?, ?, ?, ?, ?, 'running', ?, ?)''',
       row.time('started_at'),
   ];
 
+  /// How many routines set each other off before the run [id].
+  int depthOf(String id) =>
+      _db
+          .selectOne('SELECT depth FROM cron_runs WHERE id = ?', [id])
+          ?.integer('depth') ??
+      0;
+
   /// The runs of agent [agentId] that were going on at [at], with how many
   /// routines had set each other off before them.
   List<({String jobId, int depth})> runsAt(String agentId, DateTime at) => [

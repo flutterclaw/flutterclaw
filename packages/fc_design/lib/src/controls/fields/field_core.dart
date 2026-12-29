@@ -40,6 +40,7 @@ class FieldCore extends StatefulWidget {
     this.secret = false,
     this.enabled = true,
     this.pasteButton = false,
+    this.trailing,
     this.clearButton = false,
     this.isOneLine = true,
     this.onChanged,
@@ -52,6 +53,9 @@ class FieldCore extends StatefulWidget {
   final bool secret;
   final bool enabled;
   final bool pasteButton;
+
+  /// Stands behind the other tools.
+  final Widget? trailing;
   final bool clearButton;
 
   /// It takes no line breaks, also when it is higher than one line.
@@ -182,6 +186,7 @@ class _FieldCoreState extends State<FieldCore> {
               quiet: true,
               onPressed: _clear,
             ),
+          ?widget.trailing,
         ],
       ),
     );

@@ -24,7 +24,7 @@ Future<List<String>> peekAt(
   final connection = McpConnection(
     url: url,
     http: http,
-    credential: () async => null,
+    credentials: () async => const {},
     appVersion: kernel.identity.version,
     onToolsChanged: () {},
     reach: const PublicReach(),

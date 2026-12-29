@@ -153,6 +153,8 @@ JsonMap completePayload(
     'text': text,
     'content': text,
     if (turn.reasoning.isNotEmpty) 'reasoning': turn.reasoning,
+    // Ours: what else is shown needs the user's word.
+    if (turn.pictures.isNotEmpty) 'pictures': turn.pictures,
     // Clients leave the text where they show it already.
     if (turn.repeatsSegment && text.isNotEmpty) ...{
       'response_previewed': true,
@@ -165,6 +167,8 @@ JsonMap completePayload(
       TurnStatus.error => 'failed',
     },
     'status': turn.status.name,
+    // Ours: the answer did not come to be as usual.
+    'answered': ?turn.notes?.toJson(),
     if (failure != null) ...{
       'error': trouble,
       'error_surface': errorSurface(
@@ -175,6 +179,7 @@ JsonMap completePayload(
       'failure_reason': failureCode(failure.failure),
       if (failure.partialText.isNotEmpty) 'partial': true,
     },
+    'runtime_footer': ?standInLine(turn.standIn, say),
     'usage': usage,
     'persisted_turn': {
       'row_ids': turn.messageIds,

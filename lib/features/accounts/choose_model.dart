@@ -56,7 +56,7 @@ Future<void> saveModels(
   final undo = context.words.appUndo;
   final saved = await attempt(
     stays,
-    () => accounts.setDefault(model, fallbacks: next.fallbacks),
+    () => saveDefaults(accounts, model, next.fallbacks),
   );
   if (!saved || done == null || !stays.mounted) return;
   final previous = before.model;
@@ -72,10 +72,21 @@ Future<void> saveModels(
             unawaited(
               attempt(
                 stays,
-                () =>
-                    accounts.setDefault(previous, fallbacks: before.fallbacks),
+                () => saveDefaults(accounts, previous, before.fallbacks),
               ),
             );
           },
   );
+}
+
+/// Saves both, also that the user has not decided about [fallbacks].
+Future<void> saveDefaults(
+  Accounts accounts,
+  ModelRef model,
+  List<ModelRef>? fallbacks,
+) async {
+  await accounts.setDefault(model, fallbacks: fallbacks);
+  if (fallbacks == null && accounts.models.value.fallbacks != null) {
+    await accounts.setFallbacks(null);
+  }
 }

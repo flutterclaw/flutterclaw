@@ -1,5 +1,6 @@
 import 'package:fc_llm/fc_llm.dart' show LlmFailure, ModelRef;
 
+import '../../app/parts/stand_ins.dart';
 import '../../local/this_phone.dart';
 import 'companies.dart';
 
@@ -98,9 +99,10 @@ final class Losses {
     List<AgentProfile> agents, {
     required this.hasOther,
   }) : isDefault = models.model?.provider == providerId,
-       fallbacks = models.fallbacks
-           .where((ref) => ref.provider == providerId)
-           .length,
+       fallbacks = [
+         for (final ref in models.fallbacks ?? const <ModelRef>[])
+           if (ref.provider == providerId) ref,
+       ].length,
        agents = [
          for (final agent in agents)
            if (agent.model?.provider == providerId) agent.name,
@@ -118,47 +120,43 @@ final class Losses {
 }
 
 /// The default and its fallbacks as they are after a change. A model is never
-/// both, and never twice.
+/// both, and never twice. Whoever has not decided about the fallbacks still has
+/// not when the default changes.
 extension DefaultChanges on DefaultModels {
   /// With [next] as the default model.
-  DefaultModels using(ModelRef next) => DefaultModels(
-    model: next,
-    fallbacks: [
-      for (final ref in fallbacks)
-        if (ref != next) ref,
-    ],
-  );
+  DefaultModels using(ModelRef next) => _with(next, _without(next));
 
   /// With the fallback [next] as the default, and the default in its place.
-  DefaultModels promoting(ModelRef next) => DefaultModels(
-    model: next,
-    fallbacks: [
-      for (final ref in fallbacks)
-        if (ref != next) ref else ?model,
-    ],
-  );
+  DefaultModels promoting(ModelRef next) => _with(next, [
+    for (final ref in fallbacks ?? const <ModelRef>[])
+      if (ref != next) ref else ?model,
+  ]);
 
   /// With [next] tried last, unless it is tried already.
   DefaultModels withFallback(ModelRef next) =>
-      next == model || fallbacks.contains(next)
+      next == model || (fallbacks?.contains(next) ?? false)
       ? this
-      : DefaultModels(model: model, fallbacks: [...fallbacks, next]);
+      : _with(model, [...?fallbacks, next]);
 
-  DefaultModels without(ModelRef gone) => DefaultModels(
-    model: model,
-    fallbacks: [
-      for (final ref in fallbacks)
-        if (ref != gone) ref,
-    ],
-  );
+  /// Without the last one, the user has not decided any more.
+  DefaultModels without(ModelRef gone) => _with(model, _without(gone));
 
   /// With [ref] one place earlier or later among the fallbacks.
   DefaultModels shifted(ModelRef ref, int by) {
-    final from = fallbacks.indexOf(ref);
+    final next = [...?fallbacks];
+    final from = next.indexOf(ref);
     final to = from + by;
-    if (from < 0 || to < 0 || to >= fallbacks.length) return this;
-    final next = [...fallbacks];
+    if (from < 0 || to < 0 || to >= next.length) return this;
     next.insert(to, next.removeAt(from));
-    return DefaultModels(model: model, fallbacks: next);
+    return _with(model, next);
   }
+
+  /// With another decision about the fallbacks.
+  DefaultModels fallingBack(List<ModelRef>? fallbacks) =>
+      _with(model, fallbacks);
+
+  List<ModelRef>? _without(ModelRef gone) => fallbacksWithout(fallbacks, gone);
+
+  static DefaultModels _with(ModelRef? model, List<ModelRef>? fallbacks) =>
+      DefaultModels(model: model, fallbacks: fallbacks);
 }

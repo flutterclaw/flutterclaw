@@ -531,6 +531,11 @@ abstract class SystemHostApi {
 
   NativeInfo info();
 
+  /// The country of the account of the app store, as three letters such as
+  /// `CHN`. Null where the store does not say, and on Android.
+  @async
+  String? storeCountry();
+
   NativeStatus status();
 
   NativeResources resources();

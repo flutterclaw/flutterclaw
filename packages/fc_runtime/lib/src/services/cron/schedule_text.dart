@@ -167,6 +167,7 @@ String describeSchedule(
   CronSchedule schedule,
   Phrases say, {
   String? phoneZone,
+  String? Function(String jobId)? nameOf,
 }) => switch (schedule) {
   RunOnce(:final at) => say('Once: {time}', {
     'time': say.moment(wallClock(at, zoneOrUtc(phoneZone))),
@@ -176,6 +177,6 @@ String describeSchedule(
   }),
   RunOnCron(:final expression, :final timeZone?) => '$expression ($timeZone)',
   RunOnCron(:final expression) => expression,
-  RunWhen(:final trigger) => describeTrigger(trigger, say),
+  RunWhen(:final trigger) => describeTrigger(trigger, say, nameOf: nameOf),
   RunByHand() => say('Only when somebody starts it'),
 };
