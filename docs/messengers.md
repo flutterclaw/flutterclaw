@@ -32,6 +32,9 @@ is me**.
 **Unlink this phone** ends the connection, and so does removing the device in WhatsApp. A backup or a new phone does
 not take the link along. Link it again there.
 
+If you come from version 1, WhatsApp goes on by itself. If it asks you to link again, WhatsApp no longer accepts the
+old link. A phone that had already moved to version 2 is asked whether to go on with it.
+
 ## Telegram
 
 1. In Telegram, open `@BotFather`, send `/newbot` and answer its two questions.

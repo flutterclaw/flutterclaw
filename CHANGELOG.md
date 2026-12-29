@@ -75,8 +75,8 @@ FlutterClaw has been rewritten. The agent, the gateway, the channels and every s
 
 ### Coming from version 1
 
-Agents, chats, memory, accounts, channels, skills and routines move the first time version 2 starts. The old data is not changed
-and can be deleted later. [migration.md](https://github.com/flutterclaw/flutterclaw/blob/master/docs/architecture/migration.md) lists what becomes what.
+Agents, chats, memory, accounts, channels, skills and routines move the first time version 2 starts. The link to WhatsApp
+goes on if WhatsApp still accepts it. The old data is not changed and can be deleted later. [migration.md](https://github.com/flutterclaw/flutterclaw/blob/master/docs/architecture/migration.md) lists what becomes what.
 
 Shortcuts on iOS that open the `callbackUrl` of version 1 at the end no longer need that step. Remove it.
 

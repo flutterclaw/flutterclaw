@@ -1,8 +1,9 @@
 # Migration from version 1
 
-Version 1 kept its data in `<documents>/flutterclaw`. Version 2 builds a new data
-directory next to it, in `<application support>/flutterclaw`, and never changes the
-old one. An update that goes wrong therefore loses nothing.
+Version 1 kept its data in `<documents>/flutterclaw`, and the link to WhatsApp beside it in
+`<documents>/whatsapp-auth`. Version 2 builds a new data directory in
+`<application support>/flutterclaw` and never changes the old data. An update that goes
+wrong therefore loses nothing.
 
 ## Steps
 
@@ -42,6 +43,41 @@ Two things need the user, so "What moved in" does not only tell them:
   well until there is an answer, even if that is "none of these".
 - Routines that ran every day and now run only on the days in their schedule are named,
   and a tap opens them.
+
+## WhatsApp
+
+After the update WhatsApp goes on by itself, as long as WhatsApp still accepts the link. If
+it does not, the page of WhatsApp says **Link again**, and nothing else is lost.
+
+The migration turns `channels.whatsapp` on when there is a link with the account that the
+phone signed (`creds.json`). The number of the user stays the only one the agent hears
+(`mode` `self`), unless version 1 was set up with a number of its own. Then an empty list of
+people, which let everybody in, becomes "ask me", as for the other messengers.
+
+The keys are not moved by the migration, because their store needs a key from the keychain.
+The agent does it at its next start, before it opens WhatsApp, in one transaction:
+
+| Version 1 | Store of WhatsApp |
+|---|---|
+| `creds.json`: keys of the device, what the phone signed, push name, routing | The link |
+| `pre-key-<id>.json`, signed prekey | Prekeys, with those WhatsApp has already |
+| `identity-*.json`, `signalIdentities` | Identities |
+| `session-*.json` with a complete state | Sessions |
+| `sender-*.json` | Sender keys of groups |
+| `lidToPn`, `pnToLid`, privacy tokens | Who is who, and the tokens |
+
+A session that is incomplete, and keys of messages that arrived out of order, are left
+behind. The next message of that person cannot be read; WhatsApp is asked for it again, and
+it comes with a new session. Files that are too large, links and damaged files are skipped,
+and without the keys of the device there is no link to take.
+
+A phone that moved in before this version could take the link over is not changed
+without asking: weeks have passed. The inbox and the page of WhatsApp offer to go on with
+the old link, or to leave it.
+
+The files of version 1 have private keys in the clear. They are deleted once the link works
+with its new store. Until then they count as data of version 1 on the page about storage,
+which says before deleting them that WhatsApp may have to be linked again.
 
 ## Time and space
 
@@ -83,7 +119,6 @@ copied. No more than one line of a transcript is in memory at a time.
   the app and none of their code worked.
 - Automation rules, watchers and geofences: they could be created only by the agent
   and could not be seen or removed.
-- The link to WhatsApp. The phone is linked again, in a minute. Its conversations stay readable.
 - The connection of old Signal conversations to new messages: version 1 knew people by
   their number, Signal and version 2 by an id. The conversations stay readable.
 - Perplexity as a search service.

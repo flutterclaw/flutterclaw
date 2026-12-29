@@ -80,6 +80,8 @@ last, and both phones do them at the same time.
 
 25. Update from version 1 on a phone that is nearly full. *Start without the old data* works, the page about storage offers the
     old data, and with enough space it comes over.
+    With WhatsApp linked in version 1, a message in your chat with yourself is answered after the update without linking
+    again, and then the page about storage no longer counts the old keys.
 26. Bring a backup of the system (Google or iCloud) to another phone. The app starts and asks for the accounts again.
 27. *Delete everything* while an agent works, on Android with Linux installed. Welcome appears, and the app can be set up again
     without closing it.

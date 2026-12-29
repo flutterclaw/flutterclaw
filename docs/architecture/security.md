@@ -123,12 +123,18 @@ else, and it marks nothing as read and reacts to nobody, so no mistake above it 
 name of the user. Whoever writes in that chat holds the phone of the user, so linking makes the
 account an owner. With `number`, WhatsApp is a messenger like the others.
 
-The keys of the link are in `whatsapp.db`, encrypted with a key from the keychain. An old
-copy, or a second phone with the same one, would use a key of the ratchet twice. So neither the
-backup that the app makes nor that of Android has them. A backup of iOS has the file, which
-another phone cannot read, because the key in the keychain never leaves this one. An iPhone
-that is restored from its own backup may read an old copy: unlink it and link it again there. They are deleted when the user unlinks the phone, also when WhatsApp cannot be
-reached. While the phone is locked and the keychain is closed the channel waits.
+The keys of the link are in `whatsapp/whatsapp.db`, encrypted with a key from the keychain
+that never leaves this phone. An old copy, or a second phone with the same keys, would use a
+key of the ratchet twice. So no backup has them: the backup that the app makes leaves the
+directory and the key out and keeps both when it is brought back, Android does not copy the
+directory, and iOS marks it as not to be backed up. They are deleted when the user unlinks
+the phone, also when WhatsApp cannot be reached. While the phone is locked and the keychain
+is closed the channel waits.
+
+Version 1 kept the keys of the same link in the clear, in `<documents>/whatsapp-auth`. That
+directory is deleted once the link works from the new store, or with the data of version 1,
+after a question ([migration.md](migration.md#whatsapp)). Until then iOS does not back it up
+either, and Android never did.
 
 ## The gateway
 

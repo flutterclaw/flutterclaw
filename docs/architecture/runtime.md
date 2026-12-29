@@ -10,7 +10,7 @@ contracts themselves are documented in `packages/fc_runtime/lib/src/api`.
   config.json                 settings, never secrets
   state.db                    sessions, messages, prompts, jobs, deliveries, usage
   gateway.db                  signed-in clients and access keys (fc_gateway)
-  whatsapp.db                 the link to WhatsApp and its keys (fc_whatsapp)
+  whatsapp/whatsapp.db        the link to WhatsApp and its keys (fc_whatsapp), in no backup
   media/<ab>/<sha256>         attachments, stored once per content
   spill/<session>/<call>.txt  tool results too long for the model, kept for a day
   cache/                      model catalog, models of own servers, skill hub; safe to delete
