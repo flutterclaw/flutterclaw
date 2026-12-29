@@ -57,6 +57,21 @@ final class QuietConversation implements WaConversation {
   }) => throw UnimplementedError();
 
   @override
+  Future<void> edit(
+    WaChatId chat,
+    String id,
+    String text, {
+    required CancelToken cancel,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> revoke(
+    WaChatId chat,
+    String id, {
+    required CancelToken cancel,
+  }) => throw UnimplementedError();
+
+  @override
   Future<void> showTyping(WaChatId chat, {bool isRecording = false}) =>
       throw UnimplementedError();
 

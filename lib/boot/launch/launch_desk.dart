@@ -9,6 +9,7 @@ import '../../app/navigation/app_navigator.dart';
 import '../../app/state/joined_drafts.dart';
 import '../../app/state/preferences.dart';
 import '../../device/camera/temp_files.dart';
+import '../../device/error_kind.dart';
 import 'agent_finder.dart';
 import 'kept_share.dart';
 import 'link_reader.dart';
@@ -97,7 +98,7 @@ final class LaunchDesk {
           await Future.any([_unlocked(), _closed.future]);
           if (!_closed.isCompleted) await wish();
         } on Exception catch (error, stack) {
-          _log.warning('Not opened: ${error.runtimeType}', null, stack);
+          _log.warning('Not opened: ${kindOf(error)}', null, stack);
         }
       });
 

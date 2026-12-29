@@ -304,6 +304,21 @@ final class LinkedWhatsApp implements WhatsAppClient {
   }) => _conversation.react(message, emoji, cancel: cancel);
 
   @override
+  Future<void> edit(
+    WaChatId chat,
+    String id,
+    String text, {
+    required CancelToken cancel,
+  }) => _conversation.edit(chat, id, text, cancel: cancel);
+
+  @override
+  Future<void> revoke(
+    WaChatId chat,
+    String id, {
+    required CancelToken cancel,
+  }) => _conversation.revoke(chat, id, cancel: cancel);
+
+  @override
   Future<void> showTyping(WaChatId chat, {bool isRecording = false}) =>
       _conversation.showTyping(chat, isRecording: isRecording);
 

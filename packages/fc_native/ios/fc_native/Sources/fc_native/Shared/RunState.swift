@@ -5,6 +5,9 @@ public struct RunState: Codable, Hashable, Sendable {
   public enum Phase: String, Codable, Sendable {
     case working, needsYou, done, failed
 
+    /// No run, but the agents of the phone, which answer while the app is not on the screen.
+    case answering
+
     public var isOver: Bool { self == .done || self == .failed }
   }
 

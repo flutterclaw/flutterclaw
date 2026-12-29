@@ -43,7 +43,7 @@ a price of another kind: whoever runs it may use what you write. The free plan o
 call.
 
 The app also fetches the public list of models from models.dev, skills from clawhub.ai or GitHub when you look for one, and on Android,
-in the edition with Linux, the system image from alpinelinux.org. When WhatsApp says that the app is too old for it,
+when you install Linux, the system image from alpinelinux.org. When WhatsApp says that the app is too old for it,
 the app looks up the present version at web.whatsapp.com. These requests say nothing about you except the address of your
 connection. On Android, the code that reads QR codes comes from Google (ML Kit) and may send figures about its own performance to
 Google, never the pictures.
@@ -68,7 +68,13 @@ and an agent can add an entry, such as your weight, when you ask for it.
 
 Where you are is used all the time only for routines that wait for a place, and only if you make one: the system tells the app when
 you come or go. The places stay on the phone. The model learns that you arrived or left and the name you gave the place, when the
-routine runs. On Android only the edition from GitHub can do this.
+routine runs.
+
+On Android agents can use other apps for you, once you have turned on the accessibility service of FlutterClaw in the settings of the
+phone. An agent then sees the texts and pictures of the apps that you allow it, while it works there, and they go to the AI provider
+like the rest of the chat. It never gets passwords, and no banking or password app. The notifications of other apps are read only if you
+have turned that on in the settings too, and which apps are on the phone only when an agent needs one of them. Nothing of this is kept
+outside of the chat.
 
 ## People who write to your agents
 

@@ -162,8 +162,8 @@ final List<SettingField> settingFields = settingFieldsIn(configSchema);
 List<SettingField> settingFieldsIn(Map<String, Object?> schema) =>
     List.unmodifiable(_fieldsOf(schema));
 
-/// Those that do something on this phone: iOS lets no app decide when it can be
-/// reached.
+/// Those that do something on this phone: an iPhone that can be reached never
+/// sleeps, so there is nothing to choose about how well.
 Iterable<SettingField> settingFieldsFor({
   required bool isAndroid,
   List<SettingField>? fields,
@@ -171,10 +171,7 @@ Iterable<SettingField> settingFieldsFor({
   final all = fields ?? settingFields;
   return isAndroid
       ? all
-      : all.where(
-          (field) =>
-              !const {'energy.mode', 'energy.reliability'}.contains(field.path),
-        );
+      : all.where((field) => field.path != 'energy.reliability');
 }
 
 Iterable<SettingField> _fieldsOf(Map<String, Object?> schema) sync* {

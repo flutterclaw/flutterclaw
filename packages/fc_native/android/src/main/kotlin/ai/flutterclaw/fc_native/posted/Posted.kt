@@ -39,7 +39,11 @@ import kotlinx.coroutines.withTimeoutOrNull
  * The system wakes a connected listener for every notification of every app. It is therefore
  * connected only while somebody listens or asks. Main thread only.
  */
-internal class Posted(private val context: Context, private val main: Handler) : PostedHostApi {
+internal class Posted(
+    private val context: Context,
+    private val main: Handler,
+    private val mayOpenApps: () -> Boolean,
+) : PostedHostApi {
     private val outbox: EventOutbox<PostedEvent> = EventOutbox(keepsUnheard = false, onListening = ::listening)
     private val component = ComponentName(context, PostedListener::class.java)
     private val switch = AccessSwitch(context, component)
@@ -48,18 +52,8 @@ internal class Posted(private val context: Context, private val main: Handler) :
 
     override fun events() = outbox.events
 
-    /** Only some editions of the app declare the service. */
-    private val isIncluded by lazy {
-        try {
-            context.packageManager.getServiceInfo(component, PackageManager.MATCH_DISABLED_COMPONENTS)
-            true
-        } catch (_: PackageManager.NameNotFoundException) {
-            false
-        }
-    }
-
     override fun access(): PostedAccess {
-        if (!isIncluded) return PostedAccess.UNSUPPORTED
+        if (!switch.exists) return PostedAccess.UNSUPPORTED
         val allowed = Settings.Secure.getString(context.contentResolver, ALLOWED_LISTENERS).orEmpty()
         if (allowed.split(':').any { ComponentName.unflattenFromString(it) == component }) {
             RestrictedSettings.rememberOpened(context)
@@ -69,7 +63,7 @@ internal class Posted(private val context: Context, private val main: Handler) :
     }
 
     override fun openAccessSettings() {
-        if (!isIncluded) throw Failures.unsupported("This edition cannot read notifications of other apps")
+        if (!switch.exists) throw Failures.unsupported("This app cannot read notifications of other apps")
         val list = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
         val details = if (Build.VERSION.SDK_INT < 30) list else {
             Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(
@@ -99,6 +93,10 @@ internal class Posted(private val context: Context, private val main: Handler) :
     override suspend fun open(key: String) {
         val target = find(key).notification.contentIntent
             ?: throw Failures.unsupported("The notification opens nothing")
+        // Android would drop it without a word.
+        if (Build.VERSION.SDK_INT >= 29 && target.showsPage && !mayOpenApps()) {
+            throw Failures.background("Only a visible app may open another one")
+        }
         send(target)
     }
 
@@ -119,6 +117,9 @@ internal class Posted(private val context: Context, private val main: Handler) :
         if (Build.VERSION.SDK_INT >= 28) RemoteInput.setResultsSource(intent, RemoteInput.SOURCE_FREE_FORM_INPUT)
         send(action.actionIntent, intent)
     }
+
+    /** Before Android 12 nobody can tell, and hardly any notification does something else. */
+    private val PendingIntent.showsPage get() = Build.VERSION.SDK_INT < 31 || isActivity
 
     private fun send(target: PendingIntent, extras: Intent? = null) = try {
         val options = if (Build.VERSION.SDK_INT < 34) null else {
@@ -145,7 +146,8 @@ internal class Posted(private val context: Context, private val main: Handler) :
         val waiting = connecting ?: CompletableDeferred<PostedListener>().also { connecting = it }
         connect()
         return withTimeoutOrNull(CONNECT_MILLIS) { waiting.await() }
-            ?: throw Failures.failed("The system does not connect the listener")
+            // The access itself still says that it is on, so both can be told apart.
+            ?: throw NativeError("off", "The system does not connect the listener")
     }
 
     private fun listening(isListening: Boolean) {

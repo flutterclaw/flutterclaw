@@ -15,6 +15,8 @@ import '../people/people_news.dart';
 import '../people/trust_tokens.dart';
 import '../people/wa_line.dart';
 import '../proto/message.dart';
+import '../proto/message_context.dart';
+import '../proto/message_control.dart';
 import '../store/link_store.dart';
 import '../store/whatsapp_db.dart';
 import '../wire/address.dart';
@@ -143,6 +145,26 @@ final class Talk {
       _line,
       _memory.recent,
     ).reaction(key, emoji, chat: chat, usesLid: usesLid);
+    await _deliver(newWaMessageId(), chat, message, cancel);
+  }
+
+  /// Replaces the text of the message [id] of this device, or takes it back for
+  /// everybody when [text] is null.
+  Future<void> change(
+    WaAddress chat,
+    String id,
+    String? text,
+    CancelToken cancel,
+  ) async {
+    final message = Message(
+      protocol: ProtocolPart(
+        kind: text == null ? ProtocolKind.revoke : ProtocolKind.edit,
+        // Nothing but messages of the account can be named with this.
+        key: MessageKey(chat: chat.jid, isFromMe: true, id: id),
+        editedMessage: text == null ? null : Message(text: text).toBytes(),
+        at: text == null ? null : _line.clock.now().millisecondsSinceEpoch,
+      ),
+    );
     await _deliver(newWaMessageId(), chat, message, cancel);
   }
 

@@ -13,7 +13,6 @@ final Logger _log = Logger('app.life');
 /// are in [ordersFor].
 final class AppLife {
   AppLife({
-    required this._isAndroid,
     required this._isVisible,
     required this._isServed,
     required this._isBusy,
@@ -31,7 +30,6 @@ final class AppLife {
   /// half a minute.
   static const Duration patience = Duration(seconds: 20);
 
-  final bool _isAndroid;
   final Live<bool> _isVisible;
   final Live<bool> _isServed;
   final Live<bool> _isBusy;
@@ -55,7 +53,6 @@ final class AppLife {
 
   LifeOrders get orders => ordersFor(
     LifeFacts(
-      isAndroid: _isAndroid,
       isVisible: _isVisible.value,
       isServed: _isServed.value,
       isBusy: _isBusy.value,

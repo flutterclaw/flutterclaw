@@ -83,6 +83,9 @@ internal class SystemApi(
         native.windowFlags.keepsAwake = on
     }
 
+    /** The service of Android needs no sound. */
+    override fun setSoundUse(use: NativeSoundUse) = Unit
+
     override fun setScreenDimmed(on: Boolean) {
         native.windowFlags.isDimmed = on
     }

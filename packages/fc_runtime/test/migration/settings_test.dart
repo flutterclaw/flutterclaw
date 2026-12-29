@@ -264,6 +264,42 @@ void main() {
     );
   });
 
+  test('a first conversation that was not finished goes on', () async {
+    final phone = UpdatedPhone();
+    phone.legacy
+      ..config({
+        'agent_profiles': [
+          for (final id in ['ana', 'ben', 'cleo'])
+            {'id': id, 'name': id, 'workspace_path': 'agents/$id'},
+        ],
+        'active_agent_id': 'ana',
+      })
+      ..write('agents/ana/BOOTSTRAP.md', '# Bootstrap\n\nHello.\n')
+      ..write('agents/ben/BOOTSTRAP.md', ' \n')
+      ..write('agents/cleo/SOUL.md', 'You are Cleo.')
+      ..transcript('webchat:ana').user('Hi');
+    final runtime = await phone.update();
+    expect(
+      {for (final agent in runtime.agents.all) agent.name: agent.isNew},
+      {'ana': true, 'ben': false, 'cleo': false},
+    );
+
+    await runtime.models.connect('fake', apiKey: 'test-key');
+    phone.model.says('Where were we?');
+    final end = runtime.events.firstWhere((event) => event is TurnCompleted);
+    final admission = await runtime.prompts.beginFirstConversation(
+      runtime.agents.defaultAgent.id,
+    );
+    await end;
+    expect(transcriptOf(runtime, admission!.sessionId), [
+      'assistant: Where were we?',
+    ]);
+    expect(
+      phone.model.requests.single.messages.single.text,
+      contains('never finished getting to know each other'),
+    );
+  });
+
   test('of two agents with the same id the first one has the chats', () async {
     final phone = UpdatedPhone();
     phone.legacy

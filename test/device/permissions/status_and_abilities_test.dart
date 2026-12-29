@@ -1,10 +1,12 @@
 import 'package:device_calendar_plus/device_calendar_plus.dart';
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_native/fc_native.dart';
+import 'package:fc_native/testing.dart';
 import 'package:fc_phone/fc_phone.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_contacts/flutter_contacts.dart' as book;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/device/body/health_store.dart';
 import 'package:flutterclaw/device/permissions/abilities.dart';
 import 'package:flutterclaw/device/permissions/guard.dart';
 import 'package:flutterclaw/device/permissions/plugin_permissions.dart';
@@ -14,7 +16,6 @@ import 'package:geolocator/geolocator.dart';
 NativeInfo _info({
   String osVersion = '17.5',
   int apiLevel = 0,
-  String flavor = 'ios',
   bool sandbox = false,
   bool screen = false,
 }) => NativeInfo(
@@ -27,7 +28,6 @@ NativeInfo _info({
   appVersion: '2.0.0',
   buildNumber: '7',
   packageName: 'ai.flutterclaw',
-  flavor: flavor,
   hasSandbox: sandbox,
   hasScreenControl: screen,
   hasLiveRuns: false,
@@ -85,12 +85,12 @@ void main() {
       contains(PhoneAbility.alarms),
     );
 
-    final full = abilitiesOf(
-      _info(apiLevel: 34, flavor: 'full', sandbox: true, screen: true),
+    final all = abilitiesOf(
+      _info(apiLevel: 34, sandbox: true, screen: true),
       isAndroid: true,
     );
     expect(
-      full,
+      all,
       containsAll([
         PhoneAbility.apps,
         PhoneAbility.screen,
@@ -99,15 +99,46 @@ void main() {
         PhoneAbility.health,
       ]),
     );
-    final old = abilitiesOf(
-      _info(apiLevel: 26, flavor: 'play'),
-      isAndroid: true,
-    );
+    final old = abilitiesOf(_info(apiLevel: 26), isAndroid: true);
     expect(old, isNot(contains(PhoneAbility.health)));
-    expect(old, isNot(contains(PhoneAbility.notifications)));
+    expect(old, contains(PhoneAbility.notifications));
     // Opening an app is no more than what the user could do as well.
     expect(old, contains(PhoneAbility.apps));
     expect(old, isNot(contains(PhoneAbility.screen)));
+  });
+
+  test('an iPad does not offer what it lacks', () async {
+    final device = FakeDevice()..allowed = DevicePermission.unsupported;
+    Future<Set<PhoneAbility>> lacking({
+      bool isAndroid = false,
+      Future<bool> Function()? hasHealth,
+    }) => lackingHere(
+      isAndroid: isAndroid,
+      device: device,
+      hasHealth: hasHealth ?? () async => false,
+    );
+    expect(await lacking(), {PhoneAbility.health, PhoneAbility.motion});
+    expect(await lacking(isAndroid: true), isEmpty);
+    device.allowed = DevicePermission.notDetermined;
+    expect(await lacking(hasHealth: () async => true), isEmpty);
+    // Nobody knows, so using it tells.
+    expect(
+      await lacking(hasHealth: () async => throw MissingPluginException()),
+      isEmpty,
+    );
+  });
+
+  test('HealthKit is asked for over the channel of health', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    const channel = MethodChannel('flutter_health');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          ..setMockMethodCallHandler(
+            channel,
+            (call) async => call.method != 'checkIfHealthDataAvailable',
+          );
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    expect(await hasHealthKit(), isFalse);
   });
 
   test(

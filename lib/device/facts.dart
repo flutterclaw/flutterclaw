@@ -6,6 +6,8 @@ import 'package:fc_native/fc_native.dart';
 import 'package:fc_phone/fc_phone.dart';
 import 'package:logging/logging.dart';
 
+import 'error_kind.dart';
+
 final _log = Logger('phone.facts');
 
 final _idForm = RegExp(r'^[0-9a-f]{32}$');
@@ -22,7 +24,7 @@ Future<String> installationId(Directory directory, {Random? random}) async {
       if (_idForm.hasMatch(stored)) return stored;
     }
   } on IOException catch (error) {
-    _log.warning('reading the id: ${error.runtimeType}');
+    _log.warning('reading the id: ${kindOf(error)}');
   } on FormatException {
     _log.warning('the stored id is not text');
   }
@@ -38,7 +40,7 @@ Future<String> installationId(Directory directory, {Random? random}) async {
     await next.rename(file.path);
   } on IOException catch (error) {
     // The id lasts until the app ends, and the next start tries again.
-    _log.warning('storing the id: ${error.runtimeType}');
+    _log.warning('storing the id: ${kindOf(error)}');
   }
   return id;
 }
@@ -59,7 +61,6 @@ Future<NativeInfo> infoOf(NativeSystem system) async {
       appVersion: '',
       buildNumber: '',
       packageName: '',
-      flavor: '',
       hasSandbox: false,
       hasScreenControl: false,
       hasLiveRuns: false,

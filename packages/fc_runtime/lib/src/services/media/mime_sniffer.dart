@@ -12,8 +12,10 @@ String sniffMimeType(
   required String name,
 }) {
   final found = _bySignature(head);
-  final claimed = declared.split(';').first.trim().toLowerCase();
   final byName = _byExtension[_extensionOf(name)];
+  final said = declared.split(';').first.trim().toLowerCase();
+  // Nobody knew better, so the name says it.
+  final claimed = said.isEmpty || said == _anything ? byName ?? said : said;
   if (found == 'application/zip') {
     // Office documents are ZIP archives; their name tells which one.
     return byName != null && _zipBased.contains(byName) ? byName : found!;
@@ -35,12 +37,12 @@ String sniffMimeType(
           ? _isText(head)
           : true);
   if (_isMimeType.hasMatch(claimed) &&
-      claimed != 'application/octet-stream' &&
+      claimed != _anything &&
       isPossible(claimed)) {
     return claimed;
   }
   if (byName != null && isPossible(byName)) return byName;
-  return _isText(head) ? 'text/plain' : 'application/octet-stream';
+  return _isText(head) ? 'text/plain' : _anything;
 }
 
 String? _bySignature(Uint8List head) {
@@ -90,6 +92,7 @@ bool _isText(Uint8List head) =>
     !head.any((byte) => byte < 0x20 && byte != 9 && byte != 10 && byte != 13);
 
 final RegExp _isMedia = RegExp('^(?:image|audio|video)/');
+const String _anything = 'application/octet-stream';
 const String _svg = 'image/svg+xml';
 
 final RegExp _isMimeType = RegExp(r'^[a-z]+/[a-z0-9][a-z0-9.+-]*$');
@@ -135,4 +138,20 @@ const Map<String, String> _byExtension = {
   'odt': 'application/vnd.oasis.opendocument.text',
   'ods': 'application/vnd.oasis.opendocument.spreadsheet',
   'amr': 'audio/amr',
+  'mp3': 'audio/mpeg',
+  'm4a': 'audio/mp4',
+  'aac': 'audio/aac',
+  'wav': 'audio/wav',
+  'flac': 'audio/flac',
+  'ogg': 'audio/ogg',
+  'oga': 'audio/ogg',
+  'opus': 'audio/ogg',
+  'weba': 'audio/webm',
+  'mp4': 'video/mp4',
+  'm4v': 'video/mp4',
+  'mov': 'video/quicktime',
+  'webm': 'video/webm',
+  '3gp': 'video/3gpp',
+  'mkv': 'video/x-matroska',
+  'heic': 'image/heic',
 };

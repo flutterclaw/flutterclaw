@@ -82,7 +82,7 @@ final class PhoneScreenControl implements ScreenControl {
       case native.ScreenAccess.unsupported:
         throw const PhoneUnavailable(
           Obstacle.unsupported,
-          'This edition of FlutterClaw cannot control the screen.',
+          'This phone cannot control the screen.',
         );
       case native.ScreenAccess.off:
         throw const PhoneUnavailable(
@@ -302,38 +302,48 @@ final class PhoneScreenControl implements ScreenControl {
     return result;
   }
 
-  static Future<T> _guarded<T>(Future<T> Function() call) => guard(
-    'control the screen',
-    () async {
-      try {
-        return await call();
-      } on NativeException catch (error) {
-        throw switch (error.code) {
-          NativeErrorCode.locked => const PhoneUnavailable(
-            Obstacle.needsScreen,
-            'The phone is locked. Nothing can be done in other apps until the '
-            'user unlocks it. For errands while nobody is there, the user has '
-            'to turn on "Wake the screen" on the page "Use other apps" of '
-            'FlutterClaw, and the phone must have no lock, or one that is '
-            'only a swipe.',
-          ),
-          NativeErrorCode.protected => const PhoneFailed(
-            'Agents cannot see or touch this app or this field. When the '
-            'user has just answered in FlutterClaw, it is in front now: open '
-            'your app again.',
-          ),
-          NativeErrorCode.stopped => _stopped,
-          NativeErrorCode.notFound => _elsewhere,
-          _ => error,
-        };
-      }
-    },
-  );
+  Future<T> _guarded<T>(
+    Future<T> Function() call,
+  ) => guard('control the screen', () async {
+    try {
+      return await call();
+    } on NativeException catch (error) {
+      throw switch (error.code) {
+        NativeErrorCode.locked => const PhoneUnavailable(
+          Obstacle.needsScreen,
+          'The phone is locked. Nothing can be done in other apps until the '
+          'user unlocks it. For errands while nobody is there, the user has '
+          'to turn on "Wake the screen" on the page "Use other apps" of '
+          'FlutterClaw, and the phone must have no lock, or one that is '
+          'only a swipe.',
+        ),
+        NativeErrorCode.protected => const PhoneFailed(
+          'Agents cannot see or touch this app or this field. When the '
+          'user has just answered in FlutterClaw, it is in front now: open '
+          'your app again.',
+        ),
+        NativeErrorCode.stopped => _stopped,
+        // Off for the native half also means that Android does not connect it.
+        NativeErrorCode.off
+            when await _screen.access() == native.ScreenAccess.on =>
+          _notConnected,
+        NativeErrorCode.notFound => _elsewhere,
+        _ => error,
+      };
+    }
+  });
 
   static const PhoneFailed _elsewhere = PhoneFailed(
     'The screen has changed: another app or a question of the system is in '
     'front, or the element is gone. Nothing was touched. Look at the screen '
     'again.',
+  );
+
+  static const PhoneUnavailable _notConnected = PhoneUnavailable(
+    Obstacle.switchedOff,
+    'Screen control is on, but Android has not started it. Try again in a '
+    'minute. If that does not help, the user has to switch FlutterClaw off '
+    'and on again in the settings of the phone, under Accessibility.',
   );
 
   static const PhoneUnavailable _stopped = PhoneUnavailable(

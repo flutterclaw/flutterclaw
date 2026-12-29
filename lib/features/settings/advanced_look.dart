@@ -128,7 +128,7 @@ final class SettingLook {
       place: SettingPlace.phone,
       title: words.settingsSetReliability,
       description: words.settingsSetReliabilityText,
-      options: Reliability.choices(words, facts),
+      options: Reliability.choices(words),
     ),
     // Both belong to a page that also has the keys of the services.
     'web.search_backend' => SettingLook(

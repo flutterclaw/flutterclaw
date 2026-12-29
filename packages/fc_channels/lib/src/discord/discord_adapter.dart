@@ -4,6 +4,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 import '../adapter/channel_adapter.dart';
 import '../adapter/service_client.dart';
 import 'discord_api.dart';
+import 'discord_changes.dart';
 import 'discord_connection.dart';
 import 'discord_directory.dart';
 import 'discord_events.dart';
@@ -18,7 +19,11 @@ import 'discord_writes.dart';
 
 /// The connection to one Discord bot.
 final class DiscordAdapter
-    implements ChannelAdapter, ChannelReactions, ChecksConnection {
+    implements
+        ChannelAdapter,
+        ChannelReactions,
+        ChannelChanges,
+        ChecksConnection {
   factory DiscordAdapter(
     ChannelSetup setup, {
     required String apiUrl,
@@ -49,6 +54,7 @@ final class DiscordAdapter
       ),
       DiscordSender(writes, setup.phrases),
       DiscordLive(api, writes),
+      DiscordChanges(writes, setup.phrases),
       identifySpacing,
     );
   }
@@ -57,6 +63,7 @@ final class DiscordAdapter
     this._context,
     this._sender,
     this._live,
+    this._changes,
     this._identifySpacing,
   );
 
@@ -67,6 +74,7 @@ final class DiscordAdapter
   final DiscordContext _context;
   final DiscordSender _sender;
   final DiscordLive _live;
+  final DiscordChanges _changes;
 
   /// Discord allows one identify every five seconds.
   final Duration _identifySpacing;
@@ -193,6 +201,12 @@ final class DiscordAdapter
     String? preview,
     required CancelToken cancel,
   }) => _sender.send(message, preview: preview, cancel: cancel);
+
+  @override
+  Future<SendOutcome> change(
+    OutgoingMessage message, {
+    required CancelToken cancel,
+  }) => _changes.change(message, cancel: cancel);
 
   @override
   Future<String?> showPreview(

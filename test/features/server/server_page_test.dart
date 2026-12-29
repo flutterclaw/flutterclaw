@@ -156,15 +156,6 @@ void main() {
     });
   }
 
-  testWidgets('Linux says what is missing: the edition, not the phone', (
-    tester,
-  ) async {
-    app.linux.state.value = const LinuxUnsupported(isLeftOut: true);
-    await show(tester);
-    await to(tester, 'Not in the app from Google Play');
-    expect(find.text('Not on this phone'), findsNothing);
-  });
-
   testWidgets('is reached from the settings too', (tester) async {
     await app.pump(
       tester,
@@ -262,11 +253,8 @@ void main() {
     await show(tester);
     await tester.tap(await to(tester, shownWords.serverReliability));
     await tester.pumpAndSettle();
-    // What the edition from GitHub does without a choice.
-    expect(
-      find.text(shownWords.settingsSetReliabilityAutoFull),
-      findsOneWidget,
-    );
+    // What happens without a choice.
+    expect(find.text(shownWords.settingsSetReliabilityAuto), findsOneWidget);
     await tester.tap(find.text(shownWords.settingsSetReliabilityMaximum).last);
     await tester.pumpAndSettle();
     expect(app.thisPhone.settings['energy.reliability'], 'maximum');
@@ -361,10 +349,23 @@ void main() {
       app.outside.isFree = null;
     });
 
-    testWidgets('it promises nothing that iOS forbids', (tester) async {
+    testWidgets('it answers all the time, and says what can end that', (
+      tester,
+    ) async {
       app.linux.state.value = const LinuxMissing(downloadBytes: 9);
       await show(tester);
-      expect(find.text('Answer all the time'), findsNothing);
+      expect(find.text(shownWords.serverSwitchOnApple), findsOneWidget);
+      expect(find.text(shownWords.serverApple), findsOneWidget);
+      expect(find.textContaining('Android'), findsNothing);
+      await tester.tap(find.text('Only while charging'));
+      await tester.pumpAndSettle();
+      expect(app.thisPhone.settings['energy.mode'], 'charging');
+      expect(find.text(shownWords.serverChargingWhyApple), findsOneWidget);
+      await tester.tap(find.text('Answer all the time'));
+      await tester.pumpAndSettle();
+      expect(app.thisPhone.settings['energy.mode'], 'open');
+      expect(find.text(shownWords.serverApple), findsNothing);
+      expect(find.text(shownWords.serverSwitchOff), findsOneWidget);
       await to(tester, 'Services');
       expect(find.text('Battery use'), findsNothing);
       expect(find.text('Linux'), findsNothing);
@@ -374,7 +375,7 @@ void main() {
       tester,
     ) async {
       await show(tester);
-      await tester.tap(find.text('Server mode'));
+      await tester.tap(await to(tester, 'Server mode'));
       await tester.pumpAndSettle();
       expect(app.navigator.place.covers, [const ServerModeCover()]);
       expect(app.outside.isScreenKeptOn, isTrue);

@@ -32,6 +32,7 @@ void main() {
       await native.notices.setBadge(3);
       await native.notices.clearRuns();
       await native.screen.hideControlBar();
+      await native.playing.hide();
     });
 
     test('questions get the least that is true', () async {

@@ -157,6 +157,19 @@ void main() {
     }
   });
 
+  test('something opens from behind once the user has allowed it', () async {
+    final h = Harness();
+    final listening = h.tools.changes.listen((_) {});
+    addTearDown(listening.cancel);
+    bool needsScreen() => h.tool('open')!.descriptor.needsForeground;
+    expect(needsScreen(), isTrue);
+    h.phone.doors.opensFromAnywhere = true;
+    // The phone says that something changed, and not what.
+    h.phone.isOnScreen = !h.phone.isOnScreen;
+    await pumpEventQueue();
+    expect(needsScreen(), isFalse);
+  });
+
   test('what strangers write is marked as such', () {
     final h = Harness();
     for (final name in [

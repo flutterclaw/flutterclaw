@@ -96,6 +96,27 @@ void main() {
     expect(tool.calls, hasLength(1));
   });
 
+  test('what the user did not allow has not failed', () async {
+    rig.phone.runtime.tools.register(
+      FakeTool('send_mail', risk: ToolRisk.outbound, scope: 'mail to Ben'),
+    );
+    rig.model
+      ..calls('send_mail')
+      ..says('Then I leave it.');
+    final chat = rig.newChat();
+    final viewer = Viewer(chat);
+    chat.send(const ChatMessage(text: 'Mail Ben'));
+    await until(() => viewer.items.whereType<AskItem>().isNotEmpty);
+    final item = viewer.items.whereType<AskItem>().single;
+    await chat.decide(item.ask as ApprovalAsk, ApprovalChoice.deny);
+    await viewer.sees([
+      'me: Mail Ben',
+      'work: send_mail skipped',
+      'ask: AskAnswered',
+      'agent: Then I leave it.',
+    ]);
+  });
+
   test('a turn is stopped, and what waits goes out afterwards', () async {
     rig.model
       ..hangs(first: 'Once upon a time')

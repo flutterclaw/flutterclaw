@@ -21,7 +21,8 @@ enum Availability {
   /// While the app is open, and until the work that was started is done.
   whenOpen,
 
-  /// Always, with a permanent notification. Only on Android.
+  /// Always, with a permanent notification on Android and a Live Activity on
+  /// iOS.
   always,
 
   /// As long as the phone charges.
@@ -34,6 +35,10 @@ enum Availability {
 /// It runs for one of three reasons: the user wants to be reachable, an agent
 /// was still working when the user left the app, or the user and an agent talk.
 /// In the last two cases it goes away together with the work or the talk.
+///
+/// An iPhone has a silent sound in its place, which knows only the first reason:
+/// work and calls have ways of their own there. When a telephone call takes the
+/// sound, the native half goes on by itself after it and wakes us.
 final class ReachableService {
   ReachableService(
     this._system, {
@@ -73,7 +78,7 @@ final class ReachableService {
   /// Without the service the system may freeze the app at any moment.
   final void Function({required bool isRunning}) _onRunning;
 
-  /// The user wants to be reachable, and Android does not allow it now. Told
+  /// The user wants to be reachable, and the system does not allow it now. Told
   /// once until it runs again or the app was opened.
   final void Function() _onRefused;
 
@@ -94,9 +99,12 @@ final class ReachableService {
   /// They pressed *Stop*. Nothing starts it before they open the app again.
   bool _waitsForUser = false;
 
-  /// Android has ended the service or does not let it start now. Whatever wakes
+  /// The system has ended the service or does not let it start now. Whatever wakes
   /// the phone next is a new chance.
   bool _waitsForWake = false;
+
+  /// The system has ended it, and an iPhone would take it up again by itself.
+  bool _mayComeBack = false;
   bool _isSettling = false;
   bool _isDirty = false;
   bool _isClosed = false;
@@ -145,7 +153,9 @@ final class ReachableService {
   };
 
   bool get _isForWork =>
-      !_isForeground() && (_isBusy() || (_lingering?.isActive ?? false));
+      _isAndroid &&
+      !_isForeground() &&
+      (_isBusy() || (_lingering?.isActive ?? false));
 
   /// Whether the service runs, as far as that is known.
   bool? get isRunning => _isRunning;
@@ -169,7 +179,7 @@ final class ReachableService {
   /// The user and an agent talk. Android lets an app use the microphone after
   /// the user has left it only if the service began to do so before.
   set isTalking(bool value) {
-    if (value == _isTalking) return;
+    if (value == _isTalking || !_isAndroid) return;
     _isTalking = value;
     review();
   }
@@ -245,12 +255,13 @@ final class ReachableService {
       _stopWork();
     } else {
       _waitsForWake = true;
+      _mayComeBack = !_isAndroid;
     }
   }
 
   /// Compares what should be with what is.
   void review() {
-    if (!_isAndroid || _isClosed) return;
+    if (_isClosed) return;
     _isDirty = true;
     if (!_isSettling) unawaited(_settle());
   }
@@ -272,7 +283,9 @@ final class ReachableService {
         (isWished || !_isClosed && (_isForWork || _isTalking));
     if (!isWanted) {
       // Before the settings are known, only what we started ourselves.
-      if (_isRunning == false || _mode == null && _runsForWork != true) return;
+      if (_mode == null && _runsForWork != true) return;
+      if (_isRunning == false && (isWished || !_mayComeBack)) return;
+      _mayComeBack = false;
       await _system.stopService();
       _setRunning(false);
       _runsForWork = null;
@@ -290,6 +303,7 @@ final class ReachableService {
       // Starting one that runs only changes its words and its type.
       await _start(isWorking: isWorking, usesMicrophone: usesMicrophone);
       _runsForWork = isWorking;
+      _mayComeBack = false;
       _hasRefused.value = false;
       _setRunning(true);
     } on NativeException catch (error) {
@@ -297,6 +311,7 @@ final class ReachableService {
       // The work goes on for as long as Android lets it.
       _log.info('The service cannot start from the background');
       _waitsForWake = true;
+      _mayComeBack = !_isAndroid;
       if (isWished && _isRunning != true && !_hasRefused.value) {
         _hasRefused.value = true;
         _onRefused();

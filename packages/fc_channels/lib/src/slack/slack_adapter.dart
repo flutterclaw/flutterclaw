@@ -4,6 +4,7 @@ import 'package:fc_runtime/fc_runtime.dart';
 import '../adapter/channel_adapter.dart';
 import '../adapter/service_client.dart';
 import 'slack_api.dart';
+import 'slack_changes.dart';
 import 'slack_events.dart';
 import 'slack_files.dart';
 import 'slack_live.dart';
@@ -15,7 +16,11 @@ import 'slack_writes.dart';
 
 /// The connection to one Slack app in one workspace.
 final class SlackAdapter
-    implements ChannelAdapter, ChannelReactions, ChecksConnection {
+    implements
+        ChannelAdapter,
+        ChannelReactions,
+        ChannelChanges,
+        ChecksConnection {
   factory SlackAdapter(ChannelSetup setup, {required String apiUrl}) {
     final api = SlackApi(setup, baseUrl: apiUrl);
     final replies = SlackReplies(setup.clock);
@@ -33,14 +38,16 @@ final class SlackAdapter
       ),
       SlackSender(api, setup.http, writes, setup.phrases),
       SlackLive(writes),
+      SlackChanges(writes, setup.phrases),
     );
   }
 
-  SlackAdapter._(this._context, this._sender, this._live);
+  SlackAdapter._(this._context, this._sender, this._live, this._changes);
 
   final SlackContext _context;
   final SlackSender _sender;
   final SlackLive _live;
+  final SlackChanges _changes;
   SlackIdentity? _identity;
   SlackSocket? _socket;
 
@@ -101,6 +108,12 @@ final class SlackAdapter
     String? preview,
     required CancelToken cancel,
   }) => _sender.send(message, preview: preview, cancel: cancel);
+
+  @override
+  Future<SendOutcome> change(
+    OutgoingMessage message, {
+    required CancelToken cancel,
+  }) => _changes.change(message, cancel: cancel);
 
   @override
   Future<String?> showPreview(

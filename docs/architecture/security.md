@@ -39,6 +39,11 @@ came through, and two permissions, *may approve* and *may administer*.
   the app is on the screen of the phone, see [runtime.md](runtime.md#approvals-and-questions).
 - While a turn operates other apps on the phone, who may answer depends on what the
   agent could reach there, see [The screen of the phone](#the-screen-of-the-phone).
+- `send_message` puts reactions on messages, and corrects and deletes what the agent sent. In a
+  turn that a messenger started this counts as `write`, because it reaches only the chat that is
+  being answered, and the tool refuses every other one. Anywhere else it is `outbound`, with a card
+  that shows the message, and an "Always" for writing to a chat covers it. Messages of others can
+  never be corrected or deleted, whatever the rules allow.
 - The browser of an agent asks before every click and entry on the pages of WhatsApp,
   Telegram, Discord, Slack and Signal. "Always" is not offered there, because the agent could
   answer its own question in the chat of its owner.
@@ -98,7 +103,7 @@ came through, and two permissions, *may approve* and *may administer*.
 
 ## The screen of the phone
 
-In the `full` build an agent can operate other apps. The user allows apps and not single touches: a
+On Android an agent can operate other apps. The user allows apps and not single touches: a
 card names the apps, one or several, and what the agent wants there. "Once" holds until the turn
 ends, "in this chat" and "Always" are kept for each app by itself. This permission stands also after
 the agent has read text of strangers, because every screen is one, and asking again at each app
@@ -223,8 +228,9 @@ apart by their place only, so one can be another one's when the list moves at th
 of phones can give a page of the settings a title that nobody knows. Whoever leaves a phone without
 a secure lock, so that agents can wake it, leaves it open for everybody near it.
 
-The edition of Google Play has none of this: its build fails if the permission for it is there. Its
-agents open apps and links, and hand over what the user sends.
+Without this permission agents open apps and links, and hand over what the user sends. They do it while the
+app is in front. Android also lets an app do it from behind that may operate others or show itself above them,
+the row *Open apps at any time*: the same card asks first, and nothing opens on a locked phone.
 
 ## Writing in the chat of a messenger
 
@@ -264,7 +270,7 @@ wants to do in such a turn is judged as after reading a web page.
 A device that is linked to WhatsApp receives everything the number receives. With the number of
 the user (`mode` `self`, the default) the adapter drops whatever is not the chat of the account
 with itself, before the inbox, the runtime or a log sees it. In that mode it also refuses to send anywhere
-else, and it marks nothing as read and reacts to nobody, so no mistake above it can write to a contact in the
+else, and it marks nothing as read, and reacts, corrects and deletes nowhere else, so no mistake above it can write to a contact in the
 name of the user. Whoever writes in that chat holds the phone of the user, so linking makes the
 account an owner. With `number`, WhatsApp is a messenger like the others.
 
@@ -509,6 +515,9 @@ A file is played as one sound, a voice message of somebody else as well as a fil
 agent has written. A list of addresses in a file is refused: the player would load them
 without a check and without a question to anybody.
 
+The lock screen shows the title and the artist of what plays, and the picture in the file. If notifications
+must not show content (`settings.lockScreenContent`), it says only FlutterClaw. No picture is loaded from the web.
+
 File tools resolve every path, symbolic links included, and refuse whatever lies
 outside the workspace.
 
@@ -635,7 +644,7 @@ without. The other one waits for the answer of a sign-in in the browser, only as
 that takes, and takes none without the secret of this one sign-in.
 
 So do not run programs there that you would not install. An agent that needs no commands
-is safer without them, and the edition of Google Play has no sandbox at all.
+is safer without them.
 
 ## Other apps on the phone
 
@@ -762,7 +771,8 @@ settings.
   in the configuration.
 - The log is in memory only, for a report that the user reads and sends. It has nothing of
   what somebody has said: errors that repeat the text they are about are cut, and what
-  looks like a key is removed.
+  looks like a key is removed. Of what the phone or a plugin refuses it has the type and the
+  code (`kindOf`), never the message.
 - A provider key is bound to the host it was saved for. Changing the address of a
   provider does not send it elsewhere.
 - Tools never return secrets to the model, and the environment of the sandbox does

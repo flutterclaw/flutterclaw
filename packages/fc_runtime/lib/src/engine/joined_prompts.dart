@@ -33,33 +33,59 @@ ClaimedPrompt withWhatFollows(Kernel kernel, ClaimedPrompt claim) {
     prompts.add(prompt);
   }
   if (prompts.length == 1) return claim;
-  final first = claim.prompt;
-  return ClaimedPrompt(
-    admission: claim.admission,
-    prompt: PromptSubmission(
-      sessionId: first.sessionId,
-      submissionId: first.submissionId,
-      text: [
-        for (final prompt in prompts)
-          if (prompt.text.trim().isNotEmpty) prompt.text,
-      ].join('\n\n'),
-      attachments: [for (final prompt in prompts) ...prompt.attachments],
-      // Mostly the same facts about who writes.
-      context: {
-        for (final prompt in prompts)
-          if (prompt.context?.trim() case final context?
-              when context.isNotEmpty)
-            context,
-      }.join('\n\n'),
-      externalId: prompts.last.externalId,
-      authorName: first.authorName,
-      deliver: prompts.last.deliver,
-    ),
-    by: claim.by,
-    turnId: claim.turnId,
-    isResume: false,
+  return _with(
+    claim,
+    text: [
+      for (final prompt in prompts)
+        if (prompt.text.trim().isNotEmpty) prompt.text,
+    ].join('\n\n'),
+    attachments: [for (final prompt in prompts) ...prompt.attachments],
+    // Mostly the same facts about who writes.
+    context: {
+      for (final prompt in prompts)
+        if (prompt.context?.trim() case final context? when context.isNotEmpty)
+          context,
+    }.join('\n\n'),
+    last: prompts.last,
   );
 }
+
+/// [claim], which goes on, with the [request] that is stored in its turn. The
+/// prompt itself holds only the first of the messages that were put together,
+/// and the others count as completed.
+ClaimedPrompt asItBegan(ClaimedPrompt claim, String request) =>
+    request.isEmpty || !_canBeJoined(claim.prompt, claim.by)
+    ? claim
+    : _with(
+        claim,
+        text: request,
+        attachments: claim.prompt.attachments,
+        context: claim.prompt.context,
+        last: claim.prompt,
+      );
+
+ClaimedPrompt _with(
+  ClaimedPrompt claim, {
+  required String text,
+  required List<Attachment> attachments,
+  required String? context,
+  required PromptSubmission last,
+}) => ClaimedPrompt(
+  admission: claim.admission,
+  prompt: PromptSubmission(
+    sessionId: claim.prompt.sessionId,
+    submissionId: claim.prompt.submissionId,
+    text: text,
+    attachments: attachments,
+    context: context,
+    externalId: last.externalId,
+    authorName: claim.prompt.authorName,
+    deliver: last.deliver,
+  ),
+  by: claim.by,
+  turnId: claim.turnId,
+  isResume: claim.isResume,
+);
 
 /// A plain message to a messenger. Whatever asks for something special, such as
 /// a skill or another model, is answered alone.

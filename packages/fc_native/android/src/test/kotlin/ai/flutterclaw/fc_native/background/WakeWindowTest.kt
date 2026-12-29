@@ -4,6 +4,7 @@ import ai.flutterclaw.fc_native.NativeLeaseKind
 import ai.flutterclaw.fc_native.NativeLease
 import ai.flutterclaw.fc_native.NativeWakeReason
 import ai.flutterclaw.fc_native.PhoneTest
+import android.app.job.JobInfo
 import android.app.job.JobParameters
 import android.app.job.JobScheduler
 import java.time.Duration
@@ -14,7 +15,19 @@ import kotlin.test.assertTrue
 import org.junit.Test
 import org.robolectric.Robolectric.buildService
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
 import org.robolectric.shadow.api.Shadow
+import org.robolectric.shadows.ShadowJobScheduler
+
+/** A phone that has granted all the urgent work of the day, as Android 12 and later do. */
+@Implements(className = "android.app.JobSchedulerImpl", isInAndroidSdk = false)
+class SpentQuota : ShadowJobScheduler.ShadowJobSchedulerImpl() {
+    @Implementation
+    override fun schedule(job: JobInfo): Int =
+        if (job.isExpedited) JobScheduler.RESULT_FAILURE else super.schedule(job)
+}
 
 class WakeWindowTest : PhoneTest() {
     private val parameters = Shadow.newInstanceOf(JobParameters::class.java)
@@ -80,5 +93,14 @@ class WakeWindowTest : PhoneTest() {
         // The same number again would replace the running job.
         assertEquals(emptyList(), jobs.allPendingJobs)
         assertFalse(job.isOver)
+    }
+
+    @Test
+    @Config(sdk = [31, 36], shadows = [SpentQuota::class])
+    fun `without quota for urgent work it asks for ordinary time`() {
+        native.wake(NativeWakeReason.ALARM, null)
+        settle()
+        val jobs = application.getSystemService(JobScheduler::class.java)
+        assertEquals(WakeJob::class.java.name, jobs.allPendingJobs.single().service.className)
     }
 }

@@ -104,7 +104,9 @@ final class PhoneHost implements HostServices {
       onRefused: () => notifier.tell(
         AppNews.unreachable,
         title: words.noticeUnreachable,
-        text: words.noticeUnreachableText,
+        text: _isAndroid
+            ? words.noticeUnreachableText
+            : words.noticeUnreachableApple,
       ),
     );
     if (status != null) _system.value = status;
@@ -256,7 +258,8 @@ final class PhoneHost implements HostServices {
   Live<NativeStatus?> get system => _system;
   final LiveValue<NativeStatus?> _system = LiveValue(null);
 
-  /// Whether the foreground service of Android keeps the app from being frozen.
+  /// Whether the foreground service of Android keeps the app from being frozen, or
+  /// what an iPhone has in its place.
   Live<bool> get isServed => _isServed;
   final LiveValue<bool> _isServed = LiveValue(false);
 
@@ -360,8 +363,8 @@ final class PhoneHost implements HostServices {
   /// Whether the user and an agent talk, with the microphone.
   set isTalking(bool value) => _service.isTalking = value;
 
-  /// What the permanent notification of Android says while the agents can be
-  /// reached: what is connected.
+  /// What the permanent notification of Android and the Live Activity of iOS say
+  /// while the agents can be reached: what is connected.
   set reachableText(String value) {
     if (value == _reachableText) return;
     _reachableText = value;
@@ -397,17 +400,15 @@ final class PhoneHost implements HostServices {
     places.start();
     notifier.start();
     notifier.foregroundChanged();
-    if (_isAndroid) {
-      unawaited(
-        _later(
-          _findService(),
-          (service) => _service.found(
-            isRunning: service.isRunning,
-            wasStoppedByUser: service.wasStopped,
-          ),
+    unawaited(
+      _later(
+        _findService(),
+        (service) => _service.found(
+          isRunning: service.isRunning,
+          wasStoppedByUser: service.wasStopped,
         ),
-      );
-    }
+      ),
+    );
   }
 
   Future<({bool isRunning, bool wasStopped})> _findService() async => (

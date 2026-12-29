@@ -22,6 +22,16 @@ class AccessSwitch(
     /** Null until this process has opened one of them. */
     private var isAppNext: Boolean? = null
 
+    /** Whether the manifest has it at all. */
+    val exists by lazy {
+        try {
+            context.packageManager.getServiceInfo(component, PackageManager.MATCH_DISABLED_COMPONENTS)
+            true
+        } catch (_: PackageManager.NameNotFoundException) {
+            false
+        }
+    }
+
     /** Where the user has to go next. [list] is the page with the switch. */
     fun next(list: Intent): Intent {
         val packages = context.packageManager

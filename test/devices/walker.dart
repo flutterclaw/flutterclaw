@@ -50,9 +50,10 @@ final class Walker {
     tester.testTextInput.enterText(text);
   }
 
-  Future<void> goBack() async => isIos
-      ? await tester.tapAt(middleOf(look('Back', toTap: true)!))
-      : await tester.binding.handlePopRoute();
+  Future<void> goBack() async {
+    if (!isIos) return tester.binding.handlePopRoute().then((_) {});
+    await tester.tapAt(middleOf(await see('Back')));
+  }
 
   /// Moves the finger by a third of the window, beginning at what is called
   /// [name] or in the middle.

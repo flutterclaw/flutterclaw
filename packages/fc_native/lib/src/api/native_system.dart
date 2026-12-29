@@ -64,6 +64,11 @@ abstract interface class NativeSystem {
   /// How the service stays awake, until this is called again.
   Future<void> setServiceUpkeep(NativeServiceUpkeep upkeep);
 
+  /// What else sounds in this app, for the silent sound that keeps an iPhone
+  /// awake. [NativeSoundUse.none] also gives the audio session back. Nothing on
+  /// Android.
+  Future<void> setSoundUse(NativeSoundUse use);
+
   /// Since when and why the service runs. Null when it does not.
   Future<NativeServiceRun?> serviceRun();
 
@@ -208,6 +213,10 @@ final class PlatformSystem implements NativeSystem {
   @override
   Future<void> setServiceUpkeep(NativeServiceUpkeep upkeep) =>
       wishing(() => _api.setServiceUpkeep(upkeep));
+
+  @override
+  Future<void> setSoundUse(NativeSoundUse use) =>
+      wishing(() => _api.setSoundUse(use));
 
   @override
   Future<NativeServiceRun?> serviceRun() =>

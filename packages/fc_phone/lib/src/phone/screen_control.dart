@@ -4,8 +4,7 @@ import 'screen_view.dart';
 
 export 'screen_view.dart';
 
-/// Seeing and touching the screen in other apps. Only on Android, and only in
-/// the edition of the app that is not from Google Play.
+/// Seeing and touching the screen in other apps. Only on Android.
 abstract interface class ScreenControl {
   /// Shows on top of everything that [agent] controls the phone, with a way to
   /// stop it. Nothing else works before.

@@ -238,13 +238,18 @@ final class Scheduler {
         now: _kernel.now,
       );
       if (claimed == null) return null;
-      final claim = withWhatFollows(_kernel, claimed);
+      final trace = claimed.isResume
+          ? TurnTrace(store.messages.ofTurn(slot.sessionId, claimed.turnId))
+          : null;
+      final claim = switch (trace) {
+        // What waits behind a turn that is stopped already is not part of it.
+        null when slot.stopReason != null => claimed,
+        null => withWhatFollows(_kernel, claimed),
+        TurnTrace(:final request) => asItBegan(claimed, request),
+      };
       final session = store.sessions.require(slot.sessionId);
       // Another agent has other rights and other memories.
       final agent = requireAgent(_kernel, session.agentId);
-      final trace = claim.isResume
-          ? TurnTrace(store.messages.ofTurn(session.id, claim.turnId))
-          : null;
       final messageId =
           trace?.userMessageId ??
           store.messages.append(

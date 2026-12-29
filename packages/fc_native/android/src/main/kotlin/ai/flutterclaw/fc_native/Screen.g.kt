@@ -887,7 +887,11 @@ data class ScreenApp (
   /** It opens every page of the web. */
   val isBrowser: Boolean,
   /** It opens the links of a messenger in which agents answer. */
-  val isMessenger: Boolean
+  val isMessenger: Boolean,
+  /** It came with the phone. */
+  val isSystem: Boolean,
+  /** The user can open it. Without this it only works for other apps. */
+  val hasIcon: Boolean
 )
  {
   companion object {
@@ -897,7 +901,9 @@ data class ScreenApp (
       val isProtected = pigeonVar_list[2] as Boolean
       val isBrowser = pigeonVar_list[3] as Boolean
       val isMessenger = pigeonVar_list[4] as Boolean
-      return ScreenApp(packageName, name, isProtected, isBrowser, isMessenger)
+      val isSystem = pigeonVar_list[5] as Boolean
+      val hasIcon = pigeonVar_list[6] as Boolean
+      return ScreenApp(packageName, name, isProtected, isBrowser, isMessenger, isSystem, hasIcon)
     }
   }
   fun toList(): List<Any?> {
@@ -907,6 +913,8 @@ data class ScreenApp (
       isProtected,
       isBrowser,
       isMessenger,
+      isSystem,
+      hasIcon,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -917,7 +925,7 @@ data class ScreenApp (
       return true
     }
     val other = other as ScreenApp
-    return ScreenPigeonUtils.deepEquals(this.packageName, other.packageName) && ScreenPigeonUtils.deepEquals(this.name, other.name) && ScreenPigeonUtils.deepEquals(this.isProtected, other.isProtected) && ScreenPigeonUtils.deepEquals(this.isBrowser, other.isBrowser) && ScreenPigeonUtils.deepEquals(this.isMessenger, other.isMessenger)
+    return ScreenPigeonUtils.deepEquals(this.packageName, other.packageName) && ScreenPigeonUtils.deepEquals(this.name, other.name) && ScreenPigeonUtils.deepEquals(this.isProtected, other.isProtected) && ScreenPigeonUtils.deepEquals(this.isBrowser, other.isBrowser) && ScreenPigeonUtils.deepEquals(this.isMessenger, other.isMessenger) && ScreenPigeonUtils.deepEquals(this.isSystem, other.isSystem) && ScreenPigeonUtils.deepEquals(this.hasIcon, other.hasIcon)
   }
 
   override fun hashCode(): Int {
@@ -927,10 +935,12 @@ data class ScreenApp (
     result = 31 * result + ScreenPigeonUtils.deepHash(this.isProtected)
     result = 31 * result + ScreenPigeonUtils.deepHash(this.isBrowser)
     result = 31 * result + ScreenPigeonUtils.deepHash(this.isMessenger)
+    result = 31 * result + ScreenPigeonUtils.deepHash(this.isSystem)
+    result = 31 * result + ScreenPigeonUtils.deepHash(this.hasIcon)
     return result
   }
   override fun toString(): String {
-    return "ScreenApp(packageName=$packageName, name=$name, isProtected=$isProtected, isBrowser=$isBrowser, isMessenger=$isMessenger)"
+    return "ScreenApp(packageName=$packageName, name=$name, isProtected=$isProtected, isBrowser=$isBrowser, isMessenger=$isMessenger, isSystem=$isSystem, hasIcon=$hasIcon)"
   }
 }
 
@@ -1385,7 +1395,7 @@ private open class ScreenPigeonCodec : StandardMessageCodec() {
  * the call fails with `notFound`, when another one is in front by now, such as a
  * question for a permission.
  *
- * Only [apps] and [openApp] without the bar work in every build for Android.
+ * [apps], [opensFromAnywhere], [openAddress] and [openApp] without the bar need no access.
  *
  * Every action fails with `locked` while the phone is locked, with `protected`
  * on screens we never touch (password managers, payment, system permission
@@ -1436,7 +1446,8 @@ interface ScreenHostApi {
   suspend fun press(key: ScreenKey, expectedPackage: String?)
   /**
    * While the bar is shown, it completes when the app is on the screen.
-   * Otherwise this app has to be there, or it fails with `background`.
+   * Otherwise it fails with `background` when this app is not there and
+   * [opensFromAnywhere] is false.
    */
   suspend fun openApp(packageName: String)
   /**
@@ -1444,7 +1455,18 @@ interface ScreenHostApi {
    * the app does not open such links.
    */
   suspend fun openLink(packageName: String, link: String)
-  suspend fun apps(): List<ScreenApp>
+  /** Those with an icon, or really all of them. */
+  suspend fun apps(isAll: Boolean): List<ScreenApp>
+  /**
+   * Whether an app or an address opens while another app is in front: Android
+   * lets those do it that may operate other apps or show themselves above them.
+   */
+  fun opensFromAnywhere(): Boolean
+  /**
+   * In the app made for it, under the same conditions as [openApp]. Fails with
+   * `notFound` when there is none.
+   */
+  suspend fun openAddress(address: String)
   /**
    * Shows who controls the phone and a stop button above every app. Actions
    * are refused while it is not visible. The screen stays on until it goes.
@@ -1748,10 +1770,47 @@ interface ScreenHostApi {
       run {
         val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.ScreenHostApi.apps$separatedMessageChannelSuffix", codec)
         if (api != null) {
-          channel.setMessageHandler { _, reply ->
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val isAllArg = args[0] as Boolean
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
-                listOf(api.apps())
+                listOf(api.apps(isAllArg))
+              } catch (exception: Throwable) {
+                ScreenPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.ScreenHostApi.opensFromAnywhere$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.opensFromAnywhere())
+            } catch (exception: Throwable) {
+              ScreenPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.fc_native.ScreenHostApi.openAddress$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val addressArg = args[0] as String
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                api.openAddress(addressArg)
+                listOf(null)
               } catch (exception: Throwable) {
                 ScreenPigeonUtils.wrapError(exception)
               }

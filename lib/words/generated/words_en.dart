@@ -2629,6 +2629,13 @@ class WordsEn extends Words {
   String get appsRemove => 'Remove';
 
   @override
+  String get appsAbove => 'Open apps at any time';
+
+  @override
+  String get appsAboveMore =>
+      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+
+  @override
   String get appsAway => 'When you are not there';
 
   @override
@@ -2645,43 +2652,6 @@ class WordsEn extends Words {
   @override
   String get appsWakeLock =>
       'A phone with a PIN, a pattern or a fingerprint stays locked, and agents can’t use other apps until you unlock it. A lock that opens with a swipe is no obstacle.';
-
-  @override
-  String get appsStoreTitle => 'Not in this edition';
-
-  @override
-  String get appsStoreText =>
-      'Google Play doesn’t allow apps like this one to tap and read in other apps. The edition from GitHub can do it.';
-
-  @override
-  String get appsStoreGet => 'See the edition on GitHub';
-
-  @override
-  String get appsStoreMove =>
-      'It takes the place of this app and keeps its data. If the phone refuses to install it, remove this app first. That deletes its data, so make a backup under Storage before.';
-
-  @override
-  String get appsStoreCan => 'What works here';
-
-  @override
-  String get appsStoreOpen => 'Open apps and links';
-
-  @override
-  String get appsStoreOpenMore =>
-      'Your agent brings an app, a page or a place on the map to the screen.';
-
-  @override
-  String get appsStoreShare => 'Prepare and hand over';
-
-  @override
-  String get appsStoreShareMore =>
-      'A message, a mail or a file, which you send yourself';
-
-  @override
-  String get appsStoreClock => 'Alarms, timers, calendar and music';
-
-  @override
-  String get appsStoreClockMore => 'Without opening the other app';
 
   @override
   String get askAllowed => 'You allowed it';
@@ -3004,7 +2974,7 @@ class WordsEn extends Words {
 
   @override
   String get channelsBackgroundIos =>
-      'iPhones don’t keep apps connected in the background. Messages get an answer while FlutterClaw is open.';
+      'Messages are also answered while you use other apps or the phone is locked. If iOS has ended the app, open it once.';
 
   @override
   String get channelsBackgroundAndroid =>
@@ -4933,6 +4903,28 @@ class WordsEn extends Words {
   }
 
   @override
+  String get chatFirstAsk => 'How would you like to begin?';
+
+  @override
+  String chatFirstAskMore(String agent) {
+    return '$agent wants to get to know you';
+  }
+
+  @override
+  String get chatFirstWrite => 'Write';
+
+  @override
+  String chatFirstWriteMore(String agent) {
+    return '$agent says hello here in the chat';
+  }
+
+  @override
+  String get chatFirstTalk => 'Talk';
+
+  @override
+  String get chatFirstTalkMore => 'Like a short call';
+
+  @override
   String get chatIdeaMeet => 'Get to know me';
 
   @override
@@ -5317,6 +5309,10 @@ class WordsEn extends Words {
       'Your agents answer in WhatsApp and other messengers, also while the app is closed.';
 
   @override
+  String get chatsNewsAlwaysApple =>
+      'Your agents answer in WhatsApp and other messengers, also while you use other apps or the phone is locked.';
+
+  @override
   String get chatsNewsOpen =>
       'Your agents answer in WhatsApp and other messengers while the app is open.';
 
@@ -5636,6 +5632,17 @@ class WordsEn extends Words {
   @override
   String deedSendMessageAsk(String agent) {
     return '$agent wants to send a message';
+  }
+
+  @override
+  String get deedChangeMessageNow => 'Changing something in a messenger';
+
+  @override
+  String get deedChangeMessageDone => 'Changed something in a messenger';
+
+  @override
+  String deedChangeMessageAsk(String agent) {
+    return '$agent wants to change something in a messenger';
   }
 
   @override
@@ -7929,6 +7936,10 @@ class WordsEn extends Words {
       'Android doesn’t let FlutterClaw start by itself right now. It tries again later. If you open the app once, your agents can be reached at once.';
 
   @override
+  String get noticeUnreachableApple =>
+      'iOS doesn’t let FlutterClaw work in the background right now. Open the app once, and your agents answer again.';
+
+  @override
   String get phoneReady => 'Ready';
 
   @override
@@ -8051,7 +8062,7 @@ class WordsEn extends Words {
 
   @override
   String get phoneReachNoteIos =>
-      'In a Wi-Fi network the connection is not encrypted. Use it only where you trust everybody, or use a VPN such as Tailscale. iOS closes the connection when you leave the app.';
+      'In a Wi-Fi network the connection is not encrypted. Use it only where you trust everybody, or use a VPN such as Tailscale. Connections go on behind other apps while your agents answer all the time.';
 
   @override
   String get phoneAddress => 'Address of this phone';
@@ -8666,11 +8677,13 @@ class WordsEn extends Words {
       'This phone can’t run it. Your agents work with files, the web and everything else without it.';
 
   @override
-  String get phoneLinuxLeftOut => 'Not in the app from Google Play';
+  String get phoneSound => 'What agents play';
 
   @override
-  String get phoneLinuxLeftOutWhy =>
-      'Google Play doesn’t let an app run programs that don’t come with it. The full edition of FlutterClaw can. It is on the page of the project on GitHub, not in the store.';
+  String get phoneSoundBack => 'Back 15 seconds';
+
+  @override
+  String get phoneSoundForward => 'Forward 30 seconds';
 
   @override
   String get pickModel => 'Model';
@@ -9429,7 +9442,7 @@ class WordsEn extends Words {
 
   @override
   String get routinesLateIos =>
-      'iOS decides when a routine runs while FlutterClaw is closed. That can be hours late, or not at all.';
+      'A routine is on time while FlutterClaw is open or answers all the time. When iOS has closed the app, it can start hours late, or not at all.';
 
   @override
   String get routinesLateAndroid =>
@@ -10171,7 +10184,7 @@ class WordsEn extends Words {
 
   @override
   String get searchWordsApps =>
-      'accessibility, screen, tap, type, operate, control, automation, Google Play, wake, WhatsApp';
+      'accessibility, screen, tap, type, operate, control, automation, wake, WhatsApp';
 
   @override
   String get searchWordsLendingHistory =>
@@ -10229,10 +10242,7 @@ class WordsEn extends Words {
 
   @override
   String get serverStartWhy =>
-      'You or Android stopped it. Until you start it, your agents answer only while the app is open.';
-
-  @override
-  String get serverWhileOpen => 'On while the app is open';
+      'You or the phone stopped it. Until you start it, your agents answer only while the app is open.';
 
   @override
   String get serverSwitch => 'Answer all the time';
@@ -10240,6 +10250,10 @@ class WordsEn extends Words {
   @override
   String get serverSwitchOn =>
       'Your agents work also when the app is closed and the screen is off. Android shows a notification for that.';
+
+  @override
+  String get serverSwitchOnApple =>
+      'Your agents also work while you use other apps or the phone is locked.';
 
   @override
   String get serverSwitchOff =>
@@ -10251,6 +10265,10 @@ class WordsEn extends Words {
   @override
   String get serverChargingWhy =>
       'Without the charger, agents answer only while the app is open.';
+
+  @override
+  String get serverChargingWhyApple =>
+      'Without the charger, agents answer only while the app is open. When you connect it, open the app once.';
 
   @override
   String serverSince(String time) {
@@ -10281,14 +10299,14 @@ class WordsEn extends Words {
 
   @override
   String get serverApple =>
-      'iPhone lets no app work in the background for long. Agents here answer while the app is open. Messages that arrive in the meantime are answered when you open it.';
+      'iOS can end the app when others need the memory. A restart ends it too, and so does swiping it away. Open it once, and your agents answer again.';
 
   @override
   String get serverMode => 'Server mode';
 
   @override
   String get serverModeWhy =>
-      'Keeps the app open on a charger, so that your agents always answer.';
+      'Keeps the app open on a charger, so that iOS leaves it alone.';
 
   @override
   String get serverModeOn => 'Your agents answer';
@@ -10368,7 +10386,7 @@ class WordsEn extends Words {
 
   @override
   String get serverSetupStayWhy =>
-      'If you open another app or lock the phone, your agents wait. An answer that is being written has about half a minute to finish.';
+      'iOS can end an app that is not on the screen, for example when another one needs the memory.';
 
   @override
   String get serverSetupPin => 'Pin the app';
@@ -10635,11 +10653,7 @@ class WordsEn extends Words {
 
   @override
   String get serverRunNot =>
-      'It should run and does not. You or Android stopped it. Tap here to start it.';
-
-  @override
-  String get serverRunApple =>
-      'iPhone lets agents work only while the app is open. Server mode keeps it open.';
+      'It should run and does not. You or the phone stopped it. Tap here to start it.';
 
   @override
   String serverAccountFine(String names) {
@@ -11883,7 +11897,7 @@ class WordsEn extends Words {
 
   @override
   String get settingsHelpNoticeApple =>
-      'Notifications have to be allowed for the app. iPhone doesn’t let apps stay connected in the background, so agents on this phone answer while the app is open. On a charger, server mode keeps them awake.';
+      'Notifications have to be allowed for the app. Agents on this phone also work while you use other apps or the phone is locked. After a restart, or when iOS or you have ended the app, open it once.';
 
   @override
   String get settingsHelpNoticeDo => 'Check notifications';
@@ -12214,10 +12228,6 @@ class WordsEn extends Words {
 
   @override
   String get settingsSetReliabilityAuto =>
-      'The phone stays awake while it charges. On battery it sleeps where it can and looks at its connections every few minutes.';
-
-  @override
-  String get settingsSetReliabilityAutoFull =>
       'The phone stays awake while it charges, and on battery while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes.';
 
   @override
@@ -12796,7 +12806,7 @@ class WordsEn extends Words {
 
   @override
   String get welcomeServerAboutApple =>
-      'Your agent lives here and answers while the app is open. Server mode keeps it open, on a phone that stays on a charger.';
+      'Your agent lives here and also answers while you use other apps or the phone is locked. If iOS ends the app, open it once. Keep the phone online, and on a charger if you can.';
 
   @override
   String get welcomeServerNotices => 'Notifications';
@@ -13140,7 +13150,7 @@ class WordsEn extends Words {
 
   @override
   String get welcomeNotePlaceMissing =>
-      'This edition can’t notice places, so it does not run. The edition from GitHub can.';
+      'This phone can’t notice places, so it does not run.';
 
   @override
   String welcomeNoteLeftOut(String name) {
@@ -13299,21 +13309,6 @@ class WordsEn extends Words {
 
   @override
   String get welcomeNoteSignalAbout => 'The old chats are still there to read.';
-
-  @override
-  String get welcomeNotePlay => 'Some things are not in this version';
-
-  @override
-  String get welcomeNotePlayAbout =>
-      'It can’t control other apps, notice places or run Linux commands.';
-
-  @override
-  String get welcomeNoteAppleMessengers =>
-      'Messengers are answered while the app is open';
-
-  @override
-  String get welcomeNoteAppleMessengersAbout =>
-      'Server mode keeps it open on a charger. Tap here to try it.';
 
   @override
   String get welcomeNoteApple => 'Linux is not in this version';
