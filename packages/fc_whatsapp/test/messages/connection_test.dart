@@ -176,6 +176,44 @@ void main() {
     expect(world.benjamin.phone.unreadable, isEmpty);
   });
 
+  test('no key is used twice when the app ends in a send', () async {
+    final home = Directory.systemTemp.createTempSync('fc_whatsapp_');
+    addTearDown(() => home.deleteSync(recursive: true));
+    final key = List.filled(32, 5);
+    final path = '${home.path}/whatsapp.db';
+    final phone = world.phone(db: WhatsAppDb.open(path, key: key), talks: true);
+    await phone.linkTo(world.eva);
+    var eva = await phone.online();
+    await eva.say(world.benjamin.address, 'one');
+    world.server.losesMessages = true;
+    final sending = eva.say(world.benjamin.address, 'two', id: 'TWO');
+    final outcome = expectLater(sending, isNotSent(WaRefusal.unknown));
+    await world.until(
+      () => world.server.lastConnection.heard.last['id'] == 'TWO',
+    );
+    // What the disk has while the server has not answered yet.
+    for (final end in ['', '-wal']) {
+      File('$path$end').copySync('${home.path}/copy.db$end');
+    }
+    final before = world.server.lastConnection.heard.last;
+    world.server.end(device());
+    await outcome;
+    await world.until(() => eva.isOver);
+
+    world.server.losesMessages = false;
+    final db = WhatsAppDb.open('${home.path}/copy.db', key: key);
+    eva = await world.phone(db: db, talks: true).online();
+    await eva.say(world.benjamin.address, 'three');
+    // The first one arrives late, and both can be read.
+    world.server.takeFrom(device(), before);
+    await world.until(() => world.benjamin.phone.received.length == 3);
+    expect(world.benjamin.phone.unreadable, isEmpty);
+    expect(
+      world.benjamin.phone.received.map((one) => one.message.content.text),
+      ['one', 'three', 'two'],
+    );
+  });
+
   test('no key is used twice when a send is given up', () async {
     final eva = await world.talker();
     world.server.losesMessages = true;
