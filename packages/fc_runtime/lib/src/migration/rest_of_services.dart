@@ -113,7 +113,7 @@ final class RestOfServices {
     final isAsLeft =
         isOff && (!isWanted || _home.wasTold(_off, 'server', name));
     if (!isAsLeft) {
-      await _completeAddress(name, there, address);
+      _hideKey(name, there, address);
       return _completeHeaders(name);
     }
     await _take(name, there: there);
@@ -162,26 +162,12 @@ final class RestOfServices {
     }
   }
 
-  /// Gives a service that the user has turned on or off since then its whole
-  /// address again, unless they have changed it.
-  Future<void> _completeAddress(
-    String name,
-    JsonMap there,
-    String address,
-  ) async {
-    final whole = _wholeOf(name)!;
+  /// Puts the key that 2.0.0 had left readable in the address of the server
+  /// [name] into the keychain. An address that the user has turned on without its
+  /// end stays as it is: they have made it work.
+  void _hideKey(String name, JsonMap there, String address) {
     final shown = _entryOf(name)['url'];
-    if (whole == shown || there['url'] == shown && address == whole) return;
-    if (address != whole) {
-      const token = 'mcp_token_';
-      final isCut = address == whole.split('?').first;
-      // It works with a token that they have entered instead.
-      final isTheirs =
-          _hasAnswered(name) &&
-          await _readSecret('$token$name') !=
-              _trial.secrets.collected['$token$name'];
-      if (!isCut || isTheirs) return;
-    }
+    if (there['url'] == shown || address != _wholeOf(name)) return;
     _plan
       ..changeConfig([_section, name, 'url'], was: there['url'], now: shown)
       ..takeSecret(_trial, McpSettings.addressSecretOf(name));

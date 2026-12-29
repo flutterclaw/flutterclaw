@@ -243,7 +243,8 @@ The importers run once more, into a home beside the real one, and only these pie
 | Services that are programs | no service has their name. They wait for consent |
 | Services that 2.0.0 had turned off: with headers, with a key in the address, without encryption | it had said so, and they are still off and at the same address, whatever stood behind its question mark. They become what the migration above makes of them, with everything that belongs to their name. A token that the user has entered since stays |
 | Services that 2.0.0 had left out because of an `@` in the address | it had said so, no service has their name, and none that has ever answered is at the same address |
-| The rest of the address, a sign-in in it and the headers of a service that the user has turned on since | they have not changed the address, and it does not work with a token of theirs |
+| A key that 2.0.0 had left readable in the address of a service | the address is still the same. The key goes to the keychain, and stars take its place |
+| Headers of a service that the user has turned on since, and the sign-in from its address | it is still at the same address. The sign-in only if it has never answered and has no token. What 2.0.0 had cut off the address does not come back: the user has made it work without |
 | Groups without a mention | it is the same bot or number, and the user has not said yes or no to the group. Of the people who may write there, those who still are let in |
 | Rules for tools that were off | everything that 2.0.0 wrote for the old tool is still there, and the user has no rule for the same tool. The finer rules take the place of the wide ones |
 | The opening to the network | the gateway is on or off as 2.0.0 left it, and nobody has said how far it reaches |

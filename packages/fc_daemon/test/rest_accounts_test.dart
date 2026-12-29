@@ -108,6 +108,8 @@ void main() {
           'pathway',
           'long',
           'loud',
+          'hosted',
+          'odd',
         ])
           name: true,
       },
@@ -121,7 +123,7 @@ void main() {
     final later = phone.report.later!;
     expect(later.counts.toJson()..removeWhere((_, count) => count == 0), {
       'providers': 4,
-      'mcp_servers': 9,
+      'mcp_servers': 11,
     });
     expect(
       later.notices.map((notice) => '$notice'),

@@ -29,12 +29,20 @@ void main() {
   }
 
   const search = 'https://search.example.com/mcp';
+  const hosted = 'https://hosted.example.com/mcp';
+  const odd = 'https://odd.example.com/mcp';
   const smith = 'https://smith.example.com/@owner/server/mcp';
   const long = 'https://long.example.com/s';
 
   test('they are on again, with their keys', () async {
     Object? left(String name) => services()[name];
     expect(left('search'), {'url': search, 'enabled': false});
+    expect(left('hosted'), {'url': hosted, 'enabled': false});
+    // Its header was the reason, and the key it did not take for one.
+    expect(left('odd'), {
+      'url': '$odd?auth_token=address-key-0019',
+      'enabled': false,
+    });
     expect(left('typed'), containsPair('enabled', false));
     expect(left('pathway'), containsPair('enabled', false));
     expect(left('loud'), containsPair('enabled', false));
@@ -51,6 +59,12 @@ void main() {
         '$search?searchApiKey=address-key-0011',
         '$search?searchApiKey=***',
       ),
+      (
+        'hosted',
+        '$hosted?api_key=address-key-0018&profile=home',
+        '$hosted?api_key=***&profile=home',
+      ),
+      ('odd', '$odd?auth_token=address-key-0019', '$odd?auth_token=***'),
       (
         'smith',
         '$smith?api_key=address-key-0014&profile=home',
@@ -76,6 +90,7 @@ void main() {
       'enabled': true,
     });
     expect(keychain(), isNot(contains('mcp_headers_typed')));
+    expect(keychain()['mcp_headers_odd'], '{"x-token":"red-0020"}');
     expect(services()['signed'], {
       'url': 'https://signed.example.com/mcp',
       'enabled': true,
@@ -116,7 +131,11 @@ void main() {
     for (final file in Directory(phone.home).listSync(recursive: true)) {
       if (file is! File) continue;
       final text = latin1.decode(file.readAsBytesSync());
-      for (final key in ['sk-address-key-0015', '0123456789abcdef0123']) {
+      for (final key in [
+        'address-key-0015',
+        'address-key-0019',
+        '0123456789abcdef0123',
+      ]) {
         expect(text.contains(key), isFalse, reason: file.path);
       }
     }
@@ -183,52 +202,29 @@ void main() {
     expect(services()['fine'], {'url': place, 'enabled': true});
   });
 
-  group('one that the user turned on without its key', () {
-    setUp(
-      () => phone.change({
-        'mcp_servers': {
-          'search': {
-            'enabled': true,
-            'agents': ['chef'],
-          },
-        },
-      }),
-    );
-
-    test('gets it back', () async {
-      await phone.moveRest();
-      expect(services()['search'], {
-        'url': '$search?searchApiKey=***',
-        'enabled': true,
-        'agents': ['chef'],
-      });
-      expect(keychain()['mcp_address_search'], endsWith('address-key-0011'));
+  test('one that the user turned on without its key works like that', () async {
+    phone.change({
+      'mcp_servers': {
+        'search': {'enabled': true},
+      },
     });
-
-    test('stays as it is when it works with a token', () async {
-      keychain()['mcp_token_search'] = 'typed-token-1';
-      note('app.mcp.origin.search', 'https://search.example.com:443');
-      note('app.mcp.tools.search', '{}');
-      final before = services()['search'];
-      await phone.moveRest();
-      expect(services()['search'], before);
-      expect(keychain(), isNot(contains('mcp_address_search')));
-    });
+    final before = services()['search'];
+    await phone.moveRest();
+    expect(services()['search'], before);
+    expect(keychain(), isNot(contains('mcp_address_search')));
   });
 
   group('one that 2.0.0 left out and the user has set up again', () {
-    test('gets what 2.0.0 could not take', () async {
+    const signed = 'https://signed.example.com/mcp';
+
+    test('gets its sign-in', () async {
       phone.change({
         'mcp_servers': {
-          'smith': {'url': smith, 'enabled': true},
-          'signed': {'url': 'https://signed.example.com/mcp', 'enabled': true},
+          'signed': {'url': signed, 'enabled': true},
         },
       });
       await phone.moveRest();
-      expect(services()['smith'], {
-        'url': '$smith?api_key=***&profile=home',
-        'enabled': true,
-      });
+      expect(services()['signed'], {'url': signed, 'enabled': true});
       expect(keychain()['mcp_headers_signed'], contains('Basic '));
     });
 
@@ -239,13 +235,13 @@ void main() {
       test('under another name comes back if that one $state', () async {
         phone.change({
           'mcp_servers': {
-            'other': {'url': smith, 'enabled': true},
+            'other': {'url': signed, 'enabled': true},
           },
         });
         if (!isThere) note('app.mcp.tools.other', '{}');
         await phone.moveRest();
-        expect(services().containsKey('smith'), isThere);
-        expect(services()['other'], {'url': smith, 'enabled': true});
+        expect(services().containsKey('signed'), isThere);
+        expect(services()['other'], {'url': signed, 'enabled': true});
       });
     }
   });
