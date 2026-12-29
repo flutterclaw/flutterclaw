@@ -234,6 +234,7 @@ final class AppCore {
       browse: (page) => lock.signIn(() => parts.outside.browse(page)),
       isOnline: () => host.system.value?.isOnline ?? true,
       readLinuxBytes: start.readLinuxBytes,
+      places: host.places,
     );
     _closers.add(phone.close);
   }

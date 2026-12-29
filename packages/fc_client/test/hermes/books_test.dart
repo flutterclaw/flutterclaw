@@ -245,6 +245,7 @@ void main() {
       final read = routineOf(
         HermesCronJob.fromJson({
           ...job(schedule: {'kind': 'event'}),
+          'next_run_at': '2026-05-01T10:00:00Z',
           'trigger': fields['trigger'],
           'trigger_state': {
             'looked_at': '2026-05-01T09:00:00Z',
@@ -255,6 +256,8 @@ void main() {
         agentId: 'default',
       );
       expect((read.timing as RunOnEvent).trigger, trigger);
+      // The next look is no next run.
+      expect(read.nextRunAt, isNull);
       expect(read.triggerNews!.hasKey, isTrue);
       expect(read.triggerNews!.lookedAt, DateTime.utc(2026, 5, 1, 9));
       RoutineDraft draft(RoutineTiming timing) => RoutineDraft(

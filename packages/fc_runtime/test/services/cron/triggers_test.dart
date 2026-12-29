@@ -468,15 +468,16 @@ void main() {
         f.host.status = DeviceStatus(isCharging: isCharging);
     charge(isCharging: true);
     charge(isCharging: true);
-    await pass(const Duration(seconds: 30));
+    await f.settle();
     expect(f.prompts.submitted, hasLength(1));
     await finish();
     charge(isCharging: false);
+    await pass(const Duration(minutes: 1));
     await f.restart();
     // Plugged in while the app was closed.
     charge(isCharging: true);
     f.cron.start();
-    await pass(const Duration(seconds: 30));
+    await pass(const Duration(seconds: 1));
     expect(statuses(job), ['running', 'ok']);
   });
 
@@ -500,13 +501,33 @@ void main() {
         ..cross(cross(job, 'c1', isInside: false))
         ..cross(cross(job, 'c2', isInside: true))
         ..cross(cross(job, 'c2', isInside: true));
-      await pass(const Duration(seconds: 30));
+      // At once: the system gives little time to an app that it woke.
+      await f.settle();
       final context = f.prompts.submitted.single.context!;
       expect('arrived at "Home"'.allMatches(context), hasLength(1));
       expect(f.host.places.confirmed, ['c1', 'c2', 'c2']);
       await finish();
       await f.cron.save(reload(job).copyWith(state: CronJobState.paused));
       expect(f.host.places.watched, isEmpty);
+    });
+
+    test('counts once for a phone that stands at its border', () async {
+      f.host.status = const DeviceStatus(placeAccess: PlaceAccess.granted);
+      f.cron.start();
+      final job = await create(home);
+      for (var minute = 0; minute < 5; minute++) {
+        f.host.places.cross(cross(job, 'in$minute', isInside: true));
+        await f.settle();
+        if (minute == 0) await finish();
+        f.host.places.cross(cross(job, 'out$minute', isInside: false));
+        await pass(const Duration(minutes: 1));
+      }
+      expect(f.prompts.submitted, hasLength(1));
+      await pass(const Duration(minutes: 10));
+      f.host.places.cross(cross(job, 'later', isInside: true));
+      await f.settle();
+      expect(f.prompts.submitted, hasLength(2));
+      await finish();
     });
 
     test('is refused where the phone cannot watch it', () async {

@@ -17,6 +17,7 @@ import 'api/media_work.dart';
 import 'api/services.dart';
 import 'api/settings.dart';
 import 'api/storage.dart';
+import 'api/triggers.dart';
 import 'api/web_search.dart';
 
 export 'package:fc_client/fc_client.dart' show Live, Trouble, TroubleKind;
@@ -37,6 +38,7 @@ export 'api/media_work.dart';
 export 'api/services.dart';
 export 'api/settings.dart';
 export 'api/storage.dart';
+export 'api/triggers.dart';
 export 'api/web_search.dart';
 
 /// Every method that changes something completes when the change is on disk, and
@@ -55,6 +57,7 @@ abstract interface class ThisPhone {
   Connections get connections;
   PhoneSettings get settings;
   Storage get storage;
+  PhoneTriggers get triggers;
 
   /// Tries again after [PhoneBroken].
   Future<void> restart();

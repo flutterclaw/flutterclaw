@@ -39,6 +39,10 @@ final class LocalCronTriggers implements CronTriggers {
   /// What may wait for one routine.
   static const int maxWaiting = 100;
 
+  /// A phone near the border of a place seems to come and go. Within this time
+  /// it counts once.
+  static const Duration wobble = Duration(minutes: 10);
+
   /// The systems do not watch more places for one app.
   static const int maxPlaces = 20;
 
@@ -117,23 +121,25 @@ final class LocalCronTriggers implements CronTriggers {
   @override
   TriggerState stateOf(String jobId) {
     final watch = _events.watch(jobId);
-    final needsPlace = switch (_kernel.store.cron.find(jobId)) {
-      CronJob(schedule: RunWhen(trigger: PlaceCrossed())) =>
-        _kernel.host.status.placeAccess != PlaceAccess.granted,
-      _ => false,
-    };
     return TriggerState(
       lookedAt: watch?.lookedAt,
       changedAt: watch?.changedAt,
-      problem: needsPlace
-          ? _kernel.say(
-              'FlutterClaw may not see at all times where the phone is, so it '
-              'cannot notice this place.',
-            )
-          : watch?.problem,
+      problem: switch (_kernel.store.cron.find(jobId)) {
+        CronJob(schedule: RunWhen(trigger: PlaceCrossed())) => _placeProblem,
+        _ => watch?.problem,
+      },
       hasHookKey: watch?.hookHash != null,
     );
   }
+
+  String? get _placeProblem => switch (_kernel.host.status.placeAccess) {
+    PlaceAccess.granted => null,
+    PlaceAccess.denied => _kernel.say(
+      'FlutterClaw may not see at all times where the phone is, so it cannot '
+      'notice this place.',
+    ),
+    PlaceAccess.unsupported => _kernel.say('This phone cannot watch places.'),
+  };
 
   // What comes from outside.
 
@@ -243,7 +249,8 @@ final class LocalCronTriggers implements CronTriggers {
     if (job?.schedule case RunWhen(trigger: final PlaceCrossed trigger)
         when _host.isEnabled &&
             job!.state == CronJobState.active &&
-            trigger.isLeaving != crossing.isInside) {
+            trigger.isLeaving != crossing.isInside &&
+            !_wobbles(job.id, crossing.at)) {
       final place = trigger.name.isEmpty ? 'the place' : '"${trigger.name}"';
       _happened(
         job,
@@ -257,6 +264,11 @@ final class LocalCronTriggers implements CronTriggers {
         ),
       );
     }
+  }
+
+  bool _wobbles(String jobId, DateTime at) {
+    final last = _events.watch(jobId)?.changedAt;
+    return last != null && at.difference(last).abs() < wobble;
   }
 
   /// Stores [event] and plans its run. False when too much waits already.

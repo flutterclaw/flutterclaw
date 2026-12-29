@@ -78,6 +78,8 @@
 	<string>Lets your agent save health data that you tell it, such as your weight.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Finds computers near you that run your agents, and connects to them.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Starts a routine when you enter or leave a place you chose, also while the app is closed.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Lets your agent answer questions about where you are, such as what is nearby.</string>
 	<key>NSMicrophoneUsageDescription</key>

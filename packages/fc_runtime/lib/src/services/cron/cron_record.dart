@@ -19,7 +19,12 @@ CronJob planWaiting(Kernel kernel, CronJob job) {
       kernel.store.cronEvents.waitingCount(job.id) == 0) {
     return job;
   }
-  final at = kernel.now.add(cronGathering);
+  final at = kernel.now.add(switch (job.schedule) {
+    // Nothing more follows, and iOS gives half a minute to an app that it woke
+    // for a place.
+    RunWhen(trigger: PlaceCrossed() || ChargerConnected()) => Duration.zero,
+    _ => cronGathering,
+  });
   final planned = job.nextRunAt;
   return planned != null && planned.isBefore(at)
       ? job

@@ -41,7 +41,10 @@ Routine routineOf(
     countsFrom: raw.containsKey('unread_count')
         ? DateTime.tryParse(raw.text('created_at') ?? '')?.toUtc()
         : null,
-    nextRunAt: isPaused || isByHand ? null : job.nextRunAt,
+    // For what waits for something, it is only the time of the next look.
+    nextRunAt: isPaused || isByHand || timing is RunOnEvent
+        ? null
+        : job.nextRunAt,
     lastRunAt: job.lastRunAt,
     lastResult: _isRunning(job)
         ? RoutineResult.running

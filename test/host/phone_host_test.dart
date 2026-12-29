@@ -35,6 +35,7 @@ void main() {
                 lock: phone.lock,
                 device: phone.device,
                 posted: phone.posted,
+                places: phone.places,
                 papers: phone.papers,
                 hearing: phone.hearing,
                 voice: phone.voice,
@@ -154,6 +155,46 @@ void main() {
       expect(seen, [12]);
       // Data Saver counts as a metered connection.
       expect(proxy.status.isMetered, isTrue);
+    });
+
+    test('a place that is reached arrives once it is stored', () async {
+      const home = WatchedPlace(
+        id: 'job',
+        latitude: 52.5,
+        longitude: 13.4,
+        radius: 200,
+      );
+      await proxy.places.watch([home]);
+      expect(phone.places.watched.single.id, 'job');
+      expect(proxy.status.placeAccess, PlaceAccess.granted);
+
+      final heard = <PlaceCrossing>[];
+      proxy.places.crossings.listen(heard.add);
+      await settle();
+      phone.places.cross('job', isInside: true, at: DateTime.utc(2026, 5));
+      await settle();
+      expect(heard.single.placeId, 'job');
+      expect(heard.single.isInside, isTrue);
+      expect(heard.single.at, DateTime.utc(2026, 5));
+      // The phone stays awake until it is on disk.
+      expect(phone.system.leases, hasLength(1));
+      expect(phone.places.confirmed, isEmpty);
+      await proxy.places.confirm(heard.single.id);
+      expect(phone.places.confirmed, [heard.single.id]);
+    });
+
+    test('the user can take the access to places back', () async {
+      become(isForeground: false);
+      phone.places.allowed = NativePlaceAccess.denied;
+      become();
+      await pumpEventQueue();
+      await settle();
+      expect(proxy.status.placeAccess, PlaceAccess.denied);
+      phone.places.allowed = NativePlaceAccess.notDetermined;
+      expect(await host.places.ask(), PlaceAccess.granted);
+      expect(phone.places.questions, 1);
+      await settle();
+      expect(proxy.status.placeAccess, PlaceAccess.granted);
     });
 
     test('secrets are kept', () async {
