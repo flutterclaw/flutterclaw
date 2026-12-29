@@ -790,8 +790,15 @@ share it.
 - `KeptSignIns` keeps a file for each name in `sign_ins`, outside the workspaces, in AES-GCM with a new nonce each time. The key
   is in the keychain. A file that was changed, renamed or made with another key does not open; it can only be deleted.
 - No backup has them, neither that of the phone nor that of the app, which does not know the name of the key.
-- What goes into `localStorage` is put there once, before the scripts of the page run, only in a page of exactly this site and
-  not in a frame. After that nothing overwrites what the site stores.
+- What goes into `localStorage` is put there once for the whole phone, by the first document of exactly this site that any page
+  of any chat opens after the load, before its own scripts run, and not in a frame. The script in the page asks first, with a
+  `prompt` that `SignInKeeper.answer` hears and nobody else sees. It says yes to one document, also to one that is only passed
+  through or that the user opens. After that nothing overwrites what the user or the site stores. The question has a random
+  number, so a page cannot ask it, and nothing is left in the page. A new load takes the place of what still waits for its sites.
+- Where only cookies are known, because no page of the site was open, the answers to saving and loading name the site.
+  Loading leaves its `localStorage` alone.
+- Saving under a name that exists replaces the sites of this chat and keeps the others. One that cannot be read right now is
+  not written over.
 - **Sign out of all websites** and **Delete everything** delete the files, those of version 1 and both keys. A load that is under way
   then ends and puts nothing back.
 

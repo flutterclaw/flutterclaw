@@ -31,7 +31,8 @@ extension PageControl on BrowserPage {
   /// agent was made up for.
   Future<void> dress(PageDress dress, {String? site}) async {
     _seen = null;
-    await _view.dress(dress);
+    // The new page gets the scripts of the old one, so they stay the same.
+    await _starting.run(() => _view.dress(dress));
     _dress = dress;
     _dressedFor = site;
   }
@@ -52,22 +53,15 @@ extension PageControl on BrowserPage {
     });
   }
 
-  /// Lets every site of [waiting] get what waits for it when it is opened, and
-  /// no other site.
-  Future<void> awaitSites(Map<String, WaitingStorage> waiting) =>
+  /// Lets [scripts], as they are when it is their turn, run in every document
+  /// before those of [startWith].
+  Future<void> awaitSites(List<String> Function() scripts) =>
       _starting.run(() async {
+        final waiting = scripts();
         if (waiting.isEmpty && _waiting.isEmpty) return;
-        final scripts = [for (final it in waiting.values) it.script];
-        await _view.startWith([...scripts, ..._starts.values]);
-        _waiting = scripts;
+        await _view.startWith([...waiting, ..._starts.values]);
+        _waiting = waiting;
       });
-
-  /// Whether the script of a [WaitingStorage] with this [mark] has run here.
-  Future<bool> hasMark(String mark) async =>
-      (await storage('session', name: mark)).integer('count') == 1;
-
-  Future<void> dropMark(String mark) =>
-      storage('session', name: mark, isRemoved: true);
 
   /// All that the open page keeps in `localStorage`, and the site it is from.
   /// Null when the page has just become another one.

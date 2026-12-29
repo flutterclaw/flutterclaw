@@ -202,13 +202,20 @@ final class PageAnswers {
     action: JsConfirmResponseAction.CANCEL,
   );
 
-  JsPromptResponse onPrompt(
-    InAppWebViewController _,
-    JsPromptRequest request,
-  ) => JsPromptResponse(
-    handledByClient: !_listener.onDialog(request.message ?? ''),
-    action: JsPromptResponseAction.CANCEL,
-  );
+  JsPromptResponse onPrompt(InAppWebViewController _, JsPromptRequest request) {
+    final question = request.message ?? '';
+    if (_listener.answerTo(question) case final answer?) {
+      return JsPromptResponse(
+        handledByClient: true,
+        action: JsPromptResponseAction.CONFIRM,
+        value: answer,
+      );
+    }
+    return JsPromptResponse(
+      handledByClient: !_listener.onDialog(question),
+      action: JsPromptResponseAction.CANCEL,
+    );
+  }
 
   /// "Leave this page?" is always answered with yes: a page could keep the agent
   /// from ever leaving it.

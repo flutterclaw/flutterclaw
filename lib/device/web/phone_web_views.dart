@@ -63,6 +63,7 @@ final class PhoneWebViews implements WebViews {
     required Future<bool> Function(Uri address) allows,
     required Uri proxy,
     Set<String> homeHosts = const {},
+    String? Function(String question)? answers,
   }) => _mutex.run(() async {
     await _translated(() => _engine.route(proxy));
     final view = PhoneWebView(
@@ -71,6 +72,7 @@ final class PhoneWebViews implements WebViews {
       files: _files,
       isOnScreen: _isOnScreen,
       onClosed: _forgetView,
+      answers: answers,
       begin: (listener, dress) =>
           _translated(() => _openPage(listener, homeHosts, dress)),
     );
