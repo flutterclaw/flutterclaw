@@ -27,12 +27,14 @@ Future<List<int>> fetchImage(
   Uri url,
   ToolContext context, {
   bool keepsToSite = false,
+  Reach reach = const PublicReach(),
 }) async {
   final response = await http.send(
     'GET',
     url,
     cancel: context.cancel,
     keepsToSite: keepsToSite,
+    reach: reach,
     headers: const {'Accept': 'image/*'},
   );
   final body = await response.read(maxBytes: _maxBytes);

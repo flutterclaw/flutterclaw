@@ -9,8 +9,13 @@ const String onThisPhone = 'local';
 
 /// Models that can do [task] with an account of the user, in the order in which
 /// they are to be tried: the one from the settings, or one of every connected
-/// provider that has any.
-List<MediaModel> mediaModelsFor(Kernel kernel, MediaTask task) {
+/// provider that has any. Servers the user added come last, that of [own], the
+/// model of the agent, before the others.
+List<MediaModel> mediaModelsFor(
+  Kernel kernel,
+  MediaTask task, {
+  ModelRef? own,
+}) {
   final section = switch (task) {
     MediaTask.transcribe => 'stt',
     MediaTask.makeImages => 'image_gen',
@@ -28,7 +33,7 @@ List<MediaModel> mediaModelsFor(Kernel kernel, MediaTask task) {
     case '' || 'auto':
       return [
         if (task == MediaTask.makeImages) ..._named(kernel, modelOf('')),
-        for (final provider in kernel.models.providers)
+        for (final provider in _inOrder(kernel, own))
           if (_hasKey(provider))
             ?_modelOf(
               kernel,
@@ -46,7 +51,9 @@ List<MediaModel> mediaModelsFor(Kernel kernel, MediaTask task) {
           task,
           name:
               modelOf(chosen) ??
-              (task == MediaTask.transcribe && _isCustom(kernel, chosen)
+              (task == MediaTask.transcribe &&
+                      _isCustom(kernel, chosen) &&
+                      kernel.llm.mediaModels(chosen, task).isEmpty
                   ? _usualEars
                   : null),
         ),
@@ -99,14 +106,21 @@ List<String> serversToTry(Kernel kernel, MediaTask task) =>
 
 List<ProviderView> _unprovenEars(Kernel kernel, ModelRef? own) {
   final able = providersAbleTo(kernel, MediaTask.transcribe).toSet();
-  final servers = [
-    for (final provider in kernel.models.providers)
+  return [
+    for (final provider in _inOrder(kernel, own))
       if (provider.isCustom && _hasKey(provider) && !able.contains(provider.id))
         provider,
   ];
+}
+
+/// Companies first, then the servers the user added, that of [own] before the
+/// others.
+List<ProviderView> _inOrder(Kernel kernel, ModelRef? own) {
+  final all = kernel.models.providers;
   return [
-    ...servers.where((it) => it.id == own?.provider),
-    ...servers.where((it) => it.id != own?.provider),
+    ...all.where((it) => !it.isCustom),
+    ...all.where((it) => it.isCustom && it.id == own?.provider),
+    ...all.where((it) => it.isCustom && it.id != own?.provider),
   ];
 }
 
@@ -138,9 +152,9 @@ List<MediaModel> _named(Kernel kernel, String? name) {
 
 /// Every model that can make pictures with the accounts of the user, for an
 /// agent to choose from. Where the user has chosen a provider, only its models.
-List<MediaModel> pictureModels(Kernel kernel) {
+List<MediaModel> pictureModels(Kernel kernel, {ModelRef? own}) {
   const task = MediaTask.makeImages;
-  final first = mediaModelsFor(kernel, task);
+  final first = mediaModelsFor(kernel, task, own: own);
   final refs = <ModelRef>{};
   return [
     for (final model in [
@@ -155,7 +169,7 @@ List<MediaModel> pictureModels(Kernel kernel) {
 /// Ids of the connected providers that can do [task], in the order in which they
 /// are tried when nobody has chosen one.
 List<String> providersAbleTo(Kernel kernel, MediaTask task) => [
-  for (final provider in kernel.models.providers)
+  for (final provider in _inOrder(kernel, kernel.models.defaultModel))
     if (_hasKey(provider) &&
         (kernel.llm.mediaModels(provider.id, task).isNotEmpty ||
             // The user has said with which model.

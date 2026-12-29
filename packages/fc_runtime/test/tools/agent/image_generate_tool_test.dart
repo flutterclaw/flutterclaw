@@ -1,10 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:fc_llm/fc_llm.dart';
-import 'package:fc_runtime/fc_runtime.dart';
-import 'package:fc_runtime/testing.dart';
-import 'package:test/test.dart';
+import '../support/tool_fixture.dart';
 
 final _png = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwAD'
@@ -108,6 +105,148 @@ void main() {
       ..says('Done.');
     await phone.ask('Another one');
     expect(phone.model.media.imageRequests.last.model.model, 'draws');
+  });
+
+  group('a server of the user that lists a model for pictures', () {
+    late HttpServer server;
+    final asked = <String>[];
+
+    MediaModel painter(String provider) => MediaModel(
+      ref: ModelRef(provider, 'flux'),
+      task: MediaTask.makeImages,
+      inputs: const {'image/png'},
+    );
+
+    setUp(() async {
+      asked.clear();
+      server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      server.listen((request) {
+        asked.add(request.uri.path);
+        request.response
+          ..headers.contentType = ContentType('image', 'png')
+          ..add(_png)
+          ..close();
+      });
+    });
+
+    Future<void> add(String id) => phone.runtime.models.connect(
+      id,
+      baseUrl: Uri.parse('http://127.0.0.1:${server.port}/v1'),
+      name: 'Server $id',
+    );
+
+    test('makes them, and its own address is read', () async {
+      await add('den');
+      phone.model.media
+        ..media = {
+          MediaTask.makeImages: [painter('den')],
+        }
+        ..onMakeImages = (_) async => MadeImages(
+          const [],
+          addresses: [Uri.parse('http://127.0.0.1:${server.port}/made/a.png')],
+        );
+      expect(phone.runtime.models.providersFor(MediaTask.makeImages), ['den']);
+      phone.model
+        ..calls('image_generate', {'prompt': 'A fox'})
+        ..says('Here.');
+      final end = await phone.ask('Draw a fox');
+      expect(end.media.single.mimeType, 'image/png');
+      expect(asked, ['/made/a.png']);
+    });
+
+    test('opens no other address at home', () async {
+      final other = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => other.close(force: true));
+      var visits = 0;
+      other.listen((request) {
+        visits++;
+        request.response.close();
+      });
+      await add('den');
+      phone.model.media
+        ..media = {
+          MediaTask.makeImages: [painter('den')],
+        }
+        ..onMakeImages = (_) async => MadeImages(
+          const [],
+          addresses: [Uri.parse('http://127.0.0.1:${other.port}/a.png')],
+        );
+      phone.model
+        ..calls('image_generate', {'prompt': 'A fox'})
+        ..says('No.');
+      final end = await phone.ask('Draw a fox');
+      expect(end.media, isEmpty);
+      expect(visits, 0);
+    });
+
+    test('comes after the accounts, that of the agent first', () async {
+      await add('attic');
+      await add('den');
+      phone.model.media
+        ..media = {
+          MediaTask.makeImages: [
+            painter('attic'),
+            painter('den'),
+            painter('fake'),
+          ],
+        }
+        ..onMakeImages = (request) async => request.model.provider == 'fake'
+            ? throw const LlmException(LlmFailure.billing, 'No credit')
+            : MadeImages([MadeImage(_png, 'image/png')]);
+      await phone.runtime.models.setDefault(const ModelRef('den', 'big'));
+      phone.model
+        ..calls('image_generate', {'prompt': 'A fox'})
+        ..says('Here.');
+      await phone.ask('Draw a fox');
+      expect(
+        [
+          for (final request in phone.model.media.imageRequests)
+            request.model.provider,
+        ],
+        ['fake', 'den'],
+      );
+    });
+  });
+
+  test('the card says who gets the description', () async {
+    final fixture = ToolFixture.create();
+    await fixture.configure({
+      'approvals': {
+        'tools': {'*': 'ask'},
+      },
+    });
+    fixture.models.providers = [
+      for (final (id, name) in const [('den', 'Den'), ('fake', 'Fake')])
+        ProviderView(
+          id: id,
+          name: name,
+          baseUrl: Uri.parse('http://192.168.1.20:4000/v1'),
+          auth: const {},
+          isConfigured: true,
+          isCustom: id == 'den',
+        ),
+    ];
+    MediaModel painter(String provider) =>
+        MediaModel(ref: ModelRef(provider, 'flux'), task: MediaTask.makeImages);
+    Future<String> explained([String? model]) async {
+      fixture.gate.requests.clear();
+      await fixture.call('image_generate', {
+        'prompt': 'A fox',
+        'model': ?model,
+      }, CallOptions(sessionId: fixture.session()));
+      return fixture.gate.requests.single.action.explanation;
+    }
+
+    fixture.llm.media = {
+      MediaTask.makeImages: [painter('den')],
+    };
+    expect(await explained(), endsWith(' go to Den.'));
+    fixture.llm.media = {
+      MediaTask.makeImages: [painter('den'), painter('fake')],
+    };
+    expect(await explained(), endsWith('cannot do it: Fake, Den.'));
+    expect(await explained('den/flux'), endsWith(' go to Den.'));
   });
 
   test('a loop ends at the limit of one message', () async {

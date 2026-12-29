@@ -235,6 +235,33 @@ void main() {
       expect(heard, ['attic/big-ears']);
     });
 
+    test('that list a model for it are known, and it is taken', () async {
+      phone.model.media.media = {
+        MediaTask.transcribe: [
+          for (final id in const ['attic', 'den'])
+            MediaModel(
+              ref: ModelRef(id, 'large-ears'),
+              task: MediaTask.transcribe,
+              inputs: const {'audio/ogg'},
+            ),
+        ],
+      };
+      await phone.runtime.models.setDefault(const ModelRef('den', 'big'));
+      expect(phone.runtime.models.providersFor(MediaTask.transcribe), [
+        'den',
+        'attic',
+      ]);
+      expect(phone.runtime.models.serversFor(MediaTask.transcribe), isEmpty);
+      await speak();
+      expect(heard, ['den/large-ears']);
+      // Also when it was chosen by hand.
+      await phone.runtime.config.patch({
+        'stt': {'provider': 'attic'},
+      });
+      await speak('OggS2');
+      expect(heard.last, 'attic/large-ears');
+    });
+
     test('are left out where the phone alone is to listen', () async {
       await phone.runtime.config.patch({
         'stt': {'provider': 'local'},

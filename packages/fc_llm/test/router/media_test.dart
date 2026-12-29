@@ -282,9 +282,79 @@ void main() {
         expect(made.addresses, [Uri.parse('https://pictures.example/a.png')]);
         expect(server.seen.last.uri.path, '/v1/images/generations');
         expect(server.seen.last.json['model'], 'flux');
-        expect(server.seen.last.json['quality'], 'high');
+        // Most servers refuse a word they do not know.
+        expect(server.seen.last.json, isNot(contains('quality')));
         expect(server.seen.last.json['response_format'], 'b64_json');
       }
+    });
+
+    group('is asked for in the words of the model', () {
+      Future<MadeImages> ask(
+        String model, {
+        int count = 1,
+        ImageQuality? quality = ImageQuality.high,
+      }) => harnessFor('custom').router.makeImages(
+        ImageRequest(
+          model: ModelRef('custom', model),
+          prompt: 'A cat',
+          shape: ImageShape.wide,
+          quality: quality,
+          count: count,
+          cancel: CancelToken(),
+        ),
+      );
+
+      setUp(
+        () => server.fallback = (_) => Reply.json({
+          'data': [
+            {'url': 'data:image/png;base64,$pixels'},
+          ],
+        }),
+      );
+
+      test('dall-e-3, one request for each', () async {
+        final made = await ask('openai/dall-e-3', count: 2);
+        expect(made.images, hasLength(2));
+        expect(made.images.first.bytes, [1, 2, 3]);
+        expect(server.seen, hasLength(2));
+        final sent = server.seen.first.json;
+        expect(sent['n'], 1);
+        expect(sent['size'], '1792x1024');
+        expect(sent['quality'], 'hd');
+        expect(sent['response_format'], 'b64_json');
+        await ask('dall-e-3', quality: ImageQuality.low);
+        expect(server.seen.last.json['quality'], 'standard');
+      });
+
+      test('dall-e-2, which makes squares', () async {
+        await ask('dall-e-2', count: 2);
+        final sent = server.seen.single.json;
+        expect((sent['n'], sent['size']), (2, '1024x1024'));
+        expect(sent, isNot(contains('quality')));
+      });
+
+      test('gpt-image, which refuses response_format', () async {
+        await ask('openai/gpt-image-1');
+        final sent = server.seen.single.json;
+        expect(sent['quality'], 'high');
+        expect(sent, isNot(contains('response_format')));
+      });
+
+      test('and again without a word the server refuses', () async {
+        server.replies.add(
+          Reply.json(const {
+            'error': {
+              'message': "Unknown parameter: 'response_format'.",
+              'type': 'invalid_request_error',
+            },
+          }, status: 400),
+        );
+        final made = await ask('my-pictures');
+        expect(made.images, hasLength(1));
+        expect(server.seen, hasLength(2));
+        expect(server.seen.last.json, isNot(contains('response_format')));
+        expect(server.seen.last.json['prompt'], 'A cat');
+      });
     });
 
     test('is made by OpenRouter, one request for each', () async {

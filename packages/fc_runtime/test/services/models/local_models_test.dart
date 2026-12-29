@@ -642,6 +642,33 @@ void main() {
     expect(discoveries, hasLength(3));
   });
 
+  test('an own server that never told its models is asked at the start, '
+      'once', () async {
+    final f = Fixture.create(llm: FakeLlm(catalog: const _NoModels()));
+    await f.models.connect(
+      'den',
+      baseUrl: Uri.parse('http://192.168.1.5:11434/v1'),
+    );
+    final llm = f.llm as FakeLlm;
+    llm.discoveries.clear();
+    // As after the update from version 1: an address, and nothing else.
+    final next = LocalModels(f.kernel);
+    await Future.wait([next.learnServers(), next.learnServers()]);
+    expect(llm.discoveries, ['den']);
+    await next.learnServers();
+    expect(llm.discoveries, ['den']);
+
+    llm
+      ..discoveries.clear()
+      ..media = {
+        MediaTask.makeImages: const [
+          MediaModel(ref: ModelRef('den', 'flux'), task: MediaTask.makeImages),
+        ],
+      };
+    await LocalModels(f.kernel).learnServers();
+    expect(llm.discoveries, isEmpty);
+  });
+
   test('the default model has to belong to a connected provider', () {
     expect(
       () => f.models.setDefault(const ModelRef('nobody', 'x')),
@@ -655,6 +682,17 @@ void main() {
     expect(f.models, isA<CredentialStore>());
     expect(f.llm, isA<FakeLlm>());
   });
+}
+
+/// Knows no server's models.
+final class _NoModels implements ModelCatalog {
+  const _NoModels();
+
+  @override
+  ModelInfo info(ModelRef ref) => const FakeCatalog().info(ref);
+
+  @override
+  List<ModelInfo> modelsOf(String provider) => const [];
 }
 
 /// Offers a sign-in in the browser.
