@@ -15,7 +15,8 @@ tap This is me
 gone Which account on Signal is yours?
 see Water the roses runs only on its days now
 tap Continue
-see Your phone is now a server
+# In version 1 it did not answer all the time.
+see Let your agents stay on
 shot moved-in-server
 # Signal came along, so nobody is asked where to write.
 tap Continue
