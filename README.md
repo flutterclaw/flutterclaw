@@ -24,9 +24,9 @@ you choose. There is no server of ours in between, no account with us and no tel
 
 **Your agents, on the phone.** Several agents with their own character, memory, skills and files. A new one introduces itself and
 gets to know you. They use the calendar, contacts, reminders to the minute, location, health data, camera, notifications and a browser with
-tabs, scripts and sign-ins. On Android they also have a
-Linux of their own and, if you allow it, the other apps on your phone: they open, read, tap and type, while you watch and can stop
-them. Whatever cannot be undone, costs money or is private is asked first, on a card that says exactly
+tabs, scripts and sign-ins. They have a
+Linux of their own in which they install and run programs. On Android they also use the other apps on your phone, if you allow it:
+they open, read, tap and type, while you watch and can stop them. Whatever cannot be undone, costs money or is private is asked first, on a card that says exactly
 what is going to happen.
 
 **A gateway for the clients you have.** The phone speaks `hermes-gateway-v1` and version 4 of OpenClaw's protocol. Hermes
@@ -108,8 +108,8 @@ data. [migration.md](docs/architecture/migration.md) lists what becomes what and
 
 ## Roadmap
 
-- **Notices while the app is closed on iOS.** iOS ends connections and work when the app leaves the screen. A small relay that you
-  can run yourself would wake the phone for a question or a message.
+- **Answers after iOS has ended the app.** Nothing runs then until you open it. A small relay that you can run yourself would wake
+  the phone for a question or a message.
 - **A `phone` command in Linux**, so that scripts of an agent can use the phone's tools.
 - **Live calls with more companies** than Google.
 - **Writing Word, Excel and PowerPoint files.** Agents read them today, and write them only with Python in Linux.
