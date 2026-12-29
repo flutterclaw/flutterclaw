@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fc_native/fc_native.dart';
 import 'package:fc_runtime/fc_runtime.dart' show WorkKind, WorkLease;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutterclaw/app/state/preferences.dart';
 import 'package:flutterclaw/host/host_failure.dart';
 import 'package:flutterclaw/host/work/lease_pool.dart';
 import 'package:flutterclaw/host/work/reachable.dart';
@@ -264,6 +265,7 @@ void main() {
       isBusy: () => isBusy,
       stopWork: () => stops++,
       onRunning: ({required isRunning}) => running.add(isRunning),
+      hasRefused: Preferences.inMemory().flag('refused', or: false),
       onRefused: () => refusals++,
     );
 
@@ -365,7 +367,7 @@ void main() {
       expect(system.service, isNotNull);
     });
 
-    test('stop means this time, when it runs with the charger', () async {
+    test('stop is not undone by the next charger', () async {
       service.mode = Availability.whileCharging;
       isForeground = false;
       isCharging = true;
@@ -381,6 +383,29 @@ void main() {
       await pumpEventQueue();
       isCharging = true;
       service.chargingChanged();
+      await pumpEventQueue();
+      expect(system.service, isNull);
+      isForeground = true;
+      service.foregroundChanged();
+      await pumpEventQueue();
+      expect(system.service, isNotNull);
+    });
+
+    test('stop is undone by a setting only in the open app', () async {
+      service.mode = Availability.always;
+      isForeground = false;
+      await pumpEventQueue();
+      system.stopServiceAs(NativeServiceStop.user);
+      await pumpEventQueue();
+      // It follows from what the agents have, which another device can change.
+      service
+        ..mode = Availability.whenOpen
+        ..mode = Availability.always;
+      await pumpEventQueue();
+      expect(system.service, isNull);
+      isForeground = true;
+      service.mode = Availability.whenOpen;
+      service.mode = Availability.always;
       await pumpEventQueue();
       expect(system.service, isNotNull);
     });

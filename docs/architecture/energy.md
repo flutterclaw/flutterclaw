@@ -63,8 +63,8 @@ Nobody looks at a phone that lies on a shelf, so what stops there has to come ba
 |---|---|
 | The phone restarts, or the app is updated | `BOOT_COMPLETED` and `MY_PACKAGE_REPLACED` start the service, also `QUICKBOOT_POWERON` of phones that only seem to switch off. Nothing runs before the phone was unlocked once: the files of the app cannot be read until then |
 | Android ends the process | `START_STICKY` brings the service back, or the next pulse does |
-| Android does not let the service start | Each wake is another chance, and the pulse comes once an hour. The user hears of it once |
-| The user presses *Stop* | Everything stops, also for a process that starts later for an alarm, until the app is opened or the phone restarts |
+| Android does not let the service start | Each wake is another chance, and the pulse comes once an hour. The user hears of it once until it runs again or the app was opened, however many processes try |
+| The user presses *Stop* | Everything stops until the app is opened. A restart, an update, the charger and a routine do not undo it |
 | The agent ends by itself | It starts again at once, but only once in ten minutes |
 | It cannot start, or has ended twice | The service stays, says that the agents are paused, and `Recovery` tries again after 1, 5 and 15 minutes and then every hour. The user hears of it once, until the agents have worked for ten minutes |
 | The app itself ended three times within ten seconds of its start | `StartGuard` starts it without the agents, so that the chats can be read. With nobody looking they get another chance after 15 minutes, 1 hour and then every 6 hours. An open app asks the user instead |

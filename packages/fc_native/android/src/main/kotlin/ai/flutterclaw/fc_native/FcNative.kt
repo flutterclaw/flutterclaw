@@ -107,11 +107,11 @@ internal class FcNative private constructor(private val context: Context) {
         events,
         serviceLog,
     )
-    val serviceHold = ServiceHold(context, settings, onShutdown = { serviceLog.seen(isLast = true) })
+    val serviceHold = ServiceHold(context, settings, main, onShutdown = { serviceLog.seen(isLast = true) })
     val leases = Leases(context.getSystemService(PowerManager::class.java), main, events)
     val wakeWindow = WakeWindow(context, main, leases) { service.isRunning || ui.isForeground }
     val alarm = WakeAlarm(context, settings)
-    val triggers = Triggers(context, settings, service, main)
+    val triggers = Triggers(context, settings, service, serviceLog, main)
     val pulse = Pulse(context, settings) {
         !serviceLog.wasStoppedByUser && (triggers.current.onBoot || service.isRunning)
     }
@@ -158,6 +158,12 @@ internal class FcNative private constructor(private val context: Context) {
         ui.listen(
             object : UiState.Listener {
                 override fun onAttached(isAttached: Boolean) = events.send(UiAttached(isAttached))
+
+                override fun onForeground(isForeground: Boolean) {
+                    if (!isForeground || !serviceLog.wasStoppedByUser) return
+                    serviceLog.userIsBack()
+                    pulse.arm()
+                }
             },
         )
     }

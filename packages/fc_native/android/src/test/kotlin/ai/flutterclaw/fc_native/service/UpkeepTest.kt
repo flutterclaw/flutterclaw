@@ -121,8 +121,10 @@ class UpkeepTest : PhoneTest() {
         native.serviceHold.review()
         pass(Duration.ofMinutes(59))
         assertTrue(isAwake)
+        assertEquals(1, wifiLocks)
         pass(Duration.ofMinutes(2))
         assertFalse(isAwake)
+        assertEquals(0, wifiLocks)
     }
 
     @Test

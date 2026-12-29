@@ -1,3 +1,4 @@
+import '../api/native_exception.dart';
 import '../api/native_system.dart';
 import '../system.g.dart';
 import 'fake_events.dart';
@@ -141,9 +142,16 @@ final class FakeSystem implements NativeSystem {
   @override
   Future<void> scheduleWake(DateTime? at) async => wake = at;
 
+  /// Android does not let the service start now.
+  bool isServiceRefused = false;
+
   @override
-  Future<void> startService(NativeServiceNotice notice) async =>
-      service = notice;
+  Future<void> startService(NativeServiceNotice notice) async {
+    if (isServiceRefused) {
+      throw const NativeException(NativeErrorCode.background, 'Not now');
+    }
+    service = notice;
+  }
 
   @override
   Future<void> updateService(NativeServiceNotice notice) async {

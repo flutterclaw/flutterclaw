@@ -135,8 +135,8 @@ Repeat 28 and 29 with the oldest iPhone there is.
 48. With an agent, an account and a messenger, and nothing chosen under *When agents can be reached*, on phones with Android 12,
     14, 15 and 16: restart the phone and unlock it without opening the app. The notice "Your agents can be reached" appears and the
     messenger is answered. The same after an update of the app, after `adb shell am kill ai.flutterclaw.flutterclaw`, and after
-    many large apps were opened one after the other. Press *Stop* in it, then connect the charger and wait for a routine: it stays
-    off until the app is opened.
+    many large apps were opened one after the other. Press *Stop* in it, then connect the charger, wait for a routine and restart
+    the phone: it stays off until the app is opened. Do the same with *While the phone charges*.
 49. Choose *While the phone charges* and leave the app. Connect and disconnect the charger twice. The notice comes and goes each time,
     also after a restart and after an update of the app.
 50. Let an agent run `pkill -9 -f flutterclaw` in Linux. It may end other commands, and the app goes on.

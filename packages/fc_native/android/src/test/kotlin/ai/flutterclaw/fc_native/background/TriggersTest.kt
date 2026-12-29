@@ -59,6 +59,26 @@ class TriggersTest : PhoneTest() {
     }
 
     @Test
+    fun `a stop lasts until the app is opened, and not until the next charger`() {
+        native.triggers.current = whileCharging
+        plugIn()
+        buildService(FcService::class.java).create().get().onStartCommand(Intent(FcService.ACTION_STOP), 0, 2)
+        // A routine wakes the app while the phone still charges, and later the charger comes again.
+        newProcess()
+        native.triggers.current = whileCharging
+        plugIn()
+        assertFalse(native.service.isRunning)
+        assertEquals(0, waiting, "it would come again at once")
+        unplug()
+        plugIn()
+        assertFalse(native.service.isRunning)
+        unplug()
+        open().pause().stop()
+        plugIn()
+        assertTrue(native.service.isRunning)
+    }
+
+    @Test
     fun `a process that ended while the phone charged does not end the wish`() {
         native.triggers.current = whileCharging
         plugIn()

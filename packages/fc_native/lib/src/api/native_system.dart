@@ -51,8 +51,8 @@ abstract interface class NativeSystem {
 
   Future<bool> isServiceRunning();
 
-  /// Whether the user has pressed *Stop*, maybe in an earlier process, and
-  /// nothing has started the service since.
+  /// Whether the user has pressed *Stop*, maybe in an earlier process, and has
+  /// not opened the app since.
   Future<bool> wasServiceStoppedByUser();
 
   Future<void> setServiceTriggers(NativeServiceTriggers triggers);

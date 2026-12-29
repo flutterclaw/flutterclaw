@@ -11,6 +11,8 @@ import 'package:fc_native/fc_native.dart'
         NativeSystem;
 import 'package:logging/logging.dart';
 
+import '../../app/state/preferences.dart' show Preference;
+
 final Logger _log = Logger('host.service');
 
 /// When the agents of this phone can be reached. The user decides, see
@@ -41,6 +43,7 @@ final class ReachableService {
     required this._isCharging,
     required this._isBusy,
     required this._stopWork,
+    required this._hasRefused,
     this._onRunning = _ignore,
     this._onRefused = _nothing,
   });
@@ -71,9 +74,12 @@ final class ReachableService {
   final void Function({required bool isRunning}) _onRunning;
 
   /// The user wants to be reachable, and Android does not allow it now. Told
-  /// once until it runs again.
+  /// once until it runs again or the app was opened.
   final void Function() _onRefused;
-  bool _hasRefused = false;
+
+  /// Whether it was told. Outlives the process, because every routine starts
+  /// another one, and each finds the same.
+  final Preference<bool> _hasRefused;
 
   /// Null until the settings are known. Whatever the system started before that
   /// is left alone.
@@ -99,8 +105,10 @@ final class ReachableService {
   Availability? get mode => _mode;
   set mode(Availability? value) {
     if (value == _mode || value == null) return;
-    // Somebody may have pressed *Stop* before this process began.
-    if (_mode != null) _waitsForUser = _waitsForWake = false;
+    // It can also change without the user, such as when an agent gets its first
+    // messenger from another device. That does not undo a *Stop*.
+    if (_isForeground() && _mode != null) _waitsForUser = false;
+    if (_mode != null) _waitsForWake = false;
     _mode = value;
     unawaited(_setTriggers(value));
     review();
@@ -171,7 +179,7 @@ final class ReachableService {
     if (_isForeground()) {
       _waitsForUser = false;
       _waitsForWake = false;
-      _hasRefused = false;
+      _hasRefused.value = false;
     }
     review();
   }
@@ -183,11 +191,10 @@ final class ReachableService {
     review();
   }
 
-  /// The phone was plugged in or not any more. Whoever has pressed *Stop* means
-  /// this time and not every later one.
+  /// The phone was plugged in or not any more. That is a new chance for the
+  /// service, but does not undo a *Stop*.
   void chargingChanged() {
     if (_mode == Availability.whileCharging && _isCharging()) {
-      _waitsForUser = false;
       _waitsForWake = false;
     }
     review();
@@ -275,15 +282,15 @@ final class ReachableService {
       // Starting one that runs only changes its words and its type.
       await _start(isWorking: isWorking, usesMicrophone: usesMicrophone);
       _runsForWork = isWorking;
-      _hasRefused = false;
+      _hasRefused.value = false;
       _setRunning(true);
     } on NativeException catch (error) {
       if (error.code != NativeErrorCode.background) rethrow;
       // The work goes on for as long as Android lets it.
       _log.info('The service cannot start from the background');
       _waitsForWake = true;
-      if (isWished && _isRunning != true && !_hasRefused) {
-        _hasRefused = true;
+      if (isWished && _isRunning != true && !_hasRefused.value) {
+        _hasRefused.value = true;
         _onRefused();
       }
     }

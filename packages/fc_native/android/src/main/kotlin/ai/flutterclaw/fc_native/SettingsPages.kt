@@ -7,8 +7,8 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.PowerManager
 import android.os.Build
+import android.os.PowerManager
 import android.provider.Settings
 
 /** Opens pages of the system settings. */

@@ -9,6 +9,7 @@ import android.content.IntentFilter
 import android.net.wifi.WifiManager
 import android.os.BatteryManager
 import android.os.Build
+import android.os.Handler
 import android.os.PowerManager
 import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
@@ -24,6 +25,7 @@ import androidx.core.content.edit
 internal class ServiceHold(
     private val context: Context,
     private val settings: Settings,
+    private val main: Handler,
     private val onShutdown: () -> Unit,
 ) {
     private val power = context.getSystemService(PowerManager::class.java)
@@ -50,6 +52,9 @@ internal class ServiceHold(
             review()
         }
     }
+
+    /** A lock on the Wi-Fi knows no time limit of its own. */
+    private val limit = Runnable { release() }
     private var isWatching = false
     private var isPlugged = false
 
@@ -79,13 +84,18 @@ internal class ServiceHold(
             NativeHold.WHILE_CHARGING -> isPlugged && !isHot()
             NativeHold.ALWAYS -> true
         }
-        if (holds) {
-            processor.acquire(LIMIT_MILLIS)
-            wifi?.takeUnless { it.isHeld }?.acquire()
-        } else {
-            processor.takeIf { it.isHeld }?.release()
-            wifi?.takeIf { it.isHeld }?.release()
-        }
+        if (!holds) return release()
+        main.removeCallbacks(limit)
+        // First, so that the processor is still awake for it.
+        main.postDelayed(limit, LIMIT_MILLIS)
+        processor.acquire(LIMIT_MILLIS)
+        wifi?.takeUnless { it.isHeld }?.acquire()
+    }
+
+    private fun release() {
+        main.removeCallbacks(limit)
+        wifi?.takeIf { it.isHeld }?.release()
+        processor.takeIf { it.isHeld }?.release()
     }
 
     private fun watch() {

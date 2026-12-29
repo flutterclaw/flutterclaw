@@ -259,6 +259,43 @@ void main() {
     await host.close();
   });
 
+  test(
+    'that nobody is reached is told once, in however many processes',
+    () async {
+      phone.system.isServiceRefused = true;
+      become(isForeground: false);
+      var host = await start();
+      host.availability = Availability.always;
+      await pumpEventQueue();
+      expect(phone.notices.shown.keys, ['app:unreachable']);
+      // The user swipes it away. A routine then starts the app again and again.
+      phone.notices.shown.clear();
+      await host.close();
+      host = await start();
+      host.availability = Availability.always;
+      await pumpEventQueue();
+      expect(phone.notices.shown, isEmpty);
+
+      // It works again, and the next time is news.
+      phone.system.isServiceRefused = false;
+      phone.system.emit(Woken(reason: NativeWakeReason.alarm));
+      await pumpEventQueue();
+      expect(phone.system.service, isNotNull);
+      phone.system.isServiceRefused = true;
+      phone.system.stopServiceAs(NativeServiceStop.system);
+      phone.system.emit(Woken(reason: NativeWakeReason.alarm));
+      await pumpEventQueue();
+      expect(phone.notices.shown.keys, ['app:unreachable']);
+
+      // It is not true any more as soon as the service runs.
+      phone.system.isServiceRefused = false;
+      phone.system.emit(Woken(reason: NativeWakeReason.alarm));
+      await pumpEventQueue();
+      expect(phone.notices.shown, isEmpty);
+      await host.close();
+    },
+  );
+
   test('iOS has no Linux and no service', () async {
     phone.system.phone = phone.system.phone..hasSandbox = false;
     final host = await start(isAndroid: false);

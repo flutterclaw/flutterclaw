@@ -22,7 +22,10 @@ internal class ServiceLog(
     var run: NativeServiceRun? = null
         private set
 
-    /** They pressed *Stop*, and nothing has started the service since. */
+    /**
+     * They pressed *Stop*. Until they open the app nothing starts the service: no boot, no update,
+     * no charger and no pulse.
+     */
     val wasStoppedByUser get() = settings.preferences.getBoolean(STOPPED, false)
 
     fun started(reason: NativeServiceStartReason) {
@@ -45,6 +48,9 @@ internal class ServiceLog(
         if (by == NativeServiceStop.USER) settings.preferences.edit { putBoolean(STOPPED, true) }
         run = null
     }
+
+    /** They are back in the app, which may start the service again. */
+    fun userIsBack() = settings.preferences.edit { remove(STOPPED) }
 
     /** Nobody expects the service any more, so nobody misses it. */
     fun forget() = settings.preferences.edit { remove(SEEN) }

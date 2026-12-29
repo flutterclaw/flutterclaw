@@ -2705,8 +2705,8 @@ class SystemHostApi {
     return pigeonVar_replyValue! as bool;
   }
 
-  /// Whether the user has pressed *Stop*, maybe in an earlier process, and nothing has
-  /// started the service since.
+  /// Whether the user has pressed *Stop*, maybe in an earlier process, and has not
+  /// opened the app since.
   Future<bool> wasServiceStoppedByUser() async {
     final pigeonVar_channelName =
         'dev.flutter.pigeon.fc_native.SystemHostApi.wasServiceStoppedByUser$pigeonVar_messageChannelSuffix';

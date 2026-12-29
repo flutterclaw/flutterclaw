@@ -540,8 +540,8 @@ abstract class SystemHostApi {
 
   bool isServiceRunning();
 
-  /// Whether the user has pressed *Stop*, maybe in an earlier process, and nothing has
-  /// started the service since.
+  /// Whether the user has pressed *Stop*, maybe in an earlier process, and has not
+  /// opened the app since.
   bool wasServiceStoppedByUser();
 
   void setServiceTriggers(NativeServiceTriggers triggers);

@@ -88,7 +88,11 @@ final class PhoneHost implements HostServices {
       isCharging: () => _status.value.isCharging ?? false,
       isBusy: () => leases.isBusy,
       stopWork: leases.expireAll,
-      onRunning: ({required isRunning}) => _isServed.value = isRunning,
+      hasRefused: _preferences.flag('service.toldRefused', or: false),
+      onRunning: ({required isRunning}) {
+        _isServed.value = isRunning;
+        if (isRunning) notifier.takeBack(AppNews.unreachable);
+      },
       onRefused: () => notifier.tell(
         AppNews.unreachable,
         title: words.noticeUnreachable,

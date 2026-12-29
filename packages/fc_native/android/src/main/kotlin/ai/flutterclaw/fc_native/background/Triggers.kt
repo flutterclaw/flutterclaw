@@ -6,6 +6,7 @@ import ai.flutterclaw.fc_native.NativeServiceTriggers
 import ai.flutterclaw.fc_native.NativeWakeReason
 import ai.flutterclaw.fc_native.core.Settings
 import ai.flutterclaw.fc_native.service.ServiceController
+import ai.flutterclaw.fc_native.service.ServiceLog
 import android.app.job.JobInfo
 import android.app.job.JobParameters
 import android.app.job.JobScheduler
@@ -24,6 +25,7 @@ internal class Triggers(
     private val context: Context,
     private val settings: Settings,
     private val service: ServiceController,
+    private val log: ServiceLog,
     private val main: Handler,
 ) {
     private val jobs = context.getSystemService(JobScheduler::class.java)
@@ -78,6 +80,11 @@ internal class Triggers(
     /** True while the job must go on. */
     fun plugged(running: JobService, parameters: JobParameters): Boolean {
         if (!current.whileCharging) return false
+        if (log.wasStoppedByUser) {
+            // Another job would come at once while the phone still charges.
+            watchCharger()
+            return false
+        }
         val wasRunning = service.isRunning
         if (service.startFromBackground(NativeServiceStartReason.CHARGER)) {
             // It runs as long as the phone charges, unless somebody else had started it.
@@ -170,7 +177,8 @@ internal class SystemReceiver : BroadcastReceiver() {
     private fun restarted(native: FcNative, reason: NativeServiceStartReason) {
         native.alarm.arm()
         native.triggers.arm()
-        if (native.triggers.current.onBoot && native.service.startFromBackground(reason)) {
+        val isWanted = native.triggers.current.onBoot && !native.serviceLog.wasStoppedByUser
+        if (isWanted && native.service.startFromBackground(reason)) {
             native.wake(NativeWakeReason.BOOT, goAsync())
         }
         // Looks again soon if Android did not allow it now.

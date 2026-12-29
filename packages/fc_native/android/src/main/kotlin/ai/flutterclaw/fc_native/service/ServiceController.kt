@@ -86,7 +86,9 @@ internal class ServiceController(
         val result = CompletableDeferred<NativeError?>()
         starting = result
         try {
-            ContextCompat.startForegroundService(context, Intent(context, FcService::class.java))
+            // Nothing is started, and nothing thrown, when the user has restricted the app.
+            context.startForegroundService(Intent(context, FcService::class.java))
+                ?: result.complete(Failures.background("Android has restricted the app"))
         } catch (error: IllegalStateException) {
             result.complete(refused(error))
         } catch (error: SecurityException) {

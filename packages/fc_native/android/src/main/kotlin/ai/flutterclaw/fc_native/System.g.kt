@@ -2617,8 +2617,8 @@ interface SystemHostApi {
   fun stopService()
   fun isServiceRunning(): Boolean
   /**
-   * Whether the user has pressed *Stop*, maybe in an earlier process, and nothing has
-   * started the service since.
+   * Whether the user has pressed *Stop*, maybe in an earlier process, and has not
+   * opened the app since.
    */
   fun wasServiceStoppedByUser(): Boolean
   fun setServiceTriggers(triggers: NativeServiceTriggers)

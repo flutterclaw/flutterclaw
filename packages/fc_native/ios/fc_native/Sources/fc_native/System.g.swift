@@ -2459,8 +2459,8 @@ protocol SystemHostApi {
   func updateService(notice: NativeServiceNotice) throws
   func stopService() throws
   func isServiceRunning() throws -> Bool
-  /// Whether the user has pressed *Stop*, maybe in an earlier process, and nothing has
-  /// started the service since.
+  /// Whether the user has pressed *Stop*, maybe in an earlier process, and has not
+  /// opened the app since.
   func wasServiceStoppedByUser() throws -> Bool
   func setServiceTriggers(triggers: NativeServiceTriggers) throws
   /// Kept over the end of the process, like the triggers. Ignored on iOS.
@@ -2730,8 +2730,8 @@ class SystemHostApiSetup {
     } else {
       isServiceRunningChannel.setMessageHandler(nil)
     }
-    /// Whether the user has pressed *Stop*, maybe in an earlier process, and nothing has
-    /// started the service since.
+    /// Whether the user has pressed *Stop*, maybe in an earlier process, and has not
+    /// opened the app since.
     let wasServiceStoppedByUserChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.fc_native.SystemHostApi.wasServiceStoppedByUser\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       wasServiceStoppedByUserChannel.setMessageHandler { _, reply in
