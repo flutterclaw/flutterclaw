@@ -57,6 +57,7 @@
   "chatsNewsAlwaysApple": "I tuoi agenti rispondono in WhatsApp e in altre app di messaggistica, anche mentre usi altre app o il telefono è bloccato.",
   "chatsNewsOpen": "I tuoi agenti rispondono su WhatsApp e altre app di messaggistica mentre l’app è aperta.",
   "chatsNewsApps": "Possono anche usare le altre app del tuo telefono, se lo consenti.",
+  "chatsNewsMoved": "Sono arrivati altri dati dalla versione 1. Li trovi in “In arrivo”.",
   "chatsNewsServer": "Apri Server",
   "chatsNewsWhatsapp": "Continua con WhatsApp"
 }

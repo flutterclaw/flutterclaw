@@ -5612,7 +5612,7 @@ class WordsTr extends Words {
 
   @override
   String get chatsNewsMoved =>
-      'More from version 1 has arrived. You find it under “Inbox”.';
+      '1. sürümden başka veriler de geldi. Bunları “Gelenler” sayfasında bulabilirsiniz.';
 
   @override
   String get chatsNewsServer => '“Sunucu”yu aç';
@@ -7003,7 +7003,7 @@ class WordsTr extends Words {
       'Eksik bir şey yoksa bunları silip yer açabilirsiniz.';
 
   @override
-  String get inboxMoreMoved => 'More from version 1 has arrived';
+  String get inboxMoreMoved => '1. sürümden başka veriler de geldi';
 
   @override
   String get inboxOldWhatsapp => 'Sürüm 1’in WhatsApp’ı ile devam et';
@@ -14281,11 +14281,11 @@ class WordsTr extends Words {
       'Daha önce diğer cihazlara açıktı ve anahtarı olanlar için hâlâ açık. Bunu “Sunucu” sayfasında, “Uygulamalar ve bilgisayarlar” altından değiştirebilirsiniz.';
 
   @override
-  String get welcomeNoteReachAgain => 'Your network can reach this phone again';
+  String get welcomeNoteReachAgain => 'Ağınız bu telefona yeniden ulaşabiliyor';
 
   @override
   String get welcomeNoteReachAgainAbout =>
-      'It was open to other devices in version 1, and now is again for who has a key. You can change that on the page “Server”, under “Apps and computers”.';
+      '1. sürümde diğer cihazlara açıktı ve şimdi anahtarı olanlar için yeniden açık. Bunu “Sunucu” sayfasında, “Uygulamalar ve bilgisayarlar” altından değiştirebilirsiniz.';
 
   @override
   String get welcomeNoteGatewayKey =>

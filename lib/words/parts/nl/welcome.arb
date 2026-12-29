@@ -117,6 +117,8 @@
   "welcomeNoteModelAbout": "Het vorige is niet meer beschikbaar.",
   "welcomeNoteReach": "Je netwerk kan deze telefoon nog steeds bereiken",
   "welcomeNoteReachAbout": "De telefoon stond eerder open voor andere apparaten en is dat nog steeds voor wie een sleutel heeft. Je kunt dat wijzigen op de pagina ‘Server’, onder ‘Apps en computers’.",
+  "welcomeNoteReachAgain": "Je netwerk kan deze telefoon weer bereiken",
+  "welcomeNoteReachAgainAbout": "In versie 1 stond de telefoon open voor andere apparaten, en nu weer voor wie een sleutel heeft. Je kunt dat wijzigen op de pagina ‘Server’, onder ‘Apps en computers’.",
   "welcomeNoteGatewayKey": "Programma’s hebben een nieuwe sleutel voor deze telefoon nodig",
   "welcomeNoteGatewayKeyAbout": "De oude was zo kort dat anderen hem konden raden. Maak een nieuwe op de pagina ‘Server’, onder ‘Apps en computers’.",
   "welcomeNoteSearch": "Je agents zoeken op het web met een andere dienst",

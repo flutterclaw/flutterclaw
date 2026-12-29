@@ -117,6 +117,8 @@
   "welcomeNoteModelAbout": "Mô hình trước đó không còn dùng được.",
   "welcomeNoteReach": "Mạng của bạn vẫn kết nối được tới điện thoại này",
   "welcomeNoteReachAbout": "Trước đây điện thoại này mở cho thiết bị khác, và hiện vẫn mở cho người có khóa. Bạn có thể đổi ở trang “Máy chủ”, mục “Ứng dụng và máy tính”.",
+  "welcomeNoteReachAgain": "Mạng của bạn lại kết nối được tới điện thoại này",
+  "welcomeNoteReachAgainAbout": "Ở phiên bản 1, điện thoại này mở cho thiết bị khác, và giờ lại mở cho người có khóa. Bạn có thể đổi ở trang “Máy chủ”, mục “Ứng dụng và máy tính”.",
   "welcomeNoteGatewayKey": "Các chương trình cần khóa mới cho điện thoại này",
   "welcomeNoteGatewayKeyAbout": "Khóa cũ ngắn đến mức người khác có thể đoán được. Hãy tạo khóa mới ở trang “Máy chủ”, mục “Ứng dụng và máy tính”.",
   "welcomeNoteSearch": "Trợ lý tìm trên web bằng dịch vụ khác",

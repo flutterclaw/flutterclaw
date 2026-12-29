@@ -5632,7 +5632,7 @@ class WordsDe extends Words {
 
   @override
   String get chatsNewsMoved =>
-      'More from version 1 has arrived. You find it under “Inbox”.';
+      'Weitere Daten aus Version 1 sind da. Du findest sie unter „Eingang“.';
 
   @override
   String get chatsNewsServer => 'Server öffnen';
@@ -7022,7 +7022,7 @@ class WordsDe extends Words {
       'Wenn nichts fehlt, kannst du sie löschen und Platz schaffen.';
 
   @override
-  String get inboxMoreMoved => 'More from version 1 has arrived';
+  String get inboxMoreMoved => 'Weitere Daten aus Version 1 sind da';
 
   @override
   String get inboxOldWhatsapp => 'Mit dem WhatsApp aus Version 1 weitermachen';
@@ -14336,11 +14336,12 @@ class WordsDe extends Words {
       'Es war vorher für andere Geräte offen und ist es immer noch für alle, die einen Schlüssel haben. Du kannst das auf der Seite „Server“ unter „Apps und Computer“ ändern.';
 
   @override
-  String get welcomeNoteReachAgain => 'Your network can reach this phone again';
+  String get welcomeNoteReachAgain =>
+      'Dein Netzwerk kann dieses Telefon wieder erreichen';
 
   @override
   String get welcomeNoteReachAgainAbout =>
-      'It was open to other devices in version 1, and now is again for who has a key. You can change that on the page “Server”, under “Apps and computers”.';
+      'In Version 1 war es für andere Geräte offen und ist es jetzt wieder für alle, die einen Schlüssel haben. Du kannst das auf der Seite „Server“ unter „Apps und Computer“ ändern.';
 
   @override
   String get welcomeNoteGatewayKey =>

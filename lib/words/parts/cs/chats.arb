@@ -57,6 +57,7 @@
   "chatsNewsAlwaysApple": "Vaši agenti odpovídají ve WhatsApp a dalších komunikačních aplikacích, i když používáte jiné aplikace nebo je telefon zamčený.",
   "chatsNewsOpen": "Vaši agenti odpovídají ve WhatsApp a dalších komunikačních aplikacích, když je aplikace otevřená.",
   "chatsNewsApps": "Mohou také používat další aplikace v telefonu, pokud to povolíte.",
+  "chatsNewsMoved": "Dorazila další data z verze 1. Najdete je na stránce „Doručené“.",
   "chatsNewsServer": "Otevřít „Server“",
   "chatsNewsWhatsapp": "Pokračovat s WhatsApp"
 }

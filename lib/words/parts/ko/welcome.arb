@@ -117,6 +117,8 @@
   "welcomeNoteModelAbout": "이전 모델은 더 이상 사용할 수 없어요.",
   "welcomeNoteReach": "네트워크에서 여전히 이 휴대폰에 접속할 수 있어요",
   "welcomeNoteReachAbout": "전에도 다른 기기에 열려 있었고, 키가 있는 사람에게는 지금도 열려 있어요. “서버” 페이지의 “앱과 컴퓨터”에서 바꿀 수 있어요.",
+  "welcomeNoteReachAgain": "네트워크에서 다시 이 휴대폰에 접속할 수 있어요",
+  "welcomeNoteReachAgainAbout": "버전 1에서 다른 기기에 열려 있었고, 이제 키가 있는 사람에게 다시 열려 있어요. “서버” 페이지의 “앱과 컴퓨터”에서 바꿀 수 있어요.",
   "welcomeNoteGatewayKey": "프로그램에 이 휴대폰의 새 키가 필요해요",
   "welcomeNoteGatewayKeyAbout": "이전 키는 너무 짧아서 다른 사람이 추측할 수 있었어요. “서버” 페이지의 “앱과 컴퓨터”에서 새 키를 만드세요.",
   "welcomeNoteSearch": "에이전트가 다른 서비스로 웹을 검색해요",

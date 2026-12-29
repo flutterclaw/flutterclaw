@@ -117,6 +117,8 @@
   "welcomeNoteModelAbout": "O anterior não está mais disponível.",
   "welcomeNoteReach": "Sua rede ainda consegue acessar este celular",
   "welcomeNoteReachAbout": "Ele estava aberto a outros dispositivos antes e continua aberto para quem tem uma chave. Você pode mudar isso na página “Servidor”, em “Apps e computadores”.",
+  "welcomeNoteReachAgain": "Sua rede consegue acessar este celular de novo",
+  "welcomeNoteReachAgainAbout": "Na versão 1 ele estava aberto a outros dispositivos, e agora está de novo para quem tem uma chave. Você pode mudar isso na página “Servidor”, em “Apps e computadores”.",
   "welcomeNoteGatewayKey": "Os programas precisam de uma nova chave para este celular",
   "welcomeNoteGatewayKeyAbout": "A antiga era tão curta que outras pessoas poderiam adivinhá-la. Crie uma nova na página “Servidor”, em “Apps e computadores”.",
   "welcomeNoteSearch": "Seus agentes pesquisam na web com outro serviço",

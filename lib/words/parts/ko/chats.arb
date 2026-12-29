@@ -57,6 +57,7 @@
   "chatsNewsAlwaysApple": "다른 앱을 사용하거나 휴대폰이 잠겨 있어도 에이전트가 WhatsApp과 다른 메신저에서 답해요.",
   "chatsNewsOpen": "앱이 열려 있는 동안 에이전트가 WhatsApp과 다른 메신저에서 답해요.",
   "chatsNewsApps": "허용하면 휴대폰의 다른 앱도 사용할 수 있어요.",
+  "chatsNewsMoved": "버전 1의 데이터가 더 도착했어요. “수신함”에서 볼 수 있어요.",
   "chatsNewsServer": "“서버” 열기",
   "chatsNewsWhatsapp": "WhatsApp 계속 쓰기"
 }

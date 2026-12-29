@@ -28,6 +28,7 @@
   "inboxHelper": "{device} kan nu helpen",
   "inboxOldVersion": "De gegevens van versie 1 staan hier nog",
   "inboxOldVersionText": "Als er niets ontbreekt, kun je ze verwijderen en ruimte vrijmaken.",
+  "inboxMoreMoved": "Er zijn meer gegevens van versie 1 aangekomen",
   "inboxOldWhatsapp": "Doorgaan met de WhatsApp van versie 1",
   "inboxOldWhatsappText": "De koppeling met {number} staat nog op deze telefoon.",
   "inboxVoiceNote": "Een spraakbericht heeft geen tekst",

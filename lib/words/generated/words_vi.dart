@@ -5574,7 +5574,7 @@ class WordsVi extends Words {
 
   @override
   String get chatsNewsMoved =>
-      'More from version 1 has arrived. You find it under “Inbox”.';
+      'Đã có thêm dữ liệu từ phiên bản 1. Bạn xem ở “Hộp thư”.';
 
   @override
   String get chatsNewsServer => 'Mở “Máy chủ”';
@@ -6964,7 +6964,7 @@ class WordsVi extends Words {
       'Nếu không thiếu gì, bạn có thể xóa dữ liệu này để giải phóng dung lượng.';
 
   @override
-  String get inboxMoreMoved => 'More from version 1 has arrived';
+  String get inboxMoreMoved => 'Đã có thêm dữ liệu từ phiên bản 1';
 
   @override
   String get inboxOldWhatsapp => 'Tiếp tục dùng WhatsApp của phiên bản 1';
@@ -14171,11 +14171,12 @@ class WordsVi extends Words {
       'Trước đây điện thoại này mở cho thiết bị khác, và hiện vẫn mở cho người có khóa. Bạn có thể đổi ở trang “Máy chủ”, mục “Ứng dụng và máy tính”.';
 
   @override
-  String get welcomeNoteReachAgain => 'Your network can reach this phone again';
+  String get welcomeNoteReachAgain =>
+      'Mạng của bạn lại kết nối được tới điện thoại này';
 
   @override
   String get welcomeNoteReachAgainAbout =>
-      'It was open to other devices in version 1, and now is again for who has a key. You can change that on the page “Server”, under “Apps and computers”.';
+      'Ở phiên bản 1, điện thoại này mở cho thiết bị khác, và giờ lại mở cho người có khóa. Bạn có thể đổi ở trang “Máy chủ”, mục “Ứng dụng và máy tính”.';
 
   @override
   String get welcomeNoteGatewayKey =>

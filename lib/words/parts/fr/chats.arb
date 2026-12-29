@@ -57,6 +57,7 @@
   "chatsNewsAlwaysApple": "Vos agents répondent dans WhatsApp et d’autres messageries, même pendant que vous utilisez d’autres apps ou que le téléphone est verrouillé.",
   "chatsNewsOpen": "Vos agents répondent dans WhatsApp et d’autres messageries quand l’app est ouverte.",
   "chatsNewsApps": "Ils peuvent aussi utiliser les autres apps de votre téléphone, si vous l’autorisez.",
+  "chatsNewsMoved": "D’autres données de la version 1 sont arrivées. Vous les trouverez dans « Réception ».",
   "chatsNewsServer": "Ouvrir Serveur",
   "chatsNewsWhatsapp": "Continuer avec WhatsApp"
 }

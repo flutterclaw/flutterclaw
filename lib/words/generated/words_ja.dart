@@ -5435,8 +5435,7 @@ class WordsJa extends Words {
   String get chatsNewsApps => '許可すれば、スマートフォンのほかのアプリも使えます。';
 
   @override
-  String get chatsNewsMoved =>
-      'More from version 1 has arrived. You find it under “Inbox”.';
+  String get chatsNewsMoved => 'バージョン1のデータがさらに届きました。「受信箱」で確認できます。';
 
   @override
   String get chatsNewsServer => '「サーバー」を開く';
@@ -6816,7 +6815,7 @@ class WordsJa extends Words {
   String get inboxOldVersionText => '足りないものがなければ、削除して空き容量を増やせます。';
 
   @override
-  String get inboxMoreMoved => 'More from version 1 has arrived';
+  String get inboxMoreMoved => 'バージョン1のデータがさらに届きました';
 
   @override
   String get inboxOldWhatsapp => 'バージョン1のWhatsAppを引き続き使う';
@@ -13802,11 +13801,11 @@ class WordsJa extends Words {
       '以前もほかのデバイスに開放されており、キーを持つ相手には今も開放されています。「サーバー」ページの「アプリとコンピュータ」で変更できます。';
 
   @override
-  String get welcomeNoteReachAgain => 'Your network can reach this phone again';
+  String get welcomeNoteReachAgain => 'ネットワークから再びこのスマートフォンに接続できます';
 
   @override
   String get welcomeNoteReachAgainAbout =>
-      'It was open to other devices in version 1, and now is again for who has a key. You can change that on the page “Server”, under “Apps and computers”.';
+      'バージョン1ではほかのデバイスに開放されていました。今は再び、キーを持つ相手に開放されています。「サーバー」ページの「アプリとコンピュータ」で変更できます。';
 
   @override
   String get welcomeNoteGatewayKey => 'プログラムには、このスマートフォンの新しいキーが必要です';

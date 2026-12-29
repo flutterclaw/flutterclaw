@@ -5670,7 +5670,7 @@ class WordsRu extends Words {
 
   @override
   String get chatsNewsMoved =>
-      'More from version 1 has arrived. You find it under “Inbox”.';
+      'Из версии 1 перенесены ещё данные. Они на странице «Входящие».';
 
   @override
   String get chatsNewsServer => 'Открыть «Сервер»';
@@ -7061,7 +7061,7 @@ class WordsRu extends Words {
       'Если всё на месте, эти данные можно удалить и освободить место.';
 
   @override
-  String get inboxMoreMoved => 'More from version 1 has arrived';
+  String get inboxMoreMoved => 'Из версии 1 перенесены ещё данные';
 
   @override
   String get inboxOldWhatsapp => 'Продолжить с WhatsApp из версии 1';
@@ -14454,11 +14454,12 @@ class WordsRu extends Words {
       'Раньше он был открыт для других устройств и остаётся открытым для тех, у кого есть ключ. Это можно изменить на странице «Сервер», в разделе «Приложения и компьютеры».';
 
   @override
-  String get welcomeNoteReachAgain => 'Your network can reach this phone again';
+  String get welcomeNoteReachAgain =>
+      'Ваша сеть снова может связаться с этим телефоном';
 
   @override
   String get welcomeNoteReachAgainAbout =>
-      'It was open to other devices in version 1, and now is again for who has a key. You can change that on the page “Server”, under “Apps and computers”.';
+      'В версии 1 он был открыт для других устройств и теперь снова открыт для тех, у кого есть ключ. Это можно изменить на странице «Сервер», в разделе «Приложения и компьютеры».';
 
   @override
   String get welcomeNoteGatewayKey =>

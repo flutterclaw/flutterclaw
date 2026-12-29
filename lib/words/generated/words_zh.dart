@@ -5347,8 +5347,7 @@ class WordsZh extends Words {
   String get chatsNewsApps => '如果你允许，它们还能使用你手机上的其他应用。';
 
   @override
-  String get chatsNewsMoved =>
-      'More from version 1 has arrived. You find it under “Inbox”.';
+  String get chatsNewsMoved => '版本 1 的更多数据已移入。你可以在“收件箱”中查看。';
 
   @override
   String get chatsNewsServer => '打开“服务器”';
@@ -6724,7 +6723,7 @@ class WordsZh extends Words {
   String get inboxOldVersionText => '确认没有遗漏后，可以删除这些数据以释放空间。';
 
   @override
-  String get inboxMoreMoved => 'More from version 1 has arrived';
+  String get inboxMoreMoved => '版本 1 的更多数据已移入';
 
   @override
   String get inboxOldWhatsapp => '继续使用版本 1 的 WhatsApp';
@@ -13565,11 +13564,11 @@ class WordsZh extends Words {
       '它此前向其他设备开放，现在对持有密钥者依然开放。你可以在“服务器”页面的“应用和电脑”下更改。';
 
   @override
-  String get welcomeNoteReachAgain => 'Your network can reach this phone again';
+  String get welcomeNoteReachAgain => '你的网络又可以访问本机了';
 
   @override
   String get welcomeNoteReachAgainAbout =>
-      'It was open to other devices in version 1, and now is again for who has a key. You can change that on the page “Server”, under “Apps and computers”.';
+      '它在版本 1 中向其他设备开放，现在再次对持有密钥者开放。你可以在“服务器”页面的“应用和电脑”下更改。';
 
   @override
   String get welcomeNoteGatewayKey => '程序需要本机的新密钥';

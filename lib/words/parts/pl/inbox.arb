@@ -28,6 +28,7 @@
   "inboxHelper": "{device} może już pomagać",
   "inboxOldVersion": "Dane z wersji 1 nadal tu są",
   "inboxOldVersionText": "Jeśli niczego nie brakuje, możesz je usunąć i zwolnić miejsce.",
+  "inboxMoreMoved": "Dotarło więcej danych z wersji 1",
   "inboxOldWhatsapp": "Korzystaj dalej z WhatsApp z wersji 1",
   "inboxOldWhatsappText": "Połączenie z numerem {number} nadal jest na tym telefonie.",
   "inboxVoiceNote": "Wiadomość głosowa nie ma tekstu",

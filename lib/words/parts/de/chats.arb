@@ -57,6 +57,7 @@
   "chatsNewsAlwaysApple": "Deine Agenten antworten in WhatsApp und anderen Messengern, auch während du andere Apps nutzt oder das Telefon gesperrt ist.",
   "chatsNewsOpen": "Deine Agenten antworten in WhatsApp und anderen Messengern, während die App geöffnet ist.",
   "chatsNewsApps": "Sie können auch die anderen Apps auf deinem Telefon nutzen, wenn du das erlaubst.",
+  "chatsNewsMoved": "Weitere Daten aus Version 1 sind da. Du findest sie unter „Eingang“.",
   "chatsNewsServer": "Server öffnen",
   "chatsNewsWhatsapp": "Mit WhatsApp weitermachen"
 }

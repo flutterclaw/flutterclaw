@@ -28,6 +28,7 @@
   "inboxHelper": "{device}が手伝えます",
   "inboxOldVersion": "バージョン1のデータがまだ残っています",
   "inboxOldVersionText": "足りないものがなければ、削除して空き容量を増やせます。",
+  "inboxMoreMoved": "バージョン1のデータがさらに届きました",
   "inboxOldWhatsapp": "バージョン1のWhatsAppを引き続き使う",
   "inboxOldWhatsappText": "{number}へのリンクは、このスマートフォンに残っています。",
   "inboxVoiceNote": "文字起こしできなかったボイスメッセージがあります",

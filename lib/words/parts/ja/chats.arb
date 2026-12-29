@@ -57,6 +57,7 @@
   "chatsNewsAlwaysApple": "ほかのアプリを使っている間やスマートフォンがロックされている間も、エージェントはWhatsAppなどのメッセージアプリで返信します。",
   "chatsNewsOpen": "エージェントは、アプリを開いている間、WhatsAppなどのメッセージアプリで返信します。",
   "chatsNewsApps": "許可すれば、スマートフォンのほかのアプリも使えます。",
+  "chatsNewsMoved": "バージョン1のデータがさらに届きました。「受信箱」で確認できます。",
   "chatsNewsServer": "「サーバー」を開く",
   "chatsNewsWhatsapp": "WhatsAppを引き続き使う"
 }

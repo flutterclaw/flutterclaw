@@ -5434,8 +5434,7 @@ class WordsKo extends Words {
   String get chatsNewsApps => '허용하면 휴대폰의 다른 앱도 사용할 수 있어요.';
 
   @override
-  String get chatsNewsMoved =>
-      'More from version 1 has arrived. You find it under “Inbox”.';
+  String get chatsNewsMoved => '버전 1의 데이터가 더 도착했어요. “수신함”에서 볼 수 있어요.';
 
   @override
   String get chatsNewsServer => '“서버” 열기';
@@ -6816,7 +6815,7 @@ class WordsKo extends Words {
   String get inboxOldVersionText => '빠진 것이 없으면 삭제해서 공간을 확보할 수 있어요.';
 
   @override
-  String get inboxMoreMoved => 'More from version 1 has arrived';
+  String get inboxMoreMoved => '버전 1의 데이터가 더 도착했어요';
 
   @override
   String get inboxOldWhatsapp => '버전 1의 WhatsApp 계속 쓰기';
@@ -13810,11 +13809,11 @@ class WordsKo extends Words {
       '전에도 다른 기기에 열려 있었고, 키가 있는 사람에게는 지금도 열려 있어요. “서버” 페이지의 “앱과 컴퓨터”에서 바꿀 수 있어요.';
 
   @override
-  String get welcomeNoteReachAgain => 'Your network can reach this phone again';
+  String get welcomeNoteReachAgain => '네트워크에서 다시 이 휴대폰에 접속할 수 있어요';
 
   @override
   String get welcomeNoteReachAgainAbout =>
-      'It was open to other devices in version 1, and now is again for who has a key. You can change that on the page “Server”, under “Apps and computers”.';
+      '버전 1에서 다른 기기에 열려 있었고, 이제 키가 있는 사람에게 다시 열려 있어요. “서버” 페이지의 “앱과 컴퓨터”에서 바꿀 수 있어요.';
 
   @override
   String get welcomeNoteGatewayKey => '프로그램에 이 휴대폰의 새 키가 필요해요';

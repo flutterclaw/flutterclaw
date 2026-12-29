@@ -5532,7 +5532,7 @@ class WordsTh extends Words {
 
   @override
   String get chatsNewsMoved =>
-      'More from version 1 has arrived. You find it under “Inbox”.';
+      'ข้อมูลจากเวอร์ชัน 1 มาถึงเพิ่มแล้ว ดูได้ที่ “กล่องเข้า”';
 
   @override
   String get chatsNewsServer => 'เปิด “เซิร์ฟเวอร์”';
@@ -6920,7 +6920,7 @@ class WordsTh extends Words {
       'ถ้าไม่มีอะไรขาดหาย คุณลบข้อมูลเก่าเพื่อเพิ่มพื้นที่ว่างได้';
 
   @override
-  String get inboxMoreMoved => 'More from version 1 has arrived';
+  String get inboxMoreMoved => 'ข้อมูลจากเวอร์ชัน 1 มาถึงเพิ่มแล้ว';
 
   @override
   String get inboxOldWhatsapp => 'ใช้ WhatsApp ของเวอร์ชัน 1 ต่อ';
@@ -14076,11 +14076,12 @@ class WordsTh extends Words {
       'ก่อนหน้านี้โทรศัพท์เครื่องนี้เปิดให้อุปกรณ์อื่นเชื่อมต่อได้ และตอนนี้ก็ยังเปิดให้ผู้ที่มีคีย์ คุณเปลี่ยนได้ที่หน้า “เซิร์ฟเวอร์” ในหัวข้อ “แอปและคอมพิวเตอร์”';
 
   @override
-  String get welcomeNoteReachAgain => 'Your network can reach this phone again';
+  String get welcomeNoteReachAgain =>
+      'เครือข่ายของคุณติดต่อโทรศัพท์เครื่องนี้ได้อีกครั้ง';
 
   @override
   String get welcomeNoteReachAgainAbout =>
-      'It was open to other devices in version 1, and now is again for who has a key. You can change that on the page “Server”, under “Apps and computers”.';
+      'ในเวอร์ชัน 1 โทรศัพท์เครื่องนี้เปิดให้อุปกรณ์อื่นเชื่อมต่อได้ และตอนนี้เปิดอีกครั้งให้ผู้ที่มีคีย์ คุณเปลี่ยนได้ที่หน้า “เซิร์ฟเวอร์” ในหัวข้อ “แอปและคอมพิวเตอร์”';
 
   @override
   String get welcomeNoteGatewayKey =>

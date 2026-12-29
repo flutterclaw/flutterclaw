@@ -117,6 +117,8 @@
   "welcomeNoteModelAbout": "Das bisherige ist nicht mehr verfügbar.",
   "welcomeNoteReach": "Dein Netzwerk kann dieses Telefon weiterhin erreichen",
   "welcomeNoteReachAbout": "Es war vorher für andere Geräte offen und ist es immer noch für alle, die einen Schlüssel haben. Du kannst das auf der Seite „Server“ unter „Apps und Computer“ ändern.",
+  "welcomeNoteReachAgain": "Dein Netzwerk kann dieses Telefon wieder erreichen",
+  "welcomeNoteReachAgainAbout": "In Version 1 war es für andere Geräte offen und ist es jetzt wieder für alle, die einen Schlüssel haben. Du kannst das auf der Seite „Server“ unter „Apps und Computer“ ändern.",
   "welcomeNoteGatewayKey": "Programme brauchen einen neuen Schlüssel für dieses Telefon",
   "welcomeNoteGatewayKeyAbout": "Der alte war so kurz, dass andere ihn erraten konnten. Erstelle einen neuen auf der Seite „Server“ unter „Apps und Computer“.",
   "welcomeNoteSearch": "Deine Agenten suchen mit einem anderen Dienst im Web",

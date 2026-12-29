@@ -5665,7 +5665,7 @@ class WordsAr extends Words {
 
   @override
   String get chatsNewsMoved =>
-      'More from version 1 has arrived. You find it under “Inbox”.';
+      'وصلت بيانات أخرى من الإصدار 1. تجدها في «الوارد».';
 
   @override
   String get chatsNewsServer => 'فتح «الخادم»';
@@ -7055,7 +7055,7 @@ class WordsAr extends Words {
       'إذا لم ينقص شيء، يمكنك حذفها وتوفير المساحة.';
 
   @override
-  String get inboxMoreMoved => 'More from version 1 has arrived';
+  String get inboxMoreMoved => 'وصلت بيانات أخرى من الإصدار 1';
 
   @override
   String get inboxOldWhatsapp => 'الاستمرار بربط WhatsApp من الإصدار 1';
@@ -14493,11 +14493,12 @@ class WordsAr extends Words {
       'كان مفتوحًا للأجهزة الأخرى من قبل، وما زال كذلك لمن لديه مفتاح. يمكنك تغيير ذلك في صفحة «الخادم»، ضمن «التطبيقات وأجهزة الكمبيوتر».';
 
   @override
-  String get welcomeNoteReachAgain => 'Your network can reach this phone again';
+  String get welcomeNoteReachAgain =>
+      'تستطيع شبكتك الوصول إلى هذا الهاتف من جديد';
 
   @override
   String get welcomeNoteReachAgainAbout =>
-      'It was open to other devices in version 1, and now is again for who has a key. You can change that on the page “Server”, under “Apps and computers”.';
+      'كان مفتوحًا للأجهزة الأخرى في الإصدار 1، وهو الآن مفتوح من جديد لمن لديه مفتاح. يمكنك تغيير ذلك في صفحة «الخادم»، ضمن «التطبيقات وأجهزة الكمبيوتر».';
 
   @override
   String get welcomeNoteGatewayKey =>

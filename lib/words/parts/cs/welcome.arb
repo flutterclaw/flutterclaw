@@ -117,6 +117,8 @@
   "welcomeNoteModelAbout": "Ten dřívější už není k dispozici.",
   "welcomeNoteReach": "Vaše síť se k tomuto telefonu stále dostane",
   "welcomeNoteReachAbout": "Dřív byl otevřený jiným zařízením a pro ta, která mají klíč, stále je. Změnit to můžete na stránce „Server“ v části „Aplikace a počítače“.",
+  "welcomeNoteReachAgain": "Vaše síť se k tomuto telefonu znovu dostane",
+  "welcomeNoteReachAgainAbout": "Ve verzi 1 byl otevřený jiným zařízením a pro ta, která mají klíč, teď znovu je. Změnit to můžete na stránce „Server“ v části „Aplikace a počítače“.",
   "welcomeNoteGatewayKey": "Programy potřebují k tomuto telefonu nový klíč",
   "welcomeNoteGatewayKeyAbout": "Starý byl tak krátký, že ho ostatní mohli uhodnout. Vytvořte nový na stránce „Server“ v části „Aplikace a počítače“.",
   "welcomeNoteSearch": "Vaši agenti teď hledají na webu jinou službou",

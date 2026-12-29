@@ -28,6 +28,7 @@
   "inboxHelper": "이제 {device}의 도움을 받을 수 있어요",
   "inboxOldVersion": "버전 1의 데이터가 아직 남아 있어요",
   "inboxOldVersionText": "빠진 것이 없으면 삭제해서 공간을 확보할 수 있어요.",
+  "inboxMoreMoved": "버전 1의 데이터가 더 도착했어요",
   "inboxOldWhatsapp": "버전 1의 WhatsApp 계속 쓰기",
   "inboxOldWhatsappText": "{number}에 대한 연결이 이 휴대폰에 남아 있어요.",
   "inboxVoiceNote": "텍스트로 변환하지 못한 음성 메시지가 있어요",
