@@ -67,6 +67,8 @@ extension ToolNames on Words {
       Deed.addService ||
       Deed.removeService => toolset('services'),
       Deed.getAttention => toolsetDoGetAttention,
+      // Those of other apps are a part of the phone, and called so.
+      Deed.showNotice => settingsNotifications,
       Deed.shareSomething => toolsetDoShare,
       Deed.getFiles => toolsetDoGetFiles,
       Deed.readDocument => toolset('documents'),

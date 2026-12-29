@@ -184,6 +184,21 @@ void main() {
       expect(await prompt(), contains('- Using apps is off. Settings has it.'));
     });
 
+    test('nothing about Linux when it is there', () async {
+      phone.host.shell = FakeShell();
+      expect(await prompt(), isNot(contains('under Linux')));
+    });
+
+    test('and that Linux can be set up, as long as it is not', () async {
+      phone.host.shell = FakeShell()..isReady = false;
+      expect(await prompt(), contains('under Linux'));
+      final agent = phone.runtime.agents.find('default')!;
+      await phone.runtime.agents.save(
+        agent.copyWith(disabledToolsets: {'terminal'}),
+      );
+      expect(await prompt(), isNot(contains('under Linux')));
+    });
+
     test('but not to an agent that must not use it', () async {
       final agent = phone.runtime.agents.find('default')!;
       await phone.runtime.agents.save(

@@ -754,7 +754,7 @@ advice to give what must be on time to an agent on a machine that is always on.
 | `delegation.max_depth` | 3 | 1 to 3; with 1, helpers start no others |
 | `web.search_backend` | `auto` | |
 | `web.searxng_url` | none | Address of a SearXNG server |
-| `web.local_hosts` | `[]` | Hosts of the home network, with or without a port, that the browser and downloads of the agents may reach. All other private addresses are refused |
+| `web.local_hosts` | `[]` | Hosts of the home network, with or without a port, that the browser and downloads of the agents may reach, and `http_request`, which asks before each kind of request there. All other private addresses are refused |
 | `stt.enabled` | true | Whether recordings become text |
 | `stt.provider` | `auto` | Id of a provider, or `local` for the phone alone |
 | `stt.language` | empty | ISO 639-1; empty finds out |

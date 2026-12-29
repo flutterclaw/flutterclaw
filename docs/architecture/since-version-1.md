@@ -88,7 +88,7 @@ and wrote them in Dart. None of its code is in the app.
 | **Routines** with a new session for each run, `[SILENT]`, and the next time stored before the start | A crash can lose a run and never repeats one |
 | **Device access and device bridge** | The phone lends its data and its Linux to a Hermes server. See [hermes.md](hermes.md#hermes-has-no-nodes) |
 
-Where Hermes is made for a computer we differ: 60 model calls for a turn instead of no limit, three tools at a time, two
+Where Hermes is made for a computer we differ: 120 model calls for a turn instead of no limit, three tools at a time, two
 helpers at work, no background reviews, and no clock that looks every minute.
 
 ## Security defects of version 1

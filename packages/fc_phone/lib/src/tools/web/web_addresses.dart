@@ -2,7 +2,12 @@ import 'dart:io';
 
 import 'package:fc_core/fc_core.dart';
 import 'package:fc_runtime/fc_runtime.dart'
-    show isMetadataAddress, isPublicAddress, localTargetMessage, refusalOfUrl;
+    show
+        HomeHosts,
+        isMetadataAddress,
+        isPublicAddress,
+        localTargetMessage,
+        refusalOfUrl;
 
 /// Finds the addresses of a host. Injected in tests.
 typedef HostLookup = Future<List<InternetAddress>> Function(String host);
@@ -33,35 +38,8 @@ final class WebAddresses {
   Set<String> get allowedHosts => _allowedHosts();
 
   /// What the user has written into the setting `web.local_hosts`, as
-  /// [_allowedHosts] wants it. People also paste a whole address, of which only
-  /// the host and the port count.
-  static Set<String> hostsOf(Object? setting) => {
-    if (setting is List<Object?>)
-      for (final entry in setting.whereType<String>()) ?_hostOf(entry.trim()),
-  };
-
-  static String? _hostOf(String entry) {
-    // An IPv6 address without a port needs no brackets.
-    if (InternetAddress.tryParse(entry) != null) return _written(entry);
-    // Without a scheme, port 80 is one that somebody has asked for.
-    final url = Uri.tryParse(entry.contains('://') ? entry : '//$entry');
-    if (url == null || url.host.isEmpty) return null;
-    return url.hasPort ? _withPort(url.host, url.port) : _written(url.host);
-  }
-
-  /// Small letters, and an IPv6 address in the short form that browsers use.
-  static String _written(String host) =>
-      switch (InternetAddress.tryParse(host)) {
-        final address? => InternetAddress.fromRawAddress(
-          address.rawAddress,
-        ).address,
-        null => host.toLowerCase(),
-      };
-
-  static String _withPort(String host, int port) {
-    final written = _written(host);
-    return written.contains(':') ? '[$written]:$port' : '$written:$port';
-  }
+  /// [_allowedHosts] wants it.
+  static Set<String> hostsOf(Object? setting) => HomeHosts.hostsOf(setting);
 
   /// A page has many parts from the same few hosts. The gate asks again when it
   /// connects, so an old answer is no way around it.
@@ -108,12 +86,8 @@ final class WebAddresses {
     return found;
   }
 
-  bool isAllowedByUser(String host, int port) {
-    final allowed = _allowedHosts();
-    if (allowed.isEmpty) return false;
-    return allowed.contains(_written(host)) ||
-        allowed.contains(_withPort(host, port));
-  }
+  bool isAllowedByUser(String host, int port) =>
+      HomeHosts(_allowedHosts).allows(host, port);
 
   /// The addresses of [host] that may be connected to; never empty.
   Future<List<InternetAddress>> resolve(String host, int port) async {

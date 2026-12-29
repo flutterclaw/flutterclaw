@@ -227,6 +227,7 @@ Iterable<String> _toolNotes(
     for (final tool in kernel.host.tools.tools)
       tool.descriptor.name: ?tool.note,
   };
+  if (kernel.host.shell?.isReady == false) notes['terminal'] = _withoutLinux;
   if (notes.isEmpty) return const [];
   return [
     for (final view in kernel.tools.toolsOf(agent.id, by: audience))
@@ -235,6 +236,12 @@ Iterable<String> _toolNotes(
         note,
   ];
 }
+
+const String _withoutLinux =
+    'You cannot run programs yet: the Linux system inside this app is not set '
+    'up. When a task needs commands, scripts or programs, say that the user can '
+    'set it up in the settings of the app, under Linux, if this phone can run '
+    'it.';
 
 const String _finishing = '''
 # Finishing the job

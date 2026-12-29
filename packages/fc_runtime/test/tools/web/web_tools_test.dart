@@ -190,6 +190,67 @@ void main() {
     });
   });
 
+  group('http_request to a device at home', () {
+    late TestServer device;
+    late JsonMap lights;
+
+    setUp(() async {
+      device = await TestServer.start(address: '127.0.0.2');
+      device.text('/api', 'on');
+      lights = {'url': '${device.url('/api', host: 'inside.example')}'};
+    });
+
+    test('says how the user can allow it', () async {
+      final result = await fixture.call('http_request', lights, here);
+      expect(result.isError, isTrue);
+      expect(result.text, contains('under Advanced'));
+      expect(device.requests, isEmpty);
+      final metadata = await fixture.call('http_request', {
+        'url': 'http://169.254.169.254/',
+      }, here);
+      expect(metadata.text, isNot(contains('under Advanced')));
+    });
+
+    test('goes there once the user allows both', () async {
+      await fixture.configure({
+        'web': {
+          'local_hosts': ['http://inside.example'],
+        },
+      });
+      final result = await fixture.call('http_request', lights, here);
+      expect(result.text, contains('HTTP 200'), reason: result.text);
+      // What it reads there is private.
+      expect(fixture.gate.requests, hasLength(1));
+
+      final inRoutine = await fixture.call(
+        'http_request',
+        lights,
+        CallOptions(by: routine, sessionId: fixture.session()),
+      );
+      expect(inRoutine.isError, isTrue);
+      expect(device.requests, hasLength(1));
+    });
+
+    test('a page elsewhere cannot send it there', () async {
+      await fixture.configure({
+        'web': {
+          'local_hosts': ['inside.example'],
+        },
+      });
+      server.text(
+        '/away',
+        '',
+        status: 302,
+        headers: {'location': lights.requireStr('url')},
+      );
+      final result = await fixture.call('http_request', {
+        'url': '${server.url('/away')}',
+      }, here);
+      expect(result.isError, isTrue);
+      expect(device.requests, isEmpty);
+    });
+  });
+
   group('http_request', () {
     test('sends a request once it is approved', () async {
       server.text('/api', '{"ok":true}', type: 'application/json');

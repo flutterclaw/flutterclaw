@@ -196,8 +196,9 @@ final class ChannelImport {
       for (final id in ids)
         id: {
           'enabled': true,
-          // Telegram waited for the name of the bot, Slack for nothing.
-          'require_mention': channel == 'telegram',
+          // It never learned the name of its bot, so it waited for none. Most
+          // bots of Telegram see nothing else than what is meant for them.
+          'require_mention': false,
           if (channel == 'slack' && people.isNotEmpty)
             'allow_from': people.toList()..sort(),
         },

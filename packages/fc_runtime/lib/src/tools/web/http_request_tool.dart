@@ -5,6 +5,8 @@ import 'package:fc_core/fc_core.dart';
 import '../../api/tool.dart';
 import '../files/content_type.dart';
 import '../files/workspace_files.dart';
+import '../net/address_guard.dart';
+import '../net/home_hosts.dart';
 import '../net/safe_http.dart';
 import '../schema.dart';
 import '../text_window.dart';
@@ -16,7 +18,7 @@ import 'web_page.dart';
 /// `http_request`: calls to web services.
 final class HttpRequestTool extends Tool
     implements HasVariableRisk, NamesPaths, NamesTargets, OpensAddresses {
-  HttpRequestTool(this._http);
+  HttpRequestTool(this._http, this._home);
 
   static const int _maxBytes = 2 * 1024 * 1024;
   static const int _maxBodyLength = 1024 * 1024;
@@ -27,12 +29,14 @@ final class HttpRequestTool extends Tool
   static const int _maxWait = 300;
 
   final SafeHttp _http;
+  final HomeHosts _home;
 
   @override
   final ToolDescriptor descriptor = ToolDescriptor(
     name: 'http_request',
     description:
-        'Send an HTTP request to a public web service, such as a JSON API, and '
+        'Send an HTTP request to a public web service, such as a JSON API, or '
+        'to a device at home that the user has allowed in the settings, and '
         'get the status, the headers and the body. For pages to read use '
         'web_extract. Everything but GET, HEAD and OPTIONS needs approval. To '
         'upload a file of the workspace, give its path as file.',
@@ -119,9 +123,14 @@ final class HttpRequestTool extends Tool
         when arguments.text('body') == null &&
             !_hasForm(arguments) &&
             !_headersOf(arguments).keys.any(_isMethodOverride) =>
-      ToolRisk.read,
+      // What a device at home tells is nobody else's business.
+      _isAtHome(webUrlIn(_addressOf(arguments)))
+          ? ToolRisk.readPrivate
+          : ToolRisk.read,
     _ => ToolRisk.outbound,
   };
+
+  bool _isAtHome(Uri? url) => url != null && _home.allows(url.host, url.port);
 
   static bool _hasForm(JsonMap arguments) =>
       _fileOf(arguments) != null || _fieldsOf(arguments).isNotEmpty;
@@ -276,18 +285,32 @@ final class HttpRequestTool extends Tool
           ? 'application/json'
           : 'text/plain; charset=utf-8';
     }
-    final response = await _http.send(
-      method,
-      url,
-      cancel: context.cancel,
-      keepsToSite: context.keepsToSite,
-      headers: headers,
-      body: bytesToSend,
-      followRedirects: followRedirects,
-      timeout: Duration(
-        seconds: (arguments.integer('timeout') ?? 30).clamp(1, _maxWait),
-      ),
-    );
+    final SafeHttpResponse response;
+    try {
+      response = await _http.send(
+        method,
+        url,
+        cancel: context.cancel,
+        keepsToSite: context.keepsToSite,
+        headers: headers,
+        body: bytesToSend,
+        reach: _isAtHome(url) ? ConfiguredReach(url) : const PublicReach(),
+        followRedirects: followRedirects,
+        timeout: Duration(
+          seconds: (arguments.integer('timeout') ?? 30).clamp(1, _maxWait),
+        ),
+      );
+    } on SafeHttpException catch (error) {
+      if (error.message != localTargetMessage ||
+          error.wasSent ||
+          refusalOfUrl(url, isTrusted: true) != null) {
+        rethrow;
+      }
+      throw const ToolFailure(
+        '$localTargetMessage The user can allow a device at home in the '
+        'settings of the app, under Advanced.',
+      );
+    }
     final (:bytes, :wasCut) = await response.read(maxBytes: _maxBytes);
     final out = StringBuffer('HTTP ${response.status}\n');
     if (response.url != url) out.writeln('url: ${response.url}');

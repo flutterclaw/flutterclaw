@@ -43,6 +43,7 @@ List<SlashCommand> modelCommands(Phrases say) => [
     CommandInfo(
       name: 'yolo',
       description: say('Turn the questions before risky actions off or on'),
+      arguments: '[on | off]',
       category: 'Configuration',
       needsOwner: true,
     ),
@@ -253,10 +254,18 @@ Future<CommandOutcome> _yolo(CommandCall call) {
   final normal = call.kernel.setting('approvals.mode', 'manual') == 'smart'
       ? ApprovalMode.smart
       : ApprovalMode.manual;
-  return _setApprovals(
-    call,
-    call.agent.approvalMode == ApprovalMode.off ? normal : ApprovalMode.off,
-  );
+  final isOn = call.agent.approvalMode == ApprovalMode.off;
+  final wanted = switch (call.arguments.trim().toLowerCase()) {
+    'on' => true,
+    'off' => false,
+    '' => !isOn,
+    _ => null,
+  };
+  // Nothing else may turn the questions off.
+  if (wanted == null || wanted == isOn) {
+    return Future.value(_approvalReply(call, call.agent));
+  }
+  return _setApprovals(call, wanted ? ApprovalMode.off : normal);
 }
 
 Future<CommandOutcome> _setApprovals(

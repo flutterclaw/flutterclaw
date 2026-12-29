@@ -193,6 +193,18 @@ void main() {
     await error('/approvals never');
   });
 
+  test('/yolo off never turns the questions off', () async {
+    for (final line in ['/yolo off', '/yolo status']) {
+      await reply(line);
+      expect(f.agents.defaultAgent.approvalMode, ApprovalMode.manual);
+    }
+    await reply('/yolo on');
+    await reply('/yolo on');
+    expect(f.agents.defaultAgent.approvalMode, ApprovalMode.off);
+    await reply('/yolo off');
+    expect(f.agents.defaultAgent.approvalMode, ApprovalMode.manual);
+  });
+
   group('/retry and /undo', () {
     test('go back to a message of the user', () async {
       final first = say('user', 'One');

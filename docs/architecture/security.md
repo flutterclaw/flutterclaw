@@ -571,7 +571,8 @@ refuses loopback, private and link-local ranges and metadata endpoints, also aft
 redirects. Programs in the sandbox connect by themselves and not through it: what is asked
 there instead is under [The sandbox](#the-sandbox). Local servers the user configured are
 the other exception; for the browser and downloads of the agents these are the hosts of the
-setting `web.local_hosts`. Public IPv6 addresses of devices at home look like all others and
+setting `web.local_hosts`. `http_request` reaches those too: reading there counts as private, so it
+asks, and a routine needs the permission beforehand. Public IPv6 addresses of devices at home look like all others and
 are not refused. iOS before 17 cannot send its web
 pages through that client. There the rules for content of WebKit refuse the same addresses,
 with the same exceptions.
@@ -676,7 +677,7 @@ site that the user has allowed. Another subdomain is another site. `https` and `
 | What | Asks about |
 |---|---|
 | `web_extract`, `web_download`, `pdf`, `browser_navigate`, `media`, `open` | the address |
-| `http_request`, when it only reads | the address and the headers |
+| `http_request`, when it only reads and not from a device at home | the address and the headers |
 | `vision_analyze`, `image_generate`, `delegate_task` | the addresses of pictures |
 | `browser_type`, when it searches in a page | words that the user has not written |
 | a tool of an MCP server | every address in what it is given |
