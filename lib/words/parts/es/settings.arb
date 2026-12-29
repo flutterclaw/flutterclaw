@@ -21,8 +21,6 @@
   "settingsSystemDefault": "Automático",
   "settingsNoAccountTitle": "Conecta una cuenta de IA",
   "settingsNoAccountText": "Sin una cuenta, los agentes de este teléfono no pueden responder.",
-  "settingsAccountProblemTitle": "{name} requiere atención",
-  "settingsAccountProblemText": "Su clave o inicio de sesión ya no funciona.",
   "settingsBrokenTitle": "Los agentes de este teléfono no funcionan",
   "settingsBrokenText": "Abre “Este teléfono” para ver qué pasó.",
   "settingsSignedOutTitle": "Vuelve a iniciar sesión en {machine}",

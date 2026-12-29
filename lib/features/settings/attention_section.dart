@@ -6,6 +6,8 @@ import '../../app/navigation/app_navigator.dart';
 import '../../app/services/app_services.dart';
 import '../../app/state/live_watch.dart';
 import '../../words/words.dart';
+import '../accounts/account_facts.dart';
+import '../accounts/health_words.dart';
 import 'attention.dart';
 
 /// The top of the settings: what does not work, each with the way to mend it.
@@ -50,8 +52,8 @@ Widget attentionRow(BuildContext context, Attention item) {
       open: () => context.cover(const AddAccountCover()),
     ),
     AccountProblem(:final account) => (
-      title: words.settingsAccountProblemTitle(account.name),
-      text: words.settingsAccountProblemText,
+      title: words.accountProblem(account, healthOf(account)).$1,
+      text: words.accountProblem(account, healthOf(account)).$2,
       icon: FcIcon.key,
       tone: FcTone.needsYou,
       open: () => context.open(AccountSpot(account.id)),

@@ -21,8 +21,6 @@
   "settingsSystemDefault": "Otomatik",
   "settingsNoAccountTitle": "Yapay zekâ hesabı bağlayın",
   "settingsNoAccountText": "Bu telefondaki ajanlar hesap olmadan yanıt veremez.",
-  "settingsAccountProblemTitle": "{name}: ilgilenmeniz gerekiyor",
-  "settingsAccountProblemText": "Anahtarı veya oturumu artık çalışmıyor.",
   "settingsBrokenTitle": "Bu telefondaki ajanlar çalışmıyor",
   "settingsBrokenText": "Ne olduğunu görmek için “Bu telefon”u açın.",
   "settingsSignedOutTitle": "{machine} için yeniden oturum açın",

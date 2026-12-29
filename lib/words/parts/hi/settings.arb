@@ -21,8 +21,6 @@
   "settingsSystemDefault": "अपने आप",
   "settingsNoAccountTitle": "AI अकाउंट कनेक्ट करें",
   "settingsNoAccountText": "इसके बिना इस फ़ोन के एजेंट जवाब नहीं दे सकते।",
-  "settingsAccountProblemTitle": "{name} पर ध्यान देना ज़रूरी",
-  "settingsAccountProblemText": "इसकी कुंजी या साइन इन अब काम नहीं करता।",
   "settingsBrokenTitle": "इस फ़ोन के एजेंट काम नहीं कर रहे",
   "settingsBrokenText": "क्या हुआ, यह देखने के लिए “यह फ़ोन” खोलें।",
   "settingsSignedOutTitle": "{machine} में फिर साइन इन करें",

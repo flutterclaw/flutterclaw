@@ -2345,6 +2345,17 @@ class WordsRu extends Words {
   }
 
   @override
+  String appServerBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count problems',
+      one: '1 problem',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get appRoutines => 'Сценарии';
 
   @override
@@ -11273,14 +11284,6 @@ class WordsRu extends Words {
   @override
   String get settingsNoAccountText =>
       'Без него агенты на этом телефоне не могут отвечать.';
-
-  @override
-  String settingsAccountProblemTitle(String name) {
-    return '$name: требует внимания';
-  }
-
-  @override
-  String get settingsAccountProblemText => 'Ключ или вход больше не действует.';
 
   @override
   String get settingsBrokenTitle => 'Агенты на этом телефоне не работают';

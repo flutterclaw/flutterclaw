@@ -21,8 +21,6 @@
   "settingsSystemDefault": "Автоматически",
   "settingsNoAccountTitle": "Подключите аккаунт ИИ",
   "settingsNoAccountText": "Без него агенты на этом телефоне не могут отвечать.",
-  "settingsAccountProblemTitle": "{name}: требует внимания",
-  "settingsAccountProblemText": "Ключ или вход больше не действует.",
   "settingsBrokenTitle": "Агенты на этом телефоне не работают",
   "settingsBrokenText": "Откройте «Этот телефон», чтобы узнать, что случилось.",
   "settingsSignedOutTitle": "Войдите снова: {machine}",

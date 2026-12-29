@@ -21,8 +21,6 @@
   "settingsSystemDefault": "อัตโนมัติ",
   "settingsNoAccountTitle": "เชื่อมต่อบัญชี AI",
   "settingsNoAccountText": "ถ้าไม่มีบัญชี เอเจนต์บนโทรศัพท์เครื่องนี้จะตอบไม่ได้",
-  "settingsAccountProblemTitle": "{name} ต้องตรวจสอบ",
-  "settingsAccountProblemText": "คีย์หรือการลงชื่อเข้าใช้ของบัญชีนี้ใช้ไม่ได้แล้ว",
   "settingsBrokenTitle": "เอเจนต์บนโทรศัพท์เครื่องนี้ไม่ทำงาน",
   "settingsBrokenText": "เปิด “โทรศัพท์เครื่องนี้” เพื่อดูว่าเกิดอะไรขึ้น",
   "settingsSignedOutTitle": "ลงชื่อเข้าใช้ {machine} อีกครั้ง",

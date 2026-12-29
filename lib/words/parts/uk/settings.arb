@@ -21,8 +21,6 @@
   "settingsSystemDefault": "Автоматично",
   "settingsNoAccountTitle": "Підключіть обліковий запис ШІ",
   "settingsNoAccountText": "Без нього агенти на цьому телефоні не можуть відповідати.",
-  "settingsAccountProblemTitle": "{name} потребує уваги",
-  "settingsAccountProblemText": "Його ключ чи вхід більше не працює.",
   "settingsBrokenTitle": "Агенти на цьому телефоні не працюють",
   "settingsBrokenText": "Відкрийте «Цей телефон», щоб побачити, що сталося.",
   "settingsSignedOutTitle": "Увійдіть на {machine} знову",

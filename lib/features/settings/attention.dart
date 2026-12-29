@@ -15,7 +15,7 @@ final class NoAccount extends Attention {
   const NoAccount();
 }
 
-/// A connected company turns the key or the sign-in down.
+/// A connected company turns the agents down.
 final class AccountProblem extends Attention {
   const AccountProblem(this.account);
 

@@ -2330,6 +2330,17 @@ class WordsPt extends Words {
   }
 
   @override
+  String appServerBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count problems',
+      one: '1 problem',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get appRoutines => 'Rotinas';
 
   @override
@@ -11220,15 +11231,6 @@ class WordsPt extends Words {
   @override
   String get settingsNoAccountText =>
       'Os agentes deste celular não conseguem responder sem uma.';
-
-  @override
-  String settingsAccountProblemTitle(String name) {
-    return '$name requer atenção';
-  }
-
-  @override
-  String get settingsAccountProblemText =>
-      'A chave ou o login não funciona mais.';
 
   @override
   String get settingsBrokenTitle =>

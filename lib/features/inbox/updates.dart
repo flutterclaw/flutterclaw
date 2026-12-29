@@ -145,7 +145,7 @@ List<Update> collectUpdates({
   bool isRecent(DateTime? at) => at != null && at.isAfter(since);
   return [
     for (final account in accounts)
-      if (healthOf(account) case final health when _isForTheUser(health))
+      if (healthOf(account) case final health when health.needsUser)
         AccountUpdate(account, health),
     for (final (:machine, :link, :warning) in machines)
       if (link case LinkBlocked(:final trouble))
@@ -173,18 +173,6 @@ List<Update> collectUpdates({
     ]..sort((a, b) => b.at!.compareTo(a.at!)),
   ];
 }
-
-/// Nothing works until the user does something. An answer that failed otherwise
-/// may work the next time.
-bool _isForTheUser(AccountHealth health) => switch (health) {
-  AccountHealth.keyRefused ||
-  AccountHealth.signedOut ||
-  AccountHealth.noCredit ||
-  AccountHealth.planUsedUp => true,
-  AccountHealth.connected ||
-  AccountHealth.failing ||
-  AccountHealth.notConnected => false,
-};
 
 /// What the user has seen of the updates, and what they have cleared away. Kept
 /// on the phone.

@@ -2524,8 +2524,6 @@
   "settingsSystemDefault": "Automatisch",
   "settingsNoAccountTitle": "KI-Konto verbinden",
   "settingsNoAccountText": "Ohne Konto können Agenten auf diesem Telefon nicht antworten.",
-  "settingsAccountProblemTitle": "{name}: Bitte prüfen",
-  "settingsAccountProblemText": "Der Schlüssel oder die Anmeldung funktioniert nicht mehr.",
   "settingsBrokenTitle": "Agenten auf diesem Telefon funktionieren nicht",
   "settingsBrokenText": "Öffne „Dieses Telefon“, um zu sehen, was passiert ist.",
   "settingsSignedOutTitle": "Erneut bei {machine} anmelden",

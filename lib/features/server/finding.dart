@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart' show immutable;
 
-import '../../local/this_phone.dart' show ChannelView;
+import '../../local/this_phone.dart' show ChannelView, ProviderView;
 import '../../words/words.dart';
+import '../accounts/account_facts.dart';
+import '../accounts/health_words.dart';
 import '../channels/channel_refusal.dart';
 
 /// What the test looks at.
@@ -96,7 +98,8 @@ final class Finding {
   }) : mark = CheckMark.good,
        fix = null,
        about = null,
-       messenger = null;
+       messenger = null,
+       account = null;
 
   const Finding.note(
     this.what, {
@@ -106,7 +109,8 @@ final class Finding {
     this.at,
     this.about,
   }) : mark = CheckMark.note,
-       messenger = null;
+       messenger = null,
+       account = null;
 
   const Finding.bad(
     this.what, {
@@ -116,6 +120,7 @@ final class Finding {
     this.at,
     this.about,
     this.messenger,
+    this.account,
   }) : mark = CheckMark.bad;
 
   final CheckMark mark;
@@ -137,6 +142,9 @@ final class Finding {
   /// The one that needs its owner, which knows why.
   final ChannelView? messenger;
 
+  /// The one that is turned down, which knows why too.
+  final ProviderView? account;
+
   String textIn(Words words, When when) {
     String time() => when.within.full(at!);
     return switch (what) {
@@ -147,7 +155,11 @@ final class Finding {
       WhatIsFound.runsNot => words.serverRunNot,
       WhatIsFound.noAccount => words.serverAccountNone,
       WhatIsFound.accountsAnswer => words.serverAccountFine(words.row(names)),
-      WhatIsFound.accountRefused => words.serverAccountRefused(names.first),
+      WhatIsFound.accountRefused => switch (account) {
+        final account? when healthOf(account).needsUser =>
+          words.accountProblem(account, healthOf(account)).$1,
+        _ => words.serverAccountRefused(names.first),
+      },
       WhatIsFound.accountAway => words.serverAccountGone(names.first),
       WhatIsFound.noMessenger => words.serverLinksNone,
       WhatIsFound.messengersConnected when count > 0 => words.serverLinksGaps(

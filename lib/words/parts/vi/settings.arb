@@ -21,8 +21,6 @@
   "settingsSystemDefault": "Tự động",
   "settingsNoAccountTitle": "Kết nối tài khoản AI",
   "settingsNoAccountText": "Không có tài khoản AI, trợ lý trên điện thoại này không trả lời được.",
-  "settingsAccountProblemTitle": "{name} cần chú ý",
-  "settingsAccountProblemText": "Khóa hoặc đăng nhập không còn dùng được.",
   "settingsBrokenTitle": "Trợ lý trên điện thoại này không hoạt động",
   "settingsBrokenText": "Mở “Điện thoại này” để xem chuyện gì đã xảy ra.",
   "settingsSignedOutTitle": "Đăng nhập lại vào {machine}",

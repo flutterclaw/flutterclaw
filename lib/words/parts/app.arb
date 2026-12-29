@@ -14,6 +14,15 @@
       }
     }
   },
+  "appServerBadge": "{count, plural, one{1 problem} other{{count} problems}}",
+  "@appServerBadge": {
+    "description": "What the badge of the server counts, for screen readers. Messengers and accounts that do not work until the user has looked at them",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "appRoutines": "Routines",
   "@appRoutines": {"description": "Destination in the tab bar: things agents do by themselves"},
   "appAgents": "Agents",

@@ -238,6 +238,13 @@ final class NoticeMaker {
   /// The same for a messenger that has stopped, followed by its id.
   static const String channelNotice = 'channel-';
 
+  /// The page of a messenger, where it can be repaired.
+  static Place placeOfChannel(String id) => Place(
+    covers: [
+      SettingsCover([const ChannelsSpot(), ChannelSpot(id)]),
+    ],
+  );
+
   Place _placeOf(HostNotice notice, ChatRef? chat) => switch (notice.kind) {
     // The result of a routine is in its chat, and why it has failed is where it
     // is set up.
@@ -251,13 +258,8 @@ final class NoticeMaker {
         ],
       },
     ),
-    _ when notice.id.startsWith(channelNotice) => Place(
-      covers: [
-        SettingsCover([
-          const ChannelsSpot(),
-          ChannelSpot(notice.id.substring(channelNotice.length)),
-        ]),
-      ],
+    _ when notice.id.startsWith(channelNotice) => placeOfChannel(
+      notice.id.substring(channelNotice.length),
     ),
     _ when chat != null => NoticeLoad.placeOfChat(chat),
     _ => NoticeLoad.inbox,
@@ -299,15 +301,20 @@ final class NoticeMaker {
 
   static String idOfApp(String id) => 'app:$id';
 
-  /// The app speaks for itself. A tap only opens it.
-  NoticeSpec ofApp(String id, String title, String text) => _spec(
+  /// The app speaks for itself. A tap leads to [place], or only opens the app.
+  NoticeSpec ofApp(
+    String id,
+    String title,
+    String text, {
+    Place place = const Place(),
+  }) => _spec(
     id: idOfApp(id),
     topic: NoticeTopic.problems,
     title: title,
     body: text,
     hidden: text,
     buttons: const [],
-    load: const NoticeLoad(place: Place()),
+    load: NoticeLoad(place: place),
   );
 
   NoticeButton get replyButton {

@@ -12,6 +12,7 @@ import 'package:flutterclaw/features/chats/new_chat_bar.dart';
 import 'package:flutterclaw/features/server/server_page.dart';
 import 'package:flutterclaw/features/settings/about_page.dart';
 import 'package:flutterclaw/features/settings/settings_page.dart';
+import 'package:flutterclaw/local/this_phone.dart' show ChannelView;
 
 import '../support/app_harness.dart';
 
@@ -54,6 +55,22 @@ void main() {
     // On the tab, and on the button of the inbox.
     expect(find.text('1'), findsNWidgets(2));
     expect(find.semantics.byLabel('Chats, 1 needs you'), findsOne);
+  });
+
+  testWidgets('the server counts what the owner has to mend', (tester) async {
+    final app = TestApp();
+    await app.pump(tester, look: AppLooks.material);
+    app.thisPhone.channels.put(
+      const ChannelView(
+        id: 'telegram',
+        name: 'Telegram',
+        isConfigured: true,
+        isEnabled: true,
+        state: 'needs_attention',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.semantics.byLabel('Server, 1 problem'), findsOne);
   });
 
   testWidgets('settings cover everything and have pages', (tester) async {

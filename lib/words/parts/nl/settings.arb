@@ -21,8 +21,6 @@
   "settingsSystemDefault": "Automatisch",
   "settingsNoAccountTitle": "Koppel een AI-account",
   "settingsNoAccountText": "Zonder account kunnen agents op deze telefoon niet antwoorden.",
-  "settingsAccountProblemTitle": "{name} vraagt aandacht",
-  "settingsAccountProblemText": "De sleutel of login werkt niet meer.",
   "settingsBrokenTitle": "Agents op deze telefoon werken niet",
   "settingsBrokenText": "Open ‘Deze telefoon’ om te zien wat er is gebeurd.",
   "settingsSignedOutTitle": "Log weer in bij {machine}",

@@ -2292,6 +2292,17 @@ class WordsTh extends Words {
   }
 
   @override
+  String appServerBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count problems',
+      one: '1 problem',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get appRoutines => 'กิจวัตร';
 
   @override
@@ -11026,15 +11037,6 @@ class WordsTh extends Words {
   @override
   String get settingsNoAccountText =>
       'ถ้าไม่มีบัญชี เอเจนต์บนโทรศัพท์เครื่องนี้จะตอบไม่ได้';
-
-  @override
-  String settingsAccountProblemTitle(String name) {
-    return '$name ต้องตรวจสอบ';
-  }
-
-  @override
-  String get settingsAccountProblemText =>
-      'คีย์หรือการลงชื่อเข้าใช้ของบัญชีนี้ใช้ไม่ได้แล้ว';
 
   @override
   String get settingsBrokenTitle => 'เอเจนต์บนโทรศัพท์เครื่องนี้ไม่ทำงาน';

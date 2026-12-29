@@ -2317,6 +2317,17 @@ class WordsId extends Words {
   }
 
   @override
+  String appServerBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count problems',
+      one: '1 problem',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get appRoutines => 'Rutinitas';
 
   @override
@@ -11119,15 +11130,6 @@ class WordsId extends Words {
   @override
   String get settingsNoAccountText =>
       'Tanpa akun, agen di ponsel ini tidak bisa menjawab.';
-
-  @override
-  String settingsAccountProblemTitle(String name) {
-    return '$name perlu diperhatikan';
-  }
-
-  @override
-  String get settingsAccountProblemText =>
-      'Kunci atau info masuknya tidak berfungsi lagi.';
 
   @override
   String get settingsBrokenTitle => 'Agen di ponsel ini tidak berfungsi';

@@ -1,3 +1,4 @@
+import 'package:fc_llm/fc_llm.dart' show LlmException, LlmFailure;
 import 'package:fc_phone/fc_phone.dart' show PhoneNetwork, PhoneReadings;
 import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_test/flutter_test.dart';
@@ -79,6 +80,29 @@ void main() {
     expect(
       finding.textIn(shownWords, When(shownWords, now, is24Hours: true)),
       shownWords.channelsFaultLinkEnded('WhatsApp'),
+    );
+  });
+
+  test('says that the credit is gone, and not that the key is wrong', () async {
+    final accounts = app.thisPhone.accounts.all;
+    accounts.value = [
+      ProviderView(
+        id: 'openai',
+        name: 'OpenAI',
+        baseUrl: Uri.parse('https://api.openai.com/v1'),
+        auth: const {ProviderAuth.apiKey},
+        isConfigured: true,
+        problem: const LlmException(LlmFailure.billing, 'No credit.'),
+      ),
+    ];
+    final finding = await look(CheckLine.account);
+    expect(
+      (finding.what, finding.fix),
+      (WhatIsFound.accountRefused, Fix.account),
+    );
+    expect(
+      finding.textIn(shownWords, When(shownWords, now, is24Hours: true)),
+      shownWords.accountsCreditTitle('OpenAI'),
     );
   });
 

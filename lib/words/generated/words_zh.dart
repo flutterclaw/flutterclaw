@@ -2214,6 +2214,17 @@ class WordsZh extends Words {
   }
 
   @override
+  String appServerBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count problems',
+      one: '1 problem',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get appRoutines => '定时任务';
 
   @override
@@ -10731,14 +10742,6 @@ class WordsZh extends Words {
 
   @override
   String get settingsNoAccountText => '没有账户，本机上的智能体无法回答。';
-
-  @override
-  String settingsAccountProblemTitle(String name) {
-    return '$name 需要检查';
-  }
-
-  @override
-  String get settingsAccountProblemText => '它的密钥或登录已失效。';
 
   @override
   String get settingsBrokenTitle => '本机上的智能体无法运行';

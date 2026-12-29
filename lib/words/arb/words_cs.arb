@@ -2524,8 +2524,6 @@
   "settingsSystemDefault": "Automaticky",
   "settingsNoAccountTitle": "Připojte účet AI",
   "settingsNoAccountText": "Bez něj agenti v tomto telefonu nemohou odpovídat.",
-  "settingsAccountProblemTitle": "{name} vyžaduje pozornost",
-  "settingsAccountProblemText": "Klíč nebo přihlášení už nefunguje.",
   "settingsBrokenTitle": "Agenti v tomto telefonu nefungují",
   "settingsBrokenText": "Otevřete „Tento telefon“ a zjistěte, co se stalo.",
   "settingsSignedOutTitle": "Znovu se přihlaste k počítači {machine}",

@@ -49,6 +49,13 @@ enum AppNews {
 
   /// A messenger cannot go on without the user.
   messenger,
+
+  /// The company of an account turns the agents down.
+  account;
+
+  /// It is so until the user does something about it, and looking at the app is
+  /// not enough.
+  bool get stays => this == messenger || this == account;
 }
 
 /// Every notification of the app comes from here: those of the agents of this
@@ -159,7 +166,10 @@ final class NoticeCenter implements HostNotifier {
 
   /// What the user has not seen in the app yet. An earlier process may have
   /// left any of them.
-  final Set<String> _told = {for (final news in AppNews.values) news.name};
+  final Set<String> _told = {
+    for (final news in AppNews.values)
+      if (!news.stays) news.name,
+  };
 
   /// For the settings and the first start.
   late final PhoneNotices permission;
@@ -209,9 +219,16 @@ final class NoticeCenter implements HostNotifier {
     if (notice.promptId != null || _isOfSender(notice.id)) {
       return _needs.show(notice);
     }
-    if (_isForeground()) return;
-    _board.show(_maker.ofHost(notice));
+    if (!_isForeground()) {
+      _board.show(_maker.ofHost(notice));
+    } else if (notice.id.startsWith(NoticeMaker.channelNotice)) {
+      _later[notice.id] = notice;
+    }
   }
+
+  /// Messengers that ended while the app was on the screen, perhaps before
+  /// nobody or on another page. It is said once, so not before the user leaves.
+  final Map<String, HostNotice> _later = {};
 
   /// The user waits for an answer in [chat], and has no page of it open.
   void expectReply(ChatRef chat) => _replies.expect(chat);
@@ -224,17 +241,18 @@ final class NoticeCenter implements HostNotifier {
 
   /// The app itself has something to say. Nothing appears while the user is
   /// looking at the app. News of the same kind replace each other, unless they
-  /// are [about] different things.
+  /// are [about] different things. A tap leads to [place].
   void tell(
     AppNews news, {
     required String title,
     required String text,
     String? about,
+    Place place = const Place(),
   }) {
     if (_isForeground()) return;
     final id = _nameOf(news, about);
-    _told.add(id);
-    _board.show(_maker.ofApp(id, title, text));
+    if (!news.stays) _told.add(id);
+    _board.show(_maker.ofApp(id, title, text, place: place));
   }
 
   /// That is not so any more.
@@ -248,9 +266,11 @@ final class NoticeCenter implements HostNotifier {
       about == null ? news.name : '${news.name}:$about';
 
   @override
-  void dismiss(String id) => id.startsWith('prompt:') || _isOfSender(id)
-      ? _needs.dismiss(id)
-      : _board.dismiss(id);
+  void dismiss(String id) {
+    if (id.startsWith('prompt:') || _isOfSender(id)) return _needs.dismiss(id);
+    _later.remove(id);
+    _board.dismiss(id);
+  }
 
   static bool _isOfSender(String id) => id.startsWith(NoticeMaker.senderNotice);
 
@@ -263,6 +283,10 @@ final class NoticeCenter implements HostNotifier {
       }
       _told.clear();
       unawaited(permission.refresh());
+    } else {
+      _later
+        ..forEach((_, notice) => _board.show(_maker.ofHost(notice)))
+        ..clear();
     }
     _renewButtons();
     _bar?.review();

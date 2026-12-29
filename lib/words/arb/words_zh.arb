@@ -2524,8 +2524,6 @@
   "settingsSystemDefault": "自动",
   "settingsNoAccountTitle": "连接 AI 账户",
   "settingsNoAccountText": "没有账户，本机上的智能体无法回答。",
-  "settingsAccountProblemTitle": "{name} 需要检查",
-  "settingsAccountProblemText": "它的密钥或登录已失效。",
   "settingsBrokenTitle": "本机上的智能体无法运行",
   "settingsBrokenText": "打开“本机”查看发生了什么。",
   "settingsSignedOutTitle": "请重新登录 {machine}",

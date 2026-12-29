@@ -2,7 +2,9 @@ import 'package:fc_client/fc_client.dart' show ChatRef;
 import 'package:fc_design/fc_design.dart';
 import 'package:flutter/widgets.dart';
 
+import '../features/accounts/account_facts.dart';
 import '../features/chats/new_chat_bar.dart' show watchUsualAgent;
+import '../local/this_phone.dart' show BrokenChannel;
 import '../words/words.dart';
 import 'navigation/app_navigator.dart';
 import 'navigation/stand_in.dart';
@@ -41,6 +43,13 @@ class _AppShellState extends ConsumerState<AppShell> {
       );
     }
     final waiting = ref.watch(needsProvider).watch(context).length;
+    final phone = ref.watch(thisPhoneProvider);
+    final broken =
+        phone.channels.all.watch(context).where((it) => it.isBroken).length +
+        phone.accounts.all
+            .watch(context)
+            .where((it) => healthOf(it).needsUser)
+            .length;
     final destinations = [
       for (final destination in Destination.values)
         if (hasSearch || destination != Destination.search) destination,
@@ -60,6 +69,8 @@ class _AppShellState extends ConsumerState<AppShell> {
               id: destination.name,
               label: words.appServer,
               icon: FcIcon.server,
+              badge: broken,
+              badgeLabel: words.appServerBadge(broken),
             ),
             Destination.routines => FcDestination(
               id: destination.name,

@@ -20,7 +20,14 @@ enum AccountHealth {
   /// The plan allows no more for now.
   planUsedUp,
   failing,
-  notConnected,
+  notConnected;
+
+  /// Nothing works until the user does something. An answer that failed
+  /// otherwise may work the next time.
+  bool get needsUser => switch (this) {
+    keyRefused || signedOut || noCredit || planUsedUp => true,
+    connected || failing || notConnected => false,
+  };
 }
 
 AccountHealth healthOf(ProviderView account) =>

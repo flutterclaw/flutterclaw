@@ -2316,6 +2316,17 @@ class WordsHi extends Words {
   }
 
   @override
+  String appServerBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count problems',
+      one: '1 problem',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get appRoutines => 'रूटीन';
 
   @override
@@ -11140,15 +11151,6 @@ class WordsHi extends Words {
   @override
   String get settingsNoAccountText =>
       'इसके बिना इस फ़ोन के एजेंट जवाब नहीं दे सकते।';
-
-  @override
-  String settingsAccountProblemTitle(String name) {
-    return '$name पर ध्यान देना ज़रूरी';
-  }
-
-  @override
-  String get settingsAccountProblemText =>
-      'इसकी कुंजी या साइन इन अब काम नहीं करता।';
 
   @override
   String get settingsBrokenTitle => 'इस फ़ोन के एजेंट काम नहीं कर रहे';

@@ -8,6 +8,7 @@ import '../../../app/needs_you.dart';
 import '../../../app/parts/attempt.dart';
 import '../../../app/services/app_services.dart';
 import '../../../app/state/live_watch.dart';
+import '../../../local/this_phone.dart' show BrokenChannel;
 import '../../../words/words.dart';
 import '../../channels/channel_refusal.dart';
 import '../../settings/attention.dart';
@@ -39,7 +40,7 @@ class ServerNeeds extends ConsumerWidget {
     ).where((item) => item is! PhoneNotWorking);
     final broken = [
       for (final channel in phone.channels.all.watch(context))
-        if (channel.isConfigured && channel.needsOwner) channel,
+        if (channel.isBroken) channel,
     ];
     final rows = [
       if (waiting > 0)

@@ -2250,6 +2250,17 @@ class WordsKo extends Words {
   }
 
   @override
+  String appServerBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count problems',
+      one: '1 problem',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get appRoutines => '루틴';
 
   @override
@@ -10872,14 +10883,6 @@ class WordsKo extends Words {
 
   @override
   String get settingsNoAccountText => '계정이 없으면 이 휴대폰의 에이전트가 답할 수 없어요.';
-
-  @override
-  String settingsAccountProblemTitle(String name) {
-    return '$name 점검 필요';
-  }
-
-  @override
-  String get settingsAccountProblemText => '키나 로그인이 더 이상 작동하지 않아요.';
 
   @override
   String get settingsBrokenTitle => '이 휴대폰의 에이전트가 작동하지 않아요';

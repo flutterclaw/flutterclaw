@@ -21,8 +21,6 @@
   "settingsSystemDefault": "Otomatis",
   "settingsNoAccountTitle": "Hubungkan akun AI",
   "settingsNoAccountText": "Tanpa akun, agen di ponsel ini tidak bisa menjawab.",
-  "settingsAccountProblemTitle": "{name} perlu diperhatikan",
-  "settingsAccountProblemText": "Kunci atau info masuknya tidak berfungsi lagi.",
   "settingsBrokenTitle": "Agen di ponsel ini tidak berfungsi",
   "settingsBrokenText": "Buka “Ponsel ini” untuk melihat yang terjadi.",
   "settingsSignedOutTitle": "Masuk lagi ke {machine}",

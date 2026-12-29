@@ -3742,6 +3742,12 @@ abstract class Words {
   /// **'{count, plural, one{1 needs you} other{{count} need you}}'**
   String appInboxBadge(int count);
 
+  /// What the badge of the server counts, for screen readers. Messengers and accounts that do not work until the user has looked at them
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 problem} other{{count} problems}}'**
+  String appServerBadge(int count);
+
   /// Destination in the tab bar: things agents do by themselves
   ///
   /// In en, this message translates to:
@@ -17757,18 +17763,6 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'Agents on this phone can’t answer without one.'**
   String get settingsNoAccountText;
-
-  /// name is a company such as Anthropic
-  ///
-  /// In en, this message translates to:
-  /// **'{name} needs attention'**
-  String settingsAccountProblemTitle(String name);
-
-  /// No description provided for @settingsAccountProblemText.
-  ///
-  /// In en, this message translates to:
-  /// **'Its key or sign-in no longer works.'**
-  String get settingsAccountProblemText;
 
   /// No description provided for @settingsBrokenTitle.
   ///

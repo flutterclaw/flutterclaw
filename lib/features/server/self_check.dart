@@ -95,8 +95,9 @@ final class SelfCheck {
   }
 
   Future<Finding?> _ask(ProviderView account, List<String> answering) async {
+    var now = account;
     try {
-      final now = await _phone.accounts.check(account.id);
+      now = await _phone.accounts.check(account.id);
       if (now.problem == null) {
         answering.add(account.name);
         return null;
@@ -114,6 +115,7 @@ final class SelfCheck {
     return Finding.bad(
       WhatIsFound.accountRefused,
       names: [account.name],
+      account: now,
       fix: Fix.account,
       about: account.id,
     );

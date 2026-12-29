@@ -2524,8 +2524,6 @@
   "settingsSystemDefault": "自動",
   "settingsNoAccountTitle": "AIアカウントを接続",
   "settingsNoAccountText": "アカウントがないと、このスマートフォンのエージェントは応答できません。",
-  "settingsAccountProblemTitle": "{name}は対応が必要です",
-  "settingsAccountProblemText": "キーまたはサインインが使えなくなりました。",
   "settingsBrokenTitle": "このスマートフォンのエージェントが動作していません",
   "settingsBrokenText": "「このスマートフォン」を開いて、何が起きたかを確認してください。",
   "settingsSignedOutTitle": "{machine}にもう一度サインイン",

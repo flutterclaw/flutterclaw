@@ -21,8 +21,6 @@
   "settingsSystemDefault": "Automatycznie",
   "settingsNoAccountTitle": "Połącz konto AI",
   "settingsNoAccountText": "Bez niego agenci na tym telefonie nie mogą odpowiadać.",
-  "settingsAccountProblemTitle": "{name} wymaga uwagi",
-  "settingsAccountProblemText": "Klucz lub logowanie już nie działa.",
   "settingsBrokenTitle": "Agenci na tym telefonie nie działają",
   "settingsBrokenText": "Otwórz „Ten telefon”, aby zobaczyć, co się stało.",
   "settingsSignedOutTitle": "Zaloguj się ponownie do maszyny {machine}",

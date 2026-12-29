@@ -2308,6 +2308,17 @@ class WordsVi extends Words {
   }
 
   @override
+  String appServerBadge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count problems',
+      one: '1 problem',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get appRoutines => 'Tự động';
 
   @override
@@ -11092,15 +11103,6 @@ class WordsVi extends Words {
   @override
   String get settingsNoAccountText =>
       'Không có tài khoản AI, trợ lý trên điện thoại này không trả lời được.';
-
-  @override
-  String settingsAccountProblemTitle(String name) {
-    return '$name cần chú ý';
-  }
-
-  @override
-  String get settingsAccountProblemText =>
-      'Khóa hoặc đăng nhập không còn dùng được.';
 
   @override
   String get settingsBrokenTitle =>

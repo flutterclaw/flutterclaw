@@ -2524,8 +2524,6 @@
   "settingsSystemDefault": "Automático",
   "settingsNoAccountTitle": "Conecte uma conta de IA",
   "settingsNoAccountText": "Os agentes deste celular não conseguem responder sem uma.",
-  "settingsAccountProblemTitle": "{name} requer atenção",
-  "settingsAccountProblemText": "A chave ou o login não funciona mais.",
   "settingsBrokenTitle": "Os agentes deste celular não estão funcionando",
   "settingsBrokenText": "Abra “Este celular” para ver o que aconteceu.",
   "settingsSignedOutTitle": "Entre de novo em {machine}",

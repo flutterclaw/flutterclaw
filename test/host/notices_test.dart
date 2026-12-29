@@ -19,6 +19,7 @@ import 'package:flutterclaw/app/state/preferences.dart';
 import 'package:flutterclaw/features/machines/notify.dart';
 import 'package:flutterclaw/host/notices/notice_center.dart';
 import 'package:flutterclaw/host/notices/notice_load.dart';
+import 'package:flutterclaw/host/notices/notice_maker.dart';
 import 'package:flutterclaw/host/work/lease_pool.dart';
 import 'package:flutterclaw/local/this_phone.dart'
     show AgentProfile, SenderRequest, SignInRequest;
@@ -874,6 +875,32 @@ void main() {
       ]);
     });
 
+    test('about a messenger that ended while the app was open comes when the '
+        'user leaves', () async {
+      const notice = HostNotice(
+        kind: NoticeKind.failure,
+        id: 'channel-whatsapp',
+        agentId: '',
+        title: 'WhatsApp has stopped',
+        body: 'This phone is not linked to WhatsApp any more.',
+      );
+      office.isOpen = true;
+      office.center.show(notice);
+      await pumpEventQueue();
+      expect(office.shown, isEmpty);
+      office.isOpen = false;
+      await pumpEventQueue();
+      expect(office.shown, hasLength(1));
+
+      office.isOpen = true;
+      office.center
+        ..show(notice)
+        ..dismiss(notice.id);
+      office.isOpen = false;
+      await pumpEventQueue();
+      expect(office.shown, isEmpty);
+    });
+
     test('about strangers does not ring again and again', () async {
       office.attach();
       SignInNeed stranger(int number) => SignInNeed(
@@ -950,6 +977,28 @@ void main() {
         expect(office.shown, hasLength(1));
       },
     );
+
+    test('about a broken messenger leads to it, and stays', () async {
+      office.center.tell(
+        AppNews.messenger,
+        about: 'telegram',
+        title: 'Telegram doesn’t work',
+        text: 'Look at it.',
+        place: NoticeMaker.placeOfChannel('telegram'),
+      );
+      await pumpEventQueue();
+      final notice = office.shown.values.single;
+      expect(NoticeLoad.decode(notice.payload).place.covers, [
+        const SettingsCover([ChannelsSpot(), ChannelSpot('telegram')]),
+      ]);
+      office.isOpen = true;
+      office.isOpen = false;
+      await pumpEventQueue();
+      expect(office.shown, hasLength(1));
+      office.center.takeBack(AppNews.messenger, about: 'telegram');
+      await pumpEventQueue();
+      expect(office.shown, isEmpty);
+    });
 
     test('of the app itself about two things are two', () async {
       for (final name in ['telegram', 'slack']) {

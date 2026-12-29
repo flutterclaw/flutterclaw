@@ -2488,6 +2488,15 @@
       }
     }
   },
+  "appServerBadge": "{count, plural, one{1 problem} other{{count} problems}}",
+  "@appServerBadge": {
+    "description": "What the badge of the server counts, for screen readers. Messengers and accounts that do not work until the user has looked at them",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "appRoutines": "Routines",
   "@appRoutines": {
     "description": "Destination in the tab bar: things agents do by themselves"
@@ -11281,16 +11290,6 @@
   },
   "settingsNoAccountTitle": "Connect an AI account",
   "settingsNoAccountText": "Agents on this phone can’t answer without one.",
-  "settingsAccountProblemTitle": "{name} needs attention",
-  "@settingsAccountProblemTitle": {
-    "description": "name is a company such as Anthropic",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "settingsAccountProblemText": "Its key or sign-in no longer works.",
   "settingsBrokenTitle": "Agents on this phone aren’t working",
   "settingsBrokenText": "Open “This phone” to see what happened.",
   "@settingsBrokenText": {

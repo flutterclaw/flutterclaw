@@ -14,14 +14,14 @@ import '../../app/navigation/place.dart' show ChatSpot;
 import '../../app/services/outside.dart' show Outage, OutageReason;
 import '../../host/kept_events.dart';
 import '../../host/notices/notice_center.dart' show AppNews;
-import '../../local/this_phone.dart' show ChannelView, PhoneBroken;
+import '../../local/this_phone.dart' show PhoneBroken;
 import '../../words/words.dart' show When;
 import '../errors/start_guard.dart';
 import '../launch/agent_finder.dart';
 import '../launch/launch_desk.dart';
 import '../launch/request_desk.dart';
 import '../life/app_life.dart';
-import '../life/messenger_news.dart';
+import '../life/broken_things.dart';
 import '../life/network_watch.dart';
 import '../life/outage_news.dart';
 import '../life/reachability.dart';
@@ -116,13 +116,13 @@ final class AppWorks {
     tell: _tellStopped,
   );
 
-  late final MessengerNews _messengers = MessengerNews(
+  late final BrokenThings _broken = BrokenThings(
     channels: _core.phone.channels.all,
+    accounts: _core.phone.accounts.all,
     isVisible: isVisible,
-    known: _core.preferences.text('notices.messengers'),
-    tell: _tellOfMessenger,
-    takeBack: (id) =>
-        _core.host.notifier.takeBack(AppNews.messenger, about: id),
+    preferences: _core.preferences,
+    notices: _core.host.notifier,
+    words: () => _core.host.words,
   );
 
   late final OutageNews _outages = OutageNews(
@@ -208,7 +208,7 @@ final class AppWorks {
     _reachability.start();
     _recovery.start();
     _follow(_core.host.woken, (_) => _recovery.look());
-    _messengers.start();
+    _broken.start();
     _outages.start();
     _surfaces.start();
     _announcer.start();
@@ -317,16 +317,6 @@ final class AppWorks {
     );
   }
 
-  void _tellOfMessenger(ChannelView channel) {
-    final words = _core.host.words;
-    _core.host.notifier.tell(
-      AppNews.messenger,
-      about: channel.id,
-      title: words.noticeMessenger(channel.name),
-      text: words.noticeMessengerText,
-    );
-  }
-
   void _tellOfOutage(Outage outage) {
     if (outage.reason case OutageReason.memory || OutageReason.system) {
       StayOn.wasEnded(_core.preferences, _around.now());
@@ -366,7 +356,7 @@ final class AppWorks {
     await _surfaces.close();
     await _reachability.close();
     await _recovery.close();
-    await _messengers.close();
+    await _broken.close();
     await _outages.close();
     await _network.close();
     await life.close();

@@ -71,7 +71,7 @@ Nobody looks at a phone that lies on a shelf, so what stops there has to come ba
 | The agent ends by itself | It starts again at once, but only once in ten minutes. What it left open on the phone ends with it: the control of other apps, and a question nobody waits for any more |
 | It cannot start, or has ended twice | The service stays, says that the agents are paused, and `Recovery` tries again after 1, 5 and 15 minutes and then every hour. The user hears of it once, until the agents have worked for ten minutes |
 | The app itself ended three times within ten seconds of its start | `StartGuard` starts it without the agents, so that the chats can be read. With nobody looking they get another chance after 15 minutes, 1 hour and then every 6 hours. An open app asks the user instead |
-| A messenger cannot go on without the user | A notification for each, once until it works again. The runtime tells of a link that is over and of a blocked number (`StopNotice`), and the app of everything else (`MessengerNews`). The inbox and *Server* have it too, with what to do |
+| A messenger or an account cannot go on without the user | A notification for each, once until it works again. It leads to the page where it is mended, and stays when the app is only opened. The runtime tells of a link that is over and of a blocked number (`StopNotice`), and the app of every other messenger, a refused key and used up credit (`BrokenThings`). The tab *Server* counts them, and the inbox and *Server* say what to do |
 | The agents were gone for 15 minutes or more | When they are back a notification says from when to when, and why. *Server* shows it as well |
 
 The service writes down that it is alive with each pulse and when the phone is turned off

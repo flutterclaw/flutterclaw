@@ -3,13 +3,14 @@ import 'dart:io';
 
 import 'package:fc_client/fc_client.dart' show LiveValue;
 import 'package:fc_core/fc_core.dart' show ManualClock;
+import 'package:fc_llm/fc_llm.dart' show LlmException, LlmFailure;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutterclaw/app/services/outside.dart';
 import 'package:flutterclaw/app/state/preferences.dart';
 import 'package:flutterclaw/boot/errors/start_guard.dart';
-import 'package:flutterclaw/boot/life/messenger_news.dart';
 import 'package:flutterclaw/boot/life/outage_news.dart';
 import 'package:flutterclaw/boot/life/recovery.dart';
+import 'package:flutterclaw/boot/life/standing_news.dart';
 import 'package:flutterclaw/local/this_phone.dart';
 
 import '../support/fake_services.dart';
@@ -224,8 +225,9 @@ void main() {
     final isVisible = LiveValue(false);
     final preferences = Preferences.inMemory();
     final news = <String>[];
-    Future<MessengerNews> open() async => MessengerNews(
-      channels: channels,
+    StandingNews<ChannelView> open() => StandingNews(
+      channels,
+      read: standingOfMessengers,
       isVisible: isVisible,
       known: preferences.text('known'),
       tell: (channel) => news.add('tell ${channel.id}'),
@@ -236,7 +238,7 @@ void main() {
       await pumpEventQueue();
     }
 
-    var watch = await open();
+    var watch = open();
     await become(as('connecting'));
     expect(news, isEmpty);
     await become(as('needs_attention'));
@@ -245,7 +247,7 @@ void main() {
     await become(as('connecting'));
     await become(as('needs_attention'));
     await watch.close();
-    watch = await open();
+    watch = open();
     expect(news, ['tell telegram']);
     await become(as('connected'));
     expect(news, ['tell telegram', 'take back telegram']);
@@ -256,14 +258,54 @@ void main() {
     expect(news.last, 'take back telegram');
     await become(as('needs_attention'));
     expect(news.last, 'tell telegram');
+    news.clear();
+    // Whoever opens the app may look at something else, and it is still so.
     isVisible.value = true;
     await pumpEventQueue();
-    expect(news.last, 'take back telegram');
-    news.clear();
+    expect(news, isEmpty);
     await become(as('needs_attention', isEnabled: false));
-    // Whoever looks at the app sees it there.
+    expect(news, ['take back telegram']);
+    // The app shows it, so it is told when the user leaves without mending it.
     await become(as('needs_attention'));
     expect(news, ['take back telegram']);
+    isVisible.value = false;
+    await pumpEventQueue();
+    expect(news, ['take back telegram', 'tell telegram']);
+    await watch.close();
+  });
+
+  test('an account without credit is told once, until it works', () async {
+    ProviderView as(LlmFailure? failure) => ProviderView(
+      id: 'openai',
+      name: 'OpenAI',
+      baseUrl: Uri.parse('https://api.openai.com/v1'),
+      auth: const {ProviderAuth.apiKey},
+      isConfigured: true,
+      problem: failure == null ? null : LlmException(failure, 'No.'),
+    );
+    final accounts = LiveValue([as(null)]);
+    final news = <String>[];
+    final watch = StandingNews<ProviderView>(
+      accounts,
+      read: standingOfAccounts,
+      isVisible: LiveValue(false),
+      known: Preferences.inMemory().text('known'),
+      tell: (account) => news.add('tell ${account.id}'),
+      takeBack: (id) => news.add('take back $id'),
+    )..start();
+    Future<void> become(LlmFailure? failure) async {
+      accounts.value = [as(failure)];
+      await pumpEventQueue();
+    }
+
+    // The company is overloaded, which passes.
+    await become(LlmFailure.overloaded);
+    expect(news, isEmpty);
+    await become(LlmFailure.billing);
+    await become(LlmFailure.billing);
+    expect(news, ['tell openai']);
+    await become(null);
+    expect(news.last, 'take back openai');
     await watch.close();
   });
 

@@ -21,8 +21,6 @@
   "settingsSystemDefault": "تلقائي",
   "settingsNoAccountTitle": "اربط حساب ذكاء اصطناعي",
   "settingsNoAccountText": "لا يمكن للوكلاء على هذا الهاتف الرد من دونه.",
-  "settingsAccountProblemTitle": "يتطلب {name} الانتباه",
-  "settingsAccountProblemText": "لم يعد مفتاحه أو تسجيل الدخول إليه يعمل.",
   "settingsBrokenTitle": "الوكلاء على هذا الهاتف لا يعملون",
   "settingsBrokenText": "افتح «هذا الهاتف» لمعرفة ما حدث.",
   "settingsSignedOutTitle": "سجّل الدخول إلى {machine} مجددًا",
