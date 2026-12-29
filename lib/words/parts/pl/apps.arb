@@ -37,16 +37,5 @@
   "appsWake": "Wybudzaj ekran",
   "appsWakeMore": "Dla rutyn i wiadomości od Ciebie, gdy telefon leży odłożony. Agenci używają wtedy innych aplikacji tak, jakby telefon był przez Ciebie odblokowany.",
   "appsWakeOffMore": "Może to tylko telefon, który odpowiada cały czas. Włączysz to w sekcji „Serwer”.",
-  "appsWakeLock": "Telefon z kodem PIN, wzorem lub odciskiem palca pozostaje zablokowany i agenci nie mogą używać innych aplikacji, dopóki go nie odblokujesz. Blokada otwierana przesunięciem palcem nie przeszkadza.",
-  "appsStoreTitle": "Nie w tej edycji",
-  "appsStoreText": "Google Play nie pozwala, aby aplikacje takie jak ta dotykały i czytały w innych aplikacjach. Potrafi to edycja z GitHub.",
-  "appsStoreGet": "Zobacz edycję na GitHub",
-  "appsStoreMove": "Zajmuje miejsce tej aplikacji i zachowuje jej dane. Jeśli telefon odmówi instalacji, najpierw usuń tę aplikację. To usunie jej dane, więc przedtem utwórz kopię zapasową w sekcji „Dane i kopia zapasowa”.",
-  "appsStoreCan": "Co działa tutaj",
-  "appsStoreOpen": "Otwieranie aplikacji i linków",
-  "appsStoreOpenMore": "Twój agent wyświetla na ekranie aplikację, stronę lub miejsce na mapie.",
-  "appsStoreShare": "Przygotowanie i przekazanie",
-  "appsStoreShareMore": "Wiadomość, e-mail lub plik, który wysyłasz samodzielnie",
-  "appsStoreClock": "Alarmy, minutniki, kalendarz i muzyka",
-  "appsStoreClockMore": "Bez otwierania innej aplikacji"
+  "appsWakeLock": "Telefon z kodem PIN, wzorem lub odciskiem palca pozostaje zablokowany i agenci nie mogą używać innych aplikacji, dopóki go nie odblokujesz. Blokada otwierana przesunięciem palcem nie przeszkadza."
 }

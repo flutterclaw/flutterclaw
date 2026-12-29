@@ -20,7 +20,6 @@ extension NativeInfo {
       appVersion: text("CFBundleShortVersionString"),
       buildNumber: text("CFBundleVersion"),
       packageName: bundle.bundleIdentifier ?? "",
-      flavor: "ios",
       hasSandbox: false,
       hasScreenControl: false,
       hasLiveRuns: hasLiveRuns

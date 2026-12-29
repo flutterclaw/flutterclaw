@@ -795,7 +795,7 @@
   "When agents can be reached": "Title in the advanced settings",
   "open: while the app is open. charging: also while the phone charges. always: all the time, on iOS until the system ends the app. auto: always once the phone has an agent and an account, otherwise open.": "",
   "How well agents can be reached": "",
-  "While they can be reached all the time, on Android only. auto: the phone stays awake while it charges and, in the edition from GitHub, while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes. maximum: it always stays awake, which needs much more battery. saving: it never stays awake for this, and answers can be late.": "",
+  "While they can be reached all the time, on Android only. auto: the phone stays awake while it charges, and on battery while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes. maximum: it always stays awake, which needs much more battery. saving: it never stays awake for this, and answers can be late.": "",
   "The run could not be started. Details: {details}": "{details} is what a server or the phone answered, often in English",
   "The run could not be started.": "Why a routine did not run or did not finish",
   "The page could not be read. Details: {details}": "",

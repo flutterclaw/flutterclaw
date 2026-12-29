@@ -788,7 +788,6 @@
   "Energy": "電力",
   "When agents can be reached": "エージェントに連絡できる時間",
   "How well agents can be reached": "エージェントへのつながりやすさ",
-  "While they can be reached all the time, on Android only. auto: the phone stays awake while it charges and, in the edition from GitHub, while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes. maximum: it always stays awake, which needs much more battery. saving: it never stays awake for this, and answers can be late.": "常時接続できる設定のときの動作です（Androidのみ）。auto：充電中と、GitHubのエディションではWhatsApp、Discord、Slack、Signalのいずれかが接続されている間も、スマートフォンは起きたままになります。それ以外は数分ごとに接続を確認します。maximum：常に起きたままになり、バッテリーを非常に多く使います。saving：このために起きたままになることはなく、返信が遅れることがあります。",
   "The run could not be started. Details: {details}": "実行を開始できませんでした。詳細：{details}",
   "The run could not be started.": "実行を開始できませんでした。",
   "The page could not be read. Details: {details}": "ページを読み込めませんでした。詳細：{details}",

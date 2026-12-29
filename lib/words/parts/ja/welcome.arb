@@ -118,8 +118,6 @@
   "welcomeNoteBrowserAbout": "エージェントのブラウザでサインインしていた状態は引き継がれませんでした。",
   "welcomeNoteSignal": "Signalの新しいメッセージは新しいチャットになります",
   "welcomeNoteSignalAbout": "以前のチャットは引き続き読むことができます。",
-  "welcomeNotePlay": "このバージョンにはない機能があります",
-  "welcomeNotePlayAbout": "ほかのアプリの操作、場所の検知、Linuxコマンドの実行はできません。",
   "welcomeNoteApple": "このバージョンにはLinuxがありません",
   "welcomeNoteAppleAbout": "このデバイスでは、エージェントはコマンドを実行できなくなりました。"
 }

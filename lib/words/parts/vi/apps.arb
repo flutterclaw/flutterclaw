@@ -37,16 +37,5 @@
   "appsWake": "Bật sáng màn hình",
   "appsWakeMore": "Dành cho việc tự động và tin nhắn của bạn khi điện thoại đang để một chỗ. Khi đó trợ lý dùng ứng dụng khác như thể bạn đã mở khóa máy.",
   "appsWakeOffMore": "Chỉ điện thoại trả lời mọi lúc mới làm được việc này. Bạn bật chế độ đó trong “Máy chủ”.",
-  "appsWakeLock": "Điện thoại có mã PIN, hình mở khóa hoặc vân tay vẫn bị khóa, và trợ lý không dùng được ứng dụng khác cho đến khi bạn mở khóa. Khóa mở bằng cách vuốt thì không cản trở.",
-  "appsStoreTitle": "Không có trong bản này",
-  "appsStoreText": "Google Play không cho phép ứng dụng loại này chạm và đọc trong ứng dụng khác. Bản từ GitHub làm được.",
-  "appsStoreGet": "Xem bản trên GitHub",
-  "appsStoreMove": "Bản đó thay thế ứng dụng này và giữ nguyên dữ liệu. Nếu điện thoại không chịu cài, hãy gỡ ứng dụng này trước. Gỡ ứng dụng sẽ xóa dữ liệu của nó, nên hãy sao lưu trong mục “Lưu trữ” trước.",
-  "appsStoreCan": "Những gì dùng được ở đây",
-  "appsStoreOpen": "Mở ứng dụng và liên kết",
-  "appsStoreOpenMore": "Trợ lý của bạn đưa một ứng dụng, một trang hoặc một địa điểm trên bản đồ lên màn hình.",
-  "appsStoreShare": "Soạn sẵn và chuyển cho bạn",
-  "appsStoreShareMore": "Một tin nhắn, thư hoặc tệp, do chính bạn gửi đi",
-  "appsStoreClock": "Báo thức, hẹn giờ, lịch và nhạc",
-  "appsStoreClockMore": "Không cần mở ứng dụng kia"
+  "appsWakeLock": "Điện thoại có mã PIN, hình mở khóa hoặc vân tay vẫn bị khóa, và trợ lý không dùng được ứng dụng khác cho đến khi bạn mở khóa. Khóa mở bằng cách vuốt thì không cản trở."
 }

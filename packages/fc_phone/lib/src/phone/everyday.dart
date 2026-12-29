@@ -121,6 +121,10 @@ abstract interface class Doors {
   Set<SettingsPage> get settingsPages;
 
   Future<void> openSettings(SettingsPage page);
+
+  /// Whether [open], [openSettings] and [Apps.open] work while the user has
+  /// another app in front of them. Never on iOS.
+  bool get opensFromAnywhere;
 }
 
 /// A page of the settings of the system.
@@ -134,11 +138,16 @@ enum SettingsPage {
   battery,
   display,
   sound,
+
+  /// Whether this app may show itself above others. Then
+  /// [Doors.opensFromAnywhere].
+  aboveOthers,
 }
 
 abstract interface class Apps {
-  /// Apps the user can open, by name. Android only.
-  Future<List<PhoneApp>> list();
+  /// Apps the user can open, by name. With [isAll] also those without an icon.
+  /// Android only.
+  Future<List<PhoneApp>> list({bool isAll = false});
 
   /// Whether [open] works at any time. Otherwise it does only while an agent
   /// operates the screen.
@@ -158,6 +167,7 @@ final class PhoneApp {
     this.isProtected = false,
     this.isBrowser = false,
     this.isMessenger = false,
+    this.hasIcon = true,
   });
 
   final String id;
@@ -177,6 +187,9 @@ final class PhoneApp {
   /// Whether it opens the links of a messenger in which agents can be reached,
   /// as far as the phone knows.
   final bool isMessenger;
+
+  /// Whether the user can open it. Others only work for other apps.
+  final bool hasIcon;
 }
 
 /// The Shortcuts app of Apple.

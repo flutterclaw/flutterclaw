@@ -10,19 +10,22 @@ final class PhoneApps implements Apps {
   final NativeScreen _screen;
 
   @override
-  Future<List<PhoneApp>> list() => guard('list the apps', () async {
-    final apps = await _screen.apps();
-    return [
-      for (final app in apps)
-        PhoneApp(
-          id: app.packageName,
-          name: app.name.isEmpty ? app.packageName : app.name,
-          isProtected: app.isProtected,
-          isBrowser: app.isBrowser,
-          isMessenger: app.isMessenger,
-        ),
-    ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-  });
+  Future<List<PhoneApp>> list({bool isAll = false}) =>
+      guard('list the apps', () async {
+        final apps = await _screen.apps(isAll: isAll);
+        return [
+          for (final app in apps)
+            PhoneApp(
+              id: app.packageName,
+              name: app.name.isEmpty ? app.packageName : app.name,
+              isProtected: app.isProtected,
+              isBrowser: app.isBrowser,
+              isMessenger: app.isMessenger,
+              isSystem: app.isSystem,
+              hasIcon: app.hasIcon,
+            ),
+        ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+      });
 
   @override
   bool get opensAlone => true;

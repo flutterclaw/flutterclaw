@@ -22,7 +22,7 @@ final class _Bundle extends CachingAssetBundle {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('the edition with Linux shows the licenses of its programs', () async {
+  test('Android shows the licenses of the programs of Linux', () async {
     final all = await readLicenses(_Bundle(['assets/licenses/sandbox.txt']));
     expect(all.map((package) => package.name), ['PRoot', 'talloc']);
     final texts = [
@@ -46,14 +46,11 @@ void main() {
     );
   });
 
-  test(
-    'the other editions have neither the programs nor their licenses',
-    () async {
-      expect(await readLicenses(_Bundle([])), isEmpty);
-    },
-  );
+  test('an iPhone has neither the programs nor their licenses', () async {
+    expect(await readLicenses(_Bundle([])), isEmpty);
+  });
 
-  test('what no package brings along is named in every edition', () async {
+  test('what no package brings along is named on both systems', () async {
     final packed = await rootBundle.load('NOTICES.Z');
     final notices = utf8.decode(gzip.decode(Uint8List.sublistView(packed)));
     for (final name in [

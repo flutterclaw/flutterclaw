@@ -118,8 +118,6 @@
   "welcomeNoteBrowserAbout": "การลงชื่อเข้าใช้ในเบราว์เซอร์ของเอเจนต์ไม่ได้ถูกย้ายมา",
   "welcomeNoteSignal": "ข้อความ Signal ใหม่จะเริ่มแชทใหม่",
   "welcomeNoteSignalAbout": "แชทเก่ายังเปิดอ่านได้",
-  "welcomeNotePlay": "บางอย่างไม่มีในเวอร์ชันนี้",
-  "welcomeNotePlayAbout": "ควบคุมแอปอื่น รับรู้สถานที่ หรือรันคำสั่ง Linux ไม่ได้",
   "welcomeNoteApple": "เวอร์ชันนี้ไม่มี Linux",
   "welcomeNoteAppleAbout": "เอเจนต์ของคุณรันคำสั่งบนอุปกรณ์เครื่องนี้ไม่ได้อีกแล้ว"
 }

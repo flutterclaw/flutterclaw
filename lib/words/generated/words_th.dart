@@ -2624,6 +2624,13 @@ class WordsTh extends Words {
   String get appsRemove => 'เอาออก';
 
   @override
+  String get appsAbove => 'Open apps at any time';
+
+  @override
+  String get appsAboveMore =>
+      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+
+  @override
   String get appsAway => 'เมื่อคุณไม่อยู่';
 
   @override
@@ -2640,42 +2647,6 @@ class WordsTh extends Words {
   @override
   String get appsWakeLock =>
       'โทรศัพท์ที่มี PIN รูปแบบ หรือลายนิ้วมือจะยังล็อกอยู่ และเอเจนต์จะใช้แอปอื่นไม่ได้จนกว่าคุณจะปลดล็อก การล็อกที่ปัดเพื่อเปิดได้ไม่เป็นอุปสรรค';
-
-  @override
-  String get appsStoreTitle => 'ไม่มีในรุ่นนี้';
-
-  @override
-  String get appsStoreText =>
-      'Google Play ไม่อนุญาตให้แอปแบบนี้แตะและอ่านในแอปอื่น รุ่นจาก GitHub ทำได้';
-
-  @override
-  String get appsStoreGet => 'ดูรุ่นบน GitHub';
-
-  @override
-  String get appsStoreMove =>
-      'รุ่นนั้นจะเข้าแทนที่แอปนี้และเก็บข้อมูลของแอปไว้ หากโทรศัพท์ไม่ยอมติดตั้ง ให้ลบแอปนี้ก่อน การลบจะลบข้อมูลของแอปด้วย ดังนั้นให้สำรองข้อมูลในหัวข้อ “พื้นที่” ก่อน';
-
-  @override
-  String get appsStoreCan => 'สิ่งที่ใช้ได้ที่นี่';
-
-  @override
-  String get appsStoreOpen => 'เปิดแอปและลิงก์';
-
-  @override
-  String get appsStoreOpenMore =>
-      'เอเจนต์ของคุณเปิดแอป หน้าเว็บ หรือสถานที่บนแผนที่ขึ้นบนหน้าจอ';
-
-  @override
-  String get appsStoreShare => 'เตรียมแล้วส่งต่อให้คุณ';
-
-  @override
-  String get appsStoreShareMore => 'ข้อความ อีเมล หรือไฟล์ ซึ่งคุณเป็นคนส่งเอง';
-
-  @override
-  String get appsStoreClock => 'นาฬิกาปลุก ตัวจับเวลา ปฏิทิน และเพลง';
-
-  @override
-  String get appsStoreClockMore => 'โดยไม่ต้องเปิดแอปอื่นนั้น';
 
   @override
   String get askAllowed => 'คุณอนุญาตแล้ว';
@@ -8723,13 +8694,6 @@ class WordsTh extends Words {
       'โทรศัพท์เครื่องนี้รันไม่ได้ เอเจนต์ของคุณทำงานกับไฟล์ เว็บ และอย่างอื่นได้ทั้งหมดโดยไม่ต้องมีสิ่งนี้';
 
   @override
-  String get phoneLinuxLeftOut => 'ไม่มีในแอปจาก Google Play';
-
-  @override
-  String get phoneLinuxLeftOutWhy =>
-      'Google Play ไม่ให้แอปเรียกใช้โปรแกรมที่ไม่ได้มาพร้อมแอป รุ่นเต็มของ FlutterClaw ทำได้ รุ่นนั้นอยู่ในหน้าของโปรเจกต์บน GitHub ไม่ได้อยู่ในร้านค้า';
-
-  @override
   String get phoneSound => 'What agents play';
 
   @override
@@ -12217,10 +12181,6 @@ class WordsTh extends Words {
 
   @override
   String get settingsSetReliabilityAuto =>
-      'โทรศัพท์จะตื่นอยู่ขณะชาร์จ เมื่อใช้แบตเตอรี่จะพักเมื่อทำได้ และตรวจการเชื่อมต่อทุกสองสามนาที';
-
-  @override
-  String get settingsSetReliabilityAutoFull =>
       'โทรศัพท์จะตื่นอยู่ขณะชาร์จ และเมื่อใช้แบตเตอรี่จะตื่นอยู่ขณะเชื่อมต่อ WhatsApp, Discord, Slack หรือ Signal ไม่เช่นนั้นจะตรวจการเชื่อมต่อทุกสองสามนาที';
 
   @override
@@ -13294,13 +13254,6 @@ class WordsTh extends Words {
 
   @override
   String get welcomeNoteSignalAbout => 'แชทเก่ายังเปิดอ่านได้';
-
-  @override
-  String get welcomeNotePlay => 'บางอย่างไม่มีในเวอร์ชันนี้';
-
-  @override
-  String get welcomeNotePlayAbout =>
-      'ควบคุมแอปอื่น รับรู้สถานที่ หรือรันคำสั่ง Linux ไม่ได้';
 
   @override
   String get welcomeNoteApple => 'เวอร์ชันนี้ไม่มี Linux';

@@ -38,7 +38,7 @@ final class OpenTool extends PhoneTool {
         name: 'open',
         toolset: 'phone',
         risk: ToolRisk.outbound,
-        needsForeground: true,
+        needsForeground: !phone.doors.opensFromAnywhere,
         description:
             'Show something to the user on the phone: url opens a web address '
             'or an app link, '

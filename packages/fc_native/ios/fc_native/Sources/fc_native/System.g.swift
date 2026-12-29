@@ -559,6 +559,9 @@ enum NativeSettingsPage: Int, CaseIterable {
   case sound = 9
   /// Where a screen lock is set up.
   case screenLock = 10
+  /// Whether the app may show itself above others, and so open something while
+  /// another one is in front.
+  case aboveOthers = 11
 }
 
 enum NativeLaunchKind: Int, CaseIterable {
@@ -601,11 +604,9 @@ struct NativeInfo: Hashable, CustomStringConvertible {
   var appVersion: String
   var buildNumber: String
   var packageName: String
-  /// `play` or `full` on Android, `ios` on iOS.
-  var flavor: String
-  /// Whether this build can have a Linux sandbox, installed or not.
+  /// Whether there can be a Linux sandbox, installed or not.
   var hasSandbox: Bool
-  /// Whether this build can operate other apps, allowed or not.
+  /// Whether other apps can be operated, allowed or not.
   var hasScreenControl: Bool
   /// Whether a running task can be shown as a Live Activity or Live Update.
   var hasLiveRuns: Bool
@@ -622,10 +623,9 @@ struct NativeInfo: Hashable, CustomStringConvertible {
     let appVersion = pigeonVar_list[6] as! String
     let buildNumber = pigeonVar_list[7] as! String
     let packageName = pigeonVar_list[8] as! String
-    let flavor = pigeonVar_list[9] as! String
-    let hasSandbox = pigeonVar_list[10] as! Bool
-    let hasScreenControl = pigeonVar_list[11] as! Bool
-    let hasLiveRuns = pigeonVar_list[12] as! Bool
+    let hasSandbox = pigeonVar_list[9] as! Bool
+    let hasScreenControl = pigeonVar_list[10] as! Bool
+    let hasLiveRuns = pigeonVar_list[11] as! Bool
 
     return NativeInfo(
       osVersion: osVersion,
@@ -637,7 +637,6 @@ struct NativeInfo: Hashable, CustomStringConvertible {
       appVersion: appVersion,
       buildNumber: buildNumber,
       packageName: packageName,
-      flavor: flavor,
       hasSandbox: hasSandbox,
       hasScreenControl: hasScreenControl,
       hasLiveRuns: hasLiveRuns
@@ -654,7 +653,6 @@ struct NativeInfo: Hashable, CustomStringConvertible {
       appVersion,
       buildNumber,
       packageName,
-      flavor,
       hasSandbox,
       hasScreenControl,
       hasLiveRuns,
@@ -664,7 +662,7 @@ struct NativeInfo: Hashable, CustomStringConvertible {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return SystemPigeonInternal.deepEquals(lhs.osVersion, rhs.osVersion) && SystemPigeonInternal.deepEquals(lhs.apiLevel, rhs.apiLevel) && SystemPigeonInternal.deepEquals(lhs.manufacturer, rhs.manufacturer) && SystemPigeonInternal.deepEquals(lhs.model, rhs.model) && SystemPigeonInternal.deepEquals(lhs.deviceName, rhs.deviceName) && SystemPigeonInternal.deepEquals(lhs.isTablet, rhs.isTablet) && SystemPigeonInternal.deepEquals(lhs.appVersion, rhs.appVersion) && SystemPigeonInternal.deepEquals(lhs.buildNumber, rhs.buildNumber) && SystemPigeonInternal.deepEquals(lhs.packageName, rhs.packageName) && SystemPigeonInternal.deepEquals(lhs.flavor, rhs.flavor) && SystemPigeonInternal.deepEquals(lhs.hasSandbox, rhs.hasSandbox) && SystemPigeonInternal.deepEquals(lhs.hasScreenControl, rhs.hasScreenControl) && SystemPigeonInternal.deepEquals(lhs.hasLiveRuns, rhs.hasLiveRuns)
+    return SystemPigeonInternal.deepEquals(lhs.osVersion, rhs.osVersion) && SystemPigeonInternal.deepEquals(lhs.apiLevel, rhs.apiLevel) && SystemPigeonInternal.deepEquals(lhs.manufacturer, rhs.manufacturer) && SystemPigeonInternal.deepEquals(lhs.model, rhs.model) && SystemPigeonInternal.deepEquals(lhs.deviceName, rhs.deviceName) && SystemPigeonInternal.deepEquals(lhs.isTablet, rhs.isTablet) && SystemPigeonInternal.deepEquals(lhs.appVersion, rhs.appVersion) && SystemPigeonInternal.deepEquals(lhs.buildNumber, rhs.buildNumber) && SystemPigeonInternal.deepEquals(lhs.packageName, rhs.packageName) && SystemPigeonInternal.deepEquals(lhs.hasSandbox, rhs.hasSandbox) && SystemPigeonInternal.deepEquals(lhs.hasScreenControl, rhs.hasScreenControl) && SystemPigeonInternal.deepEquals(lhs.hasLiveRuns, rhs.hasLiveRuns)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -678,14 +676,13 @@ struct NativeInfo: Hashable, CustomStringConvertible {
     SystemPigeonInternal.deepHash(value: appVersion, hasher: &hasher)
     SystemPigeonInternal.deepHash(value: buildNumber, hasher: &hasher)
     SystemPigeonInternal.deepHash(value: packageName, hasher: &hasher)
-    SystemPigeonInternal.deepHash(value: flavor, hasher: &hasher)
     SystemPigeonInternal.deepHash(value: hasSandbox, hasher: &hasher)
     SystemPigeonInternal.deepHash(value: hasScreenControl, hasher: &hasher)
     SystemPigeonInternal.deepHash(value: hasLiveRuns, hasher: &hasher)
   }
 
   public var description: String {
-    return "NativeInfo(osVersion: \(String(describing: osVersion)), apiLevel: \(String(describing: apiLevel)), manufacturer: \(String(describing: manufacturer)), model: \(String(describing: model)), deviceName: \(String(describing: deviceName)), isTablet: \(String(describing: isTablet)), appVersion: \(String(describing: appVersion)), buildNumber: \(String(describing: buildNumber)), packageName: \(String(describing: packageName)), flavor: \(String(describing: flavor)), hasSandbox: \(String(describing: hasSandbox)), hasScreenControl: \(String(describing: hasScreenControl)), hasLiveRuns: \(String(describing: hasLiveRuns)))"
+    return "NativeInfo(osVersion: \(String(describing: osVersion)), apiLevel: \(String(describing: apiLevel)), manufacturer: \(String(describing: manufacturer)), model: \(String(describing: model)), deviceName: \(String(describing: deviceName)), isTablet: \(String(describing: isTablet)), appVersion: \(String(describing: appVersion)), buildNumber: \(String(describing: buildNumber)), packageName: \(String(describing: packageName)), hasSandbox: \(String(describing: hasSandbox)), hasScreenControl: \(String(describing: hasScreenControl)), hasLiveRuns: \(String(describing: hasLiveRuns)))"
   }
 }
 

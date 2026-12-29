@@ -788,7 +788,6 @@
   "Energy": "Energie",
   "When agents can be reached": "Wann Agenten erreichbar sind",
   "How well agents can be reached": "Wie gut Agenten erreichbar sind",
-  "While they can be reached all the time, on Android only. auto: the phone stays awake while it charges and, in the edition from GitHub, while WhatsApp, Discord, Slack or Signal is connected. Otherwise it looks at its connections every few minutes. maximum: it always stays awake, which needs much more battery. saving: it never stays awake for this, and answers can be late.": "Während sie immer erreichbar sind, nur auf Android. auto: Das Telefon bleibt beim Laden wach und, in der Ausgabe von GitHub, solange WhatsApp, Discord, Slack oder Signal verbunden ist. Sonst prüft es alle paar Minuten seine Verbindungen. maximum: Es bleibt immer wach, was viel mehr Akku braucht. saving: Es bleibt dafür nie wach, und Antworten können verspätet sein.",
   "The run could not be started. Details: {details}": "Die Ausführung konnte nicht gestartet werden. Details: {details}",
   "The run could not be started.": "Die Ausführung konnte nicht gestartet werden.",
   "The page could not be read. Details: {details}": "Die Seite konnte nicht gelesen werden. Details: {details}",

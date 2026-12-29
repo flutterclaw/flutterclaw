@@ -82,7 +82,7 @@ final class PhoneScreenControl implements ScreenControl {
       case native.ScreenAccess.unsupported:
         throw const PhoneUnavailable(
           Obstacle.unsupported,
-          'This edition of FlutterClaw cannot control the screen.',
+          'This phone cannot control the screen.',
         );
       case native.ScreenAccess.off:
         throw const PhoneUnavailable(

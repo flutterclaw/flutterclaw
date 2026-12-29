@@ -14,6 +14,7 @@ import '../outside/links.dart';
 import '../outside/share_sheet.dart';
 import '../permissions/guard.dart';
 import 'on_screen.dart';
+import 'opening_reach.dart';
 
 /// What opens or shows something for an agent.
 final class PhoneDoors implements Doors {
@@ -23,7 +24,7 @@ final class PhoneDoors implements Doors {
     required this._sheet,
     required this._pickers,
     required this._isAndroid,
-    required this._isOnScreen,
+    required this._reach,
     required this._showsContent,
     required this._agentOf,
     required this._hiddenText,
@@ -37,7 +38,7 @@ final class PhoneDoors implements Doors {
   final ShareSheet _sheet;
   final SystemPickers _pickers;
   final bool _isAndroid;
-  final bool Function() _isOnScreen;
+  final OpeningReach _reach;
 
   /// Whether notices may say what they are about.
   final bool Function() _showsContent;
@@ -74,19 +75,34 @@ final class PhoneDoors implements Doors {
     if (address.scheme.isEmpty || _closed.contains(address.scheme)) {
       throw const PhoneFailed('Such an address cannot be opened.');
     }
-    requireScreen(_isOnScreen(), 'open something');
-    if (await _open(address)) return;
+    requireScreen(_reach.isOpen, 'open something');
+    if (await _opened(address)) return;
     throw const PhoneUnavailable(
       Obstacle.unsupported,
       'There is no app on this phone that opens this address.',
     );
   });
 
+  /// The plugin opens from the window of the app, which may be gone by now.
+  Future<bool> _opened(Uri address) async {
+    if (_reach.isOnScreen()) return _open(address);
+    try {
+      await _native.screen.openAddress(address);
+      return true;
+    } on NativeException catch (error) {
+      if (error.code == NativeErrorCode.notFound) return false;
+      rethrow;
+    }
+  }
+
+  @override
+  bool get opensFromAnywhere => _reach.isAnywhere;
+
   @override
   Future<bool> share({String? text, List<String> paths = const []}) => guard(
     'share this',
     () async {
-      requireScreen(_isOnScreen(), 'share something');
+      requireScreen(_reach.isOnScreen(), 'share something');
       if ((text ?? '').isEmpty && paths.isEmpty) {
         throw const PhoneFailed('There is nothing to share.');
       }
@@ -111,7 +127,7 @@ final class PhoneDoors implements Doors {
   @override
   Future<List<PhoneFile>> pickFiles({bool many = true}) =>
       guard('let the user choose files', () async {
-        requireScreen(_isOnScreen(), 'let the user choose files');
+        requireScreen(_reach.isOnScreen(), 'let the user choose files');
         try {
           return [
             for (final chosen in await _pickers.files(several: many))
@@ -197,7 +213,7 @@ final class PhoneDoors implements Doors {
   @override
   Future<void> openSettings(SettingsPage page) =>
       guard('open this page of the settings', () {
-        requireScreen(_isOnScreen(), 'open the settings');
+        requireScreen(_reach.isOpen, 'open the settings');
         if (!settingsPages.contains(page)) {
           throw PhoneUnavailable(
             Obstacle.unsupported,
@@ -213,6 +229,7 @@ final class PhoneDoors implements Doors {
           SettingsPage.location => NativeSettingsPage.location,
           SettingsPage.display => NativeSettingsPage.display,
           SettingsPage.sound => NativeSettingsPage.sound,
+          SettingsPage.aboveOthers => NativeSettingsPage.aboveOthers,
         });
       });
 }

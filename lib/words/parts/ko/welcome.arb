@@ -118,8 +118,6 @@
   "welcomeNoteBrowserAbout": "에이전트의 브라우저에서 로그인해 둔 상태는 옮겨지지 않았어요.",
   "welcomeNoteSignal": "새 Signal 메시지는 새 채팅으로 시작돼요",
   "welcomeNoteSignalAbout": "이전 채팅은 계속 읽을 수 있어요.",
-  "welcomeNotePlay": "이 버전에 없는 기능이 있어요",
-  "welcomeNotePlayAbout": "다른 앱 제어, 장소 알아차리기, Linux 명령어 실행은 할 수 없어요.",
   "welcomeNoteApple": "이 버전에는 Linux가 없어요",
   "welcomeNoteAppleAbout": "에이전트는 더 이상 이 기기에서 명령어를 실행할 수 없어요."
 }

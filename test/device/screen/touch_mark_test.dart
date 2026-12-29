@@ -12,7 +12,7 @@ void main() {
   ) async {
     await TestApp().pump(tester, look: AppLooks.material);
     final accent = tester.element(find.byType(FcPage).first).colors.accent;
-    final screen = File('android/app/src/full/res/values/screen.xml')
+    final screen = File('android/app/src/main/res/values/screen.xml')
         .readAsStringSync();
     final mark = RegExp('<color name="touch_mark">#66([0-9A-F]{6})</color>')
         .firstMatch(screen)!

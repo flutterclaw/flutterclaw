@@ -118,8 +118,6 @@
   "welcomeNoteBrowserAbout": "Os logins do navegador dos seus agentes não foram trazidos.",
   "welcomeNoteSignal": "Novas mensagens do Signal começam novas conversas",
   "welcomeNoteSignalAbout": "As conversas antigas continuam disponíveis para leitura.",
-  "welcomeNotePlay": "Algumas coisas não estão nesta versão",
-  "welcomeNotePlayAbout": "Ela não consegue controlar outros apps, perceber lugares nem executar comandos do Linux.",
   "welcomeNoteApple": "O Linux não está nesta versão",
   "welcomeNoteAppleAbout": "Seus agentes não podem mais executar comandos neste dispositivo."
 }

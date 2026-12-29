@@ -304,23 +304,11 @@ MovedNote? _noteOf(
   };
 }
 
-/// What the app on this device cannot do, although version 1 could. The version
-/// from the Play Store and the one for iPhones have neither Linux nor the
-/// control of other apps.
-MovedNote? editionNote(
-  Words words, {
-  required bool isAndroid,
-  required bool canControlScreen,
-}) => switch ((isAndroid, canControlScreen)) {
-  (true, true) => null,
-  (true, false) => MovedNote(
-    FcIcon.phone,
-    words.welcomeNotePlay,
-    words.welcomeNotePlayAbout,
-  ),
-  (false, _) => MovedNote(
-    FcIcon.phone,
-    words.welcomeNoteApple,
-    words.welcomeNoteAppleAbout,
-  ),
-};
+/// On an iPhone, where version 1 could run commands and this one cannot.
+MovedNote? linuxNote(Words words, {required bool isAndroid}) => isAndroid
+    ? null
+    : MovedNote(
+        FcIcon.phone,
+        words.welcomeNoteApple,
+        words.welcomeNoteAppleAbout,
+      );

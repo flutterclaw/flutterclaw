@@ -2684,6 +2684,13 @@ class WordsRu extends Words {
   String get appsRemove => 'Убрать';
 
   @override
+  String get appsAbove => 'Open apps at any time';
+
+  @override
+  String get appsAboveMore =>
+      'Your agents can then open an app, a page or the map also while you use something else. Android calls this “Display over other apps”.';
+
+  @override
   String get appsAway => 'Когда вас нет рядом';
 
   @override
@@ -2700,43 +2707,6 @@ class WordsRu extends Words {
   @override
   String get appsWakeLock =>
       'Телефон с PIN-кодом, графическим ключом или отпечатком пальца остаётся заблокированным, и агенты не могут пользоваться другими приложениями, пока вы его не разблокируете. Блокировка, которая снимается свайпом, не мешает.';
-
-  @override
-  String get appsStoreTitle => 'Нет в этой версии';
-
-  @override
-  String get appsStoreText =>
-      'Google Play не позволяет приложениям вроде этого нажимать и читать в других приложениях. Версия с GitHub это умеет.';
-
-  @override
-  String get appsStoreGet => 'Открыть версию на GitHub';
-
-  @override
-  String get appsStoreMove =>
-      'Она занимает место этого приложения и сохраняет его данные. Если телефон отказывается её установить, сначала удалите это приложение. При этом его данные удаляются, поэтому перед этим сделайте резервную копию в разделе «Хранилище и копии».';
-
-  @override
-  String get appsStoreCan => 'Что здесь работает';
-
-  @override
-  String get appsStoreOpen => 'Открывать приложения и ссылки';
-
-  @override
-  String get appsStoreOpenMore =>
-      'Ваш агент выводит на экран приложение, страницу или место на карте.';
-
-  @override
-  String get appsStoreShare => 'Готовить и передавать';
-
-  @override
-  String get appsStoreShareMore =>
-      'Сообщение, письмо или файл, которые вы отправляете сами';
-
-  @override
-  String get appsStoreClock => 'Будильники, таймеры, календарь и музыка';
-
-  @override
-  String get appsStoreClockMore => 'Не открывая другое приложение';
 
   @override
   String get askAllowed => 'Вы разрешили';
@@ -8905,13 +8875,6 @@ class WordsRu extends Words {
       'Этот телефон не может его запустить. Ваши агенты работают с файлами, интернетом и всем остальным без него.';
 
   @override
-  String get phoneLinuxLeftOut => 'Нет в приложении из Google Play';
-
-  @override
-  String get phoneLinuxLeftOutWhy =>
-      'Google Play не позволяет приложению запускать программы, которые в него не входят. Полная версия FlutterClaw это умеет. Она есть на странице проекта на GitHub, а не в магазине.';
-
-  @override
   String get phoneSound => 'What agents play';
 
   @override
@@ -12509,10 +12472,6 @@ class WordsRu extends Words {
 
   @override
   String get settingsSetReliabilityAuto =>
-      'Во время зарядки телефон не засыпает. От аккумулятора он спит, когда может, и каждые несколько минут проверяет подключения.';
-
-  @override
-  String get settingsSetReliabilityAutoFull =>
       'Во время зарядки телефон не засыпает, а от аккумулятора — пока подключён WhatsApp, Discord, Slack или Signal. Иначе он проверяет подключения каждые несколько минут.';
 
   @override
@@ -13655,13 +13614,6 @@ class WordsRu extends Words {
 
   @override
   String get welcomeNoteSignalAbout => 'Старые чаты по-прежнему можно читать.';
-
-  @override
-  String get welcomeNotePlay => 'В этой версии кое-чего нет';
-
-  @override
-  String get welcomeNotePlayAbout =>
-      'Она не умеет управлять другими приложениями, замечать места и выполнять команды Linux.';
 
   @override
   String get welcomeNoteApple => 'В этой версии нет Linux';

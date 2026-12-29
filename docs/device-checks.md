@@ -2,7 +2,7 @@
 
 What neither the tests nor the [simulators and emulators](device-tests.md) prove: the systems of real phones, their cameras,
 microphones and networks, other apps, and hours that really pass. Go through the list in this order before a release, with an
-iPhone with iOS 26 and an Android phone with the edition `full`. Every step says what must happen. The steps for the night come
+iPhone with iOS 26 and an Android phone. Every step says what must happen. The steps for the night come
 last, and both phones do them at the same time.
 
 ## Both phones
@@ -154,8 +154,8 @@ Repeat 28 and 29 with the oldest iPhone there is.
     and let it lie until the screen is off. A message from Telegram and a routine with a named app both wake it.
     With a PIN it stays locked, and the agent says why. A routine that opens another app is refused.
 45. Without the screen control ask an agent to open another app and the pages of the settings for Wi-Fi, sound and battery. They
-    open. Ask for a bank app. It is refused. In
-    the edition of Google Play the page **Use other apps** says why it is not there and leads to GitHub.
+    open. Ask for a bank app. It is refused. Then turn on **Open apps at any time** under **Use other apps**, leave the app and
+    ask from a messenger: the app and a web page open above what you are doing. Turn it off again: the agent says that it needs you.
 46. Ask for a picture of a page with a card number typed in. It shows dots. Copy an access key in the settings of the app: from
     Android 13 on the preview of the system shows dots, and the clipboard of the keyboard does not keep the key.
 47. Turn all speech engines off in the settings of the phone, then have something read. The app says that it cannot. Choose a voice
@@ -170,8 +170,7 @@ Repeat 28 and 29 with the oldest iPhone there is.
     also after a restart and after an update of the app.
 50. Let an agent run `pkill -9 -f flutterclaw` in Linux. It may end other commands, and the app goes on.
 51. Install the app anew and set it up with an agent and an account. When no page covers the app any more it asks whether the
-    agents may stay on. *Continue* shows the question of the system in the edition `full`, and the page about the battery of the
-    app in the edition `play`. Repeat it with *Not now*: it does not ask again after the next start, and *Battery use* on
+    agents may stay on. *Continue* shows the question of the system. Repeat it with *Not now*: it does not ask again after the next start, and *Battery use* on
     *Server* still leads to the same question.
 52. Turn the phone off for an hour, then on, and unlock it. A notice says from when to when the agents were off, because the phone
     was off, and *Server* says it too. Restart it right after that: there is no other notice.
@@ -225,7 +224,7 @@ These need a phone that moves, and nobody has tried them yet.
 62. Look at the use of the battery in the settings of both phones after some hours without work. The app has no entry of note.
 63. Android, all night with the phone lying still and Telegram, Discord and WhatsApp connected: write to each from another phone in
     the evening, at some hour of the night and before anybody touches the phone. Do it four times: with and without the exception
-    from battery optimization, on a charger and not. On the charger, and with the exception in the edition `full`, answers come within a
+    from battery optimization, on a charger and not. On the charger, and with the exception, answers come within a
     minute. Otherwise they come within a quarter of an hour, or an hour in deep sleep, and no message is lost.
 64. Repeat the night on battery with *How well agents can be reached* at *Save battery* and at *Always at once*, and write down what
     the battery lost each time.

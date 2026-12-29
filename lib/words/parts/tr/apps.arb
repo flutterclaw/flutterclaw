@@ -37,16 +37,5 @@
   "appsWake": "Ekranı uyandır",
   "appsWakeMore": "Telefon bir kenarda dururken rutinler ve sizden gelen mesajlar için. Ajanlar o zaman diğer uygulamaları, kilidi siz açmışsınız gibi kullanır.",
   "appsWakeOffMore": "Bunu yalnızca her zaman yanıt veren bir telefon yapabilir. “Sunucu” bölümünden açarsınız.",
-  "appsWakeLock": "PIN, desen veya parmak iziyle korunan telefon kilitli kalır ve siz kilidi açana kadar ajanlar diğer uygulamaları kullanamaz. Kaydırarak açılan kilit engel değildir.",
-  "appsStoreTitle": "Bu sürümde yok",
-  "appsStoreText": "Google Play, bunun gibi uygulamaların diğer uygulamalarda dokunmasına ve okumasına izin vermiyor. GitHub’daki sürüm bunu yapabilir.",
-  "appsStoreGet": "GitHub’daki sürüme bak",
-  "appsStoreMove": "Bu uygulamanın yerini alır ve verilerini korur. Telefon yüklemeyi reddederse önce bu uygulamayı kaldırın. Bu, verilerini siler; bu yüzden önce “Depolama ve yedek” bölümünden yedek alın.",
-  "appsStoreCan": "Burada çalışanlar",
-  "appsStoreOpen": "Uygulama ve bağlantı açmak",
-  "appsStoreOpenMore": "Ajanınız bir uygulamayı, bir sayfayı veya haritada bir yeri ekrana getirir.",
-  "appsStoreShare": "Hazırlayıp size bırakmak",
-  "appsStoreShareMore": "Kendinizin gönderdiği bir mesaj, e-posta veya dosya",
-  "appsStoreClock": "Alarmlar, zamanlayıcılar, takvim ve müzik",
-  "appsStoreClockMore": "Diğer uygulamayı açmadan"
+  "appsWakeLock": "PIN, desen veya parmak iziyle korunan telefon kilitli kalır ve siz kilidi açana kadar ajanlar diğer uygulamaları kullanamaz. Kaydırarak açılan kilit engel değildir."
 }

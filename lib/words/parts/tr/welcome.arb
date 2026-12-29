@@ -118,8 +118,6 @@
   "welcomeNoteBrowserAbout": "Ajanlarınızın tarayıcısındaki açık oturumlar taşınmadı.",
   "welcomeNoteSignal": "Yeni Signal mesajları yeni sohbet başlatır",
   "welcomeNoteSignalAbout": "Eski sohbetler okunmak üzere hâlâ duruyor.",
-  "welcomeNotePlay": "Bazı şeyler bu sürümde yok",
-  "welcomeNotePlayAbout": "Diğer uygulamaları kontrol edemez, yerleri fark edemez ve Linux komutları çalıştıramaz.",
   "welcomeNoteApple": "Bu sürümde Linux yok",
   "welcomeNoteAppleAbout": "Ajanlarınız artık bu cihazda komut çalıştıramaz."
 }
